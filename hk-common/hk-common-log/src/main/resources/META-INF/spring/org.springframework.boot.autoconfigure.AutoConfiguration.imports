@@ -1,0 +1,2 @@
+com.hk.common.log.service.AsyncLogService
+com.hk.common.log.aspect.LogAspect

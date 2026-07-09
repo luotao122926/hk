@@ -1,150 +1,230 @@
-<p align="center">
-	<img alt="logo" src="https://oscimg.oschina.net/oscnet/up-b99b286755aef70355a7084753f89cdb7c9.png">
-</p>
-<h1 align="center" style="margin: 30px 0 30px; font-weight: bold;">RuoYi v3.6.8</h1>
-<h4 align="center">基于 Vue/Element UI 和 Spring Boot/Spring Cloud & Alibaba 前后端分离的分布式微服务架构</h4>
-<p align="center">
-	<a href="https://gitee.com/y_project/RuoYi-Cloud/stargazers"><img src="https://gitee.com/y_project/RuoYi-Cloud/badge/star.svg?theme=dark"></a>
-	<a href="https://gitee.com/y_project/RuoYi-Cloud"><img src="https://img.shields.io/badge/RuoYi-v3.6.8-brightgreen.svg"></a>
-	<a href="https://gitee.com/y_project/RuoYi-Cloud/blob/master/LICENSE"><img src="https://img.shields.io/github/license/mashape/apistatus.svg"></a>
-</p>
+# HK Cloud 技术文档
 
-## 平台简介
+## 项目简介
 
-若依是一套全部开源的快速开发平台，毫无保留给个人及企业免费使用。
+HK Cloud 是一个基于 `Spring Boot 4`、`Spring Cloud`、`Spring Cloud Alibaba` 和 `Vue 2 + Element UI` 的前后端分离微服务平台。
 
-* 采用前后端分离的模式，微服务版本前端(基于 [RuoYi-Vue](https://gitee.com/y_project/RuoYi-Vue))。
-* 后端采用Spring Boot、Spring Cloud & Alibaba。
-* 注册中心、配置中心选型Nacos，权限认证使用Redis。
-* 流量控制框架选型Sentinel，分布式事务选型Seata。
-* 阿里云优惠券：[点我进入](http://aly.ruoyi.vip)，腾讯云优惠券：[点我进入](http://txy.ruoyi.vip)&nbsp;&nbsp;
+项目提供统一认证、网关路由、系统管理、定时任务、文件服务和监控中心等基础能力，适合作为企业级后台管理系统和业务中台项目的基础工程。
 
-# 版本分支
+## 技术栈
 
-RuoYi-Cloud 后端项目提供 Spring Boot 2.x / 3.x / 4.x 多版本分支的并行维护。
+### 后端
 
-| 名称              | 说明                                 | 地址                                                      |
-| :---------------- | :----------------------------------- | :-------------------------------------------------------- |
-| master 默认分支   | Spring Boot 4.x (JDK 17+、Nacos 3.x) | https://gitee.com/y_project/RuoYi-Cloud                   |
-| springboot3 分支  | Spring Boot 3.x (JDK 17+、Nacos 3.x) | https://gitee.com/y_project/RuoYi-Cloud/tree/springboot3  |
-| springboot2 分支  | Spring Boot 2.x (JDK 8+、 Nacos 2.x) | https://gitee.com/y_project/RuoYi-Cloud/tree/springboot2  |
+- JDK 17
+- Maven
+- Spring Boot 4.0.6
+- Spring Cloud 2025.1.1
+- Spring Cloud Alibaba 2025.1.0.0
+- MyBatis
+- Redis
+- Nacos
+- Sentinel
+- Seata
+- SpringDoc OpenAPI
+- MinIO
 
-RuoYi-Cloud 前端项目提供 Vue 2.x / 3.x / JavaScript TypeScript 版本均可混用搭配
+### 前端
 
-| 项目名称      | **RuoYi-Cloud** | **RuoYi-Cloud-Vue3** | **RuoYi-Cloud-Vue3-TypeScript**   |
-| :---          | :---            | :---                 | :---                              |
-| **前端框架**  | Vue 2           | Vue 3                | Vue 3                             |
-| **脚本语言**  | JavaScript      | JavaScript           | TypeScript                        |
-| **构建工具**  | Vue CLI         | Vite                 | Vite                              |
-| **UI 组件库** | Element UI      | Element Plus         | Element Plus                      |
-| **状态管理**  | Vuex            | Pinia                | Pinia                             |
-| **路由管理**  | Vue Router 3    | Vue Router 4         | Vue Router 4                      |
-| **核心特点**  | 1. 技术栈经典稳定<br>2. 社区资料丰富<br>3. 当前维护重心已转移 | 1. 现代前端技术栈<br>2. 开发体验与性能更优<br>3. 官方主推的活跃版本 | 1. 类型加持，减少沟通成本<br>2. 开发时有提示，效率更高<br>3. 多人协作企业级开发项目 |
-| **仓库地址**  | [RuoYi-Cloud](https://gitee.com/y_project/RuoYi-Cloud) | [RuoYi-Cloud-Vue3](https://gitcode.com/yangzongzhuan/RuoYi-Cloud-Vue3) | [RuoYi-Cloud-Vue3-TypeScript](https://gitcode.com/yangzongzhuan/RuoYi-Cloud-Vue3/tree/typescript) |
+- Vue 2
+- Vue Router
+- Vuex
+- Element UI
+- Axios
+- Sass
 
-## 系统模块
+### 部署与运维
 
-~~~
-com.ruoyi     
-├── ruoyi-ui              // 前端框架 [80]
-├── ruoyi-gateway         // 网关模块 [8080]
-├── ruoyi-auth            // 认证中心 [9200]
-├── ruoyi-api             // 接口模块
-│       └── ruoyi-api-system                          // 系统接口
-├── ruoyi-common          // 通用模块
-│       └── ruoyi-common-core                         // 核心模块
-│       └── ruoyi-common-datascope                    // 权限范围
-│       └── ruoyi-common-datasource                   // 多数据源
-│       └── ruoyi-common-log                          // 日志记录
-│       └── ruoyi-common-redis                        // 缓存服务
-│       └── ruoyi-common-seata                        // 分布式事务
-│       └── ruoyi-common-security                     // 安全模块
-│       └── ruoyi-common-sensitive                    // 数据脱敏
-│       └── ruoyi-common-swagger                      // 系统接口
-├── ruoyi-modules         // 业务模块
-│       └── ruoyi-system                              // 系统模块 [9201]
-│       └── ruoyi-gen                                 // 代码生成 [9202]
-│       └── ruoyi-job                                 // 定时任务 [9203]
-│       └── ruoyi-file                                // 文件服务 [9300]
-├── ruoyi-visual          // 图形化管理模块
-│       └── ruoyi-visual-monitor                      // 监控中心 [9100]
-├──pom.xml                // 公共依赖
-~~~
+- Docker
+- Docker Compose
+- Nginx
+- MySQL 5.7
 
-## 架构图
+## 项目结构
 
-<img src="https://oscimg.oschina.net/oscnet/up-82e9722ecb846786405a904bafcf19f73f3.png"/>
+```text
+com.hk
+├── hk-ui                  前端项目
+├── hk-gateway             网关服务，端口 8080
+├── hk-auth                认证服务，端口 9200
+├── hk-api
+│   └── hk-api-system      系统远程接口定义
+├── hk-common
+│   ├── hk-common-core         核心公共能力
+│   ├── hk-common-datascope    数据权限
+│   ├── hk-common-datasource   动态数据源
+│   ├── hk-common-log          日志能力
+│   ├── hk-common-redis        Redis 支撑
+│   ├── hk-common-seata        分布式事务支持
+│   ├── hk-common-security     安全能力
+│   ├── hk-common-sensitive    数据脱敏
+│   └── hk-common-swagger      接口文档能力
+├── hk-system              系统模块，端口 9201
+├── hk-job                 定时任务模块，端口 9203
+├── hk-file                文件服务模块，端口 9300
+├── hk-visual
+│   └── hk-monitor         监控中心，端口 9100
+├── sql                    数据初始化脚本
+├── docker                 容器化部署脚本
+└── pom.xml                根聚合构建文件
+```
 
-## 内置功能
+## 核心功能
 
-1.  用户管理：用户是系统操作者，该功能主要完成系统用户配置。
-2.  部门管理：配置系统组织机构（公司、部门、小组），树结构展现支持数据权限。
-3.  岗位管理：配置系统用户所属担任职务。
-4.  菜单管理：配置系统菜单，操作权限，按钮权限标识等。
-5.  角色管理：角色菜单权限分配、设置角色按机构进行数据范围权限划分。
-6.  字典管理：对系统中经常使用的一些较为固定的数据进行维护。
-7.  参数管理：对系统动态配置常用参数。
-8.  通知公告：系统通知公告信息发布维护。
-9.  操作日志：系统正常操作日志记录和查询；系统异常信息日志记录和查询。
-10. 登录日志：系统登录日志记录查询包含登录异常。
-11. 在线用户：当前系统中活跃用户状态监控。
-12. 定时任务：在线（添加、修改、删除)任务调度包含执行结果日志。
-13. 代码生成：前后端代码的生成（java、html、xml、sql）支持CRUD下载 。
-14. 系统接口：根据业务代码自动生成相关的api接口文档。
-15. 服务监控：监视当前系统CPU、内存、磁盘、堆栈等相关信息。
-16. 在线构建器：拖动表单元素生成相应的HTML代码。
-17. 连接池监视：监视当前系统数据库连接池状态，可进行分析SQL找出系统性能瓶颈。
+- 用户、角色、菜单、部门、岗位等权限体系管理
+- 参数配置、字典配置、通知公告
+- 登录认证、令牌鉴权、在线用户监控
+- 操作日志、登录日志
+- 定时任务调度与执行日志
+- 文件上传与对象存储扩展
+- OpenAPI 接口文档
+- 网关统一路由、过滤与安全控制
+- 服务状态监控
 
-## 在线体验
+## 环境要求
 
-- admin/admin123  
-- 陆陆续续收到一些打赏，为了更好的体验已用于演示服务器升级。谢谢各位小伙伴。
+- JDK 17+
+- Maven 3.9+
+- Node.js 16+
+- npm 8+
+- MySQL 5.7+
+- Redis 6+
+- Nacos 3.x
 
-演示地址：http://ruoyi.vip  
-文档地址：http://doc.ruoyi.vip
+## 本地开发
 
-## 演示图
+### 1. 初始化数据库
 
-<table>
-    <tr>
-        <td><img src="https://oscimg.oschina.net/oscnet/cd1f90be5f2684f4560c9519c0f2a232ee8.jpg"/></td>
-        <td><img src="https://oscimg.oschina.net/oscnet/1cbcf0e6f257c7d3a063c0e3f2ff989e4b3.jpg"/></td>
-    </tr>
-    <tr>
-        <td><img src="https://oscimg.oschina.net/oscnet/up-8074972883b5ba0622e13246738ebba237a.png"/></td>
-        <td><img src="https://oscimg.oschina.net/oscnet/up-9f88719cdfca9af2e58b352a20e23d43b12.png"/></td>
-    </tr>
-    <tr>
-        <td><img src="https://oscimg.oschina.net/oscnet/up-39bf2584ec3a529b0d5a3b70d15c9b37646.png"/></td>
-        <td><img src="https://oscimg.oschina.net/oscnet/up-4148b24f58660a9dc347761e4cf6162f28f.png"/></td>
-    </tr>
-	<tr>
-        <td><img src="https://oscimg.oschina.net/oscnet/up-b2d62ceb95d2dd9b3fbe157bb70d26001e9.png"/></td>
-        <td><img src="https://oscimg.oschina.net/oscnet/up-d67451d308b7a79ad6819723396f7c3d77a.png"/></td>
-    </tr>	 
-    <tr>
-        <td><img src="https://oscimg.oschina.net/oscnet/5e8c387724954459291aafd5eb52b456f53.jpg"/></td>
-        <td><img src="https://oscimg.oschina.net/oscnet/644e78da53c2e92a95dfda4f76e6d117c4b.jpg"/></td>
-    </tr>
-	<tr>
-        <td><img src="https://oscimg.oschina.net/oscnet/up-8370a0d02977eebf6dbf854c8450293c937.png"/></td>
-        <td><img src="https://oscimg.oschina.net/oscnet/up-49003ed83f60f633e7153609a53a2b644f7.png"/></td>
-    </tr>
-	<tr>
-        <td><img src="https://oscimg.oschina.net/oscnet/up-d4fe726319ece268d4746602c39cffc0621.png"/></td>
-        <td><img src="https://oscimg.oschina.net/oscnet/up-c195234bbcd30be6927f037a6755e6ab69c.png"/></td>
-    </tr>
-	<tr>
-        <td><img src="https://oscimg.oschina.net/oscnet/up-ece3fd37a3d4bb75a3926e905a3c5629055.png"/></td>
-        <td><img src="https://oscimg.oschina.net/oscnet/up-92ffb7f3835855cff100fa0f754a6be0d99.png"/></td>
-    </tr>
-    <tr>
-        <td><img src="https://oscimg.oschina.net/oscnet/up-ff9e3066561574aca73005c5730c6a41f15.png"/></td>
-        <td><img src="https://oscimg.oschina.net/oscnet/up-5e4daac0bb59612c5038448acbcef235e3a.png"/></td>
-    </tr>
-</table>
+导入 `sql` 目录中的脚本：
 
+- `ry_20260417.sql`
+- `ry_config_20260611.sql`
+- `ry_seata_20210128.sql`
+- `quartz.sql`
 
-## 若依微服务交流群
+说明：
 
-QQ群： [![加入QQ群](https://img.shields.io/badge/已满-42799195-blue.svg)](https://jq.qq.com/?_wv=1027&k=yqInfq0S) [![加入QQ群](https://img.shields.io/badge/已满-170157040-blue.svg)](https://jq.qq.com/?_wv=1027&k=Oy1mb3p8) [![加入QQ群](https://img.shields.io/badge/已满-130643120-blue.svg)](https://jq.qq.com/?_wv=1027&k=rvxkJtXK) [![加入QQ群](https://img.shields.io/badge/已满-225920371-blue.svg)](https://jq.qq.com/?_wv=1027&k=0Ck3PvTe) [![加入QQ群](https://img.shields.io/badge/已满-201705537-blue.svg)](https://jq.qq.com/?_wv=1027&k=FnHHP4TT) [![加入QQ群](https://img.shields.io/badge/已满-236543183-blue.svg)](https://jq.qq.com/?_wv=1027&k=qdT1Ojpz) [![加入QQ群](https://img.shields.io/badge/已满-213618602-blue.svg)](https://jq.qq.com/?_wv=1027&k=nw3OiyXs) [![加入QQ群](https://img.shields.io/badge/已满-148794840-blue.svg)](https://jq.qq.com/?_wv=1027&k=kiU5WDls) [![加入QQ群](https://img.shields.io/badge/已满-118752664-blue.svg)](https://jq.qq.com/?_wv=1027&k=MtBy6YfT) [![加入QQ群](https://img.shields.io/badge/已满-101038945-blue.svg)](https://jq.qq.com/?_wv=1027&k=FqImHgH2) [![加入QQ群](https://img.shields.io/badge/已满-128355254-blue.svg)](http://qm.qq.com/cgi-bin/qm/qr?_wv=1027&k=G4jZ4EtdT50PhnMBudTnEwgonxkXOscJ&authKey=FkGHYfoTKlGE6wHdKdjH9bVoOgQjtLP9WM%2Fj7pqGY1msoqw9uxDiBo39E2mLgzYg&noverify=0&group_code=128355254) [![加入QQ群](https://img.shields.io/badge/已满-179219821-blue.svg)](http://qm.qq.com/cgi-bin/qm/qr?_wv=1027&k=irnwcXhbLOQEv1g-TwGifjNTA_f4wZiA&authKey=4bpzEwhcUY%2FvsPDHvzYn6xfoS%2FtOArvZ%2BGXzfr7O0%2FEqLfkKA%2BuCDXlzHIFg8t93&noverify=0&group_code=179219821) [![加入QQ群](https://img.shields.io/badge/已满-158753145-blue.svg)](http://qm.qq.com/cgi-bin/qm/qr?_wv=1027&k=lx1uEdEDuxeM7rUvF3qmlFdqKqdJ5Z-R&authKey=rgyPW9yhhh4IIURKVFa6NgP3qiqH04WAzrJ0trsgkr3pjzm6sKIOGyA58oOjoj%2FJ&noverify=0&group_code=158753145) [![加入QQ群](https://img.shields.io/badge/112869560-blue.svg)](http://qm.qq.com/cgi-bin/qm/qr?_wv=1027&k=Kuaw0Xdlw2Nlgn6s8h9elzuquHGxGObD&authKey=cSrQcWQ%2BzQZAFFrwxaR%2BbzcumX4WRduZnd1O6JO1dlclQMiu%2BKwxAy8t2JfNp67V&noverify=0&group_code=112869560) 点击按钮入群。
+- 当前 SQL 文件名仍保留历史命名，便于兼容已有脚本。
+- 如需继续统一命名，可在后续单独处理 SQL 文件名和示例数据。
+
+### 2. 构建后端
+
+在项目根目录执行：
+
+```bash
+mvn clean install
+```
+
+### 3. 启动服务
+
+建议按以下顺序启动：
+
+1. `hk-gateway`
+2. `hk-auth`
+3. `hk-system`
+4. `hk-job`
+5. `hk-file`
+6. `hk-visual/hk-monitor`
+
+也可以使用 `bin` 目录中的脚本分别启动服务。
+
+### 4. 启动前端
+
+```bash
+cd hk-ui
+npm install
+npm run dev
+```
+
+默认访问入口：
+
+- 前端：`http://localhost`
+- 网关：`http://localhost:8080`
+
+## 打包发布
+
+### 后端打包
+
+```bash
+mvn clean package -DskipTests
+```
+
+### 前端打包
+
+```bash
+cd hk-ui
+npm run build:prod
+```
+
+## Docker 部署
+
+`docker` 目录提供 Dockerfile、Compose 编排和产物复制脚本。
+
+典型流程：
+
+1. 执行后端与前端打包
+2. 将产物复制到 `docker` 对应目录
+3. 运行 `docker-compose up -d`
+
+## 配置说明
+
+### 注册中心与配置中心
+
+- 使用 Nacos 作为服务注册和配置管理中心。
+- 参考各模块 `bootstrap.yml` 与 `sql/ry_config_20260611.sql` 中的配置数据。
+
+### 缓存
+
+- 使用 Redis 处理登录态、验证码和通用缓存。
+
+### 数据源
+
+- 默认使用 MySQL。
+- 系统模块支持动态数据源配置。
+
+### 文件服务
+
+- 支持本地存储。
+- 可扩展 MinIO 对象存储。
+
+## 模块职责
+
+### hk-auth
+
+负责登录认证、令牌生成、登录信息处理与认证相关日志能力。
+
+### hk-gateway
+
+负责统一入口、路由转发、验证码校验、黑名单过滤和安全拦截。
+
+### hk-system
+
+负责平台核心业务，包括组织、权限、字典、参数、公告等系统能力。
+
+### hk-job
+
+负责定时任务调度与执行日志管理。
+
+### hk-file
+
+负责文件上传、访问及文件存储扩展。
+
+### hk-monitor
+
+负责服务监控与状态展示。
+
+## 本次改造说明
+
+当前仓库已完成以下统一调整：
+
+- Maven 依赖与模块坐标中的 `ruoyi` 已替换为 `hk`
+- 项目目录中的 `ruoyi-*` 已替换为 `hk-*`
+- Java 包名已从 `com.ruoyi` 迁移为 `com.hk`
+- 启动类已从 `RuoYi*Application` 调整为 `Hk*Application`
+- 已移除 `hk-modules` 聚合层，业务模块提升到根目录同级
+- 已删除 `hk-gen` 模块及相关路由、脚本、初始化配置引用
+
+## 后续建议
+
+- 执行一轮完整联调，重点检查 Nacos 配置项、网关路由名和 Docker 部署链路
+- 视需要继续统一 SQL 示例数据、默认文案和历史资源命名
+- 增加构建验证和回归测试，降低后续重构风险
