@@ -3,20 +3,20 @@ import request from '@/utils/request'
 // 登录方法
 export function login(username, password, code, uuid) {
   return request({
-    url: '/auth/login',
+    url: '/hk-auth/login',
     headers: {
       isToken: false,
       repeatSubmit: false
     },
     method: 'post',
-    data: { username, password, code, uuid }
+    data: {username, password, code, uuid}
   })
 }
 
 // 注册方法
 export function register(data) {
   return request({
-    url: '/auth/register',
+    url: '/hk-auth/register',
     headers: {
       isToken: false
     },
@@ -28,16 +28,16 @@ export function register(data) {
 // 解锁屏幕
 export function unlockScreen(password) {
   return request({
-    url: '/auth/unlockscreen',
+    url: '/hk-auth/unlockscreen',
     method: 'post',
-    data: { password }
+    data: {password}
   })
 }
 
 // 刷新方法
 export function refreshToken() {
   return request({
-    url: '/auth/refresh',
+    url: '/hk-auth/refresh',
     method: 'post'
   })
 }
@@ -45,7 +45,7 @@ export function refreshToken() {
 // 获取用户详细信息
 export function getInfo() {
   return request({
-    url: '/system/user/getInfo',
+    url: '/hk-system/user/getInfo',
     method: 'get'
   })
 }
@@ -53,7 +53,7 @@ export function getInfo() {
 // 退出方法
 export function logout() {
   return request({
-    url: '/auth/logout',
+    url: '/hk-auth/logout',
     method: 'delete'
   })
 }

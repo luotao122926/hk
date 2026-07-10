@@ -18,7 +18,7 @@ export function checkPermi(value) {
     return hasPermission
 
   } else {
-    console.error(`need roles! Like checkPermi="['system:user:add','system:user:edit']"`)
+    console.error(`need roles! Like checkPermi="['hk-system:user:add','hk-system:user:edit']"`)
     return false
   }
 }

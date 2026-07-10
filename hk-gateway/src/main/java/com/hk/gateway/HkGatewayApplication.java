@@ -6,14 +6,12 @@ import org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration;
 
 /**
  * 网关启动程序
- * 
+ *
  * @author hk
  */
-@SpringBootApplication(exclude = {DataSourceAutoConfiguration.class })
-public class HkGatewayApplication
-{
-    public static void main(String[] args)
-    {
+@SpringBootApplication(exclude = {DataSourceAutoConfiguration.class})
+public class HkGatewayApplication {
+    public static void main(String[] args) {
         SpringApplication.run(HkGatewayApplication.class, args);
         System.out.println("(♥◠‿◠)ﾉﾞ  若依网关启动成功   ლ(´ڡ`ლ)ﾞ  \n" +
                 " .-------.       ____     __        \n" +

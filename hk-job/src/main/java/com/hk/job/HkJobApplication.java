@@ -7,16 +7,14 @@ import com.hk.common.security.annotation.EnableRyFeignClients;
 
 /**
  * 定时任务
- * 
+ *
  * @author hk
  */
 @EnableCustomConfig
-@EnableRyFeignClients   
+@EnableRyFeignClients
 @SpringBootApplication
-public class HkJobApplication
-{
-    public static void main(String[] args)
-    {
+public class HkJobApplication {
+    public static void main(String[] args) {
         SpringApplication.run(HkJobApplication.class, args);
         System.out.println("(♥◠‿◠)ﾉﾞ  定时任务模块启动成功   ლ(´ڡ`ლ)ﾞ  \n" +
                 " .-------.       ____     __        \n" +

@@ -8,14 +8,14 @@
         <version>3.6.8</version>
     </parent>
     <modelVersion>4.0.0</modelVersion>
-    
+
     <artifactId>hk-common-swagger</artifactId>
-	
+
     <description>
         hk-common-swagger系统接口
     </description>
 
-	<dependencies>
+    <dependencies>
 
         <!-- SpringBoot Web -->
         <dependency>
@@ -29,5 +29,5 @@
             <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
         </dependency>
 
-	</dependencies>
+    </dependencies>
 </project>

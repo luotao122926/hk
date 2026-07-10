@@ -1,5 +1,6 @@
 <template>
-  <el-drawer title="公告详情" :visible.sync="visible" direction="rtl" size="50%" append-to-body :before-close="handleClose" custom-class="notice-detail-drawer">
+  <el-drawer title="公告详情" :visible.sync="visible" direction="rtl" size="50%" append-to-body
+             :before-close="handleClose" custom-class="notice-detail-drawer">
     <div v-loading="loading" class="notice-detail-drawer__body">
       <div v-if="!detail" class="notice-empty">
         <i class="el-icon-document"></i>
@@ -42,7 +43,7 @@
         </div>
 
         <div class="notice-body">
-          <div v-if="hasContent" class="notice-content" v-html="detail.noticeContent" />
+          <div v-if="hasContent" class="notice-content" v-html="detail.noticeContent"/>
           <div v-else class="notice-empty notice-empty--inner">
             <i class="el-icon-document"></i> 暂无内容
           </div>
@@ -53,7 +54,7 @@
 </template>
 
 <script>
-import { getNotice } from '@/api/system/notice'
+import {getNotice} from '@/hk-api/hk-system/notice'
 
 export default {
   name: 'NoticeDetailView',
@@ -349,6 +350,7 @@ export default {
     font-weight: 600;
     color: #303133;
   }
+
   .el-drawer__body {
     background: #f5f6f8;
   }

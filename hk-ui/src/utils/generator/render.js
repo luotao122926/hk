@@ -1,4 +1,4 @@
-import { makeMap } from '@/utils/index'
+import {makeMap} from '@/utils/index'
 
 // 参考https://github.com/vuejs/vue/blob/v2.6.10/src/platforms/web/server/util.js
 const isAttr = makeMap(
@@ -9,7 +9,7 @@ const isAttr = makeMap(
   + 'defer,dir,dirname,disabled,download,draggable,dropzone,enctype,method,for,'
   + 'form,formaction,headers,height,hidden,high,href,hreflang,http-equiv,'
   + 'icon,id,ismap,itemprop,keytype,kind,label,lang,language,list,loop,low,'
-  + 'manifest,max,maxlength,media,method,GET,POST,min,multiple,email,file,'
+  + 'manifest,max,maxlength,media,method,GET,POST,min,multiple,email,hk-file,'
   + 'muted,name,novalidate,open,optimum,pattern,ping,placeholder,poster,'
   + 'preload,radiogroup,readonly,rel,required,reversed,rows,rowspan,sandbox,'
   + 'scope,scoped,seamless,selected,shape,size,type,text,password,sizes,span,'
@@ -80,7 +80,8 @@ const componentChild = {
         list.push(<el-button size="small" type="primary" icon="el-icon-upload">{conf.buttonText}</el-button>)
       }
       if (conf.showTip) {
-        list.push(<div slot="tip" class="el-upload__tip">只能上传不超过 {conf.fileSize}{conf.sizeUnit} 的{conf.accept}文件</div>)
+        list.push(<div slot="tip"
+                       class="el-upload__tip">只能上传不超过 {conf.hk-fileSize}{conf.sizeUnit} 的{conf.accept}文件</div>)
       }
       return list
     }

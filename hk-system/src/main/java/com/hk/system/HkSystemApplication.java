@@ -7,16 +7,14 @@ import com.hk.common.security.annotation.EnableRyFeignClients;
 
 /**
  * 系统模块
- * 
+ *
  * @author hk
  */
 @EnableCustomConfig
 @EnableRyFeignClients
 @SpringBootApplication
-public class HkSystemApplication
-{
-    public static void main(String[] args)
-    {
+public class HkSystemApplication {
+    public static void main(String[] args) {
         SpringApplication.run(HkSystemApplication.class, args);
         System.out.println("(♥◠‿◠)ﾉﾞ  系统模块启动成功   ლ(´ڡ`ლ)ﾞ  \n" +
                 " .-------.       ____     __        \n" +

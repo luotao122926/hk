@@ -1,10 +1,10 @@
 <template>
-  <div class="upload-file">
+  <div class="upload-hk-file">
     <el-upload
       multiple
       :action="uploadFileUrl"
       :before-upload="handleBeforeUpload"
-      :file-list="fileList"
+      :hk-file-list="hk-fileList"
       :data="data"
       :limit="limit"
       :on-error="handleUploadError"
@@ -12,8 +12,8 @@
       :on-success="handleUploadSuccess"
       :show-file-list="false"
       :headers="headers"
-      class="upload-file-uploader"
-      ref="fileUpload"
+      class="upload-hk-file-uploader"
+      ref="hk-fileUpload"
       v-if="!disabled"
     >
       <!-- 上传按钮 -->
@@ -21,17 +21,18 @@
       <!-- 上传提示 -->
       <div class="el-upload__tip" slot="tip" v-if="showTip">
         请上传
-        <template v-if="fileSize"> 大小不超过 <b style="color: #f56c6c">{{ fileSize }}MB</b> </template>
-        <template v-if="fileType"> 格式为 <b style="color: #f56c6c">{{ fileType.join("/") }}</b> </template>
+        <template v-if="hk-fileSize"> 大小不超过 <b style="color: #f56c6c">{{ hk-fileSize }}MB</b></template>
+        <template v-if="hk-fileType"> 格式为 <b style="color: #f56c6c">{{ hk-fileType.join("/") }}</b></template>
         的文件
       </div>
     </el-upload>
 
     <!-- 文件列表 -->
-    <transition-group ref="uploadFileList" class="upload-file-list el-upload-list el-upload-list--text" name="el-fade-in-linear" tag="ul">
-      <li :key="file.url" class="el-upload-list__item ele-upload-list__item-content" v-for="(file, index) in fileList">
-        <el-link :href="file.url" :underline="false" target="_blank">
-          <span class="el-icon-document"> {{ getFileName(file.name) }} </span>
+    <transition-group ref="uploadFileList" class="upload-hk-file-list el-upload-list el-upload-list--text"
+                      name="el-fade-in-linear" tag="ul">
+      <li :key="hk-file.url" class="el-upload-list__item ele-upload-list__item-content" v-for="(hk-file, index) in hk-fileList">
+        <el-link :href="hk-file.url" :underline="false" target="_blank">
+          <span class="el-icon-document"> {{ getFileName(hk-file.name) }} </span>
         </el-link>
         <div class="ele-upload-list__item-content-action">
           <el-link :underline="false" @click="handleDelete(index)" type="danger" v-if="!disabled">删除</el-link>
@@ -42,7 +43,7 @@
 </template>
 
 <script>
-import { getToken } from "@/utils/auth"
+import {getToken} from "@/utils/hk-auth"
 import Sortable from 'sortablejs'
 
 export default {
@@ -53,7 +54,7 @@ export default {
     // 上传接口地址
     action: {
       type: String,
-      default: "/file/upload"
+      default: "/hk-file/upload"
     },
     // 上传携带的参数
     data: {
@@ -65,12 +66,12 @@ export default {
       default: 5
     },
     // 大小限制(MB)
-    fileSize: {
+    hk-fileSize: {
       type: Number,
       default: 5
     },
     // 文件类型, 例如['png', 'jpg', 'jpeg']
-    fileType: {
+    hk-fileType: {
       type: Array,
       default: () => ["doc", "docx", "xls", "xlsx", "ppt", "pptx", "txt", "pdf"]
     },
@@ -98,7 +99,7 @@ export default {
       headers: {
         Authorization: "Bearer " + getToken(),
       },
-      fileList: []
+      hk-fileList: []
     }
   },
   mounted() {
@@ -106,11 +107,11 @@ export default {
       this.$nextTick(() => {
         const element = this.$refs.uploadFileList?.$el || this.$refs.uploadFileList
         Sortable.create(element, {
-          ghostClass: 'file-upload-darg',
+          ghostClass: 'hk-file-upload-darg',
           onEnd: (evt) => {
-            const movedItem = this.fileList.splice(evt.oldIndex, 1)[0]
-            this.fileList.splice(evt.newIndex, 0, movedItem)
-            this.$emit("input", this.listToString(this.fileList))
+            const movedItem = this.hk-fileList.splice(evt.oldIndex, 1)[0]
+            this.hk-fileList.splice(evt.newIndex, 0, movedItem)
+            this.$emit("input", this.listToString(this.hk-fileList))
           }
         })
       })
@@ -124,15 +125,15 @@ export default {
           // 首先将值转为数组
           const list = Array.isArray(val) ? val : this.value.split(',')
           // 然后将数组转为对象数组
-          this.fileList = list.map(item => {
+          this.hk-fileList = list.map(item => {
             if (typeof item === "string") {
-              item = { name: item, url: item }
+              item = {name: item, url: item}
             }
             item.uid = item.uid || new Date().getTime() + temp++
             return item
           })
         } else {
-          this.fileList = []
+          this.hk-fileList = []
           return []
         }
       },
@@ -143,32 +144,32 @@ export default {
   computed: {
     // 是否显示提示
     showTip() {
-      return this.isShowTip && (this.fileType || this.fileSize)
+      return this.isShowTip && (this.hk-fileType || this.hk-fileSize)
     },
   },
   methods: {
     // 上传前校检格式和大小
-    handleBeforeUpload(file) {
+    handleBeforeUpload(hk-file) {
       // 校检文件类型
-      if (this.fileType) {
-        const fileName = file.name.split('.')
-        const fileExt = fileName[fileName.length - 1]
-        const isTypeOk = this.fileType.indexOf(fileExt) >= 0
+      if (this.hk-fileType) {
+        const hk-fileName = hk-file.name.split('.')
+        const hk-fileExt = hk-fileName[hk-fileName.length - 1]
+        const isTypeOk = this.hk-fileType.indexOf(hk-fileExt) >= 0
         if (!isTypeOk) {
-          this.$modal.msgError(`文件格式不正确，请上传${this.fileType.join("/")}格式文件!`)
+          this.$modal.msgError(`文件格式不正确，请上传${this.hk-fileType.join("/")}格式文件!`)
           return false
         }
       }
       // 校检文件名是否包含特殊字符
-      if (file.name.includes(',')) {
+      if (hk-file.name.includes(',')) {
         this.$modal.msgError('文件名不正确，不能包含英文逗号!')
         return false
       }
       // 校检文件大小
-      if (this.fileSize) {
-        const isLt = file.size / 1024 / 1024 < this.fileSize
+      if (this.hk-fileSize) {
+        const isLt = hk-file.size / 1024 / 1024 < this.hk-fileSize
         if (!isLt) {
-          this.$modal.msgError(`上传文件大小不能超过 ${this.fileSize} MB!`)
+          this.$modal.msgError(`上传文件大小不能超过 ${this.hk-fileSize} MB!`)
           return false
         }
       }
@@ -186,30 +187,30 @@ export default {
       this.$modal.closeLoading()
     },
     // 上传成功回调
-    handleUploadSuccess(res, file) {
+    handleUploadSuccess(res, hk-file) {
       if (res.code === 200) {
-        this.uploadList.push({ name: res.data.url, url: res.data.url })
+        this.uploadList.push({name: res.data.url, url: res.data.url})
         this.uploadedSuccessfully()
       } else {
         this.number--
         this.$modal.closeLoading()
         this.$modal.msgError(res.msg)
-        this.$refs.fileUpload.handleRemove(file)
+        this.$refs.hk-fileUpload.handleRemove(hk-file)
         this.uploadedSuccessfully()
       }
     },
     // 删除文件
     handleDelete(index) {
-      this.fileList.splice(index, 1)
-      this.$emit("input", this.listToString(this.fileList))
+      this.hk-fileList.splice(index, 1)
+      this.$emit("input", this.listToString(this.hk-fileList))
     },
     // 上传结束处理
     uploadedSuccessfully() {
       if (this.number > 0 && this.uploadList.length === this.number) {
-        this.fileList = this.fileList.concat(this.uploadList)
+        this.hk-fileList = this.hk-fileList.concat(this.uploadList)
         this.uploadList = []
         this.number = 0
-        this.$emit("input", this.listToString(this.fileList))
+        this.$emit("input", this.listToString(this.hk-fileList))
         this.$modal.closeLoading()
       }
     },
@@ -236,25 +237,29 @@ export default {
 </script>
 
 <style scoped lang="scss">
-.file-upload-darg {
+.hk-file-upload-darg {
   opacity: 0.5;
   background: #c8ebfb;
 }
-.upload-file-uploader {
+
+.upload-hk-file-uploader {
   margin-bottom: 5px;
 }
-.upload-file-list .el-upload-list__item {
+
+.upload-hk-file-list .el-upload-list__item {
   border: 1px solid #e4e7ed;
   line-height: 2;
   margin-bottom: 10px;
   position: relative;
 }
-.upload-file-list .ele-upload-list__item-content {
+
+.upload-hk-file-list .ele-upload-list__item-content {
   display: flex;
   justify-content: space-between;
   align-items: center;
   color: inherit;
 }
+
 .ele-upload-list__item-content-action .el-link {
   margin-right: 10px;
 }

@@ -1,5 +1,5 @@
-import { exportDefault, titleCase } from '@/utils/index'
-import { trigger } from './config'
+import {exportDefault, titleCase} from '@/utils/index'
+import {trigger} from './config'
 
 const units = {
   KB: '1024',
@@ -8,7 +8,7 @@ const units = {
 }
 let confGlobal
 const inheritAttrs = {
-  file: '',
+  hk-file: '',
   dialog: 'inheritAttrs: false,'
 }
 
@@ -60,7 +60,7 @@ function buildAttributes(el, dataList, ruleList, optionsList, methodList, propsL
   if (el.action && el.tag === 'el-upload') {
     uploadVarList.push(
       `${el.vModel}Action: '${el.action}',
-      ${el.vModel}fileList: [],`
+      ${el.vModel}hk-fileList: [],`
     )
     methodList.push(buildBeforeUpload(el))
     if (!el['auto-upload']) {
@@ -76,9 +76,10 @@ function buildAttributes(el, dataList, ruleList, optionsList, methodList, propsL
 }
 
 function mixinMethod(type) {
-  const list = []; const
+  const list = [];
+  const
     minxins = {
-      file: confGlobal.formBtns ? {
+      hk-file: confGlobal.formBtns ? {
         submitForm: `submitForm() {
         this.$refs['${confGlobal.formRef}'].validate(valid => {
           if(!valid) return
@@ -150,7 +151,9 @@ function buildRules(conf, ruleList) {
 
 function buildOptions(conf, optionsList) {
   if (conf.vModel === undefined) return
-  if (conf.dataType === 'dynamic') { conf.options = [] }
+  if (conf.dataType === 'dynamic') {
+    conf.options = []
+  }
   const str = `${conf.vModel}Options: ${JSON.stringify(conf.options)},`
   optionsList.push(str)
 }
@@ -166,23 +169,26 @@ function buildProps(conf, propsList) {
 }
 
 function buildBeforeUpload(conf) {
-  const unitNum = units[conf.sizeUnit]; let rightSizeCode = ''; let acceptCode = ''; const
+  const unitNum = units[conf.sizeUnit];
+  let rightSizeCode = '';
+  let acceptCode = '';
+  const
     returnList = []
-  if (conf.fileSize) {
-    rightSizeCode = `let isRightSize = file.size / ${unitNum} < ${conf.fileSize}
+  if (conf.hk-fileSize) {
+    rightSizeCode = `let isRightSize = hk-file.size / ${unitNum} < ${conf.hk-fileSize}
     if(!isRightSize){
-      this.$message.error('文件大小超过 ${conf.fileSize}${conf.sizeUnit}')
+      this.$message.error('文件大小超过 ${conf.hk-fileSize}${conf.sizeUnit}')
     }`
     returnList.push('isRightSize')
   }
   if (conf.accept) {
-    acceptCode = `let isAccept = new RegExp('${conf.accept}').test(file.type)
+    acceptCode = `let isAccept = new RegExp('${conf.accept}').test(hk-file.type)
     if(!isAccept){
       this.$message.error('应该选择${conf.accept}类型的文件')
     }`
     returnList.push('isAccept')
   }
-  const str = `${conf.vModel}BeforeUpload(file) {
+  const str = `${conf.vModel}BeforeUpload(hk-file) {
     ${rightSizeCode}
     ${acceptCode}
     return ${returnList.join('&&')}

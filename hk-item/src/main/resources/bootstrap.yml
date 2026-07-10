@@ -1,0 +1,10 @@
+# Tomcat
+server:
+  port: 9204
+
+# Spring
+spring:
+  profiles:
+    active: @profileActive@
+  application:
+    name: hk-item

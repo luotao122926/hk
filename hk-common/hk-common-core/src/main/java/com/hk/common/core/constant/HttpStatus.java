@@ -2,11 +2,10 @@ package com.hk.common.core.constant;
 
 /**
  * 返回状态码
- * 
+ *
  * @author hk
  */
-public class HttpStatus
-{
+public class HttpStatus {
     /**
      * 操作成功
      */

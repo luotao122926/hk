@@ -157,7 +157,7 @@ npm run build:prod
 
 ## Docker 部署
 
-`docker` 目录提供 Dockerfile、Compose 编排和产物复制脚本。
+`docker` 目录提供 Dockerhk-file、Compose 编排和产物复制脚本。
 
 典型流程：
 

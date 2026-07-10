@@ -8,20 +8,20 @@
         <version>3.6.8</version>
     </parent>
     <modelVersion>4.0.0</modelVersion>
-    
+
     <artifactId>hk-common-log</artifactId>
-	
+
     <description>
         hk-common-log日志记录
     </description>
 
     <dependencies>
-		
+
         <!-- Hk Common Security -->
         <dependency>
             <groupId>com.hk</groupId>
             <artifactId>hk-common-security</artifactId>
         </dependency>
-        
+
     </dependencies>
 </project>

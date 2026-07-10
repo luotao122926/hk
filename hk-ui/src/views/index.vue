@@ -19,14 +19,16 @@
             icon="el-icon-cloudy"
             plain
             @click="goTarget('https://gitee.com/y_project/Hk-Cloud')"
-            >访问码云</el-button
+          >访问码云
+          </el-button
           >
           <el-button
             size="mini"
             icon="el-icon-s-home"
             plain
             @click="goTarget('http://hk.vip')"
-            >访问主页</el-button
+          >访问主页
+          </el-button
           >
         </p>
       </el-col>
@@ -65,7 +67,7 @@
         </el-row>
       </el-col>
     </el-row>
-    <el-divider />
+    <el-divider/>
     <el-row :gutter="20">
       <el-col :xs="24" :sm="24" :md="12" :lg="8">
         <el-card class="update-log">
@@ -74,30 +76,34 @@
           </div>
           <div class="body">
             <p>
-              <i class="el-icon-s-promotion"></i> 官网：<el-link
+              <i class="el-icon-s-promotion"></i> 官网：
+              <el-link
                 href="http://www.hk.vip"
                 target="_blank"
-                >http://www.hk.vip</el-link
+              >http://www.hk.vip
+              </el-link
               >
             </p>
             <p>
-              <i class="el-icon-user-solid"></i> QQ群： <s> 满42799195  </s> <s> 满170157040 </s>
+              <i class="el-icon-user-solid"></i> QQ群： <s> 满42799195 </s> <s> 满170157040 </s>
               <s> 满130643120 </s> <s> 满225920371 </s> <s> 满201705537 </s> <s> 满236543183 </s>
               <s> 满213618602 </s> <s> 满148794840 </s> <s> 满118752664 </s> <s> 满101038945 </s>
-              <s> 满128355254 </s> <s> 满179219821 </s> <s> 满158753145 </s> <a href="http://qm.qq.com/cgi-bin/qm/qr?_wv=1027&k=jR7HqTiLzuLocIH6aNNtTW3LlCV8UQ6d&authKey=GJZj%2Bnwmsvk6j%2FWrX7FKstAaRjgUC1WL%2F%2B8aVTaPbHX5wOimH5q9igaOSXP7cF9L&noverify=0&group_code=112869560" target="_blank">112869560</a>
+              <s> 满128355254 </s> <s> 满179219821 </s> <s> 满158753145 </s> <a
+              href="http://qm.qq.com/cgi-bin/qm/qr?_wv=1027&k=jR7HqTiLzuLocIH6aNNtTW3LlCV8UQ6d&hk-authKey=GJZj%2Bnwmsvk6j%2FWrX7FKstAaRjgUC1WL%2F%2B8aVTaPbHX5wOimH5q9igaOSXP7cF9L&noverify=0&group_code=112869560"
+              target="_blank">112869560</a>
             </p>
             <p>
               <i class="el-icon-chat-dot-round"></i> 微信：<a
-                href="javascript:;"
-                >/ *若依</a
-              >
+              href="javascript:;"
+            >/ *若依</a
+            >
             </p>
             <p>
               <i class="el-icon-money"></i> 支付宝：<a
-                href="javascript:;"
-                class="支付宝信息"
-                >/ *若依</a
-              >
+              href="javascript:;"
+              class="支付宝信息"
+            >/ *若依</a
+            >
             </p>
           </div>
         </el-card>
@@ -152,7 +158,7 @@
                 <li>升级druid到最新版本1.2.27</li>
                 <li>升级fastjson到最新版2.0.60</li>
                 <li>升级tomcat到最新版本9.0.112</li>
-                <li>升级commons.io到最新版本2.21.0</li>
+                <li>升级hk-commons.io到最新版本2.21.0</li>
                 <li>用户导入添加验证提示</li>
                 <li>显示列信息支持对象格式</li>
                 <li>网页标题设置新增SET_TITLE方法</li>
@@ -198,7 +204,7 @@
                 <li>使用CacheRequestBody代替CacheRequestFilter</li>
                 <li>升级tomcat到最新版本9.0.105</li>
                 <li>升级fastjson到最新版2.0.57</li>
-                <li>升级commons.io到最新版本2.19.0</li>
+                <li>升级hk-commons.io到最新版本2.19.0</li>
                 <li>package.json移除runjs&eslint&vue-meta依赖</li>
                 <li>修复导出子列表对象只能在最后的问题</li>
                 <li>修复TopNav无法正确获取active的问题</li>
@@ -268,7 +274,7 @@
                 <li>升级fastjson到最新版2.0.43</li>
                 <li>升级pagehelper到最新版2.0.0</li>
                 <li>升级dynamic-ds到最新版本4.2.0</li>
-                <li>升级commons.io到最新版本2.13.0</li>
+                <li>升级hk-commons.io到最新版本2.13.0</li>
                 <li>升级spring-boot到最新版本2.7.18</li>
                 <li>升级spring-boot-admin到最新版2.7.15</li>
                 <li>升级transmittable-thread-local到最新版本2.14.4</li>
@@ -313,7 +319,7 @@
                 <li>升级pagehelper到最新版1.4.7</li>
                 <li>升级transmittable-thread-local到最新版本2.14.3</li>
                 <li>升级element-ui到最新版本2.15.13</li>
-                <li>移除apache/commons-fileupload依赖</li>
+                <li>移除apache/hk-commons-hk-fileupload依赖</li>
                 <li>修复页面切换时布局错乱的问题</li>
                 <li>修复用户多角色数据权限可能出现权限抬升的情况</li>
                 <li>修复导入用户时无法更新存在用户数据的问题</li>
@@ -348,7 +354,7 @@
                 <li>修复回显数据字典数组异常问题</li>
                 <li>修复sheet超出最大行数异常问题</li>
                 <li>修复Log注解GET请求记录不到参数问题</li>
-                <li>修复gateway流控规则生效但不显示问题</li>
+                <li>修复hk-gateway流控规则生效但不显示问题</li>
                 <li>修复主题颜色在Drawer组件不会加载问题</li>
                 <li>修复调度日志点击多次数据不变化的问题</li>
                 <li>修复用户编辑时角色和部门存在无法修改情况</li>
@@ -367,7 +373,7 @@
                 <li>升级echarts到最新版本5.4.0</li>
                 <li>升级core-js到最新版本3.25.3</li>
                 <li>升级element-ui到最新版本2.15.12</li>
-                <li>移除commons-collections多余的依赖</li>
+                <li>移除hk-commons-collections多余的依赖</li>
                 <li>优化弹窗内容过多展示不全问题</li>
                 <li>优化导出对象的子列表为空会出现[]问题</li>
                 <li>优化字符未使用下划线不进行驼峰式处理</li>
@@ -600,7 +606,7 @@
                 <li>升级element-ui到最新版本2.15.6</li>
                 <li>升级sass-loader到最新版本10.1.1</li>
                 <li>升级dart-sass到版本1.32.13</li>
-                <li>升级file-saver到最新版本2.0.5</li>
+                <li>升级hk-file-saver到最新版本2.0.5</li>
                 <li>优化异常处理信息</li>
                 <li>验证码默认20s超时</li>
                 <li>优化代码生成导入表按创建时间排序</li>
@@ -645,9 +651,9 @@
                 <li>升级minio到最新版本8.2.2</li>
                 <li>升级tobato到最新版本1.27.2</li>
                 <li>升级dynamic-ds到最新版本3.4.1</li>
-                <li>升级commons.io到最新版本v2.11.0</li>
-                <li>升级common-pool到最新版本2.10.0</li>
-                <li>升级commons.fileupload到最新版本v1.4</li>
+                <li>升级hk-commons.io到最新版本v2.11.0</li>
+                <li>升级hk-common-pool到最新版本2.10.0</li>
+                <li>升级hk-commons.hk-fileupload到最新版本v1.4</li>
                 <li>升级element-ui到最新版本2.15.3</li>
                 <li>优化统一网关错误码响应</li>
                 <li>修复导出含params属性对象参数问题</li>
@@ -799,7 +805,7 @@
                 <li>升级clipboard到最新版本2.0.6</li>
                 <li>升级core-js到最新版本3.8.1</li>
                 <li>升级echarts到最新版本4.9.0</li>
-                <li>升级file-saver到最新版本2.0.4</li>
+                <li>升级hk-file-saver到最新版本2.0.4</li>
                 <li>升级fuse.js到最新版本6.4.3</li>
                 <li>升级js-beautify到最新版本1.13.0</li>
                 <li>升级js-cookie到最新版本2.2.1</li>
@@ -924,7 +930,7 @@
                 <li>创建用户不允许选择系统管理员角色</li>
                 <li>添加全局异常处理（网关异常&业务异常）</li>
                 <li>修复终端查询Enter键搜索时是刷新页面而不是查询列表</li>
-                <li>删除job重复表单参数</li>
+                <li>删除hk-job重复表单参数</li>
                 <li>代码生成浮点型改用BigDecimal</li>
                 <li>表单类型为Integer/Long设置整形默认值</li>
                 <li>修改用户管理复选框宽度，防止部分浏览器出现省略号</li>
@@ -932,7 +938,7 @@
                 <li>修正定时任务日志权限字符</li>
                 <li>添加Jackson时区配置</li>
                 <li>代码生成相关问题修复</li>
-                <li>自定义oauth2返回异常信息</li>
+                <li>自定义ohk-auth2返回异常信息</li>
                 <li>升级nacos到最新版1.3.0 全新内核构建</li>
                 <li>修正【代码生成】功能无法下载的问题</li>
                 <li>其他细节优化</li>
@@ -1007,7 +1013,7 @@
               width="100%"
             />
             <span style="display: inline-block; height: 30px; line-height: 30px"
-              >你可以请作者喝杯咖啡表示鼓励</span
+            >你可以请作者喝杯咖啡表示鼓励</span
             >
           </div>
         </el-card>
@@ -1041,12 +1047,14 @@ export default {
     font-size: 17.5px;
     border-left: 5px solid #eee;
   }
+
   hr {
     margin-top: 20px;
     margin-bottom: 20px;
     border: 0;
     border-top: 1px solid #eee;
   }
+
   .col-item {
     margin-bottom: 20px;
   }

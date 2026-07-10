@@ -3,7 +3,7 @@ import request from '@/utils/request'
 // 查询公告列表
 export function listNotice(query) {
   return request({
-    url: '/system/notice/list',
+    url: '/hk-system/notice/list',
     method: 'get',
     params: query
   })
@@ -12,7 +12,7 @@ export function listNotice(query) {
 // 查询公告详细
 export function getNotice(noticeId) {
   return request({
-    url: '/system/notice/' + noticeId,
+    url: '/hk-system/notice/' + noticeId,
     method: 'get'
   })
 }
@@ -20,7 +20,7 @@ export function getNotice(noticeId) {
 // 新增公告
 export function addNotice(data) {
   return request({
-    url: '/system/notice',
+    url: '/hk-system/notice',
     method: 'post',
     data: data
   })
@@ -29,7 +29,7 @@ export function addNotice(data) {
 // 修改公告
 export function updateNotice(data) {
   return request({
-    url: '/system/notice',
+    url: '/hk-system/notice',
     method: 'put',
     data: data
   })
@@ -38,7 +38,7 @@ export function updateNotice(data) {
 // 删除公告
 export function delNotice(noticeId) {
   return request({
-    url: '/system/notice/' + noticeId,
+    url: '/hk-system/notice/' + noticeId,
     method: 'delete'
   })
 }
@@ -46,7 +46,7 @@ export function delNotice(noticeId) {
 // 首页顶部公告列表（带已读状态）
 export function listNoticeTop() {
   return request({
-    url: '/system/notice/listTop',
+    url: '/hk-system/notice/listTop',
     method: 'get'
   })
 }
@@ -54,25 +54,25 @@ export function listNoticeTop() {
 // 标记公告已读
 export function markNoticeRead(noticeId) {
   return request({
-    url: '/system/notice/markRead',
+    url: '/hk-system/notice/markRead',
     method: 'post',
-    params: { noticeId }
+    params: {noticeId}
   })
 }
 
 // 批量标记已读
 export function markNoticeReadAll(ids) {
   return request({
-    url: '/system/notice/markReadAll',
+    url: '/hk-system/notice/markReadAll',
     method: 'post',
-    params: { ids }
+    params: {ids}
   })
 }
 
 // 查询公告已读用户列表
 export function listNoticeReadUsers(query) {
   return request({
-    url: '/system/notice/readUsers/list',
+    url: '/hk-system/notice/readUsers/list',
     method: 'get',
     params: query
   })

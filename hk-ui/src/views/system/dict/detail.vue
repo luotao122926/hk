@@ -34,7 +34,9 @@
           <div class="dict-cell">
             <div class="dict-cell-key">标签</div>
             <div class="dict-cell-val">
-              <el-tag v-if="item.listClass && item.listClass !== 'default'" :type="item.listClass === 'primary' ? '' : item.listClass" size="small">{{ item.dictLabel }}</el-tag>
+              <el-tag v-if="item.listClass && item.listClass !== 'default'"
+                      :type="item.listClass === 'primary' ? '' : item.listClass" size="small">{{ item.dictLabel }}
+              </el-tag>
               <span v-else>{{ item.dictLabel }}</span>
             </div>
           </div>
@@ -57,12 +59,12 @@
 </template>
 
 <script>
-import { listData } from '@/api/system/dict/data'
+import {listData} from '@/hk-api/hk-system/dict/data'
 
 export default {
   props: {
-    visible: { type: Boolean, default: false },
-    row: { type: Object, default: () => ({}) }
+    visible: {type: Boolean, default: false},
+    row: {type: Object, default: () => ({})}
   },
   data() {
     return {
@@ -100,9 +102,10 @@ export default {
       if (!this.row || !this.row.dictType) return
       this.loading = true
       this.dataList = []
-      listData({ dictType: this.row.dictType, pageSize: 100, pageNum: 1 }).then(response => {
+      listData({dictType: this.row.dictType, pageSize: 100, pageNum: 1}).then(response => {
         this.dataList = response.rows || []
-      }).catch(() => {}).finally(() => {
+      }).catch(() => {
+      }).finally(() => {
         this.loading = false
       })
     }
@@ -156,8 +159,13 @@ export default {
   color: #2c3e50;
 }
 
-.stat-num.success { color: #27ae60; }
-.stat-num.danger  { color: #e74c3c; }
+.stat-num.success {
+  color: #27ae60;
+}
+
+.stat-num.danger {
+  color: #e74c3c;
+}
 
 .stat-label {
   font-size: 11px;

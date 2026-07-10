@@ -7,7 +7,7 @@ import store from '@/store'
 
 export default {
   inserted(el, binding, vnode) {
-    const { value } = binding
+    const {value} = binding
     const all_permission = "*:*:*"
     const permissions = store.getters && store.getters.permissions
 

@@ -1,14 +1,18 @@
 <template>
   <el-dialog :title="title" :visible.sync="visible" :width="width" append-to-body @close="handleClose">
-    <el-upload ref="uploadRef" :limit="1" accept=".xlsx, .xls" :headers="headers" :action="uploadUrl" :disabled="isUploading" :on-progress="handleProgress" :on-success="handleSuccess" :auto-upload="false" drag>
+    <el-upload ref="uploadRef" :limit="1" accept=".xlsx, .xls" :headers="headers" :action="uploadUrl"
+               :disabled="isUploading" :on-progress="handleProgress" :on-success="handleSuccess" :auto-upload="false"
+               drag>
       <i class="el-icon-upload"></i>
       <div class="el-upload__text">将文件拖到此处，或<em>点击上传</em></div>
       <div class="el-upload__tip text-center" slot="tip">
         <div class="el-upload__tip" slot="tip">
-          <el-checkbox v-model="updateSupport"> {{ updateSupportLabel }} </el-checkbox>
+          <el-checkbox v-model="updateSupport"> {{ updateSupportLabel }}</el-checkbox>
         </div>
         <span>仅允许导入xls、xlsx格式文件。</span>
-        <el-link v-if="templateUrl" type="primary" :underline="false" style="font-size: 12px; vertical-align: baseline" @click="handleDownloadTemplate">下载模板</el-link>
+        <el-link v-if="templateUrl" type="primary" :underline="false" style="font-size: 12px; vertical-align: baseline"
+                 @click="handleDownloadTemplate">下载模板
+        </el-link>
       </div>
     </el-upload>
     <div slot="footer" class="dialog-footer">
@@ -19,7 +23,7 @@
 </template>
 
 <script>
-import { getToken } from '@/utils/auth'
+import {getToken} from '@/utils/hk-auth'
 
 export default {
   props: {
@@ -59,7 +63,7 @@ export default {
       visible: false,
       isUploading: false,
       updateSupport: false,
-      headers: { Authorization: 'Bearer ' + getToken() }
+      headers: {Authorization: 'Bearer ' + getToken()}
     }
   },
   computed: {
@@ -104,17 +108,17 @@ export default {
       if (this.$refs.uploadRef) {
         this.$refs.uploadRef.clearFiles()
       }
-      this.$alert("<div style='overflow:auto;overflow-x:hidden;max-height:70vh;padding:10px 20px 0;'>" + response.msg + '</div>', '导入结果', { dangerouslyUseHTMLString: true })
+      this.$alert("<div style='overflow:auto;overflow-x:hidden;max-height:70vh;padding:10px 20px 0;'>" + response.msg + '</div>', '导入结果', {dangerouslyUseHTMLString: true})
       this.$emit('success')
     },
     // 提交上传
     handleSubmit() {
-      const files = this.$refs.uploadRef.uploadFiles
-      if (!files || files.length === 0) {
+      const hk-files = this.$refs.uploadRef.uploadFiles
+      if (!hk-files || hk-files.length === 0) {
         this.$modal.msgError('请选择要上传的文件。')
         return
       }
-      const name = files[0].name.toLowerCase()
+      const name = hk-files[0].name.toLowerCase()
       if (!name.endsWith('.xls') && !name.endsWith('.xlsx')) {
         this.$modal.msgError('请选择后缀为 "xls" 或 "xlsx" 的文件。')
         return

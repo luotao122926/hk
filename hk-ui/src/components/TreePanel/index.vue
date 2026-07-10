@@ -1,38 +1,44 @@
 <template>
-  <div class="tree-sidebar" :class="{ collapsed: collapsed, resizing: isResizing, 'no-initial-transition': isLoadingFromStorage}" :style="{ width: sidebarWidth + 'px' }">
+  <div class="tree-sidebar"
+       :class="{ collapsed: collapsed, resizing: isResizing, 'no-initial-transition': isLoadingFromStorage}"
+       :style="{ width: sidebarWidth + 'px' }">
     <!-- 右侧拖动条 -->
-    <div v-if="!collapsed" class="resize-handle" @mousedown="startResize" @touchstart="startResize" :class="{ active: isResizing }" />
+    <div v-if="!collapsed" class="resize-handle" @mousedown="startResize" @touchstart="startResize"
+         :class="{ active: isResizing }"/>
     <div class="tree-header">
       <span class="tree-title" v-show="!collapsed">
         <i :class="titleIconClass"></i> {{ title }}
       </span>
       <div class="tree-actions" v-show="!collapsed">
         <el-tooltip :content="isExpandedAll ? '收起全部' : '展开全部'" placement="right">
-          <i class="tree-action-icon" :class="isExpandedAll ? 'el-icon-arrow-down' : 'el-icon-arrow-up'" @click="toggleExpandAll" />
+          <i class="tree-action-icon" :class="isExpandedAll ? 'el-icon-arrow-down' : 'el-icon-arrow-up'"
+             @click="toggleExpandAll"/>
         </el-tooltip>
         <el-tooltip content="刷新" placement="right">
-          <i class="tree-action-icon el-icon-refresh" @click="handleRefresh" />
+          <i class="tree-action-icon el-icon-refresh" @click="handleRefresh"/>
         </el-tooltip>
         <slot name="actions"></slot>
       </div>
     </div>
-    
+
     <!-- 侧边栏展开/收起按钮 -->
     <div class="collapse-button-container">
       <el-tooltip :content="collapsed ? '展开' : '收起'" placement="right">
-        <i class="collapse-button" :class="collapsed ? 'el-icon-d-arrow-right' : 'el-icon-d-arrow-left'" @click="toggleCollapsed" />
+        <i class="collapse-button" :class="collapsed ? 'el-icon-d-arrow-right' : 'el-icon-d-arrow-left'"
+           @click="toggleCollapsed"/>
       </el-tooltip>
     </div>
 
     <div class="tree-search" v-show="!collapsed" v-if="showSearch">
-      <el-input v-model="searchKeyword" :placeholder="searchPlaceholder" clearable size="small" prefix-icon="el-icon-search" @input="onSearch" />
+      <el-input v-model="searchKeyword" :placeholder="searchPlaceholder" clearable size="small"
+                prefix-icon="el-icon-search" @input="onSearch"/>
     </div>
 
     <div class="tree-wrap" v-show="!collapsed">
-      <el-tree 
-        ref="treeRef" 
-        :data="treeData" 
-        :props="treeProps" 
+      <el-tree
+        ref="treeRef"
+        :data="treeData"
+        :props="treeProps"
         :expand-on-click-node="expandOnClickNode"
         :filter-node-method="filterNodeMethod"
         :default-expand-all="defaultExpandAll"
@@ -47,7 +53,8 @@
       >
         <span class="tree-node" slot-scope="{ node, data }">
           <slot name="node" :node="node" :data="data">
-            <i :class="data.children && data.children.length ? 'el-icon-folder' : 'el-icon-document'" class="node-icon" />
+            <i :class="data.children && data.children.length ? 'el-icon-folder' : 'el-icon-document'"
+               class="node-icon"/>
             <span class="node-label" :title="node.label">{{ node.label }}</span>
           </slot>
         </span>
@@ -415,12 +422,12 @@ export default {
       this.isResizing = true;
       this.startX = e.type === 'mousedown' ? e.clientX : e.touches[0].clientX;
       this.startWidth = this.sidebarWidth;
-      
+
       if (e.type === 'mousedown') {
         document.addEventListener('mousemove', this.handleResizeMove);
         document.addEventListener('mouseup', this.stopResize);
       } else {
-        document.addEventListener('touchmove', this.handleResizeMove, { passive: false });
+        document.addEventListener('touchmove', this.handleResizeMove, {passive: false});
         document.addEventListener('touchend', this.stopResize);
       }
       this.disableUserSelect();
@@ -507,20 +514,20 @@ export default {
   overflow: hidden;
   position: relative;
   transition: width 0.25s ease;
-  
+
   &.collapsed {
     width: 42px;
   }
-  
+
   &.resizing {
     transition: none;
     will-change: width;
-    
+
     * {
       pointer-events: none !important;
     }
   }
-  
+
   &.no-initial-transition {
     transition: none;
   }
@@ -536,11 +543,11 @@ export default {
   z-index: 20;
   background: transparent;
   transition: background 0.2s;
-  
+
   &:hover {
     background: rgba(64, 158, 255, 0.3);
   }
-  
+
   &.active {
     background: rgba(64, 158, 255, 0.5);
   }
@@ -561,13 +568,13 @@ export default {
   border-radius: 0 4px 4px 0;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
   transition: all 0.2s ease;
-  
+
   .tree-sidebar.collapsed & {
     right: 0;
     background: #f7f8fa;
     border-radius: 0 4px 4px 0;
   }
-  
+
   .tree-sidebar.resizing & {
     pointer-events: none;
   }
@@ -580,7 +587,7 @@ export default {
   padding: 4px;
   border-radius: 4px;
   transition: all 0.2s;
-  
+
   &:hover {
     color: #409eff;
     background: #ecf5ff;
@@ -644,7 +651,7 @@ export default {
   flex: 1;
   overflow-y: auto;
   padding: 6px 6px 12px;
-  
+
   .tree-sidebar.resizing & {
     overflow: hidden;
   }
@@ -656,7 +663,7 @@ export default {
   &::-webkit-scrollbar-thumb {
     background: #dcdfe6;
     border-radius: 4px;
-    
+
     &:hover {
       background: #c0c4cc;
     }

@@ -1,4 +1,4 @@
-version : '3.8'
+version: '3.8'
 services:
   hk-nacos:
     container_name: hk-nacos
@@ -7,7 +7,7 @@ services:
       context: ./nacos
     environment:
       - MODE=standalone
-      - NACOS_AUTH_TOKEN=your_auth_token
+      - NACOS_AUTH_TOKEN=your_hk-auth_token
       - NACOS_AUTH_IDENTITY_KEY=your_identity_key
       - NACOS_AUTH_IDENTITY_VALUE=your_identity_value
     volumes:
@@ -31,13 +31,13 @@ services:
       - ./mysql/logs:/logs
       - ./mysql/data:/var/lib/mysql
     command: [
-          'mysqld',
-          '--innodb-buffer-pool-size=80M',
-          '--character-set-server=utf8mb4',
-          '--collation-server=utf8mb4_unicode_ci',
-          '--default-time-zone=+8:00',
-          '--lower-case-table-names=1'
-        ]
+      'mysqld',
+      '--innodb-buffer-pool-size=80M',
+      '--character-set-server=utf8mb4',
+      '--collation-server=utf8mb4_unicode_ci',
+      '--default-time-zone=+8:00',
+      '--lower-case-table-names=1'
+    ]
     environment:
       MYSQL_DATABASE: 'ry-cloud'
       MYSQL_ROOT_PASSWORD: password
@@ -71,8 +71,8 @@ services:
   hk-gateway:
     container_name: hk-gateway
     build:
-      context: ./hk/gateway
-      dockerfile: dockerfile
+      context: ./hk/hk-gateway
+      dockerhk-file: dockerhk-file
     ports:
       - "8080:8080"
     depends_on:
@@ -82,19 +82,19 @@ services:
   hk-auth:
     container_name: hk-auth
     build:
-      context: ./hk/auth
-      dockerfile: dockerfile
+      context: ./hk/hk-auth
+      dockerhk-file: dockerhk-file
     ports:
       - "9200:9200"
     depends_on:
       - hk-redis
     links:
       - hk-redis
-  hk-modules-system:
-    container_name: hk-modules-system
+  hk-modules-hk-system:
+    container_name: hk-modules-hk-system
     build:
-      context: ./hk/modules/system
-      dockerfile: dockerfile
+      context: ./hk/modules/hk-system
+      dockerhk-file: dockerhk-file
     ports:
       - "9201:9201"
     depends_on:
@@ -103,30 +103,30 @@ services:
     links:
       - hk-redis
       - hk-mysql
-  hk-modules-job:
-    container_name: hk-modules-job
+  hk-modules-hk-job:
+    container_name: hk-modules-hk-job
     build:
-      context: ./hk/modules/job
-      dockerfile: dockerfile
+      context: ./hk/modules/hk-job
+      dockerhk-file: dockerhk-file
     ports:
       - "9203:9203"
     depends_on:
       - hk-mysql
     links:
       - hk-mysql
-  hk-modules-file:
-    container_name: hk-modules-file
+  hk-modules-hk-file:
+    container_name: hk-modules-hk-file
     build:
-      context: ./hk/modules/file
-      dockerfile: dockerfile
+      context: ./hk/modules/hk-file
+      dockerhk-file: dockerhk-file
     ports:
       - "9300:9300"
     volumes:
-    - ./hk/uploadPath:/home/hk/uploadPath
+      - ./hk/uploadPath:/home/hk/uploadPath
   hk-visual-monitor:
     container_name: hk-visual-monitor
     build:
-      context: ./hk/visual/monitor
-      dockerfile: dockerfile
+      context: ./hk/hk-visual/hk-monitor
+      dockerhk-file: dockerhk-file
     ports:
       - "9100:9100"

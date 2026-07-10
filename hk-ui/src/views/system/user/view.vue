@@ -1,5 +1,6 @@
 <template>
-  <el-drawer title="用户信息详情" :visible.sync="visible" direction="rtl" size="68%" append-to-body :before-close="handleClose" custom-class="detail-drawer">
+  <el-drawer title="用户信息详情" :visible.sync="visible" direction="rtl" size="68%" append-to-body
+             :before-close="handleClose" custom-class="detail-drawer">
     <div v-loading="loading" class="drawer-content">
       <!-- 基本信息 -->
       <h4 class="section-header">基本信息</h4>
@@ -42,7 +43,9 @@
           <div class="info-item">
             <label class="info-label">用户状态：</label>
             <span class="info-value plaintext">
-              <el-tag size="small" :type="info.status === '0' ? 'success' : 'danger'">{{ info.status === '0' ? '正常' : '停用' }}</el-tag>
+              <el-tag size="small" :type="info.status === '0' ? 'success' : 'danger'">{{
+                  info.status === '0' ? '正常' : '停用'
+                }}</el-tag>
             </span>
           </div>
         </el-col>
@@ -126,7 +129,7 @@
 </template>
 
 <script>
-import { getUser } from '@/api/system/user'
+import {getUser} from '@/hk-api/hk-system/user'
 
 export default {
   name: 'UserViewDrawer',

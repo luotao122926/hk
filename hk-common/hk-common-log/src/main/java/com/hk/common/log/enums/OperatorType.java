@@ -2,11 +2,10 @@ package com.hk.common.log.enums;
 
 /**
  * 操作人类别
- * 
+ *
  * @author hk
  */
-public enum OperatorType
-{
+public enum OperatorType {
     /**
      * 其它
      */

@@ -10,11 +10,9 @@ import feign.RequestInterceptor;
  * @author hk
  **/
 @Configuration
-public class FeignAutoConfiguration
-{
+public class FeignAutoConfiguration {
     @Bean
-    public RequestInterceptor requestInterceptor()
-    {
+    public RequestInterceptor requestInterceptor() {
         return new FeignRequestInterceptor();
     }
 }

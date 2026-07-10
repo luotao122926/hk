@@ -30,8 +30,8 @@
                 </el-radio-button>
               </el-radio-group>
             </el-form-item>
-            <el-form-item v-if="showFileName" label="文件名" prop="fileName">
-              <el-input v-model="formData.fileName" placeholder="请输入文件名" clearable />
+            <el-form-item v-if="showFileName" label="文件名" prop="hk-fileName">
+              <el-input v-model="formData.hk-fileName" placeholder="请输入文件名" clearable/>
             </el-form-item>
           </el-col>
         </el-form>
@@ -55,11 +55,11 @@ export default {
   data() {
     return {
       formData: {
-        fileName: undefined,
-        type: 'file'
+        hk-fileName: undefined,
+        type: 'hk-file'
       },
       rules: {
-        fileName: [{
+        hk-fileName: [{
           required: true,
           message: '请输入文件名',
           trigger: 'blur'
@@ -72,21 +72,21 @@ export default {
       },
       typeOptions: [{
         label: '页面',
-        value: 'file'
+        value: 'hk-file'
       }, {
         label: '弹窗',
         value: 'dialog'
       }]
     }
   },
-  computed: {
-  },
+  computed: {},
   watch: {},
-  mounted() {},
+  mounted() {
+  },
   methods: {
     onOpen() {
       if (this.showFileName) {
-        this.formData.fileName = `${+new Date()}.vue`
+        this.formData.hk-fileName = `${+new Date()}.vue`
       }
     },
     onClose() {
@@ -97,7 +97,7 @@ export default {
     handleConfirm() {
       this.$refs.elForm.validate(valid => {
         if (!valid) return
-        this.$emit('confirm', { ...this.formData })
+        this.$emit('confirm', {...this.formData})
         this.close()
       })
     }

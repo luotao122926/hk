@@ -51,7 +51,7 @@
           style="width: 240px"
         >
           <el-option
-            v-for="dict in dict.type.sys_common_status"
+            v-for="dict in dict.type.sys_hk-common_status"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
@@ -85,8 +85,9 @@
           size="mini"
           :disabled="multiple"
           @click="handleDelete"
-          v-hasPermi="['system:operlog:remove']"
-        >删除</el-button>
+          v-hasPermi="['hk-system:operlog:remove']"
+        >删除
+        </el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -95,8 +96,9 @@
           icon="el-icon-delete"
           size="mini"
           @click="handleClean"
-          v-hasPermi="['system:operlog:remove']"
-        >清空</el-button>
+          v-hasPermi="['hk-system:operlog:remove']"
+        >清空
+        </el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -105,35 +107,40 @@
           icon="el-icon-download"
           size="mini"
           @click="handleExport"
-          v-hasPermi="['system:operlog:export']"
-        >导出</el-button>
+          v-hasPermi="['hk-system:operlog:export']"
+        >导出
+        </el-button>
       </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <el-table ref="tables" v-loading="loading" :data="list" @selection-change="handleSelectionChange" :default-sort="defaultSort" @sort-change="handleSortChange">
-      <el-table-column type="selection" width="50" align="center" />
-      <el-table-column label="日志编号" align="center" prop="operId" />
-      <el-table-column label="系统模块" align="center" prop="title" :show-overflow-tooltip="true" />
+    <el-table ref="tables" v-loading="loading" :data="list" @selection-change="handleSelectionChange"
+              :default-sort="defaultSort" @sort-change="handleSortChange">
+      <el-table-column type="selection" width="50" align="center"/>
+      <el-table-column label="日志编号" align="center" prop="operId"/>
+      <el-table-column label="系统模块" align="center" prop="title" :show-overflow-tooltip="true"/>
       <el-table-column label="操作类型" align="center" prop="businessType">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.sys_oper_type" :value="scope.row.businessType"/>
         </template>
       </el-table-column>
-      <el-table-column label="请求方式" align="center" prop="requestMethod" />
-      <el-table-column label="操作人员" align="center" prop="operName" width="110" :show-overflow-tooltip="true" sortable="custom" :sort-orders="['descending', 'ascending']"/>
-      <el-table-column label="操作地址" align="center" prop="operIp" width="130" :show-overflow-tooltip="true" />
+      <el-table-column label="请求方式" align="center" prop="requestMethod"/>
+      <el-table-column label="操作人员" align="center" prop="operName" width="110" :show-overflow-tooltip="true"
+                       sortable="custom" :sort-orders="['descending', 'ascending']"/>
+      <el-table-column label="操作地址" align="center" prop="operIp" width="130" :show-overflow-tooltip="true"/>
       <el-table-column label="操作状态" align="center" prop="status">
         <template slot-scope="scope">
-          <dict-tag :options="dict.type.sys_common_status" :value="scope.row.status"/>
+          <dict-tag :options="dict.type.sys_hk-common_status" :value="scope.row.status"/>
         </template>
       </el-table-column>
-      <el-table-column label="操作日期" align="center" prop="operTime" width="180" sortable="custom" :sort-orders="['descending', 'ascending']">
+      <el-table-column label="操作日期" align="center" prop="operTime" width="180" sortable="custom"
+                       :sort-orders="['descending', 'ascending']">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.operTime) }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="消耗时间" align="center" prop="costTime" width="110" :show-overflow-tooltip="true" sortable="custom" :sort-orders="['descending', 'ascending']">
+      <el-table-column label="消耗时间" align="center" prop="costTime" width="110" :show-overflow-tooltip="true"
+                       sortable="custom" :sort-orders="['descending', 'ascending']">
         <template slot-scope="scope">
           <span>{{ scope.row.costTime }}毫秒</span>
         </template>
@@ -145,8 +152,9 @@
             type="text"
             icon="el-icon-view"
             @click="handleDetail(scope.row,scope.index)"
-            v-hasPermi="['system:operlog:query']"
-          >详细</el-button>
+            v-hasPermi="['hk-system:operlog:query']"
+          >详细
+          </el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -159,18 +167,18 @@
       @pagination="getList"
     />
 
-    <operlog-detail :visible.sync="detailVisible" :row="detailRow" />
+    <operlog-detail :visible.sync="detailVisible" :row="detailRow"/>
   </div>
 </template>
 
 <script>
 import OperlogDetail from './detail'
-import { list, delOperlog, cleanOperlog } from "@/api/system/operlog"
+import {list, delOperlog, cleanOperlog} from "@/hk-api/hk-system/operlog"
 
 export default {
   name: "Operlog",
-  components: { OperlogDetail },
-  dicts: ['sys_oper_type', 'sys_common_status'],
+  components: {OperlogDetail},
+  dicts: ['sys_oper_type', 'sys_hk-common_status'],
   data() {
     return {
       // 遮罩层
@@ -191,7 +199,7 @@ export default {
       // 日期范围
       dateRange: [],
       // 默认排序
-      defaultSort: { prop: "operTime", order: "descending" },
+      defaultSort: {prop: "operTime", order: "descending"},
       // 表单参数
       form: {},
       // 查询参数
@@ -213,7 +221,7 @@ export default {
     /** 查询登录日志 */
     getList() {
       this.loading = true
-      list(this.addDateRange(this.queryParams, this.dateRange)).then( response => {
+      list(this.addDateRange(this.queryParams, this.dateRange)).then(response => {
           this.list = response.rows
           this.total = response.total
           this.loading = false
@@ -251,25 +259,27 @@ export default {
     /** 删除按钮操作 */
     handleDelete(row) {
       const operIds = row.operId || this.ids
-      this.$modal.confirm('是否确认删除日志编号为"' + operIds + '"的数据项？').then(function() {
+      this.$modal.confirm('是否确认删除日志编号为"' + operIds + '"的数据项？').then(function () {
         return delOperlog(operIds)
       }).then(() => {
         this.getList()
         this.$modal.msgSuccess("删除成功")
-      }).catch(() => {})
+      }).catch(() => {
+      })
     },
     /** 清空按钮操作 */
     handleClean() {
-      this.$modal.confirm('是否确认清空所有操作日志数据项？').then(function() {
+      this.$modal.confirm('是否确认清空所有操作日志数据项？').then(function () {
         return cleanOperlog()
       }).then(() => {
         this.getList()
         this.$modal.msgSuccess("清空成功")
-      }).catch(() => {})
+      }).catch(() => {
+      })
     },
     /** 导出按钮操作 */
     handleExport() {
-      this.download('system/operlog/export', {
+      this.download('hk-system/operlog/export', {
         ...this.queryParams
       }, `operlog_${new Date().getTime()}.xlsx`)
     }

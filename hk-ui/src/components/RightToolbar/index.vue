@@ -1,25 +1,28 @@
 <template>
   <div class="top-right-btn" :style="style">
     <el-row>
-      <el-tooltip class="item" effect="dark" :content="showSearch ? '隐藏搜索' : '显示搜索'" placement="top" v-if="search">
-        <el-button size="mini" circle icon="el-icon-search" @click="toggleSearch()" />
+      <el-tooltip class="item" effect="dark" :content="showSearch ? '隐藏搜索' : '显示搜索'" placement="top"
+                  v-if="search">
+        <el-button size="mini" circle icon="el-icon-search" @click="toggleSearch()"/>
       </el-tooltip>
       <el-tooltip class="item" effect="dark" content="刷新" placement="top">
-        <el-button size="mini" circle icon="el-icon-refresh" @click="refresh()" />
+        <el-button size="mini" circle icon="el-icon-refresh" @click="refresh()"/>
       </el-tooltip>
       <el-tooltip class="item" effect="dark" content="显隐列" placement="top" v-if="Object.keys(columns).length > 0">
         <el-button size="mini" circle icon="el-icon-menu" @click="showColumn()" v-if="showColumnsType == 'transfer'"/>
-        <el-dropdown trigger="click" :hide-on-click="false" style="padding-left: 12px" v-if="showColumnsType == 'checkbox'">
-          <el-button size="mini" circle icon="el-icon-menu" />
+        <el-dropdown trigger="click" :hide-on-click="false" style="padding-left: 12px"
+                     v-if="showColumnsType == 'checkbox'">
+          <el-button size="mini" circle icon="el-icon-menu"/>
           <el-dropdown-menu slot="dropdown">
             <!-- 全选/反选 按钮 -->
             <el-dropdown-item>
-              <el-checkbox :indeterminate="isIndeterminate" v-model="isChecked" @change="toggleCheckAll"> 列展示 </el-checkbox>
+              <el-checkbox :indeterminate="isIndeterminate" v-model="isChecked" @change="toggleCheckAll"> 列展示
+              </el-checkbox>
             </el-dropdown-item>
             <div class="check-line"></div>
             <template v-for="(item, key) in columns">
               <el-dropdown-item :key="key">
-                <el-checkbox v-model="item.visible" @change="checkboxChange($event, key)" :label="item.label" />
+                <el-checkbox v-model="item.visible" @change="checkboxChange($event, key)" :label="item.label"/>
               </el-dropdown-item>
             </template>
           </el-dropdown-menu>
@@ -96,16 +99,17 @@ export default {
       get() {
         return Array.isArray(this.columns) ? this.columns.every((col) => col.visible) : Object.values(this.columns).every((col) => col.visible)
       },
-      set() {}
+      set() {
+      }
     },
     isIndeterminate() {
       return Array.isArray(this.columns) ? this.columns.some((col) => col.visible) && !this.isChecked : Object.values(this.columns).some((col) => col.visible) && !this.isChecked
     },
     transferData() {
       if (Array.isArray(this.columns)) {
-        return this.columns.map((item, index) => ({ key: index, label: item.label }))
+        return this.columns.map((item, index) => ({key: index, label: item.label}))
       } else {
-        return Object.keys(this.columns).map((key, index) => ({ key: index, label: this.columns[key].label }))
+        return Object.keys(this.columns).map((key, index) => ({key: index, label: this.columns[key].label}))
       }
     }
   },
@@ -125,7 +129,8 @@ export default {
             })
           }
         }
-      } catch (e) {}
+      } catch (e) {
+      }
     }
     if (this.showColumnsType == 'transfer') {
       // transfer穿梭显隐列初始默认隐藏列
@@ -159,18 +164,21 @@ export default {
     _animateSearch(el, isHide) {
       const DURATION = 260
       const TRANSITION = 'max-height 0.25s ease, opacity 0.2s ease'
-      const clear = () => Object.assign(el.style, { transition: '', maxHeight: '', opacity: '', overflow: '' })
-      Object.assign(el.style, { overflow: 'hidden', transition: '' })
+      const clear = () => Object.assign(el.style, {transition: '', maxHeight: '', opacity: '', overflow: ''})
+      Object.assign(el.style, {overflow: 'hidden', transition: ''})
       if (isHide) {
-        Object.assign(el.style, { maxHeight: el.scrollHeight + 'px', opacity: '1', transition: TRANSITION })
-        requestAnimationFrame(() => Object.assign(el.style, { maxHeight: '0', opacity: '0' }))
-        setTimeout(() => { this.$emit('update:showSearch', false); clear() }, DURATION)
+        Object.assign(el.style, {maxHeight: el.scrollHeight + 'px', opacity: '1', transition: TRANSITION})
+        requestAnimationFrame(() => Object.assign(el.style, {maxHeight: '0', opacity: '0'}))
+        setTimeout(() => {
+          this.$emit('update:showSearch', false);
+          clear()
+        }, DURATION)
       } else {
         this.$emit('update:showSearch', true)
         this.$nextTick(() => {
-          Object.assign(el.style, { maxHeight: '0', opacity: '0' })
+          Object.assign(el.style, {maxHeight: '0', opacity: '0'})
           requestAnimationFrame(() => requestAnimationFrame(() => {
-            Object.assign(el.style, { transition: TRANSITION, maxHeight: el.scrollHeight + 'px', opacity: '1' })
+            Object.assign(el.style, {transition: TRANSITION, maxHeight: el.scrollHeight + 'px', opacity: '1'})
           }))
           setTimeout(clear, DURATION)
         })
@@ -223,12 +231,17 @@ export default {
       try {
         let state = {}
         if (Array.isArray(this.columns)) {
-          this.columns.forEach((col, index) => { state[index] = col.visible })
+          this.columns.forEach((col, index) => {
+            state[index] = col.visible
+          })
         } else {
-          Object.keys(this.columns).forEach(key => { state[key] = this.columns[key].visible })
+          Object.keys(this.columns).forEach(key => {
+            state[key] = this.columns[key].visible
+          })
         }
         cache.local.setJSON(this.storageKey, state)
-      } catch (e) {}
+      } catch (e) {
+      }
     }
   },
 }
@@ -241,9 +254,11 @@ export default {
   display: block;
   margin-left: 0px;
 }
+
 ::v-deep .el-transfer__button:first-child {
   margin-bottom: 10px;
 }
+
 .check-line {
   width: 90%;
   height: 1px;

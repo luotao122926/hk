@@ -22,8 +22,7 @@ import io.jsonwebtoken.security.MacAlgorithm;
  * We normalize the configured secret into a fixed HS512-compatible key so the
  * existing token creation and parsing flow can continue to work.</p>
  */
-public class JwtUtils
-{
+public class JwtUtils {
     private static final MacAlgorithm SIGNATURE_ALGORITHM = Jwts.SIG.HS512;
 
     public static String secret = TokenConstants.SECRET;
@@ -34,8 +33,7 @@ public class JwtUtils
      * @param claims claims payload
      * @return signed jwt token
      */
-    public static String createToken(Map<String, Object> claims)
-    {
+    public static String createToken(Map<String, Object> claims) {
         return Jwts.builder()
                 .claims(claims)
                 .signWith(getSigningKey(), SIGNATURE_ALGORITHM)
@@ -48,8 +46,7 @@ public class JwtUtils
      * @param token jwt token
      * @return claims payload
      */
-    public static Claims parseToken(String token)
-    {
+    public static Claims parseToken(String token) {
         return Jwts.parser()
                 .verifyWith(getSigningKey())
                 .build()
@@ -57,54 +54,43 @@ public class JwtUtils
                 .getPayload();
     }
 
-    public static String getUserKey(String token)
-    {
+    public static String getUserKey(String token) {
         Claims claims = parseToken(token);
         return getValue(claims, SecurityConstants.USER_KEY);
     }
 
-    public static String getUserKey(Claims claims)
-    {
+    public static String getUserKey(Claims claims) {
         return getValue(claims, SecurityConstants.USER_KEY);
     }
 
-    public static String getUserId(String token)
-    {
+    public static String getUserId(String token) {
         Claims claims = parseToken(token);
         return getValue(claims, SecurityConstants.DETAILS_USER_ID);
     }
 
-    public static String getUserId(Claims claims)
-    {
+    public static String getUserId(Claims claims) {
         return getValue(claims, SecurityConstants.DETAILS_USER_ID);
     }
 
-    public static String getUserName(String token)
-    {
+    public static String getUserName(String token) {
         Claims claims = parseToken(token);
         return getValue(claims, SecurityConstants.DETAILS_USERNAME);
     }
 
-    public static String getUserName(Claims claims)
-    {
+    public static String getUserName(Claims claims) {
         return getValue(claims, SecurityConstants.DETAILS_USERNAME);
     }
 
-    public static String getValue(Claims claims, String key)
-    {
+    public static String getValue(Claims claims, String key) {
         return Convert.toStr(claims.get(key), "");
     }
 
-    private static SecretKey getSigningKey()
-    {
-        try
-        {
+    private static SecretKey getSigningKey() {
+        try {
             byte[] secretBytes = secret.getBytes(StandardCharsets.UTF_8);
             byte[] normalizedKey = MessageDigest.getInstance("SHA-512").digest(secretBytes);
             return new SecretKeySpec(normalizedKey, SIGNATURE_ALGORITHM.getId());
-        }
-        catch (Exception e)
-        {
+        } catch (Exception e) {
             throw new IllegalStateException("Failed to initialize JWT signing key", e);
         }
     }

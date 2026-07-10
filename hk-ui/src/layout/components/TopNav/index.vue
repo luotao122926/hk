@@ -7,8 +7,8 @@
     <template v-for="(item, index) in topMenus">
       <el-menu-item :style="{'--theme': theme}" :index="item.path" :key="index" v-if="index < visibleNumber">
         <svg-icon
-        v-if="item.meta && item.meta.icon && item.meta.icon !== '#'"
-        :icon-class="item.meta.icon"/>
+          v-if="item.meta && item.meta.icon && item.meta.icon !== '#'"
+          :icon-class="item.meta.icon"/>
         {{ item.meta.title }}
       </el-menu-item>
     </template>
@@ -32,8 +32,8 @@
 </template>
 
 <script>
-import { constantRoutes } from "@/router"
-import { isHttp } from "@/utils/validate"
+import {constantRoutes} from "@/router"
+import {isHttp} from "@/utils/validate"
 
 // 隐藏侧边栏路由
 const hideList = ['/index', '/user/profile']
@@ -135,9 +135,9 @@ export default {
         const routeMenu = this.childrenMenus.find(item => item.path === key)
         if (routeMenu && routeMenu.query) {
           let query = JSON.parse(routeMenu.query)
-          this.$router.push({ path: key, query: query })
+          this.$router.push({path: key, query: query})
         } else {
-          this.$router.push({ path: key })
+          this.$router.push({path: key})
         }
         this.$store.dispatch('app/toggleSideBarHide', true)
       } else {

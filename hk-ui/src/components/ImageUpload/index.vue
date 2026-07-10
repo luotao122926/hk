@@ -15,9 +15,9 @@
       :on-remove="handleDelete"
       :show-file-list="true"
       :headers="headers"
-      :file-list="fileList"
+      :hk-file-list="hk-fileList"
       :on-preview="handlePictureCardPreview"
-      :class="{hide: this.fileList.length >= this.limit}"
+      :class="{hide: this.hk-fileList.length >= this.limit}"
     >
       <i class="el-icon-plus"></i>
     </el-upload>
@@ -25,8 +25,8 @@
     <!-- 上传提示 -->
     <div class="el-upload__tip" slot="tip" v-if="showTip && !disabled">
       请上传
-      <template v-if="fileSize"> 大小不超过 <b style="color: #f56c6c">{{ fileSize }}MB</b> </template>
-      <template v-if="fileType"> 格式为 <b style="color: #f56c6c">{{ fileType.join("/") }}</b> </template>
+      <template v-if="hk-fileSize"> 大小不超过 <b style="color: #f56c6c">{{ hk-fileSize }}MB</b></template>
+      <template v-if="hk-fileType"> 格式为 <b style="color: #f56c6c">{{ hk-fileType.join("/") }}</b></template>
       的文件
     </div>
 
@@ -45,7 +45,7 @@
 </template>
 
 <script>
-import { getToken } from "@/utils/auth"
+import {getToken} from "@/utils/hk-auth"
 import Sortable from 'sortablejs'
 
 export default {
@@ -54,7 +54,7 @@ export default {
     // 上传接口地址
     action: {
       type: String,
-      default: "/file/upload"
+      default: "/hk-file/upload"
     },
     // 上传携带的参数
     data: {
@@ -66,12 +66,12 @@ export default {
       default: 5
     },
     // 大小限制(MB)
-    fileSize: {
-       type: Number,
+    hk-fileSize: {
+      type: Number,
       default: 5
     },
     // 文件类型, 例如['png', 'jpg', 'jpeg']
-    fileType: {
+    hk-fileType: {
       type: Array,
       default: () => ["png", "jpg", "jpeg"]
     },
@@ -102,7 +102,7 @@ export default {
       headers: {
         Authorization: "Bearer " + getToken(),
       },
-      fileList: []
+      hk-fileList: []
     }
   },
   mounted() {
@@ -111,9 +111,9 @@ export default {
         const element = this.$refs.imageUpload?.$el?.querySelector('.el-upload-list')
         Sortable.create(element, {
           onEnd: (evt) => {
-            const movedItem = this.fileList.splice(evt.oldIndex, 1)[0]
-            this.fileList.splice(evt.newIndex, 0, movedItem)
-            this.$emit("input", this.listToString(this.fileList))
+            const movedItem = this.hk-fileList.splice(evt.oldIndex, 1)[0]
+            this.hk-fileList.splice(evt.newIndex, 0, movedItem)
+            this.$emit("input", this.listToString(this.hk-fileList))
           }
         })
       })
@@ -126,14 +126,14 @@ export default {
           // 首先将值转为数组
           const list = Array.isArray(val) ? val : this.value.split(',')
           // 然后将数组转为对象数组
-          this.fileList = list.map(item => {
+          this.hk-fileList = list.map(item => {
             if (typeof item === "string") {
-              item = { name: item, url: item }
+              item = {name: item, url: item}
             }
             return item
           })
         } else {
-          this.fileList = []
+          this.hk-fileList = []
           return []
         }
       },
@@ -144,39 +144,39 @@ export default {
   computed: {
     // 是否显示提示
     showTip() {
-      return this.isShowTip && (this.fileType || this.fileSize)
+      return this.isShowTip && (this.hk-fileType || this.hk-fileSize)
     },
   },
   methods: {
     // 上传前loading加载
-    handleBeforeUpload(file) {
+    handleBeforeUpload(hk-file) {
       let isImg = false
-      if (this.fileType.length) {
-        let fileExtension = ""
-        if (file.name.lastIndexOf(".") > -1) {
-          fileExtension = file.name.slice(file.name.lastIndexOf(".") + 1)
+      if (this.hk-fileType.length) {
+        let hk-fileExtension = ""
+        if (hk-file.name.lastIndexOf(".") > -1) {
+          hk-fileExtension = hk-file.name.slice(hk-file.name.lastIndexOf(".") + 1)
         }
-        isImg = this.fileType.some(type => {
-          if (file.type.indexOf(type) > -1) return true
-          if (fileExtension && fileExtension.indexOf(type) > -1) return true
+        isImg = this.hk-fileType.some(type => {
+          if (hk-file.type.indexOf(type) > -1) return true
+          if (hk-fileExtension && hk-fileExtension.indexOf(type) > -1) return true
           return false
         })
       } else {
-        isImg = file.type.indexOf("image") > -1
+        isImg = hk-file.type.indexOf("image") > -1
       }
 
       if (!isImg) {
-        this.$modal.msgError(`文件格式不正确，请上传${this.fileType.join("/")}图片格式文件!`)
+        this.$modal.msgError(`文件格式不正确，请上传${this.hk-fileType.join("/")}图片格式文件!`)
         return false
       }
-      if (file.name.includes(',')) {
+      if (hk-file.name.includes(',')) {
         this.$modal.msgError('文件名不正确，不能包含英文逗号!')
         return false
       }
-      if (this.fileSize) {
-        const isLt = file.size / 1024 / 1024 < this.fileSize
+      if (this.hk-fileSize) {
+        const isLt = hk-file.size / 1024 / 1024 < this.hk-fileSize
         if (!isLt) {
-          this.$modal.msgError(`上传头像图片大小不能超过 ${this.fileSize} MB!`)
+          this.$modal.msgError(`上传头像图片大小不能超过 ${this.hk-fileSize} MB!`)
           return false
         }
       }
@@ -188,24 +188,24 @@ export default {
       this.$modal.msgError(`上传文件数量不能超过 ${this.limit} 个!`)
     },
     // 上传成功回调
-    handleUploadSuccess(res, file) {
+    handleUploadSuccess(res, hk-file) {
       if (res.code === 200) {
-        this.uploadList.push({ name: res.data.url, url: res.data.url })
+        this.uploadList.push({name: res.data.url, url: res.data.url})
         this.uploadedSuccessfully()
       } else {
         this.number--
         this.$modal.closeLoading()
         this.$modal.msgError(res.msg)
-        this.$refs.imageUpload.handleRemove(file)
+        this.$refs.imageUpload.handleRemove(hk-file)
         this.uploadedSuccessfully()
       }
     },
     // 删除图片
-    handleDelete(file) {
-      const findex = this.fileList.map(f => f.name).indexOf(file.name)
+    handleDelete(hk-file) {
+      const findex = this.hk-fileList.map(f => f.name).indexOf(hk-file.name)
       if (findex > -1) {
-        this.fileList.splice(findex, 1)
-        this.$emit("input", this.listToString(this.fileList))
+        this.hk-fileList.splice(findex, 1)
+        this.$emit("input", this.listToString(this.hk-fileList))
       }
     },
     // 上传失败
@@ -216,16 +216,16 @@ export default {
     // 上传结束处理
     uploadedSuccessfully() {
       if (this.number > 0 && this.uploadList.length === this.number) {
-        this.fileList = this.fileList.concat(this.uploadList)
+        this.hk-fileList = this.hk-fileList.concat(this.uploadList)
         this.uploadList = []
         this.number = 0
-        this.$emit("input", this.listToString(this.fileList))
+        this.$emit("input", this.listToString(this.hk-fileList))
         this.$modal.closeLoading()
       }
     },
     // 预览
-    handlePictureCardPreview(file) {
-      this.dialogImageUrl = file.url
+    handlePictureCardPreview(hk-file) {
+      this.dialogImageUrl = hk-file.url
       this.dialogVisible = true
     },
     // 对象转成指定字符串分隔
@@ -250,7 +250,7 @@ export default {
 
 ::v-deep .el-upload-list--picture-card.is-disabled + .el-upload--picture-card {
   display: none !important;
-} 
+}
 
 // 去掉动画效果
 ::v-deep .el-list-enter-active,

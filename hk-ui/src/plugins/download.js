@@ -1,9 +1,9 @@
 import axios from 'axios'
 import {Loading, Message} from 'element-ui'
-import { saveAs } from 'file-saver'
-import { getToken } from '@/utils/auth'
+import {saveAs} from 'hk-file-saver'
+import {getToken} from '@/utils/hk-auth'
 import errorCode from '@/utils/errorCode'
-import { blobValidate } from "@/utils/hk"
+import {blobValidate} from "@/utils/hk"
 
 const baseURL = process.env.VUE_APP_BASE_API
 let downloadLoadingInstance
@@ -11,16 +11,20 @@ let downloadLoadingInstance
 export default {
   zip(url, name) {
     var url = baseURL + url
-    downloadLoadingInstance = Loading.service({ text: "正在下载数据，请稍候", spinner: "el-icon-loading", background: "rgba(0, 0, 0, 0.7)", })
+    downloadLoadingInstance = Loading.service({
+      text: "正在下载数据，请稍候",
+      spinner: "el-icon-loading",
+      background: "rgba(0, 0, 0, 0.7)",
+    })
     axios({
       method: 'get',
       url: url,
       responseType: 'blob',
-      headers: { 'Authorization': 'Bearer ' + getToken() }
+      headers: {'Authorization': 'Bearer ' + getToken()}
     }).then((res) => {
       const isBlob = blobValidate(res.data)
       if (isBlob) {
-        const blob = new Blob([res.data], { type: 'application/zip' })
+        const blob = new Blob([res.data], {type: 'application/zip'})
         this.saveAs(blob, name)
       } else {
         this.printErrMsg(res.data)

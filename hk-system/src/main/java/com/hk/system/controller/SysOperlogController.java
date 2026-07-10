@@ -1,8 +1,9 @@
 package com.hk.system.controller;
 
 import java.util.List;
+
 import jakarta.servlet.http.HttpServletResponse;
-import org.springframework.beans.factory.annotation.Autowired;
+import jakarta.annotation.Resource;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -23,56 +24,51 @@ import com.hk.system.service.ISysOperLogService;
 
 /**
  * 操作日志记录
- * 
+ *
  * @author hk
  */
 @RestController
 @RequestMapping("/operlog")
-public class SysOperlogController extends BaseController
-{
-    @Autowired
+public class SysOperlogController extends BaseController {
+    @Resource
     private ISysOperLogService operLogService;
 
-    @RequiresPermissions("system:operlog:list")
+    @RequiresPermissions("hk-system:operlog:list")
     @GetMapping("/list")
-    public TableDataInfo list(SysOperLog operLog)
-    {
+    public TableDataInfo list(SysOperLog operLog) {
         startPage();
         List<SysOperLog> list = operLogService.selectOperLogList(operLog);
         return getDataTable(list);
     }
 
     @Log(title = "操作日志", businessType = BusinessType.EXPORT)
-    @RequiresPermissions("system:operlog:export")
+    @RequiresPermissions("hk-system:operlog:export")
     @PostMapping("/export")
-    public void export(HttpServletResponse response, SysOperLog operLog)
-    {
+    public void export(HttpServletResponse response, SysOperLog operLog) {
         List<SysOperLog> list = operLogService.selectOperLogList(operLog);
         ExcelUtil<SysOperLog> util = new ExcelUtil<SysOperLog>(SysOperLog.class);
         util.exportExcel(response, list, "操作日志");
     }
 
     @Log(title = "操作日志", businessType = BusinessType.DELETE)
-    @RequiresPermissions("system:operlog:remove")
+    @RequiresPermissions("hk-system:operlog:remove")
     @DeleteMapping("/{operIds}")
-    public AjaxResult remove(@PathVariable Long[] operIds)
-    {
-        return toAjax(operLogService.deleteOperLogByIds(operIds));
+    public AjaxResult remove(@PathVariable Long[] operIds) {
+        return toAjax(operLogService.removeBatchByIds(List.of(operIds)));
     }
 
-    @RequiresPermissions("system:operlog:remove")
+    @RequiresPermissions("hk-system:operlog:remove")
     @Log(title = "操作日志", businessType = BusinessType.CLEAN)
     @DeleteMapping("/clean")
-    public AjaxResult clean()
-    {
+    public AjaxResult clean() {
         operLogService.cleanOperLog();
         return success();
     }
 
     @InnerAuth
     @PostMapping
-    public AjaxResult add(@RequestBody SysOperLog operLog)
-    {
-        return toAjax(operLogService.insertOperlog(operLog));
+    public AjaxResult add(@RequestBody SysOperLog operLog) {
+        return toAjax(operLogService.save(operLog));
     }
 }
+

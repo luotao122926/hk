@@ -1,5 +1,6 @@
 <template>
-  <el-dialog :title="`「${noticeTitle}」已读用户`" :visible.sync="visible" width="760px" top="6vh" append-to-body @close="handleClose">
+  <el-dialog :title="`「${noticeTitle}」已读用户`" :visible.sync="visible" width="760px" top="6vh" append-to-body
+             @close="handleClose">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" style="margin-bottom: 4px;">
       <el-form-item prop="searchValue">
         <el-input
@@ -23,23 +24,24 @@
       </el-form-item>
     </el-form>
     <el-table v-loading="loading" :data="userList" size="small" stripe height="340px">
-      <el-table-column type="index" label="序号" width="55" align="center" />
-      <el-table-column label="登录名称" prop="userName" align="center" :show-overflow-tooltip="true" />
-      <el-table-column label="用户名称" prop="nickName" align="center" :show-overflow-tooltip="true" />
-      <el-table-column label="所属部门" prop="deptName" align="center" :show-overflow-tooltip="true" />
-      <el-table-column label="手机号码" prop="phonenumber" align="center" width="120" />
+      <el-table-column type="index" label="序号" width="55" align="center"/>
+      <el-table-column label="登录名称" prop="userName" align="center" :show-overflow-tooltip="true"/>
+      <el-table-column label="用户名称" prop="nickName" align="center" :show-overflow-tooltip="true"/>
+      <el-table-column label="所属部门" prop="deptName" align="center" :show-overflow-tooltip="true"/>
+      <el-table-column label="手机号码" prop="phonenumber" align="center" width="120"/>
       <el-table-column label="阅读时间" prop="readTime" align="center" width="160">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.readTime) }}</span>
         </template>
       </el-table-column>
     </el-table>
-    <pagination v-show="total > 0" :total="total" :page.sync="queryParams.pageNum" :limit.sync="queryParams.pageSize" @pagination="getList" style="padding: 6px 0px;"/>
+    <pagination v-show="total > 0" :total="total" :page.sync="queryParams.pageNum" :limit.sync="queryParams.pageSize"
+                @pagination="getList" style="padding: 6px 0px;"/>
   </el-dialog>
 </template>
 
 <script>
-import { listNoticeReadUsers } from "@/api/system/notice"
+import {listNoticeReadUsers} from "@/hk-api/hk-system/notice"
 
 export default {
   name: "ReadUsers",
@@ -101,6 +103,7 @@ export default {
   color: #606266;
   line-height: 28px;
 }
+
 .read-stat strong {
   color: #409eff;
   font-size: 15px;

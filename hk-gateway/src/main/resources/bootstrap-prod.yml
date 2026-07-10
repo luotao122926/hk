@@ -1,0 +1,27 @@
+spring:
+  profiles:
+    active: prod
+  cloud:
+    nacos:
+      discovery:
+        server-addr: 192.168.164.69:9094
+      config:
+        server-addr: 192.168.164.69:9094
+    sentinel:
+      eager: true
+      transport:
+        dashboard: 127.0.0.1:8718
+      datasource:
+        ds1:
+          nacos:
+            server-addr: 192.168.164.69:9094
+            dataId: sentinel-hk-gateway
+            groupId: DEFAULT_GROUP
+            data-type: json
+            rule-type: gw-flow
+  config:
+    file-extension: yml
+    import:
+      - nacos:application-${spring.profiles.active}.${spring.config.file-extension}
+      - nacos:common-redis-datasource-${spring.profiles.active}.${spring.config.file-extension}
+      - nacos:${spring.application.name}-${spring.profiles.active}.${spring.config.file-extension}

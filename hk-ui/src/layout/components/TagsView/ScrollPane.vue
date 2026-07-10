@@ -1,6 +1,6 @@
 <template>
   <el-scrollbar ref="scrollContainer" :vertical="false" class="scroll-container" @wheel.native.prevent="handleScroll">
-    <slot />
+    <slot/>
   </el-scrollbar>
 </template>
 
@@ -41,6 +41,7 @@ export default {
       }
 
       const emit = this.$emit.bind(this)
+
       function step(timestamp) {
         if (!startTime) startTime = timestamp
         const elapsed = timestamp - startTime
@@ -135,10 +136,12 @@ export default {
   position: relative;
   overflow: hidden;
   width: 100%;
+
   ::v-deep {
     .el-scrollbar__bar {
       bottom: 0px;
     }
+
     .el-scrollbar__wrap {
       height: 34px;
       display: flex;

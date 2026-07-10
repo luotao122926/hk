@@ -1,7 +1,8 @@
 package com.hk.gateway.handler;
 
 import java.io.IOException;
-import org.springframework.beans.factory.annotation.Autowired;
+
+import jakarta.annotation.Resource;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.BodyInserters;
@@ -19,23 +20,19 @@ import reactor.core.publisher.Mono;
  * @author hk
  */
 @Component
-public class ValidateCodeHandler implements HandlerFunction<ServerResponse>
-{
-    @Autowired
+public class ValidateCodeHandler implements HandlerFunction<ServerResponse> {
+    @Resource
     private ValidateCodeService validateCodeService;
 
     @Override
-    public Mono<ServerResponse> handle(ServerRequest serverRequest)
-    {
+    public Mono<ServerResponse> handle(ServerRequest serverRequest) {
         AjaxResult ajax;
-        try
-        {
+        try {
             ajax = validateCodeService.createCaptcha();
-        }
-        catch (CaptchaException | IOException e)
-        {
+        } catch (CaptchaException | IOException e) {
             return Mono.error(e);
         }
         return ServerResponse.status(HttpStatus.OK).body(BodyInserters.fromValue(ajax));
     }
 }
+

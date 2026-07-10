@@ -6,14 +6,12 @@ import org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration;
 
 /**
  * 文件服务
- * 
+ *
  * @author hk
  */
-@SpringBootApplication(exclude = {DataSourceAutoConfiguration.class })
-public class HkFileApplication
-{
-    public static void main(String[] args)
-    {
+@SpringBootApplication(exclude = {DataSourceAutoConfiguration.class})
+public class HkFileApplication {
+    public static void main(String[] args) {
         SpringApplication.run(HkFileApplication.class, args);
         System.out.println("(♥◠‿◠)ﾉﾞ  文件服务模块启动成功   ლ(´ڡ`ლ)ﾞ  \n" +
                 " .-------.       ____     __        \n" +

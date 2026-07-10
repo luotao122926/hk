@@ -2,11 +2,10 @@ package com.hk.common.core.constant;
 
 /**
  * Token的Key常量
- * 
+ *
  * @author hk
  */
-public class TokenConstants
-{
+public class TokenConstants {
     /**
      * 令牌前缀
      */

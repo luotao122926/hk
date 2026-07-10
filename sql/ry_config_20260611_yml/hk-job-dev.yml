@@ -1,0 +1,22 @@
+# mybatis配置
+mybatis:
+    # 搜索指定包别名
+    typeAliasesPackage: com.hk.job.domain
+    # 配置 mapper 的扫描，找到所有 mapper.xml 映射文件
+    mapperLocations: classpath:mapper/**/*.xml
+
+# springdoc配置
+springdoc:
+  hk-gatewayUrl: http://localhost:8080/${spring.application.name}
+  hk-api-docs:
+    # 是否开启接口文档
+    enabled: true
+  info:
+    # 标题
+    title: '定时任务接口文档'
+    # 描述
+    description: '定时任务接口描述'
+    # 作者信息
+    contact:
+      name: Hk
+      url: https://hk.vip

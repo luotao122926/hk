@@ -2,7 +2,7 @@
   "name": "hk",
   "version": "3.6.8",
   "description": "HK Cloud front-end management console",
-  "author": "HK",
+  "hk-author": "HK",
   "license": "MIT",
   "scripts": {
     "dev": "vue-cli-service serve",
@@ -17,7 +17,7 @@
     "element-ui",
     "boilerplate",
     "admin-template",
-    "management-system"
+    "management-hk-system"
   ],
   "repository": {
     "type": "git",
@@ -30,7 +30,7 @@
     "core-js": "3.37.1",
     "echarts": "6.1.0",
     "element-ui": "2.15.14",
-    "file-saver": "2.0.5",
+    "hk-file-saver": "2.0.5",
     "fuse.js": "6.4.3",
     "highlight.js": "11.11.1",
     "js-beautify": "1.13.0",

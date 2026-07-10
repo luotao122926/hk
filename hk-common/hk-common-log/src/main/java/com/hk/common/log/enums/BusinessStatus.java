@@ -2,12 +2,11 @@ package com.hk.common.log.enums;
 
 /**
  * 操作状态
- * 
+ *
  * @author hk
  *
  */
-public enum BusinessStatus
-{
+public enum BusinessStatus {
     /**
      * 成功
      */

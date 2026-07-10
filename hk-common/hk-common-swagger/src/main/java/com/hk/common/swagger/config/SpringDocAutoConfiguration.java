@@ -2,6 +2,7 @@ package com.hk.common.swagger.config;
 
 import java.util.ArrayList;
 import java.util.List;
+
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -21,30 +22,26 @@ import io.swagger.v3.oas.models.servers.Server;
  */
 @EnableConfigurationProperties(SpringDocProperties.class)
 @ConditionalOnProperty(name = "springdoc.api-docs.enabled", havingValue = "true", matchIfMissing = true)
-public class SpringDocAutoConfiguration
-{
+public class SpringDocAutoConfiguration {
     @Bean
     @ConditionalOnMissingBean(OpenAPI.class)
-    public OpenAPI openApi(SpringDocProperties properties)
-    {
+    public OpenAPI openApi(SpringDocProperties properties) {
         return new OpenAPI().components(new Components()
-            // 设置认证的请求头
-            .addSecuritySchemes("apikey", securityScheme()))
-            .addSecurityItem(new SecurityRequirement().addList("apikey"))
-            .info(convertInfo(properties.getInfo()))
-            .servers(servers(properties.getGatewayUrl()));
+                        // 设置认证的请求头
+                        .addSecuritySchemes("apiKey", securityScheme()))
+                .addSecurityItem(new SecurityRequirement().addList("apiKey"))
+                .info(convertInfo(properties.getInfo()))
+                .servers(servers(properties.getGatewayUrl()));
     }
 
-    public SecurityScheme securityScheme()
-    {
+    public SecurityScheme securityScheme() {
         return new SecurityScheme().type(SecurityScheme.Type.APIKEY)
-            .name("Authorization")
-            .in(SecurityScheme.In.HEADER)
-            .scheme("Bearer");
+                .name("Authorization")
+                .in(SecurityScheme.In.HEADER)
+                .scheme("Bearer");
     }
 
-    private Info convertInfo(SpringDocProperties.InfoProperties infoProperties)
-    {
+    private Info convertInfo(SpringDocProperties.InfoProperties infoProperties) {
         Info info = new Info();
         info.setTitle(infoProperties.getTitle());
         info.setDescription(infoProperties.getDescription());
@@ -54,8 +51,7 @@ public class SpringDocAutoConfiguration
         return info;
     }
 
-    public List<Server> servers(String gatewayUrl)
-    {
+    public List<Server> servers(String gatewayUrl) {
         List<Server> serverList = new ArrayList<>();
         serverList.add(new Server().url(gatewayUrl));
         return serverList;

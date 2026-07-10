@@ -10,14 +10,15 @@
     <!-- 锁屏卡片 -->
     <div class="lock-card">
       <div class="avatar-wrap">
-        <img :src="avatar" class="lock-avatar" @error="onAvatarError" />
+        <img :src="avatar" class="lock-avatar" @error="onAvatarError"/>
         <div class="lock-icon">🔒</div>
       </div>
       <div class="lock-username">{{ nickName }}</div>
       <div class="lock-hint">系统已锁定，请输入密码解锁</div>
 
       <div class="input-wrap" :class="{ shake: isShaking }">
-        <input ref="passwordInput" v-model="password" type="password" placeholder="请输入登录密码" class="lock-input" @keydown.enter="handleUnlock" autocomplete="off" />
+        <input ref="passwordInput" v-model="password" type="password" placeholder="请输入登录密码" class="lock-input"
+               @keydown.enter="handleUnlock" autocomplete="off"/>
         <button class="unlock-btn" @click="handleUnlock" :disabled="loading">
           <span v-if="!loading">→</span>
           <span v-else class="loading-dot">···</span>
@@ -34,8 +35,8 @@
 </template>
 
 <script>
-import { mapGetters } from 'vuex'
-import { unlockScreen } from '@/api/login'
+import {mapGetters} from 'vuex'
+import {unlockScreen} from '@/hk-api/login'
 import defAva from '@/assets/images/profile.jpg'
 
 export default {
@@ -78,8 +79,8 @@ export default {
         const m = String(now.getMinutes()).padStart(2, '0')
         const s = String(now.getSeconds()).padStart(2, '0')
         this.currentTime = `${h}:${m}:${s}`
-        const days = ['星期日','星期一','星期二','星期三','星期四','星期五','星期六']
-        this.currentDate = `${now.getFullYear()}年${now.getMonth()+1}月${now.getDate()}日 ${days[now.getDay()]}`
+        const days = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六']
+        this.currentDate = `${now.getFullYear()}年${now.getMonth() + 1}月${now.getDate()}日 ${days[now.getDay()]}`
       }
       update()
       this.timer = setInterval(update, 1000)
@@ -108,7 +109,9 @@ export default {
     showError(msg) {
       this.errorMsg = msg
       this.isShaking = true
-      setTimeout(() => { this.isShaking = false }, 600)
+      setTimeout(() => {
+        this.isShaking = false
+      }, 600)
     },
     goLogin() {
       this.$store.dispatch('lock/unlockScreen')
@@ -200,7 +203,7 @@ export default {
   font-weight: 200;
   color: #fff;
   letter-spacing: 4px;
-  text-shadow: 0 0 40px rgba(255,255,255,0.3);
+  text-shadow: 0 0 40px rgba(255, 255, 255, 0.3);
   margin-bottom: 8px;
   font-variant-numeric: tabular-nums;
 }
@@ -209,7 +212,7 @@ export default {
   position: relative;
   z-index: 1;
   font-size: 15px;
-  color: rgba(255,255,255,0.6);
+  color: rgba(255, 255, 255, 0.6);
   margin-bottom: 48px;
   letter-spacing: 2px;
 }
@@ -227,7 +230,7 @@ export default {
   display: flex;
   flex-direction: column;
   align-items: center;
-  box-shadow: 0 25px 60px rgba(0,0,0,0.4);
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.4);
 }
 
 .avatar-wrap {
@@ -239,7 +242,7 @@ export default {
   width: 80px;
   height: 80px;
   border-radius: 50%;
-  border: 3px solid rgba(255,255,255,0.3);
+  border: 3px solid rgba(255, 255, 255, 0.3);
   object-fit: cover;
   display: block;
 }
@@ -248,7 +251,7 @@ export default {
   position: absolute;
   bottom: -4px;
   right: -4px;
-  background: rgba(255,255,255,0.15);
+  background: rgba(255, 255, 255, 0.15);
   border-radius: 50%;
   width: 26px;
   height: 26px;
@@ -268,7 +271,7 @@ export default {
 }
 
 .lock-hint {
-  color: rgba(255,255,255,0.5);
+  color: rgba(255, 255, 255, 0.5);
   font-size: 13px;
   margin-bottom: 28px;
 }
@@ -277,16 +280,16 @@ export default {
   width: 100%;
   display: flex;
   align-items: center;
-  background: rgba(255,255,255,0.1);
-  border: 1px solid rgba(255,255,255,0.2);
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 50px;
   padding: 4px 4px 4px 20px;
   transition: border-color 0.3s;
 }
 
 .input-wrap:focus-within {
-  border-color: rgba(255,255,255,0.6);
-  background: rgba(255,255,255,0.13);
+  border-color: rgba(255, 255, 255, 0.6);
+  background: rgba(255, 255, 255, 0.13);
 }
 
 .input-wrap.shake {
@@ -294,11 +297,21 @@ export default {
 }
 
 @keyframes shake {
-  0%, 100% { transform: translateX(0); }
-  20% { transform: translateX(-8px); }
-  40% { transform: translateX(8px); }
-  60% { transform: translateX(-6px); }
-  80% { transform: translateX(6px); }
+  0%, 100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-8px);
+  }
+  40% {
+    transform: translateX(8px);
+  }
+  60% {
+    transform: translateX(-6px);
+  }
+  80% {
+    transform: translateX(6px);
+  }
 }
 
 .lock-input {
@@ -312,7 +325,7 @@ export default {
 }
 
 .lock-input::placeholder {
-  color: rgba(255,255,255,0.35);
+  color: rgba(255, 255, 255, 0.35);
 }
 
 .unlock-btn {
@@ -354,8 +367,14 @@ export default {
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; transform: translateY(-4px); }
-  to   { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .lock-footer {
@@ -363,13 +382,13 @@ export default {
 }
 
 .lock-footer a {
-  color: rgba(255,255,255,0.4);
+  color: rgba(255, 255, 255, 0.4);
   font-size: 13px;
   text-decoration: none;
   transition: color 0.2s;
 }
 
 .lock-footer a:hover {
-  color: rgba(255,255,255,0.8);
+  color: rgba(255, 255, 255, 0.8);
 }
 </style>

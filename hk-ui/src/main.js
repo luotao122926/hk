@@ -12,13 +12,13 @@ import store from './store'
 import router from './router'
 import directive from './directive' // directive
 import plugins from './plugins' // plugins
-import { download } from '@/utils/request'
+import {download} from '@/utils/request'
 
 import './assets/icons' // icon
 import './permission' // permission control
-import { getDicts } from "@/api/system/dict/data"
-import { getConfigKey } from "@/api/system/config"
-import { parseTime, resetForm, addDateRange, selectDictLabel, selectDictLabels, handleTree } from "@/utils/hk"
+import {getDicts} from "@/hk-api/hk-system/dict/data"
+import {getConfigKey} from "@/hk-api/hk-system/config"
+import {parseTime, resetForm, addDateRange, selectDictLabel, selectDictLabels, handleTree} from "@/utils/hk"
 // 分页组件
 import Pagination from "@/components/Pagination"
 // 自定义表格工具组件
@@ -62,7 +62,7 @@ DictData.install()
 
 /**
  * If you don't want to use mock-server
- * you want to use MockJs for mock api
+ * you want to use MockJs for mock hk-api
  * you can execute: mockXHR()
  *
  * Currently MockJs will be used in the production environment,

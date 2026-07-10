@@ -1,6 +1,6 @@
 <template>
   <div class="header-search">
-    <svg-icon class-name="search-icon" icon-class="search" @click.stop="click" />
+    <svg-icon class-name="search-icon" icon-class="search" @click.stop="click"/>
     <el-dialog
       :visible.sync="show"
       width="600px"
@@ -40,13 +40,13 @@
               @mouseleave="activeIndex = -1"
             >
               <div class="left">
-                <svg-icon class="menu-icon" :icon-class="item.icon" />
+                <svg-icon class="menu-icon" :icon-class="item.icon"/>
               </div>
               <div class="search-info" @click="change(item)">
                 <div class="menu-title" v-html="highlightText(item.title.join(' / '))"></div>
                 <div class="menu-path" v-html="highlightText(item.path)"></div>
               </div>
-              <svg-icon icon-class="enter" v-show="index === activeIndex" />
+              <svg-icon icon-class="enter" v-show="index === activeIndex"/>
             </div>
           </template>
 
@@ -77,7 +77,7 @@
 <script>
 import Fuse from 'fuse.js/dist/fuse.min.js'
 import path from 'path'
-import { isHttp } from '@/utils/validate'
+import {isHttp} from '@/utils/validate'
 
 export default {
   name: 'HeaderSearch',
@@ -138,7 +138,7 @@ export default {
         window.open(p.substr(pindex, p.length), '_blank')
       } else {
         if (query) {
-          this.$router.push({ path: p, query: JSON.parse(query) })
+          this.$router.push({path: p, query: JSON.parse(query)})
         } else {
           this.$router.push(p)
         }
@@ -166,7 +166,9 @@ export default {
     generateRoutes(routes, basePath = '/', prefixTitle = []) {
       let res = []
       for (const router of routes) {
-        if (router.hidden) { continue }
+        if (router.hidden) {
+          continue
+        }
         const data = {
           path: !isHttp(router.path) ? path.resolve(basePath, router.path) : router.path,
           title: [...prefixTitle],

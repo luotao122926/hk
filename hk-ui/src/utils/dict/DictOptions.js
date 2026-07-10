@@ -1,4 +1,4 @@
-import { mergeRecursive } from "@/utils/hk"
+import {mergeRecursive} from "@/utils/hk"
 import dictConverter from './DictConverter'
 
 export const options = {
