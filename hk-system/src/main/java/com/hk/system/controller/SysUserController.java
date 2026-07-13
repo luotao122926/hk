@@ -1,4 +1,4 @@
-﻿package com.hk.system.controller;
+package com.hk.system.controller;
 
 import java.io.IOException;
 import java.util.Date;

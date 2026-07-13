@@ -6,7 +6,7 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 /**
- * 绯荤粺妯″潡
+ * 系统模块
  *
  * @author hk
  */
@@ -16,6 +16,6 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 public class HkSystemApplication {
     public static void main(String[] args) {
         SpringApplication.run(HkSystemApplication.class, args);
-        System.out.println("(鈾モ棤鈥库棤)锞夛緸  huake 绯荤粺妯″潡鍚姩鎴愬姛   醿?麓凇`醿?锞?);
+        System.out.println("(♥◠‿◠)ﾉﾞ  huake 系统模块启动成功   ლ(´ڡ`ლ)ﾞ");
     }
 }

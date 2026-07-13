@@ -17,6 +17,7 @@ import com.hk.common.datascope.annotation.DataScope;
 import com.hk.common.security.utils.SecurityUtils;
 import com.hk.system.api.domain.SysDept;
 import com.hk.system.api.domain.SysRole;
+import com.hk.system.domain.vo.TreeSelect;
 import com.hk.system.mapper.SysDeptMapper;
 import com.hk.system.mapper.SysRoleMapper;
 import com.hk.system.service.ISysDeptService;
