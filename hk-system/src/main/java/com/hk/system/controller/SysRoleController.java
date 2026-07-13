@@ -1,4 +1,4 @@
-package com.hk.system.controller;
+﻿package com.hk.system.controller;
 
 import java.util.List;
 
@@ -30,7 +30,7 @@ import com.hk.system.service.ISysRoleService;
 import com.hk.system.service.ISysUserService;
 
 /**
- * 角色信息
+ * 瑙掕壊淇℃伅
  *
  * @author hk
  */
@@ -54,17 +54,17 @@ public class SysRoleController extends BaseController {
         return getDataTable(list);
     }
 
-    @Log(title = "角色管理", businessType = BusinessType.EXPORT)
+    @Log(title = "瑙掕壊绠＄悊", businessType = BusinessType.EXPORT)
     @RequiresPermissions("hk-system:role:export")
     @PostMapping("/export")
     public void export(HttpServletResponse response, SysRole role) {
         List<SysRole> list = roleService.selectRoleList(role);
         ExcelUtil<SysRole> util = new ExcelUtil<SysRole>(SysRole.class);
-        util.exportExcel(response, list, "角色数据");
+        util.exportExcel(response, list, "瑙掕壊鏁版嵁");
     }
 
     /**
-     * 根据角色编号获取详细信息
+     * 鏍规嵁瑙掕壊缂栧彿鑾峰彇璇︾粏淇℃伅
      */
     @RequiresPermissions("hk-system:role:query")
     @GetMapping(value = "/{roleId}")
@@ -74,16 +74,16 @@ public class SysRoleController extends BaseController {
     }
 
     /**
-     * 新增角色
+     * 鏂板瑙掕壊
      */
     @RequiresPermissions("hk-system:role:add")
-    @Log(title = "角色管理", businessType = BusinessType.INSERT)
+    @Log(title = "瑙掕壊绠＄悊", businessType = BusinessType.INSERT)
     @PostMapping
     public AjaxResult add(@Validated @RequestBody SysRole role) {
         if (!roleService.checkRoleNameUnique(role)) {
-            return error("新增角色'" + role.getRoleName() + "'失败，角色名称已存在");
+            return error("鏂板瑙掕壊'" + role.getRoleName() + "'澶辫触锛岃鑹插悕绉板凡瀛樺湪");
         } else if (!roleService.checkRoleKeyUnique(role)) {
-            return error("新增角色'" + role.getRoleName() + "'失败，角色权限已存在");
+            return error("鏂板瑙掕壊'" + role.getRoleName() + "'澶辫触锛岃鑹叉潈闄愬凡瀛樺湪");
         }
         role.setCreateBy(SecurityUtils.getUsername());
         return toAjax(roleService.insertRole(role));
@@ -91,28 +91,28 @@ public class SysRoleController extends BaseController {
     }
 
     /**
-     * 修改保存角色
+     * 淇敼淇濆瓨瑙掕壊
      */
     @RequiresPermissions("hk-system:role:edit")
-    @Log(title = "角色管理", businessType = BusinessType.UPDATE)
+    @Log(title = "瑙掕壊绠＄悊", businessType = BusinessType.UPDATE)
     @PutMapping
     public AjaxResult edit(@Validated @RequestBody SysRole role) {
         roleService.checkRoleAllowed(role);
         roleService.checkRoleDataScope(role.getRoleId());
         if (!roleService.checkRoleNameUnique(role)) {
-            return error("修改角色'" + role.getRoleName() + "'失败，角色名称已存在");
+            return error("淇敼瑙掕壊'" + role.getRoleName() + "'澶辫触锛岃鑹插悕绉板凡瀛樺湪");
         } else if (!roleService.checkRoleKeyUnique(role)) {
-            return error("修改角色'" + role.getRoleName() + "'失败，角色权限已存在");
+            return error("淇敼瑙掕壊'" + role.getRoleName() + "'澶辫触锛岃鑹叉潈闄愬凡瀛樺湪");
         }
         role.setUpdateBy(SecurityUtils.getUsername());
         return toAjax(roleService.updateRole(role));
     }
 
     /**
-     * 修改保存数据权限
+     * 淇敼淇濆瓨鏁版嵁鏉冮檺
      */
     @RequiresPermissions("hk-system:role:edit")
-    @Log(title = "角色管理", businessType = BusinessType.UPDATE)
+    @Log(title = "瑙掕壊绠＄悊", businessType = BusinessType.UPDATE)
     @PutMapping("/dataScope")
     public AjaxResult dataScope(@RequestBody SysRole role) {
         roleService.checkRoleAllowed(role);
@@ -121,10 +121,10 @@ public class SysRoleController extends BaseController {
     }
 
     /**
-     * 状态修改
+     * 鐘舵€佷慨鏀?
      */
     @RequiresPermissions("hk-system:role:edit")
-    @Log(title = "角色管理", businessType = BusinessType.UPDATE)
+    @Log(title = "瑙掕壊绠＄悊", businessType = BusinessType.UPDATE)
     @PutMapping("/changeStatus")
     public AjaxResult changeStatus(@RequestBody SysRole role) {
         roleService.checkRoleAllowed(role);
@@ -134,17 +134,17 @@ public class SysRoleController extends BaseController {
     }
 
     /**
-     * 删除角色
+     * 鍒犻櫎瑙掕壊
      */
     @RequiresPermissions("hk-system:role:remove")
-    @Log(title = "角色管理", businessType = BusinessType.DELETE)
+    @Log(title = "瑙掕壊绠＄悊", businessType = BusinessType.DELETE)
     @DeleteMapping("/{roleIds}")
     public AjaxResult remove(@PathVariable Long[] roleIds) {
         return toAjax(roleService.deleteRoleByIds(roleIds));
     }
 
     /**
-     * 获取角色选择框列表
+     * 鑾峰彇瑙掕壊閫夋嫨妗嗗垪琛?
      */
     @RequiresPermissions("hk-system:role:query")
     @GetMapping("/optionselect")
@@ -153,7 +153,7 @@ public class SysRoleController extends BaseController {
     }
 
     /**
-     * 查询已分配用户角色列表
+     * 鏌ヨ宸插垎閰嶇敤鎴疯鑹插垪琛?
      */
     @RequiresPermissions("hk-system:role:list")
     @GetMapping("/authUser/allocatedList")
@@ -164,7 +164,7 @@ public class SysRoleController extends BaseController {
     }
 
     /**
-     * 查询未分配用户角色列表
+     * 鏌ヨ鏈垎閰嶇敤鎴疯鑹插垪琛?
      */
     @RequiresPermissions("hk-system:role:list")
     @GetMapping("/authUser/unallocatedList")
@@ -175,30 +175,30 @@ public class SysRoleController extends BaseController {
     }
 
     /**
-     * 取消授权用户
+     * 鍙栨秷鎺堟潈鐢ㄦ埛
      */
     @RequiresPermissions("hk-system:role:edit")
-    @Log(title = "角色管理", businessType = BusinessType.GRANT)
+    @Log(title = "瑙掕壊绠＄悊", businessType = BusinessType.GRANT)
     @PutMapping("/authUser/cancel")
     public AjaxResult cancelAuthUser(@RequestBody SysUserRole userRole) {
         return toAjax(roleService.deleteAuthUser(userRole));
     }
 
     /**
-     * 批量取消授权用户
+     * 鎵归噺鍙栨秷鎺堟潈鐢ㄦ埛
      */
     @RequiresPermissions("hk-system:role:edit")
-    @Log(title = "角色管理", businessType = BusinessType.GRANT)
+    @Log(title = "瑙掕壊绠＄悊", businessType = BusinessType.GRANT)
     @PutMapping("/authUser/cancelAll")
     public AjaxResult cancelAuthUserAll(Long roleId, Long[] userIds) {
         return toAjax(roleService.deleteAuthUsers(roleId, userIds));
     }
 
     /**
-     * 批量选择用户授权
+     * 鎵归噺閫夋嫨鐢ㄦ埛鎺堟潈
      */
     @RequiresPermissions("hk-system:role:edit")
-    @Log(title = "角色管理", businessType = BusinessType.GRANT)
+    @Log(title = "瑙掕壊绠＄悊", businessType = BusinessType.GRANT)
     @PutMapping("/authUser/selectAll")
     public AjaxResult selectAuthUserAll(Long roleId, Long[] userIds) {
         roleService.checkRoleDataScope(roleId);
@@ -206,7 +206,7 @@ public class SysRoleController extends BaseController {
     }
 
     /**
-     * 获取对应角色部门树列表
+     * 鑾峰彇瀵瑰簲瑙掕壊閮ㄩ棬鏍戝垪琛?
      */
     @RequiresPermissions("hk-system:role:query")
     @GetMapping(value = "/deptTree/{roleId}")

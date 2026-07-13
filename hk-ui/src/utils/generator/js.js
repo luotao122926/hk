@@ -8,7 +8,7 @@ const units = {
 }
 let confGlobal
 const inheritAttrs = {
-  hk-file: '',
+  'hk-file': '',
   dialog: 'inheritAttrs: false,'
 }
 
@@ -60,7 +60,7 @@ function buildAttributes(el, dataList, ruleList, optionsList, methodList, propsL
   if (el.action && el.tag === 'el-upload') {
     uploadVarList.push(
       `${el.vModel}Action: '${el.action}',
-      ${el.vModel}hk-fileList: [],`
+      ${el.vModel}FileList: [],`
     )
     methodList.push(buildBeforeUpload(el))
     if (!el['auto-upload']) {
@@ -79,7 +79,7 @@ function mixinMethod(type) {
   const list = [];
   const
     minxins = {
-      hk-file: confGlobal.formBtns ? {
+      'hk-file': confGlobal.formBtns ? {
         submitForm: `submitForm() {
         this.$refs['${confGlobal.formRef}'].validate(valid => {
           if(!valid) return
@@ -174,21 +174,21 @@ function buildBeforeUpload(conf) {
   let acceptCode = '';
   const
     returnList = []
-  if (conf.hk-fileSize) {
-    rightSizeCode = `let isRightSize = hk-file.size / ${unitNum} < ${conf.hk-fileSize}
+  if (conf.fileSize) {
+    rightSizeCode = `let isRightSize = file.size / ${unitNum} < ${conf.fileSize}
     if(!isRightSize){
       this.$message.error('文件大小超过 ${conf.hk-fileSize}${conf.sizeUnit}')
     }`
     returnList.push('isRightSize')
   }
   if (conf.accept) {
-    acceptCode = `let isAccept = new RegExp('${conf.accept}').test(hk-file.type)
+    acceptCode = `let isAccept = new RegExp('${conf.accept}').test(file.type)
     if(!isAccept){
       this.$message.error('应该选择${conf.accept}类型的文件')
     }`
     returnList.push('isAccept')
   }
-  const str = `${conf.vModel}BeforeUpload(hk-file) {
+  const str = `${conf.vModel}BeforeUpload(file) {
     ${rightSizeCode}
     ${acceptCode}
     return ${returnList.join('&&')}

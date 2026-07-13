@@ -1,10 +1,25 @@
 package com.hk.system.domain.dto;
 
-import com.hk.system.domain.SysRoleMenu;
+import com.hk.common.core.web.domain.BaseDTO;
+import lombok.Getter;
+import lombok.Setter;
 
 /**
- * SysRoleMenu DTO
+ * 角色和菜单关联 sys_role_menu
+ *
+ * @author hk
  */
-public class SysRoleMenuDTO extends SysRoleMenu {
-    private static final long serialVersionUID = 1L;
+@Getter
+@Setter
+public class SysRoleMenuDTO extends BaseDTO {
+    /**
+     * 角色ID
+     */
+    private Long roleId;
+
+    /**
+     * 菜单ID
+     */
+    private Long menuId;
+
 }

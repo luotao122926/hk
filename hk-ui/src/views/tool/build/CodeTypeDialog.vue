@@ -55,11 +55,11 @@ export default {
   data() {
     return {
       formData: {
-        hk-fileName: undefined,
+        fileName: undefined,
         type: 'hk-file'
       },
       rules: {
-        hk-fileName: [{
+        fileName: [{
           required: true,
           message: '请输入文件名',
           trigger: 'blur'
@@ -86,7 +86,7 @@ export default {
   methods: {
     onOpen() {
       if (this.showFileName) {
-        this.formData.hk-fileName = `${+new Date()}.vue`
+        this.formData.fileName = `${+new Date()}.vue`
       }
     },
     onClose() {

@@ -1,4 +1,4 @@
-package com.hk.system.controller;
+﻿package com.hk.system.controller;
 
 import java.util.List;
 
@@ -25,7 +25,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * 岗位信息操作处理
+ * 宀椾綅淇℃伅鎿嶄綔澶勭悊
  *
  * @author hk
  */
@@ -36,7 +36,7 @@ public class SysPostController extends BaseController {
     private ISysPostService postService;
 
     /**
-     * 获取岗位列表
+     * 鑾峰彇宀椾綅鍒楄〃
      */
     @RequiresPermissions("hk-system:post:list")
     @GetMapping("/list")
@@ -46,17 +46,17 @@ public class SysPostController extends BaseController {
         return getDataTable(list);
     }
 
-    @Log(title = "岗位管理", businessType = BusinessType.EXPORT)
+    @Log(title = "宀椾綅绠＄悊", businessType = BusinessType.EXPORT)
     @RequiresPermissions("hk-system:post:export")
     @PostMapping("/export")
     public void export(HttpServletResponse response, SysPost post) {
         List<SysPost> list = postService.selectPostList(post);
         ExcelUtil<SysPost> util = new ExcelUtil<>(SysPost.class);
-        util.exportExcel(response, list, "岗位数据");
+        util.exportExcel(response, list, "宀椾綅鏁版嵁");
     }
 
     /**
-     * 根据岗位编号获取详细信息
+     * 鏍规嵁宀椾綅缂栧彿鑾峰彇璇︾粏淇℃伅
      */
     @RequiresPermissions("hk-system:post:query")
     @GetMapping(value = "/{postId}")
@@ -65,49 +65,49 @@ public class SysPostController extends BaseController {
     }
 
     /**
-     * 新增岗位
+     * 鏂板宀椾綅
      */
     @RequiresPermissions("hk-system:post:add")
-    @Log(title = "岗位管理", businessType = BusinessType.INSERT)
+    @Log(title = "宀椾綅绠＄悊", businessType = BusinessType.INSERT)
     @PostMapping
     public AjaxResult add(@Validated @RequestBody SysPost post) {
         if (!postService.checkPostNameUnique(post)) {
-            return error("新增岗位'" + post.getPostName() + "'失败，岗位名称已存在");
+            return error("鏂板宀椾綅'" + post.getPostName() + "'澶辫触锛屽矖浣嶅悕绉板凡瀛樺湪");
         } else if (!postService.checkPostCodeUnique(post)) {
-            return error("新增岗位'" + post.getPostName() + "'失败，岗位编码已存在");
+            return error("鏂板宀椾綅'" + post.getPostName() + "'澶辫触锛屽矖浣嶇紪鐮佸凡瀛樺湪");
         }
         post.setCreateBy(SecurityUtils.getUsername());
         return toAjax(postService.save(post));
     }
 
     /**
-     * 修改岗位
+     * 淇敼宀椾綅
      */
     @RequiresPermissions("hk-system:post:edit")
-    @Log(title = "岗位管理", businessType = BusinessType.UPDATE)
+    @Log(title = "宀椾綅绠＄悊", businessType = BusinessType.UPDATE)
     @PutMapping
     public AjaxResult edit(@Validated @RequestBody SysPost post) {
         if (!postService.checkPostNameUnique(post)) {
-            return error("修改岗位'" + post.getPostName() + "'失败，岗位名称已存在");
+            return error("淇敼宀椾綅'" + post.getPostName() + "'澶辫触锛屽矖浣嶅悕绉板凡瀛樺湪");
         } else if (!postService.checkPostCodeUnique(post)) {
-            return error("修改岗位'" + post.getPostName() + "'失败，岗位编码已存在");
+            return error("淇敼宀椾綅'" + post.getPostName() + "'澶辫触锛屽矖浣嶇紪鐮佸凡瀛樺湪");
         }
         post.setUpdateBy(SecurityUtils.getUsername());
         return toAjax(postService.updateById(post));
     }
 
     /**
-     * 删除岗位
+     * 鍒犻櫎宀椾綅
      */
     @RequiresPermissions("hk-system:post:remove")
-    @Log(title = "岗位管理", businessType = BusinessType.DELETE)
+    @Log(title = "宀椾綅绠＄悊", businessType = BusinessType.DELETE)
     @DeleteMapping("/{postIds}")
     public AjaxResult remove(@PathVariable Long[] postIds) {
         return toAjax(postService.deletePostByIds(postIds));
     }
 
     /**
-     * 获取岗位选择框列表
+     * 鑾峰彇宀椾綅閫夋嫨妗嗗垪琛?
      */
     @GetMapping("/optionselect")
     public AjaxResult optionselect() {

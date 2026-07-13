@@ -1,4 +1,4 @@
-package com.hk.system.controller;
+﻿package com.hk.system.controller;
 
 import java.util.List;
 import java.util.Map;
@@ -26,7 +26,7 @@ import com.hk.system.api.domain.SysDept;
 import com.hk.system.service.ISysDeptService;
 
 /**
- * 部门信息
+ * 閮ㄩ棬淇℃伅
  *
  * @author hk
  */
@@ -37,7 +37,7 @@ public class SysDeptController extends BaseController {
     private ISysDeptService deptService;
 
     /**
-     * 获取部门列表
+     * 鑾峰彇閮ㄩ棬鍒楄〃
      */
     @RequiresPermissions("hk-system:dept:list")
     @GetMapping("/list")
@@ -47,7 +47,7 @@ public class SysDeptController extends BaseController {
     }
 
     /**
-     * 查询部门列表（排除节点）
+     * 鏌ヨ閮ㄩ棬鍒楄〃锛堟帓闄よ妭鐐癸級
      */
     @RequiresPermissions("hk-system:dept:list")
     @GetMapping("/list/exclude/{deptId}")
@@ -59,7 +59,7 @@ public class SysDeptController extends BaseController {
     }
 
     /**
-     * 根据部门编号获取详细信息
+     * 鏍规嵁閮ㄩ棬缂栧彿鑾峰彇璇︾粏淇℃伅
      */
     @RequiresPermissions("hk-system:dept:query")
     @GetMapping(value = "/{deptId}")
@@ -69,45 +69,45 @@ public class SysDeptController extends BaseController {
     }
 
     /**
-     * 新增部门
+     * 鏂板閮ㄩ棬
      */
     @RequiresPermissions("hk-system:dept:add")
-    @Log(title = "部门管理", businessType = BusinessType.INSERT)
+    @Log(title = "閮ㄩ棬绠＄悊", businessType = BusinessType.INSERT)
     @PostMapping
     public AjaxResult add(@Validated @RequestBody SysDept dept) {
         if (!deptService.checkDeptNameUnique(dept)) {
-            return error("新增部门'" + dept.getDeptName() + "'失败，部门名称已存在");
+            return error("鏂板閮ㄩ棬'" + dept.getDeptName() + "'澶辫触锛岄儴闂ㄥ悕绉板凡瀛樺湪");
         }
         dept.setCreateBy(SecurityUtils.getUsername());
         return toAjax(deptService.insertDept(dept));
     }
 
     /**
-     * 修改部门
+     * 淇敼閮ㄩ棬
      */
     @RequiresPermissions("hk-system:dept:edit")
-    @Log(title = "部门管理", businessType = BusinessType.UPDATE)
+    @Log(title = "閮ㄩ棬绠＄悊", businessType = BusinessType.UPDATE)
     @PutMapping
     public AjaxResult edit(@Validated @RequestBody SysDept dept) {
         Long deptId = dept.getDeptId();
         deptService.checkDeptDataScope(deptId);
         if (!deptService.checkDeptNameUnique(dept)) {
-            return error("修改部门'" + dept.getDeptName() + "'失败，部门名称已存在");
+            return error("淇敼閮ㄩ棬'" + dept.getDeptName() + "'澶辫触锛岄儴闂ㄥ悕绉板凡瀛樺湪");
         } else if (dept.getParentId().equals(deptId)) {
-            return error("修改部门'" + dept.getDeptName() + "'失败，上级部门不能是自己");
+            return error("淇敼閮ㄩ棬'" + dept.getDeptName() + "'澶辫触锛屼笂绾ч儴闂ㄤ笉鑳芥槸鑷繁");
         } else if (StringUtils.equals(UserConstants.DEPT_DISABLE, dept.getStatus())
                 && deptService.selectNormalChildrenDeptById(deptId) > 0) {
-            return error("该部门包含未停用的子部门！");
+            return error("璇ラ儴闂ㄥ寘鍚湭鍋滅敤鐨勫瓙閮ㄩ棬锛?);
         }
         dept.setUpdateBy(SecurityUtils.getUsername());
         return toAjax(deptService.updateDept(dept));
     }
 
     /**
-     * 保存部门排序
+     * 淇濆瓨閮ㄩ棬鎺掑簭
      */
     @RequiresPermissions("hk-system:dept:edit")
-    @Log(title = "保存部门排序", businessType = BusinessType.UPDATE)
+    @Log(title = "淇濆瓨閮ㄩ棬鎺掑簭", businessType = BusinessType.UPDATE)
     @PutMapping("/updateSort")
     public AjaxResult updateSort(@RequestBody Map<String, String> params) {
         String[] deptIds = params.get("deptIds").split(",");
@@ -117,17 +117,17 @@ public class SysDeptController extends BaseController {
     }
 
     /**
-     * 删除部门
+     * 鍒犻櫎閮ㄩ棬
      */
     @RequiresPermissions("hk-system:dept:remove")
-    @Log(title = "部门管理", businessType = BusinessType.DELETE)
+    @Log(title = "閮ㄩ棬绠＄悊", businessType = BusinessType.DELETE)
     @DeleteMapping("/{deptId}")
     public AjaxResult remove(@PathVariable Long deptId) {
         if (deptService.hasChildByDeptId(deptId)) {
-            return warn("存在下级部门,不允许删除");
+            return warn("瀛樺湪涓嬬骇閮ㄩ棬,涓嶅厑璁稿垹闄?);
         }
         if (deptService.checkDeptExistUser(deptId)) {
-            return warn("部门存在用户,不允许删除");
+            return warn("閮ㄩ棬瀛樺湪鐢ㄦ埛,涓嶅厑璁稿垹闄?);
         }
         deptService.checkDeptDataScope(deptId);
         return toAjax(deptService.deleteDeptById(deptId));

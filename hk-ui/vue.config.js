@@ -55,6 +55,10 @@ module.exports = {
     resolve: {
       alias: {
         '@': resolve('src')
+      },
+      fallback: {
+        path: require.resolve('path-browserify'),
+        util: require.resolve('util/')
       }
     },
     plugins: [
@@ -91,15 +95,6 @@ module.exports = {
       .end()
 
     config.when(process.env.NODE_ENV !== 'development', config => {
-      config
-        .plugin('ScriptExtHtmlWebpackPlugin')
-        .after('html')
-        .use('script-ext-html-webpack-plugin', [{
-          // `runtime` must same as runtimeChunk name. default is `runtime`
-          inline: /runtime\..*\.js$/
-        }])
-        .end()
-
       config.optimization.splitChunks({
         chunks: 'all',
         cacheGroups: {
@@ -114,7 +109,7 @@ module.exports = {
             test: /[\\/]node_modules[\\/]_?element-ui(.*)/, // in order to adapt to cnpm
             priority: 20 // the weight needs to be larger than libs and app or it will be packaged into libs or app
           },
-          hk-commons: {
+          'hk-commons': {
             name: 'chunk-hk-commons',
             test: resolve('src/components'), // can customize your rules
             minChunks: 3, //  minimum hk-common number

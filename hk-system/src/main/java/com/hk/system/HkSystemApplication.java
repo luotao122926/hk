@@ -1,12 +1,12 @@
 package com.hk.system;
 
-import org.springframework.boot.SpringApplication;
-import org.springframework.boot.autoconfigure.SpringBootApplication;
 import com.hk.common.security.annotation.EnableCustomConfig;
 import com.hk.common.security.annotation.EnableRyFeignClients;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 /**
- * 系统模块
+ * 绯荤粺妯″潡
  *
  * @author hk
  */
@@ -16,15 +16,6 @@ import com.hk.common.security.annotation.EnableRyFeignClients;
 public class HkSystemApplication {
     public static void main(String[] args) {
         SpringApplication.run(HkSystemApplication.class, args);
-        System.out.println("(♥◠‿◠)ﾉﾞ  系统模块启动成功   ლ(´ڡ`ლ)ﾞ  \n" +
-                " .-------.       ____     __        \n" +
-                " |  _ _   \\      \\   \\   /  /    \n" +
-                " | ( ' )  |       \\  _. /  '       \n" +
-                " |(_ o _) /        _( )_ .'         \n" +
-                " | (_,_).' __  ___(_ o _)'          \n" +
-                " |  |\\ \\  |  ||   |(_,_)'         \n" +
-                " |  | \\ `'   /|   `-'  /           \n" +
-                " |  |  \\    /  \\      /           \n" +
-                " ''-'   `'-'    `-..-'              ");
+        System.out.println("(鈾モ棤鈥库棤)锞夛緸  huake 绯荤粺妯″潡鍚姩鎴愬姛   醿?麓凇`醿?锞?);
     }
 }

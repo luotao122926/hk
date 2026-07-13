@@ -1,4 +1,4 @@
-package com.hk.system.controller;
+﻿package com.hk.system.controller;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -25,7 +25,7 @@ import com.hk.system.domain.SysUserOnline;
 import com.hk.system.service.ISysUserOnlineService;
 
 /**
- * 在线用户监控
+ * 鍦ㄧ嚎鐢ㄦ埛鐩戞帶
  *
  * @author hk
  */
@@ -61,10 +61,10 @@ public class SysUserOnlineController extends BaseController {
     }
 
     /**
-     * 强退用户
+     * 寮洪€€鐢ㄦ埛
      */
     @RequiresPermissions("hk-monitor:online:forceLogout")
-    @Log(title = "在线用户", businessType = BusinessType.FORCE)
+    @Log(title = "鍦ㄧ嚎鐢ㄦ埛", businessType = BusinessType.FORCE)
     @DeleteMapping("/{tokenId}")
     public AjaxResult forceLogout(@PathVariable String tokenId) {
         redisService.deleteObject(CacheConstants.LOGIN_TOKEN_KEY + tokenId);

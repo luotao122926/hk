@@ -7,4 +7,4 @@ spring:
   profiles:
     active: @profileActive@
   application:
-    name: hk-demand
+    name: demand

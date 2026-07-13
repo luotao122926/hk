@@ -1,4 +1,4 @@
-import {trigger} from './config'
+﻿import {trigger} from './config'
 
 let confGlobal
 let someSpanIsNot24
@@ -7,8 +7,8 @@ export function dialogWrapper(str) {
   return `<el-dialog v-bind="$attrs" v-on="$listeners" @open="onOpen" @close="onClose" title="Dialog Title">
     ${str}
     <div slot="footer">
-      <el-button @click="close">取消</el-button>
-      <el-button type="primary" @click="handleConfirm">确定</el-button>
+      <el-button @click="close">鍙栨秷</el-button>
+      <el-button type="primary" @click="handleConfirm">纭畾</el-button>
     </div>
   </el-dialog>`
 }
@@ -55,8 +55,8 @@ function buildFromBtns(conf, type) {
   let str = ''
   if (conf.formBtns && type === 'hk-file') {
     str = `<el-form-item size="large">
-          <el-button type="primary" @click="submitForm">提交</el-button>
-          <el-button @click="resetForm">重置</el-button>
+          <el-button type="primary" @click="submitForm">鎻愪氦</el-button>
+          <el-button @click="resetForm">閲嶇疆</el-button>
         </el-form-item>`
     if (someSpanIsNot24) {
       str = `<el-col :span="24">
@@ -67,7 +67,7 @@ function buildFromBtns(conf, type) {
   return str
 }
 
-// span不为24的用el-col包裹
+// span涓嶄负24鐨勭敤el-col鍖呰９
 function colWrapper(element, str) {
   if (someSpanIsNot24 || element.span !== 24) {
     return `<el-col :span="${element.span}">
@@ -115,7 +115,7 @@ const tags = {
     const size = el.size ? `size="${el.size}"` : ''
     let child = buildElButtonChild(el)
 
-    if (child) child = `\n${child}\n` // 换行
+    if (child) child = `\n${child}\n` // 鎹㈣
     return `<${el.tag} ${type} ${icon} ${size} ${disabled}>${child}</${el.tag}>`
   },
   'el-input': el => {
@@ -134,7 +134,7 @@ const tags = {
       : ''
     let child = buildElInputChild(el)
 
-    if (child) child = `\n${child}\n` // 换行
+    if (child) child = `\n${child}\n` // 鎹㈣
     return `<${el.tag} ${vModel} ${type} ${placeholder} ${maxlength} ${showWordLimit} ${readonly} ${disabled} ${clearable} ${prefixIcon} ${suffixIcon} ${showPassword} ${autosize} ${width}>${child}</${el.tag}>`
   },
   'el-input-number': el => {
@@ -156,7 +156,7 @@ const tags = {
     const multiple = el.multiple ? 'multiple' : ''
     let child = buildElSelectChild(el)
 
-    if (child) child = `\n${child}\n` // 换行
+    if (child) child = `\n${child}\n` // 鎹㈣
     return `<${el.tag} ${vModel} ${placeholder} ${disabled} ${multiple} ${filterable} ${clearable} ${width}>${child}</${el.tag}>`
   },
   'el-radio-group': el => {
@@ -164,7 +164,7 @@ const tags = {
     const size = `size="${el.size}"`
     let child = buildElRadioGroupChild(el)
 
-    if (child) child = `\n${child}\n` // 换行
+    if (child) child = `\n${child}\n` // 鎹㈣
     return `<${el.tag} ${vModel} ${size} ${disabled}>${child}</${el.tag}>`
   },
   'el-checkbox-group': el => {
@@ -174,7 +174,7 @@ const tags = {
     const max = el.max ? `:max="${el.max}"` : ''
     let child = buildElCheckboxGroupChild(el)
 
-    if (child) child = `\n${child}\n` // 换行
+    if (child) child = `\n${child}\n` // 鎹㈣
     return `<${el.tag} ${vModel} ${min} ${max} ${size} ${disabled}>${child}</${el.tag}>`
   },
   'el-switch': el => {
@@ -264,12 +264,12 @@ const tags = {
     const name = el.name !== 'hk-file' ? `name="${el.name}"` : ''
     const autoUpload = el['auto-upload'] === false ? ':auto-upload="false"' : ''
     const beforeUpload = `:before-upload="${el.vModel}BeforeUpload"`
-    const hk-fileList = `:hk-file-list="${el.vModel}hk-fileList"`
+    const fileList = `:file-list="${el.vModel}FileList"`
     const ref = `ref="${el.vModel}"`
     let child = buildElUploadChild(el)
 
-    if (child) child = `\n${child}\n` // 换行
-    return `<${el.tag} ${ref} ${hk-fileList} ${action} ${autoUpload} ${multiple} ${beforeUpload} ${listType} ${accept} ${name} ${disabled}>${child}</${el.tag}>`
+    if (child) child = `\n${child}\n` // 鎹㈣
+    return `<${el.tag} ${ref} ${fileList} ${action} ${autoUpload} ${multiple} ${beforeUpload} ${listType} ${accept} ${name} ${disabled}>${child}</${el.tag}>`
   }
 }
 
@@ -283,7 +283,7 @@ function attrBuilder(el) {
   }
 }
 
-// el-buttin 子级
+// el-buttin 瀛愮骇
 function buildElButtonChild(conf) {
   const children = []
   if (conf.default) {
@@ -336,7 +336,7 @@ function buildElUploadChild(conf) {
   const list = []
   if (conf['list-type'] === 'picture-card') list.push('<i class="el-icon-plus"></i>')
   else list.push(`<el-button size="small" type="primary" icon="el-icon-upload">${conf.buttonText}</el-button>`)
-  if (conf.showTip) list.push(`<div slot="tip" class="el-upload__tip">只能上传不超过 ${conf.hk-fileSize}${conf.sizeUnit} 的${conf.accept}文件</div>`)
+  if (conf.showTip) list.push(`<div slot="tip" class="el-upload__tip">鍙兘涓婁紶涓嶈秴杩?${conf.hk-fileSize}${conf.sizeUnit} 鐨?{conf.accept}鏂囦欢</div>`)
   return list.join('\n')
 }
 
@@ -356,3 +356,4 @@ export function makeUpHtml(conf, type) {
   confGlobal = null
   return temp
 }
+

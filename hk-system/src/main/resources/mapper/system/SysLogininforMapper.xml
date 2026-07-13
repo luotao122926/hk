@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+﻿<?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper
         PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
@@ -25,11 +25,11 @@
                 AND user_name like concat('%', #{userName}, '%')
             </if>
             <if test="params.beginTime != null and params.beginTime != ''">
-                <!-- 开始时间检索 -->
+                <!-- 寮€濮嬫椂闂存绱?-->
                 AND access_time &gt;= #{params.beginTime}
             </if>
             <if test="params.endTime != null and params.endTime != ''">
-                <!-- 结束时间检索 -->
+                <!-- 缁撴潫鏃堕棿妫€绱?-->
                 AND access_time &lt;= #{params.endTime}
             </if>
         </where>

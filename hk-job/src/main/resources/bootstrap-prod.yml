@@ -1,15 +1,18 @@
 spring:
-  profiles:
-    active: prod
   cloud:
     nacos:
+      username: nacos
+      password: nacos
       discovery:
-        server-addr: 127.0.0.1:8848
+        server-addr: 192.168.164.69:8848
+        namespace: hk
+        group: DEFAULT_GROUP
       config:
-        server-addr: 127.0.0.1:8848
+        server-addr: 192.168.164.69:8848
+        namespace: hk
+        group: DEFAULT_GROUP
   config:
     file-extension: yml
     import:
-      - nacos:application-${spring.profiles.active}.${spring.config.file-extension}
-      - nacos:common-redis-datasource-${spring.profiles.active}.${spring.config.file-extension}
-      - nacos:${spring.application.name}-${spring.profiles.active}.${spring.config.file-extension}
+      - nacos:application-${spring.application.name}-prod.${spring.config.file-extension}
+      - nacos:application-common-prod.${spring.config.file-extension}

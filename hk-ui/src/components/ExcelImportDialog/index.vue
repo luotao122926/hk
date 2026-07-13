@@ -23,7 +23,7 @@
 </template>
 
 <script>
-import {getToken} from '@/utils/hk-auth'
+import {getToken} from '@/utils/auth'
 
 export default {
   props: {
@@ -113,12 +113,12 @@ export default {
     },
     // 提交上传
     handleSubmit() {
-      const hk-files = this.$refs.uploadRef.uploadFiles
-      if (!hk-files || hk-files.length === 0) {
+      const uploadFiles = this.$refs.uploadRef.uploadFiles
+      if (!uploadFiles || uploadFiles.length === 0) {
         this.$modal.msgError('请选择要上传的文件。')
         return
       }
-      const name = hk-files[0].name.toLowerCase()
+      const name = uploadFiles[0].name.toLowerCase()
       if (!name.endsWith('.xls') && !name.endsWith('.xlsx')) {
         this.$modal.msgError('请选择后缀为 "xls" 或 "xlsx" 的文件。')
         return

@@ -1,10 +1,25 @@
 package com.hk.system.domain.dto;
 
-import com.hk.system.domain.SysUserPost;
+import com.hk.common.core.web.domain.BaseDTO;
+import lombok.Getter;
+import lombok.Setter;
 
 /**
- * SysUserPost DTO
+ * 用户和岗位关联 sys_user_post
+ *
+ * @author hk
  */
-public class SysUserPostDTO extends SysUserPost {
-    private static final long serialVersionUID = 1L;
+@Getter
+@Setter
+public class SysUserPostDTO extends BaseDTO {
+    /**
+     * 用户ID
+     */
+    private Long userId;
+
+    /**
+     * 岗位ID
+     */
+    private Long postId;
+
 }

@@ -1,6 +1,7 @@
 <template>
   <div class="component-upload-image">
     <el-upload
+      ref="imageUpload"
       multiple
       :disabled="disabled"
       :action="uploadImgUrl"
@@ -11,81 +12,68 @@
       :limit="limit"
       :on-error="handleUploadError"
       :on-exceed="handleExceed"
-      ref="imageUpload"
       :on-remove="handleDelete"
       :show-file-list="true"
       :headers="headers"
-      :hk-file-list="hk-fileList"
+      :file-list="hkFileList"
       :on-preview="handlePictureCardPreview"
-      :class="{hide: this.hk-fileList.length >= this.limit}"
+      :class="{ hide: hkFileList.length >= limit }"
     >
       <i class="el-icon-plus"></i>
     </el-upload>
 
-    <!-- 上传提示 -->
-    <div class="el-upload__tip" slot="tip" v-if="showTip && !disabled">
+    <div v-if="showTip && !disabled" slot="tip" class="el-upload__tip">
       请上传
-      <template v-if="hk-fileSize"> 大小不超过 <b style="color: #f56c6c">{{ hk-fileSize }}MB</b></template>
-      <template v-if="hk-fileType"> 格式为 <b style="color: #f56c6c">{{ hk-fileType.join("/") }}</b></template>
+      <template v-if="hkFileSize">
+        大小不超过 <b style="color: #f56c6c">{{ hkFileSize }}MB</b>
+      </template>
+      <template v-if="hkFileType">
+        格式为 <b style="color: #f56c6c">{{ hkFileType.join('/') }}</b>
+      </template>
       的文件
     </div>
 
-    <el-dialog
-      :visible.sync="dialogVisible"
-      title="预览"
-      width="800"
-      append-to-body
-    >
-      <img
-        :src="dialogImageUrl"
-        style="display: block; max-width: 100%; margin: 0 auto"
-      />
+    <el-dialog :visible.sync="dialogVisible" title="预览" width="800" append-to-body>
+      <img :src="dialogImageUrl" style="display: block; max-width: 100%; margin: 0 auto" />
     </el-dialog>
   </div>
 </template>
 
 <script>
-import {getToken} from "@/utils/hk-auth"
+import { getToken } from '@/utils/auth'
 import Sortable from 'sortablejs'
 
 export default {
   props: {
     value: [String, Object, Array],
-    // 上传接口地址
     action: {
       type: String,
-      default: "/hk-file/upload"
+      default: '/hk-file/upload'
     },
-    // 上传携带的参数
     data: {
-      type: Object
+      type: Object,
+      default: undefined
     },
-    // 图片数量限制
     limit: {
       type: Number,
       default: 5
     },
-    // 大小限制(MB)
-    hk-fileSize: {
+    hkFileSize: {
       type: Number,
       default: 5
     },
-    // 文件类型, 例如['png', 'jpg', 'jpeg']
-    hk-fileType: {
+    hkFileType: {
       type: Array,
-      default: () => ["png", "jpg", "jpeg"]
+      default: () => ['png', 'jpg', 'jpeg']
     },
-    // 是否显示提示
     isShowTip: {
       type: Boolean,
       default: true
     },
-    // 禁用组件（仅查看图片）
     disabled: {
       type: Boolean,
       default: false
     },
-    // 拖动排序
     drag: {
       type: Boolean,
       default: true
@@ -95,155 +83,145 @@ export default {
     return {
       number: 0,
       uploadList: [],
-      dialogImageUrl: "",
+      dialogImageUrl: '',
       dialogVisible: false,
-      hideUpload: false,
-      uploadImgUrl: process.env.VUE_APP_BASE_API + this.action, // 上传的图片服务器地址
+      uploadImgUrl: process.env.VUE_APP_BASE_API + this.action,
       headers: {
-        Authorization: "Bearer " + getToken(),
+        Authorization: `Bearer ${getToken()}`
       },
-      hk-fileList: []
+      hkFileList: []
     }
   },
-  mounted() {
-    if (this.drag && !this.disabled) {
-      this.$nextTick(() => {
-        const element = this.$refs.imageUpload?.$el?.querySelector('.el-upload-list')
-        Sortable.create(element, {
-          onEnd: (evt) => {
-            const movedItem = this.hk-fileList.splice(evt.oldIndex, 1)[0]
-            this.hk-fileList.splice(evt.newIndex, 0, movedItem)
-            this.$emit("input", this.listToString(this.hk-fileList))
-          }
-        })
-      })
+  computed: {
+    showTip() {
+      return this.isShowTip && (this.hkFileType || this.hkFileSize)
     }
   },
   watch: {
     value: {
       handler(val) {
         if (val) {
-          // 首先将值转为数组
           const list = Array.isArray(val) ? val : this.value.split(',')
-          // 然后将数组转为对象数组
-          this.hk-fileList = list.map(item => {
-            if (typeof item === "string") {
-              item = {name: item, url: item}
+          this.hkFileList = list.map(item => {
+            if (typeof item === 'string') {
+              return { name: item, url: item }
             }
             return item
           })
         } else {
-          this.hk-fileList = []
-          return []
+          this.hkFileList = []
         }
       },
       deep: true,
       immediate: true
     }
   },
-  computed: {
-    // 是否显示提示
-    showTip() {
-      return this.isShowTip && (this.hk-fileType || this.hk-fileSize)
-    },
+  mounted() {
+    if (this.drag && !this.disabled) {
+      this.$nextTick(() => {
+        const element = this.$refs.imageUpload?.$el?.querySelector('.el-upload-list')
+        if (!element) {
+          return
+        }
+        Sortable.create(element, {
+          onEnd: evt => {
+            const movedItem = this.hkFileList.splice(evt.oldIndex, 1)[0]
+            this.hkFileList.splice(evt.newIndex, 0, movedItem)
+            this.$emit('input', this.listToString(this.hkFileList))
+          }
+        })
+      })
+    }
   },
   methods: {
-    // 上传前loading加载
-    handleBeforeUpload(hk-file) {
+    handleBeforeUpload(file) {
       let isImg = false
-      if (this.hk-fileType.length) {
-        let hk-fileExtension = ""
-        if (hk-file.name.lastIndexOf(".") > -1) {
-          hk-fileExtension = hk-file.name.slice(hk-file.name.lastIndexOf(".") + 1)
+      if (this.hkFileType.length) {
+        let fileExtension = ''
+        if (file.name.lastIndexOf('.') > -1) {
+          fileExtension = file.name.slice(file.name.lastIndexOf('.') + 1)
         }
-        isImg = this.hk-fileType.some(type => {
-          if (hk-file.type.indexOf(type) > -1) return true
-          if (hk-fileExtension && hk-fileExtension.indexOf(type) > -1) return true
+        isImg = this.hkFileType.some(type => {
+          if (file.type.indexOf(type) > -1) return true
+          if (fileExtension && fileExtension.indexOf(type) > -1) return true
           return false
         })
       } else {
-        isImg = hk-file.type.indexOf("image") > -1
+        isImg = file.type.indexOf('image') > -1
       }
 
       if (!isImg) {
-        this.$modal.msgError(`文件格式不正确，请上传${this.hk-fileType.join("/")}图片格式文件!`)
+        this.$modal.msgError(`文件格式不正确，请上传${this.hkFileType.join('/')}图片格式文件!`)
         return false
       }
-      if (hk-file.name.includes(',')) {
+      if (file.name.includes(',')) {
         this.$modal.msgError('文件名不正确，不能包含英文逗号!')
         return false
       }
-      if (this.hk-fileSize) {
-        const isLt = hk-file.size / 1024 / 1024 < this.hk-fileSize
+      if (this.hkFileSize) {
+        const isLt = file.size / 1024 / 1024 < this.hkFileSize
         if (!isLt) {
-          this.$modal.msgError(`上传头像图片大小不能超过 ${this.hk-fileSize} MB!`)
+          this.$modal.msgError(`上传头像图片大小不能超过 ${this.hkFileSize} MB!`)
           return false
         }
       }
-      this.$modal.loading("正在上传图片，请稍候...")
+      this.$modal.loading('正在上传图片，请稍候...')
       this.number++
+      return true
     },
-    // 文件个数超出
     handleExceed() {
       this.$modal.msgError(`上传文件数量不能超过 ${this.limit} 个!`)
     },
-    // 上传成功回调
-    handleUploadSuccess(res, hk-file) {
+    handleUploadSuccess(res, file) {
       if (res.code === 200) {
-        this.uploadList.push({name: res.data.url, url: res.data.url})
+        this.uploadList.push({ name: res.data.url, url: res.data.url })
         this.uploadedSuccessfully()
       } else {
         this.number--
         this.$modal.closeLoading()
         this.$modal.msgError(res.msg)
-        this.$refs.imageUpload.handleRemove(hk-file)
+        this.$refs.imageUpload.handleRemove(file)
         this.uploadedSuccessfully()
       }
     },
-    // 删除图片
-    handleDelete(hk-file) {
-      const findex = this.hk-fileList.map(f => f.name).indexOf(hk-file.name)
+    handleDelete(file) {
+      const findex = this.hkFileList.map(f => f.name).indexOf(file.name)
       if (findex > -1) {
-        this.hk-fileList.splice(findex, 1)
-        this.$emit("input", this.listToString(this.hk-fileList))
+        this.hkFileList.splice(findex, 1)
+        this.$emit('input', this.listToString(this.hkFileList))
       }
     },
-    // 上传失败
     handleUploadError() {
-      this.$modal.msgError("上传图片失败，请重试")
+      this.$modal.msgError('上传图片失败，请重试')
       this.$modal.closeLoading()
     },
-    // 上传结束处理
     uploadedSuccessfully() {
       if (this.number > 0 && this.uploadList.length === this.number) {
-        this.hk-fileList = this.hk-fileList.concat(this.uploadList)
+        this.hkFileList = this.hkFileList.concat(this.uploadList)
         this.uploadList = []
         this.number = 0
-        this.$emit("input", this.listToString(this.hk-fileList))
+        this.$emit('input', this.listToString(this.hkFileList))
         this.$modal.closeLoading()
       }
     },
-    // 预览
-    handlePictureCardPreview(hk-file) {
-      this.dialogImageUrl = hk-file.url
+    handlePictureCardPreview(file) {
+      this.dialogImageUrl = file.url
       this.dialogVisible = true
     },
-    // 对象转成指定字符串分隔
-    listToString(list, separator) {
-      let strs = ""
-      separator = separator || ","
-      for (let i in list) {
-        if (list[i].url) {
-          strs += list[i].url.replace(this.baseUrl, "") + separator
+    listToString(list, separator = ',') {
+      let strs = ''
+      for (const item of list) {
+        if (item.url) {
+          strs += item.url.replace(this.baseUrl, '') + separator
         }
       }
-      return strs != '' ? strs.substr(0, strs.length - 1) : ''
+      return strs ? strs.substr(0, strs.length - 1) : ''
     }
   }
 }
 </script>
+
 <style scoped lang="scss">
-// .el-upload--picture-card 控制加号部分
 ::v-deep.hide .el-upload--picture-card {
   display: none;
 }
@@ -252,15 +230,14 @@ export default {
   display: none !important;
 }
 
-// 去掉动画效果
 ::v-deep .el-list-enter-active,
 ::v-deep .el-list-leave-active {
   transition: all 0s;
 }
 
-::v-deep .el-list-enter, .el-list-leave-active {
+::v-deep .el-list-enter,
+.el-list-leave-active {
   opacity: 0;
   transform: translateY(0);
 }
 </style>
-

@@ -1,7 +1,7 @@
 import axios from 'axios'
 import {Loading, Message} from 'element-ui'
-import {saveAs} from 'hk-file-saver'
-import {getToken} from '@/utils/hk-auth'
+import {saveAs} from 'file-saver'
+import {getToken} from '@/utils/auth'
 import errorCode from '@/utils/errorCode'
 import {blobValidate} from "@/utils/hk"
 

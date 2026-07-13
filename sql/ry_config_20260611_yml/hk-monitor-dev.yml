@@ -7,4 +7,4 @@ spring:
   boot:
     admin:
       ui:
-        title: 若依服务状态监控
+        title: 华科服务状态监控
