@@ -1,6 +1,6 @@
 package com.hk.common.core.importer.config;
 
-import com.hk.common.core.importer.controller.CommonImportController;
+import com.hk.common.core.common.controller.CommonController;
 import com.hk.common.core.importer.mapper.ImportLogMapper;
 import com.hk.common.core.importer.service.ImportLogService;
 import com.hk.common.core.importer.service.impl.ImportLogServiceImpl;
@@ -25,6 +25,7 @@ import org.springframework.web.multipart.MultipartFile;
 @ConditionalOnBean(DataSource.class)
 @ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
 public class ImportAutoConfiguration {
+
     @Bean
     @ConditionalOnMissingBean
     public ImportStrategyRegistry importStrategyRegistry(ObjectProvider<ImportStrategy<?>> strategyProvider) {
@@ -38,9 +39,4 @@ public class ImportAutoConfiguration {
         return new ImportLogServiceImpl(importLogMapper);
     }
 
-    @Bean
-    @ConditionalOnMissingBean
-    public CommonImportController commonImportController(ImportStrategyRegistry importStrategyRegistry) {
-        return new CommonImportController(importStrategyRegistry);
-    }
 }

@@ -1,5 +1,7 @@
 package com.hk.common.core.constant;
 
+import com.hk.common.core.enums.BaseCodeEnum;
+
 /**
  * 任务调度通用常量
  *
@@ -33,23 +35,48 @@ public class ScheduleConstants {
      */
     public static final String MISFIRE_DO_NOTHING = "3";
 
-    public enum Status {
+    public enum Status implements BaseCodeEnum {
         /**
          * 正常
          */
-        NORMAL("0"),
+        NORMAL("0", "正常", "String"),
+
         /**
          * 暂停
          */
-        PAUSE("1");
+        PAUSE("1", "暂停", "String");
 
-        private String value;
+        private final String code;
 
-        private Status(String value) {
+        private final String value;
+
+        private final String valueType;
+
+        Status(String code, String value, String valueType) {
+            this.code = code;
             this.value = value;
+            this.valueType = valueType;
         }
 
+        @Override
+        public String getCode() {
+            return code;
+        }
+
+        /**
+         * 兼容原有调度状态判断，返回状态编码。
+         */
+        @Override
         public String getValue() {
+            return code;
+        }
+
+        @Override
+        public String getValueType() {
+            return valueType;
+        }
+
+        public String getLabel() {
             return value;
         }
     }
