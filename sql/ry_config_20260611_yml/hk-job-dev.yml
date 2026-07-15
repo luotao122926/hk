@@ -2,8 +2,8 @@
 mybatis:
     # 搜索指定包别名
     typeAliasesPackage: com.hk.job.domain
-    # 配置 mapper 的扫描，找到所有 mapper.xml 映射文件
-    mapperLocations: classpath:mapper/**/*.xml
+    # 配置mapper的扫描，找到所有的mapper.xml映射文件
+    mapper-locations: classpath*:mapper/**/*.xml
 
 # springdoc配置
 springdoc:

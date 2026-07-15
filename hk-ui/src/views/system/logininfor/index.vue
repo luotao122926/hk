@@ -243,11 +243,10 @@ export default {
     },
     /** 导出按钮操作 */
     handleExport() {
-      this.download('hk-system/logininfor/export', {
+      this.download('system/logininfor/export', {
         ...this.queryParams
       }, `logininfor_${new Date().getTime()}.xlsx`)
     }
   }
 }
 </script>
-

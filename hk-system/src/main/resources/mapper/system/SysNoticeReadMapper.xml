@@ -1,9 +1,9 @@
-﻿<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper
         PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.hk.hk-system.mapper.SysNoticeReadMapper">
-    <resultMap type="com.hk.hk-system.domain.SysNoticeRead" id="SysNoticeReadResult">
+<mapper namespace="com.hk.system.mapper.SysNoticeReadMapper">
+    <resultMap type="com.hk.system.domain.SysNoticeRead" id="SysNoticeReadResult">
         <id property="readId" column="read_id"/>
         <result property="noticeId" column="notice_id"/>
         <result property="userId" column="user_id"/>
@@ -11,7 +11,7 @@
     </resultMap>
 
     <!-- 鏂板宸茶璁板綍 -->
-    <insert id="insertNoticeRead" parameterType="com.hk.hk-system.domain.SysNoticeRead">
+    <insert id="insertNoticeRead" parameterType="com.hk.system.domain.SysNoticeRead">
         insert
         ignore into sys_notice_read (notice_id, user_id, read_time)
         values (
@@ -24,7 +24,7 @@
     </insert>
 
     <!-- 鏌ヨ鏈鏁伴噺锛氭甯哥姸鎬佸叕鍛?鍑忓幓 褰撳墠鐢ㄦ埛宸茶鏁?-->
-    <select id="selectUnreadCount" resultType="int">
+    <select id="selectUnreadCount" resultType="java.lang.Integer">
         select count(*)
         from sys_notice n
         where n.status = '0'
@@ -32,7 +32,7 @@
     </select>
 
     <!-- 鏌ヨ鏄惁宸茶 -->
-    <select id="selectIsRead" resultType="int">
+    <select id="selectIsRead" resultType="java.lang.Integer">
         select count(*)
         from sys_notice_read
         where notice_id = #{noticeId}
@@ -40,7 +40,7 @@
     </select>
 
     <!-- 鏌ヨ甯﹀凡璇荤姸鎬佺殑鍏憡鍒楄〃锛堢洿鎺ュ湪SQL涓檺鍒舵潯鏁帮級 -->
-    <select id="selectNoticeListWithReadStatus" resultType="com.hk.hk-system.domain.SysNotice">
+    <select id="selectNoticeListWithReadStatus" resultType="com.hk.system.domain.SysNotice">
         select n.notice_id                                                as noticeId,
                n.notice_title                                             as noticeTitle,
                n.notice_type                                              as noticeType,

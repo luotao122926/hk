@@ -308,7 +308,7 @@ export default {
     },
     /** 导出按钮操作 */
     handleExport() {
-      this.download('hk-system/post/export', {
+      this.download('system/post/export', {
         ...this.queryParams
       }, `post_${new Date().getTime()}.xlsx`)
     }

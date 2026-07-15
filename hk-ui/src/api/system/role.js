@@ -2,7 +2,7 @@ import request from '@/utils/request'
 
 export function listRole(query) {
   return request({
-    url: '/hk-system/role/list',
+    url: '/system/role/list',
     method: 'get',
     params: query
   })
@@ -10,14 +10,14 @@ export function listRole(query) {
 
 export function getRole(roleId) {
   return request({
-    url: '/hk-system/role/' + roleId,
+    url: '/system/role/' + roleId,
     method: 'get'
   })
 }
 
 export function addRole(data) {
   return request({
-    url: '/hk-system/role',
+    url: '/system/role',
     method: 'post',
     data
   })
@@ -25,7 +25,7 @@ export function addRole(data) {
 
 export function updateRole(data) {
   return request({
-    url: '/hk-system/role',
+    url: '/system/role',
     method: 'put',
     data
   })
@@ -33,7 +33,7 @@ export function updateRole(data) {
 
 export function dataScope(data) {
   return request({
-    url: '/hk-system/role/dataScope',
+    url: '/system/role/dataScope',
     method: 'put',
     data
   })
@@ -41,7 +41,7 @@ export function dataScope(data) {
 
 export function changeRoleStatus(roleId, status) {
   return request({
-    url: '/hk-system/role/changeStatus',
+    url: '/system/role/changeStatus',
     method: 'put',
     data: {roleId, status}
   })
@@ -49,14 +49,14 @@ export function changeRoleStatus(roleId, status) {
 
 export function delRole(roleId) {
   return request({
-    url: '/hk-system/role/' + roleId,
+    url: '/system/role/' + roleId,
     method: 'delete'
   })
 }
 
 export function allocatedUserList(query) {
   return request({
-    url: '/hk-system/role/authUser/allocatedList',
+    url: '/system/role/authUser/allocatedList',
     method: 'get',
     params: query
   })
@@ -64,7 +64,7 @@ export function allocatedUserList(query) {
 
 export function unallocatedUserList(query) {
   return request({
-    url: '/hk-system/role/authUser/unallocatedList',
+    url: '/system/role/authUser/unallocatedList',
     method: 'get',
     params: query
   })
@@ -72,7 +72,7 @@ export function unallocatedUserList(query) {
 
 export function authUserCancel(data) {
   return request({
-    url: '/hk-system/role/authUser/cancel',
+    url: '/system/role/authUser/cancel',
     method: 'put',
     data
   })
@@ -80,7 +80,7 @@ export function authUserCancel(data) {
 
 export function authUserCancelAll(data) {
   return request({
-    url: '/hk-system/role/authUser/cancelAll',
+    url: '/system/role/authUser/cancelAll',
     method: 'put',
     params: data
   })
@@ -88,7 +88,7 @@ export function authUserCancelAll(data) {
 
 export function authUserSelectAll(data) {
   return request({
-    url: '/hk-system/role/authUser/selectAll',
+    url: '/system/role/authUser/selectAll',
     method: 'put',
     params: data
   })
@@ -96,7 +96,8 @@ export function authUserSelectAll(data) {
 
 export function deptTreeSelect(roleId) {
   return request({
-    url: '/hk-system/role/deptTree/' + roleId,
+    url: '/system/role/deptTree/' + roleId,
     method: 'get'
   })
 }
+

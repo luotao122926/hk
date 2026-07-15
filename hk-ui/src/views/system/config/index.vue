@@ -337,7 +337,7 @@ export default {
     },
     /** 导出按钮操作 */
     handleExport() {
-      this.download('hk-system/config/export', {
+      this.download('system/config/export', {
         ...this.queryParams
       }, `config_${new Date().getTime()}.xlsx`)
     },

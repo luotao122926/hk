@@ -572,7 +572,7 @@ export default {
     /** 分配用户操作 */
     handleAuthUser(row) {
       const roleId = row.roleId
-      this.$router.push("/hk-system/role-hk-auth/user/" + roleId)
+      this.$router.push("/system/role-auth/user/" + roleId)
     },
     /** 提交按钮 */
     submitForm() {
@@ -620,7 +620,7 @@ export default {
     },
     /** 导出按钮操作 */
     handleExport() {
-      this.download('hk-system/role/export', {
+      this.download('system/role/export', {
         ...this.queryParams
       }, `role_${new Date().getTime()}.xlsx`)
     }

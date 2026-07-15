@@ -5,9 +5,16 @@
   "hk-author": "HK",
   "license": "MIT",
   "scripts": {
-    "dev": "vue-cli-service serve",
-    "build:prod": "vue-cli-service build",
-    "build:stage": "vue-cli-service build --mode staging",
+    "dev": "npm run dev:local",
+    "dev:local": "vue-cli-service serve --mode localdev",
+    "dev:dev": "vue-cli-service serve --mode dev",
+    "dev:test": "vue-cli-service serve --mode test",
+    "dev:prod": "vue-cli-service serve --mode prod",
+    "build": "npm run build:prod",
+    "build:local": "vue-cli-service build --mode localdev",
+    "build:dev": "vue-cli-service build --mode dev",
+    "build:test": "vue-cli-service build --mode test",
+    "build:prod": "vue-cli-service build --mode prod",
     "preview": "node build/index.js --preview"
   },
   "keywords": [
@@ -72,3 +79,4 @@
     "last 2 versions"
   ]
 }
+

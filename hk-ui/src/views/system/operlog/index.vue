@@ -279,11 +279,10 @@ export default {
     },
     /** 导出按钮操作 */
     handleExport() {
-      this.download('hk-system/operlog/export', {
+      this.download('system/operlog/export', {
         ...this.queryParams
       }, `operlog_${new Date().getTime()}.xlsx`)
     }
   }
 }
 </script>
-

@@ -23,15 +23,13 @@
     </el-upload>
 
     <div v-if="showTip && !disabled" slot="tip" class="el-upload__tip">
-      请上传
-      <template v-if="hkFileSize">
-        大小不超过 <b style="color: #f56c6c">{{ hkFileSize }}MB</b>
+      请上�?      <template v-if="hkFileSize">
+        大小不超�?<b style="color: #f56c6c">{{ hkFileSize }}MB</b>
       </template>
       <template v-if="hkFileType">
-        格式为 <b style="color: #f56c6c">{{ hkFileType.join('/') }}</b>
+        格式�?<b style="color: #f56c6c">{{ hkFileType.join('/') }}</b>
       </template>
-      的文件
-    </div>
+      的文�?    </div>
 
     <el-dialog :visible.sync="dialogVisible" title="预览" width="800" append-to-body>
       <img :src="dialogImageUrl" style="display: block; max-width: 100%; margin: 0 auto" />
@@ -48,7 +46,7 @@ export default {
     value: [String, Object, Array],
     action: {
       type: String,
-      default: '/hk-file/upload'
+      default: '/file/upload'
     },
     data: {
       type: Object,
@@ -151,7 +149,7 @@ export default {
       }
 
       if (!isImg) {
-        this.$modal.msgError(`文件格式不正确，请上传${this.hkFileType.join('/')}图片格式文件!`)
+        this.$modal.msgError(`文件格式不正确，请上�?{this.hkFileType.join('/')}图片格式文件!`)
         return false
       }
       if (file.name.includes(',')) {
@@ -165,12 +163,12 @@ export default {
           return false
         }
       }
-      this.$modal.loading('正在上传图片，请稍候...')
+      this.$modal.loading('正在上传图片，请稍�?..')
       this.number++
       return true
     },
     handleExceed() {
-      this.$modal.msgError(`上传文件数量不能超过 ${this.limit} 个!`)
+      this.$modal.msgError(`上传文件数量不能超过 ${this.limit} �?`)
     },
     handleUploadSuccess(res, file) {
       if (res.code === 200) {
@@ -241,3 +239,4 @@ export default {
   transform: translateY(0);
 }
 </style>
+

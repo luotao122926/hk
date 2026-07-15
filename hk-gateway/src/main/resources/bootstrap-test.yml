@@ -11,21 +11,6 @@ spring:
         server-addr: 192.168.164.69:8848
         namespace: hk
         group: DEFAULT_GROUP
-    sentinel:
-      eager: true
-      transport:
-        dashboard: 127.0.0.1:8718
-      datasource:
-        ds1:
-          nacos:
-            server-addr: 192.168.164.69:8848
-            username: nacos
-            password: nacos
-            namespace: hk
-            dataId: sentinel-hk-gateway
-            groupId: DEFAULT_GROUP
-            data-type: json
-            rule-type: gw-flow
   config:
     file-extension: yml
     import:

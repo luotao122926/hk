@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div :class="classObj" class="app-wrapper"
        :style="{'--current-color': theme, '--current-color-light': theme + '1a', '--current-color-dark-bg': theme + '33'}">
     <div v-if="device==='mobile'&&sidebar.opened" class="drawer-bg" @click="handleClickOutside"/>
@@ -8,7 +8,9 @@
         <navbar @setLayout="setLayout"/>
         <tags-view v-if="needTagsView"/>
       </div>
-      <app-main/>
+      <div class="main-stage">
+        <app-main/>
+      </div>
       <settings ref="settingRef"/>
     </div>
   </div>
@@ -18,7 +20,7 @@
 import {AppMain, Navbar, Settings, Sidebar, TagsView} from './components'
 import ResizeMixin from './mixin/ResizeHandler'
 import {mapState} from 'vuex'
-import variables from '@/assets/styles/variables.scss'
+import variables from '@/assets/styles/variables'
 
 export default {
   name: 'Layout',
@@ -64,18 +66,25 @@ export default {
 
 <style lang="scss" scoped>
 @import "~@/assets/styles/mixin.scss";
-@import "~@/assets/styles/variables.scss";
+@import "~@/assets/styles/variables";
 
 .app-wrapper {
   @include clearfix;
   position: relative;
   height: 100%;
   width: 100%;
+  background:
+    radial-gradient(circle at top left, rgba(37, 99, 235, 0.06), transparent 22%),
+    linear-gradient(180deg, #f8fbff 0%, #f3f6fb 100%);
 
   &.mobile.openSidebar {
     position: fixed;
     top: 0;
   }
+}
+
+.main-stage {
+  min-height: calc(100vh - 84px);
 }
 
 .main-container:has(.fixed-header) {
@@ -114,3 +123,4 @@ export default {
   width: 100%;
 }
 </style>
+

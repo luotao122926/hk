@@ -3,7 +3,7 @@ import {parseStrEmpty} from '@/utils/hk'
 
 export function listUser(query) {
   return request({
-    url: '/hk-system/user/list',
+    url: '/system/user/list',
     method: 'get',
     params: query
   })
@@ -11,14 +11,14 @@ export function listUser(query) {
 
 export function getUser(userId) {
   return request({
-    url: '/hk-system/user/' + parseStrEmpty(userId),
+    url: '/system/user/' + parseStrEmpty(userId),
     method: 'get'
   })
 }
 
 export function addUser(data) {
   return request({
-    url: '/hk-system/user',
+    url: '/system/user',
     method: 'post',
     data
   })
@@ -26,7 +26,7 @@ export function addUser(data) {
 
 export function updateUser(data) {
   return request({
-    url: '/hk-system/user',
+    url: '/system/user',
     method: 'put',
     data
   })
@@ -34,14 +34,14 @@ export function updateUser(data) {
 
 export function delUser(userId) {
   return request({
-    url: '/hk-system/user/' + userId,
+    url: '/system/user/' + userId,
     method: 'delete'
   })
 }
 
 export function resetUserPwd(userId, password) {
   return request({
-    url: '/hk-system/user/resetPwd',
+    url: '/system/user/resetPwd',
     method: 'put',
     data: {userId, password}
   })
@@ -49,7 +49,7 @@ export function resetUserPwd(userId, password) {
 
 export function changeUserStatus(userId, status) {
   return request({
-    url: '/hk-system/user/changeStatus',
+    url: '/system/user/changeStatus',
     method: 'put',
     data: {userId, status}
   })
@@ -57,14 +57,14 @@ export function changeUserStatus(userId, status) {
 
 export function getUserProfile() {
   return request({
-    url: '/hk-system/user/profile',
+    url: '/system/user/profile',
     method: 'get'
   })
 }
 
 export function updateUserProfile(data) {
   return request({
-    url: '/hk-system/user/profile',
+    url: '/system/user/profile',
     method: 'put',
     data
   })
@@ -72,7 +72,7 @@ export function updateUserProfile(data) {
 
 export function updateUserPwd(oldPassword, newPassword) {
   return request({
-    url: '/hk-system/user/profile/updatePwd',
+    url: '/system/user/profile/updatePwd',
     method: 'put',
     data: {oldPassword, newPassword}
   })
@@ -80,7 +80,7 @@ export function updateUserPwd(oldPassword, newPassword) {
 
 export function uploadAvatar(data) {
   return request({
-    url: '/hk-system/user/profile/avatar',
+    url: '/system/user/profile/avatar',
     method: 'post',
     headers: {'Content-Type': 'application/x-www-form-urlencoded'},
     data
@@ -89,14 +89,14 @@ export function uploadAvatar(data) {
 
 export function getAuthRole(userId) {
   return request({
-    url: '/hk-system/user/authRole/' + userId,
+    url: '/system/user/authRole/' + userId,
     method: 'get'
   })
 }
 
 export function updateAuthRole(data) {
   return request({
-    url: '/hk-system/user/authRole',
+    url: '/system/user/authRole',
     method: 'put',
     params: data
   })
@@ -104,7 +104,8 @@ export function updateAuthRole(data) {
 
 export function deptTreeSelect() {
   return request({
-    url: '/hk-system/user/deptTree',
+    url: '/system/user/deptTree',
     method: 'get'
   })
 }
+

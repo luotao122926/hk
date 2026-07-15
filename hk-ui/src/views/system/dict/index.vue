@@ -324,7 +324,7 @@ export default {
     },
     /** 字典数据列表页面 */
     handleDataList(row) {
-      this.$tab.openPage("字典数据", '/hk-system/dict-data/index/' + row.dictId)
+      this.$tab.openPage("字典数据", '/system/dict-data/index/' + row.dictId)
     },
     /** 修改按钮操作 */
     handleUpdate(row) {
@@ -369,7 +369,7 @@ export default {
     },
     /** 导出按钮操作 */
     handleExport() {
-      this.download('hk-system/dict/type/export', {
+      this.download('system/dict/type/export', {
         ...this.queryParams
       }, `type_${new Date().getTime()}.xlsx`)
     },

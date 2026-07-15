@@ -1,9 +1,13 @@
 import Vue from 'vue'
 import Router from 'vue-router'
+import Layout from '@/layout'
+import authRoutes from './modules/auth'
+import demandRoutes from './modules/demand'
+import itemRoutes from './modules/item'
+import jobRoutes from './modules/job'
+import systemRoutes from './modules/system'
 
 Vue.use(Router)
-
-import Layout from '@/layout'
 
 export const constantRoutes = [
   {
@@ -17,16 +21,7 @@ export const constantRoutes = [
       }
     ]
   },
-  {
-    path: '/login',
-    component: () => import('@/views/login'),
-    hidden: true
-  },
-  {
-    path: '/register',
-    component: () => import('@/views/register'),
-    hidden: true
-  },
+  ...authRoutes,
   {
     path: '/404',
     component: () => import('@/views/error/404'),
@@ -44,92 +39,57 @@ export const constantRoutes = [
     children: [
       {
         path: 'index',
-        component: () => import('@/views/index'),
+        component: () => import('@/views/micro/ServiceHub'),
         name: 'Index',
-        meta: {title: '首页', icon: 'dashboard', affix: true}
+        meta: { title: '微服务工作台', icon: 'dashboard', affix: true }
       }
     ]
   },
   {
-    path: '/lock',
-    component: () => import('@/views/lock'),
-    hidden: true,
-    meta: {title: '锁屏'}
-  },
-  {
-    path: '/user',
+    path: '/micro',
     component: Layout,
-    hidden: true,
-    redirect: 'noredirect',
+    redirect: '/micro/auth',
+    meta: { title: '服务中心', icon: 'component' },
     children: [
       {
-        path: 'profile',
-        component: () => import('@/views/system/user/profile/index'),
-        name: 'Profile',
-        meta: {title: '个人中心', icon: 'user'}
+        path: 'auth',
+        component: () => import('@/views/micro/ServiceWorkspace'),
+        name: 'MicroAuthEntry',
+        meta: { title: '认证服务', icon: 'lock', serviceId: 'auth' }
+      },
+      {
+        path: 'demand',
+        component: () => import('@/views/micro/ServiceWorkspace'),
+        name: 'MicroDemandEntry',
+        meta: { title: '需求服务', icon: 'clipboard', serviceId: 'demand' }
+      },
+      {
+        path: 'item',
+        component: () => import('@/views/micro/ServiceWorkspace'),
+        name: 'MicroItemEntry',
+        meta: { title: '商品服务', icon: 'shopping', serviceId: 'item' }
+      },
+      {
+        path: 'job',
+        component: () => import('@/views/micro/ServiceWorkspace'),
+        name: 'MicroJobEntry',
+        meta: { title: '任务服务', icon: 'time', serviceId: 'job' }
+      },
+      {
+        path: 'system',
+        component: () => import('@/views/micro/ServiceWorkspace'),
+        name: 'MicroSystemEntry',
+        meta: { title: '系统服务', icon: 'setting', serviceId: 'system' }
       }
     ]
-  }
+  },
+  ...demandRoutes,
+  ...itemRoutes,
+  ...jobRoutes,
+  ...systemRoutes
 ]
 
-export const dynamicRoutes = [
-  {
-    path: '/system/user-auth',
-    component: Layout,
-    hidden: true,
-    permissions: ['system:user:edit'],
-    children: [
-      {
-        path: 'role/:userId(\\d+)',
-        component: () => import('@/views/system/user/authRole'),
-        name: 'AuthRole',
-        meta: {title: '分配角色', activeMenu: '/system/user'}
-      }
-    ]
-  },
-  {
-    path: '/system/role-auth',
-    component: Layout,
-    hidden: true,
-    permissions: ['system:role:edit'],
-    children: [
-      {
-        path: 'user/:roleId(\\d+)',
-        component: () => import('@/views/system/role/authUser'),
-        name: 'AuthUser',
-        meta: {title: '分配用户', activeMenu: '/system/role'}
-      }
-    ]
-  },
-  {
-    path: '/system/dict-data',
-    component: Layout,
-    hidden: true,
-    permissions: ['system:dict:list'],
-    children: [
-      {
-        path: 'index/:dictId(\\d+)',
-        component: () => import('@/views/system/dict/data'),
-        name: 'Data',
-        meta: {title: '字典数据', activeMenu: '/system/dict'}
-      }
-    ]
-  },
-  {
-    path: '/monitor/job-log',
-    component: Layout,
-    hidden: true,
-    permissions: ['monitor:job:list'],
-    children: [
-      {
-        path: 'index/:jobId(\\d+)',
-        component: () => import('@/views/monitor/job/log'),
-        name: 'JobLog',
-        meta: {title: '调度日志', activeMenu: '/monitor/job'}
-      }
-    ]
-  }
-]
+export const dynamicRoutes = []
 
 const routerPush = Router.prototype.push
 const routerReplace = Router.prototype.replace
@@ -144,6 +104,6 @@ Router.prototype.replace = function replace(location) {
 
 export default new Router({
   mode: 'history',
-  scrollBehavior: () => ({y: 0}),
+  scrollBehavior: () => ({ y: 0 }),
   routes: constantRoutes
 })

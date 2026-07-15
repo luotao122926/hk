@@ -1,9 +1,9 @@
-﻿<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper
         PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.hk.hk-system.mapper.SysOperLogMapper">
-    <resultMap type="com.hk.hk-system.hk-api.domain.SysOperLog" id="SysOperLogResult">
+<mapper namespace="com.hk.system.mapper.SysOperLogMapper">
+    <resultMap type="com.hk.system.api.domain.SysOperLog" id="SysOperLogResult">
         <id property="operId" column="oper_id"/>
         <result property="title" column="title"/>
         <result property="businessType" column="business_type"/>
@@ -42,7 +42,7 @@
         from sys_oper_log
     </sql>
 
-    <select id="selectOperLogList" parameterType="com.hk.hk-system.hk-api.domain.SysOperLog" resultMap="SysOperLogResult">
+    <select id="selectOperLogList" parameterType="com.hk.system.api.domain.SysOperLog" resultMap="SysOperLogResult">
         <include refid="selectOperLogVo"/>
         <where>
             <if test="operIp != null and operIp != ''">

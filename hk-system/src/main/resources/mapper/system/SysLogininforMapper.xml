@@ -1,9 +1,9 @@
-﻿<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper
         PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.hk.hk-system.mapper.SysLogininforMapper">
-    <resultMap type="com.hk.hk-system.hk-api.domain.SysLogininfor" id="SysLogininforResult">
+<mapper namespace="com.hk.system.mapper.SysLogininforMapper">
+    <resultMap type="com.hk.system.api.domain.SysLogininfor" id="SysLogininforResult">
         <id property="infoId" column="info_id"/>
         <result property="userName" column="user_name"/>
         <result property="status" column="status"/>
@@ -12,7 +12,7 @@
         <result property="accessTime" column="access_time"/>
     </resultMap>
 
-    <select id="selectLogininforList" parameterType="com.hk.hk-system.hk-api.domain.SysLogininfor" resultMap="SysLogininforResult">
+    <select id="selectLogininforList" parameterType="com.hk.system.api.domain.SysLogininfor" resultMap="SysLogininforResult">
         select info_id, user_name, ipaddr, status, msg, access_time from sys_logininfor
         <where>
             <if test="ipaddr != null and ipaddr != ''">

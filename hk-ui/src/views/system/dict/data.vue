@@ -339,7 +339,7 @@ export default {
     },
     /** 返回按钮操作 */
     handleClose() {
-      const obj = {path: "/hk-system/dict"}
+      const obj = {path: "/system/dict"}
       this.$tab.closeOpenPage(obj)
     },
     /** 重置按钮操作 */
@@ -407,7 +407,7 @@ export default {
     },
     /** 导出按钮操作 */
     handleExport() {
-      this.download('hk-system/dict/data/export', {
+      this.download('system/dict/data/export', {
         ...this.queryParams
       }, `data_${new Date().getTime()}.xlsx`)
     }

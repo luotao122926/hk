@@ -4,13 +4,16 @@
 @import './element-ui.scss';
 @import './sidebar.scss';
 @import './btn.scss';
+@import './demo-theme.scss';
 
 body {
   height: 100%;
   -moz-osx-font-smoothing: grayscale;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
-  font-family: Helvetica Neue, Helvetica, PingFang SC, Hiragino Sans GB, Microsoft YaHei, Arial, sans-serif;
+  font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+  background: var(--demo-bg);
+  color: var(--demo-text);
 }
 
 label {
@@ -121,7 +124,12 @@ aside {
 
 //main-container全局样式
 .app-container {
-  padding: 20px;
+  padding: 18px;
+}
+
+.micro-hub-page,
+.service-workspace {
+  min-height: calc(100vh - 130px);
 }
 
 .components-container {

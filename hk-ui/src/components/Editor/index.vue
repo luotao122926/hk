@@ -54,7 +54,7 @@ export default {
   },
   data() {
     return {
-      uploadUrl: process.env.VUE_APP_BASE_API + '/hk-file/upload',
+      uploadUrl: process.env.VUE_APP_BASE_API + '/file/upload',
       headers: {
         Authorization: `Bearer ${getToken()}`
       },
