@@ -90,7 +90,7 @@ onMounted(fetchPosts)
       <section class="hk-panel">
         <div class="post-summary">
           <div>
-            <p class="hk-eyebrow">Total Posts</p>
+            <p class="hk-eyebrow">岗位总数</p>
             <h2 class="hk-card-title">{{ total }}</h2>
           </div>
           <p class="hk-card-desc">这一块对应旧系统的基础岗位维护能力，已经可以在新壳里直接跑通 CRUD。</p>
@@ -150,152 +150,27 @@ onMounted(fetchPosts)
 </template>
 
 <style scoped>
-.post-page {
-  display: grid;
-  gap: 20px;
-}
-
-.post-toolbar {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 16px;
-}
-
-.post-field {
-  display: grid;
-  gap: 8px;
-}
-
-.post-field span {
-  font-size: 13px;
-  font-weight: 700;
-  color: #334155;
-}
-
-.post-field input,
-.post-field select {
-  width: 100%;
-  border: 1px solid rgba(148, 163, 184, 0.35);
-  border-radius: 14px;
-  padding: 12px 14px;
-  font-size: 14px;
-  background: white;
-}
-
-.post-actions {
-  display: flex;
-  align-items: end;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.post-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  padding: 0 16px;
-  border: none;
-  border-radius: 14px;
-  background: #16a34a;
-  color: white;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.post-btn--plain {
-  background: #e2e8f0;
-  color: #0f172a;
-}
-
-.post-btn--create {
-  background: #2563eb;
-}
-
-.post-btn:disabled {
-  opacity: 0.65;
-  cursor: not-allowed;
-}
-
-.post-summary {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 16px;
-}
-
-.post-error {
-  margin: 0 0 16px;
-  border-radius: 14px;
-  background: #fef2f2;
-  color: #b91c1c;
-  padding: 12px 14px;
-}
-
-.post-table-wrap {
-  overflow-x: auto;
-}
-
-.post-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-.post-table th,
-.post-table td {
-  padding: 14px 12px;
-  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
-  text-align: left;
-  font-size: 14px;
-}
-
-.post-table th {
-  color: #475569;
-  font-weight: 700;
-}
-
-.post-status {
-  display: inline-flex;
-  align-items: center;
-  border-radius: 999px;
-  padding: 6px 10px;
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.post-status.is-active {
-  background: #dcfce7;
-  color: #166534;
-}
-
-.post-status.is-inactive {
-  background: #fee2e2;
-  color: #991b1b;
-}
-
-.post-row-actions {
-  display: flex;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.post-link {
-  border: none;
-  background: transparent;
-  color: #0f766e;
-  font-weight: 700;
-  cursor: pointer;
-  padding: 0;
-}
-
-.post-link--danger {
-  color: #dc2626;
-}
-
-.post-empty {
-  padding: 32px 0 12px;
-  color: #64748b;
-  text-align: center;
-}
+.post-page { display: grid; gap: 20px; }
+.post-toolbar { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; }
+.post-field { display: grid; gap: 8px; }
+.post-field span { font-size: 13px; font-weight: 700; color: #334155; }
+.post-field input, .post-field select { width: 100%; border: 1px solid rgba(148, 163, 184, 0.35); border-radius: 14px; padding: 12px 14px; font-size: 14px; background: white; }
+.post-actions { display: flex; align-items: end; gap: 12px; flex-wrap: wrap; }
+.post-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px; border: none; border-radius: 14px; background: #16a34a; color: white; font-weight: 700; cursor: pointer; text-decoration: none; }
+.post-btn--plain { background: #e2e8f0; color: #0f172a; }
+.post-btn--create { background: #2563eb; }
+.post-btn:disabled { opacity: 0.65; cursor: not-allowed; }
+.post-summary { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+.post-error { margin: 0 0 16px; border-radius: 14px; background: #fef2f2; color: #b91c1c; padding: 12px 14px; }
+.post-table-wrap { overflow-x: auto; }
+.post-table { width: 100%; border-collapse: collapse; }
+.post-table th, .post-table td { padding: 14px 12px; border-bottom: 1px solid rgba(148, 163, 184, 0.2); text-align: left; font-size: 14px; }
+.post-table th { color: #475569; font-weight: 700; }
+.post-status { display: inline-flex; align-items: center; border-radius: 999px; padding: 6px 10px; font-size: 12px; font-weight: 700; }
+.post-status.is-active { background: #dcfce7; color: #166534; }
+.post-status.is-inactive { background: #fee2e2; color: #991b1b; }
+.post-row-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+.post-link { border: none; background: transparent; color: #0f766e; font-weight: 700; cursor: pointer; padding: 0; }
+.post-link--danger { color: #dc2626; }
+.post-empty { padding: 32px 0 12px; color: #64748b; text-align: center; }
 </style>

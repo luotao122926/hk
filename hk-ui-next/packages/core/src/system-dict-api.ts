@@ -6,6 +6,8 @@ export interface DictTypeListQuery {
   dictName?: string
   dictType?: string
   status?: string
+  beginTime?: string
+  endTime?: string
 }
 
 export interface DictTypeRow {

@@ -35,7 +35,9 @@ export function useSystemDictTypes() {
     pageSize: 10,
     dictName: '',
     dictType: '',
-    status: ''
+    status: '',
+    beginTime: '',
+    endTime: ''
   })
 
   const hasRows = computed(() => rows.value.length > 0)
@@ -123,6 +125,8 @@ export function useSystemDictTypes() {
     query.dictName = ''
     query.dictType = ''
     query.status = ''
+    query.beginTime = ''
+    query.endTime = ''
   }
 
   return {

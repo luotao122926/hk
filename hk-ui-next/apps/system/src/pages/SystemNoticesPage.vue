@@ -3,7 +3,10 @@ import { onMounted } from 'vue'
 import { RouterLink } from 'vue-router'
 import { AppShell } from '@hk/ui'
 import { getService, runtimeEnv } from '@hk/config'
+import { exportCsv, type NoticeRow } from '@hk/core'
+import NoticeReadUsersDialog from '../components/NoticeReadUsersDialog.vue'
 import SystemNoticeFormDialog from '../components/SystemNoticeFormDialog.vue'
+import { useNoticeReadUsers } from '../composables/useNoticeReadUsers'
 import { useSystemNotices } from '../composables/useSystemNotices'
 
 const service = getService('system')
@@ -27,9 +30,35 @@ const {
   resetFilters
 } = useSystemNotices()
 
+const {
+  open: readUsersOpen,
+  loading: readUsersLoading,
+  errorMessage: readUsersError,
+  title: readUsersTitle,
+  rows: readUsersRows,
+  total: readUsersTotal,
+  query: readUsersQuery,
+  openDialog: openReadUsers,
+  fetchRows: fetchReadUsers,
+  closeDialog: closeReadUsers,
+  resetFilters: resetReadUsersFilters
+} = useNoticeReadUsers()
+
 async function handleSearch() {
   query.pageNum = 1
   await fetchNotices()
+}
+
+function handleExport() {
+  exportCsv<NoticeRow>('system-notices.csv', [
+    { label: '公告编号', value: 'noticeId' },
+    { label: '公告标题', value: 'noticeTitle' },
+    { label: '公告类型', value: (row) => (row.noticeType === '2' ? '公告' : '通知') },
+    { label: '状态', value: (row) => (row.status === '0' ? '正常' : '关闭') },
+    { label: '创建人', value: 'createBy' },
+    { label: '创建时间', value: 'createTime' },
+    { label: '公告内容', value: 'noticeContent' }
+  ], rows.value)
 }
 
 async function handleReset() {
@@ -49,13 +78,31 @@ async function handleDelete(noticeId: string | number) {
   }
 }
 
+async function handleReadUsers(row: (typeof rows.value)[number]) {
+  try {
+    await openReadUsers(row)
+  } catch (error) {
+    console.error(error)
+  }
+}
+
+async function handleReadUsersQuery() {
+  readUsersQuery.pageNum = 1
+  await fetchReadUsers()
+}
+
+async function handleReadUsersReset() {
+  resetReadUsersFilters()
+  await fetchReadUsers()
+}
+
 onMounted(fetchNotices)
 </script>
 
 <template>
   <AppShell
     :title="`${service.title} / 通知公告`"
-    description="通知公告能力已迁入新的 system 子应用，当前支持列表筛选、增改删和内容编辑。"
+    description="通知公告能力已经迁入新的 system 子应用，当前支持列表筛选、新增编辑删除、内容维护以及已读用户查看。"
     :accent="service.accent"
     :env-label="runtimeEnv.appEnv"
   >
@@ -78,10 +125,19 @@ onMounted(fetchNotices)
               <option value="2">公告</option>
             </select>
           </label>
+          <label class="notice-field">
+            <span>状态</span>
+            <select v-model="query.status">
+              <option value="">全部</option>
+              <option value="0">正常</option>
+              <option value="1">关闭</option>
+            </select>
+          </label>
           <div class="notice-actions">
             <button class="notice-btn" :disabled="loading" @click="handleSearch">{{ loading ? '查询中...' : '查询' }}</button>
             <button class="notice-btn notice-btn--plain" @click="handleReset">重置</button>
             <button class="notice-btn notice-btn--create" @click="openCreateForm">新增公告</button>
+            <button class="notice-btn notice-btn--warning" :disabled="!rows.length" @click="handleExport">导出表格</button>
             <RouterLink class="notice-btn notice-btn--plain" to="/workspace">返回工作台</RouterLink>
           </div>
         </div>
@@ -90,10 +146,10 @@ onMounted(fetchNotices)
       <section class="hk-panel">
         <div class="notice-summary">
           <div>
-            <p class="hk-eyebrow">Total Notices</p>
+            <p class="hk-eyebrow">公告总数</p>
             <h2 class="hk-card-title">{{ total }}</h2>
           </div>
-          <p class="hk-card-desc">本轮先迁移公告主流程，已读用户和首页提醒这类扩展交互可以下一批继续接上。</p>
+          <p class="hk-card-desc">这条链路现在已经覆盖公告主流程和已读用户查看，后续可以继续补首页提醒等扩展交互。</p>
         </div>
 
         <p v-if="errorMessage" class="notice-error">{{ errorMessage }}</p>
@@ -127,6 +183,7 @@ onMounted(fetchNotices)
                 <td class="notice-content">{{ row.noticeContent || '-' }}</td>
                 <td>
                   <div class="notice-row-actions">
+                    <button class="notice-link" @click="handleReadUsers(row)">已读用户</button>
                     <button class="notice-link" @click="openEditForm(row.noticeId || '')">编辑</button>
                     <button class="notice-link notice-link--danger" @click="handleDelete(row.noticeId || '')">删除</button>
                   </div>
@@ -148,162 +205,46 @@ onMounted(fetchNotices)
       @close="closeForm"
       @submit="submitForm"
     />
+
+    <NoticeReadUsersDialog
+      :open="readUsersOpen"
+      :loading="readUsersLoading"
+      :title="readUsersTitle"
+      :total="readUsersTotal"
+      :rows="readUsersRows"
+      :search-value="readUsersQuery.searchValue"
+      :error-message="readUsersError"
+      @close="closeReadUsers"
+      @update-search-value="(value) => { readUsersQuery.searchValue = value }"
+      @query="handleReadUsersQuery"
+      @reset="handleReadUsersReset"
+    />
   </AppShell>
 </template>
 
 <style scoped>
-.notice-page {
-  display: grid;
-  gap: 20px;
-}
-
-.notice-toolbar {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 16px;
-}
-
-.notice-field {
-  display: grid;
-  gap: 8px;
-}
-
-.notice-field span {
-  font-size: 13px;
-  font-weight: 700;
-  color: #334155;
-}
-
-.notice-field input,
-.notice-field select {
-  width: 100%;
-  border: 1px solid rgba(148, 163, 184, 0.35);
-  border-radius: 14px;
-  padding: 12px 14px;
-  font-size: 14px;
-  background: white;
-}
-
-.notice-actions {
-  display: flex;
-  align-items: end;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.notice-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  padding: 0 16px;
-  border: none;
-  border-radius: 14px;
-  background: #16a34a;
-  color: white;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.notice-btn--plain {
-  background: #e2e8f0;
-  color: #0f172a;
-}
-
-.notice-btn--create {
-  background: #2563eb;
-}
-
-.notice-btn:disabled {
-  opacity: 0.65;
-  cursor: not-allowed;
-}
-
-.notice-summary {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 16px;
-}
-
-.notice-error {
-  margin: 0 0 16px;
-  border-radius: 14px;
-  background: #fef2f2;
-  color: #b91c1c;
-  padding: 12px 14px;
-}
-
-.notice-table-wrap {
-  overflow-x: auto;
-}
-
-.notice-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-.notice-table th,
-.notice-table td {
-  padding: 14px 12px;
-  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
-  text-align: left;
-  font-size: 14px;
-}
-
-.notice-table th {
-  color: #475569;
-  font-weight: 700;
-}
-
-.notice-status {
-  display: inline-flex;
-  align-items: center;
-  border-radius: 999px;
-  padding: 6px 10px;
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.notice-status.is-active {
-  background: #dcfce7;
-  color: #166534;
-}
-
-.notice-status.is-inactive {
-  background: #fee2e2;
-  color: #991b1b;
-}
-
-.notice-content {
-  max-width: 320px;
-  white-space: pre-wrap;
-  word-break: break-word;
-}
-
-.notice-row-actions {
-  display: flex;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.notice-link {
-  border: none;
-  background: transparent;
-  color: #0f766e;
-  font-weight: 700;
-  cursor: pointer;
-  padding: 0;
-}
-
-.notice-link--danger {
-  color: #dc2626;
-}
-
-.notice-empty {
-  padding: 32px 0 12px;
-  color: #64748b;
-  text-align: center;
-}
+.notice-page { display: grid; gap: 20px; }
+.notice-toolbar { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; }
+.notice-field { display: grid; gap: 8px; }
+.notice-field span { font-size: 13px; font-weight: 700; color: #334155; }
+.notice-field input, .notice-field select { width: 100%; border: 1px solid rgba(148, 163, 184, 0.35); border-radius: 14px; padding: 12px 14px; font-size: 14px; background: white; }
+.notice-actions { display: flex; align-items: end; gap: 12px; flex-wrap: wrap; }
+.notice-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px; border: none; border-radius: 14px; background: #16a34a; color: white; font-weight: 700; cursor: pointer; }
+.notice-btn--plain { background: #e2e8f0; color: #0f172a; }
+.notice-btn--create { background: #2563eb; }
+.notice-btn--warning { background: #d97706; }
+.notice-summary { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+.notice-error { margin: 0 0 16px; border-radius: 14px; background: #fef2f2; color: #b91c1c; padding: 12px 14px; }
+.notice-table-wrap { overflow-x: auto; }
+.notice-table { width: 100%; border-collapse: collapse; }
+.notice-table th, .notice-table td { padding: 14px 12px; border-bottom: 1px solid rgba(148, 163, 184, 0.2); text-align: left; font-size: 14px; }
+.notice-table th { color: #475569; font-weight: 700; }
+.notice-status { display: inline-flex; align-items: center; border-radius: 999px; padding: 6px 10px; font-size: 12px; font-weight: 700; }
+.notice-status.is-active { background: #dcfce7; color: #166534; }
+.notice-status.is-inactive { background: #fee2e2; color: #991b1b; }
+.notice-content { max-width: 320px; white-space: pre-wrap; word-break: break-word; }
+.notice-row-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+.notice-link { border: none; background: transparent; color: #0f766e; font-weight: 700; cursor: pointer; padding: 0; }
+.notice-link--danger { color: #dc2626; }
+.notice-empty { padding: 32px 0 12px; color: #64748b; text-align: center; }
 </style>

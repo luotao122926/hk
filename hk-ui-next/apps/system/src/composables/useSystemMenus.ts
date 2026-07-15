@@ -43,7 +43,7 @@ function createEmptyMenu(parentId: string | number = 0): MenuRow {
 
 function flattenOptions(nodes: MenuRow[], level = 0): MenuOption[] {
   return nodes.flatMap((node) => {
-    const prefix = level > 0 ? `${'　'.repeat(level)}└ ` : ''
+    const prefix = level > 0 ? `${'  '.repeat(level)}- ` : ''
     return [
       { value: node.menuId || 0, label: `${prefix}${node.menuName}` },
       ...flattenOptions(node.children || [], level + 1)

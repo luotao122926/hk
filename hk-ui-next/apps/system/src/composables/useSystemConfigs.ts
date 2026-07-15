@@ -36,7 +36,9 @@ export function useSystemConfigs() {
     pageSize: 10,
     configName: '',
     configKey: '',
-    configType: ''
+    configType: '',
+    beginTime: '',
+    endTime: ''
   })
 
   const hasRows = computed(() => rows.value.length > 0)
@@ -128,6 +130,8 @@ export function useSystemConfigs() {
     query.configName = ''
     query.configKey = ''
     query.configType = ''
+    query.beginTime = ''
+    query.endTime = ''
   }
 
   return {

@@ -77,7 +77,7 @@ onMounted(fetchRoles)
 <template>
   <AppShell
     :title="`${service.title} / 角色管理`"
-    description="角色管理已经迁入新的 system 子应用，这一版已接上角色表单、菜单权限、数据权限，并补上用户分配入口。"
+    description="角色管理已经迁入新的 system 子应用，这一版已经接上角色表单、菜单权限、数据权限，并补上了分配用户入口。"
     :accent="service.accent"
     :env-label="runtimeEnv.appEnv"
   >
@@ -112,10 +112,10 @@ onMounted(fetchRoles)
       <section class="hk-panel">
         <div class="roles-summary">
           <div>
-            <p class="hk-eyebrow">Total Roles</p>
+            <p class="hk-eyebrow">角色总数</p>
             <h2 class="hk-card-title">{{ total }}</h2>
           </div>
-          <p class="hk-card-desc">这一页现在覆盖角色主流程，并把“分配用户”单独迁到了独立页面。</p>
+          <p class="hk-card-desc">这一页现在已经覆盖角色主流程，并把“分配用户”独立迁到了专门页面，便于继续扩展权限管理体验。</p>
         </div>
 
         <p v-if="errorMessage" class="roles-error">{{ errorMessage }}</p>
@@ -187,157 +187,28 @@ onMounted(fetchRoles)
 </template>
 
 <style scoped>
-.roles-page {
-  display: grid;
-  gap: 20px;
-}
-
-.roles-toolbar {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 16px;
-}
-
-.roles-field {
-  display: grid;
-  gap: 8px;
-}
-
-.roles-field span {
-  font-size: 13px;
-  font-weight: 600;
-  color: #334155;
-}
-
-.roles-field input,
-.roles-field select {
-  width: 100%;
-  border: 1px solid rgba(148, 163, 184, 0.35);
-  border-radius: 14px;
-  padding: 12px 14px;
-  font-size: 14px;
-  background: white;
-}
-
-.roles-actions {
-  display: flex;
-  align-items: end;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.roles-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  padding: 0 16px;
-  border: none;
-  border-radius: 14px;
-  background: #16a34a;
-  color: white;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.roles-btn--soft {
-  background: #0f766e;
-}
-
-.roles-btn--create {
-  background: #2563eb;
-}
-
-.roles-btn--plain {
-  background: #e2e8f0;
-  color: #0f172a;
-}
-
-.roles-btn:disabled {
-  opacity: 0.65;
-  cursor: not-allowed;
-}
-
-.roles-summary {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 16px;
-}
-
-.roles-error {
-  margin: 0 0 16px;
-  border-radius: 14px;
-  background: #fef2f2;
-  color: #b91c1c;
-  padding: 12px 14px;
-}
-
-.roles-table-wrap {
-  overflow-x: auto;
-}
-
-.roles-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-.roles-table th,
-.roles-table td {
-  padding: 14px 12px;
-  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
-  text-align: left;
-  font-size: 14px;
-}
-
-.roles-table th {
-  color: #475569;
-  font-weight: 700;
-}
-
-.roles-status {
-  display: inline-flex;
-  align-items: center;
-  border-radius: 999px;
-  padding: 6px 10px;
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.roles-status.is-active {
-  background: #dcfce7;
-  color: #166534;
-}
-
-.roles-status.is-inactive {
-  background: #fee2e2;
-  color: #991b1b;
-}
-
-.roles-row-actions {
-  display: flex;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.roles-link {
-  border: none;
-  background: transparent;
-  color: #0f766e;
-  font-weight: 700;
-  cursor: pointer;
-  padding: 0;
-  text-decoration: none;
-}
-
-.roles-link--danger {
-  color: #dc2626;
-}
-
-.roles-empty {
-  padding: 32px 0 12px;
-  color: #64748b;
-  text-align: center;
-}
+.roles-page { display: grid; gap: 20px; }
+.roles-toolbar { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; }
+.roles-field { display: grid; gap: 8px; }
+.roles-field span { font-size: 13px; font-weight: 600; color: #334155; }
+.roles-field input, .roles-field select { width: 100%; border: 1px solid rgba(148, 163, 184, 0.35); border-radius: 14px; padding: 12px 14px; font-size: 14px; background: white; }
+.roles-actions { display: flex; align-items: end; gap: 12px; flex-wrap: wrap; }
+.roles-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px; border: none; border-radius: 14px; background: #16a34a; color: white; font-weight: 700; cursor: pointer; text-decoration: none; }
+.roles-btn--soft { background: #0f766e; }
+.roles-btn--create { background: #2563eb; }
+.roles-btn--plain { background: #e2e8f0; color: #0f172a; }
+.roles-btn:disabled { opacity: 0.65; cursor: not-allowed; }
+.roles-summary { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+.roles-error { margin: 0 0 16px; border-radius: 14px; background: #fef2f2; color: #b91c1c; padding: 12px 14px; }
+.roles-table-wrap { overflow-x: auto; }
+.roles-table { width: 100%; border-collapse: collapse; }
+.roles-table th, .roles-table td { padding: 14px 12px; border-bottom: 1px solid rgba(148, 163, 184, 0.2); text-align: left; font-size: 14px; }
+.roles-table th { color: #475569; font-weight: 700; }
+.roles-status { display: inline-flex; align-items: center; border-radius: 999px; padding: 6px 10px; font-size: 12px; font-weight: 700; }
+.roles-status.is-active { background: #dcfce7; color: #166534; }
+.roles-status.is-inactive { background: #fee2e2; color: #991b1b; }
+.roles-row-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+.roles-link { border: none; background: transparent; color: #0f766e; font-weight: 700; cursor: pointer; padding: 0; text-decoration: none; }
+.roles-link--danger { color: #dc2626; }
+.roles-empty { padding: 32px 0 12px; color: #64748b; text-align: center; }
 </style>

@@ -3,6 +3,7 @@ import { onMounted } from 'vue'
 import { RouterLink } from 'vue-router'
 import { AppShell } from '@hk/ui'
 import { getService, runtimeEnv } from '@hk/config'
+import { exportCsv, type ConfigRow } from '@hk/core'
 import SystemConfigFormDialog from '../components/SystemConfigFormDialog.vue'
 import { useSystemConfigs } from '../composables/useSystemConfigs'
 
@@ -40,8 +41,7 @@ async function handleReset() {
 }
 
 async function handleDelete(configId: string | number) {
-  const confirmed = window.confirm(`确认删除参数 ${configId} 吗？`)
-  if (!confirmed) {
+  if (!window.confirm(`确认删除参数 ${configId} 吗？`)) {
     return
   }
   try {
@@ -59,13 +59,25 @@ async function handleRefreshCache() {
   }
 }
 
+function handleExport() {
+  exportCsv<ConfigRow>('system-configs.csv', [
+    { label: '参数编号', value: 'configId' },
+    { label: '参数名称', value: 'configName' },
+    { label: '参数键名', value: 'configKey' },
+    { label: '参数键值', value: 'configValue' },
+    { label: '系统内置', value: (row) => (row.configType === 'Y' ? '是' : '否') },
+    { label: '备注', value: 'remark' },
+    { label: '创建时间', value: 'createTime' }
+  ], rows.value)
+}
+
 onMounted(fetchConfigs)
 </script>
 
 <template>
   <AppShell
     :title="`${service.title} / 参数配置`"
-    description="参数配置能力已经迁入新的 system 子应用，当前支持查询、增改删和缓存刷新。"
+    description="参数配置已经迁移到新的 system 子应用，当前支持查询、时间范围筛选、新增编辑删除、缓存刷新与表格导出。"
     :accent="service.accent"
     :env-label="runtimeEnv.appEnv"
   >
@@ -88,10 +100,19 @@ onMounted(fetchConfigs)
               <option value="N">否</option>
             </select>
           </label>
+          <label class="config-field">
+            <span>开始时间</span>
+            <input v-model="query.beginTime" type="date" />
+          </label>
+          <label class="config-field">
+            <span>结束时间</span>
+            <input v-model="query.endTime" type="date" />
+          </label>
           <div class="config-actions">
             <button class="config-btn" :disabled="loading" @click="handleSearch">{{ loading ? '查询中...' : '查询' }}</button>
             <button class="config-btn config-btn--plain" @click="handleReset">重置</button>
             <button class="config-btn config-btn--create" @click="openCreateForm">新增参数</button>
+            <button class="config-btn config-btn--warning" :disabled="!rows.length" @click="handleExport">导出表格</button>
             <button class="config-btn config-btn--soft" :disabled="refreshing" @click="handleRefreshCache">
               {{ refreshing ? '刷新中...' : '刷新缓存' }}
             </button>
@@ -103,10 +124,10 @@ onMounted(fetchConfigs)
       <section class="hk-panel">
         <div class="config-summary">
           <div>
-            <p class="hk-eyebrow">Total Configs</p>
+            <p class="hk-eyebrow">参数总数</p>
             <h2 class="hk-card-title">{{ total }}</h2>
           </div>
-          <p class="hk-card-desc">参数配置是 gateway 之外最常见的基础运维入口之一，已经补齐到新壳里。</p>
+          <p class="hk-card-desc">这块主要承接系统参数维护、运行时开关和值班排查常用配置，已经补齐新壳内的基础运维动作。</p>
         </div>
 
         <p v-if="errorMessage" class="config-error">{{ errorMessage }}</p>
@@ -120,6 +141,7 @@ onMounted(fetchConfigs)
                 <th>参数键名</th>
                 <th>参数键值</th>
                 <th>系统内置</th>
+                <th>备注</th>
                 <th>创建时间</th>
                 <th>操作</th>
               </tr>
@@ -135,6 +157,7 @@ onMounted(fetchConfigs)
                     {{ row.configType === 'Y' ? '是' : '否' }}
                   </span>
                 </td>
+                <td>{{ row.remark || '-' }}</td>
                 <td>{{ row.createTime || '-' }}</td>
                 <td>
                   <div class="config-row-actions">
@@ -214,6 +237,7 @@ onMounted(fetchConfigs)
   color: white;
   font-weight: 700;
   cursor: pointer;
+  text-decoration: none;
 }
 
 .config-btn--plain {
@@ -227,6 +251,10 @@ onMounted(fetchConfigs)
 
 .config-btn--create {
   background: #2563eb;
+}
+
+.config-btn--warning {
+  background: #d97706;
 }
 
 .config-btn:disabled {
@@ -273,8 +301,9 @@ onMounted(fetchConfigs)
 }
 
 .config-value {
-  max-width: 280px;
-  word-break: break-all;
+  max-width: 300px;
+  white-space: pre-wrap;
+  word-break: break-word;
 }
 
 .config-status {
@@ -292,8 +321,8 @@ onMounted(fetchConfigs)
 }
 
 .config-status.is-inactive {
-  background: #e2e8f0;
-  color: #475569;
+  background: #fee2e2;
+  color: #991b1b;
 }
 
 .config-row-actions {

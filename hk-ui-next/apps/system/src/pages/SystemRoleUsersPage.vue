@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted } from 'vue'
-import { useRoute, RouterLink } from 'vue-router'
+import { RouterLink, useRoute } from 'vue-router'
 import { AppShell } from '@hk/ui'
 import { getService, runtimeEnv } from '@hk/config'
 import { useSystemRoleUsers } from '../composables/useSystemRoleUsers'
@@ -119,14 +119,14 @@ onMounted(fetchAll)
 <template>
   <AppShell
     :title="`${service.title} / 角色分配用户`"
-    description="继续沿着 system 服务迁移角色授权链路，这一页负责查看已分配用户并批量添加或移除用户。"
+    description="继续沿着 system 服务迁移角色授权链路，这一页负责查看已分配用户，并批量添加或移除用户。"
     :accent="service.accent"
     :env-label="runtimeEnv.appEnv"
   >
     <div class="role-users-page">
       <section class="hk-panel role-summary">
         <div>
-          <p class="hk-eyebrow">Current Role</p>
+          <p class="hk-eyebrow">当前角色</p>
           <h2 class="hk-card-title">{{ role?.roleName || `角色 ${roleId}` }}</h2>
           <p class="hk-card-desc">权限字符：{{ role?.roleKey || '-' }}</p>
         </div>
@@ -141,7 +141,7 @@ onMounted(fetchAll)
       <section class="hk-panel">
         <div class="table-head">
           <div>
-            <p class="hk-eyebrow">Allocated</p>
+            <p class="hk-eyebrow">已分配</p>
             <h3>已分配用户</h3>
             <p class="hk-card-desc">当前共 {{ allocatedTotal }} 位用户持有该角色。</p>
           </div>
@@ -156,8 +156,8 @@ onMounted(fetchAll)
             <input v-model="allocatedQuery.userName" type="text" placeholder="按用户名称筛选" @keyup.enter="handleAllocatedSearch" />
           </label>
           <label class="filters-field">
-            <span>手机号</span>
-            <input v-model="allocatedQuery.phonenumber" type="text" placeholder="按手机号筛选" @keyup.enter="handleAllocatedSearch" />
+            <span>手机号码</span>
+            <input v-model="allocatedQuery.phonenumber" type="text" placeholder="按手机号码筛选" @keyup.enter="handleAllocatedSearch" />
           </label>
           <div class="filters-actions">
             <button class="role-btn" :disabled="loading" @click="handleAllocatedSearch">查询</button>
@@ -180,7 +180,7 @@ onMounted(fetchAll)
                 <th>用户名称</th>
                 <th>昵称</th>
                 <th>部门</th>
-                <th>手机号</th>
+                <th>手机号码</th>
                 <th>状态</th>
                 <th>操作</th>
               </tr>
@@ -218,7 +218,7 @@ onMounted(fetchAll)
       <section class="hk-panel">
         <div class="table-head">
           <div>
-            <p class="hk-eyebrow">Candidate</p>
+            <p class="hk-eyebrow">待分配</p>
             <h3>待分配用户</h3>
             <p class="hk-card-desc">当前共 {{ candidateTotal }} 位用户可加入该角色。</p>
           </div>
@@ -233,8 +233,8 @@ onMounted(fetchAll)
             <input v-model="candidateQuery.userName" type="text" placeholder="按用户名称筛选" @keyup.enter="handleCandidateSearch" />
           </label>
           <label class="filters-field">
-            <span>手机号</span>
-            <input v-model="candidateQuery.phonenumber" type="text" placeholder="按手机号筛选" @keyup.enter="handleCandidateSearch" />
+            <span>手机号码</span>
+            <input v-model="candidateQuery.phonenumber" type="text" placeholder="按手机号码筛选" @keyup.enter="handleCandidateSearch" />
           </label>
           <div class="filters-actions">
             <button class="role-btn" :disabled="loading" @click="handleCandidateSearch">查询</button>
@@ -257,7 +257,7 @@ onMounted(fetchAll)
                 <th>用户名称</th>
                 <th>昵称</th>
                 <th>部门</th>
-                <th>手机号</th>
+                <th>手机号码</th>
                 <th>状态</th>
               </tr>
             </thead>
@@ -292,145 +292,26 @@ onMounted(fetchAll)
 </template>
 
 <style scoped>
-.role-users-page {
-  display: grid;
-  gap: 20px;
-}
-
-.role-summary,
-.table-head,
-.filters,
-.filters-actions,
-.role-summary-links {
-  display: flex;
-  gap: 16px;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.filters {
-  margin: 20px 0 16px;
-}
-
-.filters-field {
-  display: grid;
-  gap: 8px;
-  min-width: 220px;
-  flex: 1;
-}
-
-.filters-field span {
-  font-size: 13px;
-  font-weight: 700;
-  color: #334155;
-}
-
-.filters-field input {
-  width: 100%;
-  border: 1px solid rgba(148, 163, 184, 0.35);
-  border-radius: 14px;
-  padding: 12px 14px;
-  font-size: 14px;
-}
-
-.role-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  padding: 0 16px;
-  border: none;
-  border-radius: 14px;
-  background: #16a34a;
-  color: white;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.role-btn--plain {
-  background: #e2e8f0;
-  color: #0f172a;
-}
-
-.role-btn--soft {
-  background: #0f766e;
-}
-
-.role-btn--create {
-  background: #2563eb;
-}
-
-.role-btn:disabled {
-  opacity: 0.65;
-  cursor: not-allowed;
-}
-
-.role-error {
-  margin: 0;
-  border-radius: 14px;
-  background: #fef2f2;
-  color: #b91c1c;
-  padding: 12px 14px;
-}
-
-.table-wrap {
-  overflow-x: auto;
-}
-
-.role-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-.role-table th,
-.role-table td {
-  padding: 14px 12px;
-  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
-  text-align: left;
-  font-size: 14px;
-}
-
-.role-table th {
-  color: #475569;
-  font-weight: 700;
-}
-
-.role-status {
-  display: inline-flex;
-  align-items: center;
-  border-radius: 999px;
-  padding: 6px 10px;
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.role-status.is-active {
-  background: #dcfce7;
-  color: #166534;
-}
-
-.role-status.is-inactive {
-  background: #fee2e2;
-  color: #991b1b;
-}
-
-.role-link {
-  border: none;
-  background: transparent;
-  color: #0f766e;
-  font-weight: 700;
-  cursor: pointer;
-  padding: 0;
-}
-
-.role-link--danger {
-  color: #dc2626;
-}
-
-.role-empty {
-  padding: 28px 0 8px;
-  color: #64748b;
-  text-align: center;
-}
+.role-users-page { display: grid; gap: 20px; }
+.role-summary, .table-head, .filters, .filters-actions, .role-summary-links { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+.filters { margin: 20px 0 16px; }
+.filters-field { display: grid; gap: 8px; min-width: 220px; flex: 1; }
+.filters-field span { font-size: 13px; font-weight: 700; color: #334155; }
+.filters-field input { width: 100%; border: 1px solid rgba(148, 163, 184, 0.35); border-radius: 14px; padding: 12px 14px; font-size: 14px; }
+.role-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px; border: none; border-radius: 14px; background: #16a34a; color: white; font-weight: 700; cursor: pointer; text-decoration: none; }
+.role-btn--plain { background: #e2e8f0; color: #0f172a; }
+.role-btn--soft { background: #0f766e; }
+.role-btn--create { background: #2563eb; }
+.role-btn:disabled { opacity: 0.65; cursor: not-allowed; }
+.role-error { margin: 0; border-radius: 14px; background: #fef2f2; color: #b91c1c; padding: 12px 14px; }
+.table-wrap { overflow-x: auto; }
+.role-table { width: 100%; border-collapse: collapse; }
+.role-table th, .role-table td { padding: 14px 12px; border-bottom: 1px solid rgba(148, 163, 184, 0.2); text-align: left; font-size: 14px; }
+.role-table th { color: #475569; font-weight: 700; }
+.role-status { display: inline-flex; align-items: center; border-radius: 999px; padding: 6px 10px; font-size: 12px; font-weight: 700; }
+.role-status.is-active { background: #dcfce7; color: #166534; }
+.role-status.is-inactive { background: #fee2e2; color: #991b1b; }
+.role-link { border: none; background: transparent; color: #0f766e; font-weight: 700; cursor: pointer; padding: 0; }
+.role-link--danger { color: #dc2626; }
+.role-empty { padding: 32px 0 12px; color: #64748b; text-align: center; }
 </style>

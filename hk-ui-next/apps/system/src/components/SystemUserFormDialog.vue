@@ -49,15 +49,14 @@ function applyModel(payload: UserFormPayload) {
 
 watch(
   () => props.modelValue,
-  value => applyModel(value),
+  (value) => applyModel(value),
   { immediate: true, deep: true }
 )
 
 const flattenedDeptOptions = computed(() => {
   const items: Array<{ id: string | number; label: string }> = []
-
   function walk(nodes: DeptNode[], prefix = '') {
-    nodes.forEach(node => {
+    nodes.forEach((node) => {
       items.push({
         id: node.id,
         label: prefix ? `${prefix} / ${node.label}` : node.label
@@ -67,7 +66,6 @@ const flattenedDeptOptions = computed(() => {
       }
     })
   }
-
   walk(props.deptOptions)
   return items
 })
@@ -89,7 +87,7 @@ function handleSubmit() {
     <section class="dialog-panel">
       <div class="dialog-header">
         <div>
-          <p class="dialog-eyebrow">System User</p>
+          <p class="dialog-eyebrow">用户管理</p>
           <h2 class="dialog-title">{{ title }}</h2>
         </div>
         <button class="dialog-close" @click="emit('close')">关闭</button>
@@ -149,18 +147,14 @@ function handleSubmit() {
         <label class="dialog-field dialog-field--full">
           <span>岗位</span>
           <select v-model="form.postIds" multiple size="4">
-            <option v-for="post in postOptions" :key="post.postId" :value="post.postId">
-              {{ post.postName }}
-            </option>
+            <option v-for="post in postOptions" :key="post.postId" :value="post.postId">{{ post.postName }}</option>
           </select>
         </label>
 
         <label class="dialog-field dialog-field--full">
           <span>角色</span>
           <select v-model="form.roleIds" multiple size="4">
-            <option v-for="role in roleOptions" :key="role.roleId" :value="role.roleId">
-              {{ role.roleName }}
-            </option>
+            <option v-for="role in roleOptions" :key="role.roleId" :value="role.roleId">{{ role.roleName }}</option>
           </select>
         </label>
 
@@ -171,9 +165,7 @@ function handleSubmit() {
       </div>
 
       <div class="dialog-actions">
-        <button class="dialog-submit" :disabled="loading" @click="handleSubmit">
-          {{ loading ? '提交中...' : '提交' }}
-        </button>
+        <button class="dialog-submit" :disabled="loading" @click="handleSubmit">{{ loading ? '提交中...' : '提交' }}</button>
         <button class="dialog-cancel" @click="emit('close')">取消</button>
       </div>
     </section>
@@ -181,110 +173,19 @@ function handleSubmit() {
 </template>
 
 <style scoped>
-.dialog-mask {
-  position: fixed;
-  inset: 0;
-  background: rgba(15, 23, 42, 0.42);
-  display: grid;
-  place-items: center;
-  z-index: 55;
-  padding: 24px;
-}
-
-.dialog-panel {
-  width: min(100%, 860px);
-  max-height: calc(100vh - 48px);
-  overflow-y: auto;
-  background: white;
-  border-radius: 28px;
-  padding: 28px;
-  box-shadow: 0 30px 80px rgba(15, 23, 42, 0.14);
-}
-
-.dialog-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-}
-
-.dialog-eyebrow {
-  margin: 0 0 8px;
-  font-size: 12px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: #64748b;
-}
-
-.dialog-title {
-  margin: 0;
-  font-size: 28px;
-}
-
-.dialog-close,
-.dialog-submit,
-.dialog-cancel {
-  border: none;
-  border-radius: 14px;
-  padding: 12px 16px;
-  cursor: pointer;
-}
-
-.dialog-close,
-.dialog-cancel {
-  background: #e2e8f0;
-  color: #0f172a;
-}
-
-.dialog-submit {
-  background: #16a34a;
-  color: white;
-  font-weight: 700;
-}
-
-.dialog-grid {
-  margin-top: 24px;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-}
-
-.dialog-field {
-  display: grid;
-  gap: 8px;
-}
-
-.dialog-field span {
-  font-size: 13px;
-  font-weight: 600;
-  color: #334155;
-}
-
-.dialog-field input,
-.dialog-field select,
-.dialog-field textarea {
-  width: 100%;
-  border: 1px solid rgba(148, 163, 184, 0.35);
-  border-radius: 14px;
-  padding: 12px 14px;
-  font-size: 14px;
-  background: white;
-}
-
-.dialog-field--full {
-  grid-column: 1 / -1;
-}
-
-.dialog-actions {
-  margin-top: 24px;
-  display: flex;
-  justify-content: flex-end;
-  gap: 12px;
-}
-
-@media (max-width: 760px) {
-  .dialog-grid {
-    grid-template-columns: 1fr;
-  }
-}
+.dialog-mask { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.42); display: grid; place-items: center; z-index: 55; padding: 24px; }
+.dialog-panel { width: min(100%, 860px); max-height: calc(100vh - 48px); overflow-y: auto; background: white; border-radius: 28px; padding: 28px; box-shadow: 0 30px 80px rgba(15, 23, 42, 0.14); }
+.dialog-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.dialog-eyebrow { margin: 0 0 8px; font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: #64748b; }
+.dialog-title { margin: 0; font-size: 28px; }
+.dialog-close, .dialog-submit, .dialog-cancel { border: none; border-radius: 14px; padding: 12px 16px; cursor: pointer; }
+.dialog-close, .dialog-cancel { background: #e2e8f0; color: #0f172a; }
+.dialog-submit { background: #16a34a; color: white; font-weight: 700; }
+.dialog-grid { margin-top: 24px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.dialog-field { display: grid; gap: 8px; }
+.dialog-field span { font-size: 13px; font-weight: 600; color: #334155; }
+.dialog-field input, .dialog-field select, .dialog-field textarea { width: 100%; border: 1px solid rgba(148, 163, 184, 0.35); border-radius: 14px; padding: 12px 14px; font-size: 14px; background: white; }
+.dialog-field--full { grid-column: 1 / -1; }
+.dialog-actions { margin-top: 24px; display: flex; justify-content: flex-end; gap: 12px; }
+@media (max-width: 760px) { .dialog-grid { grid-template-columns: 1fr; } }
 </style>

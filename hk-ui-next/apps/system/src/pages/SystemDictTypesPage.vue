@@ -3,6 +3,7 @@ import { onMounted } from 'vue'
 import { RouterLink } from 'vue-router'
 import { AppShell } from '@hk/ui'
 import { getService, runtimeEnv } from '@hk/config'
+import { exportCsv, type DictTypeRow } from '@hk/core'
 import SystemDictTypeFormDialog from '../components/SystemDictTypeFormDialog.vue'
 import { useSystemDictTypes } from '../composables/useSystemDictTypes'
 
@@ -40,8 +41,9 @@ async function handleReset() {
 }
 
 async function handleDelete(dictId: string | number) {
-  const confirmed = window.confirm(`确认删除字典类型 ${dictId} 吗？`)
-  if (!confirmed) return
+  if (!window.confirm(`确认删除字典类型 ${dictId} 吗？`)) {
+    return
+  }
   try {
     await removeDictType(dictId)
   } catch (error) {
@@ -57,13 +59,24 @@ async function handleRefreshCache() {
   }
 }
 
+function handleExport() {
+  exportCsv<DictTypeRow>('system-dict-types.csv', [
+    { label: '字典编号', value: 'dictId' },
+    { label: '字典名称', value: 'dictName' },
+    { label: '字典类型', value: 'dictType' },
+    { label: '状态', value: (row) => (row.status === '0' ? '启用' : '停用') },
+    { label: '备注', value: 'remark' },
+    { label: '创建时间', value: 'createTime' }
+  ], rows.value)
+}
+
 onMounted(fetchDictTypes)
 </script>
 
 <template>
   <AppShell
     :title="`${service.title} / 字典类型`"
-    description="字典类型管理已经迁入新的 system 子应用，当前支持查询、增改删、缓存刷新，并可进入数据项维护。"
+    description="字典类型管理已经迁移到新的 system 子应用，当前支持查询、时间范围筛选、增删改、缓存刷新、导出以及进入数据项维护。"
     :accent="service.accent"
     :env-label="runtimeEnv.appEnv"
   >
@@ -86,11 +99,22 @@ onMounted(fetchDictTypes)
               <option value="1">停用</option>
             </select>
           </label>
+          <label class="dict-field">
+            <span>开始时间</span>
+            <input v-model="query.beginTime" type="date" />
+          </label>
+          <label class="dict-field">
+            <span>结束时间</span>
+            <input v-model="query.endTime" type="date" />
+          </label>
           <div class="dict-actions">
             <button class="dict-btn" :disabled="loading" @click="handleSearch">{{ loading ? '查询中...' : '查询' }}</button>
             <button class="dict-btn dict-btn--plain" @click="handleReset">重置</button>
             <button class="dict-btn dict-btn--create" @click="openCreateForm">新增字典类型</button>
-            <button class="dict-btn dict-btn--soft" :disabled="refreshing" @click="handleRefreshCache">{{ refreshing ? '刷新中...' : '刷新缓存' }}</button>
+            <button class="dict-btn dict-btn--warning" :disabled="!rows.length" @click="handleExport">导出表格</button>
+            <button class="dict-btn dict-btn--soft" :disabled="refreshing" @click="handleRefreshCache">
+              {{ refreshing ? '刷新中...' : '刷新缓存' }}
+            </button>
             <RouterLink class="dict-btn dict-btn--plain" to="/workspace">返回工作台</RouterLink>
           </div>
         </div>
@@ -99,10 +123,10 @@ onMounted(fetchDictTypes)
       <section class="hk-panel">
         <div class="dict-summary">
           <div>
-            <p class="hk-eyebrow">Total Types</p>
+            <p class="hk-eyebrow">类型总数</p>
             <h2 class="hk-card-title">{{ total }}</h2>
           </div>
-          <p class="hk-card-desc">字典类型和字典数据分成两层页面，方便继续沿用旧系统的维护方式。</p>
+          <p class="hk-card-desc">字典类型和字典数据拆成两层页面，兼容旧系统维护习惯，同时更适合拆分到新的 system 子应用里持续演进。</p>
         </div>
 
         <p v-if="errorMessage" class="dict-error">{{ errorMessage }}</p>
@@ -115,6 +139,7 @@ onMounted(fetchDictTypes)
                 <th>字典名称</th>
                 <th>字典类型</th>
                 <th>状态</th>
+                <th>备注</th>
                 <th>创建时间</th>
                 <th>操作</th>
               </tr>
@@ -129,6 +154,7 @@ onMounted(fetchDictTypes)
                     {{ row.status === '0' ? '启用' : '停用' }}
                   </span>
                 </td>
+                <td>{{ row.remark || '-' }}</td>
                 <td>{{ row.createTime || '-' }}</td>
                 <td>
                   <div class="dict-row-actions">
@@ -164,10 +190,12 @@ onMounted(fetchDictTypes)
 .dict-field span { font-size: 13px; font-weight: 700; color: #334155; }
 .dict-field input, .dict-field select { width: 100%; border: 1px solid rgba(148, 163, 184, 0.35); border-radius: 14px; padding: 12px 14px; font-size: 14px; background: white; }
 .dict-actions { display: flex; align-items: end; gap: 12px; flex-wrap: wrap; }
-.dict-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px; border: none; border-radius: 14px; background: #16a34a; color: white; font-weight: 700; cursor: pointer; }
+.dict-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px; border: none; border-radius: 14px; background: #16a34a; color: white; font-weight: 700; cursor: pointer; text-decoration: none; }
 .dict-btn--plain { background: #e2e8f0; color: #0f172a; }
 .dict-btn--soft { background: #0f766e; }
 .dict-btn--create { background: #2563eb; }
+.dict-btn--warning { background: #d97706; }
+.dict-btn:disabled { opacity: 0.65; cursor: not-allowed; }
 .dict-summary { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
 .dict-error { margin: 0 0 16px; border-radius: 14px; background: #fef2f2; color: #b91c1c; padding: 12px 14px; }
 .dict-table-wrap { overflow-x: auto; }

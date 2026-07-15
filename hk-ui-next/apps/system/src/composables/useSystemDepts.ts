@@ -35,7 +35,7 @@ function createEmptyDept(parentId: string | number = 0): DeptRow {
 
 function flattenOptions(nodes: DeptRow[], level = 0): ParentOption[] {
   return nodes.flatMap((node) => {
-    const prefix = level > 0 ? `${'　'.repeat(level)}└ ` : ''
+    const prefix = level > 0 ? `${'  '.repeat(level)}- ` : ''
     return [
       { value: node.deptId || 0, label: `${prefix}${node.deptName}` },
       ...flattenOptions(node.children || [], level + 1)

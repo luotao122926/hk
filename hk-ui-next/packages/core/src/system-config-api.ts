@@ -6,6 +6,8 @@ export interface ConfigListQuery {
   configName?: string
   configKey?: string
   configType?: string
+  beginTime?: string
+  endTime?: string
 }
 
 export interface ConfigRow {

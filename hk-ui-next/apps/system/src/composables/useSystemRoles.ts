@@ -68,9 +68,7 @@ export function useSystemRoles() {
   }
 
   async function ensureMenuOptions() {
-    if (menuOptions.value.length) {
-      return
-    }
+    if (menuOptions.value.length) return
     const response = await getMenuTree()
     menuOptions.value = response.data || []
   }
@@ -128,7 +126,6 @@ export function useSystemRoles() {
       if (!payload.roleKey?.trim()) {
         throw new Error('请输入权限字符')
       }
-
       if (payload.roleId) {
         await updateRole(payload)
       } else {

@@ -71,7 +71,7 @@ onMounted(fetchMenus)
 <template>
   <AppShell
     :title="`${service.title} / 菜单管理`"
-    description="菜单管理已经迁入新的 system 子应用，当前支持树列表、增改删和排序保存。"
+    description="菜单管理已经迁移到新的 system 子应用，当前支持树形列表、增删改以及排序保存。"
     :accent="service.accent"
     :env-label="runtimeEnv.appEnv"
   >
@@ -94,7 +94,9 @@ onMounted(fetchMenus)
             <button class="menu-btn" :disabled="loading" @click="handleSearch">{{ loading ? '查询中...' : '查询' }}</button>
             <button class="menu-btn menu-btn--plain" @click="handleReset">重置</button>
             <button class="menu-btn menu-btn--soft" @click="openCreateForm()">新增菜单</button>
-            <button class="menu-btn menu-btn--create" :disabled="sortSaving" @click="handleSaveSort">{{ sortSaving ? '保存中...' : '保存排序' }}</button>
+            <button class="menu-btn menu-btn--create" :disabled="sortSaving" @click="handleSaveSort">
+              {{ sortSaving ? '保存中...' : '保存排序' }}
+            </button>
             <RouterLink class="menu-btn menu-btn--plain" to="/workspace">返回工作台</RouterLink>
           </div>
         </div>
@@ -103,10 +105,10 @@ onMounted(fetchMenus)
       <section class="hk-panel">
         <div class="menu-summary">
           <div>
-            <p class="hk-eyebrow">Menu Tree</p>
+            <p class="hk-eyebrow">菜单树</p>
             <h2 class="hk-card-title">{{ viewRows.length }}</h2>
           </div>
-          <p class="hk-card-desc">这一页先把旧系统菜单主能力迁入，后面可以继续增强图标选择和路由校验体验。</p>
+          <p class="hk-card-desc">这一页先把旧系统菜单主能力迁入，后面可以继续增强图标选择、路由校验和更细的交互反馈。</p>
         </div>
 
         <p v-if="errorMessage" class="menu-error">{{ errorMessage }}</p>
@@ -118,8 +120,9 @@ onMounted(fetchMenus)
                 <th>菜单名称</th>
                 <th>类型</th>
                 <th>排序</th>
-                <th>权限字符</th>
+                <th>路由地址</th>
                 <th>组件路径</th>
+                <th>权限字符</th>
                 <th>状态</th>
                 <th>操作</th>
               </tr>
@@ -127,16 +130,17 @@ onMounted(fetchMenus)
             <tbody>
               <tr v-for="item in viewRows" :key="item.row.menuId">
                 <td>
-                  <span class="menu-name" :style="{ paddingLeft: `${item.depth * 20}px` }">
-                    <span v-if="item.depth > 0" class="menu-indent">└</span>
-                    <span class="menu-icon">{{ item.row.icon || '□' }}</span>
-                    {{ item.row.menuName }}
-                  </span>
+                  <div class="menu-name" :style="{ paddingLeft: `${item.depth * 18}px` }">
+                    <span>{{ item.row.menuName }}</span>
+                  </div>
                 </td>
                 <td>{{ menuTypeLabel(item.row.menuType) }}</td>
-                <td><input v-model.number="item.row.orderNum" class="menu-order" type="number" min="0" /></td>
-                <td>{{ item.row.perms || '-' }}</td>
+                <td>
+                  <input v-model.number="item.row.orderNum" class="menu-order" type="number" min="0" />
+                </td>
+                <td>{{ item.row.path || '-' }}</td>
                 <td>{{ item.row.component || '-' }}</td>
+                <td>{{ item.row.perms || '-' }}</td>
                 <td>
                   <span class="menu-status" :class="item.row.status === '0' ? 'is-active' : 'is-inactive'">
                     {{ item.row.status === '0' ? '启用' : '停用' }}
@@ -144,8 +148,8 @@ onMounted(fetchMenus)
                 </td>
                 <td>
                   <div class="menu-row-actions">
+                    <button class="menu-link" @click="openCreateForm(item.row)">新增下级</button>
                     <button class="menu-link" @click="openEditForm(item.row.menuId || '')">编辑</button>
-                    <button class="menu-link" @click="openCreateForm(item.row)">新增子菜单</button>
                     <button class="menu-link menu-link--danger" @click="handleDelete(item.row.menuId || '')">删除</button>
                   </div>
                 </td>
@@ -175,10 +179,9 @@ onMounted(fetchMenus)
 .menu-toolbar { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; }
 .menu-field { display: grid; gap: 8px; }
 .menu-field span { font-size: 13px; font-weight: 700; color: #334155; }
-.menu-field input, .menu-field select, .menu-order { width: 100%; border: 1px solid rgba(148, 163, 184, 0.35); border-radius: 14px; padding: 12px 14px; font-size: 14px; background: white; }
-.menu-order { min-width: 88px; padding: 10px 12px; }
+.menu-field input, .menu-field select { width: 100%; border: 1px solid rgba(148, 163, 184, 0.35); border-radius: 14px; padding: 12px 14px; font-size: 14px; background: white; }
 .menu-actions { display: flex; align-items: end; gap: 12px; flex-wrap: wrap; }
-.menu-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px; border: none; border-radius: 14px; background: #16a34a; color: white; font-weight: 700; cursor: pointer; }
+.menu-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px; border: none; border-radius: 14px; background: #16a34a; color: white; font-weight: 700; cursor: pointer; text-decoration: none; }
 .menu-btn--plain { background: #e2e8f0; color: #0f172a; }
 .menu-btn--soft { background: #0f766e; }
 .menu-btn--create { background: #2563eb; }
@@ -186,11 +189,10 @@ onMounted(fetchMenus)
 .menu-error { margin: 0 0 16px; border-radius: 14px; background: #fef2f2; color: #b91c1c; padding: 12px 14px; }
 .menu-table-wrap { overflow-x: auto; }
 .menu-table { width: 100%; border-collapse: collapse; }
-.menu-table th, .menu-table td { padding: 14px 12px; border-bottom: 1px solid rgba(148, 163, 184, 0.2); text-align: left; font-size: 14px; }
+.menu-table th, .menu-table td { padding: 14px 12px; border-bottom: 1px solid rgba(148, 163, 184, 0.2); text-align: left; font-size: 14px; vertical-align: middle; }
 .menu-table th { color: #475569; font-weight: 700; }
-.menu-name { display: inline-flex; align-items: center; gap: 8px; }
-.menu-indent { color: #94a3b8; }
-.menu-icon { min-width: 24px; color: #0f766e; font-weight: 700; }
+.menu-name { display: flex; align-items: center; min-height: 32px; }
+.menu-order { width: 92px; border: 1px solid rgba(148, 163, 184, 0.35); border-radius: 10px; padding: 8px 10px; font-size: 14px; }
 .menu-status { display: inline-flex; align-items: center; border-radius: 999px; padding: 6px 10px; font-size: 12px; font-weight: 700; }
 .menu-status.is-active { background: #dcfce7; color: #166534; }
 .menu-status.is-inactive { background: #fee2e2; color: #991b1b; }

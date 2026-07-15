@@ -27,6 +27,8 @@ const {
   formTitle,
   formModel,
   detailModel,
+  detailPostOptions,
+  detailRoleOptions,
   passwordTarget,
   roleTargetUser,
   roleOptionsForUser,
@@ -62,10 +64,8 @@ async function handleReset() {
 }
 
 async function handleToggleStatus(userId: string | number) {
-  const row = rows.value.find(item => item.userId === userId)
-  if (!row) {
-    return
-  }
+  const row = rows.value.find((item) => item.userId === userId)
+  if (!row) return
   try {
     await toggleStatus(row)
   } catch (error) {
@@ -75,9 +75,7 @@ async function handleToggleStatus(userId: string | number) {
 
 async function handleDelete(userId: string | number) {
   const confirmed = window.confirm(`确认删除用户 ${userId} 吗？`)
-  if (!confirmed) {
-    return
-  }
+  if (!confirmed) return
   try {
     await removeUser(userId)
   } catch (error) {
@@ -90,8 +88,8 @@ onMounted(fetchUsers)
 
 <template>
   <AppShell
-    :title="`${service.title} · 用户管理`"
-    description="用户管理已经迁移到新的 system 子应用，并补齐了新增、编辑、详情、删除、重置密码和角色分配。"
+    :title="`${service.title} / 用户管理`"
+    description="用户管理已经迁入新的 system 子应用，当前支持新增、编辑、详情查看、删除、重置密码与角色分配。"
     :accent="service.accent"
     :env-label="runtimeEnv.appEnv"
   >
@@ -118,7 +116,8 @@ onMounted(fetchUsers)
             <button class="users-btn" :disabled="loading" @click="handleSearch">{{ loading ? '查询中...' : '查询' }}</button>
             <button class="users-btn users-btn--soft" @click="handleReset">重置</button>
             <button class="users-btn users-btn--create" @click="openCreateForm">新增用户</button>
-            <RouterLink class="users-btn users-btn--plain" to="/workspace">返回工作区</RouterLink>
+            <RouterLink class="users-btn users-btn--plain" to="/profile/info">个人中心</RouterLink>
+            <RouterLink class="users-btn users-btn--plain" to="/workspace">返回工作台</RouterLink>
           </div>
         </div>
       </section>
@@ -126,10 +125,10 @@ onMounted(fetchUsers)
       <section class="hk-panel">
         <div class="users-summary">
           <div>
-            <p class="hk-eyebrow">Total Users</p>
+            <p class="hk-eyebrow">用户总数</p>
             <h2 class="hk-card-title">{{ total }}</h2>
           </div>
-          <p class="hk-card-desc">下一步可以继续迁移部门侧树、导入导出和更完整的角色授权链路。</p>
+          <p class="hk-card-desc">主流程已经完整迁入，后续可以继续补用户导入导出和更复杂的组织筛选体验。</p>
         </div>
 
         <p v-if="errorMessage" class="users-error">{{ errorMessage }}</p>
@@ -152,9 +151,7 @@ onMounted(fetchUsers)
               <tr v-for="row in rows" :key="row.userId">
                 <td>{{ row.userId }}</td>
                 <td>
-                  <button class="users-link users-link--primary" @click="openDetail(row.userId)">
-                    {{ row.userName }}
-                  </button>
+                  <button class="users-link users-link--primary" @click="openDetail(row.userId)">{{ row.userName }}</button>
                 </td>
                 <td>{{ row.nickName || '-' }}</td>
                 <td>{{ row.dept?.deptName || '-' }}</td>
@@ -181,9 +178,7 @@ onMounted(fetchUsers)
           </table>
         </div>
 
-        <div v-else-if="!loading" class="users-empty">
-          暂无用户数据
-        </div>
+        <div v-else-if="!loading" class="users-empty">暂无用户数据</div>
       </section>
     </div>
 
@@ -202,6 +197,8 @@ onMounted(fetchUsers)
     <SystemUserDetailDrawer
       :open="detailOpen"
       :user="detailModel"
+      :post-options="detailPostOptions"
+      :role-options="detailRoleOptions"
       @close="closeDetail"
     />
 
@@ -225,160 +222,28 @@ onMounted(fetchUsers)
 </template>
 
 <style scoped>
-.users-page {
-  display: grid;
-  gap: 20px;
-}
-
-.users-toolbar {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 16px;
-}
-
-.users-field {
-  display: grid;
-  gap: 8px;
-}
-
-.users-field span {
-  font-size: 13px;
-  font-weight: 600;
-  color: #334155;
-}
-
-.users-field input,
-.users-field select {
-  width: 100%;
-  border: 1px solid rgba(148, 163, 184, 0.35);
-  border-radius: 14px;
-  padding: 12px 14px;
-  font-size: 14px;
-  background: white;
-}
-
-.users-actions {
-  display: flex;
-  align-items: end;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.users-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  padding: 0 16px;
-  border: none;
-  border-radius: 14px;
-  background: #16a34a;
-  color: white;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.users-btn--soft {
-  background: #0f766e;
-}
-
-.users-btn--create {
-  background: #2563eb;
-}
-
-.users-btn--plain {
-  background: #e2e8f0;
-  color: #0f172a;
-}
-
-.users-btn:disabled {
-  opacity: 0.65;
-  cursor: not-allowed;
-}
-
-.users-summary {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 16px;
-}
-
-.users-error {
-  margin: 0 0 16px;
-  border-radius: 14px;
-  background: #fef2f2;
-  color: #b91c1c;
-  padding: 12px 14px;
-}
-
-.users-table-wrap {
-  overflow-x: auto;
-}
-
-.users-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-.users-table th,
-.users-table td {
-  padding: 14px 12px;
-  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
-  text-align: left;
-  font-size: 14px;
-}
-
-.users-table th {
-  color: #475569;
-  font-weight: 700;
-}
-
-.users-status {
-  display: inline-flex;
-  align-items: center;
-  border-radius: 999px;
-  padding: 6px 10px;
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.users-status.is-active {
-  background: #dcfce7;
-  color: #166534;
-}
-
-.users-status.is-inactive {
-  background: #fee2e2;
-  color: #991b1b;
-}
-
-.users-row-actions {
-  display: flex;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.users-link {
-  border: none;
-  background: transparent;
-  color: #0f766e;
-  font-weight: 700;
-  cursor: pointer;
-  padding: 0;
-}
-
-.users-link--primary {
-  color: #2563eb;
-}
-
-.users-link--danger {
-  color: #dc2626;
-}
-
-.users-empty {
-  padding: 32px 0 12px;
-  color: #64748b;
-  text-align: center;
-}
+.users-page { display: grid; gap: 20px; }
+.users-toolbar { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; }
+.users-field { display: grid; gap: 8px; }
+.users-field span { font-size: 13px; font-weight: 600; color: #334155; }
+.users-field input, .users-field select { width: 100%; border: 1px solid rgba(148, 163, 184, 0.35); border-radius: 14px; padding: 12px 14px; font-size: 14px; background: white; }
+.users-actions { display: flex; align-items: end; gap: 12px; flex-wrap: wrap; }
+.users-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px; border: none; border-radius: 14px; background: #16a34a; color: white; font-weight: 700; cursor: pointer; text-decoration: none; }
+.users-btn--soft { background: #0f766e; }
+.users-btn--create { background: #2563eb; }
+.users-btn--plain { background: #e2e8f0; color: #0f172a; }
+.users-summary { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+.users-error { margin: 0 0 16px; border-radius: 14px; background: #fef2f2; color: #b91c1c; padding: 12px 14px; }
+.users-table-wrap { overflow-x: auto; }
+.users-table { width: 100%; border-collapse: collapse; }
+.users-table th, .users-table td { padding: 14px 12px; border-bottom: 1px solid rgba(148, 163, 184, 0.2); text-align: left; font-size: 14px; }
+.users-table th { color: #475569; font-weight: 700; }
+.users-status { display: inline-flex; align-items: center; border-radius: 999px; padding: 6px 10px; font-size: 12px; font-weight: 700; }
+.users-status.is-active { background: #dcfce7; color: #166534; }
+.users-status.is-inactive { background: #fee2e2; color: #991b1b; }
+.users-row-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+.users-link { border: none; background: transparent; color: #0f766e; font-weight: 700; cursor: pointer; padding: 0; }
+.users-link--primary { color: #2563eb; }
+.users-link--danger { color: #dc2626; }
+.users-empty { padding: 32px 0 12px; color: #64748b; text-align: center; }
 </style>

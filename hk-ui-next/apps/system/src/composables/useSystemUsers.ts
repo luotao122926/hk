@@ -58,6 +58,8 @@ export function useSystemUsers() {
   const formTitle = ref('新增用户')
   const formModel = ref<UserFormPayload>(createEmptyForm())
   const detailModel = ref<UserFormPayload | null>(null)
+  const detailPostOptions = ref<PostOption[]>([])
+  const detailRoleOptions = ref<RoleOption[]>([])
   const passwordTarget = ref<UserRow | null>(null)
   const roleTargetUser = ref<UserFormPayload | null>(null)
   const roleOptionsForUser = ref<RoleOption[]>([])
@@ -82,9 +84,7 @@ export function useSystemUsers() {
   }
 
   async function ensureDeptOptions() {
-    if (deptOptions.value.length) {
-      return
-    }
+    if (deptOptions.value.length) return
     const response = await listDeptTree()
     deptOptions.value = response.data || []
   }
@@ -122,6 +122,8 @@ export function useSystemUsers() {
 
   async function openDetail(userId: string | number) {
     const response = await getUserForm(userId)
+    detailPostOptions.value = response.posts || []
+    detailRoleOptions.value = response.roles || []
     detailModel.value = {
       ...createEmptyForm(),
       ...response.data,
@@ -173,9 +175,7 @@ export function useSystemUsers() {
   }
 
   async function submitPasswordReset(password: string) {
-    if (!passwordTarget.value) {
-      return
-    }
+    if (!passwordTarget.value) return
     passwordSaving.value = true
     errorMessage.value = ''
     try {
@@ -190,9 +190,7 @@ export function useSystemUsers() {
   }
 
   async function submitRoleAssignment(roleIds: Array<string | number>) {
-    if (!roleTargetUser.value?.userId) {
-      return
-    }
+    if (!roleTargetUser.value?.userId) return
     roleSaving.value = true
     errorMessage.value = ''
     try {
@@ -218,6 +216,9 @@ export function useSystemUsers() {
 
   function closeDetail() {
     detailOpen.value = false
+    detailModel.value = null
+    detailPostOptions.value = []
+    detailRoleOptions.value = []
   }
 
   function closePasswordDialog() {
@@ -256,6 +257,8 @@ export function useSystemUsers() {
     formTitle,
     formModel,
     detailModel,
+    detailPostOptions,
+    detailRoleOptions,
     passwordTarget,
     roleTargetUser,
     roleOptionsForUser,

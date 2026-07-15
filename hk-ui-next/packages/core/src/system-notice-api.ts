@@ -6,6 +6,7 @@ export interface NoticeListQuery {
   noticeTitle?: string
   createBy?: string
   noticeType?: string
+  status?: string
 }
 
 export interface NoticeRow {

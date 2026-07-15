@@ -98,7 +98,7 @@ onMounted(fetchDepts)
       <section class="hk-panel">
         <div class="dept-summary">
           <div>
-            <p class="hk-eyebrow">Dept Tree</p>
+            <p class="hk-eyebrow">部门树</p>
             <h2 class="hk-card-title">{{ viewRows.length }}</h2>
           </div>
           <p class="hk-card-desc">当前采用全展开树视图，方便先把 system 的基础组织结构完整迁移过来。</p>
@@ -124,7 +124,7 @@ onMounted(fetchDepts)
               <tr v-for="item in viewRows" :key="item.row.deptId">
                 <td>
                   <span class="dept-name" :style="{ paddingLeft: `${item.depth * 20}px` }">
-                    <span v-if="item.depth > 0" class="dept-indent">└</span>
+                    <span v-if="item.depth > 0" class="dept-indent">-</span>
                     {{ item.row.deptName }}
                   </span>
                 </td>
@@ -169,172 +169,31 @@ onMounted(fetchDepts)
 </template>
 
 <style scoped>
-.dept-page {
-  display: grid;
-  gap: 20px;
-}
-
-.dept-toolbar {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 16px;
-}
-
-.dept-field {
-  display: grid;
-  gap: 8px;
-}
-
-.dept-field span {
-  font-size: 13px;
-  font-weight: 700;
-  color: #334155;
-}
-
-.dept-field input,
-.dept-field select,
-.dept-order {
-  width: 100%;
-  border: 1px solid rgba(148, 163, 184, 0.35);
-  border-radius: 14px;
-  padding: 12px 14px;
-  font-size: 14px;
-  background: white;
-}
-
-.dept-order {
-  min-width: 88px;
-  padding: 10px 12px;
-}
-
-.dept-actions {
-  display: flex;
-  align-items: end;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.dept-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  padding: 0 16px;
-  border: none;
-  border-radius: 14px;
-  background: #16a34a;
-  color: white;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.dept-btn--plain {
-  background: #e2e8f0;
-  color: #0f172a;
-}
-
-.dept-btn--soft {
-  background: #0f766e;
-}
-
-.dept-btn--create {
-  background: #2563eb;
-}
-
-.dept-btn:disabled {
-  opacity: 0.65;
-  cursor: not-allowed;
-}
-
-.dept-summary {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 16px;
-}
-
-.dept-error {
-  margin: 0 0 16px;
-  border-radius: 14px;
-  background: #fef2f2;
-  color: #b91c1c;
-  padding: 12px 14px;
-}
-
-.dept-table-wrap {
-  overflow-x: auto;
-}
-
-.dept-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-.dept-table th,
-.dept-table td {
-  padding: 14px 12px;
-  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
-  text-align: left;
-  font-size: 14px;
-}
-
-.dept-table th {
-  color: #475569;
-  font-weight: 700;
-}
-
-.dept-name {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.dept-indent {
-  color: #94a3b8;
-}
-
-.dept-status {
-  display: inline-flex;
-  align-items: center;
-  border-radius: 999px;
-  padding: 6px 10px;
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.dept-status.is-active {
-  background: #dcfce7;
-  color: #166534;
-}
-
-.dept-status.is-inactive {
-  background: #fee2e2;
-  color: #991b1b;
-}
-
-.dept-row-actions {
-  display: flex;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.dept-link {
-  border: none;
-  background: transparent;
-  color: #0f766e;
-  font-weight: 700;
-  cursor: pointer;
-  padding: 0;
-}
-
-.dept-link--danger {
-  color: #dc2626;
-}
-
-.dept-empty {
-  padding: 32px 0 12px;
-  color: #64748b;
-  text-align: center;
-}
+.dept-page { display: grid; gap: 20px; }
+.dept-toolbar { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; }
+.dept-field { display: grid; gap: 8px; }
+.dept-field span { font-size: 13px; font-weight: 700; color: #334155; }
+.dept-field input, .dept-field select, .dept-order { width: 100%; border: 1px solid rgba(148, 163, 184, 0.35); border-radius: 14px; padding: 12px 14px; font-size: 14px; background: white; }
+.dept-order { min-width: 88px; padding: 10px 12px; }
+.dept-actions { display: flex; align-items: end; gap: 12px; flex-wrap: wrap; }
+.dept-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px; border: none; border-radius: 14px; background: #16a34a; color: white; font-weight: 700; cursor: pointer; text-decoration: none; }
+.dept-btn--plain { background: #e2e8f0; color: #0f172a; }
+.dept-btn--soft { background: #0f766e; }
+.dept-btn--create { background: #2563eb; }
+.dept-btn:disabled { opacity: 0.65; cursor: not-allowed; }
+.dept-summary { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+.dept-error { margin: 0 0 16px; border-radius: 14px; background: #fef2f2; color: #b91c1c; padding: 12px 14px; }
+.dept-table-wrap { overflow-x: auto; }
+.dept-table { width: 100%; border-collapse: collapse; }
+.dept-table th, .dept-table td { padding: 14px 12px; border-bottom: 1px solid rgba(148, 163, 184, 0.2); text-align: left; font-size: 14px; }
+.dept-table th { color: #475569; font-weight: 700; }
+.dept-name { display: inline-flex; align-items: center; gap: 8px; }
+.dept-indent { color: #94a3b8; }
+.dept-status { display: inline-flex; align-items: center; border-radius: 999px; padding: 6px 10px; font-size: 12px; font-weight: 700; }
+.dept-status.is-active { background: #dcfce7; color: #166534; }
+.dept-status.is-inactive { background: #fee2e2; color: #991b1b; }
+.dept-row-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+.dept-link { border: none; background: transparent; color: #0f766e; font-weight: 700; cursor: pointer; padding: 0; }
+.dept-link--danger { color: #dc2626; }
+.dept-empty { padding: 32px 0 12px; color: #64748b; text-align: center; }
 </style>

@@ -24,6 +24,13 @@ export interface UserRow {
   }
 }
 
+export interface ProfileUser extends UserRow {
+  avatar?: string
+  dept?: {
+    deptName?: string
+  }
+}
+
 export interface RoleOption {
   roleId: number | string
   roleName: string
@@ -81,6 +88,12 @@ export interface DeptTreeResponse {
 export interface AuthRoleResponse {
   user: UserFormPayload
   roles: RoleOption[]
+}
+
+export interface UserProfileResponse {
+  data: ProfileUser
+  roleGroup?: string
+  postGroup?: string
 }
 
 function toQueryString(query: UserListQuery) {
@@ -171,5 +184,38 @@ export function updateUserAuthRoles(userId: string | number, roleIds: Array<stri
   return request<unknown>({
     path: `/system/user/authRole?${params.toString()}`,
     method: 'PUT'
+  })
+}
+
+export function getCurrentUserProfile() {
+  return request<UserProfileResponse>({
+    path: '/system/user/profile',
+    method: 'GET'
+  })
+}
+
+export function updateCurrentUserProfile(payload: Pick<UserFormPayload, 'nickName' | 'phonenumber' | 'email' | 'sex'>) {
+  return request<unknown>({
+    path: '/system/user/profile',
+    method: 'PUT',
+    body: JSON.stringify(payload)
+  })
+}
+
+export function updateCurrentUserPassword(oldPassword: string, newPassword: string) {
+  return request<unknown>({
+    path: '/system/user/profile/updatePwd',
+    method: 'PUT',
+    body: JSON.stringify({ oldPassword, newPassword })
+  })
+}
+
+export function uploadCurrentUserAvatar(file: File | Blob, fileName = 'avatar.png') {
+  const formData = new FormData()
+  formData.append('avatarfile', file, fileName)
+  return request<{ imgUrl?: string }>({
+    path: '/system/user/profile/avatar',
+    method: 'POST',
+    body: formData
   })
 }

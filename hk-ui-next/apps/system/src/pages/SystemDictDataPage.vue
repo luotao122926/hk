@@ -3,6 +3,7 @@ import { onMounted } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { AppShell } from '@hk/ui'
 import { getService, runtimeEnv } from '@hk/config'
+import { exportCsv, type DictDataRow } from '@hk/core'
 import SystemDictDataFormDialog from '../components/SystemDictDataFormDialog.vue'
 import { useSystemDictData } from '../composables/useSystemDictData'
 
@@ -47,13 +48,30 @@ async function handleReset() {
 }
 
 async function handleDelete(dictCode: string | number) {
-  const confirmed = window.confirm(`确认删除字典数据 ${dictCode} 吗？`)
-  if (!confirmed) return
+  if (!window.confirm(`确认删除字典数据 ${dictCode} 吗？`)) {
+    return
+  }
   try {
     await removeDictData(dictCode)
   } catch (error) {
     console.error(error)
   }
+}
+
+function handleExport() {
+  exportCsv<DictDataRow>('system-dict-data.csv', [
+    { label: '字典编码', value: 'dictCode' },
+    { label: '字典类型', value: 'dictType' },
+    { label: '数据标签', value: 'dictLabel' },
+    { label: '数据键值', value: 'dictValue' },
+    { label: '数据排序', value: 'dictSort' },
+    { label: '回显样式', value: 'listClass' },
+    { label: '样式类', value: 'cssClass' },
+    { label: '默认值', value: (row) => (row.isDefault === 'Y' ? '是' : '否') },
+    { label: '状态', value: (row) => (row.status === '0' ? '启用' : '停用') },
+    { label: '备注', value: 'remark' },
+    { label: '创建时间', value: 'createTime' }
+  ], rows.value)
 }
 
 onMounted(initialize)
@@ -62,7 +80,7 @@ onMounted(initialize)
 <template>
   <AppShell
     :title="`${service.title} / 字典数据`"
-    description="字典数据维护已经迁入新的 system 子应用，可直接维护某个字典类型下的全部数据项。"
+    description="字典数据维护已经迁移到新的 system 子应用，可直接维护某个字典类型下的全部数据项，并支持导出当前列表。"
     :accent="service.accent"
     :env-label="runtimeEnv.appEnv"
   >
@@ -105,6 +123,7 @@ onMounted(initialize)
             <button class="dict-data-btn" :disabled="loading" @click="handleSearch">{{ loading ? '查询中...' : '查询' }}</button>
             <button class="dict-data-btn dict-data-btn--plain" @click="handleReset">重置</button>
             <button class="dict-data-btn dict-data-btn--create" @click="openCreateForm">新增数据项</button>
+            <button class="dict-data-btn dict-data-btn--warning" :disabled="!rows.length" @click="handleExport">导出表格</button>
           </div>
         </div>
       </section>
@@ -112,10 +131,10 @@ onMounted(initialize)
       <section class="hk-panel">
         <div class="dict-data-header">
           <div>
-            <p class="hk-eyebrow">Total Data</p>
+            <p class="hk-eyebrow">数据总数</p>
             <h2 class="hk-card-title">{{ total }}</h2>
           </div>
-          <p class="hk-card-desc">这一页对应旧系统 `dict/data` 页面，保留类型切换、标签、键值和样式类维护。</p>
+          <p class="hk-card-desc">这一页对应旧系统的 `dict/data` 维护入口，保留类型切换、标签、键值、排序和样式类等基础能力。</p>
         </div>
 
         <p v-if="errorMessage" class="dict-data-error">{{ errorMessage }}</p>
@@ -129,6 +148,7 @@ onMounted(initialize)
                 <th>数据键值</th>
                 <th>排序</th>
                 <th>回显样式</th>
+                <th>默认值</th>
                 <th>状态</th>
                 <th>创建时间</th>
                 <th>操作</th>
@@ -141,6 +161,7 @@ onMounted(initialize)
                 <td>{{ row.dictValue }}</td>
                 <td>{{ row.dictSort ?? 0 }}</td>
                 <td>{{ listClassLabel(row.listClass) }}</td>
+                <td>{{ row.isDefault === 'Y' ? '是' : '否' }}</td>
                 <td>
                   <span class="dict-data-status" :class="row.status === '0' ? 'is-active' : 'is-inactive'">
                     {{ row.status === '0' ? '启用' : '停用' }}
@@ -182,10 +203,11 @@ onMounted(initialize)
 .dict-data-field span { font-size: 13px; font-weight: 700; color: #334155; }
 .dict-data-field input, .dict-data-field select { width: 100%; border: 1px solid rgba(148, 163, 184, 0.35); border-radius: 14px; padding: 12px 14px; font-size: 14px; background: white; }
 .dict-data-actions { display: flex; align-items: end; gap: 12px; flex-wrap: wrap; }
-.dict-data-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px; border: none; border-radius: 14px; background: #16a34a; color: white; font-weight: 700; cursor: pointer; }
+.dict-data-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px; border: none; border-radius: 14px; background: #16a34a; color: white; font-weight: 700; cursor: pointer; text-decoration: none; }
 .dict-data-btn--plain { background: #e2e8f0; color: #0f172a; }
 .dict-data-btn--soft { background: #0f766e; }
 .dict-data-btn--create { background: #2563eb; }
+.dict-data-btn--warning { background: #d97706; }
 .dict-data-error { margin: 0 0 16px; border-radius: 14px; background: #fef2f2; color: #b91c1c; padding: 12px 14px; }
 .dict-data-table-wrap { overflow-x: auto; }
 .dict-data-table { width: 100%; border-collapse: collapse; }

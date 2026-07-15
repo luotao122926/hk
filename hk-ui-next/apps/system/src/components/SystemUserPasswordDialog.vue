@@ -18,7 +18,7 @@ const errorMessage = ref('')
 
 watch(
   () => props.open,
-  open => {
+  (open) => {
     if (open) {
       password.value = ''
       confirmPassword.value = ''
@@ -46,7 +46,7 @@ function handleSubmit() {
     <section class="dialog-panel dialog-panel--compact">
       <div class="dialog-header">
         <div>
-          <p class="dialog-eyebrow">System User</p>
+          <p class="dialog-eyebrow">用户管理</p>
           <h2 class="dialog-title">重置密码</h2>
         </div>
         <button class="dialog-close" @click="emit('close')">关闭</button>
@@ -68,9 +68,7 @@ function handleSubmit() {
       <p v-if="errorMessage" class="dialog-error">{{ errorMessage }}</p>
 
       <div class="dialog-actions">
-        <button class="dialog-submit" :disabled="loading" @click="handleSubmit">
-          {{ loading ? '提交中...' : '确认重置' }}
-        </button>
+        <button class="dialog-submit" :disabled="loading" @click="handleSubmit">{{ loading ? '提交中...' : '确认重置' }}</button>
         <button class="dialog-cancel" @click="emit('close')">取消</button>
       </div>
     </section>
@@ -78,120 +76,21 @@ function handleSubmit() {
 </template>
 
 <style scoped>
-.dialog-mask {
-  position: fixed;
-  inset: 0;
-  background: rgba(15, 23, 42, 0.42);
-  display: grid;
-  place-items: center;
-  z-index: 56;
-  padding: 24px;
-}
-
-.dialog-panel {
-  width: min(100%, 860px);
-  max-height: calc(100vh - 48px);
-  overflow-y: auto;
-  background: white;
-  border-radius: 28px;
-  padding: 28px;
-  box-shadow: 0 30px 80px rgba(15, 23, 42, 0.14);
-}
-
-.dialog-panel--compact {
-  width: min(100%, 520px);
-}
-
-.dialog-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-}
-
-.dialog-eyebrow {
-  margin: 0 0 8px;
-  font-size: 12px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: #64748b;
-}
-
-.dialog-title {
-  margin: 0;
-  font-size: 28px;
-}
-
-.dialog-desc {
-  margin: 18px 0 0;
-  color: #475569;
-  line-height: 1.7;
-}
-
-.dialog-close,
-.dialog-submit,
-.dialog-cancel {
-  border: none;
-  border-radius: 14px;
-  padding: 12px 16px;
-  cursor: pointer;
-}
-
-.dialog-close,
-.dialog-cancel {
-  background: #e2e8f0;
-  color: #0f172a;
-}
-
-.dialog-submit {
-  background: #2563eb;
-  color: white;
-  font-weight: 700;
-}
-
-.dialog-grid {
-  margin-top: 24px;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-}
-
-.dialog-grid--single {
-  grid-template-columns: 1fr;
-}
-
-.dialog-field {
-  display: grid;
-  gap: 8px;
-}
-
-.dialog-field span {
-  font-size: 13px;
-  font-weight: 600;
-  color: #334155;
-}
-
-.dialog-field input {
-  width: 100%;
-  border: 1px solid rgba(148, 163, 184, 0.35);
-  border-radius: 14px;
-  padding: 12px 14px;
-  font-size: 14px;
-  background: white;
-}
-
-.dialog-error {
-  margin: 16px 0 0;
-  border-radius: 14px;
-  background: #fef2f2;
-  color: #b91c1c;
-  padding: 12px 14px;
-}
-
-.dialog-actions {
-  margin-top: 24px;
-  display: flex;
-  justify-content: flex-end;
-  gap: 12px;
-}
+.dialog-mask { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.42); display: grid; place-items: center; z-index: 56; padding: 24px; }
+.dialog-panel { width: min(100%, 860px); max-height: calc(100vh - 48px); overflow-y: auto; background: white; border-radius: 28px; padding: 28px; box-shadow: 0 30px 80px rgba(15, 23, 42, 0.14); }
+.dialog-panel--compact { width: min(100%, 520px); }
+.dialog-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.dialog-eyebrow { margin: 0 0 8px; font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: #64748b; }
+.dialog-title { margin: 0; font-size: 28px; }
+.dialog-desc { margin: 18px 0 0; color: #475569; line-height: 1.7; }
+.dialog-close, .dialog-submit, .dialog-cancel { border: none; border-radius: 14px; padding: 12px 16px; cursor: pointer; }
+.dialog-close, .dialog-cancel { background: #e2e8f0; color: #0f172a; }
+.dialog-submit { background: #2563eb; color: white; font-weight: 700; }
+.dialog-grid { margin-top: 24px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.dialog-grid--single { grid-template-columns: 1fr; }
+.dialog-field { display: grid; gap: 8px; }
+.dialog-field span { font-size: 13px; font-weight: 600; color: #334155; }
+.dialog-field input { width: 100%; border: 1px solid rgba(148, 163, 184, 0.35); border-radius: 14px; padding: 12px 14px; font-size: 14px; background: white; }
+.dialog-error { margin: 16px 0 0; border-radius: 14px; background: #fef2f2; color: #b91c1c; padding: 12px 14px; }
+.dialog-actions { margin-top: 24px; display: flex; justify-content: flex-end; gap: 12px; }
 </style>
