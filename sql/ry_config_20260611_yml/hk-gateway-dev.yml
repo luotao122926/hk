@@ -1,16 +1,16 @@
 spring:
   cloud:
-    hk-gateway:
+    gateway:
       server:
         webflux:
           discovery:
             locator:
-              lowerCaseServiceId: true
+              lower-case-service-id: true
               enabled: true
           routes:
             # auth service
-            - id: hk-auth
-              uri: lb://hk-auth
+            - id: auth
+              uri: lb://auth
               predicates:
                 - Path=/auth/**
               filters:
@@ -21,50 +21,50 @@ spring:
                 - ValidateCodeFilter
                 - StripPrefix=1
             # system service
-            - id: hk-system
-              uri: lb://hk-system
+            - id: system
+              uri: lb://system
               predicates:
                 - Path=/system/**
               filters:
                 - StripPrefix=1
             # job service
-            - id: hk-job
-              uri: lb://hk-job
+            - id: job
+              uri: lb://job
               predicates:
                 - Path=/job/**
               filters:
                 - StripPrefix=1
             # file service
-            - id: hk-file
-              uri: lb://hk-file
+            - id: file
+              uri: lb://file
               predicates:
                 - Path=/file/**
               filters:
                 - StripPrefix=1
             # item service
-            - id: hk-item
-              uri: lb://hk-item
+            - id: item
+              uri: lb://item
               predicates:
                 - Path=/item/**
               filters:
                 - StripPrefix=1
             # demand service
-            - id: hk-demand
-              uri: lb://hk-demand
+            - id: demand
+              uri: lb://demand
               predicates:
                 - Path=/demand/**
               filters:
                 - StripPrefix=1
             # algorithm service
-            - id: hk-algorithm
-              uri: lb://hk-algorithm
+            - id: algorithm
+              uri: lb://algorithm
               predicates:
                 - Path=/algorithm/**
               filters:
                 - StripPrefix=1
             # monitor service
-            - id: hk-monitor
-              uri: lb://hk-monitor
+            - id: monitor
+              uri: lb://monitor
               predicates:
                 - Path=/monitor/**
               filters:

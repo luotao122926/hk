@@ -21,6 +21,7 @@
 <script>
 import logoImg from '@/assets/logo/logo.png'
 import variables from '@/assets/styles/variables'
+import { getRuntimeAppTitle } from '@/micro/runtime'
 
 export default {
   name: 'SidebarLogo',
@@ -43,7 +44,7 @@ export default {
   },
   data() {
     return {
-      title: process.env.VUE_APP_TITLE,
+      title: getRuntimeAppTitle(),
       logo: logoImg
     }
   }

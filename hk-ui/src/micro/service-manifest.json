@@ -1,0 +1,74 @@
+{
+  "auth": {
+    "id": "auth",
+    "title": "Auth",
+    "entryRoute": "/micro/auth",
+    "pathPrefixes": [
+      "/login",
+      "/register",
+      "/lock",
+      "/auth",
+      "/micro/auth"
+    ],
+    "menuPrefixes": []
+  },
+  "demand": {
+    "id": "demand",
+    "title": "Demand",
+    "entryRoute": "/micro/demand",
+    "pathPrefixes": [
+      "/demand",
+      "/micro/demand"
+    ],
+    "menuPrefixes": [
+      "/demand"
+    ]
+  },
+  "item": {
+    "id": "item",
+    "title": "Item",
+    "entryRoute": "/micro/item",
+    "pathPrefixes": [
+      "/item",
+      "/micro/item"
+    ],
+    "menuPrefixes": [
+      "/item"
+    ]
+  },
+  "job": {
+    "id": "job",
+    "title": "Job",
+    "entryRoute": "/micro/job",
+    "pathPrefixes": [
+      "/job",
+      "/monitor/job",
+      "/monitor/job-log",
+      "/micro/job"
+    ],
+    "menuPrefixes": [
+      "/job",
+      "/monitor/job"
+    ]
+  },
+  "system": {
+    "id": "system",
+    "title": "System",
+    "entryRoute": "/micro/system",
+    "pathPrefixes": [
+      "/system",
+      "/user",
+      "/monitor/online",
+      "/monitor/logininfor",
+      "/monitor/operlog",
+      "/micro/system"
+    ],
+    "menuPrefixes": [
+      "/system",
+      "/user",
+      "/monitor/online",
+      "/monitor/logininfor",
+      "/monitor/operlog"
+    ]
+  }
+}

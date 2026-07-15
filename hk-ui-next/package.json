@@ -1,0 +1,32 @@
+{
+  "name": "hk-ui-next",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:shell": "npm run dev --workspace @hk/shell",
+    "dev:auth": "npm run dev --workspace @hk/auth",
+    "dev:demand": "npm run dev --workspace @hk/demand",
+    "dev:item": "npm run dev --workspace @hk/item",
+    "dev:job": "npm run dev --workspace @hk/job",
+    "dev:system": "npm run dev --workspace @hk/system",
+    "build:shell": "npm run build --workspace @hk/shell",
+    "build:auth": "npm run build --workspace @hk/auth",
+    "build:demand": "npm run build --workspace @hk/demand",
+    "build:item": "npm run build --workspace @hk/item",
+    "build:job": "npm run build --workspace @hk/job",
+    "build:system": "npm run build --workspace @hk/system"
+  },
+  "dependencies": {
+    "vue": "^3.5.39",
+    "vue-router": "^4.6.4"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^5.2.4",
+    "typescript": "^5.9.2",
+    "vite": "^5.4.19"
+  }
+}

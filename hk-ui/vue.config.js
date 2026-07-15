@@ -7,7 +7,9 @@ function resolve(dir) {
 
 const CompressionPlugin = require('compression-webpack-plugin')
 
-const name = process.env.VUE_APP_TITLE || '若依管理系统' // 网页标题
+const baseName = process.env.VUE_APP_TITLE || 'HK Cloud' // 网页标题
+const microAppTitle = process.env.VUE_APP_MICRO_APP_TITLE
+const name = microAppTitle ? `${baseName} - ${microAppTitle}` : baseName
 
 const port = process.env.VUE_APP_PORT || process.env.port || process.env.npm_config_port || 80 // 端口
 const proxyTarget = process.env.VUE_APP_PROXY_TARGET || 'http://localhost:8080'

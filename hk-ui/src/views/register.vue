@@ -70,12 +70,13 @@
 import {getCodeImg, register} from "@/hk-api/login"
 import passwordRule from "@/utils/passwordRule"
 import defaultSettings from '@/settings'
+import { getRuntimeAppTitle } from '@/micro/runtime'
 
 export default {
   mixins: [passwordRule],
   data() {
     return {
-      title: process.env.VUE_APP_TITLE,
+      title: getRuntimeAppTitle(),
       footerContent: defaultSettings.footerContent,
       codeUrl: "",
       registerForm: {

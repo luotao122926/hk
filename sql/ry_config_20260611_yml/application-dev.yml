@@ -2,6 +2,11 @@ spring:
   autoconfigure:
     exclude: com.alibaba.druid.spring.boot3.autoconfigure.DruidDataSourceAutoConfigure
 
+# 日志配置
+logging:
+  file:
+    path: logs/${spring.application.name}
+
 # feign 配置
 feign:
   sentinel:

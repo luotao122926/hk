@@ -6,10 +6,13 @@ import demandRoutes from './modules/demand'
 import itemRoutes from './modules/item'
 import jobRoutes from './modules/job'
 import systemRoutes from './modules/system'
+import { filterStaticRoutesByMicroApp, getMicroAppId, isMicroAppMode } from '@/micro/runtime'
 
 Vue.use(Router)
 
-export const constantRoutes = [
+const activeMicroAppId = getMicroAppId()
+
+const baseConstantRoutes = [
   {
     path: '/redirect',
     component: Layout,
@@ -39,9 +42,16 @@ export const constantRoutes = [
     children: [
       {
         path: 'index',
-        component: () => import('@/views/micro/ServiceHub'),
+        component: isMicroAppMode()
+          ? () => import('@/views/micro/ServiceWorkspace')
+          : () => import('@/views/micro/ServiceHub'),
         name: 'Index',
-        meta: { title: '微服务工作台', icon: 'dashboard', affix: true }
+        meta: {
+          title: isMicroAppMode() ? 'Service Home' : 'Service Hub',
+          icon: 'dashboard',
+          affix: true,
+          serviceId: activeMicroAppId || undefined
+        }
       }
     ]
   },
@@ -49,37 +59,38 @@ export const constantRoutes = [
     path: '/micro',
     component: Layout,
     redirect: '/micro/auth',
-    meta: { title: '服务中心', icon: 'component' },
+    hidden: isMicroAppMode(),
+    meta: { title: 'Service Center', icon: 'component' },
     children: [
       {
         path: 'auth',
         component: () => import('@/views/micro/ServiceWorkspace'),
         name: 'MicroAuthEntry',
-        meta: { title: '认证服务', icon: 'lock', serviceId: 'auth' }
+        meta: { title: 'Auth Service', icon: 'lock', serviceId: 'auth' }
       },
       {
         path: 'demand',
         component: () => import('@/views/micro/ServiceWorkspace'),
         name: 'MicroDemandEntry',
-        meta: { title: '需求服务', icon: 'clipboard', serviceId: 'demand' }
+        meta: { title: 'Demand Service', icon: 'clipboard', serviceId: 'demand' }
       },
       {
         path: 'item',
         component: () => import('@/views/micro/ServiceWorkspace'),
         name: 'MicroItemEntry',
-        meta: { title: '商品服务', icon: 'shopping', serviceId: 'item' }
+        meta: { title: 'Item Service', icon: 'shopping', serviceId: 'item' }
       },
       {
         path: 'job',
         component: () => import('@/views/micro/ServiceWorkspace'),
         name: 'MicroJobEntry',
-        meta: { title: '任务服务', icon: 'time', serviceId: 'job' }
+        meta: { title: 'Job Service', icon: 'time', serviceId: 'job' }
       },
       {
         path: 'system',
         component: () => import('@/views/micro/ServiceWorkspace'),
         name: 'MicroSystemEntry',
-        meta: { title: '系统服务', icon: 'setting', serviceId: 'system' }
+        meta: { title: 'System Service', icon: 'setting', serviceId: 'system' }
       }
     ]
   },
@@ -89,7 +100,9 @@ export const constantRoutes = [
   ...systemRoutes
 ]
 
-export const dynamicRoutes = []
+export const constantRoutes = filterStaticRoutesByMicroApp(baseConstantRoutes)
+
+export const dynamicRoutes = filterStaticRoutesByMicroApp([])
 
 const routerPush = Router.prototype.push
 const routerReplace = Router.prototype.replace

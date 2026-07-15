@@ -1,0 +1,199 @@
+import { request } from './request'
+
+export interface RoleListQuery {
+  pageNum?: number
+  pageSize?: number
+  roleName?: string
+  roleKey?: string
+  status?: string
+}
+
+export interface RoleUserListQuery {
+  pageNum?: number
+  pageSize?: number
+  roleId?: number | string
+  userName?: string
+  phonenumber?: string
+}
+
+export interface RoleRow {
+  roleId?: number | string
+  roleName: string
+  roleKey: string
+  roleSort?: number
+  status?: string
+  remark?: string
+  createTime?: string
+  menuIds?: Array<string | number>
+  deptIds?: Array<string | number>
+  dataScope?: string
+}
+
+export interface RoleListResponse {
+  total: number
+  rows: RoleRow[]
+}
+
+export interface RoleFormResponse {
+  data?: RoleRow
+}
+
+export interface TreeNode {
+  id: string | number
+  label: string
+  children?: TreeNode[]
+}
+
+export interface RoleUserRow {
+  userId: number | string
+  userName: string
+  nickName?: string
+  deptName?: string
+  phonenumber?: string
+  status?: string
+  createTime?: string
+}
+
+export interface RoleUserListResponse {
+  total: number
+  rows: RoleUserRow[]
+}
+
+export interface RoleMenuTreeResponse {
+  menus: TreeNode[]
+  checkedKeys: Array<string | number>
+}
+
+export interface RoleDeptTreeResponse {
+  depts: TreeNode[]
+  checkedKeys: Array<string | number>
+}
+
+function toQueryString(query: RoleListQuery) {
+  const params = new URLSearchParams()
+  Object.entries(query).forEach(([key, value]) => {
+    if (value !== undefined && value !== null && value !== '') {
+      params.set(key, String(value))
+    }
+  })
+  return params.toString()
+}
+
+export function listRoles(query: RoleListQuery) {
+  const queryString = toQueryString(query)
+  return request<RoleListResponse>({
+    path: `/system/role/list${queryString ? `?${queryString}` : ''}`,
+    method: 'GET'
+  })
+}
+
+export function getRole(roleId: string | number) {
+  return request<RoleFormResponse>({
+    path: `/system/role/${roleId}`,
+    method: 'GET'
+  })
+}
+
+export function createRole(payload: RoleRow) {
+  return request<unknown>({
+    path: '/system/role',
+    method: 'POST',
+    body: JSON.stringify(payload)
+  })
+}
+
+export function updateRole(payload: RoleRow) {
+  return request<unknown>({
+    path: '/system/role',
+    method: 'PUT',
+    body: JSON.stringify(payload)
+  })
+}
+
+export function deleteRole(roleId: string | number) {
+  return request<unknown>({
+    path: `/system/role/${roleId}`,
+    method: 'DELETE'
+  })
+}
+
+export function changeRoleStatus(roleId: string | number, status: string) {
+  return request<unknown>({
+    path: '/system/role/changeStatus',
+    method: 'PUT',
+    body: JSON.stringify({ roleId, status })
+  })
+}
+
+export function getRoleMenuTree(roleId: string | number) {
+  return request<RoleMenuTreeResponse>({
+    path: `/system/menu/roleMenuTreeselect/${roleId}`,
+    method: 'GET'
+  })
+}
+
+export function getMenuTree() {
+  return request<{ data: TreeNode[] }>({
+    path: '/system/menu/treeselect',
+    method: 'GET'
+  })
+}
+
+export function getRoleDeptTree(roleId: string | number) {
+  return request<RoleDeptTreeResponse>({
+    path: `/system/role/deptTree/${roleId}`,
+    method: 'GET'
+  })
+}
+
+export function updateRoleDataScope(payload: RoleRow) {
+  return request<unknown>({
+    path: '/system/role/dataScope',
+    method: 'PUT',
+    body: JSON.stringify(payload)
+  })
+}
+
+export function listAllocatedRoleUsers(query: RoleUserListQuery) {
+  const queryString = toQueryString(query)
+  return request<RoleUserListResponse>({
+    path: `/system/role/authUser/allocatedList${queryString ? `?${queryString}` : ''}`,
+    method: 'GET'
+  })
+}
+
+export function listUnallocatedRoleUsers(query: RoleUserListQuery) {
+  const queryString = toQueryString(query)
+  return request<RoleUserListResponse>({
+    path: `/system/role/authUser/unallocatedList${queryString ? `?${queryString}` : ''}`,
+    method: 'GET'
+  })
+}
+
+export function cancelRoleUser(roleId: string | number, userId: string | number) {
+  return request<unknown>({
+    path: '/system/role/authUser/cancel',
+    method: 'PUT',
+    body: JSON.stringify({ roleId, userId })
+  })
+}
+
+export function cancelAllRoleUsers(roleId: string | number, userIds: Array<string | number>) {
+  const params = new URLSearchParams()
+  params.set('roleId', String(roleId))
+  params.set('userIds', userIds.join(','))
+  return request<unknown>({
+    path: `/system/role/authUser/cancelAll?${params.toString()}`,
+    method: 'PUT'
+  })
+}
+
+export function selectAllRoleUsers(roleId: string | number, userIds: Array<string | number>) {
+  const params = new URLSearchParams()
+  params.set('roleId', String(roleId))
+  params.set('userIds', userIds.join(','))
+  return request<unknown>({
+    path: `/system/role/authUser/selectAll?${params.toString()}`,
+    method: 'PUT'
+  })
+}

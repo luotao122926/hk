@@ -1,0 +1,44 @@
+# HK UI Next
+
+`hk-ui-next` is the new frontend workspace for the HK platform.
+
+## Goals
+
+- Upgrade the frontend stack to Vue 3 + Vite + TypeScript.
+- Split the monolith into service-focused apps.
+- Keep environment-driven gateway routing.
+- Reuse one shared visual language and one shared service registry.
+
+## Workspace
+
+- `apps/shell`: service hub and host shell
+- `apps/auth`: auth frontend
+- `apps/demand`: demand frontend
+- `apps/item`: item frontend
+- `apps/job`: job frontend
+- `apps/system`: system frontend
+- `packages/config`: env and gateway prefix helpers
+- `packages/ui`: shared theme and layout components
+
+## Install
+
+This workspace is scaffolded in the repo, but the current machine does not yet have the required Vue 3 and Vite dependencies installed for this new workspace.
+
+After dependencies are available, install from `C:\project\hk\hk-ui-next` and then run one of:
+
+- `npm run dev:shell`
+- `npm run dev:auth`
+- `npm run dev:system`
+
+## Environment model
+
+All services still go through the gateway. Each frontend app reads `VITE_GATEWAY_ORIGIN` and its service prefix from the environment files:
+
+- `/auth`
+- `/system`
+- `/job`
+- `/file`
+- `/item`
+- `/demand`
+- `/algorithm`
+- `/monitor`

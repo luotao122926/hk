@@ -1,0 +1,323 @@
+<script setup lang="ts">
+import { onMounted } from 'vue'
+import { RouterLink } from 'vue-router'
+import { AppShell } from '@hk/ui'
+import { getService, runtimeEnv } from '@hk/config'
+import SystemConfigFormDialog from '../components/SystemConfigFormDialog.vue'
+import { useSystemConfigs } from '../composables/useSystemConfigs'
+
+const service = getService('system')
+const {
+  loading,
+  saving,
+  refreshing,
+  errorMessage,
+  rows,
+  total,
+  query,
+  hasRows,
+  formOpen,
+  formTitle,
+  formModel,
+  fetchConfigs,
+  openCreateForm,
+  openEditForm,
+  submitForm,
+  removeConfig,
+  refreshCache,
+  closeForm,
+  resetFilters
+} = useSystemConfigs()
+
+async function handleSearch() {
+  query.pageNum = 1
+  await fetchConfigs()
+}
+
+async function handleReset() {
+  resetFilters()
+  await fetchConfigs()
+}
+
+async function handleDelete(configId: string | number) {
+  const confirmed = window.confirm(`确认删除参数 ${configId} 吗？`)
+  if (!confirmed) {
+    return
+  }
+  try {
+    await removeConfig(configId)
+  } catch (error) {
+    console.error(error)
+  }
+}
+
+async function handleRefreshCache() {
+  try {
+    await refreshCache()
+  } catch (error) {
+    console.error(error)
+  }
+}
+
+onMounted(fetchConfigs)
+</script>
+
+<template>
+  <AppShell
+    :title="`${service.title} / 参数配置`"
+    description="参数配置能力已经迁入新的 system 子应用，当前支持查询、增改删和缓存刷新。"
+    :accent="service.accent"
+    :env-label="runtimeEnv.appEnv"
+  >
+    <div class="config-page">
+      <section class="hk-panel">
+        <div class="config-toolbar">
+          <label class="config-field">
+            <span>参数名称</span>
+            <input v-model="query.configName" type="text" placeholder="请输入参数名称" @keyup.enter="handleSearch" />
+          </label>
+          <label class="config-field">
+            <span>参数键名</span>
+            <input v-model="query.configKey" type="text" placeholder="请输入参数键名" @keyup.enter="handleSearch" />
+          </label>
+          <label class="config-field">
+            <span>系统内置</span>
+            <select v-model="query.configType">
+              <option value="">全部</option>
+              <option value="Y">是</option>
+              <option value="N">否</option>
+            </select>
+          </label>
+          <div class="config-actions">
+            <button class="config-btn" :disabled="loading" @click="handleSearch">{{ loading ? '查询中...' : '查询' }}</button>
+            <button class="config-btn config-btn--plain" @click="handleReset">重置</button>
+            <button class="config-btn config-btn--create" @click="openCreateForm">新增参数</button>
+            <button class="config-btn config-btn--soft" :disabled="refreshing" @click="handleRefreshCache">
+              {{ refreshing ? '刷新中...' : '刷新缓存' }}
+            </button>
+            <RouterLink class="config-btn config-btn--plain" to="/workspace">返回工作台</RouterLink>
+          </div>
+        </div>
+      </section>
+
+      <section class="hk-panel">
+        <div class="config-summary">
+          <div>
+            <p class="hk-eyebrow">Total Configs</p>
+            <h2 class="hk-card-title">{{ total }}</h2>
+          </div>
+          <p class="hk-card-desc">参数配置是 gateway 之外最常见的基础运维入口之一，已经补齐到新壳里。</p>
+        </div>
+
+        <p v-if="errorMessage" class="config-error">{{ errorMessage }}</p>
+
+        <div v-if="hasRows" class="config-table-wrap">
+          <table class="config-table">
+            <thead>
+              <tr>
+                <th>参数编号</th>
+                <th>参数名称</th>
+                <th>参数键名</th>
+                <th>参数键值</th>
+                <th>系统内置</th>
+                <th>创建时间</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="row in rows" :key="row.configId">
+                <td>{{ row.configId }}</td>
+                <td>{{ row.configName }}</td>
+                <td>{{ row.configKey }}</td>
+                <td class="config-value">{{ row.configValue }}</td>
+                <td>
+                  <span class="config-status" :class="row.configType === 'Y' ? 'is-active' : 'is-inactive'">
+                    {{ row.configType === 'Y' ? '是' : '否' }}
+                  </span>
+                </td>
+                <td>{{ row.createTime || '-' }}</td>
+                <td>
+                  <div class="config-row-actions">
+                    <button class="config-link" @click="openEditForm(row.configId || '')">编辑</button>
+                    <button class="config-link config-link--danger" @click="handleDelete(row.configId || '')">删除</button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div v-else-if="!loading" class="config-empty">暂无参数数据</div>
+      </section>
+    </div>
+
+    <SystemConfigFormDialog
+      :open="formOpen"
+      :loading="saving"
+      :title="formTitle"
+      :model-value="formModel"
+      @close="closeForm"
+      @submit="submitForm"
+    />
+  </AppShell>
+</template>
+
+<style scoped>
+.config-page {
+  display: grid;
+  gap: 20px;
+}
+
+.config-toolbar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px;
+}
+
+.config-field {
+  display: grid;
+  gap: 8px;
+}
+
+.config-field span {
+  font-size: 13px;
+  font-weight: 700;
+  color: #334155;
+}
+
+.config-field input,
+.config-field select {
+  width: 100%;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  border-radius: 14px;
+  padding: 12px 14px;
+  font-size: 14px;
+  background: white;
+}
+
+.config-actions {
+  display: flex;
+  align-items: end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.config-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border: none;
+  border-radius: 14px;
+  background: #16a34a;
+  color: white;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.config-btn--plain {
+  background: #e2e8f0;
+  color: #0f172a;
+}
+
+.config-btn--soft {
+  background: #0f766e;
+}
+
+.config-btn--create {
+  background: #2563eb;
+}
+
+.config-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.config-summary {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.config-error {
+  margin: 0 0 16px;
+  border-radius: 14px;
+  background: #fef2f2;
+  color: #b91c1c;
+  padding: 12px 14px;
+}
+
+.config-table-wrap {
+  overflow-x: auto;
+}
+
+.config-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.config-table th,
+.config-table td {
+  padding: 14px 12px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+  text-align: left;
+  font-size: 14px;
+}
+
+.config-table th {
+  color: #475569;
+  font-weight: 700;
+}
+
+.config-value {
+  max-width: 280px;
+  word-break: break-all;
+}
+
+.config-status {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.config-status.is-active {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.config-status.is-inactive {
+  background: #e2e8f0;
+  color: #475569;
+}
+
+.config-row-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.config-link {
+  border: none;
+  background: transparent;
+  color: #0f766e;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0;
+}
+
+.config-link--danger {
+  color: #dc2626;
+}
+
+.config-empty {
+  padding: 32px 0 12px;
+  color: #64748b;
+  text-align: center;
+}
+</style>

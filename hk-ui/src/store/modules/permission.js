@@ -4,6 +4,7 @@ import { getRouters } from '@/hk-api/menu'
 import Layout from '@/layout/index'
 import ParentView from '@/components/ParentView'
 import InnerLink from '@/layout/components/InnerLink'
+import { filterMenuRoutesByMicroApp } from '@/micro/runtime'
 
 const permission = {
   state: {
@@ -34,8 +35,8 @@ const permission = {
         getRouters().then(res => {
           const sdata = JSON.parse(JSON.stringify(res.data))
           const rdata = JSON.parse(JSON.stringify(res.data))
-          const sidebarRoutes = filterAsyncRouter(sdata)
-          const rewriteRoutes = filterAsyncRouter(rdata, false, true)
+          const sidebarRoutes = filterMenuRoutesByMicroApp(filterAsyncRouter(sdata))
+          const rewriteRoutes = filterMenuRoutesByMicroApp(filterAsyncRouter(rdata, false, true))
           const asyncRoutes = filterDynamicRoutes(dynamicRoutes)
           rewriteRoutes.push({ path: '*', redirect: '/404', hidden: true })
           router.addRoutes(asyncRoutes)

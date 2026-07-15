@@ -66,12 +66,13 @@ import {getCodeImg} from "@/hk-api/login"
 import Cookies from "js-cookie"
 import {encrypt, decrypt} from '@/utils/jsencrypt'
 import defaultSettings from '@/settings'
+import { getRuntimeAppTitle } from '@/micro/runtime'
 
 export default {
   name: "Login",
   data() {
     return {
-      title: process.env.VUE_APP_TITLE,
+      title: getRuntimeAppTitle(),
       footerContent: defaultSettings.footerContent,
       codeUrl: "",
       loginForm: {

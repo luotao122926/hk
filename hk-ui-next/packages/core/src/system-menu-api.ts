@@ -1,0 +1,98 @@
+import { request } from './request'
+
+export interface MenuListQuery {
+  menuName?: string
+  status?: string
+}
+
+export interface MenuRow {
+  menuId?: number | string
+  parentId?: number | string
+  menuName: string
+  menuType?: string
+  icon?: string
+  orderNum?: number
+  isFrame?: string
+  path?: string
+  component?: string
+  routeName?: string
+  perms?: string
+  query?: string
+  isCache?: string
+  visible?: string
+  status?: string
+  remark?: string
+  createTime?: string
+  children?: MenuRow[]
+}
+
+export interface MenuListResponse {
+  data: MenuRow[]
+}
+
+export interface MenuFormResponse {
+  data?: MenuRow
+}
+
+function toQueryString(query: MenuListQuery) {
+  const params = new URLSearchParams()
+  Object.entries(query).forEach(([key, value]) => {
+    if (value !== undefined && value !== null && value !== '') {
+      params.set(key, String(value))
+    }
+  })
+  return params.toString()
+}
+
+export function listMenus(query: MenuListQuery) {
+  const queryString = toQueryString(query)
+  return request<MenuListResponse>({
+    path: `/system/menu/list${queryString ? `?${queryString}` : ''}`,
+    method: 'GET'
+  })
+}
+
+export function getMenu(menuId: string | number) {
+  return request<MenuFormResponse>({
+    path: `/system/menu/${menuId}`,
+    method: 'GET'
+  })
+}
+
+export function getMenuTreeSelect() {
+  return request<{ data: MenuRow[] }>({
+    path: '/system/menu/treeselect',
+    method: 'GET'
+  })
+}
+
+export function createMenu(payload: MenuRow) {
+  return request<unknown>({
+    path: '/system/menu',
+    method: 'POST',
+    body: JSON.stringify(payload)
+  })
+}
+
+export function updateMenu(payload: MenuRow) {
+  return request<unknown>({
+    path: '/system/menu',
+    method: 'PUT',
+    body: JSON.stringify(payload)
+  })
+}
+
+export function updateMenuSort(payload: MenuRow[]) {
+  return request<unknown>({
+    path: '/system/menu/updateSort',
+    method: 'PUT',
+    body: JSON.stringify(payload)
+  })
+}
+
+export function deleteMenu(menuId: string | number) {
+  return request<unknown>({
+    path: `/system/menu/${menuId}`,
+    method: 'DELETE'
+  })
+}
