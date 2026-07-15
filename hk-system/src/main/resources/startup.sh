@@ -1,14 +1,14 @@
 #!/bin/sh
 set -e
 
-APP_NAME="gateway"
-APP_PORT="8888"
+APP_NAME="system"
+APP_PORT="9201"
 
-APP_HOME="/home/luogu/app/hk/gateway"
-LOG_DIR="/data/app/logs/hk/gateway"
+APP_HOME="/home/luogu/app/hk/system"
+LOG_DIR="/data/app/logs/hk/system"
 
-JAR_FILE="${APP_HOME}/hk-gateway.jar"
-PID_FILE="${APP_HOME}/gateway.pid"
+JAR_FILE="${APP_HOME}/hk-system.jar"
+PID_FILE="${APP_HOME}/system.pid"
 
 JAVA_BIN="${JAVA_BIN:-java}"
 JAVA_OPTS="${JAVA_OPTS:--Xms512m -Xmx1024m}"
