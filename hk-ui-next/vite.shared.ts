@@ -1,17 +1,26 @@
 import { defineConfig, loadEnv } from 'vite'
 import vue from '@vitejs/plugin-vue'
-import { resolve } from 'path'
 
-export function createWorkspaceViteConfig(appRoot: string, appTitle: string, port: number) {
+function toFilePath(fileUrl: string) {
+  const pathname = decodeURIComponent(new URL('.', fileUrl).pathname)
+  return pathname.replace(/^\/([A-Za-z]:\/)/, '$1').replace(/\/$/, '')
+}
+
+function joinPath(root: string, path: string) {
+  return `${root.replace(/\/$/, '')}/${path}`
+}
+
+export function createWorkspaceViteConfig(appRootUrl: string, appTitle: string, port: number) {
   return defineConfig(({ mode }) => {
     const env = loadEnv(mode, process.cwd(), '')
+    const appRoot = toFilePath(appRootUrl)
 
     return {
       root: appRoot,
       base: env.VITE_APP_BASE || '/',
       plugins: [vue()],
       build: {
-        outDir: resolve(appRoot, 'dist'),
+        outDir: joinPath(appRoot, 'dist'),
         emptyOutDir: true
       },
       server: {
@@ -20,7 +29,7 @@ export function createWorkspaceViteConfig(appRoot: string, appTitle: string, por
       },
       resolve: {
         alias: {
-          '@': resolve(appRoot, 'src')
+          '@': joinPath(appRoot, 'src')
         }
       },
       define: {

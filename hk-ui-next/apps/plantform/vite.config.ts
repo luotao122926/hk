@@ -1,3 +1,3 @@
 import { createWorkspaceViteConfig } from '../../vite.shared'
 
-export default createWorkspaceViteConfig(__dirname, 'HK Plantform', 9300)
+export default createWorkspaceViteConfig(import.meta.url, 'HK Plantform', 9300)
