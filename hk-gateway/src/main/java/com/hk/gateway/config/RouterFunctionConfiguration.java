@@ -4,7 +4,6 @@ import com.hk.gateway.handler.ValidateCodeHandler;
 import jakarta.annotation.Resource;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.http.MediaType;
 import org.springframework.web.reactive.function.server.RequestPredicates;
 import org.springframework.web.reactive.function.server.RouterFunction;
 import org.springframework.web.reactive.function.server.RouterFunctions;
@@ -23,7 +22,7 @@ public class RouterFunctionConfiguration {
     @Bean
     public RouterFunction routerFunction() {
         return RouterFunctions.route(
-                RequestPredicates.GET("/code").and(RequestPredicates.accept(MediaType.TEXT_PLAIN)),
+                RequestPredicates.GET("/code"),
                 validateCodeHandler);
     }
 }
