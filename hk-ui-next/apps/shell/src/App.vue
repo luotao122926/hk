@@ -38,6 +38,10 @@ async function bootstrapShell() {
     profile.value = response.user
     redirectSystemAccount(response.user)
   } catch (error) {
+    if (!hasAccessToken()) {
+      redirectToLogin()
+      return
+    }
     errorMessage.value = error instanceof Error ? error.message : '获取当前用户信息失败'
   } finally {
     loading.value = false

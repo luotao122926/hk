@@ -6,7 +6,6 @@ export interface ServiceDefinition {
   description: string
   prefix: string
   accent: string
-  port: number
 }
 
 const env = import.meta.env
@@ -33,40 +32,35 @@ export const services: ServiceDefinition[] = [
     title: 'Auth Service',
     description: 'Login, register, token lifecycle, tenant entry and access control.',
     prefix: runtimeEnv.prefixes.auth,
-    accent: '#2563eb',
-    port: 9201
+    accent: '#2563eb'
   },
   {
     key: 'demand',
     title: 'Demand Service',
     description: 'Demand intake, review flow, collaboration board and requirement lifecycle.',
     prefix: runtimeEnv.prefixes.demand,
-    accent: '#0891b2',
-    port: 9202
+    accent: '#0891b2'
   },
   {
     key: 'item',
     title: 'Item Service',
     description: 'Item catalog, product metadata and inventory-facing operations.',
     prefix: runtimeEnv.prefixes.item,
-    accent: '#7c3aed',
-    port: 9203
+    accent: '#7c3aed'
   },
   {
     key: 'job',
     title: 'Job Service',
     description: 'Schedule, job execution history and operational monitoring.',
     prefix: runtimeEnv.prefixes.job,
-    accent: '#ea580c',
-    port: 9204
+    accent: '#ea580c'
   },
   {
     key: 'system',
     title: 'System Service',
     description: 'User, role, dictionary, notice and platform configuration management.',
     prefix: runtimeEnv.prefixes.system,
-    accent: '#16a34a',
-    port: 9205
+    accent: '#16a34a'
   }
 ]
 

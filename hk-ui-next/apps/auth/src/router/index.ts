@@ -13,7 +13,7 @@ const router = createRouter({
   routes: [
     {
       path: '/',
-      redirect: () => hasAccessToken() ? '/workspace' : '/login'
+      redirect: '/login'
     },
     {
       path: '/login',
@@ -31,11 +31,6 @@ const router = createRouter({
       path: '/lock',
       name: 'lock',
       component: () => import('../pages/LockPage.vue')
-    },
-    {
-      path: '/workspace',
-      name: 'workspace',
-      component: () => import('../pages/WorkspacePage.vue')
     }
   ]
 })
@@ -53,7 +48,7 @@ router.beforeEach((to) => {
     return { path: '/login', query: { redirect: to.fullPath } }
   }
 
-  if (loggedIn && (to.path === '/login' || to.path === '/register')) {
+  if (loggedIn && (to.path === '/' || to.path === '/login' || to.path === '/register')) {
     const redirect = typeof to.query.redirect === 'string' ? to.query.redirect : ''
     if (/^https?:\/\//.test(redirect) || redirect.startsWith('/hk/')) {
       window.location.href = redirect

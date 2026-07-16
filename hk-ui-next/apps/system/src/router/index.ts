@@ -35,8 +35,13 @@ router.beforeEach(async () => {
 
   let profile = getUserProfile()
   if (!profile?.user_type && !profile?.userType) {
-    const response = await getInfo()
-    profile = response.user
+    try {
+      const response = await getInfo()
+      profile = response.user
+    } catch {
+      window.location.href = `${authAppOrigin}/login?redirect=${encodeURIComponent(window.location.href)}`
+      return false
+    }
   }
 
   if (!isSystemAccount(profile)) {

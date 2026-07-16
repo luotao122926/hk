@@ -39,5 +39,5 @@ export function isSystemAccount(profile: UserProfile | null = getUserProfile()) 
 }
 
 export function resolveAccountHome(profile: UserProfile | null = getUserProfile()) {
-  return isSystemAccount(profile) ? '/hk/system/workspace' : '/hk/shell/'
+  return isSystemAccount(profile) ? '/hk/system/workspace' : '/hk/'
 }
