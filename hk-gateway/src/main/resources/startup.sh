@@ -2,7 +2,7 @@
 set -e
 
 APP_NAME="gateway"
-APP_PORT="8888"
+APP_PORT="9999"
 
 APP_HOME="/home/luogu/app/hk/gateway"
 LOG_DIR="/data/app/logs/hk/gateway"
