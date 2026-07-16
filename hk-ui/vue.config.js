@@ -12,7 +12,7 @@ const microAppTitle = process.env.VUE_APP_MICRO_APP_TITLE
 const name = microAppTitle ? `${baseName} - ${microAppTitle}` : baseName
 
 const port = process.env.VUE_APP_PORT || process.env.port || process.env.npm_config_port || 80 // 端口
-const proxyTarget = process.env.VUE_APP_PROXY_TARGET || 'http://localhost:8080'
+const proxyTarget = process.env.VUE_APP_PROXY_TARGET || 'http://localhost:9999'
 
 // vue.config.js 配置说明
 //官方vue.config.js 参考文档 https://cli.vuejs.org/zh/config/#css-loaderoptions
