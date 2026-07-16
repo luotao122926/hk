@@ -11,7 +11,7 @@
 
 ## Workspace
 
-- `apps/shell`: service hub and host shell
+- `apps/plantform`: service hub and platform entry
 - `apps/auth`: auth frontend
 - `apps/demand`: demand frontend
 - `apps/item`: item frontend
@@ -26,7 +26,7 @@ This workspace is scaffolded in the repo, but the current machine does not yet h
 
 After dependencies are available, install from `C:\project\hk\hk-ui-next` and then run one of:
 
-- `npm run dev:shell`
+- `npm run dev:plantform`
 - `npm run dev:auth`
 - `npm run dev:system`
 

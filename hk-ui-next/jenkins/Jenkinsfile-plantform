@@ -16,13 +16,13 @@ pipeline {
         string(name: 'PROJECT_DIR', defaultValue: 'hk-ui-next', description: 'Frontend workspace directory. Use . when this job checks out hk-ui-next directly.')
         choice(name: 'APP_ENV', choices: ['local', 'dev', 'test', 'prod'], description: 'Build environment')
         string(name: 'INSTALL_CMD', defaultValue: 'npm ci', description: 'Dependency install command')
-        string(name: 'DEPLOY_DIR', defaultValue: '/data/nginx/ui/hk/platform', description: 'Platform page deploy directory')
+        string(name: 'DEPLOY_DIR', defaultValue: '/data/nginx/ui/hk/plantform', description: 'Plantform page deploy directory')
         booleanParam(name: 'CLEAN_DEPLOY_DIR', defaultValue: true, description: 'Clean deploy directory before copy')
         booleanParam(name: 'SKIP_INSTALL', defaultValue: false, description: 'Skip dependency install')
     }
 
     environment {
-        APP_NAME = 'shell'
+        APP_NAME = 'plantform'
         DIST_DIR = 'dist'
         APP_BASE = '/hk/'
     }

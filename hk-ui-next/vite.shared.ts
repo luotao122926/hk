@@ -7,8 +7,13 @@ export function createWorkspaceViteConfig(appRoot: string, appTitle: string, por
     const env = loadEnv(mode, process.cwd(), '')
 
     return {
+      root: appRoot,
       base: env.VITE_APP_BASE || '/',
       plugins: [vue()],
+      build: {
+        outDir: resolve(appRoot, 'dist'),
+        emptyOutDir: true
+      },
       server: {
         host: '0.0.0.0',
         port

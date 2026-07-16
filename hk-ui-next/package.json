@@ -7,13 +7,13 @@
     "packages/*"
   ],
   "scripts": {
-    "dev:shell": "npm run dev --workspace @hk/shell",
+    "dev:plantform": "npm run dev --workspace @hk/plantform",
     "dev:auth": "npm run dev --workspace @hk/auth",
     "dev:demand": "npm run dev --workspace @hk/demand",
     "dev:item": "npm run dev --workspace @hk/item",
     "dev:job": "npm run dev --workspace @hk/job",
     "dev:system": "npm run dev --workspace @hk/system",
-    "build:shell": "npm run build --workspace @hk/shell",
+    "build:plantform": "npm run build --workspace @hk/plantform",
     "build:auth": "npm run build --workspace @hk/auth",
     "build:demand": "npm run build --workspace @hk/demand",
     "build:item": "npm run build --workspace @hk/item",
