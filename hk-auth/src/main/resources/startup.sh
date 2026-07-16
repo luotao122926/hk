@@ -2,7 +2,7 @@
 set -e
 
 APP_NAME="auth"
-APP_PORT="9200"
+APP_PORT="8200"
 
 APP_HOME="/home/luogu/app/hk/auth"
 LOG_DIR="/data/app/logs/hk/auth"

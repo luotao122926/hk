@@ -2,7 +2,7 @@
 set -e
 
 APP_NAME="demand"
-APP_PORT="9205"
+APP_PORT="8205"
 
 APP_HOME="/home/luogu/app/hk/demand"
 LOG_DIR="/data/app/logs/hk/demand"

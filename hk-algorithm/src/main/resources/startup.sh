@@ -2,7 +2,7 @@
 set -e
 
 APP_NAME="algorithm"
-APP_PORT="9206"
+APP_PORT="8206"
 
 APP_HOME="/home/luogu/app/hk/algorithm"
 LOG_DIR="/data/app/logs/hk/algorithm"
