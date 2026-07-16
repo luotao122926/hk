@@ -38,7 +38,7 @@ public class SysMenuController extends BaseController {
     /**
      * 获取菜单列表
      */
-    @RequiresPermissions("hk-system:menu:list")
+    @RequiresPermissions("system:menu:list")
     @GetMapping("/list")
     public AjaxResult list(SysMenu menu) {
         Long userId = SecurityUtils.getUserId();
@@ -49,7 +49,7 @@ public class SysMenuController extends BaseController {
     /**
      * 根据菜单编号获取详细信息
      */
-    @RequiresPermissions("hk-system:menu:query")
+    @RequiresPermissions("system:menu:query")
     @GetMapping(value = "/{menuId}")
     public AjaxResult getInfo(@PathVariable Long menuId) {
         return success(menuService.selectMenuById(menuId));
@@ -81,7 +81,7 @@ public class SysMenuController extends BaseController {
     /**
      * 新增菜单
      */
-    @RequiresPermissions("hk-system:menu:add")
+    @RequiresPermissions("system:menu:add")
     @Log(title = "菜单管理", businessType = BusinessType.INSERT)
     @PostMapping
     public AjaxResult add(@Validated @RequestBody SysMenu menu) {
@@ -99,7 +99,7 @@ public class SysMenuController extends BaseController {
     /**
      * 修改菜单
      */
-    @RequiresPermissions("hk-system:menu:edit")
+    @RequiresPermissions("system:menu:edit")
     @Log(title = "菜单管理", businessType = BusinessType.UPDATE)
     @PutMapping
     public AjaxResult edit(@Validated @RequestBody SysMenu menu) {
@@ -119,7 +119,7 @@ public class SysMenuController extends BaseController {
     /**
      * 保存菜单排序
      */
-    @RequiresPermissions("hk-system:menu:edit")
+    @RequiresPermissions("system:menu:edit")
     @Log(title = "保存菜单排序", businessType = BusinessType.UPDATE)
     @PutMapping("/updateSort")
     public AjaxResult updateSort(@RequestBody Map<String, String> params) {
@@ -132,7 +132,7 @@ public class SysMenuController extends BaseController {
     /**
      * 删除菜单
      */
-    @RequiresPermissions("hk-system:menu:remove")
+    @RequiresPermissions("system:menu:remove")
     @Log(title = "菜单管理", businessType = BusinessType.DELETE)
     @DeleteMapping("/{menuId}")
     public AjaxResult remove(@PathVariable("menuId") Long menuId) {

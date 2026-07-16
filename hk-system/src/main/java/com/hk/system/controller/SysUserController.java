@@ -45,7 +45,7 @@ import com.hk.system.service.ISysRoleService;
 import com.hk.system.service.ISysUserService;
 
 /**
- * 鐢ㄦ埛淇℃伅
+ * 用户信息
  *
  * @author hk
  */
@@ -74,9 +74,9 @@ public class SysUserController extends BaseController {
     private TokenService tokenService;
 
     /**
-     * 鑾峰彇鐢ㄦ埛鍒楄〃
+     * 获取用户列表
      */
-    @RequiresPermissions("hk-system:user:list")
+    @RequiresPermissions("system:user:list")
     @GetMapping("/list")
     public TableDataInfo list(SysUser user) {
         startPage();
@@ -84,17 +84,17 @@ public class SysUserController extends BaseController {
         return getDataTable(list);
     }
 
-    @Log(title = "鐢ㄦ埛绠＄悊", businessType = BusinessType.EXPORT)
-    @RequiresPermissions("hk-system:user:export")
+    @Log(title = "用户管理", businessType = BusinessType.EXPORT)
+    @RequiresPermissions("system:user:export")
     @PostMapping("/export")
     public void export(HttpServletResponse response, SysUser user) {
         List<SysUser> list = userService.selectUserList(user);
         ExcelUtil<SysUser> util = new ExcelUtil<SysUser>(SysUser.class);
-        util.exportExcel(response, list, "鐢ㄦ埛鏁版嵁");
+        util.exportExcel(response, list, "用户数据");
     }
 
-    @Log(title = "鐢ㄦ埛绠＄悊", businessType = BusinessType.IMPORT)
-    @RequiresPermissions("hk-system:user:import")
+    @Log(title = "用户管理", businessType = BusinessType.IMPORT)
+    @RequiresPermissions("system:user:import")
     @PostMapping("/importData")
     public AjaxResult importData(MultipartFile file, boolean updateSupport) throws Exception {
         ExcelUtil<SysUser> util = new ExcelUtil<SysUser>(SysUser.class);
@@ -107,22 +107,22 @@ public class SysUserController extends BaseController {
     @PostMapping("/importTemplate")
     public void importTemplate(HttpServletResponse response) throws IOException {
         ExcelUtil<SysUser> util = new ExcelUtil<SysUser>(SysUser.class);
-        util.importTemplateExcel(response, "鐢ㄦ埛鏁版嵁");
+        util.importTemplateExcel(response, "用户数据");
     }
 
     /**
-     * 鑾峰彇褰撳墠鐢ㄦ埛淇℃伅
+     * 获取当前用户信息
      */
     @InnerAuth
     @GetMapping("/info/{username}")
     public R<LoginUser> info(@PathVariable("username") String username) {
         SysUser sysUser = userService.selectUserByUserName(username);
         if (StringUtils.isNull(sysUser)) {
-            return R.fail("鐢ㄦ埛鍚嶆垨瀵嗙爜閿欒");
+            return R.fail("用户名或密码错误");
         }
-        // 瑙掕壊闆嗗悎
+        // 角色集合
         Set<String> roles = permissionService.getRolePermission(sysUser);
-        // 鏉冮檺闆嗗悎
+        // 权限集合
         Set<String> permissions = permissionService.getMenuPermission(sysUser);
         LoginUser sysUserVo = new LoginUser();
         sysUserVo.setSysUser(sysUser);
@@ -132,23 +132,23 @@ public class SysUserController extends BaseController {
     }
 
     /**
-     * 娉ㄥ唽鐢ㄦ埛淇℃伅
+     * 注册用户信息
      */
     @InnerAuth
     @PostMapping("/register")
     public R<Boolean> register(@RequestBody SysUser sysUser) {
         String username = sysUser.getUserName();
         if (!("true".equals(configService.selectConfigByKey("sys.account.registerUser")))) {
-            return R.fail("褰撳墠绯荤粺娌℃湁寮€鍚敞鍐屽姛鑳斤紒");
+            return R.fail("当前系统没有开启注册功能！");
         }
         if (!userService.checkUserNameUnique(sysUser)) {
-            return R.fail("淇濆瓨鐢ㄦ埛'" + username + "'澶辫触锛屾敞鍐岃处鍙峰凡瀛樺湪");
+            return R.fail("保存用户'" + username + "'失败，注册账号已存在");
         }
         return R.ok(userService.registerUser(sysUser));
     }
 
     /**
-     * 璁板綍鐢ㄦ埛鐧诲綍IP鍦板潃鍜岀櫥褰曟椂闂?
+     * 记录用户登录IP地址和登录时间
      */
     @InnerAuth
     @PutMapping("/recordlogin")
@@ -157,17 +157,17 @@ public class SysUserController extends BaseController {
     }
 
     /**
-     * 鑾峰彇鐢ㄦ埛淇℃伅
+     * 获取用户信息
      *
-     * @return 鐢ㄦ埛淇℃伅
+     * @return 用户信息
      */
     @GetMapping("getInfo")
     public AjaxResult getInfo() {
         LoginUser loginUser = SecurityUtils.getLoginUser();
         SysUser user = loginUser.getSysUser();
-        // 瑙掕壊闆嗗悎
+        // 角色集合
         Set<String> roles = permissionService.getRolePermission(user);
-        // 鏉冮檺闆嗗悎
+        // 权限集合
         Set<String> permissions = permissionService.getMenuPermission(user);
         if (!loginUser.getPermissions().equals(permissions)) {
             loginUser.setPermissions(permissions);
@@ -183,23 +183,23 @@ public class SysUserController extends BaseController {
         return ajax;
     }
 
-    // 鑾峰彇鐢ㄦ埛瀵嗙爜鑷畾涔夐厤缃鍒?
+    // 获取用户密码自定义配置规则
     public String getSysAccountChrtype() {
         return Convert.toStr(configService.selectConfigByKey("sys.account.chrtype"), "0");
     }
 
-    // 妫€鏌ュ垵濮嬪瘑鐮佹槸鍚︽彁閱掍慨鏀?
+    // 检查初始密码是否提醒修改
     public boolean initPasswordIsModify(Date pwdUpdateDate) {
         Integer initPasswordModify = Convert.toInt(configService.selectConfigByKey("sys.account.initPasswordModify"));
         return initPasswordModify != null && initPasswordModify == 1 && pwdUpdateDate == null;
     }
 
-    // 妫€鏌ュ瘑鐮佹槸鍚﹁繃鏈?
+    // 检查密码是否过期
     public boolean passwordIsExpiration(Date pwdUpdateDate) {
         Integer passwordValidateDays = Convert.toInt(configService.selectConfigByKey("sys.account.passwordValidateDays"));
         if (passwordValidateDays != null && passwordValidateDays > 0) {
             if (StringUtils.isNull(pwdUpdateDate)) {
-                // 濡傛灉浠庢湭淇敼杩囧垵濮嬪瘑鐮侊紝鐩存帴鎻愰啋杩囨湡
+                // 如果从未修改过初始密码，直接提醒过期
                 return true;
             }
             Date nowDate = DateUtils.getNowDate();
@@ -209,9 +209,9 @@ public class SysUserController extends BaseController {
     }
 
     /**
-     * 鏍规嵁鐢ㄦ埛缂栧彿鑾峰彇璇︾粏淇℃伅
+     * 根据用户编号获取详细信息
      */
-    @RequiresPermissions("hk-system:user:query")
+    @RequiresPermissions("system:user:query")
     @GetMapping(value = {"/", "/{userId}"})
     public AjaxResult getInfo(@PathVariable(value = "userId", required = false) Long userId) {
         AjaxResult ajax = AjaxResult.success();
@@ -229,20 +229,20 @@ public class SysUserController extends BaseController {
     }
 
     /**
-     * 鏂板鐢ㄦ埛
+     * 新增用户
      */
-    @RequiresPermissions("hk-system:user:add")
-    @Log(title = "鐢ㄦ埛绠＄悊", businessType = BusinessType.INSERT)
+    @RequiresPermissions("system:user:add")
+    @Log(title = "用户管理", businessType = BusinessType.INSERT)
     @PostMapping
     public AjaxResult add(@Validated @RequestBody SysUser user) {
         deptService.checkDeptDataScope(user.getDeptId());
         roleService.checkRoleDataScope(user.getRoleIds());
         if (!userService.checkUserNameUnique(user)) {
-            return error("鏂板鐢ㄦ埛'" + user.getUserName() + "'澶辫触锛岀櫥褰曡处鍙峰凡瀛樺湪");
+            return error("新增用户'" + user.getUserName() + "'失败，登录账号已存在");
         } else if (StringUtils.isNotEmpty(user.getPhonenumber()) && !userService.checkPhoneUnique(user)) {
-            return error("鏂板鐢ㄦ埛'" + user.getUserName() + "'澶辫触锛屾墜鏈哄彿鐮佸凡瀛樺湪");
+            return error("新增用户'" + user.getUserName() + "'失败，手机号码已存在");
         } else if (StringUtils.isNotEmpty(user.getEmail()) && !userService.checkEmailUnique(user)) {
-            return error("鏂板鐢ㄦ埛'" + user.getUserName() + "'澶辫触锛岄偖绠辫处鍙峰凡瀛樺湪");
+            return error("新增用户'" + user.getUserName() + "'失败，邮箱账号已存在");
         }
         user.setCreateBy(SecurityUtils.getUsername());
         user.setPassword(SecurityUtils.encryptPassword(user.getPassword()));
@@ -250,10 +250,10 @@ public class SysUserController extends BaseController {
     }
 
     /**
-     * 淇敼鐢ㄦ埛
+     * 修改用户
      */
-    @RequiresPermissions("hk-system:user:edit")
-    @Log(title = "鐢ㄦ埛绠＄悊", businessType = BusinessType.UPDATE)
+    @RequiresPermissions("system:user:edit")
+    @Log(title = "用户管理", businessType = BusinessType.UPDATE)
     @PutMapping
     public AjaxResult edit(@Validated @RequestBody SysUser user) {
         userService.checkUserAllowed(user);
@@ -261,34 +261,34 @@ public class SysUserController extends BaseController {
         deptService.checkDeptDataScope(user.getDeptId());
         roleService.checkRoleDataScope(user.getRoleIds());
         if (!userService.checkUserNameUnique(user)) {
-            return error("淇敼鐢ㄦ埛'" + user.getUserName() + "'澶辫触锛岀櫥褰曡处鍙峰凡瀛樺湪");
+            return error("修改用户'" + user.getUserName() + "'失败，登录账号已存在");
         } else if (StringUtils.isNotEmpty(user.getPhonenumber()) && !userService.checkPhoneUnique(user)) {
-            return error("淇敼鐢ㄦ埛'" + user.getUserName() + "'澶辫触锛屾墜鏈哄彿鐮佸凡瀛樺湪");
+            return error("修改用户'" + user.getUserName() + "'失败，手机号码已存在");
         } else if (StringUtils.isNotEmpty(user.getEmail()) && !userService.checkEmailUnique(user)) {
-            return error("淇敼鐢ㄦ埛'" + user.getUserName() + "'澶辫触锛岄偖绠辫处鍙峰凡瀛樺湪");
+            return error("修改用户'" + user.getUserName() + "'失败，邮箱账号已存在");
         }
         user.setUpdateBy(SecurityUtils.getUsername());
         return toAjax(userService.updateUser(user));
     }
 
     /**
-     * 鍒犻櫎鐢ㄦ埛
+     * 删除用户
      */
-    @RequiresPermissions("hk-system:user:remove")
-    @Log(title = "鐢ㄦ埛绠＄悊", businessType = BusinessType.DELETE)
+    @RequiresPermissions("system:user:remove")
+    @Log(title = "用户管理", businessType = BusinessType.DELETE)
     @DeleteMapping("/{userIds}")
     public AjaxResult remove(@PathVariable Long[] userIds) {
         if (ArrayUtils.contains(userIds, SecurityUtils.getUserId())) {
-            return error("褰撳墠鐢ㄦ埛涓嶈兘鍒犻櫎");
+            return error("当前用户不能删除");
         }
         return toAjax(userService.deleteUserByIds(userIds));
     }
 
     /**
-     * 閲嶇疆瀵嗙爜
+     * 重置密码
      */
-    @RequiresPermissions("hk-system:user:edit")
-    @Log(title = "鐢ㄦ埛绠＄悊", businessType = BusinessType.UPDATE)
+    @RequiresPermissions("system:user:edit")
+    @Log(title = "用户管理", businessType = BusinessType.UPDATE)
     @PutMapping("/resetPwd")
     public AjaxResult resetPwd(@RequestBody SysUser user) {
         userService.checkUserAllowed(user);
@@ -299,10 +299,10 @@ public class SysUserController extends BaseController {
     }
 
     /**
-     * 鐘舵€佷慨鏀?
+     * 状态修改
      */
-    @RequiresPermissions("hk-system:user:edit")
-    @Log(title = "鐢ㄦ埛绠＄悊", businessType = BusinessType.UPDATE)
+    @RequiresPermissions("system:user:edit")
+    @Log(title = "用户管理", businessType = BusinessType.UPDATE)
     @PutMapping("/changeStatus")
     public AjaxResult changeStatus(@RequestBody SysUser user) {
         userService.checkUserAllowed(user);
@@ -312,9 +312,9 @@ public class SysUserController extends BaseController {
     }
 
     /**
-     * 鏍规嵁鐢ㄦ埛缂栧彿鑾峰彇鎺堟潈瑙掕壊
+     * 根据用户编号获取授权角色
      */
-    @RequiresPermissions("hk-system:user:query")
+    @RequiresPermissions("system:user:query")
     @GetMapping("/authRole/{userId}")
     public AjaxResult authRole(@PathVariable("userId") Long userId) {
         AjaxResult ajax = AjaxResult.success();
@@ -326,10 +326,10 @@ public class SysUserController extends BaseController {
     }
 
     /**
-     * 鐢ㄦ埛鎺堟潈瑙掕壊
+     * 用户授权角色
      */
-    @RequiresPermissions("hk-system:user:edit")
-    @Log(title = "鐢ㄦ埛绠＄悊", businessType = BusinessType.GRANT)
+    @RequiresPermissions("system:user:edit")
+    @Log(title = "用户管理", businessType = BusinessType.GRANT)
     @PutMapping("/authRole")
     public AjaxResult insertAuthRole(Long userId, Long[] roleIds) {
         userService.checkUserDataScope(userId);
@@ -339,9 +339,9 @@ public class SysUserController extends BaseController {
     }
 
     /**
-     * 鑾峰彇閮ㄩ棬鏍戝垪琛?
+     * 获取部门树列表
      */
-    @RequiresPermissions("hk-system:user:list")
+    @RequiresPermissions("system:user:list")
     @GetMapping("/deptTree")
     public AjaxResult deptTree(SysDept dept) {
         return success(deptService.selectDeptTreeList(dept));

@@ -23,7 +23,7 @@ import com.hk.system.api.domain.SysOperLog;
 import com.hk.system.service.ISysOperLogService;
 
 /**
- * 鎿嶄綔鏃ュ織璁板綍
+ * 操作日志记录
  *
  * @author hk
  */
@@ -33,7 +33,7 @@ public class SysOperlogController extends BaseController {
     @Resource
     private ISysOperLogService operLogService;
 
-    @RequiresPermissions("hk-system:operlog:list")
+    @RequiresPermissions("system:operlog:list")
     @GetMapping("/list")
     public TableDataInfo list(SysOperLog operLog) {
         startPage();
@@ -41,24 +41,24 @@ public class SysOperlogController extends BaseController {
         return getDataTable(list);
     }
 
-    @Log(title = "鎿嶄綔鏃ュ織", businessType = BusinessType.EXPORT)
-    @RequiresPermissions("hk-system:operlog:export")
+    @Log(title = "操作日志", businessType = BusinessType.EXPORT)
+    @RequiresPermissions("system:operlog:export")
     @PostMapping("/export")
     public void export(HttpServletResponse response, SysOperLog operLog) {
         List<SysOperLog> list = operLogService.selectOperLogList(operLog);
         ExcelUtil<SysOperLog> util = new ExcelUtil<SysOperLog>(SysOperLog.class);
-        util.exportExcel(response, list, "鎿嶄綔鏃ュ織");
+        util.exportExcel(response, list, "操作日志");
     }
 
-    @Log(title = "鎿嶄綔鏃ュ織", businessType = BusinessType.DELETE)
-    @RequiresPermissions("hk-system:operlog:remove")
+    @Log(title = "操作日志", businessType = BusinessType.DELETE)
+    @RequiresPermissions("system:operlog:remove")
     @DeleteMapping("/{operIds}")
     public AjaxResult remove(@PathVariable Long[] operIds) {
         return toAjax(operLogService.removeBatchByIds(List.of(operIds)));
     }
 
-    @RequiresPermissions("hk-system:operlog:remove")
-    @Log(title = "鎿嶄綔鏃ュ織", businessType = BusinessType.CLEAN)
+    @RequiresPermissions("system:operlog:remove")
+    @Log(title = "操作日志", businessType = BusinessType.CLEAN)
     @DeleteMapping("/clean")
     public AjaxResult clean() {
         operLogService.cleanOperLog();

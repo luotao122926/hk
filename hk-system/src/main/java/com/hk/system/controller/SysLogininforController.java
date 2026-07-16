@@ -25,7 +25,7 @@ import com.hk.system.api.domain.SysLogininfor;
 import com.hk.system.service.ISysLogininforService;
 
 /**
- * 绯荤粺璁块棶璁板綍
+ * 系统访问记录
  *
  * @author hk
  */
@@ -38,7 +38,7 @@ public class SysLogininforController extends BaseController {
     @Resource
     private RedisService redisService;
 
-    @RequiresPermissions("hk-system:logininfor:list")
+    @RequiresPermissions("system:logininfor:list")
     @GetMapping("/list")
     public TableDataInfo list(SysLogininfor logininfor) {
         startPage();
@@ -46,32 +46,32 @@ public class SysLogininforController extends BaseController {
         return getDataTable(list);
     }
 
-    @Log(title = "鐧诲綍鏃ュ織", businessType = BusinessType.EXPORT)
-    @RequiresPermissions("hk-system:logininfor:export")
+    @Log(title = "登录日志", businessType = BusinessType.EXPORT)
+    @RequiresPermissions("system:logininfor:export")
     @PostMapping("/export")
     public void export(HttpServletResponse response, SysLogininfor logininfor) {
         List<SysLogininfor> list = logininforService.selectLogininforList(logininfor);
         ExcelUtil<SysLogininfor> util = new ExcelUtil<SysLogininfor>(SysLogininfor.class);
-        util.exportExcel(response, list, "鐧诲綍鏃ュ織");
+        util.exportExcel(response, list, "登录日志");
     }
 
-    @RequiresPermissions("hk-system:logininfor:remove")
-    @Log(title = "鐧诲綍鏃ュ織", businessType = BusinessType.DELETE)
+    @RequiresPermissions("system:logininfor:remove")
+    @Log(title = "登录日志", businessType = BusinessType.DELETE)
     @DeleteMapping("/{infoIds}")
     public AjaxResult remove(@PathVariable Long[] infoIds) {
         return toAjax(logininforService.removeBatchByIds(List.of(infoIds)));
     }
 
-    @RequiresPermissions("hk-system:logininfor:remove")
-    @Log(title = "鐧诲綍鏃ュ織", businessType = BusinessType.DELETE)
+    @RequiresPermissions("system:logininfor:remove")
+    @Log(title = "登录日志", businessType = BusinessType.DELETE)
     @DeleteMapping("/clean")
     public AjaxResult clean() {
         logininforService.cleanLogininfor();
         return success();
     }
 
-    @RequiresPermissions("hk-system:logininfor:unlock")
-    @Log(title = "璐︽埛瑙ｉ攣", businessType = BusinessType.OTHER)
+    @RequiresPermissions("system:logininfor:unlock")
+    @Log(title = "账户解锁", businessType = BusinessType.OTHER)
     @GetMapping("/unlock/{userName}")
     public AjaxResult unlock(@PathVariable("userName") String userName) {
         redisService.deleteObject(CacheConstants.PWD_ERR_CNT_KEY + userName);

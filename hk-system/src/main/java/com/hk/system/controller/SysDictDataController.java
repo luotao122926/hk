@@ -28,7 +28,7 @@ import com.hk.system.service.ISysDictDataService;
 import com.hk.system.service.ISysDictTypeService;
 
 /**
- * 鏁版嵁瀛楀吀淇℃伅
+ * 数据字典信息
  *
  * @author hk
  */
@@ -41,7 +41,7 @@ public class SysDictDataController extends BaseController {
     @Resource
     private ISysDictTypeService dictTypeService;
 
-    @RequiresPermissions("hk-system:dict:list")
+    @RequiresPermissions("system:dict:list")
     @GetMapping("/list")
     public TableDataInfo list(SysDictData dictData) {
         startPage();
@@ -49,26 +49,26 @@ public class SysDictDataController extends BaseController {
         return getDataTable(list);
     }
 
-    @Log(title = "瀛楀吀鏁版嵁", businessType = BusinessType.EXPORT)
-    @RequiresPermissions("hk-system:dict:export")
+    @Log(title = "字典数据", businessType = BusinessType.EXPORT)
+    @RequiresPermissions("system:dict:export")
     @PostMapping("/export")
     public void export(HttpServletResponse response, SysDictData dictData) {
         List<SysDictData> list = dictDataService.selectDictDataList(dictData);
         ExcelUtil<SysDictData> util = new ExcelUtil<SysDictData>(SysDictData.class);
-        util.exportExcel(response, list, "瀛楀吀鏁版嵁");
+        util.exportExcel(response, list, "字典数据");
     }
 
     /**
-     * 鏌ヨ瀛楀吀鏁版嵁璇︾粏
+     * 查询字典数据详细
      */
-    @RequiresPermissions("hk-system:dict:query")
+    @RequiresPermissions("system:dict:query")
     @GetMapping(value = "/{dictCode}")
     public AjaxResult getInfo(@PathVariable Long dictCode) {
         return success(dictDataService.getById(dictCode));
     }
 
     /**
-     * 鏍规嵁瀛楀吀绫诲瀷鏌ヨ瀛楀吀鏁版嵁淇℃伅
+     * 根据字典类型查询字典数据信息
      */
     @GetMapping(value = "/type/{dictType}")
     public AjaxResult dictType(@PathVariable String dictType) {
@@ -80,10 +80,10 @@ public class SysDictDataController extends BaseController {
     }
 
     /**
-     * 鏂板瀛楀吀鏁版嵁
+     * 新增字典数据
      */
-    @RequiresPermissions("hk-system:dict:add")
-    @Log(title = "瀛楀吀鏁版嵁", businessType = BusinessType.INSERT)
+    @RequiresPermissions("system:dict:add")
+    @Log(title = "字典数据", businessType = BusinessType.INSERT)
     @PostMapping
     public AjaxResult add(@Validated @RequestBody SysDictData dict) {
         dict.setCreateBy(SecurityUtils.getUsername());
@@ -91,10 +91,10 @@ public class SysDictDataController extends BaseController {
     }
 
     /**
-     * 淇敼淇濆瓨瀛楀吀鏁版嵁
+     * 修改保存字典数据
      */
-    @RequiresPermissions("hk-system:dict:edit")
-    @Log(title = "瀛楀吀鏁版嵁", businessType = BusinessType.UPDATE)
+    @RequiresPermissions("system:dict:edit")
+    @Log(title = "字典数据", businessType = BusinessType.UPDATE)
     @PutMapping
     public AjaxResult edit(@Validated @RequestBody SysDictData dict) {
         dict.setUpdateBy(SecurityUtils.getUsername());
@@ -102,10 +102,10 @@ public class SysDictDataController extends BaseController {
     }
 
     /**
-     * 鍒犻櫎瀛楀吀鏁版嵁
+     * 删除字典数据
      */
-    @RequiresPermissions("hk-system:dict:remove")
-    @Log(title = "瀛楀吀鏁版嵁", businessType = BusinessType.DELETE)
+    @RequiresPermissions("system:dict:remove")
+    @Log(title = "字典数据", businessType = BusinessType.DELETE)
     @DeleteMapping("/{dictCodes}")
     public AjaxResult remove(@PathVariable Long[] dictCodes) {
         dictDataService.deleteDictDataByIds(dictCodes);
