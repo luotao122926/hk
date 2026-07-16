@@ -75,7 +75,7 @@ function handleSubmit() {
     <section class="dialog-card">
       <header class="dialog-header">
         <div>
-          <p class="dialog-eyebrow">System Menu</p>
+          <p class="dialog-eyebrow">菜单管理</p>
           <h3>{{ title }}</h3>
         </div>
         <button class="dialog-close" type="button" @click="emit('close')">关闭</button>

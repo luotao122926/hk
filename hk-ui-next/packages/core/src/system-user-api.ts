@@ -69,6 +69,15 @@ export interface UserFormPayload {
   sex?: string
   status?: string
   remark?: string
+  createBy?: string
+  createTime?: string
+  updateBy?: string
+  updateTime?: string
+  loginIp?: string
+  loginDate?: string
+  dept?: {
+    deptName?: string
+  }
   postIds?: Array<number | string>
   roleIds?: Array<number | string>
 }

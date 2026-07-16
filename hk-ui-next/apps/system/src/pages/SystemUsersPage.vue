@@ -101,8 +101,8 @@ onMounted(fetchUsers)
             <input v-model="query.userName" type="text" placeholder="请输入用户名" @keyup.enter="handleSearch" />
           </label>
           <label class="users-field">
-            <span>手机号</span>
-            <input v-model="query.phonenumber" type="text" placeholder="请输入手机号" @keyup.enter="handleSearch" />
+            <span>手机号码</span>
+            <input v-model="query.phonenumber" type="text" placeholder="请输入手机号码" @keyup.enter="handleSearch" />
           </label>
           <label class="users-field">
             <span>状态</span>
@@ -141,7 +141,7 @@ onMounted(fetchUsers)
                 <th>用户名</th>
                 <th>昵称</th>
                 <th>部门</th>
-                <th>手机号</th>
+                <th>手机号码</th>
                 <th>状态</th>
                 <th>创建时间</th>
                 <th>操作</th>

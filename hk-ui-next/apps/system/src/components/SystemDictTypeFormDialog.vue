@@ -47,7 +47,7 @@ function handleSubmit() {
     <section class="dialog-card">
       <header class="dialog-header">
         <div>
-          <p class="dialog-eyebrow">System Dict</p>
+          <p class="dialog-eyebrow">字典类型</p>
           <h3>{{ title }}</h3>
         </div>
         <button class="dialog-close" type="button" @click="emit('close')">关闭</button>

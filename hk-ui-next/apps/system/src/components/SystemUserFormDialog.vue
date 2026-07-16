@@ -57,12 +57,10 @@ const flattenedDeptOptions = computed(() => {
   const items: Array<{ id: string | number; label: string }> = []
   function walk(nodes: DeptNode[], prefix = '') {
     nodes.forEach((node) => {
-      items.push({
-        id: node.id,
-        label: prefix ? `${prefix} / ${node.label}` : node.label
-      })
+      const label = prefix ? `${prefix} / ${node.label}` : node.label
+      items.push({ id: node.id, label })
       if (node.children?.length) {
-        walk(node.children, prefix ? `${prefix} / ${node.label}` : node.label)
+        walk(node.children, label)
       }
     })
   }
@@ -110,8 +108,8 @@ function handleSubmit() {
         </label>
 
         <label class="dialog-field">
-          <span>手机号</span>
-          <input v-model="form.phonenumber" type="text" placeholder="请输入手机号" />
+          <span>手机号码</span>
+          <input v-model="form.phonenumber" type="text" placeholder="请输入手机号码" />
         </label>
 
         <label class="dialog-field">

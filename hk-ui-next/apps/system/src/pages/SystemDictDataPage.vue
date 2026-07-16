@@ -87,7 +87,7 @@ onMounted(initialize)
     <div class="dict-data-page">
       <section class="hk-panel dict-data-summary">
         <div>
-          <p class="hk-eyebrow">Current Type</p>
+          <p class="hk-eyebrow">当前类型</p>
           <h2 class="hk-card-title">{{ currentType?.dictName || `字典 ${dictId}` }}</h2>
           <p class="hk-card-desc">字典类型：{{ currentType?.dictType || '-' }}</p>
         </div>
