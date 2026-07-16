@@ -6,6 +6,7 @@ import {
   getInfo,
   getRememberedAccount,
   login,
+  resolveAccountHome,
   setRememberedAccount,
   unlockScreenState
 } from '@hk/core'
@@ -28,8 +29,17 @@ const errorMessage = ref('')
 
 const redirectPath = computed(() => {
   const redirect = route.query.redirect
-  return typeof redirect === 'string' ? redirect : '/workspace'
+  return typeof redirect === 'string' ? redirect : ''
 })
+
+function navigateToRedirect(fallback: string) {
+  const target = redirectPath.value || fallback
+  if (/^https?:\/\//.test(target) || target.startsWith('/hk/')) {
+    window.location.href = target
+    return
+  }
+  router.replace(target)
+}
 
 function validateForm() {
   if (!form.username.trim()) {
@@ -58,7 +68,7 @@ async function handleSubmit() {
       code: form.code.trim(),
       uuid: captchaUuid.value
     })
-    await getInfo()
+    const info = await getInfo()
     unlockScreenState()
 
     if (form.rememberMe) {
@@ -71,7 +81,7 @@ async function handleSubmit() {
       clearRememberedAccount()
     }
 
-    await router.replace(redirectPath.value)
+    navigateToRedirect(resolveAccountHome(info.user))
   } catch (error) {
     errorMessage.value = error instanceof Error ? error.message : '登录失败'
     form.code = ''

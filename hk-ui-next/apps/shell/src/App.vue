@@ -1,45 +1,71 @@
 <script setup lang="ts">
+import { computed, onMounted, ref } from 'vue'
 import { AppShell } from '@hk/ui'
-import { resolveGatewayUrl, runtimeEnv, services } from '@hk/config'
+import {
+  getInfo,
+  getUserProfile,
+  hasAccessToken,
+  isSystemAccount,
+  resolveAccountHome,
+  type UserProfile
+} from '@hk/core'
+import { runtimeEnv } from '@hk/config'
+
+const loading = ref(true)
+const errorMessage = ref('')
+const profile = ref<UserProfile | null>(getUserProfile())
+
+const displayName = computed(() => profile.value?.nickName || profile.value?.userName || '平台用户')
+
+function redirectToLogin() {
+  window.location.href = `/hk/auth/login?redirect=${encodeURIComponent(window.location.href)}`
+}
+
+function redirectSystemAccount(user: UserProfile | null) {
+  if (isSystemAccount(user)) {
+    window.location.href = resolveAccountHome(user)
+  }
+}
+
+async function bootstrapShell() {
+  if (!hasAccessToken()) {
+    redirectToLogin()
+    return
+  }
+
+  try {
+    const response = await getInfo()
+    profile.value = response.user
+    redirectSystemAccount(response.user)
+  } catch (error) {
+    errorMessage.value = error instanceof Error ? error.message : '获取当前用户信息失败'
+  } finally {
+    loading.value = false
+  }
+}
+
+onMounted(bootstrapShell)
 </script>
 
 <template>
   <AppShell
     :title="runtimeEnv.appTitle"
-    description="Vue 3 + Vite host shell for the HK platform. This app becomes the new service hub and migration landing page."
+    description="平台账号首页"
     accent="#0f766e"
     :env-label="runtimeEnv.appEnv"
   >
-    <template #hero-extra>
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-top: 24px;">
-        <div class="hk-panel">
-          <div class="hk-stat">
-            <span class="hk-stat-label">Gateway Origin</span>
-            <strong class="hk-stat-value" style="font-size: 20px; word-break: break-all;">{{ runtimeEnv.gatewayOrigin }}</strong>
-          </div>
-        </div>
-        <div class="hk-panel">
-          <div class="hk-stat">
-            <span class="hk-stat-label">Service Count</span>
-            <strong class="hk-stat-value">{{ services.length }}</strong>
-          </div>
-        </div>
-      </div>
-    </template>
-
-    <div class="hk-grid">
-      <article
-        v-for="service in services"
-        :key="service.key"
-        class="hk-panel"
-        :style="{ borderTop: `5px solid ${service.accent}` }"
-      >
-        <p class="hk-eyebrow">{{ service.key }}</p>
-        <h2 class="hk-card-title">{{ service.title }}</h2>
-        <p class="hk-card-desc">{{ service.description }}</p>
-        <p class="hk-card-desc">Gateway prefix: {{ service.prefix }}</p>
-        <p class="hk-card-desc">Gateway URL: {{ resolveGatewayUrl(service.prefix) }}</p>
-      </article>
-    </div>
+    <section class="hk-panel portal-panel">
+      <p class="hk-eyebrow">平台首页</p>
+      <h2 class="hk-card-title">{{ loading ? '正在识别账号类型...' : `欢迎，${displayName}` }}</h2>
+      <p v-if="errorMessage" class="portal-error">{{ errorMessage }}</p>
+      <p v-else class="hk-card-desc">
+        当前账号为平台账号，可在这里承接门户首页、业务入口、待办提醒和个人工作台。
+      </p>
+    </section>
   </AppShell>
 </template>
+
+<style scoped>
+.portal-panel { display: grid; gap: 12px; }
+.portal-error { margin: 0; border-radius: 14px; background: #fef2f2; color: #b91c1c; padding: 12px 14px; }
+</style>

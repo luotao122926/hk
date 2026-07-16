@@ -10,6 +10,8 @@ export interface UserProfile {
   userName?: string
   nickName?: string
   avatar?: string
+  user_type?: string
+  userType?: string
 }
 
 export interface RememberedAccount {

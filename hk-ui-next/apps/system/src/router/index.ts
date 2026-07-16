@@ -1,8 +1,8 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import { hasAccessToken, isLocked } from '@hk/core'
+import { getInfo, getUserProfile, hasAccessToken, isLocked, isSystemAccount, resolveAccountHome } from '@hk/core'
 
 const router = createRouter({
-  history: createWebHistory(),
+  history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
     { path: '/', redirect: '/workspace' },
     { path: '/workspace', name: 'workspace', component: () => import('../pages/SystemWorkspacePage.vue') },
@@ -22,7 +22,7 @@ const router = createRouter({
   ]
 })
 
-router.beforeEach(() => {
+router.beforeEach(async () => {
   const authAppOrigin = import.meta.env.VITE_AUTH_APP_ORIGIN || 'http://127.0.0.1:9301'
   if (isLocked()) {
     window.location.href = `${authAppOrigin}/lock`
@@ -32,6 +32,18 @@ router.beforeEach(() => {
     window.location.href = `${authAppOrigin}/login?redirect=${encodeURIComponent(window.location.href)}`
     return false
   }
+
+  let profile = getUserProfile()
+  if (!profile?.user_type && !profile?.userType) {
+    const response = await getInfo()
+    profile = response.user
+  }
+
+  if (!isSystemAccount(profile)) {
+    window.location.href = resolveAccountHome(profile)
+    return false
+  }
+
   return true
 })
 

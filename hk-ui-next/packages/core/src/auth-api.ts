@@ -18,6 +18,8 @@ interface UserInfoResponse {
     userName: string
     nickName: string
     avatar?: string
+    user_type?: string
+    userType?: string
   }
   roles?: string[]
   permissions?: string[]

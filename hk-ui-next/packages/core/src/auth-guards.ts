@@ -1,4 +1,12 @@
-import { getLockRedirectPath, getAccessToken, isScreenLocked, setLockRedirectPath, setScreenLocked } from './storage'
+import {
+  getAccessToken,
+  getLockRedirectPath,
+  getUserProfile,
+  isScreenLocked,
+  setLockRedirectPath,
+  setScreenLocked,
+  type UserProfile
+} from './storage'
 
 export function hasAccessToken() {
   return Boolean(getAccessToken())
@@ -20,4 +28,16 @@ export function unlockScreenState() {
 
 export function getUnlockRedirectPath() {
   return getLockRedirectPath()
+}
+
+export function getUserType(profile: UserProfile | null = getUserProfile()) {
+  return profile?.user_type || profile?.userType || ''
+}
+
+export function isSystemAccount(profile: UserProfile | null = getUserProfile()) {
+  return getUserType(profile) === '00'
+}
+
+export function resolveAccountHome(profile: UserProfile | null = getUserProfile()) {
+  return isSystemAccount(profile) ? '/hk/system/workspace' : '/hk/shell/'
 }

@@ -1,13 +1,15 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import {
   getUnlockRedirectPath,
+  getUserProfile,
   hasAccessToken,
   isLocked,
+  resolveAccountHome,
   setLockRedirectPath
 } from '@hk/core'
 
 const router = createRouter({
-  history: createWebHistory(),
+  history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
     {
       path: '/',
@@ -52,7 +54,13 @@ router.beforeEach((to) => {
   }
 
   if (loggedIn && (to.path === '/login' || to.path === '/register')) {
-    return { path: '/workspace' }
+    const redirect = typeof to.query.redirect === 'string' ? to.query.redirect : ''
+    if (/^https?:\/\//.test(redirect) || redirect.startsWith('/hk/')) {
+      window.location.href = redirect
+      return false
+    }
+    window.location.href = resolveAccountHome(getUserProfile())
+    return false
   }
 
   if (loggedIn && to.path === '/lock') {
