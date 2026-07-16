@@ -31,7 +31,7 @@ export function getUnlockRedirectPath() {
 }
 
 export function getUserType(profile: UserProfile | null = getUserProfile()) {
-  return profile?.user_type || profile?.userType || ''
+  return profile?.userType || profile?.user_type || ''
 }
 
 export function isSystemAccount(profile: UserProfile | null = getUserProfile()) {

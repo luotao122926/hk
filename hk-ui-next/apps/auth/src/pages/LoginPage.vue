@@ -5,10 +5,12 @@ import {
   clearRememberedAccount,
   getInfo,
   getRememberedAccount,
+  isSystemAccount,
   login,
   resolveAccountHome,
   setRememberedAccount,
-  unlockScreenState
+  unlockScreenState,
+  type UserProfile
 } from '@hk/core'
 import { runtimeEnv } from '@hk/config'
 import AuthFrame from '../components/AuthFrame.vue'
@@ -53,9 +55,15 @@ function resolveRuntimeAccountHome(fallback: string) {
   return platformAppOrigin.replace(/\/$/, '') || '/'
 }
 
-function navigateToRedirect(fallback: string) {
+function navigateToRedirect(user: UserProfile) {
+  const accountHome = resolveRuntimeAccountHome(resolveAccountHome(user))
+  if (isSystemAccount(user)) {
+    window.location.href = accountHome
+    return
+  }
+
   const target = isLoginUrl(redirectPath.value) ? '' : redirectPath.value
-  const nextUrl = target || resolveRuntimeAccountHome(fallback)
+  const nextUrl = target || accountHome
   if (/^https?:\/\//.test(nextUrl) || nextUrl.startsWith('/hk/')) {
     window.location.href = nextUrl
     return
@@ -103,7 +111,7 @@ async function handleSubmit() {
       clearRememberedAccount()
     }
 
-    navigateToRedirect(resolveAccountHome(info.user))
+    navigateToRedirect(info.user)
   } catch (error) {
     errorMessage.value = error instanceof Error ? error.message : '登录失败'
     form.code = ''

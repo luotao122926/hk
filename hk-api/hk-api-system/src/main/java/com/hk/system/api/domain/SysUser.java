@@ -51,6 +51,11 @@ public class SysUser extends BaseEntity {
     private String userName;
 
     /**
+     * 用户类型
+     */
+    private String userType;
+
+    /**
      * 用户昵称
      */
     @Excel(name = "用户名称")
@@ -165,6 +170,7 @@ public class SysUser extends BaseEntity {
                 .append("userId", getUserId())
                 .append("deptId", getDeptId())
                 .append("userName", getUserName())
+                .append("userType", getUserType())
                 .append("nickName", getNickName())
                 .append("email", getEmail())
                 .append("phonenumber", getPhonenumber())

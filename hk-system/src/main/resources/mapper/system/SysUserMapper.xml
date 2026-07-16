@@ -7,6 +7,7 @@
         <id property="userId" column="user_id"/>
         <result property="deptId" column="dept_id"/>
         <result property="userName" column="user_name"/>
+        <result property="userType" column="user_type"/>
         <result property="nickName" column="nick_name"/>
         <result property="email" column="email"/>
         <result property="phonenumber" column="phonenumber"/>
@@ -50,6 +51,7 @@
         select u.user_id,
                u.dept_id,
                u.user_name,
+               u.user_type,
                u.nick_name,
                u.email,
                u.avatar,
@@ -86,7 +88,7 @@
     </sql>
 
     <select id="selectUserList" parameterType="com.hk.system.api.domain.SysUser" resultMap="SysUserResult">
-        select u.user_id, u.dept_id, u.nick_name, u.user_name, u.email, u.avatar, u.phonenumber, u.sex, u.status,
+        select u.user_id, u.dept_id, u.nick_name, u.user_name, u.user_type, u.email, u.avatar, u.phonenumber, u.sex, u.status,
         u.del_flag, u.login_ip, u.login_date, u.create_by, u.create_time, u.remark, d.dept_name, d.leader from sys_user
         u
         left join sys_dept d on u.dept_id = d.dept_id
@@ -197,6 +199,9 @@
         <if test="userName != null and userName != ''">
             user_name,
         </if>
+        <if test="userType != null and userType != ''">
+            user_type,
+        </if>
         <if test="nickName != null and nickName != ''">
             nick_name,
         </if>
@@ -237,6 +242,9 @@
         </if>
         <if test="userName != null and userName != ''">
             #{userName},
+        </if>
+        <if test="userType != null and userType != ''">
+            #{userType},
         </if>
         <if test="nickName != null and nickName != ''">
             #{nickName},
@@ -280,6 +288,9 @@
             </if>
             <if test="nickName != null and nickName != ''">
                 nick_name = #{nickName},
+            </if>
+            <if test="userType != null and userType != ''">
+                user_type = #{userType},
             </if>
             <if test="email != null ">
                 email = #{email},

@@ -80,6 +80,10 @@ export async function getInfo() {
     path: '/system/user/getInfo',
     method: 'GET'
   })
+  response.user = {
+    ...response.user,
+    userType: response.user.userType || response.user.user_type || ''
+  }
   setUserProfile(response.user)
   return response
 }
