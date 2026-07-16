@@ -1,6 +1,6 @@
 # Tomcat
 server:
-  port: 9205
+  port: 8205
 
 # Spring
 spring:
