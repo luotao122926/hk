@@ -212,17 +212,6 @@ npm run build:prod
 
 负责服务监控与状态展示。
 
-## 本次改造说明
-
-当前仓库已完成以下统一调整：
-
-- Maven 依赖与模块坐标中的 `ruoyi` 已替换为 `hk`
-- 项目目录中的 `ruoyi-*` 已替换为 `hk-*`
-- Java 包名已从 `com.ruoyi` 迁移为 `com.hk`
-- 启动类已从 `RuoYi*Application` 调整为 `Hk*Application`
-- 已移除 `hk-modules` 聚合层，业务模块提升到根目录同级
-- 已删除 `hk-gen` 模块及相关路由、脚本、初始化配置引用
-
 ## 后续建议
 
 - 执行一轮完整联调，重点检查 Nacos 配置项、网关路由名和 Docker 部署链路

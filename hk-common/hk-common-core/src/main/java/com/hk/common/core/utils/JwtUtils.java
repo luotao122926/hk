@@ -25,6 +25,8 @@ import io.jsonwebtoken.security.MacAlgorithm;
 public class JwtUtils {
     private static final MacAlgorithm SIGNATURE_ALGORITHM = Jwts.SIG.HS512;
 
+    private static final String JCA_ALGORITHM = "HmacSHA512";
+
     public static String secret = TokenConstants.SECRET;
 
     /**
@@ -89,7 +91,7 @@ public class JwtUtils {
         try {
             byte[] secretBytes = secret.getBytes(StandardCharsets.UTF_8);
             byte[] normalizedKey = MessageDigest.getInstance("SHA-512").digest(secretBytes);
-            return new SecretKeySpec(normalizedKey, SIGNATURE_ALGORITHM.getId());
+            return new SecretKeySpec(normalizedKey, JCA_ALGORITHM);
         } catch (Exception e) {
             throw new IllegalStateException("Failed to initialize JWT signing key", e);
         }
