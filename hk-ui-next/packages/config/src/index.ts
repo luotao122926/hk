@@ -8,7 +8,7 @@ export interface ServiceDefinition {
   accent: string
 }
 
-const env = import.meta.env
+const env: ImportMetaEnv = import.meta.env
 
 export const runtimeEnv = {
   appTitle: env.VITE_APP_TITLE || 'HK Cloud Next',

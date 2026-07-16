@@ -3,7 +3,11 @@
   "include": [
     "env.d.ts",
     "vite.shared.ts",
-    "apps/*/vite.config.ts"
+    "apps/*/vite.config.ts",
+    "apps/*/src/**/*.ts",
+    "apps/*/src/**/*.vue",
+    "packages/*/src/**/*.ts",
+    "packages/*/src/**/*.vue"
   ],
   "exclude": [
     "node_modules",

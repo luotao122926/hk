@@ -59,7 +59,7 @@ export interface DictDataFormResponse {
   data?: DictDataRow
 }
 
-function toQueryString(query: Record<string, string | number | undefined>) {
+function toQueryString(query: object) {
   const params = new URLSearchParams()
   Object.entries(query).forEach(([key, value]) => {
     if (value !== undefined && value !== null && value !== '') {
