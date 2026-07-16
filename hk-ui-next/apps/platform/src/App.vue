@@ -6,7 +6,6 @@ import {
   getUserProfile,
   hasAccessToken,
   isSystemAccount,
-  resolveAccountHome,
   type UserProfile
 } from '@hk/core'
 import { runtimeEnv } from '@hk/config'
@@ -18,12 +17,15 @@ const profile = ref<UserProfile | null>(getUserProfile())
 const displayName = computed(() => profile.value?.nickName || profile.value?.userName || '平台用户')
 
 function redirectToLogin() {
-  window.location.href = `/hk/auth/login?redirect=${encodeURIComponent(window.location.href)}`
+  const authAppOrigin = import.meta.env.VITE_AUTH_APP_ORIGIN || '/hk/auth'
+  const loginUrl = `${authAppOrigin.replace(/\/$/, '')}/login`
+  window.location.href = `${loginUrl}?redirect=${encodeURIComponent(window.location.href)}`
 }
 
 function redirectSystemAccount(user: UserProfile | null) {
   if (isSystemAccount(user)) {
-    window.location.href = resolveAccountHome(user)
+    const systemAppOrigin = import.meta.env.VITE_SYSTEM_APP_ORIGIN || '/hk/system'
+    window.location.href = `${systemAppOrigin.replace(/\/$/, '')}/workspace`
   }
 }
 

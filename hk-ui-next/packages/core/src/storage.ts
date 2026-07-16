@@ -4,6 +4,7 @@ const PROFILE_KEY = 'hk-next-profile'
 const LOCK_KEY = 'hk-next-screen-lock'
 const LOCK_PATH_KEY = 'hk-next-screen-lock-path'
 const REMEMBER_KEY = 'hk-next-remember-account'
+const COOKIE_MAX_AGE = 60 * 60 * 24 * 7
 
 export interface UserProfile {
   userId?: string | number
@@ -20,41 +21,88 @@ export interface RememberedAccount {
   rememberMe: boolean
 }
 
+function getCookieItem(key: string) {
+  if (typeof document === 'undefined') {
+    return ''
+  }
+  const item = document.cookie
+    .split('; ')
+    .find((cookie) => cookie.startsWith(`${encodeURIComponent(key)}=`))
+
+  return item ? decodeURIComponent(item.slice(item.indexOf('=') + 1)) : ''
+}
+
+function setCookieItem(key: string, value: string) {
+  if (typeof document === 'undefined') {
+    return
+  }
+  document.cookie = `${encodeURIComponent(key)}=${encodeURIComponent(value)}; path=/; max-age=${COOKIE_MAX_AGE}; SameSite=Lax`
+}
+
+function clearCookieItem(key: string) {
+  if (typeof document === 'undefined') {
+    return
+  }
+  document.cookie = `${encodeURIComponent(key)}=; path=/; max-age=0; SameSite=Lax`
+}
+
+function getSessionItem(key: string) {
+  return localStorage.getItem(key) || getCookieItem(key)
+}
+
+function setSessionItem(key: string, value: string) {
+  localStorage.setItem(key, value)
+  setCookieItem(key, value)
+}
+
+function clearSessionItem(key: string) {
+  localStorage.removeItem(key)
+  clearCookieItem(key)
+}
+
 export function getAccessToken() {
-  return localStorage.getItem(ACCESS_TOKEN_KEY) || ''
+  return getSessionItem(ACCESS_TOKEN_KEY)
 }
 
 export function setAccessToken(token: string) {
-  localStorage.setItem(ACCESS_TOKEN_KEY, token)
+  setSessionItem(ACCESS_TOKEN_KEY, token)
 }
 
 export function clearAccessToken() {
-  localStorage.removeItem(ACCESS_TOKEN_KEY)
+  clearSessionItem(ACCESS_TOKEN_KEY)
 }
 
 export function getExpiresIn() {
-  return localStorage.getItem(EXPIRES_IN_KEY) || ''
+  return getSessionItem(EXPIRES_IN_KEY)
 }
 
 export function setExpiresIn(value: string | number) {
-  localStorage.setItem(EXPIRES_IN_KEY, String(value))
+  setSessionItem(EXPIRES_IN_KEY, String(value))
 }
 
 export function clearExpiresIn() {
-  localStorage.removeItem(EXPIRES_IN_KEY)
+  clearSessionItem(EXPIRES_IN_KEY)
 }
 
 export function getUserProfile(): UserProfile | null {
-  const raw = localStorage.getItem(PROFILE_KEY)
-  return raw ? JSON.parse(raw) : null
+  const raw = getSessionItem(PROFILE_KEY)
+  if (!raw) {
+    return null
+  }
+  try {
+    return JSON.parse(raw)
+  } catch {
+    clearUserProfile()
+    return null
+  }
 }
 
 export function setUserProfile(profile: UserProfile) {
-  localStorage.setItem(PROFILE_KEY, JSON.stringify(profile))
+  setSessionItem(PROFILE_KEY, JSON.stringify(profile))
 }
 
 export function clearUserProfile() {
-  localStorage.removeItem(PROFILE_KEY)
+  clearSessionItem(PROFILE_KEY)
 }
 
 export function isScreenLocked() {

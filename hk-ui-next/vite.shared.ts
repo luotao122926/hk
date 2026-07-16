@@ -12,8 +12,9 @@ function joinPath(root: string, path: string) {
 
 export function createWorkspaceViteConfig(appRootUrl: string, appTitle: string, port: number) {
   return defineConfig(({ mode }) => {
-    const env = loadEnv(mode, process.cwd(), '')
     const appRoot = toFilePath(appRootUrl)
+    const workspaceRoot = toFilePath(new URL('../../', appRootUrl).href)
+    const env = loadEnv(mode, workspaceRoot, '')
 
     return {
       root: appRoot,

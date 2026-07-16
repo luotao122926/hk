@@ -1,5 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import { getInfo, getUserProfile, hasAccessToken, isLocked, isSystemAccount, resolveAccountHome } from '@hk/core'
+import { getInfo, getUserProfile, hasAccessToken, isLocked, isSystemAccount } from '@hk/core'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -21,6 +21,11 @@ const router = createRouter({
     { path: '/logininfor', name: 'logininfor', component: () => import('../pages/SystemLogininforsPage.vue') }
   ]
 })
+
+function resolvePlatformHome() {
+  const platformAppOrigin = import.meta.env.VITE_PLATFORM_APP_ORIGIN || '/hk'
+  return platformAppOrigin.replace(/\/$/, '') || '/'
+}
 
 router.beforeEach(async () => {
   const authAppOrigin = import.meta.env.VITE_AUTH_APP_ORIGIN || 'http://127.0.0.1:9301'
@@ -45,7 +50,7 @@ router.beforeEach(async () => {
   }
 
   if (!isSystemAccount(profile)) {
-    window.location.href = resolveAccountHome(profile)
+    window.location.href = resolvePlatformHome()
     return false
   }
 

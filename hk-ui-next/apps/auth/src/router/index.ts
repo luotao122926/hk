@@ -35,6 +35,16 @@ const router = createRouter({
   ]
 })
 
+function resolveRuntimeAccountHome(fallback: string) {
+  const platformAppOrigin = import.meta.env.VITE_PLATFORM_APP_ORIGIN || '/hk'
+  const systemAppOrigin = import.meta.env.VITE_SYSTEM_APP_ORIGIN || '/hk/system'
+
+  if (fallback.includes('/hk/system')) {
+    return `${systemAppOrigin.replace(/\/$/, '')}/workspace`
+  }
+  return platformAppOrigin.replace(/\/$/, '') || '/'
+}
+
 router.beforeEach((to) => {
   const loggedIn = hasAccessToken()
   const locked = isLocked()
@@ -54,7 +64,7 @@ router.beforeEach((to) => {
       window.location.href = redirect
       return false
     }
-    window.location.href = resolveAccountHome(getUserProfile())
+    window.location.href = resolveRuntimeAccountHome(resolveAccountHome(getUserProfile()))
     return false
   }
 

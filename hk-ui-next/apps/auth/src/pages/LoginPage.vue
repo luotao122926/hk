@@ -32,13 +32,35 @@ const redirectPath = computed(() => {
   return typeof redirect === 'string' ? redirect : ''
 })
 
+function isLoginUrl(target: string) {
+  if (!target) {
+    return false
+  }
+  try {
+    return new URL(target, window.location.origin).pathname.endsWith('/login')
+  } catch {
+    return target.endsWith('/login')
+  }
+}
+
+function resolveRuntimeAccountHome(fallback: string) {
+  const platformAppOrigin = import.meta.env.VITE_PLATFORM_APP_ORIGIN || '/hk'
+  const systemAppOrigin = import.meta.env.VITE_SYSTEM_APP_ORIGIN || '/hk/system'
+
+  if (fallback.includes('/hk/system')) {
+    return `${systemAppOrigin.replace(/\/$/, '')}/workspace`
+  }
+  return platformAppOrigin.replace(/\/$/, '') || '/'
+}
+
 function navigateToRedirect(fallback: string) {
-  const target = redirectPath.value || fallback
-  if (/^https?:\/\//.test(target) || target.startsWith('/hk/')) {
-    window.location.href = target
+  const target = isLoginUrl(redirectPath.value) ? '' : redirectPath.value
+  const nextUrl = target || resolveRuntimeAccountHome(fallback)
+  if (/^https?:\/\//.test(nextUrl) || nextUrl.startsWith('/hk/')) {
+    window.location.href = nextUrl
     return
   }
-  router.replace(target)
+  router.replace(nextUrl)
 }
 
 function validateForm() {

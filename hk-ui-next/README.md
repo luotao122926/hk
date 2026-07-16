@@ -26,7 +26,11 @@ This workspace is scaffolded in the repo, but the current machine does not yet h
 
 After dependencies are available, install from `C:\project\hk\hk-ui-next` and then run one of:
 
-- `npm run dev:platform`
+- `npm run dev` or `npm run dev:local`: start all frontend apps with `.env.local`
+- `npm run dev:dev`: start all frontend apps with `.env.dev`
+- `npm run dev:test`: start all frontend apps with `.env.test`
+- `npm run dev:prod`: start all frontend apps with `.env.prod`
+- `npm run dev:platform`: start only the platform app
 - `npm run dev:auth`
 - `npm run dev:system`
 

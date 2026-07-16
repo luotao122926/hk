@@ -7,6 +7,11 @@
     "packages/*"
   ],
   "scripts": {
+    "dev": "npm run dev:local",
+    "dev:local": "node scripts/dev-all.mjs local",
+    "dev:dev": "node scripts/dev-all.mjs dev",
+    "dev:test": "node scripts/dev-all.mjs test",
+    "dev:prod": "node scripts/dev-all.mjs prod",
     "dev:platform": "npm run dev --workspace @hk/platform",
     "dev:auth": "npm run dev --workspace @hk/auth",
     "dev:demand": "npm run dev --workspace @hk/demand",
@@ -25,6 +30,7 @@
     "vue-router": "^4.6.4"
   },
   "devDependencies": {
+    "@types/node": "^26.1.1",
     "@vitejs/plugin-vue": "^5.2.4",
     "typescript": "^5.9.2",
     "vite": "^5.4.19"

@@ -1,0 +1,62 @@
+import { spawn } from 'node:child_process'
+import { existsSync } from 'node:fs'
+
+const mode = process.argv[2] || 'local'
+const isWindows = process.platform === 'win32'
+const npmCommand = isWindows ? 'npm.cmd' : 'npm'
+const viteBin = isWindows ? 'node_modules/.bin/vite.cmd' : 'node_modules/.bin/vite'
+const apps = [
+  ['platform', '@hk/platform'],
+  ['auth', '@hk/auth'],
+  ['demand', '@hk/demand'],
+  ['item', '@hk/item'],
+  ['job', '@hk/job'],
+  ['system', '@hk/system']
+]
+const modeArgs = mode === 'local' ? [] : ['--', '--mode', mode]
+
+if (!existsSync(viteBin)) {
+  console.error(`Missing Vite executable: ${viteBin}`)
+  console.error('Please run `npm install` in hk-ui-next before starting the dev servers.')
+  process.exit(1)
+}
+
+const children = apps.map(([name, workspace]) => {
+  const child = spawn(npmCommand, ['run', 'dev', '--workspace', workspace, ...modeArgs], {
+    cwd: process.cwd(),
+    env: process.env,
+    shell: isWindows,
+    stdio: ['inherit', 'pipe', 'pipe']
+  })
+
+  child.stdout.on('data', data => process.stdout.write(`[${name}] ${data}`))
+  child.stderr.on('data', data => process.stderr.write(`[${name}] ${data}`))
+  child.on('error', error => {
+    console.error(`[${name}] failed to start: ${error.message}`)
+  })
+  child.on('exit', code => {
+    if (code && code !== 0) {
+      console.error(`[${name}] exited with code ${code}`)
+    }
+  })
+
+  return child
+})
+
+function shutdown() {
+  for (const child of children) {
+    if (!child.killed) {
+      child.kill()
+    }
+  }
+}
+
+process.on('SIGINT', () => {
+  shutdown()
+  process.exit(0)
+})
+
+process.on('SIGTERM', () => {
+  shutdown()
+  process.exit(0)
+})
