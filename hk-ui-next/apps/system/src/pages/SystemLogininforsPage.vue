@@ -1,0 +1,230 @@
+<script setup lang="ts">
+import { onMounted } from 'vue'
+import { RouterLink } from 'vue-router'
+import { AppShell } from '@hk/ui'
+import { getService, runtimeEnv } from '@hk/config'
+import { exportCsv, type LogininforRow } from '@hk/core'
+import { useSystemLogininfors } from '../composables/useSystemLogininfors'
+
+const service = getService('system')
+const {
+  loading,
+  cleaning,
+  deleting,
+  unlocking,
+  errorMessage,
+  rows,
+  total,
+  query,
+  selectedIds,
+  selectedUserNames,
+  hasRows,
+  fetchLogininfors,
+  removeLogininfor,
+  cleanAllLogininfors,
+  unlockUser,
+  resetFilters
+} = useSystemLogininfors()
+
+async function handleSearch() {
+  query.pageNum = 1
+  await fetchLogininfors()
+}
+
+async function handleReset() {
+  resetFilters()
+  await fetchLogininfors()
+}
+
+async function handleDelete(infoId?: string | number) {
+  const targetId = infoId ?? selectedIds.value[0]
+  if (targetId === undefined) {
+    return
+  }
+  if (!window.confirm(`确认删除登录日志 ${targetId} 吗？`)) {
+    return
+  }
+  try {
+    await removeLogininfor(targetId)
+  } catch (error) {
+    console.error(error)
+  }
+}
+
+async function handleClean() {
+  if (!window.confirm('确认清空全部登录日志吗？')) {
+    return
+  }
+  try {
+    await cleanAllLogininfors()
+  } catch (error) {
+    console.error(error)
+  }
+}
+
+async function handleUnlock() {
+  const userName = selectedUserNames.value[0]
+  if (!userName) {
+    return
+  }
+  if (!window.confirm(`确认解锁用户 ${userName} 吗？`)) {
+    return
+  }
+  try {
+    await unlockUser(userName)
+  } catch (error) {
+    console.error(error)
+  }
+}
+
+function handleSelectionChange(event: Event, infoId: string | number, userName: string) {
+  const checked = (event.target as HTMLInputElement).checked
+  const nextIds = new Set(selectedIds.value)
+  const nextNames = new Set(selectedUserNames.value)
+  if (checked) {
+    nextIds.add(infoId)
+    nextNames.add(userName)
+  } else {
+    nextIds.delete(infoId)
+    nextNames.delete(userName)
+  }
+  selectedIds.value = Array.from(nextIds)
+  selectedUserNames.value = Array.from(nextNames)
+}
+
+function handleExport() {
+  exportCsv<LogininforRow>('system-login-logs.csv', [
+    { label: '访问编号', value: 'infoId' },
+    { label: '用户名', value: 'userName' },
+    { label: '登录地址', value: 'ipaddr' },
+    { label: '登录状态', value: (row) => (String(row.status ?? '1') === '0' ? '正常' : '失败') },
+    { label: '描述', value: 'msg' },
+    { label: '访问时间', value: 'accessTime' }
+  ], rows.value)
+}
+
+onMounted(fetchLogininfors)
+</script>
+
+<template>
+  <AppShell
+    :title="`${service.title} / 登录日志`"
+    description="登录日志已经迁移到新的 system 子应用，支持查询、时间筛选、删除、清空、用户解锁与当前结果导出。"
+    :accent="service.accent"
+    :env-label="runtimeEnv.appEnv"
+  >
+    <div class="login-page">
+      <section class="hk-panel">
+        <div class="login-toolbar">
+          <label class="login-field">
+            <span>登录地址</span>
+            <input v-model="query.ipaddr" type="text" placeholder="请输入登录地址" @keyup.enter="handleSearch" />
+          </label>
+          <label class="login-field">
+            <span>用户名称</span>
+            <input v-model="query.userName" type="text" placeholder="请输入用户名称" @keyup.enter="handleSearch" />
+          </label>
+          <label class="login-field">
+            <span>状态</span>
+            <select v-model="query.status">
+              <option value="">全部</option>
+              <option value="0">正常</option>
+              <option value="1">失败</option>
+            </select>
+          </label>
+          <label class="login-field">
+            <span>开始时间</span>
+            <input v-model="query.beginTime" type="datetime-local" />
+          </label>
+          <label class="login-field">
+            <span>结束时间</span>
+            <input v-model="query.endTime" type="datetime-local" />
+          </label>
+          <div class="login-actions">
+            <button class="login-btn" :disabled="loading" @click="handleSearch">{{ loading ? '查询中...' : '查询' }}</button>
+            <button class="login-btn login-btn--plain" @click="handleReset">重置</button>
+            <button class="login-btn login-btn--warning" :disabled="!rows.length" @click="handleExport">导出表格</button>
+            <button class="login-btn login-btn--danger" :disabled="deleting || !selectedIds.length" @click="handleDelete()">
+              {{ deleting ? '删除中...' : '删除选中' }}
+            </button>
+            <button class="login-btn login-btn--danger" :disabled="cleaning" @click="handleClean">
+              {{ cleaning ? '清空中...' : '清空日志' }}
+            </button>
+            <button class="login-btn login-btn--soft" :disabled="unlocking || selectedUserNames.length !== 1" @click="handleUnlock">
+              {{ unlocking ? '解锁中...' : '解锁用户' }}
+            </button>
+            <RouterLink class="login-btn login-btn--plain" to="/workspace">返回工作台</RouterLink>
+          </div>
+        </div>
+      </section>
+      <section class="hk-panel">
+        <div class="login-summary">
+          <div>
+            <p class="hk-eyebrow">登录日志总数</p>
+            <h2 class="hk-card-title">{{ total }}</h2>
+          </div>
+          <p class="hk-card-desc">这一页主要服务于登录异常排查和账号解锁，先把旧系统最常用的运维动作完整迁移过来。</p>
+        </div>
+        <p v-if="errorMessage" class="login-error">{{ errorMessage }}</p>
+        <div v-if="hasRows" class="login-table-wrap">
+          <table class="login-table">
+            <thead>
+              <tr>
+                <th></th>
+                <th>访问编号</th>
+                <th>用户名称</th>
+                <th>地址</th>
+                <th>登录状态</th>
+                <th>描述</th>
+                <th>访问时间</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="row in rows" :key="row.infoId">
+                <td><input type="checkbox" :checked="selectedIds.includes(row.infoId || '')" @change="handleSelectionChange($event, row.infoId || '', row.userName || '')" /></td>
+                <td>{{ row.infoId }}</td>
+                <td>{{ row.userName || '-' }}</td>
+                <td>{{ row.ipaddr || '-' }}</td>
+                <td>
+                  <span class="login-status" :class="String(row.status ?? '1') === '0' ? 'is-active' : 'is-inactive'">
+                    {{ String(row.status ?? '1') === '0' ? '正常' : '失败' }}
+                  </span>
+                </td>
+                <td>{{ row.msg || '-' }}</td>
+                <td>{{ row.accessTime || '-' }}</td>
+                <td><button class="login-link login-link--danger" @click="handleDelete(row.infoId || '')">删除</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div v-else-if="!loading" class="login-empty">暂无登录日志</div>
+      </section>
+    </div>
+  </AppShell>
+</template>
+
+<style scoped>
+.login-page { display: grid; gap: 20px; }
+.login-toolbar { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; }
+.login-field { display: grid; gap: 8px; }
+.login-field span { font-size: 13px; font-weight: 700; color: #334155; }
+.login-field input, .login-field select { width: 100%; border: 1px solid rgba(148, 163, 184, 0.35); border-radius: 14px; padding: 12px 14px; font-size: 14px; background: white; }
+.login-actions { display: flex; align-items: end; gap: 12px; flex-wrap: wrap; }
+.login-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px; border: none; border-radius: 14px; background: #16a34a; color: white; font-weight: 700; cursor: pointer; text-decoration: none; }
+.login-btn--plain { background: #e2e8f0; color: #0f172a; }
+.login-btn--danger { background: #dc2626; }
+.login-btn--soft { background: #0f766e; }
+.login-btn--warning { background: #d97706; }
+.login-summary { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+.login-error { margin: 0 0 16px; border-radius: 14px; background: #fef2f2; color: #b91c1c; padding: 12px 14px; }
+.login-table-wrap { overflow-x: auto; }
+.login-table { width: 100%; border-collapse: collapse; }
+.login-table th, .login-table td { padding: 14px 12px; border-bottom: 1px solid rgba(148, 163, 184, 0.2); text-align: left; font-size: 14px; }
+.login-table th { color: #475569; font-weight: 700; }
+.login-status { display: inline-flex; align-items: center; border-radius: 999px; padding: 6px 10px; font-size: 12px; font-weight: 700; }
+.login-status.is-active { background: #dcfce7; color: #166534; }
+.login-status.is-inactive { background: #fee2e2; color: #991b1b; }
+.login-link { border: none; background: transparent; color: #dc2626; font-weight: 700; cursor: pointer; padding: 0; }
+.login-empty { padding: 32px 0 12px; color: #64748b; text-align: center; }
+</style>

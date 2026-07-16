@@ -1,0 +1,263 @@
+<script setup lang="ts">
+import { onMounted } from 'vue'
+import { RouterLink } from 'vue-router'
+import { AppShell } from '@hk/ui'
+import { getService, runtimeEnv } from '@hk/config'
+import { exportCsv, type OperlogRow } from '@hk/core'
+import SystemOperlogDetailDialog from '../components/SystemOperlogDetailDialog.vue'
+import { useSystemOperlogs } from '../composables/useSystemOperlogs'
+
+const service = getService('system')
+const {
+  loading,
+  cleaning,
+  deleting,
+  errorMessage,
+  rows,
+  total,
+  query,
+  selectedIds,
+  hasRows,
+  detailOpen,
+  detailModel,
+  fetchOperlogs,
+  openDetail,
+  removeOperlog,
+  cleanAllOperlogs,
+  closeDetail,
+  resetFilters
+} = useSystemOperlogs()
+
+function businessTypeLabel(value?: string | number) {
+  const map: Record<string, string> = {
+    '0': '其它',
+    '1': '新增',
+    '2': '修改',
+    '3': '删除',
+    '4': '授权',
+    '5': '导出',
+    '6': '导入',
+    '7': '强退',
+    '8': '生成代码',
+    '9': '清空数据'
+  }
+  return map[String(value ?? '')] || String(value ?? '-')
+}
+
+async function handleSearch() {
+  query.pageNum = 1
+  await fetchOperlogs()
+}
+
+async function handleReset() {
+  resetFilters()
+  await fetchOperlogs()
+}
+
+async function handleDelete(operId?: string | number) {
+  const targetId = operId ?? selectedIds.value[0]
+  if (targetId === undefined) {
+    return
+  }
+  if (!window.confirm(`确认删除操作日志 ${targetId} 吗？`)) {
+    return
+  }
+  try {
+    await removeOperlog(targetId)
+  } catch (error) {
+    console.error(error)
+  }
+}
+
+async function handleClean() {
+  if (!window.confirm('确认清空全部操作日志吗？')) {
+    return
+  }
+  try {
+    await cleanAllOperlogs()
+  } catch (error) {
+    console.error(error)
+  }
+}
+
+function handleSelectionChange(event: Event, operId: string | number) {
+  const checked = (event.target as HTMLInputElement).checked
+  const next = new Set(selectedIds.value)
+  if (checked) {
+    next.add(operId)
+  } else {
+    next.delete(operId)
+  }
+  selectedIds.value = Array.from(next)
+}
+
+function handleExport() {
+  exportCsv<OperlogRow>('system-operlogs.csv', [
+    { label: '日志编号', value: 'operId' },
+    { label: '系统模块', value: 'title' },
+    { label: '业务类型', value: (row) => businessTypeLabel(row.businessType) },
+    { label: '请求方式', value: 'requestMethod' },
+    { label: '操作人员', value: 'operName' },
+    { label: '部门名称', value: 'deptName' },
+    { label: '操作地址', value: 'operIp' },
+    { label: '归属地', value: 'operLocation' },
+    { label: '状态', value: (row) => (String(row.status ?? '1') === '0' ? '正常' : '异常') },
+    { label: '操作时间', value: 'operTime' },
+    { label: '耗时(ms)', value: 'costTime' }
+  ], rows.value)
+}
+
+onMounted(fetchOperlogs)
+</script>
+
+<template>
+  <AppShell
+    :title="`${service.title} / 操作日志`"
+    description="操作日志已经迁移到新的 system 子应用，当前支持查询、时间筛选、详情查看、删除、清空与表格导出。"
+    :accent="service.accent"
+    :env-label="runtimeEnv.appEnv"
+  >
+    <div class="log-page">
+      <section class="hk-panel">
+        <div class="log-toolbar">
+          <label class="log-field">
+            <span>操作地址</span>
+            <input v-model="query.operIp" type="text" placeholder="请输入操作地址" @keyup.enter="handleSearch" />
+          </label>
+          <label class="log-field">
+            <span>系统模块</span>
+            <input v-model="query.title" type="text" placeholder="请输入系统模块" @keyup.enter="handleSearch" />
+          </label>
+          <label class="log-field">
+            <span>操作人员</span>
+            <input v-model="query.operName" type="text" placeholder="请输入操作人员" @keyup.enter="handleSearch" />
+          </label>
+          <label class="log-field">
+            <span>业务类型</span>
+            <select v-model="query.businessType">
+              <option value="">全部</option>
+              <option value="1">新增</option>
+              <option value="2">修改</option>
+              <option value="3">删除</option>
+              <option value="4">授权</option>
+              <option value="5">导出</option>
+              <option value="6">导入</option>
+              <option value="7">强退</option>
+              <option value="8">生成代码</option>
+              <option value="9">清空数据</option>
+            </select>
+          </label>
+          <label class="log-field">
+            <span>状态</span>
+            <select v-model="query.status">
+              <option value="">全部</option>
+              <option value="0">正常</option>
+              <option value="1">异常</option>
+            </select>
+          </label>
+          <label class="log-field">
+            <span>开始时间</span>
+            <input v-model="query.beginTime" type="datetime-local" />
+          </label>
+          <label class="log-field">
+            <span>结束时间</span>
+            <input v-model="query.endTime" type="datetime-local" />
+          </label>
+          <div class="log-actions">
+            <button class="log-btn" :disabled="loading" @click="handleSearch">{{ loading ? '查询中...' : '查询' }}</button>
+            <button class="log-btn log-btn--plain" @click="handleReset">重置</button>
+            <button class="log-btn log-btn--warning" :disabled="!rows.length" @click="handleExport">导出表格</button>
+            <button class="log-btn log-btn--danger" :disabled="deleting || !selectedIds.length" @click="handleDelete()">
+              {{ deleting ? '删除中...' : '删除选中' }}
+            </button>
+            <button class="log-btn log-btn--danger" :disabled="cleaning" @click="handleClean">
+              {{ cleaning ? '清空中...' : '清空日志' }}
+            </button>
+            <RouterLink class="log-btn log-btn--plain" to="/workspace">返回工作台</RouterLink>
+          </div>
+        </div>
+      </section>
+      <section class="hk-panel">
+        <div class="log-summary">
+          <div>
+            <p class="hk-eyebrow">日志总数</p>
+            <h2 class="hk-card-title">{{ total }}</h2>
+          </div>
+          <p class="hk-card-desc">保留旧系统的运维排查入口，详情面板里可以继续查看请求参数、响应结果和异常信息。</p>
+        </div>
+        <p v-if="errorMessage" class="log-error">{{ errorMessage }}</p>
+        <div v-if="hasRows" class="log-table-wrap">
+          <table class="log-table">
+            <thead>
+              <tr>
+                <th></th>
+                <th>日志编号</th>
+                <th>系统模块</th>
+                <th>业务类型</th>
+                <th>请求方式</th>
+                <th>操作人员</th>
+                <th>地址</th>
+                <th>状态</th>
+                <th>操作时间</th>
+                <th>耗时</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="row in rows" :key="row.operId">
+                <td><input type="checkbox" :checked="selectedIds.includes(row.operId || '')" @change="handleSelectionChange($event, row.operId || '')" /></td>
+                <td>{{ row.operId }}</td>
+                <td>{{ row.title || '-' }}</td>
+                <td>{{ businessTypeLabel(row.businessType) }}</td>
+                <td>{{ row.requestMethod || '-' }}</td>
+                <td>{{ row.operName || '-' }}</td>
+                <td>{{ row.operIp || '-' }}</td>
+                <td>
+                  <span class="log-status" :class="String(row.status ?? '1') === '0' ? 'is-active' : 'is-inactive'">
+                    {{ String(row.status ?? '1') === '0' ? '正常' : '异常' }}
+                  </span>
+                </td>
+                <td>{{ row.operTime || '-' }}</td>
+                <td>{{ row.costTime ?? 0 }} ms</td>
+                <td>
+                  <div class="log-row-actions">
+                    <button class="log-link" @click="openDetail(row)">详情</button>
+                    <button class="log-link log-link--danger" @click="handleDelete(row.operId || '')">删除</button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div v-else-if="!loading" class="log-empty">暂无操作日志</div>
+      </section>
+    </div>
+    <SystemOperlogDetailDialog :open="detailOpen" :model-value="detailModel" @close="closeDetail" />
+  </AppShell>
+</template>
+
+<style scoped>
+.log-page { display: grid; gap: 20px; }
+.log-toolbar { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; }
+.log-field { display: grid; gap: 8px; }
+.log-field span { font-size: 13px; font-weight: 700; color: #334155; }
+.log-field input, .log-field select { width: 100%; border: 1px solid rgba(148, 163, 184, 0.35); border-radius: 14px; padding: 12px 14px; font-size: 14px; background: white; }
+.log-actions { display: flex; align-items: end; gap: 12px; flex-wrap: wrap; }
+.log-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px; border: none; border-radius: 14px; background: #16a34a; color: white; font-weight: 700; cursor: pointer; text-decoration: none; }
+.log-btn--plain { background: #e2e8f0; color: #0f172a; }
+.log-btn--danger { background: #dc2626; }
+.log-btn--warning { background: #d97706; }
+.log-summary { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+.log-error { margin: 0 0 16px; border-radius: 14px; background: #fef2f2; color: #b91c1c; padding: 12px 14px; }
+.log-table-wrap { overflow-x: auto; }
+.log-table { width: 100%; border-collapse: collapse; }
+.log-table th, .log-table td { padding: 14px 12px; border-bottom: 1px solid rgba(148, 163, 184, 0.2); text-align: left; font-size: 14px; }
+.log-table th { color: #475569; font-weight: 700; }
+.log-status { display: inline-flex; align-items: center; border-radius: 999px; padding: 6px 10px; font-size: 12px; font-weight: 700; }
+.log-status.is-active { background: #dcfce7; color: #166534; }
+.log-status.is-inactive { background: #fee2e2; color: #991b1b; }
+.log-row-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+.log-link { border: none; background: transparent; color: #0f766e; font-weight: 700; cursor: pointer; padding: 0; }
+.log-link--danger { color: #dc2626; }
+.log-empty { padding: 32px 0 12px; color: #64748b; text-align: center; }
+</style>

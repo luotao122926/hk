@@ -1,0 +1,206 @@
+pipeline {
+    agent any
+
+    tools {
+        nodejs 'nodejs'
+    }
+
+    options {
+        timestamps()
+        disableConcurrentBuilds()
+    }
+
+    parameters {
+        string(name: 'GIT_URL', defaultValue: 'http://192.168.164.69:3000/luogu/hk.git', description: 'Git 仓库地址')
+        string(name: 'GIT_BRANCH', defaultValue: 'master', description: 'Git 分支')
+        string(name: 'PROJECT_DIR', defaultValue: 'hk-ui-next', description: '前端工作区目录；如果仓库根目录就是 hk-ui-next，则填 .')
+        choice(name: 'PROJECT_NAME', choices: ['shell', 'auth', 'system', 'demand', 'item', 'job'], description: '需要构建和发布的前端子应用')
+        choice(name: 'APP_ENV', choices: ['local', 'dev', 'test', 'prod'], description: 'Vite 构建环境，对应 .env.local/.env.dev/.env.test/.env.prod')
+        string(name: 'INSTALL_CMD', defaultValue: 'npm ci', description: '依赖安装命令，在 PROJECT_DIR 下执行')
+        string(name: 'DEPLOY_BASE_DIR', defaultValue: '/data/nginx/ui/hk', description: 'Nginx 静态文件发布根目录，最终目录会追加 PROJECT_NAME')
+        string(name: 'DEPLOY_DIR_OVERRIDE', defaultValue: '', description: '自定义发布目录；为空时使用 DEPLOY_BASE_DIR/PROJECT_NAME')
+        booleanParam(name: 'CLEAN_DEPLOY_DIR', defaultValue: true, description: '部署前是否清空发布目录')
+        booleanParam(name: 'SKIP_INSTALL', defaultValue: false, description: '是否跳过依赖安装')
+    }
+
+    environment {
+        DIST_DIR = 'dist'
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                git branch: "${params.GIT_BRANCH}",
+                    url: "${params.GIT_URL}"
+            }
+        }
+
+        stage('Resolve Project') {
+            steps {
+                script {
+                    def supportedProjects = ['shell', 'auth', 'system', 'demand', 'item', 'job']
+                    if (!supportedProjects.contains(params.PROJECT_NAME)) {
+                        error "Unsupported PROJECT_NAME: ${params.PROJECT_NAME}"
+                    }
+
+                    env.WORKSPACE_DIR = params.PROJECT_DIR
+                    env.APP_DIR = "${params.PROJECT_DIR}/apps/${params.PROJECT_NAME}"
+                    env.BUILD_CMD = params.APP_ENV == 'local'
+                        ? "npm run build --workspace @hk/${params.PROJECT_NAME}"
+                        : "npm run build --workspace @hk/${params.PROJECT_NAME} -- --mode ${params.APP_ENV}"
+                    env.DIST_PATH = "${env.APP_DIR}/${env.DIST_DIR}"
+                    env.DEPLOY_TARGET = params.DEPLOY_DIR_OVERRIDE?.trim()
+                        ? params.DEPLOY_DIR_OVERRIDE.trim()
+                        : "${params.DEPLOY_BASE_DIR}/${params.PROJECT_NAME}"
+                }
+
+                sh '''
+                    set -e
+
+                    echo "Resolved frontend project:"
+                    echo "  PROJECT_NAME = ${PROJECT_NAME}"
+                    echo "  APP_ENV      = ${APP_ENV}"
+                    echo "  WORKSPACE    = ${WORKSPACE_DIR}"
+                    echo "  APP_DIR      = ${APP_DIR}"
+                    echo "  DIST_PATH    = ${DIST_PATH}"
+                    echo "  DEPLOY_DIR   = ${DEPLOY_TARGET}"
+
+                    if [ ! -d "${WORKSPACE_DIR}" ]; then
+                      echo "ERROR: frontend workspace directory not found: ${WORKSPACE_DIR}"
+                      find . -maxdepth 2 -type d | sort
+                      exit 1
+                    fi
+
+                    if [ ! -d "${APP_DIR}" ]; then
+                      echo "ERROR: frontend app directory not found: ${APP_DIR}"
+                      find "${WORKSPACE_DIR}/apps" -maxdepth 1 -type d | sort || true
+                      exit 1
+                    fi
+                '''
+            }
+        }
+
+        stage('Show Environment') {
+            steps {
+                dir("${env.WORKSPACE_DIR}") {
+                    sh '''
+                        set -e
+
+                        echo "Node version:"
+                        node -v || true
+
+                        echo "NPM version:"
+                        npm -v || true
+
+                        echo "Current frontend workspace:"
+                        pwd
+
+                        echo "Root package:"
+                        ls -lah
+
+                        echo "Target app package:"
+                        ls -lah "apps/${PROJECT_NAME}"
+                    '''
+                }
+            }
+        }
+
+        stage('Install Dependencies') {
+            when {
+                expression { return !params.SKIP_INSTALL }
+            }
+            steps {
+                dir("${env.WORKSPACE_DIR}") {
+                    sh """
+                        set -e
+                        echo "Installing dependencies..."
+                        ${params.INSTALL_CMD}
+                    """
+                }
+            }
+        }
+
+        stage('Build Frontend') {
+            steps {
+                dir("${env.WORKSPACE_DIR}") {
+                    sh '''
+                        set -e
+                        echo "Building ${PROJECT_NAME} for ${APP_ENV}..."
+                        ${BUILD_CMD}
+                    '''
+                }
+            }
+        }
+
+        stage('Verify Build Output') {
+            steps {
+                sh '''
+                    set -e
+
+                    if [ ! -d "${DIST_PATH}" ]; then
+                      echo "ERROR: build output directory not found: ${DIST_PATH}"
+                      echo "Available directories under ${APP_DIR}:"
+                      find "${APP_DIR}" -maxdepth 2 -type d | sort
+                      exit 1
+                    fi
+
+                    if [ ! -f "${DIST_PATH}/index.html" ]; then
+                      echo "ERROR: index.html not found in ${DIST_PATH}"
+                      exit 1
+                    fi
+
+                    echo "Build output exists: ${DIST_PATH}"
+                    ls -lah "${DIST_PATH}"
+                '''
+            }
+        }
+
+        stage('Deploy To Nginx Directory') {
+            steps {
+                sh '''
+                    set -e
+
+                    mkdir -p "${DEPLOY_TARGET}"
+
+                    if [ "${CLEAN_DEPLOY_DIR}" = "true" ]; then
+                      echo "Cleaning deploy directory: ${DEPLOY_TARGET}"
+                      rm -rf "${DEPLOY_TARGET:?}"/*
+                    fi
+
+                    echo "Copying files from ${DIST_PATH} to ${DEPLOY_TARGET}"
+                    cp -r "${DIST_PATH}"/* "${DEPLOY_TARGET}"/
+
+                    echo "Deploy finished."
+                    ls -lah "${DEPLOY_TARGET}"
+                '''
+            }
+        }
+
+        stage('Verify Nginx Files') {
+            steps {
+                sh '''
+                    set -e
+
+                    if [ ! -f "${DEPLOY_TARGET}/index.html" ]; then
+                      echo "ERROR: index.html not found in ${DEPLOY_TARGET}"
+                      exit 1
+                    fi
+
+                    echo "${PROJECT_NAME} frontend files are ready for Nginx: ${DEPLOY_TARGET}"
+                '''
+            }
+        }
+    }
+
+    post {
+        success {
+            echo "Frontend deployment succeeded: ${env.DEPLOY_TARGET}"
+        }
+        failure {
+            echo "Frontend deployment failed. Check checkout, project parameters, npm install, build output, or deploy directory permissions."
+        }
+        always {
+            echo "Build target: ${params.PROJECT_NAME}, env: ${params.APP_ENV}"
+        }
+    }
+}
