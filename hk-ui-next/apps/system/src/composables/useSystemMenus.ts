@@ -80,19 +80,30 @@ export function useSystemMenus() {
   const parentOptions = ref<MenuOption[]>([{ value: 0, label: '顶级菜单' }])
 
   const query = reactive({
+    pageNum: 1,
+    pageSize: 10,
     menuName: '',
     status: ''
   })
 
-  const viewRows = computed(() => flattenRows(rows.value))
-  const hasRows = computed(() => rows.value.length > 0)
+  const allViewRows = computed(() => flattenRows(rows.value))
+  const total = computed(() => allViewRows.value.length)
+  const viewRows = computed(() => {
+    const start = (query.pageNum - 1) * query.pageSize
+    return allViewRows.value.slice(start, start + query.pageSize)
+  })
+  const hasRows = computed(() => total.value > 0)
 
   async function fetchMenus() {
     loading.value = true
     errorMessage.value = ''
     try {
-      const response = await listMenus(query)
+      const response = await listMenus({
+        menuName: query.menuName,
+        status: query.status
+      })
       rows.value = response.data || []
+      query.pageNum = Math.min(query.pageNum, Math.max(1, Math.ceil(total.value / query.pageSize)))
     } catch (error) {
       errorMessage.value = error instanceof Error ? error.message : '获取菜单列表失败'
     } finally {
@@ -184,6 +195,7 @@ export function useSystemMenus() {
   }
 
   function resetFilters() {
+    query.pageNum = 1
     query.menuName = ''
     query.status = ''
   }
@@ -194,6 +206,7 @@ export function useSystemMenus() {
     sortSaving,
     errorMessage,
     query,
+    total,
     viewRows,
     hasRows,
     formOpen,

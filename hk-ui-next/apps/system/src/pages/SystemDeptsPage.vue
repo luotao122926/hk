@@ -4,6 +4,7 @@ import { AppShell } from '@hk/ui'
 import { getService, runtimeEnv } from '@hk/config'
 import SystemMoreActions from '../components/SystemMoreActions.vue'
 import SystemDeptFormDialog from '../components/SystemDeptFormDialog.vue'
+import SystemPagination from '../components/SystemPagination.vue'
 import { useSystemDepts } from '../composables/useSystemDepts'
 
 const service = getService('system')
@@ -13,6 +14,7 @@ const {
   sortSaving,
   errorMessage,
   query,
+  total,
   viewRows,
   hasRows,
   formOpen,
@@ -30,6 +32,7 @@ const {
 } = useSystemDepts()
 
 async function handleSearch() {
+  query.pageNum = 1
   await fetchDepts()
 }
 
@@ -100,7 +103,7 @@ onMounted(fetchDepts)
         <div class="dept-summary">
           <div>
             <p class="hk-eyebrow">部门树</p>
-            <h2 class="hk-card-title">{{ viewRows.length }}</h2>
+            <h2 class="hk-card-title">{{ total }}</h2>
           </div>
           <p class="hk-card-desc">当前采用全展开树视图，方便先把 system 的基础组织结构完整迁移过来。</p>
         </div>
@@ -154,6 +157,11 @@ onMounted(fetchDepts)
         </div>
 
         <div v-else-if="!loading" class="dept-empty">暂无部门数据</div>
+        <SystemPagination
+          v-model:page-num="query.pageNum"
+          v-model:page-size="query.pageSize"
+          :total="total"
+        />
       </section>
     </div>
 
@@ -184,7 +192,7 @@ onMounted(fetchDepts)
 .dept-btn:disabled { opacity: 0.65; cursor: not-allowed; }
 .dept-summary { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
 .dept-error { margin: 0 0 16px; border-radius: 14px; background: #fef2f2; color: #b91c1c; padding: 12px 14px; }
-.dept-table-wrap { overflow-x: auto; }
+.dept-table-wrap { overflow: visible; }
 .dept-table { width: 100%; border-collapse: collapse; }
 .dept-table th, .dept-table td { padding: 14px 12px; border-bottom: 1px solid rgba(148, 163, 184, 0.2); text-align: left; font-size: 14px; }
 .dept-table th { color: #475569; font-weight: 700; }
@@ -193,7 +201,7 @@ onMounted(fetchDepts)
 .dept-status { display: inline-flex; align-items: center; border-radius: 999px; padding: 6px 10px; font-size: 12px; font-weight: 700; }
 .dept-status.is-active { background: #dcfce7; color: #166534; }
 .dept-status.is-inactive { background: #fee2e2; color: #991b1b; }
-.dept-row-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+.dept-row-actions { display: flex; gap: 8px; flex-wrap: nowrap; }
 .dept-link { border: none; background: transparent; color: #0f766e; font-weight: 700; cursor: pointer; padding: 0; }
 .dept-link--danger { color: #dc2626; }
 .dept-empty { padding: 32px 0 12px; color: #64748b; text-align: center; }

@@ -4,6 +4,7 @@ import { AppShell } from '@hk/ui'
 import { getService, runtimeEnv } from '@hk/config'
 import SystemMoreActions from '../components/SystemMoreActions.vue'
 import SystemMenuFormDialog from '../components/SystemMenuFormDialog.vue'
+import SystemPagination from '../components/SystemPagination.vue'
 import { useSystemMenus } from '../composables/useSystemMenus'
 
 const service = getService('system')
@@ -13,6 +14,7 @@ const {
   sortSaving,
   errorMessage,
   query,
+  total,
   viewRows,
   hasRows,
   formOpen,
@@ -37,6 +39,7 @@ function menuTypeLabel(type?: string) {
 }
 
 async function handleSearch() {
+  query.pageNum = 1
   await fetchMenus()
 }
 
@@ -107,7 +110,7 @@ onMounted(fetchMenus)
         <div class="menu-summary">
           <div>
             <p class="hk-eyebrow">菜单树</p>
-            <h2 class="hk-card-title">{{ viewRows.length }}</h2>
+            <h2 class="hk-card-title">{{ total }}</h2>
           </div>
           <p class="hk-card-desc">这一页先把旧系统菜单主能力迁入，后面可以继续增强图标选择、路由校验和更细的交互反馈。</p>
         </div>
@@ -160,6 +163,11 @@ onMounted(fetchMenus)
         </div>
 
         <div v-else-if="!loading" class="menu-empty">暂无菜单数据</div>
+        <SystemPagination
+          v-model:page-num="query.pageNum"
+          v-model:page-size="query.pageSize"
+          :total="total"
+        />
       </section>
     </div>
 
@@ -188,7 +196,7 @@ onMounted(fetchMenus)
 .menu-btn--create { background: #2563eb; }
 .menu-summary { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
 .menu-error { margin: 0 0 16px; border-radius: 14px; background: #fef2f2; color: #b91c1c; padding: 12px 14px; }
-.menu-table-wrap { overflow-x: auto; }
+.menu-table-wrap { overflow: visible; }
 .menu-table { width: 100%; border-collapse: collapse; }
 .menu-table th, .menu-table td { padding: 14px 12px; border-bottom: 1px solid rgba(148, 163, 184, 0.2); text-align: left; font-size: 14px; vertical-align: middle; }
 .menu-table th { color: #475569; font-weight: 700; }
@@ -197,7 +205,7 @@ onMounted(fetchMenus)
 .menu-status { display: inline-flex; align-items: center; border-radius: 999px; padding: 6px 10px; font-size: 12px; font-weight: 700; }
 .menu-status.is-active { background: #dcfce7; color: #166534; }
 .menu-status.is-inactive { background: #fee2e2; color: #991b1b; }
-.menu-row-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+.menu-row-actions { display: flex; gap: 8px; flex-wrap: nowrap; }
 .menu-link { border: none; background: transparent; color: #0f766e; font-weight: 700; cursor: pointer; padding: 0; }
 .menu-link--danger { color: #dc2626; }
 .menu-empty { padding: 32px 0 12px; color: #64748b; text-align: center; }

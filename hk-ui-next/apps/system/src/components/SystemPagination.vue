@@ -45,7 +45,7 @@ function updatePageSize(event: Event) {
 </script>
 
 <template>
-  <div v-if="total > 0" class="system-pagination">
+  <div class="system-pagination">
     <div class="system-pagination__summary">
       第 {{ pageStart }}-{{ pageEnd }} 条 / 共 {{ total }} 条
     </div>
@@ -64,7 +64,7 @@ function updatePageSize(event: Event) {
 
 <style scoped>
 .system-pagination {
-  margin-top: 16px;
+  margin-top: auto;
   padding-top: 14px;
   display: flex;
   align-items: center;

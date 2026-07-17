@@ -224,7 +224,7 @@ onMounted(fetchLogininfors)
 .login-btn--warning { background: #d97706; }
 .login-summary { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
 .login-error { margin: 0 0 16px; border-radius: 14px; background: #fef2f2; color: #b91c1c; padding: 12px 14px; }
-.login-table-wrap { overflow-x: auto; }
+.login-table-wrap { overflow: visible; }
 .login-table { width: 100%; border-collapse: collapse; }
 .login-table th, .login-table td { padding: 14px 12px; border-bottom: 1px solid rgba(148, 163, 184, 0.2); text-align: left; font-size: 14px; }
 .login-table th { color: #475569; font-weight: 700; }

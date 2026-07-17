@@ -170,14 +170,14 @@ onMounted(fetchPosts)
 .post-btn:disabled { opacity: 0.65; cursor: not-allowed; }
 .post-summary { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
 .post-error { margin: 0 0 16px; border-radius: 14px; background: #fef2f2; color: #b91c1c; padding: 12px 14px; }
-.post-table-wrap { overflow-x: auto; }
+.post-table-wrap { overflow: visible; }
 .post-table { width: 100%; border-collapse: collapse; }
 .post-table th, .post-table td { padding: 14px 12px; border-bottom: 1px solid rgba(148, 163, 184, 0.2); text-align: left; font-size: 14px; }
 .post-table th { color: #475569; font-weight: 700; }
 .post-status { display: inline-flex; align-items: center; border-radius: 999px; padding: 6px 10px; font-size: 12px; font-weight: 700; }
 .post-status.is-active { background: #dcfce7; color: #166534; }
 .post-status.is-inactive { background: #fee2e2; color: #991b1b; }
-.post-row-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+.post-row-actions { display: flex; gap: 8px; flex-wrap: nowrap; }
 .post-link { border: none; background: transparent; color: #0f766e; font-weight: 700; cursor: pointer; padding: 0; }
 .post-link--danger { color: #dc2626; }
 .post-empty { padding: 32px 0 12px; color: #64748b; text-align: center; }

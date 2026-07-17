@@ -86,6 +86,49 @@
   color: #0f172a;
 }
 
+.system-content .hk-panel:has(> .system-pagination) {
+  min-height: clamp(360px, calc(100vh - 350px), 680px);
+  display: flex;
+  flex-direction: column;
+}
+
+.system-content :is([class$="-table-wrap"], .table-wrap) {
+  width: 100%;
+  overflow: visible !important;
+}
+
+.system-content table {
+  width: 100%;
+  table-layout: fixed;
+}
+
+.system-content th,
+.system-content td {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.system-content th:last-child,
+.system-content td:last-child {
+  width: 220px;
+  white-space: nowrap;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+.system-content :is([class$="-row-actions"], .row-actions) {
+  display: flex !important;
+  align-items: center;
+  gap: 8px !important;
+  flex-wrap: nowrap !important;
+  white-space: nowrap;
+}
+
+.system-content .system-pagination {
+  margin-top: auto;
+}
+
 @media (max-width: 760px) {
   .system-content :is([class$="-toolbar"], .filters) > :is([class$="-field"], .filters-field),
   .system-content :is([class$="-toolbar"], .filters) > .system-date-range-field {
@@ -96,5 +139,20 @@
   .system-content :is([class$="-toolbar"], .filters) > :is([class$="-actions"], .filters-actions) {
     flex-basis: 100%;
     justify-content: flex-end;
+  }
+
+  .system-content .hk-panel:has(> .system-pagination) {
+    min-height: 440px;
+  }
+
+  .system-content th,
+  .system-content td {
+    padding-inline: 6px !important;
+    font-size: 12px !important;
+  }
+
+  .system-content th:last-child,
+  .system-content td:last-child {
+    width: 180px;
   }
 }

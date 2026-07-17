@@ -323,7 +323,7 @@ onMounted(fetchAll)
 .role-btn--create { background: #2563eb; }
 .role-btn:disabled { opacity: 0.65; cursor: not-allowed; }
 .role-error { margin: 0; border-radius: 14px; background: #fef2f2; color: #b91c1c; padding: 12px 14px; }
-.table-wrap { overflow-x: auto; }
+.table-wrap { overflow: visible; }
 .role-table { width: 100%; border-collapse: collapse; }
 .role-table th, .role-table td { padding: 14px 12px; border-bottom: 1px solid rgba(148, 163, 184, 0.2); text-align: left; font-size: 14px; }
 .role-table th { color: #475569; font-weight: 700; }

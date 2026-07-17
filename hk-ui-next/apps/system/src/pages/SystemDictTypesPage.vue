@@ -203,14 +203,14 @@ onMounted(fetchDictTypes)
 .dict-btn:disabled { opacity: 0.65; cursor: not-allowed; }
 .dict-summary { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
 .dict-error { margin: 0 0 16px; border-radius: 14px; background: #fef2f2; color: #b91c1c; padding: 12px 14px; }
-.dict-table-wrap { overflow-x: auto; }
+.dict-table-wrap { overflow: visible; }
 .dict-table { width: 100%; border-collapse: collapse; }
 .dict-table th, .dict-table td { padding: 14px 12px; border-bottom: 1px solid rgba(148, 163, 184, 0.2); text-align: left; font-size: 14px; }
 .dict-table th { color: #475569; font-weight: 700; }
 .dict-status { display: inline-flex; align-items: center; border-radius: 999px; padding: 6px 10px; font-size: 12px; font-weight: 700; }
 .dict-status.is-active { background: #dcfce7; color: #166534; }
 .dict-status.is-inactive { background: #fee2e2; color: #991b1b; }
-.dict-row-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+.dict-row-actions { display: flex; gap: 8px; flex-wrap: nowrap; }
 .dict-link { border: none; background: transparent; color: #0f766e; font-weight: 700; cursor: pointer; padding: 0; text-decoration: none; }
 .dict-link--danger { color: #dc2626; }
 .dict-empty { padding: 32px 0 12px; color: #64748b; text-align: center; }

@@ -211,14 +211,14 @@ onMounted(fetchRoles)
 .roles-btn:disabled { opacity: 0.65; cursor: not-allowed; }
 .roles-summary { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
 .roles-error { margin: 0 0 16px; border-radius: 14px; background: #fef2f2; color: #b91c1c; padding: 12px 14px; }
-.roles-table-wrap { overflow-x: auto; }
+.roles-table-wrap { overflow: visible; }
 .roles-table { width: 100%; border-collapse: collapse; }
 .roles-table th, .roles-table td { padding: 14px 12px; border-bottom: 1px solid rgba(148, 163, 184, 0.2); text-align: left; font-size: 14px; }
 .roles-table th { color: #475569; font-weight: 700; }
 .roles-status { display: inline-flex; align-items: center; border-radius: 999px; padding: 6px 10px; font-size: 12px; font-weight: 700; }
 .roles-status.is-active { background: #dcfce7; color: #166534; }
 .roles-status.is-inactive { background: #fee2e2; color: #991b1b; }
-.roles-row-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+.roles-row-actions { display: flex; gap: 8px; flex-wrap: nowrap; }
 .roles-link { border: none; background: transparent; color: #0f766e; font-weight: 700; cursor: pointer; padding: 0; text-decoration: none; }
 .roles-link--danger { color: #dc2626; }
 .roles-empty { padding: 32px 0 12px; color: #64748b; text-align: center; }

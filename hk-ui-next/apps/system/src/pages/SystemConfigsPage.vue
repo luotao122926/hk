@@ -281,7 +281,7 @@ onMounted(fetchConfigs)
 }
 
 .config-table-wrap {
-  overflow-x: auto;
+  overflow: visible;
 }
 
 .config-table {
@@ -329,8 +329,8 @@ onMounted(fetchConfigs)
 
 .config-row-actions {
   display: flex;
-  gap: 12px;
-  flex-wrap: wrap;
+  gap: 8px;
+  flex-wrap: nowrap;
 }
 
 .config-link {

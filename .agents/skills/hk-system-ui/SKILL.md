@@ -1,6 +1,6 @@
 ---
 name: hk-system-ui
-description: Standardize and implement Vue 3 system-management pages in hk-ui-next, including list-page structure, CRUD and overflow actions, filter and pagination logic, button sizing, date-range controls, dialogs, and visual consistency. Use when creating, migrating, reviewing, or modifying files under hk-ui-next/apps/system or shared UI that affects the HK system console.
+description: Standardize and implement Vue 3 system-management pages in hk-ui-next, including list-panel layout, CRUD and overflow actions, filter and pagination logic, tree pagination, table overflow behavior, button sizing, date-range controls, dialogs, and visual consistency. Use when creating, migrating, reviewing, or modifying files under hk-ui-next/apps/system or shared UI that affects the HK system console.
 ---
 
 # HK System UI
@@ -24,9 +24,10 @@ Keep route pages as composition surfaces using `<script setup lang="ts">`.
 3. Name the filter container with a `*-toolbar` class or use `.filters`.
 4. Make each filter a direct child ending in `*-field`.
 5. Put page-level commands in one direct child ending in `*-actions`; show CRUD commands directly and place auxiliary commands in `SystemMoreActions`.
-6. Render the result summary, error, table or tree, empty state, and pagination in the next `.hk-panel`.
-7. Keep row commands inside a `*-row-actions` container in the final table column.
-8. Do not add a workbench return button or a decorative account/brand box in the page header.
+6. Render the result summary, error, table or tree, empty state, and `SystemPagination` in the next `.hk-panel`.
+7. Keep pagination as the final child of the result panel so shared flex styles pin it to the panel bottom.
+8. Keep row commands inside a `*-row-actions` container in the final table column and never allow them to wrap onto a second line.
+9. Do not add a workbench return button or a decorative account/brand box in the page header.
 
 The shared stylesheet right-aligns the direct toolbar action group while keeping filters and actions on the same flex row when space allows. On narrow screens, let the action group wrap as one right-aligned row.
 
@@ -41,8 +42,20 @@ The shared stylesheet right-aligns the direct toolbar action group while keeping
 - Catch page-triggered mutations so rejected promises do not become unhandled errors.
 - Confirm destructive operations before calling the API.
 - Use `SystemPagination` for paged backend lists.
-- Do not invent client pagination for department or menu trees when the backend returns a complete tree.
+- Render `SystemPagination` even when the total is zero, with the summary on the left and page controls on the right.
+- When department or menu APIs return a complete tree without a total, flatten the filtered tree in the composable, derive `total`, and expose a page slice from `query.pageNum` and `query.pageSize`.
+- Reset tree-list `pageNum` to `1` for a new query and clamp it after mutations remove the last row on a page.
 - Always provide loading, error, populated, and empty result states.
+
+## Apply List And Pagination Layout
+
+- Do not create draggable horizontal or vertical scroll areas inside list panels.
+- Keep table wrappers at `width: 100%` with visible overflow; never add `overflow-x: auto` to a new system list page.
+- Use fixed table layout and allow ordinary data cells to wrap long values within their columns.
+- Reserve a stable width for the final operation column and keep its actions on one line with `flex-wrap: nowrap`.
+- Give every result panel a stable viewport-relative minimum height and use `margin-top: auto` on pagination so data stays above the footer.
+- Keep pagination at the bottom of the result panel rather than immediately after the last row when the result set is short or empty.
+- On narrow screens, reduce cell padding and font size rather than introducing an internal table scrollbar.
 
 ## Apply Button Rules
 
@@ -90,6 +103,7 @@ Then verify no page bypasses the shared date-range component:
 ```powershell
 rg -n 'type="date"|type="datetime-local"' apps/system/src/pages -g '*.vue'
 rg -n '导出表格|导入数据' apps/system/src/pages -g '*.vue'
+rg -n 'table-wrap.*overflow-x:\s*auto|row-actions.*flex-wrap:\s*wrap' apps/system/src/pages -g '*.vue'
 ```
 
-Inspect at least one dense list page and one date-filtered page at desktop and mobile widths. Open both a toolbar and a row-level `···` menu. Confirm equal button heights, content-based widths, right-aligned page actions, readable date text, no header account box, no clipped teleported menus, and correct keyboard dismissal with Escape.
+Inspect at least one dense list page, one empty list, one tree list, and one date-filtered page at desktop and mobile widths. Open both a toolbar and a row-level `···` menu. Confirm equal button heights, content-based widths, right-aligned page actions, readable date text, no header account box, no internal table scrollbar, bottom-aligned pagination, single-line row actions, no clipped teleported menus, and correct keyboard dismissal with Escape.
