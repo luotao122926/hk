@@ -58,6 +58,7 @@ The shared stylesheet right-aligns the direct toolbar action group while keeping
 - Use the shared full-height flex chain in `SystemLayout.vue` and `system-ui.css`: the content viewport, `AppShell`, slot wrapper, page container, and paginated result panel must propagate the available height. Do not replace it with a page-local pixel or viewport-height calculation.
 - Let every direct `.hk-panel` containing `SystemPagination` grow into the remaining page height. Keep `SystemPagination` as the panel's final direct child with `margin-top: auto`; this applies to empty, short, tree, and multi-list pages.
 - Apply the shared `v-system-table-truncate` behavior from `SystemLayout` to every system list table. Non-interactive cell values longer than 50 Unicode characters must render the first 50 characters followed by `...` and expose the complete value in the shared hover and keyboard-focus tooltip.
+- Render the truncation tooltip as a body-level floating element so table overflow cannot clip it. Keep it open while the pointer moves from the cell into the tooltip; allow selecting text and scrolling when the complete value exceeds the tooltip's viewport-relative maximum height.
 - Do not implement page-local substring helpers, native `title` attributes, or one-off ellipsis styles for list data. Keep interactive cells containing links, buttons, inputs, selects, textareas, or button roles out of automatic text replacement.
 - On narrow screens, reduce cell padding and font size rather than introducing an internal table scrollbar.
 

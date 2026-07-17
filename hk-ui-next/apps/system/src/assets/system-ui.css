@@ -126,42 +126,36 @@
 }
 
 .system-content .system-table-cell--truncated {
-  position: relative;
   cursor: help;
 }
 
-.system-content .system-table-cell--truncated::after {
-  position: absolute;
+.system-table-tooltip {
+  position: fixed;
   z-index: 1000;
-  left: 50%;
-  bottom: calc(100% + 8px);
-  width: max-content;
-  max-width: min(420px, calc(100vw - 32px));
-  padding: 10px 12px;
+  width: min(520px, calc(100vw - 16px));
+  max-height: min(60vh, 480px);
+  padding: 12px 14px;
+  overflow: auto;
   border: 1px solid rgba(148, 163, 184, 0.32);
   border-radius: 6px;
   background: #ffffff;
   box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
   color: #0f172a;
-  content: attr(data-system-tooltip);
   font-size: 13px;
   font-weight: 400;
   line-height: 1.6;
   opacity: 0;
   overflow-wrap: anywhere;
-  pointer-events: none;
+  pointer-events: auto;
   text-align: left;
-  transform: translate(-50%, 4px);
-  transition: opacity 0.15s ease, transform 0.15s ease;
+  transition: opacity 0.15s ease;
+  user-select: text;
   visibility: hidden;
-  white-space: normal;
+  white-space: pre-wrap;
 }
 
-.system-content .system-table-cell--truncated:hover::after,
-.system-content .system-table-cell--truncated:focus-visible::after {
+.system-table-tooltip.is-visible {
   opacity: 1;
-  transform: translate(-50%, 0);
-  visibility: visible;
 }
 
 .system-content :is([class$="-row-actions"], .row-actions) {
