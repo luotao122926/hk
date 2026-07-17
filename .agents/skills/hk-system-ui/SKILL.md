@@ -55,6 +55,8 @@ The shared stylesheet right-aligns the direct toolbar action group while keeping
 - Reserve a stable width for the final operation column and keep its actions on one line with `flex-wrap: nowrap`.
 - Give every result panel a stable viewport-relative minimum height and use `margin-top: auto` on pagination so data stays above the footer.
 - Keep pagination at the bottom of the result panel rather than immediately after the last row when the result set is short or empty.
+- Use the shared full-height flex chain in `SystemLayout.vue` and `system-ui.css`: the content viewport, `AppShell`, slot wrapper, page container, and paginated result panel must propagate the available height. Do not replace it with a page-local pixel or viewport-height calculation.
+- Let every direct `.hk-panel` containing `SystemPagination` grow into the remaining page height. Keep `SystemPagination` as the panel's final direct child with `margin-top: auto`; this applies to empty, short, tree, and multi-list pages.
 - On narrow screens, reduce cell padding and font size rather than introducing an internal table scrollbar.
 
 ## Apply Button Rules

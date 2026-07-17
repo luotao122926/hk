@@ -116,18 +116,24 @@ async function handleLogout() {
 
 .system-content {
   flex: 1;
+  min-height: 0;
   min-width: 0;
   overflow: auto;
   padding: 26px 30px;
 }
 
 .system-content :deep(.hk-page) {
-  min-height: auto;
+  min-height: 100%;
+  display: flex;
   padding: 0;
   background: transparent;
 }
 
 .system-content :deep(.hk-shell) {
+  flex: 1;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
   max-width: none;
   margin: 0;
 }
@@ -138,6 +144,11 @@ async function handleLogout() {
 
 .system-content :deep(.hk-shell > section) {
   margin-top: 0 !important;
+}
+
+.system-content :deep(.hk-shell > section:last-child) {
+  flex: 1;
+  min-height: 100%;
 }
 
 .system-content :deep(.hk-panel) {

@@ -86,8 +86,16 @@
   color: #0f172a;
 }
 
+.system-content .hk-shell > section:last-child > :first-child:has(.system-pagination) {
+  min-height: 100%;
+  display: flex !important;
+  flex-direction: column;
+  gap: 20px;
+}
+
 .system-content .hk-panel:has(> .system-pagination) {
-  min-height: clamp(360px, calc(100vh - 350px), 680px);
+  flex: 1 0 auto;
+  min-height: 360px;
   display: flex;
   flex-direction: column;
 }
