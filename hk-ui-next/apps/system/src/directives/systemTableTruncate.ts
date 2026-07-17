@@ -1,6 +1,6 @@
 import type { Directive } from 'vue'
 
-const MAX_LENGTH = 50
+const MAX_LENGTH = 100
 const INTERACTIVE_SELECTOR = 'a, button, input, select, textarea, [role="button"]'
 
 interface TruncatedNodeState {

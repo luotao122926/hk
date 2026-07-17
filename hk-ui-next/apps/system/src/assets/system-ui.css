@@ -132,8 +132,10 @@
 .system-table-tooltip {
   position: fixed;
   z-index: 1000;
-  width: min(520px, calc(100vw - 16px));
-  max-height: min(60vh, 480px);
+  width: 520px;
+  height: 320px;
+  max-width: calc(100vw - 16px);
+  max-height: calc(100vh - 16px);
   padding: 12px 14px;
   overflow: auto;
   border: 1px solid rgba(148, 163, 184, 0.32);
