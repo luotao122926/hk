@@ -4,6 +4,7 @@ import { RouterView, useRoute } from 'vue-router'
 import { runtimeEnv } from '@hk/config'
 import { logout } from '@hk/core'
 import SystemSidebar from './SystemSidebar.vue'
+import { vSystemTableTruncate } from '../directives/systemTableTruncate'
 
 const route = useRoute()
 const pageTitle = computed(() => (route.meta.title as string) || '系统工作台')
@@ -38,7 +39,7 @@ async function handleLogout() {
         </div>
       </header>
 
-      <main class="system-content">
+      <main v-system-table-truncate class="system-content">
         <RouterView v-slot="{ Component }">
           <Transition name="system-page" mode="out-in">
             <component :is="Component" :key="route.fullPath" />

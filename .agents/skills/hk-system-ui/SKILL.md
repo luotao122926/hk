@@ -57,6 +57,8 @@ The shared stylesheet right-aligns the direct toolbar action group while keeping
 - Keep pagination at the bottom of the result panel rather than immediately after the last row when the result set is short or empty.
 - Use the shared full-height flex chain in `SystemLayout.vue` and `system-ui.css`: the content viewport, `AppShell`, slot wrapper, page container, and paginated result panel must propagate the available height. Do not replace it with a page-local pixel or viewport-height calculation.
 - Let every direct `.hk-panel` containing `SystemPagination` grow into the remaining page height. Keep `SystemPagination` as the panel's final direct child with `margin-top: auto`; this applies to empty, short, tree, and multi-list pages.
+- Apply the shared `v-system-table-truncate` behavior from `SystemLayout` to every system list table. Non-interactive cell values longer than 50 Unicode characters must render the first 50 characters followed by `...` and expose the complete value in the shared hover and keyboard-focus tooltip.
+- Do not implement page-local substring helpers, native `title` attributes, or one-off ellipsis styles for list data. Keep interactive cells containing links, buttons, inputs, selects, textareas, or button roles out of automatic text replacement.
 - On narrow screens, reduce cell padding and font size rather than introducing an internal table scrollbar.
 
 ## Apply Button Rules
@@ -89,7 +91,8 @@ The shared stylesheet right-aligns the direct toolbar action group while keeping
 - Form/dialog component: typed local form UI with props down and events up.
 - `SystemDateRangeField`: date-range presentation and two-way value contract only.
 - `SystemMoreActions`: `···` trigger, teleported menu positioning, close behavior, and auxiliary-action presentation only; keep business handlers in the page.
-- `system-ui.css`: cross-page dimensions, toolbar alignment, focus treatment, and responsive rules.
+- `v-system-table-truncate`: Unicode-aware 50-character truncation and full-value tooltip behavior for non-interactive table cells only.
+- `system-ui.css`: cross-page dimensions, toolbar alignment, focus treatment, truncation tooltip presentation, and responsive rules.
 
 ## Verify Before Finishing
 
