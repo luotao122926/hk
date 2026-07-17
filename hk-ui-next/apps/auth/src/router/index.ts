@@ -5,6 +5,7 @@ import {
   hasAccessToken,
   isLocked,
   resolveAccountHome,
+  resolveLoginRedirect,
   setLockRedirectPath
 } from '@hk/core'
 
@@ -59,7 +60,7 @@ router.beforeEach((to) => {
   }
 
   if (loggedIn && (to.path === '/' || to.path === '/login' || to.path === '/register')) {
-    const redirect = typeof to.query.redirect === 'string' ? to.query.redirect : ''
+    const redirect = resolveLoginRedirect(to.query.redirect)
     if (/^https?:\/\//.test(redirect) || redirect.startsWith('/hk/')) {
       window.location.href = redirect
       return false

@@ -20,8 +20,13 @@ function getAuthLoginUrl() {
 }
 
 function redirectToLogin() {
-  const loginUrl = getAuthLoginUrl()
-  window.location.href = `${loginUrl}?redirect=${encodeURIComponent(window.location.href)}`
+  const loginUrl = new URL(getAuthLoginUrl(), window.location.origin)
+  if (window.location.pathname === loginUrl.pathname) {
+    window.location.replace(loginUrl.href)
+    return
+  }
+  loginUrl.searchParams.set('redirect', window.location.href)
+  window.location.replace(loginUrl.href)
 }
 
 function redirectSystemAccount(user: UserProfile | null) {

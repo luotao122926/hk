@@ -18,6 +18,7 @@ export function createWorkspaceViteConfig(appRootUrl: string, appTitle: string, 
 
     return {
       root: appRoot,
+      envDir: workspaceRoot,
       base: env.VITE_APP_BASE || '/',
       plugins: [vue()],
       build: {
@@ -26,7 +27,16 @@ export function createWorkspaceViteConfig(appRootUrl: string, appTitle: string, 
       },
       server: {
         host: '0.0.0.0',
-        port
+        port,
+        proxy: env.VITE_GATEWAY_PROXY_TARGET
+          ? {
+              '/api': {
+                target: env.VITE_GATEWAY_PROXY_TARGET,
+                changeOrigin: true,
+                rewrite: path => path.replace(/^\/api/, '')
+              }
+            }
+          : undefined
       },
       resolve: {
         alias: {

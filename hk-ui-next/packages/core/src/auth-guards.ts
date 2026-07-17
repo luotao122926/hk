@@ -41,3 +41,23 @@ export function isSystemAccount(profile: UserProfile | null = getUserProfile()) 
 export function resolveAccountHome(profile: UserProfile | null = getUserProfile()) {
   return isSystemAccount(profile) ? '/hk/system/workspace' : '/hk/'
 }
+
+export function resolveLoginRedirect(target: unknown, baseOrigin?: string) {
+  if (typeof target !== 'string' || !target.trim()) {
+    return ''
+  }
+
+  try {
+    const base = baseOrigin || (typeof window === 'undefined' ? 'http://localhost' : window.location.origin)
+    const url = new URL(target, base)
+    if (!['http:', 'https:'].includes(url.protocol)) {
+      return ''
+    }
+    if (/\/(?:login|register)\/?$/.test(url.pathname)) {
+      return ''
+    }
+    return target
+  } catch {
+    return ''
+  }
+}

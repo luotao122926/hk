@@ -5,9 +5,9 @@ import {
   clearRememberedAccount,
   getInfo,
   getRememberedAccount,
-  isSystemAccount,
   login,
   resolveAccountHome,
+  resolveLoginRedirect,
   setRememberedAccount,
   unlockScreenState,
   type UserProfile
@@ -29,21 +29,7 @@ const form = reactive({
 const loading = ref(false)
 const errorMessage = ref('')
 
-const redirectPath = computed(() => {
-  const redirect = route.query.redirect
-  return typeof redirect === 'string' ? redirect : ''
-})
-
-function isLoginUrl(target: string) {
-  if (!target) {
-    return false
-  }
-  try {
-    return new URL(target, window.location.origin).pathname.endsWith('/login')
-  } catch {
-    return target.endsWith('/login')
-  }
-}
+const redirectPath = computed(() => resolveLoginRedirect(route.query.redirect))
 
 function resolveRuntimeAccountHome(fallback: string) {
   const platformAppOrigin = import.meta.env.VITE_PLATFORM_APP_ORIGIN || '/hk'
@@ -57,13 +43,7 @@ function resolveRuntimeAccountHome(fallback: string) {
 
 function navigateToRedirect(user: UserProfile) {
   const accountHome = resolveRuntimeAccountHome(resolveAccountHome(user))
-  if (isSystemAccount(user)) {
-    window.location.href = accountHome
-    return
-  }
-
-  const target = isLoginUrl(redirectPath.value) ? '' : redirectPath.value
-  const nextUrl = target || accountHome
+  const nextUrl = redirectPath.value || accountHome
   if (/^https?:\/\//.test(nextUrl) || nextUrl.startsWith('/hk/')) {
     window.location.href = nextUrl
     return
