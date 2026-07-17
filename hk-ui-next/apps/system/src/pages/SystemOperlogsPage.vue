@@ -4,6 +4,8 @@ import { AppShell } from '@hk/ui'
 import { getService, runtimeEnv } from '@hk/config'
 import { exportCsv, type OperlogRow } from '@hk/core'
 import SystemOperlogDetailDialog from '../components/SystemOperlogDetailDialog.vue'
+import SystemDateRangeField from '../components/SystemDateRangeField.vue'
+import SystemMoreActions from '../components/SystemMoreActions.vue'
 import SystemPagination from '../components/SystemPagination.vue'
 import { useSystemOperlogs } from '../composables/useSystemOperlogs'
 
@@ -155,24 +157,23 @@ onMounted(fetchOperlogs)
               <option value="1">异常</option>
             </select>
           </label>
-          <label class="log-field">
-            <span>开始时间</span>
-            <input v-model="query.beginTime" type="datetime-local" />
-          </label>
-          <label class="log-field">
-            <span>结束时间</span>
-            <input v-model="query.endTime" type="datetime-local" />
-          </label>
+          <SystemDateRangeField
+            v-model:start="query.beginTime"
+            v-model:end="query.endTime"
+            type="datetime-local"
+          />
           <div class="log-actions">
             <button class="log-btn" :disabled="loading" @click="handleSearch">{{ loading ? '查询中...' : '查询' }}</button>
-            <button class="log-btn log-btn--plain" @click="handleReset">重置</button>
-            <button class="log-btn log-btn--warning" :disabled="!rows.length" @click="handleExport">导出表格</button>
             <button class="log-btn log-btn--danger" :disabled="deleting || !selectedIds.length" @click="handleDelete()">
               {{ deleting ? '删除中...' : '删除选中' }}
             </button>
-            <button class="log-btn log-btn--danger" :disabled="cleaning" @click="handleClean">
-              {{ cleaning ? '清空中...' : '清空日志' }}
-            </button>
+            <SystemMoreActions>
+              <button class="log-btn log-btn--plain" @click="handleReset">重置</button>
+              <button class="log-btn log-btn--warning" :disabled="!rows.length" @click="handleExport">导出</button>
+              <button class="log-btn log-btn--danger" :disabled="cleaning" @click="handleClean">
+                {{ cleaning ? '清空中...' : '清空日志' }}
+              </button>
+            </SystemMoreActions>
           </div>
         </div>
       </section>

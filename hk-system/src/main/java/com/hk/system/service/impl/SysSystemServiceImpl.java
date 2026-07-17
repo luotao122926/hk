@@ -1,5 +1,7 @@
 package com.hk.system.service.impl;
 
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 import jakarta.annotation.Resource;
@@ -8,8 +10,11 @@ import org.springframework.transaction.annotation.Transactional;
 import com.hk.common.core.constant.UserConstants;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.utils.StringUtils;
+import com.hk.common.security.utils.SecurityUtils;
 import com.hk.system.api.domain.SysSystem;
 import com.hk.system.mapper.SysSystemMapper;
+import com.hk.system.domain.SysSystemMenu;
+import com.hk.system.mapper.SysSystemMenuMapper;
 import com.hk.system.service.ISysSystemService;
 
 /**
@@ -22,6 +27,9 @@ public class SysSystemServiceImpl implements ISysSystemService {
     @Resource
     private SysSystemMapper systemMapper;
 
+    @Resource
+    private SysSystemMenuMapper systemMenuMapper;
+
     @Override
     public List<SysSystem> selectSystemList(SysSystem system) {
         return systemMapper.selectSystemList(system);
@@ -33,13 +41,31 @@ public class SysSystemServiceImpl implements ISysSystemService {
     }
 
     @Override
+    public List<SysSystem> selectSystemListByUserId(Long userId) {
+        if (SecurityUtils.isAdmin(userId)) {
+            return systemMapper.selectSystemAll();
+        }
+        return systemMapper.selectSystemListByUserId(userId);
+    }
+
+    @Override
     public List<Long> selectSystemListByRoleId(Long roleId) {
         return systemMapper.selectSystemListByRoleId(roleId);
     }
 
     @Override
+    public List<Long> selectMenuListBySystemId(Long systemId) {
+        return systemMenuMapper.selectMenuListBySystemId(systemId);
+    }
+
+    @Override
     public SysSystem selectSystemById(Long systemId) {
-        return systemMapper.selectSystemById(systemId);
+        SysSystem system = systemMapper.selectSystemById(systemId);
+        if (StringUtils.isNotNull(system)) {
+            List<Long> menuIds = systemMenuMapper.selectMenuListBySystemId(systemId);
+            system.setMenuIds(menuIds.toArray(new Long[0]));
+        }
+        return system;
     }
 
     @Override
@@ -63,13 +89,20 @@ public class SysSystemServiceImpl implements ISysSystemService {
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public int insertSystem(SysSystem system) {
-        return systemMapper.insertSystem(system);
+        int rows = systemMapper.insertSystem(system);
+        insertSystemMenu(system);
+        return rows;
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public int updateSystem(SysSystem system) {
-        return systemMapper.updateSystem(system);
+        int rows = systemMapper.updateSystem(system);
+        systemMenuMapper.deleteSystemMenuBySystemId(system.getSystemId());
+        insertSystemMenu(system);
+        return rows;
     }
 
     @Override
@@ -84,6 +117,32 @@ public class SysSystemServiceImpl implements ISysSystemService {
                 throw new ServiceException(String.format("系统%s已分配角色，不能删除", system.getSystemName()));
             }
         }
+        systemMenuMapper.deleteSystemMenuBySystemIds(systemIds);
         return systemMapper.deleteSystemByIds(systemIds);
+    }
+
+    private int insertSystemMenu(SysSystem system) {
+        if (system.getMenuIds() == null || system.getMenuIds().length == 0) {
+            return 0;
+        }
+        List<Long> menuIds = Arrays.stream(system.getMenuIds())
+                .filter(StringUtils::isNotNull)
+                .distinct()
+                .toList();
+        if (menuIds.isEmpty()) {
+            return 0;
+        }
+        List<Long> pageIds = systemMenuMapper.selectPageIdsByMenuIds(menuIds);
+        if (pageIds.size() != menuIds.size()) {
+            throw new ServiceException("系统只能关联有效的目录或页面");
+        }
+        List<SysSystemMenu> list = new ArrayList<>();
+        for (Long menuId : pageIds) {
+            SysSystemMenu systemMenu = new SysSystemMenu();
+            systemMenu.setSystemId(system.getSystemId());
+            systemMenu.setMenuId(menuId);
+            list.add(systemMenu);
+        }
+        return systemMenuMapper.batchSystemMenu(list);
     }
 }

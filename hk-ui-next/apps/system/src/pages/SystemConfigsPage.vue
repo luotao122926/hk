@@ -3,6 +3,8 @@ import { onMounted } from 'vue'
 import { AppShell } from '@hk/ui'
 import { getService, runtimeEnv } from '@hk/config'
 import { exportCsv, type ConfigRow } from '@hk/core'
+import SystemDateRangeField from '../components/SystemDateRangeField.vue'
+import SystemMoreActions from '../components/SystemMoreActions.vue'
 import SystemPagination from '../components/SystemPagination.vue'
 import SystemConfigFormDialog from '../components/SystemConfigFormDialog.vue'
 import { useSystemConfigs } from '../composables/useSystemConfigs'
@@ -100,22 +102,17 @@ onMounted(fetchConfigs)
               <option value="N">否</option>
             </select>
           </label>
-          <label class="config-field">
-            <span>开始时间</span>
-            <input v-model="query.beginTime" type="date" />
-          </label>
-          <label class="config-field">
-            <span>结束时间</span>
-            <input v-model="query.endTime" type="date" />
-          </label>
+          <SystemDateRangeField v-model:start="query.beginTime" v-model:end="query.endTime" />
           <div class="config-actions">
             <button class="config-btn" :disabled="loading" @click="handleSearch">{{ loading ? '查询中...' : '查询' }}</button>
-            <button class="config-btn config-btn--plain" @click="handleReset">重置</button>
             <button class="config-btn config-btn--create" @click="openCreateForm">新增参数</button>
-            <button class="config-btn config-btn--warning" :disabled="!rows.length" @click="handleExport">导出表格</button>
-            <button class="config-btn config-btn--soft" :disabled="refreshing" @click="handleRefreshCache">
-              {{ refreshing ? '刷新中...' : '刷新缓存' }}
-            </button>
+            <SystemMoreActions>
+              <button class="config-btn config-btn--plain" @click="handleReset">重置</button>
+              <button class="config-btn config-btn--warning" :disabled="!rows.length" @click="handleExport">导出</button>
+              <button class="config-btn config-btn--soft" :disabled="refreshing" @click="handleRefreshCache">
+                {{ refreshing ? '刷新中...' : '刷新缓存' }}
+              </button>
+            </SystemMoreActions>
           </div>
         </div>
       </section>

@@ -14,7 +14,11 @@ public interface ISysSystemService {
 
     List<SysSystem> selectSystemAll();
 
+    List<SysSystem> selectSystemListByUserId(Long userId);
+
     List<Long> selectSystemListByRoleId(Long roleId);
+
+    List<Long> selectMenuListBySystemId(Long systemId);
 
     SysSystem selectSystemById(Long systemId);
 

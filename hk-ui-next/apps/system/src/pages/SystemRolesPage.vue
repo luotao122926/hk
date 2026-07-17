@@ -3,6 +3,7 @@ import { onMounted } from 'vue'
 import { RouterLink } from 'vue-router'
 import { AppShell } from '@hk/ui'
 import { getService, runtimeEnv } from '@hk/config'
+import SystemMoreActions from '../components/SystemMoreActions.vue'
 import SystemPagination from '../components/SystemPagination.vue'
 import SystemRoleDataScopeDialog from '../components/SystemRoleDataScopeDialog.vue'
 import SystemRoleFormDialog from '../components/SystemRoleFormDialog.vue'
@@ -103,8 +104,10 @@ onMounted(fetchRoles)
           </label>
           <div class="roles-actions">
             <button class="roles-btn" :disabled="loading" @click="handleSearch">{{ loading ? '查询中...' : '查询' }}</button>
-            <button class="roles-btn roles-btn--soft" @click="handleReset">重置</button>
             <button class="roles-btn roles-btn--create" @click="openCreateForm">新增角色</button>
+            <SystemMoreActions>
+              <button class="roles-btn roles-btn--soft" @click="handleReset">重置</button>
+            </SystemMoreActions>
           </div>
         </div>
       </section>
@@ -151,9 +154,11 @@ onMounted(fetchRoles)
                       {{ row.status === '0' ? '停用' : '启用' }}
                     </button>
                     <button class="roles-link" @click="openEditForm(row.roleId || '')">编辑</button>
-                    <button class="roles-link" @click="openDataScope(row.roleId || '')">数据权限</button>
-                    <RouterLink class="roles-link" :to="`/roles/${row.roleId}/users`">分配用户</RouterLink>
                     <button class="roles-link roles-link--danger" @click="handleDelete(row.roleId || '')">删除</button>
+                    <SystemMoreActions>
+                      <button class="roles-link" @click="openDataScope(row.roleId || '')">数据权限</button>
+                      <RouterLink class="roles-link" :to="`/roles/${row.roleId}/users`">分配用户</RouterLink>
+                    </SystemMoreActions>
                   </div>
                 </td>
               </tr>

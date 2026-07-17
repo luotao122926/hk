@@ -142,6 +142,9 @@ public class SysMenuController extends BaseController {
         if (menuService.checkMenuExistRole(menuId)) {
             return warn("菜单已分配，不允许删除");
         }
+        if (menuService.checkMenuExistSystem(menuId)) {
+            return warn("菜单已分配系统，不允许删除");
+        }
         return toAjax(menuService.deleteMenuById(menuId));
     }
 

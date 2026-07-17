@@ -4,6 +4,8 @@ import { RouterLink } from 'vue-router'
 import { AppShell } from '@hk/ui'
 import { getService, runtimeEnv } from '@hk/config'
 import { exportCsv, type DictTypeRow } from '@hk/core'
+import SystemDateRangeField from '../components/SystemDateRangeField.vue'
+import SystemMoreActions from '../components/SystemMoreActions.vue'
 import SystemPagination from '../components/SystemPagination.vue'
 import SystemDictTypeFormDialog from '../components/SystemDictTypeFormDialog.vue'
 import { useSystemDictTypes } from '../composables/useSystemDictTypes'
@@ -100,22 +102,17 @@ onMounted(fetchDictTypes)
               <option value="1">停用</option>
             </select>
           </label>
-          <label class="dict-field">
-            <span>开始时间</span>
-            <input v-model="query.beginTime" type="date" />
-          </label>
-          <label class="dict-field">
-            <span>结束时间</span>
-            <input v-model="query.endTime" type="date" />
-          </label>
+          <SystemDateRangeField v-model:start="query.beginTime" v-model:end="query.endTime" />
           <div class="dict-actions">
             <button class="dict-btn" :disabled="loading" @click="handleSearch">{{ loading ? '查询中...' : '查询' }}</button>
-            <button class="dict-btn dict-btn--plain" @click="handleReset">重置</button>
             <button class="dict-btn dict-btn--create" @click="openCreateForm">新增字典类型</button>
-            <button class="dict-btn dict-btn--warning" :disabled="!rows.length" @click="handleExport">导出表格</button>
-            <button class="dict-btn dict-btn--soft" :disabled="refreshing" @click="handleRefreshCache">
-              {{ refreshing ? '刷新中...' : '刷新缓存' }}
-            </button>
+            <SystemMoreActions>
+              <button class="dict-btn dict-btn--plain" @click="handleReset">重置</button>
+              <button class="dict-btn dict-btn--warning" :disabled="!rows.length" @click="handleExport">导出</button>
+              <button class="dict-btn dict-btn--soft" :disabled="refreshing" @click="handleRefreshCache">
+                {{ refreshing ? '刷新中...' : '刷新缓存' }}
+              </button>
+            </SystemMoreActions>
           </div>
         </div>
       </section>
@@ -159,8 +156,10 @@ onMounted(fetchDictTypes)
                 <td>
                   <div class="dict-row-actions">
                     <button class="dict-link" @click="openEditForm(row.dictId || '')">编辑</button>
-                    <RouterLink class="dict-link" :to="`/dicts/${row.dictId}/data`">数据项</RouterLink>
                     <button class="dict-link dict-link--danger" @click="handleDelete(row.dictId || '')">删除</button>
+                    <SystemMoreActions>
+                      <RouterLink class="dict-link" :to="`/dicts/${row.dictId}/data`">数据项</RouterLink>
+                    </SystemMoreActions>
                   </div>
                 </td>
               </tr>

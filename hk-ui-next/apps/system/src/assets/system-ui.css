@@ -1,0 +1,100 @@
+:root {
+  --system-control-height: 34px;
+  --system-control-radius: 10px;
+  --system-control-font-size: 13px;
+  --system-control-padding-inline: 12px;
+}
+
+.system-main button,
+.system-main a[class*="-btn"] {
+  box-sizing: border-box;
+  width: auto !important;
+  min-width: max-content;
+  min-height: var(--system-control-height) !important;
+  height: var(--system-control-height) !important;
+  padding: 0 var(--system-control-padding-inline) !important;
+  border-radius: var(--system-control-radius) !important;
+  font-family: inherit;
+  font-size: var(--system-control-font-size) !important;
+  line-height: 1;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+
+.system-main button:focus-visible,
+.system-main a[class*="-btn"]:focus-visible,
+.system-main input:focus-visible,
+.system-main select:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+.system-content :is([class$="-toolbar"], .filters) {
+  display: flex !important;
+  flex-wrap: wrap;
+  align-items: flex-end !important;
+  gap: 12px !important;
+}
+
+.system-content :is([class$="-toolbar"], .filters) > :is([class$="-field"], .filters-field) {
+  flex: 0 1 180px;
+  min-width: 150px !important;
+  max-width: 180px;
+}
+
+.system-content :is([class$="-toolbar"], .filters) > .system-date-range-field {
+  flex-basis: 356px;
+  min-width: 300px !important;
+  max-width: 420px;
+}
+
+.system-content :is([class$="-toolbar"], .filters) > :is([class$="-actions"], .filters-actions) {
+  display: flex !important;
+  flex: 1 0 auto;
+  align-items: center !important;
+  justify-content: flex-end;
+  align-self: flex-end;
+  gap: 8px !important;
+  margin-left: auto;
+  flex-wrap: wrap;
+}
+
+.system-content :is([class$="-field"], .filters-field) > span {
+  font-size: 12px !important;
+}
+
+.system-content :is([class$="-field"], .filters-field) input,
+.system-content :is([class$="-field"], .filters-field) select {
+  min-height: var(--system-control-height) !important;
+  height: var(--system-control-height) !important;
+  padding: 6px 10px !important;
+  border-radius: var(--system-control-radius) !important;
+  font-family: inherit;
+  font-size: var(--system-control-font-size) !important;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.system-content input[type="date"],
+.system-content input[type="datetime-local"] {
+  color: #64748b;
+  color-scheme: light;
+}
+
+.system-content input[type="date"].has-value,
+.system-content input[type="datetime-local"].has-value {
+  color: #0f172a;
+}
+
+@media (max-width: 760px) {
+  .system-content :is([class$="-toolbar"], .filters) > :is([class$="-field"], .filters-field),
+  .system-content :is([class$="-toolbar"], .filters) > .system-date-range-field {
+    flex: 1 1 100%;
+    max-width: none;
+  }
+
+  .system-content :is([class$="-toolbar"], .filters) > :is([class$="-actions"], .filters-actions) {
+    flex-basis: 100%;
+    justify-content: flex-end;
+  }
+}

@@ -4,6 +4,7 @@ import { RouterLink, useRoute } from 'vue-router'
 import { AppShell } from '@hk/ui'
 import { getService, runtimeEnv } from '@hk/config'
 import { exportCsv, type DictDataRow } from '@hk/core'
+import SystemMoreActions from '../components/SystemMoreActions.vue'
 import SystemPagination from '../components/SystemPagination.vue'
 import SystemDictDataFormDialog from '../components/SystemDictDataFormDialog.vue'
 import { useSystemDictData } from '../composables/useSystemDictData'
@@ -93,7 +94,9 @@ onMounted(initialize)
           <p class="hk-card-desc">字典类型：{{ currentType?.dictType || '-' }}</p>
         </div>
         <div class="dict-data-links">
-          <RouterLink class="dict-data-btn dict-data-btn--plain" to="/dicts">返回字典类型</RouterLink>
+          <SystemMoreActions>
+            <RouterLink class="dict-data-btn dict-data-btn--plain" to="/dicts">返回字典类型</RouterLink>
+          </SystemMoreActions>
         </div>
       </section>
 
@@ -121,9 +124,11 @@ onMounted(initialize)
           </label>
           <div class="dict-data-actions">
             <button class="dict-data-btn" :disabled="loading" @click="handleSearch">{{ loading ? '查询中...' : '查询' }}</button>
-            <button class="dict-data-btn dict-data-btn--plain" @click="handleReset">重置</button>
             <button class="dict-data-btn dict-data-btn--create" @click="openCreateForm">新增数据项</button>
-            <button class="dict-data-btn dict-data-btn--warning" :disabled="!rows.length" @click="handleExport">导出表格</button>
+            <SystemMoreActions>
+              <button class="dict-data-btn dict-data-btn--plain" @click="handleReset">重置</button>
+              <button class="dict-data-btn dict-data-btn--warning" :disabled="!rows.length" @click="handleExport">导出</button>
+            </SystemMoreActions>
           </div>
         </div>
       </section>

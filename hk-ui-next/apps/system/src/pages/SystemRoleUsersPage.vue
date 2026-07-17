@@ -3,6 +3,7 @@ import { computed, onMounted } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { AppShell } from '@hk/ui'
 import { getService, runtimeEnv } from '@hk/config'
+import SystemMoreActions from '../components/SystemMoreActions.vue'
 import SystemPagination from '../components/SystemPagination.vue'
 import { useSystemRoleUsers } from '../composables/useSystemRoleUsers'
 
@@ -132,7 +133,9 @@ onMounted(fetchAll)
           <p class="hk-card-desc">权限字符：{{ role?.roleKey || '-' }}</p>
         </div>
         <div class="role-summary-links">
-          <RouterLink class="role-btn role-btn--plain" to="/roles">返回角色列表</RouterLink>
+          <SystemMoreActions>
+            <RouterLink class="role-btn role-btn--plain" to="/roles">返回角色列表</RouterLink>
+          </SystemMoreActions>
         </div>
       </section>
 
@@ -161,7 +164,9 @@ onMounted(fetchAll)
           </label>
           <div class="filters-actions">
             <button class="role-btn" :disabled="loading" @click="handleAllocatedSearch">查询</button>
-            <button class="role-btn role-btn--plain" @click="handleAllocatedReset">重置</button>
+            <SystemMoreActions>
+              <button class="role-btn role-btn--plain" @click="handleAllocatedReset">重置</button>
+            </SystemMoreActions>
           </div>
         </div>
 
@@ -244,7 +249,9 @@ onMounted(fetchAll)
           </label>
           <div class="filters-actions">
             <button class="role-btn" :disabled="loading" @click="handleCandidateSearch">查询</button>
-            <button class="role-btn role-btn--plain" @click="handleCandidateReset">重置</button>
+            <SystemMoreActions>
+              <button class="role-btn role-btn--plain" @click="handleCandidateReset">重置</button>
+            </SystemMoreActions>
           </div>
         </div>
 

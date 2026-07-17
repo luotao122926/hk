@@ -1,0 +1,4 @@
+interface:
+  display_name: "HK System UI"
+  short_description: "统一 HK 系统管理页面结构、交互逻辑和控件视觉规范"
+  default_prompt: "Use $hk-system-ui to build or revise an HK system management page."

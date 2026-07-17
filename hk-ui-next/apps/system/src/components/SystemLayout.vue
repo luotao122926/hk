@@ -1,16 +1,13 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed } from 'vue'
 import { RouterView, useRoute } from 'vue-router'
 import { runtimeEnv } from '@hk/config'
-import { getUserProfile, logout, type UserProfile } from '@hk/core'
+import { logout } from '@hk/core'
 import SystemSidebar from './SystemSidebar.vue'
 
 const route = useRoute()
-const profile = ref<UserProfile | null>(getUserProfile())
-
 const pageTitle = computed(() => (route.meta.title as string) || '系统工作台')
 const pageDescription = computed(() => (route.meta.description as string) || '统一管理系统基础数据、权限配置与审计日志。')
-const displayName = computed(() => profile.value?.nickName || profile.value?.userName || '系统管理员')
 
 function getAuthLoginUrl() {
   const authAppOrigin = import.meta.env.VITE_AUTH_APP_ORIGIN || '/hk/auth'
@@ -22,9 +19,6 @@ async function handleLogout() {
   window.location.href = getAuthLoginUrl()
 }
 
-onMounted(() => {
-  profile.value = getUserProfile()
-})
 </script>
 
 <template>
@@ -40,13 +34,6 @@ onMounted(() => {
         </div>
 
         <div class="system-header__actions">
-          <div class="system-user">
-            <span class="system-user__avatar">{{ displayName.slice(0, 1) }}</span>
-            <div>
-              <strong>{{ displayName }}</strong>
-              <small>系统账号</small>
-            </div>
-          </div>
           <button type="button" class="system-logout" @click="handleLogout">退出登录</button>
         </div>
       </header>
@@ -111,39 +98,10 @@ onMounted(() => {
   text-transform: uppercase;
 }
 
-.system-header__actions,
-.system-user {
+.system-header__actions {
   display: flex;
   align-items: center;
   gap: 12px;
-}
-
-.system-user {
-  padding: 8px 12px;
-  border: 1px solid rgba(148, 163, 184, 0.22);
-  border-radius: 18px;
-  background: #fff;
-}
-
-.system-user__avatar {
-  width: 38px;
-  height: 38px;
-  display: grid;
-  place-items: center;
-  border-radius: 14px;
-  background: #dcfce7;
-  color: #15803d;
-  font-weight: 900;
-}
-
-.system-user strong,
-.system-user small {
-  display: block;
-}
-
-.system-user small {
-  margin-top: 2px;
-  color: #94a3b8;
 }
 
 .system-logout {
@@ -186,48 +144,6 @@ onMounted(() => {
   border-radius: 22px;
   background: rgba(255, 255, 255, 0.92);
   box-shadow: 0 18px 45px rgba(15, 23, 42, 0.07);
-}
-
-.system-content :deep([class$="-toolbar"]),
-.system-content :deep(.filters) {
-  grid-template-columns: repeat(auto-fit, minmax(150px, 180px)) !important;
-  gap: 12px !important;
-  align-items: end;
-}
-
-.system-content :deep([class$="-field"]),
-.system-content :deep(.filters-field) {
-  gap: 6px !important;
-  min-width: 0 !important;
-  max-width: 180px;
-}
-
-.system-content :deep([class$="-field"] span),
-.system-content :deep(.filters-field span) {
-  font-size: 12px !important;
-}
-
-.system-content :deep([class$="-field"] input),
-.system-content :deep([class$="-field"] select),
-.system-content :deep(.filters-field input),
-.system-content :deep(.filters-field select) {
-  min-height: 34px !important;
-  height: 34px !important;
-  padding: 6px 10px !important;
-  border-radius: 10px !important;
-  font-size: 13px !important;
-}
-
-.system-content :deep([class$="-actions"]),
-.system-content :deep(.filters-actions) {
-  gap: 8px !important;
-}
-
-.system-content :deep([class$="-btn"]) {
-  min-height: 34px !important;
-  padding: 0 12px !important;
-  border-radius: 10px !important;
-  font-size: 13px !important;
 }
 
 .system-page-enter-active,

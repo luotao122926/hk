@@ -64,6 +64,30 @@
         order by order_num, system_id
     </select>
 
+    <select id="selectSystemListByUserId" parameterType="java.lang.Long" resultMap="SysSystemResult">
+        select distinct s.system_id,
+                        s.system_code,
+                        s.system_name,
+                        s.icon,
+                        s.path,
+                        s.order_num,
+                        s.status,
+                        s.create_by,
+                        s.create_time,
+                        s.update_by,
+                        s.update_time,
+                        s.remark
+        from sys_system s
+                 inner join sys_role_system rs on rs.system_id = s.system_id
+                 inner join sys_role r on r.role_id = rs.role_id
+                 inner join sys_user_role ur on ur.role_id = r.role_id
+        where ur.user_id = #{userId}
+          and s.status = '0'
+          and r.status = '0'
+          and r.del_flag = '0'
+        order by s.order_num, s.system_id
+    </select>
+
     <select id="selectSystemListByRoleId" parameterType="java.lang.Long" resultType="java.lang.Long">
         select rs.system_id
         from sys_role_system rs

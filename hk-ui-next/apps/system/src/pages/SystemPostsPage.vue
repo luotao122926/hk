@@ -2,6 +2,7 @@
 import { onMounted } from 'vue'
 import { AppShell } from '@hk/ui'
 import { getService, runtimeEnv } from '@hk/config'
+import SystemMoreActions from '../components/SystemMoreActions.vue'
 import SystemPagination from '../components/SystemPagination.vue'
 import SystemPostFormDialog from '../components/SystemPostFormDialog.vue'
 import { useSystemPosts } from '../composables/useSystemPosts'
@@ -80,8 +81,10 @@ onMounted(fetchPosts)
           </label>
           <div class="post-actions">
             <button class="post-btn" :disabled="loading" @click="handleSearch">{{ loading ? '查询中...' : '查询' }}</button>
-            <button class="post-btn post-btn--plain" @click="handleReset">重置</button>
             <button class="post-btn post-btn--create" @click="openCreateForm">新增岗位</button>
+            <SystemMoreActions>
+              <button class="post-btn post-btn--plain" @click="handleReset">重置</button>
+            </SystemMoreActions>
           </div>
         </div>
       </section>

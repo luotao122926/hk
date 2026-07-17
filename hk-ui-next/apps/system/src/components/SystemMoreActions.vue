@@ -1,0 +1,194 @@
+<script setup lang="ts">
+import { nextTick, onMounted, onUnmounted, shallowRef, useTemplateRef } from 'vue'
+
+withDefaults(
+  defineProps<{
+    label?: string
+  }>(),
+  {
+    label: '更多操作'
+  }
+)
+
+defineSlots<{
+  default(): unknown
+}>()
+
+const open = shallowRef(false)
+const menuStyle = shallowRef<Record<string, string>>({})
+const triggerRef = useTemplateRef<HTMLButtonElement>('trigger')
+const menuRef = useTemplateRef<HTMLElement>('menu')
+
+async function updatePosition() {
+  if (!open.value || !triggerRef.value) return
+
+  const triggerRect = triggerRef.value.getBoundingClientRect()
+  menuStyle.value = {
+    top: `${triggerRect.bottom + 6}px`,
+    right: `${Math.max(8, window.innerWidth - triggerRect.right)}px`
+  }
+
+  await nextTick()
+  const menuRect = menuRef.value?.getBoundingClientRect()
+  if (menuRect && menuRect.bottom > window.innerHeight - 8) {
+    menuStyle.value = {
+      bottom: `${Math.max(8, window.innerHeight - triggerRect.top + 6)}px`,
+      right: `${Math.max(8, window.innerWidth - triggerRect.right)}px`
+    }
+  }
+}
+
+async function toggleMenu() {
+  open.value = !open.value
+  if (open.value) await updatePosition()
+}
+
+function closeMenu() {
+  open.value = false
+}
+
+function handleDocumentPointerDown(event: PointerEvent) {
+  const target = event.target as Node
+  if (triggerRef.value?.contains(target) || menuRef.value?.contains(target)) return
+  closeMenu()
+}
+
+function handleDocumentKeydown(event: KeyboardEvent) {
+  if (event.key !== 'Escape' || !open.value) return
+  closeMenu()
+  triggerRef.value?.focus()
+}
+
+function handleMenuClick(event: MouseEvent) {
+  const target = (event.target as HTMLElement).closest('button, a')
+  if (!target || target.matches(':disabled, [aria-disabled="true"]')) return
+  closeMenu()
+}
+
+onMounted(() => {
+  document.addEventListener('pointerdown', handleDocumentPointerDown)
+  document.addEventListener('keydown', handleDocumentKeydown)
+  window.addEventListener('resize', updatePosition)
+  window.addEventListener('scroll', updatePosition, true)
+})
+
+onUnmounted(() => {
+  document.removeEventListener('pointerdown', handleDocumentPointerDown)
+  document.removeEventListener('keydown', handleDocumentKeydown)
+  window.removeEventListener('resize', updatePosition)
+  window.removeEventListener('scroll', updatePosition, true)
+})
+</script>
+
+<template>
+  <span class="system-more-actions">
+    <button
+      ref="trigger"
+      type="button"
+      class="system-more-actions__trigger"
+      :aria-label="label"
+      aria-haspopup="menu"
+      :aria-expanded="open"
+      :title="label"
+      @click="toggleMenu"
+    >
+      ···
+    </button>
+
+    <Teleport to="body">
+      <div
+        v-if="open"
+        ref="menu"
+        class="system-more-actions__menu"
+        role="menu"
+        :aria-label="label"
+        :style="menuStyle"
+        @click="handleMenuClick"
+      >
+        <slot />
+      </div>
+    </Teleport>
+  </span>
+</template>
+
+<style scoped>
+.system-more-actions {
+  display: inline-flex;
+  flex: 0 0 auto;
+}
+
+.system-more-actions__trigger {
+  min-width: 42px !important;
+  border: 1px solid rgba(148, 163, 184, 0.35) !important;
+  background: #fff !important;
+  color: #334155 !important;
+  font-size: 16px !important;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.system-more-actions__trigger:hover,
+.system-more-actions__trigger[aria-expanded='true'] {
+  border-color: #16a34a !important;
+  color: #15803d !important;
+}
+
+.system-more-actions__menu {
+  position: fixed;
+  z-index: 80;
+  min-width: 136px;
+  display: grid;
+  gap: 2px;
+  padding: 5px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 14px 32px rgba(15, 23, 42, 0.16);
+}
+
+.system-more-actions__menu :deep(button),
+.system-more-actions__menu :deep(a) {
+  width: 100% !important;
+  min-width: 126px !important;
+  min-height: var(--system-control-height) !important;
+  height: var(--system-control-height) !important;
+  display: flex !important;
+  align-items: center;
+  justify-content: flex-start !important;
+  padding: 0 10px !important;
+  border: 0 !important;
+  border-radius: 7px !important;
+  background: transparent !important;
+  color: #334155 !important;
+  font-family: inherit;
+  font-size: var(--system-control-font-size) !important;
+  font-weight: 600;
+  line-height: 1;
+  text-align: left;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.system-more-actions__menu :deep(button:hover:not(:disabled)),
+.system-more-actions__menu :deep(a:hover) {
+  background: #f1f5f9 !important;
+  color: #0f172a !important;
+}
+
+.system-more-actions__menu :deep([class*='danger']) {
+  color: #dc2626 !important;
+}
+
+.system-more-actions__menu :deep(button:disabled),
+.system-more-actions__menu :deep([aria-disabled='true']) {
+  color: #94a3b8 !important;
+  cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .system-more-actions__trigger {
+    transition: none;
+  }
+}
+</style>

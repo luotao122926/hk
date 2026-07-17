@@ -14,6 +14,8 @@ public interface SysSystemMapper {
 
     List<SysSystem> selectSystemAll();
 
+    List<SysSystem> selectSystemListByUserId(Long userId);
+
     List<Long> selectSystemListByRoleId(Long roleId);
 
     SysSystem selectSystemById(Long systemId);

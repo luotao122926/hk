@@ -1,0 +1,95 @@
+---
+name: hk-system-ui
+description: Standardize and implement Vue 3 system-management pages in hk-ui-next, including list-page structure, CRUD and overflow actions, filter and pagination logic, button sizing, date-range controls, dialogs, and visual consistency. Use when creating, migrating, reviewing, or modifying files under hk-ui-next/apps/system or shared UI that affects the HK system console.
+---
+
+# HK System UI
+
+Build system-management pages that match the existing HK admin console and remain consistent across repeated CRUD workflows.
+
+## Inspect Before Editing
+
+1. Read `hk-ui-next/PRODUCT.md`.
+2. Read `hk-ui-next/apps/system/src/assets/system-ui.css`.
+3. Read `SystemLayout.vue`, `SystemPagination.vue`, and one nearby page with the same data shape.
+4. Reuse existing components and composables before adding another abstraction.
+5. Preserve the gateway API contracts in `packages/core`; do not change endpoints for a visual task.
+
+## Use This Page Structure
+
+Keep route pages as composition surfaces using `<script setup lang="ts">`.
+
+1. Render the page through `AppShell` inside `SystemLayout`.
+2. Put filters and page-level commands in the first `.hk-panel`.
+3. Name the filter container with a `*-toolbar` class or use `.filters`.
+4. Make each filter a direct child ending in `*-field`.
+5. Put page-level commands in one direct child ending in `*-actions`; show CRUD commands directly and place auxiliary commands in `SystemMoreActions`.
+6. Render the result summary, error, table or tree, empty state, and pagination in the next `.hk-panel`.
+7. Keep row commands inside a `*-row-actions` container in the final table column.
+8. Do not add a workbench return button or a decorative account/brand box in the page header.
+
+The shared stylesheet right-aligns the direct toolbar action group while keeping filters and actions on the same flex row when space allows. On narrow screens, let the action group wrap as one right-aligned row.
+
+## Follow The Development Logic
+
+- Keep request state and mutations in a focused `useSystemXxx` composable.
+- Use typed props and emits for dialogs and reusable fields.
+- Use `defineModel` only for true two-way control values.
+- Reset `query.pageNum` to `1` before a new search.
+- Make reset clear filters and reload the first page.
+- Show loading text and disable commands while their request is active.
+- Catch page-triggered mutations so rejected promises do not become unhandled errors.
+- Confirm destructive operations before calling the API.
+- Use `SystemPagination` for paged backend lists.
+- Do not invent client pagination for department or menu trees when the backend returns a complete tree.
+- Always provide loading, error, populated, and empty result states.
+
+## Apply Button Rules
+
+- Use `--system-control-height` from `system-ui.css`; the system standard is `34px`.
+- Let width follow the button text. Never assign a fixed width to a text command.
+- Keep `min-width: max-content`, horizontal padding, and `white-space: nowrap` through the shared stylesheet.
+- Keep page-level buttons in the toolbar action group and table commands in the final column.
+- Show only create, delete, update, and query commands directly.
+- Put every auxiliary command, including reset, refresh, import, export, navigation, permission assignment, cache actions, unlock, and batch utilities, inside `SystemMoreActions` under the `···` trigger.
+- Use the exact visible label `导入` for import and `导出` for export. Do not use `导入数据`, `导出表格`, or similar variants.
+- Keep create and query as primary toolbar commands; keep edit and delete as compact row commands when they apply to one record.
+- Preserve hover, focus-visible, active, disabled, and loading states.
+- Use text links only for compact row operations. Use a familiar icon instead of text for icon-only utility actions when the project icon set supports it.
+
+## Apply Form And Time Rules
+
+- Keep text inputs, selects, date inputs, and buttons at the shared control height.
+- Use the inherited application font, `13px` control text, and the same placeholder color across input types.
+- Use `SystemDateRangeField` for all begin/end date filters.
+- Select `type="date"` for day-level queries and `type="datetime-local"` for audit-log queries.
+- Bind the existing query fields with `v-model:start` and `v-model:end`; do not introduce duplicate date state.
+- Keep native labels and accessible names for both range endpoints.
+
+## Preserve Component Boundaries
+
+- `SystemLayout`: navigation, page metadata, logout, and routed content only.
+- Route page: compose filters, result state, table/tree, pagination, and feature dialogs.
+- `useSystemXxx`: query state, API calls, mutation state, and reset behavior.
+- Form/dialog component: typed local form UI with props down and events up.
+- `SystemDateRangeField`: date-range presentation and two-way value contract only.
+- `SystemMoreActions`: `···` trigger, teleported menu positioning, close behavior, and auxiliary-action presentation only; keep business handlers in the page.
+- `system-ui.css`: cross-page dimensions, toolbar alignment, focus treatment, and responsive rules.
+
+## Verify Before Finishing
+
+Run from `hk-ui-next`:
+
+```powershell
+npx.cmd tsc --noEmit -p tsconfig.json
+npm.cmd run build:system
+```
+
+Then verify no page bypasses the shared date-range component:
+
+```powershell
+rg -n 'type="date"|type="datetime-local"' apps/system/src/pages -g '*.vue'
+rg -n '导出表格|导入数据' apps/system/src/pages -g '*.vue'
+```
+
+Inspect at least one dense list page and one date-filtered page at desktop and mobile widths. Open both a toolbar and a row-level `···` menu. Confirm equal button heights, content-based widths, right-aligned page actions, readable date text, no header account box, no clipped teleported menus, and correct keyboard dismissal with Escape.

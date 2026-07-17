@@ -42,6 +42,7 @@ import com.hk.system.service.ISysDeptService;
 import com.hk.system.service.ISysPermissionService;
 import com.hk.system.service.ISysPostService;
 import com.hk.system.service.ISysRoleService;
+import com.hk.system.service.ISysSystemService;
 import com.hk.system.service.ISysUserService;
 
 /**
@@ -69,6 +70,9 @@ public class SysUserController extends BaseController {
 
     @Resource
     private ISysConfigService configService;
+
+    @Resource
+    private ISysSystemService systemService;
 
     @Resource
     private TokenService tokenService;
@@ -177,6 +181,7 @@ public class SysUserController extends BaseController {
         ajax.put("user", user);
         ajax.put("roles", roles);
         ajax.put("permissions", permissions);
+        ajax.put("systems", systemService.selectSystemListByUserId(user.getUserId()));
         ajax.put("pwdChrtype", getSysAccountChrtype());
         ajax.put("isDefaultModifyPwd", initPasswordIsModify(user.getPwdUpdateDate()));
         ajax.put("isPasswordExpired", passwordIsExpiration(user.getPwdUpdateDate()));

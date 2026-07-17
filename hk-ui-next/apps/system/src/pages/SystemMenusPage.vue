@@ -2,6 +2,7 @@
 import { onMounted } from 'vue'
 import { AppShell } from '@hk/ui'
 import { getService, runtimeEnv } from '@hk/config'
+import SystemMoreActions from '../components/SystemMoreActions.vue'
 import SystemMenuFormDialog from '../components/SystemMenuFormDialog.vue'
 import { useSystemMenus } from '../composables/useSystemMenus'
 
@@ -91,11 +92,13 @@ onMounted(fetchMenus)
           </label>
           <div class="menu-actions">
             <button class="menu-btn" :disabled="loading" @click="handleSearch">{{ loading ? '查询中...' : '查询' }}</button>
-            <button class="menu-btn menu-btn--plain" @click="handleReset">重置</button>
             <button class="menu-btn menu-btn--soft" @click="openCreateForm()">新增菜单</button>
-            <button class="menu-btn menu-btn--create" :disabled="sortSaving" @click="handleSaveSort">
-              {{ sortSaving ? '保存中...' : '保存排序' }}
-            </button>
+            <SystemMoreActions>
+              <button class="menu-btn menu-btn--plain" @click="handleReset">重置</button>
+              <button class="menu-btn menu-btn--create" :disabled="sortSaving" @click="handleSaveSort">
+                {{ sortSaving ? '保存中...' : '保存排序' }}
+              </button>
+            </SystemMoreActions>
           </div>
         </div>
       </section>

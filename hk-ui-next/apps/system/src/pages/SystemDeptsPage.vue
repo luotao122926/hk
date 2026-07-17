@@ -2,6 +2,7 @@
 import { onMounted } from 'vue'
 import { AppShell } from '@hk/ui'
 import { getService, runtimeEnv } from '@hk/config'
+import SystemMoreActions from '../components/SystemMoreActions.vue'
 import SystemDeptFormDialog from '../components/SystemDeptFormDialog.vue'
 import { useSystemDepts } from '../composables/useSystemDepts'
 
@@ -84,11 +85,13 @@ onMounted(fetchDepts)
           </label>
           <div class="dept-actions">
             <button class="dept-btn" :disabled="loading" @click="handleSearch">{{ loading ? '查询中...' : '查询' }}</button>
-            <button class="dept-btn dept-btn--plain" @click="handleReset">重置</button>
             <button class="dept-btn dept-btn--soft" @click="openCreateForm()">新增部门</button>
-            <button class="dept-btn dept-btn--create" :disabled="sortSaving" @click="handleSaveSort">
-              {{ sortSaving ? '保存中...' : '保存排序' }}
-            </button>
+            <SystemMoreActions>
+              <button class="dept-btn dept-btn--plain" @click="handleReset">重置</button>
+              <button class="dept-btn dept-btn--create" :disabled="sortSaving" @click="handleSaveSort">
+                {{ sortSaving ? '保存中...' : '保存排序' }}
+              </button>
+            </SystemMoreActions>
           </div>
         </div>
       </section>

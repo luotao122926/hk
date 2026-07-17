@@ -7,6 +7,7 @@ import SystemUserDetailDrawer from '../components/SystemUserDetailDrawer.vue'
 import SystemUserFormDialog from '../components/SystemUserFormDialog.vue'
 import SystemUserPasswordDialog from '../components/SystemUserPasswordDialog.vue'
 import SystemUserRoleDialog from '../components/SystemUserRoleDialog.vue'
+import SystemMoreActions from '../components/SystemMoreActions.vue'
 import SystemPagination from '../components/SystemPagination.vue'
 import { useSystemUsers } from '../composables/useSystemUsers'
 
@@ -115,9 +116,11 @@ onMounted(fetchUsers)
           </label>
           <div class="users-actions">
             <button class="users-btn" :disabled="loading" @click="handleSearch">{{ loading ? '查询中...' : '查询' }}</button>
-            <button class="users-btn users-btn--soft" @click="handleReset">重置</button>
             <button class="users-btn users-btn--create" @click="openCreateForm">新增用户</button>
-            <RouterLink class="users-btn users-btn--plain" to="/profile/info">个人中心</RouterLink>
+            <SystemMoreActions>
+              <button class="users-btn users-btn--soft" @click="handleReset">重置</button>
+              <RouterLink class="users-btn users-btn--plain" to="/profile/info">个人中心</RouterLink>
+            </SystemMoreActions>
           </div>
         </div>
       </section>
@@ -168,9 +171,11 @@ onMounted(fetchUsers)
                       {{ row.status === '0' ? '停用' : '启用' }}
                     </button>
                     <button class="users-link" @click="openEditForm(row.userId)">编辑</button>
-                    <button class="users-link" @click="openPasswordDialog(row)">重置密码</button>
-                    <button class="users-link" @click="openRoleDialog(row.userId)">分配角色</button>
                     <button class="users-link users-link--danger" @click="handleDelete(row.userId)">删除</button>
+                    <SystemMoreActions>
+                      <button class="users-link" @click="openPasswordDialog(row)">重置密码</button>
+                      <button class="users-link" @click="openRoleDialog(row.userId)">分配角色</button>
+                    </SystemMoreActions>
                   </div>
                 </td>
               </tr>

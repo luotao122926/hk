@@ -3,6 +3,8 @@ import { onMounted } from 'vue'
 import { AppShell } from '@hk/ui'
 import { getService, runtimeEnv } from '@hk/config'
 import { exportCsv, type LogininforRow } from '@hk/core'
+import SystemDateRangeField from '../components/SystemDateRangeField.vue'
+import SystemMoreActions from '../components/SystemMoreActions.vue'
 import SystemPagination from '../components/SystemPagination.vue'
 import { useSystemLogininfors } from '../composables/useSystemLogininfors'
 
@@ -132,27 +134,26 @@ onMounted(fetchLogininfors)
               <option value="1">失败</option>
             </select>
           </label>
-          <label class="login-field">
-            <span>开始时间</span>
-            <input v-model="query.beginTime" type="datetime-local" />
-          </label>
-          <label class="login-field">
-            <span>结束时间</span>
-            <input v-model="query.endTime" type="datetime-local" />
-          </label>
+          <SystemDateRangeField
+            v-model:start="query.beginTime"
+            v-model:end="query.endTime"
+            type="datetime-local"
+          />
           <div class="login-actions">
             <button class="login-btn" :disabled="loading" @click="handleSearch">{{ loading ? '查询中...' : '查询' }}</button>
-            <button class="login-btn login-btn--plain" @click="handleReset">重置</button>
-            <button class="login-btn login-btn--warning" :disabled="!rows.length" @click="handleExport">导出表格</button>
             <button class="login-btn login-btn--danger" :disabled="deleting || !selectedIds.length" @click="handleDelete()">
               {{ deleting ? '删除中...' : '删除选中' }}
             </button>
-            <button class="login-btn login-btn--danger" :disabled="cleaning" @click="handleClean">
-              {{ cleaning ? '清空中...' : '清空日志' }}
-            </button>
-            <button class="login-btn login-btn--soft" :disabled="unlocking || selectedUserNames.length !== 1" @click="handleUnlock">
-              {{ unlocking ? '解锁中...' : '解锁用户' }}
-            </button>
+            <SystemMoreActions>
+              <button class="login-btn login-btn--plain" @click="handleReset">重置</button>
+              <button class="login-btn login-btn--warning" :disabled="!rows.length" @click="handleExport">导出</button>
+              <button class="login-btn login-btn--danger" :disabled="cleaning" @click="handleClean">
+                {{ cleaning ? '清空中...' : '清空日志' }}
+              </button>
+              <button class="login-btn login-btn--soft" :disabled="unlocking || selectedUserNames.length !== 1" @click="handleUnlock">
+                {{ unlocking ? '解锁中...' : '解锁用户' }}
+              </button>
+            </SystemMoreActions>
           </div>
         </div>
       </section>

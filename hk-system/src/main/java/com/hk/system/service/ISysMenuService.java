@@ -110,6 +110,8 @@ public interface ISysMenuService {
      */
     boolean checkMenuExistRole(Long menuId);
 
+    boolean checkMenuExistSystem(Long menuId);
+
     /**
      * 新增保存菜单信息
      *

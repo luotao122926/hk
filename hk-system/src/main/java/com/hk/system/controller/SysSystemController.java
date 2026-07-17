@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import com.hk.common.core.utils.poi.ExcelUtil;
+import com.hk.common.core.constant.UserConstants;
 import com.hk.common.core.web.controller.BaseController;
 import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.core.web.page.TableDataInfo;
@@ -22,6 +23,8 @@ import com.hk.common.log.enums.BusinessType;
 import com.hk.common.security.annotation.RequiresPermissions;
 import com.hk.common.security.utils.SecurityUtils;
 import com.hk.system.api.domain.SysSystem;
+import com.hk.system.domain.SysMenu;
+import com.hk.system.service.ISysMenuService;
 import com.hk.system.service.ISysSystemService;
 
 /**
@@ -34,6 +37,9 @@ import com.hk.system.service.ISysSystemService;
 public class SysSystemController extends BaseController {
     @Resource
     private ISysSystemService systemService;
+
+    @Resource
+    private ISysMenuService menuService;
 
     @RequiresPermissions("system:system:list")
     @GetMapping("/list")
@@ -95,5 +101,17 @@ public class SysSystemController extends BaseController {
     @GetMapping("/optionselect")
     public AjaxResult optionselect() {
         return success(systemService.selectSystemAll());
+    }
+
+    @RequiresPermissions("system:system:query")
+    @GetMapping("/menuList/{systemId}")
+    public AjaxResult menuList(@PathVariable("systemId") Long systemId) {
+        List<SysMenu> menus = menuService.selectMenuList(SecurityUtils.getUserId()).stream()
+                .filter(menu -> !UserConstants.TYPE_BUTTON.equals(menu.getMenuType()))
+                .toList();
+        AjaxResult ajax = AjaxResult.success();
+        ajax.put("checkedKeys", systemService.selectMenuListBySystemId(systemId));
+        ajax.put("menus", menuService.buildMenuTreeSelect(menus));
+        return ajax;
     }
 }

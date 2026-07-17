@@ -4,6 +4,7 @@ import { AppShell } from '@hk/ui'
 import { getService, runtimeEnv } from '@hk/config'
 import { exportCsv, type NoticeRow } from '@hk/core'
 import NoticeReadUsersDialog from '../components/NoticeReadUsersDialog.vue'
+import SystemMoreActions from '../components/SystemMoreActions.vue'
 import SystemPagination from '../components/SystemPagination.vue'
 import SystemNoticeFormDialog from '../components/SystemNoticeFormDialog.vue'
 import { useNoticeReadUsers } from '../composables/useNoticeReadUsers'
@@ -135,9 +136,11 @@ onMounted(fetchNotices)
           </label>
           <div class="notice-actions">
             <button class="notice-btn" :disabled="loading" @click="handleSearch">{{ loading ? '查询中...' : '查询' }}</button>
-            <button class="notice-btn notice-btn--plain" @click="handleReset">重置</button>
             <button class="notice-btn notice-btn--create" @click="openCreateForm">新增公告</button>
-            <button class="notice-btn notice-btn--warning" :disabled="!rows.length" @click="handleExport">导出表格</button>
+            <SystemMoreActions>
+              <button class="notice-btn notice-btn--plain" @click="handleReset">重置</button>
+              <button class="notice-btn notice-btn--warning" :disabled="!rows.length" @click="handleExport">导出</button>
+            </SystemMoreActions>
           </div>
         </div>
       </section>
@@ -182,9 +185,11 @@ onMounted(fetchNotices)
                 <td class="notice-content">{{ row.noticeContent || '-' }}</td>
                 <td>
                   <div class="notice-row-actions">
-                    <button class="notice-link" @click="handleReadUsers(row)">已读用户</button>
                     <button class="notice-link" @click="openEditForm(row.noticeId || '')">编辑</button>
                     <button class="notice-link notice-link--danger" @click="handleDelete(row.noticeId || '')">删除</button>
+                    <SystemMoreActions>
+                      <button class="notice-link" @click="handleReadUsers(row)">已读用户</button>
+                    </SystemMoreActions>
                   </div>
                 </td>
               </tr>
