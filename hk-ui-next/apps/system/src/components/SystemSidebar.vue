@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed, reactive } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 
 interface SystemMenuItem {
@@ -18,37 +19,56 @@ const route = useRoute()
 const menuGroups: SystemMenuGroup[] = [
   {
     title: '系统管理',
-    icon: '⚙',
+    icon: 'HK',
     children: [
-      { title: '工作台', path: '/workspace', icon: '⌂' },
-      { title: '用户管理', path: '/users', icon: '◎' },
-      { title: '角色管理', path: '/roles', icon: '◍' },
-      { title: '部门管理', path: '/depts', icon: '◇' },
-      { title: '岗位管理', path: '/posts', icon: '□' }
+      { title: '用户管理', path: '/users', icon: 'U' },
+      { title: '角色管理', path: '/roles', icon: 'R' },
+      { title: '部门管理', path: '/depts', icon: 'D' },
+      { title: '岗位管理', path: '/posts', icon: 'P' }
     ]
   },
   {
     title: '配置中心',
-    icon: '✦',
+    icon: 'CF',
     children: [
-      { title: '菜单管理', path: '/menus', icon: '☷' },
-      { title: '参数配置', path: '/configs', icon: '◫' },
-      { title: '字典管理', path: '/dicts', icon: '▤' },
-      { title: '通知公告', path: '/notices', icon: '◌' }
+      { title: '菜单管理', path: '/menus', icon: 'M' },
+      { title: '参数配置', path: '/configs', icon: 'C' },
+      { title: '字典管理', path: '/dicts', icon: 'T' },
+      { title: '通知公告', path: '/notices', icon: 'N' }
     ]
   },
   {
     title: '日志审计',
-    icon: '◷',
+    icon: 'LG',
     children: [
-      { title: '操作日志', path: '/operlogs', icon: '≡' },
-      { title: '登录日志', path: '/logininfor', icon: '↗' }
+      { title: '操作日志', path: '/operlogs', icon: 'O' },
+      { title: '登录日志', path: '/logininfor', icon: 'L' }
     ]
   }
 ]
 
+const activeGroupTitle = computed(() => {
+  return menuGroups.find((group) => group.children.some((item) => isActive(item.path)))?.title || menuGroups[0]?.title
+})
+
+const expandedGroups = reactive<Record<string, boolean>>(
+  Object.fromEntries(menuGroups.map((group) => [group.title, group.title === activeGroupTitle.value]))
+)
+
 function isActive(path: string) {
   return route.path === path || route.path.startsWith(`${path}/`)
+}
+
+function isGroupActive(group: SystemMenuGroup) {
+  return group.children.some((item) => isActive(item.path))
+}
+
+function isExpanded(group: SystemMenuGroup) {
+  return expandedGroups[group.title] || isGroupActive(group)
+}
+
+function toggleGroup(group: SystemMenuGroup) {
+  expandedGroups[group.title] = !isExpanded(group)
 }
 </script>
 
@@ -64,20 +84,32 @@ function isActive(path: string) {
 
     <nav class="system-sidebar__nav" aria-label="系统菜单">
       <section v-for="group in menuGroups" :key="group.title" class="system-menu-group">
-        <div class="system-menu-group__title">
-          <span>{{ group.icon }}</span>
-          <strong>{{ group.title }}</strong>
-        </div>
-        <RouterLink
-          v-for="item in group.children"
-          :key="item.path"
-          class="system-menu-item"
-          :class="{ 'system-menu-item--active': isActive(item.path) }"
-          :to="item.path"
+        <button
+          type="button"
+          class="system-menu-group__trigger"
+          :class="{ 'system-menu-group__trigger--active': isGroupActive(group) }"
+          :aria-expanded="isExpanded(group)"
+          @click="toggleGroup(group)"
         >
-          <span class="system-menu-item__icon">{{ item.icon }}</span>
-          <span>{{ item.title }}</span>
-        </RouterLink>
+          <span class="system-menu-group__icon">{{ group.icon }}</span>
+          <strong>{{ group.title }}</strong>
+          <span class="system-menu-group__chevron" :class="{ 'is-open': isExpanded(group) }">⌄</span>
+        </button>
+
+        <Transition name="system-submenu">
+          <div v-show="isExpanded(group)" class="system-submenu">
+            <RouterLink
+              v-for="item in group.children"
+              :key="item.path"
+              class="system-menu-item"
+              :class="{ 'system-menu-item--active': isActive(item.path) }"
+              :to="item.path"
+            >
+              <span class="system-menu-item__icon">{{ item.icon }}</span>
+              <span>{{ item.title }}</span>
+            </RouterLink>
+          </div>
+        </Transition>
       </section>
     </nav>
   </aside>
@@ -130,7 +162,7 @@ function isActive(path: string) {
 
 .system-sidebar__nav {
   display: grid;
-  gap: 18px;
+  gap: 10px;
 }
 
 .system-menu-group {
@@ -138,22 +170,70 @@ function isActive(path: string) {
   gap: 6px;
 }
 
-.system-menu-group__title {
-  display: flex;
+.system-menu-group__trigger {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 38px 1fr 18px;
   align-items: center;
-  gap: 8px;
-  padding: 0 12px 8px;
-  color: rgba(219, 234, 254, 0.68);
-  font-size: 13px;
+  gap: 10px;
+  border: 0;
+  border-radius: 18px;
+  padding: 11px 12px;
+  background: transparent;
+  color: rgba(219, 234, 254, 0.84);
+  cursor: pointer;
+  text-align: left;
+}
+
+.system-menu-group__trigger strong {
+  font-size: 16px;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+}
+
+.system-menu-group__trigger:hover,
+.system-menu-group__trigger--active {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+}
+
+.system-menu-group__icon {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.1);
+  font-size: 11px;
+  font-weight: 900;
+}
+
+.system-menu-group__chevron {
+  color: rgba(219, 234, 254, 0.62);
+  font-size: 18px;
+  transition: transform 0.2s ease;
+}
+
+.system-menu-group__chevron.is-open {
+  transform: rotate(180deg);
+}
+
+.system-submenu {
+  display: grid;
+  gap: 4px;
+  padding: 2px 0 4px 42px;
 }
 
 .system-menu-item {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 12px;
-  border-radius: 16px;
-  color: rgba(219, 234, 254, 0.86);
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: 14px;
+  color: rgba(219, 234, 254, 0.74);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
   transition:
     background 0.2s ease,
     color 0.2s ease,
@@ -172,12 +252,27 @@ function isActive(path: string) {
 }
 
 .system-menu-item__icon {
-  width: 34px;
-  height: 34px;
+  width: 26px;
+  height: 26px;
   display: grid;
   place-items: center;
-  border-radius: 13px;
-  background: rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.08);
+  font-size: 11px;
+  font-weight: 900;
+}
+
+.system-submenu-enter-active,
+.system-submenu-leave-active {
+  transition:
+    opacity 0.18s ease,
+    transform 0.18s ease;
+}
+
+.system-submenu-enter-from,
+.system-submenu-leave-to {
+  opacity: 0;
+  transform: translateY(-4px);
 }
 
 @media (max-width: 960px) {

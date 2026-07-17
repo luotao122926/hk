@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
-import { RouterLink } from 'vue-router'
 import { AppShell } from '@hk/ui'
 import { getService, runtimeEnv } from '@hk/config'
+import SystemPagination from '../components/SystemPagination.vue'
 import SystemPostFormDialog from '../components/SystemPostFormDialog.vue'
 import { useSystemPosts } from '../composables/useSystemPosts'
 
@@ -82,7 +82,6 @@ onMounted(fetchPosts)
             <button class="post-btn" :disabled="loading" @click="handleSearch">{{ loading ? '查询中...' : '查询' }}</button>
             <button class="post-btn post-btn--plain" @click="handleReset">重置</button>
             <button class="post-btn post-btn--create" @click="openCreateForm">新增岗位</button>
-            <RouterLink class="post-btn post-btn--plain" to="/workspace">返回工作台</RouterLink>
           </div>
         </div>
       </section>
@@ -135,6 +134,12 @@ onMounted(fetchPosts)
         </div>
 
         <div v-else-if="!loading" class="post-empty">暂无岗位数据</div>
+        <SystemPagination
+          v-model:page-num="query.pageNum"
+          v-model:page-size="query.pageSize"
+          :total="total"
+          @change="fetchPosts"
+        />
       </section>
     </div>
 

@@ -7,6 +7,7 @@ import SystemUserDetailDrawer from '../components/SystemUserDetailDrawer.vue'
 import SystemUserFormDialog from '../components/SystemUserFormDialog.vue'
 import SystemUserPasswordDialog from '../components/SystemUserPasswordDialog.vue'
 import SystemUserRoleDialog from '../components/SystemUserRoleDialog.vue'
+import SystemPagination from '../components/SystemPagination.vue'
 import { useSystemUsers } from '../composables/useSystemUsers'
 
 const service = getService('system')
@@ -117,7 +118,6 @@ onMounted(fetchUsers)
             <button class="users-btn users-btn--soft" @click="handleReset">重置</button>
             <button class="users-btn users-btn--create" @click="openCreateForm">新增用户</button>
             <RouterLink class="users-btn users-btn--plain" to="/profile/info">个人中心</RouterLink>
-            <RouterLink class="users-btn users-btn--plain" to="/workspace">返回工作台</RouterLink>
           </div>
         </div>
       </section>
@@ -179,6 +179,12 @@ onMounted(fetchUsers)
         </div>
 
         <div v-else-if="!loading" class="users-empty">暂无用户数据</div>
+        <SystemPagination
+          v-model:page-num="query.pageNum"
+          v-model:page-size="query.pageSize"
+          :total="total"
+          @change="fetchUsers"
+        />
       </section>
     </div>
 

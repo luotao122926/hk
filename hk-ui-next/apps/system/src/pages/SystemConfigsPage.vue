@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
-import { RouterLink } from 'vue-router'
 import { AppShell } from '@hk/ui'
 import { getService, runtimeEnv } from '@hk/config'
 import { exportCsv, type ConfigRow } from '@hk/core'
+import SystemPagination from '../components/SystemPagination.vue'
 import SystemConfigFormDialog from '../components/SystemConfigFormDialog.vue'
 import { useSystemConfigs } from '../composables/useSystemConfigs'
 
@@ -116,7 +116,6 @@ onMounted(fetchConfigs)
             <button class="config-btn config-btn--soft" :disabled="refreshing" @click="handleRefreshCache">
               {{ refreshing ? '刷新中...' : '刷新缓存' }}
             </button>
-            <RouterLink class="config-btn config-btn--plain" to="/workspace">返回工作台</RouterLink>
           </div>
         </div>
       </section>
@@ -171,6 +170,12 @@ onMounted(fetchConfigs)
         </div>
 
         <div v-else-if="!loading" class="config-empty">暂无参数数据</div>
+        <SystemPagination
+          v-model:page-num="query.pageNum"
+          v-model:page-size="query.pageSize"
+          :total="total"
+          @change="fetchConfigs"
+        />
       </section>
     </div>
 

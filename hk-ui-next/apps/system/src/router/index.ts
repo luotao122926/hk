@@ -5,17 +5,11 @@ import SystemLayout from '../components/SystemLayout.vue'
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
-    { path: '/', redirect: '/workspace' },
+    { path: '/', redirect: '/users' },
     {
       path: '/',
       component: SystemLayout,
       children: [
-        {
-          path: 'workspace',
-          name: 'workspace',
-          component: () => import('../pages/SystemWorkspacePage.vue'),
-          meta: { title: '系统工作台', description: '系统管理功能总览与常用入口。' }
-        },
         {
           path: 'profile/:activeTab?',
           name: 'profile',
@@ -95,7 +89,8 @@ const router = createRouter({
           meta: { title: '登录日志', description: '查询账号登录记录、登录状态与访问来源。' }
         }
       ]
-    }
+    },
+    { path: '/workspace', redirect: '/users' }
   ]
 })
 

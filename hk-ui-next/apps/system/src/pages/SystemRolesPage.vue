@@ -3,6 +3,7 @@ import { onMounted } from 'vue'
 import { RouterLink } from 'vue-router'
 import { AppShell } from '@hk/ui'
 import { getService, runtimeEnv } from '@hk/config'
+import SystemPagination from '../components/SystemPagination.vue'
 import SystemRoleDataScopeDialog from '../components/SystemRoleDataScopeDialog.vue'
 import SystemRoleFormDialog from '../components/SystemRoleFormDialog.vue'
 import { useSystemRoles } from '../composables/useSystemRoles'
@@ -104,7 +105,6 @@ onMounted(fetchRoles)
             <button class="roles-btn" :disabled="loading" @click="handleSearch">{{ loading ? '查询中...' : '查询' }}</button>
             <button class="roles-btn roles-btn--soft" @click="handleReset">重置</button>
             <button class="roles-btn roles-btn--create" @click="openCreateForm">新增角色</button>
-            <RouterLink class="roles-btn roles-btn--plain" to="/workspace">返回工作台</RouterLink>
           </div>
         </div>
       </section>
@@ -162,6 +162,12 @@ onMounted(fetchRoles)
         </div>
 
         <div v-else-if="!loading" class="roles-empty">暂无角色数据</div>
+        <SystemPagination
+          v-model:page-num="query.pageNum"
+          v-model:page-size="query.pageSize"
+          :total="total"
+          @change="fetchRoles"
+        />
       </section>
     </div>
 

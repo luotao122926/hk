@@ -108,7 +108,6 @@ onMounted(fetchProfile)
         </ul>
 
         <div class="profile-side-actions">
-          <RouterLink class="profile-link" to="/workspace">返回工作台</RouterLink>
           <RouterLink class="profile-link" to="/users">进入用户管理</RouterLink>
         </div>
       </aside>

@@ -3,6 +3,7 @@ import { computed, onMounted } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { AppShell } from '@hk/ui'
 import { getService, runtimeEnv } from '@hk/config'
+import SystemPagination from '../components/SystemPagination.vue'
 import { useSystemRoleUsers } from '../composables/useSystemRoleUsers'
 
 const route = useRoute()
@@ -132,7 +133,6 @@ onMounted(fetchAll)
         </div>
         <div class="role-summary-links">
           <RouterLink class="role-btn role-btn--plain" to="/roles">返回角色列表</RouterLink>
-          <RouterLink class="role-btn role-btn--soft" to="/workspace">返回工作台</RouterLink>
         </div>
       </section>
 
@@ -213,6 +213,12 @@ onMounted(fetchAll)
         </div>
 
         <div v-else-if="!loading" class="role-empty">暂无已分配用户</div>
+        <SystemPagination
+          v-model:page-num="allocatedQuery.pageNum"
+          v-model:page-size="allocatedQuery.pageSize"
+          :total="allocatedTotal"
+          @change="fetchAllocatedUsers"
+        />
       </section>
 
       <section class="hk-panel">
@@ -286,6 +292,12 @@ onMounted(fetchAll)
         </div>
 
         <div v-else-if="!loading" class="role-empty">暂无可分配用户</div>
+        <SystemPagination
+          v-model:page-num="candidateQuery.pageNum"
+          v-model:page-size="candidateQuery.pageSize"
+          :total="candidateTotal"
+          @change="fetchCandidateUsers"
+        />
       </section>
     </div>
   </AppShell>

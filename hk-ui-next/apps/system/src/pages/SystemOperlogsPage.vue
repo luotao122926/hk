@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
-import { RouterLink } from 'vue-router'
 import { AppShell } from '@hk/ui'
 import { getService, runtimeEnv } from '@hk/config'
 import { exportCsv, type OperlogRow } from '@hk/core'
 import SystemOperlogDetailDialog from '../components/SystemOperlogDetailDialog.vue'
+import SystemPagination from '../components/SystemPagination.vue'
 import { useSystemOperlogs } from '../composables/useSystemOperlogs'
 
 const service = getService('system')
@@ -173,7 +173,6 @@ onMounted(fetchOperlogs)
             <button class="log-btn log-btn--danger" :disabled="cleaning" @click="handleClean">
               {{ cleaning ? '清空中...' : '清空日志' }}
             </button>
-            <RouterLink class="log-btn log-btn--plain" to="/workspace">返回工作台</RouterLink>
           </div>
         </div>
       </section>
@@ -230,6 +229,12 @@ onMounted(fetchOperlogs)
           </table>
         </div>
         <div v-else-if="!loading" class="log-empty">暂无操作日志</div>
+        <SystemPagination
+          v-model:page-num="query.pageNum"
+          v-model:page-size="query.pageSize"
+          :total="total"
+          @change="fetchOperlogs"
+        />
       </section>
     </div>
     <SystemOperlogDetailDialog :open="detailOpen" :model-value="detailModel" @close="closeDetail" />

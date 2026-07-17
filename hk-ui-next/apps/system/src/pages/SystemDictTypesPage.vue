@@ -4,6 +4,7 @@ import { RouterLink } from 'vue-router'
 import { AppShell } from '@hk/ui'
 import { getService, runtimeEnv } from '@hk/config'
 import { exportCsv, type DictTypeRow } from '@hk/core'
+import SystemPagination from '../components/SystemPagination.vue'
 import SystemDictTypeFormDialog from '../components/SystemDictTypeFormDialog.vue'
 import { useSystemDictTypes } from '../composables/useSystemDictTypes'
 
@@ -115,7 +116,6 @@ onMounted(fetchDictTypes)
             <button class="dict-btn dict-btn--soft" :disabled="refreshing" @click="handleRefreshCache">
               {{ refreshing ? '刷新中...' : '刷新缓存' }}
             </button>
-            <RouterLink class="dict-btn dict-btn--plain" to="/workspace">返回工作台</RouterLink>
           </div>
         </div>
       </section>
@@ -169,6 +169,12 @@ onMounted(fetchDictTypes)
         </div>
 
         <div v-else-if="!loading" class="dict-empty">暂无字典类型数据</div>
+        <SystemPagination
+          v-model:page-num="query.pageNum"
+          v-model:page-size="query.pageSize"
+          :total="total"
+          @change="fetchDictTypes"
+        />
       </section>
     </div>
 

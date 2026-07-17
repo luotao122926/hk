@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
-import { RouterLink } from 'vue-router'
 import { AppShell } from '@hk/ui'
 import { getService, runtimeEnv } from '@hk/config'
 import { exportCsv, type LogininforRow } from '@hk/core'
+import SystemPagination from '../components/SystemPagination.vue'
 import { useSystemLogininfors } from '../composables/useSystemLogininfors'
 
 const service = getService('system')
@@ -153,7 +153,6 @@ onMounted(fetchLogininfors)
             <button class="login-btn login-btn--soft" :disabled="unlocking || selectedUserNames.length !== 1" @click="handleUnlock">
               {{ unlocking ? '解锁中...' : '解锁用户' }}
             </button>
-            <RouterLink class="login-btn login-btn--plain" to="/workspace">返回工作台</RouterLink>
           </div>
         </div>
       </section>
@@ -199,6 +198,12 @@ onMounted(fetchLogininfors)
           </table>
         </div>
         <div v-else-if="!loading" class="login-empty">暂无登录日志</div>
+        <SystemPagination
+          v-model:page-num="query.pageNum"
+          v-model:page-size="query.pageSize"
+          :total="total"
+          @change="fetchLogininfors"
+        />
       </section>
     </div>
   </AppShell>

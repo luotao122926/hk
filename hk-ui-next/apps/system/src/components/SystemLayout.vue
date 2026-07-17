@@ -188,6 +188,48 @@ onMounted(() => {
   box-shadow: 0 18px 45px rgba(15, 23, 42, 0.07);
 }
 
+.system-content :deep([class$="-toolbar"]),
+.system-content :deep(.filters) {
+  grid-template-columns: repeat(auto-fit, minmax(150px, 180px)) !important;
+  gap: 12px !important;
+  align-items: end;
+}
+
+.system-content :deep([class$="-field"]),
+.system-content :deep(.filters-field) {
+  gap: 6px !important;
+  min-width: 0 !important;
+  max-width: 180px;
+}
+
+.system-content :deep([class$="-field"] span),
+.system-content :deep(.filters-field span) {
+  font-size: 12px !important;
+}
+
+.system-content :deep([class$="-field"] input),
+.system-content :deep([class$="-field"] select),
+.system-content :deep(.filters-field input),
+.system-content :deep(.filters-field select) {
+  min-height: 34px !important;
+  height: 34px !important;
+  padding: 6px 10px !important;
+  border-radius: 10px !important;
+  font-size: 13px !important;
+}
+
+.system-content :deep([class$="-actions"]),
+.system-content :deep(.filters-actions) {
+  gap: 8px !important;
+}
+
+.system-content :deep([class$="-btn"]) {
+  min-height: 34px !important;
+  padding: 0 12px !important;
+  border-radius: 10px !important;
+  font-size: 13px !important;
+}
+
 .system-page-enter-active,
 .system-page-leave-active {
   transition:

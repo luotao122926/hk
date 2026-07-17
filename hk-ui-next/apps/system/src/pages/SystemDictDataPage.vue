@@ -4,6 +4,7 @@ import { RouterLink, useRoute } from 'vue-router'
 import { AppShell } from '@hk/ui'
 import { getService, runtimeEnv } from '@hk/config'
 import { exportCsv, type DictDataRow } from '@hk/core'
+import SystemPagination from '../components/SystemPagination.vue'
 import SystemDictDataFormDialog from '../components/SystemDictDataFormDialog.vue'
 import { useSystemDictData } from '../composables/useSystemDictData'
 
@@ -93,7 +94,6 @@ onMounted(initialize)
         </div>
         <div class="dict-data-links">
           <RouterLink class="dict-data-btn dict-data-btn--plain" to="/dicts">返回字典类型</RouterLink>
-          <RouterLink class="dict-data-btn dict-data-btn--soft" to="/workspace">返回工作台</RouterLink>
         </div>
       </section>
 
@@ -180,6 +180,12 @@ onMounted(initialize)
         </div>
 
         <div v-else-if="!loading" class="dict-data-empty">暂无字典数据</div>
+        <SystemPagination
+          v-model:page-num="query.pageNum"
+          v-model:page-size="query.pageSize"
+          :total="total"
+          @change="fetchDictData"
+        />
       </section>
     </div>
 

@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
-import { RouterLink } from 'vue-router'
 import { AppShell } from '@hk/ui'
 import { getService, runtimeEnv } from '@hk/config'
 import { exportCsv, type NoticeRow } from '@hk/core'
 import NoticeReadUsersDialog from '../components/NoticeReadUsersDialog.vue'
+import SystemPagination from '../components/SystemPagination.vue'
 import SystemNoticeFormDialog from '../components/SystemNoticeFormDialog.vue'
 import { useNoticeReadUsers } from '../composables/useNoticeReadUsers'
 import { useSystemNotices } from '../composables/useSystemNotices'
@@ -138,7 +138,6 @@ onMounted(fetchNotices)
             <button class="notice-btn notice-btn--plain" @click="handleReset">重置</button>
             <button class="notice-btn notice-btn--create" @click="openCreateForm">新增公告</button>
             <button class="notice-btn notice-btn--warning" :disabled="!rows.length" @click="handleExport">导出表格</button>
-            <RouterLink class="notice-btn notice-btn--plain" to="/workspace">返回工作台</RouterLink>
           </div>
         </div>
       </section>
@@ -194,6 +193,12 @@ onMounted(fetchNotices)
         </div>
 
         <div v-else-if="!loading" class="notice-empty">暂无公告数据</div>
+        <SystemPagination
+          v-model:page-num="query.pageNum"
+          v-model:page-size="query.pageSize"
+          :total="total"
+          @change="fetchNotices"
+        />
       </section>
     </div>
 

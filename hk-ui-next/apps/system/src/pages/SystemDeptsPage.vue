@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
-import { RouterLink } from 'vue-router'
 import { AppShell } from '@hk/ui'
 import { getService, runtimeEnv } from '@hk/config'
 import SystemDeptFormDialog from '../components/SystemDeptFormDialog.vue'
@@ -90,7 +89,6 @@ onMounted(fetchDepts)
             <button class="dept-btn dept-btn--create" :disabled="sortSaving" @click="handleSaveSort">
               {{ sortSaving ? '保存中...' : '保存排序' }}
             </button>
-            <RouterLink class="dept-btn dept-btn--plain" to="/workspace">返回工作台</RouterLink>
           </div>
         </div>
       </section>
