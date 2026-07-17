@@ -2,8 +2,8 @@ package com.hk.system.controller;
 
 import java.util.List;
 
-import jakarta.servlet.http.HttpServletResponse;
 import jakarta.annotation.Resource;
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -23,10 +23,12 @@ import com.hk.common.security.annotation.RequiresPermissions;
 import com.hk.common.security.utils.SecurityUtils;
 import com.hk.system.api.domain.SysDept;
 import com.hk.system.api.domain.SysRole;
+import com.hk.system.api.domain.SysSystem;
 import com.hk.system.api.domain.SysUser;
 import com.hk.system.domain.SysUserRole;
 import com.hk.system.service.ISysDeptService;
 import com.hk.system.service.ISysRoleService;
+import com.hk.system.service.ISysSystemService;
 import com.hk.system.service.ISysUserService;
 
 /**
@@ -46,6 +48,9 @@ public class SysRoleController extends BaseController {
     @Resource
     private ISysDeptService deptService;
 
+    @Resource
+    private ISysSystemService systemService;
+
     @RequiresPermissions("system:role:list")
     @GetMapping("/list")
     public TableDataInfo list(SysRole role) {
@@ -63,9 +68,6 @@ public class SysRoleController extends BaseController {
         util.exportExcel(response, list, "角色数据");
     }
 
-    /**
-     * 根据角色编号获取详细信息
-     */
     @RequiresPermissions("system:role:query")
     @GetMapping(value = "/{roleId}")
     public AjaxResult getInfo(@PathVariable Long roleId) {
@@ -73,9 +75,6 @@ public class SysRoleController extends BaseController {
         return success(roleService.selectRoleById(roleId));
     }
 
-    /**
-     * 新增角色
-     */
     @RequiresPermissions("system:role:add")
     @Log(title = "角色管理", businessType = BusinessType.INSERT)
     @PostMapping
@@ -87,12 +86,8 @@ public class SysRoleController extends BaseController {
         }
         role.setCreateBy(SecurityUtils.getUsername());
         return toAjax(roleService.insertRole(role));
-
     }
 
-    /**
-     * 修改保存角色
-     */
     @RequiresPermissions("system:role:edit")
     @Log(title = "角色管理", businessType = BusinessType.UPDATE)
     @PutMapping
@@ -108,9 +103,6 @@ public class SysRoleController extends BaseController {
         return toAjax(roleService.updateRole(role));
     }
 
-    /**
-     * 修改保存数据权限
-     */
     @RequiresPermissions("system:role:edit")
     @Log(title = "角色管理", businessType = BusinessType.UPDATE)
     @PutMapping("/dataScope")
@@ -120,9 +112,6 @@ public class SysRoleController extends BaseController {
         return toAjax(roleService.authDataScope(role));
     }
 
-    /**
-     * 状态修改
-     */
     @RequiresPermissions("system:role:edit")
     @Log(title = "角色管理", businessType = BusinessType.UPDATE)
     @PutMapping("/changeStatus")
@@ -133,9 +122,6 @@ public class SysRoleController extends BaseController {
         return toAjax(roleService.updateRoleStatus(role));
     }
 
-    /**
-     * 删除角色
-     */
     @RequiresPermissions("system:role:remove")
     @Log(title = "角色管理", businessType = BusinessType.DELETE)
     @DeleteMapping("/{roleIds}")
@@ -143,18 +129,12 @@ public class SysRoleController extends BaseController {
         return toAjax(roleService.deleteRoleByIds(roleIds));
     }
 
-    /**
-     * 获取角色选择框列表
-     */
     @RequiresPermissions("system:role:query")
     @GetMapping("/optionselect")
     public AjaxResult optionselect() {
         return success(roleService.selectRoleAll());
     }
 
-    /**
-     * 查询已分配用户角色列表
-     */
     @RequiresPermissions("system:role:list")
     @GetMapping("/authUser/allocatedList")
     public TableDataInfo allocatedList(SysUser user) {
@@ -163,9 +143,6 @@ public class SysRoleController extends BaseController {
         return getDataTable(list);
     }
 
-    /**
-     * 查询未分配用户角色列表
-     */
     @RequiresPermissions("system:role:list")
     @GetMapping("/authUser/unallocatedList")
     public TableDataInfo unallocatedList(SysUser user) {
@@ -174,9 +151,6 @@ public class SysRoleController extends BaseController {
         return getDataTable(list);
     }
 
-    /**
-     * 取消授权用户
-     */
     @RequiresPermissions("system:role:edit")
     @Log(title = "角色管理", businessType = BusinessType.GRANT)
     @PutMapping("/authUser/cancel")
@@ -184,9 +158,6 @@ public class SysRoleController extends BaseController {
         return toAjax(roleService.deleteAuthUser(userRole));
     }
 
-    /**
-     * 批量取消授权用户
-     */
     @RequiresPermissions("system:role:edit")
     @Log(title = "角色管理", businessType = BusinessType.GRANT)
     @PutMapping("/authUser/cancelAll")
@@ -194,9 +165,6 @@ public class SysRoleController extends BaseController {
         return toAjax(roleService.deleteAuthUsers(roleId, userIds));
     }
 
-    /**
-     * 批量选择用户授权
-     */
     @RequiresPermissions("system:role:edit")
     @Log(title = "角色管理", businessType = BusinessType.GRANT)
     @PutMapping("/authUser/selectAll")
@@ -205,15 +173,22 @@ public class SysRoleController extends BaseController {
         return toAjax(roleService.insertAuthUsers(roleId, userIds));
     }
 
-    /**
-     * 获取对应角色部门树列表
-     */
     @RequiresPermissions("system:role:query")
     @GetMapping(value = "/deptTree/{roleId}")
     public AjaxResult deptTree(@PathVariable("roleId") Long roleId) {
         AjaxResult ajax = AjaxResult.success();
         ajax.put("checkedKeys", deptService.selectDeptListByRoleId(roleId));
         ajax.put("depts", deptService.selectDeptTreeList(new SysDept()));
+        return ajax;
+    }
+
+    @RequiresPermissions("system:role:query")
+    @GetMapping(value = "/systemList/{roleId}")
+    public AjaxResult systemList(@PathVariable("roleId") Long roleId) {
+        AjaxResult ajax = AjaxResult.success();
+        List<SysSystem> systems = systemService.selectSystemAll();
+        ajax.put("checkedKeys", systemService.selectSystemListByRoleId(roleId));
+        ajax.put("systems", systems);
         return ajax;
     }
 }

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hk.system.mapper.SysRoleSystemMapper">
+    <resultMap type="com.hk.system.domain.SysRoleSystem" id="SysRoleSystemResult">
+        <result property="roleId" column="role_id"/>
+        <result property="systemId" column="system_id"/>
+    </resultMap>
+
+    <delete id="deleteRoleSystemByRoleId" parameterType="java.lang.Long">
+        delete
+        from sys_role_system
+        where role_id = #{roleId}
+    </delete>
+
+    <delete id="deleteRoleSystem" parameterType="java.lang.Long">
+        delete from sys_role_system where role_id in
+        <foreach collection="array" item="roleId" open="(" separator="," close=")">
+            #{roleId}
+        </foreach>
+    </delete>
+
+    <insert id="batchRoleSystem">
+        insert into sys_role_system(role_id, system_id) values
+        <foreach item="item" index="index" collection="list" separator=",">
+            (#{item.roleId},#{item.systemId})
+        </foreach>
+    </insert>
+</mapper>

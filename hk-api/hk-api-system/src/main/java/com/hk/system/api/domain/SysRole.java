@@ -55,7 +55,7 @@ public class SysRole extends BaseEntity {
     /**
      * 数据范围
      */
-    @Excel(name = "数据范围", readConverterExp = "1=所有数据权限,2=自定义数据权限,3=本部门数据权限,4=本部门及以下数据权限,5=仅本人数据权限")
+    @Excel(name = "数据范围", readConverterExp = "1=全部数据权限,2=自定义数据权限,3=本部门数据权限,4=本部门及以下数据权限,5=仅本人数据权限")
     private String dataScope;
 
     /**
@@ -95,12 +95,16 @@ public class SysRole extends BaseEntity {
     private Long[] deptIds;
 
     /**
+     * 系统组
+     */
+    private Long[] systemIds;
+
+    /**
      * 角色菜单权限
      */
     private Set<String> permissions;
 
     public SysRole() {
-
     }
 
     public SysRole(Long roleId) {
@@ -132,6 +136,7 @@ public class SysRole extends BaseEntity {
                 .append("updateBy", getUpdateBy())
                 .append("updateTime", getUpdateTime())
                 .append("remark", getRemark())
+                .append("systemIds", getSystemIds())
                 .toString();
     }
 }
