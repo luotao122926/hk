@@ -34,6 +34,12 @@ public class TreeSelect implements Serializable {
     private boolean disabled = false;
 
     /**
+     * 菜单类型
+     */
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private String menuType;
+
+    /**
      * 子节点
      */
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
@@ -52,6 +58,7 @@ public class TreeSelect implements Serializable {
     public TreeSelect(SysMenu menu) {
         this.id = menu.getMenuId();
         this.label = menu.getMenuName();
+        this.menuType = menu.getMenuType();
         this.children = menu.getChildren().stream().map(TreeSelect::new).collect(Collectors.toList());
     }
 
@@ -77,6 +84,14 @@ public class TreeSelect implements Serializable {
 
     public void setDisabled(boolean disabled) {
         this.disabled = disabled;
+    }
+
+    public String getMenuType() {
+        return menuType;
+    }
+
+    public void setMenuType(String menuType) {
+        this.menuType = menuType;
     }
 
     public List<TreeSelect> getChildren() {

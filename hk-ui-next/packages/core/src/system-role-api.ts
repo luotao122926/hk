@@ -41,6 +41,8 @@ export interface RoleFormResponse {
 export interface TreeNode {
   id: string | number
   label: string
+  disabled?: boolean
+  menuType?: 'M' | 'C' | 'F'
   children?: TreeNode[]
 }
 

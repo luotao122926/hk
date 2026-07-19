@@ -7,8 +7,6 @@ export interface SystemModuleListQuery {
   systemCode?: string
   systemName?: string
   status?: string
-  beginTime?: string
-  endTime?: string
 }
 
 export interface SystemModuleRow {

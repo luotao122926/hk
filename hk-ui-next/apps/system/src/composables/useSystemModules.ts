@@ -40,9 +40,7 @@ export function useSystemModules() {
     pageSize: 10,
     systemCode: '',
     systemName: '',
-    status: '',
-    beginTime: '',
-    endTime: ''
+    status: ''
   })
 
   const hasRows = computed(() => rows.value.length > 0)
@@ -127,8 +125,6 @@ export function useSystemModules() {
     query.systemCode = ''
     query.systemName = ''
     query.status = ''
-    query.beginTime = ''
-    query.endTime = ''
   }
 
   return {

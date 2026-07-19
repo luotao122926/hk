@@ -3,7 +3,6 @@ import { onMounted } from 'vue'
 import { AppShell } from '@hk/ui'
 import { getService, runtimeEnv } from '@hk/config'
 import { exportCsv, type SystemModuleRow } from '@hk/core'
-import SystemDateRangeField from '../components/SystemDateRangeField.vue'
 import SystemModuleFormDialog from '../components/SystemModuleFormDialog.vue'
 import SystemMoreActions from '../components/SystemMoreActions.vue'
 import SystemPagination from '../components/SystemPagination.vue'
@@ -86,7 +85,6 @@ onMounted(fetchSystemModules)
               <option value="1">停用</option>
             </select>
           </label>
-          <SystemDateRangeField v-model:start="query.beginTime" v-model:end="query.endTime" />
           <div class="module-actions">
             <button class="module-btn" :disabled="loading" @click="handleSearch">{{ loading ? '查询中...' : '查询' }}</button>
             <button class="module-btn module-btn--create" @click="handleOpenCreate">新增系统模块</button>

@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed, reactive, watch } from 'vue'
+import { reactive, watch } from 'vue'
 import type { SystemModuleRow, TreeNode } from '@hk/core'
+import SystemMenuTreeList from './SystemMenuTreeList.vue'
 
 const props = defineProps<{
   open: boolean
@@ -46,21 +47,6 @@ watch(
   },
   { immediate: true, deep: true }
 )
-
-const flattenedMenus = computed(() => {
-  const items: Array<{ id: string | number; label: string }> = []
-  function walk(nodes: TreeNode[], prefix = '') {
-    nodes.forEach((node) => {
-      const label = prefix ? `${prefix} / ${node.label}` : node.label
-      items.push({ id: node.id, label })
-      if (node.children?.length) {
-        walk(node.children, label)
-      }
-    })
-  }
-  walk(props.menuOptions)
-  return items
-})
 
 function toggleMenu(menuId: string | number, checked: boolean) {
   const selected = new Set(form.menuIds || [])
@@ -127,16 +113,19 @@ function handleSubmit() {
 
         <fieldset class="module-menu-field">
           <legend>关联菜单</legend>
-          <div class="module-menu-options">
-            <label v-for="menu in flattenedMenus" :key="menu.id" class="module-menu-option">
-              <input
-                type="checkbox"
-                :checked="form.menuIds?.includes(menu.id)"
-                @change="toggleMenu(menu.id, ($event.target as HTMLInputElement).checked)"
-              />
-              <span>{{ menu.label }}</span>
-            </label>
-            <p v-if="!flattenedMenus.length" class="module-menu-empty">暂无可关联菜单</p>
+          <div class="module-menu-list">
+            <div v-if="menuOptions.length" class="module-menu-list__header">
+              <span>菜单名称</span>
+              <span>类型</span>
+              <span>关联状态</span>
+            </div>
+            <SystemMenuTreeList
+              v-if="menuOptions.length"
+              :nodes="menuOptions"
+              :selected-ids="form.menuIds || []"
+              @toggle="toggleMenu"
+            />
+            <p v-else class="module-menu-empty">暂无可关联菜单</p>
           </div>
         </fieldset>
 
@@ -168,15 +157,13 @@ function handleSubmit() {
 .module-dialog-field span, .module-menu-field legend { color: #334155; font-size: 13px; font-weight: 700; }
 .module-dialog-field input, .module-dialog-field select, .module-dialog-field textarea { width: 100%; border: 1px solid rgba(148, 163, 184, 0.35); border-radius: 8px; padding: 10px 12px; background: #fff; font: inherit; }
 .module-menu-field { min-width: 0; margin: 0; padding: 0; border: 0; }
-.module-menu-options { max-height: 240px; margin-top: 8px; overflow-y: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; padding: 12px; border: 1px solid rgba(148, 163, 184, 0.3); border-radius: 8px; }
-.module-menu-option { min-width: 0; display: flex; align-items: flex-start; gap: 8px; color: #475569; font-size: 13px; }
-.module-menu-option input { margin-top: 2px; }
-.module-menu-option span { min-width: 0; overflow-wrap: anywhere; }
-.module-menu-empty { grid-column: 1 / -1; margin: 0; color: #64748b; text-align: center; }
+.module-menu-list { max-height: 320px; margin-top: 8px; overflow-y: auto; border: 1px solid rgba(148, 163, 184, 0.3); border-radius: 6px; }
+.module-menu-list__header { min-height: 38px; display: grid; grid-template-columns: minmax(180px, 1fr) 72px 82px; align-items: center; gap: 8px; padding: 0 10px 0 46px; border-bottom: 1px solid rgba(148, 163, 184, 0.24); background: #f1f5f9; color: #475569; font-size: 12px; font-weight: 700; }
+.module-menu-empty { margin: 0; padding: 28px 16px; color: #64748b; text-align: center; }
 .module-dialog-actions { margin-top: 24px; justify-content: flex-end; }
 .module-dialog-close, .module-dialog-cancel, .module-dialog-submit { border: 0; border-radius: 8px; padding: 0 16px; cursor: pointer; }
 .module-dialog-close, .module-dialog-cancel { background: #e2e8f0; color: #0f172a; }
 .module-dialog-submit { background: #2563eb; color: #fff; font-weight: 700; }
 .module-dialog-submit:disabled { opacity: 0.65; cursor: not-allowed; }
-@media (max-width: 760px) { .module-dialog-grid, .module-menu-options { grid-template-columns: 1fr; } }
+@media (max-width: 760px) { .module-dialog-grid { grid-template-columns: 1fr; } }
 </style>
