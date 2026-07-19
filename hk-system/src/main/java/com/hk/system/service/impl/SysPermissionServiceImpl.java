@@ -2,7 +2,9 @@ package com.hk.system.service.impl;
 
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
@@ -63,13 +65,19 @@ public class SysPermissionServiceImpl implements ISysPermissionService {
             List<SysRole> roles = user.getRoles();
             if (!CollectionUtils.isEmpty(roles)) {
                 // 多角色设置permissions属性，以便数据权限匹配权限
-                for (SysRole role : roles) {
-                    if (StringUtils.equals(role.getStatus(), UserConstants.ROLE_NORMAL) && !role.isAdmin()) {
-                        Set<String> rolePerms = menuService.selectMenuPermsByRoleId(role.getRoleId());
-                        role.setPermissions(rolePerms);
-                        perms.addAll(rolePerms);
-                    }
-                }
+                List<SysRole> normalRoles = roles.stream()
+                        .filter(role -> StringUtils.equals(role.getStatus(), UserConstants.ROLE_NORMAL))
+                        .filter(role -> !role.isAdmin())
+                        .toList();
+                List<Long> roleIds = normalRoles.stream().map(SysRole::getRoleId).toList();
+                Map<Long, Set<String>> rolePermsMap = menuService.selectMenuPermsByRoleIds(roleIds);
+                perms.addAll(normalRoles.stream()
+                        .flatMap(role -> {
+                            Set<String> rolePerms = rolePermsMap.getOrDefault(role.getRoleId(), Set.of());
+                            role.setPermissions(rolePerms);
+                            return rolePerms.stream();
+                        })
+                        .collect(Collectors.toSet()));
             } else {
                 perms.addAll(menuService.selectMenuPermsByUserId(user.getUserId()));
             }

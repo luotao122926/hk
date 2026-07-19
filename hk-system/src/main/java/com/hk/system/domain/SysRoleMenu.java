@@ -23,11 +23,17 @@ public class SysRoleMenu {
      */
     private Long menuId;
 
+    /**
+     * 菜单权限字符
+     */
+    private String perms;
+
     @Override
     public String toString() {
         return new ToStringBuilder(this, ToStringStyle.MULTI_LINE_STYLE)
                 .append("roleId", getRoleId())
                 .append("menuId", getMenuId())
+                .append("perms", getPerms())
                 .toString();
     }
 }

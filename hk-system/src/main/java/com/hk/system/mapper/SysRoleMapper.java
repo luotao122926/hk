@@ -2,6 +2,8 @@ package com.hk.system.mapper;
 
 import java.util.List;
 
+import org.apache.ibatis.annotations.Param;
+
 import com.hk.system.api.domain.SysRole;
 
 /**
@@ -17,6 +19,14 @@ public interface SysRoleMapper {
      * @return 角色数据集合信息
      */
     List<SysRole> selectRoleList(SysRole role);
+
+    /**
+     * 根据角色ID集合查询角色数据
+     *
+     * @param roleIds 角色ID集合
+     * @return 角色列表
+     */
+    List<SysRole> selectRoleListByIds(@Param("roleIds") List<Long> roleIds);
 
     /**
      * 根据用户ID查询角色

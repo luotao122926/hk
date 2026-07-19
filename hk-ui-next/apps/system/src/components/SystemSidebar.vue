@@ -32,6 +32,7 @@ const menuGroups: SystemMenuGroup[] = [
     icon: 'CF',
     children: [
       { title: '菜单管理', path: '/menus', icon: 'M' },
+      { title: '系统模块管理', path: '/systems', icon: 'S' },
       { title: '参数配置', path: '/configs', icon: 'C' },
       { title: '字典管理', path: '/dicts', icon: 'T' },
       { title: '通知公告', path: '/notices', icon: 'N' }

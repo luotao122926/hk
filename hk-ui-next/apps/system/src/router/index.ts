@@ -53,6 +53,12 @@ const router = createRouter({
           meta: { title: '参数配置', description: '维护系统参数键值、内置状态与运行配置。' }
         },
         {
+          path: 'systems',
+          name: 'systems',
+          component: () => import('../pages/SystemModulesPage.vue'),
+          meta: { title: '系统模块管理', description: '维护系统模块、访问入口、显示顺序与菜单归属。' }
+        },
+        {
           path: 'notices',
           name: 'notices',
           component: () => import('../pages/SystemNoticesPage.vue'),

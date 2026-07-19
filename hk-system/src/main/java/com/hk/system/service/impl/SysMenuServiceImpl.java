@@ -6,6 +6,7 @@ import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -22,6 +23,7 @@ import com.hk.common.core.utils.StringUtils;
 import com.hk.common.security.utils.SecurityUtils;
 import com.hk.system.api.domain.SysRole;
 import com.hk.system.domain.SysMenu;
+import com.hk.system.domain.SysRoleMenu;
 import com.hk.system.domain.vo.MetaVO;
 import com.hk.system.domain.vo.RouterVO;
 import com.hk.system.domain.vo.TreeSelect;
@@ -120,6 +122,19 @@ public class SysMenuServiceImpl implements ISysMenuService {
             }
         }
         return permsSet;
+    }
+
+    @Override
+    public Map<Long, Set<String>> selectMenuPermsByRoleIds(List<Long> roleIds) {
+        if (roleIds == null || roleIds.isEmpty()) {
+            return Map.of();
+        }
+        List<SysRoleMenu> roleMenus = menuMapper.selectMenuPermsByRoleIds(roleIds);
+        return roleMenus.stream().collect(Collectors.groupingBy(
+                SysRoleMenu::getRoleId,
+                Collectors.flatMapping(
+                        roleMenu -> Arrays.stream(roleMenu.getPerms().trim().split(",")),
+                        Collectors.toSet())));
     }
 
     /**

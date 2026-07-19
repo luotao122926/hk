@@ -5,6 +5,7 @@ import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
@@ -136,13 +137,14 @@ public class SysRoleServiceImpl implements ISysRoleService {
     @Override
     public void checkRoleDataScope(Long... roleIds) {
         if (!SecurityUtils.isAdmin()) {
-            for (Long roleId : roleIds) {
-                SysRole role = new SysRole();
-                role.setRoleId(roleId);
-                List<SysRole> roles = SpringUtils.getAopProxy(this).selectRoleList(role);
-                if (StringUtils.isEmpty(roles)) {
-                    throw new ServiceException("没有权限访问角色数据");
-                }
+            List<Long> ids = Arrays.stream(roleIds).filter(StringUtils::isNotNull).distinct().toList();
+            if (ids.isEmpty()) {
+                throw new ServiceException("没有权限访问角色数据");
+            }
+            List<SysRole> roles = roleMapper.selectRoleListByIds(ids);
+            Set<Long> accessibleIds = roles.stream().map(SysRole::getRoleId).collect(Collectors.toSet());
+            if (accessibleIds.size() != ids.size()) {
+                throw new ServiceException("没有权限访问角色数据");
             }
         }
     }

@@ -7,7 +7,8 @@ import {
   listMenus,
   updateMenu,
   updateMenuSort,
-  type MenuRow
+  type MenuRow,
+  type MenuTreeNode
 } from '@hk/core'
 
 interface MenuOption {
@@ -41,12 +42,19 @@ function createEmptyMenu(parentId: string | number = 0): MenuRow {
   }
 }
 
-function flattenOptions(nodes: MenuRow[], level = 0): MenuOption[] {
+function flattenOptions(
+  nodes: MenuTreeNode[],
+  level = 0,
+  excludedMenuId?: string | number
+): MenuOption[] {
   return nodes.flatMap((node) => {
+    if (excludedMenuId !== undefined && String(node.id) === String(excludedMenuId)) {
+      return []
+    }
     const prefix = level > 0 ? `${'  '.repeat(level)}- ` : ''
     return [
-      { value: node.menuId || 0, label: `${prefix}${node.menuName}` },
-      ...flattenOptions(node.children || [], level + 1)
+      { value: node.id, label: `${prefix}${node.label}` },
+      ...flattenOptions(node.children || [], level + 1, excludedMenuId)
     ]
   })
 }
@@ -111,11 +119,11 @@ export function useSystemMenus() {
     }
   }
 
-  async function loadParentOptions() {
+  async function loadParentOptions(excludedMenuId?: string | number) {
     const response = await getMenuTreeSelect()
     parentOptions.value = [
       { value: 0, label: '顶级菜单' },
-      ...flattenOptions(response.data || [])
+      ...flattenOptions(response.data || [], 0, excludedMenuId)
     ]
   }
 
@@ -130,7 +138,7 @@ export function useSystemMenus() {
     formTitle.value = '编辑菜单'
     const [menuResponse] = await Promise.all([
       getMenu(menuId),
-      loadParentOptions()
+      loadParentOptions(menuId)
     ])
     formModel.value = {
       ...createEmptyMenu(),

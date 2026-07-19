@@ -27,6 +27,11 @@
         <result property="remark" column="remark"/>
     </resultMap>
 
+    <resultMap type="com.hk.system.domain.SysRoleMenu" id="SysRoleMenuPermissionResult">
+        <result property="roleId" column="role_id"/>
+        <result property="perms" column="perms"/>
+    </resultMap>
+
     <sql id="selectMenuVo">
         select menu_id,
                menu_name,
@@ -171,6 +176,19 @@
                  left join sys_role_menu rm on m.menu_id = rm.menu_id
         where m.status = '0'
           and rm.role_id = #{roleId}
+    </select>
+
+    <select id="selectMenuPermsByRoleIds" resultMap="SysRoleMenuPermissionResult">
+        select distinct rm.role_id, m.perms
+        from sys_role_menu rm
+                 inner join sys_menu m on m.menu_id = rm.menu_id
+        where m.status = '0'
+          and m.perms is not null
+          and m.perms != ''
+          and rm.role_id in
+        <foreach collection="roleIds" item="roleId" open="(" separator="," close=")">
+            #{roleId}
+        </foreach>
     </select>
 
     <select id="selectMenuById" parameterType="java.lang.Long" resultMap="SysMenuResult">

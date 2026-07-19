@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.apache.ibatis.annotations.Param;
 import com.hk.system.domain.SysMenu;
+import com.hk.system.domain.SysRoleMenu;
 
 /**
  * 菜单表 数据层
@@ -41,6 +42,14 @@ public interface SysMenuMapper {
      * @return 权限列表
      */
     List<String> selectMenuPermsByRoleId(Long roleId);
+
+    /**
+     * 根据角色ID集合查询权限
+     *
+     * @param roleIds 角色ID集合
+     * @return 角色菜单权限列表
+     */
+    List<SysRoleMenu> selectMenuPermsByRoleIds(@Param("roleIds") List<Long> roleIds);
 
     /**
      * 根据用户ID查询权限

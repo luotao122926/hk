@@ -66,6 +66,15 @@
         order by r.role_sort
     </select>
 
+    <select id="selectRoleListByIds" resultMap="SysRoleResult">
+        <include refid="selectRoleVo"/>
+        where r.del_flag = '0'
+          and r.role_id in
+        <foreach collection="roleIds" item="roleId" open="(" separator="," close=")">
+            #{roleId}
+        </foreach>
+    </select>
+
     <select id="selectRolePermissionByUserId" parameterType="java.lang.Long" resultMap="SysRoleResult">
         <include refid="selectRoleVo"/>
         WHERE r.del_flag = '0' and ur.user_id = #{userId}

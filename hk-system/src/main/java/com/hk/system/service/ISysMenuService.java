@@ -1,6 +1,7 @@
 package com.hk.system.service;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import com.hk.system.domain.SysMenu;
@@ -45,6 +46,14 @@ public interface ISysMenuService {
      * @return 权限列表
      */
     Set<String> selectMenuPermsByRoleId(Long roleId);
+
+    /**
+     * 根据角色ID集合查询并分组权限
+     *
+     * @param roleIds 角色ID集合
+     * @return 角色ID与权限集合映射
+     */
+    Map<Long, Set<String>> selectMenuPermsByRoleIds(List<Long> roleIds);
 
     /**
      * 根据用户ID查询菜单树信息

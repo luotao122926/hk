@@ -34,6 +34,12 @@ export interface MenuFormResponse {
   data?: MenuRow
 }
 
+export interface MenuTreeNode {
+  id: number | string
+  label: string
+  children?: MenuTreeNode[]
+}
+
 function toQueryString(query: MenuListQuery) {
   const params = new URLSearchParams()
   Object.entries(query).forEach(([key, value]) => {
@@ -60,7 +66,7 @@ export function getMenu(menuId: string | number) {
 }
 
 export function getMenuTreeSelect() {
-  return request<{ data: MenuRow[] }>({
+  return request<{ data: MenuTreeNode[] }>({
     path: '/system/menu/treeselect',
     method: 'GET'
   })
