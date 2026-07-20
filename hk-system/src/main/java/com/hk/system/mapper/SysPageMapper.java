@@ -1,0 +1,17 @@
+package com.hk.system.mapper;
+
+import com.hk.system.domain.SysPage;
+import java.util.List;
+import org.apache.ibatis.annotations.Param;
+
+public interface SysPageMapper {
+    List<SysPage> selectPageList(@Param("query") SysPage query);
+    List<SysPage> selectPageAll();
+    SysPage selectPageById(@Param("pageId") Long pageId);
+    int insertPage(@Param("page") SysPage page);
+    int batchInsert(@Param("list") List<SysPage> list);
+    int updatePage(@Param("page") SysPage page);
+    int batchUpdate(@Param("list") List<SysPage> list);
+    int deletePageById(@Param("pageId") Long pageId);
+    int deletePageByIds(@Param("pageIds") Long[] pageIds);
+}

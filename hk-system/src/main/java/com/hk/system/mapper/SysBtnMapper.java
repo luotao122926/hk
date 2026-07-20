@@ -1,0 +1,17 @@
+package com.hk.system.mapper;
+
+import com.hk.system.domain.SysBtn;
+import java.util.List;
+import org.apache.ibatis.annotations.Param;
+
+public interface SysBtnMapper {
+    List<SysBtn> selectBtnList(@Param("query") SysBtn query);
+    List<SysBtn> selectBtnAll();
+    SysBtn selectBtnById(@Param("btnId") Long btnId);
+    int insertBtn(@Param("btn") SysBtn btn);
+    int batchInsert(@Param("list") List<SysBtn> list);
+    int updateBtn(@Param("btn") SysBtn btn);
+    int batchUpdate(@Param("list") List<SysBtn> list);
+    int deleteBtnById(@Param("btnId") Long btnId);
+    int deleteBtnByIds(@Param("btnIds") Long[] btnIds);
+}

@@ -1,0 +1,77 @@
+import { request } from './request'
+
+export interface PageRow {
+  pageId?: string | number
+  parentId?: string | number
+  pageName: string
+  orderNum?: number
+  path: string
+  component?: string
+  query?: string
+  routeName?: string
+  isFrame?: number | string
+  isCache?: number | string
+  visible?: string
+  status?: string
+  perms?: string
+  icon?: string
+  systemId?: string | number
+  menuIds?: Array<string | number>
+  btnIds?: Array<string | number>
+  columnIds?: Array<string | number>
+  remark?: string
+  createTime?: string
+}
+
+export interface BtnRow {
+  btnId?: string | number
+  btnName: string
+  perms: string
+  orderNum?: number
+  status?: string
+  remark?: string
+  createTime?: string
+}
+
+export interface ColumnRow {
+  columnId?: string | number
+  columnCode: string
+  columnName: string
+  orderNum?: number
+  status?: string
+  remark?: string
+  createTime?: string
+}
+
+export interface ResourceListResponse<T> { rows: T[]; total: number }
+export interface DataResponse<T> { data?: T }
+
+function queryString(query: Record<string, unknown>) {
+  const params = new URLSearchParams()
+  Object.entries(query).forEach(([key, value]) => {
+    if (value !== undefined && value !== null && value !== '') params.set(key, String(value))
+  })
+  const value = params.toString()
+  return value ? `?${value}` : ''
+}
+
+export function listPages(query: Record<string, unknown>) { return request<ResourceListResponse<PageRow>>({ path: `/system/page/list${queryString(query)}`, method: 'GET' }) }
+export function listPageOptions() { return request<{ data: PageRow[] }>({ path: '/system/page/optionselect', method: 'GET' }) }
+export function getPage(pageId: string | number, systemId?: string | number) { return request<DataResponse<PageRow>>({ path: `/system/page/${pageId}${queryString({ systemId })}`, method: 'GET' }) }
+export function createPage(data: PageRow) { return request<unknown>({ path: '/system/page', method: 'POST', body: JSON.stringify(data) }) }
+export function updatePage(data: PageRow) { return request<unknown>({ path: '/system/page', method: 'PUT', body: JSON.stringify(data) }) }
+export function deletePage(ids: string | number | Array<string | number>) { return request<unknown>({ path: `/system/page/${Array.isArray(ids) ? ids.join(',') : ids}`, method: 'DELETE' }) }
+
+export function listBtns(query: Record<string, unknown>) { return request<ResourceListResponse<BtnRow>>({ path: `/system/btn/list${queryString(query)}`, method: 'GET' }) }
+export function listBtnOptions() { return request<{ data: BtnRow[] }>({ path: '/system/btn/optionselect', method: 'GET' }) }
+export function getBtn(btnId: string | number) { return request<DataResponse<BtnRow>>({ path: `/system/btn/${btnId}`, method: 'GET' }) }
+export function createBtn(data: BtnRow) { return request<unknown>({ path: '/system/btn', method: 'POST', body: JSON.stringify(data) }) }
+export function updateBtn(data: BtnRow) { return request<unknown>({ path: '/system/btn', method: 'PUT', body: JSON.stringify(data) }) }
+export function deleteBtn(ids: string | number | Array<string | number>) { return request<unknown>({ path: `/system/btn/${Array.isArray(ids) ? ids.join(',') : ids}`, method: 'DELETE' }) }
+
+export function listColumns(query: Record<string, unknown>) { return request<ResourceListResponse<ColumnRow>>({ path: `/system/column/list${queryString(query)}`, method: 'GET' }) }
+export function listColumnOptions() { return request<{ data: ColumnRow[] }>({ path: '/system/column/optionselect', method: 'GET' }) }
+export function getColumn(columnId: string | number) { return request<DataResponse<ColumnRow>>({ path: `/system/column/${columnId}`, method: 'GET' }) }
+export function createColumn(data: ColumnRow) { return request<unknown>({ path: '/system/column', method: 'POST', body: JSON.stringify(data) }) }
+export function updateColumn(data: ColumnRow) { return request<unknown>({ path: '/system/column', method: 'PUT', body: JSON.stringify(data) }) }
+export function deleteColumn(ids: string | number | Array<string | number>) { return request<unknown>({ path: `/system/column/${Array.isArray(ids) ? ids.join(',') : ids}`, method: 'DELETE' }) }

@@ -1,0 +1,16 @@
+package com.hk.system.mapper;
+
+import com.hk.system.domain.SysMenuPage;
+import java.util.List;
+import org.apache.ibatis.annotations.Param;
+
+public interface SysMenuPageMapper {
+    List<SysMenuPage> selectMenuPageList(@Param("query") SysMenuPage query);
+    List<Long> selectMenuIds(@Param("systemId") Long systemId, @Param("pageId") Long pageId);
+    int batchInsert(@Param("list") List<SysMenuPage> list);
+    int deleteBySystemAndPage(@Param("systemId") Long systemId, @Param("pageId") Long pageId);
+    int deleteByPageIds(@Param("pageIds") Long[] pageIds);
+    int deleteByMenuId(@Param("menuId") Long menuId);
+    int deleteBySystemIds(@Param("systemIds") Long[] systemIds);
+    int countByMenuId(@Param("menuId") Long menuId);
+}

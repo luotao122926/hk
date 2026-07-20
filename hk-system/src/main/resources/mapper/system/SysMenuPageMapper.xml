@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hk.system.mapper.SysMenuPageMapper">
+    <resultMap id="Result" type="com.hk.system.domain.SysMenuPage"><id property="systemId" column="system_id"/><id property="menuId" column="menu_id"/><id property="pageId" column="page_id"/></resultMap>
+    <select id="selectMenuPageList" resultMap="Result">select system_id,menu_id,page_id from sys_menu_page <where><if test="query.systemId != null">and system_id=#{query.systemId}</if><if test="query.menuId != null">and menu_id=#{query.menuId}</if><if test="query.pageId != null">and page_id=#{query.pageId}</if></where></select>
+    <select id="selectMenuIds" resultType="java.lang.Long">select menu_id from sys_menu_page where system_id=#{systemId} and page_id=#{pageId}</select>
+    <insert id="batchInsert">insert ignore into sys_menu_page(system_id,menu_id,page_id) values <foreach collection="list" item="item" separator=",">(#{item.systemId},#{item.menuId},#{item.pageId})</foreach></insert>
+    <delete id="deleteBySystemAndPage">delete from sys_menu_page where system_id=#{systemId} and page_id=#{pageId}</delete>
+    <delete id="deleteByPageIds">delete from sys_menu_page where page_id in <foreach collection="pageIds" item="id" open="(" separator="," close=")">#{id}</foreach></delete>
+    <delete id="deleteByMenuId">delete from sys_menu_page where menu_id=#{menuId}</delete>
+    <delete id="deleteBySystemIds">delete from sys_menu_page where system_id in <foreach collection="systemIds" item="id" open="(" separator="," close=")">#{id}</foreach></delete>
+    <select id="countByMenuId" resultType="java.lang.Integer">select count(1) from sys_menu_page where menu_id=#{menuId}</select>
+</mapper>

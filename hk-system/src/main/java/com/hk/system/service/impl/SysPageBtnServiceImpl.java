@@ -1,0 +1,18 @@
+package com.hk.system.service.impl;
+
+import com.hk.system.domain.SysPageBtn;
+import com.hk.system.mapper.SysPageBtnMapper;
+import com.hk.system.service.ISysPageBtnService;
+import jakarta.annotation.Resource;
+import java.util.List;
+import org.springframework.stereotype.Service;
+
+@Service
+public class SysPageBtnServiceImpl implements ISysPageBtnService {
+    @Resource private SysPageBtnMapper pageBtnMapper;
+
+    @Override
+    public List<SysPageBtn> selectPageBtnList(SysPageBtn query) {
+        return pageBtnMapper.selectPageBtnList(query);
+    }
+}

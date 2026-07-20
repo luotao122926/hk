@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hk.system.mapper.SysPageBtnMapper">
+    <resultMap id="Result" type="com.hk.system.domain.SysPageBtn"><id property="systemId" column="system_id"/><id property="pageId" column="page_id"/><id property="btnId" column="btn_id"/></resultMap>
+    <select id="selectPageBtnList" resultMap="Result">select system_id,page_id,btn_id from sys_page_btn <where><if test="query.systemId != null">and system_id=#{query.systemId}</if><if test="query.pageId != null">and page_id=#{query.pageId}</if><if test="query.btnId != null">and btn_id=#{query.btnId}</if></where></select>
+    <select id="selectBtnIds" resultType="java.lang.Long">select btn_id from sys_page_btn where system_id=#{systemId} and page_id=#{pageId}</select>
+    <insert id="batchInsert">insert ignore into sys_page_btn(system_id,page_id,btn_id) values <foreach collection="list" item="item" separator=",">(#{item.systemId},#{item.pageId},#{item.btnId})</foreach></insert>
+    <delete id="deleteBySystemAndPage">delete from sys_page_btn where system_id=#{systemId} and page_id=#{pageId}</delete>
+    <delete id="deleteByPageIds">delete from sys_page_btn where page_id in <foreach collection="pageIds" item="id" open="(" separator="," close=")">#{id}</foreach></delete>
+    <delete id="deleteByBtnIds">delete from sys_page_btn where btn_id in <foreach collection="btnIds" item="id" open="(" separator="," close=")">#{id}</foreach></delete>
+    <delete id="deleteBySystemIds">delete from sys_page_btn where system_id in <foreach collection="systemIds" item="id" open="(" separator="," close=")">#{id}</foreach></delete>
+</mapper>
