@@ -198,10 +198,3 @@ where s.system_code='system'
 
 commit;
 set foreign_key_checks = 1;
-
--- Verification queries
-select menu_type, count(*) as menu_count from sys_menu group by menu_type;
-select count(*) as page_count from sys_page;
-select count(*) as btn_count from sys_btn;
-select count(*) as menu_page_count from sys_menu_page;
-select count(*) as page_btn_count from sys_page_btn;

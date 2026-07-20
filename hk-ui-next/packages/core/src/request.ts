@@ -6,6 +6,36 @@ export interface RequestOptions extends RequestInit {
   withToken?: boolean
 }
 
+let redirectingToLogin = false
+
+function getPayloadCode(payload: unknown) {
+  if (typeof payload !== 'object' || !payload || !('code' in payload)) {
+    return undefined
+  }
+  return Number(payload.code)
+}
+
+function getPayloadMessage(payload: unknown, fallback: string) {
+  if (typeof payload === 'object' && payload && 'msg' in payload) {
+    return String(payload.msg || fallback)
+  }
+  return fallback
+}
+
+function redirectToLogin() {
+  if (typeof window === 'undefined' || redirectingToLogin) {
+    return
+  }
+
+  const authAppOrigin = import.meta.env.VITE_AUTH_APP_ORIGIN || '/hk/auth'
+  const authBaseUrl = new URL(`${authAppOrigin.replace(/\/$/, '')}/`, window.location.origin)
+  const loginUrl = new URL('login', authBaseUrl)
+  loginUrl.searchParams.set('redirect', window.location.href)
+
+  redirectingToLogin = true
+  window.location.replace(loginUrl.toString())
+}
+
 async function parseResponse(response: Response) {
   const contentType = response.headers.get('content-type') || ''
   if (contentType.includes('application/json')) {
@@ -32,22 +62,24 @@ export async function request<T>(options: RequestOptions): Promise<T> {
   })
 
   const payload = await parseResponse(response)
+  const payloadCode = getPayloadCode(payload)
+
+  if (response.status === 401 || payloadCode === 401) {
+    clearAuthSession()
+    if (options.withToken !== false) {
+      redirectToLogin()
+    }
+    throw new Error(getPayloadMessage(payload, '登录状态已过期，请重新登录'))
+  }
 
   if (!response.ok) {
-    const message = typeof payload === 'object' && payload && 'msg' in payload
-      ? String(payload.msg)
-      : `Request failed with status ${response.status}`
+    const message = getPayloadMessage(payload, `Request failed with status ${response.status}`)
     throw new Error(message)
   }
 
-  if (typeof payload === 'object' && payload && 'code' in payload) {
-    const code = Number(payload.code)
-    if (code === 401) {
-      clearAuthSession()
-      throw new Error(String(payload.msg || 'Login expired'))
-    }
-    if (code !== 200) {
-      throw new Error(String(payload.msg || 'Request failed'))
+  if (payloadCode !== undefined) {
+    if (payloadCode !== 200) {
+      throw new Error(getPayloadMessage(payload, 'Request failed'))
     }
   }
 
