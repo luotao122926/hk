@@ -40,7 +40,9 @@ public class SysPageServiceImpl implements ISysPageService {
         SysPage page = pageMapper.selectPageById(pageId);
         if (page != null && systemId != null) {
             page.setSystemId(systemId);
-            page.setMenuIds(menuPageMapper.selectMenuIds(systemId, pageId).toArray(new Long[0]));
+            List<Long> menuIds = menuPageMapper.selectMenuIds(systemId, pageId);
+            page.setMenuId(menuIds.isEmpty() ? null : menuIds.get(0));
+            page.setMenuIds(menuIds.toArray(new Long[0]));
             page.setBtnIds(pageBtnMapper.selectBtnIds(systemId, pageId).toArray(new Long[0]));
             page.setColumnIds(pageColumnMapper.selectColumnIds(systemId, pageId).toArray(new Long[0]));
         }
@@ -100,15 +102,20 @@ public class SysPageServiceImpl implements ISysPageService {
         pageBtnMapper.deleteBySystemAndPage(systemId, pageId);
         pageColumnMapper.deleteBySystemAndPage(systemId, pageId);
 
-        List<Long> menuIds = distinct(page.getMenuIds());
+        Long menuId = page.getMenuId();
+        if (menuId == null) {
+            List<Long> legacyMenuIds = distinct(page.getMenuIds());
+            menuId = legacyMenuIds.isEmpty() ? null : legacyMenuIds.get(0);
+        }
+        List<Long> menuIds = menuId == null ? List.of() : List.of(menuId);
         if (!menuIds.isEmpty()
                 && systemMenuMapper.selectMenuIdsBySystemAndMenuIds(systemId, menuIds).size() != menuIds.size()) {
             throw new ServiceException("页面只能绑定当前系统已关联的菜单");
         }
-        List<SysMenuPage> menuPages = menuIds.stream().map(menuId -> {
+        List<SysMenuPage> menuPages = menuIds.stream().map(selectedMenuId -> {
             SysMenuPage relation = new SysMenuPage();
             relation.setSystemId(systemId);
-            relation.setMenuId(menuId);
+            relation.setMenuId(selectedMenuId);
             relation.setPageId(pageId);
             return relation;
         }).toList();
@@ -116,9 +123,14 @@ public class SysPageServiceImpl implements ISysPageService {
             menuPageMapper.batchInsert(menuPages);
         }
 
+        Long bindingMenuId = menuId;
+        if (bindingMenuId == null && page.getBtnIds() != null && page.getBtnIds().length > 0) {
+            throw new ServiceException("页面绑定按钮前必须先选择关联菜单");
+        }
         List<SysPageBtn> pageBtns = distinct(page.getBtnIds()).stream().map(btnId -> {
             SysPageBtn relation = new SysPageBtn();
             relation.setSystemId(systemId);
+            relation.setMenuId(bindingMenuId);
             relation.setPageId(pageId);
             relation.setBtnId(btnId);
             return relation;

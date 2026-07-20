@@ -8,7 +8,7 @@ import {
 interface SelectOption { value: string | number; label: string }
 
 function emptyPage(systemId: string | number = ''): PageRow {
-  return { pageName: '', parentId: 0, orderNum: 0, path: '', component: '', routeName: '', isFrame: '1', isCache: '0', visible: '0', status: '0', perms: '', icon: '', systemId, menuIds: [], btnIds: [], columnIds: [], remark: '' }
+  return { pageName: '', parentId: 0, orderNum: 0, path: '', component: '', routeName: '', isFrame: '1', isCache: '0', visible: '0', status: '0', perms: '', icon: '', systemId, menuId: '', menuIds: [], btnIds: [], columnIds: [], remark: '' }
 }
 
 function flattenMenus(nodes: MenuTreeNode[], depth = 0): SelectOption[] {
@@ -36,11 +36,11 @@ export function useSystemPages() {
     const systemRes = await listSystemOptions()
     systems.value = systemRes.data || []
     if (!query.systemId && systems.value.length) query.systemId = systems.value[0]?.systemId || ''
-    const [pageRes, menuRes, btnRes, columnRes] = await Promise.all([listPageOptions(), getSystemModuleMenus(query.systemId), listBtnOptions(), listColumnOptions()])
+    const [pageRes, menuRes, columnRes] = await Promise.all([listPageOptions(), getSystemModuleMenus(query.systemId), listColumnOptions()])
     pageOptions.value = pageRes.data || []
     const checkedMenus = new Set((menuRes.checkedKeys || []).map(String))
     menuOptions.value = flattenMenus(menuRes.menus || []).filter(item => checkedMenus.has(String(item.value)))
-    btnOptions.value = btnRes.data || []
+    btnOptions.value = []
     columnOptions.value = columnRes.data || []
   }
 
@@ -53,7 +53,13 @@ export function useSystemPages() {
 
   async function openCreateForm() { await loadOptions(); formTitle.value = '新增页面'; formModel.value = emptyPage(query.systemId); formOpen.value = true }
   async function openEditForm(pageId: string | number) {
-    await loadOptions(); const res = await getPage(pageId, query.systemId); formTitle.value = '编辑页面'; formModel.value = { ...emptyPage(query.systemId), ...res.data, systemId: query.systemId }; formOpen.value = true
+    await loadOptions()
+    const [res, btnRes] = await Promise.all([getPage(pageId, query.systemId), listBtnOptions()])
+    const boundIds = new Set((res.data?.btnIds || []).map(String))
+    btnOptions.value = (btnRes.data || []).filter((item) => item.btnId !== undefined && boundIds.has(String(item.btnId)))
+    formTitle.value = '编辑页面'
+    formModel.value = { ...emptyPage(query.systemId), ...res.data, systemId: query.systemId, menuId: res.data?.menuId || res.data?.menuIds?.[0] || '' }
+    formOpen.value = true
   }
   async function submitForm(payload: PageRow) { saving.value = true; try { payload.pageId ? await updatePage(payload) : await createPage(payload); formOpen.value = false; await fetchPages() } finally { saving.value = false } }
   async function removePage(pageId: string | number) { await deletePage(pageId); await fetchPages() }

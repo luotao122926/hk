@@ -3,6 +3,7 @@
 <mapper namespace="com.hk.system.mapper.SysMenuPageMapper">
     <resultMap id="Result" type="com.hk.system.domain.SysMenuPage"><id property="systemId" column="system_id"/><id property="menuId" column="menu_id"/><id property="pageId" column="page_id"/></resultMap>
     <select id="selectMenuPageList" resultMap="Result">select system_id,menu_id,page_id from sys_menu_page <where><if test="query.systemId != null">and system_id=#{query.systemId}</if><if test="query.menuId != null">and menu_id=#{query.menuId}</if><if test="query.pageId != null">and page_id=#{query.pageId}</if></where></select>
+    <select id="selectByPageId" resultMap="Result">select system_id,menu_id,page_id from sys_menu_page where page_id=#{pageId} order by system_id,menu_id limit 1</select>
     <select id="selectMenuIds" resultType="java.lang.Long">select menu_id from sys_menu_page where system_id=#{systemId} and page_id=#{pageId}</select>
     <insert id="batchInsert">insert ignore into sys_menu_page(system_id,menu_id,page_id) values <foreach collection="list" item="item" separator=",">(#{item.systemId},#{item.menuId},#{item.pageId})</foreach></insert>
     <delete id="deleteBySystemAndPage">delete from sys_menu_page where system_id=#{systemId} and page_id=#{pageId}</delete>

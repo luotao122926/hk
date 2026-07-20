@@ -70,10 +70,12 @@ create table if not exists sys_menu_page (
 
 create table if not exists sys_page_btn (
     system_id bigint(20) not null comment '系统ID',
+    menu_id bigint(20) not null comment '菜单ID',
     page_id bigint(20) not null comment '页面ID',
     btn_id bigint(20) not null comment '按钮ID',
-    primary key (system_id, page_id, btn_id),
-    key idx_sys_page_btn_btn (btn_id)
+    primary key (system_id, menu_id, page_id, btn_id),
+    unique key uk_sys_page_btn_btn (btn_id),
+    key idx_sys_page_btn_page (page_id)
 ) engine=innodb comment='系统页面和按钮关联表';
 
 create table if not exists sys_page_column (
@@ -127,11 +129,11 @@ join sys_menu m on m.menu_id = pa.ancestor_id and m.menu_type = 'M'
 join sys_system_menu sp on sp.menu_id = pa.page_id
 join sys_system_menu sm on sm.system_id = sp.system_id and sm.menu_id = pa.ancestor_id;
 
-insert ignore into sys_page_btn (system_id, page_id, btn_id)
-select sp.system_id, b.parent_id, b.menu_id
+insert ignore into sys_page_btn (system_id, menu_id, page_id, btn_id)
+select mp.system_id, mp.menu_id, b.parent_id, b.menu_id
 from sys_menu b
 join sys_menu p on p.menu_id = b.parent_id and p.menu_type = 'C'
-join sys_system_menu sp on sp.menu_id = p.menu_id
+join sys_menu_page mp on mp.page_id = p.menu_id
 where b.menu_type = 'F';
 
 delete sm
@@ -188,9 +190,10 @@ join sys_menu m on m.parent_id=0 and m.menu_type='M' and m.path='hk-system'
 join sys_page p on p.perms in ('system:page:list','system:btn:list','system:column:list')
 where s.system_code='system';
 
-insert ignore into sys_page_btn(system_id,page_id,btn_id)
-select s.system_id,p.page_id,b.btn_id
+insert ignore into sys_page_btn(system_id,menu_id,page_id,btn_id)
+select s.system_id,m.menu_id,p.page_id,b.btn_id
 from sys_system s
+join sys_menu m on m.parent_id=0 and m.menu_type='M' and m.path='hk-system'
 join sys_page p on p.perms in ('system:page:list','system:btn:list','system:column:list')
 join sys_btn b on substring_index(p.perms,':',2)=substring_index(b.perms,':',2)
 where s.system_code='system'

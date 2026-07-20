@@ -6,6 +6,7 @@ import org.apache.ibatis.annotations.Param;
 
 public interface SysMenuPageMapper {
     List<SysMenuPage> selectMenuPageList(@Param("query") SysMenuPage query);
+    SysMenuPage selectByPageId(@Param("pageId") Long pageId);
     List<Long> selectMenuIds(@Param("systemId") Long systemId, @Param("pageId") Long pageId);
     int batchInsert(@Param("list") List<SysMenuPage> list);
     int deleteBySystemAndPage(@Param("systemId") Long systemId, @Param("pageId") Long pageId);

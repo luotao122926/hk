@@ -39,6 +39,8 @@ public class SysPage extends BaseEntity {
     @TableField(exist = false)
     private Long systemId;
     @TableField(exist = false)
+    private Long menuId;
+    @TableField(exist = false)
     private Long[] menuIds;
     @TableField(exist = false)
     private Long[] btnIds;
