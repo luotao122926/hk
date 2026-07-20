@@ -15,6 +15,9 @@ import com.hk.system.api.domain.SysSystem;
 import com.hk.system.mapper.SysSystemMapper;
 import com.hk.system.domain.SysSystemMenu;
 import com.hk.system.mapper.SysSystemMenuMapper;
+import com.hk.system.mapper.SysMenuPageMapper;
+import com.hk.system.mapper.SysPageBtnMapper;
+import com.hk.system.mapper.SysPageColumnMapper;
 import com.hk.system.service.ISysSystemService;
 
 /**
@@ -29,6 +32,10 @@ public class SysSystemServiceImpl implements ISysSystemService {
 
     @Resource
     private SysSystemMenuMapper systemMenuMapper;
+
+    @Resource private SysMenuPageMapper menuPageMapper;
+    @Resource private SysPageBtnMapper pageBtnMapper;
+    @Resource private SysPageColumnMapper pageColumnMapper;
 
     @Override
     public List<SysSystem> selectSystemList(SysSystem system) {
@@ -118,6 +125,9 @@ public class SysSystemServiceImpl implements ISysSystemService {
             }
         }
         systemMenuMapper.deleteSystemMenuBySystemIds(systemIds);
+        menuPageMapper.deleteBySystemIds(systemIds);
+        pageBtnMapper.deleteBySystemIds(systemIds);
+        pageColumnMapper.deleteBySystemIds(systemIds);
         return systemMapper.deleteSystemByIds(systemIds);
     }
 
@@ -132,12 +142,12 @@ public class SysSystemServiceImpl implements ISysSystemService {
         if (menuIds.isEmpty()) {
             return 0;
         }
-        List<Long> pageIds = systemMenuMapper.selectPageIdsByMenuIds(menuIds);
-        if (pageIds.size() != menuIds.size()) {
-            throw new ServiceException("系统只能关联有效的目录或页面");
+        List<Long> directoryIds = systemMenuMapper.selectPageIdsByMenuIds(menuIds);
+        if (directoryIds.size() != menuIds.size()) {
+            throw new ServiceException("系统只能关联有效的菜单目录");
         }
         List<SysSystemMenu> list = new ArrayList<>();
-        for (Long menuId : pageIds) {
+        for (Long menuId : directoryIds) {
             SysSystemMenu systemMenu = new SysSystemMenu();
             systemMenu.setSystemId(system.getSystemId());
             systemMenu.setMenuId(menuId);

@@ -92,15 +92,6 @@ function handleSubmit() {
         </label>
 
         <label class="dialog-field">
-          <span>菜单类型</span>
-          <select v-model="localModel.menuType">
-            <option value="M">目录</option>
-            <option value="C">菜单</option>
-            <option value="F">按钮</option>
-          </select>
-        </label>
-
-        <label class="dialog-field">
           <span>菜单名称</span>
           <input v-model="localModel.menuName" type="text" placeholder="请输入菜单名称" />
         </label>
@@ -115,32 +106,12 @@ function handleSubmit() {
           <input v-model.number="localModel.orderNum" type="number" min="0" />
         </label>
 
-        <label v-if="localModel.menuType !== 'F'" class="dialog-field">
+        <label class="dialog-field">
           <span>路由地址</span>
           <input v-model="localModel.path" type="text" placeholder="请输入路由地址" />
         </label>
 
-        <label v-if="localModel.menuType === 'C'" class="dialog-field">
-          <span>路由名称</span>
-          <input v-model="localModel.routeName" type="text" placeholder="请输入路由名称" />
-        </label>
-
-        <label v-if="localModel.menuType === 'C'" class="dialog-field">
-          <span>组件路径</span>
-          <input v-model="localModel.component" type="text" placeholder="请输入组件路径" />
-        </label>
-
-        <label v-if="localModel.menuType !== 'M'" class="dialog-field">
-          <span>权限字符</span>
-          <input v-model="localModel.perms" type="text" placeholder="请输入权限字符" />
-        </label>
-
-        <label v-if="localModel.menuType === 'C'" class="dialog-field">
-          <span>路由参数</span>
-          <input v-model="localModel.query" type="text" placeholder="请输入路由参数 JSON" />
-        </label>
-
-        <label v-if="localModel.menuType !== 'F'" class="dialog-field">
+        <label class="dialog-field">
           <span>是否外链</span>
           <select v-model="localModel.isFrame">
             <option value="1">否</option>
@@ -148,15 +119,7 @@ function handleSubmit() {
           </select>
         </label>
 
-        <label v-if="localModel.menuType === 'C'" class="dialog-field">
-          <span>是否缓存</span>
-          <select v-model="localModel.isCache">
-            <option value="0">缓存</option>
-            <option value="1">不缓存</option>
-          </select>
-        </label>
-
-        <label v-if="localModel.menuType !== 'F'" class="dialog-field">
+        <label class="dialog-field">
           <span>显示状态</span>
           <select v-model="localModel.visible">
             <option value="0">显示</option>

@@ -68,6 +68,13 @@ export function getSystemModuleMenus(systemId: string | number) {
   })
 }
 
+export function listSystemOptions() {
+  return request<{ data: SystemModuleRow[] }>({
+    path: '/system/system/optionselect',
+    method: 'GET'
+  })
+}
+
 export function createSystemModule(payload: SystemModuleRow) {
   return request<unknown>({
     path: '/system/system',

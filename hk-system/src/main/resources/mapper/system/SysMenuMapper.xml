@@ -55,6 +55,7 @@
     <select id="selectMenuList" parameterType="com.hk.system.domain.SysMenu" resultMap="SysMenuResult">
         <include refid="selectMenuVo"/>
         <where>
+            AND menu_type = 'M'
             <if test="menuName != null and menuName != ''">
                 AND menu_name like concat('%', #{menuName}, '%')
             </if>
@@ -69,36 +70,34 @@
     </select>
 
     <select id="selectMenuTreeAll" resultMap="SysMenuResult">
-        select distinct m.menu_id,
-                        m.parent_id,
-                        m.menu_name,
-                        m.path,
-                        m.component,
-                        m.`query`,
-                        m.route_name,
-                        m.visible,
-                        m.status,
-                        ifnull(m.perms, '') as perms,
-                        m.is_frame,
-                        m.is_cache,
-                        m.menu_type,
-                        m.icon,
-                        m.order_num,
-                        m.create_time
-        from sys_menu m
-        where m.menu_type in ('M', 'C')
-          and m.status = 0
-        order by m.parent_id, m.order_num
+        select routes.* from (
+            select distinct m.menu_id,m.parent_id,m.menu_name,m.path,m.component,m.`query`,m.route_name,
+                            m.visible,m.status,ifnull(m.perms,'') perms,m.is_frame,m.is_cache,'M' menu_type,
+                            m.icon,m.order_num,m.create_time
+            from sys_menu m
+            join sys_system_menu sm on sm.menu_id=m.menu_id
+            where m.menu_type='M' and m.status='0'
+            union
+            select distinct p.page_id menu_id,
+                            case when p.parent_id=0 then mp.menu_id else p.parent_id end parent_id,
+                            p.page_name menu_name,p.path,p.component,p.`query`,p.route_name,p.visible,p.status,
+                            ifnull(p.perms,'') perms,p.is_frame,p.is_cache,'C' menu_type,p.icon,p.order_num,p.create_time
+            from sys_page p
+            join sys_menu_page mp on mp.page_id=p.page_id
+            where p.status='0'
+        ) routes
+        order by routes.parent_id,routes.order_num
     </select>
 
     <select id="selectMenuListByUserId" parameterType="com.hk.system.domain.SysMenu" resultMap="SysMenuResult">
         select distinct m.menu_id, m.parent_id, m.menu_name, m.path, m.component, m.`query`, m.route_name, m.visible,
         m.status, ifnull(m.perms,'') as perms, m.is_frame, m.is_cache, m.menu_type, m.icon, m.order_num, m.create_time
         from sys_menu m
-        left join sys_role_menu rm on m.menu_id = rm.menu_id
-        left join sys_user_role ur on rm.role_id = ur.role_id
-        left join sys_role ro on ur.role_id = ro.role_id
-        where ur.user_id = #{params.userId}
+        join sys_system_menu sm on m.menu_id=sm.menu_id
+        join sys_role_system rs on rs.system_id=sm.system_id
+        join sys_user_role ur on ur.role_id=rs.role_id
+        join sys_role ro on ro.role_id=ur.role_id
+        where ur.user_id = #{params.userId} and ro.status='0' and m.menu_type='M'
         <if test="menuName != null and menuName != ''">
             AND m.menu_name like concat('%', #{menuName}, '%')
         </if>
@@ -112,80 +111,86 @@
     </select>
 
     <select id="selectMenuTreeByUserId" parameterType="java.lang.Long" resultMap="SysMenuResult">
-        select distinct m.menu_id,
-                        m.parent_id,
-                        m.menu_name,
-                        m.path,
-                        m.component,
-                        m.`query`,
-                        m.route_name,
-                        m.visible,
-                        m.status,
-                        ifnull(m.perms, '') as perms,
-                        m.is_frame,
-                        m.is_cache,
-                        m.menu_type,
-                        m.icon,
-                        m.order_num,
-                        m.create_time
-        from sys_menu m
-                 left join sys_role_menu rm on m.menu_id = rm.menu_id
-                 left join sys_user_role ur on rm.role_id = ur.role_id
-                 left join sys_role ro on ur.role_id = ro.role_id
-                 left join sys_user u on ur.user_id = u.user_id
-        where u.user_id = #{userId}
-          and m.menu_type in ('M', 'C')
-          and m.status = 0
-          AND ro.status = 0
-        order by m.parent_id, m.order_num
+        select routes.* from (
+            select distinct m.menu_id,m.parent_id,m.menu_name,m.path,m.component,m.`query`,m.route_name,
+                            m.visible,m.status,ifnull(m.perms,'') perms,m.is_frame,m.is_cache,'M' menu_type,
+                            m.icon,m.order_num,m.create_time
+            from sys_menu m
+            join sys_system_menu sm on sm.menu_id=m.menu_id
+            join sys_role_system rs on rs.system_id=sm.system_id
+            join sys_user_role ur on ur.role_id=rs.role_id
+            join sys_role r on r.role_id=rs.role_id and r.status='0'
+            where ur.user_id=#{userId} and m.status='0'
+            union
+            select distinct p.page_id menu_id,
+                            case when p.parent_id=0 then mp.menu_id else p.parent_id end parent_id,
+                            p.page_name menu_name,p.path,p.component,p.`query`,p.route_name,p.visible,p.status,
+                            ifnull(p.perms,'') perms,p.is_frame,p.is_cache,'C' menu_type,p.icon,p.order_num,p.create_time
+            from sys_page p
+            join sys_menu_page mp on mp.page_id=p.page_id
+            join sys_system_menu sm on sm.system_id=mp.system_id and sm.menu_id=mp.menu_id
+            join sys_role_system rs on rs.system_id=mp.system_id
+            join sys_user_role ur on ur.role_id=rs.role_id
+            join sys_role r on r.role_id=rs.role_id and r.status='0'
+            where ur.user_id=#{userId} and p.status='0'
+        ) routes
+        order by routes.parent_id,routes.order_num
     </select>
 
     <select id="selectMenuListByRoleId" resultType="java.lang.Long">
-        select m.menu_id
-        from sys_menu m
-        left join sys_role_menu rm on m.menu_id = rm.menu_id
-        where rm.role_id = #{roleId}
-        <if test="menuCheckStrictly">
-            and m.menu_id not in (select m.parent_id from sys_menu m inner join sys_role_menu rm on m.menu_id =
-            rm.menu_id and rm.role_id = #{roleId})
-        </if>
-        order by m.parent_id, m.order_num
+        select menu_id from (
+            select sm.menu_id from sys_system_menu sm join sys_role_system rs on rs.system_id=sm.system_id where rs.role_id=#{roleId}
+            union
+            select mp.page_id from sys_menu_page mp join sys_role_system rs on rs.system_id=mp.system_id where rs.role_id=#{roleId}
+        ) role_routes
     </select>
 
     <select id="selectMenuPerms" resultType="java.lang.String">
-        select distinct m.perms
-        from sys_menu m
-                 left join sys_role_menu rm on m.menu_id = rm.menu_id
-                 left join sys_user_role ur on rm.role_id = ur.role_id
+        select perms from sys_page where status='0' and perms is not null and perms!=''
+        union
+        select perms from sys_btn where status='0' and perms is not null and perms!=''
     </select>
 
     <select id="selectMenuPermsByUserId" parameterType="java.lang.Long" resultType="java.lang.String">
-        select distinct m.perms
-        from sys_menu m
-                 left join sys_role_menu rm on m.menu_id = rm.menu_id
-                 left join sys_user_role ur on rm.role_id = ur.role_id
-                 left join sys_role r on r.role_id = ur.role_id
-        where m.status = '0'
-          and r.status = '0'
-          and ur.user_id = #{userId}
+        select distinct permissions.perms from (
+            select p.perms
+            from sys_page p join sys_menu_page mp on mp.page_id=p.page_id
+            join sys_role_system rs on rs.system_id=mp.system_id
+            join sys_user_role ur on ur.role_id=rs.role_id
+            join sys_role r on r.role_id=rs.role_id and r.status='0'
+            where ur.user_id=#{userId} and p.status='0'
+            union
+            select b.perms
+            from sys_btn b join sys_page_btn pb on pb.btn_id=b.btn_id
+            join sys_role_system rs on rs.system_id=pb.system_id
+            join sys_user_role ur on ur.role_id=rs.role_id
+            join sys_role r on r.role_id=rs.role_id and r.status='0'
+            where ur.user_id=#{userId} and b.status='0'
+        ) permissions where permissions.perms is not null and permissions.perms!=''
     </select>
 
     <select id="selectMenuPermsByRoleId" parameterType="java.lang.Long" resultType="java.lang.String">
-        select distinct m.perms
-        from sys_menu m
-                 left join sys_role_menu rm on m.menu_id = rm.menu_id
-        where m.status = '0'
-          and rm.role_id = #{roleId}
+        select distinct permissions.perms from (
+            select p.perms from sys_page p join sys_menu_page mp on mp.page_id=p.page_id
+            join sys_role_system rs on rs.system_id=mp.system_id where rs.role_id=#{roleId} and p.status='0'
+            union
+            select b.perms from sys_btn b join sys_page_btn pb on pb.btn_id=b.btn_id
+            join sys_role_system rs on rs.system_id=pb.system_id where rs.role_id=#{roleId} and b.status='0'
+        ) permissions where permissions.perms is not null and permissions.perms!=''
     </select>
 
     <select id="selectMenuPermsByRoleIds" resultMap="SysRoleMenuPermissionResult">
-        select distinct rm.role_id, m.perms
-        from sys_role_menu rm
-                 inner join sys_menu m on m.menu_id = rm.menu_id
-        where m.status = '0'
-          and m.perms is not null
-          and m.perms != ''
-          and rm.role_id in
+        select distinct role_permissions.role_id,role_permissions.perms from (
+            select rs.role_id,p.perms from sys_role_system rs
+            join sys_menu_page mp on mp.system_id=rs.system_id
+            join sys_page p on p.page_id=mp.page_id and p.status='0'
+            union
+            select rs.role_id,b.perms from sys_role_system rs
+            join sys_page_btn pb on pb.system_id=rs.system_id
+            join sys_btn b on b.btn_id=pb.btn_id and b.status='0'
+        ) role_permissions
+        where role_permissions.perms is not null and role_permissions.perms!=''
+          and role_permissions.role_id in
         <foreach collection="roleIds" item="roleId" open="(" separator="," close=")">
             #{roleId}
         </foreach>

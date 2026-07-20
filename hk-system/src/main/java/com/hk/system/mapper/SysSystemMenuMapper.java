@@ -15,6 +15,9 @@ public interface SysSystemMenuMapper {
 
     List<Long> selectPageIdsByMenuIds(@Param("menuIds") List<Long> menuIds);
 
+    List<Long> selectMenuIdsBySystemAndMenuIds(@Param("systemId") Long systemId,
+            @Param("menuIds") List<Long> menuIds);
+
     int deleteSystemMenuBySystemId(@Param("systemId") Long systemId);
 
     int deleteSystemMenuBySystemIds(@Param("systemIds") Long[] systemIds);

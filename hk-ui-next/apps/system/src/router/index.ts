@@ -71,6 +71,24 @@ const router = createRouter({
           meta: { title: '菜单管理', description: '维护系统菜单、路由、按钮权限与显示顺序。' }
         },
         {
+          path: 'pages',
+          name: 'pages',
+          component: () => import('../pages/SystemPagesPage.vue'),
+          meta: { title: '页面管理', description: '维护页面路由及其菜单、按钮和列绑定。' }
+        },
+        {
+          path: 'buttons',
+          name: 'buttons',
+          component: () => import('../pages/SystemBtnsPage.vue'),
+          meta: { title: '按钮管理', description: '维护页面按钮权限定义。' }
+        },
+        {
+          path: 'columns',
+          name: 'columns',
+          component: () => import('../pages/SystemColumnsPage.vue'),
+          meta: { title: '列管理', description: '维护页面数据列定义。' }
+        },
+        {
           path: 'dicts',
           name: 'dicts',
           component: () => import('../pages/SystemDictTypesPage.vue'),

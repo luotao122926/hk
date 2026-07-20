@@ -31,13 +31,6 @@ const {
   resetFilters
 } = useSystemMenus()
 
-function menuTypeLabel(type?: string) {
-  if (type === 'M') return '目录'
-  if (type === 'C') return '菜单'
-  if (type === 'F') return '按钮'
-  return '-'
-}
-
 async function handleSearch() {
   query.pageNum = 1
   await fetchMenus()
@@ -74,7 +67,7 @@ onMounted(fetchMenus)
 <template>
   <AppShell
     :title="`${service.title} / 菜单管理`"
-    description="菜单管理已经迁移到新的 system 子应用，当前支持树形列表、增删改以及排序保存。"
+    description="维护系统菜单与子菜单，页面、按钮和列分别在独立功能中管理。"
     :accent="service.accent"
     :env-label="runtimeEnv.appEnv"
   >
@@ -122,11 +115,8 @@ onMounted(fetchMenus)
             <thead>
               <tr>
                 <th>菜单名称</th>
-                <th>类型</th>
                 <th>排序</th>
                 <th>路由地址</th>
-                <th>组件路径</th>
-                <th>权限字符</th>
                 <th>状态</th>
                 <th>操作</th>
               </tr>
@@ -138,13 +128,10 @@ onMounted(fetchMenus)
                     <span>{{ item.row.menuName }}</span>
                   </div>
                 </td>
-                <td>{{ menuTypeLabel(item.row.menuType) }}</td>
                 <td>
                   <input v-model.number="item.row.orderNum" class="menu-order" type="number" min="0" />
                 </td>
                 <td>{{ item.row.path || '-' }}</td>
-                <td>{{ item.row.component || '-' }}</td>
-                <td>{{ item.row.perms || '-' }}</td>
                 <td>
                   <span class="menu-status" :class="item.row.status === '0' ? 'is-active' : 'is-inactive'">
                     {{ item.row.status === '0' ? '启用' : '停用' }}

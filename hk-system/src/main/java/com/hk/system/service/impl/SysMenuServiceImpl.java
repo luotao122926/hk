@@ -31,6 +31,7 @@ import com.hk.system.mapper.SysMenuMapper;
 import com.hk.system.mapper.SysRoleMapper;
 import com.hk.system.mapper.SysRoleMenuMapper;
 import com.hk.system.mapper.SysSystemMenuMapper;
+import com.hk.system.mapper.SysMenuPageMapper;
 import com.hk.system.service.ISysMenuService;
 
 /**
@@ -57,6 +58,9 @@ public class SysMenuServiceImpl implements ISysMenuService {
 
     @Resource
     private SysSystemMenuMapper systemMenuMapper;
+
+    @Resource
+    private SysMenuPageMapper menuPageMapper;
 
     /**
      * 根据用户查询系统菜单列表
@@ -290,7 +294,7 @@ public class SysMenuServiceImpl implements ISysMenuService {
 
     @Override
     public boolean checkMenuExistSystem(Long menuId) {
-        return systemMenuMapper.countSystemMenuByMenuId(menuId) > 0;
+        return systemMenuMapper.countSystemMenuByMenuId(menuId) > 0 || menuPageMapper.countByMenuId(menuId) > 0;
     }
 
     /**

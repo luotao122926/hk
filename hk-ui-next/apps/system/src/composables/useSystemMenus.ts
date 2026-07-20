@@ -157,11 +157,9 @@ export function useSystemMenus() {
       if (payload.orderNum === undefined || payload.orderNum === null) {
         throw new Error('请输入显示顺序')
       }
-      if (payload.menuType !== 'F' && !payload.path?.trim()) {
+      payload.menuType = 'M'
+      if (!payload.path?.trim()) {
         throw new Error('请输入路由地址')
-      }
-      if (payload.menuType === 'C' && !payload.component?.trim()) {
-        throw new Error('请输入组件路径')
       }
 
       if (payload.menuId) {
