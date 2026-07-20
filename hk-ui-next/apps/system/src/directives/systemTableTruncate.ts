@@ -2,6 +2,7 @@ import type { Directive } from 'vue'
 
 const MAX_LENGTH = 100
 const INTERACTIVE_SELECTOR = 'a, button, input, select, textarea, [role="button"]'
+let nextTooltipId = 1
 
 interface TruncatedNodeState {
   fullText: string
@@ -103,7 +104,7 @@ export const vSystemTableTruncate: Directive<HTMLElement> = {
     let hideTimer = 0
     let activeCell: HTMLTableCellElement | null = null
     const tooltip = document.createElement('div')
-    tooltip.id = `system-table-tooltip-${crypto.randomUUID()}`
+    tooltip.id = `system-table-tooltip-${nextTooltipId++}`
     tooltip.className = 'system-table-tooltip'
     tooltip.setAttribute('role', 'tooltip')
     document.body.appendChild(tooltip)

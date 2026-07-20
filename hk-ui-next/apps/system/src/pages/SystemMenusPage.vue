@@ -42,8 +42,8 @@ async function handleReset() {
   await fetchMenus()
 }
 
-async function handleDelete(menuId: string | number) {
-  const confirmed = await showNotice(`确认删除菜单 ${menuId} 吗？`)
+async function handleDelete(menuId: string | number, menuName: string) {
+  const confirmed = await showNotice(`确认删除菜单“${menuName}”吗？`)
   if (!confirmed) {
     return
   }
@@ -142,7 +142,7 @@ onMounted(fetchMenus)
                   <div class="menu-row-actions">
                     <button class="menu-link" @click="openCreateForm(item.row)">新增下级</button>
                     <button class="menu-link" @click="openEditForm(item.row.menuId || '')">编辑</button>
-                    <button class="menu-link menu-link--danger" @click="handleDelete(item.row.menuId || '')">删除</button>
+                    <button class="menu-link menu-link--danger" @click="handleDelete(item.row.menuId || '', item.row.menuName)">删除</button>
                   </div>
                 </td>
               </tr>
