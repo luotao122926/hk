@@ -1,5 +1,6 @@
 import { runtimeEnv } from '@hk/config'
 import { clearAuthSession, getAccessToken } from './storage'
+import { showError } from './prompt'
 
 export interface RequestOptions extends RequestInit {
   path: string
@@ -56,10 +57,22 @@ export async function request<T>(options: RequestOptions): Promise<T> {
     headers.set('Authorization', `Bearer ${token}`)
   }
 
-  const response = await fetch(`${runtimeEnv.gatewayOrigin}${options.path}`, {
-    ...options,
-    headers
-  })
+  let response: Response
+  try {
+    response = await fetch(`${runtimeEnv.gatewayOrigin}${options.path}`, {
+      ...options,
+      headers
+    })
+  } catch (error) {
+    if (error instanceof DOMException && error.name === 'AbortError') {
+      throw error
+    }
+    const message = error instanceof Error && error.message
+      ? error.message
+      : '网络请求失败，请检查后端服务或网络连接'
+    void showError(message)
+    throw error
+  }
 
   const payload = await parseResponse(response)
   const payloadCode = getPayloadCode(payload)
@@ -68,18 +81,23 @@ export async function request<T>(options: RequestOptions): Promise<T> {
     clearAuthSession()
     if (options.withToken !== false) {
       redirectToLogin()
+    } else {
+      void showError(getPayloadMessage(payload, '认证失败，请检查登录信息'))
     }
     throw new Error(getPayloadMessage(payload, '登录状态已过期，请重新登录'))
   }
 
   if (!response.ok) {
     const message = getPayloadMessage(payload, `Request failed with status ${response.status}`)
+    void showError(message)
     throw new Error(message)
   }
 
   if (payloadCode !== undefined) {
     if (payloadCode !== 200) {
-      throw new Error(getPayloadMessage(payload, 'Request failed'))
+      const message = getPayloadMessage(payload, '请求失败')
+      void showError(message)
+      throw new Error(message)
     }
   }
 

@@ -2,6 +2,7 @@
 import { onMounted, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { AppShell } from '@hk/ui'
+import { showError } from '@hk/core'
 import { getService, runtimeEnv } from '@hk/config'
 import { useSystemProfile } from '../composables/useSystemProfile'
 
@@ -39,7 +40,7 @@ async function handleProfileSubmit() {
   try {
     await submitProfile()
   } catch (error) {
-    window.alert(error instanceof Error ? error.message : '保存基本资料失败')
+    await showError(error instanceof Error ? error.message : '保存基本资料失败')
   }
 }
 
@@ -47,7 +48,7 @@ async function handlePasswordSubmit() {
   try {
     await submitPassword()
   } catch (error) {
-    window.alert(error instanceof Error ? error.message : '修改密码失败')
+    await showError(error instanceof Error ? error.message : '修改密码失败')
   }
 }
 
@@ -60,7 +61,7 @@ async function handleAvatarChange(event: Event) {
   try {
     await uploadAvatar(file)
   } catch (error) {
-    window.alert(error instanceof Error ? error.message : '更新头像失败')
+    await showError(error instanceof Error ? error.message : '更新头像失败')
   } finally {
     input.value = ''
   }

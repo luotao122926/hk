@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
 import { AppShell } from '@hk/ui'
+import { showNotice } from '@hk/core'
 import { getService, runtimeEnv } from '@hk/config'
 import SystemMoreActions from '../components/SystemMoreActions.vue'
 import SystemMenuFormDialog from '../components/SystemMenuFormDialog.vue'
@@ -42,7 +43,7 @@ async function handleReset() {
 }
 
 async function handleDelete(menuId: string | number) {
-  const confirmed = window.confirm(`确认删除菜单 ${menuId} 吗？`)
+  const confirmed = await showNotice(`确认删除菜单 ${menuId} 吗？`)
   if (!confirmed) {
     return
   }

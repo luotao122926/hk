@@ -2,6 +2,7 @@
 import { onMounted } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { AppShell } from '@hk/ui'
+import { showNotice } from '@hk/core'
 import { getService, runtimeEnv } from '@hk/config'
 import { exportCsv, type DictDataRow } from '@hk/core'
 import SystemMoreActions from '../components/SystemMoreActions.vue'
@@ -50,7 +51,7 @@ async function handleReset() {
 }
 
 async function handleDelete(dictCode: string | number) {
-  if (!window.confirm(`确认删除字典数据 ${dictCode} 吗？`)) {
+  if (!await showNotice(`确认删除字典数据 ${dictCode} 吗？`)) {
     return
   }
   try {

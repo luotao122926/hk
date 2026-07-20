@@ -2,6 +2,7 @@
 import { onMounted } from 'vue'
 import { RouterLink } from 'vue-router'
 import { AppShell } from '@hk/ui'
+import { showNotice } from '@hk/core'
 import { getService, runtimeEnv } from '@hk/config'
 import SystemMoreActions from '../components/SystemMoreActions.vue'
 import SystemPagination from '../components/SystemPagination.vue'
@@ -62,7 +63,7 @@ async function handleToggleStatus(roleId: string | number) {
 }
 
 async function handleDelete(roleId: string | number) {
-  const confirmed = window.confirm(`确认删除角色 ${roleId} 吗？`)
+  const confirmed = await showNotice(`确认删除角色 ${roleId} 吗？`)
   if (!confirmed) {
     return
   }

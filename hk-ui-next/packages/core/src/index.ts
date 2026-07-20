@@ -1,4 +1,5 @@
 export * from './request'
+export * from './prompt'
 export * from './auth-api'
 export * from './auth-guards'
 export * from './storage'

@@ -3,7 +3,7 @@ import { onMounted } from 'vue'
 import { RouterLink } from 'vue-router'
 import { AppShell } from '@hk/ui'
 import { getService, runtimeEnv } from '@hk/config'
-import { exportCsv, type DictTypeRow } from '@hk/core'
+import { exportCsv, showNotice, type DictTypeRow } from '@hk/core'
 import SystemDateRangeField from '../components/SystemDateRangeField.vue'
 import SystemMoreActions from '../components/SystemMoreActions.vue'
 import SystemPagination from '../components/SystemPagination.vue'
@@ -44,7 +44,7 @@ async function handleReset() {
 }
 
 async function handleDelete(dictId: string | number) {
-  if (!window.confirm(`确认删除字典类型 ${dictId} 吗？`)) {
+  if (!await showNotice(`确认删除字典类型 ${dictId} 吗？`)) {
     return
   }
   try {

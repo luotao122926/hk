@@ -2,7 +2,7 @@
 import { onMounted } from 'vue'
 import { AppShell } from '@hk/ui'
 import { getService, runtimeEnv } from '@hk/config'
-import { exportCsv, type SystemModuleRow } from '@hk/core'
+import { exportCsv, showNotice, type SystemModuleRow } from '@hk/core'
 import SystemModuleFormDialog from '../components/SystemModuleFormDialog.vue'
 import SystemMoreActions from '../components/SystemMoreActions.vue'
 import SystemPagination from '../components/SystemPagination.vue'
@@ -38,7 +38,7 @@ async function handleSubmit(payload: SystemModuleRow) {
 }
 
 async function handleDelete(row: SystemModuleRow) {
-  if (!window.confirm(`确认删除系统模块“${row.systemName}”吗？`)) return
+  if (!await showNotice(`确认删除系统模块“${row.systemName}”吗？`)) return
   try { await removeSystemModule(row.systemId || '') } catch (error) { console.error(error) }
 }
 

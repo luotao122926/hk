@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
 import { AppShell } from '@hk/ui'
+import { showNotice } from '@hk/core'
 import { getService, runtimeEnv } from '@hk/config'
 import SystemMoreActions from '../components/SystemMoreActions.vue'
 import SystemDeptFormDialog from '../components/SystemDeptFormDialog.vue'
@@ -42,7 +43,7 @@ async function handleReset() {
 }
 
 async function handleDelete(deptId: string | number) {
-  const confirmed = window.confirm(`确认删除部门 ${deptId} 吗？`)
+  const confirmed = await showNotice(`确认删除部门 ${deptId} 吗？`)
   if (!confirmed) {
     return
   }

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
+import { SystemPromptHost } from '@hk/ui'
 import {
   getInfo,
   getUserProfile,
@@ -72,4 +73,5 @@ onMounted(bootstrapShell)
     :profile="profile"
     @logout="handleLogout"
   />
+  <SystemPromptHost />
 </template>

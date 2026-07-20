@@ -2,7 +2,7 @@
 import { onMounted } from 'vue'
 import { AppShell } from '@hk/ui'
 import { getService, runtimeEnv } from '@hk/config'
-import { exportCsv, type NoticeRow } from '@hk/core'
+import { exportCsv, showNotice, type NoticeRow } from '@hk/core'
 import NoticeReadUsersDialog from '../components/NoticeReadUsersDialog.vue'
 import SystemMoreActions from '../components/SystemMoreActions.vue'
 import SystemPagination from '../components/SystemPagination.vue'
@@ -68,7 +68,7 @@ async function handleReset() {
 }
 
 async function handleDelete(noticeId: string | number) {
-  const confirmed = window.confirm(`确认删除公告 ${noticeId} 吗？`)
+  const confirmed = await showNotice(`确认删除公告 ${noticeId} 吗？`)
   if (!confirmed) {
     return
   }

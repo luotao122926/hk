@@ -2,6 +2,7 @@
 import { onMounted } from 'vue'
 import { RouterLink } from 'vue-router'
 import { AppShell } from '@hk/ui'
+import { showNotice } from '@hk/core'
 import { getService, runtimeEnv } from '@hk/config'
 import SystemUserDetailDrawer from '../components/SystemUserDetailDrawer.vue'
 import SystemUserFormDialog from '../components/SystemUserFormDialog.vue'
@@ -76,7 +77,7 @@ async function handleToggleStatus(userId: string | number) {
 }
 
 async function handleDelete(userId: string | number) {
-  const confirmed = window.confirm(`确认删除用户 ${userId} 吗？`)
+  const confirmed = await showNotice(`确认删除用户 ${userId} 吗？`)
   if (!confirmed) return
   try {
     await removeUser(userId)

@@ -2,6 +2,7 @@
 import { computed, onMounted } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { AppShell } from '@hk/ui'
+import { showNotice } from '@hk/core'
 import { getService, runtimeEnv } from '@hk/config'
 import SystemMoreActions from '../components/SystemMoreActions.vue'
 import SystemPagination from '../components/SystemPagination.vue'
@@ -56,7 +57,7 @@ async function handleCandidateReset() {
 }
 
 async function handleRemoveUser(userId: string | number) {
-  const confirmed = window.confirm(`确认移除角色用户 ${userId} 吗？`)
+  const confirmed = await showNotice(`确认移除角色用户 ${userId} 吗？`)
   if (!confirmed) {
     return
   }
@@ -71,7 +72,7 @@ async function handleRemoveSelected() {
   if (!selectedAllocatedIds.value.length) {
     return
   }
-  const confirmed = window.confirm(`确认移除选中的 ${selectedAllocatedIds.value.length} 个用户吗？`)
+  const confirmed = await showNotice(`确认移除选中的 ${selectedAllocatedIds.value.length} 个用户吗？`)
   if (!confirmed) {
     return
   }

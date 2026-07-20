@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
 import { AppShell } from '@hk/ui'
+import { showNotice } from '@hk/core'
 import { getService, runtimeEnv } from '@hk/config'
 import SystemMoreActions from '../components/SystemMoreActions.vue'
 import SystemPagination from '../components/SystemPagination.vue'
@@ -39,7 +40,7 @@ async function handleReset() {
 }
 
 async function handleDelete(postId: string | number) {
-  const confirmed = window.confirm(`确认删除岗位 ${postId} 吗？`)
+  const confirmed = await showNotice(`确认删除岗位 ${postId} 吗？`)
   if (!confirmed) {
     return
   }

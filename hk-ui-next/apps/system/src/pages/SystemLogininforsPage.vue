@@ -2,7 +2,7 @@
 import { onMounted } from 'vue'
 import { AppShell } from '@hk/ui'
 import { getService, runtimeEnv } from '@hk/config'
-import { exportCsv, type LogininforRow } from '@hk/core'
+import { exportCsv, showNotice, type LogininforRow } from '@hk/core'
 import SystemDateRangeField from '../components/SystemDateRangeField.vue'
 import SystemMoreActions from '../components/SystemMoreActions.vue'
 import SystemPagination from '../components/SystemPagination.vue'
@@ -43,7 +43,7 @@ async function handleDelete(infoId?: string | number) {
   if (targetId === undefined) {
     return
   }
-  if (!window.confirm(`确认删除登录日志 ${targetId} 吗？`)) {
+  if (!await showNotice(`确认删除登录日志 ${targetId} 吗？`)) {
     return
   }
   try {
@@ -54,7 +54,7 @@ async function handleDelete(infoId?: string | number) {
 }
 
 async function handleClean() {
-  if (!window.confirm('确认清空全部登录日志吗？')) {
+  if (!await showNotice('确认清空全部登录日志吗？')) {
     return
   }
   try {
@@ -69,7 +69,7 @@ async function handleUnlock() {
   if (!userName) {
     return
   }
-  if (!window.confirm(`确认解锁用户 ${userName} 吗？`)) {
+  if (!await showNotice(`确认解锁用户 ${userName} 吗？`)) {
     return
   }
   try {

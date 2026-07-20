@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
 import { AppShell } from '@hk/ui'
+import { showNotice } from '@hk/core'
 import { getService, runtimeEnv } from '@hk/config'
 import { exportCsv, type ConfigRow } from '@hk/core'
 import SystemDateRangeField from '../components/SystemDateRangeField.vue'
@@ -43,7 +44,7 @@ async function handleReset() {
 }
 
 async function handleDelete(configId: string | number) {
-  if (!window.confirm(`确认删除参数 ${configId} 吗？`)) {
+  if (!await showNotice(`确认删除参数 ${configId} 吗？`)) {
     return
   }
   try {

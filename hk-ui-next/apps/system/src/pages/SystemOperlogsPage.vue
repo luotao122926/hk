@@ -2,7 +2,7 @@
 import { onMounted } from 'vue'
 import { AppShell } from '@hk/ui'
 import { getService, runtimeEnv } from '@hk/config'
-import { exportCsv, type OperlogRow } from '@hk/core'
+import { exportCsv, showNotice, type OperlogRow } from '@hk/core'
 import SystemOperlogDetailDialog from '../components/SystemOperlogDetailDialog.vue'
 import SystemDateRangeField from '../components/SystemDateRangeField.vue'
 import SystemMoreActions from '../components/SystemMoreActions.vue'
@@ -61,7 +61,7 @@ async function handleDelete(operId?: string | number) {
   if (targetId === undefined) {
     return
   }
-  if (!window.confirm(`确认删除操作日志 ${targetId} 吗？`)) {
+  if (!await showNotice(`确认删除操作日志 ${targetId} 吗？`)) {
     return
   }
   try {
@@ -72,7 +72,7 @@ async function handleDelete(operId?: string | number) {
 }
 
 async function handleClean() {
-  if (!window.confirm('确认清空全部操作日志吗？')) {
+  if (!await showNotice('确认清空全部操作日志吗？')) {
     return
   }
   try {
