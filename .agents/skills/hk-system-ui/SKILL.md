@@ -54,7 +54,7 @@ The shared stylesheet right-aligns the direct toolbar action group while keeping
 - Treat `sys_column.page_id` as the direct page-column relationship. Column create and edit dialogs must select a page from a dropdown and submit `pageId`.
 - `sys_btn.perms` is removed from the active model. Do not add `perms` filters, table columns, form fields, API types, mapper columns, or permission queries for buttons.
 - Keep legacy relation tables such as `sys_menu_page`, `sys_page_btn`, and `sys_page_column` out of active page, button, column, route, and permission CRUD flows unless a task explicitly asks to maintain migration compatibility. If `sys_page_column` is touched for compatibility, include its `menu_id` field.
-- System module create and edit dialogs must render a resource authorization tree containing menus, pages, and buttons. Use prefixed node keys such as `menu:1`, `page:2`, and `btn:3` to avoid ID collisions. Only menu nodes are user-selectable and only numeric menu IDs are submitted to `sys_system_menu`; page and button nodes are displayed as inherited, disabled checked children when their owning menu is selected.
+- System module create and edit dialogs must render a resource authorization tree containing menus, pages, and buttons. Use prefixed node keys such as `menu:1`, `page:2`, and `btn:3` to avoid ID collisions. Only menu nodes are user-selectable during create flows and only numeric menu IDs are submitted to `sys_system_menu`; page and button nodes are displayed as inherited, disabled checked children when their owning menu is selected. In edit dialogs, the tree is display-only: disable all checkboxes, do not emit selection changes, and preserve the existing `menuIds` on save.
 
 ## Apply List And Pagination Layout
 

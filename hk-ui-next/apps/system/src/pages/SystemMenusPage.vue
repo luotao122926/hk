@@ -22,6 +22,8 @@ const {
   formTitle,
   formModel,
   parentOptions,
+  systems,
+  loadOptions,
   fetchMenus,
   openCreateForm,
   openEditForm,
@@ -62,7 +64,10 @@ async function handleSaveSort() {
   }
 }
 
-onMounted(fetchMenus)
+onMounted(async () => {
+  await loadOptions()
+  await fetchMenus()
+})
 </script>
 
 <template>
@@ -76,6 +81,14 @@ onMounted(fetchMenus)
       <section class="hk-panel">
         <div class="menu-toolbar">
           <label class="menu-field">
+            <span>所属系统</span>
+            <select v-model="query.systemId" @change="handleSearch">
+              <option v-for="item in systems" :key="item.systemId" :value="item.systemId">
+                {{ item.systemName }}
+              </option>
+            </select>
+          </label>
+          <label class="menu-field">
             <span>菜单名称</span>
             <input v-model="query.menuName" type="text" placeholder="请输入菜单名称" @keyup.enter="handleSearch" />
           </label>
@@ -88,7 +101,9 @@ onMounted(fetchMenus)
             </select>
           </label>
           <div class="menu-actions">
-            <button class="menu-btn" :disabled="loading" @click="handleSearch">{{ loading ? '查询中...' : '查询' }}</button>
+            <button class="menu-btn" :disabled="loading" @click="handleSearch">
+              {{ loading ? '查询中...' : '查询' }}
+            </button>
             <button class="menu-btn menu-btn--soft" @click="openCreateForm()">新增菜单</button>
             <SystemMoreActions>
               <button class="menu-btn menu-btn--plain" @click="handleReset">重置</button>
@@ -106,7 +121,7 @@ onMounted(fetchMenus)
             <p class="hk-eyebrow">菜单树</p>
             <h2 class="hk-card-title">{{ total }}</h2>
           </div>
-          <p class="hk-card-desc">这一页先把旧系统菜单主能力迁入，后面可以继续增强图标选择、路由校验和更细的交互反馈。</p>
+          <p class="hk-card-desc">按所属系统维护菜单数据，新增和编辑菜单时会同步保存菜单与系统的关联。</p>
         </div>
 
         <p v-if="errorMessage" class="menu-error">{{ errorMessage }}</p>
@@ -151,11 +166,7 @@ onMounted(fetchMenus)
         </div>
 
         <div v-else-if="!loading" class="menu-empty">暂无菜单数据</div>
-        <SystemPagination
-          v-model:page-num="query.pageNum"
-          v-model:page-size="query.pageSize"
-          :total="total"
-        />
+        <SystemPagination v-model:page-num="query.pageNum" v-model:page-size="query.pageSize" :total="total" />
       </section>
     </div>
 
@@ -165,6 +176,7 @@ onMounted(fetchMenus)
       :title="formTitle"
       :model-value="formModel"
       :parent-options="parentOptions"
+      :systems="systems"
       @close="closeForm"
       @submit="submitForm"
     />
@@ -173,28 +185,36 @@ onMounted(fetchMenus)
 
 <style scoped>
 .menu-page { display: grid; gap: 20px; }
-.menu-toolbar { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; }
-.menu-field { display: grid; gap: 8px; }
+.menu-toolbar { display: flex; align-items: end; gap: 16px; flex-wrap: wrap; }
+.menu-field { display: grid; gap: 8px; min-width: 180px; }
 .menu-field span { font-size: 13px; font-weight: 700; color: #334155; }
-.menu-field input, .menu-field select { width: 100%; border: 1px solid rgba(148, 163, 184, 0.35); border-radius: 14px; padding: 12px 14px; font-size: 14px; background: white; }
-.menu-actions { display: flex; align-items: end; gap: 12px; flex-wrap: wrap; }
-.menu-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px; border: none; border-radius: 14px; background: #16a34a; color: white; font-weight: 700; cursor: pointer; text-decoration: none; }
+.menu-field input, .menu-field select { width: 100%; min-height: var(--system-control-height, 34px); border: 1px solid rgba(148, 163, 184, 0.35); border-radius: 8px; padding: 0 10px; font-size: 13px; background: white; }
+.menu-actions { display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex: 1; flex-wrap: nowrap; }
+.menu-btn { display: inline-flex; align-items: center; justify-content: center; min-height: var(--system-control-height, 34px); min-width: max-content; padding: 0 14px; border: none; border-radius: 8px; background: #16a34a; color: white; font-weight: 700; cursor: pointer; text-decoration: none; white-space: nowrap; }
 .menu-btn--plain { background: #e2e8f0; color: #0f172a; }
 .menu-btn--soft { background: #0f766e; }
 .menu-btn--create { background: #2563eb; }
+.menu-btn:disabled { opacity: 0.65; cursor: not-allowed; }
 .menu-summary { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
 .menu-error { margin: 0 0 16px; border-radius: 14px; background: #fef2f2; color: #b91c1c; padding: 12px 14px; }
 .menu-table-wrap { overflow: visible; }
-.menu-table { width: 100%; border-collapse: collapse; }
+.menu-table { width: 100%; table-layout: fixed; border-collapse: collapse; }
 .menu-table th, .menu-table td { padding: 14px 12px; border-bottom: 1px solid rgba(148, 163, 184, 0.2); text-align: left; font-size: 14px; vertical-align: middle; }
 .menu-table th { color: #475569; font-weight: 700; }
+.menu-table th:last-child, .menu-table td:last-child { width: 210px; }
 .menu-name { display: flex; align-items: center; min-height: 32px; }
-.menu-order { width: 92px; border: 1px solid rgba(148, 163, 184, 0.35); border-radius: 10px; padding: 8px 10px; font-size: 14px; }
+.menu-order { width: 92px; border: 1px solid rgba(148, 163, 184, 0.35); border-radius: 8px; padding: 8px 10px; font-size: 14px; }
 .menu-status { display: inline-flex; align-items: center; border-radius: 999px; padding: 6px 10px; font-size: 12px; font-weight: 700; }
 .menu-status.is-active { background: #dcfce7; color: #166534; }
 .menu-status.is-inactive { background: #fee2e2; color: #991b1b; }
-.menu-row-actions { display: flex; gap: 8px; flex-wrap: nowrap; }
-.menu-link { border: none; background: transparent; color: #0f766e; font-weight: 700; cursor: pointer; padding: 0; }
+.menu-row-actions { display: flex; gap: 8px; flex-wrap: nowrap; white-space: nowrap; }
+.menu-link { border: none; background: transparent; color: #0f766e; font-weight: 700; cursor: pointer; padding: 0; white-space: nowrap; }
 .menu-link--danger { color: #dc2626; }
 .menu-empty { padding: 32px 0 12px; color: #64748b; text-align: center; }
+@media (max-width: 760px) {
+  .menu-toolbar { align-items: stretch; }
+  .menu-field { min-width: 100%; }
+  .menu-actions { justify-content: flex-end; }
+  .menu-table th, .menu-table td { padding: 10px 8px; font-size: 12px; }
+}
 </style>

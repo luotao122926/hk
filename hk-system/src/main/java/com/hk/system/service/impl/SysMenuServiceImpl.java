@@ -24,6 +24,7 @@ import com.hk.common.security.utils.SecurityUtils;
 import com.hk.system.api.domain.SysRole;
 import com.hk.system.domain.SysMenu;
 import com.hk.system.domain.SysRoleMenu;
+import com.hk.system.domain.SysSystemMenu;
 import com.hk.system.domain.vo.MetaVO;
 import com.hk.system.domain.vo.RouterVO;
 import com.hk.system.domain.vo.TreeSelect;
@@ -304,8 +305,11 @@ public class SysMenuServiceImpl implements ISysMenuService {
      * @return 结果
      */
     @Override
+    @Transactional
     public int insertMenu(SysMenu menu) {
-        return menuMapper.insertMenu(menu);
+        int rows = menuMapper.insertMenu(menu);
+        saveMenuSystem(menu);
+        return rows;
     }
 
     /**
@@ -315,8 +319,22 @@ public class SysMenuServiceImpl implements ISysMenuService {
      * @return 结果
      */
     @Override
+    @Transactional
     public int updateMenu(SysMenu menu) {
-        return menuMapper.updateMenu(menu);
+        int rows = menuMapper.updateMenu(menu);
+        saveMenuSystem(menu);
+        return rows;
+    }
+
+    private void saveMenuSystem(SysMenu menu) {
+        if (menu == null || menu.getMenuId() == null || menu.getSystemId() == null) {
+            return;
+        }
+        systemMenuMapper.deleteSystemMenuBySystemIdAndMenuId(menu.getSystemId(), menu.getMenuId());
+        SysSystemMenu systemMenu = new SysSystemMenu();
+        systemMenu.setSystemId(menu.getSystemId());
+        systemMenu.setMenuId(menu.getMenuId());
+        systemMenuMapper.batchSystemMenu(List.of(systemMenu));
     }
 
     /**

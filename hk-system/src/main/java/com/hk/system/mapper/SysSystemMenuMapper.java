@@ -24,6 +24,8 @@ public interface SysSystemMenuMapper {
 
     int deleteSystemMenuBySystemIds(@Param("systemIds") Long[] systemIds);
 
+    int deleteSystemMenuBySystemIdAndMenuId(@Param("systemId") Long systemId, @Param("menuId") Long menuId);
+
     int countSystemMenuByMenuId(@Param("menuId") Long menuId);
 
     int batchSystemMenu(@Param("systemMenuList") List<SysSystemMenu> systemMenuList);

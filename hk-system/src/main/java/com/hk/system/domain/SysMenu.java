@@ -27,6 +27,8 @@ public class SysMenu extends BaseEntity {
      */
     private Long menuId;
 
+    private Long systemId;
+
     /**
      * 菜单名称
      */
@@ -118,6 +120,7 @@ public class SysMenu extends BaseEntity {
     public String toString() {
         return new ToStringBuilder(this, ToStringStyle.MULTI_LINE_STYLE)
                 .append("menuId", getMenuId())
+                .append("systemId", getSystemId())
                 .append("menuName", getMenuName())
                 .append("parentId", getParentId())
                 .append("orderNum", getOrderNum())

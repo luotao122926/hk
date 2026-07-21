@@ -10,6 +10,7 @@ const props = defineProps<{
   modelValue: SystemModuleRow
   menuOptions: TreeNode[]
   checkedKeys: Array<string | number>
+  readonlyTree?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -66,6 +67,9 @@ function collectKeys(node: TreeNode, keys: string[] = []) {
 }
 
 function toggleNode(node: TreeNode, checked: boolean) {
+  if (props.readonlyTree) {
+    return
+  }
   const next = new Set(localCheckedKeys)
   for (const key of collectKeys(node)) {
     if (checked) {
@@ -91,7 +95,7 @@ function handleSubmit() {
     icon: form.icon?.trim(),
     path: form.path?.trim(),
     remark: form.remark?.trim(),
-    menuIds: extractMenuIds()
+    menuIds: props.readonlyTree ? [...(form.menuIds || [])] : extractMenuIds()
   })
 }
 </script>
@@ -148,6 +152,7 @@ function handleSubmit() {
               v-if="menuOptions.length"
               :nodes="menuOptions"
               :checked-keys="localCheckedKeys"
+              :readonly="readonlyTree"
               @toggle="toggleNode"
             />
             <p v-else class="module-menu-empty">暂无可关联资源</p>

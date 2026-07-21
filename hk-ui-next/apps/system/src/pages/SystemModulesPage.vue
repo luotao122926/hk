@@ -178,6 +178,7 @@ onMounted(state.fetchSystemModules)
       :model-value="state.formModel.value"
       :menu-options="state.menuOptions.value"
       :checked-keys="state.resourceCheckedKeys.value"
+      :readonly-tree="Boolean(state.formModel.value.systemId)"
       @close="state.closeForm"
       @submit="handleSubmit"
     />

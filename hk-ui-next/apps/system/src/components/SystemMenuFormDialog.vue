@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { reactive, watch } from 'vue'
-import type { MenuRow } from '@hk/core'
+import type { MenuRow, SystemModuleRow } from '@hk/core'
 
 interface MenuOption {
   value: string | number
@@ -13,6 +13,7 @@ const props = defineProps<{
   title: string
   modelValue: MenuRow
   parentOptions: MenuOption[]
+  systems: SystemModuleRow[]
 }>()
 
 const emit = defineEmits<{
@@ -22,6 +23,7 @@ const emit = defineEmits<{
 
 const localModel = reactive<MenuRow>({
   menuId: undefined,
+  systemId: '',
   parentId: 0,
   menuName: '',
   menuType: 'M',
@@ -44,6 +46,7 @@ watch(
   (value) => {
     Object.assign(localModel, {
       menuId: undefined,
+      systemId: '',
       parentId: 0,
       menuName: '',
       menuType: 'M',
@@ -66,7 +69,14 @@ watch(
 )
 
 function handleSubmit() {
-  emit('submit', { ...localModel })
+  emit('submit', {
+    ...localModel,
+    menuName: localModel.menuName.trim(),
+    path: localModel.path?.trim(),
+    component: localModel.component?.trim(),
+    routeName: localModel.routeName?.trim(),
+    remark: localModel.remark?.trim()
+  })
 }
 </script>
 
@@ -82,6 +92,15 @@ function handleSubmit() {
       </header>
 
       <div class="dialog-grid">
+        <label class="dialog-field">
+          <span>所属系统</span>
+          <select v-model="localModel.systemId" disabled>
+            <option v-for="item in systems" :key="item.systemId" :value="item.systemId">
+              {{ item.systemName }}
+            </option>
+          </select>
+        </label>
+
         <label class="dialog-field">
           <span>上级菜单</span>
           <select v-model="localModel.parentId">
@@ -153,7 +172,7 @@ function handleSubmit() {
 
 <style scoped>
 .dialog-mask { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.32); display: grid; place-items: center; padding: 24px; z-index: 50; }
-.dialog-card { width: min(920px, 100%); border-radius: 28px; background: #fff; padding: 24px; box-shadow: 0 28px 80px rgba(15, 23, 42, 0.24); display: grid; gap: 20px; }
+.dialog-card { width: min(920px, 100%); border-radius: 20px; background: #fff; padding: 24px; box-shadow: 0 28px 80px rgba(15, 23, 42, 0.24); display: grid; gap: 20px; }
 .dialog-header, .dialog-footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .dialog-eyebrow { margin: 0 0 6px; font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: #16a34a; font-weight: 700; }
 .dialog-header h3 { margin: 0; font-size: 24px; }
@@ -161,9 +180,14 @@ function handleSubmit() {
 .dialog-field { display: grid; gap: 8px; }
 .dialog-field--full { grid-column: 1 / -1; }
 .dialog-field span { font-size: 13px; font-weight: 700; color: #334155; }
-.dialog-field input, .dialog-field select, .dialog-field textarea { width: 100%; border: 1px solid rgba(148, 163, 184, 0.35); border-radius: 14px; padding: 12px 14px; font-size: 14px; font-family: inherit; }
-.dialog-btn, .dialog-close { border: none; border-radius: 14px; padding: 12px 16px; font-weight: 700; cursor: pointer; }
+.dialog-field input, .dialog-field select, .dialog-field textarea { width: 100%; min-height: var(--system-control-height, 34px); border: 1px solid rgba(148, 163, 184, 0.35); border-radius: 8px; padding: 8px 10px; font-size: 13px; font-family: inherit; }
+.dialog-field textarea { min-height: 86px; resize: vertical; }
+.dialog-btn, .dialog-close { border: none; min-height: var(--system-control-height, 34px); border-radius: 8px; padding: 0 14px; font-weight: 700; cursor: pointer; }
 .dialog-btn { background: #16a34a; color: white; }
 .dialog-btn--ghost, .dialog-close { background: #e2e8f0; color: #0f172a; }
 .dialog-btn:disabled { opacity: 0.65; cursor: not-allowed; }
+@media (max-width: 760px) {
+  .dialog-mask { padding: 12px; }
+  .dialog-card { max-height: calc(100vh - 24px); overflow: auto; }
+}
 </style>

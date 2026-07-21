@@ -56,6 +56,10 @@
         </foreach>
     </delete>
 
+    <delete id="deleteSystemMenuBySystemIdAndMenuId">
+        delete from sys_system_menu where system_id = #{systemId} and menu_id = #{menuId}
+    </delete>
+
     <insert id="batchSystemMenu">
         insert into sys_system_menu(system_id, menu_id) values
         <foreach collection="systemMenuList" item="item" separator=",">

@@ -6,9 +6,11 @@ const props = withDefaults(
   defineProps<{
     nodes: TreeNode[]
     checkedKeys: Array<string | number>
+    readonly?: boolean
     depth?: number
   }>(),
   {
+    readonly: false,
     depth: 0
   }
 )
@@ -52,6 +54,9 @@ function menuTypeLabel(menuType?: string) {
 }
 
 function handleChange(node: TreeNode, event: Event) {
+  if (props.readonly) {
+    return
+  }
   emit('toggle', node, (event.target as HTMLInputElement).checked)
 }
 
@@ -81,11 +86,11 @@ function forwardToggle(node: TreeNode, checked: boolean) {
           {{ menuTypeLabel(node.menuType) }}
         </span>
 
-        <label class="system-menu-tree__selection" :class="{ 'is-disabled': node.disabled }">
+        <label class="system-menu-tree__selection" :class="{ 'is-disabled': node.disabled || readonly }">
           <input
             type="checkbox"
             :checked="isChecked(node.id)"
-            :disabled="node.disabled"
+            :disabled="node.disabled || readonly"
             @change="handleChange(node, $event)"
           />
           <span>{{ node.disabled ? '继承' : '关联' }}</span>
@@ -96,6 +101,7 @@ function forwardToggle(node: TreeNode, checked: boolean) {
         v-if="hasChildren(node) && isExpanded(node.id)"
         :nodes="node.children || []"
         :checked-keys="checkedKeys"
+        :readonly="readonly"
         :depth="depth + 1"
         @toggle="forwardToggle"
       />

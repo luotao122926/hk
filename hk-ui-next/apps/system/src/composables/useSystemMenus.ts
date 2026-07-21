@@ -1,14 +1,16 @@
-import { computed, reactive, ref } from 'vue'
+import { computed, reactive, ref, shallowRef } from 'vue'
 import {
   createMenu,
   deleteMenu,
   getMenu,
   getMenuTreeSelect,
   listMenus,
+  listSystemOptions,
   updateMenu,
   updateMenuSort,
   type MenuRow,
-  type MenuTreeNode
+  type MenuTreeNode,
+  type SystemModuleRow
 } from '@hk/core'
 
 interface MenuOption {
@@ -21,9 +23,10 @@ interface MenuViewRow {
   depth: number
 }
 
-function createEmptyMenu(parentId: string | number = 0): MenuRow {
+function createEmptyMenu(parentId: string | number = 0, systemId: string | number = ''): MenuRow {
   return {
     menuId: undefined,
+    systemId,
     parentId,
     menuName: '',
     menuType: 'M',
@@ -42,11 +45,7 @@ function createEmptyMenu(parentId: string | number = 0): MenuRow {
   }
 }
 
-function flattenOptions(
-  nodes: MenuTreeNode[],
-  level = 0,
-  excludedMenuId?: string | number
-): MenuOption[] {
+function flattenOptions(nodes: MenuTreeNode[], level = 0, excludedMenuId?: string | number): MenuOption[] {
   return nodes.flatMap((node) => {
     if (excludedMenuId !== undefined && String(node.id) === String(excludedMenuId)) {
       return []
@@ -77,19 +76,21 @@ function collectSortPayload(nodes: MenuRow[]): MenuRow[] {
 }
 
 export function useSystemMenus() {
-  const loading = ref(false)
-  const saving = ref(false)
-  const sortSaving = ref(false)
-  const errorMessage = ref('')
+  const loading = shallowRef(false)
+  const saving = shallowRef(false)
+  const sortSaving = shallowRef(false)
+  const errorMessage = shallowRef('')
   const rows = ref<MenuRow[]>([])
-  const formOpen = ref(false)
-  const formTitle = ref('新增菜单')
+  const systems = ref<SystemModuleRow[]>([])
+  const formOpen = shallowRef(false)
+  const formTitle = shallowRef('新增菜单')
   const formModel = ref<MenuRow>(createEmptyMenu())
   const parentOptions = ref<MenuOption[]>([{ value: 0, label: '顶级菜单' }])
 
   const query = reactive({
     pageNum: 1,
     pageSize: 10,
+    systemId: '' as string | number,
     menuName: '',
     status: ''
   })
@@ -102,11 +103,20 @@ export function useSystemMenus() {
   })
   const hasRows = computed(() => total.value > 0)
 
+  async function loadOptions() {
+    const response = await listSystemOptions()
+    systems.value = response.data || []
+    if (!query.systemId && systems.value.length) {
+      query.systemId = systems.value[0]?.systemId || ''
+    }
+  }
+
   async function fetchMenus() {
     loading.value = true
     errorMessage.value = ''
     try {
       const response = await listMenus({
+        systemId: query.systemId,
         menuName: query.menuName,
         status: query.status
       })
@@ -120,7 +130,7 @@ export function useSystemMenus() {
   }
 
   async function loadParentOptions(excludedMenuId?: string | number) {
-    const response = await getMenuTreeSelect()
+    const response = await getMenuTreeSelect({ systemId: query.systemId })
     parentOptions.value = [
       { value: 0, label: '顶级菜单' },
       ...flattenOptions(response.data || [], 0, excludedMenuId)
@@ -128,21 +138,24 @@ export function useSystemMenus() {
   }
 
   async function openCreateForm(parent?: MenuRow) {
+    await loadOptions()
     formTitle.value = '新增菜单'
     await loadParentOptions()
-    formModel.value = createEmptyMenu(parent?.menuId || 0)
+    formModel.value = createEmptyMenu(parent?.menuId || 0, query.systemId)
     formOpen.value = true
   }
 
   async function openEditForm(menuId: string | number) {
+    await loadOptions()
     formTitle.value = '编辑菜单'
     const [menuResponse] = await Promise.all([
       getMenu(menuId),
       loadParentOptions(menuId)
     ])
     formModel.value = {
-      ...createEmptyMenu(),
-      ...menuResponse.data
+      ...createEmptyMenu(0, query.systemId),
+      ...menuResponse.data,
+      systemId: query.systemId
     }
     formOpen.value = true
   }
@@ -151,6 +164,9 @@ export function useSystemMenus() {
     saving.value = true
     errorMessage.value = ''
     try {
+      if (!payload.systemId) {
+        throw new Error('请选择所属系统')
+      }
       if (!payload.menuName?.trim()) {
         throw new Error('请输入菜单名称')
       }
@@ -219,6 +235,8 @@ export function useSystemMenus() {
     formTitle,
     formModel,
     parentOptions,
+    systems,
+    loadOptions,
     fetchMenus,
     openCreateForm,
     openEditForm,

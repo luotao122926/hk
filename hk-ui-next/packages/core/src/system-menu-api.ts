@@ -1,12 +1,14 @@
 import { request } from './request'
 
 export interface MenuListQuery {
+  systemId?: string | number
   menuName?: string
   status?: string
 }
 
 export interface MenuRow {
   menuId?: number | string
+  systemId?: number | string
   parentId?: number | string
   menuName: string
   menuType?: string
@@ -65,9 +67,10 @@ export function getMenu(menuId: string | number) {
   })
 }
 
-export function getMenuTreeSelect() {
+export function getMenuTreeSelect(query: MenuListQuery = {}) {
+  const queryString = toQueryString(query)
   return request<{ data: MenuTreeNode[] }>({
-    path: '/system/menu/treeselect',
+    path: `/system/menu/treeselect${queryString ? `?${queryString}` : ''}`,
     method: 'GET'
   })
 }
