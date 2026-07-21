@@ -22,6 +22,7 @@ import com.hk.common.redis.service.RedisService;
 import com.hk.common.security.annotation.InnerAuth;
 import com.hk.common.security.annotation.RequiresPermissions;
 import com.hk.system.api.domain.SysLogininfor;
+import com.hk.system.api.convert.SysLogininforConvert;
 import com.hk.system.service.ISysLogininforService;
 
 /**
@@ -34,6 +35,8 @@ import com.hk.system.service.ISysLogininforService;
 public class SysLogininforController extends BaseController {
     @Resource
     private ISysLogininforService logininforService;
+    @Resource
+    private SysLogininforConvert logininforConvert;
 
     @Resource
     private RedisService redisService;
@@ -43,7 +46,7 @@ public class SysLogininforController extends BaseController {
     public TableDataInfo list(SysLogininfor logininfor) {
         startPage();
         List<SysLogininfor> list = logininforService.selectLogininforList(logininfor);
-        return getDataTable(list);
+        return getDataTable(list, logininforConvert.toVo(list));
     }
 
     @Log(title = "登录日志", businessType = BusinessType.EXPORT)
@@ -84,4 +87,3 @@ public class SysLogininforController extends BaseController {
         return toAjax(logininforService.save(logininfor));
     }
 }
-

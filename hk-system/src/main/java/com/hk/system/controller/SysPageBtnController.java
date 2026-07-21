@@ -15,11 +15,13 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/pageBtn")
 public class SysPageBtnController extends BaseController {
     @Resource private ISysPageBtnService pageBtnService;
+    @Resource private com.hk.system.convert.SysPageBtnConvert pageBtnConvert;
 
     @RequiresPermissions("system:page:query")
     @GetMapping("/list")
     public TableDataInfo list(@ModelAttribute("query") SysPageBtn query) {
         startPage();
-        return getDataTable(pageBtnService.selectPageBtnList(query));
+        var list = pageBtnService.selectPageBtnList(query);
+        return getDataTable(list, pageBtnConvert.toVo(list));
     }
 }

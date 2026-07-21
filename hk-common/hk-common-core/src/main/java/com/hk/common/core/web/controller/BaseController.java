@@ -81,6 +81,19 @@ public class BaseController {
     }
 
     /**
+     * Build a paged response from the original PageHelper list while exposing
+     * a converted VO list to callers.
+     */
+    protected TableDataInfo getDataTable(List<?> sourceList, List<?> voList) {
+        TableDataInfo rspData = new TableDataInfo();
+        rspData.setCode(HttpStatus.SUCCESS);
+        rspData.setRows(voList);
+        rspData.setMsg("查询成功");
+        rspData.setTotal(new PageInfo(sourceList).getTotal());
+        return rspData;
+    }
+
+    /**
      * 返回成功
      */
     public AjaxResult success() {

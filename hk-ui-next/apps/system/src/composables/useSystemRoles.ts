@@ -3,10 +3,9 @@ import {
   changeRoleStatus,
   createRole,
   deleteRole,
-  getMenuTree,
   getRole,
   getRoleDeptTree,
-  getRoleMenuTree,
+  getRoleResourceTree,
   listRoles,
   updateRole,
   updateRoleDataScope,
@@ -22,7 +21,11 @@ function createEmptyRole(): RoleRow {
     roleSort: 0,
     status: '0',
     remark: '',
+    systemIds: [],
     menuIds: [],
+    pageIds: [],
+    btnIds: [],
+    resourceKeys: [],
     deptIds: [],
     dataScope: '1'
   }
@@ -40,7 +43,7 @@ export function useSystemRoles() {
   const formTitle = ref('新增角色')
   const formModel = ref<RoleRow>(createEmptyRole())
   const dataScopeModel = ref<RoleRow>(createEmptyRole())
-  const menuOptions = ref<TreeNode[]>([])
+  const resourceOptions = ref<TreeNode[]>([])
   const deptOptions = ref<TreeNode[]>([])
 
   const query = reactive({
@@ -67,10 +70,10 @@ export function useSystemRoles() {
     }
   }
 
-  async function ensureMenuOptions() {
-    if (menuOptions.value.length) return
-    const response = await getMenuTree()
-    menuOptions.value = response.data || []
+  async function loadResourceOptions(roleId?: string | number) {
+    const response = await getRoleResourceTree(roleId)
+    resourceOptions.value = response.resources || []
+    return response.checkedKeys || []
   }
 
   async function toggleStatus(row: RoleRow) {
@@ -81,23 +84,22 @@ export function useSystemRoles() {
 
   async function openCreateForm() {
     formTitle.value = '新增角色'
-    await ensureMenuOptions()
-    formModel.value = createEmptyRole()
+    const checkedKeys = await loadResourceOptions()
+    formModel.value = { ...createEmptyRole(), resourceKeys: checkedKeys }
     formOpen.value = true
   }
 
   async function openEditForm(roleId: string | number) {
     formTitle.value = '编辑角色'
-    await ensureMenuOptions()
-    const [roleResponse, menuResponse] = await Promise.all([
+    const [roleResponse, resourceResponse] = await Promise.all([
       getRole(roleId),
-      getRoleMenuTree(roleId)
+      getRoleResourceTree(roleId)
     ])
-    menuOptions.value = menuResponse.menus || menuOptions.value
+    resourceOptions.value = resourceResponse.resources || []
     formModel.value = {
       ...createEmptyRole(),
       ...roleResponse.data,
-      menuIds: menuResponse.checkedKeys || []
+      resourceKeys: resourceResponse.checkedKeys || []
     }
     formOpen.value = true
   }
@@ -191,7 +193,7 @@ export function useSystemRoles() {
     formTitle,
     formModel,
     dataScopeModel,
-    menuOptions,
+    resourceOptions,
     deptOptions,
     fetchRoles,
     toggleStatus,

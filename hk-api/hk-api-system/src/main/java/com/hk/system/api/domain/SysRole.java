@@ -99,6 +99,12 @@ public class SysRole extends BaseEntity {
      */
     private Long[] systemIds;
 
+    /** 页面组 */
+    private Long[] pageIds;
+
+    /** 按钮组 */
+    private Long[] btnIds;
+
     /**
      * 角色菜单权限
      */
@@ -137,6 +143,8 @@ public class SysRole extends BaseEntity {
                 .append("updateTime", getUpdateTime())
                 .append("remark", getRemark())
                 .append("systemIds", getSystemIds())
+                .append("pageIds", getPageIds())
+                .append("btnIds", getBtnIds())
                 .toString();
     }
 }

@@ -1,13 +1,14 @@
 <script setup lang="ts">
-import { computed, reactive, watch } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 import type { RoleRow, TreeNode } from '@hk/core'
+import SystemRoleResourceTree from './SystemRoleResourceTree.vue'
 
 const props = defineProps<{
   open: boolean
   loading: boolean
   title: string
   modelValue: RoleRow
-  menuOptions: TreeNode[]
+  resourceOptions: TreeNode[]
 }>()
 
 const emit = defineEmits<{
@@ -22,8 +23,13 @@ const form = reactive<RoleRow>({
   roleSort: 0,
   status: '0',
   remark: '',
-  menuIds: []
+  systemIds: [],
+  menuIds: [],
+  pageIds: [],
+  btnIds: [],
+  resourceKeys: []
 })
+const selectedKeys = ref<string[]>([])
 
 watch(
   () => props.modelValue,
@@ -34,25 +40,62 @@ watch(
     form.roleSort = value.roleSort ?? 0
     form.status = value.status || '0'
     form.remark = value.remark || ''
-    form.menuIds = Array.isArray(value.menuIds) ? [...value.menuIds] : []
+    selectedKeys.value = Array.isArray(value.resourceKeys) ? [...value.resourceKeys] : []
   },
   { immediate: true, deep: true }
 )
 
-const flattenedMenus = computed(() => {
-  const items: Array<{ id: string | number; label: string }> = []
-  function walk(nodes: TreeNode[], prefix = '') {
-    nodes.forEach((node) => {
-      const label = prefix ? `${prefix} / ${node.label}` : node.label
-      items.push({ id: node.id, label })
-      if (node.children?.length) {
-        walk(node.children, label)
-      }
+const resourceIndex = computed(() => {
+  const nodes = new Map<string, TreeNode>()
+  const parents = new Map<string, string>()
+  function walk(items: TreeNode[], parentKey?: string) {
+    items.forEach((node) => {
+      const key = String(node.id)
+      nodes.set(key, node)
+      if (parentKey) parents.set(key, parentKey)
+      walk(node.children || [], key)
     })
   }
-  walk(props.menuOptions)
-  return items
+  walk(props.resourceOptions)
+  return { nodes, parents }
 })
+
+function collectDescendantKeys(node: TreeNode, keys: Set<string>) {
+  keys.add(String(node.id))
+  node.children?.forEach((child) => collectDescendantKeys(child, keys))
+}
+
+function handleResourceToggle(node: TreeNode, checked: boolean) {
+  const next = new Set(selectedKeys.value)
+  const affected = new Set<string>()
+  collectDescendantKeys(node, affected)
+  if (checked) {
+    affected.forEach((key) => next.add(key))
+    let parentKey = resourceIndex.value.parents.get(String(node.id))
+    while (parentKey) {
+      next.add(parentKey)
+      parentKey = resourceIndex.value.parents.get(parentKey)
+    }
+  } else {
+    affected.forEach((key) => next.delete(key))
+    let parentKey = resourceIndex.value.parents.get(String(node.id))
+    while (parentKey) {
+      const parent = resourceIndex.value.nodes.get(parentKey)
+      const hasSelectedChild = parent?.children?.some((child) => next.has(String(child.id))) ?? false
+      if (hasSelectedChild) break
+      next.delete(parentKey)
+      parentKey = resourceIndex.value.parents.get(parentKey)
+    }
+  }
+  selectedKeys.value = [...next]
+}
+
+function idsFor(prefix: string) {
+  return selectedKeys.value
+    .filter((key) => key.startsWith(`${prefix}:`))
+    .map((key) => Number(key.slice(prefix.length + 1)))
+    .filter(Number.isFinite)
+}
 
 function handleSubmit() {
   emit('submit', {
@@ -60,7 +103,11 @@ function handleSubmit() {
     roleName: form.roleName.trim(),
     roleKey: form.roleKey.trim(),
     remark: form.remark?.trim(),
-    menuIds: Array.isArray(form.menuIds) ? [...form.menuIds] : []
+    systemIds: idsFor('system'),
+    menuIds: idsFor('menu'),
+    pageIds: idsFor('page'),
+    btnIds: idsFor('btn'),
+    resourceKeys: [...selectedKeys.value]
   })
 }
 </script>
@@ -101,10 +148,14 @@ function handleSubmit() {
         </label>
 
         <label class="dialog-field dialog-field--full">
-          <span>菜单权限</span>
-          <select v-model="form.menuIds" multiple size="10">
-            <option v-for="menu in flattenedMenus" :key="menu.id" :value="menu.id">{{ menu.label }}</option>
-          </select>
+          <span>系统权限</span>
+          <div class="dialog-resource-tree">
+            <SystemRoleResourceTree
+              :nodes="resourceOptions"
+              :selected-keys="selectedKeys"
+              @toggle="handleResourceToggle"
+            />
+          </div>
         </label>
 
         <label class="dialog-field dialog-field--full">
@@ -135,6 +186,7 @@ function handleSubmit() {
 .dialog-field span { font-size: 13px; font-weight: 600; color: #334155; }
 .dialog-field input, .dialog-field select, .dialog-field textarea { width: 100%; border: 1px solid rgba(148, 163, 184, 0.35); border-radius: 14px; padding: 12px 14px; font-size: 14px; background: white; }
 .dialog-field--full { grid-column: 1 / -1; }
+.dialog-resource-tree { max-height: 360px; overflow: auto; padding: 12px; border: 1px solid rgba(148, 163, 184, 0.35); border-radius: 8px; background: #f8fafc; }
 .dialog-actions { margin-top: 24px; display: flex; justify-content: flex-end; gap: 12px; }
 @media (max-width: 760px) { .dialog-grid { grid-template-columns: 1fr; } }
 </style>

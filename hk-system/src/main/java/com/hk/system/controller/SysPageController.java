@@ -29,23 +29,25 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/page")
 public class SysPageController extends BaseController {
     @Resource private ISysPageService pageService;
+    @Resource private com.hk.system.convert.SysPageConvert pageConvert;
 
     @RequiresPermissions("system:page:list")
     @GetMapping("/list")
     public TableDataInfo list(@ModelAttribute("query") SysPage query) {
         startPage();
-        return getDataTable(pageService.selectPageList(query));
+        List<SysPage> list = pageService.selectPageList(query);
+        return getDataTable(list, pageConvert.toVo(list));
     }
 
     @RequiresPermissions("system:page:query")
     @GetMapping("/optionselect")
-    public AjaxResult optionselect() { return success(pageService.selectPageAll()); }
+    public AjaxResult optionselect() { return success(pageConvert.toVo(pageService.selectPageAll())); }
 
     @RequiresPermissions("system:page:query")
     @GetMapping("/{pageId}")
     public AjaxResult getInfo(@PathVariable("pageId") Long pageId,
             @RequestParam(value = "systemId", required = false) Long systemId) {
-        return success(pageService.selectPageById(pageId, systemId));
+        return success(pageConvert.toVo(pageService.selectPageById(pageId, systemId)));
     }
 
     @Log(title = "页面管理", businessType = BusinessType.EXPORT)

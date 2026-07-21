@@ -3,7 +3,9 @@ package com.hk.system.service.impl;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -17,15 +19,30 @@ import com.hk.common.core.utils.StringUtils;
 import com.hk.common.datascope.annotation.DataScope;
 import com.hk.common.security.utils.SecurityUtils;
 import com.hk.system.api.domain.SysRole;
+import com.hk.system.api.domain.SysSystem;
+import com.hk.system.domain.SysBtn;
+import com.hk.system.domain.SysMenu;
+import com.hk.system.domain.SysPage;
+import com.hk.system.domain.SysRoleBtn;
 import com.hk.system.domain.SysRoleDept;
 import com.hk.system.domain.SysRoleMenu;
+import com.hk.system.domain.SysRolePage;
 import com.hk.system.domain.SysRoleSystem;
+import com.hk.system.domain.SysSystemMenu;
 import com.hk.system.domain.SysUserRole;
+import com.hk.system.domain.vo.SysRoleResourceTree;
+import com.hk.system.domain.vo.SysSystemResourceTreeNode;
+import com.hk.system.mapper.SysBtnMapper;
+import com.hk.system.mapper.SysMenuMapper;
+import com.hk.system.mapper.SysPageMapper;
+import com.hk.system.mapper.SysRoleBtnMapper;
 import com.hk.system.mapper.SysRoleDeptMapper;
 import com.hk.system.mapper.SysRoleMapper;
 import com.hk.system.mapper.SysRoleMenuMapper;
+import com.hk.system.mapper.SysRolePageMapper;
 import com.hk.system.mapper.SysRoleSystemMapper;
 import com.hk.system.mapper.SysSystemMapper;
+import com.hk.system.mapper.SysSystemMenuMapper;
 import com.hk.system.mapper.SysUserRoleMapper;
 import com.hk.system.service.ISysRoleService;
 
@@ -52,7 +69,25 @@ public class SysRoleServiceImpl implements ISysRoleService {
     private SysRoleSystemMapper roleSystemMapper;
 
     @Resource
+    private SysRolePageMapper rolePageMapper;
+
+    @Resource
+    private SysRoleBtnMapper roleBtnMapper;
+
+    @Resource
     private SysSystemMapper systemMapper;
+
+    @Resource
+    private SysSystemMenuMapper systemMenuMapper;
+
+    @Resource
+    private SysMenuMapper menuMapper;
+
+    @Resource
+    private SysPageMapper pageMapper;
+
+    @Resource
+    private SysBtnMapper btnMapper;
 
     @Override
     @DataScope(deptAlias = "d")
@@ -103,8 +138,67 @@ public class SysRoleServiceImpl implements ISysRoleService {
         if (StringUtils.isNotNull(role)) {
             List<Long> systemIds = systemMapper.selectSystemListByRoleId(roleId);
             role.setSystemIds(systemIds.toArray(new Long[0]));
+            role.setMenuIds(roleMenuMapper.selectMenuIdsByRoleId(roleId).toArray(new Long[0]));
+            role.setPageIds(rolePageMapper.selectPageIdsByRoleId(roleId).toArray(new Long[0]));
+            role.setBtnIds(roleBtnMapper.selectBtnIdsByRoleId(roleId).toArray(new Long[0]));
         }
         return role;
+    }
+
+    @Override
+    public SysRoleResourceTree selectRoleResourceTree(Long roleId) {
+        List<SysSystem> systems = systemMapper.selectSystemAll();
+        List<SysMenu> menus = menuMapper.selectMenuList(new SysMenu());
+        List<SysPage> pages = pageMapper.selectPageAll();
+        List<SysBtn> buttons = btnMapper.selectBtnAll();
+        List<SysSystemMenu> systemMenus = systemMenuMapper.selectSystemMenuAll();
+
+        Map<Long, SysMenu> menuById = menus.stream()
+                .collect(Collectors.toMap(SysMenu::getMenuId, item -> item, (left, right) -> left, LinkedHashMap::new));
+        Map<Long, List<Long>> menuIdsBySystem = systemMenus.stream().collect(Collectors.groupingBy(
+                SysSystemMenu::getSystemId, LinkedHashMap::new,
+                Collectors.mapping(SysSystemMenu::getMenuId, Collectors.toList())));
+        Map<Long, List<SysPage>> pagesByMenu = pages.stream().filter(page -> page.getMenuId() != null)
+                .collect(Collectors.groupingBy(SysPage::getMenuId, LinkedHashMap::new, Collectors.toList()));
+        Map<Long, List<SysBtn>> buttonsByPage = buttons.stream().filter(button -> button.getPageId() != null)
+                .collect(Collectors.groupingBy(SysBtn::getPageId, LinkedHashMap::new, Collectors.toList()));
+
+        List<SysSystemResourceTreeNode> roots = new ArrayList<>();
+        for (SysSystem system : systems) {
+            SysSystemResourceTreeNode systemNode = resourceNode("system", system.getSystemId(),
+                    system.getSystemName(), "SYSTEM");
+            Map<Long, SysSystemResourceTreeNode> menuNodes = new LinkedHashMap<>();
+            for (Long menuId : menuIdsBySystem.getOrDefault(system.getSystemId(), List.of())) {
+                SysMenu menu = menuById.get(menuId);
+                if (menu != null) {
+                    menuNodes.put(menuId, resourceNode("menu", menuId, menu.getMenuName(), "MENU"));
+                }
+            }
+            for (Long menuId : menuIdsBySystem.getOrDefault(system.getSystemId(), List.of())) {
+                SysMenu menu = menuById.get(menuId);
+                SysSystemResourceTreeNode menuNode = menuNodes.get(menuId);
+                if (menu == null || menuNode == null) {
+                    continue;
+                }
+                attachPages(menuNode, pagesByMenu.getOrDefault(menuId, List.of()), buttonsByPage);
+                SysSystemResourceTreeNode parent = menuNodes.get(menu.getParentId());
+                if (parent == null) {
+                    systemNode.getChildren().add(menuNode);
+                } else {
+                    parent.getChildren().add(menuNode);
+                }
+            }
+            roots.add(systemNode);
+        }
+
+        List<String> checkedKeys = new ArrayList<>();
+        if (roleId != null) {
+            systemMapper.selectSystemListByRoleId(roleId).forEach(id -> checkedKeys.add("system:" + id));
+            roleMenuMapper.selectMenuIdsByRoleId(roleId).forEach(id -> checkedKeys.add("menu:" + id));
+            rolePageMapper.selectPageIdsByRoleId(roleId).forEach(id -> checkedKeys.add("page:" + id));
+            roleBtnMapper.selectBtnIdsByRoleId(roleId).forEach(id -> checkedKeys.add("btn:" + id));
+        }
+        return new SysRoleResourceTree(roots, checkedKeys);
     }
 
     @Override
@@ -157,19 +251,17 @@ public class SysRoleServiceImpl implements ISysRoleService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public int insertRole(SysRole role) {
-        roleMapper.insertRole(role);
-        insertRoleSystem(role);
-        return insertRoleMenu(role);
+        int rows = roleMapper.insertRole(role);
+        replaceRoleResources(role);
+        return rows;
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public int updateRole(SysRole role) {
-        roleMapper.updateRole(role);
-        roleMenuMapper.deleteRoleMenuByRoleId(role.getRoleId());
-        roleSystemMapper.deleteRoleSystemByRoleId(role.getRoleId());
-        insertRoleSystem(role);
-        return insertRoleMenu(role);
+        int rows = roleMapper.updateRole(role);
+        replaceRoleResources(role);
+        return rows;
     }
 
     @Override
@@ -191,7 +283,7 @@ public class SysRoleServiceImpl implements ISysRoleService {
             return rows;
         }
         List<SysRoleMenu> list = new ArrayList<>();
-        for (Long menuId : role.getMenuIds()) {
+        for (Long menuId : distinctIds(role.getMenuIds())) {
             SysRoleMenu rm = new SysRoleMenu();
             rm.setRoleId(role.getRoleId());
             rm.setMenuId(menuId);
@@ -227,7 +319,7 @@ public class SysRoleServiceImpl implements ISysRoleService {
             return rows;
         }
         List<SysRoleSystem> list = new ArrayList<>();
-        for (Long systemId : role.getSystemIds()) {
+        for (Long systemId : distinctIds(role.getSystemIds())) {
             SysRoleSystem rs = new SysRoleSystem();
             rs.setRoleId(role.getRoleId());
             rs.setSystemId(systemId);
@@ -239,12 +331,78 @@ public class SysRoleServiceImpl implements ISysRoleService {
         return rows;
     }
 
+    private int insertRolePage(SysRole role) {
+        List<SysRolePage> list = distinctIds(role.getPageIds()).stream().map(pageId -> {
+            SysRolePage relation = new SysRolePage();
+            relation.setRoleId(role.getRoleId());
+            relation.setPageId(pageId);
+            return relation;
+        }).toList();
+        return list.isEmpty() ? 1 : rolePageMapper.batchRolePage(list);
+    }
+
+    private int insertRoleBtn(SysRole role) {
+        List<SysRoleBtn> list = distinctIds(role.getBtnIds()).stream().map(btnId -> {
+            SysRoleBtn relation = new SysRoleBtn();
+            relation.setRoleId(role.getRoleId());
+            relation.setBtnId(btnId);
+            return relation;
+        }).toList();
+        return list.isEmpty() ? 1 : roleBtnMapper.batchRoleBtn(list);
+    }
+
+    private void replaceRoleResources(SysRole role) {
+        Long roleId = role.getRoleId();
+        roleSystemMapper.deleteRoleSystemByRoleId(roleId);
+        roleMenuMapper.deleteRoleMenuByRoleId(roleId);
+        rolePageMapper.deleteRolePageByRoleId(roleId);
+        roleBtnMapper.deleteRoleBtnByRoleId(roleId);
+        insertRoleSystem(role);
+        insertRoleMenu(role);
+        insertRolePage(role);
+        insertRoleBtn(role);
+    }
+
+    private List<Long> distinctIds(Long[] ids) {
+        if (ids == null) {
+            return List.of();
+        }
+        return Arrays.stream(ids).filter(StringUtils::isNotNull).distinct().toList();
+    }
+
+    private SysSystemResourceTreeNode resourceNode(String prefix, Long id, String label, String type) {
+        return new SysSystemResourceTreeNode(prefix + ":" + id, label, type, false);
+    }
+
+    private void attachPages(SysSystemResourceTreeNode menuNode, List<SysPage> pages,
+            Map<Long, List<SysBtn>> buttonsByPage) {
+        Map<Long, SysSystemResourceTreeNode> pageNodes = new LinkedHashMap<>();
+        for (SysPage page : pages) {
+            SysSystemResourceTreeNode pageNode = resourceNode("page", page.getPageId(), page.getPageName(), "PAGE");
+            for (SysBtn button : buttonsByPage.getOrDefault(page.getPageId(), List.of())) {
+                pageNode.getChildren().add(resourceNode("btn", button.getBtnId(), button.getBtnName(), "BTN"));
+            }
+            pageNodes.put(page.getPageId(), pageNode);
+        }
+        for (SysPage page : pages) {
+            SysSystemResourceTreeNode pageNode = pageNodes.get(page.getPageId());
+            SysSystemResourceTreeNode parent = pageNodes.get(page.getParentId());
+            if (parent == null) {
+                menuNode.getChildren().add(pageNode);
+            } else {
+                parent.getChildren().add(pageNode);
+            }
+        }
+    }
+
     @Override
     @Transactional(rollbackFor = Exception.class)
     public int deleteRoleById(Long roleId) {
         roleMenuMapper.deleteRoleMenuByRoleId(roleId);
         roleDeptMapper.deleteRoleDeptByRoleId(roleId);
         roleSystemMapper.deleteRoleSystemByRoleId(roleId);
+        rolePageMapper.deleteRolePageByRoleId(roleId);
+        roleBtnMapper.deleteRoleBtnByRoleId(roleId);
         return roleMapper.deleteRoleById(roleId);
     }
 
@@ -262,6 +420,8 @@ public class SysRoleServiceImpl implements ISysRoleService {
         roleMenuMapper.deleteRoleMenu(roleIds);
         roleDeptMapper.deleteRoleDept(roleIds);
         roleSystemMapper.deleteRoleSystem(roleIds);
+        rolePageMapper.deleteRolePage(roleIds);
+        roleBtnMapper.deleteRoleBtn(roleIds);
         return roleMapper.deleteRoleByIds(roleIds);
     }
 

@@ -47,6 +47,15 @@ The shared stylesheet right-aligns the direct toolbar action group while keeping
 - Reset tree-list `pageNum` to `1` for a new query and clamp it after mutations remove the last row on a page.
 - Always provide loading, error, populated, and empty result states.
 
+## Apply System Resource Binding Rules
+
+- Treat `sys_page.menu_id` as the direct menu-page relationship. Page create and edit dialogs must only write `sys_page` fields and set `menuId`; do not show or submit page button or page column selector fields from the page dialog.
+- Treat `sys_btn.page_id` as the direct page-button relationship. Button create and edit dialogs must select a page from a dropdown and submit `pageId`; do not show or submit a button permission character field.
+- Treat `sys_column.page_id` as the direct page-column relationship. Column create and edit dialogs must select a page from a dropdown and submit `pageId`.
+- `sys_btn.perms` is removed from the active model. Do not add `perms` filters, table columns, form fields, API types, mapper columns, or permission queries for buttons.
+- Keep legacy relation tables such as `sys_menu_page`, `sys_page_btn`, and `sys_page_column` out of active page, button, column, route, and permission CRUD flows unless a task explicitly asks to maintain migration compatibility. If `sys_page_column` is touched for compatibility, include its `menu_id` field.
+- System module create and edit dialogs must render a resource authorization tree containing menus, pages, and buttons. Use prefixed node keys such as `menu:1`, `page:2`, and `btn:3` to avoid ID collisions. Only menu nodes are user-selectable and only numeric menu IDs are submitted to `sys_system_menu`; page and button nodes are displayed as inherited, disabled checked children when their owning menu is selected.
+
 ## Apply List And Pagination Layout
 
 - Do not create draggable horizontal or vertical scroll areas inside list panels.
@@ -65,6 +74,7 @@ The shared stylesheet right-aligns the direct toolbar action group while keeping
 
 ## Apply Button Rules
 
+- Every enabled interactive button and compact row command must use `cursor: pointer` so toolbar and row actions consistently show the hand cursor on hover; disabled buttons must retain `cursor: not-allowed`.
 - Use `--system-control-height` from `system-ui.css`; the system standard is `34px`.
 - Let width follow the button text. Never assign a fixed width to a text command.
 - Keep `min-width: max-content`, horizontal padding, and `white-space: nowrap` through the shared stylesheet.

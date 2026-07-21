@@ -5,7 +5,7 @@ import type { TreeNode } from '@hk/core'
 const props = withDefaults(
   defineProps<{
     nodes: TreeNode[]
-    selectedIds: Array<string | number>
+    checkedKeys: Array<string | number>
     depth?: number
   }>(),
   {
@@ -14,7 +14,7 @@ const props = withDefaults(
 )
 
 const emit = defineEmits<{
-  toggle: [menuId: string | number, checked: boolean]
+  toggle: [node: TreeNode, checked: boolean]
 }>()
 
 const expandedIds = reactive(new Set<string>())
@@ -40,23 +40,23 @@ function toggleExpanded(nodeId: string | number) {
   }
 }
 
-function isSelected(nodeId: string | number) {
-  return props.selectedIds.some((selectedId) => String(selectedId) === String(nodeId))
+function isChecked(nodeId: string | number) {
+  return props.checkedKeys.some((checkedKey) => String(checkedKey) === String(nodeId))
 }
 
 function menuTypeLabel(menuType?: string) {
-  if (menuType === 'M') return '目录'
+  if (menuType === 'M') return '菜单'
   if (menuType === 'C') return '页面'
   if (menuType === 'F') return '按钮'
   return '节点'
 }
 
-function handleChange(nodeId: string | number, event: Event) {
-  emit('toggle', nodeId, (event.target as HTMLInputElement).checked)
+function handleChange(node: TreeNode, event: Event) {
+  emit('toggle', node, (event.target as HTMLInputElement).checked)
 }
 
-function forwardToggle(menuId: string | number, checked: boolean) {
-  emit('toggle', menuId, checked)
+function forwardToggle(node: TreeNode, checked: boolean) {
+  emit('toggle', node, checked)
 }
 </script>
 
@@ -72,7 +72,7 @@ function forwardToggle(menuId: string | number, checked: boolean) {
           :aria-label="`${isExpanded(node.id) ? '收起' : '展开'}${node.label}`"
           @click="toggleExpanded(node.id)"
         >
-          {{ isExpanded(node.id) ? '−' : '+' }}
+          {{ isExpanded(node.id) ? '-' : '+' }}
         </button>
         <span v-else class="system-menu-tree__toggle-placeholder" aria-hidden="true"></span>
 
@@ -81,22 +81,21 @@ function forwardToggle(menuId: string | number, checked: boolean) {
           {{ menuTypeLabel(node.menuType) }}
         </span>
 
-        <label v-if="node.menuType !== 'F'" class="system-menu-tree__selection">
+        <label class="system-menu-tree__selection" :class="{ 'is-disabled': node.disabled }">
           <input
             type="checkbox"
-            :checked="isSelected(node.id)"
+            :checked="isChecked(node.id)"
             :disabled="node.disabled"
-            @change="handleChange(node.id, $event)"
+            @change="handleChange(node, $event)"
           />
-          <span>关联</span>
+          <span>{{ node.disabled ? '继承' : '关联' }}</span>
         </label>
-        <span v-else class="system-menu-tree__inherited">随页面</span>
       </div>
 
       <SystemMenuTreeList
         v-if="hasChildren(node) && isExpanded(node.id)"
         :nodes="node.children || []"
-        :selected-ids="selectedIds"
+        :checked-keys="checkedKeys"
         :depth="depth + 1"
         @toggle="forwardToggle"
       />
@@ -105,10 +104,7 @@ function forwardToggle(menuId: string | number, checked: boolean) {
 </template>
 
 <style scoped>
-.system-menu-tree {
-  display: grid;
-}
-
+.system-menu-tree { display: grid; }
 .system-menu-tree__row {
   min-height: 42px;
   display: grid;
@@ -118,11 +114,7 @@ function forwardToggle(menuId: string | number, checked: boolean) {
   border-bottom: 1px solid rgba(148, 163, 184, 0.18);
   background: #fff;
 }
-
-.system-menu-tree.is-nested > .system-menu-tree__row {
-  background: #f8fafc;
-}
-
+.system-menu-tree.is-nested > .system-menu-tree__row { background: #f8fafc; }
 .system-menu-tree__toggle {
   width: 24px !important;
   min-width: 24px !important;
@@ -138,16 +130,8 @@ function forwardToggle(menuId: string | number, checked: boolean) {
   line-height: 1;
   cursor: pointer;
 }
-
-.system-menu-tree__toggle:hover {
-  border-color: #2563eb;
-  color: #1d4ed8;
-}
-
-.system-menu-tree__toggle-placeholder {
-  width: 24px;
-}
-
+.system-menu-tree__toggle:hover { border-color: #2563eb; color: #1d4ed8; }
+.system-menu-tree__toggle-placeholder { width: 24px; }
 .system-menu-tree__label {
   min-width: 0;
   color: #1e293b;
@@ -155,7 +139,6 @@ function forwardToggle(menuId: string | number, checked: boolean) {
   font-weight: 650;
   overflow-wrap: anywhere;
 }
-
 .system-menu-tree__type {
   justify-self: start;
   padding: 3px 7px;
@@ -165,11 +148,9 @@ function forwardToggle(menuId: string | number, checked: boolean) {
   font-size: 11px;
   font-weight: 700;
 }
-
 .system-menu-tree__type.is-M { background: #dbeafe; color: #1d4ed8; }
 .system-menu-tree__type.is-C { background: #dcfce7; color: #166534; }
 .system-menu-tree__type.is-F { background: #fef3c7; color: #92400e; }
-
 .system-menu-tree__selection {
   display: inline-flex;
   align-items: center;
@@ -178,22 +159,9 @@ function forwardToggle(menuId: string | number, checked: boolean) {
   font-size: 12px;
   cursor: pointer;
 }
-
-.system-menu-tree__selection input {
-  width: 15px;
-  height: 15px;
-  margin: 0;
-}
-
-.system-menu-tree__inherited {
-  color: #94a3b8;
-  font-size: 12px;
-}
-
+.system-menu-tree__selection.is-disabled { color: #94a3b8; cursor: default; }
+.system-menu-tree__selection input { width: 15px; height: 15px; margin: 0; }
 @media (max-width: 640px) {
-  .system-menu-tree__row {
-    grid-template-columns: 24px minmax(120px, 1fr) 56px 58px;
-    gap: 6px;
-  }
+  .system-menu-tree__row { grid-template-columns: 24px minmax(120px, 1fr) 56px 58px; gap: 6px; }
 }
 </style>

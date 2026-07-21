@@ -11,6 +11,7 @@ import com.hk.common.log.enums.BusinessType;
 import com.hk.common.security.annotation.RequiresPermissions;
 import com.hk.common.security.utils.SecurityUtils;
 import com.hk.system.domain.SysConfig;
+import com.hk.system.convert.SysConfigConvert;
 import com.hk.system.service.ISysConfigService;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.annotation.Resource;
@@ -34,6 +35,8 @@ import org.springframework.web.bind.annotation.RestController;
 public class SysConfigController extends BaseController {
     @Resource
     private ISysConfigService configService;
+    @Resource
+    private SysConfigConvert configConvert;
 
     /**
      * 获取参数配置列表
@@ -43,7 +46,7 @@ public class SysConfigController extends BaseController {
     public TableDataInfo list(SysConfig config) {
         startPage();
         List<SysConfig> list = configService.selectConfigList(config);
-        return getDataTable(list);
+        return getDataTable(list, configConvert.toVo(list));
     }
 
     @Log(title = "参数管理", businessType = BusinessType.EXPORT)
@@ -60,7 +63,7 @@ public class SysConfigController extends BaseController {
      */
     @GetMapping(value = "/{configId}")
     public AjaxResult getInfo(@PathVariable Long configId) {
-        return success(configService.getById(configId));
+        return success(configConvert.toVo(configService.getById(configId)));
     }
 
     /**

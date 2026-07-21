@@ -61,6 +61,12 @@ public class SysRoleDTO extends BaseDTO {
     * 鑿滃崟缁?     */
     private Long[] menuIds;
 
+    private Long[] systemIds;
+
+    private Long[] pageIds;
+
+    private Long[] btnIds;
+
     /**
     * 閮ㄩ棬缁?     */
     private Long[] deptIds;

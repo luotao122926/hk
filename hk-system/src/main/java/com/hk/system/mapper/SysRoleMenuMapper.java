@@ -10,6 +10,8 @@ import com.hk.system.domain.SysRoleMenu;
  * @author hk
  */
 public interface SysRoleMenuMapper {
+    List<Long> selectMenuIdsByRoleId(Long roleId);
+
     /**
      * 查询菜单使用数量
      *

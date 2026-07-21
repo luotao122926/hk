@@ -23,6 +23,7 @@ import com.hk.common.log.enums.BusinessType;
 import com.hk.common.security.annotation.RequiresPermissions;
 import com.hk.common.security.utils.SecurityUtils;
 import com.hk.system.api.domain.SysDept;
+import com.hk.system.api.convert.SysDeptConvert;
 import com.hk.system.service.ISysDeptService;
 
 /**
@@ -35,6 +36,8 @@ import com.hk.system.service.ISysDeptService;
 public class SysDeptController extends BaseController {
     @Resource
     private ISysDeptService deptService;
+    @Resource
+    private SysDeptConvert deptConvert;
 
     /**
      * 获取部门列表
@@ -43,7 +46,7 @@ public class SysDeptController extends BaseController {
     @GetMapping("/list")
     public AjaxResult list(SysDept dept) {
         List<SysDept> depts = deptService.selectDeptList(dept);
-        return success(depts);
+        return success(deptConvert.toVo(depts));
     }
 
     /**
@@ -55,7 +58,7 @@ public class SysDeptController extends BaseController {
         List<SysDept> depts = deptService.selectDeptList(new SysDept());
         depts.removeIf(d -> d.getDeptId().intValue() == deptId
                 || ArrayUtils.contains(StringUtils.split(d.getAncestors(), ","), deptId + ""));
-        return success(depts);
+        return success(deptConvert.toVo(depts));
     }
 
     /**
@@ -65,7 +68,7 @@ public class SysDeptController extends BaseController {
     @GetMapping(value = "/{deptId}")
     public AjaxResult getInfo(@PathVariable Long deptId) {
         deptService.checkDeptDataScope(deptId);
-        return success(deptService.selectDeptById(deptId));
+        return success(deptConvert.toVo(deptService.selectDeptById(deptId)));
     }
 
     /**

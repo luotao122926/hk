@@ -1,12 +1,60 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hk.system.mapper.SysPageColumnMapper">
-    <resultMap id="Result" type="com.hk.system.domain.SysPageColumn"><id property="systemId" column="system_id"/><id property="pageId" column="page_id"/><id property="columnId" column="column_id"/></resultMap>
-    <select id="selectPageColumnList" resultMap="Result">select system_id,page_id,column_id from sys_page_column <where><if test="query.systemId != null">and system_id=#{query.systemId}</if><if test="query.pageId != null">and page_id=#{query.pageId}</if><if test="query.columnId != null">and column_id=#{query.columnId}</if></where></select>
-    <select id="selectColumnIds" resultType="java.lang.Long">select column_id from sys_page_column where system_id=#{systemId} and page_id=#{pageId}</select>
-    <insert id="batchInsert">insert ignore into sys_page_column(system_id,page_id,column_id) values <foreach collection="list" item="item" separator=",">(#{item.systemId},#{item.pageId},#{item.columnId})</foreach></insert>
-    <delete id="deleteBySystemAndPage">delete from sys_page_column where system_id=#{systemId} and page_id=#{pageId}</delete>
-    <delete id="deleteByPageIds">delete from sys_page_column where page_id in <foreach collection="pageIds" item="id" open="(" separator="," close=")">#{id}</foreach></delete>
-    <delete id="deleteByColumnIds">delete from sys_page_column where column_id in <foreach collection="columnIds" item="id" open="(" separator="," close=")">#{id}</foreach></delete>
-    <delete id="deleteBySystemIds">delete from sys_page_column where system_id in <foreach collection="systemIds" item="id" open="(" separator="," close=")">#{id}</foreach></delete>
+    <resultMap id="Result" type="com.hk.system.domain.SysPageColumn">
+        <result property="systemId" column="system_id"/>
+        <result property="menuId" column="menu_id"/>
+        <result property="pageId" column="page_id"/>
+        <result property="columnId" column="column_id"/>
+    </resultMap>
+
+    <select id="selectPageColumnList" resultMap="Result">
+        select system_id, menu_id, page_id, column_id
+        from sys_page_column
+        <where>
+            <if test="query.systemId != null">and system_id = #{query.systemId}</if>
+            <if test="query.menuId != null">and menu_id = #{query.menuId}</if>
+            <if test="query.pageId != null">and page_id = #{query.pageId}</if>
+            <if test="query.columnId != null">and column_id = #{query.columnId}</if>
+        </where>
+    </select>
+
+    <select id="selectColumnIds" resultType="java.lang.Long">
+        select column_id
+        from sys_page_column
+        where system_id = #{systemId}
+          and page_id = #{pageId}
+    </select>
+
+    <insert id="batchInsert">
+        insert ignore into sys_page_column(system_id, menu_id, page_id, column_id) values
+        <foreach collection="list" item="item" separator=",">
+            (#{item.systemId}, #{item.menuId}, #{item.pageId}, #{item.columnId})
+        </foreach>
+    </insert>
+
+    <delete id="deleteBySystemAndPage">
+        delete from sys_page_column where system_id = #{systemId} and page_id = #{pageId}
+    </delete>
+
+    <delete id="deleteByPageIds">
+        delete from sys_page_column where page_id in
+        <foreach collection="pageIds" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <delete id="deleteByColumnIds">
+        delete from sys_page_column where column_id in
+        <foreach collection="columnIds" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <delete id="deleteBySystemIds">
+        delete from sys_page_column where system_id in
+        <foreach collection="systemIds" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
 </mapper>

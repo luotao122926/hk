@@ -9,37 +9,49 @@ import SystemPagination from '../components/SystemPagination.vue'
 import { useSystemModules } from '../composables/useSystemModules'
 
 const service = getService('system')
-const {
-  loading, saving, errorMessage, rows, total, formOpen, formTitle, formModel, menuOptions,
-  query, hasRows, fetchSystemModules, openCreateForm, openEditForm, submitForm,
-  removeSystemModule, closeForm, resetFilters
-} = useSystemModules()
+const state = useSystemModules()
 
 async function handleSearch() {
-  query.pageNum = 1
-  await fetchSystemModules()
+  state.query.pageNum = 1
+  await state.fetchSystemModules()
 }
 
 async function handleReset() {
-  resetFilters()
-  await fetchSystemModules()
+  state.resetFilters()
+  await state.fetchSystemModules()
 }
 
 async function handleOpenCreate() {
-  try { await openCreateForm() } catch (error) { console.error(error) }
+  try {
+    await state.openCreateForm()
+  } catch (error) {
+    console.error(error)
+  }
 }
 
 async function handleOpenEdit(systemId: string | number) {
-  try { await openEditForm(systemId) } catch (error) { console.error(error) }
+  try {
+    await state.openEditForm(systemId)
+  } catch (error) {
+    console.error(error)
+  }
 }
 
 async function handleSubmit(payload: SystemModuleRow) {
-  try { await submitForm(payload) } catch (error) { console.error(error) }
+  try {
+    await state.submitForm(payload)
+  } catch (error) {
+    console.error(error)
+  }
 }
 
 async function handleDelete(row: SystemModuleRow) {
   if (!await showNotice(`确认删除系统模块“${row.systemName}”吗？`)) return
-  try { await removeSystemModule(row.systemId || '') } catch (error) { console.error(error) }
+  try {
+    await state.removeSystemModule(row.systemId || '')
+  } catch (error) {
+    console.error(error)
+  }
 }
 
 function handleExport() {
@@ -53,16 +65,16 @@ function handleExport() {
     { label: '状态', value: (row) => (row.status === '0' ? '正常' : '停用') },
     { label: '备注', value: 'remark' },
     { label: '创建时间', value: 'createTime' }
-  ], rows.value)
+  ], state.rows.value)
 }
 
-onMounted(fetchSystemModules)
+onMounted(state.fetchSystemModules)
 </script>
 
 <template>
   <AppShell
     :title="`${service.title} / 系统模块管理`"
-    description="维护平台系统模块、访问入口、展示顺序与菜单归属。"
+    description="维护平台系统模块、访问入口、展示顺序与资源授权范围。"
     :accent="service.accent"
     :env-label="runtimeEnv.appEnv"
   >
@@ -71,26 +83,28 @@ onMounted(fetchSystemModules)
         <div class="module-toolbar">
           <label class="module-field">
             <span>系统编码</span>
-            <input v-model="query.systemCode" type="text" placeholder="请输入系统编码" @keyup.enter="handleSearch" />
+            <input v-model="state.query.systemCode" type="text" placeholder="请输入系统编码" @keyup.enter="handleSearch" />
           </label>
           <label class="module-field">
             <span>系统名称</span>
-            <input v-model="query.systemName" type="text" placeholder="请输入系统名称" @keyup.enter="handleSearch" />
+            <input v-model="state.query.systemName" type="text" placeholder="请输入系统名称" @keyup.enter="handleSearch" />
           </label>
           <label class="module-field">
             <span>状态</span>
-            <select v-model="query.status">
+            <select v-model="state.query.status">
               <option value="">全部</option>
               <option value="0">正常</option>
               <option value="1">停用</option>
             </select>
           </label>
           <div class="module-actions">
-            <button class="module-btn" :disabled="loading" @click="handleSearch">{{ loading ? '查询中...' : '查询' }}</button>
+            <button class="module-btn" :disabled="state.loading.value" @click="handleSearch">
+              {{ state.loading.value ? '查询中...' : '查询' }}
+            </button>
             <button class="module-btn module-btn--create" @click="handleOpenCreate">新增系统模块</button>
             <SystemMoreActions>
               <button class="module-btn module-btn--plain" @click="handleReset">重置</button>
-              <button class="module-btn module-btn--warning" :disabled="!rows.length" @click="handleExport">导出</button>
+              <button class="module-btn module-btn--warning" :disabled="!state.rows.value.length" @click="handleExport">导出</button>
             </SystemMoreActions>
           </div>
         </div>
@@ -100,29 +114,41 @@ onMounted(fetchSystemModules)
         <div class="module-summary">
           <div>
             <p class="hk-eyebrow">系统模块总数</p>
-            <h2 class="hk-card-title">{{ total }}</h2>
+            <h2 class="hk-card-title">{{ state.total.value }}</h2>
           </div>
-          <p class="hk-card-desc">系统模块决定不同业务入口的名称、路由、排序及可使用菜单范围。</p>
+          <p class="hk-card-desc">系统模块决定不同业务入口的名称、路由、排序及可使用资源范围。</p>
         </div>
-        <p v-if="errorMessage" class="module-error">{{ errorMessage }}</p>
+        <p v-if="state.errorMessage.value" class="module-error">{{ state.errorMessage.value }}</p>
 
-        <div v-if="hasRows" class="module-table-wrap">
+        <div v-if="state.hasRows.value" class="module-table-wrap">
           <table class="module-table">
             <thead>
               <tr>
-                <th>系统编号</th><th>系统编码</th><th>系统名称</th><th>图标</th><th>路由路径</th>
-                <th>显示顺序</th><th>状态</th><th>备注</th><th>创建时间</th><th>操作</th>
+                <th>系统编号</th>
+                <th>系统编码</th>
+                <th>系统名称</th>
+                <th>图标</th>
+                <th>路由路径</th>
+                <th>显示顺序</th>
+                <th>状态</th>
+                <th>备注</th>
+                <th>创建时间</th>
+                <th>操作</th>
               </tr>
             </thead>
             <tbody>
-              <tr v-for="row in rows" :key="row.systemId">
+              <tr v-for="row in state.rows.value" :key="row.systemId">
                 <td>{{ row.systemId }}</td>
                 <td>{{ row.systemCode }}</td>
                 <td>{{ row.systemName }}</td>
                 <td>{{ row.icon || '-' }}</td>
                 <td>{{ row.path || '-' }}</td>
                 <td>{{ row.orderNum }}</td>
-                <td><span class="module-status" :class="row.status === '0' ? 'is-active' : 'is-inactive'">{{ row.status === '0' ? '正常' : '停用' }}</span></td>
+                <td>
+                  <span class="module-status" :class="row.status === '0' ? 'is-active' : 'is-inactive'">
+                    {{ row.status === '0' ? '正常' : '停用' }}
+                  </span>
+                </td>
                 <td>{{ row.remark || '-' }}</td>
                 <td>{{ row.createTime || '-' }}</td>
                 <td>
@@ -135,14 +161,25 @@ onMounted(fetchSystemModules)
             </tbody>
           </table>
         </div>
-        <div v-else-if="!loading" class="module-empty">暂无系统模块数据</div>
-        <SystemPagination v-model:page-num="query.pageNum" v-model:page-size="query.pageSize" :total="total" @change="fetchSystemModules" />
+        <div v-else-if="!state.loading.value" class="module-empty">暂无系统模块数据</div>
+        <SystemPagination
+          v-model:page-num="state.query.pageNum"
+          v-model:page-size="state.query.pageSize"
+          :total="state.total.value"
+          @change="state.fetchSystemModules"
+        />
       </section>
     </div>
 
     <SystemModuleFormDialog
-      :open="formOpen" :loading="saving" :title="formTitle" :model-value="formModel" :menu-options="menuOptions"
-      @close="closeForm" @submit="handleSubmit"
+      :open="state.formOpen.value"
+      :loading="state.saving.value"
+      :title="state.formTitle.value"
+      :model-value="state.formModel.value"
+      :menu-options="state.menuOptions.value"
+      :checked-keys="state.resourceCheckedKeys.value"
+      @close="state.closeForm"
+      @submit="handleSubmit"
     />
   </AppShell>
 </template>

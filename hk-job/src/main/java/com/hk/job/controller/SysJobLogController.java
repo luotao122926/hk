@@ -18,6 +18,8 @@ import com.hk.common.log.annotation.Log;
 import com.hk.common.log.enums.BusinessType;
 import com.hk.common.security.annotation.RequiresPermissions;
 import com.hk.job.domain.SysJobLog;
+import com.hk.job.domain.vo.SysJobLogVO;
+import com.hk.job.convert.SysJobLogConvert;
 import com.hk.job.service.ISysJobLogService;
 
 /**
@@ -30,13 +32,15 @@ import com.hk.job.service.ISysJobLogService;
 public class SysJobLogController extends BaseController {
     @Resource
     private ISysJobLogService jobLogService;
+    @Resource
+    private SysJobLogConvert jobLogConvert;
 
     @RequiresPermissions("monitor:job:list")
     @GetMapping("/list")
     public TableDataInfo list(SysJobLog sysJobLog) {
         startPage();
         List<SysJobLog> list = jobLogService.selectJobLogList(sysJobLog);
-        return getDataTable(list);
+        return getDataTable(list, jobLogConvert.toVo(list));
     }
 
     @RequiresPermissions("monitor:job:export")
@@ -51,7 +55,7 @@ public class SysJobLogController extends BaseController {
     @RequiresPermissions("monitor:job:query")
     @GetMapping(value = "/{jobLogId}")
     public AjaxResult getInfo(@PathVariable Long jobLogId) {
-        return success(jobLogService.getById(jobLogId));
+        return success(jobLogConvert.toVo(jobLogService.getById(jobLogId)));
     }
 
     @RequiresPermissions("monitor:job:remove")

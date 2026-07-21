@@ -37,6 +37,8 @@ import com.hk.system.service.ISysDictTypeService;
 public class SysDictDataController extends BaseController {
     @Resource
     private ISysDictDataService dictDataService;
+    @Resource
+    private com.hk.system.api.convert.SysDictDataConvert dictDataConvert;
 
     @Resource
     private ISysDictTypeService dictTypeService;
@@ -46,7 +48,7 @@ public class SysDictDataController extends BaseController {
     public TableDataInfo list(SysDictData dictData) {
         startPage();
         List<SysDictData> list = dictDataService.selectDictDataList(dictData);
-        return getDataTable(list);
+        return getDataTable(list, dictDataConvert.toVo(list));
     }
 
     @Log(title = "字典数据", businessType = BusinessType.EXPORT)
@@ -64,7 +66,7 @@ public class SysDictDataController extends BaseController {
     @RequiresPermissions("system:dict:query")
     @GetMapping(value = "/{dictCode}")
     public AjaxResult getInfo(@PathVariable Long dictCode) {
-        return success(dictDataService.getById(dictCode));
+        return success(dictDataConvert.toVo(dictDataService.getById(dictCode)));
     }
 
     /**
@@ -76,7 +78,7 @@ public class SysDictDataController extends BaseController {
         if (StringUtils.isNull(data)) {
             data = new ArrayList<SysDictData>();
         }
-        return success(data);
+        return success(dictDataConvert.toVo(data));
     }
 
     /**
@@ -112,4 +114,3 @@ public class SysDictDataController extends BaseController {
         return success();
     }
 }
-

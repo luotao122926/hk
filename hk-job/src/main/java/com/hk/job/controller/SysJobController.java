@@ -25,6 +25,8 @@ import com.hk.common.log.enums.BusinessType;
 import com.hk.common.security.annotation.RequiresPermissions;
 import com.hk.common.security.utils.SecurityUtils;
 import com.hk.job.domain.SysJob;
+import com.hk.job.domain.vo.SysJobVO;
+import com.hk.job.convert.SysJobConvert;
 import com.hk.job.service.ISysJobService;
 import com.hk.job.util.CronUtils;
 import com.hk.job.util.ScheduleUtils;
@@ -39,13 +41,15 @@ import com.hk.job.util.ScheduleUtils;
 public class SysJobController extends BaseController {
     @Resource
     private ISysJobService jobService;
+    @Resource
+    private SysJobConvert jobConvert;
 
     @RequiresPermissions("monitor:job:list")
     @GetMapping("/list")
     public TableDataInfo list(SysJob sysJob) {
         startPage();
         List<SysJob> list = jobService.selectJobList(sysJob);
-        return getDataTable(list);
+        return getDataTable(list, jobConvert.toVo(list));
     }
 
     @RequiresPermissions("monitor:job:export")
@@ -60,7 +64,7 @@ public class SysJobController extends BaseController {
     @RequiresPermissions("monitor:job:query")
     @GetMapping(value = "/{jobId}")
     public AjaxResult getInfo(@PathVariable("jobId") Long jobId) {
-        return success(jobService.getById(jobId));
+        return success(jobConvert.toVo(jobService.getById(jobId)));
     }
 
     @RequiresPermissions("monitor:job:add")

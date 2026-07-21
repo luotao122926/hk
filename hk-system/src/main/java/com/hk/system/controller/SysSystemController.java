@@ -22,8 +22,8 @@ import com.hk.common.log.enums.BusinessType;
 import com.hk.common.security.annotation.RequiresPermissions;
 import com.hk.common.security.utils.SecurityUtils;
 import com.hk.system.api.domain.SysSystem;
-import com.hk.system.domain.SysMenu;
-import com.hk.system.service.ISysMenuService;
+import com.hk.system.api.convert.SysSystemConvert;
+import com.hk.system.domain.vo.SysSystemResourceTree;
 import com.hk.system.service.ISysSystemService;
 
 /**
@@ -36,16 +36,15 @@ import com.hk.system.service.ISysSystemService;
 public class SysSystemController extends BaseController {
     @Resource
     private ISysSystemService systemService;
-
     @Resource
-    private ISysMenuService menuService;
+    private SysSystemConvert systemConvert;
 
     @RequiresPermissions("system:system:list")
     @GetMapping("/list")
     public TableDataInfo list(SysSystem system) {
         startPage();
         List<SysSystem> list = systemService.selectSystemList(system);
-        return getDataTable(list);
+        return getDataTable(list, systemConvert.toVo(list));
     }
 
     @Log(title = "系统管理", businessType = BusinessType.EXPORT)
@@ -60,7 +59,7 @@ public class SysSystemController extends BaseController {
     @RequiresPermissions("system:system:query")
     @GetMapping("/{systemId}")
     public AjaxResult getInfo(@PathVariable Long systemId) {
-        return success(systemService.selectSystemById(systemId));
+        return success(systemConvert.toVo(systemService.selectSystemById(systemId)));
     }
 
     @RequiresPermissions("system:system:add")
@@ -99,16 +98,16 @@ public class SysSystemController extends BaseController {
     @RequiresPermissions("system:system:query")
     @GetMapping("/optionselect")
     public AjaxResult optionselect() {
-        return success(systemService.selectSystemAll());
+        return success(systemConvert.toVo(systemService.selectSystemAll()));
     }
 
     @RequiresPermissions("system:system:query")
     @GetMapping("/menuList/{systemId}")
     public AjaxResult menuList(@PathVariable("systemId") Long systemId) {
-        List<SysMenu> menus = menuService.selectMenuList(SecurityUtils.getUserId());
+        SysSystemResourceTree tree = systemService.selectSystemResourceTree(systemId);
         AjaxResult ajax = AjaxResult.success();
-        ajax.put("checkedKeys", systemService.selectMenuListBySystemId(systemId));
-        ajax.put("menus", menuService.buildMenuTreeSelect(menus));
+        ajax.put("checkedKeys", tree.getCheckedKeys());
+        ajax.put("menus", tree.getMenus());
         return ajax;
     }
 }

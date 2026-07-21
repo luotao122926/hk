@@ -8,6 +8,10 @@
         <result property="menuId" column="menu_id"/>
     </resultMap>
 
+    <select id="selectSystemMenuAll" resultMap="SysSystemMenuResult">
+        select system_id, menu_id from sys_system_menu order by system_id, menu_id
+    </select>
+
     <select id="selectMenuListBySystemId" resultType="java.lang.Long">
         select menu_id
         from sys_system_menu

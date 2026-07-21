@@ -9,6 +9,7 @@ import com.hk.common.log.enums.BusinessType;
 import com.hk.common.security.annotation.RequiresPermissions;
 import com.hk.common.security.utils.SecurityUtils;
 import com.hk.system.domain.SysBtn;
+import com.hk.system.convert.SysBtnConvert;
 import com.hk.system.service.ISysBtnService;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletResponse;
@@ -19,12 +20,13 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/btn")
 public class SysBtnController extends BaseController {
     @Resource private ISysBtnService btnService;
+    @Resource private SysBtnConvert btnConvert;
     @RequiresPermissions("system:btn:list") @GetMapping("/list")
-    public TableDataInfo list(@ModelAttribute("query") SysBtn query) { startPage(); return getDataTable(btnService.selectBtnList(query)); }
+    public TableDataInfo list(@ModelAttribute("query") SysBtn query) { startPage(); var list = btnService.selectBtnList(query); return getDataTable(list, btnConvert.toVo(list)); }
     @RequiresPermissions("system:btn:query") @GetMapping("/optionselect")
-    public AjaxResult optionselect() { return success(btnService.selectBtnAll()); }
+    public AjaxResult optionselect() { return success(btnConvert.toVo(btnService.selectBtnAll())); }
     @RequiresPermissions("system:btn:query") @GetMapping("/{btnId}")
-    public AjaxResult getInfo(@PathVariable("btnId") Long btnId) { return success(btnService.selectBtnById(btnId)); }
+    public AjaxResult getInfo(@PathVariable("btnId") Long btnId) { return success(btnConvert.toVo(btnService.selectBtnById(btnId))); }
     @Log(title="按钮管理",businessType=BusinessType.EXPORT) @RequiresPermissions("system:btn:export") @PostMapping("/export")
     public void export(HttpServletResponse response,@ModelAttribute("query") SysBtn query) { new ExcelUtil<>(SysBtn.class).exportExcel(response,btnService.selectBtnList(query),"按钮数据"); }
     @Log(title="按钮管理",businessType=BusinessType.INSERT) @RequiresPermissions("system:btn:add") @PostMapping

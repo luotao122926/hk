@@ -9,6 +9,7 @@ const props = defineProps<{
   title: string
   modelValue: SystemModuleRow
   menuOptions: TreeNode[]
+  checkedKeys: Array<string | number>
 }>()
 
 const emit = defineEmits<{
@@ -27,6 +28,7 @@ const form = reactive<SystemModuleRow>({
   menuIds: [],
   remark: ''
 })
+const localCheckedKeys = reactive<string[]>([])
 
 watch(
   () => props.modelValue,
@@ -43,19 +45,42 @@ watch(
       remark: '',
       ...value
     })
-    form.menuIds = Array.isArray(value.menuIds) ? [...value.menuIds] : []
   },
   { immediate: true, deep: true }
 )
 
-function toggleMenu(menuId: string | number, checked: boolean) {
-  const selected = new Set(form.menuIds || [])
-  if (checked) {
-    selected.add(menuId)
-  } else {
-    selected.delete(menuId)
+watch(
+  () => props.checkedKeys,
+  (value) => {
+    localCheckedKeys.splice(0, localCheckedKeys.length, ...value.map(String))
+  },
+  { immediate: true, deep: true }
+)
+
+function collectKeys(node: TreeNode, keys: string[] = []) {
+  keys.push(String(node.id))
+  for (const child of node.children || []) {
+    collectKeys(child, keys)
   }
-  form.menuIds = [...selected]
+  return keys
+}
+
+function toggleNode(node: TreeNode, checked: boolean) {
+  const next = new Set(localCheckedKeys)
+  for (const key of collectKeys(node)) {
+    if (checked) {
+      next.add(key)
+    } else {
+      next.delete(key)
+    }
+  }
+  localCheckedKeys.splice(0, localCheckedKeys.length, ...next)
+}
+
+function extractMenuIds() {
+  return localCheckedKeys
+    .filter((key) => key.startsWith('menu:'))
+    .map((key) => key.replace(/^menu:/, ''))
 }
 
 function handleSubmit() {
@@ -66,7 +91,7 @@ function handleSubmit() {
     icon: form.icon?.trim(),
     path: form.path?.trim(),
     remark: form.remark?.trim(),
-    menuIds: [...(form.menuIds || [])]
+    menuIds: extractMenuIds()
   })
 }
 </script>
@@ -112,20 +137,20 @@ function handleSubmit() {
         </label>
 
         <fieldset class="module-menu-field">
-          <legend>关联菜单</legend>
+          <legend>资源授权树</legend>
           <div class="module-menu-list">
             <div v-if="menuOptions.length" class="module-menu-list__header">
-              <span>菜单名称</span>
+              <span>资源名称</span>
               <span>类型</span>
-              <span>关联状态</span>
+              <span>状态</span>
             </div>
             <SystemMenuTreeList
               v-if="menuOptions.length"
               :nodes="menuOptions"
-              :selected-ids="form.menuIds || []"
-              @toggle="toggleMenu"
+              :checked-keys="localCheckedKeys"
+              @toggle="toggleNode"
             />
-            <p v-else class="module-menu-empty">暂无可关联菜单</p>
+            <p v-else class="module-menu-empty">暂无可关联资源</p>
           </div>
         </fieldset>
 
@@ -147,7 +172,7 @@ function handleSubmit() {
 
 <style scoped>
 .module-dialog-mask { position: fixed; inset: 0; z-index: 56; display: grid; place-items: center; padding: 24px; background: rgba(15, 23, 42, 0.42); }
-.module-dialog-panel { width: min(860px, 100%); max-height: calc(100vh - 48px); overflow-y: auto; padding: 28px; border-radius: 20px; background: #fff; box-shadow: 0 30px 80px rgba(15, 23, 42, 0.18); }
+.module-dialog-panel { width: min(860px, 100%); max-height: calc(100vh - 48px); overflow-y: auto; padding: 28px; border-radius: 8px; background: #fff; box-shadow: 0 30px 80px rgba(15, 23, 42, 0.18); }
 .module-dialog-header, .module-dialog-actions { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .module-dialog-header h2 { margin: 0; font-size: 24px; }
 .module-dialog-eyebrow { margin: 0 0 8px; color: #64748b; font-size: 12px; font-weight: 700; }

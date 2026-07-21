@@ -11,6 +11,8 @@ import com.hk.system.domain.SysSystemMenu;
  * @author hk
  */
 public interface SysSystemMenuMapper {
+    List<SysSystemMenu> selectSystemMenuAll();
+
     List<Long> selectMenuListBySystemId(@Param("systemId") Long systemId);
 
     List<Long> selectPageIdsByMenuIds(@Param("menuIds") List<Long> menuIds);

@@ -2,16 +2,33 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hk.system.mapper.SysBtnMapper">
     <resultMap id="SysBtnResult" type="com.hk.system.domain.SysBtn">
-        <id property="btnId" column="btn_id"/><result property="btnName" column="btn_name"/><result property="perms" column="perms"/><result property="orderNum" column="order_num"/><result property="status" column="status"/><result property="createBy" column="create_by"/><result property="createTime" column="create_time"/><result property="updateBy" column="update_by"/><result property="updateTime" column="update_time"/><result property="remark" column="remark"/><result property="systemId" column="system_id"/><result property="menuId" column="menu_id"/><result property="pageId" column="page_id"/>
+        <id property="btnId" column="btn_id"/>
+        <result property="pageId" column="page_id"/>
+        <result property="btnName" column="btn_name"/>
+        <result property="orderNum" column="order_num"/>
+        <result property="status" column="status"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="remark" column="remark"/>
     </resultMap>
-    <sql id="btnColumns">btn_id,btn_name,perms,order_num,status,create_by,create_time,update_by,update_time,remark</sql>
-    <select id="selectBtnList" resultMap="SysBtnResult">select b.*,pb.system_id,pb.menu_id,pb.page_id from sys_btn b left join sys_page_btn pb on pb.btn_id=b.btn_id <where><if test="query.btnName != null and query.btnName != ''">and b.btn_name like concat('%',#{query.btnName},'%')</if><if test="query.perms != null and query.perms != ''">and b.perms like concat('%',#{query.perms},'%')</if><if test="query.status != null and query.status != ''">and b.status=#{query.status}</if></where> order by b.order_num,b.btn_id</select>
+    <sql id="btnColumns">btn_id,page_id,btn_name,order_num,status,create_by,create_time,update_by,update_time,remark</sql>
+    <select id="selectBtnList" resultMap="SysBtnResult">
+        select <include refid="btnColumns"/> from sys_btn
+        <where>
+            <if test="query.btnName != null and query.btnName != ''">and btn_name like concat('%',#{query.btnName},'%')</if>
+            <if test="query.pageId != null">and page_id=#{query.pageId}</if>
+            <if test="query.status != null and query.status != ''">and status=#{query.status}</if>
+        </where>
+        order by order_num,btn_id
+    </select>
     <select id="selectBtnAll" resultMap="SysBtnResult">select <include refid="btnColumns"/> from sys_btn order by order_num,btn_id</select>
-    <select id="selectBtnById" resultMap="SysBtnResult">select b.*,pb.system_id,pb.menu_id,pb.page_id from sys_btn b left join sys_page_btn pb on pb.btn_id=b.btn_id where b.btn_id=#{btnId}</select>
-    <insert id="insertBtn" useGeneratedKeys="true" keyProperty="btn.btnId">insert into sys_btn(btn_name,perms,order_num,status,create_by,create_time,remark) values(#{btn.btnName},#{btn.perms},#{btn.orderNum},#{btn.status},#{btn.createBy},sysdate(),#{btn.remark})</insert>
-    <insert id="batchInsert">insert into sys_btn(btn_name,perms,order_num,status,create_by,create_time,remark) values <foreach collection="list" item="item" separator=",">(#{item.btnName},#{item.perms},#{item.orderNum},#{item.status},#{item.createBy},sysdate(),#{item.remark})</foreach></insert>
-    <update id="updateBtn">update sys_btn set btn_name=#{btn.btnName},perms=#{btn.perms},order_num=#{btn.orderNum},status=#{btn.status},update_by=#{btn.updateBy},update_time=sysdate(),remark=#{btn.remark} where btn_id=#{btn.btnId}</update>
-    <update id="batchUpdate">update sys_btn set btn_name=case btn_id <foreach collection="list" item="item">when #{item.btnId} then #{item.btnName}</foreach> end,perms=case btn_id <foreach collection="list" item="item">when #{item.btnId} then #{item.perms}</foreach> end,order_num=case btn_id <foreach collection="list" item="item">when #{item.btnId} then #{item.orderNum}</foreach> end,status=case btn_id <foreach collection="list" item="item">when #{item.btnId} then #{item.status}</foreach> end,update_by=case btn_id <foreach collection="list" item="item">when #{item.btnId} then #{item.updateBy}</foreach> end,update_time=sysdate() where btn_id in <foreach collection="list" item="item" open="(" separator="," close=")">#{item.btnId}</foreach></update>
+    <select id="selectBtnById" resultMap="SysBtnResult">select <include refid="btnColumns"/> from sys_btn where btn_id=#{btnId}</select>
+    <insert id="insertBtn" useGeneratedKeys="true" keyProperty="btn.btnId">insert into sys_btn(page_id,btn_name,order_num,status,create_by,create_time,remark) values(#{btn.pageId},#{btn.btnName},#{btn.orderNum},#{btn.status},#{btn.createBy},sysdate(),#{btn.remark})</insert>
+    <insert id="batchInsert">insert into sys_btn(page_id,btn_name,order_num,status,create_by,create_time,remark) values <foreach collection="list" item="item" separator=",">(#{item.pageId},#{item.btnName},#{item.orderNum},#{item.status},#{item.createBy},sysdate(),#{item.remark})</foreach></insert>
+    <update id="updateBtn">update sys_btn set page_id=#{btn.pageId},btn_name=#{btn.btnName},order_num=#{btn.orderNum},status=#{btn.status},update_by=#{btn.updateBy},update_time=sysdate(),remark=#{btn.remark} where btn_id=#{btn.btnId}</update>
+    <update id="batchUpdate">update sys_btn set page_id=case btn_id <foreach collection="list" item="item">when #{item.btnId} then #{item.pageId}</foreach> end,btn_name=case btn_id <foreach collection="list" item="item">when #{item.btnId} then #{item.btnName}</foreach> end,order_num=case btn_id <foreach collection="list" item="item">when #{item.btnId} then #{item.orderNum}</foreach> end,status=case btn_id <foreach collection="list" item="item">when #{item.btnId} then #{item.status}</foreach> end,update_by=case btn_id <foreach collection="list" item="item">when #{item.btnId} then #{item.updateBy}</foreach> end,update_time=sysdate() where btn_id in <foreach collection="list" item="item" open="(" separator="," close=")">#{item.btnId}</foreach></update>
     <delete id="deleteBtnById">delete from sys_btn where btn_id=#{btnId}</delete>
     <delete id="deleteBtnByIds">delete from sys_btn where btn_id in <foreach collection="btnIds" item="id" open="(" separator="," close=")">#{id}</foreach></delete>
 </mapper>

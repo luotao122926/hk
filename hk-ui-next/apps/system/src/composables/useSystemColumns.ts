@@ -1,17 +1,101 @@
 import { computed, reactive, ref, shallowRef } from 'vue'
-import { createColumn, deleteColumn, getColumn, listColumns, updateColumn, type ColumnRow } from '@hk/core'
+import { createColumn, deleteColumn, getColumn, listColumns, listPageOptions, updateColumn, type ColumnRow, type PageRow } from '@hk/core'
 
-const emptyColumn = (): ColumnRow => ({ columnCode: '', columnName: '', orderNum: 0, status: '0', remark: '' })
+const emptyColumn = (): ColumnRow => ({ pageId: '', columnCode: '', columnName: '', orderNum: 0, status: '0', remark: '' })
+
 export function useSystemColumns() {
-  const loading=shallowRef(false), saving=shallowRef(false), errorMessage=shallowRef(''), total=shallowRef(0), formOpen=shallowRef(false), formTitle=shallowRef('新增列')
-  const rows=ref<ColumnRow[]>([]), formModel=ref<ColumnRow>(emptyColumn())
-  const query=reactive({pageNum:1,pageSize:10,columnCode:'',columnName:'',status:''})
-  const hasRows=computed(()=>rows.value.length>0)
-  async function fetchColumns(){loading.value=true;errorMessage.value='';try{const r=await listColumns(query);rows.value=r.rows||[];total.value=r.total||0}catch(e){errorMessage.value=e instanceof Error?e.message:'获取列列表失败'}finally{loading.value=false}}
-  function openCreateForm(){formTitle.value='新增列';formModel.value=emptyColumn();formOpen.value=true}
-  async function openEditForm(id:string|number){const r=await getColumn(id);formTitle.value='编辑列';formModel.value={...emptyColumn(),...r.data};formOpen.value=true}
-  async function submitForm(data:ColumnRow){saving.value=true;try{data.columnId?await updateColumn(data):await createColumn(data);formOpen.value=false;await fetchColumns()}finally{saving.value=false}}
-  async function removeColumn(id:string|number){await deleteColumn(id);await fetchColumns()}
-  function resetFilters(){query.pageNum=1;query.columnCode='';query.columnName='';query.status=''}
-  return{loading,saving,errorMessage,total,rows,query,hasRows,formOpen,formTitle,formModel,fetchColumns,openCreateForm,openEditForm,submitForm,removeColumn,resetFilters,closeForm:()=>{formOpen.value=false}}
+  const loading = shallowRef(false)
+  const saving = shallowRef(false)
+  const errorMessage = shallowRef('')
+  const total = shallowRef(0)
+  const formOpen = shallowRef(false)
+  const formTitle = shallowRef('新增列')
+  const rows = ref<ColumnRow[]>([])
+  const formModel = ref<ColumnRow>(emptyColumn())
+  const pageOptions = ref<PageRow[]>([])
+  const query = reactive({ pageNum: 1, pageSize: 10, pageId: '' as string | number, columnCode: '', columnName: '', status: '' })
+  const hasRows = computed(() => rows.value.length > 0)
+
+  async function loadOptions() {
+    const response = await listPageOptions()
+    pageOptions.value = response.data || []
+  }
+
+  async function fetchColumns() {
+    loading.value = true
+    errorMessage.value = ''
+    try {
+      const response = await listColumns(query)
+      rows.value = response.rows || []
+      total.value = response.total || 0
+    } catch (error) {
+      errorMessage.value = error instanceof Error ? error.message : '获取列列表失败'
+    } finally {
+      loading.value = false
+    }
+  }
+
+  async function openCreateForm() {
+    await loadOptions()
+    formTitle.value = '新增列'
+    formModel.value = emptyColumn()
+    formOpen.value = true
+  }
+
+  async function openEditForm(id: string | number) {
+    await loadOptions()
+    const response = await getColumn(id)
+    formTitle.value = '编辑列'
+    formModel.value = { ...emptyColumn(), ...response.data }
+    formOpen.value = true
+  }
+
+  async function submitForm(data: ColumnRow) {
+    saving.value = true
+    try {
+      const payload = { ...data, columnCode: data.columnCode.trim(), columnName: data.columnName.trim(), pageId: data.pageId || undefined }
+      payload.columnId ? await updateColumn(payload) : await createColumn(payload)
+      formOpen.value = false
+      await fetchColumns()
+    } finally {
+      saving.value = false
+    }
+  }
+
+  async function removeColumn(id: string | number) {
+    await deleteColumn(id)
+    await fetchColumns()
+  }
+
+  function resetFilters() {
+    query.pageNum = 1
+    query.pageId = ''
+    query.columnCode = ''
+    query.columnName = ''
+    query.status = ''
+  }
+
+  return {
+    loading,
+    saving,
+    errorMessage,
+    total,
+    rows,
+    query,
+    hasRows,
+    formOpen,
+    formTitle,
+    formModel,
+    pageOptions,
+    loadOptions,
+    fetchColumns,
+    openCreateForm,
+    openEditForm,
+    submitForm,
+    removeColumn,
+    resetFilters,
+    closeForm: () => {
+      formOpen.value = false
+    }
+  }
 }

@@ -25,6 +25,10 @@ export interface RoleRow {
   remark?: string
   createTime?: string
   menuIds?: Array<string | number>
+  systemIds?: Array<string | number>
+  pageIds?: Array<string | number>
+  btnIds?: Array<string | number>
+  resourceKeys?: string[]
   deptIds?: Array<string | number>
   dataScope?: string
 }
@@ -42,7 +46,7 @@ export interface TreeNode {
   id: string | number
   label: string
   disabled?: boolean
-  menuType?: 'M' | 'C' | 'F'
+  menuType?: string
   children?: TreeNode[]
 }
 
@@ -64,6 +68,11 @@ export interface RoleUserListResponse {
 export interface RoleMenuTreeResponse {
   menus: TreeNode[]
   checkedKeys: Array<string | number>
+}
+
+export interface RoleResourceTreeResponse {
+  resources: TreeNode[]
+  checkedKeys: string[]
 }
 
 export interface RoleDeptTreeResponse {
@@ -137,6 +146,13 @@ export function getRoleMenuTree(roleId: string | number) {
 export function getMenuTree() {
   return request<{ data: TreeNode[] }>({
     path: '/system/menu/treeselect',
+    method: 'GET'
+  })
+}
+
+export function getRoleResourceTree(roleId?: string | number) {
+  return request<RoleResourceTreeResponse>({
+    path: roleId === undefined ? '/system/role/resourceTree' : `/system/role/resourceTree/${roleId}`,
     method: 'GET'
   })
 }

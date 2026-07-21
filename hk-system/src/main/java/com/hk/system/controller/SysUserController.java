@@ -36,6 +36,10 @@ import com.hk.common.security.utils.SecurityUtils;
 import com.hk.system.api.domain.SysDept;
 import com.hk.system.api.domain.SysRole;
 import com.hk.system.api.domain.SysUser;
+import com.hk.system.api.convert.SysRoleConvert;
+import com.hk.system.api.convert.SysSystemConvert;
+import com.hk.system.api.convert.SysUserConvert;
+import com.hk.system.convert.SysPostConvert;
 import com.hk.system.api.model.LoginUser;
 import com.hk.system.service.ISysConfigService;
 import com.hk.system.service.ISysDeptService;
@@ -55,6 +59,14 @@ import com.hk.system.service.ISysUserService;
 public class SysUserController extends BaseController {
     @Resource
     private ISysUserService userService;
+    @Resource
+    private SysUserConvert userConvert;
+    @Resource
+    private SysRoleConvert roleConvert;
+    @Resource
+    private SysSystemConvert systemConvert;
+    @Resource
+    private SysPostConvert postConvert;
 
     @Resource
     private ISysRoleService roleService;
@@ -85,7 +97,7 @@ public class SysUserController extends BaseController {
     public TableDataInfo list(SysUser user) {
         startPage();
         List<SysUser> list = userService.selectUserList(user);
-        return getDataTable(list);
+        return getDataTable(list, userConvert.toVo(list));
     }
 
     @Log(title = "用户管理", businessType = BusinessType.EXPORT)
@@ -178,10 +190,10 @@ public class SysUserController extends BaseController {
             tokenService.refreshToken(loginUser);
         }
         AjaxResult ajax = AjaxResult.success();
-        ajax.put("user", user);
+        ajax.put("user", userConvert.toVo(user));
         ajax.put("roles", roles);
         ajax.put("permissions", permissions);
-        ajax.put("systems", systemService.selectSystemListByUserId(user.getUserId()));
+        ajax.put("systems", systemConvert.toVo(systemService.selectSystemListByUserId(user.getUserId())));
         ajax.put("pwdChrtype", getSysAccountChrtype());
         ajax.put("isDefaultModifyPwd", initPasswordIsModify(user.getPwdUpdateDate()));
         ajax.put("isPasswordExpired", passwordIsExpiration(user.getPwdUpdateDate()));
@@ -223,13 +235,14 @@ public class SysUserController extends BaseController {
         if (StringUtils.isNotNull(userId)) {
             userService.checkUserDataScope(userId);
             SysUser sysUser = userService.selectUserById(userId);
-            ajax.put(AjaxResult.DATA_TAG, sysUser);
+            ajax.put(AjaxResult.DATA_TAG, userConvert.toVo(sysUser));
             ajax.put("postIds", postService.selectPostListByUserId(userId));
             ajax.put("roleIds", sysUser.getRoles().stream().map(SysRole::getRoleId).collect(Collectors.toList()));
         }
         List<SysRole> roles = roleService.selectRoleAll();
-        ajax.put("roles", SecurityUtils.isAdmin(userId) ? roles : roles.stream().filter(r -> !r.isAdmin()).collect(Collectors.toList()));
-        ajax.put("posts", postService.selectPostAll());
+        List<SysRole> selectableRoles = SecurityUtils.isAdmin(userId) ? roles : roles.stream().filter(r -> !r.isAdmin()).collect(Collectors.toList());
+        ajax.put("roles", roleConvert.toVo(selectableRoles));
+        ajax.put("posts", postConvert.toVo(postService.selectPostAll()));
         return ajax;
     }
 
@@ -325,8 +338,9 @@ public class SysUserController extends BaseController {
         AjaxResult ajax = AjaxResult.success();
         SysUser user = userService.selectUserById(userId);
         List<SysRole> roles = roleService.selectRolesByUserId(userId);
-        ajax.put("user", user);
-        ajax.put("roles", SecurityUtils.isAdmin(userId) ? roles : roles.stream().filter(r -> !r.isAdmin()).collect(Collectors.toList()));
+        ajax.put("user", userConvert.toVo(user));
+        List<SysRole> selectableRoles = SecurityUtils.isAdmin(userId) ? roles : roles.stream().filter(r -> !r.isAdmin()).collect(Collectors.toList());
+        ajax.put("roles", roleConvert.toVo(selectableRoles));
         return ajax;
     }
 

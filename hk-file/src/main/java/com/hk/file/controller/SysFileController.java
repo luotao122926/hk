@@ -12,6 +12,8 @@ import com.hk.common.core.utils.StringUtils;
 import com.hk.common.core.utils.file.FileUtils;
 import com.hk.file.service.ISysFileService;
 import com.hk.system.api.domain.SysFile;
+import com.hk.system.api.domain.vo.SysFileVO;
+import com.hk.system.api.convert.SysFileConvert;
 
 /**
  * 文件请求处理
@@ -24,15 +26,17 @@ public class SysFileController {
 
     @Resource
     private ISysFileService sysFileService;
+    @Resource
+    private SysFileConvert sysFileConvert;
 
     @PostMapping("upload")
-    public R<SysFile> upload(MultipartFile file) {
+    public R<SysFileVO> upload(MultipartFile file) {
         try {
             String url = sysFileService.uploadFile(file);
             SysFile sysFile = new SysFile();
             sysFile.setName(FileUtils.getName(url));
             sysFile.setUrl(url);
-            return R.ok(sysFile);
+            return R.ok(sysFileConvert.toVo(sysFile));
         } catch (Exception e) {
             log.error("上传文件失败", e);
             return R.fail(e.getMessage());

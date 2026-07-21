@@ -12,6 +12,7 @@ public interface SysPageMapper {
     int batchInsert(@Param("list") List<SysPage> list);
     int updatePage(@Param("page") SysPage page);
     int batchUpdate(@Param("list") List<SysPage> list);
+    int countByMenuId(@Param("menuId") Long menuId);
     int deletePageById(@Param("pageId") Long pageId);
     int deletePageByIds(@Param("pageIds") Long[] pageIds);
 }

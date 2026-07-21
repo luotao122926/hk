@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.multipart.MultipartFile;
 import com.hk.common.core.constant.ServiceNameConstants;
 import com.hk.common.core.domain.R;
-import com.hk.system.api.domain.SysFile;
+import com.hk.system.api.domain.vo.SysFileVO;
 import com.hk.system.api.factory.RemoteFileFallbackFactory;
 
 /**
@@ -26,7 +26,7 @@ public interface RemoteFileService {
      * @return 结果
      */
     @PostMapping(value = "/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    R<SysFile> upload(@RequestPart(value = "file") MultipartFile file);
+    R<SysFileVO> upload(@RequestPart(value = "file") MultipartFile file);
 
     /**
      * 删除文件

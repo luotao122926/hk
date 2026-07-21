@@ -7,7 +7,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.multipart.MultipartFile;
 import com.hk.common.core.domain.R;
 import com.hk.system.api.RemoteFileService;
-import com.hk.system.api.domain.SysFile;
+import com.hk.system.api.domain.vo.SysFileVO;
 
 /**
  * 文件服务降级处理
@@ -23,7 +23,7 @@ public class RemoteFileFallbackFactory implements FallbackFactory<RemoteFileServ
         log.error("文件服务调用失败:{}", throwable.getMessage());
         return new RemoteFileService() {
             @Override
-            public R<SysFile> upload(MultipartFile file) {
+            public R<SysFileVO> upload(MultipartFile file) {
                 return R.fail("上传文件失败:" + throwable.getMessage());
             }
 

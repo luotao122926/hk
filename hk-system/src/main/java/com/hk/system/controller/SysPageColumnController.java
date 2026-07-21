@@ -15,11 +15,13 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/pageColumn")
 public class SysPageColumnController extends BaseController {
     @Resource private ISysPageColumnService pageColumnService;
+    @Resource private com.hk.system.convert.SysPageColumnConvert pageColumnConvert;
 
     @RequiresPermissions("system:page:query")
     @GetMapping("/list")
     public TableDataInfo list(@ModelAttribute("query") SysPageColumn query) {
         startPage();
-        return getDataTable(pageColumnService.selectPageColumnList(query));
+        var list = pageColumnService.selectPageColumnList(query);
+        return getDataTable(list, pageColumnConvert.toVo(list));
     }
 }

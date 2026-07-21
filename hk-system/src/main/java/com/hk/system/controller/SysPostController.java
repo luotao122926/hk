@@ -34,6 +34,8 @@ import org.springframework.web.bind.annotation.RestController;
 public class SysPostController extends BaseController {
     @Resource
     private ISysPostService postService;
+    @Resource
+    private com.hk.system.convert.SysPostConvert postConvert;
 
     /**
      * 获取岗位列表
@@ -43,7 +45,7 @@ public class SysPostController extends BaseController {
     public TableDataInfo list(SysPost post) {
         startPage();
         List<SysPost> list = postService.selectPostList(post);
-        return getDataTable(list);
+        return getDataTable(list, postConvert.toVo(list));
     }
 
     @Log(title = "岗位管理", businessType = BusinessType.EXPORT)
@@ -61,7 +63,7 @@ public class SysPostController extends BaseController {
     @RequiresPermissions("system:post:query")
     @GetMapping(value = "/{postId}")
     public AjaxResult getInfo(@PathVariable Long postId) {
-        return success(postService.getById(postId));
+        return success(postConvert.toVo(postService.getById(postId)));
     }
 
     /**
@@ -112,6 +114,6 @@ public class SysPostController extends BaseController {
     @GetMapping("/optionselect")
     public AjaxResult optionselect() {
         List<SysPost> posts = postService.selectPostAll();
-        return success(posts);
+        return success(postConvert.toVo(posts));
     }
 }

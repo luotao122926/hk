@@ -22,6 +22,7 @@ import com.hk.common.redis.service.RedisService;
 import com.hk.common.security.annotation.RequiresPermissions;
 import com.hk.system.api.model.LoginUser;
 import com.hk.system.domain.SysUserOnline;
+import com.hk.system.convert.SysUserOnlineConvert;
 import com.hk.system.service.ISysUserOnlineService;
 
 /**
@@ -34,6 +35,8 @@ import com.hk.system.service.ISysUserOnlineService;
 public class SysUserOnlineController extends BaseController {
     @Resource
     private ISysUserOnlineService userOnlineService;
+    @Resource
+    private SysUserOnlineConvert userOnlineConvert;
 
     @Resource
     private RedisService redisService;
@@ -57,7 +60,7 @@ public class SysUserOnlineController extends BaseController {
         }
         Collections.reverse(userOnlineList);
         userOnlineList.removeAll(Collections.singleton(null));
-        return getDataTable(userOnlineList);
+        return getDataTable(userOnlineList, userOnlineConvert.toVo(userOnlineList));
     }
 
     /**
@@ -71,4 +74,3 @@ public class SysUserOnlineController extends BaseController {
         return success();
     }
 }
-

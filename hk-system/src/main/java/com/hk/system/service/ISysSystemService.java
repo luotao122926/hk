@@ -3,6 +3,7 @@ package com.hk.system.service;
 import java.util.List;
 
 import com.hk.system.api.domain.SysSystem;
+import com.hk.system.domain.vo.SysSystemResourceTree;
 
 /**
  * 系统管理 服务层
@@ -19,6 +20,8 @@ public interface ISysSystemService {
     List<Long> selectSystemListByRoleId(Long roleId);
 
     List<Long> selectMenuListBySystemId(Long systemId);
+
+    SysSystemResourceTree selectSystemResourceTree(Long systemId);
 
     SysSystem selectSystemById(Long systemId);
 

@@ -5,6 +5,7 @@ import java.util.Set;
 
 import com.hk.system.api.domain.SysRole;
 import com.hk.system.domain.SysUserRole;
+import com.hk.system.domain.vo.SysRoleResourceTree;
 
 /**
  * 角色业务层
@@ -58,6 +59,8 @@ public interface ISysRoleService {
      * @return 角色对象信息
      */
     SysRole selectRoleById(Long roleId);
+
+    SysRoleResourceTree selectRoleResourceTree(Long roleId);
 
     /**
      * 校验角色名称是否唯一

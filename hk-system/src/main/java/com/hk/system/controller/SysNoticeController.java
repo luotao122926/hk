@@ -35,6 +35,8 @@ import org.springframework.web.bind.annotation.RestController;
 public class SysNoticeController extends BaseController {
     @Resource
     private ISysNoticeService noticeService;
+    @Resource
+    private com.hk.system.convert.SysNoticeConvert noticeConvert;
 
     @Resource
     private ISysNoticeReadService noticeReadService;
@@ -47,7 +49,7 @@ public class SysNoticeController extends BaseController {
     public TableDataInfo list(SysNotice notice) {
         startPage();
         List<SysNotice> list = noticeService.selectNoticeList(notice);
-        return getDataTable(list);
+        return getDataTable(list, noticeConvert.toVo(list));
     }
 
     /**
@@ -55,7 +57,7 @@ public class SysNoticeController extends BaseController {
      */
     @GetMapping(value = "/{noticeId}")
     public AjaxResult getInfo(@PathVariable Long noticeId) {
-        return success(noticeService.getById(noticeId));
+        return success(noticeConvert.toVo(noticeService.getById(noticeId)));
     }
 
     /**
@@ -89,7 +91,7 @@ public class SysNoticeController extends BaseController {
         Long userId = SecurityUtils.getUserId();
         List<SysNotice> list = noticeReadService.selectNoticeListWithReadStatus(userId, 5);
         long unreadCount = list.stream().filter(n -> !n.getIsRead()).count();
-        AjaxResult result = AjaxResult.success(list);
+        AjaxResult result = AjaxResult.success(noticeConvert.toVo(list));
         result.put("unreadCount", unreadCount);
         return result;
     }
@@ -140,4 +142,3 @@ public class SysNoticeController extends BaseController {
         return toAjax(noticeService.removeBatchByIds(List.of(noticeIds)));
     }
 }
-

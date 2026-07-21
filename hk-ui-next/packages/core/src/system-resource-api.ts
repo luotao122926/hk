@@ -17,28 +17,23 @@ export interface PageRow {
   perms?: string
   icon?: string
   systemId?: string | number
-  menuIds?: Array<string | number>
-  btnIds?: Array<string | number>
-  columnIds?: Array<string | number>
   remark?: string
   createTime?: string
 }
 
 export interface BtnRow {
   btnId?: string | number
+  pageId?: string | number
   btnName: string
-  perms: string
   orderNum?: number
   status?: string
   remark?: string
   createTime?: string
-  systemId?: string | number
-  menuId?: string | number
-  pageId?: string | number
 }
 
 export interface ColumnRow {
   columnId?: string | number
+  pageId?: string | number
   columnCode: string
   columnName: string
   orderNum?: number
@@ -61,7 +56,7 @@ function queryString(query: Record<string, unknown>) {
 
 export function listPages(query: Record<string, unknown>) { return request<ResourceListResponse<PageRow>>({ path: `/system/page/list${queryString(query)}`, method: 'GET' }) }
 export function listPageOptions() { return request<{ data: PageRow[] }>({ path: '/system/page/optionselect', method: 'GET' }) }
-export function getPage(pageId: string | number, systemId?: string | number) { return request<DataResponse<PageRow>>({ path: `/system/page/${pageId}${queryString({ systemId })}`, method: 'GET' }) }
+export function getPage(pageId: string | number) { return request<DataResponse<PageRow>>({ path: `/system/page/${pageId}`, method: 'GET' }) }
 export function createPage(data: PageRow) { return request<unknown>({ path: '/system/page', method: 'POST', body: JSON.stringify(data) }) }
 export function updatePage(data: PageRow) { return request<unknown>({ path: '/system/page', method: 'PUT', body: JSON.stringify(data) }) }
 export function deletePage(ids: string | number | Array<string | number>) { return request<unknown>({ path: `/system/page/${Array.isArray(ids) ? ids.join(',') : ids}`, method: 'DELETE' }) }

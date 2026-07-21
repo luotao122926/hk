@@ -54,12 +54,12 @@ public class SysUserVO extends BaseVO {
     * 瀵嗙爜鏈€鍚庢洿鏂版椂闂?     */
     private Date pwdUpdateDate;
 
-    private SysDept dept;
+    private SysDeptVO dept;
 
     /**
     * 瑙掕壊瀵硅薄
     */
-    private List<SysRole> roles;
+    private List<SysRoleVO> roles;
 
     /**
     * 瑙掕壊缁?     */

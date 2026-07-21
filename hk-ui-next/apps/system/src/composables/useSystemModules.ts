@@ -1,4 +1,4 @@
-import { computed, reactive, ref } from 'vue'
+import { computed, reactive, ref, shallowRef } from 'vue'
 import {
   createSystemModule,
   deleteSystemModule,
@@ -25,15 +25,16 @@ function createEmptySystemModule(): SystemModuleRow {
 }
 
 export function useSystemModules() {
-  const loading = ref(false)
-  const saving = ref(false)
-  const errorMessage = ref('')
+  const loading = shallowRef(false)
+  const saving = shallowRef(false)
+  const errorMessage = shallowRef('')
   const rows = ref<SystemModuleRow[]>([])
-  const total = ref(0)
-  const formOpen = ref(false)
-  const formTitle = ref('新增系统模块')
+  const total = shallowRef(0)
+  const formOpen = shallowRef(false)
+  const formTitle = shallowRef('新增系统模块')
   const formModel = ref<SystemModuleRow>(createEmptySystemModule())
   const menuOptions = ref<TreeNode[]>([])
+  const resourceCheckedKeys = ref<Array<string | number>>([])
 
   const query = reactive({
     pageNum: 1,
@@ -63,6 +64,7 @@ export function useSystemModules() {
     formTitle.value = '新增系统模块'
     const menuResponse = await getSystemModuleMenus(0)
     menuOptions.value = menuResponse.menus || []
+    resourceCheckedKeys.value = menuResponse.checkedKeys || []
     formModel.value = createEmptySystemModule()
     formOpen.value = true
   }
@@ -74,10 +76,14 @@ export function useSystemModules() {
       getSystemModuleMenus(systemId)
     ])
     menuOptions.value = menuResponse.menus || []
+    resourceCheckedKeys.value = menuResponse.checkedKeys || []
     formModel.value = {
       ...createEmptySystemModule(),
       ...systemResponse.data,
-      menuIds: menuResponse.checkedKeys || systemResponse.data?.menuIds || []
+      menuIds: (menuResponse.checkedKeys || systemResponse.data?.menuIds || [])
+        .map(String)
+        .filter((key) => key.startsWith('menu:'))
+        .map((key) => key.replace(/^menu:/, ''))
     }
     formOpen.value = true
   }
@@ -115,10 +121,6 @@ export function useSystemModules() {
     await fetchSystemModules()
   }
 
-  function closeForm() {
-    formOpen.value = false
-  }
-
   function resetFilters() {
     query.pageNum = 1
     query.pageSize = 10
@@ -137,6 +139,7 @@ export function useSystemModules() {
     formTitle,
     formModel,
     menuOptions,
+    resourceCheckedKeys,
     query,
     hasRows,
     fetchSystemModules,
@@ -144,7 +147,9 @@ export function useSystemModules() {
     openEditForm,
     submitForm,
     removeSystemModule,
-    closeForm,
-    resetFilters
+    resetFilters,
+    closeForm: () => {
+      formOpen.value = false
+    }
   }
 }

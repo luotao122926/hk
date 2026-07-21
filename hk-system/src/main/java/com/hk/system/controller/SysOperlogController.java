@@ -32,13 +32,15 @@ import com.hk.system.service.ISysOperLogService;
 public class SysOperlogController extends BaseController {
     @Resource
     private ISysOperLogService operLogService;
+    @Resource
+    private com.hk.system.api.convert.SysOperLogConvert operLogConvert;
 
     @RequiresPermissions("system:operlog:list")
     @GetMapping("/list")
     public TableDataInfo list(SysOperLog operLog) {
         startPage();
         List<SysOperLog> list = operLogService.selectOperLogList(operLog);
-        return getDataTable(list);
+        return getDataTable(list, operLogConvert.toVo(list));
     }
 
     @Log(title = "操作日志", businessType = BusinessType.EXPORT)
@@ -71,4 +73,3 @@ public class SysOperlogController extends BaseController {
         return toAjax(operLogService.save(operLog));
     }
 }
-

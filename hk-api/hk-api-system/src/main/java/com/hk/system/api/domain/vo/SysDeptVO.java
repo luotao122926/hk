@@ -57,5 +57,5 @@ public class SysDeptVO extends BaseVO {
 
     /**
     * 瀛愰儴闂?     */
-    private List<SysDept> children = new ArrayList<SysDept>();
+    private List<SysDeptVO> children = new ArrayList<SysDeptVO>();
 }

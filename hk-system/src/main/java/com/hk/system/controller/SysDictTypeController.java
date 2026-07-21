@@ -34,13 +34,15 @@ import com.hk.system.service.ISysDictTypeService;
 public class SysDictTypeController extends BaseController {
     @Resource
     private ISysDictTypeService dictTypeService;
+    @Resource
+    private com.hk.system.api.convert.SysDictTypeConvert dictTypeConvert;
 
     @RequiresPermissions("system:dict:list")
     @GetMapping("/list")
     public TableDataInfo list(SysDictType dictType) {
         startPage();
         List<SysDictType> list = dictTypeService.selectDictTypeList(dictType);
-        return getDataTable(list);
+        return getDataTable(list, dictTypeConvert.toVo(list));
     }
 
     @Log(title = "字典类型", businessType = BusinessType.EXPORT)
@@ -58,7 +60,7 @@ public class SysDictTypeController extends BaseController {
     @RequiresPermissions("system:dict:query")
     @GetMapping(value = "/{dictId}")
     public AjaxResult getInfo(@PathVariable Long dictId) {
-        return success(dictTypeService.getById(dictId));
+        return success(dictTypeConvert.toVo(dictTypeService.getById(dictId)));
     }
 
     /**
@@ -117,6 +119,6 @@ public class SysDictTypeController extends BaseController {
     @GetMapping("/optionselect")
     public AjaxResult optionselect() {
         List<SysDictType> dictTypes = dictTypeService.selectDictTypeAll();
-        return success(dictTypes);
+        return success(dictTypeConvert.toVo(dictTypes));
     }
 }

@@ -34,6 +34,8 @@ import com.hk.system.service.ISysMenuService;
 public class SysMenuController extends BaseController {
     @Resource
     private ISysMenuService menuService;
+    @Resource
+    private com.hk.system.convert.SysMenuConvert menuConvert;
 
     /**
      * 获取菜单列表
@@ -43,7 +45,7 @@ public class SysMenuController extends BaseController {
     public AjaxResult list(SysMenu menu) {
         Long userId = SecurityUtils.getUserId();
         List<SysMenu> menus = menuService.selectMenuList(menu, userId);
-        return success(menus);
+        return success(menuConvert.toVo(menus));
     }
 
     /**
@@ -52,7 +54,7 @@ public class SysMenuController extends BaseController {
     @RequiresPermissions("system:menu:query")
     @GetMapping(value = "/{menuId}")
     public AjaxResult getInfo(@PathVariable Long menuId) {
-        return success(menuService.selectMenuById(menuId));
+        return success(menuConvert.toVo(menuService.selectMenuById(menuId)));
     }
 
     /**

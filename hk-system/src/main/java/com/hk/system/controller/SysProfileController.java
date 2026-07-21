@@ -24,8 +24,9 @@ import com.hk.common.log.enums.BusinessType;
 import com.hk.common.security.service.TokenService;
 import com.hk.common.security.utils.SecurityUtils;
 import com.hk.system.api.RemoteFileService;
-import com.hk.system.api.domain.SysFile;
+import com.hk.system.api.domain.vo.SysFileVO;
 import com.hk.system.api.domain.SysUser;
+import com.hk.system.api.convert.SysUserConvert;
 import com.hk.system.api.model.LoginUser;
 import com.hk.system.service.ISysUserService;
 
@@ -39,6 +40,8 @@ import com.hk.system.service.ISysUserService;
 public class SysProfileController extends BaseController {
     @Resource
     private ISysUserService userService;
+    @Resource
+    private SysUserConvert userConvert;
 
     @Resource
     private TokenService tokenService;
@@ -53,7 +56,7 @@ public class SysProfileController extends BaseController {
     public AjaxResult profile() {
         String username = SecurityUtils.getUsername();
         SysUser user = userService.selectUserByUserName(username);
-        AjaxResult ajax = AjaxResult.success(user);
+        AjaxResult ajax = AjaxResult.success(userConvert.toVo(user));
         ajax.put("roleGroup", userService.selectUserRoleGroup(username));
         ajax.put("postGroup", userService.selectUserPostGroup(username));
         return ajax;
@@ -125,7 +128,7 @@ public class SysProfileController extends BaseController {
             if (!StringUtils.equalsAnyIgnoreCase(extension, MimeTypeUtils.IMAGE_EXTENSION)) {
                 return error("文件格式不正确，请上传" + Arrays.toString(MimeTypeUtils.IMAGE_EXTENSION) + "格式");
             }
-            R<SysFile> fileResult = remoteFileService.upload(file);
+            R<SysFileVO> fileResult = remoteFileService.upload(file);
             if (StringUtils.isNull(fileResult) || StringUtils.isNull(fileResult.getData())) {
                 return error("文件服务异常，请联系管理员");
             }
