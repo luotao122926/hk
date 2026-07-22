@@ -1,6 +1,6 @@
-<script setup lang="ts">
-import { reactive, watch } from 'vue'
-import type { MenuRow, SystemModuleRow } from '@hk/core'
+<script lang="ts" setup>
+import {reactive, watch} from 'vue'
+import type {MenuRow, SystemModuleRow} from '@hk/core'
 
 interface MenuOption {
   value: string | number
@@ -42,30 +42,30 @@ const localModel = reactive<MenuRow>({
 })
 
 watch(
-  () => props.modelValue,
-  (value) => {
-    Object.assign(localModel, {
-      menuId: undefined,
-      systemId: '',
-      parentId: 0,
-      menuName: '',
-      menuType: 'M',
-      icon: '',
-      orderNum: 0,
-      isFrame: '1',
-      path: '',
-      component: '',
-      routeName: '',
-      perms: '',
-      query: '',
-      isCache: '0',
-      visible: '0',
-      status: '0',
-      remark: '',
-      ...value
-    })
-  },
-  { immediate: true, deep: true }
+    () => props.modelValue,
+    (value) => {
+      Object.assign(localModel, {
+        menuId: undefined,
+        systemId: '',
+        parentId: 0,
+        menuName: '',
+        menuType: 'M',
+        icon: '',
+        orderNum: 0,
+        isFrame: '1',
+        path: '',
+        component: '',
+        routeName: '',
+        perms: '',
+        query: '',
+        isCache: '0',
+        visible: '0',
+        status: '0',
+        remark: '',
+        ...value
+      })
+    },
+    {immediate: true, deep: true}
 )
 
 function handleSubmit() {
@@ -112,22 +112,22 @@ function handleSubmit() {
 
         <label class="dialog-field">
           <span>菜单名称</span>
-          <input v-model="localModel.menuName" type="text" placeholder="请输入菜单名称" />
+          <input v-model="localModel.menuName" placeholder="请输入菜单名称" type="text"/>
         </label>
 
         <label class="dialog-field">
           <span>图标</span>
-          <input v-model="localModel.icon" type="text" placeholder="请输入图标标识" />
+          <input v-model="localModel.icon" placeholder="请输入图标标识" type="text"/>
         </label>
 
         <label class="dialog-field">
           <span>显示顺序</span>
-          <input v-model.number="localModel.orderNum" type="number" min="0" />
+          <input v-model.number="localModel.orderNum" min="0" type="number"/>
         </label>
 
         <label class="dialog-field">
           <span>路由地址</span>
-          <input v-model="localModel.path" type="text" placeholder="请输入路由地址" />
+          <input v-model="localModel.path" placeholder="请输入路由地址" type="text"/>
         </label>
 
         <label class="dialog-field">
@@ -156,13 +156,13 @@ function handleSubmit() {
 
         <label class="dialog-field dialog-field--full">
           <span>备注</span>
-          <textarea v-model="localModel.remark" rows="3" placeholder="请输入备注" />
+          <textarea v-model="localModel.remark" placeholder="请输入备注" rows="3"/>
         </label>
       </div>
 
       <footer class="dialog-footer">
         <button class="dialog-btn dialog-btn--ghost" type="button" @click="emit('close')">取消</button>
-        <button class="dialog-btn" type="button" :disabled="loading" @click="handleSubmit">
+        <button :disabled="loading" class="dialog-btn" type="button" @click="handleSubmit">
           {{ loading ? '保存中...' : '保存' }}
         </button>
       </footer>
@@ -171,23 +171,115 @@ function handleSubmit() {
 </template>
 
 <style scoped>
-.dialog-mask { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.32); display: grid; place-items: center; padding: 24px; z-index: 50; }
-.dialog-card { width: min(920px, 100%); border-radius: 20px; background: #fff; padding: 24px; box-shadow: 0 28px 80px rgba(15, 23, 42, 0.24); display: grid; gap: 20px; }
-.dialog-header, .dialog-footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.dialog-eyebrow { margin: 0 0 6px; font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: #16a34a; font-weight: 700; }
-.dialog-header h3 { margin: 0; font-size: 24px; }
-.dialog-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
-.dialog-field { display: grid; gap: 8px; }
-.dialog-field--full { grid-column: 1 / -1; }
-.dialog-field span { font-size: 13px; font-weight: 700; color: #334155; }
-.dialog-field input, .dialog-field select, .dialog-field textarea { width: 100%; min-height: var(--system-control-height, 34px); border: 1px solid rgba(148, 163, 184, 0.35); border-radius: 8px; padding: 8px 10px; font-size: 13px; font-family: inherit; }
-.dialog-field textarea { min-height: 86px; resize: vertical; }
-.dialog-btn, .dialog-close { border: none; min-height: var(--system-control-height, 34px); border-radius: 8px; padding: 0 14px; font-weight: 700; cursor: pointer; }
-.dialog-btn { background: #16a34a; color: white; }
-.dialog-btn--ghost, .dialog-close { background: #e2e8f0; color: #0f172a; }
-.dialog-btn:disabled { opacity: 0.65; cursor: not-allowed; }
+.dialog-mask {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.32);
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  z-index: 50;
+}
+
+.dialog-card {
+  width: min(920px, 100%);
+  border-radius: 20px;
+  background: #fff;
+  padding: 24px;
+  box-shadow: 0 28px 80px rgba(15, 23, 42, 0.24);
+  display: grid;
+  gap: 20px;
+}
+
+.dialog-header, .dialog-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.dialog-eyebrow {
+  margin: 0 0 6px;
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #16a34a;
+  font-weight: 700;
+}
+
+.dialog-header h3 {
+  margin: 0;
+  font-size: 24px;
+}
+
+.dialog-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+.dialog-field {
+  display: grid;
+  gap: 8px;
+}
+
+.dialog-field--full {
+  grid-column: 1 / -1;
+}
+
+.dialog-field span {
+  font-size: 13px;
+  font-weight: 700;
+  color: #334155;
+}
+
+.dialog-field input, .dialog-field select, .dialog-field textarea {
+  width: 100%;
+  min-height: var(--system-control-height, 34px);
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 13px;
+  font-family: inherit;
+}
+
+.dialog-field textarea {
+  min-height: 86px;
+  resize: vertical;
+}
+
+.dialog-btn, .dialog-close {
+  border: none;
+  min-height: var(--system-control-height, 34px);
+  border-radius: 8px;
+  padding: 0 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.dialog-btn {
+  background: #16a34a;
+  color: white;
+}
+
+.dialog-btn--ghost, .dialog-close {
+  background: #e2e8f0;
+  color: #0f172a;
+}
+
+.dialog-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
 @media (max-width: 760px) {
-  .dialog-mask { padding: 12px; }
-  .dialog-card { max-height: calc(100vh - 24px); overflow: auto; }
+  .dialog-mask {
+    padding: 12px;
+  }
+
+  .dialog-card {
+    max-height: calc(100vh - 24px);
+    overflow: auto;
+  }
 }
 </style>

@@ -2,10 +2,10 @@ package com.hk.system.api.domain.dto;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.hk.common.core.web.domain.BaseDTO;
-import com.hk.system.api.domain.*;
-import java.util.Date;
 import lombok.Getter;
 import lombok.Setter;
+
+import java.util.Date;
 
 /**
  * SysOperLogDTO
@@ -34,8 +34,8 @@ public class SysOperLogDTO extends BaseDTO {
     private Integer businessType;
 
     /**
-    * 涓氬姟绫诲瀷鏁扮粍
-    */
+     * 涓氬姟绫诲瀷鏁扮粍
+     */
     private Integer[] businessTypes;
 
     private String method;

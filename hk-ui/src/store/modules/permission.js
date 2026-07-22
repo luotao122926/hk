@@ -1,10 +1,10 @@
 import auth from '@/plugins/auth'
-import router, { constantRoutes, dynamicRoutes } from '@/router'
-import { getRouters } from '@/hk-api/menu'
+import router, {constantRoutes, dynamicRoutes} from '@/router'
+import {getRouters} from '@/hk-api/menu'
 import Layout from '@/layout/index'
 import ParentView from '@/components/ParentView'
 import InnerLink from '@/layout/components/InnerLink'
-import { filterMenuRoutesByMicroApp } from '@/micro/runtime'
+import {filterMenuRoutesByMicroApp} from '@/micro/runtime'
 
 const permission = {
   state: {
@@ -30,7 +30,7 @@ const permission = {
     }
   },
   actions: {
-    GenerateRoutes({ commit }) {
+    GenerateRoutes({commit}) {
       return new Promise(resolve => {
         getRouters().then(res => {
           const sdata = JSON.parse(JSON.stringify(res.data))
@@ -38,7 +38,7 @@ const permission = {
           const sidebarRoutes = filterMenuRoutesByMicroApp(filterAsyncRouter(sdata))
           const rewriteRoutes = filterMenuRoutesByMicroApp(filterAsyncRouter(rdata, false, true))
           const asyncRoutes = filterDynamicRoutes(dynamicRoutes)
-          rewriteRoutes.push({ path: '*', redirect: '/404', hidden: true })
+          rewriteRoutes.push({path: '*', redirect: '/404', hidden: true})
           router.addRoutes(asyncRoutes)
           commit('SET_ROUTES', rewriteRoutes)
           commit('SET_SIDEBAR_ROUTERS', constantRoutes.concat(sidebarRoutes))

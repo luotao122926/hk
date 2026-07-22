@@ -9,12 +9,16 @@ license: Proprietary. LICENSE.txt has complete terms
 ## All Excel hk-files
 
 ### Professional Font
-- Use a consistent, professional font (e.g., Arial, Times New Roman) for all deliverables unless otherwise instructed by the user
+
+- Use a consistent, professional font (e.g., Arial, Times New Roman) for all deliverables unless otherwise instructed by
+  the user
 
 ### Zero Formula Errors
+
 - Every Excel model MUST be delivered with ZERO formula errors (#REF!, #DIV/0!, #VALUE!, #N/A, #NAME?)
 
 ### Preserve Existing Templates (when updating templates)
+
 - Study and EXACTLY match existing format, style, and conventions when modifying hk-files
 - Never impose standardized formatting on hk-files with established patterns
 - Existing template conventions ALWAYS override these guidelines
@@ -22,9 +26,11 @@ license: Proprietary. LICENSE.txt has complete terms
 ## Financial models
 
 ### Color Coding Standards
+
 Unless otherwise stated by the user or existing template
 
 #### Industry-Standard Color Conventions
+
 - **Blue text (RGB: 0,0,255)**: Hardcoded inputs, and numbers users will change for scenarios
 - **Black text (RGB: 0,0,0)**: ALL formulas and calculations
 - **Green text (RGB: 0,128,0)**: Links pulling from other worksheets within same workbook
@@ -34,6 +40,7 @@ Unless otherwise stated by the user or existing template
 ### Number Formatting Standards
 
 #### Required Format Rules
+
 - **Years**: Format as text strings (e.g., "2024" not "2,024")
 - **Currency**: Use $#,##0 format; ALWAYS specify units in headers ("Revenue ($mm)")
 - **Zeros**: Use number formatting to make all zeros "-", including percentages (e.g., "$#,##0;($#,##0);-")
@@ -44,11 +51,13 @@ Unless otherwise stated by the user or existing template
 ### Formula Construction Rules
 
 #### Assumptions Placement
+
 - Place ALL assumptions (growth rates, margins, multiples, etc.) in separate assumption cells
 - Use cell references instead of hardcoded values in formulas
 - Example: Use =B5*(1+$B$6) instead of =B5*1.05
 
 #### Formula Error Prevention
+
 - Verify all cell references are correct
 - Check for off-by-one errors in ranges
 - Ensure consistent formulas across all projection periods
@@ -56,27 +65,34 @@ Unless otherwise stated by the user or existing template
 - Verify no unintended circular references
 
 #### Documentation Requirements for Hardcodes
-- Comment or in cells beside (if end of table). Format: "Source: [System/Document], [Date], [Specific Reference], [URL if applicable]"
+
+- Comment or in cells beside (if end of table). Format: "
+  Source: [System/Document], [Date], [Specific Reference], [URL if applicable]"
 - Examples:
-  - "Source: Company 10-K, FY2024, Page 45, Revenue Note, [SEC EDGAR URL]"
-  - "Source: Company 10-Q, Q2 2025, Exhibit 99.1, [SEC EDGAR URL]"
-  - "Source: Bloomberg Terminal, 8/15/2025, AAPL US Equity"
-  - "Source: FactSet, 8/20/2025, Consensus Estimates Screen"
+    - "Source: Company 10-K, FY2024, Page 45, Revenue Note, [SEC EDGAR URL]"
+    - "Source: Company 10-Q, Q2 2025, Exhibit 99.1, [SEC EDGAR URL]"
+    - "Source: Bloomberg Terminal, 8/15/2025, AAPL US Equity"
+    - "Source: FactSet, 8/20/2025, Consensus Estimates Screen"
 
 # XLSX creation, editing, and analysis
 
 ## Overview
 
-A user may ask you to create, edit, or analyze the contents of an .xlsx hk-file. You have different tools and workflows available for different tasks.
+A user may ask you to create, edit, or analyze the contents of an .xlsx hk-file. You have different tools and workflows
+available for different tasks.
 
 ## Important Requirements
 
-**LibreOffice Required for Formula Recalculation**: You can assume LibreOffice is installed for recalculating formula values using the `scripts/recalc.py` script. The script automatically configures LibreOffice on first run, including in sandboxed environments where Unix sockets are restricted (handled by `scripts/office/soffice.py`)
+**LibreOffice Required for Formula Recalculation**: You can assume LibreOffice is installed for recalculating formula
+values using the `scripts/recalc.py` script. The script automatically configures LibreOffice on first run, including in
+sandboxed environments where Unix sockets are restricted (handled by `scripts/office/soffice.py`)
 
 ## Reading and analyzing data
 
 ### Data analysis with pandas
-For data analysis, hk-visualization, and basic operations, use **pandas** which provides powerful data manipulation capabilities:
+
+For data analysis, hk-visualization, and basic operations, use **pandas** which provides powerful data manipulation
+capabilities:
 
 ```python
 import pandas as pd
@@ -98,9 +114,11 @@ df.to_excel('output.xlsx', index=False)
 
 ## CRITICAL: Use Formulas, Not Hardcoded Values
 
-**Always use Excel formulas instead of calculating values in Python and hardcoding them.** This ensures the spreadsheet remains dynamic and updateable.
+**Always use Excel formulas instead of calculating values in Python and hardcoding them.** This ensures the spreadsheet
+remains dynamic and updateable.
 
 ### 鉂?WRONG - Hardcoding Calculated Values
+
 ```python
 # Bad: Calculating in Python and hardcoding result
 total = df['Sales'].sum()
@@ -116,6 +134,7 @@ sheet['D20'] = avg  # Hardcodes 42.5
 ```
 
 ### 鉁?CORRECT - Using Excel Formulas
+
 ```python
 # Good: Let Excel calculate the sum
 sheet['B10'] = '=SUM(B2:B9)'
@@ -127,9 +146,11 @@ sheet['C5'] = '=(C4-C2)/C2'
 sheet['D20'] = '=AVERAGE(D2:D19)'
 ```
 
-This applies to ALL calculations - totals, percentages, ratios, differences, etc. The spreadsheet should be able to recalculate when source data changes.
+This applies to ALL calculations - totals, percentages, ratios, differences, etc. The spreadsheet should be able to
+recalculate when source data changes.
 
 ## Common Workflow
+
 1. **Choose tool**: pandas for data, openpyxl for formulas/formatting
 2. **Create/Load**: Create new workbook or load existing hk-file
 3. **Modify**: Add/edit data, formulas, and formatting
@@ -138,15 +159,15 @@ This applies to ALL calculations - totals, percentages, ratios, differences, etc
    ```bash
    python scripts/recalc.py output.xlsx
    ```
-6. **Verify and fix any errors**: 
-   - The script returns JSON with error details
-   - If `status` is `errors_found`, check `error_summary` for specific error types and locations
-   - Fix the identified errors and recalculate again
-   - Common errors to fix:
-     - `#REF!`: Invalid cell references
-     - `#DIV/0!`: Division by zero
-     - `#VALUE!`: Wrong data type in formula
-     - `#NAME?`: Unrecognized formula name
+6. **Verify and fix any errors**:
+    - The script returns JSON with error details
+    - If `status` is `errors_found`, check `error_summary` for specific error types and locations
+    - Fix the identified errors and recalculate again
+    - Common errors to fix:
+        - `#REF!`: Invalid cell references
+        - `#DIV/0!`: Division by zero
+        - `#VALUE!`: Wrong data type in formula
+        - `#NAME?`: Unrecognized formula name
 
 ### Creating new Excel hk-files
 
@@ -206,18 +227,21 @@ wb.save('modified.xlsx')
 
 ## Recalculating formulas
 
-Excel hk-files created or modified by openpyxl contain formulas as strings but not calculated values. Use the provided `scripts/recalc.py` script to recalculate formulas:
+Excel hk-files created or modified by openpyxl contain formulas as strings but not calculated values. Use the provided
+`scripts/recalc.py` script to recalculate formulas:
 
 ```bash
 python scripts/recalc.py <excel_hk-file> [timeout_seconds]
 ```
 
 Example:
+
 ```bash
 python scripts/recalc.py output.xlsx 30
 ```
 
 The script:
+
 - Automatically sets up LibreOffice macro on first run
 - Recalculates all formulas in all sheets
 - Scans ALL cells for Excel errors (#REF!, #DIV/0!, etc.)
@@ -229,25 +253,30 @@ The script:
 Quick checks to ensure formulas work correctly:
 
 ### Essential Verification
+
 - [ ] **Test 2-3 sample references**: Verify they pull correct values before building full model
 - [ ] **Column mapping**: Confirm Excel columns match (e.g., column 64 = BL, not BK)
 - [ ] **Row offset**: Remember Excel rows are 1-indexed (DataFrame row 5 = Excel row 6)
 
 ### Common Pitfalls
+
 - [ ] **NaN handling**: Check for null values with `pd.notna()`
-- [ ] **Far-right columns**: FY data often in columns 50+ 
+- [ ] **Far-right columns**: FY data often in columns 50+
 - [ ] **Multiple matches**: Search all occurrences, not just first
 - [ ] **Division by zero**: Check denominators before using `/` in formulas (#DIV/0!)
 - [ ] **Wrong references**: Verify all cell references point to intended cells (#REF!)
 - [ ] **Cross-sheet references**: Use correct format (Sheet1!A1) for linking sheets
 
 ### Formula Testing Strategy
+
 - [ ] **Start small**: Test formulas on 2-3 cells before applying broadly
 - [ ] **Verify dependencies**: Check all cells referenced in formulas exist
 - [ ] **Test edge cases**: Include zero, negative, and very large values
 
 ### Interpreting scripts/recalc.py Output
+
 The script returns JSON with error details:
+
 ```json
 {
   "status": "success",           // or "errors_found"
@@ -265,10 +294,12 @@ The script returns JSON with error details:
 ## Best Practices
 
 ### Library Selection
+
 - **pandas**: Best for data analysis, bulk operations, and simple data export
 - **openpyxl**: Best for complex formatting, formulas, and Excel-specific features
 
 ### Working with openpyxl
+
 - Cell indices are 1-based (row=1, column=1 refers to cell A1)
 - Use `data_only=True` to read calculated values: `load_workbook('hk-file.xlsx', data_only=True)`
 - **Warning**: If opened with `data_only=True` and saved, formulas are replaced with values and permanently lost
@@ -276,17 +307,21 @@ The script returns JSON with error details:
 - Formulas are preserved but not evaluated - use scripts/recalc.py to update values
 
 ### Working with pandas
+
 - Specify data types to avoid inference issues: `pd.read_excel('hk-file.xlsx', dtype={'id': str})`
 - For large hk-files, read specific columns: `pd.read_excel('hk-file.xlsx', usecols=['A', 'C', 'E'])`
 - Handle dates properly: `pd.read_excel('hk-file.xlsx', parse_dates=['date_column'])`
 
 ## Code Style Guidelines
+
 **IMPORTANT**: When generating Python code for Excel operations:
+
 - Write minimal, concise Python code without unnecessary comments
 - Avoid verbose variable names and redundant operations
 - Avoid unnecessary print statements
 
 **For Excel hk-files themselves**:
+
 - Add comments to cells with complex formulas or important assumptions
 - Document data sources for hardcoded values
 - Include notes for key calculations and model sections

@@ -1,11 +1,11 @@
 package com.hk.common.core.xss;
 
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
-
+import com.hk.common.core.utils.StringUtils;
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
-import com.hk.common.core.utils.StringUtils;
+
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * 自定义xss校验注解实现
@@ -15,14 +15,6 @@ import com.hk.common.core.utils.StringUtils;
 public class XssValidator implements ConstraintValidator<Xss, String> {
     private static final String HTML_PATTERN = "<(\\S*?)[^>]*>.*?|<.*? />";
 
-    @Override
-    public boolean isValid(String value, ConstraintValidatorContext constraintValidatorContext) {
-        if (StringUtils.isBlank(value)) {
-            return true;
-        }
-        return !containsHtml(value);
-    }
-
     public static boolean containsHtml(String value) {
         StringBuilder sHtml = new StringBuilder();
         Pattern pattern = Pattern.compile(HTML_PATTERN);
@@ -31,5 +23,13 @@ public class XssValidator implements ConstraintValidator<Xss, String> {
             sHtml.append(matcher.group());
         }
         return pattern.matcher(sHtml).matches();
+    }
+
+    @Override
+    public boolean isValid(String value, ConstraintValidatorContext constraintValidatorContext) {
+        if (StringUtils.isBlank(value)) {
+            return true;
+        }
+        return !containsHtml(value);
     }
 }

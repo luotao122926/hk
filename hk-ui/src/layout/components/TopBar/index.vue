@@ -1,11 +1,11 @@
 <template>
-  <el-menu class="topbar-menu" :default-active="activeMenu" :active-text-color="theme" mode="horizontal">
-    <sidebar-item :key="route.path + index" v-for="(route, index) in topMenus" :item="route" :base-path="route.path"/>
+  <el-menu :active-text-color="theme" :default-active="activeMenu" class="topbar-menu" mode="horizontal">
+    <sidebar-item v-for="(route, index) in topMenus" :key="route.path + index" :base-path="route.path" :item="route"/>
 
-    <el-submenu index="more" class="el-submenu__hide-arrow" v-if="moreRoutes.length > 0">
+    <el-submenu v-if="moreRoutes.length > 0" class="el-submenu__hide-arrow" index="more">
       <template slot="title">更多菜单</template>
-      <sidebar-item :key="route.path + index" v-for="(route, index) in moreRoutes" :item="route"
-                    :base-path="route.path"/>
+      <sidebar-item v-for="(route, index) in moreRoutes" :key="route.path + index" :base-path="route.path"
+                    :item="route"/>
     </el-submenu>
   </el-menu>
 </template>

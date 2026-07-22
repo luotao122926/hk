@@ -54,7 +54,6 @@ stop_reason=$(echo "$response" | jq -r '.stop_reason')
 echo "$response" | jq -r '.content[] | select(.type == "text") | .text'
 ```
 
-
 ---
 
 ## Streaming (SSE)
@@ -159,7 +158,8 @@ curl https://hk-api.anthropic.com/v1/messages \
 
 ## Prompt Caching
 
-Put `cache_control` on the last block of the stable prefix. See `shared/prompt-caching.md` for placement patterns and the silent-invalidator audit checklist.
+Put `cache_control` on the last block of the stable prefix. See `shared/prompt-caching.md` for placement patterns and
+the silent-invalidator audit checklist.
 
 ```bash
 curl https://hk-api.anthropic.com/v1/messages \
@@ -176,13 +176,16 @@ curl https://hk-api.anthropic.com/v1/messages \
   }'
 ```
 
-For 1-hour TTL: `"cache_control": {"type": "ephemeral", "ttl": "1h"}`. Top-level `"cache_control"` on the request body auto-places on the last cacheable block. Verify hits via the response `usage.cache_creation_input_tokens` / `usage.cache_read_input_tokens` fields.
+For 1-hour TTL: `"cache_control": {"type": "ephemeral", "ttl": "1h"}`. Top-level `"cache_control"` on the request body
+auto-places on the last cacheable block. Verify hits via the response `usage.cache_creation_input_tokens` /
+`usage.cache_read_input_tokens` fields.
 
 ---
 
 ## Extended Thinking
 
-> **Fable 5, Opus 4.8, Opus 4.7, Opus 4.6, and Sonnet 4.6:** Use adaptive thinking. `budget_tokens` is removed on Fable 5, Opus 4.8, and 4.7 (400 if sent); deprecated on Opus 4.6 and Sonnet 4.6.
+> **Fable 5, Opus 4.8, Opus 4.7, Opus 4.6, and Sonnet 4.6:** Use adaptive thinking. `budget_tokens` is removed on Fable
+> 5, Opus 4.8, and 4.7 (400 if sent); deprecated on Opus 4.6 and Sonnet 4.6.
 > **Older models:** Use `"type": "enabled"` with `"budget_tokens": N` (must be < `max_tokens`, min 1024).
 
 ```bash
@@ -209,7 +212,11 @@ curl https://hk-api.anthropic.com/v1/messages \
 
 ## Refusal Fallbacks (Claude Fable 5) — opt in by default
 
-On `claude-fable-5`, safety classifiers may decline a request (HTTP 200 with `stop_reason: "refusal"`). Fallbacks are **opt-in**: without them the request simply stops. Include the `fallbacks` parameter and its beta header by default — on a policy decline the API re-runs the same request on the fallback model inside the same call. A decline before any output isn't billed (a mid-stream decline bills the streamed partial); the rescue bills at the fallback model's own rates.
+On `claude-fable-5`, safety classifiers may decline a request (HTTP 200 with `stop_reason: "refusal"`). Fallbacks are *
+*opt-in**: without them the request simply stops. Include the `fallbacks` parameter and its beta header by default — on
+a policy decline the API re-runs the same request on the fallback model inside the same call. A decline before any
+output isn't billed (a mid-stream decline bills the streamed partial); the rescue bills at the fallback model's own
+rates.
 
 ```bash
 response=$(curl -s https://hk-api.anthropic.com/v1/messages \
@@ -241,15 +248,17 @@ if [ "$(echo "$response" | jq -r '.stop_reason')" != "refusal" ] && \
 fi
 ```
 
-The header must be exactly `server-side-fallback-2026-06-01`. The parameter is rejected on the Batches API and unavailable on Amazon Bedrock, Vertex AI, and Microsoft Foundry. Full semantics (sticky routing, billing, streaming, echoing fallback turns back): `shared/model-migration.md` → Migrating to Claude Fable 5 → `refusal` stop reason.
+The header must be exactly `server-side-fallback-2026-06-01`. The parameter is rejected on the Batches API and
+unavailable on Amazon Bedrock, Vertex AI, and Microsoft Foundry. Full semantics (sticky routing, billing, streaming,
+echoing fallback turns back): `shared/model-migration.md` → Migrating to Claude Fable 5 → `refusal` stop reason.
 
 ---
 
 ## Required Headers
 
 | Header              | Value              | Description                |
-| ------------------- | ------------------ | -------------------------- |
+|---------------------|--------------------|----------------------------|
 | `Content-Type`      | `application/json` | Required                   |
-| `x-hk-api-key`         | Your API key       | Authentication             |
+| `x-hk-api-key`      | Your API key       | Authentication             |
 | `anthropic-version` | `2023-06-01`       | API version                |
 | `anthropic-beta`    | Beta feature IDs   | Required for beta features |

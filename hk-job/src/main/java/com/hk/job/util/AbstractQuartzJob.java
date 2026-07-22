@@ -1,11 +1,5 @@
 package com.hk.job.util;
 
-import java.util.Date;
-
-import org.quartz.Job;
-import org.quartz.JobExecutionContext;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import com.hk.common.core.constant.ScheduleConstants;
 import com.hk.common.core.utils.ExceptionUtil;
 import com.hk.common.core.utils.SpringUtils;
@@ -14,6 +8,12 @@ import com.hk.common.core.utils.bean.BeanUtils;
 import com.hk.job.domain.SysJob;
 import com.hk.job.domain.SysJobLog;
 import com.hk.job.service.ISysJobLogService;
+import org.quartz.Job;
+import org.quartz.JobExecutionContext;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.util.Date;
 
 /**
  * 抽象quartz调用

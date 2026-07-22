@@ -1,13 +1,13 @@
 package com.hk.system.api.factory;
 
+import com.hk.common.core.domain.R;
+import com.hk.system.api.RemoteFileService;
+import com.hk.system.api.domain.vo.SysFileVO;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.cloud.openfeign.FallbackFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.multipart.MultipartFile;
-import com.hk.common.core.domain.R;
-import com.hk.system.api.RemoteFileService;
-import com.hk.system.api.domain.vo.SysFileVO;
 
 /**
  * 文件服务降级处理

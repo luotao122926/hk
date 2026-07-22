@@ -22,8 +22,9 @@ import argparse
 import os
 import sys
 import time
-from pathlib import Path
 from datetime import datetime
+from pathlib import Path
+
 
 # Load environment variables
 def load_env():
@@ -44,6 +45,7 @@ def load_env():
                         if key not in os.environ:
                             os.environ[key] = value.strip('"\'')
 
+
 load_env()
 
 try:
@@ -53,7 +55,6 @@ except ImportError:
     print("Error: google-genai package not installed.")
     print("Install with: pip install google-genai")
     sys.exit(1)
-
 
 # ============ CONFIGURATION ============
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY")
@@ -250,13 +251,13 @@ def generate_batch(prompt, brand_name, count, output_dir, use_pro=False, brand_c
     model_label = "Pro" if use_pro else "Flash"
     ratio = aspect_ratio if aspect_ratio in ASPECT_RATIOS else DEFAULT_ASPECT_RATIO
 
-    print(f"\n{'='*60}")
+    print(f"\n{'=' * 60}")
     print(f"  BATCH LOGO GENERATION: {brand_name}")
     print(f"  Model: Nano Banana {model_label}")
     print(f"  Aspect Ratio: {ratio}")
     print(f"  Variants: {count}")
     print(f"  Output: {output_dir}")
-    print(f"{'='*60}\n")
+    print(f"{'=' * 60}\n")
 
     for i in range(min(count, len(batch_styles))):
         style_key, style_desc = batch_styles[i]
@@ -267,10 +268,10 @@ def generate_batch(prompt, brand_name, count, output_dir, use_pro=False, brand_c
             enhanced_prompt = f"{brand_context}, {enhanced_prompt}"
 
         # Generate filename
-        filename = f"{brand_name.lower().replace(' ', '_')}_{style_key}_{i+1:02d}.png"
+        filename = f"{brand_name.lower().replace(' ', '_')}_{style_key}_{i + 1:02d}.png"
         output_path = os.path.join(output_dir, filename)
 
-        print(f"[{i+1}/{count}] Generating {style_key} variant...")
+        print(f"[{i + 1}/{count}] Generating {style_key} variant...")
 
         result = generate_logo(
             prompt=enhanced_prompt,
@@ -292,9 +293,9 @@ def generate_batch(prompt, brand_name, count, output_dir, use_pro=False, brand_c
         if i < count - 1:
             time.sleep(2)
 
-    print(f"\n{'='*60}")
+    print(f"\n{'=' * 60}")
     print(f"  BATCH COMPLETE: {len(results)}/{count} logos generated")
-    print(f"{'='*60}\n")
+    print(f"{'=' * 60}\n")
 
     return results
 
@@ -309,7 +310,8 @@ def main():
     parser.add_argument("--output-dir", type=str, help="Output directory for batch generation")
     parser.add_argument("--batch", type=int, help="Number of logo variants to generate (batch mode)")
     parser.add_argument("--brand-context", type=str, help="Additional brand context for prompts")
-    parser.add_argument("--pro", action="store_true", help="Use Nano Banana Pro (gemini-3-pro-image-preview) for professional quality")
+    parser.add_argument("--pro", action="store_true",
+                        help="Use Nano Banana Pro (gemini-3-pro-image-preview) for professional quality")
     parser.add_argument("--aspect-ratio", "-r", choices=ASPECT_RATIOS, default=DEFAULT_ASPECT_RATIO,
                         help=f"Image aspect ratio (default: {DEFAULT_ASPECT_RATIO} for logos)")
     parser.add_argument("--list-styles", action="store_true", help="List available styles")

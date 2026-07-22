@@ -16,15 +16,15 @@ Examples:
 """
 
 import argparse
+import defusedxml.minidom
 import subprocess
 import sys
 import tempfile
 import zipfile
+from PIL import Image, ImageDraw, ImageFont
 from pathlib import Path
 
-import defusedxml.minidom
 from office.soffice import get_soffice_env
-from PIL import Image, ImageDraw, ImageFont
 
 THUMBNAIL_WIDTH = 300
 CONVERSION_DPI = 100
@@ -119,9 +119,9 @@ def get_slide_info(pptx_path: Path) -> list[dict]:
 
 
 def build_slide_list(
-    slide_info: list[dict],
-    visible_images: list[Path],
-    temp_dir: Path,
+        slide_info: list[dict],
+        visible_images: list[Path],
+        temp_dir: Path,
 ) -> list[tuple[Path, str]]:
     if visible_images:
         with Image.open(visible_images[0]) as img:
@@ -194,10 +194,10 @@ def convert_to_images(pptx_path: Path, temp_dir: Path) -> list[Path]:
 
 
 def create_grids(
-    slides: list[tuple[Path, str]],
-    cols: int,
-    width: int,
-    output_path: Path,
+        slides: list[tuple[Path, str]],
+        cols: int,
+        width: int,
+        output_path: Path,
 ) -> list[str]:
     max_per_grid = cols * (cols + 1)
     grid_files = []
@@ -223,9 +223,9 @@ def create_grids(
 
 
 def create_grid(
-    slides: list[tuple[Path, str]],
-    cols: int,
-    width: int,
+        slides: list[tuple[Path, str]],
+        cols: int,
+        width: int,
 ) -> Image.Image:
     font_size = int(width * FONT_SIZE_RATIO)
     label_padding = int(font_size * LABEL_PADDING_RATIO)
@@ -250,7 +250,7 @@ def create_grid(
         row, col = i // cols, i % cols
         x = col * width + (col + 1) * GRID_PADDING
         y_base = (
-            row * (height + font_size + label_padding * 2) + (row + 1) * GRID_PADDING
+                row * (height + font_size + label_padding * 2) + (row + 1) * GRID_PADDING
         )
 
         label = slide_name

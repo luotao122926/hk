@@ -1,16 +1,16 @@
 <template>
   <el-dialog :title="title" :visible.sync="visible" :width="width" append-to-body @close="handleClose">
-    <el-upload ref="uploadRef" :limit="1" accept=".xlsx, .xls" :headers="headers" :action="uploadUrl"
-               :disabled="isUploading" :on-progress="handleProgress" :on-success="handleSuccess" :auto-upload="false"
+    <el-upload ref="uploadRef" :action="uploadUrl" :auto-upload="false" :disabled="isUploading" :headers="headers"
+               :limit="1" :on-progress="handleProgress" :on-success="handleSuccess" accept=".xlsx, .xls"
                drag>
       <i class="el-icon-upload"></i>
       <div class="el-upload__text">将文件拖到此处，或<em>点击上传</em></div>
-      <div class="el-upload__tip text-center" slot="tip">
-        <div class="el-upload__tip" slot="tip">
+      <div slot="tip" class="el-upload__tip text-center">
+        <div slot="tip" class="el-upload__tip">
           <el-checkbox v-model="updateSupport"> {{ updateSupportLabel }}</el-checkbox>
         </div>
         <span>仅允许导入xls、xlsx格式文件。</span>
-        <el-link v-if="templateUrl" type="primary" :underline="false" style="font-size: 12px; vertical-align: baseline"
+        <el-link v-if="templateUrl" :underline="false" style="font-size: 12px; vertical-align: baseline" type="primary"
                  @click="handleDownloadTemplate">下载模板
         </el-link>
       </div>

@@ -57,5 +57,4 @@
     <select id="selectJobAll" resultMap="SysJobResult">
         <include refid="selectJobVo"/>
     </select>
-
 </mapper>

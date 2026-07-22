@@ -1,10 +1,10 @@
 package com.hk.common.core.web.domain;
 
-import java.util.HashMap;
-import java.util.Objects;
-
 import com.hk.common.core.constant.HttpStatus;
 import com.hk.common.core.utils.StringUtils;
+
+import java.util.HashMap;
+import java.util.Objects;
 
 /**
  * 操作消息提醒
@@ -12,8 +12,6 @@ import com.hk.common.core.utils.StringUtils;
  * @author hk
  */
 public class AjaxResult extends HashMap<String, Object> {
-    private static final long serialVersionUID = 1L;
-
     /**
      * 状态码
      */
@@ -28,6 +26,7 @@ public class AjaxResult extends HashMap<String, Object> {
      * 数据对象
      */
     public static final String DATA_TAG = "data";
+    private static final long serialVersionUID = 1L;
 
     /**
      * 初始化一个新创建的 AjaxResult 对象，使其表示一个空消息。

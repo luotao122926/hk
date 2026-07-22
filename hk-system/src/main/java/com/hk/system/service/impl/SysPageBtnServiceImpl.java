@@ -4,12 +4,14 @@ import com.hk.system.domain.SysPageBtn;
 import com.hk.system.mapper.SysPageBtnMapper;
 import com.hk.system.service.ISysPageBtnService;
 import jakarta.annotation.Resource;
-import java.util.List;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
 
 @Service
 public class SysPageBtnServiceImpl implements ISysPageBtnService {
-    @Resource private SysPageBtnMapper pageBtnMapper;
+    @Resource
+    private SysPageBtnMapper pageBtnMapper;
 
     @Override
     public List<SysPageBtn> selectPageBtnList(SysPageBtn query) {

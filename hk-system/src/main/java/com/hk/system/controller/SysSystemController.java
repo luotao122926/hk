@@ -1,18 +1,5 @@
 package com.hk.system.controller;
 
-import java.util.List;
-
-import jakarta.annotation.Resource;
-import jakarta.servlet.http.HttpServletResponse;
-import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
 import com.hk.common.core.utils.poi.ExcelUtil;
 import com.hk.common.core.web.controller.BaseController;
 import com.hk.common.core.web.domain.AjaxResult;
@@ -21,10 +8,16 @@ import com.hk.common.log.annotation.Log;
 import com.hk.common.log.enums.BusinessType;
 import com.hk.common.security.annotation.RequiresPermissions;
 import com.hk.common.security.utils.SecurityUtils;
-import com.hk.system.api.domain.SysSystem;
 import com.hk.system.api.convert.SysSystemConvert;
+import com.hk.system.api.domain.SysSystem;
 import com.hk.system.domain.vo.SysSystemResourceTree;
 import com.hk.system.service.ISysSystemService;
+import jakarta.annotation.Resource;
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 /**
  * 系统信息
@@ -34,8 +27,10 @@ import com.hk.system.service.ISysSystemService;
 @RestController
 @RequestMapping("/system")
 public class SysSystemController extends BaseController {
+
     @Resource
     private ISysSystemService systemService;
+
     @Resource
     private SysSystemConvert systemConvert;
 
@@ -44,7 +39,7 @@ public class SysSystemController extends BaseController {
     public TableDataInfo list(SysSystem system) {
         startPage();
         List<SysSystem> list = systemService.selectSystemList(system);
-        return getDataTable(list, systemConvert.toVo(list));
+        return getDataTable(list, systemConvert.toVoList(list));
     }
 
     @Log(title = "系统管理", businessType = BusinessType.EXPORT)
@@ -98,7 +93,7 @@ public class SysSystemController extends BaseController {
     @RequiresPermissions("system:system:query")
     @GetMapping("/optionselect")
     public AjaxResult optionselect() {
-        return success(systemConvert.toVo(systemService.selectSystemAll()));
+        return success(systemConvert.toVoList(systemService.selectSystemAll()));
     }
 
     @RequiresPermissions("system:system:query")

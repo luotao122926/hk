@@ -195,10 +195,12 @@ create table sys_menu
 -- ----------------------------
 -- 一级菜单
 insert into sys_menu
-values ('1', '系统管理', '0', '1', 'hk-system', null, '', '', 1, 0, 'M', '0', '0', '', 'hk-system', 'admin', sysdate(), '',
+values ('1', '系统管理', '0', '1', 'hk-system', null, '', '', 1, 0, 'M', '0', '0', '', 'hk-system', 'admin', sysdate(),
+        '',
         null, '系统管理目录');
 insert into sys_menu
-values ('2', '系统监控', '0', '2', 'hk-monitor', null, '', '', 1, 0, 'M', '0', '0', '', 'hk-monitor', 'admin', sysdate(), '',
+values ('2', '系统监控', '0', '2', 'hk-monitor', null, '', '', 1, 0, 'M', '0', '0', '', 'hk-monitor', 'admin',
+        sysdate(), '',
         null, '系统监控目录');
 insert into sys_menu
 values ('3', '系统工具', '0', '3', 'tool', null, '', '', 1, 0, 'M', '0', '0', '', 'tool', 'admin', sysdate(), '', null,
@@ -226,10 +228,12 @@ insert into sys_menu
 values ('105', '字典管理', '1', '6', 'dict', 'hk-system/dict/index', '', '', 1, 0, 'C', '0', '0', 'hk-system:dict:list',
         'dict', 'admin', sysdate(), '', null, '字典管理菜单');
 insert into sys_menu
-values ('106', '参数设置', '1', '7', 'config', 'hk-system/config/index', '', '', 1, 0, 'C', '0', '0', 'hk-system:config:list',
+values ('106', '参数设置', '1', '7', 'config', 'hk-system/config/index', '', '', 1, 0, 'C', '0', '0',
+        'hk-system:config:list',
         'edit', 'admin', sysdate(), '', null, '参数设置菜单');
 insert into sys_menu
-values ('107', '通知公告', '1', '8', 'notice', 'hk-system/notice/index', '', '', 1, 0, 'C', '0', '0', 'hk-system:notice:list',
+values ('107', '通知公告', '1', '8', 'notice', 'hk-system/notice/index', '', '', 1, 0, 'C', '0', '0',
+        'hk-system:notice:list',
         'message', 'admin', sysdate(), '', null, '通知公告菜单');
 insert into sys_menu
 values ('108', '日志管理', '1', '9', 'log', '', '', '', 1, 0, 'M', '0', '0', '', 'log', 'admin', sysdate(), '', null,
@@ -238,7 +242,8 @@ insert into sys_menu
 values ('109', '在线用户', '2', '1', 'online', 'hk-monitor/online/index', '', '', 1, 0, 'C', '0', '0',
         'hk-monitor:online:list', 'online', 'admin', sysdate(), '', null, '在线用户菜单');
 insert into sys_menu
-values ('110', '定时任务', '2', '2', 'hk-job', 'hk-monitor/hk-job/index', '', '', 1, 0, 'C', '0', '0', 'hk-monitor:hk-job:list', 'hk-job',
+values ('110', '定时任务', '2', '2', 'hk-job', 'hk-monitor/hk-job/index', '', '', 1, 0, 'C', '0', '0',
+        'hk-monitor:hk-job:list', 'hk-job',
         'admin', sysdate(), '', null, '定时任务菜单');
 insert into sys_menu
 values ('111', 'Sentinel控制台', '2', '3', 'http://localhost:8718', '', '', '', 0, 0, 'C', '0', '0',
@@ -267,7 +272,8 @@ insert into sys_menu
 values ('1000', '用户查询', '100', '1', '', '', '', '', 1, 0, 'F', '0', '0', 'hk-system:user:query', '#', 'admin',
         sysdate(), '', null, '');
 insert into sys_menu
-values ('1001', '用户新增', '100', '2', '', '', '', '', 1, 0, 'F', '0', '0', 'hk-system:user:add', '#', 'admin', sysdate(),
+values ('1001', '用户新增', '100', '2', '', '', '', '', 1, 0, 'F', '0', '0', 'hk-system:user:add', '#', 'admin',
+        sysdate(),
         '', null, '');
 insert into sys_menu
 values ('1002', '用户修改', '100', '3', '', '', '', '', 1, 0, 'F', '0', '0', 'hk-system:user:edit', '#', 'admin',
@@ -289,7 +295,8 @@ insert into sys_menu
 values ('1007', '角色查询', '101', '1', '', '', '', '', 1, 0, 'F', '0', '0', 'hk-system:role:query', '#', 'admin',
         sysdate(), '', null, '');
 insert into sys_menu
-values ('1008', '角色新增', '101', '2', '', '', '', '', 1, 0, 'F', '0', '0', 'hk-system:role:add', '#', 'admin', sysdate(),
+values ('1008', '角色新增', '101', '2', '', '', '', '', 1, 0, 'F', '0', '0', 'hk-system:role:add', '#', 'admin',
+        sysdate(),
         '', null, '');
 insert into sys_menu
 values ('1009', '角色修改', '101', '3', '', '', '', '', 1, 0, 'F', '0', '0', 'hk-system:role:edit', '#', 'admin',
@@ -305,7 +312,8 @@ insert into sys_menu
 values ('1012', '菜单查询', '102', '1', '', '', '', '', 1, 0, 'F', '0', '0', 'hk-system:menu:query', '#', 'admin',
         sysdate(), '', null, '');
 insert into sys_menu
-values ('1013', '菜单新增', '102', '2', '', '', '', '', 1, 0, 'F', '0', '0', 'hk-system:menu:add', '#', 'admin', sysdate(),
+values ('1013', '菜单新增', '102', '2', '', '', '', '', 1, 0, 'F', '0', '0', 'hk-system:menu:add', '#', 'admin',
+        sysdate(),
         '', null, '');
 insert into sys_menu
 values ('1014', '菜单修改', '102', '3', '', '', '', '', 1, 0, 'F', '0', '0', 'hk-system:menu:edit', '#', 'admin',
@@ -318,7 +326,8 @@ insert into sys_menu
 values ('1016', '部门查询', '103', '1', '', '', '', '', 1, 0, 'F', '0', '0', 'hk-system:dept:query', '#', 'admin',
         sysdate(), '', null, '');
 insert into sys_menu
-values ('1017', '部门新增', '103', '2', '', '', '', '', 1, 0, 'F', '0', '0', 'hk-system:dept:add', '#', 'admin', sysdate(),
+values ('1017', '部门新增', '103', '2', '', '', '', '', 1, 0, 'F', '0', '0', 'hk-system:dept:add', '#', 'admin',
+        sysdate(),
         '', null, '');
 insert into sys_menu
 values ('1018', '部门修改', '103', '3', '', '', '', '', 1, 0, 'F', '0', '0', 'hk-system:dept:edit', '#', 'admin',
@@ -331,7 +340,8 @@ insert into sys_menu
 values ('1020', '岗位查询', '104', '1', '', '', '', '', 1, 0, 'F', '0', '0', 'hk-system:post:query', '#', 'admin',
         sysdate(), '', null, '');
 insert into sys_menu
-values ('1021', '岗位新增', '104', '2', '', '', '', '', 1, 0, 'F', '0', '0', 'hk-system:post:add', '#', 'admin', sysdate(),
+values ('1021', '岗位新增', '104', '2', '', '', '', '', 1, 0, 'F', '0', '0', 'hk-system:post:add', '#', 'admin',
+        sysdate(),
         '', null, '');
 insert into sys_menu
 values ('1022', '岗位修改', '104', '3', '', '', '', '', 1, 0, 'F', '0', '0', 'hk-system:post:edit', '#', 'admin',
@@ -399,16 +409,20 @@ values ('1041', '日志导出', '500', '3', '#', '', '', '', 1, 0, 'F', '0', '0'
         sysdate(), '', null, '');
 -- 登录日志按钮
 insert into sys_menu
-values ('1042', '登录查询', '501', '1', '#', '', '', '', 1, 0, 'F', '0', '0', 'hk-system:logininfor:query', '#', 'admin',
+values ('1042', '登录查询', '501', '1', '#', '', '', '', 1, 0, 'F', '0', '0', 'hk-system:logininfor:query', '#',
+        'admin',
         sysdate(), '', null, '');
 insert into sys_menu
-values ('1043', '登录删除', '501', '2', '#', '', '', '', 1, 0, 'F', '0', '0', 'hk-system:logininfor:remove', '#', 'admin',
+values ('1043', '登录删除', '501', '2', '#', '', '', '', 1, 0, 'F', '0', '0', 'hk-system:logininfor:remove', '#',
+        'admin',
         sysdate(), '', null, '');
 insert into sys_menu
-values ('1044', '日志导出', '501', '3', '#', '', '', '', 1, 0, 'F', '0', '0', 'hk-system:logininfor:export', '#', 'admin',
+values ('1044', '日志导出', '501', '3', '#', '', '', '', 1, 0, 'F', '0', '0', 'hk-system:logininfor:export', '#',
+        'admin',
         sysdate(), '', null, '');
 insert into sys_menu
-values ('1045', '账户解锁', '501', '4', '#', '', '', '', 1, 0, 'F', '0', '0', 'hk-system:logininfor:unlock', '#', 'admin',
+values ('1045', '账户解锁', '501', '4', '#', '', '', '', 1, 0, 'F', '0', '0', 'hk-system:logininfor:unlock', '#',
+        'admin',
         sysdate(), '', null, '');
 -- 在线用户按钮
 insert into sys_menu
@@ -434,7 +448,8 @@ insert into sys_menu
 values ('1052', '任务删除', '110', '4', '#', '', '', '', 1, 0, 'F', '0', '0', 'hk-monitor:hk-job:remove', '#', 'admin',
         sysdate(), '', null, '');
 insert into sys_menu
-values ('1053', '状态修改', '110', '5', '#', '', '', '', 1, 0, 'F', '0', '0', 'hk-monitor:hk-job:changeStatus', '#', 'admin',
+values ('1053', '状态修改', '110', '5', '#', '', '', '', 1, 0, 'F', '0', '0', 'hk-monitor:hk-job:changeStatus', '#',
+        'admin',
         sysdate(), '', null, '');
 insert into sys_menu
 values ('1054', '任务导出', '110', '6', '#', '', '', '', 1, 0, 'F', '0', '0', 'hk-monitor:hk-job:export', '#', 'admin',
@@ -908,9 +923,9 @@ create table sys_logininfor
 drop table if exists sys_job;
 create table sys_job
 (
-    job_id             bigint(20)    not null auto_increment    comment '任务ID',
-    job_name           varchar(64)  default '' comment '任务名称',
-    job_group          varchar(64)  default 'DEFAULT' comment '任务组名',
+    job_id          bigint(20)    not null auto_increment    comment '任务ID',
+    job_name        varchar(64)  default '' comment '任务名称',
+    job_group       varchar(64)  default 'DEFAULT' comment '任务组名',
     invoke_target   varchar(500) not null comment '调用目标字符串',
     cron_expression varchar(255) default '' comment 'cron执行表达式',
     misfire_policy  varchar(20)  default '3' comment '计划执行错误策略（1立即执行 2执行一次 3放弃执行）',
@@ -941,11 +956,11 @@ values (3, '系统默认（多参）', 'DEFAULT', 'ryTask.ryMultipleParams(\'ry\
 drop table if exists sys_job_log;
 create table sys_job_log
 (
-    job_log_id        bigint(20)     not null auto_increment    comment '任务日志ID',
-    job_name          varchar(64)  not null comment '任务名称',
-    job_group         varchar(64)  not null comment '任务组名',
+    job_log_id     bigint(20)     not null auto_increment    comment '任务日志ID',
+    job_name       varchar(64)  not null comment '任务名称',
+    job_group      varchar(64)  not null comment '任务组名',
     invoke_target  varchar(500) not null comment '调用目标字符串',
-    job_message       varchar(500) comment '日志信息',
+    job_message    varchar(500) comment '日志信息',
     status         char(1)       default '0' comment '执行状态（0正常 1失败）',
     exception_info varchar(2000) default '' comment '异常信息',
     start_time     datetime comment '执行开始时间',

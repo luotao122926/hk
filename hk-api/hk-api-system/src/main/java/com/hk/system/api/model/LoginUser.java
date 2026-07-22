@@ -1,9 +1,9 @@
 package com.hk.system.api.model;
 
+import com.hk.system.api.domain.SysUser;
+
 import java.io.Serializable;
 import java.util.Set;
-
-import com.hk.system.api.domain.SysUser;
 
 /**
  * 用户信息

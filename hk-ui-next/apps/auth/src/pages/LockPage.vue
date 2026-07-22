@@ -1,13 +1,7 @@
-<script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
-import { useRouter } from 'vue-router'
-import {
-  getUnlockRedirectPath,
-  getUserProfile,
-  logout,
-  unlockScreen,
-  unlockScreenState
-} from '@hk/core'
+<script lang="ts" setup>
+import {computed, onBeforeUnmount, onMounted, ref} from 'vue'
+import {useRouter} from 'vue-router'
+import {getUnlockRedirectPath, getUserProfile, logout, unlockScreen, unlockScreenState} from '@hk/core'
 
 const router = useRouter()
 const profile = getUserProfile()
@@ -71,7 +65,7 @@ onBeforeUnmount(() => {
       <p class="lock-desc">系统已锁定，请输入登录密码继续进入工作区。</p>
 
       <div class="lock-input">
-        <input v-model="password" type="password" placeholder="请输入登录密码" @keyup.enter="handleUnlock" />
+        <input v-model="password" placeholder="请输入登录密码" type="password" @keyup.enter="handleUnlock"/>
         <button :disabled="loading" @click="handleUnlock">{{ loading ? '解锁中...' : '解锁' }}</button>
       </div>
 
@@ -88,9 +82,8 @@ onBeforeUnmount(() => {
   display: grid;
   place-items: center;
   padding: 24px;
-  background:
-    radial-gradient(circle at top, rgba(37, 99, 235, 0.25), transparent 30%),
-    linear-gradient(135deg, #0f172a 0%, #1e293b 45%, #0f766e 100%);
+  background: radial-gradient(circle at top, rgba(37, 99, 235, 0.25), transparent 30%),
+  linear-gradient(135deg, #0f172a 0%, #1e293b 45%, #0f766e 100%);
 }
 
 .lock-card {

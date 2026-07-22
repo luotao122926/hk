@@ -1,160 +1,160 @@
-import { request } from './request'
+import {request} from './request'
 
 export interface DictTypeListQuery {
-  pageNum?: number
-  pageSize?: number
-  dictName?: string
-  dictType?: string
-  status?: string
-  beginTime?: string
-  endTime?: string
+    pageNum?: number
+    pageSize?: number
+    dictName?: string
+    dictType?: string
+    status?: string
+    beginTime?: string
+    endTime?: string
 }
 
 export interface DictTypeRow {
-  dictId?: number | string
-  dictName: string
-  dictType: string
-  status?: string
-  remark?: string
-  createTime?: string
+    dictId?: number | string
+    dictName: string
+    dictType: string
+    status?: string
+    remark?: string
+    createTime?: string
 }
 
 export interface DictTypeListResponse {
-  total: number
-  rows: DictTypeRow[]
+    total: number
+    rows: DictTypeRow[]
 }
 
 export interface DictTypeFormResponse {
-  data?: DictTypeRow
+    data?: DictTypeRow
 }
 
 export interface DictDataListQuery {
-  pageNum?: number
-  pageSize?: number
-  dictType?: string
-  dictLabel?: string
-  status?: string
+    pageNum?: number
+    pageSize?: number
+    dictType?: string
+    dictLabel?: string
+    status?: string
 }
 
 export interface DictDataRow {
-  dictCode?: number | string
-  dictSort?: number
-  dictLabel: string
-  dictValue: string
-  dictType?: string
-  cssClass?: string
-  listClass?: string
-  isDefault?: string
-  status?: string
-  remark?: string
-  createTime?: string
+    dictCode?: number | string
+    dictSort?: number
+    dictLabel: string
+    dictValue: string
+    dictType?: string
+    cssClass?: string
+    listClass?: string
+    isDefault?: string
+    status?: string
+    remark?: string
+    createTime?: string
 }
 
 export interface DictDataListResponse {
-  total: number
-  rows: DictDataRow[]
+    total: number
+    rows: DictDataRow[]
 }
 
 export interface DictDataFormResponse {
-  data?: DictDataRow
+    data?: DictDataRow
 }
 
 function toQueryString(query: object) {
-  const params = new URLSearchParams()
-  Object.entries(query).forEach(([key, value]) => {
-    if (value !== undefined && value !== null && value !== '') {
-      params.set(key, String(value))
-    }
-  })
-  return params.toString()
+    const params = new URLSearchParams()
+    Object.entries(query).forEach(([key, value]) => {
+        if (value !== undefined && value !== null && value !== '') {
+            params.set(key, String(value))
+        }
+    })
+    return params.toString()
 }
 
 export function listDictTypes(query: DictTypeListQuery) {
-  const queryString = toQueryString(query)
-  return request<DictTypeListResponse>({
-    path: `/system/dict/type/list${queryString ? `?${queryString}` : ''}`,
-    method: 'GET'
-  })
+    const queryString = toQueryString(query)
+    return request<DictTypeListResponse>({
+        path: `/system/dict/type/list${queryString ? `?${queryString}` : ''}`,
+        method: 'GET'
+    })
 }
 
 export function getDictType(dictId: string | number) {
-  return request<DictTypeFormResponse>({
-    path: `/system/dict/type/${dictId}`,
-    method: 'GET'
-  })
+    return request<DictTypeFormResponse>({
+        path: `/system/dict/type/${dictId}`,
+        method: 'GET'
+    })
 }
 
 export function createDictType(payload: DictTypeRow) {
-  return request<unknown>({
-    path: '/system/dict/type',
-    method: 'POST',
-    body: JSON.stringify(payload)
-  })
+    return request<unknown>({
+        path: '/system/dict/type',
+        method: 'POST',
+        body: JSON.stringify(payload)
+    })
 }
 
 export function updateDictType(payload: DictTypeRow) {
-  return request<unknown>({
-    path: '/system/dict/type',
-    method: 'PUT',
-    body: JSON.stringify(payload)
-  })
+    return request<unknown>({
+        path: '/system/dict/type',
+        method: 'PUT',
+        body: JSON.stringify(payload)
+    })
 }
 
 export function deleteDictType(dictId: string | number) {
-  return request<unknown>({
-    path: `/system/dict/type/${dictId}`,
-    method: 'DELETE'
-  })
+    return request<unknown>({
+        path: `/system/dict/type/${dictId}`,
+        method: 'DELETE'
+    })
 }
 
 export function refreshDictCache() {
-  return request<unknown>({
-    path: '/system/dict/type/refreshCache',
-    method: 'DELETE'
-  })
+    return request<unknown>({
+        path: '/system/dict/type/refreshCache',
+        method: 'DELETE'
+    })
 }
 
 export function listDictTypeOptions() {
-  return request<{ data: DictTypeRow[] }>({
-    path: '/system/dict/type/optionselect',
-    method: 'GET'
-  })
+    return request<{ data: DictTypeRow[] }>({
+        path: '/system/dict/type/optionselect',
+        method: 'GET'
+    })
 }
 
 export function listDictData(query: DictDataListQuery) {
-  const queryString = toQueryString(query)
-  return request<DictDataListResponse>({
-    path: `/system/dict/data/list${queryString ? `?${queryString}` : ''}`,
-    method: 'GET'
-  })
+    const queryString = toQueryString(query)
+    return request<DictDataListResponse>({
+        path: `/system/dict/data/list${queryString ? `?${queryString}` : ''}`,
+        method: 'GET'
+    })
 }
 
 export function getDictData(dictCode: string | number) {
-  return request<DictDataFormResponse>({
-    path: `/system/dict/data/${dictCode}`,
-    method: 'GET'
-  })
+    return request<DictDataFormResponse>({
+        path: `/system/dict/data/${dictCode}`,
+        method: 'GET'
+    })
 }
 
 export function createDictData(payload: DictDataRow) {
-  return request<unknown>({
-    path: '/system/dict/data',
-    method: 'POST',
-    body: JSON.stringify(payload)
-  })
+    return request<unknown>({
+        path: '/system/dict/data',
+        method: 'POST',
+        body: JSON.stringify(payload)
+    })
 }
 
 export function updateDictData(payload: DictDataRow) {
-  return request<unknown>({
-    path: '/system/dict/data',
-    method: 'PUT',
-    body: JSON.stringify(payload)
-  })
+    return request<unknown>({
+        path: '/system/dict/data',
+        method: 'PUT',
+        body: JSON.stringify(payload)
+    })
 }
 
 export function deleteDictData(dictCode: string | number) {
-  return request<unknown>({
-    path: `/system/dict/data/${dictCode}`,
-    method: 'DELETE'
-  })
+    return request<unknown>({
+        path: `/system/dict/data/${dictCode}`,
+        method: 'DELETE'
+    })
 }

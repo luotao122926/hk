@@ -1,201 +1,201 @@
 :root {
-  --system-control-height: 34px;
-  --system-control-radius: 10px;
-  --system-control-font-size: 13px;
-  --system-control-padding-inline: 12px;
+    --system-control-height: 34px;
+    --system-control-radius: 10px;
+    --system-control-font-size: 13px;
+    --system-control-padding-inline: 12px;
 }
 
 .system-main button,
 .system-main a[class*="-btn"] {
-  box-sizing: border-box;
-  width: auto !important;
-  min-width: max-content;
-  min-height: var(--system-control-height) !important;
-  height: var(--system-control-height) !important;
-  padding: 0 var(--system-control-padding-inline) !important;
-  border-radius: var(--system-control-radius) !important;
-  font-family: inherit;
-  font-size: var(--system-control-font-size) !important;
-  line-height: 1;
-  letter-spacing: 0;
-  white-space: nowrap;
+    box-sizing: border-box;
+    width: auto !important;
+    min-width: max-content;
+    min-height: var(--system-control-height) !important;
+    height: var(--system-control-height) !important;
+    padding: 0 var(--system-control-padding-inline) !important;
+    border-radius: var(--system-control-radius) !important;
+    font-family: inherit;
+    font-size: var(--system-control-font-size) !important;
+    line-height: 1;
+    letter-spacing: 0;
+    white-space: nowrap;
 }
 
 .system-main button:focus-visible,
 .system-main a[class*="-btn"]:focus-visible,
 .system-main input:focus-visible,
 .system-main select:focus-visible {
-  outline: 2px solid #2563eb;
-  outline-offset: 2px;
+    outline: 2px solid #2563eb;
+    outline-offset: 2px;
 }
 
 .system-content :is([class$="-toolbar"], .filters) {
-  display: flex !important;
-  flex-wrap: wrap;
-  align-items: flex-end !important;
-  gap: 12px !important;
+    display: flex !important;
+    flex-wrap: wrap;
+    align-items: flex-end !important;
+    gap: 12px !important;
 }
 
 .system-content :is([class$="-toolbar"], .filters) > :is([class$="-field"], .filters-field) {
-  flex: 0 1 180px;
-  min-width: 150px !important;
-  max-width: 180px;
+    flex: 0 1 180px;
+    min-width: 150px !important;
+    max-width: 180px;
 }
 
 .system-content :is([class$="-toolbar"], .filters) > .system-date-range-field {
-  flex-basis: 356px;
-  min-width: 300px !important;
-  max-width: 420px;
+    flex-basis: 356px;
+    min-width: 300px !important;
+    max-width: 420px;
 }
 
 .system-content :is([class$="-toolbar"], .filters) > :is([class$="-actions"], .filters-actions) {
-  display: flex !important;
-  flex: 1 0 auto;
-  align-items: center !important;
-  justify-content: flex-end;
-  align-self: flex-end;
-  gap: 8px !important;
-  margin-left: auto;
-  flex-wrap: wrap;
+    display: flex !important;
+    flex: 1 0 auto;
+    align-items: center !important;
+    justify-content: flex-end;
+    align-self: flex-end;
+    gap: 8px !important;
+    margin-left: auto;
+    flex-wrap: wrap;
 }
 
 .system-content :is([class$="-field"], .filters-field) > span {
-  font-size: 12px !important;
+    font-size: 12px !important;
 }
 
 .system-content :is([class$="-field"], .filters-field) input,
 .system-content :is([class$="-field"], .filters-field) select {
-  min-height: var(--system-control-height) !important;
-  height: var(--system-control-height) !important;
-  padding: 6px 10px !important;
-  border-radius: var(--system-control-radius) !important;
-  font-family: inherit;
-  font-size: var(--system-control-font-size) !important;
-  font-weight: 400;
-  letter-spacing: 0;
+    min-height: var(--system-control-height) !important;
+    height: var(--system-control-height) !important;
+    padding: 6px 10px !important;
+    border-radius: var(--system-control-radius) !important;
+    font-family: inherit;
+    font-size: var(--system-control-font-size) !important;
+    font-weight: 400;
+    letter-spacing: 0;
 }
 
 .system-content input[type="date"],
 .system-content input[type="datetime-local"] {
-  color: #64748b;
-  color-scheme: light;
+    color: #64748b;
+    color-scheme: light;
 }
 
 .system-content input[type="date"].has-value,
 .system-content input[type="datetime-local"].has-value {
-  color: #0f172a;
+    color: #0f172a;
 }
 
 .system-content .hk-shell > section:last-child > :first-child:has(.system-pagination) {
-  min-height: 100%;
-  display: flex !important;
-  flex-direction: column;
-  gap: 20px;
+    min-height: 100%;
+    display: flex !important;
+    flex-direction: column;
+    gap: 20px;
 }
 
 .system-content .hk-panel:has(> .system-pagination) {
-  flex: 1 0 auto;
-  min-height: 360px;
-  display: flex;
-  flex-direction: column;
+    flex: 1 0 auto;
+    min-height: 360px;
+    display: flex;
+    flex-direction: column;
 }
 
 .system-content :is([class$="-table-wrap"], .table-wrap) {
-  width: 100%;
-  overflow: visible !important;
+    width: 100%;
+    overflow: visible !important;
 }
 
 .system-content table {
-  width: 100%;
-  table-layout: fixed;
+    width: 100%;
+    table-layout: fixed;
 }
 
 .system-content th,
 .system-content td {
-  min-width: 0;
-  overflow-wrap: anywhere;
-  word-break: break-word;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    word-break: break-word;
 }
 
 .system-content th:last-child,
 .system-content td:last-child {
-  width: 220px;
-  white-space: nowrap;
-  overflow-wrap: normal;
-  word-break: normal;
+    width: 220px;
+    white-space: nowrap;
+    overflow-wrap: normal;
+    word-break: normal;
 }
 
 .system-content .system-table-cell--truncated {
-  cursor: help;
+    cursor: help;
 }
 
 .system-table-tooltip {
-  position: fixed;
-  z-index: 1000;
-  width: 520px;
-  height: 320px;
-  max-width: calc(100vw - 16px);
-  max-height: calc(100vh - 16px);
-  padding: 12px 14px;
-  overflow: auto;
-  border: 1px solid rgba(148, 163, 184, 0.32);
-  border-radius: 6px;
-  background: #ffffff;
-  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
-  color: #0f172a;
-  font-size: 13px;
-  font-weight: 400;
-  line-height: 1.6;
-  opacity: 0;
-  overflow-wrap: anywhere;
-  pointer-events: auto;
-  text-align: left;
-  transition: opacity 0.15s ease;
-  user-select: text;
-  visibility: hidden;
-  white-space: pre-wrap;
+    position: fixed;
+    z-index: 1000;
+    width: 520px;
+    height: 320px;
+    max-width: calc(100vw - 16px);
+    max-height: calc(100vh - 16px);
+    padding: 12px 14px;
+    overflow: auto;
+    border: 1px solid rgba(148, 163, 184, 0.32);
+    border-radius: 6px;
+    background: #ffffff;
+    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
+    color: #0f172a;
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.6;
+    opacity: 0;
+    overflow-wrap: anywhere;
+    pointer-events: auto;
+    text-align: left;
+    transition: opacity 0.15s ease;
+    user-select: text;
+    visibility: hidden;
+    white-space: pre-wrap;
 }
 
 .system-table-tooltip.is-visible {
-  opacity: 1;
+    opacity: 1;
 }
 
 .system-content :is([class$="-row-actions"], .row-actions) {
-  display: flex !important;
-  align-items: center;
-  gap: 8px !important;
-  flex-wrap: nowrap !important;
-  white-space: nowrap;
+    display: flex !important;
+    align-items: center;
+    gap: 8px !important;
+    flex-wrap: nowrap !important;
+    white-space: nowrap;
 }
 
 .system-content .system-pagination {
-  margin-top: auto;
+    margin-top: auto;
 }
 
 @media (max-width: 760px) {
-  .system-content :is([class$="-toolbar"], .filters) > :is([class$="-field"], .filters-field),
-  .system-content :is([class$="-toolbar"], .filters) > .system-date-range-field {
-    flex: 1 1 100%;
-    max-width: none;
-  }
+    .system-content :is([class$="-toolbar"], .filters) > :is([class$="-field"], .filters-field),
+    .system-content :is([class$="-toolbar"], .filters) > .system-date-range-field {
+        flex: 1 1 100%;
+        max-width: none;
+    }
 
-  .system-content :is([class$="-toolbar"], .filters) > :is([class$="-actions"], .filters-actions) {
-    flex-basis: 100%;
-    justify-content: flex-end;
-  }
+    .system-content :is([class$="-toolbar"], .filters) > :is([class$="-actions"], .filters-actions) {
+        flex-basis: 100%;
+        justify-content: flex-end;
+    }
 
-  .system-content .hk-panel:has(> .system-pagination) {
-    min-height: 440px;
-  }
+    .system-content .hk-panel:has(> .system-pagination) {
+        min-height: 440px;
+    }
 
-  .system-content th,
-  .system-content td {
-    padding-inline: 6px !important;
-    font-size: 12px !important;
-  }
+    .system-content th,
+    .system-content td {
+        padding-inline: 6px !important;
+        font-size: 12px !important;
+    }
 
-  .system-content th:last-child,
-  .system-content td:last-child {
-    width: 180px;
-  }
+    .system-content th:last-child,
+    .system-content td:last-child {
+        width: 180px;
+    }
 }

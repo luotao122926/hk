@@ -17,10 +17,10 @@ create table QRTZ_JOB_DETAILS
     job_group         varchar(200) not null comment '任务组名',
     description       varchar(250) null comment '相关介绍',
     job_class_name    varchar(250) not null comment '执行任务类名称',
-    is_durable        varchar(1) not null comment '是否持久化',
-    is_nonconcurrent  varchar(1) not null comment '是否并发',
-    is_update_data    varchar(1) not null comment '是否更新数据',
-    requests_recovery varchar(1) not null comment '是否接受恢复执行',
+    is_durable        varchar(1)   not null comment '是否持久化',
+    is_nonconcurrent  varchar(1)   not null comment '是否并发',
+    is_update_data    varchar(1)   not null comment '是否更新数据',
+    requests_recovery varchar(1)   not null comment '是否接受恢复执行',
     job_data          blob null comment '存放持久化 job 对象',
     primary key (sched_name, job_name, job_group)
 ) engine=innodb comment = '任务详情信息表';
@@ -36,8 +36,8 @@ create table QRTZ_TRIGGERS
     next_fire_time bigint(13) null comment '下次触发时间',
     prev_fire_time bigint(13) null comment '上次触发时间',
     priority       integer null comment '优先级',
-    trigger_state  varchar(16) not null comment '触发器状态',
-    trigger_type   varchar(8) not null comment '触发器类型',
+    trigger_state  varchar(16)  not null comment '触发器状态',
+    trigger_type   varchar(8)   not null comment '触发器类型',
     start_time     bigint(13) not null comment '开始时间',
     end_time       bigint(13) null comment '结束时间',
     calendar_name  varchar(200) null comment '日历名称',
@@ -84,7 +84,7 @@ create table QRTZ_CALENDARS
 (
     sched_name    varchar(120) not null comment '调度名称',
     calendar_name varchar(200) not null comment '日历名称',
-    calendar      blob not null comment '存放持久化 Calendar 对象',
+    calendar      blob         not null comment '存放持久化 Calendar 对象',
     primary key (sched_name, calendar_name)
 ) engine=innodb comment = '日历信息表';
 
@@ -98,14 +98,14 @@ create table QRTZ_PAUSED_TRIGGER_GRPS
 create table QRTZ_FIRED_TRIGGERS
 (
     sched_name        varchar(120) not null comment '调度名称',
-    entry_id          varchar(95) not null comment '调度器实例 ID',
+    entry_id          varchar(95)  not null comment '调度器实例 ID',
     trigger_name      varchar(200) not null comment '触发器名称',
     trigger_group     varchar(200) not null comment '触发器组名',
     instance_name     varchar(200) not null comment '调度器实例名',
     fired_time        bigint(13) not null comment '触发时间',
     sched_time        bigint(13) not null comment '计划时间',
-    priority          integer not null comment '优先级',
-    state             varchar(16) not null comment '状态',
+    priority          integer      not null comment '优先级',
+    state             varchar(16)  not null comment '状态',
     job_name          varchar(200) null comment '任务名称',
     job_group         varchar(200) null comment '任务组名',
     is_nonconcurrent  varchar(1) null comment '是否并发',
@@ -125,7 +125,7 @@ create table QRTZ_SCHEDULER_STATE
 create table QRTZ_LOCKS
 (
     sched_name varchar(120) not null comment '调度名称',
-    lock_name  varchar(40) not null comment '锁名称',
+    lock_name  varchar(40)  not null comment '锁名称',
     primary key (sched_name, lock_name)
 ) engine=innodb comment = '锁信息表';
 

@@ -3,28 +3,30 @@
     <el-upload
       v-if="!disabled"
       ref="hkFileUpload"
-      multiple
-      class="upload-hk-file-uploader"
       :action="uploadFileUrl"
       :before-upload="handleBeforeUpload"
-      :file-list="hkFileList"
       :data="data"
+      :file-list="hkFileList"
+      :headers="headers"
       :limit="limit"
       :on-error="handleUploadError"
       :on-exceed="handleExceed"
       :on-success="handleUploadSuccess"
       :show-file-list="false"
-      :headers="headers"
+      class="upload-hk-file-uploader"
+      multiple
     >
       <el-button size="mini" type="primary">选择文件</el-button>
       <div v-if="showTip" slot="tip" class="el-upload__tip">
-        请上�?        <template v-if="hkFileSize">
-          大小不超�?<b style="color: #f56c6c">{{ hkFileSize }}MB</b>
+        请上�?
+        <template v-if="hkFileSize">
+          大小不超�?<b style="color: #f56c6c">{{ hkFileSize }}MB</b>
         </template>
         <template v-if="hkFileType">
-          格式�?<b style="color: #f56c6c">{{ hkFileType.join('/') }}</b>
+          格式�?<b style="color: #f56c6c">{{ hkFileType.join('/') }}</b>
         </template>
-        的文�?      </div>
+        的文�?
+      </div>
     </el-upload>
 
     <transition-group
@@ -57,7 +59,7 @@
 </template>
 
 <script>
-import { getToken } from '@/utils/auth'
+import {getToken} from '@/utils/auth'
 import Sortable from 'sortablejs'
 
 export default {
@@ -122,7 +124,7 @@ export default {
           this.hkFileList = list.map(item => {
             let nextItem = item
             if (typeof nextItem === 'string') {
-              nextItem = { name: nextItem, url: nextItem }
+              nextItem = {name: nextItem, url: nextItem}
             }
             nextItem.uid = nextItem.uid || new Date().getTime() + temp++
             return nextItem
@@ -157,7 +159,7 @@ export default {
         const fileExt = fileNameParts[fileNameParts.length - 1]
         const isTypeOk = this.hkFileType.indexOf(fileExt) >= 0
         if (!isTypeOk) {
-          this.$modal.msgError(`文件格式不正确，请上�?{this.hkFileType.join('/')}格式文件!`)
+          this.$modal.msgError(`文件格式不正确，请上�?{this.hkFileType.join('/')}格式文件!`)
           return false
         }
       }
@@ -172,12 +174,12 @@ export default {
           return false
         }
       }
-      this.$modal.loading('正在上传文件，请稍�?..')
+      this.$modal.loading('正在上传文件，请稍�?..')
       this.number++
       return true
     },
     handleExceed() {
-      this.$modal.msgError(`上传文件数量不能超过 ${this.limit} �?`)
+      this.$modal.msgError(`上传文件数量不能超过 ${this.limit} �?`)
     },
     handleUploadError() {
       this.$modal.msgError('上传文件失败，请重试')
@@ -185,7 +187,7 @@ export default {
     },
     handleUploadSuccess(res, file) {
       if (res.code === 200) {
-        this.uploadList.push({ name: res.data.url, url: res.data.url })
+        this.uploadList.push({name: res.data.url, url: res.data.url})
         this.uploadedSuccessfully()
       } else {
         this.number--
@@ -225,7 +227,7 @@ export default {
 }
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 .hk-file-upload-darg {
   opacity: 0.5;
   background: #c8ebfb;

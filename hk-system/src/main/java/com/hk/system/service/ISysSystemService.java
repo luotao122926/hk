@@ -1,9 +1,9 @@
 package com.hk.system.service;
 
-import java.util.List;
-
 import com.hk.system.api.domain.SysSystem;
 import com.hk.system.domain.vo.SysSystemResourceTree;
+
+import java.util.List;
 
 /**
  * 系统管理 服务层

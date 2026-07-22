@@ -8,9 +8,9 @@ NO hardcoded colors, fonts, or spacing allowed
 
 import argparse
 import json
+from datetime import datetime
 from html import escape
 from pathlib import Path
-from datetime import datetime
 
 
 def _e(value, default=''):
@@ -27,6 +27,7 @@ def _safe_url(url, default='#'):
     if url and str(url).strip().lower().startswith(('http://', 'https://', '#', '/')):
         return escape(str(url), quote=True)
     return default
+
 
 # Paths
 SCRIPT_DIR = Path(__file__).parent
@@ -757,7 +758,8 @@ def main():
 
         html = generate_deck(data.get('slides', []), data.get('title', 'Presentation'))
 
-        output_path = Path(args.output) if args.output else OUTPUT_DIR / f"deck-{datetime.now().strftime('%y%m%d-%H%M')}.html"
+        output_path = Path(
+            args.output) if args.output else OUTPUT_DIR / f"deck-{datetime.now().strftime('%y%m%d-%H%M')}.html"
         output_path.parent.mkdir(parents=True, exist_ok=True)
         output_path.write_text(html, encoding='utf-8')
         print(f"Deck generated: {output_path}")

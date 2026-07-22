@@ -5,7 +5,8 @@ description: Standardize and implement Vue 3 system-management pages in hk-ui-ne
 
 # HK System UI
 
-Build system-management pages that match the existing HK admin console and remain consistent across repeated CRUD workflows.
+Build system-management pages that match the existing HK admin console and remain consistent across repeated CRUD
+workflows.
 
 ## Inspect Before Editing
 
@@ -23,13 +24,16 @@ Keep route pages as composition surfaces using `<script setup lang="ts">`.
 2. Put filters and page-level commands in the first `.hk-panel`.
 3. Name the filter container with a `*-toolbar` class or use `.filters`.
 4. Make each filter a direct child ending in `*-field`.
-5. Put page-level commands in one direct child ending in `*-actions`; show CRUD commands directly and place auxiliary commands in `SystemMoreActions`.
+5. Put page-level commands in one direct child ending in `*-actions`; show CRUD commands directly and place auxiliary
+   commands in `SystemMoreActions`.
 6. Render the result summary, error, table or tree, empty state, and `SystemPagination` in the next `.hk-panel`.
 7. Keep pagination as the final child of the result panel so shared flex styles pin it to the panel bottom.
-8. Keep row commands inside a `*-row-actions` container in the final table column and never allow them to wrap onto a second line.
+8. Keep row commands inside a `*-row-actions` container in the final table column and never allow them to wrap onto a
+   second line.
 9. Do not add a workbench return button or a decorative account/brand box in the page header.
 
-The shared stylesheet right-aligns the direct toolbar action group while keeping filters and actions on the same flex row when space allows. On narrow screens, let the action group wrap as one right-aligned row.
+The shared stylesheet right-aligns the direct toolbar action group while keeping filters and actions on the same flex
+row when space allows. On narrow screens, let the action group wrap as one right-aligned row.
 
 ## Follow The Development Logic
 
@@ -43,18 +47,30 @@ The shared stylesheet right-aligns the direct toolbar action group while keeping
 - Confirm destructive operations before calling the API.
 - Use `SystemPagination` for paged backend lists.
 - Render `SystemPagination` even when the total is zero, with the summary on the left and page controls on the right.
-- When department or menu APIs return a complete tree without a total, flatten the filtered tree in the composable, derive `total`, and expose a page slice from `query.pageNum` and `query.pageSize`.
+- When department or menu APIs return a complete tree without a total, flatten the filtered tree in the composable,
+  derive `total`, and expose a page slice from `query.pageNum` and `query.pageSize`.
 - Reset tree-list `pageNum` to `1` for a new query and clamp it after mutations remove the last row on a page.
 - Always provide loading, error, populated, and empty result states.
 
 ## Apply System Resource Binding Rules
 
-- Treat `sys_page.menu_id` as the direct menu-page relationship. Page create and edit dialogs must only write `sys_page` fields and set `menuId`; do not show or submit page button or page column selector fields from the page dialog.
-- Treat `sys_btn.page_id` as the direct page-button relationship. Button create and edit dialogs must select a page from a dropdown and submit `pageId`; do not show or submit a button permission character field.
-- Treat `sys_column.page_id` as the direct page-column relationship. Column create and edit dialogs must select a page from a dropdown and submit `pageId`.
-- `sys_btn.perms` is removed from the active model. Do not add `perms` filters, table columns, form fields, API types, mapper columns, or permission queries for buttons.
-- Keep legacy relation tables such as `sys_menu_page`, `sys_page_btn`, and `sys_page_column` out of active page, button, column, route, and permission CRUD flows unless a task explicitly asks to maintain migration compatibility. If `sys_page_column` is touched for compatibility, include its `menu_id` field.
-- System module create and edit dialogs must render a resource authorization tree containing menus, pages, and buttons. Use prefixed node keys such as `menu:1`, `page:2`, and `btn:3` to avoid ID collisions. Only menu nodes are user-selectable during create flows and only numeric menu IDs are submitted to `sys_system_menu`; page and button nodes are displayed as inherited, disabled checked children when their owning menu is selected. In edit dialogs, the tree is display-only: disable all checkboxes, do not emit selection changes, and preserve the existing `menuIds` on save.
+- Treat `sys_page.menu_id` as the direct menu-page relationship. Page create and edit dialogs must only write `sys_page`
+  fields and set `menuId`; do not show or submit page button or page column selector fields from the page dialog.
+- Treat `sys_btn.page_id` as the direct page-button relationship. Button create and edit dialogs must select a page from
+  a dropdown and submit `pageId`; do not show or submit a button permission character field.
+- Treat `sys_column.page_id` as the direct page-column relationship. Column create and edit dialogs must select a page
+  from a dropdown and submit `pageId`.
+- `sys_btn.perms` is removed from the active model. Do not add `perms` filters, table columns, form fields, API types,
+  mapper columns, or permission queries for buttons.
+- Keep legacy relation tables such as `sys_menu_page`, `sys_page_btn`, and `sys_page_column` out of active page, button,
+  column, route, and permission CRUD flows unless a task explicitly asks to maintain migration compatibility. If
+  `sys_page_column` is touched for compatibility, include its `menu_id` field.
+- System module create and edit dialogs must render a resource authorization tree containing menus, pages, and buttons.
+  Use prefixed node keys such as `menu:1`, `page:2`, and `btn:3` to avoid ID collisions. Only menu nodes are
+  user-selectable during create flows and only numeric menu IDs are submitted to `sys_system_menu`; page and button
+  nodes are displayed as inherited, disabled checked children when their owning menu is selected. In edit dialogs, the
+  tree is display-only: disable all checkboxes, do not emit selection changes, and preserve the existing `menuIds` on
+  save.
 
 ## Apply List And Pagination Layout
 
@@ -62,29 +78,48 @@ The shared stylesheet right-aligns the direct toolbar action group while keeping
 - Keep table wrappers at `width: 100%` with visible overflow; never add `overflow-x: auto` to a new system list page.
 - Use fixed table layout and allow ordinary data cells to wrap long values within their columns.
 - Reserve a stable width for the final operation column and keep its actions on one line with `flex-wrap: nowrap`.
-- Give every result panel a stable viewport-relative minimum height and use `margin-top: auto` on pagination so data stays above the footer.
-- Keep pagination at the bottom of the result panel rather than immediately after the last row when the result set is short or empty.
-- Use the shared full-height flex chain in `SystemLayout.vue` and `system-ui.css`: the content viewport, `AppShell`, slot wrapper, page container, and paginated result panel must propagate the available height. Do not replace it with a page-local pixel or viewport-height calculation.
-- Let every direct `.hk-panel` containing `SystemPagination` grow into the remaining page height. Keep `SystemPagination` as the panel's final direct child with `margin-top: auto`; this applies to empty, short, tree, and multi-list pages.
-- Apply the shared `v-system-table-truncate` behavior from `SystemLayout` to every system list table. Non-interactive cell values longer than 100 Unicode characters must render the first 100 characters followed by `...` and expose the complete value in the shared hover and keyboard-focus tooltip.
-- Render the truncation tooltip as a body-level floating element so table overflow cannot clip it. Use the shared fixed size of `520px × 320px`, shrinking only to avoid overflowing a smaller viewport, and show the complete untruncated value with internal scrollbars when needed.
-- Keep the tooltip open while the pointer moves from the truncated cell into the tooltip. Hide it after the pointer leaves both the source cell and tooltip; allow selecting and scrolling the complete value while the pointer is inside the tooltip.
-- Do not implement page-local substring helpers, native `title` attributes, or one-off ellipsis styles for list data. Keep interactive cells containing links, buttons, inputs, selects, textareas, or button roles out of automatic text replacement.
+- Give every result panel a stable viewport-relative minimum height and use `margin-top: auto` on pagination so data
+  stays above the footer.
+- Keep pagination at the bottom of the result panel rather than immediately after the last row when the result set is
+  short or empty.
+- Use the shared full-height flex chain in `SystemLayout.vue` and `system-ui.css`: the content viewport, `AppShell`,
+  slot wrapper, page container, and paginated result panel must propagate the available height. Do not replace it with a
+  page-local pixel or viewport-height calculation.
+- Let every direct `.hk-panel` containing `SystemPagination` grow into the remaining page height. Keep
+  `SystemPagination` as the panel's final direct child with `margin-top: auto`; this applies to empty, short, tree, and
+  multi-list pages.
+- Apply the shared `v-system-table-truncate` behavior from `SystemLayout` to every system list table. Non-interactive
+  cell values longer than 100 Unicode characters must render the first 100 characters followed by `...` and expose the
+  complete value in the shared hover and keyboard-focus tooltip.
+- Render the truncation tooltip as a body-level floating element so table overflow cannot clip it. Use the shared fixed
+  size of `520px × 320px`, shrinking only to avoid overflowing a smaller viewport, and show the complete untruncated
+  value with internal scrollbars when needed.
+- Keep the tooltip open while the pointer moves from the truncated cell into the tooltip. Hide it after the pointer
+  leaves both the source cell and tooltip; allow selecting and scrolling the complete value while the pointer is inside
+  the tooltip.
+- Do not implement page-local substring helpers, native `title` attributes, or one-off ellipsis styles for list data.
+  Keep interactive cells containing links, buttons, inputs, selects, textareas, or button roles out of automatic text
+  replacement.
 - On narrow screens, reduce cell padding and font size rather than introducing an internal table scrollbar.
 
 ## Apply Button Rules
 
-- Every enabled interactive button and compact row command must use `cursor: pointer` so toolbar and row actions consistently show the hand cursor on hover; disabled buttons must retain `cursor: not-allowed`.
+- Every enabled interactive button and compact row command must use `cursor: pointer` so toolbar and row actions
+  consistently show the hand cursor on hover; disabled buttons must retain `cursor: not-allowed`.
 - Use `--system-control-height` from `system-ui.css`; the system standard is `34px`.
 - Let width follow the button text. Never assign a fixed width to a text command.
 - Keep `min-width: max-content`, horizontal padding, and `white-space: nowrap` through the shared stylesheet.
 - Keep page-level buttons in the toolbar action group and table commands in the final column.
 - Show only create, delete, update, and query commands directly.
-- Put every auxiliary command, including reset, refresh, import, export, navigation, permission assignment, cache actions, unlock, and batch utilities, inside `SystemMoreActions` under the `···` trigger.
-- Use the exact visible label `导入` for import and `导出` for export. Do not use `导入数据`, `导出表格`, or similar variants.
-- Keep create and query as primary toolbar commands; keep edit and delete as compact row commands when they apply to one record.
+- Put every auxiliary command, including reset, refresh, import, export, navigation, permission assignment, cache
+  actions, unlock, and batch utilities, inside `SystemMoreActions` under the `···` trigger.
+- Use the exact visible label `导入` for import and `导出` for export. Do not use `导入数据`, `导出表格`, or similar
+  variants.
+- Keep create and query as primary toolbar commands; keep edit and delete as compact row commands when they apply to one
+  record.
 - Preserve hover, focus-visible, active, disabled, and loading states.
-- Use text links only for compact row operations. Use a familiar icon instead of text for icon-only utility actions when the project icon set supports it.
+- Use text links only for compact row operations. Use a familiar icon instead of text for icon-only utility actions when
+  the project icon set supports it.
 
 ## Apply Form And Time Rules
 
@@ -102,9 +137,12 @@ The shared stylesheet right-aligns the direct toolbar action group while keeping
 - `useSystemXxx`: query state, API calls, mutation state, and reset behavior.
 - Form/dialog component: typed local form UI with props down and events up.
 - `SystemDateRangeField`: date-range presentation and two-way value contract only.
-- `SystemMoreActions`: `···` trigger, teleported menu positioning, close behavior, and auxiliary-action presentation only; keep business handlers in the page.
-- `v-system-table-truncate`: Unicode-aware 100-character truncation and fixed-size, scrollable full-value tooltip behavior for non-interactive table cells only.
-- `system-ui.css`: cross-page dimensions, toolbar alignment, focus treatment, truncation tooltip presentation, and responsive rules.
+- `SystemMoreActions`: `···` trigger, teleported menu positioning, close behavior, and auxiliary-action presentation
+  only; keep business handlers in the page.
+- `v-system-table-truncate`: Unicode-aware 100-character truncation and fixed-size, scrollable full-value tooltip
+  behavior for non-interactive table cells only.
+- `system-ui.css`: cross-page dimensions, toolbar alignment, focus treatment, truncation tooltip presentation, and
+  responsive rules.
 
 ## Verify Before Finishing
 
@@ -123,4 +161,7 @@ rg -n '导出表格|导入数据' apps/system/src/pages -g '*.vue'
 rg -n 'table-wrap.*overflow-x:\s*auto|row-actions.*flex-wrap:\s*wrap' apps/system/src/pages -g '*.vue'
 ```
 
-Inspect at least one dense list page, one empty list, one tree list, and one date-filtered page at desktop and mobile widths. Open both a toolbar and a row-level `···` menu. Confirm equal button heights, content-based widths, right-aligned page actions, readable date text, no header account box, no internal table scrollbar, bottom-aligned pagination, single-line row actions, no clipped teleported menus, and correct keyboard dismissal with Escape.
+Inspect at least one dense list page, one empty list, one tree list, and one date-filtered page at desktop and mobile
+widths. Open both a toolbar and a row-level `···` menu. Confirm equal button heights, content-based widths,
+right-aligned page actions, readable date text, no header account box, no internal table scrollbar, bottom-aligned
+pagination, single-line row actions, no clipped teleported menus, and correct keyboard dismissal with Escape.

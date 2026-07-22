@@ -1,18 +1,5 @@
 package com.hk.system.controller;
 
-import java.util.List;
-
-import jakarta.annotation.Resource;
-import jakarta.servlet.http.HttpServletResponse;
-import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
 import com.hk.common.core.utils.poi.ExcelUtil;
 import com.hk.common.core.web.controller.BaseController;
 import com.hk.common.core.web.domain.AjaxResult;
@@ -21,19 +8,25 @@ import com.hk.common.log.annotation.Log;
 import com.hk.common.log.enums.BusinessType;
 import com.hk.common.security.annotation.RequiresPermissions;
 import com.hk.common.security.utils.SecurityUtils;
+import com.hk.system.api.convert.SysRoleConvert;
+import com.hk.system.api.convert.SysSystemConvert;
+import com.hk.system.api.convert.SysUserConvert;
 import com.hk.system.api.domain.SysDept;
 import com.hk.system.api.domain.SysRole;
 import com.hk.system.api.domain.SysSystem;
 import com.hk.system.api.domain.SysUser;
-import com.hk.system.api.convert.SysRoleConvert;
-import com.hk.system.api.convert.SysUserConvert;
-import com.hk.system.api.convert.SysSystemConvert;
 import com.hk.system.domain.SysUserRole;
 import com.hk.system.domain.vo.SysRoleResourceTree;
 import com.hk.system.service.ISysDeptService;
 import com.hk.system.service.ISysRoleService;
 import com.hk.system.service.ISysSystemService;
 import com.hk.system.service.ISysUserService;
+import jakarta.annotation.Resource;
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 /**
  * 角色信息
@@ -43,12 +36,16 @@ import com.hk.system.service.ISysUserService;
 @RestController
 @RequestMapping("/role")
 public class SysRoleController extends BaseController {
+
     @Resource
     private ISysRoleService roleService;
+
     @Resource
     private SysRoleConvert roleConvert;
+
     @Resource
     private SysUserConvert userConvert;
+    
     @Resource
     private SysSystemConvert systemConvert;
 
@@ -66,7 +63,7 @@ public class SysRoleController extends BaseController {
     public TableDataInfo list(SysRole role) {
         startPage();
         List<SysRole> list = roleService.selectRoleList(role);
-        return getDataTable(list, roleConvert.toVo(list));
+        return getDataTable(list, roleConvert.toVoList(list));
     }
 
     @Log(title = "角色管理", businessType = BusinessType.EXPORT)
@@ -87,7 +84,7 @@ public class SysRoleController extends BaseController {
 
     @RequiresPermissions("system:role:query")
     @GetMapping(value = {"/resourceTree", "/resourceTree/{roleId}"})
-    public AjaxResult resourceTree(@PathVariable(value = "roleId", required = false) Long roleId) {
+    public AjaxResult resourceTree(@PathVariable(required = false) Long roleId) {
         if (roleId != null) {
             roleService.checkRoleDataScope(roleId);
         }
@@ -155,7 +152,7 @@ public class SysRoleController extends BaseController {
     @RequiresPermissions("system:role:query")
     @GetMapping("/optionselect")
     public AjaxResult optionselect() {
-        return success(roleConvert.toVo(roleService.selectRoleAll()));
+        return success(roleConvert.toVoList(roleService.selectRoleAll()));
     }
 
     @RequiresPermissions("system:role:list")
@@ -163,7 +160,7 @@ public class SysRoleController extends BaseController {
     public TableDataInfo allocatedList(SysUser user) {
         startPage();
         List<SysUser> list = userService.selectAllocatedList(user);
-        return getDataTable(list, userConvert.toVo(list));
+        return getDataTable(list, userConvert.toVoList(list));
     }
 
     @RequiresPermissions("system:role:list")
@@ -171,7 +168,7 @@ public class SysRoleController extends BaseController {
     public TableDataInfo unallocatedList(SysUser user) {
         startPage();
         List<SysUser> list = userService.selectUnallocatedList(user);
-        return getDataTable(list, userConvert.toVo(list));
+        return getDataTable(list, userConvert.toVoList(list));
     }
 
     @RequiresPermissions("system:role:edit")
@@ -198,7 +195,7 @@ public class SysRoleController extends BaseController {
 
     @RequiresPermissions("system:role:query")
     @GetMapping(value = "/deptTree/{roleId}")
-    public AjaxResult deptTree(@PathVariable("roleId") Long roleId) {
+    public AjaxResult deptTree(@PathVariable Long roleId) {
         AjaxResult ajax = AjaxResult.success();
         ajax.put("checkedKeys", deptService.selectDeptListByRoleId(roleId));
         ajax.put("depts", deptService.selectDeptTreeList(new SysDept()));
@@ -207,11 +204,11 @@ public class SysRoleController extends BaseController {
 
     @RequiresPermissions("system:role:query")
     @GetMapping(value = "/systemList/{roleId}")
-    public AjaxResult systemList(@PathVariable("roleId") Long roleId) {
+    public AjaxResult systemList(@PathVariable Long roleId) {
         AjaxResult ajax = AjaxResult.success();
         List<SysSystem> systems = systemService.selectSystemAll();
         ajax.put("checkedKeys", systemService.selectSystemListByRoleId(roleId));
-        ajax.put("systems", systemConvert.toVo(systems));
+        ajax.put("systems", systemConvert.toVoList(systems));
         return ajax;
     }
 }

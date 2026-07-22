@@ -1,10 +1,10 @@
 package com.hk.system.service.impl;
 
-import org.springframework.stereotype.Service;
 import com.hk.common.core.utils.StringUtils;
 import com.hk.system.api.model.LoginUser;
 import com.hk.system.domain.SysUserOnline;
 import com.hk.system.service.ISysUserOnlineService;
+import org.springframework.stereotype.Service;
 
 /**
  * 在线用户 服务层处理

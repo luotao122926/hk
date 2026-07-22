@@ -1,9 +1,9 @@
 package com.hk.system.service;
 
-import java.util.List;
-
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.hk.system.domain.SysPost;
+
+import java.util.List;
 
 /**
  * 岗位信息 服务层

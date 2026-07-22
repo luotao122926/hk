@@ -1,15 +1,5 @@
 package com.hk.job.util;
 
-import org.quartz.CronScheduleBuilder;
-import org.quartz.CronTrigger;
-import org.quartz.Job;
-import org.quartz.JobBuilder;
-import org.quartz.JobDetail;
-import org.quartz.JobKey;
-import org.quartz.Scheduler;
-import org.quartz.SchedulerException;
-import org.quartz.TriggerBuilder;
-import org.quartz.TriggerKey;
 import com.hk.common.core.constant.Constants;
 import com.hk.common.core.constant.ScheduleConstants;
 import com.hk.common.core.exception.job.TaskException;
@@ -17,6 +7,7 @@ import com.hk.common.core.exception.job.TaskException.Code;
 import com.hk.common.core.utils.SpringUtils;
 import com.hk.common.core.utils.StringUtils;
 import com.hk.job.domain.SysJob;
+import org.quartz.*;
 
 /**
  * 定时任务工具类

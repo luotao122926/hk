@@ -11,7 +11,9 @@ import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
 
-/** 页面信息表 sys_page */
+/**
+ * 页面信息表 sys_page
+ */
 @Getter
 @Setter
 @TableName("sys_page")
@@ -20,13 +22,16 @@ public class SysPage extends BaseEntity {
 
     @TableId(value = "page_id", type = IdType.AUTO)
     private Long pageId;
+
     @NotNull(message = "menuId must not be null")
     private Long menuId;
     private Long parentId;
+
     @Excel(name = "页面名称")
     @NotBlank(message = "页面名称不能为空")
     private String pageName;
     private Integer orderNum;
+
     @NotBlank(message = "路由地址不能为空")
     private String path;
     private String component;

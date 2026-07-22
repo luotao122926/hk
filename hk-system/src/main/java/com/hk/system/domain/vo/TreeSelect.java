@@ -1,14 +1,14 @@
 package com.hk.system.domain.vo;
 
-import java.io.Serializable;
-import java.util.List;
-import java.util.stream.Collectors;
-
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.hk.common.core.constant.UserConstants;
 import com.hk.common.core.utils.StringUtils;
 import com.hk.system.api.domain.SysDept;
 import com.hk.system.domain.SysMenu;
+
+import java.io.Serializable;
+import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * Treeselect 树结构实体类

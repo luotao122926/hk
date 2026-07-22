@@ -1,13 +1,13 @@
 package com.hk.system.api.domain;
 
-import java.util.Date;
-
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.hk.common.core.annotation.Excel;
 import com.hk.common.core.annotation.Excel.ColumnType;
 import com.hk.common.core.web.domain.BaseEntity;
 import lombok.Getter;
 import lombok.Setter;
+
+import java.util.Date;
 
 /**
  * 操作日志记录表 oper_log

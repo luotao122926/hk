@@ -1,6 +1,6 @@
 <template>
-  <div class="app-container service-workspace" v-if="app">
-    <section class="service-banner" :style="{ '--service-color': app.color }">
+  <div v-if="app" class="app-container service-workspace">
+    <section :style="{ '--service-color': app.color }" class="service-banner">
       <div>
         <p class="service-banner__code">{{ app.shortName }}</p>
         <h1 class="service-banner__title">{{ app.name }}</h1>
@@ -20,8 +20,8 @@
         <el-button
           v-for="link in app.links"
           :key="link.to"
-          size="mini"
           plain
+          size="mini"
           @click="$router.push(link.to)"
         >
           {{ link.label }}
@@ -44,7 +44,7 @@
 </template>
 
 <script>
-import { getMicroAppById } from '@/micro/registry'
+import {getMicroAppById} from '@/micro/registry'
 
 export default {
   name: 'ServiceWorkspace',

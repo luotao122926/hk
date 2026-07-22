@@ -8,9 +8,12 @@ tags: [vue3, performance, virtual-list, large-data, dom, optimization]
 
 # Virtualize Large Lists to Avoid DOM Overload
 
-**Impact: HIGH** - Rendering all items in a large list (hundreds or thousands) creates massive amounts of DOM nodes. Each node consumes memory, slows down initial render, and makes updates expensive. List virtualization only renders visible items, dramatically improving performance.
+**Impact: HIGH** - Rendering all items in a large list (hundreds or thousands) creates massive amounts of DOM nodes.
+Each node consumes memory, slows down initial render, and makes updates expensive. List virtualization only renders
+visible items, dramatically improving performance.
 
-Use a virtualization library when dealing with lists that could exceed 50-100 items, especially if items have complex content.
+Use a virtualization library when dealing with lists that could exceed 50-100 items, especially if items have complex
+content.
 
 ## Task List
 
@@ -22,14 +25,15 @@ Use a virtualization library when dealing with lists that could exceed 50-100 it
 
 ## Recommended Libraries
 
-| Library | Best For | Notes |
-|---------|----------|-------|
-| `vue-virtual-scroller` | General use, easy setup | Most popular, good defaults |
-| `@tanstack/vue-virtual` | Complex layouts, headless | Framework-agnostic, flexible |
-| `vue-virtual-scroll-grid` | Grid layouts | 2D virtualization |
-| `vueuc/VVirtualList` | Naive UI projects | Part of Naive UI ecohk-system |
+| Library                   | Best For                  | Notes                         |
+|---------------------------|---------------------------|-------------------------------|
+| `vue-virtual-scroller`    | General use, easy setup   | Most popular, good defaults   |
+| `@tanstack/vue-virtual`   | Complex layouts, headless | Framework-agnostic, flexible  |
+| `vue-virtual-scroll-grid` | Grid layouts              | 2D virtualization             |
+| `vueuc/VVirtualList`      | Naive UI projects         | Part of Naive UI ecohk-system |
 
 **BAD:**
+
 ```vue
 <template>
   <!-- BAD: Renders ALL 10,000 items immediately -->
@@ -56,6 +60,7 @@ onMounted(async () => {
 ```
 
 **GOOD:**
+
 ```vue
 <template>
   <!-- GOOD: Only renders ~20 visible items at a time -->
@@ -172,12 +177,12 @@ import { DynamicScroller, DynamicScrollerItem } from 'vue-virtual-scroller'
 
 ## Performance Comparison
 
-| Approach | 100 Items | 1,000 Items | 10,000 Items |
-|----------|-----------|-------------|--------------|
-| Regular v-for | ~100 DOM nodes | ~1,000 DOM nodes | ~10,000 DOM nodes |
-| Virtualized | ~20 DOM nodes | ~20 DOM nodes | ~20 DOM nodes |
-| Initial render | Fast | Slow | Very slow / crashes |
-| Virtualized render | Fast | Fast | Fast |
+| Approach           | 100 Items      | 1,000 Items      | 10,000 Items        |
+|--------------------|----------------|------------------|---------------------|
+| Regular v-for      | ~100 DOM nodes | ~1,000 DOM nodes | ~10,000 DOM nodes   |
+| Virtualized        | ~20 DOM nodes  | ~20 DOM nodes    | ~20 DOM nodes       |
+| Initial render     | Fast           | Slow             | Very slow / crashes |
+| Virtualized render | Fast           | Fast             | Fast                |
 
 ## When NOT to Virtualize
 

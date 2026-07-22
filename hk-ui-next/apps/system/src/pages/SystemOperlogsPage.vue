@@ -1,13 +1,13 @@
-<script setup lang="ts">
-import { onMounted } from 'vue'
-import { AppShell } from '@hk/ui'
-import { getService, runtimeEnv } from '@hk/config'
-import { exportCsv, showNotice, type OperlogRow } from '@hk/core'
+<script lang="ts" setup>
+import {onMounted} from 'vue'
+import {AppShell} from '@hk/ui'
+import {getService, runtimeEnv} from '@hk/config'
+import {exportCsv, type OperlogRow, showNotice} from '@hk/core'
 import SystemOperlogDetailDialog from '../components/SystemOperlogDetailDialog.vue'
 import SystemDateRangeField from '../components/SystemDateRangeField.vue'
 import SystemMoreActions from '../components/SystemMoreActions.vue'
 import SystemPagination from '../components/SystemPagination.vue'
-import { useSystemOperlogs } from '../composables/useSystemOperlogs'
+import {useSystemOperlogs} from '../composables/useSystemOperlogs'
 
 const service = getService('system')
 const {
@@ -95,17 +95,17 @@ function handleSelectionChange(event: Event, operId: string | number) {
 
 function handleExport() {
   exportCsv<OperlogRow>('system-operlogs.csv', [
-    { label: '日志编号', value: 'operId' },
-    { label: '系统模块', value: 'title' },
-    { label: '业务类型', value: (row) => businessTypeLabel(row.businessType) },
-    { label: '请求方式', value: 'requestMethod' },
-    { label: '操作人员', value: 'operName' },
-    { label: '部门名称', value: 'deptName' },
-    { label: '操作地址', value: 'operIp' },
-    { label: '归属地', value: 'operLocation' },
-    { label: '状态', value: (row) => (String(row.status ?? '1') === '0' ? '正常' : '异常') },
-    { label: '操作时间', value: 'operTime' },
-    { label: '耗时(ms)', value: 'costTime' }
+    {label: '日志编号', value: 'operId'},
+    {label: '系统模块', value: 'title'},
+    {label: '业务类型', value: (row) => businessTypeLabel(row.businessType)},
+    {label: '请求方式', value: 'requestMethod'},
+    {label: '操作人员', value: 'operName'},
+    {label: '部门名称', value: 'deptName'},
+    {label: '操作地址', value: 'operIp'},
+    {label: '归属地', value: 'operLocation'},
+    {label: '状态', value: (row) => (String(row.status ?? '1') === '0' ? '正常' : '异常')},
+    {label: '操作时间', value: 'operTime'},
+    {label: '耗时(ms)', value: 'costTime'}
   ], rows.value)
 }
 
@@ -114,25 +114,25 @@ onMounted(fetchOperlogs)
 
 <template>
   <AppShell
-    :title="`${service.title} / 操作日志`"
-    description="操作日志已经迁移到新的 system 子应用，当前支持查询、时间筛选、详情查看、删除、清空与表格导出。"
-    :accent="service.accent"
-    :env-label="runtimeEnv.appEnv"
+      :accent="service.accent"
+      :env-label="runtimeEnv.appEnv"
+      :title="`${service.title} / 操作日志`"
+      description="操作日志已经迁移到新的 system 子应用，当前支持查询、时间筛选、详情查看、删除、清空与表格导出。"
   >
     <div class="log-page">
       <section class="hk-panel">
         <div class="log-toolbar">
           <label class="log-field">
             <span>操作地址</span>
-            <input v-model="query.operIp" type="text" placeholder="请输入操作地址" @keyup.enter="handleSearch" />
+            <input v-model="query.operIp" placeholder="请输入操作地址" type="text" @keyup.enter="handleSearch"/>
           </label>
           <label class="log-field">
             <span>系统模块</span>
-            <input v-model="query.title" type="text" placeholder="请输入系统模块" @keyup.enter="handleSearch" />
+            <input v-model="query.title" placeholder="请输入系统模块" type="text" @keyup.enter="handleSearch"/>
           </label>
           <label class="log-field">
             <span>操作人员</span>
-            <input v-model="query.operName" type="text" placeholder="请输入操作人员" @keyup.enter="handleSearch" />
+            <input v-model="query.operName" placeholder="请输入操作人员" type="text" @keyup.enter="handleSearch"/>
           </label>
           <label class="log-field">
             <span>业务类型</span>
@@ -158,19 +158,22 @@ onMounted(fetchOperlogs)
             </select>
           </label>
           <SystemDateRangeField
-            v-model:start="query.beginTime"
-            v-model:end="query.endTime"
-            type="datetime-local"
+              v-model:end="query.endTime"
+              v-model:start="query.beginTime"
+              type="datetime-local"
           />
           <div class="log-actions">
-            <button class="log-btn" :disabled="loading" @click="handleSearch">{{ loading ? '查询中...' : '查询' }}</button>
-            <button class="log-btn log-btn--danger" :disabled="deleting || !selectedIds.length" @click="handleDelete()">
+            <button :disabled="loading" class="log-btn" @click="handleSearch">{{
+                loading ? '查询中...' : '查询'
+              }}
+            </button>
+            <button :disabled="deleting || !selectedIds.length" class="log-btn log-btn--danger" @click="handleDelete()">
               {{ deleting ? '删除中...' : '删除选中' }}
             </button>
             <SystemMoreActions>
               <button class="log-btn log-btn--plain" @click="handleReset">重置</button>
-              <button class="log-btn log-btn--warning" :disabled="!rows.length" @click="handleExport">导出</button>
-              <button class="log-btn log-btn--danger" :disabled="cleaning" @click="handleClean">
+              <button :disabled="!rows.length" class="log-btn log-btn--warning" @click="handleExport">导出</button>
+              <button :disabled="cleaning" class="log-btn log-btn--danger" @click="handleClean">
                 {{ cleaning ? '清空中...' : '清空日志' }}
               </button>
             </SystemMoreActions>
@@ -189,81 +192,205 @@ onMounted(fetchOperlogs)
         <div v-if="hasRows" class="log-table-wrap">
           <table class="log-table">
             <thead>
-              <tr>
-                <th></th>
-                <th>日志编号</th>
-                <th>系统模块</th>
-                <th>业务类型</th>
-                <th>请求方式</th>
-                <th>操作人员</th>
-                <th>地址</th>
-                <th>状态</th>
-                <th>操作时间</th>
-                <th>耗时</th>
-                <th>操作</th>
-              </tr>
+            <tr>
+              <th></th>
+              <th>日志编号</th>
+              <th>系统模块</th>
+              <th>业务类型</th>
+              <th>请求方式</th>
+              <th>操作人员</th>
+              <th>地址</th>
+              <th>状态</th>
+              <th>操作时间</th>
+              <th>耗时</th>
+              <th>操作</th>
+            </tr>
             </thead>
             <tbody>
-              <tr v-for="row in rows" :key="row.operId">
-                <td><input type="checkbox" :checked="selectedIds.includes(row.operId || '')" @change="handleSelectionChange($event, row.operId || '')" /></td>
-                <td>{{ row.operId }}</td>
-                <td>{{ row.title || '-' }}</td>
-                <td>{{ businessTypeLabel(row.businessType) }}</td>
-                <td>{{ row.requestMethod || '-' }}</td>
-                <td>{{ row.operName || '-' }}</td>
-                <td>{{ row.operIp || '-' }}</td>
-                <td>
-                  <span class="log-status" :class="String(row.status ?? '1') === '0' ? 'is-active' : 'is-inactive'">
+            <tr v-for="row in rows" :key="row.operId">
+              <td><input :checked="selectedIds.includes(row.operId || '')" type="checkbox"
+                         @change="handleSelectionChange($event, row.operId || '')"/></td>
+              <td>{{ row.operId }}</td>
+              <td>{{ row.title || '-' }}</td>
+              <td>{{ businessTypeLabel(row.businessType) }}</td>
+              <td>{{ row.requestMethod || '-' }}</td>
+              <td>{{ row.operName || '-' }}</td>
+              <td>{{ row.operIp || '-' }}</td>
+              <td>
+                  <span :class="String(row.status ?? '1') === '0' ? 'is-active' : 'is-inactive'" class="log-status">
                     {{ String(row.status ?? '1') === '0' ? '正常' : '异常' }}
                   </span>
-                </td>
-                <td>{{ row.operTime || '-' }}</td>
-                <td>{{ row.costTime ?? 0 }} ms</td>
-                <td>
-                  <div class="log-row-actions">
-                    <button class="log-link" @click="openDetail(row)">详情</button>
-                    <button class="log-link log-link--danger" @click="handleDelete(row.operId || '')">删除</button>
-                  </div>
-                </td>
-              </tr>
+              </td>
+              <td>{{ row.operTime || '-' }}</td>
+              <td>{{ row.costTime ?? 0 }} ms</td>
+              <td>
+                <div class="log-row-actions">
+                  <button class="log-link" @click="openDetail(row)">详情</button>
+                  <button class="log-link log-link--danger" @click="handleDelete(row.operId || '')">删除</button>
+                </div>
+              </td>
+            </tr>
             </tbody>
           </table>
         </div>
         <div v-else-if="!loading" class="log-empty">暂无操作日志</div>
         <SystemPagination
-          v-model:page-num="query.pageNum"
-          v-model:page-size="query.pageSize"
-          :total="total"
-          @change="fetchOperlogs"
+            v-model:page-num="query.pageNum"
+            v-model:page-size="query.pageSize"
+            :total="total"
+            @change="fetchOperlogs"
         />
       </section>
     </div>
-    <SystemOperlogDetailDialog :open="detailOpen" :model-value="detailModel" @close="closeDetail" />
+    <SystemOperlogDetailDialog :model-value="detailModel" :open="detailOpen" @close="closeDetail"/>
   </AppShell>
 </template>
 
 <style scoped>
-.log-page { display: grid; gap: 20px; }
-.log-toolbar { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; }
-.log-field { display: grid; gap: 8px; }
-.log-field span { font-size: 13px; font-weight: 700; color: #334155; }
-.log-field input, .log-field select { width: 100%; border: 1px solid rgba(148, 163, 184, 0.35); border-radius: 14px; padding: 12px 14px; font-size: 14px; background: white; }
-.log-actions { display: flex; align-items: end; gap: 12px; flex-wrap: wrap; }
-.log-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px; border: none; border-radius: 14px; background: #16a34a; color: white; font-weight: 700; cursor: pointer; text-decoration: none; }
-.log-btn--plain { background: #e2e8f0; color: #0f172a; }
-.log-btn--danger { background: #dc2626; }
-.log-btn--warning { background: #d97706; }
-.log-summary { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
-.log-error { margin: 0 0 16px; border-radius: 14px; background: #fef2f2; color: #b91c1c; padding: 12px 14px; }
-.log-table-wrap { overflow: visible; }
-.log-table { width: 100%; border-collapse: collapse; }
-.log-table th, .log-table td { padding: 14px 12px; border-bottom: 1px solid rgba(148, 163, 184, 0.2); text-align: left; font-size: 14px; }
-.log-table th { color: #475569; font-weight: 700; }
-.log-status { display: inline-flex; align-items: center; border-radius: 999px; padding: 6px 10px; font-size: 12px; font-weight: 700; }
-.log-status.is-active { background: #dcfce7; color: #166534; }
-.log-status.is-inactive { background: #fee2e2; color: #991b1b; }
-.log-row-actions { display: flex; gap: 8px; flex-wrap: nowrap; }
-.log-link { border: none; background: transparent; color: #0f766e; font-weight: 700; cursor: pointer; padding: 0; }
-.log-link--danger { color: #dc2626; }
-.log-empty { padding: 32px 0 12px; color: #64748b; text-align: center; }
+.log-page {
+  display: grid;
+  gap: 20px;
+}
+
+.log-toolbar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px;
+}
+
+.log-field {
+  display: grid;
+  gap: 8px;
+}
+
+.log-field span {
+  font-size: 13px;
+  font-weight: 700;
+  color: #334155;
+}
+
+.log-field input, .log-field select {
+  width: 100%;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  border-radius: 14px;
+  padding: 12px 14px;
+  font-size: 14px;
+  background: white;
+}
+
+.log-actions {
+  display: flex;
+  align-items: end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.log-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border: none;
+  border-radius: 14px;
+  background: #16a34a;
+  color: white;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.log-btn--plain {
+  background: #e2e8f0;
+  color: #0f172a;
+}
+
+.log-btn--danger {
+  background: #dc2626;
+}
+
+.log-btn--warning {
+  background: #d97706;
+}
+
+.log-summary {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.log-error {
+  margin: 0 0 16px;
+  border-radius: 14px;
+  background: #fef2f2;
+  color: #b91c1c;
+  padding: 12px 14px;
+}
+
+.log-table-wrap {
+  overflow: visible;
+}
+
+.log-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.log-table th, .log-table td {
+  padding: 14px 12px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+  text-align: left;
+  font-size: 14px;
+}
+
+.log-table th {
+  color: #475569;
+  font-weight: 700;
+}
+
+.log-status {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.log-status.is-active {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.log-status.is-inactive {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.log-row-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: nowrap;
+}
+
+.log-link {
+  border: none;
+  background: transparent;
+  color: #0f766e;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0;
+}
+
+.log-link--danger {
+  color: #dc2626;
+}
+
+.log-empty {
+  padding: 32px 0 12px;
+  color: #64748b;
+  text-align: center;
+}
 </style>

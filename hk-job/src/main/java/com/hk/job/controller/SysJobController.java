@@ -1,18 +1,5 @@
 package com.hk.job.controller;
 
-import java.util.List;
-
-import jakarta.annotation.Resource;
-import jakarta.servlet.http.HttpServletResponse;
-import org.quartz.SchedulerException;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
 import com.hk.common.core.constant.Constants;
 import com.hk.common.core.exception.job.TaskException;
 import com.hk.common.core.utils.StringUtils;
@@ -24,12 +11,17 @@ import com.hk.common.log.annotation.Log;
 import com.hk.common.log.enums.BusinessType;
 import com.hk.common.security.annotation.RequiresPermissions;
 import com.hk.common.security.utils.SecurityUtils;
-import com.hk.job.domain.SysJob;
-import com.hk.job.domain.vo.SysJobVO;
 import com.hk.job.convert.SysJobConvert;
+import com.hk.job.domain.SysJob;
 import com.hk.job.service.ISysJobService;
 import com.hk.job.util.CronUtils;
 import com.hk.job.util.ScheduleUtils;
+import jakarta.annotation.Resource;
+import jakarta.servlet.http.HttpServletResponse;
+import org.quartz.SchedulerException;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 /**
  * 调度任务信息操作处理
@@ -39,8 +31,10 @@ import com.hk.job.util.ScheduleUtils;
 @RestController
 @RequestMapping("/job")
 public class SysJobController extends BaseController {
+
     @Resource
     private ISysJobService jobService;
+
     @Resource
     private SysJobConvert jobConvert;
 
@@ -49,7 +43,7 @@ public class SysJobController extends BaseController {
     public TableDataInfo list(SysJob sysJob) {
         startPage();
         List<SysJob> list = jobService.selectJobList(sysJob);
-        return getDataTable(list, jobConvert.toVo(list));
+        return getDataTable(list, jobConvert.toVoList(list));
     }
 
     @RequiresPermissions("monitor:job:export")

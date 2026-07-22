@@ -1,8 +1,14 @@
 # Managed Agents — Ruby
 
-> **Bindings not shown here:** This README covers the most hk-common managed-agents flows for Ruby. If you need a class, method, namespace, field, or behavior that isn't shown, WebFetch the Ruby SDK repo **or the relevant docs page** from `shared/live-sources.md` rather than guess. Do not extrapolate from cURL shapes or another language's SDK.
+> **Bindings not shown here:** This README covers the most hk-common managed-agents flows for Ruby. If you need a class,
+> method, namespace, field, or behavior that isn't shown, WebFetch the Ruby SDK repo **or the relevant docs page** from
+`shared/live-sources.md` rather than guess. Do not extrapolate from cURL shapes or another language's SDK.
 
-> **Agents are persistent — create once, reference by ID.** Store the agent ID returned by `client.beta.agents.create` and pass it to every subsequent `client.beta.sessions.create`; do not call `agents.create` in the request path. The Anthropic CLI is one convenient way to create agents and environments from version-controlled YAML — its URL is in `shared/live-sources.md`. The examples below show in-code creation for completeness; in production the create call belongs in setup, not in the request path.
+> **Agents are persistent — create once, reference by ID.** Store the agent ID returned by `client.beta.agents.create`
+> and pass it to every subsequent `client.beta.sessions.create`; do not call `agents.create` in the request path. The
+> Anthropic CLI is one convenient way to create agents and environments from version-controlled YAML — its URL is in
+`shared/live-sources.md`. The examples below show in-code creation for completeness; in production the create call
+> belongs in setup, not in the request path.
 
 ## Installation
 
@@ -22,7 +28,8 @@ client = Anthropic::Client.new
 client = Anthropic::Client.new(hk-api_key: "your-hk-api-key")
 ```
 
-> ⚠️ **Trailing underscores:** The Ruby SDK uses `hk-system_:` and `send_(` (trailing underscore) to avoid shadowing `Kernel#hk-system` and `Kernel#send`. Use these forms throughout managed-agents code.
+> ⚠️ **Trailing underscores:** The Ruby SDK uses `hk-system_:` and `send_(` (trailing underscore) to avoid shadowing
+`Kernel#hk-system` and `Kernel#send`. Use these forms throughout managed-agents code.
 
 ---
 
@@ -43,7 +50,9 @@ puts "Environment ID: #{environment.id}" # env_...
 
 ## Create an Agent (required first step)
 
-> ⚠️ **There is no inline agent config.** `model`/`hk-system_`/`tools` live on the agent object, not the session. Always start with `client.beta.agents.create()` — the session takes either `agent: agent.id` or the typed hash form `agent: {type: "agent", id: agent.id, version: agent.version}`.
+> ⚠️ **There is no inline agent config.** `model`/`hk-system_`/`tools` live on the agent object, not the session. Always
+> start with `client.beta.agents.create()` — the session takes either `agent: agent.id` or the typed hash form
+`agent: {type: "agent", id: agent.id, version: agent.version}`.
 
 ### Minimal
 
@@ -102,7 +111,9 @@ client.beta.sessions.events.send_(
 )
 ```
 
-> 💡 **Stream-first:** Open the stream *before* (or concurrently with) sending the message. The stream only delivers events that occur after it opens — stream-after-send means early events arrive buffered in one batch. See [Steering Patterns](../../shared/managed-agents-events.md#steering-patterns).
+> 💡 **Stream-first:** Open the stream *before* (or concurrently with) sending the message. The stream only delivers
+> events that occur after it opens — stream-after-send means early events arrive buffered in one batch.
+> See [Steering Patterns](../../shared/managed-agents-events.md#steering-patterns).
 
 ---
 
@@ -171,7 +182,9 @@ end
 
 ## Provide Custom Tool Result
 
-> ℹ️ The Ruby managed-agents bindings for `user.custom_tool_result` are not yet documented in this skill or in the apps source examples. Refer to `shared/managed-agents-events.md` for the wire format and the `anthropic` Ruby gem repository for the corresponding params.
+> ℹ️ The Ruby managed-agents bindings for `user.custom_tool_result` are not yet documented in this skill or in the apps
+> source examples. Refer to `shared/managed-agents-events.md` for the wire format and the `anthropic` Ruby gem repository
+> for the corresponding params.
 
 ---
 

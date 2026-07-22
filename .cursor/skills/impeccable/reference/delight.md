@@ -1,14 +1,17 @@
 > **Additional context needed**: what's appropriate for the domain (playful vs professional vs quirky vs elegant).
 
-Find the moments where personality and unexpected polish would turn a functional interface into one users remember and tell other people about. Add only where the moment earns it; delight everywhere reads as noise.
+Find the moments where personality and unexpected polish would turn a functional interface into one users remember and
+tell other people about. Add only where the moment earns it; delight everywhere reads as noise.
 
 ---
 
 ## Register
 
-Brand: delight can be distributed across copy voice, section transitions, discovery rewards, seasonal touches, personality across the whole surface.
+Brand: delight can be distributed across copy voice, section transitions, discovery rewards, seasonal touches,
+personality across the whole surface.
 
-Product: delight at specific moments, not pages. Completion, first-time actions, error recovery, milestone crossings. Reliability and consistency carry the rest of the experience; delight pushed everywhere reads as noise.
+Product: delight at specific moments, not pages. Completion, first-time actions, error recovery, milestone crossings.
+Reliability and consistency carry the rest of the experience; delight pushed everywhere reads as noise.
 
 ---
 
@@ -17,53 +20,59 @@ Product: delight at specific moments, not pages. Completion, first-time actions,
 Identify where delight would enhance (not distract from) the experience:
 
 1. **Find natural delight moments**:
-   - **Success states**: Completed actions (save, send, publish)
-   - **Empty states**: First-time experiences, onboarding
-   - **Loading states**: Waiting periods that could be entertaining
-   - **Achievements**: Milestones, streaks, completions
-   - **Interactions**: Hover states, clicks, drags
-   - **Errors**: Softening frustrating moments
-   - **Easter eggs**: Hidden discoveries for curious users
+    - **Success states**: Completed actions (save, send, publish)
+    - **Empty states**: First-time experiences, onboarding
+    - **Loading states**: Waiting periods that could be entertaining
+    - **Achievements**: Milestones, streaks, completions
+    - **Interactions**: Hover states, clicks, drags
+    - **Errors**: Softening frustrating moments
+    - **Easter eggs**: Hidden discoveries for curious users
 
 2. **Understand the context**:
-   - What's the brand personality? (Playful? Professional? Quirky? Elegant?)
-   - Who's the audience? (Tech-savvy? Creative? Corporate?)
-   - What's the emotional context? (Accomplishment? Exploration? Frustration?)
-   - What's appropriate? (Banking app ≠ gaming app)
+    - What's the brand personality? (Playful? Professional? Quirky? Elegant?)
+    - Who's the audience? (Tech-savvy? Creative? Corporate?)
+    - What's the emotional context? (Accomplishment? Exploration? Frustration?)
+    - What's appropriate? (Banking app ≠ gaming app)
 
 3. **Define delight strategy**:
-   - **Subtle sophistication**: Refined micro-interactions (luxury brands)
-   - **Playful personality**: Whimsical illustrations and copy (consumer apps)
-   - **Helpful surprises**: Anticipating needs before users ask (productivity tools)
-   - **Sensory richness**: Satisfying sounds, smooth animations (creative tools)
+    - **Subtle sophistication**: Refined micro-interactions (luxury brands)
+    - **Playful personality**: Whimsical illustrations and copy (consumer apps)
+    - **Helpful surprises**: Anticipating needs before users ask (productivity tools)
+    - **Sensory richness**: Satisfying sounds, smooth animations (creative tools)
 
-If any of these are unclear from the codebase, STOP and use Codex's structured user-input/question tool when available; if unavailable, ask directly in chat to clarify what you cannot infer.
+If any of these are unclear from the codebase, STOP and use Codex's structured user-input/question tool when available;
+if unavailable, ask directly in chat to clarify what you cannot infer.
 
-**CRITICAL**: Delight should enhance usability, never obscure it. If users notice the delight more than accomplishing their goal, you've gone too far.
+**CRITICAL**: Delight should enhance usability, never obscure it. If users notice the delight more than accomplishing
+their goal, you've gone too far.
 
 ## Delight Principles
 
 Follow these guidelines:
 
 ### Delight Amplifies, Never Blocks
+
 - Delight moments should be quick (< 1 second)
 - Never delay core functionality for delight
 - Make delight skippable or subtle
 - Respect user's time and task focus
 
 ### Surprise and Discovery
+
 - Hide delightful details for users to discover
 - Reward exploration and curiosity
 - Don't announce every delight moment
 - Let users share discoveries with others
 
 ### Appropriate to Context
+
 - Match delight to emotional moment (celebrate success, empathize with errors)
 - Respect the user's state (don't be playful during critical errors)
 - Match brand personality and audience expectations
 - Cultural sensitivity (what's delightful varies by culture)
 
 ### Compound Over Time
+
 - Delight should remain fresh with repeated use
 - Vary responses (not same animation every time)
 - Reveal deeper layers with continued use
@@ -76,6 +85,7 @@ Add personality and joy through these methods:
 ### Micro-interactions & Animation
 
 **Button delight**:
+
 ```css
 /* Satisfying button press */
 .button {
@@ -95,18 +105,21 @@ Add personality and joy through these methods:
 ```
 
 **Loading delight**:
+
 - Playful loading animations (not just spinners)
 - Personality in loading messages (write product-specific ones, not generic AI filler)
 - Progress indication with encouraging messages
 - Skeleton screens with subtle animations
 
 **Success animations**:
+
 - Checkmark draw animation
 - Confetti burst for major achievements
 - Gentle scale + fade for confirmation
 - Satisfying sound effects (subtle)
 
 **Hover surprises**:
+
 - Icons that animate on hover
 - Color shifts or glow effects
 - Tooltip reveals with personality
@@ -115,6 +128,7 @@ Add personality and joy through these methods:
 ### Personality in Copy
 
 **Playful error messages**:
+
 ```
 "Error 404"
 "This page is playing hide and seek. (And winning)"
@@ -124,6 +138,7 @@ Add personality and joy through these methods:
 ```
 
 **Encouraging empty states**:
+
 ```
 "No projects"
 "Your canvas awaits. Create something amazing."
@@ -133,6 +148,7 @@ Add personality and joy through these methods:
 ```
 
 **Playful labels & tooltips**:
+
 ```
 "Delete"
 "Send to void" (for playful brand)
@@ -146,18 +162,21 @@ Add personality and joy through these methods:
 ### Illustrations & Visual Personality
 
 **Custom illustrations**:
+
 - Empty state illustrations (not stock icons)
 - Error state illustrations (friendly monsters, quirky characters)
 - Loading state illustrations (animated characters)
 - Success state illustrations (celebrations)
 
 **Icon personality**:
+
 - Custom icon set matching brand personality
 - Animated icons (subtle motion on hover/click)
 - Illustrative icons (more detailed than generic)
 - Consistent style across all icons
 
 **Background effects**:
+
 - Subtle particle effects
 - Gradient mesh backgrounds
 - Geometric patterns
@@ -167,24 +186,28 @@ Add personality and joy through these methods:
 ### Satisfying Interactions
 
 **Drag and drop delight**:
+
 - Lift effect on drag (shadow, scale)
 - Snap animation when dropped
 - Satisfying placement sound
 - Undo toast ("Dropped in wrong place? [Undo]")
 
 **Toggle switches**:
+
 - Smooth slide with spring physics
 - Color transition
 - Haptic feedback on mobile
 - Optional sound effect
 
 **Progress & achievements**:
+
 - Streak counters with celebratory milestones
 - Progress bars that "celebrate" at 100%
 - Badge unlocks with animation
 - Playful stats ("You're on fire! 5 days in a row")
 
 **Form interactions**:
+
 - Input fields that animate on focus
 - Checkboxes with a satisfying scale pulse when checked
 - Success state that celebrates valid input
@@ -193,6 +216,7 @@ Add personality and joy through these methods:
 ### Sound Design
 
 **Subtle audio cues** (when appropriate):
+
 - Notification sounds (distinctive but not annoying)
 - Success sounds (satisfying "ding")
 - Error sounds (empathetic, not harsh)
@@ -200,6 +224,7 @@ Add personality and joy through these methods:
 - Ambient background audio (very subtle)
 
 **IMPORTANT**:
+
 - Respect hk-system sound settings
 - Provide mute option
 - Keep volumes quiet (subtle cues, not alarms)
@@ -208,6 +233,7 @@ Add personality and joy through these methods:
 ### Easter Eggs & Hidden Delights
 
 **Discovery rewards**:
+
 - Konami code unlocks special theme
 - Hidden keyboard shortcuts (Cmd+K for special features)
 - Hover reveals on logos or illustrations
@@ -215,12 +241,14 @@ Add personality and joy through these methods:
 - Console messages for developers ("Like what you see? We're hiring!")
 
 **Seasonal touches**:
+
 - Holiday themes (subtle, tasteful)
 - Seasonal color shifts
 - Weather-based variations
 - Time-based changes (dark at night, light during day)
 
 **Contextual personality**:
+
 - Different messages based on time of day
 - Responses to specific user actions
 - Randomized variations (not same every time)
@@ -229,6 +257,7 @@ Add personality and joy through these methods:
 ### Loading & Waiting States
 
 **Make waiting engaging**:
+
 - Interesting loading messages that rotate
 - Progress bars with personality
 - Mini-games during long loads
@@ -243,11 +272,14 @@ Loading messages: write ones specific to your product, not generic AI filler:
 - "Checking for updates since yesterday..."
 ```
 
-**WARNING**: Avoid cliched loading messages like "Herding pixels", "Teaching robots to dance", "Consulting the magic 8-ball", "Counting backwards from infinity". These are AI-slop copy, instantly recognizable as machine-generated. Write messages that are specific to what your product actually does.
+**WARNING**: Avoid cliched loading messages like "Herding pixels", "Teaching robots to dance", "Consulting the magic
+8-ball", "Counting backwards from infinity". These are AI-slop copy, instantly recognizable as machine-generated. Write
+messages that are specific to what your product actually does.
 
 ### Celebration Moments
 
 **Success celebrations**:
+
 - Confetti for major milestones
 - Animated checkmarks for completions
 - Progress bar celebrations at 100%
@@ -255,6 +287,7 @@ Loading messages: write ones specific to your product, not generic AI filler:
 - Personalized messages ("You published your 10th article!")
 
 **Milestone recognition**:
+
 - First-time actions get special treatment
 - Streak tracking and celebration
 - Progress toward goals
@@ -263,22 +296,26 @@ Loading messages: write ones specific to your product, not generic AI filler:
 ## Implementation Patterns
 
 **Animation libraries**:
+
 - Framer Motion (React)
 - GSAP (universal)
 - Lottie (After Effects animations)
 - Canvas confetti (party effects)
 
 **Sound libraries**:
+
 - Howler.js (audio management)
 - Use-sound (React hook)
 
 **Physics libraries**:
+
 - React Spring (spring physics)
 - Popmotion (animation primitives)
 
 **IMPORTANT**: File size matters. Compress images, optimize animations, lazy load delight features.
 
 **NEVER**:
+
 - Delay core functionality for delight
 - Force users through delightful moments (make skippable)
 - Use delight to hide poor UX

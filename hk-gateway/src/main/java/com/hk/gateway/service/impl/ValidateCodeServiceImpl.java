@@ -1,9 +1,5 @@
 package com.hk.gateway.service.impl;
 
-import java.awt.image.BufferedImage;
-import java.io.IOException;
-import java.util.concurrent.TimeUnit;
-
 import com.google.code.kaptcha.Producer;
 import com.hk.common.core.constant.CacheConstants;
 import com.hk.common.core.constant.Constants;
@@ -16,9 +12,13 @@ import com.hk.common.redis.service.RedisService;
 import com.hk.gateway.config.properties.CaptchaProperties;
 import com.hk.gateway.service.ValidateCodeService;
 import jakarta.annotation.Resource;
-import javax.imageio.ImageIO;
 import org.springframework.stereotype.Service;
 import org.springframework.util.FastByteArrayOutputStream;
+
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+import java.io.IOException;
+import java.util.concurrent.TimeUnit;
 
 /**
  * 验证码实现处理

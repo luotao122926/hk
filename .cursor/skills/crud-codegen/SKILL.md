@@ -12,7 +12,9 @@ disable-model-invocation: true
 
 # Demo 业务模块代码生成
 
-根据**表结构（DDL）**或**已有类对象（字段列表）**，在指定包下生成完整 CRUD + 导出 + **通用导入 Service**。导入走 `CommonImportController`（`/hk-common/import/data`），由继承 `AbstractImportService` 的实现类完成。生成前必须先阅读目标模块已有同类文件，保持命名、注解、SQL 方言与项目一致。
+根据**表结构（DDL）**或**已有类对象（字段列表）**，在指定包下生成完整 CRUD + 导出 + **通用导入 Service**。导入走
+`CommonImportController`（`/hk-common/import/data`），由继承 `AbstractImportService` 的实现类完成。生成前必须先阅读目标模块已有同类文件，保持命名、注解、SQL
+方言与项目一致。
 
 ## 触发条件
 
@@ -22,26 +24,26 @@ disable-model-invocation: true
 
 ## 生成前必问 / 必确认
 
-| 参数 | 说明 | 本项目默认 |
-|------|------|------------|
-| `module` | Maven 模块 | `demo-hk-system`（业务）、`demo-admin`（Controller） |
-| `tableName` | 数据库表名 | 如 `biz_order` |
-| `businessName` | 业务英文名（驼峰） | 如 `BizOrder` |
-| `permissionPrefix` | 权限标识前缀 | 如 `hk-system:order` |
-| `hk-apiPath` | 接口路径 | 如 `/hk-system/order` |
-| `primaryKey` | 主键列 / 字段 | 如 `order_id` → `orderId` |
-| `importType` | 通用导入类型编码 | 如 `biz_order`（`@ImportService.type`，全局唯一） |
-| `uniqueKeyField` | ImportDTO 业务唯一键 | 如 `orderCode`（对应 `getUniqueKey()`） |
+| 参数                 | 说明                       | 本项目默认                                              |
+|--------------------|--------------------------|----------------------------------------------------|
+| `module`           | Maven 模块                 | `demo-hk-system`（业务）、`demo-admin`（Controller）      |
+| `tableName`        | 数据库表名                    | 如 `biz_order`                                      |
+| `businessName`     | 业务英文名（驼峰）                | 如 `BizOrder`                                       |
+| `permissionPrefix` | 权限标识前缀                   | 如 `hk-system:order`                                |
+| `hk-apiPath`       | 接口路径                     | 如 `/hk-system/order`                               |
+| `primaryKey`       | 主键列 / 字段                 | 如 `order_id` → `orderId`                           |
+| `importType`       | 通用导入类型编码                 | 如 `biz_order`（`@ImportService.type`，全局唯一）          |
+| `uniqueKeyField`   | ImportDTO 业务唯一键          | 如 `orderCode`（对应 `getUniqueKey()`）                 |
 | **`frontendPage`** | **（可选）** 前端列表页挂载的路由 path | 如 `/algorithm-exec/log`、`/order/order`；见下文「前端页面联动」 |
 
 未指定时从表名推导：`biz_order` → 类名 `BizOrder`，路径 `/hk-system/order`（或与用户给定模块前缀一致）。
 
 ### 前端页面联动（demo-ui）
 
-| 条件 | 行为 |
-|------|------|
+| 条件                                  | 行为                                                                                              |
+|-------------------------------------|-------------------------------------------------------------------------------------------------|
 | 用户**已指定** `frontendPage`（菜单路由 path） | 后端代码生成并编译通过后，**必须**读取并执行 [demo-ui](../demo-ui/SKILL.md) skill，在同一任务内生成前端列表页；前端样式需对齐 hk-admin 风格 |
-| 用户**未指定** `frontendPage` | **仅生成后端**，不调用 demo-ui、不创建 `ui/src/views` / `hk-api` / 路由覆盖 |
+| 用户**未指定** `frontendPage`            | **仅生成后端**，不调用 demo-ui、不创建 `ui/src/views` / `hk-api` / 路由覆盖                                      |
 
 `frontendPage` 示例（与 `ui/src/config/menu.ts` 中 `path` 一致）：
 
@@ -50,15 +52,16 @@ disable-model-invocation: true
 
 生成前端时向 demo-ui 传递的上下文（写入执行说明，不必单独文件）：
 
-| 传给 demo-ui | 来源 |
-|--------------|------|
-| `controllerPath` | 本次生成的 `{BusinessName}Controller.java` 绝对路径 |
-| `entityPath` | 本次生成的 `{BusinessName}.java` 绝对路径 |
-| `frontendPage` | 用户指定的路由 path（与上表相同） |
-| `pageTitle` | 用户指定，或从菜单项 `title` / 表注释推导 |
-| `hk-apiPath` | 本次 Controller 的 `@RequestMapping`（如 `/algorithm/task`） |
+| 传给 demo-ui       | 来源                                                     |
+|------------------|--------------------------------------------------------|
+| `controllerPath` | 本次生成的 `{BusinessName}Controller.java` 绝对路径             |
+| `entityPath`     | 本次生成的 `{BusinessName}.java` 绝对路径                       |
+| `frontendPage`   | 用户指定的路由 path（与上表相同）                                    |
+| `pageTitle`      | 用户指定，或从菜单项 `title` / 表注释推导                             |
+| `hk-apiPath`     | 本次 Controller 的 `@RequestMapping`（如 `/algorithm/task`） |
 
-> **注意**：`frontendPage`（菜单路由）与 `hk-apiPath`（接口前缀）可以不同。例如菜单 `/algorithm-exec/log` 对接接口 `/algorithm/task` 时，demo-ui 按 Controller 扫接口，路由注册用 `frontendPage`。
+> **注意**：`frontendPage`（菜单路由）与 `hk-apiPath`（接口前缀）可以不同。例如菜单 `/algorithm-exec/log` 对接接口
+`/algorithm/task` 时，demo-ui 按 Controller 扫接口，路由注册用 `frontendPage`。
 
 ## 包路径约定（可配置，默认如下）
 
@@ -79,28 +82,29 @@ demo-admin/src/main/java/com/demo/web/controller/hk-system/
   {BusinessName}Controller.java
 ```
 
-> 本项目持久层接口命名为 **Mapper**，XML 的 `namespace` 必须为 Mapper 接口全限定名。对用户说明时可用「Dao」，生成文件仍用 `XxxMapper`。
+> 本项目持久层接口命名为 **Mapper**，XML 的 `namespace` 必须为 Mapper 接口全限定名。对用户说明时可用「Dao」，生成文件仍用
+`XxxMapper`。
 
 ### Mapper / XML 生成规范（强制）
 
-| 规则 | 说明 |
-|------|------|
-| **`@Param` 全覆盖** | `{BusinessName}Mapper` 接口中**每一个**入参都必须标注 `@Param`，`value` 与 Java 形参名一致（如 `@Param("query") BizOrder query`） |
-| **XML 实体全限定名** | `resultMap` 的 `type`、`parameterType` 等引用实体/对象时，使用**完整类路径**，禁止仅写短类名（如 `com.demo.hk-system.domain.BizOrder`，不用 `BizOrder`） |
-| **XML 与 `@Param` 对齐** | 凡 Mapper 方法对**实体/对象**使用了 `@Param("xxx")`，XML 中**所有**引用该入参的地方（含 `<if test="...">` 与 `#{...}`）必须以 `@Param` 名为前缀，**禁止**直接写属性名 |
-| **典型错误** | 接口 `insert(@Param("bizItem") BizItem bizItem)`，XML 写 `#{itemId}` 或 `test="itemCode != null"` → 运行时报参绑定失败 |
-| **正确写法** | 同上接口应写 `#{bizItem.itemId}`、`test="bizItem.itemCode != null"`；`@Param("list")` 批量写 `collection="list"`、`#{item.xxx}`（`foreach` 的 `item` 为循环变量名，与 `@Param` 无关） |
-| **默认当前时间** | 写入 `create_time` / `update_time` 时统一使用 **`datetime('now', 'localtime')`**（SQLite 本地时间）；**禁止**裸用 `datetime('now')`（UTC）
+| 规则                    | 说明                                                                                                                                                           |
+|-----------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **`@Param` 全覆盖**      | `{BusinessName}Mapper` 接口中**每一个**入参都必须标注 `@Param`，`value` 与 Java 形参名一致（如 `@Param("query") BizOrder query`）                                                   |
+| **XML 实体全限定名**        | `resultMap` 的 `type`、`parameterType` 等引用实体/对象时，使用**完整类路径**，禁止仅写短类名（如 `com.demo.hk-system.domain.BizOrder`，不用 `BizOrder`）                                     |
+| **XML 与 `@Param` 对齐** | 凡 Mapper 方法对**实体/对象**使用了 `@Param("xxx")`，XML 中**所有**引用该入参的地方（含 `<if test="...">` 与 `#{...}`）必须以 `@Param` 名为前缀，**禁止**直接写属性名                                   |
+| **典型错误**              | 接口 `insert(@Param("bizItem") BizItem bizItem)`，XML 写 `#{itemId}` 或 `test="itemCode != null"` → 运行时报参绑定失败                                                     |
+| **正确写法**              | 同上接口应写 `#{bizItem.itemId}`、`test="bizItem.itemCode != null"`；`@Param("list")` 批量写 `collection="list"`、`#{item.xxx}`（`foreach` 的 `item` 为循环变量名，与 `@Param` 无关） |
+| **默认当前时间**            | 写入 `create_time` / `update_time` 时统一使用 **`datetime('now', 'localtime')`**（SQLite 本地时间）；**禁止**裸用 `datetime('now')`（UTC）                                       
 
 ## 命名与类型映射
 
-| 数据库 | Java 实体 | ImportDTO / ExportDTO |
-|--------|-----------|------------------------|
-| bigint / int | Long / Integer | 同实体列 |
-| varchar / text | String | 同实体列 |
-| decimal | BigDecimal | 同实体列 |
-| datetime | Date | 同实体列 |
-| tinyint(1) | String 或 Boolean | 按项目同表惯例 |
+| 数据库            | Java 实体          | ImportDTO / ExportDTO |
+|----------------|------------------|-----------------------|
+| bigint / int   | Long / Integer   | 同实体列                  |
+| varchar / text | String           | 同实体列                  |
+| decimal        | BigDecimal       | 同实体列                  |
+| datetime       | Date             | 同实体列                  |
+| tinyint(1)     | String 或 Boolean | 按项目同表惯例               |
 
 - 表列 `snake_case` → Java `camelCase`；`@Excel(name = "中文列名")` 写在 ImportDTO / ExportDTO 上。
 - 实体继承 `com.demo.hk-common.core.domain.BaseEntity`（含 createBy、createTime、updateBy、updateTime、remark）。
@@ -204,17 +208,19 @@ public class BizOrderExportDTO {
 
 ### 入参注解规范（强制）
 
-| 入参类型 | 注解 | 说明 |
-|----------|------|------|
-| **实体对象**（POST/PUT 请求体） | `@RequestBody` | 配合 `@Validated`；形参名建议 `bizOrder`、`query` 等与业务一致 |
-| **List / Collection**（请求体） | `@RequestBody` | 如 `batchSave(@RequestBody List<BizOrder> list)` |
-| **实体对象**（GET 查询条件、非 body） | `@ModelAttribute("query")` | 分页列表、导出筛选等；`value` 与形参名一致（如 `query`） |
-| **路径变量**（`/{id}`、`/{ids}`） | `@PathVariable("xxx")` | `value` 与形参名一致，如 `@PathVariable("orderId") Long orderId` |
-| **基本类型 / 包装类 / String**（独立查询参数） | `@RequestParam("xxx")` | `value` 与形参名一致；如 `@RequestParam("status") String status` |
+| 入参类型                            | 注解                         | 说明                                                       |
+|---------------------------------|----------------------------|----------------------------------------------------------|
+| **实体对象**（POST/PUT 请求体）          | `@RequestBody`             | 配合 `@Validated`；形参名建议 `bizOrder`、`query` 等与业务一致          |
+| **List / Collection**（请求体）      | `@RequestBody`             | 如 `batchSave(@RequestBody List<BizOrder> list)`          |
+| **实体对象**（GET 查询条件、非 body）       | `@ModelAttribute("query")` | 分页列表、导出筛选等；`value` 与形参名一致（如 `query`）                     |
+| **路径变量**（`/{id}`、`/{ids}`）      | `@PathVariable("xxx")`     | `value` 与形参名一致，如 `@PathVariable("orderId") Long orderId` |
+| **基本类型 / 包装类 / String**（独立查询参数） | `@RequestParam("xxx")`     | `value` 与形参名一致；如 `@RequestParam("status") String status` |
 
-**基本类型**含：`String`、`Long`、`Integer`、`int`、`long`、`boolean`、`Boolean`、`Double`、`BigDecimal` 等；**非**自定义实体、**非** `List`/`Collection`。
+**基本类型**含：`String`、`Long`、`Integer`、`int`、`long`、`boolean`、`Boolean`、`Double`、`BigDecimal` 等；**非**自定义实体、**非
+** `List`/`Collection`。
 
-**禁止**：入参无任何绑定注解；实体作 POST/PUT body 却未加 `@RequestBody`；标量查询参数未加 `@RequestParam`；GET 列表查询实体误用 `@RequestBody`。
+**禁止**：入参无任何绑定注解；实体作 POST/PUT body 却未加 `@RequestBody`；标量查询参数未加 `@RequestParam`；GET 列表查询实体误用
+`@RequestBody`。
 
 必须 `import`：
 
@@ -227,14 +233,14 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 ### 接口约定
 
-| 方法 | HTTP | 路径 | 入参注解要点 |
-|------|------|------|----------------|
-| 分页查询 | GET | `/list` | `@ModelAttribute("query") {Entity} query` |
-| 详情 | GET | `/{id}` | `@PathVariable("{pk}")` |
-| 新增 | POST | `/` | `@Validated @RequestBody {Entity} xxx` |
-| 编辑 | PUT | `/` | `@Validated @RequestBody {Entity} xxx`，`setUpdateBy` |
-| 删除 | DELETE | `/{ids}` | `@PathVariable("{pk}s")` 数组或集合 |
-| 导出 | POST | `/export` | `HttpServletResponse` + `@ModelAttribute("query")` |
+| 方法   | HTTP   | 路径        | 入参注解要点                                               |
+|------|--------|-----------|------------------------------------------------------|
+| 分页查询 | GET    | `/list`   | `@ModelAttribute("query") {Entity} query`            |
+| 详情   | GET    | `/{id}`   | `@PathVariable("{pk}")`                              |
+| 新增   | POST   | `/`       | `@Validated @RequestBody {Entity} xxx`               |
+| 编辑   | PUT    | `/`       | `@Validated @RequestBody {Entity} xxx`，`setUpdateBy` |
+| 删除   | DELETE | `/{ids}`  | `@PathVariable("{pk}s")` 数组或集合                       |
+| 导出   | POST   | `/export` | `HttpServletResponse` + `@ModelAttribute("query")`   |
 
 ### 完整模板示例
 
@@ -291,7 +297,8 @@ public class BizOrderController extends BaseController {
 
 增删改返回：`return toAjax(rows)`；业务校验失败：`return error("消息")`。
 
-> **导入接口**：不在业务 Controller 生成 `/importData`。前端调用 `POST /hk-common/import/data?importType={importType}`，请求体 `multipart` 上传 `hk-file`，由 `{BusinessName}ImportService` 自动注册处理。
+> **导入接口**：不在业务 Controller 生成 `/importData`。前端调用 `POST /hk-common/import/data?importType={importType}`，请求体
+`multipart` 上传 `hk-file`，由 `{BusinessName}ImportService` 自动注册处理。
 
 ---
 
@@ -416,23 +423,23 @@ public class BizOrderImportService
 
 ### 必须实现的 4 个抽象/接口方法
 
-| 方法 | 说明 |
-|------|------|
-| `getImportDtoClass()` | 返回 `{BusinessName}ImportDTO.class` |
-| `getEntityConverter()` | `convertForInsert` / `convertForUpdate` |
-| `loadExistingData(List<T>)` | 单段（≤500 条）按唯一键查库，返回 `Map<唯一键, 实体>`；`getExistingData` 由基类分段合并 |
+| 方法                            | 说明                                                                      |
+|-------------------------------|-------------------------------------------------------------------------|
+| `getImportDtoClass()`         | 返回 `{BusinessName}ImportDTO.class`                                      |
+| `getEntityConverter()`        | `convertForInsert` / `convertForUpdate`                                 |
+| `loadExistingData(List<T>)`   | 单段（≤500 条）按唯一键查库，返回 `Map<唯一键, 实体>`；`getExistingData` 由基类分段合并            |
 | `insertBatch` / `updateBatch` | 单段持久化，委托 `I{BusinessName}Service.batchInsert/batchUpdate`；基类按 500 条分段调用 |
 
 > **分段大小**：`AbstractImportService` 默认 `IMPORT_BATCH_SIZE = 500`，历史查询与批量新增/更新均自动分段，子类只需实现单段逻辑。
 
 ### 可选覆写
 
-| 方法 | 默认行为 |
-|------|----------|
-| `validateRow` | 不校验 |
-| `getExternalValidation` | 不启用外部校验 |
-| `resolveImportType` | 唯一键在 `existingData` 中则为 UPDATE，否则 INSERT |
-| `stopOnValidationError` | `true`，有错误则不落库 |
+| 方法                      | 默认行为                                     |
+|-------------------------|------------------------------------------|
+| `validateRow`           | 不校验                                      |
+| `getExternalValidation` | 不启用外部校验                                  |
+| `resolveImportType`     | 唯一键在 `existingData` 中则为 UPDATE，否则 INSERT |
+| `stopOnValidationError` | `true`，有错误则不落库                           |
 
 ### Mapper 为导入补充查询
 
@@ -465,16 +472,16 @@ List<BizOrder> selectBizOrderByOrderCodes(@Param("codes") List<String> codes);
 
 **接口 `I{BusinessName}Service` 必须包含：**
 
-| 方法 | 说明 |
-|------|------|
-| `select{X}List({X} query)` | 分页列表（Controller 已 `startPage()`） |
-| `select{X}ById(Long id)` | 详情 |
-| `insert{X}({X} entity)` | 单条新增 |
-| `batchInsert(List<{X}> list)` | 批量新增 |
-| `update{X}({X} entity)` | 单条编辑 |
-| `batchUpdate(List<{X}> list)` | 批量编辑 |
-| `delete{X}ById(Long id)` | 单条删除 |
-| `delete{X}ByIds(Long[] ids)` | 批量删除 |
+| 方法                            | 说明                               |
+|-------------------------------|----------------------------------|
+| `select{X}List({X} query)`    | 分页列表（Controller 已 `startPage()`） |
+| `select{X}ById(Long id)`      | 详情                               |
+| `insert{X}({X} entity)`       | 单条新增                             |
+| `batchInsert(List<{X}> list)` | 批量新增                             |
+| `update{X}({X} entity)`       | 单条编辑                             |
+| `batchUpdate(List<{X}> list)` | 批量编辑                             |
+| `delete{X}ById(Long id)`      | 单条删除                             |
+| `delete{X}ByIds(Long[] ids)`  | 批量删除                             |
 
 **实现类** `@Service`，注入 Mapper，`@Transactional` 用于批量写。
 
@@ -544,7 +551,8 @@ public interface BizOrderMapper {
 **XML** 路径：`demo-hk-system/src/main/resources/mapper/hk-system/BizOrderMapper.xml`
 
 - `resultMap` 的 `type`、`select`/`insert`/`update` 的 `parameterType`（若有）使用实体**全限定类名**
-- 条件里访问实体属性时，`<if test>` 与 `#{...}` **都必须**带 `@Param` 前缀（如 `@Param("query")` → `query.orderCode`；`@Param("bizItem")` → `#{bizItem.itemId}`）
+- 条件里访问实体属性时，`<if test>` 与 `#{...}` **都必须**带 `@Param` 前缀（如 `@Param("query")` → `query.orderCode`；
+  `@Param("bizItem")` → `#{bizItem.itemId}`）
 - 仅当方法**只有一个入参且未加 `@Param`** 时，才可省略前缀（本项目规范要求全部加 `@Param`，故**始终带前缀**）
 
 ```xml
@@ -644,16 +652,17 @@ public interface BizOrderMapper {
 
 ### 批量更新 SQL 规范（强制）
 
-本项目批量更新**必须**使用 `CASE {pk_column} WHEN ... THEN ... END` + `WHERE {pk_column} IN (...)` 单条 SQL，**禁止**在 Service 中循环调用单条 `update`，**禁止** `<foreach separator=";">` 多语句拼接。
+本项目批量更新**必须**使用 `CASE {pk_column} WHEN ... THEN ... END` + `WHERE {pk_column} IN (...)` 单条 SQL，**禁止**在
+Service 中循环调用单条 `update`，**禁止** `<foreach separator=";">` 多语句拼接。
 
-| 规则 | 说明 |
-|------|------|
-| **Mapper 方法** | `int batchUpdate(@Param("list") List<{X}> list);` |
-| **SET 列** | 每列一个 `CASE {pk_column} WHEN #{item.pk} THEN #{item.col} ... END`；与单条 `update{X}` 可更新列一致 |
-| **update_time** | 统一 `datetime('now', 'localtime')`，勿放入 CASE |
-| **WHERE** | `{pk_column} IN (...)`，`foreach` 收集 `#{item.pk}` |
-| **布尔列** | `THEN` 内写 `case when #{item.xxx} then '1' else '0' end`（与 `insert` 一致） |
-| **Service** | `batchUpdate` 直接 `return mapper.batchUpdate(list)`，勿循环 |
+| 规则              | 说明                                                                                      |
+|-----------------|-----------------------------------------------------------------------------------------|
+| **Mapper 方法**   | `int batchUpdate(@Param("list") List<{X}> list);`                                       |
+| **SET 列**       | 每列一个 `CASE {pk_column} WHEN #{item.pk} THEN #{item.col} ... END`；与单条 `update{X}` 可更新列一致 |
+| **update_time** | 统一 `datetime('now', 'localtime')`，勿放入 CASE                                              |
+| **WHERE**       | `{pk_column} IN (...)`，`foreach` 收集 `#{item.pk}`                                        |
+| **布尔列**         | `THEN` 内写 `case when #{item.xxx} then '1' else '0' end`（与 `insert` 一致）                  |
+| **Service**     | `batchUpdate` 直接 `return mapper.batchUpdate(list)`，勿循环                                  |
 
 模板（列名按表替换）：
 
@@ -684,7 +693,9 @@ public interface BizOrderMapper {
 </update>
 ```
 
-> **校验**：Mapper 接口是否存在未加 `@Param` 的入参；XML 中是否仍出现 `type="BizOrder"`、`parameterType="BizOrder"` 等短类名；`create_time` / `update_time` 是否误用 `sysdate()`；**实体入参在 XML 中是否漏写 `@Param` 前缀**（对照接口逐个方法检查 `test` 与 `#{}`）；`batchUpdate` 是否采用 `CASE WHEN` + `IN` 而非循环单条更新。
+> **校验**：Mapper 接口是否存在未加 `@Param` 的入参；XML 中是否仍出现 `type="BizOrder"`、`parameterType="BizOrder"` 等短类名；
+`create_time` / `update_time` 是否误用 `sysdate()`；**实体入参在 XML 中是否漏写 `@Param` 前缀**（对照接口逐个方法检查
+`test` 与 `#{}`）；`batchUpdate` 是否采用 `CASE WHEN` + `IN` 而非循环单条更新。
 
 ---
 
@@ -734,7 +745,8 @@ CREATE TABLE biz_order (
 - **不要**在 Mapper 接口中省略 `@Param`（哪怕只有一个入参）
 - **不要**在 XML 中用短类名作为 `type` / `parameterType`（必须用实体全限定路径，如 `com.demo.hk-system.domain.BizOrder`）
 - **不要**在 Mapper XML 中使用 `sysdate()` 写入时间；统一使用 `datetime('now', 'localtime')`
-- **不要**在已有 `@Param("xxx")` 的实体入参上，于 XML 中直接写 `#{property}` 或 `test="property != null"`（必须 `#{xxx.property}`、`test="xxx.property != null"`）
+- **不要**在已有 `@Param("xxx")` 的实体入参上，于 XML 中直接写 `#{property}` 或 `test="property != null"`（必须
+  `#{xxx.property}`、`test="xxx.property != null"`）
 - ImportService **必须**继承 `AbstractImportService`，不要手写 `processData` 主流程
 - ImportDTO **必须**实现 `ImportData`，`getUniqueKey()` 与 `getExistingData` 的 key 一致
 - `importType` 全局唯一，重复注册会导致启动失败
@@ -767,12 +779,13 @@ CREATE TABLE biz_order (
 6. 告知用户：菜单 path、实际访问 URL、是否需 npm run build:admin
 ```
 
-**未指定 `frontendPage` 时**：步骤 9 整段跳过；回复中说明「未指定前端页面路径，未生成 UI；若需要请提供 `frontendPage`（如 `/order/order`）」。
+**未指定 `frontendPage` 时**：步骤 9 整段跳过；回复中说明「未指定前端页面路径，未生成 UI；若需要请提供 `frontendPage`（如
+`/order/order`）」。
 
 ### 用户话术示例
 
-| 用户说法 | `frontendPage` |
-|----------|----------------|
-| 「生成 CRUD，前端挂在执行日志」 | `/algorithm-exec/log` |
-| 「frontendPage: /product/material」 | `/product/material` |
-| 「只生成后端」 / 未提前端 | （不填，跳过 demo-ui） |
+| 用户说法                              | `frontendPage`        |
+|-----------------------------------|-----------------------|
+| 「生成 CRUD，前端挂在执行日志」                | `/algorithm-exec/log` |
+| 「frontendPage: /product/material」 | `/product/material`   |
+| 「只生成后端」 / 未提前端                    | （不填，跳过 demo-ui）       |

@@ -1,14 +1,13 @@
-<script setup lang="ts">
-import { onMounted } from 'vue'
-import { AppShell } from '@hk/ui'
-import { showNotice } from '@hk/core'
-import { getService, runtimeEnv } from '@hk/config'
-import { exportCsv, type ConfigRow } from '@hk/core'
+<script lang="ts" setup>
+import {onMounted} from 'vue'
+import {AppShell} from '@hk/ui'
+import {type ConfigRow, exportCsv, showNotice} from '@hk/core'
+import {getService, runtimeEnv} from '@hk/config'
 import SystemDateRangeField from '../components/SystemDateRangeField.vue'
 import SystemMoreActions from '../components/SystemMoreActions.vue'
 import SystemPagination from '../components/SystemPagination.vue'
 import SystemConfigFormDialog from '../components/SystemConfigFormDialog.vue'
-import { useSystemConfigs } from '../composables/useSystemConfigs'
+import {useSystemConfigs} from '../composables/useSystemConfigs'
 
 const service = getService('system')
 const {
@@ -64,13 +63,13 @@ async function handleRefreshCache() {
 
 function handleExport() {
   exportCsv<ConfigRow>('system-configs.csv', [
-    { label: '参数编号', value: 'configId' },
-    { label: '参数名称', value: 'configName' },
-    { label: '参数键名', value: 'configKey' },
-    { label: '参数键值', value: 'configValue' },
-    { label: '系统内置', value: (row) => (row.configType === 'Y' ? '是' : '否') },
-    { label: '备注', value: 'remark' },
-    { label: '创建时间', value: 'createTime' }
+    {label: '参数编号', value: 'configId'},
+    {label: '参数名称', value: 'configName'},
+    {label: '参数键名', value: 'configKey'},
+    {label: '参数键值', value: 'configValue'},
+    {label: '系统内置', value: (row) => (row.configType === 'Y' ? '是' : '否')},
+    {label: '备注', value: 'remark'},
+    {label: '创建时间', value: 'createTime'}
   ], rows.value)
 }
 
@@ -79,21 +78,21 @@ onMounted(fetchConfigs)
 
 <template>
   <AppShell
-    :title="`${service.title} / 参数配置`"
-    description="参数配置已经迁移到新的 system 子应用，当前支持查询、时间范围筛选、新增编辑删除、缓存刷新与表格导出。"
-    :accent="service.accent"
-    :env-label="runtimeEnv.appEnv"
+      :accent="service.accent"
+      :env-label="runtimeEnv.appEnv"
+      :title="`${service.title} / 参数配置`"
+      description="参数配置已经迁移到新的 system 子应用，当前支持查询、时间范围筛选、新增编辑删除、缓存刷新与表格导出。"
   >
     <div class="config-page">
       <section class="hk-panel">
         <div class="config-toolbar">
           <label class="config-field">
             <span>参数名称</span>
-            <input v-model="query.configName" type="text" placeholder="请输入参数名称" @keyup.enter="handleSearch" />
+            <input v-model="query.configName" placeholder="请输入参数名称" type="text" @keyup.enter="handleSearch"/>
           </label>
           <label class="config-field">
             <span>参数键名</span>
-            <input v-model="query.configKey" type="text" placeholder="请输入参数键名" @keyup.enter="handleSearch" />
+            <input v-model="query.configKey" placeholder="请输入参数键名" type="text" @keyup.enter="handleSearch"/>
           </label>
           <label class="config-field">
             <span>系统内置</span>
@@ -103,14 +102,18 @@ onMounted(fetchConfigs)
               <option value="N">否</option>
             </select>
           </label>
-          <SystemDateRangeField v-model:start="query.beginTime" v-model:end="query.endTime" />
+          <SystemDateRangeField v-model:end="query.endTime" v-model:start="query.beginTime"/>
           <div class="config-actions">
-            <button class="config-btn" :disabled="loading" @click="handleSearch">{{ loading ? '查询中...' : '查询' }}</button>
+            <button :disabled="loading" class="config-btn" @click="handleSearch">{{
+                loading ? '查询中...' : '查询'
+              }}
+            </button>
             <button class="config-btn config-btn--create" @click="openCreateForm">新增参数</button>
             <SystemMoreActions>
               <button class="config-btn config-btn--plain" @click="handleReset">重置</button>
-              <button class="config-btn config-btn--warning" :disabled="!rows.length" @click="handleExport">导出</button>
-              <button class="config-btn config-btn--soft" :disabled="refreshing" @click="handleRefreshCache">
+              <button :disabled="!rows.length" class="config-btn config-btn--warning" @click="handleExport">导出
+              </button>
+              <button :disabled="refreshing" class="config-btn config-btn--soft" @click="handleRefreshCache">
                 {{ refreshing ? '刷新中...' : '刷新缓存' }}
               </button>
             </SystemMoreActions>
@@ -124,7 +127,8 @@ onMounted(fetchConfigs)
             <p class="hk-eyebrow">参数总数</p>
             <h2 class="hk-card-title">{{ total }}</h2>
           </div>
-          <p class="hk-card-desc">这块主要承接系统参数维护、运行时开关和值班排查常用配置，已经补齐新壳内的基础运维动作。</p>
+          <p class="hk-card-desc">
+            这块主要承接系统参数维护、运行时开关和值班排查常用配置，已经补齐新壳内的基础运维动作。</p>
         </div>
 
         <p v-if="errorMessage" class="config-error">{{ errorMessage }}</p>
@@ -132,58 +136,59 @@ onMounted(fetchConfigs)
         <div v-if="hasRows" class="config-table-wrap">
           <table class="config-table">
             <thead>
-              <tr>
-                <th>参数编号</th>
-                <th>参数名称</th>
-                <th>参数键名</th>
-                <th>参数键值</th>
-                <th>系统内置</th>
-                <th>备注</th>
-                <th>创建时间</th>
-                <th>操作</th>
-              </tr>
+            <tr>
+              <th>参数编号</th>
+              <th>参数名称</th>
+              <th>参数键名</th>
+              <th>参数键值</th>
+              <th>系统内置</th>
+              <th>备注</th>
+              <th>创建时间</th>
+              <th>操作</th>
+            </tr>
             </thead>
             <tbody>
-              <tr v-for="row in rows" :key="row.configId">
-                <td>{{ row.configId }}</td>
-                <td>{{ row.configName }}</td>
-                <td>{{ row.configKey }}</td>
-                <td class="config-value">{{ row.configValue }}</td>
-                <td>
-                  <span class="config-status" :class="row.configType === 'Y' ? 'is-active' : 'is-inactive'">
+            <tr v-for="row in rows" :key="row.configId">
+              <td>{{ row.configId }}</td>
+              <td>{{ row.configName }}</td>
+              <td>{{ row.configKey }}</td>
+              <td class="config-value">{{ row.configValue }}</td>
+              <td>
+                  <span :class="row.configType === 'Y' ? 'is-active' : 'is-inactive'" class="config-status">
                     {{ row.configType === 'Y' ? '是' : '否' }}
                   </span>
-                </td>
-                <td>{{ row.remark || '-' }}</td>
-                <td>{{ row.createTime || '-' }}</td>
-                <td>
-                  <div class="config-row-actions">
-                    <button class="config-link" @click="openEditForm(row.configId || '')">编辑</button>
-                    <button class="config-link config-link--danger" @click="handleDelete(row.configId || '')">删除</button>
-                  </div>
-                </td>
-              </tr>
+              </td>
+              <td>{{ row.remark || '-' }}</td>
+              <td>{{ row.createTime || '-' }}</td>
+              <td>
+                <div class="config-row-actions">
+                  <button class="config-link" @click="openEditForm(row.configId || '')">编辑</button>
+                  <button class="config-link config-link--danger" @click="handleDelete(row.configId || '')">删除
+                  </button>
+                </div>
+              </td>
+            </tr>
             </tbody>
           </table>
         </div>
 
         <div v-else-if="!loading" class="config-empty">暂无参数数据</div>
         <SystemPagination
-          v-model:page-num="query.pageNum"
-          v-model:page-size="query.pageSize"
-          :total="total"
-          @change="fetchConfigs"
+            v-model:page-num="query.pageNum"
+            v-model:page-size="query.pageSize"
+            :total="total"
+            @change="fetchConfigs"
         />
       </section>
     </div>
 
     <SystemConfigFormDialog
-      :open="formOpen"
-      :loading="saving"
-      :title="formTitle"
-      :model-value="formModel"
-      @close="closeForm"
-      @submit="submitForm"
+        :loading="saving"
+        :model-value="formModel"
+        :open="formOpen"
+        :title="formTitle"
+        @close="closeForm"
+        @submit="submitForm"
     />
   </AppShell>
 </template>

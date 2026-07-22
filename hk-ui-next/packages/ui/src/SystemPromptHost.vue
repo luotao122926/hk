@@ -1,6 +1,6 @@
-<script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, shallowRef, useTemplateRef, watch } from 'vue'
-import { resolvePrompt, subscribePrompt, type PromptRequest } from '@hk/core'
+<script lang="ts" setup>
+import {computed, nextTick, onBeforeUnmount, onMounted, shallowRef, useTemplateRef, watch} from 'vue'
+import {type PromptRequest, resolvePrompt, subscribePrompt} from '@hk/core'
 
 const activePrompt = shallowRef<PromptRequest | null>(null)
 const confirmButton = useTemplateRef<HTMLButtonElement>('confirmButton')
@@ -63,15 +63,15 @@ onBeforeUnmount(() => {
     <Transition name="system-prompt">
       <div v-if="activePrompt" class="system-prompt-mask">
         <section
-          class="system-prompt"
-          :class="`system-prompt--${activePrompt.type}`"
-          role="alertdialog"
-          aria-modal="true"
-          aria-labelledby="system-prompt-title"
-          aria-describedby="system-prompt-message"
+            :class="`system-prompt--${activePrompt.type}`"
+            aria-describedby="system-prompt-message"
+            aria-labelledby="system-prompt-title"
+            aria-modal="true"
+            class="system-prompt"
+            role="alertdialog"
         >
           <div class="system-prompt__heading">
-            <span class="system-prompt__icon" aria-hidden="true">{{ iconText }}</span>
+            <span aria-hidden="true" class="system-prompt__icon">{{ iconText }}</span>
             <h2 id="system-prompt-title">{{ activePrompt.title }}</h2>
           </div>
 
@@ -79,18 +79,18 @@ onBeforeUnmount(() => {
 
           <footer class="system-prompt__actions">
             <button
-              v-if="activePrompt.showCancel"
-              type="button"
-              class="system-prompt__button system-prompt__button--cancel"
-              @click="settle(false)"
+                v-if="activePrompt.showCancel"
+                class="system-prompt__button system-prompt__button--cancel"
+                type="button"
+                @click="settle(false)"
             >
               {{ activePrompt.cancelText }}
             </button>
             <button
-              ref="confirmButton"
-              type="button"
-              class="system-prompt__button system-prompt__button--confirm"
-              @click="settle(true)"
+                ref="confirmButton"
+                class="system-prompt__button system-prompt__button--confirm"
+                type="button"
+                @click="settle(true)"
             >
               {{ activePrompt.confirmText }}
             </button>
@@ -124,9 +124,20 @@ onBeforeUnmount(() => {
   box-shadow: 0 24px 64px rgba(15, 23, 42, 0.22);
 }
 
-.system-prompt--warn { --prompt-color: #d97706; --prompt-soft: #fff7ed; }
-.system-prompt--notice { --prompt-color: #2563eb; --prompt-soft: #eff6ff; }
-.system-prompt--error { --prompt-color: #dc2626; --prompt-soft: #fef2f2; }
+.system-prompt--warn {
+  --prompt-color: #d97706;
+  --prompt-soft: #fff7ed;
+}
+
+.system-prompt--notice {
+  --prompt-color: #2563eb;
+  --prompt-soft: #eff6ff;
+}
+
+.system-prompt--error {
+  --prompt-color: #dc2626;
+  --prompt-soft: #fef2f2;
+}
 
 .system-prompt__heading {
   display: flex;
@@ -201,22 +212,51 @@ onBeforeUnmount(() => {
   color: #ffffff;
 }
 
-.system-prompt__button:hover { filter: brightness(0.96); }
-.system-prompt__button:active { transform: translateY(1px); }
-.system-prompt__button:focus-visible { outline: 3px solid color-mix(in srgb, var(--prompt-color) 28%, transparent); outline-offset: 2px; }
+.system-prompt__button:hover {
+  filter: brightness(0.96);
+}
+
+.system-prompt__button:active {
+  transform: translateY(1px);
+}
+
+.system-prompt__button:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--prompt-color) 28%, transparent);
+  outline-offset: 2px;
+}
 
 .system-prompt-enter-active,
-.system-prompt-leave-active { transition: opacity 0.16s ease; }
+.system-prompt-leave-active {
+  transition: opacity 0.16s ease;
+}
+
 .system-prompt-enter-active .system-prompt,
-.system-prompt-leave-active .system-prompt { transition: opacity 0.16s ease, transform 0.16s ease; }
+.system-prompt-leave-active .system-prompt {
+  transition: opacity 0.16s ease, transform 0.16s ease;
+}
+
 .system-prompt-enter-from,
-.system-prompt-leave-to { opacity: 0; }
+.system-prompt-leave-to {
+  opacity: 0;
+}
+
 .system-prompt-enter-from .system-prompt,
-.system-prompt-leave-to .system-prompt { opacity: 0; transform: translateY(8px) scale(0.98); }
+.system-prompt-leave-to .system-prompt {
+  opacity: 0;
+  transform: translateY(8px) scale(0.98);
+}
 
 @media (max-width: 520px) {
-  .system-prompt__heading { padding: 18px 18px 10px; }
-  .system-prompt__message { padding: 4px 18px 20px; }
-  .system-prompt__actions { padding: 12px 18px; }
+  .system-prompt__heading {
+    padding: 18px 18px 10px;
+  }
+
+  .system-prompt__message {
+    padding: 4px 18px 20px;
+  }
+
+  .system-prompt__actions {
+    padding: 12px 18px;
+  }
 }
 </style>

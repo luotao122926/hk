@@ -1,6 +1,8 @@
 # Claude API — PHP
 
-> **Note:** The PHP SDK is the official Anthropic SDK for PHP. A beta tool runner is available via `$client->beta->messages->toolRunner()`. Structured output helpers are supported via `StructuredOutputModel` classes. Agent SDK is not available. Bedrock, Vertex AI, and Foundry clients are supported.
+> **Note:** The PHP SDK is the official Anthropic SDK for PHP. A beta tool runner is available via
+`$client->beta->messages->toolRunner()`. Structured output helpers are supported via `StructuredOutputModel` classes.
+> Agent SDK is not available. Bedrock, Vertex AI, and Foundry clients are supported.
 
 ## Installation
 
@@ -91,7 +93,8 @@ foreach ($message->content as $block) {
 
 ## Extended Thinking
 
-**Adaptive thinking is the recommended mode for Claude 4.6+ models.** Claude decides dynamically when and how much to think.
+**Adaptive thinking is the recommended mode for Claude 4.6+ models.** Claude decides dynamically when and how much to
+think.
 
 ```php
 use Anthropic\Messages\ThinkingBlock;
@@ -117,7 +120,9 @@ foreach ($message->content as $block) {
 }
 ```
 
-> **Fable 5, Opus 4.8, Opus 4.7, Opus 4.6, and Sonnet 4.6:** Use adaptive thinking (above). `['type' => 'enabled', 'budgetTokens' => N]` is removed on Fable 5, Opus 4.8, and 4.7 (400 if sent); deprecated on Opus 4.6 and Sonnet 4.6.
+> **Fable 5, Opus 4.8, Opus 4.7, Opus 4.6, and Sonnet 4.6:** Use adaptive thinking (above).
+`['type' => 'enabled', 'budgetTokens' => N]` is removed on Fable 5, Opus 4.8, and 4.7 (400 if sent); deprecated on Opus
+> 4.6 and Sonnet 4.6.
 > **Older models:** Use `thinking: ['type' => 'enabled', 'budgetTokens' => N]` (budget must be < `maxTokens`, min 1024).
 
 `$block->type === 'thinking'` also works for the check; `instanceof` narrows for PHPStan.
@@ -126,7 +131,8 @@ foreach ($message->content as $block) {
 
 ## Prompt Caching
 
-`hk-system:` takes an array of text blocks; set `cacheControl` on the last block. Array-shape syntax (camelCase keys) is idiomatic. For placement patterns and the silent-invalidator audit checklist, see `shared/prompt-caching.md`.
+`hk-system:` takes an array of text blocks; set `cacheControl` on the last block. Array-shape syntax (camelCase keys) is
+idiomatic. For placement patterns and the silent-invalidator audit checklist, see `shared/prompt-caching.md`.
 
 ```php
 $message = $client->messages->create(
@@ -139,7 +145,8 @@ $message = $client->messages->create(
 );
 ```
 
-For 1-hour TTL: `'cacheControl' => ['type' => 'ephemeral', 'ttl' => '1h']`. There's also a top-level `cacheControl:` on `messages->create(...)` that auto-places on the last cacheable block.
+For 1-hour TTL: `'cacheControl' => ['type' => 'ephemeral', 'ttl' => '1h']`. There's also a top-level `cacheControl:` on
+`messages->create(...)` that auto-places on the last cacheable block.
 
 Verify hits via `$message->usage->cacheCreationInputTokens` / `$message->usage->cacheReadInputTokens`.
 
@@ -156,7 +163,12 @@ if ($message->stopReason === 'refusal' && $message->stopDetails !== null) {
 }
 ```
 
-**Refusal fallbacks (Claude Fable 5) — opt in by default.** Fallbacks are opt-in: without them a refused request simply stops. New `claude-fable-5` code should include the server-side `fallbacks` parameter (beta header `server-side-fallback-2026-06-01`, fallback model `claude-opus-4-8`, on the beta messages call) by default. The exact PHP binding (and the client-side middleware for providers without server-side support) is not documented here — WebFetch the PHP SDK repo's `examples/` from `shared/live-sources.md`; full semantics in `shared/model-migration.md` → Migrating to Claude Fable 5 → `refusal` stop reason.
+**Refusal fallbacks (Claude Fable 5) — opt in by default.** Fallbacks are opt-in: without them a refused request simply
+stops. New `claude-fable-5` code should include the server-side `fallbacks` parameter (beta header
+`server-side-fallback-2026-06-01`, fallback model `claude-opus-4-8`, on the beta messages call) by default. The exact
+PHP binding (and the client-side middleware for providers without server-side support) is not documented here — WebFetch
+the PHP SDK repo's `examples/` from `shared/live-sources.md`; full semantics in `shared/model-migration.md` → Migrating
+to Claude Fable 5 → `refusal` stop reason.
 
 ---
 

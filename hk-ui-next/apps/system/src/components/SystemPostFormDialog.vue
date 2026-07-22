@@ -1,6 +1,6 @@
-<script setup lang="ts">
-import { reactive, watch } from 'vue'
-import type { PostRow } from '@hk/core'
+<script lang="ts" setup>
+import {reactive, watch} from 'vue'
+import type {PostRow} from '@hk/core'
 
 const props = defineProps<{
   open: boolean
@@ -24,19 +24,19 @@ const localModel = reactive<PostRow>({
 })
 
 watch(
-  () => props.modelValue,
-  (value) => {
-    Object.assign(localModel, {
-      postId: undefined,
-      postCode: '',
-      postName: '',
-      postSort: 0,
-      status: '0',
-      remark: '',
-      ...value
-    })
-  },
-  { immediate: true, deep: true }
+    () => props.modelValue,
+    (value) => {
+      Object.assign(localModel, {
+        postId: undefined,
+        postCode: '',
+        postName: '',
+        postSort: 0,
+        status: '0',
+        remark: '',
+        ...value
+      })
+    },
+    {immediate: true, deep: true}
 )
 
 function handleSubmit() {
@@ -60,17 +60,17 @@ function handleSubmit() {
       <div class="dialog-grid">
         <label class="dialog-field">
           <span>岗位名称</span>
-          <input v-model="localModel.postName" type="text" placeholder="请输入岗位名称" />
+          <input v-model="localModel.postName" placeholder="请输入岗位名称" type="text"/>
         </label>
 
         <label class="dialog-field">
           <span>岗位编码</span>
-          <input v-model="localModel.postCode" type="text" placeholder="请输入岗位编码" />
+          <input v-model="localModel.postCode" placeholder="请输入岗位编码" type="text"/>
         </label>
 
         <label class="dialog-field">
           <span>岗位顺序</span>
-          <input v-model.number="localModel.postSort" type="number" min="0" />
+          <input v-model.number="localModel.postSort" min="0" type="number"/>
         </label>
 
         <label class="dialog-field">
@@ -83,13 +83,13 @@ function handleSubmit() {
 
         <label class="dialog-field dialog-field--full">
           <span>备注</span>
-          <textarea v-model="localModel.remark" rows="4" placeholder="请输入备注" />
+          <textarea v-model="localModel.remark" placeholder="请输入备注" rows="4"/>
         </label>
       </div>
 
       <footer class="dialog-footer">
         <button class="dialog-btn dialog-btn--ghost" type="button" @click="emit('close')">取消</button>
-        <button class="dialog-btn" type="button" :disabled="loading" @click="handleSubmit">
+        <button :disabled="loading" class="dialog-btn" type="button" @click="handleSubmit">
           {{ loading ? '保存中...' : '保存' }}
         </button>
       </footer>
@@ -98,18 +98,97 @@ function handleSubmit() {
 </template>
 
 <style scoped>
-.dialog-mask { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.32); display: grid; place-items: center; padding: 24px; z-index: 50; }
-.dialog-card { width: min(680px, 100%); border-radius: 28px; background: #fff; padding: 24px; box-shadow: 0 28px 80px rgba(15, 23, 42, 0.24); display: grid; gap: 20px; }
-.dialog-header, .dialog-footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.dialog-eyebrow { margin: 0 0 6px; font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: #16a34a; font-weight: 700; }
-.dialog-header h3 { margin: 0; font-size: 24px; }
-.dialog-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
-.dialog-field { display: grid; gap: 8px; }
-.dialog-field--full { grid-column: 1 / -1; }
-.dialog-field span { font-size: 13px; font-weight: 700; color: #334155; }
-.dialog-field input, .dialog-field select, .dialog-field textarea { width: 100%; border: 1px solid rgba(148, 163, 184, 0.35); border-radius: 14px; padding: 12px 14px; font-size: 14px; font-family: inherit; }
-.dialog-btn, .dialog-close { border: none; border-radius: 14px; padding: 12px 16px; font-weight: 700; cursor: pointer; }
-.dialog-btn { background: #16a34a; color: white; }
-.dialog-btn--ghost, .dialog-close { background: #e2e8f0; color: #0f172a; }
-.dialog-btn:disabled { opacity: 0.65; cursor: not-allowed; }
+.dialog-mask {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.32);
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  z-index: 50;
+}
+
+.dialog-card {
+  width: min(680px, 100%);
+  border-radius: 28px;
+  background: #fff;
+  padding: 24px;
+  box-shadow: 0 28px 80px rgba(15, 23, 42, 0.24);
+  display: grid;
+  gap: 20px;
+}
+
+.dialog-header, .dialog-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.dialog-eyebrow {
+  margin: 0 0 6px;
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #16a34a;
+  font-weight: 700;
+}
+
+.dialog-header h3 {
+  margin: 0;
+  font-size: 24px;
+}
+
+.dialog-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+.dialog-field {
+  display: grid;
+  gap: 8px;
+}
+
+.dialog-field--full {
+  grid-column: 1 / -1;
+}
+
+.dialog-field span {
+  font-size: 13px;
+  font-weight: 700;
+  color: #334155;
+}
+
+.dialog-field input, .dialog-field select, .dialog-field textarea {
+  width: 100%;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  border-radius: 14px;
+  padding: 12px 14px;
+  font-size: 14px;
+  font-family: inherit;
+}
+
+.dialog-btn, .dialog-close {
+  border: none;
+  border-radius: 14px;
+  padding: 12px 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.dialog-btn {
+  background: #16a34a;
+  color: white;
+}
+
+.dialog-btn--ghost, .dialog-close {
+  background: #e2e8f0;
+  color: #0f172a;
+}
+
+.dialog-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
 </style>

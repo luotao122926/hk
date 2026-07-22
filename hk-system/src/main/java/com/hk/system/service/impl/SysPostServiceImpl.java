@@ -1,8 +1,5 @@
 package com.hk.system.service.impl;
 
-import java.util.Arrays;
-import java.util.List;
-
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.hk.common.core.constant.UserConstants;
 import com.hk.common.core.exception.ServiceException;
@@ -13,6 +10,9 @@ import com.hk.system.mapper.SysUserPostMapper;
 import com.hk.system.service.ISysPostService;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
+
+import java.util.Arrays;
+import java.util.List;
 
 /**
  * 岗位信息 服务层处理

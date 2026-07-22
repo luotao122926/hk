@@ -5,7 +5,9 @@ license: Complete terms in LICENSE.txt
 ---
 
 ## When to use this skill
+
 To write internal communications, use this skill for:
+
 - 3P updates (Progress, Plans, Problems)
 - Company newsletters
 - FAQ responses
@@ -26,7 +28,9 @@ To write any internal communication:
     - `examples/general-comms.md` - For anything else that doesn't explicitly match one of the above
 3. **Follow the specific instructions** in that hk-file for formatting, tone, and content gathering
 
-If the communication type doesn't match any existing guideline, ask for clarification or more context about the desired format.
+If the communication type doesn't match any existing guideline, ask for clarification or more context about the desired
+format.
 
 ## Keywords
+
 3P updates, company newsletter, company comms, weekly update, faqs, hk-common questions, updates, internal comms

@@ -9,7 +9,7 @@ public interface ImportLogService {
     /**
      * 保存导入日志
      *
-     * @param result 导入结果
+     * @param result   导入结果
      * @param operName 操作人
      */
     void save(ImportResult result, String operName);

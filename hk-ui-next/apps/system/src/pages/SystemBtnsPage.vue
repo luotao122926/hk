@@ -1,12 +1,12 @@
-<script setup lang="ts">
-import { onMounted, reactive } from 'vue'
-import { AppShell } from '@hk/ui'
-import { getService, runtimeEnv } from '@hk/config'
-import { showNotice } from '@hk/core'
+<script lang="ts" setup>
+import {onMounted, reactive} from 'vue'
+import {AppShell} from '@hk/ui'
+import {getService, runtimeEnv} from '@hk/config'
+import {showNotice} from '@hk/core'
 import SystemBtnFormDialog from '../components/SystemBtnFormDialog.vue'
 import SystemMoreActions from '../components/SystemMoreActions.vue'
 import SystemPagination from '../components/SystemPagination.vue'
-import { useSystemBtns } from '../composables/useSystemBtns'
+import {useSystemBtns} from '../composables/useSystemBtns'
 
 const service = getService('system')
 const state = reactive(useSystemBtns())
@@ -37,7 +37,8 @@ onMounted(async () => {
 </script>
 
 <template>
-  <AppShell :title="`${service.title} / 按钮管理`" description="维护可绑定到页面的按钮定义。" :accent="service.accent" :env-label="runtimeEnv.appEnv">
+  <AppShell :accent="service.accent" :env-label="runtimeEnv.appEnv" :title="`${service.title} / 按钮管理`"
+            description="维护可绑定到页面的按钮定义。">
     <div class="catalog-page">
       <section class="hk-panel">
         <div class="catalog-toolbar">
@@ -45,12 +46,15 @@ onMounted(async () => {
             <span>绑定页面</span>
             <select v-model="state.query.pageId">
               <option value="">全部</option>
-              <option v-for="page in state.pageOptions" :key="page.pageId" :value="page.pageId">{{ page.pageName }}</option>
+              <option v-for="page in state.pageOptions" :key="page.pageId" :value="page.pageId">{{
+                  page.pageName
+                }}
+              </option>
             </select>
           </label>
           <label class="catalog-field">
             <span>按钮名称</span>
-            <input v-model="state.query.btnName" @keyup.enter="search" />
+            <input v-model="state.query.btnName" @keyup.enter="search"/>
           </label>
           <label class="catalog-field">
             <span>状态</span>
@@ -76,48 +80,147 @@ onMounted(async () => {
         <div v-if="state.hasRows" class="catalog-table-wrap">
           <table>
             <thead>
-              <tr>
-                <th>按钮名称</th>
-                <th>绑定页面</th>
-                <th>排序</th>
-                <th>状态</th>
-                <th>创建时间</th>
-                <th>操作</th>
-              </tr>
+            <tr>
+              <th>按钮名称</th>
+              <th>绑定页面</th>
+              <th>排序</th>
+              <th>状态</th>
+              <th>创建时间</th>
+              <th>操作</th>
+            </tr>
             </thead>
             <tbody>
-              <tr v-for="row in state.rows" :key="row.btnId">
-                <td>{{ row.btnName }}</td>
-                <td>{{ state.pageOptions.find((page) => String(page.pageId) === String(row.pageId))?.pageName || row.pageId || '-' }}</td>
-                <td>{{ row.orderNum ?? 0 }}</td>
-                <td>{{ row.status === '0' ? '启用' : '停用' }}</td>
-                <td>{{ row.createTime || '-' }}</td>
-                <td>
-                  <div class="catalog-row-actions">
-                    <button @click="state.openEditForm(row.btnId || '')">编辑</button>
-                    <button class="danger" @click="remove(row.btnId || '', row.btnName)">删除</button>
-                  </div>
-                </td>
-              </tr>
+            <tr v-for="row in state.rows" :key="row.btnId">
+              <td>{{ row.btnName }}</td>
+              <td>{{
+                  state.pageOptions.find((page) => String(page.pageId) === String(row.pageId))?.pageName || row.pageId || '-'
+                }}
+              </td>
+              <td>{{ row.orderNum ?? 0 }}</td>
+              <td>{{ row.status === '0' ? '启用' : '停用' }}</td>
+              <td>{{ row.createTime || '-' }}</td>
+              <td>
+                <div class="catalog-row-actions">
+                  <button @click="state.openEditForm(row.btnId || '')">编辑</button>
+                  <button class="danger" @click="remove(row.btnId || '', row.btnName)">删除</button>
+                </div>
+              </td>
+            </tr>
             </tbody>
           </table>
         </div>
         <div v-else-if="!state.loading" class="empty">暂无按钮数据</div>
-        <SystemPagination v-model:page-num="state.query.pageNum" v-model:page-size="state.query.pageSize" :total="state.total" @change="state.fetchBtns" />
+        <SystemPagination v-model:page-num="state.query.pageNum" v-model:page-size="state.query.pageSize"
+                          :total="state.total" @change="state.fetchBtns"/>
       </section>
     </div>
     <SystemBtnFormDialog
-      :open="state.formOpen"
-      :loading="state.saving"
-      :title="state.formTitle"
-      :model-value="state.formModel"
-      :pages="state.pageOptions"
-      @close="state.closeForm"
-      @submit="state.submitForm"
+        :loading="state.saving"
+        :model-value="state.formModel"
+        :open="state.formOpen"
+        :pages="state.pageOptions"
+        :title="state.formTitle"
+        @close="state.closeForm"
+        @submit="state.submitForm"
     />
   </AppShell>
 </template>
 
 <style scoped>
-.catalog-page{display:grid;gap:20px}.catalog-toolbar{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px}.catalog-field{display:grid;gap:7px;flex:0 1 180px}.catalog-field span{font-size:12px;font-weight:700;color:#334155}.catalog-field input,.catalog-field select{width:100%;border:1px solid rgba(148,163,184,.35);background:#fff}.catalog-actions{display:flex;flex:1;justify-content:flex-end;gap:8px;margin-left:auto}.catalog-actions button{border:0;background:#16a34a;color:white;cursor:pointer}.catalog-actions .create{background:#2563eb}.catalog-actions .plain{background:#e2e8f0;color:#0f172a}.catalog-table-wrap{overflow:visible}table{width:100%;border-collapse:collapse}th,td{padding:12px 10px;border-bottom:1px solid rgba(148,163,184,.2);text-align:left;font-size:13px}.catalog-row-actions{display:flex;gap:8px;flex-wrap:nowrap}.catalog-row-actions button{border:0;background:transparent;color:#0f766e;cursor:pointer}.catalog-row-actions .danger{color:#dc2626}.error{color:#b91c1c}.empty{padding:30px;text-align:center;color:#64748b}
+.catalog-page {
+  display: grid;
+  gap: 20px
+}
+
+.catalog-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px
+}
+
+.catalog-field {
+  display: grid;
+  gap: 7px;
+  flex: 0 1 180px
+}
+
+.catalog-field span {
+  font-size: 12px;
+  font-weight: 700;
+  color: #334155
+}
+
+.catalog-field input, .catalog-field select {
+  width: 100%;
+  border: 1px solid rgba(148, 163, 184, .35);
+  background: #fff
+}
+
+.catalog-actions {
+  display: flex;
+  flex: 1;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-left: auto
+}
+
+.catalog-actions button {
+  border: 0;
+  background: #16a34a;
+  color: white;
+  cursor: pointer
+}
+
+.catalog-actions .create {
+  background: #2563eb
+}
+
+.catalog-actions .plain {
+  background: #e2e8f0;
+  color: #0f172a
+}
+
+.catalog-table-wrap {
+  overflow: visible
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse
+}
+
+th, td {
+  padding: 12px 10px;
+  border-bottom: 1px solid rgba(148, 163, 184, .2);
+  text-align: left;
+  font-size: 13px
+}
+
+.catalog-row-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: nowrap
+}
+
+.catalog-row-actions button {
+  border: 0;
+  background: transparent;
+  color: #0f766e;
+  cursor: pointer
+}
+
+.catalog-row-actions .danger {
+  color: #dc2626
+}
+
+.error {
+  color: #b91c1c
+}
+
+.empty {
+  padding: 30px;
+  text-align: center;
+  color: #64748b
+}
 </style>

@@ -6,12 +6,11 @@ This module provides the main interface for creating GIFs from programmatically
 generated frames, with automatic optimization for Slack's requirements.
 """
 
-from pathlib import Path
-from typing import Optional
-
 import imageio.v3 as imageio
 import numpy as np
 from PIL import Image
+from pathlib import Path
+from typing import Optional
 
 
 class GIFBuilder:
@@ -57,7 +56,7 @@ class GIFBuilder:
             self.add_frame(frame)
 
     def optimize_colors(
-        self, num_colors: int = 128, use_global_palette: bool = True
+            self, num_colors: int = 128, use_global_palette: bool = True
     ) -> list[np.ndarray]:
         """
         Reduce colors in all frames using quantization.
@@ -158,11 +157,11 @@ class GIFBuilder:
         return removed_count
 
     def save(
-        self,
-        output_path: str | Path,
-        num_colors: int = 128,
-        optimize_for_emoji: bool = False,
-        remove_duplicates: bool = False,
+            self,
+            output_path: str | Path,
+            num_colors: int = 128,
+            optimize_for_emoji: bool = False,
+            remove_duplicates: bool = False,
     ) -> dict:
         """
         Save frames as optimized GIF for Slack.

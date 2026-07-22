@@ -1,10 +1,5 @@
 package com.hk.common.security.auth;
 
-import java.util.Collection;
-import java.util.HashSet;
-import java.util.Set;
-
-import org.springframework.util.PatternMatchUtils;
 import com.hk.common.core.context.SecurityContextHolder;
 import com.hk.common.core.exception.auth.NotLoginException;
 import com.hk.common.core.exception.auth.NotPermissionException;
@@ -18,6 +13,11 @@ import com.hk.common.security.annotation.RequiresRoles;
 import com.hk.common.security.service.TokenService;
 import com.hk.common.security.utils.SecurityUtils;
 import com.hk.system.api.model.LoginUser;
+import org.springframework.util.PatternMatchUtils;
+
+import java.util.Collection;
+import java.util.HashSet;
+import java.util.Set;
 
 /**
  * Token 权限验证，逻辑实现类
@@ -299,7 +299,7 @@ public class AuthLogic {
      * 判断是否包含权限
      *
      * @param hk-authorities 权限列表
-     * @param permission  权限字符串
+     * @param permission     权限字符串
      * @return 用户是否具备某权限
      */
     public boolean hasPermi(Collection<String> authorities, String permission) {

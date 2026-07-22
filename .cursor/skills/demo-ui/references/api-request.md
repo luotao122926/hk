@@ -2,8 +2,8 @@
 
 ## 环境变量
 
-| 变量 | 默认值 | 说明 |
-|------|--------|------|
+| 变量                  | 默认值     | 说明                                      |
+|---------------------|---------|-----------------------------------------|
 | `VITE_APP_BASE_API` | `''`（空） | axios `baseURL`；与后端同域部署（8080 静态资源）时保持为空 |
 
 前端与 Spring Boot 同域时，请求路径与 Controller 一致，例如：
@@ -28,7 +28,8 @@ await importCommonData(hk-file, 'biz_item')
 
 ## 错误提示
 
-`request.ts` 在 `code !== 200` 或 HTTP 异常时自动调用 `showErrorAlert`（居中错误框，3 秒自动关闭）。见 [error-dialog.md](error-dialog.md)。
+`request.ts` 在 `code !== 200` 或 HTTP 异常时自动调用 `showErrorAlert`（居中错误框，3
+秒自动关闭）。见 [error-dialog.md](error-dialog.md)。
 
 业务 `catch` 中**勿再** `window.alert` 重复提示接口错误。
 
@@ -84,9 +85,9 @@ VITE_APP_BASE_API=http://localhost:8080
 
 ## 分页查询参数
 
-| 参数 | 说明 |
-|------|------|
-| `pageNum` | 页码，从 1 开始 |
-| `pageSize` | 每页条数 |
+| 参数         | 说明        |
+|------------|-----------|
+| `pageNum`  | 页码，从 1 开始 |
+| `pageSize` | 每页条数      |
 
 实体查询字段与 Controller 方法参数同名（camelCase）。

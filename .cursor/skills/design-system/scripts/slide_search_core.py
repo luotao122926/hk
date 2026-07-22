@@ -6,9 +6,9 @@ Slide Search Core - BM25 search engine for slide design databases
 
 import csv
 import re
-from pathlib import Path
-from math import log
 from collections import defaultdict
+from math import log
+from pathlib import Path
 
 # ============ CONFIGURATION ============
 DATA_DIR = Path(__file__).parent.parent / "data"
@@ -18,22 +18,26 @@ CSV_CONFIG = {
     "strategy": {
         "file": "slide-strategies.csv",
         "search_cols": ["strategy_name", "keywords", "goal", "audience", "narrative_arc"],
-        "output_cols": ["strategy_name", "keywords", "slide_count", "structure", "goal", "audience", "tone", "narrative_arc", "sources"]
+        "output_cols": ["strategy_name", "keywords", "slide_count", "structure", "goal", "audience", "tone",
+                        "narrative_arc", "sources"]
     },
     "layout": {
         "file": "slide-layouts.csv",
         "search_cols": ["layout_name", "keywords", "use_case", "recommended_for"],
-        "output_cols": ["layout_name", "keywords", "use_case", "content_zones", "visual_weight", "cta_placement", "recommended_for", "avoid_for", "css_structure"]
+        "output_cols": ["layout_name", "keywords", "use_case", "content_zones", "visual_weight", "cta_placement",
+                        "recommended_for", "avoid_for", "css_structure"]
     },
     "copy": {
         "file": "slide-copy.csv",
         "search_cols": ["formula_name", "keywords", "use_case", "emotion_trigger", "slide_type"],
-        "output_cols": ["formula_name", "keywords", "components", "use_case", "example_template", "emotion_trigger", "slide_type", "source"]
+        "output_cols": ["formula_name", "keywords", "components", "use_case", "example_template", "emotion_trigger",
+                        "slide_type", "source"]
     },
     "chart": {
         "file": "slide-charts.csv",
         "search_cols": ["chart_type", "keywords", "best_for", "when_to_use", "slide_context"],
-        "output_cols": ["chart_type", "keywords", "best_for", "data_type", "when_to_use", "when_to_avoid", "max_categories", "slide_context", "css_implementation", "accessibility_notes"]
+        "output_cols": ["chart_type", "keywords", "best_for", "data_type", "when_to_use", "when_to_avoid",
+                        "max_categories", "slide_context", "css_implementation", "accessibility_notes"]
     }
 }
 

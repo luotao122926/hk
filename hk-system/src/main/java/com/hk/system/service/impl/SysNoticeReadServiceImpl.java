@@ -1,14 +1,14 @@
 package com.hk.system.service.impl;
 
-import java.util.List;
-import java.util.Map;
-
-import jakarta.annotation.Resource;
-import org.springframework.stereotype.Service;
 import com.hk.system.domain.SysNotice;
 import com.hk.system.domain.SysNoticeRead;
 import com.hk.system.mapper.SysNoticeReadMapper;
 import com.hk.system.service.ISysNoticeReadService;
+import jakarta.annotation.Resource;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.Map;
 
 /**
  * 公告已读记录 服务层实现

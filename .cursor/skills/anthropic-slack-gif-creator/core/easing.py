@@ -161,7 +161,7 @@ def ease_back_in_out(t: float) -> float:
 
 
 def apply_squash_stretch(
-    base_scale: tuple[float, float], intensity: float, direction: str = "vertical"
+        base_scale: tuple[float, float], intensity: float, direction: str = "vertical"
 ) -> tuple[float, float]:
     """
     Calculate squash and stretch scales for more dynamic animation.
@@ -193,7 +193,7 @@ def apply_squash_stretch(
 
 
 def calculate_arc_motion(
-    start: tuple[float, float], end: tuple[float, float], height: float, t: float
+        start: tuple[float, float], end: tuple[float, float], height: float, t: float
 ) -> tuple[float, float]:
     """
     Calculate position along a parabolic arc (natural motion path).

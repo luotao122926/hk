@@ -1,12 +1,12 @@
-<script setup lang="ts">
-import { onMounted } from 'vue'
-import { AppShell } from '@hk/ui'
-import { getService, runtimeEnv } from '@hk/config'
-import { exportCsv, showNotice, type LogininforRow } from '@hk/core'
+<script lang="ts" setup>
+import {onMounted} from 'vue'
+import {AppShell} from '@hk/ui'
+import {getService, runtimeEnv} from '@hk/config'
+import {exportCsv, type LogininforRow, showNotice} from '@hk/core'
 import SystemDateRangeField from '../components/SystemDateRangeField.vue'
 import SystemMoreActions from '../components/SystemMoreActions.vue'
 import SystemPagination from '../components/SystemPagination.vue'
-import { useSystemLogininfors } from '../composables/useSystemLogininfors'
+import {useSystemLogininfors} from '../composables/useSystemLogininfors'
 
 const service = getService('system')
 const {
@@ -96,12 +96,12 @@ function handleSelectionChange(event: Event, infoId: string | number, userName: 
 
 function handleExport() {
   exportCsv<LogininforRow>('system-login-logs.csv', [
-    { label: '访问编号', value: 'infoId' },
-    { label: '用户名', value: 'userName' },
-    { label: '登录地址', value: 'ipaddr' },
-    { label: '登录状态', value: (row) => (String(row.status ?? '1') === '0' ? '正常' : '失败') },
-    { label: '描述', value: 'msg' },
-    { label: '访问时间', value: 'accessTime' }
+    {label: '访问编号', value: 'infoId'},
+    {label: '用户名', value: 'userName'},
+    {label: '登录地址', value: 'ipaddr'},
+    {label: '登录状态', value: (row) => (String(row.status ?? '1') === '0' ? '正常' : '失败')},
+    {label: '描述', value: 'msg'},
+    {label: '访问时间', value: 'accessTime'}
   ], rows.value)
 }
 
@@ -110,21 +110,21 @@ onMounted(fetchLogininfors)
 
 <template>
   <AppShell
-    :title="`${service.title} / 登录日志`"
-    description="登录日志已经迁移到新的 system 子应用，支持查询、时间筛选、删除、清空、用户解锁与当前结果导出。"
-    :accent="service.accent"
-    :env-label="runtimeEnv.appEnv"
+      :accent="service.accent"
+      :env-label="runtimeEnv.appEnv"
+      :title="`${service.title} / 登录日志`"
+      description="登录日志已经迁移到新的 system 子应用，支持查询、时间筛选、删除、清空、用户解锁与当前结果导出。"
   >
     <div class="login-page">
       <section class="hk-panel">
         <div class="login-toolbar">
           <label class="login-field">
             <span>登录地址</span>
-            <input v-model="query.ipaddr" type="text" placeholder="请输入登录地址" @keyup.enter="handleSearch" />
+            <input v-model="query.ipaddr" placeholder="请输入登录地址" type="text" @keyup.enter="handleSearch"/>
           </label>
           <label class="login-field">
             <span>用户名称</span>
-            <input v-model="query.userName" type="text" placeholder="请输入用户名称" @keyup.enter="handleSearch" />
+            <input v-model="query.userName" placeholder="请输入用户名称" type="text" @keyup.enter="handleSearch"/>
           </label>
           <label class="login-field">
             <span>状态</span>
@@ -135,22 +135,27 @@ onMounted(fetchLogininfors)
             </select>
           </label>
           <SystemDateRangeField
-            v-model:start="query.beginTime"
-            v-model:end="query.endTime"
-            type="datetime-local"
+              v-model:end="query.endTime"
+              v-model:start="query.beginTime"
+              type="datetime-local"
           />
           <div class="login-actions">
-            <button class="login-btn" :disabled="loading" @click="handleSearch">{{ loading ? '查询中...' : '查询' }}</button>
-            <button class="login-btn login-btn--danger" :disabled="deleting || !selectedIds.length" @click="handleDelete()">
+            <button :disabled="loading" class="login-btn" @click="handleSearch">{{
+                loading ? '查询中...' : '查询'
+              }}
+            </button>
+            <button :disabled="deleting || !selectedIds.length" class="login-btn login-btn--danger"
+                    @click="handleDelete()">
               {{ deleting ? '删除中...' : '删除选中' }}
             </button>
             <SystemMoreActions>
               <button class="login-btn login-btn--plain" @click="handleReset">重置</button>
-              <button class="login-btn login-btn--warning" :disabled="!rows.length" @click="handleExport">导出</button>
-              <button class="login-btn login-btn--danger" :disabled="cleaning" @click="handleClean">
+              <button :disabled="!rows.length" class="login-btn login-btn--warning" @click="handleExport">导出</button>
+              <button :disabled="cleaning" class="login-btn login-btn--danger" @click="handleClean">
                 {{ cleaning ? '清空中...' : '清空日志' }}
               </button>
-              <button class="login-btn login-btn--soft" :disabled="unlocking || selectedUserNames.length !== 1" @click="handleUnlock">
+              <button :disabled="unlocking || selectedUserNames.length !== 1" class="login-btn login-btn--soft"
+                      @click="handleUnlock">
                 {{ unlocking ? '解锁中...' : '解锁用户' }}
               </button>
             </SystemMoreActions>
@@ -169,41 +174,44 @@ onMounted(fetchLogininfors)
         <div v-if="hasRows" class="login-table-wrap">
           <table class="login-table">
             <thead>
-              <tr>
-                <th></th>
-                <th>访问编号</th>
-                <th>用户名称</th>
-                <th>地址</th>
-                <th>登录状态</th>
-                <th>描述</th>
-                <th>访问时间</th>
-                <th>操作</th>
-              </tr>
+            <tr>
+              <th></th>
+              <th>访问编号</th>
+              <th>用户名称</th>
+              <th>地址</th>
+              <th>登录状态</th>
+              <th>描述</th>
+              <th>访问时间</th>
+              <th>操作</th>
+            </tr>
             </thead>
             <tbody>
-              <tr v-for="row in rows" :key="row.infoId">
-                <td><input type="checkbox" :checked="selectedIds.includes(row.infoId || '')" @change="handleSelectionChange($event, row.infoId || '', row.userName || '')" /></td>
-                <td>{{ row.infoId }}</td>
-                <td>{{ row.userName || '-' }}</td>
-                <td>{{ row.ipaddr || '-' }}</td>
-                <td>
-                  <span class="login-status" :class="String(row.status ?? '1') === '0' ? 'is-active' : 'is-inactive'">
+            <tr v-for="row in rows" :key="row.infoId">
+              <td><input :checked="selectedIds.includes(row.infoId || '')" type="checkbox"
+                         @change="handleSelectionChange($event, row.infoId || '', row.userName || '')"/></td>
+              <td>{{ row.infoId }}</td>
+              <td>{{ row.userName || '-' }}</td>
+              <td>{{ row.ipaddr || '-' }}</td>
+              <td>
+                  <span :class="String(row.status ?? '1') === '0' ? 'is-active' : 'is-inactive'" class="login-status">
                     {{ String(row.status ?? '1') === '0' ? '正常' : '失败' }}
                   </span>
-                </td>
-                <td>{{ row.msg || '-' }}</td>
-                <td>{{ row.accessTime || '-' }}</td>
-                <td><button class="login-link login-link--danger" @click="handleDelete(row.infoId || '')">删除</button></td>
-              </tr>
+              </td>
+              <td>{{ row.msg || '-' }}</td>
+              <td>{{ row.accessTime || '-' }}</td>
+              <td>
+                <button class="login-link login-link--danger" @click="handleDelete(row.infoId || '')">删除</button>
+              </td>
+            </tr>
             </tbody>
           </table>
         </div>
         <div v-else-if="!loading" class="login-empty">暂无登录日志</div>
         <SystemPagination
-          v-model:page-num="query.pageNum"
-          v-model:page-size="query.pageSize"
-          :total="total"
-          @change="fetchLogininfors"
+            v-model:page-num="query.pageNum"
+            v-model:page-size="query.pageSize"
+            :total="total"
+            @change="fetchLogininfors"
         />
       </section>
     </div>
@@ -211,26 +219,144 @@ onMounted(fetchLogininfors)
 </template>
 
 <style scoped>
-.login-page { display: grid; gap: 20px; }
-.login-toolbar { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; }
-.login-field { display: grid; gap: 8px; }
-.login-field span { font-size: 13px; font-weight: 700; color: #334155; }
-.login-field input, .login-field select { width: 100%; border: 1px solid rgba(148, 163, 184, 0.35); border-radius: 14px; padding: 12px 14px; font-size: 14px; background: white; }
-.login-actions { display: flex; align-items: end; gap: 12px; flex-wrap: wrap; }
-.login-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px; border: none; border-radius: 14px; background: #16a34a; color: white; font-weight: 700; cursor: pointer; text-decoration: none; }
-.login-btn--plain { background: #e2e8f0; color: #0f172a; }
-.login-btn--danger { background: #dc2626; }
-.login-btn--soft { background: #0f766e; }
-.login-btn--warning { background: #d97706; }
-.login-summary { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
-.login-error { margin: 0 0 16px; border-radius: 14px; background: #fef2f2; color: #b91c1c; padding: 12px 14px; }
-.login-table-wrap { overflow: visible; }
-.login-table { width: 100%; border-collapse: collapse; }
-.login-table th, .login-table td { padding: 14px 12px; border-bottom: 1px solid rgba(148, 163, 184, 0.2); text-align: left; font-size: 14px; }
-.login-table th { color: #475569; font-weight: 700; }
-.login-status { display: inline-flex; align-items: center; border-radius: 999px; padding: 6px 10px; font-size: 12px; font-weight: 700; }
-.login-status.is-active { background: #dcfce7; color: #166534; }
-.login-status.is-inactive { background: #fee2e2; color: #991b1b; }
-.login-link { border: none; background: transparent; color: #dc2626; font-weight: 700; cursor: pointer; padding: 0; }
-.login-empty { padding: 32px 0 12px; color: #64748b; text-align: center; }
+.login-page {
+  display: grid;
+  gap: 20px;
+}
+
+.login-toolbar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px;
+}
+
+.login-field {
+  display: grid;
+  gap: 8px;
+}
+
+.login-field span {
+  font-size: 13px;
+  font-weight: 700;
+  color: #334155;
+}
+
+.login-field input, .login-field select {
+  width: 100%;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  border-radius: 14px;
+  padding: 12px 14px;
+  font-size: 14px;
+  background: white;
+}
+
+.login-actions {
+  display: flex;
+  align-items: end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.login-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border: none;
+  border-radius: 14px;
+  background: #16a34a;
+  color: white;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.login-btn--plain {
+  background: #e2e8f0;
+  color: #0f172a;
+}
+
+.login-btn--danger {
+  background: #dc2626;
+}
+
+.login-btn--soft {
+  background: #0f766e;
+}
+
+.login-btn--warning {
+  background: #d97706;
+}
+
+.login-summary {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.login-error {
+  margin: 0 0 16px;
+  border-radius: 14px;
+  background: #fef2f2;
+  color: #b91c1c;
+  padding: 12px 14px;
+}
+
+.login-table-wrap {
+  overflow: visible;
+}
+
+.login-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.login-table th, .login-table td {
+  padding: 14px 12px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+  text-align: left;
+  font-size: 14px;
+}
+
+.login-table th {
+  color: #475569;
+  font-weight: 700;
+}
+
+.login-status {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.login-status.is-active {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.login-status.is-inactive {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.login-link {
+  border: none;
+  background: transparent;
+  color: #dc2626;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0;
+}
+
+.login-empty {
+  padding: 32px 0 12px;
+  color: #64748b;
+  text-align: center;
+}
 </style>

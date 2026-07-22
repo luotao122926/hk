@@ -34,8 +34,8 @@ ACCEPT_CHANGES_MACRO = """<?xml version="1.0" encoding="UTF-8"?>
 
 
 def accept_changes(
-    input_file: str,
-    output_file: str,
+        input_file: str,
+        output_file: str,
 ) -> tuple[None, str]:
     input_path = Path(input_file)
     output_path = Path(output_file)

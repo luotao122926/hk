@@ -69,7 +69,8 @@ print(f"Errored: {batch.request_counts.errored}")
 
 ## Retrieve Results
 
-> **Note:** Examples below use `match/case` syntax, requiring Python 3.10+. For earlier versions, use `if/elif` chains instead.
+> **Note:** Examples below use `match/case` syntax, requiring Python 3.10+. For earlier versions, use `if/elif` chains
+> instead.
 
 ```python
 for result in client.messages.batches.results(message_batch.id):
@@ -102,14 +103,16 @@ print(f"Status: {cancelled.processing_status}")  # "canceling"
 
 ## List Batches (auto-pagination)
 
-Iterating the return value of any `list()` call auto-paginates across all pages — do not index into `.data` if you want the full set:
+Iterating the return value of any `list()` call auto-paginates across all pages — do not index into `.data` if you want
+the full set:
 
 ```python
 for batch in client.messages.batches.list(limit=20):
     print(batch.id, batch.processing_status)
 ```
 
-For manual control, use `first_page.has_next_page()` / `first_page.get_next_page()` / `first_page.next_page_info()`; `first_page.data` holds the current page's items and `first_page.last_id` is the cursor.
+For manual control, use `first_page.has_next_page()` / `first_page.get_next_page()` / `first_page.next_page_info()`;
+`first_page.data` holds the current page's items and `first_page.last_id` is the cursor.
 
 ---
 

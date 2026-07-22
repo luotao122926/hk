@@ -23,10 +23,10 @@ class TailwindConfigGenerator:
     """Generate Tailwind CSS configuration files."""
 
     def __init__(
-        self,
-        typescript: bool = True,
-        framework: str = "react",
-        output_path: Optional[Path] = None,
+            self,
+            typescript: bool = True,
+            framework: str = "react",
+            output_path: Optional[Path] = None,
     ):
         """
         Initialize generator.

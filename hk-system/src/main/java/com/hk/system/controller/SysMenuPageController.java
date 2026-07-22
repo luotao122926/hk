@@ -14,14 +14,17 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/menuPage")
 public class SysMenuPageController extends BaseController {
-    @Resource private ISysMenuPageService menuPageService;
-    @Resource private com.hk.system.convert.SysMenuPageConvert menuPageConvert;
+    @Resource
+    private ISysMenuPageService menuPageService;
+
+    @Resource
+    private com.hk.system.convert.SysMenuPageConvert menuPageConvert;
 
     @RequiresPermissions("system:page:query")
     @GetMapping("/list")
     public TableDataInfo list(@ModelAttribute("query") SysMenuPage query) {
         startPage();
         var list = menuPageService.selectMenuPageList(query);
-        return getDataTable(list, menuPageConvert.toVo(list));
+        return getDataTable(list, menuPageConvert.toVoList(list));
     }
 }

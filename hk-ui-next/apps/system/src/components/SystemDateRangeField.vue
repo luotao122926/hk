@@ -1,28 +1,28 @@
-<script setup lang="ts">
+<script lang="ts" setup>
 type DateInputType = 'date' | 'datetime-local'
 
 withDefaults(
-  defineProps<{
-    label?: string
-    type?: DateInputType
-  }>(),
-  {
-    label: '时间范围',
-    type: 'date'
-  }
+    defineProps<{
+      label?: string
+      type?: DateInputType
+    }>(),
+    {
+      label: '时间范围',
+      type: 'date'
+    }
 )
 
-const start = defineModel<string>('start', { required: true })
-const end = defineModel<string>('end', { required: true })
+const start = defineModel<string>('start', {required: true})
+const end = defineModel<string>('end', {required: true})
 </script>
 
 <template>
   <label class="system-date-range-field">
     <span class="system-date-range-field__label">{{ label }}</span>
     <span class="system-date-range-field__control">
-      <input v-model="start" :class="{ 'has-value': start }" :type="type" aria-label="开始时间" />
+      <input v-model="start" :class="{ 'has-value': start }" :type="type" aria-label="开始时间"/>
       <span class="system-date-range-field__separator">至</span>
-      <input v-model="end" :class="{ 'has-value': end }" :type="type" aria-label="结束时间" />
+      <input v-model="end" :class="{ 'has-value': end }" :type="type" aria-label="结束时间"/>
     </span>
   </label>
 </template>

@@ -1,5 +1,5 @@
 <template>
-  <el-drawer :title="drawerTitle" :visible.sync="localVisible" direction="rtl" size="700px" append-to-body>
+  <el-drawer :title="drawerTitle" :visible.sync="localVisible" append-to-body direction="rtl" size="700px">
     <div class="drawer-wrap">
       <div v-if="loading" class="drawer-loading">
         <i class="el-icon-loading"></i>
@@ -23,7 +23,7 @@
               <div class="stat-label">正常</div>
             </div>
           </el-col>
-          <el-col :span="8" v-if="disabledCount > 0">
+          <el-col v-if="disabledCount > 0" :span="8">
             <div class="stat-card">
               <div class="stat-num danger">{{ disabledCount }}</div>
               <div class="stat-label">停用</div>

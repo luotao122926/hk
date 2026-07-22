@@ -1,14 +1,5 @@
 package com.hk.system.service.impl;
 
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.stream.Collectors;
-
-import jakarta.annotation.Resource;
-import org.springframework.stereotype.Service;
-import org.springframework.util.CollectionUtils;
 import com.hk.common.core.constant.Constants;
 import com.hk.common.core.constant.UserConstants;
 import com.hk.common.core.utils.StringUtils;
@@ -17,6 +8,15 @@ import com.hk.system.api.domain.SysUser;
 import com.hk.system.service.ISysMenuService;
 import com.hk.system.service.ISysPermissionService;
 import com.hk.system.service.ISysRoleService;
+import jakarta.annotation.Resource;
+import org.springframework.stereotype.Service;
+import org.springframework.util.CollectionUtils;
+
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * 用户权限处理

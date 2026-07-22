@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script lang="ts" setup>
 defineProps<{
   title: string
   subtitle: string
@@ -13,7 +13,7 @@ defineProps<{
       <p class="auth-card__eyebrow">HK Auth</p>
       <h1 class="auth-card__title">{{ title }}</h1>
       <p class="auth-card__subtitle">{{ subtitle }}</p>
-      <slot />
+      <slot/>
     </section>
   </div>
 </template>
@@ -26,10 +26,9 @@ defineProps<{
   place-items: center;
   padding: 24px;
   overflow: hidden;
-  background:
-    radial-gradient(circle at top left, rgba(37, 99, 235, 0.18), transparent 28%),
-    radial-gradient(circle at bottom right, rgba(14, 116, 144, 0.2), transparent 30%),
-    linear-gradient(180deg, #f8fbff 0%, #eef4fb 100%);
+  background: radial-gradient(circle at top left, rgba(37, 99, 235, 0.18), transparent 28%),
+  radial-gradient(circle at bottom right, rgba(14, 116, 144, 0.2), transparent 30%),
+  linear-gradient(180deg, #f8fbff 0%, #eef4fb 100%);
 }
 
 .auth-page__glow {

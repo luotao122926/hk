@@ -1,7 +1,5 @@
 package com.hk.system.controller;
 
-import java.util.List;
-
 import com.hk.common.core.utils.poi.ExcelUtil;
 import com.hk.common.core.web.controller.BaseController;
 import com.hk.common.core.web.domain.AjaxResult;
@@ -10,20 +8,15 @@ import com.hk.common.log.annotation.Log;
 import com.hk.common.log.enums.BusinessType;
 import com.hk.common.security.annotation.RequiresPermissions;
 import com.hk.common.security.utils.SecurityUtils;
-import com.hk.system.domain.SysConfig;
 import com.hk.system.convert.SysConfigConvert;
+import com.hk.system.domain.SysConfig;
 import com.hk.system.service.ISysConfigService;
-import jakarta.servlet.http.HttpServletResponse;
 import jakarta.annotation.Resource;
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 /**
  * 参数配置 信息操作处理
@@ -33,8 +26,10 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/config")
 public class SysConfigController extends BaseController {
+
     @Resource
     private ISysConfigService configService;
+
     @Resource
     private SysConfigConvert configConvert;
 
@@ -46,7 +41,7 @@ public class SysConfigController extends BaseController {
     public TableDataInfo list(SysConfig config) {
         startPage();
         List<SysConfig> list = configService.selectConfigList(config);
-        return getDataTable(list, configConvert.toVo(list));
+        return getDataTable(list, configConvert.toVoList(list));
     }
 
     @Log(title = "参数管理", businessType = BusinessType.EXPORT)

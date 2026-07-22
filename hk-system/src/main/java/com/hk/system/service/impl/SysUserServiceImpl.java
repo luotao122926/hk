@@ -1,16 +1,5 @@
 package com.hk.system.service.impl;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.stream.Collectors;
-
-import jakarta.validation.Validator;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import jakarta.annotation.Resource;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.util.CollectionUtils;
 import com.hk.common.core.constant.UserConstants;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.utils.SpringUtils;
@@ -23,14 +12,21 @@ import com.hk.system.api.domain.SysUser;
 import com.hk.system.domain.SysPost;
 import com.hk.system.domain.SysUserPost;
 import com.hk.system.domain.SysUserRole;
-import com.hk.system.mapper.SysPostMapper;
-import com.hk.system.mapper.SysRoleMapper;
-import com.hk.system.mapper.SysUserMapper;
-import com.hk.system.mapper.SysUserPostMapper;
-import com.hk.system.mapper.SysUserRoleMapper;
+import com.hk.system.mapper.*;
 import com.hk.system.service.ISysConfigService;
 import com.hk.system.service.ISysDeptService;
 import com.hk.system.service.ISysUserService;
+import jakarta.annotation.Resource;
+import jakarta.validation.Validator;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * 用户 业务层处理
@@ -40,6 +36,9 @@ import com.hk.system.service.ISysUserService;
 @Service
 public class SysUserServiceImpl implements ISysUserService {
     private static final Logger log = LoggerFactory.getLogger(SysUserServiceImpl.class);
+
+    @Resource
+    protected Validator validator;
 
     @Resource
     private SysUserMapper userMapper;
@@ -61,9 +60,6 @@ public class SysUserServiceImpl implements ISysUserService {
 
     @Resource
     private ISysDeptService deptService;
-
-    @Resource
-    protected Validator validator;
 
     /**
      * 根据条件分页查询用户列表
@@ -283,7 +279,7 @@ public class SysUserServiceImpl implements ISysUserService {
     /**
      * 用户授权角色
      *
-     * @param userId 用户ID
+     * @param userId  用户ID
      * @param roleIds 角色组
      */
     @Override
@@ -351,7 +347,7 @@ public class SysUserServiceImpl implements ISysUserService {
     /**
      * 重置用户密码
      *
-     * @param userId 用户ID
+     * @param userId   用户ID
      * @param password 密码
      * @return 结果
      */
@@ -392,7 +388,7 @@ public class SysUserServiceImpl implements ISysUserService {
     /**
      * 新增用户角色信息
      *
-     * @param userId 用户ID
+     * @param userId  用户ID
      * @param roleIds 角色组
      */
     public void insertUserRole(Long userId, Long[] roleIds) {
@@ -448,9 +444,9 @@ public class SysUserServiceImpl implements ISysUserService {
     /**
      * 导入用户数据
      *
-     * @param userList 用户数据列表
+     * @param userList        用户数据列表
      * @param isUpdateSupport 是否更新支持，如果已存在，则进行更新数据
-     * @param operName 操作用户
+     * @param operName        操作用户
      * @return 结果
      */
     @Override

@@ -2,7 +2,8 @@
 
 ## Files API (Beta)
 
-Under `client.beta().hk-files()`. File references in messages need the beta message types (non-beta `DocumentBlockParam.Source` has no hk-file-ID variant).
+Under `client.beta().hk-files()`. File references in messages need the beta message types (non-beta
+`DocumentBlockParam.Source` has no hk-file-ID variant).
 
 ```java
 import com.anthropic.models.beta.hk-files.FileUploadParams;
@@ -22,4 +23,5 @@ BetaRequestDocumentBlock doc = BetaRequestDocumentBlock.builder()
     .build();
 ```
 
-Other methods: `.list()`, `.delete(String hk-fileId)`, `.download(String hk-fileId)`, `.retrieveMetadata(String hk-fileId)`.
+Other methods: `.list()`, `.delete(String hk-fileId)`, `.download(String hk-fileId)`,
+`.retrieveMetadata(String hk-fileId)`.

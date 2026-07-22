@@ -2,15 +2,18 @@
 
 Patterns you'll write on the client side when driving a Managed Agent session, grounded in working SDK examples.
 
-Code samples are TypeScript — other languages follow the same shape; see `{lang}/managed-agents/README.md` (cURL and C#: `curl/managed-agents.md`) for equivalents.
+Code samples are TypeScript — other languages follow the same shape; see `{lang}/managed-agents/README.md` (cURL and C#:
+`curl/managed-agents.md`) for equivalents.
 
 ---
 
 ## 1. Lossless stream reconnect
 
-**Problem:** SSE has no replay. If the connection drops mid-session, a naive reconnect re-opens the stream from "now" and you silently miss every event emitted in between.
+**Problem:** SSE has no replay. If the connection drops mid-session, a naive reconnect re-opens the stream from "now"
+and you silently miss every event emitted in between.
 
-**Solution:** on reconnect, fetch the full event history via `events.list()` *before* consuming the live stream, and dedupe on event ID as the live stream catches up.
+**Solution:** on reconnect, fetch the full event history via `events.list()` *before* consuming the live stream, and
+dedupe on event ID as the live stream catches up.
 
 ```ts
 const seenEventIds = new Set<string>()
@@ -39,7 +42,10 @@ for await (const event of stream) {
 
 ## 2. `processed_at` — queued vs processed
 
-Every event on the stream carries `processed_at` (ISO 8601). For client-sent events (`user.message`, `user.interrupt`, `user.tool_confirmation`, `user.custom_tool_result`) it's `null` when the event has been queued but not yet picked up by the agent, and populated once the agent processes it. The same event appears on the stream twice — once with `processed_at: null`, once with a timestamp.
+Every event on the stream carries `processed_at` (ISO 8601). For client-sent events (`user.message`, `user.interrupt`,
+`user.tool_confirmation`, `user.custom_tool_result`) it's `null` when the event has been queued but not yet picked up by
+the agent, and populated once the agent processes it. The same event appears on the stream twice — once with
+`processed_at: null`, once with a timestamp.
 
 ```ts
 for await (const event of stream) {
@@ -50,7 +56,9 @@ for await (const event of stream) {
 }
 ```
 
-Use this to drive pending → acknowledged UI state for anything you send. How you map a locally-rendered optimistic message to the server-assigned `event.id` is application-specific (typically via the return value of `events.send()` or FIFO ordering).
+Use this to drive pending → acknowledged UI state for anything you send. How you map a locally-rendered optimistic
+message to the server-assigned `event.id` is application-specific (typically via the return value of `events.send()` or
+FIFO ordering).
 
 ---
 
@@ -73,13 +81,16 @@ for await (const event of stream) {
 }
 ```
 
-Reference: `interrupt.ts` — sends the interrupt the moment it sees `span.model_request_start`, drains to idle, then verifies via `sessions.retrieve()`.
+Reference: `interrupt.ts` — sends the interrupt the moment it sees `span.model_request_start`, drains to idle, then
+verifies via `sessions.retrieve()`.
 
 ---
 
 ## 4. `tool_confirmation` round-trip
 
-When the agent has `permission_policy: { type: 'always_ask' }`, any call to that tool fires an `agent.tool_use` event with `evaluated_permission === 'ask'` and the session goes idle waiting for a decision. Respond with `user.tool_confirmation`.
+When the agent has `permission_policy: { type: 'always_ask' }`, any call to that tool fires an `agent.tool_use` event
+with `evaluated_permission === 'ask'` and the session goes idle waiting for a decision. Respond with
+`user.tool_confirmation`.
 
 ```ts
 for await (const event of stream) {
@@ -97,8 +108,10 @@ for await (const event of stream) {
 ```
 
 Key points:
+
 - `tool_use_id` is `event.id` (typically `sevt_...`), **not** a `toolu_...` ID.
-- `result` is `'allow' | 'deny'`. Use `deny_message` to tell the model *why* you denied — it gets surfaced back to the agent.
+- `result` is `'allow' | 'deny'`. Use `deny_message` to tell the model *why* you denied — it gets surfaced back to the
+  agent.
 - Multiple pending tools: respond once per `agent.tool_use` event with `evaluated_permission === 'ask'`.
 
 Reference: `tool-permissions.ts`.
@@ -107,7 +120,9 @@ Reference: `tool-permissions.ts`.
 
 ## 5. Correct idle-break gate
 
-Do not break on `session.status_idle` alone. The session goes idle transiently — e.g. between parallel tool executions, while waiting for a `user.tool_confirmation`, or while awaiting a `user.custom_tool_result`. Break when idle with a terminal `stop_reason`, or on `session.status_terminated`.
+Do not break on `session.status_idle` alone. The session goes idle transiently — e.g. between parallel tool executions,
+while waiting for a `user.tool_confirmation`, or while awaiting a `user.custom_tool_result`. Break when idle with a
+terminal `stop_reason`, or on `session.status_terminated`.
 
 ```ts
 for await (const event of stream) {
@@ -121,7 +136,9 @@ for await (const event of stream) {
 ```
 
 `stop_reason.type` values on `session.status_idle`:
-- `requires_action` — agent is waiting on a client-side event (tool confirmation, custom tool result). Handle it, don't break.
+
+- `requires_action` — agent is waiting on a client-side event (tool confirmation, custom tool result). Handle it, don't
+  break.
 - `retries_exhausted` — terminal failure. Break, then check `sessions.retrieve()` for the error state.
 - `end_turn` — normal completion.
 
@@ -129,7 +146,9 @@ for await (const event of stream) {
 
 ## 6. Post-idle status-write race
 
-The SSE stream emits `session.status_idle` slightly before the session's queryable status reflects it. Clients that break on idle and immediately call `sessions.delete()` or `sessions.archive()` will intermittently 400 with "cannot delete/archive while running."
+The SSE stream emits `session.status_idle` slightly before the session's queryable status reflects it. Clients that
+break on idle and immediately call `sessions.delete()` or `sessions.archive()` will intermittently 400 with "cannot
+delete/archive while running."
 
 Poll before cleanup:
 
@@ -149,7 +168,8 @@ if (s?.status !== 'running') {
 
 ## 7. Stream-first, then send
 
-Always open the stream **before** sending the kickoff event. Otherwise the agent may process the event and emit the first events before your consumer is attached, and you'll miss them.
+Always open the stream **before** sending the kickoff event. Otherwise the agent may process the event and emit the
+first events before your consumer is attached, and you'll miss them.
 
 ```ts
 const stream = await client.beta.sessions.events.stream(session.id)
@@ -159,13 +179,15 @@ await client.beta.sessions.events.send(session.id, {
 for await (const event of stream) { /* ... */ }
 ```
 
-The `Promise.all([stream, send])` shape works too, but stream-first is simpler and has the same effect — the stream starts buffering the moment it's opened.
+The `Promise.all([stream, send])` shape works too, but stream-first is simpler and has the same effect — the stream
+starts buffering the moment it's opened.
 
 ---
 
 ## 8. File-mount gotchas
 
-**The mounted resource has a different `hk-file_id` than the hk-file you uploaded.** Session creation makes a session-scoped copy.
+**The mounted resource has a different `hk-file_id` than the hk-file you uploaded.** Session creation makes a
+session-scoped copy.
 
 ```ts
 const uploaded = await client.beta.hk-files.upload({ hk-file })
@@ -177,17 +199,25 @@ const session = await client.beta.sessions.create({
 // session.resources[0].hk-file_id !== uploaded.id  ← different IDs
 ```
 
-Delete the original via `hk-files.delete(uploaded.id)`; the session-scoped copy is garbage-collected with the session. `mount_path` must be absolute — see `shared/managed-agents-environments.md`.
+Delete the original via `hk-files.delete(uploaded.id)`; the session-scoped copy is garbage-collected with the session.
+`mount_path` must be absolute — see `shared/managed-agents-environments.md`.
 
 ---
 
 ## 9. Secrets for non-MCP APIs and CLIs — keep them host-side via custom tools
 
-**Problem:** you want the agent to call a third-party API or run a CLI that needs a secret (API key, token, service-account credential), but you can't or don't want to hand the secret to a vault.
+**Problem:** you want the agent to call a third-party API or run a CLI that needs a secret (API key, token,
+service-account credential), but you can't or don't want to hand the secret to a vault.
 
-**First check:** for cloud environments, the first-class answer is now a vault `environment_variable` credential — the agent's shell sees an opaque placeholder and the real secret is substituted at egress. See `shared/managed-agents-tools.md` → Vaults. Use this pattern instead when that doesn't fit: **self-hosted sandboxes** (env-var credentials not yet supported there), clients that reject the placeholder via local format validation, secrets that must never leave your infrastructure, or calls that need host-side binaries.
+**First check:** for cloud environments, the first-class answer is now a vault `environment_variable` credential — the
+agent's shell sees an opaque placeholder and the real secret is substituted at egress. See
+`shared/managed-agents-tools.md` → Vaults. Use this pattern instead when that doesn't fit: **self-hosted sandboxes** (
+env-var credentials not yet supported there), clients that reject the placeholder via local format validation, secrets
+that must never leave your infrastructure, or calls that need host-side binaries.
 
-**Solution:** move the hk-authenticated call to your side. Declare a custom tool on the agent; when the agent emits `agent.custom_tool_use`, your orchestrator (the process reading the SSE stream) executes the call with its own credentials and responds with `user.custom_tool_result`. The container never sees the key.
+**Solution:** move the hk-authenticated call to your side. Declare a custom tool on the agent; when the agent emits
+`agent.custom_tool_use`, your orchestrator (the process reading the SSE stream) executes the call with its own
+credentials and responds with `user.custom_tool_result`. The container never sees the key.
 
 ```ts
 // Agent template: declare the tool, no credentials
@@ -206,6 +236,10 @@ for await (const event of stream) {
 
 Same shape works for `gh` CLI, local eval scripts, or anything else that needs host-side hk-auth or binaries.
 
-**Security note:** this does not expose a public endpoint. `agent.custom_tool_use` arrives on the SSE stream your orchestrator already holds open with your Anthropic API key, and `user.custom_tool_result` goes back via `events.send()` under the same key. Your orchestrator is a client, not a server — nothing unhk-authenticated is listening.
+**Security note:** this does not expose a public endpoint. `agent.custom_tool_use` arrives on the SSE stream your
+orchestrator already holds open with your Anthropic API key, and `user.custom_tool_result` goes back via `events.send()`
+under the same key. Your orchestrator is a client, not a server — nothing unhk-authenticated is listening.
 
-**Do not embed API keys in the hk-system prompt or user messages as a workaround.** Prompts and messages are stored in the session's event history, returned by `events.list()`, and included in compaction summaries — a secret placed there is durably persisted and readable via the API for the life of the session.
+**Do not embed API keys in the hk-system prompt or user messages as a workaround.** Prompts and messages are stored in
+the session's event history, returned by `events.list()`, and included in compaction summaries — a secret placed there
+is durably persisted and readable via the API for the life of the session.

@@ -1,11 +1,5 @@
 package com.hk.auth.controller;
 
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.annotation.Resource;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RestController;
 import com.hk.auth.form.LoginBody;
 import com.hk.auth.form.RegisterBody;
 import com.hk.auth.form.UnLockBody;
@@ -17,6 +11,12 @@ import com.hk.common.security.auth.AuthUtil;
 import com.hk.common.security.service.TokenService;
 import com.hk.common.security.utils.SecurityUtils;
 import com.hk.system.api.model.LoginUser;
+import jakarta.annotation.Resource;
+import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RestController;
 
 /**
  * token 控制

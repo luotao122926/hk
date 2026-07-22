@@ -8,38 +8,42 @@ tags: [vue3, reactivity, ref, reactive, shallowRef, computed, watch, watchEffect
 
 # Reactivity Core Patterns (ref, reactive, shallowRef, computed, watch)
 
-**Impact: MEDIUM** - Choose the right reactive primitive first, derive with `computed`, and use watchers only for side effects.
+**Impact: MEDIUM** - Choose the right reactive primitive first, derive with `computed`, and use watchers only for side
+effects.
 
 This reference covers the core reactivity decisions for local state, external data, derived values, and effects.
 
 ## Task List
 
 - Declare reactive state correctly
-  - Always use `shallowRef()` instead of `ref()` for primitive values
-  - Choose the correct reactive declaration method for objects/arrays/map/set
+    - Always use `shallowRef()` instead of `ref()` for primitive values
+    - Choose the correct reactive declaration method for objects/arrays/map/set
 - Follow best practices for `reactive`
-  - Avoid destructuring from `reactive()` directly
-  - Watch correctly for `reactive`
+    - Avoid destructuring from `reactive()` directly
+    - Watch correctly for `reactive`
 - Follow best practices for `computed`
-  - Prefer `computed` over watcher-assigned derived refs
-  - Keep filtered/sorted derivations out of templates
-  - Use `computed` for reusable class/style logic
-  - Keep computed getters pure (no side effects) and put side effects in watchers
+    - Prefer `computed` over watcher-assigned derived refs
+    - Keep filtered/sorted derivations out of templates
+    - Use `computed` for reusable class/style logic
+    - Keep computed getters pure (no side effects) and put side effects in watchers
 - Follow best practices for watchers
-  - Use `immediate: true` instead of duplicate initial calls
-  - Clean up async effects for watchers
+    - Use `immediate: true` instead of duplicate initial calls
+    - Clean up async effects for watchers
 
 ## Declare reactive state correctly
 
-### Always use `shallowRef()` instead of `ref()` for primitive values (string, number, boolean, null, etc.) for better performance.
+### Always use `shallowRef()` instead of
+`ref()` for primitive values (string, number, boolean, null, etc.) for better performance.
 
 **Incorrect:**
+
 ```ts
 import { ref } from 'vue'
 const count = ref(0)
 ```
 
 **Correct:**
+
 ```ts
 import { shallowRef } from 'vue'
 const count = shallowRef(0)
@@ -47,7 +51,8 @@ const count = shallowRef(0)
 
 ### Choose the correct reactive declaration method for objects/arrays/map/set
 
-Use `ref()` when you often **replace the entire value** (`state.value = newObj`) and still want deep reactivity inside it, usually used for:
+Use `ref()` when you often **replace the entire value** (`state.value = newObj`) and still want deep reactivity inside
+it, usually used for:
 
 - Frequently reassigned state (replace fetched object/list, reset to defaults, switch presets).
 - Composable return values where updates happen mostly via `.value` reassignment.
@@ -71,7 +76,9 @@ state.user.age = 31 // ✅ reactive
 // state = reactive({ count: 1 })
 ```
 
-Use `shallowRef()` when the value is **opaque / should not be proxied** (class instances, external library objects, very large nested data) and you only want updates to trigger when you **replace** `state.value` (no deep tracking), usually used for:
+Use `shallowRef()` when the value is **opaque / should not be proxied** (class instances, external library objects, very
+large nested data) and you only want updates to trigger when you **replace** `state.value` (no deep tracking), usually
+used for:
 
 - Storing external instances/handles (SDK clients, class instances) without Vue proxying internals.
 - Large data where you update by replacing the root reference (immutable-style updates).
@@ -85,7 +92,8 @@ user.value.age = 31 // ❌ not reactive
 user.value = { name: 'Bob', age: 25 } // ✅ triggers update
 ```
 
-Use `shallowReactive()` when you want **only top-level properties** reactive; nested objects remain raw, usually used for:
+Use `shallowReactive()` when you want **only top-level properties** reactive; nested objects remain raw, usually used
+for:
 
 - Container objects where only top-level keys change and nested payloads should stay unmanaged/unproxied.
 - Mixed structures where Vue tracks the wrapper object, but not deeply nested or foreign objects.
@@ -149,6 +157,7 @@ watch(() => state.count, () => { /* ... */ }) // ✅
 ### Prefer `computed` over watcher-assigned derived refs
 
 **BAD:**
+
 ```ts
 import { ref, watchEffect } from 'vue'
 
@@ -161,6 +170,7 @@ watchEffect(() => {
 ```
 
 **GOOD:**
+
 ```ts
 import { ref, computed } from 'vue'
 
@@ -173,6 +183,7 @@ const total = computed(() =>
 ### Keep filtered/sorted derivations out of templates
 
 **BAD:**
+
 ```vue
 <template>
   <li v-for="item in items.filter(item => item.active)" :key="item.id">
@@ -199,6 +210,7 @@ function getSortedItems() {
 ```
 
 **GOOD:**
+
 ```vue
 <script setup>
 import { ref, computed } from 'vue'
@@ -225,6 +237,7 @@ const visibleItems = computed(() =>
 ### Use `computed` for reusable class/style logic
 
 **BAD:**
+
 ```vue
 <template>
   <button :class="{ btn: true, 'btn-primary': type === 'primary' && !disabled, 'btn-disabled': disabled }">
@@ -234,6 +247,7 @@ const visibleItems = computed(() =>
 ```
 
 **GOOD:**
+
 ```vue
 <script setup>
 import { computed } from 'vue'
@@ -295,6 +309,7 @@ watch(count, (value) => {
 ### Use `immediate: true` instead of duplicate initial calls
 
 **BAD:**
+
 ```ts
 import { ref, watch, onMounted } from 'vue'
 
@@ -309,6 +324,7 @@ watch(userId, (id) => loadUser(id))
 ```
 
 **GOOD:**
+
 ```ts
 import { ref, watch } from 'vue'
 

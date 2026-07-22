@@ -2,7 +2,6 @@ import argparse
 import json
 from pathlib import Path
 
-
 KEY_FIELDS = {
     "item_list": "item_code",
     "resource_list": "name",
@@ -98,7 +97,8 @@ def print_identifier_sets(left_data, right_data):
         left_rows = left_data.get(name, []) if isinstance(left_data.get(name), list) else []
         right_rows = right_data.get(name, []) if isinstance(right_data.get(name), list) else []
         left_ids = {row.get(key_field) for row in left_rows if isinstance(row, dict) and row.get(key_field) is not None}
-        right_ids = {row.get(key_field) for row in right_rows if isinstance(row, dict) and row.get(key_field) is not None}
+        right_ids = {row.get(key_field) for row in right_rows if
+                     isinstance(row, dict) and row.get(key_field) is not None}
         print(f"[{name} ids]")
         print(f"left_count={len(left_ids)}")
         print(f"right_count={len(right_ids)}")

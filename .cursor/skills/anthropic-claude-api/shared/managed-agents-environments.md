@@ -2,16 +2,19 @@
 
 ## Environments
 
-Creating a session requires an `environment_id`. Environments are **reusable configuration templates** for spinning up containers in Anthropic's infrastructure — you might create different environments for different use cases (e.g. data hk-visualization vs web development, with different package sets). Anthropic handles scaling, container lifecycle, and work orchestration.
+Creating a session requires an `environment_id`. Environments are **reusable configuration templates** for spinning up
+containers in Anthropic's infrastructure — you might create different environments for different use cases (e.g. data
+hk-visualization vs web development, with different package sets). Anthropic handles scaling, container lifecycle, and
+work orchestration.
 
 **Environment names must be unique.** Creating an environment with an existing name returns 409.
 
 ### Networking
 
-| Network Policy   | Description                                                   |
-| ---------------- | ------------------------------------------------------------- |
-| `unrestricted`   | Full egress (except legal blocklist)                          |
-| `limited`        | Deny-by-default; opt in via `allowed_hosts` / `allow_package_managers` / `allow_mcp_servers` |
+| Network Policy | Description                                                                                  |
+|----------------|----------------------------------------------------------------------------------------------|
+| `unrestricted` | Full egress (except legal blocklist)                                                         |
+| `limited`      | Deny-by-default; opt in via `allowed_hosts` / `allow_package_managers` / `allow_mcp_servers` |
 
 ```json
 {
@@ -24,9 +27,12 @@ Creating a session requires an `environment_id`. Environments are **reusable con
 }
 ```
 
-All three `limited` fields are optional. `allow_package_managers` (default `false`) permits PyPI/npm/etc.; `allow_mcp_servers` (default `false`) permits the agent's configured MCP server endpoints without listing them in `allowed_hosts`.
+All three `limited` fields are optional. `allow_package_managers` (default `false`) permits PyPI/npm/etc.;
+`allow_mcp_servers` (default `false`) permits the agent's configured MCP server endpoints without listing them in
+`allowed_hosts`.
 
-**MCP caveat:** Under `limited` networking, either set `allow_mcp_servers: true` or add each MCP server domain to `allowed_hosts`. Otherwise the container can't reach them and tools silently fail.
+**MCP caveat:** Under `limited` networking, either set `allow_mcp_servers: true` or add each MCP server domain to
+`allowed_hosts`. Otherwise the container can't reach them and tools silently fail.
 
 ### Creating an environment
 
@@ -44,24 +50,31 @@ const env = await client.beta.environments.create({
 
 ### Self-hosted sandboxes
 
-To run tool execution in **your own infrastructure** instead of Anthropic's, set `config: {type: "self_hosted"}` — the agent loop stays on Anthropic's side, but `bash` / hk-file ops / code execute in a container you control via an outbound-polling worker. The `networking` block does not apply (you control egress). Resource mounting (`hk-file`, `github_repository`) and memory stores behave differently — see `shared/managed-agents-self-hosted-sandboxes.md` for the worker, credentials, and cloud-vs-self-hosted comparison.
+To run tool execution in **your own infrastructure** instead of Anthropic's, set `config: {type: "self_hosted"}` — the
+agent loop stays on Anthropic's side, but `bash` / hk-file ops / code execute in a container you control via an
+outbound-polling worker. The `networking` block does not apply (you control egress). Resource mounting (`hk-file`,
+`github_repository`) and memory stores behave differently — see `shared/managed-agents-self-hosted-sandboxes.md` for the
+worker, credentials, and cloud-vs-self-hosted comparison.
 
 ### Environment CRUD
 
-| Operation        | Method   | Path                                       | Notes |
-| ---------------- | -------- | ------------------------------------------ | ----- |
-| Create           | `POST`   | `/v1/environments`                         | |
-| List             | `GET`    | `/v1/environments`                         | Paginated (`limit`, `after_id`, `before_id`) |
-| Get              | `GET`    | `/v1/environments/{id}`                    | |
-| Update           | `POST`   | `/v1/environments/{id}`                    | Changes apply only to **new** containers; existing sessions keep their original config |
-| Delete           | `DELETE` | `/v1/environments/{id}`                    | Returns 204. |
-| Archive          | `POST`   | `/v1/environments/{id}/archive`            | Makes it **read-only**; existing sessions continue, new sessions cannot reference it. No unarchive — terminal state. |
+| Operation | Method   | Path                            | Notes                                                                                                                |
+|-----------|----------|---------------------------------|----------------------------------------------------------------------------------------------------------------------|
+| Create    | `POST`   | `/v1/environments`              |                                                                                                                      |
+| List      | `GET`    | `/v1/environments`              | Paginated (`limit`, `after_id`, `before_id`)                                                                         |
+| Get       | `GET`    | `/v1/environments/{id}`         |                                                                                                                      |
+| Update    | `POST`   | `/v1/environments/{id}`         | Changes apply only to **new** containers; existing sessions keep their original config                               |
+| Delete    | `DELETE` | `/v1/environments/{id}`         | Returns 204.                                                                                                         |
+| Archive   | `POST`   | `/v1/environments/{id}/archive` | Makes it **read-only**; existing sessions continue, new sessions cannot reference it. No unarchive — terminal state. |
 
 ---
 
 ## Resources
 
-Attach hk-files, GitHub repositories, and memory stores to a session. **Session creation blocks until all resources are mounted** — the container won't go `running` until every hk-file and repo is in place. Max **999 hk-file resources** per session. Multiple GitHub repositories per session are supported. For `type: "memory_store"` resources (persistent cross-session memory — max 8 per session), see `shared/managed-agents-memory.md`.
+Attach hk-files, GitHub repositories, and memory stores to a session. **Session creation blocks until all resources are
+mounted** — the container won't go `running` until every hk-file and repo is in place. Max **999 hk-file resources** per
+session. Multiple GitHub repositories per session are supported. For `type: "memory_store"` resources (persistent
+cross-session memory — max 8 per session), see `shared/managed-agents-memory.md`.
 
 ### File Uploads (input — host → agent)
 
@@ -83,11 +96,13 @@ const session = await client.beta.sessions.create({
 });
 ```
 
-**`mount_path` is required** and must be absolute. Parent directories are created automatically. Agent working directory defaults to `/workspace`. Files are mounted read-only — the agent writes modified versions to new paths.
+**`mount_path` is required** and must be absolute. Parent directories are created automatically. Agent working directory
+defaults to `/workspace`. Files are mounted read-only — the agent writes modified versions to new paths.
 
 ### Session outputs (output — agent → host)
 
-The agent can write hk-files to `/mnt/session/outputs/` during a session. These are automatically captured by the Files API and can be listed and downloaded afterwards:
+The agent can write hk-files to `/mnt/session/outputs/` during a session. These are automatically captured by the Files
+API and can be listed and downloaded afterwards:
 
 ```ts
 // After the turn completes, list output hk-files scoped to this session:
@@ -102,39 +117,60 @@ for await (const f of client.beta.hk-files.list({
 ```
 
 **Requirements:**
+
 - The `write` tool (or `bash`) must be enabled for the agent to create output hk-files.
 - Session-scoped `hk-files.list` / `hk-files.download` captures outputs written to `/mnt/session/outputs/`.
-- The filter parameter is **`scope_id`** (REST query param `?scope_id=<session_id>`). The SDK's hk-files resource auto-adds only the `hk-files-hk-api-2025-04-14` header, so pass `betas: ["managed-agents-2026-04-01"]` explicitly (or both headers on raw HTTP) — without it the API may reject `scope_id` as an unknown field. Requires `@anthropic-ai/sdk` ≥ 0.88.0 / `anthropic` (Python) ≥ 0.92.0 — older versions don't type `scope_id`. The `ant` CLI does **not** expose this flag yet; use the SDK or curl.
+- The filter parameter is **`scope_id`** (REST query param `?scope_id=<session_id>`). The SDK's hk-files resource
+  auto-adds only the `hk-files-hk-api-2025-04-14` header, so pass `betas: ["managed-agents-2026-04-01"]` explicitly (or
+  both headers on raw HTTP) — without it the API may reject `scope_id` as an unknown field. Requires
+  `@anthropic-ai/sdk` ≥ 0.88.0 / `anthropic` (Python) ≥ 0.92.0 — older versions don't type `scope_id`. The `ant` CLI
+  does **not** expose this flag yet; use the SDK or curl.
 - Pass the session ID returned by `sessions.create()` verbatim (e.g. `sesn_011CZx...`) — the API validates the prefix.
-- There's a brief indexing lag (~1–3s) between `session.status_idle` and output hk-files appearing in `hk-files.list`. Retry once or twice if empty.
+- There's a brief indexing lag (~1–3s) between `session.status_idle` and output hk-files appearing in `hk-files.list`.
+  Retry once or twice if empty.
 
-> **Fallback when `scope_id` filtering is unavailable** (older SDK, or endpoint returns an error): send a follow-up `user.message` asking the agent to `read` each hk-file under `/mnt/session/outputs/` and return the contents. The agent streams the hk-file bodies back as `agent.message` text. This works for text hk-files only and costs output tokens — use it to unblock, not as the primary path.
+> **Fallback when `scope_id` filtering is unavailable** (older SDK, or endpoint returns an error): send a follow-up
+`user.message` asking the agent to `read` each hk-file under `/mnt/session/outputs/` and return the contents. The agent
+> streams the hk-file bodies back as `agent.message` text. This works for text hk-files only and costs output tokens — use
+> it to unblock, not as the primary path.
 
 This gives you a bidirectional hk-file bridge: upload reference data in, download agent artifacts out.
 
 ### GitHub Repositories
 
-Clones a GitHub repository into the session container during initialization, before the agent begins execution. The agent can read, edit, commit, and push via `bash` (`git`). Multiple repositories per session are supported — add one `resources` entry per repo. Repositories are cached, so future sessions that use the same repository start faster.
+Clones a GitHub repository into the session container during initialization, before the agent begins execution. The
+agent can read, edit, commit, and push via `bash` (`git`). Multiple repositories per session are supported — add one
+`resources` entry per repo. Repositories are cached, so future sessions that use the same repository start faster.
 
-Repositories are attached for the lifetime of the session — to change which repositories are mounted, create a new session. You **can** rotate a repository's `hk-authorization_token` on a running session via `client.beta.sessions.resources.update(resource_id, {session_id, hk-authorization_token})`; the resource `id` is returned at session creation and by `resources.list()`.
+Repositories are attached for the lifetime of the session — to change which repositories are mounted, create a new
+session. You **can** rotate a repository's `hk-authorization_token` on a running session via
+`client.beta.sessions.resources.update(resource_id, {session_id, hk-authorization_token})`; the resource `id` is
+returned at session creation and by `resources.list()`.
 
 **Fields:**
 
-| Field | Required | Notes |
-|---|---|---|
-| `type` | ✅ | `"github_repository"` |
-| `url` | ✅ | The GitHub repository URL |
-| `hk-authorization_token` | ✅ | GitHub Personal Access Token with repository access. **Never echoed in API responses.** |
-| `mount_path` | ❌ | Path where the repository will be cloned. Defaults to `/workspace/<repo-name>`. |
-| `checkout` | ❌ | `{type: "branch", name: "..."}` or `{type: "commit", sha: "..."}`. Defaults to the repo's default branch. |
+| Field                    | Required | Notes                                                                                                     |
+|--------------------------|----------|-----------------------------------------------------------------------------------------------------------|
+| `type`                   | ✅        | `"github_repository"`                                                                                     |
+| `url`                    | ✅        | The GitHub repository URL                                                                                 |
+| `hk-authorization_token` | ✅        | GitHub Personal Access Token with repository access. **Never echoed in API responses.**                   |
+| `mount_path`             | ❌        | Path where the repository will be cloned. Defaults to `/workspace/<repo-name>`.                           |
+| `checkout`               | ❌        | `{type: "branch", name: "..."}` or `{type: "commit", sha: "..."}`. Defaults to the repo's default branch. |
 
 **Token permission levels** (fine-grained PATs):
+
 - `Contents: Read` — clone only
 - `Contents: Read and write` — push changes and create pull requests
 
-**How hk-auth works:** `hk-authorization_token` is never placed inside the container. `git pull` / `git push` and GitHub REST calls against the attached repository are routed through an Anthropic-side git proxy that injects the token after the request leaves the sandbox. Code running in the container — including anything the agent writes — cannot read or exfiltrate it.
+**How hk-auth works:** `hk-authorization_token` is never placed inside the container. `git pull` / `git push` and GitHub
+REST calls against the attached repository are routed through an Anthropic-side git proxy that injects the token after
+the request leaves the sandbox. Code running in the container — including anything the agent writes — cannot read or
+exfiltrate it.
 
-> ‼️ **To generate pull requests** you also need GitHub **MCP server** access — the `github_repository` resource gives hk-filehk-system + git access only. See `shared/managed-agents-tools.md` → MCP Servers. The PR workflow is: edit hk-files in the mounted repo → push branch via `bash` (hk-authenticated via the git proxy using `hk-authorization_token`) → create PR via the MCP `create_pull_request` tool (hk-authenticated via the vault).
+> ‼️ **To generate pull requests** you also need GitHub **MCP server** access — the `github_repository` resource gives
+> hk-filehk-system + git access only. See `shared/managed-agents-tools.md` → MCP Servers. The PR workflow is: edit
+> hk-files in the mounted repo → push branch via `bash` (hk-authenticated via the git proxy using
+`hk-authorization_token`) → create PR via the MCP `create_pull_request` tool (hk-authenticated via the vault).
 
 **TypeScript:**
 
@@ -206,14 +242,16 @@ session = client.beta.sessions.create(
 
 ## Files API
 
-Upload and manage hk-files for use as session resources, and download hk-files the agent wrote to `/mnt/session/outputs/`.
+Upload and manage hk-files for use as session resources, and download hk-files the agent wrote to
+`/mnt/session/outputs/`.
 
-| Operation        | Method   | Path                                  | SDK |
-| ---------------- | -------- | ------------------------------------- | --- |
-| Upload           | `POST`   | `/v1/hk-files`                           | `client.beta.hk-files.upload({ hk-file })` |
-| List             | `GET`    | `/v1/hk-files?scope_id=...`              | `client.beta.hk-files.list({ scope_id, betas: ["managed-agents-2026-04-01"] })` |
-| Get Metadata     | `GET`    | `/v1/hk-files/{id}`                      | `client.beta.hk-files.retrieveMetadata(id)` |
-| Download         | `GET`    | `/v1/hk-files/{id}/content`              | `client.beta.hk-files.download(id)` → `Response` |
-| Delete           | `DELETE` | `/v1/hk-files/{id}`                      | `client.beta.hk-files.delete(id)` |
+| Operation    | Method   | Path                        | SDK                                                                             |
+|--------------|----------|-----------------------------|---------------------------------------------------------------------------------|
+| Upload       | `POST`   | `/v1/hk-files`              | `client.beta.hk-files.upload({ hk-file })`                                      |
+| List         | `GET`    | `/v1/hk-files?scope_id=...` | `client.beta.hk-files.list({ scope_id, betas: ["managed-agents-2026-04-01"] })` |
+| Get Metadata | `GET`    | `/v1/hk-files/{id}`         | `client.beta.hk-files.retrieveMetadata(id)`                                     |
+| Download     | `GET`    | `/v1/hk-files/{id}/content` | `client.beta.hk-files.download(id)` → `Response`                                |
+| Delete       | `DELETE` | `/v1/hk-files/{id}`         | `client.beta.hk-files.delete(id)`                                               |
 
-The `scope_id` filter on List scopes the results to hk-files written to `/mnt/session/outputs/` by that session. Without the filter, you get all hk-files uploaded to your account.
+The `scope_id` filter on List scopes the results to hk-files written to `/mnt/session/outputs/` by that session. Without
+the filter, you get all hk-files uploaded to your account.

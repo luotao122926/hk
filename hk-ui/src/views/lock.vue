@@ -16,10 +16,10 @@
       <div class="lock-username">{{ nickName }}</div>
       <div class="lock-hint">系统已锁定，请输入密码解锁</div>
 
-      <div class="input-wrap" :class="{ shake: isShaking }">
-        <input ref="passwordInput" v-model="password" type="password" placeholder="请输入登录密码" class="lock-input"
-               @keydown.enter="handleUnlock" autocomplete="off"/>
-        <button class="unlock-btn" @click="handleUnlock" :disabled="loading">
+      <div :class="{ shake: isShaking }" class="input-wrap">
+        <input ref="passwordInput" v-model="password" autocomplete="off" class="lock-input" placeholder="请输入登录密码"
+               type="password" @keydown.enter="handleUnlock"/>
+        <button :disabled="loading" class="unlock-btn" @click="handleUnlock">
           <span v-if="!loading">→</span>
           <span v-else class="loading-dot">···</span>
         </button>

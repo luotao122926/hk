@@ -11,10 +11,9 @@ import sys
 import time
 import traceback
 import xml.etree.ElementTree as ET
+from anthropic import Anthropic
 from pathlib import Path
 from typing import Any
-
-from anthropic import Anthropic
 
 from connections import create_connection
 
@@ -84,11 +83,11 @@ def extract_xml_content(text: str, tag: str) -> str | None:
 
 
 async def agent_loop(
-    client: Anthropic,
-    model: str,
-    question: str,
-    tools: list[dict[str, Any]],
-    connection: Any,
+        client: Anthropic,
+        model: str,
+        question: str,
+        tools: list[dict[str, Any]],
+        connection: Any,
 ) -> tuple[str, dict[str, Any]]:
     """Run the agent loop with MCP tools."""
     messages = [{"role": "user", "content": question}]
@@ -152,12 +151,12 @@ async def agent_loop(
 
 
 async def evaluate_single_task(
-    client: Anthropic,
-    model: str,
-    qa_pair: dict[str, Any],
-    tools: list[dict[str, Any]],
-    connection: Any,
-    task_index: int,
+        client: Anthropic,
+        model: str,
+        qa_pair: dict[str, Any],
+        tools: list[dict[str, Any]],
+        connection: Any,
+        task_index: int,
 ) -> dict[str, Any]:
     """Evaluate a single QA pair with the given tools."""
     start_time = time.time()
@@ -218,9 +217,9 @@ TASK_TEMPLATE = """
 
 
 async def run_evaluation(
-    eval_path: Path,
-    connection: Any,
-    model: str = "claude-3-7-sonnet-20250219",
+        eval_path: Path,
+        connection: Any,
+        model: str = "claude-3-7-sonnet-20250219",
 ) -> str:
     """Run evaluation with MCP server tools."""
     print("🚀 Starting Evaluation")
@@ -320,8 +319,10 @@ Examples:
     )
 
     parser.add_argument("eval_file", type=Path, help="Path to evaluation XML file")
-    parser.add_argument("-t", "--transport", choices=["stdio", "sse", "http"], default="stdio", help="Transport type (default: stdio)")
-    parser.add_argument("-m", "--model", default="claude-3-7-sonnet-20250219", help="Claude model to use (default: claude-3-7-sonnet-20250219)")
+    parser.add_argument("-t", "--transport", choices=["stdio", "sse", "http"], default="stdio",
+                        help="Transport type (default: stdio)")
+    parser.add_argument("-m", "--model", default="claude-3-7-sonnet-20250219",
+                        help="Claude model to use (default: claude-3-7-sonnet-20250219)")
 
     stdio_group = parser.add_argument_group("stdio options")
     stdio_group.add_argument("-c", "--command", help="Command to run MCP server (stdio only)")
@@ -330,7 +331,8 @@ Examples:
 
     remote_group = parser.add_argument_group("sse/http options")
     remote_group.add_argument("-u", "--url", help="MCP server URL (sse/http only)")
-    remote_group.add_argument("-H", "--header", nargs="+", dest="headers", help="HTTP headers in 'Key: Value' format (sse/http only)")
+    remote_group.add_argument("-H", "--header", nargs="+", dest="headers",
+                              help="HTTP headers in 'Key: Value' format (sse/http only)")
 
     parser.add_argument("-o", "--output", type=Path, help="Output file for evaluation report (default: stdout)")
 

@@ -1,5 +1,9 @@
 package com.hk.system.api;
 
+import com.hk.common.core.constant.ServiceNameConstants;
+import com.hk.common.core.domain.R;
+import com.hk.system.api.domain.vo.SysFileVO;
+import com.hk.system.api.factory.RemoteFileFallbackFactory;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -7,10 +11,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.multipart.MultipartFile;
-import com.hk.common.core.constant.ServiceNameConstants;
-import com.hk.common.core.domain.R;
-import com.hk.system.api.domain.vo.SysFileVO;
-import com.hk.system.api.factory.RemoteFileFallbackFactory;
 
 /**
  * 文件服务

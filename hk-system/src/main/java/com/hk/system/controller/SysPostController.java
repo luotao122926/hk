@@ -1,7 +1,5 @@
 package com.hk.system.controller;
 
-import java.util.List;
-
 import com.hk.common.core.utils.poi.ExcelUtil;
 import com.hk.common.core.web.controller.BaseController;
 import com.hk.common.core.web.domain.AjaxResult;
@@ -12,17 +10,12 @@ import com.hk.common.security.annotation.RequiresPermissions;
 import com.hk.common.security.utils.SecurityUtils;
 import com.hk.system.domain.SysPost;
 import com.hk.system.service.ISysPostService;
-import jakarta.servlet.http.HttpServletResponse;
 import jakarta.annotation.Resource;
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 /**
  * 岗位信息操作处理
@@ -34,6 +27,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class SysPostController extends BaseController {
     @Resource
     private ISysPostService postService;
+
     @Resource
     private com.hk.system.convert.SysPostConvert postConvert;
 
@@ -45,7 +39,7 @@ public class SysPostController extends BaseController {
     public TableDataInfo list(SysPost post) {
         startPage();
         List<SysPost> list = postService.selectPostList(post);
-        return getDataTable(list, postConvert.toVo(list));
+        return getDataTable(list, postConvert.toVoList(list));
     }
 
     @Log(title = "岗位管理", businessType = BusinessType.EXPORT)
@@ -114,6 +108,6 @@ public class SysPostController extends BaseController {
     @GetMapping("/optionselect")
     public AjaxResult optionselect() {
         List<SysPost> posts = postService.selectPostAll();
-        return success(postConvert.toVo(posts));
+        return success(postConvert.toVoList(posts));
     }
 }

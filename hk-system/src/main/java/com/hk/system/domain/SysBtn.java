@@ -10,7 +10,9 @@ import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
 
-/** 按钮权限表 sys_btn */
+/**
+ * 按钮权限表 sys_btn
+ */
 @Getter
 @Setter
 @TableName("sys_btn")
@@ -19,9 +21,11 @@ public class SysBtn extends BaseEntity {
 
     @TableId(value = "btn_id", type = IdType.AUTO)
     private Long btnId;
+
     @Excel(name = "按钮名称")
     @NotBlank(message = "按钮名称不能为空")
     private String btnName;
+
     @NotNull(message = "页面不能为空")
     private Long pageId;
     private Integer orderNum;

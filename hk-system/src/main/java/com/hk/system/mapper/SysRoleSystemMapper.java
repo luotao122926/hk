@@ -1,8 +1,8 @@
 package com.hk.system.mapper;
 
-import java.util.List;
-
 import com.hk.system.domain.SysRoleSystem;
+
+import java.util.List;
 
 /**
  * 角色和系统关联表 数据层

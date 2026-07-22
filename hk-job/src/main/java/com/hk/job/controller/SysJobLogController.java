@@ -1,15 +1,5 @@
 package com.hk.job.controller;
 
-import java.util.List;
-
-import jakarta.annotation.Resource;
-import jakarta.servlet.http.HttpServletResponse;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
 import com.hk.common.core.utils.poi.ExcelUtil;
 import com.hk.common.core.web.controller.BaseController;
 import com.hk.common.core.web.domain.AjaxResult;
@@ -17,10 +7,14 @@ import com.hk.common.core.web.page.TableDataInfo;
 import com.hk.common.log.annotation.Log;
 import com.hk.common.log.enums.BusinessType;
 import com.hk.common.security.annotation.RequiresPermissions;
-import com.hk.job.domain.SysJobLog;
-import com.hk.job.domain.vo.SysJobLogVO;
 import com.hk.job.convert.SysJobLogConvert;
+import com.hk.job.domain.SysJobLog;
 import com.hk.job.service.ISysJobLogService;
+import jakarta.annotation.Resource;
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 /**
  * 调度日志操作处理
@@ -30,8 +24,10 @@ import com.hk.job.service.ISysJobLogService;
 @RestController
 @RequestMapping("/job/log")
 public class SysJobLogController extends BaseController {
+
     @Resource
     private ISysJobLogService jobLogService;
+
     @Resource
     private SysJobLogConvert jobLogConvert;
 
@@ -40,7 +36,7 @@ public class SysJobLogController extends BaseController {
     public TableDataInfo list(SysJobLog sysJobLog) {
         startPage();
         List<SysJobLog> list = jobLogService.selectJobLogList(sysJobLog);
-        return getDataTable(list, jobLogConvert.toVo(list));
+        return getDataTable(list, jobLogConvert.toVoList(list));
     }
 
     @RequiresPermissions("monitor:job:export")

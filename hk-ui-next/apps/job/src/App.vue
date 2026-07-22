@@ -1,18 +1,18 @@
-<script setup lang="ts">
-import { ServiceWorkspace, SystemPromptHost } from '@hk/ui'
-import { getService, resolveGatewayUrl, runtimeEnv } from '@hk/config'
+<script lang="ts" setup>
+import {ServiceWorkspace, SystemPromptHost} from '@hk/ui'
+import {getService, resolveGatewayUrl, runtimeEnv} from '@hk/config'
 
 const service = getService('job')
 </script>
 
 <template>
   <ServiceWorkspace
-    :title="service.title"
-    :description="service.description"
-    :accent="service.accent"
-    :gateway-url="resolveGatewayUrl(service.prefix)"
-    :gateway-prefix="service.prefix"
-    :env-label="runtimeEnv.appEnv"
+      :accent="service.accent"
+      :description="service.description"
+      :env-label="runtimeEnv.appEnv"
+      :gateway-prefix="service.prefix"
+      :gateway-url="resolveGatewayUrl(service.prefix)"
+      :title="service.title"
   />
-  <SystemPromptHost />
+  <SystemPromptHost/>
 </template>

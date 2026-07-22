@@ -8,7 +8,8 @@ tags: [vue3, render-function, h, v-model, directives, performance, jsx]
 
 # Render Function Patterns and Performance
 
-**Impact: MEDIUM** - Render functions are powerful but opt out of template compiler optimizations. Use them intentionally and apply the key patterns below to keep output correct and performant.
+**Impact: MEDIUM** - Render functions are powerful but opt out of template compiler optimizations. Use them
+intentionally and apply the key patterns below to keep output correct and performant.
 
 ## Task List
 
@@ -22,6 +23,7 @@ tags: [vue3, render-function, h, v-model, directives, performance, jsx]
 ## Prefer templates over render functions
 
 **BAD:**
+
 ```vue
 <script setup>
 import { h, ref } from 'vue'
@@ -32,6 +34,7 @@ const render = () => h('div', `Count: ${count.value}`)
 ```
 
 **GOOD:**
+
 ```vue
 <script setup>
 import { ref } from 'vue'
@@ -47,6 +50,7 @@ const count = ref(0)
 ## Always add keys for list rendering
 
 **BAD:**
+
 ```javascript
 import { h, ref } from 'vue'
 
@@ -62,6 +66,7 @@ export default {
 ```
 
 **GOOD:**
+
 ```javascript
 import { h, ref } from 'vue'
 
@@ -79,6 +84,7 @@ export default {
 ## Use `withModifiers` / `withKeys` for event modifiers
 
 **BAD:**
+
 ```javascript
 import { h } from 'vue'
 
@@ -95,6 +101,7 @@ export default {
 ```
 
 **GOOD:**
+
 ```javascript
 import { h, withModifiers, withKeys } from 'vue'
 
@@ -118,6 +125,7 @@ export default {
 ## Implement `v-model` explicitly
 
 **BAD:**
+
 ```javascript
 import { h, ref } from 'vue'
 import CustomInput from './CustomInput.vue'
@@ -131,6 +139,7 @@ export default {
 ```
 
 **GOOD:**
+
 ```javascript
 import { h, ref } from 'vue'
 import CustomInput from './CustomInput.vue'
@@ -149,6 +158,7 @@ export default {
 ## Use `withDirectives` for custom directives
 
 **BAD:**
+
 ```javascript
 import { h } from 'vue'
 
@@ -162,6 +172,7 @@ export default {
 ```
 
 **GOOD:**
+
 ```javascript
 import { h, withDirectives } from 'vue'
 
@@ -177,6 +188,7 @@ export default {
 ## Prefer functional components for stateless UI
 
 **BAD:**
+
 ```javascript
 import { h } from 'vue'
 
@@ -188,6 +200,7 @@ export default {
 ```
 
 **GOOD:**
+
 ```javascript
 import { h } from 'vue'
 

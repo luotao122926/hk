@@ -8,9 +8,13 @@ tags: [vue3, vue2, lifecycle, updated, performance, optimization, reactivity]
 
 # Avoid Expensive Operations in Updated Hook
 
-**Impact: MEDIUM** - The `updated` hook runs after every reactive state change that causes a re-render. Placing expensive operations, API calls, or state mutations here can cause severe performance degradation, infinite loops, and dropped frames below the optimal 60fps threshold.
+**Impact: MEDIUM** - The `updated` hook runs after every reactive state change that causes a re-render. Placing
+expensive operations, API calls, or state mutations here can cause severe performance degradation, infinite loops, and
+dropped frames below the optimal 60fps threshold.
 
-Use `updated`/`onUpdated` sparingly for post-DOM-update operations that cannot be handled by watchers or computed properties. For most reactive data handling, prefer watchers (`watch`/`watchEffect`) which provide more control over what triggers the callback.
+Use `updated`/`onUpdated` sparingly for post-DOM-update operations that cannot be handled by watchers or computed
+properties. For most reactive data handling, prefer watchers (`watch`/`watchEffect`) which provide more control over
+what triggers the callback.
 
 ## Task List
 
@@ -22,6 +26,7 @@ Use `updated`/`onUpdated` sparingly for post-DOM-update operations that cannot b
 - Reserve updated for low-level DOM synchronization tasks
 
 **BAD:**
+
 ```javascript
 // BAD: API call in updated - fires on every re-render
 export default {
@@ -63,6 +68,7 @@ export default {
 ```
 
 **GOOD:**
+
 ```javascript
 import debounce from 'lodash-es/debounce'
 

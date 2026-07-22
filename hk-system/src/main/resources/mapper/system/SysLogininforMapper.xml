@@ -12,7 +12,8 @@
         <result property="accessTime" column="access_time"/>
     </resultMap>
 
-    <select id="selectLogininforList" parameterType="com.hk.system.api.domain.SysLogininfor" resultMap="SysLogininforResult">
+    <select id="selectLogininforList" parameterType="com.hk.system.api.domain.SysLogininfor"
+            resultMap="SysLogininforResult">
         select info_id, user_name, ipaddr, status, msg, access_time from sys_logininfor
         <where>
             <if test="ipaddr != null and ipaddr != ''">

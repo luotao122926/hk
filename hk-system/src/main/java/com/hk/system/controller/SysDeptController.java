@@ -1,19 +1,5 @@
 package com.hk.system.controller;
 
-import java.util.List;
-import java.util.Map;
-
-import org.apache.commons.lang3.ArrayUtils;
-import jakarta.annotation.Resource;
-import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
 import com.hk.common.core.constant.UserConstants;
 import com.hk.common.core.utils.StringUtils;
 import com.hk.common.core.web.controller.BaseController;
@@ -22,9 +8,16 @@ import com.hk.common.log.annotation.Log;
 import com.hk.common.log.enums.BusinessType;
 import com.hk.common.security.annotation.RequiresPermissions;
 import com.hk.common.security.utils.SecurityUtils;
-import com.hk.system.api.domain.SysDept;
 import com.hk.system.api.convert.SysDeptConvert;
+import com.hk.system.api.domain.SysDept;
 import com.hk.system.service.ISysDeptService;
+import jakarta.annotation.Resource;
+import org.apache.commons.lang3.ArrayUtils;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.Map;
 
 /**
  * 部门信息
@@ -36,6 +29,7 @@ import com.hk.system.service.ISysDeptService;
 public class SysDeptController extends BaseController {
     @Resource
     private ISysDeptService deptService;
+
     @Resource
     private SysDeptConvert deptConvert;
 
@@ -46,7 +40,7 @@ public class SysDeptController extends BaseController {
     @GetMapping("/list")
     public AjaxResult list(SysDept dept) {
         List<SysDept> depts = deptService.selectDeptList(dept);
-        return success(deptConvert.toVo(depts));
+        return success(deptConvert.toVoList(depts));
     }
 
     /**
@@ -58,7 +52,7 @@ public class SysDeptController extends BaseController {
         List<SysDept> depts = deptService.selectDeptList(new SysDept());
         depts.removeIf(d -> d.getDeptId().intValue() == deptId
                 || ArrayUtils.contains(StringUtils.split(d.getAncestors(), ","), deptId + ""));
-        return success(deptConvert.toVo(depts));
+        return success(deptConvert.toVoList(depts));
     }
 
     /**

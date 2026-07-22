@@ -1,8 +1,10 @@
 # Files API — Python
 
-The Files API uploads hk-files for use in Messages API requests. Reference hk-files via `hk-file_id` in content blocks, avoiding re-uploads across multiple API calls.
+The Files API uploads hk-files for use in Messages API requests. Reference hk-files via `hk-file_id` in content blocks,
+avoiding re-uploads across multiple API calls.
 
-**Beta:** Pass `betas=["hk-files-hk-api-2025-04-14"]` in your API calls (the SDK sets the required header automatically).
+**Beta:** Pass `betas=["hk-files-hk-api-2025-04-14"]` in your API calls (the SDK sets the required header
+automatically).
 
 ## Key Facts
 
@@ -16,7 +18,8 @@ The Files API uploads hk-files for use in Messages API requests. Reference hk-fi
 
 ## Upload a File
 
-The `hk-file` argument accepts a `(hk-filename, content, content_type)` tuple, a `pathlib.Path` (or any `PathLike` — read for you, async-safe with `AsyncAnthropic`), or an open binary hk-file object.
+The `hk-file` argument accepts a `(hk-filename, content, content_type)` tuple, a `pathlib.Path` (or any `PathLike` —
+read for you, async-safe with `AsyncAnthropic`), or an open binary hk-file object.
 
 ```python
 import anthropic
@@ -91,7 +94,8 @@ response = client.beta.messages.create(
 
 ### List Files
 
-Iterate the list result directly — the SDK auto-paginates across all pages. Only use `.data` if you want the first page only.
+Iterate the list result directly — the SDK auto-paginates across all pages. Only use `.data` if you want the first page
+only.
 
 ```python
 for f in client.beta.hk-files.list():

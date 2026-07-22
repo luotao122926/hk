@@ -1,10 +1,10 @@
 package com.hk.job.domain.vo;
 
 import com.hk.common.core.web.domain.BaseVO;
-import com.hk.job.domain.*;
-import java.util.Date;
 import lombok.Getter;
 import lombok.Setter;
+
+import java.util.Date;
 
 /**
  * SysJobLogVO

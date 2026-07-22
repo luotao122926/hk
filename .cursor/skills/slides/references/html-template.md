@@ -285,11 +285,11 @@ new Chart(document.getElementById('revenueChart'), {
 
 ## CSS Variables Reference
 
-| Variable | Usage |
-|----------|-------|
-| `--color-primary` | Brand primary (CTA, highlights) |
-| `--color-background` | Slide background |
-| `--color-secondary` | Secondary elements |
-| `--primitive-gradient-primary` | Title gradients |
-| `--typography-font-heading` | Headlines |
-| `--typography-font-body` | Body text |
+| Variable                       | Usage                           |
+|--------------------------------|---------------------------------|
+| `--color-primary`              | Brand primary (CTA, highlights) |
+| `--color-background`           | Slide background                |
+| `--color-secondary`            | Secondary elements              |
+| `--primitive-gradient-primary` | Title gradients                 |
+| `--typography-font-heading`    | Headlines                       |
+| `--typography-font-body`       | Body text                       |

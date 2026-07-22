@@ -55,5 +55,4 @@
         <include refid="selectDictTypeVo"/>
         where dict_type = #{dictType} limit 1
     </select>
-
 </mapper>

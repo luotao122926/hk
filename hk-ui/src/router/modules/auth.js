@@ -13,6 +13,6 @@ export default [
     path: '/lock',
     component: () => import('@/views/lock'),
     hidden: true,
-    meta: { title: '锁屏' }
+    meta: {title: '锁屏'}
   }
 ]

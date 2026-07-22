@@ -1,19 +1,5 @@
 package com.hk.system.controller;
 
-import java.util.ArrayList;
-import java.util.List;
-
-import jakarta.servlet.http.HttpServletResponse;
-import jakarta.annotation.Resource;
-import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
 import com.hk.common.core.utils.StringUtils;
 import com.hk.common.core.utils.poi.ExcelUtil;
 import com.hk.common.core.web.controller.BaseController;
@@ -26,6 +12,13 @@ import com.hk.common.security.utils.SecurityUtils;
 import com.hk.system.api.domain.SysDictData;
 import com.hk.system.service.ISysDictDataService;
 import com.hk.system.service.ISysDictTypeService;
+import jakarta.annotation.Resource;
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * 数据字典信息
@@ -37,6 +30,7 @@ import com.hk.system.service.ISysDictTypeService;
 public class SysDictDataController extends BaseController {
     @Resource
     private ISysDictDataService dictDataService;
+
     @Resource
     private com.hk.system.api.convert.SysDictDataConvert dictDataConvert;
 
@@ -48,7 +42,7 @@ public class SysDictDataController extends BaseController {
     public TableDataInfo list(SysDictData dictData) {
         startPage();
         List<SysDictData> list = dictDataService.selectDictDataList(dictData);
-        return getDataTable(list, dictDataConvert.toVo(list));
+        return getDataTable(list, dictDataConvert.toVoList(list));
     }
 
     @Log(title = "字典数据", businessType = BusinessType.EXPORT)
@@ -78,7 +72,7 @@ public class SysDictDataController extends BaseController {
         if (StringUtils.isNull(data)) {
             data = new ArrayList<SysDictData>();
         }
-        return success(dictDataConvert.toVo(data));
+        return success(dictDataConvert.toVoList(data));
     }
 
     /**

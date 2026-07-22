@@ -1,7 +1,5 @@
 package com.hk.auth.service;
 
-import jakarta.annotation.Resource;
-import org.springframework.stereotype.Component;
 import com.hk.common.core.constant.CacheConstants;
 import com.hk.common.core.constant.Constants;
 import com.hk.common.core.constant.SecurityConstants;
@@ -18,6 +16,8 @@ import com.hk.common.security.utils.SecurityUtils;
 import com.hk.system.api.RemoteUserService;
 import com.hk.system.api.domain.SysUser;
 import com.hk.system.api.model.LoginUser;
+import jakarta.annotation.Resource;
+import org.springframework.stereotype.Component;
 
 /**
  * 登录校验方法

@@ -33,12 +33,12 @@ def find_project_root() -> Path:
 
 
 def run_single_query(
-    query: str,
-    skill_name: str,
-    skill_description: str,
-    timeout: int,
-    project_root: str,
-    model: str | None = None,
+        query: str,
+        skill_name: str,
+        skill_description: str,
+        timeout: int,
+        project_root: str,
+        model: str | None = None,
 ) -> bool:
     """Run a single query and return whether the skill was triggered.
 
@@ -182,15 +182,15 @@ def run_single_query(
 
 
 def run_eval(
-    eval_set: list[dict],
-    skill_name: str,
-    description: str,
-    num_workers: int,
-    timeout: int,
-    project_root: Path,
-    runs_per_query: int = 1,
-    trigger_threshold: float = 0.5,
-    model: str | None = None,
+        eval_set: list[dict],
+        skill_name: str,
+        description: str,
+        num_workers: int,
+        timeout: int,
+        project_root: Path,
+        runs_per_query: int = 1,
+        trigger_threshold: float = 0.5,
+        model: str | None = None,
 ) -> dict:
     """Run the full eval set and return results."""
     results = []

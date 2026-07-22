@@ -336,7 +336,7 @@ function buildElUploadChild(conf) {
   const list = []
   if (conf['list-type'] === 'picture-card') list.push('<i class="el-icon-plus"></i>')
   else list.push(`<el-button size="small" type="primary" icon="el-icon-upload">${conf.buttonText}</el-button>`)
-  if (conf.showTip) list.push(`<div slot="tip" class="el-upload__tip">鍙兘涓婁紶涓嶈秴杩?${conf.hk-fileSize}${conf.sizeUnit} 鐨?{conf.accept}鏂囦欢</div>`)
+  if (conf.showTip) list.push(`<div slot="tip" class="el-upload__tip">鍙兘涓婁紶涓嶈秴杩?${conf.hk - fileSize}${conf.sizeUnit} 鐨?{conf.accept}鏂囦欢</div>`)
   return list.join('\n')
 }
 

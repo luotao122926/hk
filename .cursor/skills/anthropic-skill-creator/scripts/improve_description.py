@@ -48,15 +48,15 @@ def _call_claude(prompt: str, model: str | None, timeout: int = 300) -> str:
 
 
 def improve_description(
-    skill_name: str,
-    skill_content: str,
-    current_description: str,
-    eval_results: dict,
-    history: list[dict],
-    model: str,
-    test_results: dict | None = None,
-    log_dir: Path | None = None,
-    iteration: int | None = None,
+        skill_name: str,
+        skill_content: str,
+        current_description: str,
+        eval_results: dict,
+        history: list[dict],
+        model: str,
+        test_results: dict | None = None,
+        log_dir: Path | None = None,
+        iteration: int | None = None,
 ) -> str:
     """Call Claude to improve the description based on eval results."""
     failed_triggers = [
@@ -104,7 +104,8 @@ Current scores ({scores_summary}):
         prompt += "PREVIOUS ATTEMPTS (do NOT repeat these — try something structurally different):\n\n"
         for h in history:
             train_s = f"{h.get('train_passed', h.get('passed', 0))}/{h.get('train_total', h.get('total', 0))}"
-            test_s = f"{h.get('test_passed', '?')}/{h.get('test_total', '?')}" if h.get('test_passed') is not None else None
+            test_s = f"{h.get('test_passed', '?')}/{h.get('test_total', '?')}" if h.get(
+                'test_passed') is not None else None
             score_str = f"train={train_s}" + (f", test={test_s}" if test_s else "")
             prompt += f'<attempt {score_str}>\n'
             prompt += f'Description: "{h["description"]}"\n'

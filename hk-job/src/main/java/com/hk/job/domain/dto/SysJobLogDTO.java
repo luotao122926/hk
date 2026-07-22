@@ -2,10 +2,10 @@ package com.hk.job.domain.dto;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.hk.common.core.web.domain.BaseDTO;
-import com.hk.job.domain.*;
-import java.util.Date;
 import lombok.Getter;
 import lombok.Setter;
+
+import java.util.Date;
 
 /**
  * SysJobLogDTO

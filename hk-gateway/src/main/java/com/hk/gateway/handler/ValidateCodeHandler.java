@@ -1,7 +1,8 @@
 package com.hk.gateway.handler;
 
-import java.io.IOException;
-
+import com.hk.common.core.exception.CaptchaException;
+import com.hk.common.core.web.domain.AjaxResult;
+import com.hk.gateway.service.ValidateCodeService;
 import jakarta.annotation.Resource;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
@@ -9,10 +10,9 @@ import org.springframework.web.reactive.function.BodyInserters;
 import org.springframework.web.reactive.function.server.HandlerFunction;
 import org.springframework.web.reactive.function.server.ServerRequest;
 import org.springframework.web.reactive.function.server.ServerResponse;
-import com.hk.common.core.exception.CaptchaException;
-import com.hk.common.core.web.domain.AjaxResult;
-import com.hk.gateway.service.ValidateCodeService;
 import reactor.core.publisher.Mono;
+
+import java.io.IOException;
 
 /**
  * 验证码获取

@@ -10,7 +10,9 @@ import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
 
-/** 页面列定义表 sys_column */
+/**
+ * 页面列定义表 sys_column
+ */
 @Getter
 @Setter
 @TableName("sys_column")

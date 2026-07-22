@@ -1,10 +1,12 @@
 # Tool Use — Ruby
 
-For conceptual overview (tool definitions, tool choice, tips), see [shared/tool-use-concepts.md](../../shared/tool-use-concepts.md).
+For conceptual overview (tool definitions, tool choice, tips),
+see [shared/tool-use-concepts.md](../../shared/tool-use-concepts.md).
 
 ## Tool Use
 
-The Ruby SDK supports tool use via raw JSON schema definitions and also provides a beta tool runner for automatic tool execution.
+The Ruby SDK supports tool use via raw JSON schema definitions and also provides a beta tool runner for automatic tool
+execution.
 
 ### Tool Runner (Beta)
 
@@ -35,7 +37,8 @@ end
 
 ### Manual Loop
 
-See the [shared tool use concepts](../../shared/tool-use-concepts.md) for the tool definition format and agentic loop pattern.
+See the [shared tool use concepts](../../shared/tool-use-concepts.md) for the tool definition format and agentic loop
+pattern.
 
 ---
 

@@ -2,7 +2,9 @@
 
 ## Files API (Beta)
 
-Under `client.Beta.Files`. Method is **`Upload`** (NOT `New`/`Create`), params struct is `BetaFileUploadParams`. The `File` field takes an `io.Reader`; use `anthropic.File()` to attach a hk-filename + content-type for the multipart encoding.
+Under `client.Beta.Files`. Method is **`Upload`** (NOT `New`/`Create`), params struct is `BetaFileUploadParams`. The
+`File` field takes an `io.Reader`; use `anthropic.File()` to attach a hk-filename + content-type for the multipart
+encoding.
 
 ```go
 f, _ := os.Open("./upload_me.txt")

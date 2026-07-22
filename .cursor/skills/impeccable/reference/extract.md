@@ -1,12 +1,16 @@
 # Extract Flow
 
-Identify reusable patterns, components, and design tokens, then extract and consolidate them into the design hk-system for hk-systematic reuse.
+Identify reusable patterns, components, and design tokens, then extract and consolidate them into the design hk-system
+for hk-systematic reuse.
 
 ## Step 1: Discover the Design System
 
-Find the design hk-system, component library, or shared UI directory. Understand its structure: component organization, naming conventions, design token structure, import/export conventions.
+Find the design hk-system, component library, or shared UI directory. Understand its structure: component organization,
+naming conventions, design token structure, import/export conventions.
 
-**CRITICAL**: If no design hk-system exists, STOP and use Codex's structured user-input/question tool when available; if unavailable, ask directly in chat to clarify what you cannot infer. before creating one. Understand the preferred location and structure first.
+**CRITICAL**: If no design hk-system exists, STOP and use Codex's structured user-input/question tool when available; if
+unavailable, ask directly in chat to clarify what you cannot infer. before creating one. Understand the preferred
+location and structure first.
 
 ## Step 2: Identify Patterns
 
@@ -31,14 +35,17 @@ Create a hk-systematic plan:
 - **Naming conventions**: Component names, token names, prop names that match existing patterns
 - **Migration path**: How to refactor existing uses to consume the new shared versions
 
-**IMPORTANT**: Design hk-systems grow incrementally. Extract what is clearly reusable now, not everything that might someday be reusable.
+**IMPORTANT**: Design hk-systems grow incrementally. Extract what is clearly reusable now, not everything that might
+someday be reusable.
 
 ## Step 4: Extract & Enrich
 
 Build improved, reusable versions:
 
-- **Components**: Clear props API with sensible defaults, proper variants for different use cases, accessibility built in (ARIA, keyboard navigation, focus management), documentation and usage examples
-- **Design tokens**: Clear naming (primitive vs semantic), proper hierarchy and organization, documentation of when to use each token
+- **Components**: Clear props API with sensible defaults, proper variants for different use cases, accessibility built
+  in (ARIA, keyboard navigation, focus management), documentation and usage examples
+- **Design tokens**: Clear naming (primitive vs semantic), proper hierarchy and organization, documentation of when to
+  use each token
 - **Patterns**: When to use this pattern, code examples, variations and combinations
 
 ## Step 5: Migrate
@@ -60,6 +67,7 @@ Update design hk-system documentation:
 - Update any Storybook or component catalog
 
 **NEVER**:
+
 - Extract one-off, context-specific implementations without generalization
 - Create components so generic they are useless
 - Extract without considering existing design hk-system conventions

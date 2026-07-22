@@ -1,14 +1,14 @@
-<script setup lang="ts">
-import { computed, reactive, watch } from 'vue'
-import type { TreeNode } from '@hk/core'
+<script lang="ts" setup>
+import {computed, reactive, watch} from 'vue'
+import type {TreeNode} from '@hk/core'
 
 const props = withDefaults(
-  defineProps<{
-    nodes: TreeNode[]
-    selectedKeys: string[]
-    level?: number
-  }>(),
-  { level: 0 }
+    defineProps<{
+      nodes: TreeNode[]
+      selectedKeys: string[]
+      level?: number
+    }>(),
+    {level: 0}
 )
 
 const emit = defineEmits<{
@@ -19,13 +19,13 @@ const expandedKeys = reactive(new Set<string>())
 const selectedKeySet = computed(() => new Set(props.selectedKeys))
 
 watch(
-  () => props.nodes,
-  (nodes) => {
-    nodes.forEach((node) => {
-      if (node.children?.length) expandedKeys.add(String(node.id))
-    })
-  },
-  { immediate: true }
+    () => props.nodes,
+    (nodes) => {
+      nodes.forEach((node) => {
+        if (node.children?.length) expandedKeys.add(String(node.id))
+      })
+    },
+    {immediate: true}
 )
 
 function isExpanded(node: TreeNode) {
@@ -48,36 +48,36 @@ function handleChildToggle(node: TreeNode, checked: boolean) {
 </script>
 
 <template>
-  <ul class="resource-tree" :class="{ 'resource-tree--nested': level > 0 }">
+  <ul :class="{ 'resource-tree--nested': level > 0 }" class="resource-tree">
     <li v-for="node in nodes" :key="String(node.id)" class="resource-tree__item">
       <div class="resource-tree__row">
         <button
-          v-if="node.children?.length"
-          type="button"
-          class="resource-tree__expand"
-          :aria-label="isExpanded(node) ? '收起' : '展开'"
-          @click="toggleExpanded(node)"
+            v-if="node.children?.length"
+            :aria-label="isExpanded(node) ? '收起' : '展开'"
+            class="resource-tree__expand"
+            type="button"
+            @click="toggleExpanded(node)"
         >
           {{ isExpanded(node) ? '−' : '+' }}
         </button>
         <span v-else class="resource-tree__spacer"></span>
         <label class="resource-tree__check">
           <input
-            type="checkbox"
-            :checked="selectedKeySet.has(String(node.id))"
-            :disabled="node.disabled"
-            @change="handleCheckbox(node, $event)"
+              :checked="selectedKeySet.has(String(node.id))"
+              :disabled="node.disabled"
+              type="checkbox"
+              @change="handleCheckbox(node, $event)"
           />
           <span>{{ node.label }}</span>
         </label>
       </div>
 
       <SystemRoleResourceTree
-        v-if="node.children?.length && isExpanded(node)"
-        :nodes="node.children"
-        :selected-keys="selectedKeys"
-        :level="level + 1"
-        @toggle="handleChildToggle"
+          v-if="node.children?.length && isExpanded(node)"
+          :level="level + 1"
+          :nodes="node.children"
+          :selected-keys="selectedKeys"
+          @toggle="handleChildToggle"
       />
     </li>
   </ul>

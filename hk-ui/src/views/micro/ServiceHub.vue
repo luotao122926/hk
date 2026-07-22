@@ -25,22 +25,22 @@
       <article
         v-for="app in microApps"
         :key="app.id"
-        class="service-card"
         :style="{ '--service-color': app.color }"
+        class="service-card"
       >
         <div class="service-card__header">
           <div>
             <p class="service-card__code">{{ app.shortName }}</p>
             <h2 class="service-card__title">{{ app.name }}</h2>
           </div>
-          <span class="service-card__status" :class="`is-${app.status}`">
+          <span :class="`is-${app.status}`" class="service-card__status">
             {{ app.status === 'integrated' ? '已接入' : '待扩展' }}
           </span>
         </div>
         <p class="service-card__desc">{{ app.description }}</p>
         <p class="service-card__prefix">访问前缀：`{{ app.routePrefix }}`</p>
         <div class="service-card__actions">
-          <el-button type="primary" size="mini" @click="$router.push(app.route)">进入服务</el-button>
+          <el-button size="mini" type="primary" @click="$router.push(app.route)">进入服务</el-button>
           <el-button plain size="mini" @click="openFirstLink(app)">快速入口</el-button>
         </div>
       </article>
@@ -49,7 +49,7 @@
 </template>
 
 <script>
-import { microApps } from '@/micro/registry'
+import {microApps} from '@/micro/registry'
 
 export default {
   name: 'ServiceHub',

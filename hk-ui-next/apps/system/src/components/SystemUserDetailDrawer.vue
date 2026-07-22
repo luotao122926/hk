@@ -1,6 +1,6 @@
-<script setup lang="ts">
-import { computed } from 'vue'
-import type { PostOption, RoleOption, UserFormPayload } from '@hk/core'
+<script lang="ts" setup>
+import {computed} from 'vue'
+import type {PostOption, RoleOption, UserFormPayload} from '@hk/core'
 
 const props = defineProps<{
   open: boolean
@@ -81,18 +81,99 @@ const postNames = computed(() => {
 </template>
 
 <style scoped>
-.drawer-mask { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.42); display: flex; justify-content: flex-end; z-index: 50; }
-.drawer-panel { width: min(100%, 760px); height: 100%; background: white; padding: 28px; box-shadow: -16px 0 40px rgba(15, 23, 42, 0.12); overflow-y: auto; display: grid; gap: 24px; }
-.drawer-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
-.drawer-eyebrow { margin: 0 0 8px; font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: #64748b; }
-.drawer-title { margin: 0; font-size: 28px; }
-.drawer-close { border: none; border-radius: 12px; padding: 10px 14px; background: #e2e8f0; cursor: pointer; }
-.drawer-section { display: grid; gap: 14px; }
-.drawer-section-title { margin: 0; font-size: 18px; color: #0f172a; }
-.drawer-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-.drawer-item { display: grid; gap: 8px; padding: 14px; border-radius: 16px; background: #f8fafc; }
-.drawer-item span { font-size: 12px; color: #64748b; text-transform: uppercase; letter-spacing: 0.08em; }
-.drawer-item strong { font-size: 15px; color: #0f172a; word-break: break-word; }
-.drawer-item--full { grid-column: 1 / -1; }
-@media (max-width: 760px) { .drawer-grid { grid-template-columns: 1fr; } }
+.drawer-mask {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.42);
+  display: flex;
+  justify-content: flex-end;
+  z-index: 50;
+}
+
+.drawer-panel {
+  width: min(100%, 760px);
+  height: 100%;
+  background: white;
+  padding: 28px;
+  box-shadow: -16px 0 40px rgba(15, 23, 42, 0.12);
+  overflow-y: auto;
+  display: grid;
+  gap: 24px;
+}
+
+.drawer-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.drawer-eyebrow {
+  margin: 0 0 8px;
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #64748b;
+}
+
+.drawer-title {
+  margin: 0;
+  font-size: 28px;
+}
+
+.drawer-close {
+  border: none;
+  border-radius: 12px;
+  padding: 10px 14px;
+  background: #e2e8f0;
+  cursor: pointer;
+}
+
+.drawer-section {
+  display: grid;
+  gap: 14px;
+}
+
+.drawer-section-title {
+  margin: 0;
+  font-size: 18px;
+  color: #0f172a;
+}
+
+.drawer-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.drawer-item {
+  display: grid;
+  gap: 8px;
+  padding: 14px;
+  border-radius: 16px;
+  background: #f8fafc;
+}
+
+.drawer-item span {
+  font-size: 12px;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.drawer-item strong {
+  font-size: 15px;
+  color: #0f172a;
+  word-break: break-word;
+}
+
+.drawer-item--full {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 760px) {
+  .drawer-grid {
+    grid-template-columns: 1fr;
+  }
+}
 </style>

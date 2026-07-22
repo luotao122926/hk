@@ -2,8 +2,9 @@ package com.hk.common.core.importer.strategy;
 
 import com.hk.common.core.importer.model.ImportResult;
 import jakarta.servlet.http.HttpServletResponse;
-import java.io.IOException;
 import org.springframework.web.multipart.MultipartFile;
+
+import java.io.IOException;
 
 /**
  * 导入策略
@@ -21,9 +22,9 @@ public interface ImportStrategy<T> {
     /**
      * 导入数据
      *
-     * @param file 导入文件
+     * @param file          导入文件
      * @param updateSupport 是否支持更新
-     * @param operName 操作人
+     * @param operName      操作人
      * @return 导入结果
      * @throws IOException IO异常
      */

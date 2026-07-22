@@ -1,12 +1,12 @@
-<script setup lang="ts">
-import { onMounted, reactive, ref } from 'vue'
-import { useRouter } from 'vue-router'
-import { register } from '@hk/core'
+<script lang="ts" setup>
+import {onMounted, reactive, ref} from 'vue'
+import {useRouter} from 'vue-router'
+import {register} from '@hk/core'
 import AuthFrame from '../components/AuthFrame.vue'
-import { useCaptcha } from '../composables/useCaptcha'
+import {useCaptcha} from '../composables/useCaptcha'
 
 const router = useRouter()
-const { captchaEnabled, captchaImage, captchaUuid, refreshCaptcha } = useCaptcha()
+const {captchaEnabled, captchaImage, captchaUuid, refreshCaptcha} = useCaptcha()
 
 const form = reactive({
   username: '',
@@ -70,30 +70,31 @@ onMounted(refreshCaptcha)
 </script>
 
 <template>
-  <AuthFrame title="创建认证账号" subtitle="注册流程已经迁移到新的 auth 子应用，后面可以继续独立扩展验证码、租户和安全策略。">
+  <AuthFrame subtitle="注册流程已经迁移到新的 auth 子应用，后面可以继续独立扩展验证码、租户和安全策略。"
+             title="创建认证账号">
     <form class="auth-form" @submit.prevent="handleSubmit">
       <label class="auth-field">
         <span>账号</span>
-        <input v-model="form.username" type="text" autocomplete="username" placeholder="请输入账号" />
+        <input v-model="form.username" autocomplete="username" placeholder="请输入账号" type="text"/>
       </label>
 
       <label class="auth-field">
         <span>密码</span>
-        <input v-model="form.password" type="password" autocomplete="new-password" placeholder="请输入密码" />
+        <input v-model="form.password" autocomplete="new-password" placeholder="请输入密码" type="password"/>
       </label>
 
       <label class="auth-field">
         <span>确认密码</span>
-        <input v-model="form.confirmPassword" type="password" autocomplete="new-password" placeholder="请再次输入密码" />
+        <input v-model="form.confirmPassword" autocomplete="new-password" placeholder="请再次输入密码" type="password"/>
       </label>
 
       <div v-if="captchaEnabled" class="auth-captcha">
         <label class="auth-field" style="margin-bottom: 0;">
           <span>验证码</span>
-          <input v-model="form.code" type="text" placeholder="请输入验证码" />
+          <input v-model="form.code" placeholder="请输入验证码" type="text"/>
         </label>
-        <button type="button" class="captcha-preview" @click="refreshCaptcha">
-          <img v-if="captchaImage" :src="captchaImage" alt="captcha" />
+        <button class="captcha-preview" type="button" @click="refreshCaptcha">
+          <img v-if="captchaImage" :src="captchaImage" alt="captcha"/>
           <span v-else>刷新验证码</span>
         </button>
       </div>
@@ -101,7 +102,7 @@ onMounted(refreshCaptcha)
       <p v-if="errorMessage" class="auth-error">{{ errorMessage }}</p>
       <p v-if="successMessage" class="auth-success">{{ successMessage }}</p>
 
-      <button class="auth-submit" type="submit" :disabled="loading">
+      <button :disabled="loading" class="auth-submit" type="submit">
         {{ loading ? '提交中...' : '注册' }}
       </button>
     </form>

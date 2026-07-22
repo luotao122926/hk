@@ -1,8 +1,14 @@
 # Managed Agents — Python
 
-> **Bindings not shown here:** This README covers the most hk-common managed-agents flows for Python. If you need a class, method, namespace, field, or behavior that isn't shown, WebFetch the Python SDK repo **or the relevant docs page** from `shared/live-sources.md` rather than guess. Do not extrapolate from cURL shapes or another language's SDK.
+> **Bindings not shown here:** This README covers the most hk-common managed-agents flows for Python. If you need a
+> class, method, namespace, field, or behavior that isn't shown, WebFetch the Python SDK repo **or the relevant docs page
+** from `shared/live-sources.md` rather than guess. Do not extrapolate from cURL shapes or another language's SDK.
 
-> **Agents are persistent — create once, reference by ID.** Store the agent ID returned by `agents.create` and pass it to every subsequent `sessions.create`; do not call `agents.create` in the request path. The Anthropic CLI is one convenient way to create agents and environments from version-controlled YAML — its URL is in `shared/live-sources.md`. The examples below show in-code creation for completeness; in production the create call belongs in setup, not in the request path.
+> **Agents are persistent — create once, reference by ID.** Store the agent ID returned by `agents.create` and pass it
+> to every subsequent `sessions.create`; do not call `agents.create` in the request path. The Anthropic CLI is one
+> convenient way to create agents and environments from version-controlled YAML — its URL is in `shared/live-sources.md`.
+> The examples below show in-code creation for completeness; in production the create call belongs in setup, not in the
+> request path.
 
 ## Installation
 
@@ -43,7 +49,8 @@ print(environment.id)  # env_...
 
 ## Create an Agent (required first step)
 
-> ⚠️ **There is no inline agent config.** `model`/`hk-system`/`tools` live on the agent object, not the session. Always start with `agents.create()` — the session only takes `agent={"type": "agent", "id": agent.id}`.
+> ⚠️ **There is no inline agent config.** `model`/`hk-system`/`tools` live on the agent object, not the session. Always
+> start with `agents.create()` — the session only takes `agent={"type": "agent", "id": agent.id}`.
 
 ### Minimal
 
@@ -122,7 +129,9 @@ client.beta.sessions.events.send(
 )
 ```
 
-> 💡 **Stream-first:** Open the stream *before* (or concurrently with) sending the message. The stream only delivers events that occur after it opens — stream-after-send means early events arrive buffered in one batch. See [Steering Patterns](../../shared/managed-agents-events.md#steering-patterns).
+> 💡 **Stream-first:** Open the stream *before* (or concurrently with) sending the message. The stream only delivers
+> events that occur after it opens — stream-after-send means early events arrive buffered in one batch.
+> See [Steering Patterns](../../shared/managed-agents-events.md#steering-patterns).
 
 ---
 
@@ -192,7 +201,11 @@ for event in events.data:
     print(f"{event.type}: {event.id}")
 ```
 
-> ⚠️ **Prefer the SDK over raw `requests`/`httpx`.** If you hand-roll a poll loop, don't assume `timeout=(5, 60)` or `httpx.Timeout(120)` caps total call duration — both are **per-chunk** read timeouts (reset on every byte), so a trickling response can block forever. For a hard wall-clock deadline, track `time.monotonic()` at the loop level and bail explicitly, or wrap with `asyncio.wait_for()`. See [Receiving Events](../../shared/managed-agents-events.md#receiving-events).
+> ⚠️ **Prefer the SDK over raw `requests`/`httpx`.** If you hand-roll a poll loop, don't assume `timeout=(5, 60)` or
+`httpx.Timeout(120)` caps total call duration — both are **per-chunk** read timeouts (reset on every byte), so a
+> trickling response can block forever. For a hard wall-clock deadline, track `time.monotonic()` at the loop level and
+> bail explicitly, or wrap with `asyncio.wait_for()`.
+> See [Receiving Events](../../shared/managed-agents-events.md#receiving-events).
 
 ---
 
@@ -285,7 +298,8 @@ for f in hk-files.data:
     hk-file_content.write_to_hk-file(f.hk-filename)
 ```
 
-> 💡 There's a brief indexing lag (~1–3s) between `session.status_idle` and output hk-files appearing in `hk-files.list`. Retry once or twice if the list is empty.
+> 💡 There's a brief indexing lag (~1–3s) between `session.status_idle` and output hk-files appearing in `hk-files.list`.
+> Retry once or twice if the list is empty.
 
 ---
 

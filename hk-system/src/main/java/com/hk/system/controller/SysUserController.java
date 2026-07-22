@@ -1,24 +1,5 @@
 package com.hk.system.controller;
 
-import java.io.IOException;
-import java.util.Date;
-import java.util.List;
-import java.util.Set;
-import java.util.stream.Collectors;
-
-import jakarta.servlet.http.HttpServletResponse;
-import org.apache.commons.lang3.ArrayUtils;
-import jakarta.annotation.Resource;
-import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.multipart.MultipartFile;
 import com.hk.common.core.domain.R;
 import com.hk.common.core.text.Convert;
 import com.hk.common.core.utils.DateUtils;
@@ -33,21 +14,27 @@ import com.hk.common.security.annotation.InnerAuth;
 import com.hk.common.security.annotation.RequiresPermissions;
 import com.hk.common.security.service.TokenService;
 import com.hk.common.security.utils.SecurityUtils;
-import com.hk.system.api.domain.SysDept;
-import com.hk.system.api.domain.SysRole;
-import com.hk.system.api.domain.SysUser;
 import com.hk.system.api.convert.SysRoleConvert;
 import com.hk.system.api.convert.SysSystemConvert;
 import com.hk.system.api.convert.SysUserConvert;
-import com.hk.system.convert.SysPostConvert;
+import com.hk.system.api.domain.SysDept;
+import com.hk.system.api.domain.SysRole;
+import com.hk.system.api.domain.SysUser;
 import com.hk.system.api.model.LoginUser;
-import com.hk.system.service.ISysConfigService;
-import com.hk.system.service.ISysDeptService;
-import com.hk.system.service.ISysPermissionService;
-import com.hk.system.service.ISysPostService;
-import com.hk.system.service.ISysRoleService;
-import com.hk.system.service.ISysSystemService;
-import com.hk.system.service.ISysUserService;
+import com.hk.system.convert.SysPostConvert;
+import com.hk.system.service.*;
+import jakarta.annotation.Resource;
+import jakarta.servlet.http.HttpServletResponse;
+import org.apache.commons.lang3.ArrayUtils;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.io.IOException;
+import java.util.Date;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * 用户信息
@@ -57,14 +44,19 @@ import com.hk.system.service.ISysUserService;
 @RestController
 @RequestMapping("/user")
 public class SysUserController extends BaseController {
+
     @Resource
     private ISysUserService userService;
+
     @Resource
     private SysUserConvert userConvert;
+
     @Resource
     private SysRoleConvert roleConvert;
+
     @Resource
     private SysSystemConvert systemConvert;
+
     @Resource
     private SysPostConvert postConvert;
 
@@ -97,7 +89,7 @@ public class SysUserController extends BaseController {
     public TableDataInfo list(SysUser user) {
         startPage();
         List<SysUser> list = userService.selectUserList(user);
-        return getDataTable(list, userConvert.toVo(list));
+        return getDataTable(list, userConvert.toVoList(list));
     }
 
     @Log(title = "用户管理", businessType = BusinessType.EXPORT)
@@ -193,7 +185,7 @@ public class SysUserController extends BaseController {
         ajax.put("user", userConvert.toVo(user));
         ajax.put("roles", roles);
         ajax.put("permissions", permissions);
-        ajax.put("systems", systemConvert.toVo(systemService.selectSystemListByUserId(user.getUserId())));
+        ajax.put("systems", systemConvert.toVoList(systemService.selectSystemListByUserId(user.getUserId())));
         ajax.put("pwdChrtype", getSysAccountChrtype());
         ajax.put("isDefaultModifyPwd", initPasswordIsModify(user.getPwdUpdateDate()));
         ajax.put("isPasswordExpired", passwordIsExpiration(user.getPwdUpdateDate()));
@@ -241,8 +233,8 @@ public class SysUserController extends BaseController {
         }
         List<SysRole> roles = roleService.selectRoleAll();
         List<SysRole> selectableRoles = SecurityUtils.isAdmin(userId) ? roles : roles.stream().filter(r -> !r.isAdmin()).collect(Collectors.toList());
-        ajax.put("roles", roleConvert.toVo(selectableRoles));
-        ajax.put("posts", postConvert.toVo(postService.selectPostAll()));
+        ajax.put("roles", roleConvert.toVoList(selectableRoles));
+        ajax.put("posts", postConvert.toVoList(postService.selectPostAll()));
         return ajax;
     }
 
@@ -340,7 +332,7 @@ public class SysUserController extends BaseController {
         List<SysRole> roles = roleService.selectRolesByUserId(userId);
         ajax.put("user", userConvert.toVo(user));
         List<SysRole> selectableRoles = SecurityUtils.isAdmin(userId) ? roles : roles.stream().filter(r -> !r.isAdmin()).collect(Collectors.toList());
-        ajax.put("roles", roleConvert.toVo(selectableRoles));
+        ajax.put("roles", roleConvert.toVoList(selectableRoles));
         return ajax;
     }
 

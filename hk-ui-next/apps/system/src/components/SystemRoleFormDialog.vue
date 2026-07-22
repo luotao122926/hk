@@ -1,6 +1,6 @@
-<script setup lang="ts">
-import { computed, reactive, ref, watch } from 'vue'
-import type { RoleRow, TreeNode } from '@hk/core'
+<script lang="ts" setup>
+import {computed, reactive, ref, watch} from 'vue'
+import type {RoleRow, TreeNode} from '@hk/core'
 import SystemRoleResourceTree from './SystemRoleResourceTree.vue'
 
 const props = defineProps<{
@@ -32,22 +32,23 @@ const form = reactive<RoleRow>({
 const selectedKeys = ref<string[]>([])
 
 watch(
-  () => props.modelValue,
-  (value) => {
-    form.roleId = value.roleId
-    form.roleName = value.roleName || ''
-    form.roleKey = value.roleKey || ''
-    form.roleSort = value.roleSort ?? 0
-    form.status = value.status || '0'
-    form.remark = value.remark || ''
-    selectedKeys.value = Array.isArray(value.resourceKeys) ? [...value.resourceKeys] : []
-  },
-  { immediate: true, deep: true }
+    () => props.modelValue,
+    (value) => {
+      form.roleId = value.roleId
+      form.roleName = value.roleName || ''
+      form.roleKey = value.roleKey || ''
+      form.roleSort = value.roleSort ?? 0
+      form.status = value.status || '0'
+      form.remark = value.remark || ''
+      selectedKeys.value = Array.isArray(value.resourceKeys) ? [...value.resourceKeys] : []
+    },
+    {immediate: true, deep: true}
 )
 
 const resourceIndex = computed(() => {
   const nodes = new Map<string, TreeNode>()
   const parents = new Map<string, string>()
+
   function walk(items: TreeNode[], parentKey?: string) {
     items.forEach((node) => {
       const key = String(node.id)
@@ -56,8 +57,9 @@ const resourceIndex = computed(() => {
       walk(node.children || [], key)
     })
   }
+
   walk(props.resourceOptions)
-  return { nodes, parents }
+  return {nodes, parents}
 })
 
 function collectDescendantKeys(node: TreeNode, keys: Set<string>) {
@@ -92,9 +94,9 @@ function handleResourceToggle(node: TreeNode, checked: boolean) {
 
 function idsFor(prefix: string) {
   return selectedKeys.value
-    .filter((key) => key.startsWith(`${prefix}:`))
-    .map((key) => Number(key.slice(prefix.length + 1)))
-    .filter(Number.isFinite)
+      .filter((key) => key.startsWith(`${prefix}:`))
+      .map((key) => Number(key.slice(prefix.length + 1)))
+      .filter(Number.isFinite)
 }
 
 function handleSubmit() {
@@ -126,17 +128,17 @@ function handleSubmit() {
       <div class="dialog-grid">
         <label class="dialog-field">
           <span>角色名称</span>
-          <input v-model="form.roleName" type="text" placeholder="请输入角色名称" />
+          <input v-model="form.roleName" placeholder="请输入角色名称" type="text"/>
         </label>
 
         <label class="dialog-field">
           <span>权限字符</span>
-          <input v-model="form.roleKey" type="text" placeholder="请输入权限字符" />
+          <input v-model="form.roleKey" placeholder="请输入权限字符" type="text"/>
         </label>
 
         <label class="dialog-field">
           <span>显示顺序</span>
-          <input v-model.number="form.roleSort" type="number" min="0" />
+          <input v-model.number="form.roleSort" min="0" type="number"/>
         </label>
 
         <label class="dialog-field">
@@ -151,21 +153,24 @@ function handleSubmit() {
           <span>系统权限</span>
           <div class="dialog-resource-tree">
             <SystemRoleResourceTree
-              :nodes="resourceOptions"
-              :selected-keys="selectedKeys"
-              @toggle="handleResourceToggle"
+                :nodes="resourceOptions"
+                :selected-keys="selectedKeys"
+                @toggle="handleResourceToggle"
             />
           </div>
         </label>
 
         <label class="dialog-field dialog-field--full">
           <span>备注</span>
-          <textarea v-model="form.remark" rows="4" placeholder="请输入备注"></textarea>
+          <textarea v-model="form.remark" placeholder="请输入备注" rows="4"></textarea>
         </label>
       </div>
 
       <div class="dialog-actions">
-        <button class="dialog-submit" :disabled="loading" @click="handleSubmit">{{ loading ? '提交中...' : '提交' }}</button>
+        <button :disabled="loading" class="dialog-submit" @click="handleSubmit">{{
+            loading ? '提交中...' : '提交'
+          }}
+        </button>
         <button class="dialog-cancel" @click="emit('close')">取消</button>
       </div>
     </section>
@@ -173,20 +178,114 @@ function handleSubmit() {
 </template>
 
 <style scoped>
-.dialog-mask { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.42); display: grid; place-items: center; z-index: 56; padding: 24px; }
-.dialog-panel { width: min(100%, 860px); max-height: calc(100vh - 48px); overflow-y: auto; background: white; border-radius: 28px; padding: 28px; box-shadow: 0 30px 80px rgba(15, 23, 42, 0.14); }
-.dialog-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
-.dialog-eyebrow { margin: 0 0 8px; font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: #64748b; }
-.dialog-title { margin: 0; font-size: 28px; }
-.dialog-close, .dialog-submit, .dialog-cancel { border: none; border-radius: 14px; padding: 12px 16px; cursor: pointer; }
-.dialog-close, .dialog-cancel { background: #e2e8f0; color: #0f172a; }
-.dialog-submit { background: #2563eb; color: white; font-weight: 700; }
-.dialog-grid { margin-top: 24px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-.dialog-field { display: grid; gap: 8px; }
-.dialog-field span { font-size: 13px; font-weight: 600; color: #334155; }
-.dialog-field input, .dialog-field select, .dialog-field textarea { width: 100%; border: 1px solid rgba(148, 163, 184, 0.35); border-radius: 14px; padding: 12px 14px; font-size: 14px; background: white; }
-.dialog-field--full { grid-column: 1 / -1; }
-.dialog-resource-tree { max-height: 360px; overflow: auto; padding: 12px; border: 1px solid rgba(148, 163, 184, 0.35); border-radius: 8px; background: #f8fafc; }
-.dialog-actions { margin-top: 24px; display: flex; justify-content: flex-end; gap: 12px; }
-@media (max-width: 760px) { .dialog-grid { grid-template-columns: 1fr; } }
+.dialog-mask {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.42);
+  display: grid;
+  place-items: center;
+  z-index: 56;
+  padding: 24px;
+}
+
+.dialog-panel {
+  width: min(100%, 860px);
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  background: white;
+  border-radius: 28px;
+  padding: 28px;
+  box-shadow: 0 30px 80px rgba(15, 23, 42, 0.14);
+}
+
+.dialog-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.dialog-eyebrow {
+  margin: 0 0 8px;
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #64748b;
+}
+
+.dialog-title {
+  margin: 0;
+  font-size: 28px;
+}
+
+.dialog-close, .dialog-submit, .dialog-cancel {
+  border: none;
+  border-radius: 14px;
+  padding: 12px 16px;
+  cursor: pointer;
+}
+
+.dialog-close, .dialog-cancel {
+  background: #e2e8f0;
+  color: #0f172a;
+}
+
+.dialog-submit {
+  background: #2563eb;
+  color: white;
+  font-weight: 700;
+}
+
+.dialog-grid {
+  margin-top: 24px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.dialog-field {
+  display: grid;
+  gap: 8px;
+}
+
+.dialog-field span {
+  font-size: 13px;
+  font-weight: 600;
+  color: #334155;
+}
+
+.dialog-field input, .dialog-field select, .dialog-field textarea {
+  width: 100%;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  border-radius: 14px;
+  padding: 12px 14px;
+  font-size: 14px;
+  background: white;
+}
+
+.dialog-field--full {
+  grid-column: 1 / -1;
+}
+
+.dialog-resource-tree {
+  max-height: 360px;
+  overflow: auto;
+  padding: 12px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  border-radius: 8px;
+  background: #f8fafc;
+}
+
+.dialog-actions {
+  margin-top: 24px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+@media (max-width: 760px) {
+  .dialog-grid {
+    grid-template-columns: 1fr;
+  }
+}
 </style>

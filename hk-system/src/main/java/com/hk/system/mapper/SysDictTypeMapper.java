@@ -1,9 +1,9 @@
 package com.hk.system.mapper;
 
-import java.util.List;
-
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.hk.system.api.domain.SysDictType;
+
+import java.util.List;
 
 /**
  * 字典表 数据层

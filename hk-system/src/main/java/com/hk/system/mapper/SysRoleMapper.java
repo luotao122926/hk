@@ -1,10 +1,9 @@
 package com.hk.system.mapper;
 
-import java.util.List;
-
+import com.hk.system.api.domain.SysRole;
 import org.apache.ibatis.annotations.Param;
 
-import com.hk.system.api.domain.SysRole;
+import java.util.List;
 
 /**
  * 角色表 数据层

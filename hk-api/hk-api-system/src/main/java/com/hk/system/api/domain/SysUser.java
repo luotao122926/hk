@@ -1,23 +1,23 @@
 package com.hk.system.api.domain;
 
-import java.util.Date;
-import java.util.List;
-
+import com.fasterxml.jackson.annotation.JsonFormat;
+import com.hk.common.core.annotation.Excel;
+import com.hk.common.core.annotation.Excel.ColumnType;
+import com.hk.common.core.annotation.Excel.Type;
+import com.hk.common.core.annotation.Excels;
+import com.hk.common.core.constant.UserConstants;
+import com.hk.common.core.web.domain.BaseEntity;
+import com.hk.common.core.xss.Xss;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
-import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Getter;
 import lombok.Setter;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
-import com.hk.common.core.annotation.Excel;
-import com.hk.common.core.annotation.Excel.ColumnType;
-import com.hk.common.core.annotation.Excel.Type;
-import com.hk.common.core.constant.UserConstants;
-import com.hk.common.core.annotation.Excels;
-import com.hk.common.core.web.domain.BaseEntity;
-import com.hk.common.core.xss.Xss;
+
+import java.util.Date;
+import java.util.List;
 
 /**
  * 用户对象 sys_user

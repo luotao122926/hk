@@ -1,6 +1,6 @@
-<script setup lang="ts">
-import { computed, onMounted, reactive, ref } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+<script lang="ts" setup>
+import {computed, onMounted, reactive, ref} from 'vue'
+import {useRoute, useRouter} from 'vue-router'
 import {
   clearRememberedAccount,
   getInfo,
@@ -12,13 +12,13 @@ import {
   unlockScreenState,
   type UserProfile
 } from '@hk/core'
-import { runtimeEnv } from '@hk/config'
+import {runtimeEnv} from '@hk/config'
 import AuthFrame from '../components/AuthFrame.vue'
-import { useCaptcha } from '../composables/useCaptcha'
+import {useCaptcha} from '../composables/useCaptcha'
 
 const router = useRouter()
 const route = useRoute()
-const { captchaEnabled, captchaImage, captchaUuid, refreshCaptcha } = useCaptcha()
+const {captchaEnabled, captchaImage, captchaUuid, refreshCaptcha} = useCaptcha()
 
 const form = reactive({
   username: 'admin',
@@ -113,37 +113,37 @@ onMounted(async () => {
 </script>
 
 <template>
-  <AuthFrame title="登录认证中心" subtitle="迁移后的 auth 子应用已经接入真实接口，后续可以独立承接登录、注册和锁屏流程。">
+  <AuthFrame subtitle="迁移后的 auth 子应用已经接入真实接口，后续可以独立承接登录、注册和锁屏流程。" title="登录认证中心">
     <form class="auth-form" @submit.prevent="handleSubmit">
       <label class="auth-field">
         <span>账号</span>
-        <input v-model="form.username" type="text" autocomplete="username" placeholder="请输入账号" />
+        <input v-model="form.username" autocomplete="username" placeholder="请输入账号" type="text"/>
       </label>
 
       <label class="auth-field">
         <span>密码</span>
-        <input v-model="form.password" type="password" autocomplete="current-password" placeholder="请输入密码" />
+        <input v-model="form.password" autocomplete="current-password" placeholder="请输入密码" type="password"/>
       </label>
 
       <div v-if="captchaEnabled" class="auth-captcha">
         <label class="auth-field" style="margin-bottom: 0;">
           <span>验证码</span>
-          <input v-model="form.code" type="text" placeholder="请输入验证码" />
+          <input v-model="form.code" placeholder="请输入验证码" type="text"/>
         </label>
-        <button type="button" class="captcha-preview" @click="refreshCaptcha">
-          <img v-if="captchaImage" :src="captchaImage" alt="captcha" />
+        <button class="captcha-preview" type="button" @click="refreshCaptcha">
+          <img v-if="captchaImage" :src="captchaImage" alt="captcha"/>
           <span v-else>刷新验证码</span>
         </button>
       </div>
 
       <label class="auth-check">
-        <input v-model="form.rememberMe" type="checkbox" />
+        <input v-model="form.rememberMe" type="checkbox"/>
         <span>记住账号信息</span>
       </label>
 
       <p v-if="errorMessage" class="auth-error">{{ errorMessage }}</p>
 
-      <button class="auth-submit" type="submit" :disabled="loading">
+      <button :disabled="loading" class="auth-submit" type="submit">
         {{ loading ? '登录中...' : '登录' }}
       </button>
     </form>

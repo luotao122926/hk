@@ -8,7 +8,9 @@ tags: [vue3, teleport, modal, overlay, positioning, responsive]
 
 # Teleport Component Best Practices
 
-**Impact: MEDIUM** - `<Teleport>` renders part of a component's template in a different place in the DOM while preserving the Vue component hierarchy. Use it for overlays (modals, toasts, tooltips) or any UI that must escape stacking contexts, overflow, or fixed positioning constraints.
+**Impact: MEDIUM** - `<Teleport>` renders part of a component's template in a different place in the DOM while
+preserving the Vue component hierarchy. Use it for overlays (modals, toasts, tooltips) or any UI that must escape
+stacking contexts, overflow, or fixed positioning constraints.
 
 ## Task List
 
@@ -20,9 +22,11 @@ tags: [vue3, teleport, modal, overlay, positioning, responsive]
 
 ## Teleport Overlays Out of Transformed Containers
 
-When an ancestor has `transform`, `filter`, or `perspective`, fixed-position overlays can behave like they are locally positioned. Teleport escapes that context.
+When an ancestor has `transform`, `filter`, or `perspective`, fixed-position overlays can behave like they are locally
+positioned. Teleport escapes that context.
 
 **BAD:**
+
 ```vue
 <template>
   <div class="animated-container">
@@ -47,6 +51,7 @@ When an ancestor has `transform`, `filter`, or `perspective`, fixed-position ove
 ```
 
 **GOOD:**
+
 ```vue
 <template>
   <div class="animated-container">

@@ -1,8 +1,8 @@
-<script setup lang="ts">
-import { computed } from 'vue'
-import { runtimeEnv } from '@hk/config'
-import type { UserProfile } from '@hk/core'
-import type { PlatformMenuItem } from '../types'
+<script lang="ts" setup>
+import {computed} from 'vue'
+import {runtimeEnv} from '@hk/config'
+import type {UserProfile} from '@hk/core'
+import type {PlatformMenuItem} from '../types'
 import PlatformSidebar from './PlatformSidebar.vue'
 
 const props = defineProps<{
@@ -18,17 +18,17 @@ const emit = defineEmits<{
 const displayName = computed(() => props.profile?.nickName || props.profile?.userName || '平台用户')
 
 const menus: PlatformMenuItem[] = [
-  { key: 'home', title: '平台首页', description: '总览与快捷入口', icon: '⌂', active: true },
-  { key: 'demand', title: '需求中心', description: '需求提交与协同', icon: '◇' },
-  { key: 'item', title: '物料中心', description: '物料与产品资料', icon: '□' },
-  { key: 'job', title: '任务中心', description: '调度任务与日志', icon: '◷' },
-  { key: 'workspace', title: '个人工作台', description: '待办与常用功能', icon: '◉' }
+  {key: 'home', title: '平台首页', description: '总览与快捷入口', icon: '⌂', active: true},
+  {key: 'demand', title: '需求中心', description: '需求提交与协同', icon: '◇'},
+  {key: 'item', title: '物料中心', description: '物料与产品资料', icon: '□'},
+  {key: 'job', title: '任务中心', description: '调度任务与日志', icon: '◷'},
+  {key: 'workspace', title: '个人工作台', description: '待办与常用功能', icon: '◉'}
 ]
 
 const quickCards = [
-  { title: '需求协同', value: '12', desc: '待处理需求', tone: 'teal' },
-  { title: '任务调度', value: '8', desc: '今日运行任务', tone: 'blue' },
-  { title: '资料维护', value: '36', desc: '基础资料入口', tone: 'amber' }
+  {title: '需求协同', value: '12', desc: '待处理需求', tone: 'teal'},
+  {title: '任务调度', value: '8', desc: '今日运行任务', tone: 'blue'},
+  {title: '资料维护', value: '36', desc: '基础资料入口', tone: 'amber'}
 ]
 
 function handleMenuSelect(item: PlatformMenuItem) {
@@ -41,7 +41,7 @@ function handleMenuSelect(item: PlatformMenuItem) {
 
 <template>
   <div class="platform-layout">
-    <PlatformSidebar :menus="menus" @select="handleMenuSelect" />
+    <PlatformSidebar :menus="menus" @select="handleMenuSelect"/>
 
     <section class="platform-main">
       <header class="platform-header">
@@ -59,7 +59,7 @@ function handleMenuSelect(item: PlatformMenuItem) {
               <small>平台账号</small>
             </div>
           </div>
-          <button type="button" class="platform-logout" @click="emit('logout')">退出登录</button>
+          <button class="platform-logout" type="button" @click="emit('logout')">退出登录</button>
         </div>
       </header>
 
@@ -83,10 +83,10 @@ function handleMenuSelect(item: PlatformMenuItem) {
 
         <section class="platform-card-grid">
           <article
-            v-for="card in quickCards"
-            :key="card.title"
-            class="platform-card"
-            :class="`platform-card--${card.tone}`"
+              v-for="card in quickCards"
+              :key="card.title"
+              :class="`platform-card--${card.tone}`"
+              class="platform-card"
           >
             <span>{{ card.title }}</span>
             <strong>{{ card.value }}</strong>
@@ -115,9 +115,8 @@ function handleMenuSelect(item: PlatformMenuItem) {
 .platform-layout {
   min-height: 100vh;
   display: flex;
-  background:
-    radial-gradient(circle at 82% 8%, rgba(14, 165, 233, 0.16), transparent 30%),
-    linear-gradient(180deg, #f8fbff 0%, #eef4f7 100%);
+  background: radial-gradient(circle at 82% 8%, rgba(14, 165, 233, 0.16), transparent 30%),
+  linear-gradient(180deg, #f8fbff 0%, #eef4f7 100%);
 }
 
 .platform-main {

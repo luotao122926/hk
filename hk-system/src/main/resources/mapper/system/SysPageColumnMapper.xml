@@ -12,10 +12,18 @@
         select system_id, menu_id, page_id, column_id
         from sys_page_column
         <where>
-            <if test="query.systemId != null">and system_id = #{query.systemId}</if>
-            <if test="query.menuId != null">and menu_id = #{query.menuId}</if>
-            <if test="query.pageId != null">and page_id = #{query.pageId}</if>
-            <if test="query.columnId != null">and column_id = #{query.columnId}</if>
+            <if test="query.systemId != null">
+                and system_id = #{query.systemId}
+            </if>
+            <if test="query.menuId != null">
+                and menu_id = #{query.menuId}
+            </if>
+            <if test="query.pageId != null">
+                and page_id = #{query.pageId}
+            </if>
+            <if test="query.columnId != null">
+                and column_id = #{query.columnId}
+            </if>
         </where>
     </select>
 
@@ -34,7 +42,10 @@
     </insert>
 
     <delete id="deleteBySystemAndPage">
-        delete from sys_page_column where system_id = #{systemId} and page_id = #{pageId}
+        delete
+        from sys_page_column
+        where system_id = #{systemId}
+          and page_id = #{pageId}
     </delete>
 
     <delete id="deleteByPageIds">

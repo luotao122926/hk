@@ -1,10 +1,10 @@
 package com.hk.system.api.domain.vo;
 
 import com.hk.common.core.web.domain.BaseVO;
-import com.hk.system.api.domain.*;
-import java.util.Date;
 import lombok.Getter;
 import lombok.Setter;
+
+import java.util.Date;
 
 /**
  * SysOperLogVO
@@ -21,8 +21,8 @@ public class SysOperLogVO extends BaseVO {
     private Integer businessType;
 
     /**
-    * 涓氬姟绫诲瀷鏁扮粍
-    */
+     * 涓氬姟绫诲瀷鏁扮粍
+     */
     private Integer[] businessTypes;
 
     private String method;

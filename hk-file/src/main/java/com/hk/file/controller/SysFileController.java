@@ -1,5 +1,12 @@
 package com.hk.file.controller;
 
+import com.hk.common.core.domain.R;
+import com.hk.common.core.utils.StringUtils;
+import com.hk.common.core.utils.file.FileUtils;
+import com.hk.file.service.ISysFileService;
+import com.hk.system.api.convert.SysFileConvert;
+import com.hk.system.api.domain.SysFile;
+import com.hk.system.api.domain.vo.SysFileVO;
 import jakarta.annotation.Resource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -7,13 +14,6 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
-import com.hk.common.core.domain.R;
-import com.hk.common.core.utils.StringUtils;
-import com.hk.common.core.utils.file.FileUtils;
-import com.hk.file.service.ISysFileService;
-import com.hk.system.api.domain.SysFile;
-import com.hk.system.api.domain.vo.SysFileVO;
-import com.hk.system.api.convert.SysFileConvert;
 
 /**
  * 文件请求处理
@@ -26,6 +26,7 @@ public class SysFileController {
 
     @Resource
     private ISysFileService sysFileService;
+
     @Resource
     private SysFileConvert sysFileConvert;
 

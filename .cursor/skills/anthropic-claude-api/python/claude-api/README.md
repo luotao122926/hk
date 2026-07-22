@@ -41,7 +41,8 @@ client.with_options(timeout=5.0, max_retries=5).messages.create(
 
 ### Timeouts
 
-Default request timeout is 10 minutes. Pass a float (seconds) or an `httpx.Timeout` for granular control. On timeout the SDK raises `anthropic.APITimeoutError` (and retries per `max_retries`).
+Default request timeout is 10 minutes. Pass a float (seconds) or an `httpx.Timeout` for granular control. On timeout the
+SDK raises `anthropic.APITimeoutError` (and retries per `max_retries`).
 
 ```python
 import httpx
@@ -54,11 +55,13 @@ client = anthropic.Anthropic(
 
 ### Retries
 
-The SDK auto-retries connection errors, 408, 409, 429, and ≥500 with exponential backoff (default 2 retries). Set `max_retries` on the client or via `with_options()`; `max_retries=0` disables.
+The SDK auto-retries connection errors, 408, 409, 429, and ≥500 with exponential backoff (default 2 retries). Set
+`max_retries` on the client or via `with_options()`; `max_retries=0` disables.
 
 ### Async performance (aiohttp backend)
 
-For high-concurrency async workloads, install `anthropic[aiohttp]` and pass `DefaultAioHttpClient` instead of the default httpx backend:
+For high-concurrency async workloads, install `anthropic[aiohttp]` and pass `DefaultAioHttpClient` instead of the
+default httpx backend:
 
 ```python
 from anthropic import AsyncAnthropic, DefaultAioHttpClient
@@ -69,7 +72,8 @@ async with AsyncAnthropic(http_client=DefaultAioHttpClient()) as client:
 
 ### Custom HTTP client (proxy, base URL)
 
-Use `DefaultHttpxClient` / `DefaultAsyncHttpxClient` — not raw `httpx.Client` — so the SDK's default timeouts and connection limits are preserved:
+Use `DefaultHttpxClient` / `DefaultAsyncHttpxClient` — not raw `httpx.Client` — so the SDK's default timeouts and
+connection limits are preserved:
 
 ```python
 from anthropic import Anthropic, DefaultHttpxClient
@@ -118,7 +122,12 @@ response = client.messages.create(
 
 ### Mid-conversation hk-system messages (model-gated)
 
-For operator instructions that arrive mid-conversation (mode switches, injected state), append `{"role": "hk-system", ...}` to `messages` instead of editing top-level `hk-system` — this preserves the cached prefix and carries operator hk-authority. Must follow a user message (or an `assistant` message ending in server-tool use), and must be either the last entry in `messages` or be followed by an `assistant` turn; cannot be `messages[0]`. Unsupported models return a 400 (`role 'hk-system' is not supported on this model`). See `shared/prompt-caching.md` for when to use this vs. top-level `hk-system`.
+For operator instructions that arrive mid-conversation (mode switches, injected state), append
+`{"role": "hk-system", ...}` to `messages` instead of editing top-level `hk-system` — this preserves the cached prefix
+and carries operator hk-authority. Must follow a user message (or an `assistant` message ending in server-tool use), and
+must be either the last entry in `messages` or be followed by an `assistant` turn; cannot be `messages[0]`. Unsupported
+models return a 400 (`role 'hk-system' is not supported on this model`). See `shared/prompt-caching.md` for when to use
+this vs. top-level `hk-system`.
 
 ```python
 response = client.messages.create(
@@ -190,11 +199,15 @@ response = client.messages.create(
 
 ## Prompt Caching
 
-Cache large context to reduce costs (up to 90% savings). **Caching is a prefix match** — any byte change anywhere in the prefix invalidates everything after it. For placement patterns, architectural guidance (frozen hk-system prompt, deterministic tool order, where to put volatile content), and the silent-invalidator audit checklist, read `shared/prompt-caching.md`.
+Cache large context to reduce costs (up to 90% savings). **Caching is a prefix match** — any byte change anywhere in the
+prefix invalidates everything after it. For placement patterns, architectural guidance (frozen hk-system prompt,
+deterministic tool order, where to put volatile content), and the silent-invalidator audit checklist, read
+`shared/prompt-caching.md`.
 
 ### Automatic Caching (Recommended)
 
-Use top-level `cache_control` to automatically cache the last cacheable block in the request — no need to annotate individual content blocks:
+Use top-level `cache_control` to automatically cache the last cacheable block in the request — no need to annotate
+individual content blocks:
 
 ```python
 response = client.messages.create(
@@ -243,13 +256,16 @@ print(response.usage.cache_read_input_tokens)      # tokens served from cache (~
 print(response.usage.input_tokens)                 # uncached tokens (full cost)
 ```
 
-If `cache_read_input_tokens` is zero across repeated identical-prefix requests, a silent invalidator is at work — `datetime.now()` or a UUID in the hk-system prompt, unsorted `json.dumps()`, or a varying tool set. See `shared/prompt-caching.md` for the full audit table.
+If `cache_read_input_tokens` is zero across repeated identical-prefix requests, a silent invalidator is at work —
+`datetime.now()` or a UUID in the hk-system prompt, unsorted `json.dumps()`, or a varying tool set. See
+`shared/prompt-caching.md` for the full audit table.
 
 ---
 
 ## Extended Thinking
 
-> **Fable 5, Opus 4.8, Opus 4.7, Opus 4.6, and Sonnet 4.6:** Use adaptive thinking. `budget_tokens` is removed on Fable 5, Opus 4.8, and 4.7 (400 if sent); deprecated on Opus 4.6 and Sonnet 4.6.
+> **Fable 5, Opus 4.8, Opus 4.7, Opus 4.6, and Sonnet 4.6:** Use adaptive thinking. `budget_tokens` is removed on Fable
+> 5, Opus 4.8, and 4.7 (400 if sent); deprecated on Opus 4.6 and Sonnet 4.6.
 > **Older models:** Use `thinking: {type: "enabled", budget_tokens: N}` (must be < `max_tokens`, min 1024).
 
 ```python
@@ -303,7 +319,8 @@ except anthropic.APIConnectionError:
 
 ## Response Helpers
 
-Every response object exposes `_request_id` (populated from the `request-id` header) — log it when reporting failures to Anthropic. Despite the underscore prefix, this property is public.
+Every response object exposes `_request_id` (populated from the `request-id` header) — log it when reporting failures to
+Anthropic. Despite the underscore prefix, this property is public.
 
 ```python
 message = client.messages.create(...)
@@ -374,13 +391,16 @@ response2 = conversation.send("What's my name?")  # Claude remembers "Alice"
 
 - Consecutive same-role messages are allowed — the API combines them into a single turn
 - First message must be `user`
-- `role: "hk-system"` messages are allowed mid-conversation on supporting models (no beta header needed) — see § Mid-conversation hk-system messages above
+- `role: "hk-system"` messages are allowed mid-conversation on supporting models (no beta header needed) — see §
+  Mid-conversation hk-system messages above
 
 ---
 
 ### Compaction (long conversations)
 
-> **Beta, Fable 5, Opus 4.8, Opus 4.7, Opus 4.6, and Sonnet 4.6.** When conversations approach the 200K context window, compaction automatically summarizes earlier context server-side. The API returns a `compaction` block; you must pass it back on subsequent requests — append `response.content`, not just the text.
+> **Beta, Fable 5, Opus 4.8, Opus 4.7, Opus 4.6, and Sonnet 4.6.** When conversations approach the 200K context window,
+> compaction automatically summarizes earlier context server-side. The API returns a `compaction` block; you must pass it
+> back on subsequent requests — append `response.content`, not just the text.
 
 ```python
 import anthropic
@@ -418,18 +438,19 @@ print(chat("Now add rate limiting and error handling"))
 
 The `stop_reason` field in the response indicates why the model stopped generating:
 
-| Value | Meaning |
-|-------|---------|
-| `end_turn` | Claude finished its response naturally |
-| `max_tokens` | Hit the `max_tokens` limit — increase it or use streaming |
-| `stop_sequence` | Hit a custom stop sequence |
-| `tool_use` | Claude wants to call a tool — execute it and continue |
-| `pause_turn` | Model paused and can be resumed (agentic flows) |
-| `refusal` | Claude refused for safety reasons — check `stop_details` |
+| Value           | Meaning                                                   |
+|-----------------|-----------------------------------------------------------|
+| `end_turn`      | Claude finished its response naturally                    |
+| `max_tokens`    | Hit the `max_tokens` limit — increase it or use streaming |
+| `stop_sequence` | Hit a custom stop sequence                                |
+| `tool_use`      | Claude wants to call a tool — execute it and continue     |
+| `pause_turn`    | Model paused and can be resumed (agentic flows)           |
+| `refusal`       | Claude refused for safety reasons — check `stop_details`  |
 
 ### Structured Stop Details
 
-When `stop_reason` is `"refusal"`, the response includes a `stop_details` object with structured information about the refusal:
+When `stop_reason` is `"refusal"`, the response includes a `stop_details` object with structured information about the
+refusal:
 
 ```python
 if response.stop_reason == "refusal" and response.stop_details:
@@ -439,7 +460,10 @@ if response.stop_reason == "refusal" and response.stop_details:
 
 ### Refusal Fallbacks (Claude Fable 5) — opt in by default
 
-Fallbacks are **opt-in**: without them a refused request simply stops. Include the server-side `fallbacks` parameter in `claude-fable-5` code by default — on a policy decline the API re-runs the same request on the fallback model inside the same call. A decline before any output isn't billed (a mid-stream decline bills the streamed partial); the rescue bills at the fallback model's own rates, with cache repricing applied automatically.
+Fallbacks are **opt-in**: without them a refused request simply stops. Include the server-side `fallbacks` parameter in
+`claude-fable-5` code by default — on a policy decline the API re-runs the same request on the fallback model inside the
+same call. A decline before any output isn't billed (a mid-stream decline bills the streamed partial); the rescue bills
+at the fallback model's own rates, with cache repricing applied automatically.
 
 ```python
 response = client.beta.messages.create(
@@ -464,7 +488,11 @@ if fallback_ran and response.stop_reason != "refusal":
     print(f"Served by {response.model}")
 ```
 
-A `stop_reason: "refusal"` on the final response means the whole chain refused. The header must be exactly `server-side-fallback-2026-06-01`; the parameter is rejected on the Batches API and unavailable on Amazon Bedrock, Vertex AI, and Microsoft Foundry — register the client-side `BetaRefusalFallbackMiddleware` on the client there instead. Full semantics (sticky routing, billing, streaming, echoing fallback turns back): `shared/model-migration.md` → Migrating to Claude Fable 5 → `refusal` stop reason.
+A `stop_reason: "refusal"` on the final response means the whole chain refused. The header must be exactly
+`server-side-fallback-2026-06-01`; the parameter is rejected on the Batches API and unavailable on Amazon Bedrock,
+Vertex AI, and Microsoft Foundry — register the client-side `BetaRefusalFallbackMiddleware` on the client there instead.
+Full semantics (sticky routing, billing, streaming, echoing fallback turns back): `shared/model-migration.md` →
+Migrating to Claude Fable 5 → `refusal` stop reason.
 
 ---
 
@@ -528,7 +556,9 @@ print(f"Estimated input cost: ${estimated_input_cost:.4f}")
 
 ## Retry with Exponential Backoff
 
-> **Note:** The Anthropic SDK automatically retries rate limit (429) and server errors (5xx) with exponential backoff. You can configure this with `max_retries` (default: 2). Only implement custom retry logic if you need behavior beyond what the SDK provides.
+> **Note:** The Anthropic SDK automatically retries rate limit (429) and server errors (5xx) with exponential backoff.
+> You can configure this with `max_retries` (default: 2). Only implement custom retry logic if you need behavior beyond
+> what the SDK provides.
 
 ```python
 import time

@@ -8,7 +8,8 @@ tags: [vue3, directives, custom-directives, composition, typescript]
 
 # Directive Best Practices
 
-**Impact: MEDIUM** - Directives are for low-level DOM access. Use them sparingly, keep them side-effect safe, and prefer components or composables when you need stateful or reusable UI behavior.
+**Impact: MEDIUM** - Directives are for low-level DOM access. Use them sparingly, keep them side-effect safe, and prefer
+components or composables when you need stateful or reusable UI behavior.
 
 ## Task List
 
@@ -34,14 +35,17 @@ const vFocus = {
 
 ## Avoid Directives on Components
 
-Directives apply to DOM elements. When used on components, they attach to the root element and can break if the root changes.
+Directives apply to DOM elements. When used on components, they attach to the root element and can break if the root
+changes.
 
 **BAD:**
+
 ```vue
 <MyInput v-focus />
 ```
 
 **GOOD:**
+
 ```vue
 <!-- MyInput.vue -->
 <script setup>
@@ -92,9 +96,11 @@ const vFocus = (el) => el.focus()
 
 ## Type Custom Directives in TypeScript Projects
 
-Use `Directive<Element, ValueType>` so `binding.value` is typed, and augment Vue's template types so directives are recognized in SFC templates.
+Use `Directive<Element, ValueType>` so `binding.value` is typed, and augment Vue's template types so directives are
+recognized in SFC templates.
 
 **BAD:**
+
 ```ts
 // Untyped directive value and no template type augmentation
 export const vHighlight = {
@@ -105,6 +111,7 @@ export const vHighlight = {
 ```
 
 **GOOD:**
+
 ```ts
 import type { Directive } from 'vue'
 
@@ -125,9 +132,11 @@ declare module 'vue' {
 
 ## Handle SSR with `getSSRProps`
 
-Directive hooks such as `mounted` and `updated` do not run during SSR. If a directive sets attributes/classes that affect rendered HTML, provide an SSR equivalent via `getSSRProps` to avoid hydration mismatches.
+Directive hooks such as `mounted` and `updated` do not run during SSR. If a directive sets attributes/classes that
+affect rendered HTML, provide an SSR equivalent via `getSSRProps` to avoid hydration mismatches.
 
 **BAD:**
+
 ```ts
 const vTooltip = {
   mounted(el, binding) {
@@ -138,6 +147,7 @@ const vTooltip = {
 ```
 
 **GOOD:**
+
 ```ts
 const vTooltip = {
   mounted(el, binding) {

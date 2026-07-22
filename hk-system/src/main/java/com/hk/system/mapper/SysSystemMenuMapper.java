@@ -1,9 +1,9 @@
 package com.hk.system.mapper;
 
-import java.util.List;
-
-import org.apache.ibatis.annotations.Param;
 import com.hk.system.domain.SysSystemMenu;
+import org.apache.ibatis.annotations.Param;
+
+import java.util.List;
 
 /**
  * 系统和菜单关联表 数据层
@@ -18,7 +18,7 @@ public interface SysSystemMenuMapper {
     List<Long> selectPageIdsByMenuIds(@Param("menuIds") List<Long> menuIds);
 
     List<Long> selectMenuIdsBySystemAndMenuIds(@Param("systemId") Long systemId,
-            @Param("menuIds") List<Long> menuIds);
+                                               @Param("menuIds") List<Long> menuIds);
 
     int deleteSystemMenuBySystemId(@Param("systemId") Long systemId);
 

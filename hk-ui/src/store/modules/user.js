@@ -2,8 +2,8 @@ import store from '@/store'
 import router from '@/router'
 import cache from '@/plugins/cache'
 import {MessageBox} from 'element-ui'
-import {login, logout, getInfo, refreshToken} from '@/hk-api/login'
-import {getToken, setToken, setExpiresIn, removeToken} from '@/utils/auth'
+import {getInfo, login, logout, refreshToken} from '@/hk-api/login'
+import {getToken, removeToken, setExpiresIn, setToken} from '@/utils/auth'
 import {isEmpty} from "@/utils/validate"
 import defAva from '@/assets/images/profile.jpg'
 

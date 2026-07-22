@@ -10,7 +10,8 @@ disable-model-invocation: true
 
 # Controller 接口集成测试生成
 
-根据给定的 **Controller 类**，扫描全部 HTTP 接口，在 `test/{Controller简单类名}/` 下生成**唯一一个**可执行脚本 `run-tests.ps1`（所有 HTTP、断言、数据库校验逻辑均写在该文件内，禁止再生成 lib、tools、README、cmd 等其它文件）。
+根据给定的 **Controller 类**，扫描全部 HTTP 接口，在 `test/{Controller简单类名}/` 下生成**唯一一个**可执行脚本
+`run-tests.ps1`（所有 HTTP、断言、数据库校验逻辑均写在该文件内，禁止再生成 lib、tools、README、cmd 等其它文件）。
 
 ## 触发条件
 
@@ -20,12 +21,12 @@ disable-model-invocation: true
 
 ## 生成前必确认
 
-| 项 | 说明 | 默认 |
-|----|------|------|
-| Controller 路径 | 如 `demo-algorithm/.../AlgorithmTaskController.java` | 用户给定 |
-| 服务地址 | `DEMO_BASE_URL` | `http://127.0.0.1:8080` |
-| 数据库 | SQLite 落库校验 | `data/demo.db`，环境变量 `DEMO_DB_PATH` 可覆盖 |
-| 登录 | 本项目接口开放，**不要**生成登录、Token、验证码逻辑 | 无鉴权 |
+| 项             | 说明                                                  | 默认                                     |
+|---------------|-----------------------------------------------------|----------------------------------------|
+| Controller 路径 | 如 `demo-algorithm/.../AlgorithmTaskController.java` | 用户给定                                   |
+| 服务地址          | `DEMO_BASE_URL`                                     | `http://127.0.0.1:8080`                |
+| 数据库           | SQLite 落库校验                                         | `data/demo.db`，环境变量 `DEMO_DB_PATH` 可覆盖 |
+| 登录            | 本项目接口开放，**不要**生成登录、Token、验证码逻辑                      | 无鉴权                                    |
 
 未指定 Controller 时，向用户确认类名与文件路径后再生成。
 
@@ -58,14 +59,14 @@ powershell -NoProhk-file -ExecutionPolicy Bypass -File test\AlgorithmTaskControl
 
 ### 接口分类规则
 
-| 分类 | 识别条件（满足任一） | 典型 path / 方法名 |
-|------|----------------------|-------------------|
-| **CREATE** | `POST` 且非 export/import/login/upload | `POST /`、`POST /batch`、`add`、`batchAdd`、`insert` |
-| **READ** | `GET` | `/list`、`GET /{id}`、`/treeselect`、`optionselect` |
-| **UPDATE** | `PUT` | `PUT /`、`PUT /batch`、`edit`、`batchEdit`、`update` |
-| **DELETE** | `DELETE` | `DELETE /{ids}`、`remove` |
-| **EXPORT** | `POST` + path 含 `export` 或返回 `void` 写 Excel | `/export` |
-| **SKIP** | 登录、验证码、登出、刷新缓存等 | `/login`、`/captchaImage`、`/logout`、`/refreshCache` |
+| 分类         | 识别条件（满足任一）                                  | 典型 path / 方法名                                      |
+|------------|---------------------------------------------|----------------------------------------------------|
+| **CREATE** | `POST` 且非 export/import/login/upload        | `POST /`、`POST /batch`、`add`、`batchAdd`、`insert`   |
+| **READ**   | `GET`                                       | `/list`、`GET /{id}`、`/treeselect`、`optionselect`   |
+| **UPDATE** | `PUT`                                       | `PUT /`、`PUT /batch`、`edit`、`batchEdit`、`update`   |
+| **DELETE** | `DELETE`                                    | `DELETE /{ids}`、`remove`                           |
+| **EXPORT** | `POST` + path 含 `export` 或返回 `void` 写 Excel | `/export`                                          |
+| **SKIP**   | 登录、验证码、登出、刷新缓存等                             | `/login`、`/captchaImage`、`/logout`、`/refreshCache` |
 
 同一 path 多方法时按 HTTP 动词区分。
 
@@ -93,27 +94,29 @@ powershell -NoProhk-file -ExecutionPolicy Bypass -File test\AlgorithmTaskControl
 1. **存在新增接口时，必须先测新增**，再测查询、修改。
 2. **查询 / 修改** 使用同一组 **primary** 数据（`$script:PrimaryId` 或业务主键字段），全程复用，不在中途删除。
 3. **删除测试独立**：
-   - 在 `09_delete_prepare_add` 中 **重新调用新增接口** 创建 `$script:DeleteTargetId`（及批量删除时的 `$script:DeleteBatchId`），与 primary **不同 ID**。
-   - `10_delete` **只删除** deleteTarget，**不得**删除 primary。
-   - 删除后验证 deleteTarget 不存在；若前面步骤依赖 primary，再验证 primary 仍可查或仍在库中。
+    - 在 `09_delete_prepare_add` 中 **重新调用新增接口** 创建 `$script:DeleteTargetId`（及批量删除时的
+      `$script:DeleteBatchId`），与 primary **不同 ID**。
+    - `10_delete` **只删除** deleteTarget，**不得**删除 primary。
+    - 删除后验证 deleteTarget 不存在；若前面步骤依赖 primary，再验证 primary 仍可查或仍在库中。
 
 ### 无某类接口时
 
-| 缺失接口 | 处理 |
-|----------|------|
+| 缺失接口      | 处理                                  |
+|-----------|-------------------------------------|
 | 无 POST 新增 | 从 READ 开始；DELETE 阶段若无新增可用则跳过或改用只读断言 |
-| 无 DELETE | 不生成 09–11；最后可增加清理注释由人工处理 |
-| 无 batch | 跳过 03、07 |
-| 无 export | 跳过 08 |
+| 无 DELETE  | 不生成 09–11；最后可增加清理注释由人工处理            |
+| 无 batch   | 跳过 03、07                            |
+| 无 export  | 跳过 08                               |
 
 ## 第三步：测试数据要求
 
 - 使用**真实业务含义**的字段值（路径、状态枚举、文件名等），禁止 `test1`、`foo` 等占位。
 - 主键 / 业务 ID：用时间戳 + 随机数生成唯一值，写入 `$script:PrimaryId`。
-- 字段值参考：同模块 `domain` 实体、枚举类（如 `AlgorithmExecuteStatus` 用 `PENDING`/`RUNNING`/`SUCCESS`）、现有 SQL 或 `exe/` 目录结构。
+- 字段值参考：同模块 `domain` 实体、枚举类（如 `AlgorithmExecuteStatus` 用 `PENDING`/`RUNNING`/`SUCCESS`）、现有 SQL 或
+  `exe/` 目录结构。
 - 每次 INSERT / UPDATE 成功后：
-  - **API**：`code === 200`，且 GET 详情 / list 与写入一致。
-  - **数据库**（有对应表时）：在脚本内嵌 SQLite 查询（见下方模板），确认 `algorithm_task` 等表存在对应行且关键列一致。
+    - **API**：`code === 200`，且 GET 详情 / list 与写入一致。
+    - **数据库**（有对应表时）：在脚本内嵌 SQLite 查询（见下方模板），确认 `algorithm_task` 等表存在对应行且关键列一致。
 
 ## 第四步：单文件脚本结构（模板）
 
@@ -151,40 +154,42 @@ function Test-Case { ... }
 
 在**同一 `.ps1`** 内实现：
 
-1. 首次运行时从 `demo-admin/target/demo-admin.jar` 解压 `sqlite-jdbc` 到 `$env:TEMP` 或 `$PSScriptRoot\.cache`（仅此脚本使用，不单独生成 jar 脚本）。
-2. 用 `javac`/`java` 执行内嵌 SQL（可将查询逻辑写成脚本 here-string 调 `java -cp ... org.sqlite.JDBC` 的简单内联类，或单条 `SELECT` 通过临时 Java 源写在 ps1 末尾 Here-String 编译一次）。
+1. 首次运行时从 `demo-admin/target/demo-admin.jar` 解压 `sqlite-jdbc` 到 `$env:TEMP` 或 `$PSScriptRoot\.cache`
+   （仅此脚本使用，不单独生成 jar 脚本）。
+2. 用 `javac`/`java` 执行内嵌 SQL（可将查询逻辑写成脚本 here-string 调 `java -cp ... org.sqlite.JDBC` 的简单内联类，或单条
+   `SELECT` 通过临时 Java 源写在 ps1 末尾 Here-String 编译一次）。
 3. 表名：由实体 `@Table` 或模块惯例推断（如 `AlgorithmTask` → `algorithm_task`）。
 
 若表不存在或无法访问 DB，在 SKILL 执行时仍保留 API 层断言，DB 断言用 `try/catch` 给出明确跳过说明。
 
 ## 第五步：按方法生成断言要点
 
-| 接口类型 | 断言 |
-|----------|------|
-| CREATE | `code==200`；GET 详情字段一致；DB 有行 |
-| READ list | `code==200`；`rows` 含 primary |
-| READ by id | `data` 非空（存在时）；字段匹配 |
-| UPDATE | `code==200`；GET/DB 状态已更新 |
-| DELETE | 仅删 deleteTarget；GET `data` 为空或 null；DB 无行 |
-| EXPORT | HTTP 200；`Content-Length` 或文件大小 > 阈值 |
+| 接口类型       | 断言                                        |
+|------------|-------------------------------------------|
+| CREATE     | `code==200`；GET 详情字段一致；DB 有行              |
+| READ list  | `code==200`；`rows` 含 primary              |
+| READ by id | `data` 非空（存在时）；字段匹配                       |
+| UPDATE     | `code==200`；GET/DB 状态已更新                  |
+| DELETE     | 仅删 deleteTarget；GET `data` 为空或 null；DB 无行 |
+| EXPORT     | HTTP 200；`Content-Length` 或文件大小 > 阈值      |
 
 ## 示例：AlgorithmTaskController
 
 扫描结果摘要：
 
-| 顺序 | 方法 | HTTP | 路径 |
-|------|------|------|------|
-| 01 | list | GET | `/algorithm/task/list` |
-| 02 | add | POST | `/algorithm/task` |
-| 03 | batchAdd | POST | `/algorithm/task/batch` |
-| 04 | getInfo | GET | `/algorithm/task/{taskId}` |
-| 05 | list | GET | `/algorithm/task/list?status=PENDING` |
-| 06 | edit | PUT | `/algorithm/task` |
-| 07 | batchEdit | PUT | `/algorithm/task/batch` |
-| 08 | export | POST | `/algorithm/task/export` |
-| 09 | add | POST | `/algorithm/task`（deleteTarget） |
-| 10 | remove | DELETE | `/algorithm/task/{taskIds}` |
-| 11 | getInfo | GET | 确认 deleteTarget 不存在 |
+| 顺序 | 方法        | HTTP   | 路径                                    |
+|----|-----------|--------|---------------------------------------|
+| 01 | list      | GET    | `/algorithm/task/list`                |
+| 02 | add       | POST   | `/algorithm/task`                     |
+| 03 | batchAdd  | POST   | `/algorithm/task/batch`               |
+| 04 | getInfo   | GET    | `/algorithm/task/{taskId}`            |
+| 05 | list      | GET    | `/algorithm/task/list?status=PENDING` |
+| 06 | edit      | PUT    | `/algorithm/task`                     |
+| 07 | batchEdit | PUT    | `/algorithm/task/batch`               |
+| 08 | export    | POST   | `/algorithm/task/export`              |
+| 09 | add       | POST   | `/algorithm/task`（deleteTarget）       |
+| 10 | remove    | DELETE | `/algorithm/task/{taskIds}`           |
+| 11 | getInfo   | GET    | 确认 deleteTarget 不存在                   |
 
 primary 数据示例：
 

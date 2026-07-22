@@ -1,4 +1,4 @@
-const { getRuntimeAppTitle } = require('./micro/runtime')
+const {getRuntimeAppTitle} = require('./micro/runtime')
 
 module.exports = {
   /**

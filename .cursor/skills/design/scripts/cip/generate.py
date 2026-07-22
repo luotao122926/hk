@@ -18,8 +18,8 @@ import argparse
 import json
 import os
 import sys
-from pathlib import Path
 from datetime import datetime
+from pathlib import Path
 
 # Add parent directory for imports
 sys.path.insert(0, str(Path(__file__).parent))
@@ -27,8 +27,8 @@ from core import search, get_cip_brief
 
 # Model options
 MODELS = {
-    "flash": "gemini-2.5-flash-image",      # Nano Banana Flash - fast, default
-    "pro": "gemini-3-pro-image-preview"      # Nano Banana Pro - quality, 4K text
+    "flash": "gemini-2.5-flash-image",  # Nano Banana Flash - fast, default
+    "pro": "gemini-3-pro-image-preview"  # Nano Banana Pro - quality, 4K text
 }
 DEFAULT_MODEL = "flash"
 
@@ -65,6 +65,7 @@ def load_logo_image(logo_path):
         print(f"Error loading logo: {e}")
         return None
 
+
 # Load environment variables
 def load_env():
     """Load environment variables from .env files"""
@@ -82,6 +83,7 @@ def load_env():
                         key, value = line.split("=", 1)
                         if key not in os.environ:
                             os.environ[key] = value.strip('"\'')
+
 
 load_env()
 
@@ -283,7 +285,8 @@ def generate_with_nano_banana(prompt_data, output_dir=None, model_key="flash", a
         return None
 
 
-def generate_cip_set(brand_name, industry, style=None, deliverables=None, output_dir=None, model_key="flash", logo_path=None, aspect_ratio="1:1"):
+def generate_cip_set(brand_name, industry, style=None, deliverables=None, output_dir=None, model_key="flash",
+                     logo_path=None, aspect_ratio="1:1"):
     """Generate a complete CIP set for a brand
 
     Args:
@@ -407,7 +410,8 @@ Image Editing Mode:
     parser.add_argument("--mockup", "-m", help="Mockup context")
     parser.add_argument("--set", action="store_true", help="Generate full CIP set")
     parser.add_argument("--output", "-o", help="Output directory")
-    parser.add_argument("--model", default="flash", choices=["flash", "pro"], help="Model: flash (fast) or pro (quality)")
+    parser.add_argument("--model", default="flash", choices=["flash", "pro"],
+                        help="Model: flash (fast) or pro (quality)")
     parser.add_argument("--ratio", default="1:1", help="Aspect ratio (1:1, 16:9, 4:3, etc.)")
     parser.add_argument("--prompt-only", action="store_true", help="Only show prompt, don't generate")
     parser.add_argument("--json", "-j", action="store_true", help="Output as JSON")
@@ -427,7 +431,8 @@ Image Editing Mode:
         action = check_logo_required(args.brand, skip_prompt=args.no_logo_prompt)
         if action == 'generate':
             print("\n💡 To generate a logo, use the logo-design skill:")
-            print(f"   python ~/.claude/skills/design/scripts/logo/generate.py --brand \"{args.brand}\" --industry \"{args.industry}\"")
+            print(
+                f"   python ~/.claude/skills/design/scripts/logo/generate.py --brand \"{args.brand}\" --industry \"{args.industry}\"")
             print("\n   Then re-run this command with --logo <generated_logo.png>")
             sys.exit(0)
         elif action == 'exit':
@@ -445,7 +450,8 @@ Image Editing Mode:
             results = []
             deliverables = deliverables or ["business card", "letterhead", "office signage", "vehicle", "polo shirt"]
             for d in deliverables:
-                prompt_data = build_cip_prompt(d, args.brand, args.style, args.industry, args.mockup, use_logo_image=use_logo)
+                prompt_data = build_cip_prompt(d, args.brand, args.style, args.industry, args.mockup,
+                                               use_logo_image=use_logo)
                 results.append(prompt_data)
             if args.json:
                 print(json.dumps(results, indent=2))
@@ -464,7 +470,8 @@ Image Editing Mode:
     else:
         # Generate single deliverable
         deliverable = args.deliverable or "business card"
-        prompt_data = build_cip_prompt(deliverable, args.brand, args.style, args.industry, args.mockup, use_logo_image=use_logo)
+        prompt_data = build_cip_prompt(deliverable, args.brand, args.style, args.industry, args.mockup,
+                                       use_logo_image=use_logo)
 
         if args.prompt_only:
             if args.json:

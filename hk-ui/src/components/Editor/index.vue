@@ -5,14 +5,14 @@
       ref="upload"
       :action="uploadUrl"
       :before-upload="handleBeforeUpload"
-      :on-success="handleUploadSuccess"
-      :on-error="handleUploadError"
-      name="hk-file"
-      :show-file-list="false"
       :headers="headers"
+      :on-error="handleUploadError"
+      :on-success="handleUploadSuccess"
+      :show-file-list="false"
+      name="hk-file"
       style="display: none"
     />
-    <div ref="editor" class="editor" :style="styles"></div>
+    <div ref="editor" :style="styles" class="editor"></div>
   </div>
 </template>
 
@@ -22,7 +22,7 @@ import Quill from 'quill'
 import 'quill/dist/quill.core.css'
 import 'quill/dist/quill.snow.css'
 import 'quill/dist/quill.bubble.css'
-import { getToken } from '@/utils/auth'
+import {getToken} from '@/utils/auth'
 
 export default {
   name: 'Editor',
@@ -68,12 +68,12 @@ export default {
           toolbar: [
             ['bold', 'italic', 'underline', 'strike'],
             ['blockquote', 'code-block'],
-            [{ list: 'ordered' }, { list: 'bullet' }],
-            [{ indent: '-1' }, { indent: '+1' }],
-            [{ size: ['small', false, 'large', 'huge'] }],
-            [{ header: [1, 2, 3, 4, 5, 6, false] }],
-            [{ color: [] }, { background: [] }],
-            [{ align: [] }],
+            [{list: 'ordered'}, {list: 'bullet'}],
+            [{indent: '-1'}, {indent: '+1'}],
+            [{size: ['small', false, 'large', 'huge']}],
+            [{header: [1, 2, 3, 4, 5, 6, false]}],
+            [{color: []}, {background: []}],
+            [{align: []}],
             ['clean'],
             ['link', 'image', 'video']
           ]
@@ -136,7 +136,7 @@ export default {
         const quill = this.Quill
         this.currentValue = html
         this.$emit('input', html)
-        this.$emit('on-change', { html, text, quill })
+        this.$emit('on-change', {html, text, quill})
       })
       this.Quill.on('text-change', (delta, oldDelta, source) => {
         this.$emit('on-text-change', delta, oldDelta, source)

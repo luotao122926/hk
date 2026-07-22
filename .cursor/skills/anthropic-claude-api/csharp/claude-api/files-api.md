@@ -2,7 +2,8 @@
 
 ## Files API (Beta)
 
-Files live under `client.Beta.Files` (namespace `Anthropic.Models.Beta.Files`). `BinaryContent` implicit-converts from `Stream` and `byte[]`.
+Files live under `client.Beta.Files` (namespace `Anthropic.Models.Beta.Files`). `BinaryContent` implicit-converts from
+`Stream` and `byte[]`.
 
 ```csharp
 using Anthropic.Models.Beta.Files;
@@ -17,7 +18,8 @@ new BetaRequestDocumentBlock {
 }
 ```
 
-The non-beta `DocumentBlockParamSource` union has no hk-file-ID variant — hk-file references need `client.Beta.Messages.Create()`.
+The non-beta `DocumentBlockParamSource` union has no hk-file-ID variant — hk-file references need
+`client.Beta.Messages.Create()`.
 
 ---
 

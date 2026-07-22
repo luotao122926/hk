@@ -81,7 +81,7 @@ const componentChild = {
       }
       if (conf.showTip) {
         list.push(<div slot="tip"
-                       class="el-upload__tip">只能上传不超过 {conf.hk-fileSize}{conf.sizeUnit} 的{conf.accept}文件</div>)
+                       class="el-upload__tip">只能上传不超过 {conf.hk - fileSize}{conf.sizeUnit} 的{conf.accept}文件</div>)
       }
       return list
     }

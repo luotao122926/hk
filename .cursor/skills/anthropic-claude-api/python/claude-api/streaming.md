@@ -26,7 +26,9 @@ async with async_client.messages.stream(
 
 ### Low-level: `stream=True`
 
-`messages.stream()` (above) is the recommended helper — it accumulates state and exposes `text_stream` / `get_final_message()`. If you only need the raw event iterator and want lower memory use, pass `stream=True` to `messages.create()` instead:
+`messages.stream()` (above) is the recommended helper — it accumulates state and exposes `text_stream` /
+`get_final_message()`. If you only need the raw event iterator and want lower memory use, pass `stream=True` to
+`messages.create()` instead:
 
 ```python
 for event in client.messages.create(
@@ -46,7 +48,8 @@ No final-message accumulation is done for you in this form.
 
 Claude may return text, thinking blocks, or tool use. Handle each appropriately:
 
-> **Fable 5 / Opus 4.8 / Opus 4.7 / Opus 4.6:** Use `thinking: {type: "adaptive"}`. On older models, use `thinking: {type: "enabled", budget_tokens: N}` instead.
+> **Fable 5 / Opus 4.8 / Opus 4.7 / Opus 4.6:** Use `thinking: {type: "adaptive"}`. On older models, use
+`thinking: {type: "enabled", budget_tokens: N}` instead.
 
 ```python
 with client.messages.stream(
@@ -73,7 +76,8 @@ with client.messages.stream(
 
 ## Streaming with Tool Use
 
-The Python tool runner currently returns complete messages. Use streaming for individual API calls within a manual loop if you need per-token streaming with tools:
+The Python tool runner currently returns complete messages. Use streaming for individual API calls within a manual loop
+if you need per-token streaming with tools:
 
 ```python
 with client.messages.stream(
@@ -161,7 +165,7 @@ except anthropic.APIStatusError as e:
 ## Stream Event Types
 
 | Event Type            | Description                 | When it fires                     |
-| --------------------- | --------------------------- | --------------------------------- |
+|-----------------------|-----------------------------|-----------------------------------|
 | `message_start`       | Contains message metadata   | Once at the beginning             |
 | `content_block_start` | New content block beginning | When a text/tool_use block starts |
 | `content_block_delta` | Incremental content update  | For each token/chunk              |
@@ -175,5 +179,8 @@ except anthropic.APIStatusError as e:
 2. **Handle partial responses** — If the stream is interrupted, you may have incomplete content
 3. **Track token usage** — The `message_delta` event contains usage information
 4. **Use timeouts** — Set appropriate timeouts for your application
-5. **Default to streaming** — Use `.get_final_message()` to get the complete response even when streaming, giving you timeout protection without needing to handle individual events
-6. **Large `max_tokens` without streaming raises `ValueError`** — The SDK refuses non-streaming requests it estimates will exceed ~10 minutes (idle connections drop). Pass `stream=True` / use `messages.stream()`, or explicitly override `timeout`, to suppress the guard.
+5. **Default to streaming** — Use `.get_final_message()` to get the complete response even when streaming, giving you
+   timeout protection without needing to handle individual events
+6. **Large `max_tokens` without streaming raises `ValueError`** — The SDK refuses non-streaming requests it estimates
+   will exceed ~10 minutes (idle connections drop). Pass `stream=True` / use `messages.stream()`, or explicitly override
+   `timeout`, to suppress the guard.

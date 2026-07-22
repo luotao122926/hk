@@ -8,7 +8,8 @@ tags: [vue3, state-management, pinia, composables, ssr, vueuse]
 
 # State Management Strategy
 
-**Impact: HIGH** - Use the lightest state solution that fits your app architecture. SPA-only apps can use lightweight global composables, while SSR/Nuxt apps should default to Pinia for request-safe isolation and predictable tooling.
+**Impact: HIGH** - Use the lightest state solution that fits your app architecture. SPA-only apps can use lightweight
+global composables, while SSR/Nuxt apps should default to Pinia for request-safe isolation and predictable tooling.
 
 ## Task List
 
@@ -27,6 +28,7 @@ tags: [vue3, state-management, pinia, composables, ssr, vueuse]
 ## Avoid Exporting Mutable Module State
 
 **BAD:**
+
 ```ts
 // store/cart.ts
 import { reactive } from 'vue'
@@ -37,6 +39,7 @@ export const cart = reactive({
 ```
 
 **GOOD:**
+
 ```ts
 // composables/useCartStore.ts
 import { reactive, readonly } from 'vue'
@@ -74,6 +77,7 @@ export function useCartStore() {
 Module singletons live for the runtime lifetime. In SSR this can leak state between requests.
 
 **BAD:**
+
 ```ts
 // shared singleton reused across requests
 const cartStore = useCartStore()

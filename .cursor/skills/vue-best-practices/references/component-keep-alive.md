@@ -8,7 +8,8 @@ tags: [vue3, keepalive, cache, performance, router, dynamic-components]
 
 # KeepAlive Component Best Practices
 
-**Impact: HIGH** - `<KeepAlive>` caches component instances instead of destroying them. Use it to preserve state across switches, but manage cache size and freshness explicitly to avoid memory growth or stale UI.
+**Impact: HIGH** - `<KeepAlive>` caches component instances instead of destroying them. Use it to preserve state across
+switches, but manage cache size and freshness explicitly to avoid memory growth or stale UI.
 
 ## Task List
 
@@ -21,9 +22,11 @@ tags: [vue3, keepalive, cache, performance, router, dynamic-components]
 
 ## When to Use KeepAlive
 
-Use KeepAlive when switching between views where state should persist (tabs, multi-step forms, dashboards). Avoid it when each visit should start fresh.
+Use KeepAlive when switching between views where state should persist (tabs, multi-step forms, dashboards). Avoid it
+when each visit should start fresh.
 
 **BAD:**
+
 ```vue
 <template>
   <!-- State resets on every switch -->
@@ -32,6 +35,7 @@ Use KeepAlive when switching between views where state should persist (tabs, mul
 ```
 
 **GOOD:**
+
 ```vue
 <template>
   <!-- State preserved between switches -->
@@ -122,7 +126,8 @@ onDeactivated(() => {
 
 ## Router Caching and Freshness
 
-Decide whether navigation should show cached state or a fresh view. A hk-common pattern is to key by route when params change.
+Decide whether navigation should show cached state or a fresh view. A hk-common pattern is to key by route when params
+change.
 
 ```vue
 <template>

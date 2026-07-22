@@ -1,17 +1,17 @@
 <template>
-  <div class="tree-sidebar"
-       :class="{ collapsed: collapsed, resizing: isResizing, 'no-initial-transition': isLoadingFromStorage}"
-       :style="{ width: sidebarWidth + 'px' }">
+  <div :class="{ collapsed: collapsed, resizing: isResizing, 'no-initial-transition': isLoadingFromStorage}"
+       :style="{ width: sidebarWidth + 'px' }"
+       class="tree-sidebar">
     <!-- 右侧拖动条 -->
-    <div v-if="!collapsed" class="resize-handle" @mousedown="startResize" @touchstart="startResize"
-         :class="{ active: isResizing }"/>
+    <div v-if="!collapsed" :class="{ active: isResizing }" class="resize-handle" @mousedown="startResize"
+         @touchstart="startResize"/>
     <div class="tree-header">
-      <span class="tree-title" v-show="!collapsed">
+      <span v-show="!collapsed" class="tree-title">
         <i :class="titleIconClass"></i> {{ title }}
       </span>
-      <div class="tree-actions" v-show="!collapsed">
+      <div v-show="!collapsed" class="tree-actions">
         <el-tooltip :content="isExpandedAll ? '收起全部' : '展开全部'" placement="right">
-          <i class="tree-action-icon" :class="isExpandedAll ? 'el-icon-arrow-down' : 'el-icon-arrow-up'"
+          <i :class="isExpandedAll ? 'el-icon-arrow-down' : 'el-icon-arrow-up'" class="tree-action-icon"
              @click="toggleExpandAll"/>
         </el-tooltip>
         <el-tooltip content="刷新" placement="right">
@@ -24,38 +24,38 @@
     <!-- 侧边栏展开/收起按钮 -->
     <div class="collapse-button-container">
       <el-tooltip :content="collapsed ? '展开' : '收起'" placement="right">
-        <i class="collapse-button" :class="collapsed ? 'el-icon-d-arrow-right' : 'el-icon-d-arrow-left'"
+        <i :class="collapsed ? 'el-icon-d-arrow-right' : 'el-icon-d-arrow-left'" class="collapse-button"
            @click="toggleCollapsed"/>
       </el-tooltip>
     </div>
 
-    <div class="tree-search" v-show="!collapsed" v-if="showSearch">
-      <el-input v-model="searchKeyword" :placeholder="searchPlaceholder" clearable size="small"
-                prefix-icon="el-icon-search" @input="onSearch"/>
+    <div v-if="showSearch" v-show="!collapsed" class="tree-search">
+      <el-input v-model="searchKeyword" :placeholder="searchPlaceholder" clearable prefix-icon="el-icon-search"
+                size="small" @input="onSearch"/>
     </div>
 
-    <div class="tree-wrap" v-show="!collapsed">
+    <div v-show="!collapsed" class="tree-wrap">
       <el-tree
         ref="treeRef"
+        :check-strictly="checkStrictly"
         :data="treeData"
-        :props="treeProps"
-        :expand-on-click-node="expandOnClickNode"
-        :filter-node-method="filterNodeMethod"
         :default-expand-all="defaultExpandAll"
         :default-expanded-keys="defaultExpandedKeys"
+        :expand-on-click-node="expandOnClickNode"
+        :filter-node-method="filterNodeMethod"
         :node-key="nodeKey"
-        :check-strictly="checkStrictly"
+        :props="treeProps"
         :show-checkbox="showCheckbox"
-        @node-click="onNodeClick"
         @check="onCheck"
+        @node-click="onNodeClick"
         @node-expand="onNodeExpand"
         @node-collapse="onNodeCollapse"
       >
-        <span class="tree-node" slot-scope="{ node, data }">
-          <slot name="node" :node="node" :data="data">
+        <span slot-scope="{ node, data }" class="tree-node">
+          <slot :data="data" :node="node" name="node">
             <i :class="data.children && data.children.length ? 'el-icon-folder' : 'el-icon-document'"
                class="node-icon"/>
-            <span class="node-label" :title="node.label">{{ node.label }}</span>
+            <span :title="node.label" class="node-label">{{ node.label }}</span>
           </slot>
         </span>
       </el-tree>

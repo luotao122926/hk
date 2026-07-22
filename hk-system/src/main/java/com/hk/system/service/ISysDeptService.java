@@ -1,9 +1,9 @@
 package com.hk.system.service;
 
-import java.util.List;
-
 import com.hk.system.api.domain.SysDept;
 import com.hk.system.domain.vo.TreeSelect;
+
+import java.util.List;
 
 /**
  * 部门管理 服务层

@@ -1,8 +1,5 @@
 package com.hk.system.service.impl;
 
-import java.util.Collection;
-import java.util.List;
-
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.hk.common.core.constant.CacheConstants;
 import com.hk.common.core.constant.UserConstants;
@@ -16,6 +13,9 @@ import com.hk.system.service.ISysConfigService;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
+
+import java.util.Collection;
+import java.util.List;
 
 /**
  * 参数配置 服务层实现

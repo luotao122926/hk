@@ -6,14 +6,13 @@ Provides functions for drawing shapes, text, emojis, and compositing elements
 together to create animation frames.
 """
 
-from typing import Optional
-
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
+from typing import Optional
 
 
 def create_blank_frame(
-    width: int, height: int, color: tuple[int, int, int] = (255, 255, 255)
+        width: int, height: int, color: tuple[int, int, int] = (255, 255, 255)
 ) -> Image.Image:
     """
     Create a blank frame with solid color background.
@@ -30,12 +29,12 @@ def create_blank_frame(
 
 
 def draw_circle(
-    frame: Image.Image,
-    center: tuple[int, int],
-    radius: int,
-    fill_color: Optional[tuple[int, int, int]] = None,
-    outline_color: Optional[tuple[int, int, int]] = None,
-    outline_width: int = 1,
+        frame: Image.Image,
+        center: tuple[int, int],
+        radius: int,
+        fill_color: Optional[tuple[int, int, int]] = None,
+        outline_color: Optional[tuple[int, int, int]] = None,
+        outline_width: int = 1,
 ) -> Image.Image:
     """
     Draw a circle on a frame.
@@ -59,11 +58,11 @@ def draw_circle(
 
 
 def draw_text(
-    frame: Image.Image,
-    text: str,
-    position: tuple[int, int],
-    color: tuple[int, int, int] = (0, 0, 0),
-    centered: bool = False,
+        frame: Image.Image,
+        text: str,
+        position: tuple[int, int],
+        color: tuple[int, int, int] = (0, 0, 0),
+        centered: bool = False,
 ) -> Image.Image:
     """
     Draw text on a frame.
@@ -97,10 +96,10 @@ def draw_text(
 
 
 def create_gradient_background(
-    width: int,
-    height: int,
-    top_color: tuple[int, int, int],
-    bottom_color: tuple[int, int, int],
+        width: int,
+        height: int,
+        top_color: tuple[int, int, int],
+        bottom_color: tuple[int, int, int],
 ) -> Image.Image:
     """
     Create a vertical gradient background.
@@ -135,12 +134,12 @@ def create_gradient_background(
 
 
 def draw_star(
-    frame: Image.Image,
-    center: tuple[int, int],
-    size: int,
-    fill_color: tuple[int, int, int],
-    outline_color: Optional[tuple[int, int, int]] = None,
-    outline_width: int = 1,
+        frame: Image.Image,
+        center: tuple[int, int],
+        size: int,
+        fill_color: tuple[int, int, int],
+        outline_color: Optional[tuple[int, int, int]] = None,
+        outline_width: int = 1,
 ) -> Image.Image:
     """
     Draw a 5-pointed star.

@@ -8,6 +8,7 @@ import org.springframework.web.multipart.MultipartFile;
  * @author hk
  */
 public interface ISysFileService {
+
     String uploadFile(MultipartFile file) throws Exception;
 
     void deleteFile(String fileUrl) throws Exception;

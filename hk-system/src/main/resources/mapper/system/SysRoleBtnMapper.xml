@@ -2,17 +2,26 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hk.system.mapper.SysRoleBtnMapper">
     <select id="selectBtnIdsByRoleId" resultType="java.lang.Long">
-        select btn_id from sys_role_btn where role_id = #{roleId} order by btn_id
+        select btn_id
+        from sys_role_btn
+        where role_id = #{roleId}
+        order by btn_id
     </select>
     <delete id="deleteRoleBtnByRoleId">
-        delete from sys_role_btn where role_id = #{roleId}
+        delete
+        from sys_role_btn
+        where role_id = #{roleId}
     </delete>
     <delete id="deleteRoleBtn">
         delete from sys_role_btn where role_id in
-        <foreach collection="array" item="roleId" open="(" separator="," close=")">#{roleId}</foreach>
+        <foreach collection="array" item="roleId" open="(" separator="," close=")">
+            #{roleId}
+        </foreach>
     </delete>
     <insert id="batchRoleBtn">
         insert into sys_role_btn(role_id, btn_id) values
-        <foreach collection="list" item="item" separator=",">(#{item.roleId}, #{item.btnId})</foreach>
+        <foreach collection="list" item="item" separator=",">
+            (#{item.roleId}, #{item.btnId})
+        </foreach>
     </insert>
 </mapper>

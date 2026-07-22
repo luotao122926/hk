@@ -20,8 +20,8 @@ import os
 import re
 import sys
 import time
-from pathlib import Path
 from datetime import datetime
+from pathlib import Path
 
 
 def load_env():
@@ -41,6 +41,7 @@ def load_env():
                         if key not in os.environ:
                             os.environ[key] = value.strip('"\'')
 
+
 load_env()
 
 try:
@@ -50,7 +51,6 @@ except ImportError:
     print("Error: google-genai package not installed.")
     print("Install with: pip install google-genai")
     sys.exit(1)
-
 
 # ============ CONFIGURATION ============
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY")
@@ -311,13 +311,13 @@ def generate_batch(prompt, count, output_dir, style=None, color=None,
         color_instructions=color_instructions
     )
 
-    print(f"\n{'='*60}")
+    print(f"\n{'=' * 60}")
     print(f"  BATCH ICON GENERATION")
     print(f"  Model: {MODEL}")
     print(f"  Prompt: {prompt}")
     print(f"  Variants: {count}")
     print(f"  Output: {output_dir}")
-    print(f"{'='*60}\n")
+    print(f"{'=' * 60}\n")
 
     try:
         response = client.models.generate_content(
@@ -348,18 +348,18 @@ def generate_batch(prompt, count, output_dir, style=None, color=None,
 
         for i, svg_code in enumerate(svgs[:count]):
             svg_code = apply_color(svg_code, color)
-            filename = f"{slug}{style_suffix}_{i+1:02d}.svg"
+            filename = f"{slug}{style_suffix}_{i + 1:02d}.svg"
             filepath = os.path.join(output_dir, filename)
 
             with open(filepath, "w", encoding="utf-8") as f:
                 f.write(svg_code)
 
             results.append(filepath)
-            print(f"  [{i+1}/{len(svgs[:count])}] Saved: {filename}")
+            print(f"  [{i + 1}/{len(svgs[:count])}] Saved: {filename}")
 
-        print(f"\n{'='*60}")
+        print(f"\n{'=' * 60}")
         print(f"  BATCH COMPLETE: {len(results)}/{count} icons generated")
-        print(f"{'='*60}\n")
+        print(f"{'=' * 60}\n")
 
         return results
 

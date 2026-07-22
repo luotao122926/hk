@@ -2,12 +2,11 @@
 
 from abc import ABC, abstractmethod
 from contextlib import AsyncExitStack
-from typing import Any
-
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.sse import sse_client
 from mcp.client.stdio import stdio_client
 from mcp.client.streamable_http import streamablehttp_client
+from typing import Any
 
 
 class MCPConnection(ABC):
@@ -110,12 +109,12 @@ class MCPConnectionHTTP(MCPConnection):
 
 
 def create_connection(
-    transport: str,
-    command: str = None,
-    args: list[str] = None,
-    env: dict[str, str] = None,
-    url: str = None,
-    headers: dict[str, str] = None,
+        transport: str,
+        command: str = None,
+        args: list[str] = None,
+        env: dict[str, str] = None,
+        url: str = None,
+        headers: dict[str, str] = None,
 ) -> MCPConnection:
     """Factory function to create the appropriate MCP connection.
 

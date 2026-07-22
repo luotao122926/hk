@@ -1,18 +1,5 @@
 package com.hk.system.controller;
 
-import java.util.List;
-import java.util.Map;
-
-import jakarta.annotation.Resource;
-import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
 import com.hk.common.core.constant.UserConstants;
 import com.hk.common.core.utils.StringUtils;
 import com.hk.common.core.web.controller.BaseController;
@@ -23,6 +10,12 @@ import com.hk.common.security.annotation.RequiresPermissions;
 import com.hk.common.security.utils.SecurityUtils;
 import com.hk.system.domain.SysMenu;
 import com.hk.system.service.ISysMenuService;
+import jakarta.annotation.Resource;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.Map;
 
 /**
  * 菜单信息
@@ -34,6 +27,7 @@ import com.hk.system.service.ISysMenuService;
 public class SysMenuController extends BaseController {
     @Resource
     private ISysMenuService menuService;
+
     @Resource
     private com.hk.system.convert.SysMenuConvert menuConvert;
 
@@ -45,7 +39,7 @@ public class SysMenuController extends BaseController {
     public AjaxResult list(SysMenu menu) {
         Long userId = SecurityUtils.getUserId();
         List<SysMenu> menus = menuService.selectMenuList(menu, userId);
-        return success(menuConvert.toVo(menus));
+        return success(menuConvert.toVoList(menus));
     }
 
     /**

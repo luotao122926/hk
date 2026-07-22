@@ -1,13 +1,5 @@
 package com.hk.system.service.impl;
 
-import java.util.ArrayList;
-import java.util.Iterator;
-import java.util.List;
-import java.util.stream.Collectors;
-
-import jakarta.annotation.Resource;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import com.hk.common.core.constant.UserConstants;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.text.Convert;
@@ -21,6 +13,14 @@ import com.hk.system.domain.vo.TreeSelect;
 import com.hk.system.mapper.SysDeptMapper;
 import com.hk.system.mapper.SysRoleMapper;
 import com.hk.system.service.ISysDeptService;
+import jakarta.annotation.Resource;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * 部门管理 服务实现
@@ -241,7 +241,7 @@ public class SysDeptServiceImpl implements ISysDeptService {
     /**
      * 修改子元素关系
      *
-     * @param deptId 被修改的部门ID
+     * @param deptId       被修改的部门ID
      * @param newAncestors 新的父ID集合
      * @param oldAncestors 旧的父ID集合
      */
@@ -258,7 +258,7 @@ public class SysDeptServiceImpl implements ISysDeptService {
     /**
      * 保存部门排序
      *
-     * @param deptIds 部门ID数组
+     * @param deptIds   部门ID数组
      * @param orderNums 排序数组
      */
     @Override

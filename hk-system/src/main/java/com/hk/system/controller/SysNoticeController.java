@@ -1,7 +1,5 @@
 package com.hk.system.controller;
 
-import java.util.List;
-
 import com.hk.common.core.text.Convert;
 import com.hk.common.core.web.controller.BaseController;
 import com.hk.common.core.web.domain.AjaxResult;
@@ -15,15 +13,9 @@ import com.hk.system.service.ISysNoticeReadService;
 import com.hk.system.service.ISysNoticeService;
 import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.ResponseBody;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 /**
  * 公告 信息操作处理
@@ -35,6 +27,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class SysNoticeController extends BaseController {
     @Resource
     private ISysNoticeService noticeService;
+
     @Resource
     private com.hk.system.convert.SysNoticeConvert noticeConvert;
 
@@ -49,7 +42,7 @@ public class SysNoticeController extends BaseController {
     public TableDataInfo list(SysNotice notice) {
         startPage();
         List<SysNotice> list = noticeService.selectNoticeList(notice);
-        return getDataTable(list, noticeConvert.toVo(list));
+        return getDataTable(list, noticeConvert.toVoList(list));
     }
 
     /**
@@ -91,7 +84,7 @@ public class SysNoticeController extends BaseController {
         Long userId = SecurityUtils.getUserId();
         List<SysNotice> list = noticeReadService.selectNoticeListWithReadStatus(userId, 5);
         long unreadCount = list.stream().filter(n -> !n.getIsRead()).count();
-        AjaxResult result = AjaxResult.success(noticeConvert.toVo(list));
+        AjaxResult result = AjaxResult.success(noticeConvert.toVoList(list));
         result.put("unreadCount", unreadCount);
         return result;
     }

@@ -12,7 +12,10 @@ disable-model-invocation: true
 
 # Demo UI 列表页生成
 
-根据**实体/表**与 **Controller 类**，在 `ui/` 模块生成列表页（Vue 3 + `<script setup lang="ts">`）。**仅当 Controller 中存在对应接口时才生成对应按钮**；样式必须复用 `ui/src/assets/styles` 公共类，并整体对齐 `hk-now/hk-admin` 的后台风格：浅灰页面底、白色内容卡、紧凑工具栏、克制按钮层级、规整表格与弹层。业务 API 与页面按**模块目录**划分；可复用逻辑放入公共 composable / 组件。
+根据**实体/表**与 **Controller 类**，在 `ui/` 模块生成列表页（Vue 3 + `<script setup lang="ts">`）。**仅当 Controller
+中存在对应接口时才生成对应按钮**；样式必须复用 `ui/src/assets/styles` 公共类，并整体对齐 `hk-now/hk-admin`
+的后台风格：浅灰页面底、白色内容卡、紧凑工具栏、克制按钮层级、规整表格与弹层。业务 API 与页面按**模块目录**划分；可复用逻辑放入公共
+composable / 组件。
 
 生成前**必须**阅读：
 
@@ -37,20 +40,22 @@ disable-model-invocation: true
 
 ## 生成前必确认
 
-| 参数 | 说明 | 默认 |
-|------|------|------|
-| `controllerPath` | 如 `demo-admin/.../SysPostController.java` | 用户给定 |
-| `entityPath` | 如 `demo-hk-system/.../SysPost.java` | 从 Controller 泛型/返回类型推断 |
-| `module` | URL 第一段，如 `hk-system` | 从 `@RequestMapping` 解析 |
-| `resource` | URL 资源段，如 `post` | 从 `@RequestMapping` 解析 |
-| `businessName` | PascalCase，如 `SysPost` | 类名去掉 Controller |
-| `permissionPrefix` | 权限标识，如 `hk-system:post` | `{module}:{resource}` |
-| `pageTitle` | 页面中文标题 | 类注释或用户指定 |
-| **`frontendPage`** | **菜单路由 path**（列表页挂载位置） | 用户指定；crud-codegen 联动时**必填** |
+| 参数                 | 说明                                        | 默认                          |
+|--------------------|-------------------------------------------|-----------------------------|
+| `controllerPath`   | 如 `demo-admin/.../SysPostController.java` | 用户给定                        |
+| `entityPath`       | 如 `demo-hk-system/.../SysPost.java`       | 从 Controller 泛型/返回类型推断      |
+| `module`           | URL 第一段，如 `hk-system`                     | 从 `@RequestMapping` 解析      |
+| `resource`         | URL 资源段，如 `post`                          | 从 `@RequestMapping` 解析      |
+| `businessName`     | PascalCase，如 `SysPost`                    | 类名去掉 Controller             |
+| `permissionPrefix` | 权限标识，如 `hk-system:post`                   | `{module}:{resource}`       |
+| `pageTitle`        | 页面中文标题                                    | 类注释或用户指定                    |
+| **`frontendPage`** | **菜单路由 path**（列表页挂载位置）                    | 用户指定；crud-codegen 联动时**必填** |
 
 未指定 Controller 时先向用户确认路径。
 
-**由 crud-codegen 联动调用时**：用户必须在 crud-codegen 侧已提供 `frontendPage`（如 `/algorithm-exec/log`）。若未提供，crud-codegen **不会**调用本 skill；本 skill 单独被触发时，若用户未给 `frontendPage`，须询问「要生成到哪个菜单 path？」再注册路由。
+**由 crud-codegen 联动调用时**：用户必须在 crud-codegen 侧已提供 `frontendPage`（如 `/algorithm-exec/log`
+）。若未提供，crud-codegen **不会**调用本 skill；本 skill 单独被触发时，若用户未给 `frontendPage`，须询问「要生成到哪个菜单
+path？」再注册路由。
 
 ## 工作流程（按顺序）
 
@@ -69,16 +74,17 @@ disable-model-invocation: true
 
 ## Controller → 能力 → 按钮（核心规则）
 
-| 能力 | 识别条件（典型） | 工具栏/行内 | 无接口时 |
-|------|------------------|-------------|----------|
-| `list` | `GET` + `/list` | 页面加载自动请求 | 不生成列表页，提示用户 |
-| `get` | `GET` + `/{id}` | 编辑前拉详情 | 编辑用行数据填充 |
-| `add` | `POST` + 类路径根 | **新增** 按钮 | **不生成**新增按钮 |
-| `edit` | `PUT` + 类路径根 | 行内 **编辑** | **不生成**编辑按钮 |
+| 能力       | 识别条件（典型）               | 工具栏/行内    | 无接口时        |
+|----------|------------------------|-----------|-------------|
+| `list`   | `GET` + `/list`        | 页面加载自动请求  | 不生成列表页，提示用户 |
+| `get`    | `GET` + `/{id}`        | 编辑前拉详情    | 编辑用行数据填充    |
+| `add`    | `POST` + 类路径根          | **新增** 按钮 | **不生成**新增按钮 |
+| `edit`   | `PUT` + 类路径根           | 行内 **编辑** | **不生成**编辑按钮 |
 | `remove` | `DELETE` + `/{xxxIds}` | 行内 **删除** | **不生成**删除按钮 |
-| `export` | `POST` + `/export` | **导出** 按钮 | 不生成导出按钮 |
+| `export` | `POST` + `/export`     | **导出** 按钮 | 不生成导出按钮     |
 
-> 默认 CRUD 指：**新增、编辑、删除** + 筛选区 **查询/重置** 触发列表加载（**无**工具栏「刷新」按钮）。**未在 Controller 中找到的接口，不得生成对应按钮或 API 函数。**
+> 默认 CRUD 指：**新增、编辑、删除** + 筛选区 **查询/重置** 触发列表加载（**无**工具栏「刷新」按钮）。**未在 Controller
+中找到的接口，不得生成对应按钮或 API 函数。**
 
 详细匹配规则与路径拼接见 [controller-scan.md](references/controller-scan.md)。
 
@@ -108,15 +114,15 @@ ui/src/
 
 ## 公共代码提取（强制）
 
-| 逻辑 | 位置 | 页面中禁止 |
-|------|------|------------|
-| HTTP 客户端 | `utils/request.ts` | 直接 `fetch` / 重复 axios 实例 |
-| 列表分页加载 | `composables/useCrudList.ts` | 重复 pageNum/pageSize 模板 |
-| 工具栏按钮区 | `components/crud/CrudListToolbar.vue` | 复制一整段 toolbar HTML |
-| 确认弹框 | `components/feedback/ConfirmDialog.vue` | `window.confirm`、自写遮罩层 |
-| 错误提示 | `showErrorAlert`（`GlobalErrorAlert`） | `window.alert` 展示接口错误 |
-| 表单弹框 | `components/feedback/AppModal.vue` | 页面内重复 modal SCSS |
-| 图表 option | `theme/echarts.ts` | 硬编码 #2787f5 等色值 |
+| 逻辑        | 位置                                      | 页面中禁止                    |
+|-----------|-----------------------------------------|--------------------------|
+| HTTP 客户端  | `utils/request.ts`                      | 直接 `fetch` / 重复 axios 实例 |
+| 列表分页加载    | `composables/useCrudList.ts`            | 重复 pageNum/pageSize 模板   |
+| 工具栏按钮区    | `components/crud/CrudListToolbar.vue`   | 复制一整段 toolbar HTML       |
+| 确认弹框      | `components/feedback/ConfirmDialog.vue` | `window.confirm`、自写遮罩层   |
+| 错误提示      | `showErrorAlert`（`GlobalErrorAlert`）    | `window.alert` 展示接口错误    |
+| 表单弹框      | `components/feedback/AppModal.vue`      | 页面内重复 modal SCSS         |
+| 图表 option | `theme/echarts.ts`                      | 硬编码 #2787f5 等色值          |
 
 见 [hk-common-extract.md](references/hk-common-extract.md)。
 
@@ -160,11 +166,11 @@ const { loading, rows, total, query, handleDelete } = useCrudList({
 
 ## 与 crud-codegen 协作
 
-| 场景 | 行为 |
-|------|------|
+| 场景                                  | 行为                                                                                          |
+|-------------------------------------|---------------------------------------------------------------------------------------------|
 | crud-codegen **已指定** `frontendPage` | 后端生成并编译通过后，由 crud-codegen 流程**自动调用**本 skill；扫描**刚生成**的 Controller/实体，列表页注册到该 `frontendPage` |
-| crud-codegen **未指定** `frontendPage` | **不生成**任何前端文件；仅完成后端 |
-| 单独使用 demo-ui | 用户须给出 `controllerPath` + `frontendPage`（或明确菜单 path） |
+| crud-codegen **未指定** `frontendPage` | **不生成**任何前端文件；仅完成后端                                                                         |
+| 单独使用 demo-ui                        | 用户须给出 `controllerPath` + `frontendPage`（或明确菜单 path）                                         |
 
 约定：
 

@@ -8,7 +8,9 @@ tags: [vue3, animation, css, transition, style-binding, state, interactive]
 
 # State-driven Animations with CSS Transitions and Style Bindings
 
-**Impact: LOW** - For responsive, interactive animations that react to user input or state changes, combine Vue's dynamic style bindings with CSS transitions. This creates smooth animations that interpolate values in real-time based on state.
+**Impact: LOW** - For responsive, interactive animations that react to user input or state changes, combine Vue's
+dynamic style bindings with CSS transitions. This creates smooth animations that interpolate values in real-time based
+on state.
 
 ## Task List
 

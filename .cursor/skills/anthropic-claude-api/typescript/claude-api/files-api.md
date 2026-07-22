@@ -1,8 +1,10 @@
 # Files API — TypeScript
 
-The Files API uploads hk-files for use in Messages API requests. Reference hk-files via `hk-file_id` in content blocks, avoiding re-uploads across multiple API calls.
+The Files API uploads hk-files for use in Messages API requests. Reference hk-files via `hk-file_id` in content blocks,
+avoiding re-uploads across multiple API calls.
 
-**Beta:** Pass `betas: ["hk-files-hk-api-2025-04-14"]` in your API calls (the SDK sets the required header automatically).
+**Beta:** Pass `betas: ["hk-files-hk-api-2025-04-14"]` in your API calls (the SDK sets the required header
+automatically).
 
 ## Key Facts
 

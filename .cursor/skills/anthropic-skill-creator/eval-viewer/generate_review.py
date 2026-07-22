@@ -248,10 +248,10 @@ def load_previous_iteration(workspace: Path) -> dict[str, dict]:
 
 
 def generate_html(
-    runs: list[dict],
-    skill_name: str,
-    previous: dict[str, dict] | None = None,
-    benchmark: dict | None = None,
+        runs: list[dict],
+        skill_name: str,
+        previous: dict[str, dict] | None = None,
+        benchmark: dict | None = None,
 ) -> str:
     """Generate the complete standalone HTML page with embedded data."""
     template_path = Path(__file__).parent / "viewer.html"
@@ -305,6 +305,7 @@ def _kill_port(port: int) -> None:
     except FileNotFoundError:
         print("Note: lsof not found, cannot check if port is in use", file=sys.stderr)
 
+
 class ReviewHandler(BaseHTTPRequestHandler):
     """Serves the review HTML and handles feedback saves.
 
@@ -313,14 +314,14 @@ class ReviewHandler(BaseHTTPRequestHandler):
     """
 
     def __init__(
-        self,
-        workspace: Path,
-        skill_name: str,
-        feedback_path: Path,
-        previous: dict[str, dict],
-        benchmark_path: Path | None,
-        *args,
-        **kwargs,
+            self,
+            workspace: Path,
+            skill_name: str,
+            feedback_path: Path,
+            previous: dict[str, dict],
+            benchmark_path: Path | None,
+            *args,
+            **kwargs,
     ):
         self.workspace = workspace
         self.skill_name = skill_name

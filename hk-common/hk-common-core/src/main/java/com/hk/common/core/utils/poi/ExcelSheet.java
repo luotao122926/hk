@@ -52,28 +52,28 @@ public class ExcelSheet<T> {
         return sheetName;
     }
 
-    public List<T> getList() {
-        return list;
-    }
-
-    public Class<T> getClazz() {
-        return clazz;
-    }
-
-    public String getTitle() {
-        return title;
-    }
-
     public void setSheetName(String sheetName) {
         this.sheetName = sheetName;
+    }
+
+    public List<T> getList() {
+        return list;
     }
 
     public void setList(List<T> list) {
         this.list = list;
     }
 
+    public Class<T> getClazz() {
+        return clazz;
+    }
+
     public void setClazz(Class<T> clazz) {
         this.clazz = clazz;
+    }
+
+    public String getTitle() {
+        return title;
     }
 
     public void setTitle(String title) {

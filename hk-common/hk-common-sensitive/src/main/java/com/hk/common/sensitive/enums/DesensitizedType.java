@@ -1,8 +1,8 @@
 package com.hk.common.sensitive.enums;
 
-import java.util.function.Function;
-
 import com.hk.common.sensitive.utils.DesensitizedUtil;
+
+import java.util.function.Function;
 
 /**
  * 脱敏类型

@@ -1,8 +1,8 @@
 package com.hk.system.service;
 
-import java.util.Set;
-
 import com.hk.system.api.domain.SysUser;
+
+import java.util.Set;
 
 /**
  * 权限信息 服务层

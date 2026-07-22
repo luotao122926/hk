@@ -14,14 +14,90 @@
         <result property="updateTime" column="update_time"/>
         <result property="remark" column="remark"/>
     </resultMap>
-    <sql id="columnColumns">column_id,page_id,column_code,column_name,order_num,status,create_by,create_time,update_by,update_time,remark</sql>
-    <select id="selectColumnList" resultMap="SysColumnResult">select <include refid="columnColumns"/> from sys_column <where><if test="query.pageId != null">and page_id=#{query.pageId}</if><if test="query.columnCode != null and query.columnCode != ''">and column_code like concat('%',#{query.columnCode},'%')</if><if test="query.columnName != null and query.columnName != ''">and column_name like concat('%',#{query.columnName},'%')</if><if test="query.status != null and query.status != ''">and status=#{query.status}</if></where> order by order_num,column_id</select>
-    <select id="selectColumnAll" resultMap="SysColumnResult">select <include refid="columnColumns"/> from sys_column order by order_num,column_id</select>
-    <select id="selectColumnById" resultMap="SysColumnResult">select <include refid="columnColumns"/> from sys_column where column_id=#{columnId}</select>
-    <insert id="insertColumn" useGeneratedKeys="true" keyProperty="column.columnId">insert into sys_column(page_id,column_code,column_name,order_num,status,create_by,create_time,remark) values(#{column.pageId},#{column.columnCode},#{column.columnName},#{column.orderNum},#{column.status},#{column.createBy},sysdate(),#{column.remark})</insert>
-    <insert id="batchInsert">insert into sys_column(page_id,column_code,column_name,order_num,status,create_by,create_time,remark) values <foreach collection="list" item="item" separator=",">(#{item.pageId},#{item.columnCode},#{item.columnName},#{item.orderNum},#{item.status},#{item.createBy},sysdate(),#{item.remark})</foreach></insert>
-    <update id="updateColumn">update sys_column set page_id=#{column.pageId},column_code=#{column.columnCode},column_name=#{column.columnName},order_num=#{column.orderNum},status=#{column.status},update_by=#{column.updateBy},update_time=sysdate(),remark=#{column.remark} where column_id=#{column.columnId}</update>
-    <update id="batchUpdate">update sys_column set page_id=case column_id <foreach collection="list" item="item">when #{item.columnId} then #{item.pageId}</foreach> end,column_code=case column_id <foreach collection="list" item="item">when #{item.columnId} then #{item.columnCode}</foreach> end,column_name=case column_id <foreach collection="list" item="item">when #{item.columnId} then #{item.columnName}</foreach> end,order_num=case column_id <foreach collection="list" item="item">when #{item.columnId} then #{item.orderNum}</foreach> end,status=case column_id <foreach collection="list" item="item">when #{item.columnId} then #{item.status}</foreach> end,update_by=case column_id <foreach collection="list" item="item">when #{item.columnId} then #{item.updateBy}</foreach> end,update_time=sysdate() where column_id in <foreach collection="list" item="item" open="(" separator="," close=")">#{item.columnId}</foreach></update>
-    <delete id="deleteColumnById">delete from sys_column where column_id=#{columnId}</delete>
-    <delete id="deleteColumnByIds">delete from sys_column where column_id in <foreach collection="columnIds" item="id" open="(" separator="," close=")">#{id}</foreach></delete>
+    <sql id="columnColumns">
+        column_id
+        ,page_id,column_code,column_name,order_num,status,create_by,create_time,update_by,update_time,remark
+    </sql>
+    <select id="selectColumnList" resultMap="SysColumnResult">
+        select
+        <include refid="columnColumns"/>
+        from sys_column
+        <where>
+            <if test="query.pageId != null">
+                and page_id=#{query.pageId}
+            </if>
+            <if test="query.columnCode != null and query.columnCode != ''">
+                and column_code like concat('%',#{query.columnCode},'%')
+            </if>
+            <if test="query.columnName != null and query.columnName != ''">
+                and column_name like concat('%',#{query.columnName},'%')
+            </if>
+            <if test="query.status != null and query.status != ''">
+                and status=#{query.status}
+            </if>
+        </where>
+        order by order_num,column_id
+    </select>
+    <select id="selectColumnAll" resultMap="SysColumnResult">
+        select
+        <include refid="columnColumns"/>
+        from sys_column order by order_num,column_id
+    </select>
+    <select id="selectColumnById" resultMap="SysColumnResult">
+        select
+        <include refid="columnColumns"/>
+        from sys_column where column_id=#{columnId}
+    </select>
+    <insert id="insertColumn" useGeneratedKeys="true" keyProperty="column.columnId">
+        insert into sys_column(page_id, column_code, column_name, order_num, status, create_by, create_time, remark)
+        values (#{column.pageId}, #{column.columnCode}, #{column.columnName}, #{column.orderNum}, #{column.status},
+                #{column.createBy}, sysdate(), #{column.remark})
+    </insert>
+    <insert id="batchInsert">
+        insert into sys_column(page_id,column_code,column_name,order_num,status,create_by,create_time,remark) values
+        <foreach collection="list" item="item" separator=",">
+            (#{item.pageId},#{item.columnCode},#{item.columnName},#{item.orderNum},#{item.status},#{item.createBy},sysdate(),#{item.remark})
+        </foreach>
+    </insert>
+    <update id="updateColumn">
+        update sys_column
+        set page_id=#{column.pageId},
+            column_code=#{column.columnCode},
+            column_name=#{column.columnName},
+            order_num=#{column.orderNum},
+            status=#{column.status},
+            update_by=#{column.updateBy},
+            update_time=sysdate(),
+            remark=#{column.remark}
+        where column_id = #{column.columnId}
+    </update>
+    <update id="batchUpdate">
+        update sys_column set page_id=case column_id <foreach collection="list" item="item">
+        when #{item.columnId} then #{item.pageId}
+    </foreach> end,column_code=case column_id <foreach collection="list" item="item">
+        when #{item.columnId} then #{item.columnCode}
+    </foreach> end,column_name=case column_id <foreach collection="list" item="item">
+        when #{item.columnId} then #{item.columnName}
+    </foreach> end,order_num=case column_id <foreach collection="list" item="item">
+        when #{item.columnId} then #{item.orderNum}
+    </foreach> end,status=case column_id <foreach collection="list" item="item">
+        when #{item.columnId} then #{item.status}
+    </foreach> end,update_by=case column_id <foreach collection="list" item="item">
+        when #{item.columnId} then #{item.updateBy}
+    </foreach> end,update_time=sysdate() where column_id in
+        <foreach collection="list" item="item" open="(" separator="," close=")">
+            #{item.columnId}
+        </foreach>
+    </update>
+    <delete id="deleteColumnById">
+        delete
+        from sys_column
+        where column_id = #{columnId}
+    </delete>
+    <delete id="deleteColumnByIds">
+        delete from sys_column where column_id in
+        <foreach collection="columnIds" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
 </mapper>

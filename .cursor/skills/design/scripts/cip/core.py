@@ -6,9 +6,9 @@ CIP Design Core - BM25 search engine for Corporate Identity Program design guide
 
 import csv
 import re
-from pathlib import Path
-from math import log
 from collections import defaultdict
+from math import log
+from pathlib import Path
 
 # ============ CONFIGURATION ============
 DATA_DIR = Path(__file__).parent.parent.parent / "data" / "cip"
@@ -18,22 +18,27 @@ CSV_CONFIG = {
     "deliverable": {
         "file": "deliverables.csv",
         "search_cols": ["Deliverable", "Category", "Keywords", "Description", "Mockup Context"],
-        "output_cols": ["Deliverable", "Category", "Keywords", "Description", "Dimensions", "File Format", "Logo Placement", "Color Usage", "Typography Notes", "Mockup Context", "Best Practices", "Avoid"]
+        "output_cols": ["Deliverable", "Category", "Keywords", "Description", "Dimensions", "File Format",
+                        "Logo Placement", "Color Usage", "Typography Notes", "Mockup Context", "Best Practices",
+                        "Avoid"]
     },
     "style": {
         "file": "styles.csv",
         "search_cols": ["Style Name", "Category", "Keywords", "Description", "Mood"],
-        "output_cols": ["Style Name", "Category", "Keywords", "Description", "Primary Colors", "Secondary Colors", "Typography", "Materials", "Finishes", "Mood", "Best For", "Avoid For"]
+        "output_cols": ["Style Name", "Category", "Keywords", "Description", "Primary Colors", "Secondary Colors",
+                        "Typography", "Materials", "Finishes", "Mood", "Best For", "Avoid For"]
     },
     "industry": {
         "file": "industries.csv",
         "search_cols": ["Industry", "Keywords", "CIP Style", "Mood"],
-        "output_cols": ["Industry", "Keywords", "CIP Style", "Primary Colors", "Secondary Colors", "Typography", "Key Deliverables", "Mood", "Best Practices", "Avoid"]
+        "output_cols": ["Industry", "Keywords", "CIP Style", "Primary Colors", "Secondary Colors", "Typography",
+                        "Key Deliverables", "Mood", "Best Practices", "Avoid"]
     },
     "mockup": {
         "file": "mockup-contexts.csv",
         "search_cols": ["Context Name", "Category", "Keywords", "Scene Description"],
-        "output_cols": ["Context Name", "Category", "Keywords", "Scene Description", "Lighting", "Environment", "Props", "Camera Angle", "Background", "Style Notes", "Best For", "Prompt Modifiers"]
+        "output_cols": ["Context Name", "Category", "Keywords", "Scene Description", "Lighting", "Environment", "Props",
+                        "Camera Angle", "Background", "Style Notes", "Best For", "Prompt Modifiers"]
     }
 }
 
@@ -138,9 +143,12 @@ def detect_domain(query):
     query_lower = query.lower()
 
     domain_keywords = {
-        "deliverable": ["card", "letterhead", "envelope", "folder", "shirt", "cap", "badge", "signage", "vehicle", "car", "van", "stationery", "uniform", "merchandise", "packaging", "banner", "booth"],
-        "style": ["style", "minimal", "modern", "luxury", "vintage", "industrial", "elegant", "bold", "corporate", "organic", "playful"],
-        "industry": ["tech", "finance", "legal", "healthcare", "hospitality", "food", "fashion", "retail", "construction", "logistics"],
+        "deliverable": ["card", "letterhead", "envelope", "folder", "shirt", "cap", "badge", "signage", "vehicle",
+                        "car", "van", "stationery", "uniform", "merchandise", "packaging", "banner", "booth"],
+        "style": ["style", "minimal", "modern", "luxury", "vintage", "industrial", "elegant", "bold", "corporate",
+                  "organic", "playful"],
+        "industry": ["tech", "finance", "legal", "healthcare", "hospitality", "food", "fashion", "retail",
+                     "construction", "logistics"],
         "mockup": ["mockup", "scene", "context", "photo", "shot", "lighting", "background", "studio", "lifestyle"]
     }
 

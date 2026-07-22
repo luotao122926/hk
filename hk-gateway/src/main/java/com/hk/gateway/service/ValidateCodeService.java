@@ -1,9 +1,9 @@
 package com.hk.gateway.service;
 
-import java.io.IOException;
-
 import com.hk.common.core.exception.CaptchaException;
 import com.hk.common.core.web.domain.AjaxResult;
+
+import java.io.IOException;
 
 /**
  * 验证码处理

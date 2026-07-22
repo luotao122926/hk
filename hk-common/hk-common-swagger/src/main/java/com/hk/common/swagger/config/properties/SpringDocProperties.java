@@ -1,9 +1,9 @@
 package com.hk.common.swagger.config.properties;
 
-import org.springframework.boot.context.properties.ConfigurationProperties;
-import org.springframework.boot.context.properties.NestedConfigurationProperty;
 import io.swagger.v3.oas.models.info.Contact;
 import io.swagger.v3.oas.models.info.License;
+import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.boot.context.properties.NestedConfigurationProperty;
 
 /**
  * Swagger 配置属性
@@ -22,6 +22,22 @@ public class SpringDocProperties {
      */
     @NestedConfigurationProperty
     private InfoProperties info = new InfoProperties();
+
+    public String getGatewayUrl() {
+        return gatewayUrl;
+    }
+
+    public void setGatewayUrl(String gatewayUrl) {
+        this.gatewayUrl = gatewayUrl;
+    }
+
+    public InfoProperties getInfo() {
+        return info;
+    }
+
+    public void setInfo(InfoProperties info) {
+        this.info = info;
+    }
 
     /**
      * <p>
@@ -99,21 +115,5 @@ public class SpringDocProperties {
         public void setVersion(String version) {
             this.version = version;
         }
-    }
-
-    public String getGatewayUrl() {
-        return gatewayUrl;
-    }
-
-    public void setGatewayUrl(String gatewayUrl) {
-        this.gatewayUrl = gatewayUrl;
-    }
-
-    public InfoProperties getInfo() {
-        return info;
-    }
-
-    public void setInfo(InfoProperties info) {
-        this.info = info;
     }
 }

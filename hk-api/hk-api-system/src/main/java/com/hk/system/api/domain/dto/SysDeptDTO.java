@@ -2,12 +2,13 @@ package com.hk.system.api.domain.dto;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.hk.common.core.web.domain.BaseDTO;
-import com.hk.system.api.domain.*;
+import com.hk.system.api.domain.SysDept;
+import lombok.Getter;
+import lombok.Setter;
+
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
-import lombok.Getter;
-import lombok.Setter;
 
 /**
  * SysDeptDTO
@@ -30,18 +31,18 @@ public class SysDeptDTO extends BaseDTO {
     private String remark;
 
     /**
-    * 閮ㄩ棬ID
-    */
+     * 閮ㄩ棬ID
+     */
     private Long deptId;
 
     /**
-    * 鐖堕儴闂↖D
-    */
+     * 鐖堕儴闂↖D
+     */
     private Long parentId;
 
     /**
-    * 绁栫骇鍒楄〃
-    */
+     * 绁栫骇鍒楄〃
+     */
     private String ancestors;
 
     private String deptName;
@@ -49,7 +50,8 @@ public class SysDeptDTO extends BaseDTO {
     private Integer orderNum;
 
     /**
-    * 璐熻矗浜?     */
+     * 璐熻矗浜?
+     */
     private String leader;
 
     private String phone;
@@ -57,19 +59,22 @@ public class SysDeptDTO extends BaseDTO {
     private String email;
 
     /**
-    * 閮ㄩ棬鐘舵€?     */
+     * 閮ㄩ棬鐘舵€?
+     */
     private String status;
 
     /**
-    * 鍒犻櫎鏍囧織
-    */
+     * 鍒犻櫎鏍囧織
+     */
     private String delFlag;
 
     /**
-    * 鐖堕儴闂ㄥ悕绉?     */
+     * 鐖堕儴闂ㄥ悕绉?
+     */
     private String parentName;
 
     /**
-    * 瀛愰儴闂?     */
+     * 瀛愰儴闂?
+     */
     private List<SysDept> children = new ArrayList<SysDept>();
 }

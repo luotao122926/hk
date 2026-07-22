@@ -10,33 +10,33 @@
 public class SysPostController extends BaseController {
 ```
 
-| 字段 | 值 |
-|------|-----|
-| `basePath` | `/hk-system/post` |
-| `module` | `hk-system`（第一段） |
-| `resource` | `post`（第二段，若无则与 module 同名） |
+| 字段             | 值                           |
+|----------------|-----------------------------|
+| `basePath`     | `/hk-system/post`           |
+| `module`       | `hk-system`（第一段）            |
+| `resource`     | `post`（第二段，若无则与 module 同名）  |
 | `businessName` | `SysPost`（类名去 `Controller`） |
 
 ## 2. 能力识别表
 
 扫描所有 public 方法上的映射注解，**方法级路径**与 `basePath` 拼接（注意勿重复斜杠）。
 
-| 能力 key | HTTP | 路径模式 | 示例 |
-|----------|------|----------|------|
-| `list` | GET | `/list` | `GET /hk-system/post/list` |
-| `get` | GET | `/{id}` 单参数 | `GET /hk-system/post/{postId}` |
-| `add` | POST | 空或 `/`（无子路径） | `POST /hk-system/post` |
-| `edit` | PUT | 空或 `/` | `PUT /hk-system/post` |
+| 能力 key   | HTTP   | 路径模式          | 示例                                 |
+|----------|--------|---------------|------------------------------------|
+| `list`   | GET    | `/list`       | `GET /hk-system/post/list`         |
+| `get`    | GET    | `/{id}` 单参数   | `GET /hk-system/post/{postId}`     |
+| `add`    | POST   | 空或 `/`（无子路径）  | `POST /hk-system/post`             |
+| `edit`   | PUT    | 空或 `/`        | `PUT /hk-system/post`              |
 | `remove` | DELETE | `/{ids}` 数组主键 | `DELETE /hk-system/post/{postIds}` |
-| `export` | POST | `/export` | `POST /hk-system/post/export` |
+| `export` | POST   | `/export`     | `POST /hk-system/post/export`      |
 
 ### 排除（不生成默认按钮）
 
-| 路径 | 说明 |
-|------|------|
-| `/importData`、`/importTemplate` | 通用导入另议 |
-| `/optionselect`、`/deptTree`、`/hk-authRole` | 辅助接口 |
-| `changeStatus`、`resetPwd` | 业务扩展，需用户单独说明 |
+| 路径                                         | 说明           |
+|--------------------------------------------|--------------|
+| `/importData`、`/importTemplate`            | 通用导入另议       |
+| `/optionselect`、`/deptTree`、`/hk-authRole` | 辅助接口         |
+| `changeStatus`、`resetPwd`                  | 业务扩展，需用户单独说明 |
 
 ### 模糊匹配
 

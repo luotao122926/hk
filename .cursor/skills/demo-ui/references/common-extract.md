@@ -1,25 +1,26 @@
 # 公共代码提取约定
 
-业务列表页只保留：**列配置、查询字段、capabilities、事件处理**。以下逻辑必须复用 `ui/src` 已有文件。生成页面时，视觉风格以 `hk-now/hk-admin` 的后台页面语气为准，而不是临时写一套独立样式。
+业务列表页只保留：**列配置、查询字段、capabilities、事件处理**。以下逻辑必须复用 `ui/src` 已有文件。生成页面时，视觉风格以
+`hk-now/hk-admin` 的后台页面语气为准，而不是临时写一套独立样式。
 
 ## 文件清单
 
-| 文件 | 职责 |
-|------|------|
-| `utils/request.ts` | axios 实例、拦截器（默认同域，无 `/dev-hk-api` 前缀） |
-| `types/crud.ts` | `ApiCapability`、`TableDataInfo`、`PageQuery` |
-| `composables/useCrudList.ts` | 分页列表加载、删除确认 |
-| `composables/useChartResize.ts` | 图表窗口 resize |
-| `components/crud/CrudListToolbar.vue` | 新增/导入/导出/批量删除（按 capabilities 显隐） |
-| `components/crud/ListDataTable.vue` | 列表表格（复选框 + 数据列 + 操作列） |
-| `composables/useListSelection.ts` | 列表多选 ID 管理 |
-| `components/feedback/AppModal.vue` | 居中弹框壳（`variant`: form / confirm） |
-| `components/feedback/ConfirmDialog.vue` | 确认提示弹框（删除等） |
-| `components/feedback/GlobalErrorAlert.vue` | 全局错误提示（挂 MainLayout） |
-| `composables/useErrorAlert.ts` | `showErrorAlert` / `closeErrorAlert` |
-| `utils/httpError.ts` | `extractHttpErrorMessage` |
-| `assets/styles/index.scss` | 全部公共样式（含 `modal.scss`），统一承接 hk-admin 风格 |
-| `theme/echarts.ts` | 图表 option 模板 |
+| 文件                                         | 职责                                          |
+|--------------------------------------------|---------------------------------------------|
+| `utils/request.ts`                         | axios 实例、拦截器（默认同域，无 `/dev-hk-api` 前缀）       |
+| `types/crud.ts`                            | `ApiCapability`、`TableDataInfo`、`PageQuery` |
+| `composables/useCrudList.ts`               | 分页列表加载、删除确认                                 |
+| `composables/useChartResize.ts`            | 图表窗口 resize                                 |
+| `components/crud/CrudListToolbar.vue`      | 新增/导入/导出/批量删除（按 capabilities 显隐）            |
+| `components/crud/ListDataTable.vue`        | 列表表格（复选框 + 数据列 + 操作列）                       |
+| `composables/useListSelection.ts`          | 列表多选 ID 管理                                  |
+| `components/feedback/AppModal.vue`         | 居中弹框壳（`variant`: form / confirm）            |
+| `components/feedback/ConfirmDialog.vue`    | 确认提示弹框（删除等）                                 |
+| `components/feedback/GlobalErrorAlert.vue` | 全局错误提示（挂 MainLayout）                        |
+| `composables/useErrorAlert.ts`             | `showErrorAlert` / `closeErrorAlert`        |
+| `utils/httpError.ts`                       | `extractHttpErrorMessage`                   |
+| `assets/styles/index.scss`                 | 全部公共样式（含 `modal.scss`），统一承接 hk-admin 风格     |
+| `theme/echarts.ts`                         | 图表 option 模板                                |
 
 ## ApiCapability
 

@@ -1,16 +1,5 @@
 package com.hk.system.controller;
 
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.List;
-
-import jakarta.annotation.Resource;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
 import com.hk.common.core.constant.CacheConstants;
 import com.hk.common.core.utils.StringUtils;
 import com.hk.common.core.web.controller.BaseController;
@@ -21,9 +10,16 @@ import com.hk.common.log.enums.BusinessType;
 import com.hk.common.redis.service.RedisService;
 import com.hk.common.security.annotation.RequiresPermissions;
 import com.hk.system.api.model.LoginUser;
-import com.hk.system.domain.SysUserOnline;
 import com.hk.system.convert.SysUserOnlineConvert;
+import com.hk.system.domain.SysUserOnline;
 import com.hk.system.service.ISysUserOnlineService;
+import jakarta.annotation.Resource;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.List;
 
 /**
  * 在线用户监控
@@ -33,8 +29,10 @@ import com.hk.system.service.ISysUserOnlineService;
 @RestController
 @RequestMapping("/online")
 public class SysUserOnlineController extends BaseController {
+
     @Resource
     private ISysUserOnlineService userOnlineService;
+
     @Resource
     private SysUserOnlineConvert userOnlineConvert;
 
@@ -60,7 +58,7 @@ public class SysUserOnlineController extends BaseController {
         }
         Collections.reverse(userOnlineList);
         userOnlineList.removeAll(Collections.singleton(null));
-        return getDataTable(userOnlineList, userOnlineConvert.toVo(userOnlineList));
+        return getDataTable(userOnlineList, userOnlineConvert.toVoList(userOnlineList));
     }
 
     /**

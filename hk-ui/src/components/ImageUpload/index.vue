@@ -2,43 +2,45 @@
   <div class="component-upload-image">
     <el-upload
       ref="imageUpload"
-      multiple
-      :disabled="disabled"
       :action="uploadImgUrl"
-      list-type="picture-card"
-      :on-success="handleUploadSuccess"
       :before-upload="handleBeforeUpload"
+      :class="{ hide: hkFileList.length >= limit }"
       :data="data"
+      :disabled="disabled"
+      :file-list="hkFileList"
+      :headers="headers"
       :limit="limit"
       :on-error="handleUploadError"
       :on-exceed="handleExceed"
-      :on-remove="handleDelete"
-      :show-file-list="true"
-      :headers="headers"
-      :file-list="hkFileList"
       :on-preview="handlePictureCardPreview"
-      :class="{ hide: hkFileList.length >= limit }"
+      :on-remove="handleDelete"
+      :on-success="handleUploadSuccess"
+      :show-file-list="true"
+      list-type="picture-card"
+      multiple
     >
       <i class="el-icon-plus"></i>
     </el-upload>
 
     <div v-if="showTip && !disabled" slot="tip" class="el-upload__tip">
-      请上�?      <template v-if="hkFileSize">
-        大小不超�?<b style="color: #f56c6c">{{ hkFileSize }}MB</b>
+      请上�?
+      <template v-if="hkFileSize">
+        大小不超�?<b style="color: #f56c6c">{{ hkFileSize }}MB</b>
       </template>
       <template v-if="hkFileType">
-        格式�?<b style="color: #f56c6c">{{ hkFileType.join('/') }}</b>
+        格式�?<b style="color: #f56c6c">{{ hkFileType.join('/') }}</b>
       </template>
-      的文�?    </div>
+      的文�?
+    </div>
 
-    <el-dialog :visible.sync="dialogVisible" title="预览" width="800" append-to-body>
-      <img :src="dialogImageUrl" style="display: block; max-width: 100%; margin: 0 auto" />
+    <el-dialog :visible.sync="dialogVisible" append-to-body title="预览" width="800">
+      <img :src="dialogImageUrl" style="display: block; max-width: 100%; margin: 0 auto"/>
     </el-dialog>
   </div>
 </template>
 
 <script>
-import { getToken } from '@/utils/auth'
+import {getToken} from '@/utils/auth'
 import Sortable from 'sortablejs'
 
 export default {
@@ -102,7 +104,7 @@ export default {
           const list = Array.isArray(val) ? val : this.value.split(',')
           this.hkFileList = list.map(item => {
             if (typeof item === 'string') {
-              return { name: item, url: item }
+              return {name: item, url: item}
             }
             return item
           })
@@ -149,7 +151,7 @@ export default {
       }
 
       if (!isImg) {
-        this.$modal.msgError(`文件格式不正确，请上�?{this.hkFileType.join('/')}图片格式文件!`)
+        this.$modal.msgError(`文件格式不正确，请上�?{this.hkFileType.join('/')}图片格式文件!`)
         return false
       }
       if (file.name.includes(',')) {
@@ -163,16 +165,16 @@ export default {
           return false
         }
       }
-      this.$modal.loading('正在上传图片，请稍�?..')
+      this.$modal.loading('正在上传图片，请稍�?..')
       this.number++
       return true
     },
     handleExceed() {
-      this.$modal.msgError(`上传文件数量不能超过 ${this.limit} �?`)
+      this.$modal.msgError(`上传文件数量不能超过 ${this.limit} �?`)
     },
     handleUploadSuccess(res, file) {
       if (res.code === 200) {
-        this.uploadList.push({ name: res.data.url, url: res.data.url })
+        this.uploadList.push({name: res.data.url, url: res.data.url})
         this.uploadedSuccessfully()
       } else {
         this.number--
@@ -219,7 +221,7 @@ export default {
 }
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 ::v-deep.hide .el-upload--picture-card {
   display: none;
 }

@@ -1,13 +1,13 @@
 package com.hk.system.api.factory;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.cloud.openfeign.FallbackFactory;
-import org.springframework.stereotype.Component;
 import com.hk.common.core.domain.R;
 import com.hk.system.api.RemoteLogService;
 import com.hk.system.api.domain.SysLogininfor;
 import com.hk.system.api.domain.SysOperLog;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.cloud.openfeign.FallbackFactory;
+import org.springframework.stereotype.Component;
 
 /**
  * 日志服务降级处理

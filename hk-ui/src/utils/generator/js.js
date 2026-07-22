@@ -177,7 +177,7 @@ function buildBeforeUpload(conf) {
   if (conf.fileSize) {
     rightSizeCode = `let isRightSize = file.size / ${unitNum} < ${conf.fileSize}
     if(!isRightSize){
-      this.$message.error('文件大小超过 ${conf.hk-fileSize}${conf.sizeUnit}')
+      this.$message.error('文件大小超过 ${conf.hk - fileSize}${conf.sizeUnit}')
     }`
     returnList.push('isRightSize')
   }

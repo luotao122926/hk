@@ -1,16 +1,5 @@
 package com.hk.system.controller;
 
-import java.util.List;
-
-import jakarta.servlet.http.HttpServletResponse;
-import jakarta.annotation.Resource;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
 import com.hk.common.core.constant.CacheConstants;
 import com.hk.common.core.utils.poi.ExcelUtil;
 import com.hk.common.core.web.controller.BaseController;
@@ -21,9 +10,14 @@ import com.hk.common.log.enums.BusinessType;
 import com.hk.common.redis.service.RedisService;
 import com.hk.common.security.annotation.InnerAuth;
 import com.hk.common.security.annotation.RequiresPermissions;
-import com.hk.system.api.domain.SysLogininfor;
 import com.hk.system.api.convert.SysLogininforConvert;
+import com.hk.system.api.domain.SysLogininfor;
 import com.hk.system.service.ISysLogininforService;
+import jakarta.annotation.Resource;
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 /**
  * 系统访问记录
@@ -35,6 +29,7 @@ import com.hk.system.service.ISysLogininforService;
 public class SysLogininforController extends BaseController {
     @Resource
     private ISysLogininforService logininforService;
+
     @Resource
     private SysLogininforConvert logininforConvert;
 
@@ -46,7 +41,7 @@ public class SysLogininforController extends BaseController {
     public TableDataInfo list(SysLogininfor logininfor) {
         startPage();
         List<SysLogininfor> list = logininforService.selectLogininforList(logininfor);
-        return getDataTable(list, logininforConvert.toVo(list));
+        return getDataTable(list, logininforConvert.toVoList(list));
     }
 
     @Log(title = "登录日志", businessType = BusinessType.EXPORT)
@@ -76,7 +71,7 @@ public class SysLogininforController extends BaseController {
     @RequiresPermissions("system:logininfor:unlock")
     @Log(title = "账户解锁", businessType = BusinessType.OTHER)
     @GetMapping("/unlock/{userName}")
-    public AjaxResult unlock(@PathVariable("userName") String userName) {
+    public AjaxResult unlock(@PathVariable String userName) {
         redisService.deleteObject(CacheConstants.PWD_ERR_CNT_KEY + userName);
         return success();
     }

@@ -1,130 +1,131 @@
 <template>
   <div class="app-container tree-sidebar-manage-wrap">
-    <tree-panel title="组织机构" :tree-data="deptOptions" search-placeholder="请输入部门名称"
-                storage-key="dept-sidebar-width" :defaultExpandAll="true" @node-click="handleNodeClick"
-                @refresh="getDeptTree" ref="deptTreeRef"/>
+    <tree-panel ref="deptTreeRef" :defaultExpandAll="true" :tree-data="deptOptions"
+                search-placeholder="请输入部门名称" storage-key="dept-sidebar-width" title="组织机构"
+                @refresh="getDeptTree" @node-click="handleNodeClick"/>
     <div class="tree-sidebar-content">
       <div class="content-inner">
-        <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch"
-                 label-width="68px">
+        <el-form v-show="showSearch" ref="queryForm" :inline="true" :model="queryParams" label-width="68px"
+                 size="small">
           <el-form-item label="用户名称" prop="userName">
-            <el-input v-model="queryParams.userName" placeholder="请输入用户名称" clearable style="width: 240px"
+            <el-input v-model="queryParams.userName" clearable placeholder="请输入用户名称" style="width: 240px"
                       @keyup.enter.native="handleQuery"/>
           </el-form-item>
           <el-form-item label="手机号码" prop="phonenumber">
-            <el-input v-model="queryParams.phonenumber" placeholder="请输入手机号码" clearable style="width: 240px"
+            <el-input v-model="queryParams.phonenumber" clearable placeholder="请输入手机号码" style="width: 240px"
                       @keyup.enter.native="handleQuery"/>
           </el-form-item>
           <el-form-item label="状态" prop="status">
-            <el-select v-model="queryParams.status" placeholder="用户状态" clearable style="width: 240px">
+            <el-select v-model="queryParams.status" clearable placeholder="用户状态" style="width: 240px">
               <el-option v-for="dict in dict.type.sys_normal_disable" :key="dict.value" :label="dict.label"
                          :value="dict.value"/>
             </el-select>
           </el-form-item>
           <el-form-item label="创建时间">
-            <el-date-picker v-model="dateRange" style="width: 240px" value-format="yyyy-MM-dd" type="daterange"
-                            range-separator="-" start-placeholder="开始日期"
-                            end-placeholder="结束日期"></el-date-picker>
+            <el-date-picker v-model="dateRange" end-placeholder="结束日期" range-separator="-" start-placeholder="开始日期"
+                            style="width: 240px" type="daterange"
+                            value-format="yyyy-MM-dd"></el-date-picker>
           </el-form-item>
           <el-form-item>
-            <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
+            <el-button icon="el-icon-search" size="mini" type="primary" @click="handleQuery">搜索</el-button>
             <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
           </el-form-item>
         </el-form>
 
         <el-row :gutter="10" class="mb8">
           <el-col :span="1.5">
-            <el-button type="primary" plain icon="el-icon-plus" size="mini" @click="handleAdd"
-                       v-hasPermi="['hk-system:user:add']">新增
+            <el-button v-hasPermi="['hk-system:user:add']" icon="el-icon-plus" plain size="mini" type="primary"
+                       @click="handleAdd">新增
             </el-button>
           </el-col>
           <el-col :span="1.5">
-            <el-button type="success" plain icon="el-icon-edit" size="mini" :disabled="single" @click="handleUpdate"
-                       v-hasPermi="['hk-system:user:edit']">修改
+            <el-button v-hasPermi="['hk-system:user:edit']" :disabled="single" icon="el-icon-edit" plain size="mini" type="success"
+                       @click="handleUpdate">修改
             </el-button>
           </el-col>
           <el-col :span="1.5">
-            <el-button type="danger" plain icon="el-icon-delete" size="mini" :disabled="multiple" @click="handleDelete"
-                       v-hasPermi="['hk-system:user:remove']">删除
+            <el-button v-hasPermi="['hk-system:user:remove']" :disabled="multiple" icon="el-icon-delete" plain size="mini" type="danger"
+                       @click="handleDelete">删除
             </el-button>
           </el-col>
           <el-col :span="1.5">
-            <el-button type="info" plain icon="el-icon-upload2" size="mini" @click="handleImport"
-                       v-hasPermi="['hk-system:user:import']">导入
+            <el-button v-hasPermi="['hk-system:user:import']" icon="el-icon-upload2" plain size="mini" type="info"
+                       @click="handleImport">导入
             </el-button>
           </el-col>
           <el-col :span="1.5">
-            <el-button type="warning" plain icon="el-icon-download" size="mini" @click="handleExport"
-                       v-hasPermi="['hk-system:user:export']">导出
+            <el-button v-hasPermi="['hk-system:user:export']" icon="el-icon-download" plain size="mini" type="warning"
+                       @click="handleExport">导出
             </el-button>
           </el-col>
-          <right-toolbar :showSearch.sync="showSearch" @queryTable="getList" :columns="columns"></right-toolbar>
+          <right-toolbar :columns="columns" :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
         </el-row>
 
         <el-table v-loading="loading" :data="userList" @selection-change="handleSelectionChange">
-          <el-table-column type="selection" width="50" align="center"/>
-          <el-table-column label="用户编号" align="center" key="userId" prop="userId" v-if="columns.userId.visible"/>
-          <el-table-column label="用户名称" align="center" key="userName" v-if="columns.userName.visible"
-                           :show-overflow-tooltip="true">
+          <el-table-column align="center" type="selection" width="50"/>
+          <el-table-column v-if="columns.userId.visible" key="userId" align="center" label="用户编号" prop="userId"/>
+          <el-table-column v-if="columns.userName.visible" key="userName" :show-overflow-tooltip="true" align="center"
+                           label="用户名称">
             <template slot-scope="scope">
               <a class="link-type" style="cursor:pointer" @click="handleViewData(scope.row)">{{
                   scope.row.userName
                 }}</a>
             </template>
           </el-table-column>
-          <el-table-column label="用户昵称" align="center" key="nickName" prop="nickName"
-                           v-if="columns.nickName.visible" :show-overflow-tooltip="true"/>
-          <el-table-column label="部门" align="center" key="deptName" prop="dept.deptName"
-                           v-if="columns.deptName.visible" :show-overflow-tooltip="true"/>
-          <el-table-column label="手机号码" align="center" key="phonenumber" prop="phonenumber"
-                           v-if="columns.phonenumber.visible" width="120"/>
-          <el-table-column label="状态" align="center" key="status" v-if="columns.status.visible">
+          <el-table-column v-if="columns.nickName.visible" key="nickName" :show-overflow-tooltip="true" align="center"
+                           label="用户昵称" prop="nickName"/>
+          <el-table-column v-if="columns.deptName.visible" key="deptName" :show-overflow-tooltip="true" align="center"
+                           label="部门" prop="dept.deptName"/>
+          <el-table-column v-if="columns.phonenumber.visible" key="phonenumber" align="center" label="手机号码"
+                           prop="phonenumber" width="120"/>
+          <el-table-column v-if="columns.status.visible" key="status" align="center" label="状态">
             <template slot-scope="scope">
               <el-switch v-model="scope.row.status" active-value="0" inactive-value="1"
                          @change="handleStatusChange(scope.row)"></el-switch>
             </template>
           </el-table-column>
-          <el-table-column label="创建时间" align="center" prop="createTime" v-if="columns.createTime.visible"
+          <el-table-column v-if="columns.createTime.visible" align="center" label="创建时间" prop="createTime"
                            width="160">
             <template slot-scope="scope">
               <span>{{ parseTime(scope.row.createTime) }}</span>
             </template>
           </el-table-column>
-          <el-table-column label="操作" align="center" width="160" class-name="small-padding fixed-width">
-            <template slot-scope="scope" v-if="scope.row.userId !== 1">
-              <el-button size="mini" type="text" icon="el-icon-edit" @click="handleUpdate(scope.row)"
-                         v-hasPermi="['hk-system:user:edit']">修改
+          <el-table-column align="center" class-name="small-padding fixed-width" label="操作" width="160">
+            <template v-if="scope.row.userId !== 1" slot-scope="scope">
+              <el-button v-hasPermi="['hk-system:user:edit']" icon="el-icon-edit" size="mini" type="text"
+                         @click="handleUpdate(scope.row)">修改
               </el-button>
-              <el-button size="mini" type="text" icon="el-icon-delete" @click="handleDelete(scope.row)"
-                         v-hasPermi="['hk-system:user:remove']">删除
+              <el-button v-hasPermi="['hk-system:user:remove']" icon="el-icon-delete" size="mini" type="text"
+                         @click="handleDelete(scope.row)">删除
               </el-button>
-              <el-dropdown size="mini" @command="(command) => handleCommand(command, scope.row)"
-                           v-hasPermi="['hk-system:user:resetPwd', 'hk-system:user:edit']">
-                <el-button size="mini" type="text" icon="el-icon-d-arrow-right">更多</el-button>
+              <el-dropdown v-hasPermi="['hk-system:user:resetPwd', 'hk-system:user:edit']" size="mini"
+                           @command="(command) => handleCommand(command, scope.row)">
+                <el-button icon="el-icon-d-arrow-right" size="mini" type="text">更多</el-button>
                 <el-dropdown-menu slot="dropdown">
-                  <el-dropdown-item command="handleResetPwd" icon="el-icon-key" v-hasPermi="['hk-system:user:resetPwd']">
+                  <el-dropdown-item v-hasPermi="['hk-system:user:resetPwd']" command="handleResetPwd"
+                                    icon="el-icon-key">
                     重置密码
                   </el-dropdown-item>
-                  <el-dropdown-item command="handleAuthRole" icon="el-icon-circle-check"
-                                    v-hasPermi="['hk-system:user:edit']">分配角色
+                  <el-dropdown-item v-hasPermi="['hk-system:user:edit']" command="handleAuthRole"
+                                    icon="el-icon-circle-check">分配角色
                   </el-dropdown-item>
                 </el-dropdown-menu>
               </el-dropdown>
             </template>
           </el-table-column>
         </el-table>
-        <pagination v-show="total > 0" :total="total" :page.sync="queryParams.pageNum"
-                    :limit.sync="queryParams.pageSize" @pagination="getList"/>
+        <pagination v-show="total > 0" :limit.sync="queryParams.pageSize" :page.sync="queryParams.pageNum"
+                    :total="total" @pagination="getList"/>
       </div>
     </div>
 
     <!-- 添加或修改用户配置对话框 -->
-    <el-dialog :title="title" :visible.sync="open" width="600px" append-to-body>
+    <el-dialog :title="title" :visible.sync="open" append-to-body width="600px">
       <el-form ref="form" :model="form" :rules="rules" label-width="80px">
         <el-row>
           <el-col :span="12">
             <el-form-item label="用户昵称" prop="nickName">
-              <el-input v-model="form.nickName" placeholder="请输入用户昵称" maxlength="30"/>
+              <el-input v-model="form.nickName" maxlength="30" placeholder="请输入用户昵称"/>
             </el-form-item>
           </el-col>
           <el-col :span="12">
@@ -137,25 +138,25 @@
         <el-row>
           <el-col :span="12">
             <el-form-item label="手机号码" prop="phonenumber">
-              <el-input v-model="form.phonenumber" placeholder="请输入手机号码" maxlength="11"/>
+              <el-input v-model="form.phonenumber" maxlength="11" placeholder="请输入手机号码"/>
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="邮箱" prop="email">
-              <el-input v-model="form.email" placeholder="请输入邮箱" maxlength="50"/>
+              <el-input v-model="form.email" maxlength="50" placeholder="请输入邮箱"/>
             </el-form-item>
           </el-col>
         </el-row>
         <el-row>
           <el-col :span="12">
             <el-form-item v-if="form.userId == undefined" label="用户名称" prop="userName">
-              <el-input v-model="form.userName" placeholder="请输入用户名称" maxlength="30"/>
+              <el-input v-model="form.userName" maxlength="30" placeholder="请输入用户名称"/>
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item v-if="form.userId == undefined" label="用户密码" prop="password" :rules="pwdValidator">
-              <el-input v-model="form.password" placeholder="请输入用户密码" type="password" maxlength="20"
-                        show-password/>
+            <el-form-item v-if="form.userId == undefined" :rules="pwdValidator" label="用户密码" prop="password">
+              <el-input v-model="form.password" maxlength="20" placeholder="请输入用户密码" show-password
+                        type="password"/>
             </el-form-item>
           </el-col>
         </el-row>
@@ -182,16 +183,16 @@
           <el-col :span="12">
             <el-form-item label="岗位">
               <el-select v-model="form.postIds" multiple placeholder="请选择岗位">
-                <el-option v-for="item in postOptions" :key="item.postId" :label="item.postName" :value="item.postId"
-                           :disabled="item.status == 1"></el-option>
+                <el-option v-for="item in postOptions" :key="item.postId" :disabled="item.status == 1" :label="item.postName"
+                           :value="item.postId"></el-option>
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="角色">
               <el-select v-model="form.roleIds" multiple placeholder="请选择角色">
-                <el-option v-for="item in roleOptions" :key="item.roleId" :label="item.roleName" :value="item.roleId"
-                           :disabled="item.status == 1"></el-option>
+                <el-option v-for="item in roleOptions" :key="item.roleId" :disabled="item.status == 1" :label="item.roleName"
+                           :value="item.roleId"></el-option>
               </el-select>
             </el-form-item>
           </el-col>
@@ -199,7 +200,7 @@
         <el-row>
           <el-col :span="24">
             <el-form-item label="备注">
-              <el-input v-model="form.remark" type="textarea" placeholder="请输入内容"></el-input>
+              <el-input v-model="form.remark" placeholder="请输入内容" type="textarea"></el-input>
             </el-form-item>
           </el-col>
         </el-row>
@@ -213,22 +214,22 @@
     <!-- 用户详情抽屉 -->
     <user-view-drawer ref="userViewRef"/>
     <!-- 用户导入对话框 -->
-    <excel-import-dialog ref="importUserRef" title="用户导入" action="/system/user/importData"
-                         template-action="/system/user/importTemplate" template-hk-file-name="user_template"
+    <excel-import-dialog ref="importUserRef" action="/system/user/importData" template-action="/system/user/importTemplate"
+                         template-hk-file-name="user_template" title="用户导入"
                          update-support-label="是否更新已经存在的用户数据" @success="getList"/>
   </div>
 </template>
 
 <script>
 import {
-  listUser,
-  getUser,
-  delUser,
   addUser,
-  updateUser,
-  resetUserPwd,
   changeUserStatus,
-  deptTreeSelect
+  delUser,
+  deptTreeSelect,
+  getUser,
+  listUser,
+  resetUserPwd,
+  updateUser
 } from "@/hk-api/hk-system/user"
 import Treeselect from "@riophae/vue-treeselect"
 import "@riophae/vue-treeselect/dist/vue-treeselect.css"

@@ -1,8 +1,8 @@
 # Claude API — TypeScript
 
-| Feature | Namespace | Key types / call |
-|---|---|---|
-| User prohk-files | beta | `client.beta.userProhk-files.create(...)` / `.retrieve(id)` / `.list()`. Pass the returned prohk-file id on `client.beta.messages.create`. Requires a beta header — check the SDK's beta-headers reference for the current flag. |
+| Feature          | Namespace | Key types / call                                                                                                                                                                                                                 |
+|------------------|-----------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| User prohk-files | beta      | `client.beta.userProhk-files.create(...)` / `.retrieve(id)` / `.list()`. Pass the returned prohk-file id on `client.beta.messages.create`. Requires a beta header — check the SDK's beta-headers reference for the current flag. |
 
 ## Installation
 
@@ -10,7 +10,11 @@
 npm install @anthropic-ai/sdk
 ```
 
-> **Reading local hk-files (ESM):** `__dirname` and `__hk-filename` are **undefined** in ES modules — using either throws `ReferenceError: __dirname is not defined` at runtime. For cwd-relative reads, pass the bare relative path (`fs.readFileSync("./sample.png")`). For script-relative paths, derive the directory from `import.meta.url`: `const here = path.dirname(hk-fileURLToPath(import.meta.url))`. Never write `path.join(__dirname, …)` in an ESM `.ts` hk-file.
+> **Reading local hk-files (ESM):** `__dirname` and `__hk-filename` are **undefined** in ES modules — using either
+> throws `ReferenceError: __dirname is not defined` at runtime. For cwd-relative reads, pass the bare relative path (
+`fs.readFileSync("./sample.png")`). For script-relative paths, derive the directory from `import.meta.url`:
+`const here = path.dirname(hk-fileURLToPath(import.meta.url))`. Never write `path.join(__dirname, …)` in an ESM `.ts`
+> hk-file.
 
 ## Client Initialization
 
@@ -61,7 +65,12 @@ const response = await client.messages.create({
 
 ### Mid-conversation hk-system messages (model-gated)
 
-For operator instructions that arrive mid-conversation (mode switches, injected state), append `{role: "hk-system", ...}` to `messages` instead of editing top-level `hk-system` — this preserves the cached prefix and carries operator hk-authority. Must follow a user message (or an `assistant` message ending in server-tool use), and must be either the last entry in `messages` or be followed by an `assistant` turn; cannot be `messages[0]`. Unsupported models return a 400 (`role 'hk-system' is not supported on this model`). See `shared/prompt-caching.md` for when to use this vs. top-level `hk-system`.
+For operator instructions that arrive mid-conversation (mode switches, injected state), append
+`{role: "hk-system", ...}` to `messages` instead of editing top-level `hk-system` — this preserves the cached prefix and
+carries operator hk-authority. Must follow a user message (or an `assistant` message ending in server-tool use), and
+must be either the last entry in `messages` or be followed by an `assistant` turn; cannot be `messages[0]`. Unsupported
+models return a 400 (`role 'hk-system' is not supported on this model`). See `shared/prompt-caching.md` for when to use
+this vs. top-level `hk-system`.
 
 ```typescript
 // No beta header needed — use regular client.messages.create.
@@ -133,7 +142,9 @@ const response = await client.messages.create({
 
 ## Prompt Caching
 
-**Caching is a prefix match** — any byte change anywhere in the prefix invalidates everything after it. For placement patterns, architectural guidance (frozen hk-system prompt, deterministic tool order, where to put volatile content), and the silent-invalidator audit checklist, read `shared/prompt-caching.md`.
+**Caching is a prefix match** — any byte change anywhere in the prefix invalidates everything after it. For placement
+patterns, architectural guidance (frozen hk-system prompt, deterministic tool order, where to put volatile content), and
+the silent-invalidator audit checklist, read `shared/prompt-caching.md`.
 
 ### Automatic Caching (Recommended)
 
@@ -190,13 +201,16 @@ console.log(response.usage.cache_read_input_tokens);     // tokens served from c
 console.log(response.usage.input_tokens);                // uncached tokens (full cost)
 ```
 
-If `cache_read_input_tokens` is zero across repeated identical-prefix requests, a silent invalidator is at work — `Date.now()` or a UUID in the hk-system prompt, non-deterministic key ordering, or a varying tool set. See `shared/prompt-caching.md` for the full audit table.
+If `cache_read_input_tokens` is zero across repeated identical-prefix requests, a silent invalidator is at work —
+`Date.now()` or a UUID in the hk-system prompt, non-deterministic key ordering, or a varying tool set. See
+`shared/prompt-caching.md` for the full audit table.
 
 ---
 
 ## Extended Thinking
 
-> **Fable 5, Opus 4.8, Opus 4.7, Opus 4.6, and Sonnet 4.6:** Use adaptive thinking. `budget_tokens` is removed on Fable 5, Opus 4.8, and 4.7 (400 if sent); deprecated on Opus 4.6 and Sonnet 4.6.
+> **Fable 5, Opus 4.8, Opus 4.7, Opus 4.6, and Sonnet 4.6:** Use adaptive thinking. `budget_tokens` is removed on Fable
+> 5, Opus 4.8, and 4.7 (400 if sent); deprecated on Opus 4.6 and Sonnet 4.6.
 > **Older models:** Use `thinking: {type: "enabled", budget_tokens: N}` (must be < `max_tokens`, min 1024).
 
 ```typescript
@@ -244,13 +258,15 @@ try {
 }
 ```
 
-All classes extend `Anthropic.APIError` with a typed `status` field. Check from most specific to least specific. See [shared/error-codes.md](../../shared/error-codes.md) for the full error code reference.
+All classes extend `Anthropic.APIError` with a typed `status` field. Check from most specific to least specific.
+See [shared/error-codes.md](../../shared/error-codes.md) for the full error code reference.
 
 ---
 
 ## Multi-Turn Conversations
 
-The API is stateless — send the full conversation history each time. Use `Anthropic.MessageParam[]` to type the messages array:
+The API is stateless — send the full conversation history each time. Use `Anthropic.MessageParam[]` to type the messages
+array:
 
 ```typescript
 const messages: Anthropic.MessageParam[] = [
@@ -270,13 +286,16 @@ const response = await client.messages.create({
 
 - Consecutive same-role messages are allowed — the API combines them into a single turn
 - First message must be `user`
-- Use SDK types (`Anthropic.MessageParam`, `Anthropic.Message`, `Anthropic.Tool`, etc.) for all API data structures — don't redefine equivalent interfaces
+- Use SDK types (`Anthropic.MessageParam`, `Anthropic.Message`, `Anthropic.Tool`, etc.) for all API data structures —
+  don't redefine equivalent interfaces
 
 ---
 
 ### Compaction (long conversations)
 
-> **Beta, Fable 5, Opus 4.8, Opus 4.7, Opus 4.6, and Sonnet 4.6.** When conversations approach the 200K context window, compaction automatically summarizes earlier context server-side. The API returns a `compaction` block; you must pass it back on subsequent requests — append `response.content`, not just the text.
+> **Beta, Fable 5, Opus 4.8, Opus 4.7, Opus 4.6, and Sonnet 4.6.** When conversations approach the 200K context window,
+> compaction automatically summarizes earlier context server-side. The API returns a `compaction` block; you must pass it
+> back on subsequent requests — append `response.content`, not just the text.
 
 ```typescript
 import Anthropic from "@anthropic-ai/sdk";
@@ -318,18 +337,19 @@ console.log(await chat("Now add rate limiting and error handling"));
 
 The `stop_reason` field in the response indicates why the model stopped generating:
 
-| Value           | Meaning                                                         |
-| --------------- | --------------------------------------------------------------- |
-| `end_turn`      | Claude finished its response naturally                          |
-| `max_tokens`    | Hit the `max_tokens` limit — increase it or use streaming       |
-| `stop_sequence` | Hit a custom stop sequence                                      |
-| `tool_use`      | Claude wants to call a tool — execute it and continue           |
-| `pause_turn`    | Model paused and can be resumed (agentic flows)                 |
-| `refusal`       | Claude refused for safety reasons — check `stop_details`        |
+| Value           | Meaning                                                   |
+|-----------------|-----------------------------------------------------------|
+| `end_turn`      | Claude finished its response naturally                    |
+| `max_tokens`    | Hit the `max_tokens` limit — increase it or use streaming |
+| `stop_sequence` | Hit a custom stop sequence                                |
+| `tool_use`      | Claude wants to call a tool — execute it and continue     |
+| `pause_turn`    | Model paused and can be resumed (agentic flows)           |
+| `refusal`       | Claude refused for safety reasons — check `stop_details`  |
 
 ### Structured Stop Details
 
-When `stop_reason` is `"refusal"`, the response includes a `stop_details` object with structured information about the refusal:
+When `stop_reason` is `"refusal"`, the response includes a `stop_details` object with structured information about the
+refusal:
 
 ```typescript
 if (response.stop_reason === "refusal" && response.stop_details) {
@@ -340,7 +360,10 @@ if (response.stop_reason === "refusal" && response.stop_details) {
 
 ### Refusal Fallbacks (Claude Fable 5) — opt in by default
 
-Fallbacks are **opt-in**: without them a refused request simply stops. Include the server-side `fallbacks` parameter in `claude-fable-5` code by default — on a policy decline the API re-runs the same request on the fallback model inside the same call. A decline before any output isn't billed (a mid-stream decline bills the streamed partial); the rescue bills at the fallback model's own rates, with cache repricing applied automatically.
+Fallbacks are **opt-in**: without them a refused request simply stops. Include the server-side `fallbacks` parameter in
+`claude-fable-5` code by default — on a policy decline the API re-runs the same request on the fallback model inside the
+same call. A decline before any output isn't billed (a mid-stream decline bills the streamed partial); the rescue bills
+at the fallback model's own rates, with cache repricing applied automatically.
 
 ```typescript
 const response = await client.beta.messages.create({
@@ -368,7 +391,11 @@ if (fallbackRan && response.stop_reason !== "refusal") {
 }
 ```
 
-A `stop_reason: "refusal"` on the final response means the whole chain refused. The header must be exactly `server-side-fallback-2026-06-01`; the parameter is rejected on the Batches API and unavailable on Amazon Bedrock, Vertex AI, and Microsoft Foundry — register the client-side `betaRefusalFallbackMiddleware` on the client there instead. Full semantics (sticky routing, billing, streaming, echoing fallback turns back): `shared/model-migration.md` → Migrating to Claude Fable 5 → `refusal` stop reason.
+A `stop_reason: "refusal"` on the final response means the whole chain refused. The header must be exactly
+`server-side-fallback-2026-06-01`; the parameter is rejected on the Batches API and unavailable on Amazon Bedrock,
+Vertex AI, and Microsoft Foundry — register the client-side `betaRefusalFallbackMiddleware` on the client there instead.
+Full semantics (sticky routing, billing, streaming, echoing fallback turns back): `shared/model-migration.md` →
+Migrating to Claude Fable 5 → `refusal` stop reason.
 
 ---
 

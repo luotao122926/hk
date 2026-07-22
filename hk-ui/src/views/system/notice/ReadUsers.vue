@@ -1,20 +1,20 @@
 <template>
-  <el-dialog :title="`「${noticeTitle}」已读用户`" :visible.sync="visible" width="760px" top="6vh" append-to-body
+  <el-dialog :title="`「${noticeTitle}」已读用户`" :visible.sync="visible" append-to-body top="6vh" width="760px"
              @close="handleClose">
-    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" style="margin-bottom: 4px;">
+    <el-form ref="queryForm" :inline="true" :model="queryParams" size="small" style="margin-bottom: 4px;">
       <el-form-item prop="searchValue">
         <el-input
           v-model="queryParams.searchValue"
-          placeholder="登录名称 / 用户名称"
           clearable
+          placeholder="登录名称 / 用户名称"
           prefix-icon="el-icon-search"
           style="width: 220px;"
-          @keyup.enter.native="handleQuery"
           @clear="handleQuery"
+          @keyup.enter.native="handleQuery"
         />
       </el-form-item>
       <el-form-item>
-        <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
+        <el-button icon="el-icon-search" size="mini" type="primary" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
       </el-form-item>
       <el-form-item style="float: right; margin-right: 0;">
@@ -23,20 +23,20 @@
         </span>
       </el-form-item>
     </el-form>
-    <el-table v-loading="loading" :data="userList" size="small" stripe height="340px">
-      <el-table-column type="index" label="序号" width="55" align="center"/>
-      <el-table-column label="登录名称" prop="userName" align="center" :show-overflow-tooltip="true"/>
-      <el-table-column label="用户名称" prop="nickName" align="center" :show-overflow-tooltip="true"/>
-      <el-table-column label="所属部门" prop="deptName" align="center" :show-overflow-tooltip="true"/>
-      <el-table-column label="手机号码" prop="phonenumber" align="center" width="120"/>
-      <el-table-column label="阅读时间" prop="readTime" align="center" width="160">
+    <el-table v-loading="loading" :data="userList" height="340px" size="small" stripe>
+      <el-table-column align="center" label="序号" type="index" width="55"/>
+      <el-table-column :show-overflow-tooltip="true" align="center" label="登录名称" prop="userName"/>
+      <el-table-column :show-overflow-tooltip="true" align="center" label="用户名称" prop="nickName"/>
+      <el-table-column :show-overflow-tooltip="true" align="center" label="所属部门" prop="deptName"/>
+      <el-table-column align="center" label="手机号码" prop="phonenumber" width="120"/>
+      <el-table-column align="center" label="阅读时间" prop="readTime" width="160">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.readTime) }}</span>
         </template>
       </el-table-column>
     </el-table>
-    <pagination v-show="total > 0" :total="total" :page.sync="queryParams.pageNum" :limit.sync="queryParams.pageSize"
-                @pagination="getList" style="padding: 6px 0px;"/>
+    <pagination v-show="total > 0" :limit.sync="queryParams.pageSize" :page.sync="queryParams.pageNum" :total="total"
+                style="padding: 6px 0px;" @pagination="getList"/>
   </el-dialog>
 </template>
 

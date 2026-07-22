@@ -1,7 +1,7 @@
 <template>
   <div>
-    <el-popover ref="noticePopover" placement="bottom-end" width="320" trigger="manual" :value="noticeVisible"
-                popper-class="notice-popover">
+    <el-popover ref="noticePopover" :value="noticeVisible" placement="bottom-end" popper-class="notice-popover" trigger="manual"
+                width="320">
       <div class="notice-header">
         <span class="notice-title">通知公告</span>
         <span class="notice-mark-all" @click="markAllRead">全部已读</span>
@@ -9,9 +9,9 @@
       <div v-if="noticeLoading" class="notice-loading"><i class="el-icon-loading"></i> 加载中...</div>
       <div v-else-if="noticeList.length === 0" class="notice-empty"><i class="el-icon-inbox"></i><br>暂无公告</div>
       <div v-else>
-        <div v-for="item in noticeList" :key="item.noticeId" class="notice-item" :class="{ 'is-read': item.isRead }"
+        <div v-for="item in noticeList" :key="item.noticeId" :class="{ 'is-read': item.isRead }" class="notice-item"
              @click="previewNotice(item)">
-          <el-tag size="mini" :type="item.noticeType === '1' ? 'warning' : 'success'" class="notice-tag">
+          <el-tag :type="item.noticeType === '1' ? 'warning' : 'success'" class="notice-tag" size="mini">
             {{ item.noticeType === '1' ? '通知' : '公告' }}
           </el-tag>
           <span class="notice-item-title">{{ item.noticeTitle }}</span>

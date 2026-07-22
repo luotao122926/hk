@@ -1,13 +1,13 @@
-<script setup lang="ts">
-import { nextTick, onMounted, onUnmounted, shallowRef, useTemplateRef } from 'vue'
+<script lang="ts" setup>
+import {nextTick, onMounted, onUnmounted, shallowRef, useTemplateRef} from 'vue'
 
 withDefaults(
-  defineProps<{
-    label?: string
-  }>(),
-  {
-    label: '更多操作'
-  }
+    defineProps<{
+      label?: string
+    }>(),
+    {
+      label: '更多操作'
+    }
 )
 
 defineSlots<{
@@ -83,29 +83,29 @@ onUnmounted(() => {
 <template>
   <span class="system-more-actions">
     <button
-      ref="trigger"
-      type="button"
-      class="system-more-actions__trigger"
-      :aria-label="label"
-      aria-haspopup="menu"
-      :aria-expanded="open"
-      :title="label"
-      @click="toggleMenu"
+        ref="trigger"
+        :aria-expanded="open"
+        :aria-label="label"
+        :title="label"
+        aria-haspopup="menu"
+        class="system-more-actions__trigger"
+        type="button"
+        @click="toggleMenu"
     >
       ···
     </button>
 
     <Teleport to="body">
       <div
-        v-if="open"
-        ref="menu"
-        class="system-more-actions__menu"
-        role="menu"
-        :aria-label="label"
-        :style="menuStyle"
-        @click="handleMenuClick"
+          v-if="open"
+          ref="menu"
+          :aria-label="label"
+          :style="menuStyle"
+          class="system-more-actions__menu"
+          role="menu"
+          @click="handleMenuClick"
       >
-        <slot />
+        <slot/>
       </div>
     </Teleport>
   </span>

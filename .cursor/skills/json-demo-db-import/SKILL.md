@@ -5,7 +5,8 @@ description: Import planning JSON hk-files into the local demo SQLite database b
 
 # JSON Demo DB Import
 
-Use this skill when a user provides a planning-instance JSON hk-file and wants it loaded into `C:\project\demo\data\demo.db`.
+Use this skill when a user provides a planning-instance JSON hk-file and wants it loaded into
+`C:\project\demo\data\demo.db`.
 
 ## Workflow
 
@@ -24,7 +25,8 @@ Use this skill when a user provides a planning-instance JSON hk-file and wants i
 - If a requested source field is absent:
   use a safe default instead of inventing data.
 - Known defaults:
-  `phantom=0`, `extra_capacity=0`, missing numeric cost fields become `0` only where the business rule explicitly says so.
+  `phantom=0`, `extra_capacity=0`, missing numeric cost fields become `0` only where the business rule explicitly says
+  so.
 
 ## Target Tables
 

@@ -2,14 +2,11 @@ package com.hk.common.core.common.factory;
 
 import com.hk.common.core.enums.BaseCodeEnum;
 import jakarta.annotation.PostConstruct;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
 import org.springframework.context.annotation.ClassPathScanningCandidateComponentProvider;
 import org.springframework.core.type.filter.AssignableTypeFilter;
 import org.springframework.stereotype.Component;
+
+import java.util.*;
 
 /**
  * 公共枚举工厂
@@ -40,7 +37,7 @@ public class CommonEnumFactory {
     private void loadEnumCache() {
         enumCache.clear();
         ClassPathScanningCandidateComponentProvider scanner =
-            new ClassPathScanningCandidateComponentProvider(false);
+                new ClassPathScanningCandidateComponentProvider(false);
         scanner.addIncludeFilter(new AssignableTypeFilter(BaseCodeEnum.class));
         scanner.findCandidateComponents(BASE_PACKAGE).forEach(candidate -> {
             try {

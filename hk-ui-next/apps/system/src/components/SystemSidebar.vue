@@ -1,6 +1,6 @@
-<script setup lang="ts">
-import { computed, reactive } from 'vue'
-import { RouterLink, useRoute } from 'vue-router'
+<script lang="ts" setup>
+import {computed, reactive} from 'vue'
+import {RouterLink, useRoute} from 'vue-router'
 
 interface SystemMenuItem {
   title: string
@@ -21,32 +21,32 @@ const menuGroups: SystemMenuGroup[] = [
     title: '系统管理',
     icon: 'HK',
     children: [
-      { title: '用户管理', path: '/users', icon: 'U' },
-      { title: '角色管理', path: '/roles', icon: 'R' },
-      { title: '部门管理', path: '/depts', icon: 'D' },
-      { title: '岗位管理', path: '/posts', icon: 'P' }
+      {title: '用户管理', path: '/users', icon: 'U'},
+      {title: '角色管理', path: '/roles', icon: 'R'},
+      {title: '部门管理', path: '/depts', icon: 'D'},
+      {title: '岗位管理', path: '/posts', icon: 'P'}
     ]
   },
   {
     title: '配置中心',
     icon: 'CF',
     children: [
-      { title: '菜单管理', path: '/menus', icon: 'M' },
-      { title: '页面管理', path: '/pages', icon: 'PG' },
-      { title: '按钮管理', path: '/buttons', icon: 'B' },
-      { title: '列管理', path: '/columns', icon: 'CL' },
-      { title: '系统模块管理', path: '/systems', icon: 'S' },
-      { title: '参数配置', path: '/configs', icon: 'C' },
-      { title: '字典管理', path: '/dicts', icon: 'T' },
-      { title: '通知公告', path: '/notices', icon: 'N' }
+      {title: '菜单管理', path: '/menus', icon: 'M'},
+      {title: '页面管理', path: '/pages', icon: 'PG'},
+      {title: '按钮管理', path: '/buttons', icon: 'B'},
+      {title: '列管理', path: '/columns', icon: 'CL'},
+      {title: '系统模块管理', path: '/systems', icon: 'S'},
+      {title: '参数配置', path: '/configs', icon: 'C'},
+      {title: '字典管理', path: '/dicts', icon: 'T'},
+      {title: '通知公告', path: '/notices', icon: 'N'}
     ]
   },
   {
     title: '日志审计',
     icon: 'LG',
     children: [
-      { title: '操作日志', path: '/operlogs', icon: 'O' },
-      { title: '登录日志', path: '/logininfor', icon: 'L' }
+      {title: '操作日志', path: '/operlogs', icon: 'O'},
+      {title: '登录日志', path: '/logininfor', icon: 'L'}
     ]
   }
 ]
@@ -56,7 +56,7 @@ const activeGroupTitle = computed(() => {
 })
 
 const expandedGroups = reactive<Record<string, boolean>>(
-  Object.fromEntries(menuGroups.map((group) => [group.title, group.title === activeGroupTitle.value]))
+    Object.fromEntries(menuGroups.map((group) => [group.title, group.title === activeGroupTitle.value]))
 )
 
 function isActive(path: string) {
@@ -86,28 +86,28 @@ function toggleGroup(group: SystemMenuGroup) {
       </div>
     </div>
 
-    <nav class="system-sidebar__nav" aria-label="系统菜单">
+    <nav aria-label="系统菜单" class="system-sidebar__nav">
       <section v-for="group in menuGroups" :key="group.title" class="system-menu-group">
         <button
-          type="button"
-          class="system-menu-group__trigger"
-          :class="{ 'system-menu-group__trigger--active': isGroupActive(group) }"
-          :aria-expanded="isExpanded(group)"
-          @click="toggleGroup(group)"
+            :aria-expanded="isExpanded(group)"
+            :class="{ 'system-menu-group__trigger--active': isGroupActive(group) }"
+            class="system-menu-group__trigger"
+            type="button"
+            @click="toggleGroup(group)"
         >
           <span class="system-menu-group__icon">{{ group.icon }}</span>
           <strong>{{ group.title }}</strong>
-          <span class="system-menu-group__chevron" :class="{ 'is-open': isExpanded(group) }">⌄</span>
+          <span :class="{ 'is-open': isExpanded(group) }" class="system-menu-group__chevron">⌄</span>
         </button>
 
         <Transition name="system-submenu">
           <div v-show="isExpanded(group)" class="system-submenu">
             <RouterLink
-              v-for="item in group.children"
-              :key="item.path"
-              class="system-menu-item"
-              :class="{ 'system-menu-item--active': isActive(item.path) }"
-              :to="item.path"
+                v-for="item in group.children"
+                :key="item.path"
+                :class="{ 'system-menu-item--active': isActive(item.path) }"
+                :to="item.path"
+                class="system-menu-item"
             >
               <span class="system-menu-item__icon">{{ item.icon }}</span>
               <span>{{ item.title }}</span>
@@ -127,9 +127,8 @@ function toggleGroup(group: SystemMenuGroup) {
   display: flex;
   flex-direction: column;
   gap: 22px;
-  background:
-    radial-gradient(circle at 18% 8%, rgba(34, 197, 94, 0.16), transparent 34%),
-    linear-gradient(180deg, #07111f 0%, #0b1726 62%, #111827 100%);
+  background: radial-gradient(circle at 18% 8%, rgba(34, 197, 94, 0.16), transparent 34%),
+  linear-gradient(180deg, #07111f 0%, #0b1726 62%, #111827 100%);
   color: #dbeafe;
   box-shadow: 18px 0 45px rgba(15, 23, 42, 0.16);
 }
@@ -238,10 +237,9 @@ function toggleGroup(group: SystemMenuGroup) {
   font-size: 13px;
   font-weight: 700;
   text-decoration: none;
-  transition:
-    background 0.2s ease,
-    color 0.2s ease,
-    transform 0.2s ease;
+  transition: background 0.2s ease,
+  color 0.2s ease,
+  transform 0.2s ease;
 }
 
 .system-menu-item:hover,
@@ -268,9 +266,8 @@ function toggleGroup(group: SystemMenuGroup) {
 
 .system-submenu-enter-active,
 .system-submenu-leave-active {
-  transition:
-    opacity 0.18s ease,
-    transform 0.18s ease;
+  transition: opacity 0.18s ease,
+  transform 0.18s ease;
 }
 
 .system-submenu-enter-from,

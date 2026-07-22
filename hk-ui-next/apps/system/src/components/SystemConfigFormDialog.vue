@@ -1,6 +1,6 @@
-<script setup lang="ts">
-import { reactive, watch } from 'vue'
-import type { ConfigRow } from '@hk/core'
+<script lang="ts" setup>
+import {reactive, watch} from 'vue'
+import type {ConfigRow} from '@hk/core'
 
 const props = defineProps<{
   open: boolean
@@ -24,19 +24,19 @@ const localModel = reactive<ConfigRow>({
 })
 
 watch(
-  () => props.modelValue,
-  (value) => {
-    Object.assign(localModel, {
-      configId: undefined,
-      configName: '',
-      configKey: '',
-      configValue: '',
-      configType: 'N',
-      remark: '',
-      ...value
-    })
-  },
-  { immediate: true, deep: true }
+    () => props.modelValue,
+    (value) => {
+      Object.assign(localModel, {
+        configId: undefined,
+        configName: '',
+        configKey: '',
+        configValue: '',
+        configType: 'N',
+        remark: '',
+        ...value
+      })
+    },
+    {immediate: true, deep: true}
 )
 
 function handleSubmit() {
@@ -60,17 +60,17 @@ function handleSubmit() {
       <div class="dialog-grid">
         <label class="dialog-field">
           <span>参数名称</span>
-          <input v-model="localModel.configName" type="text" placeholder="请输入参数名称" />
+          <input v-model="localModel.configName" placeholder="请输入参数名称" type="text"/>
         </label>
 
         <label class="dialog-field">
           <span>参数键名</span>
-          <input v-model="localModel.configKey" type="text" placeholder="请输入参数键名" />
+          <input v-model="localModel.configKey" placeholder="请输入参数键名" type="text"/>
         </label>
 
         <label class="dialog-field dialog-field--full">
           <span>参数键值</span>
-          <textarea v-model="localModel.configValue" rows="4" placeholder="请输入参数键值" />
+          <textarea v-model="localModel.configValue" placeholder="请输入参数键值" rows="4"/>
         </label>
 
         <label class="dialog-field">
@@ -83,13 +83,13 @@ function handleSubmit() {
 
         <label class="dialog-field dialog-field--full">
           <span>备注</span>
-          <textarea v-model="localModel.remark" rows="3" placeholder="请输入备注" />
+          <textarea v-model="localModel.remark" placeholder="请输入备注" rows="3"/>
         </label>
       </div>
 
       <footer class="dialog-footer">
         <button class="dialog-btn dialog-btn--ghost" type="button" @click="emit('close')">取消</button>
-        <button class="dialog-btn" type="button" :disabled="loading" @click="handleSubmit">
+        <button :disabled="loading" class="dialog-btn" type="button" @click="handleSubmit">
           {{ loading ? '保存中...' : '保存' }}
         </button>
       </footer>

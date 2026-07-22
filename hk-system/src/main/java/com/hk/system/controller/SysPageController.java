@@ -12,41 +12,38 @@ import com.hk.system.domain.SysPage;
 import com.hk.system.service.ISysPageService;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletResponse;
-import java.util.List;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/page")
 public class SysPageController extends BaseController {
-    @Resource private ISysPageService pageService;
-    @Resource private com.hk.system.convert.SysPageConvert pageConvert;
+    @Resource
+    private ISysPageService pageService;
+
+    @Resource
+    private com.hk.system.convert.SysPageConvert pageConvert;
 
     @RequiresPermissions("system:page:list")
     @GetMapping("/list")
     public TableDataInfo list(@ModelAttribute("query") SysPage query) {
         startPage();
         List<SysPage> list = pageService.selectPageList(query);
-        return getDataTable(list, pageConvert.toVo(list));
+        return getDataTable(list, pageConvert.toVoList(list));
     }
 
     @RequiresPermissions("system:page:query")
     @GetMapping("/optionselect")
-    public AjaxResult optionselect() { return success(pageConvert.toVo(pageService.selectPageAll())); }
+    public AjaxResult optionselect() {
+        return success(pageConvert.toVoList(pageService.selectPageAll()));
+    }
 
     @RequiresPermissions("system:page:query")
     @GetMapping("/{pageId}")
     public AjaxResult getInfo(@PathVariable("pageId") Long pageId,
-            @RequestParam(value = "systemId", required = false) Long systemId) {
+                              @RequestParam(value = "systemId", required = false) Long systemId) {
         return success(pageConvert.toVo(pageService.selectPageById(pageId, systemId)));
     }
 

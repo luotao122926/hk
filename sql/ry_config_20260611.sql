@@ -343,7 +343,7 @@ CREATE TABLE `ai_resource_version`
     `gmt_create`            datetime     NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
     `gmt_modified`          datetime     NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '修改时间',
     `type`                  varchar(32)  NOT NULL COMMENT '资源类型',
-    `hk-author`                varchar(128)          DEFAULT NULL COMMENT '作者',
+    `hk-author`             varchar(128)          DEFAULT NULL COMMENT '作者',
     `name`                  varchar(256) NOT NULL COMMENT '资源名称',
     `c_desc`                varchar(2048)         DEFAULT NULL COMMENT '版本描述',
     `status`                varchar(32)  NOT NULL COMMENT '版本状态',

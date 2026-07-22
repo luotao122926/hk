@@ -1,17 +1,5 @@
 package com.hk.system.service.impl;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashSet;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.stream.Collectors;
-
-import jakarta.annotation.Resource;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import com.hk.common.core.constant.UserConstants;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.utils.SpringUtils;
@@ -20,31 +8,17 @@ import com.hk.common.datascope.annotation.DataScope;
 import com.hk.common.security.utils.SecurityUtils;
 import com.hk.system.api.domain.SysRole;
 import com.hk.system.api.domain.SysSystem;
-import com.hk.system.domain.SysBtn;
-import com.hk.system.domain.SysMenu;
-import com.hk.system.domain.SysPage;
-import com.hk.system.domain.SysRoleBtn;
-import com.hk.system.domain.SysRoleDept;
-import com.hk.system.domain.SysRoleMenu;
-import com.hk.system.domain.SysRolePage;
-import com.hk.system.domain.SysRoleSystem;
-import com.hk.system.domain.SysSystemMenu;
-import com.hk.system.domain.SysUserRole;
+import com.hk.system.domain.*;
 import com.hk.system.domain.vo.SysRoleResourceTree;
 import com.hk.system.domain.vo.SysSystemResourceTreeNode;
-import com.hk.system.mapper.SysBtnMapper;
-import com.hk.system.mapper.SysMenuMapper;
-import com.hk.system.mapper.SysPageMapper;
-import com.hk.system.mapper.SysRoleBtnMapper;
-import com.hk.system.mapper.SysRoleDeptMapper;
-import com.hk.system.mapper.SysRoleMapper;
-import com.hk.system.mapper.SysRoleMenuMapper;
-import com.hk.system.mapper.SysRolePageMapper;
-import com.hk.system.mapper.SysRoleSystemMapper;
-import com.hk.system.mapper.SysSystemMapper;
-import com.hk.system.mapper.SysSystemMenuMapper;
-import com.hk.system.mapper.SysUserRoleMapper;
+import com.hk.system.mapper.*;
 import com.hk.system.service.ISysRoleService;
+import jakarta.annotation.Resource;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * 角色业务层处理
@@ -375,7 +349,7 @@ public class SysRoleServiceImpl implements ISysRoleService {
     }
 
     private void attachPages(SysSystemResourceTreeNode menuNode, List<SysPage> pages,
-            Map<Long, List<SysBtn>> buttonsByPage) {
+                             Map<Long, List<SysBtn>> buttonsByPage) {
         Map<Long, SysSystemResourceTreeNode> pageNodes = new LinkedHashMap<>();
         for (SysPage page : pages) {
             SysSystemResourceTreeNode pageNode = resourceNode("page", page.getPageId(), page.getPageName(), "PAGE");

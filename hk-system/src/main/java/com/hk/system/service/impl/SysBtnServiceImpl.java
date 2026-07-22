@@ -4,19 +4,35 @@ import com.hk.system.domain.SysBtn;
 import com.hk.system.mapper.SysBtnMapper;
 import com.hk.system.service.ISysBtnService;
 import jakarta.annotation.Resource;
-import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+
 @Service
 public class SysBtnServiceImpl implements ISysBtnService {
-    @Resource private SysBtnMapper btnMapper;
+    @Resource
+    private SysBtnMapper btnMapper;
 
-    public List<SysBtn> selectBtnList(SysBtn query) { return btnMapper.selectBtnList(query); }
-    public List<SysBtn> selectBtnAll() { return btnMapper.selectBtnAll(); }
-    public SysBtn selectBtnById(Long btnId) { return btnMapper.selectBtnById(btnId); }
-    public int insertBtn(SysBtn btn) { return btnMapper.insertBtn(btn); }
-    public int updateBtn(SysBtn btn) { return btnMapper.updateBtn(btn); }
+    public List<SysBtn> selectBtnList(SysBtn query) {
+        return btnMapper.selectBtnList(query);
+    }
+
+    public List<SysBtn> selectBtnAll() {
+        return btnMapper.selectBtnAll();
+    }
+
+    public SysBtn selectBtnById(Long btnId) {
+        return btnMapper.selectBtnById(btnId);
+    }
+
+    public int insertBtn(SysBtn btn) {
+        return btnMapper.insertBtn(btn);
+    }
+
+    public int updateBtn(SysBtn btn) {
+        return btnMapper.updateBtn(btn);
+    }
 
     @Transactional(rollbackFor = Exception.class)
     public int batchInsert(List<SysBtn> list) {

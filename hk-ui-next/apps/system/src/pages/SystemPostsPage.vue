@@ -1,12 +1,12 @@
-<script setup lang="ts">
-import { onMounted } from 'vue'
-import { AppShell } from '@hk/ui'
-import { showNotice } from '@hk/core'
-import { getService, runtimeEnv } from '@hk/config'
+<script lang="ts" setup>
+import {onMounted} from 'vue'
+import {AppShell} from '@hk/ui'
+import {showNotice} from '@hk/core'
+import {getService, runtimeEnv} from '@hk/config'
 import SystemMoreActions from '../components/SystemMoreActions.vue'
 import SystemPagination from '../components/SystemPagination.vue'
 import SystemPostFormDialog from '../components/SystemPostFormDialog.vue'
-import { useSystemPosts } from '../composables/useSystemPosts'
+import {useSystemPosts} from '../composables/useSystemPosts'
 
 const service = getService('system')
 const {
@@ -56,21 +56,21 @@ onMounted(fetchPosts)
 
 <template>
   <AppShell
-    :title="`${service.title} / 岗位管理`"
-    description="岗位管理已经迁入新的 system 子应用，当前支持岗位查询、新增、编辑和删除。"
-    :accent="service.accent"
-    :env-label="runtimeEnv.appEnv"
+      :accent="service.accent"
+      :env-label="runtimeEnv.appEnv"
+      :title="`${service.title} / 岗位管理`"
+      description="岗位管理已经迁入新的 system 子应用，当前支持岗位查询、新增、编辑和删除。"
   >
     <div class="post-page">
       <section class="hk-panel">
         <div class="post-toolbar">
           <label class="post-field">
             <span>岗位编码</span>
-            <input v-model="query.postCode" type="text" placeholder="请输入岗位编码" @keyup.enter="handleSearch" />
+            <input v-model="query.postCode" placeholder="请输入岗位编码" type="text" @keyup.enter="handleSearch"/>
           </label>
           <label class="post-field">
             <span>岗位名称</span>
-            <input v-model="query.postName" type="text" placeholder="请输入岗位名称" @keyup.enter="handleSearch" />
+            <input v-model="query.postName" placeholder="请输入岗位名称" type="text" @keyup.enter="handleSearch"/>
           </label>
           <label class="post-field">
             <span>状态</span>
@@ -81,7 +81,10 @@ onMounted(fetchPosts)
             </select>
           </label>
           <div class="post-actions">
-            <button class="post-btn" :disabled="loading" @click="handleSearch">{{ loading ? '查询中...' : '查询' }}</button>
+            <button :disabled="loading" class="post-btn" @click="handleSearch">{{
+                loading ? '查询中...' : '查询'
+              }}
+            </button>
             <button class="post-btn post-btn--create" @click="openCreateForm">新增岗位</button>
             <SystemMoreActions>
               <button class="post-btn post-btn--plain" @click="handleReset">重置</button>
@@ -104,82 +107,206 @@ onMounted(fetchPosts)
         <div v-if="hasRows" class="post-table-wrap">
           <table class="post-table">
             <thead>
-              <tr>
-                <th>岗位编号</th>
-                <th>岗位编码</th>
-                <th>岗位名称</th>
-                <th>岗位顺序</th>
-                <th>状态</th>
-                <th>创建时间</th>
-                <th>操作</th>
-              </tr>
+            <tr>
+              <th>岗位编号</th>
+              <th>岗位编码</th>
+              <th>岗位名称</th>
+              <th>岗位顺序</th>
+              <th>状态</th>
+              <th>创建时间</th>
+              <th>操作</th>
+            </tr>
             </thead>
             <tbody>
-              <tr v-for="row in rows" :key="row.postId">
-                <td>{{ row.postId }}</td>
-                <td>{{ row.postCode }}</td>
-                <td>{{ row.postName }}</td>
-                <td>{{ row.postSort ?? 0 }}</td>
-                <td>
-                  <span class="post-status" :class="row.status === '0' ? 'is-active' : 'is-inactive'">
+            <tr v-for="row in rows" :key="row.postId">
+              <td>{{ row.postId }}</td>
+              <td>{{ row.postCode }}</td>
+              <td>{{ row.postName }}</td>
+              <td>{{ row.postSort ?? 0 }}</td>
+              <td>
+                  <span :class="row.status === '0' ? 'is-active' : 'is-inactive'" class="post-status">
                     {{ row.status === '0' ? '启用' : '停用' }}
                   </span>
-                </td>
-                <td>{{ row.createTime || '-' }}</td>
-                <td>
-                  <div class="post-row-actions">
-                    <button class="post-link" @click="openEditForm(row.postId || '')">编辑</button>
-                    <button class="post-link post-link--danger" @click="handleDelete(row.postId || '')">删除</button>
-                  </div>
-                </td>
-              </tr>
+              </td>
+              <td>{{ row.createTime || '-' }}</td>
+              <td>
+                <div class="post-row-actions">
+                  <button class="post-link" @click="openEditForm(row.postId || '')">编辑</button>
+                  <button class="post-link post-link--danger" @click="handleDelete(row.postId || '')">删除</button>
+                </div>
+              </td>
+            </tr>
             </tbody>
           </table>
         </div>
 
         <div v-else-if="!loading" class="post-empty">暂无岗位数据</div>
         <SystemPagination
-          v-model:page-num="query.pageNum"
-          v-model:page-size="query.pageSize"
-          :total="total"
-          @change="fetchPosts"
+            v-model:page-num="query.pageNum"
+            v-model:page-size="query.pageSize"
+            :total="total"
+            @change="fetchPosts"
         />
       </section>
     </div>
 
     <SystemPostFormDialog
-      :open="formOpen"
-      :loading="saving"
-      :title="formTitle"
-      :model-value="formModel"
-      @close="closeForm"
-      @submit="submitForm"
+        :loading="saving"
+        :model-value="formModel"
+        :open="formOpen"
+        :title="formTitle"
+        @close="closeForm"
+        @submit="submitForm"
     />
   </AppShell>
 </template>
 
 <style scoped>
-.post-page { display: grid; gap: 20px; }
-.post-toolbar { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; }
-.post-field { display: grid; gap: 8px; }
-.post-field span { font-size: 13px; font-weight: 700; color: #334155; }
-.post-field input, .post-field select { width: 100%; border: 1px solid rgba(148, 163, 184, 0.35); border-radius: 14px; padding: 12px 14px; font-size: 14px; background: white; }
-.post-actions { display: flex; align-items: end; gap: 12px; flex-wrap: wrap; }
-.post-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px; border: none; border-radius: 14px; background: #16a34a; color: white; font-weight: 700; cursor: pointer; text-decoration: none; }
-.post-btn--plain { background: #e2e8f0; color: #0f172a; }
-.post-btn--create { background: #2563eb; }
-.post-btn:disabled { opacity: 0.65; cursor: not-allowed; }
-.post-summary { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
-.post-error { margin: 0 0 16px; border-radius: 14px; background: #fef2f2; color: #b91c1c; padding: 12px 14px; }
-.post-table-wrap { overflow: visible; }
-.post-table { width: 100%; border-collapse: collapse; }
-.post-table th, .post-table td { padding: 14px 12px; border-bottom: 1px solid rgba(148, 163, 184, 0.2); text-align: left; font-size: 14px; }
-.post-table th { color: #475569; font-weight: 700; }
-.post-status { display: inline-flex; align-items: center; border-radius: 999px; padding: 6px 10px; font-size: 12px; font-weight: 700; }
-.post-status.is-active { background: #dcfce7; color: #166534; }
-.post-status.is-inactive { background: #fee2e2; color: #991b1b; }
-.post-row-actions { display: flex; gap: 8px; flex-wrap: nowrap; }
-.post-link { border: none; background: transparent; color: #0f766e; font-weight: 700; cursor: pointer; padding: 0; }
-.post-link--danger { color: #dc2626; }
-.post-empty { padding: 32px 0 12px; color: #64748b; text-align: center; }
+.post-page {
+  display: grid;
+  gap: 20px;
+}
+
+.post-toolbar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px;
+}
+
+.post-field {
+  display: grid;
+  gap: 8px;
+}
+
+.post-field span {
+  font-size: 13px;
+  font-weight: 700;
+  color: #334155;
+}
+
+.post-field input, .post-field select {
+  width: 100%;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  border-radius: 14px;
+  padding: 12px 14px;
+  font-size: 14px;
+  background: white;
+}
+
+.post-actions {
+  display: flex;
+  align-items: end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.post-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border: none;
+  border-radius: 14px;
+  background: #16a34a;
+  color: white;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.post-btn--plain {
+  background: #e2e8f0;
+  color: #0f172a;
+}
+
+.post-btn--create {
+  background: #2563eb;
+}
+
+.post-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.post-summary {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.post-error {
+  margin: 0 0 16px;
+  border-radius: 14px;
+  background: #fef2f2;
+  color: #b91c1c;
+  padding: 12px 14px;
+}
+
+.post-table-wrap {
+  overflow: visible;
+}
+
+.post-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.post-table th, .post-table td {
+  padding: 14px 12px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+  text-align: left;
+  font-size: 14px;
+}
+
+.post-table th {
+  color: #475569;
+  font-weight: 700;
+}
+
+.post-status {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.post-status.is-active {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.post-status.is-inactive {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.post-row-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: nowrap;
+}
+
+.post-link {
+  border: none;
+  background: transparent;
+  color: #0f766e;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0;
+}
+
+.post-link--danger {
+  color: #dc2626;
+}
+
+.post-empty {
+  padding: 32px 0 12px;
+  color: #64748b;
+  text-align: center;
+}
 </style>

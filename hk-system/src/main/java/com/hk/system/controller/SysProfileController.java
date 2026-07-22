@@ -1,17 +1,5 @@
 package com.hk.system.controller;
 
-import java.util.Arrays;
-import java.util.Map;
-
-import jakarta.annotation.Resource;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.multipart.MultipartFile;
 import com.hk.common.core.domain.R;
 import com.hk.common.core.utils.DateUtils;
 import com.hk.common.core.utils.StringUtils;
@@ -24,11 +12,17 @@ import com.hk.common.log.enums.BusinessType;
 import com.hk.common.security.service.TokenService;
 import com.hk.common.security.utils.SecurityUtils;
 import com.hk.system.api.RemoteFileService;
-import com.hk.system.api.domain.vo.SysFileVO;
-import com.hk.system.api.domain.SysUser;
 import com.hk.system.api.convert.SysUserConvert;
+import com.hk.system.api.domain.SysUser;
+import com.hk.system.api.domain.vo.SysFileVO;
 import com.hk.system.api.model.LoginUser;
 import com.hk.system.service.ISysUserService;
+import jakarta.annotation.Resource;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.util.Arrays;
+import java.util.Map;
 
 /**
  * 个人信息业务处理
@@ -40,6 +34,7 @@ import com.hk.system.service.ISysUserService;
 public class SysProfileController extends BaseController {
     @Resource
     private ISysUserService userService;
+
     @Resource
     private SysUserConvert userConvert;
 

@@ -1,17 +1,17 @@
 package com.hk.common.security.aspect;
 
-import java.lang.reflect.Method;
-
+import com.hk.common.security.annotation.RequiresLogin;
+import com.hk.common.security.annotation.RequiresPermissions;
+import com.hk.common.security.annotation.RequiresRoles;
+import com.hk.common.security.auth.AuthUtil;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;
 import org.aspectj.lang.annotation.Pointcut;
 import org.aspectj.lang.reflect.MethodSignature;
 import org.springframework.stereotype.Component;
-import com.hk.common.security.annotation.RequiresLogin;
-import com.hk.common.security.annotation.RequiresPermissions;
-import com.hk.common.security.annotation.RequiresRoles;
-import com.hk.common.security.auth.AuthUtil;
+
+import java.lang.reflect.Method;
 
 /**
  * 基于 Spring Aop 的注解鉴权
@@ -22,17 +22,17 @@ import com.hk.common.security.auth.AuthUtil;
 @Component
 public class PreAuthorizeAspect {
     /**
-     * 构建
-     */
-    public PreAuthorizeAspect() {
-    }
-
-    /**
      * 定义AOP签名 (切入所有使用鉴权注解的方法)
      */
     public static final String POINTCUT_SIGN = " @annotation(com.hk.common.security.annotation.RequiresLogin) || "
             + "@annotation(com.hk.common.security.annotation.RequiresPermissions) || "
             + "@annotation(com.hk.common.security.annotation.RequiresRoles)";
+
+    /**
+     * 构建
+     */
+    public PreAuthorizeAspect() {
+    }
 
     /**
      * 声明AOP签名

@@ -8,7 +8,8 @@ tags: [vue3, transition-group, animation, lists, keys]
 
 # TransitionGroup Component Best Practices
 
-**Impact: MEDIUM** - `<TransitionGroup>` animates lists of items entering, leaving, and moving. Use it for `v-for` lists or dynamic collections where individual items change over time.
+**Impact: MEDIUM** - `<TransitionGroup>` animates lists of items entering, leaving, and moving. Use it for `v-for` lists
+or dynamic collections where individual items change over time.
 
 ## Task List
 
@@ -23,6 +24,7 @@ tags: [vue3, transition-group, animation, lists, keys]
 `<TransitionGroup>` is designed for list items. Use `tag` to control the wrapper element when needed.
 
 **BAD:**
+
 ```vue
 <template>
   <TransitionGroup name="fade">
@@ -33,6 +35,7 @@ tags: [vue3, transition-group, animation, lists, keys]
 ```
 
 **GOOD:**
+
 ```vue
 <template>
   <TransitionGroup name="list" tag="ul">
@@ -48,6 +51,7 @@ tags: [vue3, transition-group, animation, lists, keys]
 Keys are required. Without stable keys, Vue cannot track item positions and animations break.
 
 **BAD:**
+
 ```vue
 <template>
   <TransitionGroup name="list" tag="ul">
@@ -59,6 +63,7 @@ Keys are required. Without stable keys, Vue cannot track item positions and anim
 ```
 
 **GOOD:**
+
 ```vue
 <template>
   <TransitionGroup name="list" tag="ul">
@@ -74,6 +79,7 @@ Keys are required. Without stable keys, Vue cannot track item positions and anim
 `mode` is only for `<Transition>` because it swaps a single element. Use `<Transition>` if you need in/out sequencing.
 
 **BAD:**
+
 ```vue
 <template>
   <TransitionGroup name="list" tag="div" mode="out-in">
@@ -83,6 +89,7 @@ Keys are required. Without stable keys, Vue cannot track item positions and anim
 ```
 
 **GOOD:**
+
 ```vue
 <template>
   <Transition name="fade" mode="out-in">

@@ -1,5 +1,5 @@
 <template>
-  <el-dialog title="操作日志详细" :visible.sync="visible" width="780px" append-to-body
+  <el-dialog :visible.sync="visible" append-to-body title="操作日志详细" width="780px"
              @close="$emit('update:visible', false)">
     <div class="detail-wrap">
       <!-- 基本信息 -->
@@ -25,8 +25,8 @@
           <el-col :span="12">
             <div class="detail-item">
               <span class="detail-label">执行状态</span>
-              <el-tag v-if="form.status === 0" type="success" size="small"><i class="el-icon-check"></i> 正常</el-tag>
-              <el-tag v-else type="danger" size="small"><i class="el-icon-close"></i> 异常</el-tag>
+              <el-tag v-if="form.status === 0" size="small" type="success"><i class="el-icon-check"></i> 正常</el-tag>
+              <el-tag v-else size="small" type="danger"><i class="el-icon-close"></i> 异常</el-tag>
             </div>
           </el-col>
         </el-row>
@@ -40,7 +40,7 @@
             <div class="detail-item"><span class="detail-label">操作人员</span><span
               class="detail-value">{{ form.operName }}</span></div>
           </el-col>
-          <el-col :span="12" v-if="form.deptName">
+          <el-col v-if="form.deptName" :span="12">
             <div class="detail-item"><span class="detail-label">所属部门</span><span
               class="detail-value">{{ form.deptName }}</span></div>
           </el-col>
@@ -91,7 +91,7 @@
         <div class="code-body">
           <div class="code-wrap">
             <div class="code-action">
-              <el-button size="mini" icon="el-icon-copy-document" @click="copyText(form.operParam)">复制</el-button>
+              <el-button icon="el-icon-copy-document" size="mini" @click="copyText(form.operParam)">复制</el-button>
             </div>
             <pre class="code-pre">{{ formatJson(form.operParam) }}</pre>
           </div>
@@ -104,7 +104,7 @@
         <div class="code-body">
           <div class="code-wrap">
             <div class="code-action">
-              <el-button size="mini" icon="el-icon-copy-document" @click="copyText(form.jsonResult)">复制</el-button>
+              <el-button icon="el-icon-copy-document" size="mini" @click="copyText(form.jsonResult)">复制</el-button>
             </div>
             <pre class="code-pre">{{ formatJson(form.jsonResult) }}</pre>
           </div>
@@ -112,7 +112,7 @@
       </div>
 
       <!-- 异常信息 -->
-      <div class="detail-card" v-if="form.status !== 0">
+      <div v-if="form.status !== 0" class="detail-card">
         <div class="detail-card-title error-title"><i class="el-icon-warning"></i> 异常信息</div>
         <div class="error-body">
           <div class="error-msg">{{ form.errorMsg }}</div>

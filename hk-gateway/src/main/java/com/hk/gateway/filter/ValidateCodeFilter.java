@@ -1,9 +1,11 @@
 package com.hk.gateway.filter;
 
-import java.nio.CharBuffer;
-import java.nio.charset.StandardCharsets;
-import java.util.concurrent.atomic.AtomicReference;
-
+import com.alibaba.fastjson2.JSON;
+import com.alibaba.fastjson2.JSONObject;
+import com.hk.common.core.utils.ServletUtils;
+import com.hk.common.core.utils.StringUtils;
+import com.hk.gateway.config.properties.CaptchaProperties;
+import com.hk.gateway.service.ValidateCodeService;
 import jakarta.annotation.Resource;
 import org.springframework.cloud.gateway.filter.GatewayFilter;
 import org.springframework.cloud.gateway.filter.factory.AbstractGatewayFilterFactory;
@@ -11,13 +13,11 @@ import org.springframework.core.io.buffer.DataBuffer;
 import org.springframework.core.io.buffer.DataBufferUtils;
 import org.springframework.http.server.reactive.ServerHttpRequest;
 import org.springframework.stereotype.Component;
-import com.alibaba.fastjson2.JSON;
-import com.alibaba.fastjson2.JSONObject;
-import com.hk.common.core.utils.ServletUtils;
-import com.hk.common.core.utils.StringUtils;
-import com.hk.gateway.config.properties.CaptchaProperties;
-import com.hk.gateway.service.ValidateCodeService;
 import reactor.core.publisher.Flux;
+
+import java.nio.CharBuffer;
+import java.nio.charset.StandardCharsets;
+import java.util.concurrent.atomic.AtomicReference;
 
 /**
  * 验证码过滤器
@@ -27,16 +27,14 @@ import reactor.core.publisher.Flux;
 @Component
 public class ValidateCodeFilter extends AbstractGatewayFilterFactory<Object> {
     private final static String[] VALIDATE_URL = new String[]{"/hk-auth/login", "/hk-auth/register"};
+    private static final String CODE = "code";
+    private static final String UUID = "uuid";
 
     @Resource
     private ValidateCodeService validateCodeService;
 
     @Resource
     private CaptchaProperties captchaProperties;
-
-    private static final String CODE = "code";
-
-    private static final String UUID = "uuid";
 
     @Override
     public GatewayFilter apply(Object config) {

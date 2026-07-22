@@ -1,15 +1,15 @@
 package com.hk.auth.service;
 
-import java.util.concurrent.TimeUnit;
-
-import jakarta.annotation.Resource;
-import org.springframework.stereotype.Component;
 import com.hk.common.core.constant.CacheConstants;
 import com.hk.common.core.constant.Constants;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.redis.service.RedisService;
 import com.hk.common.security.utils.SecurityUtils;
 import com.hk.system.api.domain.SysUser;
+import jakarta.annotation.Resource;
+import org.springframework.stereotype.Component;
+
+import java.util.concurrent.TimeUnit;
 
 /**
  * 登录密码方法
@@ -19,12 +19,11 @@ import com.hk.system.api.domain.SysUser;
 @Component
 public class SysPasswordService {
 
+    private final int maxRetryCount = CacheConstants.PASSWORD_MAX_RETRY_COUNT;
+    private final Long lockTime = CacheConstants.PASSWORD_LOCK_TIME;
+
     @Resource
     private RedisService redisService;
-
-    private final int maxRetryCount = CacheConstants.PASSWORD_MAX_RETRY_COUNT;
-
-    private final Long lockTime = CacheConstants.PASSWORD_LOCK_TIME;
 
     @Resource
     private SysRecordLogService recordLogService;

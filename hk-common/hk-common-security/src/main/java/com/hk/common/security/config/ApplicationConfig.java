@@ -2,10 +2,9 @@ package com.hk.common.security.config;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.json.JsonMapper;
+import org.springframework.context.annotation.Bean;
 
 import java.util.TimeZone;
-
-import org.springframework.context.annotation.Bean;
 
 /**
  * 系统配置

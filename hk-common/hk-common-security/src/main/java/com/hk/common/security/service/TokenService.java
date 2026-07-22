@@ -1,14 +1,5 @@
 package com.hk.common.security.service;
 
-import java.util.HashMap;
-import java.util.Map;
-import java.util.concurrent.TimeUnit;
-
-import jakarta.servlet.http.HttpServletRequest;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import jakarta.annotation.Resource;
-import org.springframework.stereotype.Component;
 import com.hk.common.core.constant.CacheConstants;
 import com.hk.common.core.constant.SecurityConstants;
 import com.hk.common.core.utils.JwtUtils;
@@ -19,6 +10,15 @@ import com.hk.common.core.utils.uuid.IdUtils;
 import com.hk.common.redis.service.RedisService;
 import com.hk.common.security.utils.SecurityUtils;
 import com.hk.system.api.model.LoginUser;
+import jakarta.annotation.Resource;
+import jakarta.servlet.http.HttpServletRequest;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Component;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.concurrent.TimeUnit;
 
 /**
  * token验证处理
@@ -27,20 +27,17 @@ import com.hk.system.api.model.LoginUser;
  */
 @Component
 public class TokenService {
-    private static final Logger log = LoggerFactory.getLogger(TokenService.class);
-
-    @Resource
-    private RedisService redisService;
-
     protected static final long MILLIS_SECOND = 1000;
-
     protected static final long MILLIS_MINUTE = 60 * MILLIS_SECOND;
+    private final static Long TOKEN_REFRESH_THRESHOLD_MINUTES = CacheConstants.REFRESH_TIME * MILLIS_MINUTE;
 
+    private static final Logger log = LoggerFactory.getLogger(TokenService.class);
     private final static long TOKEN_EXPIRE_TIME = CacheConstants.EXPIRATION;
 
     private final static String ACCESS_TOKEN = CacheConstants.LOGIN_TOKEN_KEY;
 
-    private final static Long TOKEN_REFRESH_THRESHOLD_MINUTES = CacheConstants.REFRESH_TIME * MILLIS_MINUTE;
+    @Resource
+    private RedisService redisService;
 
     /**
      * 创建令牌
@@ -78,6 +75,15 @@ public class TokenService {
     }
 
     /**
+     * 设置用户身份信息
+     */
+    public void setLoginUser(LoginUser loginUser) {
+        if (StringUtils.isNotNull(loginUser) && StringUtils.isNotEmpty(loginUser.getToken())) {
+            refreshToken(loginUser);
+        }
+    }
+
+    /**
      * 获取用户身份信息
      *
      * @return 用户信息
@@ -105,15 +111,6 @@ public class TokenService {
             log.error("获取用户信息异常'{}'", e.getMessage());
         }
         return user;
-    }
-
-    /**
-     * 设置用户身份信息
-     */
-    public void setLoginUser(LoginUser loginUser) {
-        if (StringUtils.isNotNull(loginUser) && StringUtils.isNotEmpty(loginUser.getToken())) {
-            refreshToken(loginUser);
-        }
     }
 
     /**

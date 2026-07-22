@@ -8,7 +8,9 @@ tags: [vue3, animation, css, class-binding, state]
 
 # Use Class-based Animations for Non-Enter/Leave Effects
 
-**Impact: LOW** - For animations on elements that are not entering or leaving the DOM, use CSS class-based animations triggered by Vue's reactive state. This is simpler than `<Transition>` and more appropriate for feedback animations like shake, pulse, or highlight effects.
+**Impact: LOW** - For animations on elements that are not entering or leaving the DOM, use CSS class-based animations
+triggered by Vue's reactive state. This is simpler than `<Transition>` and more appropriate for feedback animations like
+shake, pulse, or highlight effects.
 
 ## Task List
 
@@ -18,12 +20,14 @@ tags: [vue3, animation, css, class-binding, state]
 - Consider using `setTimeout` to auto-remove animation classes
 
 **When to Use Class-based Animations:**
+
 - User feedback (shake on error, pulse on success)
 - Attention-grabbing effects (highlight changes)
 - Hover/focus states that need more than CSS transitions
 - Any animation where the element stays mounted
 
 **When to Use Transition Component:**
+
 - Elements entering/leaving the DOM (v-if/v-show)
 - Route transitions
 - List item additions/removals

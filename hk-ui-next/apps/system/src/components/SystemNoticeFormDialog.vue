@@ -1,6 +1,6 @@
-<script setup lang="ts">
-import { reactive, watch } from 'vue'
-import type { NoticeRow } from '@hk/core'
+<script lang="ts" setup>
+import {reactive, watch} from 'vue'
+import type {NoticeRow} from '@hk/core'
 
 const props = defineProps<{
   open: boolean
@@ -23,18 +23,18 @@ const localModel = reactive<NoticeRow>({
 })
 
 watch(
-  () => props.modelValue,
-  (value) => {
-    Object.assign(localModel, {
-      noticeId: undefined,
-      noticeTitle: '',
-      noticeType: '1',
-      noticeContent: '',
-      status: '0',
-      ...value
-    })
-  },
-  { immediate: true, deep: true }
+    () => props.modelValue,
+    (value) => {
+      Object.assign(localModel, {
+        noticeId: undefined,
+        noticeTitle: '',
+        noticeType: '1',
+        noticeContent: '',
+        status: '0',
+        ...value
+      })
+    },
+    {immediate: true, deep: true}
 )
 
 function handleSubmit() {
@@ -58,7 +58,7 @@ function handleSubmit() {
       <div class="dialog-grid">
         <label class="dialog-field">
           <span>公告标题</span>
-          <input v-model="localModel.noticeTitle" type="text" placeholder="请输入公告标题" />
+          <input v-model="localModel.noticeTitle" placeholder="请输入公告标题" type="text"/>
         </label>
 
         <label class="dialog-field">
@@ -79,13 +79,13 @@ function handleSubmit() {
 
         <label class="dialog-field dialog-field--full">
           <span>公告内容</span>
-          <textarea v-model="localModel.noticeContent" rows="8" placeholder="请输入公告内容" />
+          <textarea v-model="localModel.noticeContent" placeholder="请输入公告内容" rows="8"/>
         </label>
       </div>
 
       <footer class="dialog-footer">
         <button class="dialog-btn dialog-btn--ghost" type="button" @click="emit('close')">取消</button>
-        <button class="dialog-btn" type="button" :disabled="loading" @click="handleSubmit">
+        <button :disabled="loading" class="dialog-btn" type="button" @click="handleSubmit">
           {{ loading ? '保存中...' : '保存' }}
         </button>
       </footer>

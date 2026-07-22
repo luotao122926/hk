@@ -4,7 +4,9 @@ import com.hk.common.core.web.domain.BaseVO;
 import lombok.Getter;
 import lombok.Setter;
 
-/** Response view for a system. */
+/**
+ * Response view for a system.
+ */
 @Getter
 @Setter
 public class SysSystemVO extends BaseVO {

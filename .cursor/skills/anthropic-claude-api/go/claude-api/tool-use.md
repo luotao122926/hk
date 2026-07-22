@@ -1,6 +1,7 @@
 # Tool Use — Go
 
-For conceptual overview (tool definitions, tool choice, tips), see [shared/tool-use-concepts.md](../../shared/tool-use-concepts.md).
+For conceptual overview (tool definitions, tool choice, tips),
+see [shared/tool-use-concepts.md](../../shared/tool-use-concepts.md).
 
 ## Tool Use
 
@@ -81,7 +82,9 @@ for _, block := range message.Content {
 
 ### Manual Loop
 
-For fine-grained control over the agentic loop, define tools with `ToolParam`, check `StopReason`, execute tools yourself, and feed `tool_result` blocks back. This is the pattern when you need to intercept, validate, or log tool calls.
+For fine-grained control over the agentic loop, define tools with `ToolParam`, check `StopReason`, execute tools
+yourself, and feed `tool_result` blocks back. This is the pattern when you need to intercept, validate, or log tool
+calls.
 
 Derived from `anthropic-sdk-go/examples/tools/main.go`.
 
@@ -171,21 +174,24 @@ func main() {
 
 **Key API surface:**
 
-| Symbol | Purpose |
-|---|---|
-| `resp.ToParam()` | Convert `Message` response → `MessageParam` for history |
-| `block.AsAny().(type)` | Type-switch on `ContentBlockUnion` variants |
-| `variant.JSON.Input.Raw()` | Raw JSON string of tool input (for `json.Unmarshal`) |
-| `anthropic.NewToolResultBlock(id, content, isError)` | Build `tool_result` block |
-| `anthropic.NewUserMessage(blocks...)` | Wrap tool results as a user turn |
-| `anthropic.StopReasonToolUse` | `StopReason` constant to check loop termination |
-| `anthropic.ToolUnionParam{OfTool: &t}` | Wrap `ToolParam` in the union for `Tools:` |
+| Symbol                                               | Purpose                                                 |
+|------------------------------------------------------|---------------------------------------------------------|
+| `resp.ToParam()`                                     | Convert `Message` response → `MessageParam` for history |
+| `block.AsAny().(type)`                               | Type-switch on `ContentBlockUnion` variants             |
+| `variant.JSON.Input.Raw()`                           | Raw JSON string of tool input (for `json.Unmarshal`)    |
+| `anthropic.NewToolResultBlock(id, content, isError)` | Build `tool_result` block                               |
+| `anthropic.NewUserMessage(blocks...)`                | Wrap tool results as a user turn                        |
+| `anthropic.StopReasonToolUse`                        | `StopReason` constant to check loop termination         |
+| `anthropic.ToolUnionParam{OfTool: &t}`               | Wrap `ToolParam` in the union for `Tools:`              |
 
 ---
 
 ## Anthropic-Defined Tools
 
-Version-suffixed struct names with `Param` suffix. `Name`/`Type` are `constant.*` types — zero value marshals correctly, so `{}` works. Wrap in `ToolUnionParam` with the matching `Of*` field. Web search and code execution are server-executed; bash and text editor are client-executed (you handle the `tool_use` locally — see `shared/tool-use-concepts.md`).
+Version-suffixed struct names with `Param` suffix. `Name`/`Type` are `constant.*` types — zero value marshals correctly,
+so `{}` works. Wrap in `ToolUnionParam` with the matching `Of*` field. Web search and code execution are
+server-executed; bash and text editor are client-executed (you handle the `tool_use` locally — see
+`shared/tool-use-concepts.md`).
 
 ```go
 Tools: []anthropic.ToolUnionParam{
@@ -196,11 +202,14 @@ Tools: []anthropic.ToolUnionParam{
 },
 ```
 
-Also available: `WebFetchTool20260209Param`, `ToolSearchToolBm25_20251119Param`, `ToolSearchToolRegex20251119Param`. For the advisor and memory tools, use `BetaAdvisorTool20260301Param` / `BetaMemoryTool20250818Param` in the beta namespace on `client.Beta.Messages.New`.
+Also available: `WebFetchTool20260209Param`, `ToolSearchToolBm25_20251119Param`, `ToolSearchToolRegex20251119Param`. For
+the advisor and memory tools, use `BetaAdvisorTool20260301Param` / `BetaMemoryTool20250818Param` in the beta namespace
+on `client.Beta.Messages.New`.
 
 ### Advisor tool (beta)
 
-Server-side — no tool_result round-trip. The advisor model must be ≥ the executor (top-level) model; invalid pairs return 400.
+Server-side — no tool_result round-trip. The advisor model must be ≥ the executor (top-level) model; invalid pairs
+return 400.
 
 ```go
 response, err := client.Beta.Messages.New(ctx, anthropic.BetaMessageNewParams{

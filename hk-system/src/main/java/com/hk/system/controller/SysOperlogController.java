@@ -1,16 +1,5 @@
 package com.hk.system.controller;
 
-import java.util.List;
-
-import jakarta.servlet.http.HttpServletResponse;
-import jakarta.annotation.Resource;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
 import com.hk.common.core.utils.poi.ExcelUtil;
 import com.hk.common.core.web.controller.BaseController;
 import com.hk.common.core.web.domain.AjaxResult;
@@ -21,6 +10,11 @@ import com.hk.common.security.annotation.InnerAuth;
 import com.hk.common.security.annotation.RequiresPermissions;
 import com.hk.system.api.domain.SysOperLog;
 import com.hk.system.service.ISysOperLogService;
+import jakarta.annotation.Resource;
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 /**
  * 操作日志记录
@@ -30,8 +24,10 @@ import com.hk.system.service.ISysOperLogService;
 @RestController
 @RequestMapping("/operlog")
 public class SysOperlogController extends BaseController {
+
     @Resource
     private ISysOperLogService operLogService;
+
     @Resource
     private com.hk.system.api.convert.SysOperLogConvert operLogConvert;
 
@@ -40,7 +36,7 @@ public class SysOperlogController extends BaseController {
     public TableDataInfo list(SysOperLog operLog) {
         startPage();
         List<SysOperLog> list = operLogService.selectOperLogList(operLog);
-        return getDataTable(list, operLogConvert.toVo(list));
+        return getDataTable(list, operLogConvert.toVoList(list));
     }
 
     @Log(title = "操作日志", businessType = BusinessType.EXPORT)

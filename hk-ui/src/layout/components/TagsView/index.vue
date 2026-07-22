@@ -1,8 +1,8 @@
 <template>
-  <div id="tags-view-container" class="tags-view-container"
-       :class="{ 'tags-view-container--chrome': tagsViewStyle === 'chrome' }" :style="chromeVars">
+  <div id="tags-view-container" :class="{ 'tags-view-container--chrome': tagsViewStyle === 'chrome' }"
+       :style="chromeVars" class="tags-view-container">
     <!-- 左切换箭头 -->
-    <span class="tags-nav-btn tags-nav-btn--left" :class="{ disabled: !canScrollLeft }" @click="scrollLeft">
+    <span :class="{ disabled: !canScrollLeft }" class="tags-nav-btn tags-nav-btn--left" @click="scrollLeft">
       <i class="el-icon-arrow-left"/>
     </span>
 
@@ -10,13 +10,13 @@
     <scroll-pane ref="scrollPane" class="tags-view-wrapper" @scroll="handleScroll" @updateArrows="updateArrowState">
       <router-link
         v-for="tag in visitedViews"
-        ref="tag"
         :key="tag.path"
+        ref="tag"
         :class="{ 'active': isActive(tag), 'has-icon': tagsIcon }"
-        :to="{ path: tag.path, query: tag.query, fullPath: tag.fullPath }"
-        tag="span"
-        class="tags-view-item"
         :style="tagActiveStyle(tag)"
+        :to="{ path: tag.path, query: tag.query, fullPath: tag.fullPath }"
+        class="tags-view-item"
+        tag="span"
         @click.middle.native="!isAffix(tag) ? closeSelectedTag(tag) : ''"
         @contextmenu.prevent.native="openMenu(tag, $event)"
       >
@@ -28,12 +28,12 @@
     </scroll-pane>
 
     <!-- 右切换箭头 -->
-    <span class="tags-nav-btn tags-nav-btn--right" :class="{ disabled: !canScrollRight }" @click="scrollRight">
+    <span :class="{ disabled: !canScrollRight }" class="tags-nav-btn tags-nav-btn--right" @click="scrollRight">
       <i class="el-icon-arrow-right"/>
     </span>
 
     <!-- 下拉操作菜单 -->
-    <el-dropdown class="tags-action-dropdown" trigger="click" placement="bottom-end" @command="handleDropdownCommand">
+    <el-dropdown class="tags-action-dropdown" placement="bottom-end" trigger="click" @command="handleDropdownCommand">
       <span class="tags-action-btn">
         <i class="el-icon-arrow-down"/>
       </span>
@@ -41,8 +41,8 @@
         <el-dropdown-item v-if="!isAffix(selectedDropdownTag)" command="close" icon="el-icon-close">关闭当前
         </el-dropdown-item>
         <el-dropdown-item command="closeOthers" icon="el-icon-circle-close">关闭其他</el-dropdown-item>
-        <el-dropdown-item command="closeLeft" :disabled="isFirstView()" icon="el-icon-back">关闭左侧</el-dropdown-item>
-        <el-dropdown-item command="closeRight" :disabled="isLastView()" icon="el-icon-right">关闭右侧</el-dropdown-item>
+        <el-dropdown-item :disabled="isFirstView()" command="closeLeft" icon="el-icon-back">关闭左侧</el-dropdown-item>
+        <el-dropdown-item :disabled="isLastView()" command="closeRight" icon="el-icon-right">关闭右侧</el-dropdown-item>
         <el-dropdown-item command="closeAll" icon="el-icon-circle-close">全部关闭</el-dropdown-item>
         <el-dropdown-item command="fullscreen" divided>
           <template v-if="!isFullscreen"><i class="el-icon-full-screen"></i>全屏显示</template>

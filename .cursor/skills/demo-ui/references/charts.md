@@ -11,10 +11,10 @@
 </div>
 ```
 
-| 类名 | 用途 |
-|------|------|
-| `demo-chart-card` | 白底圆角卡片 |
-| `demo-chart-card__chart` | 高度 350px |
+| 类名                            | 用途        |
+|-------------------------------|-----------|
+| `demo-chart-card`             | 白底圆角卡片    |
+| `demo-chart-card__chart`      | 高度 350px  |
 | `demo-chart-card__chart--bar` | 柱状图 300px |
 
 ## 主题函数（无业务接口时）
@@ -33,10 +33,10 @@ chart.setOption(demoTrendChartOption(['1月', '2月'], [12000, 13200]))
 
 若 Controller 提供统计 API，在 `hk-api/{module}/dashboard.ts` 声明路径，例如：
 
-| 场景 | HTTP | 路径示例 |
-|------|------|----------|
-| 趋势 | GET | `/dashboard/sales/trend` |
-| 占比 | GET | `/dashboard/source/pie` |
+| 场景 | HTTP | 路径示例                     |
+|----|------|--------------------------|
+| 趋势 | GET  | `/dashboard/sales/trend` |
+| 占比 | GET  | `/dashboard/source/pie`  |
 
 ```ts
 export function getSalesTrend(params?: { beginTime?: string; endTime?: string }) {
@@ -55,10 +55,10 @@ chart.setOption(demoTrendChartOption(data.categories, data.values))
 
 ## 配色（禁止手写偏离设计稿）
 
-| 用途 | 常量 |
-|------|------|
+| 用途   | 常量                                      |
+|------|-----------------------------------------|
 | 主线/柱 | `DEMO_CHART_COLORS.primary` → `#2787f5` |
-| 饼图序列 | `DEMO_CHART_PALETTE` |
+| 饼图序列 | `DEMO_CHART_PALETTE`                    |
 
 ## resize
 

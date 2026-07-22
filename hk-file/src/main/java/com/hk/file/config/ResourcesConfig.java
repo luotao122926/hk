@@ -1,12 +1,12 @@
 package com.hk.file.config;
 
-import java.io.File;
-
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+
+import java.io.File;
 
 /**
  * 通用映射配置
@@ -16,16 +16,16 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 @Configuration
 public class ResourcesConfig implements WebMvcConfigurer {
     /**
-     * 上传文件存储在本地的根路径
-     */
-    @Value("${hk-file.path}")
-    private String localFilePath;
-
-    /**
      * 资源映射路径 前缀
      */
     @Value("${hk-file.prefix}")
     public String localFilePrefix;
+
+    /**
+     * 上传文件存储在本地的根路径
+     */
+    @Value("${hk-file.path}")
+    private String localFilePath;
 
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {

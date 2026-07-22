@@ -79,7 +79,7 @@ class ShadcnInstaller:
         return "2.3.0"  # pinned fallback; update when newer stable release is needed
 
     def add_components(
-        self, components: List[str], overwrite: bool = False
+            self, components: List[str], overwrite: bool = False
     ) -> tuple[bool, str]:
         """
         Add shadcn/ui components.

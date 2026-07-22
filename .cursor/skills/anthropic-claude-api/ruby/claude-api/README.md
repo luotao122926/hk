@@ -1,6 +1,7 @@
 # Claude API — Ruby
 
-> **Note:** The Ruby SDK supports the Claude API. A tool runner is available in beta via `client.beta.messages.tool_runner()`. Agent SDK is not yet available for Ruby.
+> **Note:** The Ruby SDK supports the Claude API. A tool runner is available in beta via
+`client.beta.messages.tool_runner()`. Agent SDK is not yet available for Ruby.
 
 ## Installation
 
@@ -44,7 +45,8 @@ end
 
 ## Extended Thinking
 
-> **Fable 5, Opus 4.8, Opus 4.7, Opus 4.6, and Sonnet 4.6:** Use adaptive thinking. `budget_tokens` is removed on Fable 5, Opus 4.8, and 4.7 (400 if sent); deprecated on Opus 4.6 and Sonnet 4.6.
+> **Fable 5, Opus 4.8, Opus 4.7, Opus 4.6, and Sonnet 4.6:** Use adaptive thinking. `budget_tokens` is removed on Fable
+> 5, Opus 4.8, and 4.7 (400 if sent); deprecated on Opus 4.6 and Sonnet 4.6.
 > **Older models:** Use `thinking: { type: "enabled", budget_tokens: N }` (must be < `max_tokens`, min 1024).
 
 ```ruby
@@ -67,7 +69,9 @@ end
 
 ## Prompt Caching
 
-`hk-system_:` (trailing underscore — avoids shadowing `Kernel#hk-system`) takes an array of text blocks; set `cache_control` on the last block. Plain hashes work via the `OrHash` type alias. For placement patterns and the silent-invalidator audit checklist, see `shared/prompt-caching.md`.
+`hk-system_:` (trailing underscore — avoids shadowing `Kernel#hk-system`) takes an array of text blocks; set
+`cache_control` on the last block. Plain hashes work via the `OrHash` type alias. For placement patterns and the
+silent-invalidator audit checklist, see `shared/prompt-caching.md`.
 
 ```ruby
 message = client.messages.create(
@@ -80,7 +84,8 @@ message = client.messages.create(
 )
 ```
 
-For 1-hour TTL: `cache_control: { type: "ephemeral", ttl: "1h" }`. There's also a top-level `cache_control:` on `messages.create` that auto-places on the last cacheable block.
+For 1-hour TTL: `cache_control: { type: "ephemeral", ttl: "1h" }`. There's also a top-level `cache_control:` on
+`messages.create` that auto-places on the last cacheable block.
 
 Verify hits via `message.usage.cache_creation_input_tokens` / `message.usage.cache_read_input_tokens`.
 
@@ -97,7 +102,12 @@ if message.stop_reason == :refusal && message.stop_details
 end
 ```
 
-**Refusal fallbacks (Claude Fable 5) — opt in by default.** Fallbacks are opt-in: without them a refused request simply stops. New `claude-fable-5` code should include the server-side `fallbacks` parameter (beta header `server-side-fallback-2026-06-01`, `fallbacks: [{model: "claude-opus-4-8"}]` on the beta messages call) by default. The exact Ruby binding (and the client-side middleware for providers without server-side support) is not documented here — WebFetch the Ruby SDK repo's `examples/` from `shared/live-sources.md`; full semantics in `shared/model-migration.md` → Migrating to Claude Fable 5 → `refusal` stop reason.
+**Refusal fallbacks (Claude Fable 5) — opt in by default.** Fallbacks are opt-in: without them a refused request simply
+stops. New `claude-fable-5` code should include the server-side `fallbacks` parameter (beta header
+`server-side-fallback-2026-06-01`, `fallbacks: [{model: "claude-opus-4-8"}]` on the beta messages call) by default. The
+exact Ruby binding (and the client-side middleware for providers without server-side support) is not documented here —
+WebFetch the Ruby SDK repo's `examples/` from `shared/live-sources.md`; full semantics in `shared/model-migration.md` →
+Migrating to Claude Fable 5 → `refusal` stop reason.
 
 ---
 

@@ -1,17 +1,17 @@
-<script setup lang="ts">
-import { computed } from 'vue'
+<script lang="ts" setup>
+import {computed} from 'vue'
 
-const pageNum = defineModel<number>('pageNum', { required: true })
-const pageSize = defineModel<number>('pageSize', { required: true })
+const pageNum = defineModel<number>('pageNum', {required: true})
+const pageSize = defineModel<number>('pageSize', {required: true})
 
 const props = withDefaults(
-  defineProps<{
-    total: number
-    pageSizes?: number[]
-  }>(),
-  {
-    pageSizes: () => [10, 20, 50, 100]
-  }
+    defineProps<{
+      total: number
+      pageSizes?: number[]
+    }>(),
+    {
+      pageSizes: () => [10, 20, 50, 100]
+    }
 )
 
 const emit = defineEmits<{
@@ -51,13 +51,13 @@ function updatePageSize(event: Event) {
     </div>
 
     <div class="system-pagination__controls">
-      <select class="system-pagination__size" :value="pageSize" @change="updatePageSize">
+      <select :value="pageSize" class="system-pagination__size" @change="updatePageSize">
         <option v-for="size in pageSizes" :key="size" :value="size">{{ size }} 条/页</option>
       </select>
 
-      <button type="button" :disabled="!canPrev" @click="updatePage(pageNum - 1)">上一页</button>
+      <button :disabled="!canPrev" type="button" @click="updatePage(pageNum - 1)">上一页</button>
       <span class="system-pagination__page">{{ pageNum }} / {{ pageCount }}</span>
-      <button type="button" :disabled="!canNext" @click="updatePage(pageNum + 1)">下一页</button>
+      <button :disabled="!canNext" type="button" @click="updatePage(pageNum + 1)">下一页</button>
     </div>
   </div>
 </template>

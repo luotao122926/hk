@@ -1,11 +1,11 @@
 package com.hk.common.log.service;
 
-import jakarta.annotation.Resource;
-import org.springframework.scheduling.annotation.Async;
-import org.springframework.stereotype.Service;
 import com.hk.common.core.constant.SecurityConstants;
 import com.hk.system.api.RemoteLogService;
 import com.hk.system.api.domain.SysOperLog;
+import jakarta.annotation.Resource;
+import org.springframework.scheduling.annotation.Async;
+import org.springframework.stereotype.Service;
 
 /**
  * 异步调用日志服务

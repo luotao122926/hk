@@ -1,15 +1,5 @@
 package com.hk.system.service.impl;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-
-import jakarta.annotation.Resource;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import com.hk.common.core.constant.UserConstants;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.utils.StringUtils;
@@ -21,12 +11,13 @@ import com.hk.system.domain.SysPage;
 import com.hk.system.domain.SysSystemMenu;
 import com.hk.system.domain.vo.SysSystemResourceTree;
 import com.hk.system.domain.vo.SysSystemResourceTreeNode;
-import com.hk.system.mapper.SysBtnMapper;
-import com.hk.system.mapper.SysMenuMapper;
-import com.hk.system.mapper.SysPageMapper;
-import com.hk.system.mapper.SysSystemMapper;
-import com.hk.system.mapper.SysSystemMenuMapper;
+import com.hk.system.mapper.*;
 import com.hk.system.service.ISysSystemService;
+import jakarta.annotation.Resource;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.*;
 
 /**
  * 系统模块管理服务实现。

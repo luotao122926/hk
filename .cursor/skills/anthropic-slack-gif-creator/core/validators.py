@@ -9,7 +9,7 @@ from pathlib import Path
 
 
 def validate_gif(
-    gif_path: str | Path, is_emoji: bool = True, verbose: bool = True
+        gif_path: str | Path, is_emoji: bool = True, verbose: bool = True
 ) -> tuple[bool, dict]:
     """
     Validate GIF for Slack (dimensions, size, frame count).
@@ -119,7 +119,7 @@ def validate_gif(
 
 
 def is_slack_ready(
-    gif_path: str | Path, is_emoji: bool = True, verbose: bool = True
+        gif_path: str | Path, is_emoji: bool = True, verbose: bool = True
 ) -> bool:
     """
     Quick check if GIF is ready for Slack.

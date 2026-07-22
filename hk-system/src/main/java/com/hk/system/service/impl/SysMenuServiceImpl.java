@@ -1,20 +1,5 @@
 package com.hk.system.service.impl;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashSet;
-import java.util.Iterator;
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.stream.Collectors;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import jakarta.annotation.Resource;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import com.hk.common.core.constant.Constants;
 import com.hk.common.core.constant.UserConstants;
 import com.hk.common.core.exception.ServiceException;
@@ -28,12 +13,16 @@ import com.hk.system.domain.SysSystemMenu;
 import com.hk.system.domain.vo.MetaVO;
 import com.hk.system.domain.vo.RouterVO;
 import com.hk.system.domain.vo.TreeSelect;
-import com.hk.system.mapper.SysMenuMapper;
-import com.hk.system.mapper.SysPageMapper;
-import com.hk.system.mapper.SysRoleMapper;
-import com.hk.system.mapper.SysRoleMenuMapper;
-import com.hk.system.mapper.SysSystemMenuMapper;
+import com.hk.system.mapper.*;
 import com.hk.system.service.ISysMenuService;
+import jakarta.annotation.Resource;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * 菜单 业务层处理
@@ -42,11 +31,10 @@ import com.hk.system.service.ISysMenuService;
  */
 @Service
 public class SysMenuServiceImpl implements ISysMenuService {
-    private static final Logger log = LoggerFactory.getLogger(SysMenuServiceImpl.class);
-
     public static final String PREMISSION_STRING = "perms[\"{0}\"]";
-
     public static final Long MENU_ROOT_ID = 0L;
+
+    private static final Logger log = LoggerFactory.getLogger(SysMenuServiceImpl.class);
 
     @Resource
     private SysMenuMapper menuMapper;
@@ -232,7 +220,7 @@ public class SysMenuServiceImpl implements ISysMenuService {
     public List<SysMenu> buildMenuTree(List<SysMenu> menus) {
         List<SysMenu> returnList = new ArrayList<SysMenu>();
         List<Long> tempList = menus.stream().map(SysMenu::getMenuId).collect(Collectors.toList());
-        for (Iterator<SysMenu> iterator = menus.iterator(); iterator.hasNext();) {
+        for (Iterator<SysMenu> iterator = menus.iterator(); iterator.hasNext(); ) {
             SysMenu menu = (SysMenu) iterator.next();
             // 如果是顶级节点, 遍历该父节点的所有子节点
             if (!tempList.contains(menu.getParentId())) {
@@ -340,7 +328,7 @@ public class SysMenuServiceImpl implements ISysMenuService {
     /**
      * 保存菜单排序
      *
-     * @param menuIds 菜单ID
+     * @param menuIds   菜单ID
      * @param orderNums 排序ID
      */
     @Override
@@ -520,13 +508,13 @@ public class SysMenuServiceImpl implements ISysMenuService {
     /**
      * 根据父节点的ID获取所有子节点
      *
-     * @param list 分类表
+     * @param list     分类表
      * @param parentId 传入的父节点ID
      * @return String
      */
     public List<SysMenu> getChildPerms(List<SysMenu> list, long parentId) {
         List<SysMenu> returnList = new ArrayList<SysMenu>();
-        for (Iterator<SysMenu> iterator = list.iterator(); iterator.hasNext();) {
+        for (Iterator<SysMenu> iterator = list.iterator(); iterator.hasNext(); ) {
             SysMenu t = (SysMenu) iterator.next();
             // 一、根据传入的某个父节点ID,遍历该父节点的所有子节点
             if (t.getParentId() == parentId) {
@@ -541,7 +529,7 @@ public class SysMenuServiceImpl implements ISysMenuService {
      * 递归列表
      *
      * @param list 分类表
-     * @param t 子节点
+     * @param t    子节点
      */
     private void recursionFn(List<SysMenu> list, SysMenu t) {
         // 得到子节点列表

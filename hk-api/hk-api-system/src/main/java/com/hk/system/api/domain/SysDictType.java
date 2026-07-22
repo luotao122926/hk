@@ -1,5 +1,8 @@
 package com.hk.system.api.domain;
 
+import com.hk.common.core.annotation.Excel;
+import com.hk.common.core.annotation.Excel.ColumnType;
+import com.hk.common.core.web.domain.BaseEntity;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
@@ -7,9 +10,6 @@ import lombok.Getter;
 import lombok.Setter;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
-import com.hk.common.core.annotation.Excel;
-import com.hk.common.core.annotation.Excel.ColumnType;
-import com.hk.common.core.web.domain.BaseEntity;
 
 /**
  * 字典类型表 sys_dict_type

@@ -1,6 +1,6 @@
 ﻿<template>
-  <div :class="classObj" class="app-wrapper"
-       :style="{'--current-color': theme, '--current-color-light': theme + '1a', '--current-color-dark-bg': theme + '33'}">
+  <div :class="classObj" :style="{'--current-color': theme, '--current-color-light': theme + '1a', '--current-color-dark-bg': theme + '33'}"
+       class="app-wrapper">
     <div v-if="device==='mobile'&&sidebar.opened" class="drawer-bg" @click="handleClickOutside"/>
     <sidebar v-if="!sidebar.hide" class="sidebar-container"/>
     <div :class="{hasTagsView:needTagsView,sidebarHide:sidebar.hide}" class="main-container">
@@ -73,9 +73,8 @@ export default {
   position: relative;
   height: 100%;
   width: 100%;
-  background:
-    radial-gradient(circle at top left, rgba(37, 99, 235, 0.06), transparent 22%),
-    linear-gradient(180deg, #f8fbff 0%, #f3f6fb 100%);
+  background: radial-gradient(circle at top left, rgba(37, 99, 235, 0.06), transparent 22%),
+  linear-gradient(180deg, #f8fbff 0%, #f3f6fb 100%);
 
   &.mobile.openSidebar {
     position: fixed;

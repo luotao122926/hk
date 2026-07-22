@@ -8,7 +8,8 @@ tags: [vue3, suspense, async-components, async-setup, loading, fallback, router,
 
 # Suspense Component Best Practices
 
-**Impact: MEDIUM** - `<Suspense>` coordinates async dependencies (async components or async setup) and renders a fallback while they resolve. Misconfiguration leads to missing loading states, empty renders, or subtle UX bugs.
+**Impact: MEDIUM** - `<Suspense>` coordinates async dependencies (async components or async setup) and renders a
+fallback while they resolve. Misconfiguration leads to missing loading states, empty renders, or subtle UX bugs.
 
 ## Task List
 
@@ -25,6 +26,7 @@ tags: [vue3, suspense, async-components, async-setup, loading, fallback, router,
 Suspense tracks a single immediate child in both slots. Wrap multiple elements in a single element or component.
 
 **BAD:**
+
 ```vue
 <template>
   <Suspense>
@@ -40,6 +42,7 @@ Suspense tracks a single immediate child in both slots. Wrap multiple elements i
 ```
 
 **GOOD:**
+
 ```vue
 <template>
   <Suspense>
@@ -60,9 +63,11 @@ Suspense tracks a single immediate child in both slots. Wrap multiple elements i
 
 ## Fallback Timing on Reverts (`timeout`)
 
-When Suspense is already resolved and new async work starts, the previous content remains visible until the timeout elapses. Use `timeout="0"` for immediate fallback or a short delay to avoid flicker.
+When Suspense is already resolved and new async work starts, the previous content remains visible until the timeout
+elapses. Use `timeout="0"` for immediate fallback or a short delay to avoid flicker.
 
 **BAD:**
+
 ```vue
 <template>
   <Suspense>
@@ -76,6 +81,7 @@ When Suspense is already resolved and new async work starts, the previous conten
 ```
 
 **GOOD:**
+
 ```vue
 <template>
   <Suspense :timeout="200">
@@ -90,9 +96,11 @@ When Suspense is already resolved and new async work starts, the previous conten
 
 ## Pending State Only Re-triggers on Root Replacement
 
-Once resolved, Suspense only re-enters pending when the root node of the default slot changes. If async work happens deeper in the tree, no fallback appears.
+Once resolved, Suspense only re-enters pending when the root node of the default slot changes. If async work happens
+deeper in the tree, no fallback appears.
 
 **BAD:**
+
 ```vue
 <template>
   <Suspense>
@@ -109,6 +117,7 @@ Once resolved, Suspense only re-enters pending when the root node of the default
 ```
 
 **GOOD:**
+
 ```vue
 <template>
   <Suspense>
@@ -123,9 +132,11 @@ Once resolved, Suspense only re-enters pending when the root node of the default
 
 ## Use `suspensible` for Nested Suspense (Vue 3.3+)
 
-Nested Suspense boundaries need `suspensible` on the inner boundary so the parent can coordinate loading state. Without it, inner async content may render empty nodes until resolved.
+Nested Suspense boundaries need `suspensible` on the inner boundary so the parent can coordinate loading state. Without
+it, inner async content may render empty nodes until resolved.
 
 **BAD:**
+
 ```vue
 <template>
   <Suspense>
@@ -142,6 +153,7 @@ Nested Suspense boundaries need `suspensible` on the inner boundary so the paren
 ```
 
 **GOOD:**
+
 ```vue
 <template>
   <Suspense>
@@ -159,7 +171,8 @@ Nested Suspense boundaries need `suspensible` on the inner boundary so the paren
 
 ## Track Loading with Suspense Events
 
-Use `@pending`, `@resolve`, and `@fallback` for analytics, global loading indicators, or coordinating UI outside the Suspense boundary.
+Use `@pending`, `@resolve`, and `@fallback` for analytics, global loading indicators, or coordinating UI outside the
+Suspense boundary.
 
 ```vue
 <script setup>
@@ -190,9 +203,11 @@ const onResolve = () => {
 
 ## Recommended Nesting with RouterView, Transition, KeepAlive
 
-When combining these components, the nesting order should be `RouterView` -> `Transition` -> `KeepAlive` -> `Suspense` so each wrapper works correctly.
+When combining these components, the nesting order should be `RouterView` -> `Transition` -> `KeepAlive` -> `Suspense`
+so each wrapper works correctly.
 
 **BAD:**
+
 ```vue
 <template>
   <RouterView v-slot="{ Component }">
@@ -208,6 +223,7 @@ When combining these components, the nesting order should be `RouterView` -> `Tr
 ```
 
 **GOOD:**
+
 ```vue
 <template>
   <RouterView v-slot="{ Component }">
@@ -225,4 +241,5 @@ When combining these components, the nesting order should be `RouterView` -> `Tr
 
 ## Treat Suspense Cautiously in Production
 
-In production code, keep Suspense boundaries minimal, document where they are used, and have a fallback loading strategy if you ever need to replace or refactor them.
+In production code, keep Suspense boundaries minimal, document where they are used, and have a fallback loading strategy
+if you ever need to replace or refactor them.

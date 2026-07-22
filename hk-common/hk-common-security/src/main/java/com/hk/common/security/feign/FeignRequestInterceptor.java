@@ -1,15 +1,15 @@
 package com.hk.common.security.feign;
 
-import java.util.Map;
-
-import jakarta.servlet.http.HttpServletRequest;
-import org.springframework.stereotype.Component;
 import com.hk.common.core.constant.SecurityConstants;
 import com.hk.common.core.utils.ServletUtils;
 import com.hk.common.core.utils.StringUtils;
 import com.hk.common.core.utils.ip.IpUtils;
 import feign.RequestInterceptor;
 import feign.RequestTemplate;
+import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.stereotype.Component;
+
+import java.util.Map;
 
 /**
  * feign 请求拦截器

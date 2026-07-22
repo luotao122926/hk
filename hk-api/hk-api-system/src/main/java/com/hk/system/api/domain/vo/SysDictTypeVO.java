@@ -1,7 +1,6 @@
 package com.hk.system.api.domain.vo;
 
 import com.hk.common.core.web.domain.BaseVO;
-import com.hk.system.api.domain.*;
 import lombok.Getter;
 import lombok.Setter;
 

@@ -2,11 +2,13 @@ package com.hk.system.api.domain.dto;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.hk.common.core.web.domain.BaseDTO;
-import com.hk.system.api.domain.*;
-import java.util.Date;
-import java.util.List;
+import com.hk.system.api.domain.SysDept;
+import com.hk.system.api.domain.SysRole;
 import lombok.Getter;
 import lombok.Setter;
+
+import java.util.Date;
+import java.util.List;
 
 /**
  * SysUserDTO
@@ -43,20 +45,20 @@ public class SysUserDTO extends BaseDTO {
     private String sex;
 
     /**
-    * 鐢ㄦ埛澶村儚
-    */
+     * 鐢ㄦ埛澶村儚
+     */
     private String avatar;
 
     /**
-    * 瀵嗙爜
-    */
+     * 瀵嗙爜
+     */
     private String password;
 
     private String status;
 
     /**
-    * 鍒犻櫎鏍囧織
-    */
+     * 鍒犻櫎鏍囧織
+     */
     private String delFlag;
 
     private String loginIp;
@@ -64,26 +66,29 @@ public class SysUserDTO extends BaseDTO {
     private Date loginDate;
 
     /**
-    * 瀵嗙爜鏈€鍚庢洿鏂版椂闂?     */
+     * 瀵嗙爜鏈€鍚庢洿鏂版椂闂?
+     */
     private Date pwdUpdateDate;
 
     private SysDept dept;
 
     /**
-    * 瑙掕壊瀵硅薄
-    */
+     * 瑙掕壊瀵硅薄
+     */
     private List<SysRole> roles;
 
     /**
-    * 瑙掕壊缁?     */
+     * 瑙掕壊缁?
+     */
     private Long[] roleIds;
 
     /**
-    * 宀椾綅缁?     */
+     * 宀椾綅缁?
+     */
     private Long[] postIds;
 
     /**
-    * 瑙掕壊ID
-    */
+     * 瑙掕壊ID
+     */
     private Long roleId;
 }

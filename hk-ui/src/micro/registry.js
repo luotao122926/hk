@@ -9,9 +9,9 @@ export const microApps = [
     route: '/micro/auth',
     routePrefix: '/auth',
     links: [
-      { label: '登录页', to: '/login' },
-      { label: '注册页', to: '/register' },
-      { label: '锁屏页', to: '/lock' }
+      {label: '登录页', to: '/login'},
+      {label: '注册页', to: '/register'},
+      {label: '锁屏页', to: '/lock'}
     ]
   },
   {
@@ -24,7 +24,7 @@ export const microApps = [
     route: '/micro/demand',
     routePrefix: '/demand',
     links: [
-      { label: '服务主页', to: '/micro/demand' }
+      {label: '服务主页', to: '/micro/demand'}
     ]
   },
   {
@@ -37,7 +37,7 @@ export const microApps = [
     route: '/micro/item',
     routePrefix: '/item',
     links: [
-      { label: '服务主页', to: '/micro/item' }
+      {label: '服务主页', to: '/micro/item'}
     ]
   },
   {
@@ -50,8 +50,8 @@ export const microApps = [
     route: '/micro/job',
     routePrefix: '/job',
     links: [
-      { label: '服务主页', to: '/micro/job' },
-      { label: '任务日志示例', to: '/monitor/job-log/index/1' }
+      {label: '服务主页', to: '/micro/job'},
+      {label: '任务日志示例', to: '/monitor/job-log/index/1'}
     ]
   },
   {
@@ -64,8 +64,8 @@ export const microApps = [
     route: '/micro/system',
     routePrefix: '/system',
     links: [
-      { label: '服务主页', to: '/micro/system' },
-      { label: '个人中心', to: '/user/profile' }
+      {label: '服务主页', to: '/micro/system'},
+      {label: '个人中心', to: '/user/profile'}
     ]
   }
 ]

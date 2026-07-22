@@ -1,10 +1,10 @@
-<script setup lang="ts">
-import { computed } from 'vue'
-import { RouterView, useRoute } from 'vue-router'
-import { runtimeEnv } from '@hk/config'
-import { logout } from '@hk/core'
+<script lang="ts" setup>
+import {computed} from 'vue'
+import {RouterView, useRoute} from 'vue-router'
+import {runtimeEnv} from '@hk/config'
+import {logout} from '@hk/core'
 import SystemSidebar from './SystemSidebar.vue'
-import { vSystemTableTruncate } from '../directives/systemTableTruncate'
+import {vSystemTableTruncate} from '../directives/systemTableTruncate'
 
 const route = useRoute()
 const pageTitle = computed(() => (route.meta.title as string) || '系统工作台')
@@ -24,7 +24,7 @@ async function handleLogout() {
 
 <template>
   <div class="system-layout">
-    <SystemSidebar />
+    <SystemSidebar/>
 
     <section class="system-main">
       <header class="system-header">
@@ -35,14 +35,14 @@ async function handleLogout() {
         </div>
 
         <div class="system-header__actions">
-          <button type="button" class="system-logout" @click="handleLogout">退出登录</button>
+          <button class="system-logout" type="button" @click="handleLogout">退出登录</button>
         </div>
       </header>
 
       <main v-system-table-truncate class="system-content">
         <RouterView v-slot="{ Component }">
-          <Transition name="system-page" mode="out-in">
-            <component :is="Component" :key="route.fullPath" />
+          <Transition mode="out-in" name="system-page">
+            <component :is="Component" :key="route.fullPath"/>
           </Transition>
         </RouterView>
       </main>
@@ -54,9 +54,8 @@ async function handleLogout() {
 .system-layout {
   min-height: 100vh;
   display: flex;
-  background:
-    radial-gradient(circle at 86% 8%, rgba(34, 197, 94, 0.15), transparent 30%),
-    linear-gradient(180deg, #f8fbff 0%, #eef4f7 100%);
+  background: radial-gradient(circle at 86% 8%, rgba(34, 197, 94, 0.15), transparent 30%),
+  linear-gradient(180deg, #f8fbff 0%, #eef4f7 100%);
 }
 
 .system-main {
@@ -160,9 +159,8 @@ async function handleLogout() {
 
 .system-page-enter-active,
 .system-page-leave-active {
-  transition:
-    opacity 0.2s ease,
-    transform 0.2s ease;
+  transition: opacity 0.2s ease,
+  transform 0.2s ease;
 }
 
 .system-page-enter-from,

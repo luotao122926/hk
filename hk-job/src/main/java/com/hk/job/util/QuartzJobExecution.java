@@ -1,8 +1,7 @@
 package com.hk.job.util;
 
-import org.quartz.JobExecutionContext;
-
 import com.hk.job.domain.SysJob;
+import org.quartz.JobExecutionContext;
 
 /**
  * 定时任务处理（允许并发执行）

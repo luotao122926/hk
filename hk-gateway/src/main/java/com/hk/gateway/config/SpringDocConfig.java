@@ -1,20 +1,20 @@
 package com.hk.gateway.config;
 
-import java.util.Set;
-import java.util.stream.Collectors;
-
-import org.springdoc.core.properties.AbstractSwaggerUiConfigProperties;
-import org.springdoc.core.properties.SwaggerUiConfigProperties;
-import org.springframework.beans.factory.InitializingBean;
-import jakarta.annotation.Resource;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import org.springframework.cloud.client.discovery.DiscoveryClient;
-import org.springframework.context.annotation.Configuration;
 import com.alibaba.nacos.client.naming.event.InstancesChangeEvent;
 import com.alibaba.nacos.common.notify.Event;
 import com.alibaba.nacos.common.notify.NotifyCenter;
 import com.alibaba.nacos.common.notify.listener.Subscriber;
 import com.hk.common.core.utils.StringUtils;
+import jakarta.annotation.Resource;
+import org.springdoc.core.properties.AbstractSwaggerUiConfigProperties;
+import org.springdoc.core.properties.SwaggerUiConfigProperties;
+import org.springframework.beans.factory.InitializingBean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.cloud.client.discovery.DiscoveryClient;
+import org.springframework.context.annotation.Configuration;
+
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * SpringDoc配置类
@@ -43,13 +43,13 @@ public class SpringDocConfig implements InitializingBean {
  * Swagger文档注册器
  */
 class SwaggerDocRegister extends Subscriber<InstancesChangeEvent> {
+    private final static String[] EXCLUDE_ROUTES = new String[]{"hk-gateway", "hk-auth", "hk-file", "hk-monitor"};
+
     @Resource
     private SwaggerUiConfigProperties swaggerUiConfigProperties;
 
     @Resource
     private DiscoveryClient discoveryClient;
-
-    private final static String[] EXCLUDE_ROUTES = new String[]{"hk-gateway", "hk-auth", "hk-file", "hk-monitor"};
 
     public SwaggerDocRegister(SwaggerUiConfigProperties swaggerUiConfigProperties, DiscoveryClient discoveryClient) {
         this.swaggerUiConfigProperties = swaggerUiConfigProperties;

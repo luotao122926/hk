@@ -18,7 +18,7 @@ import './assets/icons' // icon
 import './permission' // permission control
 import {getDicts} from "@/hk-api/hk-system/dict/data"
 import {getConfigKey} from "@/hk-api/hk-system/config"
-import {parseTime, resetForm, addDateRange, selectDictLabel, selectDictLabels, handleTree} from "@/utils/hk"
+import {addDateRange, handleTree, parseTime, resetForm, selectDictLabel, selectDictLabels} from "@/utils/hk"
 // 分页组件
 import Pagination from "@/components/Pagination"
 // 自定义表格工具组件

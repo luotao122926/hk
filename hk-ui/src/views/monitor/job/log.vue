@@ -1,81 +1,94 @@
 <template>
   <div class="app-container">
-    <el-form ref="queryForm" :model="queryParams" size="small" :inline="true" v-show="showSearch" label-width="68px">
+    <el-form v-show="showSearch" ref="queryForm" :inline="true" :model="queryParams" label-width="68px" size="small">
       <el-form-item label="任务名称" prop="jobName">
-        <el-input v-model="queryParams.jobName" placeholder="请输入任务名称" clearable style="width: 240px" @keyup.enter.native="handleQuery" />
+        <el-input v-model="queryParams.jobName" clearable placeholder="请输入任务名称" style="width: 240px"
+                  @keyup.enter.native="handleQuery"/>
       </el-form-item>
       <el-form-item label="任务分组" prop="jobGroup">
-        <el-select v-model="queryParams.jobGroup" placeholder="请选择任务分组" clearable style="width: 240px">
-          <el-option v-for="item in dict.type['sys_hk-job_group']" :key="item.value" :label="item.label" :value="item.value" />
+        <el-select v-model="queryParams.jobGroup" clearable placeholder="请选择任务分组" style="width: 240px">
+          <el-option v-for="item in dict.type['sys_hk-job_group']" :key="item.value" :label="item.label"
+                     :value="item.value"/>
         </el-select>
       </el-form-item>
       <el-form-item label="执行状态" prop="status">
-        <el-select v-model="queryParams.status" placeholder="请选择执行状态" clearable style="width: 240px">
-          <el-option v-for="item in dict.type['sys_hk-common_status']" :key="item.value" :label="item.label" :value="item.value" />
+        <el-select v-model="queryParams.status" clearable placeholder="请选择执行状态" style="width: 240px">
+          <el-option v-for="item in dict.type['sys_hk-common_status']" :key="item.value" :label="item.label"
+                     :value="item.value"/>
         </el-select>
       </el-form-item>
       <el-form-item label="执行时间">
-        <el-date-picker v-model="dateRange" style="width: 240px" value-format="yyyy-MM-dd" type="daterange" range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期" />
+        <el-date-picker v-model="dateRange" end-placeholder="结束日期" range-separator="-" start-placeholder="开始日期"
+                        style="width: 240px" type="daterange" value-format="yyyy-MM-dd"/>
       </el-form-item>
       <el-form-item>
-        <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
+        <el-button icon="el-icon-search" size="mini" type="primary" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
       </el-form-item>
     </el-form>
 
     <el-row :gutter="10" class="mb8">
       <el-col :span="1.5">
-        <el-button type="danger" plain icon="el-icon-delete" size="mini" :disabled="multiple" @click="handleDelete" v-hasPermi="['monitor:job:remove']">删除</el-button>
+        <el-button v-hasPermi="['monitor:job:remove']" :disabled="multiple" icon="el-icon-delete" plain size="mini" type="danger"
+                   @click="handleDelete">删除
+        </el-button>
       </el-col>
       <el-col :span="1.5">
-        <el-button type="danger" plain icon="el-icon-delete" size="mini" @click="handleClean" v-hasPermi="['monitor:job:remove']">清空</el-button>
+        <el-button v-hasPermi="['monitor:job:remove']" icon="el-icon-delete" plain size="mini" type="danger"
+                   @click="handleClean">清空
+        </el-button>
       </el-col>
       <el-col :span="1.5">
-        <el-button type="warning" plain icon="el-icon-download" size="mini" @click="handleExport" v-hasPermi="['monitor:job:export']">导出</el-button>
+        <el-button v-hasPermi="['monitor:job:export']" icon="el-icon-download" plain size="mini" type="warning"
+                   @click="handleExport">导出
+        </el-button>
       </el-col>
       <el-col :span="1.5">
-        <el-button type="warning" plain icon="el-icon-close" size="mini" @click="handleClose">关闭</el-button>
+        <el-button icon="el-icon-close" plain size="mini" type="warning" @click="handleClose">关闭</el-button>
       </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
     <el-table v-loading="loading" :data="jobLogList" @selection-change="handleSelectionChange">
-      <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="日志编号" width="80" align="center" prop="jobLogId" />
-      <el-table-column label="任务名称" align="center" prop="jobName" :show-overflow-tooltip="true" />
-      <el-table-column label="任务分组" align="center" prop="jobGroup" :show-overflow-tooltip="true">
+      <el-table-column align="center" type="selection" width="55"/>
+      <el-table-column align="center" label="日志编号" prop="jobLogId" width="80"/>
+      <el-table-column :show-overflow-tooltip="true" align="center" label="任务名称" prop="jobName"/>
+      <el-table-column :show-overflow-tooltip="true" align="center" label="任务分组" prop="jobGroup">
         <template slot-scope="scope">
-          <dict-tag :options="dict.type['sys_hk-job_group']" :value="scope.row.jobGroup" />
+          <dict-tag :options="dict.type['sys_hk-job_group']" :value="scope.row.jobGroup"/>
         </template>
       </el-table-column>
-      <el-table-column label="调用目标" align="center" prop="invokeTarget" :show-overflow-tooltip="true" />
-      <el-table-column label="日志信息" align="center" prop="jobMessage" :show-overflow-tooltip="true" />
-      <el-table-column label="执行状态" align="center" prop="status">
+      <el-table-column :show-overflow-tooltip="true" align="center" label="调用目标" prop="invokeTarget"/>
+      <el-table-column :show-overflow-tooltip="true" align="center" label="日志信息" prop="jobMessage"/>
+      <el-table-column align="center" label="执行状态" prop="status">
         <template slot-scope="scope">
-          <dict-tag :options="dict.type['sys_hk-common_status']" :value="scope.row.status" />
+          <dict-tag :options="dict.type['sys_hk-common_status']" :value="scope.row.status"/>
         </template>
       </el-table-column>
-      <el-table-column label="执行时间" align="center" prop="createTime" width="180">
+      <el-table-column align="center" label="执行时间" prop="createTime" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.createTime) }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+      <el-table-column align="center" class-name="small-padding fixed-width" label="操作">
         <template slot-scope="scope">
-          <el-button size="mini" type="text" icon="el-icon-view" @click="handleView(scope.row)" v-hasPermi="['monitor:job:query']">详情</el-button>
+          <el-button v-hasPermi="['monitor:job:query']" icon="el-icon-view" size="mini" type="text"
+                     @click="handleView(scope.row)">详情
+          </el-button>
         </template>
       </el-table-column>
     </el-table>
 
-    <pagination v-show="total > 0" :total="total" :page.sync="queryParams.pageNum" :limit.sync="queryParams.pageSize" @pagination="getList" />
+    <pagination v-show="total > 0" :limit.sync="queryParams.pageSize" :page.sync="queryParams.pageNum" :total="total"
+                @pagination="getList"/>
 
-    <job-detail :visible.sync="open" :row="form" type="log" />
+    <job-detail :row="form" :visible.sync="open" type="log"/>
   </div>
 </template>
 
 <script>
 import {getJob} from '@/hk-api/hk-monitor/job'
-import {listJobLog, delJobLog, cleanJobLog} from '@/hk-api/hk-monitor/jobLog'
+import {cleanJobLog, delJobLog, listJobLog} from '@/hk-api/hk-monitor/jobLog'
 import JobDetail from './detail'
 
 export default {
@@ -150,7 +163,8 @@ export default {
       }).then(() => {
         this.getList()
         this.$modal.msgSuccess('删除成功')
-      }).catch(() => {})
+      }).catch(() => {
+      })
     },
     handleClean() {
       this.$modal.confirm('是否确认清空所有调度日志？').then(() => {
@@ -158,7 +172,8 @@ export default {
       }).then(() => {
         this.getList()
         this.$modal.msgSuccess('清空成功')
-      }).catch(() => {})
+      }).catch(() => {
+      })
     },
     handleExport() {
       this.download('schedule/job/log/export', {...this.queryParams}, `job_log_${new Date().getTime()}.xlsx`)

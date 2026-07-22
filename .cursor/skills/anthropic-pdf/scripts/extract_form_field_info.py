@@ -4,8 +4,6 @@ import sys
 from pypdf import PdfReader
 
 
-
-
 def get_full_annotation_field_id(annotation):
     components = []
     while annotation:
@@ -22,14 +20,15 @@ def make_field_dict(field, field_id):
     if ft == "/Tx":
         field_dict["type"] = "text"
     elif ft == "/Btn":
-        field_dict["type"] = "checkbox"  
+        field_dict["type"] = "checkbox"
         states = field.get("/_States_", [])
         if len(states) == 2:
             if "/Off" in states:
                 field_dict["checked_value"] = states[0] if states[0] != "/Off" else states[1]
                 field_dict["unchecked_value"] = "/Off"
             else:
-                print(f"Unexpected state values for checkbox `${field_id}`. Its checked and unchecked values may not be correct; if you're trying to check it, visually verify the results.")
+                print(
+                    f"Unexpected state values for checkbox `${field_id}`. Its checked and unchecked values may not be correct; if you're trying to check it, visually verify the results.")
                 field_dict["checked_value"] = states[0]
                 field_dict["unchecked_value"] = states[1]
     elif ft == "/Ch":
@@ -56,7 +55,6 @@ def get_field_info(reader: PdfReader):
                 possible_radio_names.add(field_id)
             continue
         field_info_by_id[field_id] = make_field_dict(field, field_id)
-
 
     radio_fields_by_id = {}
 
@@ -100,7 +98,7 @@ def get_field_info(reader: PdfReader):
             rect = f.get("rect") or [0, 0, 0, 0]
         adjusted_position = [-rect[1], rect[0]]
         return [f.get("page"), adjusted_position]
-    
+
     sorted_fields = fields_with_location + list(radio_fields_by_id.values())
     sorted_fields.sort(key=sort_key)
 

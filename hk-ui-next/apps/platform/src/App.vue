@@ -1,14 +1,7 @@
-<script setup lang="ts">
-import { onMounted, ref } from 'vue'
-import { SystemPromptHost } from '@hk/ui'
-import {
-  getInfo,
-  getUserProfile,
-  hasAccessToken,
-  isSystemAccount,
-  logout as logoutApi,
-  type UserProfile
-} from '@hk/core'
+<script lang="ts" setup>
+import {onMounted, ref} from 'vue'
+import {SystemPromptHost} from '@hk/ui'
+import {getInfo, getUserProfile, hasAccessToken, isSystemAccount, logout as logoutApi, type UserProfile} from '@hk/core'
 import PlatformHome from './components/PlatformHome.vue'
 
 const loading = ref(true)
@@ -68,10 +61,10 @@ onMounted(bootstrapShell)
 
 <template>
   <PlatformHome
-    :loading="loading"
-    :error-message="errorMessage"
-    :profile="profile"
-    @logout="handleLogout"
+      :error-message="errorMessage"
+      :loading="loading"
+      :profile="profile"
+      @logout="handleLogout"
   />
-  <SystemPromptHost />
+  <SystemPromptHost/>
 </template>

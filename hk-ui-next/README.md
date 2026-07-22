@@ -22,7 +22,8 @@
 
 ## Install
 
-This workspace is scaffolded in the repo, but the current machine does not yet have the required Vue 3 and Vite dependencies installed for this new workspace.
+This workspace is scaffolded in the repo, but the current machine does not yet have the required Vue 3 and Vite
+dependencies installed for this new workspace.
 
 After dependencies are available, install from `C:\project\hk\hk-ui-next` and then run one of:
 
@@ -36,7 +37,8 @@ After dependencies are available, install from `C:\project\hk\hk-ui-next` and th
 
 ## Environment model
 
-All services still go through the gateway. Each frontend app reads `VITE_GATEWAY_ORIGIN` and its service prefix from the environment files:
+All services still go through the gateway. Each frontend app reads `VITE_GATEWAY_ORIGIN` and its service prefix from the
+environment files:
 
 - `/auth`
 - `/system`

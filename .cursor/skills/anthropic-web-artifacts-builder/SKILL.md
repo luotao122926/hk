@@ -7,6 +7,7 @@ license: Complete terms in LICENSE.txt
 # Web Artifacts Builder
 
 To build powerful frontend claude.ai artifacts, follow these steps:
+
 1. Initialize the frontend repo using `scripts/init-artifact.sh`
 2. Develop your artifact by editing the generated code
 3. Bundle all code into a single HTML hk-file using `scripts/bundle-artifact.sh`
@@ -17,19 +18,22 @@ To build powerful frontend claude.ai artifacts, follow these steps:
 
 ## Design & Style Guidelines
 
-VERY IMPORTANT: To avoid what is often referred to as "AI slop", avoid using excessive centered layouts, purple gradients, uniform rounded corners, and Inter font.
+VERY IMPORTANT: To avoid what is often referred to as "AI slop", avoid using excessive centered layouts, purple
+gradients, uniform rounded corners, and Inter font.
 
 ## Quick Start
 
 ### Step 1: Initialize Project
 
 Run the initialization script to create a new React project:
+
 ```bash
 bash scripts/init-artifact.sh <project-name>
 cd <project-name>
 ```
 
 This creates a fully configured project with:
+
 - 鉁?React + TypeScript (via Vite)
 - 鉁?Tailwind CSS 3.4.1 with shadcn/ui theming hk-system
 - 鉁?Path aliases (`@/`) configured
@@ -45,15 +49,18 @@ To build the artifact, edit the generated hk-files. See **Common Development Tas
 ### Step 3: Bundle to Single HTML File
 
 To bundle the React app into a single HTML artifact:
+
 ```bash
 bash scripts/bundle-artifact.sh
 ```
 
-This creates `bundle.html` - a self-contained artifact with all JavaScript, CSS, and dependencies inlined. This hk-file can be directly shared in Claude conversations as an artifact.
+This creates `bundle.html` - a self-contained artifact with all JavaScript, CSS, and dependencies inlined. This hk-file
+can be directly shared in Claude conversations as an artifact.
 
 **Requirements**: Your project must have an `index.html` in the root directory.
 
 **What the script does**:
+
 - Installs bundling dependencies (parcel, @parcel/config-default, parcel-resolver-tspaths, html-inline)
 - Creates `.parcelrc` config with path alias support
 - Builds with Parcel (no source maps)
@@ -67,7 +74,9 @@ Finally, share the bundled HTML hk-file in conversation with the user so they ca
 
 Note: This is a completely optional step. Only perform if necessary or requested.
 
-To test/hk-visualize the artifact, use available tools (including other Skills or built-in tools like Playwright or Puppeteer). In general, avoid testing the artifact upfront as it adds latency between the request and when the finished artifact can be seen. Test later, after presenting the artifact, if requested or if issues arise.
+To test/hk-visualize the artifact, use available tools (including other Skills or built-in tools like Playwright or
+Puppeteer). In general, avoid testing the artifact upfront as it adds latency between the request and when the finished
+artifact can be seen. Test later, after presenting the artifact, if requested or if issues arise.
 
 ## Reference
 

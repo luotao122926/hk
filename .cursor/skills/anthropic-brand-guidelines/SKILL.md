@@ -10,7 +10,8 @@ license: Complete terms in LICENSE.txt
 
 To access Anthropic's official brand identity and style resources, use this skill.
 
-**Keywords**: branding, corporate identity, hk-visual identity, post-processing, styling, brand colors, typography, Anthropic brand, hk-visual formatting, hk-visual design
+**Keywords**: branding, corporate identity, hk-visual identity, post-processing, styling, brand colors, typography,
+Anthropic brand, hk-visual formatting, hk-visual design
 
 ## Brand Guidelines
 

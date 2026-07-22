@@ -1,13 +1,10 @@
 package com.hk.common.core.importer.config;
 
-import com.hk.common.core.common.controller.CommonController;
 import com.hk.common.core.importer.mapper.ImportLogMapper;
 import com.hk.common.core.importer.service.ImportLogService;
 import com.hk.common.core.importer.service.impl.ImportLogServiceImpl;
 import com.hk.common.core.importer.strategy.ImportStrategy;
 import com.hk.common.core.importer.strategy.ImportStrategyRegistry;
-import java.util.List;
-import javax.sql.DataSource;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
@@ -16,6 +13,9 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean
 import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
 import org.springframework.context.annotation.Bean;
 import org.springframework.web.multipart.MultipartFile;
+
+import javax.sql.DataSource;
+import java.util.List;
 
 /**
  * 公共导入自动装配

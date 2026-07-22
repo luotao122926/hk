@@ -5,16 +5,17 @@ import com.hk.common.core.importer.model.ImportResult;
 import com.hk.common.core.importer.model.ImportValidationContext;
 import com.hk.common.core.importer.strategy.ImportStrategy;
 import com.hk.common.core.utils.StringUtils;
-import com.hk.common.core.utils.poi.ExcelUtil;
 import com.hk.common.core.utils.bean.BeanValidators;
+import com.hk.common.core.utils.poi.ExcelUtil;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Validator;
+import org.springframework.web.multipart.MultipartFile;
+
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import org.springframework.web.multipart.MultipartFile;
 
 /**
  * 公共导入抽象服务
@@ -48,18 +49,18 @@ public abstract class AbstractImportService<T> implements ImportStrategy<T> {
     /**
      * 保存单条数据
      *
-     * @param item 导入数据
+     * @param item          导入数据
      * @param updateSupport 是否支持更新
-     * @param operName 操作人
+     * @param operName      操作人
      */
     protected abstract void saveData(T item, boolean updateSupport, String operName);
 
     /**
      * 字段合法性校验
      *
-     * @param item 导入数据
+     * @param item    导入数据
      * @param context 校验上下文
-     * @param errors 错误列表
+     * @param errors  错误列表
      */
     protected void validateFieldLegal(T item, ImportValidationContext<T> context, List<String> errors) {
     }
@@ -67,9 +68,9 @@ public abstract class AbstractImportService<T> implements ImportStrategy<T> {
     /**
      * 外键有效性校验
      *
-     * @param item 导入数据
+     * @param item    导入数据
      * @param context 校验上下文
-     * @param errors 错误列表
+     * @param errors  错误列表
      */
     protected void validateForeignKey(T item, ImportValidationContext<T> context, List<String> errors) {
     }
@@ -77,9 +78,9 @@ public abstract class AbstractImportService<T> implements ImportStrategy<T> {
     /**
      * 数据唯一性校验
      *
-     * @param item 导入数据
+     * @param item    导入数据
      * @param context 校验上下文
-     * @param errors 错误列表
+     * @param errors  错误列表
      */
     protected void validateUniqueness(T item, ImportValidationContext<T> context, List<String> errors) {
     }
@@ -87,9 +88,9 @@ public abstract class AbstractImportService<T> implements ImportStrategy<T> {
     /**
      * 导入前置处理
      *
-     * @param dataList 导入数据
+     * @param dataList      导入数据
      * @param updateSupport 是否支持更新
-     * @param operName 操作人
+     * @param operName      操作人
      */
     protected void beforeImport(List<T> dataList, boolean updateSupport, String operName) {
     }
@@ -157,11 +158,11 @@ public abstract class AbstractImportService<T> implements ImportStrategy<T> {
     /**
      * 批次内唯一性校验辅助方法
      *
-     * @param key 业务键
-     * @param value 校验值
-     * @param label 字段名称
+     * @param key     业务键
+     * @param value   校验值
+     * @param label   字段名称
      * @param context 校验上下文
-     * @param errors 错误列表
+     * @param errors  错误列表
      */
     protected void validateBatchUnique(String key, Object value, String label, ImportValidationContext<T> context,
                                        List<String> errors) {

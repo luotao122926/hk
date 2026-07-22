@@ -2,8 +2,8 @@
   <el-dialog
     :title="type === 'log' ? '调度日志详情' : '任务详情'"
     :visible.sync="visible"
-    width="780px"
     append-to-body
+    width="780px"
     @close="$emit('update:visible', false)"
   >
     <div class="detail-wrap">
@@ -12,30 +12,35 @@
           <div class="detail-card-title"><i class="el-icon-info"></i> 基本信息</div>
           <el-row class="detail-row">
             <el-col :span="12">
-              <div class="detail-item"><span class="detail-label">日志编号</span><span class="detail-value">{{ form.jobLogId }}</span></div>
+              <div class="detail-item"><span class="detail-label">日志编号</span><span
+                class="detail-value">{{ form.jobLogId }}</span></div>
             </el-col>
             <el-col :span="12">
               <div class="detail-item">
                 <span class="detail-label">执行状态</span>
-                <el-tag v-if="form.status === '0'" type="success" size="small">正常</el-tag>
-                <el-tag v-else type="danger" size="small">失败</el-tag>
+                <el-tag v-if="form.status === '0'" size="small" type="success">正常</el-tag>
+                <el-tag v-else size="small" type="danger">失败</el-tag>
               </div>
             </el-col>
           </el-row>
           <el-row class="detail-row">
             <el-col :span="12">
-              <div class="detail-item"><span class="detail-label">开始时间</span><span class="detail-value">{{ form.startTime }}</span></div>
+              <div class="detail-item"><span class="detail-label">开始时间</span><span
+                class="detail-value">{{ form.startTime }}</span></div>
             </el-col>
             <el-col :span="12">
-              <div class="detail-item"><span class="detail-label">结束时间</span><span class="detail-value">{{ form.endTime }}</span></div>
+              <div class="detail-item"><span class="detail-label">结束时间</span><span
+                class="detail-value">{{ form.endTime }}</span></div>
             </el-col>
           </el-row>
           <el-row class="detail-row">
             <el-col :span="12">
-              <div class="detail-item"><span class="detail-label">记录时间</span><span class="detail-value">{{ form.createTime }}</span></div>
+              <div class="detail-item"><span class="detail-label">记录时间</span><span
+                class="detail-value">{{ form.createTime }}</span></div>
             </el-col>
-            <el-col :span="12" v-if="form.startTime && form.endTime">
-              <div class="detail-item"><span class="detail-label">耗时</span><span class="detail-value">{{ costTime }} 毫秒</span></div>
+            <el-col v-if="form.startTime && form.endTime" :span="12">
+              <div class="detail-item"><span class="detail-label">耗时</span><span class="detail-value">{{ costTime }} 毫秒</span>
+              </div>
             </el-col>
           </el-row>
         </div>
@@ -44,18 +49,20 @@
           <div class="detail-card-title"><i class="el-icon-time"></i> 任务信息</div>
           <el-row class="detail-row">
             <el-col :span="12">
-              <div class="detail-item"><span class="detail-label">任务名称</span><span class="detail-value">{{ form.jobName }}</span></div>
+              <div class="detail-item"><span class="detail-label">任务名称</span><span
+                class="detail-value">{{ form.jobName }}</span></div>
             </el-col>
             <el-col :span="12">
               <div class="detail-item">
                 <span class="detail-label">任务分组</span>
-                <dict-tag :options="dict.type['sys_hk-job_group']" :value="form.jobGroup" />
+                <dict-tag :options="dict.type['sys_hk-job_group']" :value="form.jobGroup"/>
               </div>
             </el-col>
           </el-row>
           <el-row class="detail-row">
             <el-col :span="24">
-              <div class="detail-item"><span class="detail-label">日志信息</span><span class="detail-value">{{ form.jobMessage }}</span></div>
+              <div class="detail-item"><span class="detail-label">日志信息</span><span
+                class="detail-value">{{ form.jobMessage }}</span></div>
             </el-col>
           </el-row>
         </div>
@@ -69,7 +76,7 @@
           </div>
         </div>
 
-        <div class="detail-card" v-if="form.status === '1' && form.exceptionInfo">
+        <div v-if="form.status === '1' && form.exceptionInfo" class="detail-card">
           <div class="detail-card-title error-title"><i class="el-icon-warning"></i> 异常信息</div>
           <div class="error-body">
             <div class="error-msg">{{ form.exceptionInfo }}</div>
@@ -82,24 +89,26 @@
           <div class="detail-card-title"><i class="el-icon-setting"></i> 任务配置</div>
           <el-row class="detail-row">
             <el-col :span="12">
-              <div class="detail-item"><span class="detail-label">任务编号</span><span class="detail-value">{{ form.jobId }}</span></div>
+              <div class="detail-item"><span class="detail-label">任务编号</span><span
+                class="detail-value">{{ form.jobId }}</span></div>
             </el-col>
             <el-col :span="12">
-              <div class="detail-item"><span class="detail-label">任务名称</span><span class="detail-value">{{ form.jobName }}</span></div>
+              <div class="detail-item"><span class="detail-label">任务名称</span><span
+                class="detail-value">{{ form.jobName }}</span></div>
             </el-col>
           </el-row>
           <el-row class="detail-row">
             <el-col :span="12">
               <div class="detail-item">
                 <span class="detail-label">任务分组</span>
-                <dict-tag :options="dict.type['sys_hk-job_group']" :value="form.jobGroup" />
+                <dict-tag :options="dict.type['sys_hk-job_group']" :value="form.jobGroup"/>
               </div>
             </el-col>
             <el-col :span="12">
               <div class="detail-item">
                 <span class="detail-label">状态</span>
-                <el-tag v-if="form.status === '0'" type="success" size="small">正常</el-tag>
-                <el-tag v-else type="info" size="small">暂停</el-tag>
+                <el-tag v-if="form.status === '0'" size="small" type="success">正常</el-tag>
+                <el-tag v-else size="small" type="info">暂停</el-tag>
               </div>
             </el-col>
           </el-row>
@@ -109,27 +118,29 @@
           <div class="detail-card-title"><i class="el-icon-date"></i> 调度信息</div>
           <el-row class="detail-row">
             <el-col :span="12">
-              <div class="detail-item"><span class="detail-label">Cron 表达式</span><span class="detail-value mono">{{ form.cronExpression }}</span></div>
+              <div class="detail-item"><span class="detail-label">Cron 表达式</span><span
+                class="detail-value mono">{{ form.cronExpression }}</span></div>
             </el-col>
             <el-col :span="12">
-              <div class="detail-item"><span class="detail-label">下次执行时间</span><span class="detail-value">{{ parseTime(form.nextValidTime) }}</span></div>
+              <div class="detail-item"><span class="detail-label">下次执行时间</span><span
+                class="detail-value">{{ parseTime(form.nextValidTime) }}</span></div>
             </el-col>
           </el-row>
           <el-row class="detail-row">
             <el-col :span="12">
               <div class="detail-item">
                 <span class="detail-label">执行策略</span>
-                <el-tag v-if="form.misfirePolicy === '0'" type="info" size="small">默认</el-tag>
-                <el-tag v-else-if="form.misfirePolicy === '1'" type="warning" size="small">立即执行</el-tag>
-                <el-tag v-else-if="form.misfirePolicy === '2'" type="primary" size="small">执行一次</el-tag>
-                <el-tag v-else-if="form.misfirePolicy === '3'" type="danger" size="small">放弃执行</el-tag>
+                <el-tag v-if="form.misfirePolicy === '0'" size="small" type="info">默认</el-tag>
+                <el-tag v-else-if="form.misfirePolicy === '1'" size="small" type="warning">立即执行</el-tag>
+                <el-tag v-else-if="form.misfirePolicy === '2'" size="small" type="primary">执行一次</el-tag>
+                <el-tag v-else-if="form.misfirePolicy === '3'" size="small" type="danger">放弃执行</el-tag>
               </div>
             </el-col>
             <el-col :span="12">
               <div class="detail-item">
                 <span class="detail-label">并发执行</span>
-                <el-tag v-if="form.concurrent === '0'" type="success" size="small">允许</el-tag>
-                <el-tag v-else type="danger" size="small">禁止</el-tag>
+                <el-tag v-if="form.concurrent === '0'" size="small" type="success">允许</el-tag>
+                <el-tag v-else size="small" type="danger">禁止</el-tag>
               </div>
             </el-col>
           </el-row>
@@ -148,23 +159,29 @@
           <div class="detail-card-title"><i class="el-icon-document"></i> 元信息</div>
           <el-row class="detail-row">
             <el-col :span="12">
-              <div class="detail-item"><span class="detail-label">创建人</span><span class="detail-value">{{ form.createBy || '-' }}</span></div>
+              <div class="detail-item"><span class="detail-label">创建人</span><span
+                class="detail-value">{{ form.createBy || '-' }}</span></div>
             </el-col>
             <el-col :span="12">
-              <div class="detail-item"><span class="detail-label">创建时间</span><span class="detail-value">{{ form.createTime }}</span></div>
+              <div class="detail-item"><span class="detail-label">创建时间</span><span
+                class="detail-value">{{ form.createTime }}</span></div>
             </el-col>
           </el-row>
           <el-row class="detail-row">
             <el-col :span="12">
-              <div class="detail-item"><span class="detail-label">更新人</span><span class="detail-value">{{ form.updateBy || '-' }}</span></div>
+              <div class="detail-item"><span class="detail-label">更新人</span><span
+                class="detail-value">{{ form.updateBy || '-' }}</span></div>
             </el-col>
             <el-col :span="12">
-              <div class="detail-item"><span class="detail-label">更新时间</span><span class="detail-value">{{ form.updateTime || '-' }}</span></div>
+              <div class="detail-item"><span class="detail-label">更新时间</span><span
+                class="detail-value">{{ form.updateTime || '-' }}</span></div>
             </el-col>
           </el-row>
-          <el-row class="detail-row" v-if="form.remark">
+          <el-row v-if="form.remark" class="detail-row">
             <el-col :span="24">
-              <div class="detail-item"><span class="detail-label">备注</span><span class="detail-value">{{ form.remark }}</span></div>
+              <div class="detail-item"><span class="detail-label">备注</span><span class="detail-value">{{
+                  form.remark
+                }}</span></div>
             </el-col>
           </el-row>
         </div>

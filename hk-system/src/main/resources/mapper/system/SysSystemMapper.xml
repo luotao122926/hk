@@ -91,7 +91,7 @@
     <select id="selectSystemListByRoleId" parameterType="java.lang.Long" resultType="java.lang.Long">
         select rs.system_id
         from sys_role_system rs
-        left join sys_system s on s.system_id = rs.system_id
+                 left join sys_system s on s.system_id = rs.system_id
         where rs.role_id = #{roleId}
         order by s.order_num, s.system_id
     </select>
@@ -119,7 +119,8 @@
         where system_id = #{systemId}
     </select>
 
-    <insert id="insertSystem" parameterType="com.hk.system.api.domain.SysSystem" useGeneratedKeys="true" keyProperty="systemId">
+    <insert id="insertSystem" parameterType="com.hk.system.api.domain.SysSystem" useGeneratedKeys="true"
+            keyProperty="systemId">
         insert into sys_system(
         <if test="systemId != null and systemId != 0">
             system_id,
@@ -214,7 +215,9 @@
     </update>
 
     <delete id="deleteSystemById" parameterType="java.lang.Long">
-        delete from sys_system where system_id = #{systemId}
+        delete
+        from sys_system
+        where system_id = #{systemId}
     </delete>
 
     <delete id="deleteSystemByIds" parameterType="java.lang.Long">

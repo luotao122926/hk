@@ -1,11 +1,11 @@
 package com.hk.system.mapper;
 
-import java.util.List;
-import java.util.Map;
-
-import org.apache.ibatis.annotations.Param;
 import com.hk.system.domain.SysNotice;
 import com.hk.system.domain.SysNoticeRead;
+import org.apache.ibatis.annotations.Param;
+
+import java.util.List;
+import java.util.Map;
 
 /**
  * 公告已读记录 数据层

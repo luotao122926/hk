@@ -9,6 +9,7 @@ Domains: style, color, industry
 """
 
 import argparse
+
 from core import CSV_CONFIG, MAX_RESULTS, search, search_all
 
 
@@ -109,6 +110,7 @@ if __name__ == "__main__":
         result = search(args.query, args.domain, args.max_results)
         if args.json:
             import json
+
             print(json.dumps(result, indent=2, ensure_ascii=False))
         else:
             print(format_output(result))

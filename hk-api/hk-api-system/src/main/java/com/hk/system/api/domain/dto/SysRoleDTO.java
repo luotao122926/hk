@@ -2,11 +2,11 @@ package com.hk.system.api.domain.dto;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.hk.common.core.web.domain.BaseDTO;
-import com.hk.system.api.domain.*;
-import java.util.Date;
-import java.util.Set;
 import lombok.Getter;
 import lombok.Setter;
+
+import java.util.Date;
+import java.util.Set;
 
 /**
  * SysRoleDTO
@@ -39,26 +39,30 @@ public class SysRoleDTO extends BaseDTO {
     private String dataScope;
 
     /**
-    * 鑿滃崟鏍戦€夋嫨椤规槸鍚﹀叧鑱旀樉绀?     */
+     * 鑿滃崟鏍戦€夋嫨椤规槸鍚﹀叧鑱旀樉绀?
+     */
     private boolean menuCheckStrictly;
 
     /**
-    * 閮ㄩ棬鏍戦€夋嫨椤规槸鍚﹀叧鑱旀樉绀?     */
+     * 閮ㄩ棬鏍戦€夋嫨椤规槸鍚﹀叧鑱旀樉绀?
+     */
     private boolean deptCheckStrictly;
 
     private String status;
 
     /**
-    * 鍒犻櫎鏍囧織
-    */
+     * 鍒犻櫎鏍囧織
+     */
     private String delFlag;
 
     /**
-    * 鐢ㄦ埛鏄惁瀛樺湪姝よ鑹叉爣璇?     */
+     * 鐢ㄦ埛鏄惁瀛樺湪姝よ鑹叉爣璇?
+     */
     private boolean flag = false;
 
     /**
-    * 鑿滃崟缁?     */
+     * 鑿滃崟缁?
+     */
     private Long[] menuIds;
 
     private Long[] systemIds;
@@ -68,11 +72,12 @@ public class SysRoleDTO extends BaseDTO {
     private Long[] btnIds;
 
     /**
-    * 閮ㄩ棬缁?     */
+     * 閮ㄩ棬缁?
+     */
     private Long[] deptIds;
 
     /**
-    * 瑙掕壊鑿滃崟鏉冮檺
-    */
+     * 瑙掕壊鑿滃崟鏉冮檺
+     */
     private Set<String> permissions;
 }

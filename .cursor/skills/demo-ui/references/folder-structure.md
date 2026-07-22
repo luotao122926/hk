@@ -4,12 +4,12 @@
 
 ## 路径对照
 
-| 后端 Controller | module | resource | 前端目录 |
-|-----------------|--------|----------|----------|
-| `@RequestMapping("/hk-system/post")` | hk-system | post | `views/hk-system/post/` |
-| `@RequestMapping("/hk-system/user")` | hk-system | user | `views/hk-system/user/` |
-| `@RequestMapping("/hk-monitor/operlog")` | hk-monitor | operlog | `views/hk-monitor/operlog/` |
-| `@RequestMapping("/tool/gen")` | tool | gen | `views/tool/gen/` |
+| 后端 Controller                            | module     | resource | 前端目录                        |
+|------------------------------------------|------------|----------|-----------------------------|
+| `@RequestMapping("/hk-system/post")`     | hk-system  | post     | `views/hk-system/post/`     |
+| `@RequestMapping("/hk-system/user")`     | hk-system  | user     | `views/hk-system/user/`     |
+| `@RequestMapping("/hk-monitor/operlog")` | hk-monitor | operlog  | `views/hk-monitor/operlog/` |
+| `@RequestMapping("/tool/gen")`           | tool       | gen      | `views/tool/gen/`           |
 
 ## 标准树
 
@@ -34,21 +34,21 @@ ui/src/
 
 ## 命名
 
-| 类型 | 规则 | 示例 |
-|------|------|------|
-| API 文件 | 小写 resource | `hk-api/hk-system/post.ts` |
-| 列表函数 | `list` + BusinessName | `listPost` |
-| 类型 | BusinessName + `VO` / `Query` | `SysPostVO` |
-| 路由 path（若注册） | `/{module}/{resource}` | `/hk-system/post` |
+| 类型           | 规则                            | 示例                         |
+|--------------|-------------------------------|----------------------------|
+| API 文件       | 小写 resource                   | `hk-api/hk-system/post.ts` |
+| 列表函数         | `list` + BusinessName         | `listPost`                 |
+| 类型           | BusinessName + `VO` / `Query` | `SysPostVO`                |
+| 路由 path（若注册） | `/{module}/{resource}`        | `/hk-system/post`          |
 
 ## 路由注册（生成列表页后）
 
 本项目菜单路由在 `ui/src/config/menu.ts` 写死；业务页需在 `ui/src/router/index.ts` 覆盖占位页：
 
-| 参数 | 说明 |
-|------|------|
+| 参数             | 说明                                    |
+|----------------|---------------------------------------|
 | `frontendPage` | 与菜单 `path` 一致，如 `/algorithm-exec/log` |
-| 视图路径 | `views` + 去掉首 `/` 的 `frontendPage` |
+| 视图路径           | `views` + 去掉首 `/` 的 `frontendPage`    |
 
 ```ts
 // ui/src/router/index.ts

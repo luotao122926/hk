@@ -2,7 +2,7 @@ import serviceManifest from './service-manifest.json'
 
 const microAppId = process.env.VUE_APP_MICRO_APP || ''
 const activeMicroApp = serviceManifest[microAppId] || null
-const sharedRoutePaths = new Set(['/','/index','/redirect','/404','/401','/login','/register','/lock'])
+const sharedRoutePaths = new Set(['/', '/index', '/redirect', '/404', '/401', '/login', '/register', '/lock'])
 
 function normalizePath(input = '') {
   if (!input) {
@@ -34,7 +34,7 @@ function matchesPrefix(path, prefixes = []) {
 }
 
 function cloneRoute(route, children) {
-  const nextRoute = { ...route }
+  const nextRoute = {...route}
   if (children && children.length) {
     nextRoute.children = children
   } else {

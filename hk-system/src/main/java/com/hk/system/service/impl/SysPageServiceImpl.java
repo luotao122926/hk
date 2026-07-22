@@ -4,25 +4,35 @@ import com.hk.system.domain.SysPage;
 import com.hk.system.mapper.SysPageMapper;
 import com.hk.system.service.ISysPageService;
 import jakarta.annotation.Resource;
-import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+
 @Service
 public class SysPageServiceImpl implements ISysPageService {
-    @Resource private SysPageMapper pageMapper;
+    @Resource
+    private SysPageMapper pageMapper;
 
     @Override
-    public List<SysPage> selectPageList(SysPage query) { return pageMapper.selectPageList(query); }
+    public List<SysPage> selectPageList(SysPage query) {
+        return pageMapper.selectPageList(query);
+    }
 
     @Override
-    public List<SysPage> selectPageAll() { return pageMapper.selectPageAll(); }
+    public List<SysPage> selectPageAll() {
+        return pageMapper.selectPageAll();
+    }
 
     @Override
-    public SysPage selectPageById(Long pageId, Long systemId) { return pageMapper.selectPageById(pageId); }
+    public SysPage selectPageById(Long pageId, Long systemId) {
+        return pageMapper.selectPageById(pageId);
+    }
 
     @Override
-    public int insertPage(SysPage page) { return pageMapper.insertPage(page); }
+    public int insertPage(SysPage page) {
+        return pageMapper.insertPage(page);
+    }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -31,7 +41,9 @@ public class SysPageServiceImpl implements ISysPageService {
     }
 
     @Override
-    public int updatePage(SysPage page) { return pageMapper.updatePage(page); }
+    public int updatePage(SysPage page) {
+        return pageMapper.updatePage(page);
+    }
 
     @Override
     @Transactional(rollbackFor = Exception.class)

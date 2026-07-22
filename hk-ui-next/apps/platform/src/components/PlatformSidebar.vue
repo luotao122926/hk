@@ -1,5 +1,5 @@
-<script setup lang="ts">
-import type { PlatformMenuItem } from '../types'
+<script lang="ts" setup>
+import type {PlatformMenuItem} from '../types'
 
 defineProps<{
   menus: PlatformMenuItem[]
@@ -20,16 +20,16 @@ const emit = defineEmits<{
       </div>
     </div>
 
-    <nav class="platform-sidebar__nav" aria-label="平台菜单">
+    <nav aria-label="平台菜单" class="platform-sidebar__nav">
       <button
-        v-for="item in menus"
-        :key="item.key"
-        type="button"
-        class="platform-menu-item"
-        :class="{ 'platform-menu-item--active': item.active }"
-        @click="emit('select', item)"
+          v-for="item in menus"
+          :key="item.key"
+          :class="{ 'platform-menu-item--active': item.active }"
+          class="platform-menu-item"
+          type="button"
+          @click="emit('select', item)"
       >
-        <span class="platform-menu-item__icon" aria-hidden="true">{{ item.icon }}</span>
+        <span aria-hidden="true" class="platform-menu-item__icon">{{ item.icon }}</span>
         <span class="platform-menu-item__content">
           <strong>{{ item.title }}</strong>
           <small>{{ item.description }}</small>
@@ -38,7 +38,7 @@ const emit = defineEmits<{
     </nav>
 
     <div class="platform-sidebar__status">
-      <span class="platform-sidebar__status-dot" />
+      <span class="platform-sidebar__status-dot"/>
       <div>
         <strong>Gateway Online</strong>
         <small>统一网关转发中</small>
@@ -55,9 +55,8 @@ const emit = defineEmits<{
   display: flex;
   flex-direction: column;
   gap: 22px;
-  background:
-    radial-gradient(circle at 20% 10%, rgba(20, 184, 166, 0.18), transparent 32%),
-    linear-gradient(180deg, #07111f 0%, #0c1727 58%, #111827 100%);
+  background: radial-gradient(circle at 20% 10%, rgba(20, 184, 166, 0.18), transparent 32%),
+  linear-gradient(180deg, #07111f 0%, #0c1727 58%, #111827 100%);
   color: #dbeafe;
   box-shadow: 18px 0 45px rgba(15, 23, 42, 0.16);
 }
@@ -115,10 +114,9 @@ const emit = defineEmits<{
   font: inherit;
   text-align: left;
   cursor: pointer;
-  transition:
-    background 0.2s ease,
-    transform 0.2s ease,
-    color 0.2s ease;
+  transition: background 0.2s ease,
+  transform 0.2s ease,
+  color 0.2s ease;
 }
 
 .platform-menu-item:hover,

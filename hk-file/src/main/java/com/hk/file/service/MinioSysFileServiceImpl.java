@@ -1,16 +1,16 @@
 package com.hk.file.service;
 
-import java.io.InputStream;
-
+import com.hk.common.core.utils.StringUtils;
+import com.hk.file.config.MinioConfig;
+import com.hk.file.utils.FileUploadUtils;
 import io.minio.MinioClient;
 import io.minio.PutObjectArgs;
 import io.minio.RemoveObjectArgs;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
-import com.hk.common.core.utils.StringUtils;
-import com.hk.file.config.MinioConfig;
-import com.hk.file.utils.FileUploadUtils;
+
+import java.io.InputStream;
 
 /**
  * Minio 文件存储

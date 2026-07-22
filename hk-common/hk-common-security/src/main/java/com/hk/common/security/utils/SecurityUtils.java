@@ -1,6 +1,5 @@
 package com.hk.common.security.utils;
 
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import com.hk.common.core.constant.SecurityConstants;
 import com.hk.common.core.constant.TokenConstants;
 import com.hk.common.core.constant.UserConstants;
@@ -9,6 +8,7 @@ import com.hk.common.core.utils.ServletUtils;
 import com.hk.common.core.utils.StringUtils;
 import com.hk.system.api.model.LoginUser;
 import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
 /**
  * 权限获取工具类
