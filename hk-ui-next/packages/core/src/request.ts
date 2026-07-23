@@ -1,6 +1,7 @@
 import {runtimeEnv} from '@hk/config'
 import {clearAuthSession, getAccessToken, getPermissionContext} from './storage'
 import {showError} from './prompt'
+import {createCurrentLoginRedirect} from './auth-guards'
 
 export interface RequestOptions extends RequestInit {
     path: string
@@ -32,7 +33,8 @@ function redirectToLogin() {
     const authAppOrigin = import.meta.env.VITE_AUTH_APP_ORIGIN || '/hk/auth'
     const authBaseUrl = new URL(`${authAppOrigin.replace(/\/$/, '')}/`, window.location.origin)
     const loginUrl = new URL('login', authBaseUrl)
-    loginUrl.searchParams.set('redirect', window.location.href)
+    const redirect = createCurrentLoginRedirect()
+    if (redirect) loginUrl.searchParams.set('redirect', redirect)
 
     redirectingToLogin = true
     window.location.replace(loginUrl.toString())

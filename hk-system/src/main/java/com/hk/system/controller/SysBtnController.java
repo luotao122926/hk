@@ -66,7 +66,7 @@ public class SysBtnController extends BaseController {
 
     @Log(title = "按钮管理", businessType = BusinessType.DELETE)
     @DeleteMapping("/{btnIds}")
-    public AjaxResult remove(@PathVariable("btnIds") Long[] btnIds) {
+    public AjaxResult remove(@PathVariable Long[] btnIds) {
         return toAjax(btnService.deleteBtnByIds(btnIds));
     }
 }

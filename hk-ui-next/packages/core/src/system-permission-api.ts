@@ -43,6 +43,10 @@ export interface PermissionSystem {
     systemId: string | number
     code: string
     name: string
+    systemType: '0' | '1'
+    icon?: string
+    path?: string
+    orderNum?: number
     menus: PermissionMenu[]
 }
 

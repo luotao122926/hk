@@ -77,10 +77,13 @@ export function unlockScreen(password: string) {
     })
 }
 
-export async function getInfo() {
+export async function getInfo(options: {
+    redirectOnUnauthorized?: boolean
+} = {}) {
     const response = await request<UserInfoResponse>({
         path: '/system/user/getInfo',
-        method: 'GET'
+        method: 'GET',
+        redirectOnUnauthorized: options.redirectOnUnauthorized
     })
     response.user = {
         ...response.user,

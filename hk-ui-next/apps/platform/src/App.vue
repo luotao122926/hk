@@ -1,12 +1,22 @@
 <script lang="ts" setup>
 import {onMounted, ref} from 'vue'
 import {SystemPromptHost} from '@hk/ui'
-import {getInfo, getUserProfile, hasAccessToken, isSystemAccount, logout as logoutApi, type UserProfile} from '@hk/core'
+import {
+  createCurrentLoginRedirect,
+  getInfo,
+  getUserProfile,
+  hasAccessToken,
+  isSystemAccount,
+  logout as logoutApi,
+  type PermissionResource,
+  type UserProfile
+} from '@hk/core'
 import PlatformHome from './components/PlatformHome.vue'
 
 const loading = ref(true)
 const errorMessage = ref('')
 const profile = ref<UserProfile | null>(getUserProfile())
+const permissionResource = ref<PermissionResource | null>(null)
 
 function getAuthLoginUrl() {
   const authAppOrigin = import.meta.env.VITE_AUTH_APP_ORIGIN || '/hk/auth'
@@ -19,7 +29,8 @@ function redirectToLogin() {
     window.location.replace(loginUrl.href)
     return
   }
-  loginUrl.searchParams.set('redirect', window.location.href)
+  const redirect = createCurrentLoginRedirect()
+  if (redirect) loginUrl.searchParams.set('redirect', redirect)
   window.location.replace(loginUrl.href)
 }
 
@@ -45,8 +56,9 @@ async function bootstrapShell() {
   }
 
   try {
-    const response = await getInfo()
+    const response = await getInfo({redirectOnUnauthorized: false})
     profile.value = response.user
+    permissionResource.value = response.permissionResource || null
     redirectSystemAccount(response.user)
   } catch (error) {
     if (!hasAccessToken()) {
@@ -67,6 +79,7 @@ onMounted(bootstrapShell)
       :error-message="errorMessage"
       :loading="loading"
       :profile="profile"
+      :permission-resource="permissionResource"
       @logout="handleLogout"
   />
   <SystemPromptHost/>

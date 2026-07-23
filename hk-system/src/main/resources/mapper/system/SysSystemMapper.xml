@@ -7,6 +7,7 @@
         <id property="systemId" column="system_id"/>
         <result property="systemCode" column="system_code"/>
         <result property="systemName" column="system_name"/>
+        <result property="systemType" column="system_type"/>
         <result property="icon" column="icon"/>
         <result property="path" column="path"/>
         <result property="orderNum" column="order_num"/>
@@ -22,6 +23,7 @@
         select system_id,
                system_code,
                system_name,
+               system_type,
                icon,
                path,
                order_num,
@@ -46,6 +48,9 @@
         <if test="systemName != null and systemName != ''">
             and system_name like concat('%', #{systemName}, '%')
         </if>
+        <if test="systemType != null and systemType != ''">
+            and system_type = #{systemType}
+        </if>
         <if test="status != null and status != ''">
             and status = #{status}
         </if>
@@ -68,6 +73,7 @@
         select distinct s.system_id,
                         s.system_code,
                         s.system_name,
+                        s.system_type,
                         s.icon,
                         s.path,
                         s.order_num,
@@ -119,6 +125,15 @@
         where system_id = #{systemId}
     </select>
 
+    <select id="countSystemByTypeExcludingId" resultType="java.lang.Integer">
+        select count(1)
+        from sys_system
+        where system_type = #{systemType}
+        <if test="excludeSystemId != null">
+            and system_id != #{excludeSystemId}
+        </if>
+    </select>
+
     <insert id="insertSystem" parameterType="com.hk.system.api.domain.SysSystem" useGeneratedKeys="true"
             keyProperty="systemId">
         insert into sys_system(
@@ -130,6 +145,9 @@
         </if>
         <if test="systemName != null and systemName != ''">
             system_name,
+        </if>
+        <if test="systemType != null and systemType != ''">
+            system_type,
         </if>
         <if test="icon != null">
             icon,
@@ -160,6 +178,9 @@
         <if test="systemName != null and systemName != ''">
             #{systemName},
         </if>
+        <if test="systemType != null and systemType != ''">
+            #{systemType},
+        </if>
         <if test="icon != null">
             #{icon},
         </if>
@@ -184,10 +205,10 @@
 
     <insert id="batchInsert">
         insert into sys_system
-        (system_code, system_name, icon, path, order_num, status, create_by, create_time, remark)
+        (system_code, system_name, system_type, icon, path, order_num, status, create_by, create_time, remark)
         values
         <foreach collection="list" item="item" separator=",">
-            (#{item.systemCode}, #{item.systemName}, #{item.icon}, #{item.path}, #{item.orderNum},
+            (#{item.systemCode}, #{item.systemName}, #{item.systemType}, #{item.icon}, #{item.path}, #{item.orderNum},
             #{item.status}, #{item.createBy}, sysdate(), #{item.remark})
         </foreach>
     </insert>
@@ -200,6 +221,9 @@
             </if>
             <if test="systemName != null and systemName != ''">
                 system_name = #{systemName},
+            </if>
+            <if test="systemType != null and systemType != ''">
+                system_type = #{systemType},
             </if>
             <if test="icon != null">
                 icon = #{icon},

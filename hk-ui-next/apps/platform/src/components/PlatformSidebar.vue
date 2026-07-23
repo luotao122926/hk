@@ -1,172 +1,59 @@
 <script lang="ts" setup>
-import type {PlatformMenuItem} from '../types'
+import type {PermissionMenu, PermissionPage, PermissionSystem} from '@hk/core'
 
 defineProps<{
-  menus: PlatformMenuItem[]
+  systems: PermissionSystem[]
+  selectedSystemId: string
+  selectedPageId: string
+  menus: PermissionMenu[]
 }>()
 
 const emit = defineEmits<{
-  select: [item: PlatformMenuItem]
+  selectSystem: [systemId: string | number]
+  selectPage: [menu: PermissionMenu, page: PermissionPage]
 }>()
 </script>
 
 <template>
   <aside class="platform-sidebar">
     <div class="platform-sidebar__brand">
-      <div class="platform-sidebar__logo">HK</div>
-      <div>
-        <strong>华科平台</strong>
-        <span>Cloud Portal</span>
-      </div>
+      <span class="platform-sidebar__logo">HK</span>
+      <div><strong>{{ systems.find(item => String(item.systemId) === selectedSystemId)?.name || '业务平台' }}</strong><small>Business workspace</small></div>
     </div>
 
-    <nav aria-label="平台菜单" class="platform-sidebar__nav">
-      <button
-          v-for="item in menus"
-          :key="item.key"
-          :class="{ 'platform-menu-item--active': item.active }"
-          class="platform-menu-item"
-          type="button"
-          @click="emit('select', item)"
-      >
-        <span aria-hidden="true" class="platform-menu-item__icon">{{ item.icon }}</span>
-        <span class="platform-menu-item__content">
-          <strong>{{ item.title }}</strong>
-          <small>{{ item.description }}</small>
-        </span>
-      </button>
+    <nav aria-label="业务菜单" class="platform-sidebar__nav">
+      <section v-for="menu in menus" :key="menu.menuId" class="platform-menu">
+        <p>{{ menu.name }}</p>
+        <button
+            v-for="page in menu.pages"
+            :key="page.pageId"
+            :class="{'is-active': String(page.pageId) === selectedPageId}"
+            type="button"
+            @click="emit('selectPage', menu, page)"
+        >
+          <span aria-hidden="true">{{ page.icon || menu.icon || '·' }}</span>
+          {{ page.name }}
+        </button>
+      </section>
+      <p v-if="!menus.length" class="platform-sidebar__empty">暂无可访问页面</p>
     </nav>
 
-    <div class="platform-sidebar__status">
-      <span class="platform-sidebar__status-dot"/>
-      <div>
-        <strong>Gateway Online</strong>
-        <small>统一网关转发中</small>
-      </div>
+    <div class="platform-systems" aria-label="可访问系统">
+      <button
+          v-for="system in systems"
+          :key="system.systemId"
+          :class="{'is-active': String(system.systemId) === selectedSystemId}"
+          :title="system.name"
+          type="button"
+          @click="emit('selectSystem', system.systemId)"
+      >
+        <span>{{ system.icon || system.code.slice(0, 2) }}</span>
+        <small>{{ system.code }}</small>
+      </button>
     </div>
   </aside>
 </template>
 
 <style scoped>
-.platform-sidebar {
-  width: 276px;
-  min-height: 100vh;
-  padding: 22px 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 22px;
-  background: radial-gradient(circle at 20% 10%, rgba(20, 184, 166, 0.18), transparent 32%),
-  linear-gradient(180deg, #07111f 0%, #0c1727 58%, #111827 100%);
-  color: #dbeafe;
-  box-shadow: 18px 0 45px rgba(15, 23, 42, 0.16);
-}
-
-.platform-sidebar__brand {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 10px 18px;
-  border-bottom: 1px solid rgba(226, 232, 240, 0.1);
-}
-
-.platform-sidebar__brand strong,
-.platform-sidebar__status strong,
-.platform-menu-item strong {
-  display: block;
-}
-
-.platform-sidebar__brand span,
-.platform-sidebar__status small,
-.platform-menu-item small {
-  display: block;
-  margin-top: 4px;
-  color: rgba(219, 234, 254, 0.62);
-  font-size: 12px;
-}
-
-.platform-sidebar__logo {
-  width: 44px;
-  height: 44px;
-  display: grid;
-  place-items: center;
-  border-radius: 16px;
-  background: linear-gradient(135deg, #14b8a6, #38bdf8);
-  color: #022c22;
-  font-weight: 900;
-  letter-spacing: -0.04em;
-}
-
-.platform-sidebar__nav {
-  display: grid;
-  gap: 8px;
-}
-
-.platform-menu-item {
-  width: 100%;
-  border: 0;
-  border-radius: 16px;
-  padding: 12px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-  transition: background 0.2s ease,
-  transform 0.2s ease,
-  color 0.2s ease;
-}
-
-.platform-menu-item:hover,
-.platform-menu-item--active {
-  background: rgba(255, 255, 255, 0.1);
-  transform: translateX(2px);
-}
-
-.platform-menu-item--active {
-  box-shadow: inset 3px 0 0 #2dd4bf;
-}
-
-.platform-menu-item__icon {
-  width: 38px;
-  height: 38px;
-  flex: 0 0 38px;
-  display: grid;
-  place-items: center;
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.1);
-  font-size: 18px;
-}
-
-.platform-menu-item__content {
-  min-width: 0;
-}
-
-.platform-sidebar__status {
-  margin-top: auto;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 14px;
-  border: 1px solid rgba(45, 212, 191, 0.18);
-  border-radius: 18px;
-  background: rgba(20, 184, 166, 0.08);
-}
-
-.platform-sidebar__status-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 999px;
-  background: #2dd4bf;
-  box-shadow: 0 0 0 6px rgba(45, 212, 191, 0.12);
-}
-
-@media (max-width: 920px) {
-  .platform-sidebar {
-    width: 100%;
-    min-height: auto;
-  }
-}
+.platform-sidebar{width:260px;min-height:100vh;padding:18px 14px;display:flex;flex-direction:column;gap:18px;background:#101820;color:#e5edf5}.platform-sidebar__brand{display:flex;align-items:center;gap:11px;padding:6px 8px 16px;border-bottom:1px solid rgba(255,255,255,.1)}.platform-sidebar__logo{width:40px;height:40px;display:grid;place-items:center;border-radius:6px;background:#2f855a;color:#fff;font-weight:800}.platform-sidebar__brand strong,.platform-sidebar__brand small{display:block}.platform-sidebar__brand small{margin-top:3px;color:#8da0b3;font-size:11px}.platform-sidebar__nav{display:grid;gap:15px}.platform-menu{display:grid;gap:4px}.platform-menu p{margin:0 8px 3px;color:#8da0b3;font-size:11px;font-weight:700}.platform-menu button{min-height:36px;padding:0 10px;display:flex;align-items:center;gap:9px;border:0;border-radius:5px;background:transparent;color:#cbd5df;text-align:left;cursor:pointer}.platform-menu button:hover,.platform-menu button.is-active{background:#263746;color:#fff}.platform-menu button.is-active{box-shadow:inset 3px 0 #4ade80}.platform-sidebar__empty{margin:8px;color:#8da0b3;font-size:13px}.platform-systems{margin-top:auto;padding-top:14px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;border-top:1px solid rgba(255,255,255,.1)}.platform-systems button{min-width:0;height:52px;padding:5px 3px;display:grid;place-items:center;border:1px solid transparent;border-radius:6px;background:#1a2835;color:#b8c6d3;cursor:pointer}.platform-systems button.is-active{border-color:#4ade80;background:#254536;color:#fff}.platform-systems span{font-size:13px;font-weight:800}.platform-systems small{max-width:100%;overflow:hidden;font-size:9px;text-overflow:ellipsis}.platform-systems button:focus-visible,.platform-menu button:focus-visible{outline:2px solid #4ade80;outline-offset:2px}@media(max-width:900px){.platform-sidebar{width:100%;min-height:auto}.platform-systems{grid-template-columns:repeat(auto-fit,minmax(56px,1fr))}}
 </style>

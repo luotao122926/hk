@@ -7,8 +7,20 @@ import java.util.List;
 
 /**
  * Loads the resources visible to a user in one system/menu/page hierarchy.
+ *
+ * @author hk
+ * @date 2026-07-23 16:00:00
  */
 public interface PermissionResourceMapper {
+    /**
+     * Loads the complete resource hierarchy for one user category.
+     *
+     * @param userId user identifier
+     * @param allAccess whether role bindings should be bypassed
+     * @param systemType requested system type
+     * @return flattened permission resource rows
+     */
     List<PermissionResourceRow> selectResourceRows(@Param("userId") Long userId,
-                                                   @Param("admin") boolean admin);
+                                                   @Param("allAccess") boolean allAccess,
+                                                   @Param("systemType") String systemType);
 }

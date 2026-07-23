@@ -42,22 +42,66 @@ export function resolveAccountHome(profile: UserProfile | null = getUserProfile(
     return isSystemAccount(profile) ? '/hk/system/workspace' : '/hk/'
 }
 
+export type LoginRedirectApp = 'platform' | 'system'
+
+interface LoginRedirectDescriptor {
+    app: LoginRedirectApp
+    path: string
+}
+
+function getApplicationOrigin(app: LoginRedirectApp) {
+    const configured = app === 'system'
+        ? import.meta.env.VITE_SYSTEM_APP_ORIGIN || '/hk/system'
+        : import.meta.env.VITE_PLATFORM_APP_ORIGIN || '/hk'
+    const browserOrigin = typeof window === 'undefined' ? 'http://localhost' : window.location.origin
+    return new URL(`${configured.replace(/\/$/, '')}/`, browserOrigin)
+}
+
+function normalizeRoutePath(path: string) {
+    if (!path.startsWith('/') || path.startsWith('//')) return ''
+    const route = new URL(path, 'http://route.local')
+    if (/\/(?:login|register)\/?$/.test(route.pathname)) return ''
+    return `${route.pathname}${route.search}${route.hash}`
+}
+
+export function createLoginRedirect(app: LoginRedirectApp, routePath: string) {
+    const path = normalizeRoutePath(routePath)
+    return path ? JSON.stringify({app, path} satisfies LoginRedirectDescriptor) : ''
+}
+
+export function createCurrentLoginRedirect() {
+    if (typeof window === 'undefined') return ''
+    const systemOrigin = getApplicationOrigin('system')
+    const app: LoginRedirectApp = systemOrigin.origin === window.location.origin
+        && window.location.pathname.startsWith(systemOrigin.pathname.replace(/\/$/, ''))
+        ? 'system'
+        : 'platform'
+    const applicationOrigin = getApplicationOrigin(app)
+    const basePath = applicationOrigin.pathname.replace(/\/$/, '')
+    const routePath = basePath && window.location.pathname.startsWith(basePath)
+        ? window.location.pathname.slice(basePath.length) || '/'
+        : window.location.pathname
+    return createLoginRedirect(app, `${routePath}${window.location.search}${window.location.hash}`)
+}
+
 export function resolveLoginRedirect(target: unknown, baseOrigin?: string) {
     if (typeof target !== 'string' || !target.trim()) {
         return ''
     }
 
     try {
-        const base = baseOrigin || (typeof window === 'undefined' ? 'http://localhost' : window.location.origin)
-        const url = new URL(target, base)
-        if (!['http:', 'https:'].includes(url.protocol)) {
-            return ''
-        }
-        if (/\/(?:login|register)\/?$/.test(url.pathname)) {
-            return ''
-        }
-        return target
+        const parsed = JSON.parse(target) as Partial<LoginRedirectDescriptor>
+        if (parsed.app !== 'platform' && parsed.app !== 'system') return ''
+        const path = normalizeRoutePath(String(parsed.path || ''))
+        if (!path) return ''
+        return new URL(path.replace(/^\//, ''), getApplicationOrigin(parsed.app)).href
     } catch {
-        return ''
+        // Accept old relative redirects during deployment, but never an origin-bearing URL.
+        const path = normalizeRoutePath(target)
+        if (!path) return ''
+        const origin = baseOrigin
+            ? new URL(`${baseOrigin.replace(/\/$/, '')}/`, window.location.origin)
+            : getApplicationOrigin('platform')
+        return new URL(path.replace(/^\//, ''), origin).href
     }
 }

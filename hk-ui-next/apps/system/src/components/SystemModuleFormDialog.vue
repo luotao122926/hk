@@ -22,6 +22,7 @@ const form = reactive<SystemModuleRow>({
   systemId: undefined,
   systemCode: '',
   systemName: '',
+  systemType: '1',
   icon: '',
   path: '',
   orderNum: 0,
@@ -38,6 +39,7 @@ watch(
         systemId: undefined,
         systemCode: '',
         systemName: '',
+        systemType: '1',
         icon: '',
         path: '',
         orderNum: 0,
@@ -119,6 +121,13 @@ function handleSubmit() {
         <label class="module-dialog-field">
           <span>系统名称</span>
           <input v-model="form.systemName" maxlength="100" placeholder="请输入系统名称" type="text"/>
+        </label>
+        <label class="module-dialog-field">
+          <span>系统类型</span>
+          <select v-model="form.systemType">
+            <option value="0">系统管理</option>
+            <option value="1">业务平台</option>
+          </select>
         </label>
         <label class="module-dialog-field">
           <span>系统图标</span>

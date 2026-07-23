@@ -1,22 +1,18 @@
 <script lang="ts" setup>
-import {computed, onMounted, reactive, ref} from 'vue'
-import {useRoute, useRouter} from 'vue-router'
+import {computed, onMounted, reactive, shallowRef} from 'vue'
+import {useRoute} from 'vue-router'
 import {
   clearRememberedAccount,
-  getInfo,
   getRememberedAccount,
   login,
-  resolveAccountHome,
   resolveLoginRedirect,
   setRememberedAccount,
-  unlockScreenState,
-  type UserProfile
+  unlockScreenState
 } from '@hk/core'
 import {runtimeEnv} from '@hk/config'
 import AuthFrame from '../components/AuthFrame.vue'
 import {useCaptcha} from '../composables/useCaptcha'
 
-const router = useRouter()
 const route = useRoute()
 const {captchaEnabled, captchaImage, captchaUuid, refreshCaptcha} = useCaptcha()
 
@@ -26,29 +22,19 @@ const form = reactive({
   rememberMe: false,
   code: ''
 })
-const loading = ref(false)
-const errorMessage = ref('')
+const loading = shallowRef(false)
+const errorMessage = shallowRef('')
 
 const redirectPath = computed(() => resolveLoginRedirect(route.query.redirect))
 
-function resolveRuntimeAccountHome(fallback: string) {
+function getPlatformHome() {
   const platformAppOrigin = import.meta.env.VITE_PLATFORM_APP_ORIGIN || '/hk'
-  const systemAppOrigin = import.meta.env.VITE_SYSTEM_APP_ORIGIN || '/hk/system'
-
-  if (fallback.includes('/hk/system')) {
-    return `${systemAppOrigin.replace(/\/$/, '')}/workspace`
-  }
   return platformAppOrigin.replace(/\/$/, '') || '/'
 }
 
-function navigateToRedirect(user: UserProfile) {
-  const accountHome = resolveRuntimeAccountHome(resolveAccountHome(user))
-  const nextUrl = redirectPath.value || accountHome
-  if (/^https?:\/\//.test(nextUrl) || nextUrl.startsWith('/hk/')) {
-    window.location.href = nextUrl
-    return
-  }
-  router.replace(nextUrl)
+function navigateToRedirect() {
+  const nextUrl = redirectPath.value || getPlatformHome()
+  window.location.replace(new URL(nextUrl, window.location.origin).href)
 }
 
 function validateForm() {
@@ -78,7 +64,6 @@ async function handleSubmit() {
       code: form.code.trim(),
       uuid: captchaUuid.value
     })
-    const info = await getInfo()
     unlockScreenState()
 
     if (form.rememberMe) {
@@ -91,7 +76,7 @@ async function handleSubmit() {
       clearRememberedAccount()
     }
 
-    navigateToRedirect(info.user)
+    navigateToRedirect()
   } catch (error) {
     errorMessage.value = error instanceof Error ? error.message : '登录失败'
     form.code = ''

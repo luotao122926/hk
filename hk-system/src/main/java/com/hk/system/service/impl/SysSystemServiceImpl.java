@@ -25,9 +25,14 @@ import java.util.*;
 
 /**
  * 系统模块管理服务实现。
+ *
+ * @author hk
+ * @date 2026-07-23 16:00:00
  */
 @Service
 public class SysSystemServiceImpl extends ServiceImpl<SysSystemMapper, SysSystem> implements ISysSystemService {
+    private static final String SYSTEM_MANAGEMENT_TYPE = "0";
+    private static final String BUSINESS_PLATFORM_TYPE = "1";
     @Resource
     private SysSystemMapper systemMapper;
 
@@ -172,6 +177,7 @@ public class SysSystemServiceImpl extends ServiceImpl<SysSystemMapper, SysSystem
     @Override
     @Transactional(rollbackFor = Exception.class)
     public int insertSystem(SysSystemDTO system) {
+        normalizeAndValidateSystemType(system);
         SysSystem entity = systemConvert.toEntity(system);
         int rows = systemMapper.insertSystem(entity);
         system.setSystemId(entity.getSystemId());
@@ -181,12 +187,33 @@ public class SysSystemServiceImpl extends ServiceImpl<SysSystemMapper, SysSystem
 
     @Override
     public int batchInsert(List<SysSystem> list) {
-        return list == null || list.isEmpty() ? 0 : systemMapper.batchInsert(list);
+        if (list == null || list.isEmpty()) {
+            return 0;
+        }
+        long managementCount = 0;
+        for (SysSystem system : list) {
+            if (StringUtils.isEmpty(system.getSystemType())) {
+                system.setSystemType(BUSINESS_PLATFORM_TYPE);
+            }
+            if (!SYSTEM_MANAGEMENT_TYPE.equals(system.getSystemType())
+                    && !BUSINESS_PLATFORM_TYPE.equals(system.getSystemType())) {
+                throw new ServiceException("Unsupported system type");
+            }
+            if (SYSTEM_MANAGEMENT_TYPE.equals(system.getSystemType())) {
+                managementCount++;
+            }
+        }
+        if (managementCount > 1 || managementCount == 1
+                && systemMapper.countSystemByTypeExcludingId(SYSTEM_MANAGEMENT_TYPE, null) > 0) {
+            throw new ServiceException("Only one system-management system is allowed");
+        }
+        return systemMapper.batchInsert(list);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public int updateSystem(SysSystemDTO system) {
+        normalizeAndValidateSystemType(system);
         int rows = systemMapper.updateSystem(systemConvert.toEntity(system));
         systemMenuMapper.deleteSystemMenuBySystemId(system.getSystemId());
         insertSystemMenu(system);
@@ -232,6 +259,25 @@ public class SysSystemServiceImpl extends ServiceImpl<SysSystemMapper, SysSystem
             list.add(systemMenu);
         }
         return systemMenuMapper.batchSystemMenu(list);
+    }
+
+    /**
+     * Applies the business default and enforces the single management-system rule.
+     *
+     * @param system system data being created or updated
+     */
+    private void normalizeAndValidateSystemType(SysSystemDTO system) {
+        if (StringUtils.isEmpty(system.getSystemType())) {
+            system.setSystemType(BUSINESS_PLATFORM_TYPE);
+        }
+        if (!SYSTEM_MANAGEMENT_TYPE.equals(system.getSystemType())
+                && !BUSINESS_PLATFORM_TYPE.equals(system.getSystemType())) {
+            throw new ServiceException("Unsupported system type");
+        }
+        if (SYSTEM_MANAGEMENT_TYPE.equals(system.getSystemType())
+                && systemMapper.countSystemByTypeExcludingId(system.getSystemType(), system.getSystemId()) > 0) {
+            throw new ServiceException("Only one system-management system is allowed");
+        }
     }
 
     private String menuKey(Long id) {

@@ -59,6 +59,7 @@ function handleExport() {
     {label: '系统编号', value: 'systemId'},
     {label: '系统编码', value: 'systemCode'},
     {label: '系统名称', value: 'systemName'},
+    {label: '系统类型', value: (row) => (row.systemType === '0' ? '系统管理' : '业务平台')},
     {label: '系统图标', value: 'icon'},
     {label: '路由路径', value: 'path'},
     {label: '显示顺序', value: 'orderNum'},
@@ -99,6 +100,14 @@ onMounted(state.fetchSystemModules)
               <option value="1">停用</option>
             </select>
           </label>
+          <label class="module-field">
+            <span>系统类型</span>
+            <select v-model="state.query.systemType">
+              <option value="">全部</option>
+              <option value="0">系统管理</option>
+              <option value="1">业务平台</option>
+            </select>
+          </label>
           <div class="module-actions">
             <button :disabled="state.loading.value" class="module-btn" @click="handleSearch">
               {{ state.loading.value ? '查询中...' : '查询' }}
@@ -131,6 +140,7 @@ onMounted(state.fetchSystemModules)
               <th>系统编号</th>
               <th>系统编码</th>
               <th>系统名称</th>
+              <th>系统类型</th>
               <th>图标</th>
               <th>路由路径</th>
               <th>显示顺序</th>
@@ -145,6 +155,7 @@ onMounted(state.fetchSystemModules)
               <td>{{ row.systemId }}</td>
               <td>{{ row.systemCode }}</td>
               <td>{{ row.systemName }}</td>
+              <td>{{ row.systemType === '0' ? '系统管理' : '业务平台' }}</td>
               <td>{{ row.icon || '-' }}</td>
               <td>{{ row.path || '-' }}</td>
               <td>{{ row.orderNum }}</td>

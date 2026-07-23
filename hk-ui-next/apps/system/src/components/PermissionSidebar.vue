@@ -17,14 +17,7 @@ onMounted(() => navigation.load())
       </div>
     </div>
 
-    <label class="permission-sidebar__system">
-      <span>当前系统</span>
-      <select v-model="navigation.selectedSystemId" @change="navigation.selectSystem(navigation.selectedSystemId)">
-        <option v-for="system in navigation.systems" :key="system.systemId" :value="String(system.systemId)">
-          {{ system.name }}
-        </option>
-      </select>
-    </label>
+    <p class="permission-sidebar__system-name">{{ navigation.selectedSystem?.name || '系统管理' }}</p>
 
     <nav aria-label="系统菜单" class="permission-sidebar__nav">
       <section v-for="menu in navigation.menus" :key="menu.menuId" class="permission-menu">
@@ -107,6 +100,13 @@ onMounted(() => navigation.load())
 .permission-sidebar__nav {
   display: grid;
   gap: 16px;
+}
+
+.permission-sidebar__system-name {
+  margin: 0;
+  padding: 0 8px;
+  color: #94a3b8;
+  font-size: 12px;
 }
 
 .permission-menu {

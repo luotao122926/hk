@@ -15,13 +15,18 @@ export interface PermissionNavigationItem {
     page: PermissionPage
 }
 
+function normalizePermissionPath(path?: string) {
+    if (!path) return ''
+    return `/${path.replace(/^\/+/, '')}`
+}
+
 export function findPermissionPage(resource: PermissionResource | null | undefined, path: string, routeName?: string) {
     for (const system of resource?.systems || []) {
         for (const menu of system.menus || []) {
             const page = (menu.pages || []).find((item) =>
                 (routeName && item.routeName === routeName)
-                || item.path === path
-                || Boolean(item.path && path.startsWith(`${item.path}/`))
+                || normalizePermissionPath(item.path) === path
+                || Boolean(item.path && path.startsWith(`${normalizePermissionPath(item.path)}/`))
             )
             if (page) return {system, menu, page}
         }
@@ -37,7 +42,9 @@ export function firstPermissionPage(resource: PermissionResource | null | undefi
 }
 
 export function permissionPageLocation(item: PermissionNavigationItem) {
-    const pagePath = item.page.path || (item.page.routeName ? `/${item.page.routeName}` : item.menu.path) || '/'
+    const pagePath = normalizePermissionPath(
+        item.page.path || (item.page.routeName ? item.page.routeName : item.menu.path)
+    ) || '/'
     return {
         path: pagePath,
         query: {
@@ -52,9 +59,10 @@ export function usePermissionNavigation() {
     const route = useRoute()
     const router = useRouter()
     const resource = shallowRef<PermissionResource | null>(getCachedPermissionResource())
-    const selectedSystemId = shallowRef(String(route.query.systemId || resource.value?.systems?.[0]?.systemId || ''))
+    const cachedManagementSystem = resource.value?.systems?.find((item) => item.systemType === '0')
+    const selectedSystemId = shallowRef(String(route.query.systemId || cachedManagementSystem?.systemId || ''))
 
-    const systems = computed(() => resource.value?.systems || [])
+    const systems = computed(() => (resource.value?.systems || []).filter((item) => item.systemType === '0'))
     const selectedSystem = computed(() => systems.value.find((item) => String(item.systemId) === selectedSystemId.value))
     const menus = computed(() => selectedSystem.value?.menus || [])
     const navigation = computed(() => menus.value.flatMap((menu) => (menu.pages || []).map((page) => ({
@@ -62,10 +70,14 @@ export function usePermissionNavigation() {
     }))))
 
     async function load() {
-        if (resource.value) return resource.value
+        if (resource.value) {
+            selectedSystemId.value = String(systems.value[0]?.systemId || '')
+            return resource.value
+        }
         const response = await getPermissionResource()
         resource.value = response.data
-        if (!selectedSystemId.value) selectedSystemId.value = String(response.data.systems?.[0]?.systemId || '')
+        const managementSystem = response.data.systems?.find((item) => item.systemType === '0')
+        selectedSystemId.value = String(managementSystem?.systemId || '')
         return response.data
     }
 

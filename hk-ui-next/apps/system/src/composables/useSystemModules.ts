@@ -6,6 +6,7 @@ import {
     getSystemModuleMenus,
     listSystemModules,
     type SystemModuleRow,
+    type SystemType,
     type TreeNode,
     updateSystemModule
 } from '@hk/core'
@@ -15,6 +16,7 @@ function createEmptySystemModule(): SystemModuleRow {
         systemId: undefined,
         systemCode: '',
         systemName: '',
+        systemType: '1',
         icon: '',
         path: '',
         orderNum: 0,
@@ -36,11 +38,19 @@ export function useSystemModules() {
     const menuOptions = ref<TreeNode[]>([])
     const resourceCheckedKeys = ref<Array<string | number>>([])
 
-    const query = reactive({
+    const query: {
+        pageNum: number
+        pageSize: number
+        systemCode: string
+        systemName: string
+        systemType: SystemType | ''
+        status: string
+    } = reactive({
         pageNum: 1,
         pageSize: 10,
         systemCode: '',
         systemName: '',
+        systemType: '',
         status: ''
     })
 
@@ -126,6 +136,7 @@ export function useSystemModules() {
         query.pageSize = 10
         query.systemCode = ''
         query.systemName = ''
+        query.systemType = ''
         query.status = ''
     }
 

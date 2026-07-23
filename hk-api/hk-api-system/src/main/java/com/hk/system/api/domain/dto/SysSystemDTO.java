@@ -8,6 +8,9 @@ import java.util.Date;
 
 /**
  * System transfer object.
+ *
+ * @author hk
+ * @date 2026-07-23 16:00:00
  */
 @Getter
 @Setter
@@ -28,6 +31,9 @@ public class SysSystemDTO extends BaseDTO {
      * 系统名称
      */
     private String systemName;
+
+    /** System type: 0 for system management, 1 for business platform. */
+    private String systemType;
 
     /**
      * 系统图标

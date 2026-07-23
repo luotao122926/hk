@@ -7,6 +7,10 @@
         <id property="systemId" column="system_id"/>
         <result property="systemCode" column="system_code"/>
         <result property="systemName" column="system_name"/>
+        <result property="systemType" column="system_type"/>
+        <result property="systemIcon" column="system_icon"/>
+        <result property="systemPath" column="system_path"/>
+        <result property="systemOrderNum" column="system_order_num"/>
         <result property="menuId" column="menu_id"/>
         <result property="menuName" column="menu_name"/>
         <result property="menuParentId" column="menu_parent_id"/>
@@ -36,6 +40,10 @@
         select s.system_id,
                s.system_code,
                s.system_name,
+               s.system_type,
+               s.icon       system_icon,
+               s.path       system_path,
+               s.order_num  system_order_num,
                m.menu_id,
                m.menu_name,
                m.parent_id  menu_parent_id,
@@ -74,7 +82,7 @@
                  left join sys_btn b on b.btn_id = pb.btn_id
             and b.status = '0'
             and (
-                                            #{admin} = true
+                                            #{allAccess} = true
                                                 or exists (select 1
                                                            from sys_role_btn rb
                                                                     join sys_user_role ur on ur.role_id = rb.role_id
@@ -91,7 +99,7 @@
                  left join sys_column c on c.column_id = pc.column_id
             and c.status = '0'
             and (
-                                               #{admin} = true
+                                               #{allAccess} = true
                                                    or exists (select 1
                                                               from sys_role_column rc
                                                                        join sys_user_role ur on ur.role_id = rc.role_id
@@ -103,8 +111,9 @@
                                                                 and rc.column_id = pc.column_id)
                                                )
         where s.status = '0'
+          and s.system_type = #{systemType}
           and (
-            #{admin} = true
+            #{allAccess} = true
                 or exists (select 1
                            from sys_role_system rs
                                     join sys_user_role ur on ur.role_id = rs.role_id
@@ -114,7 +123,7 @@
             )
           and (
             m.menu_id is null
-                or #{admin} = true
+                or #{allAccess} = true
                 or exists (select 1
                            from sys_role_menu rm
                                     join sys_user_role ur on ur.role_id = rm.role_id
@@ -125,7 +134,7 @@
             )
           and (
             p.page_id is null
-                or #{admin} = true
+                or #{allAccess} = true
                 or exists (select 1
                            from sys_role_page rp
                                     join sys_user_role ur on ur.role_id = rp.role_id

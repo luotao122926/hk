@@ -18,6 +18,7 @@ import org.apache.commons.lang3.builder.ToStringStyle;
  * 系统表 sys_system
  *
  * @author hk
+ * @date 2026-07-23 16:00:00
  */
 @Getter
 @Setter
@@ -47,6 +48,13 @@ public class SysSystem extends BaseEntity {
     @NotBlank(message = "系统名称不能为空")
     @Size(min = 0, max = 100, message = "系统名称长度不能超过100个字符")
     private String systemName;
+
+    /**
+     * System type: 0 for system management, 1 for business platform.
+     */
+    @Excel(name = "System type", readConverterExp = "0=System management,1=Business platform")
+    @NotBlank(message = "System type must not be blank")
+    private String systemType;
 
     /**
      * 系统图标
@@ -82,6 +90,7 @@ public class SysSystem extends BaseEntity {
                 .append("systemId", getSystemId())
                 .append("systemCode", getSystemCode())
                 .append("systemName", getSystemName())
+                .append("systemType", getSystemType())
                 .append("icon", getIcon())
                 .append("path", getPath())
                 .append("orderNum", getOrderNum())

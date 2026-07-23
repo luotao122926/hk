@@ -11,8 +11,18 @@ import org.springframework.stereotype.Service;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+/**
+ * Builds the permission resource snapshot stored with a login session.
+ *
+ * @author hk
+ * @date 2026-07-23 16:00:00
+ */
 @Service
 public class PermissionResourceServiceImpl implements IPermissionResourceService {
+
+    private static final String SYSTEM_USER_TYPE = "00";
+    private static final String SYSTEM_MANAGEMENT_TYPE = "0";
+    private static final String BUSINESS_PLATFORM_TYPE = "1";
 
     @Resource
     private PermissionResourceMapper permissionResourceMapper;
@@ -26,13 +36,19 @@ public class PermissionResourceServiceImpl implements IPermissionResourceService
         Map<String, PermissionResource.BtnResource> btns = new LinkedHashMap<>();
         Map<String, PermissionResource.ColumnResource> columns = new LinkedHashMap<>();
 
+        boolean systemUser = SYSTEM_USER_TYPE.equals(user.getUserType());
+        String systemType = systemUser ? SYSTEM_MANAGEMENT_TYPE : BUSINESS_PLATFORM_TYPE;
         for (PermissionResourceRow row : permissionResourceMapper.selectResourceRows(
-                user.getUserId(), user.isAdmin())) {
+                user.getUserId(), systemUser, systemType)) {
             PermissionResource.SystemResource system = systems.computeIfAbsent(row.getSystemId(), id -> {
                 PermissionResource.SystemResource value = new PermissionResource.SystemResource();
                 value.setSystemId(id);
                 value.setCode(row.getSystemCode());
                 value.setName(row.getSystemName());
+                value.setSystemType(row.getSystemType());
+                value.setIcon(row.getSystemIcon());
+                value.setPath(row.getSystemPath());
+                value.setOrderNum(row.getSystemOrderNum());
                 result.getSystems().add(value);
                 return value;
             });

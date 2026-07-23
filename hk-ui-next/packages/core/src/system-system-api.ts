@@ -6,13 +6,17 @@ export interface SystemModuleListQuery {
     pageSize?: number
     systemCode?: string
     systemName?: string
+    systemType?: SystemType | ''
     status?: string
 }
+
+export type SystemType = '0' | '1'
 
 export interface SystemModuleRow {
     systemId?: number | string
     systemCode: string
     systemName: string
+    systemType: SystemType
     icon?: string
     path?: string
     orderNum: number

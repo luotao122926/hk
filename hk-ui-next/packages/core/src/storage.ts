@@ -107,15 +107,17 @@ function clearSessionItem(key: string) {
 }
 
 export function getAccessToken() {
-    return getSessionItem(ACCESS_TOKEN_KEY)
+    return getCookieItem(ACCESS_TOKEN_KEY)
 }
 
 export function setAccessToken(token: string) {
-    setSessionItem(ACCESS_TOKEN_KEY, token)
+    localStorage.removeItem(ACCESS_TOKEN_KEY)
+    setCookieItem(ACCESS_TOKEN_KEY, token)
 }
 
 export function clearAccessToken() {
-    clearSessionItem(ACCESS_TOKEN_KEY)
+    localStorage.removeItem(ACCESS_TOKEN_KEY)
+    clearCookieItem(ACCESS_TOKEN_KEY)
 }
 
 export function getExpiresIn() {
