@@ -22,6 +22,9 @@ public class SysUserVO extends BaseVO {
 
     private String userName;
 
+    /** User category, for example 00 for system administrators. */
+    private String userType;
+
     private String nickName;
 
     private String email;

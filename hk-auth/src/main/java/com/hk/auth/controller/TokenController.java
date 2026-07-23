@@ -43,6 +43,7 @@ public class TokenController {
     }
 
     @DeleteMapping("logout")
+    @ApiWhitelist
     public R<?> logout(HttpServletRequest request) {
         String token = SecurityUtils.getToken(request);
         if (StringUtils.isNotEmpty(token)) {

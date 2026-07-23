@@ -76,11 +76,6 @@ public class SysSystem extends BaseEntity {
     @NotBlank(message = "系统状态不能为空")
     private String status;
 
-    /**
-     * 菜单组
-     */
-    private Long[] menuIds;
-
     @Override
     public String toString() {
         return new ToStringBuilder(this, ToStringStyle.MULTI_LINE_STYLE)
@@ -91,7 +86,6 @@ public class SysSystem extends BaseEntity {
                 .append("path", getPath())
                 .append("orderNum", getOrderNum())
                 .append("status", getStatus())
-                .append("menuIds", getMenuIds())
                 .append("createBy", getCreateBy())
                 .append("createTime", getCreateTime())
                 .append("updateBy", getUpdateBy())

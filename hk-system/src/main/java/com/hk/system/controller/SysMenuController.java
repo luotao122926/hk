@@ -8,6 +8,7 @@ import com.hk.common.log.annotation.Log;
 import com.hk.common.log.enums.BusinessType;
 import com.hk.common.security.utils.SecurityUtils;
 import com.hk.system.domain.SysMenu;
+import com.hk.system.domain.dto.SysMenuDTO;
 import com.hk.system.service.ISysMenuService;
 import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
@@ -76,13 +77,14 @@ public class SysMenuController extends BaseController {
      */
     @Log(title = "菜单管理", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@Validated @RequestBody SysMenu menu) {
+    public AjaxResult add(@Validated @RequestBody SysMenuDTO menu) {
         normalizeDirectory(menu);
-        if (!menuService.checkMenuNameUnique(menu)) {
+        SysMenu entity = menuConvert.toEntity(menu);
+        if (!menuService.checkMenuNameUnique(entity)) {
             return error("新增菜单'" + menu.getMenuName() + "'失败，菜单名称已存在");
         } else if (UserConstants.YES_FRAME.equals(menu.getIsFrame()) && !StringUtils.ishttp(menu.getPath())) {
             return error("新增菜单'" + menu.getMenuName() + "'失败，地址必须以 http(s):// 开头");
-        } else if (!menuService.checkRouteConfigUnique(menu)) {
+        } else if (!menuService.checkRouteConfigUnique(entity)) {
             return error("新增菜单'" + menu.getMenuName() + "'失败，路由名称或地址已存在");
         }
         menu.setCreateBy(SecurityUtils.getUsername());
@@ -94,15 +96,16 @@ public class SysMenuController extends BaseController {
      */
     @Log(title = "菜单管理", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@Validated @RequestBody SysMenu menu) {
+    public AjaxResult edit(@Validated @RequestBody SysMenuDTO menu) {
         normalizeDirectory(menu);
-        if (!menuService.checkMenuNameUnique(menu)) {
+        SysMenu entity = menuConvert.toEntity(menu);
+        if (!menuService.checkMenuNameUnique(entity)) {
             return error("修改菜单'" + menu.getMenuName() + "'失败，菜单名称已存在");
         } else if (UserConstants.YES_FRAME.equals(menu.getIsFrame()) && !StringUtils.ishttp(menu.getPath())) {
             return error("修改菜单'" + menu.getMenuName() + "'失败，地址必须以 http(s):// 开头");
         } else if (menu.getMenuId().equals(menu.getParentId())) {
             return error("修改菜单'" + menu.getMenuName() + "'失败，上级菜单不能选择自己");
-        } else if (!menuService.checkRouteConfigUnique(menu)) {
+        } else if (!menuService.checkRouteConfigUnique(entity)) {
             return error("修改菜单'" + menu.getMenuName() + "'失败，路由名称或地址已存在");
         }
         menu.setUpdateBy(SecurityUtils.getUsername());
@@ -151,7 +154,7 @@ public class SysMenuController extends BaseController {
         return success(menuService.buildMenus(menus));
     }
 
-    private void normalizeDirectory(SysMenu menu) {
+    private void normalizeDirectory(SysMenuDTO menu) {
         menu.setMenuType(UserConstants.TYPE_DIR);
         menu.setComponent(null);
         menu.setQuery(null);

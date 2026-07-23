@@ -1,6 +1,6 @@
 package com.hk.system.api.model;
 
-import com.hk.system.api.domain.SysUser;
+import com.hk.system.api.domain.vo.SysUserVO;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -11,6 +11,7 @@ import java.util.Set;
  * 用户信息
  *
  * @author hk
+ * @date 2026-07-23 14:30:00
  */
 @Setter
 @Getter
@@ -61,6 +62,6 @@ public class LoginUser implements Serializable {
     /**
      * 用户信息
      */
-    private SysUser sysUser;
+    private SysUserVO sysUser;
 
 }

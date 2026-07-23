@@ -16,8 +16,11 @@ function getAuthLoginUrl() {
 }
 
 async function handleLogout() {
-  await logout()
-  window.location.href = getAuthLoginUrl()
+  try {
+    await logout()
+  } finally {
+    window.location.replace(getAuthLoginUrl())
+  }
 }
 
 </script>

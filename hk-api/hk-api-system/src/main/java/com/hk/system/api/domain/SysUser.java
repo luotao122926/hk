@@ -7,7 +7,6 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 import com.hk.common.core.annotation.Excel;
 import com.hk.common.core.annotation.Excel.ColumnType;
 import com.hk.common.core.annotation.Excel.Type;
-import com.hk.common.core.annotation.Excels;
 import com.hk.common.core.constant.UserConstants;
 import com.hk.common.core.web.domain.BaseEntity;
 import com.hk.common.core.xss.Xss;
@@ -20,7 +19,6 @@ import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
 
 import java.util.Date;
-import java.util.List;
 
 /**
  * 用户对象 sys_user
@@ -129,35 +127,6 @@ public class SysUser extends BaseEntity {
      */
     private Date pwdUpdateDate;
 
-    /**
-     * 部门对象
-     */
-    @Excels({
-            @Excel(name = "部门名称", targetAttr = "deptName", type = Type.EXPORT),
-            @Excel(name = "部门负责人", targetAttr = "leader", type = Type.EXPORT)
-    })
-    private SysDept dept;
-
-    /**
-     * 角色对象
-     */
-    private List<SysRole> roles;
-
-    /**
-     * 角色组
-     */
-    private Long[] roleIds;
-
-    /**
-     * 岗位组
-     */
-    private Long[] postIds;
-
-    /**
-     * 角色ID
-     */
-    private Long roleId;
-
     public SysUser() {
 
     }
@@ -193,7 +162,6 @@ public class SysUser extends BaseEntity {
                 .append("updateBy", getUpdateBy())
                 .append("updateTime", getUpdateTime())
                 .append("remark", getRemark())
-                .append("dept", getDept())
                 .toString();
     }
 }

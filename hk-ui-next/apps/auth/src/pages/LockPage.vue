@@ -40,8 +40,11 @@ async function handleUnlock() {
 }
 
 async function handleLogout() {
-  await logout()
-  await router.replace('/login')
+  try {
+    await logout()
+  } finally {
+    await router.replace('/login')
+  }
 }
 
 onMounted(() => {

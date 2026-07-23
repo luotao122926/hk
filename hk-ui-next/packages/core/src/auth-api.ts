@@ -95,7 +95,8 @@ export async function logout() {
     try {
         await request<ApiEnvelope<unknown>>({
             path: '/auth/logout',
-            method: 'DELETE'
+            method: 'DELETE',
+            redirectOnUnauthorized: false
         })
     } finally {
         clearAuthSession()

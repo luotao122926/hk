@@ -36,6 +36,9 @@ public class SysUserDTO extends BaseDTO {
 
     private String userName;
 
+    /** User category. */
+    private String userType;
+
     private String nickName;
 
     private String email;

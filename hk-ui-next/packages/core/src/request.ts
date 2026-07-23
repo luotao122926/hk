@@ -5,6 +5,7 @@ import {showError} from './prompt'
 export interface RequestOptions extends RequestInit {
     path: string
     withToken?: boolean
+    redirectOnUnauthorized?: boolean
 }
 
 let redirectingToLogin = false
@@ -90,7 +91,7 @@ export async function request<T>(options: RequestOptions): Promise<T> {
 
     if (response.status === 401 || payloadCode === 401) {
         clearAuthSession()
-        if (options.withToken !== false) {
+        if (options.withToken !== false && options.redirectOnUnauthorized !== false) {
             redirectToLogin()
         } else {
             void showError(getPayloadMessage(payload, '认证失败，请检查登录信息'))

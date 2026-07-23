@@ -8,6 +8,7 @@ import com.hk.common.log.enums.BusinessType;
 import com.hk.common.security.utils.SecurityUtils;
 import com.hk.system.api.convert.SysSystemConvert;
 import com.hk.system.api.domain.SysSystem;
+import com.hk.system.api.domain.dto.SysSystemDTO;
 import com.hk.system.domain.vo.SysSystemResourceTree;
 import com.hk.system.service.ISysSystemService;
 import com.hk.system.service.excel.SysSystemExcelService;
@@ -50,15 +51,16 @@ public class SysSystemController extends BaseController {
 
     @GetMapping("/{systemId}")
     public AjaxResult getInfo(@PathVariable Long systemId) {
-        return success(systemConvert.toVo(systemService.selectSystemById(systemId)));
+        return success(systemConvert.toVoFromDto(systemService.selectSystemDetailById(systemId)));
     }
 
     @Log(title = "系统管理", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@Validated @RequestBody SysSystem system) {
-        if (!systemService.checkSystemNameUnique(system)) {
+    public AjaxResult add(@Validated @RequestBody SysSystemDTO system) {
+        SysSystem entity = systemConvert.toEntity(system);
+        if (!systemService.checkSystemNameUnique(entity)) {
             return error("新增系统'" + system.getSystemName() + "'失败，系统名称已存在");
-        } else if (!systemService.checkSystemCodeUnique(system)) {
+        } else if (!systemService.checkSystemCodeUnique(entity)) {
             return error("新增系统'" + system.getSystemName() + "'失败，系统编码已存在");
         }
         system.setCreateBy(SecurityUtils.getUsername());
@@ -67,10 +69,11 @@ public class SysSystemController extends BaseController {
 
     @Log(title = "系统管理", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@Validated @RequestBody SysSystem system) {
-        if (!systemService.checkSystemNameUnique(system)) {
+    public AjaxResult edit(@Validated @RequestBody SysSystemDTO system) {
+        SysSystem entity = systemConvert.toEntity(system);
+        if (!systemService.checkSystemNameUnique(entity)) {
             return error("修改系统'" + system.getSystemName() + "'失败，系统名称已存在");
-        } else if (!systemService.checkSystemCodeUnique(system)) {
+        } else if (!systemService.checkSystemCodeUnique(entity)) {
             return error("修改系统'" + system.getSystemName() + "'失败，系统编码已存在");
         }
         system.setUpdateBy(SecurityUtils.getUsername());

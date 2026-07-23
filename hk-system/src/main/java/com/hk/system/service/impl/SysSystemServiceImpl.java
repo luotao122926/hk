@@ -6,9 +6,12 @@ import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.utils.StringUtils;
 import com.hk.common.security.utils.SecurityUtils;
 import com.hk.system.api.domain.SysSystem;
+import com.hk.system.api.convert.SysSystemConvert;
+import com.hk.system.api.domain.dto.SysSystemDTO;
 import com.hk.system.domain.SysBtn;
 import com.hk.system.domain.SysMenu;
 import com.hk.system.domain.SysPage;
+import com.hk.system.domain.SysMenuPage;
 import com.hk.system.domain.SysSystemMenu;
 import com.hk.system.domain.vo.SysSystemResourceTree;
 import com.hk.system.domain.vo.SysSystemResourceTreeNode;
@@ -39,6 +42,12 @@ public class SysSystemServiceImpl extends ServiceImpl<SysSystemMapper, SysSystem
 
     @Resource
     private SysBtnMapper btnMapper;
+
+    @Resource
+    private SysMenuPageMapper menuPageMapper;
+
+    @Resource
+    private SysSystemConvert systemConvert;
 
     @Override
     public List<SysSystem> selectSystemList(SysSystem system) {
@@ -86,12 +95,21 @@ public class SysSystemServiceImpl extends ServiceImpl<SysSystemMapper, SysSystem
             nodeMap.put(node.getId(), node);
             childrenByParent.computeIfAbsent(menuKey(menu.getParentId()), key -> new ArrayList<>()).add(node);
         }
-        for (SysPage page : pages) {
+        Map<Long, SysPage> pageById = pages.stream().collect(java.util.stream.Collectors.toMap(
+                SysPage::getPageId, page -> page, (left, right) -> left));
+        List<SysMenuPage> menuPages = menuPageMapper.selectMenuPageList(new SysMenuPage()).stream()
+                .filter(relation -> Objects.equals(systemId, relation.getSystemId()))
+                .toList();
+        for (SysMenuPage relation : menuPages) {
+            SysPage page = pageById.get(relation.getPageId());
+            if (page == null) {
+                continue;
+            }
             SysSystemResourceTreeNode node = new SysSystemResourceTreeNode(
                     pageKey(page.getPageId()), page.getPageName(), "C", true);
             nodeMap.put(node.getId(), node);
             String parentKey = page.getParentId() == null || page.getParentId() == 0
-                    ? menuKey(page.getMenuId())
+                    ? menuKey(relation.getMenuId())
                     : pageKey(page.getParentId());
             childrenByParent.computeIfAbsent(parentKey, key -> new ArrayList<>()).add(node);
         }
@@ -120,7 +138,12 @@ public class SysSystemServiceImpl extends ServiceImpl<SysSystemMapper, SysSystem
 
     @Override
     public SysSystem selectSystemById(Long systemId) {
-        SysSystem system = systemMapper.selectSystemById(systemId);
+        return systemMapper.selectSystemById(systemId);
+    }
+
+    @Override
+    public SysSystemDTO selectSystemDetailById(Long systemId) {
+        SysSystemDTO system = systemConvert.toDto(systemMapper.selectSystemById(systemId));
         if (StringUtils.isNotNull(system)) {
             List<Long> menuIds = systemMenuMapper.selectMenuListBySystemId(systemId);
             system.setMenuIds(menuIds.toArray(new Long[0]));
@@ -148,8 +171,10 @@ public class SysSystemServiceImpl extends ServiceImpl<SysSystemMapper, SysSystem
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public int insertSystem(SysSystem system) {
-        int rows = systemMapper.insertSystem(system);
+    public int insertSystem(SysSystemDTO system) {
+        SysSystem entity = systemConvert.toEntity(system);
+        int rows = systemMapper.insertSystem(entity);
+        system.setSystemId(entity.getSystemId());
         insertSystemMenu(system);
         return rows;
     }
@@ -161,8 +186,8 @@ public class SysSystemServiceImpl extends ServiceImpl<SysSystemMapper, SysSystem
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public int updateSystem(SysSystem system) {
-        int rows = systemMapper.updateSystem(system);
+    public int updateSystem(SysSystemDTO system) {
+        int rows = systemMapper.updateSystem(systemConvert.toEntity(system));
         systemMenuMapper.deleteSystemMenuBySystemId(system.getSystemId());
         insertSystemMenu(system);
         return rows;
@@ -184,7 +209,7 @@ public class SysSystemServiceImpl extends ServiceImpl<SysSystemMapper, SysSystem
         return systemMapper.deleteSystemByIds(systemIds);
     }
 
-    private int insertSystemMenu(SysSystem system) {
+    private int insertSystemMenu(SysSystemDTO system) {
         if (system.getMenuIds() == null || system.getMenuIds().length == 0) {
             return 0;
         }

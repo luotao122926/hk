@@ -2,6 +2,7 @@ package com.hk.system.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.hk.system.api.domain.SysUser;
+import com.hk.system.api.domain.dto.SysUserDTO;
 
 import java.util.List;
 
@@ -25,7 +26,7 @@ public interface ISysUserService extends IService<SysUser> {
      * @param user 用户信息
      * @return 用户信息集合信息
      */
-    List<SysUser> selectAllocatedList(SysUser user);
+    List<SysUser> selectAllocatedList(SysUser user, Long roleId);
 
     /**
      * 根据条件分页查询未分配用户角色列表
@@ -33,7 +34,7 @@ public interface ISysUserService extends IService<SysUser> {
      * @param user 用户信息
      * @return 用户信息集合信息
      */
-    List<SysUser> selectUnallocatedList(SysUser user);
+    List<SysUser> selectUnallocatedList(SysUser user, Long roleId);
 
     /**
      * 通过用户名查询用户
@@ -111,7 +112,7 @@ public interface ISysUserService extends IService<SysUser> {
      * @param user 用户信息
      * @return 结果
      */
-    int insertUser(SysUser user);
+    int insertUser(SysUserDTO user);
 
     int batchInsert(List<SysUser> list);
 
@@ -129,7 +130,7 @@ public interface ISysUserService extends IService<SysUser> {
      * @param user 用户信息
      * @return 结果
      */
-    int updateUser(SysUser user);
+    int updateUser(SysUserDTO user);
 
     /**
      * 用户授权角色

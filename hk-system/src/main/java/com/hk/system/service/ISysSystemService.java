@@ -2,6 +2,7 @@ package com.hk.system.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.hk.system.api.domain.SysSystem;
+import com.hk.system.api.domain.dto.SysSystemDTO;
 import com.hk.system.domain.vo.SysSystemResourceTree;
 
 import java.util.List;
@@ -26,15 +27,17 @@ public interface ISysSystemService extends IService<SysSystem> {
 
     SysSystem selectSystemById(Long systemId);
 
+    SysSystemDTO selectSystemDetailById(Long systemId);
+
     boolean checkSystemNameUnique(SysSystem system);
 
     boolean checkSystemCodeUnique(SysSystem system);
 
-    int insertSystem(SysSystem system);
+    int insertSystem(SysSystemDTO system);
 
     int batchInsert(List<SysSystem> list);
 
-    int updateSystem(SysSystem system);
+    int updateSystem(SysSystemDTO system);
 
     int deleteSystemByIds(Long[] systemIds);
 }

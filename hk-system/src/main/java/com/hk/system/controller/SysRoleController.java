@@ -13,6 +13,8 @@ import com.hk.system.api.domain.SysDept;
 import com.hk.system.api.domain.SysRole;
 import com.hk.system.api.domain.SysSystem;
 import com.hk.system.api.domain.SysUser;
+import com.hk.system.api.domain.dto.SysRoleDTO;
+import com.hk.system.api.domain.dto.SysUserDTO;
 import com.hk.system.domain.SysUserRole;
 import com.hk.system.domain.vo.SysRoleResourceTree;
 import com.hk.system.service.ISysDeptService;
@@ -75,7 +77,7 @@ public class SysRoleController extends BaseController {
     @GetMapping(value = "/{roleId}")
     public AjaxResult getInfo(@PathVariable Long roleId) {
         roleService.checkRoleDataScope(roleId);
-        return success(roleConvert.toVo(roleService.selectRoleById(roleId)));
+        return success(roleConvert.toVoFromDto(roleService.selectRoleDetailById(roleId)));
     }
 
     @GetMapping(value = {"/resourceTree", "/resourceTree/{roleId}"})
@@ -92,10 +94,11 @@ public class SysRoleController extends BaseController {
 
     @Log(title = "角色管理", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@Validated @RequestBody SysRole role) {
-        if (!roleService.checkRoleNameUnique(role)) {
+    public AjaxResult add(@Validated @RequestBody SysRoleDTO role) {
+        SysRole entity = roleConvert.toEntity(role);
+        if (!roleService.checkRoleNameUnique(entity)) {
             return error("新增角色'" + role.getRoleName() + "'失败，角色名称已存在");
-        } else if (!roleService.checkRoleKeyUnique(role)) {
+        } else if (!roleService.checkRoleKeyUnique(entity)) {
             return error("新增角色'" + role.getRoleName() + "'失败，角色权限已存在");
         }
         role.setCreateBy(SecurityUtils.getUsername());
@@ -104,12 +107,13 @@ public class SysRoleController extends BaseController {
 
     @Log(title = "角色管理", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@Validated @RequestBody SysRole role) {
-        roleService.checkRoleAllowed(role);
+    public AjaxResult edit(@Validated @RequestBody SysRoleDTO role) {
+        SysRole entity = roleConvert.toEntity(role);
+        roleService.checkRoleAllowed(entity);
         roleService.checkRoleDataScope(role.getRoleId());
-        if (!roleService.checkRoleNameUnique(role)) {
+        if (!roleService.checkRoleNameUnique(entity)) {
             return error("修改角色'" + role.getRoleName() + "'失败，角色名称已存在");
-        } else if (!roleService.checkRoleKeyUnique(role)) {
+        } else if (!roleService.checkRoleKeyUnique(entity)) {
             return error("修改角色'" + role.getRoleName() + "'失败，角色权限已存在");
         }
         role.setUpdateBy(SecurityUtils.getUsername());
@@ -118,8 +122,8 @@ public class SysRoleController extends BaseController {
 
     @Log(title = "角色管理", businessType = BusinessType.UPDATE)
     @PutMapping("/dataScope")
-    public AjaxResult dataScope(@RequestBody SysRole role) {
-        roleService.checkRoleAllowed(role);
+    public AjaxResult dataScope(@RequestBody SysRoleDTO role) {
+        roleService.checkRoleAllowed(roleConvert.toEntity(role));
         roleService.checkRoleDataScope(role.getRoleId());
         return toAjax(roleService.authDataScope(role));
     }
@@ -145,16 +149,16 @@ public class SysRoleController extends BaseController {
     }
 
     @GetMapping("/authUser/allocatedList")
-    public TableDataInfo allocatedList(SysUser user) {
+    public TableDataInfo allocatedList(SysUserDTO user) {
         startPage();
-        List<SysUser> list = userService.selectAllocatedList(user);
+        List<SysUser> list = userService.selectAllocatedList(userConvert.toEntity(user), user.getRoleId());
         return getDataTable(list, userConvert.toVoList(list));
     }
 
     @GetMapping("/authUser/unallocatedList")
-    public TableDataInfo unallocatedList(SysUser user) {
+    public TableDataInfo unallocatedList(SysUserDTO user) {
         startPage();
-        List<SysUser> list = userService.selectUnallocatedList(user);
+        List<SysUser> list = userService.selectUnallocatedList(userConvert.toEntity(user), user.getRoleId());
         return getDataTable(list, userConvert.toVoList(list));
     }
 

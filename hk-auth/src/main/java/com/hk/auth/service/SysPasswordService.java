@@ -5,7 +5,7 @@ import com.hk.common.core.constant.Constants;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.redis.service.RedisService;
 import com.hk.common.security.utils.SecurityUtils;
-import com.hk.system.api.domain.SysUser;
+import com.hk.system.api.domain.vo.SysUserVO;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Component;
 
@@ -38,7 +38,7 @@ public class SysPasswordService {
         return CacheConstants.PWD_ERR_CNT_KEY + username;
     }
 
-    public void validate(SysUser user, String password) {
+    public void validate(SysUserVO user, String password) {
         String username = user.getUserName();
         Integer retryCount = redisService.getCacheObject(getCacheKey(username));
         if (retryCount == null) {
@@ -65,7 +65,7 @@ public class SysPasswordService {
         clearLoginRecordCache(username);
     }
 
-    public boolean matches(SysUser user, String rawPassword) {
+    public boolean matches(SysUserVO user, String rawPassword) {
         return SecurityUtils.matchesPassword(rawPassword, user.getPassword());
     }
 

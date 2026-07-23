@@ -2,6 +2,7 @@ package com.hk.system.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.hk.system.domain.SysMenu;
+import com.hk.system.domain.dto.SysMenuDTO;
 import com.hk.system.domain.vo.RouterVO;
 import com.hk.system.domain.vo.TreeSelect;
 
@@ -54,14 +55,14 @@ public interface ISysMenuService extends IService<SysMenu> {
      */
     List<RouterVO> buildMenus(List<SysMenu> menus);
 
+    List<SysMenu> buildMenuTree(List<SysMenu> menus);
+
     /**
      * 构建前端所需要树结构
      *
      * @param menus 菜单列表
      * @return 树结构列表
      */
-    List<SysMenu> buildMenuTree(List<SysMenu> menus);
-
     /**
      * 构建前端所需要下拉树结构
      *
@@ -108,7 +109,7 @@ public interface ISysMenuService extends IService<SysMenu> {
      * @param menu 菜单信息
      * @return 结果
      */
-    int insertMenu(SysMenu menu);
+    int insertMenu(SysMenuDTO menu);
 
     /**
      * 修改保存菜单信息
@@ -116,7 +117,7 @@ public interface ISysMenuService extends IService<SysMenu> {
      * @param menu 菜单信息
      * @return 结果
      */
-    int updateMenu(SysMenu menu);
+    int updateMenu(SysMenuDTO menu);
 
     /**
      * 保存菜单排序

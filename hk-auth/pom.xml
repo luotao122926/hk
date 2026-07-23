@@ -16,6 +16,12 @@
 
     <dependencies>
 
+        <!-- Hk System API models, including LoginUser -->
+        <dependency>
+            <groupId>com.hk</groupId>
+            <artifactId>hk-api-system</artifactId>
+        </dependency>
+
         <!-- SpringCloud Alibaba Nacos -->
         <dependency>
             <groupId>com.alibaba.cloud</groupId>

@@ -14,10 +14,22 @@ import lombok.Setter;
 public class SysMenuDTO extends BaseDTO {
     private static final long serialVersionUID = 1L;
 
+    /** Creator account. */
+    private String createBy;
+
+    /** Last updater account. */
+    private String updateBy;
+
+    /** Additional description. */
+    private String remark;
+
     /**
      * 菜单ID
      */
     private Long menuId;
+
+    /** System context used when binding a menu. */
+    private Long systemId;
 
     /**
      * 菜单名称

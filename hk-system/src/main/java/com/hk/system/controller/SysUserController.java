@@ -18,6 +18,8 @@ import com.hk.system.api.convert.SysUserConvert;
 import com.hk.system.api.domain.SysDept;
 import com.hk.system.api.domain.SysRole;
 import com.hk.system.api.domain.SysUser;
+import com.hk.system.api.domain.dto.SysRoleDTO;
+import com.hk.system.api.domain.dto.SysUserDTO;
 import com.hk.system.api.model.LoginUser;
 import com.hk.system.convert.SysPostConvert;
 import com.hk.system.service.*;
@@ -127,7 +129,7 @@ public class SysUserController extends BaseController {
         }
         // 角色集合
         LoginUser sysUserVo = new LoginUser();
-        sysUserVo.setSysUser(sysUser);
+        sysUserVo.setSysUser(userConvert.toVo(sysUser));
         sysUserVo.setRoles(permissionService.getRolePermission(sysUser));
         sysUserVo.setPermissionResource(permissionResourceService.getResource(sysUser));
         return R.ok(sysUserVo);
@@ -166,12 +168,12 @@ public class SysUserController extends BaseController {
     @GetMapping("getInfo")
     public AjaxResult getInfo() {
         LoginUser loginUser = SecurityUtils.getLoginUser();
-        SysUser user = loginUser.getSysUser();
+        com.hk.system.api.domain.vo.SysUserVO user = loginUser.getSysUser();
         // 角色集合
         Set<String> roles = loginUser.getRoles();
         // 权限集合
         AjaxResult ajax = AjaxResult.success();
-        ajax.put("user", userConvert.toVo(user));
+        ajax.put("user", user);
         ajax.put("roles", roles);
         ajax.put("permissionResource", loginUser.getPermissionResource());
         ajax.put("pwdChrtype", getSysAccountChrtype());
@@ -216,7 +218,7 @@ public class SysUserController extends BaseController {
             SysUser sysUser = userService.selectUserById(userId);
             ajax.put(AjaxResult.DATA_TAG, userConvert.toVo(sysUser));
             ajax.put("postIds", postService.selectPostListByUserId(userId));
-            ajax.put("roleIds", sysUser.getRoles().stream().map(SysRole::getRoleId).collect(Collectors.toList()));
+            ajax.put("roleIds", roleService.selectRoleListByUserId(userId));
         }
         List<SysRole> roles = roleService.selectRoleAll();
         List<SysRole> selectableRoles = SecurityUtils.isAdmin(userId) ? roles : roles.stream().filter(r -> !r.isAdmin()).collect(Collectors.toList());
@@ -230,14 +232,15 @@ public class SysUserController extends BaseController {
      */
     @Log(title = "用户管理", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@Validated @RequestBody SysUser user) {
+    public AjaxResult add(@Validated @RequestBody SysUserDTO user) {
+        SysUser entity = userConvert.toEntity(user);
         deptService.checkDeptDataScope(user.getDeptId());
         roleService.checkRoleDataScope(user.getRoleIds());
-        if (!userService.checkUserNameUnique(user)) {
+        if (!userService.checkUserNameUnique(entity)) {
             return error("新增用户'" + user.getUserName() + "'失败，登录账号已存在");
-        } else if (StringUtils.isNotEmpty(user.getPhonenumber()) && !userService.checkPhoneUnique(user)) {
+        } else if (StringUtils.isNotEmpty(user.getPhonenumber()) && !userService.checkPhoneUnique(entity)) {
             return error("新增用户'" + user.getUserName() + "'失败，手机号码已存在");
-        } else if (StringUtils.isNotEmpty(user.getEmail()) && !userService.checkEmailUnique(user)) {
+        } else if (StringUtils.isNotEmpty(user.getEmail()) && !userService.checkEmailUnique(entity)) {
             return error("新增用户'" + user.getUserName() + "'失败，邮箱账号已存在");
         }
         user.setCreateBy(SecurityUtils.getUsername());
@@ -250,16 +253,17 @@ public class SysUserController extends BaseController {
      */
     @Log(title = "用户管理", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@Validated @RequestBody SysUser user) {
-        userService.checkUserAllowed(user);
+    public AjaxResult edit(@Validated @RequestBody SysUserDTO user) {
+        SysUser entity = userConvert.toEntity(user);
+        userService.checkUserAllowed(entity);
         userService.checkUserDataScope(user.getUserId());
         deptService.checkDeptDataScope(user.getDeptId());
         roleService.checkRoleDataScope(user.getRoleIds());
-        if (!userService.checkUserNameUnique(user)) {
+        if (!userService.checkUserNameUnique(entity)) {
             return error("修改用户'" + user.getUserName() + "'失败，登录账号已存在");
-        } else if (StringUtils.isNotEmpty(user.getPhonenumber()) && !userService.checkPhoneUnique(user)) {
+        } else if (StringUtils.isNotEmpty(user.getPhonenumber()) && !userService.checkPhoneUnique(entity)) {
             return error("修改用户'" + user.getUserName() + "'失败，手机号码已存在");
-        } else if (StringUtils.isNotEmpty(user.getEmail()) && !userService.checkEmailUnique(user)) {
+        } else if (StringUtils.isNotEmpty(user.getEmail()) && !userService.checkEmailUnique(entity)) {
             return error("修改用户'" + user.getUserName() + "'失败，邮箱账号已存在");
         }
         user.setUpdateBy(SecurityUtils.getUsername());
@@ -310,10 +314,11 @@ public class SysUserController extends BaseController {
     public AjaxResult authRole(@PathVariable("userId") Long userId) {
         AjaxResult ajax = AjaxResult.success();
         SysUser user = userService.selectUserById(userId);
-        List<SysRole> roles = roleService.selectRolesByUserId(userId);
+        List<SysRoleDTO> roles = roleService.selectRolesByUserId(userId);
         ajax.put("user", userConvert.toVo(user));
-        List<SysRole> selectableRoles = SecurityUtils.isAdmin(userId) ? roles : roles.stream().filter(r -> !r.isAdmin()).collect(Collectors.toList());
-        ajax.put("roles", roleConvert.toVoList(selectableRoles));
+        List<SysRoleDTO> selectableRoles = SecurityUtils.isAdmin(userId) ? roles : roles.stream()
+                .filter(r -> !SysRole.isAdmin(r.getRoleId())).collect(Collectors.toList());
+        ajax.put("roles", roleConvert.toVoListFromDtoList(selectableRoles));
         return ajax;
     }
 

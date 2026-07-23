@@ -13,6 +13,7 @@ import com.hk.common.redis.service.RedisService;
 import com.hk.common.security.utils.SecurityUtils;
 import com.hk.system.api.RemoteUserService;
 import com.hk.system.api.domain.SysUser;
+import com.hk.system.api.domain.vo.SysUserVO;
 import com.hk.system.api.model.LoginUser;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Component;
@@ -62,7 +63,7 @@ public class SysLoginService {
         }
 
         LoginUser userInfo = userResult.getData();
-        SysUser user = userInfo.getSysUser();
+        SysUserVO user = userInfo.getSysUser();
         if (UserStatus.DELETED.getCode().equals(user.getDelFlag())) {
             recordLogService.recordLoginInfor(username, Constants.LOGIN_FAIL, "对不起，您的账号已被删除");
             throw new ServiceException("对不起，您的账号：" + username + " 已被删除");
@@ -112,7 +113,7 @@ public class SysLoginService {
             throw new ServiceException(userResult.getMsg());
         }
 
-        SysUser user = userResult.getData().getSysUser();
+        SysUserVO user = userResult.getData().getSysUser();
         if (!SecurityUtils.matchesPassword(password, user.getPassword())) {
             throw new ServiceException("密码错误，请重新输入");
         }

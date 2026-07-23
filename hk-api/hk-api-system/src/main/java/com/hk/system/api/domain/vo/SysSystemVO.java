@@ -17,4 +17,7 @@ public class SysSystemVO extends BaseVO {
     private String path;
     private Integer orderNum;
     private String status;
+
+    /** Associated menu identifiers. */
+    private Long[] menuIds;
 }

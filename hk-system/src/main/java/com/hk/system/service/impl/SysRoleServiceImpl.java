@@ -9,6 +9,8 @@ import com.hk.common.datascope.annotation.DataScope;
 import com.hk.common.security.utils.SecurityUtils;
 import com.hk.system.api.domain.SysRole;
 import com.hk.system.api.domain.SysSystem;
+import com.hk.system.api.convert.SysRoleConvert;
+import com.hk.system.api.domain.dto.SysRoleDTO;
 import com.hk.system.domain.*;
 import com.hk.system.domain.vo.SysRoleResourceTree;
 import com.hk.system.domain.vo.SysSystemResourceTreeNode;
@@ -79,6 +81,9 @@ public class SysRoleServiceImpl extends ServiceImpl<SysRoleMapper, SysRole> impl
     @Resource
     private SysPageColumnMapper pageColumnMapper;
 
+    @Resource
+    private SysRoleConvert roleConvert;
+
     @Override
     @DataScope(deptAlias = "d")
     public List<SysRole> selectRoleList(SysRole role) {
@@ -86,10 +91,10 @@ public class SysRoleServiceImpl extends ServiceImpl<SysRoleMapper, SysRole> impl
     }
 
     @Override
-    public List<SysRole> selectRolesByUserId(Long userId) {
+    public List<SysRoleDTO> selectRolesByUserId(Long userId) {
         List<SysRole> userRoles = roleMapper.selectRolePermissionByUserId(userId);
-        List<SysRole> roles = selectRoleAll();
-        for (SysRole role : roles) {
+        List<SysRoleDTO> roles = roleConvert.toDtoList(selectRoleAll());
+        for (SysRoleDTO role : roles) {
             for (SysRole userRole : userRoles) {
                 if (role.getRoleId().longValue() == userRole.getRoleId().longValue()) {
                     role.setFlag(true);
@@ -124,7 +129,12 @@ public class SysRoleServiceImpl extends ServiceImpl<SysRoleMapper, SysRole> impl
 
     @Override
     public SysRole selectRoleById(Long roleId) {
-        SysRole role = roleMapper.selectRoleById(roleId);
+        return roleMapper.selectRoleById(roleId);
+    }
+
+    @Override
+    public SysRoleDTO selectRoleDetailById(Long roleId) {
+        SysRoleDTO role = roleConvert.toDto(roleMapper.selectRoleById(roleId));
         if (StringUtils.isNotNull(role)) {
             List<Long> systemIds = systemMapper.selectSystemListByRoleId(roleId);
             role.setSystemIds(systemIds.toArray(new Long[0]));
@@ -261,8 +271,10 @@ public class SysRoleServiceImpl extends ServiceImpl<SysRoleMapper, SysRole> impl
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public int insertRole(SysRole role) {
-        int rows = roleMapper.insertRole(role);
+    public int insertRole(SysRoleDTO role) {
+        SysRole entity = roleConvert.toEntity(role);
+        int rows = roleMapper.insertRole(entity);
+        role.setRoleId(entity.getRoleId());
         replaceRoleResources(role);
         return rows;
     }
@@ -274,8 +286,8 @@ public class SysRoleServiceImpl extends ServiceImpl<SysRoleMapper, SysRole> impl
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public int updateRole(SysRole role) {
-        int rows = roleMapper.updateRole(role);
+    public int updateRole(SysRoleDTO role) {
+        int rows = roleMapper.updateRole(roleConvert.toEntity(role));
         replaceRoleResources(role);
         return rows;
     }
@@ -287,13 +299,13 @@ public class SysRoleServiceImpl extends ServiceImpl<SysRoleMapper, SysRole> impl
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public int authDataScope(SysRole role) {
-        roleMapper.updateRole(role);
+    public int authDataScope(SysRoleDTO role) {
+        roleMapper.updateRole(roleConvert.toEntity(role));
         roleDeptMapper.deleteRoleDeptByRoleId(role.getRoleId());
         return insertRoleDept(role);
     }
 
-    public int insertRoleMenu(SysRole role) {
+    public int insertRoleMenu(SysRoleDTO role) {
         int rows = 1;
         if (role.getMenuIds() == null || role.getMenuIds().length == 0) {
             return rows;
@@ -311,7 +323,7 @@ public class SysRoleServiceImpl extends ServiceImpl<SysRoleMapper, SysRole> impl
         return rows;
     }
 
-    public int insertRoleDept(SysRole role) {
+    public int insertRoleDept(SysRoleDTO role) {
         int rows = 1;
         if (role.getDeptIds() == null || role.getDeptIds().length == 0) {
             return rows;
@@ -329,7 +341,7 @@ public class SysRoleServiceImpl extends ServiceImpl<SysRoleMapper, SysRole> impl
         return rows;
     }
 
-    public int insertRoleSystem(SysRole role) {
+    public int insertRoleSystem(SysRoleDTO role) {
         int rows = 1;
         if (role.getSystemIds() == null || role.getSystemIds().length == 0) {
             return rows;
@@ -347,7 +359,7 @@ public class SysRoleServiceImpl extends ServiceImpl<SysRoleMapper, SysRole> impl
         return rows;
     }
 
-    private int insertRolePage(SysRole role) {
+    private int insertRolePage(SysRoleDTO role) {
         List<SysRolePage> list = distinctIds(role.getPageIds()).stream().map(pageId -> {
             SysRolePage relation = new SysRolePage();
             relation.setRoleId(role.getRoleId());
@@ -357,7 +369,7 @@ public class SysRoleServiceImpl extends ServiceImpl<SysRoleMapper, SysRole> impl
         return list.isEmpty() ? 1 : rolePageMapper.batchRolePage(list);
     }
 
-    private int insertRoleBtn(SysRole role) {
+    private int insertRoleBtn(SysRoleDTO role) {
         List<SysRoleBtn> list = distinctIds(role.getBtnIds()).stream().map(btnId -> {
             SysRoleBtn relation = new SysRoleBtn();
             relation.setRoleId(role.getRoleId());
@@ -367,7 +379,7 @@ public class SysRoleServiceImpl extends ServiceImpl<SysRoleMapper, SysRole> impl
         return list.isEmpty() ? 1 : roleBtnMapper.batchRoleBtn(list);
     }
 
-    private void replaceRoleResources(SysRole role) {
+    private void replaceRoleResources(SysRoleDTO role) {
         Long roleId = role.getRoleId();
         roleSystemMapper.deleteRoleSystemByRoleId(roleId);
         roleMenuMapper.deleteRoleMenuByRoleId(roleId);
@@ -396,7 +408,7 @@ public class SysRoleServiceImpl extends ServiceImpl<SysRoleMapper, SysRole> impl
         }
     }
 
-    private void insertContextualResources(SysRole role) {
+    private void insertContextualResources(SysRoleDTO role) {
         List<SysRoleSystem> systems = new ArrayList<>();
         List<SysRoleMenu> menus = new ArrayList<>();
         List<SysRolePage> pages = new ArrayList<>();

@@ -2,6 +2,7 @@ package com.hk.system.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.hk.system.api.domain.SysRole;
+import com.hk.system.api.domain.dto.SysRoleDTO;
 import com.hk.system.domain.SysUserRole;
 import com.hk.system.domain.vo.SysRoleResourceTree;
 
@@ -28,7 +29,7 @@ public interface ISysRoleService extends IService<SysRole> {
      * @param userId 用户ID
      * @return 角色列表
      */
-    List<SysRole> selectRolesByUserId(Long userId);
+    List<SysRoleDTO> selectRolesByUserId(Long userId);
 
     /**
      * 根据用户ID查询角色权限
@@ -60,6 +61,8 @@ public interface ISysRoleService extends IService<SysRole> {
      * @return 角色对象信息
      */
     SysRole selectRoleById(Long roleId);
+
+    SysRoleDTO selectRoleDetailById(Long roleId);
 
     SysRoleResourceTree selectRoleResourceTree(Long roleId);
 
@@ -107,7 +110,7 @@ public interface ISysRoleService extends IService<SysRole> {
      * @param role 角色信息
      * @return 结果
      */
-    int insertRole(SysRole role);
+    int insertRole(SysRoleDTO role);
 
     int batchInsert(List<SysRole> list);
 
@@ -117,7 +120,7 @@ public interface ISysRoleService extends IService<SysRole> {
      * @param role 角色信息
      * @return 结果
      */
-    int updateRole(SysRole role);
+    int updateRole(SysRoleDTO role);
 
     /**
      * 修改角色状态
@@ -133,7 +136,7 @@ public interface ISysRoleService extends IService<SysRole> {
      * @param role 角色信息
      * @return 结果
      */
-    int authDataScope(SysRole role);
+    int authDataScope(SysRoleDTO role);
 
     /**
      * 通过角色ID删除角色

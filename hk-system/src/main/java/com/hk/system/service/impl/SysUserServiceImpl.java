@@ -10,6 +10,8 @@ import com.hk.common.datascope.annotation.DataScope;
 import com.hk.common.security.utils.SecurityUtils;
 import com.hk.system.api.domain.SysRole;
 import com.hk.system.api.domain.SysUser;
+import com.hk.system.api.convert.SysUserConvert;
+import com.hk.system.api.domain.dto.SysUserDTO;
 import com.hk.system.domain.SysPost;
 import com.hk.system.domain.SysUserPost;
 import com.hk.system.domain.SysUserRole;
@@ -57,6 +59,9 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
     private SysUserPostMapper userPostMapper;
 
     @Resource
+    private SysUserConvert userConvert;
+
+    @Resource
     private ISysConfigService configService;
 
     @Resource
@@ -82,8 +87,8 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
      */
     @Override
     @DataScope(deptAlias = "d", userAlias = "u")
-    public List<SysUser> selectAllocatedList(SysUser user) {
-        return userMapper.selectAllocatedList(user);
+    public List<SysUser> selectAllocatedList(SysUser user, Long roleId) {
+        return userMapper.selectAllocatedList(user, roleId);
     }
 
     /**
@@ -94,8 +99,8 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
      */
     @Override
     @DataScope(deptAlias = "d", userAlias = "u")
-    public List<SysUser> selectUnallocatedList(SysUser user) {
-        return userMapper.selectUnallocatedList(user);
+    public List<SysUser> selectUnallocatedList(SysUser user, Long roleId) {
+        return userMapper.selectUnallocatedList(user, roleId);
     }
 
     /**
@@ -235,13 +240,15 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public int insertUser(SysUser user) {
+    public int insertUser(SysUserDTO user) {
+        SysUser entity = userConvert.toEntity(user);
         // 新增用户信息
-        int rows = userMapper.insertUser(user);
+        int rows = userMapper.insertUser(entity);
+        user.setUserId(entity.getUserId());
         // 新增用户岗位关联
-        insertUserPost(user);
+        insertUserPost(user.getUserId(), user.getPostIds());
         // 新增用户与角色管理
-        insertUserRole(user);
+        insertUserRole(user.getUserId(), user.getRoleIds());
         return rows;
     }
 
@@ -269,17 +276,17 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public int updateUser(SysUser user) {
+    public int updateUser(SysUserDTO user) {
         Long userId = user.getUserId();
         // 删除用户与角色关联
         userRoleMapper.deleteUserRoleByUserId(userId);
         // 新增用户与角色管理
-        insertUserRole(user);
+        insertUserRole(userId, user.getRoleIds());
         // 删除用户与岗位关联
         userPostMapper.deleteUserPostByUserId(userId);
         // 新增用户与岗位管理
-        insertUserPost(user);
-        return userMapper.updateUser(user);
+        insertUserPost(userId, user.getPostIds());
+        return userMapper.updateUser(userConvert.toEntity(user));
     }
 
     /**
@@ -367,23 +374,18 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
      *
      * @param user 用户对象
      */
-    public void insertUserRole(SysUser user) {
-        this.insertUserRole(user.getUserId(), user.getRoleIds());
-    }
-
     /**
      * 新增用户岗位信息
      *
      * @param user 用户对象
      */
-    public void insertUserPost(SysUser user) {
-        Long[] posts = user.getPostIds();
+    public void insertUserPost(Long userId, Long[] posts) {
         if (StringUtils.isNotEmpty(posts)) {
             // 新增用户与岗位管理
             List<SysUserPost> list = new ArrayList<SysUserPost>();
             for (Long postId : posts) {
                 SysUserPost up = new SysUserPost();
-                up.setUserId(user.getUserId());
+                up.setUserId(userId);
                 up.setPostId(postId);
                 list.add(up);
             }

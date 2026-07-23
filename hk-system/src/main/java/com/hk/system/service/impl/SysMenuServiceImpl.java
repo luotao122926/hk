@@ -9,6 +9,8 @@ import com.hk.common.core.utils.StringUtils;
 import com.hk.common.security.utils.SecurityUtils;
 import com.hk.system.api.domain.SysRole;
 import com.hk.system.domain.SysMenu;
+import com.hk.system.domain.dto.SysMenuDTO;
+import com.hk.system.convert.SysMenuConvert;
 import com.hk.system.domain.SysSystemMenu;
 import com.hk.system.domain.vo.MetaVO;
 import com.hk.system.domain.vo.RouterVO;
@@ -52,6 +54,9 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenu> impl
 
     @Resource
     private SysPageMapper pageMapper;
+
+    @Resource
+    private SysMenuConvert menuConvert;
 
     /**
      * 根据用户查询系统菜单列表
@@ -111,7 +116,7 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenu> impl
         } else {
             menus = menuMapper.selectMenuTreeByUserId(userId, systemId);
         }
-        return getChildPerms(menus, MENU_ROOT_ID);
+        return menus;
     }
 
     /**
@@ -134,8 +139,12 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenu> impl
      */
     @Override
     public List<RouterVO> buildMenus(List<SysMenu> menus) {
+        return buildMenus(menus, MENU_ROOT_ID);
+    }
+
+    private List<RouterVO> buildMenus(List<SysMenu> menus, Long parentId) {
         List<RouterVO> routers = new LinkedList<RouterVO>();
-        for (SysMenu menu : menus) {
+        for (SysMenu menu : menus.stream().filter(item -> parentId.equals(item.getParentId())).toList()) {
             RouterVO router = new RouterVO();
             router.setHidden("1".equals(menu.getVisible()));
             router.setName(getRouteName(menu));
@@ -143,11 +152,13 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenu> impl
             router.setComponent(getComponent(menu));
             router.setQuery(menu.getQuery());
             router.setMeta(new MetaVO(menu.getMenuName(), menu.getIcon(), StringUtils.equals("1", menu.getIsCache()), menu.getPath()));
-            List<SysMenu> cMenus = menu.getChildren();
+            List<SysMenu> cMenus = menus.stream()
+                    .filter(item -> menu.getMenuId().equals(item.getParentId()))
+                    .toList();
             if (StringUtils.isNotEmpty(cMenus) && UserConstants.TYPE_DIR.equals(menu.getMenuType())) {
                 router.setAlwaysShow(true);
                 router.setRedirect("noRedirect");
-                router.setChildren(buildMenus(cMenus));
+                router.setChildren(buildMenus(menus, menu.getMenuId()));
             } else if (isMenuFrame(menu)) {
                 router.setMeta(null);
                 List<RouterVO> childrenList = new ArrayList<RouterVO>();
@@ -209,8 +220,11 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenu> impl
      */
     @Override
     public List<TreeSelect> buildMenuTreeSelect(List<SysMenu> menus) {
-        List<SysMenu> menuTrees = buildMenuTree(menus);
-        return menuTrees.stream().map(TreeSelect::new).collect(Collectors.toList());
+        List<Long> ids = menus.stream().map(SysMenu::getMenuId).toList();
+        return menus.stream()
+                .filter(menu -> !ids.contains(menu.getParentId()))
+                .map(menu -> buildMenuTreeNode(menu, menus))
+                .toList();
     }
 
     /**
@@ -261,8 +275,10 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenu> impl
      */
     @Override
     @Transactional
-    public int insertMenu(SysMenu menu) {
-        int rows = menuMapper.insertMenu(menu);
+    public int insertMenu(SysMenuDTO menu) {
+        SysMenu entity = menuConvert.toEntity(menu);
+        int rows = menuMapper.insertMenu(entity);
+        menu.setMenuId(entity.getMenuId());
         saveMenuSystem(menu);
         return rows;
     }
@@ -275,13 +291,13 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenu> impl
      */
     @Override
     @Transactional
-    public int updateMenu(SysMenu menu) {
-        int rows = menuMapper.updateMenu(menu);
+    public int updateMenu(SysMenuDTO menu) {
+        int rows = menuMapper.updateMenu(menuConvert.toEntity(menu));
         saveMenuSystem(menu);
         return rows;
     }
 
-    private void saveMenuSystem(SysMenu menu) {
+    private void saveMenuSystem(SysMenuDTO menu) {
         if (menu == null || menu.getMenuId() == null || menu.getSystemId() == null) {
             return;
         }
@@ -501,7 +517,6 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenu> impl
     private void recursionFn(List<SysMenu> list, SysMenu t) {
         // 得到子节点列表
         List<SysMenu> childList = getChildList(list, t);
-        t.setChildren(childList);
         for (SysMenu tChild : childList) {
             if (hasChild(list, tChild)) {
                 recursionFn(list, tChild);
@@ -522,6 +537,15 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenu> impl
             }
         }
         return tlist;
+    }
+
+    private TreeSelect buildMenuTreeNode(SysMenu menu, List<SysMenu> menus) {
+        TreeSelect node = new TreeSelect(menu);
+        node.setChildren(menus.stream()
+                .filter(child -> menu.getMenuId().equals(child.getParentId()))
+                .map(child -> buildMenuTreeNode(child, menus))
+                .toList());
+        return node;
     }
 
     /**

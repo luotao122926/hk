@@ -26,7 +26,7 @@ public interface SysUserMapper extends BaseMapper<SysUser> {
      * @param user 用户信息
      * @return 用户信息集合信息
      */
-    List<SysUser> selectAllocatedList(SysUser user);
+    List<SysUser> selectAllocatedList(@Param("user") SysUser user, @Param("roleId") Long roleId);
 
     /**
      * 根据条件分页查询未分配用户角色列表
@@ -34,7 +34,7 @@ public interface SysUserMapper extends BaseMapper<SysUser> {
      * @param user 用户信息
      * @return 用户信息集合信息
      */
-    List<SysUser> selectUnallocatedList(SysUser user);
+    List<SysUser> selectUnallocatedList(@Param("user") SysUser user, @Param("roleId") Long roleId);
 
     /**
      * 通过用户名查询用户

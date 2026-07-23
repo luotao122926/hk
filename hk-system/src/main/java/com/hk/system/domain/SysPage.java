@@ -1,7 +1,6 @@
 package com.hk.system.domain;
 
 import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.hk.common.core.annotation.Excel;
@@ -24,12 +23,6 @@ public class SysPage extends BaseEntity {
     private Long pageId;
 
     private Long parentId;
-
-    /**
-     * Resolved menu context; not persisted on sys_page.
-     */
-    @TableField(exist = false)
-    private Long menuId;
 
     @Excel(name = "页面名称")
     @NotBlank(message = "页面名称不能为空")

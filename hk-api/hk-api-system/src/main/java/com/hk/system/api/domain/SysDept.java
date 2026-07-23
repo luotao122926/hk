@@ -10,9 +10,6 @@ import lombok.Setter;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
 
-import java.util.ArrayList;
-import java.util.List;
-
 /**
  * 部门表 sys_dept
  *
@@ -78,16 +75,6 @@ public class SysDept extends BaseEntity {
      * 删除标志
      */
     private String delFlag;
-
-    /**
-     * 父部门名称
-     */
-    private String parentName;
-
-    /**
-     * 子部门
-     */
-    private List<SysDept> children = new ArrayList<SysDept>();
 
     @Override
     public String toString() {

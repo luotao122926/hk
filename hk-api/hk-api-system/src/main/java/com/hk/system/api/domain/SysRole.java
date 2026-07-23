@@ -14,8 +14,6 @@ import lombok.Setter;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
 
-import java.util.List;
-
 /**
  * 角色表 sys_role
  *
@@ -85,40 +83,6 @@ public class SysRole extends BaseEntity {
     private String delFlag;
 
     /**
-     * 用户是否存在此角色标识
-     */
-    private boolean flag = false;
-
-    /**
-     * 菜单组
-     */
-    private Long[] menuIds;
-
-    /**
-     * 部门组
-     */
-    private Long[] deptIds;
-
-    /**
-     * 系统组
-     */
-    private Long[] systemIds;
-
-    /**
-     * 页面组
-     */
-    private Long[] pageIds;
-
-    /**
-     * 按钮组
-     */
-    private Long[] btnIds;
-
-    private Long[] columnIds;
-
-    private List<SysRoleResourceGrant> resourceGrants;
-
-    /**
      * 角色菜单权限
      */
     public SysRole() {
@@ -153,9 +117,6 @@ public class SysRole extends BaseEntity {
                 .append("updateBy", getUpdateBy())
                 .append("updateTime", getUpdateTime())
                 .append("remark", getRemark())
-                .append("systemIds", getSystemIds())
-                .append("pageIds", getPageIds())
-                .append("btnIds", getBtnIds())
                 .toString();
     }
 }

@@ -5,9 +5,7 @@
 <mapper namespace="com.hk.system.mapper.SysMenuMapper">
     <resultMap type="com.hk.system.domain.SysMenu" id="SysMenuResult">
         <id property="menuId" column="menu_id"/>
-        <result property="systemId" column="system_id"/>
         <result property="menuName" column="menu_name"/>
-        <result property="parentName" column="parent_name"/>
         <result property="parentId" column="parent_id"/>
         <result property="orderNum" column="order_num"/>
         <result property="path" column="path"/>
@@ -63,10 +61,6 @@
             </if>
             <if test="status != null and status != ''">
                 and status = #{status}
-            </if>
-            <if test="systemId != null">
-                and exists (select 1 from sys_system_menu sm where sm.menu_id = sys_menu.menu_id and sm.system_id =
-                #{systemId})
             </if>
         </where>
         order by parent_id, order_num, menu_id

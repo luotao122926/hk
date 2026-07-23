@@ -64,7 +64,7 @@ public class SysProfileController extends BaseController {
     @PutMapping
     public AjaxResult updateProfile(@RequestBody SysUser user) {
         LoginUser loginUser = SecurityUtils.getLoginUser();
-        SysUser currentUser = loginUser.getSysUser();
+        SysUser currentUser = userConvert.toEntityFromVo(loginUser.getSysUser());
         currentUser.setNickName(user.getNickName());
         currentUser.setEmail(user.getEmail());
         currentUser.setPhonenumber(user.getPhonenumber());
@@ -77,6 +77,7 @@ public class SysProfileController extends BaseController {
         }
         if (userService.updateUserProfile(currentUser)) {
             // 更新缓存用户信息
+            loginUser.setSysUser(userConvert.toVo(currentUser));
             tokenService.setLoginUser(loginUser);
             return success();
         }
@@ -103,8 +104,10 @@ public class SysProfileController extends BaseController {
         newPassword = SecurityUtils.encryptPassword(newPassword);
         if (userService.resetUserPwd(userId, newPassword) > 0) {
             // 更新缓存用户密码和密码最后修改时间
-            loginUser.getSysUser().setPwdUpdateDate(DateUtils.getNowDate());
-            loginUser.getSysUser().setPassword(newPassword);
+            SysUser currentUser = userConvert.toEntityFromVo(loginUser.getSysUser());
+            currentUser.setPwdUpdateDate(DateUtils.getNowDate());
+            currentUser.setPassword(newPassword);
+            loginUser.setSysUser(userConvert.toVo(currentUser));
             tokenService.setLoginUser(loginUser);
             return success();
         }

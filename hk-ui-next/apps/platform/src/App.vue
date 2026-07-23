@@ -31,8 +31,11 @@ function redirectSystemAccount(user: UserProfile | null) {
 }
 
 async function handleLogout() {
-  await logoutApi()
-  window.location.href = getAuthLoginUrl()
+  try {
+    await logoutApi()
+  } finally {
+    window.location.replace(getAuthLoginUrl())
+  }
 }
 
 async function bootstrapShell() {

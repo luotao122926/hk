@@ -7,8 +7,8 @@ import com.hk.common.core.utils.StringUtils;
 import com.hk.common.core.web.domain.BaseEntity;
 import com.hk.common.datascope.annotation.DataScope;
 import com.hk.common.security.utils.SecurityUtils;
-import com.hk.system.api.domain.SysRole;
-import com.hk.system.api.domain.SysUser;
+import com.hk.system.api.domain.vo.SysRoleVO;
+import com.hk.system.api.domain.vo.SysUserVO;
 import com.hk.system.api.model.LoginUser;
 import org.aspectj.lang.JoinPoint;
 import org.aspectj.lang.annotation.Aspect;
@@ -39,7 +39,7 @@ public class DataScopeAspect {
      * @param deptAlias 部门别名
      * @param userAlias 用户别名
      */
-    public static void dataScopeFilter(JoinPoint joinPoint, SysUser user, String userAlias, String deptAlias, String userField, String deptField) {
+    public static void dataScopeFilter(JoinPoint joinPoint, SysUserVO user, String userAlias, String deptAlias, String userField, String deptField) {
         StringBuilder sqlString = new StringBuilder();
         List<String> conditions = new ArrayList<String>();
         List<String> scopeCustomIds = new ArrayList<String>();
@@ -49,7 +49,7 @@ public class DataScopeAspect {
             }
         });
 
-        for (SysRole role : user.getRoles()) {
+        for (SysRoleVO role : user.getRoles()) {
             String dataScope = role.getDataScope();
             if (conditions.contains(dataScope) || StringUtils.equals(role.getStatus(), UserConstants.ROLE_DISABLE)) {
                 continue;
@@ -104,9 +104,9 @@ public class DataScopeAspect {
         // 获取当前的用户
         LoginUser loginUser = SecurityUtils.getLoginUser();
         if (StringUtils.isNotNull(loginUser)) {
-            SysUser currentUser = loginUser.getSysUser();
+            SysUserVO currentUser = loginUser.getSysUser();
             // 如果是超级管理员，则不过滤数据
-            if (StringUtils.isNotNull(currentUser) && !currentUser.isAdmin()) {
+            if (StringUtils.isNotNull(currentUser) && !UserConstants.isAdmin(currentUser.getUserId())) {
                 dataScopeFilter(joinPoint, currentUser, controllerDataScope.userAlias(), controllerDataScope.deptAlias(), controllerDataScope.userField(), controllerDataScope.deptField());
             }
         }

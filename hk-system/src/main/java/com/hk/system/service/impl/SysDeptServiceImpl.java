@@ -91,8 +91,11 @@ public class SysDeptServiceImpl extends ServiceImpl<SysDeptMapper, SysDept> impl
      */
     @Override
     public List<TreeSelect> buildDeptTreeSelect(List<SysDept> depts) {
-        List<SysDept> deptTrees = buildDeptTree(depts);
-        return deptTrees.stream().map(TreeSelect::new).collect(Collectors.toList());
+        List<Long> ids = depts.stream().map(SysDept::getDeptId).toList();
+        return depts.stream()
+                .filter(dept -> !ids.contains(dept.getParentId()))
+                .map(dept -> buildDeptTreeNode(dept, depts))
+                .toList();
     }
 
     /**
@@ -294,7 +297,6 @@ public class SysDeptServiceImpl extends ServiceImpl<SysDeptMapper, SysDept> impl
     private void recursionFn(List<SysDept> list, SysDept t) {
         // 得到子节点列表
         List<SysDept> childList = getChildList(list, t);
-        t.setChildren(childList);
         for (SysDept tChild : childList) {
             if (hasChild(list, tChild)) {
                 recursionFn(list, tChild);
@@ -322,5 +324,14 @@ public class SysDeptServiceImpl extends ServiceImpl<SysDeptMapper, SysDept> impl
      */
     private boolean hasChild(List<SysDept> list, SysDept t) {
         return getChildList(list, t).size() > 0 ? true : false;
+    }
+
+    private TreeSelect buildDeptTreeNode(SysDept dept, List<SysDept> depts) {
+        TreeSelect node = new TreeSelect(dept);
+        node.setChildren(depts.stream()
+                .filter(child -> dept.getDeptId().equals(child.getParentId()))
+                .map(child -> buildDeptTreeNode(child, depts))
+                .toList());
+        return node;
     }
 }

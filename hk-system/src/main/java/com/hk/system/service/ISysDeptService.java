@@ -28,14 +28,14 @@ public interface ISysDeptService extends IService<SysDept> {
      */
     List<TreeSelect> selectDeptTreeList(SysDept dept);
 
+    List<SysDept> buildDeptTree(List<SysDept> depts);
+
     /**
      * 构建前端所需要树结构
      *
      * @param depts 部门列表
      * @return 树结构列表
      */
-    List<SysDept> buildDeptTree(List<SysDept> depts);
-
     /**
      * 构建前端所需要下拉树结构
      *
