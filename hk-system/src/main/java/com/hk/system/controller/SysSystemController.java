@@ -6,12 +6,12 @@ import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.core.web.page.TableDataInfo;
 import com.hk.common.log.annotation.Log;
 import com.hk.common.log.enums.BusinessType;
-import com.hk.common.security.annotation.RequiresPermissions;
 import com.hk.common.security.utils.SecurityUtils;
 import com.hk.system.api.convert.SysSystemConvert;
 import com.hk.system.api.domain.SysSystem;
 import com.hk.system.domain.vo.SysSystemResourceTree;
 import com.hk.system.service.ISysSystemService;
+import com.hk.system.service.excel.SysSystemExcelService;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.validation.annotation.Validated;
@@ -30,11 +30,11 @@ public class SysSystemController extends BaseController {
 
     @Resource
     private ISysSystemService systemService;
+    @Resource private SysSystemExcelService excelService;
 
     @Resource
     private SysSystemConvert systemConvert;
 
-    @RequiresPermissions("system:system:list")
     @GetMapping("/list")
     public TableDataInfo list(SysSystem system) {
         startPage();
@@ -43,21 +43,16 @@ public class SysSystemController extends BaseController {
     }
 
     @Log(title = "系统管理", businessType = BusinessType.EXPORT)
-    @RequiresPermissions("system:system:export")
     @PostMapping("/export")
     public void export(HttpServletResponse response, SysSystem system) {
-        List<SysSystem> list = systemService.selectSystemList(system);
-        ExcelUtil<SysSystem> util = new ExcelUtil<SysSystem>(SysSystem.class);
-        util.exportExcel(response, list, "系统数据");
+        excelService.export(response, excelService.selectExportData(system));
     }
 
-    @RequiresPermissions("system:system:query")
     @GetMapping("/{systemId}")
     public AjaxResult getInfo(@PathVariable Long systemId) {
         return success(systemConvert.toVo(systemService.selectSystemById(systemId)));
     }
 
-    @RequiresPermissions("system:system:add")
     @Log(title = "系统管理", businessType = BusinessType.INSERT)
     @PostMapping
     public AjaxResult add(@Validated @RequestBody SysSystem system) {
@@ -70,7 +65,6 @@ public class SysSystemController extends BaseController {
         return toAjax(systemService.insertSystem(system));
     }
 
-    @RequiresPermissions("system:system:edit")
     @Log(title = "系统管理", businessType = BusinessType.UPDATE)
     @PutMapping
     public AjaxResult edit(@Validated @RequestBody SysSystem system) {
@@ -83,20 +77,17 @@ public class SysSystemController extends BaseController {
         return toAjax(systemService.updateSystem(system));
     }
 
-    @RequiresPermissions("system:system:remove")
     @Log(title = "系统管理", businessType = BusinessType.DELETE)
     @DeleteMapping("/{systemIds}")
     public AjaxResult remove(@PathVariable Long[] systemIds) {
         return toAjax(systemService.deleteSystemByIds(systemIds));
     }
 
-    @RequiresPermissions("system:system:query")
     @GetMapping("/optionselect")
     public AjaxResult optionselect() {
         return success(systemConvert.toVoList(systemService.selectSystemAll()));
     }
 
-    @RequiresPermissions("system:system:query")
     @GetMapping("/menuList/{systemId}")
     public AjaxResult menuList(@PathVariable("systemId") Long systemId) {
         SysSystemResourceTree tree = systemService.selectSystemResourceTree(systemId);

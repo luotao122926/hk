@@ -40,7 +40,6 @@ public class SysPageDTO extends BaseDTO {
 
     private String status;
 
-    private String perms;
 
     private String icon;
 

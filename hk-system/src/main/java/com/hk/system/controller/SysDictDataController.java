@@ -7,11 +7,11 @@ import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.core.web.page.TableDataInfo;
 import com.hk.common.log.annotation.Log;
 import com.hk.common.log.enums.BusinessType;
-import com.hk.common.security.annotation.RequiresPermissions;
 import com.hk.common.security.utils.SecurityUtils;
 import com.hk.system.api.domain.SysDictData;
 import com.hk.system.service.ISysDictDataService;
 import com.hk.system.service.ISysDictTypeService;
+import com.hk.system.service.excel.SysDictDataExcelService;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.validation.annotation.Validated;
@@ -30,6 +30,7 @@ import java.util.List;
 public class SysDictDataController extends BaseController {
     @Resource
     private ISysDictDataService dictDataService;
+    @Resource private SysDictDataExcelService excelService;
 
     @Resource
     private com.hk.system.api.convert.SysDictDataConvert dictDataConvert;
@@ -37,7 +38,6 @@ public class SysDictDataController extends BaseController {
     @Resource
     private ISysDictTypeService dictTypeService;
 
-    @RequiresPermissions("system:dict:list")
     @GetMapping("/list")
     public TableDataInfo list(SysDictData dictData) {
         startPage();
@@ -46,18 +46,14 @@ public class SysDictDataController extends BaseController {
     }
 
     @Log(title = "字典数据", businessType = BusinessType.EXPORT)
-    @RequiresPermissions("system:dict:export")
     @PostMapping("/export")
     public void export(HttpServletResponse response, SysDictData dictData) {
-        List<SysDictData> list = dictDataService.selectDictDataList(dictData);
-        ExcelUtil<SysDictData> util = new ExcelUtil<SysDictData>(SysDictData.class);
-        util.exportExcel(response, list, "字典数据");
+        excelService.export(response, excelService.selectExportData(dictData));
     }
 
     /**
      * 查询字典数据详细
      */
-    @RequiresPermissions("system:dict:query")
     @GetMapping(value = "/{dictCode}")
     public AjaxResult getInfo(@PathVariable Long dictCode) {
         return success(dictDataConvert.toVo(dictDataService.getById(dictCode)));
@@ -78,7 +74,6 @@ public class SysDictDataController extends BaseController {
     /**
      * 新增字典数据
      */
-    @RequiresPermissions("system:dict:add")
     @Log(title = "字典数据", businessType = BusinessType.INSERT)
     @PostMapping
     public AjaxResult add(@Validated @RequestBody SysDictData dict) {
@@ -89,7 +84,6 @@ public class SysDictDataController extends BaseController {
     /**
      * 修改保存字典数据
      */
-    @RequiresPermissions("system:dict:edit")
     @Log(title = "字典数据", businessType = BusinessType.UPDATE)
     @PutMapping
     public AjaxResult edit(@Validated @RequestBody SysDictData dict) {
@@ -100,7 +94,6 @@ public class SysDictDataController extends BaseController {
     /**
      * 删除字典数据
      */
-    @RequiresPermissions("system:dict:remove")
     @Log(title = "字典数据", businessType = BusinessType.DELETE)
     @DeleteMapping("/{dictCodes}")
     public AjaxResult remove(@PathVariable Long[] dictCodes) {

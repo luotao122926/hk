@@ -2,7 +2,6 @@ package com.hk.common.datascope.aspect;
 
 import com.hk.common.core.constant.Constants;
 import com.hk.common.core.constant.UserConstants;
-import com.hk.common.core.context.SecurityContextHolder;
 import com.hk.common.core.text.Convert;
 import com.hk.common.core.utils.StringUtils;
 import com.hk.common.core.web.domain.BaseEntity;
@@ -39,14 +38,13 @@ public class DataScopeAspect {
      * @param user       用户
      * @param deptAlias  部门别名
      * @param userAlias  用户别名
-     * @param permission 权限字符
      */
-    public static void dataScopeFilter(JoinPoint joinPoint, SysUser user, String userAlias, String deptAlias, String userField, String deptField, String permission) {
+    public static void dataScopeFilter(JoinPoint joinPoint, SysUser user, String userAlias, String deptAlias, String userField, String deptField) {
         StringBuilder sqlString = new StringBuilder();
         List<String> conditions = new ArrayList<String>();
         List<String> scopeCustomIds = new ArrayList<String>();
         user.getRoles().forEach(role -> {
-            if (Constants.Dept.DATA_SCOPE_CUSTOM.equals(role.getDataScope()) && StringUtils.equals(role.getStatus(), UserConstants.ROLE_NORMAL) && (StringUtils.isEmpty(permission) || StringUtils.containsAny(role.getPermissions(), Convert.toStrArray(permission)))) {
+            if (Constants.Dept.DATA_SCOPE_CUSTOM.equals(role.getDataScope()) && StringUtils.equals(role.getStatus(), UserConstants.ROLE_NORMAL)) {
                 scopeCustomIds.add(Convert.toStr(role.getRoleId()));
             }
         });
@@ -54,9 +52,6 @@ public class DataScopeAspect {
         for (SysRole role : user.getRoles()) {
             String dataScope = role.getDataScope();
             if (conditions.contains(dataScope) || StringUtils.equals(role.getStatus(), UserConstants.ROLE_DISABLE)) {
-                continue;
-            }
-            if (StringUtils.isNotEmpty(permission) && !StringUtils.containsAny(role.getPermissions(), Convert.toStrArray(permission))) {
                 continue;
             }
             if (Constants.Dept.DATA_SCOPE_ALL.equals(dataScope)) {
@@ -112,8 +107,7 @@ public class DataScopeAspect {
             SysUser currentUser = loginUser.getSysUser();
             // 如果是超级管理员，则不过滤数据
             if (StringUtils.isNotNull(currentUser) && !currentUser.isAdmin()) {
-                String permission = StringUtils.defaultIfEmpty(controllerDataScope.permission(), SecurityContextHolder.getPermission());
-                dataScopeFilter(joinPoint, currentUser, controllerDataScope.userAlias(), controllerDataScope.deptAlias(), controllerDataScope.userField(), controllerDataScope.deptField(), permission);
+                dataScopeFilter(joinPoint, currentUser, controllerDataScope.userAlias(), controllerDataScope.deptAlias(), controllerDataScope.userField(), controllerDataScope.deptField());
             }
         }
     }

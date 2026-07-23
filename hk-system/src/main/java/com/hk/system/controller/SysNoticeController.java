@@ -6,7 +6,6 @@ import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.core.web.page.TableDataInfo;
 import com.hk.common.log.annotation.Log;
 import com.hk.common.log.enums.BusinessType;
-import com.hk.common.security.annotation.RequiresPermissions;
 import com.hk.common.security.utils.SecurityUtils;
 import com.hk.system.domain.SysNotice;
 import com.hk.system.service.ISysNoticeReadService;
@@ -37,7 +36,6 @@ public class SysNoticeController extends BaseController {
     /**
      * 获取通知公告列表
      */
-    @RequiresPermissions("system:notice:list")
     @GetMapping("/list")
     public TableDataInfo list(SysNotice notice) {
         startPage();
@@ -56,7 +54,6 @@ public class SysNoticeController extends BaseController {
     /**
      * 新增通知公告
      */
-    @RequiresPermissions("system:notice:add")
     @Log(title = "通知公告", businessType = BusinessType.INSERT)
     @PostMapping
     public AjaxResult add(@Validated @RequestBody SysNotice notice) {
@@ -67,7 +64,6 @@ public class SysNoticeController extends BaseController {
     /**
      * 修改通知公告
      */
-    @RequiresPermissions("system:notice:edit")
     @Log(title = "通知公告", businessType = BusinessType.UPDATE)
     @PutMapping
     public AjaxResult edit(@Validated @RequestBody SysNotice notice) {
@@ -115,7 +111,6 @@ public class SysNoticeController extends BaseController {
     /**
      * 已读用户列表数据
      */
-    @RequiresPermissions("system:notice:list")
     @GetMapping("/readUsers/list")
     @ResponseBody
     public TableDataInfo readUsersList(Long noticeId, String searchValue) {
@@ -127,7 +122,6 @@ public class SysNoticeController extends BaseController {
     /**
      * 删除通知公告
      */
-    @RequiresPermissions("system:notice:remove")
     @Log(title = "通知公告", businessType = BusinessType.DELETE)
     @DeleteMapping("/{noticeIds}")
     public AjaxResult remove(@PathVariable Long[] noticeIds) {

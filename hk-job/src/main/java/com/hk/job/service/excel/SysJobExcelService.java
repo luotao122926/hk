@@ -1,0 +1,25 @@
+package com.hk.job.service.excel;
+
+import com.hk.common.core.importer.service.AbstractExcelService;
+import com.hk.job.domain.SysJob;
+import com.hk.job.service.ISysJobService;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+@Service
+public class SysJobExcelService extends AbstractExcelService<SysJob, ISysJobService> {
+
+    public String getBusinessType() {
+        return "job";
+    }
+
+    public Class<SysJob> getEntityClass() {
+        return SysJob.class;
+    }
+
+    public List<SysJob> selectExportData(SysJob query) {
+        return service.selectJobList(query);
+    }
+
+}

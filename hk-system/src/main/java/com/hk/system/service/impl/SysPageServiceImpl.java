@@ -1,5 +1,6 @@
 package com.hk.system.service.impl;
 
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.hk.system.domain.SysPage;
 import com.hk.system.mapper.SysPageMapper;
 import com.hk.system.service.ISysPageService;
@@ -10,7 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 @Service
-public class SysPageServiceImpl implements ISysPageService {
+public class SysPageServiceImpl extends ServiceImpl<SysPageMapper, SysPage> implements ISysPageService {
     @Resource
     private SysPageMapper pageMapper;
 

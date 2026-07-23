@@ -1,11 +1,12 @@
 package com.hk.system.mapper;
 
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.hk.system.domain.SysPageBtn;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
-public interface SysPageBtnMapper {
+public interface SysPageBtnMapper extends BaseMapper<SysPageBtn> {
     List<SysPageBtn> selectPageBtnList(@Param("query") SysPageBtn query);
 
     SysPageBtn selectByBtnId(@Param("btnId") Long btnId);

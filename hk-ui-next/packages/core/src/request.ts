@@ -1,5 +1,5 @@
 import {runtimeEnv} from '@hk/config'
-import {clearAuthSession, getAccessToken} from './storage'
+import {clearAuthSession, getAccessToken, getPermissionContext} from './storage'
 import {showError} from './prompt'
 
 export interface RequestOptions extends RequestInit {
@@ -55,6 +55,17 @@ export async function request<T>(options: RequestOptions): Promise<T> {
 
     if (options.withToken !== false && token) {
         headers.set('Authorization', `Bearer ${token}`)
+    }
+
+    if (typeof window !== 'undefined') {
+        const query = new URLSearchParams(window.location.search)
+        const stored = getPermissionContext()
+        const systemId = query.get('systemId') || stored.systemId
+        const menuId = query.get('menuId') || stored.menuId
+        const pageId = query.get('pageId') || stored.pageId
+        if (systemId != null && systemId !== '') headers.set('X-System-Id', String(systemId))
+        if (menuId != null && menuId !== '') headers.set('X-Menu-Id', String(menuId))
+        if (pageId != null && pageId !== '') headers.set('X-Page-Id', String(pageId))
     }
 
     let response: Response

@@ -1,10 +1,11 @@
 package com.hk.system.service;
 
+import com.baomidou.mybatisplus.extension.service.IService;
 import com.hk.system.domain.SysPage;
 
 import java.util.List;
 
-public interface ISysPageService {
+public interface ISysPageService extends IService<SysPage> {
     List<SysPage> selectPageList(SysPage query);
 
     List<SysPage> selectPageAll();

@@ -1,5 +1,6 @@
 package com.hk.common.core.importer.strategy;
 
+import com.hk.common.core.excel.strategy.ExcelStrategy;
 import com.hk.common.core.importer.model.ImportResult;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.web.multipart.MultipartFile;
@@ -11,14 +12,12 @@ import java.io.IOException;
  *
  * @param <T> 导入数据类型
  */
-public interface ImportStrategy<T> {
+public interface ImportStrategy<T> extends ExcelStrategy {
     /**
      * 业务类型
      *
      * @return 业务类型
      */
-    String getBusinessType();
-
     /**
      * 导入数据
      *

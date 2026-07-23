@@ -11,6 +11,7 @@ import com.hk.common.core.utils.StringUtils;
  * 导入日志服务实现
  */
 public class ImportLogServiceImpl implements ImportLogService {
+
     private static final int ERROR_LOG_MAX_LENGTH = 2000;
 
     private final ImportLogMapper importLogMapper;

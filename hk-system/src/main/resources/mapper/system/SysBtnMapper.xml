@@ -13,10 +13,12 @@
         <result property="updateTime" column="update_time"/>
         <result property="remark" column="remark"/>
     </resultMap>
+
     <sql id="btnColumns">
         btn_id
         ,page_id,btn_name,order_num,status,create_by,create_time,update_by,update_time,remark
     </sql>
+
     <select id="selectBtnList" resultMap="SysBtnResult">
         select
         <include refid="btnColumns"/>
@@ -34,27 +36,32 @@
         </where>
         order by order_num,btn_id
     </select>
+
     <select id="selectBtnAll" resultMap="SysBtnResult">
         select
         <include refid="btnColumns"/>
         from sys_btn order by order_num,btn_id
     </select>
+
     <select id="selectBtnById" resultMap="SysBtnResult">
         select
         <include refid="btnColumns"/>
         from sys_btn where btn_id=#{btnId}
     </select>
+
     <insert id="insertBtn" useGeneratedKeys="true" keyProperty="btn.btnId">
         insert into sys_btn(page_id, btn_name, order_num, status, create_by, create_time, remark)
         values (#{btn.pageId}, #{btn.btnName}, #{btn.orderNum}, #{btn.status}, #{btn.createBy}, sysdate(),
                 #{btn.remark})
     </insert>
+
     <insert id="batchInsert">
         insert into sys_btn(page_id,btn_name,order_num,status,create_by,create_time,remark) values
         <foreach collection="list" item="item" separator=",">
             (#{item.pageId},#{item.btnName},#{item.orderNum},#{item.status},#{item.createBy},sysdate(),#{item.remark})
         </foreach>
     </insert>
+
     <update id="updateBtn">
         update sys_btn
         set page_id=#{btn.pageId},
@@ -66,6 +73,7 @@
             remark=#{btn.remark}
         where btn_id = #{btn.btnId}
     </update>
+
     <update id="batchUpdate">
         update sys_btn set page_id=case btn_id <foreach collection="list" item="item">
         when #{item.btnId} then #{item.pageId}
@@ -82,15 +90,34 @@
             #{item.btnId}
         </foreach>
     </update>
+
     <delete id="deleteBtnById">
         delete
         from sys_btn
         where btn_id = #{btnId}
     </delete>
+
     <delete id="deleteBtnByIds">
         delete from sys_btn where btn_id in
         <foreach collection="btnIds" item="id" open="(" separator="," close=")">
             #{id}
         </foreach>
     </delete>
+
+    <select id="selectButtonIds" resultType="java.lang.Long">
+        select distinct pb.btn_id
+        from sys_page_btn pb
+        join sys_btn b on b.btn_id = pb.btn_id and b.status = '0'
+        where pb.system_id = #{systemId} and pb.menu_id = #{menuId} and pb.page_id = #{pageId}
+        <if test="!admin">
+            and exists (
+            select 1 from sys_role_btn rb
+            join sys_user_role ur on ur.role_id = rb.role_id
+            join sys_role r on r.role_id = rb.role_id and r.status = '0'
+            where ur.user_id = #{userId} and rb.system_id = pb.system_id
+            and rb.menu_id = pb.menu_id and rb.page_id = pb.page_id and rb.btn_id = pb.btn_id
+            )
+        </if>
+        order by pb.btn_id
+    </select>
 </mapper>

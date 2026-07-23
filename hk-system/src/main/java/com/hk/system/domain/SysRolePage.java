@@ -10,5 +10,7 @@ import lombok.Setter;
 @Setter
 public class SysRolePage {
     private Long roleId;
+    private Long systemId;
+    private Long menuId;
     private Long pageId;
 }

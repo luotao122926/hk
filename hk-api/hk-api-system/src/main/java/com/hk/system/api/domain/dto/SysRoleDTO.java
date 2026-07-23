@@ -6,7 +6,8 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.util.Date;
-import java.util.Set;
+import java.util.List;
+import com.hk.system.api.domain.SysRoleResourceGrant;
 
 /**
  * SysRoleDTO
@@ -71,6 +72,10 @@ public class SysRoleDTO extends BaseDTO {
 
     private Long[] btnIds;
 
+    private Long[] columnIds;
+
+    private List<SysRoleResourceGrant> resourceGrants;
+
     /**
      * 閮ㄩ棬缁?
      */
@@ -79,5 +84,4 @@ public class SysRoleDTO extends BaseDTO {
     /**
      * 瑙掕壊鑿滃崟鏉冮檺
      */
-    private Set<String> permissions;
 }

@@ -3,7 +3,6 @@
 <mapper namespace="com.hk.system.mapper.SysPageMapper">
     <resultMap id="SysPageResult" type="com.hk.system.domain.SysPage">
         <id property="pageId" column="page_id"/>
-        <result property="menuId" column="menu_id"/>
         <result property="parentId" column="parent_id"/>
         <result property="pageName" column="page_name"/>
         <result property="orderNum" column="order_num"/>
@@ -15,7 +14,6 @@
         <result property="isCache" column="is_cache"/>
         <result property="visible" column="visible"/>
         <result property="status" column="status"/>
-        <result property="perms" column="perms"/>
         <result property="icon" column="icon"/>
         <result property="createBy" column="create_by"/>
         <result property="createTime" column="create_time"/>
@@ -25,7 +23,7 @@
     </resultMap>
     <sql id="pageColumns">
         page_id
-        ,menu_id,parent_id,page_name,order_num,path,component,`query`,route_name,is_frame,is_cache,visible,status,perms,icon,create_by,create_time,update_by,update_time,remark
+        ,parent_id,page_name,order_num,path,component,`query`,route_name,is_frame,is_cache,visible,status,icon,create_by,create_time,update_by,update_time,remark
     </sql>
     <select id="selectPageList" resultMap="SysPageResult">
         select
@@ -39,8 +37,8 @@
                 and status=#{query.status}
             </if>
             <if test="query.systemId != null">
-                and exists (select 1 from sys_system_menu sm where sm.menu_id=sys_page.menu_id and
-                sm.system_id=#{query.systemId})
+                and exists (select 1 from sys_menu_page mp where mp.page_id=sys_page.page_id and
+                mp.system_id=#{query.systemId})
             </if>
         </where>
         order by parent_id,order_num,page_id
@@ -56,24 +54,23 @@
         from sys_page where page_id=#{pageId}
     </select>
     <insert id="insertPage" useGeneratedKeys="true" keyProperty="page.pageId">
-        insert into sys_page(menu_id, parent_id, page_name, order_num, path, component, `query`, route_name, is_frame,
-                             is_cache, visible, status, perms, icon, create_by, create_time, remark)
-        values (#{page.menuId}, #{page.parentId}, #{page.pageName}, #{page.orderNum}, #{page.path}, #{page.component},
+        insert into sys_page(parent_id, page_name, order_num, path, component, `query`, route_name, is_frame,
+                             is_cache, visible, status, icon, create_by, create_time, remark)
+        values (#{page.parentId}, #{page.pageName}, #{page.orderNum}, #{page.path}, #{page.component},
                 #{page.query}, #{page.routeName}, #{page.isFrame}, #{page.isCache}, #{page.visible}, #{page.status},
-                #{page.perms}, #{page.icon}, #{page.createBy}, sysdate(), #{page.remark})
+                #{page.icon}, #{page.createBy}, sysdate(), #{page.remark})
     </insert>
     <insert id="batchInsert">
         insert into
-        sys_page(menu_id,parent_id,page_name,order_num,path,component,`query`,route_name,is_frame,is_cache,visible,status,perms,icon,create_by,create_time,remark)
+        sys_page(parent_id,page_name,order_num,path,component,`query`,route_name,is_frame,is_cache,visible,status,icon,create_by,create_time,remark)
         values
         <foreach collection="list" item="item" separator=",">
-            (#{item.menuId},#{item.parentId},#{item.pageName},#{item.orderNum},#{item.path},#{item.component},#{item.query},#{item.routeName},#{item.isFrame},#{item.isCache},#{item.visible},#{item.status},#{item.perms},#{item.icon},#{item.createBy},sysdate(),#{item.remark})
+            (#{item.parentId},#{item.pageName},#{item.orderNum},#{item.path},#{item.component},#{item.query},#{item.routeName},#{item.isFrame},#{item.isCache},#{item.visible},#{item.status},#{item.icon},#{item.createBy},sysdate(),#{item.remark})
         </foreach>
     </insert>
     <update id="updatePage">
         update sys_page
-        set menu_id=#{page.menuId},
-            parent_id=#{page.parentId},
+        set parent_id=#{page.parentId},
             page_name=#{page.pageName},
             order_num=#{page.orderNum},
             path=#{page.path},
@@ -84,7 +81,6 @@
             is_cache=#{page.isCache},
             visible=#{page.visible},
             status=#{page.status},
-            perms=#{page.perms},
             icon=#{page.icon},
             update_by=#{page.updateBy},
             update_time=sysdate(),
@@ -93,9 +89,6 @@
     </update>
     <update id="batchUpdate">
         update sys_page set
-        menu_id=case page_id <foreach collection="list" item="item">
-        when #{item.pageId} then #{item.menuId}
-    </foreach> end,
         page_name=case page_id <foreach collection="list" item="item">
         when #{item.pageId} then #{item.pageName}
     </foreach> end,
@@ -115,7 +108,7 @@
     </update>
     <select id="countByMenuId" resultType="java.lang.Integer">
         select count(1)
-        from sys_page
+        from sys_menu_page
         where menu_id = #{menuId}
     </select>
     <delete id="deletePageById">

@@ -2,47 +2,70 @@ package com.hk.common.security.interceptor;
 
 import com.hk.common.core.constant.SecurityConstants;
 import com.hk.common.core.context.SecurityContextHolder;
+import com.hk.common.core.exception.auth.NotLoginException;
 import com.hk.common.core.utils.ServletUtils;
 import com.hk.common.core.utils.StringUtils;
+import com.hk.common.security.annotation.ApiWhitelist;
+import com.hk.common.security.annotation.InnerAuth;
 import com.hk.common.security.auth.AuthUtil;
 import com.hk.common.security.utils.SecurityUtils;
 import com.hk.system.api.model.LoginUser;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.jspecify.annotations.NonNull;
 import org.springframework.web.method.HandlerMethod;
 import org.springframework.web.servlet.AsyncHandlerInterceptor;
 
-/**
- * 自定义请求头拦截器，将Header数据封装到线程变量中方便获取
- * 注意：此拦截器会同时验证当前用户有效期自动刷新有效期
- *
- * @author hk
- */
+import java.lang.annotation.Annotation;
+import java.util.Map;
+
+/** Enforces token authentication unless an API is explicitly whitelisted. */
 public class HeaderInterceptor implements AsyncHandlerInterceptor {
     @Override
-    public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
-        if (!(handler instanceof HandlerMethod)) {
+    public boolean preHandle(@NonNull HttpServletRequest request, @NonNull HttpServletResponse response, @NonNull Object handler) {
+        if (!(handler instanceof HandlerMethod handlerMethod)) {
             return true;
         }
 
-        SecurityContextHolder.setUserId(ServletUtils.getHeader(request, SecurityConstants.DETAILS_USER_ID));
-        SecurityContextHolder.setUserName(ServletUtils.getHeader(request, SecurityConstants.DETAILS_USERNAME));
-        SecurityContextHolder.setUserKey(ServletUtils.getHeader(request, SecurityConstants.USER_KEY));
+        if (isAnnotated(handlerMethod, ApiWhitelist.class)) {
+            return true;
+        }
+        if (isAnnotated(handlerMethod, InnerAuth.class)) {
+            setForwardedContext(request);
+            return true;
+        }
 
         String token = SecurityUtils.getToken();
-        if (StringUtils.isNotEmpty(token)) {
-            LoginUser loginUser = AuthUtil.getLoginUser(token);
-            if (StringUtils.isNotNull(loginUser)) {
-                AuthUtil.verifyLoginUserExpire(loginUser);
-                SecurityContextHolder.set(SecurityConstants.LOGIN_USER, loginUser);
-            }
+        if (StringUtils.isEmpty(token)) {
+            throw new NotLoginException("No access token was provided");
         }
+        LoginUser loginUser = AuthUtil.getLoginUser(token);
+        if (StringUtils.isNull(loginUser)) {
+            throw new NotLoginException("The access token is invalid or expired");
+        }
+
+        AuthUtil.verifyLoginUserExpire(loginUser);
+        SecurityContextHolder.setUserId(String.valueOf(loginUser.getUserid()));
+        SecurityContextHolder.setUserName(loginUser.getUsername());
+        SecurityContextHolder.setUserKey(loginUser.getToken());
+        SecurityContextHolder.set(SecurityConstants.LOGIN_USER, loginUser);
+        SecurityContextHolder.set(SecurityConstants.COLUMN_PERMISSION_SCOPES,
+                loginUser.getColumnPermissionScopes() == null ? Map.of() : loginUser.getColumnPermissionScopes());
         return true;
     }
 
+    private void setForwardedContext(HttpServletRequest request) {
+        SecurityContextHolder.setUserId(ServletUtils.getHeader(request, SecurityConstants.DETAILS_USER_ID));
+        SecurityContextHolder.setUserName(ServletUtils.getHeader(request, SecurityConstants.DETAILS_USERNAME));
+        SecurityContextHolder.setUserKey(ServletUtils.getHeader(request, SecurityConstants.USER_KEY));
+    }
+
+    private <A extends Annotation> boolean isAnnotated(HandlerMethod handler, Class<A> type) {
+        return handler.hasMethodAnnotation(type) || handler.getBeanType().isAnnotationPresent(type);
+    }
+
     @Override
-    public void afterCompletion(HttpServletRequest request, HttpServletResponse response, Object handler, Exception ex)
-            throws Exception {
+    public void afterCompletion(HttpServletRequest request, HttpServletResponse response, Object handler, Exception ex) {
         SecurityContextHolder.remove();
     }
 }

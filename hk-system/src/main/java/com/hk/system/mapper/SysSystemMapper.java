@@ -1,6 +1,8 @@
 package com.hk.system.mapper;
 
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.hk.system.api.domain.SysSystem;
+import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
@@ -9,7 +11,7 @@ import java.util.List;
  *
  * @author hk
  */
-public interface SysSystemMapper {
+public interface SysSystemMapper extends BaseMapper<SysSystem> {
     List<SysSystem> selectSystemList(SysSystem system);
 
     List<SysSystem> selectSystemAll();
@@ -25,6 +27,8 @@ public interface SysSystemMapper {
     SysSystem checkSystemCodeUnique(String systemCode);
 
     int insertSystem(SysSystem system);
+
+    int batchInsert(@Param("list") List<SysSystem> list);
 
     int updateSystem(SysSystem system);
 

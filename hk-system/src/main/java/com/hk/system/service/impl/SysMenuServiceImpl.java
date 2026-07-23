@@ -1,5 +1,6 @@
 package com.hk.system.service.impl;
 
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.hk.common.core.constant.Constants;
 import com.hk.common.core.constant.UserConstants;
 import com.hk.common.core.exception.ServiceException;
@@ -8,7 +9,6 @@ import com.hk.common.core.utils.StringUtils;
 import com.hk.common.security.utils.SecurityUtils;
 import com.hk.system.api.domain.SysRole;
 import com.hk.system.domain.SysMenu;
-import com.hk.system.domain.SysRoleMenu;
 import com.hk.system.domain.SysSystemMenu;
 import com.hk.system.domain.vo.MetaVO;
 import com.hk.system.domain.vo.RouterVO;
@@ -30,8 +30,7 @@ import java.util.stream.Collectors;
  * @author hk
  */
 @Service
-public class SysMenuServiceImpl implements ISysMenuService {
-    public static final String PREMISSION_STRING = "perms[\"{0}\"]";
+public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenu> implements ISysMenuService {
     public static final Long MENU_ROOT_ID = 0L;
 
     private static final Logger log = LoggerFactory.getLogger(SysMenuServiceImpl.class);
@@ -87,17 +86,6 @@ public class SysMenuServiceImpl implements ISysMenuService {
      * @param userId 用户ID
      * @return 权限列表
      */
-    @Override
-    public Set<String> selectMenuPermsByUserId(Long userId) {
-        List<String> perms = menuMapper.selectMenuPermsByUserId(userId);
-        Set<String> permsSet = new HashSet<>();
-        for (String perm : perms) {
-            if (StringUtils.isNotEmpty(perm)) {
-                permsSet.addAll(Arrays.asList(perm.trim().split(",")));
-            }
-        }
-        return permsSet;
-    }
 
     /**
      * 根据角色ID查询权限
@@ -105,30 +93,6 @@ public class SysMenuServiceImpl implements ISysMenuService {
      * @param roleId 角色ID
      * @return 权限列表
      */
-    @Override
-    public Set<String> selectMenuPermsByRoleId(Long roleId) {
-        List<String> perms = menuMapper.selectMenuPermsByRoleId(roleId);
-        Set<String> permsSet = new HashSet<>();
-        for (String perm : perms) {
-            if (StringUtils.isNotEmpty(perm)) {
-                permsSet.addAll(Arrays.asList(perm.trim().split(",")));
-            }
-        }
-        return permsSet;
-    }
-
-    @Override
-    public Map<Long, Set<String>> selectMenuPermsByRoleIds(List<Long> roleIds) {
-        if (roleIds == null || roleIds.isEmpty()) {
-            return Map.of();
-        }
-        List<SysRoleMenu> roleMenus = menuMapper.selectMenuPermsByRoleIds(roleIds);
-        return roleMenus.stream().collect(Collectors.groupingBy(
-                SysRoleMenu::getRoleId,
-                Collectors.flatMapping(
-                        roleMenu -> Arrays.stream(roleMenu.getPerms().trim().split(",")),
-                        Collectors.toSet())));
-    }
 
     /**
      * 根据用户ID查询菜单
@@ -137,12 +101,12 @@ public class SysMenuServiceImpl implements ISysMenuService {
      * @return 菜单列表
      */
     @Override
-    public List<SysMenu> selectMenuTreeByUserId(Long userId) {
+    public List<SysMenu> selectMenuTreeByUserId(Long userId, Long systemId) {
         List<SysMenu> menus = null;
         if (SecurityUtils.isAdmin(userId)) {
-            menus = menuMapper.selectMenuTreeAll();
+            menus = menuMapper.selectMenuTreeAll(systemId);
         } else {
-            menus = menuMapper.selectMenuTreeByUserId(userId);
+            menus = menuMapper.selectMenuTreeByUserId(userId, systemId);
         }
         return getChildPerms(menus, MENU_ROOT_ID);
     }

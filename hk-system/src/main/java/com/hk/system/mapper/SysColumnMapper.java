@@ -1,11 +1,13 @@
 package com.hk.system.mapper;
 
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.hk.system.domain.SysColumn;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
-public interface SysColumnMapper {
+public interface SysColumnMapper extends BaseMapper<SysColumn> {
+
     List<SysColumn> selectColumnList(@Param("query") SysColumn query);
 
     List<SysColumn> selectColumnAll();
@@ -23,4 +25,8 @@ public interface SysColumnMapper {
     int deleteColumnById(@Param("columnId") Long columnId);
 
     int deleteColumnByIds(@Param("columnIds") Long[] columnIds);
+
+    List<String> selectColumnCodes(@Param("userId") Long userId, @Param("systemId") Long systemId,
+                                   @Param("menuId") Long menuId, @Param("pageId") Long pageId,
+                                   @Param("admin") boolean admin);
 }

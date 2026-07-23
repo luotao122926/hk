@@ -4,7 +4,6 @@ import com.hk.common.core.web.domain.BaseVO;
 import lombok.Getter;
 import lombok.Setter;
 
-import java.util.Set;
 
 /**
  * SysRoleVO
@@ -12,6 +11,7 @@ import java.util.Set;
 @Getter
 @Setter
 public class SysRoleVO extends BaseVO {
+
     private static final long serialVersionUID = 1L;
 
     private Long roleId;
@@ -65,5 +65,4 @@ public class SysRoleVO extends BaseVO {
     /**
      * 瑙掕壊鑿滃崟鏉冮檺
      */
-    private Set<String> permissions;
 }

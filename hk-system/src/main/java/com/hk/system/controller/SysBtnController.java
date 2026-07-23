@@ -6,11 +6,11 @@ import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.core.web.page.TableDataInfo;
 import com.hk.common.log.annotation.Log;
 import com.hk.common.log.enums.BusinessType;
-import com.hk.common.security.annotation.RequiresPermissions;
 import com.hk.common.security.utils.SecurityUtils;
 import com.hk.system.convert.SysBtnConvert;
 import com.hk.system.domain.SysBtn;
 import com.hk.system.service.ISysBtnService;
+import com.hk.system.service.excel.SysBtnExcelService;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.validation.annotation.Validated;
@@ -22,11 +22,11 @@ public class SysBtnController extends BaseController {
 
     @Resource
     private ISysBtnService btnService;
+    @Resource private SysBtnExcelService excelService;
 
     @Resource
     private SysBtnConvert btnConvert;
 
-    @RequiresPermissions("system:btn:list")
     @GetMapping("/list")
     public TableDataInfo list(@ModelAttribute("query") SysBtn query) {
         startPage();
@@ -39,7 +39,6 @@ public class SysBtnController extends BaseController {
         return success(btnConvert.toVoList(btnService.selectBtnAll()));
     }
 
-    @RequiresPermissions("system:btn:query")
     @GetMapping("/{btnId}")
     public AjaxResult getInfo(@PathVariable Long btnId) {
         return success(btnConvert.toVo(btnService.selectBtnById(btnId)));
@@ -48,7 +47,7 @@ public class SysBtnController extends BaseController {
     @Log(title = "按钮管理", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(HttpServletResponse response, @ModelAttribute("query") SysBtn query) {
-        new ExcelUtil<>(SysBtn.class).exportExcel(response, btnService.selectBtnList(query), "按钮数据");
+        excelService.export(response, excelService.selectExportData(query));
     }
 
     @Log(title = "按钮管理", businessType = BusinessType.INSERT)

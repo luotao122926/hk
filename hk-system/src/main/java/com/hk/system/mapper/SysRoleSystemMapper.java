@@ -1,5 +1,6 @@
 package com.hk.system.mapper;
 
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.hk.system.domain.SysRoleSystem;
 
 import java.util.List;
@@ -9,7 +10,7 @@ import java.util.List;
  *
  * @author hk
  */
-public interface SysRoleSystemMapper {
+public interface SysRoleSystemMapper extends BaseMapper<SysRoleSystem> {
     int deleteRoleSystemByRoleId(Long roleId);
 
     int deleteRoleSystem(Long[] roleIds);

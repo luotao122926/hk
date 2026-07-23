@@ -1,5 +1,6 @@
 package com.hk.system.service;
 
+import com.baomidou.mybatisplus.extension.service.IService;
 import com.hk.system.api.domain.SysUser;
 
 import java.util.List;
@@ -9,7 +10,7 @@ import java.util.List;
  *
  * @author hk
  */
-public interface ISysUserService {
+public interface ISysUserService extends IService<SysUser> {
     /**
      * 根据条件分页查询用户列表
      *
@@ -111,6 +112,8 @@ public interface ISysUserService {
      * @return 结果
      */
     int insertUser(SysUser user);
+
+    int batchInsert(List<SysUser> list);
 
     /**
      * 注册用户信息

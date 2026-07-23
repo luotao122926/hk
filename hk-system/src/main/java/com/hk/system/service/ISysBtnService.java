@@ -1,10 +1,12 @@
 package com.hk.system.service;
 
+import com.baomidou.mybatisplus.extension.service.IService;
 import com.hk.system.domain.SysBtn;
 
 import java.util.List;
 
-public interface ISysBtnService {
+public interface ISysBtnService extends IService<SysBtn> {
+
     List<SysBtn> selectBtnList(SysBtn query);
 
     List<SysBtn> selectBtnAll();

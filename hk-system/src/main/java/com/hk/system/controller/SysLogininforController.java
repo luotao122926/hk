@@ -9,10 +9,10 @@ import com.hk.common.log.annotation.Log;
 import com.hk.common.log.enums.BusinessType;
 import com.hk.common.redis.service.RedisService;
 import com.hk.common.security.annotation.InnerAuth;
-import com.hk.common.security.annotation.RequiresPermissions;
 import com.hk.system.api.convert.SysLogininforConvert;
 import com.hk.system.api.domain.SysLogininfor;
 import com.hk.system.service.ISysLogininforService;
+import com.hk.system.service.excel.SysLogininforExcelService;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.web.bind.annotation.*;
@@ -29,6 +29,7 @@ import java.util.List;
 public class SysLogininforController extends BaseController {
     @Resource
     private ISysLogininforService logininforService;
+    @Resource private SysLogininforExcelService excelService;
 
     @Resource
     private SysLogininforConvert logininforConvert;
@@ -36,7 +37,6 @@ public class SysLogininforController extends BaseController {
     @Resource
     private RedisService redisService;
 
-    @RequiresPermissions("system:logininfor:list")
     @GetMapping("/list")
     public TableDataInfo list(SysLogininfor logininfor) {
         startPage();
@@ -45,22 +45,17 @@ public class SysLogininforController extends BaseController {
     }
 
     @Log(title = "登录日志", businessType = BusinessType.EXPORT)
-    @RequiresPermissions("system:logininfor:export")
     @PostMapping("/export")
     public void export(HttpServletResponse response, SysLogininfor logininfor) {
-        List<SysLogininfor> list = logininforService.selectLogininforList(logininfor);
-        ExcelUtil<SysLogininfor> util = new ExcelUtil<SysLogininfor>(SysLogininfor.class);
-        util.exportExcel(response, list, "登录日志");
+        excelService.export(response, excelService.selectExportData(logininfor));
     }
 
-    @RequiresPermissions("system:logininfor:remove")
     @Log(title = "登录日志", businessType = BusinessType.DELETE)
     @DeleteMapping("/{infoIds}")
     public AjaxResult remove(@PathVariable Long[] infoIds) {
         return toAjax(logininforService.removeBatchByIds(List.of(infoIds)));
     }
 
-    @RequiresPermissions("system:logininfor:remove")
     @Log(title = "登录日志", businessType = BusinessType.DELETE)
     @DeleteMapping("/clean")
     public AjaxResult clean() {
@@ -68,7 +63,6 @@ public class SysLogininforController extends BaseController {
         return success();
     }
 
-    @RequiresPermissions("system:logininfor:unlock")
     @Log(title = "账户解锁", businessType = BusinessType.OTHER)
     @GetMapping("/unlock/{userName}")
     public AjaxResult unlock(@PathVariable String userName) {

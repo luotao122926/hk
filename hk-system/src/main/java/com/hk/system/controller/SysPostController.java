@@ -6,10 +6,10 @@ import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.core.web.page.TableDataInfo;
 import com.hk.common.log.annotation.Log;
 import com.hk.common.log.enums.BusinessType;
-import com.hk.common.security.annotation.RequiresPermissions;
 import com.hk.common.security.utils.SecurityUtils;
 import com.hk.system.domain.SysPost;
 import com.hk.system.service.ISysPostService;
+import com.hk.system.service.excel.SysPostExcelService;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.validation.annotation.Validated;
@@ -27,6 +27,7 @@ import java.util.List;
 public class SysPostController extends BaseController {
     @Resource
     private ISysPostService postService;
+    @Resource private SysPostExcelService excelService;
 
     @Resource
     private com.hk.system.convert.SysPostConvert postConvert;
@@ -34,7 +35,6 @@ public class SysPostController extends BaseController {
     /**
      * 获取岗位列表
      */
-    @RequiresPermissions("system:post:list")
     @GetMapping("/list")
     public TableDataInfo list(SysPost post) {
         startPage();
@@ -43,18 +43,14 @@ public class SysPostController extends BaseController {
     }
 
     @Log(title = "岗位管理", businessType = BusinessType.EXPORT)
-    @RequiresPermissions("system:post:export")
     @PostMapping("/export")
     public void export(HttpServletResponse response, SysPost post) {
-        List<SysPost> list = postService.selectPostList(post);
-        ExcelUtil<SysPost> util = new ExcelUtil<>(SysPost.class);
-        util.exportExcel(response, list, "岗位数据");
+        excelService.export(response, excelService.selectExportData(post));
     }
 
     /**
      * 根据岗位编号获取详细信息
      */
-    @RequiresPermissions("system:post:query")
     @GetMapping(value = "/{postId}")
     public AjaxResult getInfo(@PathVariable Long postId) {
         return success(postConvert.toVo(postService.getById(postId)));
@@ -63,7 +59,6 @@ public class SysPostController extends BaseController {
     /**
      * 新增岗位
      */
-    @RequiresPermissions("system:post:add")
     @Log(title = "岗位管理", businessType = BusinessType.INSERT)
     @PostMapping
     public AjaxResult add(@Validated @RequestBody SysPost post) {
@@ -79,7 +74,6 @@ public class SysPostController extends BaseController {
     /**
      * 修改岗位
      */
-    @RequiresPermissions("system:post:edit")
     @Log(title = "岗位管理", businessType = BusinessType.UPDATE)
     @PutMapping
     public AjaxResult edit(@Validated @RequestBody SysPost post) {
@@ -95,7 +89,6 @@ public class SysPostController extends BaseController {
     /**
      * 删除岗位
      */
-    @RequiresPermissions("system:post:remove")
     @Log(title = "岗位管理", businessType = BusinessType.DELETE)
     @DeleteMapping("/{postIds}")
     public AjaxResult remove(@PathVariable Long[] postIds) {

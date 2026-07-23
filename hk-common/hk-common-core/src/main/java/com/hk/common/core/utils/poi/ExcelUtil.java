@@ -64,6 +64,9 @@ public class ExcelUtil<T> {
      */
     public String[] includeFields;
 
+    /** When true, only explicitly included fields may be exported. */
+    private boolean strictIncludeFields;
+
     /**
      * 需要排除列属性
      */
@@ -267,6 +270,14 @@ public class ExcelUtil<T> {
      */
     public void showColumn(String... fields) {
         this.includeFields = fields;
+    }
+
+    public void showColumnStrict(String... fields) {
+        if (fields == null || fields.length == 0) {
+            throw new IllegalArgumentException("Strict export requires at least one permitted column");
+        }
+        this.includeFields = fields;
+        this.strictIncludeFields = true;
     }
 
     /**
@@ -1207,7 +1218,8 @@ public class ExcelUtil<T> {
         tempFields.addAll(Arrays.asList(clazz.getDeclaredFields()));
         if (StringUtils.isNotEmpty(includeFields)) {
             for (Field field : tempFields) {
-                if (ArrayUtils.contains(this.includeFields, field.getName()) || field.isAnnotationPresent(Excels.class)) {
+                if (ArrayUtils.contains(this.includeFields, field.getName())
+                        || (!strictIncludeFields && field.isAnnotationPresent(Excels.class))) {
                     addField(fields, field);
                 }
             }

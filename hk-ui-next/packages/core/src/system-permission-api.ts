@@ -1,0 +1,80 @@
+import {request} from './request'
+import type {PermissionContext} from './storage'
+
+export interface PermissionBtn {
+    btnId: string | number
+    name: string
+    orderNum?: number
+}
+
+export interface PermissionColumn {
+    columnId: string | number
+    code: string
+    name: string
+    orderNum?: number
+}
+
+export interface PermissionPage {
+    pageId: string | number
+    name: string
+    parentId?: string | number
+    orderNum?: number
+    path?: string
+    component?: string
+    routeName?: string
+    icon?: string
+    btns: PermissionBtn[]
+    columns: PermissionColumn[]
+}
+
+export interface PermissionMenu {
+    menuId: string | number
+    name: string
+    parentId?: string | number
+    orderNum?: number
+    path?: string
+    component?: string
+    routeName?: string
+    icon?: string
+    pages: PermissionPage[]
+}
+
+export interface PermissionSystem {
+    systemId: string | number
+    code: string
+    name: string
+    menus: PermissionMenu[]
+}
+
+export interface PermissionResource {
+    systems: PermissionSystem[]
+}
+
+export interface PageDisplayPermission {
+    buttonIds: Array<string | number>
+    columnCodes: string[]
+}
+
+export function getPermissionResource() {
+    return request<{data: PermissionResource}>({path: '/system/permission/resource', method: 'GET'})
+}
+
+export function resolvePageDisplayPermission(
+    resource: PermissionResource | undefined,
+    context: Required<PermissionContext>
+): PageDisplayPermission {
+    const system = resource?.systems.find(item => String(item.systemId) === String(context.systemId))
+    const menu = system?.menus.find(item => String(item.menuId) === String(context.menuId))
+    const page = menu?.pages.find(item => String(item.pageId) === String(context.pageId))
+    return {
+        buttonIds: page?.btns.map(item => item.btnId) || [],
+        columnCodes: page?.columns.map(item => item.code) || [],
+    }
+}
+
+export function filterPermittedColumns<T extends {key?: string; prop?: string; field?: string}>(
+    columns: T[], allowedCodes: string[]
+) {
+    const allowed = new Set(allowedCodes)
+    return columns.filter((column) => allowed.has(String(column.key || column.prop || column.field || '')))
+}

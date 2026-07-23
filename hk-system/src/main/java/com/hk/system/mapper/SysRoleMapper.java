@@ -1,5 +1,6 @@
 package com.hk.system.mapper;
 
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.hk.system.api.domain.SysRole;
 import org.apache.ibatis.annotations.Param;
 
@@ -10,7 +11,7 @@ import java.util.List;
  *
  * @author hk
  */
-public interface SysRoleMapper {
+public interface SysRoleMapper extends BaseMapper<SysRole> {
     /**
      * 根据条件分页查询角色数据
      *
@@ -97,6 +98,8 @@ public interface SysRoleMapper {
      * @return 结果
      */
     int insertRole(SysRole role);
+
+    int batchInsert(@Param("list") List<SysRole> list);
 
     /**
      * 通过角色ID删除角色

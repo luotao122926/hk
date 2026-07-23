@@ -6,7 +6,6 @@ import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.core.web.page.TableDataInfo;
 import com.hk.common.log.annotation.Log;
 import com.hk.common.log.enums.BusinessType;
-import com.hk.common.security.annotation.RequiresPermissions;
 import com.hk.common.security.utils.SecurityUtils;
 import com.hk.system.api.convert.SysRoleConvert;
 import com.hk.system.api.convert.SysSystemConvert;
@@ -21,6 +20,7 @@ import com.hk.system.service.ISysDeptService;
 import com.hk.system.service.ISysRoleService;
 import com.hk.system.service.ISysSystemService;
 import com.hk.system.service.ISysUserService;
+import com.hk.system.service.excel.SysRoleExcelService;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.validation.annotation.Validated;
@@ -39,6 +39,7 @@ public class SysRoleController extends BaseController {
 
     @Resource
     private ISysRoleService roleService;
+    @Resource private SysRoleExcelService excelService;
 
     @Resource
     private SysRoleConvert roleConvert;
@@ -58,7 +59,6 @@ public class SysRoleController extends BaseController {
     @Resource
     private ISysSystemService systemService;
 
-    @RequiresPermissions("system:role:list")
     @GetMapping("/list")
     public TableDataInfo list(SysRole role) {
         startPage();
@@ -67,22 +67,17 @@ public class SysRoleController extends BaseController {
     }
 
     @Log(title = "角色管理", businessType = BusinessType.EXPORT)
-    @RequiresPermissions("system:role:export")
     @PostMapping("/export")
     public void export(HttpServletResponse response, SysRole role) {
-        List<SysRole> list = roleService.selectRoleList(role);
-        ExcelUtil<SysRole> util = new ExcelUtil<SysRole>(SysRole.class);
-        util.exportExcel(response, list, "角色数据");
+        excelService.export(response, excelService.selectExportData(role));
     }
 
-    @RequiresPermissions("system:role:query")
     @GetMapping(value = "/{roleId}")
     public AjaxResult getInfo(@PathVariable Long roleId) {
         roleService.checkRoleDataScope(roleId);
         return success(roleConvert.toVo(roleService.selectRoleById(roleId)));
     }
 
-    @RequiresPermissions("system:role:query")
     @GetMapping(value = {"/resourceTree", "/resourceTree/{roleId}"})
     public AjaxResult resourceTree(@PathVariable(required = false) Long roleId) {
         if (roleId != null) {
@@ -95,7 +90,6 @@ public class SysRoleController extends BaseController {
         return ajax;
     }
 
-    @RequiresPermissions("system:role:add")
     @Log(title = "角色管理", businessType = BusinessType.INSERT)
     @PostMapping
     public AjaxResult add(@Validated @RequestBody SysRole role) {
@@ -108,7 +102,6 @@ public class SysRoleController extends BaseController {
         return toAjax(roleService.insertRole(role));
     }
 
-    @RequiresPermissions("system:role:edit")
     @Log(title = "角色管理", businessType = BusinessType.UPDATE)
     @PutMapping
     public AjaxResult edit(@Validated @RequestBody SysRole role) {
@@ -123,7 +116,6 @@ public class SysRoleController extends BaseController {
         return toAjax(roleService.updateRole(role));
     }
 
-    @RequiresPermissions("system:role:edit")
     @Log(title = "角色管理", businessType = BusinessType.UPDATE)
     @PutMapping("/dataScope")
     public AjaxResult dataScope(@RequestBody SysRole role) {
@@ -132,7 +124,6 @@ public class SysRoleController extends BaseController {
         return toAjax(roleService.authDataScope(role));
     }
 
-    @RequiresPermissions("system:role:edit")
     @Log(title = "角色管理", businessType = BusinessType.UPDATE)
     @PutMapping("/changeStatus")
     public AjaxResult changeStatus(@RequestBody SysRole role) {
@@ -142,20 +133,17 @@ public class SysRoleController extends BaseController {
         return toAjax(roleService.updateRoleStatus(role));
     }
 
-    @RequiresPermissions("system:role:remove")
     @Log(title = "角色管理", businessType = BusinessType.DELETE)
     @DeleteMapping("/{roleIds}")
     public AjaxResult remove(@PathVariable Long[] roleIds) {
         return toAjax(roleService.deleteRoleByIds(roleIds));
     }
 
-    @RequiresPermissions("system:role:query")
     @GetMapping("/optionselect")
     public AjaxResult optionselect() {
         return success(roleConvert.toVoList(roleService.selectRoleAll()));
     }
 
-    @RequiresPermissions("system:role:list")
     @GetMapping("/authUser/allocatedList")
     public TableDataInfo allocatedList(SysUser user) {
         startPage();
@@ -163,7 +151,6 @@ public class SysRoleController extends BaseController {
         return getDataTable(list, userConvert.toVoList(list));
     }
 
-    @RequiresPermissions("system:role:list")
     @GetMapping("/authUser/unallocatedList")
     public TableDataInfo unallocatedList(SysUser user) {
         startPage();
@@ -171,21 +158,18 @@ public class SysRoleController extends BaseController {
         return getDataTable(list, userConvert.toVoList(list));
     }
 
-    @RequiresPermissions("system:role:edit")
     @Log(title = "角色管理", businessType = BusinessType.GRANT)
     @PutMapping("/authUser/cancel")
     public AjaxResult cancelAuthUser(@RequestBody SysUserRole userRole) {
         return toAjax(roleService.deleteAuthUser(userRole));
     }
 
-    @RequiresPermissions("system:role:edit")
     @Log(title = "角色管理", businessType = BusinessType.GRANT)
     @PutMapping("/authUser/cancelAll")
     public AjaxResult cancelAuthUserAll(Long roleId, Long[] userIds) {
         return toAjax(roleService.deleteAuthUsers(roleId, userIds));
     }
 
-    @RequiresPermissions("system:role:edit")
     @Log(title = "角色管理", businessType = BusinessType.GRANT)
     @PutMapping("/authUser/selectAll")
     public AjaxResult selectAuthUserAll(Long roleId, Long[] userIds) {
@@ -193,7 +177,6 @@ public class SysRoleController extends BaseController {
         return toAjax(roleService.insertAuthUsers(roleId, userIds));
     }
 
-    @RequiresPermissions("system:role:query")
     @GetMapping(value = "/deptTree/{roleId}")
     public AjaxResult deptTree(@PathVariable Long roleId) {
         AjaxResult ajax = AjaxResult.success();
@@ -202,7 +185,6 @@ public class SysRoleController extends BaseController {
         return ajax;
     }
 
-    @RequiresPermissions("system:role:query")
     @GetMapping(value = "/systemList/{roleId}")
     public AjaxResult systemList(@PathVariable Long roleId) {
         AjaxResult ajax = AjaxResult.success();

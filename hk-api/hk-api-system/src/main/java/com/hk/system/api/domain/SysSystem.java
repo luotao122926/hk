@@ -1,5 +1,8 @@
 package com.hk.system.api.domain;
 
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
 import com.hk.common.core.annotation.Excel;
 import com.hk.common.core.annotation.Excel.ColumnType;
 import com.hk.common.core.web.domain.BaseEntity;
@@ -18,6 +21,7 @@ import org.apache.commons.lang3.builder.ToStringStyle;
  */
 @Getter
 @Setter
+@TableName("sys_system")
 public class SysSystem extends BaseEntity {
     private static final long serialVersionUID = 1L;
 
@@ -25,6 +29,7 @@ public class SysSystem extends BaseEntity {
      * 系统ID
      */
     @Excel(name = "系统序号", cellType = ColumnType.NUMERIC)
+    @TableId(value = "system_id", type = IdType.AUTO)
     private Long systemId;
 
     /**

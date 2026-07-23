@@ -5,6 +5,7 @@
 <mapper namespace="com.hk.system.mapper.SysRoleMenuMapper">
     <resultMap type="com.hk.system.domain.SysRoleMenu" id="SysRoleMenuResult">
         <result property="roleId" column="role_id"/>
+        <result property="systemId" column="system_id"/>
         <result property="menuId" column="menu_id"/>
     </resultMap>
 
@@ -13,6 +14,10 @@
         from sys_role_menu
         where role_id = #{roleId}
         order by menu_id
+    </select>
+
+    <select id="selectByRoleId" resultMap="SysRoleMenuResult">
+        select role_id, system_id, menu_id from sys_role_menu where role_id = #{roleId}
     </select>
 
     <select id="checkMenuExistRole" resultType="java.lang.Integer">
@@ -35,9 +40,9 @@
     </delete>
 
     <insert id="batchRoleMenu">
-        insert into sys_role_menu(role_id, menu_id) values
+        insert ignore into sys_role_menu(role_id, system_id, menu_id) values
         <foreach item="item" index="index" collection="list" separator=",">
-            (#{item.roleId},#{item.menuId})
+            (#{item.roleId},#{item.systemId},#{item.menuId})
         </foreach>
     </insert>
 </mapper>

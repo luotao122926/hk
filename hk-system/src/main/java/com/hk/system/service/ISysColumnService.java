@@ -1,10 +1,11 @@
 package com.hk.system.service;
 
+import com.baomidou.mybatisplus.extension.service.IService;
 import com.hk.system.domain.SysColumn;
 
 import java.util.List;
 
-public interface ISysColumnService {
+public interface ISysColumnService extends IService<SysColumn> {
     List<SysColumn> selectColumnList(SysColumn query);
 
     List<SysColumn> selectColumnAll();

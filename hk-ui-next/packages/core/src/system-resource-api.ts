@@ -14,7 +14,6 @@ export interface PageRow {
     isCache?: number | string
     visible?: string
     status?: string
-    perms?: string
     icon?: string
     systemId?: string | number
     remark?: string

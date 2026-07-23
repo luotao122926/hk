@@ -1,5 +1,6 @@
 package com.hk.system.service.impl;
 
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.hk.system.domain.SysColumn;
 import com.hk.system.mapper.SysColumnMapper;
 import com.hk.system.service.ISysColumnService;
@@ -10,7 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 @Service
-public class SysColumnServiceImpl implements ISysColumnService {
+public class SysColumnServiceImpl extends ServiceImpl<SysColumnMapper, SysColumn> implements ISysColumnService {
     @Resource
     private SysColumnMapper columnMapper;
 

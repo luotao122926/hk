@@ -28,9 +28,19 @@ export interface RoleRow {
     systemIds?: Array<string | number>
     pageIds?: Array<string | number>
     btnIds?: Array<string | number>
+    columnIds?: Array<string | number>
+    resourceGrants?: RoleResourceGrant[]
     resourceKeys?: string[]
     deptIds?: Array<string | number>
     dataScope?: string
+}
+
+export interface RoleResourceGrant {
+    systemId: number
+    menuId: number
+    pageId?: number
+    btnIds: number[]
+    columnIds: number[]
 }
 
 export interface RoleListResponse {

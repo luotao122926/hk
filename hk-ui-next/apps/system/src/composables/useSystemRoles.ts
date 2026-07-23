@@ -25,6 +25,8 @@ function createEmptyRole(): RoleRow {
         menuIds: [],
         pageIds: [],
         btnIds: [],
+        columnIds: [],
+        resourceGrants: [],
         resourceKeys: [],
         deptIds: [],
         dataScope: '1'

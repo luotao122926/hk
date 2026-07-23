@@ -1,14 +1,27 @@
 package com.hk.common.core.importer.service;
 
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.baomidou.mybatisplus.core.metadata.TableInfo;
+import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
+import com.baomidou.mybatisplus.extension.service.IService;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.hk.common.core.constant.SecurityConstants;
+import com.hk.common.core.context.SecurityContextHolder;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.importer.model.ImportResult;
 import com.hk.common.core.importer.model.ImportValidationContext;
 import com.hk.common.core.importer.strategy.ImportStrategy;
+import com.hk.common.core.exporter.strategy.ExportStrategy;
+import com.hk.common.core.utils.ServletUtils;
 import com.hk.common.core.utils.StringUtils;
 import com.hk.common.core.utils.bean.BeanValidators;
 import com.hk.common.core.utils.poi.ExcelUtil;
+import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Validator;
+import org.springframework.beans.BeanWrapperImpl;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
@@ -16,44 +29,40 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.lang.reflect.Field;
 
 /**
  * 公共导入抽象服务
  *
  * @param <T> 导入数据类型
  */
-public abstract class AbstractImportService<T> implements ImportStrategy<T> {
-    protected final Validator validator;
+@Service
+public abstract class AbstractExcelService<T, M extends IService<T>> implements ImportStrategy<T>, ExportStrategy<T> {
 
-    protected final ImportLogService importLogService;
+    protected Validator validator;
 
-    protected AbstractImportService(Validator validator, ImportLogService importLogService) {
-        this.validator = validator;
-        this.importLogService = importLogService;
-    }
+    protected ImportLogService importLogService;
+
+    protected M service;
 
     /**
      * 获取导入实体类型
      *
      * @return 实体类型
      */
-    protected abstract Class<T> getEntityClass();
+    public abstract Class<T> getEntityClass();
 
     /**
      * 获取模板名称
      *
      * @return 模板名称
      */
-    protected abstract String getSheetName();
-
-    /**
-     * 保存单条数据
-     *
-     * @param item          导入数据
-     * @param updateSupport 是否支持更新
-     * @param operName      操作人
-     */
-    protected abstract void saveData(T item, boolean updateSupport, String operName);
+    protected String getSheetName() {
+        return getBusinessType();
+    }
 
     /**
      * 字段合法性校验
@@ -104,6 +113,7 @@ public abstract class AbstractImportService<T> implements ImportStrategy<T> {
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public ImportResult importData(MultipartFile file, boolean updateSupport, String operName) throws IOException {
         List<T> dataList = buildExcelUtil().importExcel(file.getInputStream());
         if (dataList == null || dataList.isEmpty()) {
@@ -118,6 +128,7 @@ public abstract class AbstractImportService<T> implements ImportStrategy<T> {
 
         StringBuilder errorBuilder = new StringBuilder();
         Map<String, Object> sharedAttributes = new HashMap<>();
+        List<T> validData = new ArrayList<>();
         for (int i = 0; i < dataList.size(); i++) {
             T item = dataList.get(i);
             int rowNum = i + 2;
@@ -133,14 +144,18 @@ public abstract class AbstractImportService<T> implements ImportStrategy<T> {
                 result.setErrorCount(result.getErrorCount() + 1);
                 continue;
             }
+            validData.add(item);
+        }
+        if (!validData.isEmpty()) {
             try {
-                saveData(item, updateSupport, operName);
-                result.setSuccessCount(result.getSuccessCount() + 1);
+                saveData(validData, updateSupport, operName);
+                result.setSuccessCount(validData.size());
             } catch (Exception ex) {
-                List<String> saveErrors = new ArrayList<>();
-                saveErrors.add(resolveErrorMessage(ex));
-                appendError(errorBuilder, rowNum, saveErrors);
-                result.setErrorCount(result.getErrorCount() + 1);
+                if (!errorBuilder.isEmpty()) {
+                    errorBuilder.append("\n");
+                }
+                errorBuilder.append("批量保存失败: ").append(resolveErrorMessage(ex));
+                result.setErrorCount(result.getErrorCount() + validData.size());
             }
         }
         result.setErrorLog(errorBuilder.toString());
@@ -153,6 +168,83 @@ public abstract class AbstractImportService<T> implements ImportStrategy<T> {
     @Override
     public void importTemplate(HttpServletResponse response) throws IOException {
         buildExcelUtil().importTemplateExcel(response, getSheetName());
+    }
+
+    @Override
+    public void export(HttpServletResponse response, List<T> data) {
+        ExcelUtil<T> util = buildStrictExportUtil();
+        util.exportExcel(response, data, null);
+    }
+
+    @Override
+    public void exportTemplate(HttpServletResponse response) {
+        ExcelUtil<T> util = buildStrictExportUtil();
+        util.exportExcel(response, new ArrayList<>(), null);
+    }
+
+    protected void saveData(List<T> dataList, boolean updateSupport, String operName) {
+        TableInfo tableInfo = TableInfoHelper.getTableInfo(getEntityClass());
+        if (tableInfo == null || StringUtils.isEmpty(tableInfo.getKeyProperty())) {
+            throw new ServiceException("Excel实体未配置主键: " + getEntityClass().getName());
+        }
+        List<T> inserts = new ArrayList<>();
+        List<T> updates = new ArrayList<>();
+        for (T item : dataList) {
+            Object id = new BeanWrapperImpl(item).getPropertyValue(tableInfo.getKeyProperty());
+            if (updateSupport && id != null) {
+                setAuditUser(item, operName, false);
+                updates.add(item);
+            } else {
+                setAuditUser(item, operName, true);
+                inserts.add(item);
+            }
+        }
+        if (!inserts.isEmpty()) {
+            service.saveBatch(inserts);
+        }
+        if (!updates.isEmpty()) {
+            service.updateBatchById(updates);
+        }
+    }
+
+    private ExcelUtil<T> buildStrictExportUtil() {
+        String scopeKey = requiredHeader("X-System-Id") + ":" + requiredHeader("X-Menu-Id") + ":"
+                + requiredHeader("X-Page-Id");
+        @SuppressWarnings("unchecked")
+        Map<String, Set<String>> scopes = SecurityContextHolder.get(
+                SecurityConstants.COLUMN_PERMISSION_SCOPES, Map.class);
+        Set<String> allowedCodes = scopes == null ? Set.of() : scopes.getOrDefault(scopeKey, Set.of());
+        Set<String> entityFields = new HashSet<>();
+        for (Class<?> type = getEntityClass(); type != null; type = type.getSuperclass()) {
+            Arrays.stream(type.getDeclaredFields()).map(Field::getName).forEach(entityFields::add);
+        }
+        String[] fields = allowedCodes.stream().filter(entityFields::contains).distinct().toArray(String[]::new);
+        if (fields.length == 0) {
+            throw new ServiceException("当前页面没有可导出的列权限");
+        }
+        ExcelUtil<T> util = buildExcelUtil();
+        util.showColumnStrict(fields);
+        return util;
+    }
+
+    private void setAuditUser(T item, String operName, boolean insert) {
+        BeanWrapperImpl wrapper = new BeanWrapperImpl(item);
+        String property = insert ? "createBy" : "updateBy";
+        if (wrapper.isWritableProperty(property)) {
+            wrapper.setPropertyValue(property, operName);
+        }
+    }
+
+    private String requiredHeader(String name) {
+        String value = ServletUtils.getRequest().getHeader(name);
+        if (!StringUtils.hasText(value)) {
+            throw new ServiceException("导出请求缺少页面权限上下文: " + name);
+        }
+        try {
+            return Long.valueOf(value).toString();
+        } catch (NumberFormatException ex) {
+            throw new ServiceException("无效的页面权限上下文: " + name);
+        }
     }
 
     /**
@@ -189,7 +281,7 @@ public abstract class AbstractImportService<T> implements ImportStrategy<T> {
     }
 
     private void appendError(StringBuilder errorBuilder, int rowNum, List<String> errors) {
-        if (errorBuilder.length() > 0) {
+        if (!errorBuilder.isEmpty()) {
             errorBuilder.append("\n");
         }
         errorBuilder.append("第").append(rowNum).append("行: ").append(String.join("；", errors));

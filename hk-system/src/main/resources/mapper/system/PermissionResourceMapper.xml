@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hk.system.mapper.PermissionResourceMapper">
+    <resultMap id="PermissionResourceRow" type="com.hk.system.domain.PermissionResourceRow">
+        <id property="systemId" column="system_id"/>
+        <result property="systemCode" column="system_code"/>
+        <result property="systemName" column="system_name"/>
+        <result property="menuId" column="menu_id"/>
+        <result property="menuName" column="menu_name"/>
+        <result property="menuParentId" column="menu_parent_id"/>
+        <result property="menuOrderNum" column="menu_order_num"/>
+        <result property="menuPath" column="menu_path"/>
+        <result property="menuComponent" column="menu_component"/>
+        <result property="menuRouteName" column="menu_route_name"/>
+        <result property="menuIcon" column="menu_icon"/>
+        <result property="pageId" column="page_id"/>
+        <result property="pageName" column="page_name"/>
+        <result property="pageParentId" column="page_parent_id"/>
+        <result property="pageOrderNum" column="page_order_num"/>
+        <result property="pagePath" column="page_path"/>
+        <result property="pageComponent" column="page_component"/>
+        <result property="pageRouteName" column="page_route_name"/>
+        <result property="pageIcon" column="page_icon"/>
+        <result property="btnId" column="btn_id"/>
+        <result property="btnName" column="btn_name"/>
+        <result property="btnOrderNum" column="btn_order_num"/>
+        <result property="columnId" column="column_id"/>
+        <result property="columnCode" column="column_code"/>
+        <result property="columnName" column="column_name"/>
+        <result property="columnOrderNum" column="column_order_num"/>
+    </resultMap>
+
+    <select id="selectResourceRows" resultMap="PermissionResourceRow">
+        select s.system_id,
+               s.system_code,
+               s.system_name,
+               m.menu_id,
+               m.menu_name,
+               m.parent_id menu_parent_id,
+               m.order_num menu_order_num,
+               m.path menu_path,
+               m.component menu_component,
+               m.route_name menu_route_name,
+               m.icon menu_icon,
+               p.page_id,
+               p.page_name,
+               p.parent_id page_parent_id,
+               p.order_num page_order_num,
+               p.path page_path,
+               p.component page_component,
+               p.route_name page_route_name,
+               p.icon page_icon,
+               b.btn_id,
+               b.btn_name,
+               b.order_num btn_order_num,
+               c.column_id,
+               c.column_code,
+               c.column_name,
+               c.order_num column_order_num
+        from sys_system s
+                 left join sys_system_menu sm on sm.system_id = s.system_id
+                 left join sys_menu m on m.menu_id = sm.menu_id
+                    and m.menu_type = 'M'
+                    and m.status = '0'
+                 left join sys_menu_page mp on mp.system_id = s.system_id
+                    and mp.menu_id = m.menu_id
+                 left join sys_page p on p.page_id = mp.page_id
+                    and p.status = '0'
+                 left join sys_page_btn pb on pb.system_id = mp.system_id
+                    and pb.menu_id = mp.menu_id
+                    and pb.page_id = mp.page_id
+                 left join sys_btn b on b.btn_id = pb.btn_id
+                    and b.status = '0'
+                    and (
+                        #{admin} = true
+                        or exists (
+                            select 1
+                            from sys_role_btn rb
+                                     join sys_user_role ur on ur.role_id = rb.role_id
+                                     join sys_role r on r.role_id = rb.role_id and r.status = '0'
+                            where ur.user_id = #{userId}
+                              and rb.system_id = pb.system_id
+                              and rb.menu_id = pb.menu_id
+                              and rb.page_id = pb.page_id
+                              and rb.btn_id = pb.btn_id
+                        )
+                    )
+                 left join sys_page_column pc on pc.system_id = mp.system_id
+                    and pc.menu_id = mp.menu_id
+                    and pc.page_id = mp.page_id
+                 left join sys_column c on c.column_id = pc.column_id
+                    and c.status = '0'
+                    and (
+                        #{admin} = true
+                        or exists (
+                            select 1
+                            from sys_role_column rc
+                                     join sys_user_role ur on ur.role_id = rc.role_id
+                                     join sys_role r on r.role_id = rc.role_id and r.status = '0'
+                            where ur.user_id = #{userId}
+                              and rc.system_id = pc.system_id
+                              and rc.menu_id = pc.menu_id
+                              and rc.page_id = pc.page_id
+                              and rc.column_id = pc.column_id
+                        )
+                    )
+        where s.status = '0'
+          and (
+            #{admin} = true
+            or exists (
+                select 1
+                from sys_role_system rs
+                         join sys_user_role ur on ur.role_id = rs.role_id
+                         join sys_role r on r.role_id = rs.role_id and r.status = '0'
+                where ur.user_id = #{userId}
+                  and rs.system_id = s.system_id
+            )
+          )
+          and (
+            m.menu_id is null
+            or #{admin} = true
+            or exists (
+                select 1
+                from sys_role_menu rm
+                         join sys_user_role ur on ur.role_id = rm.role_id
+                         join sys_role r on r.role_id = rm.role_id and r.status = '0'
+                where ur.user_id = #{userId}
+                  and rm.system_id = s.system_id
+                  and rm.menu_id = m.menu_id
+            )
+          )
+          and (
+            p.page_id is null
+            or #{admin} = true
+            or exists (
+                select 1
+                from sys_role_page rp
+                         join sys_user_role ur on ur.role_id = rp.role_id
+                         join sys_role r on r.role_id = rp.role_id and r.status = '0'
+                where ur.user_id = #{userId}
+                  and rp.system_id = mp.system_id
+                  and rp.menu_id = mp.menu_id
+                  and rp.page_id = mp.page_id
+            )
+          )
+        order by s.system_id, m.parent_id, m.order_num, m.menu_id,
+                 p.parent_id, p.order_num, p.page_id,
+                 b.order_num, b.btn_id, c.order_num, c.column_id
+    </select>
+</mapper>

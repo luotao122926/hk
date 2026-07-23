@@ -12,109 +12,43 @@ import org.apache.commons.lang3.builder.ToStringStyle;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * 菜单权限表 sys_menu
- *
- * @author hk
- */
+/** Menu resource. */
 @Getter
 @Setter
 public class SysMenu extends BaseEntity {
     private static final long serialVersionUID = 1L;
 
-    /**
-     * 菜单ID
-     */
     private Long menuId;
-
     private Long systemId;
 
-    /**
-     * 菜单名称
-     */
-    @NotBlank(message = "菜单名称不能为空")
-    @Size(min = 0, max = 50, message = "菜单名称长度不能超过50个字符")
+    @NotBlank(message = "Menu name must not be blank")
+    @Size(max = 50, message = "Menu name must not exceed 50 characters")
     private String menuName;
 
-    /**
-     * 父菜单名称
-     */
     private String parentName;
-
-    /**
-     * 父菜单ID
-     */
     private Long parentId;
 
-    /**
-     * 显示顺序
-     */
-    @NotNull(message = "显示顺序不能为空")
+    @NotNull(message = "Display order must not be null")
     private Integer orderNum;
 
-    /**
-     * 路由地址
-     */
-    @Size(min = 0, max = 200, message = "路由地址不能超过200个字符")
+    @Size(max = 200, message = "Route path must not exceed 200 characters")
     private String path;
 
-    /**
-     * 组件路径
-     */
-    @Size(min = 0, max = 200, message = "组件路径不能超过255个字符")
+    @Size(max = 200, message = "Component path must not exceed 200 characters")
     private String component;
 
-    /**
-     * 路由参数
-     */
     private String query;
-
-    /**
-     * 路由名称
-     */
     private String routeName;
-
-    /**
-     * 是否为外链
-     */
     private String isFrame;
-
-    /**
-     * 是否缓存
-     */
     private String isCache;
 
-    /**
-     * 类型
-     */
-    @NotBlank(message = "菜单类型不能为空")
+    @NotBlank(message = "Menu type must not be blank")
     private String menuType;
 
-    /**
-     * 显示状态
-     */
     private String visible;
-
-    /**
-     * 菜单状态
-     */
     private String status;
-
-    /**
-     * 权限字符
-     */
-    @Size(min = 0, max = 100, message = "权限标识长度不能超过100个字符")
-    private String perms;
-
-    /**
-     * 菜单图标
-     */
     private String icon;
-
-    /**
-     * 子菜单
-     */
-    private List<SysMenu> children = new ArrayList<SysMenu>();
+    private List<SysMenu> children = new ArrayList<>();
 
     @Override
     public String toString() {
@@ -129,11 +63,10 @@ public class SysMenu extends BaseEntity {
                 .append("query", getQuery())
                 .append("routeName", getRouteName())
                 .append("isFrame", getIsFrame())
-                .append("IsCache", getIsCache())
+                .append("isCache", getIsCache())
                 .append("menuType", getMenuType())
                 .append("visible", getVisible())
-                .append("status ", getStatus())
-                .append("perms", getPerms())
+                .append("status", getStatus())
                 .append("icon", getIcon())
                 .append("createBy", getCreateBy())
                 .append("createTime", getCreateTime())

@@ -18,6 +18,8 @@ public class SysRoleMenu {
      */
     private Long roleId;
 
+    private Long systemId;
+
     /**
      * 菜单ID
      */
@@ -26,14 +28,13 @@ public class SysRoleMenu {
     /**
      * 菜单权限字符
      */
-    private String perms;
 
     @Override
     public String toString() {
         return new ToStringBuilder(this, ToStringStyle.MULTI_LINE_STYLE)
                 .append("roleId", getRoleId())
+                .append("systemId", getSystemId())
                 .append("menuId", getMenuId())
-                .append("perms", getPerms())
                 .toString();
     }
 }

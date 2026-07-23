@@ -18,7 +18,6 @@ export interface MenuRow {
     path?: string
     component?: string
     routeName?: string
-    perms?: string
     query?: string
     isCache?: string
     visible?: string

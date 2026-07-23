@@ -182,6 +182,16 @@
         )
     </insert>
 
+    <insert id="batchInsert">
+        insert into sys_system
+        (system_code, system_name, icon, path, order_num, status, create_by, create_time, remark)
+        values
+        <foreach collection="list" item="item" separator=",">
+            (#{item.systemCode}, #{item.systemName}, #{item.icon}, #{item.path}, #{item.orderNum},
+             #{item.status}, #{item.createBy}, sysdate(), #{item.remark})
+        </foreach>
+    </insert>
+
     <update id="updateSystem" parameterType="com.hk.system.api.domain.SysSystem">
         update sys_system
         <set>

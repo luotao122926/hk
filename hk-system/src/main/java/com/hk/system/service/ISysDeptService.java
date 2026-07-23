@@ -1,5 +1,6 @@
 package com.hk.system.service;
 
+import com.baomidou.mybatisplus.extension.service.IService;
 import com.hk.system.api.domain.SysDept;
 import com.hk.system.domain.vo.TreeSelect;
 
@@ -10,7 +11,7 @@ import java.util.List;
  *
  * @author hk
  */
-public interface ISysDeptService {
+public interface ISysDeptService extends IService<SysDept> {
     /**
      * 查询部门管理数据
      *

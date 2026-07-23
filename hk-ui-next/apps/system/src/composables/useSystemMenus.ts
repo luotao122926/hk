@@ -36,7 +36,6 @@ function createEmptyMenu(parentId: string | number = 0, systemId: string | numbe
         path: '',
         component: '',
         routeName: '',
-        perms: '',
         query: '',
         isCache: '0',
         visible: '0',

@@ -92,7 +92,6 @@
                            style="width: 88px"/>
         </template>
       </el-table-column>
-      <el-table-column :show-overflow-tooltip="true" label="权限标识" prop="perms"/>
       <el-table-column :show-overflow-tooltip="true" label="组件路径" prop="component"/>
       <el-table-column label="状态" prop="status" width="80">
         <template slot-scope="scope">
@@ -241,18 +240,6 @@
                 组件路径
               </span>
               <el-input v-model="form.component" placeholder="请输入组件路径"/>
-            </el-form-item>
-          </el-col>
-          <el-col v-if="form.menuType != 'M'" :span="12">
-            <el-form-item prop="perms">
-              <el-input v-model="form.perms" maxlength="100" placeholder="请输入权限标识"/>
-              <span slot="label">
-                <el-tooltip content="控制器中定义的权限字符，如：@PreAuthorize(`@ss.hasPermi('hk-system:user:list')`)"
-                            placement="top">
-                <i class="el-icon-question"></i>
-                </el-tooltip>
-                权限字符
-              </span>
             </el-form-item>
           </el-col>
         </el-row>

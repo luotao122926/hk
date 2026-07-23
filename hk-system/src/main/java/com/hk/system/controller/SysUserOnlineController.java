@@ -8,7 +8,6 @@ import com.hk.common.core.web.page.TableDataInfo;
 import com.hk.common.log.annotation.Log;
 import com.hk.common.log.enums.BusinessType;
 import com.hk.common.redis.service.RedisService;
-import com.hk.common.security.annotation.RequiresPermissions;
 import com.hk.system.api.model.LoginUser;
 import com.hk.system.convert.SysUserOnlineConvert;
 import com.hk.system.domain.SysUserOnline;
@@ -39,7 +38,6 @@ public class SysUserOnlineController extends BaseController {
     @Resource
     private RedisService redisService;
 
-    @RequiresPermissions("monitor:online:list")
     @GetMapping("/list")
     public TableDataInfo list(String ipaddr, String userName) {
         Collection<String> keys = redisService.keys(CacheConstants.LOGIN_TOKEN_KEY + "*");
@@ -64,7 +62,6 @@ public class SysUserOnlineController extends BaseController {
     /**
      * 强退用户
      */
-    @RequiresPermissions("monitor:online:forceLogout")
     @Log(title = "在线用户", businessType = BusinessType.FORCE)
     @DeleteMapping("/{tokenId}")
     public AjaxResult forceLogout(@PathVariable String tokenId) {

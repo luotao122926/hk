@@ -5,11 +5,17 @@ import com.hk.common.core.context.SecurityContextHolder;
 import com.hk.common.core.enums.BaseCodeEnum;
 import com.hk.common.core.importer.model.ImportResult;
 import com.hk.common.core.importer.strategy.ImportStrategy;
-import com.hk.common.core.importer.strategy.ImportStrategyRegistry;
+import com.hk.common.core.excel.strategy.ExcelStrategy;
+import com.hk.common.core.excel.strategy.ExcelStrategyRegistry;
+import com.hk.common.core.exporter.strategy.ExportStrategy;
 import com.hk.common.core.utils.StringUtils;
 import com.hk.common.core.web.domain.AjaxResult;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.beans.BeanUtils;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
+import org.springframework.web.bind.ServletRequestDataBinder;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -24,10 +30,11 @@ import java.util.Map;
  */
 @RestController
 @RequestMapping("/common")
+@ConditionalOnBean(ExcelStrategyRegistry.class)
 public class CommonController {
 
     @Resource
-    private ImportStrategyRegistry importStrategyRegistry;
+    private ExcelStrategyRegistry excelStrategyRegistry;
 
     @Resource
     private CommonEnumFactory commonEnumFactory;
@@ -37,7 +44,7 @@ public class CommonController {
                                  @RequestParam("file") MultipartFile file,
                                  @RequestParam(value = "updateSupport", defaultValue = "false")
                                  boolean updateSupport) throws IOException {
-        ImportStrategy<?> strategy = importStrategyRegistry.getStrategy(businessType);
+        ImportStrategy<?> strategy = requireImportStrategy(businessType);
         String operName = SecurityContextHolder.getUserName();
         if (StringUtils.isEmpty(operName)) {
             operName = "system";
@@ -49,7 +56,45 @@ public class CommonController {
     @PostMapping("/import/template/{businessType}")
     public void importTemplate(@PathVariable String businessType,
                                HttpServletResponse response) throws IOException {
-        importStrategyRegistry.getStrategy(businessType).importTemplate(response);
+        requireImportStrategy(businessType).importTemplate(response);
+    }
+
+    @PostMapping("/export/data/{businessType}")
+    public void export(@PathVariable String businessType,
+                       HttpServletRequest request,
+                       HttpServletResponse response) {
+        ExportStrategy<?> strategy = requireExportStrategy(businessType);
+        Object query = BeanUtils.instantiateClass(strategy.getEntityClass());
+        ServletRequestDataBinder binder = new ServletRequestDataBinder(query, "query");
+        binder.bind(request);
+        export(response, strategy, query);
+    }
+
+    private <T> void export(HttpServletResponse response, ExportStrategy<T> strategy, Object query) {
+        T typedQuery = strategy.getEntityClass().cast(query);
+        List<T> data = strategy.selectExportData(typedQuery);
+        strategy.export(response, data);
+    }
+
+    @PostMapping("/export/template/{businessType}")
+    public void exportTemplate(@PathVariable String businessType, HttpServletResponse response) {
+        requireExportStrategy(businessType).exportTemplate(response);
+    }
+
+    private ImportStrategy<?> requireImportStrategy(String businessType) {
+        ExcelStrategy strategy = excelStrategyRegistry.getStrategy(businessType);
+        if (strategy instanceof ImportStrategy<?> importStrategy) {
+            return importStrategy;
+        }
+        throw new IllegalStateException("Excel strategy does not support import: " + businessType);
+    }
+
+    private ExportStrategy<?> requireExportStrategy(String businessType) {
+        ExcelStrategy strategy = excelStrategyRegistry.getStrategy(businessType);
+        if (strategy instanceof ExportStrategy<?> exportStrategy) {
+            return exportStrategy;
+        }
+        throw new IllegalStateException("Excel strategy does not support export: " + businessType);
     }
 
     @GetMapping("/enums")

@@ -1,5 +1,6 @@
 package com.hk.system.mapper;
 
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.hk.system.domain.SysRoleMenu;
 
 import java.util.List;
@@ -9,8 +10,10 @@ import java.util.List;
  *
  * @author hk
  */
-public interface SysRoleMenuMapper {
+public interface SysRoleMenuMapper extends BaseMapper<SysRoleMenu> {
     List<Long> selectMenuIdsByRoleId(Long roleId);
+
+    List<com.hk.system.domain.SysRoleMenu> selectByRoleId(Long roleId);
 
     /**
      * 查询菜单使用数量

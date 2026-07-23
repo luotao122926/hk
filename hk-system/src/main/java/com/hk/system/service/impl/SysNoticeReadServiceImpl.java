@@ -1,5 +1,6 @@
 package com.hk.system.service.impl;
 
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.hk.system.domain.SysNotice;
 import com.hk.system.domain.SysNoticeRead;
 import com.hk.system.mapper.SysNoticeReadMapper;
@@ -16,7 +17,8 @@ import java.util.Map;
  * @author hk
  */
 @Service
-public class SysNoticeReadServiceImpl implements ISysNoticeReadService {
+public class SysNoticeReadServiceImpl extends ServiceImpl<SysNoticeReadMapper, SysNoticeRead>
+        implements ISysNoticeReadService {
     @Resource
     private SysNoticeReadMapper noticeReadMapper;
 

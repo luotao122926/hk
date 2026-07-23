@@ -1,5 +1,6 @@
 package com.hk.system.service.impl;
 
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.hk.common.core.constant.UserConstants;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.text.Convert;
@@ -28,7 +29,7 @@ import java.util.stream.Collectors;
  * @author hk
  */
 @Service
-public class SysDeptServiceImpl implements ISysDeptService {
+public class SysDeptServiceImpl extends ServiceImpl<SysDeptMapper, SysDept> implements ISysDeptService {
     @Resource
     private SysDeptMapper deptMapper;
 

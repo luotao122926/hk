@@ -2,7 +2,6 @@ package com.hk.system.controller;
 
 import com.hk.common.core.web.controller.BaseController;
 import com.hk.common.core.web.page.TableDataInfo;
-import com.hk.common.security.annotation.RequiresPermissions;
 import com.hk.system.domain.SysMenuPage;
 import com.hk.system.service.ISysMenuPageService;
 import jakarta.annotation.Resource;
@@ -20,7 +19,6 @@ public class SysMenuPageController extends BaseController {
     @Resource
     private com.hk.system.convert.SysMenuPageConvert menuPageConvert;
 
-    @RequiresPermissions("system:page:query")
     @GetMapping("/list")
     public TableDataInfo list(@ModelAttribute("query") SysMenuPage query) {
         startPage();

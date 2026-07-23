@@ -1,5 +1,6 @@
 package com.hk.system.service.impl;
 
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.hk.common.core.constant.UserConstants;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.utils.StringUtils;
@@ -23,7 +24,7 @@ import java.util.*;
  * 系统模块管理服务实现。
  */
 @Service
-public class SysSystemServiceImpl implements ISysSystemService {
+public class SysSystemServiceImpl extends ServiceImpl<SysSystemMapper, SysSystem> implements ISysSystemService {
     @Resource
     private SysSystemMapper systemMapper;
 
@@ -151,6 +152,11 @@ public class SysSystemServiceImpl implements ISysSystemService {
         int rows = systemMapper.insertSystem(system);
         insertSystemMenu(system);
         return rows;
+    }
+
+    @Override
+    public int batchInsert(List<SysSystem> list) {
+        return list == null || list.isEmpty() ? 0 : systemMapper.batchInsert(list);
     }
 
     @Override

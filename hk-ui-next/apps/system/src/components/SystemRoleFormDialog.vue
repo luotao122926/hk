@@ -27,6 +27,8 @@ const form = reactive<RoleRow>({
   menuIds: [],
   pageIds: [],
   btnIds: [],
+  columnIds: [],
+  resourceGrants: [],
   resourceKeys: []
 })
 const selectedKeys = ref<string[]>([])
@@ -92,11 +94,35 @@ function handleResourceToggle(node: TreeNode, checked: boolean) {
   selectedKeys.value = [...next]
 }
 
-function idsFor(prefix: string) {
-  return selectedKeys.value
-      .filter((key) => key.startsWith(`${prefix}:`))
-      .map((key) => Number(key.slice(prefix.length + 1)))
-      .filter(Number.isFinite)
+function idsForSegment(prefix: string) {
+  const ids = new Set<number>()
+  selectedKeys.value.forEach((key) => {
+    const match = key.match(new RegExp(`(?:^|/)${prefix}:(\\d+)(?:/|$)`))
+    if (match) ids.add(Number(match[1]))
+  })
+  return [...ids]
+}
+
+function buildResourceGrants() {
+  const selected = new Set(selectedKeys.value)
+  return selectedKeys.value.flatMap((key) => {
+    const menuMatch = key.match(/^system:(\d+)\/menu:(\d+)$/)
+    if (!menuMatch) return []
+    const [, systemId, menuId] = menuMatch.map(Number)
+    const pagePrefix = `${key}/page:`
+    const pages = [...selected].flatMap((item) => {
+      const pageMatch = item.match(new RegExp(`^${pagePrefix}(\\d+)$`))
+      if (!pageMatch) return []
+      const pageId = Number(pageMatch[1])
+      const prefix = `${item}/`
+      const resourceIds = (type: 'btn' | 'column') => [...selected]
+          .filter((resource) => resource.startsWith(`${prefix}${type}:`))
+          .map((resource) => Number(resource.slice(`${prefix}${type}:`.length)))
+          .filter(Number.isFinite)
+      return [{systemId, menuId, pageId, btnIds: resourceIds('btn'), columnIds: resourceIds('column')}]
+    })
+    return pages.length ? pages : [{systemId, menuId, btnIds: [], columnIds: []}]
+  })
 }
 
 function handleSubmit() {
@@ -105,10 +131,12 @@ function handleSubmit() {
     roleName: form.roleName.trim(),
     roleKey: form.roleKey.trim(),
     remark: form.remark?.trim(),
-    systemIds: idsFor('system'),
-    menuIds: idsFor('menu'),
-    pageIds: idsFor('page'),
-    btnIds: idsFor('btn'),
+    systemIds: idsForSegment('system'),
+    menuIds: idsForSegment('menu'),
+    pageIds: idsForSegment('page'),
+    btnIds: idsForSegment('btn'),
+    columnIds: idsForSegment('column'),
+    resourceGrants: buildResourceGrants(),
     resourceKeys: [...selectedKeys.value]
   })
 }

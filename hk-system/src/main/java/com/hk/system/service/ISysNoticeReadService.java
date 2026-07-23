@@ -1,6 +1,8 @@
 package com.hk.system.service;
 
+import com.baomidou.mybatisplus.extension.service.IService;
 import com.hk.system.domain.SysNotice;
+import com.hk.system.domain.SysNoticeRead;
 
 import java.util.List;
 import java.util.Map;
@@ -10,7 +12,7 @@ import java.util.Map;
  *
  * @author hk
  */
-public interface ISysNoticeReadService {
+public interface ISysNoticeReadService extends IService<SysNoticeRead> {
     /**
      * 标记已读（幂等，重复调用不报错）
      *

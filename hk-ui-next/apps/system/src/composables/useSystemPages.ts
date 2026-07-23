@@ -30,7 +30,6 @@ function emptyPage(systemId: string | number = ''): PageRow {
         isCache: '0',
         visible: '0',
         status: '0',
-        perms: '',
         icon: '',
         systemId,
         menuId: '',

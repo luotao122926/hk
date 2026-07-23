@@ -1,11 +1,12 @@
 package com.hk.system.mapper;
 
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.hk.system.domain.SysPage;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
-public interface SysPageMapper {
+public interface SysPageMapper extends BaseMapper<SysPage> {
     List<SysPage> selectPageList(@Param("query") SysPage query);
 
     List<SysPage> selectPageAll();

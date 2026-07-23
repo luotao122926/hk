@@ -6,10 +6,10 @@ import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.core.web.page.TableDataInfo;
 import com.hk.common.log.annotation.Log;
 import com.hk.common.log.enums.BusinessType;
-import com.hk.common.security.annotation.RequiresPermissions;
 import com.hk.common.security.utils.SecurityUtils;
 import com.hk.system.api.domain.SysDictType;
 import com.hk.system.service.ISysDictTypeService;
+import com.hk.system.service.excel.SysDictTypeExcelService;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.validation.annotation.Validated;
@@ -28,11 +28,11 @@ public class SysDictTypeController extends BaseController {
 
     @Resource
     private ISysDictTypeService dictTypeService;
+    @Resource private SysDictTypeExcelService excelService;
 
     @Resource
     private com.hk.system.api.convert.SysDictTypeConvert dictTypeConvert;
 
-    @RequiresPermissions("system:dict:list")
     @GetMapping("/list")
     public TableDataInfo list(SysDictType dictType) {
         startPage();
@@ -41,18 +41,14 @@ public class SysDictTypeController extends BaseController {
     }
 
     @Log(title = "字典类型", businessType = BusinessType.EXPORT)
-    @RequiresPermissions("system:dict:export")
     @PostMapping("/export")
     public void export(HttpServletResponse response, SysDictType dictType) {
-        List<SysDictType> list = dictTypeService.selectDictTypeList(dictType);
-        ExcelUtil<SysDictType> util = new ExcelUtil<SysDictType>(SysDictType.class);
-        util.exportExcel(response, list, "字典类型");
+        excelService.export(response, excelService.selectExportData(dictType));
     }
 
     /**
      * 查询字典类型详细
      */
-    @RequiresPermissions("system:dict:query")
     @GetMapping(value = "/{dictId}")
     public AjaxResult getInfo(@PathVariable Long dictId) {
         return success(dictTypeConvert.toVo(dictTypeService.getById(dictId)));
@@ -61,7 +57,6 @@ public class SysDictTypeController extends BaseController {
     /**
      * 新增字典类型
      */
-    @RequiresPermissions("system:dict:add")
     @Log(title = "字典类型", businessType = BusinessType.INSERT)
     @PostMapping
     public AjaxResult add(@Validated @RequestBody SysDictType dict) {
@@ -75,7 +70,6 @@ public class SysDictTypeController extends BaseController {
     /**
      * 修改字典类型
      */
-    @RequiresPermissions("system:dict:edit")
     @Log(title = "字典类型", businessType = BusinessType.UPDATE)
     @PutMapping
     public AjaxResult edit(@Validated @RequestBody SysDictType dict) {
@@ -89,7 +83,6 @@ public class SysDictTypeController extends BaseController {
     /**
      * 删除字典类型
      */
-    @RequiresPermissions("system:dict:remove")
     @Log(title = "字典类型", businessType = BusinessType.DELETE)
     @DeleteMapping("/{dictIds}")
     public AjaxResult remove(@PathVariable Long[] dictIds) {
@@ -100,7 +93,6 @@ public class SysDictTypeController extends BaseController {
     /**
      * 刷新字典缓存
      */
-    @RequiresPermissions("system:dict:remove")
     @Log(title = "字典类型", businessType = BusinessType.CLEAN)
     @DeleteMapping("/refreshCache")
     public AjaxResult refreshCache() {

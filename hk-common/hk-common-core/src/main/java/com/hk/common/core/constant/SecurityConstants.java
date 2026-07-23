@@ -42,7 +42,13 @@ public class SecurityConstants {
     public static final String LOGIN_USER = "login_user";
 
     /**
+     * Column permissions grouped by systemId:menuId:pageId.
+     */
+    public static final String COLUMN_PERMISSION_SCOPES = "column_permission_scopes";
+
+    /**
      * 角色权限
      */
     public static final String ROLE_PERMISSION = "role_permission";
+
 }

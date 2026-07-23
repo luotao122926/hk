@@ -7,7 +7,6 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import com.hk.common.core.annotation.Excel;
 import com.hk.common.core.web.domain.BaseEntity;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -18,18 +17,24 @@ import lombok.Setter;
 @Setter
 @TableName("sys_page")
 public class SysPage extends BaseEntity {
+
     private static final long serialVersionUID = 1L;
 
     @TableId(value = "page_id", type = IdType.AUTO)
     private Long pageId;
 
-    @NotNull(message = "menuId must not be null")
-    private Long menuId;
     private Long parentId;
+
+    /**
+     * Resolved menu context; not persisted on sys_page.
+     */
+    @TableField(exist = false)
+    private Long menuId;
 
     @Excel(name = "页面名称")
     @NotBlank(message = "页面名称不能为空")
     private String pageName;
+
     private Integer orderNum;
 
     @NotBlank(message = "路由地址不能为空")
@@ -41,9 +46,6 @@ public class SysPage extends BaseEntity {
     private Integer isCache;
     private String visible;
     private String status;
-    private String perms;
     private String icon;
 
-    @TableField(exist = false)
-    private Long systemId;
 }

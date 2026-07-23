@@ -19,18 +19,12 @@
         <result property="menuType" column="menu_type"/>
         <result property="visible" column="visible"/>
         <result property="status" column="status"/>
-        <result property="perms" column="perms"/>
         <result property="icon" column="icon"/>
         <result property="createBy" column="create_by"/>
         <result property="createTime" column="create_time"/>
         <result property="updateTime" column="update_time"/>
         <result property="updateBy" column="update_by"/>
         <result property="remark" column="remark"/>
-    </resultMap>
-
-    <resultMap type="com.hk.system.domain.SysRoleMenu" id="SysRoleMenuPermissionResult">
-        <result property="roleId" column="role_id"/>
-        <result property="perms" column="perms"/>
     </resultMap>
 
     <sql id="selectMenuVo">
@@ -47,7 +41,6 @@
                menu_type,
                visible,
                status,
-               ifnull(perms, '')                                                                      as perms,
                icon,
                create_by,
                create_time,
@@ -90,7 +83,6 @@
                               m.route_name,
                               m.visible,
                               m.status,
-                              ifnull(m.perms, '') perms,
                               m.is_frame,
                               m.is_cache,
                               'M'                 menu_type,
@@ -101,9 +93,10 @@
                        join sys_system_menu sm on sm.menu_id = m.menu_id
               where m.menu_type = 'M'
                 and m.status = '0'
+                and sm.system_id = #{systemId}
               union
               select distinct p.page_id                                                     menu_id,
-                              case when p.parent_id = 0 then p.menu_id else p.parent_id end parent_id,
+                              case when p.parent_id = 0 then mp.menu_id else p.parent_id end parent_id,
                               p.page_name                                                   menu_name,
                               p.path,
                               p.component,
@@ -111,7 +104,6 @@
                               p.route_name,
                               p.visible,
                               p.status,
-                              ifnull(p.perms, '')                                           perms,
                               p.is_frame,
                               p.is_cache,
                               'C'                                                           menu_type,
@@ -119,14 +111,15 @@
                               p.order_num,
                               p.create_time
               from sys_page p
-                       join sys_system_menu sm on sm.menu_id = p.menu_id
-              where p.status = '0') routes
+                       join sys_menu_page mp on mp.page_id = p.page_id
+              where p.status = '0'
+                and mp.system_id = #{systemId}) routes
         order by routes.parent_id, routes.order_num, routes.menu_id
     </select>
 
     <select id="selectMenuListByUserId" parameterType="com.hk.system.domain.SysMenu" resultMap="SysMenuResult">
         select distinct m.menu_id, m.parent_id, m.menu_name, m.path, m.component, m.`query`, m.route_name, m.visible,
-        m.status, ifnull(m.perms, '') as perms, m.is_frame, m.is_cache, m.menu_type, m.icon,
+        m.status, m.is_frame, m.is_cache, m.menu_type, m.icon,
         m.order_num, m.create_time,
         (select min(sm2.system_id) from sys_system_menu sm2 where sm2.menu_id = m.menu_id) as system_id
         from sys_menu m
@@ -160,7 +153,6 @@
                               m.route_name,
                               m.visible,
                               m.status,
-                              ifnull(m.perms, '') perms,
                               m.is_frame,
                               m.is_cache,
                               'M'                 menu_type,
@@ -168,14 +160,15 @@
                               m.order_num,
                               m.create_time
               from sys_menu m
-                       join sys_role_menu rm on rm.menu_id = m.menu_id
+                       join sys_role_menu rm on rm.menu_id = m.menu_id and rm.system_id = #{systemId}
                        join sys_user_role ur on ur.role_id = rm.role_id
                        join sys_role r on r.role_id = rm.role_id and r.status = '0'
               where ur.user_id = #{userId}
                 and m.status = '0'
+                and exists (select 1 from sys_system_menu sm where sm.system_id = #{systemId} and sm.menu_id = m.menu_id)
               union
               select distinct p.page_id                                                     menu_id,
-                              case when p.parent_id = 0 then p.menu_id else p.parent_id end parent_id,
+                              case when p.parent_id = 0 then rp.menu_id else p.parent_id end parent_id,
                               p.page_name                                                   menu_name,
                               p.path,
                               p.component,
@@ -183,7 +176,6 @@
                               p.route_name,
                               p.visible,
                               p.status,
-                              ifnull(p.perms, '')                                           perms,
                               p.is_frame,
                               p.is_cache,
                               'C'                                                           menu_type,
@@ -191,11 +183,12 @@
                               p.order_num,
                               p.create_time
               from sys_page p
-                       join sys_role_page rp on rp.page_id = p.page_id
+                       join sys_role_page rp on rp.page_id = p.page_id and rp.system_id = #{systemId}
                        join sys_user_role ur on ur.role_id = rp.role_id
                        join sys_role r on r.role_id = rp.role_id and r.status = '0'
               where ur.user_id = #{userId}
-                and p.status = '0') routes
+                and p.status = '0'
+                and exists (select 1 from sys_menu_page mp where mp.system_id = #{systemId} and mp.menu_id = rp.menu_id and mp.page_id = p.page_id)) routes
         order by routes.parent_id, routes.order_num, routes.menu_id
     </select>
 
@@ -208,75 +201,6 @@
               select rp.page_id
               from sys_role_page rp
               where rp.role_id = #{roleId}) role_routes
-    </select>
-
-    <select id="selectMenuPerms" resultType="java.lang.String">
-        select perms
-        from sys_menu
-        where status = '0'
-          and perms is not null
-          and perms != ''
-        union
-        select perms
-        from sys_page
-        where status = '0'
-          and perms is not null
-          and perms != ''
-    </select>
-
-    <select id="selectMenuPermsByUserId" parameterType="java.lang.Long" resultType="java.lang.String">
-        select distinct permissions.perms
-        from (select m.perms
-              from sys_menu m
-                       join sys_role_menu rm on rm.menu_id = m.menu_id
-                       join sys_user_role ur on ur.role_id = rm.role_id
-                       join sys_role r on r.role_id = rm.role_id and r.status = '0'
-              where ur.user_id = #{userId}
-                and m.status = '0'
-              union
-              select p.perms
-              from sys_page p
-                       join sys_role_page rp on rp.page_id = p.page_id
-                       join sys_user_role ur on ur.role_id = rp.role_id
-                       join sys_role r on r.role_id = rp.role_id and r.status = '0'
-              where ur.user_id = #{userId}
-                and p.status = '0') permissions
-        where permissions.perms is not null
-          and permissions.perms != ''
-    </select>
-
-    <select id="selectMenuPermsByRoleId" parameterType="java.lang.Long" resultType="java.lang.String">
-        select distinct permissions.perms
-        from (select m.perms
-              from sys_menu m
-                       join sys_role_menu rm on rm.menu_id = m.menu_id
-              where rm.role_id = #{roleId}
-                and m.status = '0'
-              union
-              select p.perms
-              from sys_page p
-                       join sys_role_page rp on rp.page_id = p.page_id
-              where rp.role_id = #{roleId}
-                and p.status = '0') permissions
-        where permissions.perms is not null
-          and permissions.perms != ''
-    </select>
-
-    <select id="selectMenuPermsByRoleIds" resultMap="SysRoleMenuPermissionResult">
-        select distinct role_permissions.role_id, role_permissions.perms from (
-        select rm.role_id, m.perms
-        from sys_role_menu rm
-        join sys_menu m on m.menu_id = rm.menu_id and m.status = '0'
-        union
-        select rp.role_id, p.perms
-        from sys_role_page rp
-        join sys_page p on p.page_id = rp.page_id and p.status = '0'
-        ) role_permissions
-        where role_permissions.perms is not null and role_permissions.perms != ''
-        and role_permissions.role_id in
-        <foreach collection="roleIds" item="roleId" open="(" separator="," close=")">
-            #{roleId}
-        </foreach>
     </select>
 
     <select id="selectMenuById" parameterType="java.lang.Long" resultMap="SysMenuResult">
@@ -340,9 +264,6 @@
             <if test="status != null">
                 status = #{status},
             </if>
-            <if test="perms !=null">
-                perms = #{perms},
-            </if>
             <if test="icon !=null and icon != ''">
                 icon = #{icon},
             </if>
@@ -398,9 +319,6 @@
         <if test="status != null">
             status,
         </if>
-        <if test="perms !=null and perms != ''">
-            perms,
-        </if>
         <if test="icon != null and icon != ''">
             icon,
         </if>
@@ -450,9 +368,6 @@
         </if>
         <if test="status != null">
             #{status},
-        </if>
-        <if test="perms !=null and perms != ''">
-            #{perms},
         </if>
         <if test="icon != null and icon != ''">
             #{icon},

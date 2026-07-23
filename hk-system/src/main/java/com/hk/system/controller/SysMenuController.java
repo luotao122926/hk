@@ -6,7 +6,6 @@ import com.hk.common.core.web.controller.BaseController;
 import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.log.annotation.Log;
 import com.hk.common.log.enums.BusinessType;
-import com.hk.common.security.annotation.RequiresPermissions;
 import com.hk.common.security.utils.SecurityUtils;
 import com.hk.system.domain.SysMenu;
 import com.hk.system.service.ISysMenuService;
@@ -34,7 +33,6 @@ public class SysMenuController extends BaseController {
     /**
      * 获取菜单列表
      */
-    @RequiresPermissions("system:menu:list")
     @GetMapping("/list")
     public AjaxResult list(SysMenu menu) {
         Long userId = SecurityUtils.getUserId();
@@ -45,7 +43,6 @@ public class SysMenuController extends BaseController {
     /**
      * 根据菜单编号获取详细信息
      */
-    @RequiresPermissions("system:menu:query")
     @GetMapping(value = "/{menuId}")
     public AjaxResult getInfo(@PathVariable Long menuId) {
         return success(menuConvert.toVo(menuService.selectMenuById(menuId)));
@@ -77,7 +74,6 @@ public class SysMenuController extends BaseController {
     /**
      * 新增菜单
      */
-    @RequiresPermissions("system:menu:add")
     @Log(title = "菜单管理", businessType = BusinessType.INSERT)
     @PostMapping
     public AjaxResult add(@Validated @RequestBody SysMenu menu) {
@@ -96,7 +92,6 @@ public class SysMenuController extends BaseController {
     /**
      * 修改菜单
      */
-    @RequiresPermissions("system:menu:edit")
     @Log(title = "菜单管理", businessType = BusinessType.UPDATE)
     @PutMapping
     public AjaxResult edit(@Validated @RequestBody SysMenu menu) {
@@ -117,7 +112,6 @@ public class SysMenuController extends BaseController {
     /**
      * 保存菜单排序
      */
-    @RequiresPermissions("system:menu:edit")
     @Log(title = "保存菜单排序", businessType = BusinessType.UPDATE)
     @PutMapping("/updateSort")
     public AjaxResult updateSort(@RequestBody Map<String, String> params) {
@@ -130,7 +124,6 @@ public class SysMenuController extends BaseController {
     /**
      * 删除菜单
      */
-    @RequiresPermissions("system:menu:remove")
     @Log(title = "菜单管理", businessType = BusinessType.DELETE)
     @DeleteMapping("/{menuId}")
     public AjaxResult remove(@PathVariable("menuId") Long menuId) {
@@ -152,9 +145,9 @@ public class SysMenuController extends BaseController {
      * @return 路由信息
      */
     @GetMapping("getRouters")
-    public AjaxResult getRouters() {
+    public AjaxResult getRouters(@RequestParam Long systemId) {
         Long userId = SecurityUtils.getUserId();
-        List<SysMenu> menus = menuService.selectMenuTreeByUserId(userId);
+        List<SysMenu> menus = menuService.selectMenuTreeByUserId(userId, systemId);
         return success(menuService.buildMenus(menus));
     }
 
@@ -162,7 +155,6 @@ public class SysMenuController extends BaseController {
         menu.setMenuType(UserConstants.TYPE_DIR);
         menu.setComponent(null);
         menu.setQuery(null);
-        menu.setPerms(null);
         menu.setIsCache("0");
     }
 }

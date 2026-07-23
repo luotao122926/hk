@@ -1,5 +1,6 @@
 package com.hk.system.mapper;
 
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.hk.system.domain.SysNotice;
 import com.hk.system.domain.SysNoticeRead;
 import org.apache.ibatis.annotations.Param;
@@ -12,7 +13,7 @@ import java.util.Map;
  *
  * @author hk
  */
-public interface SysNoticeReadMapper {
+public interface SysNoticeReadMapper extends BaseMapper<SysNoticeRead> {
     /**
      * 新增已读记录（忽略重复）
      *

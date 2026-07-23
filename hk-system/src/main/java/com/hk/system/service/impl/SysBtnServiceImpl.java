@@ -1,5 +1,6 @@
 package com.hk.system.service.impl;
 
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.hk.system.domain.SysBtn;
 import com.hk.system.mapper.SysBtnMapper;
 import com.hk.system.service.ISysBtnService;
@@ -10,7 +11,8 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 @Service
-public class SysBtnServiceImpl implements ISysBtnService {
+public class SysBtnServiceImpl extends ServiceImpl<SysBtnMapper, SysBtn> implements ISysBtnService {
+
     @Resource
     private SysBtnMapper btnMapper;
 

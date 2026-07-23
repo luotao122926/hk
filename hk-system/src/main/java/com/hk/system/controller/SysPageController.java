@@ -6,10 +6,10 @@ import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.core.web.page.TableDataInfo;
 import com.hk.common.log.annotation.Log;
 import com.hk.common.log.enums.BusinessType;
-import com.hk.common.security.annotation.RequiresPermissions;
 import com.hk.common.security.utils.SecurityUtils;
 import com.hk.system.domain.SysPage;
 import com.hk.system.service.ISysPageService;
+import com.hk.system.service.excel.SysPageExcelService;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.validation.annotation.Validated;
@@ -22,11 +22,11 @@ import java.util.List;
 public class SysPageController extends BaseController {
     @Resource
     private ISysPageService pageService;
+    @Resource private SysPageExcelService excelService;
 
     @Resource
     private com.hk.system.convert.SysPageConvert pageConvert;
 
-    @RequiresPermissions("system:page:list")
     @GetMapping("/list")
     public TableDataInfo list(@ModelAttribute("query") SysPage query) {
         startPage();
@@ -34,13 +34,11 @@ public class SysPageController extends BaseController {
         return getDataTable(list, pageConvert.toVoList(list));
     }
 
-    @RequiresPermissions("system:page:query")
     @GetMapping("/optionselect")
     public AjaxResult optionselect() {
         return success(pageConvert.toVoList(pageService.selectPageAll()));
     }
 
-    @RequiresPermissions("system:page:query")
     @GetMapping("/{pageId}")
     public AjaxResult getInfo(@PathVariable("pageId") Long pageId,
                               @RequestParam(value = "systemId", required = false) Long systemId) {
@@ -48,14 +46,12 @@ public class SysPageController extends BaseController {
     }
 
     @Log(title = "页面管理", businessType = BusinessType.EXPORT)
-    @RequiresPermissions("system:page:export")
     @PostMapping("/export")
     public void export(HttpServletResponse response, @ModelAttribute("query") SysPage query) {
-        new ExcelUtil<>(SysPage.class).exportExcel(response, pageService.selectPageList(query), "页面数据");
+        excelService.export(response, excelService.selectExportData(query));
     }
 
     @Log(title = "页面管理", businessType = BusinessType.INSERT)
-    @RequiresPermissions("system:page:add")
     @PostMapping
     public AjaxResult add(@Validated @RequestBody SysPage page) {
         page.setCreateBy(SecurityUtils.getUsername());
@@ -63,7 +59,6 @@ public class SysPageController extends BaseController {
     }
 
     @Log(title = "页面管理", businessType = BusinessType.UPDATE)
-    @RequiresPermissions("system:page:edit")
     @PutMapping
     public AjaxResult edit(@Validated @RequestBody SysPage page) {
         page.setUpdateBy(SecurityUtils.getUsername());
@@ -71,7 +66,6 @@ public class SysPageController extends BaseController {
     }
 
     @Log(title = "页面管理", businessType = BusinessType.DELETE)
-    @RequiresPermissions("system:page:remove")
     @DeleteMapping("/{pageIds}")
     public AjaxResult remove(@PathVariable("pageIds") Long[] pageIds) {
         return toAjax(pageService.deletePageByIds(pageIds));

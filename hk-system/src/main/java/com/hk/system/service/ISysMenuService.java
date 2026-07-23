@@ -1,19 +1,18 @@
 package com.hk.system.service;
 
+import com.baomidou.mybatisplus.extension.service.IService;
 import com.hk.system.domain.SysMenu;
 import com.hk.system.domain.vo.RouterVO;
 import com.hk.system.domain.vo.TreeSelect;
 
 import java.util.List;
-import java.util.Map;
-import java.util.Set;
 
 /**
  * 菜单 业务层
  *
  * @author hk
  */
-public interface ISysMenuService {
+public interface ISysMenuService extends IService<SysMenu> {
     /**
      * 根据用户查询系统菜单列表
      *
@@ -32,36 +31,12 @@ public interface ISysMenuService {
     List<SysMenu> selectMenuList(SysMenu menu, Long userId);
 
     /**
-     * 根据用户ID查询权限
-     *
-     * @param userId 用户ID
-     * @return 权限列表
-     */
-    Set<String> selectMenuPermsByUserId(Long userId);
-
-    /**
-     * 根据角色ID查询权限
-     *
-     * @param roleId 角色ID
-     * @return 权限列表
-     */
-    Set<String> selectMenuPermsByRoleId(Long roleId);
-
-    /**
-     * 根据角色ID集合查询并分组权限
-     *
-     * @param roleIds 角色ID集合
-     * @return 角色ID与权限集合映射
-     */
-    Map<Long, Set<String>> selectMenuPermsByRoleIds(List<Long> roleIds);
-
-    /**
      * 根据用户ID查询菜单树信息
      *
      * @param userId 用户ID
      * @return 菜单列表
      */
-    List<SysMenu> selectMenuTreeByUserId(Long userId);
+    List<SysMenu> selectMenuTreeByUserId(Long userId, Long systemId);
 
     /**
      * 根据角色ID查询菜单树信息
@@ -119,6 +94,12 @@ public interface ISysMenuService {
      */
     boolean checkMenuExistRole(Long menuId);
 
+    /**
+     * 菜单是否存在系统
+     *
+     * @param menuId 菜单ID
+     * @return 结果 true 存在 false 不存在
+     */
     boolean checkMenuExistSystem(Long menuId);
 
     /**

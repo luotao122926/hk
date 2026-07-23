@@ -3,17 +3,16 @@ package com.hk.job.controller;
 import com.hk.common.core.constant.Constants;
 import com.hk.common.core.exception.job.TaskException;
 import com.hk.common.core.utils.StringUtils;
-import com.hk.common.core.utils.poi.ExcelUtil;
 import com.hk.common.core.web.controller.BaseController;
 import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.core.web.page.TableDataInfo;
 import com.hk.common.log.annotation.Log;
 import com.hk.common.log.enums.BusinessType;
-import com.hk.common.security.annotation.RequiresPermissions;
 import com.hk.common.security.utils.SecurityUtils;
 import com.hk.job.convert.SysJobConvert;
 import com.hk.job.domain.SysJob;
 import com.hk.job.service.ISysJobService;
+import com.hk.job.service.excel.SysJobExcelService;
 import com.hk.job.util.CronUtils;
 import com.hk.job.util.ScheduleUtils;
 import jakarta.annotation.Resource;
@@ -36,9 +35,11 @@ public class SysJobController extends BaseController {
     private ISysJobService jobService;
 
     @Resource
+    private SysJobExcelService excelService;
+
+    @Resource
     private SysJobConvert jobConvert;
 
-    @RequiresPermissions("monitor:job:list")
     @GetMapping("/list")
     public TableDataInfo list(SysJob sysJob) {
         startPage();
@@ -46,22 +47,17 @@ public class SysJobController extends BaseController {
         return getDataTable(list, jobConvert.toVoList(list));
     }
 
-    @RequiresPermissions("monitor:job:export")
     @Log(title = "定时任务", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(HttpServletResponse response, SysJob sysJob) {
-        List<SysJob> list = jobService.selectJobList(sysJob);
-        ExcelUtil<SysJob> util = new ExcelUtil<>(SysJob.class);
-        util.exportExcel(response, list, "定时任务");
+        excelService.export(response, excelService.selectExportData(sysJob));
     }
 
-    @RequiresPermissions("monitor:job:query")
     @GetMapping(value = "/{jobId}")
     public AjaxResult getInfo(@PathVariable("jobId") Long jobId) {
         return success(jobConvert.toVo(jobService.getById(jobId)));
     }
 
-    @RequiresPermissions("monitor:job:add")
     @Log(title = "定时任务", businessType = BusinessType.INSERT)
     @PostMapping
     public AjaxResult add(@RequestBody SysJob job) throws SchedulerException, TaskException {
@@ -82,7 +78,6 @@ public class SysJobController extends BaseController {
         return toAjax(jobService.insertJob(job));
     }
 
-    @RequiresPermissions("monitor:job:edit")
     @Log(title = "定时任务", businessType = BusinessType.UPDATE)
     @PutMapping
     public AjaxResult edit(@RequestBody SysJob job) throws SchedulerException, TaskException {
@@ -103,7 +98,6 @@ public class SysJobController extends BaseController {
         return toAjax(jobService.updateJob(job));
     }
 
-    @RequiresPermissions("monitor:job:changeStatus")
     @Log(title = "定时任务", businessType = BusinessType.UPDATE)
     @PutMapping("/changeStatus")
     public AjaxResult changeStatus(@RequestBody SysJob job) throws SchedulerException {
@@ -112,7 +106,6 @@ public class SysJobController extends BaseController {
         return toAjax(jobService.changeStatus(newJob));
     }
 
-    @RequiresPermissions("monitor:job:changeStatus")
     @Log(title = "定时任务", businessType = BusinessType.UPDATE)
     @PutMapping("/run")
     public AjaxResult run(@RequestBody SysJob job) throws SchedulerException {
@@ -120,7 +113,6 @@ public class SysJobController extends BaseController {
         return result ? success() : error("任务不存在或已过期");
     }
 
-    @RequiresPermissions("monitor:job:remove")
     @Log(title = "定时任务", businessType = BusinessType.DELETE)
     @DeleteMapping("/{jobIds}")
     public AjaxResult remove(@PathVariable Long[] jobIds) throws SchedulerException {

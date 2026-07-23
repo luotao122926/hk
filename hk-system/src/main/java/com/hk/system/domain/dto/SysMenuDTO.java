@@ -87,7 +87,6 @@ public class SysMenuDTO extends BaseDTO {
     /**
      * 权限字符
      */
-    private String perms;
 
     /**
      * 菜单图标

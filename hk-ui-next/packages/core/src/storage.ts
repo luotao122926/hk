@@ -4,6 +4,7 @@ const PROFILE_KEY = 'hk-next-profile'
 const LOCK_KEY = 'hk-next-screen-lock'
 const LOCK_PATH_KEY = 'hk-next-screen-lock-path'
 const REMEMBER_KEY = 'hk-next-remember-account'
+const PERMISSION_CONTEXT_KEY = 'hk-next-permission-context'
 const COOKIE_MAX_AGE = 60 * 60 * 24 * 7
 
 export interface UserProfile {
@@ -19,6 +20,22 @@ export interface RememberedAccount {
     username: string
     password: string
     rememberMe: boolean
+}
+
+export interface PermissionContext {
+    systemId?: string | number
+    menuId?: string | number
+    pageId?: string | number
+}
+
+export function getPermissionContext(): PermissionContext {
+    const raw = sessionStorage.getItem(PERMISSION_CONTEXT_KEY)
+    if (!raw) return {}
+    try { return JSON.parse(raw) } catch { return {} }
+}
+
+export function setPermissionContext(context: PermissionContext) {
+    sessionStorage.setItem(PERMISSION_CONTEXT_KEY, JSON.stringify(context))
 }
 
 function getCookieItem(key: string) {
@@ -140,4 +157,5 @@ export function clearAuthSession() {
     clearUserProfile()
     setScreenLocked(false)
     setLockRedirectPath('/workspace')
+    sessionStorage.removeItem(PERMISSION_CONTEXT_KEY)
 }

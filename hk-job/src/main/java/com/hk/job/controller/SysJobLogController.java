@@ -1,15 +1,14 @@
 package com.hk.job.controller;
 
-import com.hk.common.core.utils.poi.ExcelUtil;
 import com.hk.common.core.web.controller.BaseController;
 import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.core.web.page.TableDataInfo;
 import com.hk.common.log.annotation.Log;
 import com.hk.common.log.enums.BusinessType;
-import com.hk.common.security.annotation.RequiresPermissions;
 import com.hk.job.convert.SysJobLogConvert;
 import com.hk.job.domain.SysJobLog;
 import com.hk.job.service.ISysJobLogService;
+import com.hk.job.service.excel.SysJobLogExcelService;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.web.bind.annotation.*;
@@ -29,9 +28,11 @@ public class SysJobLogController extends BaseController {
     private ISysJobLogService jobLogService;
 
     @Resource
+    private SysJobLogExcelService excelService;
+
+    @Resource
     private SysJobLogConvert jobLogConvert;
 
-    @RequiresPermissions("monitor:job:list")
     @GetMapping("/list")
     public TableDataInfo list(SysJobLog sysJobLog) {
         startPage();
@@ -39,29 +40,23 @@ public class SysJobLogController extends BaseController {
         return getDataTable(list, jobLogConvert.toVoList(list));
     }
 
-    @RequiresPermissions("monitor:job:export")
     @Log(title = "任务调度日志", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(HttpServletResponse response, SysJobLog sysJobLog) {
-        List<SysJobLog> list = jobLogService.selectJobLogList(sysJobLog);
-        ExcelUtil<SysJobLog> util = new ExcelUtil<>(SysJobLog.class);
-        util.exportExcel(response, list, "调度日志");
+        excelService.export(response, excelService.selectExportData(sysJobLog));
     }
 
-    @RequiresPermissions("monitor:job:query")
     @GetMapping(value = "/{jobLogId}")
     public AjaxResult getInfo(@PathVariable Long jobLogId) {
         return success(jobLogConvert.toVo(jobLogService.getById(jobLogId)));
     }
 
-    @RequiresPermissions("monitor:job:remove")
     @Log(title = "定时任务调度日志", businessType = BusinessType.DELETE)
     @DeleteMapping("/{jobLogIds}")
     public AjaxResult remove(@PathVariable Long[] jobLogIds) {
         return toAjax(jobLogService.deleteJobLogByIds(jobLogIds));
     }
 
-    @RequiresPermissions("monitor:job:remove")
     @Log(title = "调度日志", businessType = BusinessType.CLEAN)
     @DeleteMapping("/clean")
     public AjaxResult clean() {

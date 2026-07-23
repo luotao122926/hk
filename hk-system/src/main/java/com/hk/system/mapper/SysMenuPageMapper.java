@@ -1,11 +1,12 @@
 package com.hk.system.mapper;
 
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.hk.system.domain.SysMenuPage;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
-public interface SysMenuPageMapper {
+public interface SysMenuPageMapper extends BaseMapper<SysMenuPage> {
     List<SysMenuPage> selectMenuPageList(@Param("query") SysMenuPage query);
 
     SysMenuPage selectByPageId(@Param("pageId") Long pageId);

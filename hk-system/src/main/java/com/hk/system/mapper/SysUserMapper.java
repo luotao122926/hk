@@ -1,5 +1,6 @@
 package com.hk.system.mapper;
 
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.hk.system.api.domain.SysUser;
 import org.apache.ibatis.annotations.Param;
 
@@ -10,7 +11,7 @@ import java.util.List;
  *
  * @author hk
  */
-public interface SysUserMapper {
+public interface SysUserMapper extends BaseMapper<SysUser> {
     /**
      * 根据条件分页查询用户列表
      *
@@ -58,6 +59,8 @@ public interface SysUserMapper {
      * @return 结果
      */
     int insertUser(SysUser user);
+
+    int batchInsert(@Param("list") List<SysUser> list);
 
     /**
      * 修改用户信息

@@ -18,6 +18,7 @@
         column_id
         ,page_id,column_code,column_name,order_num,status,create_by,create_time,update_by,update_time,remark
     </sql>
+
     <select id="selectColumnList" resultMap="SysColumnResult">
         select
         <include refid="columnColumns"/>
@@ -38,27 +39,32 @@
         </where>
         order by order_num,column_id
     </select>
+
     <select id="selectColumnAll" resultMap="SysColumnResult">
         select
         <include refid="columnColumns"/>
         from sys_column order by order_num,column_id
     </select>
+
     <select id="selectColumnById" resultMap="SysColumnResult">
         select
         <include refid="columnColumns"/>
         from sys_column where column_id=#{columnId}
     </select>
+
     <insert id="insertColumn" useGeneratedKeys="true" keyProperty="column.columnId">
         insert into sys_column(page_id, column_code, column_name, order_num, status, create_by, create_time, remark)
         values (#{column.pageId}, #{column.columnCode}, #{column.columnName}, #{column.orderNum}, #{column.status},
                 #{column.createBy}, sysdate(), #{column.remark})
     </insert>
+
     <insert id="batchInsert">
         insert into sys_column(page_id,column_code,column_name,order_num,status,create_by,create_time,remark) values
         <foreach collection="list" item="item" separator=",">
             (#{item.pageId},#{item.columnCode},#{item.columnName},#{item.orderNum},#{item.status},#{item.createBy},sysdate(),#{item.remark})
         </foreach>
     </insert>
+
     <update id="updateColumn">
         update sys_column
         set page_id=#{column.pageId},
@@ -71,6 +77,7 @@
             remark=#{column.remark}
         where column_id = #{column.columnId}
     </update>
+
     <update id="batchUpdate">
         update sys_column set page_id=case column_id <foreach collection="list" item="item">
         when #{item.columnId} then #{item.pageId}
@@ -89,15 +96,34 @@
             #{item.columnId}
         </foreach>
     </update>
+
     <delete id="deleteColumnById">
         delete
         from sys_column
         where column_id = #{columnId}
     </delete>
+
     <delete id="deleteColumnByIds">
         delete from sys_column where column_id in
         <foreach collection="columnIds" item="id" open="(" separator="," close=")">
             #{id}
         </foreach>
     </delete>
+
+    <select id="selectColumnCodes" resultType="java.lang.String">
+        select distinct c.column_code
+        from sys_page_column pc
+        join sys_column c on c.column_id = pc.column_id and c.status = '0'
+        where pc.system_id = #{systemId} and pc.menu_id = #{menuId} and pc.page_id = #{pageId}
+        <if test="!admin">
+            and exists (
+            select 1 from sys_role_column rc
+            join sys_user_role ur on ur.role_id = rc.role_id
+            join sys_role r on r.role_id = rc.role_id and r.status = '0'
+            where ur.user_id = #{userId} and rc.system_id = pc.system_id
+            and rc.menu_id = pc.menu_id and rc.page_id = pc.page_id and rc.column_id = pc.column_id
+            )
+        </if>
+        order by c.column_code
+    </select>
 </mapper>

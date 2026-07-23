@@ -1,5 +1,8 @@
 package com.hk.system.api.domain;
 
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.hk.common.core.annotation.Excel;
 import com.hk.common.core.annotation.Excel.ColumnType;
@@ -26,13 +29,16 @@ import java.util.List;
  */
 @Getter
 @Setter
+@TableName("sys_user")
 public class SysUser extends BaseEntity {
+
     private static final long serialVersionUID = 1L;
 
     /**
      * 用户ID
      */
     @Excel(name = "用户序号", type = Type.EXPORT, cellType = ColumnType.NUMERIC, prompt = "用户编号")
+    @TableId(value = "user_id", type = IdType.AUTO)
     private Long userId;
 
     /**

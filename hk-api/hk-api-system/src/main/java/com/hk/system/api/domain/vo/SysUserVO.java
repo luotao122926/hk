@@ -13,6 +13,7 @@ import java.util.List;
 @Getter
 @Setter
 public class SysUserVO extends BaseVO {
+
     private static final long serialVersionUID = 1L;
 
     private Long userId;

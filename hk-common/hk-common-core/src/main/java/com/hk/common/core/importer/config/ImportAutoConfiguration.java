@@ -3,8 +3,8 @@ package com.hk.common.core.importer.config;
 import com.hk.common.core.importer.mapper.ImportLogMapper;
 import com.hk.common.core.importer.service.ImportLogService;
 import com.hk.common.core.importer.service.impl.ImportLogServiceImpl;
-import com.hk.common.core.importer.strategy.ImportStrategy;
-import com.hk.common.core.importer.strategy.ImportStrategyRegistry;
+import com.hk.common.core.excel.strategy.ExcelStrategy;
+import com.hk.common.core.excel.strategy.ExcelStrategyRegistry;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
@@ -28,9 +28,9 @@ public class ImportAutoConfiguration {
 
     @Bean
     @ConditionalOnMissingBean
-    public ImportStrategyRegistry importStrategyRegistry(ObjectProvider<ImportStrategy<?>> strategyProvider) {
-        List<ImportStrategy<?>> strategies = strategyProvider.orderedStream().toList();
-        return new ImportStrategyRegistry(strategies);
+    public ExcelStrategyRegistry excelStrategyRegistry(ObjectProvider<ExcelStrategy> strategyProvider) {
+        List<ExcelStrategy> strategies = strategyProvider.orderedStream().toList();
+        return new ExcelStrategyRegistry(strategies);
     }
 
     @Bean

@@ -1,7 +1,6 @@
 package com.hk.common.security.aspect;
 
 import com.hk.common.security.annotation.RequiresLogin;
-import com.hk.common.security.annotation.RequiresPermissions;
 import com.hk.common.security.annotation.RequiresRoles;
 import com.hk.common.security.auth.AuthUtil;
 import org.aspectj.lang.ProceedingJoinPoint;
@@ -25,7 +24,6 @@ public class PreAuthorizeAspect {
      * 定义AOP签名 (切入所有使用鉴权注解的方法)
      */
     public static final String POINTCUT_SIGN = " @annotation(com.hk.common.security.annotation.RequiresLogin) || "
-            + "@annotation(com.hk.common.security.annotation.RequiresPermissions) || "
             + "@annotation(com.hk.common.security.annotation.RequiresRoles)";
 
     /**
@@ -73,10 +71,5 @@ public class PreAuthorizeAspect {
             AuthUtil.checkRole(requiresRoles);
         }
 
-        // 校验 @RequiresPermissions 注解
-        RequiresPermissions requiresPermissions = method.getAnnotation(RequiresPermissions.class);
-        if (requiresPermissions != null) {
-            AuthUtil.checkPermi(requiresPermissions);
-        }
     }
 }

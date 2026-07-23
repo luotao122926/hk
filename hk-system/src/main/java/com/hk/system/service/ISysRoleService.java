@@ -1,5 +1,6 @@
 package com.hk.system.service;
 
+import com.baomidou.mybatisplus.extension.service.IService;
 import com.hk.system.api.domain.SysRole;
 import com.hk.system.domain.SysUserRole;
 import com.hk.system.domain.vo.SysRoleResourceTree;
@@ -12,7 +13,7 @@ import java.util.Set;
  *
  * @author hk
  */
-public interface ISysRoleService {
+public interface ISysRoleService extends IService<SysRole> {
     /**
      * 根据条件分页查询角色数据
      *
@@ -107,6 +108,8 @@ public interface ISysRoleService {
      * @return 结果
      */
     int insertRole(SysRole role);
+
+    int batchInsert(List<SysRole> list);
 
     /**
      * 修改保存角色信息

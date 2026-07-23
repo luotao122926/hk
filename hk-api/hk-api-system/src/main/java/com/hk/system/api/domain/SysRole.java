@@ -1,5 +1,8 @@
 package com.hk.system.api.domain;
 
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
 import com.hk.common.core.annotation.Excel;
 import com.hk.common.core.annotation.Excel.ColumnType;
 import com.hk.common.core.web.domain.BaseEntity;
@@ -11,7 +14,7 @@ import lombok.Setter;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
 
-import java.util.Set;
+import java.util.List;
 
 /**
  * 角色表 sys_role
@@ -20,6 +23,7 @@ import java.util.Set;
  */
 @Getter
 @Setter
+@TableName("sys_role")
 public class SysRole extends BaseEntity {
     private static final long serialVersionUID = 1L;
 
@@ -27,6 +31,7 @@ public class SysRole extends BaseEntity {
      * 角色ID
      */
     @Excel(name = "角色序号", cellType = ColumnType.NUMERIC)
+    @TableId(value = "role_id", type = IdType.AUTO)
     private Long roleId;
 
     /**
@@ -109,11 +114,13 @@ public class SysRole extends BaseEntity {
      */
     private Long[] btnIds;
 
+    private Long[] columnIds;
+
+    private List<SysRoleResourceGrant> resourceGrants;
+
     /**
      * 角色菜单权限
      */
-    private Set<String> permissions;
-
     public SysRole() {
     }
 

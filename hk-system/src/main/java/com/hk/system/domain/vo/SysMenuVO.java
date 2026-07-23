@@ -90,7 +90,6 @@ public class SysMenuVO extends BaseVO {
     /**
      * 权限字符
      */
-    private String perms;
 
     /**
      * 菜单图标

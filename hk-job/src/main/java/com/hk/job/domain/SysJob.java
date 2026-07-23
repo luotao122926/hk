@@ -1,5 +1,8 @@
 package com.hk.job.domain;
 
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.hk.common.core.annotation.Excel;
 import com.hk.common.core.annotation.Excel.ColumnType;
@@ -19,10 +22,12 @@ import java.util.Date;
  *
  * @author hk
  */
+@TableName("sys_job")
 public class SysJob extends BaseEntity {
     private static final long serialVersionUID = 1L;
 
     @Excel(name = "任务序号", cellType = ColumnType.NUMERIC)
+    @TableId(value = "job_id", type = IdType.AUTO)
     private Long jobId;
 
     @Excel(name = "任务名称")

@@ -8,6 +8,7 @@ import com.hk.common.core.domain.R;
 import com.hk.common.core.utils.JwtUtils;
 import com.hk.common.core.utils.StringUtils;
 import com.hk.common.security.auth.AuthUtil;
+import com.hk.common.security.annotation.ApiWhitelist;
 import com.hk.common.security.service.TokenService;
 import com.hk.common.security.utils.SecurityUtils;
 import com.hk.system.api.model.LoginUser;
@@ -33,6 +34,7 @@ public class TokenController {
     private SysLoginService sysLoginService;
 
     @PostMapping("login")
+    @ApiWhitelist
     public R<?> login(@RequestBody LoginBody form) {
         // 用户登录
         LoginUser userInfo = sysLoginService.login(form.getUsername(), form.getPassword());
@@ -65,6 +67,7 @@ public class TokenController {
     }
 
     @PostMapping("register")
+    @ApiWhitelist
     public R<?> register(@RequestBody RegisterBody registerBody) {
         // 用户注册
         sysLoginService.register(registerBody.getUsername(), registerBody.getPassword());
