@@ -63,15 +63,14 @@ public class ExcelUtil<T> {
      * 需要显示列属性
      */
     public String[] includeFields;
-
-    /** When true, only explicitly included fields may be exported. */
-    private boolean strictIncludeFields;
-
     /**
      * 需要排除列属性
      */
     public String[] excludeFields;
-
+    /**
+     * When true, only explicitly included fields may be exported.
+     */
+    private boolean strictIncludeFields;
     /**
      * 单元格样式缓存
      */

@@ -285,12 +285,12 @@
     <insert id="batchInsert">
         insert into sys_user
         (dept_id, user_name, user_type, nick_name, email, avatar, phonenumber, sex, password,
-         status, del_flag, pwd_update_date, create_by, create_time, remark)
+        status, del_flag, pwd_update_date, create_by, create_time, remark)
         values
         <foreach collection="list" item="item" separator=",">
             (#{item.deptId}, #{item.userName}, #{item.userType}, #{item.nickName}, #{item.email},
-             #{item.avatar}, #{item.phonenumber}, #{item.sex}, #{item.password}, #{item.status},
-             #{item.delFlag}, #{item.pwdUpdateDate}, #{item.createBy}, sysdate(), #{item.remark})
+            #{item.avatar}, #{item.phonenumber}, #{item.sex}, #{item.password}, #{item.status},
+            #{item.delFlag}, #{item.pwdUpdateDate}, #{item.createBy}, sysdate(), #{item.remark})
         </foreach>
     </insert>
 

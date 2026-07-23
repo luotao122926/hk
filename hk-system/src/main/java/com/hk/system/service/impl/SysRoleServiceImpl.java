@@ -425,24 +425,58 @@ public class SysRoleServiceImpl extends ServiceImpl<SysRoleMapper, SysRole> impl
             if (!validMenus.contains(systemId + ":" + menuId)) {
                 throw new ServiceException("提交的菜单不属于当前系统");
             }
-            if (systemKeys.add(systemId.toString())) { SysRoleSystem item = new SysRoleSystem(); item.setRoleId(role.getRoleId()); item.setSystemId(systemId); systems.add(item); }
-            if (menuKeys.add(systemId + ":" + menuId)) { SysRoleMenu item = new SysRoleMenu(); item.setRoleId(role.getRoleId()); item.setSystemId(systemId); item.setMenuId(menuId); menus.add(item); }
+            if (systemKeys.add(systemId.toString())) {
+                SysRoleSystem item = new SysRoleSystem();
+                item.setRoleId(role.getRoleId());
+                item.setSystemId(systemId);
+                systems.add(item);
+            }
+            if (menuKeys.add(systemId + ":" + menuId)) {
+                SysRoleMenu item = new SysRoleMenu();
+                item.setRoleId(role.getRoleId());
+                item.setSystemId(systemId);
+                item.setMenuId(menuId);
+                menus.add(item);
+            }
             if (pageId == null) {
                 continue;
             }
             if (!validPages.contains(systemId + ":" + menuId + ":" + pageId)) {
                 throw new ServiceException("提交的页面不属于当前菜单");
             }
-            if (pageKeys.add(systemId + ":" + menuId + ":" + pageId)) { SysRolePage item = new SysRolePage(); item.setRoleId(role.getRoleId()); item.setSystemId(systemId); item.setMenuId(menuId); item.setPageId(pageId); pages.add(item); }
+            if (pageKeys.add(systemId + ":" + menuId + ":" + pageId)) {
+                SysRolePage item = new SysRolePage();
+                item.setRoleId(role.getRoleId());
+                item.setSystemId(systemId);
+                item.setMenuId(menuId);
+                item.setPageId(pageId);
+                pages.add(item);
+            }
             for (Long btnId : distinctIds(grant.getBtnIds() == null ? null : grant.getBtnIds().toArray(new Long[0]))) {
                 String key = systemId + ":" + menuId + ":" + pageId + ":" + btnId;
                 if (!validButtons.contains(key)) throw new ServiceException("按钮不属于当前页面");
-                if (buttonKeys.add(key)) { SysRoleBtn item = new SysRoleBtn(); item.setRoleId(role.getRoleId()); item.setSystemId(systemId); item.setMenuId(menuId); item.setPageId(pageId); item.setBtnId(btnId); buttons.add(item); }
+                if (buttonKeys.add(key)) {
+                    SysRoleBtn item = new SysRoleBtn();
+                    item.setRoleId(role.getRoleId());
+                    item.setSystemId(systemId);
+                    item.setMenuId(menuId);
+                    item.setPageId(pageId);
+                    item.setBtnId(btnId);
+                    buttons.add(item);
+                }
             }
             for (Long columnId : distinctIds(grant.getColumnIds() == null ? null : grant.getColumnIds().toArray(new Long[0]))) {
                 String key = systemId + ":" + menuId + ":" + pageId + ":" + columnId;
                 if (!validColumns.contains(key)) throw new ServiceException("列不属于当前页面");
-                if (columnKeys.add(key)) { SysRoleColumn item = new SysRoleColumn(); item.setRoleId(role.getRoleId()); item.setSystemId(systemId); item.setMenuId(menuId); item.setPageId(pageId); item.setColumnId(columnId); columns.add(item); }
+                if (columnKeys.add(key)) {
+                    SysRoleColumn item = new SysRoleColumn();
+                    item.setRoleId(role.getRoleId());
+                    item.setSystemId(systemId);
+                    item.setMenuId(menuId);
+                    item.setPageId(pageId);
+                    item.setColumnId(columnId);
+                    columns.add(item);
+                }
             }
         }
         if (!systems.isEmpty()) roleSystemMapper.batchRoleSystem(systems);

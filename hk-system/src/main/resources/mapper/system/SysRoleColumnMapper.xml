@@ -9,15 +9,25 @@
         <result property="columnId" column="column_id"/>
     </resultMap>
     <select id="selectColumnIdsByRoleId" resultType="java.lang.Long">
-        select column_id from sys_role_column where role_id = #{roleId}
+        select column_id
+        from sys_role_column
+        where role_id = #{roleId}
     </select>
     <select id="selectByRoleId" resultMap="Result">
-        select role_id, system_id, menu_id, page_id, column_id from sys_role_column where role_id = #{roleId}
+        select role_id, system_id, menu_id, page_id, column_id
+        from sys_role_column
+        where role_id = #{roleId}
     </select>
-    <delete id="deleteRoleColumnByRoleId">delete from sys_role_column where role_id = #{roleId}</delete>
+    <delete id="deleteRoleColumnByRoleId">
+        delete
+        from sys_role_column
+        where role_id = #{roleId}
+    </delete>
     <delete id="deleteRoleColumn">
         delete from sys_role_column where role_id in
-        <foreach collection="array" item="roleId" open="(" separator="," close=")">#{roleId}</foreach>
+        <foreach collection="array" item="roleId" open="(" separator="," close=")">
+            #{roleId}
+        </foreach>
     </delete>
     <insert id="batchRoleColumn">
         insert ignore into sys_role_column(role_id, system_id, menu_id, page_id, column_id) values

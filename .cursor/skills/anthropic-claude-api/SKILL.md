@@ -131,11 +131,13 @@ Before reading code examples, determine which language the user is working in:
 | cURL       | N/A         | Yes (beta)     | Raw HTTP, no SDK features             |
 
 > **Managed Agents code examples**: dedicated language-specific READMEs are provided for Python, TypeScript, Go, Ruby,
-> PHP, Java, and cURL (`{lang}/managed-agents/README.md`, `curl/managed-agents.md`). Read your language's README plus the
+> PHP, Java, and cURL (`{lang}/managed-agents/README.md`, `curl/managed-agents.md`). Read your language's README plus
+> the
 > language-agnostic `shared/managed-agents-*.md` concept hk-files. **Agents are persistent 鈥?create once, reference by
 ID.** Store the agent ID returned by `agents.create` and pass it to every subsequent `sessions.create`; do not call
 `agents.create` in the request path. The Anthropic CLI (`ant`) is one convenient way to create agents and environments
-> from version-controlled YAML 鈥?see `shared/anthropic-cli.md`. If a binding you need isn't shown in the README, WebFetch
+> from version-controlled YAML 鈥?see `shared/anthropic-cli.md`. If a binding you need isn't shown in the README,
+> WebFetch
 > the relevant entry from `shared/live-sources.md` rather than guess. C# has beta Managed Agents support via
 `client.Beta.Agents` and related namespaces.
 
@@ -924,7 +926,7 @@ Live documentation URLs are in `shared/live-sources.md`.
   `shared/tool-use-concepts.md` 搂 Client-Side Tools.
 - **Advisor tool model pairing.** The advisor tool's `model` must be at least as capable as the request's top-level
   `model` 鈥?e.g. executor `claude-sonnet-5` 鈫?advisor `claude-opus-4-8` or `claude-opus-4-7`. An invalid pair returns
-  400. Pairing table in `shared/tool-use-concepts.md` 搂 Advisor. Availability: `shared/platform-availability.md`.
+    400. Pairing table in `shared/tool-use-concepts.md` 搂 Advisor. Availability: `shared/platform-availability.md`.
 - **Agent Skills 鈮?Managed Agents.** To have Claude generate a `.pptx`/`.xlsx`/etc. via Agent Skills, call
   `client.beta.messages.create` with `container={"skills": [...]}`, the `code_execution_20260521` tool, and both
   `code-execution-2025-08-25` + `skills-2025-10-02` betas. Do not use `client.beta.agents` / `sessions` / `environments`

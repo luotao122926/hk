@@ -1,6 +1,7 @@
 <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema"
             xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"
-            xmlns:s="http://schemas.openxmlformats.org/officeDocument/2006/sharedTypes" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"
+            xmlns:s="http://schemas.openxmlformats.org/officeDocument/2006/sharedTypes"
+            xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"
             elementFormDefault="qualified"
             attributeFormDefault="qualified"
             blockDefault="#all"

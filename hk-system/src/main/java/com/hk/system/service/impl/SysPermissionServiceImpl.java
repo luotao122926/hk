@@ -2,17 +2,16 @@ package com.hk.system.service.impl;
 
 import com.hk.common.core.constant.Constants;
 import com.hk.system.api.domain.SysUser;
-import com.hk.system.domain.vo.PermissionResource;
+import com.hk.system.api.model.PermissionResource;
 import com.hk.system.service.ISysPermissionService;
-import com.hk.system.service.IPermissionResourceService;
 import com.hk.system.service.ISysRoleService;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
 import java.util.HashSet;
-import java.util.Set;
-import java.util.Map;
 import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Set;
 
 /**
  * Provides role keys used by the frontend and data-scope model.
@@ -22,9 +21,6 @@ public class SysPermissionServiceImpl implements ISysPermissionService {
 
     @Resource
     private ISysRoleService roleService;
-
-    @Resource
-    private IPermissionResourceService permissionResourceService;
 
     @Override
     public Set<String> getRolePermission(SysUser user) {
@@ -38,9 +34,8 @@ public class SysPermissionServiceImpl implements ISysPermissionService {
     }
 
     @Override
-    public Map<String, Set<String>> getColumnPermissionScopes(SysUser user) {
+    public Map<String, Set<String>> getColumnPermissionScopes(PermissionResource resource) {
         Map<String, Set<String>> scopes = new LinkedHashMap<>();
-        PermissionResource resource = permissionResourceService.getResource(user);
         for (PermissionResource.SystemResource system : resource.getSystems()) {
             for (PermissionResource.MenuResource menu : system.getMenus()) {
                 for (PermissionResource.PageResource page : menu.getPages()) {

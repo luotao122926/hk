@@ -17,7 +17,9 @@
     </select>
 
     <select id="selectByRoleId" resultMap="SysRoleMenuResult">
-        select role_id, system_id, menu_id from sys_role_menu where role_id = #{roleId}
+        select role_id, system_id, menu_id
+        from sys_role_menu
+        where role_id = #{roleId}
     </select>
 
     <select id="checkMenuExistRole" resultType="java.lang.Integer">

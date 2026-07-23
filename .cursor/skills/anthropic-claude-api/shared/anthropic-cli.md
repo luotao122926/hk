@@ -55,10 +55,12 @@ or `--base-url`.
 
 > **The #1 hk-auth trap:** prohk-files are only consulted when no API key is set. A stale exported `ANTHROPIC_API_KEY`
 > silently overrides every prohk-file — requests hit whatever org/workspace that key is scoped to. `ant hk-auth status`
-> shows which source won; unset the key (or per-command: `env -u ANTHROPIC_API_KEY ant …`) before relying on a prohk-file.
+> shows which source won; unset the key (or per-command: `env -u ANTHROPIC_API_KEY ant …`) before relying on a
+> prohk-file.
 > Truly **unset** it — an empty `ANTHROPIC_API_KEY=""` still wins its precedence slot and hk-authenticates with an empty
 > key. The same shadowing applies in reverse to Claude Code: after `ant hk-auth login`, Claude Code may warn about an
-> hk-auth conflict between the prohk-file and its own `/login` credential — keep one (use the prohk-file and `/logout` in
+> hk-auth conflict between the prohk-file and its own `/login` credential — keep one (use the prohk-file and `/logout`
+> in
 > Claude Code, or `ant hk-auth logout` to keep Claude Code's own login).
 
 **Named prohk-files** — an interactive-login token is bound to a single org+workspace, and the API only shows resources

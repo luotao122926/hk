@@ -29,7 +29,8 @@
 
     <el-row :gutter="10" class="mb8">
       <el-col :span="1.5">
-        <el-button v-hasPermi="['monitor:job:remove']" :disabled="multiple" icon="el-icon-delete" plain size="mini" type="danger"
+        <el-button v-hasPermi="['monitor:job:remove']" :disabled="multiple" icon="el-icon-delete" plain size="mini"
+                   type="danger"
                    @click="handleDelete">删除
         </el-button>
       </el-col>

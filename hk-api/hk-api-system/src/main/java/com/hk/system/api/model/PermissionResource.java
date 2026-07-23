@@ -1,22 +1,27 @@
-package com.hk.system.domain.vo;
+package com.hk.system.api.model;
 
 import lombok.Getter;
 import lombok.Setter;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Complete display permission resource tree returned to the frontend.
+ * Complete permission resource tree cached with the authenticated user.
  */
 @Getter
 @Setter
-public class PermissionResource {
+public class PermissionResource implements Serializable {
+    private static final long serialVersionUID = 1L;
+
     private List<SystemResource> systems = new ArrayList<>();
 
     @Getter
     @Setter
-    public static class SystemResource {
+    public static class SystemResource implements Serializable {
+        private static final long serialVersionUID = 1L;
+
         private Long systemId;
         private String code;
         private String name;
@@ -25,7 +30,9 @@ public class PermissionResource {
 
     @Getter
     @Setter
-    public static class MenuResource {
+    public static class MenuResource implements Serializable {
+        private static final long serialVersionUID = 1L;
+
         private Long menuId;
         private String name;
         private Long parentId;
@@ -39,7 +46,9 @@ public class PermissionResource {
 
     @Getter
     @Setter
-    public static class PageResource {
+    public static class PageResource implements Serializable {
+        private static final long serialVersionUID = 1L;
+
         private Long pageId;
         private String name;
         private Long parentId;
@@ -54,7 +63,9 @@ public class PermissionResource {
 
     @Getter
     @Setter
-    public static class BtnResource {
+    public static class BtnResource implements Serializable {
+        private static final long serialVersionUID = 1L;
+
         private Long btnId;
         private String name;
         private Integer orderNum;
@@ -62,7 +73,9 @@ public class PermissionResource {
 
     @Getter
     @Setter
-    public static class ColumnResource {
+    public static class ColumnResource implements Serializable {
+        private static final long serialVersionUID = 1L;
+
         private Long columnId;
         private String code;
         private String name;

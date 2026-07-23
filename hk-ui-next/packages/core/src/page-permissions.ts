@@ -1,10 +1,11 @@
 import {computed, ref} from 'vue'
 import {
     filterPermittedColumns,
+    getCachedPermissionResource,
     getPermissionResource,
     resolvePageDisplayPermission,
 } from './system-permission-api'
-import {getPermissionContext, setPermissionContext, type PermissionContext} from './storage'
+import {getPermissionContext, type PermissionContext, setPermissionContext} from './storage'
 
 export function usePagePermissions(initialContext?: PermissionContext) {
     const context = ref<PermissionContext>(initialContext || getPermissionContext())
@@ -26,8 +27,8 @@ export function usePagePermissions(initialContext?: PermissionContext) {
         try {
             const completeContext = context.value as Required<PermissionContext>
             setPermissionContext(completeContext)
-            const response = await getPermissionResource()
-            const pagePermission = resolvePageDisplayPermission(response.data, completeContext)
+            const resource = getCachedPermissionResource() || (await getPermissionResource()).data
+            const pagePermission = resolvePageDisplayPermission(resource, completeContext)
             buttonIds.value = pagePermission.buttonIds
             columnCodes.value = pagePermission.columnCodes
         } finally {
@@ -39,7 +40,7 @@ export function usePagePermissions(initialContext?: PermissionContext) {
         return buttonIds.value.some((id) => String(id) === String(buttonId))
     }
 
-    function visibleColumns<T extends {key?: string; prop?: string; field?: string}>(columns: T[]) {
+    function visibleColumns<T extends { key?: string; prop?: string; field?: string }>(columns: T[]) {
         return filterPermittedColumns(columns, columnCodes.value)
     }
 

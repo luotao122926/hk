@@ -1,6 +1,7 @@
 <template>
   <div>
-    <el-popover ref="noticePopover" :value="noticeVisible" placement="bottom-end" popper-class="notice-popover" trigger="manual"
+    <el-popover ref="noticePopover" :value="noticeVisible" placement="bottom-end" popper-class="notice-popover"
+                trigger="manual"
                 width="320">
       <div class="notice-header">
         <span class="notice-title">通知公告</span>

@@ -5,6 +5,7 @@ const LOCK_KEY = 'hk-next-screen-lock'
 const LOCK_PATH_KEY = 'hk-next-screen-lock-path'
 const REMEMBER_KEY = 'hk-next-remember-account'
 const PERMISSION_CONTEXT_KEY = 'hk-next-permission-context'
+const PERMISSION_RESOURCE_KEY = 'hk-next-permission-resource'
 const COOKIE_MAX_AGE = 60 * 60 * 24 * 7
 
 export interface UserProfile {
@@ -28,10 +29,38 @@ export interface PermissionContext {
     pageId?: string | number
 }
 
+export interface CachedPermissionResource {
+    systems: unknown[]
+}
+
+export function getPermissionResourceSnapshot<T extends CachedPermissionResource = CachedPermissionResource>(): T | null {
+    const raw = sessionStorage.getItem(PERMISSION_RESOURCE_KEY)
+    if (!raw) return null
+    try {
+        return JSON.parse(raw) as T
+    } catch {
+        clearPermissionResourceSnapshot()
+        return null
+    }
+}
+
+export function setPermissionResourceSnapshot(resource: CachedPermissionResource | null | undefined) {
+    if (resource) sessionStorage.setItem(PERMISSION_RESOURCE_KEY, JSON.stringify(resource))
+    else clearPermissionResourceSnapshot()
+}
+
+export function clearPermissionResourceSnapshot() {
+    sessionStorage.removeItem(PERMISSION_RESOURCE_KEY)
+}
+
 export function getPermissionContext(): PermissionContext {
     const raw = sessionStorage.getItem(PERMISSION_CONTEXT_KEY)
     if (!raw) return {}
-    try { return JSON.parse(raw) } catch { return {} }
+    try {
+        return JSON.parse(raw)
+    } catch {
+        return {}
+    }
 }
 
 export function setPermissionContext(context: PermissionContext) {
@@ -158,4 +187,5 @@ export function clearAuthSession() {
     setScreenLocked(false)
     setLockRedirectPath('/workspace')
     sessionStorage.removeItem(PERMISSION_CONTEXT_KEY)
+    clearPermissionResourceSnapshot()
 }

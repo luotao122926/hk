@@ -184,12 +184,12 @@
     <insert id="batchInsert">
         insert into sys_role
         (role_name, role_key, role_sort, data_scope, menu_check_strictly, dept_check_strictly,
-         status, del_flag, create_by, create_time, remark)
+        status, del_flag, create_by, create_time, remark)
         values
         <foreach collection="list" item="item" separator=",">
             (#{item.roleName}, #{item.roleKey}, #{item.roleSort}, #{item.dataScope},
-             #{item.menuCheckStrictly}, #{item.deptCheckStrictly}, #{item.status}, #{item.delFlag},
-             #{item.createBy}, sysdate(), #{item.remark})
+            #{item.menuCheckStrictly}, #{item.deptCheckStrictly}, #{item.status}, #{item.delFlag},
+            #{item.createBy}, sysdate(), #{item.remark})
         </foreach>
     </insert>
 

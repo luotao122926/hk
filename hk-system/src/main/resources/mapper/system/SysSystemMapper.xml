@@ -188,7 +188,7 @@
         values
         <foreach collection="list" item="item" separator=",">
             (#{item.systemCode}, #{item.systemName}, #{item.icon}, #{item.path}, #{item.orderNum},
-             #{item.status}, #{item.createBy}, sysdate(), #{item.remark})
+            #{item.status}, #{item.createBy}, sysdate(), #{item.remark})
         </foreach>
     </insert>
 

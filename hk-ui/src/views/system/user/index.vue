@@ -22,7 +22,8 @@
             </el-select>
           </el-form-item>
           <el-form-item label="创建时间">
-            <el-date-picker v-model="dateRange" end-placeholder="结束日期" range-separator="-" start-placeholder="开始日期"
+            <el-date-picker v-model="dateRange" end-placeholder="结束日期" range-separator="-"
+                            start-placeholder="开始日期"
                             style="width: 240px" type="daterange"
                             value-format="yyyy-MM-dd"></el-date-picker>
           </el-form-item>
@@ -39,12 +40,14 @@
             </el-button>
           </el-col>
           <el-col :span="1.5">
-            <el-button v-hasPermi="['hk-system:user:edit']" :disabled="single" icon="el-icon-edit" plain size="mini" type="success"
+            <el-button v-hasPermi="['hk-system:user:edit']" :disabled="single" icon="el-icon-edit" plain size="mini"
+                       type="success"
                        @click="handleUpdate">修改
             </el-button>
           </el-col>
           <el-col :span="1.5">
-            <el-button v-hasPermi="['hk-system:user:remove']" :disabled="multiple" icon="el-icon-delete" plain size="mini" type="danger"
+            <el-button v-hasPermi="['hk-system:user:remove']" :disabled="multiple" icon="el-icon-delete" plain
+                       size="mini" type="danger"
                        @click="handleDelete">删除
             </el-button>
           </el-col>
@@ -183,7 +186,8 @@
           <el-col :span="12">
             <el-form-item label="岗位">
               <el-select v-model="form.postIds" multiple placeholder="请选择岗位">
-                <el-option v-for="item in postOptions" :key="item.postId" :disabled="item.status == 1" :label="item.postName"
+                <el-option v-for="item in postOptions" :key="item.postId" :disabled="item.status == 1"
+                           :label="item.postName"
                            :value="item.postId"></el-option>
               </el-select>
             </el-form-item>
@@ -191,7 +195,8 @@
           <el-col :span="12">
             <el-form-item label="角色">
               <el-select v-model="form.roleIds" multiple placeholder="请选择角色">
-                <el-option v-for="item in roleOptions" :key="item.roleId" :disabled="item.status == 1" :label="item.roleName"
+                <el-option v-for="item in roleOptions" :key="item.roleId" :disabled="item.status == 1"
+                           :label="item.roleName"
                            :value="item.roleId"></el-option>
               </el-select>
             </el-form-item>
@@ -214,7 +219,8 @@
     <!-- 用户详情抽屉 -->
     <user-view-drawer ref="userViewRef"/>
     <!-- 用户导入对话框 -->
-    <excel-import-dialog ref="importUserRef" action="/system/user/importData" template-action="/system/user/importTemplate"
+    <excel-import-dialog ref="importUserRef" action="/system/user/importData"
+                         template-action="/system/user/importTemplate"
                          template-hk-file-name="user_template" title="用户导入"
                          update-support-label="是否更新已经存在的用户数据" @success="getList"/>
   </div>

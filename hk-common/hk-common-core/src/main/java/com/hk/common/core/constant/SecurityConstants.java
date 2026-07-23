@@ -42,6 +42,11 @@ public class SecurityConstants {
     public static final String LOGIN_USER = "login_user";
 
     /**
+     * Complete permission resource tree for the current request.
+     */
+    public static final String PERMISSION_RESOURCE = "permission_resource";
+
+    /**
      * Column permissions grouped by systemId:menuId:pageId.
      */
     public static final String COLUMN_PERMISSION_SCOPES = "column_permission_scopes";

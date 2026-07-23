@@ -1,6 +1,5 @@
 package com.hk.system.controller;
 
-import com.hk.common.core.utils.poi.ExcelUtil;
 import com.hk.common.core.web.controller.BaseController;
 import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.core.web.page.TableDataInfo;
@@ -27,7 +26,8 @@ import java.util.List;
 public class SysPostController extends BaseController {
     @Resource
     private ISysPostService postService;
-    @Resource private SysPostExcelService excelService;
+    @Resource
+    private SysPostExcelService excelService;
 
     @Resource
     private com.hk.system.convert.SysPostConvert postConvert;

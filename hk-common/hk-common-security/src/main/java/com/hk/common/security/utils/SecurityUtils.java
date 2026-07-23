@@ -7,6 +7,7 @@ import com.hk.common.core.context.SecurityContextHolder;
 import com.hk.common.core.utils.ServletUtils;
 import com.hk.common.core.utils.StringUtils;
 import com.hk.system.api.model.LoginUser;
+import com.hk.system.api.model.PermissionResource;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
@@ -42,6 +43,13 @@ public class SecurityUtils {
      */
     public static LoginUser getLoginUser() {
         return SecurityContextHolder.get(SecurityConstants.LOGIN_USER, LoginUser.class);
+    }
+
+    /**
+     * Gets the permission tree restored from the current user's Redis session.
+     */
+    public static PermissionResource getPermissionResource() {
+        return SecurityContextHolder.get(SecurityConstants.PERMISSION_RESOURCE, PermissionResource.class);
     }
 
     /**

@@ -1,8 +1,8 @@
 package com.hk.system.service.impl;
 
 import com.hk.system.api.domain.SysUser;
+import com.hk.system.api.model.PermissionResource;
 import com.hk.system.domain.PermissionResourceRow;
-import com.hk.system.domain.vo.PermissionResource;
 import com.hk.system.mapper.PermissionResourceMapper;
 import com.hk.system.service.IPermissionResourceService;
 import jakarta.annotation.Resource;
@@ -13,6 +13,7 @@ import java.util.Map;
 
 @Service
 public class PermissionResourceServiceImpl implements IPermissionResourceService {
+
     @Resource
     private PermissionResourceMapper permissionResourceMapper;
 

@@ -1,6 +1,5 @@
 package com.hk.system.controller;
 
-import com.hk.common.core.utils.poi.ExcelUtil;
 import com.hk.common.core.web.controller.BaseController;
 import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.core.web.page.TableDataInfo;
@@ -28,7 +27,8 @@ public class SysDictTypeController extends BaseController {
 
     @Resource
     private ISysDictTypeService dictTypeService;
-    @Resource private SysDictTypeExcelService excelService;
+    @Resource
+    private SysDictTypeExcelService excelService;
 
     @Resource
     private com.hk.system.api.convert.SysDictTypeConvert dictTypeConvert;

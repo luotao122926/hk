@@ -1,6 +1,5 @@
 package com.hk.system.controller;
 
-import com.hk.common.core.utils.poi.ExcelUtil;
 import com.hk.common.core.web.controller.BaseController;
 import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.core.web.page.TableDataInfo;
@@ -27,7 +26,8 @@ public class SysOperlogController extends BaseController {
 
     @Resource
     private ISysOperLogService operLogService;
-    @Resource private SysOperLogExcelService excelService;
+    @Resource
+    private SysOperLogExcelService excelService;
 
     @Resource
     private com.hk.system.api.convert.SysOperLogConvert operLogConvert;

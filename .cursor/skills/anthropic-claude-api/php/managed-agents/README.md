@@ -7,7 +7,8 @@
 > **Agents are persistent — create once, reference by ID.** Store the agent ID returned by
 `$client->beta->agents->create` and pass it to every subsequent `->sessions->create`; do not call `agents->create` in
 > the request path. The Anthropic CLI is one convenient way to create agents and environments from version-controlled
-> YAML — its URL is in `shared/live-sources.md`. The examples below show in-code creation for completeness; in production
+> YAML — its URL is in `shared/live-sources.md`. The examples below show in-code creation for completeness; in
+> production
 > the create call belongs in setup, not in the request path.
 
 ## Installation

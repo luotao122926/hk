@@ -46,7 +46,9 @@ public class SysUserController extends BaseController {
 
     @Resource
     private ISysUserService userService;
-    @Resource private SysUserExcelService excelService;
+
+    @Resource
+    private SysUserExcelService excelService;
 
     @Resource
     private SysUserConvert userConvert;
@@ -73,12 +75,14 @@ public class SysUserController extends BaseController {
     private ISysPermissionService permissionService;
 
     @Resource
+    private IPermissionResourceService permissionResourceService;
+
+    @Resource
     private ISysConfigService configService;
 
     @Resource
     private ISysSystemService systemService;
 
-    @Resource
     /**
      * 获取用户列表
      */
@@ -125,7 +129,7 @@ public class SysUserController extends BaseController {
         LoginUser sysUserVo = new LoginUser();
         sysUserVo.setSysUser(sysUser);
         sysUserVo.setRoles(permissionService.getRolePermission(sysUser));
-        sysUserVo.setColumnPermissionScopes(permissionService.getColumnPermissionScopes(sysUser));
+        sysUserVo.setPermissionResource(permissionResourceService.getResource(sysUser));
         return R.ok(sysUserVo);
     }
 
@@ -164,12 +168,12 @@ public class SysUserController extends BaseController {
         LoginUser loginUser = SecurityUtils.getLoginUser();
         SysUser user = loginUser.getSysUser();
         // 角色集合
-        Set<String> roles = permissionService.getRolePermission(user);
+        Set<String> roles = loginUser.getRoles();
         // 权限集合
         AjaxResult ajax = AjaxResult.success();
         ajax.put("user", userConvert.toVo(user));
         ajax.put("roles", roles);
-        ajax.put("systems", systemConvert.toVoList(systemService.selectSystemListByUserId(user.getUserId())));
+        ajax.put("permissionResource", loginUser.getPermissionResource());
         ajax.put("pwdChrtype", getSysAccountChrtype());
         ajax.put("isDefaultModifyPwd", initPasswordIsModify(user.getPwdUpdateDate()));
         ajax.put("isPasswordExpired", passwordIsExpiration(user.getPwdUpdateDate()));

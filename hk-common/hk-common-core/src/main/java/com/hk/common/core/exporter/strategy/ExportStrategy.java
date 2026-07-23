@@ -5,7 +5,9 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import java.util.List;
 
-/** Export operations supplied by one Excel business service. */
+/**
+ * Export operations supplied by one Excel business service.
+ */
 public interface ExportStrategy<T> extends ExcelStrategy {
 
     Class<T> getEntityClass();

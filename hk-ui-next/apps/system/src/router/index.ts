@@ -1,6 +1,15 @@
 import {createRouter, createWebHistory} from 'vue-router'
-import {getInfo, getUserProfile, hasAccessToken, isLocked, isSystemAccount} from '@hk/core'
+import {
+    getCachedPermissionResource,
+    getInfo,
+    getUserProfile,
+    hasAccessToken,
+    isLocked,
+    isSystemAccount,
+    type PermissionResource
+} from '@hk/core'
 import SystemLayout from '../components/SystemLayout.vue'
+import {findPermissionPage, firstPermissionPage, permissionPageLocation} from '../composables/usePermissionNavigation'
 
 const router = createRouter({
     history: createWebHistory(import.meta.env.BASE_URL),
@@ -123,7 +132,7 @@ function resolvePlatformHome() {
     return platformAppOrigin.replace(/\/$/, '') || '/'
 }
 
-router.beforeEach(async () => {
+router.beforeEach(async (to) => {
     const authAppOrigin = import.meta.env.VITE_AUTH_APP_ORIGIN || 'http://127.0.0.1:9301'
     if (isLocked()) {
         window.location.href = `${authAppOrigin}/lock`
@@ -135,10 +144,12 @@ router.beforeEach(async () => {
     }
 
     let profile = getUserProfile()
-    if (!profile?.user_type && !profile?.userType) {
+    let resource = getCachedPermissionResource() as PermissionResource | null
+    if (!profile?.user_type && !profile?.userType || !resource) {
         try {
             const response = await getInfo()
             profile = response.user
+            resource = response.permissionResource || resource
         } catch {
             window.location.href = `${authAppOrigin}/login?redirect=${encodeURIComponent(window.location.href)}`
             return false
@@ -148,6 +159,26 @@ router.beforeEach(async () => {
     if (!isSystemAccount(profile)) {
         window.location.href = resolvePlatformHome()
         return false
+    }
+
+    if (to.path === '/' || to.path === '/workspace') {
+        const first = firstPermissionPage(resource)
+        return first ? permissionPageLocation(first) : '/users'
+    }
+
+    if (to.path.startsWith('/profile')) return true
+
+    const permitted = findPermissionPage(resource, to.path, typeof to.name === 'string' ? to.name : undefined)
+    if (!permitted) {
+        const first = firstPermissionPage(resource)
+        return first ? permissionPageLocation(first) : false
+    }
+
+    const expected = permissionPageLocation(permitted)
+    if (String(to.query.systemId || '') !== String(expected.query.systemId)
+        || String(to.query.menuId || '') !== String(expected.query.menuId)
+        || String(to.query.pageId || '') !== String(expected.query.pageId)) {
+        return {path: to.path, query: {...to.query, ...expected.query}}
     }
 
     return true

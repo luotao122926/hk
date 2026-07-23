@@ -15,7 +15,9 @@
         order by btn_id
     </select>
     <select id="selectByRoleId" resultMap="Result">
-        select role_id, system_id, menu_id, page_id, btn_id from sys_role_btn where role_id = #{roleId}
+        select role_id, system_id, menu_id, page_id, btn_id
+        from sys_role_btn
+        where role_id = #{roleId}
     </select>
     <delete id="deleteRoleBtnByRoleId">
         delete

@@ -10,6 +10,7 @@ import com.hk.common.security.annotation.InnerAuth;
 import com.hk.common.security.auth.AuthUtil;
 import com.hk.common.security.utils.SecurityUtils;
 import com.hk.system.api.model.LoginUser;
+import com.hk.system.api.model.PermissionResource;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.jspecify.annotations.NonNull;
@@ -17,9 +18,10 @@ import org.springframework.web.method.HandlerMethod;
 import org.springframework.web.servlet.AsyncHandlerInterceptor;
 
 import java.lang.annotation.Annotation;
-import java.util.Map;
 
-/** Enforces token authentication unless an API is explicitly whitelisted. */
+/**
+ * Enforces token authentication unless an API is explicitly whitelisted.
+ */
 public class HeaderInterceptor implements AsyncHandlerInterceptor {
     @Override
     public boolean preHandle(@NonNull HttpServletRequest request, @NonNull HttpServletResponse response, @NonNull Object handler) {
@@ -49,8 +51,8 @@ public class HeaderInterceptor implements AsyncHandlerInterceptor {
         SecurityContextHolder.setUserName(loginUser.getUsername());
         SecurityContextHolder.setUserKey(loginUser.getToken());
         SecurityContextHolder.set(SecurityConstants.LOGIN_USER, loginUser);
-        SecurityContextHolder.set(SecurityConstants.COLUMN_PERMISSION_SCOPES,
-                loginUser.getColumnPermissionScopes() == null ? Map.of() : loginUser.getColumnPermissionScopes());
+        SecurityContextHolder.set(SecurityConstants.PERMISSION_RESOURCE,
+                loginUser.getPermissionResource() == null ? new PermissionResource() : loginUser.getPermissionResource());
         return true;
     }
 

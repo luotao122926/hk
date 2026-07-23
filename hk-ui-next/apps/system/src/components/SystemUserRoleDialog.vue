@@ -55,7 +55,8 @@ function handleSubmit() {
       <p class="dialog-desc">当前用户：<strong>{{ user?.nickName || user?.userName || '-' }}</strong></p>
 
       <div class="role-list">
-        <label v-for="role in availableRoles" :key="role.roleId" :class="{ 'is-selected': selectedRoleIds.includes(role.roleId) }"
+        <label v-for="role in availableRoles" :key="role.roleId"
+               :class="{ 'is-selected': selectedRoleIds.includes(role.roleId) }"
                class="role-card">
           <input :checked="selectedRoleIds.includes(role.roleId)" type="checkbox" @change="handleToggle(role.roleId)"/>
           <div>

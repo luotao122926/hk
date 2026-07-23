@@ -1,5 +1,6 @@
 <template>
-  <el-drawer :before-close="handleClose" :visible.sync="visible" append-to-body custom-class="notice-detail-drawer" direction="rtl"
+  <el-drawer :before-close="handleClose" :visible.sync="visible" append-to-body custom-class="notice-detail-drawer"
+             direction="rtl"
              size="50%" title="公告详情">
     <div v-loading="loading" class="notice-detail-drawer__body">
       <div v-if="!detail" class="notice-empty">

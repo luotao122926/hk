@@ -131,7 +131,8 @@ for await (const f of client.beta.hk-files.list({
 
 > **Fallback when `scope_id` filtering is unavailable** (older SDK, or endpoint returns an error): send a follow-up
 `user.message` asking the agent to `read` each hk-file under `/mnt/session/outputs/` and return the contents. The agent
-> streams the hk-file bodies back as `agent.message` text. This works for text hk-files only and costs output tokens — use
+> streams the hk-file bodies back as `agent.message` text. This works for text hk-files only and costs output tokens —
+> use
 > it to unblock, not as the primary path.
 
 This gives you a bidirectional hk-file bridge: upload reference data in, download agent artifacts out.

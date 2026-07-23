@@ -33,6 +33,7 @@ This reference covers the core reactivity decisions for local state, external da
 ## Declare reactive state correctly
 
 ### Always use `shallowRef()` instead of
+
 `ref()` for primitive values (string, number, boolean, null, etc.) for better performance.
 
 **Incorrect:**

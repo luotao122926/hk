@@ -85,7 +85,7 @@
                               m.status,
                               m.is_frame,
                               m.is_cache,
-                              'M'                 menu_type,
+                              'M' menu_type,
                               m.icon,
                               m.order_num,
                               m.create_time
@@ -95,9 +95,9 @@
                 and m.status = '0'
                 and sm.system_id = #{systemId}
               union
-              select distinct p.page_id                                                     menu_id,
+              select distinct p.page_id                                                      menu_id,
                               case when p.parent_id = 0 then mp.menu_id else p.parent_id end parent_id,
-                              p.page_name                                                   menu_name,
+                              p.page_name                                                    menu_name,
                               p.path,
                               p.component,
                               p.`query`,
@@ -106,7 +106,7 @@
                               p.status,
                               p.is_frame,
                               p.is_cache,
-                              'C'                                                           menu_type,
+                              'C'                                                            menu_type,
                               p.icon,
                               p.order_num,
                               p.create_time
@@ -155,7 +155,7 @@
                               m.status,
                               m.is_frame,
                               m.is_cache,
-                              'M'                 menu_type,
+                              'M' menu_type,
                               m.icon,
                               m.order_num,
                               m.create_time
@@ -165,11 +165,13 @@
                        join sys_role r on r.role_id = rm.role_id and r.status = '0'
               where ur.user_id = #{userId}
                 and m.status = '0'
-                and exists (select 1 from sys_system_menu sm where sm.system_id = #{systemId} and sm.menu_id = m.menu_id)
+                and exists (select 1
+                            from sys_system_menu sm
+                            where sm.system_id = #{systemId} and sm.menu_id = m.menu_id)
               union
-              select distinct p.page_id                                                     menu_id,
+              select distinct p.page_id                                                      menu_id,
                               case when p.parent_id = 0 then rp.menu_id else p.parent_id end parent_id,
-                              p.page_name                                                   menu_name,
+                              p.page_name                                                    menu_name,
                               p.path,
                               p.component,
                               p.`query`,
@@ -178,7 +180,7 @@
                               p.status,
                               p.is_frame,
                               p.is_cache,
-                              'C'                                                           menu_type,
+                              'C'                                                            menu_type,
                               p.icon,
                               p.order_num,
                               p.create_time
@@ -188,7 +190,11 @@
                        join sys_role r on r.role_id = rp.role_id and r.status = '0'
               where ur.user_id = #{userId}
                 and p.status = '0'
-                and exists (select 1 from sys_menu_page mp where mp.system_id = #{systemId} and mp.menu_id = rp.menu_id and mp.page_id = p.page_id)) routes
+                and exists (select 1
+                            from sys_menu_page mp
+                            where mp.system_id = #{systemId}
+                              and mp.menu_id = rp.menu_id
+                              and mp.page_id = p.page_id)) routes
         order by routes.parent_id, routes.order_num, routes.menu_id
     </select>
 

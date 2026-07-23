@@ -5,7 +5,6 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.io.Serializable;
-import java.util.Map;
 import java.util.Set;
 
 /**
@@ -55,9 +54,9 @@ public class LoginUser implements Serializable {
     private Set<String> roles;
 
     /**
-     * Column permissions keyed by systemId:menuId:pageId.
+     * Complete permission tree loaded at login and cached in Redis.
      */
-    private Map<String, Set<String>> columnPermissionScopes;
+    private PermissionResource permissionResource;
 
     /**
      * 用户信息

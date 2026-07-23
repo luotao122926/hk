@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema"
-            xmlns:v="urn:schemas-microsoft-com:vml" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"
+            xmlns:v="urn:schemas-microsoft-com:vml"
+            xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"
             xmlns:s="http://schemas.openxmlformats.org/officeDocument/2006/sharedTypes"
             xmlns="urn:schemas-microsoft-com:office:office"
             targetNamespace="urn:schemas-microsoft-com:office:office" elementFormDefault="qualified"

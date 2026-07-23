@@ -1,8 +1,10 @@
 ﻿<?xml version="1.0" encoding="UTF-8"?>
 <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
            xmlns:dc="http://purl.org/dc/elements/1.1/"
-           xmlns:dcterms="http://purl.org/dc/terms/" targetNamespace="http://schemas.openxmlformats.org/package/2006/metadata/core-properties"
-           xmlns="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" elementFormDefault="qualified" blockDefault="#all">
+           xmlns:dcterms="http://purl.org/dc/terms/"
+           targetNamespace="http://schemas.openxmlformats.org/package/2006/metadata/core-properties"
+           xmlns="http://schemas.openxmlformats.org/package/2006/metadata/core-properties"
+           elementFormDefault="qualified" blockDefault="#all">
 
     <xs:import namespace="http://purl.org/dc/elements/1.1/"
                schemaLocation="http://dublincore.org/schemas/xmls/qdc/2003/04/02/dc.xsd"/>

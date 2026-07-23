@@ -3,7 +3,7 @@ import {computed} from 'vue'
 import {RouterView, useRoute} from 'vue-router'
 import {runtimeEnv} from '@hk/config'
 import {logout} from '@hk/core'
-import SystemSidebar from './SystemSidebar.vue'
+import PermissionSidebar from './PermissionSidebar.vue'
 import {vSystemTableTruncate} from '../directives/systemTableTruncate'
 
 const route = useRoute()
@@ -24,7 +24,7 @@ async function handleLogout() {
 
 <template>
   <div class="system-layout">
-    <SystemSidebar/>
+    <PermissionSidebar/>
 
     <section class="system-main">
       <header class="system-header">

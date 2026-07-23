@@ -62,7 +62,8 @@ preview.
 `httpx` timeouts as wall-clock caps — they're **per-chunk** read timeouts, reset every time a byte arrives. A trickling
 > response (heartbeats, a wedged chunked-encoding body, a misbehaving proxy) can keep the call blocked indefinitely even
 > with `timeout=(5, 60)` or `httpx.Timeout(120)`. Neither library has a "total wall-clock" timeout built in. For a hard
-> deadline: track `time.monotonic()` at the loop level and break/cancel if a single request exceeds your budget (e.g. via
+> deadline: track `time.monotonic()` at the loop level and break/cancel if a single request exceeds your budget (e.g.
+> via
 > a watchdog thread, or `asyncio.wait_for()` around async httpx). **Prefer the SDK** —
 `client.beta.sessions.events.stream()` and `client.beta.sessions.events.list()` handle timeout + retry sanely.
 >

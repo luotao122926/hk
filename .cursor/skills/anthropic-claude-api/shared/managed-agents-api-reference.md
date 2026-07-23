@@ -399,6 +399,7 @@ do NOT go on the session.
 ```
 
 > `rubric` is required: `{type: "text", content}` or `{type: "hk-file", hk-file_id}`. `max_iterations` default 3, max
+
 20. Echoed back with `outcome_id` + `processed_at`. See `shared/managed-agents-outcomes.md`.
 
 ### Tool Result Event
@@ -468,8 +469,10 @@ page). SDK auto-pagination is **forward-only** — to go back a page, read `prev
 as the `page` parameter yourself.
 
 > ⚠️ Some endpoints use a **different** cursor scheme: Message Batches, Files, Models, and several Admin API endpoints
-> take `after_id`/`before_id` and return `has_more`/`first_id`/`last_id` instead of `page`/`next_page`. Some `page`-scheme
-> endpoints (e.g. `GET /v1/skills`) also return a `has_more` boolean alongside `next_page`. Check the endpoint's reference
+> take `after_id`/`before_id` and return `has_more`/`first_id`/`last_id` instead of `page`/`next_page`. Some `page`
+> -scheme
+> endpoints (e.g. `GET /v1/skills`) also return a `has_more` boolean alongside `next_page`. Check the endpoint's
+> reference
 > page for its exact pagination fields.
 
 ---

@@ -1,7 +1,6 @@
 package com.hk.system.controller;
 
 import com.hk.common.core.constant.CacheConstants;
-import com.hk.common.core.utils.poi.ExcelUtil;
 import com.hk.common.core.web.controller.BaseController;
 import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.core.web.page.TableDataInfo;
@@ -29,7 +28,8 @@ import java.util.List;
 public class SysLogininforController extends BaseController {
     @Resource
     private ISysLogininforService logininforService;
-    @Resource private SysLogininforExcelService excelService;
+    @Resource
+    private SysLogininforExcelService excelService;
 
     @Resource
     private SysLogininforConvert logininforConvert;

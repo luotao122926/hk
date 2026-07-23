@@ -183,7 +183,8 @@ end
 ## Provide Custom Tool Result
 
 > ℹ️ The Ruby managed-agents bindings for `user.custom_tool_result` are not yet documented in this skill or in the apps
-> source examples. Refer to `shared/managed-agents-events.md` for the wire format and the `anthropic` Ruby gem repository
+> source examples. Refer to `shared/managed-agents-events.md` for the wire format and the `anthropic` Ruby gem
+> repository
 > for the corresponding params.
 
 ---

@@ -12,7 +12,9 @@ import org.apache.commons.lang3.builder.ToStringStyle;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Menu resource. */
+/**
+ * Menu resource.
+ */
 @Getter
 @Setter
 public class SysMenu extends BaseEntity {

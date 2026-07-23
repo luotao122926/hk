@@ -1,6 +1,5 @@
 package com.hk.system.controller;
 
-import com.hk.common.core.utils.poi.ExcelUtil;
 import com.hk.common.core.web.controller.BaseController;
 import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.core.web.page.TableDataInfo;
@@ -21,7 +20,8 @@ import org.springframework.web.bind.annotation.*;
 public class SysColumnController extends BaseController {
     @Resource
     private ISysColumnService columnService;
-    @Resource private SysColumnExcelService excelService;
+    @Resource
+    private SysColumnExcelService excelService;
 
     @Resource
     private SysColumnConvert columnConvert;

@@ -10,5 +10,5 @@ import java.util.List;
  */
 public interface PermissionResourceMapper {
     List<PermissionResourceRow> selectResourceRows(@Param("userId") Long userId,
-                                                    @Param("admin") boolean admin);
+                                                   @Param("admin") boolean admin);
 }

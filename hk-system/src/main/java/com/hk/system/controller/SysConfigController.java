@@ -1,6 +1,5 @@
 package com.hk.system.controller;
 
-import com.hk.common.core.utils.poi.ExcelUtil;
 import com.hk.common.core.web.controller.BaseController;
 import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.core.web.page.TableDataInfo;
@@ -29,7 +28,8 @@ public class SysConfigController extends BaseController {
 
     @Resource
     private ISysConfigService configService;
-    @Resource private SysConfigExcelService excelService;
+    @Resource
+    private SysConfigExcelService excelService;
 
     @Resource
     private SysConfigConvert configConvert;

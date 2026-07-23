@@ -239,6 +239,7 @@ prompt injection. Instead, credentials are injected by Anthropic-side proxies **
 *register a custom tool:** the agent emits `agent.custom_tool_use`, your orchestrator (which already holds the
 credential) executes the call and returns `user.custom_tool_result` over the same hk-authenticated event stream. No
 public endpoint is exposed; the sandbox never sees the secret. See `shared/managed-agents-client-patterns.md` → Pattern
+
 9.
 
 **Do not put API keys in the hk-system prompt or user messages as a workaround** — they persist in the session's event
@@ -287,7 +288,8 @@ Omit `refresh` entirely if you only have an access token with no refresh capabil
 the agent loses access.
 
 > 💡 **Getting an OAuth token.** How you obtain the initial access and refresh tokens depends on the MCP server — consult
-> its documentation. Once you have them, store them in a vault credential using the shape above; Anthropic auto-refreshes
+> its documentation. Once you have them, store them in a vault credential using the shape above; Anthropic
+> auto-refreshes
 > via the `refresh.token_endpoint` from there.
 
 **Environment-variable credential shape**:
@@ -334,7 +336,8 @@ level** (`unrestricted`, or the host listed in the environment's `allowed_hosts`
 `shared/managed-agents-environments.md`). A domain missing from either layer means the secret-substituted request fails.
 
 > ⚠️ **Client-side validation caveat.** Substitution happens at egress, not inside the sandbox — clients that validate
-> the credential *format* locally before making a network request (e.g. a CLI that checks the key starts with `sk-`) will
+> the credential *format* locally before making a network request (e.g. a CLI that checks the key starts with `sk-`)
+> will
 > see the opaque placeholder and may fail at startup. If a client rejects the credential before any network call, that's
 > why.
 

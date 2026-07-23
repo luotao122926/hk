@@ -1,0 +1,4 @@
+interface:
+  display_name: "Code Documentation Rules"
+  short_description: "Enforce Java documentation rules"
+  default_prompt: "Apply the project code documentation rules when adding or modifying Java source files."

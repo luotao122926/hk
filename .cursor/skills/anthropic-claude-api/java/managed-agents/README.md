@@ -197,7 +197,8 @@ try (var stream = client.beta().sessions().events().streamStreaming(session.id()
 ## Provide Custom Tool Result
 
 > ℹ️ The Java managed-agents bindings for `user.custom_tool_result` are not yet documented in this skill or in the apps
-> source examples. Refer to `shared/managed-agents-events.md` for the wire format and the `anthropic-java` repository for
+> source examples. Refer to `shared/managed-agents-events.md` for the wire format and the `anthropic-java` repository
+> for
 > the corresponding params types.
 
 ---

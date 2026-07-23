@@ -1,5 +1,6 @@
 import {request} from './request'
-import {clearAuthSession, setAccessToken, setExpiresIn, setUserProfile} from './storage'
+import {clearAuthSession, setAccessToken, setExpiresIn, setPermissionResourceSnapshot, setUserProfile} from './storage'
+import type {PermissionResource} from './system-permission-api'
 
 interface ApiEnvelope<T> {
     code: number
@@ -23,6 +24,7 @@ interface UserInfoResponse {
     }
     roles?: string[]
     permissions?: string[]
+    permissionResource?: PermissionResource
 }
 
 export interface LoginPayload {
@@ -85,6 +87,7 @@ export async function getInfo() {
         userType: response.user.userType || response.user.user_type || ''
     }
     setUserProfile(response.user)
+    setPermissionResourceSnapshot(response.permissionResource)
     return response
 }
 

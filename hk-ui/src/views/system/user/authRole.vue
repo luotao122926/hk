@@ -17,7 +17,8 @@
     </el-form>
 
     <h4 class="form-header h4">角色信息</h4>
-    <el-table ref="table" v-loading="loading" :data="roles.slice((pageNum-1)*pageSize,pageNum*pageSize)" :row-key="getRowKey"
+    <el-table ref="table" v-loading="loading" :data="roles.slice((pageNum-1)*pageSize,pageNum*pageSize)"
+              :row-key="getRowKey"
               @row-click="clickRow" @selection-change="handleSelectionChange">
       <el-table-column align="center" label="序号" type="index">
         <template slot-scope="scope">

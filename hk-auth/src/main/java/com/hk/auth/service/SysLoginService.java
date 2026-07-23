@@ -1,13 +1,11 @@
 package com.hk.auth.service;
 
-import com.hk.common.core.constant.CacheConstants;
 import com.hk.common.core.constant.Constants;
 import com.hk.common.core.constant.SecurityConstants;
 import com.hk.common.core.constant.UserConstants;
 import com.hk.common.core.domain.R;
 import com.hk.common.core.enums.UserStatus;
 import com.hk.common.core.exception.ServiceException;
-import com.hk.common.core.text.Convert;
 import com.hk.common.core.utils.DateUtils;
 import com.hk.common.core.utils.StringUtils;
 import com.hk.common.core.utils.ip.IpUtils;
@@ -26,6 +24,7 @@ import org.springframework.stereotype.Component;
  */
 @Component
 public class SysLoginService {
+
     @Resource
     private RemoteUserService remoteUserService;
 
@@ -55,12 +54,6 @@ public class SysLoginService {
                 || username.length() > UserConstants.USERNAME_MAX_LENGTH) {
             recordLogService.recordLoginInfor(username, Constants.LOGIN_FAIL, "用户名不在指定范围内");
             throw new ServiceException("用户名不在指定范围内");
-        }
-
-        String blackStr = Convert.toStr(redisService.getCacheObject(CacheConstants.SYS_LOGIN_BLACKIPLIST));
-        if (IpUtils.isMatchedIp(blackStr, IpUtils.getIpAddr())) {
-            recordLogService.recordLoginInfor(username, Constants.LOGIN_FAIL, "很遗憾，访问IP已被列入系统黑名单");
-            throw new ServiceException("很遗憾，访问IP已被列入系统黑名单");
         }
 
         R<LoginUser> userResult = remoteUserService.getUserInfo(username, SecurityConstants.INNER);

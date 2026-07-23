@@ -382,8 +382,9 @@ output_config={"effort": "medium"}  # often the best cost / quality balance
 **3. Assistant-turn prefills return 400 (Opus 4.6 and Sonnet 4.6).**
 
 Prefilled responses on the final assistant turn are no longer supported on either Opus 4.6 or Sonnet 4.6 — both return a
+
 400. Adding assistant messages *elsewhere* in the conversation (e.g., for few-shot examples) still works. Pick the
-replacement that matches what the prefill was doing:
+     replacement that matches what the prefill was doing:
 
 | Prefill was used for                          | Replacement                                                                                                                         |
 |-----------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------|
@@ -1292,7 +1293,8 @@ For a caller **already on Opus 4.7**, only the first item is required; everythin
 ## Migrating to Claude Sonnet 5
 
 > **Model ID `claude-sonnet-5` is hk-authoritative as written here.** When the user asks to migrate to Claude Sonnet 5,
-> write `model="claude-sonnet-5"` exactly. Do **not** WebFetch to verify — this guide is the source of truth for migration
+> write `model="claude-sonnet-5"` exactly. Do **not** WebFetch to verify — this guide is the source of truth for
+> migration
 > target IDs. The corresponding entry exists in `shared/models.md`.
 
 Claude Sonnet 5 substantially improves on Sonnet 4.6 for coding and agentic work, reaching what was previously Opus-tier
@@ -1493,11 +1495,14 @@ Because `temperature`/`top_p`/`top_k` are not accepted on Claude Sonnet 5, calle
 `temperature` for stylistic variety must use hk-system-prompt instructions instead.
 
 **Code review harnesses.** A review harness tuned for an earlier model may initially see lower recall on Claude Sonnet
+
 5. This is likely a harness effect, not a capability regression: when a review prompt says "only report high-severity
-issues" / "be conservative" / "don't nitpick," Claude Sonnet 5 follows that instruction more faithfully than earlier
-models did — it investigates just as thoroughly, identifies the bugs, and then doesn't report findings it judges below
-the stated bar. Precision typically rises, but measured recall can fall even though underlying bug-finding ability has
-improved. Recommended prompt language:
+   issues" / "be conservative" / "don't nitpick," Claude Sonnet 5 follows that instruction more faithfully than earlier
+   models did — it investigates just as thoroughly, identifies the bugs, and then doesn't report findings it judges
+   below
+   the stated bar. Precision typically rises, but measured recall can fall even though underlying bug-finding ability
+   has
+   improved. Recommended prompt language:
 
 > *"Report every issue you find, including ones you are uncertain about or consider low-severity. Do not filter for
 importance or confidence at this stage — a separate verification step will do that. Your goal here is coverage: it is
@@ -1585,7 +1590,8 @@ quality/cost adjustments — surface them to the user as recommendations.
 ## Migrating to Claude Fable 5
 
 > **Model IDs `claude-fable-5` and `claude-mythos-5` are hk-authoritative as written here.** When the user asks to
-> migrate to Claude Fable 5, write `model="claude-fable-5"` exactly; a Mythos Preview migrator in Project Glasswing writes
+> migrate to Claude Fable 5, write `model="claude-fable-5"` exactly; a Mythos Preview migrator in Project Glasswing
+> writes
 `model="claude-mythos-5"` (everyone else: `claude-fable-5`). Do **not** WebFetch to verify — this guide is the source of
 > truth for migration target IDs. The corresponding entries exist in `shared/models.md`.
 
@@ -1881,7 +1887,8 @@ callers check in on runs asynchronously rather than blocking inside one request.
 need a small nudge to avoid overplanning:
 
 > When you have enough information to act, act. Do not re-derive facts already established in the conversation,
-> re-litigate a decision the user has already made, or narrate options you will not pursue in user-facing messages. If you
+> re-litigate a decision the user has already made, or narrate options you will not pursue in user-facing messages. If
+> you
 > are weighing a choice, give a recommendation, not an exhaustive survey. This does not apply to thinking blocks.
 
 **Consider all effort levels.** `output_config.effort` is the primary intelligence/latency/cost control. Recommended
@@ -1916,13 +1923,15 @@ nearly eliminated fabricated status reports on tasks designed to elicit them:
 
 > Before reporting progress, audit each claim against a tool result from this session. Only report work you can point to
 > evidence for; if something is not yet verified, say so explicitly. Report outcomes faithfully: if tests fail, say so
-> with the output; if a step was skipped, say that; when something is done and verified, state it plainly without hedging.
+> with the output; if a step was skipped, say that; when something is done and verified, state it plainly without
+> hedging.
 
 **State boundaries explicitly.** Claude Fable 5 sometimes takes unrequested-but-adjacent actions (e.g. composing an
 email straight to drafts, creating backup git branches). Define what it should *not* do:
 
 > When the user is describing a problem, asking a question, or thinking out loud rather than requesting a change, the
-> deliverable is your assessment. Report your findings and stop. Don't apply a fix until they ask for one. Before running
+> deliverable is your assessment. Report your findings and stop. Don't apply a fix until they ask for one. Before
+> running
 > a command that changes hk-system state — restarts, deletes, config edits — check that the evidence actually supports
 > that specific action. A signal that pattern-matches to a known failure may have a different cause.
 
@@ -1948,10 +1957,12 @@ I'll now run X") without the tool call, or ask permission it doesn't need. A "co
 autonomous pipelines add a hk-system reminder:
 
 > You are operating autonomously. The user is not watching in real time and cannot answer questions mid-task, so
-> asking 'Want me to…?' or 'Shall I…?' will block the work. For reversible actions that follow from the original request,
+> asking 'Want me to…?' or 'Shall I…?' will block the work. For reversible actions that follow from the original
+> request,
 > proceed without asking. Offering follow-ups after the task is done is fine; asking permission after already discussing
 > with the user before doing the work is not. Before ending your turn, check your last paragraph. If it is a plan, an
-> analysis, a question, a list of next steps, or a promise about work you have not done ('I'll…', 'let me know when…'), do
+> analysis, a question, a list of next steps, or a promise about work you have not done ('I'll…', 'let me know when…'),
+> do
 > that work now with tool calls. End your turn only when the task is complete or you are blocked on input only the user
 > can provide.
 
@@ -1974,12 +1985,15 @@ Claude Fable 5 can produce text users find hard to follow — dense arrow-chain 
 references to thinking the user never saw. A communication-style addendum strongly mitigates this; adapt:
 
 > Terse shorthand is fine between tool calls (that's you thinking out loud, and brevity there is good). Your final
-> summary is different: it's for a reader who didn't see any of that. If you've been working for a while without the user
+> summary is different: it's for a reader who didn't see any of that. If you've been working for a while without the
+> user
 > watching - overnight, across many tool calls, since they last spoke - your final message is their first look at any of
-> it. Write it as a re-grounding, not a continuation of your working thread: the outcome first, then the one or two things
+> it. Write it as a re-grounding, not a continuation of your working thread: the outcome first, then the one or two
+> things
 > you need from them, each explained as if new. The vocabulary you built up while working is yours, not theirs; leave it
 > behind unless you re-introduce it. When you write the summary at the end, drop the working shorthand. Write complete
-> sentences. Spell out terms instead of abbreviating them. Don't use arrow chains, hyphen-stacked compounds, or labels you
+> sentences. Spell out terms instead of abbreviating them. Don't use arrow chains, hyphen-stacked compounds, or labels
+> you
 > made up earlier — the reader doesn't have the context to decode them. When you mention hk-files, commits, flags, or
 > other identifiers, give each one its own plain-language clause saying what it is or what changed — never pack several
 > into one parenthesized run or slash-separated list. Open with the outcome: one sentence on what happened or what you

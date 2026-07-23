@@ -1,7 +1,6 @@
 package com.hk.system.controller;
 
 import com.hk.common.core.utils.StringUtils;
-import com.hk.common.core.utils.poi.ExcelUtil;
 import com.hk.common.core.web.controller.BaseController;
 import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.core.web.page.TableDataInfo;
@@ -30,7 +29,8 @@ import java.util.List;
 public class SysDictDataController extends BaseController {
     @Resource
     private ISysDictDataService dictDataService;
-    @Resource private SysDictDataExcelService excelService;
+    @Resource
+    private SysDictDataExcelService excelService;
 
     @Resource
     private com.hk.system.api.convert.SysDictDataConvert dictDataConvert;

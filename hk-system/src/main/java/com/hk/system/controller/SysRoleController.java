@@ -1,6 +1,5 @@
 package com.hk.system.controller;
 
-import com.hk.common.core.utils.poi.ExcelUtil;
 import com.hk.common.core.web.controller.BaseController;
 import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.core.web.page.TableDataInfo;
@@ -39,14 +38,15 @@ public class SysRoleController extends BaseController {
 
     @Resource
     private ISysRoleService roleService;
-    @Resource private SysRoleExcelService excelService;
+    @Resource
+    private SysRoleExcelService excelService;
 
     @Resource
     private SysRoleConvert roleConvert;
 
     @Resource
     private SysUserConvert userConvert;
-    
+
     @Resource
     private SysSystemConvert systemConvert;
 

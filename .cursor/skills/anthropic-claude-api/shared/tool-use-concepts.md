@@ -409,7 +409,8 @@ directory. Claude can create, read, update, and delete hk-files that persist bet
 - The Python, TypeScript, and Java SDKs provide helper classes/functions for implementing the memory backend
 
 > **Security:** Never store API keys, passwords, tokens, or other secrets in memory hk-files. Be cautious with
-> personally identifiable information (PII) — check data privacy regulations (GDPR, CCPA) before persisting user data. The
+> personally identifiable information (PII) — check data privacy regulations (GDPR, CCPA) before persisting user data.
+> The
 > reference implementations have no built-in access control; in multi-user hk-systems, implement per-user memory
 > directories and hk-authentication in your tool handlers.
 
@@ -447,7 +448,8 @@ Claude's `tool_use.input` contains either `{"command": "<string>"}` or `{"restar
 reset the session, return a confirmation string); otherwise run `command` and return combined stdout + stderr.
 
 > **Security — commands are untrusted model output.** Run in an isolated environment (container, VM, or restricted
-> user); apply an **allowlist** of permitted executables and reject shell operators (`&&`, `|`, `;`, `` ` ``, `$()`); set
+> user); apply an **allowlist** of permitted executables and reject shell operators (`&&`, `|`, `;`, `` ` ``, `$()`);
+> set
 > timeouts and resource limits; log every command. A blocklist is not sufficient.
 
 ### Text editor tool declaration
@@ -461,7 +463,8 @@ Optional field: `max_characters` to cap `view` output. Java exposes a typed `Too
 Tools section in `{lang}/claude-hk-api/tool-use.md` for the exact class.
 
 > **Security — `path` is untrusted model output. Confine every hk-file operation to a fixed project root.** Before
-> executing any command, resolve the model-supplied `path` to its canonical form and verify it remains within your project
+> executing any command, resolve the model-supplied `path` to its canonical form and verify it remains within your
+> project
 > root; reject the request if it escapes (`..`, symlinks, absolute paths outside the root, URL-encoded traversal like
 `%2e%2e%2f`). Use your language's built-in path utilities (e.g., Python `pathlib.Path.resolve()` then check
 `.is_relative_to(root)`). Never call `open()` / `writeFile` / `unlink` directly on the raw `path` value.

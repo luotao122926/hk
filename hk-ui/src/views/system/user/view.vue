@@ -1,5 +1,6 @@
 <template>
-  <el-drawer :before-close="handleClose" :visible.sync="visible" append-to-body custom-class="detail-drawer" direction="rtl"
+  <el-drawer :before-close="handleClose" :visible.sync="visible" append-to-body custom-class="detail-drawer"
+             direction="rtl"
              size="68%" title="用户信息详情">
     <div v-loading="loading" class="drawer-content">
       <!-- 基本信息 -->

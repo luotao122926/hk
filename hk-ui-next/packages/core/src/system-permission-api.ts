@@ -1,5 +1,5 @@
 import {request} from './request'
-import type {PermissionContext} from './storage'
+import {getPermissionResourceSnapshot, type PermissionContext, setPermissionResourceSnapshot} from './storage'
 
 export interface PermissionBtn {
     btnId: string | number
@@ -56,7 +56,17 @@ export interface PageDisplayPermission {
 }
 
 export function getPermissionResource() {
-    return request<{data: PermissionResource}>({path: '/system/permission/resource', method: 'GET'})
+    return request<{ data: PermissionResource }>({
+        path: '/system/permission/resource',
+        method: 'GET'
+    }).then((response) => {
+        setPermissionResourceSnapshot(response.data)
+        return response
+    })
+}
+
+export function getCachedPermissionResource() {
+    return getPermissionResourceSnapshot<PermissionResource>()
 }
 
 export function resolvePageDisplayPermission(
@@ -72,7 +82,7 @@ export function resolvePageDisplayPermission(
     }
 }
 
-export function filterPermittedColumns<T extends {key?: string; prop?: string; field?: string}>(
+export function filterPermittedColumns<T extends { key?: string; prop?: string; field?: string }>(
     columns: T[], allowedCodes: string[]
 ) {
     const allowed = new Set(allowedCodes)
