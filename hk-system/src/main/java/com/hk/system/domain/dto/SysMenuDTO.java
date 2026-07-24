@@ -28,18 +28,15 @@ public class SysMenuDTO extends BaseDTO {
      */
     private Long menuId;
 
-    /** System context used when binding a menu. */
+    /**
+     * 菜单所属系统上下文，用于维护系统菜单关联。
+     */
     private Long systemId;
 
     /**
      * 菜单名称
      */
     private String menuName;
-
-    /**
-     * 父菜单名称
-     */
-    private String parentName;
 
     /**
      * 父菜单ID

@@ -17,6 +17,30 @@
 
     <dependencies>
 
+        <!-- 系统接口模块 -->
+        <dependency>
+            <groupId>com.hk</groupId>
+            <artifactId>hk-api-system</artifactId>
+        </dependency>
+
+        <!-- 消息 Spring 集成模块 -->
+        <dependency>
+            <groupId>com.hk</groupId>
+            <artifactId>hk-message-spring</artifactId>
+        </dependency>
+
+        <!-- 消息远程调用模块 -->
+        <dependency>
+            <groupId>com.hk</groupId>
+            <artifactId>hk-message-remote</artifactId>
+        </dependency>
+
+        <!-- 消息通道模块 -->
+        <dependency>
+            <groupId>com.hk</groupId>
+            <artifactId>hk-message-channel</artifactId>
+        </dependency>
+
         <!-- SpringCloud Alibaba Nacos -->
         <dependency>
             <groupId>com.alibaba.cloud</groupId>

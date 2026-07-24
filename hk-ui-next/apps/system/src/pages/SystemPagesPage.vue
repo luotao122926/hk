@@ -87,7 +87,6 @@ onMounted(async () => {
             <thead>
             <tr>
               <th>页面名称</th>
-              <th>绑定菜单</th>
               <th>路由地址</th>
               <th>组件路径</th>
               <th>排序</th>
@@ -98,10 +97,6 @@ onMounted(async () => {
             <tbody>
             <tr v-for="row in state.rows" :key="row.pageId">
               <td>{{ row.pageName }}</td>
-              <td>{{
-                  state.menuOptions.find((item) => String(item.value) === String(row.menuId))?.label || row.menuId || '-'
-                }}
-              </td>
               <td>{{ row.path }}</td>
               <td>{{ row.component || '-' }}</td>
               <td>{{ row.orderNum ?? 0 }}</td>
@@ -125,11 +120,9 @@ onMounted(async () => {
     </div>
     <SystemPageFormDialog
         :loading="state.saving"
-        :menus="state.menuOptions"
         :model-value="state.formModel"
         :open="state.formOpen"
         :pages="state.pageOptions"
-        :systems="state.systems"
         :title="state.formTitle"
         @close="state.closeForm"
         @submit="state.submitForm"

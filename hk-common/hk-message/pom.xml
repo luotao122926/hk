@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <parent>
+        <groupId>com.hk</groupId>
+        <artifactId>hk-common</artifactId>
+        <version>3.6.8</version>
+    </parent>
+    <modelVersion>4.0.0</modelVersion>
+    <artifactId>hk-message</artifactId>
+    <packaging>pom</packaging>
+    <description>统一消息平台聚合模块</description>
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>com.hk</groupId>
+                <artifactId>hk-message-core</artifactId>
+                <version>${hk.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.hk</groupId>
+                <artifactId>hk-message-spring</artifactId>
+                <version>${hk.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.hk</groupId>
+                <artifactId>hk-message-remote</artifactId>
+                <version>${hk.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.hk</groupId>
+                <artifactId>hk-message-channel</artifactId>
+                <version>${hk.version}</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+    <modules>
+        <module>hk-message-core</module>
+        <module>hk-message-spring</module>
+        <module>hk-message-remote</module>
+        <module>hk-message-channel</module>
+    </modules>
+</project>

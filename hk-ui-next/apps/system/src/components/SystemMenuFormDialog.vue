@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import {reactive, watch} from 'vue'
-import type {MenuRow, SystemModuleRow} from '@hk/core'
+import type {MenuMutationPayload, SystemModuleRow} from '@hk/core'
 
 interface MenuOption {
   value: string | number
@@ -11,17 +11,17 @@ const props = defineProps<{
   open: boolean
   loading: boolean
   title: string
-  modelValue: MenuRow
+  modelValue: MenuMutationPayload
   parentOptions: MenuOption[]
   systems: SystemModuleRow[]
 }>()
 
 const emit = defineEmits<{
   close: []
-  submit: [payload: MenuRow]
+  submit: [payload: MenuMutationPayload]
 }>()
 
-const localModel = reactive<MenuRow>({
+const localModel = reactive<MenuMutationPayload>({
   menuId: undefined,
   systemId: '',
   parentId: 0,

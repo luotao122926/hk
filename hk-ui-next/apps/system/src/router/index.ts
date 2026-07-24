@@ -132,6 +132,13 @@ const router = createRouter({
                     name: 'logininfor',
                     component: () => import('../pages/SystemLogininforsPage.vue'),
                     meta: {title: '登录日志', description: '查询账号登录记录、登录状态与访问来源。'}
+                },
+                {
+                    path: 'messages',
+                    alias: '/message',
+                    name: 'messages',
+                    component: () => import('../pages/SystemMessagesPage.vue'),
+                    meta: {title: '消息管理', description: '查询消息发送记录、重试状态与失败原因。'}
                 }
             ]
         },

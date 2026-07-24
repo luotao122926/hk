@@ -1,160 +1,245 @@
 <script lang="ts" setup>
-import {onMounted} from 'vue'
-import {RouterLink} from 'vue-router'
-import {permissionPageLocation, usePermissionNavigation} from '../composables/usePermissionNavigation'
+import { computed, onMounted, reactive } from 'vue'
+import { RouterLink } from 'vue-router'
+import type { PermissionMenu } from '@hk/core'
+import SystemIcon from './SystemIcon.vue'
+import { permissionPageLocation, usePermissionNavigation } from '../composables/usePermissionNavigation'
 
-const navigation = usePermissionNavigation()
-onMounted(() => navigation.load())
+const { menus, selectedSystem, isActive, load } = usePermissionNavigation()
+const collapsedMenus = reactive<Record<string, boolean>>({})
+
+const visibleMenus = computed(() => menus.value || [])
+
+function menuKey(menu: PermissionMenu) {
+  return String(menu.menuId)
+}
+
+function isMenuCollapsed(menu: PermissionMenu) {
+  return Boolean(collapsedMenus[menuKey(menu)])
+}
+
+function toggleMenu(menu: PermissionMenu) {
+  collapsedMenus[menuKey(menu)] = !isMenuCollapsed(menu)
+}
+
+onMounted(() => load())
 </script>
 
 <template>
   <aside class="permission-sidebar">
-    <div class="permission-sidebar__brand">
-      <div class="permission-sidebar__logo">HK</div>
-      <div>
-        <strong>系统工作台</strong>
-        <span>Permission workspace</span>
-      </div>
-    </div>
-
-    <p class="permission-sidebar__system-name">{{ navigation.selectedSystem?.name || '系统管理' }}</p>
+    <p class="permission-sidebar__system-name">{{ selectedSystem?.name || '系统管理' }}</p>
 
     <nav aria-label="系统菜单" class="permission-sidebar__nav">
-      <section v-for="menu in navigation.menus" :key="menu.menuId" class="permission-menu">
-        <p class="permission-menu__title">{{ menu.name }}</p>
-        <RouterLink
-            v-for="page in menu.pages"
-            :key="page.pageId"
-            :class="{'permission-page--active': navigation.isActive(page)}"
-            :to="permissionPageLocation({system: navigation.selectedSystem!, menu, page})"
-            class="permission-page"
+      <section v-for="menu in visibleMenus" :key="menu.menuId" class="permission-menu">
+        <button
+          class="permission-menu__trigger"
+          type="button"
+          :aria-expanded="!isMenuCollapsed(menu)"
+          @click="toggleMenu(menu)"
         >
-          <span class="permission-page__icon">{{ page.icon || '•' }}</span>
-          <span>{{ page.name }}</span>
-        </RouterLink>
+          <SystemIcon :value="menu.icon || menu.path || menu.name" class="permission-menu__icon" />
+          <span class="permission-menu__title">{{ menu.name }}</span>
+          <span class="permission-menu__chevron" :class="{ 'is-collapsed': isMenuCollapsed(menu) }">⌄</span>
+        </button>
+
+        <Transition name="permission-submenu">
+          <div v-show="!isMenuCollapsed(menu)" class="permission-menu__pages">
+            <RouterLink
+              v-for="page in menu.pages"
+              :key="page.pageId"
+              :class="{ 'permission-page--active': isActive(page) }"
+              :to="permissionPageLocation({ system: selectedSystem!, menu, page })"
+              class="permission-page"
+            >
+              <SystemIcon :value="page.icon || page.path || page.name" class="permission-page__icon" />
+              <span class="permission-page__text">{{ page.name }}</span>
+            </RouterLink>
+          </div>
+        </Transition>
       </section>
-      <p v-if="!navigation.menus.length" class="permission-sidebar__empty">暂无可访问页面</p>
+      <p v-if="!visibleMenus.length" class="permission-sidebar__empty">暂无可访问页面</p>
     </nav>
   </aside>
 </template>
 
 <style scoped>
 .permission-sidebar {
-  width: 270px;
+  width: 278px;
   min-height: 100vh;
-  padding: 20px 16px;
+  max-height: 100vh;
+  padding: 18px 16px 22px;
   display: flex;
   flex-direction: column;
-  gap: 20px;
-  background: #0b1726;
+  gap: 14px;
+  overflow: hidden;
+  background: radial-gradient(circle at 18% 8%, rgba(34, 197, 94, 0.16), transparent 34%),
+  linear-gradient(180deg, #07111f 0%, #0b1726 62%, #111827 100%);
   color: #dbeafe;
-}
-
-.permission-sidebar__brand {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  padding: 8px 8px 18px;
-  border-bottom: 1px solid rgba(226, 232, 240, .12);
-}
-
-.permission-sidebar__logo {
-  width: 40px;
-  height: 40px;
-  display: grid;
-  place-items: center;
-  border-radius: 10px;
-  background: #22c55e;
-  color: #052e16;
-  font-weight: 900;
-}
-
-.permission-sidebar__brand strong,
-.permission-sidebar__brand span {
-  display: block;
-}
-
-.permission-sidebar__brand span {
-  margin-top: 3px;
-  color: rgba(219, 234, 254, .6);
-  font-size: 11px;
-}
-
-.permission-sidebar__system {
-  display: grid;
-  gap: 6px;
-  padding: 0 8px;
-  color: #94a3b8;
-  font-size: 12px;
-}
-
-.permission-sidebar__system select {
-  min-height: 36px;
-  padding: 0 10px;
-  border: 1px solid rgba(148, 163, 184, .28);
-  border-radius: 6px;
-  background: #142337;
-  color: #f8fafc;
-}
-
-.permission-sidebar__nav {
-  display: grid;
-  gap: 16px;
+  box-shadow: 18px 0 45px rgba(15, 23, 42, 0.16);
 }
 
 .permission-sidebar__system-name {
-  margin: 0;
-  padding: 0 8px;
-  color: #94a3b8;
+  margin: 0 0 2px;
+  padding: 0 10px 14px;
+  border-bottom: 1px solid rgba(226, 232, 240, 0.1);
+  color: rgba(219, 234, 254, 0.7);
   font-size: 12px;
+  font-weight: 700;
+}
+
+.permission-sidebar__nav {
+  min-height: 0;
+  margin-right: -6px;
+  padding-right: 6px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.42) transparent;
 }
 
 .permission-menu {
   display: grid;
-  gap: 4px;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.permission-menu__trigger {
+  width: 100%;
+  min-height: 46px !important;
+  height: auto !important;
+  display: grid;
+  grid-template-columns: 30px 1fr 18px;
+  align-items: center;
+  gap: 10px;
+  padding: 0 10px !important;
+  border: 0;
+  border-radius: 14px !important;
+  background: transparent;
+  color: rgba(219, 234, 254, 0.9);
+  cursor: pointer;
+  text-align: left;
+}
+
+.permission-menu__trigger:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+
+.permission-menu__icon {
+  font-size: 14px;
 }
 
 .permission-menu__title {
-  margin: 0 8px 4px;
-  color: #94a3b8;
-  font-size: 11px;
-  font-weight: 800;
+  min-width: 0;
+  overflow: hidden;
+  color: inherit;
+  font-size: 16px;
+  font-weight: 900;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.permission-menu__chevron {
+  color: rgba(219, 234, 254, 0.62);
+  font-size: 16px;
+  transition: transform 0.18s ease;
+}
+
+.permission-menu__chevron.is-collapsed {
+  transform: rotate(-90deg);
+}
+
+.permission-menu__pages {
+  display: grid;
+  gap: 4px;
+  padding-left: 16px;
 }
 
 .permission-page {
   display: flex;
   align-items: center;
-  gap: 9px;
-  min-height: 36px;
+  gap: 10px;
+  min-height: 38px;
   padding: 0 10px;
-  border-radius: 6px;
-  color: #cbd5e1;
+  border-radius: 12px;
+  color: rgba(219, 234, 254, 0.76);
   font-size: 13px;
+  font-weight: 700;
   text-decoration: none;
+  transition: background 0.18s ease, color 0.18s ease, transform 0.18s ease;
 }
 
-.permission-page:hover,
+.permission-page:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  transform: translateX(2px);
+}
+
 .permission-page--active {
-  background: rgba(34, 197, 94, .15);
-  color: #fff;
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  box-shadow: inset 3px 0 0 #22c55e;
+}
+
+.permission-page:focus-visible,
+.permission-menu__trigger:focus-visible {
+  outline: 2px solid #38bdf8;
+  outline-offset: 2px;
 }
 
 .permission-page__icon {
-  width: 20px;
-  color: #86efac;
-  text-align: center;
+  flex: 0 0 auto;
+  color: rgba(219, 234, 254, 0.68);
+}
+
+.permission-page__text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.permission-page:hover .permission-page__icon,
+.permission-page--active .permission-page__icon {
+  color: #bbf7d0;
 }
 
 .permission-sidebar__empty {
-  margin: 8px;
-  color: #94a3b8;
+  margin: 8px 10px;
+  color: rgba(219, 234, 254, 0.62);
   font-size: 13px;
+}
+
+.permission-submenu-enter-active,
+.permission-submenu-leave-active {
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.permission-submenu-enter-from,
+.permission-submenu-leave-to {
+  opacity: 0;
+  transform: translateY(-4px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .permission-page,
+  .permission-menu__chevron,
+  .permission-submenu-enter-active,
+  .permission-submenu-leave-active {
+    transition: none;
+  }
+
+  .permission-page:hover,
+  .permission-submenu-enter-from,
+  .permission-submenu-leave-to {
+    transform: none;
+  }
 }
 
 @media (max-width: 960px) {
   .permission-sidebar {
     width: 100%;
     min-height: auto;
+    max-height: none;
   }
 }
 </style>

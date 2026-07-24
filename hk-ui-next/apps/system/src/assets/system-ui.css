@@ -172,6 +172,36 @@
     margin-top: auto;
 }
 
+/* 弹框统一：头部与底部操作区固定，内容区在弹框内部滚动 */
+.system-main :is(.dialog-panel, .dialog-card, .resource-dialog, .module-dialog-panel, .catalog-dialog) {
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+}
+
+.system-main :is(.dialog-panel, .dialog-card, .resource-dialog, .module-dialog-panel, .catalog-dialog) > * {
+    flex: 0 0 auto;
+}
+
+.system-main :is(.dialog-panel, .dialog-card, .resource-dialog, .module-dialog-panel, .catalog-dialog) > :is(.dialog-grid, .role-list, .detail-grid, .resource-form-grid, .module-dialog-grid, .catalog-grid, .table-wrap) {
+    flex: 1 1 auto !important;
+    min-height: 0;
+    overflow-y: auto !important;
+    scrollbar-width: thin;
+}
+
+.system-main :is(.dialog-mask, .resource-dialog-mask, .module-dialog-mask) {
+    overflow: hidden !important;
+}
+
+.system-main :is(.dialog-panel, .dialog-card, .resource-dialog, .module-dialog-panel, .catalog-dialog) {
+    max-height: calc(100vh - 48px) !important;
+}
+
+.system-main :is(.dialog-panel, .dialog-card, .resource-dialog, .module-dialog-panel, .catalog-dialog) > :is(.dialog-grid, .role-list, .detail-grid, .resource-form-grid, .module-dialog-grid, .catalog-grid, .table-wrap) {
+    padding-right: 4px;
+}
+
 @media (max-width: 760px) {
     .system-content :is([class$="-toolbar"], .filters) > :is([class$="-field"], .filters-field),
     .system-content :is([class$="-toolbar"], .filters) > .system-date-range-field {

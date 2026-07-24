@@ -16,8 +16,6 @@ public class SysPageDTO extends BaseDTO {
 
     private Long pageId;
 
-    private Long menuId;
-
     private Long parentId;
 
     private String pageName;
@@ -42,8 +40,6 @@ public class SysPageDTO extends BaseDTO {
 
 
     private String icon;
-
-    private Long systemId;
 
     /**
      * 创建者

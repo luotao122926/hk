@@ -3,22 +3,15 @@ import {
     createPage,
     deletePage,
     getPage,
-    getSystemModuleMenus,
     listPageOptions,
     listPages,
     listSystemOptions,
     type PageRow,
     type SystemModuleRow,
-    type TreeNode,
     updatePage
 } from '@hk/core'
 
-interface SelectOption {
-    value: string | number
-    label: string
-}
-
-function emptyPage(systemId: string | number = ''): PageRow {
+function emptyPage(): PageRow {
     return {
         pageName: '',
         parentId: 0,
@@ -31,22 +24,8 @@ function emptyPage(systemId: string | number = ''): PageRow {
         visible: '0',
         status: '0',
         icon: '',
-        systemId,
-        menuId: '',
         remark: ''
     }
-}
-
-function flattenMenus(nodes: TreeNode[], depth = 0): SelectOption[] {
-    return nodes.flatMap((node) => {
-        const own = node.menuType === 'M'
-            ? [{
-                value: String(node.id).replace(/^menu:/, ''),
-                label: `${'  '.repeat(depth)}${depth ? '- ' : ''}${node.label}`
-            }]
-            : []
-        return [...own, ...flattenMenus(node.children || [], depth + 1)]
-    })
 }
 
 export function useSystemPages() {
@@ -60,7 +39,6 @@ export function useSystemPages() {
     const formModel = ref<PageRow>(emptyPage())
     const systems = ref<SystemModuleRow[]>([])
     const pageOptions = ref<PageRow[]>([])
-    const menuOptions = ref<SelectOption[]>([])
     const query = reactive({pageNum: 1, pageSize: 10, pageName: '', status: '', systemId: '' as string | number})
     const hasRows = computed(() => rows.value.length > 0)
 
@@ -70,13 +48,8 @@ export function useSystemPages() {
         if (!query.systemId && systems.value.length) {
             query.systemId = systems.value[0]?.systemId || ''
         }
-        const [pageRes, menuRes] = await Promise.all([
-            listPageOptions(),
-            getSystemModuleMenus(query.systemId || 0)
-        ])
+        const pageRes = await listPageOptions()
         pageOptions.value = pageRes.data || []
-        const checkedMenus = new Set((menuRes.checkedKeys || []).map(String))
-        menuOptions.value = flattenMenus(menuRes.menus || []).filter((item) => checkedMenus.has(`menu:${item.value}`))
     }
 
     async function fetchPages() {
@@ -96,7 +69,7 @@ export function useSystemPages() {
     async function openCreateForm() {
         await loadOptions()
         formTitle.value = '新增页面'
-        formModel.value = emptyPage(query.systemId)
+        formModel.value = emptyPage()
         formOpen.value = true
     }
 
@@ -104,7 +77,7 @@ export function useSystemPages() {
         await loadOptions()
         const res = await getPage(pageId)
         formTitle.value = '编辑页面'
-        formModel.value = {...emptyPage(query.systemId), ...res.data, systemId: query.systemId}
+        formModel.value = {...emptyPage(), ...res.data}
         formOpen.value = true
     }
 
@@ -113,7 +86,6 @@ export function useSystemPages() {
         try {
             const data = {
                 ...payload,
-                menuId: payload.menuId || undefined,
                 pageName: payload.pageName.trim(),
                 path: payload.path.trim()
             }
@@ -149,7 +121,6 @@ export function useSystemPages() {
         formModel,
         systems,
         pageOptions,
-        menuOptions,
         loadOptions,
         fetchPages,
         openCreateForm,

@@ -1,4 +1,4 @@
 interface:
-  display_name: "Code Documentation Rules"
-  short_description: "Enforce Java documentation rules"
-  default_prompt: "Apply the project code documentation rules when adding or modifying Java source files."
+  display_name: "Java 中文注释规范"
+  short_description: "统一 Java 中文文档注释格式"
+  default_prompt: "使用 $code-documentation-rules 为新增或修改的 Java 代码生成规范的中文多行 JavaDoc。"

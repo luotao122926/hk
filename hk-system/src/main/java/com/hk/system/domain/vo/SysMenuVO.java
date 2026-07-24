@@ -28,11 +28,6 @@ public class SysMenuVO extends BaseVO {
     private String menuName;
 
     /**
-     * 父菜单名称
-     */
-    private String parentName;
-
-    /**
      * 父菜单ID
      */
     private Long parentId;

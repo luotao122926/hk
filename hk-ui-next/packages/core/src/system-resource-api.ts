@@ -2,7 +2,6 @@ import {request} from './request'
 
 export interface PageRow {
     pageId?: string | number
-    menuId?: string | number
     parentId?: string | number
     pageName: string
     orderNum?: number
@@ -15,7 +14,6 @@ export interface PageRow {
     visible?: string
     status?: string
     icon?: string
-    systemId?: string | number
     remark?: string
     createTime?: string
 }

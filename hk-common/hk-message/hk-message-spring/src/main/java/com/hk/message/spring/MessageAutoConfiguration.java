@@ -1,0 +1,108 @@
+package com.hk.message.spring;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.hk.message.core.channel.MessageChannel;
+import com.hk.message.core.gateway.MessageOutboxGateway;
+import com.hk.message.core.gateway.MessageConsumeGateway;
+import com.hk.message.core.gateway.MessagePublisher;
+import com.hk.message.core.gateway.MessageTemplateGateway;
+import com.hk.message.core.spel.MessageExpressionContextFactory;
+import com.hk.message.core.spel.MessageExpressionResolver;
+import com.hk.message.core.template.MessageTemplateRenderer;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.boot.autoconfigure.AutoConfiguration;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.context.annotation.Bean;
+
+/**
+ * 消息平台 Spring 自动配置。
+ *
+ * @author hk
+ * @date 2026-07-24 10:00:00
+ */
+@AutoConfiguration
+@ConditionalOnClass(MessageSendAspect.class)
+public class MessageAutoConfiguration {
+    /**
+     * 创建表达式上下文工厂。
+     *
+     * @return 上下文工厂
+     */
+    @Bean
+    @ConditionalOnMissingBean
+    public MessageExpressionContextFactory messageExpressionContextFactory() {
+        return new MessageExpressionContextFactory();
+    }
+
+    /**
+     * 创建表达式解析器。
+     *
+     * @return 表达式解析器
+     */
+    @Bean
+    @ConditionalOnMissingBean
+    public MessageExpressionResolver messageExpressionResolver() {
+        return new MessageExpressionResolver();
+    }
+
+    /**
+     * 创建模板渲染器。
+     *
+     * @return 模板渲染器
+     */
+    @Bean
+    @ConditionalOnMissingBean
+    public MessageTemplateRenderer messageTemplateRenderer() {
+        return new MessageTemplateRenderer();
+    }
+
+    /**
+     * 创建默认消息发布器。
+     *
+     * @param objectMapper JSON 序列化器
+     * @param channels 消息通道
+     * @param templateGateway 模板网关
+     * @param outboxGateway 发件箱网关
+     * @param renderer 模板渲染器
+     * @return 消息发布器
+     */
+    @Bean
+    @ConditionalOnMissingBean(MessagePublisher.class)
+    public DefaultMessagePublisher messagePublisher(
+            ObjectMapper objectMapper,
+            ObjectProvider<MessageChannel> channels,
+            ObjectProvider<MessageTemplateGateway> templateGateway,
+            ObjectProvider<MessageOutboxGateway> outboxGateway,
+            MessageTemplateRenderer renderer) {
+        return new DefaultMessagePublisher(objectMapper, channels, templateGateway, outboxGateway, renderer);
+    }
+
+    /**
+     * 创建消息发送切面。
+     *
+     * @param factory 上下文工厂
+     * @param resolver 表达式解析器
+     * @param publisher 消息发布器
+     * @return 消息切面
+     */
+    @Bean
+    public MessageSendAspect messageSendAspect(
+            MessageExpressionContextFactory factory,
+            MessageExpressionResolver resolver,
+            MessagePublisher publisher) {
+        return new MessageSendAspect(factory, resolver, publisher);
+    }
+
+    /**
+     * 创建消息监听注册表。
+     *
+     * @param consumeGateway 消费记录网关
+     * @return 消息监听注册表
+     */
+    @Bean
+    public MessageListenerRegistry messageListenerRegistry(
+            ObjectProvider<MessageConsumeGateway> consumeGateway) {
+        return new MessageListenerRegistry(consumeGateway.getIfAvailable());
+    }
+}

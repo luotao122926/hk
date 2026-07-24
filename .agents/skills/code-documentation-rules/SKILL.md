@@ -1,47 +1,105 @@
 ---
 name: code-documentation-rules
-description: Enforce documentation standards for newly added or substantially changed Java source files, including class headers, interface methods, abstract-class helpers, entity fields, and utility methods. Use when creating or reviewing Java classes, interfaces, abstract classes, entities, DTOs, VOs, converters, services, mappers, controllers, or utility classes in this project.
+description: 新增或大幅修改 Java 源文件时强制执行中文文档注释规范，覆盖类、接口、枚举、记录、注解、接口方法、抽象类方法、实体字段、DTO、VO、转换器、服务、Mapper、Controller 和工具类。创建或审查本项目 Java 代码时使用。
 ---
 
-# Code Documentation Rules
+# Java 中文注释规范
 
-Apply these rules whenever adding a Java source file or adding a class, method, or field to an existing Java source
-file. Preserve project formatting and use Javadoc for documentation.
+新增 Java 文件，或者在现有文件中新增、修改类、方法、字段时，必须执行以下规则。保留项目原有代码排版，但新增和修改范围内的注释必须统一为中文。
 
-## Class Headers
+## 注释语言
 
-Add a class-level Javadoc to every class, interface, enum, record, and annotation type. Include a concise responsibility
-description, `@author` (use `hk` unless the package has an established author), and `@date` in `yyyy-MM-dd HH:mm:ss`
-format.
+- 所有类、方法、字段、常量和代码块注释都必须使用中文。
+- `@param`、`@return`、`@throws` 后面的说明必须使用中文。
+- 技术名称、类名、方法名、字段名、协议名和无法合理翻译的专有名词可以保留英文，但解释内容必须是中文。
+- 不得新增纯英文注释，不得用中英文重复描述同一含义。
 
-## Interface Methods
+## 注释格式
 
-Document every method declared in an interface. Describe behavior and document each parameter, return value, and exposed
-exception.
-
-## Abstract Classes
-
-Document every private or protected method declared in an abstract class. Explain the helper's purpose and document
-parameters, return values, and exceptions. Public/protected extension points also need a clear contract.
-
-## Entities, DTOs, and VOs
-
-Add a field-level Javadoc to every property in entity classes and data model classes, including DTOs, VOs,
-request/response models, and nested model types. State the business meaning, not merely the Java type. Document
-non-obvious constants as well.
+类、方法、字段和常量统一使用标准的多行 JavaDoc 格式：
 
 ```java
-/** System identifier owning this resource. */
+/**
+ * 中文说明。
+ */
+```
+
+禁止使用以下格式：
+
+```java
+/** 中文说明。 */
+// 中文说明。
+/* 中文说明。 */
+```
+
+每一行注释内容前使用一个空格和一个 `*`，结束符 `*/` 单独占一行。不得把说明、`@param`、`@return` 或 `@throws` 压缩到同一行。
+
+## 类注释
+
+每个类、接口、枚举、记录和注解类型都必须添加类级 JavaDoc，使用中文说明职责，并包含作者和时间：
+
+```java
+/**
+ * 系统信息管理服务。
+ *
+ * @author hk
+ * @date 2026-07-23 20:30:00
+ */
+```
+
+- `@author` 默认使用 `hk`；已有包存在明确作者规范时遵循包内规范。
+- `@date` 使用 `yyyy-MM-dd HH:mm:ss` 格式，并填写实际创建或本次主要修改时间。
+
+## 接口方法注释
+
+接口声明的每个方法都必须添加中文 JavaDoc，说明行为，并完整描述参数、返回值和对外抛出的异常：
+
+```java
+/**
+ * 根据系统标识查询系统信息。
+ *
+ * @param systemId 系统标识
+ * @return 系统信息，不存在时返回空
+ * @throws ServiceException 查询条件不合法时抛出
+ */
+SysSystemVO selectSystemById(Long systemId);
+```
+
+无参数、无返回值或不抛出异常时，不生成对应的空标签。
+
+## 抽象类注释
+
+抽象类中的公开、保护和私有方法都必须添加中文 JavaDoc。扩展方法要说明调用约束；内部辅助方法要说明用途、参数、返回值和异常。
+
+## 实体、DTO 和 VO 注释
+
+实体、DTO、VO、请求对象、响应对象和嵌套数据模型中的每个属性都必须单独添加中文 JavaDoc，说明业务含义，不得只描述 Java 类型：
+
+```java
+/**
+ * 资源所属的系统标识。
+ */
 private Long systemId;
 ```
 
-## Utility Classes
+非显而易见的常量也必须单独添加中文 JavaDoc，不得使用一个公共注释笼统覆盖多个字段。
 
-Document every utility method, including private helpers. State inputs, output, and important edge-case behavior. Add a
-class-level Javadoc and follow the existing project convention for preventing instantiation.
+## 工具类注释
 
-## Completion Check
+工具类必须有中文类级 JavaDoc，并遵循项目现有的禁止实例化方式。每个工具方法，包括私有辅助方法，都必须使用中文 JavaDoc 说明输入、输出和重要边界行为。
 
-Before finishing a change, inspect every newly added or modified Java type for the class header, interface methods,
-abstract/utility helpers, and entity/DTO/VO fields. Confirm `@author` and `@date` are present and accurate. Do not
-replace individual comments with one generic group comment. Reapply comments after code generation.
+## 代码块注释
+
+只有复杂逻辑确实需要说明时才添加代码块注释。注释必须说明业务原因或约束，不得复述代码动作。仍然使用多行 JavaDoc 格式，不使用 `//` 单行注释。
+
+## 完成检查
+
+完成 Java 改动前，逐个检查本次新增或修改的类型：
+
+1. 类级注释是否为中文，并包含正确的 `@author` 和 `@date`。
+2. 接口方法是否完整包含中文参数、返回值和异常说明。
+3. 抽象类的公开、保护和私有方法是否都有中文注释。
+4. 实体、DTO、VO 和模型属性是否逐一使用中文注释。
+5. 工具类及其所有工具方法是否都有中文注释。
+6. 是否仍存在英文注释、单行 JavaDoc、`//` 注释或压缩在同一行的标签。
+7. 代码生成或格式化后是否仍符合上述规则；不符合时必须重新补齐。

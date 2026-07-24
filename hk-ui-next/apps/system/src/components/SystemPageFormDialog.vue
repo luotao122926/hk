@@ -1,20 +1,13 @@
 <script lang="ts" setup>
 import {computed, reactive, watch} from 'vue'
-import type {PageRow, SystemModuleRow} from '@hk/core'
-
-interface SelectOption {
-  value: string | number
-  label: string
-}
+import type {PageRow} from '@hk/core'
 
 const props = defineProps<{
   open: boolean
   loading: boolean
   title: string
   modelValue: PageRow
-  systems: SystemModuleRow[]
   pages: PageRow[]
-  menus: SelectOption[]
 }>()
 
 const emit = defineEmits<{ close: []; submit: [payload: PageRow] }>()
@@ -31,8 +24,6 @@ const form = reactive<PageRow>({
   visible: '0',
   status: '0',
   icon: '',
-  systemId: '',
-  menuId: '',
   remark: ''
 })
 
@@ -53,8 +44,6 @@ watch(
         visible: '0',
         status: '0',
         icon: '',
-        systemId: '',
-        menuId: '',
         remark: '',
         ...value
       })
@@ -65,7 +54,6 @@ watch(
 function handleSubmit() {
   emit('submit', {
     ...form,
-    menuId: form.menuId || undefined,
     pageName: form.pageName.trim(),
     path: form.path.trim(),
     component: form.component?.trim(),
@@ -87,19 +75,6 @@ function handleSubmit() {
       </header>
 
       <div class="resource-form-grid">
-        <label>
-          <span>所属系统</span>
-          <select v-model="form.systemId" disabled>
-            <option v-for="item in systems" :key="item.systemId" :value="item.systemId">{{ item.systemName }}</option>
-          </select>
-        </label>
-        <label>
-          <span>绑定菜单</span>
-          <select v-model="form.menuId">
-            <option value="">请选择菜单</option>
-            <option v-for="item in menus" :key="item.value" :value="item.value">{{ item.label }}</option>
-          </select>
-        </label>
         <label>
           <span>父页面</span>
           <select v-model="form.parentId">

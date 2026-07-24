@@ -12,6 +12,7 @@ import {
     updateMenu,
     updateMenuSort
 } from '@hk/core'
+import type {MenuMutationPayload} from '@hk/core'
 
 interface MenuOption {
     value: string | number
@@ -23,7 +24,7 @@ interface MenuViewRow {
     depth: number
 }
 
-function createEmptyMenu(parentId: string | number = 0, systemId: string | number = ''): MenuRow {
+function createEmptyMenu(parentId: string | number = 0, systemId: string | number = ''): MenuMutationPayload {
     return {
         menuId: undefined,
         systemId,
@@ -83,7 +84,7 @@ export function useSystemMenus() {
     const systems = ref<SystemModuleRow[]>([])
     const formOpen = shallowRef(false)
     const formTitle = shallowRef('新增菜单')
-    const formModel = ref<MenuRow>(createEmptyMenu())
+    const formModel = ref<MenuMutationPayload>(createEmptyMenu())
     const parentOptions = ref<MenuOption[]>([{value: 0, label: '顶级菜单'}])
 
     const query = reactive({
@@ -159,7 +160,7 @@ export function useSystemMenus() {
         formOpen.value = true
     }
 
-    async function submitForm(payload: MenuRow) {
+    async function submitForm(payload: MenuMutationPayload) {
         saving.value = true
         errorMessage.value = ''
         try {

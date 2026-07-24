@@ -5,6 +5,7 @@ import {getService, runtimeEnv} from '@hk/config'
 import {exportCsv, showNotice, type SystemModuleRow} from '@hk/core'
 import SystemModuleFormDialog from '../components/SystemModuleFormDialog.vue'
 import SystemMoreActions from '../components/SystemMoreActions.vue'
+import SystemIcon from '../components/SystemIcon.vue'
 import SystemPagination from '../components/SystemPagination.vue'
 import {useSystemModules} from '../composables/useSystemModules'
 
@@ -156,7 +157,11 @@ onMounted(state.fetchSystemModules)
               <td>{{ row.systemCode }}</td>
               <td>{{ row.systemName }}</td>
               <td>{{ row.systemType === '0' ? '系统管理' : '业务平台' }}</td>
-              <td>{{ row.icon || '-' }}</td>
+              <td>
+                <span class="module-icon-cell">
+                  <SystemIcon :value="row.icon || row.systemCode"/>
+                </span>
+              </td>
               <td>{{ row.path || '-' }}</td>
               <td>{{ row.orderNum }}</td>
               <td>
@@ -321,6 +326,18 @@ onMounted(state.fetchSystemModules)
 .module-status.is-inactive {
   background: #fee2e2;
   color: #991b1b;
+}
+
+.module-icon-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #0f172a;
+}
+
+.module-icon-cell :deep(.system-icon) {
+  background: #ecfdf5;
+  color: #15803d;
 }
 
 .module-row-actions {

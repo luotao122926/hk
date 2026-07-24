@@ -8,7 +8,6 @@ export interface MenuListQuery {
 
 export interface MenuRow {
     menuId?: number | string
-    systemId?: number | string
     parentId?: number | string
     menuName: string
     menuType?: string
@@ -25,6 +24,10 @@ export interface MenuRow {
     remark?: string
     createTime?: string
     children?: MenuRow[]
+}
+
+export interface MenuMutationPayload extends MenuRow {
+    systemId?: number | string
 }
 
 export interface MenuListResponse {
@@ -74,7 +77,7 @@ export function getMenuTreeSelect(query: MenuListQuery = {}) {
     })
 }
 
-export function createMenu(payload: MenuRow) {
+export function createMenu(payload: MenuMutationPayload) {
     return request<unknown>({
         path: '/system/menu',
         method: 'POST',
@@ -82,7 +85,7 @@ export function createMenu(payload: MenuRow) {
     })
 }
 
-export function updateMenu(payload: MenuRow) {
+export function updateMenu(payload: MenuMutationPayload) {
     return request<unknown>({
         path: '/system/menu',
         method: 'PUT',

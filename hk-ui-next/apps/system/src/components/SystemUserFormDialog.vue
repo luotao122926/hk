@@ -189,9 +189,8 @@ function handleSubmit() {
 .dialog-panel {
   width: min(100%, 860px);
   max-height: calc(100vh - 48px);
-  overflow-y: auto;
   background: white;
-  border-radius: 28px;
+  border-radius: 20px;
   padding: 28px;
   box-shadow: 0 30px 80px rgba(15, 23, 42, 0.14);
 }
@@ -218,8 +217,9 @@ function handleSubmit() {
 
 .dialog-close, .dialog-submit, .dialog-cancel {
   border: none;
-  border-radius: 14px;
-  padding: 12px 16px;
+  border-radius: var(--system-control-radius, 10px);
+  min-height: var(--system-control-height, 34px);
+  padding: 0 14px;
   cursor: pointer;
 }
 
@@ -255,9 +255,9 @@ function handleSubmit() {
 .dialog-field input, .dialog-field select, .dialog-field textarea {
   width: 100%;
   border: 1px solid rgba(148, 163, 184, 0.35);
-  border-radius: 14px;
-  padding: 12px 14px;
-  font-size: 14px;
+  border-radius: var(--system-control-radius, 10px);
+  padding: 8px 10px;
+  font-size: var(--system-control-font-size, 13px);
   background: white;
 }
 
