@@ -24,15 +24,7 @@ public enum MessageChannelType {
      */
     REDIS,
     /**
-     * 飞书机器人通道。
+     * 第三方外部消息通道。
      */
-    FEISHU,
-    /**
-     * 企业微信机器人通道。
-     */
-    WECHAT_WORK,
-    /**
-     * 钉钉机器人通道。
-     */
-    DINGTALK
+    THIRD_PARTY
 }

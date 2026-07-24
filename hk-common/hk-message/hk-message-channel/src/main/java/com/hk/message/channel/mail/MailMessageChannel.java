@@ -4,8 +4,6 @@ import com.hk.message.channel.retry.AbstractRetryingMessageChannel;
 import com.hk.message.core.enums.MessageChannelType;
 import com.hk.message.core.gateway.MessageOutboxGateway;
 import com.hk.message.core.model.MessageEnvelope;
-import org.springframework.mail.SimpleMailMessage;
-import org.springframework.mail.javamail.JavaMailSender;
 
 /**
  * 电子邮件消息通道。
@@ -15,18 +13,18 @@ import org.springframework.mail.javamail.JavaMailSender;
  */
 public class MailMessageChannel extends AbstractRetryingMessageChannel {
     /**
-     * 邮件发送器。
+     * 邮件发送客户端。
      */
-    private final JavaMailSender mailSender;
+    private final MailMessageClient client;
 
     /**
      * 创建邮件通道。
      *
-     * @param mailSender 邮件发送器
+     * @param client 邮件发送客户端
      */
-    public MailMessageChannel(JavaMailSender mailSender, MessageOutboxGateway outboxGateway) {
+    public MailMessageChannel(MailMessageClient client, MessageOutboxGateway outboxGateway) {
         super(outboxGateway);
-        this.mailSender = mailSender;
+        this.client = client;
     }
 
     /**
@@ -47,11 +45,7 @@ public class MailMessageChannel extends AbstractRetryingMessageChannel {
      */
     @Override
     protected void doSend(MessageEnvelope envelope) {
-        SimpleMailMessage message = new SimpleMailMessage();
-        message.setTo(envelope.getReceivers().toArray(String[]::new));
-        message.setSubject(envelope.getTitle());
-        message.setText(envelope.getContent());
-        mailSender.send(message);
+        client.send(envelope);
     }
 
     /**

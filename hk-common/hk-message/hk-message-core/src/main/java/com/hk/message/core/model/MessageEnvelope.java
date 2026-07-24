@@ -61,6 +61,11 @@ public class MessageEnvelope {
     private final MessageChannelType channel;
 
     /**
+     * 具体消息发送类型。
+     */
+    private final String sendType;
+
+    /**
      * 链路标识。
      */
     private final String traceId;

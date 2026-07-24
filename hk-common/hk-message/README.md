@@ -28,9 +28,9 @@
 </dependency>
 ```
 
-MQ 和短信只提供客户端 SPI，业务模块按供应商实现 `MessageMqClient` 或 `MessageSmsClient` Bean；邮件使用 Spring Mail 配置；Redis 使用 Redis Streams。
+MQ、短信和邮件均提供客户端 SPI，业务模块按供应商实现 `MessageMqClient`、`MessageSmsClient` 或 `MailMessageClient` Bean；这些客户端会作为 `MessageClientStrategy` 被统一注册并由通用通道分发。邮件默认提供基于 Spring Mail 的实现，Redis 使用 Redis Streams。
 
-RocketMQ、Redis Streams、飞书、企业微信和钉钉均提供了可直接使用的发送实现；也可以实现 `ThirdPartyMessageClient` 后通过 `ThirdPartyMessageChannel` 接入其他平台。
+RocketMQ、Redis Streams、飞书、企业微信和钉钉均提供了可直接使用的发送策略；也可以实现 `MessageClientStrategy` 或对应客户端 SPI 后接入其他平台，无需修改 `MessageChannelAutoConfiguration`。
 
 ## 发送消息
 
@@ -57,15 +57,15 @@ public OrderVO createOrder(OrderDTO dto) {
         templateCode = "ORDER_CREATED_NOTICE",
         payload = "#result",
         receivers = "#result.notifyUserIds",
-        channels = {
-                MessageChannelType.FEISHU,
-                MessageChannelType.WECHAT_WORK
-        }
+        channels = {MessageChannelType.THIRD_PARTY},
+        sendType = "feishu"
 )
 public OrderVO createOrder(OrderDTO dto) {
     return orderService.create(dto);
 }
 ```
+
+`sendType` 用于在第三方外部消息通道下选择具体发送类型，内置支持 `feishu`、`wechatWork` 和 `dingTalk`。其他模块只需要注册实现 `ThirdPartyMessageClient` 的 Spring Bean，即可通过自定义 `sendType` 接入新的第三方平台。
 
 第三方机器人配置：
 

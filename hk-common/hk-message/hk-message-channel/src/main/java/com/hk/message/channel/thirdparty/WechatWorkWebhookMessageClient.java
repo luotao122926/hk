@@ -1,8 +1,11 @@
 package com.hk.message.channel.thirdparty;
 
-import com.hk.message.core.enums.MessageChannelType;
 import com.hk.message.core.model.MessageEnvelope;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.MediaType;
+import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
 import java.util.LinkedHashMap;
@@ -14,6 +17,14 @@ import java.util.Map;
  * @author hk
  * @date 2026-07-24 14:00:00
  */
+@Component
+@ConditionalOnClass(RestClient.class)
+@ConditionalOnMissingBean(WechatWorkWebhookMessageClient.class)
+@ConditionalOnProperty(
+        prefix = "hk.message.third-party.wechat-work",
+        name = "enabled",
+        havingValue = "true"
+)
 public class WechatWorkWebhookMessageClient implements ThirdPartyMessageClient {
     /**
      * HTTP 客户端。
@@ -32,20 +43,19 @@ public class WechatWorkWebhookMessageClient implements ThirdPartyMessageClient {
      * @param properties 企业微信配置
      */
     public WechatWorkWebhookMessageClient(
-            RestClient restClient,
-            ThirdPartyMessageProperties.WechatWork properties) {
-        this.restClient = restClient;
-        this.properties = properties;
+            ThirdPartyMessageProperties properties) {
+        this.restClient = RestClient.create();
+        this.properties = properties.getWechatWork();
     }
 
     /**
-     * 获取企业微信通道类型。
+     * 获取企业微信发送类型。
      *
-     * @return 企业微信通道类型
+     * @return 企业微信发送类型
      */
     @Override
-    public MessageChannelType getType() {
-        return MessageChannelType.WECHAT_WORK;
+    public String getSendType() {
+        return "wechatWork";
     }
 
     /**

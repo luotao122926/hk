@@ -45,7 +45,7 @@ public class MqMessageChannel extends AbstractRetryingMessageChannel {
      */
     @Override
     protected void doSend(MessageEnvelope envelope) {
-        client.send(envelope.getTopic(), envelope);
+        client.send(envelope);
     }
 
     /**

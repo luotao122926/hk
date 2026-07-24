@@ -60,6 +60,11 @@ public class MessageCommand {
     private MessageChannelType[] channels;
 
     /**
+     * 具体消息发送类型。
+     */
+    private String sendType;
+
+    /**
      * 多通道发送模式。
      */
     private MessageSendMode mode;

@@ -1,7 +1,5 @@
 package com.hk.message.channel.thirdparty;
 
-import lombok.Getter;
-import lombok.Setter;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 import java.util.HashMap;
@@ -13,38 +11,106 @@ import java.util.Map;
  * @author hk
  * @date 2026-07-24 14:00:00
  */
-@Getter
-@Setter
 @ConfigurationProperties(prefix = "hk.message.third-party")
 public class ThirdPartyMessageProperties {
     /**
-     * 飞书机器人配置。
+     * 飞书配置。
      */
     private Feishu feishu = new Feishu();
 
     /**
-     * 企业微信机器人配置。
+     * 企业微信配置。
      */
     private WechatWork wechatWork = new WechatWork();
 
     /**
-     * 钉钉机器人配置。
+     * 钉钉配置。
      */
     private DingTalk dingTalk = new DingTalk();
 
     /**
-     * RocketMQ 生产者配置。
+     * RocketMQ 配置。
      */
     private RocketMq rocketMq = new RocketMq();
 
     /**
-     * 飞书机器人配置。
+     * 获取飞书配置。
+     *
+     * @return 飞书配置
+     */
+    public Feishu getFeishu() {
+        return feishu;
+    }
+
+    /**
+     * 设置飞书配置。
+     *
+     * @param feishu 飞书配置
+     */
+    public void setFeishu(Feishu feishu) {
+        this.feishu = feishu;
+    }
+
+    /**
+     * 获取企业微信配置。
+     *
+     * @return 企业微信配置
+     */
+    public WechatWork getWechatWork() {
+        return wechatWork;
+    }
+
+    /**
+     * 设置企业微信配置。
+     *
+     * @param wechatWork 企业微信配置
+     */
+    public void setWechatWork(WechatWork wechatWork) {
+        this.wechatWork = wechatWork;
+    }
+
+    /**
+     * 获取钉钉配置。
+     *
+     * @return 钉钉配置
+     */
+    public DingTalk getDingTalk() {
+        return dingTalk;
+    }
+
+    /**
+     * 设置钉钉配置。
+     *
+     * @param dingTalk 钉钉配置
+     */
+    public void setDingTalk(DingTalk dingTalk) {
+        this.dingTalk = dingTalk;
+    }
+
+    /**
+     * 获取 RocketMQ 配置。
+     *
+     * @return RocketMQ 配置
+     */
+    public RocketMq getRocketMq() {
+        return rocketMq;
+    }
+
+    /**
+     * 设置 RocketMQ 配置。
+     *
+     * @param rocketMq RocketMQ 配置
+     */
+    public void setRocketMq(RocketMq rocketMq) {
+        this.rocketMq = rocketMq;
+    }
+
+    /**
+     * 飞书配置。
      *
      * @author hk
      * @date 2026-07-24 14:00:00
      */
-    @Getter
-    @Setter
     public static class Feishu {
         /**
          * 是否启用飞书通道。
@@ -70,16 +136,54 @@ public class ThirdPartyMessageProperties {
          * 按消息主题配置的机器人签名密钥。
          */
         private Map<String, String> secrets = new HashMap<>();
+
+        public boolean isEnabled() {
+            return enabled;
+        }
+
+        public void setEnabled(boolean enabled) {
+            this.enabled = enabled;
+        }
+
+        public String getDefaultWebhookUrl() {
+            return defaultWebhookUrl;
+        }
+
+        public void setDefaultWebhookUrl(String defaultWebhookUrl) {
+            this.defaultWebhookUrl = defaultWebhookUrl;
+        }
+
+        public String getDefaultSecret() {
+            return defaultSecret;
+        }
+
+        public void setDefaultSecret(String defaultSecret) {
+            this.defaultSecret = defaultSecret;
+        }
+
+        public Map<String, String> getWebhookUrls() {
+            return webhookUrls;
+        }
+
+        public void setWebhookUrls(Map<String, String> webhookUrls) {
+            this.webhookUrls = webhookUrls;
+        }
+
+        public Map<String, String> getSecrets() {
+            return secrets;
+        }
+
+        public void setSecrets(Map<String, String> secrets) {
+            this.secrets = secrets;
+        }
     }
 
     /**
-     * 企业微信机器人配置。
+     * 企业微信配置。
      *
      * @author hk
      * @date 2026-07-24 14:00:00
      */
-    @Getter
-    @Setter
     public static class WechatWork {
         /**
          * 是否启用企业微信通道。
@@ -95,16 +199,38 @@ public class ThirdPartyMessageProperties {
          * 按消息主题配置的机器人 Webhook 地址。
          */
         private Map<String, String> webhookUrls = new HashMap<>();
+
+        public boolean isEnabled() {
+            return enabled;
+        }
+
+        public void setEnabled(boolean enabled) {
+            this.enabled = enabled;
+        }
+
+        public String getDefaultWebhookUrl() {
+            return defaultWebhookUrl;
+        }
+
+        public void setDefaultWebhookUrl(String defaultWebhookUrl) {
+            this.defaultWebhookUrl = defaultWebhookUrl;
+        }
+
+        public Map<String, String> getWebhookUrls() {
+            return webhookUrls;
+        }
+
+        public void setWebhookUrls(Map<String, String> webhookUrls) {
+            this.webhookUrls = webhookUrls;
+        }
     }
 
     /**
-     * 钉钉机器人配置。
+     * 钉钉配置。
      *
      * @author hk
      * @date 2026-07-24 14:00:00
      */
-    @Getter
-    @Setter
     public static class DingTalk {
         /**
          * 是否启用钉钉通道。
@@ -122,24 +248,62 @@ public class ThirdPartyMessageProperties {
         private String defaultSecret;
 
         /**
-         * 按主题配置的 Webhook 地址。
+         * 按消息主题配置的 Webhook 地址。
          */
         private Map<String, String> webhookUrls = new HashMap<>();
 
         /**
-         * 按主题配置的签名密钥。
+         * 按消息主题配置的签名密钥。
          */
         private Map<String, String> secrets = new HashMap<>();
+
+        public boolean isEnabled() {
+            return enabled;
+        }
+
+        public void setEnabled(boolean enabled) {
+            this.enabled = enabled;
+        }
+
+        public String getDefaultWebhookUrl() {
+            return defaultWebhookUrl;
+        }
+
+        public void setDefaultWebhookUrl(String defaultWebhookUrl) {
+            this.defaultWebhookUrl = defaultWebhookUrl;
+        }
+
+        public String getDefaultSecret() {
+            return defaultSecret;
+        }
+
+        public void setDefaultSecret(String defaultSecret) {
+            this.defaultSecret = defaultSecret;
+        }
+
+        public Map<String, String> getWebhookUrls() {
+            return webhookUrls;
+        }
+
+        public void setWebhookUrls(Map<String, String> webhookUrls) {
+            this.webhookUrls = webhookUrls;
+        }
+
+        public Map<String, String> getSecrets() {
+            return secrets;
+        }
+
+        public void setSecrets(Map<String, String> secrets) {
+            this.secrets = secrets;
+        }
     }
 
     /**
-     * RocketMQ 生产者配置。
+     * RocketMQ 配置。
      *
      * @author hk
      * @date 2026-07-24 14:00:00
      */
-    @Getter
-    @Setter
     public static class RocketMq {
         /**
          * 是否启用 RocketMQ 通道。
@@ -160,5 +324,37 @@ public class ThirdPartyMessageProperties {
          * 发送超时时间，单位为毫秒。
          */
         private long sendTimeoutMillis = 3000L;
+
+        public boolean isEnabled() {
+            return enabled;
+        }
+
+        public void setEnabled(boolean enabled) {
+            this.enabled = enabled;
+        }
+
+        public String getNameServer() {
+            return nameServer;
+        }
+
+        public void setNameServer(String nameServer) {
+            this.nameServer = nameServer;
+        }
+
+        public String getProducerGroup() {
+            return producerGroup;
+        }
+
+        public void setProducerGroup(String producerGroup) {
+            this.producerGroup = producerGroup;
+        }
+
+        public long getSendTimeoutMillis() {
+            return sendTimeoutMillis;
+        }
+
+        public void setSendTimeoutMillis(long sendTimeoutMillis) {
+            this.sendTimeoutMillis = sendTimeoutMillis;
+        }
     }
 }

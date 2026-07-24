@@ -106,6 +106,7 @@ public class MessageSendAspect {
                 .payload(payload)
                 .receivers(normalizeReceivers(receivers))
                 .channels(annotation.channels())
+                .sendType(annotation.sendType())
                 .mode(annotation.mode())
                 .maxRetries(annotation.maxRetries())
                 .build();

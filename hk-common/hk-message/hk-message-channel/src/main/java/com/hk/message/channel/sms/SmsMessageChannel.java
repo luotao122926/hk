@@ -45,9 +45,7 @@ public class SmsMessageChannel extends AbstractRetryingMessageChannel {
      */
     @Override
     protected void doSend(MessageEnvelope envelope) {
-        for (String receiver : envelope.getReceivers()) {
-            client.send(receiver, envelope.getTitle(), envelope.getContent());
-        }
+        client.send(envelope);
     }
 
     /**

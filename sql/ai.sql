@@ -4569,7 +4569,9 @@ CREATE TABLE `sys_data_source_config`
 (
     `id`                                bigint                                                        NOT NULL AUTO_INCREMENT COMMENT '主键',
     `tenant_id`                         varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci  NOT NULL DEFAULT '000000' COMMENT '租户编号',
-    `system`                            varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '系统类型',
+    `system`                            varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '业务系统编码',
+    `data_source_key`                   varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci  NOT NULL COMMENT '动态数据源键',
+    `database_type`                     varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci  NOT NULL COMMENT '数据库类型',
     `url`                               varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '数据库连接地址',
     `username`                          varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '用户名',
     `password`                          varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '密码',
@@ -4589,13 +4591,15 @@ CREATE TABLE `sys_data_source_config`
     `min_evictable_idle_time_millis`    bigint NULL DEFAULT 300000 COMMENT '最小空闲驱逐时间(毫秒)',
     `max_evictable_idle_time_millis`    bigint NULL DEFAULT 900000 COMMENT '最大空闲驱逐时间(毫秒)',
     `connect_properties`                varchar(1000) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '连接扩展属性',
+    `status`                            char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '0' COMMENT '状态：0启用，1停用',
     `remark`                            varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '备注',
     `create_dept`                       bigint NULL DEFAULT NULL COMMENT '创建部门',
-    `create_by`                         bigint NULL DEFAULT NULL COMMENT '创建者',
+    `create_by`                         varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '创建者',
     `create_time`                       datetime NULL DEFAULT NULL COMMENT '创建时间',
-    `update_by`                         bigint NULL DEFAULT NULL COMMENT '更新者',
+    `update_by`                         varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '更新者',
     `update_time`                       datetime NULL DEFAULT NULL COMMENT '更新时间',
     PRIMARY KEY (`id`) USING BTREE,
+    UNIQUE INDEX                         `uk_sys_data_source_config_key`(`data_source_key` ASC) USING BTREE,
     INDEX                               `idx_sys_data_source_config_system`(`system` ASC) USING BTREE
 ) ENGINE = InnoDB AUTO_INCREMENT = 2 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '数据源配置表' ROW_FORMAT = DYNAMIC;
 
@@ -4603,10 +4607,10 @@ CREATE TABLE `sys_data_source_config`
 -- Records of sys_data_source_config
 -- ----------------------------
 INSERT INTO `sys_data_source_config`
-VALUES (1, '000000', 'demo',
+VALUES (1, '000000', 'demo', 'demo', 'MYSQL',
         'jdbc:mysql://localhost:3306/ai?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=true&serverTimezone=GMT%2B8&autoReconnect=true&rewriteBatchedStatements=true',
         'root', 'root', 'com.mysql.cj.jdbc.Driver', 1, 1, 20, 60000, 30000, 60000, 'SELECT 1', '1', '0', '0', '1',
-        60000, 300000, 900000, NULL, '默认 ai 库连接配置', NULL, NULL, NULL, NULL, NULL);
+        60000, 300000, 900000, NULL, '0', '默认 ai 库连接配置', NULL, NULL, NULL, NULL, NULL);
 
 -- ----------------------------
 -- Table structure for sys_dept

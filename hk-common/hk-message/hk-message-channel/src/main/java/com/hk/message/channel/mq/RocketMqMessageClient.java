@@ -8,6 +8,9 @@ import jakarta.annotation.PreDestroy;
 import org.apache.rocketmq.client.producer.DefaultMQProducer;
 import org.apache.rocketmq.client.producer.SendResult;
 import org.apache.rocketmq.common.message.Message;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.stereotype.Component;
 
 /**
  * RocketMQ 消息客户端。
@@ -15,6 +18,13 @@ import org.apache.rocketmq.common.message.Message;
  * @author hk
  * @date 2026-07-24 14:00:00
  */
+@Component
+@ConditionalOnMissingBean(MessageMqClient.class)
+@ConditionalOnProperty(
+        prefix = "hk.message.third-party.rocket-mq",
+        name = "enabled",
+        havingValue = "true"
+)
 public class RocketMqMessageClient implements MessageMqClient {
     /**
      * RocketMQ 生产者。
@@ -38,16 +48,27 @@ public class RocketMqMessageClient implements MessageMqClient {
      * @param objectMapper JSON 序列化器
      */
     public RocketMqMessageClient(
-            ThirdPartyMessageProperties.RocketMq properties,
+            ThirdPartyMessageProperties properties,
             ObjectMapper objectMapper) throws Exception {
-        if (properties.getNameServer() == null || properties.getNameServer().isBlank()) {
+        ThirdPartyMessageProperties.RocketMq rocketMqProperties = properties.getRocketMq();
+        if (rocketMqProperties.getNameServer() == null || rocketMqProperties.getNameServer().isBlank()) {
             throw new IllegalArgumentException("RocketMQ NameServer 不能为空");
         }
         this.objectMapper = objectMapper;
-        this.sendTimeoutMillis = properties.getSendTimeoutMillis();
-        this.producer = new DefaultMQProducer(properties.getProducerGroup());
-        this.producer.setNamesrvAddr(properties.getNameServer());
+        this.sendTimeoutMillis = rocketMqProperties.getSendTimeoutMillis();
+        this.producer = new DefaultMQProducer(rocketMqProperties.getProducerGroup());
+        this.producer.setNamesrvAddr(rocketMqProperties.getNameServer());
         this.producer.start();
+    }
+
+    /**
+     * 获取 RocketMQ 发送类型。
+     *
+     * @return RocketMQ 发送类型
+     */
+    @Override
+    public String getSendType() {
+        return "rocketMq";
     }
 
     /**
@@ -57,7 +78,8 @@ public class RocketMqMessageClient implements MessageMqClient {
      * @param envelope 消息信封
      */
     @Override
-    public void send(String topic, MessageEnvelope envelope) {
+    public void send(MessageEnvelope envelope) {
+        String topic = envelope.getTopic();
         if (topic == null || topic.isBlank()) {
             throw new ThirdPartyMessageException("RocketMQ 消息主题不能为空");
         }

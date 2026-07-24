@@ -60,6 +60,11 @@ public @interface MessageSend {
     MessageChannelType[] channels() default {MessageChannelType.MQ};
 
     /**
+     * 具体消息发送类型。
+     */
+    String sendType() default "";
+
+    /**
      * 多通道发送模式。
      */
     MessageSendMode mode() default MessageSendMode.FALLBACK;

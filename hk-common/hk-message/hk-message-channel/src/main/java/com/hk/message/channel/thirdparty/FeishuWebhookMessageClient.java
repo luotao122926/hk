@@ -1,8 +1,11 @@
 package com.hk.message.channel.thirdparty;
 
-import com.hk.message.core.enums.MessageChannelType;
 import com.hk.message.core.model.MessageEnvelope;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.MediaType;
+import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
 import javax.crypto.Mac;
@@ -18,6 +21,14 @@ import java.util.Map;
  * @author hk
  * @date 2026-07-24 14:00:00
  */
+@Component
+@ConditionalOnClass(RestClient.class)
+@ConditionalOnMissingBean(FeishuWebhookMessageClient.class)
+@ConditionalOnProperty(
+        prefix = "hk.message.third-party.feishu",
+        name = "enabled",
+        havingValue = "true"
+)
 public class FeishuWebhookMessageClient implements ThirdPartyMessageClient {
     /**
      * HTTP 客户端。
@@ -36,20 +47,19 @@ public class FeishuWebhookMessageClient implements ThirdPartyMessageClient {
      * @param properties 飞书配置
      */
     public FeishuWebhookMessageClient(
-            RestClient restClient,
-            ThirdPartyMessageProperties.Feishu properties) {
-        this.restClient = restClient;
-        this.properties = properties;
+            ThirdPartyMessageProperties properties) {
+        this.restClient = RestClient.create();
+        this.properties = properties.getFeishu();
     }
 
     /**
-     * 获取飞书通道类型。
+     * 获取飞书发送类型。
      *
-     * @return 飞书通道类型
+     * @return 飞书发送类型
      */
     @Override
-    public MessageChannelType getType() {
-        return MessageChannelType.FEISHU;
+    public String getSendType() {
+        return "feishu";
     }
 
     /**

@@ -34,7 +34,7 @@ public class ThirdPartyMessageChannel extends AbstractRetryingMessageChannel {
      */
     @Override
     public MessageChannelType getType() {
-        return client.getType();
+        return MessageChannelType.THIRD_PARTY;
     }
 
     /**

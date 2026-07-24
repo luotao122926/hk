@@ -1,8 +1,11 @@
 package com.hk.message.channel.thirdparty;
 
-import com.hk.message.core.enums.MessageChannelType;
 import com.hk.message.core.model.MessageEnvelope;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.MediaType;
+import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
 import javax.crypto.Mac;
@@ -20,6 +23,14 @@ import java.util.Map;
  * @author hk
  * @date 2026-07-24 14:00:00
  */
+@Component
+@ConditionalOnClass(RestClient.class)
+@ConditionalOnMissingBean(DingTalkWebhookMessageClient.class)
+@ConditionalOnProperty(
+        prefix = "hk.message.third-party.ding-talk",
+        name = "enabled",
+        havingValue = "true"
+)
 public class DingTalkWebhookMessageClient implements ThirdPartyMessageClient {
     /**
      * HTTP 客户端。
@@ -38,20 +49,19 @@ public class DingTalkWebhookMessageClient implements ThirdPartyMessageClient {
      * @param properties 钉钉配置
      */
     public DingTalkWebhookMessageClient(
-            RestClient restClient,
-            ThirdPartyMessageProperties.DingTalk properties) {
-        this.restClient = restClient;
-        this.properties = properties;
+            ThirdPartyMessageProperties properties) {
+        this.restClient = RestClient.create();
+        this.properties = properties.getDingTalk();
     }
 
     /**
-     * 获取钉钉通道类型。
+     * 获取钉钉发送类型。
      *
-     * @return 钉钉通道类型
+     * @return 钉钉发送类型
      */
     @Override
-    public MessageChannelType getType() {
-        return MessageChannelType.DINGTALK;
+    public String getSendType() {
+        return "dingTalk";
     }
 
     /**

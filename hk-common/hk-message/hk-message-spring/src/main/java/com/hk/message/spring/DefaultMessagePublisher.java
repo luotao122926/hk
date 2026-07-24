@@ -94,6 +94,7 @@ public class DefaultMessagePublisher implements MessagePublisher {
                     .title(title)
                     .receivers(command.getReceivers())
                     .channel(channelType)
+                    .sendType(command.getSendType())
                     .traceId(null)
                     .build();
             if (outboxGateway != null) {
