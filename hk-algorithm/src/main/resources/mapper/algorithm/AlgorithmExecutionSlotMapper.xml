@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hk.algorithm.mapper.AlgorithmExecutionSlotMapper">
+    <insert id="ensureSlot">
+        insert ignore into algorithm_execution_slot(slot_no, slot_status, update_time)
+        values (#{slotNo}, 'FREE', now())
+    </insert>
+
+    <select id="selectFreeForUpdate" resultType="com.hk.algorithm.domain.AlgorithmExecutionSlot">
+        select *
+        from algorithm_execution_slot
+        where slot_status = 'FREE'
+        order by slot_no
+        limit 1
+        for update skip locked
+    </select>
+
+    <update id="occupy">
+        update algorithm_execution_slot
+        set slot_status = 'OCCUPIED',
+            execution_id = #{executionId},
+            claim_token = #{claimToken},
+            worker_id = #{workerId},
+            lease_expire_time = #{leaseExpireTime},
+            update_time = now()
+        where slot_id = #{slotId}
+          and slot_status = 'FREE'
+    </update>
+
+    <update id="release">
+        update algorithm_execution_slot
+        set slot_status = 'FREE',
+            execution_id = null,
+            claim_token = null,
+            worker_id = null,
+            lease_expire_time = null,
+            update_time = now()
+        where execution_id = #{executionId}
+          and claim_token = #{claimToken}
+    </update>
+
+    <update id="renew">
+        update algorithm_execution_slot
+        set lease_expire_time = #{leaseExpireTime},
+            update_time = now()
+        where execution_id = #{executionId}
+          and claim_token = #{claimToken}
+          and slot_status = 'OCCUPIED'
+    </update>
+</mapper>

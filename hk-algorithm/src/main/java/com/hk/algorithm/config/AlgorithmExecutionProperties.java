@@ -1,0 +1,151 @@
+package com.hk.algorithm.config;
+
+import com.hk.algorithm.domain.enums.AlgorithmCompletionMode;
+import com.hk.algorithm.domain.enums.AlgorithmDispatchMode;
+import com.hk.algorithm.domain.enums.AlgorithmFileReadMode;
+import com.hk.algorithm.domain.enums.AlgorithmMessagePromptType;
+import com.hk.common.core.exception.ServiceException;
+import lombok.Getter;
+import lombok.Setter;
+import org.springframework.boot.context.properties.ConfigurationProperties;
+
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * 算法执行配置属性。
+ *
+ * @author hk
+ * @date 2026-07-27 17:30:00
+ */
+@ConfigurationProperties(prefix = "hk.algorithm")
+@Getter
+@Setter
+public class AlgorithmExecutionProperties {
+    /**
+     * 算法临时工作根目录。
+     */
+    private Path workRoot = Path.of("algorithm-work");
+    /**
+     * 算法脚本受控根目录。
+     */
+    private Path scriptRoot = Path.of("algorithm-scripts");
+    /**
+     * 默认调度方式。
+     */
+    private AlgorithmDispatchMode dispatchMode = AlgorithmDispatchMode.DIRECT;
+    /**
+     * 默认完成事件发送方式。
+     */
+    private List<AlgorithmCompletionMode> completionModes = new ArrayList<>(List.of(AlgorithmCompletionMode.LOCAL_EVENT));
+    /**
+     * 默认文件存储策略类型。
+     */
+    private String storageType = "local";
+    /**
+     * 默认文件读取方式。
+     */
+    private AlgorithmFileReadMode readMode = AlgorithmFileReadMode.STREAM;
+    /**
+     * 默认是否在业务结果解析完成后写入系统提示消息。
+     */
+    private boolean notifyEnabled;
+    /**
+     * 默认系统消息提示类型。
+     */
+    private AlgorithmMessagePromptType messagePromptType = AlgorithmMessagePromptType.AUTO;
+    /**
+     * 集群可同时运行的算法进程数量。
+     */
+    private int maxConcurrent = 2;
+    /**
+     * 算法进程启动线程数量。
+     */
+    private int launcherThreads = 4;
+    /**
+     * 执行领取租约秒数。
+     */
+    private long leaseSeconds = 60L;
+    /**
+     * 状态文件监控间隔毫秒数。
+     */
+    private long monitorIntervalMillis = 3000L;
+    /**
+     * 定时调度扫描间隔毫秒数。
+     */
+    private long pollingIntervalMillis = 30000L;
+    /**
+     * 进程退出后等待终态状态文件的宽限秒数。
+     */
+    private long processExitGraceSeconds = 10L;
+    /**
+     * 单次轮询处理的串行分组数量。
+     */
+    private int pollingBatchSize = 100;
+    /**
+     * 算法定义映射。
+     */
+    private Map<String, Definition> definitions = new HashMap<>();
+
+    /**
+     * 获取指定编码的算法定义。
+     *
+     * @param algorithmCode 算法编码
+     * @return 算法定义
+     * @throws ServiceException 算法定义不存在时抛出
+     */
+    public Definition getRequiredDefinition(String algorithmCode) {
+        Definition definition = definitions.get(algorithmCode);
+        if (definition == null) {
+            throw new ServiceException("未配置算法定义: " + algorithmCode);
+        }
+        return definition;
+    }
+
+    /**
+     * 单个算法的运行协议定义。
+     *
+     * @author hk
+     * @date 2026-07-27 17:30:00
+     */
+    @Getter
+    @Setter
+    public static class Definition {
+        /**
+         * Windows 系统命令模板。
+         */
+        private List<String> windowsCommand = new ArrayList<>();
+        /**
+         * Linux 系统命令模板。
+         */
+        private List<String> linuxCommand = new ArrayList<>();
+        /**
+         * 输出文件名称。
+         */
+        private String outputFileName = "output.json";
+        /**
+         * 状态文件名称。
+         */
+        private String statusFileName = "status.json";
+        /**
+         * 运行日志文件名称。
+         */
+        private String logFileName = "run.log";
+        /**
+         * 单次运行最大持续秒数。
+         */
+        private long timeoutSeconds = 3600L;
+        /**
+         * 算法终态状态编码列表。
+         */
+        private List<String> terminalStatusCodes = new ArrayList<>(List.of("SUCCESS", "FAILED", "CANCELLED"));
+        /**
+         * 算法成功状态编码列表。
+         */
+        private List<String> successStatusCodes = new ArrayList<>(List.of("SUCCESS"));
+
+    }
+}

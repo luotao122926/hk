@@ -18,6 +18,7 @@
         <module>hk-common-sensitive</module>
         <module>hk-common-datascope</module>
         <module>hk-common-datasource</module>
+        <module>hk-file</module>
         <module>hk-message</module>
     </modules>
 

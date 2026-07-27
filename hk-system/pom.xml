@@ -41,6 +41,12 @@
             <artifactId>hk-message-channel</artifactId>
         </dependency>
 
+        <!-- 公共文件能力组件 -->
+        <dependency>
+            <groupId>com.hk</groupId>
+            <artifactId>hk-file</artifactId>
+        </dependency>
+
         <!-- SpringCloud Alibaba Nacos -->
         <dependency>
             <groupId>com.alibaba.cloud</groupId>

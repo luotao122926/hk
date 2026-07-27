@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hk.algorithm.mapper.AlgorithmExecutionLogMapper">
+    <select id="selectEligibleForUpdate" resultType="com.hk.algorithm.domain.AlgorithmExecutionLog">
+        select current.*
+        from algorithm_execution_log current
+        where current.lane_key = #{laneKey}
+          and current.execution_status = 'QUEUED'
+          and not exists (
+              select 1
+              from algorithm_execution_log previous
+              where previous.lane_key = current.lane_key
+                and previous.queue_seq &lt; current.queue_seq
+                and previous.execution_status != 'COMPLETED'
+          )
+        order by current.queue_seq
+        limit 1
+        for update skip locked
+    </select>
+
+    <update id="claim">
+        update algorithm_execution_log
+        set execution_status = 'CLAIMED',
+            claim_token = #{claimToken},
+            worker_id = #{workerId},
+            slot_id = #{slotId},
+            lease_expire_time = #{leaseExpireTime},
+            heartbeat_time = now(),
+            version = version + 1,
+            update_time = now()
+        where execution_id = #{executionId}
+          and execution_status = 'QUEUED'
+    </update>
+
+    <select id="selectQueuedLaneKeys" resultType="java.lang.String">
+        select distinct lane_key
+        from algorithm_execution_log
+        where execution_status = 'QUEUED'
+        order by lane_key
+        limit #{limit}
+    </select>
+
+    <select id="selectMonitoredExecutions" resultType="com.hk.algorithm.domain.AlgorithmExecutionLog">
+        select *
+        from algorithm_execution_log
+        where worker_id = #{workerId}
+          and execution_status in ('PROCESS_STARTED', 'RUNNING')
+        order by execution_id
+    </select>
+
+    <select id="selectExpiredExecutions" resultType="com.hk.algorithm.domain.AlgorithmExecutionLog">
+        select *
+        from algorithm_execution_log
+        where execution_status in ('CLAIMED', 'PROCESS_STARTED', 'RUNNING')
+          and lease_expire_time &lt; now()
+        order by lease_expire_time
+        limit #{limit}
+    </select>
+
+    <update id="beginFinalizing">
+        update algorithm_execution_log
+        set execution_status = 'FINALIZING',
+            update_time = now(),
+            version = version + 1
+        where execution_id = #{executionId}
+          and claim_token = #{claimToken}
+          and execution_status in ('CLAIMED', 'PROCESS_STARTED', 'RUNNING')
+    </update>
+
+    <update id="beginFinalizingExpired">
+        update algorithm_execution_log
+        set execution_status = 'FINALIZING',
+            update_time = now(),
+            version = version + 1
+        where execution_id = #{executionId}
+          and claim_token = #{claimToken}
+          and execution_status in ('CLAIMED', 'PROCESS_STARTED', 'RUNNING')
+          and lease_expire_time &lt; now()
+    </update>
+</mapper>

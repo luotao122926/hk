@@ -1,6 +1,6 @@
 package com.hk.system.config;
 
-import com.hk.system.domain.vo.DynamicDataSourceRefreshResult;
+import com.hk.common.datasource.domain.DynamicDataSourceRefreshResult;
 import com.hk.system.service.ISysDataSourceConfigService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;

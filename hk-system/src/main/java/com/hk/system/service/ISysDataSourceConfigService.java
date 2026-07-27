@@ -1,8 +1,8 @@
 package com.hk.system.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.hk.common.datasource.domain.DynamicDataSourceRefreshResult;
 import com.hk.system.domain.SysDataSourceConfig;
-import com.hk.system.domain.vo.DynamicDataSourceRefreshResult;
 
 import java.util.List;
 

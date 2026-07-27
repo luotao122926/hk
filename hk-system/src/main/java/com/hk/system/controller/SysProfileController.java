@@ -1,20 +1,20 @@
 package com.hk.system.controller;
 
-import com.hk.common.core.domain.R;
 import com.hk.common.core.utils.DateUtils;
 import com.hk.common.core.utils.StringUtils;
 import com.hk.common.core.utils.file.FileTypeUtils;
 import com.hk.common.core.utils.file.MimeTypeUtils;
 import com.hk.common.core.web.controller.BaseController;
 import com.hk.common.core.web.domain.AjaxResult;
+import com.hk.common.file.core.FileService;
+import com.hk.common.file.domain.FileInfo;
+import com.hk.common.file.enums.FileStorageEnum;
 import com.hk.common.log.annotation.Log;
 import com.hk.common.log.enums.BusinessType;
 import com.hk.common.security.service.TokenService;
 import com.hk.common.security.utils.SecurityUtils;
-import com.hk.system.api.RemoteFileService;
 import com.hk.system.api.convert.SysUserConvert;
 import com.hk.system.api.domain.SysUser;
-import com.hk.system.api.domain.vo.SysFileVO;
 import com.hk.system.api.model.LoginUser;
 import com.hk.system.service.ISysUserService;
 import jakarta.annotation.Resource;
@@ -42,7 +42,7 @@ public class SysProfileController extends BaseController {
     private TokenService tokenService;
 
     @Resource
-    private RemoteFileService remoteFileService;
+    private FileService fileService;
 
     /**
      * 个人信息
@@ -126,15 +126,15 @@ public class SysProfileController extends BaseController {
             if (!StringUtils.equalsAnyIgnoreCase(extension, MimeTypeUtils.IMAGE_EXTENSION)) {
                 return error("文件格式不正确，请上传" + Arrays.toString(MimeTypeUtils.IMAGE_EXTENSION) + "格式");
             }
-            R<SysFileVO> fileResult = remoteFileService.upload(file);
-            if (StringUtils.isNull(fileResult) || StringUtils.isNull(fileResult.getData())) {
+            FileInfo fileInfo = fileService.upload(file, FileStorageEnum.AVATAR);
+            if (StringUtils.isNull(fileInfo)) {
                 return error("文件服务异常，请联系管理员");
             }
-            String url = fileResult.getData().getUrl();
+            String url = fileInfo.getUrl();
             if (userService.updateUserAvatar(loginUser.getUserid(), url)) {
                 String oldAvatarUrl = loginUser.getSysUser().getAvatar();
                 if (StringUtils.isNotEmpty(oldAvatarUrl)) {
-                    remoteFileService.delete(oldAvatarUrl);
+                    fileService.delete(oldAvatarUrl);
                 }
                 AjaxResult ajax = AjaxResult.success();
                 ajax.put("imgUrl", url);

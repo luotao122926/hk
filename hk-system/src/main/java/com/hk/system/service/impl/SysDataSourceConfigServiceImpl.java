@@ -3,11 +3,11 @@ package com.hk.system.service.impl;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.hk.common.core.constant.UserConstants;
 import com.hk.common.core.exception.ServiceException;
+import com.hk.common.datasource.domain.DynamicDataSourceRefreshResult;
+import com.hk.common.datasource.enums.DataSourceDatabaseType;
+import com.hk.common.datasource.service.DynamicDataSourceManager;
 import com.hk.system.domain.SysDataSourceConfig;
-import com.hk.system.domain.enums.DataSourceDatabaseType;
-import com.hk.system.domain.vo.DynamicDataSourceRefreshResult;
 import com.hk.system.mapper.SysDataSourceConfigMapper;
-import com.hk.system.service.DynamicDataSourceManager;
 import com.hk.system.service.ISysDataSourceConfigService;
 import org.springframework.stereotype.Service;
 

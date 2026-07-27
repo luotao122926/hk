@@ -17,6 +17,12 @@
 
     <dependencies>
 
+        <!-- Hk Common Core -->
+        <dependency>
+            <groupId>com.hk</groupId>
+            <artifactId>hk-common-core</artifactId>
+        </dependency>
+
         <!-- Druid -->
         <dependency>
             <groupId>com.alibaba</groupId>
@@ -35,6 +41,12 @@
                     <groupId>org.mybatis</groupId>
                 </exclusion>
             </exclusions>
+        </dependency>
+
+        <!-- Lombok -->
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
         </dependency>
 
     </dependencies>
