@@ -6,7 +6,6 @@ import com.hk.algorithm.config.AlgorithmExecutionProperties;
 import com.hk.algorithm.domain.AlgorithmExecutionLog;
 import com.hk.algorithm.domain.enums.AlgorithmExecutionStatus;
 import com.hk.algorithm.mapper.AlgorithmExecutionLogMapper;
-import com.hk.algorithm.mapper.AlgorithmExecutionSlotMapper;
 import com.hk.common.core.exception.ServiceException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -31,23 +30,15 @@ public class AlgorithmExecutionStateService {
      */
     private final AlgorithmExecutionProperties properties;
     /**
-     * 算法执行容量槽数据访问接口。
-     */
-    private final AlgorithmExecutionSlotMapper slotMapper;
-
-    /**
      * 创建算法执行状态迁移服务。
      *
      * @param executionMapper 算法执行日志数据访问接口
      * @param properties 算法执行配置
-     * @param slotMapper 算法执行容量槽数据访问接口
      */
     public AlgorithmExecutionStateService(AlgorithmExecutionLogMapper executionMapper,
-                                          AlgorithmExecutionProperties properties,
-                                          AlgorithmExecutionSlotMapper slotMapper) {
+                                          AlgorithmExecutionProperties properties) {
         this.executionMapper = executionMapper;
         this.properties = properties;
-        this.slotMapper = slotMapper;
     }
 
     /**
@@ -164,7 +155,7 @@ public class AlgorithmExecutionStateService {
                               String workerId,
                               Integer progress) {
         LocalDateTime now = LocalDateTime.now();
-        boolean updated = executionMapper.update(null, new LambdaUpdateWrapper<AlgorithmExecutionLog>()
+        executionMapper.update(null, new LambdaUpdateWrapper<AlgorithmExecutionLog>()
                 .eq(AlgorithmExecutionLog::getExecutionId, executionId)
                 .eq(AlgorithmExecutionLog::getWorkerId, workerId)
                 .eq(AlgorithmExecutionLog::getExecutionStatus, AlgorithmExecutionStatus.RUNNING.name())
@@ -172,14 +163,11 @@ public class AlgorithmExecutionStateService {
                 .set(AlgorithmExecutionLog::getHeartbeatTime, now)
                 .set(AlgorithmExecutionLog::getLeaseExpireTime, now.plusSeconds(properties.getLeaseSeconds()))
                 .setSql("version = version + 1")
-                .setSql("update_time = now()")) > 0;
-        if (updated) {
-            slotMapper.renew(executionId, workerId, now.plusSeconds(properties.getLeaseSeconds()));
-        }
+                .setSql("update_time = now()"));
     }
 
     /**
-     * 刷新运行任务和容量槽的租约，不改变算法状态文件序号。
+     * 刷新运行任务的数据库租约，不改变算法状态文件内容。
      *
      * @param executionId 执行日志主键
      * @param workerId 执行节点标识
@@ -187,16 +175,13 @@ public class AlgorithmExecutionStateService {
     @Transactional(rollbackFor = Exception.class)
     public void heartbeat(Long executionId, String workerId) {
         LocalDateTime leaseExpireTime = LocalDateTime.now().plusSeconds(properties.getLeaseSeconds());
-        boolean updated = executionMapper.update(null, new LambdaUpdateWrapper<AlgorithmExecutionLog>()
+        executionMapper.update(null, new LambdaUpdateWrapper<AlgorithmExecutionLog>()
                 .eq(AlgorithmExecutionLog::getExecutionId, executionId)
                 .eq(AlgorithmExecutionLog::getWorkerId, workerId)
                 .eq(AlgorithmExecutionLog::getExecutionStatus, AlgorithmExecutionStatus.RUNNING.name())
                 .set(AlgorithmExecutionLog::getHeartbeatTime, LocalDateTime.now())
                 .set(AlgorithmExecutionLog::getLeaseExpireTime, leaseExpireTime)
-                .setSql("update_time = now()")) > 0;
-        if (updated) {
-            slotMapper.renew(executionId, workerId, leaseExpireTime);
-        }
+                .setSql("update_time = now()"));
     }
 
     /**

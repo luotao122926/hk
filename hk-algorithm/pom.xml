@@ -24,6 +24,11 @@
 
         <dependency>
             <groupId>com.hk</groupId>
+            <artifactId>hk-common-redis</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.hk</groupId>
             <artifactId>hk-api-system</artifactId>
         </dependency>
 

@@ -3,7 +3,7 @@ package com.hk.algorithm.component;
 import com.hk.algorithm.domain.model.AlgorithmMessageContext;
 
 /**
- * 单个业务类型的算法消息发送、消费和唤醒能力。
+ * 单个业务类型的算法消息发送和消费能力。
  *
  * @author hk
  * @date 2026-07-29 11:30:00
@@ -25,10 +25,4 @@ public interface AlgorithmMessageHandler extends AlgorithmBusinessComponent {
      */
     void consume(AlgorithmMessageContext context) throws Exception;
 
-    /**
-     * 唤醒当前业务类型中下一条可以执行的等待任务。
-     *
-     * @param context 算法消息上下文
-     */
-    void wakeup(AlgorithmMessageContext context);
 }

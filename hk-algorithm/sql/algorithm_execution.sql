@@ -7,7 +7,6 @@ create table if not exists algorithm_execution_log (
     progress int null comment '执行进度',
     worker_id varchar(128) null comment '执行节点标识',
     pid bigint null comment '算法进程标识',
-    slot_id bigint null comment '容量槽主键',
     lease_expire_time datetime null comment '执行租约到期时间',
     heartbeat_time datetime null comment '最近监控心跳时间',
     start_time datetime null comment '进程启动时间',
@@ -25,17 +24,3 @@ create table if not exists algorithm_execution_log (
     key idx_algorithm_execution_worker_status (worker_id, execution_status),
     key idx_algorithm_execution_lease (execution_status, lease_expire_time)
 ) engine=innodb default charset=utf8mb4 comment='算法执行日志';
-
-create table if not exists algorithm_execution_slot (
-    slot_id bigint not null auto_increment comment '容量槽主键',
-    slot_no int not null comment '容量槽顺序编号',
-    slot_status varchar(16) not null comment '容量槽状态',
-    execution_id bigint null comment '占用槽的执行日志主键',
-    worker_id varchar(128) null comment '占用槽的执行节点',
-    lease_expire_time datetime null comment '容量槽租约到期时间',
-    update_time datetime null comment '更新时间',
-    primary key (slot_id),
-    unique key uk_algorithm_slot_no (slot_no),
-    key idx_algorithm_slot_status (slot_status, slot_no),
-    key idx_algorithm_slot_execution (execution_id, worker_id)
-) engine=innodb default charset=utf8mb4 comment='算法执行分布式容量槽';

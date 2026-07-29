@@ -1,6 +1,6 @@
 package com.hk.algorithm.component;
 
-import com.hk.algorithm.domain.model.ClaimedAlgorithmExecution;
+import com.hk.algorithm.domain.AlgorithmExecutionLog;
 
 /**
  * 单个业务类型的算法进程启动和终止能力。
@@ -13,14 +13,8 @@ public interface AlgorithmProcessHandler extends AlgorithmBusinessComponent {
     /**
      * 启动已经完成数据库领取的算法任务。
      *
-     * @param claimedExecution 已领取算法执行任务
+     * @param execution 已领取算法执行日志
+     * @throws Exception 算法进程启动失败时抛出
      */
-    void start(ClaimedAlgorithmExecution claimedExecution);
-
-    /**
-     * 尝试终止当前节点持有的算法进程。
-     *
-     * @param executionId 执行日志主键
-     */
-    void terminate(Long executionId);
+    void start(AlgorithmExecutionLog execution) throws Exception;
 }

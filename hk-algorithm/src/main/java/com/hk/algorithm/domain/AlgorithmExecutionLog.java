@@ -49,10 +49,6 @@ public class AlgorithmExecutionLog extends BaseEntity {
      */
     private Long pid;
     /**
-     * 当前占用的分布式容量槽主键。
-     */
-    private Long slotId;
-    /**
      * 执行租约到期时间。
      */
     private LocalDateTime leaseExpireTime;

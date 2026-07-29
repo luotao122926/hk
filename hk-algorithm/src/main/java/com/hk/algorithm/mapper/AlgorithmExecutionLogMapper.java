@@ -17,34 +17,23 @@ import java.util.List;
 @Mapper
 public interface AlgorithmExecutionLogMapper extends BaseMapper<AlgorithmExecutionLog> {
     /**
-     * 锁定指定业务类型中最早且前序已完成的等待任务。
+     * 锁定全局最早的等待任务。
      *
-     * @param businessType 业务类型
      * @return 可领取的执行日志，不存在时返回空
      */
-    AlgorithmExecutionLog selectEligibleForUpdate(@Param("businessType") String businessType);
+    AlgorithmExecutionLog selectEligibleForUpdate();
 
     /**
      * 将等待任务原子更新为运行状态并绑定执行节点。
      *
      * @param executionId 执行日志主键
      * @param workerId 执行节点标识
-     * @param slotId 容量槽主键
      * @param leaseExpireTime 租约到期时间
      * @return 更新记录数
      */
     int claim(@Param("executionId") Long executionId,
               @Param("workerId") String workerId,
-              @Param("slotId") Long slotId,
               @Param("leaseExpireTime") LocalDateTime leaseExpireTime);
-
-    /**
-     * 查询存在等待任务的业务类型。
-     *
-     * @param limit 最大返回数量
-     * @return 业务类型列表
-     */
-    List<String> selectQueuedBusinessTypes(@Param("limit") int limit);
 
     /**
      * 查询当前节点负责监控的运行任务。

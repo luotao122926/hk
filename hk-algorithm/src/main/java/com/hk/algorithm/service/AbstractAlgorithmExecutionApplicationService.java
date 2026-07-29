@@ -6,7 +6,6 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.hk.algorithm.component.AlgorithmBusinessApplication;
 import com.hk.algorithm.component.AlgorithmMessageHandler;
-import com.hk.algorithm.component.AlgorithmProcessHandler;
 import com.hk.algorithm.config.AlgorithmExecutionProperties;
 import com.hk.algorithm.domain.AlgorithmExecutionLog;
 import com.hk.algorithm.domain.enums.AlgorithmExecutionStatus;
@@ -18,6 +17,7 @@ import com.hk.algorithm.mapper.AlgorithmExecutionLogMapper;
 import com.hk.common.core.exception.ServiceException;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validator;
+import org.springframework.beans.factory.ObjectProvider;
 
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -68,9 +68,9 @@ public abstract class AbstractAlgorithmExecutionApplicationService<P>
     private final AlgorithmMessageHandler messageHandler;
 
     /**
-     * 当前业务进程处理器。
+     * 算法执行统一协调器提供器。
      */
-    private final AlgorithmProcessHandler processHandler;
+    private final ObjectProvider<AlgorithmExecutionCoordinator> executionCoordinatorProvider;
 
     /**
      * 创建算法执行应用服务模板。
@@ -82,7 +82,7 @@ public abstract class AbstractAlgorithmExecutionApplicationService<P>
      * @param executionMapper 算法执行日志数据访问接口
      * @param stateService 算法执行状态服务
      * @param messageHandler 当前业务消息处理器
-     * @param processHandler 当前业务进程处理器
+     * @param executionCoordinatorProvider 算法执行统一协调器提供器
      */
     protected AbstractAlgorithmExecutionApplicationService(JavaType requestType,
                                                            ObjectMapper objectMapper,
@@ -91,7 +91,8 @@ public abstract class AbstractAlgorithmExecutionApplicationService<P>
                                                            AlgorithmExecutionLogMapper executionMapper,
                                                            AlgorithmExecutionStateService stateService,
                                                            AlgorithmMessageHandler messageHandler,
-                                                           AlgorithmProcessHandler processHandler) {
+                                                           ObjectProvider<AlgorithmExecutionCoordinator>
+                                                                   executionCoordinatorProvider) {
         this.requestType = requestType;
         this.objectMapper = objectMapper;
         this.validator = validator;
@@ -99,7 +100,7 @@ public abstract class AbstractAlgorithmExecutionApplicationService<P>
         this.executionMapper = executionMapper;
         this.stateService = stateService;
         this.messageHandler = messageHandler;
-        this.processHandler = processHandler;
+        this.executionCoordinatorProvider = executionCoordinatorProvider;
     }
 
     /**
@@ -149,22 +150,11 @@ public abstract class AbstractAlgorithmExecutionApplicationService<P>
      */
     @Override
     public final boolean terminate(Long executionId) {
-        AlgorithmExecutionLog execution = stateService.getRequired(executionId);
-        AlgorithmExecutionStatus status = AlgorithmExecutionStatus.valueOf(execution.getExecutionStatus());
-        if (stateService.isTerminal(status) || status == AlgorithmExecutionStatus.RESULT_PENDING
-                || status == AlgorithmExecutionStatus.RESULT_PROCESSING
-                || status == AlgorithmExecutionStatus.FINALIZING) {
-            return false;
+        AlgorithmExecutionCoordinator coordinator = executionCoordinatorProvider.getIfAvailable();
+        if (coordinator == null) {
+            throw new ServiceException("算法执行协调器不可用");
         }
-        if (!stateService.requestTermination(executionId)) {
-            return false;
-        }
-        processHandler.terminate(executionId);
-        AlgorithmExecutionLog updated = stateService.getRequired(executionId);
-        if (AlgorithmExecutionStatus.CANCELLED.name().equals(updated.getExecutionStatus())) {
-            messageHandler.wakeup(AlgorithmMessageContext.builder().execution(updated).build());
-        }
-        return true;
+        return coordinator.terminate(executionId);
     }
 
     /**

@@ -5,18 +5,14 @@ import com.hk.algorithm.config.AlgorithmExecutionProperties;
 import com.hk.algorithm.domain.AlgorithmExecutionLog;
 import com.hk.algorithm.domain.enums.AlgorithmBusinessType;
 import com.hk.algorithm.domain.enums.AlgorithmFileScene;
-import com.hk.algorithm.domain.enums.AlgorithmResultCode;
 import com.hk.algorithm.domain.model.AlgorithmFileContext;
 import com.hk.algorithm.domain.model.AlgorithmProcessContext;
 import com.hk.algorithm.domain.model.AlgorithmProcessSpec;
-import com.hk.algorithm.domain.model.ClaimedAlgorithmExecution;
-import com.hk.algorithm.service.AlgorithmExecutionFinalizer;
 import com.hk.algorithm.service.AlgorithmExecutionStateService;
 import com.hk.algorithm.strategy.apstrategy.ApAlgorithmCommandBuilder;
 import com.hk.algorithm.support.AlgorithmExecutionPathResolver;
 import com.hk.algorithm.support.AlgorithmProcessRegistry;
 import com.hk.common.core.exception.ServiceException;
-import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Component;
 
 import java.nio.file.Files;
@@ -65,11 +61,6 @@ public class ApAlgorithmProcessHandler implements AlgorithmProcessHandler {
     private final ApAlgorithmCommandBuilder commandBuilder;
 
     /**
-     * 算法执行收口服务提供器。
-     */
-    private final ObjectProvider<AlgorithmExecutionFinalizer> finalizerProvider;
-
-    /**
      * 创建 AP 业务算法进程处理器。
      *
      * @param properties 算法执行配置
@@ -78,22 +69,19 @@ public class ApAlgorithmProcessHandler implements AlgorithmProcessHandler {
      * @param processRegistry 当前节点进程注册表
      * @param pathResolver 算法执行路径解析器
      * @param commandBuilder AP 算法命令构建器
-     * @param finalizerProvider 算法执行收口服务提供器
      */
     public ApAlgorithmProcessHandler(AlgorithmExecutionProperties properties,
                                      ApAlgorithmFileHandler fileHandler,
                                      AlgorithmExecutionStateService stateService,
                                      AlgorithmProcessRegistry processRegistry,
                                      AlgorithmExecutionPathResolver pathResolver,
-                                     ApAlgorithmCommandBuilder commandBuilder,
-                                     ObjectProvider<AlgorithmExecutionFinalizer> finalizerProvider) {
+                                     ApAlgorithmCommandBuilder commandBuilder) {
         this.properties = properties;
         this.fileHandler = fileHandler;
         this.stateService = stateService;
         this.processRegistry = processRegistry;
         this.pathResolver = pathResolver;
         this.commandBuilder = commandBuilder;
-        this.finalizerProvider = finalizerProvider;
     }
 
     /**
@@ -109,62 +97,44 @@ public class ApAlgorithmProcessHandler implements AlgorithmProcessHandler {
     /**
      * 启动已领取的 AP 算法进程并立即返回。
      *
-     * @param claimedExecution 已领取算法执行任务
+     * @param execution 已领取算法执行日志
+     * @throws Exception 输入下载、命令构建或进程启动失败时抛出
      */
     @Override
-    public void start(ClaimedAlgorithmExecution claimedExecution) {
-        AlgorithmExecutionLog execution = claimedExecution.getExecution();
-        try {
-            fileHandler.download(AlgorithmFileContext.builder()
-                    .execution(execution)
-                    .scene(AlgorithmFileScene.INPUT)
-                    .build());
-            AlgorithmExecutionProperties.Definition definition = definition(execution);
-            Path workDirectory = pathResolver.resolveWorkDirectory(execution.getExecutionId());
-            Path inputDirectory = pathResolver.resolveInputDirectory(execution.getExecutionId());
-            Path outputDirectory = pathResolver.resolveOutputDirectory(execution.getExecutionId());
-            Path statusPath = pathResolver.resolveStatusPath(execution.getExecutionId());
-            Path logPath = pathResolver.resolveLogPath(execution.getExecutionId());
-            Files.createDirectories(outputDirectory);
-            AlgorithmProcessSpec processSpec = commandBuilder.build(AlgorithmProcessContext.builder()
-                    .execution(execution)
-                    .definition(definition)
-                    .workDirectory(workDirectory)
-                    .inputDirectory(inputDirectory)
-                    .outputDirectory(outputDirectory)
-                    .statusPath(statusPath)
-                    .logPath(logPath)
-                    .build());
-            List<String> command = new ArrayList<>(processSpec.getCommand());
-            command.set(0, resolveExecutable(command.get(0)));
-            ProcessBuilder processBuilder = new ProcessBuilder(command);
-            processBuilder.directory(workDirectory.toFile());
-            processBuilder.environment().putAll(processSpec.getEnvironment());
-            processBuilder.redirectErrorStream(true);
-            processBuilder.redirectOutput(logPath.toFile());
-            Process process = processBuilder.start();
-            if (!stateService.markProcessStarted(execution.getExecutionId(), execution.getWorkerId(), process.pid())) {
-                process.destroyForcibly();
-                throw new ServiceException("算法执行状态已变化，拒绝登记新进程");
-            }
-            processRegistry.register(execution.getExecutionId(), process);
-        } catch (Exception exception) {
-            AlgorithmExecutionFinalizer finalizer = finalizerProvider.getIfAvailable();
-            if (finalizer != null) {
-                finalizer.finalizeAbnormal(execution.getExecutionId(),
-                        AlgorithmResultCode.ABNORMAL_END, "算法进程启动失败: " + exception.getMessage());
-            }
+    public void start(AlgorithmExecutionLog execution) throws Exception {
+        fileHandler.download(AlgorithmFileContext.builder()
+                .execution(execution)
+                .scene(AlgorithmFileScene.INPUT)
+                .build());
+        AlgorithmExecutionProperties.Definition definition = definition(execution);
+        Path workDirectory = pathResolver.resolveWorkDirectory(execution.getExecutionId());
+        Path inputDirectory = pathResolver.resolveInputDirectory(execution.getExecutionId());
+        Path outputDirectory = pathResolver.resolveOutputDirectory(execution.getExecutionId());
+        Path statusPath = pathResolver.resolveStatusPath(execution.getExecutionId());
+        Path logPath = pathResolver.resolveLogPath(execution.getExecutionId());
+        Files.createDirectories(outputDirectory);
+        AlgorithmProcessSpec processSpec = commandBuilder.build(AlgorithmProcessContext.builder()
+                .execution(execution)
+                .definition(definition)
+                .workDirectory(workDirectory)
+                .inputDirectory(inputDirectory)
+                .outputDirectory(outputDirectory)
+                .statusPath(statusPath)
+                .logPath(logPath)
+                .build());
+        List<String> command = new ArrayList<>(processSpec.getCommand());
+        command.set(0, resolveExecutable(command.get(0)));
+        ProcessBuilder processBuilder = new ProcessBuilder(command);
+        processBuilder.directory(workDirectory.toFile());
+        processBuilder.environment().putAll(processSpec.getEnvironment());
+        processBuilder.redirectErrorStream(true);
+        processBuilder.redirectOutput(logPath.toFile());
+        Process process = processBuilder.start();
+        if (!stateService.markProcessStarted(execution.getExecutionId(), execution.getWorkerId(), process.pid())) {
+            process.destroyForcibly();
+            throw new ServiceException("算法执行状态已变化，拒绝登记新进程");
         }
-    }
-
-    /**
-     * 终止当前节点持有的 AP 算法进程。
-     *
-     * @param executionId 执行日志主键
-     */
-    @Override
-    public void terminate(Long executionId) {
-        processRegistry.terminate(executionId);
+        processRegistry.register(execution.getExecutionId(), process);
     }
 
     /**

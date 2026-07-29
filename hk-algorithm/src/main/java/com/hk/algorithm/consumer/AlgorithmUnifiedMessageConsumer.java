@@ -9,6 +9,7 @@ import com.hk.algorithm.domain.enums.AlgorithmMessageScene;
 import com.hk.algorithm.domain.model.AlgorithmMessage;
 import com.hk.algorithm.domain.model.AlgorithmMessageContext;
 import com.hk.algorithm.service.AlgorithmExecutionStateService;
+import com.hk.algorithm.service.AlgorithmExecutionCoordinator;
 import com.hk.message.core.annotation.MessageListener;
 import com.hk.message.core.consumer.MessageConsumer;
 import com.hk.message.core.model.MessageConsumeContext;
@@ -47,18 +48,26 @@ public class AlgorithmUnifiedMessageConsumer implements MessageConsumer {
     private final AlgorithmBusinessComponentRegistry componentRegistry;
 
     /**
+     * 算法执行统一协调器。
+     */
+    private final AlgorithmExecutionCoordinator executionCoordinator;
+
+    /**
      * 创建算法生命周期统一消息消费者。
      *
      * @param objectMapper JSON 反序列化器
      * @param stateService 算法执行状态服务
      * @param componentRegistry 算法业务组件注册中心
+     * @param executionCoordinator 算法执行统一协调器
      */
     public AlgorithmUnifiedMessageConsumer(ObjectMapper objectMapper,
                                            AlgorithmExecutionStateService stateService,
-                                           AlgorithmBusinessComponentRegistry componentRegistry) {
+                                           AlgorithmBusinessComponentRegistry componentRegistry,
+                                           AlgorithmExecutionCoordinator executionCoordinator) {
         this.objectMapper = objectMapper;
         this.stateService = stateService;
         this.componentRegistry = componentRegistry;
+        this.executionCoordinator = executionCoordinator;
     }
 
     /**
@@ -88,6 +97,9 @@ public class AlgorithmUnifiedMessageConsumer implements MessageConsumer {
         try {
             componentRegistry.getRequired(execution).messageHandler().consume(
                     AlgorithmMessageContext.builder().execution(execution).message(message).build());
+            if (message.getScene() == AlgorithmMessageScene.SUBMITTED) {
+                executionCoordinator.dispatchAvailable();
+            }
         } catch (Exception exception) {
             recordFailure(message, exception);
             log.error("算法生命周期消息消费失败，executionId={}，scene={}",

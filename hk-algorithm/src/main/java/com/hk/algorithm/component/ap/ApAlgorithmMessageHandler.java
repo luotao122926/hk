@@ -16,7 +16,6 @@ import com.hk.algorithm.domain.model.AlgorithmMessage;
 import com.hk.algorithm.domain.model.AlgorithmMessageContext;
 import com.hk.algorithm.domain.model.AlgorithmNotifyPayload;
 import com.hk.algorithm.domain.model.AlgorithmParseResult;
-import com.hk.algorithm.service.AlgorithmExecutionCoordinator;
 import com.hk.algorithm.service.AlgorithmExecutionStateService;
 import com.hk.common.core.domain.R;
 import com.hk.message.core.enums.MessageChannelType;
@@ -26,14 +25,13 @@ import com.hk.message.core.model.MessageTarget;
 import com.hk.system.api.RemoteMessageService;
 import com.hk.system.api.domain.SysMessageOutboxDTO;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * AP 业务算法消息处理器，统一负责生命周期消息发送、消费、唤醒和系统提示。
+ * AP 业务算法消息处理器，统一负责生命周期消息发送、消费和系统提示。
  *
  * @author hk
  * @date 2026-07-29 16:20:00
@@ -63,11 +61,6 @@ public class ApAlgorithmMessageHandler implements AlgorithmMessageHandler {
     private final AlgorithmExecutionStateService stateService;
 
     /**
-     * 算法调度协调器提供器。
-     */
-    private final ObjectProvider<AlgorithmExecutionCoordinator> coordinatorProvider;
-
-    /**
      * 系统消息远程服务。
      */
     private final RemoteMessageService remoteMessageService;
@@ -84,7 +77,6 @@ public class ApAlgorithmMessageHandler implements AlgorithmMessageHandler {
      * @param properties 算法执行配置
      * @param fileHandler AP 业务文件处理器
      * @param stateService 算法执行状态服务
-     * @param coordinatorProvider 算法调度协调器提供器
      * @param remoteMessageService 系统消息远程服务
      * @param objectMapper JSON 数据转换器
      */
@@ -92,14 +84,12 @@ public class ApAlgorithmMessageHandler implements AlgorithmMessageHandler {
                                      AlgorithmExecutionProperties properties,
                                      ApAlgorithmFileHandler fileHandler,
                                      AlgorithmExecutionStateService stateService,
-                                     ObjectProvider<AlgorithmExecutionCoordinator> coordinatorProvider,
                                      RemoteMessageService remoteMessageService,
                                      ObjectMapper objectMapper) {
         this.messagePublisher = messagePublisher;
         this.properties = properties;
         this.fileHandler = fileHandler;
         this.stateService = stateService;
-        this.coordinatorProvider = coordinatorProvider;
         this.remoteMessageService = remoteMessageService;
         this.objectMapper = objectMapper;
     }
@@ -159,19 +149,6 @@ public class ApAlgorithmMessageHandler implements AlgorithmMessageHandler {
     }
 
     /**
-     * 唤醒同一业务类型中下一条可运行任务。
-     *
-     * @param context 算法消息上下文
-     */
-    @Override
-    public void wakeup(AlgorithmMessageContext context) {
-        AlgorithmExecutionCoordinator coordinator = coordinatorProvider.getIfAvailable();
-        if (coordinator != null) {
-            coordinator.tryDispatch(context.getExecution().getBusinessType());
-        }
-    }
-
-    /**
      * 消费提交消息并生成输入归档后进入等待执行状态。
      *
      * @param context 算法消息上下文
@@ -192,7 +169,6 @@ public class ApAlgorithmMessageHandler implements AlgorithmMessageHandler {
         } finally {
             fileHandler.cleanup(fileContext);
         }
-        wakeup(context);
     }
 
     /**

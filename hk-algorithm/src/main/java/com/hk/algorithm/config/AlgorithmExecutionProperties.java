@@ -53,7 +53,7 @@ public class AlgorithmExecutionProperties {
      */
     private long processExitGraceSeconds = 10L;
     /**
-     * 单次轮询处理的串行分组数量。
+     * 单次扫描允许处理的过期执行数量。
      */
     private int pollingBatchSize = 100;
     /**

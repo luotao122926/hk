@@ -6,17 +6,7 @@
     <select id="selectEligibleForUpdate" resultType="com.hk.algorithm.domain.AlgorithmExecutionLog">
         select current.*
         from algorithm_execution_log current
-        where current.business_type = #{businessType}
-          and current.execution_status = 'QUEUED'
-          and not exists (
-              select 1
-              from algorithm_execution_log previous
-              where previous.business_type = current.business_type
-                and previous.execution_id &lt; current.execution_id
-                and previous.execution_status in (
-                    'CREATED', 'ASSEMBLING', 'QUEUED', 'RUNNING', 'TERMINATING', 'FINALIZING'
-                )
-          )
+        where current.execution_status = 'QUEUED'
         order by current.execution_id
         limit 1
         for update skip locked
@@ -26,7 +16,6 @@
         update algorithm_execution_log
         set execution_status = 'RUNNING',
             worker_id = #{workerId},
-            slot_id = #{slotId},
             lease_expire_time = #{leaseExpireTime},
             heartbeat_time = now(),
             start_time = now(),
@@ -35,14 +24,6 @@
         where execution_id = #{executionId}
           and execution_status = 'QUEUED'
     </update>
-
-    <select id="selectQueuedBusinessTypes" resultType="java.lang.String">
-        select distinct business_type
-        from algorithm_execution_log
-        where execution_status = 'QUEUED'
-        order by business_type
-        limit #{limit}
-    </select>
 
     <select id="selectMonitoredExecutions" resultType="com.hk.algorithm.domain.AlgorithmExecutionLog">
         select *

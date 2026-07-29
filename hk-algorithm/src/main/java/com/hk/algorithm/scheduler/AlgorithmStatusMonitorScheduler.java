@@ -7,7 +7,7 @@ import com.hk.algorithm.domain.enums.AlgorithmExecutionStatus;
 import com.hk.algorithm.domain.enums.AlgorithmResultCode;
 import com.hk.algorithm.domain.model.AlgorithmStatusFile;
 import com.hk.algorithm.mapper.AlgorithmExecutionLogMapper;
-import com.hk.algorithm.service.AlgorithmExecutionFinalizer;
+import com.hk.algorithm.service.AlgorithmExecutionCoordinator;
 import com.hk.algorithm.service.AlgorithmExecutionStateService;
 import com.hk.algorithm.support.AlgorithmProcessRegistry;
 import com.hk.algorithm.support.AlgorithmExecutionPathResolver;
@@ -44,9 +44,9 @@ public class AlgorithmStatusMonitorScheduler {
      */
     private final AlgorithmExecutionStateService stateService;
     /**
-     * 算法执行终态收口服务。
+     * 算法执行统一协调器。
      */
-    private final AlgorithmExecutionFinalizer finalizer;
+    private final AlgorithmExecutionCoordinator executionCoordinator;
     /**
      * 当前节点算法进程注册表。
      */
@@ -70,7 +70,7 @@ public class AlgorithmStatusMonitorScheduler {
      * @param objectMapper JSON 反序列化器
      * @param properties 算法执行配置
      * @param stateService 算法执行状态服务
-     * @param finalizer 算法执行终态收口服务
+     * @param executionCoordinator 算法执行统一协调器
      * @param processRegistry 当前节点算法进程注册表
      * @param workerIdentity 当前执行节点标识提供器
      * @param executionMapper 算法执行日志数据访问接口
@@ -79,7 +79,7 @@ public class AlgorithmStatusMonitorScheduler {
     public AlgorithmStatusMonitorScheduler(ObjectMapper objectMapper,
                                            AlgorithmExecutionProperties properties,
                                            AlgorithmExecutionStateService stateService,
-                                           AlgorithmExecutionFinalizer finalizer,
+                                           AlgorithmExecutionCoordinator executionCoordinator,
                                            AlgorithmProcessRegistry processRegistry,
                                            AlgorithmWorkerIdentity workerIdentity,
                                            AlgorithmExecutionLogMapper executionMapper,
@@ -87,7 +87,7 @@ public class AlgorithmStatusMonitorScheduler {
         this.objectMapper = objectMapper;
         this.properties = properties;
         this.stateService = stateService;
-        this.finalizer = finalizer;
+        this.executionCoordinator = executionCoordinator;
         this.processRegistry = processRegistry;
         this.workerIdentity = workerIdentity;
         this.executionMapper = executionMapper;
@@ -119,7 +119,7 @@ public class AlgorithmStatusMonitorScheduler {
     private void monitor(AlgorithmExecutionLog execution) throws Exception {
         if (AlgorithmExecutionStatus.TERMINATING.name().equals(execution.getExecutionStatus())) {
             processRegistry.terminate(execution.getExecutionId());
-            finalizer.finalizeAbnormal(execution.getExecutionId(),
+            executionCoordinator.completeAbnormal(execution.getExecutionId(),
                     AlgorithmResultCode.CANCELLED, "用户请求终止算法运算");
             return;
         }
@@ -139,7 +139,7 @@ public class AlgorithmStatusMonitorScheduler {
             stateService.observeStatus(
                     execution.getExecutionId(), execution.getWorkerId(), statusFile.getProgress());
             if (definition.getTerminalStatusCodes().contains(statusFile.getStatusCode())) {
-                finalizer.finalizeFromStatus(execution.getExecutionId(), statusFile,
+                executionCoordinator.completeFromStatus(execution.getExecutionId(), statusFile,
                         resolveResultCode(definition, statusFile.getStatusCode()));
                 return;
             }
@@ -147,7 +147,7 @@ public class AlgorithmStatusMonitorScheduler {
         stateService.heartbeat(execution.getExecutionId(), execution.getWorkerId());
         if (isTimedOut(execution)) {
             processRegistry.terminate(execution.getExecutionId());
-            finalizer.finalizeAbnormal(execution.getExecutionId(),
+            executionCoordinator.completeAbnormal(execution.getExecutionId(),
                     AlgorithmResultCode.TIMEOUT, "算法执行超过最大持续时间");
             return;
         }
@@ -155,7 +155,7 @@ public class AlgorithmStatusMonitorScheduler {
             if (!entry.isAlive() && entry.getExitTime() != null
                     && entry.getExitTime().plusSeconds(properties.getProcessExitGraceSeconds())
                     .isBefore(LocalDateTime.now())) {
-                finalizer.finalizeAbnormal(execution.getExecutionId(),
+                executionCoordinator.completeAbnormal(execution.getExecutionId(),
                         AlgorithmResultCode.ABNORMAL_END,
                         "算法进程已退出但未产生有效终态状态文件，exitCode=" + entry.getExitCode());
             }
@@ -213,7 +213,7 @@ public class AlgorithmStatusMonitorScheduler {
     private void recoverExpiredExecutions() {
         List<AlgorithmExecutionLog> expired = executionMapper.selectExpiredExecutions(properties.getPollingBatchSize());
         for (AlgorithmExecutionLog execution : expired) {
-            finalizer.finalizeExpired(execution.getExecutionId(),
+            executionCoordinator.completeExpired(execution.getExecutionId(),
                     "执行节点租约已过期，任务按异常结束收口");
         }
     }

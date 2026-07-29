@@ -6,8 +6,10 @@ import com.hk.algorithm.config.AlgorithmExecutionProperties;
 import com.hk.algorithm.domain.enums.AlgorithmBusinessType;
 import com.hk.algorithm.mapper.AlgorithmExecutionLogMapper;
 import com.hk.algorithm.service.AbstractAlgorithmExecutionApplicationService;
+import com.hk.algorithm.service.AlgorithmExecutionCoordinator;
 import com.hk.algorithm.service.AlgorithmExecutionStateService;
 import jakarta.validation.Validator;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Component;
 
 /**
@@ -29,7 +31,7 @@ public class ApAlgorithmBusinessApplication
      * @param executionMapper 算法执行日志数据访问接口
      * @param stateService 算法执行状态服务
      * @param messageHandler AP 业务消息处理器
-     * @param processHandler AP 业务进程处理器
+     * @param executionCoordinatorProvider 算法执行统一协调器提供器
      */
     public ApAlgorithmBusinessApplication(ObjectMapper objectMapper,
                                           Validator validator,
@@ -37,9 +39,10 @@ public class ApAlgorithmBusinessApplication
                                           AlgorithmExecutionLogMapper executionMapper,
                                           AlgorithmExecutionStateService stateService,
                                           ApAlgorithmMessageHandler messageHandler,
-                                          ApAlgorithmProcessHandler processHandler) {
+                                          ObjectProvider<AlgorithmExecutionCoordinator>
+                                                  executionCoordinatorProvider) {
         super(objectMapper.getTypeFactory().constructType(JsonNode.class), objectMapper, validator,
-                properties, executionMapper, stateService, messageHandler, processHandler);
+                properties, executionMapper, stateService, messageHandler, executionCoordinatorProvider);
     }
 
     /**
