@@ -15,6 +15,11 @@ import java.util.Base64;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+import static com.hk.message.channel.constant.MessageChannelConstants.FEISHU_PROPERTY_PREFIX;
+import static com.hk.message.channel.constant.MessageChannelConstants.FEISHU_SEND_TYPE;
+import static com.hk.message.channel.constant.MessageChannelConstants.PROPERTY_ENABLED;
+import static com.hk.message.channel.constant.MessageChannelConstants.PROPERTY_TRUE;
+
 /**
  * 飞书自定义机器人消息客户端。
  *
@@ -25,9 +30,9 @@ import java.util.Map;
 @ConditionalOnClass(RestClient.class)
 @ConditionalOnMissingBean(FeishuWebhookMessageClient.class)
 @ConditionalOnProperty(
-        prefix = "hk.message.third-party.feishu",
-        name = "enabled",
-        havingValue = "true"
+        prefix = FEISHU_PROPERTY_PREFIX,
+        name = PROPERTY_ENABLED,
+        havingValue = PROPERTY_TRUE
 )
 public class FeishuWebhookMessageClient implements ThirdPartyMessageClient {
     /**
@@ -59,7 +64,7 @@ public class FeishuWebhookMessageClient implements ThirdPartyMessageClient {
      */
     @Override
     public String getSendType() {
-        return "feishu";
+        return FEISHU_SEND_TYPE;
     }
 
     /**

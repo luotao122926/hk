@@ -7,6 +7,10 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import java.util.HashMap;
 import java.util.Map;
 
+import static com.hk.message.channel.constant.MessageChannelConstants.ROCKET_MQ_DEFAULT_PRODUCER_GROUP;
+import static com.hk.message.channel.constant.MessageChannelConstants.THIRD_PARTY_DEFAULT_SEND_TIMEOUT_MILLIS;
+import static com.hk.message.channel.constant.MessageChannelConstants.THIRD_PARTY_PROPERTY_PREFIX;
+
 /**
  * 第三方消息通道配置。
  *
@@ -15,7 +19,7 @@ import java.util.Map;
  */
 @Setter
 @Getter
-@ConfigurationProperties(prefix = "hk.message.third-party")
+@ConfigurationProperties(prefix = THIRD_PARTY_PROPERTY_PREFIX)
 public class ThirdPartyMessageProperties {
 
     /**
@@ -157,11 +161,11 @@ public class ThirdPartyMessageProperties {
         /**
          * 生产者组名称。
          */
-        private String producerGroup = "hk-message-producer";
+        private String producerGroup = ROCKET_MQ_DEFAULT_PRODUCER_GROUP;
 
         /**
          * 发送超时时间，单位毫秒。
          */
-        private long sendTimeoutMillis = 3000L;
+        private long sendTimeoutMillis = THIRD_PARTY_DEFAULT_SEND_TIMEOUT_MILLIS;
     }
 }

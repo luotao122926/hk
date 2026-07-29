@@ -12,6 +12,12 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
+import static com.hk.message.channel.constant.MessageChannelConstants.PROPERTY_ENABLED;
+import static com.hk.message.channel.constant.MessageChannelConstants.PROPERTY_TRUE;
+import static com.hk.message.channel.constant.MessageChannelConstants.ROCKET_MQ_PROPERTY_PREFIX;
+import static com.hk.message.channel.constant.MessageChannelConstants.ROCKET_MQ_SEND_OK;
+import static com.hk.message.channel.constant.MessageChannelConstants.ROCKET_MQ_SEND_TYPE;
+
 /**
  * RocketMQ 消息客户端。
  *
@@ -21,9 +27,9 @@ import org.springframework.stereotype.Component;
 @Component
 @ConditionalOnMissingBean(RocketMqMessageClient.class)
 @ConditionalOnProperty(
-        prefix = "hk.message.third-party.rocket-mq",
-        name = "enabled",
-        havingValue = "true"
+        prefix = ROCKET_MQ_PROPERTY_PREFIX,
+        name = PROPERTY_ENABLED,
+        havingValue = PROPERTY_TRUE
 )
 public class RocketMqMessageClient implements MessageMqClient {
     /**
@@ -68,13 +74,12 @@ public class RocketMqMessageClient implements MessageMqClient {
      */
     @Override
     public String getSendType() {
-        return "rocketMq";
+        return ROCKET_MQ_SEND_TYPE;
     }
 
     /**
      * 发送 RocketMQ 消息。
      *
-     * @param topic 消息主题
      * @param envelope 消息信封
      */
     @Override
@@ -90,7 +95,7 @@ public class RocketMqMessageClient implements MessageMqClient {
             message.setTags(envelope.getBusinessType());
             SendResult result = producer.send(message, sendTimeoutMillis);
             if (result == null || result.getSendStatus() == null
-                    || !result.getSendStatus().name().equals("SEND_OK")) {
+                    || !result.getSendStatus().name().equals(ROCKET_MQ_SEND_OK)) {
                 throw new ThirdPartyMessageException("RocketMQ 消息发送失败");
             }
         } catch (ThirdPartyMessageException exception) {

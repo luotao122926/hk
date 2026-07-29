@@ -16,6 +16,8 @@ import java.lang.reflect.Type;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
+import static com.hk.message.spring.constant.MessageSpringConstants.LISTENER_KEY_SEPARATOR;
+
 /**
  * 消息监听方法注册表和分发器。
  *
@@ -196,7 +198,7 @@ public class MessageListenerRegistry implements BeanPostProcessor, MessageInboun
      * @return 索引键
      */
     private String key(String businessType, String topic, String consumerCode) {
-        return businessType + "|" + topic + "|" + consumerCode;
+        return businessType + LISTENER_KEY_SEPARATOR + topic + LISTENER_KEY_SEPARATOR + consumerCode;
     }
 
     /**

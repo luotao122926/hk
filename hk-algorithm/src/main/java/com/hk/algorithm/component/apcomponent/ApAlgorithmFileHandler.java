@@ -1,4 +1,4 @@
-package com.hk.algorithm.component.defaultcomponent;
+package com.hk.algorithm.component.apcomponent;
 
 import com.hk.algorithm.component.AlgorithmFileHandler;
 import com.hk.algorithm.domain.AlgorithmExecutionLog;
@@ -7,12 +7,12 @@ import com.hk.algorithm.domain.enums.AlgorithmFileScene;
 import com.hk.algorithm.domain.model.AlgorithmAssemblyContext;
 import com.hk.algorithm.domain.model.AlgorithmFileContext;
 import com.hk.algorithm.domain.model.AlgorithmParseResult;
-import com.hk.algorithm.domain.model.DefaultAlgorithmInput;
+import com.hk.algorithm.domain.model.ApAlgorithmInput;
 import com.hk.algorithm.service.AlgorithmZipService;
-import com.hk.algorithm.strategy.defaultstrategy.DefaultAlgorithmBusinessResultHandler;
-import com.hk.algorithm.strategy.defaultstrategy.DefaultAlgorithmDataAssembler;
-import com.hk.algorithm.strategy.defaultstrategy.JsonAlgorithmInputFileGenerator;
-import com.hk.algorithm.strategy.defaultstrategy.JsonAlgorithmOutputParser;
+import com.hk.algorithm.strategy.apstrategy.ApAlgorithmBusinessResultHandler;
+import com.hk.algorithm.strategy.apstrategy.ApAlgorithmDataAssembler;
+import com.hk.algorithm.strategy.apstrategy.JsonAlgorithmInputFileGenerator;
+import com.hk.algorithm.strategy.apstrategy.JsonAlgorithmOutputParser;
 import com.hk.algorithm.support.AlgorithmExecutionPathResolver;
 import com.hk.algorithm.support.PathMultipartFile;
 import com.hk.common.core.exception.ServiceException;
@@ -34,10 +34,10 @@ import java.util.stream.Stream;
  * AP 业务算法文件处理器，封装输入、输出和归档文件的完整生命周期。
  *
  * @author hk
- * @date 2026-07-29 12:10:00
+ * @date 2026-07-29 14:50:00
  */
 @Component
-public class DefaultAlgorithmFileHandler implements AlgorithmFileHandler {
+public class ApAlgorithmFileHandler implements AlgorithmFileHandler {
 
     /**
      * ZIP 文件内容类型。
@@ -62,7 +62,7 @@ public class DefaultAlgorithmFileHandler implements AlgorithmFileHandler {
     /**
      * 算法输入数据组装器。
      */
-    private final DefaultAlgorithmDataAssembler dataAssembler;
+    private final ApAlgorithmDataAssembler dataAssembler;
 
     /**
      * 算法输入文件生成器。
@@ -77,7 +77,7 @@ public class DefaultAlgorithmFileHandler implements AlgorithmFileHandler {
     /**
      * 算法业务结果处理器。
      */
-    private final DefaultAlgorithmBusinessResultHandler resultHandler;
+    private final ApAlgorithmBusinessResultHandler resultHandler;
 
     /**
      * 算法执行路径解析器。
@@ -105,13 +105,13 @@ public class DefaultAlgorithmFileHandler implements AlgorithmFileHandler {
      * @param zipService 算法目录压缩服务
      * @param fileService 文件公共服务
      */
-    public DefaultAlgorithmFileHandler(DefaultAlgorithmDataAssembler dataAssembler,
-                                       JsonAlgorithmInputFileGenerator inputFileGenerator,
-                                       JsonAlgorithmOutputParser outputParser,
-                                       DefaultAlgorithmBusinessResultHandler resultHandler,
-                                       AlgorithmExecutionPathResolver pathResolver,
-                                       AlgorithmZipService zipService,
-                                       FileService fileService) {
+    public ApAlgorithmFileHandler(ApAlgorithmDataAssembler dataAssembler,
+                                  JsonAlgorithmInputFileGenerator inputFileGenerator,
+                                  JsonAlgorithmOutputParser outputParser,
+                                  ApAlgorithmBusinessResultHandler resultHandler,
+                                  AlgorithmExecutionPathResolver pathResolver,
+                                  AlgorithmZipService zipService,
+                                  FileService fileService) {
         this.dataAssembler = dataAssembler;
         this.inputFileGenerator = inputFileGenerator;
         this.outputParser = outputParser;
@@ -143,7 +143,7 @@ public class DefaultAlgorithmFileHandler implements AlgorithmFileHandler {
         if (context.getBusinessData() == null || context.getBusinessData().isNull()) {
             throw new ServiceException("算法业务数据不能为空");
         }
-        DefaultAlgorithmInput input = dataAssembler.assemble(
+        ApAlgorithmInput input = dataAssembler.assemble(
                 new AlgorithmAssemblyContext<>(execution, context.getBusinessData()));
         input.setExecutionId(execution.getExecutionId());
         input.setAlgorithmCode(execution.getAlgorithmCode());

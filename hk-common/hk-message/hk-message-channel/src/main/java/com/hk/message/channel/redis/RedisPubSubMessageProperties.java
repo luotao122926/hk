@@ -1,6 +1,13 @@
 package com.hk.message.channel.redis;
 
+import lombok.Getter;
+import lombok.Setter;
 import org.springframework.boot.context.properties.ConfigurationProperties;
+
+import static com.hk.message.channel.constant.MessageChannelConstants.REDIS_CHANNEL_PATTERN_SUFFIX;
+import static com.hk.message.channel.constant.MessageChannelConstants.REDIS_CHANNEL_PREFIX;
+import static com.hk.message.channel.constant.MessageChannelConstants.REDIS_DEFAULT_TOPIC;
+import static com.hk.message.channel.constant.MessageChannelConstants.REDIS_PROPERTY_PREFIX;
 
 /**
  * Redis 发布订阅消息配置。
@@ -8,54 +15,20 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  * @author hk
  * @date 2026-07-28 17:14:50
  */
-@ConfigurationProperties(prefix = "hk.message.redis")
+@Setter
+@Getter
+@ConfigurationProperties(prefix = REDIS_PROPERTY_PREFIX)
 public class RedisPubSubMessageProperties {
 
     /**
      * 消息频道统一前缀。
      */
-    private String channelPrefix = "hk:message:";
+    private String channelPrefix = REDIS_CHANNEL_PREFIX;
 
     /**
      * 默认消息主题。
      */
-    private String defaultTopic = "default";
-
-    /**
-     * 获取消息频道统一前缀。
-     *
-     * @return 消息频道统一前缀
-     */
-    public String getChannelPrefix() {
-        return channelPrefix;
-    }
-
-    /**
-     * 设置消息频道统一前缀。
-     *
-     * @param channelPrefix 消息频道统一前缀
-     */
-    public void setChannelPrefix(String channelPrefix) {
-        this.channelPrefix = channelPrefix;
-    }
-
-    /**
-     * 获取默认消息主题。
-     *
-     * @return 默认消息主题
-     */
-    public String getDefaultTopic() {
-        return defaultTopic;
-    }
-
-    /**
-     * 设置默认消息主题。
-     *
-     * @param defaultTopic 默认消息主题
-     */
-    public void setDefaultTopic(String defaultTopic) {
-        this.defaultTopic = defaultTopic;
-    }
+    private String defaultTopic = REDIS_DEFAULT_TOPIC;
 
     /**
      * 根据业务主题生成 Redis 发布频道。
@@ -79,7 +52,7 @@ public class RedisPubSubMessageProperties {
      */
     public String resolvePattern() {
         validateChannelPrefix();
-        return channelPrefix + "*";
+        return channelPrefix + REDIS_CHANNEL_PATTERN_SUFFIX;
     }
 
     /**

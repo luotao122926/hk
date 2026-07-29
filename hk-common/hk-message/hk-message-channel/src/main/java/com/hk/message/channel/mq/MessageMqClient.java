@@ -4,6 +4,8 @@ import com.hk.message.channel.MessageChannelSender;
 import com.hk.message.core.enums.MessageChannelType;
 import com.hk.message.core.model.MessageEnvelope;
 
+import static com.hk.message.channel.constant.MessageChannelConstants.DEFAULT_MQ_SEND_TYPE;
+
 /**
  * MQ 客户端扩展接口。
  *
@@ -28,7 +30,7 @@ public interface MessageMqClient extends MessageChannelSender {
      */
     @Override
     default String getSendType() {
-        return "defaultMq";
+        return DEFAULT_MQ_SEND_TYPE;
     }
 
     /**

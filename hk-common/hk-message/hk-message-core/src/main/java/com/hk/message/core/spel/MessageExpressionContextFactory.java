@@ -7,6 +7,8 @@ import org.springframework.expression.EvaluationContext;
 
 import java.lang.reflect.Method;
 
+import static com.hk.message.core.constant.MessageCoreConstants.TRACE_ID;
+
 /**
  * 构建消息 SpEL 执行上下文。
  *
@@ -51,7 +53,7 @@ public class MessageExpressionContextFactory {
         if (messageContext != null) {
             context.setVariable("userId", messageContext.getUserId());
             context.setVariable("tenantId", messageContext.getTenantId());
-            context.setVariable("traceId", messageContext.getTraceId());
+            context.setVariable(TRACE_ID, messageContext.getTraceId());
         }
         return context;
     }

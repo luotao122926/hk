@@ -1,4 +1,4 @@
-package com.hk.algorithm.strategy.defaultstrategy;
+package com.hk.algorithm.strategy.apstrategy;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -9,10 +9,10 @@ import org.springframework.stereotype.Component;
 import java.nio.file.Path;
 
 /**
- * 默认 JSON 算法输出文件解析器。
+ * AP 业务 JSON 算法输出文件解析器。
  *
  * @author hk
- * @date 2026-07-28 15:52:43
+ * @date 2026-07-29 14:50:00
  */
 @Component
 public class JsonAlgorithmOutputParser implements AlgorithmOutputParser<JsonNode> {
@@ -23,7 +23,7 @@ public class JsonAlgorithmOutputParser implements AlgorithmOutputParser<JsonNode
     private final ObjectMapper objectMapper;
 
     /**
-     * 创建默认 JSON 算法输出文件解析器。
+     * 创建 AP 业务 JSON 算法输出文件解析器。
      *
      * @param objectMapper JSON 数据转换器
      */

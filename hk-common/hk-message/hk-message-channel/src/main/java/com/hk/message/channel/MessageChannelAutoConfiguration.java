@@ -2,6 +2,8 @@ package com.hk.message.channel;
 
 import com.hk.message.channel.mail.MailMessageChannel;
 import com.hk.message.channel.mail.MailMessageClient;
+import com.hk.message.channel.local.LocalMessageChannel;
+import com.hk.message.channel.local.LocalMessageProperties;
 import com.hk.message.channel.mq.MessageMqClient;
 import com.hk.message.channel.mq.MqMessageChannel;
 import com.hk.message.channel.redis.RedisMessageChannel;
@@ -13,16 +15,22 @@ import com.hk.message.channel.thirdparty.ThirdPartyMessageChannel;
 import com.hk.message.channel.thirdparty.ThirdPartyMessageClient;
 import com.hk.message.channel.thirdparty.ThirdPartyMessageProperties;
 import com.hk.message.core.channel.MessageChannel;
+import com.hk.message.core.gateway.MessageInboundDispatcher;
 import com.hk.message.core.gateway.MessageOutboxGateway;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
+import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 
 import java.util.List;
+import java.util.concurrent.ThreadPoolExecutor;
+
+import static com.hk.message.channel.constant.MessageChannelConstants.LOCAL_EXECUTOR_THREAD_NAME_PREFIX;
 
 /**
  * 消息一级通道与次级发送器自动配置。
@@ -32,10 +40,12 @@ import java.util.List;
  */
 @AutoConfiguration
 @EnableConfigurationProperties({
+        LocalMessageProperties.class,
         ThirdPartyMessageProperties.class,
         RedisPubSubMessageProperties.class
 })
 @ComponentScan(basePackages = {
+        "com.hk.message.channel.local",
         "com.hk.message.channel.mail",
         "com.hk.message.channel.mq",
         "com.hk.message.channel.redis",
@@ -43,6 +53,43 @@ import java.util.List;
         "com.hk.message.channel.thirdparty"
 })
 public class MessageChannelAutoConfiguration {
+
+    /**
+     * 创建本地消息有界执行器。
+     *
+     * @param properties 本地消息通道配置
+     * @return 本地消息执行器
+     */
+    @Bean("localMessageExecutor")
+    @ConditionalOnMissingBean(name = "localMessageExecutor")
+    public ThreadPoolTaskExecutor localMessageExecutor(LocalMessageProperties properties) {
+        ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
+        int corePoolSize = Math.max(1, properties.getCorePoolSize());
+        executor.setCorePoolSize(corePoolSize);
+        executor.setMaxPoolSize(Math.max(corePoolSize, properties.getMaxPoolSize()));
+        executor.setQueueCapacity(Math.max(1, properties.getQueueCapacity()));
+        executor.setThreadNamePrefix(LOCAL_EXECUTOR_THREAD_NAME_PREFIX);
+        executor.setRejectedExecutionHandler(new ThreadPoolExecutor.CallerRunsPolicy());
+        executor.initialize();
+        return executor;
+    }
+
+    /**
+     * 创建本地消息一级通道。
+     *
+     * @param eventPublisher Spring 应用事件发布器
+     * @param taskExecutor 本地消息执行器
+     * @param outboxGatewayProvider 发件箱状态回写网关提供器
+     * @return 本地消息一级通道
+     */
+    @Bean("localMessageChannel")
+    @ConditionalOnMissingBean(name = "localMessageChannel")
+    public MessageChannel localMessageChannel(
+            ObjectProvider<MessageInboundDispatcher> inboundDispatcherProvider,
+            @Qualifier("localMessageExecutor") ThreadPoolTaskExecutor taskExecutor,
+            ObjectProvider<MessageOutboxGateway> outboxGatewayProvider) {
+        return new LocalMessageChannel(inboundDispatcherProvider, taskExecutor, outboxGatewayProvider.getIfAvailable());
+    }
 
     /**
      * 创建 MQ 一级消息通道。

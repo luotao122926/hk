@@ -1,8 +1,8 @@
-package com.hk.algorithm.strategy.defaultstrategy;
+package com.hk.algorithm.strategy.apstrategy;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.hk.algorithm.domain.AlgorithmExecutionLog;
-import com.hk.algorithm.domain.model.DefaultAlgorithmInput;
+import com.hk.algorithm.domain.model.ApAlgorithmInput;
 import com.hk.algorithm.extension.AlgorithmInputFileGenerator;
 import org.springframework.stereotype.Component;
 
@@ -11,13 +11,13 @@ import java.nio.file.Path;
 import java.util.List;
 
 /**
- * 默认 JSON 算法输入文件生成器。
+ * AP 业务 JSON 算法输入文件生成器。
  *
  * @author hk
- * @date 2026-07-28 15:52:43
+ * @date 2026-07-29 14:50:00
  */
 @Component
-public class JsonAlgorithmInputFileGenerator implements AlgorithmInputFileGenerator<DefaultAlgorithmInput> {
+public class JsonAlgorithmInputFileGenerator implements AlgorithmInputFileGenerator<ApAlgorithmInput> {
 
     /**
      * JSON 数据转换器。
@@ -25,7 +25,7 @@ public class JsonAlgorithmInputFileGenerator implements AlgorithmInputFileGenera
     private final ObjectMapper objectMapper;
 
     /**
-     * 创建默认 JSON 算法输入文件生成器。
+     * 创建 AP 业务 JSON 算法输入文件生成器。
      *
      * @param objectMapper JSON 数据转换器
      */
@@ -34,7 +34,7 @@ public class JsonAlgorithmInputFileGenerator implements AlgorithmInputFileGenera
     }
 
     /**
-     * 将默认算法输入对象写入独立 JSON 文件。
+     * 将 AP 算法输入对象写入独立 JSON 文件。
      *
      * @param execution 当前算法执行日志
      * @param input 已组装的算法输入对象
@@ -44,7 +44,7 @@ public class JsonAlgorithmInputFileGenerator implements AlgorithmInputFileGenera
      */
     @Override
     public List<Path> generate(AlgorithmExecutionLog execution,
-                               DefaultAlgorithmInput input,
+                               ApAlgorithmInput input,
                                Path inputDirectory) throws Exception {
         Path inputPath = inputDirectory.resolve("input.json").toAbsolutePath().normalize();
         Files.createDirectories(inputDirectory);

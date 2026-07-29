@@ -2,7 +2,7 @@ package com.hk.message.channel.support;
 
 import com.hk.common.core.utils.StringUtils;
 import com.hk.message.channel.MessageChannelSender;
-import com.hk.message.channel.retry.AbstractRetryingMessageChannel;
+import com.hk.message.core.channel.AbstractRetryingMessageChannel;
 import com.hk.message.core.enums.MessageChannelType;
 import com.hk.message.core.gateway.MessageOutboxGateway;
 import com.hk.message.core.model.MessageEnvelope;

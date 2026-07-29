@@ -6,6 +6,10 @@ import com.hk.message.core.gateway.MessageOutboxGateway;
 
 import java.util.List;
 
+import static com.hk.message.channel.constant.MessageChannelConstants.MIN_SEND_RETRY_COUNT;
+import static com.hk.message.channel.constant.MessageChannelConstants.THIRD_PARTY_RETRY_BASE_DELAY_MILLIS;
+import static com.hk.message.channel.constant.MessageChannelConstants.THIRD_PARTY_RETRY_MAX_DELAY_MILLIS;
+
 /**
  * 第三方一级消息通道，统一处理重试及机器人、Webhook 等次级客户端选择。
  *
@@ -33,6 +37,7 @@ public class ThirdPartyMessageChannel extends AbstractProviderMessageChannel<Thi
      */
     @Override
     protected long nextRetryDelayMillis(int retryCount) {
-        return Math.min(30000L, 5000L * Math.max(1, retryCount));
+        return Math.min(THIRD_PARTY_RETRY_MAX_DELAY_MILLIS,
+                THIRD_PARTY_RETRY_BASE_DELAY_MILLIS * Math.max(MIN_SEND_RETRY_COUNT, retryCount));
     }
 }

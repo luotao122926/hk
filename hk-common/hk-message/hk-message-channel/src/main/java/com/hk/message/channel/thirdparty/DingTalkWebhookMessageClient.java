@@ -17,6 +17,11 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import static com.hk.message.channel.constant.MessageChannelConstants.DING_TALK_PROPERTY_PREFIX;
+import static com.hk.message.channel.constant.MessageChannelConstants.DING_TALK_SEND_TYPE;
+import static com.hk.message.channel.constant.MessageChannelConstants.PROPERTY_ENABLED;
+import static com.hk.message.channel.constant.MessageChannelConstants.PROPERTY_TRUE;
+
 /**
  * 钉钉自定义机器人消息客户端。
  *
@@ -27,9 +32,9 @@ import java.util.Map;
 @ConditionalOnClass(RestClient.class)
 @ConditionalOnMissingBean(DingTalkWebhookMessageClient.class)
 @ConditionalOnProperty(
-        prefix = "hk.message.third-party.ding-talk",
-        name = "enabled",
-        havingValue = "true"
+        prefix = DING_TALK_PROPERTY_PREFIX,
+        name = PROPERTY_ENABLED,
+        havingValue = PROPERTY_TRUE
 )
 public class DingTalkWebhookMessageClient implements ThirdPartyMessageClient {
     /**
@@ -45,7 +50,6 @@ public class DingTalkWebhookMessageClient implements ThirdPartyMessageClient {
     /**
      * 创建钉钉机器人客户端。
      *
-     * @param restClient HTTP 客户端
      * @param properties 钉钉配置
      */
     public DingTalkWebhookMessageClient(
@@ -61,7 +65,7 @@ public class DingTalkWebhookMessageClient implements ThirdPartyMessageClient {
      */
     @Override
     public String getSendType() {
-        return "dingTalk";
+        return DING_TALK_SEND_TYPE;
     }
 
     /**

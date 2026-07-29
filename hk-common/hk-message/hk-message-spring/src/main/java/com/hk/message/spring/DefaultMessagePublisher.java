@@ -98,8 +98,8 @@ public class DefaultMessagePublisher implements MessagePublisher {
                     .sendType(command.getSendType())
                     .traceId(null)
                     .build();
-            if (supportsOutbox(channelType) && outboxGateway != null) {
-                outboxGateway.save(envelope, command.isAllowRetry() ? command.getMaxRetries() : 0);
+            if (outboxGateway != null) {
+                outboxGateway.save(envelope, resolveOutboxMaxRetries(channelType, command));
             }
             dispatch(channelType, envelope);
         }
@@ -127,7 +127,7 @@ public class DefaultMessagePublisher implements MessagePublisher {
     private void dispatch(MessageChannelType channelType, MessageEnvelope envelope) {
         MessageChannel channel = channels.get(channelType);
         if (channel == null) {
-            if (supportsOutbox(channelType) && outboxGateway != null) {
+            if (outboxGateway != null) {
                 outboxGateway.markFailure(envelope.getMessageId(), channelType, "未找到消息通道", null);
             }
             throw new IllegalStateException("未注册一级消息通道: " + channelType);
@@ -135,7 +135,7 @@ public class DefaultMessagePublisher implements MessagePublisher {
         try {
             channel.send(envelope);
         } catch (Exception exception) {
-            if (supportsOutbox(channelType) && outboxGateway != null) {
+            if (outboxGateway != null) {
                 outboxGateway.markFailure(envelope.getMessageId(), channelType, exception.getMessage(), null);
             }
             throw exception;
@@ -154,13 +154,17 @@ public class DefaultMessagePublisher implements MessagePublisher {
     }
 
     /**
-     * 判断消息通道是否支持集中式发件箱。
+     * 计算发件箱保存的最大重试次数。
      *
      * @param channelType 消息通道类型
-     * @return 是否支持集中式发件箱
+     * @param command 消息发送命令
+     * @return 发件箱最大重试次数
      */
-    private boolean supportsOutbox(MessageChannelType channelType) {
-        return channelType != MessageChannelType.LOCAL;
+    private int resolveOutboxMaxRetries(MessageChannelType channelType, MessageCommand command) {
+        if (channelType == MessageChannelType.LOCAL) {
+            return 0;
+        }
+        return command.isAllowRetry() ? command.getMaxRetries() : 0;
     }
 
     /**

@@ -3,6 +3,8 @@ package com.hk.message.core.template;
 import com.hk.message.core.model.MessageContext;
 import com.hk.message.core.model.MessageTemplate;
 
+import static com.hk.message.core.constant.MessageCoreConstants.TRACE_ID;
+
 /**
  * 数据库消息模板渲染器。
  *
@@ -104,7 +106,7 @@ public class MessageTemplateRenderer {
             case "uuid" -> java.util.UUID.randomUUID().toString();
             case "userId" -> context == null ? null : context.getUserId();
             case "tenantId" -> context == null ? null : context.getTenantId();
-            case "traceId" -> context == null ? null : context.getTraceId();
+            case TRACE_ID -> context == null ? null : context.getTraceId();
             default -> null;
         };
     }

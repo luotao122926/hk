@@ -1,4 +1,4 @@
-package com.hk.algorithm.component.defaultcomponent;
+package com.hk.algorithm.component.apcomponent;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.hk.algorithm.component.AlgorithmMessageHandler;
@@ -34,11 +34,11 @@ import java.time.LocalDateTime;
  * AP 业务算法消息处理器，统一负责生命周期消息发送、消费、唤醒和系统提示。
  *
  * @author hk
- * @date 2026-07-29 12:25:00
+ * @date 2026-07-29 14:50:00
  */
 @Slf4j
 @Component
-public class DefaultAlgorithmMessageHandler implements AlgorithmMessageHandler {
+public class ApAlgorithmMessageHandler implements AlgorithmMessageHandler {
 
     /**
      * 统一消息发布器。
@@ -53,7 +53,7 @@ public class DefaultAlgorithmMessageHandler implements AlgorithmMessageHandler {
     /**
      * AP 业务文件处理器。
      */
-    private final DefaultAlgorithmFileHandler fileHandler;
+    private final ApAlgorithmFileHandler fileHandler;
 
     /**
      * 算法执行状态服务。
@@ -86,13 +86,13 @@ public class DefaultAlgorithmMessageHandler implements AlgorithmMessageHandler {
      * @param remoteMessageService 系统消息远程服务
      * @param objectMapper JSON 数据转换器
      */
-    public DefaultAlgorithmMessageHandler(MessagePublisher messagePublisher,
-                                          AlgorithmExecutionProperties properties,
-                                          DefaultAlgorithmFileHandler fileHandler,
-                                          AlgorithmExecutionStateService stateService,
-                                          ObjectProvider<AlgorithmExecutionCoordinator> coordinatorProvider,
-                                          RemoteMessageService remoteMessageService,
-                                          ObjectMapper objectMapper) {
+    public ApAlgorithmMessageHandler(MessagePublisher messagePublisher,
+                                     AlgorithmExecutionProperties properties,
+                                     ApAlgorithmFileHandler fileHandler,
+                                     AlgorithmExecutionStateService stateService,
+                                     ObjectProvider<AlgorithmExecutionCoordinator> coordinatorProvider,
+                                     RemoteMessageService remoteMessageService,
+                                     ObjectMapper objectMapper) {
         this.messagePublisher = messagePublisher;
         this.properties = properties;
         this.fileHandler = fileHandler;

@@ -6,6 +6,9 @@ import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
+import static com.hk.message.core.constant.MessageCoreConstants.DEFAULT_IDEMPOTENT;
+import static com.hk.message.core.constant.MessageCoreConstants.EMPTY;
+
 /**
  * 声明消息消费处理方法。
  *
@@ -24,7 +27,7 @@ public @interface MessageListener {
     /**
      * 消息主题。
      */
-    String topic() default "";
+    String topic() default EMPTY;
 
     /**
      * 消费者标识。
@@ -34,5 +37,5 @@ public @interface MessageListener {
     /**
      * 是否启用幂等控制。
      */
-    boolean idempotent() default true;
+    boolean idempotent() default DEFAULT_IDEMPOTENT;
 }

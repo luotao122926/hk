@@ -1,4 +1,4 @@
-package com.hk.algorithm.strategy.defaultstrategy;
+package com.hk.algorithm.strategy.apstrategy;
 
 import com.hk.algorithm.domain.model.AlgorithmProcessContext;
 import com.hk.algorithm.domain.model.AlgorithmProcessSpec;
@@ -13,16 +13,16 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * 默认算法命令模板构建器，仅负责当前默认业务算法的参数协议。
+ * AP 算法命令模板构建器，仅负责 AP 业务算法的参数协议。
  *
  * @author hk
- * @date 2026-07-28 16:33:34
+ * @date 2026-07-29 14:50:00
  */
 @Component
 public class TemplateAlgorithmCommandBuilder implements AlgorithmCommandBuilder {
 
     /**
-     * 根据当前操作系统和默认算法参数协议生成进程参数列表。
+     * 根据当前操作系统和 AP 算法参数协议生成进程参数列表。
      *
      * @param context 算法进程命令构建上下文
      * @return 算法进程结构化启动说明
@@ -50,10 +50,10 @@ public class TemplateAlgorithmCommandBuilder implements AlgorithmCommandBuilder 
     }
 
     /**
-     * 创建默认业务算法命令模板可以使用的变量集合。
+     * 创建 AP 业务算法命令模板可以使用的变量集合。
      *
      * @param context 算法进程命令构建上下文
-     * @return 默认算法命令模板变量
+     * @return AP 算法命令模板变量
      */
     private Map<String, String> createVariables(AlgorithmProcessContext context) {
         Map<String, String> variables = new LinkedHashMap<>();

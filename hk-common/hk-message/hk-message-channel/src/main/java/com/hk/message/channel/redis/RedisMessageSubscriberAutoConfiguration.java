@@ -47,9 +47,9 @@ public class RedisMessageSubscriberAutoConfiguration {
      * @param properties Redis 发布订阅消息配置
      * @return Redis 发布订阅监听容器
      */
-    @Bean("hkMessageRedisListenerContainer")
-    @ConditionalOnMissingBean(name = "hkMessageRedisListenerContainer")
-    public RedisMessageListenerContainer hkMessageRedisListenerContainer(
+    @Bean("messageRedisListenerContainer")
+    @ConditionalOnMissingBean(name = "messageRedisListenerContainer")
+    public RedisMessageListenerContainer messageRedisListenerContainer(
             RedisConnectionFactory connectionFactory,
             RedisPubSubMessageSubscriber subscriber,
             RedisPubSubMessageProperties properties) {

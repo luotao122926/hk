@@ -6,6 +6,10 @@ import com.hk.message.core.gateway.MessageOutboxGateway;
 
 import java.util.List;
 
+import static com.hk.message.channel.constant.MessageChannelConstants.MIN_SEND_RETRY_COUNT;
+import static com.hk.message.channel.constant.MessageChannelConstants.REDIS_RETRY_BASE_DELAY_MILLIS;
+import static com.hk.message.channel.constant.MessageChannelConstants.REDIS_RETRY_MAX_DELAY_MILLIS;
+
 /**
  * Redis 一级消息通道，统一处理重试以及 Pub/Sub 等次级实现选择。
  *
@@ -33,6 +37,7 @@ public class RedisMessageChannel extends AbstractProviderMessageChannel<RedisMes
      */
     @Override
     protected long nextRetryDelayMillis(int retryCount) {
-        return Math.min(10000L, 1000L * Math.max(1, retryCount));
+        return Math.min(REDIS_RETRY_MAX_DELAY_MILLIS,
+                REDIS_RETRY_BASE_DELAY_MILLIS * Math.max(MIN_SEND_RETRY_COUNT, retryCount));
     }
 }

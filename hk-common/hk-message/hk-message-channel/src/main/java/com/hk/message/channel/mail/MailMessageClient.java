@@ -4,6 +4,8 @@ import com.hk.message.channel.MessageChannelSender;
 import com.hk.message.core.enums.MessageChannelType;
 import com.hk.message.core.model.MessageEnvelope;
 
+import static com.hk.message.channel.constant.MessageChannelConstants.DEFAULT_MAIL_SEND_TYPE;
+
 /**
  * 邮件发送客户端扩展接口。
  *
@@ -28,7 +30,7 @@ public interface MailMessageClient extends MessageChannelSender {
      */
     @Override
     default String getSendType() {
-        return "springMail";
+        return DEFAULT_MAIL_SEND_TYPE;
     }
 
     /**

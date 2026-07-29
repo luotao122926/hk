@@ -1,4 +1,4 @@
-package com.hk.algorithm.component.defaultcomponent;
+package com.hk.algorithm.component.apcomponent;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -14,10 +14,10 @@ import org.springframework.stereotype.Component;
  * AP 业务算法执行应用服务。
  *
  * @author hk
- * @date 2026-07-29 12:20:00
+ * @date 2026-07-29 14:50:00
  */
 @Component
-public class DefaultAlgorithmBusinessApplication
+public class ApAlgorithmBusinessApplication
         extends AbstractAlgorithmExecutionApplicationService<JsonNode> {
 
     /**
@@ -31,13 +31,13 @@ public class DefaultAlgorithmBusinessApplication
      * @param messageHandler AP 业务消息处理器
      * @param processHandler AP 业务进程处理器
      */
-    public DefaultAlgorithmBusinessApplication(ObjectMapper objectMapper,
-                                               Validator validator,
-                                               AlgorithmExecutionProperties properties,
-                                               AlgorithmExecutionLogMapper executionMapper,
-                                               AlgorithmExecutionStateService stateService,
-                                               DefaultAlgorithmMessageHandler messageHandler,
-                                               DefaultAlgorithmProcessHandler processHandler) {
+    public ApAlgorithmBusinessApplication(ObjectMapper objectMapper,
+                                          Validator validator,
+                                          AlgorithmExecutionProperties properties,
+                                          AlgorithmExecutionLogMapper executionMapper,
+                                          AlgorithmExecutionStateService stateService,
+                                          ApAlgorithmMessageHandler messageHandler,
+                                          ApAlgorithmProcessHandler processHandler) {
         super(objectMapper.getTypeFactory().constructType(JsonNode.class), objectMapper, validator,
                 properties, executionMapper, stateService, messageHandler, processHandler);
     }

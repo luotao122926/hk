@@ -11,6 +11,11 @@ import org.springframework.web.client.RestClient;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+import static com.hk.message.channel.constant.MessageChannelConstants.PROPERTY_ENABLED;
+import static com.hk.message.channel.constant.MessageChannelConstants.PROPERTY_TRUE;
+import static com.hk.message.channel.constant.MessageChannelConstants.WECHAT_WORK_PROPERTY_PREFIX;
+import static com.hk.message.channel.constant.MessageChannelConstants.WECHAT_WORK_SEND_TYPE;
+
 /**
  * 企业微信自定义机器人消息客户端。
  *
@@ -21,9 +26,9 @@ import java.util.Map;
 @ConditionalOnClass(RestClient.class)
 @ConditionalOnMissingBean(WechatWorkWebhookMessageClient.class)
 @ConditionalOnProperty(
-        prefix = "hk.message.third-party.wechat-work",
-        name = "enabled",
-        havingValue = "true"
+        prefix = WECHAT_WORK_PROPERTY_PREFIX,
+        name = PROPERTY_ENABLED,
+        havingValue = PROPERTY_TRUE
 )
 public class WechatWorkWebhookMessageClient implements ThirdPartyMessageClient {
     /**
@@ -55,7 +60,7 @@ public class WechatWorkWebhookMessageClient implements ThirdPartyMessageClient {
      */
     @Override
     public String getSendType() {
-        return "wechatWork";
+        return WECHAT_WORK_SEND_TYPE;
     }
 
     /**

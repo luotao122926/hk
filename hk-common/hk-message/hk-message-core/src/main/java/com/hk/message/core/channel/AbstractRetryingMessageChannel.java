@@ -1,7 +1,6 @@
-package com.hk.message.channel.retry;
+package com.hk.message.core.channel;
 
 import com.hk.common.core.utils.StringUtils;
-import com.hk.message.core.channel.AbstractMessageChannel;
 import com.hk.message.core.enums.MessageChannelType;
 import com.hk.message.core.gateway.MessageOutboxGateway;
 import com.hk.message.core.model.MessageEnvelope;
@@ -15,11 +14,18 @@ import java.util.concurrent.DelayQueue;
 import java.util.concurrent.Delayed;
 import java.util.concurrent.TimeUnit;
 
+import static com.hk.message.core.constant.MessageCoreConstants.DEFAULT_RETRY_COUNT;
+import static com.hk.message.core.constant.MessageCoreConstants.ERROR_MESSAGE_MAX_LENGTH;
+import static com.hk.message.core.constant.MessageCoreConstants.MILLIS_TO_NANOS;
+import static com.hk.message.core.constant.MessageCoreConstants.MIN_RETRY_COUNT;
+import static com.hk.message.core.constant.MessageCoreConstants.RETRY_COUNT_INCREMENT;
+import static com.hk.message.core.constant.MessageCoreConstants.RETRY_THREAD_NAME_PREFIX;
+
 /**
- * 带有队列重试能力的消息通道基类。
+ * 带有发件箱状态管理和可选队列重试能力的消息通道基类。
  *
  * @author hk
- * @date 2026-07-29 14:30:00
+ * @date 2026-07-29 13:20:00
  */
 public abstract class AbstractRetryingMessageChannel extends AbstractMessageChannel {
     /**
@@ -38,7 +44,7 @@ public abstract class AbstractRetryingMessageChannel extends AbstractMessageChan
     private final DelayQueue<RetryTask> retryQueue = new DelayQueue<>();
 
     /**
-     * 创建带重试能力的消息通道。
+     * 创建带有发件箱状态管理能力的消息通道。
      *
      * @param outboxGateway 发件箱回写网关
      */
@@ -48,13 +54,13 @@ public abstract class AbstractRetryingMessageChannel extends AbstractMessageChan
     }
 
     /**
-     * 将消息提交到当前通道的异步重试队列。
+     * 将消息提交到当前通道的统一发送队列。
      *
      * @param envelope 消息信封
      */
     @Override
     protected final void doSend(MessageEnvelope envelope) {
-        retryQueue.offer(new RetryTask(envelope, 0, System.currentTimeMillis()));
+        retryQueue.offer(new RetryTask(envelope, DEFAULT_RETRY_COUNT, System.currentTimeMillis()));
     }
 
     /**
@@ -74,16 +80,26 @@ public abstract class AbstractRetryingMessageChannel extends AbstractMessageChan
     protected abstract long nextRetryDelayMillis(int retryCount);
 
     /**
+     * 判断当前消息是否允许进入自动重试。
+     *
+     * @param envelope 消息信封
+     * @return 是否允许自动重试
+     */
+    protected boolean retryEnabled(MessageEnvelope envelope) {
+        return envelope.isAllowRetry();
+    }
+
+    /**
      * 启动后台消费线程。
      */
     private void startWorker() {
-        Thread worker = new Thread(this::drainQueue, "hk-message-retry-" + getClass().getSimpleName());
+        Thread worker = new Thread(this::drainQueue, RETRY_THREAD_NAME_PREFIX + getClass().getSimpleName());
         worker.setDaemon(true);
         worker.start();
     }
 
     /**
-     * 持续消费重试队列。
+     * 持续消费统一发送队列。
      */
     private void drainQueue() {
         while (!Thread.currentThread().isInterrupted()) {
@@ -93,7 +109,7 @@ public abstract class AbstractRetryingMessageChannel extends AbstractMessageChan
             } catch (InterruptedException exception) {
                 Thread.currentThread().interrupt();
             } catch (Exception exception) {
-                logger.error("消息重试队列处理失败", exception);
+                logger.error("消息发送队列处理失败", exception);
             }
         }
     }
@@ -112,11 +128,13 @@ public abstract class AbstractRetryingMessageChannel extends AbstractMessageChan
                 outboxGateway.markSuccess(envelope.getMessageId(), channelType);
             }
         } catch (Exception exception) {
-            int maxRetries = envelope.isAllowRetry() ? normalizeMaxRetries(envelope.getMaxRetries()) : 0;
-            int nextRetryCount = task.retryCount() + 1;
+            int maxRetries = retryEnabled(envelope)
+                    ? normalizeMaxRetries(envelope.getMaxRetries())
+                    : DEFAULT_RETRY_COUNT;
+            int nextRetryCount = task.retryCount() + RETRY_COUNT_INCREMENT;
             long delayMillis = nextRetryDelayMillis(nextRetryCount);
             LocalDateTime nextRetryTime = nextRetryCount <= maxRetries
-                    ? LocalDateTime.now().plusNanos(delayMillis * 1_000_000L)
+                    ? LocalDateTime.now().plusNanos(delayMillis * MILLIS_TO_NANOS)
                     : null;
             if (outboxGateway != null) {
                 outboxGateway.markFailure(
@@ -139,7 +157,7 @@ public abstract class AbstractRetryingMessageChannel extends AbstractMessageChan
      * @return 规范化后的重试次数
      */
     private int normalizeMaxRetries(Integer maxRetries) {
-        return Math.max(0, maxRetries == null ? 0 : maxRetries);
+        return Math.max(MIN_RETRY_COUNT, maxRetries == null ? DEFAULT_RETRY_COUNT : maxRetries);
     }
 
     /**
@@ -152,7 +170,9 @@ public abstract class AbstractRetryingMessageChannel extends AbstractMessageChan
         if (StringUtils.isBlank(errorMessage)) {
             return "";
         }
-        return errorMessage.length() > 2000 ? errorMessage.substring(0, 2000) : errorMessage;
+        return errorMessage.length() > ERROR_MESSAGE_MAX_LENGTH
+                ? errorMessage.substring(0, ERROR_MESSAGE_MAX_LENGTH)
+                : errorMessage;
     }
 
     /**

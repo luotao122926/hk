@@ -4,6 +4,8 @@ import com.hk.message.channel.MessageChannelSender;
 import com.hk.message.core.enums.MessageChannelType;
 import com.hk.message.core.model.MessageEnvelope;
 
+import static com.hk.message.channel.constant.MessageChannelConstants.DEFAULT_SMS_SEND_TYPE;
+
 /**
  * 短信供应商客户端扩展接口。
  *
@@ -28,7 +30,7 @@ public interface MessageSmsClient extends MessageChannelSender {
      */
     @Override
     default String getSendType() {
-        return "defaultSms";
+        return DEFAULT_SMS_SEND_TYPE;
     }
 
     /**

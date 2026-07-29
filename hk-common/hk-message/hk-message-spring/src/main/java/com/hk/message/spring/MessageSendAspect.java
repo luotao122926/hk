@@ -18,6 +18,8 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 
+import static com.hk.message.core.constant.MessageCoreConstants.TRACE_ID;
+
 /**
  * 消息发送注解切面。
  *
@@ -140,7 +142,7 @@ public class MessageSendAspect {
      */
     private MessageContext createContext() {
         return MessageContext.builder()
-                .traceId(org.slf4j.MDC.get("traceId"))
+                .traceId(org.slf4j.MDC.get(TRACE_ID))
                 .build();
     }
 

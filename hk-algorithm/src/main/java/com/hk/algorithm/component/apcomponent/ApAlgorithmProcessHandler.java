@@ -1,4 +1,4 @@
-package com.hk.algorithm.component.defaultcomponent;
+package com.hk.algorithm.component.apcomponent;
 
 import com.hk.algorithm.component.AlgorithmProcessHandler;
 import com.hk.algorithm.config.AlgorithmExecutionProperties;
@@ -12,7 +12,7 @@ import com.hk.algorithm.domain.model.AlgorithmProcessSpec;
 import com.hk.algorithm.domain.model.ClaimedAlgorithmExecution;
 import com.hk.algorithm.service.AlgorithmExecutionFinalizer;
 import com.hk.algorithm.service.AlgorithmExecutionStateService;
-import com.hk.algorithm.strategy.defaultstrategy.TemplateAlgorithmCommandBuilder;
+import com.hk.algorithm.strategy.apstrategy.TemplateAlgorithmCommandBuilder;
 import com.hk.algorithm.support.AlgorithmExecutionPathResolver;
 import com.hk.algorithm.support.AlgorithmProcessRegistry;
 import com.hk.common.core.exception.ServiceException;
@@ -29,10 +29,10 @@ import java.util.Locale;
  * AP 业务算法进程处理器，负责下载输入并启动或终止本地算法进程。
  *
  * @author hk
- * @date 2026-07-29 12:15:00
+ * @date 2026-07-29 14:50:00
  */
 @Component
-public class DefaultAlgorithmProcessHandler implements AlgorithmProcessHandler {
+public class ApAlgorithmProcessHandler implements AlgorithmProcessHandler {
 
     /**
      * 算法执行配置。
@@ -42,7 +42,7 @@ public class DefaultAlgorithmProcessHandler implements AlgorithmProcessHandler {
     /**
      * AP 业务文件处理器。
      */
-    private final DefaultAlgorithmFileHandler fileHandler;
+    private final ApAlgorithmFileHandler fileHandler;
 
     /**
      * 算法执行状态服务。
@@ -80,13 +80,13 @@ public class DefaultAlgorithmProcessHandler implements AlgorithmProcessHandler {
      * @param commandBuilder AP 算法命令构建器
      * @param finalizerProvider 算法执行收口服务提供器
      */
-    public DefaultAlgorithmProcessHandler(AlgorithmExecutionProperties properties,
-                                          DefaultAlgorithmFileHandler fileHandler,
-                                          AlgorithmExecutionStateService stateService,
-                                          AlgorithmProcessRegistry processRegistry,
-                                          AlgorithmExecutionPathResolver pathResolver,
-                                          TemplateAlgorithmCommandBuilder commandBuilder,
-                                          ObjectProvider<AlgorithmExecutionFinalizer> finalizerProvider) {
+    public ApAlgorithmProcessHandler(AlgorithmExecutionProperties properties,
+                                     ApAlgorithmFileHandler fileHandler,
+                                     AlgorithmExecutionStateService stateService,
+                                     AlgorithmProcessRegistry processRegistry,
+                                     AlgorithmExecutionPathResolver pathResolver,
+                                     TemplateAlgorithmCommandBuilder commandBuilder,
+                                     ObjectProvider<AlgorithmExecutionFinalizer> finalizerProvider) {
         this.properties = properties;
         this.fileHandler = fileHandler;
         this.stateService = stateService;

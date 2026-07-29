@@ -7,6 +7,10 @@ import com.hk.message.core.model.MessageEnvelope;
 
 import java.util.List;
 
+import static com.hk.message.channel.constant.MessageChannelConstants.MIN_SEND_RETRY_COUNT;
+import static com.hk.message.channel.constant.MessageChannelConstants.SMS_RETRY_BASE_DELAY_MILLIS;
+import static com.hk.message.channel.constant.MessageChannelConstants.SMS_RETRY_MAX_DELAY_MILLIS;
+
 /**
  * 短信一级消息通道，统一处理接收人校验、重试和短信客户端选择。
  *
@@ -46,6 +50,7 @@ public class SmsMessageChannel extends AbstractProviderMessageChannel<MessageSms
      */
     @Override
     protected long nextRetryDelayMillis(int retryCount) {
-        return Math.min(20000L, 3000L * Math.max(1, retryCount));
+        return Math.min(SMS_RETRY_MAX_DELAY_MILLIS,
+                SMS_RETRY_BASE_DELAY_MILLIS * Math.max(MIN_SEND_RETRY_COUNT, retryCount));
     }
 }

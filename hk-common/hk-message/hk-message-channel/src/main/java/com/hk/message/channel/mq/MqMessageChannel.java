@@ -7,6 +7,10 @@ import com.hk.message.core.model.MessageEnvelope;
 
 import java.util.List;
 
+import static com.hk.message.channel.constant.MessageChannelConstants.MIN_SEND_RETRY_COUNT;
+import static com.hk.message.channel.constant.MessageChannelConstants.MQ_RETRY_BASE_DELAY_MILLIS;
+import static com.hk.message.channel.constant.MessageChannelConstants.MQ_RETRY_MAX_DELAY_MILLIS;
+
 /**
  * MQ 一级消息通道，统一处理 MQ 校验、重试和次级客户端选择。
  *
@@ -46,6 +50,7 @@ public class MqMessageChannel extends AbstractProviderMessageChannel<MessageMqCl
      */
     @Override
     protected long nextRetryDelayMillis(int retryCount) {
-        return Math.min(10000L, 1000L * Math.max(1, retryCount));
+        return Math.min(MQ_RETRY_MAX_DELAY_MILLIS,
+                MQ_RETRY_BASE_DELAY_MILLIS * Math.max(MIN_SEND_RETRY_COUNT, retryCount));
     }
 }
