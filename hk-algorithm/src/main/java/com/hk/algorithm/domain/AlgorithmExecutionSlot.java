@@ -12,7 +12,7 @@ import java.time.LocalDateTime;
  * 算法执行分布式容量槽实体。
  *
  * @author hk
- * @date 2026-07-27 17:10:00
+ * @date 2026-07-28 16:33:34
  */
 @Getter
 @Setter
@@ -35,10 +35,6 @@ public class AlgorithmExecutionSlot {
      * 当前占用容量槽的执行日志主键。
      */
     private Long executionId;
-    /**
-     * 当前占用容量槽的领取令牌。
-     */
-    private String claimToken;
     /**
      * 当前占用容量槽的执行节点。
      */

@@ -14,14 +14,13 @@ import com.hk.message.core.template.MessageTemplateRenderer;
 import org.springframework.beans.factory.ObjectProvider;
 
 import java.util.EnumMap;
-import java.util.List;
 import java.util.Map;
 
 /**
- * 默认消息发布器。
+ * 消息总通道，统一注册一级通道并执行消息构建、持久化和路由模板。
  *
  * @author hk
- * @date 2026-07-24 10:00:00
+ * @date 2026-07-29 14:30:00
  */
 public class DefaultMessagePublisher implements MessagePublisher {
     /**
@@ -65,19 +64,20 @@ public class DefaultMessagePublisher implements MessagePublisher {
             ObjectProvider<MessageOutboxGateway> outboxGateway,
             MessageTemplateRenderer templateRenderer) {
         this.objectMapper = objectMapper;
-        channelProvider.orderedStream().forEach(channel -> channels.put(channel.getType(), channel));
+        channelProvider.orderedStream().forEach(this::registerChannel);
         this.templateGateway = templateGateway.getIfAvailable();
         this.outboxGateway = outboxGateway.getIfAvailable();
         this.templateRenderer = templateRenderer;
     }
 
     /**
-     * 发布消息。
+     * 向命令声明的全部通道发布消息。
      *
      * @param command 消息命令
      */
     @Override
-    public void publish(MessageCommand command) {
+    public final void publish(MessageCommand command) {
+        validateCommand(command);
         for (MessageChannelType channelType : command.getChannels()) {
             MessageTemplate template = findTemplate(command, channelType);
             MessageContext context = MessageContext.builder().traceId(null).build();
@@ -90,6 +90,7 @@ public class DefaultMessagePublisher implements MessagePublisher {
                     .topic(command.getTopic())
                     .payloadJson(writeJson(command.getPayload()))
                     .maxRetries(command.getMaxRetries())
+                    .allowRetry(command.isAllowRetry())
                     .content(content)
                     .title(title)
                     .receivers(command.getReceivers())
@@ -97,15 +98,10 @@ public class DefaultMessagePublisher implements MessagePublisher {
                     .sendType(command.getSendType())
                     .traceId(null)
                     .build();
-            if (outboxGateway != null) {
-                outboxGateway.save(envelope, command.getMaxRetries());
+            if (supportsOutbox(channelType) && outboxGateway != null) {
+                outboxGateway.save(envelope, command.isAllowRetry() ? command.getMaxRetries() : 0);
             }
-            if (!dispatch(channelType, envelope)) {
-                continue;
-            }
-            if (command.getMode() != com.hk.message.core.enums.MessageSendMode.ALL) {
-                return;
-            }
+            dispatch(channelType, envelope);
         }
     }
 
@@ -115,7 +111,10 @@ public class DefaultMessagePublisher implements MessagePublisher {
      * @param envelope 消息信封
      */
     @Override
-    public void resend(MessageEnvelope envelope) {
+    public final void resend(MessageEnvelope envelope) {
+        if (envelope == null || envelope.getChannel() == null) {
+            throw new IllegalArgumentException("重发消息及其通道类型不能为空");
+        }
         dispatch(envelope.getChannel(), envelope);
     }
 
@@ -124,24 +123,22 @@ public class DefaultMessagePublisher implements MessagePublisher {
      *
      * @param channelType 消息通道类型
      * @param envelope 消息信封
-     * @return 是否已成功提交到通道
      */
-    private boolean dispatch(MessageChannelType channelType, MessageEnvelope envelope) {
+    private void dispatch(MessageChannelType channelType, MessageEnvelope envelope) {
         MessageChannel channel = channels.get(channelType);
         if (channel == null) {
-            if (outboxGateway != null) {
+            if (supportsOutbox(channelType) && outboxGateway != null) {
                 outboxGateway.markFailure(envelope.getMessageId(), channelType, "未找到消息通道", null);
             }
-            return false;
+            throw new IllegalStateException("未注册一级消息通道: " + channelType);
         }
         try {
             channel.send(envelope);
-            return true;
         } catch (Exception exception) {
-            if (outboxGateway != null) {
+            if (supportsOutbox(channelType) && outboxGateway != null) {
                 outboxGateway.markFailure(envelope.getMessageId(), channelType, exception.getMessage(), null);
             }
-            return false;
+            throw exception;
         }
     }
 
@@ -151,8 +148,54 @@ public class DefaultMessagePublisher implements MessagePublisher {
      * @param channelType 消息通道
      * @return 是否存在通道
      */
+    @Override
     public boolean hasChannel(MessageChannelType channelType) {
         return channels.containsKey(channelType);
+    }
+
+    /**
+     * 判断消息通道是否支持集中式发件箱。
+     *
+     * @param channelType 消息通道类型
+     * @return 是否支持集中式发件箱
+     */
+    private boolean supportsOutbox(MessageChannelType channelType) {
+        return channelType != MessageChannelType.LOCAL;
+    }
+
+    /**
+     * 注册一级消息通道并拒绝同类型重复实现。
+     *
+     * @param channel 一级消息通道
+     */
+    private void registerChannel(MessageChannel channel) {
+        if (channel == null || channel.getType() == null) {
+            throw new IllegalStateException("存在未声明类型的一级消息通道");
+        }
+        MessageChannel previous = channels.putIfAbsent(channel.getType(), channel);
+        if (previous != null) {
+            throw new IllegalStateException("一级消息通道重复注册: " + channel.getType());
+        }
+    }
+
+    /**
+     * 校验消息发送命令的公共字段。
+     *
+     * @param command 消息发送命令
+     */
+    private void validateCommand(MessageCommand command) {
+        if (command == null) {
+            throw new IllegalArgumentException("消息发送命令不能为空");
+        }
+        if (command.getMessageId() == null || command.getMessageId().isBlank()) {
+            throw new IllegalArgumentException("消息唯一标识不能为空");
+        }
+        if (command.getBusinessType() == null || command.getBusinessType().isBlank()) {
+            throw new IllegalArgumentException("消息业务类型不能为空");
+        }
+        if (command.getChannels() == null || command.getChannels().length == 0) {
+            throw new IllegalArgumentException("消息发送通道不能为空");
+        }
     }
 
     /**

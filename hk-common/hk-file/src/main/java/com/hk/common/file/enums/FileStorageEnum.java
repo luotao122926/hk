@@ -1,12 +1,16 @@
 package com.hk.common.file.enums;
 
+import lombok.Getter;
+
 /**
  * 文件业务存储目录枚举。
  *
  * @author hk
  * @date 2026-07-27 11:30:00
  */
+@Getter
 public enum FileStorageEnum {
+
     /**
      * 通用文件存储目录。
      */
@@ -30,7 +34,14 @@ public enum FileStorageEnum {
     /**
      * 临时文件存储目录。
      */
-    TEMP("temp", "temp");
+    TEMP("temp", "temp"),
+
+    /**
+     * 算法文件存储目录。
+     */
+    ALGORITHM("algorithm", "algorithm")
+
+    ;
 
     /**
      * 文件业务类型。
@@ -47,21 +58,4 @@ public enum FileStorageEnum {
         this.relativePath = relativePath;
     }
 
-    /**
-     * 获取文件业务类型。
-     *
-     * @return 文件业务类型
-     */
-    public String getType() {
-        return type;
-    }
-
-    /**
-     * 获取文件存储相对路径。
-     *
-     * @return 文件存储相对路径
-     */
-    public String getRelativePath() {
-        return relativePath;
-    }
 }

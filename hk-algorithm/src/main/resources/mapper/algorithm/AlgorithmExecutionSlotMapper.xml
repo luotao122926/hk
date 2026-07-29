@@ -21,7 +21,6 @@
         update algorithm_execution_slot
         set slot_status = 'OCCUPIED',
             execution_id = #{executionId},
-            claim_token = #{claimToken},
             worker_id = #{workerId},
             lease_expire_time = #{leaseExpireTime},
             update_time = now()
@@ -33,12 +32,11 @@
         update algorithm_execution_slot
         set slot_status = 'FREE',
             execution_id = null,
-            claim_token = null,
             worker_id = null,
             lease_expire_time = null,
             update_time = now()
         where execution_id = #{executionId}
-          and claim_token = #{claimToken}
+          and worker_id = #{workerId}
     </update>
 
     <update id="renew">
@@ -46,7 +44,7 @@
         set lease_expire_time = #{leaseExpireTime},
             update_time = now()
         where execution_id = #{executionId}
-          and claim_token = #{claimToken}
+          and worker_id = #{workerId}
           and slot_status = 'OCCUPIED'
     </update>
 </mapper>

@@ -1,13 +1,13 @@
 package com.hk.common.file.core;
 
 import com.hk.common.core.exception.ServiceException;
-import com.hk.common.core.utils.StringUtils;
+import com.hk.common.file.client.FileStorageClient;
 import com.hk.common.file.config.FileProperties;
+import com.hk.common.file.context.FileStorageContext;
+import com.hk.common.file.enums.FileStorageType;
 import com.hk.common.file.strategy.AbstractFileStorageStrategy;
 
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 
 /**
  * 文件存储策略注册器。
@@ -17,9 +17,9 @@ import java.util.Map;
  */
 public class FileStorageRegistry {
     /**
-     * 文件存储策略映射。
+     * 文件存储上下文缓存。
      */
-    private final Map<String, AbstractFileStorageStrategy> strategyMap = new LinkedHashMap<>();
+    private final FileStorageContext storageContext;
 
     /**
      * 公共文件组件配置属性。
@@ -32,17 +32,20 @@ public class FileStorageRegistry {
      * @param strategies 文件存储策略列表
      * @param properties 公共文件组件配置属性
      */
-    public FileStorageRegistry(List<AbstractFileStorageStrategy> strategies, FileProperties properties) {
+    public FileStorageRegistry(List<FileStorageClient> strategies, FileProperties properties) {
         this.properties = properties;
-        for (AbstractFileStorageStrategy strategy : strategies) {
-            String storageType = strategy.getStorageType();
-            if (StringUtils.isEmpty(storageType)) {
-                throw new ServiceException("存在未配置存储类型的文件策略");
-            }
-            if (strategyMap.putIfAbsent(storageType.toLowerCase(), strategy) != null) {
-                throw new ServiceException("文件存储策略重复注册: " + storageType);
-            }
-        }
+        this.storageContext = new FileStorageContext(strategies, properties);
+    }
+
+    /**
+     * 创建文件存储策略注册器。
+     *
+     * @param storageContext 文件存储上下文缓存
+     * @param properties 公共文件组件配置属性
+     */
+    public FileStorageRegistry(FileStorageContext storageContext, FileProperties properties) {
+        this.properties = properties;
+        this.storageContext = storageContext;
     }
 
     /**
@@ -55,19 +58,35 @@ public class FileStorageRegistry {
     }
 
     /**
+     * 根据文件服务器存储方式获取文件存储策略。
+     *
+     * @param storageType 文件服务器存储方式
+     * @return 文件存储策略
+     */
+    public AbstractFileStorageStrategy getStrategy(FileStorageType storageType) {
+        return asStrategy(storageContext.getClient(storageType));
+    }
+
+    /**
      * 根据存储类型获取文件存储策略。
      *
      * @param storageType 文件存储类型
      * @return 文件存储策略
      */
     public AbstractFileStorageStrategy getStrategy(String storageType) {
-        if (StringUtils.isEmpty(storageType)) {
-            throw new ServiceException("文件存储类型不能为空");
+        return asStrategy(storageContext.getClient(storageType));
+    }
+
+    /**
+     * 将文件存储客户端转换为兼容策略类型。
+     *
+     * @param storageClient 文件存储客户端
+     * @return 文件存储策略
+     */
+    private AbstractFileStorageStrategy asStrategy(FileStorageClient storageClient) {
+        if (storageClient instanceof AbstractFileStorageStrategy strategy) {
+            return strategy;
         }
-        AbstractFileStorageStrategy strategy = strategyMap.get(storageType.toLowerCase());
-        if (strategy == null) {
-            throw new ServiceException("未找到文件存储策略: " + storageType);
-        }
-        return strategy;
+        throw new ServiceException("文件存储客户端不是兼容策略类型: " + storageClient.getStorageType().getCode());
     }
 }

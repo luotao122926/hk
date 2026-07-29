@@ -29,7 +29,7 @@ public class MessageTemplateRenderer {
             return null;
         }
         java.util.regex.Matcher matcher = PLACEHOLDER.matcher(template);
-        StringBuffer result = new StringBuffer();
+        StringBuilder result = new StringBuilder();
         while (matcher.find()) {
             String expression = matcher.group(1).trim();
             Object value = resolve(expression, payload, context);

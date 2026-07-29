@@ -26,4 +26,9 @@ public class MessageOutboxRecord {
      * 最大重试次数。
      */
     private final int maxRetries;
+
+    /**
+     * 是否允许发送失败后自动重试。
+     */
+    private final boolean allowRetry;
 }

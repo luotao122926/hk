@@ -8,14 +8,12 @@ import com.hk.common.file.domain.FileInfo;
 import com.hk.common.file.domain.FileUploadRequest;
 import com.hk.common.file.enums.FileStorageType;
 import com.hk.common.file.strategy.AbstractFileStorageStrategy;
-import com.hk.common.file.utils.FileUploadUtils;
 import io.minio.GetObjectArgs;
 import io.minio.GetObjectResponse;
 import io.minio.MinioClient;
 import io.minio.PutObjectArgs;
 import io.minio.RemoveObjectArgs;
 import org.springframework.beans.factory.ObjectProvider;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -28,7 +26,6 @@ import java.io.InputStream;
  * @date 2026-07-27 11:00:00
  */
 @Component
-@ConditionalOnProperty(prefix = "hk.file", name = "storage-type", havingValue = "minio")
 public class MinioFileStorageStrategy extends AbstractFileStorageStrategy {
     /**
      * 公共文件组件配置属性。
@@ -39,6 +36,11 @@ public class MinioFileStorageStrategy extends AbstractFileStorageStrategy {
      * MinIO 客户端提供器。
      */
     private final ObjectProvider<MinioClient> minioClientProvider;
+
+    /**
+     * 懒加载创建的 MinIO 客户端。
+     */
+    private volatile MinioClient lazyMinioClient;
 
     /**
      * 创建 MinIO 文件存储策略。
@@ -52,17 +54,14 @@ public class MinioFileStorageStrategy extends AbstractFileStorageStrategy {
     }
 
     @Override
-    public String getStorageType() {
-        return FileStorageType.MINIO.getCode();
+    public FileStorageType getStorageType() {
+        return FileStorageType.MINIO;
     }
 
     @Override
     public FileInfo upload(FileUploadRequest request) throws Exception {
-        MultipartFile file = request.getMultipartFile();
-        if (file == null) {
-            throw new IllegalArgumentException("MinIO 文件上传仅支持 MultipartFile");
-        }
-        String fileKey = FileUploadUtils.extractFilename(file, request.getFileStorage());
+        MultipartFile file = validateUploadRequest(request);
+        String fileKey = buildFileKey(request, file);
         try (InputStream inputStream = file.getInputStream()) {
             getClient().putObject(PutObjectArgs.builder()
                     .bucket(properties.getMinio().getBucketName())
@@ -71,14 +70,7 @@ public class MinioFileStorageStrategy extends AbstractFileStorageStrategy {
                     .contentType(file.getContentType())
                     .build());
         }
-        FileInfo fileInfo = new FileInfo();
-        fileInfo.setFileKey(fileKey);
-        fileInfo.setOriginalName(file.getOriginalFilename());
-        fileInfo.setContentType(file.getContentType());
-        fileInfo.setFileSize(file.getSize());
-        fileInfo.setStorageType(getStorageType());
-        fileInfo.setUrl(joinUrl(resolveMinioDomain(), properties.getMinio().getBucketName(), fileKey));
-        return fileInfo;
+        return buildFileInfo(fileKey, file, joinUrl(resolveMinioDomain(), properties.getMinio().getBucketName(), fileKey));
     }
 
     @Override
@@ -110,10 +102,44 @@ public class MinioFileStorageStrategy extends AbstractFileStorageStrategy {
      */
     private MinioClient getClient() {
         MinioClient client = minioClientProvider.getIfAvailable();
-        if (client == null) {
-            throw new ServiceException("MinIO 客户端未配置");
+        if (client != null) {
+            return client;
         }
-        return client;
+        if (lazyMinioClient == null) {
+            synchronized (this) {
+                if (lazyMinioClient == null) {
+                    validateMinioProperties();
+                    FileProperties.Minio minio = properties.getMinio();
+                    lazyMinioClient = MinioClient.builder()
+                            .endpoint(minio.getEndpoint())
+                            .credentials(minio.getAccessKey(), minio.getSecretKey())
+                            .build();
+                }
+            }
+        }
+        return lazyMinioClient;
+    }
+
+    /**
+     * 校验 MinIO 存储配置。
+     */
+    private void validateMinioProperties() {
+        FileProperties.Minio minio = properties.getMinio();
+        if (minio == null) {
+            throw new ServiceException("MinIO 文件存储配置不能为空");
+        }
+        if (!hasText(minio.getEndpoint())) {
+            throw new ServiceException("MinIO 文件存储缺少 endpoint 配置");
+        }
+        if (!hasText(minio.getAccessKey())) {
+            throw new ServiceException("MinIO 文件存储缺少 accessKey 配置");
+        }
+        if (!hasText(minio.getSecretKey())) {
+            throw new ServiceException("MinIO 文件存储缺少 secretKey 配置");
+        }
+        if (!hasText(minio.getBucketName())) {
+            throw new ServiceException("MinIO 文件存储缺少 bucketName 配置");
+        }
     }
 
     /**
@@ -123,7 +149,7 @@ public class MinioFileStorageStrategy extends AbstractFileStorageStrategy {
      * @return MinIO 对象名称
      */
     private String resolveObjectName(FileDownloadRequest request) {
-        String fileKey = hasText(request.getFileKey()) ? request.getFileKey() : request.getFileUrl();
+        String fileKey = validateDownloadRequest(request);
         return normalizeObjectName(resolveObjectName(fileKey), request);
     }
 
@@ -135,17 +161,7 @@ public class MinioFileStorageStrategy extends AbstractFileStorageStrategy {
      * @return 规范化后的 MinIO 对象名称
      */
     private String normalizeObjectName(String objectName, FileDownloadRequest request) {
-        String relativePath = request.getFileStorage().getRelativePath();
-        while (relativePath.startsWith("/") || relativePath.startsWith("\\")) {
-            relativePath = relativePath.substring(1);
-        }
-        while (relativePath.endsWith("/") || relativePath.endsWith("\\")) {
-            relativePath = relativePath.substring(0, relativePath.length() - 1);
-        }
-        if (objectName.startsWith(relativePath + "/") || objectName.startsWith(relativePath + "\\")) {
-            return objectName;
-        }
-        return relativePath + "/" + objectName;
+        return normalizeFileKey(objectName, request.getFileStorage());
     }
 
     /**
@@ -184,32 +200,7 @@ public class MinioFileStorageStrategy extends AbstractFileStorageStrategy {
      * @param fileKey 文件存储唯一标识
      * @return 文件访问地址
      */
-    private String joinUrl(String domain, String bucketName, String fileKey) {
+    protected String joinUrl(String domain, String bucketName, String fileKey) {
         return domain.replaceAll("/+$", "") + "/" + bucketName + "/" + fileKey.replaceAll("^/+", "");
-    }
-
-    /**
-     * 截取指定分隔符之后的字符串。
-     *
-     * @param value 原始字符串
-     * @param separator 分隔符
-     * @return 分隔符之后的字符串
-     */
-    private String substringAfter(String value, String separator) {
-        if (!hasText(value) || !hasText(separator)) {
-            return "";
-        }
-        int index = value.indexOf(separator);
-        return index < 0 ? "" : value.substring(index + separator.length());
-    }
-
-    /**
-     * 判断字符串是否存在有效文本。
-     *
-     * @param value 待判断字符串
-     * @return 是否存在有效文本
-     */
-    private boolean hasText(String value) {
-        return value != null && !value.trim().isEmpty();
     }
 }

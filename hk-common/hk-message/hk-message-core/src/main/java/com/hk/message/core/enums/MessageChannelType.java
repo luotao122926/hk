@@ -4,9 +4,13 @@ package com.hk.message.core.enums;
  * 消息发送通道类型。
  *
  * @author hk
- * @date 2026-07-24 10:00:00
+ * @date 2026-07-28 17:05:49
  */
 public enum MessageChannelType {
+    /**
+     * 当前应用进程内的本地消息通道。
+     */
+    LOCAL,
     /**
      * 消息队列通道。
      */

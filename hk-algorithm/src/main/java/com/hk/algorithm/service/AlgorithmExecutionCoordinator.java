@@ -1,6 +1,7 @@
 package com.hk.algorithm.service;
 
 import com.hk.algorithm.domain.model.ClaimedAlgorithmExecution;
+import com.hk.algorithm.component.AlgorithmBusinessComponentRegistry;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
@@ -12,7 +13,7 @@ import java.util.concurrent.RejectedExecutionException;
  * 算法执行调度协调器。
  *
  * @author hk
- * @date 2026-07-27 18:40:00
+ * @date 2026-07-28 16:33:34
  */
 @Service
 public class AlgorithmExecutionCoordinator {
@@ -23,7 +24,7 @@ public class AlgorithmExecutionCoordinator {
     /**
      * 算法进程启动服务。
      */
-    private final AlgorithmProcessLauncher processLauncher;
+    private final AlgorithmBusinessComponentRegistry componentRegistry;
     /**
      * 算法进程启动线程池。
      */
@@ -37,42 +38,40 @@ public class AlgorithmExecutionCoordinator {
      * 创建算法执行调度协调器。
      *
      * @param claimService 算法执行任务原子领取服务
-     * @param processLauncher 算法进程启动服务
+     * @param componentRegistry 算法业务组件注册中心
      * @param launcherExecutor 算法进程启动线程池
      * @param finalizerProvider 算法执行完成处理器提供器
      */
     public AlgorithmExecutionCoordinator(AlgorithmExecutionClaimService claimService,
-                                         AlgorithmProcessLauncher processLauncher,
+                                         AlgorithmBusinessComponentRegistry componentRegistry,
                                          @Qualifier("algorithmLauncherExecutor")
                                          ThreadPoolTaskExecutor launcherExecutor,
                                          ObjectProvider<AlgorithmExecutionFinalizer> finalizerProvider) {
         this.claimService = claimService;
-        this.processLauncher = processLauncher;
+        this.componentRegistry = componentRegistry;
         this.launcherExecutor = launcherExecutor;
         this.finalizerProvider = finalizerProvider;
     }
 
     /**
-     * 尝试调度指定串行分组中的下一条任务。
+     * 尝试调度指定业务类型中的下一条任务。
      *
-     * @param laneKey 串行执行分组标识
-     * @return 是否成功领取并提交任务
+     * @param businessType 业务类型
      */
-    public boolean tryDispatch(String laneKey) {
-        ClaimedAlgorithmExecution claimed = claimService.claimNext(laneKey);
+    public void tryDispatch(String businessType) {
+        ClaimedAlgorithmExecution claimed = claimService.claimNext(businessType);
         if (claimed == null) {
-            return false;
+            return;
         }
         try {
-            launcherExecutor.execute(() -> processLauncher.launch(claimed));
-            return true;
+            launcherExecutor.execute(() -> componentRegistry.getRequired(claimed.getExecution())
+                    .processHandler().start(claimed));
         } catch (RejectedExecutionException exception) {
             AlgorithmExecutionFinalizer finalizer = finalizerProvider.getIfAvailable();
             if (finalizer != null) {
-                finalizer.finalizeAbnormal(claimed.getExecution().getExecutionId(), claimed.getClaimToken(),
+                finalizer.finalizeAbnormal(claimed.getExecution().getExecutionId(),
                         "算法进程启动线程池已满");
             }
-            return false;
         }
     }
 }

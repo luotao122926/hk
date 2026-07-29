@@ -61,6 +61,11 @@ public class SysMessageOutboxDTO {
     private Integer maxRetries;
 
     /**
+     * 是否允许发送失败后自动重试。
+     */
+    private Boolean allowRetry;
+
+    /**
      * 已重试次数。
      */
     private Integer retryCount;

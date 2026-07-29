@@ -6,39 +6,41 @@
     <select id="selectEligibleForUpdate" resultType="com.hk.algorithm.domain.AlgorithmExecutionLog">
         select current.*
         from algorithm_execution_log current
-        where current.lane_key = #{laneKey}
+        where current.business_type = #{businessType}
           and current.execution_status = 'QUEUED'
           and not exists (
               select 1
               from algorithm_execution_log previous
-              where previous.lane_key = current.lane_key
-                and previous.queue_seq &lt; current.queue_seq
-                and previous.execution_status != 'COMPLETED'
+              where previous.business_type = current.business_type
+                and previous.execution_id &lt; current.execution_id
+                and previous.execution_status in (
+                    'CREATED', 'ASSEMBLING', 'QUEUED', 'RUNNING', 'TERMINATING', 'FINALIZING'
+                )
           )
-        order by current.queue_seq
+        order by current.execution_id
         limit 1
         for update skip locked
     </select>
 
     <update id="claim">
         update algorithm_execution_log
-        set execution_status = 'CLAIMED',
-            claim_token = #{claimToken},
+        set execution_status = 'RUNNING',
             worker_id = #{workerId},
             slot_id = #{slotId},
             lease_expire_time = #{leaseExpireTime},
             heartbeat_time = now(),
+            start_time = now(),
             version = version + 1,
             update_time = now()
         where execution_id = #{executionId}
           and execution_status = 'QUEUED'
     </update>
 
-    <select id="selectQueuedLaneKeys" resultType="java.lang.String">
-        select distinct lane_key
+    <select id="selectQueuedBusinessTypes" resultType="java.lang.String">
+        select distinct business_type
         from algorithm_execution_log
         where execution_status = 'QUEUED'
-        order by lane_key
+        order by business_type
         limit #{limit}
     </select>
 
@@ -46,14 +48,14 @@
         select *
         from algorithm_execution_log
         where worker_id = #{workerId}
-          and execution_status in ('PROCESS_STARTED', 'RUNNING')
+          and execution_status in ('RUNNING', 'TERMINATING')
         order by execution_id
     </select>
 
     <select id="selectExpiredExecutions" resultType="com.hk.algorithm.domain.AlgorithmExecutionLog">
         select *
         from algorithm_execution_log
-        where execution_status in ('CLAIMED', 'PROCESS_STARTED', 'RUNNING')
+        where execution_status in ('RUNNING', 'TERMINATING')
           and lease_expire_time &lt; now()
         order by lease_expire_time
         limit #{limit}
@@ -65,8 +67,7 @@
             update_time = now(),
             version = version + 1
         where execution_id = #{executionId}
-          and claim_token = #{claimToken}
-          and execution_status in ('CLAIMED', 'PROCESS_STARTED', 'RUNNING')
+          and execution_status in ('RUNNING', 'TERMINATING')
     </update>
 
     <update id="beginFinalizingExpired">
@@ -75,8 +76,26 @@
             update_time = now(),
             version = version + 1
         where execution_id = #{executionId}
-          and claim_token = #{claimToken}
-          and execution_status in ('CLAIMED', 'PROCESS_STARTED', 'RUNNING')
+          and execution_status in ('RUNNING', 'TERMINATING')
           and lease_expire_time &lt; now()
+    </update>
+
+    <update id="requestTermination">
+        update algorithm_execution_log
+        set complete_time = case
+                when execution_status in ('CREATED', 'ASSEMBLING', 'QUEUED') then now()
+                else complete_time
+            end,
+            execution_status = case
+                when execution_status in ('CREATED', 'ASSEMBLING', 'QUEUED') then 'CANCELLED'
+                else 'TERMINATING'
+            end,
+            error_message = '用户请求终止算法运算',
+            version = version + 1,
+            update_time = now()
+        where execution_id = #{executionId}
+          and execution_status in (
+              'CREATED', 'ASSEMBLING', 'QUEUED', 'RUNNING'
+          )
     </update>
 </mapper>

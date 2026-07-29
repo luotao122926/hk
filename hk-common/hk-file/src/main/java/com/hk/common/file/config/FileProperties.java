@@ -1,5 +1,7 @@
 package com.hk.common.file.config;
 
+import lombok.Getter;
+import lombok.Setter;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 import java.util.ArrayList;
@@ -11,6 +13,8 @@ import java.util.List;
  * @author hk
  * @date 2026-07-27 11:00:00
  */
+@Setter
+@Getter
 @ConfigurationProperties(prefix = "hk.file")
 public class FileProperties {
     /**
@@ -48,68 +52,14 @@ public class FileProperties {
      */
     private Referer referer = new Referer();
 
-    public String getStorageType() {
-        return storageType;
-    }
-
-    public void setStorageType(String storageType) {
-        this.storageType = storageType;
-    }
-
-    public String getDownloadType() {
-        return downloadType;
-    }
-
-    public void setDownloadType(String downloadType) {
-        this.downloadType = downloadType;
-    }
-
-    public boolean isEnableLog() {
-        return enableLog;
-    }
-
-    public void setEnableLog(boolean enableLog) {
-        this.enableLog = enableLog;
-    }
-
-    public Local getLocal() {
-        return local;
-    }
-
-    public void setLocal(Local local) {
-        this.local = local;
-    }
-
-    public Minio getMinio() {
-        return minio;
-    }
-
-    public void setMinio(Minio minio) {
-        this.minio = minio;
-    }
-
-    public Sandstone getSandstone() {
-        return sandstone;
-    }
-
-    public void setSandstone(Sandstone sandstone) {
-        this.sandstone = sandstone;
-    }
-
-    public Referer getReferer() {
-        return referer;
-    }
-
-    public void setReferer(Referer referer) {
-        this.referer = referer;
-    }
-
     /**
      * 本地文件存储配置。
      *
      * @author hk
      * @date 2026-07-27 11:00:00
      */
+    @Setter
+    @Getter
     public static class Local {
         /**
          * 本地文件访问域名。
@@ -126,29 +76,6 @@ public class FileProperties {
          */
         private String path = "uploadPath";
 
-        public String getDomain() {
-            return domain;
-        }
-
-        public void setDomain(String domain) {
-            this.domain = domain;
-        }
-
-        public String getPrefix() {
-            return prefix;
-        }
-
-        public void setPrefix(String prefix) {
-            this.prefix = prefix;
-        }
-
-        public String getPath() {
-            return path;
-        }
-
-        public void setPath(String path) {
-            this.path = path;
-        }
     }
 
     /**
@@ -157,6 +84,8 @@ public class FileProperties {
      * @author hk
      * @date 2026-07-27 11:00:00
      */
+    @Setter
+    @Getter
     public static class Minio {
         /**
          * MinIO 服务地址。
@@ -183,45 +112,6 @@ public class FileProperties {
          */
         private String domain;
 
-        public String getEndpoint() {
-            return endpoint;
-        }
-
-        public void setEndpoint(String endpoint) {
-            this.endpoint = endpoint;
-        }
-
-        public String getAccessKey() {
-            return accessKey;
-        }
-
-        public void setAccessKey(String accessKey) {
-            this.accessKey = accessKey;
-        }
-
-        public String getSecretKey() {
-            return secretKey;
-        }
-
-        public void setSecretKey(String secretKey) {
-            this.secretKey = secretKey;
-        }
-
-        public String getBucketName() {
-            return bucketName;
-        }
-
-        public void setBucketName(String bucketName) {
-            this.bucketName = bucketName;
-        }
-
-        public String getDomain() {
-            return domain;
-        }
-
-        public void setDomain(String domain) {
-            this.domain = domain;
-        }
     }
 
     /**
@@ -230,6 +120,8 @@ public class FileProperties {
      * @author hk
      * @date 2026-07-27 11:00:00
      */
+    @Setter
+    @Getter
     public static class Sandstone {
         /**
          * 杉岩服务地址。
@@ -256,45 +148,6 @@ public class FileProperties {
          */
         private String domain;
 
-        public String getEndpoint() {
-            return endpoint;
-        }
-
-        public void setEndpoint(String endpoint) {
-            this.endpoint = endpoint;
-        }
-
-        public String getAccessKey() {
-            return accessKey;
-        }
-
-        public void setAccessKey(String accessKey) {
-            this.accessKey = accessKey;
-        }
-
-        public String getSecretKey() {
-            return secretKey;
-        }
-
-        public void setSecretKey(String secretKey) {
-            this.secretKey = secretKey;
-        }
-
-        public String getBucketName() {
-            return bucketName;
-        }
-
-        public void setBucketName(String bucketName) {
-            this.bucketName = bucketName;
-        }
-
-        public String getDomain() {
-            return domain;
-        }
-
-        public void setDomain(String domain) {
-            this.domain = domain;
-        }
     }
 
     /**
@@ -303,6 +156,8 @@ public class FileProperties {
      * @author hk
      * @date 2026-07-27 11:00:00
      */
+    @Setter
+    @Getter
     public static class Referer {
         /**
          * 是否启用防盗链校验。
@@ -314,20 +169,5 @@ public class FileProperties {
          */
         private List<String> allowedDomains = new ArrayList<>();
 
-        public boolean isEnabled() {
-            return enabled;
-        }
-
-        public void setEnabled(boolean enabled) {
-            this.enabled = enabled;
-        }
-
-        public List<String> getAllowedDomains() {
-            return allowedDomains;
-        }
-
-        public void setAllowedDomains(List<String> allowedDomains) {
-            this.allowedDomains = allowedDomains;
-        }
     }
 }

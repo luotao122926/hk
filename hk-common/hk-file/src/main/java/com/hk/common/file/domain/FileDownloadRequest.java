@@ -1,6 +1,7 @@
 package com.hk.common.file.domain;
 
 import com.hk.common.file.enums.FileStorageEnum;
+import com.hk.common.file.enums.FileStorageType;
 
 /**
  * 文件下载请求。
@@ -28,6 +29,11 @@ public class FileDownloadRequest {
      * 文件业务存储目录。
      */
     private FileStorageEnum fileStorage;
+
+    /**
+     * 文件服务器存储方式，为空时使用系统默认文件服务器。
+     */
+    private FileStorageType storageType;
 
     public String getFileKey() {
         return fileKey;
@@ -59,5 +65,13 @@ public class FileDownloadRequest {
 
     public void setFileStorage(FileStorageEnum fileStorage) {
         this.fileStorage = fileStorage;
+    }
+
+    public FileStorageType getStorageType() {
+        return storageType;
+    }
+
+    public void setStorageType(FileStorageType storageType) {
+        this.storageType = storageType;
     }
 }

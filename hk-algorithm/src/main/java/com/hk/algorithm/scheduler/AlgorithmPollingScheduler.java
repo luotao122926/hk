@@ -12,7 +12,7 @@ import java.util.List;
  * 算法等待任务定时调度器。
  *
  * @author hk
- * @date 2026-07-27 18:50:00
+ * @date 2026-07-28 17:23:35
  */
 @Component
 public class AlgorithmPollingScheduler {
@@ -49,9 +49,9 @@ public class AlgorithmPollingScheduler {
      */
     @Scheduled(fixedDelayString = "${hk.algorithm.polling-interval-millis:30000}")
     public void dispatchQueuedExecutions() {
-        List<String> laneKeys = executionMapper.selectQueuedLaneKeys(properties.getPollingBatchSize());
-        for (String laneKey : laneKeys) {
-            coordinator.tryDispatch(laneKey);
+        List<String> businessTypes = executionMapper.selectQueuedBusinessTypes(properties.getPollingBatchSize());
+        for (String businessType : businessTypes) {
+            coordinator.tryDispatch(businessType);
         }
     }
 }

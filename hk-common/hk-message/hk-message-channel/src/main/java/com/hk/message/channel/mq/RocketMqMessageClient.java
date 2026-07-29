@@ -19,7 +19,7 @@ import org.springframework.stereotype.Component;
  * @date 2026-07-24 14:00:00
  */
 @Component
-@ConditionalOnMissingBean(MessageMqClient.class)
+@ConditionalOnMissingBean(RocketMqMessageClient.class)
 @ConditionalOnProperty(
         prefix = "hk.message.third-party.rocket-mq",
         name = "enabled",

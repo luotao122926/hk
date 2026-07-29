@@ -13,16 +13,23 @@ import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
+
+import java.util.concurrent.ThreadPoolExecutor;
 
 /**
  * 消息平台 Spring 自动配置。
  *
  * @author hk
- * @date 2026-07-24 10:00:00
+ * @date 2026-07-28 17:05:49
  */
 @AutoConfiguration
 @ConditionalOnClass(MessageSendAspect.class)
+@EnableConfigurationProperties(LocalMessageProperties.class)
 public class MessageAutoConfiguration {
     /**
      * 创建表达式上下文工厂。
@@ -102,7 +109,55 @@ public class MessageAutoConfiguration {
      */
     @Bean
     public MessageListenerRegistry messageListenerRegistry(
+            ObjectMapper objectMapper,
             ObjectProvider<MessageConsumeGateway> consumeGateway) {
-        return new MessageListenerRegistry(consumeGateway.getIfAvailable());
+        return new MessageListenerRegistry(objectMapper, consumeGateway.getIfAvailable());
+    }
+
+    /**
+     * 创建本地消息有界执行器。
+     *
+     * @param properties 本地消息通道配置
+     * @return 本地消息执行器
+     */
+    @Bean("localMessageExecutor")
+    @ConditionalOnMissingBean(name = "localMessageExecutor")
+    public ThreadPoolTaskExecutor localMessageExecutor(LocalMessageProperties properties) {
+        ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
+        int corePoolSize = Math.max(1, properties.getCorePoolSize());
+        executor.setCorePoolSize(corePoolSize);
+        executor.setMaxPoolSize(Math.max(corePoolSize, properties.getMaxPoolSize()));
+        executor.setQueueCapacity(Math.max(1, properties.getQueueCapacity()));
+        executor.setThreadNamePrefix("hk-message-local-");
+        executor.setRejectedExecutionHandler(new ThreadPoolExecutor.CallerRunsPolicy());
+        executor.initialize();
+        return executor;
+    }
+
+    /**
+     * 创建 Spring 本地消息通道。
+     *
+     * @param eventPublisher Spring 应用事件发布器
+     * @param taskExecutor 本地消息执行器
+     * @return Spring 本地消息通道
+     */
+    @Bean("localMessageChannel")
+    @ConditionalOnMissingBean(name = "localMessageChannel")
+    public LocalMessageChannel localMessageChannel(
+            ApplicationEventPublisher eventPublisher,
+            @Qualifier("localMessageExecutor") ThreadPoolTaskExecutor taskExecutor) {
+        return new LocalMessageChannel(eventPublisher, taskExecutor);
+    }
+
+    /**
+     * 创建 Spring 本地消息统一监听入口。
+     *
+     * @param listenerRegistry 消息监听方法注册表
+     * @return Spring 本地消息统一监听器
+     */
+    @Bean
+    @ConditionalOnMissingBean
+    public LocalMessageEventListener localMessageEventListener(MessageListenerRegistry listenerRegistry) {
+        return new LocalMessageEventListener(listenerRegistry);
     }
 }

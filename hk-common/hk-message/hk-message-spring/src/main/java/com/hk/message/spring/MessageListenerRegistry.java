@@ -1,13 +1,18 @@
 package com.hk.message.spring;
 
+import com.fasterxml.jackson.databind.JavaType;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.hk.message.core.annotation.MessageListener;
 import com.hk.message.core.gateway.MessageConsumeGateway;
+import com.hk.message.core.gateway.MessageInboundDispatcher;
 import com.hk.message.core.model.MessageEnvelope;
+import org.jspecify.annotations.NonNull;
 import org.springframework.aop.support.AopUtils;
 import org.springframework.beans.factory.config.BeanPostProcessor;
 
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
+import java.lang.reflect.Type;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -15,9 +20,14 @@ import java.util.concurrent.ConcurrentHashMap;
  * 消息监听方法注册表和分发器。
  *
  * @author hk
- * @date 2026-07-24 10:00:00
+ * @date 2026-07-28 17:14:50
  */
-public class MessageListenerRegistry implements BeanPostProcessor {
+public class MessageListenerRegistry implements BeanPostProcessor, MessageInboundDispatcher {
+    /**
+     * JSON 反序列化器。
+     */
+    private final ObjectMapper objectMapper;
+
     /**
      * 监听处理器索引。
      */
@@ -31,9 +41,11 @@ public class MessageListenerRegistry implements BeanPostProcessor {
     /**
      * 创建监听注册表。
      *
+     * @param objectMapper JSON 反序列化器
      * @param consumeGateway 消费记录网关
      */
-    public MessageListenerRegistry(MessageConsumeGateway consumeGateway) {
+    public MessageListenerRegistry(ObjectMapper objectMapper, MessageConsumeGateway consumeGateway) {
+        this.objectMapper = objectMapper;
         this.consumeGateway = consumeGateway;
     }
 
@@ -45,7 +57,7 @@ public class MessageListenerRegistry implements BeanPostProcessor {
      * @return 原 Bean
      */
     @Override
-    public Object postProcessAfterInitialization(Object bean, String beanName) {
+    public Object postProcessAfterInitialization(@NonNull Object bean, @NonNull String beanName) {
         Class<?> targetClass = AopUtils.getTargetClass(bean);
         for (Method method : targetClass.getDeclaredMethods()) {
             MessageListener annotation = method.getAnnotation(MessageListener.class);
@@ -68,6 +80,18 @@ public class MessageListenerRegistry implements BeanPostProcessor {
         handlers.values().stream()
                 .filter(handler -> matches(handler.annotation, envelope))
                 .forEach(handler -> invoke(handler, envelope, payload));
+    }
+
+    /**
+     * 根据每个监听方法声明的参数类型反序列化并分发消息。
+     *
+     * @param envelope 消息信封
+     */
+    @Override
+    public void dispatch(MessageEnvelope envelope) {
+        handlers.values().stream()
+                .filter(handler -> matches(handler.annotation, envelope))
+                .forEach(handler -> invoke(handler, envelope, readPayload(handler, envelope)));
     }
 
     /**
@@ -118,6 +142,49 @@ public class MessageListenerRegistry implements BeanPostProcessor {
     private boolean matches(MessageListener annotation, MessageEnvelope envelope) {
         return annotation.businessType().equals(envelope.getBusinessType())
                 && (annotation.topic().isBlank() || annotation.topic().equals(envelope.getTopic()));
+    }
+
+    /**
+     * 根据监听方法的业务载荷参数类型读取消息内容。
+     *
+     * @param handler 消息监听处理器
+     * @param envelope 消息信封
+     * @return 反序列化后的业务载荷，不需要载荷参数时返回空
+     */
+    private Object readPayload(Handler handler, MessageEnvelope envelope) {
+        Type payloadType = resolvePayloadType(handler.method);
+        if (payloadType == null) {
+            return null;
+        }
+        try {
+            JavaType javaType = objectMapper.getTypeFactory().constructType(payloadType);
+            return objectMapper.readValue(envelope.getPayloadJson(), javaType);
+        } catch (Exception exception) {
+            throw new IllegalStateException("消息内容反序列化失败", exception);
+        }
+    }
+
+    /**
+     * 解析监听方法声明的业务载荷参数类型。
+     *
+     * @param method 消息监听方法
+     * @return 业务载荷参数类型，不需要业务载荷时返回空
+     */
+    private Type resolvePayloadType(Method method) {
+        int parameterCount = method.getParameterCount();
+        if (parameterCount == 0) {
+            return null;
+        }
+        Class<?>[] parameterTypes = method.getParameterTypes();
+        Type[] genericParameterTypes = method.getGenericParameterTypes();
+        if (parameterCount == 1) {
+            return MessageEnvelope.class.isAssignableFrom(parameterTypes[0])
+                    ? null : genericParameterTypes[0];
+        }
+        if (parameterCount == 2 && MessageEnvelope.class.isAssignableFrom(parameterTypes[0])) {
+            return genericParameterTypes[1];
+        }
+        throw new IllegalStateException("消息监听方法参数必须为业务载荷或消息信封加业务载荷");
     }
 
     /**

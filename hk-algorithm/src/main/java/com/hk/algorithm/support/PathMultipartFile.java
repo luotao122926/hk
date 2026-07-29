@@ -1,5 +1,6 @@
 package com.hk.algorithm.support;
 
+import org.jspecify.annotations.NonNull;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.File;
@@ -10,16 +11,18 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 
 /**
- * 基于磁盘路径的表单文件适配器。
+ * 基于磁盘路径的表单文件适配器，用于将本地临时归档交给 hk-file 上传。
  *
  * @author hk
- * @date 2026-07-27 18:00:00
+ * @date 2026-07-29 09:31:17
  */
 public class PathMultipartFile implements MultipartFile {
+
     /**
      * 源文件路径。
      */
     private final Path path;
+
     /**
      * 文件内容类型。
      */
@@ -42,7 +45,7 @@ public class PathMultipartFile implements MultipartFile {
      * @return 表单字段名称
      */
     @Override
-    public String getName() {
+    public @NonNull String getName() {
         return "file";
     }
 
@@ -108,7 +111,7 @@ public class PathMultipartFile implements MultipartFile {
      * @throws IOException 文件读取失败时抛出
      */
     @Override
-    public InputStream getInputStream() throws IOException {
+    public @NonNull InputStream getInputStream() throws IOException {
         return Files.newInputStream(path);
     }
 

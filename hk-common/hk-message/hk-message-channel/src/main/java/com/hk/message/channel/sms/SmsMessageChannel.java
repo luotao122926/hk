@@ -1,51 +1,41 @@
 package com.hk.message.channel.sms;
 
-import com.hk.message.channel.retry.AbstractRetryingMessageChannel;
+import com.hk.message.channel.support.AbstractProviderMessageChannel;
 import com.hk.message.core.enums.MessageChannelType;
 import com.hk.message.core.gateway.MessageOutboxGateway;
 import com.hk.message.core.model.MessageEnvelope;
 
+import java.util.List;
+
 /**
- * 短信消息通道。
+ * 短信一级消息通道，统一处理接收人校验、重试和短信客户端选择。
  *
  * @author hk
- * @date 2026-07-24 10:00:00
+ * @date 2026-07-29 11:15:00
  */
-public class SmsMessageChannel extends AbstractRetryingMessageChannel {
-    /**
-     * 短信客户端。
-     */
-    private final MessageSmsClient client;
+public class SmsMessageChannel extends AbstractProviderMessageChannel<MessageSmsClient> {
 
     /**
-     * 创建短信通道。
+     * 创建短信一级消息通道。
      *
-     * @param client 短信客户端
+     * @param clients 短信次级客户端列表
+     * @param outboxGateway 发件箱状态回写网关
      */
-    public SmsMessageChannel(MessageSmsClient client, MessageOutboxGateway outboxGateway) {
-        super(outboxGateway);
-        this.client = client;
+    public SmsMessageChannel(List<MessageSmsClient> clients, MessageOutboxGateway outboxGateway) {
+        super(MessageChannelType.SMS, clients, outboxGateway);
     }
 
     /**
-     * 获取通道类型。
+     * 在具体短信客户端发送前校验短信公共参数。
      *
-     * @return 短信类型
-     */
-    @Override
-    public MessageChannelType getType() {
-        return MessageChannelType.SMS;
-    }
-
-    /**
-     * 执行一次短信发送。
-     *
+     * @param sender 已选择的短信次级客户端
      * @param envelope 消息信封
-     * @throws Exception 发送失败时抛出
      */
     @Override
-    protected void doSend(MessageEnvelope envelope) {
-        client.send(envelope);
+    protected void beforeProviderSend(MessageSmsClient sender, MessageEnvelope envelope) {
+        if (envelope.getReceivers() == null || envelope.getReceivers().isEmpty()) {
+            throw new IllegalArgumentException("短信接收人不能为空");
+        }
     }
 
     /**

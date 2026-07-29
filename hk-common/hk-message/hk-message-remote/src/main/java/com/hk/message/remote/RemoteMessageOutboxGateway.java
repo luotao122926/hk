@@ -56,6 +56,7 @@ public class RemoteMessageOutboxGateway implements MessageOutboxGateway {
             dto.setTitle(envelope.getTitle());
             dto.setReceiversJson(objectMapper.writeValueAsString(envelope.getReceivers()));
             dto.setMaxRetries(maxRetries);
+            dto.setAllowRetry(envelope.isAllowRetry());
             remoteMessageService.saveOutbox(dto);
         } catch (Exception exception) {
             throw new IllegalStateException("保存消息发件箱失败", exception);

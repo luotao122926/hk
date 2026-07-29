@@ -43,10 +43,6 @@ public class AlgorithmNotifyPayload {
      */
     private String message;
     /**
-     * 输出文件制品主键。
-     */
-    private Long outputArtifactId;
-    /**
      * 解析完成时间。
      */
     private LocalDateTime completedAt;

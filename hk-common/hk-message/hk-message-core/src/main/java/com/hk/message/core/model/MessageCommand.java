@@ -1,7 +1,6 @@
 package com.hk.message.core.model;
 
 import com.hk.message.core.enums.MessageChannelType;
-import com.hk.message.core.enums.MessageSendMode;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.Setter;
@@ -13,7 +12,7 @@ import java.util.Map;
  * 消息发送命令。
  *
  * @author hk
- * @date 2026-07-24 10:00:00
+ * @date 2026-07-28 13:09:32
  */
 @Getter
 @Setter
@@ -55,7 +54,7 @@ public class MessageCommand {
     private Map<String, Object> attributes;
 
     /**
-     * 发送通道列表。
+     * 需要逐一发送的通道列表。
      */
     private MessageChannelType[] channels;
 
@@ -65,12 +64,12 @@ public class MessageCommand {
     private String sendType;
 
     /**
-     * 多通道发送模式。
-     */
-    private MessageSendMode mode;
-
-    /**
      * 最大重试次数。
      */
     private int maxRetries;
+
+    /**
+     * 是否允许发送失败后自动重试，默认不允许。
+     */
+    private boolean allowRetry;
 }

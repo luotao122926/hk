@@ -1,6 +1,6 @@
 package com.hk.message.channel.mail;
 
-import com.hk.message.channel.strategy.MessageConcreteSender;
+import com.hk.message.channel.MessageChannelSender;
 import com.hk.message.core.enums.MessageChannelType;
 import com.hk.message.core.model.MessageEnvelope;
 
@@ -10,7 +10,7 @@ import com.hk.message.core.model.MessageEnvelope;
  * @author hk
  * @date 2026-07-24 20:30:00
  */
-public interface MailMessageClient extends MessageConcreteSender {
+public interface MailMessageClient extends MessageChannelSender {
     /**
      * 获取邮件通道类型。
      *

@@ -1,17 +1,21 @@
 package com.hk.algorithm.support;
 
+import lombok.Getter;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
+import java.util.Comparator;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.TimeUnit;
 
 /**
  * 当前节点算法进程运行信息注册表。
  *
  * @author hk
- * @date 2026-07-27 18:30:00
+ * @date 2026-07-28 10:30:19
  */
 @Component
 public class AlgorithmProcessRegistry {
@@ -58,8 +62,8 @@ public class AlgorithmProcessRegistry {
      */
     public void terminate(Long executionId) {
         ProcessEntry entry = processes.get(executionId);
-        if (entry != null && entry.isAlive()) {
-            entry.process.destroyForcibly();
+        if (entry != null) {
+            entry.terminate();
         }
     }
 
@@ -67,20 +71,24 @@ public class AlgorithmProcessRegistry {
      * 算法进程运行信息。
      *
      * @author hk
-     * @date 2026-07-27 18:30:00
+     * @date 2026-07-28 10:30:19
      */
     public static class ProcessEntry {
         /**
          * 算法进程对象。
          */
         private final Process process;
+
         /**
          * 进程退出时间。
          */
+        @Getter
         private volatile LocalDateTime exitTime;
+
         /**
          * 进程退出编码。
          */
+        @Getter
         private volatile Integer exitCode;
 
         /**
@@ -102,21 +110,24 @@ public class AlgorithmProcessRegistry {
         }
 
         /**
-         * 获取进程退出时间。
-         *
-         * @return 进程退出时间
+         * 强制终止算法主进程及其全部子进程，并等待主进程退出。
          */
-        public LocalDateTime getExitTime() {
-            return exitTime;
-        }
-
-        /**
-         * 获取进程退出编码。
-         *
-         * @return 进程退出编码
-         */
-        public Integer getExitCode() {
-            return exitCode;
+        private void terminate() {
+            List<ProcessHandle> descendants = process.descendants()
+                    .sorted(Comparator.comparingLong(ProcessHandle::pid).reversed())
+                    .toList();
+            descendants.forEach(ProcessHandle::destroyForcibly);
+            if (process.isAlive()) {
+                process.destroyForcibly();
+            }
+            try {
+                process.waitFor(5, TimeUnit.SECONDS);
+            } catch (InterruptedException exception) {
+                Thread.currentThread().interrupt();
+            }
+            descendants.stream()
+                    .filter(ProcessHandle::isAlive)
+                    .forEach(ProcessHandle::destroyForcibly);
         }
 
         /**

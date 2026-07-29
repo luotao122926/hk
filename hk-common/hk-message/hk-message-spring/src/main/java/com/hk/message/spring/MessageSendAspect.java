@@ -22,7 +22,7 @@ import java.util.List;
  * 消息发送注解切面。
  *
  * @author hk
- * @date 2026-07-24 10:00:00
+ * @date 2026-07-28 13:09:32
  */
 @Aspect
 public class MessageSendAspect {
@@ -107,8 +107,8 @@ public class MessageSendAspect {
                 .receivers(normalizeReceivers(receivers))
                 .channels(annotation.channels())
                 .sendType(annotation.sendType())
-                .mode(annotation.mode())
                 .maxRetries(annotation.maxRetries())
+                .allowRetry(annotation.allowRetry())
                 .build();
         publish(command, annotation.afterCommit());
         return result;

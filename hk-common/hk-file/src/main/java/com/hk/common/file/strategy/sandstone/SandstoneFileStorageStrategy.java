@@ -7,7 +7,6 @@ import com.hk.common.file.domain.FileInfo;
 import com.hk.common.file.domain.FileUploadRequest;
 import com.hk.common.file.enums.FileStorageType;
 import com.hk.common.file.strategy.AbstractFileStorageStrategy;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
 /**
@@ -17,11 +16,10 @@ import org.springframework.stereotype.Component;
  * @date 2026-07-27 11:00:00
  */
 @Component
-@ConditionalOnProperty(prefix = "hk.file", name = "storage-type", havingValue = "sandstone")
 public class SandstoneFileStorageStrategy extends AbstractFileStorageStrategy {
     @Override
-    public String getStorageType() {
-        return FileStorageType.SANDSTONE.getCode();
+    public FileStorageType getStorageType() {
+        return FileStorageType.SANDSTONE;
     }
 
     @Override

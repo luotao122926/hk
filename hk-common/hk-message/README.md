@@ -5,9 +5,9 @@
 ## 模块职责
 
 - `hk-message-core`：消息模型、注解、SpEL、模板渲染器和扩展接口。
-- `hk-message-spring`：`@MessageSend` AOP、`@MessageListener` 注册和 Spring 自动配置。
+- `hk-message-spring`：`@MessageSend` AOP、`@MessageListener` 注册、LOCAL 进程内通道和 Spring 自动配置。
 - `hk-message-remote`：通过 `hk-api-system` 调用 `hk-system` 的模板、发件箱和消费记录接口。
-- `hk-message-channel`：MQ、邮件、短信和 Redis Streams 通道适配器。
+- `hk-message-channel`：MQ、邮件、短信和 Redis Pub/Sub 通道适配器。
 
 ## 业务模块依赖
 
@@ -28,9 +28,9 @@
 </dependency>
 ```
 
-MQ、短信和邮件均提供客户端 SPI，业务模块按供应商实现 `MessageMqClient`、`MessageSmsClient` 或 `MailMessageClient` Bean；这些客户端会作为 `MessageClientStrategy` 被统一注册并由通用通道分发。邮件默认提供基于 Spring Mail 的实现，Redis 使用 Redis Streams。
+MQ、短信和邮件均提供次级发送器 SPI，业务模块按供应商实现 `MessageMqClient`、`MessageSmsClient` 或 `MailMessageClient` Bean；对应一级通道只注册本类型发送器，并根据 `sendType` 选择具体实现。邮件默认提供基于 Spring Mail 的实现，Redis 使用 Pub/Sub 发布订阅。
 
-RocketMQ、Redis Streams、飞书、企业微信和钉钉均提供了可直接使用的发送策略；也可以实现 `MessageClientStrategy` 或对应客户端 SPI 后接入其他平台，无需修改 `MessageChannelAutoConfiguration`。
+RocketMQ、Redis Pub/Sub、飞书、企业微信和钉钉均提供了可直接使用的次级发送器；也可以实现对应客户端 SPI 接入其他平台，无需修改总通道。详细设计、时序图和扩展示例参见 [ARCHITECTURE.md](./ARCHITECTURE.md)。
 
 ## 发送消息
 
@@ -114,7 +114,32 @@ public void consume(MessageEnvelope envelope, OrderCreatedEvent event) {
 }
 ```
 
-MQ 或 Redis Streams 的底层监听器接收消息后，调用 `MessageListenerRegistry.dispatch` 完成统一分发。消费记录通过 `hk-system` 远程接口保存，并以 `message_id + consumer_code` 做幂等控制。
+LOCAL、MQ 或 Redis Pub/Sub 的底层监听器接收消息后，调用 `MessageListenerRegistry.dispatch` 完成统一分发。监听方法可以只声明业务载荷，也可以同时声明 `MessageEnvelope` 和业务载荷，注册表会按参数类型反序列化 `payloadJson`。消费记录通过 `hk-system` 远程接口保存，并以 `message_id + consumer_code` 做幂等控制。
+
+Redis 通道将完整消息信封发布到 `hk:message:{topic}`，监听容器订阅 `hk:message:*` 并即时回调，不使用定时扫描。频道前缀可以调整：
+
+```yaml
+hk:
+  message:
+    redis:
+      channel-prefix: "hk:message:"
+
+消息默认不允许自动重试。需要重试时，可以在组装 `MessageCommand` 时设置 `allowRetry(true)`，或在 `@MessageSend` 中设置 `allowRetry = true`，并配合 `maxRetries` 指定最大重试次数。
+      default-topic: default
+```
+
+Redis Pub/Sub 只向在线订阅节点推送，不保存离线消息，也不提供消费确认和失败重投。发送时没有任何在线订阅者会按通道发送失败处理；消息已经推送后发生的节点宕机或消费异常仍不会由 Redis 自动补发。需要持久化、确认和故障恢复时应选择 MQ，而不是 REDIS。
+
+LOCAL 使用 Spring Event 和有界线程池实现节点内异步投递，不写集中式发件箱，也不提供节点故障恢复，适用于允许进程退出时丢失的本地任务。线程池可按应用容量调整：
+
+```yaml
+hk:
+  message:
+    local:
+      core-pool-size: 2
+      max-pool-size: 4
+      queue-capacity: 1000
+```
 
 ## 模板占位符
 

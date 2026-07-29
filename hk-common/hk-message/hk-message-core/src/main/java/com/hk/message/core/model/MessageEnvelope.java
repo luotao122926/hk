@@ -3,6 +3,7 @@ package com.hk.message.core.model;
 import com.hk.message.core.enums.MessageChannelType;
 import lombok.Builder;
 import lombok.Getter;
+import lombok.extern.jackson.Jacksonized;
 
 import java.util.List;
 
@@ -10,10 +11,11 @@ import java.util.List;
  * 通道统一消息信封。
  *
  * @author hk
- * @date 2026-07-24 10:00:00
+ * @date 2026-07-28 17:14:50
  */
 @Getter
 @Builder
+@Jacksonized
 public class MessageEnvelope {
     /**
      * 消息唯一标识。
@@ -39,6 +41,11 @@ public class MessageEnvelope {
      * 最大重试次数。
      */
     private final Integer maxRetries;
+
+    /**
+     * 是否允许发送失败后自动重试。
+     */
+    private final boolean allowRetry;
 
     /**
      * 已渲染的消息正文。

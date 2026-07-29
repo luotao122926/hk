@@ -1,7 +1,13 @@
 package com.hk.common.file.log;
 
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
+import com.hk.common.core.web.domain.BaseEntity;
 import com.hk.common.file.enums.FileOperationStatus;
 import com.hk.common.file.enums.FileOperationType;
+import lombok.Getter;
+import lombok.Setter;
 
 /**
  * 文件操作日志对象。
@@ -9,7 +15,16 @@ import com.hk.common.file.enums.FileOperationType;
  * @author hk
  * @date 2026-07-27 11:00:00
  */
-public class FileOperationLog {
+@Setter
+@Getter
+@TableName("sys_file_operation_log")
+public class FileOperationLog extends BaseEntity {
+    /**
+     * 文件操作日志标识。
+     */
+    @TableId(value = "file_log_id", type = IdType.AUTO)
+    private Long fileLogId;
+
     /**
      * 业务类型编码。
      */
@@ -85,123 +100,4 @@ public class FileOperationLog {
      */
     private String operName;
 
-    public String getBusinessType() {
-        return businessType;
-    }
-
-    public void setBusinessType(String businessType) {
-        this.businessType = businessType;
-    }
-
-    public FileOperationType getOperationType() {
-        return operationType;
-    }
-
-    public void setOperationType(FileOperationType operationType) {
-        this.operationType = operationType;
-    }
-
-    public FileOperationStatus getStatus() {
-        return status;
-    }
-
-    public void setStatus(FileOperationStatus status) {
-        this.status = status;
-    }
-
-    public String getStorageType() {
-        return storageType;
-    }
-
-    public void setStorageType(String storageType) {
-        this.storageType = storageType;
-    }
-
-    public String getDownloadType() {
-        return downloadType;
-    }
-
-    public void setDownloadType(String downloadType) {
-        this.downloadType = downloadType;
-    }
-
-    public String getFileName() {
-        return fileName;
-    }
-
-    public void setFileName(String fileName) {
-        this.fileName = fileName;
-    }
-
-    public String getFileKey() {
-        return fileKey;
-    }
-
-    public void setFileKey(String fileKey) {
-        this.fileKey = fileKey;
-    }
-
-    public String getFileUrl() {
-        return fileUrl;
-    }
-
-    public void setFileUrl(String fileUrl) {
-        this.fileUrl = fileUrl;
-    }
-
-    public Long getFileSize() {
-        return fileSize;
-    }
-
-    public void setFileSize(Long fileSize) {
-        this.fileSize = fileSize;
-    }
-
-    public Integer getTotalCount() {
-        return totalCount;
-    }
-
-    public void setTotalCount(Integer totalCount) {
-        this.totalCount = totalCount;
-    }
-
-    public Integer getSuccessCount() {
-        return successCount;
-    }
-
-    public void setSuccessCount(Integer successCount) {
-        this.successCount = successCount;
-    }
-
-    public Integer getErrorCount() {
-        return errorCount;
-    }
-
-    public void setErrorCount(Integer errorCount) {
-        this.errorCount = errorCount;
-    }
-
-    public String getErrorMessage() {
-        return errorMessage;
-    }
-
-    public void setErrorMessage(String errorMessage) {
-        this.errorMessage = errorMessage;
-    }
-
-    public Long getCostTime() {
-        return costTime;
-    }
-
-    public void setCostTime(Long costTime) {
-        this.costTime = costTime;
-    }
-
-    public String getOperName() {
-        return operName;
-    }
-
-    public void setOperName(String operName) {
-        this.operName = operName;
-    }
 }

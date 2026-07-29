@@ -1,10 +1,8 @@
 package com.hk.algorithm.config;
 
-import com.hk.algorithm.domain.enums.AlgorithmCompletionMode;
-import com.hk.algorithm.domain.enums.AlgorithmDispatchMode;
-import com.hk.algorithm.domain.enums.AlgorithmFileReadMode;
 import com.hk.algorithm.domain.enums.AlgorithmMessagePromptType;
 import com.hk.common.core.exception.ServiceException;
+import com.hk.message.core.enums.MessageChannelType;
 import lombok.Getter;
 import lombok.Setter;
 import org.springframework.boot.context.properties.ConfigurationProperties;
@@ -19,44 +17,17 @@ import java.util.Map;
  * 算法执行配置属性。
  *
  * @author hk
- * @date 2026-07-27 17:30:00
+ * @date 2026-07-28 17:23:35
  */
 @ConfigurationProperties(prefix = "hk.algorithm")
 @Getter
 @Setter
 public class AlgorithmExecutionProperties {
-    /**
-     * 算法临时工作根目录。
-     */
-    private Path workRoot = Path.of("algorithm-work");
+
     /**
      * 算法脚本受控根目录。
      */
     private Path scriptRoot = Path.of("algorithm-scripts");
-    /**
-     * 默认调度方式。
-     */
-    private AlgorithmDispatchMode dispatchMode = AlgorithmDispatchMode.DIRECT;
-    /**
-     * 默认完成事件发送方式。
-     */
-    private List<AlgorithmCompletionMode> completionModes = new ArrayList<>(List.of(AlgorithmCompletionMode.LOCAL_EVENT));
-    /**
-     * 默认文件存储策略类型。
-     */
-    private String storageType = "local";
-    /**
-     * 默认文件读取方式。
-     */
-    private AlgorithmFileReadMode readMode = AlgorithmFileReadMode.STREAM;
-    /**
-     * 默认是否在业务结果解析完成后写入系统提示消息。
-     */
-    private boolean notifyEnabled;
-    /**
-     * 默认系统消息提示类型。
-     */
-    private AlgorithmMessagePromptType messagePromptType = AlgorithmMessagePromptType.AUTO;
     /**
      * 集群可同时运行的算法进程数量。
      */
@@ -86,9 +57,32 @@ public class AlgorithmExecutionProperties {
      */
     private int pollingBatchSize = 100;
     /**
+     * 业务类型执行策略映射。
+     */
+    private Map<String, BusinessPolicy> businessTypes = new HashMap<>();
+
+    /**
      * 算法定义映射。
      */
     private Map<String, Definition> definitions = new HashMap<>();
+
+    /**
+     * 获取指定业务类型的执行策略。
+     *
+     * @param businessType 业务类型
+     * @return 业务类型执行策略
+     * @throws ServiceException 业务类型执行策略不存在时抛出
+     */
+    public BusinessPolicy getRequiredBusinessPolicy(String businessType) {
+        BusinessPolicy policy = businessTypes.get(businessType);
+        if (policy == null) {
+            throw new ServiceException("未配置算法业务类型执行策略: " + businessType);
+        }
+        if (policy.getMessageChannel() == null) {
+            throw new ServiceException("未配置算法业务类型消息通道: " + businessType);
+        }
+        return policy;
+    }
 
     /**
      * 获取指定编码的算法定义。
@@ -106,6 +100,36 @@ public class AlgorithmExecutionProperties {
     }
 
     /**
+     * 单个业务类型的算法执行策略。
+     *
+     * @author hk
+     * @date 2026-07-28 10:16:46
+     */
+    @Getter
+    @Setter
+    public static class BusinessPolicy {
+        /**
+         * 业务类型对应的算法编码。
+         */
+        private String algorithmCode;
+
+        /**
+         * 算法内部事件发送通道。
+         */
+        private MessageChannelType messageChannel;
+
+        /**
+         * 是否在业务结果解析完成后写入系统提示消息。
+         */
+        private boolean notifyEnabled;
+
+        /**
+         * 默认系统消息提示类型。
+         */
+        private AlgorithmMessagePromptType messagePromptType = AlgorithmMessagePromptType.AUTO;
+    }
+
+    /**
      * 单个算法的运行协议定义。
      *
      * @author hk
@@ -114,6 +138,7 @@ public class AlgorithmExecutionProperties {
     @Getter
     @Setter
     public static class Definition {
+
         /**
          * Windows 系统命令模板。
          */
@@ -122,18 +147,6 @@ public class AlgorithmExecutionProperties {
          * Linux 系统命令模板。
          */
         private List<String> linuxCommand = new ArrayList<>();
-        /**
-         * 输出文件名称。
-         */
-        private String outputFileName = "output.json";
-        /**
-         * 状态文件名称。
-         */
-        private String statusFileName = "status.json";
-        /**
-         * 运行日志文件名称。
-         */
-        private String logFileName = "run.log";
         /**
          * 单次运行最大持续秒数。
          */

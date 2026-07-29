@@ -12,41 +12,39 @@ import java.util.List;
  * 算法执行日志数据访问接口。
  *
  * @author hk
- * @date 2026-07-27 17:40:00
+ * @date 2026-07-28 17:23:35
  */
 @Mapper
 public interface AlgorithmExecutionLogMapper extends BaseMapper<AlgorithmExecutionLog> {
     /**
-     * 锁定指定串行分组中最早且前序已完成的等待任务。
+     * 锁定指定业务类型中最早且前序已完成的等待任务。
      *
-     * @param laneKey 串行执行分组标识
+     * @param businessType 业务类型
      * @return 可领取的执行日志，不存在时返回空
      */
-    AlgorithmExecutionLog selectEligibleForUpdate(@Param("laneKey") String laneKey);
+    AlgorithmExecutionLog selectEligibleForUpdate(@Param("businessType") String businessType);
 
     /**
-     * 将等待任务原子更新为已领取状态。
+     * 将等待任务原子更新为运行状态并绑定执行节点。
      *
      * @param executionId 执行日志主键
-     * @param claimToken 领取隔离令牌
      * @param workerId 执行节点标识
      * @param slotId 容量槽主键
      * @param leaseExpireTime 租约到期时间
      * @return 更新记录数
      */
     int claim(@Param("executionId") Long executionId,
-              @Param("claimToken") String claimToken,
               @Param("workerId") String workerId,
               @Param("slotId") Long slotId,
               @Param("leaseExpireTime") LocalDateTime leaseExpireTime);
 
     /**
-     * 查询存在等待任务的串行分组。
+     * 查询存在等待任务的业务类型。
      *
      * @param limit 最大返回数量
-     * @return 串行分组标识列表
+     * @return 业务类型列表
      */
-    List<String> selectQueuedLaneKeys(@Param("limit") int limit);
+    List<String> selectQueuedBusinessTypes(@Param("limit") int limit);
 
     /**
      * 查询当前节点负责监控的运行任务。
@@ -65,22 +63,26 @@ public interface AlgorithmExecutionLogMapper extends BaseMapper<AlgorithmExecuti
     List<AlgorithmExecutionLog> selectExpiredExecutions(@Param("limit") int limit);
 
     /**
-     * 使用领取令牌进入文件制品收集阶段。
+     * 原子进入执行结果收口阶段。
      *
      * @param executionId 执行日志主键
-     * @param claimToken 领取隔离令牌
      * @return 更新记录数
      */
-    int beginFinalizing(@Param("executionId") Long executionId,
-                        @Param("claimToken") String claimToken);
+    int beginFinalizing(@Param("executionId") Long executionId);
 
     /**
      * 仅在执行租约仍然过期时抢占异常收口权。
      *
      * @param executionId 执行日志主键
-     * @param claimToken 领取隔离令牌
      * @return 更新记录数
      */
-    int beginFinalizingExpired(@Param("executionId") Long executionId,
-                               @Param("claimToken") String claimToken);
+    int beginFinalizingExpired(@Param("executionId") Long executionId);
+
+    /**
+     * 修改尚未完成任务的执行状态；未启动任务直接取消，运行任务进入终止中状态。
+     *
+     * @param executionId 执行日志主键
+     * @return 更新记录数
+     */
+    int requestTermination(@Param("executionId") Long executionId);
 }

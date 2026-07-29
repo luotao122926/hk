@@ -11,7 +11,7 @@ import java.time.LocalDateTime;
  * 算法执行容量槽数据访问接口。
  *
  * @author hk
- * @date 2026-07-27 17:40:00
+ * @date 2026-07-28 16:33:34
  */
 @Mapper
 public interface AlgorithmExecutionSlotMapper extends BaseMapper<AlgorithmExecutionSlot> {
@@ -35,36 +35,34 @@ public interface AlgorithmExecutionSlotMapper extends BaseMapper<AlgorithmExecut
      *
      * @param slotId 容量槽主键
      * @param executionId 执行日志主键
-     * @param claimToken 领取隔离令牌
      * @param workerId 执行节点标识
      * @param leaseExpireTime 租约到期时间
      * @return 更新记录数
      */
     int occupy(@Param("slotId") Long slotId,
                @Param("executionId") Long executionId,
-               @Param("claimToken") String claimToken,
                @Param("workerId") String workerId,
                @Param("leaseExpireTime") LocalDateTime leaseExpireTime);
 
     /**
-     * 根据执行任务和领取令牌释放容量槽。
+     * 根据执行任务和所属节点释放容量槽。
      *
      * @param executionId 执行日志主键
-     * @param claimToken 领取隔离令牌
+     * @param workerId 执行节点标识
      * @return 更新记录数
      */
     int release(@Param("executionId") Long executionId,
-                @Param("claimToken") String claimToken);
+                @Param("workerId") String workerId);
 
     /**
      * 续租指定算法执行占用的容量槽。
      *
      * @param executionId 执行日志主键
-     * @param claimToken 领取隔离令牌
+     * @param workerId 执行节点标识
      * @param leaseExpireTime 新的租约到期时间
      * @return 更新记录数
      */
     int renew(@Param("executionId") Long executionId,
-              @Param("claimToken") String claimToken,
+              @Param("workerId") String workerId,
               @Param("leaseExpireTime") LocalDateTime leaseExpireTime);
 }

@@ -7,7 +7,6 @@ import com.hk.algorithm.domain.model.ClaimedAlgorithmExecution;
 import com.hk.algorithm.mapper.AlgorithmExecutionLogMapper;
 import com.hk.algorithm.mapper.AlgorithmExecutionSlotMapper;
 import com.hk.algorithm.support.AlgorithmWorkerIdentity;
-import com.hk.common.core.utils.uuid.IdUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,7 +16,7 @@ import java.time.LocalDateTime;
  * 算法执行任务原子领取服务。
  *
  * @author hk
- * @date 2026-07-27 18:10:00
+ * @date 2026-07-28 16:33:34
  */
 @Service
 public class AlgorithmExecutionClaimService {
@@ -57,38 +56,36 @@ public class AlgorithmExecutionClaimService {
     }
 
     /**
-     * 原子领取指定串行分组中的下一条可执行任务。
+     * 原子领取指定业务类型中的下一条可执行任务。
      *
-     * @param laneKey 串行执行分组标识
+     * @param businessType 业务类型
      * @return 已领取任务，无容量或无任务时返回空
      */
     @Transactional(rollbackFor = Exception.class)
-    public ClaimedAlgorithmExecution claimNext(String laneKey) {
+    public ClaimedAlgorithmExecution claimNext(String businessType) {
         AlgorithmExecutionSlot slot = slotMapper.selectFreeForUpdate();
         if (slot == null) {
             return null;
         }
-        AlgorithmExecutionLog execution = executionMapper.selectEligibleForUpdate(laneKey);
+        AlgorithmExecutionLog execution = executionMapper.selectEligibleForUpdate(businessType);
         if (execution == null) {
             return null;
         }
-        String claimToken = IdUtils.fastSimpleUUID();
         LocalDateTime leaseExpireTime = LocalDateTime.now().plusSeconds(properties.getLeaseSeconds());
-        int claimed = executionMapper.claim(execution.getExecutionId(), claimToken,
+        int claimed = executionMapper.claim(execution.getExecutionId(),
                 workerIdentity.getWorkerId(), slot.getSlotId(), leaseExpireTime);
         if (claimed != 1) {
             return null;
         }
-        int occupied = slotMapper.occupy(slot.getSlotId(), execution.getExecutionId(), claimToken,
+        int occupied = slotMapper.occupy(slot.getSlotId(), execution.getExecutionId(),
                 workerIdentity.getWorkerId(), leaseExpireTime);
         if (occupied != 1) {
             throw new IllegalStateException("算法执行容量槽绑定失败: " + slot.getSlotId());
         }
-        execution.setExecutionStatus("CLAIMED");
-        execution.setClaimToken(claimToken);
+        execution.setExecutionStatus("RUNNING");
         execution.setWorkerId(workerIdentity.getWorkerId());
         execution.setSlotId(slot.getSlotId());
         execution.setLeaseExpireTime(leaseExpireTime);
-        return new ClaimedAlgorithmExecution(execution, slot.getSlotId(), claimToken);
+        return new ClaimedAlgorithmExecution(execution, slot.getSlotId());
     }
 }

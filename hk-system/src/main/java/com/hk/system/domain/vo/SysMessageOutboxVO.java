@@ -76,6 +76,11 @@ public class SysMessageOutboxVO extends BaseVO {
     private Integer maxRetries;
 
     /**
+     * 是否允许发送失败后自动重试。
+     */
+    private Boolean allowRetry;
+
+    /**
      * 下次重试时间。
      */
     private LocalDateTime nextRetryTime;

@@ -15,7 +15,7 @@ import org.springframework.stereotype.Component;
  */
 @Component
 @ConditionalOnBean(JavaMailSender.class)
-@ConditionalOnMissingBean(MailMessageClient.class)
+@ConditionalOnMissingBean(DefaultMailMessageClient.class)
 public class DefaultMailMessageClient implements MailMessageClient {
     /**
      * 邮件发送器。

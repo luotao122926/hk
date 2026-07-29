@@ -3,12 +3,14 @@ package com.hk.algorithm.scheduler;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.hk.algorithm.config.AlgorithmExecutionProperties;
 import com.hk.algorithm.domain.AlgorithmExecutionLog;
+import com.hk.algorithm.domain.enums.AlgorithmExecutionStatus;
 import com.hk.algorithm.domain.enums.AlgorithmResultCode;
 import com.hk.algorithm.domain.model.AlgorithmStatusFile;
 import com.hk.algorithm.mapper.AlgorithmExecutionLogMapper;
 import com.hk.algorithm.service.AlgorithmExecutionFinalizer;
 import com.hk.algorithm.service.AlgorithmExecutionStateService;
 import com.hk.algorithm.support.AlgorithmProcessRegistry;
+import com.hk.algorithm.support.AlgorithmExecutionPathResolver;
 import com.hk.algorithm.support.AlgorithmWorkerIdentity;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -24,7 +26,7 @@ import java.util.Objects;
  * 算法状态文件监控与过期租约回收任务。
  *
  * @author hk
- * @date 2026-07-27 20:10:00
+ * @date 2026-07-28 16:33:34
  */
 @Slf4j
 @Component
@@ -57,6 +59,10 @@ public class AlgorithmStatusMonitorScheduler {
      * 算法执行日志数据访问接口。
      */
     private final AlgorithmExecutionLogMapper executionMapper;
+    /**
+     * 算法执行工作文件路径解析器。
+     */
+    private final AlgorithmExecutionPathResolver pathResolver;
 
     /**
      * 创建算法状态文件监控任务。
@@ -68,6 +74,7 @@ public class AlgorithmStatusMonitorScheduler {
      * @param processRegistry 当前节点算法进程注册表
      * @param workerIdentity 当前执行节点标识提供器
      * @param executionMapper 算法执行日志数据访问接口
+     * @param pathResolver 算法执行工作文件路径解析器
      */
     public AlgorithmStatusMonitorScheduler(ObjectMapper objectMapper,
                                            AlgorithmExecutionProperties properties,
@@ -75,7 +82,8 @@ public class AlgorithmStatusMonitorScheduler {
                                            AlgorithmExecutionFinalizer finalizer,
                                            AlgorithmProcessRegistry processRegistry,
                                            AlgorithmWorkerIdentity workerIdentity,
-                                           AlgorithmExecutionLogMapper executionMapper) {
+                                           AlgorithmExecutionLogMapper executionMapper,
+                                           AlgorithmExecutionPathResolver pathResolver) {
         this.objectMapper = objectMapper;
         this.properties = properties;
         this.stateService = stateService;
@@ -83,6 +91,7 @@ public class AlgorithmStatusMonitorScheduler {
         this.processRegistry = processRegistry;
         this.workerIdentity = workerIdentity;
         this.executionMapper = executionMapper;
+        this.pathResolver = pathResolver;
     }
 
     /**
@@ -108,30 +117,37 @@ public class AlgorithmStatusMonitorScheduler {
      * @throws Exception 状态文件读取失败时抛出
      */
     private void monitor(AlgorithmExecutionLog execution) throws Exception {
-        Path statusPath = execution.getStatusLocalPath() == null ? null : Path.of(execution.getStatusLocalPath());
-        if (statusPath != null && Files.isRegularFile(statusPath)) {
+        if (AlgorithmExecutionStatus.TERMINATING.name().equals(execution.getExecutionStatus())) {
+            processRegistry.terminate(execution.getExecutionId());
+            finalizer.finalizeAbnormal(execution.getExecutionId(),
+                    AlgorithmResultCode.CANCELLED, "用户请求终止算法运算");
+            return;
+        }
+        String algorithmCode = properties.getRequiredBusinessPolicy(execution.getBusinessType()).getAlgorithmCode();
+        AlgorithmExecutionProperties.Definition definition =
+                properties.getRequiredDefinition(algorithmCode);
+        Path statusPath = pathResolver.resolveStatusPath(execution.getExecutionId());
+        if (Files.isRegularFile(statusPath)) {
             AlgorithmStatusFile statusFile;
             try {
                 statusFile = objectMapper.readValue(statusPath.toFile(), AlgorithmStatusFile.class);
             } catch (Exception exception) {
-                stateService.heartbeat(execution.getExecutionId(), execution.getClaimToken());
+                stateService.heartbeat(execution.getExecutionId(), execution.getWorkerId());
                 return;
             }
             validateStatus(execution, statusFile);
-            stateService.observeStatus(execution.getExecutionId(), execution.getClaimToken(), statusFile.getSequence(),
-                    statusFile.getStatusCode(), statusFile.getProgress());
-            AlgorithmExecutionProperties.Definition definition =
-                    properties.getRequiredDefinition(execution.getAlgorithmCode());
+            stateService.observeStatus(
+                    execution.getExecutionId(), execution.getWorkerId(), statusFile.getProgress());
             if (definition.getTerminalStatusCodes().contains(statusFile.getStatusCode())) {
-                finalizer.finalizeFromStatus(execution.getExecutionId(), execution.getClaimToken(), statusFile,
+                finalizer.finalizeFromStatus(execution.getExecutionId(), statusFile,
                         resolveResultCode(definition, statusFile.getStatusCode()));
                 return;
             }
         }
-        stateService.heartbeat(execution.getExecutionId(), execution.getClaimToken());
+        stateService.heartbeat(execution.getExecutionId(), execution.getWorkerId());
         if (isTimedOut(execution)) {
             processRegistry.terminate(execution.getExecutionId());
-            finalizer.finalizeAbnormal(execution.getExecutionId(), execution.getClaimToken(),
+            finalizer.finalizeAbnormal(execution.getExecutionId(),
                     AlgorithmResultCode.TIMEOUT, "算法执行超过最大持续时间");
             return;
         }
@@ -139,7 +155,7 @@ public class AlgorithmStatusMonitorScheduler {
             if (!entry.isAlive() && entry.getExitTime() != null
                     && entry.getExitTime().plusSeconds(properties.getProcessExitGraceSeconds())
                     .isBefore(LocalDateTime.now())) {
-                finalizer.finalizeAbnormal(execution.getExecutionId(), execution.getClaimToken(),
+                finalizer.finalizeAbnormal(execution.getExecutionId(),
                         AlgorithmResultCode.ABNORMAL_END,
                         "算法进程已退出但未产生有效终态状态文件，exitCode=" + entry.getExitCode());
             }
@@ -147,15 +163,14 @@ public class AlgorithmStatusMonitorScheduler {
     }
 
     /**
-     * 校验状态文件是否属于当前执行任务和当前领取批次。
+     * 校验状态文件是否属于当前执行任务。
      *
      * @param execution 算法执行日志
      * @param statusFile 算法状态文件内容
      */
     private void validateStatus(AlgorithmExecutionLog execution, AlgorithmStatusFile statusFile) {
-        if (!Objects.equals(execution.getExecutionId(), statusFile.getExecutionId())
-                || !Objects.equals(execution.getClaimToken(), statusFile.getClaimToken())) {
-            throw new IllegalArgumentException("算法状态文件的执行标识或隔离令牌不匹配");
+        if (!Objects.equals(execution.getExecutionId(), statusFile.getExecutionId())) {
+            throw new IllegalArgumentException("算法状态文件的执行标识不匹配");
         }
         if (statusFile.getSequence() == null || statusFile.getSequence() < 1L
                 || statusFile.getStatusCode() == null || statusFile.getStatusCode().isBlank()) {
@@ -198,7 +213,7 @@ public class AlgorithmStatusMonitorScheduler {
     private void recoverExpiredExecutions() {
         List<AlgorithmExecutionLog> expired = executionMapper.selectExpiredExecutions(properties.getPollingBatchSize());
         for (AlgorithmExecutionLog execution : expired) {
-            finalizer.finalizeExpired(execution.getExecutionId(), execution.getClaimToken(),
+            finalizer.finalizeExpired(execution.getExecutionId(),
                     "执行节点租约已过期，任务按异常结束收口");
         }
     }

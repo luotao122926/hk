@@ -1,51 +1,28 @@
 package com.hk.message.channel.thirdparty;
 
-import com.hk.message.channel.retry.AbstractRetryingMessageChannel;
+import com.hk.message.channel.support.AbstractProviderMessageChannel;
 import com.hk.message.core.enums.MessageChannelType;
 import com.hk.message.core.gateway.MessageOutboxGateway;
-import com.hk.message.core.model.MessageEnvelope;
+
+import java.util.List;
 
 /**
- * 第三方消息客户端通道适配器。
+ * 第三方一级消息通道，统一处理重试及机器人、Webhook 等次级客户端选择。
  *
  * @author hk
- * @date 2026-07-24 14:00:00
+ * @date 2026-07-29 11:15:00
  */
-public class ThirdPartyMessageChannel extends AbstractRetryingMessageChannel {
-    /**
-     * 第三方消息客户端。
-     */
-    private final ThirdPartyMessageClient client;
+public class ThirdPartyMessageChannel extends AbstractProviderMessageChannel<ThirdPartyMessageClient> {
 
     /**
-     * 创建第三方通道适配器。
+     * 创建第三方一级消息通道。
      *
-     * @param client 第三方消息客户端
+     * @param clients 第三方次级客户端列表
+     * @param outboxGateway 发件箱状态回写网关
      */
-    public ThirdPartyMessageChannel(ThirdPartyMessageClient client, MessageOutboxGateway outboxGateway) {
-        super(outboxGateway);
-        this.client = client;
-    }
-
-    /**
-     * 获取通道类型。
-     *
-     * @return 通道类型
-     */
-    @Override
-    public MessageChannelType getType() {
-        return MessageChannelType.THIRD_PARTY;
-    }
-
-    /**
-     * 执行一次第三方消息发送。
-     *
-     * @param envelope 消息信封
-     * @throws Exception 发送失败时抛出
-     */
-    @Override
-    protected void doSend(MessageEnvelope envelope) {
-        client.send(envelope);
+    public ThirdPartyMessageChannel(List<ThirdPartyMessageClient> clients,
+                                    MessageOutboxGateway outboxGateway) {
+        super(MessageChannelType.THIRD_PARTY, clients, outboxGateway);
     }
 
     /**

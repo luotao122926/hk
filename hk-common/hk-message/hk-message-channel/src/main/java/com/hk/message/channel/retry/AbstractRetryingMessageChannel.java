@@ -1,10 +1,11 @@
 package com.hk.message.channel.retry;
 
 import com.hk.common.core.utils.StringUtils;
-import com.hk.message.core.channel.MessageChannel;
+import com.hk.message.core.channel.AbstractMessageChannel;
 import com.hk.message.core.enums.MessageChannelType;
 import com.hk.message.core.gateway.MessageOutboxGateway;
 import com.hk.message.core.model.MessageEnvelope;
+import org.jspecify.annotations.NonNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -18,9 +19,9 @@ import java.util.concurrent.TimeUnit;
  * 带有队列重试能力的消息通道基类。
  *
  * @author hk
- * @date 2026-07-24 19:30:00
+ * @date 2026-07-29 14:30:00
  */
-public abstract class AbstractRetryingMessageChannel implements MessageChannel {
+public abstract class AbstractRetryingMessageChannel extends AbstractMessageChannel {
     /**
      * 日志对象。
      */
@@ -47,23 +48,12 @@ public abstract class AbstractRetryingMessageChannel implements MessageChannel {
     }
 
     /**
-     * 获取通道类型。
-     *
-     * @return 通道类型
-     */
-    @Override
-    public abstract MessageChannelType getType();
-
-    /**
-     * 发送消息并进入通道自身的重试队列。
+     * 将消息提交到当前通道的异步重试队列。
      *
      * @param envelope 消息信封
      */
     @Override
-    public void send(MessageEnvelope envelope) {
-        if (envelope == null) {
-            return;
-        }
+    protected final void doSend(MessageEnvelope envelope) {
         retryQueue.offer(new RetryTask(envelope, 0, System.currentTimeMillis()));
     }
 
@@ -73,7 +63,7 @@ public abstract class AbstractRetryingMessageChannel implements MessageChannel {
      * @param envelope 消息信封
      * @throws Exception 发送失败时抛出
      */
-    protected abstract void doSend(MessageEnvelope envelope) throws Exception;
+    protected abstract void sendOnce(MessageEnvelope envelope) throws Exception;
 
     /**
      * 计算下一次重试等待时长。
@@ -117,12 +107,12 @@ public abstract class AbstractRetryingMessageChannel implements MessageChannel {
         MessageEnvelope envelope = task.envelope();
         MessageChannelType channelType = getType();
         try {
-            doSend(envelope);
+            sendOnce(envelope);
             if (outboxGateway != null) {
                 outboxGateway.markSuccess(envelope.getMessageId(), channelType);
             }
         } catch (Exception exception) {
-            int maxRetries = normalizeMaxRetries(envelope.getMaxRetries());
+            int maxRetries = envelope.isAllowRetry() ? normalizeMaxRetries(envelope.getMaxRetries()) : 0;
             int nextRetryCount = task.retryCount() + 1;
             long delayMillis = nextRetryDelayMillis(nextRetryCount);
             LocalDateTime nextRetryTime = nextRetryCount <= maxRetries
@@ -193,7 +183,7 @@ public abstract class AbstractRetryingMessageChannel implements MessageChannel {
          * @return 比较结果
          */
         @Override
-        public int compareTo(Delayed other) {
+        public int compareTo(@NonNull Delayed other) {
             if (other == this) {
                 return 0;
             }

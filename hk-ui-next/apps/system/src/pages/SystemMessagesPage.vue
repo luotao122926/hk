@@ -146,6 +146,7 @@ onMounted(fetchMessages)
               <th>通道</th>
               <th>标题</th>
               <th>状态</th>
+              <th>允许重试</th>
               <th>重试</th>
               <th>下次重试</th>
               <th>错误信息</th>
@@ -165,6 +166,7 @@ onMounted(fetchMessages)
                   {{ statusLabel(row.status) }}
                 </span>
               </td>
+              <td>{{ row.allowRetry ? '是' : '否' }}</td>
               <td>{{ row.retryCount ?? 0 }} / {{ row.maxRetries ?? 0 }}</td>
               <td>{{ row.nextRetryTime || '-' }}</td>
               <td>{{ row.errorMessage || '-' }}</td>

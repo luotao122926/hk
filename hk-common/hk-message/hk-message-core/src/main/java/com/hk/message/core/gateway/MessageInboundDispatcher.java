@@ -1,0 +1,19 @@
+package com.hk.message.core.gateway;
+
+import com.hk.message.core.model.MessageEnvelope;
+
+/**
+ * 消息入站统一分发接口。
+ *
+ * @author hk
+ * @date 2026-07-28 17:14:50
+ */
+public interface MessageInboundDispatcher {
+
+    /**
+     * 将通道接收的消息分发给匹配的业务监听器。
+     *
+     * @param envelope 消息信封
+     */
+    void dispatch(MessageEnvelope envelope);
+}

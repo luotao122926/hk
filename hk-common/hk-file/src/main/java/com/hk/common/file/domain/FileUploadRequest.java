@@ -1,6 +1,8 @@
 package com.hk.common.file.domain;
 
 import com.hk.common.file.enums.FileStorageEnum;
+import com.hk.common.file.enums.FileStorageType;
+import lombok.Data;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.InputStream;
@@ -11,6 +13,7 @@ import java.io.InputStream;
  * @author hk
  * @date 2026-07-27 11:00:00
  */
+@Data
 public class FileUploadRequest {
     /**
      * 表单上传文件对象。
@@ -47,59 +50,13 @@ public class FileUploadRequest {
      */
     private FileStorageEnum fileStorage;
 
-    public MultipartFile getMultipartFile() {
-        return multipartFile;
-    }
+    /**
+     * 文件服务器存储方式，为空时使用系统默认文件服务器。
+     */
+    private FileStorageType storageType;
 
-    public void setMultipartFile(MultipartFile multipartFile) {
-        this.multipartFile = multipartFile;
-    }
-
-    public InputStream getInputStream() {
-        return inputStream;
-    }
-
-    public void setInputStream(InputStream inputStream) {
-        this.inputStream = inputStream;
-    }
-
-    public String getOriginalName() {
-        return originalName;
-    }
-
-    public void setOriginalName(String originalName) {
-        this.originalName = originalName;
-    }
-
-    public String getContentType() {
-        return contentType;
-    }
-
-    public void setContentType(String contentType) {
-        this.contentType = contentType;
-    }
-
-    public Long getFileSize() {
-        return fileSize;
-    }
-
-    public void setFileSize(Long fileSize) {
-        this.fileSize = fileSize;
-    }
-
-    public String getBusinessType() {
-        return businessType;
-    }
-
-    public void setBusinessType(String businessType) {
-        this.businessType = businessType;
-    }
-
-    public FileStorageEnum getFileStorage() {
-        return fileStorage;
-    }
-
-    public void setFileStorage(FileStorageEnum fileStorage) {
-        this.fileStorage = fileStorage;
-    }
+    /**
+     * 调用方指定的目标文件标识，为空时仍由存储策略自动生成。
+     */
+    private String targetFileKey;
 }

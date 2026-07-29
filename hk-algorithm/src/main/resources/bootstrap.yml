@@ -12,15 +12,7 @@ spring:
 # 算法执行
 hk:
   algorithm:
-    work-root: algorithm-work
     script-root: algorithm-scripts
-    dispatch-mode: DIRECT
-    completion-modes:
-      - LOCAL_EVENT
-    storage-type: local
-    read-mode: STREAM
-    notify-enabled: false
-    message-prompt-type: AUTO
     max-concurrent: 2
     launcher-threads: 4
     lease-seconds: 60
@@ -28,37 +20,36 @@ hk:
     polling-interval-millis: 30000
     process-exit-grace-seconds: 10
     polling-batch-size: 100
+    business-types:
+      AP:
+        algorithm-code: APS_V3
+        message-channel: MQ
+        notify-enabled: false
+        message-prompt-type: AUTO
     definitions:
-      demo:
+      APS_V3:
         windows-command:
           - system:python
           - C:/algorithm-scripts/demo.py
           - --input
-          - "{input}"
+          - "{inputDir}"
           - --output
-          - "{output}"
+          - "{outputDir}"
           - --status
           - "{status}"
           - --execution-id
           - "{executionId}"
-          - --claim-token
-          - "{claimToken}"
         linux-command:
           - system:python3
           - /opt/algorithm-scripts/demo.py
           - --input
-          - "{input}"
+          - "{inputDir}"
           - --output
-          - "{output}"
+          - "{outputDir}"
           - --status
           - "{status}"
           - --execution-id
           - "{executionId}"
-          - --claim-token
-          - "{claimToken}"
-        output-file-name: output.json
-        status-file-name: status.json
-        log-file-name: run.log
         timeout-seconds: 3600
         terminal-status-codes:
           - SUCCESS

@@ -1,6 +1,6 @@
 package com.hk.message.channel.thirdparty;
 
-import com.hk.message.channel.strategy.MessageConcreteSender;
+import com.hk.message.channel.MessageChannelSender;
 import com.hk.message.core.enums.MessageChannelType;
 import com.hk.message.core.model.MessageEnvelope;
 
@@ -10,7 +10,7 @@ import com.hk.message.core.model.MessageEnvelope;
  * @author hk
  * @date 2026-07-24 14:00:00
  */
-public interface ThirdPartyMessageClient extends MessageConcreteSender {
+public interface ThirdPartyMessageClient extends MessageChannelSender {
     /**
      * 获取第三方通道类型。
      *

@@ -1,51 +1,41 @@
 package com.hk.message.channel.mail;
 
-import com.hk.message.channel.retry.AbstractRetryingMessageChannel;
+import com.hk.message.channel.support.AbstractProviderMessageChannel;
 import com.hk.message.core.enums.MessageChannelType;
 import com.hk.message.core.gateway.MessageOutboxGateway;
 import com.hk.message.core.model.MessageEnvelope;
 
+import java.util.List;
+
 /**
- * 电子邮件消息通道。
+ * 邮件一级消息通道，统一处理收件人校验、重试和邮件客户端选择。
  *
  * @author hk
- * @date 2026-07-24 10:00:00
+ * @date 2026-07-29 11:15:00
  */
-public class MailMessageChannel extends AbstractRetryingMessageChannel {
-    /**
-     * 邮件发送客户端。
-     */
-    private final MailMessageClient client;
+public class MailMessageChannel extends AbstractProviderMessageChannel<MailMessageClient> {
 
     /**
-     * 创建邮件通道。
+     * 创建邮件一级消息通道。
      *
-     * @param client 邮件发送客户端
+     * @param clients 邮件次级客户端列表
+     * @param outboxGateway 发件箱状态回写网关
      */
-    public MailMessageChannel(MailMessageClient client, MessageOutboxGateway outboxGateway) {
-        super(outboxGateway);
-        this.client = client;
+    public MailMessageChannel(List<MailMessageClient> clients, MessageOutboxGateway outboxGateway) {
+        super(MessageChannelType.MAIL, clients, outboxGateway);
     }
 
     /**
-     * 获取通道类型。
+     * 在具体邮件客户端发送前校验邮件公共参数。
      *
-     * @return 邮件类型
-     */
-    @Override
-    public MessageChannelType getType() {
-        return MessageChannelType.MAIL;
-    }
-
-    /**
-     * 执行一次邮件发送。
-     *
+     * @param sender 已选择的邮件次级客户端
      * @param envelope 消息信封
-     * @throws Exception 发送失败时抛出
      */
     @Override
-    protected void doSend(MessageEnvelope envelope) {
-        client.send(envelope);
+    protected void beforeProviderSend(MailMessageClient sender, MessageEnvelope envelope) {
+        if (envelope.getReceivers() == null || envelope.getReceivers().isEmpty()) {
+            throw new IllegalArgumentException("邮件接收人不能为空");
+        }
     }
 
     /**

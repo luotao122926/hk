@@ -5,6 +5,9 @@ import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.hk.common.core.web.domain.BaseEntity;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
+
+import java.time.LocalDateTime;
 
 /**
  * 消息发件箱实体。
@@ -12,6 +15,7 @@ import lombok.Data;
  * @author hk
  * @date 2026-07-24 10:00:00
  */
+@EqualsAndHashCode(callSuper = true)
 @Data
 @TableName("sys_message_outbox")
 public class SysMessageOutbox extends BaseEntity {
@@ -77,9 +81,14 @@ public class SysMessageOutbox extends BaseEntity {
     private Integer maxRetries;
 
     /**
+     * 是否允许发送失败后自动重试。
+     */
+    private Boolean allowRetry;
+
+    /**
      * 下次重试时间。
      */
-    private java.time.LocalDateTime nextRetryTime;
+    private LocalDateTime nextRetryTime;
 
     /**
      * 最后一次错误信息。

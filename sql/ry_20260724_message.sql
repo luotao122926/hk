@@ -31,6 +31,7 @@ CREATE TABLE IF NOT EXISTS `sys_message_outbox` (
     `status` char(1) NOT NULL DEFAULT '0' COMMENT '状态，0待发送，1成功，2失败',
     `retry_count` int NOT NULL DEFAULT 0 COMMENT '已重试次数',
     `max_retries` int NOT NULL DEFAULT 3 COMMENT '最大重试次数',
+    `allow_retry` tinyint(1) NOT NULL DEFAULT 0 COMMENT '是否允许发送失败后自动重试，0否，1是',
     `next_retry_time` datetime DEFAULT NULL COMMENT '下次重试时间',
     `error_message` varchar(2000) DEFAULT NULL COMMENT '错误信息',
     `create_by` varchar(64) DEFAULT '' COMMENT '创建者',

@@ -105,6 +105,8 @@ public class SysMessageServiceImpl extends ServiceImpl<SysMessageTemplateMapper,
         BeanUtils.copyProperties(outbox, entity);
         entity.setStatus("0");
         entity.setRetryCount(0);
+        entity.setAllowRetry(Boolean.TRUE.equals(outbox.getAllowRetry()));
+        entity.setMaxRetries(Boolean.TRUE.equals(entity.getAllowRetry()) ? entity.getMaxRetries() : 0);
         entity.setNextRetryTime(LocalDateTime.now());
         return outboxMapper.insert(entity) > 0;
     }
@@ -161,7 +163,9 @@ public class SysMessageServiceImpl extends ServiceImpl<SysMessageTemplateMapper,
             return false;
         }
         int retryCount = outbox.getRetryCount() == null ? 0 : outbox.getRetryCount();
-        int maxRetries = outbox.getMaxRetries() == null ? 3 : outbox.getMaxRetries();
+        int maxRetries = Boolean.TRUE.equals(outbox.getAllowRetry())
+                ? (outbox.getMaxRetries() == null ? 3 : outbox.getMaxRetries())
+                : 0;
         int nextRetryCount = retryCount + 1;
         outbox.setRetryCount(nextRetryCount);
         outbox.setStatus(nextRetryTime == null || nextRetryCount > maxRetries ? "2" : "0");
@@ -277,6 +281,7 @@ public class SysMessageServiceImpl extends ServiceImpl<SysMessageTemplateMapper,
                 .topic(outbox.getTopic())
                 .payloadJson(outbox.getPayloadJson())
                 .maxRetries(outbox.getMaxRetries())
+                .allowRetry(Boolean.TRUE.equals(outbox.getAllowRetry()))
                 .content(outbox.getContent())
                 .title(outbox.getTitle())
                 .receivers(receivers)

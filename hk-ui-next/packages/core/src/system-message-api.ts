@@ -23,6 +23,7 @@ export interface MessageOutboxRow {
     status?: string
     retryCount?: number
     maxRetries?: number
+    allowRetry?: boolean
     nextRetryTime?: string
     errorMessage?: string
     createTime?: string
