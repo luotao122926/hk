@@ -1,4 +1,4 @@
-package com.hk.algorithm.component.apcomponent;
+package com.hk.algorithm.component.ap;
 
 import com.hk.algorithm.component.AlgorithmProcessHandler;
 import com.hk.algorithm.config.AlgorithmExecutionProperties;
@@ -12,7 +12,7 @@ import com.hk.algorithm.domain.model.AlgorithmProcessSpec;
 import com.hk.algorithm.domain.model.ClaimedAlgorithmExecution;
 import com.hk.algorithm.service.AlgorithmExecutionFinalizer;
 import com.hk.algorithm.service.AlgorithmExecutionStateService;
-import com.hk.algorithm.strategy.apstrategy.TemplateAlgorithmCommandBuilder;
+import com.hk.algorithm.strategy.apstrategy.ApAlgorithmCommandBuilder;
 import com.hk.algorithm.support.AlgorithmExecutionPathResolver;
 import com.hk.algorithm.support.AlgorithmProcessRegistry;
 import com.hk.common.core.exception.ServiceException;
@@ -62,7 +62,7 @@ public class ApAlgorithmProcessHandler implements AlgorithmProcessHandler {
     /**
      * AP 算法命令构建器。
      */
-    private final TemplateAlgorithmCommandBuilder commandBuilder;
+    private final ApAlgorithmCommandBuilder commandBuilder;
 
     /**
      * 算法执行收口服务提供器。
@@ -85,7 +85,7 @@ public class ApAlgorithmProcessHandler implements AlgorithmProcessHandler {
                                      AlgorithmExecutionStateService stateService,
                                      AlgorithmProcessRegistry processRegistry,
                                      AlgorithmExecutionPathResolver pathResolver,
-                                     TemplateAlgorithmCommandBuilder commandBuilder,
+                                     ApAlgorithmCommandBuilder commandBuilder,
                                      ObjectProvider<AlgorithmExecutionFinalizer> finalizerProvider) {
         this.properties = properties;
         this.fileHandler = fileHandler;

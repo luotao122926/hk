@@ -1,5 +1,6 @@
-package com.hk.algorithm.message;
+package com.hk.algorithm.consumer;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.hk.algorithm.component.AlgorithmBusinessComponentRegistry;
 import com.hk.algorithm.constant.AlgorithmMessageConstants;
 import com.hk.algorithm.domain.AlgorithmExecutionLog;
@@ -9,19 +10,31 @@ import com.hk.algorithm.domain.model.AlgorithmMessage;
 import com.hk.algorithm.domain.model.AlgorithmMessageContext;
 import com.hk.algorithm.service.AlgorithmExecutionStateService;
 import com.hk.message.core.annotation.MessageListener;
+import com.hk.message.core.consumer.MessageConsumer;
+import com.hk.message.core.model.MessageConsumeContext;
 import com.hk.message.core.model.MessageEnvelope;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 /**
- * 算法生命周期统一消息监听器，以执行日志状态迁移确认业务消费权。
+ * 算法生命周期统一消息消费者，以执行日志状态迁移确认业务消费权。
  *
  * @author hk
- * @date 2026-07-29 12:30:00
+ * @date 2026-07-29 16:03:31
  */
 @Slf4j
 @Component
-public class AlgorithmUnifiedMessageListener {
+@MessageListener(
+        businessType = AlgorithmMessageConstants.BUSINESS_TYPE,
+        topic = AlgorithmMessageConstants.TOPIC,
+        consumerCode = AlgorithmMessageConstants.CONSUMER
+)
+public class AlgorithmUnifiedMessageConsumer implements MessageConsumer {
+
+    /**
+     * JSON 反序列化器。
+     */
+    private final ObjectMapper objectMapper;
 
     /**
      * 算法执行状态服务。
@@ -34,13 +47,16 @@ public class AlgorithmUnifiedMessageListener {
     private final AlgorithmBusinessComponentRegistry componentRegistry;
 
     /**
-     * 创建算法生命周期统一消息监听器。
+     * 创建算法生命周期统一消息消费者。
      *
+     * @param objectMapper JSON 反序列化器
      * @param stateService 算法执行状态服务
      * @param componentRegistry 算法业务组件注册中心
      */
-    public AlgorithmUnifiedMessageListener(AlgorithmExecutionStateService stateService,
+    public AlgorithmUnifiedMessageConsumer(ObjectMapper objectMapper,
+                                           AlgorithmExecutionStateService stateService,
                                            AlgorithmBusinessComponentRegistry componentRegistry) {
+        this.objectMapper = objectMapper;
         this.stateService = stateService;
         this.componentRegistry = componentRegistry;
     }
@@ -48,15 +64,13 @@ public class AlgorithmUnifiedMessageListener {
     /**
      * 消费算法生命周期消息，重复消息在状态抢占失败后直接确认。
      *
-     * @param envelope 统一消息信封
-     * @param message 算法生命周期消息
+     * @param context 消息消费上下文
+     * @throws Exception 消息反序列化失败时抛出
      */
-    @MessageListener(
-            businessType = AlgorithmMessageConstants.BUSINESS_TYPE,
-            topic = AlgorithmMessageConstants.TOPIC,
-            consumerCode = AlgorithmMessageConstants.CONSUMER
-    )
-    public void consume(MessageEnvelope envelope, AlgorithmMessage message) {
+    @Override
+    public void consume(MessageConsumeContext context) throws Exception {
+        MessageEnvelope envelope = context.getEnvelope();
+        AlgorithmMessage message = objectMapper.readValue(envelope.getPayloadJson(), AlgorithmMessage.class);
         if (message == null || message.getExecutionId() == null || message.getScene() == null) {
             log.warn("忽略缺少执行标识或场景的算法消息，messageId={}", envelope.getMessageId());
             return;

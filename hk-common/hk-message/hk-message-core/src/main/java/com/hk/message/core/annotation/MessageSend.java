@@ -9,9 +9,7 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 import static com.hk.message.core.constant.MessageCoreConstants.DEFAULT_AFTER_COMMIT;
-import static com.hk.message.core.constant.MessageCoreConstants.DEFAULT_ALLOW_RETRY;
 import static com.hk.message.core.constant.MessageCoreConstants.DEFAULT_CONDITION_EXPRESSION;
-import static com.hk.message.core.constant.MessageCoreConstants.DEFAULT_MAX_RETRIES;
 import static com.hk.message.core.constant.MessageCoreConstants.DEFAULT_PAYLOAD_EXPRESSION;
 import static com.hk.message.core.constant.MessageCoreConstants.EMPTY;
 
@@ -19,7 +17,7 @@ import static com.hk.message.core.constant.MessageCoreConstants.EMPTY;
  * 声明业务方法成功后发送消息。
  *
  * @author hk
- * @date 2026-07-28 13:09:32
+ * @date 2026-07-29 16:20:00
  */
 @Target(ElementType.METHOD)
 @Retention(RetentionPolicy.RUNTIME)
@@ -61,9 +59,9 @@ public @interface MessageSend {
     String resultCondition() default DEFAULT_CONDITION_EXPRESSION;
 
     /**
-     * 需要逐一发送的通道。
+     * 消息发送使用的唯一一级通道。
      */
-    MessageChannelType[] channels() default {MessageChannelType.MQ};
+    MessageChannelType channel() default MessageChannelType.MQ;
 
     /**
      * 具体消息发送类型。
@@ -71,17 +69,13 @@ public @interface MessageSend {
     String sendType() default EMPTY;
 
     /**
+     * 当前投递是否需要业务消费。
+     */
+    boolean consumeRequired() default false;
+
+    /**
      * 是否等待事务提交成功后发送。
      */
     boolean afterCommit() default DEFAULT_AFTER_COMMIT;
 
-    /**
-     * 最大重试次数。
-     */
-    int maxRetries() default DEFAULT_MAX_RETRIES;
-
-    /**
-     * 是否允许发送失败后自动重试。
-     */
-    boolean allowRetry() default DEFAULT_ALLOW_RETRY;
 }

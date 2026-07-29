@@ -1,4 +1,4 @@
-package com.hk.algorithm.component.apcomponent;
+package com.hk.algorithm.component.ap;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.hk.algorithm.component.AlgorithmMessageHandler;
@@ -22,6 +22,7 @@ import com.hk.common.core.domain.R;
 import com.hk.message.core.enums.MessageChannelType;
 import com.hk.message.core.gateway.MessagePublisher;
 import com.hk.message.core.model.MessageCommand;
+import com.hk.message.core.model.MessageTarget;
 import com.hk.system.api.RemoteMessageService;
 import com.hk.system.api.domain.SysMessageOutboxDTO;
 import lombok.extern.slf4j.Slf4j;
@@ -29,12 +30,13 @@ import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * AP 业务算法消息处理器，统一负责生命周期消息发送、消费、唤醒和系统提示。
  *
  * @author hk
- * @date 2026-07-29 14:50:00
+ * @date 2026-07-29 16:20:00
  */
 @Slf4j
 @Component
@@ -131,8 +133,8 @@ public class ApAlgorithmMessageHandler implements AlgorithmMessageHandler {
                 .businessType(AlgorithmMessageConstants.BUSINESS_TYPE)
                 .topic(AlgorithmMessageConstants.TOPIC)
                 .payload(context.getMessage())
-                .channels(new MessageChannelType[]{policy.getMessageChannel()})
-                .maxRetries(0)
+                .targets(List.of(new MessageTarget(
+                        policy.getMessageChannel(), policy.getMessageSendType(), true)))
                 .build());
     }
 
@@ -276,7 +278,6 @@ public class ApAlgorithmMessageHandler implements AlgorithmMessageHandler {
             message.setTitle(payload.getTitle());
             message.setContent(payload.getMessage());
             message.setReceiversJson("[]");
-            message.setMaxRetries(0);
             R<Boolean> result = remoteMessageService.saveOutbox(message);
             if (result == null || R.isError(result) || !Boolean.TRUE.equals(result.getData())) {
                 throw new IllegalStateException(result == null ? "System 服务未返回结果" : result.getMsg());

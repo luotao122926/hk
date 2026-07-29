@@ -10,17 +10,23 @@ import com.hk.message.core.model.MessageCommand;
 import com.hk.message.core.model.MessageContext;
 import com.hk.message.core.model.MessageEnvelope;
 import com.hk.message.core.model.MessageTemplate;
+import com.hk.message.core.model.MessageTarget;
 import com.hk.message.core.template.MessageTemplateRenderer;
 import org.springframework.beans.factory.ObjectProvider;
 
 import java.util.EnumMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
 
 /**
  * 消息总通道，统一注册一级通道并执行消息构建、持久化和路由模板。
  *
  * @author hk
- * @date 2026-07-29 14:30:00
+ * @date 2026-07-29 16:20:00
  */
 public class DefaultMessagePublisher implements MessagePublisher {
     /**
@@ -71,37 +77,30 @@ public class DefaultMessagePublisher implements MessagePublisher {
     }
 
     /**
-     * 向命令声明的全部通道发布消息。
+     * 将逻辑消息拆分并发布到全部物理投递目标。
      *
      * @param command 消息命令
      */
     @Override
     public final void publish(MessageCommand command) {
         validateCommand(command);
-        for (MessageChannelType channelType : command.getChannels()) {
-            MessageTemplate template = findTemplate(command, channelType);
-            MessageContext context = MessageContext.builder().traceId(null).build();
-            MessageTemplate rendered = templateRenderer.render(template, command.getPayload(), context);
-            String content = rendered == null ? writeJson(command.getPayload()) : rendered.getContent();
-            String title = rendered == null ? null : rendered.getTitle();
-            MessageEnvelope envelope = MessageEnvelope.builder()
-                    .messageId(command.getMessageId())
-                    .businessType(command.getBusinessType())
-                    .topic(command.getTopic())
-                    .payloadJson(writeJson(command.getPayload()))
-                    .maxRetries(command.getMaxRetries())
-                    .allowRetry(command.isAllowRetry())
-                    .content(content)
-                    .title(title)
-                    .receivers(command.getReceivers())
-                    .channel(channelType)
-                    .sendType(command.getSendType())
-                    .traceId(null)
-                    .build();
-            if (outboxGateway != null) {
-                outboxGateway.save(envelope, resolveOutboxMaxRetries(channelType, command));
+        String payloadJson = writeJson(command.getPayload());
+        RuntimeException firstFailure = null;
+        for (MessageTarget target : command.getTargets()) {
+            MessageEnvelope envelope = createEnvelope(command, target, payloadJson);
+            try {
+                if (outboxGateway != null) {
+                    outboxGateway.save(envelope);
+                }
+                dispatch(target.channel(), envelope);
+            } catch (RuntimeException exception) {
+                if (firstFailure == null) {
+                    firstFailure = exception;
+                }
             }
-            dispatch(channelType, envelope);
+        }
+        if (firstFailure != null) {
+            throw firstFailure;
         }
     }
 
@@ -128,7 +127,7 @@ public class DefaultMessagePublisher implements MessagePublisher {
         MessageChannel channel = channels.get(channelType);
         if (channel == null) {
             if (outboxGateway != null) {
-                outboxGateway.markFailure(envelope.getMessageId(), channelType, "未找到消息通道", null);
+                outboxGateway.markFailure(envelope.getDeliveryId(), "未找到消息通道");
             }
             throw new IllegalStateException("未注册一级消息通道: " + channelType);
         }
@@ -136,7 +135,7 @@ public class DefaultMessagePublisher implements MessagePublisher {
             channel.send(envelope);
         } catch (Exception exception) {
             if (outboxGateway != null) {
-                outboxGateway.markFailure(envelope.getMessageId(), channelType, exception.getMessage(), null);
+                outboxGateway.markFailure(envelope.getDeliveryId(), exception.getMessage());
             }
             throw exception;
         }
@@ -151,20 +150,6 @@ public class DefaultMessagePublisher implements MessagePublisher {
     @Override
     public boolean hasChannel(MessageChannelType channelType) {
         return channels.containsKey(channelType);
-    }
-
-    /**
-     * 计算发件箱保存的最大重试次数。
-     *
-     * @param channelType 消息通道类型
-     * @param command 消息发送命令
-     * @return 发件箱最大重试次数
-     */
-    private int resolveOutboxMaxRetries(MessageChannelType channelType, MessageCommand command) {
-        if (channelType == MessageChannelType.LOCAL) {
-            return 0;
-        }
-        return command.isAllowRetry() ? command.getMaxRetries() : 0;
     }
 
     /**
@@ -197,9 +182,50 @@ public class DefaultMessagePublisher implements MessagePublisher {
         if (command.getBusinessType() == null || command.getBusinessType().isBlank()) {
             throw new IllegalArgumentException("消息业务类型不能为空");
         }
-        if (command.getChannels() == null || command.getChannels().length == 0) {
-            throw new IllegalArgumentException("消息发送通道不能为空");
+        if (command.getTargets() == null || command.getTargets().isEmpty()) {
+            throw new IllegalArgumentException("消息投递目标不能为空");
         }
+        Set<String> targetKeys = new HashSet<>();
+        for (MessageTarget target : command.getTargets()) {
+            if (target == null || target.channel() == null) {
+                throw new IllegalArgumentException("消息投递目标及其一级通道不能为空");
+            }
+            String sendType = target.sendType() == null
+                    ? "" : target.sendType().trim().toLowerCase(Locale.ROOT);
+            if (!targetKeys.add(target.channel().name() + ":" + sendType)) {
+                throw new IllegalArgumentException("消息投递目标重复: " + target.channel() + ":" + sendType);
+            }
+        }
+    }
+
+    /**
+     * 为单个物理投递目标创建独立消息信封。
+     *
+     * @param command 逻辑消息命令
+     * @param target 物理投递目标
+     * @param payloadJson 已序列化业务数据
+     * @return 独立消息信封
+     */
+    private MessageEnvelope createEnvelope(MessageCommand command,
+                                           MessageTarget target,
+                                           String payloadJson) {
+        MessageTemplate template = findTemplate(command, target.channel());
+        MessageContext context = MessageContext.builder().traceId(null).build();
+        MessageTemplate rendered = templateRenderer.render(template, command.getPayload(), context);
+        return MessageEnvelope.builder()
+                .deliveryId(UUID.randomUUID().toString())
+                .messageId(command.getMessageId())
+                .businessType(command.getBusinessType())
+                .topic(command.getTopic())
+                .payloadJson(payloadJson)
+                .content(rendered == null ? payloadJson : rendered.getContent())
+                .title(rendered == null ? null : rendered.getTitle())
+                .receivers(command.getReceivers() == null ? List.of() : command.getReceivers())
+                .channel(target.channel())
+                .sendType(target.sendType())
+                .consumeRequired(target.consumeRequired())
+                .traceId(null)
+                .build();
     }
 
     /**

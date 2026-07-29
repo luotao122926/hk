@@ -7,12 +7,8 @@ import com.hk.message.core.model.MessageEnvelope;
 
 import java.util.List;
 
-import static com.hk.message.channel.constant.MessageChannelConstants.MAIL_RETRY_BASE_DELAY_MILLIS;
-import static com.hk.message.channel.constant.MessageChannelConstants.MAIL_RETRY_MAX_DELAY_MILLIS;
-import static com.hk.message.channel.constant.MessageChannelConstants.MIN_SEND_RETRY_COUNT;
-
 /**
- * 邮件一级消息通道，统一处理收件人校验、重试和邮件客户端选择。
+ * 邮件一级消息通道，统一处理收件人校验、单次发送和邮件客户端选择。
  *
  * @author hk
  * @date 2026-07-29 11:15:00
@@ -42,15 +38,4 @@ public class MailMessageChannel extends AbstractProviderMessageChannel<MailMessa
         }
     }
 
-    /**
-     * 计算邮件通道的下一次重试等待时长。
-     *
-     * @param retryCount 当前重试次数
-     * @return 等待毫秒数
-     */
-    @Override
-    protected long nextRetryDelayMillis(int retryCount) {
-        return Math.min(MAIL_RETRY_MAX_DELAY_MILLIS,
-                MAIL_RETRY_BASE_DELAY_MILLIS * Math.max(MIN_SEND_RETRY_COUNT, retryCount));
-    }
 }

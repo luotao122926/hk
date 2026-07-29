@@ -26,7 +26,7 @@ AlgorithmBusinessComponentRegistry
   -> AbstractAlgorithmExecutionApplicationService<P> 绑定并校验强类型参数
   -> 创建 CREATED 执行日志
   -> AlgorithmMessageHandler 发送 SUBMITTED 消息
-  -> AlgorithmUnifiedMessageListener 使用 CREATED -> ASSEMBLING CAS 获得消费权
+  -> AlgorithmUnifiedMessageConsumer 使用 CREATED -> ASSEMBLING CAS 获得消费权
   -> 业务 AlgorithmFileHandler 组装一个或多个输入文件并上传
   -> ASSEMBLING -> QUEUED
   -> 唤醒调度器，按 businessType 和 executionId 领取最早任务
@@ -37,7 +37,7 @@ AlgorithmBusinessComponentRegistry
   -> AlgorithmFileHandler 上传交接文件
   -> FINALIZING -> RESULT_PENDING，释放容量槽并唤醒下一任务
   -> AlgorithmMessageHandler 发送 COMPLETED 消息
-  -> AlgorithmUnifiedMessageListener 使用 RESULT_PENDING -> RESULT_PROCESSING CAS 获得消费权
+  -> AlgorithmUnifiedMessageConsumer 使用 RESULT_PENDING -> RESULT_PROCESSING CAS 获得消费权
   -> AlgorithmFileHandler 下载交接文件、解析输出对象并调用业务处理
   -> 上传最终归档，删除本地临时文件和不再需要的交接文件
   -> 写入 SUCCESS / FAILED / CANCELLED / TIMEOUT / ABNORMAL
@@ -68,7 +68,7 @@ CREATED
 
 ## 消息幂等
 
-生命周期消息统一使用 `AlgorithmMessage` 和 `AlgorithmUnifiedMessageListener`。消息标识可重复计算：
+生命周期消息统一使用 `AlgorithmMessage` 和 `AlgorithmUnifiedMessageConsumer`。消息标识可重复计算：
 
 ```text
 algorithm:{executionId}:SUBMITTED

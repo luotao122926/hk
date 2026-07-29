@@ -1,7 +1,6 @@
 package com.hk.message.remote;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.hk.message.core.enums.MessageChannelType;
 import com.hk.message.core.gateway.MessageOutboxGateway;
 import com.hk.message.core.model.MessageEnvelope;
 import com.hk.system.api.RemoteMessageService;
@@ -12,7 +11,7 @@ import org.springframework.stereotype.Component;
  * 通过系统服务保存消息发件箱。
  *
  * @author hk
- * @date 2026-07-24 10:00:00
+ * @date 2026-07-29 16:20:00
  */
 @Component
 public class RemoteMessageOutboxGateway implements MessageOutboxGateway {
@@ -41,22 +40,22 @@ public class RemoteMessageOutboxGateway implements MessageOutboxGateway {
      * 保存发件箱记录。
      *
      * @param envelope 消息信封
-     * @param maxRetries 最大重试次数
      */
     @Override
-    public void save(MessageEnvelope envelope, int maxRetries) {
+    public void save(MessageEnvelope envelope) {
         try {
             SysMessageOutboxDTO dto = new SysMessageOutboxDTO();
+            dto.setDeliveryId(envelope.getDeliveryId());
             dto.setMessageId(envelope.getMessageId());
             dto.setBusinessType(envelope.getBusinessType());
             dto.setTopic(envelope.getTopic());
             dto.setChannel(envelope.getChannel().name());
+            dto.setSendType(envelope.getSendType());
+            dto.setConsumeRequired(envelope.isConsumeRequired());
             dto.setPayloadJson(envelope.getPayloadJson());
             dto.setContent(envelope.getContent());
             dto.setTitle(envelope.getTitle());
             dto.setReceiversJson(objectMapper.writeValueAsString(envelope.getReceivers()));
-            dto.setMaxRetries(maxRetries);
-            dto.setAllowRetry(envelope.isAllowRetry());
             remoteMessageService.saveOutbox(dto);
         } catch (Exception exception) {
             throw new IllegalStateException("保存消息发件箱失败", exception);
@@ -64,33 +63,35 @@ public class RemoteMessageOutboxGateway implements MessageOutboxGateway {
     }
 
     /**
-     * 标记消息发送成功。
+     * 标记消息正在发送。
      *
-     * @param messageId 消息标识
-     * @param channel 消息通道
+     * @param deliveryId 物理投递标识
      */
     @Override
-    public void markSuccess(String messageId, MessageChannelType channel) {
-        remoteMessageService.markOutboxSuccess(messageId, channel.name());
+    public void markSending(String deliveryId) {
+        remoteMessageService.markOutboxSending(deliveryId);
+    }
+
+    /**
+     * 标记消息发送成功。
+     *
+     * @param deliveryId 物理投递标识
+     */
+    @Override
+    public void markSuccess(String deliveryId) {
+        remoteMessageService.markOutboxSuccess(deliveryId);
     }
 
     /**
      * 标记消息发送失败。
      *
-     * @param messageId 消息标识
-     * @param channel 消息通道
+     * @param deliveryId 物理投递标识
      * @param errorMessage 错误信息
      */
     @Override
-    public void markFailure(
-            String messageId,
-            MessageChannelType channel,
-            String errorMessage,
-            java.time.LocalDateTime nextRetryTime) {
+    public void markFailure(String deliveryId, String errorMessage) {
         remoteMessageService.markOutboxFailure(
-                messageId,
-                channel.name(),
-                errorMessage == null ? "" : errorMessage,
-                nextRetryTime == null ? null : nextRetryTime.toString());
+                deliveryId,
+                errorMessage == null ? "" : errorMessage);
     }
 }

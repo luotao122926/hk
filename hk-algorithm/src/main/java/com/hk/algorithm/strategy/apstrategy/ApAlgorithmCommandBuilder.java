@@ -19,7 +19,7 @@ import java.util.Map;
  * @date 2026-07-29 14:50:00
  */
 @Component
-public class TemplateAlgorithmCommandBuilder implements AlgorithmCommandBuilder {
+public class ApAlgorithmCommandBuilder implements AlgorithmCommandBuilder {
 
     /**
      * 根据当前操作系统和 AP 算法参数协议生成进程参数列表。

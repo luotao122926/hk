@@ -69,6 +69,11 @@ public final class MessageChannelConstants {
     public static final String DEFAULT_MAIL_SEND_TYPE = "springMail";
 
     /**
+     * Spring Event 本地消息发送类型。
+     */
+    public static final String LOCAL_SPRING_EVENT_SEND_TYPE = "springEvent";
+
+    /**
      * 飞书发送类型。
      */
     public static final String FEISHU_SEND_TYPE = "feishu";
@@ -107,66 +112,6 @@ public final class MessageChannelConstants {
      * 本地消息执行器线程名称前缀。
      */
     public static final String LOCAL_EXECUTOR_THREAD_NAME_PREFIX = "hk-message-local-";
-
-    /**
-     * 本地消息通道不执行自动重试时的占位延迟毫秒数。
-     */
-    public static final long LOCAL_RETRY_DISABLED_DELAY_MILLIS = 0L;
-
-    /**
-     * MQ 重试基础延迟毫秒数。
-     */
-    public static final long MQ_RETRY_BASE_DELAY_MILLIS = 1000L;
-
-    /**
-     * MQ 重试最大延迟毫秒数。
-     */
-    public static final long MQ_RETRY_MAX_DELAY_MILLIS = 10000L;
-
-    /**
-     * Redis 重试基础延迟毫秒数。
-     */
-    public static final long REDIS_RETRY_BASE_DELAY_MILLIS = 1000L;
-
-    /**
-     * Redis 重试最大延迟毫秒数。
-     */
-    public static final long REDIS_RETRY_MAX_DELAY_MILLIS = 10000L;
-
-    /**
-     * 短信重试基础延迟毫秒数。
-     */
-    public static final long SMS_RETRY_BASE_DELAY_MILLIS = 3000L;
-
-    /**
-     * 短信重试最大延迟毫秒数。
-     */
-    public static final long SMS_RETRY_MAX_DELAY_MILLIS = 20000L;
-
-    /**
-     * 邮件重试基础延迟毫秒数。
-     */
-    public static final long MAIL_RETRY_BASE_DELAY_MILLIS = 5000L;
-
-    /**
-     * 邮件重试最大延迟毫秒数。
-     */
-    public static final long MAIL_RETRY_MAX_DELAY_MILLIS = 30000L;
-
-    /**
-     * 第三方消息重试基础延迟毫秒数。
-     */
-    public static final long THIRD_PARTY_RETRY_BASE_DELAY_MILLIS = 5000L;
-
-    /**
-     * 第三方消息重试最大延迟毫秒数。
-     */
-    public static final long THIRD_PARTY_RETRY_MAX_DELAY_MILLIS = 30000L;
-
-    /**
-     * 最小发送重试次数。
-     */
-    public static final int MIN_SEND_RETRY_COUNT = 1;
 
     /**
      * RocketMQ 默认生产者组。

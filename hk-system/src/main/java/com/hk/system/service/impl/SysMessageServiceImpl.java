@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.hk.common.core.utils.StringUtils;
+import com.hk.message.core.enums.MessageSendStatus;
 import com.hk.message.core.gateway.MessagePublisher;
 import com.hk.message.core.model.MessageEnvelope;
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -26,12 +27,14 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import java.util.UUID;
 
 /**
  * 消息数据管理服务实现。
  *
  * @author hk
- * @date 2026-07-24 10:00:00
+ * @date 2026-07-29 16:20:00
  */
 @Service
 public class SysMessageServiceImpl extends ServiceImpl<SysMessageTemplateMapper, SysMessageTemplate>
@@ -103,12 +106,28 @@ public class SysMessageServiceImpl extends ServiceImpl<SysMessageTemplateMapper,
     public boolean saveOutbox(SysMessageOutboxDTO outbox) {
         SysMessageOutbox entity = new SysMessageOutbox();
         BeanUtils.copyProperties(outbox, entity);
-        entity.setStatus("0");
+        if (StringUtils.isBlank(entity.getDeliveryId())) {
+            entity.setDeliveryId(UUID.randomUUID().toString());
+        }
+        entity.setStatus(MessageSendStatus.PENDING.getCode());
         entity.setRetryCount(0);
-        entity.setAllowRetry(Boolean.TRUE.equals(outbox.getAllowRetry()));
-        entity.setMaxRetries(Boolean.TRUE.equals(entity.getAllowRetry()) ? entity.getMaxRetries() : 0);
-        entity.setNextRetryTime(LocalDateTime.now());
+        entity.setConsumeRequired(Boolean.TRUE.equals(outbox.getConsumeRequired()));
+        entity.setConsumeStatus(Boolean.TRUE.equals(entity.getConsumeRequired()) ? "PENDING" : "NOT_REQUIRED");
         return outboxMapper.insert(entity) > 0;
+    }
+
+    /**
+     * 标记发件箱消息正在发送。
+     *
+     * @param deliveryId 物理投递标识
+     * @return 处理结果
+     */
+    @Override
+    public boolean markOutboxSending(String deliveryId) {
+        return outboxMapper.update(null, new LambdaUpdateWrapper<SysMessageOutbox>()
+                .eq(SysMessageOutbox::getDeliveryId, deliveryId)
+                .set(SysMessageOutbox::getStatus, MessageSendStatus.SENDING.getCode())
+                .set(SysMessageOutbox::getErrorMessage, null)) > 0;
     }
 
     /**
@@ -127,55 +146,81 @@ public class SysMessageServiceImpl extends ServiceImpl<SysMessageTemplateMapper,
     /**
      * 标记发件箱消息发送成功。
      *
-     * @param messageId 消息标识
-     * @param channel 消息通道
+     * @param deliveryId 物理投递标识
      * @return 处理结果
      */
     @Override
-    public boolean markOutboxSuccess(String messageId, String channel) {
+    public boolean markOutboxSuccess(String deliveryId) {
         return outboxMapper.update(null, new LambdaUpdateWrapper<SysMessageOutbox>()
-                .eq(SysMessageOutbox::getMessageId, messageId)
-                .eq(SysMessageOutbox::getChannel, channel)
-                .set(SysMessageOutbox::getStatus, "1")
-                .set(SysMessageOutbox::getNextRetryTime, null)
+                .eq(SysMessageOutbox::getDeliveryId, deliveryId)
+                .set(SysMessageOutbox::getStatus, MessageSendStatus.SUCCESS.getCode())
                 .set(SysMessageOutbox::getErrorMessage, null)) > 0;
     }
 
     /**
      * 标记发件箱消息发送失败。
      *
-     * @param messageId 消息标识
-     * @param channel 消息通道
+     * @param deliveryId 物理投递标识
      * @param errorMessage 错误信息
      * @return 处理结果
      */
     @Override
-    public boolean markOutboxFailure(
-            String messageId,
-            String channel,
-            String errorMessage,
-            LocalDateTime nextRetryTime) {
-        SysMessageOutbox outbox = outboxMapper.selectOne(new LambdaQueryWrapper<SysMessageOutbox>()
-                .eq(SysMessageOutbox::getMessageId, messageId)
-                .eq(SysMessageOutbox::getChannel, channel)
-                .last("limit 1"));
-        if (outbox == null) {
-            return false;
-        }
-        int retryCount = outbox.getRetryCount() == null ? 0 : outbox.getRetryCount();
-        int maxRetries = Boolean.TRUE.equals(outbox.getAllowRetry())
-                ? (outbox.getMaxRetries() == null ? 3 : outbox.getMaxRetries())
-                : 0;
-        int nextRetryCount = retryCount + 1;
-        outbox.setRetryCount(nextRetryCount);
-        outbox.setStatus(nextRetryTime == null || nextRetryCount > maxRetries ? "2" : "0");
-        outbox.setNextRetryTime(nextRetryTime);
-        outbox.setErrorMessage(trimErrorMessage(errorMessage));
-        return outboxMapper.updateById(outbox) > 0;
+    public boolean markOutboxFailure(String deliveryId, String errorMessage) {
+        return outboxMapper.update(null, new LambdaUpdateWrapper<SysMessageOutbox>()
+                .eq(SysMessageOutbox::getDeliveryId, deliveryId)
+                .set(SysMessageOutbox::getStatus, MessageSendStatus.FAILED.getCode())
+                .set(SysMessageOutbox::getErrorMessage, trimErrorMessage(errorMessage))) > 0;
     }
 
     /**
-     * 将发件箱消息重新放入待发送队列。
+     * 原子领取物理投递的消费处理权。
+     *
+     * @param deliveryId 物理投递标识
+     * @return 消费领取结果编码
+     */
+    @Override
+    public String claimConsume(String deliveryId) {
+        SysMessageOutbox outbox = outboxMapper.selectOne(new LambdaQueryWrapper<SysMessageOutbox>()
+                .eq(SysMessageOutbox::getDeliveryId, deliveryId)
+                .last("limit 1"));
+        if (outbox == null) {
+            return "DUPLICATE";
+        }
+        if (!Boolean.TRUE.equals(outbox.getConsumeRequired())) {
+            return "NOT_REQUIRED";
+        }
+        int updated = outboxMapper.update(null, new LambdaUpdateWrapper<SysMessageOutbox>()
+                .eq(SysMessageOutbox::getDeliveryId, deliveryId)
+                .eq(SysMessageOutbox::getConsumeStatus, "PENDING")
+                .set(SysMessageOutbox::getConsumeStatus, "PROCESSING")
+                .set(SysMessageOutbox::getConsumeErrorMessage, null));
+        return updated > 0 ? "ACQUIRED" : "DUPLICATE";
+    }
+
+    /**
+     * 更新物理投递的消费状态。
+     *
+     * @param deliveryId 物理投递标识
+     * @param status 消费状态
+     * @param errorMessage 消费失败原因
+     * @return 处理结果
+     */
+    @Override
+    public boolean markConsumeStatus(String deliveryId, String status, String errorMessage) {
+        Set<String> supportedStatuses = Set.of("NOT_REQUIRED", "SUCCESS", "FAILED", "DUPLICATE");
+        if (!supportedStatuses.contains(status)) {
+            throw new IllegalArgumentException("不支持的消息消费状态: " + status);
+        }
+        return outboxMapper.update(null, new LambdaUpdateWrapper<SysMessageOutbox>()
+                .eq(SysMessageOutbox::getDeliveryId, deliveryId)
+                .set(SysMessageOutbox::getConsumeStatus, status)
+                .set(SysMessageOutbox::getConsumeErrorMessage,
+                        "FAILED".equals(status) ? trimErrorMessage(errorMessage) : null)
+                .set(SysMessageOutbox::getConsumedTime, LocalDateTime.now())) > 0;
+    }
+
+    /**
+     * 原子领取失败的发件箱消息并执行一次重发。
      *
      * @param outboxId 发件箱主键
      * @return 处理结果
@@ -186,16 +231,22 @@ public class SysMessageServiceImpl extends ServiceImpl<SysMessageTemplateMapper,
         if (outbox == null) {
             return false;
         }
-        outbox.setStatus("0");
-        outbox.setRetryCount(0);
-        outbox.setNextRetryTime(LocalDateTime.now());
-        outbox.setErrorMessage(null);
-        boolean updated = outboxMapper.updateById(outbox) > 0;
-        if (!updated) {
+        int claimed = outboxMapper.update(null, new LambdaUpdateWrapper<SysMessageOutbox>()
+                .eq(SysMessageOutbox::getOutboxId, outboxId)
+                .eq(SysMessageOutbox::getStatus, MessageSendStatus.FAILED.getCode())
+                .set(SysMessageOutbox::getStatus, MessageSendStatus.SENDING.getCode())
+                .set(SysMessageOutbox::getErrorMessage, null)
+                .setSql("retry_count = COALESCE(retry_count, 0) + 1"));
+        if (claimed == 0) {
             return false;
         }
-        messagePublisher.resend(toEnvelope(outbox));
-        return true;
+        try {
+            messagePublisher.resend(toEnvelope(outbox));
+            return true;
+        } catch (RuntimeException exception) {
+            markOutboxFailure(outbox.getDeliveryId(), exception.getMessage());
+            return false;
+        }
     }
 
     /**
@@ -206,8 +257,18 @@ public class SysMessageServiceImpl extends ServiceImpl<SysMessageTemplateMapper,
      */
     @Override
     public boolean saveConsume(SysMessageConsumeDTO consume) {
+        SysMessageConsume existing = consumeMapper.selectOne(new LambdaQueryWrapper<SysMessageConsume>()
+                .eq(SysMessageConsume::getMessageId, consume.getMessageId())
+                .eq(SysMessageConsume::getConsumerCode, consume.getConsumerCode())
+                .last("limit 1"));
+        if (existing != null) {
+            existing.setStatus(consume.getStatus());
+            existing.setErrorMessage(trimErrorMessage(consume.getErrorMessage()));
+            return consumeMapper.updateById(existing) > 0;
+        }
         SysMessageConsume entity = new SysMessageConsume();
         BeanUtils.copyProperties(consume, entity);
+        entity.setErrorMessage(trimErrorMessage(entity.getErrorMessage()));
         return consumeMapper.insert(entity) > 0;
     }
 
@@ -276,16 +337,17 @@ public class SysMessageServiceImpl extends ServiceImpl<SysMessageTemplateMapper,
             }
         }
         return MessageEnvelope.builder()
+                .deliveryId(outbox.getDeliveryId())
                 .messageId(outbox.getMessageId())
                 .businessType(outbox.getBusinessType())
                 .topic(outbox.getTopic())
                 .payloadJson(outbox.getPayloadJson())
-                .maxRetries(outbox.getMaxRetries())
-                .allowRetry(Boolean.TRUE.equals(outbox.getAllowRetry()))
                 .content(outbox.getContent())
                 .title(outbox.getTitle())
                 .receivers(receivers)
                 .channel(com.hk.message.core.enums.MessageChannelType.valueOf(outbox.getChannel()))
+                .sendType(outbox.getSendType())
+                .consumeRequired(Boolean.TRUE.equals(outbox.getConsumeRequired()))
                 .traceId(null)
                 .build();
     }

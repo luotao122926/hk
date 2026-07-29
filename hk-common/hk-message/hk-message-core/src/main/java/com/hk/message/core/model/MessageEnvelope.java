@@ -11,12 +11,17 @@ import java.util.List;
  * 通道统一消息信封。
  *
  * @author hk
- * @date 2026-07-28 17:14:50
+ * @date 2026-07-29 16:20:00
  */
 @Getter
 @Builder
 @Jacksonized
 public class MessageEnvelope {
+    /**
+     * 当前物理投递唯一标识。
+     */
+    private final String deliveryId;
+
     /**
      * 消息唯一标识。
      */
@@ -36,16 +41,6 @@ public class MessageEnvelope {
      * JSON 格式的消息内容。
      */
     private final String payloadJson;
-
-    /**
-     * 最大重试次数。
-     */
-    private final Integer maxRetries;
-
-    /**
-     * 是否允许发送失败后自动重试。
-     */
-    private final boolean allowRetry;
 
     /**
      * 已渲染的消息正文。
@@ -71,6 +66,11 @@ public class MessageEnvelope {
      * 具体消息发送类型。
      */
     private final String sendType;
+
+    /**
+     * 当前投递是否需要业务消费。
+     */
+    private final boolean consumeRequired;
 
     /**
      * 链路标识。

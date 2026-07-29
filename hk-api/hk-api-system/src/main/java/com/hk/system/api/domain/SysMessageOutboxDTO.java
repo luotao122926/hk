@@ -6,10 +6,15 @@ import lombok.Data;
  * 消息发件箱远程数据对象。
  *
  * @author hk
- * @date 2026-07-24 10:00:00
+ * @date 2026-07-29 16:20:00
  */
 @Data
 public class SysMessageOutboxDTO {
+    /**
+     * 物理投递唯一标识。
+     */
+    private String deliveryId;
+
     /**
      * 发件箱主键。
      */
@@ -36,6 +41,26 @@ public class SysMessageOutboxDTO {
     private String channel;
 
     /**
+     * 次级发送类型。
+     */
+    private String sendType;
+
+    /**
+     * 是否需要业务消费。
+     */
+    private Boolean consumeRequired;
+
+    /**
+     * 消费状态。
+     */
+    private String consumeStatus;
+
+    /**
+     * 消费失败原因。
+     */
+    private String consumeErrorMessage;
+
+    /**
      * JSON 消息内容。
      */
     private String payloadJson;
@@ -54,16 +79,6 @@ public class SysMessageOutboxDTO {
      * 接收人 JSON。
      */
     private String receiversJson;
-
-    /**
-     * 最大重试次数。
-     */
-    private Integer maxRetries;
-
-    /**
-     * 是否允许发送失败后自动重试。
-     */
-    private Boolean allowRetry;
 
     /**
      * 已重试次数。

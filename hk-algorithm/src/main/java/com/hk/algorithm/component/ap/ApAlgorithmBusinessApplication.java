@@ -1,4 +1,4 @@
-package com.hk.algorithm.component.apcomponent;
+package com.hk.algorithm.component.ap;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;

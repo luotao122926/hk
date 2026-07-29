@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.RequestParam;
  * 消息数据远程服务。
  *
  * @author hk
- * @date 2026-07-24 10:00:00
+ * @date 2026-07-29 16:20:00
  */
 @FeignClient(contextId = "remoteMessageService", value = ServiceNameConstants.SYSTEM_SERVICE)
 public interface RemoteMessageService {
@@ -40,31 +40,59 @@ public interface RemoteMessageService {
     R<Boolean> saveOutbox(@RequestBody SysMessageOutboxDTO outbox);
 
     /**
+     * 标记发件箱消息正在发送。
+     *
+     * @param deliveryId 物理投递标识
+     * @return 处理结果
+     */
+    @PostMapping("/internal/message/outbox/sending")
+    R<Boolean> markOutboxSending(
+            @RequestParam("deliveryId") String deliveryId);
+
+    /**
      * 标记发件箱消息发送成功。
      *
-     * @param messageId 消息标识
-     * @param channel 消息通道
+     * @param deliveryId 物理投递标识
      * @return 处理结果
      */
     @PostMapping("/internal/message/outbox/success")
     R<Boolean> markOutboxSuccess(
-            @RequestParam("messageId") String messageId,
-            @RequestParam("channel") String channel);
+            @RequestParam("deliveryId") String deliveryId);
 
     /**
      * 标记发件箱消息发送失败。
      *
-     * @param messageId 消息标识
-     * @param channel 消息通道
+     * @param deliveryId 物理投递标识
      * @param errorMessage 错误信息
      * @return 处理结果
      */
     @PostMapping("/internal/message/outbox/failure")
     R<Boolean> markOutboxFailure(
-            @RequestParam("messageId") String messageId,
-            @RequestParam("channel") String channel,
-            @RequestParam("errorMessage") String errorMessage,
-            @RequestParam(value = "nextRetryTime", required = false) String nextRetryTime);
+            @RequestParam("deliveryId") String deliveryId,
+            @RequestParam("errorMessage") String errorMessage);
+
+    /**
+     * 原子领取物理投递的消费处理权。
+     *
+     * @param deliveryId 物理投递标识
+     * @return 消费领取结果编码
+     */
+    @PostMapping("/internal/message/outbox/consume/claim")
+    R<String> claimConsume(@RequestParam("deliveryId") String deliveryId);
+
+    /**
+     * 更新物理投递的消费状态。
+     *
+     * @param deliveryId 物理投递标识
+     * @param status 消费状态
+     * @param errorMessage 消费失败原因
+     * @return 处理结果
+     */
+    @PostMapping("/internal/message/outbox/consume/status")
+    R<Boolean> markConsumeStatus(
+            @RequestParam("deliveryId") String deliveryId,
+            @RequestParam("status") String status,
+            @RequestParam(value = "errorMessage", required = false) String errorMessage);
 
     /**
      * 保存消息消费记录。

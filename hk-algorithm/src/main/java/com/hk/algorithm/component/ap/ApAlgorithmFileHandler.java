@@ -1,4 +1,4 @@
-package com.hk.algorithm.component.apcomponent;
+package com.hk.algorithm.component.ap;
 
 import com.hk.algorithm.component.AlgorithmFileHandler;
 import com.hk.algorithm.domain.AlgorithmExecutionLog;
@@ -11,8 +11,8 @@ import com.hk.algorithm.domain.model.ApAlgorithmInput;
 import com.hk.algorithm.service.AlgorithmZipService;
 import com.hk.algorithm.strategy.apstrategy.ApAlgorithmBusinessResultHandler;
 import com.hk.algorithm.strategy.apstrategy.ApAlgorithmDataAssembler;
-import com.hk.algorithm.strategy.apstrategy.JsonAlgorithmInputFileGenerator;
-import com.hk.algorithm.strategy.apstrategy.JsonAlgorithmOutputParser;
+import com.hk.algorithm.strategy.apstrategy.ApAlgorithmInputFileGenerator;
+import com.hk.algorithm.strategy.apstrategy.ApAlgorithmOutputParser;
 import com.hk.algorithm.support.AlgorithmExecutionPathResolver;
 import com.hk.algorithm.support.PathMultipartFile;
 import com.hk.common.core.exception.ServiceException;
@@ -67,12 +67,12 @@ public class ApAlgorithmFileHandler implements AlgorithmFileHandler {
     /**
      * 算法输入文件生成器。
      */
-    private final JsonAlgorithmInputFileGenerator inputFileGenerator;
+    private final ApAlgorithmInputFileGenerator inputFileGenerator;
 
     /**
      * 算法输出文件解析器。
      */
-    private final JsonAlgorithmOutputParser outputParser;
+    private final ApAlgorithmOutputParser outputParser;
 
     /**
      * 算法业务结果处理器。
@@ -106,8 +106,8 @@ public class ApAlgorithmFileHandler implements AlgorithmFileHandler {
      * @param fileService 文件公共服务
      */
     public ApAlgorithmFileHandler(ApAlgorithmDataAssembler dataAssembler,
-                                  JsonAlgorithmInputFileGenerator inputFileGenerator,
-                                  JsonAlgorithmOutputParser outputParser,
+                                  ApAlgorithmInputFileGenerator inputFileGenerator,
+                                  ApAlgorithmOutputParser outputParser,
                                   ApAlgorithmBusinessResultHandler resultHandler,
                                   AlgorithmExecutionPathResolver pathResolver,
                                   AlgorithmZipService zipService,

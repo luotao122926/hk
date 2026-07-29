@@ -24,6 +24,7 @@ hk:
       AP:
         algorithm-code: APS_V3
         message-channel: MQ
+        message-send-type: rocketMq
         notify-enabled: false
         message-prompt-type: AUTO
     definitions:

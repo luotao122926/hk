@@ -7,12 +7,8 @@ import com.hk.message.core.model.MessageEnvelope;
 
 import java.util.List;
 
-import static com.hk.message.channel.constant.MessageChannelConstants.MIN_SEND_RETRY_COUNT;
-import static com.hk.message.channel.constant.MessageChannelConstants.MQ_RETRY_BASE_DELAY_MILLIS;
-import static com.hk.message.channel.constant.MessageChannelConstants.MQ_RETRY_MAX_DELAY_MILLIS;
-
 /**
- * MQ 一级消息通道，统一处理 MQ 校验、重试和次级客户端选择。
+ * MQ 一级消息通道，统一处理 MQ 校验、单次发送和次级客户端选择。
  *
  * @author hk
  * @date 2026-07-29 11:15:00
@@ -42,15 +38,4 @@ public class MqMessageChannel extends AbstractProviderMessageChannel<MessageMqCl
         }
     }
 
-    /**
-     * 计算 MQ 通道的下一次重试等待时长。
-     *
-     * @param retryCount 当前重试次数
-     * @return 等待毫秒数
-     */
-    @Override
-    protected long nextRetryDelayMillis(int retryCount) {
-        return Math.min(MQ_RETRY_MAX_DELAY_MILLIS,
-                MQ_RETRY_BASE_DELAY_MILLIS * Math.max(MIN_SEND_RETRY_COUNT, retryCount));
-    }
 }

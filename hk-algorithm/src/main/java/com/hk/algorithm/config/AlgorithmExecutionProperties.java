@@ -17,7 +17,7 @@ import java.util.Map;
  * 算法执行配置属性。
  *
  * @author hk
- * @date 2026-07-28 17:23:35
+ * @date 2026-07-29 16:20:00
  */
 @ConfigurationProperties(prefix = "hk.algorithm")
 @Getter
@@ -81,6 +81,10 @@ public class AlgorithmExecutionProperties {
         if (policy.getMessageChannel() == null) {
             throw new ServiceException("未配置算法业务类型消息通道: " + businessType);
         }
+        if (policy.getMessageChannel() != MessageChannelType.LOCAL
+                && (policy.getMessageSendType() == null || policy.getMessageSendType().isBlank())) {
+            throw new ServiceException("未配置算法业务类型次级消息发送类型: " + businessType);
+        }
         return policy;
     }
 
@@ -103,7 +107,7 @@ public class AlgorithmExecutionProperties {
      * 单个业务类型的算法执行策略。
      *
      * @author hk
-     * @date 2026-07-28 10:16:46
+     * @date 2026-07-29 16:20:00
      */
     @Getter
     @Setter
@@ -117,6 +121,11 @@ public class AlgorithmExecutionProperties {
          * 算法内部事件发送通道。
          */
         private MessageChannelType messageChannel;
+
+        /**
+         * 一级消息通道下的次级发送类型。
+         */
+        private String messageSendType;
 
         /**
          * 是否在业务结果解析完成后写入系统提示消息。

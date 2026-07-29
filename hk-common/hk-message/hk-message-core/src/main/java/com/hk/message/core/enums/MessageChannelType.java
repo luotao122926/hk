@@ -24,7 +24,7 @@ public enum MessageChannelType {
      */
     SMS,
     /**
-     * Redis Streams 通道。
+     * Redis 发布订阅通道。
      */
     REDIS,
     /**

@@ -3,6 +3,7 @@ package com.hk.message.spring;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.hk.message.core.channel.MessageChannel;
 import com.hk.message.core.gateway.MessageConsumeGateway;
+import com.hk.message.core.gateway.MessageInboundDispatcher;
 import com.hk.message.core.gateway.MessageOutboxGateway;
 import com.hk.message.core.gateway.MessagePublisher;
 import com.hk.message.core.gateway.MessageTemplateGateway;
@@ -19,7 +20,7 @@ import org.springframework.context.annotation.Bean;
  * 消息平台 Spring 自动配置。
  *
  * @author hk
- * @date 2026-07-29 13:55:00
+ * @date 2026-07-29 16:20:00
  */
 @AutoConfiguration
 @ConditionalOnClass(MessageSendAspect.class)
@@ -95,16 +96,28 @@ public class MessageAutoConfiguration {
     }
 
     /**
-     * 创建消息监听注册表。
+     * 创建统一消息消费者注册中心。
      *
-     * @param objectMapper JSON 反序列化器
-     * @param consumeGateway 消费记录网关提供器
-     * @return 消息监听注册表
+     * @return 消息消费者注册中心
      */
     @Bean
-    public MessageListenerRegistry messageListenerRegistry(
-            ObjectMapper objectMapper,
+    @ConditionalOnMissingBean
+    public MessageConsumerRegistry messageConsumerRegistry() {
+        return new MessageConsumerRegistry();
+    }
+
+    /**
+     * 创建统一消息消费模板和入站分发入口。
+     *
+     * @param consumerRegistry 消息消费者注册中心
+     * @param consumeGateway 消费状态网关提供器
+     * @return 消息入站统一分发器
+     */
+    @Bean
+    @ConditionalOnMissingBean(MessageInboundDispatcher.class)
+    public MessageInboundDispatcher messageInboundDispatcher(
+            MessageConsumerRegistry consumerRegistry,
             ObjectProvider<MessageConsumeGateway> consumeGateway) {
-        return new MessageListenerRegistry(objectMapper, consumeGateway.getIfAvailable());
+        return new DefaultMessageConsumeTemplate(consumerRegistry, consumeGateway.getIfAvailable());
     }
 }

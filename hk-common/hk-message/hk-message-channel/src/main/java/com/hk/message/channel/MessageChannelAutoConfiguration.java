@@ -4,6 +4,8 @@ import com.hk.message.channel.mail.MailMessageChannel;
 import com.hk.message.channel.mail.MailMessageClient;
 import com.hk.message.channel.local.LocalMessageChannel;
 import com.hk.message.channel.local.LocalMessageProperties;
+import com.hk.message.channel.local.LocalMessageSender;
+import com.hk.message.channel.local.SpringEventLocalMessageSender;
 import com.hk.message.channel.mq.MessageMqClient;
 import com.hk.message.channel.mq.MqMessageChannel;
 import com.hk.message.channel.redis.RedisMessageChannel;
@@ -75,20 +77,33 @@ public class MessageChannelAutoConfiguration {
     }
 
     /**
+     * 创建 Spring Event 本地消息次级发送器。
+     *
+     * @param inboundDispatcherProvider 消息入站分发器提供器
+     * @param taskExecutor 本地消息执行器
+     * @return Spring Event 本地消息次级发送器
+     */
+    @Bean("springEventLocalMessageSender")
+    @ConditionalOnMissingBean(name = "springEventLocalMessageSender")
+    public LocalMessageSender springEventLocalMessageSender(
+            ObjectProvider<MessageInboundDispatcher> inboundDispatcherProvider,
+            @Qualifier("localMessageExecutor") ThreadPoolTaskExecutor taskExecutor) {
+        return new SpringEventLocalMessageSender(inboundDispatcherProvider, taskExecutor);
+    }
+
+    /**
      * 创建本地消息一级通道。
      *
-     * @param eventPublisher Spring 应用事件发布器
-     * @param taskExecutor 本地消息执行器
+     * @param senders 本地消息次级发送器列表
      * @param outboxGatewayProvider 发件箱状态回写网关提供器
      * @return 本地消息一级通道
      */
     @Bean("localMessageChannel")
     @ConditionalOnMissingBean(name = "localMessageChannel")
     public MessageChannel localMessageChannel(
-            ObjectProvider<MessageInboundDispatcher> inboundDispatcherProvider,
-            @Qualifier("localMessageExecutor") ThreadPoolTaskExecutor taskExecutor,
+            List<LocalMessageSender> senders,
             ObjectProvider<MessageOutboxGateway> outboxGatewayProvider) {
-        return new LocalMessageChannel(inboundDispatcherProvider, taskExecutor, outboxGatewayProvider.getIfAvailable());
+        return new LocalMessageChannel(senders, outboxGatewayProvider.getIfAvailable());
     }
 
     /**

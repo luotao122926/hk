@@ -4,6 +4,7 @@ import com.hk.message.core.annotation.MessageSend;
 import com.hk.message.core.gateway.MessagePublisher;
 import com.hk.message.core.model.MessageCommand;
 import com.hk.message.core.model.MessageContext;
+import com.hk.message.core.model.MessageTarget;
 import com.hk.message.core.spel.MessageExpressionContextFactory;
 import com.hk.message.core.spel.MessageExpressionResolver;
 import org.aspectj.lang.ProceedingJoinPoint;
@@ -24,7 +25,7 @@ import static com.hk.message.core.constant.MessageCoreConstants.TRACE_ID;
  * 消息发送注解切面。
  *
  * @author hk
- * @date 2026-07-28 13:09:32
+ * @date 2026-07-29 16:20:00
  */
 @Aspect
 public class MessageSendAspect {
@@ -107,10 +108,8 @@ public class MessageSendAspect {
                 .templateCode(annotation.templateCode())
                 .payload(payload)
                 .receivers(normalizeReceivers(receivers))
-                .channels(annotation.channels())
-                .sendType(annotation.sendType())
-                .maxRetries(annotation.maxRetries())
-                .allowRetry(annotation.allowRetry())
+                .targets(List.of(new MessageTarget(
+                        annotation.channel(), annotation.sendType(), annotation.consumeRequired())))
                 .build();
         publish(command, annotation.afterCommit());
         return result;

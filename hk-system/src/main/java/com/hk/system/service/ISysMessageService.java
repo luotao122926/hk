@@ -14,7 +14,7 @@ import java.util.List;
  * 消息数据管理服务。
  *
  * @author hk
- * @date 2026-07-24 10:00:00
+ * @date 2026-07-29 16:20:00
  */
 public interface ISysMessageService extends IService<SysMessageTemplate> {
     /**
@@ -43,27 +43,50 @@ public interface ISysMessageService extends IService<SysMessageTemplate> {
     List<SysMessageOutbox> selectOutboxList(SysMessageOutboxQueryDTO query);
 
     /**
-     * 标记发件箱消息发送成功。
+     * 标记发件箱消息正在发送。
      *
-     * @param messageId 消息标识
-     * @param channel 消息通道
+     * @param deliveryId 物理投递标识
      * @return 处理结果
      */
-    boolean markOutboxSuccess(String messageId, String channel);
+    boolean markOutboxSending(String deliveryId);
+
+    /**
+     * 标记发件箱消息发送成功。
+     *
+     * @param deliveryId 物理投递标识
+     * @return 处理结果
+     */
+    boolean markOutboxSuccess(String deliveryId);
 
     /**
      * 标记发件箱消息发送失败。
      *
-     * @param messageId 消息标识
-     * @param channel 消息通道
+     * @param deliveryId 物理投递标识
      * @param errorMessage 错误信息
-     * @param nextRetryTime 下次重试时间
      * @return 处理结果
      */
-    boolean markOutboxFailure(String messageId, String channel, String errorMessage, java.time.LocalDateTime nextRetryTime);
+    boolean markOutboxFailure(String deliveryId, String errorMessage);
 
     /**
-     * 将发件箱消息重新放入待发送队列。
+     * 原子领取物理投递的消费处理权。
+     *
+     * @param deliveryId 物理投递标识
+     * @return 消费领取结果编码
+     */
+    String claimConsume(String deliveryId);
+
+    /**
+     * 更新物理投递的消费状态。
+     *
+     * @param deliveryId 物理投递标识
+     * @param status 消费状态
+     * @param errorMessage 消费失败原因
+     * @return 处理结果
+     */
+    boolean markConsumeStatus(String deliveryId, String status, String errorMessage);
+
+    /**
+     * 原子领取失败的发件箱消息并执行一次重发。
      *
      * @param outboxId 发件箱主键
      * @return 处理结果

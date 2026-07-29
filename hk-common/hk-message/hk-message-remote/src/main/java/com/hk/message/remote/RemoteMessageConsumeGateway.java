@@ -1,5 +1,6 @@
 package com.hk.message.remote;
 
+import com.hk.message.core.enums.MessageConsumeClaim;
 import com.hk.message.core.gateway.MessageConsumeGateway;
 import com.hk.message.core.model.MessageEnvelope;
 import com.hk.system.api.RemoteMessageService;
@@ -10,7 +11,7 @@ import org.springframework.stereotype.Component;
  * 通过系统服务保存消息消费记录。
  *
  * @author hk
- * @date 2026-07-24 10:00:00
+ * @date 2026-07-29 16:20:00
  */
 @Component
 public class RemoteMessageConsumeGateway implements MessageConsumeGateway {
@@ -26,6 +27,21 @@ public class RemoteMessageConsumeGateway implements MessageConsumeGateway {
      */
     public RemoteMessageConsumeGateway(RemoteMessageService remoteMessageService) {
         this.remoteMessageService = remoteMessageService;
+    }
+
+    /**
+     * 原子领取物理投递的消费处理权。
+     *
+     * @param envelope 消息信封
+     * @return 消费领取结果
+     */
+    @Override
+    public MessageConsumeClaim claim(MessageEnvelope envelope) {
+        String result = remoteMessageService.claimConsume(envelope.getDeliveryId()).getData();
+        if (result == null || result.isBlank()) {
+            throw new IllegalStateException("System 服务未返回消息消费领取结果");
+        }
+        return MessageConsumeClaim.valueOf(result);
     }
 
     /**
@@ -61,5 +77,57 @@ public class RemoteMessageConsumeGateway implements MessageConsumeGateway {
         dto.setStatus(success ? "1" : "2");
         dto.setErrorMessage(errorMessage);
         remoteMessageService.saveConsume(dto);
+    }
+
+    /**
+     * 标记物理投递消费成功。
+     *
+     * @param deliveryId 物理投递标识
+     */
+    @Override
+    public void markSuccess(String deliveryId) {
+        markStatus(deliveryId, "SUCCESS", null);
+    }
+
+    /**
+     * 标记物理投递消费失败。
+     *
+     * @param deliveryId 物理投递标识
+     * @param errorMessage 失败原因
+     */
+    @Override
+    public void markFailure(String deliveryId, String errorMessage) {
+        markStatus(deliveryId, "FAILED", errorMessage);
+    }
+
+    /**
+     * 标记物理投递不需要消费。
+     *
+     * @param deliveryId 物理投递标识
+     */
+    @Override
+    public void markNotRequired(String deliveryId) {
+        markStatus(deliveryId, "NOT_REQUIRED", null);
+    }
+
+    /**
+     * 标记物理投递属于重复消费。
+     *
+     * @param deliveryId 物理投递标识
+     */
+    @Override
+    public void markDuplicate(String deliveryId) {
+        markStatus(deliveryId, "DUPLICATE", null);
+    }
+
+    /**
+     * 调用 System 服务更新物理投递消费状态。
+     *
+     * @param deliveryId 物理投递标识
+     * @param status 消费状态
+     * @param errorMessage 消费失败原因
+     */
+    private void markStatus(String deliveryId, String status, String errorMessage) {
+        remoteMessageService.markConsumeStatus(deliveryId, status, errorMessage);
     }
 }

@@ -15,7 +15,7 @@ import java.nio.file.Path;
  * @date 2026-07-29 14:50:00
  */
 @Component
-public class JsonAlgorithmOutputParser implements AlgorithmOutputParser<JsonNode> {
+public class ApAlgorithmOutputParser implements AlgorithmOutputParser<JsonNode> {
 
     /**
      * JSON 数据转换器。
@@ -27,7 +27,7 @@ public class JsonAlgorithmOutputParser implements AlgorithmOutputParser<JsonNode
      *
      * @param objectMapper JSON 数据转换器
      */
-    public JsonAlgorithmOutputParser(ObjectMapper objectMapper) {
+    public ApAlgorithmOutputParser(ObjectMapper objectMapper) {
         this.objectMapper = objectMapper;
     }
 

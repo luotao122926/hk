@@ -10,7 +10,7 @@ import java.time.LocalDateTime;
  * 消息发件箱返回对象。
  *
  * @author hk
- * @date 2026-07-24 18:30:00
+ * @date 2026-07-29 16:20:00
  */
 @Getter
 @Setter
@@ -19,6 +19,11 @@ public class SysMessageOutboxVO extends BaseVO {
      * 发件箱主键。
      */
     private Long outboxId;
+
+    /**
+     * 物理投递唯一标识。
+     */
+    private String deliveryId;
 
     /**
      * 消息唯一标识。
@@ -39,6 +44,31 @@ public class SysMessageOutboxVO extends BaseVO {
      * 消息通道。
      */
     private String channel;
+
+    /**
+     * 次级发送类型。
+     */
+    private String sendType;
+
+    /**
+     * 是否需要业务消费。
+     */
+    private Boolean consumeRequired;
+
+    /**
+     * 消费状态。
+     */
+    private String consumeStatus;
+
+    /**
+     * 消费失败原因。
+     */
+    private String consumeErrorMessage;
+
+    /**
+     * 消费完成时间。
+     */
+    private LocalDateTime consumedTime;
 
     /**
      * JSON 消息内容。
@@ -69,21 +99,6 @@ public class SysMessageOutboxVO extends BaseVO {
      * 已重试次数。
      */
     private Integer retryCount;
-
-    /**
-     * 最大重试次数。
-     */
-    private Integer maxRetries;
-
-    /**
-     * 是否允许发送失败后自动重试。
-     */
-    private Boolean allowRetry;
-
-    /**
-     * 下次重试时间。
-     */
-    private LocalDateTime nextRetryTime;
 
     /**
      * 最后一次错误信息。

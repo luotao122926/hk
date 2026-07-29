@@ -20,19 +20,22 @@ CREATE TABLE IF NOT EXISTS `sys_message_template` (
 
 CREATE TABLE IF NOT EXISTS `sys_message_outbox` (
     `outbox_id` bigint NOT NULL AUTO_INCREMENT COMMENT '发件箱主键',
+    `delivery_id` varchar(64) NOT NULL COMMENT '物理投递唯一标识',
     `message_id` varchar(64) NOT NULL COMMENT '消息唯一标识',
     `business_type` varchar(100) NOT NULL COMMENT '业务类型',
     `topic` varchar(255) DEFAULT NULL COMMENT '消息主题',
     `channel` varchar(20) NOT NULL COMMENT '消息通道',
+    `send_type` varchar(100) DEFAULT NULL COMMENT '次级发送类型',
+    `consume_required` tinyint(1) NOT NULL DEFAULT 0 COMMENT '是否需要业务消费，0否，1是',
+    `consume_status` varchar(20) NOT NULL DEFAULT 'NOT_REQUIRED' COMMENT '消费状态',
+    `consume_error_message` varchar(2000) DEFAULT NULL COMMENT '消费失败原因',
+    `consumed_time` datetime DEFAULT NULL COMMENT '消费完成时间',
     `payload_json` json DEFAULT NULL COMMENT 'JSON消息内容',
     `content` text COMMENT '消息正文',
     `title` varchar(255) DEFAULT NULL COMMENT '消息标题',
     `receivers_json` text COMMENT '接收人JSON',
-    `status` char(1) NOT NULL DEFAULT '0' COMMENT '状态，0待发送，1成功，2失败',
-    `retry_count` int NOT NULL DEFAULT 0 COMMENT '已重试次数',
-    `max_retries` int NOT NULL DEFAULT 3 COMMENT '最大重试次数',
-    `allow_retry` tinyint(1) NOT NULL DEFAULT 0 COMMENT '是否允许发送失败后自动重试，0否，1是',
-    `next_retry_time` datetime DEFAULT NULL COMMENT '下次重试时间',
+    `status` char(1) NOT NULL DEFAULT '0' COMMENT '状态，0待发送，1成功，2失败，3发送中',
+    `retry_count` int NOT NULL DEFAULT 0 COMMENT '消息表重发次数',
     `error_message` varchar(2000) DEFAULT NULL COMMENT '错误信息',
     `create_by` varchar(64) DEFAULT '' COMMENT '创建者',
     `create_time` datetime DEFAULT NULL COMMENT '创建时间',
@@ -40,8 +43,9 @@ CREATE TABLE IF NOT EXISTS `sys_message_outbox` (
     `update_time` datetime DEFAULT NULL COMMENT '更新时间',
     `remark` varchar(500) DEFAULT NULL COMMENT '备注',
     PRIMARY KEY (`outbox_id`),
-    UNIQUE KEY `uk_message_outbox_message` (`message_id`, `channel`),
-    KEY `idx_message_outbox_status_time` (`status`, `next_retry_time`)
+    UNIQUE KEY `uk_message_outbox_delivery` (`delivery_id`),
+    KEY `idx_message_outbox_message_target` (`message_id`, `channel`, `send_type`),
+    KEY `idx_message_outbox_status` (`status`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='消息发件箱表';
 
 CREATE TABLE IF NOT EXISTS `sys_message_consume` (

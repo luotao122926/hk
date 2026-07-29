@@ -41,7 +41,8 @@ RocketMQ、Redis Pub/Sub、飞书、企业微信和钉钉均提供了可直接�
         templateCode = "ORDER_CREATED_NOTICE",
         payload = "#result",
         receivers = "#result.mobile",
-        channels = {MessageChannelType.MQ, MessageChannelType.MAIL}
+        channel = MessageChannelType.MQ,
+        sendType = "rocketMq"
 )
 public OrderVO createOrder(OrderDTO dto) {
     return orderService.create(dto);
@@ -57,7 +58,7 @@ public OrderVO createOrder(OrderDTO dto) {
         templateCode = "ORDER_CREATED_NOTICE",
         payload = "#result",
         receivers = "#result.notifyUserIds",
-        channels = {MessageChannelType.THIRD_PARTY},
+        channel = MessageChannelType.THIRD_PARTY,
         sendType = "feishu"
 )
 public OrderVO createOrder(OrderDTO dto) {
@@ -104,17 +105,22 @@ hk:
 ## 消费消息
 
 ```java
+@Component
 @MessageListener(
         businessType = "ORDER_CREATED",
         topic = "order.created",
         consumerCode = "inventory-service"
 )
-public void consume(MessageEnvelope envelope, OrderCreatedEvent event) {
-    inventoryService.freeze(event);
+public class InventoryMessageConsumer implements MessageConsumer {
+
+    @Override
+    public void consume(MessageConsumeContext context) {
+        inventoryService.freeze(context.getEnvelope().getPayloadJson());
+    }
 }
 ```
 
-LOCAL、MQ 或 Redis Pub/Sub 的底层监听器接收消息后，调用 `MessageListenerRegistry.dispatch` 完成统一分发。监听方法可以只声明业务载荷，也可以同时声明 `MessageEnvelope` 和业务载荷，注册表会按参数类型反序列化 `payloadJson`。消费记录通过 `hk-system` 远程接口保存，并以 `message_id + consumer_code` 做幂等控制。
+LOCAL、MQ 或 Redis Pub/Sub 的底层监听器接收消息后，调用 `MessageInboundDispatcher` 进入统一消费模板。消费者必须同时使用类级 `@MessageListener` 并实现 `MessageConsumer`，业务类只实现 `consume`。模板统一负责 `deliveryId` 领取、消费状态回写，并以 `message_id + consumer_code` 控制业务幂等。
 
 Redis 通道将完整消息信封发布到 `hk:message:{topic}`，监听容器订阅 `hk:message:*` 并即时回调，不使用定时扫描。频道前缀可以调整：
 
@@ -123,14 +129,14 @@ hk:
   message:
     redis:
       channel-prefix: "hk:message:"
-
-消息默认不允许自动重试。需要重试时，可以在组装 `MessageCommand` 时设置 `allowRetry(true)`，或在 `@MessageSend` 中设置 `allowRetry = true`，并配合 `maxRetries` 指定最大重试次数。
       default-topic: default
 ```
 
+通道发送只执行一次。发送失败后 Outbox 状态变为 `FAILED`，不会进入内存重试队列；需要重发时，通过消息管理接口原子领取失败记录并复用原 `deliveryId` 发送。
+
 Redis Pub/Sub 只向在线订阅节点推送，不保存离线消息，也不提供消费确认和失败重投。发送时没有任何在线订阅者会按通道发送失败处理；消息已经推送后发生的节点宕机或消费异常仍不会由 Redis 自动补发。需要持久化、确认和故障恢复时应选择 MQ，而不是 REDIS。
 
-LOCAL 使用 Spring Event 和有界线程池实现节点内异步投递，不写集中式发件箱，也不提供节点故障恢复，适用于允许进程退出时丢失的本地任务。线程池可按应用容量调整：
+LOCAL 使用 `LocalMessageChannel -> LocalMessageSender` 的标准两级结构。内置发送类型常量为 `LOCAL_SPRING_EVENT_SEND_TYPE`，对应实现通过 Spring Event 模式和有界线程池完成节点内投递，并写入集中式发件箱记录发送状态。LOCAL 不提供节点故障恢复，适用于允许进程退出时丢失的本地任务。线程池可按应用容量调整：
 
 ```yaml
 hk:

@@ -24,7 +24,7 @@ public class ApAlgorithmDataAssembler implements AlgorithmDataAssembler<JsonNode
     @Override
     public ApAlgorithmInput assemble(AlgorithmAssemblyContext<JsonNode> context) {
         ApAlgorithmInput input = new ApAlgorithmInput();
-        input.setInputData(context.getBusinessData().deepCopy());
+        input.setInputData(context.businessData().deepCopy());
         return input;
     }
 }

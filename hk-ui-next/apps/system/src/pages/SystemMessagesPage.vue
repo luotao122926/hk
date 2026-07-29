@@ -27,7 +27,8 @@ function statusLabel(value?: string) {
   const map: Record<string, string> = {
     '0': '待发送',
     '1': '成功',
-    '2': '失败'
+    '2': '失败',
+    '3': '发送中'
   }
   return map[String(value ?? '')] || '-'
 }
@@ -36,12 +37,13 @@ function statusClass(value?: string) {
   return {
     'is-pending': String(value ?? '') === '0',
     'is-active': String(value ?? '') === '1',
-    'is-inactive': String(value ?? '') === '2'
+    'is-inactive': String(value ?? '') === '2',
+    'is-sending': String(value ?? '') === '3'
   }
 }
 
 function canResend(row: MessageOutboxRow) {
-  return Boolean(row.outboxId) && String(row.status ?? '') !== '1'
+  return Boolean(row.outboxId) && String(row.status ?? '') === '2'
 }
 
 async function handleSearch() {
@@ -76,7 +78,7 @@ onMounted(fetchMessages)
       :accent="service.accent"
       :env-label="runtimeEnv.appEnv"
       :title="`${service.title} / 消息管理`"
-      description="查看消息发件箱发送状态、失败原因和自动重试进度，并支持失败消息重新放入发送队列。"
+      description="查看消息发件箱发送状态、失败原因和重发次数，并支持对失败消息执行表驱动重发。"
   >
     <div class="message-page">
       <section class="hk-panel">
@@ -113,6 +115,7 @@ onMounted(fetchMessages)
               <option value="0">待发送</option>
               <option value="1">成功</option>
               <option value="2">失败</option>
+              <option value="3">发送中</option>
             </select>
           </label>
           <div class="message-actions">
@@ -132,7 +135,7 @@ onMounted(fetchMessages)
             <p class="hk-eyebrow">消息总数</p>
             <h2 class="hk-card-title">{{ total }}</h2>
           </div>
-          <p class="hk-card-desc">当前页失败 {{ failedCount }} 条。重发会将消息状态恢复为待发送，随后由消息重试任务按队列发送。</p>
+          <p class="hk-card-desc">当前页失败 {{ failedCount }} 条。重发仅领取失败消息，同一条消息不会被多个节点重复领取。</p>
         </div>
         <p v-if="errorMessage" class="message-error">{{ errorMessage }}</p>
         <div v-if="hasRows" class="message-table-wrap">
@@ -146,9 +149,7 @@ onMounted(fetchMessages)
               <th>通道</th>
               <th>标题</th>
               <th>状态</th>
-              <th>允许重试</th>
-              <th>重试</th>
-              <th>下次重试</th>
+              <th>重发次数</th>
               <th>错误信息</th>
               <th>操作</th>
             </tr>
@@ -166,9 +167,7 @@ onMounted(fetchMessages)
                   {{ statusLabel(row.status) }}
                 </span>
               </td>
-              <td>{{ row.allowRetry ? '是' : '否' }}</td>
-              <td>{{ row.retryCount ?? 0 }} / {{ row.maxRetries ?? 0 }}</td>
-              <td>{{ row.nextRetryTime || '-' }}</td>
+              <td>{{ row.retryCount ?? 0 }}</td>
               <td>{{ row.errorMessage || '-' }}</td>
               <td>
                 <div class="message-row-actions">
@@ -321,6 +320,11 @@ onMounted(fetchMessages)
 .message-status.is-pending {
   background: #fef3c7;
   color: #92400e;
+}
+
+.message-status.is-sending {
+  background: #dbeafe;
+  color: #1d4ed8;
 }
 
 .message-row-actions {

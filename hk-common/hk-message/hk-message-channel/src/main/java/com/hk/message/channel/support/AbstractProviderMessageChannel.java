@@ -2,7 +2,7 @@ package com.hk.message.channel.support;
 
 import com.hk.common.core.utils.StringUtils;
 import com.hk.message.channel.MessageChannelSender;
-import com.hk.message.core.channel.AbstractRetryingMessageChannel;
+import com.hk.message.core.channel.AbstractMessageSendingChannel;
 import com.hk.message.core.enums.MessageChannelType;
 import com.hk.message.core.gateway.MessageOutboxGateway;
 import com.hk.message.core.model.MessageEnvelope;
@@ -20,7 +20,7 @@ import java.util.Map;
  * @date 2026-07-29 11:10:00
  */
 public abstract class AbstractProviderMessageChannel<S extends MessageChannelSender>
-        extends AbstractRetryingMessageChannel {
+        extends AbstractMessageSendingChannel {
 
     /**
      * 当前一级消息通道类型。
