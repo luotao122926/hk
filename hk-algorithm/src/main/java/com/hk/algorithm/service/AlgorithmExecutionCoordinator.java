@@ -72,6 +72,11 @@ public final class AlgorithmExecutionCoordinator {
     private final AlgorithmProcessRegistry processRegistry;
 
     /**
+     * 算法进程公共运行器。
+     */
+    private final AlgorithmProcessRunner processRunner;
+
+    /**
      * Redis算法执行槽位工具。
      */
     private final AlgorithmExecutionSlotSupport slotSupport;
@@ -91,6 +96,7 @@ public final class AlgorithmExecutionCoordinator {
      * @param launcherExecutor 算法进程启动线程池
      * @param stateService 算法执行状态服务
      * @param processRegistry 当前节点算法进程注册表
+     * @param processRunner 算法进程公共运行器
      * @param slotSupport Redis算法执行槽位工具
      * @param transactionManager 平台事务管理器
      */
@@ -102,6 +108,7 @@ public final class AlgorithmExecutionCoordinator {
                                          ThreadPoolTaskExecutor launcherExecutor,
                                          AlgorithmExecutionStateService stateService,
                                          AlgorithmProcessRegistry processRegistry,
+                                         AlgorithmProcessRunner processRunner,
                                          AlgorithmExecutionSlotSupport slotSupport,
                                          PlatformTransactionManager transactionManager) {
         this.executionMapper = executionMapper;
@@ -111,6 +118,7 @@ public final class AlgorithmExecutionCoordinator {
         this.launcherExecutor = launcherExecutor;
         this.stateService = stateService;
         this.processRegistry = processRegistry;
+        this.processRunner = processRunner;
         this.slotSupport = slotSupport;
         this.transactionTemplate = new TransactionTemplate(transactionManager);
     }
@@ -262,7 +270,7 @@ public final class AlgorithmExecutionCoordinator {
      */
     private void launch(AlgorithmExecutionLog execution) {
         try {
-            componentRegistry.getRequired(execution).processHandler().start(execution);
+            processRunner.start(execution, componentRegistry.getRequired(execution));
         } catch (Exception exception) {
             completeAbnormal(execution.getExecutionId(), AlgorithmResultCode.ABNORMAL_END,
                     "算法进程启动失败: " + exception.getMessage());

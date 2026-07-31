@@ -1,6 +1,5 @@
 package com.hk.algorithm.domain.model;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import com.hk.algorithm.domain.AlgorithmExecutionLog;
 import com.hk.algorithm.domain.enums.AlgorithmFileScene;
 import lombok.Builder;
@@ -25,11 +24,6 @@ public class AlgorithmFileContext {
      * 当前文件生命周期场景。
      */
     private final AlgorithmFileScene scene;
-
-    /**
-     * 输入组装使用的业务请求数据。
-     */
-    private final JsonNode businessData;
 
     /**
      * 算法进程完成结果编码。

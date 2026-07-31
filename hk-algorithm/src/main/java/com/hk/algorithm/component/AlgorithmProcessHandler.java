@@ -1,9 +1,10 @@
 package com.hk.algorithm.component;
 
-import com.hk.algorithm.domain.AlgorithmExecutionLog;
+import com.hk.algorithm.domain.model.AlgorithmProcessContext;
+import com.hk.algorithm.domain.model.AlgorithmProcessSpec;
 
 /**
- * 单个业务类型的算法进程启动和终止能力。
+ * 单个业务类型的算法进程命令和环境参数构建能力。
  *
  * @author hk
  * @date 2026-07-29 11:30:00
@@ -11,10 +12,11 @@ import com.hk.algorithm.domain.AlgorithmExecutionLog;
 public interface AlgorithmProcessHandler extends AlgorithmBusinessComponent {
 
     /**
-     * 启动已经完成数据库领取的算法任务。
+     * 构建当前业务算法的结构化进程启动说明。
      *
-     * @param execution 已领取算法执行日志
-     * @throws Exception 算法进程启动失败时抛出
+     * @param context 算法进程构建上下文
+     * @return 结构化进程启动说明
+     * @throws Exception 命令或环境参数构建失败时抛出
      */
-    void start(AlgorithmExecutionLog execution) throws Exception;
+    AlgorithmProcessSpec buildProcess(AlgorithmProcessContext context) throws Exception;
 }

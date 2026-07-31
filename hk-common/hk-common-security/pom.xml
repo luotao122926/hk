@@ -11,10 +11,16 @@
     <artifactId>hk-common-security</artifactId>
 
     <description>
-        hk-common-security安全模块
+        hk-common-security安全、数据权限与敏感数据处理模块
     </description>
 
     <dependencies>
+
+        <!-- Hk Common Core -->
+        <dependency>
+            <groupId>com.hk</groupId>
+            <artifactId>hk-common-core</artifactId>
+        </dependency>
 
         <!-- Spring Web -->
         <dependency>
@@ -32,6 +38,13 @@
         <dependency>
             <groupId>com.hk</groupId>
             <artifactId>hk-common-redis</artifactId>
+        </dependency>
+
+        <!-- Spring Boot Test -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
         </dependency>
 
     </dependencies>

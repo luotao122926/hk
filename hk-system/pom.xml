@@ -26,25 +26,25 @@
         <!-- 消息 Spring 集成模块 -->
         <dependency>
             <groupId>com.hk</groupId>
-            <artifactId>hk-message-spring</artifactId>
+            <artifactId>hk-common-message-spring</artifactId>
         </dependency>
 
         <!-- 消息远程调用模块 -->
         <dependency>
             <groupId>com.hk</groupId>
-            <artifactId>hk-message-remote</artifactId>
+            <artifactId>hk-common-message-remote</artifactId>
         </dependency>
 
         <!-- 消息通道模块 -->
         <dependency>
             <groupId>com.hk</groupId>
-            <artifactId>hk-message-channel</artifactId>
+            <artifactId>hk-common-message-channel</artifactId>
         </dependency>
 
         <!-- 公共文件能力组件 -->
         <dependency>
             <groupId>com.hk</groupId>
-            <artifactId>hk-file</artifactId>
+            <artifactId>hk-common-file</artifactId>
         </dependency>
 
         <!-- SpringCloud Alibaba Nacos -->
@@ -97,10 +97,10 @@
             <artifactId>hk-common-datasource</artifactId>
         </dependency>
 
-        <!-- Hk Common DataScope -->
+        <!-- Hk Common Security -->
         <dependency>
             <groupId>com.hk</groupId>
-            <artifactId>hk-common-datascope</artifactId>
+            <artifactId>hk-common-security</artifactId>
         </dependency>
 
         <!-- Hk Common Log -->

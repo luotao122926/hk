@@ -12,7 +12,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Entity基类
+ * 实体基类。
  *
  * @author hk
  * @date 2026-07-27 00:00:00
@@ -24,6 +24,7 @@ public class BaseEntity implements Serializable {
      * 搜索值
      */
     @JsonIgnore
+    @TableField(exist = false)
     private String searchValue;
 
     /**
@@ -61,6 +62,7 @@ public class BaseEntity implements Serializable {
      * 请求参数
      */
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    @TableField(exist = false)
     private Map<String, Object> params;
 
     public String getSearchValue() {

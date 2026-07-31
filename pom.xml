@@ -188,20 +188,6 @@
                 <version>${hk.version}</version>
             </dependency>
 
-            <!-- 数据脱敏 -->
-            <dependency>
-                <groupId>com.hk</groupId>
-                <artifactId>hk-common-sensitive</artifactId>
-                <version>${hk.version}</version>
-            </dependency>
-
-            <!-- 权限范围 -->
-            <dependency>
-                <groupId>com.hk</groupId>
-                <artifactId>hk-common-datascope</artifactId>
-                <version>${hk.version}</version>
-            </dependency>
-
             <!-- 多数据源 -->
             <dependency>
                 <groupId>com.hk</groupId>
@@ -238,27 +224,27 @@
             </dependency>
             <dependency>
                 <groupId>com.hk</groupId>
-                <artifactId>hk-message-core</artifactId>
+                <artifactId>hk-common-message-core</artifactId>
                 <version>${hk.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.hk</groupId>
-                <artifactId>hk-message-spring</artifactId>
+                <artifactId>hk-common-message-spring</artifactId>
                 <version>${hk.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.hk</groupId>
-                <artifactId>hk-message-remote</artifactId>
+                <artifactId>hk-common-message-remote</artifactId>
                 <version>${hk.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.hk</groupId>
-                <artifactId>hk-message-channel</artifactId>
+                <artifactId>hk-common-message-channel</artifactId>
                 <version>${hk.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.hk</groupId>
-                <artifactId>hk-file</artifactId>
+                <artifactId>hk-common-file</artifactId>
                 <version>${hk.version}</version>
             </dependency>
             <dependency>

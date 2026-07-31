@@ -1,2 +1,1 @@
-com.hk.common.datasource.config.DynamicDataSourceRuntimeAutoConfiguration
 com.hk.common.datasource.config.MybatisPlusAutoConfiguration

@@ -4,15 +4,8 @@ import com.hk.algorithm.component.AlgorithmFileHandler;
 import com.hk.algorithm.domain.AlgorithmExecutionLog;
 import com.hk.algorithm.domain.enums.AlgorithmBusinessType;
 import com.hk.algorithm.domain.enums.AlgorithmFileScene;
-import com.hk.algorithm.domain.model.AlgorithmAssemblyContext;
 import com.hk.algorithm.domain.model.AlgorithmFileContext;
-import com.hk.algorithm.domain.model.AlgorithmParseResult;
-import com.hk.algorithm.domain.model.ApAlgorithmInput;
 import com.hk.algorithm.service.AlgorithmZipService;
-import com.hk.algorithm.strategy.apstrategy.ApAlgorithmBusinessResultHandler;
-import com.hk.algorithm.strategy.apstrategy.ApAlgorithmDataAssembler;
-import com.hk.algorithm.strategy.apstrategy.ApAlgorithmInputFileGenerator;
-import com.hk.algorithm.strategy.apstrategy.ApAlgorithmOutputParser;
 import com.hk.algorithm.support.AlgorithmExecutionPathResolver;
 import com.hk.algorithm.support.PathMultipartFile;
 import com.hk.common.core.exception.ServiceException;
@@ -25,13 +18,11 @@ import org.springframework.stereotype.Component;
 
 import java.io.InputStream;
 import java.nio.file.Files;
-import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
-import java.util.stream.Stream;
 
 /**
- * AP 业务算法文件处理器，封装输入、输出和归档文件的完整生命周期。
+ * AP业务算法文件处理器，负责文件上传、下载、归档和本地清理。
  *
  * @author hk
  * @date 2026-07-29 14:50:00
@@ -60,26 +51,6 @@ public class ApAlgorithmFileHandler implements AlgorithmFileHandler {
     private static final String FINAL_ARCHIVE = "execution.zip";
 
     /**
-     * 算法输入数据组装器。
-     */
-    private final ApAlgorithmDataAssembler dataAssembler;
-
-    /**
-     * 算法输入文件生成器。
-     */
-    private final ApAlgorithmInputFileGenerator inputFileGenerator;
-
-    /**
-     * 算法输出文件解析器。
-     */
-    private final ApAlgorithmOutputParser outputParser;
-
-    /**
-     * 算法业务结果处理器。
-     */
-    private final ApAlgorithmBusinessResultHandler resultHandler;
-
-    /**
      * 算法执行路径解析器。
      */
     private final AlgorithmExecutionPathResolver pathResolver;
@@ -97,25 +68,13 @@ public class ApAlgorithmFileHandler implements AlgorithmFileHandler {
     /**
      * 创建 AP 业务算法文件处理器。
      *
-     * @param dataAssembler 算法输入数据组装器
-     * @param inputFileGenerator 算法输入文件生成器
-     * @param outputParser 算法输出文件解析器
-     * @param resultHandler 算法业务结果处理器
      * @param pathResolver 算法执行路径解析器
      * @param zipService 算法目录压缩服务
      * @param fileService 文件公共服务
      */
-    public ApAlgorithmFileHandler(ApAlgorithmDataAssembler dataAssembler,
-                                  ApAlgorithmInputFileGenerator inputFileGenerator,
-                                  ApAlgorithmOutputParser outputParser,
-                                  ApAlgorithmBusinessResultHandler resultHandler,
-                                  AlgorithmExecutionPathResolver pathResolver,
+    public ApAlgorithmFileHandler(AlgorithmExecutionPathResolver pathResolver,
                                   AlgorithmZipService zipService,
                                   FileService fileService) {
-        this.dataAssembler = dataAssembler;
-        this.inputFileGenerator = inputFileGenerator;
-        this.outputParser = outputParser;
-        this.resultHandler = resultHandler;
         this.pathResolver = pathResolver;
         this.zipService = zipService;
         this.fileService = fileService;
@@ -129,27 +88,6 @@ public class ApAlgorithmFileHandler implements AlgorithmFileHandler {
     @Override
     public AlgorithmBusinessType getBusinessType() {
         return AlgorithmBusinessType.AP;
-    }
-
-    /**
-     * 组装并生成 AP 算法输入文件。
-     *
-     * @param context 算法文件上下文
-     * @throws Exception 输入数据组装失败时抛出
-     */
-    @Override
-    public void prepareInput(AlgorithmFileContext context) throws Exception {
-        AlgorithmExecutionLog execution = context.getExecution();
-        if (context.getBusinessData() == null || context.getBusinessData().isNull()) {
-            throw new ServiceException("算法业务数据不能为空");
-        }
-        ApAlgorithmInput input = dataAssembler.assemble(
-                new AlgorithmAssemblyContext<>(execution, context.getBusinessData()));
-        input.setExecutionId(execution.getExecutionId());
-        input.setAlgorithmCode(execution.getAlgorithmCode());
-        input.setBusinessType(execution.getBusinessType());
-        inputFileGenerator.generate(execution, input,
-                pathResolver.resolveInputDirectory(execution.getExecutionId()));
     }
 
     /**
@@ -202,23 +140,6 @@ public class ApAlgorithmFileHandler implements AlgorithmFileHandler {
         zipService.deleteDirectory(pathResolver.resolveWorkDirectory(executionId));
         zipService.extractArchive(archive, target);
         zipService.deleteDirectory(pathResolver.resolveTransferDirectory(executionId));
-    }
-
-    /**
-     * 解析 AP 算法输出并执行对应业务处理。
-     *
-     * @param context 算法文件上下文
-     * @return 算法输出业务处理结果
-     * @throws Exception 输出读取或业务处理失败时抛出
-     */
-    @Override
-    public AlgorithmParseResult processOutput(AlgorithmFileContext context) throws Exception {
-        Path outputDirectory = pathResolver.resolveOutputDirectory(context.getExecution().getExecutionId());
-        if (!hasFiles(outputDirectory)) {
-            return new AlgorithmParseResult(true, "算法执行未产生输出文件，无需业务解析");
-        }
-        return resultHandler.handle(context.getExecution(), context.getResultCode(),
-                outputParser.parse(context.getExecution(), outputDirectory));
     }
 
     /**
@@ -301,7 +222,7 @@ public class ApAlgorithmFileHandler implements AlgorithmFileHandler {
     }
 
     /**
-     * 获取当前 hk-file 版本提供的算法业务目录。
+     * 获取当前 hk-common-file 版本提供的算法业务目录。
      *
      * @return 算法业务文件目录
      */
@@ -309,12 +230,12 @@ public class ApAlgorithmFileHandler implements AlgorithmFileHandler {
         try {
             return FileStorageEnum.valueOf("ALGORITHM");
         } catch (IllegalArgumentException exception) {
-            throw new ServiceException("当前 hk-file 版本未提供 ALGORITHM 文件目录");
+            throw new ServiceException("当前 hk-common-file 版本未提供 ALGORITHM 文件目录");
         }
     }
 
     /**
-     * 设置固定目标文件标识，并在 hk-file 版本不兼容时明确失败。
+     * 设置固定目标文件标识，并在 hk-common-file 版本不兼容时明确失败。
      *
      * @param request 文件上传请求
      * @param fileKey 固定目标文件标识
@@ -323,7 +244,7 @@ public class ApAlgorithmFileHandler implements AlgorithmFileHandler {
         try {
             request.getClass().getMethod("setTargetFileKey", String.class).invoke(request, fileKey);
         } catch (ReflectiveOperationException exception) {
-            throw new ServiceException("当前 hk-file 版本不支持固定目标文件标识");
+            throw new ServiceException("当前 hk-common-file 版本不支持固定目标文件标识");
         }
     }
 
@@ -338,19 +259,4 @@ public class ApAlgorithmFileHandler implements AlgorithmFileHandler {
         return pathResolver.resolveTransferDirectory(executionId).resolve(archiveName);
     }
 
-    /**
-     * 判断目录中是否包含普通文件。
-     *
-     * @param directory 待检查目录
-     * @return 是否包含普通文件
-     * @throws Exception 目录遍历失败时抛出
-     */
-    private boolean hasFiles(Path directory) throws Exception {
-        if (!Files.isDirectory(directory, LinkOption.NOFOLLOW_LINKS)) {
-            return false;
-        }
-        try (Stream<Path> paths = Files.walk(directory)) {
-            return paths.anyMatch(path -> Files.isRegularFile(path, LinkOption.NOFOLLOW_LINKS));
-        }
-    }
 }

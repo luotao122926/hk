@@ -9,7 +9,7 @@ import com.hk.common.file.domain.FileDownloadResult;
 import org.springframework.stereotype.Service;
 
 /**
- * 算法执行归档下载服务，按执行日志定位 hk-file 中的最终归档。
+ * 算法执行归档下载服务，按执行日志定位 hk-common-file 中的最终归档。
  *
  * @author hk
  * @date 2026-07-29 10:30:00
@@ -40,10 +40,10 @@ public class AlgorithmExecutionArchiveService {
     }
 
     /**
-     * 打开指定执行任务在 hk-file 中保存的最终 ZIP 归档。
+     * 打开指定执行任务在 hk-common-file 中保存的最终 ZIP 归档。
      *
      * @param executionId 执行日志主键
-     * @return hk-file 文件下载结果
+     * @return hk-common-file 文件下载结果
      * @throws Exception 文件存储读取失败时抛出
      */
     public FileDownloadResult openArchive(Long executionId) throws Exception {
@@ -54,7 +54,7 @@ public class AlgorithmExecutionArchiveService {
                         .scene(AlgorithmFileScene.FINAL_ARCHIVE)
                         .build());
         if (result == null || (result.getInputStream() == null && isBlank(result.getDownloadUrl()))) {
-            throw new ServiceException("hk-file 未返回可下载的算法执行归档: " + executionId);
+            throw new ServiceException("hk-common-file 未返回可下载的算法执行归档: " + executionId);
         }
         return result;
     }

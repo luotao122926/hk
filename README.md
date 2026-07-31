@@ -50,17 +50,16 @@ com.hk
 │   └── hk-api-system      系统远程接口定义
 ├── hk-common
 │   ├── hk-common-core         核心公共能力
-│   ├── hk-common-datascope    数据权限
 │   ├── hk-common-datasource   动态数据源
+│   ├── hk-common-file         文件存储能力
 │   ├── hk-common-log          日志能力
+│   ├── hk-common-message      消息平台能力
 │   ├── hk-common-redis        Redis 支撑
 │   ├── hk-common-seata        分布式事务支持
 │   ├── hk-common-security     安全能力
-│   ├── hk-common-sensitive    数据脱敏
 │   └── hk-common-swagger      接口文档能力
 ├── hk-system              系统模块，端口 9201
 ├── hk-job                 定时任务模块，端口 9203
-├── hk-file                文件服务模块，端口 9300
 ├── hk-visual
 │   └── hk-monitor         监控中心，端口 9100
 ├── sql                    数据初始化脚本
@@ -122,8 +121,7 @@ mvn clean install
 2. `hk-auth`
 3. `hk-system`
 4. `hk-job`
-5. `hk-file`
-6. `hk-visual/hk-monitor`
+5. `hk-visual/hk-monitor`
 
 也可以使用 `bin` 目录中的脚本分别启动服务。
 
@@ -204,9 +202,9 @@ npm run build:prod
 
 负责定时任务调度与执行日志管理。
 
-### hk-file
+### hk-common-file
 
-负责文件上传、访问及文件存储扩展。
+作为公共组件提供文件上传、下载及文件存储扩展能力，不单独启动。
 
 ### hk-monitor
 

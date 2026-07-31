@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.hk.common.core.utils.StringUtils;
+import com.hk.message.core.enums.MessageConsumeMode;
 import com.hk.message.core.enums.MessageSendStatus;
 import com.hk.message.core.gateway.MessagePublisher;
 import com.hk.message.core.model.MessageEnvelope;
@@ -27,8 +28,11 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
+
+import static com.hk.message.core.constant.MessageCoreConstants.CONSUME_STATUS_NOT_TRACKED;
 
 /**
  * 消息数据管理服务实现。
@@ -78,12 +82,14 @@ public class SysMessageServiceImpl extends ServiceImpl<SysMessageTemplateMapper,
      */
     @Override
     public SysMessageTemplateVO findTemplate(String templateCode, String channel) {
-        SysMessageTemplate entity = templateMapper.selectOne(new LambdaQueryWrapper<SysMessageTemplate>()
+        SysMessageTemplate entity = templateMapper.selectList(new LambdaQueryWrapper<SysMessageTemplate>()
                 .eq(SysMessageTemplate::getTemplateCode, templateCode)
                 .eq(SysMessageTemplate::getChannel, channel)
                 .eq(SysMessageTemplate::getStatus, "0")
-                .orderByDesc(SysMessageTemplate::getVersion)
-                .last("limit 1"));
+                .orderByDesc(SysMessageTemplate::getVersion))
+                .stream()
+                .findFirst()
+                .orElse(null);
         if (entity == null) {
             return null;
         }
@@ -111,8 +117,9 @@ public class SysMessageServiceImpl extends ServiceImpl<SysMessageTemplateMapper,
         }
         entity.setStatus(MessageSendStatus.PENDING.getCode());
         entity.setRetryCount(0);
+        entity.setConsumeMode(resolveConsumeMode(outbox.getConsumeMode()).name());
         entity.setConsumeRequired(Boolean.TRUE.equals(outbox.getConsumeRequired()));
-        entity.setConsumeStatus(Boolean.TRUE.equals(entity.getConsumeRequired()) ? "PENDING" : "NOT_REQUIRED");
+        entity.setConsumeStatus(resolveConsumeStatus(entity));
         return outboxMapper.insert(entity) > 0;
     }
 
@@ -181,8 +188,7 @@ public class SysMessageServiceImpl extends ServiceImpl<SysMessageTemplateMapper,
     @Override
     public String claimConsume(String deliveryId) {
         SysMessageOutbox outbox = outboxMapper.selectOne(new LambdaQueryWrapper<SysMessageOutbox>()
-                .eq(SysMessageOutbox::getDeliveryId, deliveryId)
-                .last("limit 1"));
+                .eq(SysMessageOutbox::getDeliveryId, deliveryId));
         if (outbox == null) {
             return "DUPLICATE";
         }
@@ -259,8 +265,7 @@ public class SysMessageServiceImpl extends ServiceImpl<SysMessageTemplateMapper,
     public boolean saveConsume(SysMessageConsumeDTO consume) {
         SysMessageConsume existing = consumeMapper.selectOne(new LambdaQueryWrapper<SysMessageConsume>()
                 .eq(SysMessageConsume::getMessageId, consume.getMessageId())
-                .eq(SysMessageConsume::getConsumerCode, consume.getConsumerCode())
-                .last("limit 1"));
+                .eq(SysMessageConsume::getConsumerCode, consume.getConsumerCode()));
         if (existing != null) {
             existing.setStatus(consume.getStatus());
             existing.setErrorMessage(trimErrorMessage(consume.getErrorMessage()));
@@ -308,7 +313,7 @@ public class SysMessageServiceImpl extends ServiceImpl<SysMessageTemplateMapper,
     }
 
     /**
-     * 计算下一次重试等待秒数。
+     * 截断超过数据库字段长度的消息错误信息。
      *
      * @param retryCount 已重试次数
      * @return 等待秒数
@@ -347,8 +352,39 @@ public class SysMessageServiceImpl extends ServiceImpl<SysMessageTemplateMapper,
                 .receivers(receivers)
                 .channel(com.hk.message.core.enums.MessageChannelType.valueOf(outbox.getChannel()))
                 .sendType(outbox.getSendType())
+                .consumeMode(resolveConsumeMode(outbox.getConsumeMode()))
                 .consumeRequired(Boolean.TRUE.equals(outbox.getConsumeRequired()))
                 .traceId(null)
                 .build();
+    }
+
+    /**
+     * 解析持久化的消费模式，并将历史空值兼容为普通消费。
+     *
+     * @param consumeMode 持久化消费模式
+     * @return 消息消费模式
+     */
+    private MessageConsumeMode resolveConsumeMode(String consumeMode) {
+        if (StringUtils.isBlank(consumeMode)) {
+            return MessageConsumeMode.NORMAL;
+        }
+        try {
+            return MessageConsumeMode.valueOf(consumeMode.trim().toUpperCase(Locale.ROOT));
+        } catch (IllegalArgumentException exception) {
+            throw new IllegalStateException("不支持的消息消费模式: " + consumeMode, exception);
+        }
+    }
+
+    /**
+     * 根据消费模式和消费开关确定发件箱初始消费状态。
+     *
+     * @param outbox 发件箱实体
+     * @return 初始消费状态
+     */
+    private String resolveConsumeStatus(SysMessageOutbox outbox) {
+        if (resolveConsumeMode(outbox.getConsumeMode()) == MessageConsumeMode.BROADCAST) {
+            return CONSUME_STATUS_NOT_TRACKED;
+        }
+        return Boolean.TRUE.equals(outbox.getConsumeRequired()) ? "PENDING" : "NOT_REQUIRED";
     }
 }

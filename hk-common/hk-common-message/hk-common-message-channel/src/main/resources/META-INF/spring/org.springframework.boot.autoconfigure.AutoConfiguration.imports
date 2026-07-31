@@ -1,0 +1,3 @@
+com.hk.message.channel.MessageChannelAutoConfiguration
+com.hk.message.channel.redis.RedisMessageSubscriberAutoConfiguration
+com.hk.message.channel.mq.RocketMqMessageSubscriberAutoConfiguration

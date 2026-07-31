@@ -1,7 +1,6 @@
 package com.hk.algorithm.component;
 
 import com.hk.algorithm.domain.model.AlgorithmFileContext;
-import com.hk.algorithm.domain.model.AlgorithmParseResult;
 import com.hk.common.file.domain.FileDownloadResult;
 
 /**
@@ -11,14 +10,6 @@ import com.hk.common.file.domain.FileDownloadResult;
  * @date 2026-07-29 11:30:00
  */
 public interface AlgorithmFileHandler extends AlgorithmBusinessComponent {
-
-    /**
-     * 组装算法输入文件。
-     *
-     * @param context 算法文件上下文
-     * @throws Exception 输入数据组装失败时抛出
-     */
-    void prepareInput(AlgorithmFileContext context) throws Exception;
 
     /**
      * 上传当前文件场景对应的业务文件。
@@ -35,15 +26,6 @@ public interface AlgorithmFileHandler extends AlgorithmBusinessComponent {
      * @throws Exception 文件下载或本地准备失败时抛出
      */
     void download(AlgorithmFileContext context) throws Exception;
-
-    /**
-     * 解析算法输出并执行对应业务处理。
-     *
-     * @param context 算法文件上下文
-     * @return 算法输出业务处理结果
-     * @throws Exception 输出解析或业务处理失败时抛出
-     */
-    AlgorithmParseResult processOutput(AlgorithmFileContext context) throws Exception;
 
     /**
      * 打开前端下载使用的最终归档。

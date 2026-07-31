@@ -1,5 +1,6 @@
 package com.hk.algorithm.component;
 
+import com.hk.algorithm.config.AlgorithmExecutionProperties;
 import com.hk.algorithm.domain.AlgorithmExecutionLog;
 import com.hk.algorithm.domain.enums.AlgorithmBusinessType;
 import com.hk.common.core.exception.ServiceException;
@@ -10,7 +11,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 按业务类型统一管理算法应用、文件、消息和进程能力。
+ * 按业务类型统一管理算法数据、文件、消息和进程能力。
  *
  * @author hk
  * @date 2026-07-29 11:30:00
@@ -27,25 +28,33 @@ public class AlgorithmBusinessComponentRegistry {
     /**
      * 创建统一算法业务组件注册中心。
      *
-     * @param applications 算法业务应用列表
+     * @param dataHandlers 算法数据处理器列表
      * @param fileHandlers 算法文件处理器列表
      * @param messageHandlers 算法消息处理器列表
      * @param processHandlers 算法进程处理器列表
+     * @param properties 算法执行配置
      */
-    public AlgorithmBusinessComponentRegistry(List<AlgorithmBusinessApplication> applications,
+    public AlgorithmBusinessComponentRegistry(List<AlgorithmDataHandler<?>> dataHandlers,
                                               List<AlgorithmFileHandler> fileHandlers,
                                               List<AlgorithmMessageHandler> messageHandlers,
-                                              List<AlgorithmProcessHandler> processHandlers) {
-        Map<AlgorithmBusinessType, AlgorithmBusinessApplication> applicationMap = index(applications,
-                "算法业务应用");
+                                              List<AlgorithmProcessHandler> processHandlers,
+                                              AlgorithmExecutionProperties properties) {
+        Map<AlgorithmBusinessType, AlgorithmDataHandler<?>> dataMap = index(dataHandlers,
+                "算法数据处理器");
         Map<AlgorithmBusinessType, AlgorithmFileHandler> fileMap = index(fileHandlers, "算法文件处理器");
         Map<AlgorithmBusinessType, AlgorithmMessageHandler> messageMap = index(messageHandlers,
                 "算法消息处理器");
         Map<AlgorithmBusinessType, AlgorithmProcessHandler> processMap = index(processHandlers,
                 "算法进程处理器");
+        for (String configuredBusinessType : properties.getBusinessTypes().keySet()) {
+            AlgorithmBusinessType.fromCode(configuredBusinessType);
+        }
         for (AlgorithmBusinessType businessType : AlgorithmBusinessType.values()) {
+            AlgorithmExecutionProperties.BusinessPolicy policy =
+                    properties.getRequiredBusinessPolicy(businessType.getCode());
+            properties.getRequiredDefinition(policy.getAlgorithmCode());
             components.put(businessType, new AlgorithmBusinessComponents(
-                    required(applicationMap, businessType, "算法业务应用"),
+                    required(dataMap, businessType, "算法数据处理器"),
                     required(fileMap, businessType, "算法文件处理器"),
                     required(messageMap, businessType, "算法消息处理器"),
                     required(processMap, businessType, "算法进程处理器")));
@@ -75,7 +84,7 @@ public class AlgorithmBusinessComponentRegistry {
     public AlgorithmBusinessComponents getRequired(AlgorithmExecutionLog execution) {
         AlgorithmBusinessComponents result = getRequired(
                 AlgorithmBusinessType.fromCode(execution.getBusinessType()));
-        if (!result.application().getBusinessType().getCode().equals(execution.getBusinessType())) {
+        if (!result.dataHandler().getBusinessType().getCode().equals(execution.getBusinessType())) {
             throw new ServiceException("算法业务组件与执行日志不匹配: " + execution.getExecutionId());
         }
         return result;

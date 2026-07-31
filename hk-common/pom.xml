@@ -15,11 +15,9 @@
         <module>hk-common-seata</module>
         <module>hk-common-swagger</module>
         <module>hk-common-security</module>
-        <module>hk-common-sensitive</module>
-        <module>hk-common-datascope</module>
         <module>hk-common-datasource</module>
-        <module>hk-file</module>
-        <module>hk-message</module>
+        <module>hk-common-file</module>
+        <module>hk-common-message</module>
     </modules>
 
     <artifactId>hk-common</artifactId>

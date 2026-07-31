@@ -3,3 +3,4 @@ com.hk.common.security.service.TokenService
 com.hk.common.security.aspect.PreAuthorizeAspect
 com.hk.common.security.aspect.InnerAuthAspect
 com.hk.common.security.handler.GlobalExceptionHandler
+com.hk.common.datascope.aspect.DataScopeAspect

@@ -11,7 +11,7 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 
 /**
- * 基于磁盘路径的表单文件适配器，用于将本地临时归档交给 hk-file 上传。
+ * 基于磁盘路径的表单文件适配器，用于将本地临时归档交给 hk-common-file 上传。
  *
  * @author hk
  * @date 2026-07-29 09:31:17

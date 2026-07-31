@@ -1,93 +1,31 @@
 package com.hk.algorithm.component.ap;
 
 import com.hk.algorithm.component.AlgorithmProcessHandler;
-import com.hk.algorithm.config.AlgorithmExecutionProperties;
-import com.hk.algorithm.domain.AlgorithmExecutionLog;
 import com.hk.algorithm.domain.enums.AlgorithmBusinessType;
-import com.hk.algorithm.domain.enums.AlgorithmFileScene;
-import com.hk.algorithm.domain.model.AlgorithmFileContext;
 import com.hk.algorithm.domain.model.AlgorithmProcessContext;
 import com.hk.algorithm.domain.model.AlgorithmProcessSpec;
-import com.hk.algorithm.service.AlgorithmExecutionStateService;
-import com.hk.algorithm.strategy.apstrategy.ApAlgorithmCommandBuilder;
-import com.hk.algorithm.support.AlgorithmExecutionPathResolver;
-import com.hk.algorithm.support.AlgorithmProcessRegistry;
 import com.hk.common.core.exception.ServiceException;
 import org.springframework.stereotype.Component;
 
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 /**
- * AP 业务算法进程处理器，负责下载输入并启动或终止本地算法进程。
+ * AP业务算法进程处理器，负责构建当前操作系统对应的命令和环境参数。
  *
  * @author hk
- * @date 2026-07-29 14:50:00
+ * @date 2026-07-29 20:10:00
  */
 @Component
 public class ApAlgorithmProcessHandler implements AlgorithmProcessHandler {
 
     /**
-     * 算法执行配置。
-     */
-    private final AlgorithmExecutionProperties properties;
-
-    /**
-     * AP 业务文件处理器。
-     */
-    private final ApAlgorithmFileHandler fileHandler;
-
-    /**
-     * 算法执行状态服务。
-     */
-    private final AlgorithmExecutionStateService stateService;
-
-    /**
-     * 当前节点进程注册表。
-     */
-    private final AlgorithmProcessRegistry processRegistry;
-
-    /**
-     * 算法执行路径解析器。
-     */
-    private final AlgorithmExecutionPathResolver pathResolver;
-
-    /**
-     * AP 算法命令构建器。
-     */
-    private final ApAlgorithmCommandBuilder commandBuilder;
-
-    /**
-     * 创建 AP 业务算法进程处理器。
-     *
-     * @param properties 算法执行配置
-     * @param fileHandler AP 业务文件处理器
-     * @param stateService 算法执行状态服务
-     * @param processRegistry 当前节点进程注册表
-     * @param pathResolver 算法执行路径解析器
-     * @param commandBuilder AP 算法命令构建器
-     */
-    public ApAlgorithmProcessHandler(AlgorithmExecutionProperties properties,
-                                     ApAlgorithmFileHandler fileHandler,
-                                     AlgorithmExecutionStateService stateService,
-                                     AlgorithmProcessRegistry processRegistry,
-                                     AlgorithmExecutionPathResolver pathResolver,
-                                     ApAlgorithmCommandBuilder commandBuilder) {
-        this.properties = properties;
-        this.fileHandler = fileHandler;
-        this.stateService = stateService;
-        this.processRegistry = processRegistry;
-        this.pathResolver = pathResolver;
-        this.commandBuilder = commandBuilder;
-    }
-
-    /**
      * 获取当前处理器支持的业务类型。
      *
-     * @return AP 业务类型
+     * @return AP业务类型
      */
     @Override
     public AlgorithmBusinessType getBusinessType() {
@@ -95,81 +33,47 @@ public class ApAlgorithmProcessHandler implements AlgorithmProcessHandler {
     }
 
     /**
-     * 启动已领取的 AP 算法进程并立即返回。
+     * 根据当前操作系统和AP算法参数协议生成进程启动说明。
      *
-     * @param execution 已领取算法执行日志
-     * @throws Exception 输入下载、命令构建或进程启动失败时抛出
+     * @param context 算法进程构建上下文
+     * @return 结构化进程启动说明
      */
     @Override
-    public void start(AlgorithmExecutionLog execution) throws Exception {
-        fileHandler.download(AlgorithmFileContext.builder()
-                .execution(execution)
-                .scene(AlgorithmFileScene.INPUT)
-                .build());
-        AlgorithmExecutionProperties.Definition definition = definition(execution);
-        Path workDirectory = pathResolver.resolveWorkDirectory(execution.getExecutionId());
-        Path inputDirectory = pathResolver.resolveInputDirectory(execution.getExecutionId());
-        Path outputDirectory = pathResolver.resolveOutputDirectory(execution.getExecutionId());
-        Path statusPath = pathResolver.resolveStatusPath(execution.getExecutionId());
-        Path logPath = pathResolver.resolveLogPath(execution.getExecutionId());
-        Files.createDirectories(outputDirectory);
-        AlgorithmProcessSpec processSpec = commandBuilder.build(AlgorithmProcessContext.builder()
-                .execution(execution)
-                .definition(definition)
-                .workDirectory(workDirectory)
-                .inputDirectory(inputDirectory)
-                .outputDirectory(outputDirectory)
-                .statusPath(statusPath)
-                .logPath(logPath)
-                .build());
-        List<String> command = new ArrayList<>(processSpec.getCommand());
-        command.set(0, resolveExecutable(command.get(0)));
-        ProcessBuilder processBuilder = new ProcessBuilder(command);
-        processBuilder.directory(workDirectory.toFile());
-        processBuilder.environment().putAll(processSpec.getEnvironment());
-        processBuilder.redirectErrorStream(true);
-        processBuilder.redirectOutput(logPath.toFile());
-        Process process = processBuilder.start();
-        if (!stateService.markProcessStarted(execution.getExecutionId(), execution.getWorkerId(), process.pid())) {
-            process.destroyForcibly();
-            throw new ServiceException("算法执行状态已变化，拒绝登记新进程");
+    public AlgorithmProcessSpec buildProcess(AlgorithmProcessContext context) {
+        boolean windows = System.getProperty("os.name", "")
+                .toLowerCase(Locale.ROOT).contains("win");
+        List<String> template = windows
+                ? context.getDefinition().getWindowsCommand()
+                : context.getDefinition().getLinuxCommand();
+        if (template == null || template.isEmpty()) {
+            throw new ServiceException("当前操作系统未配置算法命令: "
+                    + context.getExecution().getAlgorithmCode());
         }
-        processRegistry.register(execution.getExecutionId(), process);
-    }
-
-    /**
-     * 获取执行日志对应的算法运行定义。
-     *
-     * @param execution 算法执行日志
-     * @return 算法运行定义
-     */
-    private AlgorithmExecutionProperties.Definition definition(AlgorithmExecutionLog execution) {
-        String algorithmCode = properties.getRequiredBusinessPolicy(execution.getBusinessType()).getAlgorithmCode();
-        return properties.getRequiredDefinition(algorithmCode);
-    }
-
-    /**
-     * 解析并校验算法命令的可执行文件。
-     *
-     * @param command 命令模板中的首个参数
-     * @return 可执行文件或受控系统命令
-     */
-    private String resolveExecutable(String command) {
-        if (command.startsWith("system:")) {
-            String systemCommand = command.substring("system:".length());
-            if (systemCommand.isBlank() || systemCommand.contains("/") || systemCommand.contains("\\")) {
-                throw new ServiceException("系统命令格式非法: " + command);
+        Map<String, String> variables = createVariables(context);
+        List<String> command = new ArrayList<>(template.size());
+        for (String argument : template) {
+            String resolved = argument;
+            for (Map.Entry<String, String> variable : variables.entrySet()) {
+                resolved = resolved.replace(variable.getKey(), variable.getValue());
             }
-            return systemCommand;
+            command.add(resolved);
         }
-        Path scriptRoot = properties.getScriptRoot().toAbsolutePath().normalize();
-        Path executable = scriptRoot.resolve(command).normalize();
-        if (!executable.startsWith(scriptRoot) || !Files.isRegularFile(executable)) {
-            throw new ServiceException("算法可执行文件不存在或超出受控目录: " + executable);
-        }
-        if (!System.getProperty("os.name", "").toLowerCase(Locale.ROOT).contains("win")) {
-            executable.toFile().setExecutable(true);
-        }
-        return executable.toString();
+        return new AlgorithmProcessSpec(command, Map.of());
+    }
+
+    /**
+     * 创建AP业务算法命令模板可以使用的变量集合。
+     *
+     * @param context 算法进程构建上下文
+     * @return AP算法命令模板变量
+     */
+    private Map<String, String> createVariables(AlgorithmProcessContext context) {
+        Map<String, String> variables = new LinkedHashMap<>();
+        variables.put("{inputDir}", context.getInputDirectory().toString());
+        variables.put("{outputDir}", context.getOutputDirectory().toString());
+        variables.put("{status}", context.getStatusPath().toString());
+        variables.put("{log}", context.getLogPath().toString());
+        variables.put("{executionId}", String.valueOf(context.getExecution().getExecutionId()));
+        return variables;
     }
 }

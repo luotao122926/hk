@@ -11,19 +11,27 @@ import org.springframework.stereotype.Component;
 
 import java.util.Map;
 
+import static com.hk.common.core.constant.RequestHeaderConstants.SYSTEM_HEADER;
+
 /**
- * feign 请求拦截器
+ * Feign 请求上下文透传拦截器。
  *
  * @author hk
+ * @date 2026-07-30 13:41:00
  */
 @Component
 public class FeignRequestInterceptor implements RequestInterceptor {
+
+    /**
+     * 将当前请求的认证、用户、系统和客户端地址上下文传递到 Feign 请求。
+     *
+     * @param requestTemplate Feign 请求模板
+     */
     @Override
     public void apply(RequestTemplate requestTemplate) {
         HttpServletRequest httpServletRequest = ServletUtils.getRequest();
         if (StringUtils.isNotNull(httpServletRequest)) {
             Map<String, String> headers = ServletUtils.getHeaders(httpServletRequest);
-            // 传递用户信息请求头，防止丢失
             String userId = headers.get(SecurityConstants.DETAILS_USER_ID);
             if (StringUtils.isNotEmpty(userId)) {
                 requestTemplate.header(SecurityConstants.DETAILS_USER_ID, userId);
@@ -40,8 +48,12 @@ public class FeignRequestInterceptor implements RequestInterceptor {
             if (StringUtils.isNotEmpty(authentication)) {
                 requestTemplate.header(SecurityConstants.AUTHORIZATION_HEADER, authentication);
             }
-
-            // 配置客户端IP
+            String systemCode = headers.get(SYSTEM_HEADER);
+            boolean systemHeaderDeclared = requestTemplate.headers().keySet().stream()
+                    .anyMatch(SYSTEM_HEADER::equalsIgnoreCase);
+            if (StringUtils.isNotEmpty(systemCode) && !systemHeaderDeclared) {
+                requestTemplate.header(SYSTEM_HEADER, systemCode);
+            }
             requestTemplate.header("X-Forwarded-For", IpUtils.getIpAddr());
         }
     }

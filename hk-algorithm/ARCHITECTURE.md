@@ -8,37 +8,39 @@
 每个业务类型提供以下四类组件，并由 `AlgorithmBusinessComponentRegistry` 在启动时统一校验：
 
 ```text
-AlgorithmBusinessApplication  提交和终止
-AlgorithmFileHandler          输入组装、输出解析、上传、下载和清理
-AlgorithmMessageHandler       发送、消费和系统提示
-AlgorithmProcessHandler       启动算法进程
+AlgorithmDataHandler<P>       请求类型、输入生成、输出解析和业务处理
+AlgorithmFileHandler          上传、下载、归档和清理
+AlgorithmMessageHandler       生命周期消息和系统提示发送
+AlgorithmProcessHandler       命令与环境参数构建
 ```
 
-公共接口只约束业务能力，不限定 JSON、Excel、ZIP、文件服务器、LOCAL、MQ 或 Redis 等具体实现。
+`AlgorithmExecutionApplicationService`、`AlgorithmUnifiedMessageConsumer` 和
+`AlgorithmProcessRunner` 统一承担跨业务模板流程，不参与业务注册。公共接口只约束业务能力，不限定
+JSON、Excel、ZIP、文件服务器、LOCAL、MQ 或 Redis 等具体实现。
 
 ## 核心链路
 
 ```mermaid
 flowchart TD
-    A["页面或 Feign 提交 businessType + businessData"] --> B["按 businessType 路由应用服务"]
-    B --> C["创建 CREATED 执行日志"]
+    A["页面或 Feign 提交 businessType + businessData"] --> B["注册中心获取四项业务能力"]
+    B --> C["DataHandler绑定请求并创建 CREATED 日志"]
     C --> D["发送 SUBMITTED 消息"]
     D --> E["消费消息并以 CAS 进入 ASSEMBLING"]
-    E --> F["业务文件处理器生成并上传输入文件"]
+    E --> F["DataHandler生成输入，FileHandler上传归档"]
     F --> G["更新为 QUEUED"]
     G --> H["AlgorithmExecutionCoordinator.dispatchAvailable"]
     H --> I["锁定全局最早 QUEUED 日志"]
     I --> J{"Redis Lua 原子占领槽位"}
     J -->|无可用槽位| G
     J -->|成功| K["CAS 更新 RUNNING 并绑定 workerId"]
-    K --> L["业务进程处理器下载输入并启动进程"]
+    K --> L["ProcessRunner下载输入并按ProcessHandler规格启动"]
     L --> M["状态文件监控"]
     M --> N["终态、超时、异常或终止"]
     N --> O["协调器进入 FINALIZING 并上传交接文件"]
     O --> P["更新 RESULT_PENDING"]
     P --> Q["释放 Redis 槽位并唤醒后续调度"]
     Q --> R["发送 COMPLETED 消息"]
-    R --> S["下载并解析输出，调用业务处理"]
+    R --> S["FileHandler下载，DataHandler解析并处理业务"]
     S --> T["归档和清理本地文件"]
     T --> U["写入最终状态并按配置发送系统提示"]
 ```
@@ -57,6 +59,19 @@ flowchart TD
 6. 上传交接文件、发送完成消息、释放槽位并继续调度。
 
 领取使用数据库短事务和 `for update skip locked`，避免多节点领取同一条执行日志。状态更新继续使用执行日志状态 CAS，避免状态文件监控、终止请求和异常回收重复收口。
+
+## 多业务注册
+
+AP、BP等业务类型平级注册，不设置默认业务实现，也不允许一个业务Handler继承另一个业务Handler：
+
+```text
+AP -> ApAlgorithmDataHandler / FileHandler / MessageHandler / ProcessHandler
+BP -> BpAlgorithmDataHandler / FileHandler / MessageHandler / ProcessHandler
+```
+
+启动时校验 `AlgorithmBusinessType`、`business-types`配置、算法定义和四类Handler完整对应，缺失、重复或非法业务类型直接启动失败。运行过程中始终通过一次`getRequired(businessType)`取得完整能力集合，避免跨业务混用组件。
+
+请求泛型只保留在`AlgorithmDataHandler<P>`。Assembler、InputFileGenerator、OutputParser和BusinessResultHandler作为DataHandler内部方法；CommandBuilder作为ProcessHandler内部方法，不再作为Spring注册扩展点。
 
 ## Redis 槽位
 
@@ -125,7 +140,7 @@ algorithm:{executionId}:SUBMITTED
 algorithm:{executionId}:COMPLETED
 ```
 
-`hk-message` 消息记录及 `consumerCode` 保证同一消费者只消费一次消息记录；算法执行日志状态 CAS 保证跨通道重复投递或并发消费时，不会重复生成输入文件或重复处理输出业务。
+`hk-common-message` 消息记录及 `consumerCode` 保证同一消费者只消费一次消息记录；算法执行日志状态 CAS 保证跨通道重复投递或并发消费时，不会重复生成输入文件或重复处理输出业务。
 
 LOCAL、MQ 和 Redis 使用相同的 `MessagePublisher`、`MessageEnvelope` 和 `@MessageListener` 模型。消息通道及次级发送类型由 `businessType` 配置决定，缺少配置时直接拒绝发送。LOCAL 和 Redis 面向在线实例，需要离线恢复和可靠投递时应使用 MQ。
 
@@ -148,8 +163,8 @@ algorithm/{businessType}/{executionId}/execution.zip
 新增业务类型只需要：
 
 1. 在 `AlgorithmBusinessType` 中增加合法值。
-2. 实现该业务的应用、文件、消息和进程四类组件。
-3. 在文件处理器内部组合请求组装、输入生成、输出解析和业务处理。
+2. 实现该业务的数据、文件、消息和进程四类Handler。
+3. 在DataHandler内部实现请求绑定协议、输入生成、输出解析和业务处理。
 4. 配置业务对应的算法编码、消息通道、命令模板和状态码协议。
 
-配置文件不保存 Java 类名。业务实现、业务配置和算法编码必须一一对应；滚动发布期间不得修改仍有等待任务的映射关系。
+配置文件不保存Java类名。业务实现、业务配置和算法编码必须一一对应；滚动发布期间不得修改仍有等待任务的映射关系。除必要数据模型外，每个新业务固定新增四个注册Handler，不新增Application、Assembler、Parser、Generator或CommandBuilder注册类。

@@ -56,6 +56,11 @@ public class SysMessageOutbox extends BaseEntity {
     private String sendType;
 
     /**
+     * 消息消费模式。
+     */
+    private String consumeMode;
+
+    /**
      * 是否需要业务消费。
      */
     private Boolean consumeRequired;

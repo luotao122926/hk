@@ -26,8 +26,10 @@ CREATE TABLE IF NOT EXISTS `sys_message_outbox` (
     `topic` varchar(255) DEFAULT NULL COMMENT '消息主题',
     `channel` varchar(20) NOT NULL COMMENT '消息通道',
     `send_type` varchar(100) DEFAULT NULL COMMENT '次级发送类型',
+    `consume_mode` varchar(20) NOT NULL DEFAULT 'NORMAL' COMMENT '消费模式，NORMAL普通，BROADCAST广播',
     `consume_required` tinyint(1) NOT NULL DEFAULT 0 COMMENT '是否需要业务消费，0否，1是',
-    `consume_status` varchar(20) NOT NULL DEFAULT 'NOT_REQUIRED' COMMENT '消费状态',
+    `consume_status` varchar(20) NOT NULL DEFAULT 'NOT_REQUIRED'
+        COMMENT '消费状态，广播消息为NOT_TRACKED且不参与集中式状态跟踪',
     `consume_error_message` varchar(2000) DEFAULT NULL COMMENT '消费失败原因',
     `consumed_time` datetime DEFAULT NULL COMMENT '消费完成时间',
     `payload_json` json DEFAULT NULL COMMENT 'JSON消息内容',
