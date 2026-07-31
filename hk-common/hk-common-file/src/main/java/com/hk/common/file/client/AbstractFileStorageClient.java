@@ -54,10 +54,18 @@ public abstract class AbstractFileStorageClient implements FileStorageClient {
             throw new ServiceException("文件业务存储目录不能为空");
         }
         MultipartFile file = request.getMultipartFile();
-        if (file == null) {
-            throw new ServiceException("文件上传对象不能为空");
+        if (file != null) {
+            return file;
         }
-        return file;
+        if (request.getInputStream() == null) {
+            throw new ServiceException("文件上传对象或输入流不能为空");
+        }
+        if (StringUtils.isEmpty(request.getOriginalName())) {
+            throw new ServiceException("输入流上传的文件名称不能为空");
+        }
+        long fileSize = request.getFileSize() == null ? 0L : request.getFileSize();
+        return new InputStreamMultipartFile(request.getOriginalName(), request.getContentType(),
+                fileSize, request.getInputStream());
     }
 
     /**

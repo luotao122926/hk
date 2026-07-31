@@ -24,9 +24,6 @@ cp ../hk-gateway/target/hk-gateway.jar ./hk/gateway/jar
 echo "begin copy hk-auth "
 cp ../hk-auth/target/hk-auth.jar ./hk/auth/jar
 
-echo "begin copy hk-visual "
-cp ../hk-visual/hk-monitor/target/hk-visual-monitor.jar  ./hk/visual/monitor/jar
-
 echo "begin copy hk-modules-system "
 cp ../hk-system/target/hk-modules-system.jar ./hk/modules/system/jar
 

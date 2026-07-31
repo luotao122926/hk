@@ -131,11 +131,7 @@ public class DefaultMessagePublisher implements MessagePublisher {
             }
             throw new IllegalStateException("未注册一级消息通道: " + channelType);
         }
-        try {
-            channel.send(envelope);
-        } catch (Exception exception) {
-            throw exception;
-        }
+        channel.send(envelope);
     }
 
     /**

@@ -123,10 +123,3 @@ services:
       - "9300:9300"
     volumes:
       - ./hk/uploadPath:/home/hk/uploadPath
-  hk-visual-monitor:
-    container_name: hk-visual-monitor
-    build:
-      context: ./hk/hk-visual/hk-monitor
-      dockerhk-file: dockerhk-file
-    ports:
-      - "9100:9100"

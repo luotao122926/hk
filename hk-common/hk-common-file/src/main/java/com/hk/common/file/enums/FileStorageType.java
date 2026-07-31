@@ -1,11 +1,14 @@
 package com.hk.common.file.enums;
 
+import lombok.Getter;
+
 /**
  * 文件存储方式枚举。
  *
  * @author hk
  * @date 2026-07-27 11:00:00
  */
+@Getter
 public enum FileStorageType {
     /**
      * 本地文件存储。
@@ -31,12 +34,4 @@ public enum FileStorageType {
         this.code = code;
     }
 
-    /**
-     * 获取配置文件中的存储类型编码。
-     *
-     * @return 存储类型编码
-     */
-    public String getCode() {
-        return code;
-    }
 }

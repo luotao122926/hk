@@ -7,7 +7,6 @@ import jakarta.annotation.PreDestroy;
 import org.apache.rocketmq.client.producer.DefaultMQProducer;
 import org.apache.rocketmq.client.producer.SendResult;
 import org.apache.rocketmq.common.message.Message;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
@@ -24,7 +23,6 @@ import static com.hk.message.channel.constant.MessageChannelConstants.ROCKET_MQ_
  * @date 2026-07-24 14:00:00
  */
 @Component
-@ConditionalOnMissingBean(RocketMqMessageClient.class)
 @ConditionalOnProperty(
         prefix = ROCKET_MQ_PROPERTY_PREFIX,
         name = PROPERTY_ENABLED,

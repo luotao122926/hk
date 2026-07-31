@@ -4,7 +4,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.hk.message.core.gateway.MessageInboundDispatcher;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.AutoConfigureAfter;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -27,7 +26,6 @@ import static com.hk.message.channel.constant.MessageChannelConstants.REDIS_PROP
  */
 @AutoConfiguration
 @AutoConfigureAfter(name = "com.hk.message.spring.MessageAutoConfiguration")
-@ConditionalOnBean({RedisConnectionFactory.class, MessageInboundDispatcher.class})
 @ConditionalOnProperty(
         prefix = REDIS_PROPERTY_PREFIX,
         name = REDIS_CONSUMER_ENABLED_PROPERTY,

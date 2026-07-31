@@ -5,7 +5,6 @@ import com.hk.message.core.gateway.MessageInboundDispatcher;
 import org.apache.rocketmq.client.consumer.DefaultMQPushConsumer;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.AutoConfigureAfter;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -25,7 +24,6 @@ import static com.hk.message.channel.constant.MessageChannelConstants.ROCKET_MQ_
 @AutoConfiguration
 @AutoConfigureAfter(name = "com.hk.message.spring.MessageAutoConfiguration")
 @ConditionalOnClass(DefaultMQPushConsumer.class)
-@ConditionalOnBean(MessageInboundDispatcher.class)
 @ConditionalOnProperty(
         prefix = ROCKET_MQ_PROPERTY_PREFIX,
         name = ROCKET_MQ_CONSUMER_ENABLED_PROPERTY,

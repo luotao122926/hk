@@ -51,10 +51,6 @@ values (1, 'application-dev.yml', 'DEFAULT_GROUP',
         'spring:\n  data:\n    redis:\n      host: localhost\n      port: 6379\n      password: \n',
         '72565b1a725e013154ee57c8fd3045c4', '2020-11-20 00:00:00', '2024-09-14 04:49:42', 'nacos', '0:0:0:0:0:0:0:1',
         '', '', '认证中心', 'null', 'null', 'yaml', '', ''),
-       (4, 'hk-monitor-dev.yml', 'DEFAULT_GROUP',
-        '# spring\nspring:\n  security:\n    user:\n      name: hk\n      password: 123456\n  boot:\n    admin:\n      ui:\n        title: 若依服务状态监控\n',
-        '6f122fd2bfb8d45f858e7d6529a9cd44', '2020-11-20 00:00:00', '2024-08-29 12:15:11', 'nacos', '0:0:0:0:0:0:0:1',
-        '', '', '监控中心', 'null', 'null', 'yaml', '', ''),
        (5, 'hk-system-dev.yml', 'DEFAULT_GROUP',
         '# spring配置\nspring:\n  data:\n    redis:\n      host: localhost\n      port: 6379\n      password: \n  datasource:\n    druid:\n      stat-view-servlet:\n        enabled: true\n        loginUsername: hk\n        loginPassword: 123456\n    dynamic:\n      druid:\n        initial-size: 5\n        min-idle: 5\n        maxActive: 20\n        maxWait: 60000\n        connectTimeout: 30000\n        socketTimeout: 60000\n        timeBetweenEvictionRunsMillis: 60000\n        minEvictableIdleTimeMillis: 300000\n        validationQuery: SELECT 1 FROM DUAL\n        testWhileIdle: true\n        testOnBorrow: false\n        testOnReturn: false\n        poolPreparedStatements: true\n        maxPoolPreparedStatementPerConnectionSize: 20\n        filters: stat,slf4j\n        connectionProperties: druid.stat.mergeSql\\=true;druid.stat.slowSqlMillis\\=5000\n      datasource:\n          # 主库数据源\n          master:\n            driver-class-name: com.mysql.cj.jdbc.Driver\n            url: jdbc:mysql://localhost:3306/ry-cloud?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=true&serverTimezone=GMT%2B8\n            username: root\n            password: password\n          # 从库数据源\n          # slave:\n            # username: \n            # password: \n            # url: \n            # driver-class-name: \n\n# mybatis配置\nmybatis:\n    # 搜索指定包别名\n    typeAliasesPackage: com.hk.hk-system\n    # 配置mapper的扫描，找到所有的mapper.xml映射文件\n    mapperLocations: classpath:mapper/**/*.xml\n\n# springdoc配置\nspringdoc:\n  hk-gatewayUrl: http://localhost:8080/${spring.application.name}\n  hk-api-docs:\n    # 是否开启接口文档\n    enabled: true\n  info:\n    # 标题\n    title: \'系统模块接口文档\'\n    # 描述\n    description: \'系统模块接口描述\'\n    # 作者信息\n    contact:\n      name: Hk\n      url: https://hk.vip\n',
         'a79ae256018abb7f3bbaba923baeb6af', '2020-11-20 00:00:00', '2024-09-14 04:49:54', 'nacos', '0:0:0:0:0:0:0:1',
@@ -358,4 +354,3 @@ CREATE TABLE `ai_resource_version`
     KEY                     `idx_ai_resource_ver_status` (`status`),
     KEY                     `idx_ai_resource_ver_gmt_modified` (`gmt_modified`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='AI资源版本表';
-

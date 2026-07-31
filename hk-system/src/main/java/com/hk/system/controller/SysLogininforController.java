@@ -7,7 +7,7 @@ import com.hk.common.core.web.page.TableDataInfo;
 import com.hk.common.log.annotation.Log;
 import com.hk.common.log.enums.BusinessType;
 import com.hk.common.redis.service.RedisService;
-import com.hk.common.security.annotation.InnerAuth;
+import com.hk.common.security.annotation.ApiWhitelist;
 import com.hk.system.api.convert.SysLogininforConvert;
 import com.hk.system.api.domain.SysLogininfor;
 import com.hk.system.service.ISysLogininforService;
@@ -70,7 +70,7 @@ public class SysLogininforController extends BaseController {
         return success();
     }
 
-    @InnerAuth
+    @ApiWhitelist
     @PostMapping
     public AjaxResult add(@RequestBody SysLogininfor logininfor) {
         return toAjax(logininforService.save(logininfor));

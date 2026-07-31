@@ -21,7 +21,7 @@ CREATE TABLE IF NOT EXISTS `sys_message_template` (
 CREATE TABLE IF NOT EXISTS `sys_message_outbox` (
     `outbox_id` bigint NOT NULL AUTO_INCREMENT COMMENT '发件箱主键',
     `delivery_id` varchar(64) NOT NULL COMMENT '物理投递唯一标识',
-    `message_id` varchar(64) NOT NULL COMMENT '消息唯一标识',
+    `message_id` varchar(128) NOT NULL COMMENT '消息唯一标识',
     `business_type` varchar(100) NOT NULL COMMENT '业务类型',
     `topic` varchar(255) DEFAULT NULL COMMENT '消息主题',
     `channel` varchar(20) NOT NULL COMMENT '消息通道',
@@ -52,7 +52,7 @@ CREATE TABLE IF NOT EXISTS `sys_message_outbox` (
 
 CREATE TABLE IF NOT EXISTS `sys_message_consume` (
     `consume_id` bigint NOT NULL AUTO_INCREMENT COMMENT '消费记录主键',
-    `message_id` varchar(64) NOT NULL COMMENT '消息唯一标识',
+    `message_id` varchar(128) NOT NULL COMMENT '消息唯一标识',
     `consumer_code` varchar(100) NOT NULL COMMENT '消费者标识',
     `status` char(1) NOT NULL COMMENT '状态，0处理中，1成功，2失败',
     `error_message` varchar(2000) DEFAULT NULL COMMENT '错误信息',

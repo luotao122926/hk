@@ -1,7 +1,7 @@
 package com.hk.system.controller;
 
 import com.hk.common.core.domain.R;
-import com.hk.common.security.annotation.InnerAuth;
+import com.hk.common.security.annotation.ApiWhitelist;
 import com.hk.system.api.domain.SysMessageConsumeDTO;
 import com.hk.system.api.domain.SysMessageOutboxDTO;
 import com.hk.system.api.domain.vo.SysMessageTemplateVO;
@@ -35,7 +35,7 @@ public class SysMessageInternalController {
      * @param channel 消息通道
      * @return 模板结果
      */
-    @InnerAuth
+    @ApiWhitelist
     @PostMapping("/template")
     public R<SysMessageTemplateVO> findTemplate(
             @RequestParam("templateCode") String templateCode,
@@ -49,7 +49,7 @@ public class SysMessageInternalController {
      * @param outbox 发件箱数据
      * @return 保存结果
      */
-    @InnerAuth
+    @ApiWhitelist
     @PostMapping("/outbox")
     public R<Boolean> saveOutbox(@RequestBody SysMessageOutboxDTO outbox) {
         return R.ok(messageService.saveOutbox(outbox));
@@ -61,7 +61,7 @@ public class SysMessageInternalController {
      * @param deliveryId 物理投递标识
      * @return 处理结果
      */
-    @InnerAuth
+    @ApiWhitelist
     @PostMapping("/outbox/sending")
     public R<Boolean> markOutboxSending(
             @RequestParam("deliveryId") String deliveryId) {
@@ -74,7 +74,7 @@ public class SysMessageInternalController {
      * @param deliveryId 物理投递标识
      * @return 处理结果
      */
-    @InnerAuth
+    @ApiWhitelist
     @PostMapping("/outbox/success")
     public R<Boolean> markOutboxSuccess(
             @RequestParam("deliveryId") String deliveryId) {
@@ -88,7 +88,7 @@ public class SysMessageInternalController {
      * @param errorMessage 错误信息
      * @return 处理结果
      */
-    @InnerAuth
+    @ApiWhitelist
     @PostMapping("/outbox/failure")
     public R<Boolean> markOutboxFailure(
             @RequestParam("deliveryId") String deliveryId,
@@ -102,7 +102,7 @@ public class SysMessageInternalController {
      * @param deliveryId 物理投递标识
      * @return 消费领取结果编码
      */
-    @InnerAuth
+    @ApiWhitelist
     @PostMapping("/outbox/consume/claim")
     public R<String> claimConsume(@RequestParam("deliveryId") String deliveryId) {
         return R.ok(messageService.claimConsume(deliveryId));
@@ -116,7 +116,7 @@ public class SysMessageInternalController {
      * @param errorMessage 消费失败原因
      * @return 处理结果
      */
-    @InnerAuth
+    @ApiWhitelist
     @PostMapping("/outbox/consume/status")
     public R<Boolean> markConsumeStatus(
             @RequestParam("deliveryId") String deliveryId,
@@ -131,7 +131,7 @@ public class SysMessageInternalController {
      * @param consume 消费记录
      * @return 保存结果
      */
-    @InnerAuth
+    @ApiWhitelist
     @PostMapping("/consume")
     public R<Boolean> saveConsume(@RequestBody SysMessageConsumeDTO consume) {
         return R.ok(messageService.saveConsume(consume));
@@ -144,7 +144,7 @@ public class SysMessageInternalController {
      * @param consumerCode 消费者标识
      * @return 是否已消费
      */
-    @InnerAuth
+    @ApiWhitelist
     @PostMapping("/consumed")
     public R<Boolean> consumed(
             @RequestParam("messageId") String messageId,

@@ -3,8 +3,7 @@ package com.hk.message.channel.redis;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.hk.message.core.enums.MessageChannelType;
 import com.hk.message.core.model.MessageEnvelope;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Component;
 
@@ -17,14 +16,12 @@ import static com.hk.message.channel.constant.MessageChannelConstants.REDIS_PUB_
  * @date 2026-07-28 17:14:50
  */
 @Component
-@ConditionalOnBean(StringRedisTemplate.class)
-@ConditionalOnMissingBean(RedisPubSubMessageSender.class)
 public class RedisPubSubMessageSender implements RedisMessageSender {
 
     /**
-     * Redis 字符串模板。
+     * Redis 字符串模板提供器。
      */
-    private final StringRedisTemplate redisTemplate;
+    private final ObjectProvider<StringRedisTemplate> redisTemplateProvider;
 
     /**
      * JSON 序列化器。
@@ -39,14 +36,14 @@ public class RedisPubSubMessageSender implements RedisMessageSender {
     /**
      * 创建 Redis 发布订阅消息发送器。
      *
-     * @param redisTemplate Redis 字符串模板
+     * @param redisTemplateProvider Redis 字符串模板提供器
      * @param objectMapper JSON 序列化器
      * @param properties Redis 发布订阅消息配置
      */
-    public RedisPubSubMessageSender(StringRedisTemplate redisTemplate,
+    public RedisPubSubMessageSender(ObjectProvider<StringRedisTemplate> redisTemplateProvider,
                                     ObjectMapper objectMapper,
                                     RedisPubSubMessageProperties properties) {
-        this.redisTemplate = redisTemplate;
+        this.redisTemplateProvider = redisTemplateProvider;
         this.objectMapper = objectMapper;
         this.properties = properties;
     }
@@ -79,6 +76,10 @@ public class RedisPubSubMessageSender implements RedisMessageSender {
     @Override
     public void send(MessageEnvelope envelope) {
         try {
+            StringRedisTemplate redisTemplate = redisTemplateProvider.getIfAvailable();
+            if (redisTemplate == null) {
+                throw new IllegalStateException("未配置 Redis 字符串模板，无法发送 Redis 消息");
+            }
             String channel = properties.resolveChannel(envelope.getTopic());
             String message = objectMapper.writeValueAsString(envelope);
             Long subscriberCount = redisTemplate.convertAndSend(channel, message);

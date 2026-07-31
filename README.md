@@ -60,8 +60,6 @@ com.hk
 │   └── hk-common-swagger      接口文档能力
 ├── hk-system              系统模块，端口 9201
 ├── hk-job                 定时任务模块，端口 9203
-├── hk-visual
-│   └── hk-monitor         监控中心，端口 9100
 ├── sql                    数据初始化脚本
 ├── docker                 容器化部署脚本
 └── pom.xml                根聚合构建文件
@@ -77,7 +75,6 @@ com.hk
 - 文件上传与对象存储扩展
 - OpenAPI 接口文档
 - 网关统一路由、过滤与安全控制
-- 服务状态监控
 
 ## 环境要求
 
@@ -121,7 +118,6 @@ mvn clean install
 2. `hk-auth`
 3. `hk-system`
 4. `hk-job`
-5. `hk-visual/hk-monitor`
 
 也可以使用 `bin` 目录中的脚本分别启动服务。
 
@@ -205,10 +201,6 @@ npm run build:prod
 ### hk-common-file
 
 作为公共组件提供文件上传、下载及文件存储扩展能力，不单独启动。
-
-### hk-monitor
-
-负责服务监控与状态展示。
 
 ## 后续建议
 

@@ -252,9 +252,6 @@ insert into sys_menu
 values ('112', 'Nacos控制台', '2', '4', 'http://localhost:8848/nacos', '', '', '', 0, 0, 'C', '0', '0',
         'hk-monitor:nacos:list', 'nacos', 'admin', sysdate(), '', null, '服务治理菜单');
 insert into sys_menu
-values ('113', 'Admin控制台', '2', '5', 'http://localhost:9100/login', '', '', '', 0, 0, 'C', '0', '0',
-        'hk-monitor:server:list', 'server', 'admin', sysdate(), '', null, '服务监控菜单');
-insert into sys_menu
 values ('114', '表单构建', '3', '1', 'build', 'tool/build/index', '', '', 1, 0, 'C', '0', '0', 'tool:build:list',
         'build', 'admin', sysdate(), '', null, '表单构建菜单');
 insert into sys_menu
@@ -523,8 +520,6 @@ insert into sys_role_menu
 values ('2', '111');
 insert into sys_role_menu
 values ('2', '112');
-insert into sys_role_menu
-values ('2', '113');
 insert into sys_role_menu
 values ('2', '114');
 insert into sys_role_menu

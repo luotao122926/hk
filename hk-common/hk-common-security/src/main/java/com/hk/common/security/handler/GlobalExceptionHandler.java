@@ -2,7 +2,6 @@ package com.hk.common.security.handler;
 
 import com.hk.common.core.constant.HttpStatus;
 import com.hk.common.core.exception.DemoModeException;
-import com.hk.common.core.exception.InnerAuthException;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.exception.auth.NotPermissionException;
 import com.hk.common.core.exception.auth.NotRoleException;
@@ -20,6 +19,7 @@ import org.springframework.web.bind.MissingPathVariableException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 /**
  * 全局异常处理器
@@ -95,6 +95,20 @@ public class GlobalExceptionHandler {
     }
 
     /**
+     * 处理静态资源不存在异常。
+     *
+     * @param e 静态资源不存在异常
+     * @param request 当前请求
+     * @return 资源不存在响应
+     */
+    @ExceptionHandler(NoResourceFoundException.class)
+    public AjaxResult handleNoResourceFoundException(NoResourceFoundException e, HttpServletRequest request) {
+        String requestURI = request.getRequestURI();
+        log.debug("请求资源不存在：{}", requestURI);
+        return AjaxResult.error(HttpStatus.NOT_FOUND, "请求资源不存在");
+    }
+
+    /**
      * 拦截未知的运行时异常
      */
     @ExceptionHandler(RuntimeException.class)
@@ -132,14 +146,6 @@ public class GlobalExceptionHandler {
         log.error(e.getMessage(), e);
         String message = e.getBindingResult().getFieldError().getDefaultMessage();
         return AjaxResult.error(message);
-    }
-
-    /**
-     * 内部认证异常
-     */
-    @ExceptionHandler(InnerAuthException.class)
-    public AjaxResult handleInnerAuthException(InnerAuthException e) {
-        return AjaxResult.error(e.getMessage());
     }
 
     /**

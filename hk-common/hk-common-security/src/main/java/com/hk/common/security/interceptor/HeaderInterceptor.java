@@ -3,10 +3,8 @@ package com.hk.common.security.interceptor;
 import com.hk.common.core.constant.SecurityConstants;
 import com.hk.common.core.context.SecurityContextHolder;
 import com.hk.common.core.exception.auth.NotLoginException;
-import com.hk.common.core.utils.ServletUtils;
 import com.hk.common.core.utils.StringUtils;
 import com.hk.common.security.annotation.ApiWhitelist;
-import com.hk.common.security.annotation.InnerAuth;
 import com.hk.common.security.auth.AuthUtil;
 import com.hk.common.security.utils.SecurityUtils;
 import com.hk.system.api.model.LoginUser;
@@ -14,6 +12,7 @@ import com.hk.system.api.model.PermissionResource;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.jspecify.annotations.NonNull;
+import org.springframework.core.annotation.AnnotatedElementUtils;
 import org.springframework.web.method.HandlerMethod;
 import org.springframework.web.servlet.AsyncHandlerInterceptor;
 
@@ -28,7 +27,7 @@ import java.lang.annotation.Annotation;
 public class HeaderInterceptor implements AsyncHandlerInterceptor {
 
     /**
-     * 校验当前接口的 token 或内部调用身份并建立安全上下文。
+     * 校验当前接口的 Token 或白名单声明并建立安全上下文。
      *
      * @param request HTTP 请求
      * @param response HTTP 响应
@@ -42,10 +41,6 @@ public class HeaderInterceptor implements AsyncHandlerInterceptor {
         }
 
         if (isAnnotated(handlerMethod, ApiWhitelist.class)) {
-            return true;
-        }
-        if (isAnnotated(handlerMethod, InnerAuth.class)) {
-            setForwardedContext(request);
             return true;
         }
 
@@ -69,17 +64,6 @@ public class HeaderInterceptor implements AsyncHandlerInterceptor {
     }
 
     /**
-     * 从内部调用请求头恢复转发的用户上下文。
-     *
-     * @param request HTTP 请求
-     */
-    private void setForwardedContext(HttpServletRequest request) {
-        SecurityContextHolder.setUserId(ServletUtils.getHeader(request, SecurityConstants.DETAILS_USER_ID));
-        SecurityContextHolder.setUserName(ServletUtils.getHeader(request, SecurityConstants.DETAILS_USERNAME));
-        SecurityContextHolder.setUserKey(ServletUtils.getHeader(request, SecurityConstants.USER_KEY));
-    }
-
-    /**
      * 判断处理方法或控制器类型是否标注指定注解。
      *
      * @param handler 请求处理方法
@@ -88,7 +72,8 @@ public class HeaderInterceptor implements AsyncHandlerInterceptor {
      * @return 存在指定注解时返回 true
      */
     private <A extends Annotation> boolean isAnnotated(HandlerMethod handler, Class<A> type) {
-        return handler.hasMethodAnnotation(type) || handler.getBeanType().isAnnotationPresent(type);
+        return handler.hasMethodAnnotation(type)
+                || AnnotatedElementUtils.hasAnnotation(handler.getBeanType(), type);
     }
 
     /**

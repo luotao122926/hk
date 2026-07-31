@@ -39,6 +39,18 @@
             <groupId>org.apache.rocketmq</groupId>
             <artifactId>rocketmq-client</artifactId>
             <version>5.3.1</version>
+            <exclusions>
+                <!-- 避免 OpenTelemetry 的 OkHttp 5 与 MinIO 的 OkHttp 4 同时加载 -->
+                <exclusion>
+                    <groupId>io.opentelemetry</groupId>
+                    <artifactId>opentelemetry-exporter-sender-okhttp</artifactId>
+                </exclusion>
+                <!-- 统一使用 MinIO 依赖链中的兼容 Okio 版本 -->
+                <exclusion>
+                    <groupId>com.squareup.okio</groupId>
+                    <artifactId>okio-jvm</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
         <dependency>
             <groupId>org.projectlombok</groupId>

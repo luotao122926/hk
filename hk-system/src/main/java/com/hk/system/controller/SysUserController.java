@@ -10,7 +10,7 @@ import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.core.web.page.TableDataInfo;
 import com.hk.common.log.annotation.Log;
 import com.hk.common.log.enums.BusinessType;
-import com.hk.common.security.annotation.InnerAuth;
+import com.hk.common.security.annotation.ApiWhitelist;
 import com.hk.common.security.utils.SecurityUtils;
 import com.hk.system.api.convert.SysRoleConvert;
 import com.hk.system.api.convert.SysSystemConvert;
@@ -120,7 +120,7 @@ public class SysUserController extends BaseController {
     /**
      * 获取当前用户信息
      */
-    @InnerAuth
+    @ApiWhitelist
     @GetMapping("/info/{username}")
     public R<LoginUser> info(@PathVariable String username) {
         SysUser sysUser = userService.selectUserByUserName(username);
@@ -138,7 +138,7 @@ public class SysUserController extends BaseController {
     /**
      * 注册用户信息
      */
-    @InnerAuth
+    @ApiWhitelist
     @PostMapping("/register")
     public R<Boolean> register(@RequestBody SysUser sysUser) {
         String username = sysUser.getUserName();
@@ -154,7 +154,7 @@ public class SysUserController extends BaseController {
     /**
      * 记录用户登录IP地址和登录时间
      */
-    @InnerAuth
+    @ApiWhitelist
     @PutMapping("/recordlogin")
     public R<Boolean> recordlogin(@RequestBody SysUser sysUser) {
         return R.ok(userService.updateLoginInfo(sysUser));

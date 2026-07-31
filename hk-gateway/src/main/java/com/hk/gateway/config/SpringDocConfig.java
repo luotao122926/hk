@@ -43,7 +43,7 @@ public class SpringDocConfig implements InitializingBean {
  * Swagger文档注册器
  */
 class SwaggerDocRegister extends Subscriber<InstancesChangeEvent> {
-    private final static String[] EXCLUDE_ROUTES = new String[]{"hk-gateway", "hk-auth", "hk-file", "hk-monitor"};
+    private final static String[] EXCLUDE_ROUTES = new String[]{"hk-gateway", "hk-auth", "hk-file"};
 
     @Resource
     private SwaggerUiConfigProperties swaggerUiConfigProperties;

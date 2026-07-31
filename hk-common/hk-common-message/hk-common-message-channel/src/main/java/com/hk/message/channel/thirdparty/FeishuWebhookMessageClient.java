@@ -2,7 +2,6 @@ package com.hk.message.channel.thirdparty;
 
 import com.hk.message.core.model.MessageEnvelope;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
@@ -28,7 +27,6 @@ import static com.hk.message.channel.constant.MessageChannelConstants.PROPERTY_T
  */
 @Component
 @ConditionalOnClass(RestClient.class)
-@ConditionalOnMissingBean(FeishuWebhookMessageClient.class)
 @ConditionalOnProperty(
         prefix = FEISHU_PROPERTY_PREFIX,
         name = PROPERTY_ENABLED,

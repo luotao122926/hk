@@ -5,7 +5,7 @@ import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.core.web.page.TableDataInfo;
 import com.hk.common.log.annotation.Log;
 import com.hk.common.log.enums.BusinessType;
-import com.hk.common.security.annotation.InnerAuth;
+import com.hk.common.security.annotation.ApiWhitelist;
 import com.hk.system.api.domain.SysOperLog;
 import com.hk.system.service.ISysOperLogService;
 import com.hk.system.service.excel.SysOperLogExcelService;
@@ -58,7 +58,7 @@ public class SysOperlogController extends BaseController {
         return success();
     }
 
-    @InnerAuth
+    @ApiWhitelist
     @PostMapping
     public AjaxResult add(@RequestBody SysOperLog operLog) {
         return toAjax(operLogService.save(operLog));
