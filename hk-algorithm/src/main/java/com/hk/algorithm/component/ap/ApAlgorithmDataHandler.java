@@ -10,7 +10,6 @@ import com.hk.algorithm.domain.model.AlgorithmAssemblyContext;
 import com.hk.algorithm.domain.model.AlgorithmFileContext;
 import com.hk.algorithm.domain.model.AlgorithmParseResult;
 import com.hk.algorithm.domain.model.ApAlgorithmInput;
-import com.hk.algorithm.support.AlgorithmExecutionPathResolver;
 import org.springframework.stereotype.Component;
 
 import java.nio.file.Files;
@@ -22,7 +21,7 @@ import java.util.stream.Stream;
  * AP业务算法数据处理器，负责输入文件生成、输出解析和业务结果处理。
  *
  * @author hk
- * @date 2026-07-29 20:10:00
+ * @date 2026-07-31 10:00:00
  */
 @Component
 public class ApAlgorithmDataHandler implements AlgorithmDataHandler<JsonNode> {
@@ -39,20 +38,20 @@ public class ApAlgorithmDataHandler implements AlgorithmDataHandler<JsonNode> {
     private final ObjectMapper objectMapper;
 
     /**
-     * 算法执行路径解析器。
+     * AP业务算法文件处理器。
      */
-    private final AlgorithmExecutionPathResolver pathResolver;
+    private final ApAlgorithmFileHandler fileHandler;
 
     /**
      * 创建AP业务算法数据处理器。
      *
      * @param objectMapper JSON数据转换器
-     * @param pathResolver 算法执行路径解析器
+     * @param fileHandler AP业务算法文件处理器
      */
     public ApAlgorithmDataHandler(ObjectMapper objectMapper,
-                                  AlgorithmExecutionPathResolver pathResolver) {
+                                  ApAlgorithmFileHandler fileHandler) {
         this.objectMapper = objectMapper;
-        this.pathResolver = pathResolver;
+        this.fileHandler = fileHandler;
     }
 
     /**
@@ -89,7 +88,7 @@ public class ApAlgorithmDataHandler implements AlgorithmDataHandler<JsonNode> {
         input.setAlgorithmCode(execution.getAlgorithmCode());
         input.setBusinessType(execution.getBusinessType());
         input.setInputData(context.businessData().deepCopy());
-        Path inputDirectory = pathResolver.resolveInputDirectory(execution.getExecutionId());
+        Path inputDirectory = fileHandler.resolveInputDirectory(execution);
         Files.createDirectories(inputDirectory);
         objectMapper.writeValue(inputDirectory.resolve("input.json").toFile(), input);
     }
@@ -103,7 +102,7 @@ public class ApAlgorithmDataHandler implements AlgorithmDataHandler<JsonNode> {
      */
     @Override
     public AlgorithmParseResult processOutput(AlgorithmFileContext context) throws Exception {
-        Path outputDirectory = pathResolver.resolveOutputDirectory(context.getExecution().getExecutionId());
+        Path outputDirectory = fileHandler.resolveOutputDirectory(context.getExecution());
         if (!hasFiles(outputDirectory)) {
             return new AlgorithmParseResult(true, "算法执行未产生输出文件，无需业务解析");
         }

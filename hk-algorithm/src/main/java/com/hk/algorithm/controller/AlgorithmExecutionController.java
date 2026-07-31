@@ -4,8 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.hk.algorithm.domain.AlgorithmExecutionLog;
 import com.hk.algorithm.domain.model.AlgorithmSubmitRequest;
 import com.hk.algorithm.service.AlgorithmExecutionApplicationService;
-import com.hk.algorithm.service.AlgorithmExecutionArchiveService;
-import com.hk.algorithm.service.AlgorithmExecutionStateService;
+import com.hk.algorithm.service.IAlgorithmExecutionService;
 import com.hk.common.core.web.controller.BaseController;
 import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.core.web.page.TableDataInfo;
@@ -38,27 +37,20 @@ public class AlgorithmExecutionController extends BaseController {
      */
     private final AlgorithmExecutionApplicationService applicationService;
     /**
-     * 算法执行状态服务。
+     * 算法执行标准服务。
      */
-    private final AlgorithmExecutionStateService stateService;
-    /**
-     * 算法执行目录归档服务。
-     */
-    private final AlgorithmExecutionArchiveService archiveService;
+    private final IAlgorithmExecutionService executionService;
 
     /**
      * 创建算法执行接口。
      *
      * @param applicationService 算法执行应用服务
-     * @param stateService 算法执行状态服务
-     * @param archiveService 算法执行目录归档服务
+     * @param executionService 算法执行标准服务
      */
     public AlgorithmExecutionController(AlgorithmExecutionApplicationService applicationService,
-                                        AlgorithmExecutionStateService stateService,
-                                        AlgorithmExecutionArchiveService archiveService) {
+                                        IAlgorithmExecutionService executionService) {
         this.applicationService = applicationService;
-        this.stateService = stateService;
-        this.archiveService = archiveService;
+        this.executionService = executionService;
     }
 
     /**
@@ -81,7 +73,7 @@ public class AlgorithmExecutionController extends BaseController {
     @GetMapping
     public TableDataInfo list(AlgorithmExecutionLog query) {
         startPage();
-        List<AlgorithmExecutionLog> list = stateService.list(query);
+        List<AlgorithmExecutionLog> list = executionService.list(query);
         return getDataTable(list);
     }
 
@@ -93,7 +85,7 @@ public class AlgorithmExecutionController extends BaseController {
      */
     @GetMapping("/{executionId}")
     public AjaxResult detail(@PathVariable Long executionId) {
-        return success(stateService.getRequired(executionId));
+        return success(executionService.getRequired(executionId));
     }
 
     /**
@@ -117,7 +109,7 @@ public class AlgorithmExecutionController extends BaseController {
     @GetMapping("/{executionId}/archive")
     public void download(@PathVariable Long executionId,
                          HttpServletResponse response) throws Exception {
-        FileDownloadResult result = archiveService.openArchive(executionId);
+        FileDownloadResult result = executionService.openArchive(executionId);
         if (result.getInputStream() == null) {
             response.sendRedirect(result.getDownloadUrl());
             return;

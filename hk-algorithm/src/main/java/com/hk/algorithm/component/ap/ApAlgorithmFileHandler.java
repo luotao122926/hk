@@ -1,19 +1,19 @@
 package com.hk.algorithm.component.ap;
 
 import com.hk.algorithm.component.AlgorithmFileHandler;
+import com.hk.algorithm.config.AlgorithmExecutionProperties;
 import com.hk.algorithm.domain.AlgorithmExecutionLog;
 import com.hk.algorithm.domain.enums.AlgorithmBusinessType;
 import com.hk.algorithm.domain.enums.AlgorithmFileScene;
 import com.hk.algorithm.domain.model.AlgorithmFileContext;
-import com.hk.algorithm.service.AlgorithmZipService;
-import com.hk.algorithm.support.AlgorithmExecutionPathResolver;
+import com.hk.algorithm.service.IAlgorithmExecutionService;
 import com.hk.algorithm.support.PathMultipartFile;
 import com.hk.common.core.exception.ServiceException;
-import com.hk.common.file.core.FileService;
 import com.hk.common.file.domain.FileDownloadRequest;
 import com.hk.common.file.domain.FileDownloadResult;
 import com.hk.common.file.domain.FileUploadRequest;
 import com.hk.common.file.enums.FileStorageEnum;
+import com.hk.common.file.utils.FileUploadUtils;
 import org.springframework.stereotype.Component;
 
 import java.io.InputStream;
@@ -25,10 +25,35 @@ import java.nio.file.StandardCopyOption;
  * AP业务算法文件处理器，负责文件上传、下载、归档和本地清理。
  *
  * @author hk
- * @date 2026-07-29 14:50:00
+ * @date 2026-07-31 10:00:00
  */
 @Component
 public class ApAlgorithmFileHandler implements AlgorithmFileHandler {
+
+    /**
+     * AP算法输入文件目录名称。
+     */
+    private static final String INPUT_DIRECTORY = "input";
+
+    /**
+     * AP算法输出文件目录名称。
+     */
+    private static final String OUTPUT_DIRECTORY = "output";
+
+    /**
+     * AP算法状态文件名称。
+     */
+    private static final String STATUS_FILE = "status.json";
+
+    /**
+     * AP算法运行日志文件名称。
+     */
+    private static final String LOG_FILE = "run.log";
+
+    /**
+     * AP算法文件传输临时目录名称。
+     */
+    private static final String TRANSFER_DIRECTORY = ".transfer";
 
     /**
      * ZIP 文件内容类型。
@@ -51,33 +76,25 @@ public class ApAlgorithmFileHandler implements AlgorithmFileHandler {
     private static final String FINAL_ARCHIVE = "execution.zip";
 
     /**
-     * 算法执行路径解析器。
+     * 算法执行配置。
      */
-    private final AlgorithmExecutionPathResolver pathResolver;
+    private final AlgorithmExecutionProperties properties;
 
     /**
-     * 算法目录压缩服务。
+     * 算法执行标准服务。
      */
-    private final AlgorithmZipService zipService;
-
-    /**
-     * 文件公共服务。
-     */
-    private final FileService fileService;
+    private final IAlgorithmExecutionService executionService;
 
     /**
      * 创建 AP 业务算法文件处理器。
      *
-     * @param pathResolver 算法执行路径解析器
-     * @param zipService 算法目录压缩服务
-     * @param fileService 文件公共服务
+     * @param properties 算法执行配置
+     * @param executionService 算法执行标准服务
      */
-    public ApAlgorithmFileHandler(AlgorithmExecutionPathResolver pathResolver,
-                                  AlgorithmZipService zipService,
-                                  FileService fileService) {
-        this.pathResolver = pathResolver;
-        this.zipService = zipService;
-        this.fileService = fileService;
+    public ApAlgorithmFileHandler(AlgorithmExecutionProperties properties,
+                                  IAlgorithmExecutionService executionService) {
+        this.properties = properties;
+        this.executionService = executionService;
     }
 
     /**
@@ -91,6 +108,83 @@ public class ApAlgorithmFileHandler implements AlgorithmFileHandler {
     }
 
     /**
+     * 获取AP算法执行对应的本地工作目录。
+     *
+     * @param execution 算法执行日志
+     * @return 本地工作目录
+     */
+    @Override
+    public Path resolveWorkDirectory(AlgorithmExecutionLog execution) {
+        Path scriptRoot = properties.getScriptRoot().toAbsolutePath().normalize();
+        Path workDirectory = scriptRoot.resolve(String.valueOf(execution.getExecutionId())).normalize();
+        if (!workDirectory.startsWith(scriptRoot)) {
+            throw new ServiceException("AP算法执行目录超出受控根目录");
+        }
+        return workDirectory;
+    }
+
+    /**
+     * 获取AP算法输入文件目录。
+     *
+     * @param execution 算法执行日志
+     * @return 输入文件目录
+     */
+    @Override
+    public Path resolveInputDirectory(AlgorithmExecutionLog execution) {
+        return resolveWorkDirectory(execution).resolve(INPUT_DIRECTORY);
+    }
+
+    /**
+     * 获取AP算法输出文件目录。
+     *
+     * @param execution 算法执行日志
+     * @return 输出文件目录
+     */
+    @Override
+    public Path resolveOutputDirectory(AlgorithmExecutionLog execution) {
+        return resolveWorkDirectory(execution).resolve(OUTPUT_DIRECTORY);
+    }
+
+    /**
+     * 获取AP算法状态文件路径。
+     *
+     * @param execution 算法执行日志
+     * @return 状态文件路径
+     */
+    @Override
+    public Path resolveStatusPath(AlgorithmExecutionLog execution) {
+        return resolveWorkDirectory(execution).resolve(STATUS_FILE);
+    }
+
+    /**
+     * 获取AP算法运行日志文件路径。
+     *
+     * @param execution 算法执行日志
+     * @return 运行日志文件路径
+     */
+    @Override
+    public Path resolveLogPath(AlgorithmExecutionLog execution) {
+        return resolveWorkDirectory(execution).resolve(LOG_FILE);
+    }
+
+    /**
+     * 获取AP算法文件传输临时目录。
+     *
+     * @param execution 算法执行日志
+     * @return 文件传输临时目录
+     */
+    @Override
+    public Path resolveTransferDirectory(AlgorithmExecutionLog execution) {
+        Path scriptRoot = properties.getScriptRoot().toAbsolutePath().normalize();
+        Path transferRoot = scriptRoot.resolve(TRANSFER_DIRECTORY).normalize();
+        Path transferDirectory = transferRoot.resolve(String.valueOf(execution.getExecutionId())).normalize();
+        if (!transferDirectory.startsWith(transferRoot)) {
+            throw new ServiceException("AP算法文件传输目录超出受控根目录");
+        }
+        return transferDirectory;
+    }
+
+    /**
      * 上传当前场景对应的 AP 算法归档。
      *
      * @param context 算法文件上下文
@@ -100,10 +194,10 @@ public class ApAlgorithmFileHandler implements AlgorithmFileHandler {
     public void upload(AlgorithmFileContext context) throws Exception {
         String archiveName = archiveName(context.getScene());
         Path source = context.getScene() == AlgorithmFileScene.INPUT
-                ? pathResolver.resolveInputDirectory(context.getExecution().getExecutionId())
-                : pathResolver.resolveWorkDirectory(context.getExecution().getExecutionId());
-        Path archive = resolveLocalArchive(context.getExecution().getExecutionId(), archiveName);
-        zipService.createArchive(source, archive);
+                ? resolveInputDirectory(context.getExecution())
+                : resolveWorkDirectory(context.getExecution());
+        Path archive = resolveLocalArchive(context.getExecution(), archiveName);
+        executionService.createArchive(source, archive);
         FileUploadRequest request = new FileUploadRequest();
         request.setMultipartFile(new PathMultipartFile(archive, ZIP_CONTENT_TYPE));
         request.setOriginalName(archiveName);
@@ -112,7 +206,7 @@ public class ApAlgorithmFileHandler implements AlgorithmFileHandler {
         request.setBusinessType(context.getExecution().getBusinessType());
         request.setFileStorage(algorithmStorage());
         setTargetFileKey(request, relativeKey(context.getExecution(), archiveName));
-        fileService.upload(request);
+        FileUploadUtils.upload(request);
     }
 
     /**
@@ -124,22 +218,23 @@ public class ApAlgorithmFileHandler implements AlgorithmFileHandler {
     @Override
     public void download(AlgorithmFileContext context) throws Exception {
         String archiveName = archiveName(context.getScene());
-        FileDownloadResult result = fileService.download(downloadRequest(context.getExecution(), archiveName));
+        FileDownloadResult result = FileUploadUtils.download(
+                downloadRequest(context.getExecution(), archiveName));
         if (result == null || result.getInputStream() == null) {
             throw new ServiceException("文件服务未返回可读取的算法归档流: " + archiveName);
         }
-        Long executionId = context.getExecution().getExecutionId();
-        Path archive = resolveLocalArchive(executionId, archiveName);
+        AlgorithmExecutionLog execution = context.getExecution();
+        Path archive = resolveLocalArchive(execution, archiveName);
         Files.createDirectories(archive.getParent());
         try (InputStream inputStream = result.getInputStream()) {
             Files.copy(inputStream, archive, StandardCopyOption.REPLACE_EXISTING);
         }
         Path target = context.getScene() == AlgorithmFileScene.INPUT
-                ? pathResolver.resolveInputDirectory(executionId)
-                : pathResolver.resolveWorkDirectory(executionId);
-        zipService.deleteDirectory(pathResolver.resolveWorkDirectory(executionId));
-        zipService.extractArchive(archive, target);
-        zipService.deleteDirectory(pathResolver.resolveTransferDirectory(executionId));
+                ? resolveInputDirectory(execution)
+                : resolveWorkDirectory(execution);
+        executionService.deleteDirectory(resolveWorkDirectory(execution));
+        executionService.extractArchive(archive, target);
+        executionService.deleteDirectory(resolveTransferDirectory(execution));
     }
 
     /**
@@ -150,7 +245,7 @@ public class ApAlgorithmFileHandler implements AlgorithmFileHandler {
      */
     @Override
     public FileDownloadResult openArchive(AlgorithmFileContext context) {
-        return fileService.download(downloadRequest(context.getExecution(), FINAL_ARCHIVE));
+        return FileUploadUtils.download(downloadRequest(context.getExecution(), FINAL_ARCHIVE));
     }
 
     /**
@@ -161,12 +256,12 @@ public class ApAlgorithmFileHandler implements AlgorithmFileHandler {
      */
     @Override
     public void cleanup(AlgorithmFileContext context) throws Exception {
-        Long executionId = context.getExecution().getExecutionId();
-        zipService.deleteDirectory(pathResolver.resolveWorkDirectory(executionId));
-        zipService.deleteDirectory(pathResolver.resolveTransferDirectory(executionId));
+        AlgorithmExecutionLog execution = context.getExecution();
+        executionService.deleteDirectory(resolveWorkDirectory(execution));
+        executionService.deleteDirectory(resolveTransferDirectory(execution));
         if (context.getScene() == AlgorithmFileScene.HANDOFF) {
-            fileService.delete(fullKey(context.getExecution(), INPUT_ARCHIVE));
-            fileService.delete(fullKey(context.getExecution(), HANDOFF_ARCHIVE));
+            FileUploadUtils.delete(fullKey(context.getExecution(), INPUT_ARCHIVE));
+            FileUploadUtils.delete(fullKey(context.getExecution(), HANDOFF_ARCHIVE));
         }
     }
 
@@ -251,12 +346,12 @@ public class ApAlgorithmFileHandler implements AlgorithmFileHandler {
     /**
      * 获取本地文件传输归档路径。
      *
-     * @param executionId 执行日志主键
+     * @param execution 算法执行日志
      * @param archiveName 归档名称
      * @return 本地归档路径
      */
-    private Path resolveLocalArchive(Long executionId, String archiveName) {
-        return pathResolver.resolveTransferDirectory(executionId).resolve(archiveName);
+    private Path resolveLocalArchive(AlgorithmExecutionLog execution, String archiveName) {
+        return resolveTransferDirectory(execution).resolve(archiveName);
     }
 
 }

@@ -9,13 +9,13 @@
 
 ```text
 AlgorithmDataHandler<P>       请求类型、输入生成、输出解析和业务处理
-AlgorithmFileHandler          上传、下载、归档和清理
+AlgorithmFileHandler          本地路径规则、上传、下载、归档和清理
 AlgorithmMessageHandler       生命周期消息和系统提示发送
 AlgorithmProcessHandler       命令与环境参数构建
 ```
 
-`AlgorithmExecutionApplicationService`、`AlgorithmUnifiedMessageConsumer` 和
-`AlgorithmProcessRunner` 统一承担跨业务模板流程，不参与业务注册。公共接口只约束业务能力，不限定
+`AlgorithmExecutionApplicationService` 和 `AlgorithmUnifiedMessageConsumer`
+统一承担跨业务模板流程，不参与业务注册。公共接口只约束业务能力，不限定
 JSON、Excel、ZIP、文件服务器、LOCAL、MQ 或 Redis 等具体实现。
 
 ## 核心链路
@@ -33,7 +33,7 @@ flowchart TD
     I --> J{"Redis Lua 原子占领槽位"}
     J -->|无可用槽位| G
     J -->|成功| K["CAS 更新 RUNNING 并绑定 workerId"]
-    K --> L["ProcessRunner下载输入并按ProcessHandler规格启动"]
+    K --> L["ApplicationService下载输入并按ProcessHandler规格启动"]
     L --> M["状态文件监控"]
     M --> N["终态、超时、异常或终止"]
     N --> O["协调器进入 FINALIZING 并上传交接文件"]

@@ -11,7 +11,6 @@ import com.hk.algorithm.domain.model.AlgorithmFileContext;
 import com.hk.algorithm.domain.model.AlgorithmMessage;
 import com.hk.algorithm.domain.model.AlgorithmMessageContext;
 import com.hk.algorithm.domain.model.AlgorithmStatusFile;
-import com.hk.algorithm.mapper.AlgorithmExecutionLogMapper;
 import com.hk.algorithm.support.AlgorithmExecutionSlotSupport;
 import com.hk.algorithm.support.AlgorithmProcessRegistry;
 import com.hk.algorithm.support.AlgorithmWorkerIdentity;
@@ -37,11 +36,6 @@ import java.util.concurrent.atomic.AtomicReference;
 public final class AlgorithmExecutionCoordinator {
 
     /**
-     * 算法执行日志数据访问接口。
-     */
-    private final AlgorithmExecutionLogMapper executionMapper;
-
-    /**
      * 算法执行配置。
      */
     private final AlgorithmExecutionProperties properties;
@@ -62,9 +56,9 @@ public final class AlgorithmExecutionCoordinator {
     private final ThreadPoolTaskExecutor launcherExecutor;
 
     /**
-     * 算法执行状态服务。
+     * 算法执行标准服务。
      */
-    private final AlgorithmExecutionStateService stateService;
+    private final IAlgorithmExecutionService executionService;
 
     /**
      * 当前节点算法进程注册表。
@@ -72,9 +66,9 @@ public final class AlgorithmExecutionCoordinator {
     private final AlgorithmProcessRegistry processRegistry;
 
     /**
-     * 算法进程公共运行器。
+     * 算法执行公共应用服务。
      */
-    private final AlgorithmProcessRunner processRunner;
+    private final AlgorithmExecutionApplicationService executionApplicationService;
 
     /**
      * Redis算法执行槽位工具。
@@ -89,36 +83,33 @@ public final class AlgorithmExecutionCoordinator {
     /**
      * 创建算法执行统一协调器。
      *
-     * @param executionMapper 算法执行日志数据访问接口
      * @param properties 算法执行配置
      * @param workerIdentity 当前执行节点标识提供器
      * @param componentRegistry 算法业务组件注册中心
      * @param launcherExecutor 算法进程启动线程池
-     * @param stateService 算法执行状态服务
+     * @param executionService 算法执行标准服务
      * @param processRegistry 当前节点算法进程注册表
-     * @param processRunner 算法进程公共运行器
+     * @param executionApplicationService 算法执行公共应用服务
      * @param slotSupport Redis算法执行槽位工具
      * @param transactionManager 平台事务管理器
      */
-    public AlgorithmExecutionCoordinator(AlgorithmExecutionLogMapper executionMapper,
-                                         AlgorithmExecutionProperties properties,
+    public AlgorithmExecutionCoordinator(AlgorithmExecutionProperties properties,
                                          AlgorithmWorkerIdentity workerIdentity,
                                          AlgorithmBusinessComponentRegistry componentRegistry,
                                          @Qualifier("algorithmLauncherExecutor")
                                          ThreadPoolTaskExecutor launcherExecutor,
-                                         AlgorithmExecutionStateService stateService,
+                                         IAlgorithmExecutionService executionService,
                                          AlgorithmProcessRegistry processRegistry,
-                                         AlgorithmProcessRunner processRunner,
+                                         AlgorithmExecutionApplicationService executionApplicationService,
                                          AlgorithmExecutionSlotSupport slotSupport,
                                          PlatformTransactionManager transactionManager) {
-        this.executionMapper = executionMapper;
         this.properties = properties;
         this.workerIdentity = workerIdentity;
         this.componentRegistry = componentRegistry;
         this.launcherExecutor = launcherExecutor;
-        this.stateService = stateService;
+        this.executionService = executionService;
         this.processRegistry = processRegistry;
-        this.processRunner = processRunner;
+        this.executionApplicationService = executionApplicationService;
         this.slotSupport = slotSupport;
         this.transactionTemplate = new TransactionTemplate(transactionManager);
     }
@@ -143,17 +134,17 @@ public final class AlgorithmExecutionCoordinator {
      * @return 是否成功发起终止
      */
     public boolean terminate(Long executionId) {
-        AlgorithmExecutionLog execution = stateService.getRequired(executionId);
+        AlgorithmExecutionLog execution = executionService.getRequired(executionId);
         AlgorithmExecutionStatus status = AlgorithmExecutionStatus.valueOf(execution.getExecutionStatus());
-        if (stateService.isTerminal(status) || status == AlgorithmExecutionStatus.RESULT_PENDING
+        if (executionService.isTerminal(status) || status == AlgorithmExecutionStatus.RESULT_PENDING
                 || status == AlgorithmExecutionStatus.RESULT_PROCESSING
                 || status == AlgorithmExecutionStatus.FINALIZING) {
             return false;
         }
-        if (!stateService.requestTermination(executionId)) {
+        if (!executionService.requestTermination(executionId)) {
             return false;
         }
-        AlgorithmExecutionLog updated = stateService.getRequired(executionId);
+        AlgorithmExecutionLog updated = executionService.getRequired(executionId);
         if (AlgorithmExecutionStatus.TERMINATING.name().equals(updated.getExecutionStatus())) {
             if (workerIdentity.getWorkerId().equals(updated.getWorkerId())) {
                 processRegistry.terminate(executionId);
@@ -199,7 +190,7 @@ public final class AlgorithmExecutionCoordinator {
      */
     public void completeExpired(Long executionId, String errorMessage) {
         boolean terminating = AlgorithmExecutionStatus.TERMINATING.name()
-                .equals(stateService.getRequired(executionId).getExecutionStatus());
+                .equals(executionService.getRequired(executionId).getExecutionStatus());
         completeExecution(executionId, null,
                 terminating ? AlgorithmResultCode.CANCELLED : AlgorithmResultCode.ABNORMAL_END,
                 terminating ? "用户请求终止算法运算" : errorMessage, true);
@@ -227,7 +218,7 @@ public final class AlgorithmExecutionCoordinator {
      * @return 已领取执行日志，无任务或无容量时返回空
      */
     private AlgorithmExecutionLog claimNext(AtomicReference<AlgorithmExecutionLog> acquired) {
-        AlgorithmExecutionLog execution = executionMapper.selectEligibleForUpdate();
+        AlgorithmExecutionLog execution = executionService.selectEligibleForUpdate();
         if (execution == null) {
             return null;
         }
@@ -238,8 +229,8 @@ public final class AlgorithmExecutionCoordinator {
         execution.setWorkerId(workerId);
         acquired.set(execution);
         LocalDateTime leaseExpireTime = LocalDateTime.now().plusSeconds(properties.getLeaseSeconds());
-        int claimed = executionMapper.claim(execution.getExecutionId(), workerId, leaseExpireTime);
-        if (claimed != 1) {
+        boolean claimed = executionService.claim(execution.getExecutionId(), workerId, leaseExpireTime);
+        if (!claimed) {
             release(execution);
             acquired.set(null);
             return null;
@@ -270,7 +261,7 @@ public final class AlgorithmExecutionCoordinator {
      */
     private void launch(AlgorithmExecutionLog execution) {
         try {
-            processRunner.start(execution, componentRegistry.getRequired(execution));
+            executionApplicationService.start(execution, componentRegistry.getRequired(execution));
         } catch (Exception exception) {
             completeAbnormal(execution.getExecutionId(), AlgorithmResultCode.ABNORMAL_END,
                     "算法进程启动失败: " + exception.getMessage());
@@ -292,16 +283,16 @@ public final class AlgorithmExecutionCoordinator {
                                    String message,
                                    boolean expired) {
         boolean terminating = AlgorithmExecutionStatus.TERMINATING.name()
-                .equals(stateService.getRequired(executionId).getExecutionStatus());
-        if (!(expired ? stateService.beginFinalizingExpired(executionId)
-                : stateService.beginFinalizing(executionId))) {
+                .equals(executionService.getRequired(executionId).getExecutionStatus());
+        if (!(expired ? executionService.beginFinalizingExpired(executionId)
+                : executionService.beginFinalizing(executionId))) {
             return;
         }
         if (terminating) {
             resultCode = AlgorithmResultCode.CANCELLED;
             message = "用户请求终止算法运算";
         }
-        AlgorithmExecutionLog execution = stateService.getRequired(executionId);
+        AlgorithmExecutionLog execution = executionService.getRequired(executionId);
         if (statusFile != null) {
             execution.setProgress(statusFile.getProgress());
         }
@@ -313,12 +304,12 @@ public final class AlgorithmExecutionCoordinator {
                             .scene(AlgorithmFileScene.HANDOFF)
                             .resultCode(resultCode.name())
                             .build());
-            if (!stateService.markResultPending(execution)) {
+            if (!executionService.markResultPending(execution)) {
                 throw new IllegalStateException("算法执行日志结果待处理状态更新失败: " + executionId);
             }
-            sendCompleted(stateService.getRequired(executionId), resultCode);
+            sendCompleted(executionService.getRequired(executionId), resultCode);
         } catch (Exception exception) {
-            stateService.completeFinalizingFailure(executionId,
+            executionService.completeFinalizingFailure(executionId,
                     trim("算法执行交接归档失败: " + exception.getMessage()));
             log.error("算法执行收口失败，executionId={}", executionId, exception);
         } finally {

@@ -6,9 +6,9 @@ import com.hk.common.core.utils.file.FileTypeUtils;
 import com.hk.common.core.utils.file.MimeTypeUtils;
 import com.hk.common.core.web.controller.BaseController;
 import com.hk.common.core.web.domain.AjaxResult;
-import com.hk.common.file.core.FileService;
 import com.hk.common.file.domain.FileInfo;
 import com.hk.common.file.enums.FileStorageEnum;
+import com.hk.common.file.utils.FileUploadUtils;
 import com.hk.common.log.annotation.Log;
 import com.hk.common.log.enums.BusinessType;
 import com.hk.common.security.service.TokenService;
@@ -40,9 +40,6 @@ public class SysProfileController extends BaseController {
 
     @Resource
     private TokenService tokenService;
-
-    @Resource
-    private FileService fileService;
 
     /**
      * 个人信息
@@ -126,7 +123,7 @@ public class SysProfileController extends BaseController {
             if (!StringUtils.equalsAnyIgnoreCase(extension, MimeTypeUtils.IMAGE_EXTENSION)) {
                 return error("文件格式不正确，请上传" + Arrays.toString(MimeTypeUtils.IMAGE_EXTENSION) + "格式");
             }
-            FileInfo fileInfo = fileService.upload(file, FileStorageEnum.AVATAR);
+            FileInfo fileInfo = FileUploadUtils.upload(file, FileStorageEnum.AVATAR);
             if (StringUtils.isNull(fileInfo)) {
                 return error("文件服务异常，请联系管理员");
             }
@@ -134,7 +131,7 @@ public class SysProfileController extends BaseController {
             if (userService.updateUserAvatar(loginUser.getUserid(), url)) {
                 String oldAvatarUrl = loginUser.getSysUser().getAvatar();
                 if (StringUtils.isNotEmpty(oldAvatarUrl)) {
-                    fileService.delete(oldAvatarUrl);
+                    FileUploadUtils.delete(oldAvatarUrl);
                 }
                 AjaxResult ajax = AjaxResult.success();
                 ajax.put("imgUrl", url);

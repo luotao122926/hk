@@ -16,7 +16,7 @@ import com.hk.algorithm.domain.model.AlgorithmMessage;
 import com.hk.algorithm.domain.model.AlgorithmMessageContext;
 import com.hk.algorithm.domain.model.AlgorithmParseResult;
 import com.hk.algorithm.service.AlgorithmExecutionCoordinator;
-import com.hk.algorithm.service.AlgorithmExecutionStateService;
+import com.hk.algorithm.service.IAlgorithmExecutionService;
 import com.hk.message.core.annotation.MessageListener;
 import com.hk.message.core.consumer.MessageConsumer;
 import com.hk.message.core.model.MessageConsumeContext;
@@ -55,9 +55,9 @@ public class AlgorithmUnifiedMessageConsumer implements MessageConsumer {
     private final Validator validator;
 
     /**
-     * 算法执行状态服务。
+     * 算法执行标准服务。
      */
-    private final AlgorithmExecutionStateService stateService;
+    private final IAlgorithmExecutionService executionService;
 
     /**
      * 算法业务组件注册中心。
@@ -74,18 +74,18 @@ public class AlgorithmUnifiedMessageConsumer implements MessageConsumer {
      *
      * @param objectMapper JSON反序列化器
      * @param validator 业务请求参数校验器
-     * @param stateService 算法执行状态服务
+     * @param executionService 算法执行标准服务
      * @param componentRegistry 算法业务组件注册中心
      * @param executionCoordinator 算法执行统一协调器
      */
     public AlgorithmUnifiedMessageConsumer(ObjectMapper objectMapper,
                                            Validator validator,
-                                           AlgorithmExecutionStateService stateService,
+                                           IAlgorithmExecutionService executionService,
                                            AlgorithmBusinessComponentRegistry componentRegistry,
                                            AlgorithmExecutionCoordinator executionCoordinator) {
         this.objectMapper = objectMapper;
         this.validator = validator;
-        this.stateService = stateService;
+        this.executionService = executionService;
         this.componentRegistry = componentRegistry;
         this.executionCoordinator = executionCoordinator;
     }
@@ -109,11 +109,11 @@ public class AlgorithmUnifiedMessageConsumer implements MessageConsumer {
             log.warn("忽略消息标识协议不匹配的算法消息，messageId={}", envelope.getMessageId());
             return;
         }
-        AlgorithmExecutionLog execution = stateService.getRequired(message.getExecutionId());
+        AlgorithmExecutionLog execution = executionService.getRequired(message.getExecutionId());
         if (!claim(message)) {
             return;
         }
-        execution = stateService.getRequired(message.getExecutionId());
+        execution = executionService.getRequired(message.getExecutionId());
         AlgorithmBusinessComponents components = componentRegistry.getRequired(execution);
         try {
             if (message.getScene() == AlgorithmMessageScene.SUBMITTED) {
@@ -147,7 +147,7 @@ public class AlgorithmUnifiedMessageConsumer implements MessageConsumer {
         try {
             prepareInput(components.dataHandler(), execution, message);
             components.fileHandler().upload(fileContext);
-            if (!stateService.queueAfterAssembly(execution.getExecutionId())) {
+            if (!executionService.queueAfterAssembly(execution.getExecutionId())) {
                 throw new IllegalStateException("算法输入组装状态已变化");
             }
         } finally {
@@ -212,7 +212,7 @@ public class AlgorithmUnifiedMessageConsumer implements MessageConsumer {
             log.warn("算法输出处理失败，executionId={}", execution.getExecutionId(), exception);
         }
         cleanup(components, handoff);
-        if (!stateService.completeResult(execution.getExecutionId(), finalStatus,
+        if (!executionService.completeResult(execution.getExecutionId(), finalStatus,
                 trim(parseResult.getMessage()), execution.getProgress())) {
             throw new IllegalStateException("算法执行最终状态更新失败: " + execution.getExecutionId());
         }
@@ -221,7 +221,7 @@ public class AlgorithmUnifiedMessageConsumer implements MessageConsumer {
         notifyMessage.setScene(AlgorithmMessageScene.NOTIFY);
         notifyMessage.setResultCode(message.getResultCode());
         components.messageHandler().notifyResult(AlgorithmMessageContext.builder()
-                .execution(stateService.getRequired(execution.getExecutionId()))
+                .execution(executionService.getRequired(execution.getExecutionId()))
                 .message(notifyMessage)
                 .parseResult(parseResult)
                 .build());
@@ -251,10 +251,10 @@ public class AlgorithmUnifiedMessageConsumer implements MessageConsumer {
      */
     private boolean claim(AlgorithmMessage message) {
         if (message.getScene() == AlgorithmMessageScene.SUBMITTED) {
-            return stateService.beginAssembly(message.getExecutionId());
+            return executionService.beginAssembly(message.getExecutionId());
         }
         if (message.getScene() == AlgorithmMessageScene.COMPLETED) {
-            return stateService.beginResultProcessing(message.getExecutionId());
+            return executionService.beginResultProcessing(message.getExecutionId());
         }
         return false;
     }
@@ -290,10 +290,10 @@ public class AlgorithmUnifiedMessageConsumer implements MessageConsumer {
     private void recordFailure(AlgorithmMessage message, Exception exception) {
         String error = trim(exception.getMessage());
         if (message.getScene() == AlgorithmMessageScene.SUBMITTED) {
-            stateService.completeAssemblyFailure(message.getExecutionId(), error);
+            executionService.completeAssemblyFailure(message.getExecutionId(), error);
             return;
         }
-        stateService.completeResult(message.getExecutionId(), AlgorithmExecutionStatus.ABNORMAL, error, null);
+        executionService.completeResult(message.getExecutionId(), AlgorithmExecutionStatus.ABNORMAL, error, null);
     }
 
     /**

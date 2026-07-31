@@ -1,16 +1,15 @@
 package com.hk.algorithm.scheduler;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.hk.algorithm.component.AlgorithmBusinessComponentRegistry;
 import com.hk.algorithm.config.AlgorithmExecutionProperties;
 import com.hk.algorithm.domain.AlgorithmExecutionLog;
 import com.hk.algorithm.domain.enums.AlgorithmExecutionStatus;
 import com.hk.algorithm.domain.enums.AlgorithmResultCode;
 import com.hk.algorithm.domain.model.AlgorithmStatusFile;
-import com.hk.algorithm.mapper.AlgorithmExecutionLogMapper;
 import com.hk.algorithm.service.AlgorithmExecutionCoordinator;
-import com.hk.algorithm.service.AlgorithmExecutionStateService;
+import com.hk.algorithm.service.IAlgorithmExecutionService;
 import com.hk.algorithm.support.AlgorithmProcessRegistry;
-import com.hk.algorithm.support.AlgorithmExecutionPathResolver;
 import com.hk.algorithm.support.AlgorithmWorkerIdentity;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -26,7 +25,7 @@ import java.util.Objects;
  * 算法状态文件监控与过期租约回收任务。
  *
  * @author hk
- * @date 2026-07-28 16:33:34
+ * @date 2026-07-31 10:00:00
  */
 @Slf4j
 @Component
@@ -40,9 +39,9 @@ public class AlgorithmStatusMonitorScheduler {
      */
     private final AlgorithmExecutionProperties properties;
     /**
-     * 算法执行状态服务。
+     * 算法执行标准服务。
      */
-    private final AlgorithmExecutionStateService stateService;
+    private final IAlgorithmExecutionService executionService;
     /**
      * 算法执行统一协调器。
      */
@@ -56,42 +55,35 @@ public class AlgorithmStatusMonitorScheduler {
      */
     private final AlgorithmWorkerIdentity workerIdentity;
     /**
-     * 算法执行日志数据访问接口。
+     * 算法业务组件注册中心。
      */
-    private final AlgorithmExecutionLogMapper executionMapper;
-    /**
-     * 算法执行工作文件路径解析器。
-     */
-    private final AlgorithmExecutionPathResolver pathResolver;
+    private final AlgorithmBusinessComponentRegistry componentRegistry;
 
     /**
      * 创建算法状态文件监控任务。
      *
      * @param objectMapper JSON 反序列化器
      * @param properties 算法执行配置
-     * @param stateService 算法执行状态服务
+     * @param executionService 算法执行标准服务
      * @param executionCoordinator 算法执行统一协调器
      * @param processRegistry 当前节点算法进程注册表
      * @param workerIdentity 当前执行节点标识提供器
-     * @param executionMapper 算法执行日志数据访问接口
-     * @param pathResolver 算法执行工作文件路径解析器
+     * @param componentRegistry 算法业务组件注册中心
      */
     public AlgorithmStatusMonitorScheduler(ObjectMapper objectMapper,
                                            AlgorithmExecutionProperties properties,
-                                           AlgorithmExecutionStateService stateService,
+                                           IAlgorithmExecutionService executionService,
                                            AlgorithmExecutionCoordinator executionCoordinator,
                                            AlgorithmProcessRegistry processRegistry,
                                            AlgorithmWorkerIdentity workerIdentity,
-                                           AlgorithmExecutionLogMapper executionMapper,
-                                           AlgorithmExecutionPathResolver pathResolver) {
+                                           AlgorithmBusinessComponentRegistry componentRegistry) {
         this.objectMapper = objectMapper;
         this.properties = properties;
-        this.stateService = stateService;
+        this.executionService = executionService;
         this.executionCoordinator = executionCoordinator;
         this.processRegistry = processRegistry;
         this.workerIdentity = workerIdentity;
-        this.executionMapper = executionMapper;
-        this.pathResolver = pathResolver;
+        this.componentRegistry = componentRegistry;
     }
 
     /**
@@ -99,7 +91,7 @@ public class AlgorithmStatusMonitorScheduler {
      */
     @Scheduled(fixedDelayString = "${hk.algorithm.monitor-interval-millis:3000}")
     public void monitorStatusFiles() {
-        List<AlgorithmExecutionLog> executions = stateService.selectMonitored(workerIdentity.getWorkerId());
+        List<AlgorithmExecutionLog> executions = executionService.selectMonitored(workerIdentity.getWorkerId());
         for (AlgorithmExecutionLog execution : executions) {
             try {
                 monitor(execution);
@@ -126,17 +118,18 @@ public class AlgorithmStatusMonitorScheduler {
         String algorithmCode = properties.getRequiredBusinessPolicy(execution.getBusinessType()).getAlgorithmCode();
         AlgorithmExecutionProperties.Definition definition =
                 properties.getRequiredDefinition(algorithmCode);
-        Path statusPath = pathResolver.resolveStatusPath(execution.getExecutionId());
+        Path statusPath = componentRegistry.getRequired(execution)
+                .fileHandler().resolveStatusPath(execution);
         if (Files.isRegularFile(statusPath)) {
             AlgorithmStatusFile statusFile;
             try {
                 statusFile = objectMapper.readValue(statusPath.toFile(), AlgorithmStatusFile.class);
             } catch (Exception exception) {
-                stateService.heartbeat(execution.getExecutionId(), execution.getWorkerId());
+                executionService.heartbeat(execution.getExecutionId(), execution.getWorkerId());
                 return;
             }
             validateStatus(execution, statusFile);
-            stateService.observeStatus(
+            executionService.observeStatus(
                     execution.getExecutionId(), execution.getWorkerId(), statusFile.getProgress());
             if (definition.getTerminalStatusCodes().contains(statusFile.getStatusCode())) {
                 executionCoordinator.completeFromStatus(execution.getExecutionId(), statusFile,
@@ -144,7 +137,7 @@ public class AlgorithmStatusMonitorScheduler {
                 return;
             }
         }
-        stateService.heartbeat(execution.getExecutionId(), execution.getWorkerId());
+        executionService.heartbeat(execution.getExecutionId(), execution.getWorkerId());
         if (isTimedOut(execution)) {
             processRegistry.terminate(execution.getExecutionId());
             executionCoordinator.completeAbnormal(execution.getExecutionId(),
@@ -211,7 +204,7 @@ public class AlgorithmStatusMonitorScheduler {
      * 扫描节点故障后遗留的过期租约并进行异常收口。
      */
     private void recoverExpiredExecutions() {
-        List<AlgorithmExecutionLog> expired = executionMapper.selectExpiredExecutions(properties.getPollingBatchSize());
+        List<AlgorithmExecutionLog> expired = executionService.selectExpired(properties.getPollingBatchSize());
         for (AlgorithmExecutionLog execution : expired) {
             executionCoordinator.completeExpired(execution.getExecutionId(),
                     "执行节点租约已过期，任务按异常结束收口");

@@ -5,6 +5,7 @@ import com.hk.common.core.utils.StringUtils;
 import com.hk.common.file.client.FileStorageClient;
 import com.hk.common.file.config.FileProperties;
 import com.hk.common.file.enums.FileStorageType;
+import com.hk.common.file.log.FileOperationLogService;
 import com.hk.common.file.utils.FileUploadUtils;
 import org.springframework.stereotype.Component;
 
@@ -17,7 +18,7 @@ import java.util.Map;
  * 文件存储上下文缓存。
  *
  * @author hk
- * @date 2026-07-29 10:05:00
+ * @date 2026-07-31 10:15:00
  */
 @Component
 public class FileStorageContext {
@@ -36,8 +37,11 @@ public class FileStorageContext {
      *
      * @param storageClients 文件存储客户端列表
      * @param properties 公共文件组件配置属性
+     * @param logService 文件操作日志服务
      */
-    public FileStorageContext(List<FileStorageClient> storageClients, FileProperties properties) {
+    public FileStorageContext(List<FileStorageClient> storageClients,
+                              FileProperties properties,
+                              FileOperationLogService logService) {
         this.properties = properties;
         for (FileStorageClient storageClient : storageClients) {
             FileStorageType storageType = storageClient.getStorageType();
@@ -48,7 +52,7 @@ public class FileStorageContext {
                 throw new ServiceException("文件存储客户端重复注册: " + storageType.getCode());
             }
         }
-        FileUploadUtils.setStorageContext(this);
+        FileUploadUtils.initialize(this, properties, logService);
     }
 
     /**
