@@ -67,6 +67,7 @@ function normalizeRoutePath(path: string) {
 
 export function createLoginRedirect(app: LoginRedirectApp, routePath: string) {
     const path = normalizeRoutePath(routePath)
+    if (path === '/') return ''
     return path ? JSON.stringify({app, path} satisfies LoginRedirectDescriptor) : ''
 }
 

@@ -16,6 +16,12 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+/**
+ * 页面管理控制器。
+ *
+ * @author hk
+ * @date 2026-08-03 13:20:00
+ */
 @RestController
 @RequestMapping("/page")
 public class SysPageController extends BaseController {
@@ -27,8 +33,17 @@ public class SysPageController extends BaseController {
     @Resource
     private com.hk.system.convert.SysPageConvert pageConvert;
 
+    /**
+     * 分页查询页面列表。
+     *
+     * @param query 页面查询条件
+     * @param systemId 系统标识
+     * @return 页面分页数据
+     */
     @GetMapping("/list")
-    public TableDataInfo list(@ModelAttribute("query") SysPage query) {
+    public TableDataInfo list(@ModelAttribute("query") SysPage query,
+                              @RequestParam(value = "systemId", required = false) Long systemId) {
+        query.getParams().put("systemId", systemId);
         startPage();
         List<SysPage> list = pageService.selectPageList(query);
         return getDataTable(list, pageConvert.toVoList(list));
@@ -45,9 +60,18 @@ public class SysPageController extends BaseController {
         return success(pageConvert.toVo(pageService.selectPageById(pageId, systemId)));
     }
 
+    /**
+     * 导出符合查询条件的页面数据。
+     *
+     * @param response HTTP 响应
+     * @param query 页面查询条件
+     * @param systemId 系统标识
+     */
     @Log(title = "页面管理", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
-    public void export(HttpServletResponse response, @ModelAttribute("query") SysPage query) {
+    public void export(HttpServletResponse response, @ModelAttribute("query") SysPage query,
+                       @RequestParam(value = "systemId", required = false) Long systemId) {
+        query.getParams().put("systemId", systemId);
         excelService.export(response, excelService.selectExportData(query));
     }
 

@@ -20,28 +20,8 @@ function normalizePermissionPath(path?: string) {
     return `/${path.replace(/^\/+/, '')}`
 }
 
-const removedSystemModuleNames = new Set(['系统监控', '系统工具'])
-const removedSystemModulePaths = new Set(['monitor', 'tool'])
-
-function isRemovedSystemModule(menu: PermissionMenu) {
-    const normalizedPath = (menu.path || '').replace(/^\/+/, '')
-    return removedSystemModuleNames.has(menu.name) || removedSystemModulePaths.has(normalizedPath)
-}
-
-export function filterPermissionResource(resource: PermissionResource | null | undefined): PermissionResource | null {
-    if (!resource) return null
-    return {
-        systems: (resource.systems || []).map((system) => ({
-            ...system,
-            menus: system.systemType === '0'
-                ? (system.menus || []).filter((menu) => !isRemovedSystemModule(menu))
-                : (system.menus || [])
-        }))
-    }
-}
-
 export function findPermissionPage(resource: PermissionResource | null | undefined, path: string, routeName?: string) {
-    for (const system of filterPermissionResource(resource)?.systems || []) {
+    for (const system of resource?.systems || []) {
         for (const menu of system.menus || []) {
             const page = (menu.pages || []).find((item) =>
                 (routeName && item.routeName === routeName)
@@ -55,7 +35,7 @@ export function findPermissionPage(resource: PermissionResource | null | undefin
 }
 
 export function firstPermissionPage(resource: PermissionResource | null | undefined) {
-    const system = filterPermissionResource(resource)?.systems?.[0]
+    const system = resource?.systems?.[0]
     const menu = system?.menus?.[0]
     const page = menu?.pages?.[0]
     return system && menu && page ? {system, menu, page} : null
@@ -79,11 +59,10 @@ export function usePermissionNavigation() {
     const route = useRoute()
     const router = useRouter()
     const resource = shallowRef<PermissionResource | null>(getCachedPermissionResource())
-    const filteredResource = computed(() => filterPermissionResource(resource.value))
-    const cachedManagementSystem = filteredResource.value?.systems?.find((item) => item.systemType === '0')
+    const cachedManagementSystem = resource.value?.systems?.find((item) => item.systemType === '0')
     const selectedSystemId = shallowRef(String(route.query.systemId || cachedManagementSystem?.systemId || ''))
 
-    const systems = computed(() => (filteredResource.value?.systems || []).filter((item) => item.systemType === '0'))
+    const systems = computed(() => (resource.value?.systems || []).filter((item) => item.systemType === '0'))
     const selectedSystem = computed(() => systems.value.find((item) => String(item.systemId) === selectedSystemId.value))
     const menus = computed(() => selectedSystem.value?.menus || [])
     const navigation = computed(() => menus.value.flatMap((menu) => (menu.pages || []).map((page) => ({

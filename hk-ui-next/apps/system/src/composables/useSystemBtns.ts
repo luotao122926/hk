@@ -15,10 +15,23 @@ export function useSystemBtns() {
     const pageOptions = ref<PageRow[]>([])
     const query = reactive({pageNum: 1, pageSize: 10, btnName: '', pageId: '' as string | number, status: ''})
     const hasRows = computed(() => rows.value.length > 0)
+    let optionsLoaded = false
+    let optionsRequest: Promise<void> | null = null
 
     async function loadOptions() {
-        const response = await listPageOptions()
-        pageOptions.value = response.data || []
+        if (optionsLoaded) return
+        if (optionsRequest) return optionsRequest
+
+        optionsRequest = (async () => {
+            const response = await listPageOptions()
+            pageOptions.value = response.data || []
+            optionsLoaded = true
+        })()
+        try {
+            await optionsRequest
+        } finally {
+            optionsRequest = null
+        }
     }
 
     async function fetchBtns() {
@@ -43,8 +56,10 @@ export function useSystemBtns() {
     }
 
     async function openEditForm(id: string | number) {
-        await loadOptions()
-        const response = await getBtn(id)
+        const [, response] = await Promise.all([
+            loadOptions(),
+            getBtn(id)
+        ])
         formTitle.value = '编辑按钮'
         formModel.value = {...emptyBtn(), ...response.data}
         formOpen.value = true

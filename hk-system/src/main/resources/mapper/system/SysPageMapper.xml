@@ -36,9 +36,9 @@
             <if test="query.status != null and query.status != ''">
                 and status=#{query.status}
             </if>
-            <if test="query.systemId != null">
+            <if test="query.params.systemId != null">
                 and exists (select 1 from sys_menu_page mp where mp.page_id=sys_page.page_id and
-                mp.system_id=#{query.systemId})
+                mp.system_id=#{query.params.systemId})
             </if>
         </where>
         order by parent_id,order_num,page_id

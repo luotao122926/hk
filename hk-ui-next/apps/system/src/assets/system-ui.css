@@ -24,7 +24,8 @@
 .system-main button:focus-visible,
 .system-main a[class*="-btn"]:focus-visible,
 .system-main input:focus-visible,
-.system-main select:focus-visible {
+.system-main select:focus-visible,
+.system-main textarea:focus-visible {
     outline: 2px solid #2563eb;
     outline-offset: 2px;
 }
@@ -87,7 +88,7 @@
     color: #0f172a;
 }
 
-.system-content .hk-shell > section:last-child > :first-child:has(.system-pagination) {
+.system-content .hk-shell > section:last-child > :first-child:has(.system-pagination):not(.roles-workspace) {
     min-height: 100%;
     display: flex !important;
     flex-direction: column;
@@ -215,7 +216,7 @@
 }
 
 .system-main :is(.dialog-panel, .dialog-card, .resource-dialog, .module-dialog-panel, .catalog-dialog) > :is(.dialog-grid, .role-list, .detail-grid, .resource-form-grid, .module-dialog-grid, .catalog-grid, .table-wrap) {
-    padding-right: 4px;
+    padding: 4px;
 }
 
 @media (max-width: 760px) {

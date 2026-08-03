@@ -2,6 +2,7 @@
 import {computed, reactive, ref, watch} from 'vue'
 import type {RoleRow, TreeNode} from '@hk/core'
 import SystemRoleResourceTree from './SystemRoleResourceTree.vue'
+import {buildRoleResourceSelection, toggleRoleResourceKeys} from '../utils/roleResourceSelection'
 
 const props = defineProps<{
   open: boolean
@@ -32,6 +33,7 @@ const form = reactive<RoleRow>({
   resourceKeys: []
 })
 const selectedKeys = ref<string[]>([])
+const isEdit = computed(() => form.roleId !== undefined && form.roleId !== null && form.roleId !== '')
 
 watch(
     () => props.modelValue,
@@ -47,82 +49,8 @@ watch(
     {immediate: true, deep: true}
 )
 
-const resourceIndex = computed(() => {
-  const nodes = new Map<string, TreeNode>()
-  const parents = new Map<string, string>()
-
-  function walk(items: TreeNode[], parentKey?: string) {
-    items.forEach((node) => {
-      const key = String(node.id)
-      nodes.set(key, node)
-      if (parentKey) parents.set(key, parentKey)
-      walk(node.children || [], key)
-    })
-  }
-
-  walk(props.resourceOptions)
-  return {nodes, parents}
-})
-
-function collectDescendantKeys(node: TreeNode, keys: Set<string>) {
-  keys.add(String(node.id))
-  node.children?.forEach((child) => collectDescendantKeys(child, keys))
-}
-
 function handleResourceToggle(node: TreeNode, checked: boolean) {
-  const next = new Set(selectedKeys.value)
-  const affected = new Set<string>()
-  collectDescendantKeys(node, affected)
-  if (checked) {
-    affected.forEach((key) => next.add(key))
-    let parentKey = resourceIndex.value.parents.get(String(node.id))
-    while (parentKey) {
-      next.add(parentKey)
-      parentKey = resourceIndex.value.parents.get(parentKey)
-    }
-  } else {
-    affected.forEach((key) => next.delete(key))
-    let parentKey = resourceIndex.value.parents.get(String(node.id))
-    while (parentKey) {
-      const parent = resourceIndex.value.nodes.get(parentKey)
-      const hasSelectedChild = parent?.children?.some((child) => next.has(String(child.id))) ?? false
-      if (hasSelectedChild) break
-      next.delete(parentKey)
-      parentKey = resourceIndex.value.parents.get(parentKey)
-    }
-  }
-  selectedKeys.value = [...next]
-}
-
-function idsForSegment(prefix: string) {
-  const ids = new Set<number>()
-  selectedKeys.value.forEach((key) => {
-    const match = key.match(new RegExp(`(?:^|/)${prefix}:(\\d+)(?:/|$)`))
-    if (match) ids.add(Number(match[1]))
-  })
-  return [...ids]
-}
-
-function buildResourceGrants() {
-  const selected = new Set(selectedKeys.value)
-  return selectedKeys.value.flatMap((key) => {
-    const menuMatch = key.match(/^system:(\d+)\/menu:(\d+)$/)
-    if (!menuMatch) return []
-    const [, systemId, menuId] = menuMatch.map(Number)
-    const pagePrefix = `${key}/page:`
-    const pages = [...selected].flatMap((item) => {
-      const pageMatch = item.match(new RegExp(`^${pagePrefix}(\\d+)$`))
-      if (!pageMatch) return []
-      const pageId = Number(pageMatch[1])
-      const prefix = `${item}/`
-      const resourceIds = (type: 'btn' | 'column') => [...selected]
-          .filter((resource) => resource.startsWith(`${prefix}${type}:`))
-          .map((resource) => Number(resource.slice(`${prefix}${type}:`.length)))
-          .filter(Number.isFinite)
-      return [{systemId, menuId, pageId, btnIds: resourceIds('btn'), columnIds: resourceIds('column')}]
-    })
-    return pages.length ? pages : [{systemId, menuId, btnIds: [], columnIds: []}]
-  })
+  selectedKeys.value = toggleRoleResourceKeys(props.resourceOptions, selectedKeys.value, node, checked)
 }
 
 function handleSubmit() {
@@ -131,13 +59,7 @@ function handleSubmit() {
     roleName: form.roleName.trim(),
     roleKey: form.roleKey.trim(),
     remark: form.remark?.trim(),
-    systemIds: idsForSegment('system'),
-    menuIds: idsForSegment('menu'),
-    pageIds: idsForSegment('page'),
-    btnIds: idsForSegment('btn'),
-    columnIds: idsForSegment('column'),
-    resourceGrants: buildResourceGrants(),
-    resourceKeys: [...selectedKeys.value]
+    ...buildRoleResourceSelection(selectedKeys.value)
   })
 }
 </script>
@@ -177,8 +99,8 @@ function handleSubmit() {
           </select>
         </label>
 
-        <label class="dialog-field dialog-field--full">
-          <span>系统权限</span>
+        <label v-if="!isEdit" class="dialog-field dialog-field--full">
+          <span>系统菜单权限</span>
           <div class="dialog-resource-tree">
             <SystemRoleResourceTree
                 :nodes="resourceOptions"

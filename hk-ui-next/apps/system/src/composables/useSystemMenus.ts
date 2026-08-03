@@ -102,12 +102,25 @@ export function useSystemMenus() {
         return allViewRows.value.slice(start, start + query.pageSize)
     })
     const hasRows = computed(() => total.value > 0)
+    let optionsLoaded = false
+    let optionsRequest: Promise<void> | null = null
 
     async function loadOptions() {
-        const response = await listSystemOptions()
-        systems.value = response.data || []
-        if (!query.systemId && systems.value.length) {
-            query.systemId = systems.value[0]?.systemId || ''
+        if (optionsLoaded) return
+        if (optionsRequest) return optionsRequest
+
+        optionsRequest = (async () => {
+            const response = await listSystemOptions()
+            systems.value = response.data || []
+            if (!query.systemId && systems.value.length) {
+                query.systemId = systems.value[0]?.systemId || ''
+            }
+            optionsLoaded = true
+        })()
+        try {
+            await optionsRequest
+        } finally {
+            optionsRequest = null
         }
     }
 

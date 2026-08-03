@@ -3,6 +3,7 @@ package com.hk.common.security.handler;
 import com.hk.common.core.constant.HttpStatus;
 import com.hk.common.core.exception.DemoModeException;
 import com.hk.common.core.exception.ServiceException;
+import com.hk.common.core.exception.auth.NotLoginException;
 import com.hk.common.core.exception.auth.NotPermissionException;
 import com.hk.common.core.exception.auth.NotRoleException;
 import com.hk.common.core.text.Convert;
@@ -17,6 +18,7 @@ import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingPathVariableException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
@@ -29,6 +31,21 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
+
+    /**
+     * 处理登录状态无效异常。
+     *
+     * @param e 登录状态无效异常
+     * @param request 当前请求
+     * @return 未认证响应
+     */
+    @ResponseStatus(org.springframework.http.HttpStatus.UNAUTHORIZED)
+    @ExceptionHandler(NotLoginException.class)
+    public AjaxResult handleNotLoginException(NotLoginException e, HttpServletRequest request) {
+        String requestURI = request.getRequestURI();
+        log.warn("请求地址'{}',登录状态校验失败'{}'", requestURI, e.getMessage());
+        return AjaxResult.error(HttpStatus.UNAUTHORIZED, e.getMessage());
+    }
 
     /**
      * 权限码异常

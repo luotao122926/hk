@@ -64,9 +64,11 @@ onMounted(() => load())
 
 <style scoped>
 .permission-sidebar {
+  flex: 0 0 278px;
   width: 278px;
-  min-height: 100vh;
-  max-height: 100vh;
+  height: 100%;
+  min-height: 0;
+  max-height: none;
   padding: 18px 16px 22px;
   display: flex;
   flex-direction: column;
@@ -80,11 +82,12 @@ onMounted(() => load())
 
 .permission-sidebar__system-name {
   margin: 0 0 2px;
-  padding: 0 10px 14px;
+  padding: 4px 10px 16px;
   border-bottom: 1px solid rgba(226, 232, 240, 0.1);
-  color: rgba(219, 234, 254, 0.7);
-  font-size: 12px;
-  font-weight: 700;
+  color: #f8fafc;
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.35;
 }
 
 .permission-sidebar__nav {
@@ -237,7 +240,9 @@ onMounted(() => load())
 
 @media (max-width: 960px) {
   .permission-sidebar {
+    flex-basis: auto;
     width: 100%;
+    height: auto;
     min-height: auto;
     max-height: none;
   }

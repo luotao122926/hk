@@ -31,8 +31,10 @@ async function remove(id: string | number, name: string) {
 }
 
 onMounted(async () => {
-  await state.loadOptions()
-  await state.fetchBtns()
+  await Promise.all([
+    state.loadOptions(),
+    state.fetchBtns()
+  ])
 })
 </script>
 

@@ -41,15 +41,44 @@ export function useSystemPages() {
     const pageOptions = ref<PageRow[]>([])
     const query = reactive({pageNum: 1, pageSize: 10, pageName: '', status: '', systemId: '' as string | number})
     const hasRows = computed(() => rows.value.length > 0)
+    let systemOptionsLoaded = false
+    let systemOptionsRequest: Promise<void> | null = null
+    let pageOptionsLoaded = false
+    let pageOptionsRequest: Promise<void> | null = null
 
-    async function loadOptions() {
-        const systemRes = await listSystemOptions()
-        systems.value = systemRes.data || []
-        if (!query.systemId && systems.value.length) {
-            query.systemId = systems.value[0]?.systemId || ''
+    async function loadSystemOptions() {
+        if (systemOptionsLoaded) return
+        if (systemOptionsRequest) return systemOptionsRequest
+
+        systemOptionsRequest = (async () => {
+            const response = await listSystemOptions()
+            systems.value = response.data || []
+            if (!query.systemId && systems.value.length) {
+                query.systemId = systems.value[0]?.systemId || ''
+            }
+            systemOptionsLoaded = true
+        })()
+        try {
+            await systemOptionsRequest
+        } finally {
+            systemOptionsRequest = null
         }
-        const pageRes = await listPageOptions()
-        pageOptions.value = pageRes.data || []
+    }
+
+    async function loadPageOptions() {
+        if (pageOptionsLoaded) return
+        if (pageOptionsRequest) return pageOptionsRequest
+
+        pageOptionsRequest = (async () => {
+            const response = await listPageOptions()
+            pageOptions.value = response.data || []
+            pageOptionsLoaded = true
+        })()
+        try {
+            await pageOptionsRequest
+        } finally {
+            pageOptionsRequest = null
+        }
     }
 
     async function fetchPages() {
@@ -67,15 +96,17 @@ export function useSystemPages() {
     }
 
     async function openCreateForm() {
-        await loadOptions()
+        await loadPageOptions()
         formTitle.value = '新增页面'
         formModel.value = emptyPage()
         formOpen.value = true
     }
 
     async function openEditForm(pageId: string | number) {
-        await loadOptions()
-        const res = await getPage(pageId)
+        const [, res] = await Promise.all([
+            loadPageOptions(),
+            getPage(pageId)
+        ])
         formTitle.value = '编辑页面'
         formModel.value = {...emptyPage(), ...res.data}
         formOpen.value = true
@@ -90,6 +121,7 @@ export function useSystemPages() {
                 path: payload.path.trim()
             }
             data.pageId ? await updatePage(data) : await createPage(data)
+            pageOptionsLoaded = false
             formOpen.value = false
             await fetchPages()
         } finally {
@@ -99,6 +131,7 @@ export function useSystemPages() {
 
     async function removePage(pageId: string | number) {
         await deletePage(pageId)
+        pageOptionsLoaded = false
         await fetchPages()
     }
 
@@ -121,7 +154,7 @@ export function useSystemPages() {
         formModel,
         systems,
         pageOptions,
-        loadOptions,
+        loadSystemOptions,
         fetchPages,
         openCreateForm,
         openEditForm,

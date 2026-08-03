@@ -55,20 +55,26 @@ async function handleLogout() {
 
 <style scoped>
 .system-layout {
-  min-height: 100vh;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
   display: flex;
+  overflow: hidden;
   background: radial-gradient(circle at 86% 8%, rgba(34, 197, 94, 0.15), transparent 30%),
   linear-gradient(180deg, #f8fbff 0%, #eef4f7 100%);
 }
 
 .system-main {
   flex: 1;
+  min-height: 0;
   min-width: 0;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
 }
 
 .system-header {
+  flex: 0 0 auto;
   min-height: 92px;
   padding: 22px 30px;
   display: flex;
@@ -173,9 +179,23 @@ async function handleLogout() {
 }
 
 @media (max-width: 960px) {
+  .system-layout {
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+  }
+
   .system-layout,
   .system-header {
     flex-direction: column;
+  }
+
+  .system-main {
+    overflow: visible;
+  }
+
+  .system-content {
+    overflow: visible;
   }
 
   .system-header {

@@ -38,10 +38,23 @@ export function useSystemColumns() {
         status: ''
     })
     const hasRows = computed(() => rows.value.length > 0)
+    let optionsLoaded = false
+    let optionsRequest: Promise<void> | null = null
 
     async function loadOptions() {
-        const response = await listPageOptions()
-        pageOptions.value = response.data || []
+        if (optionsLoaded) return
+        if (optionsRequest) return optionsRequest
+
+        optionsRequest = (async () => {
+            const response = await listPageOptions()
+            pageOptions.value = response.data || []
+            optionsLoaded = true
+        })()
+        try {
+            await optionsRequest
+        } finally {
+            optionsRequest = null
+        }
     }
 
     async function fetchColumns() {
@@ -66,8 +79,10 @@ export function useSystemColumns() {
     }
 
     async function openEditForm(id: string | number) {
-        await loadOptions()
-        const response = await getColumn(id)
+        const [, response] = await Promise.all([
+            loadOptions(),
+            getColumn(id)
+        ])
         formTitle.value = '编辑列'
         formModel.value = {...emptyColumn(), ...response.data}
         formOpen.value = true

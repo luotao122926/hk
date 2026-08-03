@@ -21,6 +21,7 @@ import com.hk.system.api.domain.SysUser;
 import com.hk.system.api.domain.dto.SysRoleDTO;
 import com.hk.system.api.domain.dto.SysUserDTO;
 import com.hk.system.api.model.LoginUser;
+import com.hk.system.api.model.PermissionResource;
 import com.hk.system.convert.SysPostConvert;
 import com.hk.system.service.*;
 import com.hk.system.service.excel.SysUserExcelService;
@@ -169,13 +170,18 @@ public class SysUserController extends BaseController {
     public AjaxResult getInfo() {
         LoginUser loginUser = SecurityUtils.getLoginUser();
         com.hk.system.api.domain.vo.SysUserVO user = loginUser.getSysUser();
+        SysUser databaseUser = userService.getById(loginUser.getUserid());
+        if (StringUtils.isNull(databaseUser)) {
+            return AjaxResult.error("当前登录用户不存在，请重新登录");
+        }
+        PermissionResource permissionResource = permissionResourceService.getResource(databaseUser);
         // 角色集合
         Set<String> roles = loginUser.getRoles();
         // 权限集合
         AjaxResult ajax = AjaxResult.success();
         ajax.put("user", user);
         ajax.put("roles", roles);
-        ajax.put("permissionResource", loginUser.getPermissionResource());
+        ajax.put("permissionResource", permissionResource);
         ajax.put("pwdChrtype", getSysAccountChrtype());
         ajax.put("isDefaultModifyPwd", initPasswordIsModify(user.getPwdUpdateDate()));
         ajax.put("isPasswordExpired", passwordIsExpiration(user.getPwdUpdateDate()));

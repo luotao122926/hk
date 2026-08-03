@@ -137,4 +137,13 @@ function handleChildToggle(node: TreeNode, checked: boolean) {
   accent-color: #2563eb;
   cursor: pointer;
 }
+
+.resource-tree__check:has(input:disabled),
+.resource-tree__check input:disabled {
+  cursor: not-allowed;
+}
+
+.resource-tree__check:has(input:disabled) {
+  color: #94a3b8;
+}
 </style>

@@ -8,7 +8,7 @@ import {
     type PermissionResource
 } from '@hk/core'
 import SystemLayout from '../components/SystemLayout.vue'
-import {filterPermissionResource, findPermissionPage, permissionPageLocation} from '../composables/usePermissionNavigation'
+import {findPermissionPage, permissionPageLocation} from '../composables/usePermissionNavigation'
 
 const router = createRouter({
     history: createWebHistory(import.meta.env.BASE_URL),
@@ -139,6 +139,13 @@ const router = createRouter({
                     name: 'messages',
                     component: () => import('../pages/SystemMessagesPage.vue'),
                     meta: {title: '消息管理', description: '查询消息发送记录、重试状态与失败原因。'}
+                },
+                {
+                    path: 'jobs',
+                    alias: '/job',
+                    name: 'jobs',
+                    component: () => import('../pages/SystemJobsPage.vue'),
+                    meta: {title: '定时任务', description: '维护任务调度计划、运行状态与执行日志。'}
                 }
             ]
         },
@@ -154,7 +161,7 @@ function resolvePlatformHome() {
 let sessionInfoPromise: ReturnType<typeof getInfo> | null = null
 
 function loadSessionInfo() {
-    sessionInfoPromise ||= getInfo({redirectOnUnauthorized: false})
+    sessionInfoPromise ||= getInfo()
     return sessionInfoPromise
 }
 
@@ -166,7 +173,7 @@ function redirectTo(target: string) {
 }
 
 function firstRenderablePermissionPage(resource: PermissionResource | null) {
-    for (const system of filterPermissionResource(resource)?.systems || []) {
+    for (const system of resource?.systems || []) {
         for (const menu of system.menus || []) {
             for (const page of menu.pages || []) {
                 const item = {system, menu, page}

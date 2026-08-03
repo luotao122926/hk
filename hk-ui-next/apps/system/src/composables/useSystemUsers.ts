@@ -68,6 +68,8 @@ export function useSystemUsers() {
     const roleOptions = ref<RoleOption[]>([])
 
     const hasRows = computed(() => rows.value.length > 0)
+    let deptOptionsLoaded = false
+    let deptOptionsRequest: Promise<void> | null = null
 
     async function fetchUsers() {
         loading.value = true
@@ -84,9 +86,19 @@ export function useSystemUsers() {
     }
 
     async function ensureDeptOptions() {
-        if (deptOptions.value.length) return
-        const response = await listDeptTree()
-        deptOptions.value = response.data || []
+        if (deptOptionsLoaded) return
+        if (deptOptionsRequest) return deptOptionsRequest
+
+        deptOptionsRequest = (async () => {
+            const response = await listDeptTree()
+            deptOptions.value = response.data || []
+            deptOptionsLoaded = true
+        })()
+        try {
+            await deptOptionsRequest
+        } finally {
+            deptOptionsRequest = null
+        }
     }
 
     async function toggleStatus(row: UserRow) {
@@ -98,8 +110,10 @@ export function useSystemUsers() {
     async function openCreateForm() {
         formTitle.value = '新增用户'
         formModel.value = createEmptyForm()
-        await ensureDeptOptions()
-        const response = await getUserForm()
+        const [, response] = await Promise.all([
+            ensureDeptOptions(),
+            getUserForm()
+        ])
         postOptions.value = response.posts || []
         roleOptions.value = response.roles || []
         formOpen.value = true
@@ -107,8 +121,10 @@ export function useSystemUsers() {
 
     async function openEditForm(userId: string | number) {
         formTitle.value = '编辑用户'
-        await ensureDeptOptions()
-        const response = await getUserForm(userId)
+        const [, response] = await Promise.all([
+            ensureDeptOptions(),
+            getUserForm(userId)
+        ])
         postOptions.value = response.posts || []
         roleOptions.value = response.roles || []
         formModel.value = {

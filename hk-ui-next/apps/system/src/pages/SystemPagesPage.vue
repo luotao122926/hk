@@ -13,7 +13,6 @@ const state = reactive(useSystemPages())
 
 async function search() {
   state.query.pageNum = 1
-  await state.loadOptions()
   await state.fetchPages()
 }
 
@@ -32,7 +31,7 @@ async function remove(id: string | number, name: string) {
 }
 
 onMounted(async () => {
-  await state.loadOptions()
+  await state.loadSystemOptions()
   await state.fetchPages()
 })
 </script>
