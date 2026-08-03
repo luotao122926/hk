@@ -3,11 +3,13 @@ package com.hk.common.redis.service;
 import jakarta.annotation.Resource;
 import org.springframework.data.redis.core.BoundSetOperations;
 import org.springframework.data.redis.core.HashOperations;
+import org.springframework.data.redis.core.RedisCallback;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.core.ValueOperations;
 import org.springframework.data.redis.core.script.RedisScript;
 import org.springframework.stereotype.Component;
 
+import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
 
@@ -20,8 +22,25 @@ import java.util.concurrent.TimeUnit;
 @Component
 public class RedisService {
 
-    @Resource
+    /**
+     * 项目统一序列化方式的 Redis 操作模板。
+     */
+    @Resource(name = "redisTemplate")
     public RedisTemplate redisTemplate;
+
+    /**
+     * 向 Redis 发布订阅频道发送原始 JSON 文本。
+     *
+     * @param channel Redis 发布订阅频道
+     * @param message 待发布的 JSON 文本
+     * @return 接收到消息的订阅者数量
+     */
+    public Long publish(final String channel, final String message) {
+        byte[] channelBytes = channel.getBytes(StandardCharsets.UTF_8);
+        byte[] messageBytes = message.getBytes(StandardCharsets.UTF_8);
+        return (Long) redisTemplate.execute((RedisCallback<Long>) connection ->
+                connection.publish(channelBytes, messageBytes));
+    }
 
     /**
      * 缓存基本的对象，Integer、String、实体类等

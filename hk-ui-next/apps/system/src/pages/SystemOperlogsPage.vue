@@ -203,7 +203,7 @@ onMounted(fetchOperlogs)
               <th>状态</th>
               <th>操作时间</th>
               <th>耗时</th>
-              <th>操作</th>
+              <th class="system-table-operation-column">操作</th>
             </tr>
             </thead>
             <tbody>

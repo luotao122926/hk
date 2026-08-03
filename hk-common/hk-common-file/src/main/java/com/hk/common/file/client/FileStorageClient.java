@@ -4,6 +4,7 @@ import com.hk.common.file.domain.FileDownloadRequest;
 import com.hk.common.file.domain.FileDownloadResult;
 import com.hk.common.file.domain.FileInfo;
 import com.hk.common.file.domain.FileUploadRequest;
+import com.hk.common.file.enums.FileStorageType;
 
 /**
  * 文件存储客户端公共接口。
@@ -11,7 +12,14 @@ import com.hk.common.file.domain.FileUploadRequest;
  * @author hk
  * @date 2026-07-29 10:05:00
  */
-public interface FileStorageClient extends FileStorageTyped {
+public interface FileStorageClient {
+
+    /**
+     * 获取当前文件存储客户端对应的存储类型。
+     *
+     * @return 文件存储类型
+     */
+    FileStorageType getStorageType();
 
     /**
      * 上传文件并返回文件存储结果。

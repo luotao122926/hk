@@ -33,7 +33,10 @@ Keep route pages as composition surfaces using `<script setup lang="ts">`.
 9. Do not add a workbench return button or a decorative account/brand box in the page header.
 
 The shared stylesheet right-aligns the direct toolbar action group while keeping filters and actions on the same flex
-row when space allows. On narrow screens, let the action group wrap as one right-aligned row.
+row when space allows. Page-level commands must remain anchored to the right edge of the toolbar at every viewport
+width and browser zoom level. Keep the action group as a non-overlapping flex item; when filters no longer fit, wrap
+filter fields first and let the complete action group occupy a right-aligned row. Never use absolute or fixed
+positioning for toolbar commands, because it can cover filters or detach commands from the page panel.
 
 ## Follow The Development Logic
 
@@ -78,6 +81,10 @@ row when space allows. On narrow screens, let the action group wrap as one right
 - Keep table wrappers at `width: 100%` with visible overflow; never add `overflow-x: auto` to a new system list page.
 - Use fixed table layout and allow ordinary data cells to wrap long values within their columns.
 - Reserve a stable width for the final operation column and keep its actions on one line with `flex-wrap: nowrap`.
+- Keep the operation column as the final table column, add `system-table-operation-column` to its `<th>`, and use the
+  shared styles to make its header and cells `position: sticky` at the right edge. It must stay visible while the table
+  or content viewport scrolls horizontally. Apply this only to operation columns, not to ordinary final data columns,
+  and give sticky header/body cells opaque backgrounds and an edge shadow so scrolled content cannot show through.
 - Give every result panel a stable viewport-relative minimum height and use `margin-top: auto` on pagination so data
   stays above the footer.
 - Keep pagination at the bottom of the result panel rather than immediately after the last row when the result set is
@@ -110,6 +117,9 @@ row when space allows. On narrow screens, let the action group wrap as one right
 - Let width follow the button text. Never assign a fixed width to a text command.
 - Keep `min-width: max-content`, horizontal padding, and `white-space: nowrap` through the shared stylesheet.
 - Keep page-level buttons in the toolbar action group and table commands in the final column.
+- Align every page-level button group to the right edge of its toolbar unless a requirement explicitly assigns a
+  different location. Do not change row-operation placement under this rule. Toolbar actions must not shift left or be
+  covered as viewport width, resolution, or zoom changes; filters wrap before the right-aligned action row.
 - Show only create, delete, update, and query commands directly.
 - Put every auxiliary command, including reset, refresh, import, export, navigation, permission assignment, cache
   actions, unlock, and batch utilities, inside `SystemMoreActions` under the `···` trigger.

@@ -56,7 +56,4 @@ public class RefererFilter implements Filter {
         resp.sendError(HttpServletResponse.SC_FORBIDDEN, "Access denied: Referer '" + referer + "' is not allowed");
     }
 
-    @Override
-    public void destroy() {
-    }
 }

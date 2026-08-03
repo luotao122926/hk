@@ -144,7 +144,7 @@ onMounted(fetchConfigs)
               <th>系统内置</th>
               <th>备注</th>
               <th>创建时间</th>
-              <th>操作</th>
+              <th class="system-table-operation-column">操作</th>
             </tr>
             </thead>
             <tbody>

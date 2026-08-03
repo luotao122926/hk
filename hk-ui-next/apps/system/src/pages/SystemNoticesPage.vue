@@ -171,7 +171,7 @@ onMounted(fetchNotices)
               <th>创建人</th>
               <th>创建时间</th>
               <th>内容摘要</th>
-              <th>操作</th>
+              <th class="system-table-operation-column">操作</th>
             </tr>
             </thead>
             <tbody>

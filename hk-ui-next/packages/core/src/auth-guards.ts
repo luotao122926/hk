@@ -39,7 +39,8 @@ export function isSystemAccount(profile: UserProfile | null = getUserProfile()) 
 }
 
 export function resolveAccountHome(profile: UserProfile | null = getUserProfile()) {
-    return isSystemAccount(profile) ? '/hk/system/workspace' : '/hk/'
+    const isSystem = isSystemAccount(profile)
+    return new URL(isSystem ? 'workspace' : '', getApplicationOrigin(isSystem ? 'system' : 'platform')).href
 }
 
 export type LoginRedirectApp = 'platform' | 'system'

@@ -5760,12 +5760,6 @@ INSERT INTO `sys_menu`
 VALUES (1, '系统管理', 0, 3, 'system', '', '', 1, 0, 'M', '0', '0', '', 'eos-icons:system-group', 103, 1,
         '2025-12-14 16:11:49', 1, '2026-01-01 19:06:19', '系统管理目录');
 INSERT INTO `sys_menu`
-VALUES (2, '系统监控', 0, 3, 'monitor', '', '', 1, 0, 'M', '0', '0', '', 'solar:monitor-camera-outline', 103, 1,
-        '2025-12-14 16:11:49', 1, '2025-12-14 17:56:44', '系统监控目录');
-INSERT INTO `sys_menu`
-VALUES (3, '系统工具', 0, 4, 'tool', NULL, '', 1, 0, 'M', '0', '0', '', 'ant-design:tool-outlined', 103, 1,
-        '2025-12-14 16:11:49', NULL, NULL, '系统工具目录');
-INSERT INTO `sys_menu`
 VALUES (6, '租户管理', 0, 8, 'tenant', '', '', 1, 0, 'M', '0', '0', '', 'ph:users-light', 103, 1, '2025-12-14 16:11:49',
         1, '2026-02-25 20:42:14', '租户管理目录');
 INSERT INTO `sys_menu`
@@ -5796,27 +5790,8 @@ INSERT INTO `sys_menu`
 VALUES (108, '日志管理', 1, 9, 'log', '', '', 1, 0, 'M', '0', '0', '', 'material-symbols:logo-dev-outline', 103, 1,
         '2025-12-14 16:11:49', NULL, NULL, '日志管理菜单');
 INSERT INTO `sys_menu`
-VALUES (109, '在线用户', 2, 1, 'online', 'monitor/online/index', '', 1, 0, 'C', '0', '0', 'monitor:online:list',
-        'material-symbols:generating-tokens-outline', 103, 1, '2025-12-14 16:11:49', NULL, NULL, '在线用户菜单');
-INSERT INTO `sys_menu`
-VALUES (113, '缓存监控', 2, 5, 'cache', 'monitor/cache/index', '', 1, 0, 'C', '0', '0', 'monitor:cache:list',
-        'devicon:redis-wordmark', 103, 1, '2025-12-14 16:11:49', NULL, NULL, '缓存监控菜单');
-INSERT INTO `sys_menu`
-VALUES (115, '代码生成', 3, 2, 'gen', 'tool/gen/index', '', 1, 0, 'C', '0', '0', 'tool:gen:list', 'tabler:code', 103, 1,
-        '2025-12-14 16:11:49', NULL, NULL, '代码生成菜单');
-INSERT INTO `sys_menu`
-VALUES (116, '修改生成配置', 3, 2, 'gen-edit/index/:tableId', 'tool/gen/editTable', '', 1, 1, 'C', '1', '0',
-        'tool:gen:edit', 'tabler:code', 103, 1, '2025-12-14 16:11:49', NULL, NULL, '/tool/gen');
-INSERT INTO `sys_menu`
-VALUES (117, 'Admin监控', 2, 5, 'Admin', 'monitor/admin/index', '', 1, 0, 'C', '1', '0', 'monitor:admin:list',
-        'devicon:spring-wordmark', 103, 1, '2025-12-14 16:11:49', 1, '2025-12-14 17:56:54', 'Admin监控菜单');
-INSERT INTO `sys_menu`
 VALUES (118, '文件管理', 1, 10, 'oss', 'system/oss/index', '', 1, 0, 'C', '0', '0', 'system:oss:list',
         'solar:folder-with-files-outline', 103, 1, '2025-12-14 16:11:49', NULL, NULL, '文件管理菜单');
-INSERT INTO `sys_menu`
-VALUES (120, '任务调度中心', 2, 6, 'snailjob', 'monitor/snailjob/index', '', 1, 0, 'C', '1', '0',
-        'monitor:snailjob:list', 'svg:snail-job', 103, 1, '2025-12-14 16:11:49', 1, '2025-12-14 17:56:59',
-        'SnailJob控制台菜单');
 INSERT INTO `sys_menu`
 VALUES (121, '租户管理', 6, 1, 'tenant', 'system/tenant/index', '', 1, 0, 'C', '0', '0', 'system:tenant:list',
         'ph:user-list', 103, 1, '2025-12-14 16:11:49', NULL, NULL, '租户管理菜单');
@@ -5983,35 +5958,8 @@ INSERT INTO `sys_menu`
 VALUES (1045, '日志导出', 501, 3, '#', '', '', 1, 0, 'F', '0', '0', 'monitor:logininfor:export', '#', 103, 1,
         '2025-12-14 16:11:49', NULL, NULL, '');
 INSERT INTO `sys_menu`
-VALUES (1046, '在线查询', 109, 1, '#', '', '', 1, 0, 'F', '0', '0', 'monitor:online:query', '#', 103, 1,
-        '2025-12-14 16:11:49', NULL, NULL, '');
-INSERT INTO `sys_menu`
-VALUES (1047, '批量强退', 109, 2, '#', '', '', 1, 0, 'F', '0', '0', 'monitor:online:batchLogout', '#', 103, 1,
-        '2025-12-14 16:11:49', NULL, NULL, '');
-INSERT INTO `sys_menu`
-VALUES (1048, '单条强退', 109, 3, '#', '', '', 1, 0, 'F', '0', '0', 'monitor:online:forceLogout', '#', 103, 1,
-        '2025-12-14 16:11:49', NULL, NULL, '');
-INSERT INTO `sys_menu`
 VALUES (1050, '账户解锁', 501, 4, '#', '', '', 1, 0, 'F', '0', '0', 'monitor:logininfor:unlock', '#', 103, 1,
         '2025-12-14 16:11:49', NULL, NULL, '');
-INSERT INTO `sys_menu`
-VALUES (1055, '生成查询', 115, 1, '#', '', '', 1, 0, 'F', '0', '0', 'tool:gen:query', '#', 103, 1,
-        '2025-12-14 16:11:49', NULL, NULL, '');
-INSERT INTO `sys_menu`
-VALUES (1056, '生成修改', 115, 2, '#', '', '', 1, 0, 'F', '0', '0', 'tool:gen:edit', '#', 103, 1, '2025-12-14 16:11:49',
-        NULL, NULL, '');
-INSERT INTO `sys_menu`
-VALUES (1057, '生成删除', 115, 3, '#', '', '', 1, 0, 'F', '0', '0', 'tool:gen:remove', '#', 103, 1,
-        '2025-12-14 16:11:49', NULL, NULL, '');
-INSERT INTO `sys_menu`
-VALUES (1058, '导入代码', 115, 2, '#', '', '', 1, 0, 'F', '0', '0', 'tool:gen:import', '#', 103, 1,
-        '2025-12-14 16:11:49', NULL, NULL, '');
-INSERT INTO `sys_menu`
-VALUES (1059, '预览代码', 115, 4, '#', '', '', 1, 0, 'F', '0', '0', 'tool:gen:preview', '#', 103, 1,
-        '2025-12-14 16:11:49', NULL, NULL, '');
-INSERT INTO `sys_menu`
-VALUES (1060, '生成代码', 115, 5, '#', '', '', 1, 0, 'F', '0', '0', 'tool:gen:code', '#', 103, 1, '2025-12-14 16:11:49',
-        NULL, NULL, '');
 INSERT INTO `sys_menu`
 VALUES (1061, '客户端管理查询', 123, 1, '#', '', '', 1, 0, 'F', '0', '0', 'system:client:query', '#', 103, 1,
         '2025-12-14 16:11:49', NULL, NULL, '');
@@ -6897,10 +6845,6 @@ VALUES (4, 1511);
 INSERT INTO `sys_role_menu`
 VALUES (2018858143199662082, 1);
 INSERT INTO `sys_role_menu`
-VALUES (2018858143199662082, 2);
-INSERT INTO `sys_role_menu`
-VALUES (2018858143199662082, 3);
-INSERT INTO `sys_role_menu`
 VALUES (2018858143199662082, 4);
 INSERT INTO `sys_role_menu`
 VALUES (2018858143199662082, 5);
@@ -6923,19 +6867,7 @@ VALUES (2018858143199662082, 107);
 INSERT INTO `sys_role_menu`
 VALUES (2018858143199662082, 108);
 INSERT INTO `sys_role_menu`
-VALUES (2018858143199662082, 109);
-INSERT INTO `sys_role_menu`
-VALUES (2018858143199662082, 113);
-INSERT INTO `sys_role_menu`
-VALUES (2018858143199662082, 115);
-INSERT INTO `sys_role_menu`
-VALUES (2018858143199662082, 116);
-INSERT INTO `sys_role_menu`
-VALUES (2018858143199662082, 117);
-INSERT INTO `sys_role_menu`
 VALUES (2018858143199662082, 118);
-INSERT INTO `sys_role_menu`
-VALUES (2018858143199662082, 120);
 INSERT INTO `sys_role_menu`
 VALUES (2018858143199662082, 123);
 INSERT INTO `sys_role_menu`
@@ -7041,25 +6973,7 @@ VALUES (2018858143199662082, 1044);
 INSERT INTO `sys_role_menu`
 VALUES (2018858143199662082, 1045);
 INSERT INTO `sys_role_menu`
-VALUES (2018858143199662082, 1046);
-INSERT INTO `sys_role_menu`
-VALUES (2018858143199662082, 1047);
-INSERT INTO `sys_role_menu`
-VALUES (2018858143199662082, 1048);
-INSERT INTO `sys_role_menu`
 VALUES (2018858143199662082, 1050);
-INSERT INTO `sys_role_menu`
-VALUES (2018858143199662082, 1055);
-INSERT INTO `sys_role_menu`
-VALUES (2018858143199662082, 1056);
-INSERT INTO `sys_role_menu`
-VALUES (2018858143199662082, 1057);
-INSERT INTO `sys_role_menu`
-VALUES (2018858143199662082, 1058);
-INSERT INTO `sys_role_menu`
-VALUES (2018858143199662082, 1059);
-INSERT INTO `sys_role_menu`
-VALUES (2018858143199662082, 1060);
 INSERT INTO `sys_role_menu`
 VALUES (2018858143199662082, 1061);
 INSERT INTO `sys_role_menu`
@@ -7215,7 +7129,7 @@ CREATE TABLE `sys_tenant_package`
 -- ----------------------------
 INSERT INTO `sys_tenant_package`
 VALUES (2018611998196109314, '测试套餐',
-        '1,100,101,102,103,104,105,106,107,108,109,115,118,123,2,3,500,501,1001,1002,1003,1004,1005,1006,1007,131,1008,1009,1010,1011,1012,130,1013,1014,1015,1016,1017,1018,1019,1020,1021,1022,1023,1024,1025,1026,1027,1028,1029,1030,132,1031,1032,1033,1034,1035,1036,1037,1038,1039,1040,1041,1042,1043,1044,1045,1050,1600,1601,1602,1603,1620,1621,1622,1623,133,1061,1062,1063,1064,1065,1046,1047,1048,113,117,120,1055,1056,1058,1057,1059,1060,116',
+        '1,100,101,102,103,104,105,106,107,108,118,123,500,501,1001,1002,1003,1004,1005,1006,1007,131,1008,1009,1010,1011,1012,130,1013,1014,1015,1016,1017,1018,1019,1020,1021,1022,1023,1024,1025,1026,1027,1028,1029,1030,132,1031,1032,1033,1034,1035,1036,1037,1038,1039,1040,1041,1042,1043,1044,1045,1050,1600,1601,1602,1603,1620,1621,1622,1623,133,1061,1062,1063,1064,1065',
         '测试套餐', 1, '0', '0', 103, 1, '2026-02-03 17:06:19', 1, '2026-02-06 00:37:44');
 
 -- ----------------------------

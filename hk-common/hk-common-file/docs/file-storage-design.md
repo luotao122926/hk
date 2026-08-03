@@ -18,19 +18,16 @@ hk-common-file 模块统一提供文件上传、下载、删除能力。模块�
 hk-common/hk-common-file
 └── src/main/java/com/hk/common/file
     ├── client
-    │   ├── FileStorageTyped.java
     │   ├── FileStorageClient.java
-    │   └── AbstractFileStorageClient.java
+    │   ├── AbstractFileStorageClient.java
+    │   ├── local
+    │   │   └── LocalFileStorageClient.java
+    │   ├── minio
+    │   │   └── MinioFileStorageClient.java
+    │   └── sandstone
+    │       └── SandstoneFileStorageClient.java
     ├── context
     │   └── FileStorageContext.java
-    ├── strategy
-    │   ├── AbstractFileStorageStrategy.java
-    │   ├── local
-    │   │   └── LocalFileStorageStrategy.java
-    │   ├── minio
-    │   │   └── MinioFileStorageStrategy.java
-    │   └── sandstone
-    │       └── SandstoneFileStorageStrategy.java
     ├── utils
     │   └── FileUploadUtils.java
     ├── domain
@@ -47,12 +44,11 @@ hk-common/hk-common-file
 
 | 对象 | 职责 |
 | --- | --- |
-| FileStorageTyped | 提供存储类型方法，明确当前实现对应 local、minio、sandstone 等类型。 |
-| FileStorageClient | 提供统一上传、下载、删除接口。 |
+| FileStorageClient | 提供存储类型、上传、下载、删除统一接口。 |
 | AbstractFileStorageClient | 提取上传校验、下载校验、文件标识生成、目标文件标识规范化、访问地址拼接等公共方法。 |
-| LocalFileStorageStrategy | 实现本地文件服务器上传、下载、删除。 |
-| MinioFileStorageStrategy | 实现 MinIO 文件服务器上传、下载、删除。 |
-| SandstoneFileStorageStrategy | 预留杉岩文件服务器上传、下载、删除接入点。 |
+| LocalFileStorageClient | 实现本地文件服务器上传、下载、删除。 |
+| MinioFileStorageClient | 实现 MinIO 文件服务器上传、下载、删除。 |
+| SandstoneFileStorageClient | 预留杉岩文件服务器上传、下载、删除接入点。 |
 | FileStorageContext | Spring 启动时收集所有 FileStorageClient，并按照 FileStorageType 缓存。 |
 | FileUploadUtils | 唯一业务入口，负责请求标准化、客户端分发、异常转换和文件操作日志。 |
 
@@ -64,9 +60,9 @@ flowchart TD
     D --> E["统一校验、异常转换和操作日志"]
     E --> F["FileStorageContext"]
     F --> G["Map<FileStorageType, FileStorageClient>"]
-    G --> H["LocalFileStorageStrategy"]
-    G --> I["MinioFileStorageStrategy"]
-    G --> J["SandstoneFileStorageStrategy"]
+    G --> H["LocalFileStorageClient"]
+    G --> I["MinioFileStorageClient"]
+    G --> J["SandstoneFileStorageClient"]
     H --> K["AbstractFileStorageClient<br/>公共校验/Key生成/URL拼接"]
     I --> K
     J --> K
@@ -177,7 +173,7 @@ sequenceDiagram
 新增其他文件服务器时，只需要完成以下步骤：
 
 1. 在 `FileStorageType` 中新增类型，例如 `ALIYUN_OSS("aliyunOss")`。
-2. 新增实现类并继承 `AbstractFileStorageClient` 或兼容继承 `AbstractFileStorageStrategy`。
+2. 新增客户端实现类并继承 `AbstractFileStorageClient`。
 3. 使用 `@Component` 标记实现类。
 4. 实现 `getStorageType()`、`upload()`、`download()`、`delete()`。
 5. 如需要专有客户端，在自动配置中按配置条件创建客户端 Bean。
@@ -186,7 +182,7 @@ sequenceDiagram
 
 ```java
 @Component
-public class AliyunOssFileStorageStrategy extends AbstractFileStorageStrategy {
+public class AliyunOssFileStorageClient extends AbstractFileStorageClient {
 
     @Override
     public FileStorageType getStorageType() {
@@ -219,5 +215,5 @@ Spring 启动后会自动把该实现放入 `FileStorageContext`，业务方无�
 4. 请求对象中的 `storageType` 优先级高于默认配置。
 5. 业务代码只使用 `FileUploadUtils`，上传、下载、删除、导入和导出统一记录操作日志。
 6. `FileStorageContext` 与 `FileStorageClient` 属于模块内部扩展链路，不作为业务调用入口。
-7. 各存储客户端启动时只注册策略实例，不在启动阶段强制校验第三方配置。
+7. 各存储客户端启动时只注册客户端实例，不在启动阶段强制校验第三方配置。
 8. 第三方配置采用运行时懒校验，只有真正调用对应存储类型上传、下载、删除时才校验配置并创建客户端。

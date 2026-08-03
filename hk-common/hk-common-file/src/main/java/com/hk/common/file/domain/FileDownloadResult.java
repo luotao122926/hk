@@ -1,5 +1,8 @@
 package com.hk.common.file.domain;
 
+import lombok.Getter;
+import lombok.Setter;
+
 import java.io.InputStream;
 
 /**
@@ -8,6 +11,8 @@ import java.io.InputStream;
  * @author hk
  * @date 2026-07-27 11:00:00
  */
+@Setter
+@Getter
 public class FileDownloadResult {
     /**
      * 文件输入流。
@@ -34,43 +39,4 @@ public class FileDownloadResult {
      */
     private Long fileSize;
 
-    public InputStream getInputStream() {
-        return inputStream;
-    }
-
-    public void setInputStream(InputStream inputStream) {
-        this.inputStream = inputStream;
-    }
-
-    public String getDownloadUrl() {
-        return downloadUrl;
-    }
-
-    public void setDownloadUrl(String downloadUrl) {
-        this.downloadUrl = downloadUrl;
-    }
-
-    public String getFileName() {
-        return fileName;
-    }
-
-    public void setFileName(String fileName) {
-        this.fileName = fileName;
-    }
-
-    public String getContentType() {
-        return contentType;
-    }
-
-    public void setContentType(String contentType) {
-        this.contentType = contentType;
-    }
-
-    public Long getFileSize() {
-        return fileSize;
-    }
-
-    public void setFileSize(Long fileSize) {
-        this.fileSize = fileSize;
-    }
 }

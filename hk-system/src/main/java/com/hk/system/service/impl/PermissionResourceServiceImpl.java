@@ -10,9 +10,10 @@ import org.springframework.stereotype.Service;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Set;
 
 /**
- * Builds the permission resource snapshot stored with a login session.
+ * 登录会话权限资源快照构建服务。
  *
  * @author hk
  * @date 2026-07-23 16:00:00
@@ -23,6 +24,16 @@ public class PermissionResourceServiceImpl implements IPermissionResourceService
     private static final String SYSTEM_USER_TYPE = "00";
     private static final String SYSTEM_MANAGEMENT_TYPE = "0";
     private static final String BUSINESS_PLATFORM_TYPE = "1";
+
+    /**
+     * 已从系统工作台移除的预置模块名称。
+     */
+    private static final Set<String> REMOVED_SYSTEM_MENU_NAMES = Set.of("系统监控", "系统工具");
+
+    /**
+     * 已从系统工作台移除的预置模块路由。
+     */
+    private static final Set<String> REMOVED_SYSTEM_MENU_PATHS = Set.of("monitor", "tool");
 
     @Resource
     private PermissionResourceMapper permissionResourceMapper;
@@ -40,6 +51,9 @@ public class PermissionResourceServiceImpl implements IPermissionResourceService
         String systemType = systemUser ? SYSTEM_MANAGEMENT_TYPE : BUSINESS_PLATFORM_TYPE;
         for (PermissionResourceRow row : permissionResourceMapper.selectResourceRows(
                 user.getUserId(), systemUser, systemType)) {
+            if (isRemovedSystemMenu(row)) {
+                continue;
+            }
             PermissionResource.SystemResource system = systems.computeIfAbsent(row.getSystemId(), id -> {
                 PermissionResource.SystemResource value = new PermissionResource.SystemResource();
                 value.setSystemId(id);
@@ -111,5 +125,21 @@ public class PermissionResourceServiceImpl implements IPermissionResourceService
             }
         }
         return result;
+    }
+
+    /**
+     * 判断菜单是否为不再展示的系统预置模块。
+     *
+     * @param row 权限资源查询行
+     * @return 属于已移除模块时返回 true
+     */
+    private boolean isRemovedSystemMenu(PermissionResourceRow row) {
+        if (!SYSTEM_MANAGEMENT_TYPE.equals(row.getSystemType())) {
+            return false;
+        }
+        String menuName = row.getMenuName();
+        String menuPath = row.getMenuPath();
+        return REMOVED_SYSTEM_MENU_NAMES.contains(menuName)
+                || (menuPath != null && REMOVED_SYSTEM_MENU_PATHS.contains(menuPath.replaceAll("^/+", "")));
     }
 }

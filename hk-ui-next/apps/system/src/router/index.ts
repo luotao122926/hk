@@ -8,7 +8,7 @@ import {
     type PermissionResource
 } from '@hk/core'
 import SystemLayout from '../components/SystemLayout.vue'
-import {findPermissionPage, permissionPageLocation} from '../composables/usePermissionNavigation'
+import {filterPermissionResource, findPermissionPage, permissionPageLocation} from '../composables/usePermissionNavigation'
 
 const router = createRouter({
     history: createWebHistory(import.meta.env.BASE_URL),
@@ -166,7 +166,7 @@ function redirectTo(target: string) {
 }
 
 function firstRenderablePermissionPage(resource: PermissionResource | null) {
-    for (const system of resource?.systems || []) {
+    for (const system of filterPermissionResource(resource)?.systems || []) {
         for (const menu of system.menus || []) {
             for (const page of menu.pages || []) {
                 const item = {system, menu, page}

@@ -151,7 +151,7 @@ onMounted(fetchMessages)
               <th>状态</th>
               <th>重发次数</th>
               <th>错误信息</th>
-              <th>操作</th>
+              <th class="system-table-operation-column">操作</th>
             </tr>
             </thead>
             <tbody>

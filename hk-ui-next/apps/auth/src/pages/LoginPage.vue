@@ -3,8 +3,10 @@ import {computed, onMounted, reactive, shallowRef} from 'vue'
 import {useRoute} from 'vue-router'
 import {
   clearRememberedAccount,
+  getInfo,
   getRememberedAccount,
   login,
+  resolveAccountHome,
   resolveLoginRedirect,
   setRememberedAccount,
   unlockScreenState
@@ -27,14 +29,14 @@ const errorMessage = shallowRef('')
 
 const redirectPath = computed(() => resolveLoginRedirect(route.query.redirect))
 
-function getPlatformHome() {
-  const platformAppOrigin = import.meta.env.VITE_PLATFORM_APP_ORIGIN || '/hk'
-  return platformAppOrigin.replace(/\/$/, '') || '/'
-}
+async function navigateAfterLogin() {
+  if (redirectPath.value) {
+    window.location.replace(redirectPath.value)
+    return
+  }
 
-function navigateToRedirect() {
-  const nextUrl = redirectPath.value || getPlatformHome()
-  window.location.replace(new URL(nextUrl, window.location.origin).href)
+  const response = await getInfo({redirectOnUnauthorized: false})
+  window.location.replace(resolveAccountHome(response.user))
 }
 
 function validateForm() {
@@ -76,7 +78,7 @@ async function handleSubmit() {
       clearRememberedAccount()
     }
 
-    navigateToRedirect()
+    await navigateAfterLogin()
   } catch (error) {
     errorMessage.value = error instanceof Error ? error.message : '登录失败'
     form.code = ''

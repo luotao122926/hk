@@ -182,7 +182,7 @@ onMounted(fetchLogininfors)
               <th>登录状态</th>
               <th>描述</th>
               <th>访问时间</th>
-              <th>操作</th>
+              <th class="system-table-operation-column">操作</th>
             </tr>
             </thead>
             <tbody>

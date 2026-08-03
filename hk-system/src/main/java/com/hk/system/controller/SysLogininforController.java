@@ -1,6 +1,7 @@
 package com.hk.system.controller;
 
 import com.hk.common.core.constant.CacheConstants;
+import com.hk.common.core.utils.DateUtils;
 import com.hk.common.core.web.controller.BaseController;
 import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.core.web.page.TableDataInfo;
@@ -73,6 +74,9 @@ public class SysLogininforController extends BaseController {
     @ApiWhitelist
     @PostMapping
     public AjaxResult add(@RequestBody SysLogininfor logininfor) {
+        if (logininfor.getAccessTime() == null) {
+            logininfor.setAccessTime(DateUtils.getNowDate());
+        }
         return toAjax(logininforService.save(logininfor));
     }
 }

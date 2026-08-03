@@ -2,6 +2,8 @@ package com.hk.common.file.domain;
 
 import com.hk.common.file.enums.FileStorageEnum;
 import com.hk.common.file.enums.FileStorageType;
+import lombok.Getter;
+import lombok.Setter;
 
 /**
  * 文件下载请求。
@@ -9,6 +11,8 @@ import com.hk.common.file.enums.FileStorageType;
  * @author hk
  * @date 2026-07-27 11:00:00
  */
+@Setter
+@Getter
 public class FileDownloadRequest {
     /**
      * 文件存储唯一标识。
@@ -35,43 +39,4 @@ public class FileDownloadRequest {
      */
     private FileStorageType storageType;
 
-    public String getFileKey() {
-        return fileKey;
-    }
-
-    public void setFileKey(String fileKey) {
-        this.fileKey = fileKey;
-    }
-
-    public String getFileUrl() {
-        return fileUrl;
-    }
-
-    public void setFileUrl(String fileUrl) {
-        this.fileUrl = fileUrl;
-    }
-
-    public String getBusinessType() {
-        return businessType;
-    }
-
-    public void setBusinessType(String businessType) {
-        this.businessType = businessType;
-    }
-
-    public FileStorageEnum getFileStorage() {
-        return fileStorage;
-    }
-
-    public void setFileStorage(FileStorageEnum fileStorage) {
-        this.fileStorage = fileStorage;
-    }
-
-    public FileStorageType getStorageType() {
-        return storageType;
-    }
-
-    public void setStorageType(FileStorageType storageType) {
-        this.storageType = storageType;
-    }
 }
