@@ -1,10 +1,11 @@
 package com.hk.integration.controller;
 
 import com.hk.common.core.web.domain.AjaxResult;
+import com.hk.common.security.annotation.ApiWhitelist;
 import com.hk.integration.core.IntegrationOutboundExecutor;
-import com.hk.integration.model.IntegrationHandleResult;
-import com.hk.integration.model.IntegrationPageRequest;
-import com.hk.integration.model.IntegrationPullTaskResult;
+import com.hk.integration.model.request.IntegrationOutboundRequest;
+import com.hk.integration.model.response.IntegrationHandleResult;
+import com.hk.integration.model.response.IntegrationPullTaskResult;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -21,6 +22,7 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 @RequestMapping("/integration/outbound")
+@ApiWhitelist
 @ConditionalOnProperty(prefix = "hk.integration.controller", name = "enabled", havingValue = "true", matchIfMissing = true)
 public class IntegrationOutboundController {
     /**
@@ -49,8 +51,25 @@ public class IntegrationOutboundController {
     public AjaxResult pull(
             @PathVariable String channelCode,
             @PathVariable String apiCode,
-            @RequestBody(required = false) IntegrationPageRequest request) {
+            @RequestBody(required = false) IntegrationOutboundRequest request) {
         IntegrationHandleResult result = outboundExecutor.execute(channelCode, apiCode, request);
+        return AjaxResult.success(result);
+    }
+
+    /**
+     * 向第三方接口推送数据。
+     *
+     * @param channelCode 第三方系统编码
+     * @param apiCode 第三方接口编码
+     * @param request 推送请求
+     * @return 推送汇总结果
+     */
+    @PostMapping("/{channelCode}/{apiCode}/push")
+    public AjaxResult push(
+            @PathVariable String channelCode,
+            @PathVariable String apiCode,
+            @RequestBody(required = false) IntegrationOutboundRequest request) {
+        IntegrationHandleResult result = outboundExecutor.push(channelCode, apiCode, request);
         return AjaxResult.success(result);
     }
 
@@ -64,7 +83,7 @@ public class IntegrationOutboundController {
     @PostMapping("/{channelCode}/pull-all")
     public AjaxResult pullAllAsync(
             @PathVariable String channelCode,
-            @RequestBody(required = false) IntegrationPageRequest request) {
+            @RequestBody(required = false) IntegrationOutboundRequest request) {
         IntegrationPullTaskResult result = outboundExecutor.executeAllAsync(channelCode, request);
         return AjaxResult.success(result);
     }

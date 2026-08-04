@@ -1,8 +1,13 @@
 package com.hk.integration.model;
 
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
+import com.hk.common.core.web.domain.BaseEntity;
 import com.hk.integration.enums.IntegrationAuthType;
 import com.hk.integration.enums.IntegrationDirection;
-import com.hk.integration.enums.IntegrationTokenPosition;
+import com.hk.integration.enums.IntegrationParameterPosition;
 
 import java.time.LocalDateTime;
 
@@ -10,9 +15,17 @@ import java.time.LocalDateTime;
  * 第三方接口鉴权定义信息。
  *
  * @author hk
- * @date 2026-07-27 00:00:00
+ * @date 2026-08-04 09:41:34
  */
-public class IntegrationAuthDefinition {
+@TableName("sys_integration_auth")
+public class IntegrationAuthDefinition extends BaseEntity {
+
+    /**
+     * 第三方接口鉴权配置标识。
+     */
+    @TableId(value = "id", type = IdType.ASSIGN_ID)
+    private Long id;
+
     /**
      * 第三方系统编码。
      */
@@ -21,6 +34,7 @@ public class IntegrationAuthDefinition {
     /**
      * 鉴权方向。
      */
+    @TableField("auth_direction")
     private IntegrationDirection direction;
 
     /**
@@ -46,7 +60,7 @@ public class IntegrationAuthDefinition {
     /**
      * Token 放置位置。
      */
-    private IntegrationTokenPosition tokenPosition = IntegrationTokenPosition.HEADER;
+    private IntegrationParameterPosition tokenPosition = IntegrationParameterPosition.HEADER;
 
     /**
      * 第三方应用标识。
@@ -72,6 +86,14 @@ public class IntegrationAuthDefinition {
      * 鉴权配置是否启用。
      */
     private boolean enabled = true;
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
 
     public String getChannelCode() {
         return channelCode;
@@ -121,11 +143,11 @@ public class IntegrationAuthDefinition {
         this.tokenPrefix = tokenPrefix;
     }
 
-    public IntegrationTokenPosition getTokenPosition() {
+    public IntegrationParameterPosition getTokenPosition() {
         return tokenPosition;
     }
 
-    public void setTokenPosition(IntegrationTokenPosition tokenPosition) {
+    public void setTokenPosition(IntegrationParameterPosition tokenPosition) {
         this.tokenPosition = tokenPosition;
     }
 

@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hk.integration.mapper.IntegrationApiDefinitionMapper">
+    <resultMap id="IntegrationApiDefinitionResult" type="com.hk.integration.model.IntegrationApiDefinition">
+        <id property="id" column="id"/>
+        <result property="channelCode" column="channel_code"/>
+        <result property="channelName" column="channel_name"/>
+        <result property="apiCode" column="api_code"/>
+        <result property="apiName" column="api_name"/>
+        <result property="direction" column="direction"/>
+        <result property="operationType" column="operation_type"/>
+        <result property="requestMethod" column="request_method"/>
+        <result property="requestPath" column="request_path"/>
+        <result property="baseUrl" column="base_url"/>
+        <result property="requestHeaderParams" column="request_header_params"
+                typeHandler="com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler"/>
+        <result property="requestBodyParams" column="request_body_params"
+                typeHandler="com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler"/>
+        <result property="batchEnabled" column="batch_enabled"/>
+        <result property="batchParamPosition" column="batch_param_position"/>
+        <result property="batchNoParam" column="batch_no_param"/>
+        <result property="batchSizeParam" column="batch_size_param"/>
+        <result property="batchStartNo" column="batch_start_no"/>
+        <result property="batchSize" column="batch_size"/>
+        <result property="maxBatchCount" column="max_batch_count"/>
+        <result property="connectTimeout" column="connect_timeout"/>
+        <result property="readTimeout" column="read_timeout"/>
+        <result property="sortOrder" column="sort_order"/>
+        <result property="enabled" column="enabled"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="remark" column="remark"/>
+    </resultMap>
+
+    <sql id="selectIntegrationApiDefinitionVo">
+        select id,
+               channel_code,
+               channel_name,
+               api_code,
+               api_name,
+               direction,
+               operation_type,
+               request_method,
+               request_path,
+               base_url,
+               request_header_params,
+               request_body_params,
+               batch_enabled,
+               batch_param_position,
+               batch_no_param,
+               batch_size_param,
+               batch_start_no,
+               batch_size,
+               max_batch_count,
+               connect_timeout,
+               read_timeout,
+               sort_order,
+               enabled,
+               create_by,
+               create_time,
+               update_by,
+               update_time,
+               remark
+        from sys_integration_api
+    </sql>
+
+    <select id="selectByCode" resultMap="IntegrationApiDefinitionResult">
+        <include refid="selectIntegrationApiDefinitionVo"/>
+        where channel_code = #{channelCode}
+          and api_code = #{apiCode}
+          and direction = #{direction}
+          and operation_type = #{operationType}
+        limit 1
+    </select>
+
+    <select id="selectOutboundApis" parameterType="java.lang.String" resultMap="IntegrationApiDefinitionResult">
+        <include refid="selectIntegrationApiDefinitionVo"/>
+        where channel_code = #{channelCode}
+          and direction = 'OUTBOUND'
+          and operation_type = 'PULL'
+          and enabled = '1'
+        order by sort_order, api_code
+    </select>
+</mapper>

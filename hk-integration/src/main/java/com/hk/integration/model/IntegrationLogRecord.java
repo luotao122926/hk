@@ -1,8 +1,10 @@
 package com.hk.integration.model;
 
-import com.hk.integration.enums.IntegrationAuthStatus;
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
 import com.hk.integration.enums.IntegrationDirection;
-import com.hk.integration.enums.IntegrationLogStatus;
+import com.hk.integration.enums.IntegrationStatus;
 
 import java.time.LocalDateTime;
 
@@ -10,9 +12,17 @@ import java.time.LocalDateTime;
  * 第三方接口接入访问日志记录。
  *
  * @author hk
- * @date 2026-07-27 00:00:00
+ * @date 2026-08-04 09:41:34
  */
+@TableName("sys_integration_log")
 public class IntegrationLogRecord {
+
+    /**
+     * 第三方接口日志标识。
+     */
+    @TableId(value = "id", type = IdType.ASSIGN_ID)
+    private Long id;
+
     /**
      * 链路追踪标识。
      */
@@ -74,19 +84,14 @@ public class IntegrationLogRecord {
     private Long totalCount;
 
     /**
-     * 当前游标值。
-     */
-    private String cursorValue;
-
-    /**
      * 日志执行状态。
      */
-    private IntegrationLogStatus status;
+    private IntegrationStatus status;
 
     /**
      * 鉴权状态。
      */
-    private IntegrationAuthStatus authStatus;
+    private IntegrationStatus authStatus;
 
     /**
      * 鉴权异常说明。
@@ -97,16 +102,6 @@ public class IntegrationLogRecord {
      * 调用方 IP 地址。
      */
     private String callerIp;
-
-    /**
-     * 请求报文。
-     */
-    private String requestBody;
-
-    /**
-     * 响应报文。
-     */
-    private String responseBody;
 
     /**
      * 异常说明。
@@ -127,6 +122,19 @@ public class IntegrationLogRecord {
      * 执行耗时毫秒数。
      */
     private Long durationMs;
+
+    /**
+     * 日志创建时间。
+     */
+    private LocalDateTime createTime;
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
 
     public String getTraceId() {
         return traceId;
@@ -224,27 +232,19 @@ public class IntegrationLogRecord {
         this.totalCount = totalCount;
     }
 
-    public String getCursorValue() {
-        return cursorValue;
-    }
-
-    public void setCursorValue(String cursorValue) {
-        this.cursorValue = cursorValue;
-    }
-
-    public IntegrationLogStatus getStatus() {
+    public IntegrationStatus getStatus() {
         return status;
     }
 
-    public void setStatus(IntegrationLogStatus status) {
+    public void setStatus(IntegrationStatus status) {
         this.status = status;
     }
 
-    public IntegrationAuthStatus getAuthStatus() {
+    public IntegrationStatus getAuthStatus() {
         return authStatus;
     }
 
-    public void setAuthStatus(IntegrationAuthStatus authStatus) {
+    public void setAuthStatus(IntegrationStatus authStatus) {
         this.authStatus = authStatus;
     }
 
@@ -262,22 +262,6 @@ public class IntegrationLogRecord {
 
     public void setCallerIp(String callerIp) {
         this.callerIp = callerIp;
-    }
-
-    public String getRequestBody() {
-        return requestBody;
-    }
-
-    public void setRequestBody(String requestBody) {
-        this.requestBody = requestBody;
-    }
-
-    public String getResponseBody() {
-        return responseBody;
-    }
-
-    public void setResponseBody(String responseBody) {
-        this.responseBody = responseBody;
     }
 
     public String getErrorMsg() {
@@ -310,5 +294,13 @@ public class IntegrationLogRecord {
 
     public void setDurationMs(Long durationMs) {
         this.durationMs = durationMs;
+    }
+
+    public LocalDateTime getCreateTime() {
+        return createTime;
+    }
+
+    public void setCreateTime(LocalDateTime createTime) {
+        this.createTime = createTime;
     }
 }

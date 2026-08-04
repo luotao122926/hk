@@ -1,8 +1,8 @@
 package com.hk.integration.spi;
 
 import com.hk.integration.enums.IntegrationAuthType;
-import com.hk.integration.model.IntegrationTokenRequest;
-import com.hk.integration.model.IntegrationTokenResponse;
+import com.hk.integration.model.request.IntegrationTokenRequest;
+import com.hk.integration.model.response.IntegrationTokenResponse;
 
 /**
  * 第三方 Token 调用客户端。

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hk.integration.mapper.IntegrationLogRecordMapper">
+    <resultMap id="IntegrationLogRecordResult" type="com.hk.integration.model.IntegrationLogRecord">
+        <id property="id" column="id"/>
+        <result property="traceId" column="trace_id"/>
+        <result property="channelCode" column="channel_code"/>
+        <result property="apiCode" column="api_code"/>
+        <result property="direction" column="direction"/>
+        <result property="requestMethod" column="request_method"/>
+        <result property="requestPath" column="request_path"/>
+        <result property="requestCount" column="request_count"/>
+        <result property="successCount" column="success_count"/>
+        <result property="failCount" column="fail_count"/>
+        <result property="pageNo" column="page_no"/>
+        <result property="pageSize" column="page_size"/>
+        <result property="totalCount" column="total_count"/>
+        <result property="status" column="status"/>
+        <result property="authStatus" column="auth_status"/>
+        <result property="authErrorMsg" column="auth_error_msg"/>
+        <result property="callerIp" column="caller_ip"/>
+        <result property="errorMsg" column="error_msg"/>
+        <result property="startTime" column="start_time"/>
+        <result property="endTime" column="end_time"/>
+        <result property="durationMs" column="duration_ms"/>
+        <result property="createTime" column="create_time"/>
+    </resultMap>
+</mapper>

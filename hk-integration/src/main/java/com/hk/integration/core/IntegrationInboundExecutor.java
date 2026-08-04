@@ -3,14 +3,19 @@ package com.hk.integration.core;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.hk.integration.auth.IntegrationAuthService;
-import com.hk.integration.enums.IntegrationAuthStatus;
 import com.hk.integration.enums.IntegrationDirection;
-import com.hk.integration.enums.IntegrationLogStatus;
-import com.hk.integration.model.*;
-import com.hk.integration.spi.IntegrationApiDefinitionRepository;
-import com.hk.integration.spi.IntegrationAuthRepository;
+import com.hk.integration.enums.IntegrationStatus;
+import com.hk.integration.model.IntegrationApiDefinition;
+import com.hk.integration.model.IntegrationAuthDefinition;
+import com.hk.integration.model.IntegrationLogRecord;
+import com.hk.integration.model.context.IntegrationInboundContext;
+import com.hk.integration.model.response.IntegrationHandleResult;
 import com.hk.integration.spi.IntegrationInboundHandler;
-import com.hk.integration.spi.IntegrationLogRepository;
+import com.hk.integration.service.IntegrationApiDefinitionService;
+import com.hk.integration.service.IntegrationAuthDefinitionService;
+import com.hk.integration.service.IntegrationLogRecordService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
@@ -24,25 +29,30 @@ import java.util.UUID;
  * @date 2026-07-27 00:00:00
  */
 public class IntegrationInboundExecutor {
-    /**
-     * 接口定义仓储。
-     */
-    private final IntegrationApiDefinitionRepository apiDefinitionRepository;
 
     /**
-     * 鉴权配置仓储。
+     * 日志记录器。
      */
-    private final IntegrationAuthRepository authRepository;
+    private static final Logger LOGGER = LoggerFactory.getLogger(IntegrationInboundExecutor.class);
+    /**
+     * 第三方接口定义服务。
+     */
+    private final IntegrationApiDefinitionService apiDefinitionService;
 
     /**
-     * 日志仓储。
+     * 第三方接口鉴权配置服务。
      */
-    private final IntegrationLogRepository logRepository;
+    private final IntegrationAuthDefinitionService authDefinitionService;
 
     /**
-     * 鉴权服务。
+     * 第三方接口独立鉴权服务。
      */
     private final IntegrationAuthService authService;
+
+    /**
+     * 第三方接口访问日志服务。
+     */
+    private final IntegrationLogRecordService logRecordService;
 
     /**
      * 策略注册中心。
@@ -62,25 +72,26 @@ public class IntegrationInboundExecutor {
     /**
      * 创建第三方对外接入执行器。
      *
-     * @param apiDefinitionRepository 接口定义仓储
-     * @param authRepository 鉴权配置仓储
-     * @param logRepository 日志仓储
-     * @param authService 鉴权服务
+     * @param apiDefinitionService 第三方接口定义服务
+     * @param authDefinitionService 第三方接口鉴权配置服务
+     * @param authService 第三方接口独立鉴权服务
+     * @param logRecordService 第三方接口访问日志服务
      * @param strategyRegistry 策略注册中心
+     * @param stagingDispatcher 中间表数据调度器
      * @param objectMapper JSON 处理器
      */
     public IntegrationInboundExecutor(
-            IntegrationApiDefinitionRepository apiDefinitionRepository,
-            IntegrationAuthRepository authRepository,
-            IntegrationLogRepository logRepository,
+            IntegrationApiDefinitionService apiDefinitionService,
+            IntegrationAuthDefinitionService authDefinitionService,
             IntegrationAuthService authService,
+            IntegrationLogRecordService logRecordService,
             IntegrationStrategyRegistry strategyRegistry,
             IntegrationStagingDispatcher stagingDispatcher,
             ObjectMapper objectMapper) {
-        this.apiDefinitionRepository = apiDefinitionRepository;
-        this.authRepository = authRepository;
-        this.logRepository = logRepository;
+        this.apiDefinitionService = apiDefinitionService;
+        this.authDefinitionService = authDefinitionService;
         this.authService = authService;
+        this.logRecordService = logRecordService;
         this.strategyRegistry = strategyRegistry;
         this.stagingDispatcher = stagingDispatcher;
         this.objectMapper = objectMapper;
@@ -93,6 +104,9 @@ public class IntegrationInboundExecutor {
      * @param apiCode 第三方接口编码
      * @param requestBody 请求报文
      * @param headers 请求头参数
+     * @param queries 查询参数
+     * @param requestMethod 实际请求方法
+     * @param requestPath 实际请求路径
      * @param callerIp 调用方 IP 地址
      * @return 处理结果
      */
@@ -101,32 +115,36 @@ public class IntegrationInboundExecutor {
             String apiCode,
             String requestBody,
             Map<String, String> headers,
+            Map<String, String> queries,
+            String requestMethod,
+            String requestPath,
             String callerIp) {
         LocalDateTime startTime = LocalDateTime.now();
         IntegrationLogRecord logRecord = createLogRecord(channelCode, apiCode, requestBody, callerIp, startTime);
         try {
-            IntegrationApiDefinition definition = apiDefinitionRepository
+            IntegrationApiDefinition definition = apiDefinitionService
                     .findByCode(channelCode, apiCode, IntegrationDirection.INBOUND)
                     .orElseThrow(() -> new IllegalArgumentException("未配置第三方对外接入接口：" + channelCode + ":" + apiCode));
             validateDefinition(definition);
             fillDefinition(logRecord, definition);
-            IntegrationAuthDefinition authDefinition = authRepository
+            IntegrationAuthDefinition authDefinition = authDefinitionService
                     .findByChannel(channelCode, IntegrationDirection.INBOUND)
                     .orElse(null);
-            String authError = authService.verifyInbound(authDefinition, headers);
+            String authError = authService.verifyInbound(authDefinition, headers, queries,
+                    requestBody, requestMethod, requestPath);
             if (authError != null) {
-                logRecord.setAuthStatus(IntegrationAuthStatus.FAIL);
+                logRecord.setAuthStatus(IntegrationStatus.FAILED);
                 logRecord.setAuthErrorMsg(authError);
                 throw new IllegalArgumentException(authError);
             }
-            logRecord.setAuthStatus(IntegrationAuthStatus.SUCCESS);
+            logRecord.setAuthStatus(IntegrationStatus.SUCCESS);
+            IntegrationInboundHandler handler = strategyRegistry.findInboundHandler(channelCode, apiCode)
+                    .orElseThrow(() -> new IllegalArgumentException(
+                            "未注册第三方访问当前服务处理器：" + channelCode + ":" + apiCode));
             IntegrationHandleResult result;
-            if (stagingDispatcher.hasHandler(definition)) {
-                result = toHandleResult(stagingDispatcher.dispatchInbound(definition, requestBody)
-                        .orElseThrow(() -> new IllegalArgumentException("第三方接口中间表处理器执行失败：" + channelCode + ":" + apiCode)));
+            if (handler.getDataHandler() != null) {
+                result = stagingDispatcher.dispatchInbound(definition, requestBody, handler.getDataHandler());
             } else {
-                IntegrationInboundHandler handler = strategyRegistry.findInboundHandler(channelCode, apiCode)
-                        .orElseThrow(() -> new IllegalArgumentException("未注册第三方对外接入处理器：" + channelCode + ":" + apiCode));
                 IntegrationInboundContext context = new IntegrationInboundContext();
                 context.setApiDefinition(definition);
                 context.setRequestBody(requestBody);
@@ -138,8 +156,8 @@ public class IntegrationInboundExecutor {
             logRecord.setStatus(resolveStatus(result));
             return result;
         } catch (RuntimeException exception) {
-            logRecord.setStatus(IntegrationLogStatus.FAIL);
-            logRecord.setErrorMsg(exception.getMessage());
+            logRecord.setStatus(IntegrationStatus.FAILED);
+            logRecord.setErrorMsg(exception.getClass().getSimpleName());
             throw exception;
         } finally {
             finishLog(logRecord, startTime);
@@ -167,7 +185,6 @@ public class IntegrationInboundExecutor {
         record.setChannelCode(channelCode);
         record.setApiCode(apiCode);
         record.setDirection(IntegrationDirection.INBOUND);
-        record.setRequestBody(requestBody);
         record.setRequestCount(countRequestItems(requestBody));
         record.setCallerIp(callerIp);
         record.setStartTime(startTime);
@@ -209,22 +226,6 @@ public class IntegrationInboundExecutor {
         record.setRequestCount(result.getRequestCount());
         record.setSuccessCount(result.getSuccessCount());
         record.setFailCount(result.getFailCount());
-        record.setResponseBody(result.getMessage());
-    }
-
-    /**
-     * 转换中间表处理结果为接口处理结果。
-     *
-     * @param stagingResult 中间表处理结果
-     * @return 接口处理结果
-     */
-    private IntegrationHandleResult toHandleResult(IntegrationStagingHandleResult stagingResult) {
-        IntegrationHandleResult result = new IntegrationHandleResult();
-        result.setRequestCount(stagingResult.getTotalCount());
-        result.setSuccessCount(stagingResult.getSuccessCount());
-        result.setFailCount(stagingResult.getFailCount());
-        result.setMessage(stagingResult.getMessage());
-        return result;
     }
 
     /**
@@ -233,14 +234,14 @@ public class IntegrationInboundExecutor {
      * @param result 处理结果
      * @return 日志状态
      */
-    private IntegrationLogStatus resolveStatus(IntegrationHandleResult result) {
+    private IntegrationStatus resolveStatus(IntegrationHandleResult result) {
         if (result != null && result.getFailCount() > 0 && result.getSuccessCount() > 0) {
-            return IntegrationLogStatus.PARTIAL_SUCCESS;
+            return IntegrationStatus.PARTIAL_SUCCESS;
         }
         if (result != null && result.getFailCount() > 0) {
-            return IntegrationLogStatus.FAIL;
+            return IntegrationStatus.FAILED;
         }
-        return IntegrationLogStatus.SUCCESS;
+        return IntegrationStatus.SUCCESS;
     }
 
     /**
@@ -253,7 +254,12 @@ public class IntegrationInboundExecutor {
         LocalDateTime endTime = LocalDateTime.now();
         record.setEndTime(endTime);
         record.setDurationMs(Duration.between(startTime, endTime).toMillis());
-        logRepository.save(record);
+        try {
+            logRecordService.save(record);
+        } catch (RuntimeException exception) {
+            LOGGER.warn("第三方接口统计日志保存失败，traceId={}，异常类型={}",
+                    record.getTraceId(), exception.getClass().getSimpleName());
+        }
     }
 
     /**

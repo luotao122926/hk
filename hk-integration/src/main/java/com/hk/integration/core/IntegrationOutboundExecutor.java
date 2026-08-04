@@ -1,35 +1,36 @@
 package com.hk.integration.core;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.hk.integration.auth.IntegrationAuthService;
-import com.hk.integration.enums.IntegrationAuthStatus;
+import com.hk.integration.enums.IntegrationAuthType;
 import com.hk.integration.enums.IntegrationDirection;
-import com.hk.integration.enums.IntegrationLogStatus;
-import com.hk.integration.enums.IntegrationPageType;
-import com.hk.integration.enums.IntegrationPullTaskStatus;
+import com.hk.integration.enums.IntegrationOperationType;
+import com.hk.integration.enums.IntegrationStatus;
 import com.hk.integration.model.IntegrationApiDefinition;
 import com.hk.integration.model.IntegrationAuthDefinition;
-import com.hk.integration.model.IntegrationHandleResult;
 import com.hk.integration.model.IntegrationLogRecord;
-import com.hk.integration.model.IntegrationOutboundContext;
-import com.hk.integration.model.IntegrationPageRequest;
-import com.hk.integration.model.IntegrationPageResult;
-import com.hk.integration.model.IntegrationPullTaskResult;
-import com.hk.integration.model.IntegrationStagingHandleResult;
-import com.hk.integration.spi.IntegrationApiDefinitionRepository;
-import com.hk.integration.spi.IntegrationAuthRepository;
-import com.hk.integration.spi.IntegrationLogRepository;
+import com.hk.integration.model.context.IntegrationOutboundContext;
+import com.hk.integration.model.request.IntegrationOutboundRequest;
+import com.hk.integration.model.response.IntegrationHandleResult;
+import com.hk.integration.model.response.IntegrationPageResult;
+import com.hk.integration.model.response.IntegrationPullTaskResult;
 import com.hk.integration.spi.IntegrationOutboundHandler;
+import com.hk.integration.service.IntegrationApiDefinitionService;
+import com.hk.integration.service.IntegrationAuthDefinitionService;
+import com.hk.integration.service.IntegrationLogRecordService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
+import java.util.concurrent.Executor;
 
 /**
  * 主动访问第三方接口执行器。
@@ -38,23 +39,33 @@ import java.util.concurrent.Executors;
  * @date 2026-07-27 00:00:00
  */
 public class IntegrationOutboundExecutor {
-    /**
-     * 接口定义仓储。
-     */
-    private final IntegrationApiDefinitionRepository apiDefinitionRepository;
 
     /**
-     * 鉴权配置仓储。
+     * 日志记录器。
      */
-    private final IntegrationAuthRepository authRepository;
+    private static final Logger LOGGER = LoggerFactory.getLogger(IntegrationOutboundExecutor.class);
 
     /**
-     * 日志仓储。
+     * 异步任务结果保留毫秒数。
      */
-    private final IntegrationLogRepository logRepository;
+    private static final long TASK_RETENTION_MILLIS = 30L * 60L * 1000L;
 
     /**
-     * 鉴权服务。
+     * 最大异步任务结果数量。
+     */
+    private static final int MAX_TASK_RESULT_COUNT = 1000;
+    /**
+     * 第三方接口鉴权配置服务。
+     */
+    private final IntegrationAuthDefinitionService authDefinitionService;
+
+    /**
+     * 第三方接口访问日志服务。
+     */
+    private final IntegrationLogRecordService logRecordService;
+
+    /**
+     * 第三方接口独立鉴权服务。
      */
     private final IntegrationAuthService authService;
 
@@ -69,14 +80,14 @@ public class IntegrationOutboundExecutor {
     private final IntegrationStagingDispatcher stagingDispatcher;
 
     /**
-     * JSON 处理器。
+     * 第三方接口定义服务。
      */
-    private final ObjectMapper objectMapper;
+    private final IntegrationApiDefinitionService apiDefinitionService;
 
     /**
      * 第三方接口异步拉取任务执行器。
      */
-    private final ExecutorService pullTaskExecutor = Executors.newCachedThreadPool();
+    private final Executor pullTaskExecutor;
 
     /**
      * 第三方接口异步拉取任务结果缓存。
@@ -84,30 +95,36 @@ public class IntegrationOutboundExecutor {
     private final ConcurrentHashMap<String, IntegrationPullTaskResult> pullTaskResultMap = new ConcurrentHashMap<>();
 
     /**
+     * 第三方接口异步拉取任务创建时间缓存。
+     */
+    private final ConcurrentHashMap<String, Long> pullTaskCreateTimeMap = new ConcurrentHashMap<>();
+
+    /**
      * 创建主动访问第三方接口执行器。
      *
-     * @param apiDefinitionRepository 接口定义仓储
-     * @param authRepository 鉴权配置仓储
-     * @param logRepository 日志仓储
-     * @param authService 鉴权服务
+     * @param apiDefinitionService 第三方接口定义服务
+     * @param authDefinitionService 第三方接口鉴权配置服务
+     * @param logRecordService 第三方接口访问日志服务
+     * @param authService 第三方接口独立鉴权服务
      * @param strategyRegistry 策略注册中心
-     * @param objectMapper JSON 处理器
+     * @param stagingDispatcher 第三方接口中间表调度器
+     * @param pullTaskExecutor 异步拉取任务执行器
      */
     public IntegrationOutboundExecutor(
-            IntegrationApiDefinitionRepository apiDefinitionRepository,
-            IntegrationAuthRepository authRepository,
-            IntegrationLogRepository logRepository,
+            IntegrationApiDefinitionService apiDefinitionService,
+            IntegrationAuthDefinitionService authDefinitionService,
+            IntegrationLogRecordService logRecordService,
             IntegrationAuthService authService,
             IntegrationStrategyRegistry strategyRegistry,
             IntegrationStagingDispatcher stagingDispatcher,
-            ObjectMapper objectMapper) {
-        this.apiDefinitionRepository = apiDefinitionRepository;
-        this.authRepository = authRepository;
-        this.logRepository = logRepository;
+            Executor pullTaskExecutor) {
+        this.authDefinitionService = authDefinitionService;
+        this.logRecordService = logRecordService;
         this.authService = authService;
         this.strategyRegistry = strategyRegistry;
         this.stagingDispatcher = stagingDispatcher;
-        this.objectMapper = objectMapper;
+        this.apiDefinitionService = apiDefinitionService;
+        this.pullTaskExecutor = pullTaskExecutor;
     }
 
     /**
@@ -118,81 +135,119 @@ public class IntegrationOutboundExecutor {
      * @param request 分页请求
      * @return 汇总处理结果
      */
-    public IntegrationHandleResult execute(String channelCode, String apiCode, IntegrationPageRequest request) {
-        IntegrationApiDefinition definition = apiDefinitionRepository
-                .findByCode(channelCode, apiCode, IntegrationDirection.OUTBOUND)
-                .orElseThrow(() -> new IllegalArgumentException("未配置主动访问第三方接口：" + channelCode + ":" + apiCode));
+    public IntegrationHandleResult execute(String channelCode, String apiCode, IntegrationOutboundRequest request) {
+        IntegrationApiDefinition definition = apiDefinitionService
+                .findByCode(channelCode, apiCode, IntegrationDirection.OUTBOUND, IntegrationOperationType.PULL)
+                .orElseThrow(() -> new IllegalArgumentException("未配置主动获取第三方接口：" + channelCode + ":" + apiCode));
         if (!definition.isEnabled()) {
-            throw new IllegalArgumentException("主动访问第三方接口未启用：" + channelCode + ":" + apiCode);
+            throw new IllegalArgumentException("主动获取第三方接口未启用：" + channelCode + ":" + apiCode);
         }
-        IntegrationOutboundHandler handler = strategyRegistry.findOutboundHandler(channelCode, apiCode)
-                .orElseThrow(() -> new IllegalArgumentException("未注册主动访问第三方接口处理器：" + channelCode + ":" + apiCode));
-        IntegrationAuthDefinition authDefinition = authRepository.findByChannel(channelCode, IntegrationDirection.OUTBOUND).orElse(null);
-        if (isNonPagedApi(definition)) {
-            return executeNonPagedApi(definition, handler, authDefinition, request);
+        IntegrationOutboundHandler handler = strategyRegistry.findOutboundHandler(
+                        channelCode, apiCode, IntegrationOperationType.PULL)
+                .orElseThrow(() -> new IllegalArgumentException("未注册主动获取第三方接口处理器：" + channelCode + ":" + apiCode));
+        IntegrationAuthDefinition authDefinition = authDefinitionService
+                .findByChannel(channelCode, IntegrationDirection.OUTBOUND)
+                .orElse(null);
+        if (!definition.isBatchEnabled()) {
+            return executeSinglePull(definition, handler, authDefinition, request);
         }
-        return executePagedApi(definition, handler, authDefinition, request);
+        return executeBatchPull(definition, handler, authDefinition, request);
     }
 
     /**
-     * 执行非分页主动访问接口。
+     * 执行单次主动获取第三方接口。
      *
      * @param definition 接口定义
      * @param handler 主动访问处理器
      * @param authDefinition 鉴权定义
-     * @param request 分页请求
+     * @param request 主动获取请求
      * @return 汇总处理结果
      */
-    private IntegrationHandleResult executeNonPagedApi(
+    private IntegrationHandleResult executeSinglePull(
             IntegrationApiDefinition definition,
             IntegrationOutboundHandler handler,
             IntegrationAuthDefinition authDefinition,
-            IntegrationPageRequest request) {
-        IntegrationPageResult<?> pageResult = executePage(definition, handler, authDefinition, createNonPagedRequest(request));
-        return buildSinglePageSummary(definition, pageResult);
+            IntegrationOutboundRequest request) {
+        IntegrationOutboundRequest singleRequest = request == null ? new IntegrationOutboundRequest() : copyRequest(request);
+        IntegrationOutboundContext context = createPullContext(definition, authDefinition, singleRequest);
+        IntegrationPageResult<?> result = executePullOnce(definition, handler, context);
+        IntegrationHandleResult summary = new IntegrationHandleResult();
+        fillSummary(summary, definition, handler, result);
+        summary.setMessage("主动获取第三方接口完成");
+        return summary;
     }
 
     /**
-     * 执行分页主动访问接口。
+     * 执行分批主动获取第三方接口。
      *
      * @param definition 接口定义
      * @param handler 主动访问处理器
      * @param authDefinition 鉴权定义
-     * @param request 分页请求
+     * @param request 主动获取请求
      * @return 汇总处理结果
      */
-    private IntegrationHandleResult executePagedApi(
+    private IntegrationHandleResult executeBatchPull(
             IntegrationApiDefinition definition,
             IntegrationOutboundHandler handler,
             IntegrationAuthDefinition authDefinition,
-            IntegrationPageRequest request) {
+            IntegrationOutboundRequest request) {
+        validateBatchConfiguration(definition);
         IntegrationHandleResult summary = new IntegrationHandleResult();
-        IntegrationPageRequest currentRequest = request == null ? new IntegrationPageRequest() : copyRequest(request);
-        boolean continuePull;
-        do {
-            IntegrationPageResult<?> pageResult = executePage(definition, handler, authDefinition, currentRequest);
-            fillSummary(summary, definition, pageResult);
-            continuePull = shouldContinuePull(currentRequest, pageResult);
-            prepareNextPage(currentRequest, pageResult);
-        } while (continuePull);
-        summary.setMessage("主动访问分页接口完成");
+        List<Object> allRecords = new ArrayList<>();
+        IntegrationOutboundRequest currentRequest = request == null ? new IntegrationOutboundRequest() : copyRequest(request);
+        currentRequest.setPageNo(resolveBatchStartNo(definition));
+        currentRequest.setPageSize(resolveBatchSize(definition));
+        IntegrationOutboundContext firstContext = createPullContext(definition, authDefinition, currentRequest);
+        IntegrationPageResult<?> firstResult = executePullOnce(definition, handler, firstContext);
+        appendRecords(allRecords, firstResult);
+
+        int totalBatchCount = handler.resolveTotalBatchCount(firstContext, firstResult);
+        if (totalBatchCount > 0) {
+            validateBatchCount(totalBatchCount, definition);
+            IntegrationPageResult<?> currentResult = firstResult;
+            for (int index = 1; index < totalBatchCount; index++) {
+                prepareNextBatch(currentRequest, currentResult);
+                IntegrationOutboundContext context = createPullContext(definition, authDefinition, currentRequest);
+                currentResult = executePullOnce(definition, handler, context);
+                appendRecords(allRecords, currentResult);
+            }
+        } else {
+            executePullByNextFlag(allRecords, definition, handler, authDefinition, currentRequest, firstResult);
+        }
+        fillBatchSummary(summary, definition, handler, allRecords);
+        summary.setMessage("主动分批获取第三方接口完成");
         return summary;
     }
 
     /**
-     * 根据单页访问结果构建汇总结果。
+     * 将当前批次数据追加到分批拉取汇总列表。
      *
-     * @param definition 接口定义
-     * @param pageResult 单次访问结果
-     * @return 汇总处理结果
+     * @param allRecords 全部批次数据
+     * @param pageResult 当前批次结果
      */
-    private IntegrationHandleResult buildSinglePageSummary(
+    private void appendRecords(List<Object> allRecords, IntegrationPageResult<?> pageResult) {
+        if (pageResult != null && pageResult.getRecords() != null) {
+            allRecords.addAll(pageResult.getRecords());
+        }
+    }
+
+    /**
+     * 汇总全部批次数据并统一处理中间表。
+     *
+     * @param summary 汇总处理结果
+     * @param definition 接口定义
+     * @param handler 当前服务访问第三方处理器
+     * @param allRecords 全部批次数据
+     */
+    private void fillBatchSummary(
+            IntegrationHandleResult summary,
             IntegrationApiDefinition definition,
-            IntegrationPageResult<?> pageResult) {
-        IntegrationHandleResult summary = new IntegrationHandleResult();
-        fillSummary(summary, definition, pageResult);
-        summary.setMessage("主动访问非分页接口完成");
-        return summary;
+            IntegrationOutboundHandler handler,
+            List<Object> allRecords) {
+        IntegrationPageResult<Object> aggregateResult = new IntegrationPageResult<>();
+        aggregateResult.setRecords(allRecords);
+        aggregateResult.setTotal((long) allRecords.size());
+        fillSummary(summary, definition, handler, aggregateResult);
     }
 
     /**
@@ -200,61 +255,138 @@ public class IntegrationOutboundExecutor {
      *
      * @param summary 汇总处理结果
      * @param definition 接口定义
+     * @param handler 当前服务访问第三方处理器
      * @param pageResult 单次访问结果
      */
-    private void fillSummary(IntegrationHandleResult summary, IntegrationApiDefinition definition, IntegrationPageResult<?> pageResult) {
+    private void fillSummary(
+            IntegrationHandleResult summary,
+            IntegrationApiDefinition definition,
+            IntegrationOutboundHandler handler,
+            IntegrationPageResult<?> pageResult) {
         int size = countRecords(pageResult);
-        IntegrationStagingHandleResult stagingResult = stagingDispatcher.dispatchOutbound(definition, pageResult).orElse(null);
+        IntegrationHandleResult stagingResult = handler.getDataHandler() == null
+                ? null
+                : stagingDispatcher.dispatchOutbound(definition, pageResult, handler.getDataHandler());
         summary.setRequestCount(summary.getRequestCount() + resolveRequestCount(size, stagingResult));
         summary.setSuccessCount(summary.getSuccessCount() + resolveSuccessCount(size, stagingResult));
         summary.setFailCount(summary.getFailCount() + resolveFailCount(stagingResult));
     }
 
     /**
-     * 判断接口是否为非分页主动访问接口。
+     * 准备下一批主动获取请求参数。
      *
-     * @param definition 接口定义
-     * @return 是否为非分页接口
+     * @param request 当前分批请求
+     * @param pageResult 当前批次结果
      */
-    private boolean isNonPagedApi(IntegrationApiDefinition definition) {
-        return definition.getPageType() == null || IntegrationPageType.NONE == definition.getPageType();
-    }
-
-    /**
-     * 创建非分页请求参数。
-     *
-     * @param request 原始分页请求
-     * @return 非分页请求参数
-     */
-    private IntegrationPageRequest createNonPagedRequest(IntegrationPageRequest request) {
-        IntegrationPageRequest nonPagedRequest = request == null ? new IntegrationPageRequest() : copyRequest(request);
-        nonPagedRequest.setPageNo(null);
-        nonPagedRequest.setPageSize(null);
-        nonPagedRequest.setCursor(null);
-        nonPagedRequest.setPullAll(false);
-        return nonPagedRequest;
-    }
-
-    /**
-     * 判断是否继续拉取下一页。
-     *
-     * @param request 当前分页请求
-     * @param pageResult 当前分页结果
-     * @return 是否继续拉取下一页
-     */
-    private boolean shouldContinuePull(IntegrationPageRequest request, IntegrationPageResult<?> pageResult) {
-        return Boolean.TRUE.equals(request.getPullAll()) && pageResult != null && Boolean.TRUE.equals(pageResult.getHasNext());
-    }
-
-    /**
-     * 准备下一页请求参数。
-     *
-     * @param request 当前分页请求
-     * @param pageResult 当前分页结果
-     */
-    private void prepareNextPage(IntegrationPageRequest request, IntegrationPageResult<?> pageResult) {
+    private void prepareNextBatch(IntegrationOutboundRequest request, IntegrationPageResult<?> pageResult) {
         request.setPageNo(request.getPageNo() == null ? 2 : request.getPageNo() + 1);
         request.setCursor(pageResult == null ? null : pageResult.getNextCursor());
+    }
+
+    /**
+     * 在处理器无法提前确定总次数时依据下一批标记继续获取。
+     *
+     * @param summary 汇总处理结果
+     * @param definition 接口定义
+     * @param handler 主动获取处理器
+     * @param authDefinition 鉴权定义
+     * @param request 当前分批请求
+     * @param firstResult 首次请求结果
+     */
+    private void executePullByNextFlag(
+            List<Object> allRecords,
+            IntegrationApiDefinition definition,
+            IntegrationOutboundHandler handler,
+            IntegrationAuthDefinition authDefinition,
+            IntegrationOutboundRequest request,
+            IntegrationPageResult<?> firstResult) {
+        IntegrationPageResult<?> currentResult = firstResult;
+        int batchCount = 1;
+        int maxBatchCount = resolveMaxBatchCount(definition);
+        while (currentResult != null && Boolean.TRUE.equals(currentResult.getHasNext())) {
+            if (batchCount >= maxBatchCount) {
+                throw new IllegalArgumentException("主动获取批次数超过配置上限：" + maxBatchCount);
+            }
+            prepareNextBatch(request, currentResult);
+            IntegrationOutboundContext context = createPullContext(definition, authDefinition, request);
+            currentResult = executePullOnce(definition, handler, context);
+            appendRecords(allRecords, currentResult);
+            batchCount++;
+        }
+    }
+
+    /**
+     * 校验处理器返回的总批次数。
+     *
+     * @param totalBatchCount 总批次数
+     * @param definition 接口定义
+     */
+    private void validateBatchCount(int totalBatchCount, IntegrationApiDefinition definition) {
+        if (totalBatchCount < 1) {
+            throw new IllegalArgumentException("主动访问总批次数必须大于零");
+        }
+        int maxBatchCount = resolveMaxBatchCount(definition);
+        if (totalBatchCount > maxBatchCount) {
+            throw new IllegalArgumentException("主动访问批次数超过配置上限：" + maxBatchCount);
+        }
+    }
+
+    /**
+     * 获取有效起始批次序号。
+     *
+     * @param definition 接口定义
+     * @return 起始批次序号
+     */
+    private int resolveBatchStartNo(IntegrationApiDefinition definition) {
+        return definition.getBatchStartNo() == null ? 1 : definition.getBatchStartNo();
+    }
+
+    /**
+     * 获取有效单批数据数量。
+     *
+     * @param definition 接口定义
+     * @return 单批数据数量
+     */
+    private int resolveBatchSize(IntegrationApiDefinition definition) {
+        if (definition.getBatchSize() == null || definition.getBatchSize() <= 0) {
+            throw new IllegalArgumentException("单批数据数量必须大于零");
+        }
+        return definition.getBatchSize();
+    }
+
+    /**
+     * 获取有效最大批次数。
+     *
+     * @param definition 接口定义
+     * @return 最大批次数
+     */
+    private int resolveMaxBatchCount(IntegrationApiDefinition definition) {
+        if (definition.getMaxBatchCount() == null || definition.getMaxBatchCount() <= 0) {
+            throw new IllegalArgumentException("最大批次数必须大于零");
+        }
+        return definition.getMaxBatchCount();
+    }
+
+    /**
+     * 校验分批请求配置。
+     *
+     * @param definition 接口定义
+     */
+    private void validateBatchConfiguration(IntegrationApiDefinition definition) {
+        resolveBatchSize(definition);
+        resolveMaxBatchCount(definition);
+        if (definition.getBatchStartNo() == null || definition.getBatchStartNo() < 0) {
+            throw new IllegalArgumentException("起始批次序号不能小于零");
+        }
+        if (definition.getBatchParamPosition() == null) {
+            throw new IllegalArgumentException("必须配置分批参数放置位置");
+        }
+        if (definition.getBatchNoParam() == null || definition.getBatchNoParam().isBlank()) {
+            throw new IllegalArgumentException("必须配置批次序号参数名称");
+        }
+        if (definition.getBatchSizeParam() == null || definition.getBatchSizeParam().isBlank()) {
+            throw new IllegalArgumentException("必须配置单批数量参数名称");
+        }
     }
 
     /**
@@ -268,18 +400,252 @@ public class IntegrationOutboundExecutor {
     }
 
     /**
+     * 向第三方接口推送数据。
+     *
+     * @param channelCode 第三方系统编码
+     * @param apiCode 第三方接口编码
+     * @param request 推送请求
+     * @return 推送汇总结果
+     */
+    public IntegrationHandleResult push(
+            String channelCode,
+            String apiCode,
+            IntegrationOutboundRequest request) {
+        IntegrationApiDefinition definition = apiDefinitionService
+                .findByCode(channelCode, apiCode, IntegrationDirection.OUTBOUND, IntegrationOperationType.PUSH)
+                .orElseThrow(() -> new IllegalArgumentException("未配置主动推送第三方接口：" + channelCode + ":" + apiCode));
+        if (!definition.isEnabled()) {
+            throw new IllegalArgumentException("主动推送第三方接口未启用：" + channelCode + ":" + apiCode);
+        }
+        IntegrationOutboundHandler handler = strategyRegistry.findOutboundHandler(
+                        channelCode, apiCode, IntegrationOperationType.PUSH)
+                .orElseThrow(() -> new IllegalArgumentException("未注册主动推送第三方接口处理器：" + channelCode + ":" + apiCode));
+        IntegrationAuthDefinition authDefinition = authDefinitionService
+                .findByChannel(channelCode, IntegrationDirection.OUTBOUND)
+                .orElse(null);
+        IntegrationOutboundContext context = createPushContext(definition, authDefinition, request);
+        if (!definition.isBatchEnabled()) {
+            return executeSinglePush(definition, handler, context);
+        }
+        return executeBatchPush(definition, handler, context);
+    }
+
+    /**
+     * 执行不分批推送。
+     *
+     * @param definition 接口定义
+     * @param handler 主动推送处理器
+     * @param context 推送执行上下文
+     * @return 推送汇总结果
+     */
+    private IntegrationHandleResult executeSinglePush(
+            IntegrationApiDefinition definition,
+            IntegrationOutboundHandler handler,
+            IntegrationOutboundContext context) {
+        List<?> records = handler.loadAllPushData(context);
+        if (records == null || records.isEmpty()) {
+            return createEmptyPushResult();
+        }
+        IntegrationHandleResult result = executePushOnce(definition, handler, context, records, null);
+        return aggregatePushResults(1, List.of(result));
+    }
+
+    /**
+     * 执行分批推送。
+     *
+     * @param definition 接口定义
+     * @param handler 主动推送处理器
+     * @param context 推送执行上下文
+     * @return 推送汇总结果
+     */
+    private IntegrationHandleResult executeBatchPush(
+            IntegrationApiDefinition definition,
+            IntegrationOutboundHandler handler,
+            IntegrationOutboundContext context) {
+        validateBatchConfiguration(definition);
+        long totalCount = handler.countPushData(context);
+        if (totalCount < 0) {
+            throw new IllegalArgumentException("待推送数据总数量不能小于零");
+        }
+        if (totalCount == 0) {
+            return createEmptyPushResult();
+        }
+        int batchSize = resolveBatchSize(definition);
+        long calculatedBatchCount = totalCount / batchSize + (totalCount % batchSize == 0 ? 0 : 1);
+        int totalBatchCount = Math.toIntExact(calculatedBatchCount);
+        validateBatchCount(totalBatchCount, definition);
+
+        List<IntegrationHandleResult> results = new ArrayList<>();
+        int startBatchNo = resolveBatchStartNo(definition);
+        for (int index = 0; index < totalBatchCount; index++) {
+            int batchNo = startBatchNo + index;
+            List<?> records = handler.loadPushData(context, batchNo, batchSize);
+            if (records == null || records.isEmpty()) {
+                break;
+            }
+            IntegrationHandleResult result = executePushOnce(definition, handler, context, records, batchNo);
+            results.add(result);
+            if (!result.isSuccess()) {
+                break;
+            }
+        }
+        return aggregatePushResults(totalBatchCount, results);
+    }
+
+    /**
+     * 创建主动推送执行上下文。
+     *
+     * @param definition 接口定义
+     * @param authDefinition 鉴权定义
+     * @param request 推送请求
+     * @return 推送执行上下文
+     */
+    private IntegrationOutboundContext createPushContext(
+            IntegrationApiDefinition definition,
+            IntegrationAuthDefinition authDefinition,
+            IntegrationOutboundRequest request) {
+        IntegrationOutboundContext context = new IntegrationOutboundContext();
+        context.setApiDefinition(definition);
+        context.setRequest(request == null ? new IntegrationOutboundRequest() : copyRequest(request));
+        context.setAuthDefinition(authDefinition);
+        return context;
+    }
+
+    /**
+     * 单次向第三方接口推送当前批次数据。
+     *
+     * @param definition 接口定义
+     * @param handler 主动推送处理器
+     * @param context 推送执行上下文
+     * @param records 当前批次数据
+     * @param batchNo 当前批次序号
+     * @return 单次推送结果
+     */
+    private IntegrationHandleResult executePushOnce(
+            IntegrationApiDefinition definition,
+            IntegrationOutboundHandler handler,
+            IntegrationOutboundContext context,
+            List<?> records,
+            Integer batchNo) {
+        int batchSize = definition.isBatchEnabled() ? resolveBatchSize(definition) : records.size();
+        context.setRecords(records);
+        context.setBatchNo(batchNo);
+        context.setBatchSize(batchSize);
+        context.setAssembledRequest(apiDefinitionService.buildRequest(
+                definition,
+                context.getRequest().getParameters(),
+                records,
+                batchNo,
+                batchSize));
+        authService.applyOutboundAuth(context.getAuthDefinition(), definition, context.getAssembledRequest());
+
+        LocalDateTime startTime = LocalDateTime.now();
+        IntegrationLogRecord logRecord = createPushLogRecord(definition, context, startTime);
+        try {
+            IntegrationHandleResult result = handler.push(context);
+            if (result == null) {
+                throw new IllegalArgumentException("主动推送处理器返回结果不能为空");
+            }
+            logRecord.setRequestCount(result.getRequestCount());
+            logRecord.setSuccessCount(result.getSuccessCount());
+            logRecord.setFailCount(result.getFailCount());
+            logRecord.setStatus(result.isSuccess() ? IntegrationStatus.SUCCESS : IntegrationStatus.FAILED);
+            return result;
+        } catch (RuntimeException exception) {
+            logRecord.setStatus(IntegrationStatus.FAILED);
+            logRecord.setErrorMsg(exception.getClass().getSimpleName());
+            throw exception;
+        } finally {
+            finishLog(logRecord, startTime);
+        }
+    }
+
+    /**
+     * 创建主动推送调用日志。
+     *
+     * @param definition 接口定义
+     * @param context 推送执行上下文
+     * @param startTime 开始时间
+     * @return 主动推送调用日志
+     */
+    private IntegrationLogRecord createPushLogRecord(
+            IntegrationApiDefinition definition,
+            IntegrationOutboundContext context,
+            LocalDateTime startTime) {
+        IntegrationLogRecord record = new IntegrationLogRecord();
+        record.setTraceId(UUID.randomUUID().toString());
+        record.setChannelCode(definition.getChannelCode());
+        record.setApiCode(definition.getApiCode());
+        record.setDirection(IntegrationDirection.OUTBOUND);
+        record.setRequestMethod(definition.getRequestMethod());
+        record.setRequestPath(resolveRequestUrl(definition));
+        record.setRequestCount(context.getRecords().size());
+        record.setPageNo(context.getBatchNo());
+        record.setPageSize(context.getBatchSize());
+        record.setAuthStatus(resolveAuthStatus(context.getAuthDefinition()));
+        record.setStartTime(startTime);
+        return record;
+    }
+
+    /**
+     * 汇总各批次推送结果。
+     *
+     * @param totalBatchCount 计划推送批次数
+     * @param results 已执行批次结果
+     * @return 推送汇总结果
+     */
+    private IntegrationHandleResult aggregatePushResults(
+            int totalBatchCount,
+            List<IntegrationHandleResult> results) {
+        IntegrationHandleResult aggregate = new IntegrationHandleResult();
+        aggregate.setTotalBatchCount(totalBatchCount);
+        aggregate.setBatchResults(new ArrayList<>(results));
+        for (IntegrationHandleResult result : results) {
+            aggregate.setRequestCount(aggregate.getRequestCount() + result.getRequestCount());
+            aggregate.setSuccessCount(aggregate.getSuccessCount() + result.getSuccessCount());
+            aggregate.setFailCount(aggregate.getFailCount() + result.getFailCount());
+            if (result.isSuccess()) {
+                aggregate.setSuccessBatchCount(aggregate.getSuccessBatchCount() + 1);
+            } else {
+                aggregate.setFailBatchCount(aggregate.getFailBatchCount() + 1);
+            }
+        }
+        boolean success = aggregate.getFailBatchCount() == 0 && results.size() == totalBatchCount;
+        aggregate.setSuccess(success);
+        aggregate.setMessage(success ? "主动推送第三方接口完成" : "主动推送第三方接口未全部完成");
+        return aggregate;
+    }
+
+    /**
+     * 创建无待推送数据的成功结果。
+     *
+     * @return 空数据推送结果
+     */
+    private IntegrationHandleResult createEmptyPushResult() {
+        IntegrationHandleResult result = new IntegrationHandleResult();
+        result.setSuccess(true);
+        result.setMessage("没有待推送数据");
+        return result;
+    }
+
+    /**
      * 异步拉取指定第三方系统下全部主动访问接口数据。
      *
      * @param channelCode 第三方系统编码
      * @param request 分页请求
      * @return 第三方接口异步拉取任务结果
      */
-    public IntegrationPullTaskResult executeAllAsync(String channelCode, IntegrationPageRequest request) {
-        List<IntegrationApiDefinition> definitions = apiDefinitionRepository.findOutboundApis(channelCode);
+    public IntegrationPullTaskResult executeAllAsync(String channelCode, IntegrationOutboundRequest request) {
+        cleanupExpiredTasks();
+        if (pullTaskResultMap.size() >= MAX_TASK_RESULT_COUNT) {
+            throw new IllegalStateException("异步拉取任务数量已达到上限");
+        }
+        List<IntegrationApiDefinition> definitions = apiDefinitionService.findOutboundApis(channelCode);
         IntegrationPullTaskResult taskResult = createTaskResult(channelCode, definitions);
         pullTaskResultMap.put(taskResult.getTaskId(), taskResult);
+        pullTaskCreateTimeMap.put(taskResult.getTaskId(), System.currentTimeMillis());
         CompletableFuture.runAsync(() -> executeAll(taskResult, definitions, request), pullTaskExecutor);
-        return taskResult;
+        return copyTaskResult(taskResult);
     }
 
     /**
@@ -289,7 +655,8 @@ public class IntegrationOutboundExecutor {
      * @return 第三方接口异步拉取任务结果
      */
     public Optional<IntegrationPullTaskResult> findPullTaskResult(String taskId) {
-        return Optional.ofNullable(pullTaskResultMap.get(taskId));
+        cleanupExpiredTasks();
+        return Optional.ofNullable(pullTaskResultMap.get(taskId)).map(this::copyTaskResult);
     }
 
     /**
@@ -302,31 +669,45 @@ public class IntegrationOutboundExecutor {
     private void executeAll(
             IntegrationPullTaskResult taskResult,
             List<IntegrationApiDefinition> definitions,
-            IntegrationPageRequest request) {
-        taskResult.setStatus(IntegrationPullTaskStatus.RUNNING);
-        taskResult.setStartTime(LocalDateTime.now());
+            IntegrationOutboundRequest request) {
+        synchronized (taskResult) {
+            taskResult.setStatus(IntegrationStatus.RUNNING);
+            taskResult.setStartTime(LocalDateTime.now());
+        }
         try {
             for (IntegrationApiDefinition definition : definitions) {
-                taskResult.setCurrentApiCode(definition.getApiCode());
+                synchronized (taskResult) {
+                    taskResult.setCurrentApiCode(definition.getApiCode());
+                }
                 IntegrationPullTaskResult.IntegrationPullApiResult apiResult = executeOneApi(definition, copyRequest(request));
-                taskResult.getApiResults().add(apiResult);
-                taskResult.setFinishedApiCount(taskResult.getFinishedApiCount() + 1);
-                taskResult.setRequestCount(taskResult.getRequestCount() + apiResult.getRequestCount());
-                taskResult.setSuccessCount(taskResult.getSuccessCount() + apiResult.getSuccessCount());
-                taskResult.setFailCount(taskResult.getFailCount() + apiResult.getFailCount());
-                if (apiResult.isSuccess()) {
-                    taskResult.setSuccessApiCount(taskResult.getSuccessApiCount() + 1);
-                } else {
-                    taskResult.setFailApiCount(taskResult.getFailApiCount() + 1);
+                synchronized (taskResult) {
+                    taskResult.getApiResults().add(apiResult);
+                    taskResult.setFinishedApiCount(taskResult.getFinishedApiCount() + 1);
+                    taskResult.setRequestCount(taskResult.getRequestCount() + apiResult.getRequestCount());
+                    taskResult.setSuccessCount(taskResult.getSuccessCount() + apiResult.getSuccessCount());
+                    taskResult.setFailCount(taskResult.getFailCount() + apiResult.getFailCount());
+                    if (apiResult.isSuccess()) {
+                        taskResult.setSuccessApiCount(taskResult.getSuccessApiCount() + 1);
+                    } else {
+                        taskResult.setFailApiCount(taskResult.getFailApiCount() + 1);
+                    }
                 }
             }
-            taskResult.setStatus(taskResult.getFailApiCount() > 0 ? IntegrationPullTaskStatus.FAILED : IntegrationPullTaskStatus.SUCCESS);
+            synchronized (taskResult) {
+                taskResult.setStatus(taskResult.getFailApiCount() > 0
+                        ? IntegrationStatus.FAILED
+                        : IntegrationStatus.SUCCESS);
+            }
         } catch (RuntimeException exception) {
-            taskResult.setStatus(IntegrationPullTaskStatus.FAILED);
-            taskResult.setErrorMessage(exception.getMessage());
+            synchronized (taskResult) {
+                taskResult.setStatus(IntegrationStatus.FAILED);
+                taskResult.setErrorMessage(exception.getClass().getSimpleName());
+            }
         } finally {
-            taskResult.setCurrentApiCode(null);
-            taskResult.setEndTime(LocalDateTime.now());
+            synchronized (taskResult) {
+                taskResult.setCurrentApiCode(null);
+                taskResult.setEndTime(LocalDateTime.now());
+            }
         }
     }
 
@@ -339,7 +720,7 @@ public class IntegrationOutboundExecutor {
      */
     private IntegrationPullTaskResult.IntegrationPullApiResult executeOneApi(
             IntegrationApiDefinition definition,
-            IntegrationPageRequest request) {
+            IntegrationOutboundRequest request) {
         IntegrationPullTaskResult.IntegrationPullApiResult apiResult = new IntegrationPullTaskResult.IntegrationPullApiResult();
         apiResult.setApiCode(definition.getApiCode());
         apiResult.setApiName(definition.getApiName());
@@ -369,9 +750,75 @@ public class IntegrationOutboundExecutor {
         IntegrationPullTaskResult taskResult = new IntegrationPullTaskResult();
         taskResult.setTaskId(UUID.randomUUID().toString());
         taskResult.setChannelCode(channelCode);
-        taskResult.setStatus(IntegrationPullTaskStatus.PENDING);
+        taskResult.setStatus(IntegrationStatus.PENDING);
         taskResult.setTotalApiCount(definitions.size());
         return taskResult;
+    }
+
+    /**
+     * 创建异步拉取任务结果快照。
+     *
+     * @param source 当前任务结果
+     * @return 不再被后台线程修改的任务结果快照
+     */
+    private IntegrationPullTaskResult copyTaskResult(IntegrationPullTaskResult source) {
+        synchronized (source) {
+            IntegrationPullTaskResult copy = new IntegrationPullTaskResult();
+            copy.setTaskId(source.getTaskId());
+            copy.setChannelCode(source.getChannelCode());
+            copy.setStatus(source.getStatus());
+            copy.setCurrentApiCode(source.getCurrentApiCode());
+            copy.setTotalApiCount(source.getTotalApiCount());
+            copy.setFinishedApiCount(source.getFinishedApiCount());
+            copy.setSuccessApiCount(source.getSuccessApiCount());
+            copy.setFailApiCount(source.getFailApiCount());
+            copy.setRequestCount(source.getRequestCount());
+            copy.setSuccessCount(source.getSuccessCount());
+            copy.setFailCount(source.getFailCount());
+            copy.setErrorMessage(source.getErrorMessage());
+            copy.setStartTime(source.getStartTime());
+            copy.setEndTime(source.getEndTime());
+            List<IntegrationPullTaskResult.IntegrationPullApiResult> apiResults = new ArrayList<>();
+            for (IntegrationPullTaskResult.IntegrationPullApiResult apiResult : source.getApiResults()) {
+                apiResults.add(copyApiResult(apiResult));
+            }
+            copy.setApiResults(apiResults);
+            return copy;
+        }
+    }
+
+    /**
+     * 复制单个接口拉取结果。
+     *
+     * @param source 单个接口拉取结果
+     * @return 单个接口拉取结果副本
+     */
+    private IntegrationPullTaskResult.IntegrationPullApiResult copyApiResult(
+            IntegrationPullTaskResult.IntegrationPullApiResult source) {
+        IntegrationPullTaskResult.IntegrationPullApiResult copy =
+                new IntegrationPullTaskResult.IntegrationPullApiResult();
+        copy.setApiCode(source.getApiCode());
+        copy.setApiName(source.getApiName());
+        copy.setSortOrder(source.getSortOrder());
+        copy.setSuccess(source.isSuccess());
+        copy.setRequestCount(source.getRequestCount());
+        copy.setSuccessCount(source.getSuccessCount());
+        copy.setFailCount(source.getFailCount());
+        copy.setErrorMessage(source.getErrorMessage());
+        return copy;
+    }
+
+    /**
+     * 清理超过保留时间的异步任务结果。
+     */
+    private void cleanupExpiredTasks() {
+        long expireBefore = System.currentTimeMillis() - TASK_RETENTION_MILLIS;
+        pullTaskCreateTimeMap.forEach((taskId, createTime) -> {
+            if (createTime < expireBefore) {
+                pullTaskCreateTimeMap.remove(taskId, createTime);
+                pullTaskResultMap.remove(taskId);
+            }
+        });
     }
 
     /**
@@ -380,50 +827,73 @@ public class IntegrationOutboundExecutor {
      * @param request 原始分页请求
      * @return 复制后的分页请求
      */
-    private IntegrationPageRequest copyRequest(IntegrationPageRequest request) {
+    private IntegrationOutboundRequest copyRequest(IntegrationOutboundRequest request) {
         if (request == null) {
             return null;
         }
-        IntegrationPageRequest copy = new IntegrationPageRequest();
+        IntegrationOutboundRequest copy = new IntegrationOutboundRequest();
         copy.setPageNo(request.getPageNo());
         copy.setPageSize(request.getPageSize());
         copy.setCursor(request.getCursor());
         copy.setStartTime(request.getStartTime());
         copy.setEndTime(request.getEndTime());
         copy.setPullAll(request.getPullAll());
+        copy.setParameters(request.getParameters() == null
+                ? Collections.emptyMap()
+                : new java.util.LinkedHashMap<>(request.getParameters()));
         return copy;
     }
 
     /**
-     * 执行单页主动访问。
+     * 创建主动获取第三方接口的执行上下文。
      *
      * @param definition 接口定义
-     * @param handler 主动访问处理器
      * @param authDefinition 鉴权定义
-     * @param request 分页请求
-     * @return 单页访问结果
+     * @param request 主动获取请求
+     * @return 主动获取执行上下文
      */
-    private IntegrationPageResult<?> executePage(
+    private IntegrationOutboundContext createPullContext(
+            IntegrationApiDefinition definition,
+            IntegrationAuthDefinition authDefinition,
+            IntegrationOutboundRequest request) {
+        IntegrationOutboundContext context = new IntegrationOutboundContext();
+        context.setApiDefinition(definition);
+        context.setRequest(request);
+        context.setAuthDefinition(authDefinition);
+        context.setAssembledRequest(apiDefinitionService.buildRequest(
+                definition,
+                request == null ? Collections.emptyMap() : request.getParameters(),
+                null,
+                definition.isBatchEnabled() && request != null ? request.getPageNo() : null,
+                definition.isBatchEnabled() && request != null ? request.getPageSize() : null));
+        authService.applyOutboundAuth(authDefinition, definition, context.getAssembledRequest());
+        return context;
+    }
+
+    /**
+     * 执行单次主动获取第三方接口。
+     *
+     * @param definition 接口定义
+     * @param handler 主动获取处理器
+     * @param context 主动获取执行上下文
+     * @return 单次访问结果
+     */
+    private IntegrationPageResult<?> executePullOnce(
             IntegrationApiDefinition definition,
             IntegrationOutboundHandler handler,
-            IntegrationAuthDefinition authDefinition,
-            IntegrationPageRequest request) {
+            IntegrationOutboundContext context) {
         LocalDateTime startTime = LocalDateTime.now();
+        IntegrationOutboundRequest request = context.getRequest();
         IntegrationLogRecord logRecord = createLogRecord(definition, request, startTime);
         try {
-            IntegrationOutboundContext context = new IntegrationOutboundContext();
-            context.setApiDefinition(definition);
-            context.setPageRequest(request);
-            context.setAuthHeaders(authService.buildOutboundHeaders(authDefinition));
-            context.setAuthQueries(authService.buildOutboundQueries(authDefinition));
-            logRecord.setAuthStatus(authDefinition == null ? IntegrationAuthStatus.SKIP : IntegrationAuthStatus.SUCCESS);
+            logRecord.setAuthStatus(resolveAuthStatus(context.getAuthDefinition()));
             IntegrationPageResult<?> result = handler.pull(context);
             fillResult(logRecord, result);
-            logRecord.setStatus(IntegrationLogStatus.SUCCESS);
+            logRecord.setStatus(IntegrationStatus.SUCCESS);
             return result;
         } catch (RuntimeException exception) {
-            logRecord.setStatus(IntegrationLogStatus.FAIL);
-            logRecord.setErrorMsg(exception.getMessage());
+            logRecord.setStatus(IntegrationStatus.FAILED);
+            logRecord.setErrorMsg(exception.getClass().getSimpleName());
             throw exception;
         } finally {
             finishLog(logRecord, startTime);
@@ -440,7 +910,7 @@ public class IntegrationOutboundExecutor {
      */
     private IntegrationLogRecord createLogRecord(
             IntegrationApiDefinition definition,
-            IntegrationPageRequest request,
+            IntegrationOutboundRequest request,
             LocalDateTime startTime) {
         IntegrationLogRecord record = new IntegrationLogRecord();
         record.setTraceId(UUID.randomUUID().toString());
@@ -448,10 +918,11 @@ public class IntegrationOutboundExecutor {
         record.setApiCode(definition.getApiCode());
         record.setDirection(IntegrationDirection.OUTBOUND);
         record.setRequestMethod(definition.getRequestMethod());
-        record.setRequestPath(definition.getRequestPath());
-        record.setPageNo(request.getPageNo());
-        record.setPageSize(request.getPageSize());
-        record.setCursorValue(request.getCursor());
+        record.setRequestPath(resolveRequestUrl(definition));
+        if (request != null) {
+            record.setPageNo(request.getPageNo());
+            record.setPageSize(request.getPageSize());
+        }
         record.setStartTime(startTime);
         return record;
     }
@@ -468,7 +939,6 @@ public class IntegrationOutboundExecutor {
         record.setSuccessCount(size);
         record.setFailCount(0);
         record.setTotalCount(result == null ? null : result.getTotal());
-        record.setResponseBody(toJson(result));
     }
 
     /**
@@ -478,8 +948,8 @@ public class IntegrationOutboundExecutor {
      * @param stagingResult 中间表处理结果
      * @return 请求数据数量
      */
-    private int resolveRequestCount(int pageSize, IntegrationStagingHandleResult stagingResult) {
-        return stagingResult == null ? pageSize : stagingResult.getTotalCount();
+    private int resolveRequestCount(int pageSize, IntegrationHandleResult stagingResult) {
+        return stagingResult == null ? pageSize : stagingResult.getRequestCount();
     }
 
     /**
@@ -489,7 +959,7 @@ public class IntegrationOutboundExecutor {
      * @param stagingResult 中间表处理结果
      * @return 成功数据数量
      */
-    private int resolveSuccessCount(int pageSize, IntegrationStagingHandleResult stagingResult) {
+    private int resolveSuccessCount(int pageSize, IntegrationHandleResult stagingResult) {
         return stagingResult == null ? pageSize : stagingResult.getSuccessCount();
     }
 
@@ -499,8 +969,41 @@ public class IntegrationOutboundExecutor {
      * @param stagingResult 中间表处理结果
      * @return 失败数据数量
      */
-    private int resolveFailCount(IntegrationStagingHandleResult stagingResult) {
+    private int resolveFailCount(IntegrationHandleResult stagingResult) {
         return stagingResult == null ? 0 : stagingResult.getFailCount();
+    }
+
+    /**
+     * 根据鉴权配置解析统计日志中的鉴权状态。
+     *
+     * @param authDefinition 鉴权配置
+     * @return 鉴权状态
+     */
+    private IntegrationStatus resolveAuthStatus(IntegrationAuthDefinition authDefinition) {
+        return authDefinition == null
+                || !authDefinition.isEnabled()
+                || authDefinition.getAuthType() == IntegrationAuthType.NONE
+                ? IntegrationStatus.SKIPPED
+                : IntegrationStatus.SUCCESS;
+    }
+
+    /**
+     * 组装不包含查询参数的请求地址。
+     *
+     * @param definition 接口定义
+     * @return 请求地址
+     */
+    private String resolveRequestUrl(IntegrationApiDefinition definition) {
+        String baseUrl = definition.getBaseUrl() == null ? "" : definition.getBaseUrl();
+        String requestPath = definition.getRequestPath() == null ? "" : definition.getRequestPath();
+        if (baseUrl.endsWith("/") && requestPath.startsWith("/")) {
+            return baseUrl + requestPath.substring(1);
+        }
+        if (!baseUrl.isEmpty() && !baseUrl.endsWith("/")
+                && !requestPath.isEmpty() && !requestPath.startsWith("/")) {
+            return baseUrl + "/" + requestPath;
+        }
+        return baseUrl + requestPath;
     }
 
     /**
@@ -513,20 +1016,12 @@ public class IntegrationOutboundExecutor {
         LocalDateTime endTime = LocalDateTime.now();
         record.setEndTime(endTime);
         record.setDurationMs(Duration.between(startTime, endTime).toMillis());
-        logRepository.save(record);
-    }
-
-    /**
-     * 将对象转换为 JSON 字符串。
-     *
-     * @param value 待转换对象
-     * @return JSON 字符串
-     */
-    private String toJson(Object value) {
         try {
-            return objectMapper.writeValueAsString(value);
-        } catch (Exception exception) {
-            return null;
+            logRecordService.save(record);
+        } catch (RuntimeException exception) {
+            LOGGER.warn("第三方接口统计日志保存失败，traceId={}，异常类型={}",
+                    record.getTraceId(), exception.getClass().getSimpleName());
         }
     }
+
 }

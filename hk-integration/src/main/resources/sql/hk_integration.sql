@@ -5,18 +5,29 @@ CREATE TABLE sys_integration_api (
     api_code VARCHAR(64) NOT NULL,
     api_name VARCHAR(100),
     direction VARCHAR(20) NOT NULL,
+    operation_type VARCHAR(20) NOT NULL DEFAULT 'PULL',
     request_method VARCHAR(10),
     request_path VARCHAR(500),
     base_url VARCHAR(500),
-    auth_type VARCHAR(50),
-    page_type VARCHAR(30),
+    request_header_params JSON,
+    request_body_params JSON,
+    batch_enabled CHAR(1) DEFAULT '0',
+    batch_param_position VARCHAR(20),
+    batch_no_param VARCHAR(64),
+    batch_size_param VARCHAR(64),
+    batch_start_no INT DEFAULT 1,
+    batch_size INT DEFAULT 100,
+    max_batch_count INT DEFAULT 1000,
+    connect_timeout INT DEFAULT 5000,
+    read_timeout INT DEFAULT 30000,
     sort_order INT DEFAULT 0,
     enabled CHAR(1) DEFAULT '1',
     remark VARCHAR(500),
     create_by VARCHAR(64),
     create_time DATETIME,
     update_by VARCHAR(64),
-    update_time DATETIME
+    update_time DATETIME,
+    UNIQUE KEY uk_integration_api_operation (channel_code, api_code, direction, operation_type)
 );
 
 CREATE TABLE sys_integration_auth (
@@ -34,8 +45,11 @@ CREATE TABLE sys_integration_auth (
     expire_time DATETIME,
     enabled CHAR(1) DEFAULT '1',
     remark VARCHAR(500),
+    create_by VARCHAR(64),
     create_time DATETIME,
-    update_time DATETIME
+    update_by VARCHAR(64),
+    update_time DATETIME,
+    UNIQUE KEY uk_integration_auth_direction (channel_code, auth_direction)
 );
 
 CREATE TABLE sys_integration_log (
@@ -52,13 +66,10 @@ CREATE TABLE sys_integration_log (
     page_no INT,
     page_size INT,
     total_count BIGINT,
-    cursor_value VARCHAR(500),
     status VARCHAR(20),
     auth_status VARCHAR(20),
     auth_error_msg TEXT,
     caller_ip VARCHAR(64),
-    request_body TEXT,
-    response_body TEXT,
     error_msg TEXT,
     start_time DATETIME,
     end_time DATETIME,

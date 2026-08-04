@@ -1,8 +1,9 @@
 package com.hk.integration.controller;
 
 import com.hk.common.core.web.domain.AjaxResult;
+import com.hk.common.security.annotation.ApiWhitelist;
 import com.hk.integration.core.IntegrationInboundExecutor;
-import com.hk.integration.model.IntegrationHandleResult;
+import com.hk.integration.model.response.IntegrationHandleResult;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -24,6 +25,7 @@ import java.util.Map;
  */
 @RestController
 @RequestMapping("/integration/inbound")
+@ApiWhitelist
 @ConditionalOnProperty(prefix = "hk.integration.controller", name = "enabled", havingValue = "true", matchIfMissing = true)
 public class IntegrationInboundController {
     /**
@@ -60,6 +62,9 @@ public class IntegrationInboundController {
                 apiCode,
                 body,
                 extractHeaders(request),
+                extractQueries(request),
+                request.getMethod(),
+                request.getRequestURI(),
                 request.getRemoteAddr()
         );
         return AjaxResult.success(result);
@@ -78,5 +83,21 @@ public class IntegrationInboundController {
             headers.put(name, request.getHeader(name));
         }
         return headers;
+    }
+
+    /**
+     * 提取查询参数。
+     *
+     * @param request HTTP 请求对象
+     * @return 查询参数映射
+     */
+    private Map<String, String> extractQueries(HttpServletRequest request) {
+        Map<String, String> queries = new HashMap<>();
+        request.getParameterMap().forEach((name, values) -> {
+            if (values != null && values.length > 0) {
+                queries.put(name, values[0]);
+            }
+        });
+        return queries;
     }
 }
