@@ -1,5 +1,10 @@
 import {request} from './request'
-import {getPermissionResourceSnapshot, type PermissionContext, setPermissionResourceSnapshot} from './storage'
+import {
+    getPermissionResourceSnapshot,
+    getUserProfile,
+    type PermissionContext,
+    setPermissionResourceSnapshot
+} from './storage'
 
 export interface PermissionBtn {
     btnId: string | number
@@ -64,13 +69,13 @@ export function getPermissionResource() {
         path: '/system/permission/resource',
         method: 'GET'
     }).then((response) => {
-        setPermissionResourceSnapshot(response.data)
+        setPermissionResourceSnapshot(response.data, getUserProfile()?.userId)
         return response
     })
 }
 
 export function getCachedPermissionResource() {
-    return getPermissionResourceSnapshot<PermissionResource>()
+    return getPermissionResourceSnapshot<PermissionResource>(getUserProfile()?.userId)
 }
 
 export function resolvePageDisplayPermission(

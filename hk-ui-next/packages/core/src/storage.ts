@@ -6,7 +6,10 @@ const LOCK_PATH_KEY = 'hk-next-screen-lock-path'
 const REMEMBER_KEY = 'hk-next-remember-account'
 const PERMISSION_CONTEXT_KEY = 'hk-next-permission-context'
 const PERMISSION_RESOURCE_KEY = 'hk-next-permission-resource'
+const PERMISSION_RESOURCE_OWNER_KEY = 'hk-next-permission-resource-owner'
+const PERMISSION_RESOURCE_EXPIRES_AT_KEY = 'hk-next-permission-resource-expires-at'
 const COOKIE_MAX_AGE = 60 * 60 * 24 * 7
+const PERMISSION_RESOURCE_CACHE_TTL = 5 * 60 * 1000
 
 export interface UserProfile {
     userId?: string | number
@@ -33,9 +36,17 @@ export interface CachedPermissionResource {
     systems: unknown[]
 }
 
-export function getPermissionResourceSnapshot<T extends CachedPermissionResource = CachedPermissionResource>(): T | null {
+export function getPermissionResourceSnapshot<T extends CachedPermissionResource = CachedPermissionResource>(
+    userId?: string | number
+): T | null {
     const raw = sessionStorage.getItem(PERMISSION_RESOURCE_KEY)
     if (!raw) return null
+    const ownerId = sessionStorage.getItem(PERMISSION_RESOURCE_OWNER_KEY)
+    const expiresAt = Number(sessionStorage.getItem(PERMISSION_RESOURCE_EXPIRES_AT_KEY) || 0)
+    if (userId == null || ownerId !== String(userId) || expiresAt <= Date.now()) {
+        clearPermissionResourceSnapshot()
+        return null
+    }
     try {
         return JSON.parse(raw) as T
     } catch {
@@ -44,13 +55,26 @@ export function getPermissionResourceSnapshot<T extends CachedPermissionResource
     }
 }
 
-export function setPermissionResourceSnapshot(resource: CachedPermissionResource | null | undefined) {
-    if (resource) sessionStorage.setItem(PERMISSION_RESOURCE_KEY, JSON.stringify(resource))
-    else clearPermissionResourceSnapshot()
+export function setPermissionResourceSnapshot(
+    resource: CachedPermissionResource | null | undefined,
+    userId?: string | number
+) {
+    if (!resource || userId == null) {
+        clearPermissionResourceSnapshot()
+        return
+    }
+    sessionStorage.setItem(PERMISSION_RESOURCE_KEY, JSON.stringify(resource))
+    sessionStorage.setItem(PERMISSION_RESOURCE_OWNER_KEY, String(userId))
+    sessionStorage.setItem(
+        PERMISSION_RESOURCE_EXPIRES_AT_KEY,
+        String(Date.now() + PERMISSION_RESOURCE_CACHE_TTL)
+    )
 }
 
 export function clearPermissionResourceSnapshot() {
     sessionStorage.removeItem(PERMISSION_RESOURCE_KEY)
+    sessionStorage.removeItem(PERMISSION_RESOURCE_OWNER_KEY)
+    sessionStorage.removeItem(PERMISSION_RESOURCE_EXPIRES_AT_KEY)
 }
 
 export function getPermissionContext(): PermissionContext {

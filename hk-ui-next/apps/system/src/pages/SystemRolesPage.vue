@@ -173,7 +173,7 @@ onMounted(fetchRoles)
 <style scoped>
 .roles-workspace {
   width: 100%;
-  height: calc(100dvh - 144px);
+  height: 100%;
   min-width: 0;
   min-height: 0;
   display: grid;
@@ -186,7 +186,7 @@ onMounted(fetchRoles)
 
 @media (max-width: 960px) {
   .roles-workspace {
-    height: calc(100dvh - 244px);
+    height: 100%;
   }
 }
 </style>

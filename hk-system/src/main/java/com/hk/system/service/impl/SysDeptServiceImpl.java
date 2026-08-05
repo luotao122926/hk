@@ -6,7 +6,6 @@ import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.text.Convert;
 import com.hk.common.core.utils.SpringUtils;
 import com.hk.common.core.utils.StringUtils;
-import com.hk.common.datascope.annotation.DataScope;
 import com.hk.common.security.utils.SecurityUtils;
 import com.hk.system.api.domain.SysDept;
 import com.hk.system.api.domain.SysRole;
@@ -43,7 +42,6 @@ public class SysDeptServiceImpl extends ServiceImpl<SysDeptMapper, SysDept> impl
      * @return 部门信息集合
      */
     @Override
-    @DataScope(deptAlias = "d")
     public List<SysDept> selectDeptList(SysDept dept) {
         return deptMapper.selectDeptList(dept);
     }

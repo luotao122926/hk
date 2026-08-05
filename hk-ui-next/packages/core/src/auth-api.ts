@@ -1,5 +1,13 @@
 import {request} from './request'
-import {clearAuthSession, setAccessToken, setExpiresIn, setPermissionResourceSnapshot, setUserProfile} from './storage'
+import {
+    clearAuthSession,
+    clearPermissionResourceSnapshot,
+    clearUserProfile,
+    setAccessToken,
+    setExpiresIn,
+    setPermissionResourceSnapshot,
+    setUserProfile
+} from './storage'
 import type {PermissionResource} from './system-permission-api'
 
 interface ApiEnvelope<T> {
@@ -55,6 +63,8 @@ export async function login(payload: LoginPayload) {
         withToken: false,
         body: JSON.stringify(payload)
     })
+    clearUserProfile()
+    clearPermissionResourceSnapshot()
     setAccessToken(response.data.access_token)
     setExpiresIn(response.data.expires_in)
     return response.data
@@ -90,7 +100,7 @@ export async function getInfo(options: {
         userType: response.user.userType || response.user.user_type || ''
     }
     setUserProfile(response.user)
-    setPermissionResourceSnapshot(response.permissionResource)
+    setPermissionResourceSnapshot(response.permissionResource, response.user.userId)
     return response
 }
 

@@ -6,7 +6,6 @@ import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.utils.SpringUtils;
 import com.hk.common.core.utils.StringUtils;
 import com.hk.common.core.utils.bean.BeanValidators;
-import com.hk.common.datascope.annotation.DataScope;
 import com.hk.common.security.utils.SecurityUtils;
 import com.hk.system.api.domain.SysRole;
 import com.hk.system.api.domain.SysUser;
@@ -74,7 +73,6 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
      * @return 用户信息集合信息
      */
     @Override
-    @DataScope(deptAlias = "d", userAlias = "u")
     public List<SysUser> selectUserList(SysUser user) {
         return userMapper.selectUserList(user);
     }
@@ -86,7 +84,6 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
      * @return 用户信息集合信息
      */
     @Override
-    @DataScope(deptAlias = "d", userAlias = "u")
     public List<SysUser> selectAllocatedList(SysUser user, Long roleId) {
         return userMapper.selectAllocatedList(user, roleId);
     }
@@ -98,7 +95,6 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
      * @return 用户信息集合信息
      */
     @Override
-    @DataScope(deptAlias = "d", userAlias = "u")
     public List<SysUser> selectUnallocatedList(SysUser user, Long roleId) {
         return userMapper.selectUnallocatedList(user, roleId);
     }

@@ -1,11 +1,14 @@
 import {createRouter, createWebHistory} from 'vue-router'
 import {
     createLoginRedirect,
+    getCachedPermissionResource,
     getInfo,
+    getUserProfile,
     hasAccessToken,
     isLocked,
     isSystemAccount,
-    type PermissionResource
+    type PermissionResource,
+    type UserProfile
 } from '@hk/core'
 import SystemLayout from '../components/SystemLayout.vue'
 import {
@@ -169,9 +172,19 @@ function resolvePlatformHome() {
     return platformAppOrigin.replace(/\/$/, '') || '/'
 }
 
-let sessionInfoPromise: ReturnType<typeof getInfo> | null = null
+interface RouterSessionInfo {
+    user: UserProfile
+    permissionResource?: PermissionResource
+}
+
+let sessionInfoPromise: Promise<RouterSessionInfo> | null = null
 
 function loadSessionInfo() {
+    const user = getUserProfile()
+    const permissionResource = getCachedPermissionResource()
+    if (user && permissionResource) {
+        return Promise.resolve({user, permissionResource})
+    }
     sessionInfoPromise ||= getInfo()
     return sessionInfoPromise
 }

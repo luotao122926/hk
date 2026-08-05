@@ -1,14 +1,33 @@
 <script lang="ts" setup>
-import {computed} from 'vue'
+import {computed, reactive, shallowRef, watch} from 'vue'
 import {RouterView, useRoute} from 'vue-router'
 import {runtimeEnv} from '@hk/config'
 import {logout} from '@hk/core'
 import PermissionSidebar from './PermissionSidebar.vue'
+import SystemHistoryTabs from './SystemHistoryTabs.vue'
+import {getSystemHistoryTabId} from '../composables/useSystemHistoryTabs'
 import {vSystemTableTruncate} from '../directives/systemTableTruncate'
 
+const SIDEBAR_COLLAPSED_KEY = 'hk-system-sidebar-collapsed'
 const route = useRoute()
 const pageTitle = computed(() => (route.meta.title as string) || '系统工作台')
 const pageDescription = computed(() => (route.meta.description as string) || '统一管理系统基础数据、权限配置与审计日志。')
+const sidebarCollapsed = shallowRef(localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === 'true')
+const routeViewVersions = reactive<Record<string, number>>({})
+const routeViewKey = computed(() => {
+  const tabId = getSystemHistoryTabId(route)
+  return `${route.path}:${routeViewVersions[tabId] || 0}`
+})
+
+watch(sidebarCollapsed, (collapsed) => {
+  localStorage.setItem(SIDEBAR_COLLAPSED_KEY, String(collapsed))
+})
+
+function invalidateRouteViews(tabIds: string[]) {
+  tabIds.forEach((tabId) => {
+    routeViewVersions[tabId] = (routeViewVersions[tabId] || 0) + 1
+  })
+}
 
 function getAuthLoginUrl() {
   const authAppOrigin = import.meta.env.VITE_AUTH_APP_ORIGIN || '/hk/auth'
@@ -27,7 +46,7 @@ async function handleLogout() {
 
 <template>
   <div class="system-layout">
-    <PermissionSidebar/>
+    <PermissionSidebar v-model:collapsed="sidebarCollapsed"/>
 
     <section class="system-main">
       <header class="system-header">
@@ -42,10 +61,14 @@ async function handleLogout() {
         </div>
       </header>
 
+      <SystemHistoryTabs @invalidate="invalidateRouteViews"/>
+
       <main v-system-table-truncate class="system-content">
         <RouterView v-slot="{ Component }">
           <Transition mode="out-in" name="system-page">
-            <component :is="Component" :key="route.fullPath"/>
+            <KeepAlive :max="50">
+              <component :is="Component" :key="routeViewKey"/>
+            </KeepAlive>
           </Transition>
         </RouterView>
       </main>
@@ -75,8 +98,8 @@ async function handleLogout() {
 
 .system-header {
   flex: 0 0 auto;
-  min-height: 92px;
-  padding: 22px 30px;
+  min-height: 76px;
+  padding: 12px 30px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -86,20 +109,30 @@ async function handleLogout() {
   backdrop-filter: blur(16px);
 }
 
+.system-header > div:first-child {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
 .system-header h1 {
   margin: 0;
   color: #0f172a;
-  font-size: 26px;
+  font-size: 24px;
+  white-space: nowrap;
 }
 
 .system-header p {
-  margin: 8px 0 0;
+  margin: 0;
   color: #64748b;
-  line-height: 1.7;
+  font-size: 13px;
+  line-height: 1.5;
 }
 
 .system-eyebrow {
-  margin: 0 0 8px;
+  margin: 0;
   color: #16a34a;
   font-size: 12px;
   font-weight: 800;
@@ -127,20 +160,34 @@ async function handleLogout() {
   flex: 1;
   min-height: 0;
   min-width: 0;
-  overflow: auto;
-  padding: 26px 30px;
+  display: flex;
+  overflow: hidden;
+  padding: 20px 30px;
 }
 
 .system-content :deep(.hk-page) {
-  min-height: 100%;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  flex: 1 1 auto;
   display: flex;
+  overflow: auto;
   padding: 0;
   background: transparent;
 }
 
+.system-content :deep(.hk-page:has(.system-pagination)),
+.system-content :deep(.hk-page:has(.roles-workspace)) {
+  overflow: hidden;
+}
+
 .system-content :deep(.hk-shell) {
-  flex: 1;
-  min-height: 100%;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  flex: 1 1 auto;
   display: flex;
   flex-direction: column;
   max-width: none;
@@ -156,8 +203,19 @@ async function handleLogout() {
 }
 
 .system-content :deep(.hk-shell > section:last-child) {
-  flex: 1;
-  min-height: 100%;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.system-content :deep(.hk-shell > section:last-child > :first-child) {
+  min-height: 0;
+  min-width: 0;
+  flex: 1 1 auto;
 }
 
 .system-content :deep(.hk-panel) {
@@ -200,6 +258,12 @@ async function handleLogout() {
 
   .system-header {
     align-items: stretch;
+  }
+
+  .system-header > div:first-child {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 4px;
   }
 
   .system-header__actions {

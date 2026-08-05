@@ -172,7 +172,7 @@ onMounted(fetchApis)
 </template>
 
 <style scoped>
-.integration-page { min-height: 100%; display: flex; flex-direction: column; gap: 20px; }
+.integration-page { height: 100%; min-height: 0; display: flex; flex-direction: column; gap: 20px; }
 .integration-toolbar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; }
 .integration-field { display: grid; gap: 7px; }
 .integration-field span { color: #334155; font-size: 13px; font-weight: 700; }
@@ -182,11 +182,11 @@ onMounted(fetchApis)
 .integration-btn--create { background: #2563eb; }
 .integration-btn--plain { background: #e2e8f0; color: #0f172a; }
 .integration-btn:disabled { opacity: 0.65; cursor: not-allowed; }
-.integration-results { flex: 1; min-height: 360px; display: flex; flex-direction: column; }
+.integration-results { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
 .integration-summary { display: flex; align-items: baseline; gap: 8px; margin-bottom: 14px; color: #64748b; font-size: 13px; }
 .integration-summary strong { color: #0f172a; font-size: 22px; }
 .integration-error { margin: 0 0 14px; padding: 11px 13px; border-radius: 6px; background: #fef2f2; color: #b91c1c; }
-.integration-table-wrap { width: 100%; overflow: visible; }
+.integration-table-wrap { width: 100%; min-height: 0; }
 .integration-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
 .integration-table th, .integration-table td { padding: 12px 10px; border-bottom: 1px solid rgba(148, 163, 184, 0.2); text-align: left; font-size: 13px; }
 .integration-table th { background: #f8fafc; color: #475569; font-weight: 700; }

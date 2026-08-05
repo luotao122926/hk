@@ -20,6 +20,7 @@ import com.hk.system.api.domain.SysRole;
 import com.hk.system.api.domain.SysUser;
 import com.hk.system.api.domain.dto.SysRoleDTO;
 import com.hk.system.api.domain.dto.SysUserDTO;
+import com.hk.system.api.domain.vo.SysUserVO;
 import com.hk.system.api.model.LoginUser;
 import com.hk.system.api.model.PermissionResource;
 import com.hk.system.convert.SysPostConvert;
@@ -169,7 +170,7 @@ public class SysUserController extends BaseController {
     @GetMapping("getInfo")
     public AjaxResult getInfo() {
         LoginUser loginUser = SecurityUtils.getLoginUser();
-        com.hk.system.api.domain.vo.SysUserVO user = loginUser.getSysUser();
+        SysUserVO user = loginUser.getSysUser();
         SysUser databaseUser = userService.getById(loginUser.getUserid());
         if (StringUtils.isNull(databaseUser)) {
             return AjaxResult.error("当前登录用户不存在，请重新登录");
