@@ -37,8 +37,8 @@ After dependencies are available, install from `C:\project\hk\hk-ui-next` and th
 
 ## Environment model
 
-All services still go through the gateway. Each frontend app reads `VITE_GATEWAY_ORIGIN` and its service prefix from the
-environment files:
+All services still go through the `/hk/api` gateway route. Each frontend app reads `VITE_GATEWAY_ORIGIN` and its service
+prefix from the environment files:
 
 - `/auth`
 - `/system`

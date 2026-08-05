@@ -37,10 +37,10 @@ export function createWorkspaceViteConfig(
         )
 
         if (env.VITE_GATEWAY_PROXY_TARGET) {
-            proxy['/api'] = {
+            proxy['/hk/api'] = {
                 target: env.VITE_GATEWAY_PROXY_TARGET,
                 changeOrigin: true,
-                rewrite: (path: string) => path.replace(/^\/api/, '')
+                rewrite: (path: string) => path.replace(/^\/hk\/api/, '')
             }
         }
 

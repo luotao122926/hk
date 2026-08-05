@@ -13,7 +13,7 @@ const env: ImportMetaEnv = import.meta.env
 export const runtimeEnv = {
     appTitle: env.VITE_APP_TITLE || 'HK Cloud Next',
     appEnv: env.VITE_APP_ENV || 'local',
-    gatewayOrigin: env.VITE_GATEWAY_ORIGIN || 'http://127.0.0.1:9999',
+    gatewayOrigin: env.VITE_GATEWAY_ORIGIN || '/hk/api',
     prefixes: {
         auth: env.VITE_AUTH_PREFIX || '/auth',
         system: env.VITE_SYSTEM_PREFIX || '/system',
