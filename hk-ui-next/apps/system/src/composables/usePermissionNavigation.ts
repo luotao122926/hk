@@ -20,13 +20,37 @@ function normalizePermissionPath(path?: string) {
     return `/${path.replace(/^\/+/, '')}`
 }
 
+export function isLegacySystemInterfacePath(path?: string) {
+    if (!path) return false
+    try {
+        const url = new URL(path.trim(), 'http://permission.local')
+        return url.pathname.includes('/swagger-ui/')
+    } catch {
+        return false
+    }
+}
+
+function isSystemInterfacePage(page: PermissionPage) {
+    const routeName = page.routeName?.trim().toLowerCase()
+    return String(page.pageId) === '116'
+        || page.name?.trim() === '系统接口'
+        || routeName === 'interfaces'
+        || routeName === 'swagger'
+        || isLegacySystemInterfacePath(page.path)
+}
+
+export function resolvePermissionPagePath(page: PermissionPage, fallbackPath?: string) {
+    if (isSystemInterfacePage(page)) return '/interfaces'
+    return normalizePermissionPath(page.path || page.routeName || fallbackPath) || '/'
+}
+
 export function findPermissionPage(resource: PermissionResource | null | undefined, path: string, routeName?: string) {
     for (const system of resource?.systems || []) {
         for (const menu of system.menus || []) {
             const page = (menu.pages || []).find((item) =>
                 (routeName && item.routeName === routeName)
-                || normalizePermissionPath(item.path) === path
-                || Boolean(item.path && path.startsWith(`${normalizePermissionPath(item.path)}/`))
+                || resolvePermissionPagePath(item, menu.path) === path
+                || path.startsWith(`${resolvePermissionPagePath(item, menu.path)}/`)
             )
             if (page) return {system, menu, page}
         }
@@ -42,9 +66,7 @@ export function firstPermissionPage(resource: PermissionResource | null | undefi
 }
 
 export function permissionPageLocation(item: PermissionNavigationItem) {
-    const pagePath = normalizePermissionPath(
-        item.page.path || (item.page.routeName ? item.page.routeName : item.menu.path)
-    ) || '/'
+    const pagePath = resolvePermissionPagePath(item.page, item.menu.path)
     return {
         path: pagePath,
         query: {
@@ -88,7 +110,8 @@ export function usePermissionNavigation() {
     }
 
     function isActive(page: PermissionPage) {
-        return route.path === page.path || (page.path ? route.path.startsWith(`${page.path}/`) : false)
+        const pagePath = resolvePermissionPagePath(page)
+        return route.path === pagePath || route.path.startsWith(`${pagePath}/`)
     }
 
     return {resource, systems, selectedSystemId, selectedSystem, menus, navigation, load, selectSystem, isActive}

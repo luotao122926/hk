@@ -255,8 +255,8 @@ insert into sys_menu
 values ('114', '表单构建', '3', '1', 'build', 'tool/build/index', '', '', 1, 0, 'C', '0', '0', 'tool:build:list',
         'build', 'admin', sysdate(), '', null, '表单构建菜单');
 insert into sys_menu
-values ('116', '系统接口', '3', '2', 'http://localhost:8080/swagger-ui/index.html', '', '', '', 0, 0, 'C', '0', '0',
-        'tool:swagger:list', 'swagger', 'admin', sysdate(), '', null, '系统接口菜单');
+values ('116', '系统接口', '3', '2', 'interfaces', 'hk-system/interfaces/index', '', 'interfaces', 1, 0, 'C', '0', '0',
+        'tool:swagger:list', 'api', 'admin', sysdate(), '', null, '第三方接口配置管理页面');
 -- 三级菜单
 insert into sys_menu
 values ('500', '操作日志', '108', '1', 'operlog', 'hk-system/operlog/index', '', '', 1, 0, 'C', '0', '0',

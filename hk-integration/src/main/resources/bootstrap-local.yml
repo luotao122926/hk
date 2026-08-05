@@ -1,0 +1,18 @@
+spring:
+  cloud:
+    nacos:
+      username: nacos
+      password: nacos
+      discovery:
+        server-addr: 192.168.164.69:8848
+        namespace: luogu
+        group: DEFAULT_GROUP
+      config:
+        server-addr: 192.168.164.69:8848
+        namespace: hk
+        group: DEFAULT_GROUP
+  config:
+    file-extension: yml
+    import:
+      - nacos:application-${spring.application.name}-dev.${spring.config.file-extension}
+      - nacos:application-common-dev.${spring.config.file-extension}

@@ -8,7 +8,11 @@ import {
     type PermissionResource
 } from '@hk/core'
 import SystemLayout from '../components/SystemLayout.vue'
-import {findPermissionPage, permissionPageLocation} from '../composables/usePermissionNavigation'
+import {
+    findPermissionPage,
+    isLegacySystemInterfacePath,
+    permissionPageLocation
+} from '../composables/usePermissionNavigation'
 
 const router = createRouter({
     history: createWebHistory(import.meta.env.BASE_URL),
@@ -146,6 +150,13 @@ const router = createRouter({
                     name: 'jobs',
                     component: () => import('../pages/SystemJobsPage.vue'),
                     meta: {title: '定时任务', description: '维护任务调度计划、运行状态与执行日志。'}
+                },
+                {
+                    path: 'interfaces',
+                    alias: ['/swagger', '/system-interface'],
+                    name: 'interfaces',
+                    component: () => import('../pages/SystemIntegrationApisPage.vue'),
+                    meta: {title: '系统接口', description: '维护第三方系统接口的访问方向、请求参数与分批配置。'}
                 }
             ]
         },
@@ -188,6 +199,10 @@ function firstRenderablePermissionPage(resource: PermissionResource | null) {
 }
 
 router.beforeEach(async (to) => {
+    if (isLegacySystemInterfacePath(to.path)) {
+        return {path: '/interfaces', query: to.query}
+    }
+
     const authAppOrigin = import.meta.env.VITE_AUTH_APP_ORIGIN || 'http://127.0.0.1:9301'
     if (isLocked()) {
         redirectTo(`${authAppOrigin}/lock`)
