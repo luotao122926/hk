@@ -27,12 +27,14 @@ export function usePlatformNavigation(resource: Ref<PermissionResource | null>) 
 
     function updateRoute(menu: PermissionMenu, page: PermissionPage) {
         const path = page.path?.startsWith('/') ? page.path : `/${page.path || ''}`
+        const basePath = import.meta.env.BASE_URL.replace(/\/$/, '')
+        const routePath = path === '/' ? basePath || '/' : `${basePath}${path}`
         const query = new URLSearchParams({
             systemId: String(selectedSystem.value?.systemId || ''),
             menuId: String(menu.menuId),
             pageId: String(page.pageId)
         })
-        window.history.replaceState(null, '', `${path || '/'}?${query}`)
+        window.history.replaceState(null, '', `${routePath}?${query}`)
         setPermissionContext({
             systemId: selectedSystem.value?.systemId,
             menuId: menu.menuId,

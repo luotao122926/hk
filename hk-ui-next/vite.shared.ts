@@ -1,5 +1,10 @@
-import {defineConfig, loadEnv} from 'vite'
+import {defineConfig, loadEnv, type ProxyOptions} from 'vite'
 import vue from '@vitejs/plugin-vue'
+
+interface WorkspaceViteOptions {
+    base: string
+    appProxies?: Record<string, number>
+}
 
 function toFilePath(fileUrl: string) {
     const pathname = decodeURIComponent(new URL('.', fileUrl).pathname)
@@ -10,16 +15,39 @@ function joinPath(root: string, path: string) {
     return `${root.replace(/\/$/, '')}/${path}`
 }
 
-export function createWorkspaceViteConfig(appRootUrl: string, appTitle: string, port: number) {
+export function createWorkspaceViteConfig(
+    appRootUrl: string,
+    appTitle: string,
+    port: number,
+    options: WorkspaceViteOptions
+) {
     return defineConfig(({mode}) => {
         const appRoot = toFilePath(appRootUrl)
         const workspaceRoot = toFilePath(new URL('../../', appRootUrl).href)
         const env = loadEnv(mode, workspaceRoot, '')
+        const proxy: Record<string, ProxyOptions> = Object.fromEntries(
+            Object.entries(options.appProxies || {}).map(([path, targetPort]) => [
+                path,
+                {
+                    target: `http://127.0.0.1:${targetPort}`,
+                    changeOrigin: true,
+                    ws: true
+                }
+            ])
+        )
+
+        if (env.VITE_GATEWAY_PROXY_TARGET) {
+            proxy['/api'] = {
+                target: env.VITE_GATEWAY_PROXY_TARGET,
+                changeOrigin: true,
+                rewrite: (path: string) => path.replace(/^\/api/, '')
+            }
+        }
 
         return {
             root: appRoot,
             envDir: workspaceRoot,
-            base: env.VITE_APP_BASE || '/',
+            base: options.base,
             plugins: [vue()],
             build: {
                 outDir: joinPath(appRoot, 'dist'),
@@ -28,15 +56,7 @@ export function createWorkspaceViteConfig(appRootUrl: string, appTitle: string, 
             server: {
                 host: '0.0.0.0',
                 port,
-                proxy: env.VITE_GATEWAY_PROXY_TARGET
-                    ? {
-                        '/api': {
-                            target: env.VITE_GATEWAY_PROXY_TARGET,
-                            changeOrigin: true,
-                            rewrite: path => path.replace(/^\/api/, '')
-                        }
-                    }
-                    : undefined
+                proxy
             },
             resolve: {
                 alias: {

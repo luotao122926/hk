@@ -23,7 +23,8 @@
     "build:demand": "npm run build --workspace @hk/demand",
     "build:item": "npm run build --workspace @hk/item",
     "build:job": "npm run build --workspace @hk/job",
-    "build:system": "npm run build --workspace @hk/system"
+    "build:system": "npm run build --workspace @hk/system",
+    "build:all": "node scripts/build-all.mjs"
   },
   "dependencies": {
     "vue": "^3.5.39",

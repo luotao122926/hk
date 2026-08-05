@@ -216,7 +216,7 @@ router.beforeEach(async (to) => {
         return {path: '/interfaces', query: to.query}
     }
 
-    const authAppOrigin = import.meta.env.VITE_AUTH_APP_ORIGIN || 'http://127.0.0.1:9301'
+    const authAppOrigin = import.meta.env.VITE_AUTH_APP_ORIGIN || '/hk/auth'
     if (isLocked()) {
         redirectTo(`${authAppOrigin}/lock`)
         return false
