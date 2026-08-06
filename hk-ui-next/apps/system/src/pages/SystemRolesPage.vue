@@ -24,7 +24,6 @@ const {
   formTitle,
   formModel,
   dataScopeModel,
-  resourceOptions,
   deptOptions,
   roleMembers,
   selectedRoleId,
@@ -153,7 +152,6 @@ onMounted(fetchRoles)
         :loading="saving"
         :model-value="formModel"
         :open="formOpen"
-        :resource-options="resourceOptions"
         :title="formTitle"
         @close="closeForm"
         @submit="submitForm"

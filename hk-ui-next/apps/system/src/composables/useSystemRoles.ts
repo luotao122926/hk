@@ -59,7 +59,6 @@ export function useSystemRoles() {
     const formTitle = ref('新增角色')
     const formModel = ref<RoleRow>(createEmptyRole())
     const dataScopeModel = ref<RoleRow>(createEmptyRole())
-    const resourceOptions = ref<TreeNode[]>([])
     const deptOptions = ref<TreeNode[]>([])
     const roleMembers = ref<Record<string, RoleMemberSummary>>({})
     const selectedRoleId = shallowRef<string | number | undefined>()
@@ -200,12 +199,6 @@ export function useSystemRoles() {
         }
     }
 
-    async function loadResourceOptions(roleId?: string | number) {
-        const response = await getRoleResourceTree(roleId)
-        resourceOptions.value = response.resources || []
-        return response.checkedKeys || []
-    }
-
     async function toggleStatus(row: RoleRow) {
         const nextStatus = row.status === '0' ? '1' : '0'
         await changeRoleStatus(row.roleId || '', nextStatus)
@@ -262,22 +255,16 @@ export function useSystemRoles() {
 
     async function openCreateForm() {
         formTitle.value = '新增角色'
-        const checkedKeys = await loadResourceOptions()
-        formModel.value = {...createEmptyRole(), resourceKeys: checkedKeys}
+        formModel.value = {...createEmptyRole()}
         formOpen.value = true
     }
 
     async function openEditForm(roleId: string | number) {
         formTitle.value = '编辑角色'
-        const [roleResponse, resourceResponse] = await Promise.all([
-            getRole(roleId),
-            getRoleResourceTree(roleId)
-        ])
-        resourceOptions.value = resourceResponse.resources || []
+        const roleResponse = await getRole(roleId)
         formModel.value = {
             ...createEmptyRole(),
-            ...roleResponse.data,
-            resourceKeys: resourceResponse.checkedKeys || []
+            ...roleResponse.data
         }
         formOpen.value = true
     }
@@ -371,7 +358,6 @@ export function useSystemRoles() {
         formTitle,
         formModel,
         dataScopeModel,
-        resourceOptions,
         deptOptions,
         roleMembers,
         selectedRoleId,

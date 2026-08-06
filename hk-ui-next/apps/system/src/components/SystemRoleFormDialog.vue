@@ -1,17 +1,14 @@
 <script lang="ts" setup>
 import SystemSelectField from './SystemSelectField.vue'
 
-import {computed, reactive, ref, watch} from 'vue'
-import type {RoleRow, TreeNode} from '@hk/core'
-import SystemRoleResourceTree from './SystemRoleResourceTree.vue'
-import {buildRoleResourceSelection, toggleRoleResourceKeys} from '../utils/roleResourceSelection'
+import {reactive, watch} from 'vue'
+import type {RoleRow} from '@hk/core'
 
 const props = defineProps<{
   open: boolean
   loading: boolean
   title: string
   modelValue: RoleRow
-  resourceOptions: TreeNode[]
 }>()
 
 const emit = defineEmits<{
@@ -25,17 +22,8 @@ const form = reactive<RoleRow>({
   roleKey: '',
   roleSort: 0,
   status: '0',
-  remark: '',
-  systemIds: [],
-  menuIds: [],
-  pageIds: [],
-  btnIds: [],
-  columnIds: [],
-  resourceGrants: [],
-  resourceKeys: []
+  remark: ''
 })
-const selectedKeys = ref<string[]>([])
-const isEdit = computed(() => form.roleId !== undefined && form.roleId !== null && form.roleId !== '')
 
 watch(
     () => props.modelValue,
@@ -46,22 +34,16 @@ watch(
       form.roleSort = value.roleSort ?? 0
       form.status = value.status || '0'
       form.remark = value.remark || ''
-      selectedKeys.value = Array.isArray(value.resourceKeys) ? [...value.resourceKeys] : []
     },
     {immediate: true, deep: true}
 )
-
-function handleResourceToggle(node: TreeNode, checked: boolean) {
-  selectedKeys.value = toggleRoleResourceKeys(props.resourceOptions, selectedKeys.value, node, checked)
-}
 
 function handleSubmit() {
   emit('submit', {
     ...form,
     roleName: form.roleName.trim(),
     roleKey: form.roleKey.trim(),
-    remark: form.remark?.trim(),
-    ...buildRoleResourceSelection(selectedKeys.value)
+    remark: form.remark?.trim()
   })
 }
 </script>
@@ -96,17 +78,6 @@ function handleSubmit() {
         <label class="dialog-field">
           <span>状态</span>
           <SystemSelectField v-model="form.status" :options="[{value:'0',label:'启用'},{value:'1',label:'停用'}]" placeholder="请选择" />
-        </label>
-
-        <label v-if="!isEdit" class="dialog-field dialog-field--full">
-          <span>系统菜单权限</span>
-          <div class="dialog-resource-tree">
-            <SystemRoleResourceTree
-                :nodes="resourceOptions"
-                :selected-keys="selectedKeys"
-                @toggle="handleResourceToggle"
-            />
-          </div>
         </label>
 
         <label class="dialog-field dialog-field--full">
@@ -214,15 +185,6 @@ function handleSubmit() {
 
 .dialog-field--full {
   grid-column: 1 / -1;
-}
-
-.dialog-resource-tree {
-  max-height: 360px;
-  overflow: auto;
-  padding: 12px;
-  border: 1px solid rgba(148, 163, 184, 0.35);
-  border-radius: 8px;
-  background: #f8fafc;
 }
 
 .dialog-actions {
