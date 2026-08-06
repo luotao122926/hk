@@ -46,6 +46,11 @@ public class SysMessageOutbox extends BaseEntity {
     private String topic;
 
     /**
+     * MQ 消息分组标识。
+     */
+    private String messageGroup;
+
+    /**
      * 消息通道。
      */
     private String channel;

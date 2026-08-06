@@ -5,6 +5,7 @@ import com.hk.message.core.enums.MessageChannelType;
 import com.hk.message.core.model.MessageEnvelope;
 
 import static com.hk.message.channel.constant.MessageChannelConstants.DEFAULT_MQ_SEND_TYPE;
+import static com.hk.message.core.constant.MessageCoreConstants.DEFAULT_MQ_GROUP;
 
 /**
  * MQ 客户端扩展接口。
@@ -31,6 +32,36 @@ public interface MessageMqClient extends MessageChannelSender {
     @Override
     default String getSendType() {
         return DEFAULT_MQ_SEND_TYPE;
+    }
+
+    /**
+     * 解析 MQ 消息分组，未指定时使用默认分组。
+     *
+     * @param envelope 消息信封
+     * @return MQ 消息分组
+     */
+    default String resolveGroup(MessageEnvelope envelope) {
+        if (envelope == null || envelope.getGroup() == null || envelope.getGroup().isBlank()) {
+            return DEFAULT_MQ_GROUP;
+        }
+        return envelope.getGroup().trim();
+    }
+
+    /**
+     * 将解析后的 MQ 分组写入待发送消息信封。
+     *
+     * @param envelope 原始消息信封
+     * @return 已标准化分组的消息信封
+     */
+    default MessageEnvelope normalizeGroup(MessageEnvelope envelope) {
+        String group = resolveGroup(envelope);
+        if (envelope != null && group.equals(envelope.getGroup())) {
+            return envelope;
+        }
+        if (envelope == null) {
+            throw new IllegalArgumentException("MQ 消息信封不能为空");
+        }
+        return envelope.toBuilder().group(group).build();
     }
 
     /**

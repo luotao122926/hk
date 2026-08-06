@@ -49,6 +49,11 @@ public final class MessageCoreConstants {
     public static final String CONSUME_STATUS_NOT_TRACKED = "NOT_TRACKED";
 
     /**
+     * MQ 默认消息分组标识。
+     */
+    public static final String DEFAULT_MQ_GROUP = "default";
+
+    /**
      * 禁止实例化消息核心常量类。
      */
     private MessageCoreConstants() {

@@ -6,6 +6,7 @@ import com.hk.message.core.model.MessageEnvelope;
 import jakarta.annotation.PreDestroy;
 import org.apache.rocketmq.client.producer.DefaultMQProducer;
 import org.apache.rocketmq.client.producer.SendResult;
+import org.apache.rocketmq.client.producer.selector.SelectMessageQueueByHash;
 import org.apache.rocketmq.common.message.Message;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
@@ -29,6 +30,11 @@ import static com.hk.message.channel.constant.MessageChannelConstants.ROCKET_MQ_
         havingValue = PROPERTY_TRUE
 )
 public class RocketMqMessageClient implements MessageMqClient {
+    /**
+     * 按消息分组哈希选择 RocketMQ 队列的选择器。
+     */
+    private static final SelectMessageQueueByHash GROUP_QUEUE_SELECTOR = new SelectMessageQueueByHash();
+
     /**
      * RocketMQ 生产者。
      */
@@ -87,12 +93,14 @@ public class RocketMqMessageClient implements MessageMqClient {
     @Override
     public void send(MessageEnvelope envelope) {
         try {
-            String topic = properties.resolveTopic(envelope.getTopic());
-            byte[] body = objectMapper.writeValueAsBytes(envelope);
+            MessageEnvelope normalizedEnvelope = normalizeGroup(envelope);
+            String topic = properties.resolveTopic(normalizedEnvelope.getTopic());
+            byte[] body = objectMapper.writeValueAsBytes(normalizedEnvelope);
             Message message = new Message(topic, body);
-            message.setKeys(envelope.getMessageId());
-            message.setTags(envelope.getBusinessType());
-            SendResult result = producer.send(message, sendTimeoutMillis);
+            message.setKeys(normalizedEnvelope.getMessageId());
+            message.setTags(normalizedEnvelope.getBusinessType());
+            SendResult result = producer.send(
+                    message, GROUP_QUEUE_SELECTOR, normalizedEnvelope.getGroup(), sendTimeoutMillis);
             if (result == null || result.getSendStatus() == null
                     || !result.getSendStatus().name().equals(ROCKET_MQ_SEND_OK)) {
                 throw new ThirdPartyMessageException("RocketMQ 消息发送失败");

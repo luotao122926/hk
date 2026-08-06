@@ -106,6 +106,7 @@ public class MessageSendAspect {
                 .consumeMode(annotation.consumeMode())
                 .businessType(annotation.businessType())
                 .topic(annotation.topic())
+                .group(annotation.group())
                 .templateCode(annotation.templateCode())
                 .payload(payload)
                 .receivers(normalizeReceivers(receivers))

@@ -15,7 +15,7 @@ import java.util.List;
  * @date 2026-07-29 16:20:00
  */
 @Getter
-@Builder
+@Builder(toBuilder = true)
 @Jacksonized
 public class MessageEnvelope {
 
@@ -44,6 +44,11 @@ public class MessageEnvelope {
      * 消息主题。
      */
     private final String topic;
+
+    /**
+     * MQ 消息分组标识。
+     */
+    private final String group;
 
     /**
      * JSON 格式的消息内容。

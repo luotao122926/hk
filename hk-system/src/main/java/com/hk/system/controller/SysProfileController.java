@@ -16,6 +16,7 @@ import com.hk.common.security.utils.SecurityUtils;
 import com.hk.system.api.convert.SysUserConvert;
 import com.hk.system.api.domain.SysUser;
 import com.hk.system.api.model.LoginUser;
+import com.hk.system.domain.vo.SysProfileVO;
 import com.hk.system.service.ISysUserService;
 import jakarta.annotation.Resource;
 import org.springframework.web.bind.annotation.*;
@@ -48,7 +49,7 @@ public class SysProfileController extends BaseController {
     public AjaxResult profile() {
         String username = SecurityUtils.getUsername();
         SysUser user = userService.selectUserByUserName(username);
-        AjaxResult ajax = AjaxResult.success(userConvert.toVo(user));
+        AjaxResult ajax = AjaxResult.success(SysProfileVO.from(userConvert.toVo(user)));
         ajax.put("roleGroup", userService.selectUserRoleGroup(username));
         ajax.put("postGroup", userService.selectUserPostGroup(username));
         return ajax;

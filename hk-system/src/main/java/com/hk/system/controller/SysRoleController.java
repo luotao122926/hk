@@ -15,6 +15,7 @@ import com.hk.system.api.domain.SysSystem;
 import com.hk.system.api.domain.SysUser;
 import com.hk.system.api.domain.dto.SysRoleDTO;
 import com.hk.system.api.domain.dto.SysUserDTO;
+import com.hk.system.api.domain.vo.SysUserVO;
 import com.hk.system.domain.SysUserRole;
 import com.hk.system.domain.vo.SysRoleResourceTree;
 import com.hk.system.service.ISysDeptService;
@@ -152,14 +153,18 @@ public class SysRoleController extends BaseController {
     public TableDataInfo allocatedList(SysUserDTO user) {
         startPage();
         List<SysUser> list = userService.selectAllocatedList(userConvert.toEntity(user), user.getRoleId());
-        return getDataTable(list, userConvert.toVoList(list));
+        List<SysUserVO> views = userConvert.toVoList(list);
+        views.forEach(view -> view.setPassword(null));
+        return getDataTable(list, views);
     }
 
     @GetMapping("/authUser/unallocatedList")
     public TableDataInfo unallocatedList(SysUserDTO user) {
         startPage();
         List<SysUser> list = userService.selectUnallocatedList(userConvert.toEntity(user), user.getRoleId());
-        return getDataTable(list, userConvert.toVoList(list));
+        List<SysUserVO> views = userConvert.toVoList(list);
+        views.forEach(view -> view.setPassword(null));
+        return getDataTable(list, views);
     }
 
     @Log(title = "角色管理", businessType = BusinessType.GRANT)

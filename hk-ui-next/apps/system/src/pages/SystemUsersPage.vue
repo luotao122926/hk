@@ -2,7 +2,7 @@
 import {onMounted} from 'vue'
 import {RouterLink} from 'vue-router'
 import {AppShell} from '@hk/ui'
-import {showNotice} from '@hk/core'
+import {showError, showNotice, type UserFormPayload} from '@hk/core'
 import {getService, runtimeEnv} from '@hk/config'
 import SystemUserDetailDrawer from '../components/SystemUserDetailDrawer.vue'
 import SystemUserFormDialog from '../components/SystemUserFormDialog.vue'
@@ -83,6 +83,30 @@ async function handleDelete(userId: string | number) {
     await removeUser(userId)
   } catch (error) {
     console.error(error)
+  }
+}
+
+async function handleFormSubmit(payload: UserFormPayload) {
+  try {
+    await submitForm(payload)
+  } catch (error) {
+    await showError(error instanceof Error ? error.message : '保存用户失败')
+  }
+}
+
+async function handlePasswordSubmit(password: string) {
+  try {
+    await submitPasswordReset(password)
+  } catch (error) {
+    await showError(error instanceof Error ? error.message : '重置密码失败')
+  }
+}
+
+async function handleRoleSubmit(roleIds: Array<string | number>) {
+  try {
+    await submitRoleAssignment(roleIds)
+  } catch (error) {
+    await showError(error instanceof Error ? error.message : '保存角色分配失败')
   }
 }
 
@@ -209,7 +233,7 @@ onMounted(fetchUsers)
         :role-options="roleOptions"
         :title="formTitle"
         @close="closeForm"
-        @submit="submitForm"
+        @submit="handleFormSubmit"
     />
 
     <SystemUserDetailDrawer
@@ -225,7 +249,7 @@ onMounted(fetchUsers)
         :open="passwordOpen"
         :user-name="passwordTarget?.userName || ''"
         @close="closePasswordDialog"
-        @submit="submitPasswordReset"
+        @submit="handlePasswordSubmit"
     />
 
     <SystemUserRoleDialog
@@ -234,7 +258,7 @@ onMounted(fetchUsers)
         :roles="roleOptionsForUser"
         :user="roleTargetUser"
         @close="closeRoleDialog"
-        @submit="submitRoleAssignment"
+        @submit="handleRoleSubmit"
     />
   </AppShell>
 </template>

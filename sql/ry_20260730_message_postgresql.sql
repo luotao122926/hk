@@ -26,6 +26,7 @@ CREATE TABLE IF NOT EXISTS sys_message_outbox
     message_id               varchar(64)   NOT NULL,
     business_type            varchar(100)  NOT NULL,
     topic                    varchar(255),
+    message_group            varchar(128),
     channel                  varchar(20)   NOT NULL,
     send_type                varchar(100),
     consume_mode             varchar(20)   NOT NULL DEFAULT 'NORMAL',
@@ -74,5 +75,6 @@ CREATE TABLE IF NOT EXISTS sys_message_consume
 COMMENT ON TABLE sys_message_template IS '消息模板表';
 COMMENT ON TABLE sys_message_outbox IS '消息发件箱表';
 COMMENT ON TABLE sys_message_consume IS '消息消费记录表';
+COMMENT ON COLUMN sys_message_outbox.message_group IS 'MQ消息分组标识';
 COMMENT ON COLUMN sys_message_outbox.consume_mode IS '消费模式，NORMAL普通，BROADCAST广播';
 COMMENT ON COLUMN sys_message_outbox.consume_status IS '广播消息使用NOT_TRACKED且不参与集中式状态跟踪';

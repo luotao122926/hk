@@ -11,6 +11,7 @@ export interface UserListQuery {
 export interface UserRow {
     userId: number | string
     userName: string
+    userType?: '00' | '01'
     nickName?: string
     email?: string
     phonenumber?: string
@@ -62,6 +63,7 @@ export interface UserFormPayload {
     userId?: number | string
     deptId?: number | string
     userName?: string
+    userType?: '00' | '01'
     nickName?: string
     password?: string
     phonenumber?: string

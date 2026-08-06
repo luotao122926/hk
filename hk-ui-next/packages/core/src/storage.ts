@@ -116,27 +116,17 @@ function clearCookieItem(key: string) {
     document.cookie = `${encodeURIComponent(key)}=; path=/; max-age=0; SameSite=Lax`
 }
 
-function getSessionItem(key: string) {
-    return localStorage.getItem(key) || getCookieItem(key)
-}
-
-function setSessionItem(key: string, value: string) {
-    localStorage.setItem(key, value)
-    setCookieItem(key, value)
-}
-
-function clearSessionItem(key: string) {
-    localStorage.removeItem(key)
-    clearCookieItem(key)
-}
-
 export function getAccessToken() {
     return getCookieItem(ACCESS_TOKEN_KEY)
 }
 
-export function setAccessToken(token: string) {
+export function setAccessToken(token: string, maxAgeSeconds = COOKIE_MAX_AGE) {
     localStorage.removeItem(ACCESS_TOKEN_KEY)
-    setCookieItem(ACCESS_TOKEN_KEY, token)
+    if (typeof document === 'undefined') {
+        return
+    }
+    const secure = window.location.protocol === 'https:' ? '; Secure' : ''
+    document.cookie = `${encodeURIComponent(ACCESS_TOKEN_KEY)}=${encodeURIComponent(token)}; path=/; max-age=${Math.max(0, maxAgeSeconds)}; SameSite=Lax${secure}`
 }
 
 export function clearAccessToken() {
@@ -144,20 +134,16 @@ export function clearAccessToken() {
     clearCookieItem(ACCESS_TOKEN_KEY)
 }
 
-export function getExpiresIn() {
-    return getSessionItem(EXPIRES_IN_KEY)
-}
-
-export function setExpiresIn(value: string | number) {
-    setSessionItem(EXPIRES_IN_KEY, String(value))
-}
-
-export function clearExpiresIn() {
-    clearSessionItem(EXPIRES_IN_KEY)
+function clearLegacyAuthMetadata() {
+    localStorage.removeItem(EXPIRES_IN_KEY)
+    localStorage.removeItem(PROFILE_KEY)
+    clearCookieItem(EXPIRES_IN_KEY)
+    clearCookieItem(PROFILE_KEY)
 }
 
 export function getUserProfile(): UserProfile | null {
-    const raw = getSessionItem(PROFILE_KEY)
+    clearLegacyAuthMetadata()
+    const raw = sessionStorage.getItem(PROFILE_KEY)
     if (!raw) {
         return null
     }
@@ -170,11 +156,20 @@ export function getUserProfile(): UserProfile | null {
 }
 
 export function setUserProfile(profile: UserProfile) {
-    setSessionItem(PROFILE_KEY, JSON.stringify(profile))
+    clearLegacyAuthMetadata()
+    const snapshot: UserProfile = {
+        userId: profile.userId,
+        userName: profile.userName,
+        nickName: profile.nickName,
+        avatar: profile.avatar,
+        userType: profile.userType || profile.user_type || ''
+    }
+    sessionStorage.setItem(PROFILE_KEY, JSON.stringify(snapshot))
 }
 
 export function clearUserProfile() {
-    clearSessionItem(PROFILE_KEY)
+    sessionStorage.removeItem(PROFILE_KEY)
+    clearLegacyAuthMetadata()
 }
 
 export function isScreenLocked() {
@@ -208,7 +203,6 @@ export function clearRememberedAccount() {
 
 export function clearAuthSession() {
     clearAccessToken()
-    clearExpiresIn()
     clearUserProfile()
     setScreenLocked(false)
     setLockRedirectPath('/workspace')

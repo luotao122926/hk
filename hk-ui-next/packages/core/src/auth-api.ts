@@ -4,9 +4,9 @@ import {
     clearPermissionResourceSnapshot,
     clearUserProfile,
     setAccessToken,
-    setExpiresIn,
     setPermissionResourceSnapshot,
-    setUserProfile
+    setUserProfile,
+    type UserProfile
 } from './storage'
 import type {PermissionResource} from './system-permission-api'
 
@@ -22,14 +22,7 @@ interface LoginResponse {
 }
 
 interface UserInfoResponse {
-    user: {
-        userId: string | number
-        userName: string
-        nickName: string
-        avatar?: string
-        user_type?: string
-        userType?: string
-    }
+    user: UserProfile
     roles?: string[]
     permissions?: string[]
     permissionResource?: PermissionResource
@@ -65,8 +58,7 @@ export async function login(payload: LoginPayload) {
     })
     clearUserProfile()
     clearPermissionResourceSnapshot()
-    setAccessToken(response.data.access_token)
-    setExpiresIn(response.data.expires_in)
+    setAccessToken(response.data.access_token, response.data.expires_in)
     return response.data
 }
 

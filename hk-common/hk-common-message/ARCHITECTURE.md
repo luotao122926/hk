@@ -26,7 +26,7 @@ flowchart TB
     LocalSpringEvent --> Dispatcher["MessageInboundDispatcher"]
     MQ --> RocketMQ["RocketMqMessageClient<br/>次级发送器"]
     MQ -.-> RabbitMQ["RabbitMqMessageClient<br/>扩展示例"]
-    MQ -.-> Kafka["KafkaMessageClient<br/>扩展示例"]
+    MQ --> Kafka["KafkaMessageClient<br/>次级发送器"]
     Redis --> PubSub["RedisPubSubMessageSender<br/>次级发送器"]
     Mail --> SpringMail["DefaultMailMessageClient<br/>次级发送器"]
     SMS -.-> SmsVendor["供应商短信客户端"]
@@ -88,6 +88,7 @@ classDiagram
         +send(MessageEnvelope)
     }
     class RocketMqMessageClient
+    class KafkaMessageClient
 
     MessagePublisher <|.. DefaultMessagePublisher
     MessageChannel <|.. AbstractMessageChannel
@@ -95,6 +96,7 @@ classDiagram
     AbstractMessageSendingChannel <|-- AbstractProviderMessageChannel
     AbstractProviderMessageChannel <|-- MqMessageChannel
     MessageMqClient <|.. RocketMqMessageClient
+    MessageMqClient <|.. KafkaMessageClient
     DefaultMessagePublisher o-- MessageChannel
     MqMessageChannel o-- MessageMqClient
 ```
@@ -423,19 +425,21 @@ RocketMQ 的次级发送器是 `RocketMqMessageClient`，发送类型为 `rocket
 - `topic` 使用 `envelope.topic`
 - `keys` 使用 `envelope.messageId`
 - `tags` 使用 `envelope.businessType`
+- 队列分组键使用 `envelope.group`，未提供时使用 `default`
 
 ```java
 messagePublisher.publish(MessageCommand.builder()
         .messageId("mq:order:10001")
         .businessType("ORDER_CREATED")
         .topic("order.created")
+        .group("order-10001")
         .payload(orderEvent)
         .targets(List.of(new MessageTarget(
                 MessageChannelType.MQ, "rocketmq", true)))
         .build());
 ```
 
-当前代码中已经提供 RocketMQ 发送端，消费端可以按项目需要新增入站适配器。消费端只需要把收到的消息转换为 `MessageEnvelope` 后交给 `MessageInboundDispatcher`：
+当前代码已经提供 RocketMQ 发送端和入站订阅器。自定义 RocketMQ 入站适配器时，只需要把收到的消息转换为 `MessageEnvelope` 后交给 `MessageInboundDispatcher`：
 
 ```java
 @Component
@@ -476,7 +480,42 @@ public class OrderRocketMqConsumer implements MessageConsumer {
 }
 ```
 
-### MQ - 自定义 RabbitMQ / Kafka
+### MQ - Kafka
+
+Kafka 的内置次级发送器是 `KafkaMessageClient`，发送类型为 `kafka`。它使用 `messageId` 作为 Kafka 消息键，将完整 `MessageEnvelope` 序列化为 JSON 字节发送，并等待 Broker 确认后返回。
+
+```java
+messagePublisher.publish(MessageCommand.builder()
+        .messageId("mq:kafka:order:10001")
+        .businessType("ORDER_CREATED")
+        .topic("order.created")
+        .payload(orderEvent)
+        .targets(List.of(new MessageTarget(
+                MessageChannelType.MQ, "kafka", true)))
+        .build());
+```
+
+Kafka 入站订阅器关闭自动提交，每次成功进入 `MessageInboundDispatcher` 后提交当前偏移量；统一分发返回失败或抛出异常时回退偏移量并退避，等待 Kafka 再次投递。业务监听仍使用标准消费者：
+
+```java
+@Component
+@MessageListener(
+        businessType = "ORDER_CREATED",
+        topic = "order.created",
+        consumerCode = "orderKafkaConsumer"
+)
+public class OrderKafkaConsumer implements MessageConsumer {
+
+    @Override
+    public void consume(MessageConsumeContext context) {
+        orderService.handle(context.getEnvelope().getPayloadJson());
+    }
+}
+```
+
+广播模式为每个实例生成独立消费者组，要求显式配置稳定且唯一的 `consumer-instance-id`。共享模式使用统一消费者组，由 Kafka 在实例之间分摊消息。
+
+### MQ - 自定义 RabbitMQ
 
 新增 MQ 次级发送器不需要修改 `MqMessageChannel`，只需要实现 `MessageMqClient` 并注册为 Spring Bean。
 

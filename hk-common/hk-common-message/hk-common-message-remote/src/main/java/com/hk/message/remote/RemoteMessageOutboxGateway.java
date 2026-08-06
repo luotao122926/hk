@@ -50,6 +50,7 @@ public class RemoteMessageOutboxGateway implements MessageOutboxGateway {
             dto.setMessageId(envelope.getMessageId());
             dto.setBusinessType(envelope.getBusinessType());
             dto.setTopic(envelope.getTopic());
+            dto.setMessageGroup(envelope.getGroup());
             dto.setChannel(envelope.getChannel().name());
             dto.setSendType(envelope.getSendType());
             dto.setConsumeMode(envelope.getConsumeMode() == null

@@ -22,6 +22,7 @@ function createEmptyForm(): UserFormPayload {
         userId: undefined,
         deptId: undefined,
         userName: '',
+        userType: '00',
         nickName: '',
         password: '',
         phonenumber: '',
@@ -163,7 +164,6 @@ export function useSystemUsers() {
 
     async function submitForm(payload: UserFormPayload) {
         saving.value = true
-        errorMessage.value = ''
         try {
             if (!payload.nickName?.trim()) {
                 throw new Error('请输入昵称')
@@ -182,9 +182,6 @@ export function useSystemUsers() {
             }
             formOpen.value = false
             await fetchUsers()
-        } catch (error) {
-            errorMessage.value = error instanceof Error ? error.message : '保存用户失败'
-            throw error
         } finally {
             saving.value = false
         }
@@ -193,13 +190,9 @@ export function useSystemUsers() {
     async function submitPasswordReset(password: string) {
         if (!passwordTarget.value) return
         passwordSaving.value = true
-        errorMessage.value = ''
         try {
             await resetUserPassword(passwordTarget.value.userId, password)
             passwordOpen.value = false
-        } catch (error) {
-            errorMessage.value = error instanceof Error ? error.message : '重置密码失败'
-            throw error
         } finally {
             passwordSaving.value = false
         }
@@ -208,14 +201,10 @@ export function useSystemUsers() {
     async function submitRoleAssignment(roleIds: Array<string | number>) {
         if (!roleTargetUser.value?.userId) return
         roleSaving.value = true
-        errorMessage.value = ''
         try {
             await updateUserAuthRoles(roleTargetUser.value.userId, roleIds)
             roleOpen.value = false
             await fetchUsers()
-        } catch (error) {
-            errorMessage.value = error instanceof Error ? error.message : '保存角色分配失败'
-            throw error
         } finally {
             roleSaving.value = false
         }

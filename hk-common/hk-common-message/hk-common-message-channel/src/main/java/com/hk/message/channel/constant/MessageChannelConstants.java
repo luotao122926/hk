@@ -44,6 +44,11 @@ public final class MessageChannelConstants {
     public static final String ROCKET_MQ_PROPERTY_PREFIX = "hk.message.mq";
 
     /**
+     * Kafka 消息配置前缀。
+     */
+    public static final String KAFKA_PROPERTY_PREFIX = "hk.message.mq.kafka";
+
+    /**
      * 配置启用字段名称。
      */
     public static final String PROPERTY_ENABLED = "enabled";
@@ -59,6 +64,11 @@ public final class MessageChannelConstants {
     public static final String ROCKET_MQ_CONSUMER_ENABLED_PROPERTY = "consumer-enabled";
 
     /**
+     * Kafka 消费者启用字段名称。
+     */
+    public static final String KAFKA_CONSUMER_ENABLED_PROPERTY = "consumer-enabled";
+
+    /**
      * Redis 消费者启用字段名称。
      */
     public static final String REDIS_CONSUMER_ENABLED_PROPERTY = "consumer-enabled";
@@ -67,6 +77,21 @@ public final class MessageChannelConstants {
      * RocketMQ 默认发送超时时间，单位毫秒。
      */
     public static final long ROCKET_MQ_DEFAULT_SEND_TIMEOUT_MILLIS = 3000L;
+
+    /**
+     * Kafka 默认发送超时时间，单位毫秒。
+     */
+    public static final long KAFKA_DEFAULT_SEND_TIMEOUT_MILLIS = 3000L;
+
+    /**
+     * Kafka 默认消费轮询超时时间，单位毫秒。
+     */
+    public static final long KAFKA_DEFAULT_POLL_TIMEOUT_MILLIS = 1000L;
+
+    /**
+     * Kafka 消费失败后的默认退避时间，单位毫秒。
+     */
+    public static final long KAFKA_DEFAULT_CONSUME_BACKOFF_MILLIS = 1000L;
 
     /**
      * MQ 默认发送类型。
@@ -109,6 +134,11 @@ public final class MessageChannelConstants {
     public static final String ROCKET_MQ_SEND_TYPE = "rocketmq";
 
     /**
+     * Kafka 发送类型。
+     */
+    public static final String KAFKA_SEND_TYPE = "kafka";
+
+    /**
      * Redis 消息频道默认前缀。
      */
     public static final String REDIS_CHANNEL_PREFIX = "hk:message:";
@@ -132,6 +162,31 @@ public final class MessageChannelConstants {
      * RocketMQ 默认消费者组。
      */
     public static final String ROCKET_MQ_DEFAULT_CONSUMER_GROUP = "hk-message-consumer";
+
+    /**
+     * Kafka 默认生产者客户端标识。
+     */
+    public static final String KAFKA_DEFAULT_PRODUCER_CLIENT_ID = "hk-message-kafka-producer";
+
+    /**
+     * Kafka 默认消费者客户端标识。
+     */
+    public static final String KAFKA_DEFAULT_CONSUMER_CLIENT_ID = "hk-message-kafka-consumer";
+
+    /**
+     * Kafka 默认消费者组。
+     */
+    public static final String KAFKA_DEFAULT_CONSUMER_GROUP = "hk-message-kafka-consumer";
+
+    /**
+     * Kafka 默认偏移量重置策略。
+     */
+    public static final String KAFKA_DEFAULT_AUTO_OFFSET_RESET = "latest";
+
+    /**
+     * Kafka 消费线程名称前缀。
+     */
+    public static final String KAFKA_CONSUMER_THREAD_NAME_PREFIX = "hk-message-kafka-";
 
     /**
      * RocketMQ 全部消息标签表达式。

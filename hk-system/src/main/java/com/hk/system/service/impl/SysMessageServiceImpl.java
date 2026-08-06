@@ -346,6 +346,7 @@ public class SysMessageServiceImpl extends ServiceImpl<SysMessageTemplateMapper,
                 .messageId(outbox.getMessageId())
                 .businessType(outbox.getBusinessType())
                 .topic(outbox.getTopic())
+                .group(outbox.getMessageGroup())
                 .payloadJson(outbox.getPayloadJson())
                 .content(outbox.getContent())
                 .title(outbox.getTitle())

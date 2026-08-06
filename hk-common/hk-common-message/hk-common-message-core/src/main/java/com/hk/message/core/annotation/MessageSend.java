@@ -41,6 +41,11 @@ public @interface MessageSend {
     String topic() default EMPTY;
 
     /**
+     * MQ 消息分组标识。
+     */
+    String group() default EMPTY;
+
+    /**
      * 消息模板编码。
      */
     String templateCode() default EMPTY;

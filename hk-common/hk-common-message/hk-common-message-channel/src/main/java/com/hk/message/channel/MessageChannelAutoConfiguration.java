@@ -8,6 +8,7 @@ import com.hk.message.channel.local.LocalMessageSender;
 import com.hk.message.channel.local.SpringEventLocalMessageSender;
 import com.hk.message.channel.mq.MessageMqClient;
 import com.hk.message.channel.mq.MqMessageChannel;
+import com.hk.message.channel.mq.KafkaMessageProperties;
 import com.hk.message.channel.mq.RocketMqMessageProperties;
 import com.hk.message.channel.redis.RedisMessageChannel;
 import com.hk.message.channel.redis.RedisMessageSender;
@@ -46,6 +47,7 @@ import static com.hk.message.channel.constant.MessageChannelConstants.LOCAL_EXEC
         LocalMessageProperties.class,
         ThirdPartyMessageProperties.class,
         RocketMqMessageProperties.class,
+        KafkaMessageProperties.class,
         RedisPubSubMessageProperties.class
 })
 @ComponentScan(basePackages = {

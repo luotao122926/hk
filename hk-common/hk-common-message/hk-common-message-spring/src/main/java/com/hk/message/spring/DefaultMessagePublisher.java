@@ -22,6 +22,8 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
+import static com.hk.message.core.constant.MessageCoreConstants.DEFAULT_MQ_GROUP;
+
 /**
  * 消息总通道，统一注册一级通道并执行消息构建、持久化和路由模板。
  *
@@ -211,6 +213,7 @@ public class DefaultMessagePublisher implements MessagePublisher {
                 .consumeMode(command.getConsumeMode())
                 .businessType(command.getBusinessType())
                 .topic(command.getTopic())
+                .group(resolveGroup(command, target))
                 .payloadJson(payloadJson)
                 .content(rendered == null ? payloadJson : rendered.getContent())
                 .title(rendered == null ? null : rendered.getTitle())
@@ -220,6 +223,21 @@ public class DefaultMessagePublisher implements MessagePublisher {
                 .consumeRequired(target.consumeRequired())
                 .traceId(null)
                 .build();
+    }
+
+    /**
+     * 解析消息分组，MQ 消息未指定分组时使用默认值。
+     *
+     * @param command 消息命令
+     * @param target 物理投递目标
+     * @return 消息分组
+     */
+    private String resolveGroup(MessageCommand command, MessageTarget target) {
+        if (target.channel() != MessageChannelType.MQ) {
+            return command.getGroup();
+        }
+        return command.getGroup() == null || command.getGroup().isBlank()
+                ? DEFAULT_MQ_GROUP : command.getGroup().trim();
     }
 
     /**

@@ -21,6 +21,7 @@ const form = reactive<UserFormPayload>({
   userId: undefined,
   deptId: undefined,
   userName: '',
+  userType: '00',
   nickName: '',
   password: '',
   phonenumber: '',
@@ -36,6 +37,7 @@ function applyModel(payload: UserFormPayload) {
   form.userId = payload.userId
   form.deptId = payload.deptId
   form.userName = payload.userName || ''
+  form.userType = payload.userType || '00'
   form.nickName = payload.nickName || ''
   form.password = payload.password || ''
   form.phonenumber = payload.phonenumber || ''
@@ -107,6 +109,14 @@ function handleSubmit() {
         <label v-if="!form.userId" class="dialog-field">
           <span>初始密码</span>
           <input v-model="form.password" placeholder="请输入初始密码" type="password"/>
+        </label>
+
+        <label v-if="!form.userId" class="dialog-field">
+          <span>用户类型</span>
+          <select v-model="form.userType">
+            <option value="00">系统平台</option>
+            <option value="01">业务平台</option>
+          </select>
         </label>
 
         <label class="dialog-field">

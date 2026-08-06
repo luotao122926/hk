@@ -24,6 +24,7 @@ CREATE TABLE IF NOT EXISTS `sys_message_outbox` (
     `message_id` varchar(128) NOT NULL COMMENT '消息唯一标识',
     `business_type` varchar(100) NOT NULL COMMENT '业务类型',
     `topic` varchar(255) DEFAULT NULL COMMENT '消息主题',
+    `message_group` varchar(128) DEFAULT NULL COMMENT 'MQ消息分组标识',
     `channel` varchar(20) NOT NULL COMMENT '消息通道',
     `send_type` varchar(100) DEFAULT NULL COMMENT '次级发送类型',
     `consume_mode` varchar(20) NOT NULL DEFAULT 'NORMAL' COMMENT '消费模式，NORMAL普通，BROADCAST广播',

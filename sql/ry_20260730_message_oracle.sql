@@ -26,6 +26,7 @@ CREATE TABLE sys_message_outbox
     message_id                VARCHAR2(64 CHAR)   NOT NULL,
     business_type             VARCHAR2(100 CHAR)  NOT NULL,
     topic                     VARCHAR2(255 CHAR),
+    message_group             VARCHAR2(128 CHAR),
     channel                   VARCHAR2(20 CHAR)   NOT NULL,
     send_type                 VARCHAR2(100 CHAR),
     consume_mode              VARCHAR2(20 CHAR)   DEFAULT 'NORMAL' NOT NULL,
@@ -75,6 +76,7 @@ CREATE TABLE sys_message_consume
 COMMENT ON TABLE sys_message_template IS '消息模板表';
 COMMENT ON TABLE sys_message_outbox IS '消息发件箱表';
 COMMENT ON TABLE sys_message_consume IS '消息消费记录表';
+COMMENT ON COLUMN sys_message_outbox.message_group IS 'MQ消息分组标识';
 COMMENT ON COLUMN sys_message_outbox.consume_mode IS '消费模式，NORMAL普通，BROADCAST广播';
 COMMENT ON COLUMN sys_message_outbox.consume_status IS '广播消息使用NOT_TRACKED且不参与集中式状态跟踪';
 

@@ -41,6 +41,11 @@ public class MessageCommand {
     private String topic;
 
     /**
+     * MQ 消息分组标识。
+     */
+    private String group;
+
+    /**
      * 模板编码。
      */
     private String templateCode;

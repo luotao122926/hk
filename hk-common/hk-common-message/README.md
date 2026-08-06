@@ -30,7 +30,7 @@
 
 MQ、短信和邮件均提供次级发送器 SPI，业务模块按供应商实现 `MessageMqClient`、`MessageSmsClient` 或 `MailMessageClient` Bean；对应一级通道只注册本类型发送器，并根据 `sendType` 选择具体实现。邮件默认提供基于 Spring Mail 的实现，Redis 使用 Pub/Sub 发布订阅。
 
-RocketMQ、Redis Pub/Sub、飞书、企业微信和钉钉均提供了可直接使用的次级发送器；也可以实现对应客户端 SPI 接入其他平台，无需修改总通道。详细设计、时序图和扩展示例参见 [ARCHITECTURE.md](./ARCHITECTURE.md)。
+RocketMQ、Kafka、Redis Pub/Sub、飞书、企业微信和钉钉均提供了可直接使用的次级发送器；也可以实现对应客户端 SPI 接入其他平台，无需修改总通道。详细设计、时序图和扩展示例参见 [ARCHITECTURE.md](./ARCHITECTURE.md)。
 
 ## 发送消息
 
@@ -38,6 +38,7 @@ RocketMQ、Redis Pub/Sub、飞书、企业微信和钉钉均提供了可直接�
 @MessageSend(
         businessType = "ORDER_CREATED",
         topic = "order.created",
+        group = "order-10001",
         templateCode = "ORDER_CREATED_NOTICE",
         payload = "#result",
         receivers = "#result.mobile",
@@ -112,7 +113,35 @@ hk:
       send-timeout-millis: 3000
 ```
 
-`consumer-enabled` 仅控制 RocketMQ 入站消费；未启用时不会创建消费者，也不会校验消费组和主题。`topic-mappings` 将业务逻辑主题映射为 RocketMQ 自定义物理主题，`consumer-topics` 必须订阅映射后的物理主题。
+`consumer-enabled` 仅控制 RocketMQ 入站消费；未启用时不会创建消费者，也不会校验消费组和主题。`topic-mappings` 将业务逻辑主题映射为 RocketMQ 自定义物理主题，`consumer-topics` 必须订阅映射后的物理主题。发送体中的 `group` 用于将同组消息稳定路由到同一队列，未提供时使用 `default`。
+
+Kafka 是 MQ 一级通道中的内置次级通道，发送类型为 `kafka`，使用独立配置：
+
+```yaml
+hk:
+  message:
+    mq:
+      kafka:
+        enabled: true
+        bootstrap-servers:
+          - ${KAFKA_BOOTSTRAP_SERVER:localhost:9092}
+        producer-client-id: hk-message-kafka-producer
+        send-timeout-millis: 3000
+        topic-mappings:
+          "order.created": hk-order-created
+        consumer-enabled: true
+        consumer-client-id: hk-message-kafka-consumer
+        consumer-group: hk-message-kafka-consumer
+        consumer-instance-id: system-8201
+        broadcast: true
+        consumer-topics:
+          - hk-order-created
+        poll-timeout-millis: 1000
+        consume-backoff-millis: 1000
+        auto-offset-reset: latest
+```
+
+`enabled` 只控制 Kafka 发送客户端，`consumer-enabled` 只控制入站订阅器。两者均未启用时不会创建 Kafka 客户端，也不会校验 Kafka 配置。发送体中的 `group` 作为 Kafka record key，用于保持同组消息进入同一分区，未提供时使用 `default`。`broadcast=true` 时必须为每个服务实例配置稳定且唯一的 `consumer-instance-id`；框架据此隔离消费者组，使每个实例都能收到消息。设置为 `false` 时，同一 `consumer-group` 内的实例按 Kafka 共享消费规则分摊消息。
 
 消息主题匹配 `webhook-urls` 中的键时使用指定机器人，否则使用默认 Webhook。飞书和钉钉配置 `secret` 后自动生成签名；企业微信会将 `receivers` 作为 `mentioned_list` 发送。RocketMQ 的 `topic` 来自 `@MessageSend.topic`，消息信封会以 JSON 形式发送。
 
@@ -138,7 +167,7 @@ public class InventoryMessageConsumer implements MessageConsumer {
 
 LOCAL、MQ 或 Redis Pub/Sub 的底层监听器接收消息后，调用 `MessageInboundDispatcher` 进入统一消费模板。消费者必须同时使用类级 `@MessageListener` 并实现 `MessageConsumer`，业务类只实现 `consume`。模板统一负责 `deliveryId` 领取、消费状态回写，并以 `message_id + consumer_code` 控制业务幂等。
 
-`MessageConsumeMode.BROADCAST` 用于需要每个 JVM 实例都执行的消息。广播消息不参与集中式领取、消费幂等记录和状态回写，发件箱消费状态记录为 `NOT_TRACKED`；Redis Pub/Sub 由每个在线订阅实例直接接收，RocketMQ 使用广播消费模式分发到每个消费者实例。
+`MessageConsumeMode.BROADCAST` 用于需要每个 JVM 实例都执行的消息。广播消息不参与集中式领取、消费幂等记录和状态回写，发件箱消费状态记录为 `NOT_TRACKED`；Redis Pub/Sub 由每个在线订阅实例直接接收，RocketMQ 使用广播消费模式，Kafka 通过实例级消费者组分发到每个消费者实例。
 
 Redis 通道将完整消息信封发布到显式映射的物理主题，监听容器只订阅配置的物理主题，不使用默认主题或通配订阅：
 
