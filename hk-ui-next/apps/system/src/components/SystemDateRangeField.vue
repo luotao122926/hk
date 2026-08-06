@@ -34,24 +34,25 @@ const end = defineModel<string>('end', {required: true})
 }
 
 .system-date-range-field__label {
-  color: #334155;
-  font-size: 12px;
+  color: #3f5c74;
+  font-size: 13px;
   font-weight: 700;
 }
 
 .system-date-range-field__control {
-  min-height: var(--system-control-height);
+  min-height: 42px;
   display: flex;
   align-items: center;
   overflow: hidden;
-  border: 1px solid rgba(148, 163, 184, 0.35);
-  border-radius: var(--system-control-radius);
-  background: #fff;
+  border: 1.5px solid #c9dbe9;
+  border-radius: 10px;
+  background: #fbfdff;
+  box-sizing: border-box;
 }
 
 .system-date-range-field__control:focus-within {
-  border-color: #2563eb;
-  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12);
+  border-color: #0099cc;
+  box-shadow: 0 0 0 3px rgba(0, 153, 204, .11);
 }
 
 .system-date-range-field__control input {
@@ -60,19 +61,21 @@ const end = defineModel<string>('end', {required: true})
   border: 0 !important;
   outline: 0;
   background: transparent;
-  color: #64748b;
+  color: #16324a;
   font-family: inherit;
-  font-size: var(--system-control-font-size);
+  font-size: 14px;
+  font-weight: 500;
 }
 
 .system-date-range-field__control input.has-value {
-  color: #0f172a;
+  color: #16324a;
 }
 
 .system-date-range-field__separator {
   flex: 0 0 auto;
-  color: #64748b;
-  font-size: var(--system-control-font-size);
+  color: #7b95a9;
+  font-size: 13px;
+  font-weight: 600;
 }
 
 @media (max-width: 560px) {

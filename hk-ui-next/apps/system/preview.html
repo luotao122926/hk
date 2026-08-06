@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<title>System Select Preview</title>
+</head>
+<body>
+<div id="app"></div>
+<script type="module">
+import {createApp, ref} from 'vue'
+import SystemSelectField from '/src/components/SystemSelectField.vue'
+import SystemDateRangeField from '/src/components/SystemDateRangeField.vue'
+import '/src/assets/system-ui.css'
+
+const App = {
+  components: {SystemSelectField, SystemDateRangeField},
+  setup() {
+    const status = ref('')
+    const dept = ref('')
+    const start = ref('')
+    const end = ref('')
+    const options = [
+      {value: '0', label: '正常'},
+      {value: '1', label: '停用'},
+      {value: '2', label: '锁定'}
+    ]
+    return {status, dept, start, end, options}
+  },
+  template: `
+    <div style="padding:24px;font-family:'Microsoft YaHei UI','PingFang SC','Noto Sans CJK SC',sans-serif">
+      <div class="system-content">
+        <div class="hk-panel" style="padding:16px;border:1px solid #e2edf5;border-radius:12px">
+          <div class="filters" style="display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap">
+            <div class="keyword-field" style="display:flex;flex-direction:column;gap:6px">
+              <label style="font-size:13px;font-weight:700;color:#3f5c74">查询关键字</label>
+              <input placeholder="请输入关键字"/>
+            </div>
+            <div class="status-field" style="display:flex;flex-direction:column;gap:6px">
+              <label style="font-size:13px;font-weight:700;color:#3f5c74">状态下拉</label>
+              <SystemSelectField v-model="status" :options="options" placeholder="请选择状态"/>
+            </div>
+            <SystemDateRangeField v-model:start="start" v-model:end="end"/>
+          </div>
+        </div>
+        <div id="listBox" style="height:240px;overflow:auto;border:1px solid #dce8f1;border-radius:12px;padding:16px;margin-top:14px;background:#fbfdff">
+          <p style="margin:0 0 12px;color:#3f5c74;font-weight:600">列表容器（overflow:auto，模拟下拉被列表覆盖的场景）</p>
+          <div style="height:110px;background:#eef7fd;border-radius:10px;margin-bottom:12px;display:flex;align-items:center;justify-content:center;color:#7b95a9;font-weight:600">列表行数据</div>
+          <div class="dept-field" style="display:flex;flex-direction:column;gap:6px">
+            <label style="font-size:13px;font-weight:700;color:#3f5c74">列表内的部门下拉</label>
+            <SystemSelectField v-model="dept" :options="[{value:'1',label:'研发部'},{value:'2',label:'市场部'},{value:'3',label:'财务部'},{value:'4',label:'人事部'},{value:'5',label:'行政部'},{value:'6',label:'采购部'},{value:'7',label:'法务部'},{value:'8',label:'客服部'}]" placeholder="请选择部门"/>
+          </div>
+          <div style="height:320px"></div>
+        </div>
+      </div>
+    </div>
+  `
+}
+createApp(App).mount('#app')
+</script>
+</body>
+</html>

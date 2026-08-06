@@ -11,7 +11,7 @@ export interface SystemSelectOption {
 
 const props = withDefaults(defineProps<{
   modelValue?: string | number | Array<string | number> | null
-  options?: SystemSelectOption[]
+  options?: SystemSelectOption[] | Array<string | number>
   placeholder?: string
   disabled?: boolean
   multiple?: boolean
@@ -40,7 +40,7 @@ const rootRef = ref<HTMLElement | null>(null)
 const triggerRef = ref<HTMLButtonElement | null>(null)
 const panelRef = ref<HTMLDivElement | null>(null)
 const open = ref(false)
-const isUp = ref(false)
+const panelStyle = ref<Record<string, string>>({})
 
 const normalizedOptions = computed<Array<{ value: string | number; label: string; disabled?: boolean }>>(() =>
     props.options.map((option) => {
@@ -84,30 +84,42 @@ const displayText = computed(() => {
 
 const isSelected = (value: string | number) => selectedValues().includes(value)
 
-function toggleOpen() {
-  if (props.disabled) {
-    return
-  }
-  open.value = !open.value
-  if (open.value) {
-    void adjustDirection()
-  }
-}
-
-function close() {
-  open.value = false
-}
-
-async function adjustDirection() {
+async function adjustPosition() {
   await nextTick()
   const trigger = triggerRef.value
   const panel = panelRef.value
   if (!trigger || !panel) {
     return
   }
-  const triggerRect = trigger.getBoundingClientRect()
-  const panelHeight = panel.scrollHeight || 220
-  isUp.value = triggerRect.bottom + panelHeight + 8 > window.innerHeight && triggerRect.top > panelHeight + 8
+  const rect = trigger.getBoundingClientRect()
+  const panelHeight = panel.clientHeight || 220
+  const margin = 6
+  const style: Record<string, string> = {
+    position: 'fixed',
+    left: `${rect.left}px`,
+    width: `${rect.width}px`,
+    zIndex: '300'
+  }
+  if (rect.bottom + panelHeight + margin <= window.innerHeight) {
+    style.top = `${rect.bottom + margin}px`
+  } else {
+    style.bottom = `${window.innerHeight - rect.top + margin}px`
+  }
+  panelStyle.value = style
+}
+
+function toggleOpen() {
+  if (props.disabled) {
+    return
+  }
+  open.value = !open.value
+  if (open.value) {
+    void adjustPosition()
+  }
+}
+
+function close() {
+  open.value = false
 }
 
 function selectOption(option: { value: string | number; label: string; disabled?: boolean }) {
@@ -147,8 +159,15 @@ function handleTriggerKeydown(event: KeyboardEvent) {
 
 function handleDocumentClick(event: MouseEvent) {
   const root = rootRef.value
-  if (root && !root.contains(event.target as Node)) {
+  const panel = panelRef.value
+  if (root && panel && !root.contains(event.target as Node) && !panel.contains(event.target as Node)) {
     close()
+  }
+}
+
+function handleViewportChange() {
+  if (open.value) {
+    void adjustPosition()
   }
 }
 
@@ -173,12 +192,20 @@ function handlePanelKeydown(event: KeyboardEvent) {
   items[nextIndex]?.focus()
 }
 
-onMounted(() => document.addEventListener('click', handleDocumentClick))
-onBeforeUnmount(() => document.removeEventListener('click', handleDocumentClick))
+onMounted(() => {
+  document.addEventListener('click', handleDocumentClick)
+  window.addEventListener('resize', handleViewportChange)
+  window.addEventListener('scroll', handleViewportChange, true)
+})
+onBeforeUnmount(() => {
+  document.removeEventListener('click', handleDocumentClick)
+  window.removeEventListener('resize', handleViewportChange)
+  window.removeEventListener('scroll', handleViewportChange, true)
+})
 </script>
 
 <template>
-  <div ref="rootRef" class="system-select" :class="[`system-select--${size}`, { 'is-open': open, 'is-up': isUp, 'is-disabled': disabled }]">
+  <div ref="rootRef" class="system-select" :class="[`system-select--${size}`, { 'is-open': open, 'is-disabled': disabled }]">
     <button
         ref="triggerRef"
         class="system-select__trigger"
@@ -196,24 +223,26 @@ onBeforeUnmount(() => document.removeEventListener('click', handleDocumentClick)
       </span>
     </button>
 
-    <div v-if="open" ref="panelRef" class="system-select__panel" role="listbox" @keydown="handlePanelKeydown">
-      <div
-          v-for="option in normalizedOptions"
-          :key="String(option.value)"
-          class="system-select__option"
-          :class="{ 'is-selected': isSelected(option.value), 'is-disabled': option.disabled }"
-          role="option"
-          :aria-selected="isSelected(option.value)"
-          :aria-disabled="option.disabled || undefined"
-          tabindex="0"
-          @click="selectOption(option)"
-      >
-        <span class="system-select__option-label">{{ option.label }}</span>
-        <span v-if="isSelected(option.value)" class="system-select__check" aria-hidden="true">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
-        </span>
+    <Teleport to="body">
+      <div v-if="open" ref="panelRef" class="system-select__panel" :style="panelStyle" role="listbox" @keydown="handlePanelKeydown">
+        <div
+            v-for="option in normalizedOptions"
+            :key="String(option.value)"
+            class="system-select__option"
+            :class="{ 'is-selected': isSelected(option.value), 'is-disabled': option.disabled }"
+            role="option"
+            :aria-selected="isSelected(option.value)"
+            :aria-disabled="option.disabled || undefined"
+            tabindex="0"
+            @click="selectOption(option)"
+        >
+          <span class="system-select__option-label">{{ option.label }}</span>
+          <span v-if="isSelected(option.value)" class="system-select__check" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+          </span>
+        </div>
       </div>
-    </div>
+    </Teleport>
   </div>
 </template>
 
@@ -300,11 +329,6 @@ onBeforeUnmount(() => document.removeEventListener('click', handleDocumentClick)
 }
 
 .system-select__panel {
-  position: absolute;
-  top: calc(100% + 6px);
-  left: 0;
-  right: 0;
-  z-index: 40;
   border: 1.5px solid #0099cc;
   border-radius: 12px;
   background: #ffffff;
@@ -314,11 +338,6 @@ onBeforeUnmount(() => document.removeEventListener('click', handleDocumentClick)
   overflow-y: auto;
   scrollbar-width: thin;
   scrollbar-color: #a9c8dc transparent;
-}
-
-.system-select.is-up .system-select__panel {
-  top: auto;
-  bottom: calc(100% + 6px);
 }
 
 .system-select__panel::-webkit-scrollbar {

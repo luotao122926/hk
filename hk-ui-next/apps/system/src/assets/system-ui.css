@@ -65,16 +65,29 @@
     font-size: 12px !important;
 }
 
-.system-content :is([class$="-field"], .filters-field) input,
-.system-content :is([class$="-field"], .filters-field) select {
-    min-height: var(--system-control-height) !important;
-    height: var(--system-control-height) !important;
-    padding: 6px 10px !important;
-    border-radius: var(--system-control-radius) !important;
+.system-content :is([class$="-field"], .filters-field) input {
+    min-height: 42px !important;
+    height: 42px !important;
+    padding: 9px 13px !important;
+    border: 1.5px solid #c9dbe9 !important;
+    border-radius: 10px !important;
+    background: #fbfdff !important;
+    color: #16324a !important;
     font-family: inherit;
-    font-size: var(--system-control-font-size) !important;
-    font-weight: 400;
+    font-size: 14px !important;
+    font-weight: 500;
     letter-spacing: 0;
+    box-sizing: border-box !important;
+}
+
+.system-content :is([class$="-field"], .filters-field) input::placeholder {
+    color: #9db3c3;
+}
+
+.system-content :is([class$="-field"], .filters-field) input:focus {
+    border-color: #0099cc !important;
+    box-shadow: 0 0 0 3px rgba(0, 153, 204, .11) !important;
+    outline: none !important;
 }
 
 .system-content input[type="date"],

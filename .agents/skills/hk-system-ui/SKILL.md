@@ -165,6 +165,9 @@ positioning for toolbar commands, because it can cover filters or detach command
   the trigger.
 - Panel: `12px` radius, cyan border, soft shadow, `max-height: 218px`, thin rounded scrollbar, and options with `9px`
   radius, `600` weight labels, hover/selected cyan tints, and a check icon on the selected option.
+- Position: render the opened panel through `Teleport to="body"` with `position: fixed`, a high `z-index`,
+  and coordinates derived from the trigger rect; recompute on window resize and scroll. This keeps the
+  panel above list-panel overflow clipping, so table rows and filters never cover it.
 - Support `multiple` (selected labels joined with `、` and checkmarks) and `clearable`; map dynamic options with
   `option-value` / `option-label`, and allow primitive option arrays.
 - Emit `update:modelValue` and `change`; close on outside click and Escape; flip the panel upward when it would
