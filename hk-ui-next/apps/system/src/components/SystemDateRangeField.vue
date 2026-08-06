@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import SystemDatePicker from './SystemDatePicker.vue'
+
 type DateInputType = 'date' | 'datetime-local'
 
 withDefaults(
@@ -20,9 +22,9 @@ const end = defineModel<string>('end', {required: true})
   <label class="system-date-range-field">
     <span class="system-date-range-field__label">{{ label }}</span>
     <span class="system-date-range-field__control">
-      <input v-model="start" :class="{ 'has-value': start }" :type="type" aria-label="开始时间"/>
+      <SystemDatePicker v-model="start" :type="type" placeholder="开始日期"/>
       <span class="system-date-range-field__separator">至</span>
-      <input v-model="end" :class="{ 'has-value': end }" :type="type" aria-label="结束时间"/>
+      <SystemDatePicker v-model="end" :type="type" placeholder="结束日期"/>
     </span>
   </label>
 </template>
@@ -31,6 +33,7 @@ const end = defineModel<string>('end', {required: true})
 .system-date-range-field {
   display: grid;
   gap: 6px;
+  min-width: 0;
 }
 
 .system-date-range-field__label {
@@ -40,35 +43,15 @@ const end = defineModel<string>('end', {required: true})
 }
 
 .system-date-range-field__control {
-  min-height: 42px;
+  min-width: 0;
   display: flex;
   align-items: center;
-  overflow: hidden;
-  border: 1.5px solid #c9dbe9;
-  border-radius: 10px;
-  background: #fbfdff;
-  box-sizing: border-box;
+  gap: 8px;
 }
 
-.system-date-range-field__control:focus-within {
-  border-color: #0099cc;
-  box-shadow: 0 0 0 3px rgba(0, 153, 204, .11);
-}
-
-.system-date-range-field__control input {
-  min-width: 0;
+.system-date-range-field__control .system-date-picker {
   flex: 1 1 0;
-  border: 0 !important;
-  outline: 0;
-  background: transparent;
-  color: #16324a;
-  font-family: inherit;
-  font-size: 14px;
-  font-weight: 500;
-}
-
-.system-date-range-field__control input.has-value {
-  color: #16324a;
+  min-width: 0;
 }
 
 .system-date-range-field__separator {
@@ -82,7 +65,6 @@ const end = defineModel<string>('end', {required: true})
   .system-date-range-field__control {
     align-items: stretch;
     flex-direction: column;
-    padding: 6px;
   }
 
   .system-date-range-field__separator {

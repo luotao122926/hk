@@ -133,13 +133,14 @@ positioning for toolbar commands, because it can cover filters or detach command
 
 ## Apply Form And Time Rules
 
-- Keep text inputs, selects, date inputs, and buttons at the shared control height.
-- Use the inherited application font, `13px` control text, and the same placeholder color across input types.
-- Use `SystemDateRangeField` for all begin/end date filters.
-- Select `type="date"` for day-level queries and `type="datetime-local"` for audit-log queries.
-- Bind the existing query fields with `v-model:start` and `v-model:end`; do not introduce duplicate date state.
-- Keep native labels and accessible names for both range endpoints.
-
+- Keep text inputs, selects, date pickers, and buttons at the shared control height (42px).
+- Use the inherited application font, `14px`/`600` control text, and the same placeholder color across input types.
+- Never use native `<input type="date">` or `<input type="datetime-local">`: browser-locale rendering shows `yyyy/mm/日` and cannot be restyled. Use `SystemDatePicker.vue` for single dates and `SystemDateRangeField.vue` for begin/end ranges.
+- `SystemDateRangeField` composes two `SystemDatePicker` controls around a `至` separator and keeps the `v-model:start` / `v-model:end` API; do not introduce duplicate date state. Select `type="date"` for day-level queries and `type="datetime-local"` for audit-log queries.
+- Displayed text is always `yyyy/mm/dd` (`yyyy/mm/dd HH:mm` for datetime), while the emitted model value stays `yyyy-MM-dd` (`yyyy-MM-ddTHH:mm` for datetime) so backend contracts are unchanged.
+- The picker trigger matches the dropdown trigger: `42px` min-height, `10px` radius, `1.5px #c9dbe9` border, cyan ring while focused or expanded, and a calendar icon on the right.
+- The calendar panel follows the dropdown panel rules: teleported to `body` with `position: fixed` and a high `z-index`, positioned from the trigger rect and recomputed on resize/scroll, `12px` radius, cyan border, soft shadow, `9px` rounded day cells, cyan tint for hover/selected, outline for today, and `今天` / `清空` quick actions. `datetime-local` adds clamped `HH:mm` inputs and a `确定` button.
+- Keep accessible names and labels for both range endpoints.
 
 ## Apply Dialog Rules
 
