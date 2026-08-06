@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import SystemSelectField from '../components/SystemSelectField.vue'
+
 import {onMounted} from 'vue'
 import {AppShell} from '@hk/ui'
 import {showNotice} from '@hk/core'
@@ -74,19 +76,11 @@ onMounted(fetchApis)
           </label>
           <label class="integration-field">
             <span>接口方向</span>
-            <select v-model="query.direction">
-              <option value="">全部</option>
-              <option value="INBOUND">第三方访问当前服务</option>
-              <option value="OUTBOUND">当前服务访问第三方</option>
-            </select>
+            <SystemSelectField v-model="query.direction" :options="[{value:'',label:'全部'},{value:'INBOUND',label:'第三方访问当前服务'},{value:'OUTBOUND',label:'当前服务访问第三方'}]" placeholder="请选择" />
           </label>
           <label class="integration-field">
             <span>操作类型</span>
-            <select v-model="query.operationType">
-              <option value="">全部</option>
-              <option value="PULL">拉取</option>
-              <option value="PUSH">推送</option>
-            </select>
+            <SystemSelectField v-model="query.operationType" :options="[{value:'',label:'全部'},{value:'PULL',label:'拉取'},{value:'PUSH',label:'推送'}]" placeholder="请选择" />
           </label>
           <div class="integration-actions">
             <button :disabled="loading" class="integration-btn" type="button" @click="handleSearch">

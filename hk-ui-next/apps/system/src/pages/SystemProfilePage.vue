@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import SystemSelectField from '../components/SystemSelectField.vue'
+
 import {onMounted, watch} from 'vue'
 import {RouterLink, useRoute, useRouter} from 'vue-router'
 import {AppShell} from '@hk/ui'
@@ -149,10 +151,7 @@ onMounted(fetchProfile)
             </label>
             <label class="profile-field">
               <span>性别</span>
-              <select v-model="profileForm.sex">
-                <option value="0">男</option>
-                <option value="1">女</option>
-              </select>
+              <SystemSelectField v-model="profileForm.sex" :options="[{value:'0',label:'男'},{value:'1',label:'女'}]" placeholder="请选择" />
             </label>
           </div>
 

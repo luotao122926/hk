@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import SystemSelectField from '../components/SystemSelectField.vue'
+
 import {onMounted} from 'vue'
 import {AppShell} from '@hk/ui'
 import {getService, runtimeEnv} from '@hk/config'
@@ -120,19 +122,11 @@ onMounted(fetchNotices)
           </label>
           <label class="notice-field">
             <span>公告类型</span>
-            <select v-model="query.noticeType">
-              <option value="">全部</option>
-              <option value="1">通知</option>
-              <option value="2">公告</option>
-            </select>
+            <SystemSelectField v-model="query.noticeType" :options="[{value:'',label:'全部'},{value:'1',label:'通知'},{value:'2',label:'公告'}]" placeholder="请选择" />
           </label>
           <label class="notice-field">
             <span>状态</span>
-            <select v-model="query.status">
-              <option value="">全部</option>
-              <option value="0">正常</option>
-              <option value="1">关闭</option>
-            </select>
+            <SystemSelectField v-model="query.status" :options="[{value:'',label:'全部'},{value:'0',label:'正常'},{value:'1',label:'关闭'}]" placeholder="请选择" />
           </label>
           <div class="notice-actions">
             <button :disabled="loading" class="notice-btn" @click="handleSearch">{{

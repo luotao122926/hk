@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import SystemSelectField from './SystemSelectField.vue'
+
 import {reactive, watch} from 'vue'
 import type {NoticeRow} from '@hk/core'
 
@@ -63,18 +65,12 @@ function handleSubmit() {
 
         <label class="dialog-field">
           <span>公告类型</span>
-          <select v-model="localModel.noticeType">
-            <option value="1">通知</option>
-            <option value="2">公告</option>
-          </select>
+          <SystemSelectField v-model="localModel.noticeType" :options="[{value:'1',label:'通知'},{value:'2',label:'公告'}]" placeholder="请选择" />
         </label>
 
         <label class="dialog-field">
           <span>状态</span>
-          <select v-model="localModel.status">
-            <option value="0">正常</option>
-            <option value="1">关闭</option>
-          </select>
+          <SystemSelectField v-model="localModel.status" :options="[{value:'0',label:'正常'},{value:'1',label:'关闭'}]" placeholder="请选择" />
         </label>
 
         <label class="dialog-field dialog-field--full">

@@ -140,13 +140,43 @@ positioning for toolbar commands, because it can cover filters or detach command
 - Bind the existing query fields with `v-model:start` and `v-model:end`; do not introduce duplicate date state.
 - Keep native labels and accessible names for both range endpoints.
 
+
+## Apply Dialog Rules
+
+- Use `SystemDialog.vue` for all new dialogs: a fixed overlay, a white panel with `16px` rounded corners, cyan corner
+  accents, a light gradient header with eyebrow and bold title, a scrollable body, and a footer holding status text
+  plus actions.
+- Existing dialog shells are visually normalized by `system-ui.css`; keep their DOM semantics and classes, but do not
+  reintroduce square corners, heavy shadows, or browser-default controls.
+- Group related fields with `.system-dialog-section` and `.system-dialog-section-label`; lay fields out with
+  `.system-dialog-grid` and `.system-dialog-field`. Keep error text inside the dialog body as
+  `.system-dialog-error`; never surface dialog save failures above the list.
+- Dialog actions use `.system-btn--primary` (cyan) for the main action and `.system-btn--ghost` (white) for cancel;
+  both are `40px` tall with `10px` radius, `14px` and `600` weight text.
+- Keep the dialog body as the only scroll region (`overflow-y: auto` with a thin rounded scrollbar); the header and
+  footer stay fixed.
+
+## Apply Dropdown Rules
+
+- Never use native `<select>` for form or filter dropdowns in `apps/system`; use `SystemSelectField.vue` so the opened
+  panel follows the rounded light-tech style and remains keyboard accessible.
+- Trigger: `42px` min-height (`30px` with `size="small"` inside `SystemPagination`), `10px` radius, `1.5px` border,
+  bold `14px` text, and a cyan ring while focused or expanded. The global `.system-main button` rule must not resize
+  the trigger.
+- Panel: `12px` radius, cyan border, soft shadow, `max-height: 218px`, thin rounded scrollbar, and options with `9px`
+  radius, `600` weight labels, hover/selected cyan tints, and a check icon on the selected option.
+- Support `multiple` (selected labels joined with `、` and checkmarks) and `clearable`; map dynamic options with
+  `option-value` / `option-label`, and allow primitive option arrays.
+- Emit `update:modelValue` and `change`; close on outside click and Escape; flip the panel upward when it would
+  overflow the viewport bottom.
 ## Preserve Component Boundaries
 
 - `SystemLayout`: navigation, page metadata, logout, and routed content only.
 - Route page: compose filters, result state, table/tree, pagination, and feature dialogs.
 - `useSystemXxx`: query state, API calls, mutation state, and reset behavior.
 - Form/dialog component: typed local form UI with props down and events up.
-- `SystemDateRangeField`: date-range presentation and two-way value contract only.
+- SystemDialog: dialog shell, header/eyebrow/title, scrollable body, footer actions, and overlay behavior only; business forms stay in the page or form component.
+- SystemSelectField: rounded dropdown presentation, selection state, panel positioning, and keyboard/outside-click behavior only; option data comes from the parent.
 - `SystemMoreActions`: `···` trigger, teleported menu positioning, close behavior, and auxiliary-action presentation
   only; keep business handlers in the page.
 - `v-system-table-truncate`: Unicode-aware 100-character truncation and fixed-size, scrollable full-value tooltip
@@ -168,6 +198,7 @@ Then verify no page bypasses the shared date-range component:
 ```powershell
 rg -n 'type="date"|type="datetime-local"' apps/system/src/pages -g '*.vue'
 rg -n '导出表格|导入数据' apps/system/src/pages -g '*.vue'
+rg -n '<select' apps/system/src -g '*.vue'
 rg -n 'table-wrap.*overflow-x:\s*auto|row-actions.*flex-wrap:\s*wrap' apps/system/src/pages -g '*.vue'
 ```
 

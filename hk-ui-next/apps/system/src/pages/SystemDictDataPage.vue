@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import SystemSelectField from '../components/SystemSelectField.vue'
+
 import {onMounted} from 'vue'
 import {RouterLink, useRoute} from 'vue-router'
 import {AppShell} from '@hk/ui'
@@ -104,11 +106,7 @@ onMounted(initialize)
         <div class="dict-data-toolbar">
           <label class="dict-data-field">
             <span>字典类型</span>
-            <select v-model="query.dictType">
-              <option v-for="option in typeOptions" :key="option.dictId" :value="option.dictType">
-                {{ option.dictName }}
-              </option>
-            </select>
+            <SystemSelectField v-model="query.dictType" :options="typeOptions" option-value="dictType" option-label="dictName" placeholder="请选择" />
           </label>
           <label class="dict-data-field">
             <span>数据标签</span>
@@ -116,11 +114,7 @@ onMounted(initialize)
           </label>
           <label class="dict-data-field">
             <span>状态</span>
-            <select v-model="query.status">
-              <option value="">全部</option>
-              <option value="0">启用</option>
-              <option value="1">停用</option>
-            </select>
+            <SystemSelectField v-model="query.status" :options="[{value:'',label:'全部'},{value:'0',label:'启用'},{value:'1',label:'停用'}]" placeholder="请选择" />
           </label>
           <div class="dict-data-actions">
             <button :disabled="loading" class="dict-data-btn" @click="handleSearch">{{

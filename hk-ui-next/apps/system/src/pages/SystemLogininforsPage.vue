@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import SystemSelectField from '../components/SystemSelectField.vue'
+
 import {onMounted} from 'vue'
 import {AppShell} from '@hk/ui'
 import {getService, runtimeEnv} from '@hk/config'
@@ -128,11 +130,7 @@ onMounted(fetchLogininfors)
           </label>
           <label class="login-field">
             <span>状态</span>
-            <select v-model="query.status">
-              <option value="">全部</option>
-              <option value="0">正常</option>
-              <option value="1">失败</option>
-            </select>
+            <SystemSelectField v-model="query.status" :options="[{value:'',label:'全部'},{value:'0',label:'正常'},{value:'1',label:'失败'}]" placeholder="请选择" />
           </label>
           <SystemDateRangeField
               v-model:end="query.endTime"

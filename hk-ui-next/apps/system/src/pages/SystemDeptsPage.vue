@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import SystemSelectField from '../components/SystemSelectField.vue'
+
 import {onMounted} from 'vue'
 import {AppShell} from '@hk/ui'
 import {showNotice} from '@hk/core'
@@ -81,11 +83,7 @@ onMounted(fetchDepts)
           </label>
           <label class="dept-field">
             <span>状态</span>
-            <select v-model="query.status">
-              <option value="">全部</option>
-              <option value="0">启用</option>
-              <option value="1">停用</option>
-            </select>
+            <SystemSelectField v-model="query.status" :options="[{value:'',label:'全部'},{value:'0',label:'启用'},{value:'1',label:'停用'}]" placeholder="请选择" />
           </label>
           <div class="dept-actions">
             <button :disabled="loading" class="dept-btn" @click="handleSearch">{{

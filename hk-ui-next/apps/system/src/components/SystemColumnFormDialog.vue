@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import SystemSelectField from './SystemSelectField.vue'
+
 import {reactive, watch} from 'vue'
 import type {ColumnRow, PageRow} from '@hk/core'
 
@@ -30,12 +32,7 @@ watch(
       <div class="catalog-grid">
         <label class="full">
           <span>绑定页面</span>
-          <select v-model="form.pageId">
-            <option value="">请选择页面</option>
-            <option v-for="page in pages" :key="page.pageId" :value="page.pageId">
-              {{ page.pageName }}{{ page.path ? `（${page.path}）` : '' }}
-            </option>
-          </select>
+          <SystemSelectField v-model="form.pageId" :options="pages" option-value="pageId" option-label="pageName" placeholder="请选择" />
         </label>
         <label>
           <span>列编码</span>
@@ -51,10 +48,7 @@ watch(
         </label>
         <label>
           <span>状态</span>
-          <select v-model="form.status">
-            <option value="0">启用</option>
-            <option value="1">停用</option>
-          </select>
+          <SystemSelectField v-model="form.status" :options="[{value:'0',label:'启用'},{value:'1',label:'停用'}]" placeholder="请选择" />
         </label>
         <label class="full">
           <span>备注</span>

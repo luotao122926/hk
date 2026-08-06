@@ -1,0 +1,401 @@
+<script lang="ts" setup>
+import {computed, nextTick, onBeforeUnmount, onMounted, ref} from 'vue'
+
+export interface SystemSelectOption {
+  value?: string | number
+  label?: string
+  id?: string | number
+  name?: string
+  disabled?: boolean
+}
+
+const props = withDefaults(defineProps<{
+  modelValue?: string | number | Array<string | number> | null
+  options?: SystemSelectOption[]
+  placeholder?: string
+  disabled?: boolean
+  multiple?: boolean
+  clearable?: boolean
+  size?: 'default' | 'small'
+  optionValue?: string
+  optionLabel?: string
+}>(), {
+  modelValue: undefined,
+  options: () => [],
+  placeholder: '请选择',
+  disabled: false,
+  multiple: false,
+  clearable: false,
+  size: 'default',
+  optionValue: '',
+  optionLabel: ''
+})
+
+const emit = defineEmits<{
+  'update:modelValue': [value: string | number | Array<string | number> | null]
+  change: [value: string | number | Array<string | number> | null]
+}>()
+
+const rootRef = ref<HTMLElement | null>(null)
+const triggerRef = ref<HTMLButtonElement | null>(null)
+const panelRef = ref<HTMLDivElement | null>(null)
+const open = ref(false)
+const isUp = ref(false)
+
+const normalizedOptions = computed<Array<{ value: string | number; label: string; disabled?: boolean }>>(() =>
+    props.options.map((option) => {
+      if (typeof option !== 'object' || option === null) {
+        return { value: option as string | number, label: String(option ?? ''), disabled: false }
+      }
+      const rawValue = option as unknown as Record<string, unknown>
+      const rawLabel = option as unknown as Record<string, unknown>
+      const value = props.optionValue ? rawValue[props.optionValue] : option.value ?? option.id
+      const label = props.optionLabel ? rawLabel[props.optionLabel] : option.label ?? option.name
+      return {
+        value: (value as string | number) ?? '',
+        label: String(label ?? ''),
+        disabled: Boolean(option.disabled)
+      }
+    })
+)
+
+function selectedValues(): Array<string | number> {
+  const value = props.modelValue
+  if (value == null || value === '') {
+    return []
+  }
+  return Array.isArray(value) ? value : [value]
+}
+
+function findLabel(value: string | number) {
+  return normalizedOptions.value.find((option) => option.value === value)?.label || String(value)
+}
+
+const displayText = computed(() => {
+  const values = selectedValues()
+  if (values.length === 0) {
+    return ''
+  }
+  if (props.multiple) {
+    return values.map(findLabel).join('、')
+  }
+  return findLabel(values[0] ?? '')
+})
+
+const isSelected = (value: string | number) => selectedValues().includes(value)
+
+function toggleOpen() {
+  if (props.disabled) {
+    return
+  }
+  open.value = !open.value
+  if (open.value) {
+    void adjustDirection()
+  }
+}
+
+function close() {
+  open.value = false
+}
+
+async function adjustDirection() {
+  await nextTick()
+  const trigger = triggerRef.value
+  const panel = panelRef.value
+  if (!trigger || !panel) {
+    return
+  }
+  const triggerRect = trigger.getBoundingClientRect()
+  const panelHeight = panel.scrollHeight || 220
+  isUp.value = triggerRect.bottom + panelHeight + 8 > window.innerHeight && triggerRect.top > panelHeight + 8
+}
+
+function selectOption(option: { value: string | number; label: string; disabled?: boolean }) {
+  if (option.disabled) {
+    return
+  }
+  if (props.multiple) {
+    const current = selectedValues()
+    const next = current.includes(option.value)
+        ? current.filter((value) => value !== option.value)
+        : [...current, option.value]
+    emit('update:modelValue', next)
+    emit('change', next)
+    return
+  }
+  emit('update:modelValue', option.value)
+  emit('change', option.value)
+  open.value = false
+}
+
+function clearValue(event: MouseEvent) {
+  event.stopPropagation()
+  if (props.disabled) {
+    return
+  }
+  const empty: string | number | Array<string | number> | null = props.multiple ? [] : null
+  emit('update:modelValue', empty)
+  emit('change', empty)
+}
+
+function handleTriggerKeydown(event: KeyboardEvent) {
+  if (event.key === 'Escape' && open.value) {
+    close()
+    triggerRef.value?.focus()
+  }
+}
+
+function handleDocumentClick(event: MouseEvent) {
+  const root = rootRef.value
+  if (root && !root.contains(event.target as Node)) {
+    close()
+  }
+}
+
+function handlePanelKeydown(event: KeyboardEvent) {
+  if (event.key === 'Escape') {
+    close()
+    triggerRef.value?.focus()
+    return
+  }
+  if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') {
+    return
+  }
+  event.preventDefault()
+  const items = Array.from(panelRef.value?.querySelectorAll<HTMLElement>('[role="option"]') || [])
+  if (items.length === 0) {
+    return
+  }
+  const currentIndex = items.indexOf(document.activeElement as HTMLElement)
+  const nextIndex = event.key === 'ArrowDown'
+      ? (currentIndex + 1) % items.length
+      : (currentIndex - 1 + items.length) % items.length
+  items[nextIndex]?.focus()
+}
+
+onMounted(() => document.addEventListener('click', handleDocumentClick))
+onBeforeUnmount(() => document.removeEventListener('click', handleDocumentClick))
+</script>
+
+<template>
+  <div ref="rootRef" class="system-select" :class="[`system-select--${size}`, { 'is-open': open, 'is-up': isUp, 'is-disabled': disabled }]">
+    <button
+        ref="triggerRef"
+        class="system-select__trigger"
+        type="button"
+        :disabled="disabled"
+        :aria-expanded="open"
+        aria-haspopup="listbox"
+        @click="toggleOpen"
+        @keydown="handleTriggerKeydown"
+    >
+      <span class="system-select__value" :class="{ 'is-placeholder': !displayText }">{{ displayText || placeholder }}</span>
+      <span v-if="clearable && !multiple && selectedValues().length > 0" class="system-select__clear" role="button" aria-label="清除" @click="clearValue">×</span>
+      <span class="system-select__caret" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+      </span>
+    </button>
+
+    <div v-if="open" ref="panelRef" class="system-select__panel" role="listbox" @keydown="handlePanelKeydown">
+      <div
+          v-for="option in normalizedOptions"
+          :key="String(option.value)"
+          class="system-select__option"
+          :class="{ 'is-selected': isSelected(option.value), 'is-disabled': option.disabled }"
+          role="option"
+          :aria-selected="isSelected(option.value)"
+          :aria-disabled="option.disabled || undefined"
+          tabindex="0"
+          @click="selectOption(option)"
+      >
+        <span class="system-select__option-label">{{ option.label }}</span>
+        <span v-if="isSelected(option.value)" class="system-select__check" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+        </span>
+      </div>
+    </div>
+  </div>
+</template>
+
+<style scoped>
+.system-select {
+  position: relative;
+  width: 100%;
+  font-family: "Microsoft YaHei UI", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+}
+
+.system-select__trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border: 1.5px solid #c9dbe9;
+  border-radius: 10px;
+  background: #fbfdff;
+  color: #16324a;
+  min-height: 42px;
+  padding: 8px 13px;
+  outline: none;
+  cursor: pointer;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.system-select__trigger:focus-visible,
+.system-select.is-open .system-select__trigger {
+  border-color: #0099cc;
+  box-shadow: 0 0 0 3px rgba(0, 153, 204, .11);
+}
+
+.system-select__trigger:disabled {
+  cursor: not-allowed;
+  opacity: .62;
+}
+
+.system-select__value {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.system-select__value.is-placeholder {
+  color: #9db3c3;
+  font-weight: 500;
+}
+
+.system-select__clear {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  color: #7b95a9;
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.system-select__clear:hover {
+  background: #e6f5fd;
+  color: #0099cc;
+}
+
+.system-select__caret {
+  flex: none;
+  display: inline-flex;
+  color: #7b95a9;
+  transition: transform .16s ease;
+}
+
+.system-select.is-open .system-select__caret {
+  transform: rotate(180deg);
+  color: #0099cc;
+}
+
+.system-select__panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 40;
+  border: 1.5px solid #0099cc;
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 18px 38px rgba(24, 72, 108, .18);
+  padding: 7px;
+  max-height: 218px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #a9c8dc transparent;
+}
+
+.system-select.is-up .system-select__panel {
+  top: auto;
+  bottom: calc(100% + 6px);
+}
+
+.system-select__panel::-webkit-scrollbar {
+  width: 8px;
+}
+
+.system-select__panel::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.system-select__panel::-webkit-scrollbar-thumb {
+  background: #a9c8dc;
+  border-radius: 8px;
+  border: 2px solid #ffffff;
+}
+
+.system-select__option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 9px 12px;
+  border-radius: 9px;
+  color: #38566d;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  outline: none;
+}
+
+.system-select__option:hover,
+.system-select__option:focus-visible {
+  background: #eef7fd;
+  color: #16324a;
+}
+
+.system-select__option.is-selected {
+  background: #e6f5fd;
+  color: #026f96;
+}
+
+.system-select__option.is-disabled {
+  cursor: not-allowed;
+  opacity: .55;
+}
+
+.system-select__option-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.system-select__check {
+  flex: none;
+  display: inline-flex;
+  color: #0099cc;
+}
+
+.system-select--small {
+  width: auto;
+}
+
+.system-select--small .system-select__trigger {
+  width: auto;
+  min-width: 110px;
+  min-height: 30px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.system-select--small .system-select__option {
+  min-height: 32px;
+  padding: 6px 10px;
+  font-size: 13px;
+  border-radius: 8px;
+}
+</style>

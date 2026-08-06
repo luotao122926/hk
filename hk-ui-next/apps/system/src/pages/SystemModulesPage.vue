@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import SystemSelectField from '../components/SystemSelectField.vue'
+
 import {onMounted} from 'vue'
 import {AppShell} from '@hk/ui'
 import {getService, runtimeEnv} from '@hk/config'
@@ -95,19 +97,11 @@ onMounted(state.fetchSystemModules)
           </label>
           <label class="module-field">
             <span>状态</span>
-            <select v-model="state.query.status">
-              <option value="">全部</option>
-              <option value="0">正常</option>
-              <option value="1">停用</option>
-            </select>
+            <SystemSelectField v-model="state.query.status" :options="[{value:'',label:'全部'},{value:'0',label:'正常'},{value:'1',label:'停用'}]" placeholder="请选择" />
           </label>
           <label class="module-field">
             <span>系统类型</span>
-            <select v-model="state.query.systemType">
-              <option value="">全部</option>
-              <option value="0">系统管理</option>
-              <option value="1">业务平台</option>
-            </select>
+            <SystemSelectField v-model="state.query.systemType" :options="[{value:'',label:'全部'},{value:'0',label:'系统管理'},{value:'1',label:'业务平台'}]" placeholder="请选择" />
           </label>
           <div class="module-actions">
             <button :disabled="state.loading.value" class="module-btn" @click="handleSearch">

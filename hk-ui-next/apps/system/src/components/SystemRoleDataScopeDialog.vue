@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import SystemSelectField from './SystemSelectField.vue'
+
 import {computed, reactive, watch} from 'vue'
 import type {RoleRow, TreeNode} from '@hk/core'
 
@@ -83,20 +85,12 @@ function handleSubmit() {
 
         <label class="dialog-field">
           <span>权限范围</span>
-          <select v-model="form.dataScope">
-            <option value="1">全部数据权限</option>
-            <option value="2">自定数据权限</option>
-            <option value="3">本部门数据权限</option>
-            <option value="4">本部门及以下数据权限</option>
-            <option value="5">仅本人数据权限</option>
-          </select>
+          <SystemSelectField v-model="form.dataScope" :options="[{value:'1',label:'全部数据权限'},{value:'2',label:'自定数据权限'},{value:'3',label:'本部门数据权限'},{value:'4',label:'本部门及以下数据权限'},{value:'5',label:'仅本人数据权限'}]" placeholder="请选择" />
         </label>
 
         <label v-if="form.dataScope === '2'" class="dialog-field">
           <span>部门权限</span>
-          <select v-model="form.deptIds" multiple size="10">
-            <option v-for="dept in flattenedDeptOptions" :key="dept.id" :value="dept.id">{{ dept.label }}</option>
-          </select>
+          <SystemSelectField v-model="form.deptIds" multiple :options="flattenedDeptOptions" option-value="id" option-label="label" placeholder="请选择" />
         </label>
       </div>
 

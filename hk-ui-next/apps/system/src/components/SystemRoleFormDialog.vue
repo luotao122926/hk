@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import SystemSelectField from './SystemSelectField.vue'
+
 import {computed, reactive, ref, watch} from 'vue'
 import type {RoleRow, TreeNode} from '@hk/core'
 import SystemRoleResourceTree from './SystemRoleResourceTree.vue'
@@ -93,10 +95,7 @@ function handleSubmit() {
 
         <label class="dialog-field">
           <span>状态</span>
-          <select v-model="form.status">
-            <option value="0">启用</option>
-            <option value="1">停用</option>
-          </select>
+          <SystemSelectField v-model="form.status" :options="[{value:'0',label:'启用'},{value:'1',label:'停用'}]" placeholder="请选择" />
         </label>
 
         <label v-if="!isEdit" class="dialog-field dialog-field--full">

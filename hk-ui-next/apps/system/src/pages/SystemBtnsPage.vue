@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import SystemSelectField from '../components/SystemSelectField.vue'
+
 import {onMounted, reactive} from 'vue'
 import {AppShell} from '@hk/ui'
 import {getService, runtimeEnv} from '@hk/config'
@@ -46,13 +48,7 @@ onMounted(async () => {
         <div class="catalog-toolbar">
           <label class="catalog-field">
             <span>绑定页面</span>
-            <select v-model="state.query.pageId">
-              <option value="">全部</option>
-              <option v-for="page in state.pageOptions" :key="page.pageId" :value="page.pageId">{{
-                  page.pageName
-                }}
-              </option>
-            </select>
+            <SystemSelectField v-model="state.query.pageId" :options="state.pageOptions" option-value="pageId" option-label="pageName" placeholder="请选择" />
           </label>
           <label class="catalog-field">
             <span>按钮名称</span>
@@ -60,11 +56,7 @@ onMounted(async () => {
           </label>
           <label class="catalog-field">
             <span>状态</span>
-            <select v-model="state.query.status">
-              <option value="">全部</option>
-              <option value="0">启用</option>
-              <option value="1">停用</option>
-            </select>
+            <SystemSelectField v-model="state.query.status" :options="[{value:'',label:'全部'},{value:'0',label:'启用'},{value:'1',label:'停用'}]" placeholder="请选择" />
           </label>
           <div class="catalog-actions">
             <button @click="search">查询</button>

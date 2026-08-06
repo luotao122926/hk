@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import SystemSelectField from '../components/SystemSelectField.vue'
+
 import {onMounted, shallowRef} from 'vue'
 import {AppShell} from '@hk/ui'
 import {getService, runtimeEnv} from '@hk/config'
@@ -102,11 +104,7 @@ onMounted(fetchJobs)
           </label>
           <label class="job-field">
             <span>任务状态</span>
-            <select v-model="query.status">
-              <option value="">全部</option>
-              <option value="0">正常</option>
-              <option value="1">暂停</option>
-            </select>
+            <SystemSelectField v-model="query.status" :options="[{value:'',label:'全部'},{value:'0',label:'正常'},{value:'1',label:'暂停'}]" placeholder="请选择" />
           </label>
           <div class="job-actions">
             <button :disabled="loading" class="job-btn" type="button" @click="handleSearch">

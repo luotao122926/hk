@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import SystemSelectField from './SystemSelectField.vue'
+
 import {RouterLink} from 'vue-router'
 import type {RoleRow} from '@hk/core'
 import SystemIcon from './SystemIcon.vue'
@@ -67,11 +69,7 @@ function userInitial(name?: string) {
       </label>
       <label class="role-list-field">
         <span>状态</span>
-        <select v-model="status">
-          <option value="">全部</option>
-          <option value="0">启用</option>
-          <option value="1">停用</option>
-        </select>
+        <SystemSelectField v-model="status" :options="[{value:'',label:'全部'},{value:'0',label:'启用'},{value:'1',label:'停用'}]" placeholder="请选择" />
       </label>
       <div class="role-list-actions">
         <button :disabled="loading" class="role-command role-command--primary" type="button" @click="emit('search')">

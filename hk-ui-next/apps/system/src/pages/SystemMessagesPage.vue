@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import SystemSelectField from '../components/SystemSelectField.vue'
+
 import {computed, onMounted} from 'vue'
 import {AppShell} from '@hk/ui'
 import {getService, runtimeEnv} from '@hk/config'
@@ -97,26 +99,11 @@ onMounted(fetchMessages)
           </label>
           <label class="message-field">
             <span>通道</span>
-            <select v-model="query.channel">
-              <option value="">全部</option>
-              <option value="MQ">MQ</option>
-              <option value="MAIL">邮件</option>
-              <option value="SMS">短信</option>
-              <option value="REDIS">Redis</option>
-              <option value="FEISHU">飞书</option>
-              <option value="WECHAT_WORK">企业微信</option>
-              <option value="DING_TALK">钉钉</option>
-            </select>
+            <SystemSelectField v-model="query.channel" :options="[{value:'',label:'全部'},{value:'MQ',label:'MQ'},{value:'MAIL',label:'邮件'},{value:'SMS',label:'短信'},{value:'REDIS',label:'Redis'},{value:'FEISHU',label:'飞书'},{value:'WECHAT_WORK',label:'企业微信'},{value:'DING_TALK',label:'钉钉'}]" placeholder="请选择" />
           </label>
           <label class="message-field">
             <span>状态</span>
-            <select v-model="query.status">
-              <option value="">全部</option>
-              <option value="0">待发送</option>
-              <option value="1">成功</option>
-              <option value="2">失败</option>
-              <option value="3">发送中</option>
-            </select>
+            <SystemSelectField v-model="query.status" :options="[{value:'',label:'全部'},{value:'0',label:'待发送'},{value:'1',label:'成功'},{value:'2',label:'失败'},{value:'3',label:'发送中'}]" placeholder="请选择" />
           </label>
           <div class="message-actions">
             <button :disabled="loading" class="message-btn" @click="handleSearch">

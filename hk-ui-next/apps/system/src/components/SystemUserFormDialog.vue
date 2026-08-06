@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import SystemSelectField from './SystemSelectField.vue'
+
 import {computed, reactive, watch} from 'vue'
 import type {DeptNode, PostOption, RoleOption, UserFormPayload} from '@hk/core'
 
@@ -113,10 +115,7 @@ function handleSubmit() {
 
         <label v-if="!form.userId" class="dialog-field">
           <span>用户类型</span>
-          <select v-model="form.userType">
-            <option value="00">系统平台</option>
-            <option value="01">业务平台</option>
-          </select>
+          <SystemSelectField v-model="form.userType" :options="[{value:'00',label:'系统平台'},{value:'01',label:'业务平台'}]" placeholder="请选择" />
         </label>
 
         <label class="dialog-field">
@@ -131,41 +130,27 @@ function handleSubmit() {
 
         <label class="dialog-field">
           <span>部门</span>
-          <select v-model="form.deptId">
-            <option :value="undefined">请选择部门</option>
-            <option v-for="dept in flattenedDeptOptions" :key="dept.id" :value="dept.id">{{ dept.label }}</option>
-          </select>
+          <SystemSelectField v-model="form.deptId" :options="flattenedDeptOptions" option-value="id" option-label="label" placeholder="请选择" />
         </label>
 
         <label class="dialog-field">
           <span>性别</span>
-          <select v-model="form.sex">
-            <option value="0">男</option>
-            <option value="1">女</option>
-            <option value="2">未知</option>
-          </select>
+          <SystemSelectField v-model="form.sex" :options="[{value:'0',label:'男'},{value:'1',label:'女'},{value:'2',label:'未知'}]" placeholder="请选择" />
         </label>
 
         <label class="dialog-field">
           <span>状态</span>
-          <select v-model="form.status">
-            <option value="0">启用</option>
-            <option value="1">停用</option>
-          </select>
+          <SystemSelectField v-model="form.status" :options="[{value:'0',label:'启用'},{value:'1',label:'停用'}]" placeholder="请选择" />
         </label>
 
         <label class="dialog-field dialog-field--full">
           <span>岗位</span>
-          <select v-model="form.postIds" multiple size="4">
-            <option v-for="post in postOptions" :key="post.postId" :value="post.postId">{{ post.postName }}</option>
-          </select>
+          <SystemSelectField v-model="form.postIds" multiple :options="postOptions" option-value="postId" option-label="postName" placeholder="请选择" />
         </label>
 
         <label class="dialog-field dialog-field--full">
           <span>角色</span>
-          <select v-model="form.roleIds" multiple size="4">
-            <option v-for="role in roleOptions" :key="role.roleId" :value="role.roleId">{{ role.roleName }}</option>
-          </select>
+          <SystemSelectField v-model="form.roleIds" multiple :options="roleOptions" option-value="roleId" option-label="roleName" placeholder="请选择" />
         </label>
 
         <label class="dialog-field dialog-field--full">

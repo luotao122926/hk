@@ -5,7 +5,7 @@
     --system-control-padding-inline: 12px;
 }
 
-.system-main button,
+.system-main button:not(.system-select__trigger),
 .system-main a[class*="-btn"] {
     box-sizing: border-box;
     width: auto !important;
@@ -270,5 +270,323 @@
     .system-content th:last-child,
     .system-content td:last-child {
         width: 180px;
+    }
+}
+
+/* ===== 浅色科技感弹框表单 ===== */
+.system-main .system-dialog-section {
+  margin-bottom: 22px;
+}
+
+.system-main .system-dialog-section:last-child {
+  margin-bottom: 0;
+}
+
+.system-main .system-dialog-section-label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 13px;
+  color: #38566d;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .04em;
+}
+
+.system-main .system-dialog-section-label::before {
+  content: "";
+  width: 4px;
+  height: 16px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #0099cc, #6ab8ff);
+}
+
+.system-main .system-dialog-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px 18px;
+}
+
+.system-main .system-dialog-field {
+  display: grid;
+  gap: 7px;
+}
+
+.system-main .system-dialog-field--full {
+  grid-column: 1 / -1;
+}
+
+.system-main .system-dialog-field > span,
+.system-main .system-dialog-field > label {
+  color: #3f5c74;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.system-main .system-input,
+.system-main .system-textarea {
+  width: 100%;
+  border: 1.5px solid #c9dbe9;
+  border-radius: 10px;
+  background: #fbfdff;
+  color: #16324a;
+  min-height: 42px;
+  padding: 9px 13px;
+  outline: none;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  box-sizing: border-box;
+}
+
+.system-main .system-textarea {
+  min-height: 76px;
+  resize: vertical;
+}
+
+.system-main .system-input:focus,
+.system-main .system-textarea:focus {
+  border-color: #0099cc;
+  box-shadow: 0 0 0 3px rgba(0, 153, 204, .11);
+}
+
+.system-main .system-btn {
+  min-height: 40px;
+  border: 1px solid #b9d0e1;
+  border-radius: 10px;
+  padding: 0 19px;
+  background: #ffffff;
+  color: #16324a;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.system-main .system-btn--primary {
+  border-color: #0099cc;
+  background: #0099cc;
+  color: #ffffff;
+}
+
+.system-main .system-btn--primary:hover {
+  background: #0ba8dd;
+}
+
+.system-main .system-btn--primary:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+
+.system-main .system-btn--ghost:hover {
+  border-color: #0099cc;
+  color: #0099cc;
+}
+
+.system-main .system-dialog-error {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border: 1px solid #ffd4db;
+  border-radius: 9px;
+  background: #fff6f7;
+  color: #c0364e;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+@media (max-width: 760px) {
+  .system-main .system-dialog-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .system-main .system-dialog-field--full {
+    grid-column: auto;
+  }
+}
+/* ===== 浅色科技感弹框统一视觉（覆盖既有弹框壳） ===== */
+.system-main :is(.dialog-mask, .catalog-mask, .resource-dialog-mask, .module-dialog-mask, .job-log-mask) {
+    padding: 24px !important;
+    background: rgba(23, 46, 66, .34) !important;
+    place-items: center !important;
+}
+
+.system-main :is(.dialog-panel, .dialog-card, .catalog-dialog, .resource-dialog, .module-dialog-panel, .job-log-dialog) {
+    position: relative !important;
+    border: 1px solid #cde3f2 !important;
+    border-radius: 16px !important;
+    background: #ffffff !important;
+    box-shadow: 0 22px 50px rgba(24, 72, 108, .16), 0 0 0 1px rgba(0, 153, 204, .05) !important;
+}
+
+.system-main :is(.dialog-panel, .dialog-card, .catalog-dialog, .resource-dialog, .module-dialog-panel, .job-log-dialog)::before,
+.system-main :is(.dialog-panel, .dialog-card, .catalog-dialog, .resource-dialog, .module-dialog-panel, .job-log-dialog)::after {
+    content: "" !important;
+    position: absolute !important;
+    width: 26px !important;
+    height: 26px !important;
+    border-color: #0099cc !important;
+    opacity: .65;
+    pointer-events: none;
+}
+
+.system-main :is(.dialog-panel, .dialog-card, .catalog-dialog, .resource-dialog, .module-dialog-panel, .job-log-dialog)::before {
+    top: -1px;
+    left: -1px;
+    border-top: 3px solid;
+    border-left: 3px solid;
+    border-top-left-radius: 16px;
+}
+
+.system-main :is(.dialog-panel, .dialog-card, .catalog-dialog, .resource-dialog, .module-dialog-panel, .job-log-dialog)::after {
+    right: -1px;
+    bottom: -1px;
+    border-right: 3px solid;
+    border-bottom: 3px solid;
+    border-bottom-right-radius: 16px;
+}
+
+.system-main :is(.dialog-header, .module-dialog-header, .job-log-header, .catalog-dialog > header, .resource-dialog__header) {
+    padding: 18px 26px 16px !important;
+    border-bottom: 1px solid #dbe7f1 !important;
+    border-radius: 15px 15px 0 0 !important;
+    background: linear-gradient(90deg, #f3faff 0%, #ffffff 55%, #eaf7fc 100%) !important;
+}
+
+.system-main :is(.dialog-eyebrow, .module-dialog-eyebrow) {
+    margin: 0 0 6px !important;
+    color: #0099cc !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    letter-spacing: .14em !important;
+    text-transform: uppercase !important;
+}
+
+.system-main :is(.dialog-header, .module-dialog-header, .job-log-header, .catalog-dialog > header, .resource-dialog__header) h2,
+.system-main :is(.dialog-title, .module-dialog-title) {
+    margin: 0 !important;
+    color: #16324a !important;
+    font-size: 22px !important;
+    font-weight: 700 !important;
+    letter-spacing: .01em !important;
+}
+
+.system-main :is(.dialog-close, .module-dialog-close, .job-log-close) {
+    border: 1px solid #cde3f2 !important;
+    border-radius: 9px !important;
+    background: #ffffff !important;
+    color: #6b8399 !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    min-height: 34px !important;
+    padding: 0 14px !important;
+    cursor: pointer !important;
+}
+
+.system-main :is(.dialog-close, .module-dialog-close, .job-log-close):hover {
+    background: #eef7fc !important;
+    color: #0099cc !important;
+}
+
+.system-main :is(.dialog-grid, .catalog-grid, .resource-form-grid, .module-dialog-grid) {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 15px 18px !important;
+}
+
+.system-main :is(.dialog-grid--single, .catalog-grid--single) {
+    grid-template-columns: 1fr !important;
+}
+
+.system-main :is(.dialog-field, .module-dialog-field, .catalog-grid label, .resource-form-grid label, .job-log-field) {
+    display: grid !important;
+    gap: 7px !important;
+    min-width: 0;
+}
+
+.system-main :is(.dialog-field, .module-dialog-field, .catalog-grid label, .resource-form-grid label, .job-log-field) > span,
+.system-main :is(.dialog-field, .module-dialog-field, .catalog-grid label, .resource-form-grid label, .job-log-field) > label {
+    color: #3f5c74 !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+}
+
+.system-main :is(.dialog-field, .module-dialog-field, .catalog-grid label, .resource-form-grid label, .job-log-field) input,
+.system-main :is(.dialog-field, .module-dialog-field, .catalog-grid label, .resource-form-grid label, .job-log-field) textarea {
+    width: 100% !important;
+    border: 1.5px solid #c9dbe9 !important;
+    border-radius: 10px !important;
+    background: #fbfdff !important;
+    color: #16324a !important;
+    min-height: 42px !important;
+    padding: 9px 13px !important;
+    outline: none !important;
+    font-family: inherit !important;
+    font-size: 14px !important;
+    font-weight: 500 !important;
+    box-sizing: border-box !important;
+}
+
+.system-main :is(.dialog-field, .module-dialog-field, .catalog-grid label, .resource-form-grid label, .job-log-field) input:focus,
+.system-main :is(.dialog-field, .module-dialog-field, .catalog-grid label, .resource-form-grid label, .job-log-field) textarea:focus {
+    border-color: #0099cc !important;
+    box-shadow: 0 0 0 3px rgba(0, 153, 204, .11) !important;
+}
+
+.system-main :is(.dialog-footer, .dialog-actions, .module-dialog-actions, .catalog-dialog > footer, .resource-dialog__actions, .job-log-actions) {
+    padding: 16px 26px !important;
+    border-top: 1px solid #dbe7f1 !important;
+    border-radius: 0 0 15px 15px !important;
+    background: #f7fbfe !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    gap: 10px !important;
+}
+
+.system-main :is(.dialog-btn, .dialog-submit, .dialog-cancel, .module-dialog-submit, .module-dialog-cancel, .job-log-btn, .btn) {
+    border: 1px solid #b9d0e1 !important;
+    border-radius: 10px !important;
+    background: #ffffff !important;
+    color: #16324a !important;
+    min-height: 40px !important;
+    padding: 0 19px !important;
+    font-family: inherit !important;
+    font-size: 14px !important;
+    font-weight: 600 !important;
+    cursor: pointer !important;
+    white-space: nowrap !important;
+}
+
+.system-main :is(.dialog-btn--ghost, .dialog-cancel, .module-dialog-cancel):hover,
+.system-main :is(.dialog-btn, .dialog-submit, .module-dialog-submit, .module-dialog-cancel, .job-log-btn, .btn):hover {
+    border-color: #0099cc !important;
+    color: #0099cc !important;
+}
+
+.system-main :is(.dialog-submit, .module-dialog-submit) {
+    border-color: #0099cc !important;
+    background: #0099cc !important;
+    color: #ffffff !important;
+}
+
+.system-main :is(.dialog-submit, .module-dialog-submit):hover {
+    background: #0ba8dd !important;
+    color: #ffffff !important;
+}
+
+.system-main :is(.dialog-submit, .module-dialog-submit):disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+@media (max-width: 760px) {
+    .system-main :is(.dialog-grid, .catalog-grid, .resource-form-grid, .module-dialog-grid) {
+        grid-template-columns: 1fr !important;
+    }
+
+    .system-main :is(.dialog-header, .dialog-footer, .dialog-actions, .module-dialog-header, .module-dialog-actions, .catalog-dialog > header, .catalog-dialog > footer) {
+        padding-left: 17px !important;
+        padding-right: 17px !important;
     }
 }

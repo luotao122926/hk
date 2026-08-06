@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import SystemSelectField from './SystemSelectField.vue'
+
 import {reactive, watch} from 'vue'
 import type {SystemModuleRow, TreeNode} from '@hk/core'
 import SystemMenuTreeList from './SystemMenuTreeList.vue'
@@ -124,10 +126,7 @@ function handleSubmit() {
         </label>
         <label class="module-dialog-field">
           <span>系统类型</span>
-          <select v-model="form.systemType">
-            <option value="0">系统管理</option>
-            <option value="1">业务平台</option>
-          </select>
+          <SystemSelectField v-model="form.systemType" :options="[{value:'0',label:'系统管理'},{value:'1',label:'业务平台'}]" placeholder="请选择" />
         </label>
         <label class="module-dialog-field">
           <span>系统图标</span>
@@ -143,10 +142,7 @@ function handleSubmit() {
         </label>
         <label class="module-dialog-field">
           <span>状态</span>
-          <select v-model="form.status">
-            <option value="0">正常</option>
-            <option value="1">停用</option>
-          </select>
+          <SystemSelectField v-model="form.status" :options="[{value:'0',label:'正常'},{value:'1',label:'停用'}]" placeholder="请选择" />
         </label>
 
         <fieldset class="module-menu-field">

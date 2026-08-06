@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import SystemSelectField from './SystemSelectField.vue'
+
 import {reactive, watch} from 'vue'
 import type {DeptRow} from '@hk/core'
 
@@ -70,11 +72,7 @@ function handleSubmit() {
       <div class="dialog-grid">
         <label class="dialog-field">
           <span>上级部门</span>
-          <select v-model="localModel.parentId">
-            <option v-for="option in parentOptions" :key="option.value" :value="option.value">
-              {{ option.label }}
-            </option>
-          </select>
+          <SystemSelectField v-model="localModel.parentId" :options="parentOptions" option-value="value" option-label="label" placeholder="请选择" />
         </label>
 
         <label class="dialog-field">
@@ -104,10 +102,7 @@ function handleSubmit() {
 
         <label class="dialog-field">
           <span>状态</span>
-          <select v-model="localModel.status">
-            <option value="0">启用</option>
-            <option value="1">停用</option>
-          </select>
+          <SystemSelectField v-model="localModel.status" :options="[{value:'0',label:'启用'},{value:'1',label:'停用'}]" placeholder="请选择" />
         </label>
       </div>
 

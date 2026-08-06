@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import SystemSelectField from './SystemSelectField.vue'
+
 import {reactive, watch} from 'vue'
 import type {MenuMutationPayload, SystemModuleRow} from '@hk/core'
 
@@ -92,20 +94,12 @@ function handleSubmit() {
       <div class="dialog-grid">
         <label class="dialog-field">
           <span>所属系统</span>
-          <select v-model="localModel.systemId" disabled>
-            <option v-for="item in systems" :key="item.systemId" :value="item.systemId">
-              {{ item.systemName }}
-            </option>
-          </select>
+          <SystemSelectField v-model="localModel.systemId" disabled :options="systems" option-value="systemId" option-label="systemName" placeholder="请选择" />
         </label>
 
         <label class="dialog-field">
           <span>上级菜单</span>
-          <select v-model="localModel.parentId">
-            <option v-for="option in parentOptions" :key="option.value" :value="option.value">
-              {{ option.label }}
-            </option>
-          </select>
+          <SystemSelectField v-model="localModel.parentId" :options="parentOptions" option-value="value" option-label="label" placeholder="请选择" />
         </label>
 
         <label class="dialog-field">
@@ -130,26 +124,17 @@ function handleSubmit() {
 
         <label class="dialog-field">
           <span>是否外链</span>
-          <select v-model="localModel.isFrame">
-            <option value="1">否</option>
-            <option value="0">是</option>
-          </select>
+          <SystemSelectField v-model="localModel.isFrame" :options="[{value:'1',label:'否'},{value:'0',label:'是'}]" placeholder="请选择" />
         </label>
 
         <label class="dialog-field">
           <span>显示状态</span>
-          <select v-model="localModel.visible">
-            <option value="0">显示</option>
-            <option value="1">隐藏</option>
-          </select>
+          <SystemSelectField v-model="localModel.visible" :options="[{value:'0',label:'显示'},{value:'1',label:'隐藏'}]" placeholder="请选择" />
         </label>
 
         <label class="dialog-field">
           <span>菜单状态</span>
-          <select v-model="localModel.status">
-            <option value="0">启用</option>
-            <option value="1">停用</option>
-          </select>
+          <SystemSelectField v-model="localModel.status" :options="[{value:'0',label:'启用'},{value:'1',label:'停用'}]" placeholder="请选择" />
         </label>
 
         <label class="dialog-field dialog-field--full">

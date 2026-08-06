@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import SystemSelectField from './SystemSelectField.vue'
+
 import {reactive, watch} from 'vue'
 import type {JobRow} from '@hk/core'
 
@@ -67,25 +69,15 @@ function handleSubmit() {
         </label>
         <label class="dialog-field">
           <span>执行策略</span>
-          <select v-model="localModel.misfirePolicy">
-            <option value="1">立即执行</option>
-            <option value="2">执行一次</option>
-            <option value="3">放弃执行</option>
-          </select>
+          <SystemSelectField v-model="localModel.misfirePolicy" :options="[{value:'1',label:'立即执行'},{value:'2',label:'执行一次'},{value:'3',label:'放弃执行'}]" placeholder="请选择" />
         </label>
         <label class="dialog-field">
           <span>并发执行</span>
-          <select v-model="localModel.concurrent">
-            <option value="0">允许</option>
-            <option value="1">禁止</option>
-          </select>
+          <SystemSelectField v-model="localModel.concurrent" :options="[{value:'0',label:'允许'},{value:'1',label:'禁止'}]" placeholder="请选择" />
         </label>
         <label class="dialog-field">
           <span>任务状态</span>
-          <select v-model="localModel.status">
-            <option value="0">正常</option>
-            <option value="1">暂停</option>
-          </select>
+          <SystemSelectField v-model="localModel.status" :options="[{value:'0',label:'正常'},{value:'1',label:'暂停'}]" placeholder="请选择" />
         </label>
         <label class="dialog-field dialog-field--full">
           <span>备注</span>

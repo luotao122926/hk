@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import SystemSelectField from './SystemSelectField.vue'
+
 import {computed} from 'vue'
 
 const pageNum = defineModel<number>('pageNum', {required: true})
@@ -33,12 +35,12 @@ function updatePage(nextPage: number) {
   emit('change')
 }
 
-function updatePageSize(event: Event) {
-  const nextSize = Number((event.target as HTMLSelectElement).value)
-  if (!Number.isFinite(nextSize) || nextSize === pageSize.value) {
+function updatePageSize(nextSize: string | number | Array<string | number> | null) {
+  const normalizedSize = Number(nextSize)
+  if (!Number.isFinite(normalizedSize) || normalizedSize === pageSize.value) {
     return
   }
-  pageSize.value = nextSize
+  pageSize.value = normalizedSize
   pageNum.value = 1
   emit('change')
 }
@@ -51,9 +53,7 @@ function updatePageSize(event: Event) {
     </div>
 
     <div class="system-pagination__controls">
-      <select :value="pageSize" class="system-pagination__size" @change="updatePageSize">
-        <option v-for="size in pageSizes" :key="size" :value="size">{{ size }} 条/页</option>
-      </select>
+      <SystemSelectField :model-value="pageSize" :options="pageSizes" size="small" placeholder="每页条数" @change="updatePageSize" />
 
       <button :disabled="!canPrev" type="button" @click="updatePage(pageNum - 1)">上一页</button>
       <span class="system-pagination__page">{{ pageNum }} / {{ pageCount }}</span>

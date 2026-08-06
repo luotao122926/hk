@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import SystemSelectField from './SystemSelectField.vue'
+
 import {reactive, watch} from 'vue'
 import type {DictDataRow, DictTypeRow} from '@hk/core'
 
@@ -66,11 +68,7 @@ function handleSubmit() {
       <div class="dialog-grid">
         <label class="dialog-field">
           <span>字典类型</span>
-          <select v-model="localModel.dictType">
-            <option v-for="option in typeOptions" :key="option.dictId" :value="option.dictType">
-              {{ option.dictName }} ({{ option.dictType }})
-            </option>
-          </select>
+          <SystemSelectField v-model="localModel.dictType" :options="typeOptions" option-value="dictType" option-label="dictName" placeholder="请选择" />
         </label>
         <label class="dialog-field">
           <span>数据标签</span>
@@ -86,14 +84,7 @@ function handleSubmit() {
         </label>
         <label class="dialog-field">
           <span>回显样式</span>
-          <select v-model="localModel.listClass">
-            <option value="default">default</option>
-            <option value="primary">primary</option>
-            <option value="success">success</option>
-            <option value="info">info</option>
-            <option value="warning">warning</option>
-            <option value="danger">danger</option>
-          </select>
+          <SystemSelectField v-model="localModel.listClass" :options="[{value:'default',label:'default'},{value:'primary',label:'primary'},{value:'success',label:'success'},{value:'info',label:'info'},{value:'warning',label:'warning'},{value:'danger',label:'danger'}]" placeholder="请选择" />
         </label>
         <label class="dialog-field">
           <span>样式类</span>
@@ -101,17 +92,11 @@ function handleSubmit() {
         </label>
         <label class="dialog-field">
           <span>默认值</span>
-          <select v-model="localModel.isDefault">
-            <option value="Y">是</option>
-            <option value="N">否</option>
-          </select>
+          <SystemSelectField v-model="localModel.isDefault" :options="[{value:'Y',label:'是'},{value:'N',label:'否'}]" placeholder="请选择" />
         </label>
         <label class="dialog-field">
           <span>状态</span>
-          <select v-model="localModel.status">
-            <option value="0">启用</option>
-            <option value="1">停用</option>
-          </select>
+          <SystemSelectField v-model="localModel.status" :options="[{value:'0',label:'启用'},{value:'1',label:'停用'}]" placeholder="请选择" />
         </label>
         <label class="dialog-field dialog-field--full">
           <span>备注</span>

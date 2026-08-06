@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import SystemSelectField from './SystemSelectField.vue'
+
 import {reactive, shallowRef, watch} from 'vue'
 import type {IntegrationApiRow} from '@hk/core'
 
@@ -84,26 +86,15 @@ function handleSubmit() {
         </label>
         <label class="dialog-field">
           <span>接口方向</span>
-          <select v-model="localModel.direction">
-            <option value="INBOUND">第三方访问当前服务</option>
-            <option value="OUTBOUND">当前服务访问第三方</option>
-          </select>
+          <SystemSelectField v-model="localModel.direction" :options="[{value:'INBOUND',label:'第三方访问当前服务'},{value:'OUTBOUND',label:'当前服务访问第三方'}]" placeholder="请选择" />
         </label>
         <label class="dialog-field">
           <span>操作类型</span>
-          <select v-model="localModel.operationType">
-            <option value="PULL">拉取</option>
-            <option value="PUSH">推送</option>
-          </select>
+          <SystemSelectField v-model="localModel.operationType" :options="[{value:'PULL',label:'拉取'},{value:'PUSH',label:'推送'}]" placeholder="请选择" />
         </label>
         <label class="dialog-field">
           <span>请求方式</span>
-          <select v-model="localModel.requestMethod">
-            <option value="GET">GET</option>
-            <option value="POST">POST</option>
-            <option value="PUT">PUT</option>
-            <option value="DELETE">DELETE</option>
-          </select>
+          <SystemSelectField v-model="localModel.requestMethod" :options="[{value:'GET',label:'GET'},{value:'POST',label:'POST'},{value:'PUT',label:'PUT'},{value:'DELETE',label:'DELETE'}]" placeholder="请选择" />
         </label>
         <label class="dialog-field">
           <span>显示顺序</span>
@@ -127,18 +118,11 @@ function handleSubmit() {
         </label>
         <label class="dialog-field">
           <span>是否分批</span>
-          <select v-model="localModel.batchEnabled">
-            <option :value="true">是</option>
-            <option :value="false">否</option>
-          </select>
+          <SystemSelectField v-model="localModel.batchEnabled" :options="[{value:'true',label:'是'},{value:'false',label:'否'}]" placeholder="请选择" />
         </label>
         <label class="dialog-field">
           <span>分批参数位置</span>
-          <select v-model="localModel.batchParamPosition">
-            <option value="HEADER">请求头</option>
-            <option value="QUERY">查询参数</option>
-            <option value="BODY">请求体</option>
-          </select>
+          <SystemSelectField v-model="localModel.batchParamPosition" :options="[{value:'HEADER',label:'请求头'},{value:'QUERY',label:'查询参数'},{value:'BODY',label:'请求体'}]" placeholder="请选择" />
         </label>
         <label class="dialog-field">
           <span>批次序号参数</span>
@@ -170,10 +154,7 @@ function handleSubmit() {
         </label>
         <label class="dialog-field">
           <span>启用状态</span>
-          <select v-model="localModel.enabled">
-            <option :value="true">启用</option>
-            <option :value="false">停用</option>
-          </select>
+          <SystemSelectField v-model="localModel.enabled" :options="[{value:'true',label:'启用'},{value:'false',label:'停用'}]" placeholder="请选择" />
         </label>
         <label class="dialog-field dialog-field--full">
           <span>备注</span>

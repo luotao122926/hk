@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import SystemSelectField from './SystemSelectField.vue'
+
 import {computed, reactive, watch} from 'vue'
 import type {PageRow} from '@hk/core'
 
@@ -77,13 +79,7 @@ function handleSubmit() {
       <div class="resource-form-grid">
         <label>
           <span>父页面</span>
-          <select v-model="form.parentId">
-            <option :value="0">顶级页面</option>
-            <option v-for="item in parentPageOptions" :key="item.pageId" :value="item.pageId">{{
-                item.pageName
-              }}
-            </option>
-          </select>
+          <SystemSelectField v-model="form.parentId" :options="parentPageOptions" option-value="pageId" option-label="pageName" placeholder="请选择" />
         </label>
         <label>
           <span>页面名称</span>
@@ -111,24 +107,15 @@ function handleSubmit() {
         </label>
         <label>
           <span>状态</span>
-          <select v-model="form.status">
-            <option value="0">启用</option>
-            <option value="1">停用</option>
-          </select>
+          <SystemSelectField v-model="form.status" :options="[{value:'0',label:'启用'},{value:'1',label:'停用'}]" placeholder="请选择" />
         </label>
         <label>
           <span>显示状态</span>
-          <select v-model="form.visible">
-            <option value="0">显示</option>
-            <option value="1">隐藏</option>
-          </select>
+          <SystemSelectField v-model="form.visible" :options="[{value:'0',label:'显示'},{value:'1',label:'隐藏'}]" placeholder="请选择" />
         </label>
         <label>
           <span>缓存</span>
-          <select v-model="form.isCache">
-            <option value="0">缓存</option>
-            <option value="1">不缓存</option>
-          </select>
+          <SystemSelectField v-model="form.isCache" :options="[{value:'0',label:'缓存'},{value:'1',label:'不缓存'}]" placeholder="请选择" />
         </label>
       </div>
 

@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import SystemSelectField from './SystemSelectField.vue'
+
 import {watch} from 'vue'
 import {exportCsv, type JobLogRow, type JobRow, showNotice} from '@hk/core'
 import SystemDateRangeField from './SystemDateRangeField.vue'
@@ -95,11 +97,7 @@ function handleExport() {
           </label>
           <label class="job-log-field">
             <span>执行状态</span>
-            <select v-model="query.status">
-              <option value="">全部</option>
-              <option value="0">成功</option>
-              <option value="1">失败</option>
-            </select>
+            <SystemSelectField v-model="query.status" :options="[{value:'',label:'全部'},{value:'0',label:'成功'},{value:'1',label:'失败'}]" placeholder="请选择" />
           </label>
           <SystemDateRangeField v-model:end="query.endTime" v-model:start="query.beginTime"/>
           <div class="job-log-actions">

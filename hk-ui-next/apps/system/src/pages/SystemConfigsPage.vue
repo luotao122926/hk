@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import SystemSelectField from '../components/SystemSelectField.vue'
+
 import {onMounted} from 'vue'
 import {AppShell} from '@hk/ui'
 import {type ConfigRow, exportCsv, showNotice} from '@hk/core'
@@ -96,11 +98,7 @@ onMounted(fetchConfigs)
           </label>
           <label class="config-field">
             <span>系统内置</span>
-            <select v-model="query.configType">
-              <option value="">全部</option>
-              <option value="Y">是</option>
-              <option value="N">否</option>
-            </select>
+            <SystemSelectField v-model="query.configType" :options="[{value:'',label:'全部'},{value:'Y',label:'是'},{value:'N',label:'否'}]" placeholder="请选择" />
           </label>
           <SystemDateRangeField v-model:end="query.endTime" v-model:start="query.beginTime"/>
           <div class="config-actions">

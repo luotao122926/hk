@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import SystemSelectField from '../components/SystemSelectField.vue'
+
 import {onMounted} from 'vue'
 import {AppShell} from '@hk/ui'
 import {getService, runtimeEnv} from '@hk/config'
@@ -136,26 +138,11 @@ onMounted(fetchOperlogs)
           </label>
           <label class="log-field">
             <span>业务类型</span>
-            <select v-model="query.businessType">
-              <option value="">全部</option>
-              <option value="1">新增</option>
-              <option value="2">修改</option>
-              <option value="3">删除</option>
-              <option value="4">授权</option>
-              <option value="5">导出</option>
-              <option value="6">导入</option>
-              <option value="7">强退</option>
-              <option value="8">生成代码</option>
-              <option value="9">清空数据</option>
-            </select>
+            <SystemSelectField v-model="query.businessType" :options="[{value:'',label:'全部'},{value:'1',label:'新增'},{value:'2',label:'修改'},{value:'3',label:'删除'},{value:'4',label:'授权'},{value:'5',label:'导出'},{value:'6',label:'导入'},{value:'7',label:'强退'},{value:'8',label:'生成代码'},{value:'9',label:'清空数据'}]" placeholder="请选择" />
           </label>
           <label class="log-field">
             <span>状态</span>
-            <select v-model="query.status">
-              <option value="">全部</option>
-              <option value="0">正常</option>
-              <option value="1">异常</option>
-            </select>
+            <SystemSelectField v-model="query.status" :options="[{value:'',label:'全部'},{value:'0',label:'正常'},{value:'1',label:'异常'}]" placeholder="请选择" />
           </label>
           <SystemDateRangeField
               v-model:end="query.endTime"

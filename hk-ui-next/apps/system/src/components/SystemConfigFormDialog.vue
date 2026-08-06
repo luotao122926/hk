@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import SystemSelectField from './SystemSelectField.vue'
+
 import {reactive, watch} from 'vue'
 import type {ConfigRow} from '@hk/core'
 
@@ -75,10 +77,7 @@ function handleSubmit() {
 
         <label class="dialog-field">
           <span>系统内置</span>
-          <select v-model="localModel.configType">
-            <option value="Y">是</option>
-            <option value="N">否</option>
-          </select>
+          <SystemSelectField v-model="localModel.configType" :options="[{value:'Y',label:'是'},{value:'N',label:'否'}]" placeholder="请选择" />
         </label>
 
         <label class="dialog-field dialog-field--full">
