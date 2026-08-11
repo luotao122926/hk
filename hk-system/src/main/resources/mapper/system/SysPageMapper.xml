@@ -14,6 +14,7 @@
         <result property="isCache" column="is_cache"/>
         <result property="visible" column="visible"/>
         <result property="status" column="status"/>
+        <result property="perms" column="perms"/>
         <result property="icon" column="icon"/>
         <result property="createBy" column="create_by"/>
         <result property="createTime" column="create_time"/>
@@ -23,7 +24,7 @@
     </resultMap>
     <sql id="pageColumns">
         page_id
-        ,parent_id,page_name,order_num,path,component,`query`,route_name,is_frame,is_cache,visible,status,icon,create_by,create_time,update_by,update_time,remark
+        ,parent_id,page_name,order_num,path,component,`query`,route_name,is_frame,is_cache,visible,status,perms,icon,create_by,create_time,update_by,update_time,remark
     </sql>
     <select id="selectPageList" resultMap="SysPageResult">
         select
@@ -47,6 +48,25 @@
         select
         <include refid="pageColumns"/>
         from sys_page order by parent_id,order_num,page_id
+    </select>
+    <select id="selectPageOptions" resultMap="SysPageResult">
+        select
+        <include refid="pageColumns"/>
+        from sys_page
+        <where>
+            <if test="systemId != null or menuId != null">
+                and exists (select 1
+                            from sys_menu_page mp
+                            where mp.page_id = sys_page.page_id
+                            <if test="systemId != null">
+                                and mp.system_id = #{systemId}
+                            </if>
+                            <if test="menuId != null">
+                                and mp.menu_id = #{menuId}
+                            </if>)
+            </if>
+        </where>
+        order by parent_id, order_num, page_id
     </select>
     <select id="selectPageById" resultMap="SysPageResult">
         select

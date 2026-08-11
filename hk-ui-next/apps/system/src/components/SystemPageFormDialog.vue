@@ -2,20 +2,38 @@
 import SystemSelectField from './SystemSelectField.vue'
 
 import {computed, reactive, watch} from 'vue'
-import type {PageRow} from '@hk/core'
+import type {PageRow, SystemModuleRow} from '@hk/core'
+
+interface MenuOption {
+  value: string | number
+  label: string
+}
+
+interface ParentPageOption {
+  pageId: string | number
+  pageName: string
+}
 
 const props = defineProps<{
   open: boolean
   loading: boolean
   title: string
   modelValue: PageRow
+  systems: SystemModuleRow[]
+  menus: MenuOption[]
   pages: PageRow[]
 }>()
 
-const emit = defineEmits<{ close: []; submit: [payload: PageRow] }>()
+const emit = defineEmits<{
+  close: []
+  submit: [payload: PageRow]
+  menuChange: [menuId: string | number | null]
+}>()
 
 const form = reactive<PageRow>({
   pageName: '',
+  systemId: undefined,
+  menuId: undefined,
   parentId: 0,
   orderNum: 0,
   path: '',
@@ -29,13 +47,58 @@ const form = reactive<PageRow>({
   remark: ''
 })
 
-const parentPageOptions = computed(() => props.pages.filter((page) => String(page.pageId) !== String(form.pageId)))
+const parentPageOptions = computed<ParentPageOption[]>(() => {
+  const excludedIds = new Set<string>()
+  const currentId = form.pageId == null ? '' : String(form.pageId)
+
+  function excludeDescendants(pageId: string) {
+    if (!pageId || excludedIds.has(pageId)) return
+    excludedIds.add(pageId)
+    props.pages
+        .filter((page) => String(page.parentId ?? 0) === pageId)
+        .forEach((page) => excludeDescendants(String(page.pageId ?? '')))
+  }
+
+  excludeDescendants(currentId)
+  const availablePages = props.pages.filter((page) => !excludedIds.has(String(page.pageId ?? '')))
+  if (!availablePages.length) return []
+
+  const availableIds = new Set(availablePages.map((page) => String(page.pageId ?? '')))
+  const childrenByParent = new Map<string, PageRow[]>()
+  availablePages.forEach((page) => {
+    const parentId = String(page.parentId ?? 0)
+    const siblings = childrenByParent.get(parentId) || []
+    siblings.push(page)
+    childrenByParent.set(parentId, siblings)
+  })
+  childrenByParent.forEach((siblings) => siblings.sort((a, b) => (a.orderNum ?? 0) - (b.orderNum ?? 0)))
+
+  const result: ParentPageOption[] = [{pageId: 0, pageName: '顶级页面'}]
+  function append(page: PageRow, level: number) {
+    if (page.pageId == null) return
+    result.push({
+      pageId: page.pageId,
+      pageName: `${level > 0 ? `${'\u00a0\u00a0'.repeat(level)}- ` : ''}${page.pageName}`
+    })
+    ;(childrenByParent.get(String(page.pageId)) || []).forEach((child) => append(child, level + 1))
+  }
+
+  availablePages
+      .filter((page) => {
+        const parentId = String(page.parentId ?? 0)
+        return parentId === '0' || !availableIds.has(parentId)
+      })
+      .forEach((page) => append(page, 0))
+  return result
+})
 
 watch(
     () => props.modelValue,
     (value) => {
       Object.assign(form, {
         pageName: '',
+        systemId: undefined,
+        menuId: undefined,
         parentId: 0,
         orderNum: 0,
         path: '',
@@ -52,6 +115,13 @@ watch(
     },
     {immediate: true, deep: true}
 )
+
+function handleMenuChange(value: string | number | Array<string | number> | null) {
+  const menuId = Array.isArray(value) ? null : value
+  form.menuId = menuId ?? undefined
+  form.parentId = 0
+  emit('menuChange', menuId)
+}
 
 function handleSubmit() {
   emit('submit', {
@@ -78,6 +148,14 @@ function handleSubmit() {
 
       <div class="resource-form-grid">
         <label>
+          <span>所属系统</span>
+          <SystemSelectField v-model="form.systemId" disabled :options="systems" option-value="systemId" option-label="systemName" placeholder="请选择" />
+        </label>
+        <label>
+          <span>所属菜单</span>
+          <SystemSelectField v-model="form.menuId" :disabled="menus.length === 0" :options="menus" option-value="value" option-label="label" :placeholder="menus.length ? '请选择' : '当前系统暂无菜单'" @change="handleMenuChange" />
+        </label>
+        <label v-if="parentPageOptions.length">
           <span>父页面</span>
           <SystemSelectField v-model="form.parentId" :options="parentPageOptions" option-value="pageId" option-label="pageName" placeholder="请选择" />
         </label>

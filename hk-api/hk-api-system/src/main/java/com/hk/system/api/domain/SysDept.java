@@ -1,5 +1,8 @@
 package com.hk.system.api.domain;
 
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
 import com.hk.common.core.web.domain.BaseEntity;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -14,15 +17,22 @@ import org.apache.commons.lang3.builder.ToStringStyle;
  * 部门表 sys_dept
  *
  * @author hk
+ * @date 2026-08-06 17:09:17
  */
 @Getter
 @Setter
+@TableName(value = "sys_dept", excludeProperty = {"remark"})
 public class SysDept extends BaseEntity {
+
+    /**
+     * 序列化版本号。
+     */
     private static final long serialVersionUID = 1L;
 
     /**
      * 部门ID
      */
+    @TableId(value = "dept_id", type = IdType.AUTO)
     private Long deptId;
 
     /**

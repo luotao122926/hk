@@ -1,10 +1,23 @@
 package com.hk.system.domain.vo;
 
 import com.hk.system.domain.SysPage;
+import lombok.Getter;
+import lombok.Setter;
 
 /**
- * Response view for a page definition.
+ * 页面详情视图对象。
+ *
+ * @author hk
+ * @date 2026-08-10
  */
+@Getter
+@Setter
 public class SysPageVO extends SysPage {
     private static final long serialVersionUID = 1L;
+
+    /** 所属系统标识。 */
+    private Long systemId;
+
+    /** 所属菜单标识。 */
+    private Long menuId;
 }

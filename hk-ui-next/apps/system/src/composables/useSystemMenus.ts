@@ -50,7 +50,7 @@ function flattenOptions(nodes: MenuTreeNode[], level = 0, excludedMenuId?: strin
         if (excludedMenuId !== undefined && String(node.id) === String(excludedMenuId)) {
             return []
         }
-        const prefix = level > 0 ? `${'  '.repeat(level)}- ` : ''
+        const prefix = level > 0 ? `${'\u00a0\u00a0'.repeat(level)}- ` : ''
         return [
             {value: node.id, label: `${prefix}${node.label}`},
             ...flattenOptions(node.children || [], level + 1, excludedMenuId)
@@ -142,18 +142,21 @@ export function useSystemMenus() {
         }
     }
 
-    async function loadParentOptions(excludedMenuId?: string | number) {
-        const response = await getMenuTreeSelect({systemId: query.systemId})
-        parentOptions.value = [
-            {value: 0, label: '顶级菜单'},
-            ...flattenOptions(response.data || [], 0, excludedMenuId)
-        ]
+    async function loadParentOptions(systemId: string | number, excludedMenuId?: string | number) {
+        parentOptions.value = []
+        if (!systemId) return
+
+        const response = await getMenuTreeSelect({systemId})
+        const menuTree = response.data || []
+        parentOptions.value = menuTree.length
+            ? [{value: 0, label: '顶级菜单'}, ...flattenOptions(menuTree, 0, excludedMenuId)]
+            : []
     }
 
     async function openCreateForm(parent?: MenuRow) {
         await loadOptions()
         formTitle.value = '新增菜单'
-        await loadParentOptions()
+        await loadParentOptions(query.systemId)
         formModel.value = createEmptyMenu(parent?.menuId || 0, query.systemId)
         formOpen.value = true
     }
@@ -163,7 +166,7 @@ export function useSystemMenus() {
         formTitle.value = '编辑菜单'
         const [menuResponse] = await Promise.all([
             getMenu(menuId),
-            loadParentOptions(menuId)
+            loadParentOptions(query.systemId, menuId)
         ])
         formModel.value = {
             ...createEmptyMenu(0, query.systemId),

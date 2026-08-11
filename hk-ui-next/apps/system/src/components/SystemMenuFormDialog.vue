@@ -97,7 +97,7 @@ function handleSubmit() {
           <SystemSelectField v-model="localModel.systemId" disabled :options="systems" option-value="systemId" option-label="systemName" placeholder="请选择" />
         </label>
 
-        <label class="dialog-field">
+        <label v-if="parentOptions.length" class="dialog-field">
           <span>上级菜单</span>
           <SystemSelectField v-model="localModel.parentId" :options="parentOptions" option-value="value" option-label="label" placeholder="请选择" />
         </label>

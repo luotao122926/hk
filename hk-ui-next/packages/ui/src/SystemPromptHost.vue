@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import {computed, nextTick, onBeforeUnmount, onMounted, shallowRef, useTemplateRef, watch} from 'vue'
-import {type PromptRequest, resolvePrompt, subscribePrompt} from '@hk/core'
+import {type PromptRequest, resolvePrompt, subscribePrompt} from '@hk/core/prompt'
 
 const activePrompt = shallowRef<PromptRequest | null>(null)
 const confirmButton = useTemplateRef<HTMLButtonElement>('confirmButton')

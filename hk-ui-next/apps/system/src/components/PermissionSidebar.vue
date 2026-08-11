@@ -1,15 +1,65 @@
 <script lang="ts" setup>
 import { computed, onMounted, reactive } from 'vue'
 import { RouterLink } from 'vue-router'
-import type { PermissionMenu } from '@hk/core'
+import type { PermissionMenu, PermissionPage } from '@hk/core/permission'
 import SystemIcon from './SystemIcon.vue'
 import { permissionPageLocation, usePermissionNavigation } from '../composables/usePermissionNavigation'
 
 const { menus, selectedSystem, isActive, load } = usePermissionNavigation()
 const collapsed = defineModel<boolean>('collapsed', {default: false})
 const collapsedMenus = reactive<Record<string, boolean>>({})
+const collapsedPages = reactive<Record<string, boolean>>({})
 
-const visibleMenus = computed(() => menus.value || [])
+interface SidebarPage {
+  page: PermissionPage
+  depth: number
+  hasChildren: boolean
+  ancestorIds: string[]
+}
+
+interface SidebarMenu {
+  menu: PermissionMenu
+  pages: SidebarPage[]
+}
+
+function orderPages(pages: PermissionPage[]) {
+  const pageIds = new Set(pages.map(page => String(page.pageId)))
+  const children = new Map<string, PermissionPage[]>()
+  const roots: PermissionPage[] = []
+
+  pages.forEach((page) => {
+    const parentId = String(page.parentId || '0')
+    if (parentId === '0' || !pageIds.has(parentId)) {
+      roots.push(page)
+      return
+    }
+    const siblings = children.get(parentId) || []
+    siblings.push(page)
+    children.set(parentId, siblings)
+  })
+
+  const result: SidebarPage[] = []
+  const visited = new Set<string>()
+  const append = (page: PermissionPage, depth: number, ancestorIds: string[]) => {
+    const pageId = String(page.pageId)
+    if (visited.has(pageId)) return
+    visited.add(pageId)
+    const pageChildren = children.get(pageId) || []
+    result.push({page, depth, hasChildren: pageChildren.length > 0, ancestorIds})
+    pageChildren.forEach(child => append(child, depth + 1, [...ancestorIds, pageId]))
+  }
+
+  roots.forEach(page => append(page, 0, []))
+  pages.forEach(page => append(page, 0, []))
+  return result
+}
+
+const visibleMenus = computed<SidebarMenu[]>(() => (menus.value || []).map(menu => ({
+  menu,
+  pages: orderPages(menu.pages || []).filter(item =>
+    item.ancestorIds.every(ancestorId => !collapsedPages[ancestorId])
+  )
+})))
 
 function menuKey(menu: PermissionMenu) {
   return String(menu.menuId)
@@ -21,6 +71,18 @@ function isMenuCollapsed(menu: PermissionMenu) {
 
 function toggleMenu(menu: PermissionMenu) {
   collapsedMenus[menuKey(menu)] = !isMenuCollapsed(menu)
+}
+
+function pageKey(page: PermissionPage) {
+  return String(page.pageId)
+}
+
+function isPageCollapsed(page: PermissionPage) {
+  return Boolean(collapsedPages[pageKey(page)])
+}
+
+function togglePage(page: PermissionPage) {
+  collapsedPages[pageKey(page)] = !isPageCollapsed(page)
 }
 
 onMounted(() => load())
@@ -43,32 +105,51 @@ onMounted(() => load())
     </div>
 
     <nav aria-label="系统菜单" class="permission-sidebar__nav">
-      <section v-for="menu in visibleMenus" :key="menu.menuId" class="permission-menu">
+      <section v-for="entry in visibleMenus" :key="entry.menu.menuId" class="permission-menu">
         <button
           class="permission-menu__trigger"
           type="button"
-          :title="collapsed ? menu.name : undefined"
-          :aria-expanded="!isMenuCollapsed(menu)"
-          @click="toggleMenu(menu)"
+          :title="collapsed ? entry.menu.name : undefined"
+          :aria-expanded="!isMenuCollapsed(entry.menu)"
+          @click="toggleMenu(entry.menu)"
         >
-          <SystemIcon :value="menu.icon || menu.path || menu.name" class="permission-menu__icon" />
-          <span class="permission-menu__title">{{ menu.name }}</span>
-          <span class="permission-menu__chevron" :class="{ 'is-collapsed': isMenuCollapsed(menu) }">⌄</span>
+          <SystemIcon :value="entry.menu.icon || entry.menu.path || entry.menu.name" class="permission-menu__icon" />
+          <span class="permission-menu__title">{{ entry.menu.name }}</span>
+          <span class="permission-menu__chevron" :class="{ 'is-collapsed': isMenuCollapsed(entry.menu) }">⌄</span>
         </button>
 
         <Transition name="permission-submenu">
-          <div v-show="!isMenuCollapsed(menu)" class="permission-menu__pages">
-            <RouterLink
-              v-for="page in menu.pages"
-              :key="page.pageId"
-              :class="{ 'permission-page--active': isActive(page) }"
-              :to="permissionPageLocation({ system: selectedSystem!, menu, page })"
-              :title="collapsed ? page.name : undefined"
-              class="permission-page"
+          <div v-show="!isMenuCollapsed(entry.menu)" class="permission-menu__pages">
+            <div
+              v-for="item in entry.pages"
+              :key="item.page.pageId"
+              :class="{ 'permission-page-row--child': item.depth > 0 }"
+              :style="{ '--permission-page-depth': item.depth }"
+              class="permission-page-row"
             >
-              <SystemIcon :value="page.icon || page.path || page.name" class="permission-page__icon" />
-              <span class="permission-page__text">{{ page.name }}</span>
-            </RouterLink>
+              <RouterLink
+              :class="{
+                'permission-page--active': isActive(item.page)
+              }"
+              :to="permissionPageLocation({ system: selectedSystem!, menu: entry.menu, page: item.page })"
+              :title="collapsed ? item.page.name : undefined"
+              class="permission-page"
+              >
+                <SystemIcon :value="item.page.icon || item.page.path || item.page.name" class="permission-page__icon" />
+                <span class="permission-page__text">{{ item.page.name }}</span>
+              </RouterLink>
+              <button
+                v-if="item.hasChildren"
+                :aria-expanded="!isPageCollapsed(item.page)"
+                :aria-label="isPageCollapsed(item.page) ? `展开${item.page.name}` : `收拢${item.page.name}`"
+                :title="isPageCollapsed(item.page) ? '展开子页面' : '收拢子页面'"
+                class="permission-page__toggle"
+                type="button"
+                @click="togglePage(item.page)"
+              >
+                <span :class="{ 'is-collapsed': isPageCollapsed(item.page) }" aria-hidden="true">⌄</span>
+              </button>
+            </div>
           </div>
         </Transition>
       </section>
@@ -210,7 +291,16 @@ onMounted(() => load())
   padding-left: 16px;
 }
 
+.permission-page-row {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  margin-left: calc(var(--permission-page-depth, 0) * 18px);
+}
+
 .permission-page {
+  min-width: 0;
+  flex: 1;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -222,6 +312,41 @@ onMounted(() => load())
   font-weight: 700;
   text-decoration: none;
   transition: background 0.18s ease, color 0.18s ease, transform 0.18s ease;
+}
+
+.permission-page-row--child .permission-page {
+  min-height: 34px;
+  color: rgba(219, 234, 254, 0.68);
+  font-size: 12px;
+}
+
+.permission-page__toggle {
+  width: 30px;
+  min-width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: rgba(219, 234, 254, 0.62);
+  cursor: pointer;
+}
+
+.permission-page__toggle:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+
+.permission-page__toggle span {
+  font-size: 15px;
+  transition: transform 0.18s ease;
+}
+
+.permission-page__toggle span.is-collapsed {
+  transform: rotate(-90deg);
 }
 
 .permission-page:hover {
@@ -237,6 +362,7 @@ onMounted(() => load())
 }
 
 .permission-page:focus-visible,
+.permission-page__toggle:focus-visible,
 .permission-menu__trigger:focus-visible {
   outline: 2px solid #38bdf8;
   outline-offset: 2px;
@@ -327,6 +453,14 @@ onMounted(() => load())
   .permission-sidebar.is-collapsed .permission-page {
     justify-content: center;
     padding-inline: 0;
+  }
+
+  .permission-sidebar.is-collapsed .permission-page-row {
+    margin-left: 0;
+  }
+
+  .permission-sidebar.is-collapsed .permission-page__toggle {
+    display: none;
   }
 }
 

@@ -1,5 +1,9 @@
 package com.hk.system.api.domain;
 
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.hk.common.core.annotation.Excel;
 import com.hk.common.core.annotation.Excel.ColumnType;
@@ -10,18 +14,25 @@ import lombok.Setter;
 import java.util.Date;
 
 /**
- * 操作日志记录表 oper_log
+ * 操作日志记录表 sys_oper_log
  *
  * @author hk
+ * @date 2026-08-11 09:38:48
  */
 @Getter
 @Setter
+@TableName(value = "sys_oper_log", excludeProperty = {"createBy", "createTime", "updateBy", "updateTime", "remark"})
 public class SysOperLog extends BaseEntity {
+
+    /**
+     * 序列化版本号。
+     */
     private static final long serialVersionUID = 1L;
 
     /**
      * 日志主键
      */
+    @TableId(value = "oper_id", type = IdType.AUTO)
     @Excel(name = "操作序号", cellType = ColumnType.NUMERIC)
     private Long operId;
 
@@ -40,6 +51,7 @@ public class SysOperLog extends BaseEntity {
     /**
      * 业务类型数组
      */
+    @TableField(exist = false)
     private Integer[] businessTypes;
 
     /**
@@ -83,6 +95,12 @@ public class SysOperLog extends BaseEntity {
      */
     @Excel(name = "操作地址")
     private String operIp;
+
+    /**
+     * 操作地点。
+     */
+    @Excel(name = "操作地点")
+    private String operLocation;
 
     /**
      * 请求参数

@@ -2,6 +2,8 @@ import {request} from './request'
 
 export interface PageRow {
     pageId?: string | number
+    systemId?: string | number
+    menuId?: string | number
     parentId?: string | number
     pageName: string
     orderNum?: number
@@ -61,12 +63,15 @@ export function listPages(query: Record<string, unknown>) {
     return request<ResourceListResponse<PageRow>>({path: `/system/page/list${queryString(query)}`, method: 'GET'})
 }
 
-export function listPageOptions() {
-    return request<{ data: PageRow[] }>({path: '/system/page/optionselect', method: 'GET'})
+export function listPageOptions(query: Record<string, unknown> = {}) {
+    return request<{ data: PageRow[] }>({path: `/system/page/optionselect${queryString(query)}`, method: 'GET'})
 }
 
-export function getPage(pageId: string | number) {
-    return request<DataResponse<PageRow>>({path: `/system/page/${pageId}`, method: 'GET'})
+export function getPage(pageId: string | number, systemId?: string | number) {
+    return request<DataResponse<PageRow>>({
+        path: `/system/page/${pageId}${queryString({systemId})}`,
+        method: 'GET'
+    })
 }
 
 export function createPage(data: PageRow) {

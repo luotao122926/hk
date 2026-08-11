@@ -1,15 +1,14 @@
 import {createRouter, createWebHistory} from 'vue-router'
 import {
     createLoginRedirect,
-    getCachedPermissionResource,
     getInfo,
     getUserProfile,
     hasAccessToken,
     isLocked,
     isSystemAccount,
-    type PermissionResource,
     type UserProfile
-} from '@hk/core'
+} from '@hk/core/auth'
+import {getCachedPermissionResource, type PermissionResource} from '@hk/core/permission'
 import SystemLayout from '../components/SystemLayout.vue'
 import {
     findPermissionPage,
@@ -122,10 +121,21 @@ const router = createRouter({
                     meta: {title: '字典管理', description: '维护字典类型与业务枚举配置。'}
                 },
                 {
-                    path: 'dicts/:dictId/data',
+                    path: 'dict-data',
                     name: 'dict-data',
                     component: () => import('../pages/SystemDictDataPage.vue'),
                     meta: {title: '字典数据', description: '维护字典类型下的数据项、样式与默认值。'}
+                },
+                {
+                    path: 'dicts/:dictId/data',
+                    name: 'dict-data-detail',
+                    component: () => import('../pages/SystemDictDataPage.vue'),
+                    meta: {
+                        title: '字典数据',
+                        description: '维护字典类型下的数据项、样式与默认值。',
+                        permissionPath: '/dict-data',
+                        permissionRouteName: 'dict-data'
+                    }
                 },
                 {
                     path: 'operlogs',
@@ -178,6 +188,28 @@ interface RouterSessionInfo {
 }
 
 let sessionInfoPromise: Promise<RouterSessionInfo> | null = null
+let backgroundRefreshScheduled = false
+
+function requestSessionInfo() {
+    if (!sessionInfoPromise) {
+        sessionInfoPromise = getInfo().finally(() => {
+            sessionInfoPromise = null
+        })
+    }
+    return sessionInfoPromise
+}
+
+function refreshSessionInfoInBackground() {
+    if (backgroundRefreshScheduled) return
+    backgroundRefreshScheduled = true
+    window.requestAnimationFrame(() => {
+        void requestSessionInfo()
+            .catch(() => undefined)
+            .finally(() => {
+                backgroundRefreshScheduled = false
+            })
+    })
+}
 
 function loadSessionInfo() {
     const user = getUserProfile()
@@ -185,8 +217,12 @@ function loadSessionInfo() {
     if (user && permissionResource) {
         return Promise.resolve({user, permissionResource})
     }
-    sessionInfoPromise ||= getInfo()
-    return sessionInfoPromise
+    const stalePermissionResource = getCachedPermissionResource({allowExpired: true})
+    if (user && stalePermissionResource) {
+        refreshSessionInfoInBackground()
+        return Promise.resolve({user, permissionResource: stalePermissionResource})
+    }
+    return requestSessionInfo()
 }
 
 function redirectTo(target: string) {
@@ -234,7 +270,6 @@ router.beforeEach(async (to) => {
         profile = response.user
         resource = response.permissionResource || null
     } catch {
-        sessionInfoPromise = null
         const redirect = createLoginRedirect('system', to.fullPath)
         redirectTo(`${authAppOrigin}/login?redirect=${encodeURIComponent(redirect)}`)
         return false
@@ -255,7 +290,17 @@ router.beforeEach(async (to) => {
 
     if (to.path.startsWith('/profile')) return true
 
-    const permitted = findPermissionPage(resource, to.path, typeof to.name === 'string' ? to.name : undefined)
+    const routeName = typeof to.name === 'string' ? to.name : undefined
+    let permitted = findPermissionPage(resource, to.path, routeName)
+    if (!permitted && (to.meta.permissionPath || to.meta.permissionRouteName)) {
+        const permissionRouteName = typeof to.meta.permissionRouteName === 'string'
+            ? to.meta.permissionRouteName
+            : routeName
+        const permissionPath = typeof to.meta.permissionPath === 'string'
+            ? to.meta.permissionPath
+            : to.path
+        permitted = findPermissionPage(resource, permissionPath, permissionRouteName)
+    }
     if (!permitted) {
         const first = firstRenderablePermissionPage(resource)
         if (first) {

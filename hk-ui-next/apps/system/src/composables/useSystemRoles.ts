@@ -179,7 +179,7 @@ export function useSystemRoles() {
             )
             const nextRoleId = currentRole?.roleId ?? rows.value[0]?.roleId
             if (nextRoleId !== undefined) {
-                await Promise.all([
+                void Promise.all([
                     loadRoleMembers(rows.value),
                     selectRole(nextRoleId)
                 ])

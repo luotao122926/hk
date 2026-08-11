@@ -2,8 +2,8 @@
 import SystemSelectField from '../components/SystemSelectField.vue'
 
 import {computed, onMounted} from 'vue'
-import {AppShell} from '@hk/ui'
-import {getService, runtimeEnv} from '@hk/config'
+import {AppShell} from '@hk/ui/shell'
+import {getService, runtimeEnv} from '@hk/config/runtime'
 import {showNotice, type MessageOutboxRow} from '@hk/core'
 import SystemMoreActions from '../components/SystemMoreActions.vue'
 import SystemPagination from '../components/SystemPagination.vue'

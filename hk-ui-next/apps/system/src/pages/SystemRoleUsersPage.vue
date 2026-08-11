@@ -1,9 +1,9 @@
 <script lang="ts" setup>
 import {computed, onMounted} from 'vue'
 import {RouterLink, useRoute} from 'vue-router'
-import {AppShell} from '@hk/ui'
+import {AppShell} from '@hk/ui/shell'
 import {showNotice} from '@hk/core'
-import {getService, runtimeEnv} from '@hk/config'
+import {getService, runtimeEnv} from '@hk/config/runtime'
 import SystemMoreActions from '../components/SystemMoreActions.vue'
 import SystemPagination from '../components/SystemPagination.vue'
 import {useSystemRoleUsers} from '../composables/useSystemRoleUsers'

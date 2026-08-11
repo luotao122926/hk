@@ -171,6 +171,9 @@ positioning for toolbar commands, because it can cover filters or detach command
   panel above list-panel overflow clipping, so table rows and filters never cover it.
 - Support `multiple` (selected labels joined with `、` and checkmarks) and `clearable`; map dynamic options with
   `option-value` / `option-label`, and allow primitive option arrays.
+- Enable `clearable` by default for every form and filter dropdown, including multiple selection. Emit `null` for a
+  cleared single selection and `[]` for a cleared multiple selection. Disable clearing only for structural controls
+  whose empty value is invalid, such as the pagination page-size selector.
 - Emit `update:modelValue` and `change`; close on outside click and Escape; flip the panel upward when it would
   overflow the viewport bottom.
 ## Preserve Component Boundaries

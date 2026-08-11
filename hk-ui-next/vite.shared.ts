@@ -4,6 +4,7 @@ import vue from '@vitejs/plugin-vue'
 interface WorkspaceViteOptions {
     base: string
     appProxies?: Record<string, number>
+    warmupClientFiles?: string[]
 }
 
 function toFilePath(fileUrl: string) {
@@ -54,9 +55,12 @@ export function createWorkspaceViteConfig(
                 emptyOutDir: true
             },
             server: {
-                host: '0.0.0.0',
+                host: '::',
                 port,
-                proxy
+                proxy,
+                warmup: options.warmupClientFiles?.length
+                    ? {clientFiles: options.warmupClientFiles}
+                    : undefined
             },
             resolve: {
                 alias: {

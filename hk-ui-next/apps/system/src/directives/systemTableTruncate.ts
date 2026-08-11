@@ -95,7 +95,15 @@ function getFullCellText(cell: HTMLTableCellElement) {
 }
 
 function truncateTables(root: HTMLElement) {
-    root.querySelectorAll<HTMLTableCellElement>('tbody td').forEach(truncateCell)
+    const startedAt = performance.now()
+    const cells = root.querySelectorAll<HTMLTableCellElement>('tbody td')
+    cells.forEach(truncateCell)
+    const duration = performance.now() - startedAt
+    if (duration >= 16 && localStorage.getItem('hk-render-performance') !== 'false') {
+        console.warn(
+            `[HK性能][代码] systemTableTruncate.truncateTables 扫描 ${cells.length} 个单元格: ${duration.toFixed(2)}ms`
+        )
+    }
 }
 
 export const vSystemTableTruncate: Directive<HTMLElement> = {

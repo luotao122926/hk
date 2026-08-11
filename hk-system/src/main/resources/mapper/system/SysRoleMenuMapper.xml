@@ -41,6 +41,15 @@
         </foreach>
     </delete>
 
+    <delete id="deleteBySystemAndMenuIds">
+        delete from sys_role_menu
+        where system_id = #{systemId}
+          and menu_id in
+        <foreach collection="menuIds" item="menuId" open="(" separator="," close=")">
+            #{menuId}
+        </foreach>
+    </delete>
+
     <insert id="batchRoleMenu">
         insert ignore into sys_role_menu(role_id, system_id, menu_id) values
         <foreach item="item" index="index" collection="list" separator=",">

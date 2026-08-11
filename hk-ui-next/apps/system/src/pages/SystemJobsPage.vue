@@ -2,8 +2,8 @@
 import SystemSelectField from '../components/SystemSelectField.vue'
 
 import {onMounted, shallowRef} from 'vue'
-import {AppShell} from '@hk/ui'
-import {getService, runtimeEnv} from '@hk/config'
+import {AppShell} from '@hk/ui/shell'
+import {getService, runtimeEnv} from '@hk/config/runtime'
 import {exportCsv, type JobRow, showNotice} from '@hk/core'
 import SystemJobFormDialog from '../components/SystemJobFormDialog.vue'
 import SystemJobLogsDialog from '../components/SystemJobLogsDialog.vue'

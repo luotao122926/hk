@@ -27,7 +27,7 @@ import java.util.*;
  * 系统模块管理服务实现。
  *
  * @author hk
- * @date 2026-07-23 16:00:00
+ * @date 2026-08-11 10:21:00
  */
 @Service
 public class SysSystemServiceImpl extends ServiceImpl<SysSystemMapper, SysSystem> implements ISysSystemService {
@@ -50,6 +50,18 @@ public class SysSystemServiceImpl extends ServiceImpl<SysSystemMapper, SysSystem
 
     @Resource
     private SysMenuPageMapper menuPageMapper;
+
+    @Resource
+    private SysRoleMenuMapper roleMenuMapper;
+
+    @Resource
+    private SysRolePageMapper rolePageMapper;
+
+    @Resource
+    private SysRoleBtnMapper roleBtnMapper;
+
+    @Resource
+    private SysRoleColumnMapper roleColumnMapper;
 
     @Resource
     private SysSystemConvert systemConvert;
@@ -181,7 +193,7 @@ public class SysSystemServiceImpl extends ServiceImpl<SysSystemMapper, SysSystem
         SysSystem entity = systemConvert.toEntity(system);
         int rows = systemMapper.insertSystem(entity);
         system.setSystemId(entity.getSystemId());
-        insertSystemMenu(system);
+        insertSystemMenu(system.getSystemId(), resolveValidMenuIds(system));
         return rows;
     }
 
@@ -214,9 +226,12 @@ public class SysSystemServiceImpl extends ServiceImpl<SysSystemMapper, SysSystem
     @Transactional(rollbackFor = Exception.class)
     public int updateSystem(SysSystemDTO system) {
         normalizeAndValidateSystemType(system);
+        List<Long> previousMenuIds = systemMenuMapper.selectMenuListBySystemId(system.getSystemId());
+        List<Long> currentMenuIds = resolveValidMenuIds(system);
         int rows = systemMapper.updateSystem(systemConvert.toEntity(system));
+        deleteRoleResourcesForRemovedMenus(system.getSystemId(), previousMenuIds, currentMenuIds);
         systemMenuMapper.deleteSystemMenuBySystemId(system.getSystemId());
-        insertSystemMenu(system);
+        insertSystemMenu(system.getSystemId(), currentMenuIds);
         return rows;
     }
 
@@ -236,25 +251,45 @@ public class SysSystemServiceImpl extends ServiceImpl<SysSystemMapper, SysSystem
         return systemMapper.deleteSystemByIds(systemIds);
     }
 
-    private int insertSystemMenu(SysSystemDTO system) {
+    /**
+     * 解析并校验系统需要绑定的菜单标识。
+     *
+     * @param system 系统信息
+     * @return 已去重且有效的菜单标识集合
+     */
+    private List<Long> resolveValidMenuIds(SysSystemDTO system) {
         if (system.getMenuIds() == null || system.getMenuIds().length == 0) {
-            return 0;
+            return List.of();
         }
         List<Long> menuIds = Arrays.stream(system.getMenuIds())
                 .filter(StringUtils::isNotNull)
                 .distinct()
                 .toList();
         if (menuIds.isEmpty()) {
-            return 0;
+            return List.of();
         }
         List<Long> validMenuIds = systemMenuMapper.selectPageIdsByMenuIds(menuIds);
         if (validMenuIds.size() != menuIds.size()) {
             throw new ServiceException("系统只能关联有效的菜单目录");
         }
+        return validMenuIds;
+    }
+
+    /**
+     * 批量保存系统菜单关系。
+     *
+     * @param systemId 系统标识
+     * @param menuIds 菜单标识集合
+     * @return 新增数量
+     */
+    private int insertSystemMenu(Long systemId, List<Long> menuIds) {
+        if (menuIds == null || menuIds.isEmpty()) {
+            return 0;
+        }
         List<SysSystemMenu> list = new ArrayList<>();
-        for (Long menuId : validMenuIds) {
+        for (Long menuId : menuIds) {
             SysSystemMenu systemMenu = new SysSystemMenu();
-            systemMenu.setSystemId(system.getSystemId());
+            systemMenu.setSystemId(systemId);
             systemMenu.setMenuId(menuId);
             list.add(systemMenu);
         }
@@ -262,9 +297,35 @@ public class SysSystemServiceImpl extends ServiceImpl<SysSystemMapper, SysSystem
     }
 
     /**
-     * Applies the business default and enforces the single management-system rule.
+     * 清理系统已解绑菜单及其下级资源的角色权限。
      *
-     * @param system system data being created or updated
+     * @param systemId 系统标识
+     * @param previousMenuIds 原菜单标识集合
+     * @param currentMenuIds 当前菜单标识集合
+     */
+    private void deleteRoleResourcesForRemovedMenus(Long systemId, List<Long> previousMenuIds,
+                                                    List<Long> currentMenuIds) {
+        if (previousMenuIds == null || previousMenuIds.isEmpty()) {
+            return;
+        }
+        Set<Long> currentMenuSet = currentMenuIds == null ? Set.of() : new HashSet<>(currentMenuIds);
+        List<Long> removedMenuIds = previousMenuIds.stream()
+                .filter(menuId -> !currentMenuSet.contains(menuId))
+                .distinct()
+                .toList();
+        if (removedMenuIds.isEmpty()) {
+            return;
+        }
+        roleColumnMapper.deleteBySystemAndMenuIds(systemId, removedMenuIds);
+        roleBtnMapper.deleteBySystemAndMenuIds(systemId, removedMenuIds);
+        rolePageMapper.deleteBySystemAndMenuIds(systemId, removedMenuIds);
+        roleMenuMapper.deleteBySystemAndMenuIds(systemId, removedMenuIds);
+    }
+
+    /**
+     * 补充系统类型默认值并校验系统管理平台唯一性。
+     *
+     * @param system 待新增或修改的系统信息
      */
     private void normalizeAndValidateSystemType(SysSystemDTO system) {
         if (StringUtils.isEmpty(system.getSystemType())) {

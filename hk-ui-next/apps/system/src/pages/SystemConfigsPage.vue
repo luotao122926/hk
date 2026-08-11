@@ -2,9 +2,9 @@
 import SystemSelectField from '../components/SystemSelectField.vue'
 
 import {onMounted} from 'vue'
-import {AppShell} from '@hk/ui'
+import {AppShell} from '@hk/ui/shell'
 import {type ConfigRow, exportCsv, showNotice} from '@hk/core'
-import {getService, runtimeEnv} from '@hk/config'
+import {getService, runtimeEnv} from '@hk/config/runtime'
 import SystemDateRangeField from '../components/SystemDateRangeField.vue'
 import SystemMoreActions from '../components/SystemMoreActions.vue'
 import SystemPagination from '../components/SystemPagination.vue'
@@ -125,8 +125,6 @@ onMounted(fetchConfigs)
             <p class="hk-eyebrow">参数总数</p>
             <h2 class="hk-card-title">{{ total }}</h2>
           </div>
-          <p class="hk-card-desc">
-            这块主要承接系统参数维护、运行时开关和值班排查常用配置，已经补齐新壳内的基础运维动作。</p>
         </div>
 
         <p v-if="errorMessage" class="config-error">{{ errorMessage }}</p>

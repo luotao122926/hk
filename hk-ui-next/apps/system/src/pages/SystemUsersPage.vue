@@ -3,9 +3,9 @@ import SystemSelectField from '../components/SystemSelectField.vue'
 
 import {onMounted} from 'vue'
 import {RouterLink} from 'vue-router'
-import {AppShell} from '@hk/ui'
+import {AppShell} from '@hk/ui/shell'
 import {showError, showNotice, type UserFormPayload} from '@hk/core'
-import {getService, runtimeEnv} from '@hk/config'
+import {getService, runtimeEnv} from '@hk/config/runtime'
 import SystemUserDetailDrawer from '../components/SystemUserDetailDrawer.vue'
 import SystemUserFormDialog from '../components/SystemUserFormDialog.vue'
 import SystemUserPasswordDialog from '../components/SystemUserPasswordDialog.vue'
@@ -157,7 +157,6 @@ onMounted(fetchUsers)
             <p class="hk-eyebrow">用户总数</p>
             <h2 class="hk-card-title">{{ total }}</h2>
           </div>
-          <p class="hk-card-desc">主流程已经完整迁入，后续可以继续补用户导入导出和更复杂的组织筛选体验。</p>
         </div>
 
         <p v-if="errorMessage" class="users-error">{{ errorMessage }}</p>

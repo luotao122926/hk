@@ -2,18 +2,34 @@ import {computed, reactive, ref, shallowRef} from 'vue'
 import {
     createPage,
     deletePage,
+    getMenuTreeSelect,
     getPage,
     listPageOptions,
     listPages,
     listSystemOptions,
     type PageRow,
+    type MenuTreeNode,
     type SystemModuleRow,
     updatePage
 } from '@hk/core'
 
+interface MenuOption {
+    value: string | number
+    label: string
+}
+
+function flattenMenuOptions(nodes: MenuTreeNode[], level = 0): MenuOption[] {
+    return nodes.flatMap((node) => [
+        {value: node.id, label: `${level > 0 ? `${'\u00a0\u00a0'.repeat(level)}- ` : ''}${node.label}`},
+        ...flattenMenuOptions(node.children || [], level + 1)
+    ])
+}
+
 function emptyPage(): PageRow {
     return {
         pageName: '',
+        systemId: undefined,
+        menuId: undefined,
         parentId: 0,
         orderNum: 0,
         path: '',
@@ -38,13 +54,12 @@ export function useSystemPages() {
     const formTitle = shallowRef('新增页面')
     const formModel = ref<PageRow>(emptyPage())
     const systems = ref<SystemModuleRow[]>([])
+    const menuOptions = ref<MenuOption[]>([])
     const pageOptions = ref<PageRow[]>([])
     const query = reactive({pageNum: 1, pageSize: 10, pageName: '', status: '', systemId: '' as string | number})
     const hasRows = computed(() => rows.value.length > 0)
     let systemOptionsLoaded = false
     let systemOptionsRequest: Promise<void> | null = null
-    let pageOptionsLoaded = false
-    let pageOptionsRequest: Promise<void> | null = null
 
     async function loadSystemOptions() {
         if (systemOptionsLoaded) return
@@ -65,20 +80,18 @@ export function useSystemPages() {
         }
     }
 
-    async function loadPageOptions() {
-        if (pageOptionsLoaded) return
-        if (pageOptionsRequest) return pageOptionsRequest
+    async function loadMenuOptions(systemId: string | number) {
+        menuOptions.value = []
+        if (!systemId) return
+        const response = await getMenuTreeSelect({systemId})
+        menuOptions.value = flattenMenuOptions(response.data || [])
+    }
 
-        pageOptionsRequest = (async () => {
-            const response = await listPageOptions()
-            pageOptions.value = response.data || []
-            pageOptionsLoaded = true
-        })()
-        try {
-            await pageOptionsRequest
-        } finally {
-            pageOptionsRequest = null
-        }
+    async function loadPageOptions(menuId?: string | number | null) {
+        pageOptions.value = []
+        if (!query.systemId || !menuId) return
+        const response = await listPageOptions({systemId: query.systemId, menuId})
+        pageOptions.value = response.data || []
     }
 
     async function fetchPages() {
@@ -96,32 +109,43 @@ export function useSystemPages() {
     }
 
     async function openCreateForm() {
-        await loadPageOptions()
+        await loadMenuOptions(query.systemId)
+        pageOptions.value = []
         formTitle.value = '新增页面'
-        formModel.value = emptyPage()
+        formModel.value = {...emptyPage(), systemId: query.systemId}
         formOpen.value = true
     }
 
     async function openEditForm(pageId: string | number) {
         const [, res] = await Promise.all([
-            loadPageOptions(),
-            getPage(pageId)
+            loadMenuOptions(query.systemId),
+            getPage(pageId, query.systemId)
         ])
         formTitle.value = '编辑页面'
-        formModel.value = {...emptyPage(), ...res.data}
+        formModel.value = {...emptyPage(), systemId: query.systemId, ...res.data}
+        await loadPageOptions(formModel.value.menuId)
         formOpen.value = true
+    }
+
+    async function changeFormMenu(menuId: string | number | null) {
+        await loadPageOptions(menuId)
     }
 
     async function submitForm(payload: PageRow) {
         saving.value = true
         try {
+            if (!payload.systemId) {
+                throw new Error('请选择所属系统')
+            }
+            if (!payload.menuId) {
+                throw new Error('请选择所属菜单')
+            }
             const data = {
                 ...payload,
                 pageName: payload.pageName.trim(),
                 path: payload.path.trim()
             }
             data.pageId ? await updatePage(data) : await createPage(data)
-            pageOptionsLoaded = false
             formOpen.value = false
             await fetchPages()
         } finally {
@@ -131,7 +155,6 @@ export function useSystemPages() {
 
     async function removePage(pageId: string | number) {
         await deletePage(pageId)
-        pageOptionsLoaded = false
         await fetchPages()
     }
 
@@ -153,11 +176,13 @@ export function useSystemPages() {
         formTitle,
         formModel,
         systems,
+        menuOptions,
         pageOptions,
         loadSystemOptions,
         fetchPages,
         openCreateForm,
         openEditForm,
+        changeFormMenu,
         submitForm,
         removePage,
         resetFilters,

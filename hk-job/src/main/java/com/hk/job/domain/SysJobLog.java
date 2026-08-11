@@ -15,36 +15,68 @@ import java.util.Date;
  * 定时任务调度日志表 sys_job_log
  *
  * @author hk
+ * @date 2026-08-11 09:38:48
  */
-@TableName("sys_job_log")
+@TableName(value = "sys_job_log", excludeProperty = {"createBy", "updateBy", "updateTime", "remark"})
 public class SysJobLog extends BaseEntity {
+
+    /**
+     * 序列化版本号。
+     */
     private static final long serialVersionUID = 1L;
 
+    /**
+     * 任务日志标识。
+     */
     @TableId(value = "job_log_id", type = IdType.AUTO)
     @Excel(name = "日志序号")
     private Long jobLogId;
 
+    /**
+     * 任务名称。
+     */
     @Excel(name = "任务名称")
     private String jobName;
 
+    /**
+     * 任务组名。
+     */
     @Excel(name = "任务组名")
     private String jobGroup;
 
+    /**
+     * 调用目标字符串。
+     */
     @Excel(name = "调用目标字符串")
     private String invokeTarget;
 
+    /**
+     * 任务日志信息。
+     */
     @Excel(name = "日志信息")
     private String jobMessage;
 
+    /**
+     * 执行状态。
+     */
     @Excel(name = "执行状态", readConverterExp = "0=正常,1=失败")
     private String status;
 
+    /**
+     * 异常信息。
+     */
     @Excel(name = "异常信息")
     private String exceptionInfo;
 
+    /**
+     * 执行开始时间。
+     */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private Date startTime;
 
+    /**
+     * 执行结束时间。
+     */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private Date endTime;
 

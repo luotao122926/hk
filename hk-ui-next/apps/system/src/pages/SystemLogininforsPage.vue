@@ -2,8 +2,8 @@
 import SystemSelectField from '../components/SystemSelectField.vue'
 
 import {onMounted} from 'vue'
-import {AppShell} from '@hk/ui'
-import {getService, runtimeEnv} from '@hk/config'
+import {AppShell} from '@hk/ui/shell'
+import {getService, runtimeEnv} from '@hk/config/runtime'
 import {exportCsv, type LogininforRow, showNotice} from '@hk/core'
 import SystemDateRangeField from '../components/SystemDateRangeField.vue'
 import SystemMoreActions from '../components/SystemMoreActions.vue'
@@ -166,7 +166,6 @@ onMounted(fetchLogininfors)
             <p class="hk-eyebrow">登录日志总数</p>
             <h2 class="hk-card-title">{{ total }}</h2>
           </div>
-          <p class="hk-card-desc">这一页主要服务于登录异常排查和账号解锁，先把旧系统最常用的运维动作完整迁移过来。</p>
         </div>
         <p v-if="errorMessage" class="login-error">{{ errorMessage }}</p>
         <div v-if="hasRows" class="login-table-wrap">

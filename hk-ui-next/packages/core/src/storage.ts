@@ -36,17 +36,23 @@ export interface CachedPermissionResource {
     systems: unknown[]
 }
 
+export interface PermissionResourceSnapshotOptions {
+    allowExpired?: boolean
+}
+
 export function getPermissionResourceSnapshot<T extends CachedPermissionResource = CachedPermissionResource>(
-    userId?: string | number
+    userId?: string | number,
+    options: PermissionResourceSnapshotOptions = {}
 ): T | null {
     const raw = sessionStorage.getItem(PERMISSION_RESOURCE_KEY)
     if (!raw) return null
     const ownerId = sessionStorage.getItem(PERMISSION_RESOURCE_OWNER_KEY)
     const expiresAt = Number(sessionStorage.getItem(PERMISSION_RESOURCE_EXPIRES_AT_KEY) || 0)
-    if (userId == null || ownerId !== String(userId) || expiresAt <= Date.now()) {
+    if (userId == null || ownerId !== String(userId)) {
         clearPermissionResourceSnapshot()
         return null
     }
+    if (!options.allowExpired && expiresAt <= Date.now()) return null
     try {
         return JSON.parse(raw) as T
     } catch {

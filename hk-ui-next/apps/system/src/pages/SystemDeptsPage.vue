@@ -2,9 +2,9 @@
 import SystemSelectField from '../components/SystemSelectField.vue'
 
 import {onMounted} from 'vue'
-import {AppShell} from '@hk/ui'
+import {AppShell} from '@hk/ui/shell'
 import {showNotice} from '@hk/core'
-import {getService, runtimeEnv} from '@hk/config'
+import {getService, runtimeEnv} from '@hk/config/runtime'
 import SystemMoreActions from '../components/SystemMoreActions.vue'
 import SystemDeptFormDialog from '../components/SystemDeptFormDialog.vue'
 import SystemPagination from '../components/SystemPagination.vue'
@@ -107,7 +107,6 @@ onMounted(fetchDepts)
             <p class="hk-eyebrow">部门树</p>
             <h2 class="hk-card-title">{{ total }}</h2>
           </div>
-          <p class="hk-card-desc">当前采用全展开树视图，方便先把 system 的基础组织结构完整迁移过来。</p>
         </div>
 
         <p v-if="errorMessage" class="dept-error">{{ errorMessage }}</p>

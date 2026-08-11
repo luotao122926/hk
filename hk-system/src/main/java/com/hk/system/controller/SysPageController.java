@@ -6,7 +6,10 @@ import com.hk.common.core.web.page.TableDataInfo;
 import com.hk.common.log.annotation.Log;
 import com.hk.common.log.enums.BusinessType;
 import com.hk.common.security.utils.SecurityUtils;
+import com.hk.system.domain.SysMenuPage;
 import com.hk.system.domain.SysPage;
+import com.hk.system.domain.dto.SysPageDTO;
+import com.hk.system.domain.vo.SysPageVO;
 import com.hk.system.service.ISysPageService;
 import com.hk.system.service.excel.SysPageExcelService;
 import jakarta.annotation.Resource;
@@ -49,15 +52,39 @@ public class SysPageController extends BaseController {
         return getDataTable(list, pageConvert.toVoList(list));
     }
 
+    /**
+     * 按系统和菜单查询页面下拉选项。
+     *
+     * @param systemId 系统标识
+     * @param menuId 菜单标识
+     * @return 页面下拉选项
+     */
     @GetMapping("/optionselect")
-    public AjaxResult optionselect() {
-        return success(pageConvert.toVoList(pageService.selectPageAll()));
+    public AjaxResult optionselect(@RequestParam(value = "systemId", required = false) Long systemId,
+                                   @RequestParam(value = "menuId", required = false) Long menuId) {
+        return success(pageConvert.toVoList(pageService.selectPageOptions(systemId, menuId)));
     }
 
+    /**
+     * 查询页面详情及其菜单关联。
+     *
+     * @param pageId 页面标识
+     * @param systemId 系统标识
+     * @return 页面详情
+     */
     @GetMapping("/{pageId}")
     public AjaxResult getInfo(@PathVariable("pageId") Long pageId,
                               @RequestParam(value = "systemId", required = false) Long systemId) {
-        return success(pageConvert.toVo(pageService.selectPageById(pageId, systemId)));
+        SysPage page = pageService.selectPageById(pageId, systemId);
+        SysPageVO pageVo = pageConvert.toVo(page);
+        if (pageVo != null) {
+            SysMenuPage relation = pageService.selectPageRelation(pageId, systemId);
+            if (relation != null) {
+                pageVo.setSystemId(relation.getSystemId());
+                pageVo.setMenuId(relation.getMenuId());
+            }
+        }
+        return success(pageVo);
     }
 
     /**
@@ -75,18 +102,32 @@ public class SysPageController extends BaseController {
         excelService.export(response, excelService.selectExportData(query));
     }
 
+    /**
+     * 新增页面并建立系统菜单关联。
+     *
+     * @param page 页面信息
+     * @return 操作结果
+     */
     @Log(title = "页面管理", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@Validated @RequestBody SysPage page) {
-        page.setCreateBy(SecurityUtils.getUsername());
-        return toAjax(pageService.insertPage(page));
+    public AjaxResult add(@Validated @RequestBody SysPageDTO page) {
+        SysPage entity = pageConvert.toEntity(page);
+        entity.setCreateBy(SecurityUtils.getUsername());
+        return toAjax(pageService.insertPageWithMenu(entity, page.getSystemId(), page.getMenuId()));
     }
 
+    /**
+     * 修改页面并更新系统菜单关联。
+     *
+     * @param page 页面信息
+     * @return 操作结果
+     */
     @Log(title = "页面管理", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@Validated @RequestBody SysPage page) {
-        page.setUpdateBy(SecurityUtils.getUsername());
-        return toAjax(pageService.updatePage(page));
+    public AjaxResult edit(@Validated @RequestBody SysPageDTO page) {
+        SysPage entity = pageConvert.toEntity(page);
+        entity.setUpdateBy(SecurityUtils.getUsername());
+        return toAjax(pageService.updatePageWithMenu(entity, page.getSystemId(), page.getMenuId()));
     }
 
     @Log(title = "页面管理", businessType = BusinessType.DELETE)

@@ -64,18 +64,24 @@ export interface PageDisplayPermission {
     columnCodes: string[]
 }
 
+let permissionResourceRequest: Promise<{data: PermissionResource}> | null = null
+
 export function getPermissionResource() {
-    return request<{ data: PermissionResource }>({
+    if (permissionResourceRequest) return permissionResourceRequest
+    permissionResourceRequest = request<{ data: PermissionResource }>({
         path: '/system/permission/resource',
         method: 'GET'
     }).then((response) => {
         setPermissionResourceSnapshot(response.data, getUserProfile()?.userId)
         return response
+    }).finally(() => {
+        permissionResourceRequest = null
     })
+    return permissionResourceRequest
 }
 
-export function getCachedPermissionResource() {
-    return getPermissionResourceSnapshot<PermissionResource>(getUserProfile()?.userId)
+export function getCachedPermissionResource(options: {allowExpired?: boolean} = {}) {
+    return getPermissionResourceSnapshot<PermissionResource>(getUserProfile()?.userId, options)
 }
 
 export function resolvePageDisplayPermission(

@@ -1,6 +1,7 @@
 package com.hk.system.domain;
 
 import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.hk.common.core.annotation.Excel;
@@ -18,11 +19,16 @@ import org.apache.commons.lang3.builder.ToStringStyle;
  * 岗位表 sys_post
  *
  * @author hk
+ * @date 2026-08-11 09:38:48
  */
 @Getter
 @Setter
 @TableName("sys_post")
 public class SysPost extends BaseEntity {
+
+    /**
+     * 序列化版本号。
+     */
     private static final long serialVersionUID = 1L;
 
     /**
@@ -64,6 +70,7 @@ public class SysPost extends BaseEntity {
     /**
      * 用户是否存在此岗位标识
      */
+    @TableField(exist = false)
     private boolean flag = false;
 
     @Override

@@ -2,8 +2,8 @@
 import SystemSelectField from '../components/SystemSelectField.vue'
 
 import {onMounted} from 'vue'
-import {AppShell} from '@hk/ui'
-import {getService, runtimeEnv} from '@hk/config'
+import {AppShell} from '@hk/ui/shell'
+import {getService, runtimeEnv} from '@hk/config/runtime'
 import {exportCsv, type OperlogRow, showNotice} from '@hk/core'
 import SystemOperlogDetailDialog from '../components/SystemOperlogDetailDialog.vue'
 import SystemDateRangeField from '../components/SystemDateRangeField.vue'
@@ -173,7 +173,6 @@ onMounted(fetchOperlogs)
             <p class="hk-eyebrow">日志总数</p>
             <h2 class="hk-card-title">{{ total }}</h2>
           </div>
-          <p class="hk-card-desc">保留旧系统的运维排查入口，详情面板里可以继续查看请求参数、响应结果和异常信息。</p>
         </div>
         <p v-if="errorMessage" class="log-error">{{ errorMessage }}</p>
         <div v-if="hasRows" class="log-table-wrap">

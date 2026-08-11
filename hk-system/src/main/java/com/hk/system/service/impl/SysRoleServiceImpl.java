@@ -26,6 +26,7 @@ import java.util.stream.Collectors;
  * 角色业务层处理
  *
  * @author hk
+ * @date 2026-08-11 10:21:00
  */
 @Service
 public class SysRoleServiceImpl extends ServiceImpl<SysRoleMapper, SysRole> implements ISysRoleService {
@@ -198,26 +199,56 @@ public class SysRoleServiceImpl extends ServiceImpl<SysRoleMapper, SysRole> impl
                                 Collectors.mapping(item -> columnById.get(item.getColumnId()), Collectors.toList())));
                 attachPages(menuNode, system.getSystemId(), menuId, scopedPages, scopedButtons, scopedColumns);
                 SysSystemResourceTreeNode parent = menuNodes.get(menu.getParentId());
-                if (parent == null) {
-                    systemNode.getChildren().add(menuNode);
-                } else {
-                    parent.getChildren().add(menuNode);
-                }
+                Objects.requireNonNullElse(parent, systemNode).getChildren().add(menuNode);
             }
             roots.add(systemNode);
         }
 
+        Set<String> validMenuKeys = systemMenus.stream()
+                .map(item -> scopeKey(item.getSystemId(), item.getMenuId()))
+                .collect(Collectors.toSet());
+        Set<String> validPageKeys = menuPages.stream()
+                .filter(item -> validMenuKeys.contains(scopeKey(item.getSystemId(), item.getMenuId())))
+                .map(item -> scopeKey(item.getSystemId(), item.getMenuId(), item.getPageId()))
+                .collect(Collectors.toSet());
+        Set<String> validButtonKeys = pageButtons.stream()
+                .filter(item -> validPageKeys.contains(
+                        scopeKey(item.getSystemId(), item.getMenuId(), item.getPageId())))
+                .map(item -> scopeKey(item.getSystemId(), item.getMenuId(), item.getPageId(), "btn", item.getBtnId()))
+                .collect(Collectors.toSet());
+        Set<String> validColumnKeys = pageColumns.stream()
+                .filter(item -> validPageKeys.contains(
+                        scopeKey(item.getSystemId(), item.getMenuId(), item.getPageId())))
+                .map(item -> scopeKey(item.getSystemId(), item.getMenuId(), item.getPageId(), "column", item.getColumnId()))
+                .collect(Collectors.toSet());
+        Set<Long> validSystemIds = systems.stream().map(SysSystem::getSystemId).collect(Collectors.toSet());
+
         List<String> checkedKeys = new ArrayList<>();
         if (roleId != null) {
+            systemMapper.selectSystemListByRoleId(roleId).stream()
+                    .filter(validSystemIds::contains)
+                    .map(systemId -> "system:" + systemId)
+                    .forEach(checkedKeys::add);
             roleMenuMapper.selectByRoleId(roleId).forEach(item -> {
-                checkedKeys.add("system:" + item.getSystemId());
-                checkedKeys.add(scopeKey(item.getSystemId(), item.getMenuId()));
+                String key = scopeKey(item.getSystemId(), item.getMenuId());
+                if (validMenuKeys.contains(key)) {
+                    checkedKeys.add(key);
+                }
             });
-            rolePageMapper.selectByRoleId(roleId).forEach(item -> checkedKeys.add(scopeKey(item.getSystemId(), item.getMenuId(), item.getPageId())));
-            roleBtnMapper.selectByRoleId(roleId).forEach(item -> checkedKeys.add(scopeKey(item.getSystemId(), item.getMenuId(), item.getPageId(), "btn", item.getBtnId())));
-            roleColumnMapper.selectByRoleId(roleId).forEach(item -> checkedKeys.add(scopeKey(item.getSystemId(), item.getMenuId(), item.getPageId(), "column", item.getColumnId())));
+            rolePageMapper.selectByRoleId(roleId).stream()
+                    .map(item -> scopeKey(item.getSystemId(), item.getMenuId(), item.getPageId()))
+                    .filter(validPageKeys::contains)
+                    .forEach(checkedKeys::add);
+            roleBtnMapper.selectByRoleId(roleId).stream()
+                    .map(item -> scopeKey(item.getSystemId(), item.getMenuId(), item.getPageId(), "btn", item.getBtnId()))
+                    .filter(validButtonKeys::contains)
+                    .forEach(checkedKeys::add);
+            roleColumnMapper.selectByRoleId(roleId).stream()
+                    .map(item -> scopeKey(item.getSystemId(), item.getMenuId(), item.getPageId(), "column", item.getColumnId()))
+                    .filter(validColumnKeys::contains)
+                    .forEach(checkedKeys::add);
         }
-        return new SysRoleResourceTree(roots, checkedKeys);
+        return new SysRoleResourceTree(roots, checkedKeys.stream().distinct().toList());
     }
 
     @Override
@@ -377,19 +408,27 @@ public class SysRoleServiceImpl extends ServiceImpl<SysRoleMapper, SysRole> impl
         return list.isEmpty() ? 1 : roleBtnMapper.batchRoleBtn(list);
     }
 
+    /**
+     * 全量替换角色的系统及上下文资源权限。
+     *
+     * @param role 角色授权信息
+     */
     private void replaceRoleResources(SysRoleDTO role) {
         Long roleId = role.getRoleId();
+        boolean contextualResources = role.getResourceGrants() != null && !role.getResourceGrants().isEmpty();
+        if (contextualResources) {
+            validateContextualResources(role);
+        }
         roleSystemMapper.deleteRoleSystemByRoleId(roleId);
         roleMenuMapper.deleteRoleMenuByRoleId(roleId);
         rolePageMapper.deleteRolePageByRoleId(roleId);
         roleBtnMapper.deleteRoleBtnByRoleId(roleId);
         roleColumnMapper.deleteRoleColumnByRoleId(roleId);
-        if (role.getResourceGrants() != null && !role.getResourceGrants().isEmpty()) {
+        if (contextualResources) {
             insertContextualResources(role);
             return;
         }
         insertRoleSystem(role);
-        // Legacy clients only submit flat IDs. Resolve them against every selected system.
         List<Long> selectedSystems = distinctIds(role.getSystemIds());
         Set<Long> selectedMenus = new HashSet<>(distinctIds(role.getMenuIds()));
         if (!selectedSystems.isEmpty() && !selectedMenus.isEmpty()) {
@@ -406,6 +445,59 @@ public class SysRoleServiceImpl extends ServiceImpl<SysRoleMapper, SysRole> impl
         }
     }
 
+    /**
+     * 校验角色上下文资源是否属于当前有效资源关系。
+     *
+     * @param role 角色授权信息
+     */
+    private void validateContextualResources(SysRoleDTO role) {
+        Set<String> validMenus = systemMenuMapper.selectSystemMenuAll().stream()
+                .map(item -> item.getSystemId() + ":" + item.getMenuId()).collect(Collectors.toSet());
+        Set<String> validPages = menuPageMapper.selectMenuPageList(new SysMenuPage()).stream()
+                .map(item -> item.getSystemId() + ":" + item.getMenuId() + ":" + item.getPageId()).collect(Collectors.toSet());
+        Set<String> validButtons = pageBtnMapper.selectPageBtnList(new SysPageBtn()).stream()
+                .map(item -> item.getSystemId() + ":" + item.getMenuId() + ":" + item.getPageId() + ":" + item.getBtnId()).collect(Collectors.toSet());
+        Set<String> validColumns = pageColumnMapper.selectPageColumnList(new SysPageColumn()).stream()
+                .map(item -> item.getSystemId() + ":" + item.getMenuId() + ":" + item.getPageId() + ":" + item.getColumnId()).collect(Collectors.toSet());
+
+        for (var grant : role.getResourceGrants()) {
+            if (grant == null || grant.getSystemId() == null || grant.getMenuId() == null) {
+                throw new ServiceException("系统、菜单权限不能为空");
+            }
+            Long systemId = grant.getSystemId();
+            Long menuId = grant.getMenuId();
+            Long pageId = grant.getPageId();
+            if (!validMenus.contains(systemId + ":" + menuId)) {
+                throw new ServiceException("提交的菜单不属于当前系统");
+            }
+            if (pageId == null) {
+                if ((grant.getBtnIds() != null && !grant.getBtnIds().isEmpty())
+                        || (grant.getColumnIds() != null && !grant.getColumnIds().isEmpty())) {
+                    throw new ServiceException("按钮、列权限必须关联页面");
+                }
+                continue;
+            }
+            if (!validPages.contains(systemId + ":" + menuId + ":" + pageId)) {
+                throw new ServiceException("提交的页面不属于当前菜单");
+            }
+            for (Long btnId : distinctIds(grant.getBtnIds() == null ? null : grant.getBtnIds().toArray(new Long[0]))) {
+                if (!validButtons.contains(systemId + ":" + menuId + ":" + pageId + ":" + btnId)) {
+                    throw new ServiceException("按钮不属于当前页面");
+                }
+            }
+            for (Long columnId : distinctIds(grant.getColumnIds() == null ? null : grant.getColumnIds().toArray(new Long[0]))) {
+                if (!validColumns.contains(systemId + ":" + menuId + ":" + pageId + ":" + columnId)) {
+                    throw new ServiceException("列不属于当前页面");
+                }
+            }
+        }
+    }
+
+    /**
+     * 批量保存已通过校验的角色上下文资源权限。
+     *
+     * @param role 角色授权信息
+     */
     private void insertContextualResources(SysRoleDTO role) {
         List<SysRoleSystem> systems = new ArrayList<>();
         List<SysRoleMenu> menus = new ArrayList<>();
@@ -417,24 +509,10 @@ public class SysRoleServiceImpl extends ServiceImpl<SysRoleMapper, SysRole> impl
         Set<String> pageKeys = new HashSet<>();
         Set<String> buttonKeys = new HashSet<>();
         Set<String> columnKeys = new HashSet<>();
-        Set<String> validMenus = systemMenuMapper.selectSystemMenuAll().stream()
-                .map(item -> item.getSystemId() + ":" + item.getMenuId()).collect(Collectors.toSet());
-        Set<String> validPages = menuPageMapper.selectMenuPageList(new SysMenuPage()).stream()
-                .map(item -> item.getSystemId() + ":" + item.getMenuId() + ":" + item.getPageId()).collect(Collectors.toSet());
-        Set<String> validButtons = pageBtnMapper.selectPageBtnList(new SysPageBtn()).stream()
-                .map(item -> item.getSystemId() + ":" + item.getMenuId() + ":" + item.getPageId() + ":" + item.getBtnId()).collect(Collectors.toSet());
-        Set<String> validColumns = pageColumnMapper.selectPageColumnList(new SysPageColumn()).stream()
-                .map(item -> item.getSystemId() + ":" + item.getMenuId() + ":" + item.getPageId() + ":" + item.getColumnId()).collect(Collectors.toSet());
         for (var grant : role.getResourceGrants()) {
-            if (grant == null || grant.getSystemId() == null || grant.getMenuId() == null) {
-                throw new ServiceException("系统、菜单权限不能为空");
-            }
             Long systemId = grant.getSystemId();
             Long menuId = grant.getMenuId();
             Long pageId = grant.getPageId();
-            if (!validMenus.contains(systemId + ":" + menuId)) {
-                throw new ServiceException("提交的菜单不属于当前系统");
-            }
             if (systemKeys.add(systemId.toString())) {
                 SysRoleSystem item = new SysRoleSystem();
                 item.setRoleId(role.getRoleId());
@@ -451,9 +529,6 @@ public class SysRoleServiceImpl extends ServiceImpl<SysRoleMapper, SysRole> impl
             if (pageId == null) {
                 continue;
             }
-            if (!validPages.contains(systemId + ":" + menuId + ":" + pageId)) {
-                throw new ServiceException("提交的页面不属于当前菜单");
-            }
             if (pageKeys.add(systemId + ":" + menuId + ":" + pageId)) {
                 SysRolePage item = new SysRolePage();
                 item.setRoleId(role.getRoleId());
@@ -464,7 +539,6 @@ public class SysRoleServiceImpl extends ServiceImpl<SysRoleMapper, SysRole> impl
             }
             for (Long btnId : distinctIds(grant.getBtnIds() == null ? null : grant.getBtnIds().toArray(new Long[0]))) {
                 String key = systemId + ":" + menuId + ":" + pageId + ":" + btnId;
-                if (!validButtons.contains(key)) throw new ServiceException("按钮不属于当前页面");
                 if (buttonKeys.add(key)) {
                     SysRoleBtn item = new SysRoleBtn();
                     item.setRoleId(role.getRoleId());
@@ -477,7 +551,6 @@ public class SysRoleServiceImpl extends ServiceImpl<SysRoleMapper, SysRole> impl
             }
             for (Long columnId : distinctIds(grant.getColumnIds() == null ? null : grant.getColumnIds().toArray(new Long[0]))) {
                 String key = systemId + ":" + menuId + ":" + pageId + ":" + columnId;
-                if (!validColumns.contains(key)) throw new ServiceException("列不属于当前页面");
                 if (columnKeys.add(key)) {
                     SysRoleColumn item = new SysRoleColumn();
                     item.setRoleId(role.getRoleId());

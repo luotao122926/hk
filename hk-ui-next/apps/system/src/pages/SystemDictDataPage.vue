@@ -3,9 +3,9 @@ import SystemSelectField from '../components/SystemSelectField.vue'
 
 import {onMounted} from 'vue'
 import {RouterLink, useRoute} from 'vue-router'
-import {AppShell} from '@hk/ui'
+import {AppShell} from '@hk/ui/shell'
 import {type DictDataRow, exportCsv, showNotice} from '@hk/core'
-import {getService, runtimeEnv} from '@hk/config'
+import {getService, runtimeEnv} from '@hk/config/runtime'
 import SystemMoreActions from '../components/SystemMoreActions.vue'
 import SystemPagination from '../components/SystemPagination.vue'
 import SystemDictDataFormDialog from '../components/SystemDictDataFormDialog.vue'
@@ -92,8 +92,8 @@ onMounted(initialize)
       <section class="hk-panel dict-data-summary">
         <div>
           <p class="hk-eyebrow">当前类型</p>
-          <h2 class="hk-card-title">{{ currentType?.dictName || `字典 ${dictId}` }}</h2>
-          <p class="hk-card-desc">字典类型：{{ currentType?.dictType || '-' }}</p>
+          <h2 class="hk-card-title">{{ currentType?.dictName || (dictId ? `字典 ${dictId}` : '全部字典数据') }}</h2>
+          <p class="hk-card-desc">字典类型：{{ currentType?.dictType || '未限定' }}</p>
         </div>
         <div class="dict-data-links">
           <SystemMoreActions>
@@ -137,8 +137,6 @@ onMounted(initialize)
             <p class="hk-eyebrow">数据总数</p>
             <h2 class="hk-card-title">{{ total }}</h2>
           </div>
-          <p class="hk-card-desc">这一页对应旧系统的 `dict/data`
-            维护入口，保留类型切换、标签、键值、排序和样式类等基础能力。</p>
         </div>
 
         <p v-if="errorMessage" class="dict-data-error">{{ errorMessage }}</p>

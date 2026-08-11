@@ -17,6 +17,7 @@
         <result property="menuType" column="menu_type"/>
         <result property="visible" column="visible"/>
         <result property="status" column="status"/>
+        <result property="perms" column="perms"/>
         <result property="icon" column="icon"/>
         <result property="createBy" column="create_by"/>
         <result property="createTime" column="create_time"/>
@@ -39,6 +40,7 @@
                menu_type,
                visible,
                status,
+               perms,
                icon,
                create_by,
                create_time,
@@ -61,6 +63,12 @@
             </if>
             <if test="status != null and status != ''">
                 and status = #{status}
+            </if>
+            <if test="params.systemId != null">
+                and exists (select 1
+                            from sys_system_menu sm
+                            where sm.menu_id = sys_menu.menu_id
+                              and sm.system_id = #{params.systemId})
             </if>
         </where>
         order by parent_id, order_num, menu_id
@@ -130,8 +138,8 @@
         <if test="status != null and status != ''">
             and m.status = #{status}
         </if>
-        <if test="systemId != null">
-            and exists (select 1 from sys_system_menu sm where sm.menu_id = m.menu_id and sm.system_id = #{systemId})
+        <if test="params.systemId != null">
+            and exists (select 1 from sys_system_menu sm where sm.menu_id = m.menu_id and sm.system_id = #{params.systemId})
         </if>
         order by m.parent_id, m.order_num, m.menu_id
     </select>

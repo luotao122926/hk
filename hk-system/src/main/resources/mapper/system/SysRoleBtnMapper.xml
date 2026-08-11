@@ -30,6 +30,26 @@
             #{roleId}
         </foreach>
     </delete>
+    <delete id="deleteBySystemAndMenuIds">
+        delete from sys_role_btn
+        where system_id = #{systemId}
+          and menu_id in
+        <foreach collection="menuIds" item="menuId" open="(" separator="," close=")">
+            #{menuId}
+        </foreach>
+    </delete>
+    <delete id="deleteBySystemAndPage">
+        delete from sys_role_btn
+        where system_id = #{systemId}
+          and page_id = #{pageId}
+    </delete>
+    <delete id="deleteByPageIds">
+        delete from sys_role_btn
+        where page_id in
+        <foreach collection="pageIds" item="pageId" open="(" separator="," close=")">
+            #{pageId}
+        </foreach>
+    </delete>
     <insert id="batchRoleBtn">
         insert ignore into sys_role_btn(role_id, system_id, menu_id, page_id, btn_id) values
         <foreach collection="list" item="item" separator=",">

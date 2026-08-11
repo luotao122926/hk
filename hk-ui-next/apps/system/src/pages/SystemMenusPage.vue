@@ -2,9 +2,9 @@
 import SystemSelectField from '../components/SystemSelectField.vue'
 
 import {onMounted} from 'vue'
-import {AppShell} from '@hk/ui'
+import {AppShell} from '@hk/ui/shell'
 import {showNotice} from '@hk/core'
-import {getService, runtimeEnv} from '@hk/config'
+import {getService, runtimeEnv} from '@hk/config/runtime'
 import SystemMoreActions from '../components/SystemMoreActions.vue'
 import SystemMenuFormDialog from '../components/SystemMenuFormDialog.vue'
 import SystemPagination from '../components/SystemPagination.vue'
@@ -115,7 +115,6 @@ onMounted(async () => {
             <p class="hk-eyebrow">菜单树</p>
             <h2 class="hk-card-title">{{ total }}</h2>
           </div>
-          <p class="hk-card-desc">按所属系统维护菜单数据，新增和编辑菜单时会同步保存菜单与系统的关联。</p>
         </div>
 
         <p v-if="errorMessage" class="menu-error">{{ errorMessage }}</p>

@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import {computed, nextTick, onBeforeUnmount, onMounted, ref} from 'vue'
+import {computed, nextTick, onBeforeUnmount, onMounted, ref, watch} from 'vue'
 
 export interface SystemSelectOption {
   value?: string | number
@@ -25,7 +25,7 @@ const props = withDefaults(defineProps<{
   placeholder: '请选择',
   disabled: false,
   multiple: false,
-  clearable: false,
+  clearable: true,
   size: 'default',
   optionValue: '',
   optionLabel: ''
@@ -41,6 +41,7 @@ const triggerRef = ref<HTMLButtonElement | null>(null)
 const panelRef = ref<HTMLDivElement | null>(null)
 const open = ref(false)
 const panelStyle = ref<Record<string, string>>({})
+let positionFrame: number | null = null
 
 const normalizedOptions = computed<Array<{ value: string | number; label: string; disabled?: boolean }>>(() =>
     props.options.map((option) => {
@@ -84,7 +85,7 @@ const displayText = computed(() => {
 
 const isSelected = (value: string | number) => selectedValues().includes(value)
 
-async function adjustPosition() {
+async function adjustPosition(hideUntilPositioned = false) {
   await nextTick()
   const trigger = triggerRef.value
   const panel = panelRef.value
@@ -92,14 +93,23 @@ async function adjustPosition() {
     return
   }
   const rect = trigger.getBoundingClientRect()
-  const panelHeight = panel.clientHeight || 220
-  const margin = 6
   const style: Record<string, string> = {
     position: 'fixed',
     left: `${rect.left}px`,
     width: `${rect.width}px`,
     zIndex: '300'
   }
+  if (hideUntilPositioned) {
+    panelStyle.value = {
+      ...style,
+      top: '0',
+      visibility: 'hidden'
+    }
+    await nextTick()
+  }
+
+  const panelHeight = panel.clientHeight || 220
+  const margin = 6
   if (rect.bottom + panelHeight + margin <= window.innerHeight) {
     style.top = `${rect.bottom + margin}px`
   } else {
@@ -108,18 +118,44 @@ async function adjustPosition() {
   panelStyle.value = style
 }
 
+function schedulePosition() {
+  if (positionFrame !== null) {
+    cancelAnimationFrame(positionFrame)
+  }
+  positionFrame = requestAnimationFrame(() => {
+    positionFrame = null
+    if (open.value) {
+      void adjustPosition()
+    }
+  })
+}
+
 function toggleOpen() {
   if (props.disabled) {
     return
   }
-  open.value = !open.value
-  if (open.value) {
-    void adjustPosition()
+  const nextOpen = !open.value
+  if (nextOpen) {
+    panelStyle.value = {
+      position: 'fixed',
+      left: '0',
+      top: '0',
+      visibility: 'hidden',
+      zIndex: '300'
+    }
+    open.value = true
+    void adjustPosition(true).then(schedulePosition)
+  } else {
+    close()
   }
 }
 
 function close() {
   open.value = false
+  if (positionFrame !== null) {
+    cancelAnimationFrame(positionFrame)
+    positionFrame = null
+  }
 }
 
 function selectOption(option: { value: string | number; label: string; disabled?: boolean }) {
@@ -148,6 +184,7 @@ function clearValue(event: MouseEvent) {
   const empty: string | number | Array<string | number> | null = props.multiple ? [] : null
   emit('update:modelValue', empty)
   emit('change', empty)
+  close()
 }
 
 function handleTriggerKeydown(event: KeyboardEvent) {
@@ -167,7 +204,7 @@ function handleDocumentClick(event: MouseEvent) {
 
 function handleViewportChange() {
   if (open.value) {
-    void adjustPosition()
+    schedulePosition()
   }
 }
 
@@ -192,12 +229,21 @@ function handlePanelKeydown(event: KeyboardEvent) {
   items[nextIndex]?.focus()
 }
 
+watch(normalizedOptions, () => {
+  if (open.value) {
+    schedulePosition()
+  }
+})
+
 onMounted(() => {
   document.addEventListener('click', handleDocumentClick)
   window.addEventListener('resize', handleViewportChange)
   window.addEventListener('scroll', handleViewportChange, true)
 })
 onBeforeUnmount(() => {
+  if (positionFrame !== null) {
+    cancelAnimationFrame(positionFrame)
+  }
   document.removeEventListener('click', handleDocumentClick)
   window.removeEventListener('resize', handleViewportChange)
   window.removeEventListener('scroll', handleViewportChange, true)
@@ -217,7 +263,7 @@ onBeforeUnmount(() => {
         @keydown="handleTriggerKeydown"
     >
       <span class="system-select__value" :class="{ 'is-placeholder': !displayText }">{{ displayText || placeholder }}</span>
-      <span v-if="clearable && !multiple && selectedValues().length > 0" class="system-select__clear" role="button" aria-label="清除" @click="clearValue">×</span>
+      <span v-if="clearable && selectedValues().length > 0" class="system-select__clear" role="button" aria-label="清除" @click="clearValue">×</span>
       <span class="system-select__caret" aria-hidden="true">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
       </span>

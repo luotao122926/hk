@@ -1,5 +1,8 @@
 package com.hk.system.api.domain;
 
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
 import com.hk.common.core.annotation.Excel;
 import com.hk.common.core.annotation.Excel.ColumnType;
 import com.hk.common.core.constant.UserConstants;
@@ -15,15 +18,18 @@ import org.apache.commons.lang3.builder.ToStringStyle;
  * 字典数据表 sys_dict_data
  *
  * @author hk
+ * @date 2026-08-06 17:00:00
  */
 @Getter
 @Setter
+@TableName("sys_dict_data")
 public class SysDictData extends BaseEntity {
     private static final long serialVersionUID = 1L;
 
     /**
      * 字典编码
      */
+    @TableId(value = "dict_code", type = IdType.AUTO)
     @Excel(name = "字典编码", cellType = ColumnType.NUMERIC)
     private Long dictCode;
 

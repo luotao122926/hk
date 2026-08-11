@@ -33,7 +33,6 @@ export function useSystemDictData(dictId: string) {
     const rows = ref<DictDataRow[]>([])
     const total = ref(0)
     const typeOptions = ref<DictTypeRow[]>([])
-    const currentType = ref<DictTypeRow | null>(null)
     const formOpen = ref(false)
     const formTitle = ref('新增字典数据')
     const formModel = ref<DictDataRow>(createEmptyDictData())
@@ -47,10 +46,13 @@ export function useSystemDictData(dictId: string) {
     })
 
     const hasRows = computed(() => rows.value.length > 0)
+    const currentType = computed(() => (
+        typeOptions.value.find(option => option.dictType === query.dictType) || null
+    ))
 
     async function loadCurrentType() {
+        if (!dictId) return
         const response = await getDictType(dictId)
-        currentType.value = response.data || null
         query.dictType = response.data?.dictType || ''
     }
 
@@ -77,7 +79,8 @@ export function useSystemDictData(dictId: string) {
         loading.value = true
         errorMessage.value = ''
         try {
-            await Promise.all([loadCurrentType(), loadTypeOptions()])
+            await loadTypeOptions()
+            await loadCurrentType()
             await fetchDictData()
         } catch (error) {
             errorMessage.value = error instanceof Error ? error.message : '初始化字典数据失败'

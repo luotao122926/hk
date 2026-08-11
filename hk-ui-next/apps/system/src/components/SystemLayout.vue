@@ -1,8 +1,8 @@
 <script lang="ts" setup>
 import {computed, reactive, shallowRef, watch} from 'vue'
 import {RouterView, useRoute} from 'vue-router'
-import {runtimeEnv} from '@hk/config'
-import {logout} from '@hk/core'
+import {runtimeEnv} from '@hk/config/runtime'
+import {logout} from '@hk/core/auth'
 import PermissionSidebar from './PermissionSidebar.vue'
 import SystemHistoryTabs from './SystemHistoryTabs.vue'
 import {getSystemHistoryTabId} from '../composables/useSystemHistoryTabs'
@@ -11,7 +11,6 @@ import {vSystemTableTruncate} from '../directives/systemTableTruncate'
 const SIDEBAR_COLLAPSED_KEY = 'hk-system-sidebar-collapsed'
 const route = useRoute()
 const pageTitle = computed(() => (route.meta.title as string) || '系统工作台')
-const pageDescription = computed(() => (route.meta.description as string) || '统一管理系统基础数据、权限配置与审计日志。')
 const sidebarCollapsed = shallowRef(localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === 'true')
 const routeViewVersions = reactive<Record<string, number>>({})
 const routeViewKey = computed(() => {
@@ -51,9 +50,7 @@ async function handleLogout() {
     <section class="system-main">
       <header class="system-header">
         <div>
-          <p class="system-eyebrow">{{ runtimeEnv.appEnv }} 环境</p>
           <h1>{{ pageTitle }}</h1>
-          <p>{{ pageDescription }}</p>
         </div>
 
         <div class="system-header__actions">

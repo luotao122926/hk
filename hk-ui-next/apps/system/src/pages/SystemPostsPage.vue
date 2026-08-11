@@ -2,9 +2,9 @@
 import SystemSelectField from '../components/SystemSelectField.vue'
 
 import {onMounted} from 'vue'
-import {AppShell} from '@hk/ui'
+import {AppShell} from '@hk/ui/shell'
 import {showNotice} from '@hk/core'
-import {getService, runtimeEnv} from '@hk/config'
+import {getService, runtimeEnv} from '@hk/config/runtime'
 import SystemMoreActions from '../components/SystemMoreActions.vue'
 import SystemPagination from '../components/SystemPagination.vue'
 import SystemPostFormDialog from '../components/SystemPostFormDialog.vue'
@@ -97,7 +97,6 @@ onMounted(fetchPosts)
             <p class="hk-eyebrow">岗位总数</p>
             <h2 class="hk-card-title">{{ total }}</h2>
           </div>
-          <p class="hk-card-desc">这一块对应旧系统的基础岗位维护能力，已经可以在新壳里直接跑通 CRUD。</p>
         </div>
 
         <p v-if="errorMessage" class="post-error">{{ errorMessage }}</p>

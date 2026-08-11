@@ -32,10 +32,16 @@ public class SysMenuController extends BaseController {
     private com.hk.system.convert.SysMenuConvert menuConvert;
 
     /**
-     * 获取菜单列表
+     * 获取指定系统下的菜单列表。
+     *
+     * @param menu 菜单查询条件
+     * @param systemId 系统标识
+     * @return 菜单列表
      */
     @GetMapping("/list")
-    public AjaxResult list(SysMenu menu) {
+    public AjaxResult list(SysMenu menu,
+                           @RequestParam(value = "systemId", required = false) Long systemId) {
+        menu.getParams().put("systemId", systemId);
         Long userId = SecurityUtils.getUserId();
         List<SysMenu> menus = menuService.selectMenuList(menu, userId);
         return success(menuConvert.toVoList(menus));
@@ -50,10 +56,16 @@ public class SysMenuController extends BaseController {
     }
 
     /**
-     * 获取菜单下拉树列表
+     * 获取指定系统下的菜单下拉树列表。
+     *
+     * @param menu 菜单查询条件
+     * @param systemId 系统标识
+     * @return 菜单下拉树
      */
     @GetMapping("/treeselect")
-    public AjaxResult treeselect(SysMenu menu) {
+    public AjaxResult treeselect(SysMenu menu,
+                                 @RequestParam(value = "systemId", required = false) Long systemId) {
+        menu.getParams().put("systemId", systemId);
         Long userId = SecurityUtils.getUserId();
         List<SysMenu> menus = menuService.selectMenuList(menu, userId);
         return success(menuService.buildMenuTreeSelect(menus));

@@ -1,4 +1,4 @@
-import {runtimeEnv} from '@hk/config'
+import {runtimeEnv} from '@hk/config/runtime'
 import {clearAuthSession, getAccessToken, getPermissionContext} from './storage'
 import {showError} from './prompt'
 import {createCurrentLoginRedirect} from './auth-guards'
@@ -10,6 +10,25 @@ export interface RequestOptions extends RequestInit {
 }
 
 let redirectingToLogin = false
+const REQUEST_WARN_MS = 300
+
+function isPerformanceLoggingEnabled() {
+    return typeof window !== 'undefined'
+        && localStorage.getItem('hk-render-performance') !== 'false'
+}
+
+function logRequestDuration(options: RequestOptions, startedAt: number, failed = false) {
+    if (!isPerformanceLoggingEnabled()) return
+    const duration = performance.now() - startedAt
+    const method = String(options.method || 'GET').toUpperCase()
+    const path = options.path.split('?')[0]
+    const message = `[HK性能][接口] ${method} ${path}: ${duration.toFixed(2)}ms${failed ? '（失败）' : ''}`
+    if (duration >= REQUEST_WARN_MS || failed) {
+        console.warn(message)
+    } else {
+        console.info(message)
+    }
+}
 
 function getPayloadCode(payload: unknown) {
     if (typeof payload !== 'object' || !payload || !('code' in payload)) {
@@ -49,6 +68,7 @@ async function parseResponse(response: Response) {
 }
 
 export async function request<T>(options: RequestOptions): Promise<T> {
+    const requestStartedAt = performance.now()
     const headers = new Headers(options.headers || {})
     const token = getAccessToken()
 
@@ -78,6 +98,7 @@ export async function request<T>(options: RequestOptions): Promise<T> {
             headers
         })
     } catch (error) {
+        logRequestDuration(options, requestStartedAt, true)
         if (error instanceof DOMException && error.name === 'AbortError') {
             throw error
         }
@@ -89,6 +110,7 @@ export async function request<T>(options: RequestOptions): Promise<T> {
     }
 
     const payload = await parseResponse(response)
+    logRequestDuration(options, requestStartedAt, !response.ok)
     const payloadCode = getPayloadCode(payload)
 
     if (response.status === 401 || payloadCode === 401) {

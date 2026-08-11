@@ -1,7 +1,6 @@
 <script lang="ts" setup>
 defineProps<{
   title: string
-  subtitle: string
 }>()
 </script>
 
@@ -10,9 +9,7 @@ defineProps<{
     <div class="auth-page__glow auth-page__glow--left"></div>
     <div class="auth-page__glow auth-page__glow--right"></div>
     <section class="auth-card">
-      <p class="auth-card__eyebrow">HK Auth</p>
       <h1 class="auth-card__title">{{ title }}</h1>
-      <p class="auth-card__subtitle">{{ subtitle }}</p>
       <slot/>
     </section>
   </div>

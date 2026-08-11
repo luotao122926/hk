@@ -1,6 +1,7 @@
 package com.hk.system.domain;
 
 import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -17,11 +18,16 @@ import org.apache.commons.lang3.builder.ToStringStyle;
  * 通知公告表 sys_notice
  *
  * @author hk
+ * @date 2026-08-11 09:38:48
  */
 @Getter
 @Setter
 @TableName("sys_notice")
 public class SysNotice extends BaseEntity {
+
+    /**
+     * 序列化版本号。
+     */
     private static final long serialVersionUID = 1L;
 
     /**
@@ -56,6 +62,7 @@ public class SysNotice extends BaseEntity {
     /**
      * 是否已读
      */
+    @TableField(exist = false)
     @JsonProperty("isRead")
     private boolean isRead;
 

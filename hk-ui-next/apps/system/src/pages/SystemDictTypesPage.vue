@@ -3,8 +3,8 @@ import SystemSelectField from '../components/SystemSelectField.vue'
 
 import {onMounted} from 'vue'
 import {RouterLink} from 'vue-router'
-import {AppShell} from '@hk/ui'
-import {getService, runtimeEnv} from '@hk/config'
+import {AppShell} from '@hk/ui/shell'
+import {getService, runtimeEnv} from '@hk/config/runtime'
 import {type DictTypeRow, exportCsv, showNotice} from '@hk/core'
 import SystemDateRangeField from '../components/SystemDateRangeField.vue'
 import SystemMoreActions from '../components/SystemMoreActions.vue'
@@ -124,8 +124,6 @@ onMounted(fetchDictTypes)
             <p class="hk-eyebrow">类型总数</p>
             <h2 class="hk-card-title">{{ total }}</h2>
           </div>
-          <p class="hk-card-desc">字典类型和字典数据拆成两层页面，兼容旧系统维护习惯，同时更适合拆分到新的 system
-            子应用里持续演进。</p>
         </div>
 
         <p v-if="errorMessage" class="dict-error">{{ errorMessage }}</p>

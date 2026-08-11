@@ -100,7 +100,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <AuthFrame subtitle="迁移后的 auth 子应用已经接入真实接口，后续可以独立承接登录、注册和锁屏流程。" title="登录认证中心">
+  <AuthFrame title="登录">
     <form class="auth-form" @submit.prevent="handleSubmit">
       <label class="auth-field">
         <span>账号</span>
@@ -136,9 +136,7 @@ onMounted(async () => {
     </form>
 
     <div class="auth-links">
-      <RouterLink to="/register">创建新账号</RouterLink>
-      <span>·</span>
-      <span>{{ runtimeEnv.appEnv }}</span>
+      <RouterLink to="/register">注册</RouterLink>
     </div>
   </AuthFrame>
 </template>

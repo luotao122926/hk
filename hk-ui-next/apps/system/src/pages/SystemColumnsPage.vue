@@ -2,8 +2,8 @@
 import SystemSelectField from '../components/SystemSelectField.vue'
 
 import {onMounted, reactive} from 'vue'
-import {AppShell} from '@hk/ui'
-import {getService, runtimeEnv} from '@hk/config'
+import {AppShell} from '@hk/ui/shell'
+import {getService, runtimeEnv} from '@hk/config/runtime'
 import {showNotice} from '@hk/core'
 import SystemColumnFormDialog from '../components/SystemColumnFormDialog.vue'
 import SystemMoreActions from '../components/SystemMoreActions.vue'

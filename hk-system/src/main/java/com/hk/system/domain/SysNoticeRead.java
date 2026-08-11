@@ -1,5 +1,8 @@
 package com.hk.system.domain;
 
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Getter;
 import lombok.Setter;
 import org.apache.commons.lang3.builder.ToStringBuilder;
@@ -11,13 +14,16 @@ import java.util.Date;
  * 公告已读记录表 sys_notice_read
  *
  * @author hk
+ * @date 2026-08-06 17:09:17
  */
 @Getter
 @Setter
+@TableName("sys_notice_read")
 public class SysNoticeRead {
     /**
      * 主键
      */
+    @TableId(value = "read_id", type = IdType.AUTO)
     private Long readId;
 
     /**

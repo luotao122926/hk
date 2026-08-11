@@ -2,8 +2,8 @@
 import SystemSelectField from '../components/SystemSelectField.vue'
 
 import {onMounted, reactive} from 'vue'
-import {AppShell} from '@hk/ui'
-import {getService, runtimeEnv} from '@hk/config'
+import {AppShell} from '@hk/ui/shell'
+import {getService, runtimeEnv} from '@hk/config/runtime'
 import {showNotice} from '@hk/core'
 import SystemBtnFormDialog from '../components/SystemBtnFormDialog.vue'
 import SystemMoreActions from '../components/SystemMoreActions.vue'
@@ -52,27 +52,33 @@ onMounted(async () => {
           </label>
           <label class="catalog-field">
             <span>按钮名称</span>
-            <input v-model="state.query.btnName" @keyup.enter="search"/>
+            <input v-model="state.query.btnName" placeholder="请输入按钮名称" type="text" @keyup.enter="search"/>
           </label>
           <label class="catalog-field">
             <span>状态</span>
             <SystemSelectField v-model="state.query.status" :options="[{value:'',label:'全部'},{value:'0',label:'启用'},{value:'1',label:'停用'}]" placeholder="请选择" />
           </label>
           <div class="catalog-actions">
-            <button @click="search">查询</button>
-            <button class="create" @click="state.openCreateForm">新增按钮</button>
+            <button :disabled="state.loading" class="catalog-btn" @click="search">{{ state.loading ? '查询中...' : '查询' }}</button>
+            <button class="catalog-btn catalog-btn--create" @click="state.openCreateForm">新增按钮</button>
             <SystemMoreActions>
-              <button class="plain" @click="reset">重置</button>
+              <button class="catalog-btn catalog-btn--plain" @click="reset">重置</button>
             </SystemMoreActions>
           </div>
         </div>
       </section>
 
       <section class="hk-panel">
-        <h2 class="hk-card-title">{{ state.total }}</h2>
-        <p v-if="state.errorMessage" class="error">{{ state.errorMessage }}</p>
+        <div class="catalog-summary">
+          <div>
+            <p class="hk-eyebrow">按钮总数</p>
+            <h2 class="hk-card-title">{{ state.total }}</h2>
+          </div>
+        </div>
+
+        <p v-if="state.errorMessage" class="catalog-error">{{ state.errorMessage }}</p>
         <div v-if="state.hasRows" class="catalog-table-wrap">
-          <table>
+          <table class="catalog-table">
             <thead>
             <tr>
               <th>按钮名称</th>
@@ -91,19 +97,23 @@ onMounted(async () => {
                 }}
               </td>
               <td>{{ row.orderNum ?? 0 }}</td>
-              <td>{{ row.status === '0' ? '启用' : '停用' }}</td>
+              <td>
+                <span :class="row.status === '0' ? 'is-active' : 'is-inactive'" class="catalog-status">
+                  {{ row.status === '0' ? '启用' : '停用' }}
+                </span>
+              </td>
               <td>{{ row.createTime || '-' }}</td>
               <td>
                 <div class="catalog-row-actions">
-                  <button @click="state.openEditForm(row.btnId || '')">编辑</button>
-                  <button class="danger" @click="remove(row.btnId || '', row.btnName)">删除</button>
+                  <button class="catalog-link" @click="state.openEditForm(row.btnId || '')">编辑</button>
+                  <button class="catalog-link catalog-link--danger" @click="remove(row.btnId || '', row.btnName)">删除</button>
                 </div>
               </td>
             </tr>
             </tbody>
           </table>
         </div>
-        <div v-else-if="!state.loading" class="empty">暂无按钮数据</div>
+        <div v-else-if="!state.loading" class="catalog-empty">暂无按钮数据</div>
         <SystemPagination v-model:page-num="state.query.pageNum" v-model:page-size="state.query.pageSize"
                           :total="state.total" @change="state.fetchBtns"/>
       </section>
@@ -123,98 +133,149 @@ onMounted(async () => {
 <style scoped>
 .catalog-page {
   display: grid;
-  gap: 20px
+  gap: 20px;
 }
 
 .catalog-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 12px
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px;
 }
 
 .catalog-field {
   display: grid;
-  gap: 7px;
-  flex: 0 1 180px
+  gap: 8px;
 }
 
 .catalog-field span {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
-  color: #334155
+  color: #334155;
 }
 
 .catalog-field input, .catalog-field select {
   width: 100%;
-  border: 1px solid rgba(148, 163, 184, .35);
-  background: #fff
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  border-radius: 14px;
+  padding: 12px 14px;
+  font-size: 14px;
+  background: white;
 }
 
 .catalog-actions {
   display: flex;
-  flex: 1;
-  justify-content: flex-end;
-  gap: 8px;
-  margin-left: auto
+  align-items: end;
+  gap: 12px;
+  flex-wrap: wrap;
 }
 
-.catalog-actions button {
-  border: 0;
+.catalog-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border: none;
+  border-radius: 14px;
   background: #16a34a;
   color: white;
-  cursor: pointer
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
 }
 
-.catalog-actions .create {
-  background: #2563eb
-}
-
-.catalog-actions .plain {
+.catalog-btn--plain {
   background: #e2e8f0;
-  color: #0f172a
+  color: #0f172a;
+}
+
+.catalog-btn--create {
+  background: #2563eb;
+}
+
+.catalog-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.catalog-summary {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.catalog-error {
+  margin: 0 0 16px;
+  border-radius: 14px;
+  background: #fef2f2;
+  color: #b91c1c;
+  padding: 12px 14px;
 }
 
 .catalog-table-wrap {
-  overflow: visible
+  overflow: visible;
 }
 
-table {
+.catalog-table {
   width: 100%;
-  border-collapse: collapse
+  border-collapse: collapse;
 }
 
-th, td {
-  padding: 12px 10px;
-  border-bottom: 1px solid rgba(148, 163, 184, .2);
+.catalog-table th, .catalog-table td {
+  padding: 14px 12px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
   text-align: left;
-  font-size: 13px
+  font-size: 14px;
+}
+
+.catalog-table th {
+  color: #475569;
+  font-weight: 700;
+}
+
+.catalog-status {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.catalog-status.is-active {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.catalog-status.is-inactive {
+  background: #fee2e2;
+  color: #991b1b;
 }
 
 .catalog-row-actions {
   display: flex;
   gap: 8px;
-  flex-wrap: nowrap
+  flex-wrap: nowrap;
 }
 
-.catalog-row-actions button {
-  border: 0;
+.catalog-link {
+  border: none;
   background: transparent;
   color: #0f766e;
-  cursor: pointer
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0;
 }
 
-.catalog-row-actions .danger {
-  color: #dc2626
+.catalog-link--danger {
+  color: #dc2626;
 }
 
-.error {
-  color: #b91c1c
-}
-
-.empty {
-  padding: 30px;
+.catalog-empty {
+  padding: 32px 0 12px;
+  color: #64748b;
   text-align: center;
-  color: #64748b
 }
 </style>

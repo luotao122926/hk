@@ -2,8 +2,8 @@
 import SystemSelectField from '../components/SystemSelectField.vue'
 
 import {onMounted} from 'vue'
-import {AppShell} from '@hk/ui'
-import {getService, runtimeEnv} from '@hk/config'
+import {AppShell} from '@hk/ui/shell'
+import {getService, runtimeEnv} from '@hk/config/runtime'
 import {exportCsv, type NoticeRow, showNotice} from '@hk/core'
 import NoticeReadUsersDialog from '../components/NoticeReadUsersDialog.vue'
 import SystemMoreActions from '../components/SystemMoreActions.vue'
@@ -149,7 +149,6 @@ onMounted(fetchNotices)
             <p class="hk-eyebrow">公告总数</p>
             <h2 class="hk-card-title">{{ total }}</h2>
           </div>
-          <p class="hk-card-desc">这条链路现在已经覆盖公告主流程和已读用户查看，后续可以继续补首页提醒等扩展交互。</p>
         </div>
 
         <p v-if="errorMessage" class="notice-error">{{ errorMessage }}</p>

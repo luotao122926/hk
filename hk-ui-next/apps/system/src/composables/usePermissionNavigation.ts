@@ -7,7 +7,7 @@ import {
     type PermissionPage,
     type PermissionResource,
     type PermissionSystem
-} from '@hk/core'
+} from '@hk/core/permission'
 
 export interface PermissionNavigationItem {
     system: PermissionSystem
@@ -80,7 +80,7 @@ export function permissionPageLocation(item: PermissionNavigationItem) {
 export function usePermissionNavigation() {
     const route = useRoute()
     const router = useRouter()
-    const resource = shallowRef<PermissionResource | null>(getCachedPermissionResource())
+    const resource = shallowRef<PermissionResource | null>(getCachedPermissionResource({allowExpired: true}))
     const cachedManagementSystem = resource.value?.systems?.find((item) => item.systemType === '0')
     const selectedSystemId = shallowRef(String(route.query.systemId || cachedManagementSystem?.systemId || ''))
 

@@ -4,9 +4,138 @@
     <meta charset="UTF-8"/>
     <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
     <title>HK System</title>
+    <style>
+        html, body, #app {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+        }
+
+        .system-boot {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            overflow: hidden;
+            background: #eef4f7;
+            color: #16324a;
+            font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+        }
+
+        .system-boot__sidebar {
+            width: 278px;
+            flex: 0 0 278px;
+            padding: 24px 20px;
+            box-sizing: border-box;
+            background: #0b1726;
+        }
+
+        .system-boot__brand,
+        .system-boot__menu,
+        .system-boot__title,
+        .system-boot__toolbar,
+        .system-boot__table {
+            background: #dce7ee;
+            animation: system-boot-pulse 1.2s ease-in-out infinite alternate;
+        }
+
+        .system-boot__brand {
+            width: 72%;
+            height: 24px;
+            margin-bottom: 34px;
+            background: #334155;
+        }
+
+        .system-boot__menu {
+            width: 100%;
+            height: 38px;
+            margin-bottom: 12px;
+            background: #1e293b;
+        }
+
+        .system-boot__main {
+            min-width: 0;
+            flex: 1;
+            padding: 26px 30px;
+            box-sizing: border-box;
+        }
+
+        .system-boot__title {
+            width: 180px;
+            height: 28px;
+            margin-bottom: 28px;
+        }
+
+        .system-boot__toolbar {
+            width: 100%;
+            height: 86px;
+            margin-bottom: 20px;
+        }
+
+        .system-boot__table {
+            width: 100%;
+            height: calc(100% - 162px);
+            min-height: 240px;
+        }
+
+        .system-boot__status {
+            position: fixed;
+            right: 24px;
+            bottom: 18px;
+            color: #64748b;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        @keyframes system-boot-pulse {
+            from { opacity: .55; }
+            to { opacity: 1; }
+        }
+
+        @media (max-width: 760px) {
+            .system-boot__sidebar {
+                width: 76px;
+                flex-basis: 76px;
+                padding-inline: 12px;
+            }
+
+            .system-boot__brand {
+                width: 100%;
+            }
+
+            .system-boot__main {
+                padding: 20px 16px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .system-boot__brand,
+            .system-boot__menu,
+            .system-boot__title,
+            .system-boot__toolbar,
+            .system-boot__table {
+                animation: none;
+            }
+        }
+    </style>
 </head>
 <body>
-<div id="app"></div>
+<div id="app">
+    <div aria-label="系统页面加载中" class="system-boot" role="status">
+        <aside aria-hidden="true" class="system-boot__sidebar">
+            <div class="system-boot__brand"></div>
+            <div class="system-boot__menu"></div>
+            <div class="system-boot__menu"></div>
+            <div class="system-boot__menu"></div>
+            <div class="system-boot__menu"></div>
+        </aside>
+        <main aria-hidden="true" class="system-boot__main">
+            <div class="system-boot__title"></div>
+            <div class="system-boot__toolbar"></div>
+            <div class="system-boot__table"></div>
+        </main>
+        <span class="system-boot__status">系统加载中...</span>
+    </div>
+</div>
 <script src="/src/main.ts" type="module"></script>
 </body>
 </html>

@@ -3,9 +3,9 @@ import SystemSelectField from '../components/SystemSelectField.vue'
 
 import {onMounted, watch} from 'vue'
 import {RouterLink, useRoute, useRouter} from 'vue-router'
-import {AppShell} from '@hk/ui'
+import {AppShell} from '@hk/ui/shell'
 import {showError} from '@hk/core'
-import {getService, runtimeEnv} from '@hk/config'
+import {getService, runtimeEnv} from '@hk/config/runtime'
 import {useSystemProfile} from '../composables/useSystemProfile'
 
 const route = useRoute()

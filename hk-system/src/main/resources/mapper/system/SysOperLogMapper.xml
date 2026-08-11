@@ -14,6 +14,7 @@
         <result property="deptName" column="dept_name"/>
         <result property="operUrl" column="oper_url"/>
         <result property="operIp" column="oper_ip"/>
+        <result property="operLocation" column="oper_location"/>
         <result property="operParam" column="oper_param"/>
         <result property="jsonResult" column="json_result"/>
         <result property="status" column="status"/>
@@ -33,6 +34,7 @@
                dept_name,
                oper_url,
                oper_ip,
+               oper_location,
                oper_param,
                json_result,
                status,
