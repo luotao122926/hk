@@ -75,6 +75,14 @@ public interface SysRoleColumnMapper extends BaseMapper<SysRoleColumn> {
     int deleteByPageIds(@Param("pageIds") Long[] pageIds);
 
     /**
+     * 删除指定列的全部角色列权限。
+     *
+     * @param columnIds 列标识数组
+     * @return 删除数量
+     */
+    int deleteByColumnIds(@Param("columnIds") Long[] columnIds);
+
+    /**
      * 批量新增角色列权限。
      *
      * @param list 角色列关系集合

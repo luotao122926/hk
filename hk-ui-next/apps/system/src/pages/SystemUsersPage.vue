@@ -1,10 +1,10 @@
 <script lang="ts" setup>
 import SystemSelectField from '../components/SystemSelectField.vue'
 
-import {onMounted} from 'vue'
-import {RouterLink} from 'vue-router'
+import {computed, onMounted, shallowRef} from 'vue'
+import {RouterLink, useRoute} from 'vue-router'
 import {AppShell} from '@hk/ui/shell'
-import {showError, showNotice, type UserFormPayload} from '@hk/core'
+import {formatDisplayTime, showError, showNotice, type UserFormPayload, type UserRow, usePagePermissions} from '@hk/core'
 import {getService, runtimeEnv} from '@hk/config/runtime'
 import SystemUserDetailDrawer from '../components/SystemUserDetailDrawer.vue'
 import SystemUserFormDialog from '../components/SystemUserFormDialog.vue'
@@ -15,6 +15,29 @@ import SystemPagination from '../components/SystemPagination.vue'
 import {useSystemUsers} from '../composables/useSystemUsers'
 
 const service = getService('system')
+const route = useRoute()
+const pagePermissions = usePagePermissions()
+const permissionsReady = shallowRef(false)
+
+type UserColumnKey = 'userId' | 'userName' | 'nickName' | 'deptName' | 'phonenumber' | 'status' | 'createTime'
+
+interface UserTableColumn {
+  key: UserColumnKey
+  label: string
+}
+
+const userTableColumns: UserTableColumn[] = [
+  {key: 'userId', label: '用户编号'},
+  {key: 'userName', label: '用户名'},
+  {key: 'nickName', label: '昵称'},
+  {key: 'deptName', label: '部门'},
+  {key: 'phonenumber', label: '手机号码'},
+  {key: 'status', label: '状态'},
+  {key: 'createTime', label: '创建时间'}
+]
+
+const visibleUserColumns = computed(() => pagePermissions.visibleColumns(userTableColumns))
+const permittedColumnCodes = computed(() => pagePermissions.columnCodes.value)
 const {
   loading,
   saving,
@@ -112,7 +135,28 @@ async function handleRoleSubmit(roleIds: Array<string | number>) {
   }
 }
 
-onMounted(fetchUsers)
+function getColumnValue(row: UserRow, column: UserColumnKey) {
+  if (column === 'deptName') return row.dept?.deptName || '-'
+  if (column === 'createTime') return formatDisplayTime(row.createTime)
+  const value = row[column]
+  return value === undefined || value === null || value === '' ? '-' : value
+}
+
+async function loadColumnPermissions() {
+  try {
+    await pagePermissions.load({
+      systemId: String(route.query.systemId || ''),
+      menuId: String(route.query.menuId || ''),
+      pageId: String(route.query.pageId || '')
+    })
+  } finally {
+    permissionsReady.value = true
+  }
+}
+
+onMounted(async () => {
+  await Promise.all([fetchUsers(), loadColumnPermissions()])
+})
 </script>
 
 <template>
@@ -138,13 +182,13 @@ onMounted(fetchUsers)
             <SystemSelectField v-model="query.status" :options="[{value:'',label:'全部'},{value:'0',label:'启用'},{value:'1',label:'停用'}]" placeholder="请选择" />
           </label>
           <div class="users-actions">
-            <button :disabled="loading" class="users-btn" @click="handleSearch">{{
+            <button :disabled="loading" class="users-btn" data-button-name="用户查询" @click="handleSearch">{{
                 loading ? '查询中...' : '查询'
               }}
             </button>
-            <button class="users-btn users-btn--create" @click="openCreateForm">新增用户</button>
+            <button class="users-btn users-btn--create" data-button-name="用户新增" @click="openCreateForm">新增用户</button>
             <SystemMoreActions>
-              <button class="users-btn users-btn--soft" @click="handleReset">重置</button>
+              <button class="users-btn users-btn--soft" data-button-name="用户查询" @click="handleReset">重置</button>
               <RouterLink class="users-btn users-btn--plain" to="/profile/info">个人中心</RouterLink>
             </SystemMoreActions>
           </div>
@@ -161,48 +205,37 @@ onMounted(fetchUsers)
 
         <p v-if="errorMessage" class="users-error">{{ errorMessage }}</p>
 
-        <div v-if="hasRows" class="users-table-wrap">
+        <div v-if="hasRows && permissionsReady" class="users-table-wrap">
           <table class="users-table">
             <thead>
             <tr>
-              <th>用户编号</th>
-              <th>用户名</th>
-              <th>昵称</th>
-              <th>部门</th>
-              <th>手机号码</th>
-              <th>状态</th>
-              <th>创建时间</th>
+              <th v-for="column in visibleUserColumns" :key="column.key">{{ column.label }}</th>
               <th class="system-table-operation-column">操作</th>
             </tr>
             </thead>
             <tbody>
             <tr v-for="row in rows" :key="row.userId">
-              <td>{{ row.userId }}</td>
-              <td>
-                <button class="users-link users-link--primary" @click="openDetail(row.userId)">{{
-                    row.userName
-                  }}
+              <td v-for="column in visibleUserColumns" :key="column.key">
+                <button v-if="column.key === 'userName'" class="users-link users-link--primary" data-button-name="用户查询"
+                        @click="openDetail(row.userId)">
+                  {{ row.userName }}
                 </button>
+                <span v-else-if="column.key === 'status'"
+                      :class="row.status === '0' ? 'is-active' : 'is-inactive'" class="users-status">
+                  {{ row.status === '0' ? '启用' : '停用' }}
+                </span>
+                <template v-else>{{ getColumnValue(row, column.key) }}</template>
               </td>
-              <td>{{ row.nickName || '-' }}</td>
-              <td>{{ row.dept?.deptName || '-' }}</td>
-              <td>{{ row.phonenumber || '-' }}</td>
-              <td>
-                  <span :class="row.status === '0' ? 'is-active' : 'is-inactive'" class="users-status">
-                    {{ row.status === '0' ? '启用' : '停用' }}
-                  </span>
-              </td>
-              <td>{{ row.createTime || '-' }}</td>
               <td>
                 <div class="users-row-actions">
-                  <button class="users-link" @click="handleToggleStatus(row.userId)">
+                  <button class="users-link" data-button-name="用户修改" @click="handleToggleStatus(row.userId)">
                     {{ row.status === '0' ? '停用' : '启用' }}
                   </button>
-                  <button class="users-link" @click="openEditForm(row.userId)">编辑</button>
-                  <button class="users-link users-link--danger" @click="handleDelete(row.userId)">删除</button>
+                  <button class="users-link" data-button-name="用户修改" @click="openEditForm(row.userId)">编辑</button>
+                  <button class="users-link users-link--danger" data-button-name="用户删除" @click="handleDelete(row.userId)">删除</button>
                   <SystemMoreActions>
-                    <button class="users-link" @click="openPasswordDialog(row)">重置密码</button>
-                    <button class="users-link" @click="openRoleDialog(row.userId)">分配角色</button>
+                    <button class="users-link" data-button-name="重置密码" @click="openPasswordDialog(row)">重置密码</button>
+                    <button class="users-link" data-button-name="用户修改" @click="openRoleDialog(row.userId)">分配角色</button>
                   </SystemMoreActions>
                 </div>
               </td>
@@ -211,7 +244,7 @@ onMounted(fetchUsers)
           </table>
         </div>
 
-        <div v-else-if="!loading" class="users-empty">暂无用户数据</div>
+        <div v-else-if="!loading && permissionsReady" class="users-empty">暂无用户数据</div>
         <SystemPagination
             v-model:page-num="query.pageNum"
             v-model:page-size="query.pageSize"
@@ -222,6 +255,7 @@ onMounted(fetchUsers)
     </div>
 
     <SystemUserFormDialog
+        :column-codes="permittedColumnCodes"
         :dept-options="deptOptions"
         :loading="saving"
         :model-value="formModel"
@@ -229,14 +263,17 @@ onMounted(fetchUsers)
         :post-options="postOptions"
         :role-options="roleOptions"
         :title="formTitle"
+        :unrestricted="pagePermissions.unrestricted.value"
         @close="closeForm"
         @submit="handleFormSubmit"
     />
 
     <SystemUserDetailDrawer
+        :column-codes="permittedColumnCodes"
         :open="detailOpen"
         :post-options="detailPostOptions"
         :role-options="detailRoleOptions"
+        :unrestricted="pagePermissions.unrestricted.value"
         :user="detailModel"
         @close="closeDetail"
     />

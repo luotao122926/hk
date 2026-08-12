@@ -1,10 +1,11 @@
 <script lang="ts" setup>
 import SystemSelectField from '../components/SystemSelectField.vue'
 
-import {onMounted} from 'vue'
+import {computed, onMounted} from 'vue'
+import {useRoute} from 'vue-router'
 import {AppShell} from '@hk/ui/shell'
 import {getService, runtimeEnv} from '@hk/config/runtime'
-import {exportCsv, type OperlogRow, showNotice} from '@hk/core'
+import {exportCsv, formatDisplayTime, type OperlogRow, showNotice, usePagePermissions} from '@hk/core'
 import SystemOperlogDetailDialog from '../components/SystemOperlogDetailDialog.vue'
 import SystemDateRangeField from '../components/SystemDateRangeField.vue'
 import SystemMoreActions from '../components/SystemMoreActions.vue'
@@ -12,6 +13,9 @@ import SystemPagination from '../components/SystemPagination.vue'
 import {useSystemOperlogs} from '../composables/useSystemOperlogs'
 
 const service = getService('system')
+const route = useRoute()
+const pagePermissions = usePagePermissions()
+const permittedColumnCodes = computed(() => pagePermissions.columnCodes.value)
 const {
   loading,
   cleaning,
@@ -106,12 +110,20 @@ function handleExport() {
     {label: '操作地址', value: 'operIp'},
     {label: '归属地', value: 'operLocation'},
     {label: '状态', value: (row) => (String(row.status ?? '1') === '0' ? '正常' : '异常')},
-    {label: '操作时间', value: 'operTime'},
+    {label: '操作时间', value: (row) => formatDisplayTime(row.operTime)},
     {label: '耗时(ms)', value: 'costTime'}
   ], rows.value)
 }
 
-onMounted(fetchOperlogs)
+function loadColumnPermissions() {
+  return pagePermissions.load({
+    systemId: String(route.query.systemId || ''),
+    menuId: String(route.query.menuId || ''),
+    pageId: String(route.query.pageId || '')
+  })
+}
+
+onMounted(() => Promise.all([fetchOperlogs(), loadColumnPermissions()]))
 </script>
 
 <template>
@@ -150,16 +162,16 @@ onMounted(fetchOperlogs)
               type="datetime-local"
           />
           <div class="log-actions">
-            <button :disabled="loading" class="log-btn" @click="handleSearch">{{
+            <button :disabled="loading" class="log-btn" data-button-name="操作查询" @click="handleSearch">{{
                 loading ? '查询中...' : '查询'
               }}
             </button>
-            <button :disabled="deleting || !selectedIds.length" class="log-btn log-btn--danger" @click="handleDelete()">
+            <button :disabled="deleting || !selectedIds.length" class="log-btn log-btn--danger" data-button-name="操作删除" @click="handleDelete()">
               {{ deleting ? '删除中...' : '删除选中' }}
             </button>
             <SystemMoreActions>
-              <button class="log-btn log-btn--plain" @click="handleReset">重置</button>
-              <button :disabled="!rows.length" class="log-btn log-btn--warning" @click="handleExport">导出</button>
+              <button class="log-btn log-btn--plain" data-button-name="操作查询" @click="handleReset">重置</button>
+              <button :disabled="!rows.length" class="log-btn log-btn--warning" data-button-name="日志导出" @click="handleExport">导出</button>
               <button :disabled="cleaning" class="log-btn log-btn--danger" @click="handleClean">
                 {{ cleaning ? '清空中...' : '清空日志' }}
               </button>
@@ -207,12 +219,12 @@ onMounted(fetchOperlogs)
                     {{ String(row.status ?? '1') === '0' ? '正常' : '异常' }}
                   </span>
               </td>
-              <td>{{ row.operTime || '-' }}</td>
+              <td>{{ formatDisplayTime(row.operTime) }}</td>
               <td>{{ row.costTime ?? 0 }} ms</td>
               <td>
                 <div class="log-row-actions">
-                  <button class="log-link" @click="openDetail(row)">详情</button>
-                  <button class="log-link log-link--danger" @click="handleDelete(row.operId || '')">删除</button>
+                  <button class="log-link" data-button-name="操作查询" @click="openDetail(row)">详情</button>
+                  <button class="log-link log-link--danger" data-button-name="操作删除" @click="handleDelete(row.operId || '')">删除</button>
                 </div>
               </td>
             </tr>
@@ -228,7 +240,13 @@ onMounted(fetchOperlogs)
         />
       </section>
     </div>
-    <SystemOperlogDetailDialog :model-value="detailModel" :open="detailOpen" @close="closeDetail"/>
+    <SystemOperlogDetailDialog
+        :column-codes="permittedColumnCodes"
+        :model-value="detailModel"
+        :open="detailOpen"
+        :unrestricted="pagePermissions.unrestricted.value"
+        @close="closeDetail"
+    />
   </AppShell>
 </template>
 

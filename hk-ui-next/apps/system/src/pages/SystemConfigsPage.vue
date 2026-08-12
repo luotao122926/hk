@@ -3,7 +3,7 @@ import SystemSelectField from '../components/SystemSelectField.vue'
 
 import {onMounted} from 'vue'
 import {AppShell} from '@hk/ui/shell'
-import {type ConfigRow, exportCsv, showNotice} from '@hk/core'
+import {type ConfigRow, exportCsv, formatDisplayTime, showNotice} from '@hk/core'
 import {getService, runtimeEnv} from '@hk/config/runtime'
 import SystemDateRangeField from '../components/SystemDateRangeField.vue'
 import SystemMoreActions from '../components/SystemMoreActions.vue'
@@ -71,7 +71,7 @@ function handleExport() {
     {label: '参数键值', value: 'configValue'},
     {label: '系统内置', value: (row) => (row.configType === 'Y' ? '是' : '否')},
     {label: '备注', value: 'remark'},
-    {label: '创建时间', value: 'createTime'}
+    {label: '创建时间', value: (row) => formatDisplayTime(row.createTime)}
   ], rows.value)
 }
 
@@ -102,14 +102,14 @@ onMounted(fetchConfigs)
           </label>
           <SystemDateRangeField v-model:end="query.endTime" v-model:start="query.beginTime"/>
           <div class="config-actions">
-            <button :disabled="loading" class="config-btn" @click="handleSearch">{{
+            <button :disabled="loading" class="config-btn" data-button-name="参数查询" @click="handleSearch">{{
                 loading ? '查询中...' : '查询'
               }}
             </button>
-            <button class="config-btn config-btn--create" @click="openCreateForm">新增参数</button>
+            <button class="config-btn config-btn--create" data-button-name="参数新增" @click="openCreateForm">新增参数</button>
             <SystemMoreActions>
-              <button class="config-btn config-btn--plain" @click="handleReset">重置</button>
-              <button :disabled="!rows.length" class="config-btn config-btn--warning" @click="handleExport">导出
+              <button class="config-btn config-btn--plain" data-button-name="参数查询" @click="handleReset">重置</button>
+              <button :disabled="!rows.length" class="config-btn config-btn--warning" data-button-name="参数导出" @click="handleExport">导出
               </button>
               <button :disabled="refreshing" class="config-btn config-btn--soft" @click="handleRefreshCache">
                 {{ refreshing ? '刷新中...' : '刷新缓存' }}
@@ -155,11 +155,11 @@ onMounted(fetchConfigs)
                   </span>
               </td>
               <td>{{ row.remark || '-' }}</td>
-              <td>{{ row.createTime || '-' }}</td>
+              <td>{{ formatDisplayTime(row.createTime) }}</td>
               <td>
                 <div class="config-row-actions">
-                  <button class="config-link" @click="openEditForm(row.configId || '')">编辑</button>
-                  <button class="config-link config-link--danger" @click="handleDelete(row.configId || '')">删除
+                  <button class="config-link" data-button-name="参数修改" @click="openEditForm(row.configId || '')">编辑</button>
+                  <button class="config-link config-link--danger" data-button-name="参数删除" @click="handleDelete(row.configId || '')">删除
                   </button>
                 </div>
               </td>

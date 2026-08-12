@@ -61,6 +61,8 @@ export interface PermissionResource {
 
 export interface PageDisplayPermission {
     buttonIds: Array<string | number>
+    buttons: PermissionBtn[]
+    columns: PermissionColumn[]
     columnCodes: string[]
 }
 
@@ -93,6 +95,8 @@ export function resolvePageDisplayPermission(
     const page = menu?.pages.find(item => String(item.pageId) === String(context.pageId))
     return {
         buttonIds: page?.btns.map(item => item.btnId) || [],
+        buttons: page?.btns || [],
+        columns: page?.columns || [],
         columnCodes: page?.columns.map(item => item.code) || [],
     }
 }

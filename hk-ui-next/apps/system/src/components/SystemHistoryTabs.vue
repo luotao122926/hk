@@ -56,10 +56,8 @@ function openActiveTabMenu(event: MouseEvent) {
   openContextMenu(event, activeTab)
 }
 
-async function navigateToDefaultPage() {
+async function navigateToBlankPage() {
   await router.push('/')
-  await nextTick()
-  if (!tabs.value.length) rememberRoute(route)
 }
 
 async function closeTab(tabId: string) {
@@ -80,7 +78,7 @@ async function closeTab(tabId: string) {
     if (replacementTab) {
       await router.push(replacementTab.fullPath)
     } else {
-      await navigateToDefaultPage()
+      await navigateToBlankPage()
     }
   } finally {
     emit('invalidate', [tabId])
@@ -111,7 +109,7 @@ async function runContextAction(action: ContextAction) {
   const invalidatedTabIds = tabs.value.map((tab) => tab.id)
   clearTabs()
   closeContextMenu()
-  await navigateToDefaultPage()
+  await navigateToBlankPage()
   if (invalidatedTabIds.length) emit('invalidate', invalidatedTabIds)
 }
 

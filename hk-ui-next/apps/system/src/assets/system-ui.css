@@ -5,6 +5,10 @@
     --system-control-padding-inline: 12px;
 }
 
+.system-column-access-hidden {
+    display: none !important;
+}
+
 .system-main button:not(.system-select__trigger),
 .system-main a[class*="-btn"] {
     box-sizing: border-box;

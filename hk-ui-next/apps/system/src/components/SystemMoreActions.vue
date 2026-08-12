@@ -1,5 +1,6 @@
 <script lang="ts" setup>
-import {nextTick, onMounted, onUnmounted, shallowRef, useTemplateRef} from 'vue'
+import {computed, nextTick, onMounted, onUnmounted, shallowRef, useTemplateRef, inject, type Ref} from 'vue'
+import {SYSTEM_BUTTON_ACCESS_KEY, isSystemButtonAllowed, type SystemButtonAccessState} from '../directives/systemButtonAccess'
 
 withDefaults(
     defineProps<{
@@ -18,6 +19,8 @@ const open = shallowRef(false)
 const menuStyle = shallowRef<Record<string, string>>({})
 const triggerRef = useTemplateRef<HTMLButtonElement>('trigger')
 const menuRef = useTemplateRef<HTMLElement>('menu')
+const access = inject<Ref<SystemButtonAccessState> | undefined>(SYSTEM_BUTTON_ACCESS_KEY, undefined)
+const hasVisibleItems = shallowRef(true)
 
 async function updatePosition() {
   if (!open.value || !triggerRef.value) return
@@ -38,9 +41,22 @@ async function updatePosition() {
   }
 }
 
+async function filterMenu() {
+  await nextTick()
+  if (!menuRef.value || !access?.value) return
+  const items = [...menuRef.value.querySelectorAll<HTMLElement>('button, a[href], [role="button"]')]
+  items.forEach(item => {
+    item.style.display = isSystemButtonAllowed(item, access.value) ? '' : 'none'
+  })
+  hasVisibleItems.value = items.some(item => item.style.display !== 'none')
+}
+
 async function toggleMenu() {
   open.value = !open.value
-  if (open.value) await updatePosition()
+  if (open.value) {
+    await filterMenu()
+    await updatePosition()
+  }
 }
 
 function closeMenu() {
@@ -82,7 +98,7 @@ onUnmounted(() => {
 
 <template>
   <span class="system-more-actions">
-    <button
+    <button v-if="hasVisibleItems"
         ref="trigger"
         :aria-expanded="open"
         :aria-label="label"
@@ -97,7 +113,7 @@ onUnmounted(() => {
 
     <Teleport to="body">
       <div
-          v-if="open"
+          v-if="open && hasVisibleItems"
           ref="menu"
           :aria-label="label"
           :style="menuStyle"

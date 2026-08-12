@@ -4,7 +4,7 @@ import SystemSelectField from '../components/SystemSelectField.vue'
 import {onMounted, watch} from 'vue'
 import {RouterLink, useRoute, useRouter} from 'vue-router'
 import {AppShell} from '@hk/ui/shell'
-import {showError} from '@hk/core'
+import {formatDisplayTime, showError} from '@hk/core'
 import {getService, runtimeEnv} from '@hk/config/runtime'
 import {useSystemProfile} from '../composables/useSystemProfile'
 
@@ -109,7 +109,7 @@ onMounted(fetchProfile)
             <template v-if="postGroup"> / {{ postGroup }}</template>
           </strong></li>
           <li><span>所属角色</span><strong>{{ roleGroup || '-' }}</strong></li>
-          <li><span>创建日期</span><strong>{{ profile?.createTime || '-' }}</strong></li>
+          <li><span>创建日期</span><strong>{{ formatDisplayTime(profile?.createTime, 'yyyy-MM-dd') }}</strong></li>
         </ul>
 
         <div class="profile-side-actions">

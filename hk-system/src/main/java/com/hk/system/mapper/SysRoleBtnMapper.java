@@ -75,6 +75,14 @@ public interface SysRoleBtnMapper extends BaseMapper<SysRoleBtn> {
     int deleteByPageIds(@Param("pageIds") Long[] pageIds);
 
     /**
+     * 删除指定按钮的全部角色权限。
+     *
+     * @param btnIds 按钮标识数组
+     * @return 删除数量
+     */
+    int deleteByBtnIds(@Param("btnIds") Long[] btnIds);
+
+    /**
      * 批量新增角色按钮权限。
      *
      * @param roleBtnList 角色按钮关系集合

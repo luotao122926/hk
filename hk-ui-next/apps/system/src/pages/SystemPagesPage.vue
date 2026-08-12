@@ -57,10 +57,10 @@ onMounted(async () => {
             <SystemSelectField v-model="state.query.status" :options="[{value:'',label:'全部'},{value:'0',label:'启用'},{value:'1',label:'停用'}]" placeholder="请选择" />
           </label>
           <div class="catalog-actions">
-            <button :disabled="state.loading" class="catalog-btn" @click="search">{{ state.loading ? '查询中...' : '查询' }}</button>
-            <button class="catalog-btn catalog-btn--create" @click="state.openCreateForm">新增页面</button>
+            <button :disabled="state.loading" class="catalog-btn" data-button-name="页面查询" @click="search">{{ state.loading ? '查询中...' : '查询' }}</button>
+            <button class="catalog-btn catalog-btn--create" data-button-name="页面新增" @click="state.openCreateForm">新增页面</button>
             <SystemMoreActions>
-              <button class="catalog-btn catalog-btn--plain" @click="reset">重置</button>
+              <button class="catalog-btn catalog-btn--plain" data-button-name="页面查询" @click="reset">重置</button>
             </SystemMoreActions>
           </div>
         </div>
@@ -100,8 +100,8 @@ onMounted(async () => {
               </td>
               <td>
                 <div class="catalog-row-actions">
-                  <button class="catalog-link" @click="state.openEditForm(row.pageId || '')">编辑</button>
-                  <button class="catalog-link catalog-link--danger" @click="remove(row.pageId || '', row.pageName)">删除</button>
+                  <button class="catalog-link" data-button-name="页面修改" @click="state.openEditForm(row.pageId || '')">编辑</button>
+                  <button class="catalog-link catalog-link--danger" data-button-name="页面删除" @click="remove(row.pageId || '', row.pageName)">删除</button>
                 </div>
               </td>
             </tr>

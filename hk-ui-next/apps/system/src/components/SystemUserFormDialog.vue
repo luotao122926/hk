@@ -9,6 +9,8 @@ const props = defineProps<{
   loading: boolean
   title: string
   modelValue: UserFormPayload
+  columnCodes: string[]
+  unrestricted: boolean
   deptOptions: DeptNode[]
   postOptions: PostOption[]
   roleOptions: RoleOption[]
@@ -74,6 +76,12 @@ const flattenedDeptOptions = computed(() => {
   return items
 })
 
+const allowedColumnCodes = computed(() => new Set(props.columnCodes.map(String)))
+
+function canShowField(...codes: string[]) {
+  return props.unrestricted || codes.some((code) => allowedColumnCodes.value.has(code))
+}
+
 function handleSubmit() {
   emit('submit', {
     ...form,
@@ -88,7 +96,7 @@ function handleSubmit() {
 
 <template>
   <div v-if="open" class="dialog-mask" @click.self="emit('close')">
-    <section class="dialog-panel">
+    <section class="dialog-panel" data-column-access-managed>
       <div class="dialog-header">
         <div>
           <p class="dialog-eyebrow">用户管理</p>
@@ -98,62 +106,62 @@ function handleSubmit() {
       </div>
 
       <div class="dialog-grid">
-        <label class="dialog-field">
+        <label v-if="canShowField('nickName')" class="dialog-field">
           <span>昵称</span>
           <input v-model="form.nickName" placeholder="请输入昵称" type="text"/>
         </label>
 
-        <label class="dialog-field">
+        <label v-if="canShowField('userName')" class="dialog-field">
           <span>用户名</span>
           <input v-model="form.userName" :disabled="Boolean(form.userId)" placeholder="请输入用户名" type="text"/>
         </label>
 
-        <label v-if="!form.userId" class="dialog-field">
+        <label v-if="!form.userId && canShowField('password')" class="dialog-field">
           <span>初始密码</span>
           <input v-model="form.password" placeholder="请输入初始密码" type="password"/>
         </label>
 
-        <label v-if="!form.userId" class="dialog-field">
+        <label v-if="!form.userId && canShowField('userType')" class="dialog-field">
           <span>用户类型</span>
           <SystemSelectField v-model="form.userType" :options="[{value:'00',label:'系统平台'},{value:'01',label:'业务平台'}]" placeholder="请选择" />
         </label>
 
-        <label class="dialog-field">
+        <label v-if="canShowField('phonenumber')" class="dialog-field">
           <span>手机号码</span>
           <input v-model="form.phonenumber" placeholder="请输入手机号码" type="text"/>
         </label>
 
-        <label class="dialog-field">
+        <label v-if="canShowField('email')" class="dialog-field">
           <span>邮箱</span>
           <input v-model="form.email" placeholder="请输入邮箱" type="text"/>
         </label>
 
-        <label class="dialog-field">
+        <label v-if="canShowField('deptId', 'deptName', 'dept')" class="dialog-field">
           <span>部门</span>
           <SystemSelectField v-model="form.deptId" :options="flattenedDeptOptions" option-value="id" option-label="label" placeholder="请选择" />
         </label>
 
-        <label class="dialog-field">
+        <label v-if="canShowField('sex')" class="dialog-field">
           <span>性别</span>
           <SystemSelectField v-model="form.sex" :options="[{value:'0',label:'男'},{value:'1',label:'女'},{value:'2',label:'未知'}]" placeholder="请选择" />
         </label>
 
-        <label class="dialog-field">
+        <label v-if="canShowField('status')" class="dialog-field">
           <span>状态</span>
           <SystemSelectField v-model="form.status" :options="[{value:'0',label:'启用'},{value:'1',label:'停用'}]" placeholder="请选择" />
         </label>
 
-        <label class="dialog-field dialog-field--full">
+        <label v-if="canShowField('postIds', 'postName', 'posts')" class="dialog-field dialog-field--full">
           <span>岗位</span>
           <SystemSelectField v-model="form.postIds" multiple :options="postOptions" option-value="postId" option-label="postName" placeholder="请选择" />
         </label>
 
-        <label class="dialog-field dialog-field--full">
+        <label v-if="canShowField('roleIds', 'roleName', 'roles')" class="dialog-field dialog-field--full">
           <span>角色</span>
           <SystemSelectField v-model="form.roleIds" multiple :options="roleOptions" option-value="roleId" option-label="roleName" placeholder="请选择" />
         </label>
 
-        <label class="dialog-field dialog-field--full">
+        <label v-if="canShowField('remark')" class="dialog-field dialog-field--full">
           <span>备注</span>
           <textarea v-model="form.remark" placeholder="请输入备注" rows="4"></textarea>
         </label>

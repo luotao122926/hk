@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type {NoticeReadUserRow} from '@hk/core'
+import {formatDisplayTime, type NoticeReadUserRow} from '@hk/core'
 
 defineProps<{
   open: boolean
@@ -67,7 +67,7 @@ const emit = defineEmits<{
             <td>{{ row.nickName || '-' }}</td>
             <td>{{ row.deptName || '-' }}</td>
             <td>{{ row.phonenumber || '-' }}</td>
-            <td>{{ row.readTime || '-' }}</td>
+            <td>{{ formatDisplayTime(row.readTime) }}</td>
           </tr>
           <tr v-if="!rows.length && !loading">
             <td class="empty" colspan="5">暂无已读用户</td>

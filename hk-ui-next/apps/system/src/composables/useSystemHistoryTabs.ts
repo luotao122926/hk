@@ -35,6 +35,11 @@ function persistTabs() {
   }
 }
 
+export function clearSystemHistoryTabs() {
+  historyTabs.value = []
+  persistTabs()
+}
+
 export function getSystemHistoryTabId(route: Pick<RouteLocationNormalizedLoaded, 'name' | 'path'>) {
   return route.name ? `route:${String(route.name)}` : `path:${route.path}`
 }
@@ -72,8 +77,7 @@ export function useSystemHistoryTabs() {
   }
 
   function clearTabs() {
-    historyTabs.value = []
-    persistTabs()
+    clearSystemHistoryTabs()
   }
 
   return {

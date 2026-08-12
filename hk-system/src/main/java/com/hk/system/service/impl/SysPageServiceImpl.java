@@ -6,7 +6,7 @@ import com.hk.system.domain.SysMenuPage;
 import com.hk.system.domain.SysPage;
 import com.hk.system.mapper.SysMenuPageMapper;
 import com.hk.system.mapper.SysPageBtnMapper;
-import com.hk.system.mapper.SysPageColumnMapper;
+import com.hk.system.mapper.SysColumnMapper;
 import com.hk.system.mapper.SysPageMapper;
 import com.hk.system.mapper.SysRoleBtnMapper;
 import com.hk.system.mapper.SysRoleColumnMapper;
@@ -40,7 +40,7 @@ public class SysPageServiceImpl extends ServiceImpl<SysPageMapper, SysPage> impl
     private SysPageBtnMapper pageBtnMapper;
 
     @Resource
-    private SysPageColumnMapper pageColumnMapper;
+    private SysColumnMapper columnMapper;
 
     @Resource
     private SysRolePageMapper rolePageMapper;
@@ -128,9 +128,9 @@ public class SysPageServiceImpl extends ServiceImpl<SysPageMapper, SysPage> impl
         roleColumnMapper.deleteByPageIds(pageIds);
         roleBtnMapper.deleteByPageIds(pageIds);
         rolePageMapper.deleteByPageIds(pageIds);
-        pageColumnMapper.deleteByPageIds(pageIds);
         pageBtnMapper.deleteByPageIds(pageIds);
         menuPageMapper.deleteByPageIds(pageIds);
+        columnMapper.deleteByPageIds(pageIds);
         return pageMapper.deletePageByIds(pageIds);
     }
 
@@ -179,7 +179,6 @@ public class SysPageServiceImpl extends ServiceImpl<SysPageMapper, SysPage> impl
             roleColumnMapper.deleteBySystemAndPage(systemId, pageId);
             roleBtnMapper.deleteBySystemAndPage(systemId, pageId);
             rolePageMapper.deleteBySystemAndPage(systemId, pageId);
-            pageColumnMapper.deleteBySystemAndPage(systemId, pageId);
             pageBtnMapper.deleteBySystemAndPage(systemId, pageId);
         }
         menuPageMapper.deleteBySystemAndPage(systemId, pageId);

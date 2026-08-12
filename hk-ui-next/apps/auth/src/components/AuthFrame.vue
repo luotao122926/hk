@@ -52,6 +52,9 @@ defineProps<{
 .auth-card {
   position: relative;
   z-index: 1;
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
   width: min(100%, 440px);
   padding: 32px;
   border-radius: 28px;
@@ -59,6 +62,11 @@ defineProps<{
   background: rgba(255, 255, 255, 0.88);
   box-shadow: 0 30px 80px rgba(15, 23, 42, 0.12);
   backdrop-filter: blur(14px);
+}
+
+.auth-card > * {
+  min-width: 0;
+  max-width: 100%;
 }
 
 .auth-card__eyebrow {

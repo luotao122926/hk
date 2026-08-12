@@ -99,11 +99,9 @@ from sys_role_btn_legacy rb
 
 insert
 ignore into sys_role_column(role_id, system_id, menu_id, page_id, column_id)
-select distinct rp.role_id, rp.system_id, rp.menu_id, rp.page_id, pc.column_id
+select distinct rp.role_id, rp.system_id, rp.menu_id, rp.page_id, c.column_id
 from sys_role_page rp
-         join sys_page_column pc on pc.system_id = rp.system_id
-    and pc.menu_id = rp.menu_id
-    and pc.page_id = rp.page_id;
+         join sys_column c on c.page_id = rp.page_id;
 
 -- The legacy model had no role-column relation. Existing page grants therefore
 -- receive every column currently bound to that page; administrators can narrow

@@ -76,12 +76,6 @@ public class SysRoleServiceImpl extends ServiceImpl<SysRoleMapper, SysRole> impl
     private SysMenuPageMapper menuPageMapper;
 
     @Resource
-    private SysPageBtnMapper pageBtnMapper;
-
-    @Resource
-    private SysPageColumnMapper pageColumnMapper;
-
-    @Resource
     private SysRoleConvert roleConvert;
 
     @Override
@@ -154,16 +148,18 @@ public class SysRoleServiceImpl extends ServiceImpl<SysRoleMapper, SysRole> impl
         List<SysColumn> columns = columnMapper.selectColumnAll();
         List<SysSystemMenu> systemMenus = systemMenuMapper.selectSystemMenuAll();
         List<SysMenuPage> menuPages = menuPageMapper.selectMenuPageList(new SysMenuPage());
-        List<SysPageBtn> pageButtons = pageBtnMapper.selectPageBtnList(new SysPageBtn());
-        List<SysPageColumn> pageColumns = pageColumnMapper.selectPageColumnList(new SysPageColumn());
 
         Map<Long, SysMenu> menuById = menus.stream()
                 .collect(Collectors.toMap(SysMenu::getMenuId, item -> item, (left, right) -> left, LinkedHashMap::new));
         Map<Long, List<Long>> menuIdsBySystem = systemMenus.stream().collect(Collectors.groupingBy(
                 SysSystemMenu::getSystemId, LinkedHashMap::new,
                 Collectors.mapping(SysSystemMenu::getMenuId, Collectors.toList())));
-        Map<Long, SysBtn> buttonById = buttons.stream().collect(Collectors.toMap(SysBtn::getBtnId, item -> item));
-        Map<Long, SysColumn> columnById = columns.stream().collect(Collectors.toMap(SysColumn::getColumnId, item -> item));
+        Map<Long, List<SysBtn>> buttonsByPage = buttons.stream()
+                .filter(item -> item.getPageId() != null && UserConstants.NORMAL.equals(item.getStatus()))
+                .collect(Collectors.groupingBy(SysBtn::getPageId, LinkedHashMap::new, Collectors.toList()));
+        Map<Long, List<SysColumn>> columnsByPage = columns.stream()
+                .filter(item -> item.getPageId() != null)
+                .collect(Collectors.groupingBy(SysColumn::getPageId, LinkedHashMap::new, Collectors.toList()));
 
         List<SysSystemResourceTreeNode> roots = new ArrayList<>();
         for (SysSystem system : systems) {
@@ -187,17 +183,7 @@ public class SysRoleServiceImpl extends ServiceImpl<SysRoleMapper, SysRole> impl
                         .filter(item -> Objects.equals(item.getSystemId(), system.getSystemId()) && Objects.equals(item.getMenuId(), menuId))
                         .map(item -> pages.stream().filter(page -> Objects.equals(page.getPageId(), item.getPageId())).findFirst().orElse(null))
                         .filter(Objects::nonNull).toList();
-                Map<Long, List<SysBtn>> scopedButtons = pageButtons.stream()
-                        .filter(item -> Objects.equals(item.getSystemId(), system.getSystemId()) && Objects.equals(item.getMenuId(), menuId))
-                        .filter(item -> buttonById.containsKey(item.getBtnId()))
-                        .collect(Collectors.groupingBy(SysPageBtn::getPageId, LinkedHashMap::new,
-                                Collectors.mapping(item -> buttonById.get(item.getBtnId()), Collectors.toList())));
-                Map<Long, List<SysColumn>> scopedColumns = pageColumns.stream()
-                        .filter(item -> Objects.equals(item.getSystemId(), system.getSystemId()) && Objects.equals(item.getMenuId(), menuId))
-                        .filter(item -> columnById.containsKey(item.getColumnId()))
-                        .collect(Collectors.groupingBy(SysPageColumn::getPageId, LinkedHashMap::new,
-                                Collectors.mapping(item -> columnById.get(item.getColumnId()), Collectors.toList())));
-                attachPages(menuNode, system.getSystemId(), menuId, scopedPages, scopedButtons, scopedColumns);
+                attachPages(menuNode, system.getSystemId(), menuId, scopedPages, buttonsByPage, columnsByPage);
                 SysSystemResourceTreeNode parent = menuNodes.get(menu.getParentId());
                 Objects.requireNonNullElse(parent, systemNode).getChildren().add(menuNode);
             }
@@ -211,15 +197,17 @@ public class SysRoleServiceImpl extends ServiceImpl<SysRoleMapper, SysRole> impl
                 .filter(item -> validMenuKeys.contains(scopeKey(item.getSystemId(), item.getMenuId())))
                 .map(item -> scopeKey(item.getSystemId(), item.getMenuId(), item.getPageId()))
                 .collect(Collectors.toSet());
-        Set<String> validButtonKeys = pageButtons.stream()
-                .filter(item -> validPageKeys.contains(
-                        scopeKey(item.getSystemId(), item.getMenuId(), item.getPageId())))
-                .map(item -> scopeKey(item.getSystemId(), item.getMenuId(), item.getPageId(), "btn", item.getBtnId()))
+        Set<String> validButtonKeys = menuPages.stream()
+                .filter(item -> validPageKeys.contains(scopeKey(item.getSystemId(), item.getMenuId(), item.getPageId())))
+                .flatMap(item -> buttonsByPage.getOrDefault(item.getPageId(), List.of()).stream()
+                        .map(button -> scopeKey(item.getSystemId(), item.getMenuId(), item.getPageId(),
+                                "btn", button.getBtnId())))
                 .collect(Collectors.toSet());
-        Set<String> validColumnKeys = pageColumns.stream()
-                .filter(item -> validPageKeys.contains(
-                        scopeKey(item.getSystemId(), item.getMenuId(), item.getPageId())))
-                .map(item -> scopeKey(item.getSystemId(), item.getMenuId(), item.getPageId(), "column", item.getColumnId()))
+        Set<String> validColumnKeys = menuPages.stream()
+                .filter(item -> validPageKeys.contains(scopeKey(item.getSystemId(), item.getMenuId(), item.getPageId())))
+                .flatMap(item -> columnsByPage.getOrDefault(item.getPageId(), List.of()).stream()
+                        .map(column -> scopeKey(item.getSystemId(), item.getMenuId(), item.getPageId(),
+                                "column", column.getColumnId())))
                 .collect(Collectors.toSet());
         Set<Long> validSystemIds = systems.stream().map(SysSystem::getSystemId).collect(Collectors.toSet());
 
@@ -453,12 +441,21 @@ public class SysRoleServiceImpl extends ServiceImpl<SysRoleMapper, SysRole> impl
     private void validateContextualResources(SysRoleDTO role) {
         Set<String> validMenus = systemMenuMapper.selectSystemMenuAll().stream()
                 .map(item -> item.getSystemId() + ":" + item.getMenuId()).collect(Collectors.toSet());
-        Set<String> validPages = menuPageMapper.selectMenuPageList(new SysMenuPage()).stream()
+        List<SysMenuPage> menuPages = menuPageMapper.selectMenuPageList(new SysMenuPage());
+        Set<String> validPages = menuPages.stream()
                 .map(item -> item.getSystemId() + ":" + item.getMenuId() + ":" + item.getPageId()).collect(Collectors.toSet());
-        Set<String> validButtons = pageBtnMapper.selectPageBtnList(new SysPageBtn()).stream()
-                .map(item -> item.getSystemId() + ":" + item.getMenuId() + ":" + item.getPageId() + ":" + item.getBtnId()).collect(Collectors.toSet());
-        Set<String> validColumns = pageColumnMapper.selectPageColumnList(new SysPageColumn()).stream()
-                .map(item -> item.getSystemId() + ":" + item.getMenuId() + ":" + item.getPageId() + ":" + item.getColumnId()).collect(Collectors.toSet());
+        Map<Long, List<Long>> buttonIdsByPage = btnMapper.selectBtnAll().stream()
+                .filter(item -> item.getPageId() != null && UserConstants.NORMAL.equals(item.getStatus()))
+                .collect(Collectors.groupingBy(SysBtn::getPageId, LinkedHashMap::new,
+                        Collectors.mapping(SysBtn::getBtnId, Collectors.toList())));
+        Set<String> validButtons = menuPages.stream()
+                .flatMap(item -> buttonIdsByPage.getOrDefault(item.getPageId(), List.of()).stream()
+                        .map(btnId -> item.getSystemId() + ":" + item.getMenuId() + ":" + item.getPageId() + ":" + btnId))
+                .collect(Collectors.toSet());
+        Set<String> validColumns = columnMapper.selectColumnAll().stream()
+                .filter(item -> item.getPageId() != null)
+                .map(item -> item.getPageId() + ":" + item.getColumnId())
+                .collect(Collectors.toSet());
 
         for (var grant : role.getResourceGrants()) {
             if (grant == null || grant.getSystemId() == null || grant.getMenuId() == null) {
@@ -486,7 +483,7 @@ public class SysRoleServiceImpl extends ServiceImpl<SysRoleMapper, SysRole> impl
                 }
             }
             for (Long columnId : distinctIds(grant.getColumnIds() == null ? null : grant.getColumnIds().toArray(new Long[0]))) {
-                if (!validColumns.contains(systemId + ":" + menuId + ":" + pageId + ":" + columnId)) {
+                if (!validColumns.contains(pageId + ":" + columnId)) {
                     throw new ServiceException("列不属于当前页面");
                 }
             }

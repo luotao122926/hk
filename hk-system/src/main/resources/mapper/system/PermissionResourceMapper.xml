@@ -76,10 +76,7 @@
             and mp.menu_id = m.menu_id
                  left join sys_page p on p.page_id = mp.page_id
             and p.status = '0'
-                 left join sys_page_btn pb on pb.system_id = mp.system_id
-            and pb.menu_id = mp.menu_id
-            and pb.page_id = mp.page_id
-                 left join sys_btn b on b.btn_id = pb.btn_id
+                 left join sys_btn b on b.page_id = mp.page_id
             and b.status = '0'
             and (
                                             #{allAccess} = true
@@ -88,15 +85,12 @@
                                                                     join sys_user_role ur on ur.role_id = rb.role_id
                                                                     join sys_role r on r.role_id = rb.role_id and r.status = '0'
                                                            where ur.user_id = #{userId}
-                                                             and rb.system_id = pb.system_id
-                                                             and rb.menu_id = pb.menu_id
-                                                             and rb.page_id = pb.page_id
-                                                             and rb.btn_id = pb.btn_id)
+                                                             and rb.system_id = mp.system_id
+                                                             and rb.menu_id = mp.menu_id
+                                                             and rb.page_id = mp.page_id
+                                                             and rb.btn_id = b.btn_id)
                                             )
-                 left join sys_page_column pc on pc.system_id = mp.system_id
-            and pc.menu_id = mp.menu_id
-            and pc.page_id = mp.page_id
-                 left join sys_column c on c.column_id = pc.column_id
+                 left join sys_column c on c.page_id = mp.page_id
             and c.status = '0'
             and (
                                                #{allAccess} = true
@@ -105,10 +99,10 @@
                                                                        join sys_user_role ur on ur.role_id = rc.role_id
                                                                        join sys_role r on r.role_id = rc.role_id and r.status = '0'
                                                               where ur.user_id = #{userId}
-                                                                and rc.system_id = pc.system_id
-                                                                and rc.menu_id = pc.menu_id
-                                                                and rc.page_id = pc.page_id
-                                                                and rc.column_id = pc.column_id)
+                                                                and rc.system_id = mp.system_id
+                                                                and rc.menu_id = mp.menu_id
+                                                                and rc.page_id = mp.page_id
+                                                                and rc.column_id = c.column_id)
                                                )
         where s.status = '0'
           and s.system_type = #{systemType}

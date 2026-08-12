@@ -49,6 +49,13 @@
             #{pageId}
         </foreach>
     </delete>
+    <delete id="deleteByColumnIds">
+        delete from sys_role_column
+        where column_id in
+        <foreach collection="columnIds" item="columnId" open="(" separator="," close=")">
+            #{columnId}
+        </foreach>
+    </delete>
     <insert id="batchRoleColumn">
         insert ignore into sys_role_column(role_id, system_id, menu_id, page_id, column_id) values
         <foreach collection="list" item="item" separator=",">

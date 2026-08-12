@@ -13,6 +13,7 @@ import {
 } from '@hk/core'
 import {runtimeEnv} from '@hk/config'
 import AuthFrame from '../components/AuthFrame.vue'
+import AuthErrorMessage from '../components/AuthErrorMessage.vue'
 import {useCaptcha} from '../composables/useCaptcha'
 
 const route = useRoute()
@@ -128,7 +129,7 @@ onMounted(async () => {
         <span>记住账号信息</span>
       </label>
 
-      <p v-if="errorMessage" class="auth-error">{{ errorMessage }}</p>
+      <AuthErrorMessage v-if="errorMessage" :message="errorMessage" />
 
       <button :disabled="loading" class="auth-submit" type="submit">
         {{ loading ? '登录中...' : '登录' }}
@@ -146,11 +147,13 @@ onMounted(async () => {
   display: grid;
   gap: 16px;
   margin-top: 24px;
+  min-width: 0;
 }
 
 .auth-field {
   display: grid;
   gap: 8px;
+  min-width: 0;
 }
 
 .auth-field span {
@@ -160,7 +163,9 @@ onMounted(async () => {
 }
 
 .auth-field input {
+  box-sizing: border-box;
   width: 100%;
+  min-width: 0;
   border: 1px solid rgba(148, 163, 184, 0.35);
   border-radius: 16px;
   padding: 14px 16px;
@@ -176,9 +181,13 @@ onMounted(async () => {
 
 .auth-captcha {
   display: grid;
-  grid-template-columns: 1fr 120px;
+  grid-template-columns: minmax(0, 1fr) 120px;
   gap: 12px;
   align-items: end;
+}
+
+.auth-captcha > * {
+  min-width: 0;
 }
 
 .captcha-preview {
@@ -201,15 +210,6 @@ onMounted(async () => {
   align-items: center;
   gap: 10px;
   color: #475569;
-  font-size: 14px;
-}
-
-.auth-error {
-  margin: 0;
-  border-radius: 14px;
-  background: #fef2f2;
-  color: #b91c1c;
-  padding: 12px 14px;
   font-size: 14px;
 }
 
@@ -236,5 +236,11 @@ onMounted(async () => {
   align-items: center;
   color: #64748b;
   font-size: 14px;
+}
+
+@media (max-width: 520px) {
+  .auth-captcha {
+    grid-template-columns: minmax(0, 1fr) 104px;
+  }
 }
 </style>

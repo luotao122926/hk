@@ -5,7 +5,7 @@ import {onMounted} from 'vue'
 import {RouterLink} from 'vue-router'
 import {AppShell} from '@hk/ui/shell'
 import {getService, runtimeEnv} from '@hk/config/runtime'
-import {type DictTypeRow, exportCsv, showNotice} from '@hk/core'
+import {type DictTypeRow, exportCsv, formatDisplayTime, showNotice} from '@hk/core'
 import SystemDateRangeField from '../components/SystemDateRangeField.vue'
 import SystemMoreActions from '../components/SystemMoreActions.vue'
 import SystemPagination from '../components/SystemPagination.vue'
@@ -71,7 +71,7 @@ function handleExport() {
     {label: '字典类型', value: 'dictType'},
     {label: '状态', value: (row) => (row.status === '0' ? '启用' : '停用')},
     {label: '备注', value: 'remark'},
-    {label: '创建时间', value: 'createTime'}
+    {label: '创建时间', value: (row) => formatDisplayTime(row.createTime)}
   ], rows.value)
 }
 
@@ -102,14 +102,14 @@ onMounted(fetchDictTypes)
           </label>
           <SystemDateRangeField v-model:end="query.endTime" v-model:start="query.beginTime"/>
           <div class="dict-actions">
-            <button :disabled="loading" class="dict-btn" @click="handleSearch">{{
+            <button :disabled="loading" class="dict-btn" data-button-name="字典查询" @click="handleSearch">{{
                 loading ? '查询中...' : '查询'
               }}
             </button>
-            <button class="dict-btn dict-btn--create" @click="openCreateForm">新增字典类型</button>
+            <button class="dict-btn dict-btn--create" data-button-name="字典新增" @click="openCreateForm">新增字典类型</button>
             <SystemMoreActions>
-              <button class="dict-btn dict-btn--plain" @click="handleReset">重置</button>
-              <button :disabled="!rows.length" class="dict-btn dict-btn--warning" @click="handleExport">导出</button>
+              <button class="dict-btn dict-btn--plain" data-button-name="字典查询" @click="handleReset">重置</button>
+              <button :disabled="!rows.length" class="dict-btn dict-btn--warning" data-button-name="字典导出" @click="handleExport">导出</button>
               <button :disabled="refreshing" class="dict-btn dict-btn--soft" @click="handleRefreshCache">
                 {{ refreshing ? '刷新中...' : '刷新缓存' }}
               </button>
@@ -152,13 +152,13 @@ onMounted(fetchDictTypes)
                   </span>
               </td>
               <td>{{ row.remark || '-' }}</td>
-              <td>{{ row.createTime || '-' }}</td>
+              <td>{{ formatDisplayTime(row.createTime) }}</td>
               <td>
                 <div class="dict-row-actions">
-                  <button class="dict-link" @click="openEditForm(row.dictId || '')">编辑</button>
-                  <button class="dict-link dict-link--danger" @click="handleDelete(row.dictId || '')">删除</button>
+                  <button class="dict-link" data-button-name="字典修改" @click="openEditForm(row.dictId || '')">编辑</button>
+                  <button class="dict-link dict-link--danger" data-button-name="字典删除" @click="handleDelete(row.dictId || '')">删除</button>
                   <SystemMoreActions>
-                    <RouterLink :to="`/dicts/${row.dictId}/data`" class="dict-link">数据项</RouterLink>
+                    <RouterLink :to="`/dicts/${row.dictId}/data`" class="dict-link" data-button-name="字典查询">数据项</RouterLink>
                   </SystemMoreActions>
                 </div>
               </td>

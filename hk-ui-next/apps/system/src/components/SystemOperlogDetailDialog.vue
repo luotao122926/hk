@@ -1,10 +1,12 @@
 <script lang="ts" setup>
 import {computed} from 'vue'
-import type {OperlogRow} from '@hk/core'
+import {formatDisplayTime, type OperlogRow} from '@hk/core'
 
 const props = defineProps<{
   open: boolean
   modelValue: OperlogRow | null
+  columnCodes: string[]
+  unrestricted: boolean
 }>()
 
 const emit = defineEmits<{
@@ -28,6 +30,26 @@ const businessTypeLabel = computed(() => {
   return map[value] || value || '-'
 })
 
+const allowedColumnCodes = computed(() => new Set(props.columnCodes.map(String)))
+
+function canShowField(...codes: string[]) {
+  return props.unrestricted || codes.some((code) => allowedColumnCodes.value.has(code))
+}
+
+const hasBasicFields = computed(() => ['title', 'businessType', 'operTime', 'status']
+    .some((code) => canShowField(code)))
+const hasOperatorFields = computed(() => ['operName', 'deptName', 'operIp', 'operLocation']
+    .some((code) => canShowField(code)))
+const hasRequestFields = computed(() => ['requestMethod', 'operUrl', 'method', 'costTime']
+    .some((code) => canShowField(code)))
+const canShowError = computed(() => canShowField('errorMsg')
+    && String(props.modelValue?.status ?? '0') !== '0')
+const hasVisibleFields = computed(() => hasBasicFields.value
+    || hasOperatorFields.value
+    || hasRequestFields.value
+    || ['operParam', 'jsonResult'].some((code) => canShowField(code))
+    || canShowError.value)
+
 function formatJson(value?: string) {
   if (!value) return '无数据'
   try {
@@ -40,7 +62,7 @@ function formatJson(value?: string) {
 
 <template>
   <div v-if="open" class="dialog-mask" @click.self="emit('close')">
-    <section class="dialog-card">
+    <section class="dialog-card" data-column-access-managed>
       <header class="dialog-header">
         <div>
           <p class="dialog-eyebrow">操作日志</p>
@@ -50,45 +72,47 @@ function formatJson(value?: string) {
       </header>
 
       <div class="detail-grid">
-        <article class="detail-panel">
+        <article v-if="hasBasicFields" class="detail-panel">
           <h4>基本信息</h4>
-          <p><strong>操作模块：</strong>{{ modelValue?.title || '-' }}</p>
-          <p><strong>业务类型：</strong>{{ businessTypeLabel }}</p>
-          <p><strong>操作时间：</strong>{{ modelValue?.operTime || '-' }}</p>
-          <p><strong>执行状态：</strong>{{ String(modelValue?.status ?? '1') === '0' ? '正常' : '异常' }}</p>
+          <p v-if="canShowField('title')"><strong>操作模块：</strong>{{ modelValue?.title || '-' }}</p>
+          <p v-if="canShowField('businessType')"><strong>业务类型：</strong>{{ businessTypeLabel }}</p>
+          <p v-if="canShowField('operTime')"><strong>操作时间：</strong>{{ formatDisplayTime(modelValue?.operTime) }}</p>
+          <p v-if="canShowField('status')"><strong>执行状态：</strong>{{ String(modelValue?.status ?? '1') === '0' ? '正常' : '异常' }}</p>
         </article>
 
-        <article class="detail-panel">
+        <article v-if="hasOperatorFields" class="detail-panel">
           <h4>操作人</h4>
-          <p><strong>操作人员：</strong>{{ modelValue?.operName || '-' }}</p>
-          <p><strong>所属部门：</strong>{{ modelValue?.deptName || '-' }}</p>
-          <p><strong>操作地址：</strong>{{ modelValue?.operIp || '-' }}</p>
-          <p><strong>归属地：</strong>{{ modelValue?.operLocation || '-' }}</p>
+          <p v-if="canShowField('operName')"><strong>操作人员：</strong>{{ modelValue?.operName || '-' }}</p>
+          <p v-if="canShowField('deptName')"><strong>所属部门：</strong>{{ modelValue?.deptName || '-' }}</p>
+          <p v-if="canShowField('operIp')"><strong>操作地址：</strong>{{ modelValue?.operIp || '-' }}</p>
+          <p v-if="canShowField('operLocation')"><strong>归属地：</strong>{{ modelValue?.operLocation || '-' }}</p>
         </article>
 
-        <article class="detail-panel detail-panel--full">
+        <article v-if="hasRequestFields" class="detail-panel detail-panel--full">
           <h4>请求信息</h4>
-          <p><strong>请求方式：</strong>{{ modelValue?.requestMethod || '-' }}</p>
-          <p><strong>请求地址：</strong>{{ modelValue?.operUrl || '-' }}</p>
-          <p><strong>操作方法：</strong>{{ modelValue?.method || '-' }}</p>
-          <p><strong>耗时：</strong>{{ modelValue?.costTime ?? 0 }} ms</p>
+          <p v-if="canShowField('requestMethod')"><strong>请求方式：</strong>{{ modelValue?.requestMethod || '-' }}</p>
+          <p v-if="canShowField('operUrl')"><strong>请求地址：</strong>{{ modelValue?.operUrl || '-' }}</p>
+          <p v-if="canShowField('method')"><strong>操作方法：</strong>{{ modelValue?.method || '-' }}</p>
+          <p v-if="canShowField('costTime')"><strong>耗时：</strong>{{ modelValue?.costTime ?? 0 }} ms</p>
         </article>
 
-        <article class="detail-panel detail-panel--full">
+        <article v-if="canShowField('operParam')" class="detail-panel detail-panel--full">
           <h4>请求参数</h4>
           <pre class="detail-code">{{ formatJson(modelValue?.operParam) }}</pre>
         </article>
 
-        <article class="detail-panel detail-panel--full">
+        <article v-if="canShowField('jsonResult')" class="detail-panel detail-panel--full">
           <h4>返回结果</h4>
           <pre class="detail-code">{{ formatJson(modelValue?.jsonResult) }}</pre>
         </article>
 
-        <article v-if="String(modelValue?.status ?? '0') !== '0'"
+        <article v-if="canShowError"
                  class="detail-panel detail-panel--full detail-panel--error">
           <h4>异常信息</h4>
           <pre class="detail-code">{{ modelValue?.errorMsg || '-' }}</pre>
         </article>
+
+        <p v-if="!hasVisibleFields" class="detail-empty">暂无可查看字段</p>
       </div>
     </section>
   </div>
@@ -106,15 +130,15 @@ function formatJson(value?: string) {
 }
 
 .dialog-card {
-  width: min(980px, 100%);
+  width: min(860px, 100%);
   max-height: 92vh;
   overflow: auto;
-  border-radius: 28px;
+  border-radius: 16px;
   background: #fff;
-  padding: 24px;
-  box-shadow: 0 28px 80px rgba(15, 23, 42, 0.24);
+  padding: 18px;
+  box-shadow: 0 22px 56px rgba(15, 23, 42, 0.2);
   display: grid;
-  gap: 20px;
+  gap: 12px;
 }
 
 .dialog-header {
@@ -135,7 +159,7 @@ function formatJson(value?: string) {
 
 .dialog-header h3 {
   margin: 0;
-  font-size: 24px;
+  font-size: 20px;
 }
 
 .dialog-close {
@@ -150,14 +174,21 @@ function formatJson(value?: string) {
 
 .detail-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  align-content: start;
+  gap: 9px;
 }
 
 .detail-panel {
-  border-radius: 20px;
-  background: #f8fafc;
-  padding: 18px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  align-content: start;
+  gap: 7px 12px;
+  min-width: 0;
+  border: 1px solid #e2ebf2;
+  border-radius: 9px;
+  background: #fbfdff;
+  padding: 11px 12px;
 }
 
 .detail-panel--full {
@@ -169,21 +200,61 @@ function formatJson(value?: string) {
 }
 
 .detail-panel h4 {
-  margin: 0 0 12px;
-  font-size: 16px;
+  grid-column: 1 / -1;
+  margin: 0 0 2px;
+  padding-bottom: 7px;
+  border-bottom: 1px solid #e4edf4;
+  color: #38566d;
+  font-size: 14px;
 }
 
 .detail-panel p {
-  margin: 8px 0;
+  min-width: 0;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
   color: #334155;
+  overflow-wrap: anywhere;
+}
+
+.detail-panel p strong {
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .detail-code {
+  grid-column: 1 / -1;
   margin: 0;
+  max-height: 180px;
+  overflow: auto;
   white-space: pre-wrap;
   word-break: break-word;
-  font-size: 13px;
+  font-size: 12px;
   line-height: 1.5;
   color: #0f172a;
+}
+
+.detail-empty {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 32px 0;
+  color: #64748b;
+  text-align: center;
+}
+
+@media (max-width: 720px) {
+  .dialog-mask {
+    padding: 12px;
+  }
+
+  .dialog-card {
+    padding: 14px;
+  }
+
+  .detail-grid,
+  .detail-panel {
+    grid-template-columns: 1fr;
+  }
 }
 </style>

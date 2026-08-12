@@ -1,6 +1,6 @@
 ---
 name: hk-system-ui
-description: Standardize and implement Vue 3 system-management pages in hk-ui-next, including list-panel layout, CRUD and overflow actions, filter and pagination logic, tree pagination, table overflow behavior, button sizing, date-range controls, dialogs, and visual consistency. Use when creating, migrating, reviewing, or modifying files under hk-ui-next/apps/system or shared UI that affects the HK system console.
+description: Standardize and implement Vue 3 system-management pages in hk-ui-next, including framework-wide column permissions, fixed display-time formats, list and pagination layout, CRUD forms and details, date controls, dialogs, and visual consistency. Use when creating, migrating, reviewing, or modifying files under hk-ui-next/apps/system or shared UI that affects the HK system console.
 ---
 
 # HK System UI
@@ -109,7 +109,58 @@ positioning for toolbar commands, because it can cover filters or detach command
   replacement.
 - On narrow screens, reduce cell padding and font size rather than introducing an internal table scrollbar.
 
+## Apply Column Permissions Across The Framework
+
+- Treat column permission as an application-wide rule, never as a user-page-only feature. Every system list, create
+  form, edit form, and detail view must apply the current page's `sys_column.code` permissions.
+- Load page permissions once from the route `systemId`, `menuId`, and `pageId` context through `usePagePermissions`.
+  Do not duplicate user-ID checks or parse cached permission resources inside pages.
+- Use `pagePermissions.unrestricted` for the super administrator (`userId = 1`). The super administrator always sees
+  every list column and form/detail field; ordinary users default to no data-column access until permissions load.
+- `v-system-column-access` in `SystemLayout` enforces every list and CRUD/detail surface. Match ordinary table headers
+  and CRUD/detail field labels against the authorized column code/name, retain checkbox/selection columns and the final
+  operation column, ignore non-CRUD action dialogs, and reapply access after asynchronous content renders.
+- Add `data-column-code="code|alias"` when a displayed label does not exactly match `sys_column.name`; use it on the
+  field wrapper or table header. Do not add page-local DOM filtering directives.
+- Use `pagePermissions.visibleColumns(columns)` for configuration-driven tables and
+  `pagePermissions.canShowColumn(...codes)` for create, edit, and detail fields. Pass aliases only when multiple entity
+  properties represent the same database column, such as `deptId`, `deptName`, and `dept`.
+- Preserve hidden form values in the payload. Column permission controls visibility; it must not clear fields, mutate
+  API data, replace button permission, or change operation-column behavior.
+- When adding a page, implement list, add, edit, and detail column access together. Never ship column filtering for only
+  one of those surfaces.
+
+## Apply Display Time Formats Across The Framework
+
+- Treat time normalization as an application-wide display rule. Use `formatDisplayTime` from `@hk/core`; do not add
+  page-local substring, `replace('T', ' ')`, `Date.toLocaleString`, or raw ISO rendering.
+- Only render these formats: `yyyy-MM-dd HH:mm:ss`, `yyyy-MM-dd`, `yyyy-MM`, `HH:mm`, and
+  `yyyy-MM-dd HH:mm`.
+- Render backend timestamps such as `2026-08-11T07:43:09.000Z` as `2026-08-11 07:43:09`. Formatting must remove ISO
+  separators, milliseconds, and zone suffixes without silently shifting the represented clock time.
+- Use `yyyy-MM-dd HH:mm:ss` for audit and entity timestamps, `yyyy-MM-dd` for dates, `yyyy-MM` for month values,
+  `HH:mm` for time-only values, and `yyyy-MM-dd HH:mm` for minute-level date-time controls.
+- Apply the same formatter to list cells, details, summaries, and CSV exports. Do not mutate API DTOs, form models,
+  query values, or request payloads for display formatting.
+- `SystemDatePicker` must display `yyyy-MM-dd` or `yyyy-MM-dd HH:mm` while continuing to emit the existing backend
+  model values.
+
 ## Apply Button Rules
+
+- Treat `sys_btn.page_id` as the source of truth for page buttons. The permission resource endpoint must join active
+  `sys_btn` rows by `page_id`; do not require the legacy `sys_page_btn` relation for runtime button discovery.
+- Build role resource trees and validate submitted role button grants from `sys_menu_page + sys_btn.page_id`. The legacy
+  `sys_page_btn` table may only be used by idempotent migration or compatibility cleanup code and must not drive role
+  authorization, permission-resource responses, or page button option queries.
+- `SystemLayout` is the single permission-loading boundary. Apply `v-system-button-access` to the routed content root so
+  ordinary page buttons are hidden until permissions load and remain hidden when the current role has no matching button.
+  The super administrator uses the shared `pagePermissions.unrestricted` bypass.
+- Prefer `data-button-id` on a button when its database `btn_id` is known; otherwise use `data-button-name` matching the
+  exact `sys_btn.btn_name`. The shared directive may use the visible label as a compatibility fallback, but new pages
+  should declare an explicit identifier or name.
+- `SystemMoreActions` must filter its teleported menu items through the same button permission state and hide the `···`
+  trigger when no menu action is authorized. Structural controls such as dialog cancel/close/confirm, pagination, and
+  history-tab controls are excluded from business-button filtering.
 
 - Every enabled interactive button and compact row command must use `cursor: pointer` so toolbar and row actions
   consistently show the hand cursor on hover; disabled buttons must retain `cursor: not-allowed`.
@@ -137,7 +188,7 @@ positioning for toolbar commands, because it can cover filters or detach command
 - Use the inherited application font, `14px`/`600` control text, and the same placeholder color across input types.
 - Never use native `<input type="date">` or `<input type="datetime-local">`: browser-locale rendering shows `yyyy/mm/日` and cannot be restyled. Use `SystemDatePicker.vue` for single dates and `SystemDateRangeField.vue` for begin/end ranges.
 - `SystemDateRangeField` composes two `SystemDatePicker` controls around a `至` separator and keeps the `v-model:start` / `v-model:end` API; do not introduce duplicate date state. Select `type="date"` for day-level queries and `type="datetime-local"` for audit-log queries.
-- Displayed text is always `yyyy/mm/dd` (`yyyy/mm/dd HH:mm` for datetime), while the emitted model value stays `yyyy-MM-dd` (`yyyy-MM-ddTHH:mm` for datetime) so backend contracts are unchanged.
+- Displayed text is always `yyyy-MM-dd` (`yyyy-MM-dd HH:mm` for datetime), while the emitted model value stays `yyyy-MM-dd` (`yyyy-MM-ddTHH:mm` for datetime) so backend contracts are unchanged.
 - The picker trigger matches the dropdown trigger: `42px` min-height, `10px` radius, `1.5px #c9dbe9` border, cyan ring while focused or expanded, and a calendar icon on the right.
 - The calendar panel follows the dropdown panel rules: teleported to `body` with `position: fixed` and a high `z-index`, positioned from the trigger rect and recomputed on resize/scroll, `12px` radius, cyan border, soft shadow, `9px` rounded day cells, cyan tint for hover/selected, outline for today, and `今天` / `清空` quick actions. `datetime-local` adds clamped `HH:mm` inputs and a `确定` button.
 - Keep accessible names and labels for both range endpoints.

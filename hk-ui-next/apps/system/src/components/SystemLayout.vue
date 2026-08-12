@@ -1,15 +1,19 @@
 <script lang="ts" setup>
-import {computed, reactive, shallowRef, watch} from 'vue'
+import {computed, provide, reactive, shallowRef, watch} from 'vue'
 import {RouterView, useRoute} from 'vue-router'
 import {runtimeEnv} from '@hk/config/runtime'
+import {usePagePermissions} from '@hk/core'
 import {logout} from '@hk/core/auth'
 import PermissionSidebar from './PermissionSidebar.vue'
 import SystemHistoryTabs from './SystemHistoryTabs.vue'
-import {getSystemHistoryTabId} from '../composables/useSystemHistoryTabs'
+import {clearSystemHistoryTabs, getSystemHistoryTabId} from '../composables/useSystemHistoryTabs'
 import {vSystemTableTruncate} from '../directives/systemTableTruncate'
+import {vSystemColumnAccess} from '../directives/systemColumnAccess'
+import {SYSTEM_BUTTON_ACCESS_KEY, vSystemButtonAccess} from '../directives/systemButtonAccess'
 
 const SIDEBAR_COLLAPSED_KEY = 'hk-system-sidebar-collapsed'
 const route = useRoute()
+const pagePermissions = usePagePermissions()
 const pageTitle = computed(() => (route.meta.title as string) || '系统工作台')
 const sidebarCollapsed = shallowRef(localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === 'true')
 const routeViewVersions = reactive<Record<string, number>>({})
@@ -17,6 +21,28 @@ const routeViewKey = computed(() => {
   const tabId = getSystemHistoryTabId(route)
   return `${route.path}:${routeViewVersions[tabId] || 0}`
 })
+const columnAccess = computed(() => ({
+  columns: pagePermissions.columns.value,
+  loaded: pagePermissions.loaded.value,
+  unrestricted: pagePermissions.unrestricted.value
+}))
+const buttonAccess = computed(() => ({
+  buttonIds: pagePermissions.buttonIds.value,
+  buttons: pagePermissions.buttons.value,
+  loaded: pagePermissions.loaded.value,
+  unrestricted: pagePermissions.unrestricted.value
+}))
+provide(SYSTEM_BUTTON_ACCESS_KEY, buttonAccess)
+
+watch(
+    () => [route.query.systemId, route.query.menuId, route.query.pageId],
+    ([systemId, menuId, pageId]) => pagePermissions.load({
+      systemId: systemId == null ? undefined : String(systemId),
+      menuId: menuId == null ? undefined : String(menuId),
+      pageId: pageId == null ? undefined : String(pageId)
+    }),
+    {immediate: true}
+)
 
 watch(sidebarCollapsed, (collapsed) => {
   localStorage.setItem(SIDEBAR_COLLAPSED_KEY, String(collapsed))
@@ -37,6 +63,7 @@ async function handleLogout() {
   try {
     await logout()
   } finally {
+    clearSystemHistoryTabs()
     window.location.replace(getAuthLoginUrl())
   }
 }
@@ -60,7 +87,7 @@ async function handleLogout() {
 
       <SystemHistoryTabs @invalidate="invalidateRouteViews"/>
 
-      <main v-system-table-truncate class="system-content">
+      <main v-system-column-access="columnAccess" v-system-button-access="buttonAccess" v-system-table-truncate class="system-content">
         <RouterView v-slot="{ Component }">
           <Transition mode="out-in" name="system-page">
             <KeepAlive :max="50">

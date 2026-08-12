@@ -104,20 +104,4 @@
         </foreach>
     </delete>
 
-    <select id="selectButtonIds" resultType="java.lang.Long">
-        select distinct pb.btn_id
-        from sys_page_btn pb
-        join sys_btn b on b.btn_id = pb.btn_id and b.status = '0'
-        where pb.system_id = #{systemId} and pb.menu_id = #{menuId} and pb.page_id = #{pageId}
-        <if test="!admin">
-            and exists (
-            select 1 from sys_role_btn rb
-            join sys_user_role ur on ur.role_id = rb.role_id
-            join sys_role r on r.role_id = rb.role_id and r.status = '0'
-            where ur.user_id = #{userId} and rb.system_id = pb.system_id
-            and rb.menu_id = pb.menu_id and rb.page_id = pb.page_id and rb.btn_id = pb.btn_id
-            )
-        </if>
-        order by pb.btn_id
-    </select>
 </mapper>

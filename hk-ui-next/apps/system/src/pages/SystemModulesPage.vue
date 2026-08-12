@@ -4,7 +4,7 @@ import SystemSelectField from '../components/SystemSelectField.vue'
 import {onMounted} from 'vue'
 import {AppShell} from '@hk/ui/shell'
 import {getService, runtimeEnv} from '@hk/config/runtime'
-import {exportCsv, showNotice, type SystemModuleRow} from '@hk/core'
+import {exportCsv, formatDisplayTime, showNotice, type SystemModuleRow} from '@hk/core'
 import SystemModuleFormDialog from '../components/SystemModuleFormDialog.vue'
 import SystemMoreActions from '../components/SystemMoreActions.vue'
 import SystemIcon from '../components/SystemIcon.vue'
@@ -68,7 +68,7 @@ function handleExport() {
     {label: '显示顺序', value: 'orderNum'},
     {label: '状态', value: (row) => (row.status === '0' ? '正常' : '停用')},
     {label: '备注', value: 'remark'},
-    {label: '创建时间', value: 'createTime'}
+    {label: '创建时间', value: (row) => formatDisplayTime(row.createTime)}
   ], state.rows.value)
 }
 
@@ -164,7 +164,7 @@ onMounted(state.fetchSystemModules)
                   </span>
               </td>
               <td>{{ row.remark || '-' }}</td>
-              <td>{{ row.createTime || '-' }}</td>
+              <td>{{ formatDisplayTime(row.createTime) }}</td>
               <td>
                 <div class="module-row-actions">
                   <button class="module-link" @click="handleOpenEdit(row.systemId || '')">编辑</button>

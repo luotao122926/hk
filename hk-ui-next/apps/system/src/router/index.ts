@@ -19,11 +19,15 @@ import {
 const router = createRouter({
     history: createWebHistory(import.meta.env.BASE_URL),
     routes: [
-        {path: '/', redirect: '/users'},
         {
             path: '/',
             component: SystemLayout,
             children: [
+                {
+                    path: '',
+                    name: 'system-empty',
+                    component: () => import('../pages/SystemBlankPage.vue')
+                },
                 {
                     path: 'profile/:activeTab?',
                     name: 'profile',
@@ -173,7 +177,7 @@ const router = createRouter({
                 }
             ]
         },
-        {path: '/workspace', redirect: '/users'}
+        {path: '/workspace', redirect: '/'}
     ]
 })
 
@@ -280,13 +284,7 @@ router.beforeEach(async (to) => {
         return false
     }
 
-    if (to.path === '/' || to.path === '/workspace') {
-        const first = firstRenderablePermissionPage(resource)
-        if (first) {
-            return permissionPageLocation(first)
-        }
-        return '/users'
-    }
+    if (to.path === '/' || to.path === '/workspace') return true
 
     if (to.path.startsWith('/profile')) return true
 

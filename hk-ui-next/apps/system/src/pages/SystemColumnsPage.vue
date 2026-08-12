@@ -4,7 +4,7 @@ import SystemSelectField from '../components/SystemSelectField.vue'
 import {onMounted, reactive} from 'vue'
 import {AppShell} from '@hk/ui/shell'
 import {getService, runtimeEnv} from '@hk/config/runtime'
-import {showNotice} from '@hk/core'
+import {formatDisplayTime, showNotice} from '@hk/core'
 import SystemColumnFormDialog from '../components/SystemColumnFormDialog.vue'
 import SystemMoreActions from '../components/SystemMoreActions.vue'
 import SystemPagination from '../components/SystemPagination.vue'
@@ -52,31 +52,39 @@ onMounted(async () => {
           </label>
           <label class="catalog-field">
             <span>列编码</span>
-            <input v-model="state.query.columnCode" @keyup.enter="search"/>
+            <input v-model="state.query.columnCode" placeholder="请输入列编码" type="text" @keyup.enter="search"/>
           </label>
           <label class="catalog-field">
             <span>列名称</span>
-            <input v-model="state.query.columnName" @keyup.enter="search"/>
+            <input v-model="state.query.columnName" placeholder="请输入列名称" type="text" @keyup.enter="search"/>
           </label>
           <label class="catalog-field">
             <span>状态</span>
             <SystemSelectField v-model="state.query.status" :options="[{value:'',label:'全部'},{value:'0',label:'启用'},{value:'1',label:'停用'}]" placeholder="请选择" />
           </label>
           <div class="catalog-actions">
-            <button @click="search">查询</button>
-            <button class="create" @click="state.openCreateForm">新增列</button>
+            <button :disabled="state.loading" class="catalog-btn" data-button-name="列查询" @click="search">
+              {{ state.loading ? '查询中...' : '查询' }}
+            </button>
+            <button class="catalog-btn catalog-btn--create" data-button-name="列新增" @click="state.openCreateForm">新增列</button>
             <SystemMoreActions>
-              <button class="plain" @click="reset">重置</button>
+              <button class="catalog-btn catalog-btn--plain" data-button-name="列查询" @click="reset">重置</button>
             </SystemMoreActions>
           </div>
         </div>
       </section>
 
       <section class="hk-panel">
-        <h2 class="hk-card-title">{{ state.total }}</h2>
-        <p v-if="state.errorMessage" class="error">{{ state.errorMessage }}</p>
+        <div class="catalog-summary">
+          <div>
+            <p class="hk-eyebrow">列总数</p>
+            <h2 class="hk-card-title">{{ state.total }}</h2>
+          </div>
+        </div>
+
+        <p v-if="state.errorMessage" class="catalog-error">{{ state.errorMessage }}</p>
         <div v-if="state.hasRows" class="catalog-table-wrap">
-          <table>
+          <table class="catalog-table">
             <thead>
             <tr>
               <th>列编码</th>
@@ -97,19 +105,24 @@ onMounted(async () => {
                 }}
               </td>
               <td>{{ row.orderNum ?? 0 }}</td>
-              <td>{{ row.status === '0' ? '启用' : '停用' }}</td>
-              <td>{{ row.createTime || '-' }}</td>
+              <td>
+                <span :class="row.status === '0' ? 'is-active' : 'is-inactive'" class="catalog-status">
+                  {{ row.status === '0' ? '启用' : '停用' }}
+                </span>
+              </td>
+              <td>{{ formatDisplayTime(row.createTime) }}</td>
               <td>
                 <div class="catalog-row-actions">
-                  <button @click="state.openEditForm(row.columnId || '')">编辑</button>
-                  <button class="danger" @click="remove(row.columnId || '', row.columnName)">删除</button>
+                  <button class="catalog-link" data-button-name="列修改" @click="state.openEditForm(row.columnId || '')">编辑</button>
+                  <button class="catalog-link catalog-link--danger"
+                          @click="remove(row.columnId || '', row.columnName)">删除</button>
                 </div>
               </td>
             </tr>
             </tbody>
           </table>
         </div>
-        <div v-else-if="!state.loading" class="empty">暂无列数据</div>
+        <div v-else-if="!state.loading" class="catalog-empty">暂无列数据</div>
         <SystemPagination v-model:page-num="state.query.pageNum" v-model:page-size="state.query.pageSize"
                           :total="state.total" @change="state.fetchColumns"/>
       </section>
@@ -129,98 +142,176 @@ onMounted(async () => {
 <style scoped>
 .catalog-page {
   display: grid;
-  gap: 20px
+  gap: 20px;
 }
 
 .catalog-toolbar {
   display: flex;
+  align-items: end;
+  gap: 16px;
   flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 12px
 }
 
 .catalog-field {
   display: grid;
-  gap: 7px;
-  flex: 0 1 180px
+  gap: 8px;
+  min-width: 180px;
 }
 
 .catalog-field span {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
-  color: #334155
+  color: #334155;
 }
 
 .catalog-field input, .catalog-field select {
   width: 100%;
-  border: 1px solid rgba(148, 163, 184, .35);
-  background: #fff
+  min-height: var(--system-control-height, 34px);
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  border-radius: 8px;
+  padding: 0 10px;
+  font-size: 13px;
+  background: white;
 }
 
 .catalog-actions {
   display: flex;
-  flex: 1;
+  align-items: center;
   justify-content: flex-end;
-  gap: 8px;
-  margin-left: auto
+  gap: 10px;
+  flex: 1;
+  flex-wrap: nowrap;
 }
 
-.catalog-actions button {
-  border: 0;
+.catalog-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--system-control-height, 34px);
+  min-width: max-content;
+  padding: 0 14px;
+  border: none;
+  border-radius: 8px;
   background: #16a34a;
   color: white;
-  cursor: pointer
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
 }
 
-.catalog-actions .create {
-  background: #2563eb
-}
-
-.catalog-actions .plain {
+.catalog-btn--plain {
   background: #e2e8f0;
-  color: #0f172a
+  color: #0f172a;
+}
+
+.catalog-btn--create {
+  background: #0f766e;
+}
+
+.catalog-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.catalog-summary {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.catalog-error {
+  margin: 0 0 16px;
+  border-radius: 14px;
+  background: #fef2f2;
+  color: #b91c1c;
+  padding: 12px 14px;
 }
 
 .catalog-table-wrap {
-  overflow: visible
+  overflow: visible;
 }
 
-table {
+.catalog-table {
   width: 100%;
-  border-collapse: collapse
+  table-layout: fixed;
+  border-collapse: collapse;
 }
 
-th, td {
-  padding: 12px 10px;
-  border-bottom: 1px solid rgba(148, 163, 184, .2);
+.catalog-table th, .catalog-table td {
+  padding: 14px 12px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
   text-align: left;
-  font-size: 13px
+  font-size: 14px;
+}
+
+.catalog-table th {
+  color: #475569;
+  font-weight: 700;
+}
+
+.catalog-status {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.catalog-status.is-active {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.catalog-status.is-inactive {
+  background: #fee2e2;
+  color: #991b1b;
 }
 
 .catalog-row-actions {
   display: flex;
   gap: 8px;
-  flex-wrap: nowrap
+  flex-wrap: nowrap;
 }
 
-.catalog-row-actions button {
-  border: 0;
+.catalog-link {
+  border: none;
   background: transparent;
   color: #0f766e;
-  cursor: pointer
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0;
 }
 
-.catalog-row-actions .danger {
-  color: #dc2626
+.catalog-link--danger {
+  color: #dc2626;
 }
 
-.error {
-  color: #b91c1c
-}
-
-.empty {
-  padding: 30px;
+.catalog-empty {
+  padding: 32px 0 12px;
   text-align: center;
-  color: #64748b
+  color: #64748b;
+}
+
+@media (max-width: 760px) {
+  .catalog-toolbar {
+    align-items: stretch;
+  }
+
+  .catalog-field {
+    min-width: 100%;
+  }
+
+  .catalog-actions {
+    justify-content: flex-end;
+  }
+
+  .catalog-table th, .catalog-table td {
+    padding: 10px 8px;
+    font-size: 12px;
+  }
 }
 </style>

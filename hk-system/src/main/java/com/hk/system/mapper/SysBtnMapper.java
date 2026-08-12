@@ -26,7 +26,4 @@ public interface SysBtnMapper extends BaseMapper<SysBtn> {
 
     int deleteBtnByIds(@Param("btnIds") Long[] btnIds);
 
-    List<Long> selectButtonIds(@Param("userId") Long userId, @Param("systemId") Long systemId,
-                               @Param("menuId") Long menuId, @Param("pageId") Long pageId,
-                               @Param("admin") boolean admin);
 }

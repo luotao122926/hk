@@ -22,10 +22,6 @@ delete rp
 from sys_role_page rp
 join target_removed_pages target on target.page_id = rp.page_id;
 
-delete pc
-from sys_page_column pc
-join target_removed_pages target on target.page_id = pc.page_id;
-
 delete pb
 from sys_page_btn pb
 join target_removed_pages target on target.page_id = pb.page_id;

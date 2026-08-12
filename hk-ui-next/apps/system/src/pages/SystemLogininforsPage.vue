@@ -4,7 +4,7 @@ import SystemSelectField from '../components/SystemSelectField.vue'
 import {onMounted} from 'vue'
 import {AppShell} from '@hk/ui/shell'
 import {getService, runtimeEnv} from '@hk/config/runtime'
-import {exportCsv, type LogininforRow, showNotice} from '@hk/core'
+import {exportCsv, formatDisplayTime, type LogininforRow, showNotice} from '@hk/core'
 import SystemDateRangeField from '../components/SystemDateRangeField.vue'
 import SystemMoreActions from '../components/SystemMoreActions.vue'
 import SystemPagination from '../components/SystemPagination.vue'
@@ -103,7 +103,7 @@ function handleExport() {
     {label: '登录地址', value: 'ipaddr'},
     {label: '登录状态', value: (row) => (String(row.status ?? '1') === '0' ? '正常' : '失败')},
     {label: '描述', value: 'msg'},
-    {label: '访问时间', value: 'accessTime'}
+    {label: '访问时间', value: (row) => formatDisplayTime(row.accessTime)}
   ], rows.value)
 }
 
@@ -138,17 +138,17 @@ onMounted(fetchLogininfors)
               type="datetime-local"
           />
           <div class="login-actions">
-            <button :disabled="loading" class="login-btn" @click="handleSearch">{{
+            <button :disabled="loading" class="login-btn" data-button-name="登录查询" @click="handleSearch">{{
                 loading ? '查询中...' : '查询'
               }}
             </button>
-            <button :disabled="deleting || !selectedIds.length" class="login-btn login-btn--danger"
+            <button :disabled="deleting || !selectedIds.length" class="login-btn login-btn--danger" data-button-name="登录删除"
                     @click="handleDelete()">
               {{ deleting ? '删除中...' : '删除选中' }}
             </button>
             <SystemMoreActions>
-              <button class="login-btn login-btn--plain" @click="handleReset">重置</button>
-              <button :disabled="!rows.length" class="login-btn login-btn--warning" @click="handleExport">导出</button>
+              <button class="login-btn login-btn--plain" data-button-name="登录查询" @click="handleReset">重置</button>
+              <button :disabled="!rows.length" class="login-btn login-btn--warning" data-button-name="日志导出" @click="handleExport">导出</button>
               <button :disabled="cleaning" class="login-btn login-btn--danger" @click="handleClean">
                 {{ cleaning ? '清空中...' : '清空日志' }}
               </button>
@@ -195,9 +195,9 @@ onMounted(fetchLogininfors)
                   </span>
               </td>
               <td>{{ row.msg || '-' }}</td>
-              <td>{{ row.accessTime || '-' }}</td>
+              <td>{{ formatDisplayTime(row.accessTime) }}</td>
               <td>
-                <button class="login-link login-link--danger" @click="handleDelete(row.infoId || '')">删除</button>
+                <button class="login-link login-link--danger" data-button-name="登录删除" @click="handleDelete(row.infoId || '')">删除</button>
               </td>
             </tr>
             </tbody>

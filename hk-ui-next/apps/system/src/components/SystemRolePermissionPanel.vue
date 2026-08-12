@@ -56,9 +56,9 @@ const permissionSummary = computed(() => ({
         <p>当前角色：<strong>{{ role?.roleName || '请选择角色' }}</strong></p>
       </div>
       <SystemMoreActions v-if="role?.roleId">
-        <button type="button" @click="emit('edit', role.roleId)">编辑角色</button>
-        <button type="button" @click="emit('dataScope', role.roleId)">数据权限</button>
-        <RouterLink :to="`/roles/${role.roleId}/users`">分配用户</RouterLink>
+        <button data-button-name="角色修改" type="button" @click="emit('edit', role.roleId)">编辑角色</button>
+        <button data-button-name="角色修改" type="button" @click="emit('dataScope', role.roleId)">数据权限</button>
+        <RouterLink :to="`/roles/${role.roleId}/users`" data-button-name="角色修改">分配用户</RouterLink>
       </SystemMoreActions>
     </header>
 
@@ -67,8 +67,8 @@ const permissionSummary = computed(() => ({
         <strong>已选择 {{ selectedKeys.length }} 项权限</strong>
         <p>
           {{ permissionSummary.systems }} 个系统 · {{ permissionSummary.menus }} 个菜单 ·
-          {{ permissionSummary.pages }} 个页面 · {{ permissionSummary.buttons }} 个按钮 ·
-          {{ permissionSummary.columns }} 个列
+          {{ permissionSummary.pages }} 个页面 · {{ permissionSummary.buttons }} 项按钮权限 ·
+          {{ permissionSummary.columns }} 项列展示权限
         </p>
       </div>
       <label class="role-permission-all">
@@ -99,10 +99,11 @@ const permissionSummary = computed(() => ({
     <footer class="role-permission-footer">
       <span>权限修改仅对当前选中角色生效</span>
       <div class="role-permission-actions">
-        <button :disabled="loading || saving || !role" type="button" @click="emit('reset')">重置</button>
+        <button :disabled="loading || saving || !role" data-button-name="角色查询" type="button" @click="emit('reset')">重置</button>
         <button
             :disabled="loading || saving || !role"
             class="role-permission-save"
+            data-button-name="角色修改"
             type="button"
             @click="emit('save')"
         >

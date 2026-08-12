@@ -4,7 +4,7 @@ import SystemSelectField from '../components/SystemSelectField.vue'
 import {onMounted} from 'vue'
 import {RouterLink, useRoute} from 'vue-router'
 import {AppShell} from '@hk/ui/shell'
-import {type DictDataRow, exportCsv, showNotice} from '@hk/core'
+import {type DictDataRow, exportCsv, formatDisplayTime, showNotice} from '@hk/core'
 import {getService, runtimeEnv} from '@hk/config/runtime'
 import SystemMoreActions from '../components/SystemMoreActions.vue'
 import SystemPagination from '../components/SystemPagination.vue'
@@ -74,7 +74,7 @@ function handleExport() {
     {label: '默认值', value: (row) => (row.isDefault === 'Y' ? '是' : '否')},
     {label: '状态', value: (row) => (row.status === '0' ? '启用' : '停用')},
     {label: '备注', value: 'remark'},
-    {label: '创建时间', value: 'createTime'}
+    {label: '创建时间', value: (row) => formatDisplayTime(row.createTime)}
   ], rows.value)
 }
 
@@ -117,14 +117,14 @@ onMounted(initialize)
             <SystemSelectField v-model="query.status" :options="[{value:'',label:'全部'},{value:'0',label:'启用'},{value:'1',label:'停用'}]" placeholder="请选择" />
           </label>
           <div class="dict-data-actions">
-            <button :disabled="loading" class="dict-data-btn" @click="handleSearch">{{
+            <button :disabled="loading" class="dict-data-btn" data-button-name="字典查询" @click="handleSearch">{{
                 loading ? '查询中...' : '查询'
               }}
             </button>
-            <button class="dict-data-btn dict-data-btn--create" @click="openCreateForm">新增数据项</button>
+            <button class="dict-data-btn dict-data-btn--create" data-button-name="字典新增" @click="openCreateForm">新增数据项</button>
             <SystemMoreActions>
-              <button class="dict-data-btn dict-data-btn--plain" @click="handleReset">重置</button>
-              <button :disabled="!rows.length" class="dict-data-btn dict-data-btn--warning" @click="handleExport">导出
+              <button class="dict-data-btn dict-data-btn--plain" data-button-name="字典查询" @click="handleReset">重置</button>
+              <button :disabled="!rows.length" class="dict-data-btn dict-data-btn--warning" data-button-name="字典导出" @click="handleExport">导出
               </button>
             </SystemMoreActions>
           </div>
@@ -169,11 +169,11 @@ onMounted(initialize)
                     {{ row.status === '0' ? '启用' : '停用' }}
                   </span>
               </td>
-              <td>{{ row.createTime || '-' }}</td>
+              <td>{{ formatDisplayTime(row.createTime) }}</td>
               <td>
                 <div class="dict-data-row-actions">
-                  <button class="dict-data-link" @click="openEditForm(row.dictCode || '')">编辑</button>
-                  <button class="dict-data-link dict-data-link--danger" @click="handleDelete(row.dictCode || '')">删除
+                  <button class="dict-data-link" data-button-name="字典修改" @click="openEditForm(row.dictCode || '')">编辑</button>
+                  <button class="dict-data-link dict-data-link--danger" data-button-name="字典删除" @click="handleDelete(row.dictCode || '')">删除
                   </button>
                 </div>
               </td>

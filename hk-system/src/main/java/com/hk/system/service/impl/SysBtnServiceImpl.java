@@ -3,6 +3,8 @@ package com.hk.system.service.impl;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.hk.system.domain.SysBtn;
 import com.hk.system.mapper.SysBtnMapper;
+import com.hk.system.mapper.SysPageBtnMapper;
+import com.hk.system.mapper.SysRoleBtnMapper;
 import com.hk.system.service.ISysBtnService;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
@@ -15,6 +17,12 @@ public class SysBtnServiceImpl extends ServiceImpl<SysBtnMapper, SysBtn> impleme
 
     @Resource
     private SysBtnMapper btnMapper;
+
+    @Resource
+    private SysRoleBtnMapper roleBtnMapper;
+
+    @Resource
+    private SysPageBtnMapper pageBtnMapper;
 
     public List<SysBtn> selectBtnList(SysBtn query) {
         return btnMapper.selectBtnList(query);
@@ -46,7 +54,13 @@ public class SysBtnServiceImpl extends ServiceImpl<SysBtnMapper, SysBtn> impleme
         return list == null || list.isEmpty() ? 0 : btnMapper.batchUpdate(list);
     }
 
+    @Transactional(rollbackFor = Exception.class)
     public int deleteBtnByIds(Long[] btnIds) {
-        return btnIds == null || btnIds.length == 0 ? 0 : btnMapper.deleteBtnByIds(btnIds);
+        if (btnIds == null || btnIds.length == 0) {
+            return 0;
+        }
+        roleBtnMapper.deleteByBtnIds(btnIds);
+        pageBtnMapper.deleteByBtnIds(btnIds);
+        return btnMapper.deleteBtnByIds(btnIds);
     }
 }

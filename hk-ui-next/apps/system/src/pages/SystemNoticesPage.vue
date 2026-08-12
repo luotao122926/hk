@@ -4,7 +4,7 @@ import SystemSelectField from '../components/SystemSelectField.vue'
 import {onMounted} from 'vue'
 import {AppShell} from '@hk/ui/shell'
 import {getService, runtimeEnv} from '@hk/config/runtime'
-import {exportCsv, type NoticeRow, showNotice} from '@hk/core'
+import {exportCsv, formatDisplayTime, type NoticeRow, showNotice} from '@hk/core'
 import NoticeReadUsersDialog from '../components/NoticeReadUsersDialog.vue'
 import SystemMoreActions from '../components/SystemMoreActions.vue'
 import SystemPagination from '../components/SystemPagination.vue'
@@ -59,7 +59,7 @@ function handleExport() {
     {label: '公告类型', value: (row) => (row.noticeType === '2' ? '公告' : '通知')},
     {label: '状态', value: (row) => (row.status === '0' ? '正常' : '关闭')},
     {label: '创建人', value: 'createBy'},
-    {label: '创建时间', value: 'createTime'},
+    {label: '创建时间', value: (row) => formatDisplayTime(row.createTime)},
     {label: '公告内容', value: 'noticeContent'}
   ], rows.value)
 }
@@ -129,14 +129,14 @@ onMounted(fetchNotices)
             <SystemSelectField v-model="query.status" :options="[{value:'',label:'全部'},{value:'0',label:'正常'},{value:'1',label:'关闭'}]" placeholder="请选择" />
           </label>
           <div class="notice-actions">
-            <button :disabled="loading" class="notice-btn" @click="handleSearch">{{
+            <button :disabled="loading" class="notice-btn" data-button-name="公告查询" @click="handleSearch">{{
                 loading ? '查询中...' : '查询'
               }}
             </button>
-            <button class="notice-btn notice-btn--create" @click="openCreateForm">新增公告</button>
+            <button class="notice-btn notice-btn--create" data-button-name="公告新增" @click="openCreateForm">新增公告</button>
             <SystemMoreActions>
-              <button class="notice-btn notice-btn--plain" @click="handleReset">重置</button>
-              <button :disabled="!rows.length" class="notice-btn notice-btn--warning" @click="handleExport">导出
+              <button class="notice-btn notice-btn--plain" data-button-name="公告查询" @click="handleReset">重置</button>
+              <button :disabled="!rows.length" class="notice-btn notice-btn--warning" data-button-name="公告导出" @click="handleExport">导出
               </button>
             </SystemMoreActions>
           </div>
@@ -178,12 +178,12 @@ onMounted(fetchNotices)
                   </span>
               </td>
               <td>{{ row.createBy || '-' }}</td>
-              <td>{{ row.createTime || '-' }}</td>
+              <td>{{ formatDisplayTime(row.createTime) }}</td>
               <td class="notice-content">{{ row.noticeContent || '-' }}</td>
               <td>
                 <div class="notice-row-actions">
-                  <button class="notice-link" @click="openEditForm(row.noticeId || '')">编辑</button>
-                  <button class="notice-link notice-link--danger" @click="handleDelete(row.noticeId || '')">删除
+                  <button class="notice-link" data-button-name="公告修改" @click="openEditForm(row.noticeId || '')">编辑</button>
+                  <button class="notice-link notice-link--danger" data-button-name="公告删除" @click="handleDelete(row.noticeId || '')">删除
                   </button>
                   <SystemMoreActions>
                     <button class="notice-link" @click="handleReadUsers(row)">已读用户</button>

@@ -60,7 +60,7 @@ const displayText = computed(() => {
   if (!parsed) {
     return ''
   }
-  const datePart = `${pad(parsed.year)}/${pad(parsed.month + 1)}/${pad(parsed.day)}`
+  const datePart = `${pad(parsed.year)}-${pad(parsed.month + 1)}-${pad(parsed.day)}`
   if (props.type === 'datetime-local') {
     return `${datePart} ${parsed.hour}:${parsed.minute}`
   }

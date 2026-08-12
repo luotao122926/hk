@@ -2,7 +2,7 @@
 import SystemSelectField from './SystemSelectField.vue'
 
 import {watch} from 'vue'
-import {exportCsv, type JobLogRow, type JobRow, showNotice} from '@hk/core'
+import {exportCsv, formatDisplayTime, type JobLogRow, type JobRow, showNotice} from '@hk/core'
 import SystemDateRangeField from './SystemDateRangeField.vue'
 import SystemMoreActions from './SystemMoreActions.vue'
 import SystemPagination from './SystemPagination.vue'
@@ -68,8 +68,8 @@ function handleExport() {
     {label: '执行状态', value: (row) => row.status === '0' ? '成功' : '失败'},
     {label: '日志信息', value: 'jobMessage'},
     {label: '异常信息', value: 'exceptionInfo'},
-    {label: '开始时间', value: 'startTime'},
-    {label: '结束时间', value: 'endTime'}
+    {label: '开始时间', value: (row) => formatDisplayTime(row.startTime || row.createTime)},
+    {label: '结束时间', value: (row) => formatDisplayTime(row.endTime)}
   ], rows.value)
 }
 </script>
@@ -137,7 +137,7 @@ function handleExport() {
               <td>{{ row.invokeTarget || '-' }}</td>
               <td><span :class="row.status === '0' ? 'is-success' : 'is-failed'" class="job-log-status">{{ row.status === '0' ? '成功' : '失败' }}</span></td>
               <td>{{ row.exceptionInfo || row.jobMessage || '-' }}</td>
-              <td>{{ row.startTime || row.createTime || '-' }}</td>
+              <td>{{ formatDisplayTime(row.startTime || row.createTime) }}</td>
               <td>
                 <div class="job-log-row-actions">
                   <button :disabled="deletingId === row.jobLogId" class="job-log-link job-log-danger" type="button" @click="handleDelete(row)">
