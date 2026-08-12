@@ -83,12 +83,12 @@ onMounted(fetchApis)
             <SystemSelectField v-model="query.operationType" :options="[{value:'',label:'全部'},{value:'PULL',label:'拉取'},{value:'PUSH',label:'推送'}]" placeholder="请选择" />
           </label>
           <div class="integration-actions">
-            <button :disabled="loading" class="integration-btn" type="button" @click="handleSearch">
+            <button :disabled="loading" class="integration-btn" data-button-name="查询" type="button" @click="handleSearch">
               {{ loading ? '查询中...' : '查询' }}
             </button>
-            <button class="integration-btn integration-btn--create" type="button" @click="openCreateForm">新增</button>
+            <button class="integration-btn integration-btn--create" data-button-name="新增" type="button" @click="openCreateForm">新增</button>
             <SystemMoreActions>
-              <button class="integration-btn integration-btn--plain" type="button" @click="handleReset">重置</button>
+              <button class="integration-btn integration-btn--plain" data-button-name="重置" type="button" @click="handleReset">重置</button>
             </SystemMoreActions>
           </div>
         </div>
@@ -132,9 +132,10 @@ onMounted(fetchApis)
               </td>
               <td>
                 <div class="integration-row-actions">
-                  <button class="integration-link" type="button" @click="openEditForm(row.id || '')">编辑</button>
+                  <button class="integration-link" data-button-name="编辑" type="button" @click="openEditForm(row.id || '')">编辑</button>
                   <button
                       class="integration-link integration-link--danger"
+                      data-button-name="删除"
                       type="button"
                       @click="handleDelete(row.id || '', row.apiName || row.apiCode)"
                   >删除</button>

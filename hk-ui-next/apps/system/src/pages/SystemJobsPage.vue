@@ -107,14 +107,14 @@ onMounted(fetchJobs)
             <SystemSelectField v-model="query.status" :options="[{value:'',label:'全部'},{value:'0',label:'正常'},{value:'1',label:'暂停'}]" placeholder="请选择" />
           </label>
           <div class="job-actions">
-            <button :disabled="loading" class="job-btn" type="button" @click="handleSearch">
+            <button :disabled="loading" class="job-btn" data-button-name="查询" type="button" @click="handleSearch">
               {{ loading ? '查询中...' : '查询' }}
             </button>
-            <button class="job-btn job-btn--create" type="button" @click="openCreateForm">新增任务</button>
+            <button class="job-btn job-btn--create" data-button-name="新增任务" type="button" @click="openCreateForm">新增任务</button>
             <SystemMoreActions>
-              <button type="button" @click="handleReset">重置</button>
-              <button :disabled="!rows.length" type="button" @click="handleExport">导出</button>
-              <button type="button" @click="openLogs()">任务日志</button>
+              <button data-button-name="重置" type="button" @click="handleReset">重置</button>
+              <button :disabled="!rows.length" data-button-name="导出" type="button" @click="handleExport">导出</button>
+              <button data-button-name="任务日志" type="button" @click="openLogs()">任务日志</button>
             </SystemMoreActions>
           </div>
         </div>
@@ -158,14 +158,14 @@ onMounted(fetchJobs)
               </td>
               <td>
                 <div class="job-row-actions">
-                  <button class="job-link" type="button" @click="openEditForm(row.jobId || '')">编辑</button>
-                  <button class="job-link job-link--danger" type="button" @click="handleDelete(row)">删除</button>
+                  <button class="job-link" data-button-name="编辑" type="button" @click="openEditForm(row.jobId || '')">编辑</button>
+                  <button class="job-link job-link--danger" data-button-name="删除" type="button" @click="handleDelete(row)">删除</button>
                   <SystemMoreActions :label="`${row.jobName}更多操作`">
-                    <button :disabled="mutatingId === row.jobId" type="button" @click="handleToggle(row)">
+                    <button :disabled="mutatingId === row.jobId" data-button-name="启用|停用" type="button" @click="handleToggle(row)">
                       {{ row.status === '0' ? '暂停任务' : '启用任务' }}
                     </button>
-                    <button :disabled="mutatingId === row.jobId" type="button" @click="handleRun(row)">立即执行</button>
-                    <button type="button" @click="openLogs(row)">执行日志</button>
+                    <button :disabled="mutatingId === row.jobId" data-button-name="立即执行" type="button" @click="handleRun(row)">立即执行</button>
+                    <button data-button-name="执行日志" type="button" @click="openLogs(row)">执行日志</button>
                   </SystemMoreActions>
                 </div>
               </td>

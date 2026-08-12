@@ -30,6 +30,21 @@ function declaredNames(element: HTMLElement) {
       .filter(Boolean)
 }
 
+export function isSystemButtonDeclarationAllowed(
+    buttonId: unknown,
+    buttonNames: unknown,
+    ignored: boolean,
+    state: SystemButtonAccessState
+) {
+  if (ignored || state.unrestricted) return true
+  if (!state.loaded) return false
+  if (buttonId !== undefined && buttonId !== null && String(buttonId) !== '') {
+    return state.buttonIds.some(id => String(id) === String(buttonId))
+  }
+  const names = String(buttonNames || '').split('|').map(normalize).filter(Boolean)
+  return names.length > 0 && state.buttons.some(button => names.includes(normalize(button.name)))
+}
+
 function matchesButtonName(buttonName: string, label: string) {
   if (buttonName === label || buttonName.endsWith(label)) return true
   return Object.entries(ACTION_ALIASES).some(([permissionAction, labels]) =>
@@ -48,9 +63,10 @@ export function isSystemButtonAllowed(element: HTMLElement, state: SystemButtonA
   if (isStructural(element) || state.unrestricted) return true
   if (!state.loaded) return false
   const explicitId = element.dataset.buttonId
-  if (explicitId) return state.buttonIds.some(id => String(id) === explicitId)
   const names = declaredNames(element)
-  if (names.length) return state.buttons.some(button => names.includes(normalize(button.name)))
+  if (explicitId || names.length) {
+    return isSystemButtonDeclarationAllowed(explicitId, names.join('|'), false, state)
+  }
   const label = normalize(element.getAttribute('aria-label') || element.textContent)
   if (!label) return true
   return state.buttons.some(button => matchesButtonName(normalize(button.name), label))

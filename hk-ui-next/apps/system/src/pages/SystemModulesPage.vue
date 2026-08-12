@@ -104,13 +104,13 @@ onMounted(state.fetchSystemModules)
             <SystemSelectField v-model="state.query.systemType" :options="[{value:'',label:'全部'},{value:'0',label:'系统管理'},{value:'1',label:'业务平台'}]" placeholder="请选择" />
           </label>
           <div class="module-actions">
-            <button :disabled="state.loading.value" class="module-btn" @click="handleSearch">
+            <button :disabled="state.loading.value" class="module-btn" data-button-name="查询" @click="handleSearch">
               {{ state.loading.value ? '查询中...' : '查询' }}
             </button>
-            <button class="module-btn module-btn--create" @click="handleOpenCreate">新增系统模块</button>
+            <button class="module-btn module-btn--create" data-button-name="新增系统模块" @click="handleOpenCreate">新增系统模块</button>
             <SystemMoreActions>
-              <button class="module-btn module-btn--plain" @click="handleReset">重置</button>
-              <button :disabled="!state.rows.value.length" class="module-btn module-btn--warning" @click="handleExport">
+              <button class="module-btn module-btn--plain" data-button-name="重置" @click="handleReset">重置</button>
+              <button :disabled="!state.rows.value.length" class="module-btn module-btn--warning" data-button-name="导出" @click="handleExport">
                 导出
               </button>
             </SystemMoreActions>
@@ -167,8 +167,8 @@ onMounted(state.fetchSystemModules)
               <td>{{ formatDisplayTime(row.createTime) }}</td>
               <td>
                 <div class="module-row-actions">
-                  <button class="module-link" @click="handleOpenEdit(row.systemId || '')">编辑</button>
-                  <button class="module-link module-link--danger" @click="handleDelete(row)">删除</button>
+                  <button class="module-link" data-button-name="编辑" @click="handleOpenEdit(row.systemId || '')">编辑</button>
+                  <button class="module-link module-link--danger" data-button-name="删除" @click="handleDelete(row)">删除</button>
                 </div>
               </td>
             </tr>

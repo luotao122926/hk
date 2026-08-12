@@ -158,6 +158,16 @@ positioning for toolbar commands, because it can cover filters or detach command
 - Prefer `data-button-id` on a button when its database `btn_id` is known; otherwise use `data-button-name` matching the
   exact `sys_btn.btn_name`. The shared directive may use the visible label as a compatibility fallback, but new pages
   should declare an explicit identifier or name.
+- Treat route-page `data-button-name` declarations as the canonical page-button inventory. When synchronizing `sys_btn`,
+  insert missing `(page_id, btn_name)` rows, remove rows not declared by that page, migrate duplicate-row role grants to
+  the retained button, and delete stale `sys_role_btn` plus legacy `sys_page_btn` references in one transaction. Exclude
+  dialog confirmation, pagination, dropdown, tab, tree-expansion, and other structural controls from this inventory.
+- Give every independently authorizable business operation its own exact button name. Detail, status toggle, password
+  reset, role assignment, data-scope assignment, execution, retry, and similar operations must not reuse a generic query
+  or edit declaration merely because they call the same page composable. `sys_btn.btn_name` must exactly match the
+  normal visible text of the page control, such as `查询`, `新增用户`, `重置`, `编辑`, or `删除`; do not add a page-name
+  prefix that is absent from the UI. Split dynamic alternatives such as `启用|停用` into separate database rows. Include
+  visible page commands that navigate elsewhere, such as `个人中心`, while continuing to exclude structural controls.
 - `SystemMoreActions` must filter its teleported menu items through the same button permission state and hide the `···`
   trigger when no menu action is authorized. Structural controls such as dialog cancel/close/confirm, pagination, and
   history-tab controls are excluded from business-button filtering.

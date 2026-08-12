@@ -138,21 +138,21 @@ onMounted(fetchLogininfors)
               type="datetime-local"
           />
           <div class="login-actions">
-            <button :disabled="loading" class="login-btn" data-button-name="登录查询" @click="handleSearch">{{
+            <button :disabled="loading" class="login-btn" data-button-name="查询" @click="handleSearch">{{
                 loading ? '查询中...' : '查询'
               }}
             </button>
-            <button :disabled="deleting || !selectedIds.length" class="login-btn login-btn--danger" data-button-name="登录删除"
+            <button :disabled="deleting || !selectedIds.length" class="login-btn login-btn--danger" data-button-name="删除选中"
                     @click="handleDelete()">
               {{ deleting ? '删除中...' : '删除选中' }}
             </button>
             <SystemMoreActions>
-              <button class="login-btn login-btn--plain" data-button-name="登录查询" @click="handleReset">重置</button>
-              <button :disabled="!rows.length" class="login-btn login-btn--warning" data-button-name="日志导出" @click="handleExport">导出</button>
-              <button :disabled="cleaning" class="login-btn login-btn--danger" @click="handleClean">
+              <button class="login-btn login-btn--plain" data-button-name="重置" @click="handleReset">重置</button>
+              <button :disabled="!rows.length" class="login-btn login-btn--warning" data-button-name="导出" @click="handleExport">导出</button>
+              <button :disabled="cleaning" class="login-btn login-btn--danger" data-button-name="清空日志" @click="handleClean">
                 {{ cleaning ? '清空中...' : '清空日志' }}
               </button>
-              <button :disabled="unlocking || selectedUserNames.length !== 1" class="login-btn login-btn--soft"
+              <button :disabled="unlocking || selectedUserNames.length !== 1" class="login-btn login-btn--soft" data-button-name="解锁用户"
                       @click="handleUnlock">
                 {{ unlocking ? '解锁中...' : '解锁用户' }}
               </button>
@@ -197,7 +197,7 @@ onMounted(fetchLogininfors)
               <td>{{ row.msg || '-' }}</td>
               <td>{{ formatDisplayTime(row.accessTime) }}</td>
               <td>
-                <button class="login-link login-link--danger" data-button-name="登录删除" @click="handleDelete(row.infoId || '')">删除</button>
+                <button class="login-link login-link--danger" data-button-name="删除" @click="handleDelete(row.infoId || '')">删除</button>
               </td>
             </tr>
             </tbody>

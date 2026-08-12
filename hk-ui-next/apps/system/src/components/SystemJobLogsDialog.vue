@@ -105,9 +105,9 @@ function handleExport() {
               {{ loading ? '查询中...' : '查询' }}
             </button>
             <SystemMoreActions>
-              <button type="button" @click="handleReset">重置</button>
-              <button :disabled="!rows.length" type="button" @click="handleExport">导出</button>
-              <button :disabled="cleaning" class="job-log-danger" type="button" @click="handleClean">
+              <button data-button-access-ignore="true" type="button" @click="handleReset">重置</button>
+              <button :disabled="!rows.length" data-button-access-ignore="true" type="button" @click="handleExport">导出</button>
+              <button :disabled="cleaning" class="job-log-danger" data-button-access-ignore="true" type="button" @click="handleClean">
                 {{ cleaning ? '清空中...' : '清空日志' }}
               </button>
             </SystemMoreActions>

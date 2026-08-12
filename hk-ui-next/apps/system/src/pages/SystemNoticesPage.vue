@@ -129,14 +129,14 @@ onMounted(fetchNotices)
             <SystemSelectField v-model="query.status" :options="[{value:'',label:'全部'},{value:'0',label:'正常'},{value:'1',label:'关闭'}]" placeholder="请选择" />
           </label>
           <div class="notice-actions">
-            <button :disabled="loading" class="notice-btn" data-button-name="公告查询" @click="handleSearch">{{
+            <button :disabled="loading" class="notice-btn" data-button-name="查询" @click="handleSearch">{{
                 loading ? '查询中...' : '查询'
               }}
             </button>
-            <button class="notice-btn notice-btn--create" data-button-name="公告新增" @click="openCreateForm">新增公告</button>
+            <button class="notice-btn notice-btn--create" data-button-name="新增公告" @click="openCreateForm">新增公告</button>
             <SystemMoreActions>
-              <button class="notice-btn notice-btn--plain" data-button-name="公告查询" @click="handleReset">重置</button>
-              <button :disabled="!rows.length" class="notice-btn notice-btn--warning" data-button-name="公告导出" @click="handleExport">导出
+              <button class="notice-btn notice-btn--plain" data-button-name="重置" @click="handleReset">重置</button>
+              <button :disabled="!rows.length" class="notice-btn notice-btn--warning" data-button-name="导出" @click="handleExport">导出
               </button>
             </SystemMoreActions>
           </div>
@@ -182,11 +182,11 @@ onMounted(fetchNotices)
               <td class="notice-content">{{ row.noticeContent || '-' }}</td>
               <td>
                 <div class="notice-row-actions">
-                  <button class="notice-link" data-button-name="公告修改" @click="openEditForm(row.noticeId || '')">编辑</button>
-                  <button class="notice-link notice-link--danger" data-button-name="公告删除" @click="handleDelete(row.noticeId || '')">删除
+                  <button class="notice-link" data-button-name="编辑" @click="openEditForm(row.noticeId || '')">编辑</button>
+                  <button class="notice-link notice-link--danger" data-button-name="删除" @click="handleDelete(row.noticeId || '')">删除
                   </button>
                   <SystemMoreActions>
-                    <button class="notice-link" @click="handleReadUsers(row)">已读用户</button>
+                    <button class="notice-link" data-button-name="已读用户" @click="handleReadUsers(row)">已读用户</button>
                   </SystemMoreActions>
                 </div>
               </td>

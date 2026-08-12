@@ -1,6 +1,24 @@
 <script lang="ts" setup>
-import {computed, nextTick, onMounted, onUnmounted, shallowRef, useTemplateRef, inject, type Ref} from 'vue'
-import {SYSTEM_BUTTON_ACCESS_KEY, isSystemButtonAllowed, type SystemButtonAccessState} from '../directives/systemButtonAccess'
+import {
+  computed,
+  Fragment,
+  inject,
+  isVNode,
+  nextTick,
+  onMounted,
+  onUnmounted,
+  shallowRef,
+  useSlots,
+  useTemplateRef,
+  type Ref,
+  type VNode
+} from 'vue'
+import {
+  SYSTEM_BUTTON_ACCESS_KEY,
+  isSystemButtonAllowed,
+  isSystemButtonDeclarationAllowed,
+  type SystemButtonAccessState
+} from '../directives/systemButtonAccess'
 
 withDefaults(
     defineProps<{
@@ -20,7 +38,31 @@ const menuStyle = shallowRef<Record<string, string>>({})
 const triggerRef = useTemplateRef<HTMLButtonElement>('trigger')
 const menuRef = useTemplateRef<HTMLElement>('menu')
 const access = inject<Ref<SystemButtonAccessState> | undefined>(SYSTEM_BUTTON_ACCESS_KEY, undefined)
-const hasVisibleItems = shallowRef(true)
+const slots = useSlots()
+
+function slotDeclarations(nodes: VNode[]): Array<{id?: unknown; names?: unknown; ignored: boolean}> {
+  return nodes.flatMap((node) => {
+    const props = node.props || {}
+    const declaration = props['data-button-id'] || props['data-button-name'] || props['data-button-access-ignore'] === 'true'
+        ? [{
+          id: props['data-button-id'],
+          names: props['data-button-name'],
+          ignored: props['data-button-access-ignore'] === 'true'
+        }]
+        : []
+    if (node.type === Fragment && Array.isArray(node.children)) {
+      return [...declaration, ...slotDeclarations(node.children.filter(isVNode))]
+    }
+    return declaration
+  })
+}
+
+const hasVisibleItems = computed(() => {
+  const state = access?.value
+  if (!state) return true
+  const declarations = slotDeclarations((slots.default?.() || []).filter(isVNode))
+  return declarations.some(item => isSystemButtonDeclarationAllowed(item.id, item.names, item.ignored, state))
+})
 
 async function updatePosition() {
   if (!open.value || !triggerRef.value) return
@@ -48,7 +90,6 @@ async function filterMenu() {
   items.forEach(item => {
     item.style.display = isSystemButtonAllowed(item, access.value) ? '' : 'none'
   })
-  hasVisibleItems.value = items.some(item => item.style.display !== 'none')
 }
 
 async function toggleMenu() {

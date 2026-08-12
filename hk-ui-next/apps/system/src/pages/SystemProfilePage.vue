@@ -81,6 +81,7 @@ onMounted(fetchProfile)
 
 <template>
   <AppShell
+      data-button-access-managed
       :accent="service.accent"
       :env-label="runtimeEnv.appEnv"
       :title="`${service.title} / 个人中心`"

@@ -72,12 +72,12 @@ function userInitial(name?: string) {
         <SystemSelectField v-model="status" :options="[{value:'',label:'全部'},{value:'0',label:'启用'},{value:'1',label:'停用'}]" placeholder="请选择" />
       </label>
       <div class="role-list-actions">
-        <button :disabled="loading" class="role-command role-command--primary" data-button-name="角色查询" type="button" @click="emit('search')">
+        <button :disabled="loading" class="role-command role-command--primary" data-button-name="查询" type="button" @click="emit('search')">
           {{ loading ? '查询中...' : '查询' }}
         </button>
-        <button class="role-command role-command--create" data-button-name="角色新增" type="button" @click="emit('create')">新增角色</button>
+        <button class="role-command role-command--create" data-button-name="新增角色" type="button" @click="emit('create')">新增角色</button>
         <SystemMoreActions>
-          <button class="role-command" data-button-name="角色查询" type="button" @click="emit('reset')">重置</button>
+          <button class="role-command" data-button-name="重置" type="button" @click="emit('reset')">重置</button>
         </SystemMoreActions>
       </div>
     </div>
@@ -111,14 +111,14 @@ function userInitial(name?: string) {
           </span>
 
           <div class="role-list-row-actions">
-            <button data-button-name="角色修改" type="button" @click="emit('edit', row.roleId || '')">编辑</button>
-            <button class="is-danger" data-button-name="角色删除" type="button" @click="emit('remove', row)">删除</button>
+            <button data-button-name="编辑" type="button" @click="emit('edit', row.roleId || '')">编辑</button>
+            <button class="is-danger" data-button-name="删除" type="button" @click="emit('remove', row)">删除</button>
             <SystemMoreActions>
-              <button data-button-name="角色修改" type="button" @click="emit('toggleStatus', row)">
+              <button data-button-name="启用|停用" type="button" @click="emit('toggleStatus', row)">
                 {{ row.status === '0' ? '停用' : '启用' }}
               </button>
-              <button data-button-name="角色修改" type="button" @click="emit('dataScope', row.roleId || '')">数据权限</button>
-              <RouterLink :to="`/roles/${row.roleId}/users`" data-button-name="角色修改">分配用户</RouterLink>
+              <button data-button-name="数据权限" type="button" @click="emit('dataScope', row.roleId || '')">数据权限</button>
+              <RouterLink :to="`/roles/${row.roleId}/users`" data-button-name="分配用户">分配用户</RouterLink>
             </SystemMoreActions>
           </div>
         </div>

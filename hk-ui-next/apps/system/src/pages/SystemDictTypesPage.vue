@@ -102,15 +102,15 @@ onMounted(fetchDictTypes)
           </label>
           <SystemDateRangeField v-model:end="query.endTime" v-model:start="query.beginTime"/>
           <div class="dict-actions">
-            <button :disabled="loading" class="dict-btn" data-button-name="字典查询" @click="handleSearch">{{
+            <button :disabled="loading" class="dict-btn" data-button-name="查询" @click="handleSearch">{{
                 loading ? '查询中...' : '查询'
               }}
             </button>
-            <button class="dict-btn dict-btn--create" data-button-name="字典新增" @click="openCreateForm">新增字典类型</button>
+            <button class="dict-btn dict-btn--create" data-button-name="新增字典类型" @click="openCreateForm">新增字典类型</button>
             <SystemMoreActions>
-              <button class="dict-btn dict-btn--plain" data-button-name="字典查询" @click="handleReset">重置</button>
-              <button :disabled="!rows.length" class="dict-btn dict-btn--warning" data-button-name="字典导出" @click="handleExport">导出</button>
-              <button :disabled="refreshing" class="dict-btn dict-btn--soft" @click="handleRefreshCache">
+              <button class="dict-btn dict-btn--plain" data-button-name="重置" @click="handleReset">重置</button>
+              <button :disabled="!rows.length" class="dict-btn dict-btn--warning" data-button-name="导出" @click="handleExport">导出</button>
+              <button :disabled="refreshing" class="dict-btn dict-btn--soft" data-button-name="刷新缓存" @click="handleRefreshCache">
                 {{ refreshing ? '刷新中...' : '刷新缓存' }}
               </button>
             </SystemMoreActions>
@@ -155,10 +155,10 @@ onMounted(fetchDictTypes)
               <td>{{ formatDisplayTime(row.createTime) }}</td>
               <td>
                 <div class="dict-row-actions">
-                  <button class="dict-link" data-button-name="字典修改" @click="openEditForm(row.dictId || '')">编辑</button>
-                  <button class="dict-link dict-link--danger" data-button-name="字典删除" @click="handleDelete(row.dictId || '')">删除</button>
+                  <button class="dict-link" data-button-name="编辑" @click="openEditForm(row.dictId || '')">编辑</button>
+                  <button class="dict-link dict-link--danger" data-button-name="删除" @click="handleDelete(row.dictId || '')">删除</button>
                   <SystemMoreActions>
-                    <RouterLink :to="`/dicts/${row.dictId}/data`" class="dict-link" data-button-name="字典查询">数据项</RouterLink>
+                    <RouterLink :to="`/dicts/${row.dictId}/data`" class="dict-link" data-button-name="数据项">数据项</RouterLink>
                   </SystemMoreActions>
                 </div>
               </td>

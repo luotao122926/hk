@@ -106,12 +106,12 @@ onMounted(fetchMessages)
             <SystemSelectField v-model="query.status" :options="[{value:'',label:'全部'},{value:'0',label:'待发送'},{value:'1',label:'成功'},{value:'2',label:'失败'},{value:'3',label:'发送中'}]" placeholder="请选择" />
           </label>
           <div class="message-actions">
-            <button :disabled="loading" class="message-btn" @click="handleSearch">
+            <button :disabled="loading" class="message-btn" data-button-name="查询" @click="handleSearch">
               {{ loading ? '查询中...' : '查询' }}
             </button>
             <SystemMoreActions>
-              <button class="message-btn message-btn--plain" @click="handleReset">重置</button>
-              <button :disabled="loading" class="message-btn message-btn--soft" @click="fetchMessages">刷新</button>
+              <button class="message-btn message-btn--plain" data-button-name="重置" @click="handleReset">重置</button>
+              <button :disabled="loading" class="message-btn message-btn--soft" data-button-name="刷新" @click="fetchMessages">刷新</button>
             </SystemMoreActions>
           </div>
         </div>
@@ -161,6 +161,7 @@ onMounted(fetchMessages)
                   <button
                       :disabled="resending || !canResend(row)"
                       class="message-link"
+                      data-button-name="重发"
                       @click="handleResend(row)"
                   >
                     {{ resending ? '重发中...' : '重发' }}

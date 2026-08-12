@@ -102,16 +102,16 @@ onMounted(fetchConfigs)
           </label>
           <SystemDateRangeField v-model:end="query.endTime" v-model:start="query.beginTime"/>
           <div class="config-actions">
-            <button :disabled="loading" class="config-btn" data-button-name="参数查询" @click="handleSearch">{{
+            <button :disabled="loading" class="config-btn" data-button-name="查询" @click="handleSearch">{{
                 loading ? '查询中...' : '查询'
               }}
             </button>
-            <button class="config-btn config-btn--create" data-button-name="参数新增" @click="openCreateForm">新增参数</button>
+            <button class="config-btn config-btn--create" data-button-name="新增参数" @click="openCreateForm">新增参数</button>
             <SystemMoreActions>
-              <button class="config-btn config-btn--plain" data-button-name="参数查询" @click="handleReset">重置</button>
-              <button :disabled="!rows.length" class="config-btn config-btn--warning" data-button-name="参数导出" @click="handleExport">导出
+              <button class="config-btn config-btn--plain" data-button-name="重置" @click="handleReset">重置</button>
+              <button :disabled="!rows.length" class="config-btn config-btn--warning" data-button-name="导出" @click="handleExport">导出
               </button>
-              <button :disabled="refreshing" class="config-btn config-btn--soft" @click="handleRefreshCache">
+              <button :disabled="refreshing" class="config-btn config-btn--soft" data-button-name="刷新缓存" @click="handleRefreshCache">
                 {{ refreshing ? '刷新中...' : '刷新缓存' }}
               </button>
             </SystemMoreActions>
@@ -158,8 +158,8 @@ onMounted(fetchConfigs)
               <td>{{ formatDisplayTime(row.createTime) }}</td>
               <td>
                 <div class="config-row-actions">
-                  <button class="config-link" data-button-name="参数修改" @click="openEditForm(row.configId || '')">编辑</button>
-                  <button class="config-link config-link--danger" data-button-name="参数删除" @click="handleDelete(row.configId || '')">删除
+                  <button class="config-link" data-button-name="编辑" @click="openEditForm(row.configId || '')">编辑</button>
+                  <button class="config-link config-link--danger" data-button-name="删除" @click="handleDelete(row.configId || '')">删除
                   </button>
                 </div>
               </td>

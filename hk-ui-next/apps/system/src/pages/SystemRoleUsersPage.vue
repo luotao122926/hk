@@ -135,7 +135,7 @@ onMounted(fetchAll)
         </div>
         <div class="role-summary-links">
           <SystemMoreActions>
-            <RouterLink class="role-btn role-btn--plain" to="/roles">返回角色列表</RouterLink>
+            <RouterLink class="role-btn role-btn--plain" data-button-access-ignore="true" to="/roles">返回角色列表</RouterLink>
           </SystemMoreActions>
         </div>
       </section>
@@ -149,7 +149,7 @@ onMounted(fetchAll)
             <h3>已分配用户</h3>
             <p class="hk-card-desc">当前共 {{ allocatedTotal }} 位用户持有该角色。</p>
           </div>
-          <button :disabled="syncing || !selectedAllocatedIds.length" class="role-btn" @click="handleRemoveSelected">
+          <button :disabled="syncing || !selectedAllocatedIds.length" class="role-btn" data-button-name="批量移除" @click="handleRemoveSelected">
             {{ syncing ? '处理中...' : `批量移除 (${selectedAllocatedIds.length})` }}
           </button>
         </div>
@@ -166,9 +166,9 @@ onMounted(fetchAll)
                    @keyup.enter="handleAllocatedSearch"/>
           </label>
           <div class="filters-actions">
-            <button :disabled="loading" class="role-btn" @click="handleAllocatedSearch">查询</button>
+            <button :disabled="loading" class="role-btn" data-button-name="查询" @click="handleAllocatedSearch">查询</button>
             <SystemMoreActions>
-              <button class="role-btn role-btn--plain" @click="handleAllocatedReset">重置</button>
+              <button class="role-btn role-btn--plain" data-button-name="重置" @click="handleAllocatedReset">重置</button>
             </SystemMoreActions>
           </div>
         </div>
@@ -213,7 +213,7 @@ onMounted(fetchAll)
                   </span>
               </td>
               <td>
-                <button class="role-link role-link--danger" @click="handleRemoveUser(row.userId)">移除</button>
+                <button class="role-link role-link--danger" data-button-name="移除" @click="handleRemoveUser(row.userId)">移除</button>
               </td>
             </tr>
             </tbody>
@@ -236,7 +236,7 @@ onMounted(fetchAll)
             <h3>待分配用户</h3>
             <p class="hk-card-desc">当前共 {{ candidateTotal }} 位用户可加入该角色。</p>
           </div>
-          <button :disabled="syncing || !selectedCandidateIds.length" class="role-btn role-btn--create"
+          <button :disabled="syncing || !selectedCandidateIds.length" class="role-btn role-btn--create" data-button-name="批量分配"
                   @click="handleAssignSelected">
             {{ syncing ? '处理中...' : `批量分配 (${selectedCandidateIds.length})` }}
           </button>
@@ -254,9 +254,9 @@ onMounted(fetchAll)
                    @keyup.enter="handleCandidateSearch"/>
           </label>
           <div class="filters-actions">
-            <button :disabled="loading" class="role-btn" @click="handleCandidateSearch">查询</button>
+            <button :disabled="loading" class="role-btn" data-button-name="查询" @click="handleCandidateSearch">查询</button>
             <SystemMoreActions>
-              <button class="role-btn role-btn--plain" @click="handleCandidateReset">重置</button>
+              <button class="role-btn role-btn--plain" data-button-name="重置" @click="handleCandidateReset">重置</button>
             </SystemMoreActions>
           </div>
         </div>

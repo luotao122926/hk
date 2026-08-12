@@ -86,14 +86,14 @@ onMounted(fetchDepts)
             <SystemSelectField v-model="query.status" :options="[{value:'',label:'全部'},{value:'0',label:'启用'},{value:'1',label:'停用'}]" placeholder="请选择" />
           </label>
           <div class="dept-actions">
-            <button :disabled="loading" class="dept-btn" data-button-name="部门查询" @click="handleSearch">{{
+            <button :disabled="loading" class="dept-btn" data-button-name="查询" @click="handleSearch">{{
                 loading ? '查询中...' : '查询'
               }}
             </button>
-            <button class="dept-btn dept-btn--soft" data-button-name="部门新增" @click="openCreateForm()">新增部门</button>
+            <button class="dept-btn dept-btn--soft" data-button-name="新增部门" @click="openCreateForm()">新增部门</button>
             <SystemMoreActions>
-              <button class="dept-btn dept-btn--plain" data-button-name="部门查询" @click="handleReset">重置</button>
-              <button :disabled="sortSaving" class="dept-btn dept-btn--create" @click="handleSaveSort">
+              <button class="dept-btn dept-btn--plain" data-button-name="重置" @click="handleReset">重置</button>
+              <button :disabled="sortSaving" class="dept-btn dept-btn--create" data-button-name="保存排序" @click="handleSaveSort">
                 {{ sortSaving ? '保存中...' : '保存排序' }}
               </button>
             </SystemMoreActions>
@@ -147,9 +147,9 @@ onMounted(fetchDepts)
               <td>{{ formatDisplayTime(item.row.createTime) }}</td>
               <td>
                 <div class="dept-row-actions">
-                  <button class="dept-link" data-button-name="部门修改" @click="openEditForm(item.row.deptId || '')">编辑</button>
-                  <button class="dept-link" data-button-name="部门新增" @click="openCreateForm(item.row)">新增子部门</button>
-                  <button v-if="item.row.parentId !== 0" class="dept-link dept-link--danger"
+                  <button class="dept-link" data-button-name="编辑" @click="openEditForm(item.row.deptId || '')">编辑</button>
+                  <button class="dept-link" data-button-name="新增子部门" @click="openCreateForm(item.row)">新增子部门</button>
+                  <button v-if="item.row.parentId !== 0" class="dept-link dept-link--danger" data-button-name="删除"
                           @click="handleDelete(item.row.deptId || '')">删除
                   </button>
                 </div>

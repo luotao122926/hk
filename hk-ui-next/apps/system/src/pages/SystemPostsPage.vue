@@ -79,13 +79,13 @@ onMounted(fetchPosts)
             <SystemSelectField v-model="query.status" :options="[{value:'',label:'全部'},{value:'0',label:'启用'},{value:'1',label:'停用'}]" placeholder="请选择" />
           </label>
           <div class="post-actions">
-            <button :disabled="loading" class="post-btn" data-button-name="岗位查询" @click="handleSearch">{{
+            <button :disabled="loading" class="post-btn" data-button-name="查询" @click="handleSearch">{{
                 loading ? '查询中...' : '查询'
               }}
             </button>
-            <button class="post-btn post-btn--create" data-button-name="岗位新增" @click="openCreateForm">新增岗位</button>
+            <button class="post-btn post-btn--create" data-button-name="新增岗位" @click="openCreateForm">新增岗位</button>
             <SystemMoreActions>
-              <button class="post-btn post-btn--plain" data-button-name="岗位查询" @click="handleReset">重置</button>
+              <button class="post-btn post-btn--plain" data-button-name="重置" @click="handleReset">重置</button>
             </SystemMoreActions>
           </div>
         </div>
@@ -128,8 +128,8 @@ onMounted(fetchPosts)
               <td>{{ formatDisplayTime(row.createTime) }}</td>
               <td>
                 <div class="post-row-actions">
-                  <button class="post-link" data-button-name="岗位修改" @click="openEditForm(row.postId || '')">编辑</button>
-                  <button class="post-link post-link--danger" data-button-name="岗位删除" @click="handleDelete(row.postId || '')">删除</button>
+                  <button class="post-link" data-button-name="编辑" @click="openEditForm(row.postId || '')">编辑</button>
+                  <button class="post-link post-link--danger" data-button-name="删除" @click="handleDelete(row.postId || '')">删除</button>
                 </div>
               </td>
             </tr>

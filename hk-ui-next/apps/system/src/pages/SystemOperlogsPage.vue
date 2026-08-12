@@ -162,17 +162,17 @@ onMounted(() => Promise.all([fetchOperlogs(), loadColumnPermissions()]))
               type="datetime-local"
           />
           <div class="log-actions">
-            <button :disabled="loading" class="log-btn" data-button-name="操作查询" @click="handleSearch">{{
+            <button :disabled="loading" class="log-btn" data-button-name="查询" @click="handleSearch">{{
                 loading ? '查询中...' : '查询'
               }}
             </button>
-            <button :disabled="deleting || !selectedIds.length" class="log-btn log-btn--danger" data-button-name="操作删除" @click="handleDelete()">
+            <button :disabled="deleting || !selectedIds.length" class="log-btn log-btn--danger" data-button-name="删除选中" @click="handleDelete()">
               {{ deleting ? '删除中...' : '删除选中' }}
             </button>
             <SystemMoreActions>
-              <button class="log-btn log-btn--plain" data-button-name="操作查询" @click="handleReset">重置</button>
-              <button :disabled="!rows.length" class="log-btn log-btn--warning" data-button-name="日志导出" @click="handleExport">导出</button>
-              <button :disabled="cleaning" class="log-btn log-btn--danger" @click="handleClean">
+              <button class="log-btn log-btn--plain" data-button-name="重置" @click="handleReset">重置</button>
+              <button :disabled="!rows.length" class="log-btn log-btn--warning" data-button-name="导出" @click="handleExport">导出</button>
+              <button :disabled="cleaning" class="log-btn log-btn--danger" data-button-name="清空日志" @click="handleClean">
                 {{ cleaning ? '清空中...' : '清空日志' }}
               </button>
             </SystemMoreActions>
@@ -223,8 +223,8 @@ onMounted(() => Promise.all([fetchOperlogs(), loadColumnPermissions()]))
               <td>{{ row.costTime ?? 0 }} ms</td>
               <td>
                 <div class="log-row-actions">
-                  <button class="log-link" data-button-name="操作查询" @click="openDetail(row)">详情</button>
-                  <button class="log-link log-link--danger" data-button-name="操作删除" @click="handleDelete(row.operId || '')">删除</button>
+                  <button class="log-link" data-button-name="详情" @click="openDetail(row)">详情</button>
+                  <button class="log-link log-link--danger" data-button-name="删除" @click="handleDelete(row.operId || '')">删除</button>
                 </div>
               </td>
             </tr>

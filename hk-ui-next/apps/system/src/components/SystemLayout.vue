@@ -10,6 +10,7 @@ import {clearSystemHistoryTabs, getSystemHistoryTabId} from '../composables/useS
 import {vSystemTableTruncate} from '../directives/systemTableTruncate'
 import {vSystemColumnAccess} from '../directives/systemColumnAccess'
 import {SYSTEM_BUTTON_ACCESS_KEY, vSystemButtonAccess} from '../directives/systemButtonAccess'
+import {SYSTEM_PAGE_ACCESS_KEY} from '../composables/systemPageAccess'
 
 const SIDEBAR_COLLAPSED_KEY = 'hk-system-sidebar-collapsed'
 const route = useRoute()
@@ -33,6 +34,12 @@ const buttonAccess = computed(() => ({
   unrestricted: pagePermissions.unrestricted.value
 }))
 provide(SYSTEM_BUTTON_ACCESS_KEY, buttonAccess)
+provide(SYSTEM_PAGE_ACCESS_KEY, computed(() => ({
+  columns: pagePermissions.columns.value,
+  columnCodes: pagePermissions.columnCodes.value,
+  loaded: pagePermissions.loaded.value,
+  unrestricted: pagePermissions.unrestricted.value
+})))
 
 watch(
     () => [route.query.systemId, route.query.menuId, route.query.pageId],

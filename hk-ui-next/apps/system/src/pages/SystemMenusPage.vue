@@ -95,13 +95,13 @@ onMounted(async () => {
             <SystemSelectField v-model="query.status" :options="[{value:'',label:'全部'},{value:'0',label:'启用'},{value:'1',label:'停用'}]" placeholder="请选择" />
           </label>
           <div class="menu-actions">
-            <button :disabled="loading" class="menu-btn" data-button-name="菜单查询" @click="handleSearch">
+            <button :disabled="loading" class="menu-btn" data-button-name="查询" @click="handleSearch">
               {{ loading ? '查询中...' : '查询' }}
             </button>
-            <button class="menu-btn menu-btn--soft" data-button-name="菜单新增" @click="openCreateForm()">新增菜单</button>
+            <button class="menu-btn menu-btn--soft" data-button-name="新增菜单" @click="openCreateForm()">新增菜单</button>
             <SystemMoreActions>
-              <button class="menu-btn menu-btn--plain" data-button-name="菜单查询" @click="handleReset">重置</button>
-              <button :disabled="sortSaving" class="menu-btn menu-btn--create" @click="handleSaveSort">
+              <button class="menu-btn menu-btn--plain" data-button-name="重置" @click="handleReset">重置</button>
+              <button :disabled="sortSaving" class="menu-btn menu-btn--create" data-button-name="保存排序" @click="handleSaveSort">
                 {{ sortSaving ? '保存中...' : '保存排序' }}
               </button>
             </SystemMoreActions>
@@ -148,9 +148,9 @@ onMounted(async () => {
               </td>
               <td>
                 <div class="menu-row-actions">
-                  <button class="menu-link" data-button-name="菜单新增" @click="openCreateForm(item.row)">新增下级</button>
-                  <button class="menu-link" data-button-name="菜单修改" @click="openEditForm(item.row.menuId || '')">编辑</button>
-                  <button class="menu-link menu-link--danger"
+                  <button class="menu-link" data-button-name="新增下级" @click="openCreateForm(item.row)">新增下级</button>
+                  <button class="menu-link" data-button-name="编辑" @click="openEditForm(item.row.menuId || '')">编辑</button>
+                  <button class="menu-link menu-link--danger" data-button-name="删除"
                           @click="handleDelete(item.row.menuId || '', item.row.menuName)">删除
                   </button>
                 </div>
