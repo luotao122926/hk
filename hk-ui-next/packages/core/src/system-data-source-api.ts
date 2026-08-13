@@ -1,0 +1,95 @@
+import {request} from './request'
+
+export interface DataSourceConfigListQuery {
+    pageNum?: number
+    pageSize?: number
+    dataSourceKey?: string
+    databaseType?: string
+    status?: string
+}
+
+export interface DataSourceConfigRow {
+    id?: number | string
+    dataSourceKey: string
+    databaseType?: string
+    url: string
+    username: string
+    password?: string
+    driverClassName: string
+    minIdle?: number | string | null
+    maxActive?: number | string | null
+    maxWait?: number | string | null
+    validationQuery?: string
+    status?: string
+    remark?: string
+    createTime?: string
+    updateTime?: string
+}
+
+export interface DataSourceConfigListResponse {
+    total: number
+    rows: DataSourceConfigRow[]
+}
+
+export interface DataSourceConfigFormResponse {
+    data?: DataSourceConfigRow
+}
+
+export interface DataSourceConfigOptionsResponse {
+    data?: DataSourceConfigRow[]
+}
+
+function toQueryString(query: DataSourceConfigListQuery) {
+    const params = new URLSearchParams()
+    Object.entries(query).forEach(([key, value]) => {
+        if (value !== undefined && value !== null && value !== '') {
+            params.set(key, String(value))
+        }
+    })
+    return params.toString()
+}
+
+export function listDataSourceConfigs(query: DataSourceConfigListQuery) {
+    const queryString = toQueryString(query)
+    return request<DataSourceConfigListResponse>({
+        path: `/system/dataSourceConfig/list${queryString ? `?${queryString}` : ''}`,
+        method: 'GET'
+    })
+}
+
+export function listDataSourceConfigOptions() {
+    return request<DataSourceConfigOptionsResponse>({
+        path: '/system/dataSourceConfig/optionselect',
+        method: 'GET'
+    })
+}
+
+export function getDataSourceConfig(id: string | number) {
+    return request<DataSourceConfigFormResponse>({
+        path: `/system/dataSourceConfig/${id}`,
+        method: 'GET'
+    })
+}
+
+export function createDataSourceConfig(payload: DataSourceConfigRow) {
+    return request<unknown>({
+        path: '/system/dataSourceConfig',
+        method: 'POST',
+        body: JSON.stringify(payload)
+    })
+}
+
+export function updateDataSourceConfig(payload: DataSourceConfigRow) {
+    return request<unknown>({
+        path: '/system/dataSourceConfig',
+        method: 'PUT',
+        body: JSON.stringify(payload)
+    })
+}
+
+export function deleteDataSourceConfig(id: string | number) {
+    return request<unknown>({
+        path: `/system/dataSourceConfig/${id}`,
+        method: 'DELETE'
+    })
+}

@@ -42,6 +42,13 @@ const router = createRouter({
                     meta: {title: '用户管理', description: '维护系统用户、状态、角色分配与密码重置。'}
                 },
                 {
+                    path: 'tenants',
+                    alias: '/tenant',
+                    name: 'tenants',
+                    component: () => import('../pages/SystemTenantsPage.vue'),
+                    meta: {title: '租户管理', description: '维护租户编码、名称、数据源绑定与启停状态。'}
+                },
+                {
                     path: 'roles',
                     alias: '/role',
                     name: 'roles',
@@ -74,6 +81,13 @@ const router = createRouter({
                     name: 'configs',
                     component: () => import('../pages/SystemConfigsPage.vue'),
                     meta: {title: '参数配置', description: '维护系统参数键值、内置状态与运行配置。'}
+                },
+                {
+                    path: 'data-source-configs',
+                    alias: '/dataSourceConfig',
+                    name: 'data-source-configs',
+                    component: () => import('../pages/SystemDataSourceConfigsPage.vue'),
+                    meta: {title: '数据源配置', description: '维护租户业务数据库连接、连接池和启停状态。'}
                 },
                 {
                     path: 'systems',

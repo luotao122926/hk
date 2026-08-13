@@ -19,7 +19,8 @@ join sys_page p on p.page_id = mp.page_id
 where s.system_code = 'system'
   and p.page_name in (
     '用户管理', '角色管理', '菜单管理', '部门管理', '岗位管理', '字典管理', '参数设置', '通知公告',
-    '定时任务', '系统接口', '操作日志', '登录日志', '页面管理', '按钮管理', '列管理', '字典数据'
+    '定时任务', '系统接口', '操作日志', '登录日志', '页面管理', '按钮管理', '列管理', '字典数据',
+    '租户管理', '数据源配置'
   );
 
 drop temporary table if exists expected_system_page_buttons;
@@ -99,7 +100,13 @@ join (
     select '按钮管理', '删除', 5 union all
     select '列管理', '查询', 1 union all select '列管理', '新增列', 2 union all
     select '列管理', '重置', 3 union all select '列管理', '编辑', 4 union all
-    select '列管理', '删除', 5
+    select '列管理', '删除', 5 union all
+    select '租户管理', '查询', 1 union all select '租户管理', '新增租户', 2 union all
+    select '租户管理', '重置', 3 union all select '租户管理', '编辑', 4 union all
+    select '租户管理', '删除', 5 union all
+    select '数据源配置', '查询', 1 union all select '数据源配置', '新增数据源', 2 union all
+    select '数据源配置', '重置', 3 union all select '数据源配置', '编辑', 4 union all
+    select '数据源配置', '删除', 5
 ) expected on expected.page_name = managed.page_name;
 
 drop temporary table if exists renamed_system_page_buttons;
