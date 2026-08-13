@@ -32,6 +32,7 @@ const emit = defineEmits<{
   edit: [roleId: string | number]
   remove: [row: RoleRow]
   dataScope: [roleId: string | number]
+  tenantScope: [roleId: string | number]
   pageChange: []
 }>()
 
@@ -118,6 +119,7 @@ function userInitial(name?: string) {
                 {{ row.status === '0' ? '停用' : '启用' }}
               </button>
               <button data-button-name="数据权限" type="button" @click="emit('dataScope', row.roleId || '')">数据权限</button>
+              <button data-button-name="租户权限" type="button" @click="emit('tenantScope', row.roleId || '')">租户权限</button>
               <RouterLink :to="`/roles/${row.roleId}/users`" data-button-name="分配用户">分配用户</RouterLink>
             </SystemMoreActions>
           </div>

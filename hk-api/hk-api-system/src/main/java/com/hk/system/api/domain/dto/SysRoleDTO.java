@@ -74,6 +74,11 @@ public class SysRoleDTO extends BaseDTO {
 
     private Long[] columnIds;
 
+    /**
+     * 角色允许访问的租户标识集合。
+     */
+    private Long[] tenantIds;
+
     private List<SysRoleResourceGrant> resourceGrants;
 
     /**

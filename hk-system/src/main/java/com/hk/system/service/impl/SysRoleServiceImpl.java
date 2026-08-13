@@ -54,6 +54,18 @@ public class SysRoleServiceImpl extends ServiceImpl<SysRoleMapper, SysRole> impl
     @Resource
     private SysRoleColumnMapper roleColumnMapper;
 
+    /**
+     * 角色租户关系数据访问层。
+     */
+    @Resource
+    private SysRoleTenantMapper roleTenantMapper;
+
+    /**
+     * 租户数据访问层。
+     */
+    @Resource
+    private SysTenantMapper tenantMapper;
+
     @Resource
     private SysSystemMapper systemMapper;
 
@@ -135,6 +147,7 @@ public class SysRoleServiceImpl extends ServiceImpl<SysRoleMapper, SysRole> impl
             role.setPageIds(rolePageMapper.selectPageIdsByRoleId(roleId).toArray(new Long[0]));
             role.setBtnIds(roleBtnMapper.selectBtnIdsByRoleId(roleId).toArray(new Long[0]));
             role.setColumnIds(roleColumnMapper.selectColumnIdsByRoleId(roleId).toArray(new Long[0]));
+            role.setTenantIds(roleTenantMapper.selectTenantIdsByRoleId(roleId).toArray(new Long[0]));
         }
         return role;
     }
@@ -293,6 +306,7 @@ public class SysRoleServiceImpl extends ServiceImpl<SysRoleMapper, SysRole> impl
         int rows = roleMapper.insertRole(entity);
         role.setRoleId(entity.getRoleId());
         replaceRoleResources(role);
+        replaceRoleTenants(role);
         return rows;
     }
 
@@ -306,6 +320,9 @@ public class SysRoleServiceImpl extends ServiceImpl<SysRoleMapper, SysRole> impl
     public int updateRole(SysRoleDTO role) {
         int rows = roleMapper.updateRole(roleConvert.toEntity(role));
         replaceRoleResources(role);
+        if (role.getTenantIds() != null) {
+            replaceRoleTenants(role);
+        }
         return rows;
     }
 
@@ -320,6 +337,25 @@ public class SysRoleServiceImpl extends ServiceImpl<SysRoleMapper, SysRole> impl
         roleMapper.updateRole(roleConvert.toEntity(role));
         roleDeptMapper.deleteRoleDeptByRoleId(role.getRoleId());
         return insertRoleDept(role);
+    }
+
+    /**
+     * 修改角色可访问的租户范围。
+     *
+     * @param role 角色及租户授权信息
+     * @return 处理结果
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public int authTenantScope(SysRoleDTO role) {
+        if (role.getRoleId() == null) {
+            throw new ServiceException("角色标识不能为空");
+        }
+        if (role.getTenantIds() == null) {
+            role.setTenantIds(new Long[0]);
+        }
+        replaceRoleTenants(role);
+        return 1;
     }
 
     public int insertRoleMenu(SysRoleDTO role) {
@@ -430,6 +466,28 @@ public class SysRoleServiceImpl extends ServiceImpl<SysRoleMapper, SysRole> impl
                         return relation;
                     }).toList();
             if (!menus.isEmpty()) roleMenuMapper.batchRoleMenu(menus);
+        }
+    }
+
+    /**
+     * 原子替换角色允许访问的租户集合。
+     *
+     * @param role 角色授权信息
+     */
+    private void replaceRoleTenants(SysRoleDTO role) {
+        roleTenantMapper.deleteByRoleId(role.getRoleId());
+        List<Long> tenantIds = distinctIds(role.getTenantIds());
+        if (!tenantIds.isEmpty() && tenantMapper.selectByIds(tenantIds).size() != tenantIds.size()) {
+            throw new ServiceException("提交的租户权限包含不存在的租户");
+        }
+        List<SysRoleTenant> relations = tenantIds.stream().map(tenantId -> {
+            SysRoleTenant relation = new SysRoleTenant();
+            relation.setRoleId(role.getRoleId());
+            relation.setTenantId(tenantId);
+            return relation;
+        }).toList();
+        if (!relations.isEmpty()) {
+            roleTenantMapper.batchInsert(relations);
         }
     }
 
@@ -625,6 +683,7 @@ public class SysRoleServiceImpl extends ServiceImpl<SysRoleMapper, SysRole> impl
         rolePageMapper.deleteRolePageByRoleId(roleId);
         roleBtnMapper.deleteRoleBtnByRoleId(roleId);
         roleColumnMapper.deleteRoleColumnByRoleId(roleId);
+        roleTenantMapper.deleteByRoleId(roleId);
         return roleMapper.deleteRoleById(roleId);
     }
 
@@ -645,6 +704,7 @@ public class SysRoleServiceImpl extends ServiceImpl<SysRoleMapper, SysRole> impl
         rolePageMapper.deleteRolePage(roleIds);
         roleBtnMapper.deleteRoleBtn(roleIds);
         roleColumnMapper.deleteRoleColumn(roleIds);
+        roleTenantMapper.deleteByRoleIds(roleIds);
         return roleMapper.deleteRoleByIds(roleIds);
     }
 

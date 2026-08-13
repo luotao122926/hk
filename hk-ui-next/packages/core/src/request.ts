@@ -1,5 +1,5 @@
 import {runtimeEnv} from '@hk/config/runtime'
-import {clearAuthSession, getAccessToken, getPermissionContext} from './storage'
+import {clearAuthSession, getAccessToken, getCurrentTenantId, getPermissionContext} from './storage'
 import {showError} from './prompt'
 import {createCurrentLoginRedirect} from './auth-guards'
 
@@ -78,6 +78,11 @@ export async function request<T>(options: RequestOptions): Promise<T> {
 
     if (options.withToken !== false && token) {
         headers.set('Authorization', `Bearer ${token}`)
+    }
+
+    const tenantId = getCurrentTenantId()
+    if (options.withToken !== false && tenantId && !headers.has('tenant')) {
+        headers.set('tenant', tenantId)
     }
 
     if (typeof window !== 'undefined') {

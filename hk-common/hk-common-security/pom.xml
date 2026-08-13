@@ -34,6 +34,11 @@
             <artifactId>hk-api-system</artifactId>
         </dependency>
 
+        <dependency>
+            <groupId>com.hk</groupId>
+            <artifactId>hk-common-datasource</artifactId>
+        </dependency>
+
         <!-- Hk Common Redis-->
         <dependency>
             <groupId>com.hk</groupId>

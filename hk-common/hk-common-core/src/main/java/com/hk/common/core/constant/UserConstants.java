@@ -12,6 +12,11 @@ public class UserConstants {
     public static final String SYS_USER = "SYS_USER";
 
     /**
+     * 系统管理平台账号类型。
+     */
+    public static final String SYSTEM_PLATFORM_USER = "00";
+
+    /**
      * 正常状态
      */
     public static final String NORMAL = "0";

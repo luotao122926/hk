@@ -33,4 +33,11 @@
             (#{item.roleId},#{item.deptId})
         </foreach>
     </insert>
+
+    <select id="selectDeptIdsByRoleIds" resultType="java.lang.Long">
+        select distinct dept_id from sys_role_dept where role_id in
+        <foreach collection="list" item="roleId" open="(" separator="," close=")">
+            #{roleId}
+        </foreach>
+    </select>
 </mapper>

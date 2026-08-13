@@ -10,6 +10,7 @@ import org.springframework.web.context.request.ServletRequestAttributes;
 import java.util.Collection;
 
 import static com.hk.common.core.constant.RequestHeaderConstants.SYSTEM_HEADER;
+import static com.hk.common.core.constant.RequestHeaderConstants.TENANT_HEADER;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
@@ -59,5 +60,21 @@ class FeignRequestInterceptorTest {
 
         Collection<String> systemHeaders = requestTemplate.headers().get(SYSTEM_HEADER);
         assertEquals(java.util.List.of("SYSTEM"), java.util.List.copyOf(systemHeaders));
+    }
+
+    /**
+     * 验证租户请求头会传递到下游业务服务。
+     */
+    @Test
+    void shouldForwardTenantHeader() {
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        request.addHeader(TENANT_HEADER, "1001");
+        RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(request));
+        RequestTemplate requestTemplate = new RequestTemplate();
+
+        new FeignRequestInterceptor().apply(requestTemplate);
+
+        Collection<String> tenantHeaders = requestTemplate.headers().get(TENANT_HEADER);
+        assertEquals(java.util.List.of("1001"), java.util.List.copyOf(tenantHeaders));
     }
 }

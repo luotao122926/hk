@@ -61,6 +61,11 @@ public class SysRoleVO extends BaseVO {
     private Long[] columnIds;
 
     /**
+     * 角色允许访问的租户标识集合。
+     */
+    private Long[] tenantIds;
+
+    /**
      * 閮ㄩ棬缁?
      */
     private Long[] deptIds;

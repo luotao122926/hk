@@ -1,10 +1,13 @@
 import {request} from './request'
 import {
     clearAuthSession,
+    clearCurrentTenantId,
     clearPermissionResourceSnapshot,
     clearUserProfile,
     setAccessToken,
+    getCurrentTenantId,
     setPermissionResourceSnapshot,
+    setCurrentTenantId,
     setUserProfile,
     type UserProfile
 } from './storage'
@@ -26,6 +29,8 @@ interface UserInfoResponse {
     roles?: string[]
     permissions?: string[]
     permissionResource?: PermissionResource
+    tenantIds?: Array<string | number>
+    defaultTenantId?: string | number
 }
 
 export interface LoginPayload {
@@ -57,6 +62,7 @@ export async function login(payload: LoginPayload) {
         body: JSON.stringify(payload)
     })
     clearUserProfile()
+    clearCurrentTenantId()
     clearPermissionResourceSnapshot()
     setAccessToken(response.data.access_token, response.data.expires_in)
     return response.data
@@ -90,6 +96,18 @@ export async function getInfo(options: {
     response.user = {
         ...response.user,
         userType: response.user.userType || response.user.user_type || ''
+    }
+    const accessibleTenantIds = response.tenantIds || []
+    const currentTenantId = getCurrentTenantId()
+    const currentTenantAccessible = accessibleTenantIds.some(
+        (tenantId) => String(tenantId) === String(currentTenantId)
+    )
+    if (!currentTenantAccessible) {
+        if (response.defaultTenantId == null) {
+            clearCurrentTenantId()
+        } else {
+            setCurrentTenantId(response.defaultTenantId)
+        }
     }
     setUserProfile(response.user)
     setPermissionResourceSnapshot(response.permissionResource, response.user.userId)

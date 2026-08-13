@@ -4,7 +4,6 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.hk.common.core.web.controller.BaseController;
 import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.core.web.page.TableDataInfo;
-import com.hk.common.security.annotation.ApiWhitelist;
 import com.hk.common.security.utils.SecurityUtils;
 import com.hk.integration.model.IntegrationApiDefinition;
 import com.hk.integration.service.IntegrationApiDefinitionService;
@@ -29,7 +28,6 @@ import java.util.List;
  */
 @RestController
 @RequestMapping("/integration/api")
-@ApiWhitelist
 public class IntegrationApiDefinitionController extends BaseController {
 
     /**

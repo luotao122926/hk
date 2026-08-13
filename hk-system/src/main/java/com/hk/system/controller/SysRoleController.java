@@ -22,6 +22,7 @@ import com.hk.system.service.ISysDeptService;
 import com.hk.system.service.ISysRoleService;
 import com.hk.system.service.ISysSystemService;
 import com.hk.system.service.ISysUserService;
+import com.hk.system.service.ISysTenantService;
 import com.hk.system.service.excel.SysRoleExcelService;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletResponse;
@@ -61,6 +62,12 @@ public class SysRoleController extends BaseController {
 
     @Resource
     private ISysSystemService systemService;
+
+    /**
+     * 租户管理服务。
+     */
+    @Resource
+    private ISysTenantService tenantService;
 
     @GetMapping("/list")
     public TableDataInfo list(SysRole role) {
@@ -127,6 +134,20 @@ public class SysRoleController extends BaseController {
         roleService.checkRoleAllowed(roleConvert.toEntity(role));
         roleService.checkRoleDataScope(role.getRoleId());
         return toAjax(roleService.authDataScope(role));
+    }
+
+    /**
+     * 修改角色可访问的租户范围。
+     *
+     * @param role 角色及租户授权信息
+     * @return 操作结果
+     */
+    @Log(title = "角色租户权限", businessType = BusinessType.GRANT)
+    @PutMapping("/tenantScope")
+    public AjaxResult tenantScope(@RequestBody SysRoleDTO role) {
+        roleService.checkRoleAllowed(roleConvert.toEntity(role));
+        roleService.checkRoleDataScope(role.getRoleId());
+        return toAjax(roleService.authTenantScope(role));
     }
 
     @Log(title = "角色管理", businessType = BusinessType.UPDATE)
@@ -200,6 +221,22 @@ public class SysRoleController extends BaseController {
         List<SysSystem> systems = systemService.selectSystemAll();
         ajax.put("checkedKeys", systemService.selectSystemListByRoleId(roleId));
         ajax.put("systems", systemConvert.toVoList(systems));
+        return ajax;
+    }
+
+    /**
+     * 查询角色租户授权选项。
+     *
+     * @param roleId 角色标识
+     * @return 全部租户及已授权租户标识
+     */
+    @GetMapping(value = "/tenantList/{roleId}")
+    public AjaxResult tenantList(@PathVariable Long roleId) {
+        roleService.checkRoleDataScope(roleId);
+        SysRoleDTO role = roleService.selectRoleDetailById(roleId);
+        AjaxResult ajax = AjaxResult.success();
+        ajax.put("checkedKeys", role == null ? new Long[0] : role.getTenantIds());
+        ajax.put("tenants", tenantService.selectTenantList(new com.hk.system.domain.SysTenant()));
         return ajax;
     }
 }

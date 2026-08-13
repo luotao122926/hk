@@ -14,6 +14,11 @@ public final class RequestHeaderConstants {
     public static final String SYSTEM_HEADER = "system";
 
     /**
+     * 当前业务租户标识请求头。
+     */
+    public static final String TENANT_HEADER = "tenant";
+
+    /**
      * 禁止创建跨服务请求头常量实例。
      */
     private RequestHeaderConstants() {

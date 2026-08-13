@@ -1,10 +1,11 @@
 <script lang="ts" setup>
-import {computed, provide, reactive, shallowRef, watch} from 'vue'
+import {computed, onMounted, provide, reactive, shallowRef, watch} from 'vue'
 import {RouterView, useRoute} from 'vue-router'
 import {runtimeEnv} from '@hk/config/runtime'
-import {usePagePermissions} from '@hk/core'
+import {usePagePermissions, useTenantContext} from '@hk/core'
 import {logout} from '@hk/core/auth'
 import PermissionSidebar from './PermissionSidebar.vue'
+import TenantContextSelect from './TenantContextSelect.vue'
 import SystemHistoryTabs from './SystemHistoryTabs.vue'
 import {clearSystemHistoryTabs, getSystemHistoryTabId} from '../composables/useSystemHistoryTabs'
 import {vSystemTableTruncate} from '../directives/systemTableTruncate'
@@ -15,6 +16,7 @@ import {SYSTEM_PAGE_ACCESS_KEY} from '../composables/systemPageAccess'
 const SIDEBAR_COLLAPSED_KEY = 'hk-system-sidebar-collapsed'
 const route = useRoute()
 const pagePermissions = usePagePermissions()
+const tenantContext = useTenantContext()
 const pageTitle = computed(() => (route.meta.title as string) || '系统工作台')
 const sidebarCollapsed = shallowRef(localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === 'true')
 const routeViewVersions = reactive<Record<string, number>>({})
@@ -75,6 +77,15 @@ async function handleLogout() {
   }
 }
 
+function handleTenantChange(tenantId: string | number) {
+  if (!tenantContext.selectTenant(tenantId)) return
+  invalidateRouteViews([getSystemHistoryTabId(route)])
+}
+
+onMounted(() => {
+  void tenantContext.loadTenants().catch(() => undefined)
+})
+
 </script>
 
 <template>
@@ -88,6 +99,13 @@ async function handleLogout() {
         </div>
 
         <div class="system-header__actions">
+          <TenantContextSelect
+              :error-message="tenantContext.errorMessage.value"
+              :loading="tenantContext.loading.value"
+              :model-value="tenantContext.currentTenantId.value"
+              :tenants="tenantContext.tenants.value"
+              @change="handleTenantChange"
+          />
           <button class="system-logout" type="button" @click="handleLogout">退出登录</button>
         </div>
       </header>
@@ -175,6 +193,7 @@ async function handleLogout() {
   display: flex;
   align-items: center;
   gap: 12px;
+  min-width: 0;
 }
 
 .system-logout {

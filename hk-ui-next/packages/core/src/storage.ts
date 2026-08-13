@@ -8,6 +8,7 @@ const PERMISSION_CONTEXT_KEY = 'hk-next-permission-context'
 const PERMISSION_RESOURCE_KEY = 'hk-next-permission-resource'
 const PERMISSION_RESOURCE_OWNER_KEY = 'hk-next-permission-resource-owner'
 const PERMISSION_RESOURCE_EXPIRES_AT_KEY = 'hk-next-permission-resource-expires-at'
+const CURRENT_TENANT_ID_KEY = 'hk-next-current-tenant-id'
 const COOKIE_MAX_AGE = 60 * 60 * 24 * 7
 const PERMISSION_RESOURCE_CACHE_TTL = 5 * 60 * 1000
 
@@ -18,6 +19,18 @@ export interface UserProfile {
     avatar?: string
     user_type?: string
     userType?: string
+}
+
+export function getCurrentTenantId() {
+    return sessionStorage.getItem(CURRENT_TENANT_ID_KEY) || ''
+}
+
+export function setCurrentTenantId(tenantId: string | number) {
+    sessionStorage.setItem(CURRENT_TENANT_ID_KEY, String(tenantId))
+}
+
+export function clearCurrentTenantId() {
+    sessionStorage.removeItem(CURRENT_TENANT_ID_KEY)
 }
 
 export interface RememberedAccount {
@@ -213,5 +226,6 @@ export function clearAuthSession() {
     setScreenLocked(false)
     setLockRedirectPath('/workspace')
     sessionStorage.removeItem(PERMISSION_CONTEXT_KEY)
+    clearCurrentTenantId()
     clearPermissionResourceSnapshot()
 }

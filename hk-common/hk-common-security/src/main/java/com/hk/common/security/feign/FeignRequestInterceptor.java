@@ -12,6 +12,7 @@ import org.springframework.stereotype.Component;
 import java.util.Map;
 
 import static com.hk.common.core.constant.RequestHeaderConstants.SYSTEM_HEADER;
+import static com.hk.common.core.constant.RequestHeaderConstants.TENANT_HEADER;
 
 /**
  * Feign 请求上下文透传拦截器。
@@ -53,6 +54,10 @@ public class FeignRequestInterceptor implements RequestInterceptor {
                     .anyMatch(SYSTEM_HEADER::equalsIgnoreCase);
             if (StringUtils.isNotEmpty(systemCode) && !systemHeaderDeclared) {
                 requestTemplate.header(SYSTEM_HEADER, systemCode);
+            }
+            String tenantId = headers.get(TENANT_HEADER);
+            if (StringUtils.isNotEmpty(tenantId)) {
+                requestTemplate.header(TENANT_HEADER, tenantId);
             }
             requestTemplate.header("X-Forwarded-For", IpUtils.getIpAddr());
         }

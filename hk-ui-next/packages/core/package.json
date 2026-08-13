@@ -11,6 +11,7 @@
     "./prompt": "./src/prompt.ts"
   },
   "dependencies": {
-    "@hk/config": "*"
+    "@hk/config": "*",
+    "vue": "^3.5.39"
   }
 }

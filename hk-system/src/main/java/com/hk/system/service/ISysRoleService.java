@@ -139,6 +139,14 @@ public interface ISysRoleService extends IService<SysRole> {
     int authDataScope(SysRoleDTO role);
 
     /**
+     * 修改角色可访问的租户范围。
+     *
+     * @param role 角色及租户授权信息
+     * @return 处理结果
+     */
+    int authTenantScope(SysRoleDTO role);
+
+    /**
      * 通过角色ID删除角色
      *
      * @param roleId 角色ID

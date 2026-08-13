@@ -44,9 +44,10 @@ join (
     select '角色管理', '重置', 3 union all select '角色管理', '编辑', 4 union all
     select '角色管理', '删除', 5 union all select '角色管理', '停用', 6 union all
     select '角色管理', '启用', 7 union all select '角色管理', '数据权限', 8 union all
-    select '角色管理', '分配用户', 9 union all select '角色管理', '编辑角色', 10 union all
-    select '角色管理', '保存权限', 11 union all select '角色管理', '批量移除', 12 union all
-    select '角色管理', '移除', 13 union all select '角色管理', '批量分配', 14 union all
+    select '角色管理', '租户权限', 9 union all select '角色管理', '分配用户', 10 union all
+    select '角色管理', '编辑角色', 11 union all select '角色管理', '保存权限', 12 union all
+    select '角色管理', '批量移除', 13 union all select '角色管理', '移除', 14 union all
+    select '角色管理', '批量分配', 15 union all
     select '菜单管理', '查询', 1 union all select '菜单管理', '新增菜单', 2 union all
     select '菜单管理', '重置', 3 union all select '菜单管理', '保存排序', 4 union all
     select '菜单管理', '新增下级', 5 union all select '菜单管理', '编辑', 6 union all

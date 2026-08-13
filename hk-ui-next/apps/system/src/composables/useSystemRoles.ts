@@ -6,13 +6,16 @@ import {
     getRole,
     getRoleDeptTree,
     getRoleResourceTree,
+    getRoleTenantList,
     listAllocatedRoleUsers,
     listRoles,
     type RoleRow,
     type RoleUserRow,
     type TreeNode,
     updateRole,
-    updateRoleDataScope
+    updateRoleDataScope,
+    updateRoleTenantScope,
+    type TenantOption
 } from '@hk/core'
 import {
     buildRoleResourceSelection,
@@ -43,6 +46,7 @@ function createEmptyRole(): RoleRow {
         resourceGrants: [],
         resourceKeys: [],
         deptIds: [],
+        tenantIds: [],
         dataScope: '1'
     }
 }
@@ -56,10 +60,15 @@ export function useSystemRoles() {
     const total = ref(0)
     const formOpen = ref(false)
     const dataScopeOpen = ref(false)
+    const tenantScopeOpen = ref(false)
     const formTitle = ref('新增角色')
     const formModel = ref<RoleRow>(createEmptyRole())
     const dataScopeModel = ref<RoleRow>(createEmptyRole())
+    const tenantScopeModel = ref<RoleRow>(createEmptyRole())
     const deptOptions = ref<TreeNode[]>([])
+    const tenantOptions = ref<TenantOption[]>([])
+    const tenantScopeSaving = shallowRef(false)
+    const tenantScopeError = shallowRef('')
     const roleMembers = ref<Record<string, RoleMemberSummary>>({})
     const selectedRoleId = shallowRef<string | number | undefined>()
     const permissionRole = ref<RoleRow | null>(null)
@@ -283,6 +292,21 @@ export function useSystemRoles() {
         dataScopeOpen.value = true
     }
 
+    async function openTenantScope(roleId: string | number) {
+        tenantScopeError.value = ''
+        const [roleResponse, tenantResponse] = await Promise.all([
+            getRole(roleId),
+            getRoleTenantList(roleId)
+        ])
+        tenantOptions.value = tenantResponse.tenants || []
+        tenantScopeModel.value = {
+            ...createEmptyRole(),
+            ...roleResponse.data,
+            tenantIds: tenantResponse.checkedKeys || []
+        }
+        tenantScopeOpen.value = true
+    }
+
     async function submitForm(payload: RoleRow) {
         saving.value = true
         errorMessage.value = ''
@@ -323,6 +347,20 @@ export function useSystemRoles() {
         }
     }
 
+    async function submitTenantScope(payload: Pick<RoleRow, 'roleId' | 'tenantIds'>) {
+        tenantScopeSaving.value = true
+        tenantScopeError.value = ''
+        try {
+            await updateRoleTenantScope(payload)
+            tenantScopeOpen.value = false
+        } catch (error) {
+            tenantScopeError.value = error instanceof Error ? error.message : '保存租户权限失败'
+            throw error
+        } finally {
+            tenantScopeSaving.value = false
+        }
+    }
+
     async function removeRole(roleId: string | number) {
         await deleteRole(roleId)
         await fetchRoles()
@@ -334,6 +372,11 @@ export function useSystemRoles() {
 
     function closeDataScope() {
         dataScopeOpen.value = false
+    }
+
+    function closeTenantScope() {
+        tenantScopeOpen.value = false
+        tenantScopeError.value = ''
     }
 
     function resetFilters() {
@@ -348,6 +391,7 @@ export function useSystemRoles() {
         loading,
         saving,
         dataScopeSaving,
+        tenantScopeSaving,
         errorMessage,
         rows,
         total,
@@ -355,10 +399,14 @@ export function useSystemRoles() {
         hasRows,
         formOpen,
         dataScopeOpen,
+        tenantScopeOpen,
         formTitle,
         formModel,
         dataScopeModel,
+        tenantScopeModel,
         deptOptions,
+        tenantOptions,
+        tenantScopeError,
         roleMembers,
         selectedRoleId,
         selectedRole,
@@ -379,11 +427,14 @@ export function useSystemRoles() {
         openCreateForm,
         openEditForm,
         openDataScope,
+        openTenantScope,
         submitForm,
         submitDataScope,
+        submitTenantScope,
         removeRole,
         closeForm,
         closeDataScope,
+        closeTenantScope,
         resetFilters
     }
 }

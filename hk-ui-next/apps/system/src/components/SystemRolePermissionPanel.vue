@@ -23,6 +23,7 @@ const emit = defineEmits<{
   save: []
   edit: [roleId: string | number]
   dataScope: [roleId: string | number]
+  tenantScope: [roleId: string | number]
 }>()
 
 const selectableKeys = computed(() => collectRoleResourceKeys(props.nodes))
@@ -58,6 +59,7 @@ const permissionSummary = computed(() => ({
       <SystemMoreActions v-if="role?.roleId">
         <button data-button-name="编辑角色" type="button" @click="emit('edit', role.roleId)">编辑角色</button>
         <button data-button-name="数据权限" type="button" @click="emit('dataScope', role.roleId)">数据权限</button>
+        <button data-button-name="租户权限" type="button" @click="emit('tenantScope', role.roleId)">租户权限</button>
         <RouterLink :to="`/roles/${role.roleId}/users`" data-button-name="分配用户">分配用户</RouterLink>
       </SystemMoreActions>
     </header>

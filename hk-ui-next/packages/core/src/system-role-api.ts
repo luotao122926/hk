@@ -32,7 +32,21 @@ export interface RoleRow {
     resourceGrants?: RoleResourceGrant[]
     resourceKeys?: string[]
     deptIds?: Array<string | number>
+    tenantIds?: Array<string | number>
     dataScope?: string
+}
+
+export interface TenantOption {
+    tenantId: string | number
+    tenantCode: string
+    tenantName: string
+    status?: string
+    orderNum?: number
+}
+
+export interface RoleTenantListResponse {
+    tenants: TenantOption[]
+    checkedKeys: Array<string | number>
 }
 
 export interface RoleResourceGrant {
@@ -177,6 +191,21 @@ export function getRoleDeptTree(roleId: string | number) {
 export function updateRoleDataScope(payload: RoleRow) {
     return request<unknown>({
         path: '/system/role/dataScope',
+        method: 'PUT',
+        body: JSON.stringify(payload)
+    })
+}
+
+export function getRoleTenantList(roleId: string | number) {
+    return request<RoleTenantListResponse>({
+        path: `/system/role/tenantList/${roleId}`,
+        method: 'GET'
+    })
+}
+
+export function updateRoleTenantScope(payload: Pick<RoleRow, 'roleId' | 'tenantIds'>) {
+    return request<unknown>({
+        path: '/system/role/tenantScope',
         method: 'PUT',
         body: JSON.stringify(payload)
     })

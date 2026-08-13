@@ -11,6 +11,7 @@ import com.hk.common.core.web.page.TableDataInfo;
 import com.hk.common.log.annotation.Log;
 import com.hk.common.log.enums.BusinessType;
 import com.hk.common.security.annotation.ApiWhitelist;
+import com.hk.common.security.service.TokenService;
 import com.hk.common.security.utils.SecurityUtils;
 import com.hk.system.api.convert.SysRoleConvert;
 import com.hk.system.api.convert.SysSystemConvert;
@@ -24,6 +25,7 @@ import com.hk.system.api.domain.vo.SysUserVO;
 import com.hk.system.api.model.LoginUser;
 import com.hk.system.api.model.PermissionResource;
 import com.hk.system.convert.SysPostConvert;
+import com.hk.system.domain.SysTenant;
 import com.hk.system.domain.vo.SysCurrentUserVO;
 import com.hk.system.service.*;
 import com.hk.system.service.excel.SysUserExcelService;
@@ -37,6 +39,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -44,6 +47,7 @@ import java.util.stream.Collectors;
  * 用户信息
  *
  * @author hk
+ * @date 2026-08-13 00:00:00
  */
 @RestController
 @RequestMapping("/user")
@@ -80,6 +84,9 @@ public class SysUserController extends BaseController {
     private ISysPermissionService permissionService;
 
     @Resource
+    private TokenService tokenService;
+
+    @Resource
     private IPermissionResourceService permissionResourceService;
 
     @Resource
@@ -87,6 +94,12 @@ public class SysUserController extends BaseController {
 
     @Resource
     private ISysSystemService systemService;
+
+    /**
+     * 租户管理服务。
+     */
+    @Resource
+    private ISysTenantService tenantService;
 
     /**
      * 获取用户列表
@@ -132,11 +145,15 @@ public class SysUserController extends BaseController {
         if (StringUtils.isNull(sysUser)) {
             return R.fail("用户名或密码错误");
         }
-        // 角色集合
         LoginUser sysUserVo = new LoginUser();
         sysUserVo.setSysUser(userConvert.toVo(sysUser));
         sysUserVo.setRoles(permissionService.getRolePermission(sysUser));
         sysUserVo.setPermissionResource(permissionResourceService.getResource(sysUser));
+        List<SysTenant> tenants = tenantService.selectAccessibleTenants(sysUser.getUserId());
+        List<Long> tenantIds = tenants.stream().map(SysTenant::getTenantId).toList();
+        sysUserVo.setDefaultTenantId(tenantIds.isEmpty() ? null : tenantIds.get(0));
+        sysUserVo.setTenantDataSourceKeys(buildTenantDataSourceKeys(tenants));
+        sysUserVo.setDataScope(permissionService.resolveDataScopeSnapshot(sysUser.getUserId()));
         return R.ok(sysUserVo);
     }
 
@@ -179,12 +196,22 @@ public class SysUserController extends BaseController {
             return AjaxResult.error("当前登录用户不存在，请重新登录");
         }
         PermissionResource permissionResource = permissionResourceService.getResource(databaseUser);
-        // 角色集合
         Set<String> roles = loginUser.getRoles();
-        // 权限集合
         AjaxResult ajax = AjaxResult.success();
+        /**
+         * 每次刷新会话时从系统库实时计算，避免继续使用角色授权变更前的令牌快照。
+         */
+        List<com.hk.system.domain.SysTenant> tenants = tenantService.selectAccessibleTenants(databaseUser.getUserId());
+        List<Long> tenantIds = tenants.stream().map(com.hk.system.domain.SysTenant::getTenantId).toList();
+        loginUser.setDefaultTenantId(tenantIds.isEmpty() ? null : tenantIds.get(0));
+        loginUser.setTenantDataSourceKeys(buildTenantDataSourceKeys(tenants));
+        loginUser.setDataScope(permissionService.resolveDataScopeSnapshot(databaseUser.getUserId()));
+        loginUser.setPermissionResource(permissionResource);
+        tokenService.setLoginUser(loginUser);
         ajax.put("user", SysCurrentUserVO.from(databaseUser));
         ajax.put("roles", roles);
+        ajax.put("tenantIds", tenantIds);
+        ajax.put("defaultTenantId", tenantIds.isEmpty() ? null : tenantIds.get(0));
         ajax.put("permissionResource", permissionResource);
         ajax.put("pwdChrtype", getSysAccountChrtype());
         ajax.put("isDefaultModifyPwd", initPasswordIsModify(user.getPwdUpdateDate()));
@@ -192,29 +219,53 @@ public class SysUserController extends BaseController {
         return ajax;
     }
 
-    // 获取用户密码自定义配置规则
+    /**
+     * 获取用户密码自定义配置规则。
+     *
+     * @return 密码字符类型
+     */
     public String getSysAccountChrtype() {
         return Convert.toStr(configService.selectConfigByKey("sys.account.chrtype"), "0");
     }
 
-    // 检查初始密码是否提醒修改
+    /**
+     * 检查初始密码是否提醒修改。
+     *
+     * @param pwdUpdateDate 密码更新时间
+     * @return 需要提醒时返回 true
+     */
     public boolean initPasswordIsModify(Date pwdUpdateDate) {
         Integer initPasswordModify = Convert.toInt(configService.selectConfigByKey("sys.account.initPasswordModify"));
         return initPasswordModify != null && initPasswordModify == 1 && pwdUpdateDate == null;
     }
 
-    // 检查密码是否过期
+    /**
+     * 检查密码是否过期。
+     *
+     * @param pwdUpdateDate 密码更新时间
+     * @return 已过期时返回 true
+     */
     public boolean passwordIsExpiration(Date pwdUpdateDate) {
         Integer passwordValidateDays = Convert.toInt(configService.selectConfigByKey("sys.account.passwordValidateDays"));
         if (passwordValidateDays != null && passwordValidateDays > 0) {
             if (StringUtils.isNull(pwdUpdateDate)) {
-                // 如果从未修改过初始密码，直接提醒过期
                 return true;
             }
             Date nowDate = DateUtils.getNowDate();
             return DateUtils.differentDaysByMillisecond(nowDate, pwdUpdateDate) > passwordValidateDays;
         }
         return false;
+    }
+
+    /**
+     * 构建登录态租户与数据源键映射。
+     *
+     * @param tenants 可访问租户列表
+     * @return 租户标识字符串与数据源键映射
+     */
+    private Map<String, String> buildTenantDataSourceKeys(List<SysTenant> tenants) {
+        return tenants.stream().collect(Collectors.toMap(
+                tenant -> String.valueOf(tenant.getTenantId()), SysTenant::getDataSourceKey));
     }
 
     /**

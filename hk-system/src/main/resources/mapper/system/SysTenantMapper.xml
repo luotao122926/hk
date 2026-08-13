@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hk.system.mapper.SysTenantMapper">
+    <resultMap id="SysTenantResult" type="com.hk.system.domain.SysTenant">
+        <id property="tenantId" column="tenant_id"/>
+        <result property="tenantCode" column="tenant_code"/>
+        <result property="tenantName" column="tenant_name"/>
+        <result property="dataSourceKey" column="data_source_key"/>
+        <result property="orderNum" column="order_num"/>
+        <result property="status" column="status"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="remark" column="remark"/>
+    </resultMap>
+
+    <sql id="selectTenantVo">
+        select tenant_id, tenant_code, tenant_name, data_source_key, order_num, status,
+               create_by, create_time, update_by, update_time, remark
+        from sys_tenant
+    </sql>
+
+    <select id="selectTenantList" resultMap="SysTenantResult">
+        <include refid="selectTenantVo"/>
+        <where>
+            <if test="tenantCode != null and tenantCode != ''">
+                and tenant_code like concat('%', #{tenantCode}, '%')
+            </if>
+            <if test="tenantName != null and tenantName != ''">
+                and tenant_name like concat('%', #{tenantName}, '%')
+            </if>
+            <if test="status != null and status != ''">
+                and status = #{status}
+            </if>
+        </where>
+        order by order_num, tenant_id
+    </select>
+
+    <select id="selectByTenantCode" resultMap="SysTenantResult">
+        <include refid="selectTenantVo"/>
+        where tenant_code = #{tenantCode}
+    </select>
+
+    <select id="selectByDataSourceKey" resultMap="SysTenantResult">
+        <include refid="selectTenantVo"/>
+        where data_source_key = #{dataSourceKey}
+    </select>
+
+    <select id="selectEnabledByUserId" resultMap="SysTenantResult">
+        select distinct t.tenant_id, t.tenant_code, t.tenant_name, t.data_source_key, t.order_num,
+               t.status, t.create_by, t.create_time, t.update_by, t.update_time, t.remark
+        from sys_user_role ur
+        join sys_role r on r.role_id = ur.role_id and r.status = '0' and r.del_flag = '0'
+        join sys_role_tenant rt on rt.role_id = r.role_id
+        join sys_tenant t on t.tenant_id = rt.tenant_id and t.status = '0'
+        where ur.user_id = #{userId}
+        order by t.order_num, t.tenant_id
+    </select>
+
+    <select id="selectAllEnabled" resultMap="SysTenantResult">
+        <include refid="selectTenantVo"/>
+        where status = '0'
+        order by order_num, tenant_id
+    </select>
+
+    <select id="countUserTenantAccess" resultType="java.lang.Integer">
+        select count(1)
+        from sys_user_role ur
+        join sys_role r on r.role_id = ur.role_id and r.status = '0' and r.del_flag = '0'
+        join sys_role_tenant rt on rt.role_id = r.role_id
+        where ur.user_id = #{userId} and rt.tenant_id = #{tenantId}
+    </select>
+
+    <delete id="deleteRoleTenantByTenantIds">
+        delete from sys_role_tenant where tenant_id in
+        <foreach collection="array" item="tenantId" open="(" separator="," close=")">
+            #{tenantId}
+        </foreach>
+    </delete>
+</mapper>

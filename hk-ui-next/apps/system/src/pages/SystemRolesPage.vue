@@ -8,6 +8,7 @@ import SystemRoleDataScopeDialog from '../components/SystemRoleDataScopeDialog.v
 import SystemRoleFormDialog from '../components/SystemRoleFormDialog.vue'
 import SystemRoleListPanel from '../components/SystemRoleListPanel.vue'
 import SystemRolePermissionPanel from '../components/SystemRolePermissionPanel.vue'
+import SystemRoleTenantScopeDialog from '../components/SystemRoleTenantScopeDialog.vue'
 import {useSystemRoles} from '../composables/useSystemRoles'
 
 const service = getService('system')
@@ -15,16 +16,21 @@ const {
   loading,
   saving,
   dataScopeSaving,
+  tenantScopeSaving,
   errorMessage,
   rows,
   total,
   query,
   formOpen,
   dataScopeOpen,
+  tenantScopeOpen,
   formTitle,
   formModel,
   dataScopeModel,
+  tenantScopeModel,
   deptOptions,
+  tenantOptions,
+  tenantScopeError,
   roleMembers,
   selectedRoleId,
   permissionRole,
@@ -44,11 +50,14 @@ const {
   openCreateForm,
   openEditForm,
   openDataScope,
+  openTenantScope,
   submitForm,
   submitDataScope,
+  submitTenantScope,
   removeRole,
   closeForm,
   closeDataScope,
+  closeTenantScope,
   resetFilters
 } = useSystemRoles()
 
@@ -97,6 +106,14 @@ async function handlePermissionSave() {
   }
 }
 
+async function handleTenantScopeSubmit(payload: Pick<RoleRow, 'roleId' | 'tenantIds'>) {
+  try {
+    await submitTenantScope(payload)
+  } catch (error) {
+    console.error(error)
+  }
+}
+
 onMounted(fetchRoles)
 </script>
 
@@ -122,6 +139,7 @@ onMounted(fetchRoles)
           :total="total"
           @create="openCreateForm"
           @data-scope="openDataScope"
+          @tenant-scope="openTenantScope"
           @edit="openEditForm"
           @page-change="fetchRoles"
           @remove="handleDelete"
@@ -140,6 +158,7 @@ onMounted(fetchRoles)
           :selected-keys="permissionKeys"
           :status-message="permissionStatus"
           @data-scope="openDataScope"
+          @tenant-scope="openTenantScope"
           @edit="openEditForm"
           @reset="handlePermissionReset"
           @save="handlePermissionSave"
@@ -164,6 +183,16 @@ onMounted(fetchRoles)
         :open="dataScopeOpen"
         @close="closeDataScope"
         @submit="submitDataScope"
+    />
+
+    <SystemRoleTenantScopeDialog
+        :error-message="tenantScopeError"
+        :loading="tenantScopeSaving"
+        :model-value="tenantScopeModel"
+        :open="tenantScopeOpen"
+        :tenant-options="tenantOptions"
+        @close="closeTenantScope"
+        @submit="handleTenantScopeSubmit"
     />
   </AppShell>
 </template>

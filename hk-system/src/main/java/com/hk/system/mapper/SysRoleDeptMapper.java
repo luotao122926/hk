@@ -42,4 +42,12 @@ public interface SysRoleDeptMapper extends BaseMapper<SysRoleDept> {
      * @return 结果
      */
     int batchRoleDept(List<SysRoleDept> roleDeptList);
+
+    /**
+     * 查询多个角色自定义授权的部门标识。
+     *
+     * @param roleIds 角色标识集合
+     * @return 部门标识集合
+     */
+    List<Long> selectDeptIdsByRoleIds(List<Long> roleIds);
 }
