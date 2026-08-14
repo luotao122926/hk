@@ -10,7 +10,7 @@ import SystemTenantFormDialog from '../components/SystemTenantFormDialog.vue'
 import {useSystemTenants} from '../composables/useSystemTenants'
 
 const service = getService('system')
-const {loading, saving, optionsLoading, errorMessage, rows, dataSourceOptions, total, query, hasRows, formOpen, formTitle, formModel, fetchTenants, openCreateForm, openEditForm, submitForm, removeTenant, closeForm, resetFilters} = useSystemTenants()
+const {loading, saving, optionsLoading, errorMessage, formErrorMessage, rows, dataSourceOptions, total, query, hasRows, formOpen, formTitle, formModel, fetchTenants, openCreateForm, openEditForm, submitForm, removeTenant, closeForm, resetFilters} = useSystemTenants()
 
 const statusOptions = [
   {value: '', label: '全部'},
@@ -118,7 +118,7 @@ onMounted(fetchTenants)
         <SystemPagination v-model:page-num="query.pageNum" v-model:page-size="query.pageSize" :total="total" @change="fetchTenants"/>
       </section>
     </div>
-    <SystemTenantFormDialog :data-source-options="dataSourceOptions" :loading="saving" :model-value="formModel" :open="formOpen" :options-loading="optionsLoading" :title="formTitle" @close="closeForm" @submit="submitForm"/>
+    <SystemTenantFormDialog :data-source-options="dataSourceOptions" :error-message="formErrorMessage" :loading="saving" :model-value="formModel" :open="formOpen" :options-loading="optionsLoading" :title="formTitle" @close="closeForm" @submit="submitForm"/>
   </AppShell>
 </template>
 

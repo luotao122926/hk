@@ -27,6 +27,7 @@ export function useSystemTenants() {
     const saving = shallowRef(false)
     const optionsLoading = shallowRef(false)
     const errorMessage = shallowRef('')
+    const formErrorMessage = shallowRef('')
     const rows = ref<TenantRow[]>([])
     const dataSourceOptions = ref<DataSourceConfigRow[]>([])
     const total = shallowRef(0)
@@ -64,35 +65,41 @@ export function useSystemTenants() {
             const response = await listDataSourceConfigOptions()
             dataSourceOptions.value = response.data || []
         } catch (error) {
-            errorMessage.value = error instanceof Error ? error.message : '获取数据源选项失败'
+            formErrorMessage.value = error instanceof Error ? error.message : '获取数据源选项失败'
         } finally {
             optionsLoading.value = false
         }
     }
 
     async function openCreateForm() {
+        formErrorMessage.value = ''
         formTitle.value = '新增租户'
         formModel.value = createEmptyTenant()
-        await fetchDataSourceOptions()
         formOpen.value = true
+        await fetchDataSourceOptions()
     }
 
     async function openEditForm(tenantId: string | number) {
+        formErrorMessage.value = ''
         formTitle.value = '编辑租户'
-        const [tenantResponse] = await Promise.all([
-            getTenant(tenantId),
-            fetchDataSourceOptions()
-        ])
-        formModel.value = {
-            ...createEmptyTenant(),
-            ...tenantResponse.data
-        }
         formOpen.value = true
+        try {
+            const [tenantResponse] = await Promise.all([
+                getTenant(tenantId),
+                fetchDataSourceOptions()
+            ])
+            formModel.value = {
+                ...createEmptyTenant(),
+                ...tenantResponse.data
+            }
+        } catch (error) {
+            formErrorMessage.value = error instanceof Error ? error.message : '获取租户详情失败'
+        }
     }
 
     async function submitForm(payload: TenantRow) {
         saving.value = true
-        errorMessage.value = ''
+        formErrorMessage.value = ''
         try {
             if (!payload.tenantCode?.trim()) throw new Error('请输入租户编码')
             if (!payload.tenantName?.trim()) throw new Error('请输入租户名称')
@@ -106,8 +113,7 @@ export function useSystemTenants() {
             formOpen.value = false
             await fetchTenants()
         } catch (error) {
-            errorMessage.value = error instanceof Error ? error.message : '保存租户失败'
-            throw error
+            formErrorMessage.value = error instanceof Error ? error.message : '保存租户失败'
         } finally {
             saving.value = false
         }
@@ -120,6 +126,7 @@ export function useSystemTenants() {
 
     function closeForm() {
         formOpen.value = false
+        formErrorMessage.value = ''
     }
 
     function resetFilters() {
@@ -135,6 +142,7 @@ export function useSystemTenants() {
         saving,
         optionsLoading,
         errorMessage,
+        formErrorMessage,
         rows,
         dataSourceOptions,
         total,

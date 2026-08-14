@@ -25,33 +25,35 @@ function submit() {
 </script>
 
 <template>
-  <div v-if="open" class="system-dialog-mask" @click.self="close">
-    <section class="system-dialog-panel" :style="{width: width || 'min(720px, 100%)'}">
-      <header class="system-dialog-header">
-        <div>
-          <p v-if="eyebrow" class="system-dialog-eyebrow">{{ eyebrow }}</p>
-          <h2 class="system-dialog-title">{{ title }}</h2>
-        </div>
-        <button class="system-dialog-close" type="button" aria-label="关闭" @click="close">×</button>
-      </header>
+  <Teleport to="body">
+    <div v-if="open" class="system-dialog-mask" @click.self="close">
+      <section class="system-dialog-panel" :style="{width: width || 'min(720px, 100%)'}">
+        <header class="system-dialog-header">
+          <div>
+            <p v-if="eyebrow" class="system-dialog-eyebrow">{{ eyebrow }}</p>
+            <h2 class="system-dialog-title">{{ title }}</h2>
+          </div>
+          <button class="system-dialog-close" type="button" aria-label="关闭" @click="close">×</button>
+        </header>
 
-      <div class="system-dialog-body">
-        <slot />
-      </div>
-
-      <footer class="system-dialog-footer">
-        <span v-if="statusText" class="system-dialog-status">{{ statusText }}</span>
-        <div class="system-dialog-actions">
-          <slot name="footer" :close="close" :submit="submit">
-            <button class="system-btn system-btn--ghost" type="button" @click="close">{{ cancelText || '取消' }}</button>
-            <button class="system-btn system-btn--primary" type="button" :disabled="loading" @click="submit">
-              {{ loading ? '保存中...' : confirmText || '保存' }}
-            </button>
-          </slot>
+        <div class="system-dialog-body">
+          <slot />
         </div>
-      </footer>
-    </section>
-  </div>
+
+        <footer class="system-dialog-footer">
+          <span v-if="statusText" class="system-dialog-status">{{ statusText }}</span>
+          <div class="system-dialog-actions">
+            <slot name="footer" :close="close" :submit="submit">
+              <button class="system-btn system-btn--ghost" type="button" @click="close">{{ cancelText || '取消' }}</button>
+              <button class="system-btn system-btn--primary" type="button" :disabled="loading" @click="submit">
+                {{ loading ? '保存中...' : confirmText || '保存' }}
+              </button>
+            </slot>
+          </div>
+        </footer>
+      </section>
+    </div>
+  </Teleport>
 </template>
 
 <style scoped>

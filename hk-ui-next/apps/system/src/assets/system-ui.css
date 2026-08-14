@@ -306,15 +306,15 @@
 }
 
 /* ===== 浅色科技感弹框表单 ===== */
-.system-main .system-dialog-section {
+.system-dialog-mask .system-dialog-section {
   margin-bottom: 22px;
 }
 
-.system-main .system-dialog-section:last-child {
+.system-dialog-mask .system-dialog-section:last-child {
   margin-bottom: 0;
 }
 
-.system-main .system-dialog-section-label {
+.system-dialog-mask .system-dialog-section-label {
   display: flex;
   align-items: center;
   gap: 9px;
@@ -325,7 +325,7 @@
   letter-spacing: .04em;
 }
 
-.system-main .system-dialog-section-label::before {
+.system-dialog-mask .system-dialog-section-label::before {
   content: "";
   width: 4px;
   height: 16px;
@@ -333,30 +333,30 @@
   background: linear-gradient(180deg, #0099cc, #6ab8ff);
 }
 
-.system-main .system-dialog-grid {
+.system-dialog-mask .system-dialog-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 15px 18px;
 }
 
-.system-main .system-dialog-field {
+.system-dialog-mask .system-dialog-field {
   display: grid;
   gap: 7px;
 }
 
-.system-main .system-dialog-field--full {
+.system-dialog-mask .system-dialog-field--full {
   grid-column: 1 / -1;
 }
 
-.system-main .system-dialog-field > span,
-.system-main .system-dialog-field > label {
+.system-dialog-mask .system-dialog-field > span,
+.system-dialog-mask .system-dialog-field > label {
   color: #3f5c74;
   font-size: 13px;
   font-weight: 700;
 }
 
-.system-main .system-input,
-.system-main .system-textarea {
+.system-dialog-mask .system-input,
+.system-dialog-mask .system-textarea {
   width: 100%;
   border: 1.5px solid #c9dbe9;
   border-radius: 10px;
@@ -371,18 +371,18 @@
   box-sizing: border-box;
 }
 
-.system-main .system-textarea {
+.system-dialog-mask .system-textarea {
   min-height: 76px;
   resize: vertical;
 }
 
-.system-main .system-input:focus,
-.system-main .system-textarea:focus {
+.system-dialog-mask .system-input:focus,
+.system-dialog-mask .system-textarea:focus {
   border-color: #0099cc;
   box-shadow: 0 0 0 3px rgba(0, 153, 204, .11);
 }
 
-.system-main .system-btn {
+.system-dialog-mask .system-btn {
   min-height: 40px;
   border: 1px solid #b9d0e1;
   border-radius: 10px;
@@ -396,27 +396,27 @@
   white-space: nowrap;
 }
 
-.system-main .system-btn--primary {
+.system-dialog-mask .system-btn--primary {
   border-color: #0099cc;
   background: #0099cc;
   color: #ffffff;
 }
 
-.system-main .system-btn--primary:hover {
+.system-dialog-mask .system-btn--primary:hover {
   background: #0ba8dd;
 }
 
-.system-main .system-btn--primary:disabled {
+.system-dialog-mask .system-btn--primary:disabled {
   opacity: .6;
   cursor: not-allowed;
 }
 
-.system-main .system-btn--ghost:hover {
+.system-dialog-mask .system-btn--ghost:hover {
   border-color: #0099cc;
   color: #0099cc;
 }
 
-.system-main .system-dialog-error {
+.system-dialog-mask .system-dialog-error {
   margin: 0 0 12px;
   padding: 10px 12px;
   border: 1px solid #ffd4db;
@@ -428,11 +428,11 @@
 }
 
 @media (max-width: 760px) {
-  .system-main .system-dialog-grid {
+  .system-dialog-mask .system-dialog-grid {
     grid-template-columns: 1fr;
   }
 
-  .system-main .system-dialog-field--full {
+  .system-dialog-mask .system-dialog-field--full {
     grid-column: auto;
   }
 }

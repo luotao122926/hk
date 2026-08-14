@@ -1,12 +1,14 @@
 <script lang="ts" setup>
 import {computed, reactive, watch} from 'vue'
 import type {DataSourceConfigRow, TenantRow} from '@hk/core'
+import SystemDialog from './SystemDialog.vue'
 import SystemSelectField from './SystemSelectField.vue'
 
 const props = defineProps<{
   open: boolean
   loading: boolean
   optionsLoading: boolean
+  errorMessage: string
   title: string
   modelValue: TenantRow
   dataSourceOptions: DataSourceConfigRow[]
@@ -60,28 +62,28 @@ function handleSubmit() {
 </script>
 
 <template>
-  <div v-if="open" class="dialog-mask" @click.self="emit('close')">
-    <section class="dialog-card">
-      <header class="dialog-header">
-        <div>
-          <p class="dialog-eyebrow">租户管理</p>
-          <h3>{{ title }}</h3>
-        </div>
-        <button class="dialog-close" type="button" @click="emit('close')">关闭</button>
-      </header>
-
-      <div class="dialog-grid">
-        <label class="dialog-field">
+  <SystemDialog
+      :loading="loading"
+      :open="open"
+      :title="title"
+      eyebrow="租户管理"
+      width="min(720px, 100%)"
+      @close="emit('close')"
+      @submit="handleSubmit"
+  >
+      <p v-if="errorMessage" class="system-dialog-error">{{ errorMessage }}</p>
+      <div class="system-dialog-grid">
+        <label class="system-dialog-field">
           <span>租户编码</span>
-          <input v-model="localModel.tenantCode" placeholder="请输入租户编码" type="text"/>
+          <input v-model="localModel.tenantCode" class="system-input" placeholder="请输入租户编码" type="text"/>
         </label>
 
-        <label class="dialog-field">
+        <label class="system-dialog-field">
           <span>租户名称</span>
-          <input v-model="localModel.tenantName" placeholder="请输入租户名称" type="text"/>
+          <input v-model="localModel.tenantName" class="system-input" placeholder="请输入租户名称" type="text"/>
         </label>
 
-        <label class="dialog-field dialog-field--full">
+        <label class="system-dialog-field system-dialog-field--full">
           <span>数据源键</span>
           <SystemSelectField
               v-model="localModel.dataSourceKey"
@@ -91,28 +93,20 @@ function handleSubmit() {
           />
         </label>
 
-        <label class="dialog-field">
+        <label class="system-dialog-field">
           <span>显示顺序</span>
-          <input v-model="localModel.orderNum" min="0" placeholder="请输入显示顺序" type="number"/>
+          <input v-model="localModel.orderNum" class="system-input" min="0" placeholder="请输入显示顺序" type="number"/>
         </label>
 
-        <label class="dialog-field">
+        <label class="system-dialog-field">
           <span>状态</span>
           <SystemSelectField v-model="localModel.status" :options="statusOptions" placeholder="请选择状态"/>
         </label>
 
-        <label class="dialog-field dialog-field--full">
+        <label class="system-dialog-field system-dialog-field--full">
           <span>备注</span>
-          <textarea v-model="localModel.remark" placeholder="请输入备注" rows="3"/>
+          <textarea v-model="localModel.remark" class="system-textarea" placeholder="请输入备注" rows="3"/>
         </label>
       </div>
-
-      <footer class="dialog-footer">
-        <button class="dialog-btn dialog-btn--ghost" type="button" @click="emit('close')">取消</button>
-        <button :disabled="loading" class="dialog-btn" type="button" @click="handleSubmit">
-          {{ loading ? '保存中...' : '保存' }}
-        </button>
-      </footer>
-    </section>
-  </div>
+  </SystemDialog>
 </template>
