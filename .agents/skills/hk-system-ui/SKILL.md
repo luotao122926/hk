@@ -47,6 +47,11 @@ positioning for toolbar commands, because it can cover filters or detach command
 - Make reset clear filters and reload the first page.
 - Show loading text and disable commands while their request is active.
 - Catch page-triggered mutations so rejected promises do not become unhandled errors.
+- Keep page/list errors and dialog errors in separate reactive state. Never reuse one error ref for both surfaces.
+- Render list loading, filtering, and non-dialog operation failures only in the result panel. Render dialog detail-load,
+  validation, and save failures only inside the owning dialog, including failures raised by the same composable.
+- Clear dialog errors when opening, closing, or successfully submitting the dialog. Opening an edit dialog must make
+  the dialog visible before loading details so a detail-load failure can be shown inside it instead of above the list.
 - Confirm destructive operations before calling the API.
 - Use `SystemPagination` for paged backend lists.
 - Render `SystemPagination` even when the total is zero, with the summary on the left and page controls on the right.
@@ -212,7 +217,8 @@ positioning for toolbar commands, because it can cover filters or detach command
   reintroduce square corners, heavy shadows, or browser-default controls.
 - Group related fields with `.system-dialog-section` and `.system-dialog-section-label`; lay fields out with
   `.system-dialog-grid` and `.system-dialog-field`. Keep error text inside the dialog body as
-  `.system-dialog-error`; never surface dialog save failures above the list.
+  `.system-dialog-error`; never surface dialog detail-load, client validation, or save failures above the list, in a
+  page-level alert, or through the list error state.
 - Dialog actions use `.system-btn--primary` (cyan) for the main action and `.system-btn--ghost` (white) for cancel;
   both are `40px` tall with `10px` radius, `14px` and `600` weight text.
 - Keep the dialog body as the only scroll region (`overflow-y: auto` with a thin rounded scrollbar); the header and

@@ -24,7 +24,7 @@ import java.util.Objects;
  * 业务数据源配置服务实现。
  *
  * @author hk
- * @date 2026-08-14 10:50:51
+ * @date 2026-08-14 13:00:58
  */
 @Service
 public class SysDataSourceConfigServiceImpl
@@ -99,7 +99,7 @@ public class SysDataSourceConfigServiceImpl
         if (manager == null) {
             throw new ServiceException("运行时数据源管理器未启用，无法校验数据库连接");
         }
-        manager.forceValidateConnection(toRuntimeConfig(config));
+        manager.validateConnection(toRuntimeConfig(config));
     }
 
     /**
@@ -217,7 +217,7 @@ public class SysDataSourceConfigServiceImpl
             return;
         }
         if (UserConstants.NORMAL.equals(config.getStatus())) {
-            manager.refreshDataSource(toRuntimeConfig(config));
+            manager.registerDataSource(toRuntimeConfig(config));
         } else {
             manager.removeDataSource(config.getDataSourceKey());
         }
@@ -264,7 +264,7 @@ public class SysDataSourceConfigServiceImpl
     }
 
     /**
-     * 校验单个业务数据源配置的数据库连通性。
+     * 新增、编辑保存前校验单个业务数据源配置的数据库连通性。
      *
      * @param config 数据源配置
      */

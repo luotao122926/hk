@@ -13,7 +13,8 @@ const service = getService('system')
 const {
   loading,
   saving,
-  errorMessage,
+  listErrorMessage,
+  formErrorMessage,
   rows,
   total,
   query,
@@ -97,7 +98,7 @@ onMounted(fetchDataSourceConfigs)
             <h2 class="hk-card-title">{{ total }}</h2>
           </div>
         </div>
-        <p v-if="errorMessage" class="data-source-error">{{ errorMessage }}</p>
+        <p v-if="listErrorMessage" class="data-source-error">{{ listErrorMessage }}</p>
         <div v-if="hasRows" class="data-source-table-wrap">
           <table class="data-source-table">
             <thead>
@@ -141,7 +142,7 @@ onMounted(fetchDataSourceConfigs)
         <SystemPagination v-model:page-num="query.pageNum" v-model:page-size="query.pageSize" :total="total" @change="fetchDataSourceConfigs"/>
       </section>
     </div>
-    <SystemDataSourceConfigFormDialog :loading="saving" :model-value="formModel" :open="formOpen" :title="formTitle" @close="closeForm" @submit="submitForm"/>
+    <SystemDataSourceConfigFormDialog :error-message="formErrorMessage" :loading="saving" :model-value="formModel" :open="formOpen" :title="formTitle" @close="closeForm" @submit="submitForm"/>
   </AppShell>
 </template>
 

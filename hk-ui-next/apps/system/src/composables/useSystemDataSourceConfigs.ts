@@ -27,7 +27,8 @@ function createEmptyDataSourceConfig(): DataSourceConfigRow {
 export function useSystemDataSourceConfigs() {
     const loading = shallowRef(false)
     const saving = shallowRef(false)
-    const errorMessage = shallowRef('')
+    const listErrorMessage = shallowRef('')
+    const formErrorMessage = shallowRef('')
     const rows = ref<DataSourceConfigRow[]>([])
     const total = shallowRef(0)
     const formOpen = shallowRef(false)
@@ -45,38 +46,45 @@ export function useSystemDataSourceConfigs() {
 
     async function fetchDataSourceConfigs() {
         loading.value = true
-        errorMessage.value = ''
+        listErrorMessage.value = ''
         try {
             const response = await listDataSourceConfigs(query)
             rows.value = response.rows || []
             total.value = response.total || 0
         } catch (error) {
-            errorMessage.value = error instanceof Error ? error.message : '获取数据源配置失败'
+            listErrorMessage.value = error instanceof Error ? error.message : '获取数据源配置失败'
         } finally {
             loading.value = false
         }
     }
 
     function openCreateForm() {
+        formErrorMessage.value = ''
         formTitle.value = '新增数据源'
         formModel.value = createEmptyDataSourceConfig()
         formOpen.value = true
     }
 
     async function openEditForm(id: string | number) {
+        formErrorMessage.value = ''
         formTitle.value = '编辑数据源'
-        const response = await getDataSourceConfig(id)
-        formModel.value = {
-            ...createEmptyDataSourceConfig(),
-            ...response.data,
-            password: ''
-        }
+        formModel.value = createEmptyDataSourceConfig()
         formOpen.value = true
+        try {
+            const response = await getDataSourceConfig(id)
+            formModel.value = {
+                ...createEmptyDataSourceConfig(),
+                ...response.data,
+                password: ''
+            }
+        } catch (error) {
+            formErrorMessage.value = error instanceof Error ? error.message : '获取数据源配置详情失败'
+        }
     }
 
     async function submitForm(payload: DataSourceConfigRow) {
         saving.value = true
-        errorMessage.value = ''
+        formErrorMessage.value = ''
         try {
             if (!payload.dataSourceKey?.trim()) throw new Error('请输入数据源键')
             if (!payload.url?.trim()) throw new Error('请输入 JDBC 连接地址')
@@ -92,8 +100,7 @@ export function useSystemDataSourceConfigs() {
             formOpen.value = false
             await fetchDataSourceConfigs()
         } catch (error) {
-            errorMessage.value = error instanceof Error ? error.message : '保存数据源配置失败'
-            throw error
+            formErrorMessage.value = error instanceof Error ? error.message : '保存数据源配置失败'
         } finally {
             saving.value = false
         }
@@ -106,6 +113,7 @@ export function useSystemDataSourceConfigs() {
 
     function closeForm() {
         formOpen.value = false
+        formErrorMessage.value = ''
     }
 
     function resetFilters() {
@@ -118,7 +126,8 @@ export function useSystemDataSourceConfigs() {
     return {
         loading,
         saving,
-        errorMessage,
+        listErrorMessage,
+        formErrorMessage,
         rows,
         total,
         query,

@@ -7,6 +7,7 @@ import SystemSelectField from './SystemSelectField.vue'
 const props = defineProps<{
   open: boolean
   loading: boolean
+  errorMessage: string
   title: string
   modelValue: DataSourceConfigRow
 }>()
@@ -71,6 +72,7 @@ function handleSubmit() {
       @close="emit('close')"
       @submit="handleSubmit"
   >
+    <p v-if="errorMessage" class="system-dialog-error">{{ errorMessage }}</p>
     <div class="system-dialog-grid">
         <label class="system-dialog-field">
           <span>数据源键</span>
