@@ -12,7 +12,6 @@ function createEmptyDataSourceConfig(): DataSourceConfigRow {
     return {
         id: undefined,
         dataSourceKey: '',
-        databaseType: 'mysql',
         url: '',
         username: '',
         password: '',
@@ -20,7 +19,6 @@ function createEmptyDataSourceConfig(): DataSourceConfigRow {
         minIdle: 1,
         maxActive: 20,
         maxWait: 60000,
-        validationQuery: 'SELECT 1',
         status: '0',
         remark: ''
     }
@@ -40,7 +38,6 @@ export function useSystemDataSourceConfigs() {
         pageNum: 1,
         pageSize: 10,
         dataSourceKey: '',
-        databaseType: '',
         status: ''
     })
 
@@ -115,7 +112,6 @@ export function useSystemDataSourceConfigs() {
         query.pageNum = 1
         query.pageSize = 10
         query.dataSourceKey = ''
-        query.databaseType = ''
         query.status = ''
     }
 

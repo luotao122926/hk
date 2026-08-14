@@ -4,14 +4,12 @@ export interface DataSourceConfigListQuery {
     pageNum?: number
     pageSize?: number
     dataSourceKey?: string
-    databaseType?: string
     status?: string
 }
 
 export interface DataSourceConfigRow {
     id?: number | string
     dataSourceKey: string
-    databaseType?: string
     url: string
     username: string
     password?: string
@@ -19,7 +17,6 @@ export interface DataSourceConfigRow {
     minIdle?: number | string | null
     maxActive?: number | string | null
     maxWait?: number | string | null
-    validationQuery?: string
     status?: string
     remark?: string
     createTime?: string

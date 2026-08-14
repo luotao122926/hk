@@ -29,7 +29,7 @@ const localModel = reactive<TenantRow>({
 
 const dataSourceSelectOptions = computed(() => props.dataSourceOptions.map((item) => ({
   value: item.dataSourceKey,
-  label: `${item.dataSourceKey}（${item.databaseType || '未知类型'}）`
+  label: item.dataSourceKey
 })))
 
 const statusOptions = [

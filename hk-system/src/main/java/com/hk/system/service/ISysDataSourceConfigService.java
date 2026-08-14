@@ -29,6 +29,22 @@ public interface ISysDataSourceConfigService extends IService<SysDataSourceConfi
     List<SysDataSourceConfig> selectOptionList();
 
     /**
+     * 查询业务数据源配置详情，不触发数据库连接校验。
+     *
+     * @param id 数据源配置标识
+     * @return 数据源配置详情，不存在时返回空
+     */
+    SysDataSourceConfig selectDataSourceConfigById(Long id);
+
+    /**
+     * 强制实时测试指定业务数据源的数据库连通性。
+     *
+     * @param id 数据源配置标识
+     * @throws com.hk.common.core.exception.ServiceException 配置不存在或连接校验失败时抛出
+     */
+    void testConnection(Long id);
+
+    /**
      * 校验数据源键唯一性。
      *
      * @param config 数据源配置

@@ -3,9 +3,7 @@ create table if not exists sys_data_source_config
 (
     id                                bigint       not null auto_increment comment '配置主键',
     tenant_id                         varchar(20)  not null default '000000' comment '历史租户编号，保留兼容',
-    system                            varchar(100)          default null comment '业务系统编码',
     data_source_key                   varchar(64)  not null comment '动态数据源键',
-    database_type                     varchar(20)  not null comment '数据库类型',
     url                               varchar(500) not null comment 'JDBC连接地址',
     username                          varchar(100) not null comment '数据库用户名',
     password                          varchar(255) not null comment '数据库密码',

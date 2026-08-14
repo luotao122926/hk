@@ -30,13 +30,6 @@ const {
   resetFilters
 } = useSystemDataSourceConfigs()
 
-const databaseTypeOptions = [
-  {value: '', label: '全部'},
-  {value: 'mysql', label: 'MySQL'},
-  {value: 'postgresql', label: 'PostgreSQL'},
-  {value: 'oracle', label: 'Oracle'}
-]
-
 const statusOptions = [
   {value: '', label: '全部'},
   {value: '0', label: '启用'},
@@ -82,10 +75,6 @@ onMounted(fetchDataSourceConfigs)
             <input v-model="query.dataSourceKey" placeholder="请输入数据源键" type="text" @keyup.enter="handleSearch"/>
           </label>
           <label class="data-source-field">
-            <span>数据库类型</span>
-            <SystemSelectField v-model="query.databaseType" :options="databaseTypeOptions" placeholder="请选择数据库类型"/>
-          </label>
-          <label class="data-source-field">
             <span>状态</span>
             <SystemSelectField v-model="query.status" :options="statusOptions" placeholder="请选择状态"/>
           </label>
@@ -115,12 +104,10 @@ onMounted(fetchDataSourceConfigs)
             <tr>
               <th>配置ID</th>
               <th>数据源键</th>
-              <th>数据库类型</th>
               <th>JDBC连接地址</th>
               <th>用户名</th>
               <th>驱动类名</th>
               <th>连接池配置</th>
-              <th>校验SQL</th>
               <th>状态</th>
               <th>创建时间</th>
               <th class="system-table-operation-column">操作</th>
@@ -130,12 +117,10 @@ onMounted(fetchDataSourceConfigs)
             <tr v-for="row in rows" :key="row.id">
               <td>{{ row.id }}</td>
               <td>{{ row.dataSourceKey }}</td>
-              <td>{{ row.databaseType || '-' }}</td>
               <td>{{ row.url }}</td>
               <td>{{ row.username }}</td>
               <td>{{ row.driverClassName }}</td>
               <td>{{ row.minIdle ?? '-' }} / {{ row.maxActive ?? '-' }} / {{ row.maxWait ?? '-' }}</td>
-              <td>{{ row.validationQuery || '-' }}</td>
               <td>
                 <span :class="row.status === '0' ? 'is-active' : 'is-inactive'" class="data-source-status">
                   {{ row.status === '0' ? '启用' : '停用' }}

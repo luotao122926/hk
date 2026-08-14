@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.hk.common.core.constant.UserConstants;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.utils.StringUtils;
+import com.hk.common.datasource.model.TenantDataSourceConfig;
 import com.hk.common.datasource.service.TenantRuntimeDataSourceManager;
 import com.hk.system.domain.SysDataSourceConfig;
 import com.hk.system.mapper.SysDataSourceConfigMapper;
@@ -12,15 +13,18 @@ import com.hk.system.service.ISysDataSourceConfigService;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * 业务数据源配置服务实现。
  *
  * @author hk
- * @date 2026-08-13 12:00:00
+ * @date 2026-08-14 10:50:51
  */
 @Service
 public class SysDataSourceConfigServiceImpl
@@ -52,8 +56,6 @@ public class SysDataSourceConfigServiceImpl
         LambdaQueryWrapper<SysDataSourceConfig> wrapper = new LambdaQueryWrapper<>();
         wrapper.like(StringUtils.isNotBlank(config.getDataSourceKey()), SysDataSourceConfig::getDataSourceKey,
                 config.getDataSourceKey());
-        wrapper.eq(StringUtils.isNotBlank(config.getDatabaseType()), SysDataSourceConfig::getDatabaseType,
-                config.getDatabaseType());
         wrapper.eq(StringUtils.isNotBlank(config.getStatus()), SysDataSourceConfig::getStatus, config.getStatus());
         wrapper.orderByAsc(SysDataSourceConfig::getDataSourceKey);
         return list(wrapper);
@@ -72,6 +74,35 @@ public class SysDataSourceConfigServiceImpl
     }
 
     /**
+     * 查询业务数据源配置详情，不触发数据库连接校验。
+     *
+     * @param id 数据源配置标识
+     * @return 数据源配置详情，不存在时返回空
+     */
+    @Override
+    public SysDataSourceConfig selectDataSourceConfigById(Long id) {
+        return getById(id);
+    }
+
+    /**
+     * 强制实时测试指定业务数据源的数据库连通性。
+     *
+     * @param id 数据源配置标识
+     */
+    @Override
+    public void testConnection(Long id) {
+        SysDataSourceConfig config = getById(id);
+        if (config == null) {
+            throw new ServiceException("数据源配置不存在");
+        }
+        TenantRuntimeDataSourceManager manager = dataSourceManagerProvider.getIfAvailable();
+        if (manager == null) {
+            throw new ServiceException("运行时数据源管理器未启用，无法校验数据库连接");
+        }
+        manager.forceValidateConnection(toRuntimeConfig(config));
+    }
+
+    /**
      * 校验数据源键唯一性。
      *
      * @param config 数据源配置
@@ -81,8 +112,8 @@ public class SysDataSourceConfigServiceImpl
     public boolean checkDataSourceKeyUnique(SysDataSourceConfig config) {
         SysDataSourceConfig existing = getOne(new LambdaQueryWrapper<SysDataSourceConfig>()
                 .eq(SysDataSourceConfig::getDataSourceKey, config.getDataSourceKey()), false);
-        Long id = config.getId() == null ? -1L : config.getId();
-        return existing == null || existing.getId().longValue() == id.longValue();
+        long id = config.getId() == null ? -1L : config.getId();
+        return existing == null || existing.getId() == id;
     }
 
     /**
@@ -95,8 +126,11 @@ public class SysDataSourceConfigServiceImpl
     @Transactional(rollbackFor = Exception.class)
     public boolean insertDataSourceConfig(SysDataSourceConfig config) {
         validateRequired(config, true);
+        validateConnection(config);
         boolean result = save(config);
-        refreshRuntimeDataSources();
+        if (result) {
+            afterCommit(() -> synchronizeRuntimeDataSource(config, null));
+        }
         return result;
     }
 
@@ -110,12 +144,20 @@ public class SysDataSourceConfigServiceImpl
     @Transactional(rollbackFor = Exception.class)
     public boolean updateDataSourceConfig(SysDataSourceConfig config) {
         validateRequired(config, false);
+        SysDataSourceConfig existing = getById(config.getId());
+        if (existing == null) {
+            throw new ServiceException("数据源配置不存在");
+        }
         if (StringUtils.isBlank(config.getPassword())) {
-            SysDataSourceConfig existing = getById(config.getId());
-            config.setPassword(existing == null ? null : existing.getPassword());
+            config.setPassword(existing.getPassword());
+        }
+        if (requiresConnectionValidation(existing, config)) {
+            validateConnection(config);
         }
         boolean result = updateById(config);
-        refreshRuntimeDataSources();
+        if (result) {
+            afterCommit(() -> synchronizeRuntimeDataSource(config, existing.getDataSourceKey()));
+        }
         return result;
     }
 
@@ -131,8 +173,11 @@ public class SysDataSourceConfigServiceImpl
         if (ids == null || ids.length == 0) {
             return 0;
         }
+        List<SysDataSourceConfig> existingConfigs = listByIds(Arrays.asList(ids));
         boolean result = removeBatchByIds(Arrays.asList(ids));
-        refreshRuntimeDataSources();
+        if (result) {
+            afterCommit(() -> removeRuntimeDataSources(existingConfigs));
+        }
         return result ? ids.length : 0;
     }
 
@@ -161,12 +206,115 @@ public class SysDataSourceConfigServiceImpl
     }
 
     /**
-     * 刷新运行时业务数据源。
+     * 根据当前配置增量更新单个运行时业务数据源。
+     *
+     * @param config 当前数据源配置
+     * @param previousDataSourceKey 修改前的数据源键，新增时为空
      */
-    private void refreshRuntimeDataSources() {
+    private void synchronizeRuntimeDataSource(SysDataSourceConfig config, String previousDataSourceKey) {
         TenantRuntimeDataSourceManager manager = dataSourceManagerProvider.getIfAvailable();
-        if (manager != null) {
-            manager.refreshAll();
+        if (manager == null) {
+            return;
         }
+        if (UserConstants.NORMAL.equals(config.getStatus())) {
+            manager.refreshDataSource(toRuntimeConfig(config));
+        } else {
+            manager.removeDataSource(config.getDataSourceKey());
+        }
+        if (StringUtils.isNotBlank(previousDataSourceKey)
+                && !Objects.equals(previousDataSourceKey, config.getDataSourceKey())) {
+            manager.removeDataSource(previousDataSourceKey);
+        }
+    }
+
+    /**
+     * 移除指定配置对应的运行时业务数据源。
+     *
+     * @param configs 待移除的数据源配置集合
+     */
+    private void removeRuntimeDataSources(List<SysDataSourceConfig> configs) {
+        TenantRuntimeDataSourceManager manager = dataSourceManagerProvider.getIfAvailable();
+        if (manager == null || configs == null) {
+            return;
+        }
+        configs.stream()
+                .map(SysDataSourceConfig::getDataSourceKey)
+                .filter(StringUtils::isNotBlank)
+                .distinct()
+                .forEach(manager::removeDataSource);
+    }
+
+    /**
+     * 将数据库实体转换为运行时数据源配置。
+     *
+     * @param config 数据库数据源配置
+     * @return 运行时数据源配置
+     */
+    private TenantDataSourceConfig toRuntimeConfig(SysDataSourceConfig config) {
+        TenantDataSourceConfig runtimeConfig = new TenantDataSourceConfig();
+        runtimeConfig.setDataSourceKey(config.getDataSourceKey());
+        runtimeConfig.setUrl(config.getUrl());
+        runtimeConfig.setUsername(config.getUsername());
+        runtimeConfig.setPassword(config.getPassword());
+        runtimeConfig.setDriverClassName(config.getDriverClassName());
+        runtimeConfig.setMinIdle(config.getMinIdle());
+        runtimeConfig.setMaxActive(config.getMaxActive());
+        runtimeConfig.setMaxWait(config.getMaxWait());
+        return runtimeConfig;
+    }
+
+    /**
+     * 校验单个业务数据源配置的数据库连通性。
+     *
+     * @param config 数据源配置
+     */
+    private void validateConnection(SysDataSourceConfig config) {
+        TenantRuntimeDataSourceManager manager = dataSourceManagerProvider.getIfAvailable();
+        if (manager == null) {
+            throw new ServiceException("运行时数据源管理器未启用，无法校验数据库连接");
+        }
+        manager.validateConnection(toRuntimeConfig(config));
+    }
+
+    /**
+     * 判断修改内容是否影响数据库连接，或是否需要在启用前验证连接。
+     *
+     * @param existing 修改前的数据源配置
+     * @param current 修改后的数据源配置
+     * @return 需要实时连接校验时返回 true
+     */
+    private boolean requiresConnectionValidation(SysDataSourceConfig existing, SysDataSourceConfig current) {
+        boolean enabledNow = UserConstants.NORMAL.equals(current.getStatus());
+        boolean enabledBefore = UserConstants.NORMAL.equals(existing.getStatus());
+        return enabledNow && (!enabledBefore
+                || !Objects.equals(existing.getDataSourceKey(), current.getDataSourceKey())
+                || !Objects.equals(existing.getUrl(), current.getUrl())
+                || !Objects.equals(existing.getUsername(), current.getUsername())
+                || !Objects.equals(existing.getPassword(), current.getPassword())
+                || !Objects.equals(existing.getDriverClassName(), current.getDriverClassName())
+                || !Objects.equals(existing.getMinIdle(), current.getMinIdle())
+                || !Objects.equals(existing.getMaxActive(), current.getMaxActive())
+                || !Objects.equals(existing.getMaxWait(), current.getMaxWait()));
+    }
+
+    /**
+     * 在当前数据库事务提交后执行运行时数据源变更。
+     *
+     * @param action 提交后执行的变更操作
+     */
+    private void afterCommit(Runnable action) {
+        if (!TransactionSynchronizationManager.isSynchronizationActive()) {
+            action.run();
+            return;
+        }
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            /**
+             * 数据库事务提交后执行运行时数据源变更。
+             */
+            @Override
+            public void afterCommit() {
+                action.run();
+            }
+        });
     }
 }

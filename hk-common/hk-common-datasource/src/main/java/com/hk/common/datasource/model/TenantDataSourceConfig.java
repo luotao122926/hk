@@ -9,7 +9,7 @@ import java.io.Serializable;
  * 业务动态数据源运行配置。
  *
  * @author hk
- * @date 2026-08-13 00:00:00
+ * @date 2026-08-14 10:50:51
  */
 @Getter
 @Setter
@@ -24,11 +24,6 @@ public class TenantDataSourceConfig implements Serializable {
      * 动态数据源键。
      */
     private String dataSourceKey;
-
-    /**
-     * 数据库类型。
-     */
-    private String databaseType;
 
     /**
      * JDBC 连接地址。
@@ -64,9 +59,4 @@ public class TenantDataSourceConfig implements Serializable {
      * 获取连接最大等待时间。
      */
     private Integer maxWait;
-
-    /**
-     * 连接校验 SQL。
-     */
-    private String validationQuery;
 }

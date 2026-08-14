@@ -12,7 +12,7 @@ import lombok.Setter;
  * 业务数据源配置实体。
  *
  * @author hk
- * @date 2026-08-12 00:00:00
+ * @date 2026-08-14 10:50:51
  */
 @Getter
 @Setter
@@ -34,11 +34,6 @@ public class SysDataSourceConfig extends BaseEntity {
      * 动态数据源键。
      */
     private String dataSourceKey;
-
-    /**
-     * 数据库类型。
-     */
-    private String databaseType;
 
     /**
      * JDBC 连接地址。
@@ -75,11 +70,6 @@ public class SysDataSourceConfig extends BaseEntity {
      * 获取连接最大等待时间。
      */
     private Integer maxWait;
-
-    /**
-     * 连接校验 SQL。
-     */
-    private String validationQuery;
 
     /**
      * 启用状态，0表示正常，1表示停用。

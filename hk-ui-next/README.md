@@ -31,7 +31,8 @@ After dependencies are available, install from `C:\project\hk\hk-ui-next` and th
 - `npm run dev:dev`: start all frontend apps with `.env.dev`
 - `npm run dev:test`: start all frontend apps with `.env.test`
 - `npm run dev:prod`: start all frontend apps with `.env.prod`
-- `npm run dev:platform`: start only the platform app
+- `npm run dev:platform`: start the platform and auth apps required for the platform login flow
+- `npm run dev:platform-only`: start only the platform app (the auth app must already be running)
 - `npm run dev:auth`
 - `npm run dev:system`
 

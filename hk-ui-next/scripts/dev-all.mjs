@@ -5,7 +5,7 @@ const mode = process.argv[2] || 'local'
 const isWindows = process.platform === 'win32'
 const npmCommand = isWindows ? 'npm.cmd' : 'npm'
 const viteBin = isWindows ? 'node_modules/.bin/vite.cmd' : 'node_modules/.bin/vite'
-const apps = [
+const availableApps = [
     ['platform', '@hk/platform'],
     ['auth', '@hk/auth'],
     ['demand', '@hk/demand'],
@@ -13,7 +13,18 @@ const apps = [
     ['job', '@hk/job'],
     ['system', '@hk/system']
 ]
+const requestedApps = new Set(process.argv.slice(3))
+const apps = requestedApps.size
+    ? availableApps.filter(([name]) => requestedApps.has(name))
+    : availableApps
 const modeArgs = mode === 'local' ? [] : ['--', '--mode', mode]
+
+if (requestedApps.size && apps.length !== requestedApps.size) {
+    const knownApps = new Set(availableApps.map(([name]) => name))
+    const unknownApps = [...requestedApps].filter(name => !knownApps.has(name))
+    console.error(`Unknown frontend app: ${unknownApps.join(', ')}`)
+    process.exit(1)
+}
 
 if (!existsSync(viteBin)) {
     console.error(`Missing Vite executable: ${viteBin}`)
