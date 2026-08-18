@@ -43,11 +43,10 @@ return error("新增岗位'" + post.getPostName() + "'失败，岗位名称已�
 ## DTO
 
 - Generate a DTO only when the user requests one or the surrounding object family already uses DTO conversion.
-- Use a plain request class. Do not extend `BaseDTO` or implement `Serializable`, and do not declare
-  `serialVersionUID`.
+- Extend `BaseDTO` so the DTO inherits the common `status` and `remark` fields. Do not redeclare these fields,
+  implement `Serializable`, or declare `serialVersionUID`.
 - Do not copy `BaseEntity` technical fields such as `createBy`, `createTime`, `updateBy`, `updateTime`,
   `searchValue`, or `params` into the DTO. The controller or service writes audit fields on the converted entity.
-- Keep fields such as `remark` only when they are editable inputs for the corresponding API.
 - Add separate Chinese JavaDoc to every field.
 
 ## Service Interface

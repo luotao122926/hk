@@ -1,5 +1,6 @@
 package com.hk.system.domain.dto;
 
+import com.hk.common.core.web.domain.BaseDTO;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.Getter;
@@ -13,7 +14,7 @@ import lombok.Setter;
  */
 @Getter
 @Setter
-public class ConfigDTO {
+public class ConfigDTO extends BaseDTO {
 
     /**
      * 参数配置标识。

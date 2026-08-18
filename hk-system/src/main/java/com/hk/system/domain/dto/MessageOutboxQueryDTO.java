@@ -1,5 +1,6 @@
 package com.hk.system.domain.dto;
 
+import com.hk.common.core.web.domain.BaseDTO;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -11,7 +12,7 @@ import lombok.Setter;
  */
 @Getter
 @Setter
-public class MessageOutboxQueryDTO {
+public class MessageOutboxQueryDTO extends BaseDTO {
     /**
      * 消息唯一标识。
      */
@@ -32,8 +33,4 @@ public class MessageOutboxQueryDTO {
      */
     private String channel;
 
-    /**
-     * 发送状态。
-     */
-    private String status;
 }

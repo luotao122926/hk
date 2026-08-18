@@ -11,87 +11,128 @@ import java.util.Date;
 import java.util.List;
 
 /**
- * UserDTO
+ * 用户数据传输对象。
+ *
+ * @author hk
+ * @date 2026-08-18 15:20:00
  */
 @Getter
 @Setter
 public class UserDTO extends BaseDTO {
-    private static final long serialVersionUID = 1L;
-
+    /**
+     * 创建者账号。
+     */
     private String createBy;
 
+    /**
+     * 创建时间。
+     */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private Date createTime;
 
+    /**
+     * 更新者账号。
+     */
     private String updateBy;
 
+    /**
+     * 更新时间。
+     */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private Date updateTime;
 
-    private String remark;
-
+    /**
+     * 用户标识。
+     */
     private Long userId;
 
+    /**
+     * 部门标识。
+     */
     private Long deptId;
 
+    /**
+     * 用户账号。
+     */
     private String userName;
 
-    /** User category. */
+    /**
+     * 用户类型。
+     */
     private String userType;
 
+    /**
+     * 用户昵称。
+     */
     private String nickName;
 
+    /**
+     * 用户邮箱。
+     */
     private String email;
 
+    /**
+     * 手机号码。
+     */
     private String phonenumber;
 
+    /**
+     * 用户性别。
+     */
     private String sex;
 
     /**
-     * 鐢ㄦ埛澶村儚
+     * 用户头像地址。
      */
     private String avatar;
 
     /**
-     * 瀵嗙爜
+     * 用户密码。
      */
     private String password;
 
-    private String status;
-
     /**
-     * 鍒犻櫎鏍囧織
+     * 删除标志。
      */
     private String delFlag;
 
+    /**
+     * 最后登录 IP 地址。
+     */
     private String loginIp;
 
+    /**
+     * 最后登录时间。
+     */
     private Date loginDate;
 
     /**
-     * 瀵嗙爜鏈€鍚庢洿鏂版椂闂?
+     * 密码最后更新时间。
      */
     private Date pwdUpdateDate;
 
+    /**
+     * 所属部门信息。
+     */
     private Dept dept;
 
     /**
-     * 瑙掕壊瀵硅薄
+     * 用户角色集合。
      */
     private List<Role> roles;
 
     /**
-     * 瑙掕壊缁?
+     * 角色标识集合。
      */
     private Long[] roleIds;
 
     /**
-     * 宀椾綅缁?
+     * 岗位标识集合。
      */
     private Long[] postIds;
 
     /**
-     * 瑙掕壊ID
+     * 当前角色标识。
      */
     private Long roleId;
 }

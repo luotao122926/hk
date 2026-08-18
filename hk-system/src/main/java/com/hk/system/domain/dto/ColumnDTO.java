@@ -1,5 +1,6 @@
 package com.hk.system.domain.dto;
 
+import com.hk.common.core.web.domain.BaseDTO;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
@@ -15,7 +16,7 @@ import lombok.Setter;
  */
 @Getter
 @Setter
-public class ColumnDTO {
+public class ColumnDTO extends BaseDTO {
 
     /**
      * 页面列标识。
@@ -64,13 +65,4 @@ public class ColumnDTO {
      */
     private Integer orderNum;
 
-    /**
-     * 启用状态。
-     */
-    private String status;
-
-    /**
-     * 备注信息。
-     */
-    private String remark;
 }

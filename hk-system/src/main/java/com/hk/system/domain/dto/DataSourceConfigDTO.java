@@ -1,5 +1,6 @@
 package com.hk.system.domain.dto;
 
+import com.hk.common.core.web.domain.BaseDTO;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.Getter;
@@ -13,7 +14,7 @@ import lombok.Setter;
  */
 @Getter
 @Setter
-public class DataSourceConfigDTO {
+public class DataSourceConfigDTO extends BaseDTO {
 
     /**
      * 配置标识。
@@ -69,15 +70,4 @@ public class DataSourceConfigDTO {
      */
     private Integer maxWait;
 
-    /**
-     * 启用状态，0表示正常，1表示停用。
-     */
-    @Size(max = 1, message = "启用状态不能超过1个字符")
-    private String status;
-
-    /**
-     * 备注信息。
-     */
-    @Size(max = 500, message = "备注不能超过500个字符")
-    private String remark;
 }

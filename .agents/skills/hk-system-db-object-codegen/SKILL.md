@@ -39,15 +39,26 @@ Create or update these files for a full backend object:
 
 If the table needs migration SQL, add a dated SQL file under `sql/` rather than changing unrelated historical scripts.
 
+## Database Object DTO Rules
+
+When generating or modifying a DTO that corresponds to a database entity, all of the following rules are mandatory:
+
+- Extend `BaseDTO`.
+- Inherit `status` and `remark` from `BaseDTO`; never redeclare either field in the DTO.
+- Keep only business fields required by the DTO's API contract. Delete unused fields and do not copy the
+  `BaseEntity` technical fields `createBy`, `createTime`, `updateBy`, `updateTime`, `searchValue`, or `params`.
+- Do not implement `Serializable` and do not declare `serialVersionUID`; this prevents unnecessary
+  `serialVersionUID` inspection warnings.
+- Add a separate Chinese JavaDoc comment to every field declared directly by the DTO.
+
+Read the `DTO` section in `references/system-chain-patterns.md` for the corresponding implementation pattern.
+
 ## Guardrails
 
 - Preserve existing package conventions: `com.hk.system.domain`, `controller`, `service`, `service.impl`, `mapper`.
 - Use MyBatis-Plus inheritance consistently: entity plus `BaseMapper`, service plus `IService`, implementation plus `ServiceImpl`.
 - Use Chinese JavaDoc on classes, methods, fields, and interface methods.
-- When a DTO is explicitly requested for a database object, generate a plain request class without `BaseDTO`,
-  `Serializable`, or `serialVersionUID`. Do not copy technical fields inherited from `BaseEntity`, including
-  `createBy`, `createTime`, `updateBy`, `updateTime`, `searchValue`, and `params`. Keep an editable field such as
-  `remark` only when the API actually accepts it, and add separate Chinese JavaDoc to every retained field.
+- Follow all mandatory database-object DTO rules above whenever a DTO is in scope.
 - Use `BaseController`, `AjaxResult`, `TableDataInfo`, `@Log`, `BusinessType`, `SecurityUtils`, and `@Validated @RequestBody` in controllers.
 - Use mapper XML for list queries, unique checks, and custom selects; use MyBatis-Plus built-ins for simple `getById`, `save`, `updateById`, and batch delete when that matches the local examples.
 - Do not introduce DTO/VO/Convert dependencies unless the surrounding object family already uses them or the user explicitly requests them.

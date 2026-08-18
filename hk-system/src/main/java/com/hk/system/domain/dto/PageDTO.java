@@ -1,5 +1,6 @@
 package com.hk.system.domain.dto;
 
+import com.hk.common.core.web.domain.BaseDTO;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;
 import lombok.Setter;
@@ -12,7 +13,7 @@ import lombok.Setter;
  */
 @Getter
 @Setter
-public class PageDTO {
+public class PageDTO extends BaseDTO {
 
     /**
      * 页面标识。
@@ -82,17 +83,8 @@ public class PageDTO {
     private String visible;
 
     /**
-     * 启用状态。
-     */
-    private String status;
-
-    /**
      * 页面图标。
      */
     private String icon;
 
-    /**
-     * 备注信息。
-     */
-    private String remark;
 }

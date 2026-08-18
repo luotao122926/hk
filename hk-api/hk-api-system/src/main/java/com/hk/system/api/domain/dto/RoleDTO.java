@@ -10,68 +10,104 @@ import java.util.Date;
 import java.util.List;
 
 /**
- * RoleDTO
+ * 角色数据传输对象。
+ *
+ * @author hk
+ * @date 2026-08-18 15:20:00
  */
 @Getter
 @Setter
 public class RoleDTO extends BaseDTO {
-    private static final long serialVersionUID = 1L;
-
+    /**
+     * 创建者账号。
+     */
     private String createBy;
 
+    /**
+     * 创建时间。
+     */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private Date createTime;
 
+    /**
+     * 更新者账号。
+     */
     private String updateBy;
 
+    /**
+     * 更新时间。
+     */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private Date updateTime;
 
-    private String remark;
-
+    /**
+     * 角色标识。
+     */
     private Long roleId;
 
+    /**
+     * 角色名称。
+     */
     private String roleName;
 
+    /**
+     * 角色权限编码。
+     */
     private String roleKey;
 
+    /**
+     * 角色显示顺序。
+     */
     private Integer roleSort;
 
+    /**
+     * 数据权限范围。
+     */
     private String dataScope;
 
     /**
-     * 鑿滃崟鏍戦€夋嫨椤规槸鍚﹀叧鑱旀樉绀?
+     * 菜单树选择项是否关联显示。
      */
     private boolean menuCheckStrictly;
 
     /**
-     * 閮ㄩ棬鏍戦€夋嫨椤规槸鍚﹀叧鑱旀樉绀?
+     * 部门树选择项是否关联显示。
      */
     private boolean deptCheckStrictly;
 
-    private String status;
-
     /**
-     * 鍒犻櫎鏍囧織
+     * 删除标志。
      */
     private String delFlag;
 
     /**
-     * 鐢ㄦ埛鏄惁瀛樺湪姝よ鑹叉爣璇?
+     * 当前用户是否已关联此角色。
      */
     private boolean flag = false;
 
     /**
-     * 鑿滃崟缁?
+     * 菜单标识集合。
      */
     private Long[] menuIds;
 
+    /**
+     * 系统标识集合。
+     */
     private Long[] systemIds;
 
+    /**
+     * 页面标识集合。
+     */
     private Long[] pageIds;
 
+    /**
+     * 按钮标识集合。
+     */
     private Long[] btnIds;
 
+    /**
+     * 页面列标识集合。
+     */
     private Long[] columnIds;
 
     /**
@@ -79,14 +115,13 @@ public class RoleDTO extends BaseDTO {
      */
     private Long[] tenantIds;
 
+    /**
+     * 角色资源授权集合。
+     */
     private List<RoleResourceGrant> resourceGrants;
 
     /**
-     * 閮ㄩ棬缁?
+     * 部门标识集合。
      */
     private Long[] deptIds;
-
-    /**
-     * 瑙掕壊鑿滃崟鏉冮檺
-     */
 }

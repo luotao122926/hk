@@ -7,81 +7,72 @@ import lombok.Setter;
 import java.util.Date;
 
 /**
- * System transfer object.
+ * 系统数据传输对象。
  *
  * @author hk
- * @date 2026-07-23 16:00:00
+ * @date 2026-08-18 15:20:00
  */
 @Getter
 @Setter
 public class SystemDTO extends BaseDTO {
-    private static final long serialVersionUID = 1L;
-
     /**
-     * 系统ID
+     * 系统标识。
      */
     private Long systemId;
 
     /**
-     * 系统编码
+     * 系统编码。
      */
     private String systemCode;
 
     /**
-     * 系统名称
+     * 系统名称。
      */
     private String systemName;
 
-    /** System type: 0 for system management, 1 for business platform. */
+    /**
+     * 系统类型，0表示系统管理，1表示业务平台。
+     */
     private String systemType;
 
     /**
-     * 系统图标
+     * 系统图标。
      */
     private String icon;
 
     /**
-     * 路由路径
+     * 路由路径。
      */
     private String path;
 
     /**
-     * 显示顺序
+     * 显示顺序。
      */
     private Integer orderNum;
 
     /**
-     * 系统状态
-     */
-    private String status;
-
-    /**
-     * 菜单组
+     * 菜单标识集合。
      */
     private Long[] menuIds;
 
     /**
-     * 创建者
+     * 创建者账号。
      */
     private String createBy;
 
     /**
-     * 创建时间
+     * 创建时间。
      */
     private Date createTime;
 
     /**
-     * 更新者
+     * 更新者账号。
      */
     private String updateBy;
 
     /**
-     * 更新时间
+     * 更新时间。
      */
     private Date updateTime;
 
-    /**
-     * 备注
-     */
-    private String remark;
 }

@@ -1,5 +1,6 @@
 package com.hk.system.domain.dto;
 
+import com.hk.common.core.web.domain.BaseDTO;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.Getter;
@@ -13,7 +14,7 @@ import lombok.Setter;
  */
 @Getter
 @Setter
-public class TenantDTO {
+public class TenantDTO extends BaseDTO {
 
     /**
      * 租户标识。
@@ -46,13 +47,4 @@ public class TenantDTO {
      */
     private Integer orderNum;
 
-    /**
-     * 启用状态，0表示正常，1表示停用。
-     */
-    private String status;
-
-    /**
-     * 备注信息。
-     */
-    private String remark;
 }

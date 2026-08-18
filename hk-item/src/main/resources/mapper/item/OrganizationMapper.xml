@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hk.item.mapper.OrganizationMapper">
+    <resultMap id="OrganizationResult" type="com.hk.item.domain.Organization">
+        <id property="id" column="id"/>
+        <result property="orgCode" column="org_code"/>
+        <result property="orgName" column="org_name"/>
+        <result property="parentId" column="parent_id"/>
+        <result property="status" column="status"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="remark" column="remark"/>
+    </resultMap>
+
+    <sql id="selectOrganizationVo">
+        select id,
+               org_code,
+               org_name,
+               parent_id,
+               status,
+               create_by,
+               create_time,
+               update_by,
+               update_time,
+               remark
+        from organization
+    </sql>
+
+    <select id="selectOrganizationList" parameterType="com.hk.item.domain.Organization"
+            resultMap="OrganizationResult">
+        <include refid="selectOrganizationVo"/>
+        <where>
+            <if test="orgCode != null and orgCode != ''">
+                and org_code like concat('%', #{orgCode}, '%')
+            </if>
+            <if test="orgName != null and orgName != ''">
+                and org_name like concat('%', #{orgName}, '%')
+            </if>
+            <if test="parentId != null">
+                and parent_id = #{parentId}
+            </if>
+            <if test="status != null and status != ''">
+                and status = #{status}
+            </if>
+        </where>
+        order by id asc
+    </select>
+
+    <select id="selectOrganizationOptions" resultMap="OrganizationResult">
+        <include refid="selectOrganizationVo"/>
+        order by org_name asc, id asc
+    </select>
+
+    <select id="selectByOrgCode" parameterType="java.lang.String" resultMap="OrganizationResult">
+        <include refid="selectOrganizationVo"/>
+        where org_code = #{orgCode}
+        limit 1
+    </select>
+
+    <select id="countChildrenByParentIds" resultType="java.lang.Integer">
+        select count(1)
+        from organization
+        where parent_id in
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+
+    <select id="countProductionLinesByOrganizationIds" resultType="java.lang.Integer">
+        select count(1)
+        from production_line
+        where org_id in
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+
+    <select id="countWarehousesByOrganizationIds" resultType="java.lang.Integer">
+        select count(1)
+        from warehouse
+        where org_id in
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+</mapper>

@@ -156,8 +156,4 @@ public class IntegrationApiDefinitionDTO extends BaseDTO {
      */
     private Date updateTime;
 
-    /**
-     * 备注信息。
-     */
-    private String remark;
 }

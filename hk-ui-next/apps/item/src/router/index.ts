@@ -1,0 +1,14 @@
+import {createRouter, createWebHistory} from 'vue-router'
+
+export const router = createRouter({
+    history: createWebHistory(import.meta.env.BASE_URL),
+    routes: [
+        {path: '/', redirect: '/production-lines'},
+        {path: '/production-lines', component: () => import('../pages/ProductionLinesPage.vue')},
+        {path: '/organizations', component: () => import('../pages/OrganizationsPage.vue')},
+        {path: '/warehouses', component: () => import('../pages/WarehousesPage.vue')},
+        {path: '/product-groups', component: () => import('../pages/ProductGroupsPage.vue')},
+        {path: '/items', component: () => import('../pages/ItemsPage.vue')},
+        {path: '/item-substitutes', component: () => import('../pages/ItemSubstitutesPage.vue')}
+    ]
+})

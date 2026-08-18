@@ -5,20 +5,21 @@ import lombok.Getter;
 import lombok.Setter;
 
 /**
- * FileDTO
+ * 文件数据传输对象。
+ *
+ * @author hk
+ * @date 2026-08-18 15:20:00
  */
 @Getter
 @Setter
 public class FileDTO extends BaseDTO {
-    private static final long serialVersionUID = 1L;
-
     /**
-     * 鏂囦欢鍚嶇О
+     * 文件名称。
      */
     private String name;
 
     /**
-     * 鏂囦欢鍦板潃
+     * 文件访问地址。
      */
     private String url;
 }

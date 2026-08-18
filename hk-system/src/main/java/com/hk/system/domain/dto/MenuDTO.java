@@ -1,5 +1,6 @@
 package com.hk.system.domain.dto;
 
+import com.hk.common.core.web.domain.BaseDTO;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -11,12 +12,7 @@ import lombok.Setter;
  */
 @Getter
 @Setter
-public class MenuDTO {
-
-    /**
-     * 备注信息。
-     */
-    private String remark;
+public class MenuDTO extends BaseDTO {
 
     /**
      * 菜单标识。
@@ -82,11 +78,6 @@ public class MenuDTO {
      * 显示状态。
      */
     private String visible;
-
-    /**
-     * 菜单状态。
-     */
-    private String status;
 
     /**
      * 菜单图标。

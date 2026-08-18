@@ -10,50 +10,80 @@ import lombok.Setter;
 import java.util.Date;
 
 /**
- * DictDataDTO
+ * 字典数据传输对象。
+ *
+ * @author hk
+ * @date 2026-08-18 15:20:00
  */
 @Getter
 @Setter
 public class DictDataDTO extends BaseDTO {
-    private static final long serialVersionUID = 1L;
-
+    /**
+     * 创建者账号。
+     */
     private String createBy;
 
+    /**
+     * 创建时间。
+     */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private Date createTime;
 
+    /**
+     * 更新者账号。
+     */
     private String updateBy;
 
+    /**
+     * 更新时间。
+     */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private Date updateTime;
 
-    private String remark;
-
+    /**
+     * 字典数据标识。
+     */
     private Long dictCode;
 
+    /**
+     * 字典显示顺序。
+     */
     private Long dictSort;
 
+    /**
+     * 字典标签。
+     */
     @NotBlank(message = "字典标签不能为空")
     @Size(max = 100, message = "字典标签长度不能超过100个字符")
     private String dictLabel;
 
+    /**
+     * 字典键值。
+     */
     @NotBlank(message = "字典键值不能为空")
     @Size(max = 100, message = "字典键值长度不能超过100个字符")
     private String dictValue;
 
+    /**
+     * 字典类型编码。
+     */
     @NotBlank(message = "字典类型不能为空")
     @Size(max = 100, message = "字典类型长度不能超过100个字符")
     private String dictType;
 
+    /**
+     * 样式类名。
+     */
     @Size(max = 100, message = "样式属性长度不能超过100个字符")
     private String cssClass;
 
     /**
-     * 琛ㄦ牸瀛楀吀鏍峰紡
+     * 表格字典样式。
      */
     private String listClass;
 
+    /**
+     * 是否为默认选项。
+     */
     private String isDefault;
-
-    private String status;
 }

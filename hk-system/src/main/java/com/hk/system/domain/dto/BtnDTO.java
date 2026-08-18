@@ -1,5 +1,6 @@
 package com.hk.system.domain.dto;
 
+import com.hk.common.core.web.domain.BaseDTO;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
@@ -13,7 +14,7 @@ import lombok.Setter;
  */
 @Getter
 @Setter
-public class BtnDTO {
+public class BtnDTO extends BaseDTO {
 
     /**
      * 按钮标识。
@@ -37,13 +38,4 @@ public class BtnDTO {
      */
     private Integer orderNum;
 
-    /**
-     * 启用状态。
-     */
-    private String status;
-
-    /**
-     * 备注信息。
-     */
-    private String remark;
 }

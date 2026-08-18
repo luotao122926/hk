@@ -8,34 +8,58 @@ import lombok.Setter;
 import java.util.Date;
 
 /**
- * LogininforDTO
+ * 登录日志数据传输对象。
+ *
+ * @author hk
+ * @date 2026-08-18 15:20:00
  */
 @Getter
 @Setter
 public class LogininforDTO extends BaseDTO {
-    private static final long serialVersionUID = 1L;
-
+    /**
+     * 创建者账号。
+     */
     private String createBy;
 
+    /**
+     * 创建时间。
+     */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private Date createTime;
 
+    /**
+     * 更新者账号。
+     */
     private String updateBy;
 
+    /**
+     * 更新时间。
+     */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private Date updateTime;
 
-    private String remark;
-
+    /**
+     * 登录日志标识。
+     */
     private Long infoId;
 
+    /**
+     * 用户名称。
+     */
     private String userName;
 
-    private String status;
-
+    /**
+     * 登录 IP 地址。
+     */
     private String ipaddr;
 
+    /**
+     * 登录提示消息。
+     */
     private String msg;
 
+    /**
+     * 访问时间。
+     */
     private Date accessTime;
 }

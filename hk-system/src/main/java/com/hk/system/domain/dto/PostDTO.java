@@ -1,5 +1,6 @@
 package com.hk.system.domain.dto;
 
+import com.hk.common.core.web.domain.BaseDTO;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -14,7 +15,7 @@ import lombok.Setter;
  */
 @Getter
 @Setter
-public class PostDTO {
+public class PostDTO extends BaseDTO {
 
     /**
      * 岗位标识。
@@ -40,11 +41,6 @@ public class PostDTO {
      */
     @NotNull(message = "显示顺序不能为空")
     private Integer postSort;
-
-    /**
-     * 岗位状态。
-     */
-    private String status;
 
     /**
      * 当前用户是否已关联此岗位。

@@ -1,6 +1,7 @@
 package com.hk.system.domain.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.hk.common.core.web.domain.BaseDTO;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.Getter;
@@ -14,7 +15,7 @@ import lombok.Setter;
  */
 @Getter
 @Setter
-public class NoticeDTO {
+public class NoticeDTO extends BaseDTO {
 
     /**
      * 公告标识。
@@ -37,11 +38,6 @@ public class NoticeDTO {
      * 公告内容。
      */
     private String noticeContent;
-
-    /**
-     * 公告状态。
-     */
-    private String status;
 
     /**
      * 当前用户是否已读。
