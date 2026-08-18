@@ -2,7 +2,7 @@ package com.hk.system.controller;
 
 import com.hk.common.core.web.controller.BaseController;
 import com.hk.common.core.web.page.TableDataInfo;
-import com.hk.system.domain.SysMenuPage;
+import com.hk.system.domain.dto.SysMenuPageDTO;
 import com.hk.system.service.ISysMenuPageService;
 import jakarta.annotation.Resource;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -20,9 +20,9 @@ public class SysMenuPageController extends BaseController {
     private com.hk.system.convert.SysMenuPageConvert menuPageConvert;
 
     @GetMapping("/list")
-    public TableDataInfo list(@ModelAttribute("query") SysMenuPage query) {
+    public TableDataInfo list(@ModelAttribute("query") SysMenuPageDTO query) {
         startPage();
-        var list = menuPageService.selectMenuPageList(query);
+        var list = menuPageService.selectMenuPageList(menuPageConvert.toEntity(query));
         return getDataTable(list, menuPageConvert.toVoList(list));
     }
 }

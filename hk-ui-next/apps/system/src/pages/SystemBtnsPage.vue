@@ -4,10 +4,11 @@ import SystemSelectField from '../components/SystemSelectField.vue'
 import {onMounted, reactive} from 'vue'
 import {AppShell} from '@hk/ui/shell'
 import {getService, runtimeEnv} from '@hk/config/runtime'
-import {formatDisplayTime, showNotice} from '@hk/core'
+import {showNotice} from '@hk/core'
 import SystemBtnFormDialog from '../components/SystemBtnFormDialog.vue'
 import SystemMoreActions from '../components/SystemMoreActions.vue'
 import SystemPagination from '../components/SystemPagination.vue'
+import SystemAuditTableColumns from '../components/SystemAuditTableColumns.vue'
 import {useSystemBtns} from '../composables/useSystemBtns'
 
 const service = getService('system')
@@ -60,7 +61,7 @@ onMounted(async () => {
           </label>
           <div class="catalog-actions">
             <button :disabled="state.loading" class="catalog-btn" data-button-name="查询" @click="search">{{ state.loading ? '查询中...' : '查询' }}</button>
-            <button class="catalog-btn catalog-btn--create" data-button-name="新增按钮" @click="state.openCreateForm">新增按钮</button>
+            <button class="catalog-btn catalog-btn--create" data-button-name="新增" @click="state.openCreateForm">新增</button>
             <SystemMoreActions>
               <button class="catalog-btn catalog-btn--plain" data-button-name="重置" @click="reset">重置</button>
             </SystemMoreActions>
@@ -82,16 +83,18 @@ onMounted(async () => {
             <thead>
             <tr>
               <th>按钮名称</th>
+              <th>按钮编号</th>
               <th>绑定页面</th>
               <th>排序</th>
               <th>状态</th>
-              <th>创建时间</th>
+              <SystemAuditTableColumns mode="header" />
               <th class="system-table-operation-column">操作</th>
             </tr>
             </thead>
             <tbody>
             <tr v-for="row in state.rows" :key="row.btnId">
               <td>{{ row.btnName }}</td>
+              <td>{{ row.btnId ?? '-' }}</td>
               <td>{{
                   state.pageOptions.find((page) => String(page.pageId) === String(row.pageId))?.pageName || row.pageId || '-'
                 }}
@@ -102,7 +105,7 @@ onMounted(async () => {
                   {{ row.status === '0' ? '启用' : '停用' }}
                 </span>
               </td>
-              <td>{{ formatDisplayTime(row.createTime) }}</td>
+              <SystemAuditTableColumns :row="row" mode="cells" />
               <td>
                 <div class="catalog-row-actions">
                   <button class="catalog-link" data-button-name="编辑" @click="state.openEditForm(row.btnId || '')">编辑</button>

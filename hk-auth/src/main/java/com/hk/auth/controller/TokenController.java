@@ -14,16 +14,22 @@ import com.hk.common.security.utils.SecurityUtils;
 import com.hk.system.api.model.LoginUser;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.Map;
+import java.util.concurrent.TimeUnit;
+
 /**
- * token 控制
+ * 令牌认证接口。
  *
  * @author hk
+ * @date 2026-08-14 16:39:55
  */
+@Slf4j
 @RestController
 public class TokenController {
 
@@ -33,13 +39,25 @@ public class TokenController {
     @Resource
     private SysLoginService sysLoginService;
 
+    /**
+     * 校验用户凭证并签发访问令牌。
+     *
+     * @param form 登录请求参数
+     * @return 访问令牌及登录上下文摘要
+     */
     @PostMapping("login")
     @ApiWhitelist
     public R<?> login(@RequestBody LoginBody form) {
-        // 用户登录
+        long requestStartNanos = System.nanoTime();
         LoginUser userInfo = sysLoginService.login(form.getUsername(), form.getPassword());
-        // 获取登录token
-        return R.ok(tokenService.createToken(userInfo));
+        long authenticationMillis = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - requestStartNanos);
+        long tokenStartNanos = System.nanoTime();
+        Map<String, Object> token = tokenService.createToken(userInfo);
+        long tokenMillis = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - tokenStartNanos);
+        long totalMillis = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - requestStartNanos);
+        log.info("登录接口分段耗时，username={}，authenticationMs={}，tokenMs={}，totalMs={}",
+                form.getUsername(), authenticationMillis, tokenMillis, totalMillis);
+        return R.ok(token);
     }
 
     @DeleteMapping("logout")

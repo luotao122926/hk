@@ -11,6 +11,7 @@ import com.hk.common.redis.service.RedisService;
 import com.hk.common.security.annotation.ApiWhitelist;
 import com.hk.system.api.convert.SysLogininforConvert;
 import com.hk.system.api.domain.SysLogininfor;
+import com.hk.system.api.domain.dto.SysLogininforDTO;
 import com.hk.system.service.ISysLogininforService;
 import com.hk.system.service.excel.SysLogininforExcelService;
 import jakarta.annotation.Resource;
@@ -39,7 +40,8 @@ public class SysLogininforController extends BaseController {
     private RedisService redisService;
 
     @GetMapping("/list")
-    public TableDataInfo list(SysLogininfor logininfor) {
+    public TableDataInfo list(SysLogininforDTO query) {
+        SysLogininfor logininfor = logininforConvert.toEntity(query);
         startPage();
         List<SysLogininfor> list = logininforService.selectLogininforList(logininfor);
         return getDataTable(list, logininforConvert.toVoList(list));
@@ -47,8 +49,8 @@ public class SysLogininforController extends BaseController {
 
     @Log(title = "登录日志", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
-    public void export(HttpServletResponse response, SysLogininfor logininfor) {
-        excelService.export(response, excelService.selectExportData(logininfor));
+    public void export(HttpServletResponse response, SysLogininforDTO query) {
+        excelService.export(response, excelService.selectExportData(logininforConvert.toEntity(query)));
     }
 
     @Log(title = "登录日志", businessType = BusinessType.DELETE)
@@ -73,7 +75,8 @@ public class SysLogininforController extends BaseController {
 
     @ApiWhitelist
     @PostMapping
-    public AjaxResult add(@RequestBody SysLogininfor logininfor) {
+    public AjaxResult add(@RequestBody SysLogininforDTO request) {
+        SysLogininfor logininfor = logininforConvert.toEntity(request);
         if (logininfor.getAccessTime() == null) {
             logininfor.setAccessTime(DateUtils.getNowDate());
         }

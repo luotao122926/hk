@@ -1,4 +1,5 @@
 import {request} from './request'
+import type {SystemAuditFields} from './system-api-model'
 
 export interface ConfigListQuery {
     pageNum?: number
@@ -10,7 +11,7 @@ export interface ConfigListQuery {
     endTime?: string
 }
 
-export interface ConfigRow {
+export interface ConfigRow extends SystemAuditFields {
     configId?: number | string
     configName: string
     configKey: string

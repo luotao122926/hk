@@ -1,24 +1,88 @@
 <script lang="ts" setup>
 import SystemSelectField from './SystemSelectField.vue'
 
-import {reactive, watch} from 'vue'
-import type {ColumnRow, PageRow} from '@hk/core'
+import {computed, reactive, watch} from 'vue'
+import {COLUMN_DATA_TYPE_OPTIONS, type ColumnRow, type PageRow} from '@hk/core'
 
-const props = defineProps<{ open: boolean; loading: boolean; title: string; modelValue: ColumnRow; pages: PageRow[] }>()
+const props = defineProps<{
+  open: boolean
+  loading: boolean
+  title: string
+  modelValue: ColumnRow
+  pages: PageRow[]
+  columns: ColumnRow[]
+}>()
 const emit = defineEmits<{ close: []; submit: [payload: ColumnRow] }>()
-const form = reactive<ColumnRow>({pageId: '', columnCode: '', columnName: '', orderNum: 0, status: '0', remark: ''})
+const form = reactive<ColumnRow>({
+  pageId: '',
+  parentId: 0,
+  columnCode: '',
+  columnName: '',
+  dataType: 'STRING',
+  dataSource: '',
+  orderNum: 0,
+  status: '0',
+  remark: ''
+})
 
 watch(
     () => props.modelValue,
     (value) => Object.assign(form, {
       pageId: '',
+      parentId: 0,
       columnCode: '',
       columnName: '',
+      dataType: 'STRING',
+      dataSource: '',
       orderNum: 0,
       status: '0',
       remark: '', ...value
     }),
     {immediate: true, deep: true}
+)
+
+const parentOptions = computed(() => {
+  const excludedIds = new Set<string>()
+  if (form.columnId !== undefined && form.columnId !== null && form.columnId !== '') {
+    excludedIds.add(String(form.columnId))
+    let changed = true
+    while (changed) {
+      changed = false
+      for (const column of props.columns) {
+        if (column.columnId === undefined || column.columnId === null) continue
+        if (excludedIds.has(String(column.parentId || 0)) && !excludedIds.has(String(column.columnId))) {
+          excludedIds.add(String(column.columnId))
+          changed = true
+        }
+      }
+    }
+  }
+  return [
+    {value: 0, label: '顶层节点'},
+    ...props.columns
+        .filter((column) => String(column.pageId || '') === String(form.pageId || ''))
+        .filter((column) => !excludedIds.has(String(column.columnId)))
+        .map((column) => ({
+          value: column.columnId,
+          label: `${column.columnName}（${column.columnCode}）`
+        }))
+  ]
+})
+
+watch(
+    () => form.dataType,
+    (dataType) => {
+      if (dataType !== 'ENUM') form.dataSource = ''
+    }
+)
+
+watch(
+    () => form.pageId,
+    (pageId) => {
+      if (!form.parentId) return
+      const parent = props.columns.find((column) => String(column.columnId) === String(form.parentId))
+      if (!parent || String(parent.pageId || '') !== String(pageId || '')) form.parentId = 0
+    }
 )
 </script>
 
@@ -34,6 +98,11 @@ watch(
           <span>绑定页面</span>
           <SystemSelectField v-model="form.pageId" :options="pages" option-value="pageId" option-label="pageName" placeholder="请选择" />
         </label>
+        <label class="full">
+          <span>父节点</span>
+          <SystemSelectField v-model="form.parentId" :clearable="false" :options="parentOptions"
+                             placeholder="请选择父节点"/>
+        </label>
         <label>
           <span>列编码</span>
           <input v-model="form.columnCode"/>
@@ -41,6 +110,15 @@ watch(
         <label>
           <span>列名称</span>
           <input v-model="form.columnName"/>
+        </label>
+        <label>
+          <span>数据类型</span>
+          <SystemSelectField v-model="form.dataType" :clearable="false" :options="COLUMN_DATA_TYPE_OPTIONS"
+                             placeholder="请选择数据类型"/>
+        </label>
+        <label v-if="form.dataType === 'ENUM'" class="full">
+          <span>数据来源</span>
+          <input v-model.trim="form.dataSource" maxlength="255" placeholder="请输入枚举对象完整标识"/>
         </label>
         <label>
           <span>显示顺序</span>

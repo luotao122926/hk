@@ -1,11 +1,12 @@
 <script lang="ts" setup>
 import {onMounted} from 'vue'
 import {AppShell} from '@hk/ui/shell'
-import {formatDisplayTime, showNotice} from '@hk/core'
+import {showNotice} from '@hk/core'
 import {getService, runtimeEnv} from '@hk/config/runtime'
 import SystemSelectField from '../components/SystemSelectField.vue'
 import SystemMoreActions from '../components/SystemMoreActions.vue'
 import SystemPagination from '../components/SystemPagination.vue'
+import SystemAuditTableColumns from '../components/SystemAuditTableColumns.vue'
 import SystemDataSourceConfigFormDialog from '../components/SystemDataSourceConfigFormDialog.vue'
 import {useSystemDataSourceConfigs} from '../composables/useSystemDataSourceConfigs'
 
@@ -83,7 +84,7 @@ onMounted(fetchDataSourceConfigs)
             <button :disabled="loading" class="data-source-btn" data-button-name="查询" type="button" @click="handleSearch">
               {{ loading ? '查询中...' : '查询' }}
             </button>
-            <button class="data-source-btn data-source-btn--create" data-button-name="新增数据源" type="button" @click="openCreateForm">新增数据源</button>
+            <button class="data-source-btn data-source-btn--create" data-button-name="新增" type="button" @click="openCreateForm">新增</button>
             <SystemMoreActions>
               <button class="data-source-btn data-source-btn--plain" data-button-name="重置" type="button" @click="handleReset">重置</button>
             </SystemMoreActions>
@@ -108,9 +109,11 @@ onMounted(fetchDataSourceConfigs)
               <th>JDBC连接地址</th>
               <th>用户名</th>
               <th>驱动类名</th>
-              <th>连接池配置</th>
+              <th>最小空闲连接</th>
+              <th>最大活动连接</th>
+              <th>最大等待时间</th>
               <th>状态</th>
-              <th>创建时间</th>
+              <SystemAuditTableColumns mode="header" />
               <th class="system-table-operation-column">操作</th>
             </tr>
             </thead>
@@ -121,13 +124,15 @@ onMounted(fetchDataSourceConfigs)
               <td>{{ row.url }}</td>
               <td>{{ row.username }}</td>
               <td>{{ row.driverClassName }}</td>
-              <td>{{ row.minIdle ?? '-' }} / {{ row.maxActive ?? '-' }} / {{ row.maxWait ?? '-' }}</td>
+              <td>{{ row.minIdle ?? '-' }}</td>
+              <td>{{ row.maxActive ?? '-' }}</td>
+              <td>{{ row.maxWait ?? '-' }}</td>
               <td>
                 <span :class="row.status === '0' ? 'is-active' : 'is-inactive'" class="data-source-status">
                   {{ row.status === '0' ? '启用' : '停用' }}
                 </span>
               </td>
-              <td>{{ formatDisplayTime(row.createTime) }}</td>
+              <SystemAuditTableColumns :row="row" mode="cells" />
               <td>
                 <div class="data-source-row-actions">
                   <button class="data-source-link" data-button-name="编辑" type="button" @click="openEditForm(row.id || '')">编辑</button>

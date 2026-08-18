@@ -2,6 +2,8 @@ package com.hk.system.domain.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.hk.common.core.web.domain.BaseDTO;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -23,6 +25,8 @@ public class SysNoticeDTO extends BaseDTO {
     /**
      * 公告标题
      */
+    @NotBlank(message = "公告标题不能为空")
+    @Size(max = 50, message = "公告标题不能超过50个字符")
     private String noticeTitle;
 
     /**

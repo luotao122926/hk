@@ -108,6 +108,12 @@ public class PermissionResource implements Serializable {
         private String routeName;
         /** Page icon identifier. */
         private String icon;
+
+        /**
+         * 页面是否已配置列权限定义。
+         */
+        private boolean columnPermissionConfigured;
+
         /** Buttons visible on this page. */
         private List<BtnResource> btns = new ArrayList<>();
         /** Columns visible on this page. */
@@ -134,7 +140,7 @@ public class PermissionResource implements Serializable {
     }
 
     /**
-     * Column-level permission resource.
+     * 页面列权限资源。
      *
      * @author hk
      * @date 2026-07-23 16:00:00
@@ -144,13 +150,33 @@ public class PermissionResource implements Serializable {
     public static class ColumnResource implements Serializable {
         private static final long serialVersionUID = 1L;
 
-        /** Column identifier. */
+        /**
+         * 页面列标识。
+         */
         private Long columnId;
-        /** Column business code. */
+        /**
+         * 父列节点标识，顶层节点为0。
+         */
+        private Long parentId;
+        /**
+         * 页面列业务编码。
+         */
         private String code;
-        /** Column display name. */
+        /**
+         * 页面列显示名称。
+         */
         private String name;
-        /** Column display order. */
+        /**
+         * 页面列数据类型。
+         */
+        private String dataType;
+        /**
+         * 页面列枚举数据来源。
+         */
+        private String dataSource;
+        /**
+         * 页面列显示顺序。
+         */
         private Integer orderNum;
     }
 }

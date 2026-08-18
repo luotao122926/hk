@@ -8,6 +8,7 @@ import {getService, runtimeEnv} from '@hk/config/runtime'
 import SystemDateRangeField from '../components/SystemDateRangeField.vue'
 import SystemMoreActions from '../components/SystemMoreActions.vue'
 import SystemPagination from '../components/SystemPagination.vue'
+import SystemAuditTableColumns from '../components/SystemAuditTableColumns.vue'
 import SystemConfigFormDialog from '../components/SystemConfigFormDialog.vue'
 import {useSystemConfigs} from '../composables/useSystemConfigs'
 
@@ -106,7 +107,7 @@ onMounted(fetchConfigs)
                 loading ? '查询中...' : '查询'
               }}
             </button>
-            <button class="config-btn config-btn--create" data-button-name="新增参数" @click="openCreateForm">新增参数</button>
+            <button class="config-btn config-btn--create" data-button-name="新增" @click="openCreateForm">新增</button>
             <SystemMoreActions>
               <button class="config-btn config-btn--plain" data-button-name="重置" @click="handleReset">重置</button>
               <button :disabled="!rows.length" class="config-btn config-btn--warning" data-button-name="导出" @click="handleExport">导出
@@ -138,8 +139,7 @@ onMounted(fetchConfigs)
               <th>参数键名</th>
               <th>参数键值</th>
               <th>系统内置</th>
-              <th>备注</th>
-              <th>创建时间</th>
+              <SystemAuditTableColumns mode="header" />
               <th class="system-table-operation-column">操作</th>
             </tr>
             </thead>
@@ -154,8 +154,7 @@ onMounted(fetchConfigs)
                     {{ row.configType === 'Y' ? '是' : '否' }}
                   </span>
               </td>
-              <td>{{ row.remark || '-' }}</td>
-              <td>{{ formatDisplayTime(row.createTime) }}</td>
+              <SystemAuditTableColumns :row="row" mode="cells" />
               <td>
                 <div class="config-row-actions">
                   <button class="config-link" data-button-name="编辑" @click="openEditForm(row.configId || '')">编辑</button>

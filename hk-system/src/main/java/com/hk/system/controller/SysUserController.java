@@ -14,12 +14,14 @@ import com.hk.common.security.annotation.ApiWhitelist;
 import com.hk.common.security.service.TokenService;
 import com.hk.common.security.utils.SecurityUtils;
 import com.hk.system.api.convert.SysRoleConvert;
+import com.hk.system.api.convert.SysDeptConvert;
 import com.hk.system.api.convert.SysSystemConvert;
 import com.hk.system.api.convert.SysUserConvert;
 import com.hk.system.api.domain.SysDept;
 import com.hk.system.api.domain.SysRole;
 import com.hk.system.api.domain.SysUser;
 import com.hk.system.api.domain.dto.SysRoleDTO;
+import com.hk.system.api.domain.dto.SysDeptDTO;
 import com.hk.system.api.domain.dto.SysUserDTO;
 import com.hk.system.api.domain.vo.SysUserVO;
 import com.hk.system.api.model.LoginUser;
@@ -31,6 +33,7 @@ import com.hk.system.service.*;
 import com.hk.system.service.excel.SysUserExcelService;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletResponse;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.ArrayUtils;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -41,14 +44,16 @@ import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 /**
  * 用户信息
  *
  * @author hk
- * @date 2026-08-13 00:00:00
+ * @date 2026-08-14 16:39:55
  */
+@Slf4j
 @RestController
 @RequestMapping("/user")
 public class SysUserController extends BaseController {
@@ -63,10 +68,10 @@ public class SysUserController extends BaseController {
     private SysUserConvert userConvert;
 
     @Resource
-    private SysRoleConvert roleConvert;
+    private SysDeptConvert deptConvert;
 
     @Resource
-    private SysSystemConvert systemConvert;
+    private SysRoleConvert roleConvert;
 
     @Resource
     private SysPostConvert postConvert;
@@ -93,19 +98,14 @@ public class SysUserController extends BaseController {
     private ISysConfigService configService;
 
     @Resource
-    private ISysSystemService systemService;
-
-    /**
-     * 租户管理服务。
-     */
-    @Resource
     private ISysTenantService tenantService;
 
     /**
      * 获取用户列表
      */
     @GetMapping("/list")
-    public TableDataInfo list(SysUser user) {
+    public TableDataInfo list(SysUserDTO query) {
+        SysUser user = userConvert.toEntity(query);
         startPage();
         List<SysUser> list = userService.selectUserList(user);
         List<SysUserVO> views = userConvert.toVoList(list);
@@ -115,8 +115,8 @@ public class SysUserController extends BaseController {
 
     @Log(title = "用户管理", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
-    public void export(HttpServletResponse response, SysUser user) {
-        excelService.export(response, excelService.selectExportData(user));
+    public void export(HttpServletResponse response, SysUserDTO query) {
+        excelService.export(response, excelService.selectExportData(userConvert.toEntity(query)));
     }
 
     @Log(title = "用户管理", businessType = BusinessType.IMPORT)
@@ -136,24 +136,46 @@ public class SysUserController extends BaseController {
     }
 
     /**
-     * 获取当前用户信息
+     * 加载登录用户及其完整权限上下文。
+     *
+     * @param username 用户名
+     * @return 登录用户及其角色、资源、租户和数据权限
      */
     @ApiWhitelist
     @GetMapping("/info/{username}")
     public R<LoginUser> info(@PathVariable String username) {
+        long totalStartNanos = System.nanoTime();
         SysUser sysUser = userService.selectUserByUserName(username);
+        long userQueryMillis = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - totalStartNanos);
         if (StringUtils.isNull(sysUser)) {
+            log.info("登录用户信息加载耗时，username={}，userQueryMs={}，result=notFound",
+                    username, userQueryMillis);
             return R.fail("用户名或密码错误");
         }
         LoginUser sysUserVo = new LoginUser();
         sysUserVo.setSysUser(userConvert.toVo(sysUser));
+
+        long roleStartNanos = System.nanoTime();
         sysUserVo.setRoles(permissionService.getRolePermission(sysUser));
+        long roleMillis = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - roleStartNanos);
+
+        long resourceStartNanos = System.nanoTime();
         sysUserVo.setPermissionResource(permissionResourceService.getResource(sysUser));
+        long resourceMillis = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - resourceStartNanos);
+
+        long tenantStartNanos = System.nanoTime();
         List<SysTenant> tenants = tenantService.selectAccessibleTenants(sysUser.getUserId());
         List<Long> tenantIds = tenants.stream().map(SysTenant::getTenantId).toList();
         sysUserVo.setDefaultTenantId(tenantIds.isEmpty() ? null : tenantIds.get(0));
         sysUserVo.setTenantDataSourceKeys(buildTenantDataSourceKeys(tenants));
+        long tenantMillis = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - tenantStartNanos);
+
+        long dataScopeStartNanos = System.nanoTime();
         sysUserVo.setDataScope(permissionService.resolveDataScopeSnapshot(sysUser.getUserId()));
+        long dataScopeMillis = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - dataScopeStartNanos);
+        long totalMillis = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - totalStartNanos);
+        log.info("登录用户信息加载耗时，username={}，userQueryMs={}，roleMs={}，resourceMs={}，tenantMs={}，dataScopeMs={}，totalMs={}",
+                username, userQueryMillis, roleMillis, resourceMillis, tenantMillis, dataScopeMillis, totalMillis);
         return R.ok(sysUserVo);
     }
 
@@ -162,7 +184,8 @@ public class SysUserController extends BaseController {
      */
     @ApiWhitelist
     @PostMapping("/register")
-    public R<Boolean> register(@RequestBody SysUser sysUser) {
+    public R<Boolean> register(@RequestBody SysUserDTO request) {
+        SysUser sysUser = userConvert.toEntity(request);
         String username = sysUser.getUserName();
         if (!("true".equals(configService.selectConfigByKey("sys.account.registerUser")))) {
             return R.fail("当前系统没有开启注册功能！");
@@ -178,8 +201,8 @@ public class SysUserController extends BaseController {
      */
     @ApiWhitelist
     @PutMapping("/recordlogin")
-    public R<Boolean> recordlogin(@RequestBody SysUser sysUser) {
-        return R.ok(userService.updateLoginInfo(sysUser));
+    public R<Boolean> recordlogin(@RequestBody SysUserDTO request) {
+        return R.ok(userService.updateLoginInfo(userConvert.toEntity(request)));
     }
 
     /**
@@ -352,7 +375,8 @@ public class SysUserController extends BaseController {
      */
     @Log(title = "用户管理", businessType = BusinessType.UPDATE)
     @PutMapping("/resetPwd")
-    public AjaxResult resetPwd(@RequestBody SysUser user) {
+    public AjaxResult resetPwd(@RequestBody SysUserDTO request) {
+        SysUser user = userConvert.toEntity(request);
         userService.checkUserAllowed(user);
         userService.checkUserDataScope(user.getUserId());
         user.setPassword(SecurityUtils.encryptPassword(user.getPassword()));
@@ -365,7 +389,8 @@ public class SysUserController extends BaseController {
      */
     @Log(title = "用户管理", businessType = BusinessType.UPDATE)
     @PutMapping("/changeStatus")
-    public AjaxResult changeStatus(@RequestBody SysUser user) {
+    public AjaxResult changeStatus(@RequestBody SysUserDTO request) {
+        SysUser user = userConvert.toEntity(request);
         userService.checkUserAllowed(user);
         userService.checkUserDataScope(user.getUserId());
         user.setUpdateBy(SecurityUtils.getUsername());
@@ -405,7 +430,7 @@ public class SysUserController extends BaseController {
      * 获取部门树列表
      */
     @GetMapping("/deptTree")
-    public AjaxResult deptTree(SysDept dept) {
-        return success(deptService.selectDeptTreeList(dept));
+    public AjaxResult deptTree(SysDeptDTO query) {
+        return success(deptService.selectDeptTreeList(deptConvert.toEntity(query)));
     }
 }

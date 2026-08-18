@@ -1,6 +1,4 @@
 <script lang="ts" setup>
-import SystemSelectField from '../components/SystemSelectField.vue'
-
 import {computed, inject, onMounted} from 'vue'
 import {RouterLink} from 'vue-router'
 import {AppShell} from '@hk/ui/shell'
@@ -11,6 +9,7 @@ import SystemUserFormDialog from '../components/SystemUserFormDialog.vue'
 import SystemUserPasswordDialog from '../components/SystemUserPasswordDialog.vue'
 import SystemUserRoleDialog from '../components/SystemUserRoleDialog.vue'
 import SystemMoreActions from '../components/SystemMoreActions.vue'
+import SystemDynamicQueryBar from '../components/SystemDynamicQueryBar.vue'
 import SystemPagination from '../components/SystemPagination.vue'
 import {useSystemUsers} from '../composables/useSystemUsers'
 import {SYSTEM_PAGE_ACCESS_KEY} from '../composables/systemPageAccess'
@@ -18,12 +17,15 @@ import {
   SYSTEM_BUTTON_ACCESS_KEY,
   isSystemButtonDeclarationAllowed
 } from '../directives/systemButtonAccess'
+import type {SystemQueryFieldDefinition} from '../types/systemDynamicQuery'
 
 const service = getService('system')
 const pageAccess = inject(SYSTEM_PAGE_ACCESS_KEY)
 const buttonAccess = inject(SYSTEM_BUTTON_ACCESS_KEY)
 
-type UserColumnKey = 'userId' | 'userName' | 'nickName' | 'deptName' | 'phonenumber' | 'status' | 'createTime'
+type UserColumnKey = 'userId' | 'deptId' | 'userName' | 'userType' | 'nickName' | 'deptName' | 'email'
+  | 'phonenumber' | 'sex' | 'status' | 'loginIp' | 'loginDate' | 'pwdUpdateDate'
+  | 'createBy' | 'createTime' | 'updateBy' | 'updateTime' | 'remark'
 
 interface UserTableColumn {
   key: UserColumnKey
@@ -32,12 +34,23 @@ interface UserTableColumn {
 
 const userTableColumns: UserTableColumn[] = [
   {key: 'userId', label: '用户编号'},
+  {key: 'deptId', label: '部门编号'},
   {key: 'userName', label: '用户名'},
+  {key: 'userType', label: '用户类型'},
   {key: 'nickName', label: '昵称'},
   {key: 'deptName', label: '部门'},
+  {key: 'email', label: '邮箱'},
   {key: 'phonenumber', label: '手机号码'},
+  {key: 'sex', label: '性别'},
   {key: 'status', label: '状态'},
-  {key: 'createTime', label: '创建时间'}
+  {key: 'loginIp', label: '最后登录IP'},
+  {key: 'loginDate', label: '最后登录时间'},
+  {key: 'pwdUpdateDate', label: '密码更新时间'},
+  {key: 'createBy', label: '创建人'},
+  {key: 'createTime', label: '创建时间'},
+  {key: 'updateBy', label: '更新人'},
+  {key: 'updateTime', label: '更新时间'},
+  {key: 'remark', label: '备注'}
 ]
 
 const visibleUserColumns = computed(() => {
@@ -93,6 +106,15 @@ const {
   closeRoleDialog,
   resetFilters
 } = useSystemUsers()
+
+const queryFields: SystemQueryFieldDefinition[] = [
+  {code: 'userName', label: '用户名'},
+  {code: 'phonenumber', label: '手机号码'},
+  {
+    code: 'status', label: '状态', type: 'select',
+    options: [{value: '', label: '全部'}, {value: '0', label: '启用'}, {value: '1', label: '停用'}]
+  }
+]
 
 async function handleSearch() {
   query.pageNum = 1
@@ -150,7 +172,11 @@ async function handleRoleSubmit(roleIds: Array<string | number>) {
 
 function getColumnValue(row: UserRow, column: UserColumnKey) {
   if (column === 'deptName') return row.dept?.deptName || '-'
-  if (column === 'createTime') return formatDisplayTime(row.createTime)
+  if (column === 'userType') return row.userType === '00' ? '系统平台' : row.userType === '01' ? '业务平台' : '-'
+  if (column === 'sex') return row.sex === '0' ? '男' : row.sex === '1' ? '女' : row.sex === '2' ? '未知' : '-'
+  if (column === 'createTime' || column === 'updateTime' || column === 'loginDate' || column === 'pwdUpdateDate') {
+    return formatDisplayTime(row[column])
+  }
   const value = row[column]
   return value === undefined || value === null || value === '' ? '-' : value
 }
@@ -167,31 +193,14 @@ onMounted(fetchUsers)
   >
     <div class="users-page">
       <section class="hk-panel">
-        <div class="users-toolbar">
-          <label class="users-field">
-            <span>用户名</span>
-            <input v-model="query.userName" placeholder="请输入用户名" type="text" @keyup.enter="handleSearch"/>
-          </label>
-          <label class="users-field">
-            <span>手机号码</span>
-            <input v-model="query.phonenumber" placeholder="请输入手机号码" type="text" @keyup.enter="handleSearch"/>
-          </label>
-          <label class="users-field">
-            <span>状态</span>
-            <SystemSelectField v-model="query.status" :options="[{value:'',label:'全部'},{value:'0',label:'启用'},{value:'1',label:'停用'}]" placeholder="请选择" />
-          </label>
-          <div class="users-actions">
-            <button :disabled="loading" class="users-btn" data-button-name="查询" @click="handleSearch">{{
-                loading ? '查询中...' : '查询'
-              }}
-            </button>
-            <button class="users-btn users-btn--create" data-button-name="新增用户" @click="openCreateForm">新增用户</button>
-            <SystemMoreActions>
-              <button class="users-btn users-btn--soft" data-button-name="重置" @click="handleReset">重置</button>
-              <RouterLink class="users-btn users-btn--plain" data-button-name="个人中心" to="/profile/info">个人中心</RouterLink>
-            </SystemMoreActions>
-          </div>
-        </div>
+        <SystemDynamicQueryBar :fields="queryFields" :loading="loading" :query="query" @reset="handleReset" @search="handleSearch">
+          <template #actions>
+            <button class="users-btn users-btn--create" data-button-name="新增" @click="openCreateForm">新增</button>
+          </template>
+          <template #moreActions>
+            <RouterLink class="users-btn users-btn--plain" data-button-name="个人中心" to="/profile/info">个人中心</RouterLink>
+          </template>
+        </SystemDynamicQueryBar>
       </section>
 
       <section class="hk-panel">

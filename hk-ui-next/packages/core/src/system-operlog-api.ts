@@ -18,6 +18,7 @@ export interface OperlogRow {
     operId?: number | string
     title?: string
     businessType?: string | number
+    operatorType?: string | number
     requestMethod?: string
     operName?: string
     deptName?: string

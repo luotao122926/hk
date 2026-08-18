@@ -34,13 +34,14 @@ public class SysMenuController extends BaseController {
     /**
      * 获取指定系统下的菜单列表。
      *
-     * @param menu 菜单查询条件
+     * @param query 菜单查询条件
      * @param systemId 系统标识
      * @return 菜单列表
      */
     @GetMapping("/list")
-    public AjaxResult list(SysMenu menu,
+    public AjaxResult list(SysMenuDTO query,
                            @RequestParam(value = "systemId", required = false) Long systemId) {
+        SysMenu menu = menuConvert.toEntity(query);
         menu.getParams().put("systemId", systemId);
         Long userId = SecurityUtils.getUserId();
         List<SysMenu> menus = menuService.selectMenuList(menu, userId);
@@ -58,13 +59,14 @@ public class SysMenuController extends BaseController {
     /**
      * 获取指定系统下的菜单下拉树列表。
      *
-     * @param menu 菜单查询条件
+     * @param query 菜单查询条件
      * @param systemId 系统标识
      * @return 菜单下拉树
      */
     @GetMapping("/treeselect")
-    public AjaxResult treeselect(SysMenu menu,
+    public AjaxResult treeselect(SysMenuDTO query,
                                  @RequestParam(value = "systemId", required = false) Long systemId) {
+        SysMenu menu = menuConvert.toEntity(query);
         menu.getParams().put("systemId", systemId);
         Long userId = SecurityUtils.getUserId();
         List<SysMenu> menus = menuService.selectMenuList(menu, userId);

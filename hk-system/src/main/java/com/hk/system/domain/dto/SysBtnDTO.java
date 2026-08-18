@@ -1,6 +1,8 @@
 package com.hk.system.domain.dto;
 
 import com.hk.common.core.web.domain.BaseDTO;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -16,8 +18,10 @@ public class SysBtnDTO extends BaseDTO {
 
     private Long btnId;
 
+    @NotBlank(message = "按钮名称不能为空")
     private String btnName;
 
+    @NotNull(message = "页面不能为空")
     private Long pageId;
 
     private Integer orderNum;

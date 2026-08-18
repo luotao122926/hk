@@ -86,6 +86,14 @@ public interface SysColumnMapper extends BaseMapper<SysColumn> {
     int deleteColumnByIds(@Param("columnIds") Long[] columnIds);
 
     /**
+     * 将待删除列的直接子节点调整为顶层节点。
+     *
+     * @param columnIds 待删除列标识数组
+     * @return 修改数量
+     */
+    int clearParentByColumnIds(@Param("columnIds") Long[] columnIds);
+
+    /**
      * 删除指定页面下的固定列。
      *
      * @param pageIds 页面标识数组

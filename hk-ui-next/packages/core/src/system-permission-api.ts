@@ -1,4 +1,5 @@
 import {request} from './request'
+import type {ColumnDataType} from './system-resource-api'
 import {
     getPermissionResourceSnapshot,
     getUserProfile,
@@ -14,8 +15,11 @@ export interface PermissionBtn {
 
 export interface PermissionColumn {
     columnId: string | number
+    parentId?: string | number
     code: string
     name: string
+    dataType: ColumnDataType
+    dataSource?: string
     orderNum?: number
 }
 
@@ -28,6 +32,7 @@ export interface PermissionPage {
     component?: string
     routeName?: string
     icon?: string
+    columnPermissionConfigured?: boolean
     btns: PermissionBtn[]
     columns: PermissionColumn[]
 }
@@ -64,6 +69,7 @@ export interface PageDisplayPermission {
     buttons: PermissionBtn[]
     columns: PermissionColumn[]
     columnCodes: string[]
+    columnPermissionConfigured: boolean
 }
 
 let permissionResourceRequest: Promise<{data: PermissionResource}> | null = null
@@ -98,6 +104,8 @@ export function resolvePageDisplayPermission(
         buttons: page?.btns || [],
         columns: page?.columns || [],
         columnCodes: page?.columns.map(item => item.code) || [],
+        // Older cached resources did not carry this flag. Default to restrictive behavior until refreshed.
+        columnPermissionConfigured: page?.columnPermissionConfigured !== false,
     }
 }
 

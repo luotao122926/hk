@@ -1,4 +1,5 @@
 import {request} from './request'
+import type {SystemAuditFields} from './system-api-model'
 
 export interface JobListQuery {
     pageNum?: number
@@ -8,7 +9,7 @@ export interface JobListQuery {
     status?: string
 }
 
-export interface JobRow {
+export interface JobRow extends SystemAuditFields {
     jobId?: string | number
     jobName: string
     jobGroup: string

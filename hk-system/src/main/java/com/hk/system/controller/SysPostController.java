@@ -7,6 +7,7 @@ import com.hk.common.log.annotation.Log;
 import com.hk.common.log.enums.BusinessType;
 import com.hk.common.security.utils.SecurityUtils;
 import com.hk.system.domain.SysPost;
+import com.hk.system.domain.dto.SysPostDTO;
 import com.hk.system.service.ISysPostService;
 import com.hk.system.service.excel.SysPostExcelService;
 import jakarta.annotation.Resource;
@@ -36,7 +37,8 @@ public class SysPostController extends BaseController {
      * 获取岗位列表
      */
     @GetMapping("/list")
-    public TableDataInfo list(SysPost post) {
+    public TableDataInfo list(SysPostDTO query) {
+        SysPost post = postConvert.toEntity(query);
         startPage();
         List<SysPost> list = postService.selectPostList(post);
         return getDataTable(list, postConvert.toVoList(list));
@@ -44,8 +46,8 @@ public class SysPostController extends BaseController {
 
     @Log(title = "岗位管理", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
-    public void export(HttpServletResponse response, SysPost post) {
-        excelService.export(response, excelService.selectExportData(post));
+    public void export(HttpServletResponse response, SysPostDTO query) {
+        excelService.export(response, excelService.selectExportData(postConvert.toEntity(query)));
     }
 
     /**
@@ -61,7 +63,8 @@ public class SysPostController extends BaseController {
      */
     @Log(title = "岗位管理", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@Validated @RequestBody SysPost post) {
+    public AjaxResult add(@Validated @RequestBody SysPostDTO request) {
+        SysPost post = postConvert.toEntity(request);
         if (!postService.checkPostNameUnique(post)) {
             return error("新增岗位'" + post.getPostName() + "'失败，岗位名称已存在");
         } else if (!postService.checkPostCodeUnique(post)) {
@@ -76,7 +79,8 @@ public class SysPostController extends BaseController {
      */
     @Log(title = "岗位管理", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@Validated @RequestBody SysPost post) {
+    public AjaxResult edit(@Validated @RequestBody SysPostDTO request) {
+        SysPost post = postConvert.toEntity(request);
         if (!postService.checkPostNameUnique(post)) {
             return error("修改岗位'" + post.getPostName() + "'失败，岗位名称已存在");
         } else if (!postService.checkPostCodeUnique(post)) {

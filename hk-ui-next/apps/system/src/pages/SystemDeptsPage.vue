@@ -3,11 +3,12 @@ import SystemSelectField from '../components/SystemSelectField.vue'
 
 import {onMounted} from 'vue'
 import {AppShell} from '@hk/ui/shell'
-import {formatDisplayTime, showNotice} from '@hk/core'
+import {showNotice} from '@hk/core'
 import {getService, runtimeEnv} from '@hk/config/runtime'
 import SystemMoreActions from '../components/SystemMoreActions.vue'
 import SystemDeptFormDialog from '../components/SystemDeptFormDialog.vue'
 import SystemPagination from '../components/SystemPagination.vue'
+import SystemAuditTableColumns from '../components/SystemAuditTableColumns.vue'
 import {useSystemDepts} from '../composables/useSystemDepts'
 
 const service = getService('system')
@@ -90,7 +91,7 @@ onMounted(fetchDepts)
                 loading ? '查询中...' : '查询'
               }}
             </button>
-            <button class="dept-btn dept-btn--soft" data-button-name="新增部门" @click="openCreateForm()">新增部门</button>
+            <button class="dept-btn dept-btn--soft" data-button-name="新增" @click="openCreateForm()">新增</button>
             <SystemMoreActions>
               <button class="dept-btn dept-btn--plain" data-button-name="重置" @click="handleReset">重置</button>
               <button :disabled="sortSaving" class="dept-btn dept-btn--create" data-button-name="保存排序" @click="handleSaveSort">
@@ -116,12 +117,15 @@ onMounted(fetchDepts)
             <thead>
             <tr>
               <th>部门名称</th>
+              <th>部门编号</th>
+              <th>上级部门</th>
+              <th>祖级列表</th>
               <th>排序</th>
               <th>负责人</th>
               <th>电话</th>
               <th>邮箱</th>
               <th>状态</th>
-              <th>创建时间</th>
+              <SystemAuditTableColumns :fields="['createBy', 'createTime']" mode="header" />
               <th class="system-table-operation-column">操作</th>
             </tr>
             </thead>
@@ -133,6 +137,9 @@ onMounted(fetchDepts)
                     {{ item.row.deptName }}
                   </span>
               </td>
+              <td>{{ item.row.deptId ?? '-' }}</td>
+              <td>{{ item.row.parentId ?? '-' }}</td>
+              <td>{{ item.row.ancestors || '-' }}</td>
               <td>
                 <input v-model.number="item.row.orderNum" class="dept-order" min="0" type="number"/>
               </td>
@@ -144,7 +151,7 @@ onMounted(fetchDepts)
                     {{ item.row.status === '0' ? '启用' : '停用' }}
                   </span>
               </td>
-              <td>{{ formatDisplayTime(item.row.createTime) }}</td>
+              <SystemAuditTableColumns :fields="['createBy', 'createTime']" :row="item.row" mode="cells" />
               <td>
                 <div class="dept-row-actions">
                   <button class="dept-link" data-button-name="编辑" @click="openEditForm(item.row.deptId || '')">编辑</button>

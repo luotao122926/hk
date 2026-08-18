@@ -8,6 +8,7 @@ import {getService, runtimeEnv} from '@hk/config/runtime'
 import SystemIntegrationApiFormDialog from '../components/SystemIntegrationApiFormDialog.vue'
 import SystemMoreActions from '../components/SystemMoreActions.vue'
 import SystemPagination from '../components/SystemPagination.vue'
+import SystemAuditTableColumns from '../components/SystemAuditTableColumns.vue'
 import {useSystemIntegrationApis} from '../composables/useSystemIntegrationApis'
 
 const service = getService('system')
@@ -105,31 +106,59 @@ onMounted(fetchApis)
           <table class="integration-table">
             <thead>
             <tr>
-              <th>系统</th>
-              <th>接口</th>
+              <th>配置编号</th>
+              <th>系统编码</th>
+              <th>系统名称</th>
+              <th>接口编码</th>
+              <th>接口名称</th>
               <th>方向</th>
               <th>类型</th>
               <th>方式</th>
-              <th>请求地址</th>
+              <th>基础地址</th>
+              <th>请求路径</th>
               <th>分批</th>
+              <th>批次参数位置</th>
+              <th>批次序号参数</th>
+              <th>批次数量参数</th>
+              <th>起始批次</th>
+              <th>单批数量</th>
+              <th>最大批次数</th>
+              <th>连接超时</th>
+              <th>读取超时</th>
+              <th>执行顺序</th>
               <th>状态</th>
+              <SystemAuditTableColumns mode="header" />
               <th class="system-table-operation-column">操作</th>
             </tr>
             </thead>
             <tbody>
             <tr v-for="row in rows" :key="row.id">
-              <td>{{ row.channelName || row.channelCode }}</td>
-              <td>{{ row.apiName || row.apiCode }}</td>
+              <td>{{ row.id ?? '-' }}</td>
+              <td>{{ row.channelCode || '-' }}</td>
+              <td>{{ row.channelName || '-' }}</td>
+              <td>{{ row.apiCode || '-' }}</td>
+              <td>{{ row.apiName || '-' }}</td>
               <td>{{ directionLabel(row.direction) }}</td>
               <td>{{ operationLabel(row.operationType) }}</td>
               <td>{{ row.requestMethod || '-' }}</td>
-              <td>{{ `${row.baseUrl || ''}${row.requestPath || ''}` || '-' }}</td>
+              <td>{{ row.baseUrl || '-' }}</td>
+              <td>{{ row.requestPath || '-' }}</td>
               <td>{{ row.batchEnabled ? '是' : '否' }}</td>
+              <td>{{ row.batchParamPosition || '-' }}</td>
+              <td>{{ row.batchNoParam || '-' }}</td>
+              <td>{{ row.batchSizeParam || '-' }}</td>
+              <td>{{ row.batchStartNo ?? '-' }}</td>
+              <td>{{ row.batchSize ?? '-' }}</td>
+              <td>{{ row.maxBatchCount ?? '-' }}</td>
+              <td>{{ row.connectTimeout ?? '-' }}</td>
+              <td>{{ row.readTimeout ?? '-' }}</td>
+              <td>{{ row.sortOrder ?? '-' }}</td>
               <td>
                 <span :class="row.enabled ? 'is-active' : 'is-inactive'" class="integration-status">
                   {{ row.enabled ? '启用' : '停用' }}
                 </span>
               </td>
+              <SystemAuditTableColumns :row="row" mode="cells" />
               <td>
                 <div class="integration-row-actions">
                   <button class="integration-link" data-button-name="编辑" type="button" @click="openEditForm(row.id || '')">编辑</button>

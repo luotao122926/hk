@@ -12,9 +12,10 @@ import org.springframework.stereotype.Component;
 import java.util.concurrent.TimeUnit;
 
 /**
- * 登录密码方法
+ * 登录密码校验服务。
  *
  * @author hk
+ * @date 2026-08-14 16:39:55
  */
 @Component
 public class SysPasswordService {
@@ -38,7 +39,14 @@ public class SysPasswordService {
         return CacheConstants.PWD_ERR_CNT_KEY + username;
     }
 
-    public void validate(SysUserVO user, String password) {
+    /**
+     * 校验用户密码及密码错误次数。
+     *
+     * @param user     登录用户
+     * @param password 待校验密码
+     * @param loginIp  登录地址
+     */
+    public void validate(SysUserVO user, String password, String loginIp) {
         String username = user.getUserName();
         Integer retryCount = redisService.getCacheObject(getCacheKey(username));
         if (retryCount == null) {
@@ -47,7 +55,7 @@ public class SysPasswordService {
 
         if (retryCount >= maxRetryCount) {
             String errMsg = String.format("密码输入错误%s次，账户锁定%s分钟", maxRetryCount, lockTime);
-            recordLogService.recordLoginInfor(username, Constants.LOGIN_FAIL, errMsg);
+            recordLogService.recordLoginInfor(username, Constants.LOGIN_FAIL, errMsg, loginIp);
             throw new ServiceException(errMsg);
         }
 
@@ -56,7 +64,8 @@ public class SysPasswordService {
             recordLogService.recordLoginInfor(
                     username,
                     Constants.LOGIN_FAIL,
-                    String.format("密码输入错误%s次", retryCount)
+                    String.format("密码输入错误%s次", retryCount),
+                    loginIp
             );
             redisService.setCacheObject(getCacheKey(username), retryCount, lockTime, TimeUnit.MINUTES);
             throw new ServiceException("用户不存在或密码错误");

@@ -1,4 +1,5 @@
 import {request} from './request'
+import type {SystemAuditFields} from './system-api-model'
 
 export interface NoticeListQuery {
     pageNum?: number
@@ -9,7 +10,7 @@ export interface NoticeListQuery {
     status?: string
 }
 
-export interface NoticeRow {
+export interface NoticeRow extends SystemAuditFields {
     noticeId?: number | string
     noticeTitle: string
     noticeType?: string

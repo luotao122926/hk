@@ -195,10 +195,15 @@ onMounted(() => Promise.all([fetchOperlogs(), loadColumnPermissions()]))
               <th>日志编号</th>
               <th>系统模块</th>
               <th>业务类型</th>
+              <th>方法名称</th>
+              <th>操作类别</th>
               <th>请求方式</th>
               <th>操作人员</th>
+              <th>部门名称</th>
+              <th>请求地址</th>
               <th>地址</th>
               <th>状态</th>
+              <th>错误消息</th>
               <th>操作时间</th>
               <th>耗时</th>
               <th class="system-table-operation-column">操作</th>
@@ -211,14 +216,19 @@ onMounted(() => Promise.all([fetchOperlogs(), loadColumnPermissions()]))
               <td>{{ row.operId }}</td>
               <td>{{ row.title || '-' }}</td>
               <td>{{ businessTypeLabel(row.businessType) }}</td>
+              <td>{{ row.method || '-' }}</td>
+              <td>{{ row.operatorType ?? '-' }}</td>
               <td>{{ row.requestMethod || '-' }}</td>
               <td>{{ row.operName || '-' }}</td>
+              <td>{{ row.deptName || '-' }}</td>
+              <td>{{ row.operUrl || '-' }}</td>
               <td>{{ row.operIp || '-' }}</td>
               <td>
                   <span :class="String(row.status ?? '1') === '0' ? 'is-active' : 'is-inactive'" class="log-status">
                     {{ String(row.status ?? '1') === '0' ? '正常' : '异常' }}
                   </span>
               </td>
+              <td>{{ row.errorMsg || '-' }}</td>
               <td>{{ formatDisplayTime(row.operTime) }}</td>
               <td>{{ row.costTime ?? 0 }} ms</td>
               <td>
@@ -244,7 +254,7 @@ onMounted(() => Promise.all([fetchOperlogs(), loadColumnPermissions()]))
         :column-codes="permittedColumnCodes"
         :model-value="detailModel"
         :open="detailOpen"
-        :unrestricted="pagePermissions.unrestricted.value"
+        :unrestricted="pagePermissions.columnUnrestricted.value"
         @close="closeDetail"
     />
   </AppShell>

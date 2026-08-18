@@ -8,6 +8,7 @@ import com.hk.common.log.enums.BusinessType;
 import com.hk.common.security.utils.SecurityUtils;
 import com.hk.system.convert.SysConfigConvert;
 import com.hk.system.domain.SysConfig;
+import com.hk.system.domain.dto.SysConfigDTO;
 import com.hk.system.service.ISysConfigService;
 import com.hk.system.service.excel.SysConfigExcelService;
 import jakarta.annotation.Resource;
@@ -38,7 +39,8 @@ public class SysConfigController extends BaseController {
      * 获取参数配置列表
      */
     @GetMapping("/list")
-    public TableDataInfo list(SysConfig config) {
+    public TableDataInfo list(SysConfigDTO query) {
+        SysConfig config = configConvert.toEntity(query);
         startPage();
         List<SysConfig> list = configService.selectConfigList(config);
         return getDataTable(list, configConvert.toVoList(list));
@@ -46,8 +48,8 @@ public class SysConfigController extends BaseController {
 
     @Log(title = "参数管理", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
-    public void export(HttpServletResponse response, SysConfig config) {
-        excelService.export(response, excelService.selectExportData(config));
+    public void export(HttpServletResponse response, SysConfigDTO query) {
+        excelService.export(response, excelService.selectExportData(configConvert.toEntity(query)));
     }
 
     /**
@@ -71,7 +73,8 @@ public class SysConfigController extends BaseController {
      */
     @Log(title = "参数管理", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@Validated @RequestBody SysConfig config) {
+    public AjaxResult add(@Validated @RequestBody SysConfigDTO request) {
+        SysConfig config = configConvert.toEntity(request);
         if (!configService.checkConfigKeyUnique(config)) {
             return error("新增参数'" + config.getConfigName() + "'失败，参数键名已存在");
         }
@@ -84,7 +87,8 @@ public class SysConfigController extends BaseController {
      */
     @Log(title = "参数管理", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@Validated @RequestBody SysConfig config) {
+    public AjaxResult edit(@Validated @RequestBody SysConfigDTO request) {
+        SysConfig config = configConvert.toEntity(request);
         if (!configService.checkConfigKeyUnique(config)) {
             return error("修改参数'" + config.getConfigName() + "'失败，参数键名已存在");
         }

@@ -7,6 +7,7 @@ import com.hk.common.log.annotation.Log;
 import com.hk.common.log.enums.BusinessType;
 import com.hk.job.convert.SysJobLogConvert;
 import com.hk.job.domain.SysJobLog;
+import com.hk.job.domain.dto.SysJobLogDTO;
 import com.hk.job.service.ISysJobLogService;
 import com.hk.job.service.excel.SysJobLogExcelService;
 import jakarta.annotation.Resource;
@@ -34,7 +35,8 @@ public class SysJobLogController extends BaseController {
     private SysJobLogConvert jobLogConvert;
 
     @GetMapping("/list")
-    public TableDataInfo list(SysJobLog sysJobLog) {
+    public TableDataInfo list(SysJobLogDTO query) {
+        SysJobLog sysJobLog = jobLogConvert.toEntity(query);
         startPage();
         List<SysJobLog> list = jobLogService.selectJobLogList(sysJobLog);
         return getDataTable(list, jobLogConvert.toVoList(list));
@@ -42,8 +44,8 @@ public class SysJobLogController extends BaseController {
 
     @Log(title = "任务调度日志", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
-    public void export(HttpServletResponse response, SysJobLog sysJobLog) {
-        excelService.export(response, excelService.selectExportData(sysJobLog));
+    public void export(HttpServletResponse response, SysJobLogDTO query) {
+        excelService.export(response, excelService.selectExportData(jobLogConvert.toEntity(query)));
     }
 
     @GetMapping(value = "/{jobLogId}")

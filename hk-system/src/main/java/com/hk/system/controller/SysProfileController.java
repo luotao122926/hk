@@ -15,6 +15,7 @@ import com.hk.common.security.service.TokenService;
 import com.hk.common.security.utils.SecurityUtils;
 import com.hk.system.api.convert.SysUserConvert;
 import com.hk.system.api.domain.SysUser;
+import com.hk.system.api.domain.dto.SysUserDTO;
 import com.hk.system.api.model.LoginUser;
 import com.hk.system.domain.vo.SysProfileVO;
 import com.hk.system.service.ISysUserService;
@@ -60,7 +61,8 @@ public class SysProfileController extends BaseController {
      */
     @Log(title = "个人信息", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult updateProfile(@RequestBody SysUser user) {
+    public AjaxResult updateProfile(@RequestBody SysUserDTO request) {
+        SysUser user = userConvert.toEntity(request);
         LoginUser loginUser = SecurityUtils.getLoginUser();
         SysUser currentUser = userConvert.toEntityFromVo(loginUser.getSysUser());
         currentUser.setNickName(user.getNickName());

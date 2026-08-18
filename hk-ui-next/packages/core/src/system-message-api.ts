@@ -1,4 +1,5 @@
 import {request} from './request'
+import type {SystemAuditFields} from './system-api-model'
 
 export interface MessageOutboxListQuery {
     pageNum?: number
@@ -10,12 +11,20 @@ export interface MessageOutboxListQuery {
     status?: string
 }
 
-export interface MessageOutboxRow {
+export interface MessageOutboxRow extends SystemAuditFields {
     outboxId?: number | string
+    deliveryId?: string
     messageId?: string
     businessType?: string
     topic?: string
+    messageGroup?: string
     channel?: string
+    sendType?: string
+    consumeMode?: string
+    consumeRequired?: boolean
+    consumeStatus?: string
+    consumeErrorMessage?: string
+    consumedTime?: string
     payloadJson?: string
     content?: string
     title?: string

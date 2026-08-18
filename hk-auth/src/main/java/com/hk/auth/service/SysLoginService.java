@@ -16,13 +16,18 @@ import com.hk.system.api.domain.SysUser;
 import com.hk.system.api.domain.vo.SysUserVO;
 import com.hk.system.api.model.LoginUser;
 import jakarta.annotation.Resource;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
+import java.util.concurrent.TimeUnit;
+
 /**
- * 登录校验方法
+ * 登录校验服务。
  *
  * @author hk
+ * @date 2026-08-14 16:39:55
  */
+@Slf4j
 @Component
 public class SysLoginService {
 
@@ -39,25 +44,33 @@ public class SysLoginService {
     private RedisService redisService;
 
     /**
-     * 登录
+     * 校验登录凭证并加载登录用户信息。
+     *
+     * @param username 用户名
+     * @param password 登录密码
+     * @return 登录用户信息
      */
     public LoginUser login(String username, String password) {
+        long loginStartNanos = System.nanoTime();
+        String loginIp = IpUtils.getIpAddr();
         if (StringUtils.isAnyBlank(username, password)) {
-            recordLogService.recordLoginInfor(username, Constants.LOGIN_FAIL, "用户/密码必须填写");
+            recordLogService.recordLoginInfor(username, Constants.LOGIN_FAIL, "用户/密码必须填写", loginIp);
             throw new ServiceException("用户/密码必须填写");
         }
         if (password.length() < UserConstants.PASSWORD_MIN_LENGTH
                 || password.length() > UserConstants.PASSWORD_MAX_LENGTH) {
-            recordLogService.recordLoginInfor(username, Constants.LOGIN_FAIL, "用户密码不在指定范围");
+            recordLogService.recordLoginInfor(username, Constants.LOGIN_FAIL, "用户密码不在指定范围", loginIp);
             throw new ServiceException("用户密码不在指定范围");
         }
         if (username.length() < UserConstants.USERNAME_MIN_LENGTH
                 || username.length() > UserConstants.USERNAME_MAX_LENGTH) {
-            recordLogService.recordLoginInfor(username, Constants.LOGIN_FAIL, "用户名不在指定范围内");
+            recordLogService.recordLoginInfor(username, Constants.LOGIN_FAIL, "用户名不在指定范围内", loginIp);
             throw new ServiceException("用户名不在指定范围内");
         }
 
+        long userInfoStartNanos = System.nanoTime();
         R<LoginUser> userResult = remoteUserService.getUserInfo(username, SecurityConstants.INNER);
+        long userInfoMillis = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - userInfoStartNanos);
         if (R.FAIL == userResult.getCode()) {
             throw new ServiceException(userResult.getMsg());
         }
@@ -65,38 +78,32 @@ public class SysLoginService {
         LoginUser userInfo = userResult.getData();
         SysUserVO user = userInfo.getSysUser();
         if (UserStatus.DELETED.getCode().equals(user.getDelFlag())) {
-            recordLogService.recordLoginInfor(username, Constants.LOGIN_FAIL, "对不起，您的账号已被删除");
+            recordLogService.recordLoginInfor(username, Constants.LOGIN_FAIL, "对不起，您的账号已被删除", loginIp);
             throw new ServiceException("对不起，您的账号：" + username + " 已被删除");
         }
         if (UserStatus.DISABLE.getCode().equals(user.getStatus())) {
-            recordLogService.recordLoginInfor(username, Constants.LOGIN_FAIL, "用户已停用，请联系管理员");
+            recordLogService.recordLoginInfor(username, Constants.LOGIN_FAIL, "用户已停用，请联系管理员", loginIp);
             throw new ServiceException("对不起，您的账号：" + username + " 已停用");
         }
 
-        passwordService.validate(user, password);
-        recordLogService.recordLoginInfor(username, Constants.LOGIN_SUCCESS, "登录成功");
-        recordLoginInfo(user.getUserId());
+        long passwordStartNanos = System.nanoTime();
+        passwordService.validate(user, password, loginIp);
+        long passwordMillis = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - passwordStartNanos);
+        long asyncSubmitStartNanos = System.nanoTime();
+        recordLogService.recordLoginInfor(username, Constants.LOGIN_SUCCESS, "登录成功", loginIp);
+        recordLogService.recordUserLogin(user.getUserId(), loginIp, DateUtils.getNowDate());
+        long asyncSubmitMillis = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - asyncSubmitStartNanos);
+        long totalMillis = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - loginStartNanos);
+        log.info("登录认证分段耗时，username={}，userInfoMs={}，passwordMs={}，asyncSubmitMs={}，totalMs={}",
+                username, userInfoMillis, passwordMillis, asyncSubmitMillis, totalMillis);
         return userInfo;
-    }
-
-    /**
-     * 记录登录信息
-     *
-     * @param userId 用户ID
-     */
-    public void recordLoginInfo(Long userId) {
-        SysUser sysUser = new SysUser();
-        sysUser.setUserId(userId);
-        sysUser.setLoginIp(IpUtils.getIpAddr());
-        sysUser.setLoginDate(DateUtils.getNowDate());
-        remoteUserService.recordUserLogin(sysUser, SecurityConstants.INNER);
     }
 
     /**
      * 退出
      */
     public void logout(String loginName) {
-        recordLogService.recordLoginInfor(loginName, Constants.LOGOUT, "退出成功");
+        recordLogService.recordLoginInfor(loginName, Constants.LOGOUT, "退出成功", IpUtils.getIpAddr());
     }
 
     /**
@@ -144,6 +151,6 @@ public class SysLoginService {
         if (R.FAIL == registerResult.getCode()) {
             throw new ServiceException(registerResult.getMsg());
         }
-        recordLogService.recordLoginInfor(username, Constants.REGISTER, "注册成功");
+        recordLogService.recordLoginInfor(username, Constants.REGISTER, "注册成功", IpUtils.getIpAddr());
     }
 }

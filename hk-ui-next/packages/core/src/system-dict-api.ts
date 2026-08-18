@@ -1,4 +1,5 @@
 import {request} from './request'
+import type {SystemAuditFields} from './system-api-model'
 
 export interface DictTypeListQuery {
     pageNum?: number
@@ -10,7 +11,7 @@ export interface DictTypeListQuery {
     endTime?: string
 }
 
-export interface DictTypeRow {
+export interface DictTypeRow extends SystemAuditFields {
     dictId?: number | string
     dictName: string
     dictType: string
@@ -36,7 +37,7 @@ export interface DictDataListQuery {
     status?: string
 }
 
-export interface DictDataRow {
+export interface DictDataRow extends SystemAuditFields {
     dictCode?: number | string
     dictSort?: number
     dictLabel: string

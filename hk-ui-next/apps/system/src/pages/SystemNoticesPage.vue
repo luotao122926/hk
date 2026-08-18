@@ -8,6 +8,7 @@ import {exportCsv, formatDisplayTime, type NoticeRow, showNotice} from '@hk/core
 import NoticeReadUsersDialog from '../components/NoticeReadUsersDialog.vue'
 import SystemMoreActions from '../components/SystemMoreActions.vue'
 import SystemPagination from '../components/SystemPagination.vue'
+import SystemAuditTableColumns from '../components/SystemAuditTableColumns.vue'
 import SystemNoticeFormDialog from '../components/SystemNoticeFormDialog.vue'
 import {useNoticeReadUsers} from '../composables/useNoticeReadUsers'
 import {useSystemNotices} from '../composables/useSystemNotices'
@@ -133,7 +134,7 @@ onMounted(fetchNotices)
                 loading ? '查询中...' : '查询'
               }}
             </button>
-            <button class="notice-btn notice-btn--create" data-button-name="新增公告" @click="openCreateForm">新增公告</button>
+            <button class="notice-btn notice-btn--create" data-button-name="新增" @click="openCreateForm">新增</button>
             <SystemMoreActions>
               <button class="notice-btn notice-btn--plain" data-button-name="重置" @click="handleReset">重置</button>
               <button :disabled="!rows.length" class="notice-btn notice-btn--warning" data-button-name="导出" @click="handleExport">导出
@@ -161,9 +162,8 @@ onMounted(fetchNotices)
               <th>公告标题</th>
               <th>类型</th>
               <th>状态</th>
-              <th>创建人</th>
-              <th>创建时间</th>
               <th>内容摘要</th>
+              <SystemAuditTableColumns mode="header" />
               <th class="system-table-operation-column">操作</th>
             </tr>
             </thead>
@@ -177,9 +177,8 @@ onMounted(fetchNotices)
                     {{ row.status === '0' ? '正常' : '关闭' }}
                   </span>
               </td>
-              <td>{{ row.createBy || '-' }}</td>
-              <td>{{ formatDisplayTime(row.createTime) }}</td>
               <td class="notice-content">{{ row.noticeContent || '-' }}</td>
+              <SystemAuditTableColumns :row="row" mode="cells" />
               <td>
                 <div class="notice-row-actions">
                   <button class="notice-link" data-button-name="编辑" @click="openEditForm(row.noticeId || '')">编辑</button>

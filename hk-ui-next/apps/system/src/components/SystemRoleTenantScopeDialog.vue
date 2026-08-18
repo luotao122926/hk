@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {computed, reactive, watch} from 'vue'
+import {computed, reactive, shallowRef, watch} from 'vue'
 import type {RoleRow, TenantOption} from '@hk/core'
 import SystemDialog from './SystemDialog.vue'
 
@@ -22,6 +22,7 @@ const form = reactive<Pick<RoleRow, 'roleId' | 'roleName' | 'roleKey' | 'tenantI
   roleKey: '',
   tenantIds: []
 })
+const tenantSearch = shallowRef('')
 
 watch(
     () => props.modelValue,
@@ -30,16 +31,25 @@ watch(
       form.roleName = value.roleName || ''
       form.roleKey = value.roleKey || ''
       form.tenantIds = Array.isArray(value.tenantIds) ? [...value.tenantIds] : []
+      tenantSearch.value = ''
     },
     {immediate: true, deep: true}
 )
 
 const selectedTenantIds = computed(() => new Set((form.tenantIds || []).map(String)))
+const selectedTenantCount = computed(() => form.tenantIds?.length || 0)
 const enabledTenantIds = computed(() => props.tenantOptions
     .filter((tenant) => tenant.status === '0')
     .map((tenant) => tenant.tenantId))
 const allEnabledSelected = computed(() => enabledTenantIds.value.length > 0
     && enabledTenantIds.value.every((tenantId) => selectedTenantIds.value.has(String(tenantId))))
+const filteredTenantOptions = computed(() => {
+  const keyword = tenantSearch.value.trim().toLowerCase()
+  if (!keyword) return props.tenantOptions
+  return props.tenantOptions.filter((tenant) =>
+      `${tenant.tenantName || ''} ${tenant.tenantCode || ''}`.toLowerCase().includes(keyword)
+  )
+})
 
 function toggleTenant(tenantId: string | number, checked: boolean) {
   const ids = form.tenantIds || []
@@ -68,9 +78,9 @@ function submit() {
   <SystemDialog
       :loading="loading"
       :open="open"
-      confirm-text="保存租户权限"
+      confirm-text="保存分配"
       eyebrow="角色管理"
-      title="租户权限"
+      title="分配租户"
       width="min(680px, 100%)"
       @close="emit('close')"
       @submit="submit"
@@ -93,7 +103,7 @@ function submit() {
 
     <section class="system-dialog-section">
       <div class="tenant-scope-heading">
-        <p class="system-dialog-section-label">可访问租户</p>
+        <p class="system-dialog-section-label">可访问租户 <span class="tenant-scope-count">已选择 {{ selectedTenantCount }} 个</span></p>
         <label class="tenant-scope-all">
           <input
               :checked="allEnabledSelected"
@@ -105,8 +115,18 @@ function submit() {
         </label>
       </div>
 
-      <div v-if="tenantOptions.length" class="tenant-scope-list">
-        <label v-for="tenant in tenantOptions" :key="tenant.tenantId" class="tenant-scope-item">
+      <label class="tenant-scope-search">
+        <span class="sr-only">搜索租户</span>
+        <input v-model="tenantSearch" class="system-input" placeholder="搜索租户名称或编码" type="search" />
+      </label>
+
+      <div v-if="filteredTenantOptions.length" class="tenant-scope-list">
+        <label
+            v-for="tenant in filteredTenantOptions"
+            :key="tenant.tenantId"
+            :class="{'is-unavailable': tenant.status !== '0' && !selectedTenantIds.has(String(tenant.tenantId))}"
+            class="tenant-scope-item"
+        >
           <input
               :checked="selectedTenantIds.has(String(tenant.tenantId))"
               :disabled="tenant.status !== '0' && !selectedTenantIds.has(String(tenant.tenantId))"
@@ -122,6 +142,7 @@ function submit() {
           </span>
         </label>
       </div>
+      <div v-else-if="tenantOptions.length" class="tenant-scope-empty">没有匹配的租户</div>
       <div v-else class="tenant-scope-empty">暂无可授权租户</div>
     </section>
   </SystemDialog>
@@ -145,6 +166,35 @@ function submit() {
   margin: 0;
 }
 
+.tenant-scope-count {
+  margin-left: 6px;
+  color: #0099cc;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.tenant-scope-search {
+  display: block;
+  margin-bottom: 12px;
+}
+
+.tenant-scope-search .system-input {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 .tenant-scope-all {
   gap: 7px;
   color: #38566d;
@@ -161,9 +211,14 @@ function submit() {
 }
 
 .tenant-scope-list {
+  max-height: 320px;
+  padding: 2px 4px 4px 0;
+  overflow-y: auto;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
+  scrollbar-width: thin;
+  scrollbar-color: #a9c8dc transparent;
 }
 
 .tenant-scope-item {
@@ -180,6 +235,16 @@ function submit() {
 .tenant-scope-item:hover {
   border-color: #70bfdd;
   background: #f2faff;
+}
+
+.tenant-scope-item.is-unavailable {
+  cursor: not-allowed;
+  opacity: 0.62;
+}
+
+.tenant-scope-item.is-unavailable:hover {
+  border-color: #d6e4ee;
+  background: #fbfdff;
 }
 
 .tenant-scope-item__content {

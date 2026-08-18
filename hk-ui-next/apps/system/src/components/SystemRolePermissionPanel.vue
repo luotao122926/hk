@@ -1,8 +1,6 @@
 <script lang="ts" setup>
 import {computed} from 'vue'
-import {RouterLink} from 'vue-router'
 import type {RoleRow, TreeNode} from '@hk/core'
-import SystemMoreActions from './SystemMoreActions.vue'
 import SystemRoleResourceTree from './SystemRoleResourceTree.vue'
 import {collectRoleResourceKeys} from '../utils/roleResourceSelection'
 
@@ -21,9 +19,6 @@ const emit = defineEmits<{
   toggleAll: [checked: boolean]
   reset: []
   save: []
-  edit: [roleId: string | number]
-  dataScope: [roleId: string | number]
-  tenantScope: [roleId: string | number]
 }>()
 
 const selectableKeys = computed(() => collectRoleResourceKeys(props.nodes))
@@ -56,12 +51,6 @@ const permissionSummary = computed(() => ({
         <h2>系统菜单权限</h2>
         <p>当前角色：<strong>{{ role?.roleName || '请选择角色' }}</strong></p>
       </div>
-      <SystemMoreActions v-if="role?.roleId">
-        <button data-button-name="编辑角色" type="button" @click="emit('edit', role.roleId)">编辑角色</button>
-        <button data-button-name="数据权限" type="button" @click="emit('dataScope', role.roleId)">数据权限</button>
-        <button data-button-name="租户权限" type="button" @click="emit('tenantScope', role.roleId)">租户权限</button>
-        <RouterLink :to="`/roles/${role.roleId}/users`" data-button-name="分配用户">分配用户</RouterLink>
-      </SystemMoreActions>
     </header>
 
     <div v-if="role" class="role-permission-summary">

@@ -1,4 +1,5 @@
 import {request} from './request'
+import type {SystemAuditFields} from './system-api-model'
 
 export interface PostListQuery {
     pageNum?: number
@@ -8,7 +9,7 @@ export interface PostListQuery {
     status?: string
 }
 
-export interface PostRow {
+export interface PostRow extends SystemAuditFields {
     postId?: number | string
     postCode: string
     postName: string
@@ -30,9 +31,7 @@ export interface PostFormResponse {
 function toQueryString(query: PostListQuery) {
     const params = new URLSearchParams()
     Object.entries(query).forEach(([key, value]) => {
-        if (value !== undefined && value !== null && value !== '') {
-            params.set(key, String(value))
-        }
+        if (value !== undefined && value !== null && value !== '') params.set(key, String(value))
     })
     return params.toString()
 }

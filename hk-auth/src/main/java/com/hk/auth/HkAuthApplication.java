@@ -4,13 +4,16 @@ import com.hk.common.security.annotation.EnableRyFeignClients;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration;
+import org.springframework.scheduling.annotation.EnableAsync;
 
 /**
  * 认证授权中心
  *
  * @author hk
+ * @date 2026-08-14 16:39:55
  */
 @EnableRyFeignClients
+@EnableAsync
 @SpringBootApplication(exclude = {DataSourceAutoConfiguration.class})
 public class HkAuthApplication {
     public static void main(String[] args) {

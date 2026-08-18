@@ -6,6 +6,8 @@ import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.core.web.page.TableDataInfo;
 import com.hk.common.security.utils.SecurityUtils;
 import com.hk.integration.model.IntegrationApiDefinition;
+import com.hk.integration.model.dto.IntegrationApiDefinitionDTO;
+import com.hk.integration.convert.IntegrationApiDefinitionConvert;
 import com.hk.integration.service.IntegrationApiDefinitionService;
 import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -36,22 +38,31 @@ public class IntegrationApiDefinitionController extends BaseController {
     private final IntegrationApiDefinitionService apiDefinitionService;
 
     /**
+     * 第三方接口定义数据对象转换器。
+     */
+    private final IntegrationApiDefinitionConvert apiDefinitionConvert;
+
+    /**
      * 创建第三方接口配置管理控制器。
      *
      * @param apiDefinitionService 第三方接口定义服务
+     * @param apiDefinitionConvert 第三方接口定义数据对象转换器
      */
-    public IntegrationApiDefinitionController(IntegrationApiDefinitionService apiDefinitionService) {
+    public IntegrationApiDefinitionController(IntegrationApiDefinitionService apiDefinitionService,
+                                              IntegrationApiDefinitionConvert apiDefinitionConvert) {
         this.apiDefinitionService = apiDefinitionService;
+        this.apiDefinitionConvert = apiDefinitionConvert;
     }
 
     /**
      * 分页查询第三方接口配置。
      *
-     * @param query 查询条件
+     * @param request 查询条件
      * @return 分页接口配置
      */
     @GetMapping("/list")
-    public TableDataInfo list(IntegrationApiDefinition query) {
+    public TableDataInfo list(IntegrationApiDefinitionDTO request) {
+        IntegrationApiDefinition query = apiDefinitionConvert.toEntity(request);
         startPage();
         LambdaQueryWrapper<IntegrationApiDefinition> wrapper = new LambdaQueryWrapper<>();
         wrapper.like(StringUtils.hasText(query.getChannelCode()),
@@ -82,11 +93,12 @@ public class IntegrationApiDefinitionController extends BaseController {
     /**
      * 新增第三方接口配置。
      *
-     * @param definition 接口配置
+     * @param request 接口配置
      * @return 新增结果
      */
     @PostMapping
-    public AjaxResult add(@RequestBody IntegrationApiDefinition definition) {
+    public AjaxResult add(@RequestBody IntegrationApiDefinitionDTO request) {
+        IntegrationApiDefinition definition = apiDefinitionConvert.toEntity(request);
         String validationError = validateDefinition(definition);
         if (validationError != null) {
             return error(validationError);
@@ -101,11 +113,12 @@ public class IntegrationApiDefinitionController extends BaseController {
     /**
      * 修改第三方接口配置。
      *
-     * @param definition 接口配置
+     * @param request 接口配置
      * @return 修改结果
      */
     @PutMapping
-    public AjaxResult edit(@RequestBody IntegrationApiDefinition definition) {
+    public AjaxResult edit(@RequestBody IntegrationApiDefinitionDTO request) {
+        IntegrationApiDefinition definition = apiDefinitionConvert.toEntity(request);
         if (definition.getId() == null) {
             return error("接口配置标识不能为空");
         }

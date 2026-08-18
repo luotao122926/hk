@@ -1,14 +1,14 @@
 <script lang="ts" setup>
-import {computed, onMounted, provide, reactive, shallowRef, watch} from 'vue'
+import {computed, provide, reactive, shallowRef, watch} from 'vue'
 import {RouterView, useRoute} from 'vue-router'
 import {runtimeEnv} from '@hk/config/runtime'
-import {usePagePermissions, useTenantContext} from '@hk/core'
+import {usePagePermissions} from '@hk/core'
 import {logout} from '@hk/core/auth'
 import PermissionSidebar from './PermissionSidebar.vue'
-import TenantContextSelect from './TenantContextSelect.vue'
 import SystemHistoryTabs from './SystemHistoryTabs.vue'
 import {clearSystemHistoryTabs, getSystemHistoryTabId} from '../composables/useSystemHistoryTabs'
 import {vSystemTableTruncate} from '../directives/systemTableTruncate'
+import {vSystemTableLayout} from '../directives/systemTableLayout'
 import {vSystemColumnAccess} from '../directives/systemColumnAccess'
 import {SYSTEM_BUTTON_ACCESS_KEY, vSystemButtonAccess} from '../directives/systemButtonAccess'
 import {SYSTEM_PAGE_ACCESS_KEY} from '../composables/systemPageAccess'
@@ -16,7 +16,6 @@ import {SYSTEM_PAGE_ACCESS_KEY} from '../composables/systemPageAccess'
 const SIDEBAR_COLLAPSED_KEY = 'hk-system-sidebar-collapsed'
 const route = useRoute()
 const pagePermissions = usePagePermissions()
-const tenantContext = useTenantContext()
 const pageTitle = computed(() => (route.meta.title as string) || '系统工作台')
 const sidebarCollapsed = shallowRef(localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === 'true')
 const routeViewVersions = reactive<Record<string, number>>({})
@@ -27,7 +26,7 @@ const routeViewKey = computed(() => {
 const columnAccess = computed(() => ({
   columns: pagePermissions.columns.value,
   loaded: pagePermissions.loaded.value,
-  unrestricted: pagePermissions.unrestricted.value
+  unrestricted: pagePermissions.columnUnrestricted.value
 }))
 const buttonAccess = computed(() => ({
   buttonIds: pagePermissions.buttonIds.value,
@@ -40,7 +39,7 @@ provide(SYSTEM_PAGE_ACCESS_KEY, computed(() => ({
   columns: pagePermissions.columns.value,
   columnCodes: pagePermissions.columnCodes.value,
   loaded: pagePermissions.loaded.value,
-  unrestricted: pagePermissions.unrestricted.value
+  unrestricted: pagePermissions.columnUnrestricted.value
 })))
 
 watch(
@@ -77,15 +76,6 @@ async function handleLogout() {
   }
 }
 
-function handleTenantChange(tenantId: string | number) {
-  if (!tenantContext.selectTenant(tenantId)) return
-  invalidateRouteViews([getSystemHistoryTabId(route)])
-}
-
-onMounted(() => {
-  void tenantContext.loadTenants().catch(() => undefined)
-})
-
 </script>
 
 <template>
@@ -99,20 +89,14 @@ onMounted(() => {
         </div>
 
         <div class="system-header__actions">
-          <TenantContextSelect
-              :error-message="tenantContext.errorMessage.value"
-              :loading="tenantContext.loading.value"
-              :model-value="tenantContext.currentTenantId.value"
-              :tenants="tenantContext.tenants.value"
-              @change="handleTenantChange"
-          />
           <button class="system-logout" type="button" @click="handleLogout">退出登录</button>
         </div>
       </header>
 
       <SystemHistoryTabs @invalidate="invalidateRouteViews"/>
 
-      <main v-system-column-access="columnAccess" v-system-button-access="buttonAccess" v-system-table-truncate class="system-content">
+      <main v-system-column-access="columnAccess" v-system-button-access="buttonAccess" v-system-table-layout
+            v-system-table-truncate class="system-content">
         <RouterView v-slot="{ Component }">
           <Transition mode="out-in" name="system-page">
             <KeepAlive :max="50">

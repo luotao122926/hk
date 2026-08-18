@@ -14,9 +14,12 @@ export function usePagePermissions(initialContext?: PermissionContext) {
     const buttons = ref<Array<{btnId: string | number; name?: string}>>([])
     const columns = ref<PermissionColumn[]>([])
     const columnCodes = ref<string[]>([])
+    const columnPermissionConfigured = ref(true)
     const loading = ref(false)
     const loaded = ref(false)
     const unrestricted = computed(() => String(getUserProfile()?.userId || '') === '1')
+    const columnUnrestricted = computed(() => unrestricted.value
+        || (loaded.value && !columnPermissionConfigured.value))
 
     const ready = computed(() => [context.value.systemId, context.value.menuId, context.value.pageId]
         .every(value => value !== undefined && value !== null && String(value).trim() !== ''))
@@ -29,6 +32,7 @@ export function usePagePermissions(initialContext?: PermissionContext) {
             buttons.value = []
             columns.value = []
             columnCodes.value = []
+            columnPermissionConfigured.value = true
             loaded.value = true
             return
         }
@@ -42,6 +46,7 @@ export function usePagePermissions(initialContext?: PermissionContext) {
             buttons.value = pagePermission.buttons
             columns.value = pagePermission.columns
             columnCodes.value = pagePermission.columnCodes
+            columnPermissionConfigured.value = pagePermission.columnPermissionConfigured
         } finally {
             loading.value = false
             loaded.value = true
@@ -53,13 +58,13 @@ export function usePagePermissions(initialContext?: PermissionContext) {
     }
 
     function canShowColumn(...codes: string[]) {
-        if (unrestricted.value) return true
+        if (columnUnrestricted.value) return true
         const allowedCodes = new Set(columnCodes.value.map(String))
         return codes.some(code => allowedCodes.has(String(code)))
     }
 
     function visibleColumns<T extends { key?: string; prop?: string; field?: string }>(columns: T[]) {
-        if (unrestricted.value) return columns
+        if (columnUnrestricted.value) return columns
         return filterPermittedColumns(columns, columnCodes.value)
     }
 
@@ -69,10 +74,12 @@ export function usePagePermissions(initialContext?: PermissionContext) {
         buttons,
         columns,
         columnCodes,
+        columnPermissionConfigured,
         loading,
         loaded,
         ready,
         unrestricted,
+        columnUnrestricted,
         load,
         canShowButton,
         canShowColumn,

@@ -6,6 +6,7 @@ import {showNotice} from '@hk/core'
 import {getService, runtimeEnv} from '@hk/config/runtime'
 import SystemMoreActions from '../components/SystemMoreActions.vue'
 import SystemPagination from '../components/SystemPagination.vue'
+import SystemAuditTableColumns from '../components/SystemAuditTableColumns.vue'
 import {useSystemRoleUsers} from '../composables/useSystemRoleUsers'
 
 const route = useRoute()
@@ -190,6 +191,7 @@ onMounted(fetchAll)
               <th>部门</th>
               <th>手机号码</th>
               <th>状态</th>
+              <SystemAuditTableColumns :fields="['createTime']" mode="header" />
               <th class="system-table-operation-column">操作</th>
             </tr>
             </thead>
@@ -212,6 +214,7 @@ onMounted(fetchAll)
                     {{ row.status === '0' ? '启用' : '停用' }}
                   </span>
               </td>
+              <SystemAuditTableColumns :fields="['createTime']" :row="row" mode="cells" />
               <td>
                 <button class="role-link role-link--danger" data-button-name="移除" @click="handleRemoveUser(row.userId)">移除</button>
               </td>
@@ -278,6 +281,7 @@ onMounted(fetchAll)
               <th>部门</th>
               <th>手机号码</th>
               <th>状态</th>
+              <SystemAuditTableColumns :fields="['createTime']" mode="header" />
             </tr>
             </thead>
             <tbody>
@@ -299,6 +303,7 @@ onMounted(fetchAll)
                     {{ row.status === '0' ? '启用' : '停用' }}
                   </span>
               </td>
+              <SystemAuditTableColumns :fields="['createTime']" :row="row" mode="cells" />
             </tr>
             </tbody>
           </table>

@@ -4,6 +4,7 @@ import {
     createColumn,
     deleteColumn,
     getColumn,
+    listColumnOptions,
     listColumns,
     listPageOptions,
     type PageRow,
@@ -12,8 +13,11 @@ import {
 
 const emptyColumn = (): ColumnRow => ({
     pageId: '',
+    parentId: 0,
     columnCode: '',
     columnName: '',
+    dataType: 'STRING',
+    dataSource: '',
     orderNum: 0,
     status: '0',
     remark: ''
@@ -29,12 +33,16 @@ export function useSystemColumns() {
     const rows = ref<ColumnRow[]>([])
     const formModel = ref<ColumnRow>(emptyColumn())
     const pageOptions = ref<PageRow[]>([])
+    const columnOptions = ref<ColumnRow[]>([])
     const query = reactive({
         pageNum: 1,
         pageSize: 10,
         pageId: '' as string | number,
+        parentId: '' as string | number,
         columnCode: '',
         columnName: '',
+        dataType: '',
+        dataSource: '',
         status: ''
     })
     const hasRows = computed(() => rows.value.length > 0)
@@ -46,8 +54,12 @@ export function useSystemColumns() {
         if (optionsRequest) return optionsRequest
 
         optionsRequest = (async () => {
-            const response = await listPageOptions()
-            pageOptions.value = response.data || []
+            const [pageResponse, columnResponse] = await Promise.all([
+                listPageOptions(),
+                listColumnOptions()
+            ])
+            pageOptions.value = pageResponse.data || []
+            columnOptions.value = columnResponse.data || []
             optionsLoaded = true
         })()
         try {
@@ -95,11 +107,14 @@ export function useSystemColumns() {
                 ...data,
                 columnCode: data.columnCode.trim(),
                 columnName: data.columnName.trim(),
+                dataType: data.dataType || 'STRING',
+                dataSource: data.dataType === 'ENUM' ? data.dataSource?.trim() : undefined,
+                parentId: data.parentId || 0,
                 pageId: data.pageId || undefined
             }
             payload.columnId ? await updateColumn(payload) : await createColumn(payload)
             formOpen.value = false
-            await fetchColumns()
+            await Promise.all([fetchColumns(), refreshColumnOptions()])
         } finally {
             saving.value = false
         }
@@ -107,14 +122,22 @@ export function useSystemColumns() {
 
     async function removeColumn(id: string | number) {
         await deleteColumn(id)
-        await fetchColumns()
+        await Promise.all([fetchColumns(), refreshColumnOptions()])
+    }
+
+    async function refreshColumnOptions() {
+        const response = await listColumnOptions()
+        columnOptions.value = response.data || []
     }
 
     function resetFilters() {
         query.pageNum = 1
         query.pageId = ''
+        query.parentId = ''
         query.columnCode = ''
         query.columnName = ''
+        query.dataType = ''
+        query.dataSource = ''
         query.status = ''
     }
 
@@ -130,6 +153,7 @@ export function useSystemColumns() {
         formTitle,
         formModel,
         pageOptions,
+        columnOptions,
         loadOptions,
         fetchColumns,
         openCreateForm,

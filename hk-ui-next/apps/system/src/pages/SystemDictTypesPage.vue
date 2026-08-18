@@ -9,6 +9,7 @@ import {type DictTypeRow, exportCsv, formatDisplayTime, showNotice} from '@hk/co
 import SystemDateRangeField from '../components/SystemDateRangeField.vue'
 import SystemMoreActions from '../components/SystemMoreActions.vue'
 import SystemPagination from '../components/SystemPagination.vue'
+import SystemAuditTableColumns from '../components/SystemAuditTableColumns.vue'
 import SystemDictTypeFormDialog from '../components/SystemDictTypeFormDialog.vue'
 import {useSystemDictTypes} from '../composables/useSystemDictTypes'
 
@@ -106,7 +107,7 @@ onMounted(fetchDictTypes)
                 loading ? '查询中...' : '查询'
               }}
             </button>
-            <button class="dict-btn dict-btn--create" data-button-name="新增字典类型" @click="openCreateForm">新增字典类型</button>
+            <button class="dict-btn dict-btn--create" data-button-name="新增" @click="openCreateForm">新增</button>
             <SystemMoreActions>
               <button class="dict-btn dict-btn--plain" data-button-name="重置" @click="handleReset">重置</button>
               <button :disabled="!rows.length" class="dict-btn dict-btn--warning" data-button-name="导出" @click="handleExport">导出</button>
@@ -136,8 +137,7 @@ onMounted(fetchDictTypes)
               <th>字典名称</th>
               <th>字典类型</th>
               <th>状态</th>
-              <th>备注</th>
-              <th>创建时间</th>
+              <SystemAuditTableColumns :fields="['createBy', 'createTime', 'remark']" mode="header" />
               <th class="system-table-operation-column">操作</th>
             </tr>
             </thead>
@@ -151,8 +151,7 @@ onMounted(fetchDictTypes)
                     {{ row.status === '0' ? '启用' : '停用' }}
                   </span>
               </td>
-              <td>{{ row.remark || '-' }}</td>
-              <td>{{ formatDisplayTime(row.createTime) }}</td>
+              <SystemAuditTableColumns :fields="['createBy', 'createTime', 'remark']" :row="row" mode="cells" />
               <td>
                 <div class="dict-row-actions">
                   <button class="dict-link" data-button-name="编辑" @click="openEditForm(row.dictId || '')">编辑</button>

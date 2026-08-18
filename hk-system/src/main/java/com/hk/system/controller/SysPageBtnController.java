@@ -2,7 +2,7 @@ package com.hk.system.controller;
 
 import com.hk.common.core.web.controller.BaseController;
 import com.hk.common.core.web.page.TableDataInfo;
-import com.hk.system.domain.SysPageBtn;
+import com.hk.system.domain.dto.SysPageBtnDTO;
 import com.hk.system.service.ISysPageBtnService;
 import jakarta.annotation.Resource;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -20,9 +20,9 @@ public class SysPageBtnController extends BaseController {
     private com.hk.system.convert.SysPageBtnConvert pageBtnConvert;
 
     @GetMapping("/list")
-    public TableDataInfo list(@ModelAttribute("query") SysPageBtn query) {
+    public TableDataInfo list(@ModelAttribute("query") SysPageBtnDTO query) {
         startPage();
-        var list = pageBtnService.selectPageBtnList(query);
+        var list = pageBtnService.selectPageBtnList(pageBtnConvert.toEntity(query));
         return getDataTable(list, pageBtnConvert.toVoList(list));
     }
 }

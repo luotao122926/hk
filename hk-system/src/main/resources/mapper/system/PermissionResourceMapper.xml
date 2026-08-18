@@ -27,12 +27,16 @@
         <result property="pageComponent" column="page_component"/>
         <result property="pageRouteName" column="page_route_name"/>
         <result property="pageIcon" column="page_icon"/>
+        <result property="columnPermissionConfigured" column="column_permission_configured"/>
         <result property="btnId" column="btn_id"/>
         <result property="btnName" column="btn_name"/>
         <result property="btnOrderNum" column="btn_order_num"/>
         <result property="columnId" column="column_id"/>
+        <result property="columnParentId" column="column_parent_id"/>
         <result property="columnCode" column="column_code"/>
         <result property="columnName" column="column_name"/>
+        <result property="columnDataType" column="column_data_type"/>
+        <result property="columnDataSource" column="column_data_source"/>
         <result property="columnOrderNum" column="column_order_num"/>
     </resultMap>
 
@@ -60,12 +64,19 @@
                p.component  page_component,
                p.route_name page_route_name,
                p.icon       page_icon,
+               exists(select 1
+                      from sys_column defined_column
+                      where defined_column.page_id = p.page_id
+                        and defined_column.status = '0') column_permission_configured,
                b.btn_id,
                b.btn_name,
                b.order_num  btn_order_num,
                c.column_id,
+               c.parent_id  column_parent_id,
                c.column_code,
                c.column_name,
+               c.data_type  column_data_type,
+               c.data_source column_data_source,
                c.order_num  column_order_num
         from sys_system s
                  left join sys_system_menu sm on sm.system_id = s.system_id

@@ -84,6 +84,7 @@ public class PermissionResourceServiceImpl implements IPermissionResourceService
                 value.setComponent(row.getPageComponent());
                 value.setRouteName(row.getPageRouteName());
                 value.setIcon(row.getPageIcon());
+                value.setColumnPermissionConfigured(Boolean.TRUE.equals(row.getColumnPermissionConfigured()));
                 menu.getPages().add(value);
                 return value;
             });
@@ -103,8 +104,11 @@ public class PermissionResourceServiceImpl implements IPermissionResourceService
                 columns.computeIfAbsent(key, id -> {
                     PermissionResource.ColumnResource value = new PermissionResource.ColumnResource();
                     value.setColumnId(row.getColumnId());
+                    value.setParentId(row.getColumnParentId());
                     value.setCode(row.getColumnCode());
                     value.setName(row.getColumnName());
+                    value.setDataType(row.getColumnDataType());
+                    value.setDataSource(row.getColumnDataSource());
                     value.setOrderNum(row.getColumnOrderNum());
                     page.getColumns().add(value);
                     return value;

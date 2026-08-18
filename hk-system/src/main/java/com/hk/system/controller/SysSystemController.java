@@ -37,7 +37,8 @@ public class SysSystemController extends BaseController {
     private SysSystemConvert systemConvert;
 
     @GetMapping("/list")
-    public TableDataInfo list(SysSystem system) {
+    public TableDataInfo list(SysSystemDTO query) {
+        SysSystem system = systemConvert.toEntity(query);
         startPage();
         List<SysSystem> list = systemService.selectSystemList(system);
         return getDataTable(list, systemConvert.toVoList(list));
@@ -45,8 +46,8 @@ public class SysSystemController extends BaseController {
 
     @Log(title = "系统管理", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
-    public void export(HttpServletResponse response, SysSystem system) {
-        excelService.export(response, excelService.selectExportData(system));
+    public void export(HttpServletResponse response, SysSystemDTO query) {
+        excelService.export(response, excelService.selectExportData(systemConvert.toEntity(query)));
     }
 
     @GetMapping("/{systemId}")

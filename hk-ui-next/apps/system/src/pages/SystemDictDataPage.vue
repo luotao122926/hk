@@ -8,6 +8,7 @@ import {type DictDataRow, exportCsv, formatDisplayTime, showNotice} from '@hk/co
 import {getService, runtimeEnv} from '@hk/config/runtime'
 import SystemMoreActions from '../components/SystemMoreActions.vue'
 import SystemPagination from '../components/SystemPagination.vue'
+import SystemAuditTableColumns from '../components/SystemAuditTableColumns.vue'
 import SystemDictDataFormDialog from '../components/SystemDictDataFormDialog.vue'
 import {useSystemDictData} from '../composables/useSystemDictData'
 
@@ -121,7 +122,7 @@ onMounted(initialize)
                 loading ? '查询中...' : '查询'
               }}
             </button>
-            <button class="dict-data-btn dict-data-btn--create" data-button-name="新增数据项" @click="openCreateForm">新增数据项</button>
+            <button class="dict-data-btn dict-data-btn--create" data-button-name="新增" @click="openCreateForm">新增</button>
             <SystemMoreActions>
               <button class="dict-data-btn dict-data-btn--plain" data-button-name="重置" @click="handleReset">重置</button>
               <button :disabled="!rows.length" class="dict-data-btn dict-data-btn--warning" data-button-name="导出" @click="handleExport">导出
@@ -148,11 +149,13 @@ onMounted(initialize)
               <th>字典编码</th>
               <th>数据标签</th>
               <th>数据键值</th>
+              <th>字典类型</th>
+              <th>样式属性</th>
               <th>排序</th>
               <th>回显样式</th>
               <th>默认值</th>
               <th>状态</th>
-              <th>创建时间</th>
+              <SystemAuditTableColumns :fields="['createBy', 'createTime', 'remark']" mode="header" />
               <th class="system-table-operation-column">操作</th>
             </tr>
             </thead>
@@ -161,6 +164,8 @@ onMounted(initialize)
               <td>{{ row.dictCode }}</td>
               <td>{{ row.dictLabel }}</td>
               <td>{{ row.dictValue }}</td>
+              <td>{{ row.dictType || '-' }}</td>
+              <td>{{ row.cssClass || '-' }}</td>
               <td>{{ row.dictSort ?? 0 }}</td>
               <td>{{ listClassLabel(row.listClass) }}</td>
               <td>{{ row.isDefault === 'Y' ? '是' : '否' }}</td>
@@ -169,7 +174,7 @@ onMounted(initialize)
                     {{ row.status === '0' ? '启用' : '停用' }}
                   </span>
               </td>
-              <td>{{ formatDisplayTime(row.createTime) }}</td>
+              <SystemAuditTableColumns :fields="['createBy', 'createTime', 'remark']" :row="row" mode="cells" />
               <td>
                 <div class="dict-data-row-actions">
                   <button class="dict-data-link" data-button-name="编辑" @click="openEditForm(row.dictCode || '')">编辑</button>

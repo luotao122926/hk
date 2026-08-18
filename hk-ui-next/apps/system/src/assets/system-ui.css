@@ -156,6 +156,68 @@
     table-layout: fixed;
 }
 
+.system-content .system-table-layout-wrap {
+    overflow-x: hidden !important;
+    scrollbar-width: thin;
+    container-type: inline-size;
+}
+
+.system-content .hk-panel:has(> .system-pagination) > .system-table-layout-wrap {
+    overflow-x: hidden !important;
+}
+
+.system-content .system-table-layout-scrollbar {
+    width: 100%;
+    flex: 0 0 auto;
+    overflow-x: auto;
+    overflow-y: hidden;
+    container-type: inline-size;
+    scrollbar-width: thin;
+}
+
+.system-content .hk-panel:has(> .system-pagination) > .system-table-layout-scrollbar:not([hidden]) {
+    margin-top: auto;
+}
+
+.system-content .system-table-layout-scrollbar:not([hidden]) + .system-pagination {
+    margin-top: 0;
+}
+
+.system-content .system-table-layout-scrollbar[hidden] {
+    display: none;
+}
+
+.system-content .system-table-layout-scrollbar__track {
+    height: 1px;
+}
+
+.system-content table.system-table--managed {
+    width: var(--system-table-width) !important;
+    min-width: var(--system-table-width) !important;
+}
+
+.system-content table.system-table--managed th,
+.system-content table.system-table--managed td {
+    box-sizing: border-box;
+    width: var(--system-data-column-width);
+    min-width: var(--system-data-column-width);
+    max-width: var(--system-data-column-width);
+    padding: 14px 12px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+    color: #0f172a;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.5;
+    text-align: left;
+    vertical-align: middle;
+}
+
+.system-content table.system-table--managed th {
+    color: #475569;
+    font-weight: 700;
+}
+
 .system-content th,
 .system-content td {
     min-width: 0;
@@ -165,31 +227,26 @@
     word-break: break-word;
 }
 
-.system-content th:last-child,
-.system-content td:last-child {
-    width: 220px;
-    white-space: nowrap;
-    overflow-wrap: normal;
-    word-break: normal;
-}
-
 /* Keep list row commands visible while the table scrolls horizontally. */
-.system-content table:has(th.system-table-operation-column) th:last-child,
-.system-content table:has(th.system-table-operation-column) td:last-child {
+.system-content table:has(th.system-table-operation-column) th.system-table-operation-column,
+.system-content table:has(th.system-table-operation-column) td.system-table-operation-cell {
     position: sticky;
     right: 0;
     z-index: 5;
     box-sizing: border-box;
-    width: 260px;
-    min-width: 260px;
-    max-width: 260px;
+    width: var(--system-operation-column-width);
+    min-width: var(--system-operation-column-width);
+    max-width: var(--system-operation-column-width);
+    white-space: nowrap;
+    overflow-wrap: normal;
+    word-break: normal;
     background: #ffffff;
     background-clip: padding-box;
     border-left: 1px solid rgba(148, 163, 184, 0.18);
     box-shadow: -8px 0 12px -12px rgba(15, 23, 42, 0.5);
 }
 
-.system-content table:has(th.system-table-operation-column) th:last-child {
+.system-content table:has(th.system-table-operation-column) th.system-table-operation-column {
     z-index: 12;
     isolation: isolate;
     background: #f8fafc !important;
@@ -299,10 +356,6 @@
         font-size: 12px !important;
     }
 
-    .system-content th:last-child,
-    .system-content td:last-child {
-        width: 180px;
-    }
 }
 
 /* ===== 浅色科技感弹框表单 ===== */

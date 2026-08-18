@@ -8,6 +8,7 @@ import com.hk.common.log.annotation.Log;
 import com.hk.common.log.enums.BusinessType;
 import com.hk.common.security.utils.SecurityUtils;
 import com.hk.system.domain.SysNotice;
+import com.hk.system.domain.dto.SysNoticeDTO;
 import com.hk.system.service.ISysNoticeReadService;
 import com.hk.system.service.ISysNoticeService;
 import jakarta.annotation.Resource;
@@ -37,7 +38,8 @@ public class SysNoticeController extends BaseController {
      * 获取通知公告列表
      */
     @GetMapping("/list")
-    public TableDataInfo list(SysNotice notice) {
+    public TableDataInfo list(SysNoticeDTO query) {
+        SysNotice notice = noticeConvert.toEntity(query);
         startPage();
         List<SysNotice> list = noticeService.selectNoticeList(notice);
         return getDataTable(list, noticeConvert.toVoList(list));
@@ -56,7 +58,8 @@ public class SysNoticeController extends BaseController {
      */
     @Log(title = "通知公告", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@Validated @RequestBody SysNotice notice) {
+    public AjaxResult add(@Validated @RequestBody SysNoticeDTO request) {
+        SysNotice notice = noticeConvert.toEntity(request);
         notice.setCreateBy(SecurityUtils.getUsername());
         return toAjax(noticeService.save(notice));
     }
@@ -66,7 +69,8 @@ public class SysNoticeController extends BaseController {
      */
     @Log(title = "通知公告", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@Validated @RequestBody SysNotice notice) {
+    public AjaxResult edit(@Validated @RequestBody SysNoticeDTO request) {
+        SysNotice notice = noticeConvert.toEntity(request);
         notice.setUpdateBy(SecurityUtils.getUsername());
         return toAjax(noticeService.updateById(notice));
     }

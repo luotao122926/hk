@@ -1,6 +1,7 @@
 import {request} from './request'
+import type {SystemAuditFields} from './system-api-model'
 
-export interface PageRow {
+export interface PageRow extends SystemAuditFields {
     pageId?: string | number
     systemId?: string | number
     menuId?: string | number
@@ -20,7 +21,7 @@ export interface PageRow {
     createTime?: string
 }
 
-export interface BtnRow {
+export interface BtnRow extends SystemAuditFields {
     btnId?: string | number
     pageId?: string | number
     btnName: string
@@ -30,11 +31,25 @@ export interface BtnRow {
     createTime?: string
 }
 
-export interface ColumnRow {
+export const COLUMN_DATA_TYPE_OPTIONS = [
+    {value: 'STRING', label: '字符串'},
+    {value: 'NUMBER', label: '数字'},
+    {value: 'ENUM', label: '枚举'},
+    {value: 'BOOLEAN', label: '布尔值'},
+    {value: 'DATE', label: '日期'},
+    {value: 'DATETIME', label: '日期时间'}
+] as const
+
+export type ColumnDataType = typeof COLUMN_DATA_TYPE_OPTIONS[number]['value']
+
+export interface ColumnRow extends SystemAuditFields {
     columnId?: string | number
     pageId?: string | number
+    parentId?: string | number
     columnCode: string
     columnName: string
+    dataType: ColumnDataType
+    dataSource?: string
     orderNum?: number
     status?: string
     remark?: string

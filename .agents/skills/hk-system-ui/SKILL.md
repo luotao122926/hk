@@ -82,10 +82,25 @@ positioning for toolbar commands, because it can cover filters or detach command
 
 ## Apply List And Pagination Layout
 
-- Do not create draggable horizontal or vertical scroll areas inside list panels.
-- Keep table wrappers at `width: 100%` with visible overflow; never add `overflow-x: auto` to a new system list page.
-- Use fixed table layout and allow ordinary data cells to wrap long values within their columns.
-- Reserve a stable width for the final operation column and keep its actions on one line with `flex-wrap: nowrap`.
+- Apply the shared `v-system-table-layout` directive from `SystemLayout` to every system list table. Do not add
+  page-local column-width calculations, resize listeners, fixed pixel column widths, or horizontal-scroll elements.
+- Count only permission-visible data columns and exclude the final operation column. Divide the available data area
+  equally across at most eight visible data columns. When more than eight data columns are visible, keep every
+  additional column at the same calculated width as the first eight.
+- Calculate widths from the current table-container size rather than fixed pixels. Recalculate after viewport,
+  browser-zoom, sidebar, column-permission, or button-permission changes.
+- Size the final operation column from its currently visible permitted actions, keep its actions on one line with
+  `flex-wrap: nowrap`, and preserve its sticky right-edge presentation when permissions change.
+- Keep the table viewport's horizontal overflow hidden and let it retain vertical scrolling. Render the shared
+  synchronized horizontal scrollbar as a sibling immediately after the complete list viewport and immediately before
+  `SystemPagination`; never place the horizontal scrollbar inside or directly beneath the table rows.
+- Pin the visible external horizontal scrollbar to the bottom of the result panel, directly above pagination, even when
+  a short result leaves unused vertical space between the final row and the panel footer. Let the scrollbar absorb that
+  remaining flex space and remove pagination's auto top margin only while the scrollbar is visible. Do not leave the
+  scrollbar immediately after the final data row.
+- Show the external horizontal scrollbar only when more than eight permission-visible data columns exist. Its scroll
+  position must stay synchronized with the table viewport, while the operation column remains fixed at the right edge.
+- Use fixed table layout and allow ordinary data cells to wrap long values within their equal-width columns.
 - Keep the operation column as the final table column, add `system-table-operation-column` to its `<th>`, and use the
   shared styles to make its header and cells `position: sticky` at the right edge. It must stay visible while the table
   or content viewport scrolls horizontally. Apply this only to operation columns, not to ordinary final data columns,
@@ -112,7 +127,28 @@ positioning for toolbar commands, because it can cover filters or detach command
 - Do not implement page-local substring helpers, native `title` attributes, or one-off ellipsis styles for list data.
   Keep interactive cells containing links, buttons, inputs, selects, textareas, or button roles out of automatic text
   replacement.
-- On narrow screens, reduce cell padding and font size rather than introducing an internal table scrollbar.
+- On narrow screens, preserve the shared container-relative calculation and external scrollbar instead of introducing
+  page-local responsive widths or an internal horizontal scrollbar.
+
+## Dynamic Query Fields
+
+- Define each page's query fields explicitly with `SystemQueryFieldDefinition`; field codes must map directly to the
+  page list request DTO. Do not create a generic condition table, SQL fragment, reflection query, or `BaseController`
+  query parser.
+- Render `SystemDynamicQueryBar` and keep `查询字段设置` in `SystemMoreActions`. Its dialog may only show page-defined
+  fields that are also visible in the current page column permissions. Always exclude `createBy`, `createTime`,
+  `updateBy`, `updateTime`, and `remark`.
+- Render selected fields in the left query area without per-field remove icons. Fields may only be added or removed
+  through `查询字段设置`; removing one there clears its value, and selecting no field is valid. Keep page commands such
+  as `新增` in the right actions slot.
+- Search resets `pageNum` to `1` and submits the existing GET list endpoint with ordinary URL query parameters. Do
+  not add a POST request-body list endpoint, nest generic `conditions`, or accept client SQL/operators.
+- On wide layouts, divide the query area into exactly five equal tracks even when fewer than five fields are selected;
+  render at most five fields per row and wrap additional fields onto the next row. Reduce the equal track count at
+  shared responsive breakpoints so fields remain usable on narrower resolutions; never exceed five tracks.
+- Reuse `useSystemDynamicQuery`, `SystemDynamicQueryBar`, and `SystemQueryFieldDialog` instead of implementing field
+  selection, permission intersection, or value clearing in individual pages. Do not introduce page-local list
+  transport branches or alternative request-body list endpoints.
 
 ## Apply Column Permissions Across The Framework
 
@@ -255,6 +291,8 @@ positioning for toolbar commands, because it can cover filters or detach command
   only; keep business handlers in the page.
 - `v-system-table-truncate`: Unicode-aware 100-character truncation and fixed-size, scrollable full-value tooltip
   behavior for non-interactive table cells only.
+- `v-system-table-layout`: permission-aware, container-relative equal data-column sizing; adaptive sticky operation
+  width; and the synchronized horizontal scrollbar positioned between the list viewport and pagination.
 - `system-ui.css`: cross-page dimensions, toolbar alignment, focus treatment, truncation tooltip presentation, and
   responsive rules.
 
@@ -278,5 +316,6 @@ rg -n 'table-wrap.*overflow-x:\s*auto|row-actions.*flex-wrap:\s*wrap' apps/syste
 
 Inspect at least one dense list page, one empty list, one tree list, and one date-filtered page at desktop and mobile
 widths. Open both a toolbar and a row-level `···` menu. Confirm equal button heights, content-based widths,
-right-aligned page actions, readable date text, no header account box, no internal table scrollbar, bottom-aligned
-pagination, single-line row actions, no clipped teleported menus, and correct keyboard dismissal with Escape.
+right-aligned page actions, readable date text, no header account box, at most eight equally sized visible data columns,
+an external horizontal scrollbar between the list and pagination when more columns exist, bottom-aligned pagination,
+an adaptive fixed operation column, no clipped teleported menus, and correct keyboard dismissal with Escape.

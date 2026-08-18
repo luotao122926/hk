@@ -1,14 +1,14 @@
 <script lang="ts" setup>
-import SystemSelectField from '../components/SystemSelectField.vue'
-
 import {onMounted} from 'vue'
 import {AppShell} from '@hk/ui/shell'
-import {formatDisplayTime, showNotice} from '@hk/core'
+import {showNotice} from '@hk/core'
 import {getService, runtimeEnv} from '@hk/config/runtime'
-import SystemMoreActions from '../components/SystemMoreActions.vue'
+import SystemDynamicQueryBar from '../components/SystemDynamicQueryBar.vue'
 import SystemPagination from '../components/SystemPagination.vue'
+import SystemAuditTableColumns from '../components/SystemAuditTableColumns.vue'
 import SystemPostFormDialog from '../components/SystemPostFormDialog.vue'
 import {useSystemPosts} from '../composables/useSystemPosts'
+import type {SystemQueryFieldDefinition} from '../types/systemDynamicQuery'
 
 const service = getService('system')
 const {
@@ -30,6 +30,17 @@ const {
   closeForm,
   resetFilters
 } = useSystemPosts()
+
+const queryFields: SystemQueryFieldDefinition[] = [
+  {code: 'postCode', label: '岗位编码'},
+  {code: 'postName', label: '岗位名称'},
+  {
+    code: 'status',
+    label: '状态',
+    type: 'select',
+    options: [{value: '', label: '全部'}, {value: '0', label: '启用'}, {value: '1', label: '停用'}]
+  }
+]
 
 async function handleSearch() {
   query.pageNum = 1
@@ -65,30 +76,11 @@ onMounted(fetchPosts)
   >
     <div class="post-page">
       <section class="hk-panel">
-        <div class="post-toolbar">
-          <label class="post-field">
-            <span>岗位编码</span>
-            <input v-model="query.postCode" placeholder="请输入岗位编码" type="text" @keyup.enter="handleSearch"/>
-          </label>
-          <label class="post-field">
-            <span>岗位名称</span>
-            <input v-model="query.postName" placeholder="请输入岗位名称" type="text" @keyup.enter="handleSearch"/>
-          </label>
-          <label class="post-field">
-            <span>状态</span>
-            <SystemSelectField v-model="query.status" :options="[{value:'',label:'全部'},{value:'0',label:'启用'},{value:'1',label:'停用'}]" placeholder="请选择" />
-          </label>
-          <div class="post-actions">
-            <button :disabled="loading" class="post-btn" data-button-name="查询" @click="handleSearch">{{
-                loading ? '查询中...' : '查询'
-              }}
-            </button>
-            <button class="post-btn post-btn--create" data-button-name="新增岗位" @click="openCreateForm">新增岗位</button>
-            <SystemMoreActions>
-              <button class="post-btn post-btn--plain" data-button-name="重置" @click="handleReset">重置</button>
-            </SystemMoreActions>
-          </div>
-        </div>
+        <SystemDynamicQueryBar :fields="queryFields" :loading="loading" :query="query" @reset="handleReset" @search="handleSearch">
+          <template #actions>
+            <button class="post-btn post-btn--create" data-button-name="新增" @click="openCreateForm">新增</button>
+          </template>
+        </SystemDynamicQueryBar>
       </section>
 
       <section class="hk-panel">
@@ -110,7 +102,7 @@ onMounted(fetchPosts)
               <th>岗位名称</th>
               <th>岗位顺序</th>
               <th>状态</th>
-              <th>创建时间</th>
+              <SystemAuditTableColumns :fields="['createBy', 'createTime', 'remark']" mode="header" />
               <th class="system-table-operation-column">操作</th>
             </tr>
             </thead>
@@ -125,7 +117,7 @@ onMounted(fetchPosts)
                     {{ row.status === '0' ? '启用' : '停用' }}
                   </span>
               </td>
-              <td>{{ formatDisplayTime(row.createTime) }}</td>
+              <SystemAuditTableColumns :fields="['createBy', 'createTime', 'remark']" :row="row" mode="cells" />
               <td>
                 <div class="post-row-actions">
                   <button class="post-link" data-button-name="编辑" @click="openEditForm(row.postId || '')">编辑</button>

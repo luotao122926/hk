@@ -7,6 +7,7 @@ import com.hk.common.log.annotation.Log;
 import com.hk.common.log.enums.BusinessType;
 import com.hk.common.security.annotation.ApiWhitelist;
 import com.hk.system.api.domain.SysOperLog;
+import com.hk.system.api.domain.dto.SysOperLogDTO;
 import com.hk.system.service.ISysOperLogService;
 import com.hk.system.service.excel.SysOperLogExcelService;
 import jakarta.annotation.Resource;
@@ -33,7 +34,8 @@ public class SysOperlogController extends BaseController {
     private com.hk.system.api.convert.SysOperLogConvert operLogConvert;
 
     @GetMapping("/list")
-    public TableDataInfo list(SysOperLog operLog) {
+    public TableDataInfo list(SysOperLogDTO query) {
+        SysOperLog operLog = operLogConvert.toEntity(query);
         startPage();
         List<SysOperLog> list = operLogService.selectOperLogList(operLog);
         return getDataTable(list, operLogConvert.toVoList(list));
@@ -41,8 +43,8 @@ public class SysOperlogController extends BaseController {
 
     @Log(title = "操作日志", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
-    public void export(HttpServletResponse response, SysOperLog operLog) {
-        excelService.export(response, excelService.selectExportData(operLog));
+    public void export(HttpServletResponse response, SysOperLogDTO query) {
+        excelService.export(response, excelService.selectExportData(operLogConvert.toEntity(query)));
     }
 
     @Log(title = "操作日志", businessType = BusinessType.DELETE)
@@ -60,7 +62,7 @@ public class SysOperlogController extends BaseController {
 
     @ApiWhitelist
     @PostMapping
-    public AjaxResult add(@RequestBody SysOperLog operLog) {
-        return toAjax(operLogService.save(operLog));
+    public AjaxResult add(@RequestBody SysOperLogDTO request) {
+        return toAjax(operLogService.save(operLogConvert.toEntity(request)));
     }
 }

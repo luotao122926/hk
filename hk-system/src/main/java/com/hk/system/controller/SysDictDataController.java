@@ -8,6 +8,7 @@ import com.hk.common.log.annotation.Log;
 import com.hk.common.log.enums.BusinessType;
 import com.hk.common.security.utils.SecurityUtils;
 import com.hk.system.api.domain.SysDictData;
+import com.hk.system.api.domain.dto.SysDictDataDTO;
 import com.hk.system.service.ISysDictDataService;
 import com.hk.system.service.ISysDictTypeService;
 import com.hk.system.service.excel.SysDictDataExcelService;
@@ -39,7 +40,8 @@ public class SysDictDataController extends BaseController {
     private ISysDictTypeService dictTypeService;
 
     @GetMapping("/list")
-    public TableDataInfo list(SysDictData dictData) {
+    public TableDataInfo list(SysDictDataDTO query) {
+        SysDictData dictData = dictDataConvert.toEntity(query);
         startPage();
         List<SysDictData> list = dictDataService.selectDictDataList(dictData);
         return getDataTable(list, dictDataConvert.toVoList(list));
@@ -47,8 +49,8 @@ public class SysDictDataController extends BaseController {
 
     @Log(title = "字典数据", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
-    public void export(HttpServletResponse response, SysDictData dictData) {
-        excelService.export(response, excelService.selectExportData(dictData));
+    public void export(HttpServletResponse response, SysDictDataDTO query) {
+        excelService.export(response, excelService.selectExportData(dictDataConvert.toEntity(query)));
     }
 
     /**
@@ -76,7 +78,8 @@ public class SysDictDataController extends BaseController {
      */
     @Log(title = "字典数据", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@Validated @RequestBody SysDictData dict) {
+    public AjaxResult add(@Validated @RequestBody SysDictDataDTO request) {
+        SysDictData dict = dictDataConvert.toEntity(request);
         dict.setCreateBy(SecurityUtils.getUsername());
         return toAjax(dictDataService.save(dict));
     }
@@ -86,7 +89,8 @@ public class SysDictDataController extends BaseController {
      */
     @Log(title = "字典数据", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@Validated @RequestBody SysDictData dict) {
+    public AjaxResult edit(@Validated @RequestBody SysDictDataDTO request) {
+        SysDictData dict = dictDataConvert.toEntity(request);
         dict.setUpdateBy(SecurityUtils.getUsername());
         return toAjax(dictDataService.updateById(dict));
     }

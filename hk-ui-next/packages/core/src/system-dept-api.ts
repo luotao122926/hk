@@ -1,11 +1,12 @@
 import {request} from './request'
+import type {SystemAuditFields} from './system-api-model'
 
 export interface DeptListQuery {
     deptName?: string
     status?: string
 }
 
-export interface DeptRow {
+export interface DeptRow extends SystemAuditFields {
     deptId?: number | string
     parentId?: number | string
     ancestors?: string

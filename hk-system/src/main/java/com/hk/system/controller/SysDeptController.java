@@ -9,6 +9,7 @@ import com.hk.common.log.enums.BusinessType;
 import com.hk.common.security.utils.SecurityUtils;
 import com.hk.system.api.convert.SysDeptConvert;
 import com.hk.system.api.domain.SysDept;
+import com.hk.system.api.domain.dto.SysDeptDTO;
 import com.hk.system.service.ISysDeptService;
 import jakarta.annotation.Resource;
 import org.apache.commons.lang3.ArrayUtils;
@@ -36,7 +37,8 @@ public class SysDeptController extends BaseController {
      * 获取部门列表
      */
     @GetMapping("/list")
-    public AjaxResult list(SysDept dept) {
+    public AjaxResult list(SysDeptDTO query) {
+        SysDept dept = deptConvert.toEntity(query);
         List<SysDept> depts = deptService.selectDeptList(dept);
         return success(deptConvert.toVoList(depts));
     }
@@ -66,7 +68,8 @@ public class SysDeptController extends BaseController {
      */
     @Log(title = "部门管理", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@Validated @RequestBody SysDept dept) {
+    public AjaxResult add(@Validated @RequestBody SysDeptDTO request) {
+        SysDept dept = deptConvert.toEntity(request);
         if (!deptService.checkDeptNameUnique(dept)) {
             return error("新增部门'" + dept.getDeptName() + "'失败，部门名称已存在");
         }
@@ -79,7 +82,8 @@ public class SysDeptController extends BaseController {
      */
     @Log(title = "部门管理", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@Validated @RequestBody SysDept dept) {
+    public AjaxResult edit(@Validated @RequestBody SysDeptDTO request) {
+        SysDept dept = deptConvert.toEntity(request);
         Long deptId = dept.getDeptId();
         deptService.checkDeptDataScope(deptId);
         if (!deptService.checkDeptNameUnique(dept)) {

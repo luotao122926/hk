@@ -1,4 +1,5 @@
 import {request} from './request'
+import type {SystemAuditFields} from './system-api-model'
 
 export interface DataSourceConfigListQuery {
     pageNum?: number
@@ -7,7 +8,7 @@ export interface DataSourceConfigListQuery {
     status?: string
 }
 
-export interface DataSourceConfigRow {
+export interface DataSourceConfigRow extends SystemAuditFields {
     id?: number | string
     dataSourceKey: string
     url: string

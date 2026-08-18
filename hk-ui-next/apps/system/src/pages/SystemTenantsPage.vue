@@ -1,13 +1,14 @@
 <script lang="ts" setup>
 import {onMounted} from 'vue'
 import {AppShell} from '@hk/ui/shell'
-import {formatDisplayTime, showNotice} from '@hk/core'
+import {showNotice} from '@hk/core'
 import {getService, runtimeEnv} from '@hk/config/runtime'
-import SystemSelectField from '../components/SystemSelectField.vue'
-import SystemMoreActions from '../components/SystemMoreActions.vue'
+import SystemDynamicQueryBar from '../components/SystemDynamicQueryBar.vue'
 import SystemPagination from '../components/SystemPagination.vue'
+import SystemAuditTableColumns from '../components/SystemAuditTableColumns.vue'
 import SystemTenantFormDialog from '../components/SystemTenantFormDialog.vue'
 import {useSystemTenants} from '../composables/useSystemTenants'
+import type {SystemQueryFieldDefinition} from '../types/systemDynamicQuery'
 
 const service = getService('system')
 const {loading, saving, optionsLoading, errorMessage, formErrorMessage, rows, dataSourceOptions, total, query, hasRows, formOpen, formTitle, formModel, fetchTenants, openCreateForm, openEditForm, submitForm, removeTenant, closeForm, resetFilters} = useSystemTenants()
@@ -16,6 +17,11 @@ const statusOptions = [
   {value: '', label: '全部'},
   {value: '0', label: '启用'},
   {value: '1', label: '停用'}
+]
+const queryFields: SystemQueryFieldDefinition[] = [
+  {code: 'tenantCode', label: '租户编码'},
+  {code: 'tenantName', label: '租户名称'},
+  {code: 'status', label: '状态', type: 'select', options: statusOptions}
 ]
 
 async function handleSearch() {
@@ -46,27 +52,11 @@ onMounted(fetchTenants)
   <AppShell :accent="service.accent" :env-label="runtimeEnv.appEnv" :title="`${service.title} / 租户管理`" description="维护租户编码、名称、业务数据源键与启停状态。">
     <div class="tenant-page">
       <section class="hk-panel">
-        <div class="tenant-toolbar">
-          <label class="tenant-field">
-            <span>租户编码</span>
-            <input v-model="query.tenantCode" placeholder="请输入租户编码" type="text" @keyup.enter="handleSearch"/>
-          </label>
-          <label class="tenant-field">
-            <span>租户名称</span>
-            <input v-model="query.tenantName" placeholder="请输入租户名称" type="text" @keyup.enter="handleSearch"/>
-          </label>
-          <label class="tenant-field">
-            <span>状态</span>
-            <SystemSelectField v-model="query.status" :options="statusOptions" placeholder="请选择状态"/>
-          </label>
-          <div class="tenant-actions">
-            <button :disabled="loading" class="tenant-btn" data-button-name="查询" type="button" @click="handleSearch">{{ loading ? '查询中...' : '查询' }}</button>
-            <button class="tenant-btn tenant-btn--create" data-button-name="新增租户" type="button" @click="openCreateForm">新增租户</button>
-            <SystemMoreActions>
-              <button class="tenant-btn tenant-btn--plain" data-button-name="重置" type="button" @click="handleReset">重置</button>
-            </SystemMoreActions>
-          </div>
-        </div>
+        <SystemDynamicQueryBar :fields="queryFields" :loading="loading" :query="query" @reset="handleReset" @search="handleSearch">
+          <template #actions>
+            <button class="tenant-btn tenant-btn--create" data-button-name="新增" type="button" @click="openCreateForm">新增</button>
+          </template>
+        </SystemDynamicQueryBar>
       </section>
 
       <section class="hk-panel">
@@ -87,7 +77,7 @@ onMounted(fetchTenants)
               <th>数据源键</th>
               <th>显示顺序</th>
               <th>状态</th>
-              <th>创建时间</th>
+              <SystemAuditTableColumns mode="header" />
               <th class="system-table-operation-column">操作</th>
             </tr>
             </thead>
@@ -103,7 +93,7 @@ onMounted(fetchTenants)
                   {{ row.status === '0' ? '启用' : '停用' }}
                 </span>
               </td>
-              <td>{{ formatDisplayTime(row.createTime) }}</td>
+              <SystemAuditTableColumns :row="row" mode="cells" />
               <td>
                 <div class="tenant-row-actions">
                   <button class="tenant-link" data-button-name="编辑" type="button" @click="openEditForm(row.tenantId || '')">编辑</button>

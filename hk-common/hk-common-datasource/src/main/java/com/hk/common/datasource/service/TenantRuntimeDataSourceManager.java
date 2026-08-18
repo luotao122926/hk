@@ -13,22 +13,17 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.SmartInitializingSingleton;
 
 import javax.sql.DataSource;
-import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.sql.Statement;
-import java.util.Properties;
+import java.sql.*;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Properties;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * 业务服务运行时动态数据源管理器。
  *
  * @author hk
- * @date 2026-08-14 13:00:58
+ * @date 2026-08-17 10:04:00
  */
 @Slf4j
 public class TenantRuntimeDataSourceManager implements SmartInitializingSingleton {
@@ -37,6 +32,16 @@ public class TenantRuntimeDataSourceManager implements SmartInitializingSingleto
      * 数据库连接和获取连接的最大等待毫秒数。
      */
     private static final int CONNECTION_TIMEOUT_MILLIS = 3000;
+
+    /**
+     * 连接池获取连接的默认最小等待毫秒数。
+     */
+    private static final int POOL_ACQUIRE_TIMEOUT_MILLIS = 5000;
+
+    /**
+     * 连接池获取连接的最大等待毫秒数。
+     */
+    private static final int MAX_POOL_ACQUIRE_TIMEOUT_MILLIS = 10000;
 
     /**
      * 数据库校验语句的最大执行秒数。
@@ -87,7 +92,7 @@ public class TenantRuntimeDataSourceManager implements SmartInitializingSingleto
      * 创建租户运行时数据源管理器。
      *
      * @param dataSourceCreator 数据源创建器
-     * @param dataSource Spring 主数据源
+     * @param dataSource        Spring 主数据源
      */
     public TenantRuntimeDataSourceManager(DefaultDataSourceCreator dataSourceCreator, DataSource dataSource) {
         this.dataSourceCreator = dataSourceCreator;
@@ -159,8 +164,7 @@ public class TenantRuntimeDataSourceManager implements SmartInitializingSingleto
                 Properties connectionProperties = new Properties();
                 connectionProperties.setProperty("user", config.getUsername());
                 connectionProperties.setProperty("password", Objects.toString(config.getPassword(), ""));
-                try (Connection connection = DriverManager.getConnection(
-                        disableDriverReconnect(config.getUrl()), connectionProperties);
+                try (Connection connection = DriverManager.getConnection(config.getUrl(), connectionProperties);
                      Statement statement = connection.createStatement()) {
                     statement.setQueryTimeout(VALIDATION_QUERY_TIMEOUT_SECONDS);
                     statement.execute(DEFAULT_VALIDATION_QUERY);
@@ -192,7 +196,7 @@ public class TenantRuntimeDataSourceManager implements SmartInitializingSingleto
                 && !configFingerprints.containsKey(config.getDataSourceKey())) {
             throw new ServiceException("租户数据源键与静态数据源冲突：" + config.getDataSourceKey());
         }
-        routingDataSource.addDataSource(config.getDataSourceKey(), createRuntimeDataSource(config));
+        routingDataSource.addDataSource(config.getDataSourceKey(), createDataSource(config));
         configFingerprints.put(config.getDataSourceKey(), fingerprint);
         dataSourceConfigs.put(config.getDataSourceKey(), config);
         log.info("业务数据源加载成功，数据源键：{}", config.getDataSourceKey());
@@ -245,7 +249,7 @@ public class TenantRuntimeDataSourceManager implements SmartInitializingSingleto
     /**
      * 读取允许为空的整数列。
      *
-     * @param resultSet 查询结果
+     * @param resultSet  查询结果
      * @param columnName 列名
      * @return 整数值，数据库值为空时返回空
      * @throws SQLException 读取结果失败时抛出
@@ -268,16 +272,6 @@ public class TenantRuntimeDataSourceManager implements SmartInitializingSingleto
     }
 
     /**
-     * 创建租户业务数据源。
-     *
-     * @param config 数据源运行配置
-     * @return 创建完成的数据源
-     */
-    private DataSource createRuntimeDataSource(TenantDataSourceConfig config) {
-        return createDataSource(config);
-    }
-
-    /**
      * 创建租户业务数据源连接池。
      *
      * @param config 数据源运行配置
@@ -288,17 +282,19 @@ public class TenantRuntimeDataSourceManager implements SmartInitializingSingleto
         property.setPoolName(config.getDataSourceKey());
         property.setType(DruidDataSource.class);
         property.setDriverClassName(config.getDriverClassName());
-        property.setUrl(disableDriverReconnect(config.getUrl()));
+        property.setUrl(config.getUrl());
         property.setUsername(config.getUsername());
         property.setPassword(config.getPassword());
         property.setP6spy(false);
         property.setSeata(false);
+        property.setLazy(false);
         DruidConfig druid = property.getDruid();
-        druid.setInitialSize(0);
+        druid.setInitialSize(1);
         druid.setMinIdle(defaultValue(config.getMinIdle(), 1));
         druid.setMaxActive(defaultValue(config.getMaxActive(), 20));
-        druid.setMaxWait(Math.min(defaultValue(config.getMaxWait(), CONNECTION_TIMEOUT_MILLIS),
-                CONNECTION_TIMEOUT_MILLIS));
+        druid.setMaxWait(Math.max(POOL_ACQUIRE_TIMEOUT_MILLIS,
+                Math.min(defaultValue(config.getMaxWait(), POOL_ACQUIRE_TIMEOUT_MILLIS),
+                        MAX_POOL_ACQUIRE_TIMEOUT_MILLIS)));
         druid.setValidationQuery(DEFAULT_VALIDATION_QUERY);
         druid.setValidationQueryTimeout(VALIDATION_QUERY_TIMEOUT_SECONDS);
         druid.setTestWhileIdle(true);
@@ -308,24 +304,8 @@ public class TenantRuntimeDataSourceManager implements SmartInitializingSingleto
         druid.setSocketTimeout(CONNECTION_TIMEOUT_MILLIS);
         druid.setFailFast(true);
         druid.setBreakAfterAcquireFailure(true);
-        druid.setConnectionErrorRetryAttempts(MAX_CONNECTION_ATTEMPTS - 1);
+        druid.setConnectionErrorRetryAttempts(0);
         return dataSourceCreator.createDataSource(property);
-    }
-
-    /**
-     * 关闭 JDBC 地址中已经启用的驱动自动重连参数，避免驱动重试与管理器重试叠加。
-     *
-     * @param url JDBC 连接地址
-     * @return 关闭驱动自动重连后的 JDBC 连接地址
-     */
-    private String disableDriverReconnect(String url) {
-        if (StringUtils.isBlank(url)) {
-            return url;
-        }
-        if (url.matches("(?i).*([?&])autoReconnect=[^&]*.*")) {
-            return url.replaceAll("(?i)([?&])autoReconnect=[^&]*", "$1autoReconnect=false");
-        }
-        return url;
     }
 
     /**
@@ -343,7 +323,7 @@ public class TenantRuntimeDataSourceManager implements SmartInitializingSingleto
     /**
      * 获取整数配置或默认值。
      *
-     * @param value 原始值
+     * @param value        原始值
      * @param defaultValue 默认值
      * @return 最终值
      */

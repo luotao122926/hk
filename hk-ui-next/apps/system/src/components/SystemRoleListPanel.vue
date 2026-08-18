@@ -2,8 +2,7 @@
 import SystemSelectField from './SystemSelectField.vue'
 
 import {RouterLink} from 'vue-router'
-import type {RoleRow} from '@hk/core'
-import SystemIcon from './SystemIcon.vue'
+import {formatDisplayTime, type RoleRow} from '@hk/core'
 import SystemMoreActions from './SystemMoreActions.vue'
 import SystemPagination from './SystemPagination.vue'
 import type {RoleMemberSummary} from '../composables/useSystemRoles'
@@ -44,9 +43,8 @@ function isSelected(roleId?: string | number) {
   return roleId !== undefined && String(roleId) === String(props.selectedRoleId)
 }
 
-function userInitial(name?: string) {
-  const value = name?.trim() || '?'
-  return Array.from(value)[0]
+function dataScopeLabel(value?: string) {
+  return ({'1': '全部数据', '2': '自定义数据', '3': '本部门数据', '4': '本部门及以下', '5': '仅本人数据'} as Record<string, string>)[value || ''] || '-'
 }
 </script>
 
@@ -76,7 +74,7 @@ function userInitial(name?: string) {
         <button :disabled="loading" class="role-command role-command--primary" data-button-name="查询" type="button" @click="emit('search')">
           {{ loading ? '查询中...' : '查询' }}
         </button>
-        <button class="role-command role-command--create" data-button-name="新增角色" type="button" @click="emit('create')">新增角色</button>
+        <button class="role-command role-command--create" data-button-name="新增" type="button" @click="emit('create')">新增</button>
         <SystemMoreActions>
           <button class="role-command" data-button-name="重置" type="button" @click="emit('reset')">重置</button>
         </SystemMoreActions>
@@ -85,71 +83,91 @@ function userInitial(name?: string) {
 
     <p v-if="errorMessage" class="role-list-error">{{ errorMessage }}</p>
 
-    <div v-if="rows.length" class="role-list-results">
-      <article
-          v-for="row in rows"
-          :key="row.roleId"
-          :class="{'is-selected': isSelected(row.roleId)}"
-          class="role-list-item"
-      >
-        <div class="role-list-item__top">
-          <button
-              :aria-pressed="isSelected(row.roleId)"
-              class="role-list-item__select"
-              data-button-access-ignore="true"
-              type="button"
-              @click="emit('select', row.roleId || '')"
-          >
-            <SystemIcon class="role-list-item__icon" value="role" />
-            <span class="role-list-item__identity">
-              <strong>{{ row.roleName }}</strong>
-              <small>{{ row.roleKey }} · 顺序 {{ row.roleSort ?? 0 }}</small>
-            </span>
-          </button>
-
-          <span :class="row.status === '0' ? 'is-active' : 'is-inactive'" class="role-list-status">
-            {{ row.status === '0' ? '启用' : '停用' }}
-          </span>
-
-          <div class="role-list-row-actions">
-            <button data-button-name="编辑" type="button" @click="emit('edit', row.roleId || '')">编辑</button>
-            <button class="is-danger" data-button-name="删除" type="button" @click="emit('remove', row)">删除</button>
-            <SystemMoreActions>
-              <button data-button-name="启用|停用" type="button" @click="emit('toggleStatus', row)">
-                {{ row.status === '0' ? '停用' : '启用' }}
-              </button>
-              <button data-button-name="数据权限" type="button" @click="emit('dataScope', row.roleId || '')">数据权限</button>
-              <button data-button-name="租户权限" type="button" @click="emit('tenantScope', row.roleId || '')">租户权限</button>
-              <RouterLink :to="`/roles/${row.roleId}/users`" data-button-name="分配用户">分配用户</RouterLink>
-            </SystemMoreActions>
-          </div>
-        </div>
-
-        <div class="role-list-members">
-          <span class="role-list-members__label">角色用户</span>
-          <span v-if="memberSummary(row.roleId)?.loading" class="role-list-members__muted">加载中...</span>
-          <span v-else-if="memberSummary(row.roleId)?.error" class="role-list-members__error">
-            成员加载失败
-          </span>
-          <template v-else-if="memberSummary(row.roleId)?.rows.length">
-            <span
-                v-for="user in memberSummary(row.roleId)?.rows"
-                :key="user.userId"
-                class="role-member"
+    <div v-if="rows.length" class="role-list-table-wrap">
+      <table class="role-list-table">
+        <thead>
+        <tr>
+          <th data-column-code="roleName">角色名称</th>
+          <th data-column-code="roleKey">权限字符</th>
+          <th data-column-code="roleSort">显示顺序</th>
+          <th data-column-code="status">状态</th>
+          <th data-column-code="roleId">角色编号</th>
+          <th data-column-code="dataScope">数据范围</th>
+          <th data-column-code="menuCheckStrictly">菜单级联</th>
+          <th data-column-code="deptCheckStrictly">部门级联</th>
+          <th data-column-code="createBy">创建人</th>
+          <th data-column-code="createTime">创建时间</th>
+          <th data-column-code="updateBy">更新人</th>
+          <th data-column-code="updateTime">更新时间</th>
+          <th data-column-code="remark">备注</th>
+          <th data-column-code="users">角色用户</th>
+          <th class="system-table-operation-column">操作</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr v-for="row in rows" :key="row.roleId" :class="{'is-selected': isSelected(row.roleId)}">
+          <td>
+            <button
+                :aria-pressed="isSelected(row.roleId)"
+                class="role-list-name"
+                data-button-access-ignore="true"
+                type="button"
+                @click="emit('select', row.roleId || '')"
             >
-              <span class="role-member__avatar">{{ userInitial(user.nickName || user.userName) }}</span>
-              <span>{{ user.nickName || user.userName }}</span>
+              {{ row.roleName || '-' }}
+            </button>
+          </td>
+          <td>{{ row.roleKey || '-' }}</td>
+          <td>{{ row.roleSort ?? '-' }}</td>
+          <td>
+            <span :class="row.status === '0' ? 'is-active' : 'is-inactive'" class="role-list-status">
+              {{ row.status === '0' ? '启用' : '停用' }}
             </span>
-            <span
-                v-if="(memberSummary(row.roleId)?.total || 0) > (memberSummary(row.roleId)?.rows.length || 0)"
-                class="role-list-members__muted"
-            >
-              +{{ (memberSummary(row.roleId)?.total || 0) - (memberSummary(row.roleId)?.rows.length || 0) }} 人
-            </span>
-          </template>
-          <span v-else class="role-list-members__muted">暂无分配用户</span>
-        </div>
-      </article>
+          </td>
+          <td>{{ row.roleId ?? '-' }}</td>
+          <td>{{ dataScopeLabel(row.dataScope) }}</td>
+          <td>{{ row.menuCheckStrictly ? '是' : '否' }}</td>
+          <td>{{ row.deptCheckStrictly ? '是' : '否' }}</td>
+          <td>{{ row.createBy || '-' }}</td>
+          <td>{{ formatDisplayTime(row.createTime) }}</td>
+          <td>{{ row.updateBy || '-' }}</td>
+          <td>{{ formatDisplayTime(row.updateTime) }}</td>
+          <td>{{ row.remark || '-' }}</td>
+          <td>
+            <div class="role-list-members-cell">
+              <span v-if="memberSummary(row.roleId)?.loading" class="role-list-members__muted">加载中...</span>
+              <span v-else-if="memberSummary(row.roleId)?.error" class="role-list-members__error">成员加载失败</span>
+              <template v-else-if="memberSummary(row.roleId)?.rows.length">
+                <span v-for="user in memberSummary(row.roleId)?.rows" :key="user.userId" class="role-member-name">
+                  {{ user.nickName || user.userName }}
+                </span>
+                <span
+                    v-if="(memberSummary(row.roleId)?.total || 0) > (memberSummary(row.roleId)?.rows.length || 0)"
+                    class="role-list-members__muted"
+                >
+                  等 {{ memberSummary(row.roleId)?.total }} 人
+                </span>
+              </template>
+              <span v-else class="role-list-members__muted">暂无用户</span>
+            </div>
+          </td>
+          <td>
+            <div class="role-list-row-actions">
+              <button data-button-name="编辑" type="button" @click="emit('edit', row.roleId || '')">编辑</button>
+              <button class="is-danger" data-button-name="删除" type="button" @click="emit('remove', row)">删除</button>
+              <SystemMoreActions>
+                <button data-button-name="启用|停用" type="button" @click="emit('toggleStatus', row)">
+                  {{ row.status === '0' ? '停用' : '启用' }}
+                </button>
+                <button data-button-name="数据权限" type="button" @click="emit('dataScope', row.roleId || '')">数据权限</button>
+                <button data-button-name="租户权限" type="button" @click="emit('tenantScope', row.roleId || '')">分配租户</button>
+                <RouterLink :to="`/roles/${row.roleId}/users`" data-button-name="分配用户">分配用户</RouterLink>
+              </SystemMoreActions>
+            </div>
+          </td>
+        </tr>
+        </tbody>
+      </table>
     </div>
 
     <div v-else-if="!loading" class="role-list-empty">暂无角色数据</div>
@@ -276,80 +294,66 @@ function userInitial(name?: string) {
   font-size: 13px;
 }
 
-.role-list-results {
+.role-list-table-wrap {
   flex: 1;
   min-height: 0;
-  overflow-y: auto;
+  overflow: auto;
   overscroll-behavior: contain;
   scrollbar-gutter: stable;
   scrollbar-width: thin;
 }
 
-.role-list-item {
-  padding: 14px 18px;
-  border-bottom: 1px solid rgba(148, 163, 184, 0.22);
-  background: #fff;
-  transition: background 0.18s ease, box-shadow 0.18s ease;
+.role-list-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
 }
 
-.role-list-item:hover {
+.role-list-table th,
+.role-list-table td {
+  padding: 13px 14px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+  color: #334155;
+  font-size: 13px;
+  text-align: left;
+  vertical-align: middle;
+}
+
+.role-list-table th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #f8fafc;
+  color: #475569;
+  font-weight: 700;
+}
+
+.role-list-table tbody tr {
+  background: #fff;
+  transition: background-color 0.16s ease;
+}
+
+.role-list-table tbody tr:hover {
   background: #f8fafc;
 }
 
-.role-list-item.is-selected {
+.role-list-table tbody tr.is-selected {
   background: #eff6ff;
-  box-shadow: inset 0 0 0 1px rgba(37, 99, 235, 0.45);
 }
 
-.role-list-item__top {
-  display: grid;
-  grid-template-columns: minmax(170px, 1fr) auto auto;
-  align-items: center;
-  gap: 12px;
-}
-
-.role-list-item__select {
+.role-list-name {
   min-width: 0 !important;
-  min-height: 44px !important;
   height: auto !important;
+  min-height: 0 !important;
   padding: 0 !important;
-  display: flex;
-  align-items: center;
-  gap: 10px;
   border: 0;
-  border-radius: 0 !important;
   background: transparent;
-  color: #0f172a;
+  color: #2563eb;
+  font: inherit;
+  font-weight: 700;
   text-align: left;
   cursor: pointer;
-}
-
-.role-list-item__icon {
-  flex: 0 0 auto;
-  color: #2563eb;
-  font-size: 18px;
-}
-
-.role-list-item__identity {
-  min-width: 0;
-  display: grid;
-  gap: 4px;
-}
-
-.role-list-item__identity strong,
-.role-list-item__identity small {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.role-list-item__identity strong {
-  font-size: 14px;
-}
-
-.role-list-item__identity small {
-  color: #64748b;
-  font-size: 12px;
 }
 
 .role-list-status {
@@ -393,39 +397,22 @@ function userInitial(name?: string) {
   color: #dc2626;
 }
 
-.role-list-members {
-  min-height: 30px;
-  margin-top: 10px;
-  padding-left: 48px;
+.role-list-members-cell {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 5px;
   flex-wrap: wrap;
 }
 
-.role-list-members__label {
-  color: #475569;
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.role-member {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
+.role-member-name {
   color: #334155;
   font-size: 12px;
 }
 
-.role-member__avatar {
-  width: 26px;
-  height: 26px;
-  display: inline-grid;
-  place-items: center;
-  border-radius: 50%;
-  background: #dbeafe;
-  color: #1d4ed8;
-  font-weight: 700;
+.role-member-name + .role-member-name::before {
+  margin-right: 5px;
+  color: #94a3b8;
+  content: '、';
 }
 
 .role-list-members__muted,
@@ -456,22 +443,13 @@ function userInitial(name?: string) {
 }
 
 @media (max-width: 760px) {
-  .role-list-item__top {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-
   .role-list-row-actions {
-    grid-column: 1 / -1;
-    justify-content: flex-end;
-  }
-
-  .role-list-members {
-    padding-left: 0;
+    gap: 5px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .role-list-item {
+  .role-list-table tbody tr {
     transition: none;
   }
 }

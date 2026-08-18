@@ -1,4 +1,5 @@
 import {request} from './request'
+import type {SystemAuditFields} from './system-api-model'
 
 export interface MenuListQuery {
     systemId?: string | number
@@ -6,7 +7,7 @@ export interface MenuListQuery {
     status?: string
 }
 
-export interface MenuRow {
+export interface MenuRow extends SystemAuditFields {
     menuId?: number | string
     parentId?: number | string
     menuName: string

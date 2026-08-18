@@ -1,5 +1,6 @@
 import {request} from './request'
 import type {TreeNode} from './system-role-api'
+import type {SystemAuditFields} from './system-api-model'
 
 export interface SystemModuleListQuery {
     pageNum?: number
@@ -12,7 +13,7 @@ export interface SystemModuleListQuery {
 
 export type SystemType = '0' | '1'
 
-export interface SystemModuleRow {
+export interface SystemModuleRow extends SystemAuditFields {
     systemId?: number | string
     systemCode: string
     systemName: string

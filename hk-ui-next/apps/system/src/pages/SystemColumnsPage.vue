@@ -1,17 +1,34 @@
 <script lang="ts" setup>
 import SystemSelectField from '../components/SystemSelectField.vue'
 
-import {onMounted, reactive} from 'vue'
+import {computed, onMounted, reactive} from 'vue'
 import {AppShell} from '@hk/ui/shell'
 import {getService, runtimeEnv} from '@hk/config/runtime'
-import {formatDisplayTime, showNotice} from '@hk/core'
+import {COLUMN_DATA_TYPE_OPTIONS, showNotice} from '@hk/core'
 import SystemColumnFormDialog from '../components/SystemColumnFormDialog.vue'
 import SystemMoreActions from '../components/SystemMoreActions.vue'
 import SystemPagination from '../components/SystemPagination.vue'
+import SystemAuditTableColumns from '../components/SystemAuditTableColumns.vue'
 import {useSystemColumns} from '../composables/useSystemColumns'
 
 const service = getService('system')
 const state = reactive(useSystemColumns())
+const columnDataTypeLabels = new Map(COLUMN_DATA_TYPE_OPTIONS.map((option) => [option.value, option.label]))
+const parentColumnOptions = computed(() => [
+  {value: 0, label: '顶层节点'},
+  ...state.columnOptions
+      .filter((column) => !state.query.pageId || String(column.pageId) === String(state.query.pageId))
+      .map((column) => ({value: column.columnId, label: `${column.columnName}（${column.columnCode}）`}))
+])
+
+function formatColumnDataType(dataType: string) {
+  return columnDataTypeLabels.get(dataType as typeof COLUMN_DATA_TYPE_OPTIONS[number]['value']) || dataType || '-'
+}
+
+function formatParentColumn(parentId: string | number | undefined) {
+  if (!parentId || String(parentId) === '0') return '顶层节点'
+  return state.columnOptions.find((column) => String(column.columnId) === String(parentId))?.columnName || parentId
+}
 
 async function search() {
   state.query.pageNum = 1
@@ -55,8 +72,22 @@ onMounted(async () => {
             <input v-model="state.query.columnCode" placeholder="请输入列编码" type="text" @keyup.enter="search"/>
           </label>
           <label class="catalog-field">
+            <span>父节点</span>
+            <SystemSelectField v-model="state.query.parentId" :options="parentColumnOptions" placeholder="请选择"/>
+          </label>
+          <label class="catalog-field">
             <span>列名称</span>
             <input v-model="state.query.columnName" placeholder="请输入列名称" type="text" @keyup.enter="search"/>
+          </label>
+          <label class="catalog-field">
+            <span>数据类型</span>
+            <SystemSelectField v-model="state.query.dataType" :options="COLUMN_DATA_TYPE_OPTIONS"
+                               placeholder="请选择数据类型"/>
+          </label>
+          <label class="catalog-field">
+            <span>数据来源</span>
+            <input v-model="state.query.dataSource" placeholder="请输入枚举对象标识" type="text"
+                   @keyup.enter="search"/>
           </label>
           <label class="catalog-field">
             <span>状态</span>
@@ -66,7 +97,7 @@ onMounted(async () => {
             <button :disabled="state.loading" class="catalog-btn" data-button-name="查询" @click="search">
               {{ state.loading ? '查询中...' : '查询' }}
             </button>
-            <button class="catalog-btn catalog-btn--create" data-button-name="新增列" @click="state.openCreateForm">新增列</button>
+            <button class="catalog-btn catalog-btn--create" data-button-name="新增" @click="state.openCreateForm">新增</button>
             <SystemMoreActions>
               <button class="catalog-btn catalog-btn--plain" data-button-name="重置" @click="reset">重置</button>
             </SystemMoreActions>
@@ -88,18 +119,26 @@ onMounted(async () => {
             <thead>
             <tr>
               <th>列编码</th>
+              <th>列编号</th>
               <th>列名称</th>
+              <th>父节点</th>
+              <th>数据类型</th>
+              <th>数据来源</th>
               <th>绑定页面</th>
               <th>排序</th>
               <th>状态</th>
-              <th>创建时间</th>
+              <SystemAuditTableColumns mode="header" />
               <th class="system-table-operation-column">操作</th>
             </tr>
             </thead>
             <tbody>
             <tr v-for="row in state.rows" :key="row.columnId">
               <td>{{ row.columnCode }}</td>
+              <td>{{ row.columnId ?? '-' }}</td>
               <td>{{ row.columnName }}</td>
+              <td>{{ formatParentColumn(row.parentId) }}</td>
+              <td>{{ formatColumnDataType(row.dataType) }}</td>
+              <td>{{ row.dataSource || '-' }}</td>
               <td>{{
                   state.pageOptions.find((page) => String(page.pageId) === String(row.pageId))?.pageName || row.pageId || '-'
                 }}
@@ -110,7 +149,7 @@ onMounted(async () => {
                   {{ row.status === '0' ? '启用' : '停用' }}
                 </span>
               </td>
-              <td>{{ formatDisplayTime(row.createTime) }}</td>
+              <SystemAuditTableColumns :row="row" mode="cells" />
               <td>
                 <div class="catalog-row-actions">
                   <button class="catalog-link" data-button-name="编辑" @click="state.openEditForm(row.columnId || '')">编辑</button>
@@ -132,6 +171,7 @@ onMounted(async () => {
         :model-value="state.formModel"
         :open="state.formOpen"
         :pages="state.pageOptions"
+        :columns="state.columnOptions"
         :title="state.formTitle"
         @close="state.closeForm"
         @submit="state.submitForm"

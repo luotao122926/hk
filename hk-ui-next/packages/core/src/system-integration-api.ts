@@ -1,4 +1,5 @@
 import {request} from './request'
+import type {SystemAuditFields} from './system-api-model'
 
 export type IntegrationDirection = 'INBOUND' | 'OUTBOUND'
 export type IntegrationOperationType = 'PULL' | 'PUSH'
@@ -13,7 +14,7 @@ export interface IntegrationApiListQuery {
     operationType?: IntegrationOperationType | ''
 }
 
-export interface IntegrationApiRow {
+export interface IntegrationApiRow extends SystemAuditFields {
     id?: number | string
     channelCode: string
     channelName?: string

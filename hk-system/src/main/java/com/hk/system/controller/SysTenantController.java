@@ -7,6 +7,8 @@ import com.hk.common.log.annotation.Log;
 import com.hk.common.log.enums.BusinessType;
 import com.hk.common.security.utils.SecurityUtils;
 import com.hk.system.domain.SysTenant;
+import com.hk.system.domain.dto.SysTenantDTO;
+import com.hk.system.convert.SysTenantConvert;
 import com.hk.system.service.ISysTenantService;
 import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
@@ -38,13 +40,20 @@ public class SysTenantController extends BaseController {
     private ISysTenantService tenantService;
 
     /**
+     * 租户数据对象转换器。
+     */
+    @Resource
+    private SysTenantConvert tenantConvert;
+
+    /**
      * 查询租户列表。
      *
-     * @param tenant 查询条件
+     * @param query 查询条件
      * @return 分页租户列表
      */
     @GetMapping("/list")
-    public TableDataInfo list(SysTenant tenant) {
+    public TableDataInfo list(SysTenantDTO query) {
+        SysTenant tenant = tenantConvert.toEntity(query);
         startPage();
         List<SysTenant> list = tenantService.selectTenantList(tenant);
         return getDataTable(list);
@@ -74,12 +83,13 @@ public class SysTenantController extends BaseController {
     /**
      * 新增租户。
      *
-     * @param tenant 租户信息
+     * @param request 租户信息
      * @return 操作结果
      */
     @Log(title = "租户管理", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@Validated @RequestBody SysTenant tenant) {
+    public AjaxResult add(@Validated @RequestBody SysTenantDTO request) {
+        SysTenant tenant = tenantConvert.toEntity(request);
         if (!tenantService.checkTenantCodeUnique(tenant)) {
             return error("新增租户失败，租户编码已存在");
         }
@@ -93,12 +103,13 @@ public class SysTenantController extends BaseController {
     /**
      * 修改租户。
      *
-     * @param tenant 租户信息
+     * @param request 租户信息
      * @return 操作结果
      */
     @Log(title = "租户管理", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@Validated @RequestBody SysTenant tenant) {
+    public AjaxResult edit(@Validated @RequestBody SysTenantDTO request) {
+        SysTenant tenant = tenantConvert.toEntity(request);
         if (!tenantService.checkTenantCodeUnique(tenant)) {
             return error("修改租户失败，租户编码已存在");
         }

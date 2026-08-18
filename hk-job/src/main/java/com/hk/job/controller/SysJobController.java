@@ -11,6 +11,7 @@ import com.hk.common.log.enums.BusinessType;
 import com.hk.common.security.utils.SecurityUtils;
 import com.hk.job.convert.SysJobConvert;
 import com.hk.job.domain.SysJob;
+import com.hk.job.domain.dto.SysJobDTO;
 import com.hk.job.service.ISysJobService;
 import com.hk.job.service.excel.SysJobExcelService;
 import com.hk.job.util.CronUtils;
@@ -41,7 +42,8 @@ public class SysJobController extends BaseController {
     private SysJobConvert jobConvert;
 
     @GetMapping("/list")
-    public TableDataInfo list(SysJob sysJob) {
+    public TableDataInfo list(SysJobDTO query) {
+        SysJob sysJob = jobConvert.toEntity(query);
         startPage();
         List<SysJob> list = jobService.selectJobList(sysJob);
         return getDataTable(list, jobConvert.toVoList(list));
@@ -49,8 +51,8 @@ public class SysJobController extends BaseController {
 
     @Log(title = "定时任务", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
-    public void export(HttpServletResponse response, SysJob sysJob) {
-        excelService.export(response, excelService.selectExportData(sysJob));
+    public void export(HttpServletResponse response, SysJobDTO query) {
+        excelService.export(response, excelService.selectExportData(jobConvert.toEntity(query)));
     }
 
     @GetMapping(value = "/{jobId}")
@@ -60,7 +62,8 @@ public class SysJobController extends BaseController {
 
     @Log(title = "定时任务", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@RequestBody SysJob job) throws SchedulerException, TaskException {
+    public AjaxResult add(@RequestBody SysJobDTO request) throws SchedulerException, TaskException {
+        SysJob job = jobConvert.toEntity(request);
         if (!CronUtils.isValid(job.getCronExpression())) {
             return error("新增任务'" + job.getJobName() + "'失败，Cron 表达式不正确");
         } else if (StringUtils.containsIgnoreCase(job.getInvokeTarget(), Constants.LOOKUP_RMI)) {
@@ -80,7 +83,8 @@ public class SysJobController extends BaseController {
 
     @Log(title = "定时任务", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@RequestBody SysJob job) throws SchedulerException, TaskException {
+    public AjaxResult edit(@RequestBody SysJobDTO request) throws SchedulerException, TaskException {
+        SysJob job = jobConvert.toEntity(request);
         if (!CronUtils.isValid(job.getCronExpression())) {
             return error("修改任务'" + job.getJobName() + "'失败，Cron 表达式不正确");
         } else if (StringUtils.containsIgnoreCase(job.getInvokeTarget(), Constants.LOOKUP_RMI)) {
@@ -100,7 +104,8 @@ public class SysJobController extends BaseController {
 
     @Log(title = "定时任务", businessType = BusinessType.UPDATE)
     @PutMapping("/changeStatus")
-    public AjaxResult changeStatus(@RequestBody SysJob job) throws SchedulerException {
+    public AjaxResult changeStatus(@RequestBody SysJobDTO request) throws SchedulerException {
+        SysJob job = jobConvert.toEntity(request);
         SysJob newJob = jobService.getById(job.getJobId());
         newJob.setStatus(job.getStatus());
         return toAjax(jobService.changeStatus(newJob));
@@ -108,7 +113,8 @@ public class SysJobController extends BaseController {
 
     @Log(title = "定时任务", businessType = BusinessType.UPDATE)
     @PutMapping("/run")
-    public AjaxResult run(@RequestBody SysJob job) throws SchedulerException {
+    public AjaxResult run(@RequestBody SysJobDTO request) throws SchedulerException {
+        SysJob job = jobConvert.toEntity(request);
         boolean result = jobService.run(job);
         return result ? success() : error("任务不存在或已过期");
     }

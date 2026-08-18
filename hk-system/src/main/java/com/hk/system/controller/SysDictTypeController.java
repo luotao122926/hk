@@ -7,6 +7,7 @@ import com.hk.common.log.annotation.Log;
 import com.hk.common.log.enums.BusinessType;
 import com.hk.common.security.utils.SecurityUtils;
 import com.hk.system.api.domain.SysDictType;
+import com.hk.system.api.domain.dto.SysDictTypeDTO;
 import com.hk.system.service.ISysDictTypeService;
 import com.hk.system.service.excel.SysDictTypeExcelService;
 import jakarta.annotation.Resource;
@@ -34,7 +35,8 @@ public class SysDictTypeController extends BaseController {
     private com.hk.system.api.convert.SysDictTypeConvert dictTypeConvert;
 
     @GetMapping("/list")
-    public TableDataInfo list(SysDictType dictType) {
+    public TableDataInfo list(SysDictTypeDTO query) {
+        SysDictType dictType = dictTypeConvert.toEntity(query);
         startPage();
         List<SysDictType> list = dictTypeService.selectDictTypeList(dictType);
         return getDataTable(list, dictTypeConvert.toVoList(list));
@@ -42,8 +44,8 @@ public class SysDictTypeController extends BaseController {
 
     @Log(title = "字典类型", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
-    public void export(HttpServletResponse response, SysDictType dictType) {
-        excelService.export(response, excelService.selectExportData(dictType));
+    public void export(HttpServletResponse response, SysDictTypeDTO query) {
+        excelService.export(response, excelService.selectExportData(dictTypeConvert.toEntity(query)));
     }
 
     /**
@@ -59,7 +61,8 @@ public class SysDictTypeController extends BaseController {
      */
     @Log(title = "字典类型", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@Validated @RequestBody SysDictType dict) {
+    public AjaxResult add(@Validated @RequestBody SysDictTypeDTO request) {
+        SysDictType dict = dictTypeConvert.toEntity(request);
         if (!dictTypeService.checkDictTypeUnique(dict)) {
             return error("新增字典'" + dict.getDictName() + "'失败，字典类型已存在");
         }
@@ -72,7 +75,8 @@ public class SysDictTypeController extends BaseController {
      */
     @Log(title = "字典类型", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@Validated @RequestBody SysDictType dict) {
+    public AjaxResult edit(@Validated @RequestBody SysDictTypeDTO request) {
+        SysDictType dict = dictTypeConvert.toEntity(request);
         if (!dictTypeService.checkDictTypeUnique(dict)) {
             return error("修改字典'" + dict.getDictName() + "'失败，字典类型已存在");
         }

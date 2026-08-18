@@ -1,14 +1,15 @@
 <script lang="ts" setup>
-import SystemSelectField from '../components/SystemSelectField.vue'
-
-import {onMounted} from 'vue'
+import {computed, onMounted} from 'vue'
 import {AppShell} from '@hk/ui/shell'
 import {showNotice} from '@hk/core'
 import {getService, runtimeEnv} from '@hk/config/runtime'
-import SystemMoreActions from '../components/SystemMoreActions.vue'
+import SystemDynamicQueryBar from '../components/SystemDynamicQueryBar.vue'
 import SystemMenuFormDialog from '../components/SystemMenuFormDialog.vue'
 import SystemPagination from '../components/SystemPagination.vue'
+import SystemAuditTableColumns from '../components/SystemAuditTableColumns.vue'
+import SystemIcon from '../components/SystemIcon.vue'
 import {useSystemMenus} from '../composables/useSystemMenus'
+import type {SystemQueryFieldDefinition} from '../types/systemDynamicQuery'
 
 const service = getService('system')
 const {
@@ -35,6 +36,18 @@ const {
   closeForm,
   resetFilters
 } = useSystemMenus()
+
+const queryFields = computed<SystemQueryFieldDefinition[]>(() => [
+  {
+    code: 'systemId', label: '所属系统', type: 'select',
+    options: systems.value.map(item => ({value: item.systemId || '', label: item.systemName}))
+  },
+  {code: 'menuName', label: '菜单名称'},
+  {
+    code: 'status', label: '状态', type: 'select',
+    options: [{value: '', label: '全部'}, {value: '0', label: '启用'}, {value: '1', label: '停用'}]
+  }
+])
 
 async function handleSearch() {
   query.pageNum = 1
@@ -81,32 +94,16 @@ onMounted(async () => {
   >
     <div class="menu-page">
       <section class="hk-panel">
-        <div class="menu-toolbar">
-          <label class="menu-field">
-            <span>所属系统</span>
-            <SystemSelectField v-model="query.systemId" :options="systems" option-value="systemId" option-label="systemName" placeholder="请选择" @change="handleSearch" />
-          </label>
-          <label class="menu-field">
-            <span>菜单名称</span>
-            <input v-model="query.menuName" placeholder="请输入菜单名称" type="text" @keyup.enter="handleSearch"/>
-          </label>
-          <label class="menu-field">
-            <span>状态</span>
-            <SystemSelectField v-model="query.status" :options="[{value:'',label:'全部'},{value:'0',label:'启用'},{value:'1',label:'停用'}]" placeholder="请选择" />
-          </label>
-          <div class="menu-actions">
-            <button :disabled="loading" class="menu-btn" data-button-name="查询" @click="handleSearch">
-              {{ loading ? '查询中...' : '查询' }}
+        <SystemDynamicQueryBar :fields="queryFields" :loading="loading" :query="query" @reset="handleReset" @search="handleSearch">
+          <template #actions>
+            <button class="menu-btn menu-btn--soft" data-button-name="新增" @click="openCreateForm()">新增</button>
+          </template>
+          <template #moreActions>
+            <button :disabled="sortSaving" class="menu-btn menu-btn--create" data-button-name="保存排序" @click="handleSaveSort">
+              {{ sortSaving ? '保存中...' : '保存排序' }}
             </button>
-            <button class="menu-btn menu-btn--soft" data-button-name="新增菜单" @click="openCreateForm()">新增菜单</button>
-            <SystemMoreActions>
-              <button class="menu-btn menu-btn--plain" data-button-name="重置" @click="handleReset">重置</button>
-              <button :disabled="sortSaving" class="menu-btn menu-btn--create" data-button-name="保存排序" @click="handleSaveSort">
-                {{ sortSaving ? '保存中...' : '保存排序' }}
-              </button>
-            </SystemMoreActions>
-          </div>
-        </div>
+          </template>
+        </SystemDynamicQueryBar>
       </section>
 
       <section class="hk-panel">
@@ -124,9 +121,20 @@ onMounted(async () => {
             <thead>
             <tr>
               <th>菜单名称</th>
+              <th>菜单编号</th>
+              <th>上级菜单</th>
+              <th>菜单类型</th>
+              <th>图标</th>
               <th>排序</th>
               <th>路由地址</th>
+              <th>组件路径</th>
+              <th>路由参数</th>
+              <th>路由名称</th>
+              <th>外链</th>
+              <th>缓存</th>
+              <th>显示</th>
               <th>状态</th>
+              <SystemAuditTableColumns mode="header" />
               <th class="system-table-operation-column">操作</th>
             </tr>
             </thead>
@@ -137,15 +145,26 @@ onMounted(async () => {
                   <span>{{ item.row.menuName }}</span>
                 </div>
               </td>
+              <td>{{ item.row.menuId ?? '-' }}</td>
+              <td>{{ item.row.parentId ?? '-' }}</td>
+              <td>{{ item.row.menuType || '-' }}</td>
+              <td><SystemIcon :value="item.row.icon || 'menu'" /></td>
               <td>
                 <input v-model.number="item.row.orderNum" class="menu-order" min="0" type="number"/>
               </td>
               <td>{{ item.row.path || '-' }}</td>
+              <td>{{ item.row.component || '-' }}</td>
+              <td>{{ item.row.query || '-' }}</td>
+              <td>{{ item.row.routeName || '-' }}</td>
+              <td>{{ item.row.isFrame === '0' ? '是' : '否' }}</td>
+              <td>{{ item.row.isCache === '0' ? '是' : '否' }}</td>
+              <td>{{ item.row.visible === '0' ? '显示' : '隐藏' }}</td>
               <td>
                   <span :class="item.row.status === '0' ? 'is-active' : 'is-inactive'" class="menu-status">
                     {{ item.row.status === '0' ? '启用' : '停用' }}
                   </span>
               </td>
+              <SystemAuditTableColumns :row="item.row" mode="cells" />
               <td>
                 <div class="menu-row-actions">
                   <button class="menu-link" data-button-name="新增下级" @click="openCreateForm(item.row)">新增下级</button>

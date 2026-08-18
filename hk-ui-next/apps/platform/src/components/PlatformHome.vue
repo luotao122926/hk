@@ -1,10 +1,11 @@
 <script lang="ts" setup>
-import {computed, onMounted, toRef} from 'vue'
+import {computed, onMounted, shallowRef, toRef, watch} from 'vue'
 import {type PermissionResource, type UserProfile, useTenantContext} from '@hk/core'
 import PlatformSidebar from './PlatformSidebar.vue'
 import PlatformTenantSelect from './PlatformTenantSelect.vue'
 import {usePlatformNavigation} from '../composables/usePlatformNavigation'
 
+const SIDEBAR_COLLAPSED_KEY = 'hk-platform-sidebar-collapsed'
 const props = defineProps<{
   loading: boolean
   errorMessage: string
@@ -15,11 +16,18 @@ const props = defineProps<{
 const emit = defineEmits<{ logout: [] }>()
 const navigation = usePlatformNavigation(toRef(props, 'permissionResource'))
 const tenantContext = useTenantContext()
-const displayName = computed(() => props.profile?.nickName || props.profile?.userName || '平台用户')
+const sidebarCollapsed = shallowRef(localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === 'true')
+const pageTitle = computed(() => navigation.selectedItem.value?.page.name
+    || navigation.selectedSystem.value?.name
+    || '业务工作台')
 
 function handleTenantChange(tenantId: string | number) {
   if (tenantContext.selectTenant(tenantId)) window.location.reload()
 }
+
+watch(sidebarCollapsed, (collapsed) => {
+  localStorage.setItem(SIDEBAR_COLLAPSED_KEY, String(collapsed))
+})
 
 onMounted(() => {
   void tenantContext.loadTenants().catch(() => undefined)
@@ -29,6 +37,7 @@ onMounted(() => {
 <template>
   <div class="platform-layout">
     <PlatformSidebar
+        v-model:collapsed="sidebarCollapsed"
         :menus="navigation.menus.value"
         :selected-page-id="navigation.selectedPageId.value"
         :selected-system-id="navigation.selectedSystemId.value"
@@ -39,27 +48,26 @@ onMounted(() => {
 
     <section class="platform-main">
       <header class="platform-header">
-        <div>
-          <p>{{ navigation.selectedSystem.value?.code || 'BUSINESS' }}</p>
-          <h1>{{ navigation.selectedItem.value?.page.name || navigation.selectedSystem.value?.name || '业务平台' }}</h1>
-        </div>
-        <div class="platform-account">
+        <h1>{{ pageTitle }}</h1>
+        <div class="platform-header__actions">
           <PlatformTenantSelect
+              :error-message="tenantContext.errorMessage.value"
               :loading="tenantContext.loading.value"
               :model-value="tenantContext.currentTenantId.value"
               :tenants="tenantContext.tenants.value"
               @change="handleTenantChange"
           />
-          <span>{{ displayName }}</span>
-          <button type="button" @click="emit('logout')">退出登录</button>
+          <button class="platform-logout" type="button" @click="emit('logout')">退出登录</button>
         </div>
       </header>
 
       <main class="platform-content">
-        <p v-if="loading" class="platform-state">正在加载用户权限...</p>
+        <div v-if="loading" aria-live="polite" class="platform-state platform-state--loading">
+          <span></span><span></span><span></span>
+        </div>
         <p v-else-if="errorMessage" class="platform-state is-error">{{ errorMessage }}</p>
         <section v-else-if="navigation.selectedItem.value" class="platform-page">
-          <header>
+          <header class="platform-page__header">
             <div>
               <p>{{ navigation.selectedItem.value.menu.name }}</p>
               <h2>{{ navigation.selectedItem.value.page.name }}</h2>
@@ -77,5 +85,230 @@ onMounted(() => {
 </template>
 
 <style scoped>
-.platform-layout{min-height:100vh;display:flex;background:#eef2f4}.platform-main{flex:1;min-width:0;display:flex;flex-direction:column}.platform-header{min-height:76px;padding:16px 26px;display:flex;align-items:center;justify-content:space-between;gap:18px;border-bottom:1px solid #dbe3e8;background:#fff}.platform-header p,.platform-page header p{margin:0 0 5px;color:#64748b;font-size:11px;font-weight:700}.platform-header h1,.platform-page h2{margin:0;color:#17212b;letter-spacing:0}.platform-header h1{font-size:22px}.platform-account{display:flex;min-width:0;align-items:center;gap:12px;color:#475569;font-size:13px}.platform-account button{height:34px;padding:0 13px;border:0;border-radius:5px;background:#17212b;color:#fff;cursor:pointer}.platform-content{flex:1;padding:24px}.platform-page{min-height:calc(100vh - 124px);border:1px solid #dbe3e8;border-radius:6px;background:#fff}.platform-page>header{padding:20px 22px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #e6ecef}.platform-page h2{font-size:20px}.platform-page>header>span{color:#64748b;font-size:12px}.platform-page__body{padding:24px;color:#475569}.platform-page__body>p{margin:0 0 20px}.platform-page dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:#dbe3e8;border:1px solid #dbe3e8}.platform-page dl div{padding:14px;background:#fff}.platform-page dt{color:#64748b;font-size:11px}.platform-page dd{margin:5px 0 0;color:#17212b;font-size:13px}.platform-state{margin:0;padding:18px;border:1px solid #dbe3e8;border-radius:6px;background:#fff;color:#64748b}.platform-state.is-error{border-color:#fecaca;color:#b91c1c}@media(max-width:900px){.platform-layout,.platform-header{flex-direction:column}.platform-header{align-items:stretch}.platform-account{flex-wrap:wrap}.platform-content{padding:14px}.platform-page dl{grid-template-columns:1fr}}
+.platform-layout {
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+  background: radial-gradient(circle at 86% 8%, rgba(34, 197, 94, 0.15), transparent 30%),
+  linear-gradient(180deg, #f8fbff 0%, #eef4f7 100%);
+  font-family: "Microsoft YaHei UI", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+}
+
+.platform-main {
+  min-width: 0;
+  min-height: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.platform-header {
+  min-height: 76px;
+  flex: 0 0 auto;
+  padding: 12px 30px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(16px);
+}
+
+.platform-header h1 {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  color: #0f172a;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.platform-header__actions {
+  min-width: 0;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+
+.platform-logout {
+  min-width: max-content;
+  height: 34px;
+  min-height: 34px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 10px;
+  appearance: none;
+  background: #0f172a;
+  color: #fff;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.platform-logout:hover {
+  background: #1e293b;
+}
+
+.platform-logout:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+.platform-content {
+  min-width: 0;
+  min-height: 0;
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+  padding: 20px 30px;
+}
+
+.platform-page,
+.platform-state {
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 18px 45px rgba(15, 23, 42, 0.07);
+}
+
+.platform-page {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.platform-page__header {
+  min-height: 72px;
+  padding: 16px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+}
+
+.platform-page__header p {
+  margin: 0 0 4px;
+  color: #16a34a;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.platform-page__header h2 {
+  margin: 0;
+  color: #0f172a;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 0;
+}
+
+.platform-page__header > span {
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.platform-page__body {
+  min-height: 0;
+  flex: 1;
+  padding: 24px;
+  overflow: auto;
+  color: #475569;
+}
+
+.platform-page__body p {
+  margin: 0;
+}
+
+.platform-state {
+  align-self: flex-start;
+  padding: 18px;
+  color: #475569;
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.platform-state.is-error {
+  background: #fff6f7;
+  color: #b4233b;
+}
+
+.platform-state--loading {
+  display: grid;
+  gap: 10px;
+}
+
+.platform-state--loading span {
+  height: 12px;
+  border-radius: 6px;
+  background: #e7eef3;
+}
+
+.platform-state--loading span:nth-child(1) { width: 34%; }
+.platform-state--loading span:nth-child(2) { width: 68%; }
+.platform-state--loading span:nth-child(3) { width: 52%; }
+
+@media (prefers-reduced-motion: reduce) {
+  .platform-sidebar,
+  .platform-logout {
+    transition: none;
+  }
+}
+
+@media (max-width: 960px) {
+  .platform-header {
+    padding-inline: 20px;
+  }
+
+  .platform-header__actions {
+    flex: 0 1 390px;
+  }
+
+  .platform-content {
+    padding: 16px 20px;
+  }
+}
+
+@media (max-width: 760px) {
+  .platform-header {
+    min-height: 126px;
+    padding-inline: 16px;
+    align-items: stretch;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .platform-header__actions {
+    width: 100%;
+    flex: 0 0 auto;
+  }
+
+  .platform-logout {
+    flex: 0 0 auto;
+  }
+
+  .platform-page__header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
 </style>

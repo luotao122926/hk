@@ -8,6 +8,7 @@ import com.hk.common.log.enums.BusinessType;
 import com.hk.common.security.utils.SecurityUtils;
 import com.hk.system.convert.SysBtnConvert;
 import com.hk.system.domain.SysBtn;
+import com.hk.system.domain.dto.SysBtnDTO;
 import com.hk.system.service.ISysBtnService;
 import com.hk.system.service.excel.SysBtnExcelService;
 import jakarta.annotation.Resource;
@@ -28,9 +29,9 @@ public class SysBtnController extends BaseController {
     private SysBtnConvert btnConvert;
 
     @GetMapping("/list")
-    public TableDataInfo list(@ModelAttribute("query") SysBtn query) {
+    public TableDataInfo list(@ModelAttribute("query") SysBtnDTO query) {
         startPage();
-        var list = btnService.selectBtnList(query);
+        var list = btnService.selectBtnList(btnConvert.toEntity(query));
         return getDataTable(list, btnConvert.toVoList(list));
     }
 
@@ -46,20 +47,22 @@ public class SysBtnController extends BaseController {
 
     @Log(title = "按钮管理", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
-    public void export(HttpServletResponse response, @ModelAttribute("query") SysBtn query) {
-        excelService.export(response, excelService.selectExportData(query));
+    public void export(HttpServletResponse response, @ModelAttribute("query") SysBtnDTO query) {
+        excelService.export(response, excelService.selectExportData(btnConvert.toEntity(query)));
     }
 
     @Log(title = "按钮管理", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@Validated @RequestBody SysBtn btn) {
+    public AjaxResult add(@Validated @RequestBody SysBtnDTO request) {
+        SysBtn btn = btnConvert.toEntity(request);
         btn.setCreateBy(SecurityUtils.getUsername());
         return toAjax(btnService.insertBtn(btn));
     }
 
     @Log(title = "按钮管理", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@Validated @RequestBody SysBtn btn) {
+    public AjaxResult edit(@Validated @RequestBody SysBtnDTO request) {
+        SysBtn btn = btnConvert.toEntity(request);
         btn.setUpdateBy(SecurityUtils.getUsername());
         return toAjax(btnService.updateBtn(btn));
     }

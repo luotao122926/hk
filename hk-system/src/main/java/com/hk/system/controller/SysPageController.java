@@ -39,13 +39,14 @@ public class SysPageController extends BaseController {
     /**
      * 分页查询页面列表。
      *
-     * @param query 页面查询条件
+     * @param request 页面查询条件
      * @param systemId 系统标识
      * @return 页面分页数据
      */
     @GetMapping("/list")
-    public TableDataInfo list(@ModelAttribute("query") SysPage query,
+    public TableDataInfo list(@ModelAttribute("query") SysPageDTO request,
                               @RequestParam(value = "systemId", required = false) Long systemId) {
+        SysPage query = pageConvert.toEntity(request);
         query.getParams().put("systemId", systemId);
         startPage();
         List<SysPage> list = pageService.selectPageList(query);
@@ -91,13 +92,14 @@ public class SysPageController extends BaseController {
      * 导出符合查询条件的页面数据。
      *
      * @param response HTTP 响应
-     * @param query 页面查询条件
+     * @param request 页面查询条件
      * @param systemId 系统标识
      */
     @Log(title = "页面管理", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
-    public void export(HttpServletResponse response, @ModelAttribute("query") SysPage query,
+    public void export(HttpServletResponse response, @ModelAttribute("query") SysPageDTO request,
                        @RequestParam(value = "systemId", required = false) Long systemId) {
+        SysPage query = pageConvert.toEntity(request);
         query.getParams().put("systemId", systemId);
         excelService.export(response, excelService.selectExportData(query));
     }

@@ -58,6 +58,12 @@ public class PermissionResourceRow {
     private String pageRouteName;
     /** Page icon identifier. */
     private String pageIcon;
+
+    /**
+     * 页面是否已配置列权限定义。
+     */
+    private Boolean columnPermissionConfigured;
+
     /** Button identifier. */
     private Long btnId;
     /** Button display name. */
@@ -66,10 +72,22 @@ public class PermissionResourceRow {
     private Integer btnOrderNum;
     /** Column identifier. */
     private Long columnId;
+    /**
+     * 父列节点标识，顶层节点为0。
+     */
+    private Long columnParentId;
     /** Column business code. */
     private String columnCode;
     /** Column display name. */
     private String columnName;
+    /**
+     * 页面列数据类型。
+     */
+    private String columnDataType;
+    /**
+     * 页面列枚举数据来源。
+     */
+    private String columnDataSource;
     /** Column display order. */
     private Integer columnOrderNum;
 }

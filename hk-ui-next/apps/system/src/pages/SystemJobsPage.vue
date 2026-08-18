@@ -9,6 +9,7 @@ import SystemJobFormDialog from '../components/SystemJobFormDialog.vue'
 import SystemJobLogsDialog from '../components/SystemJobLogsDialog.vue'
 import SystemMoreActions from '../components/SystemMoreActions.vue'
 import SystemPagination from '../components/SystemPagination.vue'
+import SystemAuditTableColumns from '../components/SystemAuditTableColumns.vue'
 import {useSystemJobs} from '../composables/useSystemJobs'
 
 const service = getService('job')
@@ -110,7 +111,7 @@ onMounted(fetchJobs)
             <button :disabled="loading" class="job-btn" data-button-name="查询" type="button" @click="handleSearch">
               {{ loading ? '查询中...' : '查询' }}
             </button>
-            <button class="job-btn job-btn--create" data-button-name="新增任务" type="button" @click="openCreateForm">新增任务</button>
+            <button class="job-btn job-btn--create" data-button-name="新增" type="button" @click="openCreateForm">新增</button>
             <SystemMoreActions>
               <button data-button-name="重置" type="button" @click="handleReset">重置</button>
               <button :disabled="!rows.length" data-button-name="导出" type="button" @click="handleExport">导出</button>
@@ -139,6 +140,7 @@ onMounted(fetchJobs)
               <th>执行策略</th>
               <th>并发</th>
               <th>状态</th>
+              <SystemAuditTableColumns mode="header" />
               <th class="system-table-operation-column">操作</th>
             </tr>
             </thead>
@@ -156,6 +158,7 @@ onMounted(fetchJobs)
                   {{ row.status === '0' ? '正常' : '暂停' }}
                 </span>
               </td>
+              <SystemAuditTableColumns :row="row" mode="cells" />
               <td>
                 <div class="job-row-actions">
                   <button class="job-link" data-button-name="编辑" type="button" @click="openEditForm(row.jobId || '')">编辑</button>

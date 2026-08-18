@@ -1,5 +1,6 @@
 import {request} from './request'
 import type {TenantOption} from './system-role-api'
+import type {SystemAuditFields} from './system-api-model'
 
 export interface TenantListQuery {
     pageNum?: number
@@ -9,7 +10,7 @@ export interface TenantListQuery {
     status?: string
 }
 
-export interface TenantRow {
+export interface TenantRow extends SystemAuditFields {
     tenantId?: number | string
     tenantCode: string
     tenantName: string
@@ -37,9 +38,7 @@ export interface AccessibleTenantResponse {
 function toQueryString(query: TenantListQuery) {
     const params = new URLSearchParams()
     Object.entries(query).forEach(([key, value]) => {
-        if (value !== undefined && value !== null && value !== '') {
-            params.set(key, String(value))
-        }
+        if (value !== undefined && value !== null && value !== '') params.set(key, String(value))
     })
     return params.toString()
 }

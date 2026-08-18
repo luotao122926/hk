@@ -1,4 +1,5 @@
 import {request} from './request'
+import type {SystemAuditFields} from './system-api-model'
 
 export interface RoleListQuery {
     pageNum?: number
@@ -16,7 +17,7 @@ export interface RoleUserListQuery {
     phonenumber?: string
 }
 
-export interface RoleRow {
+export interface RoleRow extends SystemAuditFields {
     roleId?: number | string
     roleName: string
     roleKey: string
@@ -24,6 +25,8 @@ export interface RoleRow {
     status?: string
     remark?: string
     createTime?: string
+    menuCheckStrictly?: boolean
+    deptCheckStrictly?: boolean
     menuIds?: Array<string | number>
     systemIds?: Array<string | number>
     pageIds?: Array<string | number>
@@ -74,7 +77,7 @@ export interface TreeNode {
     children?: TreeNode[]
 }
 
-export interface RoleUserRow {
+export interface RoleUserRow extends SystemAuditFields {
     userId: number | string
     userName: string
     nickName?: string

@@ -1,4 +1,5 @@
 import {request} from './request'
+import type {SystemAuditFields} from './system-api-model'
 
 export interface UserListQuery {
     pageNum?: number
@@ -8,7 +9,7 @@ export interface UserListQuery {
     status?: string
 }
 
-export interface UserRow {
+export interface UserRow extends SystemAuditFields {
     userId: number | string
     userName: string
     userType?: '00' | '01'
@@ -17,6 +18,9 @@ export interface UserRow {
     phonenumber?: string
     sex?: string
     status?: string
+    loginIp?: string
+    loginDate?: string
+    pwdUpdateDate?: string
     remark?: string
     createTime?: string
     deptId?: number | string
@@ -110,9 +114,7 @@ export interface UserProfileResponse {
 function toQueryString(query: UserListQuery) {
     const params = new URLSearchParams()
     Object.entries(query).forEach(([key, value]) => {
-        if (value !== undefined && value !== null && value !== '') {
-            params.set(key, String(value))
-        }
+        if (value !== undefined && value !== null && value !== '') params.set(key, String(value))
     })
     return params.toString()
 }

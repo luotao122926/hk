@@ -4,9 +4,10 @@ import SystemSelectField from '../components/SystemSelectField.vue'
 import {computed, onMounted} from 'vue'
 import {AppShell} from '@hk/ui/shell'
 import {getService, runtimeEnv} from '@hk/config/runtime'
-import {showNotice, type MessageOutboxRow} from '@hk/core'
+import {formatDisplayTime, showNotice, type MessageOutboxRow} from '@hk/core'
 import SystemMoreActions from '../components/SystemMoreActions.vue'
 import SystemPagination from '../components/SystemPagination.vue'
+import SystemAuditTableColumns from '../components/SystemAuditTableColumns.vue'
 import {useSystemMessages} from '../composables/useSystemMessages'
 
 const service = getService('system')
@@ -130,24 +131,41 @@ onMounted(fetchMessages)
             <thead>
             <tr>
               <th>发件箱ID</th>
+              <th>投递标识</th>
               <th>消息ID</th>
               <th>业务类型</th>
               <th>主题</th>
+              <th>消息分组</th>
               <th>通道</th>
+              <th>发送类型</th>
+              <th>消费模式</th>
+              <th>需要消费</th>
+              <th>消费状态</th>
+              <th>消费时间</th>
+              <th>消费错误</th>
               <th>标题</th>
               <th>状态</th>
               <th>重发次数</th>
               <th>错误信息</th>
+              <SystemAuditTableColumns mode="header" />
               <th class="system-table-operation-column">操作</th>
             </tr>
             </thead>
             <tbody>
             <tr v-for="row in rows" :key="row.outboxId || row.messageId">
               <td>{{ row.outboxId }}</td>
+              <td>{{ row.deliveryId || '-' }}</td>
               <td>{{ row.messageId || '-' }}</td>
               <td>{{ row.businessType || '-' }}</td>
               <td>{{ row.topic || '-' }}</td>
+              <td>{{ row.messageGroup || '-' }}</td>
               <td>{{ row.channel || '-' }}</td>
+              <td>{{ row.sendType || '-' }}</td>
+              <td>{{ row.consumeMode || '-' }}</td>
+              <td>{{ row.consumeRequired ? '是' : '否' }}</td>
+              <td>{{ row.consumeStatus || '-' }}</td>
+              <td>{{ formatDisplayTime(row.consumedTime) }}</td>
+              <td>{{ row.consumeErrorMessage || '-' }}</td>
               <td>{{ row.title || '-' }}</td>
               <td>
                 <span :class="statusClass(row.status)" class="message-status">
@@ -156,6 +174,7 @@ onMounted(fetchMessages)
               </td>
               <td>{{ row.retryCount ?? 0 }}</td>
               <td>{{ row.errorMessage || '-' }}</td>
+              <SystemAuditTableColumns :row="row" mode="cells" />
               <td>
                 <div class="message-row-actions">
                   <button

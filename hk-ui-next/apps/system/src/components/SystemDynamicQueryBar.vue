@@ -1,0 +1,142 @@
+<script lang="ts" setup>
+import {ref, toRef} from 'vue'
+import SystemMoreActions from './SystemMoreActions.vue'
+import SystemQueryFieldDialog from './SystemQueryFieldDialog.vue'
+import SystemSelectField from './SystemSelectField.vue'
+import {useSystemDynamicQuery} from '../composables/useSystemDynamicQuery'
+import type {SystemQueryFieldDefinition} from '../types/systemDynamicQuery'
+
+const props = withDefaults(defineProps<{
+  query: Record<string, unknown>
+  fields: SystemQueryFieldDefinition[]
+  loading?: boolean
+}>(), {loading: false})
+
+const emit = defineEmits<{
+  search: [body: Record<string, unknown>]
+  reset: []
+}>()
+
+defineSlots<{
+  actions(): unknown
+  moreActions(): unknown
+}>()
+
+const dialogOpen = ref(false)
+const dynamicQuery = useSystemDynamicQuery(props.query, toRef(props, 'fields'))
+
+function search() {
+  emit('search', dynamicQuery.prepareSearch() as Record<string, unknown>)
+}
+
+function confirmFields(codes: string[]) {
+  dynamicQuery.setSelectedCodes(codes)
+  dialogOpen.value = false
+}
+
+function setValue(code: string, value: unknown) {
+  props.query[code] = value
+}
+
+function setInputValue(code: string, event: Event) {
+  setValue(code, (event.target as HTMLInputElement).value)
+}
+</script>
+
+<template>
+  <div class="system-dynamic-query-bar">
+    <div class="system-dynamic-query-bar__fields">
+      <label v-for="field in dynamicQuery.selectedFields.value" :key="field.code" class="system-dynamic-query-bar__field">
+        <span class="system-dynamic-query-bar__label">{{ field.label }}</span>
+        <SystemSelectField
+            v-if="field.type === 'select'"
+            :model-value="query[field.code] as string | number | null"
+            :options="field.options || []"
+            :placeholder="field.placeholder || `请选择${field.label}`"
+            @update:model-value="setValue(field.code, $event)"
+        />
+        <input
+            v-else
+            :value="String(query[field.code] ?? '')"
+            :placeholder="field.placeholder || `请输入${field.label}`"
+            :type="field.type || 'text'"
+            @input="setInputValue(field.code, $event)"
+            @keyup.enter="search"
+        />
+      </label>
+    </div>
+    <div class="system-dynamic-query-bar__actions">
+      <button class="system-dynamic-query-bar__search" data-button-name="查询" type="button" :disabled="loading" @click="search">
+        {{ loading ? '查询中...' : '查询' }}
+      </button>
+      <slot name="actions"/>
+      <SystemMoreActions>
+        <button data-button-access-ignore="true" type="button" @click="dialogOpen = true">查询字段设置</button>
+        <button data-button-name="重置" type="button" @click="emit('reset')">重置</button>
+        <slot name="moreActions"/>
+      </SystemMoreActions>
+    </div>
+  </div>
+
+  <SystemQueryFieldDialog
+      :fields="dynamicQuery.availableFields.value"
+      :open="dialogOpen"
+      :selected-codes="dynamicQuery.selectedCodes.value"
+      @close="dialogOpen = false"
+      @confirm="confirmFields"
+  />
+</template>
+
+<style scoped>
+.system-dynamic-query-bar {
+  container-type: inline-size;
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.system-dynamic-query-bar__fields {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px;
+  flex: 1 1 0;
+  min-width: 0;
+}
+.system-dynamic-query-bar__field { display: grid; gap: 8px; min-width: 0; }
+.system-dynamic-query-bar__label { color: #334155; font-size: 13px; font-weight: 700; }
+.system-dynamic-query-bar__field > input { width: 100%; min-height: 42px; padding: 0 13px; border: 1.5px solid #c9dbe9; border-radius: 10px; background: #fbfdff; color: #16324a; outline: none; font: inherit; font-size: 14px; font-weight: 600; }
+.system-dynamic-query-bar__field > input:focus { border-color: #0099cc; box-shadow: 0 0 0 3px rgba(0, 153, 204, .11); }
+.system-dynamic-query-bar__actions { display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex: 0 0 auto; margin-left: auto; }
+.system-dynamic-query-bar__search { min-height: var(--system-control-height, 42px); padding: 0 16px; border: 0; border-radius: 10px; background: #0788b5; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+.system-dynamic-query-bar__search:disabled { opacity: .62; cursor: not-allowed; }
+@container (max-width: 1180px) {
+  .system-dynamic-query-bar__fields {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@container (max-width: 940px) {
+  .system-dynamic-query-bar__fields {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@container (max-width: 720px) {
+  .system-dynamic-query-bar__fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    flex-basis: 100%;
+  }
+
+  .system-dynamic-query-bar__actions {
+    width: 100%;
+  }
+}
+
+@container (max-width: 460px) {
+  .system-dynamic-query-bar__fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+</style>

@@ -17,6 +17,8 @@ import com.hk.system.api.domain.dto.SysRoleDTO;
 import com.hk.system.api.domain.dto.SysUserDTO;
 import com.hk.system.api.domain.vo.SysUserVO;
 import com.hk.system.domain.SysUserRole;
+import com.hk.system.domain.dto.SysUserRoleDTO;
+import com.hk.system.convert.SysUserRoleConvert;
 import com.hk.system.domain.vo.SysRoleResourceTree;
 import com.hk.system.service.ISysDeptService;
 import com.hk.system.service.ISysRoleService;
@@ -55,6 +57,9 @@ public class SysRoleController extends BaseController {
     private SysSystemConvert systemConvert;
 
     @Resource
+    private SysUserRoleConvert userRoleConvert;
+
+    @Resource
     private ISysUserService userService;
 
     @Resource
@@ -70,7 +75,8 @@ public class SysRoleController extends BaseController {
     private ISysTenantService tenantService;
 
     @GetMapping("/list")
-    public TableDataInfo list(SysRole role) {
+    public TableDataInfo list(SysRoleDTO query) {
+        SysRole role = roleConvert.toEntity(query);
         startPage();
         List<SysRole> list = roleService.selectRoleList(role);
         return getDataTable(list, roleConvert.toVoList(list));
@@ -78,8 +84,8 @@ public class SysRoleController extends BaseController {
 
     @Log(title = "角色管理", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
-    public void export(HttpServletResponse response, SysRole role) {
-        excelService.export(response, excelService.selectExportData(role));
+    public void export(HttpServletResponse response, SysRoleDTO query) {
+        excelService.export(response, excelService.selectExportData(roleConvert.toEntity(query)));
     }
 
     @GetMapping(value = "/{roleId}")
@@ -152,7 +158,8 @@ public class SysRoleController extends BaseController {
 
     @Log(title = "角色管理", businessType = BusinessType.UPDATE)
     @PutMapping("/changeStatus")
-    public AjaxResult changeStatus(@RequestBody SysRole role) {
+    public AjaxResult changeStatus(@RequestBody SysRoleDTO request) {
+        SysRole role = roleConvert.toEntity(request);
         roleService.checkRoleAllowed(role);
         roleService.checkRoleDataScope(role.getRoleId());
         role.setUpdateBy(SecurityUtils.getUsername());
@@ -190,7 +197,8 @@ public class SysRoleController extends BaseController {
 
     @Log(title = "角色管理", businessType = BusinessType.GRANT)
     @PutMapping("/authUser/cancel")
-    public AjaxResult cancelAuthUser(@RequestBody SysUserRole userRole) {
+    public AjaxResult cancelAuthUser(@RequestBody SysUserRoleDTO request) {
+        SysUserRole userRole = userRoleConvert.toEntity(request);
         return toAjax(roleService.deleteAuthUser(userRole));
     }
 

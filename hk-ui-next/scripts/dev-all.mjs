@@ -4,6 +4,7 @@ import {existsSync} from 'node:fs'
 const mode = process.argv[2] || 'local'
 const isWindows = process.platform === 'win32'
 const npmCommand = isWindows ? 'npm.cmd' : 'npm'
+const npmExecPath = process.env.npm_execpath
 const viteBin = isWindows ? 'node_modules/.bin/vite.cmd' : 'node_modules/.bin/vite'
 const availableApps = [
     ['platform', '@hk/platform'],
@@ -33,10 +34,13 @@ if (!existsSync(viteBin)) {
 }
 
 const children = apps.map(([name, workspace]) => {
-    const child = spawn(npmCommand, ['run', 'dev', '--workspace', workspace, ...modeArgs], {
+    const npmArgs = ['run', 'dev', '--workspace', workspace, ...modeArgs]
+    const command = npmExecPath ? process.execPath : npmCommand
+    const commandArgs = npmExecPath ? [npmExecPath, ...npmArgs] : npmArgs
+    const child = spawn(command, commandArgs, {
         cwd: process.cwd(),
         env: process.env,
-        shell: isWindows,
+        shell: isWindows && !npmExecPath,
         stdio: ['inherit', 'pipe', 'pipe']
     })
 

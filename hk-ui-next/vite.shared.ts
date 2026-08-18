@@ -7,6 +7,15 @@ interface WorkspaceViteOptions {
     warmupClientFiles?: string[]
 }
 
+const workspaceAppProxies: Record<string, number> = {
+    '^/hk/?$': 9300,
+    '/hk/auth': 9301,
+    '/hk/demand': 9302,
+    '/hk/item': 9303,
+    '/hk/job': 9304,
+    '/hk/system': 9305
+}
+
 function toFilePath(fileUrl: string) {
     const pathname = decodeURIComponent(new URL('.', fileUrl).pathname)
     return pathname.replace(/^\/([A-Za-z]:\/)/, '$1').replace(/\/$/, '')
@@ -27,14 +36,16 @@ export function createWorkspaceViteConfig(
         const workspaceRoot = toFilePath(new URL('../../', appRootUrl).href)
         const env = loadEnv(mode, workspaceRoot, '')
         const proxy: Record<string, ProxyOptions> = Object.fromEntries(
-            Object.entries(options.appProxies || {}).map(([path, targetPort]) => [
-                path,
-                {
-                    target: `http://127.0.0.1:${targetPort}`,
-                    changeOrigin: true,
-                    ws: true
-                }
-            ])
+            Object.entries({...workspaceAppProxies, ...options.appProxies})
+                .filter(([, targetPort]) => targetPort !== port)
+                .map(([path, targetPort]) => [
+                    path,
+                    {
+                        target: `http://127.0.0.1:${targetPort}`,
+                        changeOrigin: true,
+                        ws: true
+                    }
+                ])
         )
 
         if (env.VITE_GATEWAY_PROXY_TARGET) {
@@ -57,6 +68,7 @@ export function createWorkspaceViteConfig(
             server: {
                 host: '::',
                 port,
+                strictPort: true,
                 proxy,
                 warmup: options.warmupClientFiles?.length
                     ? {clientFiles: options.warmupClientFiles}

@@ -50,12 +50,6 @@ function openContextMenu(event: MouseEvent, tab: SystemHistoryTab) {
   contextMenu.open = true
 }
 
-function openActiveTabMenu(event: MouseEvent) {
-  const activeTab = findTab(activeTabId.value)
-  if (!activeTab) return
-  openContextMenu(event, activeTab)
-}
-
 async function navigateToBlankPage() {
   await router.push('/')
 }
@@ -152,7 +146,9 @@ onBeforeUnmount(() => {
 <template>
   <nav class="system-history" aria-label="访问历史页面">
     <button class="system-history__home" type="button" aria-label="返回系统首页" @click="router.push('/')">
-      <span aria-hidden="true">⌂</span>
+      <svg aria-hidden="true" class="system-history__home-icon" viewBox="0 0 24 24">
+        <path d="M3 10.8 12 3l9 7.8v9.7a.5.5 0 0 1-.5.5H15v-6H9v6H3.5a.5.5 0 0 1-.5-.5v-9.7Z"/>
+      </svg>
     </button>
 
     <div ref="tabList" class="system-history__list" role="tablist">
@@ -185,14 +181,6 @@ onBeforeUnmount(() => {
       </div>
     </div>
 
-    <button
-      class="system-history__more"
-      type="button"
-      aria-label="当前页签操作"
-      @click.stop="openActiveTabMenu"
-    >
-      <span aria-hidden="true">···</span>
-    </button>
   </nav>
 
   <Teleport to="body">
@@ -216,32 +204,51 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .system-history {
+  --system-history-height: 46px;
+  --system-history-home-width: 52px;
   position: relative;
   z-index: 5;
-  flex: 0 0 46px;
+  flex: 0 0 var(--system-history-height);
+  box-sizing: border-box;
   min-width: 0;
-  height: 46px;
+  height: var(--system-history-height);
   padding: 0 18px;
   display: flex;
   align-items: stretch;
   background: rgba(255, 255, 255, 0.94);
-  border-bottom: 1px solid rgba(148, 163, 184, 0.24);
-  box-shadow: 0 5px 14px rgba(15, 23, 42, 0.05);
+  border-bottom: 0;
+  box-shadow: inset 0 -1px rgba(148, 163, 184, 0.24), 0 5px 14px rgba(15, 23, 42, 0.05);
 }
 
-.system-history__home {
-  width: 40px !important;
-  min-width: 40px !important;
-  height: 46px !important;
-  min-height: 46px !important;
+.system-history > .system-history__home {
+  align-self: stretch;
+  box-sizing: border-box;
+  display: grid !important;
+  place-items: center !important;
+  flex: 0 0 var(--system-history-home-width);
+  width: var(--system-history-home-width) !important;
+  min-width: var(--system-history-home-width) !important;
+  height: 100% !important;
+  min-height: 100% !important;
   padding: 0 !important;
   border: 0;
   border-right: 1px solid rgba(148, 163, 184, 0.2);
   border-radius: 0 !important;
   background: transparent;
   color: #64748b;
-  font-size: 18px !important;
   cursor: pointer;
+}
+
+.system-history__home-icon {
+  display: block;
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+  vector-effect: non-scaling-stroke;
 }
 
 .system-history__list {
@@ -261,7 +268,7 @@ onBeforeUnmount(() => {
 .system-history__item {
   position: relative;
   min-width: max-content;
-  height: 46px;
+  height: var(--system-history-height);
   display: flex;
   align-items: center;
   border-right: 1px solid rgba(148, 163, 184, 0.18);
@@ -283,11 +290,11 @@ onBeforeUnmount(() => {
   content: '';
 }
 
-.system-history__tab {
+.system-history .system-history__tab {
   width: auto !important;
   min-width: max-content !important;
-  height: 46px !important;
-  min-height: 46px !important;
+  height: var(--system-history-height) !important;
+  min-height: var(--system-history-height) !important;
   padding: 0 5px 0 14px !important;
   display: flex;
   align-items: center;
@@ -319,7 +326,7 @@ onBeforeUnmount(() => {
   white-space: nowrap;
 }
 
-.system-history__close {
+.system-history .system-history__close {
   width: 28px !important;
   min-width: 28px !important;
   height: 28px !important;
@@ -341,26 +348,6 @@ onBeforeUnmount(() => {
 
 .system-history__close:hover {
   background: rgba(22, 163, 74, 0.1);
-}
-
-.system-history__more {
-  width: 42px !important;
-  min-width: 42px !important;
-  height: 46px !important;
-  min-height: 46px !important;
-  padding: 0 !important;
-  border: 0;
-  border-left: 1px solid rgba(148, 163, 184, 0.2);
-  border-radius: 0 !important;
-  background: transparent;
-  color: #64748b;
-  font-size: 16px !important;
-  cursor: pointer;
-}
-
-.system-history__more:hover {
-  color: #15803d;
-  background: #f0fdf4;
 }
 
 .system-history-menu {

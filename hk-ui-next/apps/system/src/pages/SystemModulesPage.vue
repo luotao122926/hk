@@ -9,6 +9,7 @@ import SystemModuleFormDialog from '../components/SystemModuleFormDialog.vue'
 import SystemMoreActions from '../components/SystemMoreActions.vue'
 import SystemIcon from '../components/SystemIcon.vue'
 import SystemPagination from '../components/SystemPagination.vue'
+import SystemAuditTableColumns from '../components/SystemAuditTableColumns.vue'
 import {useSystemModules} from '../composables/useSystemModules'
 
 const service = getService('system')
@@ -107,7 +108,7 @@ onMounted(state.fetchSystemModules)
             <button :disabled="state.loading.value" class="module-btn" data-button-name="查询" @click="handleSearch">
               {{ state.loading.value ? '查询中...' : '查询' }}
             </button>
-            <button class="module-btn module-btn--create" data-button-name="新增系统模块" @click="handleOpenCreate">新增系统模块</button>
+            <button class="module-btn module-btn--create" data-button-name="新增" @click="handleOpenCreate">新增</button>
             <SystemMoreActions>
               <button class="module-btn module-btn--plain" data-button-name="重置" @click="handleReset">重置</button>
               <button :disabled="!state.rows.value.length" class="module-btn module-btn--warning" data-button-name="导出" @click="handleExport">
@@ -140,8 +141,7 @@ onMounted(state.fetchSystemModules)
               <th>路由路径</th>
               <th>显示顺序</th>
               <th>状态</th>
-              <th>备注</th>
-              <th>创建时间</th>
+              <SystemAuditTableColumns mode="header" />
               <th class="system-table-operation-column">操作</th>
             </tr>
             </thead>
@@ -163,8 +163,7 @@ onMounted(state.fetchSystemModules)
                     {{ row.status === '0' ? '正常' : '停用' }}
                   </span>
               </td>
-              <td>{{ row.remark || '-' }}</td>
-              <td>{{ formatDisplayTime(row.createTime) }}</td>
+              <SystemAuditTableColumns :row="row" mode="cells" />
               <td>
                 <div class="module-row-actions">
                   <button class="module-link" data-button-name="编辑" @click="handleOpenEdit(row.systemId || '')">编辑</button>

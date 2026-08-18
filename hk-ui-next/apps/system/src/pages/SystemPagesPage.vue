@@ -1,17 +1,29 @@
 <script lang="ts" setup>
-import SystemSelectField from '../components/SystemSelectField.vue'
-
-import {onMounted, reactive} from 'vue'
+import {computed, onMounted, reactive} from 'vue'
 import {AppShell} from '@hk/ui/shell'
 import {showNotice} from '@hk/core'
 import {getService, runtimeEnv} from '@hk/config/runtime'
-import SystemMoreActions from '../components/SystemMoreActions.vue'
+import SystemDynamicQueryBar from '../components/SystemDynamicQueryBar.vue'
 import SystemPageFormDialog from '../components/SystemPageFormDialog.vue'
 import SystemPagination from '../components/SystemPagination.vue'
+import SystemAuditTableColumns from '../components/SystemAuditTableColumns.vue'
+import SystemIcon from '../components/SystemIcon.vue'
 import {useSystemPages} from '../composables/useSystemPages'
+import type {SystemQueryFieldDefinition} from '../types/systemDynamicQuery'
 
 const service = getService('system')
 const state = reactive(useSystemPages())
+const queryFields = computed<SystemQueryFieldDefinition[]>(() => [
+  {
+    code: 'systemId', label: '所属系统', type: 'select',
+    options: state.systems.map(item => ({value: item.systemId || '', label: item.systemName}))
+  },
+  {code: 'pageName', label: '页面名称'},
+  {
+    code: 'status', label: '状态', type: 'select',
+    options: [{value: '', label: '全部'}, {value: '0', label: '启用'}, {value: '1', label: '停用'}]
+  }
+])
 
 async function search() {
   state.query.pageNum = 1
@@ -43,27 +55,11 @@ onMounted(async () => {
             :title="`${service.title} / 页面管理`" description="维护页面路由，并通过菜单绑定页面归属。">
     <div class="catalog-page">
       <section class="hk-panel">
-        <div class="catalog-toolbar">
-          <label class="catalog-field">
-            <span>所属系统</span>
-            <SystemSelectField v-model="state.query.systemId" :options="state.systems" option-value="systemId" option-label="systemName" placeholder="请选择" @change="search" />
-          </label>
-          <label class="catalog-field">
-            <span>页面名称</span>
-            <input v-model="state.query.pageName" placeholder="请输入页面名称" type="text" @keyup.enter="search"/>
-          </label>
-          <label class="catalog-field">
-            <span>状态</span>
-            <SystemSelectField v-model="state.query.status" :options="[{value:'',label:'全部'},{value:'0',label:'启用'},{value:'1',label:'停用'}]" placeholder="请选择" />
-          </label>
-          <div class="catalog-actions">
-            <button :disabled="state.loading" class="catalog-btn" data-button-name="查询" @click="search">{{ state.loading ? '查询中...' : '查询' }}</button>
-            <button class="catalog-btn catalog-btn--create" data-button-name="新增页面" @click="state.openCreateForm">新增页面</button>
-            <SystemMoreActions>
-              <button class="catalog-btn catalog-btn--plain" data-button-name="重置" @click="reset">重置</button>
-            </SystemMoreActions>
-          </div>
-        </div>
+        <SystemDynamicQueryBar :fields="queryFields" :loading="state.loading" :query="state.query" @reset="reset" @search="search">
+          <template #actions>
+            <button class="catalog-btn catalog-btn--create" data-button-name="新增" @click="state.openCreateForm">新增</button>
+          </template>
+        </SystemDynamicQueryBar>
       </section>
 
       <section class="hk-panel">
@@ -80,24 +76,46 @@ onMounted(async () => {
             <thead>
             <tr>
               <th>页面名称</th>
+              <th>页面编号</th>
+              <th>系统编号</th>
+              <th>菜单编号</th>
+              <th>父页面</th>
               <th>路由地址</th>
               <th>组件路径</th>
+              <th>路由参数</th>
+              <th>路由名称</th>
+              <th>外链</th>
+              <th>缓存</th>
+              <th>显示</th>
+              <th>图标</th>
               <th>排序</th>
               <th>状态</th>
+              <SystemAuditTableColumns mode="header" />
               <th class="system-table-operation-column">操作</th>
             </tr>
             </thead>
             <tbody>
             <tr v-for="row in state.rows" :key="row.pageId">
               <td>{{ row.pageName }}</td>
+              <td>{{ row.pageId ?? '-' }}</td>
+              <td>{{ row.systemId ?? '-' }}</td>
+              <td>{{ row.menuId ?? '-' }}</td>
+              <td>{{ row.parentId ?? '-' }}</td>
               <td>{{ row.path }}</td>
               <td>{{ row.component || '-' }}</td>
+              <td>{{ row.query || '-' }}</td>
+              <td>{{ row.routeName || '-' }}</td>
+              <td>{{ String(row.isFrame) === '0' ? '是' : '否' }}</td>
+              <td>{{ String(row.isCache) === '0' ? '是' : '否' }}</td>
+              <td>{{ row.visible === '0' ? '显示' : '隐藏' }}</td>
+              <td><SystemIcon :value="row.icon || 'page'" /></td>
               <td>{{ row.orderNum ?? 0 }}</td>
               <td>
                 <span :class="row.status === '0' ? 'is-active' : 'is-inactive'" class="catalog-status">
                   {{ row.status === '0' ? '启用' : '停用' }}
                 </span>
               </td>
+              <SystemAuditTableColumns :row="row" mode="cells" />
               <td>
                 <div class="catalog-row-actions">
                   <button class="catalog-link" data-button-name="编辑" @click="state.openEditForm(row.pageId || '')">编辑</button>

@@ -8,6 +8,7 @@ import com.hk.common.log.enums.BusinessType;
 import com.hk.common.security.utils.SecurityUtils;
 import com.hk.system.convert.SysColumnConvert;
 import com.hk.system.domain.SysColumn;
+import com.hk.system.domain.dto.SysColumnDTO;
 import com.hk.system.service.ISysColumnService;
 import com.hk.system.service.excel.SysColumnExcelService;
 import jakarta.annotation.Resource;
@@ -27,9 +28,9 @@ public class SysColumnController extends BaseController {
     private SysColumnConvert columnConvert;
 
     @GetMapping("/list")
-    public TableDataInfo list(@ModelAttribute("query") SysColumn query) {
+    public TableDataInfo list(@ModelAttribute("query") SysColumnDTO query) {
         startPage();
-        var list = columnService.selectColumnList(query);
+        var list = columnService.selectColumnList(columnConvert.toEntity(query));
         return getDataTable(list, columnConvert.toVoList(list));
     }
 
@@ -45,20 +46,22 @@ public class SysColumnController extends BaseController {
 
     @Log(title = "列管理", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
-    public void export(HttpServletResponse response, @ModelAttribute("query") SysColumn query) {
-        excelService.export(response, excelService.selectExportData(query));
+    public void export(HttpServletResponse response, @ModelAttribute("query") SysColumnDTO query) {
+        excelService.export(response, excelService.selectExportData(columnConvert.toEntity(query)));
     }
 
     @Log(title = "列管理", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@Validated @RequestBody SysColumn column) {
+    public AjaxResult add(@Validated @RequestBody SysColumnDTO request) {
+        SysColumn column = columnConvert.toEntity(request);
         column.setCreateBy(SecurityUtils.getUsername());
         return toAjax(columnService.insertColumn(column));
     }
 
     @Log(title = "列管理", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@Validated @RequestBody SysColumn column) {
+    public AjaxResult edit(@Validated @RequestBody SysColumnDTO request) {
+        SysColumn column = columnConvert.toEntity(request);
         column.setUpdateBy(SecurityUtils.getUsername());
         return toAjax(columnService.updateColumn(column));
     }
