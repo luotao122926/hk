@@ -9,7 +9,11 @@
     <modelVersion>4.0.0</modelVersion>
 
     <modules>
+        <module>hk-api-common</module>
         <module>hk-api-system</module>
+        <module>hk-api-job</module>
+        <module>hk-api-integration</module>
+        <module>hk-api-algorithm</module>
     </modules>
 
     <artifactId>hk-api</artifactId>

@@ -3,7 +3,7 @@ package com.hk.system.api;
 import com.hk.common.core.constant.SecurityConstants;
 import com.hk.common.core.constant.ServiceNameConstants;
 import com.hk.common.core.domain.R;
-import com.hk.system.api.domain.SysUser;
+import com.hk.system.api.domain.dto.UserDTO;
 import com.hk.system.api.factory.RemoteUserFallbackFactory;
 import com.hk.system.api.model.LoginUser;
 import org.springframework.cloud.openfeign.FeignClient;
@@ -34,7 +34,7 @@ public interface RemoteUserService {
      * @return 结果
      */
     @PostMapping("/user/register")
-    R<Boolean> registerUserInfo(@RequestBody SysUser sysUser, @RequestHeader(SecurityConstants.FROM_SOURCE) String source);
+    R<Boolean> registerUserInfo(@RequestBody UserDTO sysUser, @RequestHeader(SecurityConstants.FROM_SOURCE) String source);
 
     /**
      * 记录用户登录IP地址和登录时间
@@ -44,5 +44,5 @@ public interface RemoteUserService {
      * @return 结果
      */
     @PutMapping("/user/recordlogin")
-    R<Boolean> recordUserLogin(@RequestBody SysUser sysUser, @RequestHeader(SecurityConstants.FROM_SOURCE) String source);
+    R<Boolean> recordUserLogin(@RequestBody UserDTO sysUser, @RequestHeader(SecurityConstants.FROM_SOURCE) String source);
 }

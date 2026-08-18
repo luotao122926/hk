@@ -1,0 +1,107 @@
+package com.hk.system.controller;
+
+import com.hk.common.core.utils.StringUtils;
+import com.hk.common.core.web.controller.BaseController;
+import com.hk.common.core.web.domain.AjaxResult;
+import com.hk.common.core.web.page.TableDataInfo;
+import com.hk.common.log.annotation.Log;
+import com.hk.common.log.enums.BusinessType;
+import com.hk.common.security.utils.SecurityUtils;
+import com.hk.system.api.domain.DictData;
+import com.hk.system.api.domain.dto.DictDataDTO;
+import com.hk.system.service.IDictDataService;
+import com.hk.system.service.IDictTypeService;
+import com.hk.system.service.excel.DictDataExcelService;
+import jakarta.annotation.Resource;
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * 数据字典信息
+ *
+ * @author hk
+ */
+@RestController
+@RequestMapping("/dict/data")
+public class DictDataController extends BaseController {
+    @Resource
+    private IDictDataService dictDataService;
+    @Resource
+    private DictDataExcelService excelService;
+
+    @Resource
+    private com.hk.system.api.convert.DictDataConvert dictDataConvert;
+
+    @Resource
+    private IDictTypeService dictTypeService;
+
+    @GetMapping("/list")
+    public TableDataInfo list(DictDataDTO query) {
+        DictData dictData = dictDataConvert.toEntity(query);
+        startPage();
+        List<DictData> list = dictDataService.selectDictDataList(dictData);
+        return getDataTable(list, dictDataConvert.toVoList(list));
+    }
+
+    @Log(title = "字典数据", businessType = BusinessType.EXPORT)
+    @PostMapping("/export")
+    public void export(HttpServletResponse response, DictDataDTO query) {
+        excelService.export(response, excelService.selectExportData(dictDataConvert.toEntity(query)));
+    }
+
+    /**
+     * 查询字典数据详细
+     */
+    @GetMapping(value = "/{dictCode}")
+    public AjaxResult getInfo(@PathVariable Long dictCode) {
+        return success(dictDataConvert.toVo(dictDataService.getById(dictCode)));
+    }
+
+    /**
+     * 根据字典类型查询字典数据信息
+     */
+    @GetMapping(value = "/type/{dictType}")
+    public AjaxResult dictType(@PathVariable String dictType) {
+        List<DictData> data = dictTypeService.selectDictDataByType(dictType);
+        if (StringUtils.isNull(data)) {
+            data = new ArrayList<DictData>();
+        }
+        return success(dictDataConvert.toVoList(data));
+    }
+
+    /**
+     * 新增字典数据
+     */
+    @Log(title = "字典数据", businessType = BusinessType.INSERT)
+    @PostMapping
+    public AjaxResult add(@Validated @RequestBody DictDataDTO request) {
+        DictData dict = dictDataConvert.toEntity(request);
+        dict.setCreateBy(SecurityUtils.getUsername());
+        return toAjax(dictDataService.save(dict));
+    }
+
+    /**
+     * 修改保存字典数据
+     */
+    @Log(title = "字典数据", businessType = BusinessType.UPDATE)
+    @PutMapping
+    public AjaxResult edit(@Validated @RequestBody DictDataDTO request) {
+        DictData dict = dictDataConvert.toEntity(request);
+        dict.setUpdateBy(SecurityUtils.getUsername());
+        return toAjax(dictDataService.updateById(dict));
+    }
+
+    /**
+     * 删除字典数据
+     */
+    @Log(title = "字典数据", businessType = BusinessType.DELETE)
+    @DeleteMapping("/{dictCodes}")
+    public AjaxResult remove(@PathVariable Long[] dictCodes) {
+        dictDataService.deleteDictDataByIds(dictCodes);
+        return success();
+    }
+}

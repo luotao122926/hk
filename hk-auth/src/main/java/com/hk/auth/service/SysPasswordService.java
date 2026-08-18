@@ -5,7 +5,7 @@ import com.hk.common.core.constant.Constants;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.redis.service.RedisService;
 import com.hk.common.security.utils.SecurityUtils;
-import com.hk.system.api.domain.vo.SysUserVO;
+import com.hk.system.api.domain.vo.UserVO;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Component;
 
@@ -46,7 +46,7 @@ public class SysPasswordService {
      * @param password 待校验密码
      * @param loginIp  登录地址
      */
-    public void validate(SysUserVO user, String password, String loginIp) {
+    public void validate(UserVO user, String password, String loginIp) {
         String username = user.getUserName();
         Integer retryCount = redisService.getCacheObject(getCacheKey(username));
         if (retryCount == null) {
@@ -74,7 +74,7 @@ public class SysPasswordService {
         clearLoginRecordCache(username);
     }
 
-    public boolean matches(SysUserVO user, String rawPassword) {
+    public boolean matches(UserVO user, String rawPassword) {
         return SecurityUtils.matchesPassword(rawPassword, user.getPassword());
     }
 

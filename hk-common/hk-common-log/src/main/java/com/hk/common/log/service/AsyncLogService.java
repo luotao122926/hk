@@ -2,7 +2,8 @@ package com.hk.common.log.service;
 
 import com.hk.common.core.constant.SecurityConstants;
 import com.hk.system.api.RemoteLogService;
-import com.hk.system.api.domain.SysOperLog;
+import com.hk.system.api.convert.OperLogConvert;
+import com.hk.system.api.domain.OperLog;
 import jakarta.annotation.Resource;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
@@ -18,11 +19,17 @@ public class AsyncLogService {
     private RemoteLogService remoteLogService;
 
     /**
+     * 操作日志实体与 DTO 转换器。
+     */
+    @Resource
+    private OperLogConvert operLogConvert;
+
+    /**
      * 保存系统日志记录
      */
     @Async
-    public void saveSysLog(SysOperLog sysOperLog) throws Exception {
-        remoteLogService.saveLog(sysOperLog, SecurityConstants.INNER);
+    public void saveSysLog(OperLog sysOperLog) throws Exception {
+        remoteLogService.saveLog(operLogConvert.toDto(sysOperLog), SecurityConstants.INNER);
     }
 }
 

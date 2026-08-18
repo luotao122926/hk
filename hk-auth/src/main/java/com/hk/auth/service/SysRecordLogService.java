@@ -6,8 +6,8 @@ import com.hk.common.core.domain.R;
 import com.hk.common.core.utils.StringUtils;
 import com.hk.system.api.RemoteLogService;
 import com.hk.system.api.RemoteUserService;
-import com.hk.system.api.domain.SysLogininfor;
-import com.hk.system.api.domain.SysUser;
+import com.hk.system.api.domain.dto.LogininforDTO;
+import com.hk.system.api.domain.dto.UserDTO;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Async;
@@ -41,7 +41,7 @@ public class SysRecordLogService {
      */
     @Async
     public void recordLoginInfor(String username, String status, String message, String loginIp) {
-        SysLogininfor loginInfor = new SysLogininfor();
+        LogininforDTO loginInfor = new LogininforDTO();
         loginInfor.setUserName(username);
         loginInfor.setIpaddr(loginIp);
         loginInfor.setMsg(message);
@@ -70,7 +70,7 @@ public class SysRecordLogService {
      */
     @Async
     public void recordUserLogin(Long userId, String loginIp, Date loginDate) {
-        SysUser sysUser = new SysUser();
+        UserDTO sysUser = new UserDTO();
         sysUser.setUserId(userId);
         sysUser.setLoginIp(loginIp);
         sysUser.setLoginDate(loginDate);

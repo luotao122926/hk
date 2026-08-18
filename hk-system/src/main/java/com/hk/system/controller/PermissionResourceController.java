@@ -2,9 +2,9 @@ package com.hk.system.controller;
 
 import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.security.utils.SecurityUtils;
-import com.hk.system.api.domain.SysUser;
+import com.hk.system.api.domain.User;
 import com.hk.system.service.IPermissionResourceService;
-import com.hk.system.service.ISysUserService;
+import com.hk.system.service.IUserService;
 import jakarta.annotation.Resource;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -21,7 +21,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class PermissionResourceController {
 
     @Resource
-    private ISysUserService userService;
+    private IUserService userService;
 
     @Resource
     private IPermissionResourceService permissionResourceService;
@@ -33,7 +33,7 @@ public class PermissionResourceController {
      */
     @GetMapping("/resource")
     public AjaxResult resource() {
-        SysUser user = userService.getById(SecurityUtils.getUserId());
+        User user = userService.getById(SecurityUtils.getUserId());
         if (user == null) {
             return AjaxResult.error("当前登录用户不存在，请重新登录");
         }

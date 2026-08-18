@@ -15,7 +15,7 @@ import com.hk.message.core.gateway.MessagePublisher;
 import com.hk.message.core.model.MessageCommand;
 import com.hk.message.core.model.MessageTarget;
 import com.hk.system.api.RemoteMessageService;
-import com.hk.system.api.domain.SysMessageOutboxDTO;
+import com.hk.system.api.domain.MessageOutboxDTO;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
@@ -128,7 +128,7 @@ public class ApAlgorithmMessageHandler implements AlgorithmMessageHandler {
             payload.setTitle(parseResult.isSuccess() ? "算法结果解析完成" : "算法结果解析失败");
             payload.setMessage(parseResult.getMessage());
             payload.setCompletedAt(LocalDateTime.now());
-            SysMessageOutboxDTO message = new SysMessageOutboxDTO();
+            MessageOutboxDTO message = new MessageOutboxDTO();
             message.setMessageId("algorithm-notify:" + context.getExecution().getExecutionId());
             message.setBusinessType(AlgorithmMessageConstants.NOTIFY_BUSINESS_TYPE);
             message.setTopic(AlgorithmMessageConstants.NOTIFY_TOPIC);

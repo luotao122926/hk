@@ -1,0 +1,66 @@
+package com.hk.system.service.impl;
+
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.hk.system.domain.Btn;
+import com.hk.system.mapper.BtnMapper;
+import com.hk.system.mapper.PageBtnMapper;
+import com.hk.system.mapper.RoleBtnMapper;
+import com.hk.system.service.IBtnService;
+import jakarta.annotation.Resource;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+
+@Service
+public class BtnServiceImpl extends ServiceImpl<BtnMapper, Btn> implements IBtnService {
+
+    @Resource
+    private BtnMapper btnMapper;
+
+    @Resource
+    private RoleBtnMapper roleBtnMapper;
+
+    @Resource
+    private PageBtnMapper pageBtnMapper;
+
+    public List<Btn> selectBtnList(Btn query) {
+        return btnMapper.selectBtnList(query);
+    }
+
+    public List<Btn> selectBtnAll() {
+        return btnMapper.selectBtnAll();
+    }
+
+    public Btn selectBtnById(Long btnId) {
+        return btnMapper.selectBtnById(btnId);
+    }
+
+    public int insertBtn(Btn btn) {
+        return btnMapper.insertBtn(btn);
+    }
+
+    public int updateBtn(Btn btn) {
+        return btnMapper.updateBtn(btn);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public int batchInsert(List<Btn> list) {
+        return list == null || list.isEmpty() ? 0 : btnMapper.batchInsert(list);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public int batchUpdate(List<Btn> list) {
+        return list == null || list.isEmpty() ? 0 : btnMapper.batchUpdate(list);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public int deleteBtnByIds(Long[] btnIds) {
+        if (btnIds == null || btnIds.length == 0) {
+            return 0;
+        }
+        roleBtnMapper.deleteByBtnIds(btnIds);
+        pageBtnMapper.deleteByBtnIds(btnIds);
+        return btnMapper.deleteBtnByIds(btnIds);
+    }
+}

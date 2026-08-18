@@ -2,7 +2,7 @@ package com.hk.system.api.factory;
 
 import com.hk.common.core.domain.R;
 import com.hk.system.api.RemoteUserService;
-import com.hk.system.api.domain.SysUser;
+import com.hk.system.api.domain.dto.UserDTO;
 import com.hk.system.api.model.LoginUser;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -28,12 +28,12 @@ public class RemoteUserFallbackFactory implements FallbackFactory<RemoteUserServ
             }
 
             @Override
-            public R<Boolean> registerUserInfo(SysUser sysUser, String source) {
+            public R<Boolean> registerUserInfo(UserDTO sysUser, String source) {
                 return R.fail("注册用户失败:" + throwable.getMessage());
             }
 
             @Override
-            public R<Boolean> recordUserLogin(SysUser sysUser, String source) {
+            public R<Boolean> recordUserLogin(UserDTO sysUser, String source) {
                 return R.fail("记录用户登录信息失败:" + throwable.getMessage());
             }
         };

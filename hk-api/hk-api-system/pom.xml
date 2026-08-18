@@ -17,6 +17,11 @@
 
     <dependencies>
 
+        <dependency>
+            <groupId>com.hk</groupId>
+            <artifactId>hk-api-common</artifactId>
+        </dependency>
+
         <!-- Hk Common Core-->
         <dependency>
             <groupId>com.hk</groupId>

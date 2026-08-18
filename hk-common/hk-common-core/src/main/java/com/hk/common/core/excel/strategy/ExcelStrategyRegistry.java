@@ -1,6 +1,8 @@
 package com.hk.common.core.excel.strategy;
 
 import com.hk.common.core.exception.ServiceException;
+import com.hk.common.core.exporter.strategy.ExportStrategy;
+import com.hk.common.core.importer.strategy.ImportStrategy;
 import com.hk.common.core.utils.StringUtils;
 
 import java.util.LinkedHashMap;
@@ -31,5 +33,21 @@ public class ExcelStrategyRegistry {
             throw new ServiceException("未找到对应的Excel策略: " + businessType);
         }
         return strategy;
+    }
+
+    public ImportStrategy<?> requireImportStrategy(String businessType) {
+        ExcelStrategy strategy = getStrategy(businessType);
+        if (strategy instanceof ImportStrategy<?> importStrategy) {
+            return importStrategy;
+        }
+        throw new IllegalStateException("Excel strategy does not support import: " + businessType);
+    }
+
+    public ExportStrategy<?> requireExportStrategy(String businessType) {
+        ExcelStrategy strategy = getStrategy(businessType);
+        if (strategy instanceof ExportStrategy<?> exportStrategy) {
+            return exportStrategy;
+        }
+        throw new IllegalStateException("Excel strategy does not support export: " + businessType);
     }
 }

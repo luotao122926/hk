@@ -12,8 +12,8 @@ import com.hk.common.core.utils.ip.IpUtils;
 import com.hk.common.redis.service.RedisService;
 import com.hk.common.security.utils.SecurityUtils;
 import com.hk.system.api.RemoteUserService;
-import com.hk.system.api.domain.SysUser;
-import com.hk.system.api.domain.vo.SysUserVO;
+import com.hk.system.api.domain.dto.UserDTO;
+import com.hk.system.api.domain.vo.UserVO;
 import com.hk.system.api.model.LoginUser;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
@@ -76,7 +76,7 @@ public class SysLoginService {
         }
 
         LoginUser userInfo = userResult.getData();
-        SysUserVO user = userInfo.getSysUser();
+        UserVO user = userInfo.getSysUser();
         if (UserStatus.DELETED.getCode().equals(user.getDelFlag())) {
             recordLogService.recordLoginInfor(username, Constants.LOGIN_FAIL, "对不起，您的账号已被删除", loginIp);
             throw new ServiceException("对不起，您的账号：" + username + " 已被删除");
@@ -120,7 +120,7 @@ public class SysLoginService {
             throw new ServiceException(userResult.getMsg());
         }
 
-        SysUserVO user = userResult.getData().getSysUser();
+        UserVO user = userResult.getData().getSysUser();
         if (!SecurityUtils.matchesPassword(password, user.getPassword())) {
             throw new ServiceException("密码错误，请重新输入");
         }
@@ -142,7 +142,7 @@ public class SysLoginService {
             throw new ServiceException("密码长度必须在5到20个字符之间");
         }
 
-        SysUser sysUser = new SysUser();
+        UserDTO sysUser = new UserDTO();
         sysUser.setUserName(username);
         sysUser.setNickName(username);
         sysUser.setPwdUpdateDate(DateUtils.getNowDate());

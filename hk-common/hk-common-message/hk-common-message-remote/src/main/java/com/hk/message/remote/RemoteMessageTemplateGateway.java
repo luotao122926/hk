@@ -4,7 +4,7 @@ import com.hk.message.core.enums.MessageChannelType;
 import com.hk.message.core.gateway.MessageTemplateGateway;
 import com.hk.message.core.model.MessageTemplate;
 import com.hk.system.api.RemoteMessageService;
-import com.hk.system.api.domain.vo.SysMessageTemplateVO;
+import com.hk.system.api.domain.vo.MessageTemplateVO;
 import org.springframework.stereotype.Component;
 
 /**
@@ -38,7 +38,7 @@ public class RemoteMessageTemplateGateway implements MessageTemplateGateway {
      */
     @Override
     public MessageTemplate findEnabled(String code, MessageChannelType channel) {
-        SysMessageTemplateVO dto = RemoteMessageResponseValidator.requireData(
+        MessageTemplateVO dto = RemoteMessageResponseValidator.requireData(
                 remoteMessageService.findTemplate(code, channel.name()), "查询消息模板");
         if (dto == null) {
             return null;

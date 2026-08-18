@@ -5,7 +5,7 @@ import com.hk.message.core.enums.MessageConsumeMode;
 import com.hk.message.core.gateway.MessageOutboxGateway;
 import com.hk.message.core.model.MessageEnvelope;
 import com.hk.system.api.RemoteMessageService;
-import com.hk.system.api.domain.SysMessageOutboxDTO;
+import com.hk.system.api.domain.MessageOutboxDTO;
 import org.springframework.stereotype.Component;
 
 /**
@@ -45,7 +45,7 @@ public class RemoteMessageOutboxGateway implements MessageOutboxGateway {
     @Override
     public void save(MessageEnvelope envelope) {
         try {
-            SysMessageOutboxDTO dto = new SysMessageOutboxDTO();
+            MessageOutboxDTO dto = new MessageOutboxDTO();
             dto.setDeliveryId(envelope.getDeliveryId());
             dto.setMessageId(envelope.getMessageId());
             dto.setBusinessType(envelope.getBusinessType());

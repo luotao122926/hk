@@ -1,6 +1,6 @@
 package com.hk.system.service.impl;
 
-import com.hk.system.api.domain.SysUser;
+import com.hk.system.api.domain.User;
 import com.hk.system.api.model.PermissionResource;
 import com.hk.system.domain.PermissionResourceRow;
 import com.hk.system.mapper.PermissionResourceMapper;
@@ -28,7 +28,7 @@ public class PermissionResourceServiceImpl implements IPermissionResourceService
     private PermissionResourceMapper permissionResourceMapper;
 
     @Override
-    public PermissionResource getResource(SysUser user) {
+    public PermissionResource getResource(User user) {
         PermissionResource result = new PermissionResource();
         Map<Long, PermissionResource.SystemResource> systems = new LinkedHashMap<>();
         Map<String, PermissionResource.MenuResource> menus = new LinkedHashMap<>();

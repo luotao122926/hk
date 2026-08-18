@@ -1,0 +1,263 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hk.system.mapper.SystemMapper">
+    <resultMap type="com.hk.system.api.domain.System" id="SysSystemResult">
+        <id property="systemId" column="system_id"/>
+        <result property="systemCode" column="system_code"/>
+        <result property="systemName" column="system_name"/>
+        <result property="systemType" column="system_type"/>
+        <result property="icon" column="icon"/>
+        <result property="path" column="path"/>
+        <result property="orderNum" column="order_num"/>
+        <result property="status" column="status"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="remark" column="remark"/>
+    </resultMap>
+
+    <sql id="selectSystemVo">
+        select system_id,
+               system_code,
+               system_name,
+               system_type,
+               icon,
+               path,
+               order_num,
+               status,
+               create_by,
+               create_time,
+               update_by,
+               update_time,
+               remark
+        from sys_system
+    </sql>
+
+    <select id="selectSystemList" parameterType="com.hk.system.api.domain.System" resultMap="SysSystemResult">
+        <include refid="selectSystemVo"/>
+        where 1 = 1
+        <if test="systemId != null and systemId != 0">
+            and system_id = #{systemId}
+        </if>
+        <if test="systemCode != null and systemCode != ''">
+            and system_code like concat('%', #{systemCode}, '%')
+        </if>
+        <if test="systemName != null and systemName != ''">
+            and system_name like concat('%', #{systemName}, '%')
+        </if>
+        <if test="systemType != null and systemType != ''">
+            and system_type = #{systemType}
+        </if>
+        <if test="status != null and status != ''">
+            and status = #{status}
+        </if>
+        <if test="params.beginTime != null and params.beginTime != ''">
+            and date_format(create_time,'%Y%m%d') &gt;= date_format(#{params.beginTime},'%Y%m%d')
+        </if>
+        <if test="params.endTime != null and params.endTime != ''">
+            and date_format(create_time,'%Y%m%d') &lt;= date_format(#{params.endTime},'%Y%m%d')
+        </if>
+        order by order_num, system_id
+    </select>
+
+    <select id="selectSystemAll" resultMap="SysSystemResult">
+        <include refid="selectSystemVo"/>
+        where status = '0'
+        order by order_num, system_id
+    </select>
+
+    <select id="selectSystemListByUserId" parameterType="java.lang.Long" resultMap="SysSystemResult">
+        select distinct s.system_id,
+                        s.system_code,
+                        s.system_name,
+                        s.system_type,
+                        s.icon,
+                        s.path,
+                        s.order_num,
+                        s.status,
+                        s.create_by,
+                        s.create_time,
+                        s.update_by,
+                        s.update_time,
+                        s.remark
+        from sys_system s
+                 inner join sys_role_system rs on rs.system_id = s.system_id
+                 inner join sys_role r on r.role_id = rs.role_id
+                 inner join sys_user_role ur on ur.role_id = r.role_id
+        where ur.user_id = #{userId}
+          and s.status = '0'
+          and r.status = '0'
+          and r.del_flag = '0'
+        order by s.order_num, s.system_id
+    </select>
+
+    <select id="selectSystemListByRoleId" parameterType="java.lang.Long" resultType="java.lang.Long">
+        select rs.system_id
+        from sys_role_system rs
+                 left join sys_system s on s.system_id = rs.system_id
+        where rs.role_id = #{roleId}
+        order by s.order_num, s.system_id
+    </select>
+
+    <select id="selectSystemById" parameterType="java.lang.Long" resultMap="SysSystemResult">
+        <include refid="selectSystemVo"/>
+        where system_id = #{systemId}
+    </select>
+
+    <select id="checkSystemNameUnique" parameterType="java.lang.String" resultMap="SysSystemResult">
+        <include refid="selectSystemVo"/>
+        where system_name = #{systemName}
+        limit 1
+    </select>
+
+    <select id="checkSystemCodeUnique" parameterType="java.lang.String" resultMap="SysSystemResult">
+        <include refid="selectSystemVo"/>
+        where system_code = #{systemCode}
+        limit 1
+    </select>
+
+    <select id="countRoleSystemBySystemId" parameterType="java.lang.Long" resultType="java.lang.Integer">
+        select count(1)
+        from sys_role_system
+        where system_id = #{systemId}
+    </select>
+
+    <select id="countSystemByTypeExcludingId" resultType="java.lang.Integer">
+        select count(1)
+        from sys_system
+        where system_type = #{systemType}
+        <if test="excludeSystemId != null">
+            and system_id != #{excludeSystemId}
+        </if>
+    </select>
+
+    <insert id="insertSystem" parameterType="com.hk.system.api.domain.System" useGeneratedKeys="true"
+            keyProperty="systemId">
+        insert into sys_system(
+        <if test="systemId != null and systemId != 0">
+            system_id,
+        </if>
+        <if test="systemCode != null and systemCode != ''">
+            system_code,
+        </if>
+        <if test="systemName != null and systemName != ''">
+            system_name,
+        </if>
+        <if test="systemType != null and systemType != ''">
+            system_type,
+        </if>
+        <if test="icon != null">
+            icon,
+        </if>
+        <if test="path != null">
+            path,
+        </if>
+        <if test="orderNum != null">
+            order_num,
+        </if>
+        <if test="status != null and status != ''">
+            status,
+        </if>
+        <if test="remark != null and remark != ''">
+            remark,
+        </if>
+        <if test="createBy != null and createBy != ''">
+            create_by,
+        </if>
+        create_time
+        ) values (
+        <if test="systemId != null and systemId != 0">
+            #{systemId},
+        </if>
+        <if test="systemCode != null and systemCode != ''">
+            #{systemCode},
+        </if>
+        <if test="systemName != null and systemName != ''">
+            #{systemName},
+        </if>
+        <if test="systemType != null and systemType != ''">
+            #{systemType},
+        </if>
+        <if test="icon != null">
+            #{icon},
+        </if>
+        <if test="path != null">
+            #{path},
+        </if>
+        <if test="orderNum != null">
+            #{orderNum},
+        </if>
+        <if test="status != null and status != ''">
+            #{status},
+        </if>
+        <if test="remark != null and remark != ''">
+            #{remark},
+        </if>
+        <if test="createBy != null and createBy != ''">
+            #{createBy},
+        </if>
+        sysdate()
+        )
+    </insert>
+
+    <insert id="batchInsert">
+        insert into sys_system
+        (system_code, system_name, system_type, icon, path, order_num, status, create_by, create_time, remark)
+        values
+        <foreach collection="list" item="item" separator=",">
+            (#{item.systemCode}, #{item.systemName}, #{item.systemType}, #{item.icon}, #{item.path}, #{item.orderNum},
+            #{item.status}, #{item.createBy}, sysdate(), #{item.remark})
+        </foreach>
+    </insert>
+
+    <update id="updateSystem" parameterType="com.hk.system.api.domain.System">
+        update sys_system
+        <set>
+            <if test="systemCode != null and systemCode != ''">
+                system_code = #{systemCode},
+            </if>
+            <if test="systemName != null and systemName != ''">
+                system_name = #{systemName},
+            </if>
+            <if test="systemType != null and systemType != ''">
+                system_type = #{systemType},
+            </if>
+            <if test="icon != null">
+                icon = #{icon},
+            </if>
+            <if test="path != null">
+                path = #{path},
+            </if>
+            <if test="orderNum != null">
+                order_num = #{orderNum},
+            </if>
+            <if test="status != null and status != ''">
+                status = #{status},
+            </if>
+            <if test="remark != null">
+                remark = #{remark},
+            </if>
+            <if test="updateBy != null and updateBy != ''">
+                update_by = #{updateBy},
+            </if>
+            update_time = sysdate()
+        </set>
+        where system_id = #{systemId}
+    </update>
+
+    <delete id="deleteSystemById" parameterType="java.lang.Long">
+        delete
+        from sys_system
+        where system_id = #{systemId}
+    </delete>
+
+    <delete id="deleteSystemByIds" parameterType="java.lang.Long">
+        delete from sys_system where system_id in
+        <foreach collection="array" item="systemId" open="(" separator="," close=")">
+            #{systemId}
+        </foreach>
+    </delete>
+</mapper>

@@ -1,5 +1,8 @@
 package com.hk.common.core.importer.config;
 
+import com.hk.common.core.common.controller.CommonController;
+import com.hk.common.core.common.factory.CommonEnumFactory;
+import com.hk.common.core.common.service.CommonServiceImpl;
 import com.hk.common.core.excel.strategy.ExcelStrategy;
 import com.hk.common.core.excel.strategy.ExcelStrategyRegistry;
 import com.hk.common.core.importer.mapper.ImportLogMapper;
@@ -13,6 +16,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Import;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.sql.DataSource;
@@ -29,6 +33,7 @@ import java.util.List;
 @ConditionalOnBean(DataSource.class)
 @ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
 @MapperScan(basePackageClasses = ImportLogMapper.class)
+@Import({CommonController.class, CommonEnumFactory.class, CommonServiceImpl.class})
 public class ImportAutoConfiguration {
 
     /**

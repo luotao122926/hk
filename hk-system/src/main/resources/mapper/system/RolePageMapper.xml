@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hk.system.mapper.RolePageMapper">
+    <resultMap id="Result" type="com.hk.system.domain.RolePage">
+        <result property="roleId" column="role_id"/>
+        <result property="systemId" column="system_id"/>
+        <result property="menuId" column="menu_id"/>
+        <result property="pageId" column="page_id"/>
+    </resultMap>
+    <select id="selectPageIdsByRoleId" resultType="java.lang.Long">
+        select page_id
+        from sys_role_page
+        where role_id = #{roleId}
+        order by page_id
+    </select>
+    <select id="selectByRoleId" resultMap="Result">
+        select role_id, system_id, menu_id, page_id
+        from sys_role_page
+        where role_id = #{roleId}
+    </select>
+    <delete id="deleteRolePageByRoleId">
+        delete
+        from sys_role_page
+        where role_id = #{roleId}
+    </delete>
+    <delete id="deleteRolePage">
+        delete from sys_role_page where role_id in
+        <foreach collection="array" item="roleId" open="(" separator="," close=")">
+            #{roleId}
+        </foreach>
+    </delete>
+    <delete id="deleteBySystemAndMenuIds">
+        delete from sys_role_page
+        where system_id = #{systemId}
+          and menu_id in
+        <foreach collection="menuIds" item="menuId" open="(" separator="," close=")">
+            #{menuId}
+        </foreach>
+    </delete>
+    <delete id="deleteBySystemAndPage">
+        delete from sys_role_page
+        where system_id = #{systemId}
+          and page_id = #{pageId}
+    </delete>
+    <delete id="deleteByPageIds">
+        delete from sys_role_page
+        where page_id in
+        <foreach collection="pageIds" item="pageId" open="(" separator="," close=")">
+            #{pageId}
+        </foreach>
+    </delete>
+    <insert id="batchRolePage">
+        insert ignore into sys_role_page(role_id, system_id, menu_id, page_id) values
+        <foreach collection="list" item="item" separator=",">
+            (#{item.roleId}, #{item.systemId}, #{item.menuId}, #{item.pageId})
+        </foreach>
+    </insert>
+</mapper>

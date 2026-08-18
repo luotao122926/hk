@@ -2,9 +2,9 @@ package com.hk.system.api;
 
 import com.hk.common.core.constant.ServiceNameConstants;
 import com.hk.common.core.domain.R;
-import com.hk.system.api.domain.SysMessageConsumeDTO;
-import com.hk.system.api.domain.SysMessageOutboxDTO;
-import com.hk.system.api.domain.vo.SysMessageTemplateVO;
+import com.hk.system.api.domain.MessageConsumeDTO;
+import com.hk.system.api.domain.MessageOutboxDTO;
+import com.hk.system.api.domain.vo.MessageTemplateVO;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -26,7 +26,7 @@ public interface RemoteMessageService {
      * @return 模板数据
      */
     @PostMapping("/internal/message/template")
-    R<SysMessageTemplateVO> findTemplate(
+    R<MessageTemplateVO> findTemplate(
             @RequestParam("templateCode") String templateCode,
             @RequestParam("channel") String channel);
 
@@ -37,7 +37,7 @@ public interface RemoteMessageService {
      * @return 保存结果
      */
     @PostMapping("/internal/message/outbox")
-    R<Boolean> saveOutbox(@RequestBody SysMessageOutboxDTO outbox);
+    R<Boolean> saveOutbox(@RequestBody MessageOutboxDTO outbox);
 
     /**
      * 标记发件箱消息正在发送。
@@ -101,7 +101,7 @@ public interface RemoteMessageService {
      * @return 保存结果
      */
     @PostMapping("/internal/message/consume")
-    R<Boolean> saveConsume(@RequestBody SysMessageConsumeDTO consume);
+    R<Boolean> saveConsume(@RequestBody MessageConsumeDTO consume);
 
     /**
      * 判断消息是否已经消费成功。

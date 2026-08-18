@@ -2,8 +2,8 @@ package com.hk.system.api.factory;
 
 import com.hk.common.core.domain.R;
 import com.hk.system.api.RemoteLogService;
-import com.hk.system.api.domain.SysLogininfor;
-import com.hk.system.api.domain.SysOperLog;
+import com.hk.system.api.domain.dto.LogininforDTO;
+import com.hk.system.api.domain.dto.OperLogDTO;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.cloud.openfeign.FallbackFactory;
@@ -23,12 +23,12 @@ public class RemoteLogFallbackFactory implements FallbackFactory<RemoteLogServic
         log.error("日志服务调用失败:{}", throwable.getMessage());
         return new RemoteLogService() {
             @Override
-            public R<Boolean> saveLog(SysOperLog sysOperLog, String source) {
+            public R<Boolean> saveLog(OperLogDTO sysOperLog, String source) {
                 return R.fail("保存操作日志失败:" + throwable.getMessage());
             }
 
             @Override
-            public R<Boolean> saveLogininfor(SysLogininfor sysLogininfor, String source) {
+            public R<Boolean> saveLogininfor(LogininforDTO sysLogininfor, String source) {
                 return R.fail("保存登录日志失败:" + throwable.getMessage());
             }
         };

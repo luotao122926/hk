@@ -1,0 +1,24 @@
+package com.hk.system.api.domain.dto;
+
+import com.hk.common.core.web.domain.BaseDTO;
+import lombok.Getter;
+import lombok.Setter;
+
+/**
+ * FileDTO
+ */
+@Getter
+@Setter
+public class FileDTO extends BaseDTO {
+    private static final long serialVersionUID = 1L;
+
+    /**
+     * 鏂囦欢鍚嶇О
+     */
+    private String name;
+
+    /**
+     * 鏂囦欢鍦板潃
+     */
+    private String url;
+}

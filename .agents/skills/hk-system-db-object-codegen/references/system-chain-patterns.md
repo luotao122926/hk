@@ -19,7 +19,7 @@ private Long postId;
   - `@NotBlank(message = "...不能为空")`
   - `@Size(min = 0, max = N, message = "...不能超过N个字符")`
 - Add `@Excel` annotations only when export/import is in scope or a nearby object with the same management style uses it.
-- Add `toString()` with `ToStringBuilder` when following older system entities such as `SysConfig`; otherwise keep the newer local entity style if the closest object omits it.
+- Add `toString()` with `ToStringBuilder` when following older system entities such as `Config`; otherwise keep the newer local entity style if the closest object omits it.
 
 ## Controller
 
@@ -40,34 +40,44 @@ private Long postId;
 return error("新增岗位'" + post.getPostName() + "'失败，岗位名称已存在");
 ```
 
+## DTO
+
+- Generate a DTO only when the user requests one or the surrounding object family already uses DTO conversion.
+- Use a plain request class. Do not extend `BaseDTO` or implement `Serializable`, and do not declare
+  `serialVersionUID`.
+- Do not copy `BaseEntity` technical fields such as `createBy`, `createTime`, `updateBy`, `updateTime`,
+  `searchValue`, or `params` into the DTO. The controller or service writes audit fields on the converted entity.
+- Keep fields such as `remark` only when they are editable inputs for the corresponding API.
+- Add separate Chinese JavaDoc to every field.
+
 ## Service Interface
 
-- Name: `ISysXxxService`.
-- Extend `IService<SysXxx>`.
+- Name: `IXxxService`.
+- Extend `IService<Xxx>`.
 - Declare custom list, delete validation, unique checks, and option-select methods only when needed.
 - Add Chinese JavaDoc for every method, including parameters and return values.
 
 Common signatures:
 
 ```java
-List<SysXxx> selectXxxList(SysXxx xxx);
+List<Xxx> selectXxxList(Xxx xxx);
 
-boolean checkXxxNameUnique(SysXxx xxx);
+boolean checkXxxNameUnique(Xxx xxx);
 
 int deleteXxxByIds(Long[] xxxIds);
 ```
 
 ## Service Implementation
 
-- Name: `SysXxxServiceImpl`.
-- Extend `ServiceImpl<SysXxxMapper, SysXxx>` and implement `ISysXxxService`.
+- Name: `XxxServiceImpl`.
+- Extend `ServiceImpl<XxxMapper, Xxx>` and implement `IXxxService`.
 - Annotate with `@Service`.
 - Inject mapper with `@Resource` when custom mapper methods are used.
 - List method delegates to mapper:
 
 ```java
 @Override
-public List<SysXxx> selectXxxList(SysXxx xxx) {
+public List<Xxx> selectXxxList(Xxx xxx) {
     return xxxMapper.selectXxxList(xxx);
 }
 ```
@@ -76,7 +86,7 @@ public List<SysXxx> selectXxxList(SysXxx xxx) {
 
 ```java
 Long xxxId = StringUtils.isNull(xxx.getXxxId()) ? -1L : xxx.getXxxId();
-SysXxx info = xxxMapper.checkXxxNameUnique(xxx.getXxxName());
+Xxx info = xxxMapper.checkXxxNameUnique(xxx.getXxxName());
 if (StringUtils.isNotNull(info) && info.getXxxId().longValue() != xxxId.longValue()) {
     return UserConstants.NOT_UNIQUE;
 }
@@ -92,30 +102,30 @@ return removeBatchByIds(Arrays.asList(xxxIds)) ? xxxIds.length : 0;
 
 ## Mapper Interface
 
-- Name: `SysXxxMapper`.
-- Extend `BaseMapper<SysXxx>`.
+- Name: `XxxMapper`.
+- Extend `BaseMapper<Xxx>`.
 - Declare custom XML-backed methods only:
 
 ```java
-List<SysXxx> selectXxxList(SysXxx xxx);
+List<Xxx> selectXxxList(Xxx xxx);
 
-SysXxx checkXxxNameUnique(String xxxName);
+Xxx checkXxxNameUnique(String xxxName);
 ```
 
 - Add Chinese JavaDoc for interface and every method.
 
 ## Mapper XML
 
-- Location: `hk-system/src/main/resources/mapper/system/SysXxxMapper.xml`.
-- Namespace: `com.hk.system.mapper.SysXxxMapper`.
-- Use a `resultMap` named `SysXxxResult`.
+- Location: `hk-system/src/main/resources/mapper/system/XxxMapper.xml`.
+- Namespace: `com.hk.system.mapper.XxxMapper`.
+- Use a `resultMap` named `XxxResult`.
 - Use reusable SQL named `selectXxxVo` for the base select list.
 - Map inherited base fields when the table has them:
   - `create_by`, `create_time`, `update_by`, `update_time`, `remark`.
 - List query style:
 
 ```xml
-<select id="selectXxxList" parameterType="com.hk.system.domain.SysXxx" resultMap="SysXxxResult">
+<select id="selectXxxList" parameterType="com.hk.system.domain.Xxx" resultMap="XxxResult">
     <include refid="selectXxxVo"/>
     <where>
         <if test="xxxName != null and xxxName != ''">
@@ -137,7 +147,7 @@ SysXxx checkXxxNameUnique(String xxxName);
 - Unique checks use the local pattern unless cross-database SQL is required:
 
 ```xml
-<select id="checkXxxNameUnique" parameterType="java.lang.String" resultMap="SysXxxResult">
+<select id="checkXxxNameUnique" parameterType="java.lang.String" resultMap="XxxResult">
     <include refid="selectXxxVo"/>
     where xxx_name = #{xxxName} limit 1
 </select>

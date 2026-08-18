@@ -1,0 +1,24 @@
+package com.hk.system.api.domain.vo;
+
+import com.hk.common.core.web.domain.BaseVO;
+import lombok.Getter;
+import lombok.Setter;
+
+/**
+ * FileVO
+ */
+@Getter
+@Setter
+public class FileVO extends BaseVO {
+    private static final long serialVersionUID = 1L;
+
+    /**
+     * 鏂囦欢鍚嶇О
+     */
+    private String name;
+
+    /**
+     * 鏂囦欢鍦板潃
+     */
+    private String url;
+}

@@ -1,0 +1,53 @@
+package com.hk.system.api.domain.vo;
+
+import com.hk.common.core.web.domain.BaseVO;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.util.Date;
+
+/**
+ * OperLogVO
+ */
+@Getter
+@Setter
+public class OperLogVO extends BaseVO {
+    private static final long serialVersionUID = 1L;
+
+    private Long operId;
+
+    private String title;
+
+    private Integer businessType;
+
+    /**
+     * 涓氬姟绫诲瀷鏁扮粍
+     */
+    private Integer[] businessTypes;
+
+    private String method;
+
+    private String requestMethod;
+
+    private Integer operatorType;
+
+    private String operName;
+
+    private String deptName;
+
+    private String operUrl;
+
+    private String operIp;
+
+    private String operParam;
+
+    private String jsonResult;
+
+    private Integer status;
+
+    private String errorMsg;
+
+    private Date operTime;
+
+    private Long costTime;
+}

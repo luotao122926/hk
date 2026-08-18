@@ -1,6 +1,6 @@
 package com.hk.system.service;
 
-import com.hk.system.api.domain.SysUser;
+import com.hk.system.api.domain.User;
 import com.hk.system.api.model.PermissionResource;
 
 /**
@@ -17,5 +17,5 @@ public interface IPermissionResourceService {
      * @param user authenticated database user
      * @return resource tree filtered by user type and role grants
      */
-    PermissionResource getResource(SysUser user);
+    PermissionResource getResource(User user);
 }

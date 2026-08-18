@@ -7,7 +7,7 @@ import com.hk.common.core.context.SecurityContextHolder;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.datasource.model.TenantDataSourceConfig;
 import com.hk.common.datasource.service.TenantRuntimeDataSourceManager;
-import com.hk.system.api.domain.vo.SysUserVO;
+import com.hk.system.api.domain.vo.UserVO;
 import com.hk.system.api.model.LoginUser;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -167,7 +167,7 @@ class TenantBusinessDataSourceInterceptorTest {
      * @param tenantDataSourceKeys 授权租户标识字符串与数据源键映射
      */
     private void setLoginUser(String userType, Map<String, String> tenantDataSourceKeys) {
-        SysUserVO user = new SysUserVO();
+        UserVO user = new UserVO();
         user.setUserId(8L);
         user.setUserType(userType);
         LoginUser loginUser = new LoginUser();

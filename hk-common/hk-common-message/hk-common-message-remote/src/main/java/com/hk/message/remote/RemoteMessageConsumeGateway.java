@@ -4,7 +4,7 @@ import com.hk.message.core.enums.MessageConsumeClaim;
 import com.hk.message.core.gateway.MessageConsumeGateway;
 import com.hk.message.core.model.MessageEnvelope;
 import com.hk.system.api.RemoteMessageService;
-import com.hk.system.api.domain.SysMessageConsumeDTO;
+import com.hk.system.api.domain.MessageConsumeDTO;
 import org.springframework.stereotype.Component;
 
 /**
@@ -73,7 +73,7 @@ public class RemoteMessageConsumeGateway implements MessageConsumeGateway {
             String consumerCode,
             boolean success,
             String errorMessage) {
-        SysMessageConsumeDTO dto = new SysMessageConsumeDTO();
+        MessageConsumeDTO dto = new MessageConsumeDTO();
         dto.setMessageId(envelope.getMessageId());
         dto.setConsumerCode(consumerCode);
         dto.setStatus(success ? "1" : "2");

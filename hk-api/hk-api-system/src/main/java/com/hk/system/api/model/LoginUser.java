@@ -1,7 +1,7 @@
 package com.hk.system.api.model;
 
 import com.hk.common.core.model.DataScopeSnapshot;
-import com.hk.system.api.domain.vo.SysUserVO;
+import com.hk.system.api.domain.vo.UserVO;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -67,7 +67,7 @@ public class LoginUser implements Serializable {
     /**
      * 用户信息
      */
-    private SysUserVO sysUser;
+    private UserVO sysUser;
 
     /**
      * 登录后默认使用的租户标识。

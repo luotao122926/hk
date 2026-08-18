@@ -1,0 +1,37 @@
+package com.hk.system.domain.dto;
+
+import lombok.Getter;
+import lombok.Setter;
+
+import java.util.Date;
+
+/**
+ * 公告已读记录请求数据传输对象。
+ *
+ * @author hk
+ * @date 2026-08-18 14:57:19
+ */
+@Getter
+@Setter
+public class NoticeReadDTO {
+    /**
+     * 阅读记录标识。
+     */
+    private Long readId;
+
+    /**
+     * 公告标识。
+     */
+    private Long noticeId;
+
+    /**
+     * 用户标识。
+     */
+    private Long userId;
+
+    /**
+     * 阅读时间。
+     */
+    private Date readTime;
+
+}

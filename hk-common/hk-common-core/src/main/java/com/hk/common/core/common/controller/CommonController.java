@@ -1,7 +1,9 @@
 package com.hk.common.core.common.controller;
 
 import com.hk.common.core.common.factory.CommonEnumFactory;
+import com.hk.common.core.common.service.CommonService;
 import com.hk.common.core.context.SecurityContextHolder;
+import com.hk.common.core.domain.R;
 import com.hk.common.core.enums.BaseCodeEnum;
 import com.hk.common.core.excel.strategy.ExcelStrategy;
 import com.hk.common.core.excel.strategy.ExcelStrategyRegistry;
@@ -14,7 +16,7 @@ import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.BeanUtils;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.web.bind.ServletRequestDataBinder;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -26,12 +28,16 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 公共接口
+ * 公共接口，统一承载跨业务模块复用的基础能力。
+ *
+ * @author hk
+ * @date 2026-08-18 12:00:00
  */
 @RestController
-@RequestMapping("/common")
-@ConditionalOnBean(ExcelStrategyRegistry.class)
 public class CommonController {
+
+    @Resource
+    private ObjectProvider<CommonService> commonServiceProvider;
 
     @Resource
     private ExcelStrategyRegistry excelStrategyRegistry;
@@ -39,12 +45,12 @@ public class CommonController {
     @Resource
     private CommonEnumFactory commonEnumFactory;
 
-    @PostMapping("/import/data/{businessType}")
+    @PostMapping("/common/import/data/{businessType}")
     public AjaxResult importData(@PathVariable String businessType,
                                  @RequestParam("file") MultipartFile file,
                                  @RequestParam(value = "updateSupport", defaultValue = "false")
                                  boolean updateSupport) throws IOException {
-        ImportStrategy<?> strategy = requireImportStrategy(businessType);
+        ImportStrategy<?> strategy = excelStrategyRegistry.requireImportStrategy(businessType);
         String operName = SecurityContextHolder.getUserName();
         if (StringUtils.isEmpty(operName)) {
             operName = "system";
@@ -53,17 +59,17 @@ public class CommonController {
         return AjaxResult.success(result.getMessage(), result);
     }
 
-    @PostMapping("/import/template/{businessType}")
+    @PostMapping("/common/import/template/{businessType}")
     public void importTemplate(@PathVariable String businessType,
                                HttpServletResponse response) throws IOException {
-        requireImportStrategy(businessType).importTemplate(response);
+        excelStrategyRegistry.requireImportStrategy(businessType).importTemplate(response);
     }
 
-    @PostMapping("/export/data/{businessType}")
+    @PostMapping("/common/export/data/{businessType}")
     public void export(@PathVariable String businessType,
                        HttpServletRequest request,
                        HttpServletResponse response) {
-        ExportStrategy<?> strategy = requireExportStrategy(businessType);
+        ExportStrategy<?> strategy = excelStrategyRegistry.requireExportStrategy(businessType);
         Object query = BeanUtils.instantiateClass(strategy.getEntityClass());
         ServletRequestDataBinder binder = new ServletRequestDataBinder(query, "query");
         binder.bind(request);
@@ -76,33 +82,17 @@ public class CommonController {
         strategy.export(response, data);
     }
 
-    @PostMapping("/export/template/{businessType}")
+    @PostMapping("/common/export/template/{businessType}")
     public void exportTemplate(@PathVariable String businessType, HttpServletResponse response) {
-        requireExportStrategy(businessType).exportTemplate(response);
+        excelStrategyRegistry.requireExportStrategy(businessType).exportTemplate(response);
     }
 
-    private ImportStrategy<?> requireImportStrategy(String businessType) {
-        ExcelStrategy strategy = excelStrategyRegistry.getStrategy(businessType);
-        if (strategy instanceof ImportStrategy<?> importStrategy) {
-            return importStrategy;
-        }
-        throw new IllegalStateException("Excel strategy does not support import: " + businessType);
-    }
-
-    private ExportStrategy<?> requireExportStrategy(String businessType) {
-        ExcelStrategy strategy = excelStrategyRegistry.getStrategy(businessType);
-        if (strategy instanceof ExportStrategy<?> exportStrategy) {
-            return exportStrategy;
-        }
-        throw new IllegalStateException("Excel strategy does not support export: " + businessType);
-    }
-
-    @GetMapping("/enums")
+    @GetMapping("/common/enums")
     public AjaxResult enums() {
         return AjaxResult.success(commonEnumFactory.getEnumTypes());
     }
 
-    @GetMapping("/enums/{name}")
+    @GetMapping("/common/enums/{name}")
     public AjaxResult getEnumByName(@PathVariable String name) {
         List<BaseCodeEnum> enums = commonEnumFactory.getByName(name);
         if (enums.isEmpty()) {
@@ -119,8 +109,113 @@ public class CommonController {
         return AjaxResult.success(result);
     }
 
-    @GetMapping("/enums/cache")
+    @GetMapping("/common/enums/cache")
     public AjaxResult enumCache() {
         return AjaxResult.success(commonEnumFactory.getAll());
+    }
+
+    /**
+     * 根据 DTO 查询对象集合。
+     *
+     * @param objectClass DTO 类型
+     * @param query DTO 查询参数
+     * @return VO 集合
+     */
+    @PostMapping("/internal/common/query/dto")
+    public <V> R<List<V>> queryByDto(@RequestParam("objectClass") Class<?> objectClass,
+                                     @RequestBody Object query) {
+        return requireCommonService().queryByDto(objectClass, query);
+    }
+
+    /**
+     * 根据 Map 查询对象集合。
+     *
+     * @param objectClass DTO 或实体类型
+     * @param query Map 查询参数
+     * @return VO 集合
+     */
+    @PostMapping("/internal/common/query/map")
+    public <V> R<List<V>> queryByMap(@RequestParam("objectClass") Class<?> objectClass,
+                                     @RequestBody Map<String, Object> query) {
+        return requireCommonService().queryByMap(objectClass, query);
+    }
+
+    /**
+     * 根据 Map 查询原始对象集合。
+     *
+     * @param objectClass DTO 或实体类型
+     * @param query Map 查询参数
+     * @return 原始对象 Map 集合
+     */
+    @PostMapping("/internal/common/query/map/raw")
+    public R<List<Map<String, Object>>> queryMapRaw(
+            @RequestParam("objectClass") Class<?> objectClass,
+            @RequestBody Map<String, Object> query) {
+        return requireCommonService().queryMapRaw(objectClass, query);
+    }
+
+    /**
+     * 根据主键查询对象详情。
+     *
+     * @param objectClass DTO 或实体类型
+     * @param id 主键
+     * @return VO 对象
+     */
+    @PostMapping("/internal/common/detail")
+    public <V> R<V> getById(@RequestParam("objectClass") Class<?> objectClass,
+                            @RequestParam("id") Long id) {
+        return requireCommonService().getById(objectClass, id);
+    }
+
+    /**
+     * 根据 DTO 新增业务对象。
+     *
+     * @param objectClass DTO 类型
+     * @param object 新增 DTO
+     * @return 是否新增成功
+     */
+    @PostMapping("/internal/common/add")
+    public <T> R<Boolean> add(@RequestParam("objectClass") Class<T> objectClass,
+                              @RequestBody T object) {
+        return requireCommonService().add(objectClass, object);
+    }
+
+    /**
+     * 根据 DTO 修改业务对象。
+     *
+     * @param objectClass DTO 类型
+     * @param object 修改 DTO
+     * @return 是否修改成功
+     */
+    @PostMapping("/internal/common/edit")
+    public <T> R<Boolean> edit(@RequestParam("objectClass") Class<T> objectClass,
+                               @RequestBody T object) {
+        return requireCommonService().edit(objectClass, object);
+    }
+
+    /**
+     * 根据主键数组批量删除业务对象。
+     *
+     * @param objectClass DTO 或实体类型
+     * @param ids 主键数组
+     * @return 是否删除成功
+     */
+    @PostMapping("/internal/common/remove")
+    public R<Boolean> remove(@RequestParam("objectClass") Class<?> objectClass,
+                             @RequestBody Long[] ids) {
+        return requireCommonService().remove(objectClass, ids);
+    }
+
+    /**
+     * 获取当前业务模块提供的通用对象服务。
+     *
+     * @return 通用对象服务
+     */
+    private CommonService requireCommonService() {
+        CommonService service = commonServiceProvider.getIfAvailable();
+        if (service == null) {
+            throw new IllegalStateException("当前服务未提供通用对象处理能力");
+        }
+        return service;
     }
 }
