@@ -13,6 +13,7 @@ import com.hk.system.domain.dto.MenuDTO;
 import com.hk.system.convert.MenuConvert;
 import com.hk.system.domain.SystemMenu;
 import com.hk.system.domain.vo.MetaVO;
+import com.hk.system.domain.vo.RouteNode;
 import com.hk.system.domain.vo.RouterVO;
 import com.hk.system.domain.vo.TreeSelect;
 import com.hk.system.mapper.*;
@@ -90,20 +91,21 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements IM
     }
 
     /**
-     * 根据用户ID查询菜单
+     * 根据用户和系统查询组合路由节点。
      *
-     * @param userId 用户名称
-     * @return 菜单列表
+     * @param userId 用户标识
+     * @param systemId 系统标识
+     * @return 路由节点列表
      */
     @Override
-    public List<Menu> selectMenuTreeByUserId(Long userId, Long systemId) {
-        List<Menu> menus = null;
+    public List<RouteNode> selectRouteTreeByUserId(Long userId, Long systemId) {
+        List<RouteNode> routes;
         if (SecurityUtils.isAdmin(userId)) {
-            menus = menuMapper.selectMenuTreeAll(systemId);
+            routes = menuMapper.selectRouteTreeAll(systemId);
         } else {
-            menus = menuMapper.selectMenuTreeByUserId(userId, systemId);
+            routes = menuMapper.selectRouteTreeByUserId(userId, systemId);
         }
-        return menus;
+        return routes;
     }
 
     /**
@@ -121,53 +123,60 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements IM
     /**
      * 构建前端路由所需要的菜单
      *
-     * @param menus 菜单列表
+     * @param routes 路由节点列表
      * @return 路由列表
      */
     @Override
-    public List<RouterVO> buildMenus(List<Menu> menus) {
-        return buildMenus(menus, MENU_ROOT_ID);
+    public List<RouterVO> buildMenus(List<RouteNode> routes) {
+        return buildMenus(routes, MENU_ROOT_ID);
     }
 
-    private List<RouterVO> buildMenus(List<Menu> menus, Long parentId) {
+    /**
+     * 递归构建指定父节点下的前端路由。
+     *
+     * @param routes 路由节点列表
+     * @param parentId 父节点标识
+     * @return 前端路由列表
+     */
+    private List<RouterVO> buildMenus(List<RouteNode> routes, Long parentId) {
         List<RouterVO> routers = new LinkedList<RouterVO>();
-        for (Menu menu : menus.stream().filter(item -> parentId.equals(item.getParentId())).toList()) {
+        for (RouteNode route : routes.stream().filter(item -> parentId.equals(item.getParentId())).toList()) {
             RouterVO router = new RouterVO();
-            router.setHidden("1".equals(menu.getVisible()));
-            router.setName(getRouteName(menu));
-            router.setPath(getRouterPath(menu));
-            router.setComponent(getComponent(menu));
-            router.setQuery(menu.getQuery());
-            router.setMeta(new MetaVO(menu.getMenuName(), menu.getIcon(), StringUtils.equals("1", menu.getIsCache()), menu.getPath()));
-            List<Menu> cMenus = menus.stream()
-                    .filter(item -> menu.getMenuId().equals(item.getParentId()))
+            router.setHidden("1".equals(route.getVisible()));
+            router.setName(getRouteName(route));
+            router.setPath(getRouterPath(route));
+            router.setComponent(getComponent(route));
+            router.setQuery(route.getQuery());
+            router.setMeta(new MetaVO(route.getTitle(), route.getIcon(), StringUtils.equals("1", route.getIsCache()), route.getPath()));
+            List<RouteNode> children = routes.stream()
+                    .filter(item -> route.getNodeId().equals(item.getParentId()))
                     .toList();
-            if (StringUtils.isNotEmpty(cMenus) && UserConstants.TYPE_DIR.equals(menu.getMenuType())) {
+            if (StringUtils.isNotEmpty(children) && UserConstants.TYPE_DIR.equals(route.getNodeType())) {
                 router.setAlwaysShow(true);
                 router.setRedirect("noRedirect");
-                router.setChildren(buildMenus(menus, menu.getMenuId()));
-            } else if (isMenuFrame(menu)) {
+                router.setChildren(buildMenus(routes, route.getNodeId()));
+            } else if (isMenuFrame(route)) {
                 router.setMeta(null);
                 List<RouterVO> childrenList = new ArrayList<RouterVO>();
-                RouterVO children = new RouterVO();
-                children.setPath(menu.getPath());
-                children.setComponent(menu.getComponent());
-                children.setName(getRouteName(menu.getRouteName(), menu.getPath()));
-                children.setMeta(new MetaVO(menu.getMenuName(), menu.getIcon(), StringUtils.equals("1", menu.getIsCache()), menu.getPath()));
-                children.setQuery(menu.getQuery());
-                childrenList.add(children);
+                RouterVO child = new RouterVO();
+                child.setPath(route.getPath());
+                child.setComponent(route.getComponent());
+                child.setName(getRouteName(route.getRouteName(), route.getPath()));
+                child.setMeta(new MetaVO(route.getTitle(), route.getIcon(), StringUtils.equals("1", route.getIsCache()), route.getPath()));
+                child.setQuery(route.getQuery());
+                childrenList.add(child);
                 router.setChildren(childrenList);
-            } else if (menu.getParentId().intValue() == MENU_ROOT_ID && isInnerLink(menu)) {
-                router.setMeta(new MetaVO(menu.getMenuName(), menu.getIcon()));
+            } else if (route.getParentId().intValue() == MENU_ROOT_ID && isInnerLink(route)) {
+                router.setMeta(new MetaVO(route.getTitle(), route.getIcon()));
                 router.setPath("/");
                 List<RouterVO> childrenList = new ArrayList<RouterVO>();
-                RouterVO children = new RouterVO();
-                String routerPath = innerLinkReplaceEach(menu.getPath());
-                children.setPath(routerPath);
-                children.setComponent(UserConstants.INNER_LINK);
-                children.setName(getRouteName(menu.getRouteName(), routerPath));
-                children.setMeta(new MetaVO(menu.getMenuName(), menu.getIcon(), menu.getPath()));
-                childrenList.add(children);
+                RouterVO child = new RouterVO();
+                String routerPath = innerLinkReplaceEach(route.getPath());
+                child.setPath(routerPath);
+                child.setComponent(UserConstants.INNER_LINK);
+                child.setName(getRouteName(route.getRouteName(), routerPath));
+                child.setMeta(new MetaVO(route.getTitle(), route.getIcon(), route.getPath()));
+                childrenList.add(child);
                 router.setChildren(childrenList);
             }
             routers.add(router);
@@ -420,31 +429,26 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements IM
     }
 
     /**
-     * 校验路由名称是否唯一
+     * 校验同级菜单路由地址是否唯一。
      *
      * @param menu 菜单信息
      * @return 结果
      */
     @Override
-    public boolean checkRouteConfigUnique(Menu menu) {
+    public boolean checkRoutePathUnique(Menu menu) {
         Long menuId = StringUtils.isNull(menu.getMenuId()) ? -1L : menu.getMenuId();
         Long parentId = menu.getParentId();
         String path = menu.getPath();
-        String routeName = StringUtils.isEmpty(menu.getRouteName()) ? path : menu.getRouteName();
-        List<Menu> sysMenuList = menuMapper.selectMenusByPathOrRouteName(path, routeName);
+        List<Menu> sysMenuList = menuMapper.selectMenusByPath(path);
         for (Menu sysMenu : sysMenuList) {
             if (sysMenu.getMenuId().longValue() != menuId.longValue()) {
                 Long dbParentId = sysMenu.getParentId();
                 String dbPath = sysMenu.getPath();
-                String dbRouteName = StringUtils.isEmpty(sysMenu.getRouteName()) ? dbPath : sysMenu.getRouteName();
                 if (StringUtils.equalsAnyIgnoreCase(path, dbPath) && parentId.longValue() == dbParentId.longValue()) {
                     log.warn("[同级路由冲突] 同级下已存在相同路由路径 '{}'，冲突菜单：{}", dbPath, sysMenu.getMenuName());
                     return UserConstants.NOT_UNIQUE;
                 } else if (StringUtils.equalsAnyIgnoreCase(path, dbPath) && parentId.longValue() == MENU_ROOT_ID) {
                     log.warn("[根目录路由冲突] 根目录下路由 '{}' 必须唯一，已被菜单 '{}' 占用", path, sysMenu.getMenuName());
-                    return UserConstants.NOT_UNIQUE;
-                } else if (StringUtils.equalsAnyIgnoreCase(routeName, dbRouteName)) {
-                    log.warn("[路由名称冲突] 路由名称 '{}' 需全局唯一，已被菜单 '{}' 使用", routeName, sysMenu.getMenuName());
                     return UserConstants.NOT_UNIQUE;
                 }
             }
@@ -455,15 +459,15 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements IM
     /**
      * 获取路由名称
      *
-     * @param menu 菜单信息
+     * @param route 路由节点
      * @return 路由名称
      */
-    public String getRouteName(Menu menu) {
+    public String getRouteName(RouteNode route) {
         // 非外链并且是一级目录（类型为目录）
-        if (isMenuFrame(menu)) {
+        if (isMenuFrame(route)) {
             return StringUtils.EMPTY;
         }
-        return getRouteName(menu.getRouteName(), menu.getPath());
+        return getRouteName(route.getRouteName(), route.getPath());
     }
 
     /**
@@ -481,22 +485,22 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements IM
     /**
      * 获取路由地址
      *
-     * @param menu 菜单信息
+     * @param route 路由节点
      * @return 路由地址
      */
-    public String getRouterPath(Menu menu) {
-        String routerPath = menu.getPath();
+    public String getRouterPath(RouteNode route) {
+        String routerPath = route.getPath();
         // 内链打开外网方式
-        if (menu.getParentId().intValue() != MENU_ROOT_ID && isInnerLink(menu)) {
+        if (route.getParentId().intValue() != MENU_ROOT_ID && isInnerLink(route)) {
             routerPath = innerLinkReplaceEach(routerPath);
         }
         // 非外链并且是一级目录（类型为目录）
-        if (MENU_ROOT_ID == menu.getParentId().intValue() && UserConstants.TYPE_DIR.equals(menu.getMenuType())
-                && UserConstants.NO_FRAME.equals(menu.getIsFrame())) {
-            routerPath = "/" + menu.getPath();
+        if (MENU_ROOT_ID == route.getParentId().intValue() && UserConstants.TYPE_DIR.equals(route.getNodeType())
+                && UserConstants.NO_FRAME.equals(route.getIsFrame())) {
+            routerPath = "/" + route.getPath();
         }
         // 非外链并且是一级目录（类型为菜单）
-        else if (isMenuFrame(menu)) {
+        else if (isMenuFrame(route)) {
             routerPath = "/";
         }
         return routerPath;
@@ -505,16 +509,16 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements IM
     /**
      * 获取组件信息
      *
-     * @param menu 菜单信息
+     * @param route 路由节点
      * @return 组件信息
      */
-    public String getComponent(Menu menu) {
+    public String getComponent(RouteNode route) {
         String component = UserConstants.LAYOUT;
-        if (StringUtils.isNotEmpty(menu.getComponent()) && !isMenuFrame(menu)) {
-            component = menu.getComponent();
-        } else if (StringUtils.isEmpty(menu.getComponent()) && menu.getParentId().intValue() != MENU_ROOT_ID && isInnerLink(menu)) {
+        if (StringUtils.isNotEmpty(route.getComponent()) && !isMenuFrame(route)) {
+            component = route.getComponent();
+        } else if (StringUtils.isEmpty(route.getComponent()) && route.getParentId().intValue() != MENU_ROOT_ID && isInnerLink(route)) {
             component = UserConstants.INNER_LINK;
-        } else if (StringUtils.isEmpty(menu.getComponent()) && isParentView(menu)) {
+        } else if (StringUtils.isEmpty(route.getComponent()) && isParentView(route)) {
             component = UserConstants.PARENT_VIEW;
         }
         return component;
@@ -523,32 +527,32 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements IM
     /**
      * 是否为菜单内部跳转
      *
-     * @param menu 菜单信息
+     * @param route 路由节点
      * @return 结果
      */
-    public boolean isMenuFrame(Menu menu) {
-        return menu.getParentId().intValue() == MENU_ROOT_ID && UserConstants.TYPE_MENU.equals(menu.getMenuType())
-                && menu.getIsFrame().equals(UserConstants.NO_FRAME);
+    public boolean isMenuFrame(RouteNode route) {
+        return route.getParentId().intValue() == MENU_ROOT_ID && UserConstants.TYPE_MENU.equals(route.getNodeType())
+                && route.getIsFrame().equals(UserConstants.NO_FRAME);
     }
 
     /**
      * 是否为parent_view组件
      *
-     * @param menu 菜单信息
+     * @param route 路由节点
      * @return 结果
      */
-    public boolean isParentView(Menu menu) {
-        return menu.getParentId().intValue() != MENU_ROOT_ID && UserConstants.TYPE_DIR.equals(menu.getMenuType());
+    public boolean isParentView(RouteNode route) {
+        return route.getParentId().intValue() != MENU_ROOT_ID && UserConstants.TYPE_DIR.equals(route.getNodeType());
     }
 
     /**
      * 是否为内链组件
      *
-     * @param menu 菜单信息
+     * @param route 路由节点
      * @return 结果
      */
-    public boolean isInnerLink(Menu menu) {
-        return menu.getIsFrame().equals(UserConstants.NO_FRAME) && StringUtils.ishttp(menu.getPath());
+    public boolean isInnerLink(RouteNode route) {
+        return route.getIsFrame().equals(UserConstants.NO_FRAME) && StringUtils.ishttp(route.getPath());
     }
 
     /**

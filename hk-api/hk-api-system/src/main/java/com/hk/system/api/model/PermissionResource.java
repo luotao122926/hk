@@ -71,10 +71,6 @@ public class PermissionResource implements Serializable {
         private Integer orderNum;
         /** Menu route path. */
         private String path;
-        /** Menu component name. */
-        private String component;
-        /** Menu route name. */
-        private String routeName;
         /** Menu icon identifier. */
         private String icon;
         /** Pages available below this menu. */

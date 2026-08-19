@@ -140,13 +140,9 @@ onMounted(async () => {
               <th>菜单名称</th>
               <th>菜单编号</th>
               <th>上级菜单</th>
-              <th>菜单类型</th>
               <th>图标</th>
               <th>排序</th>
               <th>路由地址</th>
-              <th>组件路径</th>
-              <th>路由参数</th>
-              <th>路由名称</th>
               <th>外链</th>
               <th>缓存</th>
               <th>显示</th>
@@ -164,15 +160,11 @@ onMounted(async () => {
               </td>
               <td>{{ item.row.menuId ?? '-' }}</td>
               <td>{{ item.row.parentId ?? '-' }}</td>
-              <td>{{ item.row.menuType || '-' }}</td>
               <td><SystemIcon :value="item.row.icon || 'menu'" /></td>
               <td>
                 <input v-model.number="item.row.orderNum" class="menu-order" min="0" type="number"/>
               </td>
               <td>{{ item.row.path || '-' }}</td>
-              <td>{{ item.row.component || '-' }}</td>
-              <td>{{ item.row.query || '-' }}</td>
-              <td>{{ item.row.routeName || '-' }}</td>
               <td>{{ item.row.isFrame === '0' ? '是' : '否' }}</td>
               <td>{{ item.row.isCache === '0' ? '是' : '否' }}</td>
               <td>{{ item.row.visible === '0' ? '显示' : '隐藏' }}</td>

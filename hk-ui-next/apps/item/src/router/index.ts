@@ -11,6 +11,8 @@ export const router = createRouter({
         {path: '/items', component: () => import('../pages/ItemsPage.vue')},
         {path: '/item-substitutes', component: () => import('../pages/ItemSubstitutesPage.vue')},
         {path: '/item-specifications', component: () => import('../pages/ItemSpecificationsPage.vue')},
-        {path: '/product-group-specifications', component: () => import('../pages/ProductGroupSpecificationsPage.vue')}
+        {path: '/product-group-specifications', component: () => import('../pages/ProductGroupSpecificationsPage.vue')},
+        {path: '/equipments', component: () => import('../pages/EquipmentsPage.vue')},
+        {path: '/tools', component: () => import('../pages/ToolsPage.vue')}
     ]
 })

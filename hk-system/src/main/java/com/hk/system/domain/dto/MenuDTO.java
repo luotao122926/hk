@@ -45,21 +45,6 @@ public class MenuDTO extends BaseDTO {
     private String path;
 
     /**
-     * 组件路径。
-     */
-    private String component;
-
-    /**
-     * 路由查询参数。
-     */
-    private String query;
-
-    /**
-     * 路由名称。
-     */
-    private String routeName;
-
-    /**
      * 是否为外链。
      */
     private String isFrame;
@@ -68,11 +53,6 @@ public class MenuDTO extends BaseDTO {
      * 是否缓存。
      */
     private String isCache;
-
-    /**
-     * 菜单类型。
-     */
-    private String menuType;
 
     /**
      * 显示状态。

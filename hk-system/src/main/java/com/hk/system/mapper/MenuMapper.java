@@ -2,6 +2,7 @@ package com.hk.system.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.hk.system.domain.Menu;
+import com.hk.system.domain.vo.RouteNode;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
@@ -29,19 +30,21 @@ public interface MenuMapper extends BaseMapper<Menu> {
     List<Menu> selectMenuListByUserId(Menu menu);
 
     /**
-     * 根据用户ID查询菜单
+     * 查询指定系统的全部组合路由节点。
      *
-     * @return 菜单列表
+     * @param systemId 系统标识
+     * @return 路由节点列表
      */
-    List<Menu> selectMenuTreeAll(@Param("systemId") Long systemId);
+    List<RouteNode> selectRouteTreeAll(@Param("systemId") Long systemId);
 
     /**
-     * 根据用户ID查询菜单
+     * 查询用户在指定系统中可访问的组合路由节点。
      *
      * @param userId 用户ID
-     * @return 菜单列表
+     * @param systemId 系统标识
+     * @return 路由节点列表
      */
-    List<Menu> selectMenuTreeByUserId(@Param("userId") Long userId, @Param("systemId") Long systemId);
+    List<RouteNode> selectRouteTreeByUserId(@Param("userId") Long userId, @Param("systemId") Long systemId);
 
     /**
      * 根据角色ID查询菜单树信息
@@ -109,11 +112,10 @@ public interface MenuMapper extends BaseMapper<Menu> {
     Menu checkMenuNameUnique(@Param("menuName") String menuName, @Param("parentId") Long parentId);
 
     /**
-     * 根据路由路径或名称查询菜单信息（用于唯一性校验）
+     * 根据路由路径查询菜单信息。
      *
-     * @param path      路由地址
-     * @param routeName 路由名称
+     * @param path 路由地址
      * @return 匹配的菜单列表
      */
-    List<Menu> selectMenusByPathOrRouteName(@Param("path") String path, @Param("routeName") String routeName);
+    List<Menu> selectMenusByPath(@Param("path") String path);
 }

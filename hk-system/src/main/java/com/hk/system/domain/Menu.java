@@ -59,22 +59,6 @@ public class Menu extends BaseEntity {
     private String path;
 
     /**
-     * 组件路径。
-     */
-    @Size(max = 200, message = "Component path must not exceed 200 characters")
-    private String component;
-
-    /**
-     * 路由查询参数。
-     */
-    private String query;
-
-    /**
-     * 路由名称。
-     */
-    private String routeName;
-
-    /**
      * 是否为外链。
      */
     private String isFrame;
@@ -83,12 +67,6 @@ public class Menu extends BaseEntity {
      * 是否缓存页面。
      */
     private String isCache;
-
-    /**
-     * 菜单类型。
-     */
-    @NotBlank(message = "Menu type must not be blank")
-    private String menuType;
 
     /**
      * 显示状态。
@@ -118,12 +96,8 @@ public class Menu extends BaseEntity {
                 .append("parentId", getParentId())
                 .append("orderNum", getOrderNum())
                 .append("path", getPath())
-                .append("component", getComponent())
-                .append("query", getQuery())
-                .append("routeName", getRouteName())
                 .append("isFrame", getIsFrame())
                 .append("isCache", getIsCache())
-                .append("menuType", getMenuType())
                 .append("visible", getVisible())
                 .append("status", getStatus())
                 .append("perms", getPerms())

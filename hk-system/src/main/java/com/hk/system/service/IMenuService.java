@@ -3,6 +3,7 @@ package com.hk.system.service;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.hk.system.domain.Menu;
 import com.hk.system.domain.dto.MenuDTO;
+import com.hk.system.domain.vo.RouteNode;
 import com.hk.system.domain.vo.RouterVO;
 import com.hk.system.domain.vo.TreeSelect;
 
@@ -33,12 +34,13 @@ public interface IMenuService extends IService<Menu> {
     List<Menu> selectMenuList(Menu menu, Long userId);
 
     /**
-     * 根据用户ID查询菜单树信息
+     * 根据用户和系统查询组合路由树。
      *
      * @param userId 用户ID
-     * @return 菜单列表
+     * @param systemId 系统标识
+     * @return 路由节点列表
      */
-    List<Menu> selectMenuTreeByUserId(Long userId, Long systemId);
+    List<RouteNode> selectRouteTreeByUserId(Long userId, Long systemId);
 
     /**
      * 根据角色ID查询菜单树信息
@@ -51,11 +53,17 @@ public interface IMenuService extends IService<Menu> {
     /**
      * 构建前端路由所需要的菜单
      *
-     * @param menus 菜单列表
+     * @param routes 路由节点列表
      * @return 路由列表
      */
-    List<RouterVO> buildMenus(List<Menu> menus);
+    List<RouterVO> buildMenus(List<RouteNode> routes);
 
+    /**
+     * 构建菜单树。
+     *
+     * @param menus 菜单列表
+     * @return 菜单树
+     */
     List<Menu> buildMenuTree(List<Menu> menus);
 
     /**
@@ -156,10 +164,10 @@ public interface IMenuService extends IService<Menu> {
     boolean checkMenuNameUnique(Menu menu);
 
     /**
-     * 校验路由组合是否唯一
+     * 校验同级菜单路由地址是否唯一。
      *
      * @param menu 菜单信息
      * @return 结果
      */
-    boolean checkRouteConfigUnique(Menu menu);
+    boolean checkRoutePathUnique(Menu menu);
 }

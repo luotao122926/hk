@@ -36,10 +36,6 @@ public class PermissionResourceRow {
     private Integer menuOrderNum;
     /** Menu route path. */
     private String menuPath;
-    /** Menu component name. */
-    private String menuComponent;
-    /** Menu route name. */
-    private String menuRouteName;
     /** Menu icon identifier. */
     private String menuIcon;
     /** Page identifier. */

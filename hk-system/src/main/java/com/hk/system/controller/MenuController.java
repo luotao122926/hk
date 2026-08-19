@@ -79,7 +79,7 @@ public class MenuController extends BaseController {
      * 加载对应角色菜单列表树
      */
     @GetMapping(value = "/roleMenuTreeselect/{roleId}")
-    public AjaxResult roleMenuTreeselect(@PathVariable("roleId") Long roleId) {
+    public AjaxResult roleMenuTreeselect(@PathVariable Long roleId) {
         Long userId = SecurityUtils.getUserId();
         List<Menu> menus = menuService.selectMenuList(userId);
         AjaxResult ajax = AjaxResult.success();
@@ -97,14 +97,13 @@ public class MenuController extends BaseController {
     @Log(title = "菜单管理", businessType = BusinessType.INSERT)
     @PostMapping
     public AjaxResult add(@Validated @RequestBody MenuDTO menu) {
-        normalizeDirectory(menu);
         Menu entity = menuConvert.toEntity(menu);
         if (!menuService.checkMenuNameUnique(entity)) {
             return error("新增菜单'" + menu.getMenuName() + "'失败，菜单名称已存在");
         } else if (UserConstants.YES_FRAME.equals(menu.getIsFrame()) && !StringUtils.ishttp(menu.getPath())) {
             return error("新增菜单'" + menu.getMenuName() + "'失败，地址必须以 http(s):// 开头");
-        } else if (!menuService.checkRouteConfigUnique(entity)) {
-            return error("新增菜单'" + menu.getMenuName() + "'失败，路由名称或地址已存在");
+        } else if (!menuService.checkRoutePathUnique(entity)) {
+            return error("新增菜单'" + menu.getMenuName() + "'失败，路由地址已存在");
         }
         return toAjax(menuService.insertMenu(menu, SecurityUtils.getUsername()));
     }
@@ -118,7 +117,6 @@ public class MenuController extends BaseController {
     @Log(title = "菜单管理", businessType = BusinessType.UPDATE)
     @PutMapping
     public AjaxResult edit(@Validated @RequestBody MenuDTO menu) {
-        normalizeDirectory(menu);
         Menu entity = menuConvert.toEntity(menu);
         if (!menuService.checkMenuNameUnique(entity)) {
             return error("修改菜单'" + menu.getMenuName() + "'失败，菜单名称已存在");
@@ -126,8 +124,8 @@ public class MenuController extends BaseController {
             return error("修改菜单'" + menu.getMenuName() + "'失败，地址必须以 http(s):// 开头");
         } else if (menu.getMenuId().equals(menu.getParentId())) {
             return error("修改菜单'" + menu.getMenuName() + "'失败，上级菜单不能选择自己");
-        } else if (!menuService.checkRouteConfigUnique(entity)) {
-            return error("修改菜单'" + menu.getMenuName() + "'失败，路由名称或地址已存在");
+        } else if (!menuService.checkRoutePathUnique(entity)) {
+            return error("修改菜单'" + menu.getMenuName() + "'失败，路由地址已存在");
         }
         return toAjax(menuService.updateMenu(menu, SecurityUtils.getUsername()));
     }
@@ -163,7 +161,7 @@ public class MenuController extends BaseController {
      */
     @Log(title = "菜单管理", businessType = BusinessType.DELETE)
     @DeleteMapping("/{menuId}")
-    public AjaxResult remove(@PathVariable("menuId") Long menuId) {
+    public AjaxResult remove(@PathVariable Long menuId) {
         if (menuService.hasChildByMenuId(menuId)) {
             return warn("存在子菜单，不允许删除");
         }
@@ -179,19 +177,12 @@ public class MenuController extends BaseController {
     /**
      * 获取路由信息
      *
+     * @param systemId 系统标识
      * @return 路由信息
      */
     @GetMapping("getRouters")
     public AjaxResult getRouters(@RequestParam Long systemId) {
         Long userId = SecurityUtils.getUserId();
-        List<Menu> menus = menuService.selectMenuTreeByUserId(userId, systemId);
-        return success(menuService.buildMenus(menus));
-    }
-
-    private void normalizeDirectory(MenuDTO menu) {
-        menu.setMenuType(UserConstants.TYPE_DIR);
-        menu.setComponent(null);
-        menu.setQuery(null);
-        menu.setIsCache("0");
+        return success(menuService.buildMenus(menuService.selectRouteTreeByUserId(userId, systemId)));
     }
 }

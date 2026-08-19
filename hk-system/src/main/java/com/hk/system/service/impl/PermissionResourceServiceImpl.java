@@ -64,8 +64,6 @@ public class PermissionResourceServiceImpl implements IPermissionResourceService
                 value.setParentId(row.getMenuParentId());
                 value.setOrderNum(row.getMenuOrderNum());
                 value.setPath(row.getMenuPath());
-                value.setComponent(row.getMenuComponent());
-                value.setRouteName(row.getMenuRouteName());
                 value.setIcon(row.getMenuIcon());
                 system.getMenus().add(value);
                 return value;

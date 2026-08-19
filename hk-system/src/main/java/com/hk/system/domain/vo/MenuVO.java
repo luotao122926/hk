@@ -43,21 +43,6 @@ public class MenuVO extends BaseVO {
     private String path;
 
     /**
-     * 组件路径
-     */
-    private String component;
-
-    /**
-     * 路由参数
-     */
-    private String query;
-
-    /**
-     * 路由名称
-     */
-    private String routeName;
-
-    /**
      * 是否为外链
      */
     private String isFrame;
@@ -66,11 +51,6 @@ public class MenuVO extends BaseVO {
      * 是否缓存
      */
     private String isCache;
-
-    /**
-     * 类型
-     */
-    private String menuType;
 
     /**
      * 显示状态

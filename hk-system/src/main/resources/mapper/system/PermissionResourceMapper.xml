@@ -16,8 +16,6 @@
         <result property="menuParentId" column="menu_parent_id"/>
         <result property="menuOrderNum" column="menu_order_num"/>
         <result property="menuPath" column="menu_path"/>
-        <result property="menuComponent" column="menu_component"/>
-        <result property="menuRouteName" column="menu_route_name"/>
         <result property="menuIcon" column="menu_icon"/>
         <result property="pageId" column="page_id"/>
         <result property="pageName" column="page_name"/>
@@ -53,8 +51,6 @@
                m.parent_id  menu_parent_id,
                m.order_num  menu_order_num,
                m.path       menu_path,
-               m.component  menu_component,
-               m.route_name menu_route_name,
                m.icon       menu_icon,
                p.page_id,
                p.page_name,
@@ -81,7 +77,6 @@
         from sys_system s
                  left join sys_system_menu sm on sm.system_id = s.system_id
                  left join sys_menu m on m.menu_id = sm.menu_id
-            and m.menu_type = 'M'
             and m.status = '0'
                  left join sys_menu_page mp on mp.system_id = s.system_id
             and mp.menu_id = m.menu_id

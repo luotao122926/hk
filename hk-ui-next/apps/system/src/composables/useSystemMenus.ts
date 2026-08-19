@@ -31,14 +31,10 @@ function createEmptyMenu(parentId: string | number = 0, systemId: string | numbe
         systemId,
         parentId,
         menuName: '',
-        menuType: 'M',
         icon: '',
         orderNum: 0,
         isFrame: '1',
         path: '',
-        component: '',
-        routeName: '',
-        query: '',
         isCache: '0',
         visible: '0',
         status: '0',
@@ -195,7 +191,6 @@ export function useSystemMenus() {
             if (payload.orderNum === undefined || payload.orderNum === null) {
                 throw new Error('请输入显示顺序')
             }
-            payload.menuType = 'M'
             if (!payload.path?.trim()) {
                 throw new Error('请输入路由地址')
             }

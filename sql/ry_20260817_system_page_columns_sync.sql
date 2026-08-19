@@ -195,11 +195,7 @@ values
 
     ('菜单管理', 'menus', 'menus', 'sys_menu', 'menu_id', 'menuId', '菜单编号', 11),
     ('菜单管理', 'menus', 'menus', 'sys_menu', 'parent_id', 'parentId', '上级菜单', 12),
-    ('菜单管理', 'menus', 'menus', 'sys_menu', 'menu_type', 'menuType', '菜单类型', 13),
     ('菜单管理', 'menus', 'menus', 'sys_menu', 'icon', 'icon', '图标', 14),
-    ('菜单管理', 'menus', 'menus', 'sys_menu', 'component', 'component', '组件路径', 15),
-    ('菜单管理', 'menus', 'menus', 'sys_menu', 'query', 'query', '路由参数', 16),
-    ('菜单管理', 'menus', 'menus', 'sys_menu', 'route_name', 'routeName', '路由名称', 17),
     ('菜单管理', 'menus', 'menus', 'sys_menu', 'is_frame', 'isFrame', '外链', 18),
     ('菜单管理', 'menus', 'menus', 'sys_menu', 'is_cache', 'isCache', '缓存', 19),
     ('菜单管理', 'menus', 'menus', 'sys_menu', 'visible', 'visible', '显示', 20),

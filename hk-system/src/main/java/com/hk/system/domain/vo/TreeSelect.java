@@ -56,7 +56,7 @@ public class TreeSelect implements Serializable {
     public TreeSelect(Menu menu) {
         this.id = menu.getMenuId();
         this.label = menu.getMenuName();
-        this.menuType = menu.getMenuType();
+        this.menuType = UserConstants.TYPE_DIR;
     }
 
     public Long getId() {

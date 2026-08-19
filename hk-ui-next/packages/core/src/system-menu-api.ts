@@ -11,14 +11,10 @@ export interface MenuRow extends SystemAuditFields {
     menuId?: number | string
     parentId?: number | string
     menuName: string
-    menuType?: string
     icon?: string
     orderNum?: number
     isFrame?: string
     path?: string
-    component?: string
-    routeName?: string
-    query?: string
     isCache?: string
     visible?: string
     status?: string

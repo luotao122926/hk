@@ -43,8 +43,6 @@ export interface PermissionMenu {
     parentId?: string | number
     orderNum?: number
     path?: string
-    component?: string
-    routeName?: string
     icon?: string
     pages: PermissionPage[]
 }
