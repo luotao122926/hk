@@ -1,0 +1,89 @@
+package com.hk.basicdata.service.impl;
+
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.hk.common.core.exception.ServiceException;
+import com.hk.common.core.utils.StringUtils;
+import com.hk.basicdata.domain.Item;
+import com.hk.basicdata.domain.ItemSpecification;
+import com.hk.basicdata.mapper.ItemMapper;
+import com.hk.basicdata.mapper.ItemSpecificationMapper;
+import com.hk.basicdata.service.IItemSpecificationService;
+import jakarta.annotation.Resource;
+import org.springframework.stereotype.Service;
+
+import java.util.Arrays;
+import java.util.List;
+
+/**
+ * 物料规格服务实现。
+ *
+ * @author hk
+ * @date 2026-08-19 10:00:00
+ */
+@Service
+public class ItemSpecificationServiceImpl extends ServiceImpl<ItemSpecificationMapper, ItemSpecification>
+        implements IItemSpecificationService {
+
+    /**
+     * 物料规格数据访问接口。
+     */
+    @Resource
+    private ItemSpecificationMapper itemSpecificationMapper;
+
+    /**
+     * 物料主数据访问接口。
+     */
+    @Resource
+    private ItemMapper itemMapper;
+
+    /**
+     * 根据条件查询物料规格列表。
+     *
+     * @param itemSpecification 查询条件
+     * @return 物料规格列表
+     */
+    @Override
+    public List<ItemSpecification> selectItemSpecificationList(ItemSpecification itemSpecification) {
+        return itemSpecificationMapper.selectItemSpecificationList(itemSpecification);
+    }
+
+    /**
+     * 校验物料规格是否唯一。
+     *
+     * @param itemSpecification 物料规格
+     * @return 唯一时返回 true
+     */
+    @Override
+    public boolean checkSpecificationUnique(ItemSpecification itemSpecification) {
+        Long currentId = StringUtils.isNull(itemSpecification.getId()) ? -1L : itemSpecification.getId();
+        ItemSpecification existing = itemSpecificationMapper.selectByItemAndSpecification(
+                itemSpecification.getItemId(), itemSpecification.getSpecification());
+        return StringUtils.isNull(existing) || existing.getId().longValue() == currentId.longValue();
+    }
+
+    /**
+     * 校验并补全物料信息。
+     *
+     * @param itemSpecification 物料规格
+     */
+    @Override
+    public void normalizeItem(ItemSpecification itemSpecification) {
+        Item item = itemMapper.selectById(itemSpecification.getItemId());
+        if (StringUtils.isNull(item)) {
+            throw new ServiceException("所选物料不存在");
+        }
+        itemSpecification.setItemCode(item.getMaterialCode());
+        itemSpecification.setItemName(item.getMaterialName());
+    }
+
+    /**
+     * 批量删除物料规格。
+     *
+     * @param ids 物料规格标识数组
+     * @return 删除的数据量
+     */
+    @Override
+    public int deleteItemSpecificationByIds(Long[] ids) {
+        return removeBatchByIds(Arrays.asList(ids)) ? ids.length : 0;
+    }
+}

@@ -1,0 +1,106 @@
+package com.hk.basicdata.service.impl;
+
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.hk.common.core.exception.ServiceException;
+import com.hk.common.core.utils.StringUtils;
+import com.hk.basicdata.domain.Item;
+import com.hk.basicdata.domain.ProductGroup;
+import com.hk.basicdata.mapper.ItemMapper;
+import com.hk.basicdata.mapper.ProductGroupMapper;
+import com.hk.basicdata.service.IItemService;
+import jakarta.annotation.Resource;
+import org.springframework.stereotype.Service;
+
+import java.util.Arrays;
+import java.util.List;
+
+/**
+ * 物料主数据服务实现。
+ *
+ * @author hk
+ * @date 2026-08-18 16:58:43
+ */
+@Service
+public class ItemServiceImpl extends ServiceImpl<ItemMapper, Item>
+        implements IItemService {
+
+    /**
+     * 物料主数据访问接口。
+     */
+    @Resource
+    private ItemMapper itemMapper;
+
+    /**
+     * 产品组信息数据访问接口。
+     */
+    @Resource
+    private ProductGroupMapper productGroupMapper;
+
+    /**
+     * 根据条件查询物料主数据列表。
+     *
+     * @param item 查询条件
+     * @return 物料主数据列表
+     */
+    @Override
+    public List<Item> selectItemList(Item item) {
+        return itemMapper.selectItemList(item);
+    }
+
+    /**
+     * 查询全部可选物料。
+     *
+     * @return 物料主数据列表
+     */
+    @Override
+    public List<Item> selectItemOptions() {
+        return itemMapper.selectItemOptions();
+    }
+
+    /**
+     * 校验物料代码是否唯一。
+     *
+     * @param item 物料主数据
+     * @return 唯一时返回 true
+     */
+    @Override
+    public boolean checkMaterialCodeUnique(Item item) {
+        Long materialId = StringUtils.isNull(item.getId()) ? -1L : item.getId();
+        Item existingMaterial = itemMapper.selectByMaterialCode(item.getMaterialCode());
+        return StringUtils.isNull(existingMaterial)
+                || existingMaterial.getId().longValue() == materialId.longValue();
+    }
+
+    /**
+     * 校验并补全产品组信息。
+     *
+     * @param item 物料主数据
+     */
+    @Override
+    public void normalizeProductGroup(Item item) {
+        ProductGroup productGroup = productGroupMapper.selectById(item.getProductGroupId());
+        if (StringUtils.isNull(productGroup)) {
+            throw new ServiceException("所选产品组不存在");
+        }
+        item.setProductGroupCode(productGroup.getProductGroupCode());
+        item.setProductGroupName(productGroup.getProductGroupName());
+    }
+
+    /**
+     * 批量删除物料主数据。
+     *
+     * @param ids 物料标识数组
+     * @return 删除的数据量
+     */
+    @Override
+    public int deleteItemByIds(Long[] ids) {
+        List<Long> itemIds = Arrays.asList(ids);
+        if (itemMapper.countSubstitutesByItemIds(itemIds) > 0) {
+            throw new ServiceException("所选物料已配置替代关系，不能删除");
+        }
+        if (itemMapper.countSpecificationsByItemIds(itemIds) > 0) {
+            throw new ServiceException("所选物料已配置物料规格，不能删除");
+        }
+        return removeBatchByIds(itemIds) ? ids.length : 0;
+    }
+}

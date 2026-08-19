@@ -1,0 +1,10 @@
+Spring Boot Version: ${spring-boot.version}
+Spring Application Name: ${spring.application.name}
+
+ _   _ _   _    _    _  _______
+| | | | | | |  / \  | |/ / ____|
+| |_| | | | | / _ \ | ' /|  _|
+|  _  | |_| |/ ___ \| . \| |___
+|_| |_|\___//_/   \_\_|\_\_____|
+
+                 huake hk-basic-data

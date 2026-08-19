@@ -1,0 +1,116 @@
+<script setup lang="ts">
+import {onMounted, ref} from 'vue'
+import {formatDisplayTime, listItemOptions, showNotice, type ItemRow} from '@hk/core'
+import ItemSpecificationFormDialog from '../components/ItemSpecificationFormDialog.vue'
+import ItemSpecificationPagination from '../components/ItemSpecificationPagination.vue'
+import {useItemSpecifications} from '../composables/useItemSpecifications'
+
+const itemOptions = ref<ItemRow[]>([])
+const {
+  loading, saving, listError, dialogError, rows, total, formOpen, formTitle, formModel, query, hasRows,
+  fetchRows, openCreateForm, openEditForm, submitForm, removeRow, closeForm, resetFilters
+} = useItemSpecifications()
+
+async function fetchItemOptions() {
+  try {
+    const response = await listItemOptions()
+    itemOptions.value = response.data || []
+  } catch {
+    itemOptions.value = []
+  }
+}
+
+async function handleSearch() {
+  query.pageNum = 1
+  await fetchRows()
+}
+
+async function handleReset() {
+  resetFilters()
+  await fetchRows()
+}
+
+async function handleDelete(id: number, itemName: string, specification: string) {
+  if (await showNotice(`确认删除“${itemName} / ${specification}”物料规格吗？`)) await removeRow(id)
+}
+
+onMounted(() => Promise.all([fetchRows(), fetchItemOptions()]))
+</script>
+
+<template>
+  <main class="specification-page">
+    <header class="specification-page__header">
+      <div><span>BASIC DATA</span><h1>物料规格</h1><p>维护物料的规格名称与规格数据</p></div>
+      <button class="specification-command specification-command--primary" type="button" @click="openCreateForm">新增物料规格</button>
+    </header>
+
+    <section class="specification-filter-band">
+      <label><span>物料代码</span><input v-model.trim="query.itemCode" placeholder="请输入物料代码" @keyup.enter="handleSearch"/></label>
+      <label><span>物料名称</span><input v-model.trim="query.itemName" placeholder="请输入物料名称" @keyup.enter="handleSearch"/></label>
+      <label><span>规格</span><input v-model.trim="query.specification" placeholder="请输入规格" @keyup.enter="handleSearch"/></label>
+      <label><span>状态</span><select v-model="query.status"><option value="">全部</option><option value="0">启用</option><option value="1">停用</option></select></label>
+      <div class="specification-filter-band__actions">
+        <button class="specification-command specification-command--ghost" type="button" @click="handleReset">重置</button>
+        <button :disabled="loading" class="specification-command specification-command--primary" type="button" @click="handleSearch">{{ loading ? '查询中...' : '查询' }}</button>
+      </div>
+    </section>
+
+    <section class="specification-results">
+      <div class="specification-results__summary"><strong>{{ total }}</strong><span>条物料规格</span></div>
+      <p v-if="listError" class="specification-results__error">{{ listError }}</p>
+      <div class="specification-table-wrap">
+        <table v-if="hasRows" class="specification-table">
+          <thead><tr><th>ID</th><th>物料代码</th><th>物料名称</th><th>规格</th><th>规格数据</th><th>状态</th><th>创建时间</th><th class="specification-table__operation">操作</th></tr></thead>
+          <tbody><tr v-for="row in rows" :key="row.id">
+            <td>{{ row.id }}</td><td>{{ row.itemCode }}</td><td>{{ row.itemName }}</td><td>{{ row.specification }}</td><td>{{ row.specificationData || '-' }}</td>
+            <td><span :class="row.status === '0' ? 'is-enabled' : 'is-disabled'" class="specification-status">{{ row.status === '0' ? '启用' : '停用' }}</span></td>
+            <td>{{ formatDisplayTime(row.createTime) || '-' }}</td>
+            <td><div class="specification-row-actions"><button type="button" @click="openEditForm(row.id || '')">编辑</button><button class="is-danger" type="button" @click="handleDelete(row.id || 0, row.itemName, row.specification)">删除</button></div></td>
+          </tr></tbody>
+        </table>
+        <div v-else-if="loading" class="specification-empty">正在加载物料规格...</div>
+        <div v-else class="specification-empty">暂无物料规格</div>
+      </div>
+      <ItemSpecificationPagination v-model:page-num="query.pageNum" v-model:page-size="query.pageSize" :total="total" @change="fetchRows"/>
+    </section>
+
+    <ItemSpecificationFormDialog :error-message="dialogError" :items="itemOptions" :loading="saving"
+                                  :model-value="formModel" :open="formOpen" :title="formTitle"
+                                  @close="closeForm" @submit="submitForm"/>
+  </main>
+</template>
+
+<style scoped>
+.specification-page { min-height: 100vh; padding: 24px 30px; background: #f1f5f9; color: #0f172a; }
+.specification-page__header { max-width: 1440px; margin: 0 auto 18px; display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; }
+.specification-page__header span { color: #0284c7; font-size: 11px; font-weight: 800; }
+.specification-page__header h1 { margin: 4px 0; font-size: 26px; letter-spacing: 0; }
+.specification-page__header p { margin: 0; color: #64748b; font-size: 13px; }
+.specification-filter-band, .specification-results { max-width: 1440px; margin: 0 auto; border: 1px solid #dbe4ee; background: #fff; }
+.specification-filter-band { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 12px; padding: 18px; border-radius: 8px 8px 0 0; }
+.specification-filter-band label { flex: 0 1 165px; display: grid; gap: 6px; color: #475569; font-size: 12px; font-weight: 700; }
+.specification-filter-band input, .specification-filter-band select { width: 100%; height: 38px; border: 1px solid #cbd5e1; border-radius: 6px; padding: 0 11px; background: #fff; color: #0f172a; outline: none; }
+.specification-filter-band input:focus, .specification-filter-band select:focus { border-color: #0284c7; box-shadow: 0 0 0 3px rgba(2, 132, 199, .1); }
+.specification-filter-band__actions { margin-left: auto; display: flex; gap: 8px; }
+.specification-command { min-height: 38px; border: 1px solid #cbd5e1; border-radius: 6px; padding: 0 15px; font-weight: 700; cursor: pointer; }
+.specification-command--primary { border-color: #0284c7; background: #0284c7; color: #fff; }
+.specification-command--ghost { background: #fff; color: #334155; }
+.specification-command:disabled { cursor: not-allowed; opacity: .6; }
+.specification-results { min-height: 520px; display: flex; flex-direction: column; padding: 18px; border-top: 0; border-radius: 0 0 8px 8px; }
+.specification-results__summary { display: flex; align-items: baseline; gap: 7px; margin-bottom: 14px; color: #64748b; font-size: 13px; }
+.specification-results__summary strong { color: #0f172a; font-size: 20px; }
+.specification-results__error { margin: 0 0 14px; padding: 10px 12px; border: 1px solid #fecdd3; border-radius: 6px; background: #fff1f2; color: #be123c; font-size: 13px; }
+.specification-table-wrap { flex: 1; min-height: 0; overflow: auto; }
+.specification-table { width: 100%; min-width: 1050px; border-collapse: collapse; table-layout: fixed; }
+.specification-table th, .specification-table td { padding: 13px 12px; border-bottom: 1px solid #e2e8f0; overflow-wrap: anywhere; text-align: left; font-size: 13px; }
+.specification-table th { position: sticky; top: 0; z-index: 1; background: #f8fafc; color: #475569; font-weight: 700; }
+.specification-table__operation { width: 110px; }
+.specification-status { display: inline-flex; padding: 4px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+.specification-status.is-enabled { background: #dcfce7; color: #166534; }
+.specification-status.is-disabled { background: #f1f5f9; color: #64748b; }
+.specification-row-actions { display: flex; gap: 12px; flex-wrap: nowrap; white-space: nowrap; }
+.specification-row-actions button { border: 0; padding: 0; background: transparent; color: #0369a1; font-weight: 700; cursor: pointer; }
+.specification-row-actions button.is-danger { color: #dc2626; }
+.specification-empty { display: grid; min-height: 300px; place-items: center; color: #94a3b8; font-size: 14px; }
+@media (max-width: 720px) { .specification-page { padding: 18px 12px; } .specification-page__header { align-items: stretch; flex-direction: column; } .specification-filter-band label { flex: 1 1 100%; } .specification-filter-band__actions { width: 100%; justify-content: flex-end; } }
+</style>

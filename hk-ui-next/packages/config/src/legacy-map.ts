@@ -34,7 +34,7 @@ export const legacyMigrationMap: LegacyMigrationGroup[] = [
             'src/views/item/**',
             'src/api/item/**'
         ],
-        targetApp: 'apps/item',
+        targetApp: 'apps/basic-data',
         notes: 'Catalog and item-facing pages should share a dedicated API layer inside the item app.'
     },
     {

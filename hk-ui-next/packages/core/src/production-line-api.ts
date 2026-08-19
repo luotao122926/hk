@@ -47,22 +47,22 @@ function buildProductionLineQuery(query: ProductionLineQuery) {
 export function listProductionLines(query: ProductionLineQuery) {
     const queryString = buildProductionLineQuery(query)
     return request<ProductionLineListResponse>({
-        path: `/item/productionLine/list${queryString ? `?${queryString}` : ''}`
+        path: `/basic-data/productionLine/list${queryString ? `?${queryString}` : ''}`
     })
 }
 
 export function getProductionLine(id: string | number) {
-    return request<ProductionLineDetailResponse>({path: `/item/productionLine/${id}`})
+    return request<ProductionLineDetailResponse>({path: `/basic-data/productionLine/${id}`})
 }
 
 export function createProductionLine(payload: ProductionLineRow) {
-    return request<void>({path: '/item/productionLine', method: 'POST', body: JSON.stringify(payload)})
+    return request<void>({path: '/basic-data/productionLine', method: 'POST', body: JSON.stringify(payload)})
 }
 
 export function updateProductionLine(payload: ProductionLineRow) {
-    return request<void>({path: '/item/productionLine', method: 'PUT', body: JSON.stringify(payload)})
+    return request<void>({path: '/basic-data/productionLine', method: 'PUT', body: JSON.stringify(payload)})
 }
 
 export function deleteProductionLine(id: string | number) {
-    return request<void>({path: `/item/productionLine/${id}`, method: 'DELETE'})
+    return request<void>({path: `/basic-data/productionLine/${id}`, method: 'DELETE'})
 }

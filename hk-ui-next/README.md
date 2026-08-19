@@ -14,7 +14,7 @@
 - `apps/platform`: service hub and platform entry
 - `apps/auth`: auth frontend
 - `apps/demand`: demand frontend
-- `apps/item`: item frontend
+- `apps/basic-data`: 基础数据前端
 - `apps/job`: job frontend
 - `apps/system`: system frontend
 - `packages/config`: env and gateway prefix helpers
@@ -45,7 +45,7 @@ prefix from the environment files:
 - `/system`
 - `/job`
 - `/file`
-- `/item`
+- `/basic-data`
 - `/demand`
 - `/algorithm`
 - `/monitor`

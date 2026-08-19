@@ -48,22 +48,22 @@ function buildQuery(query: ItemSpecificationQuery) {
 export function listItemSpecifications(query: ItemSpecificationQuery) {
     const queryString = buildQuery(query)
     return request<ItemSpecificationListResponse>({
-        path: `/item/itemSpecification/list${queryString ? `?${queryString}` : ''}`
+        path: `/basic-data/itemSpecification/list${queryString ? `?${queryString}` : ''}`
     })
 }
 
 export function getItemSpecification(id: string | number) {
-    return request<ItemSpecificationDetailResponse>({path: `/item/itemSpecification/${id}`})
+    return request<ItemSpecificationDetailResponse>({path: `/basic-data/itemSpecification/${id}`})
 }
 
 export function createItemSpecification(payload: ItemSpecificationRow) {
-    return request<void>({path: '/item/itemSpecification', method: 'POST', body: JSON.stringify(payload)})
+    return request<void>({path: '/basic-data/itemSpecification', method: 'POST', body: JSON.stringify(payload)})
 }
 
 export function updateItemSpecification(payload: ItemSpecificationRow) {
-    return request<void>({path: '/item/itemSpecification', method: 'PUT', body: JSON.stringify(payload)})
+    return request<void>({path: '/basic-data/itemSpecification', method: 'PUT', body: JSON.stringify(payload)})
 }
 
 export function deleteItemSpecification(id: string | number) {
-    return request<void>({path: `/item/itemSpecification/${id}`, method: 'DELETE'})
+    return request<void>({path: `/basic-data/itemSpecification/${id}`, method: 'DELETE'})
 }

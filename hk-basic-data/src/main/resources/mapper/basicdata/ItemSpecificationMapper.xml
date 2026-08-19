@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hk.basicdata.mapper.ItemSpecificationMapper">
+    <resultMap id="ItemSpecificationResult" type="com.hk.basicdata.domain.ItemSpecification">
+        <id property="id" column="id"/>
+        <result property="itemId" column="item_id"/>
+        <result property="itemCode" column="item_code"/>
+        <result property="itemName" column="item_name"/>
+        <result property="specification" column="specification"/>
+        <result property="specificationData" column="specification_data"/>
+        <result property="status" column="status"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="remark" column="remark"/>
+    </resultMap>
+
+    <sql id="selectItemSpecificationVo">
+        select id,
+               item_id,
+               item_code,
+               item_name,
+               specification,
+               specification_data,
+               status,
+               create_by,
+               create_time,
+               update_by,
+               update_time,
+               remark
+        from item_specification
+    </sql>
+
+    <select id="selectItemSpecificationList" parameterType="com.hk.basicdata.domain.ItemSpecification"
+            resultMap="ItemSpecificationResult">
+        <include refid="selectItemSpecificationVo"/>
+        <where>
+            <if test="itemId != null">
+                and item_id = #{itemId}
+            </if>
+            <if test="itemCode != null and itemCode != ''">
+                and item_code like concat('%', #{itemCode}, '%')
+            </if>
+            <if test="itemName != null and itemName != ''">
+                and item_name like concat('%', #{itemName}, '%')
+            </if>
+            <if test="specification != null and specification != ''">
+                and specification like concat('%', #{specification}, '%')
+            </if>
+            <if test="status != null and status != ''">
+                and status = #{status}
+            </if>
+        </where>
+        order by id desc
+    </select>
+
+    <select id="selectByItemAndSpecification" resultMap="ItemSpecificationResult">
+        <include refid="selectItemSpecificationVo"/>
+        where item_id = #{itemId}
+          and specification = #{specification}
+        limit 1
+    </select>
+</mapper>

@@ -1,0 +1,39 @@
+package com.hk.basicdata.service;
+
+import com.baomidou.mybatisplus.extension.service.IService;
+import com.hk.basicdata.domain.Tool;
+
+import java.util.List;
+
+/**
+ * 工具信息服务。
+ *
+ * @author hk
+ * @date 2026-08-19 11:40:00
+ */
+public interface IToolService extends IService<Tool> {
+
+    /**
+     * 根据条件查询工具信息列表。
+     *
+     * @param tool 查询条件
+     * @return 工具信息列表
+     */
+    List<Tool> selectToolList(Tool tool);
+
+    /**
+     * 校验工具代码是否唯一。
+     *
+     * @param tool 工具信息
+     * @return 唯一时返回 true
+     */
+    boolean checkToolCodeUnique(Tool tool);
+
+    /**
+     * 批量删除工具信息。
+     *
+     * @param ids 工具标识数组
+     * @return 删除的数据量
+     */
+    int deleteToolByIds(Long[] ids);
+}

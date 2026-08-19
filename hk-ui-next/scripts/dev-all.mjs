@@ -10,7 +10,7 @@ const availableApps = [
     ['platform', '@hk/platform'],
     ['auth', '@hk/auth'],
     ['demand', '@hk/demand'],
-    ['item', '@hk/item'],
+    ['basic-data', '@hk/basic-data'],
     ['job', '@hk/job'],
     ['system', '@hk/system']
 ]

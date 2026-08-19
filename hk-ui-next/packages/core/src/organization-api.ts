@@ -51,26 +51,26 @@ function buildOrganizationQuery(query: OrganizationQuery) {
 export function listOrganizations(query: OrganizationQuery) {
     const queryString = buildOrganizationQuery(query)
     return request<OrganizationListResponse>({
-        path: `/item/organization/list${queryString ? `?${queryString}` : ''}`
+        path: `/basic-data/organization/list${queryString ? `?${queryString}` : ''}`
     })
 }
 
 export function listOrganizationOptions() {
-    return request<OrganizationOptionsResponse>({path: '/item/organization/options'})
+    return request<OrganizationOptionsResponse>({path: '/basic-data/organization/options'})
 }
 
 export function getOrganization(id: string | number) {
-    return request<OrganizationDetailResponse>({path: `/item/organization/${id}`})
+    return request<OrganizationDetailResponse>({path: `/basic-data/organization/${id}`})
 }
 
 export function createOrganization(payload: OrganizationRow) {
-    return request<void>({path: '/item/organization', method: 'POST', body: JSON.stringify(payload)})
+    return request<void>({path: '/basic-data/organization', method: 'POST', body: JSON.stringify(payload)})
 }
 
 export function updateOrganization(payload: OrganizationRow) {
-    return request<void>({path: '/item/organization', method: 'PUT', body: JSON.stringify(payload)})
+    return request<void>({path: '/basic-data/organization', method: 'PUT', body: JSON.stringify(payload)})
 }
 
 export function deleteOrganization(id: string | number) {
-    return request<void>({path: `/item/organization/${id}`, method: 'DELETE'})
+    return request<void>({path: `/basic-data/organization/${id}`, method: 'DELETE'})
 }

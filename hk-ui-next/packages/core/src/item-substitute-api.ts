@@ -51,22 +51,22 @@ function buildQuery(query: ItemSubstituteQuery) {
 export function listItemSubstitutes(query: ItemSubstituteQuery) {
     const queryString = buildQuery(query)
     return request<ItemSubstituteListResponse>({
-        path: `/item/itemSubstitute/list${queryString ? `?${queryString}` : ''}`
+        path: `/basic-data/itemSubstitute/list${queryString ? `?${queryString}` : ''}`
     })
 }
 
 export function getItemSubstitute(id: string | number) {
-    return request<ItemSubstituteDetailResponse>({path: `/item/itemSubstitute/${id}`})
+    return request<ItemSubstituteDetailResponse>({path: `/basic-data/itemSubstitute/${id}`})
 }
 
 export function createItemSubstitute(payload: ItemSubstituteRow) {
-    return request<void>({path: '/item/itemSubstitute', method: 'POST', body: JSON.stringify(payload)})
+    return request<void>({path: '/basic-data/itemSubstitute', method: 'POST', body: JSON.stringify(payload)})
 }
 
 export function updateItemSubstitute(payload: ItemSubstituteRow) {
-    return request<void>({path: '/item/itemSubstitute', method: 'PUT', body: JSON.stringify(payload)})
+    return request<void>({path: '/basic-data/itemSubstitute', method: 'PUT', body: JSON.stringify(payload)})
 }
 
 export function deleteItemSubstitute(id: string | number) {
-    return request<void>({path: `/item/itemSubstitute/${id}`, method: 'DELETE'})
+    return request<void>({path: `/basic-data/itemSubstitute/${id}`, method: 'DELETE'})
 }

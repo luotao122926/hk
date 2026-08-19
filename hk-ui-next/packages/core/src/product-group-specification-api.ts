@@ -48,22 +48,22 @@ function buildQuery(query: ProductGroupSpecificationQuery) {
 export function listProductGroupSpecifications(query: ProductGroupSpecificationQuery) {
     const queryString = buildQuery(query)
     return request<ProductGroupSpecificationListResponse>({
-        path: `/item/productGroupSpecification/list${queryString ? `?${queryString}` : ''}`
+        path: `/basic-data/productGroupSpecification/list${queryString ? `?${queryString}` : ''}`
     })
 }
 
 export function getProductGroupSpecification(id: string | number) {
-    return request<ProductGroupSpecificationDetailResponse>({path: `/item/productGroupSpecification/${id}`})
+    return request<ProductGroupSpecificationDetailResponse>({path: `/basic-data/productGroupSpecification/${id}`})
 }
 
 export function createProductGroupSpecification(payload: ProductGroupSpecificationRow) {
-    return request<void>({path: '/item/productGroupSpecification', method: 'POST', body: JSON.stringify(payload)})
+    return request<void>({path: '/basic-data/productGroupSpecification', method: 'POST', body: JSON.stringify(payload)})
 }
 
 export function updateProductGroupSpecification(payload: ProductGroupSpecificationRow) {
-    return request<void>({path: '/item/productGroupSpecification', method: 'PUT', body: JSON.stringify(payload)})
+    return request<void>({path: '/basic-data/productGroupSpecification', method: 'PUT', body: JSON.stringify(payload)})
 }
 
 export function deleteProductGroupSpecification(id: string | number) {
-    return request<void>({path: `/item/productGroupSpecification/${id}`, method: 'DELETE'})
+    return request<void>({path: `/basic-data/productGroupSpecification/${id}`, method: 'DELETE'})
 }

@@ -1,0 +1,120 @@
+package com.hk.basicdata.service.impl;
+
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.hk.common.core.exception.ServiceException;
+import com.hk.common.core.utils.StringUtils;
+import com.hk.basicdata.domain.Organization;
+import com.hk.basicdata.mapper.OrganizationMapper;
+import com.hk.basicdata.service.IOrganizationService;
+import jakarta.annotation.Resource;
+import org.springframework.stereotype.Service;
+
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
+/**
+ * 组织信息服务实现。
+ *
+ * @author hk
+ * @date 2026-08-18 16:26:00
+ */
+@Service
+public class OrganizationServiceImpl extends ServiceImpl<OrganizationMapper, Organization>
+        implements IOrganizationService {
+
+    /**
+     * 组织信息数据访问接口。
+     */
+    @Resource
+    private OrganizationMapper organizationMapper;
+
+    /**
+     * 根据条件查询组织列表。
+     *
+     * @param organization 查询条件
+     * @return 组织信息列表
+     */
+    @Override
+    public List<Organization> selectOrganizationList(Organization organization) {
+        return organizationMapper.selectOrganizationList(organization);
+    }
+
+    /**
+     * 查询全部可选组织。
+     *
+     * @return 组织信息列表
+     */
+    @Override
+    public List<Organization> selectOrganizationOptions() {
+        return organizationMapper.selectOrganizationOptions();
+    }
+
+    /**
+     * 校验组织代码是否唯一。
+     *
+     * @param organization 组织信息
+     * @return 唯一时返回 true
+     */
+    @Override
+    public boolean checkOrgCodeUnique(Organization organization) {
+        Long organizationId = StringUtils.isNull(organization.getId()) ? -1L : organization.getId();
+        Organization existingOrganization = organizationMapper.selectByOrgCode(organization.getOrgCode());
+        return StringUtils.isNull(existingOrganization)
+                || existingOrganization.getId().longValue() == organizationId.longValue();
+    }
+
+    /**
+     * 校验组织层级关系是否合法。
+     *
+     * @param organization 组织信息
+     */
+    @Override
+    public void validateParent(Organization organization) {
+        Long parentId = organization.getParentId();
+        if (parentId == null || parentId == 0L) {
+            return;
+        }
+        if (parentId.equals(organization.getId())) {
+            throw new ServiceException("上级组织不能选择当前组织");
+        }
+        Map<Long, Organization> organizationMap = organizationMapper.selectOrganizationOptions().stream()
+                .collect(Collectors.toMap(Organization::getId, Function.identity()));
+        Set<Long> visitedIds = new HashSet<>();
+        while (parentId != null && parentId != 0L) {
+            if (!visitedIds.add(parentId) || parentId.equals(organization.getId())) {
+                throw new ServiceException("上级组织不能形成循环层级");
+            }
+            Organization parent = organizationMap.get(parentId);
+            if (parent == null) {
+                throw new ServiceException("上级组织不存在");
+            }
+            parentId = parent.getParentId();
+        }
+    }
+
+    /**
+     * 批量删除组织信息。
+     *
+     * @param ids 组织标识数组
+     * @return 删除的数据量
+     */
+    @Override
+    public int deleteOrganizationByIds(Long[] ids) {
+        List<Long> organizationIds = Arrays.asList(ids);
+        if (organizationMapper.countChildrenByParentIds(organizationIds) > 0) {
+            throw new ServiceException("所选组织下存在子组织，不能删除");
+        }
+        if (organizationMapper.countProductionLinesByOrganizationIds(organizationIds) > 0) {
+            throw new ServiceException("所选组织已绑定产线，不能删除");
+        }
+        if (organizationMapper.countWarehousesByOrganizationIds(organizationIds) > 0) {
+            throw new ServiceException("所选组织已绑定仓库，不能删除");
+        }
+        return removeBatchByIds(organizationIds) ? ids.length : 0;
+    }
+}
