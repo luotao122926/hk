@@ -12,6 +12,8 @@ import {RouterLink, RouterView} from 'vue-router'
       <RouterLink to="/product-groups">产品组管理</RouterLink>
       <RouterLink to="/items">物料主数据</RouterLink>
       <RouterLink to="/item-substitutes">物料替代料</RouterLink>
+      <RouterLink to="/item-specifications">物料规格</RouterLink>
+      <RouterLink to="/product-group-specifications">产品组规格</RouterLink>
     </nav>
     <RouterView/>
   </div>

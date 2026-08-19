@@ -1,5 +1,6 @@
 import {computed, reactive, ref, shallowRef} from 'vue'
 import {
+    copyPage,
     createPage,
     deletePage,
     getMenuTreeSelect,
@@ -47,14 +48,20 @@ function emptyPage(): PageRow {
 export function useSystemPages() {
     const loading = shallowRef(false)
     const saving = shallowRef(false)
+    const copySaving = shallowRef(false)
     const errorMessage = shallowRef('')
     const rows = ref<PageRow[]>([])
     const total = shallowRef(0)
     const formOpen = shallowRef(false)
+    const copyOpen = shallowRef(false)
+    const copyErrorMessage = shallowRef('')
+    const copySource = ref<PageRow | null>(null)
+    const copySourceSystemId = shallowRef<string | number>('')
     const formTitle = shallowRef('新增页面')
     const formModel = ref<PageRow>(emptyPage())
     const systems = ref<SystemModuleRow[]>([])
     const menuOptions = ref<MenuOption[]>([])
+    const copyMenuOptions = ref<MenuOption[]>([])
     const pageOptions = ref<PageRow[]>([])
     const query = reactive({pageNum: 1, pageSize: 10, pageName: '', status: '', systemId: '' as string | number})
     const hasRows = computed(() => rows.value.length > 0)
@@ -158,6 +165,58 @@ export function useSystemPages() {
         await fetchPages()
     }
 
+    function openCopyForm(page: PageRow) {
+        copySource.value = page
+        copySourceSystemId.value = query.systemId
+        copyMenuOptions.value = []
+        copyErrorMessage.value = ''
+        copyOpen.value = true
+    }
+
+    async function changeCopySystem(systemId: string | number | null) {
+        copyMenuOptions.value = []
+        copyErrorMessage.value = ''
+        if (!systemId) return
+        try {
+            const response = await getMenuTreeSelect({systemId})
+            copyMenuOptions.value = flattenMenuOptions(response.data || [])
+        } catch (error) {
+            copyErrorMessage.value = error instanceof Error ? error.message : '获取目标系统菜单失败'
+        }
+    }
+
+    async function submitCopy(payload: {targetSystemId: string | number; targetMenuId: string | number}) {
+        const pageId = copySource.value?.pageId
+        if (!pageId || !copySourceSystemId.value) {
+            copyErrorMessage.value = '缺少来源页面或来源系统'
+            return
+        }
+        copySaving.value = true
+        copyErrorMessage.value = ''
+        try {
+            await copyPage(pageId, {
+                sourceSystemId: copySourceSystemId.value,
+                targetSystemId: payload.targetSystemId,
+                targetMenuId: payload.targetMenuId
+            })
+            copyOpen.value = false
+            query.systemId = payload.targetSystemId
+            query.pageNum = 1
+            await fetchPages()
+        } catch (error) {
+            copyErrorMessage.value = error instanceof Error ? error.message : '复制页面关联失败'
+            throw error
+        } finally {
+            copySaving.value = false
+        }
+    }
+
+    function closeCopyForm() {
+        copyOpen.value = false
+        copyErrorMessage.value = ''
+        copyMenuOptions.value = []
+    }
+
     function resetFilters() {
         query.pageNum = 1
         query.pageName = ''
@@ -167,16 +226,22 @@ export function useSystemPages() {
     return {
         loading,
         saving,
+        copySaving,
         errorMessage,
         rows,
         total,
         query,
         hasRows,
         formOpen,
+        copyOpen,
+        copyErrorMessage,
+        copySource,
+        copySourceSystemId,
         formTitle,
         formModel,
         systems,
         menuOptions,
+        copyMenuOptions,
         pageOptions,
         loadSystemOptions,
         fetchPages,
@@ -185,6 +250,10 @@ export function useSystemPages() {
         changeFormMenu,
         submitForm,
         removePage,
+        openCopyForm,
+        changeCopySystem,
+        submitCopy,
+        closeCopyForm,
         resetFilters,
         closeForm: () => {
             formOpen.value = false

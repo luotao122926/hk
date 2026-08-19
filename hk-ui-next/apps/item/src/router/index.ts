@@ -9,6 +9,8 @@ export const router = createRouter({
         {path: '/warehouses', component: () => import('../pages/WarehousesPage.vue')},
         {path: '/product-groups', component: () => import('../pages/ProductGroupsPage.vue')},
         {path: '/items', component: () => import('../pages/ItemsPage.vue')},
-        {path: '/item-substitutes', component: () => import('../pages/ItemSubstitutesPage.vue')}
+        {path: '/item-substitutes', component: () => import('../pages/ItemSubstitutesPage.vue')},
+        {path: '/item-specifications', component: () => import('../pages/ItemSpecificationsPage.vue')},
+        {path: '/product-group-specifications', component: () => import('../pages/ProductGroupSpecificationsPage.vue')}
     ]
 })

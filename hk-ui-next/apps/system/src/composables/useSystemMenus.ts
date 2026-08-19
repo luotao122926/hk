@@ -1,5 +1,6 @@
 import {computed, reactive, ref, shallowRef} from 'vue'
 import {
+    copyMenu,
     createMenu,
     deleteMenu,
     getMenu,
@@ -79,10 +80,15 @@ export function useSystemMenus() {
     const loading = shallowRef(false)
     const saving = shallowRef(false)
     const sortSaving = shallowRef(false)
+    const copySaving = shallowRef(false)
     const errorMessage = shallowRef('')
     const rows = ref<MenuRow[]>([])
     const systems = ref<SystemModuleRow[]>([])
     const formOpen = shallowRef(false)
+    const copyOpen = shallowRef(false)
+    const copyErrorMessage = shallowRef('')
+    const copySource = ref<MenuRow | null>(null)
+    const copySourceSystemId = ref<string | number>('')
     const formTitle = shallowRef('新增菜单')
     const formModel = ref<MenuMutationPayload>(createEmptyMenu())
     const parentOptions = ref<MenuOption[]>([{value: 0, label: '顶级菜单'}])
@@ -228,6 +234,43 @@ export function useSystemMenus() {
         await fetchMenus()
     }
 
+    function openCopyForm(menu: MenuRow) {
+        copySource.value = menu
+        copySourceSystemId.value = query.systemId
+        copyErrorMessage.value = ''
+        copyOpen.value = true
+    }
+
+    async function submitCopy(targetSystemId: string | number) {
+        const menuId = copySource.value?.menuId
+        if (!menuId || !copySourceSystemId.value) {
+            copyErrorMessage.value = '缺少来源菜单或来源系统'
+            return
+        }
+        copySaving.value = true
+        copyErrorMessage.value = ''
+        try {
+            await copyMenu(menuId, {
+                sourceSystemId: copySourceSystemId.value,
+                targetSystemId
+            })
+            copyOpen.value = false
+            query.systemId = targetSystemId
+            query.pageNum = 1
+            await fetchMenus()
+        } catch (error) {
+            copyErrorMessage.value = error instanceof Error ? error.message : '复制菜单关联失败'
+            throw error
+        } finally {
+            copySaving.value = false
+        }
+    }
+
+    function closeCopyForm() {
+        copyOpen.value = false
+        copyErrorMessage.value = ''
+    }
+
     function closeForm() {
         formOpen.value = false
     }
@@ -242,12 +285,17 @@ export function useSystemMenus() {
         loading,
         saving,
         sortSaving,
+        copySaving,
         errorMessage,
         query,
         total,
         viewRows,
         hasRows,
         formOpen,
+        copyOpen,
+        copyErrorMessage,
+        copySource,
+        copySourceSystemId,
         formTitle,
         formModel,
         parentOptions,
@@ -259,6 +307,9 @@ export function useSystemMenus() {
         submitForm,
         submitSort,
         removeMenu,
+        openCopyForm,
+        submitCopy,
+        closeCopyForm,
         closeForm,
         resetFilters
     }

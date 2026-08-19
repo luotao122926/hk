@@ -6,6 +6,12 @@ import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
+/**
+ * 页面按钮数据访问接口。
+ *
+ * @author hk
+ * @date 2026-08-19 10:45:00
+ */
 public interface BtnMapper extends BaseMapper<Btn> {
 
     List<Btn> selectBtnList(@Param("query") Btn query);

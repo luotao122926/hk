@@ -12,6 +12,12 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
+/**
+ * 页面按钮管理服务实现。
+ *
+ * @author hk
+ * @date 2026-08-19 10:50:00
+ */
 @Service
 public class BtnServiceImpl extends ServiceImpl<BtnMapper, Btn> implements IBtnService {
 

@@ -8,6 +8,7 @@ import com.hk.common.log.enums.BusinessType;
 import com.hk.common.security.utils.SecurityUtils;
 import com.hk.system.domain.MenuPage;
 import com.hk.system.domain.Page;
+import com.hk.system.domain.dto.PageCopyDTO;
 import com.hk.system.domain.dto.PageDTO;
 import com.hk.system.domain.vo.PageVO;
 import com.hk.system.service.IPageService;
@@ -130,6 +131,21 @@ public class PageController extends BaseController {
         Page entity = pageConvert.toEntity(page);
         entity.setUpdateBy(SecurityUtils.getUsername());
         return toAjax(pageService.updatePageWithMenu(entity, page.getSystemId(), page.getMenuId()));
+    }
+
+    /**
+     * 将页面子树关联到目标系统菜单。
+     *
+     * @param pageId 来源页面标识
+     * @param request 复制请求信息
+     * @return 复制结果
+     */
+    @Log(title = "页面复制", businessType = BusinessType.INSERT)
+    @PostMapping("/{pageId}/copy")
+    public AjaxResult copy(@PathVariable Long pageId, @Validated @RequestBody PageCopyDTO request) {
+        pageService.copyPageToMenu(pageId, request.getSourceSystemId(), request.getTargetSystemId(),
+                request.getTargetMenuId());
+        return success("页面关联复制成功");
     }
 
     @Log(title = "页面管理", businessType = BusinessType.DELETE)

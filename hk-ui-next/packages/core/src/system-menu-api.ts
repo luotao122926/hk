@@ -31,6 +31,11 @@ export interface MenuMutationPayload extends MenuRow {
     systemId?: number | string
 }
 
+export interface MenuCopyPayload {
+    sourceSystemId: number | string
+    targetSystemId: number | string
+}
+
 export interface MenuListResponse {
     data: MenuRow[]
 }
@@ -90,6 +95,14 @@ export function updateMenu(payload: MenuMutationPayload) {
     return request<unknown>({
         path: '/system/menu',
         method: 'PUT',
+        body: JSON.stringify(payload)
+    })
+}
+
+export function copyMenu(menuId: string | number, payload: MenuCopyPayload) {
+    return request<unknown>({
+        path: `/system/menu/${menuId}/copy`,
+        method: 'POST',
         body: JSON.stringify(payload)
     })
 }

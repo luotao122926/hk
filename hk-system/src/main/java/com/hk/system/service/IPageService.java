@@ -108,6 +108,24 @@ public interface IPageService extends IService<Page> {
     int batchUpdate(List<Page> list);
 
     /**
+     * 批量新增系统、菜单和页面关联。
+     *
+     * @param relations 页面关联集合
+     * @return 影响行数
+     */
+    int batchInsertPageRelations(List<MenuPage> relations);
+
+    /**
+     * 将指定页面子树关联到目标系统菜单，不新增页面、按钮和列数据。
+     *
+     * @param pageId 来源页面标识
+     * @param sourceSystemId 来源系统标识
+     * @param targetSystemId 目标系统标识
+     * @param targetMenuId 目标菜单标识
+     */
+    void copyPageToMenu(Long pageId, Long sourceSystemId, Long targetSystemId, Long targetMenuId);
+
+    /**
      * 批量删除页面。
      *
      * @param pageIds 页面标识数组

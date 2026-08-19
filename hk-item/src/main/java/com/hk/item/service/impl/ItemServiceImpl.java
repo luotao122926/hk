@@ -98,6 +98,9 @@ public class ItemServiceImpl extends ServiceImpl<ItemMapper, Item>
         if (itemMapper.countSubstitutesByItemIds(itemIds) > 0) {
             throw new ServiceException("所选物料已配置替代关系，不能删除");
         }
+        if (itemMapper.countSpecificationsByItemIds(itemIds) > 0) {
+            throw new ServiceException("所选物料已配置物料规格，不能删除");
+        }
         return removeBatchByIds(itemIds) ? ids.length : 0;
     }
 }

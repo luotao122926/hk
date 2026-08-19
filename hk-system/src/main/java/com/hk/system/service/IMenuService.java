@@ -123,6 +123,15 @@ public interface IMenuService extends IService<Menu> {
     int updateMenu(MenuDTO menu, String updateBy);
 
     /**
+     * 将指定菜单子树关联到目标系统，不新增菜单及其下级资源数据。
+     *
+     * @param menuId 来源菜单标识
+     * @param sourceSystemId 来源系统标识
+     * @param targetSystemId 目标系统标识
+     */
+    void copyMenuRelations(Long menuId, Long sourceSystemId, Long targetSystemId);
+
+    /**
      * 保存菜单排序
      *
      * @param menuIds   菜单ID

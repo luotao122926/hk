@@ -5,6 +5,12 @@ import com.hk.system.domain.Column;
 
 import java.util.List;
 
+/**
+ * 页面列管理服务接口。
+ *
+ * @author hk
+ * @date 2026-08-19 10:50:00
+ */
 public interface IColumnService extends IService<Column> {
     List<Column> selectColumnList(Column query);
 

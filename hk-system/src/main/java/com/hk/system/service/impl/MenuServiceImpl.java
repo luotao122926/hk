@@ -23,10 +23,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
-import java.util.Iterator;
-import java.util.LinkedList;
-import java.util.List;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -55,6 +52,9 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements IM
 
     @Resource
     private PageMapper pageMapper;
+
+    @Resource
+    private SystemMapper systemMapper;
 
     @Resource
     private MenuConvert menuConvert;
@@ -184,7 +184,7 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements IM
     @Override
     public List<Menu> buildMenuTree(List<Menu> menus) {
         List<Menu> returnList = new ArrayList<Menu>();
-        List<Long> tempList = menus.stream().map(Menu::getMenuId).collect(Collectors.toList());
+        List<Long> tempList = menus.stream().map(Menu::getMenuId).toList();
         for (Iterator<Menu> iterator = menus.iterator(); iterator.hasNext(); ) {
             Menu menu = (Menu) iterator.next();
             // 如果是顶级节点, 遍历该父节点的所有子节点
@@ -287,6 +287,77 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements IM
         int rows = menuMapper.updateMenu(entity);
         saveMenuSystem(menu);
         return rows;
+    }
+
+    /**
+     * 将指定菜单子树关联到目标系统，不新增菜单及其下级资源数据。
+     *
+     * @param menuId 来源菜单标识
+     * @param sourceSystemId 来源系统标识
+     * @param targetSystemId 目标系统标识
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void copyMenuRelations(Long menuId, Long sourceSystemId, Long targetSystemId) {
+        if (Objects.equals(sourceSystemId, targetSystemId)) {
+            throw new ServiceException("来源系统和目标系统不能相同");
+        }
+        if (systemMapper.selectSystemById(sourceSystemId) == null || systemMapper.selectSystemById(targetSystemId) == null) {
+            throw new ServiceException("来源系统或目标系统不存在");
+        }
+
+        Menu menuQuery = new Menu();
+        menuQuery.getParams().put("systemId", sourceSystemId);
+        List<Menu> sourceMenus = menuMapper.selectMenuList(menuQuery);
+        Map<Long, Menu> sourceMenuMap = sourceMenus.stream()
+                .collect(Collectors.toMap(Menu::getMenuId, menu -> menu));
+        if (!sourceMenuMap.containsKey(menuId)) {
+            throw new ServiceException("来源菜单不属于当前系统");
+        }
+
+        Map<Long, List<Menu>> childrenByParent = sourceMenus.stream()
+                .collect(Collectors.groupingBy(menu -> Objects.requireNonNullElse(menu.getParentId(), MENU_ROOT_ID)));
+        List<Menu> menuSubtree = new ArrayList<>();
+        collectMenuSubtree(menuId, sourceMenuMap, childrenByParent, new HashSet<>(), menuSubtree);
+
+        Set<Long> targetMenuIds = new HashSet<>(systemMenuMapper.selectMenuListBySystemId(targetSystemId));
+        List<SystemMenu> targetRelations = menuSubtree.stream()
+                .filter(menu -> !targetMenuIds.contains(menu.getMenuId()))
+                .map(menu -> {
+                    SystemMenu relation = new SystemMenu();
+                    relation.setSystemId(targetSystemId);
+                    relation.setMenuId(menu.getMenuId());
+                    return relation;
+                })
+                .toList();
+        if (!targetRelations.isEmpty()) {
+            systemMenuMapper.batchSystemMenu(targetRelations);
+        }
+    }
+
+    /**
+     * 按父子顺序收集菜单子树，避免异常循环关系导致重复复制。
+     *
+     * @param menuId 当前菜单标识
+     * @param sourceMenuMap 来源菜单索引
+     * @param childrenByParent 子菜单索引
+     * @param visited 已访问菜单标识
+     * @param result 收集结果
+     */
+    private void collectMenuSubtree(Long menuId, Map<Long, Menu> sourceMenuMap,
+                                    Map<Long, List<Menu>> childrenByParent, Set<Long> visited, List<Menu> result) {
+        if (!visited.add(menuId)) {
+            return;
+        }
+        Menu menu = sourceMenuMap.get(menuId);
+        if (menu == null) {
+            return;
+        }
+        result.add(menu);
+        childrenByParent.getOrDefault(menuId, List.of()).stream()
+                .sorted(Comparator.comparing(Menu::getOrderNum, Comparator.nullsLast(Integer::compareTo))
+                        .thenComparing(Menu::getMenuId))
+                .forEach(child -> collectMenuSubtree(child.getMenuId(), sourceMenuMap, childrenByParent, visited, result));
     }
 
     private void saveMenuSystem(MenuDTO menu) {

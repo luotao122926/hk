@@ -76,6 +76,9 @@ public class ProductGroupServiceImpl extends ServiceImpl<ProductGroupMapper, Pro
         if (productGroupMapper.countItemsByProductGroupIds(productGroupIds) > 0) {
             throw new ServiceException("所选产品组已绑定物料，不能删除");
         }
+        if (productGroupMapper.countSpecificationsByProductGroupIds(productGroupIds) > 0) {
+            throw new ServiceException("所选产品组已配置产品组规格，不能删除");
+        }
         return removeBatchByIds(productGroupIds) ? ids.length : 0;
     }
 }

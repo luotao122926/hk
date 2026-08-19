@@ -34,6 +34,16 @@
         order by menu_id
         limit 1
     </select>
+    <select id="selectBySystemAndMenuIds" resultMap="Result">
+        select system_id, menu_id, page_id
+        from sys_menu_page
+        where system_id = #{systemId}
+          and menu_id in
+        <foreach collection="menuIds" item="menuId" open="(" separator="," close=")">
+            #{menuId}
+        </foreach>
+        order by menu_id, page_id
+    </select>
     <select id="selectMenuIds" resultType="java.lang.Long">
         select menu_id
         from sys_menu_page

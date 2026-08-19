@@ -5,6 +5,7 @@ import {showNotice} from '@hk/core'
 import {getService, runtimeEnv} from '@hk/config/runtime'
 import SystemDynamicQueryBar from '../components/SystemDynamicQueryBar.vue'
 import SystemMenuFormDialog from '../components/SystemMenuFormDialog.vue'
+import SystemMenuCopyDialog from '../components/SystemMenuCopyDialog.vue'
 import SystemPagination from '../components/SystemPagination.vue'
 import SystemAuditTableColumns from '../components/SystemAuditTableColumns.vue'
 import SystemIcon from '../components/SystemIcon.vue'
@@ -16,12 +17,17 @@ const {
   loading,
   saving,
   sortSaving,
+  copySaving,
   errorMessage,
   query,
   total,
   viewRows,
   hasRows,
   formOpen,
+  copyOpen,
+  copyErrorMessage,
+  copySource,
+  copySourceSystemId,
   formTitle,
   formModel,
   parentOptions,
@@ -33,6 +39,9 @@ const {
   submitForm,
   submitSort,
   removeMenu,
+  openCopyForm,
+  submitCopy,
+  closeCopyForm,
   closeForm,
   resetFilters
 } = useSystemMenus()
@@ -74,6 +83,14 @@ async function handleDelete(menuId: string | number, menuName: string) {
 async function handleSaveSort() {
   try {
     await submitSort()
+  } catch (error) {
+    console.error(error)
+  }
+}
+
+async function handleCopy(targetSystemId: string | number) {
+  try {
+    await submitCopy(targetSystemId)
   } catch (error) {
     console.error(error)
   }
@@ -168,6 +185,7 @@ onMounted(async () => {
               <td>
                 <div class="menu-row-actions">
                   <button class="menu-link" data-button-name="新增下级" @click="openCreateForm(item.row)">新增下级</button>
+                  <button class="menu-link" data-button-name="复制" @click="openCopyForm(item.row)">复制</button>
                   <button class="menu-link" data-button-name="编辑" @click="openEditForm(item.row.menuId || '')">编辑</button>
                   <button class="menu-link menu-link--danger" data-button-name="删除"
                           @click="handleDelete(item.row.menuId || '', item.row.menuName)">删除
@@ -193,6 +211,16 @@ onMounted(async () => {
         :title="formTitle"
         @close="closeForm"
         @submit="submitForm"
+    />
+    <SystemMenuCopyDialog
+        :error-message="copyErrorMessage"
+        :loading="copySaving"
+        :menu-name="copySource?.menuName || ''"
+        :open="copyOpen"
+        :source-system-id="copySourceSystemId"
+        :systems="systems"
+        @close="closeCopyForm"
+        @submit="handleCopy"
     />
   </AppShell>
 </template>

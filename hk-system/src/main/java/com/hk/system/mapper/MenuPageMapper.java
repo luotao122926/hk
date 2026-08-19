@@ -27,6 +27,16 @@ public interface MenuPageMapper extends BaseMapper<MenuPage> {
     MenuPage selectBySystemAndPage(@Param("systemId") Long systemId,
                                       @Param("pageId") Long pageId);
 
+    /**
+     * 查询来源系统中指定菜单集合关联的页面。
+     *
+     * @param systemId 系统标识
+     * @param menuIds 菜单标识集合
+     * @return 菜单页面关联集合
+     */
+    List<MenuPage> selectBySystemAndMenuIds(@Param("systemId") Long systemId,
+                                             @Param("menuIds") List<Long> menuIds);
+
     List<Long> selectMenuIds(@Param("systemId") Long systemId, @Param("pageId") Long pageId);
 
     int batchInsert(@Param("list") List<MenuPage> list);

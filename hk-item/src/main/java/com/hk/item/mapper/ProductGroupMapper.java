@@ -45,4 +45,12 @@ public interface ProductGroupMapper extends BaseMapper<ProductGroup> {
      * @return 绑定物料数量
      */
     int countItemsByProductGroupIds(@Param("ids") Collection<Long> ids);
+
+    /**
+     * 统计指定产品组关联的规格数量。
+     *
+     * @param ids 产品组标识集合
+     * @return 产品组规格数量
+     */
+    int countSpecificationsByProductGroupIds(@Param("ids") Collection<Long> ids);
 }

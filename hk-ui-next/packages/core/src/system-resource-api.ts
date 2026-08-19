@@ -21,6 +21,12 @@ export interface PageRow extends SystemAuditFields {
     createTime?: string
 }
 
+export interface PageCopyPayload {
+    sourceSystemId: string | number
+    targetSystemId: string | number
+    targetMenuId: string | number
+}
+
 export interface BtnRow extends SystemAuditFields {
     btnId?: string | number
     pageId?: string | number
@@ -95,6 +101,14 @@ export function createPage(data: PageRow) {
 
 export function updatePage(data: PageRow) {
     return request<unknown>({path: '/system/page', method: 'PUT', body: JSON.stringify(data)})
+}
+
+export function copyPage(pageId: string | number, data: PageCopyPayload) {
+    return request<unknown>({
+        path: `/system/page/${pageId}/copy`,
+        method: 'POST',
+        body: JSON.stringify(data)
+    })
 }
 
 export function deletePage(ids: string | number | Array<string | number>) {

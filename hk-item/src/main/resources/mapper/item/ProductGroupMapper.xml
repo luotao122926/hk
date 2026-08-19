@@ -69,4 +69,13 @@
             #{id}
         </foreach>
     </select>
+
+    <select id="countSpecificationsByProductGroupIds" resultType="java.lang.Integer">
+        select count(1)
+        from product_group_specification
+        where product_group_id in
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
 </mapper>

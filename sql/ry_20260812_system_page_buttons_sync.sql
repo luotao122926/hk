@@ -52,7 +52,7 @@ join (
     select '菜单管理', '查询', 1 union all select '菜单管理', '新增菜单', 2 union all
     select '菜单管理', '重置', 3 union all select '菜单管理', '保存排序', 4 union all
     select '菜单管理', '新增下级', 5 union all select '菜单管理', '编辑', 6 union all
-    select '菜单管理', '删除', 7 union all
+    select '菜单管理', '删除', 7 union all select '菜单管理', '复制', 8 union all
     select '部门管理', '查询', 1 union all select '部门管理', '新增部门', 2 union all
     select '部门管理', '重置', 3 union all select '部门管理', '保存排序', 4 union all
     select '部门管理', '编辑', 5 union all select '部门管理', '新增子部门', 6 union all
@@ -94,7 +94,7 @@ join (
     select '登录日志', '删除', 7 union all
     select '页面管理', '查询', 1 union all select '页面管理', '新增页面', 2 union all
     select '页面管理', '重置', 3 union all select '页面管理', '编辑', 4 union all
-    select '页面管理', '删除', 5 union all
+    select '页面管理', '删除', 5 union all select '页面管理', '复制', 6 union all
     select '按钮管理', '查询', 1 union all select '按钮管理', '新增按钮', 2 union all
     select '按钮管理', '重置', 3 union all select '按钮管理', '编辑', 4 union all
     select '按钮管理', '删除', 5 union all

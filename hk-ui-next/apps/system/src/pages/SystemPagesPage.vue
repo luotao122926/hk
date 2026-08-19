@@ -5,6 +5,7 @@ import {showNotice} from '@hk/core'
 import {getService, runtimeEnv} from '@hk/config/runtime'
 import SystemDynamicQueryBar from '../components/SystemDynamicQueryBar.vue'
 import SystemPageFormDialog from '../components/SystemPageFormDialog.vue'
+import SystemPageCopyDialog from '../components/SystemPageCopyDialog.vue'
 import SystemPagination from '../components/SystemPagination.vue'
 import SystemAuditTableColumns from '../components/SystemAuditTableColumns.vue'
 import SystemIcon from '../components/SystemIcon.vue'
@@ -39,6 +40,14 @@ async function remove(id: string | number, name: string) {
   if (!await showNotice(`确认删除页面“${name}”吗？`)) return
   try {
     await state.removePage(id)
+  } catch (error) {
+    console.error(error)
+  }
+}
+
+async function copy(payload: {targetSystemId: string | number; targetMenuId: string | number}) {
+  try {
+    await state.submitCopy(payload)
   } catch (error) {
     console.error(error)
   }
@@ -118,6 +127,7 @@ onMounted(async () => {
               <SystemAuditTableColumns :row="row" mode="cells" />
               <td>
                 <div class="catalog-row-actions">
+                  <button class="catalog-link" data-button-name="复制" @click="state.openCopyForm(row)">复制</button>
                   <button class="catalog-link" data-button-name="编辑" @click="state.openEditForm(row.pageId || '')">编辑</button>
                   <button class="catalog-link catalog-link--danger" data-button-name="删除" @click="remove(row.pageId || '', row.pageName)">删除</button>
                 </div>
@@ -142,6 +152,18 @@ onMounted(async () => {
         @close="state.closeForm"
         @menu-change="state.changeFormMenu"
         @submit="state.submitForm"
+    />
+    <SystemPageCopyDialog
+        :error-message="state.copyErrorMessage"
+        :loading="state.copySaving"
+        :menus="state.copyMenuOptions"
+        :open="state.copyOpen"
+        :page-name="state.copySource?.pageName || ''"
+        :source-system-id="state.copySourceSystemId"
+        :systems="state.systems"
+        @close="state.closeCopyForm"
+        @submit="copy"
+        @system-change="state.changeCopySystem"
     />
   </AppShell>
 </template>

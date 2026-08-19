@@ -8,6 +8,7 @@ import com.hk.common.log.annotation.Log;
 import com.hk.common.log.enums.BusinessType;
 import com.hk.common.security.utils.SecurityUtils;
 import com.hk.system.domain.Menu;
+import com.hk.system.domain.dto.MenuCopyDTO;
 import com.hk.system.domain.dto.MenuDTO;
 import com.hk.system.service.IMenuService;
 import jakarta.annotation.Resource;
@@ -129,6 +130,20 @@ public class MenuController extends BaseController {
             return error("修改菜单'" + menu.getMenuName() + "'失败，路由名称或地址已存在");
         }
         return toAjax(menuService.updateMenu(menu, SecurityUtils.getUsername()));
+    }
+
+    /**
+     * 将菜单子树关联到目标系统。
+     *
+     * @param menuId 来源菜单标识
+     * @param request 复制请求信息
+     * @return 复制结果
+     */
+    @Log(title = "菜单关联复制", businessType = BusinessType.INSERT)
+    @PostMapping("/{menuId}/copy")
+    public AjaxResult copy(@PathVariable Long menuId, @Validated @RequestBody MenuCopyDTO request) {
+        menuService.copyMenuRelations(menuId, request.getSourceSystemId(), request.getTargetSystemId());
+        return success("菜单关联复制成功");
     }
 
     /**

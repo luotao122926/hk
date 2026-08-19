@@ -57,6 +57,13 @@ Read the `DTO` section in `references/system-chain-patterns.md` for the correspo
 
 - Preserve existing package conventions: `com.hk.system.domain`, `controller`, `service`, `service.impl`, `mapper`.
 - Use MyBatis-Plus inheritance consistently: entity plus `BaseMapper`, service plus `IService`, implementation plus `ServiceImpl`.
+- For multi-row create, copy, migration, or synchronization flows, batch-query source rows, collect entity rows before
+  persistence, and use one mapper batch insert per entity type. Never call a mapper or repository query, insert, update,
+  or delete method from a collection loop.
+- When copied tree rows use database-generated IDs, batch-insert all rows with temporary root parent IDs, let MyBatis
+  populate generated IDs, rebuild parent IDs in memory, and batch-update the parent relationships. Build dependent
+  relation rows only after generated IDs are available, then batch-insert those relations. Keep the whole operation in
+  one rollback transaction.
 - Use Chinese JavaDoc on classes, methods, fields, and interface methods.
 - Follow all mandatory database-object DTO rules above whenever a DTO is in scope.
 - Use `BaseController`, `AjaxResult`, `TableDataInfo`, `@Log`, `BusinessType`, `SecurityUtils`, and `@Validated @RequestBody` in controllers.

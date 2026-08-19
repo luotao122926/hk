@@ -45,4 +45,12 @@ public interface ItemMapper extends BaseMapper<Item> {
      * @return 替代关系数量
      */
     int countSubstitutesByItemIds(@Param("ids") Collection<Long> ids);
+
+    /**
+     * 统计指定物料关联的规格数量。
+     *
+     * @param ids 物料标识集合
+     * @return 物料规格数量
+     */
+    int countSpecificationsByItemIds(@Param("ids") Collection<Long> ids);
 }
