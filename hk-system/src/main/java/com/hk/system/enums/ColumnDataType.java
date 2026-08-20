@@ -24,6 +24,11 @@ public enum ColumnDataType {
     ENUM,
 
     /**
+     * 后端接口下拉选项。
+     */
+    API,
+
+    /**
      * 布尔值。
      */
     BOOLEAN,

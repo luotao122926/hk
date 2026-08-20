@@ -3,6 +3,8 @@ package com.hk.common.core.web.controller;
 import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
 import com.hk.common.core.constant.HttpStatus;
+import com.hk.common.core.model.LabelValue;
+import com.hk.common.core.model.LabelValuePage;
 import com.hk.common.core.utils.DateUtils;
 import com.hk.common.core.utils.PageUtils;
 import com.hk.common.core.utils.StringUtils;
@@ -19,6 +21,7 @@ import org.springframework.web.bind.annotation.InitBinder;
 import java.beans.PropertyEditorSupport;
 import java.util.Date;
 import java.util.List;
+import java.util.function.Function;
 
 /**
  * web层通用数据处理
@@ -26,6 +29,9 @@ import java.util.List;
  * @author hk
  */
 public class BaseController {
+    /** 下拉选项固定分页条数。 */
+    private static final int OPTION_PAGE_SIZE = 10;
+
     protected final Logger logger = LoggerFactory.getLogger(this.getClass());
 
     /**
@@ -47,6 +53,40 @@ public class BaseController {
      */
     protected void startPage() {
         PageUtils.startPage();
+    }
+
+    /**
+     * 启动下拉选项固定分页查询。
+     *
+     * @param pageNum 页码
+     * @return 规范化后的页码
+     */
+    protected int startOptionPage(Integer pageNum) {
+        int normalizedPageNum = pageNum == null ? 1 : Math.max(pageNum, 1);
+        PageHelper.startPage(normalizedPageNum, OPTION_PAGE_SIZE);
+        return normalizedPageNum;
+    }
+
+    /**
+     * 将数据库分页结果转换为统一下拉分页响应。
+     *
+     * @param sourceList PageHelper 返回的原始数据
+     * @param pageNum 当前页码
+     * @param converter 下拉选项转换函数
+     * @param <S> 原始数据类型
+     * @param <T> 选项值类型
+     * @return 下拉分页响应
+     */
+    protected <S, T> LabelValuePage<T> getLabelValuePage(List<S> sourceList, int pageNum,
+                                                          Function<S, LabelValue<T>> converter) {
+        long total = new PageInfo<>(sourceList).getTotal();
+        LabelValuePage<T> result = new LabelValuePage<>();
+        result.setRows(sourceList.stream().map(converter).toList());
+        result.setTotal(total);
+        result.setPageNum(pageNum);
+        result.setPageSize(OPTION_PAGE_SIZE);
+        result.setHasMore((long) pageNum * OPTION_PAGE_SIZE < total);
+        return result;
     }
 
     /**

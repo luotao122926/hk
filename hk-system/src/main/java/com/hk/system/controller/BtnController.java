@@ -1,6 +1,7 @@
 package com.hk.system.controller;
 
 import com.hk.common.core.web.controller.BaseController;
+import com.hk.common.core.model.LabelValue;
 import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.core.web.page.TableDataInfo;
 import com.hk.common.log.annotation.Log;
@@ -38,6 +39,20 @@ public class BtnController extends BaseController {
     @GetMapping("/optionselect")
     public AjaxResult optionselect() {
         return success(btnConvert.toVoList(btnService.selectBtnAll()));
+    }
+
+    /**
+     * 分页查询按钮下拉选项。
+     *
+     * @param pageNum 页码
+     * @return 按钮下拉分页数据
+     */
+    @GetMapping("/options")
+    public AjaxResult options(@RequestParam(defaultValue = "1") Integer pageNum) {
+        int currentPage = startOptionPage(pageNum);
+        var list = btnService.selectBtnList(new Btn());
+        return success(getLabelValuePage(list, currentPage,
+                item -> new LabelValue<>(item.getBtnName(), item.getBtnId())));
     }
 
     @GetMapping("/{btnId}")

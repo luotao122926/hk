@@ -1,6 +1,7 @@
 package com.hk.system.controller;
 
 import com.hk.common.core.web.controller.BaseController;
+import com.hk.common.core.model.LabelValue;
 import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.core.web.page.TableDataInfo;
 import com.hk.common.log.annotation.Log;
@@ -65,6 +66,24 @@ public class PageController extends BaseController {
     public AjaxResult optionselect(@RequestParam(value = "systemId", required = false) Long systemId,
                                    @RequestParam(value = "menuId", required = false) Long menuId) {
         return success(pageConvert.toVoList(pageService.selectPageOptions(systemId, menuId)));
+    }
+
+    /**
+     * 分页查询页面下拉选项。
+     *
+     * @param systemId 系统标识
+     * @param menuId 菜单标识
+     * @param pageNum 页码
+     * @return 页面下拉分页数据
+     */
+    @GetMapping("/options")
+    public AjaxResult options(@RequestParam(value = "systemId", required = false) Long systemId,
+                          @RequestParam(value = "menuId", required = false) Long menuId,
+                          @RequestParam(defaultValue = "1") Integer pageNum) {
+        int currentPage = startOptionPage(pageNum);
+        List<Page> list = pageService.selectPageOptions(systemId, menuId);
+        return success(getLabelValuePage(list, currentPage,
+                item -> new LabelValue<>(item.getPageName(), item.getPageId())));
     }
 
     /**

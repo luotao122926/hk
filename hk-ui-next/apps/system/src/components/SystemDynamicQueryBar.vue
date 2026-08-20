@@ -55,10 +55,13 @@ function reset() {
         <SystemSelectField
             v-if="field.type === 'select'"
             :disabled="field.optionsLoading"
+            :has-more="field.optionsHasMore"
+            :loading-more="field.optionsLoadingMore"
             :model-value="query[field.code] as string | number | null"
             :options="field.options || []"
             :placeholder="field.optionsLoading ? '枚举加载中...' : field.placeholder || `请选择${field.label}`"
             @update:model-value="setValue(field.code, $event)"
+            @load-more="dynamicQuery.loadMoreOptions(field)"
         />
         <SystemDatePicker
             v-else-if="field.type === 'date' || field.type === 'datetime-local'"

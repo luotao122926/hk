@@ -1,6 +1,7 @@
 package com.hk.system.controller;
 
 import com.hk.common.core.web.controller.BaseController;
+import com.hk.common.core.model.LabelValue;
 import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.core.web.page.TableDataInfo;
 import com.hk.common.log.annotation.Log;
@@ -19,6 +20,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -57,6 +59,21 @@ public class TenantController extends BaseController {
         startPage();
         List<Tenant> list = tenantService.selectTenantList(tenant);
         return getDataTable(list);
+    }
+
+    /**
+     * 分页查询租户下拉选项。
+     *
+     * @param query 租户查询条件
+     * @param pageNum 页码
+     * @return 租户下拉分页数据
+     */
+    @GetMapping("/options")
+    public AjaxResult options(TenantDTO query, @RequestParam(defaultValue = "1") Integer pageNum) {
+        int currentPage = startOptionPage(pageNum);
+        List<Tenant> list = tenantService.selectTenantList(tenantConvert.toEntity(query));
+        return success(getLabelValuePage(list, currentPage, item ->
+                new LabelValue<>(item.getTenantName() + "（" + item.getTenantCode() + "）", item.getTenantId())));
     }
 
     /**

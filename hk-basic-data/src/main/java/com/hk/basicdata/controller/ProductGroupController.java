@@ -1,6 +1,7 @@
 package com.hk.basicdata.controller;
 
 import com.hk.common.core.web.controller.BaseController;
+import com.hk.common.core.model.LabelValue;
 import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.core.web.page.TableDataInfo;
 import com.hk.common.log.annotation.Log;
@@ -67,6 +68,19 @@ public class ProductGroupController extends BaseController {
     @GetMapping("/options")
     public AjaxResult options() {
         return success(productGroupConvert.toVoList(productGroupService.selectProductGroupOptions()));
+    }
+
+    /**
+     * 查询统一格式的产品组下拉选项。
+     *
+     * @return 产品组下拉选项
+     */
+    @GetMapping("/options/label-value")
+    public AjaxResult labelValueOptions() {
+        List<LabelValue<Long>> options = productGroupService.selectProductGroupOptions().stream()
+                .map(item -> new LabelValue<>(item.getProductGroupName(), item.getId()))
+                .toList();
+        return success(options);
     }
 
     /**

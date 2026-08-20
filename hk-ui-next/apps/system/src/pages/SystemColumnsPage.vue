@@ -86,8 +86,10 @@ onMounted(async () => {
           </label>
           <label class="catalog-field">
             <span>数据来源</span>
-            <SystemSelectField v-model="state.query.dataSource" :options="state.enumDataSources"
-                               placeholder="请选择枚举缓存 Key"/>
+            <SystemSelectField v-if="state.query.dataType === 'ENUM'" v-model="state.query.dataSource"
+                               :options="state.enumDataSources" placeholder="请选择枚举缓存 Key"/>
+            <input v-else v-model.trim="state.query.dataSource" placeholder="请输入数据来源" type="text"
+                   @keyup.enter="search"/>
           </label>
           <label class="catalog-field">
             <span>状态</span>

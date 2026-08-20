@@ -170,10 +170,11 @@ Every newly generated page, route page, or management screen must include a date
 - On initial page load, select only the first three authorized columns after permission ordering; keep every authorized
   column available in `查询字段设置`. Do not render the complete authorized field set as active query controls by default.
 - Derive query controls from `sys_column.data_type`: `STRING` uses a text input, `DATE` uses `SystemDatePicker` in date
-  mode, `DATETIME` uses `SystemDatePicker` in date-time mode, `NUMBER` uses a number input, and `ENUM` uses
+  mode, `DATETIME` uses `SystemDatePicker` in date-time mode, `NUMBER` uses a number input, and `ENUM` or `API` uses
   `SystemSelectField`. Load `ENUM` options through the shared `/common/enums/{name}` API using `data_source` as the enum
-  identifier; use the returned `code` as the option value and `value` as its label. Cache enum requests in shared core
-  code and never restore page-local option lists.
+  identifier. For `API`, store a gateway-relative backend path such as `/system/user/options` in `data_source`; never
+  store an origin, frontend path, or absolute URL. Both option APIs must return `LabelValue` items with `label` and
+  `value`, and shared core code must cache requests. Never restore page-local option lists or endpoint-specific mappings.
 - Search resets `pageNum` to `1` and submits the existing GET list endpoint with ordinary URL query parameters. Do
   not add a POST request-body list endpoint, nest generic `conditions`, or accept client SQL/operators.
 - On wide layouts, divide the query area into exactly five equal tracks even when fewer than five fields are selected;

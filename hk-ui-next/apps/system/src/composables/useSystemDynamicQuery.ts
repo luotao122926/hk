@@ -1,5 +1,5 @@
 import {computed, inject, reactive, ref, watch} from 'vue'
-import {getCommonEnumOptions, type PermissionColumn} from '@hk/core'
+import {getCommonApiOptions, getCommonEnumOptions, type PermissionColumn} from '@hk/core'
 import {SYSTEM_PAGE_ACCESS_KEY} from './systemPageAccess'
 import type {SystemQueryControlType, SystemQueryFieldDefinition} from '../types/systemDynamicQuery'
 
@@ -10,7 +10,7 @@ function isEmptyQueryValue(value: unknown) {
 function resolveControlType(column: PermissionColumn): SystemQueryControlType {
   const dataType = String(column.dataType || 'STRING').toUpperCase()
   if (dataType === 'NUMBER') return 'number'
-  if (dataType === 'ENUM' || dataType === 'BOOLEAN') return 'select'
+  if (dataType === 'ENUM' || dataType === 'API' || dataType === 'BOOLEAN') return 'select'
   if (dataType === 'DATE' || dataType === 'DATA') return 'date'
   if (dataType === 'DATETIME') return 'datetime-local'
   return 'text'
@@ -19,7 +19,9 @@ function resolveControlType(column: PermissionColumn): SystemQueryControlType {
 function toQueryField<T extends Record<string, unknown>>(
     column: PermissionColumn,
     enumOptions: Map<string, SystemQueryFieldDefinition<T>['options']>,
-    loadingEnums: Set<string>
+    loadingEnums: Set<string>,
+    loadingMoreSources: Set<string>,
+    hasMoreSources: Map<string, boolean>
 ): SystemQueryFieldDefinition<T> {
   const dataType = String(column.dataType || 'STRING').toUpperCase()
   const dataSource = String(column.dataSource || '').trim()
@@ -29,9 +31,12 @@ function toQueryField<T extends Record<string, unknown>>(
     type: resolveControlType(column),
     options: dataType === 'BOOLEAN'
         ? [{value: 'true', label: '是'}, {value: 'false', label: '否'}]
-        : dataType === 'ENUM' ? enumOptions.get(dataSource) || [] : undefined,
-    optionsLoading: dataType === 'ENUM' && loadingEnums.has(dataSource),
-    dataSource: dataType === 'ENUM' ? dataSource : undefined
+        : dataType === 'ENUM' || dataType === 'API' ? enumOptions.get(dataSource) || [] : undefined,
+    optionsLoading: (dataType === 'ENUM' || dataType === 'API') && loadingEnums.has(dataSource),
+    optionsLoadingMore: dataType === 'API' && loadingMoreSources.has(dataSource),
+    optionsHasMore: dataType === 'API' && hasMoreSources.get(dataSource) === true,
+    dataSource: dataType === 'ENUM' || dataType === 'API' ? dataSource : undefined,
+    dataType
   }
 }
 
@@ -39,6 +44,9 @@ export function useSystemDynamicQuery<T extends Record<string, unknown>>(query: 
   const pageAccess = inject(SYSTEM_PAGE_ACCESS_KEY, undefined)
   const enumOptions = reactive(new Map<string, SystemQueryFieldDefinition<T>['options']>())
   const loadingEnums = reactive(new Set<string>())
+  const loadingMoreSources = reactive(new Set<string>())
+  const apiPages = reactive(new Map<string, number>())
+  const hasMoreSources = reactive(new Map<string, boolean>())
   const permissionReady = computed(() => Boolean(pageAccess?.value.loaded))
   const availableFields = computed(() => {
     const access = pageAccess?.value
@@ -53,7 +61,7 @@ export function useSystemDynamicQuery<T extends Record<string, unknown>>(query: 
           seen.add(code)
           return true
         })
-        .map(column => toQueryField<T>(column, enumOptions, loadingEnums))
+        .map(column => toQueryField<T>(column, enumOptions, loadingEnums, loadingMoreSources, hasMoreSources))
   })
   const selectedCodes = ref<string[]>([])
   const initialized = ref(false)
@@ -104,15 +112,33 @@ export function useSystemDynamicQuery<T extends Record<string, unknown>>(query: 
     })
   }
 
-  async function loadEnumOptions(dataSource: string) {
-    if (!dataSource || enumOptions.has(dataSource) || loadingEnums.has(dataSource)) return
-    loadingEnums.add(dataSource)
+  async function loadOptions(dataSource: string, dataType?: string, loadMore = false) {
+    if (!dataSource) return
+    if (dataType !== 'API' && (enumOptions.has(dataSource) || loadingEnums.has(dataSource))) return
+    if (dataType === 'API' && (loadingEnums.has(dataSource) || loadingMoreSources.has(dataSource))) return
+    if (loadMore && hasMoreSources.get(dataSource) !== true) return
+    const loadingSet = loadMore ? loadingMoreSources : loadingEnums
+    loadingSet.add(dataSource)
     try {
-      const items = await getCommonEnumOptions(dataSource)
-      enumOptions.set(dataSource, items.map(item => ({value: item.code, label: item.value})))
+      if (dataType === 'API') {
+        const pageNum = loadMore ? (apiPages.get(dataSource) || 1) + 1 : 1
+        const result = await getCommonApiOptions(dataSource, pageNum)
+        const previous = loadMore ? enumOptions.get(dataSource) || [] : []
+        const merged = [...previous, ...result.rows]
+        enumOptions.set(dataSource, [...new Map(merged.map(item => [String(item.value), item])).values()])
+        apiPages.set(dataSource, result.pageNum)
+        hasMoreSources.set(dataSource, result.hasMore)
+      } else {
+        enumOptions.set(dataSource, await getCommonEnumOptions(dataSource))
+      }
     } finally {
-      loadingEnums.delete(dataSource)
+      loadingSet.delete(dataSource)
     }
+  }
+
+  function loadMoreOptions(field: SystemQueryFieldDefinition<T>) {
+    if (field.dataType !== 'API' || !field.dataSource) return Promise.resolve()
+    return loadOptions(field.dataSource, field.dataType, true)
   }
 
   watch(
@@ -130,7 +156,8 @@ export function useSystemDynamicQuery<T extends Record<string, unknown>>(query: 
           .join('|') || '',
       sources => {
         sources.split('|').filter(Boolean).forEach(source => {
-          void loadEnumOptions(source).catch(() => undefined)
+          const field = selectedFields.value.find(item => item.dataSource === source)
+          void loadOptions(source, field?.dataType).catch(() => undefined)
         })
       },
       {immediate: true}
@@ -144,6 +171,7 @@ export function useSystemDynamicQuery<T extends Record<string, unknown>>(query: 
     buildRequestBody,
     prepareSearch,
     clearAvailableValues,
-    synchronizeSelection
+    synchronizeSelection,
+    loadMoreOptions
   }
 }

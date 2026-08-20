@@ -139,7 +139,7 @@ public class ColumnServiceImpl extends ServiceImpl<ColumnMapper, Column> impleme
         try {
             return ColumnDataType.valueOf(normalized).name();
         } catch (IllegalArgumentException exception) {
-            throw new ServiceException("列数据类型仅支持 STRING、NUMBER、ENUM、BOOLEAN、DATE、DATETIME");
+            throw new ServiceException("列数据类型仅支持 STRING、NUMBER、ENUM、API、BOOLEAN、DATE、DATETIME");
         }
     }
 
@@ -166,6 +166,18 @@ public class ColumnServiceImpl extends ServiceImpl<ColumnMapper, Column> impleme
                 throw new ServiceException("枚举数据来源不存在: " + enumCacheKey);
             }
             column.setDataSource(enumCacheKey);
+            return;
+        }
+        if (ColumnDataType.API.name().equals(dataType)) {
+            String apiPath = StringUtils.trim(column.getDataSource());
+            if (StringUtils.isBlank(apiPath)) {
+                throw new ServiceException("API 类型的数据来源不能为空");
+            }
+            if (!apiPath.startsWith("/") || apiPath.startsWith("//")
+                    || apiPath.contains("://") || apiPath.contains("..")) {
+                throw new ServiceException("API 数据来源必须为网关相对路径，例如 /system/user/options");
+            }
+            column.setDataSource(apiPath);
             return;
         }
         column.setDataSource(null);

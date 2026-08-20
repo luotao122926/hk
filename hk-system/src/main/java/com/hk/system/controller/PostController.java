@@ -1,6 +1,7 @@
 package com.hk.system.controller;
 
 import com.hk.common.core.web.controller.BaseController;
+import com.hk.common.core.model.LabelValue;
 import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.core.web.page.TableDataInfo;
 import com.hk.common.log.annotation.Log;
@@ -106,5 +107,20 @@ public class PostController extends BaseController {
     public AjaxResult optionselect() {
         List<Post> posts = postService.selectPostAll();
         return success(postConvert.toVoList(posts));
+    }
+
+    /**
+     * 分页查询岗位下拉选项。
+     *
+     * @param query 岗位查询条件
+     * @param pageNum 页码
+     * @return 岗位下拉分页数据
+     */
+    @GetMapping("/options")
+    public AjaxResult options(PostDTO query, @RequestParam(defaultValue = "1") Integer pageNum) {
+        int currentPage = startOptionPage(pageNum);
+        List<Post> list = postService.selectPostList(postConvert.toEntity(query));
+        return success(getLabelValuePage(list, currentPage, item ->
+                new LabelValue<>(item.getPostName() + "（" + item.getPostCode() + "）", item.getPostId())));
     }
 }

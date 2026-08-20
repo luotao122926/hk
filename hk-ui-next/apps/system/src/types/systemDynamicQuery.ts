@@ -12,6 +12,9 @@ export interface SystemQueryFieldDefinition<T extends Record<string, unknown> = 
   placeholder?: string
   options?: SystemQueryOption[]
   optionsLoading?: boolean
+  optionsLoadingMore?: boolean
+  optionsHasMore?: boolean
   dataSource?: string
+  dataType?: string
   defaultSelected?: boolean
 }

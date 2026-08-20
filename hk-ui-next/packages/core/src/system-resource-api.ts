@@ -41,6 +41,7 @@ export const COLUMN_DATA_TYPE_OPTIONS = [
     {value: 'STRING', label: '字符串'},
     {value: 'NUMBER', label: '数字'},
     {value: 'ENUM', label: '枚举'},
+    {value: 'API', label: '接口'},
     {value: 'BOOLEAN', label: '布尔值'},
     {value: 'DATE', label: '日期'},
     {value: 'DATETIME', label: '日期时间'}

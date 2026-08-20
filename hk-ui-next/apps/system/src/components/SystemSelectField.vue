@@ -19,6 +19,8 @@ const props = withDefaults(defineProps<{
   size?: 'default' | 'small'
   optionValue?: string
   optionLabel?: string
+  loadingMore?: boolean
+  hasMore?: boolean
 }>(), {
   modelValue: undefined,
   options: () => [],
@@ -28,12 +30,15 @@ const props = withDefaults(defineProps<{
   clearable: true,
   size: 'default',
   optionValue: '',
-  optionLabel: ''
+  optionLabel: '',
+  loadingMore: false,
+  hasMore: false
 })
 
 const emit = defineEmits<{
   'update:modelValue': [value: string | number | Array<string | number> | null]
   change: [value: string | number | Array<string | number> | null]
+  'load-more': []
 }>()
 
 const rootRef = ref<HTMLElement | null>(null)
@@ -229,6 +234,14 @@ function handlePanelKeydown(event: KeyboardEvent) {
   items[nextIndex]?.focus()
 }
 
+function handlePanelScroll(event: Event) {
+  if (!props.hasMore || props.loadingMore) return
+  const panel = event.currentTarget as HTMLElement
+  if (panel.scrollHeight - panel.scrollTop - panel.clientHeight <= 24) {
+    emit('load-more')
+  }
+}
+
 watch(normalizedOptions, () => {
   if (open.value) {
     schedulePosition()
@@ -270,7 +283,7 @@ onBeforeUnmount(() => {
     </button>
 
     <Teleport to="body">
-      <div v-if="open" ref="panelRef" class="system-select__panel" :style="panelStyle" role="listbox" @keydown="handlePanelKeydown">
+      <div v-if="open" ref="panelRef" class="system-select__panel" :style="panelStyle" role="listbox" @keydown="handlePanelKeydown" @scroll.stop="handlePanelScroll">
         <div
             v-for="option in normalizedOptions"
             :key="String(option.value)"
@@ -287,6 +300,7 @@ onBeforeUnmount(() => {
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
           </span>
         </div>
+        <div v-if="loadingMore" class="system-select__loading">加载中...</div>
       </div>
     </Teleport>
   </div>
@@ -442,6 +456,13 @@ onBeforeUnmount(() => {
   flex: none;
   display: inline-flex;
   color: #0099cc;
+}
+
+.system-select__loading {
+  padding: 9px 12px;
+  color: #6f8799;
+  font-size: 13px;
+  text-align: center;
 }
 
 .system-select--small {

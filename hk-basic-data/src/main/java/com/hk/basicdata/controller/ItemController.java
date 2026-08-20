@@ -1,6 +1,7 @@
 package com.hk.basicdata.controller;
 
 import com.hk.common.core.web.controller.BaseController;
+import com.hk.common.core.model.LabelValue;
 import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.core.web.page.TableDataInfo;
 import com.hk.common.log.annotation.Log;
@@ -67,6 +68,19 @@ public class ItemController extends BaseController {
     @GetMapping("/options")
     public AjaxResult options() {
         return success(itemConvert.toVoList(itemService.selectItemOptions()));
+    }
+
+    /**
+     * 查询统一格式的物料下拉选项。
+     *
+     * @return 物料下拉选项
+     */
+    @GetMapping("/options/label-value")
+    public AjaxResult labelValueOptions() {
+        List<LabelValue<Long>> options = itemService.selectItemOptions().stream()
+                .map(item -> new LabelValue<>(item.getMaterialName(), item.getId()))
+                .toList();
+        return success(options);
     }
 
     /**

@@ -1,6 +1,7 @@
 package com.hk.system.controller;
 
 import com.hk.common.core.web.controller.BaseController;
+import com.hk.common.core.model.LabelValue;
 import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.core.web.page.TableDataInfo;
 import com.hk.common.log.annotation.Log;
@@ -111,5 +112,20 @@ public class DictTypeController extends BaseController {
     public AjaxResult optionselect() {
         List<DictType> dictTypes = dictTypeService.selectDictTypeAll();
         return success(dictTypeConvert.toVoList(dictTypes));
+    }
+
+    /**
+     * 分页查询字典类型下拉选项。
+     *
+     * @param query 字典类型查询条件
+     * @param pageNum 页码
+     * @return 字典类型下拉分页数据
+     */
+    @GetMapping("/options")
+    public AjaxResult options(DictTypeDTO query, @RequestParam(defaultValue = "1") Integer pageNum) {
+        int currentPage = startOptionPage(pageNum);
+        List<DictType> list = dictTypeService.selectDictTypeList(dictTypeConvert.toEntity(query));
+        return success(getLabelValuePage(list, currentPage, item ->
+                new LabelValue<>(item.getDictName() + "（" + item.getDictType() + "）", item.getDictId())));
     }
 }

@@ -75,6 +75,18 @@ public class ColumnExcelService extends AbstractExcelService<Column, IColumnServ
             }
             return;
         }
+        if (ColumnDataType.API.name().equals(item.getDataType())) {
+            String apiPath = StringUtils.trim(item.getDataSource());
+            if (StringUtils.isBlank(apiPath)) {
+                errors.add("API 类型的数据来源不能为空");
+            } else if (!apiPath.startsWith("/") || apiPath.startsWith("//")
+                    || apiPath.contains("://") || apiPath.contains("..")) {
+                errors.add("API 数据来源必须为网关相对路径，例如 /system/user/options");
+            } else {
+                item.setDataSource(apiPath);
+            }
+            return;
+        }
         item.setDataSource(null);
     }
 

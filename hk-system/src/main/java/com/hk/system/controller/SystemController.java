@@ -3,6 +3,7 @@ package com.hk.system.controller;
 import com.hk.common.core.web.controller.BaseController;
 import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.core.web.page.TableDataInfo;
+import com.hk.common.core.model.LabelValue;
 import com.hk.common.log.annotation.Log;
 import com.hk.common.log.enums.BusinessType;
 import com.hk.common.security.utils.SecurityUtils;
@@ -90,6 +91,20 @@ public class SystemController extends BaseController {
     @GetMapping("/optionselect")
     public AjaxResult optionselect() {
         return success(systemConvert.toVoList(systemService.selectSystemAll()));
+    }
+
+    /**
+     * 分页查询系统下拉选项。
+     *
+     * @param pageNum 页码
+     * @return 系统下拉分页数据
+     */
+    @GetMapping("/options")
+    public AjaxResult options(@RequestParam(defaultValue = "1") Integer pageNum) {
+        int currentPage = startOptionPage(pageNum);
+        List<System> list = systemService.selectSystemList(new System());
+        return success(getLabelValuePage(list, currentPage, item ->
+                new LabelValue<>(item.getSystemName() + "（" + item.getSystemCode() + "）", item.getSystemId())));
     }
 
     @GetMapping("/menuList/{systemId}")

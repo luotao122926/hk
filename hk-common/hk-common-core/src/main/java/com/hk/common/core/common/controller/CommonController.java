@@ -10,6 +10,7 @@ import com.hk.common.core.excel.strategy.ExcelStrategyRegistry;
 import com.hk.common.core.exporter.strategy.ExportStrategy;
 import com.hk.common.core.importer.model.ImportResult;
 import com.hk.common.core.importer.strategy.ImportStrategy;
+import com.hk.common.core.model.LabelValue;
 import com.hk.common.core.utils.StringUtils;
 import com.hk.common.core.web.domain.AjaxResult;
 import jakarta.annotation.Resource;
@@ -22,8 +23,6 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -87,26 +86,35 @@ public class CommonController {
         excelStrategyRegistry.requireExportStrategy(businessType).exportTemplate(response);
     }
 
+    /**
+     * 查询公共枚举类型下拉选项。
+     *
+     * @return 公共枚举类型选项
+     */
     @GetMapping("/common/enums")
     public AjaxResult enums() {
-        return AjaxResult.success(commonEnumFactory.getEnumTypes());
+        List<LabelValue<String>> options = commonEnumFactory.getEnumTypes().stream()
+                .map(enumType -> new LabelValue<>(enumType, enumType))
+                .toList();
+        return AjaxResult.success(options);
     }
 
+    /**
+     * 根据枚举缓存键查询统一格式的下拉选项。
+     *
+     * @param name 枚举缓存键
+     * @return 枚举下拉选项
+     */
     @GetMapping("/common/enums/{name}")
     public AjaxResult getEnumByName(@PathVariable String name) {
         List<BaseCodeEnum> enums = commonEnumFactory.getByName(name);
         if (enums.isEmpty()) {
             return AjaxResult.error("未找到对应的枚举: " + name);
         }
-        List<Map<String, String>> result = new ArrayList<>();
-        for (BaseCodeEnum item : enums) {
-            Map<String, String> row = new LinkedHashMap<>();
-            row.put("code", item.getCode());
-            row.put("value", item.getValue());
-            row.put("valueType", item.getValueType());
-            result.add(row);
-        }
-        return AjaxResult.success(result);
+        List<LabelValue<String>> options = enums.stream()
+                .map(item -> new LabelValue<>(item.getValue(), item.getCode()))
+                .toList();
+        return AjaxResult.success(options);
     }
 
     @GetMapping("/common/enums/cache")

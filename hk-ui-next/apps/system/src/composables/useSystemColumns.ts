@@ -110,12 +110,18 @@ export function useSystemColumns() {
             if (data.dataType === 'ENUM' && !enumDataSources.value.includes(data.dataSource?.trim() || '')) {
                 throw new Error('请选择有效的枚举数据来源')
             }
+            const dataSource = data.dataSource?.trim() || ''
+            if (data.dataType === 'API'
+                && (!dataSource.startsWith('/') || dataSource.startsWith('//')
+                    || dataSource.includes('://') || dataSource.includes('..'))) {
+                throw new Error('请输入有效的网关相对路径，例如 /system/user/options')
+            }
             const payload = {
                 ...data,
                 columnCode: data.columnCode.trim(),
                 columnName: data.columnName.trim(),
                 dataType: data.dataType || 'STRING',
-                dataSource: data.dataType === 'ENUM' ? data.dataSource?.trim() : undefined,
+                dataSource: data.dataType === 'ENUM' || data.dataType === 'API' ? dataSource : undefined,
                 parentId: data.parentId || 0,
                 pageId: data.pageId || undefined
             }

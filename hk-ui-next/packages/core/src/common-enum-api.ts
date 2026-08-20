@@ -1,12 +1,7 @@
 import {request} from './request'
+import type {LabelValue} from './common-option-api'
 
-export interface CommonEnumItem {
-    code: string
-    value: string
-    valueType?: string
-}
-
-const enumRequestCache = new Map<string, Promise<CommonEnumItem[]>>()
+const enumRequestCache = new Map<string, Promise<LabelValue<string>[]>>()
 let enumTypeRequest: Promise<string[]> | null = null
 
 function resolveEnumName(dataSource: string) {
@@ -19,8 +14,8 @@ export function getCommonEnumOptions(dataSource: string) {
     const cached = enumRequestCache.get(enumName)
     if (cached) return cached
 
-    const pending = request<{data?: CommonEnumItem[]}>(
-        {path: `/system/common/enums/${encodeURIComponent(enumName)}`, method: 'GET'}
+    const pending = request<{data?: LabelValue<string>[]}>(
+        {path: `/common/enums/${encodeURIComponent(enumName)}`, method: 'GET'}
     ).then(response => response.data || []).catch(error => {
         enumRequestCache.delete(enumName)
         throw error
@@ -31,8 +26,8 @@ export function getCommonEnumOptions(dataSource: string) {
 
 export function listCommonEnumTypes() {
     if (enumTypeRequest) return enumTypeRequest
-    enumTypeRequest = request<{data?: string[]}>({path: '/system/common/enums', method: 'GET'})
-        .then(response => response.data || [])
+    enumTypeRequest = request<{data?: LabelValue<string>[]}>({path: '/common/enums', method: 'GET'})
+        .then(response => (response.data || []).map(item => item.value))
         .catch(error => {
             enumTypeRequest = null
             throw error

@@ -1,6 +1,7 @@
 package com.hk.system.controller;
 
 import com.hk.common.core.domain.R;
+import com.hk.common.core.model.LabelValue;
 import com.hk.common.core.text.Convert;
 import com.hk.common.core.utils.DateUtils;
 import com.hk.common.core.utils.StringUtils;
@@ -111,6 +112,21 @@ public class UserController extends BaseController {
         List<UserVO> views = userConvert.toVoList(list);
         views.forEach(view -> view.setPassword(null));
         return getDataTable(list, views);
+    }
+
+    /**
+     * 分页查询用户下拉选项。
+     *
+     * @param query 用户查询条件
+     * @param pageNum 页码
+     * @return 用户下拉分页数据
+     */
+    @GetMapping("/options")
+    public AjaxResult options(UserDTO query, @RequestParam(defaultValue = "1") Integer pageNum) {
+        int currentPage = startOptionPage(pageNum);
+        List<User> list = userService.selectUserList(userConvert.toEntity(query));
+        return success(getLabelValuePage(list, currentPage, item ->
+                new LabelValue<>(item.getNickName() + "（" + item.getUserName() + "）", item.getUserId())));
     }
 
     @Log(title = "用户管理", businessType = BusinessType.EXPORT)

@@ -71,13 +71,6 @@ const parentOptions = computed(() => {
 })
 
 watch(
-    () => form.dataType,
-    (dataType) => {
-      if (dataType !== 'ENUM') form.dataSource = ''
-    }
-)
-
-watch(
     () => form.pageId,
     (pageId) => {
       if (!form.parentId) return
@@ -115,12 +108,17 @@ watch(
         <label>
           <span>数据类型</span>
           <SystemSelectField v-model="form.dataType" :clearable="false" :options="COLUMN_DATA_TYPE_OPTIONS"
-                             placeholder="请选择数据类型"/>
+                             placeholder="请选择数据类型" @change="form.dataSource = ''"/>
         </label>
         <label v-if="form.dataType === 'ENUM'" class="full">
           <span>数据来源</span>
           <SystemSelectField v-model="form.dataSource" :clearable="false" :options="enumDataSources"
                              placeholder="请选择枚举缓存 Key"/>
+        </label>
+        <label v-if="form.dataType === 'API'" class="full">
+          <span>数据来源</span>
+          <input v-model.trim="form.dataSource" maxlength="255"
+                 placeholder="请输入网关相对路径，例如 /system/user/options"/>
         </label>
         <label>
           <span>显示顺序</span>

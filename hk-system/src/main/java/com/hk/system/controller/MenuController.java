@@ -3,6 +3,7 @@ package com.hk.system.controller;
 import com.hk.common.core.constant.UserConstants;
 import com.hk.common.core.utils.StringUtils;
 import com.hk.common.core.web.controller.BaseController;
+import com.hk.common.core.model.LabelValue;
 import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.log.annotation.Log;
 import com.hk.common.log.enums.BusinessType;
@@ -73,6 +74,26 @@ public class MenuController extends BaseController {
         Long userId = SecurityUtils.getUserId();
         List<Menu> menus = menuService.selectMenuList(menu, userId);
         return success(menuService.buildMenuTreeSelect(menus));
+    }
+
+    /**
+     * 分页查询菜单下拉选项。
+     *
+     * @param query 菜单查询条件
+     * @param systemId 系统标识
+     * @param pageNum 页码
+     * @return 菜单下拉分页数据
+     */
+    @GetMapping("/options")
+    public AjaxResult options(MenuDTO query,
+                          @RequestParam(value = "systemId", required = false) Long systemId,
+                          @RequestParam(defaultValue = "1") Integer pageNum) {
+        Menu menu = menuConvert.toEntity(query);
+        menu.getParams().put("systemId", systemId);
+        int currentPage = startOptionPage(pageNum);
+        List<Menu> list = menuService.selectMenuList(menu, SecurityUtils.getUserId());
+        return success(getLabelValuePage(list, currentPage,
+                item -> new LabelValue<>(item.getMenuName(), item.getMenuId())));
     }
 
     /**

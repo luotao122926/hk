@@ -1,6 +1,7 @@
 package com.hk.system.controller;
 
 import com.hk.common.core.constant.UserConstants;
+import com.hk.common.core.model.LabelValue;
 import com.hk.common.core.utils.StringUtils;
 import com.hk.common.core.web.controller.BaseController;
 import com.hk.common.core.web.domain.AjaxResult;
@@ -41,6 +42,21 @@ public class DeptController extends BaseController {
         Dept dept = deptConvert.toEntity(query);
         List<Dept> depts = deptService.selectDeptList(dept);
         return success(deptConvert.toVoList(depts));
+    }
+
+    /**
+     * 分页查询部门下拉选项。
+     *
+     * @param query 部门查询条件
+     * @param pageNum 页码
+     * @return 部门下拉分页数据
+     */
+    @GetMapping("/options")
+    public AjaxResult options(DeptDTO query, @RequestParam(defaultValue = "1") Integer pageNum) {
+        int currentPage = startOptionPage(pageNum);
+        List<Dept> list = deptService.selectDeptList(deptConvert.toEntity(query));
+        return success(getLabelValuePage(list, currentPage,
+                item -> new LabelValue<>(item.getDeptName(), item.getDeptId())));
     }
 
     /**

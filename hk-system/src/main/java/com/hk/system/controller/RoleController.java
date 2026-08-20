@@ -1,6 +1,7 @@
 package com.hk.system.controller;
 
 import com.hk.common.core.web.controller.BaseController;
+import com.hk.common.core.model.LabelValue;
 import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.core.web.page.TableDataInfo;
 import com.hk.common.log.annotation.Log;
@@ -175,6 +176,21 @@ public class RoleController extends BaseController {
     @GetMapping("/optionselect")
     public AjaxResult optionselect() {
         return success(roleConvert.toVoList(roleService.selectRoleAll()));
+    }
+
+    /**
+     * 分页查询角色下拉选项。
+     *
+     * @param query 角色查询条件
+     * @param pageNum 页码
+     * @return 角色下拉分页数据
+     */
+    @GetMapping("/options")
+    public AjaxResult options(RoleDTO query, @RequestParam(defaultValue = "1") Integer pageNum) {
+        int currentPage = startOptionPage(pageNum);
+        List<Role> list = roleService.selectRoleList(roleConvert.toEntity(query));
+        return success(getLabelValuePage(list, currentPage, item ->
+                new LabelValue<>(item.getRoleName() + "（" + item.getRoleKey() + "）", item.getRoleId())));
     }
 
     @GetMapping("/authUser/allocatedList")
