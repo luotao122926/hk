@@ -61,7 +61,7 @@ function formatJson(value?: string) {
 </script>
 
 <template>
-  <div v-if="open" class="dialog-mask" @click.self="emit('close')">
+  <div v-if="open" class="dialog-mask">
     <section class="dialog-card" data-column-access-managed>
       <header class="dialog-header">
         <div>

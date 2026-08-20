@@ -26,7 +26,7 @@ function submit() {
 
 <template>
   <Teleport to="body">
-    <div v-if="open" class="system-dialog-mask" @click.self="close">
+    <div v-if="open" class="system-dialog-mask">
       <section class="system-dialog-panel" :style="{width: width || 'min(720px, 100%)'}">
         <header class="system-dialog-header">
           <div>

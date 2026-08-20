@@ -39,7 +39,7 @@ function handleSubmit() {
 </script>
 
 <template>
-  <div v-if="open" class="dialog-mask system-dialog-mask" @click.self="emit('close')">
+  <div v-if="open" class="dialog-mask system-dialog-mask">
     <section aria-modal="true" class="dialog-card menu-copy-dialog" role="dialog">
       <header class="dialog-header">
         <div>

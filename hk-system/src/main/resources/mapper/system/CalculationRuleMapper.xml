@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hk.system.mapper.CalculationRuleMapper">
+    <resultMap id="CalculationRuleResult" type="com.hk.system.domain.CalculationRule">
+        <id property="ruleId" column="rule_id"/>
+        <result property="ruleCode" column="rule_code"/>
+        <result property="ruleName" column="rule_name"/>
+        <result property="expression" column="expression"/>
+        <result property="resultType" column="result_type"/>
+        <result property="decimalScale" column="decimal_scale"/>
+        <result property="status" column="status"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="remark" column="remark"/>
+    </resultMap>
+
+    <sql id="selectCalculationRuleVo">
+        select rule_id,
+               rule_code,
+               rule_name,
+               expression,
+               result_type,
+               decimal_scale,
+               status,
+               create_by,
+               create_time,
+               update_by,
+               update_time,
+               remark
+        from sys_calculation_rule
+    </sql>
+
+    <select id="selectCalculationRuleList" parameterType="com.hk.system.domain.CalculationRule"
+            resultMap="CalculationRuleResult">
+        <include refid="selectCalculationRuleVo"/>
+        <where>
+            <if test="ruleCode != null and ruleCode != ''">
+                and rule_code like concat('%', #{ruleCode}, '%')
+            </if>
+            <if test="ruleName != null and ruleName != ''">
+                and rule_name like concat('%', #{ruleName}, '%')
+            </if>
+            <if test="resultType != null and resultType != ''">
+                and result_type = #{resultType}
+            </if>
+            <if test="status != null and status != ''">
+                and status = #{status}
+            </if>
+        </where>
+        order by rule_id desc
+    </select>
+
+    <select id="selectByRuleCode" parameterType="java.lang.String" resultMap="CalculationRuleResult">
+        <include refid="selectCalculationRuleVo"/>
+        where rule_code = #{ruleCode}
+        limit 1
+    </select>
+</mapper>

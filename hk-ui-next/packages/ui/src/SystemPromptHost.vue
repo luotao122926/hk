@@ -20,13 +20,6 @@ function settle(confirmed: boolean) {
   }
 }
 
-function handleKeydown(event: KeyboardEvent) {
-  if (event.key === 'Escape' && activePrompt.value?.showCancel) {
-    event.preventDefault()
-    settle(false)
-  }
-}
-
 watch(activePrompt, async (request, previousRequest) => {
   if (request) {
     if (!previousRequest) {
@@ -48,12 +41,10 @@ onMounted(() => {
   unsubscribe = subscribePrompt((request) => {
     activePrompt.value = request
   })
-  document.addEventListener('keydown', handleKeydown)
 })
 
 onBeforeUnmount(() => {
   unsubscribe?.()
-  document.removeEventListener('keydown', handleKeydown)
   document.body.style.overflow = previousBodyOverflow
 })
 </script>

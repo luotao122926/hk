@@ -62,17 +62,43 @@ positioning for toolbar commands, because it can cover filters or detach command
 
 ## Apply System Resource Binding Rules
 
-- Treat `sys_page.menu_id` as the direct menu-page relationship. Page create and edit dialogs must only write `sys_page`
-  fields and set `menuId`; do not show or submit page button or page column selector fields from the page dialog.
+### Require Resource Migration For Every Page
+
+Every newly generated page, route page, or management screen must include a dated, idempotent SQL migration under
+`sql/`. A page implementation is incomplete without all applicable permission-resource rows.
+
+- Define one concrete `sys_page` row containing the page's real name, route path, component, route name, order,
+  visibility, status, icon, and audit values.
+- Define every concrete `sys_btn` row for independently authorizable business commands rendered by the page. Bind each
+  row through `sys_btn.page_id`, and make `btn_name` exactly equal to the control's `data-button-name` and normal visible
+  text. Do not register dialog confirmation, cancel, close, pagination, tabs, dropdowns, or other structural controls.
+- Define every concrete `sys_column` row used by the page's list, create, edit, or detail surfaces. Bind through
+  `sys_column.page_id`; map `column_code` to the actual DTO/VO or frontend field code and provide `column_name`,
+  `data_type`, `data_source`, `parent_id`, order, and status.
+- Bind the page to the selected system/menu context with the active project relationship, currently
+  `sys_menu_page(system_id, menu_id, page_id)`. Resolve the system, menu, and page by stable codes, names, paths, or
+  route names instead of hard-coded generated IDs.
+- When the feature introduces a new menu or menu group, define the concrete `sys_menu` row in the same migration and
+  bind it with `sys_system_menu(system_id, menu_id)` before inserting the page relation.
+- Make inserts and updates safe to run repeatedly. Never produce duplicate resource or relationship rows.
+- Do not grant resources to all roles by default. Only generate role grants when explicitly requested; when relocating
+  an existing page, preserve its current role grants by updating the system/menu context in `sys_role_page`,
+  `sys_role_btn`, and `sys_role_column`.
+- Report the migration path and whether it was executed. A static sidebar entry or Vue route alone is not a complete
+  page delivery.
+
+- Treat `sys_menu_page(system_id, menu_id, page_id)` as the active system-menu-page relationship. `sys_page` does not
+  own a `menu_id`; bind a page to its system and menu through `sys_menu_page` so the same page can be reused in
+  different system/menu contexts. Page create and edit dialogs must not submit button or column selector fields.
 - Treat `sys_btn.page_id` as the direct page-button relationship. Button create and edit dialogs must select a page from
   a dropdown and submit `pageId`; do not show or submit a button permission character field.
 - Treat `sys_column.page_id` as the direct page-column relationship. Column create and edit dialogs must select a page
   from a dropdown and submit `pageId`.
 - `sys_btn.perms` is removed from the active model. Do not add `perms` filters, table columns, form fields, API types,
   mapper columns, or permission queries for buttons.
-- Keep legacy relation tables such as `sys_menu_page`, `sys_page_btn`, and `sys_page_column` out of active page, button,
-  column, route, and permission CRUD flows unless a task explicitly asks to maintain migration compatibility. If
-  `sys_page_column` is touched for compatibility, include its `menu_id` field.
+- Keep legacy relation tables `sys_page_btn` and `sys_page_column` out of active button, column, route, and permission
+  CRUD flows unless a task explicitly asks to maintain migration compatibility. Continue using `sys_menu_page` for
+  active system-menu-page binding. If `sys_page_column` is touched for compatibility, include its `menu_id` field.
 - System module create and edit dialogs must render a resource authorization tree containing menus, pages, and buttons.
   Use prefixed node keys such as `menu:1`, `page:2`, and `btn:3` to avoid ID collisions. Only menu nodes are
   user-selectable during create flows and only numeric menu IDs are submitted to `sys_system_menu`; page and button
@@ -249,6 +275,10 @@ positioning for toolbar commands, because it can cover filters or detach command
 - Use `SystemDialog.vue` for all new dialogs: a fixed overlay, a white panel with `16px` rounded corners, cyan corner
   accents, a light gradient header with eyebrow and bold title, a scrollable body, and a footer holding status text
   plus actions.
+- Keep every dialog open when the user clicks its overlay, clicks elsewhere outside the dialog panel, presses Escape,
+  or moves focus outside the panel. A dialog may close only through an explicit button inside the dialog, such as its
+  close, cancel, confirm, or business-action button. Never add `@click.self` close handlers to masks, global outside-click
+  close listeners, Escape-to-close handlers, or blur-to-close behavior to dialogs, drawers, and shared prompt overlays.
 - Existing dialog shells are visually normalized by `system-ui.css`; keep their DOM semantics and classes, but do not
   reintroduce square corners, heavy shadows, or browser-default controls.
 - Group related fields with `.system-dialog-section` and `.system-dialog-section-label`; lay fields out with
@@ -297,6 +327,17 @@ positioning for toolbar commands, because it can cover filters or detach command
   responsive rules.
 
 ## Verify Before Finishing
+
+Before frontend checks, compare the resource migration to the implemented page:
+
+```powershell
+rg -n 'data-button-name' apps/system/src -g '*.vue'
+rg -n 'data-column-code|<th|system-dialog-field' apps/system/src -g '*.vue'
+rg -n 'sys_page|sys_btn|sys_column|sys_menu_page|sys_menu|sys_system_menu' ../../sql -g '*.sql'
+```
+
+Confirm every business `data-button-name` has a matching `sys_btn.btn_name`, every permission-controlled field has a
+matching `sys_column.column_code`, and any newly defined menu has both `sys_menu` and `sys_system_menu` SQL.
 
 Run from `hk-ui-next`:
 

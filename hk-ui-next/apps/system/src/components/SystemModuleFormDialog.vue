@@ -105,7 +105,7 @@ function handleSubmit() {
 </script>
 
 <template>
-  <div v-if="open" class="module-dialog-mask" @click.self="emit('close')">
+  <div v-if="open" class="module-dialog-mask">
     <section class="module-dialog-panel">
       <header class="module-dialog-header">
         <div>

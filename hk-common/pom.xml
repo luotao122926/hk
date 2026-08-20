@@ -12,6 +12,7 @@
         <module>hk-common-log</module>
         <module>hk-common-core</module>
         <module>hk-common-redis</module>
+        <module>hk-common-calculation</module>
         <module>hk-common-seata</module>
         <module>hk-common-swagger</module>
         <module>hk-common-security</module>

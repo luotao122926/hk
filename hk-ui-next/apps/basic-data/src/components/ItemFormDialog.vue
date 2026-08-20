@@ -57,7 +57,7 @@ function handleSubmit() {
 </script>
 
 <template>
-  <div v-if="open" class="material-dialog-mask" role="presentation" @click.self="emit('close')">
+  <div v-if="open" class="material-dialog-mask" role="presentation">
     <section aria-modal="true" class="material-dialog" role="dialog">
       <header class="material-dialog__header">
         <div><span>物料主数据</span><h2>{{ title }}</h2></div>

@@ -71,6 +71,12 @@
             <artifactId>spring-boot-starter-actuator</artifactId>
         </dependency>
 
+        <!-- 计算规则表达式解析 -->
+        <dependency>
+            <groupId>com.hk</groupId>
+            <artifactId>hk-common-calculation</artifactId>
+        </dependency>
+
         <!-- MySQL Connector -->
         <dependency>
             <groupId>com.mysql</groupId>

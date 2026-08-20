@@ -87,7 +87,7 @@ watch(
 </script>
 
 <template>
-  <div v-if="open" class="catalog-mask" @click.self="emit('close')">
+  <div v-if="open" class="catalog-mask">
     <section class="catalog-dialog">
       <header>
         <h2>{{ title }}</h2>

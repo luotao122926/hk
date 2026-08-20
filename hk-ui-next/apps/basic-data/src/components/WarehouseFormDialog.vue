@@ -45,7 +45,7 @@ function handleSubmit() {
 </script>
 
 <template>
-  <div v-if="open" class="warehouse-dialog-mask" role="presentation" @click.self="emit('close')">
+  <div v-if="open" class="warehouse-dialog-mask" role="presentation">
     <section aria-modal="true" class="warehouse-dialog" role="dialog">
       <header class="warehouse-dialog__header">
         <div><span>仓库资料</span><h2>{{ title }}</h2></div>

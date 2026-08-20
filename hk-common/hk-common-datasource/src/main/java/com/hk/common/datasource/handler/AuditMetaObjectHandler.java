@@ -28,7 +28,7 @@ public class AuditMetaObjectHandler implements MetaObjectHandler {
     public void insertFill(MetaObject metaObject) {
         Date now = new Date();
         String username = getCurrentUsername();
-        this.strictInsertFill(metaObject, "createBy", String.class, username);
+        fillOperatorWhenBlank(metaObject, "createBy", username);
         this.strictInsertFill(metaObject, "createTime", Date.class, now);
     }
 
@@ -41,8 +41,25 @@ public class AuditMetaObjectHandler implements MetaObjectHandler {
     public void updateFill(MetaObject metaObject) {
         Date now = new Date();
         String username = getCurrentUsername();
-        this.strictUpdateFill(metaObject, "updateBy", String.class, username);
+        fillOperatorWhenBlank(metaObject, "updateBy", username);
         this.strictUpdateFill(metaObject, "updateTime", Date.class, now);
+    }
+
+    /**
+     * 当审计操作人为空时填充当前操作人，保留已有的非空操作人。
+     *
+     * @param metaObject MyBatis-Plus 元对象
+     * @param fieldName 审计字段名称
+     * @param username 当前操作人名称
+     */
+    private void fillOperatorWhenBlank(MetaObject metaObject, String fieldName, String username) {
+        if (!metaObject.hasSetter(fieldName)) {
+            return;
+        }
+        Object currentValue = metaObject.getValue(fieldName);
+        if (currentValue == null || StringUtils.isEmpty(String.valueOf(currentValue).trim())) {
+            metaObject.setValue(fieldName, username);
+        }
     }
 
     /**

@@ -42,6 +42,13 @@ const menuGroups: SystemMenuGroup[] = [
     ]
   },
   {
+    title: '系统工具',
+    icon: 'TL',
+    children: [
+      {title: '计算规则', path: '/calculation-rules', icon: 'FX'}
+    ]
+  },
+  {
     title: '日志审计',
     icon: 'LG',
     children: [

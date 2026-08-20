@@ -26,6 +26,32 @@ Always read `references/system-chain-patterns.md` before creating or modifying f
 4. Keep changes scoped to `hk-system` and required SQL scripts; do not refactor unrelated mappers or services.
 5. Run the narrowest compile check available after code generation, normally `mvn -pl hk-system -DskipTests compile` or a narrower reactor command if dependencies need rebuilding.
 
+## Mandatory Page Resource SQL
+
+Whenever the generated object includes a frontend page, route, or management screen, also create a dated, idempotent
+SQL migration under `sql/`. The page is not complete until the migration defines its permission resources.
+
+- Create or update one concrete `sys_page` row with the exact page name, route path, component, route name, order,
+  visibility, status, icon, and audit fields used by the implementation.
+- Create or update every concrete `sys_btn` row required by the page. Use `sys_btn.page_id` as ownership, and make
+  `btn_name` exactly match the frontend `data-button-name` and normal visible command text. Exclude dialog confirm,
+  cancel, close, pagination, tab, dropdown, and other structural controls.
+- Create or update every concrete `sys_column` row needed by list, create, edit, and detail surfaces. Use
+  `sys_column.page_id` as ownership; make `column_code` match the DTO/VO or frontend field code and set the correct
+  `column_name`, `data_type`, `data_source`, `parent_id`, order, and status.
+- Bind the page to its target system and menu using the active project relationship, currently
+  `sys_menu_page(system_id, menu_id, page_id)`. Resolve IDs by stable business keys instead of hard-coding generated
+  primary keys.
+- If the request defines a new menu or menu group, also create or update the concrete `sys_menu` row and bind it to
+  the target system with `sys_system_menu(system_id, menu_id)` before binding pages.
+- Make the migration repeatable with `not exists`, `insert ignore`, or equivalent guarded updates. Do not create
+  duplicate pages, buttons, columns, menus, or relations when it is executed more than once.
+- Do not automatically grant the new resources to every role unless the request explicitly requires default grants.
+  When moving an existing page between menus, migrate its existing role page/button/column context so current grants
+  remain valid.
+- Include the SQL file path and execution status in the final response. Generating only table DDL or only frontend
+  routing does not satisfy this requirement.
+
 ## Required Output Shape
 
 Create or update these files for a full backend object:
@@ -38,6 +64,9 @@ Create or update these files for a full backend object:
 - `hk-system/src/main/resources/mapper/system/XxxMapper.xml`
 
 If the table needs migration SQL, add a dated SQL file under `sql/` rather than changing unrelated historical scripts.
+
+If a frontend page is generated, the same dated migration must also contain the mandatory page, button, column, menu,
+and system relationship SQL described above.
 
 ## Database Object DTO Rules
 
@@ -70,3 +99,7 @@ Read the `DTO` section in `references/system-chain-patterns.md` for the correspo
 - Use mapper XML for list queries, unique checks, and custom selects; use MyBatis-Plus built-ins for simple `getById`, `save`, `updateById`, and batch delete when that matches the local examples.
 - Do not introduce DTO/VO/Convert dependencies unless the surrounding object family already uses them or the user explicitly requests them.
 - Do not silently use MySQL-specific SQL when the user requested cross-database compatibility; otherwise match the current `hk-system` mapper style.
+- Before finishing a generated page, confirm the migration contains explicit `sys_page`, `sys_btn`, and `sys_column`
+  SQL. If a menu was introduced, also confirm `sys_menu` and `sys_system_menu` SQL are present.
+- Confirm every `sys_btn.btn_name` matches a frontend `data-button-name`, and every `sys_column.column_code` matches an
+  actual page DTO/VO or frontend field code.

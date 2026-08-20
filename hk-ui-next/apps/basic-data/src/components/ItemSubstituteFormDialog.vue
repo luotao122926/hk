@@ -61,7 +61,7 @@ function handleSubmit() {
 </script>
 
 <template>
-  <div v-if="open" class="substitute-dialog-mask" role="presentation" @click.self="emit('close')">
+  <div v-if="open" class="substitute-dialog-mask" role="presentation">
     <section aria-modal="true" class="substitute-dialog" role="dialog">
       <header class="substitute-dialog__header">
         <div><span>BASIC DATA</span><h2>{{ title }}</h2></div>

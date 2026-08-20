@@ -83,6 +83,13 @@ const router = createRouter({
                     meta: {title: '参数配置', description: '维护系统参数键值、内置状态与运行配置。'}
                 },
                 {
+                    path: 'calculation-rules',
+                    alias: '/calculationRule',
+                    name: 'calculation-rules',
+                    component: () => import('../pages/SystemCalculationRulesPage.vue'),
+                    meta: {title: '计算规则', description: '配置输入参数、计算公式并在线验证计算结果。'}
+                },
+                {
                     path: 'data-source-configs',
                     alias: '/dataSourceConfig',
                     name: 'data-source-configs',

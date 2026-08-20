@@ -60,7 +60,7 @@ function handleSubmit() {
 </script>
 
 <template>
-  <div v-if="open" class="dialog-mask" @click.self="emit('close')">
+  <div v-if="open" class="dialog-mask">
     <section class="dialog-card integration-dialog">
       <header class="dialog-header">
         <h3>{{ title }}</h3>

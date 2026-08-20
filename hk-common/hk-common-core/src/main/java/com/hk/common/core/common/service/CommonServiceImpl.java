@@ -113,7 +113,7 @@ public class CommonServiceImpl implements CommonService {
             ResourceMetadata metadata = resolveMetadata(objectClass);
             String methodName = "select" + metadata.operationName() + "ById";
             Object result = invoke(metadata.serviceClass(), methodName, id, "select", "get");
-            V value = result == null ? null : objectMapper.convertValue(result, metadata.voClass());
+            V value = result == null ? null : (V) (Object) objectMapper.convertValue(result, metadata.voClass());
             return R.ok(value);
         } catch (ReflectiveOperationException | IllegalArgumentException exception) {
             return R.fail("通用详情查询失败：" + exception.getMessage());

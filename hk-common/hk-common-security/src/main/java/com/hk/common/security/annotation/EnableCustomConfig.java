@@ -1,6 +1,5 @@
 package com.hk.common.security.annotation;
 
-import com.hk.common.security.config.ApplicationConfig;
 import com.hk.common.security.feign.FeignAutoConfiguration;
 import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.context.annotation.EnableAspectJAutoProxy;
@@ -20,7 +19,7 @@ import java.lang.annotation.*;
 // 开启线程异步执行
 @EnableAsync
 // 自动加载类
-@Import({ApplicationConfig.class, FeignAutoConfiguration.class})
+@Import(FeignAutoConfiguration.class)
 public @interface EnableCustomConfig {
 
 }

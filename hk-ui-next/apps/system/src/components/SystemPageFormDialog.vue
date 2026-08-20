@@ -136,7 +136,7 @@ function handleSubmit() {
 </script>
 
 <template>
-  <div v-if="open" class="resource-dialog-mask" @click.self="emit('close')">
+  <div v-if="open" class="resource-dialog-mask">
     <section class="resource-dialog resource-dialog--wide">
       <header class="resource-dialog__header">
         <div>

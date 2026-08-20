@@ -213,6 +213,11 @@
                 <artifactId>hk-common-redis</artifactId>
                 <version>${hk.version}</version>
             </dependency>
+            <dependency>
+                <groupId>com.hk</groupId>
+                <artifactId>hk-common-calculation</artifactId>
+                <version>${hk.version}</version>
+            </dependency>
 
             <!-- 系统接口 -->
             <dependency>

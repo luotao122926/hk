@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hk.system.mapper.CalculationRuleInputMapper">
+    <resultMap id="CalculationRuleInputResult" type="com.hk.system.domain.CalculationRuleInput">
+        <id property="inputId" column="input_id"/>
+        <result property="ruleId" column="rule_id"/>
+        <result property="inputName" column="input_name"/>
+        <result property="inputLabel" column="input_label"/>
+        <result property="inputType" column="input_type"/>
+        <result property="decimalScale" column="decimal_scale"/>
+        <result property="required" column="required_flag"/>
+        <result property="defaultValue" column="default_value"/>
+        <result property="orderNum" column="order_num"/>
+        <result property="status" column="status"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="remark" column="remark"/>
+    </resultMap>
+
+    <sql id="selectCalculationRuleInputVo">
+        select input_id, rule_id, input_name, input_label, input_type, decimal_scale, required_flag,
+               default_value, order_num, status, create_by, create_time, update_by, update_time, remark
+        from sys_calculation_rule_input
+    </sql>
+
+    <select id="selectByRuleIds" resultMap="CalculationRuleInputResult">
+        <include refid="selectCalculationRuleInputVo"/>
+        where rule_id in
+        <foreach collection="ruleIds" item="ruleId" open="(" separator="," close=")">
+            #{ruleId}
+        </foreach>
+        order by rule_id, order_num, input_id
+    </select>
+
+    <insert id="insertBatch" useGeneratedKeys="true" keyProperty="inputId">
+        insert into sys_calculation_rule_input
+        (rule_id, input_name, input_label, input_type, decimal_scale, required_flag, default_value,
+         order_num, status, create_by, create_time, update_by, update_time, remark)
+        values
+        <foreach collection="inputs" item="item" separator=",">
+            (#{item.ruleId}, #{item.inputName}, #{item.inputLabel}, #{item.inputType}, #{item.decimalScale}, #{item.required},
+             #{item.defaultValue}, #{item.orderNum}, #{item.status}, #{item.createBy}, #{item.createTime},
+             #{item.updateBy}, #{item.updateTime}, #{item.remark})
+        </foreach>
+    </insert>
+
+    <delete id="deleteByRuleIds">
+        delete from sys_calculation_rule_input
+        where rule_id in
+        <foreach collection="ruleIds" item="ruleId" open="(" separator="," close=")">
+            #{ruleId}
+        </foreach>
+    </delete>
+</mapper>

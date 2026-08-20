@@ -67,7 +67,7 @@ const hasOtherFields = computed(() => [
 </script>
 
 <template>
-  <div v-if="open" class="drawer-mask" @click.self="emit('close')">
+  <div v-if="open" class="drawer-mask">
     <aside class="drawer-panel" data-column-access-managed>
       <div class="drawer-header">
         <div>

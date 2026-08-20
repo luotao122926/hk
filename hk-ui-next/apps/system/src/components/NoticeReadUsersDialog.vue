@@ -20,7 +20,7 @@ const emit = defineEmits<{
 </script>
 
 <template>
-  <div v-if="open" class="dialog-mask" @click.self="emit('close')">
+  <div v-if="open" class="dialog-mask">
     <section class="dialog-card">
       <header class="dialog-header">
         <div>

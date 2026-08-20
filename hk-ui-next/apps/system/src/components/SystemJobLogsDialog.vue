@@ -75,7 +75,7 @@ function handleExport() {
 </script>
 
 <template>
-  <div v-if="open" class="job-log-mask" @click.self="emit('close')">
+  <div v-if="open" class="job-log-mask">
     <section aria-modal="true" class="job-log-dialog" role="dialog">
       <header class="job-log-header">
         <div>
