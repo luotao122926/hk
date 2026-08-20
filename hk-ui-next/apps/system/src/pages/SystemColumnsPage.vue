@@ -86,8 +86,8 @@ onMounted(async () => {
           </label>
           <label class="catalog-field">
             <span>数据来源</span>
-            <input v-model="state.query.dataSource" placeholder="请输入枚举对象标识" type="text"
-                   @keyup.enter="search"/>
+            <SystemSelectField v-model="state.query.dataSource" :options="state.enumDataSources"
+                               placeholder="请选择枚举缓存 Key"/>
           </label>
           <label class="catalog-field">
             <span>状态</span>
@@ -172,6 +172,7 @@ onMounted(async () => {
         :open="state.formOpen"
         :pages="state.pageOptions"
         :columns="state.columnOptions"
+        :enum-data-sources="state.enumDataSources"
         :title="state.formTitle"
         @close="state.closeForm"
         @submit="state.submitForm"

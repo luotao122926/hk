@@ -10,7 +10,6 @@ import SystemPagination from '../components/SystemPagination.vue'
 import SystemAuditTableColumns from '../components/SystemAuditTableColumns.vue'
 import SystemIcon from '../components/SystemIcon.vue'
 import {useSystemMenus} from '../composables/useSystemMenus'
-import type {SystemQueryFieldDefinition} from '../types/systemDynamicQuery'
 
 const service = getService('system')
 const {
@@ -45,18 +44,6 @@ const {
   closeForm,
   resetFilters
 } = useSystemMenus()
-
-const queryFields = computed<SystemQueryFieldDefinition[]>(() => [
-  {
-    code: 'systemId', label: '所属系统', type: 'select',
-    options: systems.value.map(item => ({value: item.systemId || '', label: item.systemName}))
-  },
-  {code: 'menuName', label: '菜单名称'},
-  {
-    code: 'status', label: '状态', type: 'select',
-    options: [{value: '', label: '全部'}, {value: '0', label: '启用'}, {value: '1', label: '停用'}]
-  }
-])
 
 async function handleSearch() {
   query.pageNum = 1
@@ -111,7 +98,7 @@ onMounted(async () => {
   >
     <div class="menu-page">
       <section class="hk-panel">
-        <SystemDynamicQueryBar :fields="queryFields" :loading="loading" :query="query" @reset="handleReset" @search="handleSearch">
+        <SystemDynamicQueryBar :loading="loading" :query="query" @reset="handleReset" @search="handleSearch">
           <template #actions>
             <button class="menu-btn menu-btn--soft" data-button-name="新增" @click="openCreateForm()">新增</button>
           </template>

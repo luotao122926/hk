@@ -2,10 +2,12 @@ package com.hk.system.service.excel;
 
 import com.hk.common.core.importer.service.AbstractExcelService;
 import com.hk.common.core.importer.model.ImportValidationContext;
+import com.hk.common.core.common.factory.CommonEnumFactory;
 import com.hk.common.core.utils.StringUtils;
 import com.hk.system.domain.Column;
 import com.hk.system.enums.ColumnDataType;
 import com.hk.system.service.IColumnService;
+import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -28,6 +30,12 @@ public class ColumnExcelService extends AbstractExcelService<Column, IColumnServ
      * 导入上下文中的页面列索引键。
      */
     private static final String COLUMN_INDEX_KEY = "columnIndex";
+
+    /**
+     * 公共枚举缓存工厂。
+     */
+    @Resource
+    private CommonEnumFactory commonEnumFactory;
 
     public String getBusinessType() {
         return "column";
@@ -58,7 +66,12 @@ public class ColumnExcelService extends AbstractExcelService<Column, IColumnServ
             if (StringUtils.isBlank(item.getDataSource())) {
                 errors.add("枚举类型的数据来源不能为空");
             } else {
-                item.setDataSource(item.getDataSource().trim());
+                String enumCacheKey = item.getDataSource().trim();
+                if (!commonEnumFactory.getEnumTypes().contains(enumCacheKey)) {
+                    errors.add("枚举数据来源不存在: " + enumCacheKey);
+                } else {
+                    item.setDataSource(enumCacheKey);
+                }
             }
             return;
         }

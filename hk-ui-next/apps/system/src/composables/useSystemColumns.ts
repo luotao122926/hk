@@ -4,6 +4,7 @@ import {
     createColumn,
     deleteColumn,
     getColumn,
+    listCommonEnumTypes,
     listColumnOptions,
     listColumns,
     listPageOptions,
@@ -34,6 +35,7 @@ export function useSystemColumns() {
     const formModel = ref<ColumnRow>(emptyColumn())
     const pageOptions = ref<PageRow[]>([])
     const columnOptions = ref<ColumnRow[]>([])
+    const enumDataSources = ref<string[]>([])
     const query = reactive({
         pageNum: 1,
         pageSize: 10,
@@ -54,12 +56,14 @@ export function useSystemColumns() {
         if (optionsRequest) return optionsRequest
 
         optionsRequest = (async () => {
-            const [pageResponse, columnResponse] = await Promise.all([
+            const [pageResponse, columnResponse, enumTypes] = await Promise.all([
                 listPageOptions(),
-                listColumnOptions()
+                listColumnOptions(),
+                listCommonEnumTypes()
             ])
             pageOptions.value = pageResponse.data || []
             columnOptions.value = columnResponse.data || []
+            enumDataSources.value = enumTypes
             optionsLoaded = true
         })()
         try {
@@ -103,6 +107,9 @@ export function useSystemColumns() {
     async function submitForm(data: ColumnRow) {
         saving.value = true
         try {
+            if (data.dataType === 'ENUM' && !enumDataSources.value.includes(data.dataSource?.trim() || '')) {
+                throw new Error('请选择有效的枚举数据来源')
+            }
             const payload = {
                 ...data,
                 columnCode: data.columnCode.trim(),
@@ -154,6 +161,7 @@ export function useSystemColumns() {
         formModel,
         pageOptions,
         columnOptions,
+        enumDataSources,
         loadOptions,
         fetchColumns,
         openCreateForm,

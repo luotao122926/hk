@@ -8,7 +8,6 @@ import SystemPagination from '../components/SystemPagination.vue'
 import SystemAuditTableColumns from '../components/SystemAuditTableColumns.vue'
 import SystemPostFormDialog from '../components/SystemPostFormDialog.vue'
 import {useSystemPosts} from '../composables/useSystemPosts'
-import type {SystemQueryFieldDefinition} from '../types/systemDynamicQuery'
 
 const service = getService('system')
 const {
@@ -30,17 +29,6 @@ const {
   closeForm,
   resetFilters
 } = useSystemPosts()
-
-const queryFields: SystemQueryFieldDefinition[] = [
-  {code: 'postCode', label: '岗位编码'},
-  {code: 'postName', label: '岗位名称'},
-  {
-    code: 'status',
-    label: '状态',
-    type: 'select',
-    options: [{value: '', label: '全部'}, {value: '0', label: '启用'}, {value: '1', label: '停用'}]
-  }
-]
 
 async function handleSearch() {
   query.pageNum = 1
@@ -76,7 +64,7 @@ onMounted(fetchPosts)
   >
     <div class="post-page">
       <section class="hk-panel">
-        <SystemDynamicQueryBar :fields="queryFields" :loading="loading" :query="query" @reset="handleReset" @search="handleSearch">
+        <SystemDynamicQueryBar :loading="loading" :query="query" @reset="handleReset" @search="handleSearch">
           <template #actions>
             <button class="post-btn post-btn--create" data-button-name="新增" @click="openCreateForm">新增</button>
           </template>

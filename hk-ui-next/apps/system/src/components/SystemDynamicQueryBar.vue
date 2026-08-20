@@ -1,14 +1,13 @@
 <script lang="ts" setup>
-import {ref, toRef} from 'vue'
+import {ref} from 'vue'
 import SystemMoreActions from './SystemMoreActions.vue'
 import SystemQueryFieldDialog from './SystemQueryFieldDialog.vue'
+import SystemDatePicker from './SystemDatePicker.vue'
 import SystemSelectField from './SystemSelectField.vue'
 import {useSystemDynamicQuery} from '../composables/useSystemDynamicQuery'
-import type {SystemQueryFieldDefinition} from '../types/systemDynamicQuery'
 
 const props = withDefaults(defineProps<{
   query: Record<string, unknown>
-  fields: SystemQueryFieldDefinition[]
   loading?: boolean
 }>(), {loading: false})
 
@@ -23,7 +22,7 @@ defineSlots<{
 }>()
 
 const dialogOpen = ref(false)
-const dynamicQuery = useSystemDynamicQuery(props.query, toRef(props, 'fields'))
+const dynamicQuery = useSystemDynamicQuery(props.query)
 
 function search() {
   emit('search', dynamicQuery.prepareSearch() as Record<string, unknown>)
@@ -41,6 +40,11 @@ function setValue(code: string, value: unknown) {
 function setInputValue(code: string, event: Event) {
   setValue(code, (event.target as HTMLInputElement).value)
 }
+
+function reset() {
+  dynamicQuery.clearAvailableValues()
+  emit('reset')
+}
 </script>
 
 <template>
@@ -50,9 +54,17 @@ function setInputValue(code: string, event: Event) {
         <span class="system-dynamic-query-bar__label">{{ field.label }}</span>
         <SystemSelectField
             v-if="field.type === 'select'"
+            :disabled="field.optionsLoading"
             :model-value="query[field.code] as string | number | null"
             :options="field.options || []"
+            :placeholder="field.optionsLoading ? '枚举加载中...' : field.placeholder || `请选择${field.label}`"
+            @update:model-value="setValue(field.code, $event)"
+        />
+        <SystemDatePicker
+            v-else-if="field.type === 'date' || field.type === 'datetime-local'"
+            :model-value="String(query[field.code] ?? '')"
             :placeholder="field.placeholder || `请选择${field.label}`"
+            :type="field.type"
             @update:model-value="setValue(field.code, $event)"
         />
         <input
@@ -60,6 +72,7 @@ function setInputValue(code: string, event: Event) {
             :value="String(query[field.code] ?? '')"
             :placeholder="field.placeholder || `请输入${field.label}`"
             :type="field.type || 'text'"
+            :step="field.type === 'number' ? 'any' : undefined"
             @input="setInputValue(field.code, $event)"
             @keyup.enter="search"
         />
@@ -72,7 +85,7 @@ function setInputValue(code: string, event: Event) {
       <slot name="actions"/>
       <SystemMoreActions>
         <button data-button-access-ignore="true" type="button" @click="dialogOpen = true">查询字段设置</button>
-        <button data-button-name="重置" type="button" @click="emit('reset')">重置</button>
+        <button data-button-name="重置" type="button" @click="reset">重置</button>
         <slot name="moreActions"/>
       </SystemMoreActions>
     </div>

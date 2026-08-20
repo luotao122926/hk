@@ -1,6 +1,7 @@
 package com.hk.system.service.impl;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.hk.common.core.common.factory.CommonEnumFactory;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.utils.StringUtils;
 import com.hk.system.domain.Column;
@@ -33,6 +34,12 @@ public class ColumnServiceImpl extends ServiceImpl<ColumnMapper, Column> impleme
 
     @Resource
     private RoleColumnMapper roleColumnMapper;
+
+    /**
+     * 公共枚举缓存工厂。
+     */
+    @Resource
+    private CommonEnumFactory commonEnumFactory;
 
     public List<Column> selectColumnList(Column query) {
         return columnMapper.selectColumnList(query);
@@ -154,7 +161,11 @@ public class ColumnServiceImpl extends ServiceImpl<ColumnMapper, Column> impleme
             if (StringUtils.isBlank(column.getDataSource())) {
                 throw new ServiceException("枚举类型的数据来源不能为空");
             }
-            column.setDataSource(column.getDataSource().trim());
+            String enumCacheKey = column.getDataSource().trim();
+            if (!commonEnumFactory.getEnumTypes().contains(enumCacheKey)) {
+                throw new ServiceException("枚举数据来源不存在: " + enumCacheKey);
+            }
+            column.setDataSource(enumCacheKey);
             return;
         }
         column.setDataSource(null);

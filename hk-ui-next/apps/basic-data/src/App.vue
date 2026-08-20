@@ -9,6 +9,7 @@ import {RouterLink, RouterView} from 'vue-router'
       <RouterLink to="/production-lines">产线管理</RouterLink>
       <RouterLink to="/organizations">组织管理</RouterLink>
       <RouterLink to="/warehouses">仓库管理</RouterLink>
+      <RouterLink to="/customers">客户管理</RouterLink>
       <RouterLink to="/product-groups">产品组管理</RouterLink>
       <RouterLink to="/items">物料主数据</RouterLink>
       <RouterLink to="/item-substitutes">物料替代料</RouterLink>

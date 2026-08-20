@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hk.basicdata.mapper.CustomerMapper">
+    <resultMap id="CustomerResult" type="com.hk.basicdata.domain.Customer">
+        <id property="id" column="id"/>
+        <result property="customerCode" column="customer_code"/>
+        <result property="customerName" column="customer_name"/>
+        <result property="customerLevel" column="customer_level"/>
+        <result property="contactPhone" column="contact_phone"/>
+        <result property="address" column="address"/>
+        <result property="status" column="status"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="remark" column="remark"/>
+    </resultMap>
+
+    <sql id="selectCustomerVo">
+        select id, customer_code, customer_name, customer_level, contact_phone, address,
+               status, create_by, create_time, update_by, update_time, remark
+        from customer
+    </sql>
+
+    <select id="selectCustomerList" parameterType="com.hk.basicdata.domain.Customer"
+            resultMap="CustomerResult">
+        <include refid="selectCustomerVo"/>
+        <where>
+            <if test="customerCode != null and customerCode != ''">
+                and customer_code like concat('%', #{customerCode}, '%')
+            </if>
+            <if test="customerName != null and customerName != ''">
+                and customer_name like concat('%', #{customerName}, '%')
+            </if>
+            <if test="customerLevel != null and customerLevel != ''">
+                and customer_level = #{customerLevel}
+            </if>
+            <if test="contactPhone != null and contactPhone != ''">
+                and contact_phone like concat('%', #{contactPhone}, '%')
+            </if>
+            <if test="status != null and status != ''">
+                and status = #{status}
+            </if>
+        </where>
+        order by id desc
+    </select>
+
+    <select id="selectByCustomerCode" parameterType="java.lang.String" resultMap="CustomerResult">
+        <include refid="selectCustomerVo"/>
+        where customer_code = #{customerCode}
+        limit 1
+    </select>
+</mapper>

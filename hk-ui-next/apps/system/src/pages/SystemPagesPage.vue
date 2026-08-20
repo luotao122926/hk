@@ -10,22 +10,9 @@ import SystemPagination from '../components/SystemPagination.vue'
 import SystemAuditTableColumns from '../components/SystemAuditTableColumns.vue'
 import SystemIcon from '../components/SystemIcon.vue'
 import {useSystemPages} from '../composables/useSystemPages'
-import type {SystemQueryFieldDefinition} from '../types/systemDynamicQuery'
 
 const service = getService('system')
 const state = reactive(useSystemPages())
-const queryFields = computed<SystemQueryFieldDefinition[]>(() => [
-  {
-    code: 'systemId', label: '所属系统', type: 'select',
-    options: state.systems.map(item => ({value: item.systemId || '', label: item.systemName}))
-  },
-  {code: 'pageName', label: '页面名称'},
-  {
-    code: 'status', label: '状态', type: 'select',
-    options: [{value: '', label: '全部'}, {value: '0', label: '启用'}, {value: '1', label: '停用'}]
-  }
-])
-
 async function search() {
   state.query.pageNum = 1
   await state.fetchPages()
@@ -64,7 +51,7 @@ onMounted(async () => {
             :title="`${service.title} / 页面管理`" description="维护页面路由，并通过菜单绑定页面归属。">
     <div class="catalog-page">
       <section class="hk-panel">
-        <SystemDynamicQueryBar :fields="queryFields" :loading="state.loading" :query="state.query" @reset="reset" @search="search">
+        <SystemDynamicQueryBar :loading="state.loading" :query="state.query" @reset="reset" @search="search">
           <template #actions>
             <button class="catalog-btn catalog-btn--create" data-button-name="新增" @click="state.openCreateForm">新增</button>
           </template>

@@ -11,6 +11,7 @@ const props = defineProps<{
   modelValue: ColumnRow
   pages: PageRow[]
   columns: ColumnRow[]
+  enumDataSources: string[]
 }>()
 const emit = defineEmits<{ close: []; submit: [payload: ColumnRow] }>()
 const form = reactive<ColumnRow>({
@@ -118,7 +119,8 @@ watch(
         </label>
         <label v-if="form.dataType === 'ENUM'" class="full">
           <span>数据来源</span>
-          <input v-model.trim="form.dataSource" maxlength="255" placeholder="请输入枚举对象完整标识"/>
+          <SystemSelectField v-model="form.dataSource" :clearable="false" :options="enumDataSources"
+                             placeholder="请选择枚举缓存 Key"/>
         </label>
         <label>
           <span>显示顺序</span>

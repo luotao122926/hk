@@ -8,21 +8,9 @@ import SystemPagination from '../components/SystemPagination.vue'
 import SystemAuditTableColumns from '../components/SystemAuditTableColumns.vue'
 import SystemTenantFormDialog from '../components/SystemTenantFormDialog.vue'
 import {useSystemTenants} from '../composables/useSystemTenants'
-import type {SystemQueryFieldDefinition} from '../types/systemDynamicQuery'
 
 const service = getService('system')
 const {loading, saving, optionsLoading, errorMessage, formErrorMessage, rows, dataSourceOptions, total, query, hasRows, formOpen, formTitle, formModel, fetchTenants, openCreateForm, openEditForm, submitForm, removeTenant, closeForm, resetFilters} = useSystemTenants()
-
-const statusOptions = [
-  {value: '', label: '全部'},
-  {value: '0', label: '启用'},
-  {value: '1', label: '停用'}
-]
-const queryFields: SystemQueryFieldDefinition[] = [
-  {code: 'tenantCode', label: '租户编码'},
-  {code: 'tenantName', label: '租户名称'},
-  {code: 'status', label: '状态', type: 'select', options: statusOptions}
-]
 
 async function handleSearch() {
   query.pageNum = 1
@@ -52,7 +40,7 @@ onMounted(fetchTenants)
   <AppShell :accent="service.accent" :env-label="runtimeEnv.appEnv" :title="`${service.title} / 租户管理`" description="维护租户编码、名称、业务数据源键与启停状态。">
     <div class="tenant-page">
       <section class="hk-panel">
-        <SystemDynamicQueryBar :fields="queryFields" :loading="loading" :query="query" @reset="handleReset" @search="handleSearch">
+        <SystemDynamicQueryBar :loading="loading" :query="query" @reset="handleReset" @search="handleSearch">
           <template #actions>
             <button class="tenant-btn tenant-btn--create" data-button-name="新增" type="button" @click="openCreateForm">新增</button>
           </template>

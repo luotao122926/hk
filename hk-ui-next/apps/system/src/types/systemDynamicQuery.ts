@@ -1,4 +1,4 @@
-export type SystemQueryControlType = 'text' | 'select' | 'date' | 'month' | 'time' | 'datetime-local'
+export type SystemQueryControlType = 'text' | 'number' | 'select' | 'date' | 'month' | 'time' | 'datetime-local'
 
 export interface SystemQueryOption {
   label: string
@@ -11,13 +11,7 @@ export interface SystemQueryFieldDefinition<T extends Record<string, unknown> = 
   type?: SystemQueryControlType
   placeholder?: string
   options?: SystemQueryOption[]
+  optionsLoading?: boolean
+  dataSource?: string
   defaultSelected?: boolean
 }
-
-export const SYSTEM_BASE_QUERY_FIELDS = new Set([
-  'createBy',
-  'createTime',
-  'updateBy',
-  'updateTime',
-  'remark'
-])

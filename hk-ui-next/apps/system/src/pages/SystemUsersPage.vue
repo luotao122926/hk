@@ -17,7 +17,6 @@ import {
   SYSTEM_BUTTON_ACCESS_KEY,
   isSystemButtonDeclarationAllowed
 } from '../directives/systemButtonAccess'
-import type {SystemQueryFieldDefinition} from '../types/systemDynamicQuery'
 
 const service = getService('system')
 const pageAccess = inject(SYSTEM_PAGE_ACCESS_KEY)
@@ -107,15 +106,6 @@ const {
   resetFilters
 } = useSystemUsers()
 
-const queryFields: SystemQueryFieldDefinition[] = [
-  {code: 'userName', label: '用户名'},
-  {code: 'phonenumber', label: '手机号码'},
-  {
-    code: 'status', label: '状态', type: 'select',
-    options: [{value: '', label: '全部'}, {value: '0', label: '启用'}, {value: '1', label: '停用'}]
-  }
-]
-
 async function handleSearch() {
   query.pageNum = 1
   await fetchUsers()
@@ -193,7 +183,7 @@ onMounted(fetchUsers)
   >
     <div class="users-page">
       <section class="hk-panel">
-        <SystemDynamicQueryBar :fields="queryFields" :loading="loading" :query="query" @reset="handleReset" @search="handleSearch">
+        <SystemDynamicQueryBar :loading="loading" :query="query" @reset="handleReset" @search="handleSearch">
           <template #actions>
             <button class="users-btn users-btn--create" data-button-name="新增" @click="openCreateForm">新增</button>
           </template>
