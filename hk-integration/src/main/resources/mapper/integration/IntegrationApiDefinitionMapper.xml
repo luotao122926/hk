@@ -71,18 +71,18 @@
     <select id="selectByCode" resultMap="IntegrationApiDefinitionResult">
         <include refid="selectIntegrationApiDefinitionVo"/>
         where channel_code = #{channelCode}
-          and api_code = #{apiCode}
-          and direction = #{direction}
-          and operation_type = #{operationType}
+        and api_code = #{apiCode}
+        and direction = #{direction}
+        and operation_type = #{operationType}
         limit 1
     </select>
 
     <select id="selectOutboundApis" parameterType="java.lang.String" resultMap="IntegrationApiDefinitionResult">
         <include refid="selectIntegrationApiDefinitionVo"/>
         where channel_code = #{channelCode}
-          and direction = 'OUTBOUND'
-          and operation_type = 'PULL'
-          and enabled = '1'
+        and direction = 'OUTBOUND'
+        and operation_type = 'PULL'
+        and enabled = '1'
         order by sort_order, api_code
     </select>
 </mapper>

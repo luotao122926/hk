@@ -92,7 +92,7 @@ public abstract class AbstractFileStorageClient implements FileStorageClient {
      * 根据上传请求生成文件存储标识。
      *
      * @param request 文件上传请求
-     * @param file 表单文件对象
+     * @param file    表单文件对象
      * @return 文件存储唯一标识
      */
     protected String buildFileKey(FileUploadRequest request, MultipartFile file) {
@@ -104,7 +104,7 @@ public abstract class AbstractFileStorageClient implements FileStorageClient {
      * 规范化调用方指定的目标文件标识。
      *
      * @param targetFileKey 调用方指定的目标文件标识
-     * @param fileStorage 文件业务存储目录
+     * @param fileStorage   文件业务存储目录
      * @return 规范化后的文件存储唯一标识
      */
     protected String resolveTargetFileKey(String targetFileKey, FileStorageEnum fileStorage) {
@@ -136,9 +136,9 @@ public abstract class AbstractFileStorageClient implements FileStorageClient {
     /**
      * 上传文件到本地目录。
      *
-     * @param baseDir 本地保存根目录
-     * @param file 上传文件
-     * @param fileStorage 文件业务存储目录
+     * @param baseDir       本地保存根目录
+     * @param file          上传文件
+     * @param fileStorage   文件业务存储目录
      * @param targetFileKey 调用方指定的目标文件标识
      * @return 文件相对访问路径
      * @throws IOException 文件校验或写入失败时抛出
@@ -163,7 +163,7 @@ public abstract class AbstractFileStorageClient implements FileStorageClient {
     /**
      * 生成上传文件存储名称。
      *
-     * @param file 上传文件
+     * @param file        上传文件
      * @param fileStorage 文件业务存储目录
      * @return 文件存储名称
      */
@@ -178,10 +178,10 @@ public abstract class AbstractFileStorageClient implements FileStorageClient {
     /**
      * 校验上传文件是否满足大小和后缀限制。
      *
-     * @param file 上传文件
+     * @param file             上传文件
      * @param allowedExtension 允许上传的文件后缀
      * @throws FileSizeLimitExceededException 文件大小超过限制时抛出
-     * @throws InvalidExtensionException 文件后缀不合法时抛出
+     * @throws InvalidExtensionException      文件后缀不合法时抛出
      */
     protected void assertAllowed(MultipartFile file, String[] allowedExtension)
             throws FileSizeLimitExceededException, InvalidExtensionException {
@@ -213,7 +213,7 @@ public abstract class AbstractFileStorageClient implements FileStorageClient {
     /**
      * 判断文件后缀是否在允许范围内。
      *
-     * @param extension 文件后缀
+     * @param extension        文件后缀
      * @param allowedExtension 允许上传的文件后缀
      * @return 是否允许上传
      */
@@ -230,7 +230,7 @@ public abstract class AbstractFileStorageClient implements FileStorageClient {
      * 获取本地保存文件对象。
      *
      * @param uploadDir 本地保存根目录
-     * @param fileName 文件存储名称
+     * @param fileName  文件存储名称
      * @return 本地保存文件对象
      * @throws IOException 创建父级目录失败时抛出
      */
@@ -256,8 +256,8 @@ public abstract class AbstractFileStorageClient implements FileStorageClient {
      * 创建文件存储结果信息。
      *
      * @param fileKey 文件存储唯一标识
-     * @param file 表单文件对象
-     * @param url 文件访问地址
+     * @param file    表单文件对象
+     * @param url     文件访问地址
      * @return 文件存储结果信息
      */
     protected FileInfo buildFileInfo(String fileKey, MultipartFile file, String url) {
@@ -274,8 +274,8 @@ public abstract class AbstractFileStorageClient implements FileStorageClient {
     /**
      * 拼接文件访问地址。
      *
-     * @param domain 文件访问域名
-     * @param prefix 文件访问前缀
+     * @param domain  文件访问域名
+     * @param prefix  文件访问前缀
      * @param fileKey 文件存储唯一标识
      * @return 文件访问地址
      */
@@ -287,7 +287,7 @@ public abstract class AbstractFileStorageClient implements FileStorageClient {
     /**
      * 根据文件业务存储目录规范化文件标识。
      *
-     * @param fileKey 文件存储唯一标识
+     * @param fileKey     文件存储唯一标识
      * @param fileStorage 文件业务存储目录
      * @return 规范化后的文件存储唯一标识
      */
@@ -302,7 +302,7 @@ public abstract class AbstractFileStorageClient implements FileStorageClient {
     /**
      * 截取指定分隔符之后的字符串。
      *
-     * @param value 原始字符串
+     * @param value     原始字符串
      * @param separator 分隔符
      * @return 分隔符之后的字符串
      */

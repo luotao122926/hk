@@ -20,6 +20,8 @@
         <result property="remark" column="remark"/>
     </resultMap>
 
+    <resultMap id="RoleVOResult" type="com.hk.system.api.domain.vo.RoleVO" extends="SysRoleResult"/>
+
     <sql id="selectRoleVo">
         select distinct r.role_id,
                         r.role_name,
@@ -30,12 +32,78 @@
                         r.dept_check_strictly,
                         r.status,
                         r.del_flag,
+                        r.create_by,
                         r.create_time,
+                        r.update_by,
+                        r.update_time,
                         r.remark
         from sys_role r
                  left join sys_user_role ur on ur.role_id = r.role_id
                  left join sys_user u on u.user_id = ur.user_id
                  left join sys_dept d on u.dept_id = d.dept_id
+    </sql>
+    <sql id="batchInsertColumns">
+        role_name, role_key, role_sort, data_scope, menu_check_strictly, dept_check_strictly, status, del_flag, create_by, create_time, remark
+    </sql>
+
+    <sql id="batchInsertValues">
+        <foreach collection="list" item="item" separator=",">
+            (#{item.roleName}, #{item.roleKey}, #{item.roleSort}, #{item.dataScope}, #{item.menuCheckStrictly}, #{item.deptCheckStrictly}, #{item.status}, #{item.delFlag}, #{item.createBy}, current_timestamp, #{item.remark})
+        </foreach>
+    </sql>
+
+    <sql id="batchUpdateSet">
+        role_name = case role_id
+            <foreach collection="list" item="item">
+                when #{item.roleId} then #{item.roleName}
+            </foreach>
+        end,
+        role_key = case role_id
+            <foreach collection="list" item="item">
+                when #{item.roleId} then #{item.roleKey}
+            </foreach>
+        end,
+        role_sort = case role_id
+            <foreach collection="list" item="item">
+                when #{item.roleId} then #{item.roleSort}
+            </foreach>
+        end,
+        data_scope = case role_id
+            <foreach collection="list" item="item">
+                when #{item.roleId} then #{item.dataScope}
+            </foreach>
+        end,
+        menu_check_strictly = case role_id
+            <foreach collection="list" item="item">
+                when #{item.roleId} then #{item.menuCheckStrictly}
+            </foreach>
+        end,
+        dept_check_strictly = case role_id
+            <foreach collection="list" item="item">
+                when #{item.roleId} then #{item.deptCheckStrictly}
+            </foreach>
+        end,
+        status = case role_id
+            <foreach collection="list" item="item">
+                when #{item.roleId} then #{item.status}
+            </foreach>
+        end,
+        del_flag = case role_id
+            <foreach collection="list" item="item">
+                when #{item.roleId} then #{item.delFlag}
+            </foreach>
+        end,
+        update_by = case role_id
+            <foreach collection="list" item="item">
+                when #{item.roleId} then #{item.updateBy}
+            </foreach>
+        end,
+        update_time = current_timestamp,
+        remark = case role_id
+            <foreach collection="list" item="item">
+                when #{item.roleId} then #{item.remark}
+            </foreach>
+        end
     </sql>
 
     <select id="selectRoleList" parameterType="com.hk.system.api.domain.Role" resultMap="SysRoleResult">
@@ -53,17 +121,25 @@
         <if test="roleKey != null and roleKey != ''">
             AND r.role_key like concat('%', #{roleKey}, '%')
         </if>
+        <if test="roleSort != null">
+            AND r.role_sort = #{roleSort}
+        </if>
+        <if test="dataScope != null and dataScope != ''">
+            AND r.data_scope = #{dataScope}
+        </if>
+        <if test="remark != null and remark != ''">
+            AND r.remark like concat('%', #{remark}, '%')
+        </if>
         <if test="params.beginTime != null and params.beginTime != ''">
-            <!-- 寮€濮嬫椂闂存绱?-->
+            <!-- 鐎殿喒鍋撳┑顔碱儐濡炲倿姊荤€涙﹩姊剧紒?-->
             and date_format(r.create_time,'%Y%m%d') &gt;= date_format(#{params.beginTime},'%Y%m%d')
         </if>
         <if test="params.endTime != null and params.endTime != ''">
-            <!-- 缁撴潫鏃堕棿妫€绱?-->
+            <!-- 缂備焦鎸诲顐﹀籍閸洘锛熸俊顐熷亾缂?-->
             and date_format(r.create_time,'%Y%m%d') &lt;= date_format(#{params.endTime},'%Y%m%d')
         </if>
-        <!-- 鏁版嵁鑼冨洿杩囨护 -->
+        <!-- 闁轰胶澧楀畵渚€鎳犻崘銊︾函閺夆晛娲﹂幎?-->
         ${params.dataScope}
-        order by r.role_sort
     </select>
 
     <select id="selectRoleListByIds" resultMap="SysRoleResult">
@@ -112,122 +188,6 @@
         where r.role_key=#{roleKey} and r.del_flag = '0' limit 1
     </select>
 
-    <insert id="insertRole" parameterType="com.hk.system.api.domain.Role" useGeneratedKeys="true"
-            keyProperty="roleId">
-        insert into sys_role(
-        <if test="roleId != null and roleId != 0">
-            role_id,
-        </if>
-        <if test="roleName != null and roleName != ''">
-            role_name,
-        </if>
-        <if test="roleKey != null and roleKey != ''">
-            role_key,
-        </if>
-        <if test="roleSort != null">
-            role_sort,
-        </if>
-        <if test="dataScope != null and dataScope != ''">
-            data_scope,
-        </if>
-        <if test="menuCheckStrictly != null">
-            menu_check_strictly,
-        </if>
-        <if test="deptCheckStrictly != null">
-            dept_check_strictly,
-        </if>
-        <if test="status != null and status != ''">
-            status,
-        </if>
-        <if test="remark != null and remark != ''">
-            remark,
-        </if>
-        <if test="createBy != null and createBy != ''">
-            create_by,
-        </if>
-        create_time
-        )values(
-        <if test="roleId != null and roleId != 0">
-            #{roleId},
-        </if>
-        <if test="roleName != null and roleName != ''">
-            #{roleName},
-        </if>
-        <if test="roleKey != null and roleKey != ''">
-            #{roleKey},
-        </if>
-        <if test="roleSort != null">
-            #{roleSort},
-        </if>
-        <if test="dataScope != null and dataScope != ''">
-            #{dataScope},
-        </if>
-        <if test="menuCheckStrictly != null">
-            #{menuCheckStrictly},
-        </if>
-        <if test="deptCheckStrictly != null">
-            #{deptCheckStrictly},
-        </if>
-        <if test="status != null and status != ''">
-            #{status},
-        </if>
-        <if test="remark != null and remark != ''">
-            #{remark},
-        </if>
-        <if test="createBy != null and createBy != ''">
-            #{createBy},
-        </if>
-        sysdate()
-        )
-    </insert>
-
-    <insert id="batchInsert">
-        insert into sys_role
-        (role_name, role_key, role_sort, data_scope, menu_check_strictly, dept_check_strictly,
-        status, del_flag, create_by, create_time, remark)
-        values
-        <foreach collection="list" item="item" separator=",">
-            (#{item.roleName}, #{item.roleKey}, #{item.roleSort}, #{item.dataScope},
-            #{item.menuCheckStrictly}, #{item.deptCheckStrictly}, #{item.status}, #{item.delFlag},
-            #{item.createBy}, sysdate(), #{item.remark})
-        </foreach>
-    </insert>
-
-    <update id="updateRole" parameterType="com.hk.system.api.domain.Role">
-        update sys_role
-        <set>
-            <if test="roleName != null and roleName != ''">
-                role_name = #{roleName},
-            </if>
-            <if test="roleKey != null and roleKey != ''">
-                role_key = #{roleKey},
-            </if>
-            <if test="roleSort != null">
-                role_sort = #{roleSort},
-            </if>
-            <if test="dataScope != null and dataScope != ''">
-                data_scope = #{dataScope},
-            </if>
-            <if test="menuCheckStrictly != null">
-                menu_check_strictly = #{menuCheckStrictly},
-            </if>
-            <if test="deptCheckStrictly != null">
-                dept_check_strictly = #{deptCheckStrictly},
-            </if>
-            <if test="status != null and status != ''">
-                status = #{status},
-            </if>
-            <if test="remark != null">
-                remark = #{remark},
-            </if>
-            <if test="updateBy != null and updateBy != ''">
-                update_by = #{updateBy},
-            </if>
-            update_time = sysdate()
-        </set>
-        where role_id = #{roleId}
-    </update>
-
     <delete id="deleteRoleById" parameterType="java.lang.Long">
         update sys_role
         set del_flag = '2'
@@ -240,4 +200,18 @@
             #{roleId}
         </foreach>
     </delete>
+
+    <insert id="executeBatchInsert">
+        insert into sys_role (<include refid="batchInsertColumns"/>)
+        values <include refid="batchInsertValues"/>
+    </insert>
+
+    <update id="executeBatchUpdate">
+        update sys_role
+        set <include refid="batchUpdateSet"/>
+        where role_id in
+        <foreach collection="list" item="item" open="(" separator="," close=")">
+            #{item.roleId}
+        </foreach>
+    </update>
 </mapper>

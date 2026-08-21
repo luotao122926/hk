@@ -1,35 +1,29 @@
 package com.hk.basicdata.mapper;
 
-import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.hk.common.core.mybatis.mapper.BatchMapper;
 import com.hk.basicdata.domain.ProductGroupSpecification;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
 /**
- * 产品组规格数据访问接口。
- *
+ * 浜у搧缁勮鏍兼暟鎹闂帴鍙ｃ€? *
  * @author hk
  * @date 2026-08-19 09:35:00
  */
-public interface ProductGroupSpecificationMapper extends BaseMapper<ProductGroupSpecification> {
+public interface ProductGroupSpecificationMapper extends BatchMapper<ProductGroupSpecification> {
 
     /**
-     * 根据条件查询产品组规格列表。
-     *
-     * @param productGroupSpecification 查询条件
-     * @return 产品组规格列表
-     */
+     * 鏍规嵁鏉′欢鏌ヨ浜у搧缁勮鏍煎垪琛ㄣ€?     *
+     * @param productGroupSpecification 鏌ヨ鏉′欢
+     * @return 浜у搧缁勮鏍煎垪琛?     */
     List<ProductGroupSpecification> selectProductGroupSpecificationList(
             ProductGroupSpecification productGroupSpecification);
 
     /**
-     * 根据产品组和规格查询唯一记录。
-     *
-     * @param productGroupId 产品组标识
-     * @param specification 规格名称
-     * @return 产品组规格记录，不存在时返回空
-     */
+     * 鏍规嵁浜у搧缁勫拰瑙勬牸鏌ヨ鍞竴璁板綍銆?     *
+     * @param productGroupId 浜у搧缁勬爣璇?     * @param specification  瑙勬牸鍚嶇О
+     * @return 浜у搧缁勮鏍艰褰曪紝涓嶅瓨鍦ㄦ椂杩斿洖绌?     */
     ProductGroupSpecification selectByProductGroupAndSpecification(@Param("productGroupId") Long productGroupId,
-                                                                    @Param("specification") String specification);
+                                                                   @Param("specification") String specification);
 }

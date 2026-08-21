@@ -27,6 +27,7 @@
         <result property="updateTime" column="update_time"/>
         <result property="remark" column="remark"/>
     </resultMap>
+    <resultMap id="ItemVOResult" type="com.hk.basicdata.domain.vo.ItemVO" extends="ItemResult"/>
 
     <sql id="selectItemVo">
         select id,
@@ -53,11 +54,121 @@
                remark
         from item
     </sql>
+    <sql id="ItemVOColumns">
+        <include refid="selectItemVo"/>
+    </sql>
+
+    <sql id="batchInsertColumns">
+        material_code, material_name, product_group_id, product_group_code, product_group_name, manufacturing_enabled, purchasing_enabled, material_category, unit, grade, packaging_type, manufacturing_cycle, purchasing_cycle, key_material, custom_spec_enabled, status, create_by, create_time, remark
+    </sql>
+
+    <sql id="batchInsertValues">
+        <foreach collection="list" item="item" separator=",">
+            (#{item.materialCode}, #{item.materialName}, #{item.productGroupId}, #{item.productGroupCode}, #{item.productGroupName}, #{item.manufacturingEnabled}, #{item.purchasingEnabled}, #{item.materialCategory}, #{item.unit}, #{item.grade}, #{item.packagingType}, #{item.manufacturingCycle}, #{item.purchasingCycle}, #{item.keyMaterial}, #{item.customSpecEnabled}, #{item.status}, #{item.createBy}, current_timestamp, #{item.remark})
+        </foreach>
+    </sql>
+
+    <sql id="batchUpdateSet">
+        material_code = case id
+            <foreach collection="list" item="item">
+                when #{item.id} then #{item.materialCode}
+            </foreach>
+        end,
+        material_name = case id
+            <foreach collection="list" item="item">
+                when #{item.id} then #{item.materialName}
+            </foreach>
+        end,
+        product_group_id = case id
+            <foreach collection="list" item="item">
+                when #{item.id} then #{item.productGroupId}
+            </foreach>
+        end,
+        product_group_code = case id
+            <foreach collection="list" item="item">
+                when #{item.id} then #{item.productGroupCode}
+            </foreach>
+        end,
+        product_group_name = case id
+            <foreach collection="list" item="item">
+                when #{item.id} then #{item.productGroupName}
+            </foreach>
+        end,
+        manufacturing_enabled = case id
+            <foreach collection="list" item="item">
+                when #{item.id} then #{item.manufacturingEnabled}
+            </foreach>
+        end,
+        purchasing_enabled = case id
+            <foreach collection="list" item="item">
+                when #{item.id} then #{item.purchasingEnabled}
+            </foreach>
+        end,
+        material_category = case id
+            <foreach collection="list" item="item">
+                when #{item.id} then #{item.materialCategory}
+            </foreach>
+        end,
+        unit = case id
+            <foreach collection="list" item="item">
+                when #{item.id} then #{item.unit}
+            </foreach>
+        end,
+        grade = case id
+            <foreach collection="list" item="item">
+                when #{item.id} then #{item.grade}
+            </foreach>
+        end,
+        packaging_type = case id
+            <foreach collection="list" item="item">
+                when #{item.id} then #{item.packagingType}
+            </foreach>
+        end,
+        manufacturing_cycle = case id
+            <foreach collection="list" item="item">
+                when #{item.id} then #{item.manufacturingCycle}
+            </foreach>
+        end,
+        purchasing_cycle = case id
+            <foreach collection="list" item="item">
+                when #{item.id} then #{item.purchasingCycle}
+            </foreach>
+        end,
+        key_material = case id
+            <foreach collection="list" item="item">
+                when #{item.id} then #{item.keyMaterial}
+            </foreach>
+        end,
+        custom_spec_enabled = case id
+            <foreach collection="list" item="item">
+                when #{item.id} then #{item.customSpecEnabled}
+            </foreach>
+        end,
+        status = case id
+            <foreach collection="list" item="item">
+                when #{item.id} then #{item.status}
+            </foreach>
+        end,
+        update_by = case id
+            <foreach collection="list" item="item">
+                when #{item.id} then #{item.updateBy}
+            </foreach>
+        end,
+        update_time = current_timestamp,
+        remark = case id
+            <foreach collection="list" item="item">
+                when #{item.id} then #{item.remark}
+            </foreach>
+        end
+    </sql>
 
     <select id="selectItemList" parameterType="com.hk.basicdata.domain.Item"
             resultMap="ItemResult">
         <include refid="selectItemVo"/>
         <where>
+            <if test="id != null">
+                and id = #{id}
+            </if>
             <if test="materialCode != null and materialCode != ''">
                 and material_code like concat('%', #{materialCode}, '%')
             </if>
@@ -67,20 +178,49 @@
             <if test="productGroupId != null">
                 and product_group_id = #{productGroupId}
             </if>
+            <if test="productGroupCode != null and productGroupCode != ''">
+                and product_group_code like concat('%', #{productGroupCode}, '%')
+            </if>
             <if test="productGroupName != null and productGroupName != ''">
                 and product_group_name like concat('%', #{productGroupName}, '%')
+            </if>
+            <if test="manufacturingEnabled != null and manufacturingEnabled != ''">
+                and manufacturing_enabled = #{manufacturingEnabled}
+            </if>
+            <if test="purchasingEnabled != null and purchasingEnabled != ''">
+                and purchasing_enabled = #{purchasingEnabled}
             </if>
             <if test="materialCategory != null and materialCategory != ''">
                 and material_category = #{materialCategory}
             </if>
+            <if test="unit != null and unit != ''">
+                and unit = #{unit}
+            </if>
+            <if test="grade != null">
+                and grade = #{grade}
+            </if>
+            <if test="packagingType != null and packagingType != ''">
+                and packaging_type = #{packagingType}
+            </if>
+            <if test="manufacturingCycle != null">
+                and manufacturing_cycle = #{manufacturingCycle}
+            </if>
+            <if test="purchasingCycle != null">
+                and purchasing_cycle = #{purchasingCycle}
+            </if>
             <if test="keyMaterial != null and keyMaterial != ''">
                 and key_material = #{keyMaterial}
+            </if>
+            <if test="customSpecEnabled != null and customSpecEnabled != ''">
+                and custom_spec_enabled = #{customSpecEnabled}
             </if>
             <if test="status != null and status != ''">
                 and status = #{status}
             </if>
+            <if test="remark != null and remark != ''">
+                and remark like concat('%', #{remark}, '%')
+            </if>
         </where>
-        order by id desc
     </select>
 
     <select id="selectByMaterialCode" parameterType="java.lang.String" resultMap="ItemResult">
@@ -115,4 +255,18 @@
             #{id}
         </foreach>
     </select>
+
+    <insert id="executeBatchInsert">
+        insert into item (<include refid="batchInsertColumns"/>)
+        values <include refid="batchInsertValues"/>
+    </insert>
+
+    <update id="executeBatchUpdate">
+        update item
+        set <include refid="batchUpdateSet"/>
+        where id in
+        <foreach collection="list" item="item" open="(" separator="," close=")">
+            #{item.id}
+        </foreach>
+    </update>
 </mapper>

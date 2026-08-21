@@ -39,9 +39,7 @@ public enum FileStorageEnum {
     /**
      * 算法文件存储目录。
      */
-    ALGORITHM("algorithm", "algorithm")
-
-    ;
+    ALGORITHM("algorithm", "algorithm");
 
     /**
      * 文件业务类型。

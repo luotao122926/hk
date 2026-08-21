@@ -1,7 +1,7 @@
 package com.hk.system.controller;
 
-import com.hk.common.core.web.controller.BaseController;
 import com.hk.common.core.model.LabelValue;
+import com.hk.common.core.web.controller.BaseController;
 import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.core.web.page.TableDataInfo;
 import com.hk.common.log.annotation.Log;

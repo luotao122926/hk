@@ -77,7 +77,8 @@ function handleSubmit() {
 
         <label class="dialog-field">
           <span>系统内置</span>
-          <SystemSelectField v-model="localModel.configType" :options="[{value:'Y',label:'是'},{value:'N',label:'否'}]" placeholder="请选择" />
+          <SystemSelectField v-model="localModel.configType" :options="[{value:'Y',label:'是'},{value:'N',label:'否'}]"
+                             placeholder="请选择"/>
         </label>
 
         <label class="dialog-field dialog-field--full">

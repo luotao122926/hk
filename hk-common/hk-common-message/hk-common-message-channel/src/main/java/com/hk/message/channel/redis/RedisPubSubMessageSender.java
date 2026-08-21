@@ -37,8 +37,8 @@ public class RedisPubSubMessageSender implements RedisMessageSender {
      * 创建 Redis 发布订阅消息发送器。
      *
      * @param redisServiceProvider 公共 Redis 服务提供器
-     * @param objectMapper JSON 序列化器
-     * @param properties Redis 发布订阅消息配置
+     * @param objectMapper         JSON 序列化器
+     * @param properties           Redis 发布订阅消息配置
      */
     public RedisPubSubMessageSender(ObjectProvider<RedisService> redisServiceProvider,
                                     ObjectMapper objectMapper,

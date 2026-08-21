@@ -60,7 +60,7 @@ public interface IntegrationOutboundHandler {
      *
      * <p>具体第三方接口可以覆盖该方法实现专有总次数解析规则。</p>
      *
-     * @param context 主动访问上下文
+     * @param context     主动访问上下文
      * @param firstResult 首次请求结果
      * @return 分批请求总次数，返回负数表示继续依据是否存在下一批判断
      */
@@ -89,8 +89,8 @@ public interface IntegrationOutboundHandler {
     /**
      * 分批查询待推送数据。
      *
-     * @param context 推送执行上下文
-     * @param batchNo 批次序号
+     * @param context   推送执行上下文
+     * @param batchNo   批次序号
      * @param batchSize 单批数据数量
      * @return 当前批次待推送数据
      */

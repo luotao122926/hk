@@ -1,31 +1,28 @@
 package com.hk.basicdata.mapper;
 
-import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.hk.common.core.mybatis.mapper.BatchMapper;
 import com.hk.basicdata.domain.Tool;
 
 import java.util.List;
 
 /**
- * 工具信息数据访问接口。
- *
+ * 宸ュ叿淇℃伅鏁版嵁璁块棶鎺ュ彛銆? *
  * @author hk
  * @date 2026-08-19 11:40:00
  */
-public interface ToolMapper extends BaseMapper<Tool> {
+public interface ToolMapper extends BatchMapper<Tool> {
 
     /**
-     * 根据条件查询工具信息列表。
-     *
-     * @param tool 查询条件
-     * @return 工具信息列表
+     * 鏍规嵁鏉′欢鏌ヨ宸ュ叿淇℃伅鍒楄〃銆?     *
+     * @param tool 鏌ヨ鏉′欢
+     * @return 宸ュ叿淇℃伅鍒楄〃
      */
     List<Tool> selectToolList(Tool tool);
 
     /**
-     * 根据工具代码查询工具信息。
-     *
-     * @param toolCode 工具代码
-     * @return 工具信息，不存在时返回空
+     * 鏍规嵁宸ュ叿浠ｇ爜鏌ヨ宸ュ叿淇℃伅銆?     *
+     * @param toolCode 宸ュ叿浠ｇ爜
+     * @return 宸ュ叿淇℃伅锛屼笉瀛樺湪鏃惰繑鍥炵┖
      */
     Tool selectByToolCode(String toolCode);
 }

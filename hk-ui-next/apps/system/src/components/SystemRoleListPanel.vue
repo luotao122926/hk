@@ -44,7 +44,13 @@ function isSelected(roleId?: string | number) {
 }
 
 function dataScopeLabel(value?: string) {
-  return ({'1': '全部数据', '2': '自定义数据', '3': '本部门数据', '4': '本部门及以下', '5': '仅本人数据'} as Record<string, string>)[value || ''] || '-'
+  return ({
+    '1': '全部数据',
+    '2': '自定义数据',
+    '3': '本部门数据',
+    '4': '本部门及以下',
+    '5': '仅本人数据'
+  } as Record<string, string>)[value || ''] || '-'
 }
 </script>
 
@@ -60,21 +66,26 @@ function dataScopeLabel(value?: string) {
     <div class="role-list-toolbar">
       <label class="role-list-field">
         <span>角色名称</span>
-        <input v-model="roleName" placeholder="请输入角色名称" type="text" @keyup.enter="emit('search')" />
+        <input v-model="roleName" placeholder="请输入角色名称" type="text" @keyup.enter="emit('search')"/>
       </label>
       <label class="role-list-field">
         <span>权限字符</span>
-        <input v-model="roleKey" placeholder="请输入权限字符" type="text" @keyup.enter="emit('search')" />
+        <input v-model="roleKey" placeholder="请输入权限字符" type="text" @keyup.enter="emit('search')"/>
       </label>
       <label class="role-list-field">
         <span>状态</span>
-        <SystemSelectField v-model="status" :options="[{value:'',label:'全部'},{value:'0',label:'启用'},{value:'1',label:'停用'}]" placeholder="请选择" />
+        <SystemSelectField v-model="status"
+                           :options="[{value:'',label:'全部'},{value:'0',label:'启用'},{value:'1',label:'停用'}]"
+                           placeholder="请选择"/>
       </label>
       <div class="role-list-actions">
-        <button :disabled="loading" class="role-command role-command--primary" data-button-name="查询" type="button" @click="emit('search')">
+        <button :disabled="loading" class="role-command role-command--primary" data-button-name="查询" type="button"
+                @click="emit('search')">
           {{ loading ? '查询中...' : '查询' }}
         </button>
-        <button class="role-command role-command--create" data-button-name="新增" type="button" @click="emit('create')">新增</button>
+        <button class="role-command role-command--create" data-button-name="新增" type="button" @click="emit('create')">
+          新增
+        </button>
         <SystemMoreActions>
           <button class="role-command" data-button-name="重置" type="button" @click="emit('reset')">重置</button>
         </SystemMoreActions>
@@ -159,8 +170,12 @@ function dataScopeLabel(value?: string) {
                 <button data-button-name="启用|停用" type="button" @click="emit('toggleStatus', row)">
                   {{ row.status === '0' ? '停用' : '启用' }}
                 </button>
-                <button data-button-name="数据权限" type="button" @click="emit('dataScope', row.roleId || '')">数据权限</button>
-                <button data-button-name="租户权限" type="button" @click="emit('tenantScope', row.roleId || '')">分配租户</button>
+                <button data-button-name="数据权限" type="button" @click="emit('dataScope', row.roleId || '')">
+                  数据权限
+                </button>
+                <button data-button-name="租户权限" type="button" @click="emit('tenantScope', row.roleId || '')">
+                  分配租户
+                </button>
                 <RouterLink :to="`/roles/${row.roleId}/users`" data-button-name="分配用户">分配用户</RouterLink>
               </SystemMoreActions>
             </div>

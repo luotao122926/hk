@@ -17,7 +17,7 @@ public class RedisMessageChannel extends AbstractProviderMessageChannel<RedisMes
     /**
      * 创建 Redis 一级消息通道。
      *
-     * @param senders Redis 次级发送器列表
+     * @param senders       Redis 次级发送器列表
      * @param outboxGateway 发件箱状态回写网关
      */
     public RedisMessageChannel(List<RedisMessageSender> senders,

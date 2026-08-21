@@ -77,7 +77,8 @@ function formatJson(value?: string) {
           <p v-if="canShowField('title')"><strong>操作模块：</strong>{{ modelValue?.title || '-' }}</p>
           <p v-if="canShowField('businessType')"><strong>业务类型：</strong>{{ businessTypeLabel }}</p>
           <p v-if="canShowField('operTime')"><strong>操作时间：</strong>{{ formatDisplayTime(modelValue?.operTime) }}</p>
-          <p v-if="canShowField('status')"><strong>执行状态：</strong>{{ String(modelValue?.status ?? '1') === '0' ? '正常' : '异常' }}</p>
+          <p v-if="canShowField('status')">
+            <strong>执行状态：</strong>{{ String(modelValue?.status ?? '1') === '0' ? '正常' : '异常' }}</p>
         </article>
 
         <article v-if="hasOperatorFields" class="detail-panel">

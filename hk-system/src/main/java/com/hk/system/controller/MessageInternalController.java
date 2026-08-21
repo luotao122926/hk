@@ -7,11 +7,7 @@ import com.hk.system.api.domain.MessageOutboxDTO;
 import com.hk.system.api.domain.vo.MessageTemplateVO;
 import com.hk.system.service.IMessageService;
 import jakarta.annotation.Resource;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 消息内部远程接口。
@@ -32,7 +28,7 @@ public class MessageInternalController {
      * 查询启用模板。
      *
      * @param templateCode 模板编码
-     * @param channel 消息通道
+     * @param channel      消息通道
      * @return 模板结果
      */
     @ApiWhitelist
@@ -84,7 +80,7 @@ public class MessageInternalController {
     /**
      * 标记发件箱消息发送失败。
      *
-     * @param deliveryId 物理投递标识
+     * @param deliveryId   物理投递标识
      * @param errorMessage 错误信息
      * @return 处理结果
      */
@@ -111,8 +107,8 @@ public class MessageInternalController {
     /**
      * 更新物理投递的消费状态。
      *
-     * @param deliveryId 物理投递标识
-     * @param status 消费状态
+     * @param deliveryId   物理投递标识
+     * @param status       消费状态
      * @param errorMessage 消费失败原因
      * @return 处理结果
      */
@@ -140,7 +136,7 @@ public class MessageInternalController {
     /**
      * 判断消息是否已经消费成功。
      *
-     * @param messageId 消息标识
+     * @param messageId    消息标识
      * @param consumerCode 消费者标识
      * @return 是否已消费
      */

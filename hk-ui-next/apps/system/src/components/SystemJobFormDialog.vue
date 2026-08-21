@@ -61,7 +61,8 @@ function handleSubmit() {
         </label>
         <label class="dialog-field dialog-field--full">
           <span>调用目标</span>
-          <input v-model="localModel.invokeTarget" maxlength="500" placeholder="例如 ryTask.ryMultipleParams('hk', true, 2000L)" type="text"/>
+          <input v-model="localModel.invokeTarget" maxlength="500"
+                 placeholder="例如 ryTask.ryMultipleParams('hk', true, 2000L)" type="text"/>
         </label>
         <label class="dialog-field dialog-field--full">
           <span>Cron 表达式</span>
@@ -69,15 +70,19 @@ function handleSubmit() {
         </label>
         <label class="dialog-field">
           <span>执行策略</span>
-          <SystemSelectField v-model="localModel.misfirePolicy" :options="[{value:'1',label:'立即执行'},{value:'2',label:'执行一次'},{value:'3',label:'放弃执行'}]" placeholder="请选择" />
+          <SystemSelectField v-model="localModel.misfirePolicy"
+                             :options="[{value:'1',label:'立即执行'},{value:'2',label:'执行一次'},{value:'3',label:'放弃执行'}]"
+                             placeholder="请选择"/>
         </label>
         <label class="dialog-field">
           <span>并发执行</span>
-          <SystemSelectField v-model="localModel.concurrent" :options="[{value:'0',label:'允许'},{value:'1',label:'禁止'}]" placeholder="请选择" />
+          <SystemSelectField v-model="localModel.concurrent"
+                             :options="[{value:'0',label:'允许'},{value:'1',label:'禁止'}]" placeholder="请选择"/>
         </label>
         <label class="dialog-field">
           <span>任务状态</span>
-          <SystemSelectField v-model="localModel.status" :options="[{value:'0',label:'正常'},{value:'1',label:'暂停'}]" placeholder="请选择" />
+          <SystemSelectField v-model="localModel.status" :options="[{value:'0',label:'正常'},{value:'1',label:'暂停'}]"
+                             placeholder="请选择"/>
         </label>
         <label class="dialog-field dialog-field--full">
           <span>备注</span>

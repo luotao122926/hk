@@ -10,7 +10,7 @@
         <result property="readTime" column="read_time"/>
     </resultMap>
 
-    <!-- 鏂板宸茶璁板綍 -->
+    <!-- 閺傛澘顤冨鑼额嚢鐠佹澘缍?-->
     <insert id="insertNoticeRead" parameterType="com.hk.system.domain.NoticeRead">
         insert
         ignore into sys_notice_read (notice_id, user_id, read_time)
@@ -23,7 +23,7 @@
         )
     </insert>
 
-    <!-- 鏌ヨ鏈鏁伴噺锛氭甯哥姸鎬佸叕鍛?鍑忓幓 褰撳墠鐢ㄦ埛宸茶鏁?-->
+    <!-- 閺屻儴顕楅張顏囶嚢閺佷即鍣洪敍姘劀鐢摜濮搁幀浣稿彆閸?閸戝繐骞?瑜版挸澧犻悽銊﹀煕瀹歌尪顕伴弫?-->
     <select id="selectUnreadCount" resultType="java.lang.Integer">
         select count(*)
         from sys_notice n
@@ -31,7 +31,7 @@
           and not exists (select 1 from sys_notice_read r where r.notice_id = n.notice_id and r.user_id = #{userId})
     </select>
 
-    <!-- 鏌ヨ鏄惁宸茶 -->
+    <!-- 閺屻儴顕楅弰顖氭儊瀹歌尪顕?-->
     <select id="selectIsRead" resultType="java.lang.Integer">
         select count(*)
         from sys_notice_read
@@ -39,7 +39,7 @@
           and user_id = #{userId}
     </select>
 
-    <!-- 鏌ヨ甯﹀凡璇荤姸鎬佺殑鍏憡鍒楄〃锛堢洿鎺ュ湪SQL涓檺鍒舵潯鏁帮級 -->
+    <!-- 閺屻儴顕楃敮锕€鍑＄拠鑽ゅЦ閹胶娈戦崗顒€鎲￠崚妤勩€冮敍鍫㈡纯閹恒儱婀猄QL娑擃參妾洪崚鑸垫蒋閺佸府绱?-->
     <select id="selectNoticeListWithReadStatus" resultType="com.hk.system.domain.Notice">
         select n.notice_id                                                as noticeId,
                n.notice_title                                             as noticeTitle,
@@ -52,11 +52,10 @@
                  left join sys_notice_read r
                            on r.notice_id = n.notice_id and r.user_id = #{userId}
         where n.status = '0'
-        order by n.notice_id desc
             limit #{limit}
     </select>
 
-    <!-- 鎵归噺鏍囪宸茶 -->
+    <!-- 閹靛綊鍣洪弽鍥唶瀹歌尪顕?-->
     <insert id="insertNoticeReadBatch">
         insert ignore into sys_notice_read (notice_id, user_id, read_time)
         values
@@ -65,7 +64,7 @@
         </foreach>
     </insert>
 
-    <!-- 鍒犻櫎鍏憡鏃舵竻鐞嗗凡璇昏褰?-->
+    <!-- 閸掔娀娅庨崗顒€鎲￠弮鑸电閻炲棗鍑＄拠鏄忣唶瑜?-->
     <delete id="deleteByNoticeIds">
         delete from sys_notice_read where notice_id in
         <foreach collection="noticeIds" item="noticeId" open="(" separator="," close=")">
@@ -73,7 +72,7 @@
         </foreach>
     </delete>
 
-    <!-- 鏌ヨ宸查槄璇绘煇鍏憡鐨勭敤鎴峰垪琛紝鏀寔鎸夌櫥褰曞悕/鐢ㄦ埛鍚嶆ā绯婄瓫閫?-->
+    <!-- 閺屻儴顕楀鏌ユ鐠囩粯鐓囬崗顒€鎲￠惃鍕暏閹村嘲鍨悰顭掔礉閺€顖涘瘮閹稿娅ヨぐ鏇炴倳/閻劍鍩涢崥宥喣佺化濠勭摣闁?-->
     <select id="selectReadUsersByNoticeId" resultType="java.util.Map">
         select
         u.user_id as userId,

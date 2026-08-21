@@ -35,7 +35,7 @@ public class GlobalExceptionHandler {
     /**
      * 处理登录状态无效异常。
      *
-     * @param e 登录状态无效异常
+     * @param e       登录状态无效异常
      * @param request 当前请求
      * @return 未认证响应
      */
@@ -114,7 +114,7 @@ public class GlobalExceptionHandler {
     /**
      * 处理静态资源不存在异常。
      *
-     * @param e 静态资源不存在异常
+     * @param e       静态资源不存在异常
      * @param request 当前请求
      * @return 资源不存在响应
      */

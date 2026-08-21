@@ -21,9 +21,7 @@ export function useSystemOperlogs() {
         businessType: '',
         status: '',
         beginTime: '',
-        endTime: '',
-        orderByColumn: 'operTime',
-        isAsc: 'descending'
+        endTime: ''
     })
 
     const hasRows = computed(() => rows.value.length > 0)
@@ -82,8 +80,6 @@ export function useSystemOperlogs() {
         query.status = ''
         query.beginTime = ''
         query.endTime = ''
-        query.orderByColumn = 'operTime'
-        query.isAsc = 'descending'
     }
 
     return {

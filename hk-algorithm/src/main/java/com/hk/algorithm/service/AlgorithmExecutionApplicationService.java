@@ -9,16 +9,10 @@ import com.hk.algorithm.component.AlgorithmDataHandler;
 import com.hk.algorithm.component.AlgorithmFileHandler;
 import com.hk.algorithm.config.AlgorithmExecutionProperties;
 import com.hk.algorithm.domain.AlgorithmExecutionLog;
-import com.hk.algorithm.domain.enums.AlgorithmFileScene;
 import com.hk.algorithm.domain.enums.AlgorithmExecutionStatus;
+import com.hk.algorithm.domain.enums.AlgorithmFileScene;
 import com.hk.algorithm.domain.enums.AlgorithmMessageScene;
-import com.hk.algorithm.domain.model.AlgorithmFileContext;
-import com.hk.algorithm.domain.model.AlgorithmMessage;
-import com.hk.algorithm.domain.model.AlgorithmMessageContext;
-import com.hk.algorithm.domain.model.AlgorithmProcessContext;
-import com.hk.algorithm.domain.model.AlgorithmProcessSpec;
-import com.hk.algorithm.domain.model.AlgorithmSubmitRequest;
-import com.hk.algorithm.domain.model.AlgorithmSubmitResult;
+import com.hk.algorithm.domain.model.*;
 import com.hk.algorithm.support.AlgorithmProcessRegistry;
 import com.hk.common.core.exception.ServiceException;
 import jakarta.validation.ConstraintViolation;
@@ -81,13 +75,13 @@ public class AlgorithmExecutionApplicationService {
     /**
      * 创建算法执行公共应用服务。
      *
-     * @param componentRegistry 算法业务组件注册中心
-     * @param objectMapper JSON数据转换器
-     * @param validator 业务请求参数校验器
-     * @param properties 算法执行配置
-     * @param executionService 算法执行标准服务
+     * @param componentRegistry            算法业务组件注册中心
+     * @param objectMapper                 JSON数据转换器
+     * @param validator                    业务请求参数校验器
+     * @param properties                   算法执行配置
+     * @param executionService             算法执行标准服务
      * @param executionCoordinatorProvider 算法执行统一协调器延迟提供器
-     * @param processRegistry 当前节点算法进程注册表
+     * @param processRegistry              当前节点算法进程注册表
      */
     public AlgorithmExecutionApplicationService(AlgorithmBusinessComponentRegistry componentRegistry,
                                                 ObjectMapper objectMapper,
@@ -149,7 +143,7 @@ public class AlgorithmExecutionApplicationService {
     /**
      * 使用业务组件准备输入、构建命令并启动算法进程。
      *
-     * @param execution 已领取算法执行日志
+     * @param execution  已领取算法执行日志
      * @param components 当前业务类型的完整能力集合
      * @throws Exception 文件下载、命令构建或进程启动失败时抛出
      */
@@ -183,8 +177,8 @@ public class AlgorithmExecutionApplicationService {
     /**
      * 创建当前业务类型的新执行日志。
      *
-     * @param request 算法执行提交请求
-     * @param policy 业务类型执行策略
+     * @param request    算法执行提交请求
+     * @param policy     业务类型执行策略
      * @param definition 算法运行定义
      * @return 已保存的算法执行日志
      */
@@ -219,10 +213,10 @@ public class AlgorithmExecutionApplicationService {
     /**
      * 根据结构化启动说明创建进程并登记运行信息。
      *
-     * @param execution 算法执行日志
-     * @param processSpec 结构化进程启动说明
+     * @param execution     算法执行日志
+     * @param processSpec   结构化进程启动说明
      * @param workDirectory 算法工作目录
-     * @param logPath 算法日志文件路径
+     * @param logPath       算法日志文件路径
      * @throws Exception 进程创建或状态登记失败时抛出
      */
     private void startProcess(AlgorithmExecutionLog execution,
@@ -283,8 +277,8 @@ public class AlgorithmExecutionApplicationService {
      * 按业务数据处理器声明的类型绑定并校验请求数据。
      *
      * @param businessData 原始业务请求数据
-     * @param dataHandler 当前业务数据处理器
-     * @param <P> 业务请求数据类型
+     * @param dataHandler  当前业务数据处理器
+     * @param <P>          业务请求数据类型
      * @return 重新序列化后的已校验请求数据
      */
     private <P> JsonNode bindAndValidate(JsonNode businessData,

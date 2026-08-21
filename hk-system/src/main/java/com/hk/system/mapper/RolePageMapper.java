@@ -50,7 +50,7 @@ public interface RolePageMapper extends BaseMapper<RolePage> {
      * 删除指定系统中已解绑菜单的角色页面权限。
      *
      * @param systemId 系统标识
-     * @param menuIds 菜单标识集合
+     * @param menuIds  菜单标识集合
      * @return 删除数量
      */
     int deleteBySystemAndMenuIds(@Param("systemId") Long systemId,
@@ -60,7 +60,7 @@ public interface RolePageMapper extends BaseMapper<RolePage> {
      * 删除指定系统和页面的角色页面权限。
      *
      * @param systemId 系统标识
-     * @param pageId 页面标识
+     * @param pageId   页面标识
      * @return 删除数量
      */
     int deleteBySystemAndPage(@Param("systemId") Long systemId,

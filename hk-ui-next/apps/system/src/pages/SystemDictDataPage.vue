@@ -98,7 +98,9 @@ onMounted(initialize)
         </div>
         <div class="dict-data-links">
           <SystemMoreActions>
-            <RouterLink class="dict-data-btn dict-data-btn--plain" data-button-access-ignore="true" to="/dicts">返回字典类型</RouterLink>
+            <RouterLink class="dict-data-btn dict-data-btn--plain" data-button-access-ignore="true" to="/dicts">
+              返回字典类型
+            </RouterLink>
           </SystemMoreActions>
         </div>
       </section>
@@ -107,7 +109,8 @@ onMounted(initialize)
         <div class="dict-data-toolbar">
           <label class="dict-data-field">
             <span>字典类型</span>
-            <SystemSelectField v-model="query.dictType" :options="typeOptions" option-value="dictType" option-label="dictName" placeholder="请选择" />
+            <SystemSelectField v-model="query.dictType" :options="typeOptions" option-label="dictName"
+                               option-value="dictType" placeholder="请选择"/>
           </label>
           <label class="dict-data-field">
             <span>数据标签</span>
@@ -115,17 +118,22 @@ onMounted(initialize)
           </label>
           <label class="dict-data-field">
             <span>状态</span>
-            <SystemSelectField v-model="query.status" :options="[{value:'',label:'全部'},{value:'0',label:'启用'},{value:'1',label:'停用'}]" placeholder="请选择" />
+            <SystemSelectField v-model="query.status"
+                               :options="[{value:'',label:'全部'},{value:'0',label:'启用'},{value:'1',label:'停用'}]"
+                               placeholder="请选择"/>
           </label>
           <div class="dict-data-actions">
             <button :disabled="loading" class="dict-data-btn" data-button-name="查询" @click="handleSearch">{{
                 loading ? '查询中...' : '查询'
               }}
             </button>
-            <button class="dict-data-btn dict-data-btn--create" data-button-name="新增" @click="openCreateForm">新增</button>
+            <button class="dict-data-btn dict-data-btn--create" data-button-name="新增" @click="openCreateForm">新增
+            </button>
             <SystemMoreActions>
-              <button class="dict-data-btn dict-data-btn--plain" data-button-name="重置" @click="handleReset">重置</button>
-              <button :disabled="!rows.length" class="dict-data-btn dict-data-btn--warning" data-button-name="导出" @click="handleExport">导出
+              <button class="dict-data-btn dict-data-btn--plain" data-button-name="重置" @click="handleReset">重置
+              </button>
+              <button :disabled="!rows.length" class="dict-data-btn dict-data-btn--warning" data-button-name="导出"
+                      @click="handleExport">导出
               </button>
             </SystemMoreActions>
           </div>
@@ -155,7 +163,7 @@ onMounted(initialize)
               <th>回显样式</th>
               <th>默认值</th>
               <th>状态</th>
-              <SystemAuditTableColumns :fields="['createBy', 'createTime', 'remark']" mode="header" />
+              <SystemAuditTableColumns :fields="['createBy', 'createTime', 'remark']" mode="header"/>
               <th class="system-table-operation-column">操作</th>
             </tr>
             </thead>
@@ -174,11 +182,14 @@ onMounted(initialize)
                     {{ row.status === '0' ? '启用' : '停用' }}
                   </span>
               </td>
-              <SystemAuditTableColumns :fields="['createBy', 'createTime', 'remark']" :row="row" mode="cells" />
+              <SystemAuditTableColumns :fields="['createBy', 'createTime', 'remark']" :row="row" mode="cells"/>
               <td>
                 <div class="dict-data-row-actions">
-                  <button class="dict-data-link" data-button-name="编辑" @click="openEditForm(row.dictCode || '')">编辑</button>
-                  <button class="dict-data-link dict-data-link--danger" data-button-name="删除" @click="handleDelete(row.dictCode || '')">删除
+                  <button class="dict-data-link" data-button-name="编辑" @click="openEditForm(row.dictCode || '')">
+                    编辑
+                  </button>
+                  <button class="dict-data-link dict-data-link--danger" data-button-name="删除"
+                          @click="handleDelete(row.dictCode || '')">删除
                   </button>
                 </div>
               </td>

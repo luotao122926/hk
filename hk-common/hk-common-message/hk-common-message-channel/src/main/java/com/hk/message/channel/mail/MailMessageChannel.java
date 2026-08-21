@@ -18,7 +18,7 @@ public class MailMessageChannel extends AbstractProviderMessageChannel<MailMessa
     /**
      * 创建邮件一级消息通道。
      *
-     * @param clients 邮件次级客户端列表
+     * @param clients       邮件次级客户端列表
      * @param outboxGateway 发件箱状态回写网关
      */
     public MailMessageChannel(List<MailMessageClient> clients, MessageOutboxGateway outboxGateway) {
@@ -28,7 +28,7 @@ public class MailMessageChannel extends AbstractProviderMessageChannel<MailMessa
     /**
      * 在具体邮件客户端发送前校验邮件公共参数。
      *
-     * @param sender 已选择的邮件次级客户端
+     * @param sender   已选择的邮件次级客户端
      * @param envelope 消息信封
      */
     @Override

@@ -11,7 +11,6 @@ import {
   setRememberedAccount,
   unlockScreenState
 } from '@hk/core'
-import {runtimeEnv} from '@hk/config'
 import AuthFrame from '../components/AuthFrame.vue'
 import AuthErrorMessage from '../components/AuthErrorMessage.vue'
 import {useCaptcha} from '../composables/useCaptcha'
@@ -129,7 +128,7 @@ onMounted(async () => {
         <span>记住账号信息</span>
       </label>
 
-      <AuthErrorMessage v-if="errorMessage" :message="errorMessage" />
+      <AuthErrorMessage v-if="errorMessage" :message="errorMessage"/>
 
       <button :disabled="loading" class="auth-submit" type="submit">
         {{ loading ? '登录中...' : '登录' }}

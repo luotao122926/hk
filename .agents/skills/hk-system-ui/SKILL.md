@@ -59,6 +59,10 @@ positioning for toolbar commands, because it can cover filters or detach command
   derive `total`, and expose a page slice from `query.pageNum` and `query.pageSize`.
 - Reset tree-list `pageNum` to `1` for a new query and clamp it after mutations remove the last row on a page.
 - Always provide loading, error, populated, and empty result states.
+- Send every GET `/list` request with `pageNum=1` and `pageSize=10` when pagination is not supplied. Preserve the
+  user's current `pageNum` and `pageSize` after pagination changes. Do not add default business filters, system IDs,
+  sort fields, or other query values; only send non-pagination query fields that the user selected or entered through
+  the permission-filtered `sys_column` query controls, plus required parent-resource context IDs.
 
 ## Apply System Resource Binding Rules
 
@@ -107,6 +111,16 @@ Every newly generated page, route page, or management screen must include a date
   save.
 
 ## Apply List And Pagination Layout
+
+- Make every permission-visible data column sortable through the shared table-sort directive. Render the compact sort
+  button immediately to the right of the column label; exclude structural selection columns and the operation column.
+- Resolve `orderByColumn` from the authorized `sys_column.column_code`, never from translated header text. Cycle each
+  sort button through ascending (`asc`), descending (`desc`), and unsorted states, reset the list to page 1 through the
+  page's existing query action, and preserve all entered filters.
+- Send sorting to the existing GET `/list` endpoint as `orderByColumn` and `isAsc` so the backend sorts the complete
+  result before pagination. Keep sort state scoped to its page and list endpoint so secondary lists are not affected.
+- Reuse `v-system-table-sort`; do not add page-local sort icons, client-only row sorting, or fixed header-button widths
+  that change the table's equal-column calculation.
 
 - Apply the shared `v-system-table-layout` directive from `SystemLayout` to every system list table. Do not add
   page-local column-width calculations, resize listeners, fixed pixel column widths, or horizontal-scroll elements.
@@ -167,14 +181,21 @@ Every newly generated page, route page, or management screen must include a date
 - Render selected fields in the left query area without per-field remove icons. Fields may only be added or removed
   through `查询字段设置`; removing one there clears its value, and selecting no field is valid. Keep page commands such
   as `新增` in the right actions slot.
-- On initial page load, select only the first three authorized columns after permission ordering; keep every authorized
-  column available in `查询字段设置`. Do not render the complete authorized field set as active query controls by default.
+- On initial page load, ordinary list pages must select every authorized `API` association field, then add ordinary
+  fields in permission order only until at least three default query controls are present. Keep every authorized column
+  available in `查询字段设置`; do not activate the complete ordinary field set by default. Button management and column
+  management retain the first-three-fields behavior because their association columns remain part of their tables.
 - Derive query controls from `sys_column.data_type`: `STRING` uses a text input, `DATE` uses `SystemDatePicker` in date
   mode, `DATETIME` uses `SystemDatePicker` in date-time mode, `NUMBER` uses a number input, and `ENUM` or `API` uses
   `SystemSelectField`. Load `ENUM` options through the shared `/common/enums/{name}` API using `data_source` as the enum
   identifier. For `API`, store a gateway-relative backend path such as `/system/user/options` in `data_source`; never
   store an origin, frontend path, or absolute URL. Both option APIs must return `LabelValue` items with `label` and
   `value`, and shared core code must cache requests. Never restore page-local option lists or endpoint-specific mappings.
+- Treat `API` columns as query-only association fields in ordinary list pages: keep them authorized and available to
+  dynamic query controls, but hide their table headers and row cells for every user, including unrestricted admins.
+  Button management and column management are the only exceptions because their owning-page and parent-resource
+  relationships are part of the managed entity and must remain visible in those two tables. Do not hide association
+  fields from create, edit, or detail surfaces under this table-only rule.
 - Search resets `pageNum` to `1` and submits the existing GET list endpoint with ordinary URL query parameters. Do
   not add a POST request-body list endpoint, nest generic `conditions`, or accept client SQL/operators.
 - On wide layouts, divide the query area into exactly five equal tracks even when fewer than five fields are selected;

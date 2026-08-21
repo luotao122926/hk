@@ -11,11 +11,7 @@ import com.hk.system.domain.dto.MessageOutboxQueryDTO;
 import com.hk.system.domain.vo.MessageOutboxVO;
 import com.hk.system.service.IMessageService;
 import jakarta.annotation.Resource;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 

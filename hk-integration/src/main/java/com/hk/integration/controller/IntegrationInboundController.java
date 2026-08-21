@@ -6,11 +6,7 @@ import com.hk.integration.core.IntegrationInboundExecutor;
 import com.hk.integration.model.response.IntegrationHandleResult;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.Collections;
 import java.util.Enumeration;
@@ -46,9 +42,9 @@ public class IntegrationInboundController {
      * 接收第三方主动推送数据。
      *
      * @param channelCode 第三方系统编码
-     * @param apiCode 第三方接口编码
-     * @param body 请求报文
-     * @param request HTTP 请求对象
+     * @param apiCode     第三方接口编码
+     * @param body        请求报文
+     * @param request     HTTP 请求对象
      * @return 处理结果
      */
     @PostMapping("/{channelCode}/{apiCode}")

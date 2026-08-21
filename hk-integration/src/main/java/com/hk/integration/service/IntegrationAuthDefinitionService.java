@@ -18,7 +18,7 @@ public interface IntegrationAuthDefinitionService extends IService<IntegrationAu
      * 根据系统编码和鉴权方向查询启用的鉴权配置。
      *
      * @param channelCode 第三方系统编码
-     * @param direction 鉴权方向
+     * @param direction   鉴权方向
      * @return 鉴权配置
      */
     Optional<IntegrationAuthDefinition> findByChannel(

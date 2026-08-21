@@ -50,7 +50,7 @@ public abstract class AbstractIntegrationDataHandler<T extends BaseEntity> {
     /**
      * 删除历史数据并保存本次全部中间表数据。
      *
-     * @param payload 中间表处理载荷
+     * @param payload  中间表处理载荷
      * @param dataList 转换后的中间表数据
      * @return 中间表保存结果
      */

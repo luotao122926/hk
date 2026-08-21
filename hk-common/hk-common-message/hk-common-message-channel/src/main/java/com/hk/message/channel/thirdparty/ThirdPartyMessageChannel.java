@@ -17,7 +17,7 @@ public class ThirdPartyMessageChannel extends AbstractProviderMessageChannel<Thi
     /**
      * 创建第三方一级消息通道。
      *
-     * @param clients 第三方次级客户端列表
+     * @param clients       第三方次级客户端列表
      * @param outboxGateway 发件箱状态回写网关
      */
     public ThirdPartyMessageChannel(List<ThirdPartyMessageClient> clients,

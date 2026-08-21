@@ -9,11 +9,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import static com.hk.message.channel.constant.MessageChannelConstants.ROCKET_MQ_ALL_TAGS;
-import static com.hk.message.channel.constant.MessageChannelConstants.ROCKET_MQ_DEFAULT_CONSUMER_GROUP;
-import static com.hk.message.channel.constant.MessageChannelConstants.ROCKET_MQ_DEFAULT_PRODUCER_GROUP;
-import static com.hk.message.channel.constant.MessageChannelConstants.ROCKET_MQ_DEFAULT_SEND_TIMEOUT_MILLIS;
-import static com.hk.message.channel.constant.MessageChannelConstants.ROCKET_MQ_PROPERTY_PREFIX;
+import static com.hk.message.channel.constant.MessageChannelConstants.*;
 
 /**
  * RocketMQ 消息通道配置。

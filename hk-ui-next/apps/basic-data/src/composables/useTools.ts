@@ -1,13 +1,5 @@
 import {computed, reactive, ref, shallowRef} from 'vue'
-import {
-    createTool,
-    deleteTool,
-    getTool,
-    listTools,
-    updateTool,
-    type ToolQuery,
-    type ToolRow
-} from '@hk/core'
+import {createTool, deleteTool, getTool, listTools, type ToolQuery, type ToolRow, updateTool} from '@hk/core'
 
 function createEmptyTool(): ToolRow {
     return {toolCode: '', toolName: '', arrivalTime: '', status: '0', remark: ''}

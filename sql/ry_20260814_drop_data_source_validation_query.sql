@@ -3,7 +3,8 @@
  */
 set names utf8mb4;
 
-set @validation_query_column_exists := (
+set
+@validation_query_column_exists := (
     select count(1)
     from information_schema.columns
     where table_schema = database()
@@ -11,7 +12,8 @@ set @validation_query_column_exists := (
       and column_name = 'validation_query'
 );
 
-set @drop_validation_query_sql := if(
+set
+@drop_validation_query_sql := if(
     @validation_query_column_exists > 0,
     'alter table sys_data_source_config drop column validation_query',
     'select 1'

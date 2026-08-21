@@ -123,7 +123,9 @@ function handleSubmit() {
 
         <label v-if="!form.userId && canShowField('userType')" class="dialog-field">
           <span>用户类型</span>
-          <SystemSelectField v-model="form.userType" :options="[{value:'00',label:'系统平台'},{value:'01',label:'业务平台'}]" placeholder="请选择" />
+          <SystemSelectField v-model="form.userType"
+                             :options="[{value:'00',label:'系统平台'},{value:'01',label:'业务平台'}]"
+                             placeholder="请选择"/>
         </label>
 
         <label v-if="canShowField('phonenumber')" class="dialog-field">
@@ -138,27 +140,33 @@ function handleSubmit() {
 
         <label v-if="canShowField('deptId', 'deptName', 'dept')" class="dialog-field">
           <span>部门</span>
-          <SystemSelectField v-model="form.deptId" :options="flattenedDeptOptions" option-value="id" option-label="label" placeholder="请选择" />
+          <SystemSelectField v-model="form.deptId" :options="flattenedDeptOptions" option-label="label"
+                             option-value="id" placeholder="请选择"/>
         </label>
 
         <label v-if="canShowField('sex')" class="dialog-field">
           <span>性别</span>
-          <SystemSelectField v-model="form.sex" :options="[{value:'0',label:'男'},{value:'1',label:'女'},{value:'2',label:'未知'}]" placeholder="请选择" />
+          <SystemSelectField v-model="form.sex"
+                             :options="[{value:'0',label:'男'},{value:'1',label:'女'},{value:'2',label:'未知'}]"
+                             placeholder="请选择"/>
         </label>
 
         <label v-if="canShowField('status')" class="dialog-field">
           <span>状态</span>
-          <SystemSelectField v-model="form.status" :options="[{value:'0',label:'启用'},{value:'1',label:'停用'}]" placeholder="请选择" />
+          <SystemSelectField v-model="form.status" :options="[{value:'0',label:'启用'},{value:'1',label:'停用'}]"
+                             placeholder="请选择"/>
         </label>
 
         <label v-if="canShowField('postIds', 'postName', 'posts')" class="dialog-field dialog-field--full">
           <span>岗位</span>
-          <SystemSelectField v-model="form.postIds" multiple :options="postOptions" option-value="postId" option-label="postName" placeholder="请选择" />
+          <SystemSelectField v-model="form.postIds" :options="postOptions" multiple option-label="postName"
+                             option-value="postId" placeholder="请选择"/>
         </label>
 
         <label v-if="canShowField('roleIds', 'roleName', 'roles')" class="dialog-field dialog-field--full">
           <span>角色</span>
-          <SystemSelectField v-model="form.roleIds" multiple :options="roleOptions" option-value="roleId" option-label="roleName" placeholder="请选择" />
+          <SystemSelectField v-model="form.roleIds" :options="roleOptions" multiple option-label="roleName"
+                             option-value="roleId" placeholder="请选择"/>
         </label>
 
         <label v-if="canShowField('remark')" class="dialog-field dialog-field--full">

@@ -32,7 +32,7 @@ public interface IPageService extends IService<Page> {
      * 按系统和菜单查询页面选项。
      *
      * @param systemId 系统标识
-     * @param menuId 菜单标识
+     * @param menuId   菜单标识
      * @return 页面选项列表
      */
     List<Page> selectPageOptions(Long systemId, Long menuId);
@@ -40,7 +40,7 @@ public interface IPageService extends IService<Page> {
     /**
      * 查询页面详情。
      *
-     * @param pageId 页面标识
+     * @param pageId   页面标识
      * @param systemId 系统标识
      * @return 页面信息
      */
@@ -49,7 +49,7 @@ public interface IPageService extends IService<Page> {
     /**
      * 查询页面在指定系统中的菜单关联。
      *
-     * @param pageId 页面标识
+     * @param pageId   页面标识
      * @param systemId 系统标识
      * @return 页面关联信息
      */
@@ -66,9 +66,9 @@ public interface IPageService extends IService<Page> {
     /**
      * 新增页面并维护菜单关联。
      *
-     * @param page 页面信息
+     * @param page     页面信息
      * @param systemId 系统标识
-     * @param menuId 菜单标识
+     * @param menuId   菜单标识
      * @return 影响行数
      */
     int insertPageWithMenu(Page page, Long systemId, Long menuId);
@@ -92,9 +92,9 @@ public interface IPageService extends IService<Page> {
     /**
      * 修改页面并维护菜单关联。
      *
-     * @param page 页面信息
+     * @param page     页面信息
      * @param systemId 系统标识
-     * @param menuId 菜单标识
+     * @param menuId   菜单标识
      * @return 影响行数
      */
     int updatePageWithMenu(Page page, Long systemId, Long menuId);
@@ -118,10 +118,10 @@ public interface IPageService extends IService<Page> {
     /**
      * 将指定页面子树关联到目标系统菜单，不新增页面、按钮和列数据。
      *
-     * @param pageId 来源页面标识
+     * @param pageId         来源页面标识
      * @param sourceSystemId 来源系统标识
      * @param targetSystemId 目标系统标识
-     * @param targetMenuId 目标菜单标识
+     * @param targetMenuId   目标菜单标识
      */
     void copyPageToMenu(Long pageId, Long sourceSystemId, Long targetSystemId, Long targetMenuId);
 

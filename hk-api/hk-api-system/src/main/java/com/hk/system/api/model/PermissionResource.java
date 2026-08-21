@@ -18,7 +18,9 @@ import java.util.List;
 public class PermissionResource implements Serializable {
     private static final long serialVersionUID = 1L;
 
-    /** Systems visible to the authenticated user. */
+    /**
+     * Systems visible to the authenticated user.
+     */
     private List<SystemResource> systems = new ArrayList<>();
 
     /**
@@ -32,21 +34,37 @@ public class PermissionResource implements Serializable {
     public static class SystemResource implements Serializable {
         private static final long serialVersionUID = 1L;
 
-        /** System identifier. */
+        /**
+         * System identifier.
+         */
         private Long systemId;
-        /** System code. */
+        /**
+         * System code.
+         */
         private String code;
-        /** System display name. */
+        /**
+         * System display name.
+         */
         private String name;
-        /** System type. */
+        /**
+         * System type.
+         */
         private String systemType;
-        /** System icon identifier. */
+        /**
+         * System icon identifier.
+         */
         private String icon;
-        /** System entry route. */
+        /**
+         * System entry route.
+         */
         private String path;
-        /** System display order. */
+        /**
+         * System display order.
+         */
         private Integer orderNum;
-        /** Menus available in this system. */
+        /**
+         * Menus available in this system.
+         */
         private List<MenuResource> menus = new ArrayList<>();
     }
 
@@ -61,19 +79,33 @@ public class PermissionResource implements Serializable {
     public static class MenuResource implements Serializable {
         private static final long serialVersionUID = 1L;
 
-        /** Menu identifier. */
+        /**
+         * Menu identifier.
+         */
         private Long menuId;
-        /** Menu display name. */
+        /**
+         * Menu display name.
+         */
         private String name;
-        /** Parent menu identifier. */
+        /**
+         * Parent menu identifier.
+         */
         private Long parentId;
-        /** Menu display order. */
+        /**
+         * Menu display order.
+         */
         private Integer orderNum;
-        /** Menu route path. */
+        /**
+         * Menu route path.
+         */
         private String path;
-        /** Menu icon identifier. */
+        /**
+         * Menu icon identifier.
+         */
         private String icon;
-        /** Pages available below this menu. */
+        /**
+         * Pages available below this menu.
+         */
         private List<PageResource> pages = new ArrayList<>();
     }
 
@@ -88,21 +120,37 @@ public class PermissionResource implements Serializable {
     public static class PageResource implements Serializable {
         private static final long serialVersionUID = 1L;
 
-        /** Page identifier. */
+        /**
+         * Page identifier.
+         */
         private Long pageId;
-        /** Page display name. */
+        /**
+         * Page display name.
+         */
         private String name;
-        /** Parent page identifier. */
+        /**
+         * Parent page identifier.
+         */
         private Long parentId;
-        /** Page display order. */
+        /**
+         * Page display order.
+         */
         private Integer orderNum;
-        /** Page route path. */
+        /**
+         * Page route path.
+         */
         private String path;
-        /** Page component name. */
+        /**
+         * Page component name.
+         */
         private String component;
-        /** Page route name. */
+        /**
+         * Page route name.
+         */
         private String routeName;
-        /** Page icon identifier. */
+        /**
+         * Page icon identifier.
+         */
         private String icon;
 
         /**
@@ -110,9 +158,13 @@ public class PermissionResource implements Serializable {
          */
         private boolean columnPermissionConfigured;
 
-        /** Buttons visible on this page. */
+        /**
+         * Buttons visible on this page.
+         */
         private List<BtnResource> btns = new ArrayList<>();
-        /** Columns visible on this page. */
+        /**
+         * Columns visible on this page.
+         */
         private List<ColumnResource> columns = new ArrayList<>();
     }
 
@@ -127,11 +179,17 @@ public class PermissionResource implements Serializable {
     public static class BtnResource implements Serializable {
         private static final long serialVersionUID = 1L;
 
-        /** Button identifier. */
+        /**
+         * Button identifier.
+         */
         private Long btnId;
-        /** Button display name. */
+        /**
+         * Button display name.
+         */
         private String name;
-        /** Button display order. */
+        /**
+         * Button display order.
+         */
         private Integer orderNum;
     }
 
@@ -167,9 +225,13 @@ public class PermissionResource implements Serializable {
          */
         private String dataType;
         /**
-         * 页面列枚举数据来源。
+         * 页面列枚举缓存键或 API 网关相对路径。
          */
         private String dataSource;
+        /**
+         * 页面列 API 数据来源参数配置。
+         */
+        private String dataSourceParams;
         /**
          * 页面列显示顺序。
          */

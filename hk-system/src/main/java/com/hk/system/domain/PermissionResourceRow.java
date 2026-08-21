@@ -12,47 +12,89 @@ import lombok.Setter;
 @Getter
 @Setter
 public class PermissionResourceRow {
-    /** System identifier. */
+    /**
+     * System identifier.
+     */
     private Long systemId;
-    /** System code. */
+    /**
+     * System code.
+     */
     private String systemCode;
-    /** System display name. */
+    /**
+     * System display name.
+     */
     private String systemName;
-    /** System type. */
+    /**
+     * System type.
+     */
     private String systemType;
-    /** System icon identifier. */
+    /**
+     * System icon identifier.
+     */
     private String systemIcon;
-    /** System entry route. */
+    /**
+     * System entry route.
+     */
     private String systemPath;
-    /** System display order. */
+    /**
+     * System display order.
+     */
     private Integer systemOrderNum;
-    /** Menu identifier. */
+    /**
+     * Menu identifier.
+     */
     private Long menuId;
-    /** Menu display name. */
+    /**
+     * Menu display name.
+     */
     private String menuName;
-    /** Parent menu identifier. */
+    /**
+     * Parent menu identifier.
+     */
     private Long menuParentId;
-    /** Menu display order. */
+    /**
+     * Menu display order.
+     */
     private Integer menuOrderNum;
-    /** Menu route path. */
+    /**
+     * Menu route path.
+     */
     private String menuPath;
-    /** Menu icon identifier. */
+    /**
+     * Menu icon identifier.
+     */
     private String menuIcon;
-    /** Page identifier. */
+    /**
+     * Page identifier.
+     */
     private Long pageId;
-    /** Page display name. */
+    /**
+     * Page display name.
+     */
     private String pageName;
-    /** Parent page identifier. */
+    /**
+     * Parent page identifier.
+     */
     private Long pageParentId;
-    /** Page display order. */
+    /**
+     * Page display order.
+     */
     private Integer pageOrderNum;
-    /** Page route path. */
+    /**
+     * Page route path.
+     */
     private String pagePath;
-    /** Page component name. */
+    /**
+     * Page component name.
+     */
     private String pageComponent;
-    /** Page route name. */
+    /**
+     * Page route name.
+     */
     private String pageRouteName;
-    /** Page icon identifier. */
+    /**
+     * Page icon identifier.
+     */
     private String pageIcon;
 
     /**
@@ -60,30 +102,48 @@ public class PermissionResourceRow {
      */
     private Boolean columnPermissionConfigured;
 
-    /** Button identifier. */
+    /**
+     * Button identifier.
+     */
     private Long btnId;
-    /** Button display name. */
+    /**
+     * Button display name.
+     */
     private String btnName;
-    /** Button display order. */
+    /**
+     * Button display order.
+     */
     private Integer btnOrderNum;
-    /** Column identifier. */
+    /**
+     * Column identifier.
+     */
     private Long columnId;
     /**
      * 父列节点标识，顶层节点为0。
      */
     private Long columnParentId;
-    /** Column business code. */
+    /**
+     * Column business code.
+     */
     private String columnCode;
-    /** Column display name. */
+    /**
+     * Column display name.
+     */
     private String columnName;
     /**
      * 页面列数据类型。
      */
     private String columnDataType;
     /**
-     * 页面列枚举数据来源。
+     * 页面列枚举缓存键或 API 网关相对路径。
      */
     private String columnDataSource;
-    /** Column display order. */
+    /**
+     * 页面列 API 数据来源参数配置。
+     */
+    private String columnDataSourceParams;
+    /**
+     * Column display order.
+     */
     private Integer columnOrderNum;
 }

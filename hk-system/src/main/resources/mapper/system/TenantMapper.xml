@@ -16,25 +16,45 @@
     </resultMap>
 
     <sql id="selectTenantVo">
-        select tenant_id, tenant_code, tenant_name, data_source_key, order_num, status,
-               create_by, create_time, update_by, update_time, remark
+        select tenant_id,
+               tenant_code,
+               tenant_name,
+               data_source_key,
+               order_num,
+               status,
+               create_by,
+               create_time,
+               update_by,
+               update_time,
+               remark
         from sys_tenant
     </sql>
 
     <select id="selectTenantList" resultMap="SysTenantResult">
         <include refid="selectTenantVo"/>
         <where>
+            <if test="tenantId != null">
+                and tenant_id = #{tenantId}
+            </if>
             <if test="tenantCode != null and tenantCode != ''">
                 and tenant_code like concat('%', #{tenantCode}, '%')
             </if>
             <if test="tenantName != null and tenantName != ''">
                 and tenant_name like concat('%', #{tenantName}, '%')
             </if>
+            <if test="dataSourceKey != null and dataSourceKey != ''">
+                and data_source_key = #{dataSourceKey}
+            </if>
+            <if test="orderNum != null">
+                and order_num = #{orderNum}
+            </if>
             <if test="status != null and status != ''">
                 and status = #{status}
             </if>
+            <if test="remark != null and remark != ''">
+                and remark like concat('%', #{remark}, '%')
+            </if>
         </where>
-        order by order_num, tenant_id
     </select>
 
     <select id="selectByTenantCode" resultMap="SysTenantResult">
@@ -48,12 +68,21 @@
     </select>
 
     <select id="selectEnabledByUserId" resultMap="SysTenantResult">
-        select distinct t.tenant_id, t.tenant_code, t.tenant_name, t.data_source_key, t.order_num,
-               t.status, t.create_by, t.create_time, t.update_by, t.update_time, t.remark
+        select distinct t.tenant_id,
+                        t.tenant_code,
+                        t.tenant_name,
+                        t.data_source_key,
+                        t.order_num,
+                        t.status,
+                        t.create_by,
+                        t.create_time,
+                        t.update_by,
+                        t.update_time,
+                        t.remark
         from sys_user_role ur
-        join sys_role r on r.role_id = ur.role_id and r.status = '0' and r.del_flag = '0'
-        join sys_role_tenant rt on rt.role_id = r.role_id
-        join sys_tenant t on t.tenant_id = rt.tenant_id and t.status = '0'
+                 join sys_role r on r.role_id = ur.role_id and r.status = '0' and r.del_flag = '0'
+                 join sys_role_tenant rt on rt.role_id = r.role_id
+                 join sys_tenant t on t.tenant_id = rt.tenant_id and t.status = '0'
         where ur.user_id = #{userId}
         order by t.order_num, t.tenant_id
     </select>
@@ -67,9 +96,10 @@
     <select id="countUserTenantAccess" resultType="java.lang.Integer">
         select count(1)
         from sys_user_role ur
-        join sys_role r on r.role_id = ur.role_id and r.status = '0' and r.del_flag = '0'
-        join sys_role_tenant rt on rt.role_id = r.role_id
-        where ur.user_id = #{userId} and rt.tenant_id = #{tenantId}
+                 join sys_role r on r.role_id = ur.role_id and r.status = '0' and r.del_flag = '0'
+                 join sys_role_tenant rt on rt.role_id = r.role_id
+        where ur.user_id = #{userId}
+          and rt.tenant_id = #{tenantId}
     </select>
 
     <delete id="deleteRoleTenantByTenantIds">

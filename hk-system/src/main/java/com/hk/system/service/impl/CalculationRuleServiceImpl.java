@@ -29,14 +29,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -146,7 +139,7 @@ public class CalculationRuleServiceImpl extends ServiceImpl<CalculationRuleMappe
     /**
      * 新增计算规则及其输入参数。
      *
-     * @param request 计算规则请求
+     * @param request  计算规则请求
      * @param username 操作人
      * @return 是否新增成功
      */
@@ -168,7 +161,7 @@ public class CalculationRuleServiceImpl extends ServiceImpl<CalculationRuleMappe
     /**
      * 修改计算规则并全量替换输入参数。
      *
-     * @param request 计算规则请求
+     * @param request  计算规则请求
      * @param username 操作人
      * @return 是否修改成功
      */
@@ -216,7 +209,7 @@ public class CalculationRuleServiceImpl extends ServiceImpl<CalculationRuleMappe
      * 根据启用的规则编码从 Redis 执行计算。
      *
      * @param ruleCode 规则编码
-     * @param input 输入数据
+     * @param input    输入数据
      * @return 计算结果
      */
     @Override
@@ -278,7 +271,7 @@ public class CalculationRuleServiceImpl extends ServiceImpl<CalculationRuleMappe
     /**
      * 组装单个计算规则响应对象。
      *
-     * @param rule 计算规则实体
+     * @param rule   计算规则实体
      * @param inputs 输入参数实体集合
      * @return 计算规则响应对象
      */
@@ -307,9 +300,9 @@ public class CalculationRuleServiceImpl extends ServiceImpl<CalculationRuleMappe
     /**
      * 构建待批量保存的输入参数实体。
      *
-     * @param ruleId 规则标识
+     * @param ruleId      规则标识
      * @param definitions 输入参数请求集合
-     * @param username 操作人
+     * @param username    操作人
      * @return 输入参数实体集合
      */
     private List<CalculationRuleInput> buildInputs(Long ruleId, List<CalculationRuleInputDTO> definitions,
@@ -332,7 +325,7 @@ public class CalculationRuleServiceImpl extends ServiceImpl<CalculationRuleMappe
     /**
      * 根据规则状态写入或删除缓存。
      *
-     * @param rule 计算规则
+     * @param rule   计算规则
      * @param inputs 输入参数集合
      */
     private void synchronizeRuleCache(CalculationRule rule, List<CalculationRuleInput> inputs) {
@@ -364,7 +357,7 @@ public class CalculationRuleServiceImpl extends ServiceImpl<CalculationRuleMappe
     /**
      * 将数据库实体转换为公共缓存定义。
      *
-     * @param rule 数据库计算规则
+     * @param rule   数据库计算规则
      * @param inputs 输入参数实体集合
      * @return 公共缓存定义
      */
@@ -415,11 +408,11 @@ public class CalculationRuleServiceImpl extends ServiceImpl<CalculationRuleMappe
     /**
      * 创建公共输入参数定义。
      *
-     * @param name 变量名
-     * @param label 显示名称
-     * @param type 数据类型
+     * @param name         变量名
+     * @param label        显示名称
+     * @param type         数据类型
      * @param decimalScale 数字输入值小数位数
-     * @param required 是否必填
+     * @param required     是否必填
      * @param defaultValue 默认值
      * @return 公共输入参数定义
      */

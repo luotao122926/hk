@@ -16,6 +16,9 @@
             resultMap="SysLogininforResult">
         select info_id, user_name, ipaddr, status, msg, access_time from sys_logininfor
         <where>
+            <if test="infoId != null">
+                AND info_id = #{infoId}
+            </if>
             <if test="ipaddr != null and ipaddr != ''">
                 AND ipaddr like concat('%', #{ipaddr}, '%')
             </if>
@@ -25,16 +28,21 @@
             <if test="userName != null and userName != ''">
                 AND user_name like concat('%', #{userName}, '%')
             </if>
+            <if test="msg != null and msg != ''">
+                AND msg like concat('%', #{msg}, '%')
+            </if>
+            <if test="accessTime != null">
+                AND access_time = #{accessTime}
+            </if>
             <if test="params.beginTime != null and params.beginTime != ''">
-                <!-- 寮€濮嬫椂闂存绱?-->
+                <!-- 瀵偓婵妞傞梻瀛橆梾缁?-->
                 AND access_time &gt;= #{params.beginTime}
             </if>
             <if test="params.endTime != null and params.endTime != ''">
-                <!-- 缁撴潫鏃堕棿妫€绱?-->
+                <!-- 缂佹挻娼弮鍫曟？濡偓缁?-->
                 AND access_time &lt;= #{params.endTime}
             </if>
         </where>
-        order by info_id desc
     </select>
 
     <update id="cleanLogininfor">

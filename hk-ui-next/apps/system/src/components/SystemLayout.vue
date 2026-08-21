@@ -1,7 +1,6 @@
 <script lang="ts" setup>
 import {computed, provide, reactive, shallowRef, watch} from 'vue'
 import {RouterView, useRoute} from 'vue-router'
-import {runtimeEnv} from '@hk/config/runtime'
 import {usePagePermissions} from '@hk/core'
 import {logout} from '@hk/core/auth'
 import PermissionSidebar from './PermissionSidebar.vue'
@@ -9,9 +8,11 @@ import SystemHistoryTabs from './SystemHistoryTabs.vue'
 import {clearSystemHistoryTabs, getSystemHistoryTabId} from '../composables/useSystemHistoryTabs'
 import {vSystemTableTruncate} from '../directives/systemTableTruncate'
 import {vSystemTableLayout} from '../directives/systemTableLayout'
+import {vSystemTableSort} from '../directives/systemTableSort'
 import {vSystemColumnAccess} from '../directives/systemColumnAccess'
 import {SYSTEM_BUTTON_ACCESS_KEY, vSystemButtonAccess} from '../directives/systemButtonAccess'
 import {SYSTEM_PAGE_ACCESS_KEY} from '../composables/systemPageAccess'
+import {resolveAssociationColumnCodes} from '../composables/systemAssociationColumns'
 
 const SIDEBAR_COLLAPSED_KEY = 'hk-system-sidebar-collapsed'
 const route = useRoute()
@@ -23,10 +24,17 @@ const routeViewKey = computed(() => {
   const tabId = getSystemHistoryTabId(route)
   return `${route.path}:${routeViewVersions[tabId] || 0}`
 })
+const showAssociationColumnsInTable = computed(() => ['buttons', 'columns'].includes(String(route.name || '')))
+const associationColumnCodes = computed(() => resolveAssociationColumnCodes(
+    pagePermissions.columns.value,
+    route.name
+))
 const columnAccess = computed(() => ({
   columns: pagePermissions.columns.value,
   loaded: pagePermissions.loaded.value,
-  unrestricted: pagePermissions.columnUnrestricted.value
+  unrestricted: pagePermissions.columnUnrestricted.value,
+  showAssociationColumnsInTable: showAssociationColumnsInTable.value,
+  associationColumnCodes: associationColumnCodes.value
 }))
 const buttonAccess = computed(() => ({
   buttonIds: pagePermissions.buttonIds.value,
@@ -39,7 +47,9 @@ provide(SYSTEM_PAGE_ACCESS_KEY, computed(() => ({
   columns: pagePermissions.columns.value,
   columnCodes: pagePermissions.columnCodes.value,
   loaded: pagePermissions.loaded.value,
-  unrestricted: pagePermissions.columnUnrestricted.value
+  unrestricted: pagePermissions.columnUnrestricted.value,
+  showAssociationColumnsInTable: showAssociationColumnsInTable.value,
+  associationColumnCodes: associationColumnCodes.value
 })))
 
 watch(
@@ -60,6 +70,22 @@ function invalidateRouteViews(tabIds: string[]) {
   tabIds.forEach((tabId) => {
     routeViewVersions[tabId] = (routeViewVersions[tabId] || 0) + 1
   })
+}
+
+function handleTableSortChange(event: Event) {
+  const table = event.target instanceof HTMLTableElement ? event.target : null
+  const pageRoot = table?.closest<HTMLElement>('.hk-shell') || document.querySelector<HTMLElement>('.system-content')
+  const searchButtons = Array.from(pageRoot?.querySelectorAll<HTMLButtonElement>('[data-button-name="查询"]') || [])
+      .filter(button => !button.disabled && button.offsetParent !== null && button.getAttribute('aria-hidden') !== 'true')
+  const precedingButtons = table
+      ? searchButtons.filter(button => Boolean(button.compareDocumentPosition(table) & Node.DOCUMENT_POSITION_FOLLOWING))
+      : searchButtons
+  const searchButton = precedingButtons.at(-1) || searchButtons[0]
+  if (searchButton) {
+    searchButton.click()
+    return
+  }
+  invalidateRouteViews([getSystemHistoryTabId(route)])
 }
 
 function getAuthLoginUrl() {
@@ -95,8 +121,9 @@ async function handleLogout() {
 
       <SystemHistoryTabs @invalidate="invalidateRouteViews"/>
 
-      <main v-system-column-access="columnAccess" v-system-button-access="buttonAccess" v-system-table-layout
-            v-system-table-truncate class="system-content">
+      <main v-system-button-access="buttonAccess" v-system-column-access="columnAccess" v-system-table-layout
+            v-system-table-sort v-system-table-truncate class="system-content"
+            @system-table-sort-change="handleTableSortChange">
         <RouterView v-slot="{ Component }">
           <Transition mode="out-in" name="system-page">
             <KeepAlive :max="50">

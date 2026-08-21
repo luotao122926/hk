@@ -1,10 +1,10 @@
 package com.hk.basicdata.service.impl;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.hk.common.core.utils.StringUtils;
 import com.hk.basicdata.domain.Equipment;
 import com.hk.basicdata.mapper.EquipmentMapper;
 import com.hk.basicdata.service.IEquipmentService;
+import com.hk.common.core.utils.StringUtils;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 

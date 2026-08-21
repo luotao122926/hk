@@ -14,15 +14,13 @@ import com.hk.common.log.enums.BusinessType;
 import com.hk.common.security.annotation.ApiWhitelist;
 import com.hk.common.security.service.TokenService;
 import com.hk.common.security.utils.SecurityUtils;
-import com.hk.system.api.convert.RoleConvert;
 import com.hk.system.api.convert.DeptConvert;
-import com.hk.system.api.convert.SystemConvert;
+import com.hk.system.api.convert.RoleConvert;
 import com.hk.system.api.convert.UserConvert;
-import com.hk.system.api.domain.Dept;
 import com.hk.system.api.domain.Role;
 import com.hk.system.api.domain.User;
-import com.hk.system.api.domain.dto.RoleDTO;
 import com.hk.system.api.domain.dto.DeptDTO;
+import com.hk.system.api.domain.dto.RoleDTO;
 import com.hk.system.api.domain.dto.UserDTO;
 import com.hk.system.api.domain.vo.UserVO;
 import com.hk.system.api.model.LoginUser;
@@ -117,7 +115,7 @@ public class UserController extends BaseController {
     /**
      * 分页查询用户下拉选项。
      *
-     * @param query 用户查询条件
+     * @param query   用户查询条件
      * @param pageNum 页码
      * @return 用户下拉分页数据
      */

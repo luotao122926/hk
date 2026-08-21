@@ -72,7 +72,8 @@ function handleSubmit() {
       <div class="dialog-grid">
         <label class="dialog-field">
           <span>上级部门</span>
-          <SystemSelectField v-model="localModel.parentId" :options="parentOptions" option-value="value" option-label="label" placeholder="请选择" />
+          <SystemSelectField v-model="localModel.parentId" :options="parentOptions" option-label="label"
+                             option-value="value" placeholder="请选择"/>
         </label>
 
         <label class="dialog-field">
@@ -102,7 +103,8 @@ function handleSubmit() {
 
         <label class="dialog-field">
           <span>状态</span>
-          <SystemSelectField v-model="localModel.status" :options="[{value:'0',label:'启用'},{value:'1',label:'停用'}]" placeholder="请选择" />
+          <SystemSelectField v-model="localModel.status" :options="[{value:'0',label:'启用'},{value:'1',label:'停用'}]"
+                             placeholder="请选择"/>
         </label>
       </div>
 

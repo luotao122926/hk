@@ -48,6 +48,9 @@
     <select id="selectConfigList" parameterType="com.hk.system.domain.Config" resultMap="SysConfigResult">
         <include refid="selectConfigVo"/>
         <where>
+            <if test="configId != null">
+                and config_id = #{configId}
+            </if>
             <if test="configName != null and configName != ''">
                 and config_name like concat('%', #{configName}, '%')
             </if>
@@ -56,6 +59,9 @@
             </if>
             <if test="configKey != null and configKey != ''">
                 and config_key like concat('%', #{configKey}, '%')
+            </if>
+            <if test="configValue != null and configValue != ''">
+                and config_value like concat('%', #{configValue}, '%')
             </if>
             <if test="params.beginTime != null and params.beginTime != ''">
                 and date_format(create_time, '%Y%m%d') &gt;= date_format(#{params.beginTime}, '%Y%m%d')

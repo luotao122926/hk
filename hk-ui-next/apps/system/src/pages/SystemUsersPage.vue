@@ -13,18 +13,15 @@ import SystemDynamicQueryBar from '../components/SystemDynamicQueryBar.vue'
 import SystemPagination from '../components/SystemPagination.vue'
 import {useSystemUsers} from '../composables/useSystemUsers'
 import {SYSTEM_PAGE_ACCESS_KEY} from '../composables/systemPageAccess'
-import {
-  SYSTEM_BUTTON_ACCESS_KEY,
-  isSystemButtonDeclarationAllowed
-} from '../directives/systemButtonAccess'
+import {isSystemButtonDeclarationAllowed, SYSTEM_BUTTON_ACCESS_KEY} from '../directives/systemButtonAccess'
 
 const service = getService('system')
 const pageAccess = inject(SYSTEM_PAGE_ACCESS_KEY)
 const buttonAccess = inject(SYSTEM_BUTTON_ACCESS_KEY)
 
 type UserColumnKey = 'userId' | 'deptId' | 'userName' | 'userType' | 'nickName' | 'deptName' | 'email'
-  | 'phonenumber' | 'sex' | 'status' | 'loginIp' | 'loginDate' | 'pwdUpdateDate'
-  | 'createBy' | 'createTime' | 'updateBy' | 'updateTime' | 'remark'
+    | 'phonenumber' | 'sex' | 'status' | 'loginIp' | 'loginDate' | 'pwdUpdateDate'
+    | 'createBy' | 'createTime' | 'updateBy' | 'updateTime' | 'remark'
 
 interface UserTableColumn {
   key: UserColumnKey
@@ -188,7 +185,8 @@ onMounted(fetchUsers)
             <button class="users-btn users-btn--create" data-button-name="新增" @click="openCreateForm">新增</button>
           </template>
           <template #moreActions>
-            <RouterLink class="users-btn users-btn--plain" data-button-name="个人中心" to="/profile/info">个人中心</RouterLink>
+            <RouterLink class="users-btn users-btn--plain" data-button-name="个人中心" to="/profile/info">个人中心
+            </RouterLink>
           </template>
         </SystemDynamicQueryBar>
       </section>
@@ -207,7 +205,9 @@ onMounted(fetchUsers)
           <table class="users-table">
             <thead>
             <tr>
-              <th v-for="column in visibleUserColumns" :key="column.key">{{ column.label }}</th>
+              <th v-for="column in visibleUserColumns" :key="column.key" :data-column-code="column.key">
+                {{ column.label }}
+              </th>
               <th class="system-table-operation-column">操作</th>
             </tr>
             </thead>
@@ -231,10 +231,15 @@ onMounted(fetchUsers)
                     {{ row.status === '0' ? '停用' : '启用' }}
                   </button>
                   <button class="users-link" data-button-name="编辑" @click="openEditForm(row.userId)">编辑</button>
-                  <button class="users-link users-link--danger" data-button-name="删除" @click="handleDelete(row.userId)">删除</button>
+                  <button class="users-link users-link--danger" data-button-name="删除"
+                          @click="handleDelete(row.userId)">删除
+                  </button>
                   <SystemMoreActions>
-                    <button class="users-link" data-button-name="重置密码" @click="openPasswordDialog(row)">重置密码</button>
-                    <button class="users-link" data-button-name="分配角色" @click="openRoleDialog(row.userId)">分配角色</button>
+                    <button class="users-link" data-button-name="重置密码" @click="openPasswordDialog(row)">重置密码
+                    </button>
+                    <button class="users-link" data-button-name="分配角色" @click="openRoleDialog(row.userId)">
+                      分配角色
+                    </button>
                   </SystemMoreActions>
                 </div>
               </td>

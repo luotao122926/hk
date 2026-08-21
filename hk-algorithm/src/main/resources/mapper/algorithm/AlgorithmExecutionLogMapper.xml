@@ -8,19 +8,20 @@
         from algorithm_execution_log current
         where current.execution_status = 'QUEUED'
         order by current.execution_id
-        limit 1
-        for update skip locked
+            limit 1
+            for
+        update skip locked
     </select>
 
     <update id="claim">
         update algorithm_execution_log
-        set execution_status = 'RUNNING',
-            worker_id = #{workerId},
+        set execution_status  = 'RUNNING',
+            worker_id         = #{workerId},
             lease_expire_time = #{leaseExpireTime},
-            heartbeat_time = now(),
-            start_time = now(),
-            version = version + 1,
-            update_time = now()
+            heartbeat_time    = now(),
+            start_time        = now(),
+            version           = version + 1,
+            update_time       = now()
         where execution_id = #{executionId}
           and execution_status = 'QUEUED'
     </update>
@@ -39,14 +40,14 @@
         where execution_status in ('RUNNING', 'TERMINATING')
           and lease_expire_time &lt; now()
         order by lease_expire_time
-        limit #{limit}
+            limit #{limit}
     </select>
 
     <update id="beginFinalizing">
         update algorithm_execution_log
         set execution_status = 'FINALIZING',
-            update_time = now(),
-            version = version + 1
+            update_time      = now(),
+            version          = version + 1
         where execution_id = #{executionId}
           and execution_status in ('RUNNING', 'TERMINATING')
     </update>
@@ -54,8 +55,8 @@
     <update id="beginFinalizingExpired">
         update algorithm_execution_log
         set execution_status = 'FINALIZING',
-            update_time = now(),
-            version = version + 1
+            update_time      = now(),
+            version          = version + 1
         where execution_id = #{executionId}
           and execution_status in ('RUNNING', 'TERMINATING')
           and lease_expire_time &lt; now()
@@ -63,20 +64,20 @@
 
     <update id="requestTermination">
         update algorithm_execution_log
-        set complete_time = case
-                when execution_status in ('CREATED', 'ASSEMBLING', 'QUEUED') then now()
-                else complete_time
+        set complete_time    = case
+                                   when execution_status in ('CREATED', 'ASSEMBLING', 'QUEUED') then now()
+                                   else complete_time
             end,
             execution_status = case
-                when execution_status in ('CREATED', 'ASSEMBLING', 'QUEUED') then 'CANCELLED'
-                else 'TERMINATING'
-            end,
-            error_message = '用户请求终止算法运算',
-            version = version + 1,
-            update_time = now()
+                                   when execution_status in ('CREATED', 'ASSEMBLING', 'QUEUED') then 'CANCELLED'
+                                   else 'TERMINATING'
+                end,
+            error_message    = '用户请求终止算法运算',
+            version          = version + 1,
+            update_time      = now()
         where execution_id = #{executionId}
           and execution_status in (
-              'CREATED', 'ASSEMBLING', 'QUEUED', 'RUNNING'
-          )
+                                   'CREATED', 'ASSEMBLING', 'QUEUED', 'RUNNING'
+            )
     </update>
 </mapper>

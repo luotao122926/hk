@@ -36,7 +36,7 @@ public interface IMenuService extends IService<Menu> {
     /**
      * 根据用户和系统查询组合路由树。
      *
-     * @param userId 用户ID
+     * @param userId   用户ID
      * @param systemId 系统标识
      * @return 路由节点列表
      */
@@ -115,7 +115,7 @@ public interface IMenuService extends IService<Menu> {
     /**
      * 新增保存菜单信息
      *
-     * @param menu 菜单信息
+     * @param menu     菜单信息
      * @param createBy 创建者账号
      * @return 结果
      */
@@ -124,7 +124,7 @@ public interface IMenuService extends IService<Menu> {
     /**
      * 修改保存菜单信息
      *
-     * @param menu 菜单信息
+     * @param menu     菜单信息
      * @param updateBy 更新者账号
      * @return 结果
      */
@@ -133,7 +133,7 @@ public interface IMenuService extends IService<Menu> {
     /**
      * 将指定菜单子树关联到目标系统，不新增菜单及其下级资源数据。
      *
-     * @param menuId 来源菜单标识
+     * @param menuId         来源菜单标识
      * @param sourceSystemId 来源系统标识
      * @param targetSystemId 目标系统标识
      */

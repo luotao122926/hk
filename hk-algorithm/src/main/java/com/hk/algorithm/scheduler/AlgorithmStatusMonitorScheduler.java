@@ -62,13 +62,13 @@ public class AlgorithmStatusMonitorScheduler {
     /**
      * 创建算法状态文件监控任务。
      *
-     * @param objectMapper JSON 反序列化器
-     * @param properties 算法执行配置
-     * @param executionService 算法执行标准服务
+     * @param objectMapper         JSON 反序列化器
+     * @param properties           算法执行配置
+     * @param executionService     算法执行标准服务
      * @param executionCoordinator 算法执行统一协调器
-     * @param processRegistry 当前节点算法进程注册表
-     * @param workerIdentity 当前执行节点标识提供器
-     * @param componentRegistry 算法业务组件注册中心
+     * @param processRegistry      当前节点算法进程注册表
+     * @param workerIdentity       当前执行节点标识提供器
+     * @param componentRegistry    算法业务组件注册中心
      */
     public AlgorithmStatusMonitorScheduler(ObjectMapper objectMapper,
                                            AlgorithmExecutionProperties properties,
@@ -158,7 +158,7 @@ public class AlgorithmStatusMonitorScheduler {
     /**
      * 校验状态文件是否属于当前执行任务。
      *
-     * @param execution 算法执行日志
+     * @param execution  算法执行日志
      * @param statusFile 算法状态文件内容
      */
     private void validateStatus(AlgorithmExecutionLog execution, AlgorithmStatusFile statusFile) {
@@ -190,7 +190,7 @@ public class AlgorithmStatusMonitorScheduler {
      * @return 统一算法结果编码
      */
     private AlgorithmResultCode resolveResultCode(AlgorithmExecutionProperties.Definition definition,
-                                                   String statusCode) {
+                                                  String statusCode) {
         if (definition.getSuccessStatusCodes().contains(statusCode)) {
             return AlgorithmResultCode.SUCCESS;
         }

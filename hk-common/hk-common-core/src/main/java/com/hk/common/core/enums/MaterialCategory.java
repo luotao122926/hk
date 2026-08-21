@@ -41,8 +41,8 @@ public enum MaterialCategory implements BaseCodeEnum {
     /**
      * 构造物料类别。
      *
-     * @param code 类别编码
-     * @param value 类别名称
+     * @param code      类别编码
+     * @param value     类别名称
      * @param valueType 类别值类型
      */
     MaterialCategory(String code, String value, String valueType) {

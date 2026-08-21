@@ -218,6 +218,38 @@
     font-weight: 700;
 }
 
+.system-content .system-table-sort-button {
+    width: 24px;
+    height: 24px;
+    margin-left: 6px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: #94a3b8;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 800;
+    line-height: 1;
+    vertical-align: middle;
+    cursor: pointer;
+}
+
+.system-content .system-table-sort-button:hover,
+.system-content .system-table-sort-button:focus-visible {
+    background: #e6f7fc;
+    color: #0788b5;
+    outline: none;
+}
+
+.system-content .system-table-sort-button.is-active {
+    background: #dff5fb;
+    color: #067ca6;
+}
+
 .system-content th,
 .system-content td {
     min-width: 0;
@@ -360,135 +392,136 @@
 
 /* ===== 浅色科技感弹框表单 ===== */
 .system-dialog-mask .system-dialog-section {
-  margin-bottom: 22px;
+    margin-bottom: 22px;
 }
 
 .system-dialog-mask .system-dialog-section:last-child {
-  margin-bottom: 0;
+    margin-bottom: 0;
 }
 
 .system-dialog-mask .system-dialog-section-label {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  margin: 0 0 13px;
-  color: #38566d;
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: .04em;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin: 0 0 13px;
+    color: #38566d;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: .04em;
 }
 
 .system-dialog-mask .system-dialog-section-label::before {
-  content: "";
-  width: 4px;
-  height: 16px;
-  border-radius: 2px;
-  background: linear-gradient(180deg, #0099cc, #6ab8ff);
+    content: "";
+    width: 4px;
+    height: 16px;
+    border-radius: 2px;
+    background: linear-gradient(180deg, #0099cc, #6ab8ff);
 }
 
 .system-dialog-mask .system-dialog-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 15px 18px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px 18px;
 }
 
 .system-dialog-mask .system-dialog-field {
-  display: grid;
-  gap: 7px;
+    display: grid;
+    gap: 7px;
 }
 
 .system-dialog-mask .system-dialog-field--full {
-  grid-column: 1 / -1;
+    grid-column: 1 / -1;
 }
 
 .system-dialog-mask .system-dialog-field > span,
 .system-dialog-mask .system-dialog-field > label {
-  color: #3f5c74;
-  font-size: 13px;
-  font-weight: 700;
+    color: #3f5c74;
+    font-size: 13px;
+    font-weight: 700;
 }
 
 .system-dialog-mask .system-input,
 .system-dialog-mask .system-textarea {
-  width: 100%;
-  border: 1.5px solid #c9dbe9;
-  border-radius: 10px;
-  background: #fbfdff;
-  color: #16324a;
-  min-height: 42px;
-  padding: 9px 13px;
-  outline: none;
-  font-family: inherit;
-  font-size: 14px;
-  font-weight: 500;
-  box-sizing: border-box;
+    width: 100%;
+    border: 1.5px solid #c9dbe9;
+    border-radius: 10px;
+    background: #fbfdff;
+    color: #16324a;
+    min-height: 42px;
+    padding: 9px 13px;
+    outline: none;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    box-sizing: border-box;
 }
 
 .system-dialog-mask .system-textarea {
-  min-height: 76px;
-  resize: vertical;
+    min-height: 76px;
+    resize: vertical;
 }
 
 .system-dialog-mask .system-input:focus,
 .system-dialog-mask .system-textarea:focus {
-  border-color: #0099cc;
-  box-shadow: 0 0 0 3px rgba(0, 153, 204, .11);
+    border-color: #0099cc;
+    box-shadow: 0 0 0 3px rgba(0, 153, 204, .11);
 }
 
 .system-dialog-mask .system-btn {
-  min-height: 40px;
-  border: 1px solid #b9d0e1;
-  border-radius: 10px;
-  padding: 0 19px;
-  background: #ffffff;
-  color: #16324a;
-  cursor: pointer;
-  font-family: inherit;
-  font-size: 14px;
-  font-weight: 600;
-  white-space: nowrap;
+    min-height: 40px;
+    border: 1px solid #b9d0e1;
+    border-radius: 10px;
+    padding: 0 19px;
+    background: #ffffff;
+    color: #16324a;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
 }
 
 .system-dialog-mask .system-btn--primary {
-  border-color: #0099cc;
-  background: #0099cc;
-  color: #ffffff;
+    border-color: #0099cc;
+    background: #0099cc;
+    color: #ffffff;
 }
 
 .system-dialog-mask .system-btn--primary:hover {
-  background: #0ba8dd;
+    background: #0ba8dd;
 }
 
 .system-dialog-mask .system-btn--primary:disabled {
-  opacity: .6;
-  cursor: not-allowed;
+    opacity: .6;
+    cursor: not-allowed;
 }
 
 .system-dialog-mask .system-btn--ghost:hover {
-  border-color: #0099cc;
-  color: #0099cc;
+    border-color: #0099cc;
+    color: #0099cc;
 }
 
 .system-dialog-mask .system-dialog-error {
-  margin: 0 0 12px;
-  padding: 10px 12px;
-  border: 1px solid #ffd4db;
-  border-radius: 9px;
-  background: #fff6f7;
-  color: #c0364e;
-  font-size: 13px;
-  font-weight: 600;
+    margin: 0 0 12px;
+    padding: 10px 12px;
+    border: 1px solid #ffd4db;
+    border-radius: 9px;
+    background: #fff6f7;
+    color: #c0364e;
+    font-size: 13px;
+    font-weight: 600;
 }
 
 @media (max-width: 760px) {
-  .system-dialog-mask .system-dialog-grid {
-    grid-template-columns: 1fr;
-  }
+    .system-dialog-mask .system-dialog-grid {
+        grid-template-columns: 1fr;
+    }
 
-  .system-dialog-mask .system-dialog-field--full {
-    grid-column: auto;
-  }
+    .system-dialog-mask .system-dialog-field--full {
+        grid-column: auto;
+    }
 }
+
 /* ===== 浅色科技感弹框统一视觉（覆盖既有弹框壳） ===== */
 .system-main :is(.dialog-mask, .catalog-mask, .resource-dialog-mask, .module-dialog-mask, .job-log-mask) {
     padding: 24px !important;

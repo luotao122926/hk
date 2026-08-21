@@ -39,6 +39,9 @@
     <select id="selectJobList" parameterType="com.hk.job.domain.SysJob" resultMap="SysJobResult">
         <include refid="selectJobVo"/>
         <where>
+            <if test="jobId != null">
+                AND job_id = #{jobId}
+            </if>
             <if test="jobName != null and jobName != ''">
                 AND job_name like concat('%', #{jobName}, '%')
             </if>
@@ -50,6 +53,30 @@
             </if>
             <if test="invokeTarget != null and invokeTarget != ''">
                 AND invoke_target like concat('%', #{invokeTarget}, '%')
+            </if>
+            <if test="cronExpression != null and cronExpression != ''">
+                AND cron_expression = #{cronExpression}
+            </if>
+            <if test="misfirePolicy != null and misfirePolicy != ''">
+                AND misfire_policy = #{misfirePolicy}
+            </if>
+            <if test="concurrent != null and concurrent != ''">
+                AND concurrent = #{concurrent}
+            </if>
+            <if test="remark != null and remark != ''">
+                AND remark like concat('%', #{remark}, '%')
+            </if>
+            <if test="createBy != null and createBy != ''">
+                AND create_by = #{createBy}
+            </if>
+            <if test="createTime != null">
+                AND create_time = #{createTime}
+            </if>
+            <if test="updateBy != null and updateBy != ''">
+                AND update_by = #{updateBy}
+            </if>
+            <if test="updateTime != null">
+                AND update_time = #{updateTime}
             </if>
         </where>
     </select>

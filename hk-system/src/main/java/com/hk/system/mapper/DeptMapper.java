@@ -1,6 +1,6 @@
 package com.hk.system.mapper;
 
-import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.hk.common.core.mybatis.mapper.BatchMapper;
 import com.hk.system.api.domain.Dept;
 import org.apache.ibatis.annotations.Param;
 
@@ -11,7 +11,7 @@ import java.util.List;
  *
  * @author hk
  */
-public interface DeptMapper extends BaseMapper<Dept> {
+public interface DeptMapper extends BatchMapper<Dept> {
     /**
      * 查询部门管理数据
      *
@@ -35,8 +35,6 @@ public interface DeptMapper extends BaseMapper<Dept> {
      * @param deptId 部门ID
      * @return 部门信息
      */
-    Dept selectDeptById(Long deptId);
-
     /**
      * 根据ID查询所有子部门
      *
@@ -84,16 +82,6 @@ public interface DeptMapper extends BaseMapper<Dept> {
      * @param dept 部门信息
      * @return 结果
      */
-    int insertDept(Dept dept);
-
-    /**
-     * 修改部门信息
-     *
-     * @param dept 部门信息
-     * @return 结果
-     */
-    int updateDept(Dept dept);
-
     /**
      * 修改所在部门正常状态
      *

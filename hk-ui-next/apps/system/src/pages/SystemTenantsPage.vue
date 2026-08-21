@@ -10,7 +10,28 @@ import SystemTenantFormDialog from '../components/SystemTenantFormDialog.vue'
 import {useSystemTenants} from '../composables/useSystemTenants'
 
 const service = getService('system')
-const {loading, saving, optionsLoading, errorMessage, formErrorMessage, rows, dataSourceOptions, total, query, hasRows, formOpen, formTitle, formModel, fetchTenants, openCreateForm, openEditForm, submitForm, removeTenant, closeForm, resetFilters} = useSystemTenants()
+const {
+  loading,
+  saving,
+  optionsLoading,
+  errorMessage,
+  formErrorMessage,
+  rows,
+  dataSourceOptions,
+  total,
+  query,
+  hasRows,
+  formOpen,
+  formTitle,
+  formModel,
+  fetchTenants,
+  openCreateForm,
+  openEditForm,
+  submitForm,
+  removeTenant,
+  closeForm,
+  resetFilters
+} = useSystemTenants()
 
 async function handleSearch() {
   query.pageNum = 1
@@ -37,12 +58,15 @@ onMounted(fetchTenants)
 </script>
 
 <template>
-  <AppShell :accent="service.accent" :env-label="runtimeEnv.appEnv" :title="`${service.title} / 租户管理`" description="维护租户编码、名称、业务数据源键与启停状态。">
+  <AppShell :accent="service.accent" :env-label="runtimeEnv.appEnv" :title="`${service.title} / 租户管理`"
+            description="维护租户编码、名称、业务数据源键与启停状态。">
     <div class="tenant-page">
       <section class="hk-panel">
         <SystemDynamicQueryBar :loading="loading" :query="query" @reset="handleReset" @search="handleSearch">
           <template #actions>
-            <button class="tenant-btn tenant-btn--create" data-button-name="新增" type="button" @click="openCreateForm">新增</button>
+            <button class="tenant-btn tenant-btn--create" data-button-name="新增" type="button" @click="openCreateForm">
+              新增
+            </button>
           </template>
         </SystemDynamicQueryBar>
       </section>
@@ -65,7 +89,7 @@ onMounted(fetchTenants)
               <th>数据源键</th>
               <th>显示顺序</th>
               <th>状态</th>
-              <SystemAuditTableColumns mode="header" />
+              <SystemAuditTableColumns mode="header"/>
               <th class="system-table-operation-column">操作</th>
             </tr>
             </thead>
@@ -81,11 +105,15 @@ onMounted(fetchTenants)
                   {{ row.status === '0' ? '启用' : '停用' }}
                 </span>
               </td>
-              <SystemAuditTableColumns :row="row" mode="cells" />
+              <SystemAuditTableColumns :row="row" mode="cells"/>
               <td>
                 <div class="tenant-row-actions">
-                  <button class="tenant-link" data-button-name="编辑" type="button" @click="openEditForm(row.tenantId || '')">编辑</button>
-                  <button class="tenant-link tenant-link--danger" data-button-name="删除" type="button" @click="handleDelete(row.tenantId || '')">删除</button>
+                  <button class="tenant-link" data-button-name="编辑" type="button"
+                          @click="openEditForm(row.tenantId || '')">编辑
+                  </button>
+                  <button class="tenant-link tenant-link--danger" data-button-name="删除" type="button"
+                          @click="handleDelete(row.tenantId || '')">删除
+                  </button>
                 </div>
               </td>
             </tr>
@@ -93,35 +121,162 @@ onMounted(fetchTenants)
           </table>
         </div>
         <div v-else-if="!loading" class="tenant-empty">暂无租户数据</div>
-        <SystemPagination v-model:page-num="query.pageNum" v-model:page-size="query.pageSize" :total="total" @change="fetchTenants"/>
+        <SystemPagination v-model:page-num="query.pageNum" v-model:page-size="query.pageSize" :total="total"
+                          @change="fetchTenants"/>
       </section>
     </div>
-    <SystemTenantFormDialog :data-source-options="dataSourceOptions" :error-message="formErrorMessage" :loading="saving" :model-value="formModel" :open="formOpen" :options-loading="optionsLoading" :title="formTitle" @close="closeForm" @submit="submitForm"/>
+    <SystemTenantFormDialog :data-source-options="dataSourceOptions" :error-message="formErrorMessage" :loading="saving"
+                            :model-value="formModel" :open="formOpen" :options-loading="optionsLoading"
+                            :title="formTitle" @close="closeForm" @submit="submitForm"/>
   </AppShell>
 </template>
 
 <style scoped>
-.tenant-page { display: grid; gap: 20px; }
-.tenant-toolbar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; }
-.tenant-field { display: grid; gap: 8px; }
-.tenant-field span { color: #334155; font-size: 13px; font-weight: 700; }
-.tenant-field input { width: 100%; border: 1px solid rgba(148, 163, 184, 0.35); border-radius: 14px; padding: 12px 14px; background: #ffffff; font-size: 14px; }
-.tenant-actions { display: flex; align-items: end; gap: 12px; flex-wrap: wrap; }
-.tenant-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; border: none; border-radius: 14px; padding: 0 16px; background: #16a34a; color: #ffffff; cursor: pointer; font-weight: 700; }
-.tenant-btn--create { background: #2563eb; }
-.tenant-btn--plain { background: #e2e8f0; color: #0f172a; }
-.tenant-btn:disabled { cursor: not-allowed; opacity: 0.65; }
-.tenant-summary { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
-.tenant-error { margin: 0 0 16px; border-radius: 14px; padding: 12px 14px; background: #fef2f2; color: #b91c1c; }
-.tenant-table-wrap { overflow: visible; }
-.tenant-table { width: 100%; border-collapse: collapse; }
-.tenant-table th, .tenant-table td { border-bottom: 1px solid rgba(148, 163, 184, 0.2); padding: 14px 12px; font-size: 14px; text-align: left; }
-.tenant-table th { color: #475569; font-weight: 700; }
-.tenant-status { display: inline-flex; align-items: center; border-radius: 999px; padding: 6px 10px; font-size: 12px; font-weight: 700; }
-.tenant-status.is-active { background: #dcfce7; color: #166534; }
-.tenant-status.is-inactive { background: #fee2e2; color: #991b1b; }
-.tenant-row-actions { display: flex; gap: 8px; flex-wrap: nowrap; }
-.tenant-link { border: none; padding: 0; background: transparent; color: #0f766e; cursor: pointer; font-weight: 700; }
-.tenant-link--danger { color: #dc2626; }
-.tenant-empty { padding: 32px 0 12px; color: #64748b; text-align: center; }
+.tenant-page {
+  display: grid;
+  gap: 20px;
+}
+
+.tenant-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.tenant-field {
+  display: grid;
+  gap: 8px;
+}
+
+.tenant-field span {
+  color: #334155;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.tenant-field input {
+  width: 100%;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  border-radius: 14px;
+  padding: 12px 14px;
+  background: #ffffff;
+  font-size: 14px;
+}
+
+.tenant-actions {
+  display: flex;
+  align-items: end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.tenant-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  border: none;
+  border-radius: 14px;
+  padding: 0 16px;
+  background: #16a34a;
+  color: #ffffff;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.tenant-btn--create {
+  background: #2563eb;
+}
+
+.tenant-btn--plain {
+  background: #e2e8f0;
+  color: #0f172a;
+}
+
+.tenant-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+.tenant-summary {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.tenant-error {
+  margin: 0 0 16px;
+  border-radius: 14px;
+  padding: 12px 14px;
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+.tenant-table-wrap {
+  overflow: visible;
+}
+
+.tenant-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.tenant-table th, .tenant-table td {
+  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+  padding: 14px 12px;
+  font-size: 14px;
+  text-align: left;
+}
+
+.tenant-table th {
+  color: #475569;
+  font-weight: 700;
+}
+
+.tenant-status {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.tenant-status.is-active {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.tenant-status.is-inactive {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.tenant-row-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: nowrap;
+}
+
+.tenant-link {
+  border: none;
+  padding: 0;
+  background: transparent;
+  color: #0f766e;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.tenant-link--danger {
+  color: #dc2626;
+}
+
+.tenant-empty {
+  padding: 32px 0 12px;
+  color: #64748b;
+  text-align: center;
+}
 </style>

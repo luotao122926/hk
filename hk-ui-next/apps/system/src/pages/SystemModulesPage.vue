@@ -1,12 +1,10 @@
 <script lang="ts" setup>
-import SystemSelectField from '../components/SystemSelectField.vue'
-
 import {onMounted} from 'vue'
 import {AppShell} from '@hk/ui/shell'
 import {getService, runtimeEnv} from '@hk/config/runtime'
 import {exportCsv, formatDisplayTime, showNotice, type SystemModuleRow} from '@hk/core'
 import SystemModuleFormDialog from '../components/SystemModuleFormDialog.vue'
-import SystemMoreActions from '../components/SystemMoreActions.vue'
+import SystemDynamicQueryBar from '../components/SystemDynamicQueryBar.vue'
 import SystemIcon from '../components/SystemIcon.vue'
 import SystemPagination from '../components/SystemPagination.vue'
 import SystemAuditTableColumns from '../components/SystemAuditTableColumns.vue'
@@ -85,38 +83,20 @@ onMounted(state.fetchSystemModules)
   >
     <div class="module-page">
       <section class="hk-panel">
-        <div class="module-toolbar">
-          <label class="module-field">
-            <span>系统编码</span>
-            <input v-model="state.query.systemCode" placeholder="请输入系统编码" type="text"
-                   @keyup.enter="handleSearch"/>
-          </label>
-          <label class="module-field">
-            <span>系统名称</span>
-            <input v-model="state.query.systemName" placeholder="请输入系统名称" type="text"
-                   @keyup.enter="handleSearch"/>
-          </label>
-          <label class="module-field">
-            <span>状态</span>
-            <SystemSelectField v-model="state.query.status" :options="[{value:'',label:'全部'},{value:'0',label:'正常'},{value:'1',label:'停用'}]" placeholder="请选择" />
-          </label>
-          <label class="module-field">
-            <span>系统类型</span>
-            <SystemSelectField v-model="state.query.systemType" :options="[{value:'',label:'全部'},{value:'0',label:'系统管理'},{value:'1',label:'业务平台'}]" placeholder="请选择" />
-          </label>
-          <div class="module-actions">
-            <button :disabled="state.loading.value" class="module-btn" data-button-name="查询" @click="handleSearch">
-              {{ state.loading.value ? '查询中...' : '查询' }}
+        <SystemDynamicQueryBar :loading="state.loading.value" :query="state.query"
+                               @reset="handleReset" @search="handleSearch">
+          <template #actions>
+            <button class="module-btn module-btn--create" data-button-name="新增" @click="handleOpenCreate">
+              新增
             </button>
-            <button class="module-btn module-btn--create" data-button-name="新增" @click="handleOpenCreate">新增</button>
-            <SystemMoreActions>
-              <button class="module-btn module-btn--plain" data-button-name="重置" @click="handleReset">重置</button>
-              <button :disabled="!state.rows.value.length" class="module-btn module-btn--warning" data-button-name="导出" @click="handleExport">
-                导出
-              </button>
-            </SystemMoreActions>
-          </div>
-        </div>
+          </template>
+          <template #moreActions>
+            <button :disabled="!state.rows.value.length" class="module-btn module-btn--warning"
+                    data-button-name="导出" @click="handleExport">
+              导出
+            </button>
+          </template>
+        </SystemDynamicQueryBar>
       </section>
 
       <section class="hk-panel">
@@ -125,7 +105,6 @@ onMounted(state.fetchSystemModules)
             <p class="hk-eyebrow">系统模块总数</p>
             <h2 class="hk-card-title">{{ state.total.value }}</h2>
           </div>
-          <p class="hk-card-desc">系统模块决定不同业务入口的名称、路由、排序及可使用资源范围。</p>
         </div>
         <p v-if="state.errorMessage.value" class="module-error">{{ state.errorMessage.value }}</p>
 
@@ -133,15 +112,15 @@ onMounted(state.fetchSystemModules)
           <table class="module-table">
             <thead>
             <tr>
-              <th>系统编号</th>
-              <th>系统编码</th>
-              <th>系统名称</th>
-              <th>系统类型</th>
-              <th>图标</th>
-              <th>路由路径</th>
-              <th>显示顺序</th>
-              <th>状态</th>
-              <SystemAuditTableColumns mode="header" />
+              <th data-column-code="systemId">系统编号</th>
+              <th data-column-code="systemCode">系统编码</th>
+              <th data-column-code="systemName">系统名称</th>
+              <th data-column-code="systemType">系统类型</th>
+              <th data-column-code="icon">图标</th>
+              <th data-column-code="path">路由路径</th>
+              <th data-column-code="orderNum">显示顺序</th>
+              <th data-column-code="status">状态</th>
+              <SystemAuditTableColumns mode="header"/>
               <th class="system-table-operation-column">操作</th>
             </tr>
             </thead>
@@ -163,11 +142,14 @@ onMounted(state.fetchSystemModules)
                     {{ row.status === '0' ? '正常' : '停用' }}
                   </span>
               </td>
-              <SystemAuditTableColumns :row="row" mode="cells" />
+              <SystemAuditTableColumns :row="row" mode="cells"/>
               <td>
                 <div class="module-row-actions">
-                  <button class="module-link" data-button-name="编辑" @click="handleOpenEdit(row.systemId || '')">编辑</button>
-                  <button class="module-link module-link--danger" data-button-name="删除" @click="handleDelete(row)">删除</button>
+                  <button class="module-link" data-button-name="编辑" @click="handleOpenEdit(row.systemId || '')">编辑
+                  </button>
+                  <button class="module-link module-link--danger" data-button-name="删除" @click="handleDelete(row)">
+                    删除
+                  </button>
                 </div>
               </td>
             </tr>
@@ -186,6 +168,7 @@ onMounted(state.fetchSystemModules)
 
     <SystemModuleFormDialog
         :checked-keys="state.resourceCheckedKeys.value"
+        :error-message="state.formErrorMessage.value"
         :loading="state.saving.value"
         :menu-options="state.menuOptions.value"
         :model-value="state.formModel.value"
@@ -204,39 +187,6 @@ onMounted(state.fetchSystemModules)
   gap: 20px;
 }
 
-.module-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 12px;
-}
-
-.module-field {
-  display: grid;
-  gap: 8px;
-}
-
-.module-field span {
-  color: #334155;
-  font-size: 13px;
-  font-weight: 700;
-}
-
-.module-field input, .module-field select {
-  width: 100%;
-  border: 1px solid rgba(148, 163, 184, 0.35);
-  border-radius: 8px;
-  padding: 8px 10px;
-  background: #fff;
-}
-
-.module-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-left: auto;
-}
-
 .module-btn {
   display: inline-flex;
   align-items: center;
@@ -250,11 +200,6 @@ onMounted(state.fetchSystemModules)
 
 .module-btn--create {
   background: #2563eb;
-}
-
-.module-btn--plain {
-  background: #e2e8f0;
-  color: #0f172a;
 }
 
 .module-btn--warning {

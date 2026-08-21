@@ -81,10 +81,10 @@ onMounted(fetchProfile)
 
 <template>
   <AppShell
-      data-button-access-managed
       :accent="service.accent"
       :env-label="runtimeEnv.appEnv"
       :title="`${service.title} / 个人中心`"
+      data-button-access-managed
       description="个人中心继续归属到 system 子应用，当前已经覆盖头像上传、基本资料维护和密码修改。"
   >
     <div class="profile-layout">
@@ -152,7 +152,8 @@ onMounted(fetchProfile)
             </label>
             <label class="profile-field">
               <span>性别</span>
-              <SystemSelectField v-model="profileForm.sex" :options="[{value:'0',label:'男'},{value:'1',label:'女'}]" placeholder="请选择" />
+              <SystemSelectField v-model="profileForm.sex" :options="[{value:'0',label:'男'},{value:'1',label:'女'}]"
+                                 placeholder="请选择"/>
             </label>
           </div>
 

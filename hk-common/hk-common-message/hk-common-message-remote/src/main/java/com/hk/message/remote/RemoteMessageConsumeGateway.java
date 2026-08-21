@@ -48,7 +48,7 @@ public class RemoteMessageConsumeGateway implements MessageConsumeGateway {
     /**
      * 判断消息是否已经成功消费。
      *
-     * @param messageId 消息标识
+     * @param messageId    消息标识
      * @param consumerCode 消费者标识
      * @return 是否已消费
      */
@@ -62,9 +62,9 @@ public class RemoteMessageConsumeGateway implements MessageConsumeGateway {
     /**
      * 保存消费结果。
      *
-     * @param envelope 消息信封
+     * @param envelope     消息信封
      * @param consumerCode 消费者标识
-     * @param success 是否成功
+     * @param success      是否成功
      * @param errorMessage 错误信息
      */
     @Override
@@ -95,7 +95,7 @@ public class RemoteMessageConsumeGateway implements MessageConsumeGateway {
     /**
      * 标记物理投递消费失败。
      *
-     * @param deliveryId 物理投递标识
+     * @param deliveryId   物理投递标识
      * @param errorMessage 失败原因
      */
     @Override
@@ -126,8 +126,8 @@ public class RemoteMessageConsumeGateway implements MessageConsumeGateway {
     /**
      * 调用 System 服务更新物理投递消费状态。
      *
-     * @param deliveryId 物理投递标识
-     * @param status 消费状态
+     * @param deliveryId   物理投递标识
+     * @param status       消费状态
      * @param errorMessage 消费失败原因
      */
     private void markStatus(String deliveryId, String status, String errorMessage) {

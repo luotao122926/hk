@@ -41,8 +41,8 @@ public enum UserSex implements BaseCodeEnum {
     /**
      * 构造用户性别。
      *
-     * @param code 性别编码
-     * @param value 性别名称
+     * @param code      性别编码
+     * @param value     性别名称
      * @param valueType 性别值类型
      */
     UserSex(String code, String value, String valueType) {

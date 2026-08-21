@@ -3,13 +3,13 @@ package com.hk.system.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.hk.common.core.utils.StringUtils;
 import com.hk.message.core.enums.MessageConsumeMode;
 import com.hk.message.core.enums.MessageSendStatus;
 import com.hk.message.core.gateway.MessagePublisher;
 import com.hk.message.core.model.MessageEnvelope;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.hk.system.api.domain.MessageConsumeDTO;
 import com.hk.system.api.domain.MessageOutboxDTO;
 import com.hk.system.api.domain.vo.MessageTemplateVO;
@@ -26,11 +26,7 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Locale;
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
 
 import static com.hk.message.core.constant.MessageCoreConstants.CONSUME_STATUS_NOT_TRACKED;
 
@@ -77,16 +73,16 @@ public class MessageServiceImpl extends ServiceImpl<MessageTemplateMapper, Messa
      * 查询启用模板。
      *
      * @param templateCode 模板编码
-     * @param channel 消息通道
+     * @param channel      消息通道
      * @return 模板数据
      */
     @Override
     public MessageTemplateVO findTemplate(String templateCode, String channel) {
         MessageTemplate entity = templateMapper.selectList(new LambdaQueryWrapper<MessageTemplate>()
-                .eq(MessageTemplate::getTemplateCode, templateCode)
-                .eq(MessageTemplate::getChannel, channel)
-                .eq(MessageTemplate::getStatus, "0")
-                .orderByDesc(MessageTemplate::getVersion))
+                        .eq(MessageTemplate::getTemplateCode, templateCode)
+                        .eq(MessageTemplate::getChannel, channel)
+                        .eq(MessageTemplate::getStatus, "0")
+                        .orderByDesc(MessageTemplate::getVersion))
                 .stream()
                 .findFirst()
                 .orElse(null);
@@ -167,7 +163,7 @@ public class MessageServiceImpl extends ServiceImpl<MessageTemplateMapper, Messa
     /**
      * 标记发件箱消息发送失败。
      *
-     * @param deliveryId 物理投递标识
+     * @param deliveryId   物理投递标识
      * @param errorMessage 错误信息
      * @return 处理结果
      */
@@ -206,8 +202,8 @@ public class MessageServiceImpl extends ServiceImpl<MessageTemplateMapper, Messa
     /**
      * 更新物理投递的消费状态。
      *
-     * @param deliveryId 物理投递标识
-     * @param status 消费状态
+     * @param deliveryId   物理投递标识
+     * @param status       消费状态
      * @param errorMessage 消费失败原因
      * @return 处理结果
      */
@@ -280,7 +276,7 @@ public class MessageServiceImpl extends ServiceImpl<MessageTemplateMapper, Messa
     /**
      * 判断消息是否已经消费成功。
      *
-     * @param messageId 消息标识
+     * @param messageId    消息标识
      * @param consumerCode 消费者标识
      * @return 是否已消费
      */

@@ -20,7 +20,7 @@ public class IntegrationStagingDispatcher {
     /**
      * 调度第三方推送数据进入中间表并同步业务表。
      *
-     * @param definition 接口定义
+     * @param definition  接口定义
      * @param requestBody 请求体
      * @param dataHandler 数据落地处理器
      * @return 数据处理结果
@@ -37,8 +37,8 @@ public class IntegrationStagingDispatcher {
     /**
      * 调度主动拉取数据进入中间表并同步业务表。
      *
-     * @param definition 接口定义
-     * @param pageResult 拉取结果
+     * @param definition  接口定义
+     * @param pageResult  拉取结果
      * @param dataHandler 数据落地处理器
      * @return 数据处理结果
      */
@@ -56,7 +56,7 @@ public class IntegrationStagingDispatcher {
     /**
      * 执行数据转换、中间表替换和业务 Feign 写入。
      *
-     * @param payload 中间表处理载荷
+     * @param payload     中间表处理载荷
      * @param dataHandler 数据落地处理器
      * @return 数据处理结果
      */

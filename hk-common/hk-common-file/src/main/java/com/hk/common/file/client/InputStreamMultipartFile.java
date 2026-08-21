@@ -41,9 +41,9 @@ final class InputStreamMultipartFile implements MultipartFile {
      * 创建输入流上传文件适配器。
      *
      * @param originalFilename 文件原始名称
-     * @param contentType 文件内容类型
-     * @param size 文件字节大小
-     * @param inputStream 文件输入流
+     * @param contentType      文件内容类型
+     * @param size             文件字节大小
+     * @param inputStream      文件输入流
      */
     InputStreamMultipartFile(String originalFilename, String contentType, long size, InputStream inputStream) {
         this.originalFilename = Objects.requireNonNull(originalFilename, "文件原始名称不能为空");

@@ -17,13 +17,7 @@ import com.hk.system.service.IRoleService;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
 /**
  * 系统权限计算服务实现。
@@ -150,7 +144,7 @@ public class PermissionServiceImpl implements IPermissionService {
      * 将有效部门标识加入权限集合。
      *
      * @param deptIds 部门标识集合
-     * @param deptId 待加入部门标识
+     * @param deptId  待加入部门标识
      */
     private void addDept(Set<Long> deptIds, Long deptId) {
         if (deptId != null) {

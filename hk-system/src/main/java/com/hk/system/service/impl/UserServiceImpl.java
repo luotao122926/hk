@@ -7,9 +7,9 @@ import com.hk.common.core.utils.SpringUtils;
 import com.hk.common.core.utils.StringUtils;
 import com.hk.common.core.utils.bean.BeanValidators;
 import com.hk.common.security.utils.SecurityUtils;
+import com.hk.system.api.convert.UserConvert;
 import com.hk.system.api.domain.Role;
 import com.hk.system.api.domain.User;
-import com.hk.system.api.convert.UserConvert;
 import com.hk.system.api.domain.dto.UserDTO;
 import com.hk.system.domain.Post;
 import com.hk.system.domain.UserPost;
@@ -239,7 +239,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements IU
     public int insertUser(UserDTO user) {
         User entity = userConvert.toEntity(user);
         // 新增用户信息
-        int rows = userMapper.insertUser(entity);
+        int rows = userMapper.insert(entity);
         user.setUserId(entity.getUserId());
         // 新增用户岗位关联
         insertUserPost(user.getUserId(), user.getPostIds());
@@ -261,7 +261,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements IU
      */
     @Override
     public boolean registerUser(User user) {
-        return userMapper.insertUser(user) > 0;
+        return userMapper.insert(user) > 0;
     }
 
     /**
@@ -282,7 +282,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements IU
         userPostMapper.deleteUserPostByUserId(userId);
         // 新增用户与岗位管理
         insertUserPost(userId, user.getPostIds());
-        return userMapper.updateUser(userConvert.toEntity(user));
+        return userMapper.updateById(userConvert.toEntity(user));
     }
 
     /**
@@ -317,7 +317,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements IU
      */
     @Override
     public boolean updateUserProfile(User user) {
-        return userMapper.updateUser(user) > 0;
+        return userMapper.updateById(user) > 0;
     }
 
     /**
@@ -472,7 +472,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements IU
                     String password = configService.selectConfigByKey("sys.user.initPassword");
                     user.setPassword(SecurityUtils.encryptPassword(password));
                     user.setCreateBy(operName);
-                    userMapper.insertUser(user);
+                    userMapper.insert(user);
                     successNum++;
                     successMsg.append("<br/>" + successNum + "、账号 " + user.getUserName() + " 导入成功");
                 } else if (isUpdateSupport) {
@@ -483,7 +483,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements IU
                     user.setUserId(u.getUserId());
                     user.setDeptId(u.getDeptId());
                     user.setUpdateBy(operName);
-                    userMapper.updateUser(user);
+                    userMapper.updateById(user);
                     successNum++;
                     successMsg.append("<br/>" + successNum + "、账号 " + user.getUserName() + " 更新成功");
                 } else {

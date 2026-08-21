@@ -15,6 +15,7 @@
         <result property="updateTime" column="update_time"/>
         <result property="remark" column="remark"/>
     </resultMap>
+    <resultMap id="ToolVOResult" type="com.hk.basicdata.domain.vo.ToolVO" extends="ToolResult"/>
 
     <sql id="selectToolVo">
         select id,
@@ -29,21 +30,70 @@
                remark
         from tool
     </sql>
+    <sql id="ToolVOColumns">
+        <include refid="selectToolVo"/>
+    </sql>
+
+    <sql id="batchInsertColumns">
+        tool_code, tool_name, arrival_time, status, create_by, create_time, remark
+    </sql>
+
+    <sql id="batchInsertValues">
+        <foreach collection="list" item="item" separator=",">
+            (#{item.toolCode}, #{item.toolName}, #{item.arrivalTime}, #{item.status}, #{item.createBy}, current_timestamp, #{item.remark})
+        </foreach>
+    </sql>
+
+    <sql id="batchUpdateSet">
+        tool_code = case id
+            <foreach collection="list" item="item">
+                when #{item.id} then #{item.toolCode}
+            </foreach>
+        end,
+        tool_name = case id
+            <foreach collection="list" item="item">
+                when #{item.id} then #{item.toolName}
+            </foreach>
+        end,
+        arrival_time = case id
+            <foreach collection="list" item="item">
+                when #{item.id} then #{item.arrivalTime}
+            </foreach>
+        end,
+        status = case id
+            <foreach collection="list" item="item">
+                when #{item.id} then #{item.status}
+            </foreach>
+        end,
+        update_by = case id
+            <foreach collection="list" item="item">
+                when #{item.id} then #{item.updateBy}
+            </foreach>
+        end,
+        update_time = current_timestamp,
+        remark = case id
+            <foreach collection="list" item="item">
+                when #{item.id} then #{item.remark}
+            </foreach>
+        end
+    </sql>
 
     <select id="selectToolList" parameterType="com.hk.basicdata.domain.Tool" resultMap="ToolResult">
         <include refid="selectToolVo"/>
         <where>
+            <if test="id != null">and id = #{id}</if>
             <if test="toolCode != null and toolCode != ''">
                 and tool_code like concat('%', #{toolCode}, '%')
             </if>
             <if test="toolName != null and toolName != ''">
                 and tool_name like concat('%', #{toolName}, '%')
             </if>
+            <if test="arrivalTime != null">and arrival_time = #{arrivalTime}</if>
             <if test="status != null and status != ''">
                 and status = #{status}
             </if>
+            <if test="remark != null and remark != ''">and remark like concat('%', #{remark}, '%')</if>
         </where>
-        order by id desc
     </select>
 
     <select id="selectByToolCode" parameterType="java.lang.String" resultMap="ToolResult">
@@ -51,4 +101,18 @@
         where tool_code = #{toolCode}
         limit 1
     </select>
+
+    <insert id="executeBatchInsert">
+        insert into tool (<include refid="batchInsertColumns"/>)
+        values <include refid="batchInsertValues"/>
+    </insert>
+
+    <update id="executeBatchUpdate">
+        update tool
+        set <include refid="batchUpdateSet"/>
+        where id in
+        <foreach collection="list" item="item" open="(" separator="," close=")">
+            #{item.id}
+        </foreach>
+    </update>
 </mapper>

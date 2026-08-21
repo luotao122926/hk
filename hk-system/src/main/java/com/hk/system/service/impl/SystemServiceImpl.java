@@ -5,14 +5,10 @@ import com.hk.common.core.constant.UserConstants;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.utils.StringUtils;
 import com.hk.common.security.utils.SecurityUtils;
-import com.hk.system.api.domain.System;
 import com.hk.system.api.convert.SystemConvert;
+import com.hk.system.api.domain.System;
 import com.hk.system.api.domain.dto.SystemDTO;
-import com.hk.system.domain.Btn;
-import com.hk.system.domain.Menu;
-import com.hk.system.domain.Page;
-import com.hk.system.domain.MenuPage;
-import com.hk.system.domain.SystemMenu;
+import com.hk.system.domain.*;
 import com.hk.system.domain.vo.SystemResourceTree;
 import com.hk.system.domain.vo.SystemResourceTreeNode;
 import com.hk.system.mapper.*;
@@ -155,12 +151,12 @@ public class SystemServiceImpl extends ServiceImpl<SystemMapper, System> impleme
 
     @Override
     public System selectSystemById(Long systemId) {
-        return systemMapper.selectSystemById(systemId);
+        return systemMapper.selectById(systemId);
     }
 
     @Override
     public SystemDTO selectSystemDetailById(Long systemId) {
-        SystemDTO system = systemConvert.toDto(systemMapper.selectSystemById(systemId));
+        SystemDTO system = systemConvert.toDto(systemMapper.selectById(systemId));
         if (StringUtils.isNotNull(system)) {
             List<Long> menuIds = systemMenuMapper.selectMenuListBySystemId(systemId);
             system.setMenuIds(menuIds.toArray(new Long[0]));
@@ -191,7 +187,7 @@ public class SystemServiceImpl extends ServiceImpl<SystemMapper, System> impleme
     public int insertSystem(SystemDTO system) {
         normalizeAndValidateSystemType(system);
         System entity = systemConvert.toEntity(system);
-        int rows = systemMapper.insertSystem(entity);
+        int rows = systemMapper.insert(entity);
         system.setSystemId(entity.getSystemId());
         insertSystemMenu(system.getSystemId(), resolveValidMenuIds(system));
         return rows;
@@ -228,7 +224,7 @@ public class SystemServiceImpl extends ServiceImpl<SystemMapper, System> impleme
         normalizeAndValidateSystemType(system);
         List<Long> previousMenuIds = systemMenuMapper.selectMenuListBySystemId(system.getSystemId());
         List<Long> currentMenuIds = resolveValidMenuIds(system);
-        int rows = systemMapper.updateSystem(systemConvert.toEntity(system));
+        int rows = systemMapper.updateById(systemConvert.toEntity(system));
         deleteRoleResourcesForRemovedMenus(system.getSystemId(), previousMenuIds, currentMenuIds);
         systemMenuMapper.deleteSystemMenuBySystemId(system.getSystemId());
         insertSystemMenu(system.getSystemId(), currentMenuIds);
@@ -239,7 +235,7 @@ public class SystemServiceImpl extends ServiceImpl<SystemMapper, System> impleme
     @Transactional(rollbackFor = Exception.class)
     public int deleteSystemByIds(Long[] systemIds) {
         for (Long systemId : systemIds) {
-            System system = systemMapper.selectSystemById(systemId);
+            System system = systemMapper.selectById(systemId);
             if (StringUtils.isNull(system)) {
                 continue;
             }
@@ -248,7 +244,7 @@ public class SystemServiceImpl extends ServiceImpl<SystemMapper, System> impleme
             }
         }
         systemMenuMapper.deleteSystemMenuBySystemIds(systemIds);
-        return systemMapper.deleteSystemByIds(systemIds);
+        return systemMapper.deleteByIds(Arrays.asList(systemIds));
     }
 
     /**
@@ -279,7 +275,7 @@ public class SystemServiceImpl extends ServiceImpl<SystemMapper, System> impleme
      * 批量保存系统菜单关系。
      *
      * @param systemId 系统标识
-     * @param menuIds 菜单标识集合
+     * @param menuIds  菜单标识集合
      * @return 新增数量
      */
     private int insertSystemMenu(Long systemId, List<Long> menuIds) {
@@ -299,9 +295,9 @@ public class SystemServiceImpl extends ServiceImpl<SystemMapper, System> impleme
     /**
      * 清理系统已解绑菜单及其下级资源的角色权限。
      *
-     * @param systemId 系统标识
+     * @param systemId        系统标识
      * @param previousMenuIds 原菜单标识集合
-     * @param currentMenuIds 当前菜单标识集合
+     * @param currentMenuIds  当前菜单标识集合
      */
     private void deleteRoleResourcesForRemovedMenus(Long systemId, List<Long> previousMenuIds,
                                                     List<Long> currentMenuIds) {

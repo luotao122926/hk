@@ -29,9 +29,9 @@ public class HeaderInterceptor implements AsyncHandlerInterceptor {
     /**
      * 校验当前接口的 Token 或白名单声明并建立安全上下文。
      *
-     * @param request HTTP 请求
+     * @param request  HTTP 请求
      * @param response HTTP 响应
-     * @param handler 当前请求处理器
+     * @param handler  当前请求处理器
      * @return 校验通过时返回 true
      */
     @Override
@@ -67,8 +67,8 @@ public class HeaderInterceptor implements AsyncHandlerInterceptor {
      * 判断处理方法或控制器类型是否标注指定注解。
      *
      * @param handler 请求处理方法
-     * @param type 注解类型
-     * @param <A> 注解泛型
+     * @param type    注解类型
+     * @param <A>     注解泛型
      * @return 存在指定注解时返回 true
      */
     private <A extends Annotation> boolean isAnnotated(HandlerMethod handler, Class<A> type) {
@@ -79,10 +79,10 @@ public class HeaderInterceptor implements AsyncHandlerInterceptor {
     /**
      * 请求完成后清理当前线程的安全上下文。
      *
-     * @param request HTTP 请求
+     * @param request  HTTP 请求
      * @param response HTTP 响应
-     * @param handler 当前请求处理器
-     * @param ex 请求处理异常
+     * @param handler  当前请求处理器
+     * @param ex       请求处理异常
      */
     @Override
     public void afterCompletion(HttpServletRequest request, HttpServletResponse response, Object handler, Exception ex) {
@@ -92,9 +92,9 @@ public class HeaderInterceptor implements AsyncHandlerInterceptor {
     /**
      * 请求进入异步处理后清理原始 Servlet 线程的安全上下文。
      *
-     * @param request HTTP 请求
+     * @param request  HTTP 请求
      * @param response HTTP 响应
-     * @param handler 当前请求处理器
+     * @param handler  当前请求处理器
      */
     @Override
     public void afterConcurrentHandlingStarted(HttpServletRequest request,

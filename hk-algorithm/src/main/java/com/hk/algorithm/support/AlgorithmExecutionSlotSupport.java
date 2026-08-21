@@ -63,8 +63,8 @@ public class AlgorithmExecutionSlotSupport {
     /**
      * 在并发上限内原子占领当前算法执行槽位。
      *
-     * @param executionId 执行日志主键
-     * @param workerId 执行节点标识
+     * @param executionId   执行日志主键
+     * @param workerId      执行节点标识
      * @param maxConcurrent 最大算法并发数
      * @return 是否成功占领槽位
      */
@@ -84,7 +84,7 @@ public class AlgorithmExecutionSlotSupport {
      * 幂等释放当前算法执行槽位，槽位键不存在时按已经释放处理。
      *
      * @param executionId 执行日志主键
-     * @param workerId 执行节点标识
+     * @param workerId    执行节点标识
      */
     public void release(Long executionId, String workerId) {
         if (executionId == null || workerId == null || workerId.isBlank()) {
@@ -97,7 +97,7 @@ public class AlgorithmExecutionSlotSupport {
      * 生成算法执行槽位成员标识。
      *
      * @param executionId 执行日志主键
-     * @param workerId 执行节点标识
+     * @param workerId    执行节点标识
      * @return Redis槽位成员标识
      */
     private String member(Long executionId, String workerId) {

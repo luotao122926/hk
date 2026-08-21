@@ -1,4 +1,5 @@
 import {computed, reactive, ref, shallowRef} from 'vue'
+import type {MenuMutationPayload} from '@hk/core'
 import {
     copyMenu,
     createMenu,
@@ -13,7 +14,6 @@ import {
     updateMenu,
     updateMenuSort
 } from '@hk/core'
-import type {MenuMutationPayload} from '@hk/core'
 
 interface MenuOption {
     value: string | number
@@ -114,9 +114,6 @@ export function useSystemMenus() {
         optionsRequest = (async () => {
             const response = await listSystemOptions()
             systems.value = response.data || []
-            if (!query.systemId && systems.value.length) {
-                query.systemId = systems.value[0]?.systemId || ''
-            }
             optionsLoaded = true
         })()
         try {

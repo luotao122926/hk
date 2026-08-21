@@ -4,9 +4,9 @@ import {
     deleteProductionLine,
     getProductionLine,
     listProductionLines,
-    updateProductionLine,
     type ProductionLineQuery,
-    type ProductionLineRow
+    type ProductionLineRow,
+    updateProductionLine
 } from '@hk/core'
 
 function createEmptyProductionLine(): ProductionLineRow {
@@ -99,6 +99,8 @@ export function useProductionLines() {
         Object.assign(query, {pageNum: 1, pageSize: 10, lineCode: '', lineName: '', orgName: '', status: ''})
     }
 
-    return {loading, saving, listError, dialogError, rows, total, query, hasRows, formOpen, formTitle, formModel,
-        fetchProductionLines, openCreateForm, openEditForm, submitForm, removeProductionLine, closeForm, resetFilters}
+    return {
+        loading, saving, listError, dialogError, rows, total, query, hasRows, formOpen, formTitle, formModel,
+        fetchProductionLines, openCreateForm, openEditForm, submitForm, removeProductionLine, closeForm, resetFilters
+    }
 }

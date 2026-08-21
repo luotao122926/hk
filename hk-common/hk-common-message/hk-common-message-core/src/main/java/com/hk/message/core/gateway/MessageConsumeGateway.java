@@ -22,7 +22,7 @@ public interface MessageConsumeGateway {
     /**
      * 判断消息是否已经成功消费。
      *
-     * @param messageId 消息标识
+     * @param messageId    消息标识
      * @param consumerCode 消费者标识
      * @return 是否已消费
      */
@@ -31,9 +31,9 @@ public interface MessageConsumeGateway {
     /**
      * 保存消费结果。
      *
-     * @param envelope 消息信封
+     * @param envelope     消息信封
      * @param consumerCode 消费者标识
-     * @param success 是否成功
+     * @param success      是否成功
      * @param errorMessage 错误信息
      */
     void record(MessageEnvelope envelope, String consumerCode, boolean success, String errorMessage);
@@ -48,7 +48,7 @@ public interface MessageConsumeGateway {
     /**
      * 标记物理投递消费失败。
      *
-     * @param deliveryId 物理投递标识
+     * @param deliveryId   物理投递标识
      * @param errorMessage 失败原因
      */
     void markFailure(String deliveryId, String errorMessage);

@@ -81,28 +81,49 @@ const hasOtherFields = computed(() => [
         <section v-if="hasBasicFields" class="drawer-section">
           <h3 class="drawer-section-title">基本信息</h3>
           <div class="drawer-grid">
-            <div v-if="canShowField('nickName')" class="drawer-item"><span>用户昵称</span><strong>{{ user.nickName || '-' }}</strong></div>
-            <div v-if="canShowField('deptId', 'deptName', 'dept')" class="drawer-item"><span>所属部门</span><strong>{{ user.dept?.deptName || '-' }}</strong></div>
-            <div v-if="canShowField('phonenumber')" class="drawer-item"><span>手机号码</span><strong>{{ user.phonenumber || '-' }}</strong></div>
-            <div v-if="canShowField('email')" class="drawer-item"><span>邮箱地址</span><strong>{{ user.email || '-' }}</strong></div>
-            <div v-if="canShowField('userName')" class="drawer-item"><span>登录账号</span><strong>{{ user.userName || '-' }}</strong></div>
-            <div v-if="canShowField('status')" class="drawer-item"><span>用户状态</span><strong>{{ statusLabel }}</strong></div>
-            <div v-if="canShowField('postIds', 'postName', 'posts')" class="drawer-item"><span>岗位</span><strong>{{ postNames }}</strong></div>
-            <div v-if="canShowField('sex')" class="drawer-item"><span>用户性别</span><strong>{{ sexLabel }}</strong></div>
-            <div v-if="canShowField('roleIds', 'roleName', 'roles')" class="drawer-item"><span>角色</span><strong>{{ roleNames }}</strong></div>
+            <div v-if="canShowField('nickName')" class="drawer-item">
+              <span>用户昵称</span><strong>{{ user.nickName || '-' }}</strong></div>
+            <div v-if="canShowField('deptId', 'deptName', 'dept')" class="drawer-item">
+              <span>所属部门</span><strong>{{ user.dept?.deptName || '-' }}</strong></div>
+            <div v-if="canShowField('phonenumber')" class="drawer-item">
+              <span>手机号码</span><strong>{{ user.phonenumber || '-' }}</strong></div>
+            <div v-if="canShowField('email')" class="drawer-item"><span>邮箱地址</span><strong>{{
+                user.email || '-'
+              }}</strong></div>
+            <div v-if="canShowField('userName')" class="drawer-item">
+              <span>登录账号</span><strong>{{ user.userName || '-' }}</strong></div>
+            <div v-if="canShowField('status')" class="drawer-item"><span>用户状态</span><strong>{{
+                statusLabel
+              }}</strong></div>
+            <div v-if="canShowField('postIds', 'postName', 'posts')" class="drawer-item">
+              <span>岗位</span><strong>{{ postNames }}</strong></div>
+            <div v-if="canShowField('sex')" class="drawer-item"><span>用户性别</span><strong>{{ sexLabel }}</strong>
+            </div>
+            <div v-if="canShowField('roleIds', 'roleName', 'roles')" class="drawer-item">
+              <span>角色</span><strong>{{ roleNames }}</strong></div>
           </div>
         </section>
 
         <section v-if="hasOtherFields" class="drawer-section">
           <h3 class="drawer-section-title">其他信息</h3>
           <div class="drawer-grid">
-            <div v-if="canShowField('createBy')" class="drawer-item"><span>创建者</span><strong>{{ user.createBy || '-' }}</strong></div>
-            <div v-if="canShowField('createTime')" class="drawer-item"><span>创建时间</span><strong>{{ formatDisplayTime(user.createTime) }}</strong></div>
-            <div v-if="canShowField('updateBy')" class="drawer-item"><span>更新者</span><strong>{{ user.updateBy || '-' }}</strong></div>
-            <div v-if="canShowField('updateTime')" class="drawer-item"><span>更新时间</span><strong>{{ formatDisplayTime(user.updateTime) }}</strong></div>
-            <div v-if="canShowField('loginIp')" class="drawer-item"><span>最后登录 IP</span><strong>{{ user.loginIp || '-' }}</strong></div>
-            <div v-if="canShowField('loginDate')" class="drawer-item"><span>最后登录时间</span><strong>{{ formatDisplayTime(user.loginDate) }}</strong></div>
-            <div v-if="canShowField('remark')" class="drawer-item"><span>备注</span><strong>{{ user.remark || '-' }}</strong></div>
+            <div v-if="canShowField('createBy')" class="drawer-item"><span>创建者</span><strong>{{
+                user.createBy || '-'
+              }}</strong></div>
+            <div v-if="canShowField('createTime')" class="drawer-item">
+              <span>创建时间</span><strong>{{ formatDisplayTime(user.createTime) }}</strong></div>
+            <div v-if="canShowField('updateBy')" class="drawer-item"><span>更新者</span><strong>{{
+                user.updateBy || '-'
+              }}</strong></div>
+            <div v-if="canShowField('updateTime')" class="drawer-item">
+              <span>更新时间</span><strong>{{ formatDisplayTime(user.updateTime) }}</strong></div>
+            <div v-if="canShowField('loginIp')" class="drawer-item">
+              <span>最后登录 IP</span><strong>{{ user.loginIp || '-' }}</strong></div>
+            <div v-if="canShowField('loginDate')" class="drawer-item">
+              <span>最后登录时间</span><strong>{{ formatDisplayTime(user.loginDate) }}</strong></div>
+            <div v-if="canShowField('remark')" class="drawer-item"><span>备注</span><strong>{{
+                user.remark || '-'
+              }}</strong></div>
           </div>
         </section>
 

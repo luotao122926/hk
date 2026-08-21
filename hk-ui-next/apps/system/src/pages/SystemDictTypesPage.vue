@@ -99,7 +99,9 @@ onMounted(fetchDictTypes)
           </label>
           <label class="dict-field">
             <span>状态</span>
-            <SystemSelectField v-model="query.status" :options="[{value:'',label:'全部'},{value:'0',label:'启用'},{value:'1',label:'停用'}]" placeholder="请选择" />
+            <SystemSelectField v-model="query.status"
+                               :options="[{value:'',label:'全部'},{value:'0',label:'启用'},{value:'1',label:'停用'}]"
+                               placeholder="请选择"/>
           </label>
           <SystemDateRangeField v-model:end="query.endTime" v-model:start="query.beginTime"/>
           <div class="dict-actions">
@@ -110,8 +112,11 @@ onMounted(fetchDictTypes)
             <button class="dict-btn dict-btn--create" data-button-name="新增" @click="openCreateForm">新增</button>
             <SystemMoreActions>
               <button class="dict-btn dict-btn--plain" data-button-name="重置" @click="handleReset">重置</button>
-              <button :disabled="!rows.length" class="dict-btn dict-btn--warning" data-button-name="导出" @click="handleExport">导出</button>
-              <button :disabled="refreshing" class="dict-btn dict-btn--soft" data-button-name="刷新缓存" @click="handleRefreshCache">
+              <button :disabled="!rows.length" class="dict-btn dict-btn--warning" data-button-name="导出"
+                      @click="handleExport">导出
+              </button>
+              <button :disabled="refreshing" class="dict-btn dict-btn--soft" data-button-name="刷新缓存"
+                      @click="handleRefreshCache">
                 {{ refreshing ? '刷新中...' : '刷新缓存' }}
               </button>
             </SystemMoreActions>
@@ -137,7 +142,7 @@ onMounted(fetchDictTypes)
               <th>字典名称</th>
               <th>字典类型</th>
               <th>状态</th>
-              <SystemAuditTableColumns :fields="['createBy', 'createTime', 'remark']" mode="header" />
+              <SystemAuditTableColumns :fields="['createBy', 'createTime', 'remark']" mode="header"/>
               <th class="system-table-operation-column">操作</th>
             </tr>
             </thead>
@@ -151,13 +156,17 @@ onMounted(fetchDictTypes)
                     {{ row.status === '0' ? '启用' : '停用' }}
                   </span>
               </td>
-              <SystemAuditTableColumns :fields="['createBy', 'createTime', 'remark']" :row="row" mode="cells" />
+              <SystemAuditTableColumns :fields="['createBy', 'createTime', 'remark']" :row="row" mode="cells"/>
               <td>
                 <div class="dict-row-actions">
-                  <button class="dict-link" data-button-name="编辑" @click="openEditForm(row.dictId || '')">编辑</button>
-                  <button class="dict-link dict-link--danger" data-button-name="删除" @click="handleDelete(row.dictId || '')">删除</button>
+                  <button class="dict-link" data-button-name="编辑" @click="openEditForm(row.dictId || '')">编辑
+                  </button>
+                  <button class="dict-link dict-link--danger" data-button-name="删除"
+                          @click="handleDelete(row.dictId || '')">删除
+                  </button>
                   <SystemMoreActions>
-                    <RouterLink :to="`/dicts/${row.dictId}/data`" class="dict-link" data-button-name="数据项">数据项</RouterLink>
+                    <RouterLink :to="`/dicts/${row.dictId}/data`" class="dict-link" data-button-name="数据项">数据项
+                    </RouterLink>
                   </SystemMoreActions>
                 </div>
               </td>

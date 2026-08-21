@@ -7,11 +7,7 @@ import com.hk.algorithm.domain.model.AlgorithmProcessSpec;
 import com.hk.common.core.exception.ServiceException;
 import org.springframework.stereotype.Component;
 
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
+import java.util.*;
 
 /**
  * AP业务算法进程处理器，负责构建当前操作系统对应的命令和环境参数。

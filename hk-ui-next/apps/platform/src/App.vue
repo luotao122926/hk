@@ -86,8 +86,8 @@ onMounted(bootstrapShell)
       v-if="renderPlatform"
       :error-message="errorMessage"
       :loading="loading"
-      :profile="profile"
       :permission-resource="permissionResource"
+      :profile="profile"
       @logout="handleLogout"
   />
   <SystemPromptHost/>

@@ -15,10 +15,11 @@ ALTER TABLE `sys_message_outbox`
 
 UPDATE `sys_message_outbox`
 SET `delivery_id` = UUID()
-WHERE `delivery_id` IS NULL OR `delivery_id` = '';
+WHERE `delivery_id` IS NULL
+   OR `delivery_id` = '';
 
 ALTER TABLE `sys_message_outbox`
-    MODIFY COLUMN `delivery_id` varchar(64) NOT NULL COMMENT '物理投递唯一标识',
-    DROP INDEX `uk_message_outbox_message`,
+    MODIFY COLUMN `delivery_id` varchar (64) NOT NULL COMMENT '物理投递唯一标识',
+DROP INDEX `uk_message_outbox_message`,
     ADD UNIQUE KEY `uk_message_outbox_delivery` (`delivery_id`),
     ADD KEY `idx_message_outbox_message_target` (`message_id`, `channel`, `send_type`);

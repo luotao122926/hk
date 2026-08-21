@@ -31,7 +31,7 @@ public class RedisPubSubMessageSubscriber implements MessageListener {
     /**
      * 创建 Redis 发布订阅消息接收器。
      *
-     * @param objectMapper JSON 反序列化器
+     * @param objectMapper      JSON 反序列化器
      * @param inboundDispatcher 消息入站统一分发器
      */
     public RedisPubSubMessageSubscriber(ObjectMapper objectMapper,

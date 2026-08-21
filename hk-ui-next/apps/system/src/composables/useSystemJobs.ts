@@ -1,14 +1,5 @@
 import {computed, reactive, ref, shallowRef} from 'vue'
-import {
-    changeJobStatus,
-    createJob,
-    deleteJob,
-    getJob,
-    type JobRow,
-    listJobs,
-    runJob,
-    updateJob
-} from '@hk/core'
+import {changeJobStatus, createJob, deleteJob, getJob, type JobRow, listJobs, runJob, updateJob} from '@hk/core'
 
 function createEmptyJob(): JobRow {
     return {

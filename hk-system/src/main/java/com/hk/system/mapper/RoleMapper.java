@@ -1,6 +1,6 @@
 package com.hk.system.mapper;
 
-import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.hk.common.core.mybatis.mapper.BatchMapper;
 import com.hk.system.api.domain.Role;
 import org.apache.ibatis.annotations.Param;
 
@@ -11,7 +11,7 @@ import java.util.List;
  *
  * @author hk
  */
-public interface RoleMapper extends BaseMapper<Role> {
+public interface RoleMapper extends BatchMapper<Role> {
     /**
      * 根据条件分页查询角色数据
      *
@@ -82,24 +82,6 @@ public interface RoleMapper extends BaseMapper<Role> {
      * @return 角色信息
      */
     Role checkRoleKeyUnique(String roleKey);
-
-    /**
-     * 修改角色信息
-     *
-     * @param role 角色信息
-     * @return 结果
-     */
-    int updateRole(Role role);
-
-    /**
-     * 新增角色信息
-     *
-     * @param role 角色信息
-     * @return 结果
-     */
-    int insertRole(Role role);
-
-    int batchInsert(@Param("list") List<Role> list);
 
     /**
      * 通过角色ID删除角色

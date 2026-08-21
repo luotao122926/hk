@@ -13,21 +13,16 @@ import com.hk.integration.model.request.IntegrationOutboundRequest;
 import com.hk.integration.model.response.IntegrationHandleResult;
 import com.hk.integration.model.response.IntegrationPageResult;
 import com.hk.integration.model.response.IntegrationPullTaskResult;
-import com.hk.integration.spi.IntegrationOutboundHandler;
 import com.hk.integration.service.IntegrationApiDefinitionService;
 import com.hk.integration.service.IntegrationAuthDefinitionService;
 import com.hk.integration.service.IntegrationLogRecordService;
+import com.hk.integration.spi.IntegrationOutboundHandler;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.UUID;
+import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executor;
@@ -102,13 +97,13 @@ public class IntegrationOutboundExecutor {
     /**
      * 创建主动访问第三方接口执行器。
      *
-     * @param apiDefinitionService 第三方接口定义服务
+     * @param apiDefinitionService  第三方接口定义服务
      * @param authDefinitionService 第三方接口鉴权配置服务
-     * @param logRecordService 第三方接口访问日志服务
-     * @param authService 第三方接口独立鉴权服务
-     * @param strategyRegistry 策略注册中心
-     * @param stagingDispatcher 第三方接口中间表调度器
-     * @param pullTaskExecutor 异步拉取任务执行器
+     * @param logRecordService      第三方接口访问日志服务
+     * @param authService           第三方接口独立鉴权服务
+     * @param strategyRegistry      策略注册中心
+     * @param stagingDispatcher     第三方接口中间表调度器
+     * @param pullTaskExecutor      异步拉取任务执行器
      */
     public IntegrationOutboundExecutor(
             IntegrationApiDefinitionService apiDefinitionService,
@@ -131,8 +126,8 @@ public class IntegrationOutboundExecutor {
      * 执行主动访问第三方接口。
      *
      * @param channelCode 第三方系统编码
-     * @param apiCode 第三方接口编码
-     * @param request 分页请求
+     * @param apiCode     第三方接口编码
+     * @param request     分页请求
      * @return 汇总处理结果
      */
     public IntegrationHandleResult execute(String channelCode, String apiCode, IntegrationOutboundRequest request) {
@@ -157,10 +152,10 @@ public class IntegrationOutboundExecutor {
     /**
      * 执行单次主动获取第三方接口。
      *
-     * @param definition 接口定义
-     * @param handler 主动访问处理器
+     * @param definition     接口定义
+     * @param handler        主动访问处理器
      * @param authDefinition 鉴权定义
-     * @param request 主动获取请求
+     * @param request        主动获取请求
      * @return 汇总处理结果
      */
     private IntegrationHandleResult executeSinglePull(
@@ -180,10 +175,10 @@ public class IntegrationOutboundExecutor {
     /**
      * 执行分批主动获取第三方接口。
      *
-     * @param definition 接口定义
-     * @param handler 主动访问处理器
+     * @param definition     接口定义
+     * @param handler        主动访问处理器
      * @param authDefinition 鉴权定义
-     * @param request 主动获取请求
+     * @param request        主动获取请求
      * @return 汇总处理结果
      */
     private IntegrationHandleResult executeBatchPull(
@@ -234,9 +229,9 @@ public class IntegrationOutboundExecutor {
     /**
      * 汇总全部批次数据并统一处理中间表。
      *
-     * @param summary 汇总处理结果
+     * @param summary    汇总处理结果
      * @param definition 接口定义
-     * @param handler 当前服务访问第三方处理器
+     * @param handler    当前服务访问第三方处理器
      * @param allRecords 全部批次数据
      */
     private void fillBatchSummary(
@@ -253,9 +248,9 @@ public class IntegrationOutboundExecutor {
     /**
      * 填充主动访问汇总结果。
      *
-     * @param summary 汇总处理结果
+     * @param summary    汇总处理结果
      * @param definition 接口定义
-     * @param handler 当前服务访问第三方处理器
+     * @param handler    当前服务访问第三方处理器
      * @param pageResult 单次访问结果
      */
     private void fillSummary(
@@ -275,7 +270,7 @@ public class IntegrationOutboundExecutor {
     /**
      * 准备下一批主动获取请求参数。
      *
-     * @param request 当前分批请求
+     * @param request    当前分批请求
      * @param pageResult 当前批次结果
      */
     private void prepareNextBatch(IntegrationOutboundRequest request, IntegrationPageResult<?> pageResult) {
@@ -286,12 +281,12 @@ public class IntegrationOutboundExecutor {
     /**
      * 在处理器无法提前确定总次数时依据下一批标记继续获取。
      *
-     * @param summary 汇总处理结果
-     * @param definition 接口定义
-     * @param handler 主动获取处理器
+     * @param summary        汇总处理结果
+     * @param definition     接口定义
+     * @param handler        主动获取处理器
      * @param authDefinition 鉴权定义
-     * @param request 当前分批请求
-     * @param firstResult 首次请求结果
+     * @param request        当前分批请求
+     * @param firstResult    首次请求结果
      */
     private void executePullByNextFlag(
             List<Object> allRecords,
@@ -319,7 +314,7 @@ public class IntegrationOutboundExecutor {
      * 校验处理器返回的总批次数。
      *
      * @param totalBatchCount 总批次数
-     * @param definition 接口定义
+     * @param definition      接口定义
      */
     private void validateBatchCount(int totalBatchCount, IntegrationApiDefinition definition) {
         if (totalBatchCount < 1) {
@@ -403,8 +398,8 @@ public class IntegrationOutboundExecutor {
      * 向第三方接口推送数据。
      *
      * @param channelCode 第三方系统编码
-     * @param apiCode 第三方接口编码
-     * @param request 推送请求
+     * @param apiCode     第三方接口编码
+     * @param request     推送请求
      * @return 推送汇总结果
      */
     public IntegrationHandleResult push(
@@ -434,8 +429,8 @@ public class IntegrationOutboundExecutor {
      * 执行不分批推送。
      *
      * @param definition 接口定义
-     * @param handler 主动推送处理器
-     * @param context 推送执行上下文
+     * @param handler    主动推送处理器
+     * @param context    推送执行上下文
      * @return 推送汇总结果
      */
     private IntegrationHandleResult executeSinglePush(
@@ -454,8 +449,8 @@ public class IntegrationOutboundExecutor {
      * 执行分批推送。
      *
      * @param definition 接口定义
-     * @param handler 主动推送处理器
-     * @param context 推送执行上下文
+     * @param handler    主动推送处理器
+     * @param context    推送执行上下文
      * @return 推送汇总结果
      */
     private IntegrationHandleResult executeBatchPush(
@@ -495,9 +490,9 @@ public class IntegrationOutboundExecutor {
     /**
      * 创建主动推送执行上下文。
      *
-     * @param definition 接口定义
+     * @param definition     接口定义
      * @param authDefinition 鉴权定义
-     * @param request 推送请求
+     * @param request        推送请求
      * @return 推送执行上下文
      */
     private IntegrationOutboundContext createPushContext(
@@ -515,10 +510,10 @@ public class IntegrationOutboundExecutor {
      * 单次向第三方接口推送当前批次数据。
      *
      * @param definition 接口定义
-     * @param handler 主动推送处理器
-     * @param context 推送执行上下文
-     * @param records 当前批次数据
-     * @param batchNo 当前批次序号
+     * @param handler    主动推送处理器
+     * @param context    推送执行上下文
+     * @param records    当前批次数据
+     * @param batchNo    当前批次序号
      * @return 单次推送结果
      */
     private IntegrationHandleResult executePushOnce(
@@ -564,8 +559,8 @@ public class IntegrationOutboundExecutor {
      * 创建主动推送调用日志。
      *
      * @param definition 接口定义
-     * @param context 推送执行上下文
-     * @param startTime 开始时间
+     * @param context    推送执行上下文
+     * @param startTime  开始时间
      * @return 主动推送调用日志
      */
     private IntegrationLogRecord createPushLogRecord(
@@ -591,7 +586,7 @@ public class IntegrationOutboundExecutor {
      * 汇总各批次推送结果。
      *
      * @param totalBatchCount 计划推送批次数
-     * @param results 已执行批次结果
+     * @param results         已执行批次结果
      * @return 推送汇总结果
      */
     private IntegrationHandleResult aggregatePushResults(
@@ -632,7 +627,7 @@ public class IntegrationOutboundExecutor {
      * 异步拉取指定第三方系统下全部主动访问接口数据。
      *
      * @param channelCode 第三方系统编码
-     * @param request 分页请求
+     * @param request     分页请求
      * @return 第三方接口异步拉取任务结果
      */
     public IntegrationPullTaskResult executeAllAsync(String channelCode, IntegrationOutboundRequest request) {
@@ -662,9 +657,9 @@ public class IntegrationOutboundExecutor {
     /**
      * 顺序执行指定第三方系统下全部主动访问接口数据拉取。
      *
-     * @param taskResult 第三方接口异步拉取任务结果
+     * @param taskResult  第三方接口异步拉取任务结果
      * @param definitions 主动访问接口定义列表
-     * @param request 分页请求
+     * @param request     分页请求
      */
     private void executeAll(
             IntegrationPullTaskResult taskResult,
@@ -715,7 +710,7 @@ public class IntegrationOutboundExecutor {
      * 执行单个主动访问接口数据拉取。
      *
      * @param definition 主动访问接口定义
-     * @param request 分页请求
+     * @param request    分页请求
      * @return 第三方单接口拉取结果
      */
     private IntegrationPullTaskResult.IntegrationPullApiResult executeOneApi(
@@ -847,9 +842,9 @@ public class IntegrationOutboundExecutor {
     /**
      * 创建主动获取第三方接口的执行上下文。
      *
-     * @param definition 接口定义
+     * @param definition     接口定义
      * @param authDefinition 鉴权定义
-     * @param request 主动获取请求
+     * @param request        主动获取请求
      * @return 主动获取执行上下文
      */
     private IntegrationOutboundContext createPullContext(
@@ -874,8 +869,8 @@ public class IntegrationOutboundExecutor {
      * 执行单次主动获取第三方接口。
      *
      * @param definition 接口定义
-     * @param handler 主动获取处理器
-     * @param context 主动获取执行上下文
+     * @param handler    主动获取处理器
+     * @param context    主动获取执行上下文
      * @return 单次访问结果
      */
     private IntegrationPageResult<?> executePullOnce(
@@ -904,8 +899,8 @@ public class IntegrationOutboundExecutor {
      * 创建主动访问日志记录。
      *
      * @param definition 接口定义
-     * @param request 分页请求
-     * @param startTime 开始时间
+     * @param request    分页请求
+     * @param startTime  开始时间
      * @return 日志记录
      */
     private IntegrationLogRecord createLogRecord(
@@ -944,7 +939,7 @@ public class IntegrationOutboundExecutor {
     /**
      * 解析当前页请求数据数量。
      *
-     * @param pageSize 当前页数据数量
+     * @param pageSize      当前页数据数量
      * @param stagingResult 中间表处理结果
      * @return 请求数据数量
      */
@@ -955,7 +950,7 @@ public class IntegrationOutboundExecutor {
     /**
      * 解析当前页成功数据数量。
      *
-     * @param pageSize 当前页数据数量
+     * @param pageSize      当前页数据数量
      * @param stagingResult 中间表处理结果
      * @return 成功数据数量
      */
@@ -1009,7 +1004,7 @@ public class IntegrationOutboundExecutor {
     /**
      * 完成并保存日志。
      *
-     * @param record 日志记录
+     * @param record    日志记录
      * @param startTime 开始时间
      */
     private void finishLog(IntegrationLogRecord record, LocalDateTime startTime) {

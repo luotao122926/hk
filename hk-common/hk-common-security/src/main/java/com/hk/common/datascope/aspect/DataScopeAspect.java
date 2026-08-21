@@ -31,7 +31,7 @@ public class DataScopeAspect {
     /**
      * 在目标方法执行前清理并设置数据权限过滤条件。
      *
-     * @param point 方法切点
+     * @param point               方法切点
      * @param controllerDataScope 数据权限注解
      * @throws Throwable 数据权限处理异常
      */
@@ -44,7 +44,7 @@ public class DataScopeAspect {
     /**
      * 根据登录用户权限快照及注解配置处理数据权限。
      *
-     * @param joinPoint 方法切点
+     * @param joinPoint           方法切点
      * @param controllerDataScope 数据权限注解
      */
     protected void handleDataScope(final JoinPoint joinPoint, DataScope controllerDataScope) {
@@ -68,7 +68,7 @@ public class DataScopeAspect {
      * 将系统数据源预先计算的权限快照应用为业务 SQL 条件。
      *
      * @param joinPoint 切点
-     * @param snapshot 数据权限快照
+     * @param snapshot  数据权限快照
      * @param dataScope 数据权限注解
      */
     private void applySnapshot(JoinPoint joinPoint, DataScopeSnapshot snapshot, DataScope dataScope) {

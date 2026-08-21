@@ -11,9 +11,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 
-import static com.hk.message.channel.constant.MessageChannelConstants.KAFKA_CONSUMER_ENABLED_PROPERTY;
-import static com.hk.message.channel.constant.MessageChannelConstants.KAFKA_PROPERTY_PREFIX;
-import static com.hk.message.channel.constant.MessageChannelConstants.PROPERTY_TRUE;
+import static com.hk.message.channel.constant.MessageChannelConstants.*;
 
 /**
  * Kafka 消息入站消费自动配置。
@@ -35,8 +33,8 @@ public class KafkaMessageSubscriberAutoConfiguration {
     /**
      * 创建并启动 Kafka 消息入站订阅器。
      *
-     * @param properties Kafka 子通道配置
-     * @param objectMapper JSON 反序列化器
+     * @param properties        Kafka 子通道配置
+     * @param objectMapper      JSON 反序列化器
      * @param inboundDispatcher 消息入站统一分发器
      * @return Kafka 消息入站订阅器
      */

@@ -5,9 +5,9 @@ import {
     getOrganization,
     listOrganizationOptions,
     listOrganizations,
-    updateOrganization,
     type OrganizationQuery,
-    type OrganizationRow
+    type OrganizationRow,
+    updateOrganization
 } from '@hk/core'
 
 function createEmptyOrganization(): OrganizationRow {
@@ -106,7 +106,9 @@ export function useOrganizations() {
         Object.assign(query, {pageNum: 1, pageSize: 10, orgCode: '', orgName: '', status: ''})
     }
 
-    return {loading, saving, listError, dialogError, rows, options, total, formOpen, formTitle, formModel, query,
+    return {
+        loading, saving, listError, dialogError, rows, options, total, formOpen, formTitle, formModel, query,
         hasRows, fetchOrganizations, fetchOrganizationOptions, openCreateForm, openEditForm, submitForm,
-        removeOrganization, closeForm, resetFilters}
+        removeOrganization, closeForm, resetFilters
+    }
 }

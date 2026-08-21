@@ -1,7 +1,7 @@
 import {computed, reactive, ref, shallowRef} from 'vue'
 import {
-    type DataSourceConfigRow,
     createDataSourceConfig,
+    type DataSourceConfigRow,
     deleteDataSourceConfig,
     getDataSourceConfig,
     listDataSourceConfigs,

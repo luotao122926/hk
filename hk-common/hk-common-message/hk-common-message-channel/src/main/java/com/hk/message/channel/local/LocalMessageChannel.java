@@ -17,7 +17,7 @@ public class LocalMessageChannel extends AbstractProviderMessageChannel<LocalMes
     /**
      * 创建本地消息一级通道。
      *
-     * @param senders 本地消息次级发送器列表
+     * @param senders       本地消息次级发送器列表
      * @param outboxGateway 发件箱状态回写网关
      */
     public LocalMessageChannel(List<LocalMessageSender> senders,

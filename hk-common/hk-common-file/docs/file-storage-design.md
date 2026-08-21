@@ -2,7 +2,8 @@
 
 ## 一、设计目标
 
-hk-common-file 模块统一提供文件上传、下载、删除能力。模块内部按照“存储客户端接口 + 抽象基类 + Spring 上下文缓存 + 工具门面”的方式组织代码，业务模块只需要传入文件服务器存储类型，就可以调用对应的本地、MinIO、杉岩或后续扩展存储实现。
+hk-common-file 模块统一提供文件上传、下载、删除能力。模块内部按照“存储客户端接口 + 抽象基类 + Spring 上下文缓存 +
+工具门面”的方式组织代码，业务模块只需要传入文件服务器存储类型，就可以调用对应的本地、MinIO、杉岩或后续扩展存储实现。
 
 核心目标如下：
 
@@ -42,15 +43,15 @@ hk-common/hk-common-file
 
 ## 三、核心对象职责
 
-| 对象 | 职责 |
-| --- | --- |
-| FileStorageClient | 提供存储类型、上传、下载、删除统一接口。 |
-| AbstractFileStorageClient | 提取上传校验、下载校验、文件标识生成、目标文件标识规范化、访问地址拼接等公共方法。 |
-| LocalFileStorageClient | 实现本地文件服务器上传、下载、删除。 |
-| MinioFileStorageClient | 实现 MinIO 文件服务器上传、下载、删除。 |
-| SandstoneFileStorageClient | 预留杉岩文件服务器上传、下载、删除接入点。 |
-| FileStorageContext | Spring 启动时收集所有 FileStorageClient，并按照 FileStorageType 缓存。 |
-| FileUploadUtils | 唯一业务入口，负责请求标准化、客户端分发、异常转换和文件操作日志。 |
+| 对象                         | 职责                                                       |
+|----------------------------|----------------------------------------------------------|
+| FileStorageClient          | 提供存储类型、上传、下载、删除统一接口。                                     |
+| AbstractFileStorageClient  | 提取上传校验、下载校验、文件标识生成、目标文件标识规范化、访问地址拼接等公共方法。                |
+| LocalFileStorageClient     | 实现本地文件服务器上传、下载、删除。                                       |
+| MinioFileStorageClient     | 实现 MinIO 文件服务器上传、下载、删除。                                  |
+| SandstoneFileStorageClient | 预留杉岩文件服务器上传、下载、删除接入点。                                    |
+| FileStorageContext         | Spring 启动时收集所有 FileStorageClient，并按照 FileStorageType 缓存。 |
+| FileUploadUtils            | 唯一业务入口，负责请求标准化、客户端分发、异常转换和文件操作日志。                        |
 
 ## 四、整体流程图
 

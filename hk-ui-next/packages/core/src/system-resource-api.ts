@@ -49,6 +49,24 @@ export const COLUMN_DATA_TYPE_OPTIONS = [
 
 export type ColumnDataType = typeof COLUMN_DATA_TYPE_OPTIONS[number]['value']
 
+export const API_DATA_SOURCE_PARAM_OPTIONS = [
+    {value: 'FIXED', label: '固定值'},
+    {value: 'QUERY_FIELD', label: '查询字段'},
+    {value: 'FORM_FIELD', label: '表单字段'},
+    {value: 'CONTEXT', label: '页面上下文'},
+    {value: 'ROUTE', label: '路由字段'}
+] as const
+
+export type ApiDataSourceParamSource = typeof API_DATA_SOURCE_PARAM_OPTIONS[number]['value']
+
+export interface ApiDataSourceParam {
+    name: string
+    source: ApiDataSourceParamSource
+    sourceField?: string
+    value?: string | number | boolean
+    required?: boolean
+}
+
 export interface ColumnRow extends SystemAuditFields {
     columnId?: string | number
     pageId?: string | number
@@ -57,6 +75,7 @@ export interface ColumnRow extends SystemAuditFields {
     columnName: string
     dataType: ColumnDataType
     dataSource?: string
+    dataSourceParams?: string
     orderNum?: number
     status?: string
     remark?: string

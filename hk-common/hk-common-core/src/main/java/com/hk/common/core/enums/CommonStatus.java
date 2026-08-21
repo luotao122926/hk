@@ -36,8 +36,8 @@ public enum CommonStatus implements BaseCodeEnum {
     /**
      * 构造基础数据状态。
      *
-     * @param code 状态编码
-     * @param value 状态名称
+     * @param code      状态编码
+     * @param value     状态名称
      * @param valueType 状态值类型
      */
     CommonStatus(String code, String value, String valueType) {

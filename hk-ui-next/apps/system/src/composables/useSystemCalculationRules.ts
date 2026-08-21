@@ -1,15 +1,15 @@
 import {computed, reactive, ref, shallowRef} from 'vue'
 import {
+    type CalculationResult,
+    type CalculationRuleListQuery,
+    type CalculationRuleRow,
     createCalculationRule,
     deleteCalculationRule,
     getCalculationRule,
     listCalculationRules,
     testCalculationRule,
     updateCalculationRule,
-    validateCalculationRule,
-    type CalculationResult,
-    type CalculationRuleListQuery,
-    type CalculationRuleRow
+    validateCalculationRule
 } from '@hk/core'
 
 function createEmptyRule(): CalculationRuleRow {
@@ -145,7 +145,7 @@ export function useSystemCalculationRules() {
         }
     }
 
-    async function testDraft(payload: {rule: CalculationRuleRow; input: Record<string, unknown>}) {
+    async function testDraft(payload: { rule: CalculationRuleRow; input: Record<string, unknown> }) {
         testing.value = true
         testError.value = ''
         testResult.value = null

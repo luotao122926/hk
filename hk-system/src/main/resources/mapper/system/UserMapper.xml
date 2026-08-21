@@ -26,6 +26,8 @@
         <result property="remark" column="remark"/>
     </resultMap>
 
+    <resultMap id="UserVOResult" type="com.hk.system.api.domain.vo.UserVO" extends="SysUserResult"/>
+
     <sql id="selectUserVo">
         select u.user_id,
                u.dept_id,
@@ -57,11 +59,104 @@
         from sys_user u
                  left join sys_dept d on u.dept_id = d.dept_id
     </sql>
+    <sql id="batchInsertColumns">
+        dept_id, user_name, user_type, nick_name, email, phonenumber, sex, avatar, password, status, del_flag, login_ip, login_date, pwd_update_date, create_by, create_time, remark
+    </sql>
+
+    <sql id="batchInsertValues">
+        <foreach collection="list" item="item" separator=",">
+            (#{item.deptId}, #{item.userName}, #{item.userType}, #{item.nickName}, #{item.email}, #{item.phonenumber}, #{item.sex}, #{item.avatar}, #{item.password}, #{item.status}, #{item.delFlag}, #{item.loginIp}, #{item.loginDate}, #{item.pwdUpdateDate}, #{item.createBy}, current_timestamp, #{item.remark})
+        </foreach>
+    </sql>
+
+    <sql id="batchUpdateSet">
+        dept_id = case user_id
+            <foreach collection="list" item="item">
+                when #{item.userId} then #{item.deptId}
+            </foreach>
+        end,
+        user_name = case user_id
+            <foreach collection="list" item="item">
+                when #{item.userId} then #{item.userName}
+            </foreach>
+        end,
+        user_type = case user_id
+            <foreach collection="list" item="item">
+                when #{item.userId} then #{item.userType}
+            </foreach>
+        end,
+        nick_name = case user_id
+            <foreach collection="list" item="item">
+                when #{item.userId} then #{item.nickName}
+            </foreach>
+        end,
+        email = case user_id
+            <foreach collection="list" item="item">
+                when #{item.userId} then #{item.email}
+            </foreach>
+        end,
+        phonenumber = case user_id
+            <foreach collection="list" item="item">
+                when #{item.userId} then #{item.phonenumber}
+            </foreach>
+        end,
+        sex = case user_id
+            <foreach collection="list" item="item">
+                when #{item.userId} then #{item.sex}
+            </foreach>
+        end,
+        avatar = case user_id
+            <foreach collection="list" item="item">
+                when #{item.userId} then #{item.avatar}
+            </foreach>
+        end,
+        password = case user_id
+            <foreach collection="list" item="item">
+                when #{item.userId} then #{item.password}
+            </foreach>
+        end,
+        status = case user_id
+            <foreach collection="list" item="item">
+                when #{item.userId} then #{item.status}
+            </foreach>
+        end,
+        del_flag = case user_id
+            <foreach collection="list" item="item">
+                when #{item.userId} then #{item.delFlag}
+            </foreach>
+        end,
+        login_ip = case user_id
+            <foreach collection="list" item="item">
+                when #{item.userId} then #{item.loginIp}
+            </foreach>
+        end,
+        login_date = case user_id
+            <foreach collection="list" item="item">
+                when #{item.userId} then #{item.loginDate}
+            </foreach>
+        end,
+        pwd_update_date = case user_id
+            <foreach collection="list" item="item">
+                when #{item.userId} then #{item.pwdUpdateDate}
+            </foreach>
+        end,
+        update_by = case user_id
+            <foreach collection="list" item="item">
+                when #{item.userId} then #{item.updateBy}
+            </foreach>
+        end,
+        update_time = current_timestamp,
+        remark = case user_id
+            <foreach collection="list" item="item">
+                when #{item.userId} then #{item.remark}
+            </foreach>
+        end
+    </sql>
 
     <select id="selectUserList" parameterType="com.hk.system.api.domain.User" resultMap="SysUserResult">
         select u.user_id, u.dept_id, u.nick_name, u.user_name, u.user_type, u.email, u.avatar, u.phonenumber, u.sex,
-        u.status,
-        u.del_flag, u.login_ip, u.login_date, u.create_by, u.create_time, u.remark, d.dept_name, d.leader from sys_user
+        u.status, u.del_flag, u.login_ip, u.login_date, u.pwd_update_date, u.create_by, u.create_time,
+        u.update_by, u.update_time, u.remark, d.dept_name, d.leader from sys_user
         u
         left join sys_dept d on u.dept_id = d.dept_id
         where u.del_flag = '0'
@@ -71,27 +166,105 @@
         <if test="userName != null and userName != ''">
             AND u.user_name like concat('%', #{userName}, '%')
         </if>
+        <if test="userType != null and userType != ''">
+            AND u.user_type = #{userType}
+        </if>
+        <if test="nickName != null and nickName != ''">
+            AND u.nick_name like concat('%', #{nickName}, '%')
+        </if>
+        <if test="email != null and email != ''">
+            AND u.email like concat('%', #{email}, '%')
+        </if>
+        <if test="sex != null and sex != ''">
+            AND u.sex = #{sex}
+        </if>
+        <if test="avatar != null and avatar != ''">
+            AND u.avatar = #{avatar}
+        </if>
         <if test="status != null and status != ''">
             AND u.status = #{status}
         </if>
         <if test="phonenumber != null and phonenumber != ''">
             AND u.phonenumber like concat('%', #{phonenumber}, '%')
         </if>
+        <if test="loginIp != null and loginIp != ''">
+            AND u.login_ip = #{loginIp}
+        </if>
+        <if test="loginDate != null">
+            AND u.login_date = #{loginDate}
+        </if>
+        <if test="pwdUpdateDate != null">
+            AND u.pwd_update_date = #{pwdUpdateDate}
+        </if>
+        <if test="remark != null and remark != ''">
+            AND u.remark like concat('%', #{remark}, '%')
+        </if>
         <if test="params.beginTime != null and params.beginTime != ''">
-            <!-- 寮€濮嬫椂闂存绱?-->
+            <!-- 瀵偓婵妞傞梻瀛橆梾缁?-->
             AND date_format(u.create_time,'%Y%m%d') &gt;= date_format(#{params.beginTime},'%Y%m%d')
         </if>
         <if test="params.endTime != null and params.endTime != ''">
-            <!-- 缁撴潫鏃堕棿妫€绱?-->
+            <!-- 缂佹挻娼弮鍫曟？濡偓缁?-->
             AND date_format(u.create_time,'%Y%m%d') &lt;= date_format(#{params.endTime},'%Y%m%d')
         </if>
         <if test="deptId != null and deptId != 0">
             AND (u.dept_id = #{deptId} OR u.dept_id IN ( SELECT t.dept_id FROM sys_dept t WHERE find_in_set(#{deptId},
             ancestors) ))
         </if>
-        <!-- 鏁版嵁鑼冨洿杩囨护 -->
+        <!-- 閺佺増宓侀懠鍐ㄦ纯鏉╁洦鎶?-->
         ${params.dataScope}
     </select>
+
+    <sql id="allocatedUserConditions">
+        <if test="user.userId != null and user.userId != 0">
+            AND u.user_id = #{user.userId}
+        </if>
+        <if test="user.deptId != null and user.deptId != 0">
+            AND u.dept_id = #{user.deptId}
+        </if>
+        <if test="user.userName != null and user.userName != ''">
+            AND u.user_name like concat('%', #{user.userName}, '%')
+        </if>
+        <if test="user.userType != null and user.userType != ''">
+            AND u.user_type = #{user.userType}
+        </if>
+        <if test="user.nickName != null and user.nickName != ''">
+            AND u.nick_name like concat('%', #{user.nickName}, '%')
+        </if>
+        <if test="user.email != null and user.email != ''">
+            AND u.email like concat('%', #{user.email}, '%')
+        </if>
+        <if test="user.phonenumber != null and user.phonenumber != ''">
+            AND u.phonenumber like concat('%', #{user.phonenumber}, '%')
+        </if>
+        <if test="user.sex != null and user.sex != ''">
+            AND u.sex = #{user.sex}
+        </if>
+        <if test="user.avatar != null and user.avatar != ''">
+            AND u.avatar = #{user.avatar}
+        </if>
+        <if test="user.status != null and user.status != ''">
+            AND u.status = #{user.status}
+        </if>
+        <if test="user.loginIp != null and user.loginIp != ''">
+            AND u.login_ip = #{user.loginIp}
+        </if>
+        <if test="user.loginDate != null">
+            AND u.login_date = #{user.loginDate}
+        </if>
+        <if test="user.pwdUpdateDate != null">
+            AND u.pwd_update_date = #{user.pwdUpdateDate}
+        </if>
+        <if test="user.remark != null and user.remark != ''">
+            AND u.remark like concat('%', #{user.remark}, '%')
+        </if>
+        <if test="user.params.beginTime != null and user.params.beginTime != ''">
+            AND u.create_time &gt;= #{user.params.beginTime}
+        </if>
+        <if test="user.params.endTime != null and user.params.endTime != ''">
+            AND u.create_time &lt;= #{user.params.endTime}
+        </if>
+    </sql>
 
     <select id="selectAllocatedList" resultMap="SysUserResult">
         select distinct u.user_id, u.dept_id, u.user_name, u.nick_name, u.email, u.phonenumber, u.status, u.create_time
@@ -100,13 +273,8 @@
         left join sys_user_role ur on u.user_id = ur.user_id
         left join sys_role r on r.role_id = ur.role_id
         where u.del_flag = '0' and r.role_id = #{roleId}
-        <if test="user.userName != null and user.userName != ''">
-            AND u.user_name like concat('%', #{user.userName}, '%')
-        </if>
-        <if test="user.phonenumber != null and user.phonenumber != ''">
-            AND u.phonenumber like concat('%', #{user.phonenumber}, '%')
-        </if>
-        <!-- 鏁版嵁鑼冨洿杩囨护 -->
+        <include refid="allocatedUserConditions"/>
+        <!-- 閺佺増宓侀懠鍐ㄦ纯鏉╁洦鎶?-->
         ${user.params.dataScope}
     </select>
 
@@ -119,13 +287,8 @@
         where u.del_flag = '0' and (r.role_id != #{roleId} or r.role_id IS NULL)
         and u.user_id not in (select u.user_id from sys_user u inner join sys_user_role ur on u.user_id = ur.user_id and
         ur.role_id = #{roleId})
-        <if test="user.userName != null and user.userName != ''">
-            AND u.user_name like concat('%', #{user.userName}, '%')
-        </if>
-        <if test="user.phonenumber != null and user.phonenumber != ''">
-            AND u.phonenumber like concat('%', #{user.phonenumber}, '%')
-        </if>
-        <!-- 鏁版嵁鑼冨洿杩囨护 -->
+        <include refid="allocatedUserConditions"/>
+        <!-- 閺佺増宓侀懠鍐ㄦ纯鏉╁洦鎶?-->
         ${user.params.dataScope}
     </select>
 
@@ -159,158 +322,6 @@
         where email = #{email}
           and del_flag = '0' limit 1
     </select>
-
-    <insert id="insertUser" parameterType="com.hk.system.api.domain.User" useGeneratedKeys="true"
-            keyProperty="userId">
-        insert into sys_user(
-        <if test="userId != null and userId != 0">
-            user_id,
-        </if>
-        <if test="deptId != null and deptId != 0">
-            dept_id,
-        </if>
-        <if test="userName != null and userName != ''">
-            user_name,
-        </if>
-        <if test="userType != null and userType != ''">
-            user_type,
-        </if>
-        <if test="nickName != null and nickName != ''">
-            nick_name,
-        </if>
-        <if test="email != null and email != ''">
-            email,
-        </if>
-        <if test="avatar != null and avatar != ''">
-            avatar,
-        </if>
-        <if test="phonenumber != null and phonenumber != ''">
-            phonenumber,
-        </if>
-        <if test="sex != null and sex != ''">
-            sex,
-        </if>
-        <if test="password != null and password != ''">
-            password,
-        </if>
-        <if test="status != null and status != ''">
-            status,
-        </if>
-        <if test="pwdUpdateDate != null">
-            pwd_update_date,
-        </if>
-        <if test="createBy != null and createBy != ''">
-            create_by,
-        </if>
-        <if test="remark != null and remark != ''">
-            remark,
-        </if>
-        create_time
-        )values(
-        <if test="userId != null and userId != ''">
-            #{userId},
-        </if>
-        <if test="deptId != null and deptId != ''">
-            #{deptId},
-        </if>
-        <if test="userName != null and userName != ''">
-            #{userName},
-        </if>
-        <if test="userType != null and userType != ''">
-            #{userType},
-        </if>
-        <if test="nickName != null and nickName != ''">
-            #{nickName},
-        </if>
-        <if test="email != null and email != ''">
-            #{email},
-        </if>
-        <if test="avatar != null and avatar != ''">
-            #{avatar},
-        </if>
-        <if test="phonenumber != null and phonenumber != ''">
-            #{phonenumber},
-        </if>
-        <if test="sex != null and sex != ''">
-            #{sex},
-        </if>
-        <if test="password != null and password != ''">
-            #{password},
-        </if>
-        <if test="status != null and status != ''">
-            #{status},
-        </if>
-        <if test="pwdUpdateDate != null">
-            #{pwdUpdateDate},
-        </if>
-        <if test="createBy != null and createBy != ''">
-            #{createBy},
-        </if>
-        <if test="remark != null and remark != ''">
-            #{remark},
-        </if>
-        sysdate()
-        )
-    </insert>
-
-    <insert id="batchInsert">
-        insert into sys_user
-        (dept_id, user_name, user_type, nick_name, email, avatar, phonenumber, sex, password,
-        status, del_flag, pwd_update_date, create_by, create_time, remark)
-        values
-        <foreach collection="list" item="item" separator=",">
-            (#{item.deptId}, #{item.userName}, #{item.userType}, #{item.nickName}, #{item.email},
-            #{item.avatar}, #{item.phonenumber}, #{item.sex}, #{item.password}, #{item.status},
-            #{item.delFlag}, #{item.pwdUpdateDate}, #{item.createBy}, sysdate(), #{item.remark})
-        </foreach>
-    </insert>
-
-    <update id="updateUser" parameterType="com.hk.system.api.domain.User">
-        update sys_user
-        <set>
-            <if test="deptId != 0">
-                dept_id = #{deptId},
-            </if>
-            <if test="nickName != null and nickName != ''">
-                nick_name = #{nickName},
-            </if>
-            <if test="userType != null and userType != ''">
-                user_type = #{userType},
-            </if>
-            <if test="email != null ">
-                email = #{email},
-            </if>
-            <if test="phonenumber != null ">
-                phonenumber = #{phonenumber},
-            </if>
-            <if test="sex != null and sex != ''">
-                sex = #{sex},
-            </if>
-            <if test="avatar != null and avatar != ''">
-                avatar = #{avatar},
-            </if>
-            <if test="password != null and password != ''">
-                password = #{password},
-            </if>
-            <if test="status != null and status != ''">
-                status = #{status},
-            </if>
-            <if test="loginIp != null and loginIp != ''">
-                login_ip = #{loginIp},
-            </if>
-            <if test="loginDate != null">
-                login_date = #{loginDate},
-            </if>
-            <if test="updateBy != null and updateBy != ''">
-                update_by = #{updateBy},
-            </if>
-            <if test="remark != null">
-                remark = #{remark},
-            </if>
-            update_time = sysdate()
-        </set>
-        where user_id = #{userId}
-    </update>
 
     <update id="updateUserStatus" parameterType="com.hk.system.api.domain.User">
         update sys_user
@@ -353,4 +364,18 @@
             #{userId}
         </foreach>
     </delete>
+
+    <insert id="executeBatchInsert">
+        insert into sys_user (<include refid="batchInsertColumns"/>)
+        values <include refid="batchInsertValues"/>
+    </insert>
+
+    <update id="executeBatchUpdate">
+        update sys_user
+        set <include refid="batchUpdateSet"/>
+        where user_id in
+        <foreach collection="list" item="item" open="(" separator="," close=")">
+            #{item.userId}
+        </foreach>
+    </update>
 </mapper>

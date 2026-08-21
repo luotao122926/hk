@@ -31,6 +31,8 @@
                status,
                create_by,
                create_time,
+               update_by,
+               update_time,
                remark
         from sys_dict_data
     </sql>
@@ -38,17 +40,34 @@
     <select id="selectDictDataList" parameterType="com.hk.system.api.domain.DictData" resultMap="SysDictDataResult">
         <include refid="selectDictDataVo"/>
         <where>
+            <if test="dictCode != null">
+                AND dict_code = #{dictCode}
+            </if>
+            <if test="dictSort != null">
+                AND dict_sort = #{dictSort}
+            </if>
             <if test="dictType != null and dictType != ''">
                 AND dict_type = #{dictType}
             </if>
             <if test="dictLabel != null and dictLabel != ''">
                 AND dict_label like concat('%', #{dictLabel}, '%')
             </if>
+            <if test="dictValue != null and dictValue != ''">
+                AND dict_value like concat('%', #{dictValue}, '%')
+            </if>
+            <if test="cssClass != null and cssClass != ''">
+                AND css_class = #{cssClass}
+            </if>
+            <if test="listClass != null and listClass != ''">
+                AND list_class = #{listClass}
+            </if>
+            <if test="isDefault != null and isDefault != ''">
+                AND is_default = #{isDefault}
+            </if>
             <if test="status != null and status != ''">
                 AND status = #{status}
             </if>
         </where>
-        order by dict_sort asc
     </select>
 
     <select id="selectDictDataByType" parameterType="java.lang.String" resultMap="SysDictDataResult">

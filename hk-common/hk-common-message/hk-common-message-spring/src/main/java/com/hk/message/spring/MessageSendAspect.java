@@ -47,9 +47,9 @@ public class MessageSendAspect {
     /**
      * 创建消息切面。
      *
-     * @param contextFactory 上下文工厂
+     * @param contextFactory     上下文工厂
      * @param expressionResolver 表达式解析器
-     * @param publisher 消息发布器
+     * @param publisher          消息发布器
      */
     public MessageSendAspect(
             MessageExpressionContextFactory contextFactory,
@@ -63,7 +63,7 @@ public class MessageSendAspect {
     /**
      * 拦截消息发送注解方法。
      *
-     * @param joinPoint 方法切点
+     * @param joinPoint  方法切点
      * @param annotation 消息注解
      * @return 原方法返回值
      * @throws Throwable 原方法异常
@@ -120,7 +120,7 @@ public class MessageSendAspect {
     /**
      * 发布消息或注册事务提交回调。
      *
-     * @param command 消息命令
+     * @param command     消息命令
      * @param afterCommit 是否等待事务提交
      */
     private void publish(MessageCommand command, boolean afterCommit) {

@@ -8,8 +8,8 @@ import {
     listPageOptions,
     listPages,
     listSystemOptions,
-    type PageRow,
     type MenuTreeNode,
+    type PageRow,
     type SystemModuleRow,
     updatePage
 } from '@hk/core'
@@ -75,9 +75,6 @@ export function useSystemPages() {
         systemOptionsRequest = (async () => {
             const response = await listSystemOptions()
             systems.value = response.data || []
-            if (!query.systemId && systems.value.length) {
-                query.systemId = systems.value[0]?.systemId || ''
-            }
             systemOptionsLoaded = true
         })()
         try {
@@ -185,7 +182,7 @@ export function useSystemPages() {
         }
     }
 
-    async function submitCopy(payload: {targetSystemId: string | number; targetMenuId: string | number}) {
+    async function submitCopy(payload: { targetSystemId: string | number; targetMenuId: string | number }) {
         const pageId = copySource.value?.pageId
         if (!pageId || !copySourceSystemId.value) {
             copyErrorMessage.value = '缺少来源页面或来源系统'

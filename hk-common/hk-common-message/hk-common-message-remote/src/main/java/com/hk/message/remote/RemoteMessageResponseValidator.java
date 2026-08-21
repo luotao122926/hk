@@ -19,9 +19,9 @@ final class RemoteMessageResponseValidator {
     /**
      * 校验远程调用成功并返回响应数据。
      *
-     * @param response 远程调用响应
+     * @param response  远程调用响应
      * @param operation 操作说明
-     * @param <T> 响应数据类型
+     * @param <T>       响应数据类型
      * @return 响应数据，业务允许为空时可返回空
      */
     static <T> T requireData(R<T> response, String operation) {
@@ -37,7 +37,7 @@ final class RemoteMessageResponseValidator {
     /**
      * 校验远程调用成功且业务结果为 true。
      *
-     * @param response 远程调用响应
+     * @param response  远程调用响应
      * @param operation 操作说明
      */
     static void requireTrue(R<Boolean> response, String operation) {

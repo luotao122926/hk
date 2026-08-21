@@ -65,7 +65,8 @@ function handleSubmit() {
         </label>
         <label class="dialog-field">
           <span>状态</span>
-          <SystemSelectField v-model="localModel.status" :options="[{value:'0',label:'启用'},{value:'1',label:'停用'}]" placeholder="请选择" />
+          <SystemSelectField v-model="localModel.status" :options="[{value:'0',label:'启用'},{value:'1',label:'停用'}]"
+                             placeholder="请选择"/>
         </label>
         <label class="dialog-field dialog-field--full">
           <span>备注</span>

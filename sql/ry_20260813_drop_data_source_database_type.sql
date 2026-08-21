@@ -3,7 +3,8 @@
  */
 set names utf8mb4;
 
-set @database_type_column_exists := (
+set
+@database_type_column_exists := (
     select count(1)
     from information_schema.columns
     where table_schema = database()
@@ -11,7 +12,8 @@ set @database_type_column_exists := (
       and column_name = 'database_type'
 );
 
-set @drop_database_type_sql := if(
+set
+@drop_database_type_sql := if(
     @database_type_column_exists > 0,
     'alter table sys_data_source_config drop column database_type',
     'select 1'

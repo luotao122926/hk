@@ -97,7 +97,9 @@ function handleExport() {
           </label>
           <label class="job-log-field">
             <span>执行状态</span>
-            <SystemSelectField v-model="query.status" :options="[{value:'',label:'全部'},{value:'0',label:'成功'},{value:'1',label:'失败'}]" placeholder="请选择" />
+            <SystemSelectField v-model="query.status"
+                               :options="[{value:'',label:'全部'},{value:'0',label:'成功'},{value:'1',label:'失败'}]"
+                               placeholder="请选择"/>
           </label>
           <SystemDateRangeField v-model:end="query.endTime" v-model:start="query.beginTime"/>
           <div class="job-log-actions">
@@ -106,8 +108,11 @@ function handleExport() {
             </button>
             <SystemMoreActions>
               <button data-button-access-ignore="true" type="button" @click="handleReset">重置</button>
-              <button :disabled="!rows.length" data-button-access-ignore="true" type="button" @click="handleExport">导出</button>
-              <button :disabled="cleaning" class="job-log-danger" data-button-access-ignore="true" type="button" @click="handleClean">
+              <button :disabled="!rows.length" data-button-access-ignore="true" type="button" @click="handleExport">
+                导出
+              </button>
+              <button :disabled="cleaning" class="job-log-danger" data-button-access-ignore="true" type="button"
+                      @click="handleClean">
                 {{ cleaning ? '清空中...' : '清空日志' }}
               </button>
             </SystemMoreActions>
@@ -135,12 +140,14 @@ function handleExport() {
               <td>{{ row.jobName || '-' }}</td>
               <td>{{ row.jobGroup || '-' }}</td>
               <td>{{ row.invokeTarget || '-' }}</td>
-              <td><span :class="row.status === '0' ? 'is-success' : 'is-failed'" class="job-log-status">{{ row.status === '0' ? '成功' : '失败' }}</span></td>
+              <td><span :class="row.status === '0' ? 'is-success' : 'is-failed'"
+                        class="job-log-status">{{ row.status === '0' ? '成功' : '失败' }}</span></td>
               <td>{{ row.exceptionInfo || row.jobMessage || '-' }}</td>
               <td>{{ formatDisplayTime(row.startTime || row.createTime) }}</td>
               <td>
                 <div class="job-log-row-actions">
-                  <button :disabled="deletingId === row.jobLogId" class="job-log-link job-log-danger" type="button" @click="handleDelete(row)">
+                  <button :disabled="deletingId === row.jobLogId" class="job-log-link job-log-danger" type="button"
+                          @click="handleDelete(row)">
                     {{ deletingId === row.jobLogId ? '删除中...' : '删除' }}
                   </button>
                 </div>
@@ -150,7 +157,8 @@ function handleExport() {
           </table>
         </div>
         <div v-else-if="!loading" class="job-log-empty">暂无任务日志</div>
-        <SystemPagination v-model:page-num="query.pageNum" v-model:page-size="query.pageSize" :total="total" @change="fetchLogs"/>
+        <SystemPagination v-model:page-num="query.pageNum" v-model:page-size="query.pageSize" :total="total"
+                          @change="fetchLogs"/>
       </div>
     </section>
   </div>

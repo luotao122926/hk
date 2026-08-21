@@ -1,17 +1,12 @@
 package com.hk.common.core.common.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.hk.common.core.common.service.CommonService;
 import com.hk.common.core.domain.R;
 import com.hk.common.core.utils.SpringUtils;
 import org.springframework.stereotype.Service;
 
 import java.lang.reflect.Method;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 /**
  * 系统通用对象服务，负责通过受控反射调用业务 Service。
@@ -40,7 +35,7 @@ public class CommonServiceImpl implements CommonService {
      * 根据 DTO 查询并转换为 VO 集合。
      *
      * @param objectClass DTO 类型
-     * @param query DTO 查询参数
+     * @param query       DTO 查询参数
      * @return VO 集合
      */
     @Override
@@ -60,7 +55,7 @@ public class CommonServiceImpl implements CommonService {
      * 根据 Map 查询并转换为 VO 集合。
      *
      * @param objectClass DTO 或实体类型
-     * @param query Map 查询参数
+     * @param query       Map 查询参数
      * @return VO 集合
      */
     @Override
@@ -80,7 +75,7 @@ public class CommonServiceImpl implements CommonService {
      * 根据 Map 查询原始对象集合并转换为 Map。
      *
      * @param objectClass DTO 或实体类型
-     * @param query Map 查询参数
+     * @param query       Map 查询参数
      * @return 原始对象 Map 集合
      */
     @Override
@@ -104,7 +99,7 @@ public class CommonServiceImpl implements CommonService {
      * 根据主键查询并转换为 VO。
      *
      * @param objectClass DTO 或实体类型
-     * @param id 主键
+     * @param id          主键
      * @return VO 对象
      */
     @Override
@@ -124,7 +119,7 @@ public class CommonServiceImpl implements CommonService {
      * 根据 DTO 新增业务对象。
      *
      * @param objectClass DTO 类型
-     * @param object 新增 DTO
+     * @param object      新增 DTO
      * @return 是否新增成功
      */
     @Override
@@ -136,7 +131,7 @@ public class CommonServiceImpl implements CommonService {
      * 根据 DTO 修改业务对象。
      *
      * @param objectClass DTO 类型
-     * @param object 修改 DTO
+     * @param object      修改 DTO
      * @return 是否修改成功
      */
     @Override
@@ -148,7 +143,7 @@ public class CommonServiceImpl implements CommonService {
      * 根据主键数组批量删除业务对象。
      *
      * @param objectClass DTO 或实体类型
-     * @param ids 主键数组
+     * @param ids         主键数组
      * @return 是否删除成功
      */
     @Override
@@ -167,8 +162,8 @@ public class CommonServiceImpl implements CommonService {
     /**
      * 转换 DTO 并调用受控写操作。
      *
-     * @param objectClass DTO 类型
-     * @param object DTO 写操作参数
+     * @param objectClass     DTO 类型
+     * @param object          DTO 写操作参数
      * @param allowedPrefixes 允许的方法名前缀
      * @return 是否操作成功
      */
@@ -197,9 +192,9 @@ public class CommonServiceImpl implements CommonService {
     /**
      * 调用受控的 Service 方法。
      *
-     * @param serviceClass Service 接口类型
-     * @param methodName 方法名
-     * @param argument 方法入参
+     * @param serviceClass    Service 接口类型
+     * @param methodName      方法名
+     * @param argument        方法入参
      * @param allowedPrefixes 允许的方法名前缀
      * @return 方法返回结果
      * @throws ReflectiveOperationException 反射调用失败时抛出
@@ -217,7 +212,7 @@ public class CommonServiceImpl implements CommonService {
     /**
      * 判断方法名是否符合允许的前缀。
      *
-     * @param methodName 方法名
+     * @param methodName      方法名
      * @param allowedPrefixes 允许的方法名前缀
      * @return 是否允许调用
      */
@@ -314,8 +309,8 @@ public class CommonServiceImpl implements CommonService {
      * 校验 Service 类型并反射调用查询方法。
      *
      * @param serviceClass Service 接口类型
-     * @param methodName 查询方法名
-     * @param argument 查询入参
+     * @param methodName   查询方法名
+     * @param argument     查询入参
      * @return 查询结果
      * @throws ReflectiveOperationException 反射调用失败时抛出
      */
@@ -333,9 +328,9 @@ public class CommonServiceImpl implements CommonService {
      * 调用 Map 查询方法，并兼容尚未提供 Map 重载的旧 Service。
      *
      * @param serviceClass Service 接口类型
-     * @param methodName 查询方法名
-     * @param params 查询参数
-     * @param entityClass 实体类型
+     * @param methodName   查询方法名
+     * @param params       查询参数
+     * @param entityClass  实体类型
      * @return 查询结果
      * @throws ReflectiveOperationException 反射调用失败时抛出
      */
@@ -358,8 +353,8 @@ public class CommonServiceImpl implements CommonService {
     /**
      * 查找能够接收指定参数类型的公开方法。
      *
-     * @param serviceClass Service 接口类型
-     * @param methodName 方法名
+     * @param serviceClass  Service 接口类型
+     * @param methodName    方法名
      * @param argumentClass 入参类型
      * @return 匹配的方法
      * @throws NoSuchMethodException 未找到匹配方法时抛出
@@ -378,7 +373,7 @@ public class CommonServiceImpl implements CommonService {
     /**
      * 将查询结果转换为指定 VO 集合。
      *
-     * @param result 查询结果
+     * @param result  查询结果
      * @param voClass VO 类型
      * @return VO 集合
      */
@@ -410,11 +405,11 @@ public class CommonServiceImpl implements CommonService {
     /**
      * 通用对象的反射元数据。
      *
-     * @param simpleName 对象简单名称
+     * @param simpleName    对象简单名称
      * @param operationName Service 方法使用的业务名称
-     * @param entityClass 实体类型
-     * @param voClass VO 类型
-     * @param serviceClass Service 类型
+     * @param entityClass   实体类型
+     * @param voClass       VO 类型
+     * @param serviceClass  Service 类型
      */
     private record ResourceMetadata(String simpleName, String operationName, Class<?> entityClass,
                                     Class<?> voClass, Class<?> serviceClass) {

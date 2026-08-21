@@ -11,11 +11,11 @@ import {
     listRoles,
     type RoleRow,
     type RoleUserRow,
+    type TenantOption,
     type TreeNode,
     updateRole,
     updateRoleDataScope,
-    updateRoleTenantScope,
-    type TenantOption
+    updateRoleTenantScope
 } from '@hk/core'
 import {
     buildRoleResourceSelection,

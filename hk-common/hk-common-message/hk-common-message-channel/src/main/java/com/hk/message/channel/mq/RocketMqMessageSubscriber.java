@@ -42,8 +42,8 @@ public class RocketMqMessageSubscriber {
     /**
      * 创建并启动 RocketMQ 广播消费者。
      *
-     * @param properties 消息通道配置
-     * @param objectMapper JSON 反序列化器
+     * @param properties        消息通道配置
+     * @param objectMapper      JSON 反序列化器
      * @param inboundDispatcher 消息入站统一分发器
      * @throws MQClientException RocketMQ 消费者启动失败时抛出
      */
@@ -69,11 +69,11 @@ public class RocketMqMessageSubscriber {
      * 逐条反序列化 RocketMQ 消息并执行统一消息分发。
      *
      * @param messages RocketMQ 消息批次
-     * @param context RocketMQ 并发消费上下文
+     * @param context  RocketMQ 并发消费上下文
      * @return RocketMQ 消费结果
      */
     private ConsumeConcurrentlyStatus consume(List<MessageExt> messages,
-                                               ConsumeConcurrentlyContext context) {
+                                              ConsumeConcurrentlyContext context) {
         for (MessageExt message : messages) {
             try {
                 MessageEnvelope envelope = objectMapper.readValue(message.getBody(), MessageEnvelope.class);

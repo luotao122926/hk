@@ -8,11 +8,7 @@ import com.hk.common.file.domain.FileDownloadResult;
 import com.hk.common.file.domain.FileInfo;
 import com.hk.common.file.domain.FileUploadRequest;
 import com.hk.common.file.enums.FileStorageType;
-import io.minio.GetObjectArgs;
-import io.minio.GetObjectResponse;
-import io.minio.MinioClient;
-import io.minio.PutObjectArgs;
-import io.minio.RemoveObjectArgs;
+import io.minio.*;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Component;
 import org.springframework.web.multipart.MultipartFile;
@@ -45,7 +41,7 @@ public class MinioFileStorageClient extends AbstractFileStorageClient {
     /**
      * 创建 MinIO 文件存储客户端。
      *
-     * @param properties 公共文件组件配置属性
+     * @param properties          公共文件组件配置属性
      * @param minioClientProvider MinIO 客户端提供器
      */
     public MinioFileStorageClient(FileProperties properties, ObjectProvider<MinioClient> minioClientProvider) {
@@ -157,7 +153,7 @@ public class MinioFileStorageClient extends AbstractFileStorageClient {
      * 根据文件业务存储目录规范化对象名称。
      *
      * @param objectName MinIO 对象名称
-     * @param request 文件下载请求
+     * @param request    文件下载请求
      * @return 规范化后的 MinIO 对象名称
      */
     private String normalizeObjectName(String objectName, FileDownloadRequest request) {
@@ -195,9 +191,9 @@ public class MinioFileStorageClient extends AbstractFileStorageClient {
     /**
      * 拼接文件访问地址。
      *
-     * @param domain 文件访问域名
+     * @param domain     文件访问域名
      * @param bucketName 存储桶名称
-     * @param fileKey 文件存储唯一标识
+     * @param fileKey    文件存储唯一标识
      * @return 文件访问地址
      */
     protected String joinUrl(String domain, String bucketName, String fileKey) {

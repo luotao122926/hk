@@ -6,9 +6,9 @@ import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.utils.SpringUtils;
 import com.hk.common.core.utils.StringUtils;
 import com.hk.common.security.utils.SecurityUtils;
+import com.hk.system.api.convert.RoleConvert;
 import com.hk.system.api.domain.Role;
 import com.hk.system.api.domain.System;
-import com.hk.system.api.convert.RoleConvert;
 import com.hk.system.api.domain.dto.RoleDTO;
 import com.hk.system.domain.*;
 import com.hk.system.domain.vo.RoleResourceTree;
@@ -303,7 +303,7 @@ public class RoleServiceImpl extends ServiceImpl<RoleMapper, Role> implements IR
     @Transactional(rollbackFor = Exception.class)
     public int insertRole(RoleDTO role) {
         Role entity = roleConvert.toEntity(role);
-        int rows = roleMapper.insertRole(entity);
+        int rows = roleMapper.insert(entity);
         role.setRoleId(entity.getRoleId());
         replaceRoleResources(role);
         replaceRoleTenants(role);
@@ -318,7 +318,7 @@ public class RoleServiceImpl extends ServiceImpl<RoleMapper, Role> implements IR
     @Override
     @Transactional(rollbackFor = Exception.class)
     public int updateRole(RoleDTO role) {
-        int rows = roleMapper.updateRole(roleConvert.toEntity(role));
+        int rows = roleMapper.updateById(roleConvert.toEntity(role));
         replaceRoleResources(role);
         if (role.getTenantIds() != null) {
             replaceRoleTenants(role);
@@ -328,13 +328,13 @@ public class RoleServiceImpl extends ServiceImpl<RoleMapper, Role> implements IR
 
     @Override
     public int updateRoleStatus(Role role) {
-        return roleMapper.updateRole(role);
+        return roleMapper.updateById(role);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public int authDataScope(RoleDTO role) {
-        roleMapper.updateRole(roleConvert.toEntity(role));
+        roleMapper.updateById(roleConvert.toEntity(role));
         roleDeptMapper.deleteRoleDeptByRoleId(role.getRoleId());
         return insertRoleDept(role);
     }

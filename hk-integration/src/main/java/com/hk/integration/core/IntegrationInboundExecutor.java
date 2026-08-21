@@ -10,10 +10,10 @@ import com.hk.integration.model.IntegrationAuthDefinition;
 import com.hk.integration.model.IntegrationLogRecord;
 import com.hk.integration.model.context.IntegrationInboundContext;
 import com.hk.integration.model.response.IntegrationHandleResult;
-import com.hk.integration.spi.IntegrationInboundHandler;
 import com.hk.integration.service.IntegrationApiDefinitionService;
 import com.hk.integration.service.IntegrationAuthDefinitionService;
 import com.hk.integration.service.IntegrationLogRecordService;
+import com.hk.integration.spi.IntegrationInboundHandler;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -72,13 +72,13 @@ public class IntegrationInboundExecutor {
     /**
      * 创建第三方对外接入执行器。
      *
-     * @param apiDefinitionService 第三方接口定义服务
+     * @param apiDefinitionService  第三方接口定义服务
      * @param authDefinitionService 第三方接口鉴权配置服务
-     * @param authService 第三方接口独立鉴权服务
-     * @param logRecordService 第三方接口访问日志服务
-     * @param strategyRegistry 策略注册中心
-     * @param stagingDispatcher 中间表数据调度器
-     * @param objectMapper JSON 处理器
+     * @param authService           第三方接口独立鉴权服务
+     * @param logRecordService      第三方接口访问日志服务
+     * @param strategyRegistry      策略注册中心
+     * @param stagingDispatcher     中间表数据调度器
+     * @param objectMapper          JSON 处理器
      */
     public IntegrationInboundExecutor(
             IntegrationApiDefinitionService apiDefinitionService,
@@ -100,14 +100,14 @@ public class IntegrationInboundExecutor {
     /**
      * 执行第三方对外接入。
      *
-     * @param channelCode 第三方系统编码
-     * @param apiCode 第三方接口编码
-     * @param requestBody 请求报文
-     * @param headers 请求头参数
-     * @param queries 查询参数
+     * @param channelCode   第三方系统编码
+     * @param apiCode       第三方接口编码
+     * @param requestBody   请求报文
+     * @param headers       请求头参数
+     * @param queries       查询参数
      * @param requestMethod 实际请求方法
-     * @param requestPath 实际请求路径
-     * @param callerIp 调用方 IP 地址
+     * @param requestPath   实际请求路径
+     * @param callerIp      调用方 IP 地址
      * @return 处理结果
      */
     public IntegrationHandleResult execute(
@@ -168,10 +168,10 @@ public class IntegrationInboundExecutor {
      * 创建基础日志记录。
      *
      * @param channelCode 第三方系统编码
-     * @param apiCode 第三方接口编码
+     * @param apiCode     第三方接口编码
      * @param requestBody 请求报文
-     * @param callerIp 调用方 IP 地址
-     * @param startTime 开始时间
+     * @param callerIp    调用方 IP 地址
+     * @param startTime   开始时间
      * @return 日志记录
      */
     private IntegrationLogRecord createLogRecord(
@@ -205,7 +205,7 @@ public class IntegrationInboundExecutor {
     /**
      * 填充接口定义日志字段。
      *
-     * @param record 日志记录
+     * @param record     日志记录
      * @param definition 接口定义
      */
     private void fillDefinition(IntegrationLogRecord record, IntegrationApiDefinition definition) {
@@ -247,7 +247,7 @@ public class IntegrationInboundExecutor {
     /**
      * 完成并保存日志。
      *
-     * @param record 日志记录
+     * @param record    日志记录
      * @param startTime 开始时间
      */
     private void finishLog(IntegrationLogRecord record, LocalDateTime startTime) {

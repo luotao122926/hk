@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script lang="ts" setup>
 import SystemSelectField from '../components/SystemSelectField.vue'
 
 import {onMounted} from 'vue'
@@ -63,7 +63,8 @@ onMounted(fetchApis)
 </script>
 
 <template>
-  <AppShell :accent="service.accent" :env-label="runtimeEnv.appEnv" :title="`${service.title} / 系统接口`" description="">
+  <AppShell :accent="service.accent" :env-label="runtimeEnv.appEnv" :title="`${service.title} / 系统接口`"
+            description="">
     <div class="integration-page">
       <section class="hk-panel">
         <div class="integration-toolbar">
@@ -77,19 +78,28 @@ onMounted(fetchApis)
           </label>
           <label class="integration-field">
             <span>接口方向</span>
-            <SystemSelectField v-model="query.direction" :options="[{value:'',label:'全部'},{value:'INBOUND',label:'第三方访问当前服务'},{value:'OUTBOUND',label:'当前服务访问第三方'}]" placeholder="请选择" />
+            <SystemSelectField v-model="query.direction"
+                               :options="[{value:'',label:'全部'},{value:'INBOUND',label:'第三方访问当前服务'},{value:'OUTBOUND',label:'当前服务访问第三方'}]"
+                               placeholder="请选择"/>
           </label>
           <label class="integration-field">
             <span>操作类型</span>
-            <SystemSelectField v-model="query.operationType" :options="[{value:'',label:'全部'},{value:'PULL',label:'拉取'},{value:'PUSH',label:'推送'}]" placeholder="请选择" />
+            <SystemSelectField v-model="query.operationType"
+                               :options="[{value:'',label:'全部'},{value:'PULL',label:'拉取'},{value:'PUSH',label:'推送'}]"
+                               placeholder="请选择"/>
           </label>
           <div class="integration-actions">
-            <button :disabled="loading" class="integration-btn" data-button-name="查询" type="button" @click="handleSearch">
+            <button :disabled="loading" class="integration-btn" data-button-name="查询" type="button"
+                    @click="handleSearch">
               {{ loading ? '查询中...' : '查询' }}
             </button>
-            <button class="integration-btn integration-btn--create" data-button-name="新增" type="button" @click="openCreateForm">新增</button>
+            <button class="integration-btn integration-btn--create" data-button-name="新增" type="button"
+                    @click="openCreateForm">新增
+            </button>
             <SystemMoreActions>
-              <button class="integration-btn integration-btn--plain" data-button-name="重置" type="button" @click="handleReset">重置</button>
+              <button class="integration-btn integration-btn--plain" data-button-name="重置" type="button"
+                      @click="handleReset">重置
+              </button>
             </SystemMoreActions>
           </div>
         </div>
@@ -127,7 +137,7 @@ onMounted(fetchApis)
               <th>读取超时</th>
               <th>执行顺序</th>
               <th>状态</th>
-              <SystemAuditTableColumns mode="header" />
+              <SystemAuditTableColumns mode="header"/>
               <th class="system-table-operation-column">操作</th>
             </tr>
             </thead>
@@ -158,16 +168,19 @@ onMounted(fetchApis)
                   {{ row.enabled ? '启用' : '停用' }}
                 </span>
               </td>
-              <SystemAuditTableColumns :row="row" mode="cells" />
+              <SystemAuditTableColumns :row="row" mode="cells"/>
               <td>
                 <div class="integration-row-actions">
-                  <button class="integration-link" data-button-name="编辑" type="button" @click="openEditForm(row.id || '')">编辑</button>
+                  <button class="integration-link" data-button-name="编辑" type="button"
+                          @click="openEditForm(row.id || '')">编辑
+                  </button>
                   <button
                       class="integration-link integration-link--danger"
                       data-button-name="删除"
                       type="button"
                       @click="handleDelete(row.id || '', row.apiName || row.apiCode)"
-                  >删除</button>
+                  >删除
+                  </button>
                 </div>
               </td>
             </tr>
@@ -196,29 +209,163 @@ onMounted(fetchApis)
 </template>
 
 <style scoped>
-.integration-page { height: 100%; min-height: 0; display: flex; flex-direction: column; gap: 20px; }
-.integration-toolbar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; }
-.integration-field { display: grid; gap: 7px; }
-.integration-field span { color: #334155; font-size: 13px; font-weight: 700; }
-.integration-field input, .integration-field select { width: 100%; border: 1px solid rgba(148, 163, 184, 0.35); background: #fff; color: #0f172a; }
-.integration-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-left: auto; }
-.integration-btn { border: 0; background: #0f766e; color: #fff; font-weight: 700; cursor: pointer; }
-.integration-btn--create { background: #2563eb; }
-.integration-btn--plain { background: #e2e8f0; color: #0f172a; }
-.integration-btn:disabled { opacity: 0.65; cursor: not-allowed; }
-.integration-results { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
-.integration-summary { display: flex; align-items: baseline; gap: 8px; margin-bottom: 14px; color: #64748b; font-size: 13px; }
-.integration-summary strong { color: #0f172a; font-size: 22px; }
-.integration-error { margin: 0 0 14px; padding: 11px 13px; border-radius: 6px; background: #fef2f2; color: #b91c1c; }
-.integration-table-wrap { width: 100%; min-height: 0; }
-.integration-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
-.integration-table th, .integration-table td { padding: 12px 10px; border-bottom: 1px solid rgba(148, 163, 184, 0.2); text-align: left; font-size: 13px; }
-.integration-table th { background: #f8fafc; color: #475569; font-weight: 700; }
-.integration-status { display: inline-flex; padding: 4px 8px; border-radius: 6px; font-size: 12px; font-weight: 700; }
-.integration-status.is-active { background: #dcfce7; color: #166534; }
-.integration-status.is-inactive { background: #fee2e2; color: #991b1b; }
-.integration-row-actions { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; }
-.integration-link { border: 0; background: transparent; color: #0f766e; font-weight: 700; cursor: pointer; }
-.integration-link--danger { color: #dc2626; }
-.integration-empty { padding: 48px 0; color: #64748b; text-align: center; }
+.integration-page {
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.integration-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.integration-field {
+  display: grid;
+  gap: 7px;
+}
+
+.integration-field span {
+  color: #334155;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.integration-field input, .integration-field select {
+  width: 100%;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: #fff;
+  color: #0f172a;
+}
+
+.integration-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.integration-btn {
+  border: 0;
+  background: #0f766e;
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.integration-btn--create {
+  background: #2563eb;
+}
+
+.integration-btn--plain {
+  background: #e2e8f0;
+  color: #0f172a;
+}
+
+.integration-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.integration-results {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.integration-summary {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 14px;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.integration-summary strong {
+  color: #0f172a;
+  font-size: 22px;
+}
+
+.integration-error {
+  margin: 0 0 14px;
+  padding: 11px 13px;
+  border-radius: 6px;
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+.integration-table-wrap {
+  width: 100%;
+  min-height: 0;
+}
+
+.integration-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.integration-table th, .integration-table td {
+  padding: 12px 10px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+  text-align: left;
+  font-size: 13px;
+}
+
+.integration-table th {
+  background: #f8fafc;
+  color: #475569;
+  font-weight: 700;
+}
+
+.integration-status {
+  display: inline-flex;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.integration-status.is-active {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.integration-status.is-inactive {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.integration-row-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: nowrap;
+}
+
+.integration-link {
+  border: 0;
+  background: transparent;
+  color: #0f766e;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.integration-link--danger {
+  color: #dc2626;
+}
+
+.integration-empty {
+  padding: 48px 0;
+  color: #64748b;
+  text-align: center;
+}
 </style>

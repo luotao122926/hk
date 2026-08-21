@@ -29,7 +29,9 @@ import java.util.function.Function;
  * @author hk
  */
 public class BaseController {
-    /** 下拉选项固定分页条数。 */
+    /**
+     * 下拉选项固定分页条数。
+     */
     private static final int OPTION_PAGE_SIZE = 10;
 
     protected final Logger logger = LoggerFactory.getLogger(this.getClass());
@@ -71,14 +73,14 @@ public class BaseController {
      * 将数据库分页结果转换为统一下拉分页响应。
      *
      * @param sourceList PageHelper 返回的原始数据
-     * @param pageNum 当前页码
-     * @param converter 下拉选项转换函数
-     * @param <S> 原始数据类型
-     * @param <T> 选项值类型
+     * @param pageNum    当前页码
+     * @param converter  下拉选项转换函数
+     * @param <S>        原始数据类型
+     * @param <T>        选项值类型
      * @return 下拉分页响应
      */
     protected <S, T> LabelValuePage<T> getLabelValuePage(List<S> sourceList, int pageNum,
-                                                          Function<S, LabelValue<T>> converter) {
+                                                         Function<S, LabelValue<T>> converter) {
         long total = new PageInfo<>(sourceList).getTotal();
         LabelValuePage<T> result = new LabelValuePage<>();
         result.setRows(sourceList.stream().map(converter).toList());

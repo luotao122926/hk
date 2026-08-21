@@ -26,7 +26,7 @@ public class TenantDataSourceAutoConfiguration {
     /**
      * 创建租户运行时数据源管理器。
      *
-     * @param creator 数据源创建器
+     * @param creator    数据源创建器
      * @param dataSource Spring 主数据源
      * @return 租户运行时数据源管理器
      */

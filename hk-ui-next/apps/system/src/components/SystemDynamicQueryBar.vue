@@ -9,6 +9,8 @@ import {useSystemDynamicQuery} from '../composables/useSystemDynamicQuery'
 const props = withDefaults(defineProps<{
   query: Record<string, unknown>
   loading?: boolean
+  formValues?: Record<string, unknown>
+  contextValues?: Record<string, unknown>
 }>(), {loading: false})
 
 const emit = defineEmits<{
@@ -22,7 +24,15 @@ defineSlots<{
 }>()
 
 const dialogOpen = ref(false)
-const dynamicQuery = useSystemDynamicQuery(props.query)
+const valueScopes = {
+  get form() {
+    return props.formValues
+  },
+  get context() {
+    return props.contextValues
+  }
+}
+const dynamicQuery = useSystemDynamicQuery(props.query, valueScopes)
 
 function search() {
   emit('search', dynamicQuery.prepareSearch() as Record<string, unknown>)
@@ -50,7 +60,8 @@ function reset() {
 <template>
   <div class="system-dynamic-query-bar">
     <div class="system-dynamic-query-bar__fields">
-      <label v-for="field in dynamicQuery.selectedFields.value" :key="field.code" class="system-dynamic-query-bar__field">
+      <label v-for="field in dynamicQuery.selectedFields.value" :key="field.code"
+             class="system-dynamic-query-bar__field">
         <span class="system-dynamic-query-bar__label">{{ field.label }}</span>
         <SystemSelectField
             v-if="field.type === 'select'"
@@ -72,17 +83,18 @@ function reset() {
         />
         <input
             v-else
-            :value="String(query[field.code] ?? '')"
             :placeholder="field.placeholder || `请输入${field.label}`"
-            :type="field.type || 'text'"
             :step="field.type === 'number' ? 'any' : undefined"
+            :type="field.type || 'text'"
+            :value="String(query[field.code] ?? '')"
             @input="setInputValue(field.code, $event)"
             @keyup.enter="search"
         />
       </label>
     </div>
     <div class="system-dynamic-query-bar__actions">
-      <button class="system-dynamic-query-bar__search" data-button-name="查询" type="button" :disabled="loading" @click="search">
+      <button :disabled="loading" class="system-dynamic-query-bar__search" data-button-name="查询" type="button"
+              @click="search">
         {{ loading ? '查询中...' : '查询' }}
       </button>
       <slot name="actions"/>
@@ -120,13 +132,64 @@ function reset() {
   flex: 1 1 0;
   min-width: 0;
 }
-.system-dynamic-query-bar__field { display: grid; gap: 8px; min-width: 0; }
-.system-dynamic-query-bar__label { color: #334155; font-size: 13px; font-weight: 700; }
-.system-dynamic-query-bar__field > input { width: 100%; min-height: 42px; padding: 0 13px; border: 1.5px solid #c9dbe9; border-radius: 10px; background: #fbfdff; color: #16324a; outline: none; font: inherit; font-size: 14px; font-weight: 600; }
-.system-dynamic-query-bar__field > input:focus { border-color: #0099cc; box-shadow: 0 0 0 3px rgba(0, 153, 204, .11); }
-.system-dynamic-query-bar__actions { display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex: 0 0 auto; margin-left: auto; }
-.system-dynamic-query-bar__search { min-height: var(--system-control-height, 42px); padding: 0 16px; border: 0; border-radius: 10px; background: #0788b5; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
-.system-dynamic-query-bar__search:disabled { opacity: .62; cursor: not-allowed; }
+
+.system-dynamic-query-bar__field {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.system-dynamic-query-bar__label {
+  color: #334155;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.system-dynamic-query-bar__field > input {
+  width: 100%;
+  min-height: 42px;
+  padding: 0 13px;
+  border: 1.5px solid #c9dbe9;
+  border-radius: 10px;
+  background: #fbfdff;
+  color: #16324a;
+  outline: none;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.system-dynamic-query-bar__field > input:focus {
+  border-color: #0099cc;
+  box-shadow: 0 0 0 3px rgba(0, 153, 204, .11);
+}
+
+.system-dynamic-query-bar__actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  flex: 0 0 auto;
+  margin-left: auto;
+}
+
+.system-dynamic-query-bar__search {
+  min-height: var(--system-control-height, 42px);
+  padding: 0 16px;
+  border: 0;
+  border-radius: 10px;
+  background: #0788b5;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.system-dynamic-query-bar__search:disabled {
+  opacity: .62;
+  cursor: not-allowed;
+}
+
 @container (max-width: 1180px) {
   .system-dynamic-query-bar__fields {
     grid-template-columns: repeat(4, minmax(0, 1fr));

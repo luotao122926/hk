@@ -6,8 +6,19 @@
         <id property="menuId" column="menu_id"/>
         <id property="pageId" column="page_id"/>
     </resultMap>
+    <sql id="baseColumns">
+        system_id, menu_id, page_id
+    </sql>
+    <sql id="batchInsertColumns">
+        system_id, menu_id, page_id
+    </sql>
+    <sql id="batchInsertValues">
+        <foreach collection="list" item="item" separator=",">
+            (#{item.systemId}, #{item.menuId}, #{item.pageId})
+        </foreach>
+    </sql>
     <select id="selectMenuPageList" resultMap="Result">
-        select system_id,menu_id,page_id from sys_menu_page
+        select <include refid="baseColumns"/> from sys_menu_page
         <where>
             <if test="query.systemId != null">
                 and system_id=#{query.systemId}
@@ -31,14 +42,13 @@
         from sys_menu_page
         where system_id = #{systemId}
           and page_id = #{pageId}
-        order by menu_id
-        limit 1
+        order by menu_id limit 1
     </select>
     <select id="selectBySystemAndMenuIds" resultMap="Result">
         select system_id, menu_id, page_id
         from sys_menu_page
         where system_id = #{systemId}
-          and menu_id in
+        and menu_id in
         <foreach collection="menuIds" item="menuId" open="(" separator="," close=")">
             #{menuId}
         </foreach>
@@ -50,11 +60,9 @@
         where system_id = #{systemId}
           and page_id = #{pageId}
     </select>
-    <insert id="batchInsert">
-        insert ignore into sys_menu_page(system_id,menu_id,page_id) values
-        <foreach collection="list" item="item" separator=",">
-            (#{item.systemId},#{item.menuId},#{item.pageId})
-        </foreach>
+    <insert id="executeBatchInsert">
+        insert ignore into sys_menu_page (<include refid="batchInsertColumns"/>)
+        values <include refid="batchInsertValues"/>
     </insert>
     <delete id="deleteBySystemAndPage">
         delete

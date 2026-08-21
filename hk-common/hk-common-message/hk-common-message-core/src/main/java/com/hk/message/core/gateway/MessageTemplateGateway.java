@@ -13,7 +13,7 @@ public interface MessageTemplateGateway {
     /**
      * 查询启用的消息模板。
      *
-     * @param code 模板编码
+     * @param code    模板编码
      * @param channel 消息通道
      * @return 模板，不存在时返回空
      */

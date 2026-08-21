@@ -57,7 +57,9 @@ public class RoleVO extends BaseVO {
 
     private Long[] btnIds;
 
-    /** Authorized column identifiers. */
+    /**
+     * Authorized column identifiers.
+     */
     private Long[] columnIds;
 
     /**

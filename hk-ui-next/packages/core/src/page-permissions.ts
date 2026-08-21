@@ -11,7 +11,7 @@ import {getPermissionContext, getUserProfile, type PermissionContext, setPermiss
 export function usePagePermissions(initialContext?: PermissionContext) {
     const context = ref<PermissionContext>(initialContext || getPermissionContext())
     const buttonIds = ref<Array<string | number>>([])
-    const buttons = ref<Array<{btnId: string | number; name?: string}>>([])
+    const buttons = ref<Array<{ btnId: string | number; name?: string }>>([])
     const columns = ref<PermissionColumn[]>([])
     const columnCodes = ref<string[]>([])
     const columnPermissionConfigured = ref(true)

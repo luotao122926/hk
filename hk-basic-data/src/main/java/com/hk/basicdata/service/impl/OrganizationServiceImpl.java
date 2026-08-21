@@ -1,19 +1,15 @@
 package com.hk.basicdata.service.impl;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.hk.common.core.exception.ServiceException;
-import com.hk.common.core.utils.StringUtils;
 import com.hk.basicdata.domain.Organization;
 import com.hk.basicdata.mapper.OrganizationMapper;
 import com.hk.basicdata.service.IOrganizationService;
+import com.hk.common.core.exception.ServiceException;
+import com.hk.common.core.utils.StringUtils;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
-import java.util.Arrays;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 

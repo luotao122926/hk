@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script lang="ts" setup>
 import {onMounted} from 'vue'
 import {formatDisplayTime, showNotice} from '@hk/core'
 import CustomerFormDialog from '../components/CustomerFormDialog.vue'
@@ -10,8 +10,16 @@ const {
   fetchCustomers, openCreateForm, openEditForm, submitForm, removeCustomer, closeForm, resetFilters
 } = useCustomers()
 
-async function handleSearch() { query.pageNum = 1; await fetchCustomers() }
-async function handleReset() { resetFilters(); await fetchCustomers() }
+async function handleSearch() {
+  query.pageNum = 1;
+  await fetchCustomers()
+}
+
+async function handleReset() {
+  resetFilters();
+  await fetchCustomers()
+}
+
 async function handleDelete(id: number, customerName: string) {
   if (await showNotice(`确认删除客户“${customerName}”吗？`)) await removeCustomer(id)
 }
@@ -22,19 +30,31 @@ onMounted(fetchCustomers)
 <template>
   <main class="customer-page">
     <header class="customer-page__header">
-      <div><span>BASIC DATA</span><h1>客户管理</h1><p>维护客户等级、联系方式与地址资料</p></div>
+      <div><span>BASIC DATA</span>
+        <h1>客户管理</h1>
+        <p>维护客户等级、联系方式与地址资料</p></div>
       <button class="customer-command customer-command--primary" type="button" @click="openCreateForm">新增客户</button>
     </header>
 
     <section class="customer-filter-band">
-      <label><span>客户编码</span><input v-model.trim="query.customerCode" placeholder="请输入客户编码" @keyup.enter="handleSearch"/></label>
-      <label><span>客户名称</span><input v-model.trim="query.customerName" placeholder="请输入客户名称" @keyup.enter="handleSearch"/></label>
-      <label><span>客户等级</span><input v-model.trim="query.customerLevel" placeholder="请输入客户等级" @keyup.enter="handleSearch"/></label>
-      <label><span>联系方式</span><input v-model.trim="query.contactPhone" placeholder="请输入联系方式" @keyup.enter="handleSearch"/></label>
-      <label><span>状态</span><select v-model="query.status"><option value="">全部</option><option value="0">启用</option><option value="1">停用</option></select></label>
+      <label><span>客户编码</span><input v-model.trim="query.customerCode" placeholder="请输入客户编码"
+                                         @keyup.enter="handleSearch"/></label>
+      <label><span>客户名称</span><input v-model.trim="query.customerName" placeholder="请输入客户名称"
+                                         @keyup.enter="handleSearch"/></label>
+      <label><span>客户等级</span><input v-model.trim="query.customerLevel" placeholder="请输入客户等级"
+                                         @keyup.enter="handleSearch"/></label>
+      <label><span>联系方式</span><input v-model.trim="query.contactPhone" placeholder="请输入联系方式"
+                                         @keyup.enter="handleSearch"/></label>
+      <label><span>状态</span><select v-model="query.status">
+        <option value="">全部</option>
+        <option value="0">启用</option>
+        <option value="1">停用</option>
+      </select></label>
       <div class="customer-filter-band__actions">
         <button class="customer-command customer-command--ghost" type="button" @click="handleReset">重置</button>
-        <button :disabled="loading" class="customer-command customer-command--primary" type="button" @click="handleSearch">{{ loading ? '查询中...' : '查询' }}</button>
+        <button :disabled="loading" class="customer-command customer-command--primary" type="button"
+                @click="handleSearch">{{ loading ? '查询中...' : '查询' }}
+        </button>
       </div>
     </section>
 
@@ -43,18 +63,45 @@ onMounted(fetchCustomers)
       <p v-if="listError" class="customer-results__error">{{ listError }}</p>
       <div class="customer-table-wrap">
         <table v-if="hasRows" class="customer-table">
-          <thead><tr><th>ID</th><th>客户编码</th><th>客户名称</th><th>客户等级</th><th>联系方式</th><th>地址</th><th>状态</th><th>创建时间</th><th class="customer-table__operation">操作</th></tr></thead>
-          <tbody><tr v-for="row in rows" :key="row.id">
-            <td>{{ row.id }}</td><td>{{ row.customerCode }}</td><td>{{ row.customerName }}</td><td>{{ row.customerLevel }}</td><td>{{ row.contactPhone }}</td><td>{{ row.address || '-' }}</td>
-            <td><span :class="row.status === '0' ? 'is-enabled' : 'is-disabled'" class="customer-status">{{ row.status === '0' ? '启用' : '停用' }}</span></td>
+          <thead>
+          <tr>
+            <th>ID</th>
+            <th>客户编码</th>
+            <th>客户名称</th>
+            <th>客户等级</th>
+            <th>联系方式</th>
+            <th>地址</th>
+            <th>状态</th>
+            <th>创建时间</th>
+            <th class="customer-table__operation">操作</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr v-for="row in rows" :key="row.id">
+            <td>{{ row.id }}</td>
+            <td>{{ row.customerCode }}</td>
+            <td>{{ row.customerName }}</td>
+            <td>{{ row.customerLevel }}</td>
+            <td>{{ row.contactPhone }}</td>
+            <td>{{ row.address || '-' }}</td>
+            <td><span :class="row.status === '0' ? 'is-enabled' : 'is-disabled'"
+                      class="customer-status">{{ row.status === '0' ? '启用' : '停用' }}</span></td>
             <td>{{ formatDisplayTime(row.createTime) || '-' }}</td>
-            <td><div class="customer-row-actions"><button type="button" @click="openEditForm(row.id || '')">编辑</button><button class="is-danger" type="button" @click="handleDelete(row.id || 0, row.customerName)">删除</button></div></td>
-          </tr></tbody>
+            <td>
+              <div class="customer-row-actions">
+                <button type="button" @click="openEditForm(row.id || '')">编辑</button>
+                <button class="is-danger" type="button" @click="handleDelete(row.id || 0, row.customerName)">删除
+                </button>
+              </div>
+            </td>
+          </tr>
+          </tbody>
         </table>
         <div v-else-if="loading" class="customer-empty">正在加载客户数据...</div>
         <div v-else class="customer-empty">暂无客户数据</div>
       </div>
-      <CustomerPagination v-model:page-num="query.pageNum" v-model:page-size="query.pageSize" :total="total" @change="fetchCustomers"/>
+      <CustomerPagination v-model:page-num="query.pageNum" v-model:page-size="query.pageSize" :total="total"
+                          @change="fetchCustomers"/>
     </section>
 
     <CustomerFormDialog :error-message="dialogError" :loading="saving" :model-value="formModel"
@@ -63,36 +110,246 @@ onMounted(fetchCustomers)
 </template>
 
 <style scoped>
-.customer-page { min-height: 100vh; padding: 24px 30px; background: #f1f5f9; color: #0f172a; }
-.customer-page__header { max-width: 1440px; margin: 0 auto 18px; display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; }
-.customer-page__header span { color: #0284c7; font-size: 11px; font-weight: 800; }
-.customer-page__header h1 { margin: 4px 0; font-size: 26px; letter-spacing: 0; }
-.customer-page__header p { margin: 0; color: #64748b; font-size: 13px; }
-.customer-filter-band, .customer-results { max-width: 1440px; margin: 0 auto; border: 1px solid #dbe4ee; background: #fff; }
-.customer-filter-band { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 12px; padding: 18px; border-radius: 8px 8px 0 0; }
-.customer-filter-band label { flex: 0 1 170px; display: grid; gap: 6px; color: #475569; font-size: 12px; font-weight: 700; }
-.customer-filter-band input, .customer-filter-band select { width: 100%; height: 38px; border: 1px solid #cbd5e1; border-radius: 6px; padding: 0 11px; background: #fff; color: #0f172a; outline: none; }
-.customer-filter-band input:focus, .customer-filter-band select:focus { border-color: #0284c7; box-shadow: 0 0 0 3px rgba(2, 132, 199, .1); }
-.customer-filter-band__actions { margin-left: auto; display: flex; gap: 8px; }
-.customer-command { min-height: 38px; border: 1px solid #cbd5e1; border-radius: 6px; padding: 0 15px; font-weight: 700; cursor: pointer; }
-.customer-command--primary { border-color: #0284c7; background: #0284c7; color: #fff; }
-.customer-command--ghost { background: #fff; color: #334155; }
-.customer-command:disabled { cursor: not-allowed; opacity: .6; }
-.customer-results { min-height: 520px; display: flex; flex-direction: column; padding: 18px; border-top: 0; border-radius: 0 0 8px 8px; }
-.customer-results__summary { display: flex; align-items: baseline; gap: 7px; margin-bottom: 14px; color: #64748b; font-size: 13px; }
-.customer-results__summary strong { color: #0f172a; font-size: 20px; }
-.customer-results__error { margin: 0 0 14px; padding: 10px 12px; border: 1px solid #fecdd3; border-radius: 6px; background: #fff1f2; color: #be123c; font-size: 13px; }
-.customer-table-wrap { flex: 1; min-height: 0; overflow: auto; }
-.customer-table { width: 100%; min-width: 1180px; border-collapse: collapse; table-layout: fixed; }
-.customer-table th, .customer-table td { padding: 13px 12px; border-bottom: 1px solid #e2e8f0; overflow-wrap: anywhere; text-align: left; font-size: 13px; }
-.customer-table th { position: sticky; top: 0; z-index: 1; background: #f8fafc; color: #475569; font-weight: 700; }
-.customer-table__operation { width: 110px; }
-.customer-status { display: inline-flex; padding: 4px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; }
-.customer-status.is-enabled { background: #dcfce7; color: #166534; }
-.customer-status.is-disabled { background: #f1f5f9; color: #64748b; }
-.customer-row-actions { display: flex; gap: 12px; flex-wrap: nowrap; white-space: nowrap; }
-.customer-row-actions button { border: 0; padding: 0; background: transparent; color: #0369a1; font-weight: 700; cursor: pointer; }
-.customer-row-actions button.is-danger { color: #dc2626; }
-.customer-empty { display: grid; min-height: 300px; place-items: center; color: #94a3b8; font-size: 14px; }
-@media (max-width: 720px) { .customer-page { padding: 18px 12px; } .customer-page__header { align-items: stretch; flex-direction: column; } .customer-filter-band label { flex: 1 1 100%; } .customer-filter-band__actions { width: 100%; justify-content: flex-end; } .customer-results { min-height: 440px; } }
+.customer-page {
+  min-height: 100vh;
+  padding: 24px 30px;
+  background: #f1f5f9;
+  color: #0f172a;
+}
+
+.customer-page__header {
+  max-width: 1440px;
+  margin: 0 auto 18px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.customer-page__header span {
+  color: #0284c7;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.customer-page__header h1 {
+  margin: 4px 0;
+  font-size: 26px;
+  letter-spacing: 0;
+}
+
+.customer-page__header p {
+  margin: 0;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.customer-filter-band, .customer-results {
+  max-width: 1440px;
+  margin: 0 auto;
+  border: 1px solid #dbe4ee;
+  background: #fff;
+}
+
+.customer-filter-band {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 18px;
+  border-radius: 8px 8px 0 0;
+}
+
+.customer-filter-band label {
+  flex: 0 1 170px;
+  display: grid;
+  gap: 6px;
+  color: #475569;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.customer-filter-band input, .customer-filter-band select {
+  width: 100%;
+  height: 38px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  padding: 0 11px;
+  background: #fff;
+  color: #0f172a;
+  outline: none;
+}
+
+.customer-filter-band input:focus, .customer-filter-band select:focus {
+  border-color: #0284c7;
+  box-shadow: 0 0 0 3px rgba(2, 132, 199, .1);
+}
+
+.customer-filter-band__actions {
+  margin-left: auto;
+  display: flex;
+  gap: 8px;
+}
+
+.customer-command {
+  min-height: 38px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  padding: 0 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.customer-command--primary {
+  border-color: #0284c7;
+  background: #0284c7;
+  color: #fff;
+}
+
+.customer-command--ghost {
+  background: #fff;
+  color: #334155;
+}
+
+.customer-command:disabled {
+  cursor: not-allowed;
+  opacity: .6;
+}
+
+.customer-results {
+  min-height: 520px;
+  display: flex;
+  flex-direction: column;
+  padding: 18px;
+  border-top: 0;
+  border-radius: 0 0 8px 8px;
+}
+
+.customer-results__summary {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  margin-bottom: 14px;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.customer-results__summary strong {
+  color: #0f172a;
+  font-size: 20px;
+}
+
+.customer-results__error {
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  border: 1px solid #fecdd3;
+  border-radius: 6px;
+  background: #fff1f2;
+  color: #be123c;
+  font-size: 13px;
+}
+
+.customer-table-wrap {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+.customer-table {
+  width: 100%;
+  min-width: 1180px;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.customer-table th, .customer-table td {
+  padding: 13px 12px;
+  border-bottom: 1px solid #e2e8f0;
+  overflow-wrap: anywhere;
+  text-align: left;
+  font-size: 13px;
+}
+
+.customer-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #f8fafc;
+  color: #475569;
+  font-weight: 700;
+}
+
+.customer-table__operation {
+  width: 110px;
+}
+
+.customer-status {
+  display: inline-flex;
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.customer-status.is-enabled {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.customer-status.is-disabled {
+  background: #f1f5f9;
+  color: #64748b;
+}
+
+.customer-row-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+
+.customer-row-actions button {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: #0369a1;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.customer-row-actions button.is-danger {
+  color: #dc2626;
+}
+
+.customer-empty {
+  display: grid;
+  min-height: 300px;
+  place-items: center;
+  color: #94a3b8;
+  font-size: 14px;
+}
+
+@media (max-width: 720px) {
+  .customer-page {
+    padding: 18px 12px;
+  }
+
+  .customer-page__header {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .customer-filter-band label {
+    flex: 1 1 100%;
+  }
+
+  .customer-filter-band__actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .customer-results {
+    min-height: 440px;
+  }
+}
 </style>

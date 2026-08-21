@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script lang="ts" setup>
 import {computed} from 'vue'
 import type {TenantOption} from '@hk/core'
 import SystemSelectField from './SystemSelectField.vue'

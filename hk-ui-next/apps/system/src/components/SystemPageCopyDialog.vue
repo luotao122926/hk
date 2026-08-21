@@ -22,7 +22,7 @@ const props = defineProps<{
 const emit = defineEmits<{
   close: []
   systemChange: [systemId: string | number | null]
-  submit: [payload: {targetSystemId: string | number; targetMenuId: string | number}]
+  submit: [payload: { targetSystemId: string | number; targetMenuId: string | number }]
 }>()
 
 const targetSystemId = shallowRef<string | number>('')
@@ -93,9 +93,9 @@ function handleSubmit() {
             v-model="targetMenuId"
             :disabled="targetSystemId === '' || menus.length === 0"
             :options="menus"
+            :placeholder="targetSystemId === '' ? '请先选择目标系统' : menus.length ? '请选择目标菜单' : '当前系统暂无菜单'"
             option-label="label"
             option-value="value"
-            :placeholder="targetSystemId === '' ? '请先选择目标系统' : menus.length ? '请选择目标菜单' : '当前系统暂无菜单'"
         />
       </label>
     </div>

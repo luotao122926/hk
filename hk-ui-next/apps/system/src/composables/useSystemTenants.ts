@@ -1,12 +1,12 @@
 import {computed, reactive, ref, shallowRef} from 'vue'
 import {
-    type DataSourceConfigRow,
-    type TenantRow,
     createTenant,
+    type DataSourceConfigRow,
     deleteTenant,
     getTenant,
     listDataSourceConfigOptions,
     listTenants,
+    type TenantRow,
     updateTenant
 } from '@hk/core'
 

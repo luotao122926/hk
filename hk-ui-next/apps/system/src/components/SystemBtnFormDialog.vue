@@ -25,7 +25,8 @@ watch(
       <div class="catalog-grid">
         <label class="full">
           <span>绑定页面</span>
-          <SystemSelectField v-model="form.pageId" :options="pages" option-value="pageId" option-label="pageName" placeholder="请选择" />
+          <SystemSelectField v-model="form.pageId" :options="pages" option-label="pageName" option-value="pageId"
+                             placeholder="请选择"/>
         </label>
         <label>
           <span>按钮名称</span>
@@ -37,7 +38,8 @@ watch(
         </label>
         <label>
           <span>状态</span>
-          <SystemSelectField v-model="form.status" :options="[{value:'0',label:'启用'},{value:'1',label:'停用'}]" placeholder="请选择" />
+          <SystemSelectField v-model="form.status" :options="[{value:'0',label:'启用'},{value:'1',label:'停用'}]"
+                             placeholder="请选择"/>
         </label>
         <label class="full">
           <span>备注</span>

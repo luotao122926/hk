@@ -7,8 +7,19 @@
         <id property="pageId" column="page_id"/>
         <id property="btnId" column="btn_id"/>
     </resultMap>
+    <sql id="baseColumns">
+        system_id, menu_id, page_id, btn_id
+    </sql>
+    <sql id="batchInsertColumns">
+        system_id, menu_id, page_id, btn_id
+    </sql>
+    <sql id="batchInsertValues">
+        <foreach collection="list" item="item" separator=",">
+            (#{item.systemId}, #{item.menuId}, #{item.pageId}, #{item.btnId})
+        </foreach>
+    </sql>
     <select id="selectPageBtnList" resultMap="Result">
-        select system_id,menu_id,page_id,btn_id from sys_page_btn
+        select <include refid="baseColumns"/> from sys_page_btn
         <where>
             <if test="query.systemId != null">
                 and system_id=#{query.systemId}
@@ -35,11 +46,9 @@
         where system_id = #{systemId}
           and page_id = #{pageId}
     </select>
-    <insert id="batchInsert">
-        insert ignore into sys_page_btn(system_id,menu_id,page_id,btn_id) values
-        <foreach collection="list" item="item" separator=",">
-            (#{item.systemId},#{item.menuId},#{item.pageId},#{item.btnId})
-        </foreach>
+    <insert id="executeBatchInsert">
+        insert ignore into sys_page_btn (<include refid="batchInsertColumns"/>)
+        values <include refid="batchInsertValues"/>
     </insert>
     <delete id="deleteBySystemAndPage">
         delete

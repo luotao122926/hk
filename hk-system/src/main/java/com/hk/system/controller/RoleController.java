@@ -1,7 +1,7 @@
 package com.hk.system.controller;
 
-import com.hk.common.core.web.controller.BaseController;
 import com.hk.common.core.model.LabelValue;
+import com.hk.common.core.web.controller.BaseController;
 import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.core.web.page.TableDataInfo;
 import com.hk.common.log.annotation.Log;
@@ -17,15 +17,11 @@ import com.hk.system.api.domain.User;
 import com.hk.system.api.domain.dto.RoleDTO;
 import com.hk.system.api.domain.dto.UserDTO;
 import com.hk.system.api.domain.vo.UserVO;
+import com.hk.system.convert.UserRoleConvert;
 import com.hk.system.domain.UserRole;
 import com.hk.system.domain.dto.UserRoleDTO;
-import com.hk.system.convert.UserRoleConvert;
 import com.hk.system.domain.vo.RoleResourceTree;
-import com.hk.system.service.IDeptService;
-import com.hk.system.service.IRoleService;
-import com.hk.system.service.ISystemService;
-import com.hk.system.service.IUserService;
-import com.hk.system.service.ITenantService;
+import com.hk.system.service.*;
 import com.hk.system.service.excel.RoleExcelService;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletResponse;
@@ -181,7 +177,7 @@ public class RoleController extends BaseController {
     /**
      * 分页查询角色下拉选项。
      *
-     * @param query 角色查询条件
+     * @param query   角色查询条件
      * @param pageNum 页码
      * @return 角色下拉分页数据
      */

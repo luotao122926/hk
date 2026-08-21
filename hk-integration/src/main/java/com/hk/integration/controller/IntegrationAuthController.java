@@ -8,11 +8,7 @@ import com.hk.integration.model.IntegrationAuthDefinition;
 import com.hk.integration.model.request.IntegrationTokenRequest;
 import com.hk.integration.service.IntegrationAuthDefinitionService;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 当前服务 Token 鉴权控制器。
@@ -40,7 +36,7 @@ public class IntegrationAuthController {
      * 创建当前服务 Token 鉴权控制器。
      *
      * @param authDefinitionService 第三方接口鉴权配置服务
-     * @param authService 第三方接口独立鉴权服务
+     * @param authService           第三方接口独立鉴权服务
      */
     public IntegrationAuthController(
             IntegrationAuthDefinitionService authDefinitionService,
@@ -53,7 +49,7 @@ public class IntegrationAuthController {
      * 为第三方系统签发访问当前服务的 Token。
      *
      * @param channelCode 第三方系统编码
-     * @param request Token 签发请求
+     * @param request     Token 签发请求
      * @return Token 签发结果
      */
     @PostMapping("/{channelCode}/token")

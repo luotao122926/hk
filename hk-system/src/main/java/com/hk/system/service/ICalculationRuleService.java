@@ -60,7 +60,7 @@ public interface ICalculationRuleService extends IService<CalculationRule> {
     /**
      * 新增计算规则及其输入参数。
      *
-     * @param rule 计算规则请求
+     * @param rule     计算规则请求
      * @param username 操作人
      * @return 是否新增成功
      */
@@ -69,7 +69,7 @@ public interface ICalculationRuleService extends IService<CalculationRule> {
     /**
      * 修改计算规则并全量替换输入参数。
      *
-     * @param rule 计算规则请求
+     * @param rule     计算规则请求
      * @param username 操作人
      * @return 是否修改成功
      */
@@ -87,7 +87,7 @@ public interface ICalculationRuleService extends IService<CalculationRule> {
      * 根据启用的规则编码执行计算。
      *
      * @param ruleCode 规则编码
-     * @param input 输入数据
+     * @param input    输入数据
      * @return 计算结果
      */
     CalculationResultVO executeRule(String ruleCode, Map<String, Object> input);

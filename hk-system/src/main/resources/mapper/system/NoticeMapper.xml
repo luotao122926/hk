@@ -33,16 +33,24 @@
     <select id="selectNoticeList" parameterType="com.hk.system.domain.Notice" resultMap="SysNoticeResult">
         <include refid="selectNoticeVo"/>
         <where>
+            <if test="noticeId != null">
+                and notice_id = #{noticeId}
+            </if>
             <if test="noticeTitle != null and noticeTitle != ''">
                 and notice_title like concat('%', #{noticeTitle}, '%')
             </if>
             <if test="noticeType != null and noticeType != ''">
                 and notice_type = #{noticeType}
             </if>
+            <if test="noticeContent != null and noticeContent != ''">
+                and cast(notice_content as char) like concat('%', #{noticeContent}, '%')
+            </if>
+            <if test="status != null and status != ''">
+                and status = #{status}
+            </if>
             <if test="createBy != null and createBy != ''">
                 and create_by like concat('%', #{createBy}, '%')
             </if>
         </where>
-        order by notice_id desc
     </select>
 </mapper>

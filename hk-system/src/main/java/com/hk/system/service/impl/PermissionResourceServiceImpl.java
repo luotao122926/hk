@@ -107,6 +107,7 @@ public class PermissionResourceServiceImpl implements IPermissionResourceService
                     value.setName(row.getColumnName());
                     value.setDataType(row.getColumnDataType());
                     value.setDataSource(row.getColumnDataSource());
+                    value.setDataSourceParams(row.getColumnDataSourceParams());
                     value.setOrderNum(row.getColumnOrderNum());
                     page.getColumns().add(value);
                     return value;

@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script lang="ts" setup>
 import SystemSelectField from './SystemSelectField.vue'
 
 import {reactive, shallowRef, watch} from 'vue'
@@ -86,15 +86,20 @@ function handleSubmit() {
         </label>
         <label class="dialog-field">
           <span>接口方向</span>
-          <SystemSelectField v-model="localModel.direction" :options="[{value:'INBOUND',label:'第三方访问当前服务'},{value:'OUTBOUND',label:'当前服务访问第三方'}]" placeholder="请选择" />
+          <SystemSelectField v-model="localModel.direction"
+                             :options="[{value:'INBOUND',label:'第三方访问当前服务'},{value:'OUTBOUND',label:'当前服务访问第三方'}]"
+                             placeholder="请选择"/>
         </label>
         <label class="dialog-field">
           <span>操作类型</span>
-          <SystemSelectField v-model="localModel.operationType" :options="[{value:'PULL',label:'拉取'},{value:'PUSH',label:'推送'}]" placeholder="请选择" />
+          <SystemSelectField v-model="localModel.operationType"
+                             :options="[{value:'PULL',label:'拉取'},{value:'PUSH',label:'推送'}]" placeholder="请选择"/>
         </label>
         <label class="dialog-field">
           <span>请求方式</span>
-          <SystemSelectField v-model="localModel.requestMethod" :options="[{value:'GET',label:'GET'},{value:'POST',label:'POST'},{value:'PUT',label:'PUT'},{value:'DELETE',label:'DELETE'}]" placeholder="请选择" />
+          <SystemSelectField v-model="localModel.requestMethod"
+                             :options="[{value:'GET',label:'GET'},{value:'POST',label:'POST'},{value:'PUT',label:'PUT'},{value:'DELETE',label:'DELETE'}]"
+                             placeholder="请选择"/>
         </label>
         <label class="dialog-field">
           <span>显示顺序</span>
@@ -118,11 +123,14 @@ function handleSubmit() {
         </label>
         <label class="dialog-field">
           <span>是否分批</span>
-          <SystemSelectField v-model="localModel.batchEnabled" :options="[{value:'true',label:'是'},{value:'false',label:'否'}]" placeholder="请选择" />
+          <SystemSelectField v-model="localModel.batchEnabled"
+                             :options="[{value:'true',label:'是'},{value:'false',label:'否'}]" placeholder="请选择"/>
         </label>
         <label class="dialog-field">
           <span>分批参数位置</span>
-          <SystemSelectField v-model="localModel.batchParamPosition" :options="[{value:'HEADER',label:'请求头'},{value:'QUERY',label:'查询参数'},{value:'BODY',label:'请求体'}]" placeholder="请选择" />
+          <SystemSelectField v-model="localModel.batchParamPosition"
+                             :options="[{value:'HEADER',label:'请求头'},{value:'QUERY',label:'查询参数'},{value:'BODY',label:'请求体'}]"
+                             placeholder="请选择"/>
         </label>
         <label class="dialog-field">
           <span>批次序号参数</span>
@@ -154,7 +162,9 @@ function handleSubmit() {
         </label>
         <label class="dialog-field">
           <span>启用状态</span>
-          <SystemSelectField v-model="localModel.enabled" :options="[{value:'true',label:'启用'},{value:'false',label:'停用'}]" placeholder="请选择" />
+          <SystemSelectField v-model="localModel.enabled"
+                             :options="[{value:'true',label:'启用'},{value:'false',label:'停用'}]"
+                             placeholder="请选择"/>
         </label>
         <label class="dialog-field dialog-field--full">
           <span>备注</span>
@@ -174,20 +184,122 @@ function handleSubmit() {
 </template>
 
 <style scoped>
-.dialog-mask { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; padding: 24px; overflow: hidden; background: rgba(15, 23, 42, 0.36); }
-.integration-dialog { width: min(900px, 100%); max-height: calc(100vh - 48px); padding: 22px; gap: 18px; overflow: hidden; background: #fff; border-radius: 8px; box-shadow: 0 24px 70px rgba(15, 23, 42, 0.22); }
-.dialog-header, .dialog-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.dialog-header h3 { margin: 0; color: #0f172a; font-size: 20px; }
-.integration-dialog-grid { min-height: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; padding: 2px; overflow-y: auto; }
-.dialog-field { min-width: 0; display: grid; gap: 7px; }
-.dialog-field--full { grid-column: 1 / -1; }
-.dialog-field span { color: #334155; font-size: 13px; font-weight: 700; }
-.dialog-field input, .dialog-field select, .dialog-field textarea { width: 100%; border: 1px solid rgba(148, 163, 184, 0.38); border-radius: 8px; padding: 9px 11px; background: #fff; color: #0f172a; font: inherit; }
-.dialog-field input, .dialog-field select { height: var(--system-control-height); }
-.dialog-field textarea { min-height: 88px; resize: vertical; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px; }
-.dialog-btn, .dialog-close { border: 0; border-radius: 8px; padding: 0 14px; background: #16a34a; color: #fff; font-weight: 700; cursor: pointer; }
-.dialog-btn--ghost, .dialog-close { background: #e2e8f0; color: #0f172a; }
-.dialog-btn:disabled { opacity: 0.65; cursor: not-allowed; }
-.dialog-error { margin: 0; padding: 10px 12px; border-radius: 6px; background: #fef2f2; color: #b91c1c; font-size: 13px; }
-@media (max-width: 720px) { .integration-dialog-grid { grid-template-columns: 1fr; } .dialog-field--full { grid-column: auto; } }
+.dialog-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  overflow: hidden;
+  background: rgba(15, 23, 42, 0.36);
+}
+
+.integration-dialog {
+  width: min(900px, 100%);
+  max-height: calc(100vh - 48px);
+  padding: 22px;
+  gap: 18px;
+  overflow: hidden;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 24px 70px rgba(15, 23, 42, 0.22);
+}
+
+.dialog-header, .dialog-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.dialog-header h3 {
+  margin: 0;
+  color: #0f172a;
+  font-size: 20px;
+}
+
+.integration-dialog-grid {
+  min-height: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  padding: 2px;
+  overflow-y: auto;
+}
+
+.dialog-field {
+  min-width: 0;
+  display: grid;
+  gap: 7px;
+}
+
+.dialog-field--full {
+  grid-column: 1 / -1;
+}
+
+.dialog-field span {
+  color: #334155;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.dialog-field input, .dialog-field select, .dialog-field textarea {
+  width: 100%;
+  border: 1px solid rgba(148, 163, 184, 0.38);
+  border-radius: 8px;
+  padding: 9px 11px;
+  background: #fff;
+  color: #0f172a;
+  font: inherit;
+}
+
+.dialog-field input, .dialog-field select {
+  height: var(--system-control-height);
+}
+
+.dialog-field textarea {
+  min-height: 88px;
+  resize: vertical;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 12px;
+}
+
+.dialog-btn, .dialog-close {
+  border: 0;
+  border-radius: 8px;
+  padding: 0 14px;
+  background: #16a34a;
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.dialog-btn--ghost, .dialog-close {
+  background: #e2e8f0;
+  color: #0f172a;
+}
+
+.dialog-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.dialog-error {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: #fef2f2;
+  color: #b91c1c;
+  font-size: 13px;
+}
+
+@media (max-width: 720px) {
+  .integration-dialog-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .dialog-field--full {
+    grid-column: auto;
+  }
+}
 </style>

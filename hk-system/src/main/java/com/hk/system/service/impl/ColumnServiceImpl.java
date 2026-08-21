@@ -9,17 +9,12 @@ import com.hk.system.enums.ColumnDataType;
 import com.hk.system.mapper.ColumnMapper;
 import com.hk.system.mapper.RoleColumnMapper;
 import com.hk.system.service.IColumnService;
+import com.hk.system.service.support.ColumnDataSourceParamsValidator;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Set;
+import java.util.*;
 
 /**
  * 页面列管理服务实现。
@@ -41,6 +36,12 @@ public class ColumnServiceImpl extends ServiceImpl<ColumnMapper, Column> impleme
     @Resource
     private CommonEnumFactory commonEnumFactory;
 
+    /**
+     * API 数据来源参数校验器。
+     */
+    @Resource
+    private ColumnDataSourceParamsValidator dataSourceParamsValidator;
+
     public List<Column> selectColumnList(Column query) {
         return columnMapper.selectColumnList(query);
     }
@@ -50,7 +51,7 @@ public class ColumnServiceImpl extends ServiceImpl<ColumnMapper, Column> impleme
     }
 
     public Column selectColumnById(Long columnId) {
-        return columnMapper.selectColumnById(columnId);
+        return columnMapper.selectById(columnId);
     }
 
     /**
@@ -62,7 +63,7 @@ public class ColumnServiceImpl extends ServiceImpl<ColumnMapper, Column> impleme
     public int insertColumn(Column column) {
         normalizeColumnMetadata(column);
         validateColumnHierarchy(column, loadColumnMap());
-        return columnMapper.insertColumn(column);
+        return columnMapper.insert(column);
     }
 
     /**
@@ -76,7 +77,7 @@ public class ColumnServiceImpl extends ServiceImpl<ColumnMapper, Column> impleme
         Map<Long, Column> columns = loadColumnMap();
         columns.put(column.getColumnId(), column);
         validateColumnHierarchy(columns);
-        return columnMapper.updateColumn(column);
+        return columnMapper.updateById(column);
     }
 
     /**
@@ -122,7 +123,7 @@ public class ColumnServiceImpl extends ServiceImpl<ColumnMapper, Column> impleme
         }
         columnMapper.clearParentByColumnIds(columnIds);
         roleColumnMapper.deleteByColumnIds(columnIds);
-        return columnMapper.deleteColumnByIds(columnIds);
+        return columnMapper.deleteByIds(Arrays.asList(columnIds));
     }
 
     /**
@@ -166,6 +167,7 @@ public class ColumnServiceImpl extends ServiceImpl<ColumnMapper, Column> impleme
                 throw new ServiceException("枚举数据来源不存在: " + enumCacheKey);
             }
             column.setDataSource(enumCacheKey);
+            column.setDataSourceParams(null);
             return;
         }
         if (ColumnDataType.API.name().equals(dataType)) {
@@ -178,9 +180,11 @@ public class ColumnServiceImpl extends ServiceImpl<ColumnMapper, Column> impleme
                 throw new ServiceException("API 数据来源必须为网关相对路径，例如 /system/user/options");
             }
             column.setDataSource(apiPath);
+            column.setDataSourceParams(dataSourceParamsValidator.normalize(column.getDataSourceParams()));
             return;
         }
         column.setDataSource(null);
+        column.setDataSourceParams(null);
     }
 
     /**
@@ -201,7 +205,7 @@ public class ColumnServiceImpl extends ServiceImpl<ColumnMapper, Column> impleme
     /**
      * 校验一组新增页面列的父节点关系。
      *
-     * @param list 新增页面列集合
+     * @param list    新增页面列集合
      * @param columns 已存在页面列索引
      */
     private void validateColumnHierarchy(List<Column> list, Map<Long, Column> columns) {
@@ -227,7 +231,7 @@ public class ColumnServiceImpl extends ServiceImpl<ColumnMapper, Column> impleme
     /**
      * 校验单个页面列的父节点存在、同页且不会形成循环引用。
      *
-     * @param column 页面列
+     * @param column  页面列
      * @param columns 页面列索引
      * @throws ServiceException 父节点关系不合法时抛出
      */

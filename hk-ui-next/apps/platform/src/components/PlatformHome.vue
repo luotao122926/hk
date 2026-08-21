@@ -263,9 +263,17 @@ onMounted(() => {
   background: #e7eef3;
 }
 
-.platform-state--loading span:nth-child(1) { width: 34%; }
-.platform-state--loading span:nth-child(2) { width: 68%; }
-.platform-state--loading span:nth-child(3) { width: 52%; }
+.platform-state--loading span:nth-child(1) {
+  width: 34%;
+}
+
+.platform-state--loading span:nth-child(2) {
+  width: 68%;
+}
+
+.platform-state--loading span:nth-child(3) {
+  width: 52%;
+}
 
 @media (prefers-reduced-motion: reduce) {
   .platform-sidebar,

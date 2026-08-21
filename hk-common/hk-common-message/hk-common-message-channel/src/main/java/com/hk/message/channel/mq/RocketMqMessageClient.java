@@ -11,11 +11,7 @@ import org.apache.rocketmq.common.message.Message;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
-import static com.hk.message.channel.constant.MessageChannelConstants.PROPERTY_ENABLED;
-import static com.hk.message.channel.constant.MessageChannelConstants.PROPERTY_TRUE;
-import static com.hk.message.channel.constant.MessageChannelConstants.ROCKET_MQ_PROPERTY_PREFIX;
-import static com.hk.message.channel.constant.MessageChannelConstants.ROCKET_MQ_SEND_OK;
-import static com.hk.message.channel.constant.MessageChannelConstants.ROCKET_MQ_SEND_TYPE;
+import static com.hk.message.channel.constant.MessageChannelConstants.*;
 
 /**
  * RocketMQ 消息客户端。
@@ -58,7 +54,7 @@ public class RocketMqMessageClient implements MessageMqClient {
     /**
      * 创建并启动 RocketMQ 生产者。
      *
-     * @param properties RocketMQ 配置
+     * @param properties   RocketMQ 配置
      * @param objectMapper JSON 序列化器
      */
     public RocketMqMessageClient(

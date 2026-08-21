@@ -4,7 +4,8 @@
 set names utf8mb4;
 start transaction;
 
-set @dict_parent_page_id := (
+set
+@dict_parent_page_id := (
     select page_id
     from sys_page
     where page_name = '字典管理'
@@ -13,10 +14,8 @@ set @dict_parent_page_id := (
     limit 1
 );
 
-insert into sys_page (
-    parent_id, page_name, order_num, path, component, `query`, route_name,
-    is_frame, is_cache, visible, status, icon, create_by, create_time, remark
-)
+insert into sys_page (parent_id, page_name, order_num, path, component, `query`, route_name,
+                      is_frame, is_cache, visible, status, icon, create_by, create_time, remark)
 select @dict_parent_page_id,
        '字典数据',
        1,
@@ -34,14 +33,13 @@ select @dict_parent_page_id,
        '字典管理下级数据项页面'
 from dual
 where @dict_parent_page_id is not null
-  and not exists (
-    select 1
-    from sys_page
-    where route_name = 'dict-data'
-       or path = 'dict-data'
-  );
+  and not exists (select 1
+                  from sys_page
+                  where route_name = 'dict-data'
+                     or path = 'dict-data');
 
-set @dict_data_page_id := (
+set
+@dict_data_page_id := (
     select page_id
     from sys_page
     where route_name = 'dict-data'
@@ -50,13 +48,15 @@ set @dict_data_page_id := (
     limit 1
 );
 
-insert ignore into sys_menu_page (system_id, menu_id, page_id)
+insert
+ignore into sys_menu_page (system_id, menu_id, page_id)
 select system_id, menu_id, @dict_data_page_id
 from sys_menu_page
 where page_id = @dict_parent_page_id
   and @dict_data_page_id is not null;
 
-insert ignore into sys_role_page (role_id, system_id, menu_id, page_id)
+insert
+ignore into sys_role_page (role_id, system_id, menu_id, page_id)
 select role_id, system_id, menu_id, @dict_data_page_id
 from sys_role_page
 where page_id = @dict_parent_page_id

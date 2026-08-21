@@ -47,11 +47,29 @@
     <select id="selectOperLogList" parameterType="com.hk.system.api.domain.OperLog" resultMap="SysOperLogResult">
         <include refid="selectOperLogVo"/>
         <where>
+            <if test="operId != null">
+                AND oper_id = #{operId}
+            </if>
             <if test="operIp != null and operIp != ''">
                 AND oper_ip like concat('%', #{operIp}, '%')
             </if>
             <if test="title != null and title != ''">
                 AND title like concat('%', #{title}, '%')
+            </if>
+            <if test="method != null and method != ''">
+                AND method like concat('%', #{method}, '%')
+            </if>
+            <if test="requestMethod != null and requestMethod != ''">
+                AND request_method = #{requestMethod}
+            </if>
+            <if test="operatorType != null">
+                AND operator_type = #{operatorType}
+            </if>
+            <if test="deptName != null and deptName != ''">
+                AND dept_name like concat('%', #{deptName}, '%')
+            </if>
+            <if test="operUrl != null and operUrl != ''">
+                AND oper_url like concat('%', #{operUrl}, '%')
             </if>
             <if test="businessType != null">
                 AND business_type = #{businessType}
@@ -68,16 +86,33 @@
             <if test="operName != null and operName != ''">
                 AND oper_name like concat('%', #{operName}, '%')
             </if>
+            <if test="operLocation != null and operLocation != ''">
+                AND oper_location like concat('%', #{operLocation}, '%')
+            </if>
+            <if test="operParam != null and operParam != ''">
+                AND oper_param like concat('%', #{operParam}, '%')
+            </if>
+            <if test="jsonResult != null and jsonResult != ''">
+                AND json_result like concat('%', #{jsonResult}, '%')
+            </if>
+            <if test="errorMsg != null and errorMsg != ''">
+                AND error_msg like concat('%', #{errorMsg}, '%')
+            </if>
+            <if test="operTime != null">
+                AND oper_time = #{operTime}
+            </if>
+            <if test="costTime != null">
+                AND cost_time = #{costTime}
+            </if>
             <if test="params.beginTime != null and params.beginTime != ''">
-                <!-- 寮€濮嬫椂闂存绱?-->
+                <!-- 瀵偓婵妞傞梻瀛橆梾缁?-->
                 AND oper_time &gt;= #{params.beginTime}
             </if>
             <if test="params.endTime != null and params.endTime != ''">
-                <!-- 缁撴潫鏃堕棿妫€绱?-->
+                <!-- 缂佹挻娼弮鍫曟？濡偓缁?-->
                 AND oper_time &lt;= #{params.endTime}
             </if>
         </where>
-        order by oper_id desc
     </select>
 
     <update id="cleanOperLog">

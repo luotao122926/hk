@@ -6,12 +6,7 @@ import com.hk.message.core.gateway.MessageInboundDispatcher;
 import com.hk.message.core.model.MessageEnvelope;
 import jakarta.annotation.PreDestroy;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.kafka.clients.consumer.CloseOptions;
-import org.apache.kafka.clients.consumer.ConsumerConfig;
-import org.apache.kafka.clients.consumer.ConsumerRecord;
-import org.apache.kafka.clients.consumer.ConsumerRecords;
-import org.apache.kafka.clients.consumer.KafkaConsumer;
-import org.apache.kafka.clients.consumer.OffsetAndMetadata;
+import org.apache.kafka.clients.consumer.*;
 import org.apache.kafka.common.TopicPartition;
 import org.apache.kafka.common.errors.WakeupException;
 import org.apache.kafka.common.serialization.ByteArrayDeserializer;
@@ -65,8 +60,8 @@ public class KafkaMessageSubscriber {
     /**
      * 创建并启动 Kafka 入站订阅器。
      *
-     * @param properties Kafka 子通道配置
-     * @param objectMapper JSON 反序列化器
+     * @param properties        Kafka 子通道配置
+     * @param objectMapper      JSON 反序列化器
      * @param inboundDispatcher 消息入站统一分发器
      */
     public KafkaMessageSubscriber(KafkaMessageProperties properties,

@@ -5,11 +5,16 @@ import {
     getSystemModule,
     getSystemModuleMenus,
     listSystemModules,
+    type SystemModuleListQuery,
     type SystemModuleRow,
-    type SystemType,
     type TreeNode,
     updateSystemModule
 } from '@hk/core'
+
+type SystemModulePageQuery = SystemModuleListQuery & {
+    pageNum: number
+    pageSize: number
+}
 
 function createEmptySystemModule(): SystemModuleRow {
     return {
@@ -30,6 +35,7 @@ export function useSystemModules() {
     const loading = shallowRef(false)
     const saving = shallowRef(false)
     const errorMessage = shallowRef('')
+    const formErrorMessage = shallowRef('')
     const rows = ref<SystemModuleRow[]>([])
     const total = shallowRef(0)
     const formOpen = shallowRef(false)
@@ -38,20 +44,9 @@ export function useSystemModules() {
     const menuOptions = ref<TreeNode[]>([])
     const resourceCheckedKeys = ref<Array<string | number>>([])
 
-    const query: {
-        pageNum: number
-        pageSize: number
-        systemCode: string
-        systemName: string
-        systemType: SystemType | ''
-        status: string
-    } = reactive({
+    const query = reactive<SystemModulePageQuery>({
         pageNum: 1,
-        pageSize: 10,
-        systemCode: '',
-        systemName: '',
-        systemType: '',
-        status: ''
+        pageSize: 10
     })
 
     const hasRows = computed(() => rows.value.length > 0)
@@ -72,35 +67,48 @@ export function useSystemModules() {
 
     async function openCreateForm() {
         formTitle.value = '新增系统模块'
-        const menuResponse = await getSystemModuleMenus(0)
-        menuOptions.value = menuResponse.menus || []
-        resourceCheckedKeys.value = menuResponse.checkedKeys || []
+        formErrorMessage.value = ''
         formModel.value = createEmptySystemModule()
         formOpen.value = true
+        try {
+            const menuResponse = await getSystemModuleMenus(0)
+            menuOptions.value = menuResponse.menus || []
+            resourceCheckedKeys.value = menuResponse.checkedKeys || []
+        } catch (error) {
+            formErrorMessage.value = error instanceof Error ? error.message : '获取系统资源树失败'
+            throw error
+        }
     }
 
     async function openEditForm(systemId: string | number) {
         formTitle.value = '编辑系统模块'
-        const [systemResponse, menuResponse] = await Promise.all([
-            getSystemModule(systemId),
-            getSystemModuleMenus(systemId)
-        ])
-        menuOptions.value = menuResponse.menus || []
-        resourceCheckedKeys.value = menuResponse.checkedKeys || []
-        formModel.value = {
-            ...createEmptySystemModule(),
-            ...systemResponse.data,
-            menuIds: (menuResponse.checkedKeys || systemResponse.data?.menuIds || [])
-                .map(String)
-                .filter((key) => key.startsWith('menu:'))
-                .map((key) => key.replace(/^menu:/, ''))
-        }
+        formErrorMessage.value = ''
+        formModel.value = createEmptySystemModule()
         formOpen.value = true
+        try {
+            const [systemResponse, menuResponse] = await Promise.all([
+                getSystemModule(systemId),
+                getSystemModuleMenus(systemId)
+            ])
+            menuOptions.value = menuResponse.menus || []
+            resourceCheckedKeys.value = menuResponse.checkedKeys || []
+            formModel.value = {
+                ...createEmptySystemModule(),
+                ...systemResponse.data,
+                menuIds: (menuResponse.checkedKeys || systemResponse.data?.menuIds || [])
+                    .map(String)
+                    .filter((key) => key.startsWith('menu:'))
+                    .map((key) => key.replace(/^menu:/, ''))
+            }
+        } catch (error) {
+            formErrorMessage.value = error instanceof Error ? error.message : '获取系统模块详情失败'
+            throw error
+        }
     }
 
     async function submitForm(payload: SystemModuleRow) {
         saving.value = true
-        errorMessage.value = ''
+        formErrorMessage.value = ''
         try {
             if (!payload.systemCode.trim()) {
                 throw new Error('请输入系统编码')
@@ -116,7 +124,7 @@ export function useSystemModules() {
             formOpen.value = false
             await fetchSystemModules()
         } catch (error) {
-            errorMessage.value = error instanceof Error ? error.message : '保存系统模块失败'
+            formErrorMessage.value = error instanceof Error ? error.message : '保存系统模块失败'
             throw error
         } finally {
             saving.value = false
@@ -134,16 +142,16 @@ export function useSystemModules() {
     function resetFilters() {
         query.pageNum = 1
         query.pageSize = 10
-        query.systemCode = ''
-        query.systemName = ''
-        query.systemType = ''
-        query.status = ''
+        Object.keys(query).forEach((key) => {
+            if (key !== 'pageNum' && key !== 'pageSize') delete query[key]
+        })
     }
 
     return {
         loading,
         saving,
         errorMessage,
+        formErrorMessage,
         rows,
         total,
         formOpen,
@@ -161,6 +169,7 @@ export function useSystemModules() {
         resetFilters,
         closeForm: () => {
             formOpen.value = false
+            formErrorMessage.value = ''
         }
     }
 }

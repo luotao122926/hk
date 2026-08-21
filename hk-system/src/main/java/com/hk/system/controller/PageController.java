@@ -1,7 +1,7 @@
 package com.hk.system.controller;
 
-import com.hk.common.core.web.controller.BaseController;
 import com.hk.common.core.model.LabelValue;
+import com.hk.common.core.web.controller.BaseController;
 import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.core.web.page.TableDataInfo;
 import com.hk.common.log.annotation.Log;
@@ -41,15 +41,14 @@ public class PageController extends BaseController {
     /**
      * 分页查询页面列表。
      *
-     * @param request 页面查询条件
-     * @param systemId 系统标识
+     * @param request  页面查询条件
      * @return 页面分页数据
      */
     @GetMapping("/list")
-    public TableDataInfo list(@ModelAttribute("query") PageDTO request,
-                              @RequestParam(value = "systemId", required = false) Long systemId) {
+    public TableDataInfo list(@ModelAttribute("query") PageDTO request) {
         Page query = pageConvert.toEntity(request);
-        query.getParams().put("systemId", systemId);
+        query.getParams().put("systemId", request.getSystemId());
+        query.getParams().put("menuId", request.getMenuId());
         startPage();
         List<Page> list = pageService.selectPageList(query);
         return getDataTable(list, pageConvert.toVoList(list));
@@ -59,7 +58,7 @@ public class PageController extends BaseController {
      * 按系统和菜单查询页面下拉选项。
      *
      * @param systemId 系统标识
-     * @param menuId 菜单标识
+     * @param menuId   菜单标识
      * @return 页面下拉选项
      */
     @GetMapping("/optionselect")
@@ -72,14 +71,14 @@ public class PageController extends BaseController {
      * 分页查询页面下拉选项。
      *
      * @param systemId 系统标识
-     * @param menuId 菜单标识
-     * @param pageNum 页码
+     * @param menuId   菜单标识
+     * @param pageNum  页码
      * @return 页面下拉分页数据
      */
     @GetMapping("/options")
     public AjaxResult options(@RequestParam(value = "systemId", required = false) Long systemId,
-                          @RequestParam(value = "menuId", required = false) Long menuId,
-                          @RequestParam(defaultValue = "1") Integer pageNum) {
+                              @RequestParam(value = "menuId", required = false) Long menuId,
+                              @RequestParam(defaultValue = "1") Integer pageNum) {
         int currentPage = startOptionPage(pageNum);
         List<Page> list = pageService.selectPageOptions(systemId, menuId);
         return success(getLabelValuePage(list, currentPage,
@@ -89,7 +88,7 @@ public class PageController extends BaseController {
     /**
      * 查询页面详情及其菜单关联。
      *
-     * @param pageId 页面标识
+     * @param pageId   页面标识
      * @param systemId 系统标识
      * @return 页面详情
      */
@@ -112,7 +111,7 @@ public class PageController extends BaseController {
      * 导出符合查询条件的页面数据。
      *
      * @param response HTTP 响应
-     * @param request 页面查询条件
+     * @param request  页面查询条件
      * @param systemId 系统标识
      */
     @Log(title = "页面管理", businessType = BusinessType.EXPORT)
@@ -155,7 +154,7 @@ public class PageController extends BaseController {
     /**
      * 将页面子树关联到目标系统菜单。
      *
-     * @param pageId 来源页面标识
+     * @param pageId  来源页面标识
      * @param request 复制请求信息
      * @return 复制结果
      */

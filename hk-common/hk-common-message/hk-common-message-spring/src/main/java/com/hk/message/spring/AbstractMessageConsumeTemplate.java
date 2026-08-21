@@ -39,7 +39,7 @@ public abstract class AbstractMessageConsumeTemplate implements MessageInboundDi
      * 创建统一消息消费模板。
      *
      * @param consumerRegistry 消息消费者注册中心
-     * @param consumeGateway 消息消费状态网关
+     * @param consumeGateway   消息消费状态网关
      */
     protected AbstractMessageConsumeTemplate(MessageConsumerRegistry consumerRegistry,
                                              MessageConsumeGateway consumeGateway) {
@@ -158,7 +158,7 @@ public abstract class AbstractMessageConsumeTemplate implements MessageInboundDi
      * 调用单个业务消费者，子类可以在不改变状态模板的前提下扩展调用行为。
      *
      * @param registration 消费者注册定义
-     * @param context 消费上下文
+     * @param context      消费上下文
      * @throws Exception 业务消费失败时抛出
      */
     protected void executeConsumer(MessageConsumerRegistration registration,
@@ -183,9 +183,9 @@ public abstract class AbstractMessageConsumeTemplate implements MessageInboundDi
     /**
      * 保存单个业务消费者的执行明细。
      *
-     * @param envelope 消息信封
+     * @param envelope     消息信封
      * @param consumerCode 消费者编码
-     * @param success 是否成功
+     * @param success      是否成功
      * @param errorMessage 失败原因
      */
     private void record(MessageEnvelope envelope,
@@ -211,7 +211,7 @@ public abstract class AbstractMessageConsumeTemplate implements MessageInboundDi
     /**
      * 标记当前投递消费失败。
      *
-     * @param envelope 消息信封
+     * @param envelope     消息信封
      * @param errorMessage 失败原因
      */
     private void markFailure(MessageEnvelope envelope, String errorMessage) {

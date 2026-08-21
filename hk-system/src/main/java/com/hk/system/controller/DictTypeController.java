@@ -1,7 +1,7 @@
 package com.hk.system.controller;
 
-import com.hk.common.core.web.controller.BaseController;
 import com.hk.common.core.model.LabelValue;
+import com.hk.common.core.web.controller.BaseController;
 import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.core.web.page.TableDataInfo;
 import com.hk.common.log.annotation.Log;
@@ -117,7 +117,7 @@ public class DictTypeController extends BaseController {
     /**
      * 分页查询字典类型下拉选项。
      *
-     * @param query 字典类型查询条件
+     * @param query   字典类型查询条件
      * @param pageNum 页码
      * @return 字典类型下拉分页数据
      */

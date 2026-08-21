@@ -31,7 +31,7 @@ public class SpringEventLocalMessageSender implements LocalMessageSender {
      * 创建 Spring Event 本地消息发送器。
      *
      * @param inboundDispatcherProvider 消息入站分发器提供器
-     * @param taskExecutor 本地消息消费执行器
+     * @param taskExecutor              本地消息消费执行器
      */
     public SpringEventLocalMessageSender(
             ObjectProvider<MessageInboundDispatcher> inboundDispatcherProvider,

@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script lang="ts" setup>
 import {computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef} from 'vue'
 import type {TenantOption} from '@hk/core'
 
@@ -84,7 +84,7 @@ function toggleOpen() {
   void adjustPosition(true).then(schedulePosition)
 }
 
-function selectOption(option: {value: string | number}) {
+function selectOption(option: { value: string | number }) {
   if (String(option.value) !== String(props.modelValue ?? '')) emit('change', option.value)
   close()
 }

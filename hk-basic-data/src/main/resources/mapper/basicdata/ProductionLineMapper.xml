@@ -16,6 +16,7 @@
         <result property="updateTime" column="update_time"/>
         <result property="remark" column="remark"/>
     </resultMap>
+    <resultMap id="ProductionLineVOResult" type="com.hk.basicdata.domain.vo.ProductionLineVO" extends="ProductionLineResult"/>
 
     <sql id="selectProductionLineVo">
         select id,
@@ -31,11 +32,66 @@
                remark
         from production_line
     </sql>
+    <sql id="ProductionLineVOColumns">
+        <include refid="selectProductionLineVo"/>
+    </sql>
+
+    <sql id="batchInsertColumns">
+        line_code, line_name, org_id, org_name, status, create_by, create_time, remark
+    </sql>
+
+    <sql id="batchInsertValues">
+        <foreach collection="list" item="item" separator=",">
+            (#{item.lineCode}, #{item.lineName}, #{item.orgId}, #{item.orgName}, #{item.status}, #{item.createBy}, current_timestamp, #{item.remark})
+        </foreach>
+    </sql>
+
+    <sql id="batchUpdateSet">
+        line_code = case id
+            <foreach collection="list" item="item">
+                when #{item.id} then #{item.lineCode}
+            </foreach>
+        end,
+        line_name = case id
+            <foreach collection="list" item="item">
+                when #{item.id} then #{item.lineName}
+            </foreach>
+        end,
+        org_id = case id
+            <foreach collection="list" item="item">
+                when #{item.id} then #{item.orgId}
+            </foreach>
+        end,
+        org_name = case id
+            <foreach collection="list" item="item">
+                when #{item.id} then #{item.orgName}
+            </foreach>
+        end,
+        status = case id
+            <foreach collection="list" item="item">
+                when #{item.id} then #{item.status}
+            </foreach>
+        end,
+        update_by = case id
+            <foreach collection="list" item="item">
+                when #{item.id} then #{item.updateBy}
+            </foreach>
+        end,
+        update_time = current_timestamp,
+        remark = case id
+            <foreach collection="list" item="item">
+                when #{item.id} then #{item.remark}
+            </foreach>
+        end
+    </sql>
 
     <select id="selectProductionLineList" parameterType="com.hk.basicdata.domain.ProductionLine"
             resultMap="ProductionLineResult">
         <include refid="selectProductionLineVo"/>
         <where>
+            <if test="id != null">
+                and id = #{id}
+            </if>
             <if test="lineCode != null and lineCode != ''">
                 and line_code like concat('%', #{lineCode}, '%')
             </if>
@@ -51,8 +107,10 @@
             <if test="status != null and status != ''">
                 and status = #{status}
             </if>
+            <if test="remark != null and remark != ''">
+                and remark like concat('%', #{remark}, '%')
+            </if>
         </where>
-        order by id desc
     </select>
 
     <select id="selectByLineCode" parameterType="java.lang.String" resultMap="ProductionLineResult">
@@ -60,4 +118,18 @@
         where line_code = #{lineCode}
         limit 1
     </select>
+
+    <insert id="executeBatchInsert">
+        insert into production_line (<include refid="batchInsertColumns"/>)
+        values <include refid="batchInsertValues"/>
+    </insert>
+
+    <update id="executeBatchUpdate">
+        update production_line
+        set <include refid="batchUpdateSet"/>
+        where id in
+        <foreach collection="list" item="item" open="(" separator="," close=")">
+            #{item.id}
+        </foreach>
+    </update>
 </mapper>

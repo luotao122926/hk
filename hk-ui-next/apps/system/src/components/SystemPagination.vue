@@ -53,7 +53,8 @@ function updatePageSize(nextSize: string | number | Array<string | number> | nul
     </div>
 
     <div class="system-pagination__controls">
-      <SystemSelectField :clearable="false" :model-value="pageSize" :options="pageSizes" size="small" placeholder="每页条数" @change="updatePageSize" />
+      <SystemSelectField :clearable="false" :model-value="pageSize" :options="pageSizes" placeholder="每页条数"
+                         size="small" @change="updatePageSize"/>
 
       <button :disabled="!canPrev" type="button" @click="updatePage(pageNum - 1)">上一页</button>
       <span class="system-pagination__page">{{ pageNum }} / {{ pageCount }}</span>

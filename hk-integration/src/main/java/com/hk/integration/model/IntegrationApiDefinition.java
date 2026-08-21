@@ -7,8 +7,8 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
 import com.hk.common.core.web.domain.BaseEntity;
 import com.hk.integration.enums.IntegrationDirection;
-import com.hk.integration.enums.IntegrationParameterPosition;
 import com.hk.integration.enums.IntegrationOperationType;
+import com.hk.integration.enums.IntegrationParameterPosition;
 
 import java.util.LinkedHashMap;
 import java.util.Map;

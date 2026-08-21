@@ -46,7 +46,7 @@ public class ApAlgorithmDataHandler implements AlgorithmDataHandler<JsonNode> {
      * 创建AP业务算法数据处理器。
      *
      * @param objectMapper JSON数据转换器
-     * @param fileHandler AP业务算法文件处理器
+     * @param fileHandler  AP业务算法文件处理器
      */
     public ApAlgorithmDataHandler(ObjectMapper objectMapper,
                                   ApAlgorithmFileHandler fileHandler) {
@@ -113,9 +113,9 @@ public class ApAlgorithmDataHandler implements AlgorithmDataHandler<JsonNode> {
     /**
      * 承接AP算法输出对象并执行第三方业务数据处理。
      *
-     * @param execution 当前算法执行日志
+     * @param execution  当前算法执行日志
      * @param resultCode 算法进程结果编码
-     * @param output 已解析的算法输出JSON树
+     * @param output     已解析的算法输出JSON树
      * @return AP算法业务处理结果
      */
     private AlgorithmParseResult handleResult(AlgorithmExecutionLog execution,

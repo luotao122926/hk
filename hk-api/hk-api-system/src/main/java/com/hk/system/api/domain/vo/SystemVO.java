@@ -13,23 +13,41 @@ import lombok.Setter;
 @Getter
 @Setter
 public class SystemVO extends BaseVO {
-    /** System identifier. */
+    /**
+     * System identifier.
+     */
     private Long systemId;
-    /** System code. */
+    /**
+     * System code.
+     */
     private String systemCode;
-    /** System display name. */
+    /**
+     * System display name.
+     */
     private String systemName;
-    /** System type: 0 for system management, 1 for business platform. */
+    /**
+     * System type: 0 for system management, 1 for business platform.
+     */
     private String systemType;
-    /** System icon identifier. */
+    /**
+     * System icon identifier.
+     */
     private String icon;
-    /** System entry route. */
+    /**
+     * System entry route.
+     */
     private String path;
-    /** Display order. */
+    /**
+     * Display order.
+     */
     private Integer orderNum;
-    /** Enabled status. */
+    /**
+     * Enabled status.
+     */
     private String status;
 
-    /** Associated menu identifiers. */
+    /**
+     * Associated menu identifiers.
+     */
     private Long[] menuIds;
 }

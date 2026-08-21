@@ -4,9 +4,9 @@ import {
     createColumn,
     deleteColumn,
     getColumn,
-    listCommonEnumTypes,
     listColumnOptions,
     listColumns,
+    listCommonEnumTypes,
     listPageOptions,
     type PageRow,
     updateColumn
@@ -19,6 +19,7 @@ const emptyColumn = (): ColumnRow => ({
     columnName: '',
     dataType: 'STRING',
     dataSource: '',
+    dataSourceParams: '',
     orderNum: 0,
     status: '0',
     remark: ''
@@ -122,6 +123,7 @@ export function useSystemColumns() {
                 columnName: data.columnName.trim(),
                 dataType: data.dataType || 'STRING',
                 dataSource: data.dataType === 'ENUM' || data.dataType === 'API' ? dataSource : undefined,
+                dataSourceParams: data.dataType === 'API' ? data.dataSourceParams?.trim() || undefined : undefined,
                 parentId: data.parentId || 0,
                 pageId: data.pageId || undefined
             }

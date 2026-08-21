@@ -28,11 +28,11 @@ public class AlgorithmBusinessComponentRegistry {
     /**
      * 创建统一算法业务组件注册中心。
      *
-     * @param dataHandlers 算法数据处理器列表
-     * @param fileHandlers 算法文件处理器列表
+     * @param dataHandlers    算法数据处理器列表
+     * @param fileHandlers    算法文件处理器列表
      * @param messageHandlers 算法消息处理器列表
      * @param processHandlers 算法进程处理器列表
-     * @param properties 算法执行配置
+     * @param properties      算法执行配置
      */
     public AlgorithmBusinessComponentRegistry(List<AlgorithmDataHandler<?>> dataHandlers,
                                               List<AlgorithmFileHandler> fileHandlers,
@@ -93,9 +93,9 @@ public class AlgorithmBusinessComponentRegistry {
     /**
      * 将同类业务组件建立为业务类型索引。
      *
-     * @param values 同类业务组件列表
+     * @param values        同类业务组件列表
      * @param componentName 组件名称
-     * @param <T> 业务组件类型
+     * @param <T>           业务组件类型
      * @return 按业务类型建立的组件索引
      */
     private <T extends AlgorithmBusinessComponent> Map<AlgorithmBusinessType, T> index(
@@ -113,10 +113,10 @@ public class AlgorithmBusinessComponentRegistry {
     /**
      * 获取指定业务类型的必需组件。
      *
-     * @param values 组件索引
-     * @param businessType 业务类型
+     * @param values        组件索引
+     * @param businessType  业务类型
      * @param componentName 组件名称
-     * @param <T> 业务组件类型
+     * @param <T>           业务组件类型
      * @return 对应业务组件
      */
     private <T> T required(Map<AlgorithmBusinessType, T> values,

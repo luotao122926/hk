@@ -1,14 +1,14 @@
 package com.hk.message.channel;
 
-import com.hk.message.channel.mail.MailMessageChannel;
-import com.hk.message.channel.mail.MailMessageClient;
 import com.hk.message.channel.local.LocalMessageChannel;
 import com.hk.message.channel.local.LocalMessageProperties;
 import com.hk.message.channel.local.LocalMessageSender;
 import com.hk.message.channel.local.SpringEventLocalMessageSender;
+import com.hk.message.channel.mail.MailMessageChannel;
+import com.hk.message.channel.mail.MailMessageClient;
+import com.hk.message.channel.mq.KafkaMessageProperties;
 import com.hk.message.channel.mq.MessageMqClient;
 import com.hk.message.channel.mq.MqMessageChannel;
-import com.hk.message.channel.mq.KafkaMessageProperties;
 import com.hk.message.channel.mq.RocketMqMessageProperties;
 import com.hk.message.channel.redis.RedisMessageChannel;
 import com.hk.message.channel.redis.RedisMessageSender;
@@ -84,7 +84,7 @@ public class MessageChannelAutoConfiguration {
      * 创建 Spring Event 本地消息次级发送器。
      *
      * @param inboundDispatcherProvider 消息入站分发器提供器
-     * @param taskExecutor 本地消息执行器
+     * @param taskExecutor              本地消息执行器
      * @return Spring Event 本地消息次级发送器
      */
     @Bean("springEventLocalMessageSender")
@@ -98,7 +98,7 @@ public class MessageChannelAutoConfiguration {
     /**
      * 创建本地消息一级通道。
      *
-     * @param senders 本地消息次级发送器列表
+     * @param senders               本地消息次级发送器列表
      * @param outboxGatewayProvider 发件箱状态回写网关提供器
      * @return 本地消息一级通道
      */
@@ -113,7 +113,7 @@ public class MessageChannelAutoConfiguration {
     /**
      * 创建 MQ 一级消息通道。
      *
-     * @param clients MQ 次级客户端列表
+     * @param clients               MQ 次级客户端列表
      * @param outboxGatewayProvider 发件箱状态回写网关提供器
      * @return MQ 一级消息通道
      */
@@ -129,7 +129,7 @@ public class MessageChannelAutoConfiguration {
     /**
      * 创建 Redis 一级消息通道。
      *
-     * @param senders Redis 次级发送器列表
+     * @param senders               Redis 次级发送器列表
      * @param outboxGatewayProvider 发件箱状态回写网关提供器
      * @return Redis 一级消息通道
      */
@@ -145,7 +145,7 @@ public class MessageChannelAutoConfiguration {
     /**
      * 创建邮件一级消息通道。
      *
-     * @param clients 邮件次级客户端列表
+     * @param clients               邮件次级客户端列表
      * @param outboxGatewayProvider 发件箱状态回写网关提供器
      * @return 邮件一级消息通道
      */
@@ -161,7 +161,7 @@ public class MessageChannelAutoConfiguration {
     /**
      * 创建短信一级消息通道。
      *
-     * @param clients 短信次级客户端列表
+     * @param clients               短信次级客户端列表
      * @param outboxGatewayProvider 发件箱状态回写网关提供器
      * @return 短信一级消息通道
      */
@@ -177,7 +177,7 @@ public class MessageChannelAutoConfiguration {
     /**
      * 创建第三方一级消息通道。
      *
-     * @param clients 第三方次级客户端列表
+     * @param clients               第三方次级客户端列表
      * @param outboxGatewayProvider 发件箱状态回写网关提供器
      * @return 第三方一级消息通道
      */

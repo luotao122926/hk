@@ -83,15 +83,15 @@ public final class AlgorithmExecutionCoordinator {
     /**
      * 创建算法执行统一协调器。
      *
-     * @param properties 算法执行配置
-     * @param workerIdentity 当前执行节点标识提供器
-     * @param componentRegistry 算法业务组件注册中心
-     * @param launcherExecutor 算法进程启动线程池
-     * @param executionService 算法执行标准服务
-     * @param processRegistry 当前节点算法进程注册表
+     * @param properties                  算法执行配置
+     * @param workerIdentity              当前执行节点标识提供器
+     * @param componentRegistry           算法业务组件注册中心
+     * @param launcherExecutor            算法进程启动线程池
+     * @param executionService            算法执行标准服务
+     * @param processRegistry             当前节点算法进程注册表
      * @param executionApplicationService 算法执行公共应用服务
-     * @param slotSupport Redis算法执行槽位工具
-     * @param transactionManager 平台事务管理器
+     * @param slotSupport                 Redis算法执行槽位工具
+     * @param transactionManager          平台事务管理器
      */
     public AlgorithmExecutionCoordinator(AlgorithmExecutionProperties properties,
                                          AlgorithmWorkerIdentity workerIdentity,
@@ -160,8 +160,8 @@ public final class AlgorithmExecutionCoordinator {
      * 根据算法终态状态文件完成执行收口。
      *
      * @param executionId 执行日志主键
-     * @param statusFile 算法状态文件内容
-     * @param resultCode 归一化算法结果编码
+     * @param statusFile  算法状态文件内容
+     * @param resultCode  归一化算法结果编码
      */
     public void completeFromStatus(Long executionId,
                                    AlgorithmStatusFile statusFile,
@@ -172,8 +172,8 @@ public final class AlgorithmExecutionCoordinator {
     /**
      * 使用指定结果编码完成异常算法执行收口。
      *
-     * @param executionId 执行日志主键
-     * @param resultCode 归一化算法结果编码
+     * @param executionId  执行日志主键
+     * @param resultCode   归一化算法结果编码
      * @param errorMessage 异常说明
      */
     public void completeAbnormal(Long executionId,
@@ -185,7 +185,7 @@ public final class AlgorithmExecutionCoordinator {
     /**
      * 仅在数据库执行租约持续过期时抢占并完成异常收口。
      *
-     * @param executionId 执行日志主键
+     * @param executionId  执行日志主键
      * @param errorMessage 异常说明
      */
     public void completeExpired(Long executionId, String errorMessage) {
@@ -272,10 +272,10 @@ public final class AlgorithmExecutionCoordinator {
      * 抢占收口权、上传交接归档并发布算法完成消息。
      *
      * @param executionId 执行日志主键
-     * @param statusFile 算法状态文件内容
-     * @param resultCode 归一化算法结果编码
-     * @param message 结果说明
-     * @param expired 是否要求数据库执行租约保持过期
+     * @param statusFile  算法状态文件内容
+     * @param resultCode  归一化算法结果编码
+     * @param message     结果说明
+     * @param expired     是否要求数据库执行租约保持过期
      */
     private void completeExecution(Long executionId,
                                    AlgorithmStatusFile statusFile,
@@ -322,7 +322,7 @@ public final class AlgorithmExecutionCoordinator {
     /**
      * 发送算法进程完成消息，交由输出消费链处理业务数据。
      *
-     * @param execution 算法执行日志
+     * @param execution  算法执行日志
      * @param resultCode 算法结果编码
      */
     private void sendCompleted(AlgorithmExecutionLog execution, AlgorithmResultCode resultCode) {

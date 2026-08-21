@@ -47,7 +47,7 @@ public class CalculationRuleInputServiceImpl
      */
     @Override
     public int insertBatch(Collection<CalculationRuleInput> inputs) {
-        return inputs == null || inputs.isEmpty() ? 0 : calculationRuleInputMapper.insertBatch(inputs);
+        return calculationRuleInputMapper.batchInsert(inputs);
     }
 
     /**

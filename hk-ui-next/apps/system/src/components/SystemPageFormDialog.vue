@@ -74,6 +74,7 @@ const parentPageOptions = computed<ParentPageOption[]>(() => {
   childrenByParent.forEach((siblings) => siblings.sort((a, b) => (a.orderNum ?? 0) - (b.orderNum ?? 0)))
 
   const result: ParentPageOption[] = [{pageId: 0, pageName: '顶级页面'}]
+
   function append(page: PageRow, level: number) {
     if (page.pageId == null) return
     result.push({
@@ -149,15 +150,19 @@ function handleSubmit() {
       <div class="resource-form-grid">
         <label>
           <span>所属系统</span>
-          <SystemSelectField v-model="form.systemId" disabled :options="systems" option-value="systemId" option-label="systemName" placeholder="请选择" />
+          <SystemSelectField v-model="form.systemId" :options="systems" disabled option-label="systemName"
+                             option-value="systemId" placeholder="请选择"/>
         </label>
         <label>
           <span>所属菜单</span>
-          <SystemSelectField v-model="form.menuId" :disabled="menus.length === 0" :options="menus" option-value="value" option-label="label" :placeholder="menus.length ? '请选择' : '当前系统暂无菜单'" @change="handleMenuChange" />
+          <SystemSelectField v-model="form.menuId" :disabled="menus.length === 0" :options="menus" :placeholder="menus.length ? '请选择' : '当前系统暂无菜单'"
+                             option-label="label" option-value="value"
+                             @change="handleMenuChange"/>
         </label>
         <label v-if="parentPageOptions.length">
           <span>父页面</span>
-          <SystemSelectField v-model="form.parentId" :options="parentPageOptions" option-value="pageId" option-label="pageName" placeholder="请选择" />
+          <SystemSelectField v-model="form.parentId" :options="parentPageOptions" option-label="pageName"
+                             option-value="pageId" placeholder="请选择"/>
         </label>
         <label>
           <span>页面名称</span>
@@ -185,15 +190,18 @@ function handleSubmit() {
         </label>
         <label>
           <span>状态</span>
-          <SystemSelectField v-model="form.status" :options="[{value:'0',label:'启用'},{value:'1',label:'停用'}]" placeholder="请选择" />
+          <SystemSelectField v-model="form.status" :options="[{value:'0',label:'启用'},{value:'1',label:'停用'}]"
+                             placeholder="请选择"/>
         </label>
         <label>
           <span>显示状态</span>
-          <SystemSelectField v-model="form.visible" :options="[{value:'0',label:'显示'},{value:'1',label:'隐藏'}]" placeholder="请选择" />
+          <SystemSelectField v-model="form.visible" :options="[{value:'0',label:'显示'},{value:'1',label:'隐藏'}]"
+                             placeholder="请选择"/>
         </label>
         <label>
           <span>缓存</span>
-          <SystemSelectField v-model="form.isCache" :options="[{value:'0',label:'缓存'},{value:'1',label:'不缓存'}]" placeholder="请选择" />
+          <SystemSelectField v-model="form.isCache" :options="[{value:'0',label:'缓存'},{value:'1',label:'不缓存'}]"
+                             placeholder="请选择"/>
         </label>
       </div>
 

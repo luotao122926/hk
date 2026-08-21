@@ -49,7 +49,8 @@ onMounted(async () => {
         <div class="catalog-toolbar">
           <label class="catalog-field">
             <span>绑定页面</span>
-            <SystemSelectField v-model="state.query.pageId" :options="state.pageOptions" option-value="pageId" option-label="pageName" placeholder="请选择" />
+            <SystemSelectField v-model="state.query.pageId" :options="state.pageOptions" option-label="pageName"
+                               option-value="pageId" placeholder="请选择"/>
           </label>
           <label class="catalog-field">
             <span>按钮名称</span>
@@ -57,11 +58,16 @@ onMounted(async () => {
           </label>
           <label class="catalog-field">
             <span>状态</span>
-            <SystemSelectField v-model="state.query.status" :options="[{value:'',label:'全部'},{value:'0',label:'启用'},{value:'1',label:'停用'}]" placeholder="请选择" />
+            <SystemSelectField v-model="state.query.status"
+                               :options="[{value:'',label:'全部'},{value:'0',label:'启用'},{value:'1',label:'停用'}]"
+                               placeholder="请选择"/>
           </label>
           <div class="catalog-actions">
-            <button :disabled="state.loading" class="catalog-btn" data-button-name="查询" @click="search">{{ state.loading ? '查询中...' : '查询' }}</button>
-            <button class="catalog-btn catalog-btn--create" data-button-name="新增" @click="state.openCreateForm">新增</button>
+            <button :disabled="state.loading" class="catalog-btn" data-button-name="查询" @click="search">
+              {{ state.loading ? '查询中...' : '查询' }}
+            </button>
+            <button class="catalog-btn catalog-btn--create" data-button-name="新增" @click="state.openCreateForm">新增
+            </button>
             <SystemMoreActions>
               <button class="catalog-btn catalog-btn--plain" data-button-name="重置" @click="reset">重置</button>
             </SystemMoreActions>
@@ -87,7 +93,7 @@ onMounted(async () => {
               <th>绑定页面</th>
               <th>排序</th>
               <th>状态</th>
-              <SystemAuditTableColumns mode="header" />
+              <SystemAuditTableColumns mode="header"/>
               <th class="system-table-operation-column">操作</th>
             </tr>
             </thead>
@@ -105,11 +111,15 @@ onMounted(async () => {
                   {{ row.status === '0' ? '启用' : '停用' }}
                 </span>
               </td>
-              <SystemAuditTableColumns :row="row" mode="cells" />
+              <SystemAuditTableColumns :row="row" mode="cells"/>
               <td>
                 <div class="catalog-row-actions">
-                  <button class="catalog-link" data-button-name="编辑" @click="state.openEditForm(row.btnId || '')">编辑</button>
-                  <button class="catalog-link catalog-link--danger" data-button-name="删除" @click="remove(row.btnId || '', row.btnName)">删除</button>
+                  <button class="catalog-link" data-button-name="编辑" @click="state.openEditForm(row.btnId || '')">
+                    编辑
+                  </button>
+                  <button class="catalog-link catalog-link--danger" data-button-name="删除"
+                          @click="remove(row.btnId || '', row.btnName)">删除
+                  </button>
                 </div>
               </td>
             </tr>

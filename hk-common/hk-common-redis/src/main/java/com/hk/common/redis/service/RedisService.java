@@ -1,11 +1,7 @@
 package com.hk.common.redis.service;
 
 import jakarta.annotation.Resource;
-import org.springframework.data.redis.core.BoundSetOperations;
-import org.springframework.data.redis.core.HashOperations;
-import org.springframework.data.redis.core.RedisCallback;
-import org.springframework.data.redis.core.RedisTemplate;
-import org.springframework.data.redis.core.ValueOperations;
+import org.springframework.data.redis.core.*;
 import org.springframework.data.redis.core.script.RedisScript;
 import org.springframework.stereotype.Component;
 
@@ -266,9 +262,9 @@ public class RedisService {
      * 使用 RedisTemplate 执行 Lua 脚本。
      *
      * @param script Lua 脚本定义
-     * @param keys 脚本使用的 Redis 键列表
-     * @param args 脚本使用的参数列表
-     * @param <T> 脚本返回值类型
+     * @param keys   脚本使用的 Redis 键列表
+     * @param args   脚本使用的参数列表
+     * @param <T>    脚本返回值类型
      * @return Lua 脚本执行结果
      */
     public <T> T executeLua(final RedisScript<T> script,

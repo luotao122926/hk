@@ -4,10 +4,10 @@ import {
     clearCurrentTenantId,
     clearPermissionResourceSnapshot,
     clearUserProfile,
-    setAccessToken,
     getCurrentTenantId,
-    setPermissionResourceSnapshot,
+    setAccessToken,
     setCurrentTenantId,
+    setPermissionResourceSnapshot,
     setUserProfile,
     type UserProfile
 } from './storage'

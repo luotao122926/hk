@@ -359,17 +359,17 @@ RocketMQ 与 RabbitMQ 同时存在时，调用方必须指定 `sendType`；只�
 
 ## 注册和失败规则
 
-| 场景 | 处理方式 |
-|---|---|
-| 一级通道类型重复 | 应用启动失败 |
-| 次级发送器 `sendType` 重复 | 一级通道创建失败 |
-| 次级发送器归属错误 | 一级通道创建失败 |
-| 请求未配置一级通道 | Outbox 标记失败并抛出异常 |
-| 多个次级发送器但未指定 `sendType` | 异步发送失败并写入 Outbox |
-| 具体发送器抛出异常 | Outbox 标记为 `FAILED`，不执行通道内自动重试 |
-| Outbox 失败消息重发 | 原子更新 `FAILED -> SENDING` 后复用原 `deliveryId` 发送 |
-| LOCAL 发送 | 保存集中式 Outbox 并回写成功/失败状态 |
-| Redis Pub/Sub 无在线订阅者 | 本次发送失败并写入 Outbox，不自动补发 |
+| 场景                     | 处理方式                                          |
+|------------------------|-----------------------------------------------|
+| 一级通道类型重复               | 应用启动失败                                        |
+| 次级发送器 `sendType` 重复    | 一级通道创建失败                                      |
+| 次级发送器归属错误              | 一级通道创建失败                                      |
+| 请求未配置一级通道              | Outbox 标记失败并抛出异常                              |
+| 多个次级发送器但未指定 `sendType` | 异步发送失败并写入 Outbox                              |
+| 具体发送器抛出异常              | Outbox 标记为 `FAILED`，不执行通道内自动重试                |
+| Outbox 失败消息重发          | 原子更新 `FAILED -> SENDING` 后复用原 `deliveryId` 发送 |
+| LOCAL 发送               | 保存集中式 Outbox 并回写成功/失败状态                       |
+| Redis Pub/Sub 无在线订阅者   | 本次发送失败并写入 Outbox，不自动补发                        |
 
 ## 扩展约束
 
@@ -379,13 +379,16 @@ RocketMQ 与 RabbitMQ 同时存在时，调用方必须指定 `sendType`；只�
 - `sendType` 只选择同一一级通道内部的具体实现，不能跨通道路由。
 - 入站消费适配器与出站发送器保持分离。
 - 新增次级实现优先实现对应 SPI，不修改总通道和一级通道。
+
 ## 次级通道发送与监听示例
 
-本节按照“一级通道 -> 次级发送器”的方式说明各类消息的发送方式。业务侧统一调用 `MessagePublisher.publish`，通过 `MessageTarget` 同时声明一级通道、次级发送类型和是否需要消费。每个目标生成独立发送记录。
+本节按照“一级通道 -> 次级发送器”的方式说明各类消息的发送方式。业务侧统一调用 `MessagePublisher.publish`，通过
+`MessageTarget` 同时声明一级通道、次级发送类型和是否需要消费。每个目标生成独立发送记录。
 
 ### LOCAL 本地消息
 
-LOCAL 使用与其他通道一致的一级通道和次级发送器结构。内置次级发送器类型为 `LOCAL_SPRING_EVENT_SEND_TYPE`，发送时进入统一 Outbox 状态链路，并且只执行一次发送。
+LOCAL 使用与其他通道一致的一级通道和次级发送器结构。内置次级发送器类型为 `LOCAL_SPRING_EVENT_SEND_TYPE`，发送时进入统一
+Outbox 状态链路，并且只执行一次发送。
 
 ```java
 messagePublisher.publish(MessageCommand.builder()
@@ -420,7 +423,8 @@ public class OrderLocalMessageConsumer implements MessageConsumer {
 
 ### MQ - RocketMQ
 
-RocketMQ 的次级发送器是 `RocketMqMessageClient`，发送类型为 `rocketMq`。它会将 `MessageEnvelope` 序列化为 RocketMQ `Message`，其中：
+RocketMQ 的次级发送器是 `RocketMqMessageClient`，发送类型为 `rocketMq`。它会将 `MessageEnvelope` 序列化为 RocketMQ
+`Message`，其中：
 
 - `topic` 使用 `envelope.topic`
 - `keys` 使用 `envelope.messageId`
@@ -439,7 +443,8 @@ messagePublisher.publish(MessageCommand.builder()
         .build());
 ```
 
-当前代码已经提供 RocketMQ 发送端和入站订阅器。自定义 RocketMQ 入站适配器时，只需要把收到的消息转换为 `MessageEnvelope` 后交给 `MessageInboundDispatcher`：
+当前代码已经提供 RocketMQ 发送端和入站订阅器。自定义 RocketMQ 入站适配器时，只需要把收到的消息转换为 `MessageEnvelope` 后交给
+`MessageInboundDispatcher`：
 
 ```java
 @Component
@@ -482,7 +487,8 @@ public class OrderRocketMqConsumer implements MessageConsumer {
 
 ### MQ - Kafka
 
-Kafka 的内置次级发送器是 `KafkaMessageClient`，发送类型为 `kafka`。它使用 `messageId` 作为 Kafka 消息键，将完整 `MessageEnvelope` 序列化为 JSON 字节发送，并等待 Broker 确认后返回。
+Kafka 的内置次级发送器是 `KafkaMessageClient`，发送类型为 `kafka`。它使用 `messageId` 作为 Kafka 消息键，将完整
+`MessageEnvelope` 序列化为 JSON 字节发送，并等待 Broker 确认后返回。
 
 ```java
 messagePublisher.publish(MessageCommand.builder()
@@ -495,7 +501,8 @@ messagePublisher.publish(MessageCommand.builder()
         .build());
 ```
 
-Kafka 入站订阅器关闭自动提交，每次成功进入 `MessageInboundDispatcher` 后提交当前偏移量；统一分发返回失败或抛出异常时回退偏移量并退避，等待 Kafka 再次投递。业务监听仍使用标准消费者：
+Kafka 入站订阅器关闭自动提交，每次成功进入 `MessageInboundDispatcher` 后提交当前偏移量；统一分发返回失败或抛出异常时回退偏移量并退避，等待
+Kafka 再次投递。业务监听仍使用标准消费者：
 
 ```java
 @Component
@@ -513,7 +520,8 @@ public class OrderKafkaConsumer implements MessageConsumer {
 }
 ```
 
-广播模式为每个实例生成独立消费者组，要求显式配置稳定且唯一的 `consumer-instance-id`。共享模式使用统一消费者组，由 Kafka 在实例之间分摊消息。
+广播模式为每个实例生成独立消费者组，要求显式配置稳定且唯一的 `consumer-instance-id`。共享模式使用统一消费者组，由 Kafka
+在实例之间分摊消息。
 
 ### MQ - 自定义 RabbitMQ
 
@@ -581,7 +589,8 @@ Redis Pub/Sub 的次级发送器是 `RedisPubSubMessageSender`。发送时会根
 channel = hk.message.redis.channel-prefix + topicMappings[logicalTopic]
 ```
 
-逻辑主题不能为空。配置了 `topic-mappings` 时使用映射后的物理主题；Redis 消费者只订阅 `consumer-topics` 中显式声明的物理主题，不使用默认主题或通配订阅。
+逻辑主题不能为空。配置了 `topic-mappings` 时使用映射后的物理主题；Redis 消费者只订阅 `consumer-topics`
+中显式声明的物理主题，不使用默认主题或通配订阅。
 
 ```java
 messagePublisher.publish(MessageCommand.builder()
@@ -594,7 +603,8 @@ messagePublisher.publish(MessageCommand.builder()
         .build());
 ```
 
-Redis Pub/Sub 已提供入站订阅能力，`RedisPubSubMessageSubscriber` 收到消息后会反序列化为 `MessageEnvelope` 并调用 `MessageInboundDispatcher`。业务只需要定义标准消费者：
+Redis Pub/Sub 已提供入站订阅能力，`RedisPubSubMessageSubscriber` 收到消息后会反序列化为 `MessageEnvelope` 并调用
+`MessageInboundDispatcher`。业务只需要定义标准消费者：
 
 ```java
 @Component
@@ -614,7 +624,8 @@ public class OrderRedisMessageConsumer implements MessageConsumer {
 
 ### MAIL - Spring Mail
 
-邮件通道的默认次级发送器是 `DefaultMailMessageClient`，发送类型为 `springMail`。发送时会使用 `JavaMailSender`，收件人来自 `MessageCommand.receivers`，标题和正文来自模板渲染结果或 payload 序列化内容。
+邮件通道的默认次级发送器是 `DefaultMailMessageClient`，发送类型为 `springMail`。发送时会使用 `JavaMailSender`，收件人来自
+`MessageCommand.receivers`，标题和正文来自模板渲染结果或 payload 序列化内容。
 
 ```java
 messagePublisher.publish(MessageCommand.builder()
@@ -629,11 +640,13 @@ messagePublisher.publish(MessageCommand.builder()
         .build());
 ```
 
-邮件当前是出站通知通道，不提供内置入站监听。若后续需要接收邮件回执，可以新增独立的入站适配器，将回执事件转换为 `MessageEnvelope` 后调用 `MessageInboundDispatcher`。
+邮件当前是出站通知通道，不提供内置入站监听。若后续需要接收邮件回执，可以新增独立的入站适配器，将回执事件转换为
+`MessageEnvelope` 后调用 `MessageInboundDispatcher`。
 
 ### SMS - 短信供应商扩展
 
-短信模块当前提供 `MessageSmsClient` 扩展接口，具体供应商通过实现该接口接入。默认发送类型为 `defaultSms`，实际项目中建议每个供应商显式定义自己的 `sendType`。
+短信模块当前提供 `MessageSmsClient` 扩展接口，具体供应商通过实现该接口接入。默认发送类型为 `defaultSms`
+，实际项目中建议每个供应商显式定义自己的 `sendType`。
 
 ```java
 @Component
@@ -676,11 +689,13 @@ messagePublisher.publish(MessageCommand.builder()
         .build());
 ```
 
-短信当前是出站通知通道，不提供内置入站监听。若供应商支持状态回调，可新增 Controller 接收回调，再转换为 `MessageEnvelope` 调用 `MessageInboundDispatcher`。
+短信当前是出站通知通道，不提供内置入站监听。若供应商支持状态回调，可新增 Controller 接收回调，再转换为 `MessageEnvelope` 调用
+`MessageInboundDispatcher`。
 
 ### THIRD_PARTY - 飞书
 
-飞书次级发送器是 `FeishuWebhookMessageClient`，发送类型为 `feishu`。它使用飞书机器人 Webhook 发送文本消息，支持按照 `topic` 选择不同 Webhook 和签名密钥。
+飞书次级发送器是 `FeishuWebhookMessageClient`，发送类型为 `feishu`。它使用飞书机器人 Webhook 发送文本消息，支持按照 `topic`
+选择不同 Webhook 和签名密钥。
 
 ```java
 messagePublisher.publish(MessageCommand.builder()
@@ -695,7 +710,8 @@ messagePublisher.publish(MessageCommand.builder()
 
 ### THIRD_PARTY - 企业微信
 
-企业微信次级发送器是 `WechatWorkWebhookMessageClient`，发送类型为 `wechatWork`。它使用企业微信机器人 Webhook 发送文本消息，`receivers` 会映射为 `mentioned_list`。
+企业微信次级发送器是 `WechatWorkWebhookMessageClient`，发送类型为 `wechatWork`。它使用企业微信机器人 Webhook 发送文本消息，
+`receivers` 会映射为 `mentioned_list`。
 
 ```java
 messagePublisher.publish(MessageCommand.builder()
@@ -711,7 +727,8 @@ messagePublisher.publish(MessageCommand.builder()
 
 ### THIRD_PARTY - 钉钉
 
-钉钉次级发送器是 `DingTalkWebhookMessageClient`，发送类型为 `dingTalk`。它使用钉钉机器人 Webhook 发送文本消息，支持按照 `topic` 选择 Webhook 和签名密钥。
+钉钉次级发送器是 `DingTalkWebhookMessageClient`，发送类型为 `dingTalk`。它使用钉钉机器人 Webhook 发送文本消息，支持按照
+`topic` 选择 Webhook 和签名密钥。
 
 ```java
 messagePublisher.publish(MessageCommand.builder()

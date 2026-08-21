@@ -15,8 +15,8 @@ public interface PermissionResourceMapper {
     /**
      * Loads the complete resource hierarchy for one user category.
      *
-     * @param userId user identifier
-     * @param allAccess whether role bindings should be bypassed
+     * @param userId     user identifier
+     * @param allAccess  whether role bindings should be bypassed
      * @param systemType requested system type
      * @return flattened permission resource rows
      */

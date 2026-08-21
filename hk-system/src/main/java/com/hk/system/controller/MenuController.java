@@ -1,9 +1,9 @@
 package com.hk.system.controller;
 
 import com.hk.common.core.constant.UserConstants;
+import com.hk.common.core.model.LabelValue;
 import com.hk.common.core.utils.StringUtils;
 import com.hk.common.core.web.controller.BaseController;
-import com.hk.common.core.model.LabelValue;
 import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.log.annotation.Log;
 import com.hk.common.log.enums.BusinessType;
@@ -37,15 +37,13 @@ public class MenuController extends BaseController {
     /**
      * 获取指定系统下的菜单列表。
      *
-     * @param query 菜单查询条件
-     * @param systemId 系统标识
+     * @param query    菜单查询条件
      * @return 菜单列表
      */
     @GetMapping("/list")
-    public AjaxResult list(MenuDTO query,
-                           @RequestParam(value = "systemId", required = false) Long systemId) {
+    public AjaxResult list(MenuDTO query) {
         Menu menu = menuConvert.toEntity(query);
-        menu.getParams().put("systemId", systemId);
+        menu.getParams().put("systemId", query.getSystemId());
         Long userId = SecurityUtils.getUserId();
         List<Menu> menus = menuService.selectMenuList(menu, userId);
         return success(menuConvert.toVoList(menus));
@@ -62,7 +60,7 @@ public class MenuController extends BaseController {
     /**
      * 获取指定系统下的菜单下拉树列表。
      *
-     * @param query 菜单查询条件
+     * @param query    菜单查询条件
      * @param systemId 系统标识
      * @return 菜单下拉树
      */
@@ -79,15 +77,15 @@ public class MenuController extends BaseController {
     /**
      * 分页查询菜单下拉选项。
      *
-     * @param query 菜单查询条件
+     * @param query    菜单查询条件
      * @param systemId 系统标识
-     * @param pageNum 页码
+     * @param pageNum  页码
      * @return 菜单下拉分页数据
      */
     @GetMapping("/options")
     public AjaxResult options(MenuDTO query,
-                          @RequestParam(value = "systemId", required = false) Long systemId,
-                          @RequestParam(defaultValue = "1") Integer pageNum) {
+                              @RequestParam(value = "systemId", required = false) Long systemId,
+                              @RequestParam(defaultValue = "1") Integer pageNum) {
         Menu menu = menuConvert.toEntity(query);
         menu.getParams().put("systemId", systemId);
         int currentPage = startOptionPage(pageNum);
@@ -154,7 +152,7 @@ public class MenuController extends BaseController {
     /**
      * 将菜单子树关联到目标系统。
      *
-     * @param menuId 来源菜单标识
+     * @param menuId  来源菜单标识
      * @param request 复制请求信息
      * @return 复制结果
      */

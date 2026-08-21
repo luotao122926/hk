@@ -21,12 +21,7 @@ import java.security.MessageDigest;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
-import java.util.Base64;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.Locale;
-import java.util.Map;
-import java.util.UUID;
+import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -121,7 +116,7 @@ public class DefaultIntegrationAuthService implements IntegrationAuthService {
      * 创建默认第三方接口独立鉴权服务。
      *
      * @param strategyRegistry 策略注册中心
-     * @param objectMapper JSON 处理器
+     * @param objectMapper     JSON 处理器
      */
     public DefaultIntegrationAuthService(
             IntegrationStrategyRegistry strategyRegistry,
@@ -221,8 +216,8 @@ public class DefaultIntegrationAuthService implements IntegrationAuthService {
      * 校验 Token 或 OAuth2 Bearer Token。
      *
      * @param authDefinition 鉴权配置
-     * @param headers 请求头
-     * @param queries 查询参数
+     * @param headers        请求头
+     * @param queries        查询参数
      * @return 鉴权错误摘要，通过时返回空
      */
     private String verifyToken(
@@ -251,8 +246,8 @@ public class DefaultIntegrationAuthService implements IntegrationAuthService {
      * 校验 API Key。
      *
      * @param authDefinition 鉴权配置
-     * @param headers 请求头
-     * @param queries 查询参数
+     * @param headers        请求头
+     * @param queries        查询参数
      * @return 鉴权错误摘要，通过时返回空
      */
     private String verifyApiKey(
@@ -271,7 +266,7 @@ public class DefaultIntegrationAuthService implements IntegrationAuthService {
      * 校验 Basic 鉴权。
      *
      * @param authDefinition 鉴权配置
-     * @param headers 请求头
+     * @param headers        请求头
      * @return 鉴权错误摘要，通过时返回空
      */
     private String verifyBasic(IntegrationAuthDefinition authDefinition, Map<String, String> headers) {
@@ -286,10 +281,10 @@ public class DefaultIntegrationAuthService implements IntegrationAuthService {
      * 校验 HMAC 签名。
      *
      * @param authDefinition 鉴权配置
-     * @param headers 请求头
-     * @param requestBody 请求体
-     * @param requestMethod 请求方法
-     * @param requestPath 请求路径
+     * @param headers        请求头
+     * @param requestBody    请求体
+     * @param requestMethod  请求方法
+     * @param requestPath    请求路径
      * @return 鉴权错误摘要，通过时返回空
      */
     private String verifySign(
@@ -328,7 +323,7 @@ public class DefaultIntegrationAuthService implements IntegrationAuthService {
      * 将 Basic 鉴权写入请求头。
      *
      * @param authDefinition 鉴权配置
-     * @param request 组装请求
+     * @param request        组装请求
      */
     private void applyBasic(IntegrationAuthDefinition authDefinition, IntegrationAssembledRequest request) {
         String value = Base64.getEncoder().encodeToString(
@@ -341,8 +336,8 @@ public class DefaultIntegrationAuthService implements IntegrationAuthService {
      * 将 HMAC 签名写入请求头。
      *
      * @param authDefinition 鉴权配置
-     * @param apiDefinition 接口定义
-     * @param request 组装请求
+     * @param apiDefinition  接口定义
+     * @param request        组装请求
      */
     private void applySign(
             IntegrationAuthDefinition authDefinition,
@@ -362,8 +357,8 @@ public class DefaultIntegrationAuthService implements IntegrationAuthService {
      * 将普通凭证写入配置指定位置。
      *
      * @param authDefinition 鉴权配置
-     * @param request 组装请求
-     * @param credential 凭证值
+     * @param request        组装请求
+     * @param credential     凭证值
      */
     private void applyCredential(
             IntegrationAuthDefinition authDefinition,
@@ -450,8 +445,8 @@ public class DefaultIntegrationAuthService implements IntegrationAuthService {
      * 查找请求携带的凭证。
      *
      * @param authDefinition 鉴权配置
-     * @param headers 请求头
-     * @param queries 查询参数
+     * @param headers        请求头
+     * @param queries        查询参数
      * @return 凭证值
      */
     private String findCredential(
@@ -472,7 +467,7 @@ public class DefaultIntegrationAuthService implements IntegrationAuthService {
      * 校验 Token 签发请求。
      *
      * @param authDefinition 鉴权配置
-     * @param request Token 签发请求
+     * @param request        Token 签发请求
      */
     private void validateIssueRequest(
             IntegrationAuthDefinition authDefinition,
@@ -494,12 +489,12 @@ public class DefaultIntegrationAuthService implements IntegrationAuthService {
     /**
      * 创建 HMAC 签名。
      *
-     * @param secret 应用密钥
+     * @param secret        应用密钥
      * @param requestMethod 请求方法
-     * @param requestPath 请求路径
-     * @param timestamp 时间戳
-     * @param nonce 随机数
-     * @param requestBody 请求体
+     * @param requestPath   请求路径
+     * @param timestamp     时间戳
+     * @param nonce         随机数
+     * @param requestBody   请求体
      * @return 十六进制签名
      */
     private String createSignature(
@@ -545,7 +540,7 @@ public class DefaultIntegrationAuthService implements IntegrationAuthService {
      * 获取 Token 实际过期时间。
      *
      * @param authDefinition 鉴权配置
-     * @param issuedTime 签发时间
+     * @param issuedTime     签发时间
      * @return 过期时间
      */
     private LocalDateTime resolveExpireTime(
@@ -572,7 +567,7 @@ public class DefaultIntegrationAuthService implements IntegrationAuthService {
      * 格式化 Token。
      *
      * @param prefix Token 类型前缀
-     * @param value Token 值
+     * @param value  Token 值
      * @return 格式化后的 Token
      */
     private String formatToken(String prefix, String value) {
@@ -595,7 +590,7 @@ public class DefaultIntegrationAuthService implements IntegrationAuthService {
      * 使用固定耗时方式比较凭证。
      *
      * @param expected 预期值
-     * @param actual 实际值
+     * @param actual   实际值
      * @return 是否一致
      */
     private boolean secureEquals(String expected, String actual) {
@@ -610,7 +605,7 @@ public class DefaultIntegrationAuthService implements IntegrationAuthService {
      * 忽略大小写读取请求头。
      *
      * @param headers 请求头
-     * @param name 请求头名称
+     * @param name    请求头名称
      * @return 请求头值
      */
     private String getHeaderIgnoreCase(Map<String, String> headers, String name) {
@@ -689,7 +684,7 @@ public class DefaultIntegrationAuthService implements IntegrationAuthService {
         /**
          * 创建第三方 Token 缓存项。
          *
-         * @param value Token 值
+         * @param value      Token 值
          * @param expireTime 过期时间
          */
         CachedToken(String value, LocalDateTime expireTime) {

@@ -2,15 +2,6 @@ import {request} from './request'
 import type {TreeNode} from './system-role-api'
 import type {SystemAuditFields} from './system-api-model'
 
-export interface SystemModuleListQuery {
-    pageNum?: number
-    pageSize?: number
-    systemCode?: string
-    systemName?: string
-    systemType?: SystemType | ''
-    status?: string
-}
-
 export type SystemType = '0' | '1'
 
 export interface SystemModuleRow extends SystemAuditFields {
@@ -25,6 +16,12 @@ export interface SystemModuleRow extends SystemAuditFields {
     menuIds?: Array<string | number>
     remark?: string
     createTime?: string
+}
+
+export type SystemModuleListQuery = Partial<Omit<SystemModuleRow, 'menuIds'>> & {
+    pageNum?: number
+    pageSize?: number
+    [key: string]: unknown
 }
 
 export interface SystemModuleListResponse {
@@ -51,7 +48,7 @@ function toQueryString(query: SystemModuleListQuery) {
     return params.toString()
 }
 
-export function listSystemModules(query: SystemModuleListQuery) {
+export function listSystemModules(query: SystemModuleListQuery = {}) {
     const queryString = toQueryString(query)
     return request<SystemModuleListResponse>({
         path: `/system/system/list${queryString ? `?${queryString}` : ''}`,

@@ -4,8 +4,8 @@ import com.baomidou.mybatisplus.extension.service.IService;
 import com.hk.system.api.domain.MessageConsumeDTO;
 import com.hk.system.api.domain.MessageOutboxDTO;
 import com.hk.system.api.domain.vo.MessageTemplateVO;
-import com.hk.system.domain.MessageTemplate;
 import com.hk.system.domain.MessageOutbox;
+import com.hk.system.domain.MessageTemplate;
 import com.hk.system.domain.dto.MessageOutboxQueryDTO;
 
 import java.util.List;
@@ -21,7 +21,7 @@ public interface IMessageService extends IService<MessageTemplate> {
      * 查询启用的模板。
      *
      * @param templateCode 模板编码
-     * @param channel 消息通道
+     * @param channel      消息通道
      * @return 模板数据
      */
     MessageTemplateVO findTemplate(String templateCode, String channel);
@@ -61,7 +61,7 @@ public interface IMessageService extends IService<MessageTemplate> {
     /**
      * 标记发件箱消息发送失败。
      *
-     * @param deliveryId 物理投递标识
+     * @param deliveryId   物理投递标识
      * @param errorMessage 错误信息
      * @return 处理结果
      */
@@ -78,8 +78,8 @@ public interface IMessageService extends IService<MessageTemplate> {
     /**
      * 更新物理投递的消费状态。
      *
-     * @param deliveryId 物理投递标识
-     * @param status 消费状态
+     * @param deliveryId   物理投递标识
+     * @param status       消费状态
      * @param errorMessage 消费失败原因
      * @return 处理结果
      */
@@ -104,7 +104,7 @@ public interface IMessageService extends IService<MessageTemplate> {
     /**
      * 判断消息是否已经消费成功。
      *
-     * @param messageId 消息标识
+     * @param messageId    消息标识
      * @param consumerCode 消费者标识
      * @return 是否已消费
      */

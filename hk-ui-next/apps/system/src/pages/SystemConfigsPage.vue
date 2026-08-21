@@ -99,7 +99,9 @@ onMounted(fetchConfigs)
           </label>
           <label class="config-field">
             <span>系统内置</span>
-            <SystemSelectField v-model="query.configType" :options="[{value:'',label:'全部'},{value:'Y',label:'是'},{value:'N',label:'否'}]" placeholder="请选择" />
+            <SystemSelectField v-model="query.configType"
+                               :options="[{value:'',label:'全部'},{value:'Y',label:'是'},{value:'N',label:'否'}]"
+                               placeholder="请选择"/>
           </label>
           <SystemDateRangeField v-model:end="query.endTime" v-model:start="query.beginTime"/>
           <div class="config-actions">
@@ -110,9 +112,11 @@ onMounted(fetchConfigs)
             <button class="config-btn config-btn--create" data-button-name="新增" @click="openCreateForm">新增</button>
             <SystemMoreActions>
               <button class="config-btn config-btn--plain" data-button-name="重置" @click="handleReset">重置</button>
-              <button :disabled="!rows.length" class="config-btn config-btn--warning" data-button-name="导出" @click="handleExport">导出
+              <button :disabled="!rows.length" class="config-btn config-btn--warning" data-button-name="导出"
+                      @click="handleExport">导出
               </button>
-              <button :disabled="refreshing" class="config-btn config-btn--soft" data-button-name="刷新缓存" @click="handleRefreshCache">
+              <button :disabled="refreshing" class="config-btn config-btn--soft" data-button-name="刷新缓存"
+                      @click="handleRefreshCache">
                 {{ refreshing ? '刷新中...' : '刷新缓存' }}
               </button>
             </SystemMoreActions>
@@ -139,7 +143,7 @@ onMounted(fetchConfigs)
               <th>参数键名</th>
               <th>参数键值</th>
               <th>系统内置</th>
-              <SystemAuditTableColumns mode="header" />
+              <SystemAuditTableColumns mode="header"/>
               <th class="system-table-operation-column">操作</th>
             </tr>
             </thead>
@@ -154,11 +158,13 @@ onMounted(fetchConfigs)
                     {{ row.configType === 'Y' ? '是' : '否' }}
                   </span>
               </td>
-              <SystemAuditTableColumns :row="row" mode="cells" />
+              <SystemAuditTableColumns :row="row" mode="cells"/>
               <td>
                 <div class="config-row-actions">
-                  <button class="config-link" data-button-name="编辑" @click="openEditForm(row.configId || '')">编辑</button>
-                  <button class="config-link config-link--danger" data-button-name="删除" @click="handleDelete(row.configId || '')">删除
+                  <button class="config-link" data-button-name="编辑" @click="openEditForm(row.configId || '')">编辑
+                  </button>
+                  <button class="config-link config-link--danger" data-button-name="删除"
+                          @click="handleDelete(row.configId || '')">删除
                   </button>
                 </div>
               </td>

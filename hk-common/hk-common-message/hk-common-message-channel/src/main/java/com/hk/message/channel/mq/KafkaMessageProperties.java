@@ -9,14 +9,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import static com.hk.message.channel.constant.MessageChannelConstants.KAFKA_DEFAULT_AUTO_OFFSET_RESET;
-import static com.hk.message.channel.constant.MessageChannelConstants.KAFKA_DEFAULT_CONSUMER_CLIENT_ID;
-import static com.hk.message.channel.constant.MessageChannelConstants.KAFKA_DEFAULT_CONSUMER_GROUP;
-import static com.hk.message.channel.constant.MessageChannelConstants.KAFKA_DEFAULT_CONSUME_BACKOFF_MILLIS;
-import static com.hk.message.channel.constant.MessageChannelConstants.KAFKA_DEFAULT_POLL_TIMEOUT_MILLIS;
-import static com.hk.message.channel.constant.MessageChannelConstants.KAFKA_DEFAULT_PRODUCER_CLIENT_ID;
-import static com.hk.message.channel.constant.MessageChannelConstants.KAFKA_DEFAULT_SEND_TIMEOUT_MILLIS;
-import static com.hk.message.channel.constant.MessageChannelConstants.KAFKA_PROPERTY_PREFIX;
+import static com.hk.message.channel.constant.MessageChannelConstants.*;
 
 /**
  * Kafka 消息子通道配置。

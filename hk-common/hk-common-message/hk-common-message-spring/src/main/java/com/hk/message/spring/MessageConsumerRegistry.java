@@ -28,7 +28,7 @@ public class MessageConsumerRegistry implements BeanPostProcessor {
     /**
      * 校验类级监听声明和消费者接口，并注册标准消费者。
      *
-     * @param bean 初始化后的 Bean
+     * @param bean     初始化后的 Bean
      * @param beanName Bean 名称
      * @return 原 Bean
      */

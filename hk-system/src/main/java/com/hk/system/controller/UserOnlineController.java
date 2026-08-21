@@ -11,6 +11,7 @@ import com.hk.common.redis.service.RedisService;
 import com.hk.system.api.model.LoginUser;
 import com.hk.system.convert.UserOnlineConvert;
 import com.hk.system.domain.UserOnline;
+import com.hk.system.domain.dto.UserOnlineDTO;
 import com.hk.system.service.IUserOnlineService;
 import jakarta.annotation.Resource;
 import org.springframework.web.bind.annotation.*;
@@ -38,18 +39,24 @@ public class UserOnlineController extends BaseController {
     @Resource
     private RedisService redisService;
 
+    /**
+     * 查询当前在线用户列表。
+     *
+     * @param query 在线用户查询条件
+     * @return 在线用户分页数据
+     */
     @GetMapping("/list")
-    public TableDataInfo list(String ipaddr, String userName) {
+    public TableDataInfo list(UserOnlineDTO query) {
         Collection<String> keys = redisService.keys(CacheConstants.LOGIN_TOKEN_KEY + "*");
         List<UserOnline> userOnlineList = new ArrayList<UserOnline>();
         for (String key : keys) {
             LoginUser user = redisService.getCacheObject(key);
-            if (StringUtils.isNotEmpty(ipaddr) && StringUtils.isNotEmpty(userName)) {
-                userOnlineList.add(userOnlineService.selectOnlineByInfo(ipaddr, userName, user));
-            } else if (StringUtils.isNotEmpty(ipaddr)) {
-                userOnlineList.add(userOnlineService.selectOnlineByIpaddr(ipaddr, user));
-            } else if (StringUtils.isNotEmpty(userName)) {
-                userOnlineList.add(userOnlineService.selectOnlineByUserName(userName, user));
+            if (StringUtils.isNotEmpty(query.getIpaddr()) && StringUtils.isNotEmpty(query.getUserName())) {
+                userOnlineList.add(userOnlineService.selectOnlineByInfo(query.getIpaddr(), query.getUserName(), user));
+            } else if (StringUtils.isNotEmpty(query.getIpaddr())) {
+                userOnlineList.add(userOnlineService.selectOnlineByIpaddr(query.getIpaddr(), user));
+            } else if (StringUtils.isNotEmpty(query.getUserName())) {
+                userOnlineList.add(userOnlineService.selectOnlineByUserName(query.getUserName(), user));
             } else {
                 userOnlineList.add(userOnlineService.loginUserToUserOnline(user));
             }

@@ -1,31 +1,28 @@
 package com.hk.basicdata.mapper;
 
-import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.hk.common.core.mybatis.mapper.BatchMapper;
 import com.hk.basicdata.domain.Warehouse;
 
 import java.util.List;
 
 /**
- * 仓库信息数据访问接口。
- *
+ * 浠撳簱淇℃伅鏁版嵁璁块棶鎺ュ彛銆? *
  * @author hk
  * @date 2026-08-18 16:36:00
  */
-public interface WarehouseMapper extends BaseMapper<Warehouse> {
+public interface WarehouseMapper extends BatchMapper<Warehouse> {
 
     /**
-     * 根据条件查询仓库列表。
-     *
-     * @param warehouse 查询条件
-     * @return 仓库信息列表
+     * 鏍规嵁鏉′欢鏌ヨ浠撳簱鍒楄〃銆?     *
+     * @param warehouse 鏌ヨ鏉′欢
+     * @return 浠撳簱淇℃伅鍒楄〃
      */
     List<Warehouse> selectWarehouseList(Warehouse warehouse);
 
     /**
-     * 根据仓库代码查询仓库信息。
-     *
-     * @param warehouseCode 仓库代码
-     * @return 仓库信息，不存在时返回空
+     * 鏍规嵁浠撳簱浠ｇ爜鏌ヨ浠撳簱淇℃伅銆?     *
+     * @param warehouseCode 浠撳簱浠ｇ爜
+     * @return 浠撳簱淇℃伅锛屼笉瀛樺湪鏃惰繑鍥炵┖
      */
     Warehouse selectByWarehouseCode(String warehouseCode);
 }

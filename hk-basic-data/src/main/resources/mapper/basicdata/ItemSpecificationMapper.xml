@@ -17,6 +17,7 @@
         <result property="updateTime" column="update_time"/>
         <result property="remark" column="remark"/>
     </resultMap>
+    <resultMap id="ItemSpecificationVOResult" type="com.hk.basicdata.domain.vo.ItemSpecificationVO" extends="ItemSpecificationResult"/>
 
     <sql id="selectItemSpecificationVo">
         select id,
@@ -33,11 +34,71 @@
                remark
         from item_specification
     </sql>
+    <sql id="ItemSpecificationVOColumns">
+        <include refid="selectItemSpecificationVo"/>
+    </sql>
+
+    <sql id="batchInsertColumns">
+        item_id, item_code, item_name, specification, specification_data, status, create_by, create_time, remark
+    </sql>
+
+    <sql id="batchInsertValues">
+        <foreach collection="list" item="item" separator=",">
+            (#{item.itemId}, #{item.itemCode}, #{item.itemName}, #{item.specification}, #{item.specificationData}, #{item.status}, #{item.createBy}, current_timestamp, #{item.remark})
+        </foreach>
+    </sql>
+
+    <sql id="batchUpdateSet">
+        item_id = case id
+            <foreach collection="list" item="item">
+                when #{item.id} then #{item.itemId}
+            </foreach>
+        end,
+        item_code = case id
+            <foreach collection="list" item="item">
+                when #{item.id} then #{item.itemCode}
+            </foreach>
+        end,
+        item_name = case id
+            <foreach collection="list" item="item">
+                when #{item.id} then #{item.itemName}
+            </foreach>
+        end,
+        specification = case id
+            <foreach collection="list" item="item">
+                when #{item.id} then #{item.specification}
+            </foreach>
+        end,
+        specification_data = case id
+            <foreach collection="list" item="item">
+                when #{item.id} then #{item.specificationData}
+            </foreach>
+        end,
+        status = case id
+            <foreach collection="list" item="item">
+                when #{item.id} then #{item.status}
+            </foreach>
+        end,
+        update_by = case id
+            <foreach collection="list" item="item">
+                when #{item.id} then #{item.updateBy}
+            </foreach>
+        end,
+        update_time = current_timestamp,
+        remark = case id
+            <foreach collection="list" item="item">
+                when #{item.id} then #{item.remark}
+            </foreach>
+        end
+    </sql>
 
     <select id="selectItemSpecificationList" parameterType="com.hk.basicdata.domain.ItemSpecification"
             resultMap="ItemSpecificationResult">
         <include refid="selectItemSpecificationVo"/>
         <where>
+            <if test="id != null">
+                and id = #{id}
+            </if>
             <if test="itemId != null">
                 and item_id = #{itemId}
             </if>
@@ -50,17 +111,36 @@
             <if test="specification != null and specification != ''">
                 and specification like concat('%', #{specification}, '%')
             </if>
+            <if test="specificationData != null and specificationData != ''">
+                and specification_data like concat('%', #{specificationData}, '%')
+            </if>
             <if test="status != null and status != ''">
                 and status = #{status}
             </if>
+            <if test="remark != null and remark != ''">
+                and remark like concat('%', #{remark}, '%')
+            </if>
         </where>
-        order by id desc
     </select>
 
     <select id="selectByItemAndSpecification" resultMap="ItemSpecificationResult">
         <include refid="selectItemSpecificationVo"/>
         where item_id = #{itemId}
-          and specification = #{specification}
+        and specification = #{specification}
         limit 1
     </select>
+
+    <insert id="executeBatchInsert">
+        insert into item_specification (<include refid="batchInsertColumns"/>)
+        values <include refid="batchInsertValues"/>
+    </insert>
+
+    <update id="executeBatchUpdate">
+        update item_specification
+        set <include refid="batchUpdateSet"/>
+        where id in
+        <foreach collection="list" item="item" open="(" separator="," close=")">
+            #{item.id}
+        </foreach>
+    </update>
 </mapper>

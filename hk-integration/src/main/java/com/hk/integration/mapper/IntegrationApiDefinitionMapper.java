@@ -19,9 +19,9 @@ public interface IntegrationApiDefinitionMapper extends BaseMapper<IntegrationAp
     /**
      * 根据系统编码、接口编码、调用方向和操作类型查询接口定义。
      *
-     * @param channelCode 第三方系统编码
-     * @param apiCode 第三方接口编码
-     * @param direction 接口调用方向
+     * @param channelCode   第三方系统编码
+     * @param apiCode       第三方接口编码
+     * @param direction     接口调用方向
      * @param operationType 主动访问操作类型
      * @return 接口定义，不存在时返回空
      */

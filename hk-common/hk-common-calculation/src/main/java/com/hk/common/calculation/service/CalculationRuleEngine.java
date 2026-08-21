@@ -17,14 +17,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeParseException;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import java.util.regex.Pattern;
 
 /**
@@ -90,7 +83,7 @@ public class CalculationRuleEngine {
      * 从 Redis 获取启用规则并执行计算。
      *
      * @param ruleCode 规则编码
-     * @param input 输入参数
+     * @param input    输入参数
      * @return 计算结果
      * @throws ServiceException 规则不存在、已停用或执行失败时抛出
      */
@@ -109,7 +102,7 @@ public class CalculationRuleEngine {
      * 执行指定规则定义，供规则测试使用。
      *
      * @param definition 规则定义
-     * @param input 输入参数
+     * @param input      输入参数
      * @return 计算结果
      * @throws ServiceException 规则定义或输入不合法时抛出
      */
@@ -169,12 +162,12 @@ public class CalculationRuleEngine {
     /**
      * 执行已经解析的表达式。
      *
-     * @param ruleCode 规则编码
-     * @param expression 表达式
-     * @param definitions 输入参数定义集合
-     * @param resultType 结果类型
+     * @param ruleCode     规则编码
+     * @param expression   表达式
+     * @param definitions  输入参数定义集合
+     * @param resultType   结果类型
      * @param decimalScale 数字结果小数位数
-     * @param input 输入参数
+     * @param input        输入参数
      * @return 计算结果
      */
     private CalculationResult evaluate(String ruleCode, String expression,
@@ -217,7 +210,9 @@ public class CalculationRuleEngine {
         context.setPropertyAccessors(List.of(new CalculationMapAccessor()));
         context.setMethodResolvers(Collections.emptyList());
         context.setConstructorResolvers(Collections.emptyList());
-        context.setTypeLocator(typeName -> { throw new ServiceException("公式不允许访问 Java 类型"); });
+        context.setTypeLocator(typeName -> {
+            throw new ServiceException("公式不允许访问 Java 类型");
+        });
         context.setBeanResolver((evaluationContext, beanName) -> {
             throw new ServiceException("公式不允许访问 Spring Bean");
         });
@@ -231,9 +226,9 @@ public class CalculationRuleEngine {
     /**
      * 注册允许调用的表达式函数。
      *
-     * @param context 表达式上下文
+     * @param context        表达式上下文
      * @param expressionName 表达式函数名
-     * @param methodName Java 方法名
+     * @param methodName     Java 方法名
      * @param parameterTypes 方法参数类型
      * @throws NoSuchMethodException 函数方法不存在时抛出
      */
@@ -246,8 +241,8 @@ public class CalculationRuleEngine {
     /**
      * 根据定义构建并转换表达式输入变量。
      *
-     * @param definitions 输入参数定义集合
-     * @param input 原始输入参数
+     * @param definitions        输入参数定义集合
+     * @param input              原始输入参数
      * @param resultDecimalScale 数字结果小数位数
      * @return 表达式输入变量
      */
@@ -273,8 +268,8 @@ public class CalculationRuleEngine {
     /**
      * 将输入值转换为声明的数据类型。
      *
-     * @param value 输入值
-     * @param definition 输入参数定义
+     * @param value              输入值
+     * @param definition         输入参数定义
      * @param resultDecimalScale 数字结果小数位数
      * @return 转换后的输入值
      */
@@ -296,8 +291,8 @@ public class CalculationRuleEngine {
     /**
      * 按输入配置完成舍入后扩展内部计算精度。
      *
-     * @param value 原始数字输入
-     * @param inputDecimalScale 输入值小数位数
+     * @param value              原始数字输入
+     * @param inputDecimalScale  输入值小数位数
      * @param resultDecimalScale 结果值小数位数
      * @return 可用于表达式计算的数字
      */
@@ -312,8 +307,8 @@ public class CalculationRuleEngine {
     /**
      * 将计算值转换为声明的结果类型。
      *
-     * @param value 计算值
-     * @param resultType 结果类型
+     * @param value        计算值
+     * @param resultType   结果类型
      * @param decimalScale 数字结果小数位数
      * @return 转换后的结果
      */
@@ -336,7 +331,7 @@ public class CalculationRuleEngine {
     /**
      * 校验并标准化数字结果小数位数。
      *
-     * @param resultType 结果类型
+     * @param resultType   结果类型
      * @param decimalScale 配置的小数位数
      * @return 数字结果使用的有效小数位数，非数字结果返回0
      */
@@ -354,8 +349,8 @@ public class CalculationRuleEngine {
     /**
      * 校验并标准化数字输入值小数位数。
      *
-     * @param inputName 输入参数名称
-     * @param inputType 输入参数类型
+     * @param inputName    输入参数名称
+     * @param inputType    输入参数类型
      * @param decimalScale 配置的小数位数
      * @return 数字输入使用的有效小数位数，非数字输入返回空
      */

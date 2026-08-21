@@ -18,10 +18,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
-import static com.hk.message.channel.constant.MessageChannelConstants.KAFKA_PROPERTY_PREFIX;
-import static com.hk.message.channel.constant.MessageChannelConstants.KAFKA_SEND_TYPE;
-import static com.hk.message.channel.constant.MessageChannelConstants.PROPERTY_ENABLED;
-import static com.hk.message.channel.constant.MessageChannelConstants.PROPERTY_TRUE;
+import static com.hk.message.channel.constant.MessageChannelConstants.*;
 
 /**
  * Kafka 消息发送客户端。
@@ -56,7 +53,7 @@ public class KafkaMessageClient implements MessageMqClient {
     /**
      * 创建 Kafka 消息发送客户端。
      *
-     * @param properties Kafka 子通道配置
+     * @param properties   Kafka 子通道配置
      * @param objectMapper JSON 序列化器
      */
     public KafkaMessageClient(KafkaMessageProperties properties, ObjectMapper objectMapper) {

@@ -105,13 +105,16 @@ onMounted(fetchJobs)
           </label>
           <label class="job-field">
             <span>任务状态</span>
-            <SystemSelectField v-model="query.status" :options="[{value:'',label:'全部'},{value:'0',label:'正常'},{value:'1',label:'暂停'}]" placeholder="请选择" />
+            <SystemSelectField v-model="query.status"
+                               :options="[{value:'',label:'全部'},{value:'0',label:'正常'},{value:'1',label:'暂停'}]"
+                               placeholder="请选择"/>
           </label>
           <div class="job-actions">
             <button :disabled="loading" class="job-btn" data-button-name="查询" type="button" @click="handleSearch">
               {{ loading ? '查询中...' : '查询' }}
             </button>
-            <button class="job-btn job-btn--create" data-button-name="新增" type="button" @click="openCreateForm">新增</button>
+            <button class="job-btn job-btn--create" data-button-name="新增" type="button" @click="openCreateForm">新增
+            </button>
             <SystemMoreActions>
               <button data-button-name="重置" type="button" @click="handleReset">重置</button>
               <button :disabled="!rows.length" data-button-name="导出" type="button" @click="handleExport">导出</button>
@@ -140,7 +143,7 @@ onMounted(fetchJobs)
               <th>执行策略</th>
               <th>并发</th>
               <th>状态</th>
-              <SystemAuditTableColumns mode="header" />
+              <SystemAuditTableColumns mode="header"/>
               <th class="system-table-operation-column">操作</th>
             </tr>
             </thead>
@@ -158,16 +161,23 @@ onMounted(fetchJobs)
                   {{ row.status === '0' ? '正常' : '暂停' }}
                 </span>
               </td>
-              <SystemAuditTableColumns :row="row" mode="cells" />
+              <SystemAuditTableColumns :row="row" mode="cells"/>
               <td>
                 <div class="job-row-actions">
-                  <button class="job-link" data-button-name="编辑" type="button" @click="openEditForm(row.jobId || '')">编辑</button>
-                  <button class="job-link job-link--danger" data-button-name="删除" type="button" @click="handleDelete(row)">删除</button>
+                  <button class="job-link" data-button-name="编辑" type="button" @click="openEditForm(row.jobId || '')">
+                    编辑
+                  </button>
+                  <button class="job-link job-link--danger" data-button-name="删除" type="button"
+                          @click="handleDelete(row)">删除
+                  </button>
                   <SystemMoreActions :label="`${row.jobName}更多操作`">
-                    <button :disabled="mutatingId === row.jobId" data-button-name="启用|停用" type="button" @click="handleToggle(row)">
+                    <button :disabled="mutatingId === row.jobId" data-button-name="启用|停用" type="button"
+                            @click="handleToggle(row)">
                       {{ row.status === '0' ? '暂停任务' : '启用任务' }}
                     </button>
-                    <button :disabled="mutatingId === row.jobId" data-button-name="立即执行" type="button" @click="handleRun(row)">立即执行</button>
+                    <button :disabled="mutatingId === row.jobId" data-button-name="立即执行" type="button"
+                            @click="handleRun(row)">立即执行
+                    </button>
                     <button data-button-name="执行日志" type="button" @click="openLogs(row)">执行日志</button>
                   </SystemMoreActions>
                 </div>
@@ -177,7 +187,8 @@ onMounted(fetchJobs)
           </table>
         </div>
         <div v-else-if="!loading" class="job-empty">暂无定时任务</div>
-        <SystemPagination v-model:page-num="query.pageNum" v-model:page-size="query.pageSize" :total="total" @change="fetchJobs"/>
+        <SystemPagination v-model:page-num="query.pageNum" v-model:page-size="query.pageSize" :total="total"
+                          @change="fetchJobs"/>
       </section>
     </div>
 

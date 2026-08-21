@@ -123,11 +123,15 @@ onMounted(fetchNotices)
           </label>
           <label class="notice-field">
             <span>公告类型</span>
-            <SystemSelectField v-model="query.noticeType" :options="[{value:'',label:'全部'},{value:'1',label:'通知'},{value:'2',label:'公告'}]" placeholder="请选择" />
+            <SystemSelectField v-model="query.noticeType"
+                               :options="[{value:'',label:'全部'},{value:'1',label:'通知'},{value:'2',label:'公告'}]"
+                               placeholder="请选择"/>
           </label>
           <label class="notice-field">
             <span>状态</span>
-            <SystemSelectField v-model="query.status" :options="[{value:'',label:'全部'},{value:'0',label:'正常'},{value:'1',label:'关闭'}]" placeholder="请选择" />
+            <SystemSelectField v-model="query.status"
+                               :options="[{value:'',label:'全部'},{value:'0',label:'正常'},{value:'1',label:'关闭'}]"
+                               placeholder="请选择"/>
           </label>
           <div class="notice-actions">
             <button :disabled="loading" class="notice-btn" data-button-name="查询" @click="handleSearch">{{
@@ -137,7 +141,8 @@ onMounted(fetchNotices)
             <button class="notice-btn notice-btn--create" data-button-name="新增" @click="openCreateForm">新增</button>
             <SystemMoreActions>
               <button class="notice-btn notice-btn--plain" data-button-name="重置" @click="handleReset">重置</button>
-              <button :disabled="!rows.length" class="notice-btn notice-btn--warning" data-button-name="导出" @click="handleExport">导出
+              <button :disabled="!rows.length" class="notice-btn notice-btn--warning" data-button-name="导出"
+                      @click="handleExport">导出
               </button>
             </SystemMoreActions>
           </div>
@@ -163,7 +168,7 @@ onMounted(fetchNotices)
               <th>类型</th>
               <th>状态</th>
               <th>内容摘要</th>
-              <SystemAuditTableColumns mode="header" />
+              <SystemAuditTableColumns mode="header"/>
               <th class="system-table-operation-column">操作</th>
             </tr>
             </thead>
@@ -178,14 +183,17 @@ onMounted(fetchNotices)
                   </span>
               </td>
               <td class="notice-content">{{ row.noticeContent || '-' }}</td>
-              <SystemAuditTableColumns :row="row" mode="cells" />
+              <SystemAuditTableColumns :row="row" mode="cells"/>
               <td>
                 <div class="notice-row-actions">
-                  <button class="notice-link" data-button-name="编辑" @click="openEditForm(row.noticeId || '')">编辑</button>
-                  <button class="notice-link notice-link--danger" data-button-name="删除" @click="handleDelete(row.noticeId || '')">删除
+                  <button class="notice-link" data-button-name="编辑" @click="openEditForm(row.noticeId || '')">编辑
+                  </button>
+                  <button class="notice-link notice-link--danger" data-button-name="删除"
+                          @click="handleDelete(row.noticeId || '')">删除
                   </button>
                   <SystemMoreActions>
-                    <button class="notice-link" data-button-name="已读用户" @click="handleReadUsers(row)">已读用户</button>
+                    <button class="notice-link" data-button-name="已读用户" @click="handleReadUsers(row)">已读用户
+                    </button>
                   </SystemMoreActions>
                 </div>
               </td>

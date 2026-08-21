@@ -1,8 +1,8 @@
 package com.hk.system.controller;
 
+import com.hk.common.core.model.LabelValue;
 import com.hk.common.core.text.Convert;
 import com.hk.common.core.web.controller.BaseController;
-import com.hk.common.core.model.LabelValue;
 import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.core.web.page.TableDataInfo;
 import com.hk.common.log.annotation.Log;
@@ -49,7 +49,7 @@ public class NoticeController extends BaseController {
     /**
      * 分页查询公告下拉选项。
      *
-     * @param query 公告查询条件
+     * @param query   公告查询条件
      * @param pageNum 页码
      * @return 公告下拉分页数据
      */

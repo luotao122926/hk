@@ -33,13 +33,14 @@
     <delete id="deleteBySystemAndMenuIds">
         delete from sys_role_btn
         where system_id = #{systemId}
-          and menu_id in
+        and menu_id in
         <foreach collection="menuIds" item="menuId" open="(" separator="," close=")">
             #{menuId}
         </foreach>
     </delete>
     <delete id="deleteBySystemAndPage">
-        delete from sys_role_btn
+        delete
+        from sys_role_btn
         where system_id = #{systemId}
           and page_id = #{pageId}
     </delete>

@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script lang="ts" setup>
 import type {CalculationInputType, CalculationRuleInputDefinition} from '@hk/core'
 import SystemDatePicker from './SystemDatePicker.vue'
 import SystemSelectField from './SystemSelectField.vue'
@@ -96,19 +96,21 @@ function updateDefaultValue(index: number, value: unknown) {
             </label>
           </td>
           <td>
-            <SystemSelectField v-if="definition.inputType === 'BOOLEAN'" :model-value="definition.defaultValue as string"
+            <SystemSelectField v-if="definition.inputType === 'BOOLEAN'"
+                               :model-value="definition.defaultValue as string"
                                :options="[{value:'',label:'无'},{value:'true',label:'是'},{value:'false',label:'否'}]"
                                @change="updateDefaultValue(index, $event)"/>
             <SystemDatePicker v-else-if="definition.inputType === 'DATE' || definition.inputType === 'DATETIME'"
                               :model-value="definition.defaultValue as string"
                               :type="definition.inputType === 'DATETIME' ? 'datetime-local' : 'date'"
                               @change="updateDefaultValue(index, $event)"/>
-            <input v-else :value="definition.defaultValue ?? ''"
-                   :type="definition.inputType === 'NUMBER' ? 'number' : 'text'"
+            <input v-else :type="definition.inputType === 'NUMBER' ? 'number' : 'text'"
+                   :value="definition.defaultValue ?? ''"
                    placeholder="可选" @input="updateDefaultValue(index, ($event.target as HTMLInputElement).value)"/>
           </td>
           <td>
-            <button class="rule-delete-btn" type="button" title="删除参数" @click="removeDefinition(index)">删除</button>
+            <button class="rule-delete-btn" title="删除参数" type="button" @click="removeDefinition(index)">删除
+            </button>
           </td>
         </tr>
         </tbody>
@@ -119,18 +121,101 @@ function updateDefaultValue(index: number, value: unknown) {
 </template>
 
 <style scoped>
-.rule-section { display: grid; gap: 12px; }
-.rule-section__header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.rule-section__header h3 { margin: 0; color: #24455f; font-size: 15px; }
-.rule-inline-btn { min-height: 34px; border: 1px solid #8bcce8; border-radius: 8px; padding: 0 12px; background: #eef9fe; color: #027ca8; font-weight: 700; cursor: pointer; }
-.rule-input-table-wrap { overflow-x: auto; border: 1px solid #d7e6f0; border-radius: 8px; }
-.rule-input-table { width: 100%; min-width: 980px; border-collapse: collapse; table-layout: fixed; }
-.rule-input-table th, .rule-input-table td { padding: 9px; border-bottom: 1px solid #e5eef5; text-align: left; vertical-align: middle; }
-.rule-input-table th { background: #f5fafd; color: #526d81; font-size: 12px; }
-.rule-input-table td input:not([type="checkbox"]) { width: 100%; min-height: 38px; box-sizing: border-box; border: 1px solid #c9dbe9; border-radius: 8px; padding: 7px 10px; color: #16324a; outline: none; }
-.rule-input-table td input:focus { border-color: #0099cc; box-shadow: 0 0 0 2px rgba(0, 153, 204, .1); }
-.rule-checkbox { display: inline-flex; align-items: center; gap: 7px; color: #526d81; font-size: 13px; }
-.rule-input-not-applicable { color: #94a3b8; }
-.rule-delete-btn { border: 0; background: transparent; color: #d63d54; font-weight: 700; cursor: pointer; }
-.rule-input-empty { padding: 20px; color: #8aa0b2; text-align: center; font-size: 13px; }
+.rule-section {
+  display: grid;
+  gap: 12px;
+}
+
+.rule-section__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.rule-section__header h3 {
+  margin: 0;
+  color: #24455f;
+  font-size: 15px;
+}
+
+.rule-inline-btn {
+  min-height: 34px;
+  border: 1px solid #8bcce8;
+  border-radius: 8px;
+  padding: 0 12px;
+  background: #eef9fe;
+  color: #027ca8;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.rule-input-table-wrap {
+  overflow-x: auto;
+  border: 1px solid #d7e6f0;
+  border-radius: 8px;
+}
+
+.rule-input-table {
+  width: 100%;
+  min-width: 980px;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.rule-input-table th, .rule-input-table td {
+  padding: 9px;
+  border-bottom: 1px solid #e5eef5;
+  text-align: left;
+  vertical-align: middle;
+}
+
+.rule-input-table th {
+  background: #f5fafd;
+  color: #526d81;
+  font-size: 12px;
+}
+
+.rule-input-table td input:not([type="checkbox"]) {
+  width: 100%;
+  min-height: 38px;
+  box-sizing: border-box;
+  border: 1px solid #c9dbe9;
+  border-radius: 8px;
+  padding: 7px 10px;
+  color: #16324a;
+  outline: none;
+}
+
+.rule-input-table td input:focus {
+  border-color: #0099cc;
+  box-shadow: 0 0 0 2px rgba(0, 153, 204, .1);
+}
+
+.rule-checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #526d81;
+  font-size: 13px;
+}
+
+.rule-input-not-applicable {
+  color: #94a3b8;
+}
+
+.rule-delete-btn {
+  border: 0;
+  background: transparent;
+  color: #d63d54;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.rule-input-empty {
+  padding: 20px;
+  color: #8aa0b2;
+  text-align: center;
+  font-size: 13px;
+}
 </style>

@@ -3,16 +3,9 @@ package com.hk.message.core.annotation;
 import com.hk.message.core.enums.MessageChannelType;
 import com.hk.message.core.enums.MessageConsumeMode;
 
-import java.lang.annotation.Documented;
-import java.lang.annotation.ElementType;
-import java.lang.annotation.Retention;
-import java.lang.annotation.RetentionPolicy;
-import java.lang.annotation.Target;
+import java.lang.annotation.*;
 
-import static com.hk.message.core.constant.MessageCoreConstants.DEFAULT_AFTER_COMMIT;
-import static com.hk.message.core.constant.MessageCoreConstants.DEFAULT_CONDITION_EXPRESSION;
-import static com.hk.message.core.constant.MessageCoreConstants.DEFAULT_PAYLOAD_EXPRESSION;
-import static com.hk.message.core.constant.MessageCoreConstants.EMPTY;
+import static com.hk.message.core.constant.MessageCoreConstants.*;
 
 /**
  * 声明业务方法成功后发送消息。

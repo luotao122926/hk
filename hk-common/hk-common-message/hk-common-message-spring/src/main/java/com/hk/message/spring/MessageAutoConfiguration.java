@@ -2,11 +2,7 @@ package com.hk.message.spring;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.hk.message.core.channel.MessageChannel;
-import com.hk.message.core.gateway.MessageConsumeGateway;
-import com.hk.message.core.gateway.MessageInboundDispatcher;
-import com.hk.message.core.gateway.MessageOutboxGateway;
-import com.hk.message.core.gateway.MessagePublisher;
-import com.hk.message.core.gateway.MessageTemplateGateway;
+import com.hk.message.core.gateway.*;
 import com.hk.message.core.spel.MessageExpressionContextFactory;
 import com.hk.message.core.spel.MessageExpressionResolver;
 import com.hk.message.core.template.MessageTemplateRenderer;
@@ -61,11 +57,11 @@ public class MessageAutoConfiguration {
     /**
      * 创建默认消息发布器。
      *
-     * @param objectMapper JSON 序列化器
-     * @param channels 消息通道提供器
+     * @param objectMapper    JSON 序列化器
+     * @param channels        消息通道提供器
      * @param templateGateway 模板访问网关提供器
-     * @param outboxGateway 发件箱访问网关提供器
-     * @param renderer 模板渲染器
+     * @param outboxGateway   发件箱访问网关提供器
+     * @param renderer        模板渲染器
      * @return 默认消息发布器
      */
     @Bean
@@ -82,8 +78,8 @@ public class MessageAutoConfiguration {
     /**
      * 创建消息发送切面。
      *
-     * @param factory 上下文工厂
-     * @param resolver 表达式解析器
+     * @param factory   上下文工厂
+     * @param resolver  表达式解析器
      * @param publisher 消息发布器
      * @return 消息发送切面
      */
@@ -110,7 +106,7 @@ public class MessageAutoConfiguration {
      * 创建统一消息消费模板和入站分发入口。
      *
      * @param consumerRegistry 消息消费者注册中心
-     * @param consumeGateway 消费状态网关提供器
+     * @param consumeGateway   消费状态网关提供器
      * @return 消息入站统一分发器
      */
     @Bean

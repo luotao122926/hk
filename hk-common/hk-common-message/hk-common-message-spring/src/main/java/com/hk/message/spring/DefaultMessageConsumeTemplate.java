@@ -14,7 +14,7 @@ public class DefaultMessageConsumeTemplate extends AbstractMessageConsumeTemplat
      * 创建默认统一消息消费模板。
      *
      * @param consumerRegistry 消息消费者注册中心
-     * @param consumeGateway 消息消费状态网关
+     * @param consumeGateway   消息消费状态网关
      */
     public DefaultMessageConsumeTemplate(MessageConsumerRegistry consumerRegistry,
                                          MessageConsumeGateway consumeGateway) {

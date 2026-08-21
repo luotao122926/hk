@@ -85,12 +85,15 @@ function handleSubmit() {
 
         <label class="dialog-field">
           <span>权限范围</span>
-          <SystemSelectField v-model="form.dataScope" :options="[{value:'1',label:'全部数据权限'},{value:'2',label:'自定数据权限'},{value:'3',label:'本部门数据权限'},{value:'4',label:'本部门及以下数据权限'},{value:'5',label:'仅本人数据权限'}]" placeholder="请选择" />
+          <SystemSelectField v-model="form.dataScope"
+                             :options="[{value:'1',label:'全部数据权限'},{value:'2',label:'自定数据权限'},{value:'3',label:'本部门数据权限'},{value:'4',label:'本部门及以下数据权限'},{value:'5',label:'仅本人数据权限'}]"
+                             placeholder="请选择"/>
         </label>
 
         <label v-if="form.dataScope === '2'" class="dialog-field">
           <span>部门权限</span>
-          <SystemSelectField v-model="form.deptIds" multiple :options="flattenedDeptOptions" option-value="id" option-label="label" placeholder="请选择" />
+          <SystemSelectField v-model="form.deptIds" :options="flattenedDeptOptions" multiple option-label="label"
+                             option-value="id" placeholder="请选择"/>
         </label>
       </div>
 

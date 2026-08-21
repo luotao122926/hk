@@ -1,26 +1,19 @@
 package com.hk.basicdata.controller;
 
-import com.hk.common.core.web.controller.BaseController;
+import com.hk.basicdata.convert.ProductGroupConvert;
+import com.hk.basicdata.domain.ProductGroup;
+import com.hk.basicdata.domain.dto.ProductGroupDTO;
+import com.hk.basicdata.service.IProductGroupService;
 import com.hk.common.core.model.LabelValue;
+import com.hk.common.core.web.controller.BaseController;
 import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.core.web.page.TableDataInfo;
 import com.hk.common.log.annotation.Log;
 import com.hk.common.log.enums.BusinessType;
 import com.hk.common.security.utils.SecurityUtils;
-import com.hk.basicdata.convert.ProductGroupConvert;
-import com.hk.basicdata.domain.ProductGroup;
-import com.hk.basicdata.domain.dto.ProductGroupDTO;
-import com.hk.basicdata.service.IProductGroupService;
 import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 

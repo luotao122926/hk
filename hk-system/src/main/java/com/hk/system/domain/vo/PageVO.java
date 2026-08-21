@@ -15,9 +15,13 @@ import lombok.Setter;
 public class PageVO extends Page {
     private static final long serialVersionUID = 1L;
 
-    /** 所属系统标识。 */
+    /**
+     * 所属系统标识。
+     */
     private Long systemId;
 
-    /** 所属菜单标识。 */
+    /**
+     * 所属菜单标识。
+     */
     private Long menuId;
 }

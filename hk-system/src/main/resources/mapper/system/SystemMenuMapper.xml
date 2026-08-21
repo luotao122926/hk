@@ -18,7 +18,6 @@
         select menu_id
         from sys_system_menu
         where system_id = #{systemId}
-        order by menu_id
     </select>
 
     <select id="countSystemMenuByMenuId" resultType="java.lang.Integer">

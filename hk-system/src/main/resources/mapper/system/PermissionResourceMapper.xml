@@ -35,6 +35,7 @@
         <result property="columnName" column="column_name"/>
         <result property="columnDataType" column="column_data_type"/>
         <result property="columnDataSource" column="column_data_source"/>
+        <result property="columnDataSourceParams" column="column_data_source_params"/>
         <result property="columnOrderNum" column="column_order_num"/>
     </resultMap>
 
@@ -43,37 +44,38 @@
                s.system_code,
                s.system_name,
                s.system_type,
-               s.icon       system_icon,
-               s.path       system_path,
-               s.order_num  system_order_num,
+               s.icon                                    system_icon,
+               s.path                                    system_path,
+               s.order_num                               system_order_num,
                m.menu_id,
                m.menu_name,
-               m.parent_id  menu_parent_id,
-               m.order_num  menu_order_num,
-               m.path       menu_path,
-               m.icon       menu_icon,
+               m.parent_id                               menu_parent_id,
+               m.order_num                               menu_order_num,
+               m.path                                    menu_path,
+               m.icon                                    menu_icon,
                p.page_id,
                p.page_name,
-               p.parent_id  page_parent_id,
-               p.order_num  page_order_num,
-               p.path       page_path,
-               p.component  page_component,
-               p.route_name page_route_name,
-               p.icon       page_icon,
+               p.parent_id                               page_parent_id,
+               p.order_num                               page_order_num,
+               p.path                                    page_path,
+               p.component                               page_component,
+               p.route_name                              page_route_name,
+               p.icon                                    page_icon,
                exists(select 1
                       from sys_column defined_column
                       where defined_column.page_id = p.page_id
                         and defined_column.status = '0') column_permission_configured,
                b.btn_id,
                b.btn_name,
-               b.order_num  btn_order_num,
+               b.order_num                               btn_order_num,
                c.column_id,
-               c.parent_id  column_parent_id,
+               c.parent_id                               column_parent_id,
                c.column_code,
                c.column_name,
-               c.data_type  column_data_type,
-               c.data_source column_data_source,
-               c.order_num  column_order_num
+               c.data_type                               column_data_type,
+               c.data_source                             column_data_source,
+               c.data_source_params                      column_data_source_params,
+               c.order_num                               column_order_num
         from sys_system s
                  left join sys_system_menu sm on sm.system_id = s.system_id
                  left join sys_menu m on m.menu_id = sm.menu_id

@@ -57,7 +57,7 @@ public class AlgorithmExecutionServiceImpl
     /**
      * 创建算法执行标准服务实现。
      *
-     * @param properties 算法执行配置
+     * @param properties                算法执行配置
      * @param componentRegistryProvider 算法业务组件注册中心延迟提供器
      */
     public AlgorithmExecutionServiceImpl(
@@ -124,8 +124,8 @@ public class AlgorithmExecutionServiceImpl
     /**
      * 将等待任务原子更新为运行状态并绑定执行节点。
      *
-     * @param executionId 执行日志主键
-     * @param workerId 执行节点标识
+     * @param executionId     执行日志主键
+     * @param workerId        执行节点标识
      * @param leaseExpireTime 执行租约到期时间
      * @return 是否领取成功
      */
@@ -202,8 +202,8 @@ public class AlgorithmExecutionServiceImpl
      * 标记算法进程已经启动。
      *
      * @param executionId 执行日志主键
-     * @param workerId 执行节点标识
-     * @param pid 算法进程标识
+     * @param workerId    执行节点标识
+     * @param pid         算法进程标识
      * @return 是否更新成功
      */
     @Override
@@ -227,7 +227,7 @@ public class AlgorithmExecutionServiceImpl
      * 保存状态文件中的最新运行状态并刷新租约。
      *
      * @param executionId 执行日志主键
-     * @param workerId 执行节点标识
+     * @param workerId    执行节点标识
      * @param progress    算法执行进度
      */
     @Override
@@ -251,7 +251,7 @@ public class AlgorithmExecutionServiceImpl
      * 刷新运行任务的数据库租约，不改变算法状态文件内容。
      *
      * @param executionId 执行日志主键
-     * @param workerId 执行节点标识
+     * @param workerId    执行节点标识
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -336,10 +336,10 @@ public class AlgorithmExecutionServiceImpl
     /**
      * 将结果处理中的任务更新为最终执行状态。
      *
-     * @param executionId 执行日志主键
-     * @param status 最终执行状态
+     * @param executionId  执行日志主键
+     * @param status       最终执行状态
      * @param errorMessage 结果或异常说明
-     * @param progress 最终执行进度
+     * @param progress     最终执行进度
      * @return 是否更新成功
      */
     @Override
@@ -364,7 +364,7 @@ public class AlgorithmExecutionServiceImpl
     /**
      * 将收口阶段的文件处理异常记录为最终异常状态。
      *
-     * @param executionId 执行日志主键
+     * @param executionId  执行日志主键
      * @param errorMessage 异常说明
      */
     @Override
@@ -448,7 +448,7 @@ public class AlgorithmExecutionServiceImpl
      * 将目录中的普通文件压缩到指定ZIP文件并保留相对目录结构。
      *
      * @param sourceDirectory 待压缩目录
-     * @param archivePath ZIP文件路径
+     * @param archivePath     ZIP文件路径
      * @throws IOException 目录遍历或压缩写入失败时抛出
      */
     @Override
@@ -483,7 +483,7 @@ public class AlgorithmExecutionServiceImpl
     /**
      * 将ZIP文件安全解压到指定目录，拒绝越过目标目录的条目。
      *
-     * @param archivePath ZIP文件路径
+     * @param archivePath     ZIP文件路径
      * @param targetDirectory 目标目录
      * @throws IOException ZIP读取或文件写入失败时抛出
      */

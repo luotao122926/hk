@@ -269,33 +269,39 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <span ref="rootRef" class="system-date-picker" :class="{ 'is-open': open, 'is-disabled': disabled }">
+  <span ref="rootRef" :class="{ 'is-open': open, 'is-disabled': disabled }" class="system-date-picker">
     <input
         ref="triggerRef"
-        class="system-date-picker__trigger"
-        :value="displayText"
-        :placeholder="placeholder"
+        :aria-expanded="open"
         :disabled="disabled"
+        :placeholder="placeholder"
+        :value="displayText"
+        class="system-date-picker__trigger"
         readonly
         role="combobox"
-        :aria-expanded="open"
         @click="toggleOpen"
         @keydown="handleTriggerKeydown"
     />
-    <span class="system-date-picker__icon" aria-hidden="true">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+    <span aria-hidden="true" class="system-date-picker__icon">
+      <svg fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+           viewBox="0 0 24 24" width="16"><rect height="18" rx="2" width="18" x="3" y="4"/><path
+          d="M16 2v4M8 2v4M3 10h18"/></svg>
     </span>
-    <span v-if="clearable && displayText" class="system-date-picker__clear" role="button" aria-label="清除" @click.stop="clearValue">×</span>
+    <span v-if="clearable && displayText" aria-label="清除" class="system-date-picker__clear" role="button"
+          @click.stop="clearValue">×</span>
 
     <Teleport to="body">
-      <div v-if="open" ref="panelRef" class="system-date-picker__panel" :style="panelStyle" role="dialog" aria-label="选择日期" @keydown="handlePanelKeydown">
+      <div v-if="open" ref="panelRef" :style="panelStyle" aria-label="选择日期" class="system-date-picker__panel"
+           role="dialog" @keydown="handlePanelKeydown">
         <div class="system-date-picker__header">
-          <button type="button" class="system-date-picker__nav" aria-label="上个月" @click="prevMonth">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          <button aria-label="上个月" class="system-date-picker__nav" type="button" @click="prevMonth">
+            <svg fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"
+                 viewBox="0 0 24 24" width="16"><path d="m15 18-6-6 6-6"/></svg>
           </button>
           <span class="system-date-picker__title">{{ viewYear }} 年 {{ viewMonth + 1 }} 月</span>
-          <button type="button" class="system-date-picker__nav" aria-label="下个月" @click="nextMonth">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+          <button aria-label="下个月" class="system-date-picker__nav" type="button" @click="nextMonth">
+            <svg fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"
+                 viewBox="0 0 24 24" width="16"><path d="m9 18 6-6-6-6"/></svg>
           </button>
         </div>
 
@@ -307,14 +313,14 @@ onBeforeUnmount(() => {
           <button
               v-for="cell in calendarCells"
               :key="`${cell.year}-${cell.month}-${cell.day}`"
-              type="button"
-              class="system-date-picker__day"
               :class="{
                 'is-outside': !cell.inMonth,
                 'is-selected': isSelected(cell.year, cell.month, cell.day),
                 'is-today': isToday(cell.year, cell.month, cell.day)
               }"
+              class="system-date-picker__day"
               role="gridcell"
+              type="button"
               @click="selectDay(cell)"
           >{{ cell.day }}</button>
         </div>
@@ -322,29 +328,30 @@ onBeforeUnmount(() => {
         <div v-if="type === 'datetime-local'" class="system-date-picker__time">
           <span>时间</span>
           <input
-              class="system-date-picker__time-input"
               :value="hourText"
+              aria-label="小时"
+              class="system-date-picker__time-input"
               inputmode="numeric"
               maxlength="2"
-              aria-label="小时"
               @input="onHourInput"
           />
           <span class="system-date-picker__time-colon">:</span>
           <input
-              class="system-date-picker__time-input"
               :value="minuteText"
+              aria-label="分钟"
+              class="system-date-picker__time-input"
               inputmode="numeric"
               maxlength="2"
-              aria-label="分钟"
               @input="onMinuteInput"
           />
         </div>
 
         <div class="system-date-picker__footer">
-          <button type="button" class="system-date-picker__link" @click="selectToday">今天</button>
+          <button class="system-date-picker__link" type="button" @click="selectToday">今天</button>
           <span class="system-date-picker__footer-spacer"></span>
-          <button v-if="clearable" type="button" class="system-date-picker__link" @click="clearValue">清空</button>
-          <button v-if="type === 'datetime-local'" type="button" class="system-date-picker__confirm" @click="confirmDateTime">确定</button>
+          <button v-if="clearable" class="system-date-picker__link" type="button" @click="clearValue">清空</button>
+          <button v-if="type === 'datetime-local'" class="system-date-picker__confirm" type="button"
+                  @click="confirmDateTime">确定</button>
         </div>
       </div>
     </Teleport>

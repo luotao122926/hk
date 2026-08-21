@@ -22,7 +22,9 @@ public class UserVO extends BaseVO {
 
     private String userName;
 
-    /** User category, for example 00 for system administrators. */
+    /**
+     * User category, for example 00 for system administrators.
+     */
     private String userType;
 
     private String nickName;

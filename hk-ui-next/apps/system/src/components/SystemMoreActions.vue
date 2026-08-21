@@ -7,16 +7,16 @@ import {
   nextTick,
   onMounted,
   onUnmounted,
+  type Ref,
   shallowRef,
   useSlots,
   useTemplateRef,
-  type Ref,
   type VNode
 } from 'vue'
 import {
-  SYSTEM_BUTTON_ACCESS_KEY,
   isSystemButtonAllowed,
   isSystemButtonDeclarationAllowed,
+  SYSTEM_BUTTON_ACCESS_KEY,
   type SystemButtonAccessState
 } from '../directives/systemButtonAccess'
 
@@ -40,7 +40,7 @@ const menuRef = useTemplateRef<HTMLElement>('menu')
 const access = inject<Ref<SystemButtonAccessState> | undefined>(SYSTEM_BUTTON_ACCESS_KEY, undefined)
 const slots = useSlots()
 
-function slotDeclarations(nodes: VNode[]): Array<{id?: unknown; names?: unknown; ignored: boolean}> {
+function slotDeclarations(nodes: VNode[]): Array<{ id?: unknown; names?: unknown; ignored: boolean }> {
   return nodes.flatMap((node) => {
     const props = node.props || {}
     const declaration = props['data-button-id'] || props['data-button-name'] || props['data-button-access-ignore'] === 'true'
@@ -140,14 +140,14 @@ onUnmounted(() => {
 <template>
   <span class="system-more-actions">
     <button v-if="hasVisibleItems"
-        ref="trigger"
-        :aria-expanded="open"
-        :aria-label="label"
-        :title="label"
-        aria-haspopup="menu"
-        class="system-more-actions__trigger"
-        type="button"
-        @click="toggleMenu"
+            ref="trigger"
+            :aria-expanded="open"
+            :aria-label="label"
+            :title="label"
+            aria-haspopup="menu"
+            class="system-more-actions__trigger"
+            type="button"
+            @click="toggleMenu"
     >
       ···
     </button>

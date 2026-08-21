@@ -10,11 +10,7 @@ import com.hk.integration.model.request.IntegrationAssembledRequest;
 import com.hk.integration.service.IntegrationApiDefinitionService;
 import jakarta.annotation.Resource;
 
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -29,27 +25,25 @@ public class IntegrationApiDefinitionServiceImpl
         implements IntegrationApiDefinitionService {
 
     /**
+     * 完整参数占位符匹配规则。
+     */
+    private static final Pattern COMPLETE_PLACEHOLDER_PATTERN = Pattern.compile("^\\$\\{([^}]+)}$");
+    /**
+     * 参数占位符匹配规则。
+     */
+    private static final Pattern PLACEHOLDER_PATTERN = Pattern.compile("\\$\\{([^}]+)}");
+    /**
      * 第三方接口定义数据层。
      */
     @Resource
     private IntegrationApiDefinitionMapper apiDefinitionMapper;
 
     /**
-     * 完整参数占位符匹配规则。
-     */
-    private static final Pattern COMPLETE_PLACEHOLDER_PATTERN = Pattern.compile("^\\$\\{([^}]+)}$");
-
-    /**
-     * 参数占位符匹配规则。
-     */
-    private static final Pattern PLACEHOLDER_PATTERN = Pattern.compile("\\$\\{([^}]+)}");
-
-    /**
      * 根据系统编码、接口编码和调用方向查询默认主动获取接口定义。
      *
      * @param channelCode 第三方系统编码
-     * @param apiCode 第三方接口编码
-     * @param direction 接口调用方向
+     * @param apiCode     第三方接口编码
+     * @param direction   接口调用方向
      * @return 接口定义信息
      */
     @Override
@@ -63,9 +57,9 @@ public class IntegrationApiDefinitionServiceImpl
     /**
      * 根据系统编码、接口编码、调用方向和操作类型查询接口定义。
      *
-     * @param channelCode 第三方系统编码
-     * @param apiCode 第三方接口编码
-     * @param direction 接口调用方向
+     * @param channelCode   第三方系统编码
+     * @param apiCode       第三方接口编码
+     * @param direction     接口调用方向
      * @param operationType 主动访问操作类型
      * @return 接口定义信息
      */
@@ -98,9 +92,9 @@ public class IntegrationApiDefinitionServiceImpl
      *
      * @param definition 接口定义
      * @param parameters 业务参数
-     * @param batchData 当前推送批次数据
-     * @param batchNo 当前批次序号
-     * @param batchSize 当前单批数量
+     * @param batchData  当前推送批次数据
+     * @param batchNo    当前批次序号
+     * @param batchSize  当前单批数量
      * @return 构建后的请求参数
      */
     @Override
@@ -127,7 +121,7 @@ public class IntegrationApiDefinitionServiceImpl
      * 解析请求头参数模板。
      *
      * @param template 请求头参数模板
-     * @param values 参数值
+     * @param values   参数值
      * @return 请求头参数
      */
     private Map<String, String> resolveHeaders(Map<String, Object> template, Map<String, Object> values) {
@@ -148,7 +142,7 @@ public class IntegrationApiDefinitionServiceImpl
      * 解析请求体参数模板。
      *
      * @param template 请求体参数模板
-     * @param values 参数值
+     * @param values   参数值
      * @return 请求体参数
      */
     private Map<String, Object> resolveMap(Map<String, Object> template, Map<String, Object> values) {
@@ -163,7 +157,7 @@ public class IntegrationApiDefinitionServiceImpl
     /**
      * 递归解析模板参数值。
      *
-     * @param value 模板参数值
+     * @param value  模板参数值
      * @param values 参数值集合
      * @return 解析后的参数值
      */
@@ -201,7 +195,7 @@ public class IntegrationApiDefinitionServiceImpl
      * 根据点分隔路径读取嵌套参数值。
      *
      * @param values 参数值集合
-     * @param path 参数路径
+     * @param path   参数路径
      * @return 参数值，不存在时返回空
      */
     private Object findValue(Map<String, Object> values, String path) {
@@ -219,9 +213,9 @@ public class IntegrationApiDefinitionServiceImpl
      * 根据配置将分批参数写入请求头或请求体。
      *
      * @param definition 接口定义
-     * @param request 构建后的请求参数
-     * @param batchNo 当前批次序号
-     * @param batchSize 当前单批数量
+     * @param request    构建后的请求参数
+     * @param batchNo    当前批次序号
+     * @param batchSize  当前单批数量
      */
     private void appendBatchParameters(
             IntegrationApiDefinition definition,

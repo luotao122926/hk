@@ -21,10 +21,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 默认第三方接口独立鉴权服务测试。
@@ -163,7 +160,7 @@ class DefaultIntegrationAuthServiceTest {
      * 创建带签名请求头的测试请求。
      *
      * @param timestamp 时间戳
-     * @param nonce 随机数
+     * @param nonce     随机数
      * @param signature 签名
      * @return 组装请求
      */
@@ -181,12 +178,12 @@ class DefaultIntegrationAuthServiceTest {
     /**
      * 生成测试 HMAC 签名。
      *
-     * @param secret 应用密钥
+     * @param secret        应用密钥
      * @param requestMethod 请求方法
-     * @param requestPath 请求路径
-     * @param timestamp 时间戳
-     * @param nonce 随机数
-     * @param requestBody 请求体
+     * @param requestPath   请求路径
+     * @param timestamp     时间戳
+     * @param nonce         随机数
+     * @param requestBody   请求体
      * @return 十六进制签名
      * @throws Exception 初始化签名算法失败时抛出
      */

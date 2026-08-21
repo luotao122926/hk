@@ -20,7 +20,7 @@ public interface IntegrationAuthService {
      * 根据当前服务鉴权配置签发 Token。
      *
      * @param authDefinition 鉴权配置
-     * @param request Token 签发请求
+     * @param request        Token 签发请求
      * @return Token 签发结果
      */
     IntegrationTokenResponse generateToken(
@@ -39,11 +39,11 @@ public interface IntegrationAuthService {
      * 校验访问当前服务的第三方请求。
      *
      * @param authDefinition 鉴权配置
-     * @param headers 请求头
-     * @param queries 查询参数
-     * @param requestBody 请求体
-     * @param requestMethod 请求方法
-     * @param requestPath 请求路径
+     * @param headers        请求头
+     * @param queries        查询参数
+     * @param requestBody    请求体
+     * @param requestMethod  请求方法
+     * @param requestPath    请求路径
      * @return 鉴权错误摘要，通过时返回空
      */
     String verifyInbound(
@@ -58,8 +58,8 @@ public interface IntegrationAuthService {
      * 将主动访问第三方接口所需的鉴权参数写入组装请求。
      *
      * @param authDefinition 鉴权配置
-     * @param apiDefinition 接口定义
-     * @param request 组装请求
+     * @param apiDefinition  接口定义
+     * @param request        组装请求
      */
     void applyOutboundAuth(
             IntegrationAuthDefinition authDefinition,

@@ -4,9 +4,9 @@ import {
     deleteProductGroup,
     getProductGroup,
     listProductGroups,
-    updateProductGroup,
     type ProductGroupQuery,
-    type ProductGroupRow
+    type ProductGroupRow,
+    updateProductGroup
 } from '@hk/core'
 
 function createEmptyProductGroup(): ProductGroupRow {

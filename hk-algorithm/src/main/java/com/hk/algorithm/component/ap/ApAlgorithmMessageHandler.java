@@ -55,10 +55,10 @@ public class ApAlgorithmMessageHandler implements AlgorithmMessageHandler {
     /**
      * 创建AP业务算法消息处理器。
      *
-     * @param messagePublisher 统一消息发布器
-     * @param properties 算法执行配置
+     * @param messagePublisher     统一消息发布器
+     * @param properties           算法执行配置
      * @param remoteMessageService 系统消息远程服务
-     * @param objectMapper JSON数据转换器
+     * @param objectMapper         JSON数据转换器
      */
     public ApAlgorithmMessageHandler(MessagePublisher messagePublisher,
                                      AlgorithmExecutionProperties properties,
@@ -151,7 +151,7 @@ public class ApAlgorithmMessageHandler implements AlgorithmMessageHandler {
      * 解析自动系统消息提示类型。
      *
      * @param configuredType 已配置提示类型
-     * @param success 业务处理是否成功
+     * @param success        业务处理是否成功
      * @return 实际提示类型
      */
     private AlgorithmMessagePromptType resolvePromptType(AlgorithmMessagePromptType configuredType,
@@ -166,7 +166,7 @@ public class ApAlgorithmMessageHandler implements AlgorithmMessageHandler {
      * 生成可重复计算的算法生命周期消息标识。
      *
      * @param executionId 执行日志主键
-     * @param scene 消息场景
+     * @param scene       消息场景
      * @return 消息唯一标识
      */
     private String messageId(Long executionId, AlgorithmMessageScene scene) {

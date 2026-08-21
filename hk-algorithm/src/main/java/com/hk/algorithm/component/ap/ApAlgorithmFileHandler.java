@@ -88,7 +88,7 @@ public class ApAlgorithmFileHandler implements AlgorithmFileHandler {
     /**
      * 创建 AP 业务算法文件处理器。
      *
-     * @param properties 算法执行配置
+     * @param properties       算法执行配置
      * @param executionService 算法执行标准服务
      */
     public ApAlgorithmFileHandler(AlgorithmExecutionProperties properties,
@@ -282,7 +282,7 @@ public class ApAlgorithmFileHandler implements AlgorithmFileHandler {
     /**
      * 创建文件下载请求。
      *
-     * @param execution 算法执行日志
+     * @param execution   算法执行日志
      * @param archiveName 归档名称
      * @return 文件下载请求
      */
@@ -297,7 +297,7 @@ public class ApAlgorithmFileHandler implements AlgorithmFileHandler {
     /**
      * 生成业务归档的相对文件标识。
      *
-     * @param execution 算法执行日志
+     * @param execution   算法执行日志
      * @param archiveName 归档名称
      * @return 相对文件标识
      */
@@ -308,7 +308,7 @@ public class ApAlgorithmFileHandler implements AlgorithmFileHandler {
     /**
      * 生成包含算法业务目录的完整文件标识。
      *
-     * @param execution 算法执行日志
+     * @param execution   算法执行日志
      * @param archiveName 归档名称
      * @return 完整文件标识
      */
@@ -346,7 +346,7 @@ public class ApAlgorithmFileHandler implements AlgorithmFileHandler {
     /**
      * 获取本地文件传输归档路径。
      *
-     * @param execution 算法执行日志
+     * @param execution   算法执行日志
      * @param archiveName 归档名称
      * @return 本地归档路径
      */

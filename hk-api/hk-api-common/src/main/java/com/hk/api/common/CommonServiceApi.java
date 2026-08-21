@@ -20,29 +20,29 @@ public interface CommonServiceApi {
      * 根据 DTO 查询对象集合并转换为 VO 集合。
      *
      * @param objectClass DTO 类型
-     * @param query DTO 查询参数
+     * @param query       DTO 查询参数
      * @return VO 集合
      */
     @PostMapping("/internal/common/query/dto")
     <V> R<List<V>> queryByDto(@RequestParam("objectClass") Class<?> objectClass,
-                                @RequestBody Object query);
+                              @RequestBody Object query);
 
     /**
      * 根据 Map 查询对象集合并转换为 VO 集合。
      *
      * @param objectClass DTO 或实体类型
-     * @param query Map 查询参数
+     * @param query       Map 查询参数
      * @return VO 集合
      */
     @PostMapping("/internal/common/query/map")
     <V> R<List<V>> queryByMap(@RequestParam("objectClass") Class<?> objectClass,
-                                @RequestBody Map<String, Object> query);
+                              @RequestBody Map<String, Object> query);
 
     /**
      * 根据 Map 查询原始对象集合。
      *
      * @param objectClass DTO 或实体类型
-     * @param query Map 查询参数
+     * @param query       Map 查询参数
      * @return 原始对象集合
      */
     @PostMapping("/internal/common/query/map/raw")
@@ -54,7 +54,7 @@ public interface CommonServiceApi {
      * 根据主键查询对象并转换为 VO。
      *
      * @param objectClass DTO 或实体类型
-     * @param id 主键
+     * @param id          主键
      * @return VO 对象
      */
     @PostMapping("/internal/common/detail")
@@ -66,7 +66,7 @@ public interface CommonServiceApi {
      * 根据 DTO 新增业务对象。
      *
      * @param objectClass DTO 类型
-     * @param object 新增 DTO
+     * @param object      新增 DTO
      * @return 是否新增成功
      */
     @PostMapping("/internal/common/add")
@@ -78,7 +78,7 @@ public interface CommonServiceApi {
      * 根据 DTO 修改业务对象。
      *
      * @param objectClass DTO 类型
-     * @param object 修改 DTO
+     * @param object      修改 DTO
      * @return 是否修改成功
      */
     @PostMapping("/internal/common/edit")
@@ -90,7 +90,7 @@ public interface CommonServiceApi {
      * 根据主键数组批量删除业务对象。
      *
      * @param objectClass DTO 或实体类型
-     * @param ids 主键数组
+     * @param ids         主键数组
      * @return 是否删除成功
      */
     @PostMapping("/internal/common/remove")

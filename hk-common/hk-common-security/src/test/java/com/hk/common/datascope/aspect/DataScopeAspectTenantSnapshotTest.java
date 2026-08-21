@@ -2,8 +2,8 @@ package com.hk.common.datascope.aspect;
 
 import com.hk.common.core.constant.SecurityConstants;
 import com.hk.common.core.context.SecurityContextHolder;
-import com.hk.common.core.web.domain.BaseEntity;
 import com.hk.common.core.model.DataScopeSnapshot;
+import com.hk.common.core.web.domain.BaseEntity;
 import com.hk.common.datascope.annotation.DataScope;
 import com.hk.system.api.model.LoginUser;
 import org.aspectj.lang.JoinPoint;

@@ -3,10 +3,10 @@ import {
     createItemSpecification,
     deleteItemSpecification,
     getItemSpecification,
-    listItemSpecifications,
-    updateItemSpecification,
     type ItemSpecificationQuery,
-    type ItemSpecificationRow
+    type ItemSpecificationRow,
+    listItemSpecifications,
+    updateItemSpecification
 } from '@hk/core'
 
 function createEmptyModel(): ItemSpecificationRow {

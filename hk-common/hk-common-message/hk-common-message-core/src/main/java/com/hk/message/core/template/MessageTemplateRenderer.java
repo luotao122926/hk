@@ -22,8 +22,8 @@ public class MessageTemplateRenderer {
      * 渲染模板正文。
      *
      * @param template 模板内容
-     * @param payload 业务数据
-     * @param context 消息上下文
+     * @param payload  业务数据
+     * @param context  消息上下文
      * @return 渲染后的内容
      */
     public String render(String template, Object payload, MessageContext context) {
@@ -47,8 +47,8 @@ public class MessageTemplateRenderer {
      * 渲染消息模板对象。
      *
      * @param template 模板对象
-     * @param payload 业务数据
-     * @param context 消息上下文
+     * @param payload  业务数据
+     * @param context  消息上下文
      * @return 渲染后的模板对象
      */
     public MessageTemplate render(MessageTemplate template, Object payload, MessageContext context) {
@@ -68,8 +68,8 @@ public class MessageTemplateRenderer {
      * 解析单个占位符。
      *
      * @param expression 占位符表达式
-     * @param payload 业务数据
-     * @param context 消息上下文
+     * @param payload    业务数据
+     * @param context    消息上下文
      * @return 占位符值
      */
     private Object resolve(String expression, Object payload, MessageContext context) {
@@ -94,7 +94,7 @@ public class MessageTemplateRenderer {
     /**
      * 解析系统级特殊占位符。
      *
-     * @param name 系统变量名称
+     * @param name    系统变量名称
      * @param context 消息上下文
      * @return 系统变量值
      */

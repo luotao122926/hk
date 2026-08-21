@@ -22,27 +22,108 @@
         <result property="updateTime" column="update_time"/>
         <result property="remark" column="remark"/>
     </resultMap>
+
+    <resultMap id="PageVOResult" type="com.hk.system.domain.vo.PageVO" extends="SysPageResult">
+        <result property="systemId" column="system_id"/>
+        <result property="menuId" column="menu_id"/>
+    </resultMap>
+
     <sql id="pageColumns">
         page_id
         ,parent_id,page_name,order_num,path,component,`query`,route_name,is_frame,is_cache,visible,status,perms,icon,create_by,create_time,update_by,update_time,remark
+    </sql>
+
+    <sql id="pageVOColumns">
+        <include refid="pageColumns"/>, system_id, menu_id
+    </sql>
+
+    <sql id="batchInsertColumns">
+        parent_id, page_name, order_num, path, component, `query`, route_name, is_frame,
+        is_cache, visible, status, perms, icon, create_by, create_time, remark
+    </sql>
+
+    <sql id="batchInsertValues">
+        <foreach collection="list" item="item" separator=",">
+            (#{item.parentId}, #{item.pageName}, #{item.orderNum}, #{item.path}, #{item.component},
+             #{item.query}, #{item.routeName}, #{item.isFrame}, #{item.isCache}, #{item.visible},
+             #{item.status}, #{item.perms}, #{item.icon}, #{item.createBy}, current_timestamp, #{item.remark})
+        </foreach>
+    </sql>
+
+    <sql id="batchUpdateSet">
+        parent_id = case page_id <foreach collection="list" item="item">when #{item.pageId} then #{item.parentId}</foreach> end,
+        page_name = case page_id <foreach collection="list" item="item">when #{item.pageId} then #{item.pageName}</foreach> end,
+        order_num = case page_id <foreach collection="list" item="item">when #{item.pageId} then #{item.orderNum}</foreach> end,
+        path = case page_id <foreach collection="list" item="item">when #{item.pageId} then #{item.path}</foreach> end,
+        component = case page_id <foreach collection="list" item="item">when #{item.pageId} then #{item.component}</foreach> end,
+        `query` = case page_id <foreach collection="list" item="item">when #{item.pageId} then #{item.query}</foreach> end,
+        route_name = case page_id <foreach collection="list" item="item">when #{item.pageId} then #{item.routeName}</foreach> end,
+        is_frame = case page_id <foreach collection="list" item="item">when #{item.pageId} then #{item.isFrame}</foreach> end,
+        is_cache = case page_id <foreach collection="list" item="item">when #{item.pageId} then #{item.isCache}</foreach> end,
+        visible = case page_id <foreach collection="list" item="item">when #{item.pageId} then #{item.visible}</foreach> end,
+        status = case page_id <foreach collection="list" item="item">when #{item.pageId} then #{item.status}</foreach> end,
+        perms = case page_id <foreach collection="list" item="item">when #{item.pageId} then #{item.perms}</foreach> end,
+        icon = case page_id <foreach collection="list" item="item">when #{item.pageId} then #{item.icon}</foreach> end,
+        update_by = case page_id <foreach collection="list" item="item">when #{item.pageId} then #{item.updateBy}</foreach> end,
+        update_time = current_timestamp,
+        remark = case page_id <foreach collection="list" item="item">when #{item.pageId} then #{item.remark}</foreach> end
     </sql>
     <select id="selectPageList" resultMap="SysPageResult">
         select
         <include refid="pageColumns"/>
         from sys_page
         <where>
+            <if test="query.pageId != null">
+                and page_id = #{query.pageId}
+            </if>
+            <if test="query.parentId != null">
+                and parent_id = #{query.parentId}
+            </if>
             <if test="query.pageName != null and query.pageName != ''">
                 and page_name like concat('%',#{query.pageName},'%')
             </if>
+            <if test="query.orderNum != null">
+                and order_num = #{query.orderNum}
+            </if>
+            <if test="query.path != null and query.path != ''">
+                and path like concat('%', #{query.path}, '%')
+            </if>
+            <if test="query.component != null and query.component != ''">
+                and component like concat('%', #{query.component}, '%')
+            </if>
+            <if test="query.query != null and query.query != ''">
+                and `query` like concat('%', #{query.query}, '%')
+            </if>
+            <if test="query.routeName != null and query.routeName != ''">
+                and route_name like concat('%', #{query.routeName}, '%')
+            </if>
+            <if test="query.isFrame != null and query.isFrame != ''">
+                and is_frame = #{query.isFrame}
+            </if>
+            <if test="query.isCache != null and query.isCache != ''">
+                and is_cache = #{query.isCache}
+            </if>
+            <if test="query.visible != null and query.visible != ''">
+                and visible = #{query.visible}
+            </if>
             <if test="query.status != null and query.status != ''">
                 and status=#{query.status}
+            </if>
+            <if test="query.icon != null and query.icon != ''">
+                and icon = #{query.icon}
+            </if>
+            <if test="query.remark != null and query.remark != ''">
+                and remark like concat('%', #{query.remark}, '%')
+            </if>
+            <if test="query.params.menuId != null">
+                and exists (select 1 from sys_menu_page mp where mp.page_id=sys_page.page_id and
+                mp.menu_id=#{query.params.menuId})
             </if>
             <if test="query.params.systemId != null">
                 and exists (select 1 from sys_menu_page mp where mp.page_id=sys_page.page_id and
                 mp.system_id=#{query.params.systemId})
             </if>
         </where>
-        order by parent_id,order_num,page_id
     </select>
     <select id="selectPageAll" resultMap="SysPageResult">
         select
@@ -56,72 +137,26 @@
         <where>
             <if test="systemId != null or menuId != null">
                 and exists (select 1
-                            from sys_menu_page mp
-                            where mp.page_id = sys_page.page_id
-                            <if test="systemId != null">
-                                and mp.system_id = #{systemId}
-                            </if>
-                            <if test="menuId != null">
-                                and mp.menu_id = #{menuId}
-                            </if>)
+                from sys_menu_page mp
+                where mp.page_id = sys_page.page_id
+                <if test="systemId != null">
+                    and mp.system_id = #{systemId}
+                </if>
+                <if test="menuId != null">
+                    and mp.menu_id = #{menuId}
+                </if>)
             </if>
         </where>
         order by parent_id, order_num, page_id
     </select>
-    <select id="selectPageById" resultMap="SysPageResult">
-        select
-        <include refid="pageColumns"/>
-        from sys_page where page_id=#{pageId}
-    </select>
-    <insert id="insertPage" useGeneratedKeys="true" keyProperty="page.pageId">
-        insert into sys_page(parent_id, page_name, order_num, path, component, `query`, route_name, is_frame,
-                             is_cache, visible, status, icon, create_by, create_time, remark)
-        values (#{page.parentId}, #{page.pageName}, #{page.orderNum}, #{page.path}, #{page.component},
-                #{page.query}, #{page.routeName}, #{page.isFrame}, #{page.isCache}, #{page.visible}, #{page.status},
-                #{page.icon}, #{page.createBy}, sysdate(), #{page.remark})
+    <insert id="executeBatchInsert">
+        insert into sys_page (<include refid="batchInsertColumns"/>)
+        values <include refid="batchInsertValues"/>
     </insert>
-    <insert id="batchInsert">
-        insert into
-        sys_page(parent_id,page_name,order_num,path,component,`query`,route_name,is_frame,is_cache,visible,status,icon,create_by,create_time,remark)
-        values
-        <foreach collection="list" item="item" separator=",">
-            (#{item.parentId},#{item.pageName},#{item.orderNum},#{item.path},#{item.component},#{item.query},#{item.routeName},#{item.isFrame},#{item.isCache},#{item.visible},#{item.status},#{item.icon},#{item.createBy},sysdate(),#{item.remark})
-        </foreach>
-    </insert>
-    <update id="updatePage">
+    <update id="executeBatchUpdate">
         update sys_page
-        set parent_id=#{page.parentId},
-            page_name=#{page.pageName},
-            order_num=#{page.orderNum},
-            path=#{page.path},
-            component=#{page.component},
-            `query`=#{page.query},
-            route_name=#{page.routeName},
-            is_frame=#{page.isFrame},
-            is_cache=#{page.isCache},
-            visible=#{page.visible},
-            status=#{page.status},
-            icon=#{page.icon},
-            update_by=#{page.updateBy},
-            update_time=sysdate(),
-            remark=#{page.remark}
-        where page_id = #{page.pageId}
-    </update>
-    <update id="batchUpdate">
-        update sys_page set
-        page_name=case page_id <foreach collection="list" item="item">
-        when #{item.pageId} then #{item.pageName}
-    </foreach> end,
-        order_num=case page_id <foreach collection="list" item="item">
-        when #{item.pageId} then #{item.orderNum}
-    </foreach> end,
-        status=case page_id <foreach collection="list" item="item">
-        when #{item.pageId} then #{item.status}
-    </foreach> end,
-        update_by=case page_id <foreach collection="list" item="item">
-        when #{item.pageId} then #{item.updateBy}
-    </foreach> end,
-        update_time=sysdate() where page_id in
+        set <include refid="batchUpdateSet"/>
+        where page_id in
         <foreach collection="list" item="item" open="(" separator="," close=")">
             #{item.pageId}
         </foreach>
@@ -131,15 +166,4 @@
         from sys_menu_page
         where menu_id = #{menuId}
     </select>
-    <delete id="deletePageById">
-        delete
-        from sys_page
-        where page_id = #{pageId}
-    </delete>
-    <delete id="deletePageByIds">
-        delete from sys_page where page_id in
-        <foreach collection="pageIds" item="id" open="(" separator="," close=")">
-            #{id}
-        </foreach>
-    </delete>
 </mapper>

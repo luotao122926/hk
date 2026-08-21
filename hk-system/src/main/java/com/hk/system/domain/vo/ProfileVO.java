@@ -20,31 +20,49 @@ import java.util.Date;
 @Setter
 public class ProfileVO {
 
-    /** 用户标识。 */
+    /**
+     * 用户标识。
+     */
     private Long userId;
 
-    /** 用户账号。 */
+    /**
+     * 用户账号。
+     */
     private String userName;
 
-    /** 用户昵称。 */
+    /**
+     * 用户昵称。
+     */
     private String nickName;
 
-    /** 用户邮箱。 */
+    /**
+     * 用户邮箱。
+     */
     private String email;
 
-    /** 手机号码。 */
+    /**
+     * 手机号码。
+     */
     private String phonenumber;
 
-    /** 用户性别。 */
+    /**
+     * 用户性别。
+     */
     private String sex;
 
-    /** 用户头像地址。 */
+    /**
+     * 用户头像地址。
+     */
     private String avatar;
 
-    /** 所属部门。 */
+    /**
+     * 所属部门。
+     */
     private DeptVO dept;
 
-    /** 创建时间。 */
+    /**
+     * 创建时间。
+     */
     private Date createTime;
 
     /**

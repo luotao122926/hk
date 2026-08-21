@@ -4,14 +4,7 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.system.domain.MenuPage;
 import com.hk.system.domain.Page;
-import com.hk.system.mapper.MenuPageMapper;
-import com.hk.system.mapper.PageBtnMapper;
-import com.hk.system.mapper.ColumnMapper;
-import com.hk.system.mapper.PageMapper;
-import com.hk.system.mapper.RoleBtnMapper;
-import com.hk.system.mapper.RoleColumnMapper;
-import com.hk.system.mapper.RolePageMapper;
-import com.hk.system.mapper.SystemMenuMapper;
+import com.hk.system.mapper.*;
 import com.hk.system.service.IPageService;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
@@ -69,7 +62,7 @@ public class PageServiceImpl extends ServiceImpl<PageMapper, Page> implements IP
 
     @Override
     public Page selectPageById(Long pageId, Long systemId) {
-        return pageMapper.selectPageById(pageId);
+        return pageMapper.selectById(pageId);
     }
 
     @Override
@@ -82,14 +75,14 @@ public class PageServiceImpl extends ServiceImpl<PageMapper, Page> implements IP
 
     @Override
     public int insertPage(Page page) {
-        return pageMapper.insertPage(page);
+        return pageMapper.insert(page);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public int insertPageWithMenu(Page page, Long systemId, Long menuId) {
         validatePageRelation(page, systemId, menuId);
-        int rows = pageMapper.insertPage(page);
+        int rows = pageMapper.insert(page);
         savePageRelation(page.getPageId(), systemId, menuId);
         return rows;
     }
@@ -102,14 +95,14 @@ public class PageServiceImpl extends ServiceImpl<PageMapper, Page> implements IP
 
     @Override
     public int updatePage(Page page) {
-        return pageMapper.updatePage(page);
+        return pageMapper.updateById(page);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public int updatePageWithMenu(Page page, Long systemId, Long menuId) {
         validatePageRelation(page, systemId, menuId);
-        int rows = pageMapper.updatePage(page);
+        int rows = pageMapper.updateById(page);
         savePageRelation(page.getPageId(), systemId, menuId);
         return rows;
     }
@@ -135,10 +128,10 @@ public class PageServiceImpl extends ServiceImpl<PageMapper, Page> implements IP
     /**
      * 将指定页面子树关联到目标系统菜单，不新增页面、按钮和列数据。
      *
-     * @param pageId 来源页面标识
+     * @param pageId         来源页面标识
      * @param sourceSystemId 来源系统标识
      * @param targetSystemId 目标系统标识
-     * @param targetMenuId 目标菜单标识
+     * @param targetMenuId   目标菜单标识
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -179,11 +172,11 @@ public class PageServiceImpl extends ServiceImpl<PageMapper, Page> implements IP
     /**
      * 按父子顺序收集页面子树，避免异常循环关系导致重复复制。
      *
-     * @param pageId 当前页面标识
-     * @param sourcePageMap 来源页面索引
+     * @param pageId           当前页面标识
+     * @param sourcePageMap    来源页面索引
      * @param childrenByParent 子页面索引
-     * @param visited 已访问页面标识
-     * @param result 页面标识收集结果
+     * @param visited          已访问页面标识
+     * @param result           页面标识收集结果
      */
     private void collectPageSubtree(Long pageId, Map<Long, Page> sourcePageMap,
                                     Map<Long, List<Page>> childrenByParent, Set<Long> visited, List<Long> result) {
@@ -210,15 +203,15 @@ public class PageServiceImpl extends ServiceImpl<PageMapper, Page> implements IP
         pageBtnMapper.deleteByPageIds(pageIds);
         menuPageMapper.deleteByPageIds(pageIds);
         columnMapper.deleteByPageIds(pageIds);
-        return pageMapper.deletePageByIds(pageIds);
+        return pageMapper.deleteByIds(Arrays.asList(pageIds));
     }
 
     /**
      * 校验系统、菜单和父页面关系。
      *
-     * @param page 页面信息
+     * @param page     页面信息
      * @param systemId 系统标识
-     * @param menuId 菜单标识
+     * @param menuId   菜单标识
      */
     private void validatePageRelation(Page page, Long systemId, Long menuId) {
         if (systemId == null || menuId == null) {
@@ -245,9 +238,9 @@ public class PageServiceImpl extends ServiceImpl<PageMapper, Page> implements IP
     /**
      * 保存页面在指定系统中的菜单关联。
      *
-     * @param pageId 页面标识
+     * @param pageId   页面标识
      * @param systemId 系统标识
-     * @param menuId 菜单标识
+     * @param menuId   菜单标识
      */
     private void savePageRelation(Long pageId, Long systemId, Long menuId) {
         if (pageId == null) {

@@ -1,5 +1,5 @@
 <template>
-  <div class="system-blank-page" aria-hidden="true"></div>
+  <div aria-hidden="true" class="system-blank-page"></div>
 </template>
 
 <style scoped>

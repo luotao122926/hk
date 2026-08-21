@@ -2,11 +2,11 @@ import {computed, reactive, ref, shallowRef} from 'vue'
 import {
     createEquipment,
     deleteEquipment,
+    type EquipmentQuery,
+    type EquipmentRow,
     getEquipment,
     listEquipments,
-    updateEquipment,
-    type EquipmentQuery,
-    type EquipmentRow
+    updateEquipment
 } from '@hk/core'
 
 function createEmptyEquipment(): EquipmentRow {

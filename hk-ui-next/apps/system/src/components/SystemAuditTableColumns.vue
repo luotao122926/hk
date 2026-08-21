@@ -29,8 +29,8 @@ const definitions: Record<AuditColumnCode, AuditColumnDefinition> = {
 const baseFieldOrder: AuditColumnCode[] = ['createBy', 'createTime', 'updateBy', 'updateTime', 'remark']
 
 const columns = computed(() => baseFieldOrder
-  .filter(field => props.fields.includes(field))
-  .map(field => definitions[field]))
+    .filter(field => props.fields.includes(field))
+    .map(field => definitions[field]))
 
 function displayValue(code: AuditColumnCode) {
   const value = props.row[code]

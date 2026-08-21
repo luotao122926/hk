@@ -51,7 +51,7 @@ let positionFrame: number | null = null
 const normalizedOptions = computed<Array<{ value: string | number; label: string; disabled?: boolean }>>(() =>
     props.options.map((option) => {
       if (typeof option !== 'object' || option === null) {
-        return { value: option as string | number, label: String(option ?? ''), disabled: false }
+        return {value: option as string | number, label: String(option ?? ''), disabled: false}
       }
       const rawValue = option as unknown as Record<string, unknown>
       const rawLabel = option as unknown as Record<string, unknown>
@@ -264,40 +264,47 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div ref="rootRef" class="system-select" :class="[`system-select--${size}`, { 'is-open': open, 'is-disabled': disabled }]">
+  <div ref="rootRef" :class="[`system-select--${size}`, { 'is-open': open, 'is-disabled': disabled }]"
+       class="system-select">
     <button
         ref="triggerRef"
+        :aria-expanded="open"
+        :disabled="disabled"
+        aria-haspopup="listbox"
         class="system-select__trigger"
         type="button"
-        :disabled="disabled"
-        :aria-expanded="open"
-        aria-haspopup="listbox"
         @click="toggleOpen"
         @keydown="handleTriggerKeydown"
     >
-      <span class="system-select__value" :class="{ 'is-placeholder': !displayText }">{{ displayText || placeholder }}</span>
-      <span v-if="clearable && selectedValues().length > 0" class="system-select__clear" role="button" aria-label="清除" @click="clearValue">×</span>
-      <span class="system-select__caret" aria-hidden="true">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+      <span :class="{ 'is-placeholder': !displayText }" class="system-select__value">{{
+          displayText || placeholder
+        }}</span>
+      <span v-if="clearable && selectedValues().length > 0" aria-label="清除" class="system-select__clear" role="button"
+            @click="clearValue">×</span>
+      <span aria-hidden="true" class="system-select__caret">
+        <svg fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"
+             viewBox="0 0 24 24" width="16"><path d="m6 9 6 6 6-6"/></svg>
       </span>
     </button>
 
     <Teleport to="body">
-      <div v-if="open" ref="panelRef" class="system-select__panel" :style="panelStyle" role="listbox" @keydown="handlePanelKeydown" @scroll.stop="handlePanelScroll">
+      <div v-if="open" ref="panelRef" :style="panelStyle" class="system-select__panel" role="listbox"
+           @keydown="handlePanelKeydown" @scroll.stop="handlePanelScroll">
         <div
             v-for="option in normalizedOptions"
             :key="String(option.value)"
-            class="system-select__option"
-            :class="{ 'is-selected': isSelected(option.value), 'is-disabled': option.disabled }"
-            role="option"
-            :aria-selected="isSelected(option.value)"
             :aria-disabled="option.disabled || undefined"
+            :aria-selected="isSelected(option.value)"
+            :class="{ 'is-selected': isSelected(option.value), 'is-disabled': option.disabled }"
+            class="system-select__option"
+            role="option"
             tabindex="0"
             @click="selectOption(option)"
         >
           <span class="system-select__option-label">{{ option.label }}</span>
-          <span v-if="isSelected(option.value)" class="system-select__check" aria-hidden="true">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+          <span v-if="isSelected(option.value)" aria-hidden="true" class="system-select__check">
+            <svg fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4"
+                 viewBox="0 0 24 24" width="16"><path d="M20 6 9 17l-5-5"/></svg>
           </span>
         </div>
         <div v-if="loadingMore" class="system-select__loading">加载中...</div>

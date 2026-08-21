@@ -22,8 +22,8 @@ public interface IntegrationApiDefinitionService extends IService<IntegrationApi
      * 根据系统编码、接口编码和调用方向查询默认主动获取接口定义。
      *
      * @param channelCode 第三方系统编码
-     * @param apiCode 第三方接口编码
-     * @param direction 接口调用方向
+     * @param apiCode     第三方接口编码
+     * @param direction   接口调用方向
      * @return 接口定义信息
      */
     Optional<IntegrationApiDefinition> findByCode(
@@ -34,9 +34,9 @@ public interface IntegrationApiDefinitionService extends IService<IntegrationApi
     /**
      * 根据系统编码、接口编码、调用方向和操作类型查询接口定义。
      *
-     * @param channelCode 第三方系统编码
-     * @param apiCode 第三方接口编码
-     * @param direction 接口调用方向
+     * @param channelCode   第三方系统编码
+     * @param apiCode       第三方接口编码
+     * @param direction     接口调用方向
      * @param operationType 主动访问操作类型
      * @return 接口定义信息
      */
@@ -59,9 +59,9 @@ public interface IntegrationApiDefinitionService extends IService<IntegrationApi
      *
      * @param definition 接口定义
      * @param parameters 业务参数
-     * @param batchData 当前推送批次数据
-     * @param batchNo 当前批次序号
-     * @param batchSize 当前单批数量
+     * @param batchData  当前推送批次数据
+     * @param batchNo    当前批次序号
+     * @param batchSize  当前单批数量
      * @return 构建后的请求参数
      */
     IntegrationAssembledRequest buildRequest(

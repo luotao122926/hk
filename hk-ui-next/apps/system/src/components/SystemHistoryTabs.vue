@@ -1,11 +1,7 @@
 <script lang="ts" setup>
 import {computed, nextTick, onBeforeUnmount, onMounted, reactive, useTemplateRef, watch} from 'vue'
 import {useRoute, useRouter} from 'vue-router'
-import {
-  getSystemHistoryTabId,
-  type SystemHistoryTab,
-  useSystemHistoryTabs
-} from '../composables/useSystemHistoryTabs'
+import {getSystemHistoryTabId, type SystemHistoryTab, useSystemHistoryTabs} from '../composables/useSystemHistoryTabs'
 
 type ContextAction = 'refresh' | 'close-current' | 'close-others' | 'close-all'
 
@@ -110,7 +106,7 @@ async function runContextAction(action: ContextAction) {
 function scrollActiveTabIntoView() {
   nextTick(() => {
     const activeElement = Array.from(tabList.value?.querySelectorAll<HTMLElement>('[data-tab-id]') || [])
-      .find((element) => element.dataset.tabId === activeTabId.value)
+        .find((element) => element.dataset.tabId === activeTabId.value)
     activeElement?.scrollIntoView({block: 'nearest', inline: 'nearest'})
   })
 }
@@ -120,12 +116,12 @@ function handleEscape(event: KeyboardEvent) {
 }
 
 watch(
-  () => route.fullPath,
-  () => {
-    rememberRoute(route)
-    scrollActiveTabIntoView()
-  },
-  {immediate: true}
+    () => route.fullPath,
+    () => {
+      rememberRoute(route)
+      scrollActiveTabIntoView()
+    },
+    {immediate: true}
 )
 
 onMounted(() => {
@@ -144,8 +140,8 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <nav class="system-history" aria-label="访问历史页面">
-    <button class="system-history__home" type="button" aria-label="返回系统首页" @click="router.push('/')">
+  <nav aria-label="访问历史页面" class="system-history">
+    <button aria-label="返回系统首页" class="system-history__home" type="button" @click="router.push('/')">
       <svg aria-hidden="true" class="system-history__home-icon" viewBox="0 0 24 24">
         <path d="M3 10.8 12 3l9 7.8v9.7a.5.5 0 0 1-.5.5H15v-6H9v6H3.5a.5.5 0 0 1-.5-.5v-9.7Z"/>
       </svg>
@@ -153,28 +149,28 @@ onBeforeUnmount(() => {
 
     <div ref="tabList" class="system-history__list" role="tablist">
       <div
-        v-for="tab in tabs"
-        :key="tab.id"
-        :data-tab-id="tab.id"
-        :class="{'system-history__item--active': tab.id === activeTabId}"
-        class="system-history__item"
-        @contextmenu.prevent="openContextMenu($event, tab)"
+          v-for="tab in tabs"
+          :key="tab.id"
+          :class="{'system-history__item--active': tab.id === activeTabId}"
+          :data-tab-id="tab.id"
+          class="system-history__item"
+          @contextmenu.prevent="openContextMenu($event, tab)"
       >
         <button
-          :aria-selected="tab.id === activeTabId"
-          class="system-history__tab"
-          role="tab"
-          type="button"
-          @click="openTab(tab)"
+            :aria-selected="tab.id === activeTabId"
+            class="system-history__tab"
+            role="tab"
+            type="button"
+            @click="openTab(tab)"
         >
-          <span class="system-history__indicator" aria-hidden="true"></span>
+          <span aria-hidden="true" class="system-history__indicator"></span>
           <span class="system-history__title">{{ tab.title }}</span>
         </button>
         <button
-          :aria-label="`关闭${tab.title}`"
-          class="system-history__close"
-          type="button"
-          @click.stop="closeTab(tab.id)"
+            :aria-label="`关闭${tab.title}`"
+            class="system-history__close"
+            type="button"
+            @click.stop="closeTab(tab.id)"
         >
           <span aria-hidden="true">×</span>
         </button>
@@ -185,12 +181,12 @@ onBeforeUnmount(() => {
 
   <Teleport to="body">
     <div
-      v-if="contextMenu.open"
-      :style="{left: `${contextMenu.x}px`, top: `${contextMenu.y}px`}"
-      class="system-history-menu"
-      role="menu"
-      @click.stop
-      @contextmenu.prevent
+        v-if="contextMenu.open"
+        :style="{left: `${contextMenu.x}px`, top: `${contextMenu.y}px`}"
+        class="system-history-menu"
+        role="menu"
+        @click.stop
+        @contextmenu.prevent
     >
       <button role="menuitem" type="button" @click="runContextAction('refresh')">刷新</button>
       <button role="menuitem" type="button" @click="runContextAction('close-current')">关闭当前页面</button>

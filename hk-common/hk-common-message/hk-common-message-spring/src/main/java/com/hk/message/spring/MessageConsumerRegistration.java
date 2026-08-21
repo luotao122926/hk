@@ -7,11 +7,11 @@ import com.hk.message.core.model.MessageEnvelope;
 /**
  * 消息消费者实例及其类级监听元数据的注册定义。
  *
- * @param consumer 消息消费者实例
+ * @param consumer     消息消费者实例
  * @param consumerCode 消费者编码
  * @param businessType 业务消息类型
- * @param topic 消息主题
- * @param idempotent 是否启用幂等控制
+ * @param topic        消息主题
+ * @param idempotent   是否启用幂等控制
  * @author hk
  * @date 2026-07-29 16:03:31
  */

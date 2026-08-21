@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import {computed, onMounted} from 'vue'
+import {onMounted} from 'vue'
 import {AppShell} from '@hk/ui/shell'
 import {showNotice} from '@hk/core'
 import {getService, runtimeEnv} from '@hk/config/runtime'
@@ -103,7 +103,8 @@ onMounted(async () => {
             <button class="menu-btn menu-btn--soft" data-button-name="新增" @click="openCreateForm()">新增</button>
           </template>
           <template #moreActions>
-            <button :disabled="sortSaving" class="menu-btn menu-btn--create" data-button-name="保存排序" @click="handleSaveSort">
+            <button :disabled="sortSaving" class="menu-btn menu-btn--create" data-button-name="保存排序"
+                    @click="handleSaveSort">
               {{ sortSaving ? '保存中...' : '保存排序' }}
             </button>
           </template>
@@ -126,7 +127,7 @@ onMounted(async () => {
             <tr>
               <th>菜单名称</th>
               <th>菜单编号</th>
-              <th>上级菜单</th>
+              <th data-column-code="parentId">上级菜单</th>
               <th>图标</th>
               <th>排序</th>
               <th>路由地址</th>
@@ -134,7 +135,7 @@ onMounted(async () => {
               <th>缓存</th>
               <th>显示</th>
               <th>状态</th>
-              <SystemAuditTableColumns mode="header" />
+              <SystemAuditTableColumns mode="header"/>
               <th class="system-table-operation-column">操作</th>
             </tr>
             </thead>
@@ -147,7 +148,9 @@ onMounted(async () => {
               </td>
               <td>{{ item.row.menuId ?? '-' }}</td>
               <td>{{ item.row.parentId ?? '-' }}</td>
-              <td><SystemIcon :value="item.row.icon || 'menu'" /></td>
+              <td>
+                <SystemIcon :value="item.row.icon || 'menu'"/>
+              </td>
               <td>
                 <input v-model.number="item.row.orderNum" class="menu-order" min="0" type="number"/>
               </td>
@@ -160,12 +163,14 @@ onMounted(async () => {
                     {{ item.row.status === '0' ? '启用' : '停用' }}
                   </span>
               </td>
-              <SystemAuditTableColumns :row="item.row" mode="cells" />
+              <SystemAuditTableColumns :row="item.row" mode="cells"/>
               <td>
                 <div class="menu-row-actions">
-                  <button class="menu-link" data-button-name="新增下级" @click="openCreateForm(item.row)">新增下级</button>
+                  <button class="menu-link" data-button-name="新增下级" @click="openCreateForm(item.row)">新增下级
+                  </button>
                   <button class="menu-link" data-button-name="复制" @click="openCopyForm(item.row)">复制</button>
-                  <button class="menu-link" data-button-name="编辑" @click="openEditForm(item.row.menuId || '')">编辑</button>
+                  <button class="menu-link" data-button-name="编辑" @click="openEditForm(item.row.menuId || '')">编辑
+                  </button>
                   <button class="menu-link menu-link--danger" data-button-name="删除"
                           @click="handleDelete(item.row.menuId || '', item.row.menuName)">删除
                   </button>

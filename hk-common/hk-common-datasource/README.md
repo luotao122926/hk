@@ -34,7 +34,8 @@ spring:
           type: com.alibaba.druid.pool.DruidDataSource
 ```
 
-`master` 是默认主数据源。以 `slave_` 开头的数据源属于 `slave` 组，`@Slave` 会在该组内按照 Dynamic Datasource 的负载均衡规则选择连接；没有从库的服务可以不配置 `slave_1`，但不得调用带有 `@Slave` 的方法。
+`master` 是默认主数据源。以 `slave_` 开头的数据源属于 `slave` 组，`@Slave` 会在该组内按照 Dynamic Datasource
+的负载均衡规则选择连接；没有从库的服务可以不配置 `slave_1`，但不得调用带有 `@Slave` 的方法。
 
 ## 使用方式
 

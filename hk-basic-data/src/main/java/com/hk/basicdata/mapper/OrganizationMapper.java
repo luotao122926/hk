@@ -1,6 +1,6 @@
 package com.hk.basicdata.mapper;
 
-import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.hk.common.core.mybatis.mapper.BatchMapper;
 import com.hk.basicdata.domain.Organization;
 import org.apache.ibatis.annotations.Param;
 
@@ -8,57 +8,49 @@ import java.util.Collection;
 import java.util.List;
 
 /**
- * 组织信息数据访问接口。
- *
+ * 缁勭粐淇℃伅鏁版嵁璁块棶鎺ュ彛銆? *
  * @author hk
  * @date 2026-08-18 16:26:00
  */
-public interface OrganizationMapper extends BaseMapper<Organization> {
+public interface OrganizationMapper extends BatchMapper<Organization> {
 
     /**
-     * 根据条件查询组织列表。
-     *
-     * @param organization 查询条件
-     * @return 组织信息列表
+     * 鏍规嵁鏉′欢鏌ヨ缁勭粐鍒楄〃銆?     *
+     * @param organization 鏌ヨ鏉′欢
+     * @return 缁勭粐淇℃伅鍒楄〃
      */
     List<Organization> selectOrganizationList(Organization organization);
 
     /**
-     * 查询全部可选组织。
-     *
-     * @return 组织信息列表
+     * 鏌ヨ鍏ㄩ儴鍙€夌粍缁囥€?     *
+     * @return 缁勭粐淇℃伅鍒楄〃
      */
     List<Organization> selectOrganizationOptions();
 
     /**
-     * 根据组织代码查询组织。
-     *
-     * @param orgCode 组织代码
-     * @return 组织信息，不存在时返回空
+     * 鏍规嵁缁勭粐浠ｇ爜鏌ヨ缁勭粐銆?     *
+     * @param orgCode 缁勭粐浠ｇ爜
+     * @return 缁勭粐淇℃伅锛屼笉瀛樺湪鏃惰繑鍥炵┖
      */
     Organization selectByOrgCode(String orgCode);
 
     /**
-     * 统计指定组织下的直接子组织数量。
-     *
-     * @param ids 组织标识集合
-     * @return 子组织数量
-     */
+     * 缁熻鎸囧畾缁勭粐涓嬬殑鐩存帴瀛愮粍缁囨暟閲忋€?     *
+     * @param ids 缁勭粐鏍囪瘑闆嗗悎
+     * @return 瀛愮粍缁囨暟閲?     */
     int countChildrenByParentIds(@Param("ids") Collection<Long> ids);
 
     /**
-     * 统计指定组织绑定的产线数量。
-     *
-     * @param ids 组织标识集合
-     * @return 绑定产线数量
+     * 缁熻鎸囧畾缁勭粐缁戝畾鐨勪骇绾挎暟閲忋€?     *
+     * @param ids 缁勭粐鏍囪瘑闆嗗悎
+     * @return 缁戝畾浜х嚎鏁伴噺
      */
     int countProductionLinesByOrganizationIds(@Param("ids") Collection<Long> ids);
 
     /**
-     * 统计指定组织绑定的仓库数量。
-     *
-     * @param ids 组织标识集合
-     * @return 绑定仓库数量
+     * 缁熻鎸囧畾缁勭粐缁戝畾鐨勪粨搴撴暟閲忋€?     *
+     * @param ids 缁勭粐鏍囪瘑闆嗗悎
+     * @return 缁戝畾浠撳簱鏁伴噺
      */
     int countWarehousesByOrganizationIds(@Param("ids") Collection<Long> ids);
 }

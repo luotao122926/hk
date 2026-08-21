@@ -22,7 +22,7 @@ public interface RemoteMessageService {
      * 查询启用的消息模板。
      *
      * @param templateCode 模板编码
-     * @param channel 消息通道
+     * @param channel      消息通道
      * @return 模板数据
      */
     @PostMapping("/internal/message/template")
@@ -62,7 +62,7 @@ public interface RemoteMessageService {
     /**
      * 标记发件箱消息发送失败。
      *
-     * @param deliveryId 物理投递标识
+     * @param deliveryId   物理投递标识
      * @param errorMessage 错误信息
      * @return 处理结果
      */
@@ -83,8 +83,8 @@ public interface RemoteMessageService {
     /**
      * 更新物理投递的消费状态。
      *
-     * @param deliveryId 物理投递标识
-     * @param status 消费状态
+     * @param deliveryId   物理投递标识
+     * @param status       消费状态
      * @param errorMessage 消费失败原因
      * @return 处理结果
      */
@@ -106,7 +106,7 @@ public interface RemoteMessageService {
     /**
      * 判断消息是否已经消费成功。
      *
-     * @param messageId 消息标识
+     * @param messageId    消息标识
      * @param consumerCode 消费者标识
      * @return 是否已消费
      */

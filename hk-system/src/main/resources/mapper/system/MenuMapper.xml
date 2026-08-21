@@ -22,48 +22,7 @@
         <result property="remark" column="remark"/>
     </resultMap>
 
-    <sql id="selectMenuVo">
-        select menu_id,
-               menu_name,
-               parent_id,
-               order_num,
-               path,
-               is_frame,
-               is_cache,
-               visible,
-               status,
-               perms,
-               icon,
-               create_by,
-               create_time,
-               update_by,
-               update_time,
-               remark,
-               (select min(sm.system_id) from sys_system_menu sm where sm.menu_id = sys_menu.menu_id) as system_id
-        from sys_menu
-    </sql>
-
-    <select id="selectMenuList" parameterType="com.hk.system.domain.Menu" resultMap="SysMenuResult">
-        <include refid="selectMenuVo"/>
-        <where>
-            <if test="menuName != null and menuName != ''">
-                and menu_name like concat('%', #{menuName}, '%')
-            </if>
-            <if test="visible != null and visible != ''">
-                and visible = #{visible}
-            </if>
-            <if test="status != null and status != ''">
-                and status = #{status}
-            </if>
-            <if test="params.systemId != null">
-                and exists (select 1
-                            from sys_system_menu sm
-                            where sm.menu_id = sys_menu.menu_id
-                              and sm.system_id = #{params.systemId})
-            </if>
-        </where>
-        order by parent_id, order_num, menu_id
-    </select>
+    <resultMap id="MenuVOResult" type="com.hk.system.domain.vo.MenuVO" extends="SysMenuResult"/>
 
     <resultMap type="com.hk.system.domain.vo.RouteNode" id="RouteNodeResult">
         <id property="nodeId" column="node_id"/>
@@ -81,20 +40,156 @@
         <result property="orderNum" column="order_num"/>
     </resultMap>
 
+    <sql id="selectMenuVo">
+        select menu_id,
+               menu_name,
+               parent_id,
+               order_num,
+               path,
+               is_frame,
+               is_cache,
+               visible,
+               status,
+               perms,
+               icon,
+               create_by,
+               create_time,
+               update_by,
+               update_time,
+               remark
+        from sys_menu
+    </sql>
+    <sql id="MenuVOColumns">
+        <include refid="selectMenuVo"/>
+    </sql>
+
+    <sql id="batchInsertColumns">
+        menu_name, parent_id, order_num, path, is_frame, is_cache, visible, status, perms, icon, create_by, create_time, remark
+    </sql>
+
+    <sql id="batchInsertValues">
+        <foreach collection="list" item="item" separator=",">
+            (#{item.menuName}, #{item.parentId}, #{item.orderNum}, #{item.path}, #{item.isFrame}, #{item.isCache}, #{item.visible}, #{item.status}, #{item.perms}, #{item.icon}, #{item.createBy}, current_timestamp, #{item.remark})
+        </foreach>
+    </sql>
+
+    <sql id="batchUpdateSet">
+        menu_name = case menu_id
+            <foreach collection="list" item="item">
+                when #{item.menuId} then #{item.menuName}
+            </foreach>
+        end,
+        parent_id = case menu_id
+            <foreach collection="list" item="item">
+                when #{item.menuId} then #{item.parentId}
+            </foreach>
+        end,
+        order_num = case menu_id
+            <foreach collection="list" item="item">
+                when #{item.menuId} then #{item.orderNum}
+            </foreach>
+        end,
+        path = case menu_id
+            <foreach collection="list" item="item">
+                when #{item.menuId} then #{item.path}
+            </foreach>
+        end,
+        is_frame = case menu_id
+            <foreach collection="list" item="item">
+                when #{item.menuId} then #{item.isFrame}
+            </foreach>
+        end,
+        is_cache = case menu_id
+            <foreach collection="list" item="item">
+                when #{item.menuId} then #{item.isCache}
+            </foreach>
+        end,
+        visible = case menu_id
+            <foreach collection="list" item="item">
+                when #{item.menuId} then #{item.visible}
+            </foreach>
+        end,
+        status = case menu_id
+            <foreach collection="list" item="item">
+                when #{item.menuId} then #{item.status}
+            </foreach>
+        end,
+        perms = case menu_id
+            <foreach collection="list" item="item">
+                when #{item.menuId} then #{item.perms}
+            </foreach>
+        end,
+        icon = case menu_id
+            <foreach collection="list" item="item">
+                when #{item.menuId} then #{item.icon}
+            </foreach>
+        end,
+        update_time = current_timestamp,
+        update_by = case menu_id
+            <foreach collection="list" item="item">
+                when #{item.menuId} then #{item.updateBy}
+            </foreach>
+        end,
+        remark = case menu_id
+            <foreach collection="list" item="item">
+                when #{item.menuId} then #{item.remark}
+            </foreach>
+        end
+    </sql>
+
+    <select id="selectMenuList" parameterType="com.hk.system.domain.Menu" resultMap="SysMenuResult">
+        <include refid="selectMenuVo"/>
+        <where>
+            <if test="menuId != null">
+                and menu_id = #{menuId}
+            </if>
+            <if test="parentId != null">
+                and parent_id = #{parentId}
+            </if>
+            <if test="menuName != null and menuName != ''">
+                and menu_name like concat('%', #{menuName}, '%')
+            </if>
+            <if test="orderNum != null">
+                and order_num = #{orderNum}
+            </if>
+            <if test="path != null and path != ''">
+                and path like concat('%', #{path}, '%')
+            </if>
+            <if test="isFrame != null and isFrame != ''">
+                and is_frame = #{isFrame}
+            </if>
+            <if test="isCache != null and isCache != ''">
+                and is_cache = #{isCache}
+            </if>
+            <if test="visible != null and visible != ''">
+                and visible = #{visible}
+            </if>
+            <if test="status != null and status != ''">
+                and status = #{status}
+            </if>
+            <if test="icon != null and icon != ''">
+                and icon = #{icon}
+            </if>
+            <if test="remark != null and remark != ''">
+                and remark like concat('%', #{remark}, '%')
+            </if>
+        </where>
+    </select>
+
     <select id="selectRouteTreeAll" resultMap="RouteNodeResult">
         select routes.*
-        from (select distinct m.menu_id node_id,
+        from (select distinct m.menu_id   node_id,
                               m.parent_id,
                               m.menu_name title,
                               m.path,
-                              null component,
-                              null `query`,
-                              null route_name,
+                              null        component,
+                              null        `query`,
+                              null        route_name,
                               m.visible,
                               m.status,
                               m.is_frame,
                               m.is_cache,
-                              'M' node_type,
+                              'M'         node_type,
                               m.icon,
                               m.order_num,
                               m.create_time
@@ -127,16 +222,34 @@
 
     <select id="selectMenuListByUserId" parameterType="com.hk.system.domain.Menu" resultMap="SysMenuResult">
         select distinct m.menu_id, m.parent_id, m.menu_name, m.path, m.visible,
-        m.status, m.is_frame, m.is_cache, m.icon,
-        m.order_num, m.create_time,
+        m.status, m.is_frame, m.is_cache, m.perms, m.icon,
+        m.order_num, m.create_by, m.create_time, m.update_by, m.update_time, m.remark,
         (select min(sm2.system_id) from sys_system_menu sm2 where sm2.menu_id = m.menu_id) as system_id
         from sys_menu m
         join sys_role_menu rm on rm.menu_id = m.menu_id
         join sys_user_role ur on ur.role_id = rm.role_id
         join sys_role ro on ro.role_id = ur.role_id
         where ur.user_id = #{params.userId} and ro.status = '0'
+        <if test="menuId != null">
+            and m.menu_id = #{menuId}
+        </if>
+        <if test="parentId != null">
+            and m.parent_id = #{parentId}
+        </if>
         <if test="menuName != null and menuName != ''">
             and m.menu_name like concat('%', #{menuName}, '%')
+        </if>
+        <if test="orderNum != null">
+            and m.order_num = #{orderNum}
+        </if>
+        <if test="path != null and path != ''">
+            and m.path like concat('%', #{path}, '%')
+        </if>
+        <if test="isFrame != null and isFrame != ''">
+            and m.is_frame = #{isFrame}
+        </if>
+        <if test="isCache != null and isCache != ''">
+            and m.is_cache = #{isCache}
         </if>
         <if test="visible != null and visible != ''">
             and m.visible = #{visible}
@@ -144,26 +257,32 @@
         <if test="status != null and status != ''">
             and m.status = #{status}
         </if>
-        <if test="params.systemId != null">
-            and exists (select 1 from sys_system_menu sm where sm.menu_id = m.menu_id and sm.system_id = #{params.systemId})
+        <if test="icon != null and icon != ''">
+            and m.icon = #{icon}
         </if>
-        order by m.parent_id, m.order_num, m.menu_id
+        <if test="remark != null and remark != ''">
+            and m.remark like concat('%', #{remark}, '%')
+        </if>
+        <if test="params.systemId != null">
+            and exists (select 1 from sys_system_menu sm where sm.menu_id = m.menu_id and sm.system_id =
+            #{params.systemId})
+        </if>
     </select>
 
     <select id="selectRouteTreeByUserId" parameterType="java.lang.Long" resultMap="RouteNodeResult">
         select routes.*
-        from (select distinct m.menu_id node_id,
+        from (select distinct m.menu_id   node_id,
                               m.parent_id,
                               m.menu_name title,
                               m.path,
-                              null component,
-                              null `query`,
-                              null route_name,
+                              null        component,
+                              null        `query`,
+                              null        route_name,
                               m.visible,
                               m.status,
                               m.is_frame,
                               m.is_cache,
-                              'M' node_type,
+                              'M'         node_type,
                               m.icon,
                               m.order_num,
                               m.create_time
@@ -175,7 +294,8 @@
                 and m.status = '0'
                 and exists (select 1
                             from sys_system_menu sm
-                            where sm.system_id = #{systemId} and sm.menu_id = m.menu_id)
+                            where sm.system_id = #{systemId}
+                              and sm.menu_id = m.menu_id)
               union
               select distinct p.page_id                                                      node_id,
                               case when p.parent_id = 0 then rp.menu_id else p.parent_id end parent_id,
@@ -217,11 +337,6 @@
               where rp.role_id = #{roleId}) role_routes
     </select>
 
-    <select id="selectMenuById" parameterType="java.lang.Long" resultMap="SysMenuResult">
-        <include refid="selectMenuVo"/>
-        where menu_id = #{menuId}
-    </select>
-
     <select id="hasChildByMenuId" resultType="java.lang.Integer">
         select count(1)
         from sys_menu
@@ -238,136 +353,23 @@
         where path = #{path}
     </select>
 
-    <update id="updateMenu" parameterType="com.hk.system.domain.Menu">
-        update sys_menu
-        <set>
-            <if test="menuName != null and menuName != ''">
-                menu_name = #{menuName},
-            </if>
-            <if test="parentId != null">
-                parent_id = #{parentId},
-            </if>
-            <if test="orderNum != null">
-                order_num = #{orderNum},
-            </if>
-            <if test="path != null and path != ''">
-                path = #{path},
-            </if>
-            <if test="isFrame != null and isFrame != ''">
-                is_frame = #{isFrame},
-            </if>
-            <if test="isCache != null and isCache != ''">
-                is_cache = #{isCache},
-            </if>
-            <if test="visible != null">
-                visible = #{visible},
-            </if>
-            <if test="status != null">
-                status = #{status},
-            </if>
-            <if test="icon !=null and icon != ''">
-                icon = #{icon},
-            </if>
-            <if test="remark != null and remark != ''">
-                remark = #{remark},
-            </if>
-            <if test="updateBy != null and updateBy != ''">
-                update_by = #{updateBy},
-            </if>
-            update_time = sysdate()
-        </set>
-        where menu_id = #{menuId}
-    </update>
-
-    <insert id="insertMenu" parameterType="com.hk.system.domain.Menu" useGeneratedKeys="true" keyProperty="menuId">
-        insert into sys_menu(
-        <if test="menuId != null and menuId != 0">
-            menu_id,
-        </if>
-        <if test="parentId != null and parentId != 0">
-            parent_id,
-        </if>
-        <if test="menuName != null and menuName != ''">
-            menu_name,
-        </if>
-        <if test="orderNum != null">
-            order_num,
-        </if>
-        <if test="path != null and path != ''">
-            path,
-        </if>
-        <if test="isFrame != null and isFrame != ''">
-            is_frame,
-        </if>
-        <if test="isCache != null and isCache != ''">
-            is_cache,
-        </if>
-        <if test="visible != null">
-            visible,
-        </if>
-        <if test="status != null">
-            status,
-        </if>
-        <if test="icon != null and icon != ''">
-            icon,
-        </if>
-        <if test="remark != null and remark != ''">
-            remark,
-        </if>
-        <if test="createBy != null and createBy != ''">
-            create_by,
-        </if>
-        create_time
-        ) values (
-        <if test="menuId != null and menuId != 0">
-            #{menuId},
-        </if>
-        <if test="parentId != null and parentId != 0">
-            #{parentId},
-        </if>
-        <if test="menuName != null and menuName != ''">
-            #{menuName},
-        </if>
-        <if test="orderNum != null">
-            #{orderNum},
-        </if>
-        <if test="path != null and path != ''">
-            #{path},
-        </if>
-        <if test="isFrame != null and isFrame != ''">
-            #{isFrame},
-        </if>
-        <if test="isCache != null and isCache != ''">
-            #{isCache},
-        </if>
-        <if test="visible != null">
-            #{visible},
-        </if>
-        <if test="status != null">
-            #{status},
-        </if>
-        <if test="icon != null and icon != ''">
-            #{icon},
-        </if>
-        <if test="remark != null and remark != ''">
-            #{remark},
-        </if>
-        <if test="createBy != null and createBy != ''">
-            #{createBy},
-        </if>
-        sysdate()
-        )
-    </insert>
-
     <update id="updateMenuSort" parameterType="com.hk.system.domain.Menu">
         update sys_menu
         set order_num = #{orderNum}
         where menu_id = #{menuId}
     </update>
 
-    <delete id="deleteMenuById" parameterType="java.lang.Long">
-        delete
-        from sys_menu
-        where menu_id = #{menuId}
-    </delete>
+    <insert id="executeBatchInsert">
+        insert into sys_menu (<include refid="batchInsertColumns"/>)
+        values <include refid="batchInsertValues"/>
+    </insert>
+
+    <update id="executeBatchUpdate">
+        update sys_menu
+        set <include refid="batchUpdateSet"/>
+        where menu_id in
+        <foreach collection="list" item="item" open="(" separator="," close=")">
+            #{item.menuId}
+        </foreach>
+    </update>
 </mapper>

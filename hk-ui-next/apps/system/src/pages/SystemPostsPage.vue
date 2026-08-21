@@ -90,7 +90,7 @@ onMounted(fetchPosts)
               <th>岗位名称</th>
               <th>岗位顺序</th>
               <th>状态</th>
-              <SystemAuditTableColumns :fields="['createBy', 'createTime', 'remark']" mode="header" />
+              <SystemAuditTableColumns :fields="['createBy', 'createTime', 'remark']" mode="header"/>
               <th class="system-table-operation-column">操作</th>
             </tr>
             </thead>
@@ -105,11 +105,14 @@ onMounted(fetchPosts)
                     {{ row.status === '0' ? '启用' : '停用' }}
                   </span>
               </td>
-              <SystemAuditTableColumns :fields="['createBy', 'createTime', 'remark']" :row="row" mode="cells" />
+              <SystemAuditTableColumns :fields="['createBy', 'createTime', 'remark']" :row="row" mode="cells"/>
               <td>
                 <div class="post-row-actions">
-                  <button class="post-link" data-button-name="编辑" @click="openEditForm(row.postId || '')">编辑</button>
-                  <button class="post-link post-link--danger" data-button-name="删除" @click="handleDelete(row.postId || '')">删除</button>
+                  <button class="post-link" data-button-name="编辑" @click="openEditForm(row.postId || '')">编辑
+                  </button>
+                  <button class="post-link post-link--danger" data-button-name="删除"
+                          @click="handleDelete(row.postId || '')">删除
+                  </button>
                 </div>
               </td>
             </tr>

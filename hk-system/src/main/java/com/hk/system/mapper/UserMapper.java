@@ -1,6 +1,6 @@
 package com.hk.system.mapper;
 
-import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.hk.common.core.mybatis.mapper.BatchMapper;
 import com.hk.system.api.domain.User;
 import org.apache.ibatis.annotations.Param;
 
@@ -11,7 +11,7 @@ import java.util.List;
  *
  * @author hk
  */
-public interface UserMapper extends BaseMapper<User> {
+public interface UserMapper extends BatchMapper<User> {
     /**
      * 根据条件分页查询用户列表
      *
@@ -51,24 +51,6 @@ public interface UserMapper extends BaseMapper<User> {
      * @return 用户对象信息
      */
     User selectUserById(Long userId);
-
-    /**
-     * 新增用户信息
-     *
-     * @param user 用户信息
-     * @return 结果
-     */
-    int insertUser(User user);
-
-    int batchInsert(@Param("list") List<User> list);
-
-    /**
-     * 修改用户信息
-     *
-     * @param user 用户信息
-     * @return 结果
-     */
-    int updateUser(User user);
 
     /**
      * 修改用户头像

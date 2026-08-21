@@ -31,7 +31,7 @@ public final class CalculationExpressionFunctions {
     /**
      * 返回两个数值中的较小值。
      *
-     * @param left 左侧数值
+     * @param left  左侧数值
      * @param right 右侧数值
      * @return 较小值
      */
@@ -42,7 +42,7 @@ public final class CalculationExpressionFunctions {
     /**
      * 返回两个数值中的较大值。
      *
-     * @param left 左侧数值
+     * @param left  左侧数值
      * @param right 右侧数值
      * @return 较大值
      */

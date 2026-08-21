@@ -50,16 +50,22 @@ public class Column extends BaseEntity {
      */
     @Excel(name = "数据类型")
     @NotBlank(message = "数据类型不能为空")
-    @Pattern(regexp = "STRING|NUMBER|ENUM|BOOLEAN|DATE|DATETIME",
-            message = "数据类型仅支持 STRING、NUMBER、ENUM、BOOLEAN、DATE、DATETIME")
+    @Pattern(regexp = "STRING|NUMBER|ENUM|API|BOOLEAN|DATE|DATETIME",
+            message = "数据类型仅支持 STRING、NUMBER、ENUM、API、BOOLEAN、DATE、DATETIME")
     private String dataType = ColumnDataType.STRING.name();
 
     /**
-     * 枚举数据来源，记录枚举对象的完整标识。
+     * 枚举缓存键或 API 网关相对路径。
      */
     @Excel(name = "数据来源")
     @Size(max = 255, message = "数据来源长度不能超过255个字符")
     private String dataSource;
+
+    /**
+     * API 数据来源的请求参数配置。
+     */
+    @Excel(name = "数据来源参数")
+    private String dataSourceParams;
 
     private Integer orderNum;
 

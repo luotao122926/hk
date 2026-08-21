@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Arrays;
 
 /**
  * 页面按钮管理服务实现。
@@ -39,15 +40,15 @@ public class BtnServiceImpl extends ServiceImpl<BtnMapper, Btn> implements IBtnS
     }
 
     public Btn selectBtnById(Long btnId) {
-        return btnMapper.selectBtnById(btnId);
+        return btnMapper.selectById(btnId);
     }
 
     public int insertBtn(Btn btn) {
-        return btnMapper.insertBtn(btn);
+        return btnMapper.insert(btn);
     }
 
     public int updateBtn(Btn btn) {
-        return btnMapper.updateBtn(btn);
+        return btnMapper.updateById(btn);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -67,6 +68,6 @@ public class BtnServiceImpl extends ServiceImpl<BtnMapper, Btn> implements IBtnS
         }
         roleBtnMapper.deleteByBtnIds(btnIds);
         pageBtnMapper.deleteByBtnIds(btnIds);
-        return btnMapper.deleteBtnByIds(btnIds);
+        return btnMapper.deleteByIds(Arrays.asList(btnIds));
     }
 }

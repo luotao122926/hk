@@ -14,9 +14,7 @@ import org.springframework.data.redis.listener.RedisMessageListenerContainer;
 
 import java.util.List;
 
-import static com.hk.message.channel.constant.MessageChannelConstants.PROPERTY_TRUE;
-import static com.hk.message.channel.constant.MessageChannelConstants.REDIS_CONSUMER_ENABLED_PROPERTY;
-import static com.hk.message.channel.constant.MessageChannelConstants.REDIS_PROPERTY_PREFIX;
+import static com.hk.message.channel.constant.MessageChannelConstants.*;
 
 /**
  * Redis 发布订阅消息消费自动配置。
@@ -37,7 +35,7 @@ public class RedisMessageSubscriberAutoConfiguration {
     /**
      * 创建 Redis 发布订阅消息接收器。
      *
-     * @param objectMapper JSON 反序列化器
+     * @param objectMapper      JSON 反序列化器
      * @param inboundDispatcher 消息入站统一分发器
      * @return Redis 发布订阅消息接收器
      */
@@ -53,8 +51,8 @@ public class RedisMessageSubscriberAutoConfiguration {
      * 创建并启动 Redis 发布订阅监听容器。
      *
      * @param connectionFactory Redis 连接工厂
-     * @param subscriber Redis 发布订阅消息接收器
-     * @param properties Redis 发布订阅消息配置
+     * @param subscriber        Redis 发布订阅消息接收器
+     * @param properties        Redis 发布订阅消息配置
      * @return Redis 发布订阅监听容器
      */
     @Bean("messageRedisListenerContainer")

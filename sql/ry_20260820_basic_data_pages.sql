@@ -10,8 +10,10 @@
 set names utf8mb4;
 start transaction;
 
-drop temporary table if exists tmp_basic_data_page;
-create temporary table tmp_basic_data_page
+drop
+temporary table if exists tmp_basic_data_page;
+create
+temporary table tmp_basic_data_page
 (
     page_name  varchar(50)  not null,
     route_path varchar(200) not null,
@@ -23,52 +25,58 @@ create temporary table tmp_basic_data_page
 );
 
 insert into tmp_basic_data_page(page_name, route_path, component, route_name, order_num, icon, remark)
-values ('产线管理', 'production-lines', 'hk-basic-data/production-lines/index', 'production-lines', 1, 'git-branch', '产线基础资料管理页面'),
-       ('组织管理', 'organizations', 'hk-basic-data/organizations/index', 'organizations', 2, 'network', '组织层级管理页面'),
-       ('仓库管理', 'warehouses', 'hk-basic-data/warehouses/index', 'warehouses', 3, 'warehouse', '仓库基础资料管理页面'),
-       ('产品组管理', 'product-groups', 'hk-basic-data/product-groups/index', 'product-groups', 4, 'boxes', '产品组基础资料管理页面'),
+values ('产线管理', 'production-lines', 'hk-basic-data/production-lines/index', 'production-lines', 1, 'git-branch',
+        '产线基础资料管理页面'),
+       ('组织管理', 'organizations', 'hk-basic-data/organizations/index', 'organizations', 2, 'network',
+        '组织层级管理页面'),
+       ('仓库管理', 'warehouses', 'hk-basic-data/warehouses/index', 'warehouses', 3, 'warehouse',
+        '仓库基础资料管理页面'),
+       ('产品组管理', 'product-groups', 'hk-basic-data/product-groups/index', 'product-groups', 4, 'boxes',
+        '产品组基础资料管理页面'),
        ('物料主数据', 'items', 'hk-basic-data/items/index', 'items', 5, 'package', '物料主数据管理页面'),
-       ('物料替代料', 'item-substitutes', 'hk-basic-data/item-substitutes/index', 'item-substitutes', 6, 'replace', '物料替代关系管理页面'),
-       ('物料规格', 'item-specifications', 'hk-basic-data/item-specifications/index', 'item-specifications', 7, 'list-tree', '物料规格管理页面'),
-       ('产品组规格', 'product-group-specifications', 'hk-basic-data/product-group-specifications/index', 'product-group-specifications', 8, 'list-checks', '产品组规格管理页面'),
-       ('设备管理', 'equipments', 'hk-basic-data/equipments/index', 'equipments', 9, 'monitor-cog', '设备基础资料管理页面'),
+       ('物料替代料', 'item-substitutes', 'hk-basic-data/item-substitutes/index', 'item-substitutes', 6, 'replace',
+        '物料替代关系管理页面'),
+       ('物料规格', 'item-specifications', 'hk-basic-data/item-specifications/index', 'item-specifications', 7,
+        'list-tree', '物料规格管理页面'),
+       ('产品组规格', 'product-group-specifications', 'hk-basic-data/product-group-specifications/index',
+        'product-group-specifications', 8, 'list-checks', '产品组规格管理页面'),
+       ('设备管理', 'equipments', 'hk-basic-data/equipments/index', 'equipments', 9, 'monitor-cog',
+        '设备基础资料管理页面'),
        ('工具管理', 'tools', 'hk-basic-data/tools/index', 'tools', 10, 'wrench', '工具基础资料管理页面'),
        ('客户管理', 'customers', 'hk-basic-data/customers/index', 'customers', 11, 'users', '客户基础资料管理页面');
 
 insert into sys_page(parent_id, page_name, order_num, path, component, `query`, route_name,
                      is_frame, is_cache, visible, status, icon, create_by, create_time, remark)
-select 0, definition.page_name, definition.order_num, definition.route_path,
-       definition.component, '', definition.route_name,
-       1, 0, '0', '0', definition.icon, 'system', sysdate(), definition.remark
+select 0,
+       definition.page_name,
+       definition.order_num,
+       definition.route_path,
+       definition.component,
+       '',
+       definition.route_name,
+       1,
+       0,
+       '0',
+       '0',
+       definition.icon,
+       'system',
+       sysdate(),
+       definition.remark
 from tmp_basic_data_page definition
-where not exists (
-    select 1
-    from sys_page page
-    where page.route_name = definition.route_name
-       or page.path = definition.route_path
-);
+where not exists (select 1
+                  from sys_page page
+                  where page.route_name = definition.route_name
+                     or page.path = definition.route_path);
 
 update sys_page page
     join tmp_basic_data_page definition
-      on page.route_name = definition.route_name or page.path = definition.route_path
-set page.parent_id   = 0,
-    page.page_name   = definition.page_name,
-    page.order_num   = definition.order_num,
-    page.path        = definition.route_path,
-    page.component   = definition.component,
-    page.`query`     = '',
-    page.route_name  = definition.route_name,
-    page.is_frame    = 1,
-    page.is_cache    = 0,
-    page.visible     = '0',
-    page.status      = '0',
-    page.icon        = definition.icon,
-    page.update_by   = 'system',
-    page.update_time = sysdate(),
-    page.remark      = definition.remark;
+on page.route_name = definition.route_name or page.path = definition.route_path
+    set page.parent_id = 0, page.page_name = definition.page_name, page.order_num = definition.order_num, page.path = definition.route_path, page.component = definition.component, page.`query` = '', page.route_name = definition.route_name, page.is_frame = 1, page.is_cache = 0, page.visible = '0', page.status = '0', page.icon = definition.icon, page.update_by = 'system', page.update_time = sysdate(), page.remark = definition.remark;
 
-drop temporary table if exists tmp_basic_data_button;
-create temporary table tmp_basic_data_button
+drop
+temporary table if exists tmp_basic_data_button;
+create
+temporary table tmp_basic_data_button
 (
     route_name varchar(50) not null,
     btn_name   varchar(50) not null,
@@ -77,58 +85,102 @@ create temporary table tmp_basic_data_button
 );
 
 insert into tmp_basic_data_button(route_name, btn_name, order_num)
-values ('production-lines', '新增产线', 1), ('production-lines', '查询', 2), ('production-lines', '重置', 3), ('production-lines', '编辑', 4), ('production-lines', '删除', 5),
-       ('organizations', '新增组织', 1), ('organizations', '查询', 2), ('organizations', '重置', 3), ('organizations', '新增子组织', 4), ('organizations', '编辑', 5), ('organizations', '删除', 6),
-       ('warehouses', '新增仓库', 1), ('warehouses', '查询', 2), ('warehouses', '重置', 3), ('warehouses', '编辑', 4), ('warehouses', '删除', 5),
-       ('product-groups', '新增产品组', 1), ('product-groups', '查询', 2), ('product-groups', '重置', 3), ('product-groups', '编辑', 4), ('product-groups', '删除', 5),
-       ('items', '新增物料', 1), ('items', '查询', 2), ('items', '重置', 3), ('items', '编辑', 4), ('items', '删除', 5),
-       ('item-substitutes', '新增替代关系', 1), ('item-substitutes', '查询', 2), ('item-substitutes', '重置', 3), ('item-substitutes', '编辑', 4), ('item-substitutes', '删除', 5),
-       ('item-specifications', '新增物料规格', 1), ('item-specifications', '查询', 2), ('item-specifications', '重置', 3), ('item-specifications', '编辑', 4), ('item-specifications', '删除', 5),
-       ('product-group-specifications', '新增产品组规格', 1), ('product-group-specifications', '查询', 2), ('product-group-specifications', '重置', 3), ('product-group-specifications', '编辑', 4), ('product-group-specifications', '删除', 5),
-       ('equipments', '新增设备', 1), ('equipments', '查询', 2), ('equipments', '重置', 3), ('equipments', '编辑', 4), ('equipments', '删除', 5),
-       ('tools', '新增工具', 1), ('tools', '查询', 2), ('tools', '重置', 3), ('tools', '编辑', 4), ('tools', '删除', 5),
-       ('customers', '新增客户', 1), ('customers', '查询', 2), ('customers', '重置', 3), ('customers', '编辑', 4), ('customers', '删除', 5);
+values ('production-lines', '新增产线', 1),
+       ('production-lines', '查询', 2),
+       ('production-lines', '重置', 3),
+       ('production-lines', '编辑', 4),
+       ('production-lines', '删除', 5),
+       ('organizations', '新增组织', 1),
+       ('organizations', '查询', 2),
+       ('organizations', '重置', 3),
+       ('organizations', '新增子组织', 4),
+       ('organizations', '编辑', 5),
+       ('organizations', '删除', 6),
+       ('warehouses', '新增仓库', 1),
+       ('warehouses', '查询', 2),
+       ('warehouses', '重置', 3),
+       ('warehouses', '编辑', 4),
+       ('warehouses', '删除', 5),
+       ('product-groups', '新增产品组', 1),
+       ('product-groups', '查询', 2),
+       ('product-groups', '重置', 3),
+       ('product-groups', '编辑', 4),
+       ('product-groups', '删除', 5),
+       ('items', '新增物料', 1),
+       ('items', '查询', 2),
+       ('items', '重置', 3),
+       ('items', '编辑', 4),
+       ('items', '删除', 5),
+       ('item-substitutes', '新增替代关系', 1),
+       ('item-substitutes', '查询', 2),
+       ('item-substitutes', '重置', 3),
+       ('item-substitutes', '编辑', 4),
+       ('item-substitutes', '删除', 5),
+       ('item-specifications', '新增物料规格', 1),
+       ('item-specifications', '查询', 2),
+       ('item-specifications', '重置', 3),
+       ('item-specifications', '编辑', 4),
+       ('item-specifications', '删除', 5),
+       ('product-group-specifications', '新增产品组规格', 1),
+       ('product-group-specifications', '查询', 2),
+       ('product-group-specifications', '重置', 3),
+       ('product-group-specifications', '编辑', 4),
+       ('product-group-specifications', '删除', 5),
+       ('equipments', '新增设备', 1),
+       ('equipments', '查询', 2),
+       ('equipments', '重置', 3),
+       ('equipments', '编辑', 4),
+       ('equipments', '删除', 5),
+       ('tools', '新增工具', 1),
+       ('tools', '查询', 2),
+       ('tools', '重置', 3),
+       ('tools', '编辑', 4),
+       ('tools', '删除', 5),
+       ('customers', '新增客户', 1),
+       ('customers', '查询', 2),
+       ('customers', '重置', 3),
+       ('customers', '编辑', 4),
+       ('customers', '删除', 5);
 
 /* 校正旧脚本中使用通用“新增”名称的按钮，并保留原按钮标识及角色授权。 */
 update sys_btn button
-    join sys_page page on page.page_id = button.page_id
+    join sys_page page
+on page.page_id = button.page_id
     join tmp_basic_data_button definition
-      on definition.route_name = page.route_name and definition.order_num = 1
+    on definition.route_name = page.route_name and definition.order_num = 1
     left join sys_btn existing_button
-      on existing_button.page_id = button.page_id
-     and existing_button.btn_name = definition.btn_name
-set button.btn_name    = definition.btn_name,
-    button.order_num   = definition.order_num,
-    button.status      = '0',
-    button.update_by   = 'system',
-    button.update_time = sysdate()
+    on existing_button.page_id = button.page_id
+    and existing_button.btn_name = definition.btn_name
+    set button.btn_name = definition.btn_name, button.order_num = definition.order_num, button.status = '0', button.update_by = 'system', button.update_time = sysdate()
 where button.btn_name = '新增'
   and existing_button.btn_id is null;
 
 insert into sys_btn(page_id, btn_name, order_num, status, create_by, create_time, remark)
-select page.page_id, definition.btn_name, definition.order_num,
-       '0', 'system', sysdate(), concat(page.page_name, definition.btn_name, '按钮')
+select page.page_id,
+       definition.btn_name,
+       definition.order_num,
+       '0',
+       'system',
+       sysdate(),
+       concat(page.page_name, definition.btn_name, '按钮')
 from tmp_basic_data_button definition
          join sys_page page on page.route_name = definition.route_name
-where not exists (
-    select 1
-    from sys_btn button
-    where button.page_id = page.page_id
-      and button.btn_name = definition.btn_name
-);
+where not exists (select 1
+                  from sys_btn button
+                  where button.page_id = page.page_id
+                    and button.btn_name = definition.btn_name);
 
 update sys_btn button
-    join sys_page page on page.page_id = button.page_id
+    join sys_page page
+on page.page_id = button.page_id
     join tmp_basic_data_button definition
-      on definition.route_name = page.route_name and definition.btn_name = button.btn_name
-set button.order_num   = definition.order_num,
-    button.status      = '0',
-    button.update_by   = 'system',
-    button.update_time = sysdate(),
-    button.remark      = concat(page.page_name, definition.btn_name, '按钮');
+    on definition.route_name = page.route_name and definition.btn_name = button.btn_name
+    set button.order_num = definition.order_num, button.status = '0', button.update_by = 'system', button.update_time = sysdate(), button.remark = concat(page.page_name, definition.btn_name, '按钮');
 
-drop temporary table if exists tmp_basic_data_column;
-create temporary table tmp_basic_data_column
+drop
+temporary table if exists tmp_basic_data_column;
+create
+temporary table tmp_basic_data_column
 (
     route_name  varchar(50)  not null,
     column_code varchar(64)  not null,
@@ -288,47 +340,53 @@ values ('production-lines', 'id', '产线标识', 'NUMBER', 1),
 
 insert into sys_column(page_id, parent_id, column_code, column_name, data_type, data_source,
                        order_num, status, create_by, create_time, remark)
-select page.page_id, 0, definition.column_code, definition.column_name,
+select page.page_id,
+       0,
+       definition.column_code,
+       definition.column_name,
        definition.data_type,
        case
            when definition.column_code = 'status' then 'CommonStatus'
            when definition.route_name = 'items' and definition.column_code = 'materialCategory'
                then 'MaterialCategory'
            else null
-       end,
+           end,
        definition.order_num,
-       '0', 'system', sysdate(), concat(page.page_name, '页面列权限')
+       '0',
+       'system',
+       sysdate(),
+       concat(page.page_name, '页面列权限')
 from tmp_basic_data_column definition
          join sys_page page on page.route_name = definition.route_name
-where not exists (
-    select 1
-    from sys_column page_column
-    where page_column.page_id = page.page_id
-      and page_column.column_code = definition.column_code
-);
+where not exists (select 1
+                  from sys_column page_column
+                  where page_column.page_id = page.page_id
+                    and page_column.column_code = definition.column_code);
 
 update sys_column page_column
-    join sys_page page on page.page_id = page_column.page_id
+    join sys_page page
+on page.page_id = page_column.page_id
     join tmp_basic_data_column definition
-      on definition.route_name = page.route_name and definition.column_code = page_column.column_code
-set page_column.parent_id   = 0,
-    page_column.column_name = definition.column_name,
-    page_column.data_type   = definition.data_type,
-    page_column.data_source = case
-                                  when definition.column_code = 'status' then 'CommonStatus'
-                                  when definition.route_name = 'items'
-                                      and definition.column_code = 'materialCategory' then 'MaterialCategory'
-                                  else page_column.data_source
-                              end,
+    on definition.route_name = page.route_name and definition.column_code = page_column.column_code
+    set page_column.parent_id = 0, page_column.column_name = definition.column_name, page_column.data_type = definition.data_type, page_column.data_source = case
+        when definition.column_code = 'status' then 'CommonStatus'
+        when definition.route_name = 'items'
+        and definition.column_code = 'materialCategory' then 'MaterialCategory'
+        else page_column.data_source
+end
+,
     page_column.order_num   = definition.order_num,
     page_column.status      = '0',
     page_column.update_by   = 'system',
     page_column.update_time = sysdate(),
     page_column.remark      = concat(page.page_name, '页面列权限');
 
-drop temporary table if exists tmp_basic_data_column;
-drop temporary table if exists tmp_basic_data_button;
-drop temporary table if exists tmp_basic_data_page;
+drop
+temporary table if exists tmp_basic_data_column;
+drop
+temporary table if exists tmp_basic_data_button;
+drop
+temporary table if exists tmp_basic_data_page;
 
 commit;
 

@@ -1,6 +1,6 @@
 package com.hk.system.mapper;
 
-import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.hk.common.core.mybatis.mapper.BatchMapper;
 import com.hk.system.api.domain.System;
 import org.apache.ibatis.annotations.Param;
 
@@ -12,9 +12,10 @@ import java.util.List;
  * @author hk
  * @date 2026-07-23 16:00:00
  */
-public interface SystemMapper extends BaseMapper<System> {
+public interface SystemMapper extends BatchMapper<System> {
     /**
      * Selects systems matching the query.
+     *
      * @param system query
      * @return systems
      */
@@ -22,12 +23,14 @@ public interface SystemMapper extends BaseMapper<System> {
 
     /**
      * Selects all enabled systems.
+     *
      * @return systems
      */
     List<System> selectSystemAll();
 
     /**
      * Selects systems granted to a user.
+     *
      * @param userId user identifier
      * @return systems
      */
@@ -35,6 +38,7 @@ public interface SystemMapper extends BaseMapper<System> {
 
     /**
      * Selects system identifiers granted to a role.
+     *
      * @param roleId role identifier
      * @return system identifiers
      */
@@ -42,13 +46,13 @@ public interface SystemMapper extends BaseMapper<System> {
 
     /**
      * Selects one system.
+     *
      * @param systemId system identifier
      * @return system or null
      */
-    System selectSystemById(Long systemId);
-
     /**
      * Finds a system by name.
+     *
      * @param systemName system name
      * @return system or null
      */
@@ -56,6 +60,7 @@ public interface SystemMapper extends BaseMapper<System> {
 
     /**
      * Finds a system by code.
+     *
      * @param systemCode system code
      * @return system or null
      */
@@ -63,41 +68,13 @@ public interface SystemMapper extends BaseMapper<System> {
 
     /**
      * Inserts a system.
+     *
      * @param system system data
      * @return affected rows
      */
-    int insertSystem(System system);
-
-    /**
-     * Inserts systems in one statement.
-     * @param list systems
-     * @return affected rows
-     */
-    int batchInsert(@Param("list") List<System> list);
-
-    /**
-     * Updates a system.
-     * @param system system data
-     * @return affected rows
-     */
-    int updateSystem(System system);
-
-    /**
-     * Deletes one system.
-     * @param systemId system identifier
-     * @return affected rows
-     */
-    int deleteSystemById(Long systemId);
-
-    /**
-     * Deletes systems.
-     * @param systemIds system identifiers
-     * @return affected rows
-     */
-    int deleteSystemByIds(Long[] systemIds);
-
     /**
      * Counts role bindings for a system.
+     *
      * @param systemId system identifier
      * @return binding count
      */
@@ -106,7 +83,7 @@ public interface SystemMapper extends BaseMapper<System> {
     /**
      * Counts systems of one type while optionally excluding the edited row.
      *
-     * @param systemType system type
+     * @param systemType      system type
      * @param excludeSystemId system identifier excluded from the count
      * @return matching row count
      */

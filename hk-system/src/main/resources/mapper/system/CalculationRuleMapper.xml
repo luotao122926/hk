@@ -38,20 +38,22 @@
             resultMap="CalculationRuleResult">
         <include refid="selectCalculationRuleVo"/>
         <where>
+            <if test="ruleId != null">and rule_id = #{ruleId}</if>
             <if test="ruleCode != null and ruleCode != ''">
                 and rule_code like concat('%', #{ruleCode}, '%')
             </if>
             <if test="ruleName != null and ruleName != ''">
                 and rule_name like concat('%', #{ruleName}, '%')
             </if>
+            <if test="expression != null and expression != ''">and expression like concat('%', #{expression}, '%')</if>
             <if test="resultType != null and resultType != ''">
                 and result_type = #{resultType}
             </if>
+            <if test="decimalScale != null">and decimal_scale = #{decimalScale}</if>
             <if test="status != null and status != ''">
                 and status = #{status}
             </if>
         </where>
-        order by rule_id desc
     </select>
 
     <select id="selectByRuleCode" parameterType="java.lang.String" resultMap="CalculationRuleResult">

@@ -116,7 +116,7 @@ public class DeptServiceImpl extends ServiceImpl<DeptMapper, Dept> implements ID
      */
     @Override
     public Dept selectDeptById(Long deptId) {
-        return deptMapper.selectDeptById(deptId);
+        return deptMapper.selectById(deptId);
     }
 
     /**
@@ -195,13 +195,13 @@ public class DeptServiceImpl extends ServiceImpl<DeptMapper, Dept> implements ID
      */
     @Override
     public int insertDept(Dept dept) {
-        Dept info = deptMapper.selectDeptById(dept.getParentId());
+        Dept info = deptMapper.selectById(dept.getParentId());
         // 如果父节点不为正常状态,则不允许新增子节点
         if (!UserConstants.DEPT_NORMAL.equals(info.getStatus())) {
             throw new ServiceException("部门停用，不允许新增");
         }
         dept.setAncestors(info.getAncestors() + "," + dept.getParentId());
-        return deptMapper.insertDept(dept);
+        return deptMapper.insert(dept);
     }
 
     /**
@@ -212,15 +212,15 @@ public class DeptServiceImpl extends ServiceImpl<DeptMapper, Dept> implements ID
      */
     @Override
     public int updateDept(Dept dept) {
-        Dept newParentDept = deptMapper.selectDeptById(dept.getParentId());
-        Dept oldDept = deptMapper.selectDeptById(dept.getDeptId());
+        Dept newParentDept = deptMapper.selectById(dept.getParentId());
+        Dept oldDept = deptMapper.selectById(dept.getDeptId());
         if (StringUtils.isNotNull(newParentDept) && StringUtils.isNotNull(oldDept)) {
             String newAncestors = newParentDept.getAncestors() + "," + newParentDept.getDeptId();
             String oldAncestors = oldDept.getAncestors();
             dept.setAncestors(newAncestors);
             updateDeptChildren(dept.getDeptId(), newAncestors, oldAncestors);
         }
-        int result = deptMapper.updateDept(dept);
+        int result = deptMapper.updateById(dept);
         if (UserConstants.DEPT_NORMAL.equals(dept.getStatus()) && StringUtils.isNotEmpty(dept.getAncestors())
                 && !StringUtils.equals("0", dept.getAncestors())) {
             // 如果该部门是启用状态，则启用该部门的所有上级部门

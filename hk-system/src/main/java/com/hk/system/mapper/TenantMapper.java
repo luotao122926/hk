@@ -56,7 +56,7 @@ public interface TenantMapper extends BaseMapper<Tenant> {
     /**
      * 判断用户角色是否允许访问目标租户。
      *
-     * @param userId 用户标识
+     * @param userId   用户标识
      * @param tenantId 租户标识
      * @return 匹配关系数量
      */

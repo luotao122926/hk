@@ -8,10 +8,10 @@ import com.hk.common.core.text.Convert;
 import com.hk.common.core.utils.StringUtils;
 import com.hk.common.security.utils.SecurityUtils;
 import com.hk.system.api.domain.Role;
-import com.hk.system.domain.Menu;
-import com.hk.system.domain.dto.MenuDTO;
 import com.hk.system.convert.MenuConvert;
+import com.hk.system.domain.Menu;
 import com.hk.system.domain.SystemMenu;
+import com.hk.system.domain.dto.MenuDTO;
 import com.hk.system.domain.vo.MetaVO;
 import com.hk.system.domain.vo.RouteNode;
 import com.hk.system.domain.vo.RouterVO;
@@ -93,7 +93,7 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements IM
     /**
      * 根据用户和系统查询组合路由节点。
      *
-     * @param userId 用户标识
+     * @param userId   用户标识
      * @param systemId 系统标识
      * @return 路由节点列表
      */
@@ -134,7 +134,7 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements IM
     /**
      * 递归构建指定父节点下的前端路由。
      *
-     * @param routes 路由节点列表
+     * @param routes   路由节点列表
      * @param parentId 父节点标识
      * @return 前端路由列表
      */
@@ -231,7 +231,7 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements IM
      */
     @Override
     public Menu selectMenuById(Long menuId) {
-        return menuMapper.selectMenuById(menuId);
+        return menuMapper.selectById(menuId);
     }
 
     /**
@@ -266,7 +266,7 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements IM
     /**
      * 新增保存菜单信息
      *
-     * @param menu 菜单信息
+     * @param menu     菜单信息
      * @param createBy 创建者账号
      * @return 结果
      */
@@ -275,7 +275,7 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements IM
     public int insertMenu(MenuDTO menu, String createBy) {
         Menu entity = menuConvert.toEntity(menu);
         entity.setCreateBy(createBy);
-        int rows = menuMapper.insertMenu(entity);
+        int rows = menuMapper.insert(entity);
         menu.setMenuId(entity.getMenuId());
         saveMenuSystem(menu);
         return rows;
@@ -284,7 +284,7 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements IM
     /**
      * 修改保存菜单信息
      *
-     * @param menu 菜单信息
+     * @param menu     菜单信息
      * @param updateBy 更新者账号
      * @return 结果
      */
@@ -293,7 +293,7 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements IM
     public int updateMenu(MenuDTO menu, String updateBy) {
         Menu entity = menuConvert.toEntity(menu);
         entity.setUpdateBy(updateBy);
-        int rows = menuMapper.updateMenu(entity);
+        int rows = menuMapper.updateById(entity);
         saveMenuSystem(menu);
         return rows;
     }
@@ -301,7 +301,7 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements IM
     /**
      * 将指定菜单子树关联到目标系统，不新增菜单及其下级资源数据。
      *
-     * @param menuId 来源菜单标识
+     * @param menuId         来源菜单标识
      * @param sourceSystemId 来源系统标识
      * @param targetSystemId 目标系统标识
      */
@@ -311,7 +311,7 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements IM
         if (Objects.equals(sourceSystemId, targetSystemId)) {
             throw new ServiceException("来源系统和目标系统不能相同");
         }
-        if (systemMapper.selectSystemById(sourceSystemId) == null || systemMapper.selectSystemById(targetSystemId) == null) {
+        if (systemMapper.selectById(sourceSystemId) == null || systemMapper.selectById(targetSystemId) == null) {
             throw new ServiceException("来源系统或目标系统不存在");
         }
 
@@ -347,11 +347,11 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements IM
     /**
      * 按父子顺序收集菜单子树，避免异常循环关系导致重复复制。
      *
-     * @param menuId 当前菜单标识
-     * @param sourceMenuMap 来源菜单索引
+     * @param menuId           当前菜单标识
+     * @param sourceMenuMap    来源菜单索引
      * @param childrenByParent 子菜单索引
-     * @param visited 已访问菜单标识
-     * @param result 收集结果
+     * @param visited          已访问菜单标识
+     * @param result           收集结果
      */
     private void collectMenuSubtree(Long menuId, Map<Long, Menu> sourceMenuMap,
                                     Map<Long, List<Menu>> childrenByParent, Set<Long> visited, List<Menu> result) {
@@ -409,7 +409,7 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements IM
      */
     @Override
     public int deleteMenuById(Long menuId) {
-        return menuMapper.deleteMenuById(menuId);
+        return menuMapper.deleteById(menuId);
     }
 
     /**

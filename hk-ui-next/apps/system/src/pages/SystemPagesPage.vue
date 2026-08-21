@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import {computed, onMounted, reactive} from 'vue'
+import {onMounted, reactive} from 'vue'
 import {AppShell} from '@hk/ui/shell'
 import {showNotice} from '@hk/core'
 import {getService, runtimeEnv} from '@hk/config/runtime'
@@ -13,6 +13,7 @@ import {useSystemPages} from '../composables/useSystemPages'
 
 const service = getService('system')
 const state = reactive(useSystemPages())
+
 async function search() {
   state.query.pageNum = 1
   await state.fetchPages()
@@ -32,7 +33,7 @@ async function remove(id: string | number, name: string) {
   }
 }
 
-async function copy(payload: {targetSystemId: string | number; targetMenuId: string | number}) {
+async function copy(payload: { targetSystemId: string | number; targetMenuId: string | number }) {
   try {
     await state.submitCopy(payload)
   } catch (error) {
@@ -53,7 +54,8 @@ onMounted(async () => {
       <section class="hk-panel">
         <SystemDynamicQueryBar :loading="state.loading" :query="state.query" @reset="reset" @search="search">
           <template #actions>
-            <button class="catalog-btn catalog-btn--create" data-button-name="新增" @click="state.openCreateForm">新增</button>
+            <button class="catalog-btn catalog-btn--create" data-button-name="新增" @click="state.openCreateForm">新增
+            </button>
           </template>
         </SystemDynamicQueryBar>
       </section>
@@ -73,9 +75,9 @@ onMounted(async () => {
             <tr>
               <th>页面名称</th>
               <th>页面编号</th>
-              <th>系统编号</th>
-              <th>菜单编号</th>
-              <th>父页面</th>
+              <th data-column-code="systemId">系统编号</th>
+              <th data-column-code="menuId">菜单编号</th>
+              <th data-column-code="parentId">父页面</th>
               <th>路由地址</th>
               <th>组件路径</th>
               <th>路由参数</th>
@@ -86,7 +88,7 @@ onMounted(async () => {
               <th>图标</th>
               <th>排序</th>
               <th>状态</th>
-              <SystemAuditTableColumns mode="header" />
+              <SystemAuditTableColumns mode="header"/>
               <th class="system-table-operation-column">操作</th>
             </tr>
             </thead>
@@ -104,19 +106,25 @@ onMounted(async () => {
               <td>{{ String(row.isFrame) === '0' ? '是' : '否' }}</td>
               <td>{{ String(row.isCache) === '0' ? '是' : '否' }}</td>
               <td>{{ row.visible === '0' ? '显示' : '隐藏' }}</td>
-              <td><SystemIcon :value="row.icon || 'page'" /></td>
+              <td>
+                <SystemIcon :value="row.icon || 'page'"/>
+              </td>
               <td>{{ row.orderNum ?? 0 }}</td>
               <td>
                 <span :class="row.status === '0' ? 'is-active' : 'is-inactive'" class="catalog-status">
                   {{ row.status === '0' ? '启用' : '停用' }}
                 </span>
               </td>
-              <SystemAuditTableColumns :row="row" mode="cells" />
+              <SystemAuditTableColumns :row="row" mode="cells"/>
               <td>
                 <div class="catalog-row-actions">
                   <button class="catalog-link" data-button-name="复制" @click="state.openCopyForm(row)">复制</button>
-                  <button class="catalog-link" data-button-name="编辑" @click="state.openEditForm(row.pageId || '')">编辑</button>
-                  <button class="catalog-link catalog-link--danger" data-button-name="删除" @click="remove(row.pageId || '', row.pageName)">删除</button>
+                  <button class="catalog-link" data-button-name="编辑" @click="state.openEditForm(row.pageId || '')">
+                    编辑
+                  </button>
+                  <button class="catalog-link catalog-link--danger" data-button-name="删除"
+                          @click="remove(row.pageId || '', row.pageName)">删除
+                  </button>
                 </div>
               </td>
             </tr>
@@ -130,15 +138,15 @@ onMounted(async () => {
     </div>
     <SystemPageFormDialog
         :loading="state.saving"
-        :model-value="state.formModel"
         :menus="state.menuOptions"
+        :model-value="state.formModel"
         :open="state.formOpen"
         :pages="state.pageOptions"
         :systems="state.systems"
         :title="state.formTitle"
         @close="state.closeForm"
-        @menu-change="state.changeFormMenu"
         @submit="state.submitForm"
+        @menu-change="state.changeFormMenu"
     />
     <SystemPageCopyDialog
         :error-message="state.copyErrorMessage"

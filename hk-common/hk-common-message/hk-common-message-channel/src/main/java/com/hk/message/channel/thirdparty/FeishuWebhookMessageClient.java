@@ -14,10 +14,7 @@ import java.util.Base64;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-import static com.hk.message.channel.constant.MessageChannelConstants.FEISHU_PROPERTY_PREFIX;
-import static com.hk.message.channel.constant.MessageChannelConstants.FEISHU_SEND_TYPE;
-import static com.hk.message.channel.constant.MessageChannelConstants.PROPERTY_ENABLED;
-import static com.hk.message.channel.constant.MessageChannelConstants.PROPERTY_TRUE;
+import static com.hk.message.channel.constant.MessageChannelConstants.*;
 
 /**
  * 飞书自定义机器人消息客户端。
@@ -112,7 +109,7 @@ public class FeishuWebhookMessageClient implements ThirdPartyMessageClient {
      * 生成飞书机器人签名。
      *
      * @param timestamp 秒级时间戳
-     * @param secret 签名密钥
+     * @param secret    签名密钥
      * @return Base64 签名
      */
     private String createSign(long timestamp, String secret) {
@@ -158,8 +155,8 @@ public class FeishuWebhookMessageClient implements ThirdPartyMessageClient {
     /**
      * 按消息主题选择配置值。
      *
-     * @param values 主题配置映射
-     * @param topic 消息主题
+     * @param values       主题配置映射
+     * @param topic        消息主题
      * @param defaultValue 默认值
      * @return 选中的配置值
      */

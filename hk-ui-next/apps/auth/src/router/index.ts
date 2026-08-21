@@ -1,10 +1,5 @@
 import {createRouter, createWebHistory} from 'vue-router'
-import {
-    getUnlockRedirectPath,
-    hasAccessToken,
-    isLocked,
-    setLockRedirectPath
-} from '@hk/core'
+import {getUnlockRedirectPath, hasAccessToken, isLocked, setLockRedirectPath} from '@hk/core'
 
 const router = createRouter({
     history: createWebHistory(import.meta.env.BASE_URL),

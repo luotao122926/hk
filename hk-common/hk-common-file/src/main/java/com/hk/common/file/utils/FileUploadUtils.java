@@ -5,11 +5,7 @@ import com.hk.common.core.utils.file.FileUtils;
 import com.hk.common.file.client.FileStorageClient;
 import com.hk.common.file.config.FileProperties;
 import com.hk.common.file.context.FileStorageContext;
-import com.hk.common.file.domain.FileDownloadRequest;
-import com.hk.common.file.domain.FileDownloadResult;
-import com.hk.common.file.domain.FileInfo;
-import com.hk.common.file.domain.FileOperationContext;
-import com.hk.common.file.domain.FileUploadRequest;
+import com.hk.common.file.domain.*;
 import com.hk.common.file.enums.FileOperationStatus;
 import com.hk.common.file.enums.FileOperationType;
 import com.hk.common.file.enums.FileStorageEnum;
@@ -52,8 +48,8 @@ public final class FileUploadUtils {
     /**
      * 初始化文件操作统一门面。
      *
-     * @param fileStorageContext 文件存储上下文缓存
-     * @param fileProperties 公共文件组件配置属性
+     * @param fileStorageContext  文件存储上下文缓存
+     * @param fileProperties      公共文件组件配置属性
      * @param operationLogService 文件操作日志服务
      */
     public static void initialize(FileStorageContext fileStorageContext,
@@ -77,7 +73,7 @@ public final class FileUploadUtils {
     /**
      * 上传表单文件到默认业务目录和指定文件服务器。
      *
-     * @param file 表单上传文件对象
+     * @param file        表单上传文件对象
      * @param storageType 文件服务器存储方式
      * @return 文件存储结果信息
      */
@@ -88,7 +84,7 @@ public final class FileUploadUtils {
     /**
      * 上传表单文件到指定业务目录和默认文件服务器。
      *
-     * @param file 表单上传文件对象
+     * @param file        表单上传文件对象
      * @param fileStorage 文件业务存储目录
      * @return 文件存储结果信息
      */
@@ -99,7 +95,7 @@ public final class FileUploadUtils {
     /**
      * 上传表单文件到指定业务目录和指定文件服务器。
      *
-     * @param file 表单上传文件对象
+     * @param file        表单上传文件对象
      * @param fileStorage 文件业务存储目录
      * @param storageType 文件服务器存储方式
      * @return 文件存储结果信息
@@ -148,7 +144,7 @@ public final class FileUploadUtils {
     /**
      * 从默认业务目录和指定文件服务器下载文件。
      *
-     * @param fileKey 文件存储唯一标识
+     * @param fileKey     文件存储唯一标识
      * @param storageType 文件服务器存储方式
      * @return 文件下载结果
      */
@@ -159,7 +155,7 @@ public final class FileUploadUtils {
     /**
      * 从指定业务目录和默认文件服务器下载文件。
      *
-     * @param fileKey 文件存储唯一标识
+     * @param fileKey     文件存储唯一标识
      * @param fileStorage 文件业务存储目录
      * @return 文件下载结果
      */
@@ -170,7 +166,7 @@ public final class FileUploadUtils {
     /**
      * 从指定业务目录和指定文件服务器下载文件。
      *
-     * @param fileKey 文件存储唯一标识
+     * @param fileKey     文件存储唯一标识
      * @param fileStorage 文件业务存储目录
      * @param storageType 文件服务器存储方式
      * @return 文件下载结果
@@ -215,7 +211,7 @@ public final class FileUploadUtils {
     /**
      * 从指定文件服务器删除文件并记录操作日志。
      *
-     * @param fileKey 文件存储唯一标识或文件访问地址
+     * @param fileKey     文件存储唯一标识或文件访问地址
      * @param storageType 文件服务器存储方式
      */
     public static void delete(String fileKey, FileStorageType storageType) {
@@ -237,9 +233,9 @@ public final class FileUploadUtils {
     /**
      * 执行导入操作并记录文件过程日志。
      *
-     * @param context 文件执行上下文
+     * @param context  文件执行上下文
      * @param supplier 导入业务逻辑
-     * @param <T> 导入返回结果类型
+     * @param <T>      导入返回结果类型
      * @return 导入返回结果
      */
     public static <T> T executeImport(FileOperationContext context, Supplier<T> supplier) {
@@ -250,7 +246,7 @@ public final class FileUploadUtils {
     /**
      * 执行导出操作并记录文件过程日志。
      *
-     * @param context 文件执行上下文
+     * @param context  文件执行上下文
      * @param runnable 导出业务逻辑
      */
     public static void executeExport(FileOperationContext context, Runnable runnable) {
@@ -271,7 +267,7 @@ public final class FileUploadUtils {
     /**
      * 构建指定文件服务器的文件上传请求。
      *
-     * @param file 表单上传文件对象
+     * @param file        表单上传文件对象
      * @param storageType 文件服务器存储方式
      * @return 文件上传请求
      */
@@ -282,7 +278,7 @@ public final class FileUploadUtils {
     /**
      * 构建指定业务目录和文件服务器的文件上传请求。
      *
-     * @param file 表单上传文件对象
+     * @param file        表单上传文件对象
      * @param fileStorage 文件业务存储目录
      * @param storageType 文件服务器存储方式
      * @return 文件上传请求
@@ -303,7 +299,7 @@ public final class FileUploadUtils {
     /**
      * 构建指定文件服务器的文件下载请求。
      *
-     * @param fileKey 文件存储唯一标识
+     * @param fileKey     文件存储唯一标识
      * @param storageType 文件服务器存储方式
      * @return 文件下载请求
      */
@@ -314,7 +310,7 @@ public final class FileUploadUtils {
     /**
      * 构建指定业务目录和文件服务器的文件下载请求。
      *
-     * @param fileKey 文件存储唯一标识
+     * @param fileKey     文件存储唯一标识
      * @param fileStorage 文件业务存储目录
      * @param storageType 文件服务器存储方式
      * @return 文件下载请求
@@ -332,9 +328,9 @@ public final class FileUploadUtils {
     /**
      * 执行有返回值的文件操作并统一记录执行结果。
      *
-     * @param context 文件执行上下文
+     * @param context  文件执行上下文
      * @param supplier 文件操作逻辑
-     * @param <T> 返回结果类型
+     * @param <T>      返回结果类型
      * @return 文件操作返回结果
      */
     private static <T> T execute(FileOperationContext context, Supplier<T> supplier) {
@@ -353,7 +349,7 @@ public final class FileUploadUtils {
     /**
      * 执行无返回值的文件操作并统一记录执行结果。
      *
-     * @param context 文件执行上下文
+     * @param context  文件执行上下文
      * @param runnable 文件操作逻辑
      */
     private static void executeVoid(FileOperationContext context, Runnable runnable) {
@@ -366,9 +362,9 @@ public final class FileUploadUtils {
     /**
      * 保存文件操作日志。
      *
-     * @param context 文件执行上下文
-     * @param status 文件操作状态
-     * @param costTime 执行耗时毫秒数
+     * @param context      文件执行上下文
+     * @param status       文件操作状态
+     * @param costTime     执行耗时毫秒数
      * @param errorMessage 错误消息
      */
     private static void saveLog(FileOperationContext context,

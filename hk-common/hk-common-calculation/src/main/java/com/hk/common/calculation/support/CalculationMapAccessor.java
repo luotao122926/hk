@@ -29,8 +29,8 @@ public class CalculationMapAccessor implements PropertyAccessor {
      * 判断目标 Map 是否包含指定变量。
      *
      * @param context 表达式计算上下文
-     * @param target 目标对象
-     * @param name 变量名称
+     * @param target  目标对象
+     * @param name    变量名称
      * @return 包含变量时返回 true
      */
     @Override
@@ -42,8 +42,8 @@ public class CalculationMapAccessor implements PropertyAccessor {
      * 从目标 Map 中读取变量值。
      *
      * @param context 表达式计算上下文
-     * @param target 目标对象
-     * @param name 变量名称
+     * @param target  目标对象
+     * @param name    变量名称
      * @return 变量包装值
      * @throws AccessException 目标对象不是 Map 时抛出
      */
@@ -59,8 +59,8 @@ public class CalculationMapAccessor implements PropertyAccessor {
      * 禁止表达式写入输入变量。
      *
      * @param context 表达式计算上下文
-     * @param target 目标对象
-     * @param name 变量名称
+     * @param target  目标对象
+     * @param name    变量名称
      * @return 固定返回 false
      */
     @Override
@@ -71,9 +71,9 @@ public class CalculationMapAccessor implements PropertyAccessor {
     /**
      * 拒绝表达式修改输入变量。
      *
-     * @param context 表达式计算上下文
-     * @param target 目标对象
-     * @param name 变量名称
+     * @param context  表达式计算上下文
+     * @param target   目标对象
+     * @param name     变量名称
      * @param newValue 新值
      * @throws AccessException 始终抛出以阻止写入
      */

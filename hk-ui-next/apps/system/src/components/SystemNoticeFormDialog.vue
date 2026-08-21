@@ -65,12 +65,14 @@ function handleSubmit() {
 
         <label class="dialog-field">
           <span>公告类型</span>
-          <SystemSelectField v-model="localModel.noticeType" :options="[{value:'1',label:'通知'},{value:'2',label:'公告'}]" placeholder="请选择" />
+          <SystemSelectField v-model="localModel.noticeType"
+                             :options="[{value:'1',label:'通知'},{value:'2',label:'公告'}]" placeholder="请选择"/>
         </label>
 
         <label class="dialog-field">
           <span>状态</span>
-          <SystemSelectField v-model="localModel.status" :options="[{value:'0',label:'正常'},{value:'1',label:'关闭'}]" placeholder="请选择" />
+          <SystemSelectField v-model="localModel.status" :options="[{value:'0',label:'正常'},{value:'1',label:'关闭'}]"
+                             placeholder="请选择"/>
         </label>
 
         <label class="dialog-field dialog-field--full">

@@ -58,7 +58,7 @@ public interface RoleMenuMapper extends BaseMapper<RoleMenu> {
      * 删除指定系统中已解绑菜单的角色权限。
      *
      * @param systemId 系统标识
-     * @param menuIds 菜单标识集合
+     * @param menuIds  菜单标识集合
      * @return 删除数量
      */
     int deleteBySystemAndMenuIds(@Param("systemId") Long systemId,

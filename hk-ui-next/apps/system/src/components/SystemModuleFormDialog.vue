@@ -13,6 +13,7 @@ const props = defineProps<{
   menuOptions: TreeNode[]
   checkedKeys: Array<string | number>
   readonlyTree?: boolean
+  errorMessage?: string
 }>()
 
 const emit = defineEmits<{
@@ -115,6 +116,8 @@ function handleSubmit() {
         <button class="module-dialog-close" type="button" @click="emit('close')">关闭</button>
       </header>
 
+      <p v-if="errorMessage" class="module-dialog-error">{{ errorMessage }}</p>
+
       <div class="module-dialog-grid">
         <label class="module-dialog-field">
           <span>系统编码</span>
@@ -126,7 +129,9 @@ function handleSubmit() {
         </label>
         <label class="module-dialog-field">
           <span>系统类型</span>
-          <SystemSelectField v-model="form.systemType" :options="[{value:'0',label:'系统管理'},{value:'1',label:'业务平台'}]" placeholder="请选择" />
+          <SystemSelectField v-model="form.systemType"
+                             :options="[{value:'0',label:'系统管理'},{value:'1',label:'业务平台'}]"
+                             placeholder="请选择"/>
         </label>
         <label class="module-dialog-field">
           <span>系统图标</span>
@@ -142,7 +147,8 @@ function handleSubmit() {
         </label>
         <label class="module-dialog-field">
           <span>状态</span>
-          <SystemSelectField v-model="form.status" :options="[{value:'0',label:'正常'},{value:'1',label:'停用'}]" placeholder="请选择" />
+          <SystemSelectField v-model="form.status" :options="[{value:'0',label:'正常'},{value:'1',label:'停用'}]"
+                             placeholder="请选择"/>
         </label>
 
         <fieldset class="module-menu-field">
@@ -199,6 +205,18 @@ function handleSubmit() {
   border-radius: 8px;
   background: #fff;
   box-shadow: 0 30px 80px rgba(15, 23, 42, 0.18);
+}
+
+.module-dialog-error {
+  margin: 14px 24px 0;
+  padding: 10px 12px;
+  border: 1px solid #ffd4db;
+  border-radius: 9px;
+  background: #fff6f7;
+  color: #c0364e;
+  font-size: 13px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
 }
 
 .module-dialog-header, .module-dialog-actions {

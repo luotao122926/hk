@@ -1,10 +1,10 @@
 package com.hk.basicdata.convert;
 
-import com.hk.common.core.mapstruct.BaseConvert;
-import com.hk.common.core.mapstruct.BaseMapperStruct;
 import com.hk.basicdata.domain.ProductGroup;
 import com.hk.basicdata.domain.dto.ProductGroupDTO;
 import com.hk.basicdata.domain.vo.ProductGroupVO;
+import com.hk.common.core.mapstruct.BaseConvert;
+import com.hk.common.core.mapstruct.BaseMapperStruct;
 import org.mapstruct.Mapper;
 
 /**

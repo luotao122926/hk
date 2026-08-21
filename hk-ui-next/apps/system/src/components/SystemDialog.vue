@@ -27,25 +27,28 @@ function submit() {
 <template>
   <Teleport to="body">
     <div v-if="open" class="system-dialog-mask">
-      <section class="system-dialog-panel" :style="{width: width || 'min(720px, 100%)'}">
+      <section :style="{width: width || 'min(720px, 100%)'}" class="system-dialog-panel">
         <header class="system-dialog-header">
           <div>
             <p v-if="eyebrow" class="system-dialog-eyebrow">{{ eyebrow }}</p>
             <h2 class="system-dialog-title">{{ title }}</h2>
           </div>
-          <button class="system-dialog-close" type="button" aria-label="关闭" @click="close">×</button>
+          <button aria-label="关闭" class="system-dialog-close" type="button" @click="close">×</button>
         </header>
 
         <div class="system-dialog-body">
-          <slot />
+          <slot/>
         </div>
 
         <footer class="system-dialog-footer">
           <span v-if="statusText" class="system-dialog-status">{{ statusText }}</span>
           <div class="system-dialog-actions">
-            <slot name="footer" :close="close" :submit="submit">
-              <button class="system-btn system-btn--ghost" type="button" @click="close">{{ cancelText || '取消' }}</button>
-              <button class="system-btn system-btn--primary" type="button" :disabled="loading" @click="submit">
+            <slot :close="close" :submit="submit" name="footer">
+              <button class="system-btn system-btn--ghost" type="button" @click="close">{{
+                  cancelText || '取消'
+                }}
+              </button>
+              <button :disabled="loading" class="system-btn system-btn--primary" type="button" @click="submit">
                 {{ loading ? '保存中...' : confirmText || '保存' }}
               </button>
             </slot>

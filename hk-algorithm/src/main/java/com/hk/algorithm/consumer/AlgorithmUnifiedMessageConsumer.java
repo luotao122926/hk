@@ -10,11 +10,7 @@ import com.hk.algorithm.domain.enums.AlgorithmExecutionStatus;
 import com.hk.algorithm.domain.enums.AlgorithmFileScene;
 import com.hk.algorithm.domain.enums.AlgorithmMessageScene;
 import com.hk.algorithm.domain.enums.AlgorithmResultCode;
-import com.hk.algorithm.domain.model.AlgorithmAssemblyContext;
-import com.hk.algorithm.domain.model.AlgorithmFileContext;
-import com.hk.algorithm.domain.model.AlgorithmMessage;
-import com.hk.algorithm.domain.model.AlgorithmMessageContext;
-import com.hk.algorithm.domain.model.AlgorithmParseResult;
+import com.hk.algorithm.domain.model.*;
 import com.hk.algorithm.service.AlgorithmExecutionCoordinator;
 import com.hk.algorithm.service.IAlgorithmExecutionService;
 import com.hk.message.core.annotation.MessageListener;
@@ -72,10 +68,10 @@ public class AlgorithmUnifiedMessageConsumer implements MessageConsumer {
     /**
      * 创建算法生命周期统一消息消费者。
      *
-     * @param objectMapper JSON反序列化器
-     * @param validator 业务请求参数校验器
-     * @param executionService 算法执行标准服务
-     * @param componentRegistry 算法业务组件注册中心
+     * @param objectMapper         JSON反序列化器
+     * @param validator            业务请求参数校验器
+     * @param executionService     算法执行标准服务
+     * @param componentRegistry    算法业务组件注册中心
      * @param executionCoordinator 算法执行统一协调器
      */
     public AlgorithmUnifiedMessageConsumer(ObjectMapper objectMapper,
@@ -132,8 +128,8 @@ public class AlgorithmUnifiedMessageConsumer implements MessageConsumer {
     /**
      * 消费提交消息并在输入归档上传后进入等待执行状态。
      *
-     * @param execution 算法执行日志
-     * @param message 算法提交消息
+     * @param execution  算法执行日志
+     * @param message    算法提交消息
      * @param components 当前业务类型的完整能力集合
      * @throws Exception 数据组装、文件上传或状态迁移失败时抛出
      */
@@ -159,9 +155,9 @@ public class AlgorithmUnifiedMessageConsumer implements MessageConsumer {
      * 按业务数据类型重新绑定提交消息并生成本地输入文件。
      *
      * @param dataHandler 当前业务数据处理器
-     * @param execution 算法执行日志
-     * @param message 算法提交消息
-     * @param <P> 业务请求数据类型
+     * @param execution   算法执行日志
+     * @param message     算法提交消息
+     * @param <P>         业务请求数据类型
      * @throws Exception 请求数据校验或输入文件生成失败时抛出
      */
     private <P> void prepareInput(AlgorithmDataHandler<P> dataHandler,
@@ -182,8 +178,8 @@ public class AlgorithmUnifiedMessageConsumer implements MessageConsumer {
     /**
      * 消费算法完成消息并统一完成输出下载、业务处理、归档和提示。
      *
-     * @param execution 算法执行日志
-     * @param message 算法完成消息
+     * @param execution  算法执行日志
+     * @param message    算法完成消息
      * @param components 当前业务类型的完整能力集合
      */
     private void consumeCompleted(AlgorithmExecutionLog execution,
@@ -231,7 +227,7 @@ public class AlgorithmUnifiedMessageConsumer implements MessageConsumer {
      * 清理完成业务处理的算法临时文件。
      *
      * @param components 当前业务类型的完整能力集合
-     * @param context 算法交接文件上下文
+     * @param context    算法交接文件上下文
      */
     private void cleanup(AlgorithmBusinessComponents components,
                          AlgorithmFileContext context) {
@@ -284,7 +280,7 @@ public class AlgorithmUnifiedMessageConsumer implements MessageConsumer {
     /**
      * 将消息消费异常直接记录到执行日志，不触发算法重试。
      *
-     * @param message 算法生命周期消息
+     * @param message   算法生命周期消息
      * @param exception 消费异常
      */
     private void recordFailure(AlgorithmMessage message, Exception exception) {

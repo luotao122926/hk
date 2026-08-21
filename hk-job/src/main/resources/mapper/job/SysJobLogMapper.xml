@@ -33,6 +33,7 @@
     <select id="selectJobLogList" parameterType="com.hk.job.domain.SysJobLog" resultMap="SysJobLogResult">
         <include refid="selectJobLogVo"/>
         <where>
+            <if test="jobLogId != null">and job_log_id = #{jobLogId}</if>
             <if test="jobName != null and jobName != ''">
                 and job_name like concat('%', #{jobName}, '%')
             </if>
@@ -45,6 +46,11 @@
             <if test="invokeTarget != null and invokeTarget != ''">
                 and invoke_target like concat('%', #{invokeTarget}, '%')
             </if>
+            <if test="jobMessage != null and jobMessage != ''">and job_message like concat('%', #{jobMessage}, '%')</if>
+            <if test="exceptionInfo != null and exceptionInfo != ''">and exception_info like concat('%', #{exceptionInfo}, '%')</if>
+            <if test="startTime != null">and start_time = #{startTime}</if>
+            <if test="endTime != null">and end_time = #{endTime}</if>
+            <if test="createTime != null">and create_time = #{createTime}</if>
             <if test="params.beginTime != null and params.beginTime != ''">
                 and date_format(create_time, '%Y%m%d') &gt;= date_format(#{params.beginTime}, '%Y%m%d')
             </if>
@@ -52,7 +58,6 @@
                 and date_format(create_time, '%Y%m%d') &lt;= date_format(#{params.endTime}, '%Y%m%d')
             </if>
         </where>
-        order by create_time desc
     </select>
 
     <select id="selectJobLogAll" resultMap="SysJobLogResult">

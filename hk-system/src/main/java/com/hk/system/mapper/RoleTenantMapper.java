@@ -1,6 +1,6 @@
 package com.hk.system.mapper;
 
-import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.hk.common.core.mybatis.mapper.BatchMapper;
 import com.hk.system.domain.RoleTenant;
 
 import java.util.List;
@@ -11,7 +11,7 @@ import java.util.List;
  * @author hk
  * @date 2026-08-12 00:00:00
  */
-public interface RoleTenantMapper extends BaseMapper<RoleTenant> {
+public interface RoleTenantMapper extends BatchMapper<RoleTenant> {
 
     /**
      * 查询角色已授权租户标识。
@@ -37,11 +37,4 @@ public interface RoleTenantMapper extends BaseMapper<RoleTenant> {
      */
     int deleteByRoleIds(Long[] roleIds);
 
-    /**
-     * 批量新增角色租户授权。
-     *
-     * @param relations 角色租户关系
-     * @return 新增行数
-     */
-    int batchInsert(List<RoleTenant> relations);
 }

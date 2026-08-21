@@ -1,5 +1,5 @@
 import {computed, reactive, ref} from 'vue'
-import {listMessageOutboxes, resendMessageOutbox, type MessageOutboxRow} from '@hk/core'
+import {listMessageOutboxes, type MessageOutboxRow, resendMessageOutbox} from '@hk/core'
 
 export function useSystemMessages() {
     const loading = ref(false)

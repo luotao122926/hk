@@ -184,7 +184,7 @@ public class DataSourceConfigServiceImpl
     /**
      * 校验必填连接配置。
      *
-     * @param config 数据源配置
+     * @param config          数据源配置
      * @param requirePassword 是否要求密码
      */
     private void validateRequired(DataSourceConfig config, boolean requirePassword) {
@@ -208,7 +208,7 @@ public class DataSourceConfigServiceImpl
     /**
      * 根据当前配置增量更新单个运行时业务数据源。
      *
-     * @param config 当前数据源配置
+     * @param config                当前数据源配置
      * @param previousDataSourceKey 修改前的数据源键，新增时为空
      */
     private void synchronizeRuntimeDataSource(DataSourceConfig config, String previousDataSourceKey) {
@@ -280,7 +280,7 @@ public class DataSourceConfigServiceImpl
      * 判断修改内容是否影响数据库连接，或是否需要在启用前验证连接。
      *
      * @param existing 修改前的数据源配置
-     * @param current 修改后的数据源配置
+     * @param current  修改后的数据源配置
      * @return 需要实时连接校验时返回 true
      */
     private boolean requiresConnectionValidation(DataSourceConfig existing, DataSourceConfig current) {

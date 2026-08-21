@@ -33,7 +33,7 @@ public class MessageRemoteAutoConfiguration {
      * 创建远程发件箱网关。
      *
      * @param remoteMessageService 消息远程服务
-     * @param objectMapper JSON 序列化器
+     * @param objectMapper         JSON 序列化器
      * @return 发件箱网关
      */
     @Bean

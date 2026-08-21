@@ -10,10 +10,7 @@ import org.springframework.web.client.RestClient;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-import static com.hk.message.channel.constant.MessageChannelConstants.PROPERTY_ENABLED;
-import static com.hk.message.channel.constant.MessageChannelConstants.PROPERTY_TRUE;
-import static com.hk.message.channel.constant.MessageChannelConstants.WECHAT_WORK_PROPERTY_PREFIX;
-import static com.hk.message.channel.constant.MessageChannelConstants.WECHAT_WORK_SEND_TYPE;
+import static com.hk.message.channel.constant.MessageChannelConstants.*;
 
 /**
  * 企业微信自定义机器人消息客户端。

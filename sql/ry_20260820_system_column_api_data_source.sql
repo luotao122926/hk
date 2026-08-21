@@ -6,23 +6,23 @@ set names utf8mb4;
 start transaction;
 
 update sys_column column_info
-    join sys_page page_info on page_info.page_id = column_info.page_id
-set column_info.data_type = 'API',
-    column_info.data_source = case
+    join sys_page page_info
+on page_info.page_id = column_info.page_id
+    set column_info.data_type = 'API', column_info.data_source = case
         when (page_info.route_name = 'menus' or page_info.page_name = '菜单管理')
-            and column_info.column_code = 'parentId' then '/system/menu/options'
+        and column_info.column_code = 'parentId' then '/system/menu/options'
         when (page_info.route_name = 'pages' or page_info.page_name = '页面管理')
-            and column_info.column_code = 'systemId' then '/system/system/options'
+        and column_info.column_code = 'systemId' then '/system/system/options'
         when (page_info.route_name = 'pages' or page_info.page_name = '页面管理')
-            and column_info.column_code = 'menuId' then '/system/menu/options'
+        and column_info.column_code = 'menuId' then '/system/menu/options'
         when (page_info.route_name = 'pages' or page_info.page_name = '页面管理')
-            and column_info.column_code = 'parentId' then '/system/page/options'
+        and column_info.column_code = 'parentId' then '/system/page/options'
         when (page_info.route_name = 'buttons' or page_info.page_name = '按钮管理')
-            and column_info.column_code = 'pageId' then '/system/page/options'
+        and column_info.column_code = 'pageId' then '/system/page/options'
         when (page_info.route_name = 'columns' or page_info.page_name = '列管理')
-            and column_info.column_code = 'pageId' then '/system/page/options'
+        and column_info.column_code = 'pageId' then '/system/page/options'
         when (page_info.route_name = 'columns' or page_info.page_name = '列管理')
-            and column_info.column_code = 'parentId' then '/system/column/options'
+        and column_info.column_code = 'parentId' then '/system/column/options'
         when column_info.column_code = 'deptId' then '/system/dept/options'
         when column_info.column_code = 'postId' then '/system/post/options'
         when column_info.column_code = 'roleId' then '/system/role/options'
@@ -33,7 +33,8 @@ set column_info.data_type = 'API',
         when column_info.column_code = 'btnId' then '/system/btn/options'
         when column_info.column_code = 'columnId' then '/system/column/options'
         else column_info.data_source
-    end,
+end
+,
     column_info.update_by = 'system',
     column_info.update_time = sysdate()
 where ((page_info.route_name = 'menus' or page_info.page_name = '菜单管理')

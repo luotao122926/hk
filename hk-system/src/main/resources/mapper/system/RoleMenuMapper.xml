@@ -44,7 +44,7 @@
     <delete id="deleteBySystemAndMenuIds">
         delete from sys_role_menu
         where system_id = #{systemId}
-          and menu_id in
+        and menu_id in
         <foreach collection="menuIds" item="menuId" open="(" separator="," close=")">
             #{menuId}
         </foreach>

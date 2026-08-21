@@ -1,9 +1,5 @@
 import {computed, readonly, ref, shallowRef} from 'vue'
-import {
-    clearCurrentTenantId,
-    getCurrentTenantId,
-    setCurrentTenantId
-} from './storage'
+import {clearCurrentTenantId, getCurrentTenantId, setCurrentTenantId} from './storage'
 import {listAccessibleTenants} from './system-tenant-api'
 import type {TenantOption} from './system-role-api'
 

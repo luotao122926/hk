@@ -5,7 +5,6 @@ import com.hk.common.core.common.service.CommonService;
 import com.hk.common.core.context.SecurityContextHolder;
 import com.hk.common.core.domain.R;
 import com.hk.common.core.enums.BaseCodeEnum;
-import com.hk.common.core.excel.strategy.ExcelStrategy;
 import com.hk.common.core.excel.strategy.ExcelStrategyRegistry;
 import com.hk.common.core.exporter.strategy.ExportStrategy;
 import com.hk.common.core.importer.model.ImportResult;
@@ -126,7 +125,7 @@ public class CommonController {
      * 根据 DTO 查询对象集合。
      *
      * @param objectClass DTO 类型
-     * @param query DTO 查询参数
+     * @param query       DTO 查询参数
      * @return VO 集合
      */
     @PostMapping("/internal/common/query/dto")
@@ -139,7 +138,7 @@ public class CommonController {
      * 根据 Map 查询对象集合。
      *
      * @param objectClass DTO 或实体类型
-     * @param query Map 查询参数
+     * @param query       Map 查询参数
      * @return VO 集合
      */
     @PostMapping("/internal/common/query/map")
@@ -152,7 +151,7 @@ public class CommonController {
      * 根据 Map 查询原始对象集合。
      *
      * @param objectClass DTO 或实体类型
-     * @param query Map 查询参数
+     * @param query       Map 查询参数
      * @return 原始对象 Map 集合
      */
     @PostMapping("/internal/common/query/map/raw")
@@ -166,7 +165,7 @@ public class CommonController {
      * 根据主键查询对象详情。
      *
      * @param objectClass DTO 或实体类型
-     * @param id 主键
+     * @param id          主键
      * @return VO 对象
      */
     @PostMapping("/internal/common/detail")
@@ -179,7 +178,7 @@ public class CommonController {
      * 根据 DTO 新增业务对象。
      *
      * @param objectClass DTO 类型
-     * @param object 新增 DTO
+     * @param object      新增 DTO
      * @return 是否新增成功
      */
     @PostMapping("/internal/common/add")
@@ -192,7 +191,7 @@ public class CommonController {
      * 根据 DTO 修改业务对象。
      *
      * @param objectClass DTO 类型
-     * @param object 修改 DTO
+     * @param object      修改 DTO
      * @return 是否修改成功
      */
     @PostMapping("/internal/common/edit")
@@ -205,7 +204,7 @@ public class CommonController {
      * 根据主键数组批量删除业务对象。
      *
      * @param objectClass DTO 或实体类型
-     * @param ids 主键数组
+     * @param ids         主键数组
      * @return 是否删除成功
      */
     @PostMapping("/internal/common/remove")

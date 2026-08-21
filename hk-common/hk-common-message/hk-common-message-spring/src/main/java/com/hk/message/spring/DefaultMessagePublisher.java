@@ -6,21 +6,11 @@ import com.hk.message.core.enums.MessageChannelType;
 import com.hk.message.core.gateway.MessageOutboxGateway;
 import com.hk.message.core.gateway.MessagePublisher;
 import com.hk.message.core.gateway.MessageTemplateGateway;
-import com.hk.message.core.model.MessageCommand;
-import com.hk.message.core.model.MessageContext;
-import com.hk.message.core.model.MessageEnvelope;
-import com.hk.message.core.model.MessageTemplate;
-import com.hk.message.core.model.MessageTarget;
+import com.hk.message.core.model.*;
 import com.hk.message.core.template.MessageTemplateRenderer;
 import org.springframework.beans.factory.ObjectProvider;
 
-import java.util.EnumMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
 
 import static com.hk.message.core.constant.MessageCoreConstants.DEFAULT_MQ_GROUP;
 
@@ -59,10 +49,10 @@ public class DefaultMessagePublisher implements MessagePublisher {
     /**
      * 创建默认消息发布器。
      *
-     * @param objectMapper JSON 序列化器
-     * @param channelProvider 消息通道提供器
-     * @param templateGateway 模板网关
-     * @param outboxGateway 发件箱网关
+     * @param objectMapper     JSON 序列化器
+     * @param channelProvider  消息通道提供器
+     * @param templateGateway  模板网关
+     * @param outboxGateway    发件箱网关
      * @param templateRenderer 模板渲染器
      */
     public DefaultMessagePublisher(
@@ -123,7 +113,7 @@ public class DefaultMessagePublisher implements MessagePublisher {
      * 发送消息到指定通道。
      *
      * @param channelType 消息通道类型
-     * @param envelope 消息信封
+     * @param envelope    消息信封
      */
     private void dispatch(MessageChannelType channelType, MessageEnvelope envelope) {
         MessageChannel channel = channels.get(channelType);
@@ -196,8 +186,8 @@ public class DefaultMessagePublisher implements MessagePublisher {
     /**
      * 为单个物理投递目标创建独立消息信封。
      *
-     * @param command 逻辑消息命令
-     * @param target 物理投递目标
+     * @param command     逻辑消息命令
+     * @param target      物理投递目标
      * @param payloadJson 已序列化业务数据
      * @return 独立消息信封
      */
@@ -229,7 +219,7 @@ public class DefaultMessagePublisher implements MessagePublisher {
      * 解析消息分组，MQ 消息未指定分组时使用默认值。
      *
      * @param command 消息命令
-     * @param target 物理投递目标
+     * @param target  物理投递目标
      * @return 消息分组
      */
     private String resolveGroup(MessageCommand command, MessageTarget target) {

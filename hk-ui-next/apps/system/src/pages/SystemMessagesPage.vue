@@ -4,7 +4,7 @@ import SystemSelectField from '../components/SystemSelectField.vue'
 import {computed, onMounted} from 'vue'
 import {AppShell} from '@hk/ui/shell'
 import {getService, runtimeEnv} from '@hk/config/runtime'
-import {formatDisplayTime, showNotice, type MessageOutboxRow} from '@hk/core'
+import {formatDisplayTime, type MessageOutboxRow, showNotice} from '@hk/core'
 import SystemMoreActions from '../components/SystemMoreActions.vue'
 import SystemPagination from '../components/SystemPagination.vue'
 import SystemAuditTableColumns from '../components/SystemAuditTableColumns.vue'
@@ -100,11 +100,15 @@ onMounted(fetchMessages)
           </label>
           <label class="message-field">
             <span>通道</span>
-            <SystemSelectField v-model="query.channel" :options="[{value:'',label:'全部'},{value:'MQ',label:'MQ'},{value:'MAIL',label:'邮件'},{value:'SMS',label:'短信'},{value:'REDIS',label:'Redis'},{value:'FEISHU',label:'飞书'},{value:'WECHAT_WORK',label:'企业微信'},{value:'DING_TALK',label:'钉钉'}]" placeholder="请选择" />
+            <SystemSelectField v-model="query.channel"
+                               :options="[{value:'',label:'全部'},{value:'MQ',label:'MQ'},{value:'MAIL',label:'邮件'},{value:'SMS',label:'短信'},{value:'REDIS',label:'Redis'},{value:'FEISHU',label:'飞书'},{value:'WECHAT_WORK',label:'企业微信'},{value:'DING_TALK',label:'钉钉'}]"
+                               placeholder="请选择"/>
           </label>
           <label class="message-field">
             <span>状态</span>
-            <SystemSelectField v-model="query.status" :options="[{value:'',label:'全部'},{value:'0',label:'待发送'},{value:'1',label:'成功'},{value:'2',label:'失败'},{value:'3',label:'发送中'}]" placeholder="请选择" />
+            <SystemSelectField v-model="query.status"
+                               :options="[{value:'',label:'全部'},{value:'0',label:'待发送'},{value:'1',label:'成功'},{value:'2',label:'失败'},{value:'3',label:'发送中'}]"
+                               placeholder="请选择"/>
           </label>
           <div class="message-actions">
             <button :disabled="loading" class="message-btn" data-button-name="查询" @click="handleSearch">
@@ -112,7 +116,9 @@ onMounted(fetchMessages)
             </button>
             <SystemMoreActions>
               <button class="message-btn message-btn--plain" data-button-name="重置" @click="handleReset">重置</button>
-              <button :disabled="loading" class="message-btn message-btn--soft" data-button-name="刷新" @click="fetchMessages">刷新</button>
+              <button :disabled="loading" class="message-btn message-btn--soft" data-button-name="刷新"
+                      @click="fetchMessages">刷新
+              </button>
             </SystemMoreActions>
           </div>
         </div>
@@ -123,7 +129,8 @@ onMounted(fetchMessages)
             <p class="hk-eyebrow">消息总数</p>
             <h2 class="hk-card-title">{{ total }}</h2>
           </div>
-          <p class="hk-card-desc">当前页失败 {{ failedCount }} 条。重发仅领取失败消息，同一条消息不会被多个节点重复领取。</p>
+          <p class="hk-card-desc">当前页失败 {{ failedCount }}
+            条。重发仅领取失败消息，同一条消息不会被多个节点重复领取。</p>
         </div>
         <p v-if="errorMessage" class="message-error">{{ errorMessage }}</p>
         <div v-if="hasRows" class="message-table-wrap">
@@ -147,7 +154,7 @@ onMounted(fetchMessages)
               <th>状态</th>
               <th>重发次数</th>
               <th>错误信息</th>
-              <SystemAuditTableColumns mode="header" />
+              <SystemAuditTableColumns mode="header"/>
               <th class="system-table-operation-column">操作</th>
             </tr>
             </thead>
@@ -174,7 +181,7 @@ onMounted(fetchMessages)
               </td>
               <td>{{ row.retryCount ?? 0 }}</td>
               <td>{{ row.errorMessage || '-' }}</td>
-              <SystemAuditTableColumns :row="row" mode="cells" />
+              <SystemAuditTableColumns :row="row" mode="cells"/>
               <td>
                 <div class="message-row-actions">
                   <button

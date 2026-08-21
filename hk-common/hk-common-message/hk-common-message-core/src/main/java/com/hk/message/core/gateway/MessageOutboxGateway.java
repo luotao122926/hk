@@ -33,7 +33,7 @@ public interface MessageOutboxGateway {
     /**
      * 标记消息发送失败。
      *
-     * @param deliveryId 物理投递标识
+     * @param deliveryId   物理投递标识
      * @param errorMessage 错误信息
      */
     void markFailure(String deliveryId, String errorMessage);

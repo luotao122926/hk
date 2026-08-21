@@ -28,7 +28,7 @@ public class AlgorithmProcessRegistry {
      * 注册已经启动的算法进程。
      *
      * @param executionId 执行日志主键
-     * @param process 算法进程
+     * @param process     算法进程
      */
     public void register(Long executionId, Process process) {
         ProcessEntry entry = new ProcessEntry(process);

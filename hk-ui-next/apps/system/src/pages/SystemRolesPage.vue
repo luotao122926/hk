@@ -138,14 +138,14 @@ onMounted(fetchRoles)
           :selected-role-id="selectedRoleId"
           :total="total"
           @create="openCreateForm"
-          @data-scope="openDataScope"
-          @tenant-scope="openTenantScope"
           @edit="openEditForm"
-          @page-change="fetchRoles"
           @remove="handleDelete"
           @reset="handleReset"
           @search="handleSearch"
           @select="selectRole"
+          @data-scope="openDataScope"
+          @tenant-scope="openTenantScope"
+          @page-change="fetchRoles"
           @toggle-status="handleToggleStatus"
       />
 

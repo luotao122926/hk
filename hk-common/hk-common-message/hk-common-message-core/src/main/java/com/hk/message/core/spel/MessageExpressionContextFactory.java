@@ -25,10 +25,10 @@ public class MessageExpressionContextFactory {
     /**
      * 创建消息表达式上下文。
      *
-     * @param method 目标方法
-     * @param arguments 方法参数
-     * @param target 目标对象
-     * @param result 方法返回值
+     * @param method         目标方法
+     * @param arguments      方法参数
+     * @param target         目标对象
+     * @param result         方法返回值
      * @param messageContext 消息上下文
      * @return 表达式上下文
      */

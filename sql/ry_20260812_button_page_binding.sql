@@ -2,14 +2,16 @@
 
 update sys_btn b
     join (
-        select btn_id, min(page_id) as page_id
-        from sys_page_btn
-        group by btn_id
-    ) pb on pb.btn_id = b.btn_id
-set b.page_id = pb.page_id
+    select btn_id, min (page_id) as page_id
+    from sys_page_btn
+    group by btn_id
+    ) pb
+on pb.btn_id = b.btn_id
+    set b.page_id = pb.page_id
 where b.page_id is null;
 
-delete rb
+delete
+rb
 from sys_role_btn rb
          left join sys_btn b on b.btn_id = rb.btn_id
 where b.btn_id is null

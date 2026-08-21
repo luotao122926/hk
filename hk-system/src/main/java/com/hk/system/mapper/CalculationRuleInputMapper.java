@@ -1,6 +1,6 @@
 package com.hk.system.mapper;
 
-import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.hk.common.core.mybatis.mapper.BatchMapper;
 import com.hk.system.domain.CalculationRuleInput;
 import org.apache.ibatis.annotations.Param;
 
@@ -13,7 +13,7 @@ import java.util.List;
  * @author hk
  * @date 2026-08-19 15:20:00
  */
-public interface CalculationRuleInputMapper extends BaseMapper<CalculationRuleInput> {
+public interface CalculationRuleInputMapper extends BatchMapper<CalculationRuleInput> {
 
     /**
      * 根据规则标识集合批量查询输入参数。
@@ -22,14 +22,6 @@ public interface CalculationRuleInputMapper extends BaseMapper<CalculationRuleIn
      * @return 输入参数集合
      */
     List<CalculationRuleInput> selectByRuleIds(@Param("ruleIds") Collection<Long> ruleIds);
-
-    /**
-     * 批量新增输入参数。
-     *
-     * @param inputs 输入参数集合
-     * @return 新增数据量
-     */
-    int insertBatch(@Param("inputs") Collection<CalculationRuleInput> inputs);
 
     /**
      * 根据规则标识集合批量删除输入参数。

@@ -4,9 +4,9 @@ import {
     deleteProductGroupSpecification,
     getProductGroupSpecification,
     listProductGroupSpecifications,
-    updateProductGroupSpecification,
     type ProductGroupSpecificationQuery,
-    type ProductGroupSpecificationRow
+    type ProductGroupSpecificationRow,
+    updateProductGroupSpecification
 } from '@hk/core'
 
 function createEmptyModel(): ProductGroupSpecificationRow {

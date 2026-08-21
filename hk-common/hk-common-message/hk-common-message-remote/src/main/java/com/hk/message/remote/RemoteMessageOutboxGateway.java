@@ -30,7 +30,7 @@ public class RemoteMessageOutboxGateway implements MessageOutboxGateway {
      * 创建远程发件箱网关。
      *
      * @param remoteMessageService 消息远程服务
-     * @param objectMapper JSON 序列化器
+     * @param objectMapper         JSON 序列化器
      */
     public RemoteMessageOutboxGateway(RemoteMessageService remoteMessageService, ObjectMapper objectMapper) {
         this.remoteMessageService = remoteMessageService;
@@ -92,7 +92,7 @@ public class RemoteMessageOutboxGateway implements MessageOutboxGateway {
     /**
      * 标记消息发送失败。
      *
-     * @param deliveryId 物理投递标识
+     * @param deliveryId   物理投递标识
      * @param errorMessage 错误信息
      */
     @Override

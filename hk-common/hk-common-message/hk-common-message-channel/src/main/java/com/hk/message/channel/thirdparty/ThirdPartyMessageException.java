@@ -20,7 +20,7 @@ public class ThirdPartyMessageException extends RuntimeException {
      * 创建带原始异常的第三方消息异常。
      *
      * @param message 异常信息
-     * @param cause 原始异常
+     * @param cause   原始异常
      */
     public ThirdPartyMessageException(String message, Throwable cause) {
         super(message, cause);

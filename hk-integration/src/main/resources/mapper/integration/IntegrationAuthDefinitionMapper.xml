@@ -49,8 +49,8 @@
     <select id="selectByChannel" resultMap="IntegrationAuthDefinitionResult">
         <include refid="selectIntegrationAuthDefinitionVo"/>
         where channel_code = #{channelCode}
-          and auth_direction = #{direction}
-          and enabled = '1'
+        and auth_direction = #{direction}
+        and enabled = '1'
         order by update_time desc, create_time desc
         limit 1
     </select>

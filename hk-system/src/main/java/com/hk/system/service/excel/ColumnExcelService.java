@@ -1,21 +1,17 @@
 package com.hk.system.service.excel;
 
-import com.hk.common.core.importer.service.AbstractExcelService;
-import com.hk.common.core.importer.model.ImportValidationContext;
 import com.hk.common.core.common.factory.CommonEnumFactory;
+import com.hk.common.core.importer.model.ImportValidationContext;
+import com.hk.common.core.importer.service.AbstractExcelService;
 import com.hk.common.core.utils.StringUtils;
 import com.hk.system.domain.Column;
 import com.hk.system.enums.ColumnDataType;
 import com.hk.system.service.IColumnService;
+import com.hk.system.service.support.ColumnDataSourceParamsValidator;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Set;
+import java.util.*;
 
 /**
  * 页面列 Excel 导入导出服务。
@@ -37,6 +33,12 @@ public class ColumnExcelService extends AbstractExcelService<Column, IColumnServ
     @Resource
     private CommonEnumFactory commonEnumFactory;
 
+    /**
+     * API 数据来源参数校验器。
+     */
+    @Resource
+    private ColumnDataSourceParamsValidator dataSourceParamsValidator;
+
     public String getBusinessType() {
         return "column";
     }
@@ -52,9 +54,9 @@ public class ColumnExcelService extends AbstractExcelService<Column, IColumnServ
     /**
      * 校验枚举类型的数据来源，并清理其他类型的无效来源。
      *
-     * @param item 导入的页面列
+     * @param item    导入的页面列
      * @param context 导入校验上下文
-     * @param errors 校验错误集合
+     * @param errors  校验错误集合
      */
     @Override
     protected void validateFieldLegal(Column item, ImportValidationContext<Column> context,
@@ -71,6 +73,7 @@ public class ColumnExcelService extends AbstractExcelService<Column, IColumnServ
                     errors.add("枚举数据来源不存在: " + enumCacheKey);
                 } else {
                     item.setDataSource(enumCacheKey);
+                    item.setDataSourceParams(null);
                 }
             }
             return;
@@ -84,18 +87,24 @@ public class ColumnExcelService extends AbstractExcelService<Column, IColumnServ
                 errors.add("API 数据来源必须为网关相对路径，例如 /system/user/options");
             } else {
                 item.setDataSource(apiPath);
+                try {
+                    item.setDataSourceParams(dataSourceParamsValidator.normalize(item.getDataSourceParams()));
+                } catch (RuntimeException exception) {
+                    errors.add(exception.getMessage());
+                }
             }
             return;
         }
         item.setDataSource(null);
+        item.setDataSourceParams(null);
     }
 
     /**
      * 校验导入列的父节点存在、同页且不会形成循环引用。
      *
-     * @param item 导入的页面列
+     * @param item    导入的页面列
      * @param context 导入校验上下文
-     * @param errors 校验错误集合
+     * @param errors  校验错误集合
      */
     @Override
     protected void validateForeignKey(Column item, ImportValidationContext<Column> context,

@@ -20,6 +20,7 @@ export interface PermissionColumn {
     name: string
     dataType: ColumnDataType
     dataSource?: string
+    dataSourceParams?: string
     orderNum?: number
 }
 
@@ -70,7 +71,7 @@ export interface PageDisplayPermission {
     columnPermissionConfigured: boolean
 }
 
-let permissionResourceRequest: Promise<{data: PermissionResource}> | null = null
+let permissionResourceRequest: Promise<{ data: PermissionResource }> | null = null
 
 export function getPermissionResource() {
     if (permissionResourceRequest) return permissionResourceRequest
@@ -86,7 +87,7 @@ export function getPermissionResource() {
     return permissionResourceRequest
 }
 
-export function getCachedPermissionResource(options: {allowExpired?: boolean} = {}) {
+export function getCachedPermissionResource(options: { allowExpired?: boolean } = {}) {
     return getPermissionResourceSnapshot<PermissionResource>(getUserProfile()?.userId, options)
 }
 

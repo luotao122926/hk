@@ -26,8 +26,8 @@ public interface AlgorithmExecutionLogMapper extends BaseMapper<AlgorithmExecuti
     /**
      * 将等待任务原子更新为运行状态并绑定执行节点。
      *
-     * @param executionId 执行日志主键
-     * @param workerId 执行节点标识
+     * @param executionId     执行日志主键
+     * @param workerId        执行节点标识
      * @param leaseExpireTime 租约到期时间
      * @return 更新记录数
      */

@@ -7,15 +7,15 @@ import com.hk.integration.core.IntegrationInboundExecutor;
 import com.hk.integration.core.IntegrationOutboundExecutor;
 import com.hk.integration.core.IntegrationStagingDispatcher;
 import com.hk.integration.core.IntegrationStrategyRegistry;
-import com.hk.integration.spi.IntegrationInboundHandler;
-import com.hk.integration.spi.IntegrationOutboundHandler;
-import com.hk.integration.spi.IntegrationTokenClient;
 import com.hk.integration.service.IntegrationApiDefinitionService;
 import com.hk.integration.service.IntegrationAuthDefinitionService;
 import com.hk.integration.service.IntegrationLogRecordService;
 import com.hk.integration.service.impl.IntegrationApiDefinitionServiceImpl;
 import com.hk.integration.service.impl.IntegrationAuthDefinitionServiceImpl;
 import com.hk.integration.service.impl.IntegrationLogRecordServiceImpl;
+import com.hk.integration.spi.IntegrationInboundHandler;
+import com.hk.integration.spi.IntegrationOutboundHandler;
+import com.hk.integration.spi.IntegrationTokenClient;
 import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
@@ -74,9 +74,9 @@ public class IntegrationAutoConfiguration {
     /**
      * 创建第三方接口策略注册中心。
      *
-     * @param inboundHandlers 第三方访问当前服务处理器
+     * @param inboundHandlers  第三方访问当前服务处理器
      * @param outboundHandlers 当前服务访问第三方处理器
-     * @param tokenClients 第三方 Token 客户端
+     * @param tokenClients     第三方 Token 客户端
      * @return 策略注册中心
      */
     @Bean
@@ -103,7 +103,7 @@ public class IntegrationAutoConfiguration {
      * 创建默认独立鉴权服务。
      *
      * @param strategyRegistry 策略注册中心
-     * @param objectMapper JSON 处理器
+     * @param objectMapper     JSON 处理器
      * @return 独立鉴权服务
      */
     @Bean
@@ -147,13 +147,13 @@ public class IntegrationAutoConfiguration {
     /**
      * 创建第三方对外接入执行器。
      *
-     * @param apiDefinitionService 接口定义服务
+     * @param apiDefinitionService  接口定义服务
      * @param authDefinitionService 鉴权配置服务
-     * @param authService 独立鉴权服务
-     * @param logRecordService 访问日志服务
-     * @param strategyRegistry 策略注册中心
-     * @param stagingDispatcher 中间表调度器
-     * @param objectMapper JSON 处理器
+     * @param authService           独立鉴权服务
+     * @param logRecordService      访问日志服务
+     * @param strategyRegistry      策略注册中心
+     * @param stagingDispatcher     中间表调度器
+     * @param objectMapper          JSON 处理器
      * @return 对外接入执行器
      */
     @Bean
@@ -173,13 +173,13 @@ public class IntegrationAutoConfiguration {
     /**
      * 创建主动访问第三方接口执行器。
      *
-     * @param apiDefinitionService 接口定义服务
+     * @param apiDefinitionService  接口定义服务
      * @param authDefinitionService 鉴权配置服务
-     * @param logRecordService 访问日志服务
-     * @param authService 独立鉴权服务
-     * @param strategyRegistry 策略注册中心
-     * @param stagingDispatcher 中间表调度器
-     * @param pullTaskExecutor 异步拉取任务执行器
+     * @param logRecordService      访问日志服务
+     * @param authService           独立鉴权服务
+     * @param strategyRegistry      策略注册中心
+     * @param stagingDispatcher     中间表调度器
+     * @param pullTaskExecutor      异步拉取任务执行器
      * @return 主动访问执行器
      */
     @Bean

@@ -75,7 +75,7 @@ export function createCurrentLoginRedirect() {
     if (typeof window === 'undefined') return ''
     const systemOrigin = getApplicationOrigin('system')
     const app: LoginRedirectApp = systemOrigin.origin === window.location.origin
-        && window.location.pathname.startsWith(systemOrigin.pathname.replace(/\/$/, ''))
+    && window.location.pathname.startsWith(systemOrigin.pathname.replace(/\/$/, ''))
         ? 'system'
         : 'platform'
     const applicationOrigin = getApplicationOrigin(app)

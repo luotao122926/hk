@@ -1,13 +1,5 @@
 import {computed, reactive, ref, shallowRef} from 'vue'
-import {
-    createItem,
-    deleteItem,
-    getItem,
-    listItems,
-    updateItem,
-    type ItemQuery,
-    type ItemRow
-} from '@hk/core'
+import {createItem, deleteItem, getItem, type ItemQuery, type ItemRow, listItems, updateItem} from '@hk/core'
 
 function createEmptyItem(): ItemRow {
     return {

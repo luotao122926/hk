@@ -81,12 +81,17 @@ onMounted(fetchDataSourceConfigs)
             <SystemSelectField v-model="query.status" :options="statusOptions" placeholder="请选择状态"/>
           </label>
           <div class="data-source-actions">
-            <button :disabled="loading" class="data-source-btn" data-button-name="查询" type="button" @click="handleSearch">
+            <button :disabled="loading" class="data-source-btn" data-button-name="查询" type="button"
+                    @click="handleSearch">
               {{ loading ? '查询中...' : '查询' }}
             </button>
-            <button class="data-source-btn data-source-btn--create" data-button-name="新增" type="button" @click="openCreateForm">新增</button>
+            <button class="data-source-btn data-source-btn--create" data-button-name="新增" type="button"
+                    @click="openCreateForm">新增
+            </button>
             <SystemMoreActions>
-              <button class="data-source-btn data-source-btn--plain" data-button-name="重置" type="button" @click="handleReset">重置</button>
+              <button class="data-source-btn data-source-btn--plain" data-button-name="重置" type="button"
+                      @click="handleReset">重置
+              </button>
             </SystemMoreActions>
           </div>
         </div>
@@ -113,7 +118,7 @@ onMounted(fetchDataSourceConfigs)
               <th>最大活动连接</th>
               <th>最大等待时间</th>
               <th>状态</th>
-              <SystemAuditTableColumns mode="header" />
+              <SystemAuditTableColumns mode="header"/>
               <th class="system-table-operation-column">操作</th>
             </tr>
             </thead>
@@ -132,11 +137,15 @@ onMounted(fetchDataSourceConfigs)
                   {{ row.status === '0' ? '启用' : '停用' }}
                 </span>
               </td>
-              <SystemAuditTableColumns :row="row" mode="cells" />
+              <SystemAuditTableColumns :row="row" mode="cells"/>
               <td>
                 <div class="data-source-row-actions">
-                  <button class="data-source-link" data-button-name="编辑" type="button" @click="openEditForm(row.id || '')">编辑</button>
-                  <button class="data-source-link data-source-link--danger" data-button-name="删除" type="button" @click="handleDelete(row.id || '')">删除</button>
+                  <button class="data-source-link" data-button-name="编辑" type="button"
+                          @click="openEditForm(row.id || '')">编辑
+                  </button>
+                  <button class="data-source-link data-source-link--danger" data-button-name="删除" type="button"
+                          @click="handleDelete(row.id || '')">删除
+                  </button>
                 </div>
               </td>
             </tr>
@@ -144,35 +153,161 @@ onMounted(fetchDataSourceConfigs)
           </table>
         </div>
         <div v-else-if="!loading" class="data-source-empty">暂无数据源配置</div>
-        <SystemPagination v-model:page-num="query.pageNum" v-model:page-size="query.pageSize" :total="total" @change="fetchDataSourceConfigs"/>
+        <SystemPagination v-model:page-num="query.pageNum" v-model:page-size="query.pageSize" :total="total"
+                          @change="fetchDataSourceConfigs"/>
       </section>
     </div>
-    <SystemDataSourceConfigFormDialog :error-message="formErrorMessage" :loading="saving" :model-value="formModel" :open="formOpen" :title="formTitle" @close="closeForm" @submit="submitForm"/>
+    <SystemDataSourceConfigFormDialog :error-message="formErrorMessage" :loading="saving" :model-value="formModel"
+                                      :open="formOpen" :title="formTitle" @close="closeForm" @submit="submitForm"/>
   </AppShell>
 </template>
 
 <style scoped>
-.data-source-page { display: grid; gap: 20px; }
-.data-source-toolbar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; }
-.data-source-field { display: grid; gap: 8px; }
-.data-source-field span { color: #334155; font-size: 13px; font-weight: 700; }
-.data-source-field input { width: 100%; border: 1px solid rgba(148, 163, 184, 0.35); border-radius: 14px; padding: 12px 14px; background: #ffffff; font-size: 14px; }
-.data-source-actions { display: flex; align-items: end; gap: 12px; flex-wrap: wrap; }
-.data-source-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; border: none; border-radius: 14px; padding: 0 16px; background: #16a34a; color: #ffffff; cursor: pointer; font-weight: 700; }
-.data-source-btn--create { background: #2563eb; }
-.data-source-btn--plain { background: #e2e8f0; color: #0f172a; }
-.data-source-btn:disabled { cursor: not-allowed; opacity: 0.65; }
-.data-source-summary { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
-.data-source-error { margin: 0 0 16px; border-radius: 14px; padding: 12px 14px; background: #fef2f2; color: #b91c1c; }
-.data-source-table-wrap { overflow: visible; }
-.data-source-table { width: 100%; border-collapse: collapse; }
-.data-source-table th, .data-source-table td { border-bottom: 1px solid rgba(148, 163, 184, 0.2); padding: 14px 12px; font-size: 14px; text-align: left; }
-.data-source-table th { color: #475569; font-weight: 700; }
-.data-source-status { display: inline-flex; align-items: center; border-radius: 999px; padding: 6px 10px; font-size: 12px; font-weight: 700; }
-.data-source-status.is-active { background: #dcfce7; color: #166534; }
-.data-source-status.is-inactive { background: #fee2e2; color: #991b1b; }
-.data-source-row-actions { display: flex; gap: 8px; flex-wrap: nowrap; }
-.data-source-link { border: none; padding: 0; background: transparent; color: #0f766e; cursor: pointer; font-weight: 700; }
-.data-source-link--danger { color: #dc2626; }
-.data-source-empty { padding: 32px 0 12px; color: #64748b; text-align: center; }
+.data-source-page {
+  display: grid;
+  gap: 20px;
+}
+
+.data-source-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.data-source-field {
+  display: grid;
+  gap: 8px;
+}
+
+.data-source-field span {
+  color: #334155;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.data-source-field input {
+  width: 100%;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  border-radius: 14px;
+  padding: 12px 14px;
+  background: #ffffff;
+  font-size: 14px;
+}
+
+.data-source-actions {
+  display: flex;
+  align-items: end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.data-source-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  border: none;
+  border-radius: 14px;
+  padding: 0 16px;
+  background: #16a34a;
+  color: #ffffff;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.data-source-btn--create {
+  background: #2563eb;
+}
+
+.data-source-btn--plain {
+  background: #e2e8f0;
+  color: #0f172a;
+}
+
+.data-source-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+.data-source-summary {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.data-source-error {
+  margin: 0 0 16px;
+  border-radius: 14px;
+  padding: 12px 14px;
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+.data-source-table-wrap {
+  overflow: visible;
+}
+
+.data-source-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.data-source-table th, .data-source-table td {
+  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+  padding: 14px 12px;
+  font-size: 14px;
+  text-align: left;
+}
+
+.data-source-table th {
+  color: #475569;
+  font-weight: 700;
+}
+
+.data-source-status {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.data-source-status.is-active {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.data-source-status.is-inactive {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.data-source-row-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: nowrap;
+}
+
+.data-source-link {
+  border: none;
+  padding: 0;
+  background: transparent;
+  color: #0f766e;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.data-source-link--danger {
+  color: #dc2626;
+}
+
+.data-source-empty {
+  padding: 32px 0 12px;
+  color: #64748b;
+  text-align: center;
+}
 </style>

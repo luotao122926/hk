@@ -85,6 +85,22 @@ Read the `DTO` section in `references/system-chain-patterns.md` for the correspo
 ## Guardrails
 
 - Preserve existing package conventions: `com.hk.system.domain`, `controller`, `service`, `service.impl`, `mapper`.
+- 实体 Mapper 统一继承公共 `BatchMapper<T>`，不得重复声明 BaseMapper 已提供的 `selectById`、`selectByIds`、
+  `selectList`、`insert`、`updateById`、`deleteById`、`deleteByIds` 等等价单表 CRUD 方法。Service 和 Controller
+  直接调用 MyBatis-Plus 原生方法。只有联表投影、权限过滤、树结构、唯一性校验、业务统计或其他无法等价替代
+  的查询才允许保留自定义 Mapper 方法，并应使用能够表达业务含义的方法名。
+- 批量新增和批量修改必须使用 `BatchMapper<T>` 的默认方法。无分批参数时每批 500 条；调用方明确传入
+  `batchSize` 时按传入值切分，非正数必须拒绝。默认方法只负责内存分片，每个分片分别调用 XML 中的
+  `executeBatchInsert` 或 `executeBatchUpdate`，不得在业务循环中逐条执行 Mapper CRUD。
+- `executeBatchInsert` 必须是一条 `insert into ... values (...), (...)` 多值 SQL；`executeBatchUpdate` 必须是
+  一条 `update ... set column = case primary_key ... end where primary_key in (...)` SQL。禁止用分号拼接多条 SQL，
+  禁止将 MyBatis/JDBC `ExecutorType.BATCH` 误当成单条多值 SQL。
+- Mapper XML 的实体 `resultMap` 下方必须集中定义：完整基础字段 SQL、VO `resultMap`、VO 查询 SQL、
+  `batchInsertColumns`、`batchInsertValues` 和 `batchUpdateSet`。全字段实体查询必须通过 `<include>` 复用基础
+  字段 SQL；VO 查询必须通过对应 VO SQL 复用字段定义，不得散落复制字段列表。没有对应 VO 的纯关系实体
+  不得虚构 VO，可省略 VO 映射和 VO SQL。
+- XML 批量映射方法固定命名为 `executeBatchInsert` 和 `executeBatchUpdate`，仅供 `BatchMapper<T>` 默认方法
+  分批转发；业务代码固定调用 `batchInsert(entities[, batchSize])` 或 `batchUpdate(entities[, batchSize])`。
 - Use MyBatis-Plus inheritance consistently: entity plus `BaseMapper`, service plus `IService`, implementation plus `ServiceImpl`.
 - For multi-row create, copy, migration, or synchronization flows, batch-query source rows, collect entity rows before
   persistence, and use one mapper batch insert per entity type. Never call a mapper or repository query, insert, update,
@@ -97,9 +113,18 @@ Read the `DTO` section in `references/system-chain-patterns.md` for the correspo
 - Follow all mandatory database-object DTO rules above whenever a DTO is in scope.
 - Use `BaseController`, `AjaxResult`, `TableDataInfo`, `@Log`, `BusinessType`, `SecurityUtils`, and `@Validated @RequestBody` in controllers.
 - Use mapper XML for list queries, unique checks, and custom selects; use MyBatis-Plus built-ins for simple `getById`, `save`, `updateById`, and batch delete when that matches the local examples.
+- 所有列表接口必须采用以下两种实现之一：使用 MyBatis-Plus `Wrapper` 在 Java 中构造完整查询，或者使用 Mapper XML 根据入参 DTO/查询对象的全部可查询字段动态拼接条件。不得只处理部分入参字段，导致调用方传入的有效查询条件被静默忽略。
+- 每个列表接口只能接收一个实体对象或 DTO 查询对象，不得在对象参数之外再声明 `systemId`、`menuId`、关键字、状态、分页等独立查询参数。关联条件必须定义在该查询对象中，并在转换后写入实体查询上下文或直接用于 MyBatis-Plus Wrapper；分页参数统一由公共分页上下文解析，不进入 Controller 方法签名。
+- XML 列表查询必须逐项核对 Controller 入参 DTO、Convert 后实体和 Mapper 参数。除分页、排序、运行时对象、树子节点、计算属性、敏感字段及明确不参与检索的字段外，每个可查询字段都必须有对应的 `<if>` 条件；主键使用精确匹配，名称和描述类文本通常使用模糊匹配，枚举、状态、布尔值、外键和时间值使用精确匹配。
+- XML 中名称包含 `List` 的列表查询不得写死默认 `order by`。排序统一由调用方或公共分页排序上下文传入；
+  路由树、下拉选项和其他非 List 业务查询确实依赖稳定顺序时，可以保留明确的业务排序。
+- 列表查询返回字段不得因查询改造而减少。使用 XML 时必须保留完整 `resultMap` 和基础查询列，覆盖实体数据库字段及接口依赖的关联字段；使用 MyBatis-Plus 时不得以只查询部分列的 `select(...)` 替代原有完整对象返回，除非接口契约明确要求投影 VO。
+- 修改实体、DTO、数据库字段或列表接口时，必须同步检查对应 XML/Wrapper 的查询条件和返回字段，禁止出现“字段已支持提交但列表查询不生效”或“改造后返回字段缺失”。
 - Do not introduce DTO/VO/Convert dependencies unless the surrounding object family already uses them or the user explicitly requests them.
 - Do not silently use MySQL-specific SQL when the user requested cross-database compatibility; otherwise match the current `hk-system` mapper style.
 - Before finishing a generated page, confirm the migration contains explicit `sys_page`, `sys_btn`, and `sys_column`
   SQL. If a menu was introduced, also confirm `sys_menu` and `sys_system_menu` SQL are present.
 - Confirm every `sys_btn.btn_name` matches a frontend `data-button-name`, and every `sys_column.column_code` matches an
   actual page DTO/VO or frontend field code.
+- Confirm every list endpoint either uses a complete MyBatis-Plus Wrapper or has XML conditions for all queryable request fields, and confirm its selected columns are no fewer than before the change.
+- Confirm every list endpoint has exactly one entity/DTO query argument and no additional standalone query arguments.

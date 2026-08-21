@@ -7,12 +7,7 @@ import com.hk.integration.model.request.IntegrationOutboundRequest;
 import com.hk.integration.model.response.IntegrationHandleResult;
 import com.hk.integration.model.response.IntegrationPullTaskResult;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 主动访问第三方接口统一控制器。
@@ -43,8 +38,8 @@ public class IntegrationOutboundController {
      * 主动拉取第三方接口数据。
      *
      * @param channelCode 第三方系统编码
-     * @param apiCode 第三方接口编码
-     * @param request 分页请求
+     * @param apiCode     第三方接口编码
+     * @param request     分页请求
      * @return 处理结果
      */
     @PostMapping("/{channelCode}/{apiCode}/pull")
@@ -60,8 +55,8 @@ public class IntegrationOutboundController {
      * 向第三方接口推送数据。
      *
      * @param channelCode 第三方系统编码
-     * @param apiCode 第三方接口编码
-     * @param request 推送请求
+     * @param apiCode     第三方接口编码
+     * @param request     推送请求
      * @return 推送汇总结果
      */
     @PostMapping("/{channelCode}/{apiCode}/push")
@@ -77,7 +72,7 @@ public class IntegrationOutboundController {
      * 异步拉取指定第三方系统下全部主动访问接口数据。
      *
      * @param channelCode 第三方系统编码
-     * @param request 分页请求
+     * @param request     分页请求
      * @return 异步拉取任务结果
      */
     @PostMapping("/{channelCode}/pull-all")

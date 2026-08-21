@@ -19,6 +19,8 @@
         <result property="remark" column="remark"/>
     </resultMap>
 
+    <resultMap id="SystemVOResult" type="com.hk.system.api.domain.vo.SystemVO" extends="SysSystemResult"/>
+
     <sql id="selectSystemVo">
         select system_id,
                system_code,
@@ -34,6 +36,68 @@
                update_time,
                remark
         from sys_system
+    </sql>
+    <sql id="SystemVOColumns">
+        <include refid="selectSystemVo"/>
+    </sql>
+
+    <sql id="batchInsertColumns">
+        system_code, system_name, system_type, icon, path, order_num, status, create_by, create_time, remark
+    </sql>
+
+    <sql id="batchInsertValues">
+        <foreach collection="list" item="item" separator=",">
+            (#{item.systemCode}, #{item.systemName}, #{item.systemType}, #{item.icon}, #{item.path}, #{item.orderNum}, #{item.status}, #{item.createBy}, current_timestamp, #{item.remark})
+        </foreach>
+    </sql>
+
+    <sql id="batchUpdateSet">
+        system_code = case system_id
+            <foreach collection="list" item="item">
+                when #{item.systemId} then #{item.systemCode}
+            </foreach>
+        end,
+        system_name = case system_id
+            <foreach collection="list" item="item">
+                when #{item.systemId} then #{item.systemName}
+            </foreach>
+        end,
+        system_type = case system_id
+            <foreach collection="list" item="item">
+                when #{item.systemId} then #{item.systemType}
+            </foreach>
+        end,
+        icon = case system_id
+            <foreach collection="list" item="item">
+                when #{item.systemId} then #{item.icon}
+            </foreach>
+        end,
+        path = case system_id
+            <foreach collection="list" item="item">
+                when #{item.systemId} then #{item.path}
+            </foreach>
+        end,
+        order_num = case system_id
+            <foreach collection="list" item="item">
+                when #{item.systemId} then #{item.orderNum}
+            </foreach>
+        end,
+        status = case system_id
+            <foreach collection="list" item="item">
+                when #{item.systemId} then #{item.status}
+            </foreach>
+        end,
+        update_by = case system_id
+            <foreach collection="list" item="item">
+                when #{item.systemId} then #{item.updateBy}
+            </foreach>
+        end,
+        update_time = current_timestamp,
+        remark = case system_id
+            <foreach collection="list" item="item">
+                when #{item.systemId} then #{item.remark}
+            </foreach>
+        end
     </sql>
 
     <select id="selectSystemList" parameterType="com.hk.system.api.domain.System" resultMap="SysSystemResult">
@@ -51,8 +115,20 @@
         <if test="systemType != null and systemType != ''">
             and system_type = #{systemType}
         </if>
+        <if test="icon != null and icon != ''">
+            and icon = #{icon}
+        </if>
+        <if test="path != null and path != ''">
+            and path like concat('%', #{path}, '%')
+        </if>
+        <if test="orderNum != null">
+            and order_num = #{orderNum}
+        </if>
         <if test="status != null and status != ''">
             and status = #{status}
+        </if>
+        <if test="remark != null and remark != ''">
+            and remark like concat('%', #{remark}, '%')
         </if>
         <if test="params.beginTime != null and params.beginTime != ''">
             and date_format(create_time,'%Y%m%d') &gt;= date_format(#{params.beginTime},'%Y%m%d')
@@ -60,7 +136,6 @@
         <if test="params.endTime != null and params.endTime != ''">
             and date_format(create_time,'%Y%m%d') &lt;= date_format(#{params.endTime},'%Y%m%d')
         </if>
-        order by order_num, system_id
     </select>
 
     <select id="selectSystemAll" resultMap="SysSystemResult">
@@ -91,7 +166,6 @@
           and s.status = '0'
           and r.status = '0'
           and r.del_flag = '0'
-        order by s.order_num, s.system_id
     </select>
 
     <select id="selectSystemListByRoleId" parameterType="java.lang.Long" resultType="java.lang.Long">
@@ -99,12 +173,6 @@
         from sys_role_system rs
                  left join sys_system s on s.system_id = rs.system_id
         where rs.role_id = #{roleId}
-        order by s.order_num, s.system_id
-    </select>
-
-    <select id="selectSystemById" parameterType="java.lang.Long" resultMap="SysSystemResult">
-        <include refid="selectSystemVo"/>
-        where system_id = #{systemId}
     </select>
 
     <select id="checkSystemNameUnique" parameterType="java.lang.String" resultMap="SysSystemResult">
@@ -134,130 +202,17 @@
         </if>
     </select>
 
-    <insert id="insertSystem" parameterType="com.hk.system.api.domain.System" useGeneratedKeys="true"
-            keyProperty="systemId">
-        insert into sys_system(
-        <if test="systemId != null and systemId != 0">
-            system_id,
-        </if>
-        <if test="systemCode != null and systemCode != ''">
-            system_code,
-        </if>
-        <if test="systemName != null and systemName != ''">
-            system_name,
-        </if>
-        <if test="systemType != null and systemType != ''">
-            system_type,
-        </if>
-        <if test="icon != null">
-            icon,
-        </if>
-        <if test="path != null">
-            path,
-        </if>
-        <if test="orderNum != null">
-            order_num,
-        </if>
-        <if test="status != null and status != ''">
-            status,
-        </if>
-        <if test="remark != null and remark != ''">
-            remark,
-        </if>
-        <if test="createBy != null and createBy != ''">
-            create_by,
-        </if>
-        create_time
-        ) values (
-        <if test="systemId != null and systemId != 0">
-            #{systemId},
-        </if>
-        <if test="systemCode != null and systemCode != ''">
-            #{systemCode},
-        </if>
-        <if test="systemName != null and systemName != ''">
-            #{systemName},
-        </if>
-        <if test="systemType != null and systemType != ''">
-            #{systemType},
-        </if>
-        <if test="icon != null">
-            #{icon},
-        </if>
-        <if test="path != null">
-            #{path},
-        </if>
-        <if test="orderNum != null">
-            #{orderNum},
-        </if>
-        <if test="status != null and status != ''">
-            #{status},
-        </if>
-        <if test="remark != null and remark != ''">
-            #{remark},
-        </if>
-        <if test="createBy != null and createBy != ''">
-            #{createBy},
-        </if>
-        sysdate()
-        )
+    <insert id="executeBatchInsert">
+        insert into sys_system (<include refid="batchInsertColumns"/>)
+        values <include refid="batchInsertValues"/>
     </insert>
 
-    <insert id="batchInsert">
-        insert into sys_system
-        (system_code, system_name, system_type, icon, path, order_num, status, create_by, create_time, remark)
-        values
-        <foreach collection="list" item="item" separator=",">
-            (#{item.systemCode}, #{item.systemName}, #{item.systemType}, #{item.icon}, #{item.path}, #{item.orderNum},
-            #{item.status}, #{item.createBy}, sysdate(), #{item.remark})
-        </foreach>
-    </insert>
-
-    <update id="updateSystem" parameterType="com.hk.system.api.domain.System">
+    <update id="executeBatchUpdate">
         update sys_system
-        <set>
-            <if test="systemCode != null and systemCode != ''">
-                system_code = #{systemCode},
-            </if>
-            <if test="systemName != null and systemName != ''">
-                system_name = #{systemName},
-            </if>
-            <if test="systemType != null and systemType != ''">
-                system_type = #{systemType},
-            </if>
-            <if test="icon != null">
-                icon = #{icon},
-            </if>
-            <if test="path != null">
-                path = #{path},
-            </if>
-            <if test="orderNum != null">
-                order_num = #{orderNum},
-            </if>
-            <if test="status != null and status != ''">
-                status = #{status},
-            </if>
-            <if test="remark != null">
-                remark = #{remark},
-            </if>
-            <if test="updateBy != null and updateBy != ''">
-                update_by = #{updateBy},
-            </if>
-            update_time = sysdate()
-        </set>
-        where system_id = #{systemId}
-    </update>
-
-    <delete id="deleteSystemById" parameterType="java.lang.Long">
-        delete
-        from sys_system
-        where system_id = #{systemId}
-    </delete>
-
-    <delete id="deleteSystemByIds" parameterType="java.lang.Long">
-        delete from sys_system where system_id in
-        <foreach collection="array" item="systemId" open="(" separator="," close=")">
-            #{systemId}
+        set <include refid="batchUpdateSet"/>
+        where system_id in
+        <foreach collection="list" item="item" open="(" separator="," close=")">
+            #{item.systemId}
         </foreach>
-    </delete>
+    </update>
 </mapper>

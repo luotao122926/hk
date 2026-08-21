@@ -18,7 +18,7 @@ public class MqMessageChannel extends AbstractProviderMessageChannel<MessageMqCl
     /**
      * 创建 MQ 一级消息通道。
      *
-     * @param clients MQ 次级客户端列表
+     * @param clients       MQ 次级客户端列表
      * @param outboxGateway 发件箱状态回写网关
      */
     public MqMessageChannel(List<MessageMqClient> clients, MessageOutboxGateway outboxGateway) {
@@ -28,7 +28,7 @@ public class MqMessageChannel extends AbstractProviderMessageChannel<MessageMqCl
     /**
      * 在具体 MQ 客户端发送前校验 MQ 公共参数。
      *
-     * @param sender 已选择的 MQ 次级客户端
+     * @param sender   已选择的 MQ 次级客户端
      * @param envelope 消息信封
      */
     @Override

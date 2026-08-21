@@ -1,12 +1,12 @@
 import {computed, reactive, ref, shallowRef} from 'vue'
 import {
     createCustomer,
+    type CustomerQuery,
+    type CustomerRow,
     deleteCustomer,
     getCustomer,
     listCustomers,
-    updateCustomer,
-    type CustomerQuery,
-    type CustomerRow
+    updateCustomer
 } from '@hk/core'
 
 const CONTACT_PHONE_PATTERN = /^(?:\+?[0-9]{1,4}[- ]?)?[0-9]{6,15}$/

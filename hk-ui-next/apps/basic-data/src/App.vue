@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script lang="ts" setup>
 import {SystemPromptHost} from '@hk/ui'
 import {RouterLink, RouterView} from 'vue-router'
 </script>
@@ -24,10 +24,43 @@ import {RouterLink, RouterView} from 'vue-router'
 </template>
 
 <style scoped>
-.item-app { min-height: 100vh; background: #f1f5f9; }
-.item-navigation { display: flex; gap: 4px; padding: 10px 30px; border-bottom: 1px solid #dbe4ee; background: #fff; }
-.item-navigation a { min-height: 36px; display: inline-flex; align-items: center; padding: 0 14px; border-radius: 6px; color: #475569; font-size: 13px; font-weight: 700; }
-.item-navigation a:hover { background: #f0f9ff; color: #0369a1; }
-.item-navigation a.router-link-active { background: #e0f2fe; color: #0369a1; }
-@media (max-width: 720px) { .item-navigation { padding-inline: 12px; } }
+.item-app {
+  min-height: 100vh;
+  background: #f1f5f9;
+}
+
+.item-navigation {
+  display: flex;
+  gap: 4px;
+  padding: 10px 30px;
+  border-bottom: 1px solid #dbe4ee;
+  background: #fff;
+}
+
+.item-navigation a {
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 14px;
+  border-radius: 6px;
+  color: #475569;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.item-navigation a:hover {
+  background: #f0f9ff;
+  color: #0369a1;
+}
+
+.item-navigation a.router-link-active {
+  background: #e0f2fe;
+  color: #0369a1;
+}
+
+@media (max-width: 720px) {
+  .item-navigation {
+    padding-inline: 12px;
+  }
+}
 </style>

@@ -18,7 +18,7 @@ public class SmsMessageChannel extends AbstractProviderMessageChannel<MessageSms
     /**
      * 创建短信一级消息通道。
      *
-     * @param clients 短信次级客户端列表
+     * @param clients       短信次级客户端列表
      * @param outboxGateway 发件箱状态回写网关
      */
     public SmsMessageChannel(List<MessageSmsClient> clients, MessageOutboxGateway outboxGateway) {
@@ -28,7 +28,7 @@ public class SmsMessageChannel extends AbstractProviderMessageChannel<MessageSms
     /**
      * 在具体短信客户端发送前校验短信公共参数。
      *
-     * @param sender 已选择的短信次级客户端
+     * @param sender   已选择的短信次级客户端
      * @param envelope 消息信封
      */
     @Override

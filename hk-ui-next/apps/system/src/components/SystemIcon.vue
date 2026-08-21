@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script lang="ts" setup>
 import {computed} from 'vue'
 
 const props = withDefaults(defineProps<{
@@ -51,7 +51,7 @@ const displayIcon = computed(() => {
 </script>
 
 <template>
-  <span class="system-icon" aria-hidden="true">{{ displayIcon }}</span>
+  <span aria-hidden="true" class="system-icon">{{ displayIcon }}</span>
 </template>
 
 <style scoped>

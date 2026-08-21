@@ -19,6 +19,7 @@
         <result property="updateTime" column="update_time"/>
         <result property="remark" column="remark"/>
     </resultMap>
+    <resultMap id="ItemSubstituteVOResult" type="com.hk.basicdata.domain.vo.ItemSubstituteVO" extends="ItemSubstituteResult"/>
 
     <sql id="selectItemSubstituteVo">
         select id,
@@ -37,11 +38,79 @@
                remark
         from item_substitute
     </sql>
+    <sql id="ItemSubstituteVOColumns">
+        <include refid="selectItemSubstituteVo"/>
+    </sql>
+
+    <sql id="batchInsertColumns">
+        item_id, item_code, item_name, substitute_item_id, substitute_item_code, substitute_item_name, effective_time, status, create_by, create_time, remark
+    </sql>
+
+    <sql id="batchInsertValues">
+        <foreach collection="list" item="item" separator=",">
+            (#{item.itemId}, #{item.itemCode}, #{item.itemName}, #{item.substituteItemId}, #{item.substituteItemCode}, #{item.substituteItemName}, #{item.effectiveTime}, #{item.status}, #{item.createBy}, current_timestamp, #{item.remark})
+        </foreach>
+    </sql>
+
+    <sql id="batchUpdateSet">
+        item_id = case id
+            <foreach collection="list" item="item">
+                when #{item.id} then #{item.itemId}
+            </foreach>
+        end,
+        item_code = case id
+            <foreach collection="list" item="item">
+                when #{item.id} then #{item.itemCode}
+            </foreach>
+        end,
+        item_name = case id
+            <foreach collection="list" item="item">
+                when #{item.id} then #{item.itemName}
+            </foreach>
+        end,
+        substitute_item_id = case id
+            <foreach collection="list" item="item">
+                when #{item.id} then #{item.substituteItemId}
+            </foreach>
+        end,
+        substitute_item_code = case id
+            <foreach collection="list" item="item">
+                when #{item.id} then #{item.substituteItemCode}
+            </foreach>
+        end,
+        substitute_item_name = case id
+            <foreach collection="list" item="item">
+                when #{item.id} then #{item.substituteItemName}
+            </foreach>
+        end,
+        effective_time = case id
+            <foreach collection="list" item="item">
+                when #{item.id} then #{item.effectiveTime}
+            </foreach>
+        end,
+        status = case id
+            <foreach collection="list" item="item">
+                when #{item.id} then #{item.status}
+            </foreach>
+        end,
+        update_by = case id
+            <foreach collection="list" item="item">
+                when #{item.id} then #{item.updateBy}
+            </foreach>
+        end,
+        update_time = current_timestamp,
+        remark = case id
+            <foreach collection="list" item="item">
+                when #{item.id} then #{item.remark}
+            </foreach>
+        end
+    </sql>
 
     <select id="selectItemSubstituteList" parameterType="com.hk.basicdata.domain.ItemSubstitute"
             resultMap="ItemSubstituteResult">
         <include refid="selectItemSubstituteVo"/>
         <where>
+            <if test="id != null">and id = #{id}</if>
             <if test="itemId != null">
                 and item_id = #{itemId}
             </if>
@@ -60,11 +129,12 @@
             <if test="substituteItemName != null and substituteItemName != ''">
                 and substitute_item_name like concat('%', #{substituteItemName}, '%')
             </if>
+            <if test="effectiveTime != null">and effective_time = #{effectiveTime}</if>
             <if test="status != null and status != ''">
                 and status = #{status}
             </if>
+            <if test="remark != null and remark != ''">and remark like concat('%', #{remark}, '%')</if>
         </where>
-        order by effective_time desc, id desc
     </select>
 
     <select id="selectByRelation" resultMap="ItemSubstituteResult">
@@ -74,4 +144,18 @@
           and effective_time = #{effectiveTime}
         limit 1
     </select>
+
+    <insert id="executeBatchInsert">
+        insert into item_substitute (<include refid="batchInsertColumns"/>)
+        values <include refid="batchInsertValues"/>
+    </insert>
+
+    <update id="executeBatchUpdate">
+        update item_substitute
+        set <include refid="batchUpdateSet"/>
+        where id in
+        <foreach collection="list" item="item" open="(" separator="," close=")">
+            #{item.id}
+        </foreach>
+    </update>
 </mapper>

@@ -16,6 +16,7 @@ public class AlgorithmPollingScheduler {
      * 算法执行调度协调器。
      */
     private final AlgorithmExecutionCoordinator coordinator;
+
     /**
      * 创建算法等待任务定时调度器。
      *

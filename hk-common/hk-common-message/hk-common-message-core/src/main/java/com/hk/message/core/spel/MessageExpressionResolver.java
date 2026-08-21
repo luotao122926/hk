@@ -29,7 +29,7 @@ public class MessageExpressionResolver {
      * 解析任意类型的表达式。
      *
      * @param expressionString 表达式内容
-     * @param context 执行上下文
+     * @param context          执行上下文
      * @return 解析结果
      */
     public Object resolve(String expressionString, EvaluationContext context) {
@@ -44,9 +44,9 @@ public class MessageExpressionResolver {
      * 按目标类型解析表达式。
      *
      * @param expressionString 表达式内容
-     * @param context 执行上下文
-     * @param targetType 目标类型
-     * @param <T> 目标类型
+     * @param context          执行上下文
+     * @param targetType       目标类型
+     * @param <T>              目标类型
      * @return 解析结果
      */
     public <T> T resolve(String expressionString, EvaluationContext context, Class<T> targetType) {

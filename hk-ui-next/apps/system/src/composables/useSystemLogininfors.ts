@@ -19,9 +19,7 @@ export function useSystemLogininfors() {
         userName: '',
         status: '',
         beginTime: '',
-        endTime: '',
-        orderByColumn: 'accessTime',
-        isAsc: 'descending'
+        endTime: ''
     })
 
     const hasRows = computed(() => rows.value.length > 0)
@@ -79,8 +77,6 @@ export function useSystemLogininfors() {
         query.status = ''
         query.beginTime = ''
         query.endTime = ''
-        query.orderByColumn = 'accessTime'
-        query.isAsc = 'descending'
     }
 
     return {

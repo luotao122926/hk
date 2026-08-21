@@ -58,7 +58,8 @@ flowchart TD
 5. 终止本节点进程并收口任务。
 6. 上传交接文件、发送完成消息、释放槽位并继续调度。
 
-领取使用数据库短事务和 `for update skip locked`，避免多节点领取同一条执行日志。状态更新继续使用执行日志状态 CAS，避免状态文件监控、终止请求和异常回收重复收口。
+领取使用数据库短事务和 `for update skip locked`，避免多节点领取同一条执行日志。状态更新继续使用执行日志状态
+CAS，避免状态文件监控、终止请求和异常回收重复收口。
 
 ## 多业务注册
 
@@ -69,9 +70,11 @@ AP -> ApAlgorithmDataHandler / FileHandler / MessageHandler / ProcessHandler
 BP -> BpAlgorithmDataHandler / FileHandler / MessageHandler / ProcessHandler
 ```
 
-启动时校验 `AlgorithmBusinessType`、`business-types`配置、算法定义和四类Handler完整对应，缺失、重复或非法业务类型直接启动失败。运行过程中始终通过一次`getRequired(businessType)`取得完整能力集合，避免跨业务混用组件。
+启动时校验 `AlgorithmBusinessType`、`business-types`配置、算法定义和四类Handler完整对应，缺失、重复或非法业务类型直接启动失败。运行过程中始终通过一次
+`getRequired(businessType)`取得完整能力集合，避免跨业务混用组件。
 
-请求泛型只保留在`AlgorithmDataHandler<P>`。Assembler、InputFileGenerator、OutputParser和BusinessResultHandler作为DataHandler内部方法；CommandBuilder作为ProcessHandler内部方法，不再作为Spring注册扩展点。
+请求泛型只保留在`AlgorithmDataHandler<P>`
+。Assembler、InputFileGenerator、OutputParser和BusinessResultHandler作为DataHandler内部方法；CommandBuilder作为ProcessHandler内部方法，不再作为Spring注册扩展点。
 
 ## Redis 槽位
 
@@ -140,9 +143,11 @@ algorithm:{executionId}:SUBMITTED
 algorithm:{executionId}:COMPLETED
 ```
 
-`hk-common-message` 消息记录及 `consumerCode` 保证同一消费者只消费一次消息记录；算法执行日志状态 CAS 保证跨通道重复投递或并发消费时，不会重复生成输入文件或重复处理输出业务。
+`hk-common-message` 消息记录及 `consumerCode` 保证同一消费者只消费一次消息记录；算法执行日志状态 CAS
+保证跨通道重复投递或并发消费时，不会重复生成输入文件或重复处理输出业务。
 
-LOCAL、MQ 和 Redis 使用相同的 `MessagePublisher`、`MessageEnvelope` 和 `@MessageListener` 模型。消息通道及次级发送类型由 `businessType` 配置决定，缺少配置时直接拒绝发送。LOCAL 和 Redis 面向在线实例，需要离线恢复和可靠投递时应使用 MQ。
+LOCAL、MQ 和 Redis 使用相同的 `MessagePublisher`、`MessageEnvelope` 和 `@MessageListener` 模型。消息通道及次级发送类型由
+`businessType` 配置决定，缺少配置时直接拒绝发送。LOCAL 和 Redis 面向在线实例，需要离线恢复和可靠投递时应使用 MQ。
 
 ## 文件与进程
 

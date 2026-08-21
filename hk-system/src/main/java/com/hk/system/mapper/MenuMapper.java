@@ -1,6 +1,6 @@
 package com.hk.system.mapper;
 
-import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.hk.common.core.mybatis.mapper.BatchMapper;
 import com.hk.system.domain.Menu;
 import com.hk.system.domain.vo.RouteNode;
 import org.apache.ibatis.annotations.Param;
@@ -12,7 +12,7 @@ import java.util.List;
  *
  * @author hk
  */
-public interface MenuMapper extends BaseMapper<Menu> {
+public interface MenuMapper extends BatchMapper<Menu> {
     /**
      * 查询系统菜单列表
      *
@@ -40,7 +40,7 @@ public interface MenuMapper extends BaseMapper<Menu> {
     /**
      * 查询用户在指定系统中可访问的组合路由节点。
      *
-     * @param userId 用户ID
+     * @param userId   用户ID
      * @param systemId 系统标识
      * @return 路由节点列表
      */
@@ -61,8 +61,6 @@ public interface MenuMapper extends BaseMapper<Menu> {
      * @param menuId 菜单ID
      * @return 菜单信息
      */
-    Menu selectMenuById(Long menuId);
-
     /**
      * 是否存在菜单子节点
      *
@@ -77,16 +75,6 @@ public interface MenuMapper extends BaseMapper<Menu> {
      * @param menu 菜单信息
      * @return 结果
      */
-    int insertMenu(Menu menu);
-
-    /**
-     * 修改菜单信息
-     *
-     * @param menu 菜单信息
-     * @return 结果
-     */
-    int updateMenu(Menu menu);
-
     /**
      * 保存菜单排序
      *
@@ -100,8 +88,6 @@ public interface MenuMapper extends BaseMapper<Menu> {
      * @param menuId 菜单ID
      * @return 结果
      */
-    int deleteMenuById(Long menuId);
-
     /**
      * 校验菜单名称是否唯一
      *

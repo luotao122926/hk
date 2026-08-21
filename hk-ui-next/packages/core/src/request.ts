@@ -2,6 +2,7 @@ import {runtimeEnv} from '@hk/config/runtime'
 import {clearAuthSession, getAccessToken, getCurrentTenantId, getPermissionContext} from './storage'
 import {showError} from './prompt'
 import {createCurrentLoginRedirect} from './auth-guards'
+import {resolveListRequestSort} from './list-sort'
 
 export interface RequestOptions extends RequestInit {
     path: string
@@ -11,6 +12,20 @@ export interface RequestOptions extends RequestInit {
 
 let redirectingToLogin = false
 const REQUEST_WARN_MS = 300
+
+function resolveRequestPath(options: RequestOptions) {
+    const method = String(options.method || 'GET').toUpperCase()
+    const [pathname, queryString = ''] = options.path.split('?', 2)
+    if (method !== 'GET' || !pathname.toLowerCase().endsWith('/list')) return options.path
+
+    const query = new URLSearchParams(queryString)
+    if (!query.has('pageNum')) query.set('pageNum', '1')
+    if (!query.has('pageSize')) query.set('pageSize', '10')
+    const sort = resolveListRequestSort(pathname)
+    if (sort && !query.has('orderByColumn')) query.set('orderByColumn', sort.column)
+    if (sort && !query.has('isAsc')) query.set('isAsc', sort.direction)
+    return `${pathname}?${query.toString()}`
+}
 
 function isPerformanceLoggingEnabled() {
     return typeof window !== 'undefined'
@@ -69,6 +84,7 @@ async function parseResponse(response: Response) {
 
 export async function request<T>(options: RequestOptions): Promise<T> {
     const requestStartedAt = performance.now()
+    const requestPath = resolveRequestPath(options)
     const headers = new Headers(options.headers || {})
     const token = getAccessToken()
 
@@ -98,7 +114,7 @@ export async function request<T>(options: RequestOptions): Promise<T> {
 
     let response: Response
     try {
-        response = await fetch(`${runtimeEnv.gatewayOrigin}${options.path}`, {
+        response = await fetch(`${runtimeEnv.gatewayOrigin}${requestPath}`, {
             ...options,
             headers
         })

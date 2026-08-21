@@ -35,8 +35,8 @@ public abstract class AbstractProviderMessageChannel<S extends MessageChannelSen
     /**
      * 创建支持多个次级发送实现的一级消息通道。
      *
-     * @param channelType 当前一级消息通道类型
-     * @param senderList 当前一级通道的次级发送器列表
+     * @param channelType   当前一级消息通道类型
+     * @param senderList    当前一级通道的次级发送器列表
      * @param outboxGateway 发件箱状态回写网关
      */
     protected AbstractProviderMessageChannel(MessageChannelType channelType,
@@ -72,7 +72,7 @@ public abstract class AbstractProviderMessageChannel<S extends MessageChannelSen
     /**
      * 在次级发送器调用前执行当前一级通道的公共处理。
      *
-     * @param sender 已选择的次级发送器
+     * @param sender   已选择的次级发送器
      * @param envelope 消息信封
      */
     protected void beforeProviderSend(S sender, MessageEnvelope envelope) {

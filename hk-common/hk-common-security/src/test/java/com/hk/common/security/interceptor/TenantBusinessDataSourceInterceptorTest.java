@@ -16,14 +16,8 @@ import org.junit.jupiter.api.Test;
 
 import java.util.Map;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
 
 /**
  * 请求头驱动的租户业务数据源路由测试。
@@ -163,7 +157,7 @@ class TenantBusinessDataSourceInterceptorTest {
     /**
      * 设置测试所需的 Redis 登录态上下文。
      *
-     * @param userType 用户类型
+     * @param userType             用户类型
      * @param tenantDataSourceKeys 授权租户标识字符串与数据源键映射
      */
     private void setLoginUser(String userType, Map<String, String> tenantDataSourceKeys) {

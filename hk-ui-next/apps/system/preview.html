@@ -1,32 +1,32 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8"/>
-<title>System Select Preview</title>
+    <meta charset="UTF-8"/>
+    <title>System Select Preview</title>
 </head>
 <body>
 <div id="app"></div>
 <script type="module">
-import {createApp, ref} from 'vue'
-import SystemSelectField from '/src/components/SystemSelectField.vue'
-import SystemDateRangeField from '/src/components/SystemDateRangeField.vue'
-import '/src/assets/system-ui.css'
+    import {createApp, ref} from 'vue'
+    import SystemSelectField from '/src/components/SystemSelectField.vue'
+    import SystemDateRangeField from '/src/components/SystemDateRangeField.vue'
+    import '/src/assets/system-ui.css'
 
-const App = {
-  components: {SystemSelectField, SystemDateRangeField},
-  setup() {
-    const status = ref('')
-    const dept = ref('')
-    const start = ref('')
-    const end = ref('')
-    const options = [
-      {value: '0', label: '正常'},
-      {value: '1', label: '停用'},
-      {value: '2', label: '锁定'}
-    ]
-    return {status, dept, start, end, options}
-  },
-  template: `
+    const App = {
+        components: {SystemSelectField, SystemDateRangeField},
+        setup() {
+            const status = ref('')
+            const dept = ref('')
+            const start = ref('')
+            const end = ref('')
+            const options = [
+                {value: '0', label: '正常'},
+                {value: '1', label: '停用'},
+                {value: '2', label: '锁定'}
+            ]
+            return {status, dept, start, end, options}
+        },
+        template: `
     <div style="padding:24px;font-family:'Microsoft YaHei UI','PingFang SC','Noto Sans CJK SC',sans-serif">
       <div class="system-content">
         <div class="hk-panel" style="padding:16px;border:1px solid #e2edf5;border-radius:12px">
@@ -54,8 +54,8 @@ const App = {
       </div>
     </div>
   `
-}
-createApp(App).mount('#app')
+    }
+    createApp(App).mount('#app')
 </script>
 </body>
 </html>

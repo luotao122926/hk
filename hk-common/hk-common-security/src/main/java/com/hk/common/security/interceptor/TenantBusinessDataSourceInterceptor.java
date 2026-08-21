@@ -40,9 +40,9 @@ public class TenantBusinessDataSourceInterceptor implements AsyncHandlerIntercep
     /**
      * 在业务事务开启前完成租户数据源切换。
      *
-     * @param request HTTP 请求
+     * @param request  HTTP 请求
      * @param response HTTP 响应
-     * @param handler 当前处理器
+     * @param handler  当前处理器
      * @return 继续处理时返回 true
      */
     @Override
@@ -74,10 +74,10 @@ public class TenantBusinessDataSourceInterceptor implements AsyncHandlerIntercep
     /**
      * 请求完成后清理动态数据源和租户权限上下文。
      *
-     * @param request HTTP 请求
+     * @param request  HTTP 请求
      * @param response HTTP 响应
-     * @param handler 当前处理器
-     * @param ex 请求异常
+     * @param handler  当前处理器
+     * @param ex       请求异常
      */
     @Override
     public void afterCompletion(@NonNull HttpServletRequest request, @NonNull HttpServletResponse response, @NonNull Object handler, Exception ex) {
@@ -87,9 +87,9 @@ public class TenantBusinessDataSourceInterceptor implements AsyncHandlerIntercep
     /**
      * 请求进入异步处理后清理原始线程上下文。
      *
-     * @param request HTTP 请求
+     * @param request  HTTP 请求
      * @param response HTTP 响应
-     * @param handler 当前处理器
+     * @param handler  当前处理器
      */
     @Override
     public void afterConcurrentHandlingStarted(@NonNull HttpServletRequest request, @NonNull HttpServletResponse response, @NonNull Object handler) {
@@ -100,7 +100,7 @@ public class TenantBusinessDataSourceInterceptor implements AsyncHandlerIntercep
      * 校验当前登录用户的租户访问权限。
      *
      * @param loginUser 登录用户
-     * @param tenantId 目标租户标识
+     * @param tenantId  目标租户标识
      */
     private void checkTenantAccess(LoginUser loginUser, Long tenantId) {
         if (!UserConstants.isAdmin(loginUser.getUserid())
@@ -125,7 +125,7 @@ public class TenantBusinessDataSourceInterceptor implements AsyncHandlerIntercep
     /**
      * 根据登录态租户信息解析数据源键。
      *
-     * @param loginUser 登录用户
+     * @param loginUser    登录用户
      * @param tenantHeader 目标租户请求头
      * @return 数据源键，未找到时返回空
      */
@@ -138,7 +138,7 @@ public class TenantBusinessDataSourceInterceptor implements AsyncHandlerIntercep
      * 判断租户是否存在于登录态租户数据源映射中。
      *
      * @param tenantDataSourceKeys 授权租户标识字符串与数据源键映射
-     * @param tenantId 目标租户标识
+     * @param tenantId             目标租户标识
      * @return 存在时返回 true
      */
     private boolean containsTenant(Map<String, String> tenantDataSourceKeys, Long tenantId) {

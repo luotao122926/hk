@@ -8,3 +8,7 @@ spring:
     active: @profileActive@
   application:
     name: system
+
+mybatis-plus:
+  configuration:
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl

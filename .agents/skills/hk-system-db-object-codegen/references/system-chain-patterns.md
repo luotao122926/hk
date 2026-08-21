@@ -16,10 +16,12 @@ private Long postId;
 
 - Add Chinese JavaDoc to every field.
 - Add validation annotations only when the table/business rule clearly requires them:
-  - `@NotBlank(message = "...不能为空")`
-  - `@Size(min = 0, max = N, message = "...不能超过N个字符")`
-- Add `@Excel` annotations only when export/import is in scope or a nearby object with the same management style uses it.
-- Add `toString()` with `ToStringBuilder` when following older system entities such as `Config`; otherwise keep the newer local entity style if the closest object omits it.
+    - `@NotBlank(message = "...不能为空")`
+    - `@Size(min = 0, max = N, message = "...不能超过N个字符")`
+- Add `@Excel` annotations only when export/import is in scope or a nearby object with the same management style uses
+  it.
+- Add `toString()` with `ToStringBuilder` when following older system entities such as `Config`; otherwise keep the
+  newer local entity style if the closest object omits it.
 
 ## Controller
 
@@ -28,11 +30,12 @@ private Long postId;
 - Use `@RestController` and `@RequestMapping("/xxx")`.
 - Inject services with `@Resource`.
 - Standard methods:
-  - `GET /list`: call `startPage()`, service `selectXxxList(query)`, return `getDataTable(list)`.
-  - `GET /{id}`: return `success(service.getById(id))`.
-  - `POST`: validate uniqueness, set `createBy`, call `service.save(entity)`.
-  - `PUT`: validate uniqueness, set `updateBy`, call `service.updateById(entity)`.
-  - `DELETE /{ids}`: call `service.deleteXxxByIds(ids)` when custom delete validation exists; otherwise `removeBatchByIds`.
+  - `GET /list`: 仅接收一个实体或 DTO 查询对象，调用 `startPage()`、service `selectXxxList(query)` 并返回 `getDataTable(list)`；不得附加独立查询参数。
+    - `GET /{id}`: return `success(service.getById(id))`.
+    - `POST`: validate uniqueness, set `createBy`, call `service.save(entity)`.
+    - `PUT`: validate uniqueness, set `updateBy`, call `service.updateById(entity)`.
+    - `DELETE /{ids}`: call `service.deleteXxxByIds(ids)` when custom delete validation exists; otherwise
+      `removeBatchByIds`.
 - Use `@Log(title = "中文业务名", businessType = BusinessType.INSERT/UPDATE/DELETE/EXPORT)`.
 - Use the local error style:
 
@@ -102,7 +105,9 @@ return removeBatchByIds(Arrays.asList(xxxIds)) ? xxxIds.length : 0;
 ## Mapper Interface
 
 - Name: `XxxMapper`.
-- Extend `BaseMapper<Xxx>`.
+- 实体 Mapper 和纯关系 Mapper 均统一继承 `BatchMapper<Xxx>`，批量新增、批量修改能力直接在该接口中定义，不再设计额外的批量 Mapper 接口。
+- 不得声明与 `BaseMapper` 等价的单条查询、新增、修改和删除方法。简单 CRUD 由 Service 直接调用
+  `selectById`、`insert`、`updateById`、`deleteById` 或 `deleteByIds`。
 - Declare custom XML-backed methods only:
 
 ```java
@@ -119,9 +124,23 @@ Xxx checkXxxNameUnique(String xxxName);
 - Namespace: `com.hk.system.mapper.XxxMapper`.
 - Use a `resultMap` named `XxxResult`.
 - Use reusable SQL named `selectXxxVo` for the base select list.
+- 在实体 `resultMap` 下方集中放置基础字段 SQL；所有全字段实体查询必须通过 `<include>` 复用，不得在各个
+  `<select>` 中重复列清单。
+- 存在 `XxxVO` 时增加 `XxxVOResult` 和 `XxxVOColumns`，VO 查询统一引用 VO SQL。VO 没有额外字段时可以
+  通过 `extends="XxxResult"` 复用实体映射；存在额外联表字段时在 VO resultMap 中显式补充。
+- 批量新增拆分为 `batchInsertColumns` 和 `batchInsertValues` 两个 `<sql>`；`executeBatchInsert` 使用一次
+  `<foreach separator=",">` 生成单条多值 INSERT。
+- 批量修改拆分为 `batchUpdateSet` `<sql>`；每个可修改字段使用主键 `CASE WHEN`，
+  `executeBatchUpdate` 使用一条 UPDATE 和主键 `IN` 完成当前分片更新。
+- Java 侧通过 `BatchMapper` 默认方法按 500 条分片，也允许调用 `batchInsert(list, batchSize)` 或
+  `batchUpdate(list, batchSize)` 指定正数分片大小。XML 不负责分片，不得逐行生成分号分隔 SQL。
 - Map inherited base fields when the table has them:
-  - `create_by`, `create_time`, `update_by`, `update_time`, `remark`.
+    - `create_by`, `create_time`, `update_by`, `update_time`, `remark`.
 - List query style:
+
+列表查询必须覆盖
+DTO/查询对象中的全部可查询字段，并保留完整返回列。下例仅为结构示例，实际生成时必须按对象字段逐项扩展，不能机械地只生成名称和状态条件。主键、外键、枚举、布尔值和时间使用精确匹配，名称、编码和说明类文本按业务需要使用模糊匹配。分页、排序、运行时对象、树子节点、计算属性和敏感字段不直接拼接为普通条件。
+名称包含 `List` 的 XML 列表查询不得添加固定 `order by`，排序由调用方或公共分页排序上下文提供。
 
 ```xml
 <select id="selectXxxList" parameterType="com.hk.system.domain.Xxx" resultMap="XxxResult">

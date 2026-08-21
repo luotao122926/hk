@@ -32,7 +32,7 @@ public class RemoteMessageTemplateGateway implements MessageTemplateGateway {
     /**
      * 查询启用模板。
      *
-     * @param code 模板编码
+     * @param code    模板编码
      * @param channel 消息通道
      * @return 模板数据
      */

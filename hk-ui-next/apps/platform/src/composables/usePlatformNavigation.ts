@@ -1,5 +1,5 @@
 import {computed, type Ref, shallowRef, watch} from 'vue'
-import {setPermissionContext, type PermissionMenu, type PermissionPage, type PermissionResource} from '@hk/core'
+import {type PermissionMenu, type PermissionPage, type PermissionResource, setPermissionContext} from '@hk/core'
 
 export function usePlatformNavigation(resource: Ref<PermissionResource | null>) {
     const selectedSystemId = shallowRef('')

@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script lang="ts" setup>
 import {computed, reactive, shallowRef, watch} from 'vue'
 import type {RoleRow, TenantOption} from '@hk/core'
 import SystemDialog from './SystemDialog.vue'
@@ -92,18 +92,20 @@ function submit() {
       <div class="system-dialog-grid">
         <label class="system-dialog-field">
           <span>角色名称</span>
-          <input :value="form.roleName" class="system-input" disabled type="text" />
+          <input :value="form.roleName" class="system-input" disabled type="text"/>
         </label>
         <label class="system-dialog-field">
           <span>权限字符</span>
-          <input :value="form.roleKey" class="system-input" disabled type="text" />
+          <input :value="form.roleKey" class="system-input" disabled type="text"/>
         </label>
       </div>
     </section>
 
     <section class="system-dialog-section">
       <div class="tenant-scope-heading">
-        <p class="system-dialog-section-label">可访问租户 <span class="tenant-scope-count">已选择 {{ selectedTenantCount }} 个</span></p>
+        <p class="system-dialog-section-label">可访问租户 <span class="tenant-scope-count">已选择 {{
+            selectedTenantCount
+          }} 个</span></p>
         <label class="tenant-scope-all">
           <input
               :checked="allEnabledSelected"
@@ -117,7 +119,7 @@ function submit() {
 
       <label class="tenant-scope-search">
         <span class="sr-only">搜索租户</span>
-        <input v-model="tenantSearch" class="system-input" placeholder="搜索租户名称或编码" type="search" />
+        <input v-model="tenantSearch" class="system-input" placeholder="搜索租户名称或编码" type="search"/>
       </label>
 
       <div v-if="filteredTenantOptions.length" class="tenant-scope-list">

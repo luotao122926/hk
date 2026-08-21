@@ -47,7 +47,7 @@ public class DeptController extends BaseController {
     /**
      * 分页查询部门下拉选项。
      *
-     * @param query 部门查询条件
+     * @param query   部门查询条件
      * @param pageNum 页码
      * @return 部门下拉分页数据
      */

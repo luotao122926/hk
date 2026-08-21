@@ -36,8 +36,8 @@ public class FileStorageContext {
      * 创建文件存储上下文缓存。
      *
      * @param storageClients 文件存储客户端列表
-     * @param properties 公共文件组件配置属性
-     * @param logService 文件操作日志服务
+     * @param properties     公共文件组件配置属性
+     * @param logService     文件操作日志服务
      */
     public FileStorageContext(List<FileStorageClient> storageClients,
                               FileProperties properties,

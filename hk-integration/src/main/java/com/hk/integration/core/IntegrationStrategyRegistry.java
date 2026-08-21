@@ -8,11 +8,7 @@ import com.hk.integration.spi.IntegrationOutboundHandler;
 import com.hk.integration.spi.IntegrationTokenClient;
 import org.springframework.util.StringUtils;
 
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 
 /**
  * 第三方接口双向处理器注册中心。
@@ -40,9 +36,9 @@ public class IntegrationStrategyRegistry {
     /**
      * 创建第三方接口双向处理器注册中心。
      *
-     * @param inboundHandlers 第三方访问当前服务处理器
+     * @param inboundHandlers  第三方访问当前服务处理器
      * @param outboundHandlers 当前服务访问第三方处理器
-     * @param tokenClients 第三方 Token 客户端
+     * @param tokenClients     第三方 Token 客户端
      */
     public IntegrationStrategyRegistry(
             List<IntegrationInboundHandler> inboundHandlers,
@@ -69,7 +65,7 @@ public class IntegrationStrategyRegistry {
      * 查找第三方访问当前服务处理器。
      *
      * @param channelCode 第三方系统编码
-     * @param apiCode 第三方接口编码
+     * @param apiCode     第三方接口编码
      * @return 第三方访问当前服务处理器
      */
     public Optional<IntegrationInboundHandler> findInboundHandler(String channelCode, String apiCode) {
@@ -79,8 +75,8 @@ public class IntegrationStrategyRegistry {
     /**
      * 查找当前服务访问第三方处理器。
      *
-     * @param channelCode 第三方系统编码
-     * @param apiCode 第三方接口编码
+     * @param channelCode   第三方系统编码
+     * @param apiCode       第三方接口编码
      * @param operationType 操作类型
      * @return 当前服务访问第三方处理器
      */
@@ -96,7 +92,7 @@ public class IntegrationStrategyRegistry {
      * 查找第三方 Token 客户端。
      *
      * @param channelCode 第三方系统编码
-     * @param authType 鉴权类型
+     * @param authType    鉴权类型
      * @return 第三方 Token 客户端
      */
     public Optional<IntegrationTokenClient> findTokenClient(
@@ -109,10 +105,10 @@ public class IntegrationStrategyRegistry {
      * 注册扩展实现并拒绝重复键。
      *
      * @param targetMap 扩展实现映射
-     * @param key 注册键
-     * @param value 扩展实现
-     * @param typeName 扩展类型名称
-     * @param <T> 扩展实现类型
+     * @param key       注册键
+     * @param value     扩展实现
+     * @param typeName  扩展类型名称
+     * @param <T>       扩展实现类型
      */
     private <T> void register(Map<String, T> targetMap, String key, T value, String typeName) {
         if (targetMap.putIfAbsent(key, value) != null) {
@@ -124,7 +120,7 @@ public class IntegrationStrategyRegistry {
      * 生成渠道接口注册键。
      *
      * @param channelCode 第三方系统编码
-     * @param apiCode 第三方接口编码
+     * @param apiCode     第三方接口编码
      * @return 注册键
      */
     private String buildApiKey(String channelCode, String apiCode) {
@@ -134,8 +130,8 @@ public class IntegrationStrategyRegistry {
     /**
      * 生成当前服务访问第三方处理器注册键。
      *
-     * @param channelCode 第三方系统编码
-     * @param apiCode 第三方接口编码
+     * @param channelCode   第三方系统编码
+     * @param apiCode       第三方接口编码
      * @param operationType 操作类型
      * @return 注册键
      */
@@ -153,7 +149,7 @@ public class IntegrationStrategyRegistry {
      * 生成第三方 Token 客户端注册键。
      *
      * @param channelCode 第三方系统编码
-     * @param authType 鉴权类型
+     * @param authType    鉴权类型
      * @return 注册键
      */
     private String buildTokenKey(String channelCode, IntegrationAuthType authType) {
@@ -166,7 +162,7 @@ public class IntegrationStrategyRegistry {
     /**
      * 校验并标准化注册键字段。
      *
-     * @param value 原始字段值
+     * @param value     原始字段值
      * @param fieldName 字段名称
      * @return 标准化字段值
      */

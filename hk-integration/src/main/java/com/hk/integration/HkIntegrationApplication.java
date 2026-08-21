@@ -14,7 +14,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 @EnableCustomConfig
 @EnableRyFeignClients
 @SpringBootApplication
-    public class HkIntegrationApplication {
+public class HkIntegrationApplication {
 
     /**
      * 启动第三方接口集成服务。

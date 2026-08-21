@@ -28,7 +28,7 @@ public class CalculationAutoConfiguration {
     @Bean
     @ConditionalOnMissingBean
     public CalculationRuleRedisCache calculationRuleRedisCache(RedisService redisService,
-                                                                ObjectMapper objectMapper) {
+                                                               ObjectMapper objectMapper) {
         return new CalculationRuleRedisCache(redisService, objectMapper);
     }
 

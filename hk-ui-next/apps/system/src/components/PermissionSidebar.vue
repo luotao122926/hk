@@ -1,11 +1,11 @@
 <script lang="ts" setup>
-import { computed, onMounted, reactive } from 'vue'
-import { RouterLink } from 'vue-router'
-import type { PermissionMenu, PermissionPage } from '@hk/core/permission'
+import {computed, onMounted, reactive} from 'vue'
+import {RouterLink} from 'vue-router'
+import type {PermissionMenu, PermissionPage} from '@hk/core/permission'
 import SystemIcon from './SystemIcon.vue'
-import { permissionPageLocation, usePermissionNavigation } from '../composables/usePermissionNavigation'
+import {permissionPageLocation, usePermissionNavigation} from '../composables/usePermissionNavigation'
 
-const { menus, selectedSystem, isActive, load } = usePermissionNavigation()
+const {menus, selectedSystem, isActive, load} = usePermissionNavigation()
 const collapsed = defineModel<boolean>('collapsed', {default: false})
 const collapsedMenus = reactive<Record<string, boolean>>({})
 const collapsedPages = reactive<Record<string, boolean>>({})
@@ -57,7 +57,7 @@ function orderPages(pages: PermissionPage[]) {
 const visibleMenus = computed<SidebarMenu[]>(() => (menus.value || []).map(menu => ({
   menu,
   pages: orderPages(menu.pages || []).filter(item =>
-    item.ancestorIds.every(ancestorId => !collapsedPages[ancestorId])
+      item.ancestorIds.every(ancestorId => !collapsedPages[ancestorId])
   )
 })))
 
@@ -94,11 +94,11 @@ onMounted(() => load())
       <span v-if="collapsed" class="permission-sidebar__mark">HK</span>
       <p v-else class="permission-sidebar__system-name">{{ selectedSystem?.name || '系统管理' }}</p>
       <button
-        :aria-label="collapsed ? '展开左侧菜单' : '收拢左侧菜单'"
-        :title="collapsed ? '展开左侧菜单' : '收拢左侧菜单'"
-        class="permission-sidebar__collapse"
-        type="button"
-        @click="collapsed = !collapsed"
+          :aria-label="collapsed ? '展开左侧菜单' : '收拢左侧菜单'"
+          :title="collapsed ? '展开左侧菜单' : '收拢左侧菜单'"
+          class="permission-sidebar__collapse"
+          type="button"
+          @click="collapsed = !collapsed"
       >
         <span aria-hidden="true">{{ collapsed ? '›' : '‹' }}</span>
       </button>
@@ -107,45 +107,45 @@ onMounted(() => load())
     <nav aria-label="系统菜单" class="permission-sidebar__nav">
       <section v-for="entry in visibleMenus" :key="entry.menu.menuId" class="permission-menu">
         <button
-          class="permission-menu__trigger"
-          type="button"
-          :title="collapsed ? entry.menu.name : undefined"
-          :aria-expanded="!isMenuCollapsed(entry.menu)"
-          @click="toggleMenu(entry.menu)"
+            :aria-expanded="!isMenuCollapsed(entry.menu)"
+            :title="collapsed ? entry.menu.name : undefined"
+            class="permission-menu__trigger"
+            type="button"
+            @click="toggleMenu(entry.menu)"
         >
-          <SystemIcon :value="entry.menu.icon || entry.menu.path || entry.menu.name" class="permission-menu__icon" />
+          <SystemIcon :value="entry.menu.icon || entry.menu.path || entry.menu.name" class="permission-menu__icon"/>
           <span class="permission-menu__title">{{ entry.menu.name }}</span>
-          <span class="permission-menu__chevron" :class="{ 'is-collapsed': isMenuCollapsed(entry.menu) }">⌄</span>
+          <span :class="{ 'is-collapsed': isMenuCollapsed(entry.menu) }" class="permission-menu__chevron">⌄</span>
         </button>
 
         <Transition name="permission-submenu">
           <div v-show="!isMenuCollapsed(entry.menu)" class="permission-menu__pages">
             <div
-              v-for="item in entry.pages"
-              :key="item.page.pageId"
-              :class="{ 'permission-page-row--child': item.depth > 0 }"
-              :style="{ '--permission-page-depth': item.depth }"
-              class="permission-page-row"
+                v-for="item in entry.pages"
+                :key="item.page.pageId"
+                :class="{ 'permission-page-row--child': item.depth > 0 }"
+                :style="{ '--permission-page-depth': item.depth }"
+                class="permission-page-row"
             >
               <RouterLink
-              :class="{
+                  :class="{
                 'permission-page--active': isActive(item.page)
               }"
-              :to="permissionPageLocation({ system: selectedSystem!, menu: entry.menu, page: item.page })"
-              :title="collapsed ? item.page.name : undefined"
-              class="permission-page"
+                  :title="collapsed ? item.page.name : undefined"
+                  :to="permissionPageLocation({ system: selectedSystem!, menu: entry.menu, page: item.page })"
+                  class="permission-page"
               >
-                <SystemIcon :value="item.page.icon || item.page.path || item.page.name" class="permission-page__icon" />
+                <SystemIcon :value="item.page.icon || item.page.path || item.page.name" class="permission-page__icon"/>
                 <span class="permission-page__text">{{ item.page.name }}</span>
               </RouterLink>
               <button
-                v-if="item.hasChildren"
-                :aria-expanded="!isPageCollapsed(item.page)"
-                :aria-label="isPageCollapsed(item.page) ? `展开${item.page.name}` : `收拢${item.page.name}`"
-                :title="isPageCollapsed(item.page) ? '展开子页面' : '收拢子页面'"
-                class="permission-page__toggle"
-                type="button"
-                @click="togglePage(item.page)"
+                  v-if="item.hasChildren"
+                  :aria-expanded="!isPageCollapsed(item.page)"
+                  :aria-label="isPageCollapsed(item.page) ? `展开${item.page.name}` : `收拢${item.page.name}`"
+                  :title="isPageCollapsed(item.page) ? '展开子页面' : '收拢子页面'"
+                  class="permission-page__toggle"
+                  type="button"
+                  @click="togglePage(item.page)"
               >
                 <span :class="{ 'is-collapsed': isPageCollapsed(item.page) }" aria-hidden="true">⌄</span>
               </button>

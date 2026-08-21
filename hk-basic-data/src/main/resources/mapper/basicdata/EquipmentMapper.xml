@@ -15,6 +15,7 @@
         <result property="updateTime" column="update_time"/>
         <result property="remark" column="remark"/>
     </resultMap>
+    <resultMap id="EquipmentVOResult" type="com.hk.basicdata.domain.vo.EquipmentVO" extends="EquipmentResult"/>
 
     <sql id="selectEquipmentVo">
         select id,
@@ -29,21 +30,76 @@
                remark
         from equipment
     </sql>
+    <sql id="EquipmentVOColumns">
+        <include refid="selectEquipmentVo"/>
+    </sql>
+
+    <sql id="batchInsertColumns">
+        equipment_code, equipment_name, arrival_time, status, create_by, create_time, remark
+    </sql>
+
+    <sql id="batchInsertValues">
+        <foreach collection="list" item="item" separator=",">
+            (#{item.equipmentCode}, #{item.equipmentName}, #{item.arrivalTime}, #{item.status}, #{item.createBy}, current_timestamp, #{item.remark})
+        </foreach>
+    </sql>
+
+    <sql id="batchUpdateSet">
+        equipment_code = case id
+            <foreach collection="list" item="item">
+                when #{item.id} then #{item.equipmentCode}
+            </foreach>
+        end,
+        equipment_name = case id
+            <foreach collection="list" item="item">
+                when #{item.id} then #{item.equipmentName}
+            </foreach>
+        end,
+        arrival_time = case id
+            <foreach collection="list" item="item">
+                when #{item.id} then #{item.arrivalTime}
+            </foreach>
+        end,
+        status = case id
+            <foreach collection="list" item="item">
+                when #{item.id} then #{item.status}
+            </foreach>
+        end,
+        update_by = case id
+            <foreach collection="list" item="item">
+                when #{item.id} then #{item.updateBy}
+            </foreach>
+        end,
+        update_time = current_timestamp,
+        remark = case id
+            <foreach collection="list" item="item">
+                when #{item.id} then #{item.remark}
+            </foreach>
+        end
+    </sql>
 
     <select id="selectEquipmentList" parameterType="com.hk.basicdata.domain.Equipment" resultMap="EquipmentResult">
         <include refid="selectEquipmentVo"/>
         <where>
+            <if test="id != null">
+                and id = #{id}
+            </if>
             <if test="equipmentCode != null and equipmentCode != ''">
                 and equipment_code like concat('%', #{equipmentCode}, '%')
             </if>
             <if test="equipmentName != null and equipmentName != ''">
                 and equipment_name like concat('%', #{equipmentName}, '%')
             </if>
+            <if test="arrivalTime != null">
+                and arrival_time = #{arrivalTime}
+            </if>
             <if test="status != null and status != ''">
                 and status = #{status}
             </if>
+            <if test="remark != null and remark != ''">
+                and remark like concat('%', #{remark}, '%')
+            </if>
         </where>
-        order by id desc
     </select>
 
     <select id="selectByEquipmentCode" parameterType="java.lang.String" resultMap="EquipmentResult">
@@ -51,4 +107,18 @@
         where equipment_code = #{equipmentCode}
         limit 1
     </select>
+
+    <insert id="executeBatchInsert">
+        insert into equipment (<include refid="batchInsertColumns"/>)
+        values <include refid="batchInsertValues"/>
+    </insert>
+
+    <update id="executeBatchUpdate">
+        update equipment
+        set <include refid="batchUpdateSet"/>
+        where id in
+        <foreach collection="list" item="item" open="(" separator="," close=")">
+            #{item.id}
+        </foreach>
+    </update>
 </mapper>

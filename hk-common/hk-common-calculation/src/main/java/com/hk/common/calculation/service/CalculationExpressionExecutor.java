@@ -40,7 +40,7 @@ public class CalculationExpressionExecutor {
      * 直接执行指定的计算规则定义，适用于规则保存前测试。
      *
      * @param definition 计算规则定义
-     * @param input 输入参数
+     * @param input      输入参数
      * @return 公共计算结果
      */
     public CalculationResult execute(CalculationRuleDefinition definition, Map<String, Object> input) {
@@ -51,7 +51,7 @@ public class CalculationExpressionExecutor {
      * 根据规则编码从 Redis 获取规则并执行计算。
      *
      * @param ruleCode 规则编码
-     * @param input 输入参数
+     * @param input    输入参数
      * @return 公共计算结果
      */
     public CalculationResult execute(String ruleCode, Map<String, Object> input) {
