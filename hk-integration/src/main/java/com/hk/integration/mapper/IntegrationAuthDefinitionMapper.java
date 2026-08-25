@@ -1,6 +1,6 @@
 package com.hk.integration.mapper;
 
-import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.hk.common.core.mybatis.mapper.BatchMapper;
 import com.hk.integration.enums.IntegrationDirection;
 import com.hk.integration.model.IntegrationAuthDefinition;
 import org.apache.ibatis.annotations.Param;
@@ -11,7 +11,7 @@ import org.apache.ibatis.annotations.Param;
  * @author hk
  * @date 2026-08-04 09:41:34
  */
-public interface IntegrationAuthDefinitionMapper extends BaseMapper<IntegrationAuthDefinition> {
+public interface IntegrationAuthDefinitionMapper extends BatchMapper<IntegrationAuthDefinition> {
 
     /**
      * 根据第三方系统编码和鉴权方向查询启用的鉴权配置。

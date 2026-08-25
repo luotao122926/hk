@@ -1,6 +1,6 @@
 package com.hk.system.mapper;
 
-import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.hk.common.core.mybatis.mapper.BatchMapper;
 import com.hk.system.domain.RoleMenu;
 import org.apache.ibatis.annotations.Param;
 
@@ -12,7 +12,7 @@ import java.util.List;
  * @author hk
  * @date 2026-08-11 10:21:00
  */
-public interface RoleMenuMapper extends BaseMapper<RoleMenu> {
+public interface RoleMenuMapper extends BatchMapper<RoleMenu> {
 
     /**
      * 查询角色已授权的菜单标识。

@@ -1,6 +1,6 @@
 package com.hk.system.service.impl;
 
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.hk.common.core.mybatis.service.BatchServiceImpl;
 import com.hk.common.core.constant.UserConstants;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.utils.StringUtils;
@@ -23,10 +23,10 @@ import java.util.*;
  * 系统模块管理服务实现。
  *
  * @author hk
- * @date 2026-08-11 10:21:00
+ * @date 2026-08-21 14:09:47
  */
 @Service
-public class SystemServiceImpl extends ServiceImpl<SystemMapper, System> implements ISystemService {
+public class SystemServiceImpl extends BatchServiceImpl<SystemMapper, System> implements ISystemService {
     private static final String SYSTEM_MANAGEMENT_TYPE = "0";
     private static final String BUSINESS_PLATFORM_TYPE = "1";
     @Resource
@@ -37,15 +37,6 @@ public class SystemServiceImpl extends ServiceImpl<SystemMapper, System> impleme
 
     @Resource
     private MenuMapper menuMapper;
-
-    @Resource
-    private PageMapper pageMapper;
-
-    @Resource
-    private BtnMapper btnMapper;
-
-    @Resource
-    private MenuPageMapper menuPageMapper;
 
     @Resource
     private RoleMenuMapper roleMenuMapper;
@@ -90,11 +81,15 @@ public class SystemServiceImpl extends ServiceImpl<SystemMapper, System> impleme
         return systemMenuMapper.selectMenuListBySystemId(systemId);
     }
 
+    /**
+     * 查询统一的系统菜单树，并标记指定系统已关联的菜单。
+     *
+     * @param systemId 系统标识，非正数表示不标记关联资源
+     * @return 统一菜单树及当前系统关联节点标识
+     */
     @Override
     public SystemResourceTree selectSystemResourceTree(Long systemId) {
-        List<Menu> menus = menuMapper.selectMenuList(new Menu());
-        List<Page> pages = pageMapper.selectPageAll();
-        List<Btn> buttons = btnMapper.selectBtnAll();
+        List<Menu> menus = menuMapper.selectMenuList(new com.hk.system.domain.dto.MenuDTO());
         List<Long> checkedMenuIds = systemId == null || systemId <= 0
                 ? List.of()
                 : systemMenuMapper.selectMenuListBySystemId(systemId);
@@ -108,29 +103,6 @@ public class SystemServiceImpl extends ServiceImpl<SystemMapper, System> impleme
             nodeMap.put(node.getId(), node);
             childrenByParent.computeIfAbsent(menuKey(menu.getParentId()), key -> new ArrayList<>()).add(node);
         }
-        Map<Long, Page> pageById = pages.stream().collect(java.util.stream.Collectors.toMap(
-                Page::getPageId, page -> page, (left, right) -> left));
-        List<MenuPage> menuPages = menuPageMapper.selectMenuPageList(new MenuPage()).stream()
-                .filter(relation -> Objects.equals(systemId, relation.getSystemId()))
-                .toList();
-        for (MenuPage relation : menuPages) {
-            Page page = pageById.get(relation.getPageId());
-            if (page == null) {
-                continue;
-            }
-            SystemResourceTreeNode node = new SystemResourceTreeNode(
-                    pageKey(page.getPageId()), page.getPageName(), "C", true);
-            nodeMap.put(node.getId(), node);
-            String parentKey = page.getParentId() == null || page.getParentId() == 0
-                    ? menuKey(relation.getMenuId())
-                    : pageKey(page.getParentId());
-            childrenByParent.computeIfAbsent(parentKey, key -> new ArrayList<>()).add(node);
-        }
-        for (Btn button : buttons) {
-            SystemResourceTreeNode node = new SystemResourceTreeNode(
-                    btnKey(button.getBtnId()), button.getBtnName(), "F", true);
-            childrenByParent.computeIfAbsent(pageKey(button.getPageId()), key -> new ArrayList<>()).add(node);
-        }
         for (Map.Entry<String, List<SystemResourceTreeNode>> entry : childrenByParent.entrySet()) {
             SystemResourceTreeNode parent = nodeMap.get(entry.getKey());
             if (parent != null) {
@@ -143,7 +115,7 @@ public class SystemServiceImpl extends ServiceImpl<SystemMapper, System> impleme
         for (Long menuId : checkedMenuIds) {
             SystemResourceTreeNode node = nodeMap.get(menuKey(menuId));
             if (node != null) {
-                collectCheckedKeys(node, checkedKeys);
+                checkedKeys.add(node.getId());
             }
         }
         return new SystemResourceTree(roots, checkedKeys);
@@ -337,22 +309,14 @@ public class SystemServiceImpl extends ServiceImpl<SystemMapper, System> impleme
         }
     }
 
+    /**
+     * 生成菜单节点标识。
+     *
+     * @param id 菜单标识
+     * @return 菜单节点标识
+     */
     private String menuKey(Long id) {
         return "menu:" + (id == null ? 0L : id);
     }
 
-    private String pageKey(Long id) {
-        return "page:" + (id == null ? 0L : id);
-    }
-
-    private String btnKey(Long id) {
-        return "btn:" + (id == null ? 0L : id);
-    }
-
-    private void collectCheckedKeys(SystemResourceTreeNode node, List<String> checkedKeys) {
-        checkedKeys.add(node.getId());
-        for (SystemResourceTreeNode child : node.getChildren()) {
-            collectCheckedKeys(child, checkedKeys);
-        }
-    }
 }

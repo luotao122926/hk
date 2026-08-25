@@ -1,8 +1,10 @@
-import {computed, reactive, ref} from 'vue'
+import {computed, reactive, ref, watch} from 'vue'
 import {
     createDept,
     deleteDept,
+    type DeptTreeNode,
     type DeptRow,
+    getDeptTreeSelect,
     getDept,
     listDeptExcludeChild,
     listDepts,
@@ -33,11 +35,13 @@ function createEmptyDept(parentId: string | number = 0): DeptRow {
     }
 }
 
-function flattenOptions(nodes: DeptRow[], level = 0): ParentOption[] {
+function flattenOptions(nodes: Array<DeptRow | DeptTreeNode>, level = 0): ParentOption[] {
     return nodes.flatMap((node) => {
         const prefix = level > 0 ? `${'  '.repeat(level)}- ` : ''
+        const value = 'id' in node ? node.id : node.deptId || 0
+        const label = 'label' in node ? node.label : node.deptName
         return [
-            {value: node.deptId || 0, label: `${prefix}${node.deptName}`},
+            {value, label: `${prefix}${label}`},
             ...flattenOptions(node.children || [], level + 1)
         ]
     })
@@ -78,23 +82,27 @@ export function useSystemDepts() {
         status: ''
     })
 
-    const allViewRows = computed(() => flattenRows(rows.value))
-    const total = computed(() => allViewRows.value.length)
-    const viewRows = computed(() => {
-        const start = (query.pageNum - 1) * query.pageSize
-        return allViewRows.value.slice(start, start + query.pageSize)
-    })
+    const total = ref(0)
+    const viewRows = computed(() => flattenRows(rows.value))
     const hasRows = computed(() => total.value > 0)
+
+    watch(
+        () => [query.pageNum, query.pageSize],
+        () => fetchDepts()
+    )
 
     async function fetchDepts() {
         loading.value = true
         errorMessage.value = ''
         try {
             const response = await listDepts({
+                pageNum: query.pageNum,
+                pageSize: query.pageSize,
                 deptName: query.deptName,
                 status: query.status
             })
-            rows.value = response.data || []
+            rows.value = response.rows || []
+            total.value = response.total || 0
             query.pageNum = Math.min(query.pageNum, Math.max(1, Math.ceil(total.value / query.pageSize)))
         } catch (error) {
             errorMessage.value = error instanceof Error ? error.message : '获取部门列表失败'
@@ -106,7 +114,7 @@ export function useSystemDepts() {
     async function loadParentOptions(mode: 'create' | 'edit', deptId?: string | number) {
         const response = mode === 'edit' && deptId !== undefined
             ? await listDeptExcludeChild(deptId)
-            : await listDepts({})
+            : await getDeptTreeSelect()
         parentOptions.value = [
             {value: 0, label: '顶级部门'},
             ...flattenOptions(response.data || [])

@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import SystemSelectField from './SystemSelectField.vue'
+import SystemBooleanSwitch from './SystemBooleanSwitch.vue'
 
 import {computed, reactive, watch} from 'vue'
 import type {PageRow, SystemModuleRow} from '@hk/core'
@@ -148,12 +149,12 @@ function handleSubmit() {
       </header>
 
       <div class="resource-form-grid">
-        <label>
+        <label v-if="form.pageId == null">
           <span>所属系统</span>
           <SystemSelectField v-model="form.systemId" :options="systems" disabled option-label="systemName"
                              option-value="systemId" placeholder="请选择"/>
         </label>
-        <label>
+        <label v-if="form.pageId == null">
           <span>所属菜单</span>
           <SystemSelectField v-model="form.menuId" :disabled="menus.length === 0" :options="menus" :placeholder="menus.length ? '请选择' : '当前系统暂无菜单'"
                              option-label="label" option-value="value"
@@ -198,11 +199,11 @@ function handleSubmit() {
           <SystemSelectField v-model="form.visible" :options="[{value:'0',label:'显示'},{value:'1',label:'隐藏'}]"
                              placeholder="请选择"/>
         </label>
-        <label>
+        <div class="resource-form-switch">
           <span>缓存</span>
-          <SystemSelectField v-model="form.isCache" :options="[{value:'0',label:'缓存'},{value:'1',label:'不缓存'}]"
-                             placeholder="请选择"/>
-        </label>
+          <SystemBooleanSwitch v-model="form.isCache" active-label="缓存" active-value="0" aria-label="页面缓存"
+                               inactive-label="不缓存" inactive-value="1"/>
+        </div>
       </div>
 
       <label class="resource-remark">
@@ -277,12 +278,12 @@ function handleSubmit() {
   gap: 14px
 }
 
-.resource-form-grid label, .resource-remark {
+.resource-form-grid label, .resource-form-switch, .resource-remark {
   display: grid;
   gap: 7px
 }
 
-.resource-form-grid span, .resource-remark span {
+.resource-form-grid > :is(label, .resource-form-switch) > span, .resource-remark > span {
   color: #334155;
   font-size: 12px;
   font-weight: 700

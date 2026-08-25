@@ -80,8 +80,7 @@
                  left join sys_system_menu sm on sm.system_id = s.system_id
                  left join sys_menu m on m.menu_id = sm.menu_id
             and m.status = '0'
-                 left join sys_menu_page mp on mp.system_id = s.system_id
-            and mp.menu_id = m.menu_id
+                 left join sys_menu_page mp on mp.menu_id = m.menu_id
                  left join sys_page p on p.page_id = mp.page_id
             and p.status = '0'
                  left join sys_btn b on b.page_id = mp.page_id
@@ -93,7 +92,7 @@
                                                                     join sys_user_role ur on ur.role_id = rb.role_id
                                                                     join sys_role r on r.role_id = rb.role_id and r.status = '0'
                                                            where ur.user_id = #{userId}
-                                                             and rb.system_id = mp.system_id
+                                                             and rb.system_id = s.system_id
                                                              and rb.menu_id = mp.menu_id
                                                              and rb.page_id = mp.page_id
                                                              and rb.btn_id = b.btn_id)
@@ -107,7 +106,7 @@
                                                                        join sys_user_role ur on ur.role_id = rc.role_id
                                                                        join sys_role r on r.role_id = rc.role_id and r.status = '0'
                                                               where ur.user_id = #{userId}
-                                                                and rc.system_id = mp.system_id
+                                                                and rc.system_id = s.system_id
                                                                 and rc.menu_id = mp.menu_id
                                                                 and rc.page_id = mp.page_id
                                                                 and rc.column_id = c.column_id)
@@ -142,7 +141,7 @@
                                     join sys_user_role ur on ur.role_id = rp.role_id
                                     join sys_role r on r.role_id = rp.role_id and r.status = '0'
                            where ur.user_id = #{userId}
-                             and rp.system_id = mp.system_id
+                             and rp.system_id = s.system_id
                              and rp.menu_id = mp.menu_id
                              and rp.page_id = mp.page_id)
             )

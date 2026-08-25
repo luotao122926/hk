@@ -3,12 +3,24 @@ package com.hk.job.service.excel;
 import com.hk.common.core.importer.service.AbstractExcelService;
 import com.hk.job.domain.SysJobLog;
 import com.hk.job.service.ISysJobLogService;
+import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
 @Service
 public class SysJobLogExcelService extends AbstractExcelService<SysJobLog, ISysJobLogService> {
+
+    /**
+     * 任务日志服务。
+     */
+    @Resource
+    private ISysJobLogService jobLogService;
+
+    @Override
+    protected ISysJobLogService getService() {
+        return jobLogService;
+    }
 
     public String getBusinessType() {
         return "jobLog";
@@ -19,7 +31,7 @@ public class SysJobLogExcelService extends AbstractExcelService<SysJobLog, ISysJ
     }
 
     public List<SysJobLog> selectExportData(SysJobLog query) {
-        return service.selectJobLogList(query);
+        return getService().selectJobLogList(query);
     }
 
 }

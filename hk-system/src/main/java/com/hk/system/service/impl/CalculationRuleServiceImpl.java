@@ -1,6 +1,6 @@
 package com.hk.system.service.impl;
 
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.hk.common.core.mybatis.service.BatchServiceImpl;
 import com.hk.common.calculation.cache.CalculationRuleRedisCache;
 import com.hk.common.calculation.model.CalculationInputDefinition;
 import com.hk.common.calculation.model.CalculationResult;
@@ -40,7 +40,7 @@ import java.util.stream.Collectors;
  */
 @Service
 @Slf4j
-public class CalculationRuleServiceImpl extends ServiceImpl<CalculationRuleMapper, CalculationRule>
+public class CalculationRuleServiceImpl extends BatchServiceImpl<CalculationRuleMapper, CalculationRule>
         implements ICalculationRuleService, ApplicationRunner {
 
     /**

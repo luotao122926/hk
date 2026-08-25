@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import SystemSelectField from './SystemSelectField.vue'
+import SystemBooleanSwitch from './SystemBooleanSwitch.vue'
 
 import {reactive, watch} from 'vue'
 import type {JobRow} from '@hk/core'
@@ -74,11 +75,11 @@ function handleSubmit() {
                              :options="[{value:'1',label:'立即执行'},{value:'2',label:'执行一次'},{value:'3',label:'放弃执行'}]"
                              placeholder="请选择"/>
         </label>
-        <label class="dialog-field">
+        <div class="dialog-field">
           <span>并发执行</span>
-          <SystemSelectField v-model="localModel.concurrent"
-                             :options="[{value:'0',label:'允许'},{value:'1',label:'禁止'}]" placeholder="请选择"/>
-        </label>
+          <SystemBooleanSwitch v-model="localModel.concurrent" active-label="允许" active-value="0"
+                               aria-label="并发执行" inactive-label="禁止" inactive-value="1"/>
+        </div>
         <label class="dialog-field">
           <span>任务状态</span>
           <SystemSelectField v-model="localModel.status" :options="[{value:'0',label:'正常'},{value:'1',label:'暂停'}]"

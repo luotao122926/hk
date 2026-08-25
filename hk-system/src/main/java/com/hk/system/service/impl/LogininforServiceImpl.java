@@ -1,6 +1,6 @@
 package com.hk.system.service.impl;
 
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.hk.common.core.mybatis.service.BatchServiceImpl;
 import com.hk.system.api.domain.Logininfor;
 import com.hk.system.mapper.LogininforMapper;
 import com.hk.system.service.ILogininforService;
@@ -15,7 +15,7 @@ import java.util.List;
  * @author hk
  */
 @Service
-public class LogininforServiceImpl extends ServiceImpl<LogininforMapper, Logininfor> implements ILogininforService {
+public class LogininforServiceImpl extends BatchServiceImpl<LogininforMapper, Logininfor> implements ILogininforService {
 
     @Resource
     private LogininforMapper logininforMapper;

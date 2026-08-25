@@ -1,6 +1,6 @@
 package com.hk.algorithm.mapper;
 
-import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.hk.common.core.mybatis.mapper.BatchMapper;
 import com.hk.algorithm.domain.AlgorithmExecutionLog;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
@@ -15,7 +15,7 @@ import java.util.List;
  * @date 2026-07-28 17:23:35
  */
 @Mapper
-public interface AlgorithmExecutionLogMapper extends BaseMapper<AlgorithmExecutionLog> {
+public interface AlgorithmExecutionLogMapper extends BatchMapper<AlgorithmExecutionLog> {
     /**
      * 锁定全局最早的等待任务。
      *

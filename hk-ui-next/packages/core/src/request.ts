@@ -10,6 +10,12 @@ export interface RequestOptions extends RequestInit {
     redirectOnUnauthorized?: boolean
 }
 
+export type DownloadQuery = object
+
+export interface DownloadOptions {
+    includePagination?: boolean
+}
+
 let redirectingToLogin = false
 const REQUEST_WARN_MS = 300
 
@@ -82,9 +88,7 @@ async function parseResponse(response: Response) {
     return response.text()
 }
 
-export async function request<T>(options: RequestOptions): Promise<T> {
-    const requestStartedAt = performance.now()
-    const requestPath = resolveRequestPath(options)
+function buildRequestHeaders(options: RequestOptions) {
     const headers = new Headers(options.headers || {})
     const token = getAccessToken()
 
@@ -111,6 +115,100 @@ export async function request<T>(options: RequestOptions): Promise<T> {
         if (menuId != null && menuId !== '') headers.set('X-Menu-Id', String(menuId))
         if (pageId != null && pageId !== '') headers.set('X-Page-Id', String(pageId))
     }
+
+    return headers
+}
+
+function resolveDownloadFilename(response: Response, fallbackFilename: string) {
+    const disposition = response.headers.get('content-disposition') || ''
+    const encodedMatch = disposition.match(/filename\*=UTF-8''([^;]+)/i)
+    const plainMatch = disposition.match(/filename="?([^";]+)"?/i)
+    const encodedName = encodedMatch?.[1]
+    let filename = plainMatch?.[1] || fallbackFilename
+    if (encodedName) {
+        try {
+            filename = decodeURIComponent(encodedName)
+        } catch {
+            filename = encodedName
+        }
+    }
+    return filename.replace(/[\\/]/g, '_')
+}
+
+function buildDownloadBody(query: DownloadQuery, options: DownloadOptions = {}) {
+    const body = new URLSearchParams()
+    Object.entries(query).forEach(([key, value]) => {
+        const isPageControl = key === 'pageNum' || key === 'pageSize' || key === 'orderByColumn' || key === 'isAsc'
+        if ((!options.includePagination && isPageControl)
+            || value === undefined || value === null || value === '') {
+            return
+        }
+        const requestKey = key === 'beginTime' || key === 'endTime' ? `params[${key}]` : key
+        if (Array.isArray(value)) {
+            value.forEach(item => body.append(requestKey, String(item)))
+            return
+        }
+        body.set(requestKey, String(value))
+    })
+    return body
+}
+
+export async function downloadFile(path: string, query: DownloadQuery, fallbackFilename: string,
+                                   downloadOptions: DownloadOptions = {}): Promise<void> {
+    const options: RequestOptions = {
+        path,
+        method: 'POST',
+        body: buildDownloadBody(query, downloadOptions),
+        headers: {'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8'}
+    }
+    const requestStartedAt = performance.now()
+    let response: Response
+    try {
+        response = await fetch(`${runtimeEnv.gatewayOrigin}${path}`, {
+            ...options,
+            headers: buildRequestHeaders(options)
+        })
+    } catch (error) {
+        logRequestDuration(options, requestStartedAt, true)
+        const message = error instanceof Error && error.message
+            ? error.message
+            : '文件导出失败，请检查后端服务或网络连接'
+        void showError(message)
+        throw error
+    }
+
+    const contentType = response.headers.get('content-type') || ''
+    if (!response.ok || contentType.includes('application/json')) {
+        const payload = await parseResponse(response)
+        logRequestDuration(options, requestStartedAt, true)
+        const payloadCode = getPayloadCode(payload)
+        if (response.status === 401 || payloadCode === 401) {
+            clearAuthSession()
+            redirectToLogin()
+            throw new Error(getPayloadMessage(payload, '登录状态已过期，请重新登录'))
+        }
+        const message = getPayloadMessage(payload, `文件导出失败，状态码 ${response.status}`)
+        void showError(message)
+        throw new Error(message)
+    }
+
+    const blob = await response.blob()
+    logRequestDuration(options, requestStartedAt)
+    const objectUrl = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = objectUrl
+    link.download = resolveDownloadFilename(response, fallbackFilename)
+    link.style.display = 'none'
+    document.body.appendChild(link)
+    link.click()
+    link.remove()
+    URL.revokeObjectURL(objectUrl)
+}
+
+export async function request<T>(options: RequestOptions): Promise<T> {
+    const requestStartedAt = performance.now()
+    const requestPath = resolveRequestPath(options)
+    const headers = buildRequestHeaders(options)
 
     let response: Response
     try {

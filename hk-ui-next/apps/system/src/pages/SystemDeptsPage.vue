@@ -36,13 +36,19 @@ const {
 } = useSystemDepts()
 
 async function handleSearch() {
+  if (query.pageNum === 1) {
+    await fetchDepts()
+    return
+  }
   query.pageNum = 1
-  await fetchDepts()
 }
 
 async function handleReset() {
+  const wasFirstPage = query.pageNum === 1
   resetFilters()
-  await fetchDepts()
+  if (wasFirstPage) {
+    await fetchDepts()
+  }
 }
 
 async function handleDelete(deptId: string | number) {

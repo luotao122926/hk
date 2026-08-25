@@ -4,8 +4,9 @@ import SystemSelectField from '../components/SystemSelectField.vue'
 import {onMounted} from 'vue'
 import {AppShell} from '@hk/ui/shell'
 import {getService, runtimeEnv} from '@hk/config/runtime'
-import {exportCsv, formatDisplayTime, type NoticeRow, showNotice} from '@hk/core'
+import {showNotice} from '@hk/core'
 import NoticeReadUsersDialog from '../components/NoticeReadUsersDialog.vue'
+import SystemExcelActions from '../components/SystemExcelActions.vue'
 import SystemMoreActions from '../components/SystemMoreActions.vue'
 import SystemPagination from '../components/SystemPagination.vue'
 import SystemAuditTableColumns from '../components/SystemAuditTableColumns.vue'
@@ -51,18 +52,6 @@ const {
 async function handleSearch() {
   query.pageNum = 1
   await fetchNotices()
-}
-
-function handleExport() {
-  exportCsv<NoticeRow>('system-notices.csv', [
-    {label: '公告编号', value: 'noticeId'},
-    {label: '公告标题', value: 'noticeTitle'},
-    {label: '公告类型', value: (row) => (row.noticeType === '2' ? '公告' : '通知')},
-    {label: '状态', value: (row) => (row.status === '0' ? '正常' : '关闭')},
-    {label: '创建人', value: 'createBy'},
-    {label: '创建时间', value: (row) => formatDisplayTime(row.createTime)},
-    {label: '公告内容', value: 'noticeContent'}
-  ], rows.value)
 }
 
 async function handleReset() {
@@ -139,12 +128,16 @@ onMounted(fetchNotices)
               }}
             </button>
             <button class="notice-btn notice-btn--create" data-button-name="新增" @click="openCreateForm">新增</button>
-            <SystemMoreActions>
+            <SystemExcelActions
+                business-type="notice"
+                filename="通知公告.xlsx"
+                :has-rows="rows.length > 0"
+                :query="query"
+                service-name="system"
+                @imported="fetchNotices"
+            >
               <button class="notice-btn notice-btn--plain" data-button-name="重置" @click="handleReset">重置</button>
-              <button :disabled="!rows.length" class="notice-btn notice-btn--warning" data-button-name="导出"
-                      @click="handleExport">导出
-              </button>
-            </SystemMoreActions>
+            </SystemExcelActions>
           </div>
         </div>
       </section>

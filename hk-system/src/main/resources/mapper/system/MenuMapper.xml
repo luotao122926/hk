@@ -137,7 +137,7 @@
         end
     </sql>
 
-    <select id="selectMenuList" parameterType="com.hk.system.domain.Menu" resultMap="SysMenuResult">
+    <select id="selectMenuList" parameterType="com.hk.system.domain.dto.MenuDTO" resultMap="SysMenuResult">
         <include refid="selectMenuVo"/>
         <where>
             <if test="menuId != null">
@@ -215,58 +215,18 @@
                               p.create_time
               from sys_page p
                        join sys_menu_page mp on mp.page_id = p.page_id
+                       join sys_system_menu sm on sm.menu_id = mp.menu_id
               where p.status = '0'
-                and mp.system_id = #{systemId}) routes
+                and sm.system_id = #{systemId}) routes
         order by routes.parent_id, routes.order_num, routes.node_id
     </select>
 
-    <select id="selectMenuListByUserId" parameterType="com.hk.system.domain.Menu" resultMap="SysMenuResult">
-        select distinct m.menu_id, m.parent_id, m.menu_name, m.path, m.visible,
-        m.status, m.is_frame, m.is_cache, m.perms, m.icon,
-        m.order_num, m.create_by, m.create_time, m.update_by, m.update_time, m.remark,
-        (select min(sm2.system_id) from sys_system_menu sm2 where sm2.menu_id = m.menu_id) as system_id
-        from sys_menu m
-        join sys_role_menu rm on rm.menu_id = m.menu_id
-        join sys_user_role ur on ur.role_id = rm.role_id
-        join sys_role ro on ro.role_id = ur.role_id
-        where ur.user_id = #{params.userId} and ro.status = '0'
-        <if test="menuId != null">
-            and m.menu_id = #{menuId}
-        </if>
-        <if test="parentId != null">
-            and m.parent_id = #{parentId}
-        </if>
-        <if test="menuName != null and menuName != ''">
-            and m.menu_name like concat('%', #{menuName}, '%')
-        </if>
-        <if test="orderNum != null">
-            and m.order_num = #{orderNum}
-        </if>
-        <if test="path != null and path != ''">
-            and m.path like concat('%', #{path}, '%')
-        </if>
-        <if test="isFrame != null and isFrame != ''">
-            and m.is_frame = #{isFrame}
-        </if>
-        <if test="isCache != null and isCache != ''">
-            and m.is_cache = #{isCache}
-        </if>
-        <if test="visible != null and visible != ''">
-            and m.visible = #{visible}
-        </if>
-        <if test="status != null and status != ''">
-            and m.status = #{status}
-        </if>
-        <if test="icon != null and icon != ''">
-            and m.icon = #{icon}
-        </if>
-        <if test="remark != null and remark != ''">
-            and m.remark like concat('%', #{remark}, '%')
-        </if>
-        <if test="params.systemId != null">
-            and exists (select 1 from sys_system_menu sm where sm.menu_id = m.menu_id and sm.system_id =
-            #{params.systemId})
-        </if>
+    <select id="selectMenuListBySystemId" resultMap="SysMenuResult">
+        <include refid="selectMenuVo"/>
+        where exists (select 1
+                      from sys_system_menu sm
+                      where sm.menu_id = sys_menu.menu_id
+                        and sm.system_id = #{systemId})
     </select>
 
     <select id="selectRouteTreeByUserId" parameterType="java.lang.Long" resultMap="RouteNodeResult">
@@ -320,8 +280,7 @@
                 and p.status = '0'
                 and exists (select 1
                             from sys_menu_page mp
-                            where mp.system_id = #{systemId}
-                              and mp.menu_id = rp.menu_id
+                            where mp.menu_id = rp.menu_id
                               and mp.page_id = p.page_id)) routes
         order by routes.parent_id, routes.order_num, routes.node_id
     </select>

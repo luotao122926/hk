@@ -1,6 +1,6 @@
 package com.hk.job.mapper;
 
-import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.hk.common.core.mybatis.mapper.BatchMapper;
 import com.hk.job.domain.SysJob;
 
 import java.util.List;
@@ -10,7 +10,7 @@ import java.util.List;
  *
  * @author hk
  */
-public interface SysJobMapper extends BaseMapper<SysJob> {
+public interface SysJobMapper extends BatchMapper<SysJob> {
     List<SysJob> selectJobList(SysJob job);
 
     List<SysJob> selectJobAll();

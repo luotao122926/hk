@@ -1,6 +1,6 @@
 package com.hk.system.service.impl;
 
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.hk.common.core.mybatis.service.BatchServiceImpl;
 import com.hk.common.core.common.factory.CommonEnumFactory;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.utils.StringUtils;
@@ -23,7 +23,7 @@ import java.util.*;
  * @date 2026-08-17 14:15:08
  */
 @Service
-public class ColumnServiceImpl extends ServiceImpl<ColumnMapper, Column> implements IColumnService {
+public class ColumnServiceImpl extends BatchServiceImpl<ColumnMapper, Column> implements IColumnService {
     @Resource
     private ColumnMapper columnMapper;
 

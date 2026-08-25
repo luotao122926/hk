@@ -12,7 +12,6 @@ const props = defineProps<{
   modelValue: SystemModuleRow
   menuOptions: TreeNode[]
   checkedKeys: Array<string | number>
-  readonlyTree?: boolean
   errorMessage?: string
 }>()
 
@@ -72,9 +71,6 @@ function collectKeys(node: TreeNode, keys: string[] = []) {
 }
 
 function toggleNode(node: TreeNode, checked: boolean) {
-  if (props.readonlyTree) {
-    return
-  }
   const next = new Set(localCheckedKeys)
   for (const key of collectKeys(node)) {
     if (checked) {
@@ -100,7 +96,7 @@ function handleSubmit() {
     icon: form.icon?.trim(),
     path: form.path?.trim(),
     remark: form.remark?.trim(),
-    menuIds: props.readonlyTree ? [...(form.menuIds || [])] : extractMenuIds()
+    menuIds: extractMenuIds()
   })
 }
 </script>
@@ -152,10 +148,10 @@ function handleSubmit() {
         </label>
 
         <fieldset class="module-menu-field">
-          <legend>资源授权树</legend>
+          <legend>菜单管理</legend>
           <div class="module-menu-list">
             <div v-if="menuOptions.length" class="module-menu-list__header">
-              <span>资源名称</span>
+              <span>菜单名称</span>
               <span>类型</span>
               <span>状态</span>
             </div>
@@ -163,10 +159,9 @@ function handleSubmit() {
                 v-if="menuOptions.length"
                 :checked-keys="localCheckedKeys"
                 :nodes="menuOptions"
-                :readonly="readonlyTree"
                 @toggle="toggleNode"
             />
-            <p v-else class="module-menu-empty">暂无可关联资源</p>
+            <p v-else class="module-menu-empty">暂无可关联菜单</p>
           </div>
         </fieldset>
 

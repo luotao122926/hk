@@ -1,6 +1,6 @@
 package com.hk.system.mapper;
 
-import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.hk.common.core.mybatis.mapper.BatchMapper;
 import com.hk.system.domain.Notice;
 import com.hk.system.domain.NoticeRead;
 import org.apache.ibatis.annotations.Param;
@@ -13,7 +13,7 @@ import java.util.Map;
  *
  * @author hk
  */
-public interface NoticeReadMapper extends BaseMapper<NoticeRead> {
+public interface NoticeReadMapper extends BatchMapper<NoticeRead> {
     /**
      * 新增已读记录（忽略重复）
      *

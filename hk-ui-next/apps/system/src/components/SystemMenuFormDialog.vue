@@ -1,8 +1,10 @@
 <script lang="ts" setup>
 import SystemSelectField from './SystemSelectField.vue'
+import SystemMenuTreeList from './SystemMenuTreeList.vue'
+import SystemBooleanSwitch from './SystemBooleanSwitch.vue'
 
 import {reactive, watch} from 'vue'
-import type {MenuMutationPayload, SystemModuleRow} from '@hk/core'
+import type {MenuMutationPayload, SystemModuleRow, TreeNode} from '@hk/core'
 
 interface MenuOption {
   value: string | number
@@ -16,6 +18,8 @@ const props = defineProps<{
   modelValue: MenuMutationPayload
   parentOptions: MenuOption[]
   systems: SystemModuleRow[]
+  pageOptions: TreeNode[]
+  pageCheckedKeys: Array<string | number>
 }>()
 
 const emit = defineEmits<{
@@ -37,6 +41,7 @@ const localModel = reactive<MenuMutationPayload>({
   status: '0',
   remark: ''
 })
+const localPageCheckedKeys = reactive<string[]>([])
 
 watch(
     () => props.modelValue,
@@ -60,12 +65,42 @@ watch(
     {immediate: true, deep: true}
 )
 
+watch(
+    () => props.pageCheckedKeys,
+    (value) => {
+      localPageCheckedKeys.splice(0, localPageCheckedKeys.length, ...value.map(String))
+    },
+    {immediate: true, deep: true}
+)
+
+function collectKeys(node: TreeNode, keys: string[] = []) {
+  keys.push(String(node.id))
+  for (const child of node.children || []) collectKeys(child, keys)
+  return keys
+}
+
+function togglePageNode(node: TreeNode, checked: boolean) {
+  const next = new Set(localPageCheckedKeys)
+  for (const key of collectKeys(node)) {
+    if (checked) next.add(key)
+    else next.delete(key)
+  }
+  localPageCheckedKeys.splice(0, localPageCheckedKeys.length, ...next)
+}
+
+function extractPageIds() {
+  return localPageCheckedKeys
+      .filter((key) => key.startsWith('page:'))
+      .map((key) => key.replace(/^page:/, ''))
+}
+
 function handleSubmit() {
   emit('submit', {
     ...localModel,
     menuName: localModel.menuName.trim(),
     path: localModel.path?.trim(),
-    remark: localModel.remark?.trim()
+    remark: localModel.remark?.trim(),
+    pageIds: extractPageIds()
   })
 }
 </script>
@@ -114,11 +149,11 @@ function handleSubmit() {
           <input v-model="localModel.path" placeholder="请输入路由地址" type="text"/>
         </label>
 
-        <label class="dialog-field">
+        <div class="dialog-field">
           <span>是否外链</span>
-          <SystemSelectField v-model="localModel.isFrame" :options="[{value:'1',label:'否'},{value:'0',label:'是'}]"
-                             placeholder="请选择"/>
-        </label>
+          <SystemBooleanSwitch v-model="localModel.isFrame" active-value="0" aria-label="是否外链"
+                               inactive-value="1"/>
+        </div>
 
         <label class="dialog-field">
           <span>显示状态</span>
@@ -136,6 +171,24 @@ function handleSubmit() {
           <span>备注</span>
           <textarea v-model="localModel.remark" placeholder="请输入备注" rows="3"/>
         </label>
+
+        <fieldset class="menu-page-field">
+          <legend>关联页面及子页面</legend>
+          <div class="menu-page-list">
+            <div v-if="pageOptions.length" class="menu-page-list__header">
+              <span>资源名称</span>
+              <span>类型</span>
+              <span>状态</span>
+            </div>
+            <SystemMenuTreeList
+                v-if="pageOptions.length"
+                :checked-keys="localPageCheckedKeys"
+                :nodes="pageOptions"
+                @toggle="togglePageNode"
+            />
+            <p v-else class="menu-page-empty">暂无可关联页面</p>
+          </div>
+        </fieldset>
       </div>
 
       <footer class="dialog-footer">
@@ -161,6 +214,8 @@ function handleSubmit() {
 
 .dialog-card {
   width: min(920px, 100%);
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
   border-radius: 20px;
   background: #fff;
   padding: 24px;
@@ -203,6 +258,52 @@ function handleSubmit() {
 
 .dialog-field--full {
   grid-column: 1 / -1;
+}
+
+.menu-page-field {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  grid-column: 1 / -1;
+}
+
+.menu-page-field legend {
+  color: #334155;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.menu-page-list {
+  max-height: 320px;
+  margin-top: 8px;
+  overflow-y: auto;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  border-radius: 6px;
+}
+
+.menu-page-list__header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  min-height: 38px;
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) 72px 82px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px 0 46px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.24);
+  background: #f1f5f9;
+  color: #475569;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.menu-page-empty {
+  margin: 0;
+  padding: 28px 16px;
+  color: #64748b;
+  text-align: center;
 }
 
 .dialog-field span {

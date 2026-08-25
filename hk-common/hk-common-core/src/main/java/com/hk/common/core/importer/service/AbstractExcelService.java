@@ -15,6 +15,7 @@ import com.hk.common.core.utils.StringUtils;
 import com.hk.common.core.utils.bean.BeanValidators;
 import com.hk.common.core.utils.poi.ExcelUtil;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.annotation.Resource;
 import jakarta.validation.Validator;
 import org.springframework.beans.BeanWrapperImpl;
 import org.springframework.stereotype.Service;
@@ -33,11 +34,13 @@ import java.util.*;
 @Service
 public abstract class AbstractExcelService<T, M extends IService<T>> implements ImportStrategy<T>, ExportStrategy<T> {
 
+    @Resource
     protected Validator validator;
 
+    @Resource
     protected ImportLogService importLogService;
 
-    protected M service;
+    protected abstract M getService();
 
     /**
      * 获取导入实体类型
@@ -164,13 +167,13 @@ public abstract class AbstractExcelService<T, M extends IService<T>> implements 
     @Override
     public void export(HttpServletResponse response, List<T> data) {
         ExcelUtil<T> util = buildStrictExportUtil();
-        util.exportExcel(response, data, null);
+        util.exportExcel(response, data, getSheetName());
     }
 
     @Override
     public void exportTemplate(HttpServletResponse response) {
         ExcelUtil<T> util = buildStrictExportUtil();
-        util.exportExcel(response, new ArrayList<>(), null);
+        util.exportExcel(response, new ArrayList<>(), getSheetName());
     }
 
     protected void saveData(List<T> dataList, boolean updateSupport, String operName) {
@@ -191,10 +194,10 @@ public abstract class AbstractExcelService<T, M extends IService<T>> implements 
             }
         }
         if (!inserts.isEmpty()) {
-            service.saveBatch(inserts);
+            getService().saveBatch(inserts);
         }
         if (!updates.isEmpty()) {
-            service.updateBatchById(updates);
+            getService().updateBatchById(updates);
         }
     }
 

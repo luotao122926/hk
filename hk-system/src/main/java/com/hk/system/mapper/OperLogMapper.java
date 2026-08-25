@@ -1,6 +1,6 @@
 package com.hk.system.mapper;
 
-import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.hk.common.core.mybatis.mapper.BatchMapper;
 import com.hk.system.api.domain.OperLog;
 
 import java.util.List;
@@ -10,7 +10,7 @@ import java.util.List;
  *
  * @author hk
  */
-public interface OperLogMapper extends BaseMapper<OperLog> {
+public interface OperLogMapper extends BatchMapper<OperLog> {
     /**
      * 查询系统操作日志集合
      *

@@ -2,7 +2,7 @@ package com.hk.system.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.hk.common.core.mybatis.service.BatchServiceImpl;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.hk.common.core.utils.StringUtils;
@@ -37,7 +37,7 @@ import static com.hk.message.core.constant.MessageCoreConstants.CONSUME_STATUS_N
  * @date 2026-07-29 16:20:00
  */
 @Service
-public class MessageServiceImpl extends ServiceImpl<MessageTemplateMapper, MessageTemplate>
+public class MessageServiceImpl extends BatchServiceImpl<MessageTemplateMapper, MessageTemplate>
         implements IMessageService {
     /**
      * 模板数据访问接口。

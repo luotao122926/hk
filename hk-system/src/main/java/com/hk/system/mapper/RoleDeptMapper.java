@@ -1,6 +1,6 @@
 package com.hk.system.mapper;
 
-import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.hk.common.core.mybatis.mapper.BatchMapper;
 import com.hk.system.domain.RoleDept;
 
 import java.util.List;
@@ -10,7 +10,7 @@ import java.util.List;
  *
  * @author hk
  */
-public interface RoleDeptMapper extends BaseMapper<RoleDept> {
+public interface RoleDeptMapper extends BatchMapper<RoleDept> {
     /**
      * 通过角色ID删除角色和部门关联
      *

@@ -46,7 +46,9 @@ public class SecurityUtils {
     }
 
     /**
-     * Gets the permission tree restored from the current user's Redis session.
+     * 获取从当前用户 Redis 会话恢复的权限资源树。
+     *
+     * @return 登录会话权限资源树
      */
     public static PermissionResource getPermissionResource() {
         return SecurityContextHolder.get(SecurityConstants.PERMISSION_RESOURCE, PermissionResource.class);

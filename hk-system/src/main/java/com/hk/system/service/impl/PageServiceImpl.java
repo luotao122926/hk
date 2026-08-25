@@ -1,9 +1,10 @@
 package com.hk.system.service.impl;
 
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.hk.common.core.mybatis.service.BatchServiceImpl;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.system.domain.MenuPage;
 import com.hk.system.domain.Page;
+import com.hk.system.domain.dto.PageDTO;
 import com.hk.system.mapper.*;
 import com.hk.system.service.IPageService;
 import jakarta.annotation.Resource;
@@ -21,7 +22,7 @@ import java.util.stream.Collectors;
  * @date 2026-08-11 10:21:00
  */
 @Service
-public class PageServiceImpl extends ServiceImpl<PageMapper, Page> implements IPageService {
+public class PageServiceImpl extends BatchServiceImpl<PageMapper, Page> implements IPageService {
     @Resource
     private PageMapper pageMapper;
 
@@ -46,7 +47,7 @@ public class PageServiceImpl extends ServiceImpl<PageMapper, Page> implements IP
     private RoleColumnMapper roleColumnMapper;
 
     @Override
-    public List<Page> selectPageList(Page query) {
+    public List<Page> selectPageList(PageDTO query) {
         return pageMapper.selectPageList(query);
     }
 
@@ -70,7 +71,14 @@ public class PageServiceImpl extends ServiceImpl<PageMapper, Page> implements IP
         if (systemId == null) {
             return menuPageMapper.selectByPageId(pageId);
         }
-        return menuPageMapper.selectBySystemAndPage(systemId, pageId);
+        List<Long> systemMenuIds = systemMenuMapper.selectMenuListBySystemId(systemId);
+        if (systemMenuIds == null || systemMenuIds.isEmpty()) {
+            return null;
+        }
+        return menuPageMapper.selectByMenuIds(systemMenuIds).stream()
+                .filter(relation -> Objects.equals(pageId, relation.getPageId()))
+                .findFirst()
+                .orElse(null);
     }
 
     @Override
@@ -83,7 +91,7 @@ public class PageServiceImpl extends ServiceImpl<PageMapper, Page> implements IP
     public int insertPageWithMenu(Page page, Long systemId, Long menuId) {
         validatePageRelation(page, systemId, menuId);
         int rows = pageMapper.insert(page);
-        savePageRelation(page.getPageId(), systemId, menuId);
+        savePageRelation(page.getPageId(), menuId);
         return rows;
     }
 
@@ -103,7 +111,7 @@ public class PageServiceImpl extends ServiceImpl<PageMapper, Page> implements IP
     public int updatePageWithMenu(Page page, Long systemId, Long menuId) {
         validatePageRelation(page, systemId, menuId);
         int rows = pageMapper.updateById(page);
-        savePageRelation(page.getPageId(), systemId, menuId);
+        savePageRelation(page.getPageId(), menuId);
         return rows;
     }
 
@@ -137,7 +145,13 @@ public class PageServiceImpl extends ServiceImpl<PageMapper, Page> implements IP
     @Transactional(rollbackFor = Exception.class)
     public void copyPageToMenu(Long pageId, Long sourceSystemId, Long targetSystemId,
                                Long targetMenuId) {
-        MenuPage sourceRelation = menuPageMapper.selectBySystemAndPage(sourceSystemId, pageId);
+        List<Long> sourceMenuIds = systemMenuMapper.selectMenuListBySystemId(sourceSystemId);
+        MenuPage sourceRelation = sourceMenuIds == null || sourceMenuIds.isEmpty()
+                ? null
+                : menuPageMapper.selectByMenuIds(sourceMenuIds).stream()
+                .filter(relation -> Objects.equals(pageId, relation.getPageId()))
+                .findFirst()
+                .orElse(null);
         if (sourceRelation == null) {
             throw new ServiceException("来源页面不属于当前系统");
         }
@@ -160,7 +174,6 @@ public class PageServiceImpl extends ServiceImpl<PageMapper, Page> implements IP
         List<MenuPage> targetRelations = sourcePageIds.stream()
                 .map(sourcePageId -> {
                     MenuPage target = new MenuPage();
-                    target.setSystemId(targetSystemId);
                     target.setMenuId(targetMenuId);
                     target.setPageId(sourcePageId);
                     return target;
@@ -229,33 +242,24 @@ public class PageServiceImpl extends ServiceImpl<PageMapper, Page> implements IP
         if (page.getPageId() != null && page.getPageId().equals(parentId)) {
             throw new ServiceException("父页面不能选择当前页面");
         }
-        MenuPage parentRelation = menuPageMapper.selectBySystemAndPage(systemId, parentId);
-        if (parentRelation == null || !menuId.equals(parentRelation.getMenuId())) {
+        boolean parentInMenu = menuPageMapper.selectByMenuIds(Collections.singletonList(menuId)).stream()
+                .anyMatch(relation -> Objects.equals(parentId, relation.getPageId()));
+        if (!parentInMenu) {
             throw new ServiceException("父页面不属于当前菜单");
         }
     }
 
     /**
-     * 保存页面在指定系统中的菜单关联。
+     * 保存页面与菜单的全局关联。
      *
      * @param pageId   页面标识
-     * @param systemId 系统标识
      * @param menuId   菜单标识
      */
-    private void savePageRelation(Long pageId, Long systemId, Long menuId) {
+    private void savePageRelation(Long pageId, Long menuId) {
         if (pageId == null) {
             throw new ServiceException("页面保存失败，未生成页面标识");
         }
-        MenuPage previousRelation = menuPageMapper.selectBySystemAndPage(systemId, pageId);
-        if (previousRelation != null && !Objects.equals(previousRelation.getMenuId(), menuId)) {
-            roleColumnMapper.deleteBySystemAndPage(systemId, pageId);
-            roleBtnMapper.deleteBySystemAndPage(systemId, pageId);
-            rolePageMapper.deleteBySystemAndPage(systemId, pageId);
-            pageBtnMapper.deleteBySystemAndPage(systemId, pageId);
-        }
-        menuPageMapper.deleteBySystemAndPage(systemId, pageId);
         MenuPage relation = new MenuPage();
-        relation.setSystemId(systemId);
         relation.setMenuId(menuId);
         relation.setPageId(pageId);
         menuPageMapper.batchInsert(Collections.singletonList(relation));

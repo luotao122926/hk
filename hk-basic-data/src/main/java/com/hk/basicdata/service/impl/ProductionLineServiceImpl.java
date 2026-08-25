@@ -1,6 +1,6 @@
 package com.hk.basicdata.service.impl;
 
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.hk.common.core.mybatis.service.BatchServiceImpl;
 import com.hk.basicdata.domain.ProductionLine;
 import com.hk.basicdata.mapper.ProductionLineMapper;
 import com.hk.basicdata.service.IProductionLineService;
@@ -18,7 +18,7 @@ import java.util.List;
  * @date 2026-08-18 00:00:00
  */
 @Service
-public class ProductionLineServiceImpl extends ServiceImpl<ProductionLineMapper, ProductionLine>
+public class ProductionLineServiceImpl extends BatchServiceImpl<ProductionLineMapper, ProductionLine>
         implements IProductionLineService {
 
     /**

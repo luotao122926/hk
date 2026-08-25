@@ -1,5 +1,6 @@
 import {request} from './request'
 import type {SystemAuditFields} from './system-api-model'
+import {getAllCommonApiOptions, type LabelValue} from './common-option-api'
 
 export interface DictTypeListQuery {
     pageNum?: number
@@ -115,11 +116,20 @@ export function refreshDictCache() {
     })
 }
 
-export function listDictTypeOptions() {
-    return request<{ data: DictTypeRow[] }>({
-        path: '/system/dict/type/optionselect',
-        method: 'GET'
-    })
+interface DictTypeOption extends LabelValue {
+    dictName?: string
+    dictType?: string
+}
+
+export async function listDictTypeOptions() {
+    const options = await getAllCommonApiOptions<string | number, DictTypeOption>(
+        '/system/dict/type/options', {}, true
+    )
+    return {data: options.map(option => ({
+        dictId: option.value,
+        dictName: option.dictName || option.label,
+        dictType: option.dictType || ''
+    }))}
 }
 
 export function listDictData(query: DictDataListQuery) {

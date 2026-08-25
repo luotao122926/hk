@@ -2,6 +2,7 @@
 import {computed, reactive, watch} from 'vue'
 import type {TreeNode} from '@hk/core'
 import SystemIcon from './SystemIcon.vue'
+import SystemTreeToggleButton from './SystemTreeToggleButton.vue'
 
 type ResourceNodeType = 'BTN' | 'COLUMN'
 
@@ -133,15 +134,13 @@ function handleChildToggle(node: TreeNode, checked: boolean) {
   <ul :class="{ 'resource-tree--nested': level > 0 }" class="resource-tree">
     <li v-for="node in ordinaryNodes" :key="String(node.id)" class="resource-tree__item">
       <div :class="`is-${normalizedNodeType(node).toLowerCase()}`" class="resource-tree__row">
-        <button
+        <SystemTreeToggleButton
             v-if="node.children?.length"
-            :aria-label="isExpanded(node) ? '收起' : '展开'"
+            :expanded="isExpanded(node)"
+            :label="node.label"
             class="resource-tree__expand"
-            type="button"
-            @click="toggleExpanded(node)"
-        >
-          {{ isExpanded(node) ? '−' : '+' }}
-        </button>
+            @toggle="toggleExpanded(node)"
+        />
         <span v-else class="resource-tree__spacer"></span>
         <label class="resource-tree__check">
           <input
@@ -170,14 +169,12 @@ function handleChildToggle(node: TreeNode, checked: boolean) {
         class="resource-tree__item resource-tree__group"
     >
       <div class="resource-tree__group-header">
-        <button
-            :aria-label="isGroupExpanded(group) ? `收起${group.label}` : `展开${group.label}`"
+        <SystemTreeToggleButton
+            :expanded="isGroupExpanded(group)"
+            :label="group.label"
             class="resource-tree__expand"
-            type="button"
-            @click="toggleGroupExpanded(group)"
-        >
-          {{ isGroupExpanded(group) ? '−' : '+' }}
-        </button>
+            @toggle="toggleGroupExpanded(group)"
+        />
         <label class="resource-tree__group-check">
           <input
               :checked="isGroupSelected(group)"
@@ -205,6 +202,7 @@ function handleChildToggle(node: TreeNode, checked: boolean) {
 
 <style scoped>
 .resource-tree {
+  --system-tree-node-line-height: 18px;
   display: grid;
   gap: 4px;
   margin: 0;
@@ -227,19 +225,8 @@ function handleChildToggle(node: TreeNode, checked: boolean) {
 
 .resource-tree__expand,
 .resource-tree__spacer {
-  width: 24px !important;
-  min-width: 24px !important;
-}
-
-.resource-tree__expand {
-  height: 24px !important;
-  min-height: 24px !important;
-  padding: 0 !important;
-  border: 1px solid #cbd5e1;
-  border-radius: 4px !important;
-  background: #fff;
-  color: #334155;
-  cursor: pointer;
+  width: var(--system-tree-node-line-height) !important;
+  min-width: var(--system-tree-node-line-height) !important;
 }
 
 .resource-tree__check {
@@ -248,6 +235,7 @@ function handleChildToggle(node: TreeNode, checked: boolean) {
   gap: 8px;
   color: #1e293b;
   font-size: 13px;
+  line-height: var(--system-tree-node-line-height);
   cursor: pointer;
 }
 
@@ -309,6 +297,7 @@ function handleChildToggle(node: TreeNode, checked: boolean) {
 
 .resource-tree__group-check strong {
   font-size: 13px;
+  line-height: var(--system-tree-node-line-height);
 }
 
 .resource-tree__group-check > span:last-child {

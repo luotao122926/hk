@@ -11,6 +11,7 @@ import com.hk.common.core.importer.model.ImportResult;
 import com.hk.common.core.importer.strategy.ImportStrategy;
 import com.hk.common.core.model.LabelValue;
 import com.hk.common.core.utils.StringUtils;
+import com.hk.common.core.utils.PageUtils;
 import com.hk.common.core.web.domain.AjaxResult;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
@@ -63,21 +64,47 @@ public class CommonController {
         excelStrategyRegistry.requireImportStrategy(businessType).importTemplate(response);
     }
 
+    /**
+     * 通过公共 Excel 策略导出业务数据。
+     *
+     * @param businessType Excel 业务类型
+     * @param exportScope  导出范围，CURRENT 表示当前页，ALL 表示全部查询结果
+     * @param request      HTTP 请求
+     * @param response     HTTP 响应
+     */
     @PostMapping("/common/export/data/{businessType}")
     public void export(@PathVariable String businessType,
+                       @RequestParam(value = "exportScope", defaultValue = "ALL") String exportScope,
                        HttpServletRequest request,
                        HttpServletResponse response) {
         ExportStrategy<?> strategy = excelStrategyRegistry.requireExportStrategy(businessType);
         Object query = BeanUtils.instantiateClass(strategy.getEntityClass());
         ServletRequestDataBinder binder = new ServletRequestDataBinder(query, "query");
         binder.bind(request);
-        export(response, strategy, query);
+        export(response, strategy, query, "CURRENT".equalsIgnoreCase(exportScope));
     }
 
-    private <T> void export(HttpServletResponse response, ExportStrategy<T> strategy, Object query) {
-        T typedQuery = strategy.getEntityClass().cast(query);
-        List<T> data = strategy.selectExportData(typedQuery);
-        strategy.export(response, data);
+    /**
+     * 执行公共 Excel 数据导出。
+     *
+     * @param response    HTTP 响应
+     * @param strategy    Excel 导出策略
+     * @param query       业务查询对象
+     * @param currentPage 是否仅导出当前页
+     * @param <T>         业务实体类型
+     */
+    private <T> void export(HttpServletResponse response, ExportStrategy<T> strategy, Object query,
+                            boolean currentPage) {
+        try {
+            if (currentPage) {
+                PageUtils.startPage();
+            }
+            T typedQuery = strategy.getEntityClass().cast(query);
+            List<T> data = strategy.selectExportData(typedQuery);
+            strategy.export(response, data);
+        } finally {
+            PageUtils.clearPage();
+        }
     }
 
     @PostMapping("/common/export/template/{businessType}")

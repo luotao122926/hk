@@ -30,6 +30,8 @@ const {
   formTitle,
   formModel,
   parentOptions,
+  pageOptions,
+  pageCheckedKeys,
   systems,
   loadOptions,
   fetchMenus,
@@ -46,13 +48,19 @@ const {
 } = useSystemMenus()
 
 async function handleSearch() {
+  if (query.pageNum === 1) {
+    await fetchMenus()
+    return
+  }
   query.pageNum = 1
-  await fetchMenus()
 }
 
 async function handleReset() {
+  const wasFirstPage = query.pageNum === 1
   resetFilters()
-  await fetchMenus()
+  if (wasFirstPage) {
+    await fetchMenus()
+  }
 }
 
 async function handleDelete(menuId: string | number, menuName: string) {
@@ -191,6 +199,8 @@ onMounted(async () => {
         :model-value="formModel"
         :open="formOpen"
         :parent-options="parentOptions"
+        :page-options="pageOptions"
+        :page-checked-keys="pageCheckedKeys"
         :systems="systems"
         :title="formTitle"
         @close="closeForm"

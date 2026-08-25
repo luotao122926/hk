@@ -17,6 +17,10 @@ import org.springframework.web.method.HandlerMethod;
 import org.springframework.web.servlet.AsyncHandlerInterceptor;
 
 import java.lang.annotation.Annotation;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.Map;
+import java.util.Set;
 
 /**
  * 请求头登录认证与安全上下文拦截器。
@@ -58,9 +62,51 @@ public class HeaderInterceptor implements AsyncHandlerInterceptor {
         SecurityContextHolder.setUserName(loginUser.getUsername());
         SecurityContextHolder.setUserKey(loginUser.getToken());
         SecurityContextHolder.set(SecurityConstants.LOGIN_USER, loginUser);
-        SecurityContextHolder.set(SecurityConstants.PERMISSION_RESOURCE,
-                loginUser.getPermissionResource() == null ? new PermissionResource() : loginUser.getPermissionResource());
+        PermissionResource permissionResource = loginUser.getPermissionResource() == null
+                ? new PermissionResource() : loginUser.getPermissionResource();
+        SecurityContextHolder.set(SecurityConstants.PERMISSION_RESOURCE, permissionResource);
+        SecurityContextHolder.set(SecurityConstants.COLUMN_PERMISSION_SCOPES,
+                buildColumnPermissionScopes(permissionResource));
         return true;
+    }
+
+    /**
+     * 根据当前登录用户的资源权限树构建页面列权限上下文。
+     *
+     * @param permissionResource 当前登录用户资源权限树
+     * @return 系统、菜单、页面组合键与列编码集合映射
+     */
+    private Map<String, Set<String>> buildColumnPermissionScopes(PermissionResource permissionResource) {
+        Map<String, Set<String>> scopes = new LinkedHashMap<>();
+        if (permissionResource == null || permissionResource.getSystems() == null) {
+            return scopes;
+        }
+        for (PermissionResource.SystemResource system : permissionResource.getSystems()) {
+            if (system == null || system.getMenus() == null) {
+                continue;
+            }
+            for (PermissionResource.MenuResource menu : system.getMenus()) {
+                if (menu == null || menu.getPages() == null) {
+                    continue;
+                }
+                for (PermissionResource.PageResource page : menu.getPages()) {
+                    if (page == null) {
+                        continue;
+                    }
+                    String scopeKey = system.getSystemId() + ":" + menu.getMenuId() + ":" + page.getPageId();
+                    Set<String> columnCodes = scopes.computeIfAbsent(scopeKey, ignored -> new LinkedHashSet<>());
+                    if (page.getColumns() == null) {
+                        continue;
+                    }
+                    for (PermissionResource.ColumnResource column : page.getColumns()) {
+                        if (column != null && StringUtils.isNotEmpty(column.getCode())) {
+                            columnCodes.add(column.getCode());
+                        }
+                    }
+                }
+            }
+        }
+        return scopes;
     }
 
     /**

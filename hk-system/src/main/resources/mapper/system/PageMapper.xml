@@ -115,13 +115,19 @@
             <if test="query.remark != null and query.remark != ''">
                 and remark like concat('%', #{query.remark}, '%')
             </if>
-            <if test="query.params.menuId != null">
-                and exists (select 1 from sys_menu_page mp where mp.page_id=sys_page.page_id and
-                mp.menu_id=#{query.params.menuId})
-            </if>
-            <if test="query.params.systemId != null">
-                and exists (select 1 from sys_menu_page mp where mp.page_id=sys_page.page_id and
-                mp.system_id=#{query.params.systemId})
+            <if test="query.menuId != null or query.systemId != null">
+                and exists (select 1
+                            from sys_menu_page mp
+                            <if test="query.systemId != null">
+                                join sys_system_menu sm on sm.menu_id = mp.menu_id
+                            </if>
+                            where mp.page_id = sys_page.page_id
+                            <if test="query.menuId != null">
+                                and mp.menu_id = #{query.menuId}
+                            </if>
+                            <if test="query.systemId != null">
+                                and sm.system_id = #{query.systemId}
+                            </if>)
             </if>
         </where>
     </select>
@@ -138,9 +144,12 @@
             <if test="systemId != null or menuId != null">
                 and exists (select 1
                 from sys_menu_page mp
+                <if test="systemId != null">
+                    join sys_system_menu sm on sm.menu_id = mp.menu_id
+                </if>
                 where mp.page_id = sys_page.page_id
                 <if test="systemId != null">
-                    and mp.system_id = #{systemId}
+                    and sm.system_id = #{systemId}
                 </if>
                 <if test="menuId != null">
                     and mp.menu_id = #{menuId}

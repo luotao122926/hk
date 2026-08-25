@@ -1,16 +1,14 @@
 import {computed, reactive, ref} from 'vue'
-import {cleanOperlogs, deleteOperlog, listOperlogs, type OperlogRow} from '@hk/core'
+import {cleanOperlogs, listOperlogs, type OperlogRow} from '@hk/core'
 
 export function useSystemOperlogs() {
     const loading = ref(false)
     const cleaning = ref(false)
-    const deleting = ref(false)
     const errorMessage = ref('')
     const rows = ref<OperlogRow[]>([])
     const total = ref(0)
     const detailOpen = ref(false)
     const detailModel = ref<OperlogRow | null>(null)
-    const selectedIds = ref<Array<string | number>>([])
 
     const query = reactive({
         pageNum: 1,
@@ -33,7 +31,6 @@ export function useSystemOperlogs() {
             const response = await listOperlogs(query)
             rows.value = response.rows || []
             total.value = response.total || 0
-            selectedIds.value = []
         } catch (error) {
             errorMessage.value = error instanceof Error ? error.message : '获取操作日志失败'
         } finally {
@@ -44,16 +41,6 @@ export function useSystemOperlogs() {
     function openDetail(row: OperlogRow) {
         detailModel.value = row
         detailOpen.value = true
-    }
-
-    async function removeOperlog(operId: string | number) {
-        deleting.value = true
-        try {
-            await deleteOperlog(operId)
-            await fetchOperlogs()
-        } finally {
-            deleting.value = false
-        }
     }
 
     async function cleanAllOperlogs() {
@@ -85,18 +72,15 @@ export function useSystemOperlogs() {
     return {
         loading,
         cleaning,
-        deleting,
         errorMessage,
         rows,
         total,
         query,
-        selectedIds,
         hasRows,
         detailOpen,
         detailModel,
         fetchOperlogs,
         openDetail,
-        removeOperlog,
         cleanAllOperlogs,
         closeDetail,
         resetFilters

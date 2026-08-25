@@ -1,7 +1,7 @@
 package com.hk.system.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.hk.common.core.mybatis.service.BatchServiceImpl;
 import com.hk.common.core.constant.UserConstants;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.utils.StringUtils;
@@ -28,7 +28,7 @@ import java.util.Objects;
  */
 @Service
 public class DataSourceConfigServiceImpl
-        extends ServiceImpl<DataSourceConfigMapper, DataSourceConfig>
+        extends BatchServiceImpl<DataSourceConfigMapper, DataSourceConfig>
         implements IDataSourceConfigService {
 
     /**

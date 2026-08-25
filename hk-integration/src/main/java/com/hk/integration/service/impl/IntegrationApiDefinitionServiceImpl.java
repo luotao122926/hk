@@ -1,6 +1,6 @@
 package com.hk.integration.service.impl;
 
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.hk.common.core.mybatis.service.BatchServiceImpl;
 import com.hk.integration.enums.IntegrationDirection;
 import com.hk.integration.enums.IntegrationOperationType;
 import com.hk.integration.enums.IntegrationParameterPosition;
@@ -21,7 +21,7 @@ import java.util.regex.Pattern;
  * @date 2026-08-04 09:41:34
  */
 public class IntegrationApiDefinitionServiceImpl
-        extends ServiceImpl<IntegrationApiDefinitionMapper, IntegrationApiDefinition>
+        extends BatchServiceImpl<IntegrationApiDefinitionMapper, IntegrationApiDefinition>
         implements IntegrationApiDefinitionService {
 
     /**

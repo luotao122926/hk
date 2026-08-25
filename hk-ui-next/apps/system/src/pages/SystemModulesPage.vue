@@ -2,7 +2,8 @@
 import {onMounted} from 'vue'
 import {AppShell} from '@hk/ui/shell'
 import {getService, runtimeEnv} from '@hk/config/runtime'
-import {exportCsv, formatDisplayTime, showNotice, type SystemModuleRow} from '@hk/core'
+import {showNotice, type SystemModuleRow} from '@hk/core'
+import SystemExcelActions from '../components/SystemExcelActions.vue'
 import SystemModuleFormDialog from '../components/SystemModuleFormDialog.vue'
 import SystemDynamicQueryBar from '../components/SystemDynamicQueryBar.vue'
 import SystemIcon from '../components/SystemIcon.vue'
@@ -56,21 +57,6 @@ async function handleDelete(row: SystemModuleRow) {
   }
 }
 
-function handleExport() {
-  exportCsv<SystemModuleRow>('system-modules.csv', [
-    {label: '系统编号', value: 'systemId'},
-    {label: '系统编码', value: 'systemCode'},
-    {label: '系统名称', value: 'systemName'},
-    {label: '系统类型', value: (row) => (row.systemType === '0' ? '系统管理' : '业务平台')},
-    {label: '系统图标', value: 'icon'},
-    {label: '路由路径', value: 'path'},
-    {label: '显示顺序', value: 'orderNum'},
-    {label: '状态', value: (row) => (row.status === '0' ? '正常' : '停用')},
-    {label: '备注', value: 'remark'},
-    {label: '创建时间', value: (row) => formatDisplayTime(row.createTime)}
-  ], state.rows.value)
-}
-
 onMounted(state.fetchSystemModules)
 </script>
 
@@ -91,10 +77,15 @@ onMounted(state.fetchSystemModules)
             </button>
           </template>
           <template #moreActions>
-            <button :disabled="!state.rows.value.length" class="module-btn module-btn--warning"
-                    data-button-name="导出" @click="handleExport">
-              导出
-            </button>
+            <SystemExcelActions
+                business-type="system"
+                embedded
+                filename="系统模块.xlsx"
+                :has-rows="state.rows.value.length > 0"
+                :query="state.query"
+                service-name="system"
+                @imported="state.fetchSystemModules"
+            />
           </template>
         </SystemDynamicQueryBar>
       </section>
@@ -173,7 +164,6 @@ onMounted(state.fetchSystemModules)
         :menu-options="state.menuOptions.value"
         :model-value="state.formModel.value"
         :open="state.formOpen.value"
-        :readonly-tree="Boolean(state.formModel.value.systemId)"
         :title="state.formTitle.value"
         @close="state.closeForm"
         @submit="handleSubmit"

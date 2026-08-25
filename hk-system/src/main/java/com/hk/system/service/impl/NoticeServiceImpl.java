@@ -1,6 +1,6 @@
 package com.hk.system.service.impl;
 
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.hk.common.core.mybatis.service.BatchServiceImpl;
 import com.hk.system.domain.Notice;
 import com.hk.system.mapper.NoticeMapper;
 import com.hk.system.service.INoticeService;
@@ -15,7 +15,7 @@ import java.util.List;
  * @author hk
  */
 @Service
-public class NoticeServiceImpl extends ServiceImpl<NoticeMapper, Notice> implements INoticeService {
+public class NoticeServiceImpl extends BatchServiceImpl<NoticeMapper, Notice> implements INoticeService {
     @Resource
     private NoticeMapper noticeMapper;
 

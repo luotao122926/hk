@@ -1,6 +1,6 @@
 package com.hk.system.mapper;
 
-import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.hk.common.core.mybatis.mapper.BatchMapper;
 import com.hk.system.domain.RoleColumn;
 import org.apache.ibatis.annotations.Param;
 
@@ -12,7 +12,7 @@ import java.util.List;
  * @author hk
  * @date 2026-08-11 10:21:00
  */
-public interface RoleColumnMapper extends BaseMapper<RoleColumn> {
+public interface RoleColumnMapper extends BatchMapper<RoleColumn> {
 
     /**
      * 查询角色已授权的列标识。

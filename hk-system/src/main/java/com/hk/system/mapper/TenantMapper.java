@@ -1,6 +1,6 @@
 package com.hk.system.mapper;
 
-import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.hk.common.core.mybatis.mapper.BatchMapper;
 import com.hk.system.domain.Tenant;
 import org.apache.ibatis.annotations.Param;
 
@@ -12,7 +12,7 @@ import java.util.List;
  * @author hk
  * @date 2026-08-12 00:00:00
  */
-public interface TenantMapper extends BaseMapper<Tenant> {
+public interface TenantMapper extends BatchMapper<Tenant> {
 
     /**
      * 按条件查询租户列表。

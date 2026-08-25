@@ -1,6 +1,6 @@
 package com.hk.integration.service.impl;
 
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.hk.common.core.mybatis.service.BatchServiceImpl;
 import com.hk.integration.mapper.IntegrationLogRecordMapper;
 import com.hk.integration.model.IntegrationLogRecord;
 import com.hk.integration.service.IntegrationLogRecordService;
@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
  * @date 2026-08-04 09:41:34
  */
 public class IntegrationLogRecordServiceImpl
-        extends ServiceImpl<IntegrationLogRecordMapper, IntegrationLogRecord>
+        extends BatchServiceImpl<IntegrationLogRecordMapper, IntegrationLogRecord>
         implements IntegrationLogRecordService {
 
     /**

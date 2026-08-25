@@ -1,5 +1,6 @@
 package com.hk.system.mapper;
 
+import com.hk.common.core.mybatis.mapper.BatchMapper;
 import com.hk.system.domain.PermissionResourceRow;
 import org.apache.ibatis.annotations.Param;
 
@@ -11,7 +12,7 @@ import java.util.List;
  * @author hk
  * @date 2026-07-23 16:00:00
  */
-public interface PermissionResourceMapper {
+public interface PermissionResourceMapper extends BatchMapper<PermissionResourceRow> {
     /**
      * Loads the complete resource hierarchy for one user category.
      *

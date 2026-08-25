@@ -1,6 +1,6 @@
 package com.hk.system.mapper;
 
-import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.hk.common.core.mybatis.mapper.BatchMapper;
 import com.hk.system.domain.CalculationRule;
 
 import java.util.List;
@@ -11,7 +11,7 @@ import java.util.List;
  * @author hk
  * @date 2026-08-19 14:00:00
  */
-public interface CalculationRuleMapper extends BaseMapper<CalculationRule> {
+public interface CalculationRuleMapper extends BatchMapper<CalculationRule> {
 
     /**
      * 根据条件查询计算规则列表。

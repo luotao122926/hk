@@ -1,6 +1,6 @@
 package com.hk.system.service.impl;
 
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.hk.common.core.mybatis.service.BatchServiceImpl;
 import com.hk.system.domain.CalculationRuleInput;
 import com.hk.system.mapper.CalculationRuleInputMapper;
 import com.hk.system.service.ICalculationRuleInputService;
@@ -18,7 +18,7 @@ import java.util.List;
  */
 @Service
 public class CalculationRuleInputServiceImpl
-        extends ServiceImpl<CalculationRuleInputMapper, CalculationRuleInput>
+        extends BatchServiceImpl<CalculationRuleInputMapper, CalculationRuleInput>
         implements ICalculationRuleInputService {
 
     /**

@@ -5,6 +5,7 @@ import com.hk.common.core.model.LabelValue;
 import com.hk.common.core.utils.StringUtils;
 import com.hk.common.core.web.controller.BaseController;
 import com.hk.common.core.web.domain.AjaxResult;
+import com.hk.common.core.web.page.TableDataInfo;
 import com.hk.common.log.annotation.Log;
 import com.hk.common.log.enums.BusinessType;
 import com.hk.common.security.utils.SecurityUtils;
@@ -38,10 +39,22 @@ public class DeptController extends BaseController {
      * 获取部门列表
      */
     @GetMapping("/list")
-    public AjaxResult list(DeptDTO query) {
+    public TableDataInfo list(DeptDTO query) {
         Dept dept = deptConvert.toEntity(query);
+        startPage();
         List<Dept> depts = deptService.selectDeptList(dept);
-        return success(deptConvert.toVoList(depts));
+        return getDataTable(depts, deptConvert.toVoList(depts));
+    }
+
+    /**
+     * 查询部门下拉树。
+     *
+     * @param query 部门查询条件
+     * @return 部门下拉树
+     */
+    @GetMapping("/treeselect")
+    public AjaxResult treeselect(DeptDTO query) {
+        return success(deptService.selectDeptTreeList(deptConvert.toEntity(query)));
     }
 
     /**

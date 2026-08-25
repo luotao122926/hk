@@ -1,6 +1,6 @@
 package com.hk.integration.service.impl;
 
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.hk.common.core.mybatis.service.BatchServiceImpl;
 import com.hk.integration.enums.IntegrationDirection;
 import com.hk.integration.mapper.IntegrationAuthDefinitionMapper;
 import com.hk.integration.model.IntegrationAuthDefinition;
@@ -16,7 +16,7 @@ import java.util.Optional;
  * @date 2026-08-04 14:00:00
  */
 public class IntegrationAuthDefinitionServiceImpl
-        extends ServiceImpl<IntegrationAuthDefinitionMapper, IntegrationAuthDefinition>
+        extends BatchServiceImpl<IntegrationAuthDefinitionMapper, IntegrationAuthDefinition>
         implements IntegrationAuthDefinitionService {
 
     /**

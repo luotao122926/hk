@@ -6,6 +6,7 @@ import com.hk.system.domain.dto.MenuDTO;
 import com.hk.system.domain.vo.RouteNode;
 import com.hk.system.domain.vo.RouterVO;
 import com.hk.system.domain.vo.TreeSelect;
+import com.hk.system.domain.vo.SystemResourceTree;
 
 import java.util.List;
 
@@ -16,22 +17,14 @@ import java.util.List;
  * @date 2026-08-18 14:57:19
  */
 public interface IMenuService extends IService<Menu> {
-    /**
-     * 根据用户查询系统菜单列表
-     *
-     * @param userId 用户ID
-     * @return 菜单列表
-     */
-    List<Menu> selectMenuList(Long userId);
 
     /**
-     * 根据用户查询系统菜单列表
+     * 根据查询条件查询全部菜单，不限制当前用户权限。
      *
-     * @param menu   菜单信息
-     * @param userId 用户ID
+     * @param query 菜单查询条件
      * @return 菜单列表
      */
-    List<Menu> selectMenuList(Menu menu, Long userId);
+    List<Menu> selectMenuList(MenuDTO query);
 
     /**
      * 根据用户和系统查询组合路由树。
@@ -79,6 +72,14 @@ public interface IMenuService extends IService<Menu> {
      * @return 下拉树结构列表
      */
     List<TreeSelect> buildMenuTreeSelect(List<Menu> menus);
+
+    /**
+     * 查询菜单可绑定的页面资源树。
+     *
+     * @param menuId 菜单标识，新增菜单时可为空
+     * @return 页面与按钮资源树及已关联节点
+     */
+    SystemResourceTree selectMenuPageResourceTree(Long menuId);
 
     /**
      * 根据菜单ID查询信息

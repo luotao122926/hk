@@ -1,6 +1,6 @@
 package com.hk.system.mapper;
 
-import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.hk.common.core.mybatis.mapper.BatchMapper;
 import com.hk.system.domain.DataSourceConfig;
 
 /**
@@ -9,5 +9,5 @@ import com.hk.system.domain.DataSourceConfig;
  * @author hk
  * @date 2026-08-12 00:00:00
  */
-public interface DataSourceConfigMapper extends BaseMapper<DataSourceConfig> {
+public interface DataSourceConfigMapper extends BatchMapper<DataSourceConfig> {
 }

@@ -1,5 +1,6 @@
 import {request} from './request'
 import type {SystemAuditFields} from './system-api-model'
+import {getAllCommonApiOptions, type LabelValue} from './common-option-api'
 
 export interface PageRow extends SystemAuditFields {
     pageId?: string | number
@@ -91,6 +92,18 @@ export interface DataResponse<T> {
     data?: T
 }
 
+interface PageOption extends LabelValue {
+    parentId?: string | number
+    orderNum?: number
+}
+
+interface ColumnOption extends LabelValue {
+    pageId?: string | number
+    parentId?: string | number
+    columnCode?: string
+    columnName?: string
+}
+
 function queryString(query: Record<string, unknown>) {
     const params = new URLSearchParams()
     Object.entries(query).forEach(([key, value]) => {
@@ -104,8 +117,15 @@ export function listPages(query: Record<string, unknown>) {
     return request<ResourceListResponse<PageRow>>({path: `/system/page/list${queryString(query)}`, method: 'GET'})
 }
 
-export function listPageOptions(query: Record<string, unknown> = {}) {
-    return request<{ data: PageRow[] }>({path: `/system/page/optionselect${queryString(query)}`, method: 'GET'})
+export async function listPageOptions(query: Record<string, unknown> = {}) {
+    const options = await getAllCommonApiOptions<string | number, PageOption>('/system/page/options', query, true)
+    return {data: options.map(option => ({
+        pageId: option.value,
+        pageName: option.label,
+        parentId: option.parentId,
+        orderNum: option.orderNum,
+        path: ''
+    }))}
 }
 
 export function getPage(pageId: string | number, systemId?: string | number) {
@@ -139,8 +159,9 @@ export function listBtns(query: Record<string, unknown>) {
     return request<ResourceListResponse<BtnRow>>({path: `/system/btn/list${queryString(query)}`, method: 'GET'})
 }
 
-export function listBtnOptions() {
-    return request<{ data: BtnRow[] }>({path: '/system/btn/optionselect', method: 'GET'})
+export async function listBtnOptions() {
+    const options = await getAllCommonApiOptions('/system/btn/options', {}, true)
+    return {data: options.map(option => ({btnId: option.value, btnName: option.label}))}
 }
 
 export function getBtn(btnId: string | number) {
@@ -163,8 +184,16 @@ export function listColumns(query: Record<string, unknown>) {
     return request<ResourceListResponse<ColumnRow>>({path: `/system/column/list${queryString(query)}`, method: 'GET'})
 }
 
-export function listColumnOptions() {
-    return request<{ data: ColumnRow[] }>({path: '/system/column/optionselect', method: 'GET'})
+export async function listColumnOptions() {
+    const options = await getAllCommonApiOptions<string | number, ColumnOption>('/system/column/options', {}, true)
+    return {data: options.map(option => ({
+        columnId: option.value,
+        pageId: option.pageId,
+        parentId: option.parentId,
+        columnCode: option.columnCode || '',
+        columnName: option.columnName || option.label,
+        dataType: 'STRING' as ColumnDataType
+    }))}
 }
 
 export function getColumn(columnId: string | number) {

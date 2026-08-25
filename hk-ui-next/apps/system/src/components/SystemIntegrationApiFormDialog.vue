@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import SystemSelectField from './SystemSelectField.vue'
+import SystemBooleanSwitch from './SystemBooleanSwitch.vue'
 
 import {reactive, shallowRef, watch} from 'vue'
 import type {IntegrationApiRow} from '@hk/core'
@@ -121,11 +122,11 @@ function handleSubmit() {
           <span>请求体参数</span>
           <textarea v-model="bodyParamsText" rows="6" spellcheck="false"/>
         </label>
-        <label class="dialog-field">
+        <div class="dialog-field">
           <span>是否分批</span>
-          <SystemSelectField v-model="localModel.batchEnabled"
-                             :options="[{value:'true',label:'是'},{value:'false',label:'否'}]" placeholder="请选择"/>
-        </label>
+          <SystemBooleanSwitch v-model="localModel.batchEnabled" :active-value="true" aria-label="是否分批"
+                               :inactive-value="false"/>
+        </div>
         <label class="dialog-field">
           <span>分批参数位置</span>
           <SystemSelectField v-model="localModel.batchParamPosition"
@@ -160,12 +161,11 @@ function handleSubmit() {
           <span>读取超时（毫秒）</span>
           <input v-model.number="localModel.readTimeout" min="1" type="number">
         </label>
-        <label class="dialog-field">
+        <div class="dialog-field">
           <span>启用状态</span>
-          <SystemSelectField v-model="localModel.enabled"
-                             :options="[{value:'true',label:'启用'},{value:'false',label:'停用'}]"
-                             placeholder="请选择"/>
-        </label>
+          <SystemBooleanSwitch v-model="localModel.enabled" :active-value="true" active-label="启用"
+                               aria-label="启用状态" :inactive-value="false" inactive-label="停用"/>
+        </div>
         <label class="dialog-field dialog-field--full">
           <span>备注</span>
           <textarea v-model="localModel.remark" rows="3"/>

@@ -1,6 +1,5 @@
 package com.hk.system.controller;
 
-import com.hk.common.core.model.LabelValue;
 import com.hk.common.core.web.controller.BaseController;
 import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.core.web.page.TableDataInfo;
@@ -12,6 +11,7 @@ import com.hk.system.domain.Page;
 import com.hk.system.domain.dto.PageCopyDTO;
 import com.hk.system.domain.dto.PageDTO;
 import com.hk.system.domain.vo.PageVO;
+import com.hk.system.domain.vo.PageOptionVO;
 import com.hk.system.service.IPageService;
 import com.hk.system.service.excel.PageExcelService;
 import jakarta.annotation.Resource;
@@ -30,8 +30,10 @@ import java.util.List;
 @RestController
 @RequestMapping("/page")
 public class PageController extends BaseController {
+
     @Resource
     private IPageService pageService;
+
     @Resource
     private PageExcelService excelService;
 
@@ -46,11 +48,8 @@ public class PageController extends BaseController {
      */
     @GetMapping("/list")
     public TableDataInfo list(@ModelAttribute("query") PageDTO request) {
-        Page query = pageConvert.toEntity(request);
-        query.getParams().put("systemId", request.getSystemId());
-        query.getParams().put("menuId", request.getMenuId());
         startPage();
-        List<Page> list = pageService.selectPageList(query);
+        List<Page> list = pageService.selectPageList(request);
         return getDataTable(list, pageConvert.toVoList(list));
     }
 
@@ -82,7 +81,8 @@ public class PageController extends BaseController {
         int currentPage = startOptionPage(pageNum);
         List<Page> list = pageService.selectPageOptions(systemId, menuId);
         return success(getLabelValuePage(list, currentPage,
-                item -> new LabelValue<>(item.getPageName(), item.getPageId())));
+                item -> new PageOptionVO(item.getPageName(), item.getPageId(),
+                        item.getParentId(), item.getOrderNum())));
     }
 
     /**
@@ -93,14 +93,14 @@ public class PageController extends BaseController {
      * @return 页面详情
      */
     @GetMapping("/{pageId}")
-    public AjaxResult getInfo(@PathVariable("pageId") Long pageId,
+    public AjaxResult getInfo(@PathVariable Long pageId,
                               @RequestParam(value = "systemId", required = false) Long systemId) {
         Page page = pageService.selectPageById(pageId, systemId);
         PageVO pageVo = pageConvert.toVo(page);
         if (pageVo != null) {
             MenuPage relation = pageService.selectPageRelation(pageId, systemId);
             if (relation != null) {
-                pageVo.setSystemId(relation.getSystemId());
+                pageVo.setSystemId(systemId);
                 pageVo.setMenuId(relation.getMenuId());
             }
         }
@@ -112,15 +112,11 @@ public class PageController extends BaseController {
      *
      * @param response HTTP 响应
      * @param request  页面查询条件
-     * @param systemId 系统标识
      */
     @Log(title = "页面管理", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
-    public void export(HttpServletResponse response, @ModelAttribute("query") PageDTO request,
-                       @RequestParam(value = "systemId", required = false) Long systemId) {
-        Page query = pageConvert.toEntity(request);
-        query.getParams().put("systemId", systemId);
-        excelService.export(response, excelService.selectExportData(query));
+    public void export(HttpServletResponse response, @ModelAttribute("query") PageDTO request) {
+        excelService.export(response, excelService.selectExportData(request));
     }
 
     /**

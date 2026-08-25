@@ -1,6 +1,6 @@
 package com.hk.basicdata.service.impl;
 
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.hk.common.core.mybatis.service.BatchServiceImpl;
 import com.hk.basicdata.domain.Item;
 import com.hk.basicdata.domain.ProductGroup;
 import com.hk.basicdata.mapper.ItemMapper;
@@ -21,7 +21,7 @@ import java.util.List;
  * @date 2026-08-18 16:58:43
  */
 @Service
-public class ItemServiceImpl extends ServiceImpl<ItemMapper, Item>
+public class ItemServiceImpl extends BatchServiceImpl<ItemMapper, Item>
         implements IItemService {
 
     /**

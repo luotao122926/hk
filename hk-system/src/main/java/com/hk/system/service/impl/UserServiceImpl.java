@@ -1,6 +1,6 @@
 package com.hk.system.service.impl;
 
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.hk.common.core.mybatis.service.BatchServiceImpl;
 import com.hk.common.core.constant.UserConstants;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.utils.SpringUtils;
@@ -36,7 +36,7 @@ import java.util.stream.Collectors;
  * @author hk
  */
 @Service
-public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements IUserService {
+public class UserServiceImpl extends BatchServiceImpl<UserMapper, User> implements IUserService {
     private static final Logger log = LoggerFactory.getLogger(UserServiceImpl.class);
 
     @Resource

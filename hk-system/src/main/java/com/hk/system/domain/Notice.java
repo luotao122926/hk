@@ -5,6 +5,8 @@ import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.hk.common.core.annotation.Excel;
+import com.hk.common.core.annotation.Excel.ColumnType;
 import com.hk.common.core.web.domain.BaseEntity;
 import com.hk.common.core.xss.Xss;
 import jakarta.validation.constraints.NotBlank;
@@ -34,6 +36,7 @@ public class Notice extends BaseEntity {
      * 公告ID
      */
     @TableId(value = "notice_id", type = IdType.AUTO)
+    @Excel(name = "公告编号", cellType = ColumnType.NUMERIC)
     private Long noticeId;
 
     /**
@@ -42,21 +45,25 @@ public class Notice extends BaseEntity {
     @Xss(message = "公告标题不能包含脚本字符")
     @NotBlank(message = "公告标题不能为空")
     @Size(min = 0, max = 50, message = "公告标题不能超过50个字符")
+    @Excel(name = "公告标题")
     private String noticeTitle;
 
     /**
      * 公告类型
      */
+    @Excel(name = "公告类型", readConverterExp = "1=通知,2=公告")
     private String noticeType;
 
     /**
      * 公告内容
      */
+    @Excel(name = "公告内容")
     private String noticeContent;
 
     /**
      * 公告状态
      */
+    @Excel(name = "公告状态", readConverterExp = "0=正常,1=关闭")
     private String status;
 
     /**

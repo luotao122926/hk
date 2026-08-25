@@ -1,6 +1,6 @@
 package com.hk.basicdata.service.impl;
 
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.hk.common.core.mybatis.service.BatchServiceImpl;
 import com.hk.basicdata.domain.Equipment;
 import com.hk.basicdata.mapper.EquipmentMapper;
 import com.hk.basicdata.service.IEquipmentService;
@@ -18,7 +18,7 @@ import java.util.List;
  * @date 2026-08-19 10:00:00
  */
 @Service
-public class EquipmentServiceImpl extends ServiceImpl<EquipmentMapper, Equipment> implements IEquipmentService {
+public class EquipmentServiceImpl extends BatchServiceImpl<EquipmentMapper, Equipment> implements IEquipmentService {
 
     /**
      * 设备信息数据访问接口。

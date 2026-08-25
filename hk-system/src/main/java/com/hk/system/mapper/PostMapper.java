@@ -1,6 +1,6 @@
 package com.hk.system.mapper;
 
-import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.hk.common.core.mybatis.mapper.BatchMapper;
 import com.hk.system.domain.Post;
 
 import java.util.List;
@@ -10,7 +10,7 @@ import java.util.List;
  *
  * @author hk
  */
-public interface PostMapper extends BaseMapper<Post> {
+public interface PostMapper extends BatchMapper<Post> {
     /**
      * 查询岗位数据集合
      *

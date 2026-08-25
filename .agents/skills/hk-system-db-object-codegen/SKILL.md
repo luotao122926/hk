@@ -39,9 +39,9 @@ SQL migration under `sql/`. The page is not complete until the migration defines
 - Create or update every concrete `sys_column` row needed by list, create, edit, and detail surfaces. Use
   `sys_column.page_id` as ownership; make `column_code` match the DTO/VO or frontend field code and set the correct
   `column_name`, `data_type`, `data_source`, `parent_id`, order, and status.
-- Bind the page to its target system and menu using the active project relationship, currently
-  `sys_menu_page(system_id, menu_id, page_id)`. Resolve IDs by stable business keys instead of hard-coding generated
-  primary keys.
+- Bind the page to its target menu using `sys_menu_page(menu_id, page_id)`, and bind that menu to the target system
+  separately through `sys_system_menu(system_id, menu_id)`. Resolve IDs by stable business keys instead of hard-coding
+  generated primary keys.
 - If the request defines a new menu or menu group, also create or update the concrete `sys_menu` row and bind it to
   the target system with `sys_system_menu(system_id, menu_id)` before binding pages.
 - Make the migration repeatable with `not exists`, `insert ignore`, or equivalent guarded updates. Do not create
@@ -85,7 +85,9 @@ Read the `DTO` section in `references/system-chain-patterns.md` for the correspo
 ## Guardrails
 
 - Preserve existing package conventions: `com.hk.system.domain`, `controller`, `service`, `service.impl`, `mapper`.
-- 实体 Mapper 统一继承公共 `BatchMapper<T>`，不得重复声明 BaseMapper 已提供的 `selectById`、`selectByIds`、
+- 除 `BatchMapper` 基础接口自身外，项目中所有 MyBatis Mapper 必须直接继承公共 `BatchMapper<T>`，禁止直接继承
+  `BaseMapper<T>`。实体 Mapper 使用对应数据库实体作为泛型；只承载联表或聚合投影的 Mapper 使用其明确的映射
+  模型作为泛型，但不得调用不具备表映射语义的继承 CRUD 方法。不得重复声明 BaseMapper 已提供的 `selectById`、`selectByIds`、
   `selectList`、`insert`、`updateById`、`deleteById`、`deleteByIds` 等等价单表 CRUD 方法。Service 和 Controller
   直接调用 MyBatis-Plus 原生方法。只有联表投影、权限过滤、树结构、唯一性校验、业务统计或其他无法等价替代
   的查询才允许保留自定义 Mapper 方法，并应使用能够表达业务含义的方法名。
@@ -101,7 +103,10 @@ Read the `DTO` section in `references/system-chain-patterns.md` for the correspo
   不得虚构 VO，可省略 VO 映射和 VO SQL。
 - XML 批量映射方法固定命名为 `executeBatchInsert` 和 `executeBatchUpdate`，仅供 `BatchMapper<T>` 默认方法
   分批转发；业务代码固定调用 `batchInsert(entities[, batchSize])` 或 `batchUpdate(entities[, batchSize])`。
-- Use MyBatis-Plus inheritance consistently: entity plus `BaseMapper`, service plus `IService`, implementation plus `ServiceImpl`.
+- Use MyBatis-Plus inheritance consistently: Mapper plus `BatchMapper`, service plus `IService`, implementation plus
+  the common `BatchServiceImpl`. Every database Service must inherit `BatchServiceImpl<M, T>` so `saveBatch` and
+  `updateBatchById` delegate to `BatchMapper.batchInsert` and `BatchMapper.batchUpdate`; do not directly inherit
+  MyBatis-Plus `ServiceImpl` in a database Service.
 - For multi-row create, copy, migration, or synchronization flows, batch-query source rows, collect entity rows before
   persistence, and use one mapper batch insert per entity type. Never call a mapper or repository query, insert, update,
   or delete method from a collection loop.
@@ -115,6 +120,8 @@ Read the `DTO` section in `references/system-chain-patterns.md` for the correspo
 - Use mapper XML for list queries, unique checks, and custom selects; use MyBatis-Plus built-ins for simple `getById`, `save`, `updateById`, and batch delete when that matches the local examples.
 - 所有列表接口必须采用以下两种实现之一：使用 MyBatis-Plus `Wrapper` 在 Java 中构造完整查询，或者使用 Mapper XML 根据入参 DTO/查询对象的全部可查询字段动态拼接条件。不得只处理部分入参字段，导致调用方传入的有效查询条件被静默忽略。
 - 每个列表接口只能接收一个实体对象或 DTO 查询对象，不得在对象参数之外再声明 `systemId`、`menuId`、关键字、状态、分页等独立查询参数。关联条件必须定义在该查询对象中，并在转换后写入实体查询上下文或直接用于 MyBatis-Plus Wrapper；分页参数统一由公共分页上下文解析，不进入 Controller 方法签名。
+- 所有页面列表 `/list` 必须在执行 Mapper 查询前调用 `startPage()`，并通过 `getDataTable(sourceList, voList)` 返回 `rows/total`。禁止先查询全量数据，再由 Controller、Service 或前端使用 `subList`、`slice` 等方式进行内存分页；树形下拉等确需全量结构的数据必须使用独立的树查询接口。
+- DTO 已定义的关联查询字段必须由 Mapper XML 或 Wrapper 直接读取，不得转换为实体后再写入 `BaseEntity.params`。`params` 仅允许承载无法进入稳定查询契约的框架内部上下文，不得重复存放 `systemId`、`menuId` 等已有 DTO 字段，也不得保留已失效的数据权限占位参数。
 - XML 列表查询必须逐项核对 Controller 入参 DTO、Convert 后实体和 Mapper 参数。除分页、排序、运行时对象、树子节点、计算属性、敏感字段及明确不参与检索的字段外，每个可查询字段都必须有对应的 `<if>` 条件；主键使用精确匹配，名称和描述类文本通常使用模糊匹配，枚举、状态、布尔值、外键和时间值使用精确匹配。
 - XML 中名称包含 `List` 的列表查询不得写死默认 `order by`。排序统一由调用方或公共分页排序上下文传入；
   路由树、下拉选项和其他非 List 业务查询确实依赖稳定顺序时，可以保留明确的业务排序。

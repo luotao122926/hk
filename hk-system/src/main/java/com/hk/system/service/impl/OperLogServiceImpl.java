@@ -1,6 +1,6 @@
 package com.hk.system.service.impl;
 
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.hk.common.core.mybatis.service.BatchServiceImpl;
 import com.hk.system.api.domain.OperLog;
 import com.hk.system.mapper.OperLogMapper;
 import com.hk.system.service.IOperLogService;
@@ -15,7 +15,7 @@ import java.util.List;
  * @author hk
  */
 @Service
-public class OperLogServiceImpl extends ServiceImpl<OperLogMapper, OperLog> implements IOperLogService {
+public class OperLogServiceImpl extends BatchServiceImpl<OperLogMapper, OperLog> implements IOperLogService {
 
     @Resource
     private OperLogMapper operLogMapper;

@@ -3,10 +3,10 @@ import SystemSelectField from '../components/SystemSelectField.vue'
 
 import {onMounted} from 'vue'
 import {AppShell} from '@hk/ui/shell'
-import {type ConfigRow, exportCsv, formatDisplayTime, showNotice} from '@hk/core'
+import {showNotice} from '@hk/core'
 import {getService, runtimeEnv} from '@hk/config/runtime'
 import SystemDateRangeField from '../components/SystemDateRangeField.vue'
-import SystemMoreActions from '../components/SystemMoreActions.vue'
+import SystemExcelActions from '../components/SystemExcelActions.vue'
 import SystemPagination from '../components/SystemPagination.vue'
 import SystemAuditTableColumns from '../components/SystemAuditTableColumns.vue'
 import SystemConfigFormDialog from '../components/SystemConfigFormDialog.vue'
@@ -64,18 +64,6 @@ async function handleRefreshCache() {
   }
 }
 
-function handleExport() {
-  exportCsv<ConfigRow>('system-configs.csv', [
-    {label: '参数编号', value: 'configId'},
-    {label: '参数名称', value: 'configName'},
-    {label: '参数键名', value: 'configKey'},
-    {label: '参数键值', value: 'configValue'},
-    {label: '系统内置', value: (row) => (row.configType === 'Y' ? '是' : '否')},
-    {label: '备注', value: 'remark'},
-    {label: '创建时间', value: (row) => formatDisplayTime(row.createTime)}
-  ], rows.value)
-}
-
 onMounted(fetchConfigs)
 </script>
 
@@ -110,16 +98,20 @@ onMounted(fetchConfigs)
               }}
             </button>
             <button class="config-btn config-btn--create" data-button-name="新增" @click="openCreateForm">新增</button>
-            <SystemMoreActions>
+            <SystemExcelActions
+                business-type="config"
+                filename="参数配置.xlsx"
+                :has-rows="rows.length > 0"
+                :query="query"
+                service-name="system"
+                @imported="fetchConfigs"
+            >
               <button class="config-btn config-btn--plain" data-button-name="重置" @click="handleReset">重置</button>
-              <button :disabled="!rows.length" class="config-btn config-btn--warning" data-button-name="导出"
-                      @click="handleExport">导出
-              </button>
               <button :disabled="refreshing" class="config-btn config-btn--soft" data-button-name="刷新缓存"
                       @click="handleRefreshCache">
                 {{ refreshing ? '刷新中...' : '刷新缓存' }}
               </button>
-            </SystemMoreActions>
+            </SystemExcelActions>
           </div>
         </div>
       </section>

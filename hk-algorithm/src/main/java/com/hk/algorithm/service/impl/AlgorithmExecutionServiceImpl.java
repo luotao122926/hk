@@ -2,7 +2,7 @@ package com.hk.algorithm.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.hk.common.core.mybatis.service.BatchServiceImpl;
 import com.hk.algorithm.component.AlgorithmBusinessComponentRegistry;
 import com.hk.algorithm.config.AlgorithmExecutionProperties;
 import com.hk.algorithm.domain.AlgorithmExecutionLog;
@@ -42,7 +42,7 @@ import java.util.zip.ZipOutputStream;
  */
 @Service
 public class AlgorithmExecutionServiceImpl
-        extends ServiceImpl<AlgorithmExecutionLogMapper, AlgorithmExecutionLog>
+        extends BatchServiceImpl<AlgorithmExecutionLogMapper, AlgorithmExecutionLog>
         implements IAlgorithmExecutionService {
     /**
      * 算法执行配置。

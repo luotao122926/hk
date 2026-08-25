@@ -1,6 +1,6 @@
 package com.hk.system.mapper;
 
-import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.hk.common.core.mybatis.mapper.BatchMapper;
 import com.hk.system.domain.Config;
 
 import java.util.List;
@@ -10,7 +10,7 @@ import java.util.List;
  *
  * @author hk
  */
-public interface ConfigMapper extends BaseMapper<Config> {
+public interface ConfigMapper extends BatchMapper<Config> {
     /**
      * 查询参数配置信息
      *

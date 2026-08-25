@@ -5,15 +5,18 @@ export interface LabelValue<T extends string | number = string | number> {
     value: T
 }
 
-export interface LabelValuePage<T extends string | number = string | number> {
-    rows: LabelValue<T>[]
+export interface LabelValuePage<
+    T extends string | number = string | number,
+    O extends LabelValue<T> = LabelValue<T>
+> {
+    rows: O[]
     total: number
     pageNum: number
     pageSize: number
     hasMore: boolean
 }
 
-const optionRequestCache = new Map<string, Promise<LabelValuePage>>()
+const optionRequestCache = new Map<string, Promise<LabelValuePage<string | number, LabelValue<string | number>>>>()
 
 function normalizeApiPath(path: string) {
     const normalized = path.trim()
@@ -36,13 +39,16 @@ function buildRequestPath(path: string, pageNum: number, params: Record<string, 
     return `${pathname}?${searchParams.toString()}`
 }
 
-export function getCommonApiOptions(path: string, pageNum = 1, params: Record<string, unknown> = {}) {
+export function getCommonApiOptions<
+    T extends string | number = string | number,
+    O extends LabelValue<T> = LabelValue<T>
+>(path: string, pageNum = 1, params: Record<string, unknown> = {}) {
     const apiPath = normalizeApiPath(path)
     const requestPath = buildRequestPath(apiPath, pageNum, params)
     const cached = optionRequestCache.get(requestPath)
-    if (cached) return cached
+    if (cached) return cached as Promise<LabelValuePage<T, O>>
 
-    const pending = request<{ data?: LabelValuePage | LabelValue[] }>({path: requestPath, method: 'GET'})
+    const pending = request<{ data?: LabelValuePage<T, O> | O[] }>({path: requestPath, method: 'GET'})
         .then(response => {
             const data = response.data
             if (Array.isArray(data)) {
@@ -54,6 +60,26 @@ export function getCommonApiOptions(path: string, pageNum = 1, params: Record<st
             optionRequestCache.delete(requestPath)
             throw error
         })
-    optionRequestCache.set(requestPath, pending)
+    optionRequestCache.set(requestPath, pending as Promise<LabelValuePage<string | number, LabelValue<string | number>>>)
     return pending
+}
+
+export async function getAllCommonApiOptions<
+    T extends string | number = string | number,
+    O extends LabelValue<T> = LabelValue<T>
+>(path: string, params: Record<string, unknown> = {}, refresh = false) {
+    const rows: O[] = []
+    let pageNum = 1
+    let hasMore = true
+    while (hasMore) {
+        if (refresh) {
+            const apiPath = normalizeApiPath(path)
+            optionRequestCache.delete(buildRequestPath(apiPath, pageNum, params))
+        }
+        const page = await getCommonApiOptions<T, O>(path, pageNum, params)
+        rows.push(...page.rows)
+        hasMore = page.hasMore
+        pageNum += 1
+    }
+    return rows
 }

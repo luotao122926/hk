@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import SystemSelectField from './SystemSelectField.vue'
+import SystemBooleanSwitch from './SystemBooleanSwitch.vue'
 
 import {reactive, watch} from 'vue'
 import type {DictDataRow, DictTypeRow} from '@hk/core'
@@ -93,11 +94,11 @@ function handleSubmit() {
           <span>样式类</span>
           <input v-model="localModel.cssClass" placeholder="请输入样式类" type="text"/>
         </label>
-        <label class="dialog-field">
+        <div class="dialog-field">
           <span>默认值</span>
-          <SystemSelectField v-model="localModel.isDefault" :options="[{value:'Y',label:'是'},{value:'N',label:'否'}]"
-                             placeholder="请选择"/>
-        </label>
+          <SystemBooleanSwitch v-model="localModel.isDefault" active-value="Y" aria-label="默认值"
+                               inactive-value="N"/>
+        </div>
         <label class="dialog-field">
           <span>状态</span>
           <SystemSelectField v-model="localModel.status" :options="[{value:'0',label:'启用'},{value:'1',label:'停用'}]"

@@ -1,6 +1,6 @@
 package com.hk.system.mapper;
 
-import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.hk.common.core.mybatis.mapper.BatchMapper;
 import com.hk.system.api.domain.DictType;
 
 import java.util.List;
@@ -10,7 +10,7 @@ import java.util.List;
  *
  * @author hk
  */
-public interface DictTypeMapper extends BaseMapper<DictType> {
+public interface DictTypeMapper extends BatchMapper<DictType> {
     /**
      * 根据条件分页查询字典类型
      *

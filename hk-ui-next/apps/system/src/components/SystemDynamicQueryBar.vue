@@ -64,7 +64,8 @@ function reset() {
              class="system-dynamic-query-bar__field">
         <span class="system-dynamic-query-bar__label">{{ field.label }}</span>
         <SystemSelectField
-            v-if="field.type === 'select'"
+            v-if="field.dataType === 'BOOLEAN' || field.type === 'select'"
+            :clearable="true"
             :disabled="field.optionsLoading"
             :has-more="field.optionsHasMore"
             :loading-more="field.optionsLoadingMore"

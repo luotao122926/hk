@@ -138,15 +138,21 @@ from managed_system_pages managed
                union all
                select '字典管理', '重置', 3
                union all
-               select '字典管理', '导出', 4
+               select '字典管理', '导出当前', 4
                union all
-               select '字典管理', '刷新缓存', 5
+               select '字典管理', '导出全部', 5
                union all
-               select '字典管理', '编辑', 6
+               select '字典管理', '导出模板', 6
                union all
-               select '字典管理', '删除', 7
+               select '字典管理', '导入', 7
                union all
-               select '字典管理', '数据项', 8
+               select '字典管理', '刷新缓存', 8
+               union all
+               select '字典管理', '编辑', 9
+               union all
+               select '字典管理', '删除', 10
+               union all
+               select '字典管理', '数据项', 11
                union all
                select '字典数据', '查询', 1
                union all
@@ -154,11 +160,17 @@ from managed_system_pages managed
                union all
                select '字典数据', '重置', 3
                union all
-               select '字典数据', '导出', 4
+               select '字典数据', '导出当前', 4
                union all
-               select '字典数据', '编辑', 5
+               select '字典数据', '导出全部', 5
                union all
-               select '字典数据', '删除', 6
+               select '字典数据', '导出模板', 6
+               union all
+               select '字典数据', '导入', 7
+               union all
+               select '字典数据', '编辑', 8
+               union all
+               select '字典数据', '删除', 9
                union all
                select '参数设置', '查询', 1
                union all
@@ -166,13 +178,19 @@ from managed_system_pages managed
                union all
                select '参数设置', '重置', 3
                union all
-               select '参数设置', '导出', 4
+               select '参数设置', '导出当前', 4
                union all
-               select '参数设置', '刷新缓存', 5
+               select '参数设置', '导出全部', 5
                union all
-               select '参数设置', '编辑', 6
+               select '参数设置', '导出模板', 6
                union all
-               select '参数设置', '删除', 7
+               select '参数设置', '导入', 7
+               union all
+               select '参数设置', '刷新缓存', 8
+               union all
+               select '参数设置', '编辑', 9
+               union all
+               select '参数设置', '删除', 10
                union all
                select '通知公告', '查询', 1
                union all
@@ -180,13 +198,19 @@ from managed_system_pages managed
                union all
                select '通知公告', '重置', 3
                union all
-               select '通知公告', '导出', 4
+               select '通知公告', '导出当前', 4
                union all
-               select '通知公告', '编辑', 5
+               select '通知公告', '导出全部', 5
                union all
-               select '通知公告', '删除', 6
+               select '通知公告', '导出模板', 6
                union all
-               select '通知公告', '已读用户', 7
+               select '通知公告', '导入', 7
+               union all
+               select '通知公告', '编辑', 8
+               union all
+               select '通知公告', '删除', 9
+               union all
+               select '通知公告', '已读用户', 10
                union all
                select '定时任务', '查询', 1
                union all
@@ -194,21 +218,27 @@ from managed_system_pages managed
                union all
                select '定时任务', '重置', 3
                union all
-               select '定时任务', '导出', 4
+               select '定时任务', '导出当前', 4
                union all
-               select '定时任务', '任务日志', 5
+               select '定时任务', '导出全部', 5
                union all
-               select '定时任务', '编辑', 6
+               select '定时任务', '导出模板', 6
                union all
-               select '定时任务', '删除', 7
+               select '定时任务', '导入', 7
                union all
-               select '定时任务', '停用', 8
+               select '定时任务', '任务日志', 8
                union all
-               select '定时任务', '启用', 9
+               select '定时任务', '编辑', 9
                union all
-               select '定时任务', '立即执行', 10
+               select '定时任务', '删除', 10
                union all
-               select '定时任务', '执行日志', 11
+               select '定时任务', '停用', 11
+               union all
+               select '定时任务', '启用', 12
+               union all
+               select '定时任务', '立即执行', 13
+               union all
+               select '定时任务', '执行日志', 14
                union all
                select '系统接口', '查询', 1
                union all
@@ -222,31 +252,35 @@ from managed_system_pages managed
                union all
                select '操作日志', '查询', 1
                union all
-               select '操作日志', '删除选中', 2
+               select '操作日志', '重置', 2
                union all
-               select '操作日志', '重置', 3
+               select '操作日志', '导出当前', 3
                union all
-               select '操作日志', '导出', 4
+               select '操作日志', '导出全部', 4
                union all
-               select '操作日志', '清空日志', 5
+               select '操作日志', '导出模板', 5
                union all
-               select '操作日志', '详情', 6
+               select '操作日志', '导入', 6
                union all
-               select '操作日志', '删除', 7
+               select '操作日志', '清空日志', 7
+               union all
+               select '操作日志', '详情', 8
                union all
                select '登录日志', '查询', 1
                union all
-               select '登录日志', '删除选中', 2
+               select '登录日志', '重置', 2
                union all
-               select '登录日志', '重置', 3
+               select '登录日志', '导出当前', 3
                union all
-               select '登录日志', '导出', 4
+               select '登录日志', '导出全部', 4
                union all
-               select '登录日志', '清空日志', 5
+               select '登录日志', '导出模板', 5
                union all
-               select '登录日志', '解锁用户', 6
+               select '登录日志', '导入', 6
                union all
-               select '登录日志', '删除', 7
+               select '登录日志', '清空日志', 7
+               union all
+               select '登录日志', '解锁用户', 8
                union all
                select '页面管理', '查询', 1
                union all
@@ -361,10 +395,8 @@ values ('用户管理', '用户查询', '查询'),
        ('系统接口', '接口修改', '编辑'),
        ('系统接口', '接口删除', '删除'),
        ('操作日志', '操作查询', '查询'),
-       ('操作日志', '操作删除', '删除'),
        ('操作日志', '日志导出', '导出'),
        ('登录日志', '登录查询', '查询'),
-       ('登录日志', '登录删除', '删除'),
        ('登录日志', '日志导出', '导出'),
        ('登录日志', '账户解锁', '解锁用户'),
        ('页面管理', '页面查询', '查询'),

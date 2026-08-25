@@ -4,8 +4,9 @@ import SystemSelectField from '../components/SystemSelectField.vue'
 import {onMounted} from 'vue'
 import {RouterLink, useRoute} from 'vue-router'
 import {AppShell} from '@hk/ui/shell'
-import {type DictDataRow, exportCsv, formatDisplayTime, showNotice} from '@hk/core'
+import {showNotice} from '@hk/core'
 import {getService, runtimeEnv} from '@hk/config/runtime'
+import SystemExcelActions from '../components/SystemExcelActions.vue'
 import SystemMoreActions from '../components/SystemMoreActions.vue'
 import SystemPagination from '../components/SystemPagination.vue'
 import SystemAuditTableColumns from '../components/SystemAuditTableColumns.vue'
@@ -63,22 +64,6 @@ async function handleDelete(dictCode: string | number) {
   }
 }
 
-function handleExport() {
-  exportCsv<DictDataRow>('system-dict-data.csv', [
-    {label: '字典编码', value: 'dictCode'},
-    {label: '字典类型', value: 'dictType'},
-    {label: '数据标签', value: 'dictLabel'},
-    {label: '数据键值', value: 'dictValue'},
-    {label: '数据排序', value: 'dictSort'},
-    {label: '回显样式', value: 'listClass'},
-    {label: '样式类', value: 'cssClass'},
-    {label: '默认值', value: (row) => (row.isDefault === 'Y' ? '是' : '否')},
-    {label: '状态', value: (row) => (row.status === '0' ? '启用' : '停用')},
-    {label: '备注', value: 'remark'},
-    {label: '创建时间', value: (row) => formatDisplayTime(row.createTime)}
-  ], rows.value)
-}
-
 onMounted(initialize)
 </script>
 
@@ -129,13 +114,17 @@ onMounted(initialize)
             </button>
             <button class="dict-data-btn dict-data-btn--create" data-button-name="新增" @click="openCreateForm">新增
             </button>
-            <SystemMoreActions>
+            <SystemExcelActions
+                business-type="dictData"
+                filename="字典数据.xlsx"
+                :has-rows="rows.length > 0"
+                :query="query"
+                service-name="system"
+                @imported="fetchDictData"
+            >
               <button class="dict-data-btn dict-data-btn--plain" data-button-name="重置" @click="handleReset">重置
               </button>
-              <button :disabled="!rows.length" class="dict-data-btn dict-data-btn--warning" data-button-name="导出"
-                      @click="handleExport">导出
-              </button>
-            </SystemMoreActions>
+            </SystemExcelActions>
           </div>
         </div>
       </section>

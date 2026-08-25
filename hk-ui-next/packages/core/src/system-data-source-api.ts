@@ -1,5 +1,6 @@
 import {request} from './request'
 import type {SystemAuditFields} from './system-api-model'
+import {getAllCommonApiOptions} from './common-option-api'
 
 export interface DataSourceConfigListQuery {
     pageNum?: number
@@ -55,11 +56,16 @@ export function listDataSourceConfigs(query: DataSourceConfigListQuery) {
     })
 }
 
-export function listDataSourceConfigOptions() {
-    return request<DataSourceConfigOptionsResponse>({
-        path: '/system/dataSourceConfig/optionselect',
-        method: 'GET'
-    })
+export async function listDataSourceConfigOptions(): Promise<DataSourceConfigOptionsResponse> {
+    const options = await getAllCommonApiOptions('/system/dataSourceConfig/options', {}, true)
+    return {data: options.map(option => ({
+        id: option.value,
+        dataSourceKey: String(option.value),
+        url: '',
+        username: '',
+        driverClassName: '',
+        status: '0'
+    }))}
 }
 
 export function getDataSourceConfig(id: string | number) {

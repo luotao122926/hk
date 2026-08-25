@@ -1,12 +1,10 @@
 <script lang="ts" setup>
-import SystemSelectField from '../components/SystemSelectField.vue'
-
 import {onMounted} from 'vue'
 import {AppShell} from '@hk/ui/shell'
 import {getService, runtimeEnv} from '@hk/config/runtime'
-import {exportCsv, formatDisplayTime, type LogininforRow, showNotice} from '@hk/core'
-import SystemDateRangeField from '../components/SystemDateRangeField.vue'
-import SystemMoreActions from '../components/SystemMoreActions.vue'
+import {formatDisplayTime, showNotice} from '@hk/core'
+import SystemDynamicQueryBar from '../components/SystemDynamicQueryBar.vue'
+import SystemExcelActions from '../components/SystemExcelActions.vue'
 import SystemPagination from '../components/SystemPagination.vue'
 import {useSystemLogininfors} from '../composables/useSystemLogininfors'
 
@@ -14,7 +12,6 @@ const service = getService('system')
 const {
   loading,
   cleaning,
-  deleting,
   unlocking,
   errorMessage,
   rows,
@@ -24,7 +21,6 @@ const {
   selectedUserNames,
   hasRows,
   fetchLogininfors,
-  removeLogininfor,
   cleanAllLogininfors,
   unlockUser,
   resetFilters
@@ -38,21 +34,6 @@ async function handleSearch() {
 async function handleReset() {
   resetFilters()
   await fetchLogininfors()
-}
-
-async function handleDelete(infoId?: string | number) {
-  const targetId = infoId ?? selectedIds.value[0]
-  if (targetId === undefined) {
-    return
-  }
-  if (!await showNotice(`确认删除登录日志 ${targetId} 吗？`)) {
-    return
-  }
-  try {
-    await removeLogininfor(targetId)
-  } catch (error) {
-    console.error(error)
-  }
 }
 
 async function handleClean() {
@@ -96,17 +77,6 @@ function handleSelectionChange(event: Event, infoId: string | number, userName: 
   selectedUserNames.value = Array.from(nextNames)
 }
 
-function handleExport() {
-  exportCsv<LogininforRow>('system-login-logs.csv', [
-    {label: '访问编号', value: 'infoId'},
-    {label: '用户名', value: 'userName'},
-    {label: '登录地址', value: 'ipaddr'},
-    {label: '登录状态', value: (row) => (String(row.status ?? '1') === '0' ? '正常' : '失败')},
-    {label: '描述', value: 'msg'},
-    {label: '访问时间', value: (row) => formatDisplayTime(row.accessTime)}
-  ], rows.value)
-}
-
 onMounted(fetchLogininfors)
 </script>
 
@@ -115,45 +85,21 @@ onMounted(fetchLogininfors)
       :accent="service.accent"
       :env-label="runtimeEnv.appEnv"
       :title="`${service.title} / 登录日志`"
-      description="登录日志已经迁移到新的 system 子应用，支持查询、时间筛选、删除、清空、用户解锁与当前结果导出。"
+      description="登录日志支持查询、清空、用户解锁与当前结果导出。"
   >
     <div class="login-page">
       <section class="hk-panel">
-        <div class="login-toolbar">
-          <label class="login-field">
-            <span>登录地址</span>
-            <input v-model="query.ipaddr" placeholder="请输入登录地址" type="text" @keyup.enter="handleSearch"/>
-          </label>
-          <label class="login-field">
-            <span>用户名称</span>
-            <input v-model="query.userName" placeholder="请输入用户名称" type="text" @keyup.enter="handleSearch"/>
-          </label>
-          <label class="login-field">
-            <span>状态</span>
-            <SystemSelectField v-model="query.status"
-                               :options="[{value:'',label:'全部'},{value:'0',label:'正常'},{value:'1',label:'失败'}]"
-                               placeholder="请选择"/>
-          </label>
-          <SystemDateRangeField
-              v-model:end="query.endTime"
-              v-model:start="query.beginTime"
-              type="datetime-local"
-          />
-          <div class="login-actions">
-            <button :disabled="loading" class="login-btn" data-button-name="查询" @click="handleSearch">{{
-                loading ? '查询中...' : '查询'
-              }}
-            </button>
-            <button :disabled="deleting || !selectedIds.length" class="login-btn login-btn--danger"
-                    data-button-name="删除选中"
-                    @click="handleDelete()">
-              {{ deleting ? '删除中...' : '删除选中' }}
-            </button>
-            <SystemMoreActions>
-              <button class="login-btn login-btn--plain" data-button-name="重置" @click="handleReset">重置</button>
-              <button :disabled="!rows.length" class="login-btn login-btn--warning" data-button-name="导出"
-                      @click="handleExport">导出
-              </button>
+        <SystemDynamicQueryBar :loading="loading" :query="query" @reset="handleReset" @search="handleSearch">
+          <template #moreActions>
+            <SystemExcelActions
+                business-type="logininfor"
+                embedded
+                filename="登录日志.xlsx"
+                :has-rows="rows.length > 0"
+                :query="query"
+                service-name="system"
+                @imported="fetchLogininfors"
+            >
               <button :disabled="cleaning" class="login-btn login-btn--danger" data-button-name="清空日志"
                       @click="handleClean">
                 {{ cleaning ? '清空中...' : '清空日志' }}
@@ -163,9 +109,9 @@ onMounted(fetchLogininfors)
                       @click="handleUnlock">
                 {{ unlocking ? '解锁中...' : '解锁用户' }}
               </button>
-            </SystemMoreActions>
-          </div>
-        </div>
+            </SystemExcelActions>
+          </template>
+        </SystemDynamicQueryBar>
       </section>
       <section class="hk-panel">
         <div class="login-summary">
@@ -180,13 +126,12 @@ onMounted(fetchLogininfors)
             <thead>
             <tr>
               <th></th>
-              <th>访问编号</th>
-              <th>用户名称</th>
-              <th>地址</th>
-              <th>登录状态</th>
-              <th>描述</th>
-              <th>访问时间</th>
-              <th class="system-table-operation-column">操作</th>
+              <th data-column-code="infoId">访问编号</th>
+              <th data-column-code="userName">用户名称</th>
+              <th data-column-code="ipaddr">地址</th>
+              <th data-column-code="status">登录状态</th>
+              <th data-column-code="msg">描述</th>
+              <th data-column-code="accessTime">访问时间</th>
             </tr>
             </thead>
             <tbody>
@@ -203,11 +148,6 @@ onMounted(fetchLogininfors)
               </td>
               <td>{{ row.msg || '-' }}</td>
               <td>{{ formatDisplayTime(row.accessTime) }}</td>
-              <td>
-                <button class="login-link login-link--danger" data-button-name="删除"
-                        @click="handleDelete(row.infoId || '')">删除
-                </button>
-              </td>
             </tr>
             </tbody>
           </table>
@@ -230,39 +170,6 @@ onMounted(fetchLogininfors)
   gap: 20px;
 }
 
-.login-toolbar {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 16px;
-}
-
-.login-field {
-  display: grid;
-  gap: 8px;
-}
-
-.login-field span {
-  font-size: 13px;
-  font-weight: 700;
-  color: #334155;
-}
-
-.login-field input, .login-field select {
-  width: 100%;
-  border: 1px solid rgba(148, 163, 184, 0.35);
-  border-radius: 14px;
-  padding: 12px 14px;
-  font-size: 14px;
-  background: white;
-}
-
-.login-actions {
-  display: flex;
-  align-items: end;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
 .login-btn {
   display: inline-flex;
   align-items: center;
@@ -276,11 +183,6 @@ onMounted(fetchLogininfors)
   font-weight: 700;
   cursor: pointer;
   text-decoration: none;
-}
-
-.login-btn--plain {
-  background: #e2e8f0;
-  color: #0f172a;
 }
 
 .login-btn--danger {
@@ -349,15 +251,6 @@ onMounted(fetchLogininfors)
 .login-status.is-inactive {
   background: #fee2e2;
   color: #991b1b;
-}
-
-.login-link {
-  border: none;
-  background: transparent;
-  color: #dc2626;
-  font-weight: 700;
-  cursor: pointer;
-  padding: 0;
 }
 
 .login-empty {

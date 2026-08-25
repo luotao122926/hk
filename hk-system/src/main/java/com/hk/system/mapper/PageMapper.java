@@ -2,6 +2,7 @@ package com.hk.system.mapper;
 
 import com.hk.common.core.mybatis.mapper.BatchMapper;
 import com.hk.system.domain.Page;
+import com.hk.system.domain.dto.PageDTO;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
@@ -13,7 +14,7 @@ import java.util.List;
  * @date 2026-08-10
  */
 public interface PageMapper extends BatchMapper<Page> {
-    List<Page> selectPageList(@Param("query") Page query);
+    List<Page> selectPageList(@Param("query") PageDTO query);
 
     List<Page> selectPageAll();
 

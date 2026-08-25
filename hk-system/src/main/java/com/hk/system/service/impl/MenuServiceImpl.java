@@ -1,6 +1,6 @@
 package com.hk.system.service.impl;
 
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.hk.common.core.mybatis.service.BatchServiceImpl;
 import com.hk.common.core.constant.Constants;
 import com.hk.common.core.constant.UserConstants;
 import com.hk.common.core.exception.ServiceException;
@@ -10,12 +10,16 @@ import com.hk.common.security.utils.SecurityUtils;
 import com.hk.system.api.domain.Role;
 import com.hk.system.convert.MenuConvert;
 import com.hk.system.domain.Menu;
+import com.hk.system.domain.MenuPage;
+import com.hk.system.domain.Page;
 import com.hk.system.domain.SystemMenu;
 import com.hk.system.domain.dto.MenuDTO;
 import com.hk.system.domain.vo.MetaVO;
 import com.hk.system.domain.vo.RouteNode;
 import com.hk.system.domain.vo.RouterVO;
 import com.hk.system.domain.vo.TreeSelect;
+import com.hk.system.domain.vo.SystemResourceTree;
+import com.hk.system.domain.vo.SystemResourceTreeNode;
 import com.hk.system.mapper.*;
 import com.hk.system.service.IMenuService;
 import jakarta.annotation.Resource;
@@ -34,7 +38,7 @@ import java.util.stream.Collectors;
  * @date 2026-08-18 14:57:19
  */
 @Service
-public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements IMenuService {
+public class MenuServiceImpl extends BatchServiceImpl<MenuMapper, Menu> implements IMenuService {
     public static final Long MENU_ROOT_ID = 0L;
 
     private static final Logger log = LoggerFactory.getLogger(MenuServiceImpl.class);
@@ -55,39 +59,71 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements IM
     private PageMapper pageMapper;
 
     @Resource
+    private MenuPageMapper menuPageMapper;
+
+    @Resource
     private SystemMapper systemMapper;
 
     @Resource
     private MenuConvert menuConvert;
 
     /**
-     * 根据用户查询系统菜单列表
+     * 根据查询条件查询全部菜单，不限制当前用户权限。
      *
-     * @param userId 用户ID
+     * @param query 菜单查询条件
      * @return 菜单列表
      */
     @Override
-    public List<Menu> selectMenuList(Long userId) {
-        return selectMenuList(new Menu(), userId);
+    public List<Menu> selectMenuList(MenuDTO query) {
+        return menuMapper.selectMenuList(query);
     }
 
     /**
-     * 查询系统菜单列表
+     * 查询菜单可绑定的页面资源树，仅展示页面及其子页面。
      *
-     * @param menu 菜单信息
-     * @return 菜单列表
+     * @param menuId 菜单标识，新增菜单时可为空
+     * @return 页面资源树及已关联节点
      */
     @Override
-    public List<Menu> selectMenuList(Menu menu, Long userId) {
-        List<Menu> menuList = null;
-        // 管理员显示所有菜单信息
-        if (SecurityUtils.isAdmin(userId)) {
-            menuList = menuMapper.selectMenuList(menu);
-        } else {
-            menu.getParams().put("userId", userId);
-            menuList = menuMapper.selectMenuListByUserId(menu);
+    public SystemResourceTree selectMenuPageResourceTree(Long menuId) {
+        List<Page> pages = pageMapper.selectPageAll();
+        Map<Long, SystemResourceTreeNode> pageNodes = new LinkedHashMap<>();
+        Map<Long, List<SystemResourceTreeNode>> childrenByParent = new HashMap<>();
+        pages.stream()
+                .sorted(Comparator.comparing(Page::getOrderNum, Comparator.nullsLast(Integer::compareTo))
+                        .thenComparing(Page::getPageId))
+                .forEach(page -> {
+                    SystemResourceTreeNode node = new SystemResourceTreeNode(
+                            "page:" + page.getPageId(), page.getPageName(), "C", false);
+                    pageNodes.put(page.getPageId(), node);
+                    childrenByParent.computeIfAbsent(
+                            Objects.requireNonNullElse(page.getParentId(), MENU_ROOT_ID), key -> new ArrayList<>())
+                            .add(node);
+                });
+        for (Map.Entry<Long, List<SystemResourceTreeNode>> entry : childrenByParent.entrySet()) {
+            SystemResourceTreeNode parent = pageNodes.get(entry.getKey());
+            if (parent != null) {
+                parent.getChildren().addAll(entry.getValue());
+            }
         }
-        return menuList;
+        List<SystemResourceTreeNode> roots = new ArrayList<>();
+        for (Page page : pages) {
+            if (page.getParentId() == null || page.getParentId() == MENU_ROOT_ID || !pageNodes.containsKey(page.getParentId())) {
+                SystemResourceTreeNode node = pageNodes.get(page.getPageId());
+                if (node != null && !roots.contains(node)) {
+                    roots.add(node);
+                }
+            }
+        }
+        MenuPage query = new MenuPage();
+        query.setMenuId(menuId);
+        List<String> checkedKeys = menuId == null ? new ArrayList<>() : menuPageMapper.selectMenuPageList(query).stream()
+                .map(MenuPage::getPageId)
+                .filter(pageNodes::containsKey)
+                .map(pageId -> "page:" + pageId)
+                .distinct()
+                .toList();
+        return new SystemResourceTree(roots, checkedKeys);
     }
 
     /**
@@ -278,6 +314,7 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements IM
         int rows = menuMapper.insert(entity);
         menu.setMenuId(entity.getMenuId());
         saveMenuSystem(menu);
+        saveMenuPages(menu);
         return rows;
     }
 
@@ -295,6 +332,7 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements IM
         entity.setUpdateBy(updateBy);
         int rows = menuMapper.updateById(entity);
         saveMenuSystem(menu);
+        saveMenuPages(menu);
         return rows;
     }
 
@@ -315,9 +353,7 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements IM
             throw new ServiceException("来源系统或目标系统不存在");
         }
 
-        Menu menuQuery = new Menu();
-        menuQuery.getParams().put("systemId", sourceSystemId);
-        List<Menu> sourceMenus = menuMapper.selectMenuList(menuQuery);
+        List<Menu> sourceMenus = menuMapper.selectMenuListBySystemId(sourceSystemId);
         Map<Long, Menu> sourceMenuMap = sourceMenus.stream()
                 .collect(Collectors.toMap(Menu::getMenuId, menu -> menu));
         if (!sourceMenuMap.containsKey(menuId)) {
@@ -378,6 +414,35 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements IM
         systemMenu.setSystemId(menu.getSystemId());
         systemMenu.setMenuId(menu.getMenuId());
         systemMenuMapper.batchSystemMenu(List.of(systemMenu));
+    }
+
+    /**
+     * 批量保存当前菜单的页面关联。
+     *
+     * @param menu 菜单请求信息
+     */
+    private void saveMenuPages(MenuDTO menu) {
+        if (menu == null || menu.getMenuId() == null || menu.getPageIds() == null) {
+            return;
+        }
+        menuPageMapper.deleteByMenuId(menu.getMenuId());
+        Set<Long> validPageIds = pageMapper.selectPageAll().stream()
+                .map(Page::getPageId)
+                .collect(Collectors.toSet());
+        List<MenuPage> relations = Arrays.stream(menu.getPageIds())
+                .filter(Objects::nonNull)
+                .filter(validPageIds::contains)
+                .distinct()
+                .map(pageId -> {
+                    MenuPage relation = new MenuPage();
+                    relation.setMenuId(menu.getMenuId());
+                    relation.setPageId(pageId);
+                    return relation;
+                })
+                .toList();
+        if (!relations.isEmpty()) {
+            menuPageMapper.batchInsert(relations);
+        }
     }
 
     /**

@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import {reactive} from 'vue'
 import type {TreeNode} from '@hk/core'
+import SystemTreeToggleButton from './SystemTreeToggleButton.vue'
 
 const props = withDefaults(
     defineProps<{
@@ -69,16 +70,13 @@ function forwardToggle(node: TreeNode, checked: boolean) {
   <div :class="{ 'is-nested': depth > 0 }" class="system-menu-tree">
     <template v-for="node in nodes" :key="node.id">
       <div :style="{ paddingLeft: `${depth * 22 + 10}px` }" class="system-menu-tree__row">
-        <button
+        <SystemTreeToggleButton
             v-if="hasChildren(node)"
-            :aria-expanded="isExpanded(node.id)"
-            :aria-label="`${isExpanded(node.id) ? '收起' : '展开'}${node.label}`"
+            :expanded="isExpanded(node.id)"
+            :label="node.label"
             class="system-menu-tree__toggle"
-            type="button"
-            @click="toggleExpanded(node.id)"
-        >
-          {{ isExpanded(node.id) ? '-' : '+' }}
-        </button>
+            @toggle="toggleExpanded(node.id)"
+        />
         <span v-else aria-hidden="true" class="system-menu-tree__toggle-placeholder"></span>
 
         <span class="system-menu-tree__label">{{ node.label }}</span>
@@ -111,13 +109,14 @@ function forwardToggle(node: TreeNode, checked: boolean) {
 
 <style scoped>
 .system-menu-tree {
+  --system-tree-node-line-height: 18px;
   display: grid;
 }
 
 .system-menu-tree__row {
   min-height: 42px;
   display: grid;
-  grid-template-columns: 28px minmax(180px, 1fr) 72px 82px;
+  grid-template-columns: 20px minmax(180px, 1fr) 72px 82px;
   align-items: center;
   gap: 8px;
   border-bottom: 1px solid rgba(148, 163, 184, 0.18);
@@ -128,29 +127,11 @@ function forwardToggle(node: TreeNode, checked: boolean) {
   background: #f8fafc;
 }
 
-.system-menu-tree__toggle {
-  width: 24px !important;
-  min-width: 24px !important;
-  height: 24px !important;
-  min-height: 24px !important;
-  padding: 0 !important;
-  border: 1px solid rgba(100, 116, 139, 0.35);
-  border-radius: 4px !important;
-  background: #fff;
-  color: #334155;
-  font-size: 17px !important;
-  font-weight: 700;
-  line-height: 1;
-  cursor: pointer;
-}
-
-.system-menu-tree__toggle:hover {
-  border-color: #2563eb;
-  color: #1d4ed8;
-}
-
 .system-menu-tree__toggle-placeholder {
-  width: 24px;
+  width: var(--system-tree-node-line-height);
+  height: var(--system-tree-node-line-height);
+  align-self: center;
+  justify-self: center;
 }
 
 .system-menu-tree__label {
@@ -158,6 +139,7 @@ function forwardToggle(node: TreeNode, checked: boolean) {
   color: #1e293b;
   font-size: 13px;
   font-weight: 650;
+  line-height: var(--system-tree-node-line-height);
   overflow-wrap: anywhere;
 }
 
@@ -208,7 +190,7 @@ function forwardToggle(node: TreeNode, checked: boolean) {
 
 @media (max-width: 640px) {
   .system-menu-tree__row {
-    grid-template-columns: 24px minmax(120px, 1fr) 56px 58px;
+    grid-template-columns: 20px minmax(120px, 1fr) 56px 58px;
     gap: 6px;
   }
 }

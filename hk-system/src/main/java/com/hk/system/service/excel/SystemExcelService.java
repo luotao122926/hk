@@ -3,12 +3,24 @@ package com.hk.system.service.excel;
 import com.hk.common.core.importer.service.AbstractExcelService;
 import com.hk.system.api.domain.System;
 import com.hk.system.service.ISystemService;
+import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
 @Service
 public class SystemExcelService extends AbstractExcelService<System, ISystemService> {
+
+    /**
+     * 系统服务。
+     */
+    @Resource
+    private ISystemService systemService;
+
+    @Override
+    protected ISystemService getService() {
+        return systemService;
+    }
 
     public String getBusinessType() {
         return "system";
@@ -19,7 +31,7 @@ public class SystemExcelService extends AbstractExcelService<System, ISystemServ
     }
 
     public List<System> selectExportData(System query) {
-        return service.selectSystemList(query);
+        return getService().selectSystemList(query);
     }
 
 }

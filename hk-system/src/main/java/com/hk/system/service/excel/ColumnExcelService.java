@@ -22,22 +22,21 @@ import java.util.*;
 @Service
 public class ColumnExcelService extends AbstractExcelService<Column, IColumnService> {
 
-    /**
-     * 导入上下文中的页面列索引键。
-     */
-    private static final String COLUMN_INDEX_KEY = "columnIndex";
+    @Resource
+    private IColumnService columnService;
 
-    /**
-     * 公共枚举缓存工厂。
-     */
+    @Override
+    protected IColumnService getService() {
+        return columnService;
+    }
+
     @Resource
     private CommonEnumFactory commonEnumFactory;
 
-    /**
-     * API 数据来源参数校验器。
-     */
     @Resource
     private ColumnDataSourceParamsValidator dataSourceParamsValidator;
+
+    private static final String COLUMN_INDEX_KEY = "columnIndex";
 
     public String getBusinessType() {
         return "column";
@@ -48,7 +47,7 @@ public class ColumnExcelService extends AbstractExcelService<Column, IColumnServ
     }
 
     public List<Column> selectExportData(Column query) {
-        return service.selectColumnList(query);
+        return getService().selectColumnList(query);
     }
 
     /**
@@ -156,7 +155,7 @@ public class ColumnExcelService extends AbstractExcelService<Column, IColumnServ
             return (Map<Long, Column>) cached;
         }
         Map<Long, Column> columns = new HashMap<>();
-        for (Column column : service.selectColumnAll()) {
+        for (Column column : getService().selectColumnAll()) {
             if (column.getColumnId() != null) {
                 columns.put(column.getColumnId(), column);
             }

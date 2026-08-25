@@ -1,6 +1,6 @@
 package com.hk.system.mapper;
 
-import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.hk.common.core.mybatis.mapper.BatchMapper;
 import com.hk.system.domain.MessageTemplate;
 import org.apache.ibatis.annotations.Mapper;
 
@@ -11,5 +11,5 @@ import org.apache.ibatis.annotations.Mapper;
  * @date 2026-07-24 10:00:00
  */
 @Mapper
-public interface MessageTemplateMapper extends BaseMapper<MessageTemplate> {
+public interface MessageTemplateMapper extends BatchMapper<MessageTemplate> {
 }

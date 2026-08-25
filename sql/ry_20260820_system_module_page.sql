@@ -140,7 +140,7 @@ where @management_system_id is not null
 
 delete from sys_btn
 where page_id = @system_module_page_id
-  and btn_name not in ('查询', '新增', '重置', '导出', '编辑', '删除');
+  and btn_name not in ('查询', '新增', '重置', '导出当前', '导出全部', '导出模板', '导入', '编辑', '删除');
 
 insert into sys_btn(page_id, btn_name, order_num, status, create_by, create_time, remark)
 select expected.page_id,
@@ -153,9 +153,12 @@ select expected.page_id,
 from (select @system_module_page_id page_id, '查询' btn_name, 1 order_num
       union all select @system_module_page_id, '新增', 2
       union all select @system_module_page_id, '重置', 3
-      union all select @system_module_page_id, '导出', 4
-      union all select @system_module_page_id, '编辑', 5
-      union all select @system_module_page_id, '删除', 6) expected
+      union all select @system_module_page_id, '导出当前', 4
+      union all select @system_module_page_id, '导出全部', 5
+      union all select @system_module_page_id, '导出模板', 6
+      union all select @system_module_page_id, '导入', 7
+      union all select @system_module_page_id, '编辑', 8
+      union all select @system_module_page_id, '删除', 9) expected
 where expected.page_id is not null
   and not exists (select 1
                   from sys_btn button_info
@@ -166,9 +169,12 @@ update sys_btn button_info
     join (select @system_module_page_id page_id, '查询' btn_name, 1 order_num
           union all select @system_module_page_id, '新增', 2
           union all select @system_module_page_id, '重置', 3
-          union all select @system_module_page_id, '导出', 4
-          union all select @system_module_page_id, '编辑', 5
-          union all select @system_module_page_id, '删除', 6) expected
+          union all select @system_module_page_id, '导出当前', 4
+          union all select @system_module_page_id, '导出全部', 5
+          union all select @system_module_page_id, '导出模板', 6
+          union all select @system_module_page_id, '导入', 7
+          union all select @system_module_page_id, '编辑', 8
+          union all select @system_module_page_id, '删除', 9) expected
       on expected.page_id = button_info.page_id and expected.btn_name = button_info.btn_name
 set button_info.order_num = expected.order_num,
     button_info.status = '0',

@@ -1,6 +1,7 @@
 import {request} from './request'
 import type {TreeNode} from './system-role-api'
 import type {SystemAuditFields} from './system-api-model'
+import {getAllCommonApiOptions} from './common-option-api'
 
 export type SystemType = '0' | '1'
 
@@ -70,11 +71,16 @@ export function getSystemModuleMenus(systemId: string | number) {
     })
 }
 
-export function listSystemOptions() {
-    return request<{ data: SystemModuleRow[] }>({
-        path: '/system/system/optionselect',
-        method: 'GET'
-    })
+export async function listSystemOptions() {
+    const options = await getAllCommonApiOptions('/system/system/options', {}, true)
+    return {data: options.map(option => ({
+        systemId: option.value,
+        systemCode: '',
+        systemName: option.label,
+        systemType: '0' as SystemType,
+        orderNum: 0,
+        status: '0'
+    }))}
 }
 
 export function createSystemModule(payload: SystemModuleRow) {

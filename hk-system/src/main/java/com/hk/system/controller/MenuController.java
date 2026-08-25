@@ -5,12 +5,15 @@ import com.hk.common.core.model.LabelValue;
 import com.hk.common.core.utils.StringUtils;
 import com.hk.common.core.web.controller.BaseController;
 import com.hk.common.core.web.domain.AjaxResult;
+import com.hk.common.core.web.page.TableDataInfo;
 import com.hk.common.log.annotation.Log;
 import com.hk.common.log.enums.BusinessType;
 import com.hk.common.security.utils.SecurityUtils;
+import com.hk.system.convert.MenuConvert;
 import com.hk.system.domain.Menu;
 import com.hk.system.domain.dto.MenuCopyDTO;
 import com.hk.system.domain.dto.MenuDTO;
+import com.hk.system.domain.vo.SystemResourceTree;
 import com.hk.system.service.IMenuService;
 import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
@@ -28,11 +31,12 @@ import java.util.Map;
 @RestController
 @RequestMapping("/menu")
 public class MenuController extends BaseController {
+
     @Resource
     private IMenuService menuService;
 
     @Resource
-    private com.hk.system.convert.MenuConvert menuConvert;
+    private MenuConvert menuConvert;
 
     /**
      * 获取指定系统下的菜单列表。
@@ -41,12 +45,10 @@ public class MenuController extends BaseController {
      * @return 菜单列表
      */
     @GetMapping("/list")
-    public AjaxResult list(MenuDTO query) {
-        Menu menu = menuConvert.toEntity(query);
-        menu.getParams().put("systemId", query.getSystemId());
-        Long userId = SecurityUtils.getUserId();
-        List<Menu> menus = menuService.selectMenuList(menu, userId);
-        return success(menuConvert.toVoList(menus));
+    public TableDataInfo list(MenuDTO query) {
+        startPage();
+        List<Menu> menus = menuService.selectMenuList(query);
+        return getDataTable(menus, menuConvert.toVoList(menus));
     }
 
     /**
@@ -60,36 +62,42 @@ public class MenuController extends BaseController {
     /**
      * 获取指定系统下的菜单下拉树列表。
      *
-     * @param query    菜单查询条件
-     * @param systemId 系统标识
+     * @param query 菜单查询条件
      * @return 菜单下拉树
      */
     @GetMapping("/treeselect")
-    public AjaxResult treeselect(MenuDTO query,
-                                 @RequestParam(value = "systemId", required = false) Long systemId) {
-        Menu menu = menuConvert.toEntity(query);
-        menu.getParams().put("systemId", systemId);
-        Long userId = SecurityUtils.getUserId();
-        List<Menu> menus = menuService.selectMenuList(menu, userId);
+    public AjaxResult treeselect(MenuDTO query) {
+        List<Menu> menus = menuService.selectMenuList(query);
         return success(menuService.buildMenuTreeSelect(menus));
+    }
+
+    /**
+     * 获取菜单可绑定的页面资源树。
+     *
+     * @param menuId 菜单标识，新增菜单时可为空
+     * @return 页面资源树及已关联节点
+     */
+    @GetMapping("/pageTree")
+    public AjaxResult pageTree(@RequestParam(required = false) Long menuId) {
+        SystemResourceTree tree = menuService.selectMenuPageResourceTree(menuId);
+        AjaxResult ajax = AjaxResult.success();
+        ajax.put("checkedKeys", tree.getCheckedKeys());
+        ajax.put("menus", tree.getMenus());
+        return ajax;
     }
 
     /**
      * 分页查询菜单下拉选项。
      *
-     * @param query    菜单查询条件
-     * @param systemId 系统标识
-     * @param pageNum  页码
+     * @param query   菜单查询条件
+     * @param pageNum 页码
      * @return 菜单下拉分页数据
      */
     @GetMapping("/options")
     public AjaxResult options(MenuDTO query,
-                              @RequestParam(value = "systemId", required = false) Long systemId,
                               @RequestParam(defaultValue = "1") Integer pageNum) {
-        Menu menu = menuConvert.toEntity(query);
-        menu.getParams().put("systemId", systemId);
         int currentPage = startOptionPage(pageNum);
-        List<Menu> list = menuService.selectMenuList(menu, SecurityUtils.getUserId());
+        List<Menu> list = menuService.selectMenuList(query);
         return success(getLabelValuePage(list, currentPage,
                 item -> new LabelValue<>(item.getMenuName(), item.getMenuId())));
     }
@@ -99,8 +107,7 @@ public class MenuController extends BaseController {
      */
     @GetMapping(value = "/roleMenuTreeselect/{roleId}")
     public AjaxResult roleMenuTreeselect(@PathVariable Long roleId) {
-        Long userId = SecurityUtils.getUserId();
-        List<Menu> menus = menuService.selectMenuList(userId);
+        List<Menu> menus = menuService.selectMenuList(new MenuDTO());
         AjaxResult ajax = AjaxResult.success();
         ajax.put("checkedKeys", menuService.selectMenuListByRoleId(roleId));
         ajax.put("menus", menuService.buildMenuTreeSelect(menus));

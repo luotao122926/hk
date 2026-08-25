@@ -137,7 +137,6 @@
         <if test="status != null and status != ''">
             AND status = #{status}
         </if>
-        <!-- 闁轰胶澧楀畵渚€鎳犻崘銊︾函閺夆晛娲﹂幎?-->
         ${params.dataScope}
     </select>
 

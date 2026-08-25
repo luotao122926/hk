@@ -2,9 +2,9 @@
 import SystemSelectField from './SystemSelectField.vue'
 
 import {watch} from 'vue'
-import {exportCsv, formatDisplayTime, type JobLogRow, type JobRow, showNotice} from '@hk/core'
+import {formatDisplayTime, type JobLogRow, type JobRow, showNotice} from '@hk/core'
 import SystemDateRangeField from './SystemDateRangeField.vue'
-import SystemMoreActions from './SystemMoreActions.vue'
+import SystemExcelActions from './SystemExcelActions.vue'
 import SystemPagination from './SystemPagination.vue'
 import {useSystemJobLogs} from '../composables/useSystemJobLogs'
 
@@ -59,19 +59,6 @@ async function handleClean() {
   }
 }
 
-function handleExport() {
-  exportCsv<JobLogRow>('job-logs.csv', [
-    {label: '日志编号', value: 'jobLogId'},
-    {label: '任务名称', value: 'jobName'},
-    {label: '任务分组', value: 'jobGroup'},
-    {label: '调用目标', value: 'invokeTarget'},
-    {label: '执行状态', value: (row) => row.status === '0' ? '成功' : '失败'},
-    {label: '日志信息', value: 'jobMessage'},
-    {label: '异常信息', value: 'exceptionInfo'},
-    {label: '开始时间', value: (row) => formatDisplayTime(row.startTime || row.createTime)},
-    {label: '结束时间', value: (row) => formatDisplayTime(row.endTime)}
-  ], rows.value)
-}
 </script>
 
 <template>
@@ -106,16 +93,21 @@ function handleExport() {
             <button :disabled="loading" class="job-log-btn" type="button" @click="handleSearch">
               {{ loading ? '查询中...' : '查询' }}
             </button>
-            <SystemMoreActions>
+            <SystemExcelActions
+                business-type="jobLog"
+                filename="调度日志.xlsx"
+                :has-rows="rows.length > 0"
+                :ignore-permission="true"
+                :query="query"
+                service-name="job"
+                @imported="fetchLogs"
+            >
               <button data-button-access-ignore="true" type="button" @click="handleReset">重置</button>
-              <button :disabled="!rows.length" data-button-access-ignore="true" type="button" @click="handleExport">
-                导出
-              </button>
               <button :disabled="cleaning" class="job-log-danger" data-button-access-ignore="true" type="button"
                       @click="handleClean">
                 {{ cleaning ? '清空中...' : '清空日志' }}
               </button>
-            </SystemMoreActions>
+            </SystemExcelActions>
           </div>
         </div>
 

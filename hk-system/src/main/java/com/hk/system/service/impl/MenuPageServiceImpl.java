@@ -1,6 +1,6 @@
 package com.hk.system.service.impl;
 
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.hk.common.core.mybatis.service.BatchServiceImpl;
 import com.hk.system.domain.MenuPage;
 import com.hk.system.mapper.MenuPageMapper;
 import com.hk.system.service.IMenuPageService;
@@ -10,7 +10,7 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 
 @Service
-public class MenuPageServiceImpl extends ServiceImpl<MenuPageMapper, MenuPage>
+public class MenuPageServiceImpl extends BatchServiceImpl<MenuPageMapper, MenuPage>
         implements IMenuPageService {
     @Resource
     private MenuPageMapper menuPageMapper;

@@ -3,6 +3,7 @@ package com.hk.system.service;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.hk.system.domain.MenuPage;
 import com.hk.system.domain.Page;
+import com.hk.system.domain.dto.PageDTO;
 
 import java.util.List;
 
@@ -19,7 +20,7 @@ public interface IPageService extends IService<Page> {
      * @param query 查询条件
      * @return 页面列表
      */
-    List<Page> selectPageList(Page query);
+    List<Page> selectPageList(PageDTO query);
 
     /**
      * 查询全部页面。

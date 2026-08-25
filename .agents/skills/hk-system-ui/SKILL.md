@@ -79,9 +79,9 @@ Every newly generated page, route page, or management screen must include a date
 - Define every concrete `sys_column` row used by the page's list, create, edit, or detail surfaces. Bind through
   `sys_column.page_id`; map `column_code` to the actual DTO/VO or frontend field code and provide `column_name`,
   `data_type`, `data_source`, `parent_id`, order, and status.
-- Bind the page to the selected system/menu context with the active project relationship, currently
-  `sys_menu_page(system_id, menu_id, page_id)`. Resolve the system, menu, and page by stable codes, names, paths, or
-  route names instead of hard-coded generated IDs.
+- Bind the page to its menu with `sys_menu_page(menu_id, page_id)`. Bind the menu to its system separately with
+  `sys_system_menu(system_id, menu_id)`. Resolve the system, menu, and page by stable codes, names, paths, or route names
+  instead of hard-coded generated IDs.
 - When the feature introduces a new menu or menu group, define the concrete `sys_menu` row in the same migration and
   bind it with `sys_system_menu(system_id, menu_id)` before inserting the page relation.
 - Make inserts and updates safe to run repeatedly. Never produce duplicate resource or relationship rows.
@@ -91,9 +91,9 @@ Every newly generated page, route page, or management screen must include a date
 - Report the migration path and whether it was executed. A static sidebar entry or Vue route alone is not a complete
   page delivery.
 
-- Treat `sys_menu_page(system_id, menu_id, page_id)` as the active system-menu-page relationship. `sys_page` does not
-  own a `menu_id`; bind a page to its system and menu through `sys_menu_page` so the same page can be reused in
-  different system/menu contexts. Page create and edit dialogs must not submit button or column selector fields.
+- Treat `sys_menu_page(menu_id, page_id)` as the global menu-page relationship. `sys_page` does not own a `menu_id`,
+  and `sys_menu_page` does not own a `system_id`; derive a page's system scope through
+  `sys_system_menu -> sys_menu_page`. Page create and edit dialogs must not submit button or column selector fields.
 - Treat `sys_btn.page_id` as the direct page-button relationship. Button create and edit dialogs must select a page from
   a dropdown and submit `pageId`; do not show or submit a button permission character field.
 - Treat `sys_column.page_id` as the direct page-column relationship. Column create and edit dialogs must select a page
@@ -103,12 +103,13 @@ Every newly generated page, route page, or management screen must include a date
 - Keep legacy relation tables `sys_page_btn` and `sys_page_column` out of active button, column, route, and permission
   CRUD flows unless a task explicitly asks to maintain migration compatibility. Continue using `sys_menu_page` for
   active system-menu-page binding. If `sys_page_column` is touched for compatibility, include its `menu_id` field.
-- System module create and edit dialogs must render a resource authorization tree containing menus, pages, and buttons.
-  Use prefixed node keys such as `menu:1`, `page:2`, and `btn:3` to avoid ID collisions. Only menu nodes are
-  user-selectable during create flows and only numeric menu IDs are submitted to `sys_system_menu`; page and button
-  nodes are displayed as inherited, disabled checked children when their owning menu is selected. In edit dialogs, the
-  tree is display-only: disable all checkboxes, do not emit selection changes, and preserve the existing `menuIds` on
-  save.
+- System module create and edit dialogs must render an editable menu tree containing only menus and nested child menus.
+  Use prefixed node keys such as `menu:1`; every menu level is selectable and only numeric menu IDs are submitted to
+  `sys_system_menu`. Do not query or render pages and buttons in the system-module menu tree.
+- Menu create and edit dialogs must render an editable page resource tree containing pages and their child pages only.
+  Page nodes use `page:{pageId}` keys and are selectable; do not query or render button nodes in this dialog. Submit
+  only numeric `pageIds`, replace the current `menuId` relations in `sys_menu_page`, and collect all relation entities
+  before one batch insert. Never create, update, or delete page and button resource records from this binding flow.
 
 ## Apply List And Pagination Layout
 
@@ -291,6 +292,11 @@ Every newly generated page, route page, or management screen must include a date
 ## Apply Form And Time Rules
 
 - Keep text inputs, selects, date pickers, and buttons at the shared control height (42px).
+- Use `SystemBooleanSwitch` instead of a dropdown for required two-state form values such as yes/no, enabled/disabled,
+  cache/no-cache, and allow/deny. Preserve each backend field's existing active and inactive values through explicit
+  `active-value` and `inactive-value` props, and use short semantic labels when they are clearer than yes/no. Keep
+  dropdowns for nullable or three-state choices such as all/yes/no and none/yes/no because a switch cannot represent
+  the third state.
 - Use the inherited application font, `14px`/`600` control text, and the same placeholder color across input types.
 - Never use native `<input type="date">` or `<input type="datetime-local">`: browser-locale rendering shows `yyyy/mm/日` and cannot be restyled. Use `SystemDatePicker.vue` for single dates and `SystemDateRangeField.vue` for begin/end ranges.
 - `SystemDateRangeField` composes two `SystemDatePicker` controls around a `至` separator and keeps the `v-model:start` / `v-model:end` API; do not introduce duplicate date state. Select `type="date"` for day-level queries and `type="datetime-local"` for audit-log queries.
@@ -346,8 +352,16 @@ Every newly generated page, route page, or management screen must include a date
 - Form/dialog component: typed local form UI with props down and events up.
 - SystemDialog: dialog shell, header/eyebrow/title, scrollable body, footer actions, and overlay behavior only; business forms stay in the page or form component.
 - SystemSelectField: rounded dropdown presentation, selection state, panel positioning, and keyboard/outside-click behavior only; option data comes from the parent.
+- `SystemBooleanSwitch`: accessible two-state form control with explicit active/inactive value mapping, stable
+  dimensions, semantic labels, cyan active styling, restrained inactive styling, and keyboard focus treatment.
 - `SystemMoreActions`: `···` trigger, teleported menu positioning, close behavior, and auxiliary-action presentation
   only; keep business handlers in the page.
+- `SystemTreeToggleButton`: the shared expand/collapse control for permission trees and resource trees. Its visible
+  border box must be square and exactly match the owning node label's line height through the inherited
+  `--system-tree-node-line-height` token (default `18px`). Keep the symbol centered inside that box, align the complete
+  control to the text line, and preserve a same-width placeholder for leaf nodes. Do not recreate tree toggle buttons
+  with page-local `<button>` markup or allow the global `34px` command-button dimensions, padding, or radius to override
+  this structural control.
 - `v-system-table-truncate`: Unicode-aware 100-character truncation and fixed-size, scrollable full-value tooltip
   behavior for non-interactive table cells only.
 - `v-system-table-layout`: permission-aware, container-relative equal data-column sizing; adaptive sticky operation

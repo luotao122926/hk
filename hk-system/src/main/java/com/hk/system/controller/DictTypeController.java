@@ -1,6 +1,5 @@
 package com.hk.system.controller;
 
-import com.hk.common.core.model.LabelValue;
 import com.hk.common.core.web.controller.BaseController;
 import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.core.web.page.TableDataInfo;
@@ -10,6 +9,7 @@ import com.hk.common.security.utils.SecurityUtils;
 import com.hk.system.api.domain.DictType;
 import com.hk.system.api.domain.dto.DictTypeDTO;
 import com.hk.system.service.IDictTypeService;
+import com.hk.system.domain.vo.DictTypeOptionVO;
 import com.hk.system.service.excel.DictTypeExcelService;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletResponse;
@@ -126,6 +126,7 @@ public class DictTypeController extends BaseController {
         int currentPage = startOptionPage(pageNum);
         List<DictType> list = dictTypeService.selectDictTypeList(dictTypeConvert.toEntity(query));
         return success(getLabelValuePage(list, currentPage, item ->
-                new LabelValue<>(item.getDictName() + "（" + item.getDictType() + "）", item.getDictId())));
+                new DictTypeOptionVO(item.getDictName() + "（" + item.getDictType() + "）",
+                        item.getDictId(), item.getDictName(), item.getDictType())));
     }
 }

@@ -1,6 +1,6 @@
 package com.hk.system.service.impl;
 
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.hk.common.core.mybatis.service.BatchServiceImpl;
 import com.hk.common.core.constant.UserConstants;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.utils.SpringUtils;
@@ -29,7 +29,7 @@ import java.util.stream.Collectors;
  * @date 2026-08-11 10:21:00
  */
 @Service
-public class RoleServiceImpl extends ServiceImpl<RoleMapper, Role> implements IRoleService {
+public class RoleServiceImpl extends BatchServiceImpl<RoleMapper, Role> implements IRoleService {
     @Resource
     private RoleMapper roleMapper;
 
@@ -155,7 +155,7 @@ public class RoleServiceImpl extends ServiceImpl<RoleMapper, Role> implements IR
     @Override
     public RoleResourceTree selectRoleResourceTree(Long roleId) {
         List<System> systems = systemMapper.selectSystemAll();
-        List<Menu> menus = menuMapper.selectMenuList(new Menu());
+        List<Menu> menus = menuMapper.selectMenuList(new com.hk.system.domain.dto.MenuDTO());
         List<Page> pages = pageMapper.selectPageAll();
         List<Btn> buttons = btnMapper.selectBtnAll();
         List<Column> columns = columnMapper.selectColumnAll();
@@ -164,6 +164,11 @@ public class RoleServiceImpl extends ServiceImpl<RoleMapper, Role> implements IR
 
         Map<Long, Menu> menuById = menus.stream()
                 .collect(Collectors.toMap(Menu::getMenuId, item -> item, (left, right) -> left, LinkedHashMap::new));
+        Map<Long, Page> pageById = pages.stream()
+                .collect(Collectors.toMap(Page::getPageId, item -> item, (left, right) -> left, LinkedHashMap::new));
+        Map<Long, List<MenuPage>> menuPagesByMenu = menuPages.stream()
+                .filter(item -> item.getMenuId() != null && item.getPageId() != null)
+                .collect(Collectors.groupingBy(MenuPage::getMenuId, LinkedHashMap::new, Collectors.toList()));
         Map<Long, List<Long>> menuIdsBySystem = systemMenus.stream().collect(Collectors.groupingBy(
                 SystemMenu::getSystemId, LinkedHashMap::new,
                 Collectors.mapping(SystemMenu::getMenuId, Collectors.toList())));
@@ -192,9 +197,8 @@ public class RoleServiceImpl extends ServiceImpl<RoleMapper, Role> implements IR
                 if (menu == null || menuNode == null) {
                     continue;
                 }
-                List<Page> scopedPages = menuPages.stream()
-                        .filter(item -> Objects.equals(item.getSystemId(), system.getSystemId()) && Objects.equals(item.getMenuId(), menuId))
-                        .map(item -> pages.stream().filter(page -> Objects.equals(page.getPageId(), item.getPageId())).findFirst().orElse(null))
+                List<Page> scopedPages = menuPagesByMenu.getOrDefault(menuId, List.of()).stream()
+                        .map(item -> pageById.get(item.getPageId()))
                         .filter(Objects::nonNull).toList();
                 attachPages(menuNode, system.getSystemId(), menuId, scopedPages, buttonsByPage, columnsByPage);
                 SystemResourceTreeNode parent = menuNodes.get(menu.getParentId());
@@ -206,21 +210,21 @@ public class RoleServiceImpl extends ServiceImpl<RoleMapper, Role> implements IR
         Set<String> validMenuKeys = systemMenus.stream()
                 .map(item -> scopeKey(item.getSystemId(), item.getMenuId()))
                 .collect(Collectors.toSet());
-        Set<String> validPageKeys = menuPages.stream()
-                .filter(item -> validMenuKeys.contains(scopeKey(item.getSystemId(), item.getMenuId())))
-                .map(item -> scopeKey(item.getSystemId(), item.getMenuId(), item.getPageId()))
+        Set<String> validPageKeys = systemMenus.stream()
+                .flatMap(systemMenu -> menuPagesByMenu.getOrDefault(systemMenu.getMenuId(), List.of()).stream()
+                        .map(item -> scopeKey(systemMenu.getSystemId(), systemMenu.getMenuId(), item.getPageId())))
                 .collect(Collectors.toSet());
-        Set<String> validButtonKeys = menuPages.stream()
-                .filter(item -> validPageKeys.contains(scopeKey(item.getSystemId(), item.getMenuId(), item.getPageId())))
-                .flatMap(item -> buttonsByPage.getOrDefault(item.getPageId(), List.of()).stream()
-                        .map(button -> scopeKey(item.getSystemId(), item.getMenuId(), item.getPageId(),
-                                "btn", button.getBtnId())))
+        Set<String> validButtonKeys = systemMenus.stream()
+                .flatMap(systemMenu -> menuPagesByMenu.getOrDefault(systemMenu.getMenuId(), List.of()).stream()
+                        .flatMap(item -> buttonsByPage.getOrDefault(item.getPageId(), List.of()).stream()
+                                .map(button -> scopeKey(systemMenu.getSystemId(), systemMenu.getMenuId(), item.getPageId(),
+                                        "btn", button.getBtnId()))))
                 .collect(Collectors.toSet());
-        Set<String> validColumnKeys = menuPages.stream()
-                .filter(item -> validPageKeys.contains(scopeKey(item.getSystemId(), item.getMenuId(), item.getPageId())))
-                .flatMap(item -> columnsByPage.getOrDefault(item.getPageId(), List.of()).stream()
-                        .map(column -> scopeKey(item.getSystemId(), item.getMenuId(), item.getPageId(),
-                                "column", column.getColumnId())))
+        Set<String> validColumnKeys = systemMenus.stream()
+                .flatMap(systemMenu -> menuPagesByMenu.getOrDefault(systemMenu.getMenuId(), List.of()).stream()
+                        .flatMap(item -> columnsByPage.getOrDefault(item.getPageId(), List.of()).stream()
+                                .map(column -> scopeKey(systemMenu.getSystemId(), systemMenu.getMenuId(), item.getPageId(),
+                                        "column", column.getColumnId()))))
                 .collect(Collectors.toSet());
         Set<Long> validSystemIds = systems.stream().map(System::getSystemId).collect(Collectors.toSet());
 
@@ -500,15 +504,15 @@ public class RoleServiceImpl extends ServiceImpl<RoleMapper, Role> implements IR
         Set<String> validMenus = systemMenuMapper.selectSystemMenuAll().stream()
                 .map(item -> item.getSystemId() + ":" + item.getMenuId()).collect(Collectors.toSet());
         List<MenuPage> menuPages = menuPageMapper.selectMenuPageList(new MenuPage());
-        Set<String> validPages = menuPages.stream()
-                .map(item -> item.getSystemId() + ":" + item.getMenuId() + ":" + item.getPageId()).collect(Collectors.toSet());
+        Set<String> validMenuPages = menuPages.stream()
+                .map(item -> item.getMenuId() + ":" + item.getPageId()).collect(Collectors.toSet());
         Map<Long, List<Long>> buttonIdsByPage = btnMapper.selectBtnAll().stream()
                 .filter(item -> item.getPageId() != null && UserConstants.NORMAL.equals(item.getStatus()))
                 .collect(Collectors.groupingBy(Btn::getPageId, LinkedHashMap::new,
                         Collectors.mapping(Btn::getBtnId, Collectors.toList())));
         Set<String> validButtons = menuPages.stream()
                 .flatMap(item -> buttonIdsByPage.getOrDefault(item.getPageId(), List.of()).stream()
-                        .map(btnId -> item.getSystemId() + ":" + item.getMenuId() + ":" + item.getPageId() + ":" + btnId))
+                        .map(btnId -> item.getMenuId() + ":" + item.getPageId() + ":" + btnId))
                 .collect(Collectors.toSet());
         Set<String> validColumns = columnMapper.selectColumnAll().stream()
                 .filter(item -> item.getPageId() != null)
@@ -532,11 +536,11 @@ public class RoleServiceImpl extends ServiceImpl<RoleMapper, Role> implements IR
                 }
                 continue;
             }
-            if (!validPages.contains(systemId + ":" + menuId + ":" + pageId)) {
+            if (!validMenuPages.contains(menuId + ":" + pageId)) {
                 throw new ServiceException("提交的页面不属于当前菜单");
             }
             for (Long btnId : distinctIds(grant.getBtnIds() == null ? null : grant.getBtnIds().toArray(new Long[0]))) {
-                if (!validButtons.contains(systemId + ":" + menuId + ":" + pageId + ":" + btnId)) {
+                if (!validButtons.contains(menuId + ":" + pageId + ":" + btnId)) {
                     throw new ServiceException("按钮不属于当前页面");
                 }
             }

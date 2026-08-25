@@ -1,6 +1,6 @@
 package com.hk.system.mapper;
 
-import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.hk.common.core.mybatis.mapper.BatchMapper;
 import com.hk.system.domain.SystemMenu;
 import org.apache.ibatis.annotations.Param;
 
@@ -11,7 +11,7 @@ import java.util.List;
  *
  * @author hk
  */
-public interface SystemMenuMapper extends BaseMapper<SystemMenu> {
+public interface SystemMenuMapper extends BatchMapper<SystemMenu> {
     List<SystemMenu> selectSystemMenuAll();
 
     List<Long> selectMenuListBySystemId(@Param("systemId") Long systemId);

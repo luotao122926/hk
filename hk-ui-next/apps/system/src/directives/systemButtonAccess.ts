@@ -53,7 +53,7 @@ function matchesButtonName(buttonName: string, label: string) {
 }
 
 function isStructural(element: HTMLElement) {
-    if (element.matches('.system-more-actions__trigger, .resource-tree__expand, .system-select__trigger, .system-select__clear')) return true
+    if (element.matches('.system-more-actions__trigger, .system-tree-toggle, .resource-tree__expand, .system-select__trigger, .system-select__clear')) return true
     if (element.closest('[data-button-access-managed], [data-system-pagination], .system-history-tabs, .system-select, [role="dialog"], .system-dialog')) return true
     const label = normalize(element.getAttribute('aria-label') || element.textContent)
     return STRUCTURAL_LABELS.has(label) || element.dataset.buttonAccessIgnore === 'true'

@@ -1,6 +1,6 @@
 package com.hk.system.service.impl;
 
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.hk.common.core.mybatis.service.BatchServiceImpl;
 import com.hk.common.core.constant.UserConstants;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.utils.StringUtils;
@@ -20,7 +20,7 @@ import java.util.List;
  * @author hk
  */
 @Service
-public class PostServiceImpl extends ServiceImpl<PostMapper, Post> implements IPostService {
+public class PostServiceImpl extends BatchServiceImpl<PostMapper, Post> implements IPostService {
     @Resource
     private PostMapper postMapper;
 

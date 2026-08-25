@@ -1,8 +1,12 @@
 import {request} from './request'
 import type {SystemAuditFields} from './system-api-model'
+import type {TreeNode} from './system-role-api'
 
 export interface MenuListQuery {
+    pageNum?: number
+    pageSize?: number
     systemId?: string | number
+    menuId?: string | number
     menuName?: string
     status?: string
 }
@@ -25,6 +29,12 @@ export interface MenuRow extends SystemAuditFields {
 
 export interface MenuMutationPayload extends MenuRow {
     systemId?: number | string
+    pageIds?: Array<number | string>
+}
+
+export interface MenuPageTreeResponse {
+    menus: TreeNode[]
+    checkedKeys: Array<string | number>
 }
 
 export interface MenuCopyPayload {
@@ -33,7 +43,8 @@ export interface MenuCopyPayload {
 }
 
 export interface MenuListResponse {
-    data: MenuRow[]
+    rows: MenuRow[]
+    total: number
 }
 
 export interface MenuFormResponse {
@@ -75,6 +86,14 @@ export function getMenuTreeSelect(query: MenuListQuery = {}) {
     const queryString = toQueryString(query)
     return request<{ data: MenuTreeNode[] }>({
         path: `/system/menu/treeselect${queryString ? `?${queryString}` : ''}`,
+        method: 'GET'
+    })
+}
+
+export function getMenuPageTree(menuId?: string | number) {
+    const queryString = toQueryString(menuId ? {menuId} : {})
+    return request<MenuPageTreeResponse>({
+        path: `/system/menu/pageTree${queryString ? `?${queryString}` : ''}`,
         method: 'GET'
     })
 }

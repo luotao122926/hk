@@ -1,6 +1,6 @@
 package com.hk.system.service.impl;
 
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.hk.common.core.mybatis.service.BatchServiceImpl;
 import com.hk.common.security.utils.DictUtils;
 import com.hk.system.api.domain.DictData;
 import com.hk.system.mapper.DictDataMapper;
@@ -16,7 +16,7 @@ import java.util.List;
  * @author hk
  */
 @Service
-public class DictDataServiceImpl extends ServiceImpl<DictDataMapper, DictData> implements IDictDataService {
+public class DictDataServiceImpl extends BatchServiceImpl<DictDataMapper, DictData> implements IDictDataService {
     @Resource
     private DictDataMapper dictDataMapper;
 

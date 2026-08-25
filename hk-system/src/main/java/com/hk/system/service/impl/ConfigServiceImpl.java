@@ -1,6 +1,6 @@
 package com.hk.system.service.impl;
 
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.hk.common.core.mybatis.service.BatchServiceImpl;
 import com.hk.common.core.constant.CacheConstants;
 import com.hk.common.core.constant.UserConstants;
 import com.hk.common.core.exception.ServiceException;
@@ -23,7 +23,7 @@ import java.util.List;
  * @author hk
  */
 @Service
-public class ConfigServiceImpl extends ServiceImpl<ConfigMapper, Config> implements IConfigService {
+public class ConfigServiceImpl extends BatchServiceImpl<ConfigMapper, Config> implements IConfigService {
     @Resource
     private ConfigMapper configMapper;
 

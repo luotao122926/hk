@@ -25,6 +25,11 @@ public class MenuDTO extends BaseDTO {
     private Long systemId;
 
     /**
+     * 当前系统菜单关联的页面标识集合。
+     */
+    private Long[] pageIds;
+
+    /**
      * 菜单名称。
      */
     private String menuName;

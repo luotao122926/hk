@@ -1,6 +1,6 @@
 package com.hk.system.mapper;
 
-import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.hk.common.core.mybatis.mapper.BatchMapper;
 import com.hk.system.api.domain.DictData;
 import org.apache.ibatis.annotations.Param;
 
@@ -11,7 +11,7 @@ import java.util.List;
  *
  * @author hk
  */
-public interface DictDataMapper extends BaseMapper<DictData> {
+public interface DictDataMapper extends BatchMapper<DictData> {
     /**
      * 根据条件分页查询字典数据
      *

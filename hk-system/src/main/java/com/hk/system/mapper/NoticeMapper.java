@@ -1,6 +1,6 @@
 package com.hk.system.mapper;
 
-import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.hk.common.core.mybatis.mapper.BatchMapper;
 import com.hk.system.domain.Notice;
 
 import java.util.List;
@@ -10,7 +10,7 @@ import java.util.List;
  *
  * @author hk
  */
-public interface NoticeMapper extends BaseMapper<Notice> {
+public interface NoticeMapper extends BatchMapper<Notice> {
     /**
      * 查询公告列表
      *

@@ -36,6 +36,8 @@ private Long postId;
     - `PUT`: validate uniqueness, set `updateBy`, call `service.updateById(entity)`.
     - `DELETE /{ids}`: call `service.deleteXxxByIds(ids)` when custom delete validation exists; otherwise
       `removeBatchByIds`.
+- `/list` 分页必须由 PageHelper/MyBatis 在数据库查询阶段完成，并返回 `rows/total`；不得查询全量集合后在 Java 或前端使用 `subList`、`slice` 分页。树形下拉数据使用独立接口，不复用分页列表接口。
+- 关联筛选字段已存在于 DTO 时，Mapper XML 直接读取 DTO 字段，禁止复制到实体的 `params` Map。
 - Use `@Log(title = "中文业务名", businessType = BusinessType.INSERT/UPDATE/DELETE/EXPORT)`.
 - Use the local error style:
 

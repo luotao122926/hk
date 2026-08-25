@@ -1,6 +1,6 @@
 package com.hk.common.file.mapper;
 
-import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.hk.common.core.mybatis.mapper.BatchMapper;
 import com.hk.common.file.log.FileOperationLog;
 
 /**
@@ -9,5 +9,5 @@ import com.hk.common.file.log.FileOperationLog;
  * @author hk
  * @date 2026-07-29 11:20:00
  */
-public interface FileOperationLogMapper extends BaseMapper<FileOperationLog> {
+public interface FileOperationLogMapper extends BatchMapper<FileOperationLog> {
 }

@@ -4,7 +4,8 @@ import SystemSelectField from '../components/SystemSelectField.vue'
 import {onMounted, shallowRef} from 'vue'
 import {AppShell} from '@hk/ui/shell'
 import {getService, runtimeEnv} from '@hk/config/runtime'
-import {exportCsv, type JobRow, showNotice} from '@hk/core'
+import {type JobRow, showNotice} from '@hk/core'
+import SystemExcelActions from '../components/SystemExcelActions.vue'
 import SystemJobFormDialog from '../components/SystemJobFormDialog.vue'
 import SystemJobLogsDialog from '../components/SystemJobLogsDialog.vue'
 import SystemMoreActions from '../components/SystemMoreActions.vue'
@@ -68,20 +69,6 @@ function openLogs(job: JobRow | null = null) {
   logOpen.value = true
 }
 
-function handleExport() {
-  exportCsv<JobRow>('scheduled-jobs.csv', [
-    {label: '任务编号', value: 'jobId'},
-    {label: '任务名称', value: 'jobName'},
-    {label: '任务分组', value: 'jobGroup'},
-    {label: '调用目标', value: 'invokeTarget'},
-    {label: 'Cron 表达式', value: 'cronExpression'},
-    {label: '执行策略', value: (row) => misfirePolicyLabel(row.misfirePolicy)},
-    {label: '并发执行', value: (row) => row.concurrent === '0' ? '允许' : '禁止'},
-    {label: '状态', value: (row) => row.status === '0' ? '正常' : '暂停'},
-    {label: '备注', value: 'remark'}
-  ], rows.value)
-}
-
 onMounted(fetchJobs)
 </script>
 
@@ -115,11 +102,17 @@ onMounted(fetchJobs)
             </button>
             <button class="job-btn job-btn--create" data-button-name="新增" type="button" @click="openCreateForm">新增
             </button>
-            <SystemMoreActions>
+            <SystemExcelActions
+                business-type="job"
+                filename="定时任务.xlsx"
+                :has-rows="rows.length > 0"
+                :query="query"
+                service-name="job"
+                @imported="fetchJobs"
+            >
               <button data-button-name="重置" type="button" @click="handleReset">重置</button>
-              <button :disabled="!rows.length" data-button-name="导出" type="button" @click="handleExport">导出</button>
               <button data-button-name="任务日志" type="button" @click="openLogs()">任务日志</button>
-            </SystemMoreActions>
+            </SystemExcelActions>
           </div>
         </div>
       </section>

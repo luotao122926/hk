@@ -2,7 +2,7 @@
 
 ## 项目简介
 
-HK Cloud 是一个基于 `Spring Boot 4`、`Spring Cloud`、`Spring Cloud Alibaba` 和 `Vue 2 + Element UI` 的前后端分离微服务平台。
+HK Cloud 是一个基于 `Spring Boot 4`、`Spring Cloud`、`Spring Cloud Alibaba` 和 `Vue3 + Element UI` 的前后端分离微服务平台。
 
 项目提供统一认证、网关路由、系统管理、定时任务、文件服务和监控中心等基础能力，适合作为企业级后台管理系统和业务中台项目的基础工程。
 

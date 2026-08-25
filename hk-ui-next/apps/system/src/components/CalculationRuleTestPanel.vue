@@ -2,7 +2,7 @@
 import {reactive, watch} from 'vue'
 import type {CalculationResult, CalculationRuleInputDefinition} from '@hk/core'
 import SystemDatePicker from './SystemDatePicker.vue'
-import SystemSelectField from './SystemSelectField.vue'
+import SystemBooleanSwitch from './SystemBooleanSwitch.vue'
 
 const props = defineProps<{
   definitions: CalculationRuleInputDefinition[]
@@ -48,10 +48,12 @@ function displayResult(value: unknown) {
     <div class="rule-test__inputs">
       <label v-for="definition in definitions" :key="definition.inputName">
         <span>{{ definition.inputLabel || definition.inputName }}</span>
-        <SystemSelectField v-if="definition.inputType === 'BOOLEAN'"
-                           :clearable="false"
-                           :model-value="input[definition.inputName] as string" :options="[{value:'true',label:'是'},{value:'false',label:'否'}]"
-                           @change="updateInput(definition.inputName, $event)"/>
+        <SystemBooleanSwitch v-if="definition.inputType === 'BOOLEAN'"
+                             :active-value="true"
+                             :aria-label="definition.inputLabel || definition.inputName"
+                             :inactive-value="false"
+                             :model-value="input[definition.inputName] as boolean | string"
+                             @change="updateInput(definition.inputName, $event)"/>
         <SystemDatePicker v-else-if="definition.inputType === 'DATE' || definition.inputType === 'DATETIME'"
                           :model-value="input[definition.inputName] as string"
                           :type="definition.inputType === 'DATETIME' ? 'datetime-local' : 'date'"

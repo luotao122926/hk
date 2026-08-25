@@ -29,7 +29,9 @@ public class AuditMetaObjectHandler implements MetaObjectHandler {
         Date now = new Date();
         String username = getCurrentUsername();
         fillOperatorWhenBlank(metaObject, "createBy", username);
+        fillOperatorWhenBlank(metaObject, "updateBy", username);
         this.strictInsertFill(metaObject, "createTime", Date.class, now);
+        this.strictInsertFill(metaObject, "updateTime", Date.class, now);
     }
 
     /**

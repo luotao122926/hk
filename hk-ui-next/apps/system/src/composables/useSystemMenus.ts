@@ -1,10 +1,11 @@
-import {computed, reactive, ref, shallowRef} from 'vue'
-import type {MenuMutationPayload} from '@hk/core'
+import {computed, reactive, ref, shallowRef, watch} from 'vue'
+import type {MenuMutationPayload, TreeNode} from '@hk/core'
 import {
     copyMenu,
     createMenu,
     deleteMenu,
     getMenu,
+    getMenuPageTree,
     getMenuTreeSelect,
     listMenus,
     listSystemOptions,
@@ -88,6 +89,8 @@ export function useSystemMenus() {
     const formTitle = shallowRef('新增菜单')
     const formModel = ref<MenuMutationPayload>(createEmptyMenu())
     const parentOptions = ref<MenuOption[]>([{value: 0, label: '顶级菜单'}])
+    const pageOptions = ref<TreeNode[]>([])
+    const pageCheckedKeys = ref<Array<string | number>>([])
 
     const query = reactive({
         pageNum: 1,
@@ -97,15 +100,16 @@ export function useSystemMenus() {
         status: ''
     })
 
-    const allViewRows = computed(() => flattenRows(rows.value))
-    const total = computed(() => allViewRows.value.length)
-    const viewRows = computed(() => {
-        const start = (query.pageNum - 1) * query.pageSize
-        return allViewRows.value.slice(start, start + query.pageSize)
-    })
+    const total = shallowRef(0)
+    const viewRows = computed(() => flattenRows(rows.value))
     const hasRows = computed(() => total.value > 0)
     let optionsLoaded = false
     let optionsRequest: Promise<void> | null = null
+
+    watch(
+        () => [query.pageNum, query.pageSize],
+        () => fetchMenus()
+    )
 
     async function loadOptions() {
         if (optionsLoaded) return
@@ -128,11 +132,14 @@ export function useSystemMenus() {
         errorMessage.value = ''
         try {
             const response = await listMenus({
+                pageNum: query.pageNum,
+                pageSize: query.pageSize,
                 systemId: query.systemId,
                 menuName: query.menuName,
                 status: query.status
             })
-            rows.value = response.data || []
+            rows.value = response.rows || []
+            total.value = response.total || 0
             query.pageNum = Math.min(query.pageNum, Math.max(1, Math.ceil(total.value / query.pageSize)))
         } catch (error) {
             errorMessage.value = error instanceof Error ? error.message : '获取菜单列表失败'
@@ -152,10 +159,18 @@ export function useSystemMenus() {
             : []
     }
 
+    async function loadPageOptions(menuId?: string | number) {
+        pageOptions.value = []
+        pageCheckedKeys.value = []
+        const response = await getMenuPageTree(menuId)
+        pageOptions.value = response.menus || []
+        pageCheckedKeys.value = response.checkedKeys || []
+    }
+
     async function openCreateForm(parent?: MenuRow) {
         await loadOptions()
         formTitle.value = '新增菜单'
-        await loadParentOptions(query.systemId)
+        await Promise.all([loadParentOptions(query.systemId), loadPageOptions()])
         formModel.value = createEmptyMenu(parent?.menuId || 0, query.systemId)
         formOpen.value = true
     }
@@ -165,7 +180,8 @@ export function useSystemMenus() {
         formTitle.value = '编辑菜单'
         const [menuResponse] = await Promise.all([
             getMenu(menuId),
-            loadParentOptions(query.systemId, menuId)
+            loadParentOptions(query.systemId, menuId),
+            loadPageOptions(menuId)
         ])
         formModel.value = {
             ...createEmptyMenu(0, query.systemId),
@@ -291,6 +307,8 @@ export function useSystemMenus() {
         formTitle,
         formModel,
         parentOptions,
+        pageOptions,
+        pageCheckedKeys,
         systems,
         loadOptions,
         fetchMenus,

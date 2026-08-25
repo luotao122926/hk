@@ -1,10 +1,9 @@
 import {computed, reactive, ref} from 'vue'
-import {cleanLogininfors, deleteLogininfor, listLogininfors, type LogininforRow, unlockLogininfor} from '@hk/core'
+import {cleanLogininfors, listLogininfors, type LogininforRow, unlockLogininfor} from '@hk/core'
 
 export function useSystemLogininfors() {
     const loading = ref(false)
     const cleaning = ref(false)
-    const deleting = ref(false)
     const unlocking = ref(false)
     const errorMessage = ref('')
     const rows = ref<LogininforRow[]>([])
@@ -40,16 +39,6 @@ export function useSystemLogininfors() {
         }
     }
 
-    async function removeLogininfor(infoId: string | number) {
-        deleting.value = true
-        try {
-            await deleteLogininfor(infoId)
-            await fetchLogininfors()
-        } finally {
-            deleting.value = false
-        }
-    }
-
     async function cleanAllLogininfors() {
         cleaning.value = true
         try {
@@ -82,7 +71,6 @@ export function useSystemLogininfors() {
     return {
         loading,
         cleaning,
-        deleting,
         unlocking,
         errorMessage,
         rows,
@@ -92,7 +80,6 @@ export function useSystemLogininfors() {
         selectedUserNames,
         hasRows,
         fetchLogininfors,
-        removeLogininfor,
         cleanAllLogininfors,
         unlockUser,
         resetFilters

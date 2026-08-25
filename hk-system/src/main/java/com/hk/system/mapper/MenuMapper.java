@@ -2,6 +2,7 @@ package com.hk.system.mapper;
 
 import com.hk.common.core.mybatis.mapper.BatchMapper;
 import com.hk.system.domain.Menu;
+import com.hk.system.domain.dto.MenuDTO;
 import com.hk.system.domain.vo.RouteNode;
 import org.apache.ibatis.annotations.Param;
 
@@ -19,15 +20,15 @@ public interface MenuMapper extends BatchMapper<Menu> {
      * @param menu 菜单信息
      * @return 菜单列表
      */
-    List<Menu> selectMenuList(Menu menu);
+    List<Menu> selectMenuList(MenuDTO query);
 
     /**
-     * 根据用户查询系统菜单列表
+     * 查询指定系统关联的菜单。
      *
-     * @param menu 菜单信息
+     * @param systemId 系统标识
      * @return 菜单列表
      */
-    List<Menu> selectMenuListByUserId(Menu menu);
+    List<Menu> selectMenuListBySystemId(@Param("systemId") Long systemId);
 
     /**
      * 查询指定系统的全部组合路由节点。

@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import SystemSelectField from './SystemSelectField.vue'
+import SystemBooleanSwitch from './SystemBooleanSwitch.vue'
 
 import {reactive, watch} from 'vue'
 import type {ConfigRow} from '@hk/core'
@@ -75,11 +75,11 @@ function handleSubmit() {
           <textarea v-model="localModel.configValue" placeholder="请输入参数键值" rows="4"/>
         </label>
 
-        <label class="dialog-field">
+        <div class="dialog-field">
           <span>系统内置</span>
-          <SystemSelectField v-model="localModel.configType" :options="[{value:'Y',label:'是'},{value:'N',label:'否'}]"
-                             placeholder="请选择"/>
-        </label>
+          <SystemBooleanSwitch v-model="localModel.configType" active-value="Y" aria-label="系统内置"
+                               inactive-value="N"/>
+        </div>
 
         <label class="dialog-field dialog-field--full">
           <span>备注</span>

@@ -5,8 +5,9 @@ import {onMounted} from 'vue'
 import {RouterLink} from 'vue-router'
 import {AppShell} from '@hk/ui/shell'
 import {getService, runtimeEnv} from '@hk/config/runtime'
-import {type DictTypeRow, exportCsv, formatDisplayTime, showNotice} from '@hk/core'
+import {showNotice} from '@hk/core'
 import SystemDateRangeField from '../components/SystemDateRangeField.vue'
+import SystemExcelActions from '../components/SystemExcelActions.vue'
 import SystemMoreActions from '../components/SystemMoreActions.vue'
 import SystemPagination from '../components/SystemPagination.vue'
 import SystemAuditTableColumns from '../components/SystemAuditTableColumns.vue'
@@ -65,17 +66,6 @@ async function handleRefreshCache() {
   }
 }
 
-function handleExport() {
-  exportCsv<DictTypeRow>('system-dict-types.csv', [
-    {label: '字典编号', value: 'dictId'},
-    {label: '字典名称', value: 'dictName'},
-    {label: '字典类型', value: 'dictType'},
-    {label: '状态', value: (row) => (row.status === '0' ? '启用' : '停用')},
-    {label: '备注', value: 'remark'},
-    {label: '创建时间', value: (row) => formatDisplayTime(row.createTime)}
-  ], rows.value)
-}
-
 onMounted(fetchDictTypes)
 </script>
 
@@ -110,16 +100,20 @@ onMounted(fetchDictTypes)
               }}
             </button>
             <button class="dict-btn dict-btn--create" data-button-name="新增" @click="openCreateForm">新增</button>
-            <SystemMoreActions>
+            <SystemExcelActions
+                business-type="dictType"
+                filename="字典类型.xlsx"
+                :has-rows="rows.length > 0"
+                :query="query"
+                service-name="system"
+                @imported="fetchDictTypes"
+            >
               <button class="dict-btn dict-btn--plain" data-button-name="重置" @click="handleReset">重置</button>
-              <button :disabled="!rows.length" class="dict-btn dict-btn--warning" data-button-name="导出"
-                      @click="handleExport">导出
-              </button>
               <button :disabled="refreshing" class="dict-btn dict-btn--soft" data-button-name="刷新缓存"
                       @click="handleRefreshCache">
                 {{ refreshing ? '刷新中...' : '刷新缓存' }}
               </button>
-            </SystemMoreActions>
+            </SystemExcelActions>
           </div>
         </div>
       </section>

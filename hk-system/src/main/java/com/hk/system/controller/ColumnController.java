@@ -1,6 +1,5 @@
 package com.hk.system.controller;
 
-import com.hk.common.core.model.LabelValue;
 import com.hk.common.core.web.controller.BaseController;
 import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.core.web.page.TableDataInfo;
@@ -10,6 +9,7 @@ import com.hk.common.security.utils.SecurityUtils;
 import com.hk.system.convert.ColumnConvert;
 import com.hk.system.domain.Column;
 import com.hk.system.domain.dto.ColumnDTO;
+import com.hk.system.domain.vo.ColumnOptionVO;
 import com.hk.system.service.IColumnService;
 import com.hk.system.service.excel.ColumnExcelService;
 import jakarta.annotation.Resource;
@@ -20,8 +20,10 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/column")
 public class ColumnController extends BaseController {
+
     @Resource
     private IColumnService columnService;
+
     @Resource
     private ColumnExcelService excelService;
 
@@ -51,7 +53,9 @@ public class ColumnController extends BaseController {
         int currentPage = startOptionPage(pageNum);
         var list = columnService.selectColumnList(new Column());
         return success(getLabelValuePage(list, currentPage, item ->
-                new LabelValue<>(item.getColumnName() + "（" + item.getColumnCode() + "）", item.getColumnId())));
+                new ColumnOptionVO(item.getColumnName() + "（" + item.getColumnCode() + "）",
+                        item.getColumnId(), item.getPageId(), item.getParentId(),
+                        item.getColumnCode(), item.getColumnName())));
     }
 
     @GetMapping("/{columnId}")

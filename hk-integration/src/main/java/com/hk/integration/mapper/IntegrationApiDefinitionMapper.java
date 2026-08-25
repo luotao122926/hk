@@ -1,6 +1,6 @@
 package com.hk.integration.mapper;
 
-import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.hk.common.core.mybatis.mapper.BatchMapper;
 import com.hk.integration.enums.IntegrationDirection;
 import com.hk.integration.enums.IntegrationOperationType;
 import com.hk.integration.model.IntegrationApiDefinition;
@@ -14,7 +14,7 @@ import java.util.List;
  * @author hk
  * @date 2026-08-04 09:41:34
  */
-public interface IntegrationApiDefinitionMapper extends BaseMapper<IntegrationApiDefinition> {
+public interface IntegrationApiDefinitionMapper extends BatchMapper<IntegrationApiDefinition> {
 
     /**
      * 根据系统编码、接口编码、调用方向和操作类型查询接口定义。

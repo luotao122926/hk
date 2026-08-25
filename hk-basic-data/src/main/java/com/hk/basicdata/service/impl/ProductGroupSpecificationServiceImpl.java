@@ -1,6 +1,6 @@
 package com.hk.basicdata.service.impl;
 
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.hk.common.core.mybatis.service.BatchServiceImpl;
 import com.hk.basicdata.domain.ProductGroup;
 import com.hk.basicdata.domain.ProductGroupSpecification;
 import com.hk.basicdata.mapper.ProductGroupMapper;
@@ -22,7 +22,7 @@ import java.util.List;
  */
 @Service
 public class ProductGroupSpecificationServiceImpl
-        extends ServiceImpl<ProductGroupSpecificationMapper, ProductGroupSpecification>
+        extends BatchServiceImpl<ProductGroupSpecificationMapper, ProductGroupSpecification>
         implements IProductGroupSpecificationService {
 
     /**

@@ -15,11 +15,6 @@ import lombok.Setter;
 public class MenuPageDTO extends BaseDTO {
 
     /**
-     * 系统标识。
-     */
-    private Long systemId;
-
-    /**
      * 菜单标识。
      */
     private Long menuId;

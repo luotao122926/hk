@@ -1,6 +1,6 @@
 package com.hk.job.service;
 
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.hk.common.core.mybatis.service.BatchServiceImpl;
 import com.hk.common.core.constant.ScheduleConstants;
 import com.hk.common.core.exception.job.TaskException;
 import com.hk.job.domain.SysJob;
@@ -24,7 +24,7 @@ import java.util.List;
  * @author hk
  */
 @Service
-public class SysJobServiceImpl extends ServiceImpl<SysJobMapper, SysJob> implements ISysJobService {
+public class SysJobServiceImpl extends BatchServiceImpl<SysJobMapper, SysJob> implements ISysJobService {
     @Resource
     private Scheduler scheduler;
 

@@ -1,6 +1,6 @@
 package com.hk.system.mapper;
 
-import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.hk.common.core.mybatis.mapper.BatchMapper;
 import com.hk.system.domain.UserPost;
 
 import java.util.List;
@@ -10,7 +10,7 @@ import java.util.List;
  *
  * @author hk
  */
-public interface UserPostMapper extends BaseMapper<UserPost> {
+public interface UserPostMapper extends BatchMapper<UserPost> {
     /**
      * 通过用户ID删除用户和岗位关联
      *

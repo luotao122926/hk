@@ -1,6 +1,6 @@
 package com.hk.basicdata.service.impl;
 
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.hk.common.core.mybatis.service.BatchServiceImpl;
 import com.hk.basicdata.domain.Tool;
 import com.hk.basicdata.mapper.ToolMapper;
 import com.hk.basicdata.service.IToolService;
@@ -18,7 +18,7 @@ import java.util.List;
  * @date 2026-08-19 11:40:00
  */
 @Service
-public class ToolServiceImpl extends ServiceImpl<ToolMapper, Tool> implements IToolService {
+public class ToolServiceImpl extends BatchServiceImpl<ToolMapper, Tool> implements IToolService {
 
     /**
      * 工具信息数据访问接口。

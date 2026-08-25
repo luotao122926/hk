@@ -1,6 +1,6 @@
 package com.hk.job.service;
 
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.hk.common.core.mybatis.service.BatchServiceImpl;
 import com.hk.job.domain.SysJobLog;
 import com.hk.job.mapper.SysJobLogMapper;
 import jakarta.annotation.Resource;
@@ -15,7 +15,7 @@ import java.util.List;
  * @author hk
  */
 @Service
-public class SysJobLogServiceImpl extends ServiceImpl<SysJobLogMapper, SysJobLog> implements ISysJobLogService {
+public class SysJobLogServiceImpl extends BatchServiceImpl<SysJobLogMapper, SysJobLog> implements ISysJobLogService {
     @Resource
     private SysJobLogMapper jobLogMapper;
 

@@ -1,5 +1,6 @@
 package com.hk.system.controller;
 
+import com.hk.common.core.model.LabelValue;
 import com.hk.common.core.web.controller.BaseController;
 import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.core.web.page.TableDataInfo;
@@ -60,6 +61,20 @@ public class DataSourceConfigController extends BaseController {
     @GetMapping("/optionselect")
     public AjaxResult optionselect() {
         return success(dataSourceConfigConvert.toVoList(dataSourceConfigService.selectOptionList()));
+    }
+
+    /**
+     * 分页查询可供租户绑定的数据源下拉选项。
+     *
+     * @param pageNum 页码
+     * @return 数据源下拉分页数据
+     */
+    @GetMapping("/options")
+    public AjaxResult options(@RequestParam(defaultValue = "1") Integer pageNum) {
+        int currentPage = startOptionPage(pageNum);
+        List<DataSourceConfig> list = dataSourceConfigService.selectOptionList();
+        return success(getLabelValuePage(list, currentPage,
+                item -> new LabelValue<>(item.getDataSourceKey(), item.getDataSourceKey())));
     }
 
     /**

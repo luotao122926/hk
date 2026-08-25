@@ -2,27 +2,23 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hk.system.mapper.MenuPageMapper">
     <resultMap id="Result" type="com.hk.system.domain.MenuPage">
-        <id property="systemId" column="system_id"/>
         <id property="menuId" column="menu_id"/>
         <id property="pageId" column="page_id"/>
     </resultMap>
     <sql id="baseColumns">
-        system_id, menu_id, page_id
+        menu_id, page_id
     </sql>
     <sql id="batchInsertColumns">
-        system_id, menu_id, page_id
+        menu_id, page_id
     </sql>
     <sql id="batchInsertValues">
         <foreach collection="list" item="item" separator=",">
-            (#{item.systemId}, #{item.menuId}, #{item.pageId})
+            (#{item.menuId}, #{item.pageId})
         </foreach>
     </sql>
     <select id="selectMenuPageList" resultMap="Result">
         select <include refid="baseColumns"/> from sys_menu_page
         <where>
-            <if test="query.systemId != null">
-                and system_id=#{query.systemId}
-            </if>
             <if test="query.menuId != null">
                 and menu_id=#{query.menuId}
             </if>
@@ -32,23 +28,15 @@
         </where>
     </select>
     <select id="selectByPageId" resultMap="Result">
-        select system_id, menu_id, page_id
+        select <include refid="baseColumns"/>
         from sys_menu_page
         where page_id = #{pageId}
-        order by system_id, menu_id limit 1
-    </select>
-    <select id="selectBySystemAndPage" resultMap="Result">
-        select system_id, menu_id, page_id
-        from sys_menu_page
-        where system_id = #{systemId}
-          and page_id = #{pageId}
         order by menu_id limit 1
     </select>
-    <select id="selectBySystemAndMenuIds" resultMap="Result">
-        select system_id, menu_id, page_id
+    <select id="selectByMenuIds" resultMap="Result">
+        select <include refid="baseColumns"/>
         from sys_menu_page
-        where system_id = #{systemId}
-        and menu_id in
+        where menu_id in
         <foreach collection="menuIds" item="menuId" open="(" separator="," close=")">
             #{menuId}
         </foreach>
@@ -57,19 +45,13 @@
     <select id="selectMenuIds" resultType="java.lang.Long">
         select menu_id
         from sys_menu_page
-        where system_id = #{systemId}
-          and page_id = #{pageId}
+        where page_id = #{pageId}
+        order by menu_id
     </select>
     <insert id="executeBatchInsert">
         insert ignore into sys_menu_page (<include refid="batchInsertColumns"/>)
         values <include refid="batchInsertValues"/>
     </insert>
-    <delete id="deleteBySystemAndPage">
-        delete
-        from sys_menu_page
-        where system_id = #{systemId}
-          and page_id = #{pageId}
-    </delete>
     <delete id="deleteByPageIds">
         delete from sys_menu_page where page_id in
         <foreach collection="pageIds" item="id" open="(" separator="," close=")">
@@ -80,12 +62,6 @@
         delete
         from sys_menu_page
         where menu_id = #{menuId}
-    </delete>
-    <delete id="deleteBySystemIds">
-        delete from sys_menu_page where system_id in
-        <foreach collection="systemIds" item="id" open="(" separator="," close=")">
-            #{id}
-        </foreach>
     </delete>
     <select id="countByMenuId" resultType="java.lang.Integer">
         select count(1)

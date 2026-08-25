@@ -2,13 +2,33 @@ package com.hk.system.service.excel;
 
 import com.hk.common.core.importer.service.AbstractExcelService;
 import com.hk.system.domain.Page;
+import com.hk.system.domain.dto.PageDTO;
+import com.hk.system.convert.PageConvert;
 import com.hk.system.service.IPageService;
+import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
 @Service
 public class PageExcelService extends AbstractExcelService<Page, IPageService> {
+
+    /**
+     * 页面服务。
+     */
+    @Resource
+    private IPageService pageService;
+
+    @Override
+    protected IPageService getService() {
+        return pageService;
+    }
+
+    /**
+     * 页面对象转换器。
+     */
+    @Resource
+    private PageConvert pageConvert;
 
     public String getBusinessType() {
         return "page";
@@ -18,8 +38,19 @@ public class PageExcelService extends AbstractExcelService<Page, IPageService> {
         return Page.class;
     }
 
+    public List<Page> selectExportData(PageDTO query) {
+        return getService().selectPageList(query);
+    }
+
+    /**
+     * 根据页面实体条件查询导出数据。
+     *
+     * @param query 页面实体查询条件
+     * @return 页面导出数据
+     */
+    @Override
     public List<Page> selectExportData(Page query) {
-        return service.selectPageList(query);
+        return getService().selectPageList(pageConvert.toDto(query));
     }
 
 }
