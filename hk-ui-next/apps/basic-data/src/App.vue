@@ -1,10 +1,12 @@
 <script lang="ts" setup>
 import {SystemPromptHost} from '@hk/ui'
 import {RouterLink, RouterView} from 'vue-router'
+import {vSystemTableLayout} from '../../system/src/directives/systemTableLayout'
+import {vSystemTableTruncate} from '../../system/src/directives/systemTableTruncate'
 </script>
 
 <template>
-  <div class="item-app">
+  <div v-system-table-layout v-system-table-truncate class="item-app">
     <nav aria-label="基础资料导航" class="item-navigation">
       <RouterLink to="/production-lines">产线管理</RouterLink>
       <RouterLink to="/organizations">组织管理</RouterLink>
@@ -25,11 +27,22 @@ import {RouterLink, RouterView} from 'vue-router'
 
 <style scoped>
 .item-app {
-  min-height: 100vh;
+  height: 100vh;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   background: #f1f5f9;
 }
 
+.item-app :deep(.basic-data-page) {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
 .item-navigation {
+  flex: 0 0 auto;
   display: flex;
   gap: 4px;
   padding: 10px 30px;

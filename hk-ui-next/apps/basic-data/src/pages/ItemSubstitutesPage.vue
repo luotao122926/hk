@@ -2,7 +2,9 @@
 import {onMounted, ref} from 'vue'
 import {formatDisplayTime, type ItemRow, listItemOptions, showNotice} from '@hk/core'
 import ItemSubstituteFormDialog from '../components/ItemSubstituteFormDialog.vue'
-import ItemSubstitutePagination from '../components/ItemSubstitutePagination.vue'
+import BasicDataPagination from '../components/BasicDataPagination.vue'
+import BasicDataStatusSelect from '../components/BasicDataStatusSelect.vue'
+import SystemMoreActions from '../../../system/src/components/SystemMoreActions.vue'
 import {useItemSubstitutes} from '../composables/useItemSubstitutes'
 
 const itemOptions = ref<ItemRow[]>([])
@@ -10,6 +12,8 @@ const {
   loading, saving, listError, dialogError, rows, total, formOpen, formTitle, formModel, query, hasRows,
   fetchRows, openCreateForm, openEditForm, submitForm, removeRow, closeForm, resetFilters
 } = useItemSubstitutes()
+
+const props = withDefaults(defineProps<{ embedded?: boolean }>(), {embedded: false})
 
 async function fetchItemOptions() {
   try {
@@ -38,8 +42,8 @@ onMounted(() => Promise.all([fetchRows(), fetchItemOptions()]))
 </script>
 
 <template>
-  <main class="substitute-page">
-    <header class="substitute-page__header">
+  <main :class="{'is-embedded': props.embedded}" class="substitute-page basic-data-page">
+    <header v-if="!props.embedded" class="substitute-page__header">
       <div><span>BASIC DATA</span>
         <h1>物料替代料</h1>
         <p>维护物料与替代料的生效关系</p></div>
@@ -48,32 +52,31 @@ onMounted(() => Promise.all([fetchRows(), fetchItemOptions()]))
       </button>
     </header>
 
-    <section class="substitute-filter-band">
-      <label><span>物料代码</span><input v-model.trim="query.itemCode" placeholder="请输入物料代码"
+    <section class="substitute-filter-band hk-panel basic-data-toolbar">
+      <label class="basic-data-field"><span>物料代码</span><input v-model.trim="query.itemCode" placeholder="请输入物料代码"
                                          @keyup.enter="handleSearch"/></label>
-      <label><span>物料名称</span><input v-model.trim="query.itemName" placeholder="请输入物料名称"
+      <label class="basic-data-field"><span>物料名称</span><input v-model.trim="query.itemName" placeholder="请输入物料名称"
                                          @keyup.enter="handleSearch"/></label>
-      <label><span>替代料代码</span><input v-model.trim="query.substituteItemCode" placeholder="请输入替代料代码"
+      <label class="basic-data-field"><span>替代料代码</span><input v-model.trim="query.substituteItemCode" placeholder="请输入替代料代码"
                                            @keyup.enter="handleSearch"/></label>
-      <label><span>替代料名称</span><input v-model.trim="query.substituteItemName" placeholder="请输入替代料名称"
+      <label class="basic-data-field"><span>替代料名称</span><input v-model.trim="query.substituteItemName" placeholder="请输入替代料名称"
                                            @keyup.enter="handleSearch"/></label>
-      <label><span>状态</span><select v-model="query.status">
-        <option value="">全部</option>
-        <option value="0">启用</option>
-        <option value="1">停用</option>
-      </select></label>
-      <div class="substitute-filter-band__actions">
-        <button class="substitute-command substitute-command--ghost" type="button" @click="handleReset">重置</button>
-        <button :disabled="loading" class="substitute-command substitute-command--primary" type="button"
+      <label class="basic-data-field"><span>状态</span><BasicDataStatusSelect v-model="query.status"/></label>
+      <div class="substitute-filter-band__actions basic-data-actions">
+        <button :disabled="loading" class="substitute-command substitute-command--primary basic-data-command basic-data-command--primary"
+                data-button-name="查询" type="button"
                 @click="handleSearch">{{ loading ? '查询中...' : '查询' }}
         </button>
+        <button class="substitute-command substitute-command--primary basic-data-command basic-data-command--primary"
+                data-button-name="新增" type="button" @click="openCreateForm">新增</button>
+        <SystemMoreActions><button data-button-name="重置" type="button" @click="handleReset">重置</button></SystemMoreActions>
       </div>
     </section>
 
-    <section class="substitute-results">
+    <section class="substitute-results hk-panel basic-data-results">
       <div class="substitute-results__summary"><strong>{{ total }}</strong><span>条替代关系</span></div>
       <p v-if="listError" class="substitute-results__error">{{ listError }}</p>
-      <div class="substitute-table-wrap">
+      <div class="substitute-table-wrap basic-data-table-wrap">
         <table v-if="hasRows" class="substitute-table">
           <thead>
           <tr>
@@ -85,7 +88,7 @@ onMounted(() => Promise.all([fetchRows(), fetchItemOptions()]))
             <th>生效时间</th>
             <th>状态</th>
             <th>创建时间</th>
-            <th class="substitute-table__operation">操作</th>
+            <th class="substitute-table__operation system-table-operation-column">操作</th>
           </tr>
           </thead>
           <tbody>
@@ -99,8 +102,8 @@ onMounted(() => Promise.all([fetchRows(), fetchItemOptions()]))
             <td><span :class="row.status === '0' ? 'is-enabled' : 'is-disabled'"
                       class="substitute-status">{{ row.status === '0' ? '启用' : '停用' }}</span></td>
             <td>{{ formatDisplayTime(row.createTime) || '-' }}</td>
-            <td>
-              <div class="substitute-row-actions">
+            <td class="system-table-operation-cell">
+              <div class="substitute-row-actions basic-data-row-actions">
                 <button type="button" @click="openEditForm(row.id || '')">编辑</button>
                 <button class="is-danger" type="button"
                         @click="handleDelete(row.id || 0, row.itemName, row.substituteItemName)">删除
@@ -113,8 +116,8 @@ onMounted(() => Promise.all([fetchRows(), fetchItemOptions()]))
         <div v-else-if="loading" class="substitute-empty">正在加载物料替代料...</div>
         <div v-else class="substitute-empty">暂无物料替代料</div>
       </div>
-      <ItemSubstitutePagination v-model:page-num="query.pageNum" v-model:page-size="query.pageSize" :total="total"
-                                @change="fetchRows"/>
+      <BasicDataPagination v-model:page-num="query.pageNum" v-model:page-size="query.pageSize" :total="total"
+                           @change="fetchRows"/>
     </section>
 
     <ItemSubstituteFormDialog :error-message="dialogError" :items="itemOptions" :loading="saving"

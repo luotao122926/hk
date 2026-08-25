@@ -1,6 +1,8 @@
 <script lang="ts" setup>
 import {computed, reactive, watch} from 'vue'
 import type {OrganizationRow} from '@hk/core'
+import SystemSelectField from '../../../system/src/components/SystemSelectField.vue'
+import BasicDataStatusSelect from './BasicDataStatusSelect.vue'
 
 const props = defineProps<{
   open: boolean
@@ -13,6 +15,10 @@ const props = defineProps<{
 const emit = defineEmits<{ close: []; submit: [payload: OrganizationRow] }>()
 const localModel = reactive<OrganizationRow>({orgCode: '', orgName: '', parentId: 0, status: '0', remark: ''})
 const parentOptions = computed(() => props.options.filter(option => option.id !== localModel.id))
+const parentSelectOptions = computed(() => [
+  {value: 0, label: '根组织'},
+  ...parentOptions.value.map(option => ({value: option.id || 0, label: `${option.orgName}（${option.orgCode}）`}))
+])
 
 watch(
     () => props.modelValue,
@@ -44,18 +50,9 @@ function handleSubmit() {
                                              placeholder="请输入组织名称"/></label>
           <label>
             <span>上级组织</span>
-            <select v-model.number="localModel.parentId">
-              <option :value="0">根组织</option>
-              <option v-for="option in parentOptions" :key="option.id" :value="option.id">{{
-                  option.orgName
-                }}（{{ option.orgCode }}）
-              </option>
-            </select>
+            <SystemSelectField v-model="localModel.parentId" :clearable="false" :options="parentSelectOptions"/>
           </label>
-          <label><span>状态</span><select v-model="localModel.status">
-            <option value="0">启用</option>
-            <option value="1">停用</option>
-          </select></label>
+          <label><span>状态</span><BasicDataStatusSelect v-model="localModel.status" :include-all="false"/></label>
           <label class="organization-dialog__full"><span>备注</span><textarea v-model="localModel.remark"
                                                                               maxlength="500" placeholder="请输入备注"
                                                                               rows="3"/></label>

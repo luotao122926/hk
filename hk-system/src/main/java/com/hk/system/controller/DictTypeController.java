@@ -6,7 +6,7 @@ import com.hk.common.core.web.page.TableDataInfo;
 import com.hk.common.log.annotation.Log;
 import com.hk.common.log.enums.BusinessType;
 import com.hk.common.security.utils.SecurityUtils;
-import com.hk.system.api.domain.DictType;
+import com.hk.system.domain.DictType;
 import com.hk.system.api.domain.dto.DictTypeDTO;
 import com.hk.system.service.IDictTypeService;
 import com.hk.system.domain.vo.DictTypeOptionVO;
@@ -33,7 +33,7 @@ public class DictTypeController extends BaseController {
     private DictTypeExcelService excelService;
 
     @Resource
-    private com.hk.system.api.convert.DictTypeConvert dictTypeConvert;
+    private com.hk.system.convert.DictTypeConvert dictTypeConvert;
 
     @GetMapping("/list")
     public TableDataInfo list(DictTypeDTO query) {

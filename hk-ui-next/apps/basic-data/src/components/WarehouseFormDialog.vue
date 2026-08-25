@@ -1,6 +1,8 @@
 <script lang="ts" setup>
-import {reactive, watch} from 'vue'
+import {computed, reactive, watch} from 'vue'
 import type {OrganizationRow, WarehouseRow} from '@hk/core'
+import SystemSelectField from '../../../system/src/components/SystemSelectField.vue'
+import BasicDataStatusSelect from './BasicDataStatusSelect.vue'
 
 const props = defineProps<{
   open: boolean
@@ -15,6 +17,10 @@ const localModel = reactive<WarehouseRow>({
   warehouseCode: '', warehouseName: '', orgId: undefined, orgCode: '', orgName: '',
   warehouseAddress: '', status: '0', remark: ''
 })
+const organizationSelectOptions = computed(() => props.organizations.map(organization => ({
+  value: organization.id || 0,
+  label: `${organization.orgName}（${organization.orgCode}）`
+})))
 
 watch(
     () => props.modelValue,
@@ -33,7 +39,8 @@ watch(
     {immediate: true, deep: true}
 )
 
-function handleOrganizationChange() {
+function handleOrganizationChange(value?: string | number | Array<string | number> | null) {
+  localModel.orgId = value == null || Array.isArray(value) ? undefined : Number(value)
   const organization = props.organizations.find(option => option.id === localModel.orgId)
   localModel.orgCode = organization?.orgCode || ''
   localModel.orgName = organization?.orgName || ''
@@ -61,21 +68,14 @@ function handleSubmit() {
                                              placeholder="请输入仓库名称"/></label>
           <label>
             <span>所属组织</span>
-            <select v-model="localModel.orgId" @change="handleOrganizationChange">
-              <option :value="undefined">请选择所属组织</option>
-              <option v-for="organization in organizations" :key="organization.id" :value="organization.id">
-                {{ organization.orgName }}（{{ organization.orgCode }}）
-              </option>
-            </select>
+            <SystemSelectField :model-value="localModel.orgId" :options="organizationSelectOptions"
+                               placeholder="请选择所属组织" @update:model-value="handleOrganizationChange"/>
           </label>
           <label><span>组织代码</span><input :value="localModel.orgCode" disabled/></label>
           <label class="warehouse-dialog__full"><span>仓库地址</span><input v-model.trim="localModel.warehouseAddress"
                                                                             maxlength="255"
                                                                             placeholder="请输入仓库地址"/></label>
-          <label><span>状态</span><select v-model="localModel.status">
-            <option value="0">启用</option>
-            <option value="1">停用</option>
-          </select></label>
+          <label><span>状态</span><BasicDataStatusSelect v-model="localModel.status" :include-all="false"/></label>
           <label class="warehouse-dialog__full"><span>备注</span><textarea v-model="localModel.remark" maxlength="500"
                                                                            placeholder="请输入备注" rows="3"/></label>
         </div>

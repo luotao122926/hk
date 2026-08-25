@@ -2,13 +2,10 @@ package com.hk.system.api.domain.dto;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.hk.common.core.web.domain.BaseDTO;
-import com.hk.system.api.domain.Dept;
-import com.hk.system.api.domain.Role;
 import lombok.Getter;
 import lombok.Setter;
 
 import java.util.Date;
-import java.util.List;
 
 /**
  * 用户数据传输对象。
@@ -110,16 +107,6 @@ public class UserDTO extends BaseDTO {
      * 密码最后更新时间。
      */
     private Date pwdUpdateDate;
-
-    /**
-     * 所属部门信息。
-     */
-    private Dept dept;
-
-    /**
-     * 用户角色集合。
-     */
-    private List<Role> roles;
 
     /**
      * 角色标识集合。

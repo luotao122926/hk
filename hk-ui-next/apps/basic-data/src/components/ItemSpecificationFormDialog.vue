@@ -1,6 +1,8 @@
 <script lang="ts" setup>
-import {reactive, watch} from 'vue'
+import {computed, reactive, watch} from 'vue'
 import type {ItemRow, ItemSpecificationRow} from '@hk/core'
+import SystemSelectField from '../../../system/src/components/SystemSelectField.vue'
+import BasicDataStatusSelect from './BasicDataStatusSelect.vue'
 
 const props = defineProps<{
   open: boolean
@@ -14,6 +16,10 @@ const emit = defineEmits<{ close: []; submit: [payload: ItemSpecificationRow] }>
 const localModel = reactive<ItemSpecificationRow>({
   itemId: undefined, itemCode: '', itemName: '', specification: '', specificationData: '', status: '0', remark: ''
 })
+const itemSelectOptions = computed(() => props.items.map(item => ({
+  value: item.id || 0,
+  label: `${item.materialName}（${item.materialCode}）`
+})))
 
 watch(
     () => props.modelValue,
@@ -30,7 +36,8 @@ watch(
     {immediate: true, deep: true}
 )
 
-function handleItemChange() {
+function handleItemChange(value?: string | number | Array<string | number> | null) {
+  localModel.itemId = value == null || Array.isArray(value) ? undefined : Number(value)
   const item = props.items.find(option => option.id === localModel.itemId)
   localModel.itemCode = item?.materialCode || ''
   localModel.itemName = item?.materialName || ''
@@ -54,13 +61,8 @@ function handleSubmit() {
         <div class="specification-dialog__grid">
           <label>
             <span>物料</span>
-            <select v-model="localModel.itemId" @change="handleItemChange">
-              <option :value="undefined">请选择物料</option>
-              <option v-for="item in items" :key="item.id" :value="item.id">{{ item.materialName }}（{{
-                  item.materialCode
-                }}）
-              </option>
-            </select>
+            <SystemSelectField :model-value="localModel.itemId" :options="itemSelectOptions" placeholder="请选择物料"
+                               @update:model-value="handleItemChange"/>
           </label>
           <label><span>物料代码</span><input :value="localModel.itemCode" disabled/></label>
           <label><span>物料名称</span><input :value="localModel.itemName" disabled/></label>
@@ -69,10 +71,7 @@ function handleSubmit() {
           <label class="specification-dialog__full"><span>规格数据</span><textarea
               v-model="localModel.specificationData" maxlength="10000" placeholder="请输入规格数据，可使用 JSON 格式"
               rows="6"/></label>
-          <label><span>状态</span><select v-model="localModel.status">
-            <option value="0">启用</option>
-            <option value="1">停用</option>
-          </select></label>
+          <label><span>状态</span><BasicDataStatusSelect v-model="localModel.status" :include-all="false"/></label>
           <label class="specification-dialog__full"><span>备注</span><textarea v-model="localModel.remark"
                                                                                maxlength="500" placeholder="请输入备注"
                                                                                rows="3"/></label>

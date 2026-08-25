@@ -2,8 +2,8 @@ package com.hk.system.controller;
 
 import com.hk.common.core.domain.R;
 import com.hk.common.security.annotation.ApiWhitelist;
-import com.hk.system.api.domain.MessageConsumeDTO;
-import com.hk.system.api.domain.MessageOutboxDTO;
+import com.hk.system.api.domain.dto.MessageConsumeDTO;
+import com.hk.system.api.domain.dto.MessageOutboxDTO;
 import com.hk.system.api.domain.vo.MessageTemplateVO;
 import com.hk.system.service.IMessageService;
 import jakarta.annotation.Resource;

@@ -54,6 +54,11 @@
 
         <dependency>
             <groupId>com.hk</groupId>
+            <artifactId>hk-api-system</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.hk</groupId>
             <artifactId>hk-common-log</artifactId>
         </dependency>
 

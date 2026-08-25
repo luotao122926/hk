@@ -3,7 +3,7 @@
         PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hk.system.mapper.OperLogMapper">
-    <resultMap type="com.hk.system.api.domain.OperLog" id="SysOperLogResult">
+    <resultMap type="com.hk.system.domain.OperLog" id="SysOperLogResult">
         <id property="operId" column="oper_id"/>
         <result property="title" column="title"/>
         <result property="businessType" column="business_type"/>
@@ -114,7 +114,7 @@
         from sys_oper_log
     </sql>
 
-    <select id="selectOperLogList" parameterType="com.hk.system.api.domain.OperLog" resultMap="SysOperLogResult">
+    <select id="selectOperLogList" parameterType="com.hk.system.domain.OperLog" resultMap="SysOperLogResult">
         <include refid="selectOperLogVo"/>
         <where>
             <if test="operId != null">

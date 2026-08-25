@@ -2,7 +2,7 @@ package com.hk.system.controller;
 
 import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.security.utils.SecurityUtils;
-import com.hk.system.api.domain.User;
+import com.hk.system.domain.User;
 import com.hk.system.service.IPermissionResourceService;
 import com.hk.system.service.IUserService;
 import jakarta.annotation.Resource;

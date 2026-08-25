@@ -7,7 +7,7 @@ import com.hk.common.core.web.page.TableDataInfo;
 import com.hk.common.log.annotation.Log;
 import com.hk.common.log.enums.BusinessType;
 import com.hk.common.security.utils.SecurityUtils;
-import com.hk.system.api.domain.DictData;
+import com.hk.system.domain.DictData;
 import com.hk.system.api.domain.dto.DictDataDTO;
 import com.hk.system.service.IDictDataService;
 import com.hk.system.service.IDictTypeService;
@@ -34,7 +34,7 @@ public class DictDataController extends BaseController {
     private DictDataExcelService excelService;
 
     @Resource
-    private com.hk.system.api.convert.DictDataConvert dictDataConvert;
+    private com.hk.system.convert.DictDataConvert dictDataConvert;
 
     @Resource
     private IDictTypeService dictTypeService;

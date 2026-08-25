@@ -3,7 +3,7 @@
         PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hk.system.mapper.DictTypeMapper">
-    <resultMap type="com.hk.system.api.domain.DictType" id="SysDictTypeResult">
+    <resultMap type="com.hk.system.domain.DictType" id="SysDictTypeResult">
         <id property="dictId" column="dict_id"/>
         <result property="dictName" column="dict_name"/>
         <result property="dictType" column="dict_type"/>
@@ -27,7 +27,7 @@
         from sys_dict_type
     </sql>
 
-    <select id="selectDictTypeList" parameterType="com.hk.system.api.domain.DictType" resultMap="SysDictTypeResult">
+    <select id="selectDictTypeList" parameterType="com.hk.system.domain.DictType" resultMap="SysDictTypeResult">
         <include refid="selectDictTypeVo"/>
         <where>
             <if test="dictId != null">

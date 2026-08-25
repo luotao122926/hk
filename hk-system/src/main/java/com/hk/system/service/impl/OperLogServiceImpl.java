@@ -1,7 +1,7 @@
 package com.hk.system.service.impl;
 
 import com.hk.common.core.mybatis.service.BatchServiceImpl;
-import com.hk.system.api.domain.OperLog;
+import com.hk.system.domain.OperLog;
 import com.hk.system.mapper.OperLogMapper;
 import com.hk.system.service.IOperLogService;
 import jakarta.annotation.Resource;

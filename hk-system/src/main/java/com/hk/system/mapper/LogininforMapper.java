@@ -1,7 +1,7 @@
 package com.hk.system.mapper;
 
 import com.hk.common.core.mybatis.mapper.BatchMapper;
-import com.hk.system.api.domain.Logininfor;
+import com.hk.system.domain.Logininfor;
 
 import java.util.List;
 

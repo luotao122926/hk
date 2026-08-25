@@ -2,13 +2,17 @@
 import {onMounted} from 'vue'
 import {formatDisplayTime, showNotice} from '@hk/core'
 import EquipmentFormDialog from '../components/EquipmentFormDialog.vue'
-import EquipmentPagination from '../components/EquipmentPagination.vue'
+import BasicDataPagination from '../components/BasicDataPagination.vue'
+import BasicDataStatusSelect from '../components/BasicDataStatusSelect.vue'
+import SystemMoreActions from '../../../system/src/components/SystemMoreActions.vue'
 import {useEquipments} from '../composables/useEquipments'
 
 const {
   loading, saving, listError, dialogError, rows, total, query, hasRows, formOpen, formTitle, formModel,
   fetchEquipments, openCreateForm, openEditForm, submitForm, removeEquipment, closeForm, resetFilters
 } = useEquipments()
+
+const props = withDefaults(defineProps<{ embedded?: boolean }>(), {embedded: false})
 
 async function handleSearch() {
   query.pageNum = 1
@@ -28,8 +32,8 @@ onMounted(fetchEquipments)
 </script>
 
 <template>
-  <main class="equipment-page">
-    <header class="equipment-page__header">
+  <main :class="{'is-embedded': props.embedded}" class="equipment-page basic-data-page">
+    <header v-if="!props.embedded" class="equipment-page__header">
       <div><span>BASIC DATA</span>
         <h1>设备管理</h1>
         <p>维护设备代码、名称及到货时间</p></div>
@@ -37,28 +41,27 @@ onMounted(fetchEquipments)
       </button>
     </header>
 
-    <section class="equipment-filter-band">
-      <label><span>设备代码</span><input v-model.trim="query.equipmentCode" placeholder="请输入设备代码"
+    <section class="equipment-filter-band hk-panel basic-data-toolbar">
+      <label class="basic-data-field"><span>设备代码</span><input v-model.trim="query.equipmentCode" placeholder="请输入设备代码"
                                          @keyup.enter="handleSearch"/></label>
-      <label><span>设备名称</span><input v-model.trim="query.equipmentName" placeholder="请输入设备名称"
+      <label class="basic-data-field"><span>设备名称</span><input v-model.trim="query.equipmentName" placeholder="请输入设备名称"
                                          @keyup.enter="handleSearch"/></label>
-      <label><span>状态</span><select v-model="query.status">
-        <option value="">全部</option>
-        <option value="0">启用</option>
-        <option value="1">停用</option>
-      </select></label>
-      <div class="equipment-filter-band__actions">
-        <button class="equipment-command equipment-command--ghost" type="button" @click="handleReset">重置</button>
-        <button :disabled="loading" class="equipment-command equipment-command--primary" type="button"
+      <label class="basic-data-field"><span>状态</span><BasicDataStatusSelect v-model="query.status"/></label>
+      <div class="equipment-filter-band__actions basic-data-actions">
+        <button :disabled="loading" class="equipment-command equipment-command--primary basic-data-command basic-data-command--primary"
+                data-button-name="查询" type="button"
                 @click="handleSearch">{{ loading ? '查询中...' : '查询' }}
         </button>
+        <button class="equipment-command equipment-command--primary basic-data-command basic-data-command--primary"
+                data-button-name="新增" type="button" @click="openCreateForm">新增</button>
+        <SystemMoreActions><button data-button-name="重置" type="button" @click="handleReset">重置</button></SystemMoreActions>
       </div>
     </section>
 
-    <section class="equipment-results">
+    <section class="equipment-results hk-panel basic-data-results">
       <div class="equipment-results__summary"><strong>{{ total }}</strong><span>条设备记录</span></div>
       <p v-if="listError" class="equipment-results__error">{{ listError }}</p>
-      <div class="equipment-table-wrap">
+      <div class="equipment-table-wrap basic-data-table-wrap">
         <table v-if="hasRows" class="equipment-table">
           <thead>
           <tr>
@@ -68,7 +71,7 @@ onMounted(fetchEquipments)
             <th>到货时间</th>
             <th>状态</th>
             <th>创建时间</th>
-            <th class="equipment-table__operation">操作</th>
+            <th class="equipment-table__operation system-table-operation-column">操作</th>
           </tr>
           </thead>
           <tbody>
@@ -80,8 +83,8 @@ onMounted(fetchEquipments)
             <td><span :class="row.status === '0' ? 'is-enabled' : 'is-disabled'"
                       class="equipment-status">{{ row.status === '0' ? '启用' : '停用' }}</span></td>
             <td>{{ formatDisplayTime(row.createTime) || '-' }}</td>
-            <td>
-              <div class="equipment-row-actions">
+            <td class="system-table-operation-cell">
+              <div class="equipment-row-actions basic-data-row-actions">
                 <button type="button" @click="openEditForm(row.id || '')">编辑</button>
                 <button class="is-danger" type="button" @click="handleDelete(row.id || 0, row.equipmentName)">删除
                 </button>
@@ -93,7 +96,7 @@ onMounted(fetchEquipments)
         <div v-else-if="loading" class="equipment-empty">正在加载设备数据...</div>
         <div v-else class="equipment-empty">暂无设备数据</div>
       </div>
-      <EquipmentPagination v-model:page-num="query.pageNum" v-model:page-size="query.pageSize" :total="total"
+      <BasicDataPagination v-model:page-num="query.pageNum" v-model:page-size="query.pageSize" :total="total"
                            @change="fetchEquipments"/>
     </section>
 

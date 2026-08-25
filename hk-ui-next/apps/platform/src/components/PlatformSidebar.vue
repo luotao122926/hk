@@ -1,6 +1,7 @@
 <script lang="ts" setup>
-import {computed, reactive} from 'vue'
+import {computed} from 'vue'
 import type {FavoritePage, PermissionMenu, PermissionPage, PermissionSystem} from '@hk/core'
+import {usePermissionSidebarTree} from '@hk/ui'
 import PlatformIcon from './PlatformIcon.vue'
 import PlatformFavorites from './PlatformFavorites.vue'
 import PlatformPageSearch from './PlatformPageSearch.vue'
@@ -23,44 +24,16 @@ const emit = defineEmits<{
 }>()
 
 const collapsed = defineModel<boolean>('collapsed', {default: false})
-const collapsedMenus = reactive<Record<string, boolean>>({})
 const selectedSystem = computed(() => props.systems.find(
     (item) => String(item.systemId) === props.selectedSystemId
 ))
-
-interface SidebarMenu {
-  menu: PermissionMenu
-  depth: number
-  pages: Array<{page: PermissionPage, depth: number}>
-}
-
-function flattenPages(pages: PermissionPage[], depth = 0): Array<{page: PermissionPage, depth: number}> {
-  return pages.flatMap(page => [
-    {page, depth},
-    ...flattenPages(page.children || [], depth + 1)
-  ])
-}
-
-function flattenMenus(menus: PermissionMenu[], depth = 0): SidebarMenu[] {
-  return menus.flatMap(menu => [
-    {menu, depth, pages: flattenPages(menu.pages || [])},
-    ...flattenMenus(menu.children || [], depth + 1)
-  ])
-}
-
-const visibleMenus = computed(() => flattenMenus(props.menus || []))
-
-function isMenuCollapsed(menu: PermissionMenu) {
-  return Boolean(collapsedMenus[String(menu.menuId)])
-}
-
-function toggleMenu(menu: PermissionMenu) {
-  const key = String(menu.menuId)
-  collapsedMenus[key] = !collapsedMenus[key]
-}
+const {visibleMenus, isMenuCollapsed, toggleMenu, expandSearchItem} = usePermissionSidebarTree({
+  menus: computed(() => props.menus),
+  collapsed
+})
 
 function selectSearchResult(item: PlatformPageSearchItem) {
-  collapsedMenus[String(item.menu.menuId)] = false
+  expandSearchItem(item)
   emit('selectPage', item.menu, item.page)
 }
 
@@ -150,7 +123,7 @@ function emitPageContextmenu(event: MouseEvent, menu: PermissionMenu, page: Perm
         </button>
 
         <Transition name="platform-submenu">
-          <div v-show="!isMenuCollapsed(entry.menu)" class="platform-menu__pages">
+          <div v-show="!collapsed && !isMenuCollapsed(entry.menu)" class="platform-menu__pages">
             <button
                 v-for="item in entry.pages"
                 :key="item.page.pageId"

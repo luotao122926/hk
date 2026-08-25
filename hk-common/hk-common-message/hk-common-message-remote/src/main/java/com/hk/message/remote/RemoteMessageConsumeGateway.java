@@ -4,7 +4,7 @@ import com.hk.message.core.enums.MessageConsumeClaim;
 import com.hk.message.core.gateway.MessageConsumeGateway;
 import com.hk.message.core.model.MessageEnvelope;
 import com.hk.system.api.RemoteMessageService;
-import com.hk.system.api.domain.MessageConsumeDTO;
+import com.hk.system.api.domain.dto.MessageConsumeDTO;
 import org.springframework.stereotype.Component;
 
 /**

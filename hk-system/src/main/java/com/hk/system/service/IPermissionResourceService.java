@@ -1,6 +1,6 @@
 package com.hk.system.service;
 
-import com.hk.system.api.domain.User;
+import com.hk.system.domain.User;
 import com.hk.system.api.model.PermissionResource;
 
 /**

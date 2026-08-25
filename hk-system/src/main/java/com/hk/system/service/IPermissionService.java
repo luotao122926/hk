@@ -1,7 +1,7 @@
 package com.hk.system.service;
 
 import com.hk.common.core.model.DataScopeSnapshot;
-import com.hk.system.api.domain.User;
+import com.hk.system.domain.User;
 import com.hk.system.api.model.PermissionResource;
 
 import java.util.Map;

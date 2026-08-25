@@ -2,7 +2,9 @@
 import {onMounted, ref} from 'vue'
 import {formatDisplayTime, listProductGroupOptions, type ProductGroupRow, showNotice} from '@hk/core'
 import ProductGroupSpecificationFormDialog from '../components/ProductGroupSpecificationFormDialog.vue'
-import ProductGroupSpecificationPagination from '../components/ProductGroupSpecificationPagination.vue'
+import BasicDataPagination from '../components/BasicDataPagination.vue'
+import BasicDataStatusSelect from '../components/BasicDataStatusSelect.vue'
+import SystemMoreActions from '../../../system/src/components/SystemMoreActions.vue'
 import {useProductGroupSpecifications} from '../composables/useProductGroupSpecifications'
 
 const productGroupOptions = ref<ProductGroupRow[]>([])
@@ -10,6 +12,8 @@ const {
   loading, saving, listError, dialogError, rows, total, formOpen, formTitle, formModel, query, hasRows,
   fetchRows, openCreateForm, openEditForm, submitForm, removeRow, closeForm, resetFilters
 } = useProductGroupSpecifications()
+
+const props = withDefaults(defineProps<{ embedded?: boolean }>(), {embedded: false})
 
 async function fetchProductGroupOptions() {
   try {
@@ -38,8 +42,8 @@ onMounted(() => Promise.all([fetchRows(), fetchProductGroupOptions()]))
 </script>
 
 <template>
-  <main class="group-specification-page">
-    <header class="group-specification-page__header">
+  <main :class="{'is-embedded': props.embedded}" class="group-specification-page basic-data-page">
+    <header v-if="!props.embedded" class="group-specification-page__header">
       <div><span>BASIC DATA</span>
         <h1>产品组规格</h1>
         <p>维护产品组的规格名称与规格数据</p></div>
@@ -48,32 +52,28 @@ onMounted(() => Promise.all([fetchRows(), fetchProductGroupOptions()]))
       </button>
     </header>
 
-    <section class="group-specification-filter-band">
-      <label><span>产品组代码</span><input v-model.trim="query.productGroupCode" placeholder="请输入产品组代码"
+    <section class="group-specification-filter-band hk-panel basic-data-toolbar">
+      <label class="basic-data-field"><span>产品组代码</span><input v-model.trim="query.productGroupCode" placeholder="请输入产品组代码"
                                            @keyup.enter="handleSearch"/></label>
-      <label><span>产品组名称</span><input v-model.trim="query.productGroupName" placeholder="请输入产品组名称"
+      <label class="basic-data-field"><span>产品组名称</span><input v-model.trim="query.productGroupName" placeholder="请输入产品组名称"
                                            @keyup.enter="handleSearch"/></label>
-      <label><span>规格</span><input v-model.trim="query.specification" placeholder="请输入规格"
+      <label class="basic-data-field"><span>规格</span><input v-model.trim="query.specification" placeholder="请输入规格"
                                      @keyup.enter="handleSearch"/></label>
-      <label><span>状态</span><select v-model="query.status">
-        <option value="">全部</option>
-        <option value="0">启用</option>
-        <option value="1">停用</option>
-      </select></label>
-      <div class="group-specification-filter-band__actions">
-        <button class="group-specification-command group-specification-command--ghost" type="button"
-                @click="handleReset">重置
+      <label class="basic-data-field"><span>状态</span><BasicDataStatusSelect v-model="query.status"/></label>
+      <div class="group-specification-filter-band__actions basic-data-actions">
+        <button :disabled="loading" class="group-specification-command group-specification-command--primary basic-data-command basic-data-command--primary"
+                data-button-name="查询" type="button" @click="handleSearch">{{ loading ? '查询中...' : '查询' }}
         </button>
-        <button :disabled="loading" class="group-specification-command group-specification-command--primary"
-                type="button" @click="handleSearch">{{ loading ? '查询中...' : '查询' }}
-        </button>
+        <button class="group-specification-command group-specification-command--primary basic-data-command basic-data-command--primary"
+                data-button-name="新增" type="button" @click="openCreateForm">新增</button>
+        <SystemMoreActions><button data-button-name="重置" type="button" @click="handleReset">重置</button></SystemMoreActions>
       </div>
     </section>
 
-    <section class="group-specification-results">
+    <section class="group-specification-results hk-panel basic-data-results">
       <div class="group-specification-results__summary"><strong>{{ total }}</strong><span>条产品组规格</span></div>
       <p v-if="listError" class="group-specification-results__error">{{ listError }}</p>
-      <div class="group-specification-table-wrap">
+      <div class="group-specification-table-wrap basic-data-table-wrap">
         <table v-if="hasRows" class="group-specification-table">
           <thead>
           <tr>
@@ -84,7 +84,7 @@ onMounted(() => Promise.all([fetchRows(), fetchProductGroupOptions()]))
             <th>规格数据</th>
             <th>状态</th>
             <th>创建时间</th>
-            <th class="group-specification-table__operation">操作</th>
+            <th class="group-specification-table__operation system-table-operation-column">操作</th>
           </tr>
           </thead>
           <tbody>
@@ -97,8 +97,8 @@ onMounted(() => Promise.all([fetchRows(), fetchProductGroupOptions()]))
             <td><span :class="row.status === '0' ? 'is-enabled' : 'is-disabled'"
                       class="group-specification-status">{{ row.status === '0' ? '启用' : '停用' }}</span></td>
             <td>{{ formatDisplayTime(row.createTime) || '-' }}</td>
-            <td>
-              <div class="group-specification-row-actions">
+            <td class="system-table-operation-cell">
+              <div class="group-specification-row-actions basic-data-row-actions">
                 <button type="button" @click="openEditForm(row.id || '')">编辑</button>
                 <button class="is-danger" type="button"
                         @click="handleDelete(row.id || 0, row.productGroupName, row.specification)">删除
@@ -111,8 +111,8 @@ onMounted(() => Promise.all([fetchRows(), fetchProductGroupOptions()]))
         <div v-else-if="loading" class="group-specification-empty">正在加载产品组规格...</div>
         <div v-else class="group-specification-empty">暂无产品组规格</div>
       </div>
-      <ProductGroupSpecificationPagination v-model:page-num="query.pageNum" v-model:page-size="query.pageSize"
-                                           :total="total" @change="fetchRows"/>
+      <BasicDataPagination v-model:page-num="query.pageNum" v-model:page-size="query.pageSize"
+                           :total="total" @change="fetchRows"/>
     </section>
 
     <ProductGroupSpecificationFormDialog :error-message="dialogError" :loading="saving"

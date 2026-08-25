@@ -1,7 +1,7 @@
 package com.hk.system.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
-import com.hk.system.api.domain.OperLog;
+import com.hk.system.domain.OperLog;
 
 import java.util.List;
 

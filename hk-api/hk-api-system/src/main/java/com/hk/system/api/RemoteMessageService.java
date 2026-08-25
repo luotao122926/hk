@@ -2,8 +2,8 @@ package com.hk.system.api;
 
 import com.hk.common.core.constant.ServiceNameConstants;
 import com.hk.common.core.domain.R;
-import com.hk.system.api.domain.MessageConsumeDTO;
-import com.hk.system.api.domain.MessageOutboxDTO;
+import com.hk.system.api.domain.dto.MessageConsumeDTO;
+import com.hk.system.api.domain.dto.MessageOutboxDTO;
 import com.hk.system.api.domain.vo.MessageTemplateVO;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.PostMapping;

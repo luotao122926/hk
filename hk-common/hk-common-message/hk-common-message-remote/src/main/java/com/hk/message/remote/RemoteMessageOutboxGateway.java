@@ -5,7 +5,7 @@ import com.hk.message.core.enums.MessageConsumeMode;
 import com.hk.message.core.gateway.MessageOutboxGateway;
 import com.hk.message.core.model.MessageEnvelope;
 import com.hk.system.api.RemoteMessageService;
-import com.hk.system.api.domain.MessageOutboxDTO;
+import com.hk.system.api.domain.dto.MessageOutboxDTO;
 import org.springframework.stereotype.Component;
 
 /**

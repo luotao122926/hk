@@ -1,6 +1,8 @@
 <script lang="ts" setup>
-import {reactive, watch} from 'vue'
+import {computed, reactive, watch} from 'vue'
 import type {ProductGroupRow, ProductGroupSpecificationRow} from '@hk/core'
+import SystemSelectField from '../../../system/src/components/SystemSelectField.vue'
+import BasicDataStatusSelect from './BasicDataStatusSelect.vue'
 
 const props = defineProps<{
   open: boolean
@@ -15,6 +17,10 @@ const localModel = reactive<ProductGroupSpecificationRow>({
   productGroupId: undefined, productGroupCode: '', productGroupName: '', specification: '',
   specificationData: '', status: '0', remark: ''
 })
+const productGroupSelectOptions = computed(() => props.productGroups.map(productGroup => ({
+  value: productGroup.id || 0,
+  label: `${productGroup.productGroupName}（${productGroup.productGroupCode}）`
+})))
 
 watch(
     () => props.modelValue,
@@ -25,7 +31,8 @@ watch(
     {immediate: true, deep: true}
 )
 
-function handleProductGroupChange() {
+function handleProductGroupChange(value?: string | number | Array<string | number> | null) {
+  localModel.productGroupId = value == null || Array.isArray(value) ? undefined : Number(value)
   const productGroup = props.productGroups.find(option => option.id === localModel.productGroupId)
   localModel.productGroupCode = productGroup?.productGroupCode || ''
   localModel.productGroupName = productGroup?.productGroupName || ''
@@ -50,12 +57,8 @@ function handleSubmit() {
         <div class="group-specification-dialog__grid">
           <label>
             <span>产品组</span>
-            <select v-model="localModel.productGroupId" @change="handleProductGroupChange">
-              <option :value="undefined">请选择产品组</option>
-              <option v-for="productGroup in productGroups" :key="productGroup.id" :value="productGroup.id">
-                {{ productGroup.productGroupName }}（{{ productGroup.productGroupCode }}）
-              </option>
-            </select>
+            <SystemSelectField :model-value="localModel.productGroupId" :options="productGroupSelectOptions"
+                               placeholder="请选择产品组" @update:model-value="handleProductGroupChange"/>
           </label>
           <label><span>产品组代码</span><input :value="localModel.productGroupCode" disabled/></label>
           <label><span>产品组名称</span><input :value="localModel.productGroupName" disabled/></label>
@@ -64,10 +67,7 @@ function handleSubmit() {
           <label class="group-specification-dialog__full"><span>规格数据</span><textarea
               v-model="localModel.specificationData" maxlength="10000" placeholder="请输入规格数据，可使用 JSON 格式"
               rows="6"/></label>
-          <label><span>状态</span><select v-model="localModel.status">
-            <option value="0">启用</option>
-            <option value="1">停用</option>
-          </select></label>
+          <label><span>状态</span><BasicDataStatusSelect v-model="localModel.status" :include-all="false"/></label>
           <label class="group-specification-dialog__full"><span>备注</span><textarea v-model="localModel.remark"
                                                                                      maxlength="500"
                                                                                      placeholder="请输入备注" rows="3"/></label>

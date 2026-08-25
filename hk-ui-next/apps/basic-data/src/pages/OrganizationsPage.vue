@@ -2,7 +2,9 @@
 import {computed, onMounted} from 'vue'
 import {formatDisplayTime, showNotice} from '@hk/core'
 import OrganizationFormDialog from '../components/OrganizationFormDialog.vue'
-import OrganizationPagination from '../components/OrganizationPagination.vue'
+import BasicDataPagination from '../components/BasicDataPagination.vue'
+import BasicDataStatusSelect from '../components/BasicDataStatusSelect.vue'
+import SystemMoreActions from '../../../system/src/components/SystemMoreActions.vue'
 import {useOrganizations} from '../composables/useOrganizations'
 
 const {
@@ -10,6 +12,8 @@ const {
   fetchOrganizations, fetchOrganizationOptions, openCreateForm, openEditForm, submitForm, removeOrganization,
   closeForm, resetFilters
 } = useOrganizations()
+
+const props = withDefaults(defineProps<{ embedded?: boolean }>(), {embedded: false})
 
 const organizationNames = computed(() => new Map(options.value.map(option => [option.id, option.orgName])))
 
@@ -35,8 +39,8 @@ onMounted(() => Promise.all([fetchOrganizations(), fetchOrganizationOptions()]))
 </script>
 
 <template>
-  <main class="organization-page">
-    <header class="organization-page__header">
+  <main :class="{'is-embedded': props.embedded}" class="organization-page basic-data-page">
+    <header v-if="!props.embedded" class="organization-page__header">
       <div><span>BASIC DATA</span>
         <h1>组织管理</h1>
         <p>维护组织层级与基础资料</p></div>
@@ -45,29 +49,27 @@ onMounted(() => Promise.all([fetchOrganizations(), fetchOrganizationOptions()]))
       </button>
     </header>
 
-    <section class="organization-filter-band">
-      <label><span>组织代码</span><input v-model.trim="query.orgCode" placeholder="请输入组织代码"
+    <section class="organization-filter-band hk-panel basic-data-toolbar">
+      <label class="basic-data-field"><span>组织代码</span><input v-model.trim="query.orgCode" placeholder="请输入组织代码"
                                          @keyup.enter="handleSearch"/></label>
-      <label><span>组织名称</span><input v-model.trim="query.orgName" placeholder="请输入组织名称"
+      <label class="basic-data-field"><span>组织名称</span><input v-model.trim="query.orgName" placeholder="请输入组织名称"
                                          @keyup.enter="handleSearch"/></label>
-      <label><span>状态</span><select v-model="query.status">
-        <option value="">全部</option>
-        <option value="0">启用</option>
-        <option value="1">停用</option>
-      </select></label>
-      <div class="organization-filter-band__actions">
-        <button class="organization-command organization-command--ghost" type="button" @click="handleReset">重置
-        </button>
-        <button :disabled="loading" class="organization-command organization-command--primary" type="button"
+      <label class="basic-data-field"><span>状态</span><BasicDataStatusSelect v-model="query.status"/></label>
+      <div class="organization-filter-band__actions basic-data-actions">
+        <button :disabled="loading" class="organization-command organization-command--primary basic-data-command basic-data-command--primary"
+                data-button-name="查询" type="button"
                 @click="handleSearch">{{ loading ? '查询中...' : '查询' }}
         </button>
+        <button class="organization-command organization-command--primary basic-data-command basic-data-command--primary"
+                data-button-name="新增" type="button" @click="openCreateForm()">新增</button>
+        <SystemMoreActions><button data-button-name="重置" type="button" @click="handleReset">重置</button></SystemMoreActions>
       </div>
     </section>
 
-    <section class="organization-results">
+    <section class="organization-results hk-panel basic-data-results">
       <div class="organization-results__summary"><strong>{{ total }}</strong><span>条组织记录</span></div>
       <p v-if="listError" class="organization-results__error">{{ listError }}</p>
-      <div class="organization-table-wrap">
+      <div class="organization-table-wrap basic-data-table-wrap">
         <table v-if="hasRows" class="organization-table">
           <thead>
           <tr>
@@ -77,7 +79,7 @@ onMounted(() => Promise.all([fetchOrganizations(), fetchOrganizationOptions()]))
             <th>上级组织</th>
             <th>状态</th>
             <th>创建时间</th>
-            <th class="organization-table__operation">操作</th>
+            <th class="organization-table__operation system-table-operation-column">操作</th>
           </tr>
           </thead>
           <tbody>
@@ -89,8 +91,8 @@ onMounted(() => Promise.all([fetchOrganizations(), fetchOrganizationOptions()]))
             <td><span :class="row.status === '0' ? 'is-enabled' : 'is-disabled'"
                       class="organization-status">{{ row.status === '0' ? '启用' : '停用' }}</span></td>
             <td>{{ formatDisplayTime(row.createTime) || '-' }}</td>
-            <td>
-              <div class="organization-row-actions">
+            <td class="system-table-operation-cell">
+              <div class="organization-row-actions basic-data-row-actions">
                 <button type="button" @click="openCreateForm(row.id || 0)">新增子组织</button>
                 <button type="button" @click="openEditForm(row.id || '')">编辑</button>
                 <button class="is-danger" type="button" @click="handleDelete(row.id || 0, row.orgName)">删除</button>
@@ -102,8 +104,8 @@ onMounted(() => Promise.all([fetchOrganizations(), fetchOrganizationOptions()]))
         <div v-else-if="loading" class="organization-empty">正在加载组织数据...</div>
         <div v-else class="organization-empty">暂无组织数据</div>
       </div>
-      <OrganizationPagination v-model:page-num="query.pageNum" v-model:page-size="query.pageSize"
-                              :total="total" @change="fetchOrganizations"/>
+      <BasicDataPagination v-model:page-num="query.pageNum" v-model:page-size="query.pageSize"
+                           :total="total" @change="fetchOrganizations"/>
     </section>
 
     <OrganizationFormDialog :error-message="dialogError" :loading="saving" :model-value="formModel"

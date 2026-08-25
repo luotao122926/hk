@@ -1,6 +1,9 @@
 <script lang="ts" setup>
 import {computed, reactive, watch} from 'vue'
 import type {ItemRow, ItemSubstituteRow} from '@hk/core'
+import SystemDatePicker from '../../../system/src/components/SystemDatePicker.vue'
+import SystemSelectField from '../../../system/src/components/SystemSelectField.vue'
+import BasicDataStatusSelect from './BasicDataStatusSelect.vue'
 
 const props = defineProps<{
   open: boolean
@@ -16,6 +19,14 @@ const localModel = reactive<ItemSubstituteRow>({
   substituteItemCode: '', substituteItemName: '', effectiveTime: '', status: '0', remark: ''
 })
 const substituteOptions = computed(() => props.items.filter(item => item.id !== localModel.itemId))
+const itemSelectOptions = computed(() => props.items.map(item => ({
+  value: item.id || 0,
+  label: `${item.materialName}（${item.materialCode}）`
+})))
+const substituteSelectOptions = computed(() => substituteOptions.value.map(item => ({
+  value: item.id || 0,
+  label: `${item.materialName}（${item.materialCode}）`
+})))
 
 watch(
     () => props.modelValue,
@@ -38,7 +49,8 @@ function toApiTime(value: string) {
   return normalized.length === 16 ? `${normalized}:00` : normalized
 }
 
-function handleItemChange() {
+function handleItemChange(value?: string | number | Array<string | number> | null) {
+  localModel.itemId = value == null || Array.isArray(value) ? undefined : Number(value)
   const item = props.items.find(option => option.id === localModel.itemId)
   localModel.itemCode = item?.materialCode || ''
   localModel.itemName = item?.materialName || ''
@@ -49,7 +61,8 @@ function handleItemChange() {
   }
 }
 
-function handleSubstituteChange() {
+function handleSubstituteChange(value?: string | number | Array<string | number> | null) {
+  localModel.substituteItemId = value == null || Array.isArray(value) ? undefined : Number(value)
   const item = props.items.find(option => option.id === localModel.substituteItemId)
   localModel.substituteItemCode = item?.materialCode || ''
   localModel.substituteItemName = item?.materialName || ''
@@ -73,31 +86,18 @@ function handleSubmit() {
         <div class="substitute-dialog__grid">
           <label>
             <span>物料</span>
-            <select v-model="localModel.itemId" @change="handleItemChange">
-              <option :value="undefined">请选择物料</option>
-              <option v-for="item in items" :key="item.id" :value="item.id">{{ item.materialName }}（{{
-                  item.materialCode
-                }}）
-              </option>
-            </select>
+            <SystemSelectField :model-value="localModel.itemId" :options="itemSelectOptions" placeholder="请选择物料"
+                               @update:model-value="handleItemChange"/>
           </label>
           <label>
             <span>替代料</span>
-            <select v-model="localModel.substituteItemId" @change="handleSubstituteChange">
-              <option :value="undefined">请选择替代料</option>
-              <option v-for="item in substituteOptions" :key="item.id" :value="item.id">{{
-                  item.materialName
-                }}（{{ item.materialCode }}）
-              </option>
-            </select>
+            <SystemSelectField :model-value="localModel.substituteItemId" :options="substituteSelectOptions"
+                               placeholder="请选择替代料" @update:model-value="handleSubstituteChange"/>
           </label>
           <label><span>物料代码</span><input :value="localModel.itemCode" disabled/></label>
           <label><span>替代料代码</span><input :value="localModel.substituteItemCode" disabled/></label>
-          <label><span>生效时间</span><input v-model="localModel.effectiveTime" type="datetime-local"/></label>
-          <label><span>状态</span><select v-model="localModel.status">
-            <option value="0">启用</option>
-            <option value="1">停用</option>
-          </select></label>
+          <label><span>生效时间</span><SystemDatePicker v-model="localModel.effectiveTime" type="datetime-local"/></label>
+          <label><span>状态</span><BasicDataStatusSelect v-model="localModel.status" :include-all="false"/></label>
           <label class="substitute-dialog__full"><span>备注</span><textarea v-model="localModel.remark" maxlength="500"
                                                                             placeholder="请输入备注" rows="3"/></label>
         </div>

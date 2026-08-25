@@ -1,8 +1,8 @@
 package com.hk.system.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
-import com.hk.system.api.domain.MessageConsumeDTO;
-import com.hk.system.api.domain.MessageOutboxDTO;
+import com.hk.system.api.domain.dto.MessageConsumeDTO;
+import com.hk.system.api.domain.dto.MessageOutboxDTO;
 import com.hk.system.api.domain.vo.MessageTemplateVO;
 import com.hk.system.domain.MessageOutbox;
 import com.hk.system.domain.MessageTemplate;

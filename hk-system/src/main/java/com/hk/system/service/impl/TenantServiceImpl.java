@@ -5,7 +5,7 @@ import com.hk.common.core.mybatis.service.BatchServiceImpl;
 import com.hk.common.core.constant.UserConstants;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.utils.StringUtils;
-import com.hk.system.api.domain.User;
+import com.hk.system.domain.User;
 import com.hk.system.domain.DataSourceConfig;
 import com.hk.system.domain.Tenant;
 import com.hk.system.mapper.DataSourceConfigMapper;

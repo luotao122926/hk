@@ -2,12 +2,36 @@
 import {onMounted, ref} from 'vue'
 import {formatDisplayTime, listProductGroupOptions, type ProductGroupRow, showNotice} from '@hk/core'
 import ItemFormDialog from '../components/ItemFormDialog.vue'
-import ItemPagination from '../components/ItemPagination.vue'
+import BasicDataPagination from '../components/BasicDataPagination.vue'
 import {useItems} from '../composables/useItems'
+import SystemMoreActions from '../../../system/src/components/SystemMoreActions.vue'
+import SystemSelectField from '../../../system/src/components/SystemSelectField.vue'
+
+const props = withDefaults(defineProps<{
+  embedded?: boolean
+}>(), {
+  embedded: false
+})
 
 const categoryLabels: Record<string, string> = {
   FINISHED: '成品', SEMI_FINISHED: '半成品', RAW_MATERIAL: '原材料'
 }
+const categoryOptions = [
+  {value: '', label: '全部'},
+  {value: 'FINISHED', label: '成品'},
+  {value: 'SEMI_FINISHED', label: '半成品'},
+  {value: 'RAW_MATERIAL', label: '原材料'}
+]
+const yesNoOptions = [
+  {value: '', label: '全部'},
+  {value: '1', label: '是'},
+  {value: '0', label: '否'}
+]
+const statusOptions = [
+  {value: '', label: '全部'},
+  {value: '0', label: '启用'},
+  {value: '1', label: '停用'}
+]
 const productGroups = ref<ProductGroupRow[]>([])
 const {
   loading, saving, listError, dialogError, rows, total, query, hasRows, formOpen, formTitle, formModel,
@@ -41,49 +65,45 @@ onMounted(() => Promise.all([fetchItems(), fetchProductGroups()]))
 </script>
 
 <template>
-  <main class="material-page">
-    <header class="material-page__header">
+  <main :class="{'material-page--embedded is-embedded': props.embedded}" class="material-page basic-data-page">
+    <header v-if="!props.embedded" class="material-page__header">
       <div><span>BASIC DATA</span>
         <h1>物料主数据</h1>
         <p>维护物料分类、计划周期与关键控制属性</p></div>
-      <button class="material-command material-command--primary" type="button" @click="openCreateForm">新增物料</button>
     </header>
 
-    <section class="material-filter-band">
-      <label><span>物料代码</span><input v-model.trim="query.materialCode" placeholder="请输入物料代码"
+    <section class="hk-panel material-toolbar basic-data-toolbar">
+      <label class="material-field basic-data-field"><span>物料代码</span><input v-model.trim="query.materialCode" placeholder="请输入物料代码"
                                          @keyup.enter="handleSearch"/></label>
-      <label><span>物料名称</span><input v-model.trim="query.materialName" placeholder="请输入物料名称"
+      <label class="material-field basic-data-field"><span>物料名称</span><input v-model.trim="query.materialName" placeholder="请输入物料名称"
                                          @keyup.enter="handleSearch"/></label>
-      <label><span>产品组名称</span><input v-model.trim="query.productGroupName" placeholder="请输入产品组名称"
+      <label class="material-field basic-data-field"><span>产品组名称</span><input v-model.trim="query.productGroupName" placeholder="请输入产品组名称"
                                            @keyup.enter="handleSearch"/></label>
-      <label><span>物料类别</span><select v-model="query.materialCategory">
-        <option value="">全部</option>
-        <option value="FINISHED">成品</option>
-        <option value="SEMI_FINISHED">半成品</option>
-        <option value="RAW_MATERIAL">原材料</option>
-      </select></label>
-      <label><span>关键物料</span><select v-model="query.keyMaterial">
-        <option value="">全部</option>
-        <option value="1">是</option>
-        <option value="0">否</option>
-      </select></label>
-      <label><span>状态</span><select v-model="query.status">
-        <option value="">全部</option>
-        <option value="0">启用</option>
-        <option value="1">停用</option>
-      </select></label>
-      <div class="material-filter-band__actions">
-        <button class="material-command material-command--ghost" type="button" @click="handleReset">重置</button>
-        <button :disabled="loading" class="material-command material-command--primary" type="button"
+      <label class="material-field basic-data-field"><span>物料类别</span>
+        <SystemSelectField v-model="query.materialCategory" :options="categoryOptions" placeholder="全部"/>
+      </label>
+      <label class="material-field basic-data-field"><span>关键物料</span>
+        <SystemSelectField v-model="query.keyMaterial" :options="yesNoOptions" placeholder="全部"/>
+      </label>
+      <label class="material-field basic-data-field"><span>状态</span>
+        <SystemSelectField v-model="query.status" :options="statusOptions" placeholder="全部"/>
+      </label>
+      <div class="material-actions basic-data-actions">
+        <button :disabled="loading" class="material-command material-command--primary basic-data-command basic-data-command--primary" data-button-name="查询" type="button"
                 @click="handleSearch">{{ loading ? '查询中...' : '查询' }}
         </button>
+        <button class="material-command material-command--primary basic-data-command basic-data-command--primary" data-button-name="新增" type="button"
+                @click="openCreateForm">新增</button>
+        <SystemMoreActions>
+          <button data-button-name="重置" type="button" @click="handleReset">重置</button>
+        </SystemMoreActions>
       </div>
     </section>
 
-    <section class="material-results">
+    <section class="hk-panel material-results basic-data-results">
       <div class="material-results__summary"><strong>{{ total }}</strong><span>条物料记录</span></div>
       <p v-if="listError" class="material-results__error">{{ listError }}</p>
-      <div class="material-table-wrap">
+      <div class="material-table-wrap basic-data-table-wrap">
         <table v-if="hasRows" class="material-table">
           <thead>
           <tr>
@@ -104,7 +124,7 @@ onMounted(() => Promise.all([fetchItems(), fetchProductGroups()]))
             <th>自定义规格</th>
             <th>状态</th>
             <th>创建时间</th>
-            <th class="material-table__operation">操作</th>
+            <th class="material-table__operation system-table-operation-column">操作</th>
           </tr>
           </thead>
           <tbody>
@@ -128,8 +148,8 @@ onMounted(() => Promise.all([fetchItems(), fetchProductGroups()]))
             <td><span :class="row.status === '0' ? 'is-enabled' : 'is-disabled'"
                       class="material-status">{{ row.status === '0' ? '启用' : '停用' }}</span></td>
             <td>{{ formatDisplayTime(row.createTime) || '-' }}</td>
-            <td>
-              <div class="material-row-actions">
+            <td class="system-table-operation-cell">
+              <div class="material-row-actions basic-data-row-actions">
                 <button type="button" @click="openEditForm(row.id || '')">编辑</button>
                 <button class="is-danger" type="button" @click="handleDelete(row.id || 0, row.materialName)">删除
                 </button>
@@ -141,8 +161,8 @@ onMounted(() => Promise.all([fetchItems(), fetchProductGroups()]))
         <div v-else-if="loading" class="material-empty">正在加载物料主数据...</div>
         <div v-else class="material-empty">暂无物料主数据</div>
       </div>
-      <ItemPagination v-model:page-num="query.pageNum" v-model:page-size="query.pageSize" :total="total"
-                      @change="fetchItems"/>
+      <BasicDataPagination v-model:page-num="query.pageNum" v-model:page-size="query.pageSize" :total="total"
+                           @change="fetchItems"/>
     </section>
 
     <ItemFormDialog :error-message="dialogError" :loading="saving" :model-value="formModel"
@@ -155,8 +175,21 @@ onMounted(() => Promise.all([fetchItems(), fetchProductGroups()]))
 .material-page {
   min-height: 100vh;
   padding: 24px 30px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  container-type: inline-size;
   background: #f1f5f9;
   color: #0f172a;
+}
+
+.material-page--embedded {
+  width: 100%;
+  height: 100%;
+  min-height: 100%;
+  padding: 0;
+  overflow: hidden;
+  background: transparent;
 }
 
 .material-page__header {
@@ -186,24 +219,25 @@ onMounted(() => Promise.all([fetchItems(), fetchProductGroups()]))
   font-size: 13px;
 }
 
-.material-filter-band, .material-results {
-  max-width: 1440px;
-  margin: 0 auto;
+.material-toolbar, .material-results {
+  width: 100%;
+  min-width: 0;
   border: 1px solid #dbe4ee;
   background: #fff;
 }
 
-.material-filter-band {
-  display: flex;
+.material-toolbar {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   align-items: flex-end;
-  flex-wrap: wrap;
   gap: 12px;
   padding: 18px;
-  border-radius: 8px 8px 0 0;
+  border-radius: 16px;
 }
 
-.material-filter-band label {
-  flex: 0 1 165px;
+.material-field {
+  min-width: 0;
   display: grid;
   gap: 6px;
   color: #475569;
@@ -211,35 +245,51 @@ onMounted(() => Promise.all([fetchItems(), fetchProductGroups()]))
   font-weight: 700;
 }
 
-.material-filter-band input, .material-filter-band select {
+.material-field input {
   width: 100%;
-  height: 38px;
-  border: 1px solid #cbd5e1;
-  border-radius: 6px;
-  padding: 0 11px;
-  background: #fff;
-  color: #0f172a;
+  min-width: 0;
+  height: 42px;
+  border: 1.5px solid #c9dbe9;
+  border-radius: 10px;
+  padding: 0 13px;
+  background: #fbfdff;
+  color: #16324a;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
   outline: none;
 }
 
-.material-filter-band input:focus, .material-filter-band select:focus {
-  border-color: #0284c7;
-  box-shadow: 0 0 0 3px rgba(2, 132, 199, .1);
+.material-field input::placeholder {
+  color: #9db3c3;
+  font-weight: 500;
 }
 
-.material-filter-band__actions {
-  margin-left: auto;
+.material-field input:focus {
+  border-color: #0099cc;
+  box-shadow: 0 0 0 3px rgba(0, 153, 204, .11);
+}
+
+.material-actions {
+  grid-column: -2 / -1;
   display: flex;
+  align-items: center;
+  justify-content: flex-end;
   gap: 8px;
+  flex-wrap: wrap;
 }
 
 .material-command {
-  min-height: 38px;
+  min-width: max-content;
+  height: 34px;
   border: 1px solid #cbd5e1;
-  border-radius: 6px;
-  padding: 0 15px;
+  border-radius: 10px;
+  padding: 0 12px;
+  font-family: inherit;
+  font-size: 13px;
   font-weight: 700;
   cursor: pointer;
+  white-space: nowrap;
 }
 
 .material-command--primary {
@@ -248,9 +298,19 @@ onMounted(() => Promise.all([fetchItems(), fetchProductGroups()]))
   color: #fff;
 }
 
+.material-command--primary:hover:not(:disabled) {
+  border-color: #0ba8dd;
+  background: #0ba8dd;
+}
+
 .material-command--ghost {
   background: #fff;
   color: #334155;
+}
+
+.material-command--ghost:hover:not(:disabled) {
+  border-color: #0099cc;
+  color: #007da8;
 }
 
 .material-command:disabled {
@@ -259,12 +319,13 @@ onMounted(() => Promise.all([fetchItems(), fetchProductGroups()]))
 }
 
 .material-results {
-  min-height: 520px;
+  flex: 1 1 0;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   padding: 18px;
-  border-top: 0;
-  border-radius: 0 0 8px 8px;
+  overflow: hidden;
+  border-radius: 16px;
 }
 
 .material-results__summary {
@@ -292,14 +353,14 @@ onMounted(() => Promise.all([fetchItems(), fetchProductGroups()]))
 }
 
 .material-table-wrap {
-  flex: 1;
+  flex: 1 1 auto;
   min-height: 0;
   overflow: auto;
 }
 
 .material-table {
-  width: 100%;
-  min-width: 2300px;
+  width: calc(100% * 17 / 8);
+  min-width: 100%;
   border-collapse: collapse;
   table-layout: fixed;
 }
@@ -322,7 +383,22 @@ onMounted(() => Promise.all([fetchItems(), fetchProductGroups()]))
 }
 
 .material-table__operation {
-  width: 110px;
+  white-space: nowrap;
+}
+
+.material-table th.system-table-operation-column,
+.material-table td.system-table-operation-cell {
+  position: sticky;
+  right: 0;
+  z-index: 3;
+  background: #fff;
+  border-left: 1px solid rgba(148, 163, 184, .18);
+  box-shadow: -8px 0 12px -12px rgba(15, 23, 42, .5);
+}
+
+.material-table th.system-table-operation-column {
+  z-index: 5;
+  background: #f8fafc;
 }
 
 .material-status {
@@ -371,9 +447,23 @@ onMounted(() => Promise.all([fetchItems(), fetchProductGroups()]))
   font-size: 14px;
 }
 
-@media (max-width: 720px) {
+@container (max-width: 1100px) {
+  .material-toolbar {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .material-actions {
+    grid-column: -2 / -1;
+  }
+}
+
+@container (max-width: 720px) {
   .material-page {
     padding: 18px 12px;
+  }
+
+  .material-page--embedded {
+    padding: 0;
   }
 
   .material-page__header {
@@ -381,11 +471,12 @@ onMounted(() => Promise.all([fetchItems(), fetchProductGroups()]))
     flex-direction: column;
   }
 
-  .material-filter-band label {
-    flex: 1 1 100%;
+  .material-toolbar {
+    grid-template-columns: 1fr;
   }
 
-  .material-filter-band__actions {
+  .material-actions {
+    grid-column: 1;
     width: 100%;
     justify-content: flex-end;
   }

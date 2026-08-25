@@ -1,7 +1,7 @@
 package com.hk.system.service.excel;
 
 import com.hk.common.core.importer.service.AbstractExcelService;
-import com.hk.system.api.domain.DictType;
+import com.hk.system.domain.DictType;
 import com.hk.system.service.IDictTypeService;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;

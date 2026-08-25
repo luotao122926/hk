@@ -1,7 +1,7 @@
 package com.hk.system.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
-import com.hk.system.api.domain.System;
+import com.hk.system.domain.System;
 import com.hk.system.api.domain.dto.SystemDTO;
 import com.hk.system.domain.vo.SystemResourceTree;
 

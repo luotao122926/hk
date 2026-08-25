@@ -1,6 +1,6 @@
 package com.hk.system.domain.vo;
 
-import com.hk.system.api.domain.User;
+import com.hk.system.domain.User;
 import lombok.Getter;
 import lombok.Setter;
 

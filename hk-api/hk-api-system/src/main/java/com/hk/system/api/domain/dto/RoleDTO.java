@@ -2,7 +2,6 @@ package com.hk.system.api.domain.dto;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.hk.common.core.web.domain.BaseDTO;
-import com.hk.system.api.domain.RoleResourceGrant;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -118,7 +117,7 @@ public class RoleDTO extends BaseDTO {
     /**
      * 角色资源授权集合。
      */
-    private List<RoleResourceGrant> resourceGrants;
+    private List<RoleResourceGrantDTO> resourceGrants;
 
     /**
      * 部门标识集合。

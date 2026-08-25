@@ -5,8 +5,8 @@ import com.hk.common.core.constant.UserConstants;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.utils.StringUtils;
 import com.hk.common.security.utils.DictUtils;
-import com.hk.system.api.domain.DictData;
-import com.hk.system.api.domain.DictType;
+import com.hk.system.domain.DictData;
+import com.hk.system.domain.DictType;
 import com.hk.system.mapper.DictDataMapper;
 import com.hk.system.mapper.DictTypeMapper;
 import com.hk.system.service.IDictTypeService;
@@ -70,7 +70,7 @@ public class DictTypeServiceImpl extends BatchServiceImpl<DictTypeMapper, DictTy
      */
     @Override
     public List<DictData> selectDictDataByType(String dictType) {
-        List<DictData> dictDatas = DictUtils.getDictCache(dictType);
+        List<DictData> dictDatas = DictUtils.getDictCache(dictType, DictData.class);
         if (StringUtils.isNotEmpty(dictDatas)) {
             return dictDatas;
         }

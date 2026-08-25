@@ -2,13 +2,17 @@
 import {onMounted} from 'vue'
 import {formatDisplayTime, showNotice} from '@hk/core'
 import CustomerFormDialog from '../components/CustomerFormDialog.vue'
-import CustomerPagination from '../components/CustomerPagination.vue'
+import BasicDataPagination from '../components/BasicDataPagination.vue'
+import BasicDataStatusSelect from '../components/BasicDataStatusSelect.vue'
+import SystemMoreActions from '../../../system/src/components/SystemMoreActions.vue'
 import {useCustomers} from '../composables/useCustomers'
 
 const {
   loading, saving, listError, dialogError, rows, total, query, hasRows, formOpen, formTitle, formModel,
   fetchCustomers, openCreateForm, openEditForm, submitForm, removeCustomer, closeForm, resetFilters
 } = useCustomers()
+
+const props = withDefaults(defineProps<{ embedded?: boolean }>(), {embedded: false})
 
 async function handleSearch() {
   query.pageNum = 1;
@@ -28,40 +32,39 @@ onMounted(fetchCustomers)
 </script>
 
 <template>
-  <main class="customer-page">
-    <header class="customer-page__header">
+  <main :class="{'is-embedded': props.embedded}" class="customer-page basic-data-page">
+    <header v-if="!props.embedded" class="customer-page__header">
       <div><span>BASIC DATA</span>
         <h1>客户管理</h1>
         <p>维护客户等级、联系方式与地址资料</p></div>
       <button class="customer-command customer-command--primary" type="button" @click="openCreateForm">新增客户</button>
     </header>
 
-    <section class="customer-filter-band">
-      <label><span>客户编码</span><input v-model.trim="query.customerCode" placeholder="请输入客户编码"
+    <section class="customer-filter-band hk-panel basic-data-toolbar">
+      <label class="basic-data-field"><span>客户编码</span><input v-model.trim="query.customerCode" placeholder="请输入客户编码"
                                          @keyup.enter="handleSearch"/></label>
-      <label><span>客户名称</span><input v-model.trim="query.customerName" placeholder="请输入客户名称"
+      <label class="basic-data-field"><span>客户名称</span><input v-model.trim="query.customerName" placeholder="请输入客户名称"
                                          @keyup.enter="handleSearch"/></label>
-      <label><span>客户等级</span><input v-model.trim="query.customerLevel" placeholder="请输入客户等级"
+      <label class="basic-data-field"><span>客户等级</span><input v-model.trim="query.customerLevel" placeholder="请输入客户等级"
                                          @keyup.enter="handleSearch"/></label>
-      <label><span>联系方式</span><input v-model.trim="query.contactPhone" placeholder="请输入联系方式"
+      <label class="basic-data-field"><span>联系方式</span><input v-model.trim="query.contactPhone" placeholder="请输入联系方式"
                                          @keyup.enter="handleSearch"/></label>
-      <label><span>状态</span><select v-model="query.status">
-        <option value="">全部</option>
-        <option value="0">启用</option>
-        <option value="1">停用</option>
-      </select></label>
-      <div class="customer-filter-band__actions">
-        <button class="customer-command customer-command--ghost" type="button" @click="handleReset">重置</button>
-        <button :disabled="loading" class="customer-command customer-command--primary" type="button"
+      <label class="basic-data-field"><span>状态</span><BasicDataStatusSelect v-model="query.status"/></label>
+      <div class="customer-filter-band__actions basic-data-actions">
+        <button :disabled="loading" class="customer-command customer-command--primary basic-data-command basic-data-command--primary"
+                data-button-name="查询" type="button"
                 @click="handleSearch">{{ loading ? '查询中...' : '查询' }}
         </button>
+        <button class="customer-command customer-command--primary basic-data-command basic-data-command--primary"
+                data-button-name="新增" type="button" @click="openCreateForm">新增</button>
+        <SystemMoreActions><button data-button-name="重置" type="button" @click="handleReset">重置</button></SystemMoreActions>
       </div>
     </section>
 
-    <section class="customer-results">
+    <section class="customer-results hk-panel basic-data-results">
       <div class="customer-results__summary"><strong>{{ total }}</strong><span>条客户记录</span></div>
       <p v-if="listError" class="customer-results__error">{{ listError }}</p>
-      <div class="customer-table-wrap">
+      <div class="customer-table-wrap basic-data-table-wrap">
         <table v-if="hasRows" class="customer-table">
           <thead>
           <tr>
@@ -73,7 +76,7 @@ onMounted(fetchCustomers)
             <th>地址</th>
             <th>状态</th>
             <th>创建时间</th>
-            <th class="customer-table__operation">操作</th>
+            <th class="customer-table__operation system-table-operation-column">操作</th>
           </tr>
           </thead>
           <tbody>
@@ -87,8 +90,8 @@ onMounted(fetchCustomers)
             <td><span :class="row.status === '0' ? 'is-enabled' : 'is-disabled'"
                       class="customer-status">{{ row.status === '0' ? '启用' : '停用' }}</span></td>
             <td>{{ formatDisplayTime(row.createTime) || '-' }}</td>
-            <td>
-              <div class="customer-row-actions">
+            <td class="system-table-operation-cell">
+              <div class="customer-row-actions basic-data-row-actions">
                 <button type="button" @click="openEditForm(row.id || '')">编辑</button>
                 <button class="is-danger" type="button" @click="handleDelete(row.id || 0, row.customerName)">删除
                 </button>
@@ -100,8 +103,8 @@ onMounted(fetchCustomers)
         <div v-else-if="loading" class="customer-empty">正在加载客户数据...</div>
         <div v-else class="customer-empty">暂无客户数据</div>
       </div>
-      <CustomerPagination v-model:page-num="query.pageNum" v-model:page-size="query.pageSize" :total="total"
-                          @change="fetchCustomers"/>
+      <BasicDataPagination v-model:page-num="query.pageNum" v-model:page-size="query.pageSize" :total="total"
+                           @change="fetchCustomers"/>
     </section>
 
     <CustomerFormDialog :error-message="dialogError" :loading="saving" :model-value="formModel"

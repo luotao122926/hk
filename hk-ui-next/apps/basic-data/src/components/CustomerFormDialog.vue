@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import {reactive, watch} from 'vue'
 import type {CustomerRow} from '@hk/core'
+import BasicDataStatusSelect from './BasicDataStatusSelect.vue'
 
 const props = defineProps<{
   open: boolean
@@ -54,10 +55,7 @@ function handleSubmit() {
           </label>
           <label class="customer-dialog__full"><span>地址</span><input v-model.trim="localModel.address" maxlength="500"
                                                                        placeholder="请输入客户地址"/></label>
-          <label><span>状态</span><select v-model="localModel.status">
-            <option value="0">启用</option>
-            <option value="1">停用</option>
-          </select></label>
+          <label><span>状态</span><BasicDataStatusSelect v-model="localModel.status" :include-all="false"/></label>
           <label class="customer-dialog__full"><span>备注</span><textarea v-model="localModel.remark" maxlength="500"
                                                                           placeholder="请输入备注" rows="3"/></label>
         </div>

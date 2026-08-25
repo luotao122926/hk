@@ -3,9 +3,11 @@ import {computed, onMounted, shallowRef, toRef, watch} from 'vue'
 import {type FavoritePage, type FavoritePageContext, type PermissionResource, type UserProfile, useTenantContext} from '@hk/core'
 import PlatformSidebar from './PlatformSidebar.vue'
 import PlatformPageContextMenu from './PlatformPageContextMenu.vue'
+import PlatformPageContent from './PlatformPageContent.vue'
 import PlatformTenantSelect from './PlatformTenantSelect.vue'
 import {usePlatformNavigation} from '../composables/usePlatformNavigation'
 import {usePlatformFavorites} from '../composables/usePlatformFavorites'
+import {hasPlatformPageComponent} from '../platformPageMapping'
 
 const SIDEBAR_COLLAPSED_KEY = 'hk-platform-sidebar-collapsed'
 const props = defineProps<{
@@ -24,6 +26,9 @@ const contextMenu = shallowRef({open: false, x: 0, y: 0, systemId: '', menuId: '
 const pageTitle = computed(() => navigation.selectedItem.value?.page.name
     || navigation.selectedSystem.value?.name
     || '业务工作台')
+const hasMappedPage = computed(() => Boolean(
+    navigation.selectedItem.value && hasPlatformPageComponent(navigation.selectedItem.value.page)
+))
 
 function handleTenantChange(tenantId: string | number) {
   if (tenantContext.selectTenant(tenantId)) window.location.reload()
@@ -110,6 +115,10 @@ onMounted(() => {
           <span></span><span></span><span></span>
         </div>
         <p v-else-if="errorMessage" class="platform-state is-error">{{ errorMessage }}</p>
+        <PlatformPageContent
+            v-else-if="navigation.selectedItem.value && hasMappedPage"
+            :page="navigation.selectedItem.value.page"
+        />
         <section v-else-if="navigation.selectedItem.value" class="platform-page">
           <header class="platform-page__header">
             <div>
@@ -119,7 +128,7 @@ onMounted(() => {
             <span>{{ navigation.selectedSystem.value?.name }}</span>
           </header>
           <div class="platform-page__body">
-            <p>暂无页面数据</p>
+            <PlatformPageContent :page="navigation.selectedItem.value.page"/>
           </div>
         </section>
         <p v-else class="platform-state">当前账号没有可访问的业务页面</p>

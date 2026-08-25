@@ -1,6 +1,8 @@
 <script lang="ts" setup>
-import {reactive, watch} from 'vue'
+import {computed, reactive, watch} from 'vue'
 import type {ItemRow, ProductGroupRow} from '@hk/core'
+import SystemSelectField from '../../../system/src/components/SystemSelectField.vue'
+import BasicDataStatusSelect from './BasicDataStatusSelect.vue'
 import ItemBooleanSwitch from './ItemBooleanSwitch.vue'
 
 const props = defineProps<{
@@ -18,6 +20,15 @@ const localModel = reactive<ItemRow>({
   packagingType: '', manufacturingCycle: 0, purchasingCycle: 0, keyMaterial: '0',
   customSpecEnabled: '0', status: '0', remark: ''
 })
+const productGroupSelectOptions = computed(() => props.productGroups.map(productGroup => ({
+  value: productGroup.id || 0,
+  label: `${productGroup.productGroupName}（${productGroup.productGroupCode}）`
+})))
+const materialCategoryOptions = [
+  {value: 'FINISHED', label: '成品'},
+  {value: 'SEMI_FINISHED', label: '半成品'},
+  {value: 'RAW_MATERIAL', label: '原材料'}
+]
 
 watch(
     () => props.modelValue,
@@ -45,7 +56,8 @@ watch(
     {immediate: true, deep: true}
 )
 
-function handleProductGroupChange() {
+function handleProductGroupChange(value?: string | number | Array<string | number> | null) {
+  localModel.productGroupId = value == null || Array.isArray(value) ? undefined : Number(value)
   const productGroup = props.productGroups.find(option => option.id === localModel.productGroupId)
   localModel.productGroupCode = productGroup?.productGroupCode || ''
   localModel.productGroupName = productGroup?.productGroupName || ''
@@ -75,21 +87,14 @@ function handleSubmit() {
                                              placeholder="请输入物料名称"/></label>
           <label>
             <span>产品组</span>
-            <select v-model="localModel.productGroupId" @change="handleProductGroupChange">
-              <option :value="undefined">请选择产品组</option>
-              <option v-for="productGroup in productGroups" :key="productGroup.id" :value="productGroup.id">
-                {{ productGroup.productGroupName }}（{{ productGroup.productGroupCode }}）
-              </option>
-            </select>
+            <SystemSelectField :model-value="localModel.productGroupId" :options="productGroupSelectOptions"
+                               placeholder="请选择产品组" @update:model-value="handleProductGroupChange"/>
           </label>
           <label><span>产品组代码</span><input :value="localModel.productGroupCode" disabled/></label>
           <label>
             <span>物料类别</span>
-            <select v-model="localModel.materialCategory">
-              <option value="FINISHED">成品</option>
-              <option value="SEMI_FINISHED">半成品</option>
-              <option value="RAW_MATERIAL">原材料</option>
-            </select>
+            <SystemSelectField v-model="localModel.materialCategory" :clearable="false"
+                               :options="materialCategoryOptions"/>
           </label>
           <label><span>计量单位</span><input v-model.trim="localModel.unit" maxlength="32"
                                              placeholder="例如：件、千克、米"/></label>
@@ -120,10 +125,7 @@ function handleSubmit() {
           <label><span>自定义规格</span>
             <ItemBooleanSwitch v-model="localModel.customSpecEnabled" disabled-text="未启用" enabled-text="已启用"/>
           </label>
-          <label><span>状态</span><select v-model="localModel.status">
-            <option value="0">启用</option>
-            <option value="1">停用</option>
-          </select></label>
+          <label><span>状态</span><BasicDataStatusSelect v-model="localModel.status" :include-all="false"/></label>
           <label class="material-dialog__full"><span>备注</span><textarea v-model="localModel.remark" maxlength="500"
                                                                           placeholder="请输入备注" rows="3"/></label>
         </div>

@@ -2,13 +2,18 @@
 import {onMounted} from 'vue'
 import {formatDisplayTime, showNotice} from '@hk/core'
 import ProductGroupFormDialog from '../components/ProductGroupFormDialog.vue'
-import ProductGroupPagination from '../components/ProductGroupPagination.vue'
+import BasicDataBooleanSelect from '../components/BasicDataBooleanSelect.vue'
+import BasicDataPagination from '../components/BasicDataPagination.vue'
+import BasicDataStatusSelect from '../components/BasicDataStatusSelect.vue'
+import SystemMoreActions from '../../../system/src/components/SystemMoreActions.vue'
 import {useProductGroups} from '../composables/useProductGroups'
 
 const {
   loading, saving, listError, dialogError, rows, total, query, hasRows, formOpen, formTitle, formModel,
   fetchProductGroups, openCreateForm, openEditForm, submitForm, removeProductGroup, closeForm, resetFilters
 } = useProductGroups()
+
+const props = withDefaults(defineProps<{ embedded?: boolean }>(), {embedded: false})
 
 async function handleSearch() {
   query.pageNum = 1;
@@ -28,8 +33,8 @@ onMounted(fetchProductGroups)
 </script>
 
 <template>
-  <main class="product-group-page">
-    <header class="product-group-page__header">
+  <main :class="{'is-embedded': props.embedded}" class="product-group-page basic-data-page">
+    <header v-if="!props.embedded" class="product-group-page__header">
       <div><span>BASIC DATA</span>
         <h1>产品组管理</h1>
         <p>维护产品组资料与自定义规格策略</p></div>
@@ -38,34 +43,30 @@ onMounted(fetchProductGroups)
       </button>
     </header>
 
-    <section class="product-group-filter-band">
-      <label><span>产品组代码</span><input v-model.trim="query.productGroupCode" placeholder="请输入产品组代码"
+    <section class="product-group-filter-band hk-panel basic-data-toolbar">
+      <label class="basic-data-field"><span>产品组代码</span><input v-model.trim="query.productGroupCode" placeholder="请输入产品组代码"
                                            @keyup.enter="handleSearch"/></label>
-      <label><span>产品组名称</span><input v-model.trim="query.productGroupName" placeholder="请输入产品组名称"
+      <label class="basic-data-field"><span>产品组名称</span><input v-model.trim="query.productGroupName" placeholder="请输入产品组名称"
                                            @keyup.enter="handleSearch"/></label>
-      <label><span>自定义规格</span><select v-model="query.customSpecEnabled">
-        <option value="">全部</option>
-        <option value="1">已启用</option>
-        <option value="0">未启用</option>
-      </select></label>
-      <label><span>状态</span><select v-model="query.status">
-        <option value="">全部</option>
-        <option value="0">启用</option>
-        <option value="1">停用</option>
-      </select></label>
-      <div class="product-group-filter-band__actions">
-        <button class="product-group-command product-group-command--ghost" type="button" @click="handleReset">重置
-        </button>
-        <button :disabled="loading" class="product-group-command product-group-command--primary" type="button"
+      <label class="basic-data-field"><span>自定义规格</span><BasicDataBooleanSelect v-model="query.customSpecEnabled"
+                                                                                     false-label="未启用"
+                                                                                     true-label="已启用"/></label>
+      <label class="basic-data-field"><span>状态</span><BasicDataStatusSelect v-model="query.status"/></label>
+      <div class="product-group-filter-band__actions basic-data-actions">
+        <button :disabled="loading" class="product-group-command product-group-command--primary basic-data-command basic-data-command--primary"
+                data-button-name="查询" type="button"
                 @click="handleSearch">{{ loading ? '查询中...' : '查询' }}
         </button>
+        <button class="product-group-command product-group-command--primary basic-data-command basic-data-command--primary"
+                data-button-name="新增" type="button" @click="openCreateForm">新增</button>
+        <SystemMoreActions><button data-button-name="重置" type="button" @click="handleReset">重置</button></SystemMoreActions>
       </div>
     </section>
 
-    <section class="product-group-results">
+    <section class="product-group-results hk-panel basic-data-results">
       <div class="product-group-results__summary"><strong>{{ total }}</strong><span>条产品组记录</span></div>
       <p v-if="listError" class="product-group-results__error">{{ listError }}</p>
-      <div class="product-group-table-wrap">
+      <div class="product-group-table-wrap basic-data-table-wrap">
         <table v-if="hasRows" class="product-group-table">
           <thead>
           <tr>
@@ -75,7 +76,7 @@ onMounted(fetchProductGroups)
             <th>自定义规格</th>
             <th>状态</th>
             <th>创建时间</th>
-            <th class="product-group-table__operation">操作</th>
+            <th class="product-group-table__operation system-table-operation-column">操作</th>
           </tr>
           </thead>
           <tbody>
@@ -88,8 +89,8 @@ onMounted(fetchProductGroups)
             <td><span :class="row.status === '0' ? 'is-enabled' : 'is-disabled'"
                       class="product-group-status">{{ row.status === '0' ? '启用' : '停用' }}</span></td>
             <td>{{ formatDisplayTime(row.createTime) || '-' }}</td>
-            <td>
-              <div class="product-group-row-actions">
+            <td class="system-table-operation-cell">
+              <div class="product-group-row-actions basic-data-row-actions">
                 <button type="button" @click="openEditForm(row.id || '')">编辑</button>
                 <button class="is-danger" type="button" @click="handleDelete(row.id || 0, row.productGroupName)">删除
                 </button>
@@ -101,8 +102,8 @@ onMounted(fetchProductGroups)
         <div v-else-if="loading" class="product-group-empty">正在加载产品组数据...</div>
         <div v-else class="product-group-empty">暂无产品组数据</div>
       </div>
-      <ProductGroupPagination v-model:page-num="query.pageNum" v-model:page-size="query.pageSize" :total="total"
-                              @change="fetchProductGroups"/>
+      <BasicDataPagination v-model:page-num="query.pageNum" v-model:page-size="query.pageSize" :total="total"
+                           @change="fetchProductGroups"/>
     </section>
 
     <ProductGroupFormDialog :error-message="dialogError" :loading="saving" :model-value="formModel"

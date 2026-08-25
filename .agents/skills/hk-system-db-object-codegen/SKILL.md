@@ -82,6 +82,23 @@ When generating or modifying a DTO that corresponds to a database entity, all of
 
 Read the `DTO` section in `references/system-chain-patterns.md` for the corresponding implementation pattern.
 
+## Module Boundary Rules
+
+- 数据库实体必须创建在拥有该表持久化职责的业务模块中。`hk-system` 表实体放在
+  `hk-system/src/main/java/com/hk/system/domain`；其他业务表实体放在对应业务模块的 `domain` 包。
+  禁止为了复用而把带 `@TableName`、`@TableId` 或其他持久化映射的实体放入 `hk-api-*`、Feign 或公共模块。
+- Convert 属于业务模块内部的模型适配层，必须与实体、Service 和 Mapper 放在同一个业务模块。禁止在
+  `hk-api-*` 或 Feign 契约模块中定义、生成或扫描 MapStruct Convert。
+- `hk-api-*` 只承载远程调用契约需要的 Feign 接口、DTO、VO 和必要的独立响应模型。远程接口的对象入参使用
+  DTO，对象返回值使用 VO；布尔值、数值、字符串和集合等基础契约可直接返回。Feign 接口内部不得执行
+  Entity、DTO、VO 转换。
+- DTO 和 VO 不得引用或嵌套数据库实体。嵌套对象必须使用对应 DTO、VO 或专用契约模型，避免通过字段类型将
+  持久化模型重新泄漏到 API 模块。
+- 生成、迁移或审查代码时，检索 API 模块中的实体和 Convert。已被业务持久化代码使用的实体迁移到对应业务
+  模块；完全无调用且不属于远程契约的 Entity、DTO、VO 或 Convert 直接删除，不得保留空壳类型。
+- 公共模块不得为了使用某个业务实体而反向依赖业务模块。缓存、日志等公共能力应使用泛型、DTO 或自身定义的
+  中立模型，由业务模块在边界处完成适配。
+
 ## Guardrails
 
 - Preserve existing package conventions: `com.hk.system.domain`, `controller`, `service`, `service.impl`, `mapper`.
@@ -128,6 +145,10 @@ Read the `DTO` section in `references/system-chain-patterns.md` for the correspo
 - 列表查询返回字段不得因查询改造而减少。使用 XML 时必须保留完整 `resultMap` 和基础查询列，覆盖实体数据库字段及接口依赖的关联字段；使用 MyBatis-Plus 时不得以只查询部分列的 `select(...)` 替代原有完整对象返回，除非接口契约明确要求投影 VO。
 - 修改实体、DTO、数据库字段或列表接口时，必须同步检查对应 XML/Wrapper 的查询条件和返回字段，禁止出现“字段已支持提交但列表查询不生效”或“改造后返回字段缺失”。
 - Do not introduce DTO/VO/Convert dependencies unless the surrounding object family already uses them or the user explicitly requests them.
+- Confirm every database entity and Convert is located in its owning business module, and confirm no `hk-api-*` module
+  contains persistence entities or Convert definitions.
+- Confirm Feign object parameters use DTOs, object responses use VOs or dedicated response models, and nested DTO/VO
+  fields do not expose database entities.
 - Do not silently use MySQL-specific SQL when the user requested cross-database compatibility; otherwise match the current `hk-system` mapper style.
 - Before finishing a generated page, confirm the migration contains explicit `sys_page`, `sys_btn`, and `sys_column`
   SQL. If a menu was introduced, also confirm `sys_menu` and `sys_system_menu` SQL are present.

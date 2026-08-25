@@ -2,13 +2,17 @@
 import {onMounted} from 'vue'
 import {formatDisplayTime, showNotice} from '@hk/core'
 import ToolFormDialog from '../components/ToolFormDialog.vue'
-import ToolPagination from '../components/ToolPagination.vue'
+import BasicDataPagination from '../components/BasicDataPagination.vue'
+import BasicDataStatusSelect from '../components/BasicDataStatusSelect.vue'
+import SystemMoreActions from '../../../system/src/components/SystemMoreActions.vue'
 import {useTools} from '../composables/useTools'
 
 const {
   loading, saving, listError, dialogError, rows, total, query, hasRows, formOpen, formTitle, formModel,
   fetchTools, openCreateForm, openEditForm, submitForm, removeTool, closeForm, resetFilters
 } = useTools()
+
+const props = withDefaults(defineProps<{ embedded?: boolean }>(), {embedded: false})
 
 async function handleSearch() {
   query.pageNum = 1
@@ -28,36 +32,35 @@ onMounted(fetchTools)
 </script>
 
 <template>
-  <main class="tool-page">
-    <header class="tool-page__header">
+  <main :class="{'is-embedded': props.embedded}" class="tool-page basic-data-page">
+    <header v-if="!props.embedded" class="tool-page__header">
       <div><span>BASIC DATA</span>
         <h1>工具管理</h1>
         <p>维护工具代码、名称及到货时间</p></div>
       <button class="tool-command tool-command--primary" type="button" @click="openCreateForm">新增工具</button>
     </header>
 
-    <section class="tool-filter-band">
-      <label><span>工具代码</span><input v-model.trim="query.toolCode" placeholder="请输入工具代码"
+    <section class="tool-filter-band hk-panel basic-data-toolbar">
+      <label class="basic-data-field"><span>工具代码</span><input v-model.trim="query.toolCode" placeholder="请输入工具代码"
                                          @keyup.enter="handleSearch"/></label>
-      <label><span>工具名称</span><input v-model.trim="query.toolName" placeholder="请输入工具名称"
+      <label class="basic-data-field"><span>工具名称</span><input v-model.trim="query.toolName" placeholder="请输入工具名称"
                                          @keyup.enter="handleSearch"/></label>
-      <label><span>状态</span><select v-model="query.status">
-        <option value="">全部</option>
-        <option value="0">启用</option>
-        <option value="1">停用</option>
-      </select></label>
-      <div class="tool-filter-band__actions">
-        <button class="tool-command tool-command--ghost" type="button" @click="handleReset">重置</button>
-        <button :disabled="loading" class="tool-command tool-command--primary" type="button" @click="handleSearch">
+      <label class="basic-data-field"><span>状态</span><BasicDataStatusSelect v-model="query.status"/></label>
+      <div class="tool-filter-band__actions basic-data-actions">
+        <button :disabled="loading" class="tool-command tool-command--primary basic-data-command basic-data-command--primary"
+                data-button-name="查询" type="button" @click="handleSearch">
           {{ loading ? '查询中...' : '查询' }}
         </button>
+        <button class="tool-command tool-command--primary basic-data-command basic-data-command--primary"
+                data-button-name="新增" type="button" @click="openCreateForm">新增</button>
+        <SystemMoreActions><button data-button-name="重置" type="button" @click="handleReset">重置</button></SystemMoreActions>
       </div>
     </section>
 
-    <section class="tool-results">
+    <section class="tool-results hk-panel basic-data-results">
       <div class="tool-results__summary"><strong>{{ total }}</strong><span>条工具记录</span></div>
       <p v-if="listError" class="tool-results__error">{{ listError }}</p>
-      <div class="tool-table-wrap">
+      <div class="tool-table-wrap basic-data-table-wrap">
         <table v-if="hasRows" class="tool-table">
           <thead>
           <tr>
@@ -67,7 +70,7 @@ onMounted(fetchTools)
             <th>到货时间</th>
             <th>状态</th>
             <th>创建时间</th>
-            <th class="tool-table__operation">操作</th>
+            <th class="tool-table__operation system-table-operation-column">操作</th>
           </tr>
           </thead>
           <tbody>
@@ -79,8 +82,8 @@ onMounted(fetchTools)
             <td><span :class="row.status === '0' ? 'is-enabled' : 'is-disabled'"
                       class="tool-status">{{ row.status === '0' ? '启用' : '停用' }}</span></td>
             <td>{{ formatDisplayTime(row.createTime) || '-' }}</td>
-            <td>
-              <div class="tool-row-actions">
+            <td class="system-table-operation-cell">
+              <div class="tool-row-actions basic-data-row-actions">
                 <button type="button" @click="openEditForm(row.id || '')">编辑</button>
                 <button class="is-danger" type="button" @click="handleDelete(row.id || 0, row.toolName)">删除</button>
               </div>
@@ -91,8 +94,8 @@ onMounted(fetchTools)
         <div v-else-if="loading" class="tool-empty">正在加载工具数据...</div>
         <div v-else class="tool-empty">暂无工具数据</div>
       </div>
-      <ToolPagination v-model:page-num="query.pageNum" v-model:page-size="query.pageSize" :total="total"
-                      @change="fetchTools"/>
+      <BasicDataPagination v-model:page-num="query.pageNum" v-model:page-size="query.pageSize" :total="total"
+                           @change="fetchTools"/>
     </section>
 
     <ToolFormDialog :error-message="dialogError" :loading="saving" :model-value="formModel"

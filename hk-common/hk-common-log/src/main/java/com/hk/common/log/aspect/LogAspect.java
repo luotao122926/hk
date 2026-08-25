@@ -11,7 +11,7 @@ import com.hk.common.log.enums.BusinessStatus;
 import com.hk.common.log.filter.PropertyPreExcludeFilter;
 import com.hk.common.log.service.AsyncLogService;
 import com.hk.common.security.utils.SecurityUtils;
-import com.hk.system.api.domain.OperLog;
+import com.hk.system.api.domain.dto.OperLogDTO;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -36,6 +36,7 @@ import java.util.Map;
  * 操作日志记录处理
  *
  * @author hk
+ * @date 2026-08-25 16:10:00
  */
 @Aspect
 @Component
@@ -92,8 +93,8 @@ public class LogAspect {
     protected void handleLog(final JoinPoint joinPoint, Log controllerLog, final Exception e, Object jsonResult) {
         try {
             // *========数据库日志=========*//
-            OperLog operLog = new OperLog();
-            operLog.setStatus(BusinessStatus.SUCCESS.ordinal());
+            OperLogDTO operLog = new OperLogDTO();
+            operLog.setStatus(String.valueOf(BusinessStatus.SUCCESS.ordinal()));
             // 请求的地址
             String ip = IpUtils.getIpAddr();
             operLog.setOperIp(ip);
@@ -104,7 +105,7 @@ public class LogAspect {
             }
 
             if (e != null) {
-                operLog.setStatus(BusinessStatus.FAIL.ordinal());
+                operLog.setStatus(String.valueOf(BusinessStatus.FAIL.ordinal()));
                 operLog.setErrorMsg(StringUtils.substring(Convert.toStr(e.getMessage(), ExceptionUtil.getExceptionMessage(e)), 0, 2000));
             }
             // 设置方法名称
@@ -131,11 +132,13 @@ public class LogAspect {
     /**
      * 获取注解中对方法的描述信息 用于 Controller 层注解
      *
-     * @param log     日志
-     * @param operLog 操作日志
+     * @param joinPoint 方法切点
+     * @param log 日志注解
+     * @param operLog 操作日志数据传输对象
+     * @param jsonResult 接口响应结果
      * @throws Exception 异常
      */
-    public void getControllerMethodDescription(JoinPoint joinPoint, Log log, OperLog operLog, Object jsonResult) throws Exception {
+    public void getControllerMethodDescription(JoinPoint joinPoint, Log log, OperLogDTO operLog, Object jsonResult) throws Exception {
         // 设置 action 动作
         operLog.setBusinessType(log.businessType().ordinal());
         // 设置标题
@@ -156,10 +159,12 @@ public class LogAspect {
     /**
      * 获取请求的参数，放到 log 中
      *
-     * @param operLog 操作日志
+     * @param joinPoint 方法切点
+     * @param operLog 操作日志数据传输对象
+     * @param excludeParamNames 排除的参数名称
      * @throws Exception 异常
      */
-    private void setRequestValue(JoinPoint joinPoint, OperLog operLog, String[] excludeParamNames) throws Exception {
+    private void setRequestValue(JoinPoint joinPoint, OperLogDTO operLog, String[] excludeParamNames) throws Exception {
         String requestMethod = operLog.getRequestMethod();
         Map<?, ?> paramsMap = ServletUtils.getParamMap(ServletUtils.getRequest());
         if (StringUtils.isEmpty(paramsMap) && StringUtils.equalsAny(requestMethod, HttpMethod.PUT.name(), HttpMethod.POST.name(), HttpMethod.DELETE.name())) {

@@ -5,7 +5,6 @@ import com.hk.common.core.constant.CacheConstants;
 import com.hk.common.core.utils.SpringUtils;
 import com.hk.common.core.utils.StringUtils;
 import com.hk.common.redis.service.RedisService;
-import com.hk.system.api.domain.DictData;
 
 import java.util.Collection;
 import java.util.List;
@@ -21,8 +20,9 @@ public class DictUtils {
      *
      * @param key       参数键
      * @param dictDatas 字典数据列表
+     * @param <T> 字典数据类型
      */
-    public static void setDictCache(String key, List<DictData> dictDatas) {
+    public static <T> void setDictCache(String key, List<T> dictDatas) {
         SpringUtils.getBean(RedisService.class).setCacheObject(getCacheKey(key), dictDatas);
     }
 
@@ -30,12 +30,14 @@ public class DictUtils {
      * 获取字典缓存
      *
      * @param key 参数键
+     * @param elementType 字典数据类型
+     * @param <T> 字典数据类型
      * @return dictDatas 字典数据列表
      */
-    public static List<DictData> getDictCache(String key) {
+    public static <T> List<T> getDictCache(String key, Class<T> elementType) {
         JSONArray arrayCache = SpringUtils.getBean(RedisService.class).getCacheObject(getCacheKey(key));
         if (StringUtils.isNotNull(arrayCache)) {
-            return arrayCache.toList(DictData.class);
+            return arrayCache.toList(elementType);
         }
         return null;
     }

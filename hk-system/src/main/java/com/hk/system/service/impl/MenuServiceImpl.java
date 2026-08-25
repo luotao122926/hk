@@ -7,7 +7,7 @@ import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.text.Convert;
 import com.hk.common.core.utils.StringUtils;
 import com.hk.common.security.utils.SecurityUtils;
-import com.hk.system.api.domain.Role;
+import com.hk.system.domain.Role;
 import com.hk.system.convert.MenuConvert;
 import com.hk.system.domain.Menu;
 import com.hk.system.domain.MenuPage;

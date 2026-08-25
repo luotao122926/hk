@@ -1,7 +1,7 @@
 package com.hk.system.mapper;
 
 import com.hk.common.core.mybatis.mapper.BatchMapper;
-import com.hk.system.api.domain.DictData;
+import com.hk.system.domain.DictData;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.List;

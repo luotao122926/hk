@@ -8,6 +8,10 @@
     --hk-radius-xl: 28px;
     --hk-radius-lg: 20px;
     --hk-radius-md: 14px;
+    --system-control-height: 34px;
+    --system-control-radius: 10px;
+    --system-control-font-size: 13px;
+    --system-control-padding-inline: 12px;
 }
 
 * {

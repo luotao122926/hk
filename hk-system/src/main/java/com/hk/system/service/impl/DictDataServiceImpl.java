@@ -2,7 +2,7 @@ package com.hk.system.service.impl;
 
 import com.hk.common.core.mybatis.service.BatchServiceImpl;
 import com.hk.common.security.utils.DictUtils;
-import com.hk.system.api.domain.DictData;
+import com.hk.system.domain.DictData;
 import com.hk.system.mapper.DictDataMapper;
 import com.hk.system.service.IDictDataService;
 import jakarta.annotation.Resource;

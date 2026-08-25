@@ -1,6 +1,8 @@
 <script lang="ts" setup>
 import {reactive, watch} from 'vue'
 import type {EquipmentRow} from '@hk/core'
+import SystemDatePicker from '../../../system/src/components/SystemDatePicker.vue'
+import BasicDataStatusSelect from './BasicDataStatusSelect.vue'
 
 const props = defineProps<{
   open: boolean
@@ -54,11 +56,8 @@ function handleSubmit() {
                                              placeholder="请输入设备代码"/></label>
           <label><span>设备名称</span><input v-model.trim="localModel.equipmentName" maxlength="100"
                                              placeholder="请输入设备名称"/></label>
-          <label><span>到货时间</span><input v-model="localModel.arrivalTime" type="datetime-local"/></label>
-          <label><span>状态</span><select v-model="localModel.status">
-            <option value="0">启用</option>
-            <option value="1">停用</option>
-          </select></label>
+          <label><span>到货时间</span><SystemDatePicker v-model="localModel.arrivalTime" type="datetime-local"/></label>
+          <label><span>状态</span><BasicDataStatusSelect v-model="localModel.status" :include-all="false"/></label>
           <label class="equipment-dialog__full"><span>备注</span><textarea v-model="localModel.remark" maxlength="500"
                                                                            placeholder="请输入备注" rows="3"/></label>
         </div>

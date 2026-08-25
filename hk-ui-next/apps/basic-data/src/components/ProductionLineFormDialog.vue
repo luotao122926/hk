@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import {reactive, watch} from 'vue'
 import type {ProductionLineRow} from '@hk/core'
+import BasicDataStatusSelect from './BasicDataStatusSelect.vue'
 
 const props = defineProps<{
   open: boolean
@@ -53,10 +54,7 @@ function handleSubmit() {
                                            type="number"/></label>
           <label><span>组织名称</span><input v-model.trim="localModel.orgName" maxlength="100"
                                              placeholder="请输入组织名称"/></label>
-          <label><span>状态</span><select v-model="localModel.status">
-            <option value="0">启用</option>
-            <option value="1">停用</option>
-          </select></label>
+          <label><span>状态</span><BasicDataStatusSelect v-model="localModel.status" :include-all="false"/></label>
           <label class="item-dialog__full"><span>备注</span><textarea v-model="localModel.remark" maxlength="500"
                                                                       placeholder="请输入备注" rows="3"/></label>
         </div>

@@ -3,7 +3,7 @@
         PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hk.system.mapper.SystemMapper">
-    <resultMap type="com.hk.system.api.domain.System" id="SysSystemResult">
+    <resultMap type="com.hk.system.domain.System" id="SysSystemResult">
         <id property="systemId" column="system_id"/>
         <result property="systemCode" column="system_code"/>
         <result property="systemName" column="system_name"/>
@@ -100,7 +100,7 @@
         end
     </sql>
 
-    <select id="selectSystemList" parameterType="com.hk.system.api.domain.System" resultMap="SysSystemResult">
+    <select id="selectSystemList" parameterType="com.hk.system.domain.System" resultMap="SysSystemResult">
         <include refid="selectSystemVo"/>
         where 1 = 1
         <if test="systemId != null and systemId != 0">

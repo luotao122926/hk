@@ -1,0 +1,267 @@
+.basic-data-page {
+    width: 100%;
+    min-width: 0;
+    min-height: 100vh;
+    padding: 24px 30px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    container-type: inline-size;
+    background: #f1f5f9;
+    color: #0f172a;
+}
+
+.basic-data-page.is-embedded {
+    height: 100%;
+    min-height: 100%;
+    padding: 0;
+    overflow: hidden;
+    background: transparent;
+}
+
+.basic-data-page > header > button {
+    display: none !important;
+}
+
+.basic-data-toolbar,
+.basic-data-results {
+    width: 100%;
+    min-width: 0;
+    margin: 0 !important;
+    border: 1px solid #dbe4ee !important;
+    border-radius: 16px !important;
+    background: #fff !important;
+}
+
+.basic-data-toolbar {
+    flex: 0 0 auto;
+    display: grid !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    align-items: end !important;
+    gap: 12px !important;
+    padding: 18px !important;
+}
+
+.basic-data-field {
+    min-width: 0;
+    display: grid !important;
+    gap: 6px !important;
+    color: #475569;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.basic-data-field input {
+    width: 100% !important;
+    min-width: 0;
+    height: 42px !important;
+    padding: 0 13px !important;
+    border: 1.5px solid #c9dbe9 !important;
+    border-radius: 10px !important;
+    background: #fbfdff !important;
+    color: #16324a !important;
+    font-family: inherit;
+    font-size: 14px !important;
+    font-weight: 600;
+    outline: none;
+}
+
+.basic-data-field input::placeholder {
+    color: #9db3c3;
+    font-weight: 500;
+}
+
+.basic-data-field input:focus {
+    border-color: #0099cc !important;
+    box-shadow: 0 0 0 3px rgba(0, 153, 204, .11) !important;
+}
+
+.basic-data-actions {
+    grid-column: -2 / -1;
+    min-width: 0;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-end;
+    gap: 8px !important;
+    flex-wrap: wrap;
+}
+
+.basic-data-command {
+    width: auto !important;
+    min-width: max-content;
+    height: 34px !important;
+    min-height: 34px !important;
+    padding: 0 12px !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 10px !important;
+    font-family: inherit;
+    font-size: 13px !important;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.basic-data-command--primary {
+    border-color: #0284c7 !important;
+    background: #0284c7 !important;
+    color: #fff !important;
+}
+
+.basic-data-command--primary:hover:not(:disabled) {
+    border-color: #0ba8dd !important;
+    background: #0ba8dd !important;
+}
+
+.basic-data-results {
+    flex: 1 1 0 !important;
+    min-height: 0 !important;
+    padding: 18px !important;
+    display: flex !important;
+    flex-direction: column;
+    overflow: hidden !important;
+}
+
+.basic-data-table-wrap {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    overflow: auto !important;
+}
+
+.basic-data-page table {
+    width: 100%;
+    min-width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+
+.basic-data-page table th,
+.basic-data-page table td {
+    padding: 13px 12px;
+    border-bottom: 1px solid #e2e8f0;
+    color: #0f172a;
+    font-size: 13px;
+    font-weight: 400;
+    overflow-wrap: anywhere;
+    text-align: left;
+    vertical-align: middle;
+}
+
+.basic-data-page table th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: #f8fafc;
+    color: #475569;
+    font-weight: 700;
+}
+
+.basic-data-page table th.system-table-operation-column,
+.basic-data-page table td.system-table-operation-cell {
+    position: sticky;
+    right: 0;
+    z-index: 5;
+    background: #fff;
+    border-left: 1px solid rgba(148, 163, 184, .18);
+    box-shadow: -8px 0 12px -12px rgba(15, 23, 42, .5);
+    white-space: nowrap;
+}
+
+.basic-data-page table th.system-table-operation-column {
+    z-index: 12;
+    background: #f8fafc;
+}
+
+.basic-data-row-actions {
+    display: flex !important;
+    align-items: center;
+    gap: 8px !important;
+    flex-wrap: nowrap !important;
+    white-space: nowrap;
+}
+
+.basic-data-row-actions button {
+    border: 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
+    color: #0369a1 !important;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.basic-data-row-actions button.is-danger {
+    color: #dc2626 !important;
+}
+
+@container (max-width: 1100px) {
+    .basic-data-toolbar {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@container (max-width: 720px) {
+    .basic-data-page {
+        padding: 18px 12px;
+    }
+
+    .basic-data-page.is-embedded {
+        padding: 0;
+    }
+
+    .basic-data-toolbar {
+        grid-template-columns: 1fr;
+    }
+
+    .basic-data-actions {
+        grid-column: 1;
+    }
+}
+
+/* Normalize all existing basic-data dialog shells without duplicating page-local styles. */
+[class$="-dialog-mask"] {
+    padding: 24px !important;
+    background: rgba(23, 46, 66, .34) !important;
+}
+
+[class$="-dialog"] {
+    border: 1px solid #cde3f2 !important;
+    border-radius: 16px !important;
+    background: #fff !important;
+    box-shadow: 0 22px 50px rgba(24, 72, 108, .16) !important;
+}
+
+[class$="-dialog__header"] {
+    border-bottom: 1px solid #dbe7f1 !important;
+    background: linear-gradient(90deg, #f3faff 0%, #fff 55%, #eaf7fc 100%) !important;
+}
+
+[class$="-dialog__header"] h2 {
+    color: #16324a !important;
+    font-size: 22px !important;
+    font-weight: 700 !important;
+}
+
+[class$="-dialog__grid"] input,
+[class$="-dialog__grid"] textarea,
+[class$="-dialog__grid"] select {
+    min-height: 42px !important;
+    border: 1.5px solid #c9dbe9 !important;
+    border-radius: 10px !important;
+    background: #fbfdff !important;
+    color: #16324a !important;
+    font-size: 14px !important;
+    font-weight: 500 !important;
+}
+
+[class$="-dialog__grid"] input:focus,
+[class$="-dialog__grid"] textarea:focus,
+[class$="-dialog__grid"] select:focus {
+    border-color: #0099cc !important;
+    box-shadow: 0 0 0 3px rgba(0, 153, 204, .11) !important;
+}
+
+[class$="-dialog__footer"] button {
+    min-height: 40px !important;
+    border-radius: 10px !important;
+    font-size: 14px !important;
+    font-weight: 600 !important;
+}

@@ -1,7 +1,7 @@
 package com.hk.system.mapper;
 
 import com.hk.common.core.mybatis.mapper.BatchMapper;
-import com.hk.system.api.domain.DictType;
+import com.hk.system.domain.DictType;
 
 import java.util.List;
 

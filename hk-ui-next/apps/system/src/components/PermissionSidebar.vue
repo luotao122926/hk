@@ -1,7 +1,8 @@
 <script lang="ts" setup>
 import {computed, nextTick, onBeforeUnmount, onMounted, reactive, shallowRef} from 'vue'
 import {RouterLink, useRouter} from 'vue-router'
-import type {FavoritePage, PermissionMenu, PermissionPage} from '@hk/core'
+import type {FavoritePage} from '@hk/core'
+import {usePermissionSidebarTree} from '@hk/ui'
 import SystemIcon from './SystemIcon.vue'
 import {permissionPageLocation, usePermissionNavigation} from '../composables/usePermissionNavigation'
 import SystemFavoritePages from './SystemFavoritePages.vue'
@@ -14,98 +15,17 @@ const {menus, selectedSystem, isActive, load} = usePermissionNavigation()
 const router = useRouter()
 const collapsed = defineModel<boolean>('collapsed', {default: false})
 const {favorites, loading: favoritesLoading, loadFavorites, findFavorite, addFavorite, removeFavorite, mutatingKey} = useSystemFavorites()
-const collapsedMenus = reactive<Record<string, boolean>>({})
-const collapsedPages = reactive<Record<string, boolean>>({})
+const {
+  visibleMenus,
+  isMenuCollapsed,
+  toggleMenu,
+  isPageCollapsed,
+  togglePage,
+  expandSearchItem
+} = usePermissionSidebarTree({menus, collapsed})
 const contextMenu = reactive({open: false, x: 0, y: 0, systemId: '', menuId: '', pageId: ''})
 const locatedPageId = shallowRef('')
 let locateTimer: number | null = null
-
-interface SidebarPage {
-  page: PermissionPage
-  depth: number
-  hasChildren: boolean
-  ancestorIds: string[]
-}
-
-interface SidebarMenu {
-  menu: PermissionMenu
-  depth: number
-  pages: SidebarPage[]
-}
-
-function orderPages(pages: PermissionPage[]) {
-  const flattenPages = (items: PermissionPage[]): PermissionPage[] =>
-      items.flatMap(page => [page, ...flattenPages(page.children || [])])
-  pages = flattenPages(pages)
-  const pageIds = new Set(pages.map(page => String(page.pageId)))
-  const children = new Map<string, PermissionPage[]>()
-  const roots: PermissionPage[] = []
-
-  pages.forEach((page) => {
-    const parentId = String(page.parentId || '0')
-    if (parentId === '0' || !pageIds.has(parentId)) {
-      roots.push(page)
-      return
-    }
-    const siblings = children.get(parentId) || []
-    siblings.push(page)
-    children.set(parentId, siblings)
-  })
-
-  const result: SidebarPage[] = []
-  const visited = new Set<string>()
-  const append = (page: PermissionPage, depth: number, ancestorIds: string[]) => {
-    const pageId = String(page.pageId)
-    if (visited.has(pageId)) return
-    visited.add(pageId)
-    const pageChildren = children.get(pageId) || []
-    result.push({page, depth, hasChildren: pageChildren.length > 0, ancestorIds})
-    pageChildren.forEach(child => append(child, depth + 1, [...ancestorIds, pageId]))
-  }
-
-  roots.forEach(page => append(page, 0, []))
-  pages.forEach(page => append(page, 0, []))
-  return result
-}
-
-function flattenMenus(items: PermissionMenu[], depth = 0): Array<{menu: PermissionMenu, depth: number}> {
-  return items.flatMap(menu => [
-    {menu, depth},
-    ...flattenMenus(menu.children || [], depth + 1)
-  ])
-}
-
-const visibleMenus = computed<SidebarMenu[]>(() => flattenMenus(menus.value || []).map(({menu, depth}) => ({
-  menu,
-  depth,
-  pages: orderPages(menu.pages || []).filter(item =>
-      item.ancestorIds.every(ancestorId => !collapsedPages[ancestorId])
-  )
-})))
-
-function menuKey(menu: PermissionMenu) {
-  return String(menu.menuId)
-}
-
-function isMenuCollapsed(menu: PermissionMenu) {
-  return Boolean(collapsedMenus[menuKey(menu)])
-}
-
-function toggleMenu(menu: PermissionMenu) {
-  collapsedMenus[menuKey(menu)] = !isMenuCollapsed(menu)
-}
-
-function pageKey(page: PermissionPage) {
-  return String(page.pageId)
-}
-
-function isPageCollapsed(page: PermissionPage) {
-  return Boolean(collapsedPages[pageKey(page)])
-}
-
-function togglePage(page: PermissionPage) {
-  collapsedPages[pageKey(page)] = !isPageCollapsed(page)
-}
 
 function pageContext(systemId: string | number, menuId: string | number, pageId: string | number) {
   return {systemId, menuId, pageId}
@@ -154,10 +74,7 @@ function handleFavoriteContextMenu(event: MouseEvent, favorite: FavoritePage) {
 }
 
 async function selectSearchResult(item: SystemPageSearchItem) {
-  collapsedMenus[String(item.menu.menuId)] = false
-  item.ancestorIds.forEach((pageId) => {
-    collapsedPages[pageId] = false
-  })
+  expandSearchItem(item)
   locatedPageId.value = String(item.page.pageId)
   await router.push(permissionPageLocation(item))
   await nextTick()
@@ -235,7 +152,7 @@ onBeforeUnmount(() => {
         </button>
 
         <Transition name="permission-submenu">
-          <div v-show="!isMenuCollapsed(entry.menu)" class="permission-menu__pages">
+          <div v-show="!collapsed && !isMenuCollapsed(entry.menu)" class="permission-menu__pages">
             <div
                 v-for="item in entry.pages"
                 :key="item.page.pageId"

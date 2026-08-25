@@ -15,7 +15,7 @@ import com.hk.message.core.gateway.MessagePublisher;
 import com.hk.message.core.model.MessageCommand;
 import com.hk.message.core.model.MessageTarget;
 import com.hk.system.api.RemoteMessageService;
-import com.hk.system.api.domain.MessageOutboxDTO;
+import com.hk.system.api.domain.dto.MessageOutboxDTO;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 

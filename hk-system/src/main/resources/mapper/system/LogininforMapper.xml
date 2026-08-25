@@ -3,7 +3,7 @@
         PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hk.system.mapper.LogininforMapper">
-    <resultMap type="com.hk.system.api.domain.Logininfor" id="SysLogininforResult">
+    <resultMap type="com.hk.system.domain.Logininfor" id="SysLogininforResult">
         <id property="infoId" column="info_id"/>
         <result property="userName" column="user_name"/>
         <result property="status" column="status"/>
@@ -12,7 +12,7 @@
         <result property="accessTime" column="access_time"/>
     </resultMap>
 
-    <select id="selectLogininforList" parameterType="com.hk.system.api.domain.Logininfor"
+    <select id="selectLogininforList" parameterType="com.hk.system.domain.Logininfor"
             resultMap="SysLogininforResult">
         select info_id, user_name, ipaddr, status, msg, access_time from sys_logininfor
         <where>
