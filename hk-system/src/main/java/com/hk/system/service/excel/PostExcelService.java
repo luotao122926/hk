@@ -26,6 +26,16 @@ public class PostExcelService extends AbstractExcelService<Post, IPostService> {
         return "post";
     }
 
+    /**
+     * 获取岗位数据工作表名称。
+     *
+     * @return 岗位数据工作表名称
+     */
+    @Override
+    public String getSheetName() {
+        return "岗位数据";
+    }
+
     public Class<Post> getEntityClass() {
         return Post.class;
     }

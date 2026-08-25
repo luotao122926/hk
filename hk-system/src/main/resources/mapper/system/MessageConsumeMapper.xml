@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hk.system.mapper.MessageConsumeMapper">
+    <resultMap id="MessageConsumeResult" type="com.hk.system.domain.MessageConsume"><id property="consumeId" column="consume_id"/></resultMap>
+    <sql id="baseColumns">consume_id, message_id, consumer_code, status, error_message, create_by, create_time, update_by, update_time, remark</sql>
+    <sql id="batchInsertColumns">message_id, consumer_code, status, error_message, create_by, create_time, update_by, update_time, remark</sql>
+    <sql id="batchInsertValues">#{item.messageId}, #{item.consumerCode}, #{item.status}, #{item.errorMessage}, #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime}, #{item.remark}</sql>
+    <sql id="batchUpdateSet">status = case consume_id <foreach collection="list" item="item"><if test="item.status != null">when #{item.consumeId} then #{item.status}</if></foreach> else status end, error_message = case consume_id <foreach collection="list" item="item"><if test="item.errorMessage != null">when #{item.consumeId} then #{item.errorMessage}</if></foreach> else error_message end, update_by = case consume_id <foreach collection="list" item="item"><if test="item.updateBy != null">when #{item.consumeId} then #{item.updateBy}</if></foreach> else update_by end, update_time = case consume_id <foreach collection="list" item="item"><if test="item.updateTime != null">when #{item.consumeId} then #{item.updateTime}</if></foreach> else update_time end, remark = case consume_id <foreach collection="list" item="item"><if test="item.remark != null">when #{item.consumeId} then #{item.remark}</if></foreach> else remark end</sql>
+    <insert id="executeBatchInsert" parameterType="java.util.List" useGeneratedKeys="true" keyProperty="consumeId">insert into sys_message_consume (<include refid="batchInsertColumns"/>) values <foreach collection="list" item="item" separator=",">(<include refid="batchInsertValues"/>)</foreach></insert>
+    <update id="executeBatchUpdate" parameterType="java.util.List">update sys_message_consume set <include refid="batchUpdateSet"/> where consume_id in <foreach collection="list" item="item" open="(" separator="," close=")">#{item.consumeId}</foreach></update>
+</mapper>

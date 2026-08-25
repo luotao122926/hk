@@ -39,6 +39,16 @@ public class NoticeExcelService extends AbstractExcelService<Notice, INoticeServ
     }
 
     /**
+     * 获取通知公告工作表名称。
+     *
+     * @return 通知公告工作表名称
+     */
+    @Override
+    public String getSheetName() {
+        return "通知公告";
+    }
+
+    /**
      * 获取通知公告实体类型。
      *
      * @return 通知公告实体类型

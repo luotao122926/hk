@@ -27,4 +27,10 @@
             (#{item.roleId},#{item.systemId})
         </foreach>
     </insert>
+
+    <sql id="batchInsertColumns">role_id, system_id</sql>
+    <sql id="batchInsertValues">#{item.roleId}, #{item.systemId}</sql>
+    <insert id="executeBatchInsert" parameterType="java.util.List">insert into sys_role_system (<include refid="batchInsertColumns"/>) values <foreach collection="list" item="item" separator=",">(<include refid="batchInsertValues"/>)</foreach></insert>
+    <sql id="batchUpdateSet">role_id = role_id</sql>
+    <update id="executeBatchUpdate" parameterType="java.util.List">update sys_role_system set <include refid="batchUpdateSet"/> where <foreach collection="list" item="item" separator=" or ">(role_id = #{item.roleId} and system_id = #{item.systemId})</foreach></update>
 </mapper>

@@ -80,4 +80,34 @@
                                    'CREATED', 'ASSEMBLING', 'QUEUED', 'RUNNING'
             )
     </update>
+
+    <sql id="batchInsertColumns">execution_id, algorithm_code, business_type, execution_status, progress, worker_id, pid, lease_expire_time, heartbeat_time, start_time, complete_time, timeout_seconds, version, error_message, create_by, create_time, update_by, update_time, remark</sql>
+    <sql id="batchInsertValues">#{item.executionId}, #{item.algorithmCode}, #{item.businessType}, #{item.executionStatus}, #{item.progress}, #{item.workerId}, #{item.pid}, #{item.leaseExpireTime}, #{item.heartbeatTime}, #{item.startTime}, #{item.completeTime}, #{item.timeoutSeconds}, #{item.version}, #{item.errorMessage}, #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime}, #{item.remark}</sql>
+    <sql id="batchUpdateSet">
+        algorithm_code = case execution_id <foreach collection="list" item="item">when #{item.executionId} then #{item.algorithmCode}</foreach> else algorithm_code end,
+        business_type = case execution_id <foreach collection="list" item="item">when #{item.executionId} then #{item.businessType}</foreach> else business_type end,
+        execution_status = case execution_id <foreach collection="list" item="item">when #{item.executionId} then #{item.executionStatus}</foreach> else execution_status end,
+        progress = case execution_id <foreach collection="list" item="item">when #{item.executionId} then #{item.progress}</foreach> else progress end,
+        worker_id = case execution_id <foreach collection="list" item="item">when #{item.executionId} then #{item.workerId}</foreach> else worker_id end,
+        pid = case execution_id <foreach collection="list" item="item">when #{item.executionId} then #{item.pid}</foreach> else pid end,
+        lease_expire_time = case execution_id <foreach collection="list" item="item">when #{item.executionId} then #{item.leaseExpireTime}</foreach> else lease_expire_time end,
+        heartbeat_time = case execution_id <foreach collection="list" item="item">when #{item.executionId} then #{item.heartbeatTime}</foreach> else heartbeat_time end,
+        start_time = case execution_id <foreach collection="list" item="item">when #{item.executionId} then #{item.startTime}</foreach> else start_time end,
+        complete_time = case execution_id <foreach collection="list" item="item">when #{item.executionId} then #{item.completeTime}</foreach> else complete_time end,
+        timeout_seconds = case execution_id <foreach collection="list" item="item">when #{item.executionId} then #{item.timeoutSeconds}</foreach> else timeout_seconds end,
+        version = case execution_id <foreach collection="list" item="item">when #{item.executionId} then #{item.version}</foreach> else version end,
+        error_message = case execution_id <foreach collection="list" item="item">when #{item.executionId} then #{item.errorMessage}</foreach> else error_message end,
+        update_by = case execution_id <foreach collection="list" item="item">when #{item.executionId} then #{item.updateBy}</foreach> else update_by end,
+        update_time = case execution_id <foreach collection="list" item="item">when #{item.executionId} then #{item.updateTime}</foreach> else update_time end,
+        remark = case execution_id <foreach collection="list" item="item">when #{item.executionId} then #{item.remark}</foreach> else remark end
+    </sql>
+
+    <insert id="executeBatchInsert" parameterType="java.util.List">
+        insert into algorithm_execution_log (<include refid="batchInsertColumns"/>) values
+        <foreach collection="list" item="item" separator=",">(<include refid="batchInsertValues"/>)</foreach>
+    </insert>
+    <update id="executeBatchUpdate" parameterType="java.util.List">
+        update algorithm_execution_log set <include refid="batchUpdateSet"/> where execution_id in
+        <foreach collection="list" item="item" open="(" separator="," close=")">#{item.executionId}</foreach>
+    </update>
 </mapper>

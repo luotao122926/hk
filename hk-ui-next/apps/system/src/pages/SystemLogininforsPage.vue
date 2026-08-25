@@ -100,15 +100,6 @@ onMounted(fetchLogininfors)
                 service-name="system"
                 @imported="fetchLogininfors"
             >
-              <button :disabled="cleaning" class="login-btn login-btn--danger" data-button-name="清空日志"
-                      @click="handleClean">
-                {{ cleaning ? '清空中...' : '清空日志' }}
-              </button>
-              <button :disabled="unlocking || selectedUserNames.length !== 1" class="login-btn login-btn--soft"
-                      data-button-name="解锁用户"
-                      @click="handleUnlock">
-                {{ unlocking ? '解锁中...' : '解锁用户' }}
-              </button>
             </SystemExcelActions>
           </template>
         </SystemDynamicQueryBar>

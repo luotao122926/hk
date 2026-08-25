@@ -36,4 +36,7 @@
         insert into sys_role_tenant (<include refid="batchInsertColumns"/>)
         values <include refid="batchInsertValues"/>
     </insert>
+
+    <sql id="batchUpdateSet">role_id = role_id</sql>
+    <update id="executeBatchUpdate" parameterType="java.util.List">update sys_role_tenant set <include refid="batchUpdateSet"/> where <foreach collection="list" item="item" separator=" or ">(role_id = #{item.roleId} and tenant_id = #{item.tenantId})</foreach></update>
 </mapper>

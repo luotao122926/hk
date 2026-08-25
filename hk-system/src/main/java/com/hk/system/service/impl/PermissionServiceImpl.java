@@ -74,14 +74,45 @@ public class PermissionServiceImpl implements IPermissionService {
         Map<String, Set<String>> scopes = new LinkedHashMap<>();
         for (PermissionResource.SystemResource system : resource.getSystems()) {
             for (PermissionResource.MenuResource menu : system.getMenus()) {
-                for (PermissionResource.PageResource page : menu.getPages()) {
-                    String key = system.getSystemId() + ":" + menu.getMenuId() + ":" + page.getPageId();
-                    Set<String> columnCodes = scopes.computeIfAbsent(key, ignored -> new HashSet<>());
-                    page.getColumns().forEach(column -> columnCodes.add(column.getCode()));
-                }
+                collectColumnPermissionScopes(scopes, system.getSystemId(), menu);
             }
         }
         return scopes;
+    }
+
+    /**
+     * 递归收集菜单及其子菜单下的列权限。
+     *
+     * @param scopes 列权限范围
+     * @param systemId 系统标识
+     * @param menu 菜单资源
+     */
+    private void collectColumnPermissionScopes(Map<String, Set<String>> scopes, Long systemId,
+                                               PermissionResource.MenuResource menu) {
+        for (PermissionResource.PageResource page : menu.getPages()) {
+            collectPageColumnPermissionScopes(scopes, systemId, menu.getMenuId(), page);
+        }
+        for (PermissionResource.MenuResource child : menu.getChildren()) {
+            collectColumnPermissionScopes(scopes, systemId, child);
+        }
+    }
+
+    /**
+     * 递归收集页面及其子页面的列权限。
+     *
+     * @param scopes 列权限范围
+     * @param systemId 系统标识
+     * @param menuId 菜单标识
+     * @param page 页面资源
+     */
+    private void collectPageColumnPermissionScopes(Map<String, Set<String>> scopes, Long systemId,
+                                                   Long menuId, PermissionResource.PageResource page) {
+        String key = systemId + ":" + menuId + ":" + page.getPageId();
+        Set<String> columnCodes = scopes.computeIfAbsent(key, ignored -> new HashSet<>());
+        page.getColumns().forEach(column -> columnCodes.add(column.getCode()));
+        for (PermissionResource.PageResource child : page.getChildren()) {
+            collectPageColumnPermissionScopes(scopes, systemId, menuId, child);
+        }
     }
 
     @Override

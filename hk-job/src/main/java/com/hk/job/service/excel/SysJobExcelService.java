@@ -26,6 +26,16 @@ public class SysJobExcelService extends AbstractExcelService<SysJob, ISysJobServ
         return "job";
     }
 
+    /**
+     * 获取定时任务工作表名称。
+     *
+     * @return 定时任务工作表名称
+     */
+    @Override
+    public String getSheetName() {
+        return "定时任务";
+    }
+
     public Class<SysJob> getEntityClass() {
         return SysJob.class;
     }

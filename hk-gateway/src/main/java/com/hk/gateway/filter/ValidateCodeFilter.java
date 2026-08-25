@@ -9,15 +9,8 @@ import com.hk.gateway.service.ValidateCodeService;
 import jakarta.annotation.Resource;
 import org.springframework.cloud.gateway.filter.GatewayFilter;
 import org.springframework.cloud.gateway.filter.factory.AbstractGatewayFilterFactory;
-import org.springframework.core.io.buffer.DataBuffer;
-import org.springframework.core.io.buffer.DataBufferUtils;
-import org.springframework.http.server.reactive.ServerHttpRequest;
 import org.springframework.stereotype.Component;
-import reactor.core.publisher.Flux;
-
-import java.nio.CharBuffer;
-import java.nio.charset.StandardCharsets;
-import java.util.concurrent.atomic.AtomicReference;
+import org.springframework.cloud.gateway.support.ServerWebExchangeUtils;
 
 /**
  * 验证码过滤器
@@ -39,35 +32,29 @@ public class ValidateCodeFilter extends AbstractGatewayFilterFactory<Object> {
     @Override
     public GatewayFilter apply(Object config) {
         return (exchange, chain) -> {
-            ServerHttpRequest request = exchange.getRequest();
+            String requestPath = exchange.getRequest().getURI().getPath();
 
-            // 非登录/注册请求或验证码关闭，不处理
-            if (!StringUtils.equalsAnyIgnoreCase(request.getURI().getPath(), VALIDATE_URL) || !captchaProperties.getEnabled()) {
+            if (!StringUtils.equalsAnyIgnoreCase(requestPath, VALIDATE_URL)
+                    || !Boolean.TRUE.equals(captchaProperties.getEnabled())) {
                 return chain.filter(exchange);
             }
 
+            String requestBody = exchange.getAttribute(ServerWebExchangeUtils.CACHED_REQUEST_BODY_ATTR);
+            if (StringUtils.isEmpty(requestBody)) {
+                return ServletUtils.webFluxResponseWriter(exchange.getResponse(), "验证码请求参数不能为空");
+            }
+
             try {
-                String rspStr = resolveBodyFromRequest(request);
-                JSONObject obj = JSON.parseObject(rspStr);
+                JSONObject obj = JSON.parseObject(requestBody);
+                if (obj == null) {
+                    return ServletUtils.webFluxResponseWriter(exchange.getResponse(), "验证码请求参数不能为空");
+                }
                 validateCodeService.checkCaptcha(obj.getString(CODE), obj.getString(UUID));
             } catch (Exception e) {
                 return ServletUtils.webFluxResponseWriter(exchange.getResponse(), e.getMessage());
             }
             return chain.filter(exchange);
         };
-    }
-
-    @SuppressWarnings("deprecation")
-    private String resolveBodyFromRequest(ServerHttpRequest serverHttpRequest) {
-        // 获取请求体
-        Flux<DataBuffer> body = serverHttpRequest.getBody();
-        AtomicReference<String> bodyRef = new AtomicReference<>();
-        body.subscribe(buffer -> {
-            CharBuffer charBuffer = StandardCharsets.UTF_8.decode(buffer.asByteBuffer());
-            DataBufferUtils.release(buffer);
-            bodyRef.set(charBuffer.toString());
-        });
-        return bodyRef.get();
     }
 }
 

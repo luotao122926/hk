@@ -9,6 +9,7 @@ const PERMISSION_RESOURCE_KEY = 'hk-next-permission-resource'
 const PERMISSION_RESOURCE_OWNER_KEY = 'hk-next-permission-resource-owner'
 const PERMISSION_RESOURCE_EXPIRES_AT_KEY = 'hk-next-permission-resource-expires-at'
 const CURRENT_TENANT_ID_KEY = 'hk-next-current-tenant-id'
+const AUTH_SCOPED_SESSION_KEYS = ['hk-system-history-tabs'] as const
 const COOKIE_MAX_AGE = 60 * 60 * 24 * 7
 const PERMISSION_RESOURCE_CACHE_TTL = 5 * 60 * 1000
 
@@ -226,6 +227,7 @@ export function clearAuthSession() {
     setScreenLocked(false)
     setLockRedirectPath('/workspace')
     sessionStorage.removeItem(PERMISSION_CONTEXT_KEY)
+    AUTH_SCOPED_SESSION_KEYS.forEach((key) => sessionStorage.removeItem(key))
     clearCurrentTenantId()
     clearPermissionResourceSnapshot()
 }

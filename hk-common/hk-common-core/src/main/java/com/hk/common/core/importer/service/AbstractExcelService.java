@@ -50,15 +50,6 @@ public abstract class AbstractExcelService<T, M extends IService<T>> implements 
     public abstract Class<T> getEntityClass();
 
     /**
-     * 获取模板名称
-     *
-     * @return 模板名称
-     */
-    protected String getSheetName() {
-        return getBusinessType();
-    }
-
-    /**
      * 字段合法性校验
      *
      * @param item    导入数据

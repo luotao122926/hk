@@ -26,6 +26,16 @@ public class OperLogExcelService extends AbstractExcelService<OperLog, IOperLogS
         return "operLog";
     }
 
+    /**
+     * 获取操作日志工作表名称。
+     *
+     * @return 操作日志工作表名称
+     */
+    @Override
+    public String getSheetName() {
+        return "操作日志";
+    }
+
     public Class<OperLog> getEntityClass() {
         return OperLog.class;
     }

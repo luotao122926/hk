@@ -45,7 +45,7 @@ public class ValidateCodeServiceImpl implements ValidateCodeService {
     @Override
     public AjaxResult createCaptcha() throws IOException, CaptchaException {
         AjaxResult ajax = AjaxResult.success();
-        boolean captchaEnabled = captchaProperties.getEnabled();
+        boolean captchaEnabled = Boolean.TRUE.equals(captchaProperties.getEnabled());
         ajax.put("captchaEnabled", captchaEnabled);
         if (!captchaEnabled) {
             return ajax;

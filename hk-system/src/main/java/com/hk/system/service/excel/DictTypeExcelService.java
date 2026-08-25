@@ -26,6 +26,16 @@ public class DictTypeExcelService extends AbstractExcelService<DictType, IDictTy
         return "dictType";
     }
 
+    /**
+     * 获取字典类型工作表名称。
+     *
+     * @return 字典类型工作表名称
+     */
+    @Override
+    public String getSheetName() {
+        return "字典类型";
+    }
+
     public Class<DictType> getEntityClass() {
         return DictType.class;
     }

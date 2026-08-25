@@ -135,12 +135,43 @@ public class UserFavoritePageServiceImpl
         }
         for (PermissionResource.SystemResource system : permissionResource.getSystems()) {
             for (PermissionResource.MenuResource menu : system.getMenus()) {
-                for (PermissionResource.PageResource page : menu.getPages()) {
-                    result.add(pageKey(system.getSystemId(), menu.getMenuId(), page.getPageId()));
-                }
+                collectAccessiblePageKeys(result, system.getSystemId(), menu);
             }
         }
         return result;
+    }
+
+    /**
+     * 递归收集菜单及其子菜单下的可访问页面。
+     *
+     * @param result 页面上下文标识集合
+     * @param systemId 系统标识
+     * @param menu 菜单资源
+     */
+    private void collectAccessiblePageKeys(Set<String> result, Long systemId,
+                                           PermissionResource.MenuResource menu) {
+        for (PermissionResource.PageResource page : menu.getPages()) {
+            collectAccessiblePageKeys(result, systemId, menu.getMenuId(), page);
+        }
+        for (PermissionResource.MenuResource child : menu.getChildren()) {
+            collectAccessiblePageKeys(result, systemId, child);
+        }
+    }
+
+    /**
+     * 递归收集页面及其子页面的访问上下文。
+     *
+     * @param result 页面上下文标识集合
+     * @param systemId 系统标识
+     * @param menuId 菜单标识
+     * @param page 页面资源
+     */
+    private void collectAccessiblePageKeys(Set<String> result, Long systemId, Long menuId,
+                                           PermissionResource.PageResource page) {
+        result.add(pageKey(systemId, menuId, page.getPageId()));
+        for (PermissionResource.PageResource child : page.getChildren()) {
+            collectAccessiblePageKeys(result, systemId, menuId, child);
+        }
     }
 
     /**

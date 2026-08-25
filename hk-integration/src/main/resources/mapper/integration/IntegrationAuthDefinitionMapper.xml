@@ -54,4 +54,30 @@
         order by update_time desc, create_time desc
         limit 1
     </select>
+
+    <sql id="batchInsertColumns">id, channel_code, auth_direction, auth_type, token_name, token_value, token_prefix, token_position, app_key, app_secret, token_url, expire_time, enabled</sql>
+    <sql id="batchInsertValues">#{item.id}, #{item.channelCode}, #{item.direction}, #{item.authType}, #{item.tokenName}, #{item.tokenValue}, #{item.tokenPrefix}, #{item.tokenPosition}, #{item.appKey}, #{item.appSecret}, #{item.tokenUrl}, #{item.expireTime}, #{item.enabled}</sql>
+    <sql id="batchUpdateSet">
+        channel_code = case id <foreach collection="list" item="item">when #{item.id} then #{item.channelCode}</foreach> else channel_code end,
+        auth_direction = case id <foreach collection="list" item="item">when #{item.id} then #{item.direction}</foreach> else auth_direction end,
+        auth_type = case id <foreach collection="list" item="item">when #{item.id} then #{item.authType}</foreach> else auth_type end,
+        token_name = case id <foreach collection="list" item="item">when #{item.id} then #{item.tokenName}</foreach> else token_name end,
+        token_value = case id <foreach collection="list" item="item">when #{item.id} then #{item.tokenValue}</foreach> else token_value end,
+        token_prefix = case id <foreach collection="list" item="item">when #{item.id} then #{item.tokenPrefix}</foreach> else token_prefix end,
+        token_position = case id <foreach collection="list" item="item">when #{item.id} then #{item.tokenPosition}</foreach> else token_position end,
+        app_key = case id <foreach collection="list" item="item">when #{item.id} then #{item.appKey}</foreach> else app_key end,
+        app_secret = case id <foreach collection="list" item="item">when #{item.id} then #{item.appSecret}</foreach> else app_secret end,
+        token_url = case id <foreach collection="list" item="item">when #{item.id} then #{item.tokenUrl}</foreach> else token_url end,
+        expire_time = case id <foreach collection="list" item="item">when #{item.id} then #{item.expireTime}</foreach> else expire_time end,
+        enabled = case id <foreach collection="list" item="item">when #{item.id} then #{item.enabled}</foreach> else enabled end
+    </sql>
+
+    <insert id="executeBatchInsert" parameterType="java.util.List">
+        insert into sys_integration_auth (<include refid="batchInsertColumns"/>) values
+        <foreach collection="list" item="item" separator=",">(<include refid="batchInsertValues"/>)</foreach>
+    </insert>
+    <update id="executeBatchUpdate" parameterType="java.util.List">
+        update sys_integration_auth set <include refid="batchUpdateSet"/> where id in
+        <foreach collection="list" item="item" open="(" separator="," close=")">#{item.id}</foreach>
+    </update>
 </mapper>

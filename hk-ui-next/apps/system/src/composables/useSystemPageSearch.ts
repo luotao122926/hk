@@ -10,6 +10,14 @@ export interface SystemPageSearchItem {
     searchText: string
 }
 
+function flattenPages(pages: PermissionPage[]): PermissionPage[] {
+    return pages.flatMap((page) => [page, ...flattenPages(page.children || [])])
+}
+
+function flattenMenus(menus: PermissionMenu[]): PermissionMenu[] {
+    return menus.flatMap((menu) => [menu, ...flattenMenus(menu.children || [])])
+}
+
 function collectPageAncestors(page: PermissionPage, pageMap: Map<string, PermissionPage>) {
     const ancestors: PermissionPage[] = []
     const visited = new Set<string>()
@@ -33,8 +41,8 @@ export function useSystemPageSearch(
     const pageIndex = computed<SystemPageSearchItem[]>(() => {
         const system = toValue(systemSource)
         if (!system) return []
-        return (toValue(menusSource) || []).flatMap((menu) => {
-            const pages = menu.pages || []
+        return flattenMenus(toValue(menusSource) || []).flatMap((menu) => {
+            const pages = flattenPages(menu.pages || [])
             const pageMap = new Map(pages.map(page => [String(page.pageId), page]))
             return pages.map((page) => {
                 const ancestors = collectPageAncestors(page, pageMap)

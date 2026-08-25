@@ -68,4 +68,7 @@
         from sys_menu_page
         where menu_id = #{menuId}
     </select>
+
+    <sql id="batchUpdateSet">menu_id = menu_id</sql>
+    <update id="executeBatchUpdate" parameterType="java.util.List">update sys_menu_page set <include refid="batchUpdateSet"/> where <foreach collection="list" item="item" separator=" or ">(menu_id = #{item.menuId} and page_id = #{item.pageId})</foreach></update>
 </mapper>

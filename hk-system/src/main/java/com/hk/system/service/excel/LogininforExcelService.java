@@ -26,6 +26,16 @@ public class LogininforExcelService extends AbstractExcelService<Logininfor, ILo
         return "logininfor";
     }
 
+    /**
+     * 获取登录日志工作表名称。
+     *
+     * @return 登录日志工作表名称
+     */
+    @Override
+    public String getSheetName() {
+        return "登录日志";
+    }
+
     public Class<Logininfor> getEntityClass() {
         return Logininfor.class;
     }

@@ -76,4 +76,25 @@
         <include refid="selectConfigVo"/>
         where config_key = #{configKey} limit 1
     </select>
+
+    <sql id="batchInsertColumns">config_name, config_key, config_value, config_type, create_by, create_time, update_by, update_time, remark</sql>
+    <sql id="batchInsertValues">#{item.configName}, #{item.configKey}, #{item.configValue}, #{item.configType}, #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime}, #{item.remark}</sql>
+    <sql id="batchUpdateSet">
+        config_name = case config_id <foreach collection="list" item="item">when #{item.configId} then #{item.configName}</foreach> else config_name end,
+        config_key = case config_id <foreach collection="list" item="item">when #{item.configId} then #{item.configKey}</foreach> else config_key end,
+        config_value = case config_id <foreach collection="list" item="item">when #{item.configId} then #{item.configValue}</foreach> else config_value end,
+        config_type = case config_id <foreach collection="list" item="item">when #{item.configId} then #{item.configType}</foreach> else config_type end,
+        update_by = case config_id <foreach collection="list" item="item">when #{item.configId} then #{item.updateBy}</foreach> else update_by end,
+        update_time = case config_id <foreach collection="list" item="item">when #{item.configId} then #{item.updateTime}</foreach> else update_time end,
+        remark = case config_id <foreach collection="list" item="item">when #{item.configId} then #{item.remark}</foreach> else remark end
+    </sql>
+
+    <insert id="executeBatchInsert" parameterType="java.util.List" useGeneratedKeys="true" keyProperty="configId">
+        insert into sys_config (<include refid="batchInsertColumns"/>) values
+        <foreach collection="list" item="item" separator=",">(<include refid="batchInsertValues"/>)</foreach>
+    </insert>
+    <update id="executeBatchUpdate" parameterType="java.util.List">
+        update sys_config set <include refid="batchUpdateSet"/> where config_id in
+        <foreach collection="list" item="item" open="(" separator="," close=")">#{item.configId}</foreach>
+    </update>
 </mapper>

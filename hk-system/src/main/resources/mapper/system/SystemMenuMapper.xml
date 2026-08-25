@@ -71,4 +71,10 @@
             (#{item.systemId}, #{item.menuId})
         </foreach>
     </insert>
+
+    <sql id="batchInsertColumns">system_id, menu_id</sql>
+    <sql id="batchInsertValues">#{item.systemId}, #{item.menuId}</sql>
+    <insert id="executeBatchInsert" parameterType="java.util.List">insert into sys_system_menu (<include refid="batchInsertColumns"/>) values <foreach collection="list" item="item" separator=",">(<include refid="batchInsertValues"/>)</foreach></insert>
+    <sql id="batchUpdateSet">system_id = system_id</sql>
+    <update id="executeBatchUpdate" parameterType="java.util.List">update sys_system_menu set <include refid="batchUpdateSet"/> where <foreach collection="list" item="item" separator=" or ">(system_id = #{item.systemId} and menu_id = #{item.menuId})</foreach></update>
 </mapper>

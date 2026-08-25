@@ -258,9 +258,15 @@ function redirectTo(target: string) {
 }
 
 function firstRenderablePermissionPage(resource: PermissionResource | null) {
+    const flattenMenus = (menus: PermissionResource['systems'][number]['menus']): PermissionResource['systems'][number]['menus'] =>
+        menus.flatMap((menu) => [menu, ...(menu.children ? flattenMenus(menu.children) : [])])
+    const flattenPages = (pages: NonNullable<PermissionResource['systems'][number]['menus'][number]['pages']>) =>
+        pages.flatMap((page) => [page, ...(page.children ? flattenPages(page.children) : [])])
     for (const system of resource?.systems || []) {
-        for (const menu of system.menus || []) {
-            for (const page of menu.pages || []) {
+        const menus = flattenMenus(system.menus)
+        for (const menu of menus) {
+            const pages = flattenPages(menu.pages)
+            for (const page of pages) {
                 const item = {system, menu, page}
                 const location = permissionPageLocation(item)
                 if (router.resolve(location).matched.some((record) => record.components)) {

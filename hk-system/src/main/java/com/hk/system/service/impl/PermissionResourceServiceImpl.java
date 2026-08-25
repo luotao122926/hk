@@ -9,6 +9,8 @@ import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
 import java.util.LinkedHashMap;
+import java.util.Comparator;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -65,7 +67,6 @@ public class PermissionResourceServiceImpl implements IPermissionResourceService
                 value.setOrderNum(row.getMenuOrderNum());
                 value.setPath(row.getMenuPath());
                 value.setIcon(row.getMenuIcon());
-                system.getMenus().add(value);
                 return value;
             });
             if (row.getPageId() == null) {
@@ -83,7 +84,6 @@ public class PermissionResourceServiceImpl implements IPermissionResourceService
                 value.setRouteName(row.getPageRouteName());
                 value.setIcon(row.getPageIcon());
                 value.setColumnPermissionConfigured(Boolean.TRUE.equals(row.getColumnPermissionConfigured()));
-                menu.getPages().add(value);
                 return value;
             });
             if (row.getBtnId() != null) {
@@ -114,7 +114,71 @@ public class PermissionResourceServiceImpl implements IPermissionResourceService
                 });
             }
         }
+        assembleMenuTree(result, menus, pages);
         return result;
+    }
+
+    /**
+     * 按角色权限树规则组装菜单和页面的父子层级。
+     *
+     * @param resource 权限资源结果
+     * @param menus 菜单节点索引
+     * @param pages 页面节点索引
+     */
+    private void assembleMenuTree(PermissionResource resource,
+                                   Map<String, PermissionResource.MenuResource> menus,
+                                   Map<String, PermissionResource.PageResource> pages) {
+        Comparator<PermissionResource.MenuResource> menuOrder = Comparator
+                .comparing(PermissionResource.MenuResource::getOrderNum,
+                        Comparator.nullsLast(Comparator.naturalOrder()))
+                .thenComparing(PermissionResource.MenuResource::getMenuId);
+        Comparator<PermissionResource.PageResource> pageOrder = Comparator
+                .comparing(PermissionResource.PageResource::getOrderNum,
+                        Comparator.nullsLast(Comparator.naturalOrder()))
+                .thenComparing(PermissionResource.PageResource::getPageId);
+        for (PermissionResource.SystemResource system : resource.getSystems()) {
+            List<PermissionResource.MenuResource> systemMenus = menus.entrySet().stream()
+                    .filter(entry -> entry.getKey().startsWith(system.getSystemId() + ":"))
+                    .map(Map.Entry::getValue)
+                    .distinct()
+                    .sorted(menuOrder)
+                    .toList();
+            system.getMenus().clear();
+            Map<Long, PermissionResource.MenuResource> menuById = new LinkedHashMap<>();
+            for (PermissionResource.MenuResource menu : systemMenus) {
+                menu.getChildren().clear();
+                menu.getPages().clear();
+                menuById.put(menu.getMenuId(), menu);
+            }
+            for (PermissionResource.MenuResource menu : systemMenus) {
+                PermissionResource.MenuResource parent = menuById.get(menu.getParentId());
+                if (parent == null) {
+                    system.getMenus().add(menu);
+                } else {
+                    parent.getChildren().add(menu);
+                }
+                String menuPrefix = system.getSystemId() + ":" + menu.getMenuId() + ":";
+                List<PermissionResource.PageResource> menuPages = pages.entrySet().stream()
+                        .filter(entry -> entry.getKey().startsWith(menuPrefix))
+                        .map(Map.Entry::getValue)
+                        .distinct()
+                        .sorted(pageOrder)
+                        .toList();
+                Map<Long, PermissionResource.PageResource> pageById = new LinkedHashMap<>();
+                for (PermissionResource.PageResource page : menuPages) {
+                    page.getChildren().clear();
+                    pageById.put(page.getPageId(), page);
+                }
+                for (PermissionResource.PageResource page : menuPages) {
+                    PermissionResource.PageResource parentPage = pageById.get(page.getParentId());
+                    if (parentPage == null) {
+                        menu.getPages().add(page);
+                    } else {
+                        parentPage.getChildren().add(page);
+                    }
+                }
+            }
+        }
     }
 
 }

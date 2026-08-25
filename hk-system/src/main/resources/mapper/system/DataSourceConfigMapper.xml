@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hk.system.mapper.DataSourceConfigMapper">
+    <resultMap id="DataSourceConfigResult" type="com.hk.system.domain.DataSourceConfig">
+        <id property="id" column="id"/>
+        <result property="dataSourceKey" column="data_source_key"/>
+        <result property="url" column="url"/>
+        <result property="username" column="username"/>
+        <result property="password" column="password"/>
+        <result property="driverClassName" column="driver_class_name"/>
+        <result property="minIdle" column="min_idle"/>
+        <result property="maxActive" column="max_active"/>
+        <result property="maxWait" column="max_wait"/>
+        <result property="status" column="status"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="remark" column="remark"/>
+    </resultMap>
+
+    <sql id="baseColumns">id, data_source_key, url, username, password, driver_class_name, min_idle, max_active, max_wait, status, create_by, create_time, update_by, update_time, remark</sql>
+    <sql id="batchInsertColumns">data_source_key, url, username, password, driver_class_name, min_idle, max_active, max_wait, status, create_by, create_time, update_by, update_time, remark</sql>
+    <sql id="batchInsertValues">#{item.dataSourceKey}, #{item.url}, #{item.username}, #{item.password}, #{item.driverClassName}, #{item.minIdle}, #{item.maxActive}, #{item.maxWait}, #{item.status}, #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime}, #{item.remark}</sql>
+    <sql id="batchUpdateSet">
+        data_source_key = case id <foreach collection="list" item="item"><if test="item.dataSourceKey != null">when #{item.id} then #{item.dataSourceKey}</if></foreach> else data_source_key end,
+        url = case id <foreach collection="list" item="item"><if test="item.url != null">when #{item.id} then #{item.url}</if></foreach> else url end,
+        username = case id <foreach collection="list" item="item"><if test="item.username != null">when #{item.id} then #{item.username}</if></foreach> else username end,
+        password = case id <foreach collection="list" item="item"><if test="item.password != null">when #{item.id} then #{item.password}</if></foreach> else password end,
+        driver_class_name = case id <foreach collection="list" item="item"><if test="item.driverClassName != null">when #{item.id} then #{item.driverClassName}</if></foreach> else driver_class_name end,
+        min_idle = case id <foreach collection="list" item="item"><if test="item.minIdle != null">when #{item.id} then #{item.minIdle}</if></foreach> else min_idle end,
+        max_active = case id <foreach collection="list" item="item"><if test="item.maxActive != null">when #{item.id} then #{item.maxActive}</if></foreach> else max_active end,
+        max_wait = case id <foreach collection="list" item="item"><if test="item.maxWait != null">when #{item.id} then #{item.maxWait}</if></foreach> else max_wait end,
+        status = case id <foreach collection="list" item="item"><if test="item.status != null">when #{item.id} then #{item.status}</if></foreach> else status end,
+        update_by = case id <foreach collection="list" item="item"><if test="item.updateBy != null">when #{item.id} then #{item.updateBy}</if></foreach> else update_by end,
+        update_time = case id <foreach collection="list" item="item"><if test="item.updateTime != null">when #{item.id} then #{item.updateTime}</if></foreach> else update_time end,
+        remark = case id <foreach collection="list" item="item"><if test="item.remark != null">when #{item.id} then #{item.remark}</if></foreach> else remark end
+    </sql>
+
+    <insert id="executeBatchInsert" parameterType="java.util.List" useGeneratedKeys="true" keyProperty="id">
+        insert into sys_data_source_config (<include refid="batchInsertColumns"/>) values
+        <foreach collection="list" item="item" separator=",">(<include refid="batchInsertValues"/>)</foreach>
+    </insert>
+    <update id="executeBatchUpdate" parameterType="java.util.List">
+        update sys_data_source_config set <include refid="batchUpdateSet"/> where id in
+        <foreach collection="list" item="item" open="(" separator="," close=")">#{item.id}</foreach>
+    </update>
+</mapper>

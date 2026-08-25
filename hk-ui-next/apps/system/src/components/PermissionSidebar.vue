@@ -29,10 +29,14 @@ interface SidebarPage {
 
 interface SidebarMenu {
   menu: PermissionMenu
+  depth: number
   pages: SidebarPage[]
 }
 
 function orderPages(pages: PermissionPage[]) {
+  const flattenPages = (items: PermissionPage[]): PermissionPage[] =>
+      items.flatMap(page => [page, ...flattenPages(page.children || [])])
+  pages = flattenPages(pages)
   const pageIds = new Set(pages.map(page => String(page.pageId)))
   const children = new Map<string, PermissionPage[]>()
   const roots: PermissionPage[] = []
@@ -64,8 +68,16 @@ function orderPages(pages: PermissionPage[]) {
   return result
 }
 
-const visibleMenus = computed<SidebarMenu[]>(() => (menus.value || []).map(menu => ({
+function flattenMenus(items: PermissionMenu[], depth = 0): Array<{menu: PermissionMenu, depth: number}> {
+  return items.flatMap(menu => [
+    {menu, depth},
+    ...flattenMenus(menu.children || [], depth + 1)
+  ])
+}
+
+const visibleMenus = computed<SidebarMenu[]>(() => flattenMenus(menus.value || []).map(({menu, depth}) => ({
   menu,
+  depth,
   pages: orderPages(menu.pages || []).filter(item =>
       item.ancestorIds.every(ancestorId => !collapsedPages[ancestorId])
   )
@@ -204,7 +216,12 @@ onBeforeUnmount(() => {
           :loading="favoritesLoading"
           @contextmenu="handleFavoriteContextMenu"
       />
-      <section v-for="entry in visibleMenus" :key="entry.menu.menuId" class="permission-menu">
+      <section
+          v-for="entry in visibleMenus"
+          :key="entry.menu.menuId"
+          :style="{ '--permission-menu-depth': entry.depth }"
+          class="permission-menu"
+      >
         <button
             :aria-expanded="!isMenuCollapsed(entry.menu)"
             :title="collapsed ? entry.menu.name : undefined"
@@ -434,7 +451,7 @@ onBeforeUnmount(() => {
   align-items: center;
   gap: 10px;
   min-height: 38px;
-  padding: 0 10px;
+  padding: 0 10px 0 calc(10px + var(--permission-menu-depth, 0) * 14px);
   border-radius: 12px;
   color: rgba(219, 234, 254, 0.76);
   font-size: 13px;

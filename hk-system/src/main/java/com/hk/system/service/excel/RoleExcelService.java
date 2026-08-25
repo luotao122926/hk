@@ -26,6 +26,16 @@ public class RoleExcelService extends AbstractExcelService<Role, IRoleService> {
         return "role";
     }
 
+    /**
+     * 获取角色数据工作表名称。
+     *
+     * @return 角色数据工作表名称
+     */
+    @Override
+    public String getSheetName() {
+        return "角色数据";
+    }
+
     public Class<Role> getEntityClass() {
         return Role.class;
     }

@@ -36,6 +36,7 @@ export interface PermissionPage {
     columnPermissionConfigured?: boolean
     btns: PermissionBtn[]
     columns: PermissionColumn[]
+    children?: PermissionPage[]
 }
 
 export interface PermissionMenu {
@@ -46,6 +47,7 @@ export interface PermissionMenu {
     path?: string
     icon?: string
     pages: PermissionPage[]
+    children?: PermissionMenu[]
 }
 
 export interface PermissionSystem {
@@ -69,6 +71,18 @@ export interface PageDisplayPermission {
     columns: PermissionColumn[]
     columnCodes: string[]
     columnPermissionConfigured: boolean
+}
+
+function flattenMenus(menus: PermissionMenu[]): PermissionMenu[] {
+    return menus.flatMap((menu) => [menu, ...flattenMenus(menu.children || [])])
+}
+
+function findMenu(menus: PermissionMenu[], menuId: string | number) {
+    return flattenMenus(menus).find((item) => String(item.menuId) === String(menuId))
+}
+
+function flattenPages(pages: PermissionPage[]): PermissionPage[] {
+    return pages.flatMap((page) => [page, ...flattenPages(page.children || [])])
 }
 
 let permissionResourceRequest: Promise<{ data: PermissionResource }> | null = null
@@ -96,8 +110,8 @@ export function resolvePageDisplayPermission(
     context: Required<PermissionContext>
 ): PageDisplayPermission {
     const system = resource?.systems.find(item => String(item.systemId) === String(context.systemId))
-    const menu = system?.menus.find(item => String(item.menuId) === String(context.menuId))
-    const page = menu?.pages.find(item => String(item.pageId) === String(context.pageId))
+    const menu = system && findMenu(system.menus, context.menuId)
+    const page = menu && flattenPages(menu.pages).find(item => String(item.pageId) === String(context.pageId))
     return {
         buttonIds: page?.btns.map(item => item.btnId) || [],
         buttons: page?.btns || [],

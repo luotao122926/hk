@@ -262,8 +262,6 @@ from managed_system_pages managed
                union all
                select '操作日志', '导入', 6
                union all
-               select '操作日志', '清空日志', 7
-               union all
                select '操作日志', '详情', 8
                union all
                select '登录日志', '查询', 1
@@ -277,8 +275,6 @@ from managed_system_pages managed
                select '登录日志', '导出模板', 5
                union all
                select '登录日志', '导入', 6
-               union all
-               select '登录日志', '清空日志', 7
                union all
                select '登录日志', '解锁用户', 8
                union all

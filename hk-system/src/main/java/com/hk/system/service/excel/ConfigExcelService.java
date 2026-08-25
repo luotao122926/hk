@@ -26,6 +26,16 @@ public class ConfigExcelService extends AbstractExcelService<Config, IConfigServ
         return "config";
     }
 
+    /**
+     * 获取参数配置工作表名称。
+     *
+     * @return 参数配置工作表名称
+     */
+    @Override
+    public String getSheetName() {
+        return "参数配置";
+    }
+
     public Class<Config> getEntityClass() {
         return Config.class;
     }

@@ -2,8 +2,6 @@ import {request} from './request'
 import {
     clearAuthSession,
     clearCurrentTenantId,
-    clearPermissionResourceSnapshot,
-    clearUserProfile,
     getCurrentTenantId,
     setAccessToken,
     setCurrentTenantId,
@@ -61,9 +59,7 @@ export async function login(payload: LoginPayload) {
         withToken: false,
         body: JSON.stringify(payload)
     })
-    clearUserProfile()
-    clearCurrentTenantId()
-    clearPermissionResourceSnapshot()
+    clearAuthSession()
     setAccessToken(response.data.access_token, response.data.expires_in)
     return response.data
 }

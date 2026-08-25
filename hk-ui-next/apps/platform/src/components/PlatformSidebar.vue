@@ -1,18 +1,25 @@
 <script lang="ts" setup>
 import {computed, reactive} from 'vue'
-import type {PermissionMenu, PermissionPage, PermissionSystem} from '@hk/core'
+import type {FavoritePage, PermissionMenu, PermissionPage, PermissionSystem} from '@hk/core'
 import PlatformIcon from './PlatformIcon.vue'
+import PlatformFavorites from './PlatformFavorites.vue'
+import PlatformPageSearch from './PlatformPageSearch.vue'
+import type {PlatformPageSearchItem} from '../composables/usePlatformPageSearch'
 
 const props = defineProps<{
   systems: PermissionSystem[]
   selectedSystemId: string
   selectedPageId: string
   menus: PermissionMenu[]
+  favorites: readonly FavoritePage[]
+  favoritesLoading?: boolean
 }>()
 
 const emit = defineEmits<{
   selectSystem: [systemId: string | number]
   selectPage: [menu: PermissionMenu, page: PermissionPage]
+  selectFavorite: [favorite: FavoritePage]
+  favoriteContextmenu: [event: MouseEvent, favorite: FavoritePage]
 }>()
 
 const collapsed = defineModel<boolean>('collapsed', {default: false})
@@ -21,6 +28,28 @@ const selectedSystem = computed(() => props.systems.find(
     (item) => String(item.systemId) === props.selectedSystemId
 ))
 
+interface SidebarMenu {
+  menu: PermissionMenu
+  depth: number
+  pages: Array<{page: PermissionPage, depth: number}>
+}
+
+function flattenPages(pages: PermissionPage[], depth = 0): Array<{page: PermissionPage, depth: number}> {
+  return pages.flatMap(page => [
+    {page, depth},
+    ...flattenPages(page.children || [], depth + 1)
+  ])
+}
+
+function flattenMenus(menus: PermissionMenu[], depth = 0): SidebarMenu[] {
+  return menus.flatMap(menu => [
+    {menu, depth, pages: flattenPages(menu.pages || [])},
+    ...flattenMenus(menu.children || [], depth + 1)
+  ])
+}
+
+const visibleMenus = computed(() => flattenMenus(props.menus || []))
+
 function isMenuCollapsed(menu: PermissionMenu) {
   return Boolean(collapsedMenus[String(menu.menuId)])
 }
@@ -28,6 +57,29 @@ function isMenuCollapsed(menu: PermissionMenu) {
 function toggleMenu(menu: PermissionMenu) {
   const key = String(menu.menuId)
   collapsedMenus[key] = !collapsedMenus[key]
+}
+
+function selectSearchResult(item: PlatformPageSearchItem) {
+  collapsedMenus[String(item.menu.menuId)] = false
+  emit('selectPage', item.menu, item.page)
+}
+
+function emitFavoriteContextmenu(event: MouseEvent, favorite: FavoritePage) {
+  emit('favoriteContextmenu', event, favorite)
+}
+
+function emitPageContextmenu(event: MouseEvent, menu: PermissionMenu, page: PermissionPage) {
+  if (!selectedSystem.value) return
+  emit('favoriteContextmenu', event, {
+    favoriteId: '',
+    systemId: selectedSystem.value.systemId,
+    systemName: selectedSystem.value.name,
+    systemType: '1',
+    menuId: menu.menuId,
+    menuName: menu.name,
+    pageId: page.pageId,
+    pageName: page.name
+  })
 }
 </script>
 
@@ -55,19 +107,39 @@ function toggleMenu(menu: PermissionMenu) {
       </button>
     </div>
 
+    <PlatformPageSearch
+        :collapsed="collapsed"
+        :menus="menus"
+        :system="selectedSystem"
+        @select="selectSearchResult"
+    />
+
     <nav aria-label="业务菜单" class="platform-sidebar__nav">
-      <section v-for="menu in menus" :key="menu.menuId" class="platform-menu">
+      <PlatformFavorites
+          :collapsed="collapsed"
+          :favorites="favorites"
+          :loading="favoritesLoading"
+          :selected-system-id="selectedSystemId"
+          @contextmenu="emitFavoriteContextmenu"
+          @select="emit('selectFavorite', $event)"
+      />
+      <section
+          v-for="entry in visibleMenus"
+          :key="entry.menu.menuId"
+          :style="{ '--platform-menu-depth': entry.depth }"
+          class="platform-menu"
+      >
         <button
-            :aria-expanded="!isMenuCollapsed(menu)"
-            :title="collapsed ? menu.name : undefined"
+            :aria-expanded="!isMenuCollapsed(entry.menu)"
+            :title="collapsed ? entry.menu.name : undefined"
             class="platform-menu__trigger"
             type="button"
-            @click="toggleMenu(menu)"
+            @click="toggleMenu(entry.menu)"
         >
-          <PlatformIcon :value="menu.icon || menu.path || menu.name"/>
-          <span class="platform-menu__title">{{ menu.name }}</span>
+          <PlatformIcon :value="entry.menu.icon || entry.menu.path || entry.menu.name"/>
+          <span class="platform-menu__title">{{ entry.menu.name }}</span>
           <span
-              :class="{'is-collapsed': isMenuCollapsed(menu)}"
+              :class="{'is-collapsed': isMenuCollapsed(entry.menu)}"
               aria-hidden="true"
               class="platform-menu__chevron"
           >
@@ -78,18 +150,20 @@ function toggleMenu(menu: PermissionMenu) {
         </button>
 
         <Transition name="platform-submenu">
-          <div v-show="!isMenuCollapsed(menu)" class="platform-menu__pages">
+          <div v-show="!isMenuCollapsed(entry.menu)" class="platform-menu__pages">
             <button
-                v-for="page in menu.pages"
-                :key="page.pageId"
-                :class="{'is-active': String(page.pageId) === selectedPageId}"
-                :title="collapsed ? page.name : undefined"
+                v-for="item in entry.pages"
+                :key="item.page.pageId"
+                :class="{'is-active': String(item.page.pageId) === selectedPageId}"
+                :style="{ '--platform-page-depth': item.depth }"
+                :title="collapsed ? item.page.name : undefined"
                 class="platform-page-link"
                 type="button"
-                @click="emit('selectPage', menu, page)"
+                @click="emit('selectPage', entry.menu, item.page)"
+                @contextmenu.prevent.stop="emitPageContextmenu($event, entry.menu, item.page)"
             >
-              <PlatformIcon :value="page.icon || page.path || page.name" class="platform-page-link__icon"/>
-              <span class="platform-page-link__text">{{ page.name }}</span>
+              <PlatformIcon :value="item.page.icon || item.page.path || item.page.name" class="platform-page-link__icon"/>
+              <span class="platform-page-link__text">{{ item.page.name }}</span>
             </button>
           </div>
         </Transition>
@@ -239,7 +313,7 @@ function toggleMenu(menu: PermissionMenu) {
   grid-template-columns: 30px 1fr 18px;
   align-items: center;
   gap: 10px;
-  padding: 0 10px;
+  padding: 0 10px 0 calc(10px + var(--platform-menu-depth, 0) * 14px);
   border: 0;
   border-radius: 14px;
   background: transparent;
@@ -280,7 +354,7 @@ function toggleMenu(menu: PermissionMenu) {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 0 10px;
+  padding: 0 10px 0 calc(10px + var(--platform-page-depth, 0) * 14px);
   border: 0;
   border-radius: 12px;
   background: transparent;

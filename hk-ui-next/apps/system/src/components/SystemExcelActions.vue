@@ -37,6 +37,7 @@ defineSlots<{
 const exportingScope = shallowRef<ExcelExportScope | null>(null)
 const exportingTemplate = shallowRef(false)
 const importing = shallowRef(false)
+const exportMenuOpen = shallowRef(false)
 const fileInput = useTemplateRef<HTMLInputElement>('fileInput')
 
 function accessIgnoreValue() {
@@ -76,6 +77,12 @@ function chooseImportFile() {
   fileInput.value?.click()
 }
 
+function closeExportMenu(event: FocusEvent) {
+  const currentTarget = event.currentTarget as HTMLElement
+  if (event.relatedTarget instanceof Node && currentTarget.contains(event.relatedTarget)) return
+  exportMenuOpen.value = false
+}
+
 async function handleImportFile(event: Event) {
   const input = event.target as HTMLInputElement
   const file = input.files?.[0]
@@ -108,33 +115,60 @@ async function handleImportFile(event: Event) {
   <span :class="{'system-excel-actions--embedded': embedded}" class="system-excel-actions">
     <SystemMoreActions v-if="!embedded">
       <slot/>
-      <button
+      <span
           :data-button-access-ignore="accessIgnoreValue()"
-          :disabled="!hasRows || exportingScope !== null || exportingTemplate || importing"
-          data-button-name="导出当前"
-          type="button"
-          @click="handleExport('CURRENT')"
+          class="system-excel-actions__export-group"
+          data-button-name="导出当前|导出全部|导出模板"
+          @focusin="exportMenuOpen = true"
+          @focusout="closeExportMenu"
+          @mouseenter="exportMenuOpen = true"
+          @mouseleave="exportMenuOpen = false"
       >
-        {{ exportingScope === 'CURRENT' ? '导出中...' : '导出当前' }}
-      </button>
-      <button
-          :data-button-access-ignore="accessIgnoreValue()"
-          :disabled="!hasRows || exportingScope !== null || exportingTemplate || importing"
-          data-button-name="导出全部"
-          type="button"
-          @click="handleExport('ALL')"
-      >
-        {{ exportingScope === 'ALL' ? '导出中...' : '导出全部' }}
-      </button>
-      <button
-          :data-button-access-ignore="accessIgnoreValue()"
-          :disabled="exportingScope !== null || exportingTemplate || importing"
-          data-button-name="导出模板"
-          type="button"
-          @click="handleExportTemplate"
-      >
-        {{ exportingTemplate ? '导出中...' : '导出模板' }}
-      </button>
+        <button
+            :aria-expanded="exportMenuOpen"
+            :data-button-access-ignore="accessIgnoreValue()"
+            data-button-name="导出当前|导出全部|导出模板"
+            aria-haspopup="menu"
+            class="system-excel-actions__export-trigger"
+            type="button"
+            @click.stop
+        >
+          <span>导出</span>
+          <span aria-hidden="true" class="system-excel-actions__chevron">&lt;</span>
+        </button>
+        <span class="system-excel-actions__export-menu" role="menu">
+          <button
+              :data-button-access-ignore="accessIgnoreValue()"
+              :disabled="!hasRows || exportingScope !== null || exportingTemplate || importing"
+              data-button-name="导出当前"
+              role="menuitem"
+              type="button"
+              @click="handleExport('CURRENT')"
+          >
+            {{ exportingScope === 'CURRENT' ? '导出中...' : '导出当前' }}
+          </button>
+          <button
+              :data-button-access-ignore="accessIgnoreValue()"
+              :disabled="!hasRows || exportingScope !== null || exportingTemplate || importing"
+              data-button-name="导出全部"
+              role="menuitem"
+              type="button"
+              @click="handleExport('ALL')"
+          >
+            {{ exportingScope === 'ALL' ? '导出中...' : '导出全部' }}
+          </button>
+          <button
+              :data-button-access-ignore="accessIgnoreValue()"
+              :disabled="exportingScope !== null || exportingTemplate || importing"
+              data-button-name="导出模板"
+              role="menuitem"
+              type="button"
+              @click="handleExportTemplate"
+          >
+            {{ exportingTemplate ? '导出中...' : '导出模板' }}
+          </button>
+        </span>
+      </span>
       <button
           :data-button-access-ignore="accessIgnoreValue()"
           :disabled="exportingScope !== null || exportingTemplate || importing"
@@ -147,33 +181,60 @@ async function handleImportFile(event: Event) {
     </SystemMoreActions>
     <template v-else>
       <slot/>
-      <button
+      <span
           :data-button-access-ignore="accessIgnoreValue()"
-          :disabled="!hasRows || exportingScope !== null || exportingTemplate || importing"
-          data-button-name="导出当前"
-          type="button"
-          @click="handleExport('CURRENT')"
+          class="system-excel-actions__export-group"
+          data-button-name="导出当前|导出全部|导出模板"
+          @focusin="exportMenuOpen = true"
+          @focusout="closeExportMenu"
+          @mouseenter="exportMenuOpen = true"
+          @mouseleave="exportMenuOpen = false"
       >
-        {{ exportingScope === 'CURRENT' ? '导出中...' : '导出当前' }}
-      </button>
-      <button
-          :data-button-access-ignore="accessIgnoreValue()"
-          :disabled="!hasRows || exportingScope !== null || exportingTemplate || importing"
-          data-button-name="导出全部"
-          type="button"
-          @click="handleExport('ALL')"
-      >
-        {{ exportingScope === 'ALL' ? '导出中...' : '导出全部' }}
-      </button>
-      <button
-          :data-button-access-ignore="accessIgnoreValue()"
-          :disabled="exportingScope !== null || exportingTemplate || importing"
-          data-button-name="导出模板"
-          type="button"
-          @click="handleExportTemplate"
-      >
-        {{ exportingTemplate ? '导出中...' : '导出模板' }}
-      </button>
+        <button
+            :aria-expanded="exportMenuOpen"
+            :data-button-access-ignore="accessIgnoreValue()"
+            data-button-name="导出当前|导出全部|导出模板"
+            aria-haspopup="menu"
+            class="system-excel-actions__export-trigger"
+            type="button"
+            @click.stop
+        >
+          <span>导出</span>
+          <span aria-hidden="true" class="system-excel-actions__chevron">&lt;</span>
+        </button>
+        <span class="system-excel-actions__export-menu" role="menu">
+          <button
+              :data-button-access-ignore="accessIgnoreValue()"
+              :disabled="!hasRows || exportingScope !== null || exportingTemplate || importing"
+              data-button-name="导出当前"
+              role="menuitem"
+              type="button"
+              @click="handleExport('CURRENT')"
+          >
+            {{ exportingScope === 'CURRENT' ? '导出中...' : '导出当前' }}
+          </button>
+          <button
+              :data-button-access-ignore="accessIgnoreValue()"
+              :disabled="!hasRows || exportingScope !== null || exportingTemplate || importing"
+              data-button-name="导出全部"
+              role="menuitem"
+              type="button"
+              @click="handleExport('ALL')"
+          >
+            {{ exportingScope === 'ALL' ? '导出中...' : '导出全部' }}
+          </button>
+          <button
+              :data-button-access-ignore="accessIgnoreValue()"
+              :disabled="exportingScope !== null || exportingTemplate || importing"
+              data-button-name="导出模板"
+              role="menuitem"
+              type="button"
+              @click="handleExportTemplate"
+          >
+            {{ exportingTemplate ? '导出中...' : '导出模板' }}
+          </button>
+        </span>
+      </span>
       <button
           :data-button-access-ignore="accessIgnoreValue()"
           :disabled="exportingScope !== null || exportingTemplate || importing"
@@ -202,6 +263,51 @@ async function handleImportFile(event: Event) {
 
 .system-excel-actions--embedded {
   display: contents;
+}
+
+.system-excel-actions__export-group {
+  position: relative;
+  display: block;
+}
+
+.system-excel-actions__export-trigger {
+  justify-content: space-between !important;
+  gap: 16px;
+}
+
+.system-excel-actions__chevron {
+  color: #94a3b8;
+  font-size: 16px;
+  line-height: 1;
+}
+
+.system-excel-actions__export-menu {
+  position: absolute;
+  right: calc(100% + 6px);
+  top: -5px;
+  z-index: 1;
+  min-width: 136px;
+  display: none;
+  gap: 2px;
+  padding: 5px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 14px 32px rgba(15, 23, 42, 0.16);
+}
+
+.system-excel-actions__export-menu::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: -7px;
+  width: 7px;
+  height: 100%;
+}
+
+.system-excel-actions__export-group:hover .system-excel-actions__export-menu,
+.system-excel-actions__export-group:focus-within .system-excel-actions__export-menu {
+  display: grid;
 }
 
 .system-excel-actions__file {

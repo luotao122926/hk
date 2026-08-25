@@ -26,6 +26,16 @@ public class UserExcelService extends AbstractExcelService<User, IUserService> {
         return "user";
     }
 
+    /**
+     * 获取用户数据工作表名称。
+     *
+     * @return 用户数据工作表名称
+     */
+    @Override
+    public String getSheetName() {
+        return "用户数据";
+    }
+
     public Class<User> getEntityClass() {
         return User.class;
     }

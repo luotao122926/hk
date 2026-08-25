@@ -26,6 +26,16 @@ public class SystemExcelService extends AbstractExcelService<System, ISystemServ
         return "system";
     }
 
+    /**
+     * 获取系统数据工作表名称。
+     *
+     * @return 系统数据工作表名称
+     */
+    @Override
+    public String getSheetName() {
+        return "系统数据";
+    }
+
     public Class<System> getEntityClass() {
         return System.class;
     }

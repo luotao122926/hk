@@ -15,6 +15,14 @@ export interface PermissionNavigationItem {
     page: PermissionPage
 }
 
+function flattenMenus(menus: PermissionMenu[]): PermissionMenu[] {
+    return menus.flatMap((menu) => [menu, ...flattenMenus(menu.children || [])])
+}
+
+function flattenPages(pages: PermissionPage[]): PermissionPage[] {
+    return pages.flatMap((page) => [page, ...flattenPages(page.children || [])])
+}
+
 function normalizePermissionPath(path?: string) {
     if (!path) return ''
     return `/${path.replace(/^\/+/, '')}`
@@ -46,8 +54,8 @@ export function resolvePermissionPagePath(page: PermissionPage, fallbackPath?: s
 
 export function findPermissionPage(resource: PermissionResource | null | undefined, path: string, routeName?: string) {
     for (const system of resource?.systems || []) {
-        for (const menu of system.menus || []) {
-            const page = (menu.pages || []).find((item) =>
+        for (const menu of flattenMenus(system.menus || [])) {
+            const page = flattenPages(menu.pages || []).find((item) =>
                 (routeName && item.routeName === routeName)
                 || resolvePermissionPagePath(item, menu.path) === path
                 || path.startsWith(`${resolvePermissionPagePath(item, menu.path)}/`)
@@ -60,8 +68,8 @@ export function findPermissionPage(resource: PermissionResource | null | undefin
 
 export function firstPermissionPage(resource: PermissionResource | null | undefined) {
     const system = resource?.systems?.[0]
-    const menu = system?.menus?.[0]
-    const page = menu?.pages?.[0]
+    const menu = system && flattenMenus(system.menus || [])[0]
+    const page = menu && flattenPages(menu.pages || [])[0]
     return system && menu && page ? {system, menu, page} : null
 }
 
@@ -87,7 +95,7 @@ export function usePermissionNavigation() {
     const systems = computed(() => (resource.value?.systems || []).filter((item) => item.systemType === '0'))
     const selectedSystem = computed(() => systems.value.find((item) => String(item.systemId) === selectedSystemId.value))
     const menus = computed(() => selectedSystem.value?.menus || [])
-    const navigation = computed(() => menus.value.flatMap((menu) => (menu.pages || []).map((page) => ({
+    const navigation = computed(() => flattenMenus(menus.value).flatMap((menu) => flattenPages(menu.pages || []).map((page) => ({
         system: selectedSystem.value!, menu, page
     }))))
 

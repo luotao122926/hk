@@ -67,4 +67,26 @@
     <update id="cleanJobLog">
         truncate table sys_job_log
     </update>
+
+    <sql id="batchInsertColumns">job_name, job_group, invoke_target, job_message, status, exception_info, start_time, end_time, create_time</sql>
+    <sql id="batchInsertValues">#{item.jobName}, #{item.jobGroup}, #{item.invokeTarget}, #{item.jobMessage}, #{item.status}, #{item.exceptionInfo}, #{item.startTime}, #{item.endTime}, #{item.createTime}</sql>
+    <sql id="batchUpdateSet">
+        job_name = case job_log_id <foreach collection="list" item="item">when #{item.jobLogId} then #{item.jobName}</foreach> else job_name end,
+        job_group = case job_log_id <foreach collection="list" item="item">when #{item.jobLogId} then #{item.jobGroup}</foreach> else job_group end,
+        invoke_target = case job_log_id <foreach collection="list" item="item">when #{item.jobLogId} then #{item.invokeTarget}</foreach> else invoke_target end,
+        job_message = case job_log_id <foreach collection="list" item="item">when #{item.jobLogId} then #{item.jobMessage}</foreach> else job_message end,
+        status = case job_log_id <foreach collection="list" item="item">when #{item.jobLogId} then #{item.status}</foreach> else status end,
+        exception_info = case job_log_id <foreach collection="list" item="item">when #{item.jobLogId} then #{item.exceptionInfo}</foreach> else exception_info end,
+        start_time = case job_log_id <foreach collection="list" item="item">when #{item.jobLogId} then #{item.startTime}</foreach> else start_time end,
+        end_time = case job_log_id <foreach collection="list" item="item">when #{item.jobLogId} then #{item.endTime}</foreach> else end_time end
+    </sql>
+
+    <insert id="executeBatchInsert" parameterType="java.util.List" useGeneratedKeys="true" keyProperty="jobLogId">
+        insert into sys_job_log (<include refid="batchInsertColumns"/>) values
+        <foreach collection="list" item="item" separator=",">(<include refid="batchInsertValues"/>)</foreach>
+    </insert>
+    <update id="executeBatchUpdate" parameterType="java.util.List">
+        update sys_job_log set <include refid="batchUpdateSet"/> where job_log_id in
+        <foreach collection="list" item="item" open="(" separator="," close=")">#{item.jobLogId}</foreach>
+    </update>
 </mapper>

@@ -90,10 +90,6 @@ onMounted(fetchOperlogs)
                 service-name="system"
                 @imported="fetchOperlogs"
             >
-              <button :disabled="cleaning" class="log-btn log-btn--danger" data-button-name="清空日志"
-                      @click="handleClean">
-                {{ cleaning ? '清空中...' : '清空日志' }}
-              </button>
             </SystemExcelActions>
           </template>
         </SystemDynamicQueryBar>

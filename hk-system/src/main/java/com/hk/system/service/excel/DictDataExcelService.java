@@ -26,6 +26,16 @@ public class DictDataExcelService extends AbstractExcelService<DictData, IDictDa
         return "dictData";
     }
 
+    /**
+     * 获取字典数据工作表名称。
+     *
+     * @return 字典数据工作表名称
+     */
+    @Override
+    public String getSheetName() {
+        return "字典数据";
+    }
+
     public Class<DictData> getEntityClass() {
         return DictData.class;
     }

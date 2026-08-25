@@ -1,9 +1,11 @@
 <script lang="ts" setup>
 import {computed, onMounted, shallowRef, toRef, watch} from 'vue'
-import {type PermissionResource, type UserProfile, useTenantContext} from '@hk/core'
+import {type FavoritePage, type FavoritePageContext, type PermissionResource, type UserProfile, useTenantContext} from '@hk/core'
 import PlatformSidebar from './PlatformSidebar.vue'
+import PlatformPageContextMenu from './PlatformPageContextMenu.vue'
 import PlatformTenantSelect from './PlatformTenantSelect.vue'
 import {usePlatformNavigation} from '../composables/usePlatformNavigation'
+import {usePlatformFavorites} from '../composables/usePlatformFavorites'
 
 const SIDEBAR_COLLAPSED_KEY = 'hk-platform-sidebar-collapsed'
 const props = defineProps<{
@@ -16,7 +18,9 @@ const props = defineProps<{
 const emit = defineEmits<{ logout: [] }>()
 const navigation = usePlatformNavigation(toRef(props, 'permissionResource'))
 const tenantContext = useTenantContext()
+const favorites = usePlatformFavorites()
 const sidebarCollapsed = shallowRef(localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === 'true')
+const contextMenu = shallowRef({open: false, x: 0, y: 0, systemId: '', menuId: '', pageId: ''})
 const pageTitle = computed(() => navigation.selectedItem.value?.page.name
     || navigation.selectedSystem.value?.name
     || '业务工作台')
@@ -25,12 +29,48 @@ function handleTenantChange(tenantId: string | number) {
   if (tenantContext.selectTenant(tenantId)) window.location.reload()
 }
 
+function favoriteContext(): FavoritePageContext {
+  return {
+    systemId: contextMenu.value.systemId,
+    menuId: contextMenu.value.menuId,
+    pageId: contextMenu.value.pageId
+  }
+}
+
+function openFavoriteContextMenu(event: MouseEvent, page: FavoritePage) {
+  contextMenu.value = {
+    open: true,
+    x: Math.max(8, Math.min(event.clientX, window.innerWidth - 184)),
+    y: Math.max(8, Math.min(event.clientY, window.innerHeight - 52)),
+    systemId: String(page.systemId),
+    menuId: String(page.menuId),
+    pageId: String(page.pageId)
+  }
+}
+
+function closeFavoriteContextMenu() {
+  contextMenu.value = {...contextMenu.value, open: false}
+}
+
+async function toggleFavorite() {
+  try {
+    await favorites.toggleFavorite(favoriteContext())
+  } finally {
+    closeFavoriteContextMenu()
+  }
+}
+
+function selectFavorite(favorite: FavoritePage) {
+  navigation.selectPageContext(favorite.systemId, favorite.menuId, favorite.pageId)
+}
+
 watch(sidebarCollapsed, (collapsed) => {
   localStorage.setItem(SIDEBAR_COLLAPSED_KEY, String(collapsed))
 })
 
 onMounted(() => {
   void tenantContext.loadTenants().catch(() => undefined)
+  void favorites.loadFavorites().catch(() => undefined)
 })
 </script>
 
@@ -39,10 +79,14 @@ onMounted(() => {
     <PlatformSidebar
         v-model:collapsed="sidebarCollapsed"
         :menus="navigation.menus.value"
+        :favorites="favorites.favorites.value"
+        :favorites-loading="favorites.loading.value"
         :selected-page-id="navigation.selectedPageId.value"
         :selected-system-id="navigation.selectedSystemId.value"
         :systems="navigation.systems.value"
         @select-page="navigation.selectPage"
+        @favorite-contextmenu="openFavoriteContextMenu"
+        @select-favorite="selectFavorite"
         @select-system="navigation.selectSystem"
     />
 
@@ -81,6 +125,15 @@ onMounted(() => {
         <p v-else class="platform-state">当前账号没有可访问的业务页面</p>
       </main>
     </section>
+    <PlatformPageContextMenu
+        :favorited="Boolean(favorites.findFavorite(favoriteContext()))"
+        :loading="Boolean(favorites.mutatingKey.value)"
+        :open="contextMenu.open"
+        :x="contextMenu.x"
+        :y="contextMenu.y"
+        @action="toggleFavorite"
+        @close="closeFavoriteContextMenu"
+    />
   </div>
 </template>
 

@@ -53,4 +53,25 @@
             </if>
         </where>
     </select>
+
+    <sql id="batchInsertColumns">notice_title, notice_type, notice_content, status, create_by, create_time, update_by, update_time, remark</sql>
+    <sql id="batchInsertValues">#{item.noticeTitle}, #{item.noticeType}, #{item.noticeContent}, #{item.status}, #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime}, #{item.remark}</sql>
+    <sql id="batchUpdateSet">
+        notice_title = case notice_id <foreach collection="list" item="item">when #{item.noticeId} then #{item.noticeTitle}</foreach> else notice_title end,
+        notice_type = case notice_id <foreach collection="list" item="item">when #{item.noticeId} then #{item.noticeType}</foreach> else notice_type end,
+        notice_content = case notice_id <foreach collection="list" item="item">when #{item.noticeId} then #{item.noticeContent}</foreach> else notice_content end,
+        status = case notice_id <foreach collection="list" item="item">when #{item.noticeId} then #{item.status}</foreach> else status end,
+        update_by = case notice_id <foreach collection="list" item="item">when #{item.noticeId} then #{item.updateBy}</foreach> else update_by end,
+        update_time = case notice_id <foreach collection="list" item="item">when #{item.noticeId} then #{item.updateTime}</foreach> else update_time end,
+        remark = case notice_id <foreach collection="list" item="item">when #{item.noticeId} then #{item.remark}</foreach> else remark end
+    </sql>
+
+    <insert id="executeBatchInsert" parameterType="java.util.List" useGeneratedKeys="true" keyProperty="noticeId">
+        insert into sys_notice (<include refid="batchInsertColumns"/>) values
+        <foreach collection="list" item="item" separator=",">(<include refid="batchInsertValues"/>)</foreach>
+    </insert>
+    <update id="executeBatchUpdate" parameterType="java.util.List">
+        update sys_notice set <include refid="batchUpdateSet"/> where notice_id in
+        <foreach collection="list" item="item" open="(" separator="," close=")">#{item.noticeId}</foreach>
+    </update>
 </mapper>

@@ -23,6 +23,76 @@
         <result property="costTime" column="cost_time"/>
     </resultMap>
 
+    <sql id="operLogColumns">
+        oper_id, title, business_type, method, request_method, operator_type, oper_name, dept_name,
+        oper_url, oper_ip, oper_location, oper_param, json_result, status, error_msg, oper_time, cost_time
+    </sql>
+
+    <sql id="batchInsertColumns">
+        title, business_type, method, request_method, operator_type, oper_name, dept_name,
+        oper_url, oper_ip, oper_location, oper_param, json_result, status, error_msg, oper_time, cost_time
+    </sql>
+
+    <sql id="batchInsertValues">
+        <foreach collection="list" item="item" separator=",">
+            (#{item.title}, #{item.businessType}, #{item.method}, #{item.requestMethod},
+             #{item.operatorType}, #{item.operName}, #{item.deptName}, #{item.operUrl},
+             #{item.operIp}, #{item.operLocation}, #{item.operParam}, #{item.jsonResult},
+             #{item.status}, #{item.errorMsg}, #{item.operTime}, #{item.costTime})
+        </foreach>
+    </sql>
+
+    <sql id="batchUpdateSet">
+        title = case oper_id
+            <foreach collection="list" item="item">when #{item.operId} then #{item.title}</foreach>
+        end,
+        business_type = case oper_id
+            <foreach collection="list" item="item">when #{item.operId} then #{item.businessType}</foreach>
+        end,
+        method = case oper_id
+            <foreach collection="list" item="item">when #{item.operId} then #{item.method}</foreach>
+        end,
+        request_method = case oper_id
+            <foreach collection="list" item="item">when #{item.operId} then #{item.requestMethod}</foreach>
+        end,
+        operator_type = case oper_id
+            <foreach collection="list" item="item">when #{item.operId} then #{item.operatorType}</foreach>
+        end,
+        oper_name = case oper_id
+            <foreach collection="list" item="item">when #{item.operId} then #{item.operName}</foreach>
+        end,
+        dept_name = case oper_id
+            <foreach collection="list" item="item">when #{item.operId} then #{item.deptName}</foreach>
+        end,
+        oper_url = case oper_id
+            <foreach collection="list" item="item">when #{item.operId} then #{item.operUrl}</foreach>
+        end,
+        oper_ip = case oper_id
+            <foreach collection="list" item="item">when #{item.operId} then #{item.operIp}</foreach>
+        end,
+        oper_location = case oper_id
+            <foreach collection="list" item="item">when #{item.operId} then #{item.operLocation}</foreach>
+        end,
+        oper_param = case oper_id
+            <foreach collection="list" item="item">when #{item.operId} then #{item.operParam}</foreach>
+        end,
+        json_result = case oper_id
+            <foreach collection="list" item="item">when #{item.operId} then #{item.jsonResult}</foreach>
+        end,
+        status = case oper_id
+            <foreach collection="list" item="item">when #{item.operId} then #{item.status}</foreach>
+        end,
+        error_msg = case oper_id
+            <foreach collection="list" item="item">when #{item.operId} then #{item.errorMsg}</foreach>
+        end,
+        oper_time = case oper_id
+            <foreach collection="list" item="item">when #{item.operId} then #{item.operTime}</foreach>
+        end,
+        cost_time = case oper_id
+            <foreach collection="list" item="item">when #{item.operId} then #{item.costTime}</foreach>
+        end
+    </sql>
+
     <sql id="selectOperLogVo">
         select oper_id,
                title,
@@ -117,5 +187,19 @@
 
     <update id="cleanOperLog">
         truncate table sys_oper_log
+    </update>
+
+    <insert id="executeBatchInsert">
+        insert into sys_oper_log (<include refid="batchInsertColumns"/>)
+        values <include refid="batchInsertValues"/>
+    </insert>
+
+    <update id="executeBatchUpdate">
+        update sys_oper_log
+        set <include refid="batchUpdateSet"/>
+        where oper_id in
+        <foreach collection="list" item="item" open="(" separator="," close=")">
+            #{item.operId}
+        </foreach>
     </update>
 </mapper>

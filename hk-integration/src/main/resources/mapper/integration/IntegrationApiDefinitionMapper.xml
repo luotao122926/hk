@@ -85,4 +85,36 @@
         and enabled = '1'
         order by sort_order, api_code
     </select>
+
+    <sql id="batchInsertColumns">id, channel_code, channel_name, api_code, api_name, direction, operation_type, request_method, request_path, base_url, request_header_params, request_body_params, batch_enabled, batch_param_position, batch_no_param, batch_size_param, batch_start_no, batch_size, max_batch_count, connect_timeout, read_timeout, sort_order, enabled, create_by, create_time, update_by, update_time, remark</sql>
+    <sql id="batchInsertValues">#{item.id}, #{item.channelCode}, #{item.channelName}, #{item.apiCode}, #{item.apiName}, #{item.direction}, #{item.operationType}, #{item.requestMethod}, #{item.requestPath}, #{item.baseUrl}, #{item.requestHeaderParams}, #{item.requestBodyParams}, #{item.batchEnabled}, #{item.batchParamPosition}, #{item.batchNoParam}, #{item.batchSizeParam}, #{item.batchStartNo}, #{item.batchSize}, #{item.maxBatchCount}, #{item.connectTimeout}, #{item.readTimeout}, #{item.sortOrder}, #{item.enabled}, #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime}, #{item.remark}</sql>
+    <sql id="batchUpdateSet">
+        channel_code = case id <foreach collection="list" item="item">when #{item.id} then #{item.channelCode}</foreach> else channel_code end,
+        channel_name = case id <foreach collection="list" item="item">when #{item.id} then #{item.channelName}</foreach> else channel_name end,
+        api_code = case id <foreach collection="list" item="item">when #{item.id} then #{item.apiCode}</foreach> else api_code end,
+        api_name = case id <foreach collection="list" item="item">when #{item.id} then #{item.apiName}</foreach> else api_name end,
+        direction = case id <foreach collection="list" item="item">when #{item.id} then #{item.direction}</foreach> else direction end,
+        operation_type = case id <foreach collection="list" item="item">when #{item.id} then #{item.operationType}</foreach> else operation_type end,
+        request_method = case id <foreach collection="list" item="item">when #{item.id} then #{item.requestMethod}</foreach> else request_method end,
+        request_path = case id <foreach collection="list" item="item">when #{item.id} then #{item.requestPath}</foreach> else request_path end,
+        base_url = case id <foreach collection="list" item="item">when #{item.id} then #{item.baseUrl}</foreach> else base_url end,
+        request_header_params = case id <foreach collection="list" item="item">when #{item.id} then #{item.requestHeaderParams}</foreach> else request_header_params end,
+        request_body_params = case id <foreach collection="list" item="item">when #{item.id} then #{item.requestBodyParams}</foreach> else request_body_params end,
+        batch_enabled = case id <foreach collection="list" item="item">when #{item.id} then #{item.batchEnabled}</foreach> else batch_enabled end,
+        batch_param_position = case id <foreach collection="list" item="item">when #{item.id} then #{item.batchParamPosition}</foreach> else batch_param_position end,
+        batch_no_param = case id <foreach collection="list" item="item">when #{item.id} then #{item.batchNoParam}</foreach> else batch_no_param end,
+        batch_size_param = case id <foreach collection="list" item="item">when #{item.id} then #{item.batchSizeParam}</foreach> else batch_size_param end,
+        batch_start_no = case id <foreach collection="list" item="item">when #{item.id} then #{item.batchStartNo}</foreach> else batch_start_no end,
+        batch_size = case id <foreach collection="list" item="item">when #{item.id} then #{item.batchSize}</foreach> else batch_size end,
+        max_batch_count = case id <foreach collection="list" item="item">when #{item.id} then #{item.maxBatchCount}</foreach> else max_batch_count end,
+        connect_timeout = case id <foreach collection="list" item="item">when #{item.id} then #{item.connectTimeout}</foreach> else connect_timeout end,
+        read_timeout = case id <foreach collection="list" item="item">when #{item.id} then #{item.readTimeout}</foreach> else read_timeout end,
+        sort_order = case id <foreach collection="list" item="item">when #{item.id} then #{item.sortOrder}</foreach> else sort_order end,
+        enabled = case id <foreach collection="list" item="item">when #{item.id} then #{item.enabled}</foreach> else enabled end,
+        update_by = case id <foreach collection="list" item="item">when #{item.id} then #{item.updateBy}</foreach> else update_by end,
+        update_time = case id <foreach collection="list" item="item">when #{item.id} then #{item.updateTime}</foreach> else update_time end,
+        remark = case id <foreach collection="list" item="item">when #{item.id} then #{item.remark}</foreach> else remark end
+    </sql>
+    <insert id="executeBatchInsert" parameterType="java.util.List">insert into sys_integration_api (<include refid="batchInsertColumns"/>) values <foreach collection="list" item="item" separator=",">(<include refid="batchInsertValues"/>)</foreach></insert>
+    <update id="executeBatchUpdate" parameterType="java.util.List">update sys_integration_api set <include refid="batchUpdateSet"/> where id in <foreach collection="list" item="item" open="(" separator="," close=")">#{item.id}</foreach></update>
 </mapper>

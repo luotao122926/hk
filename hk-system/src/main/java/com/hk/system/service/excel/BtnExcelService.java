@@ -11,9 +11,6 @@ import java.util.List;
 @Service
 public class BtnExcelService extends AbstractExcelService<Btn, IBtnService> {
 
-    /**
-     * 按钮服务。
-     */
     @Resource
     private IBtnService btnService;
 
@@ -24,6 +21,11 @@ public class BtnExcelService extends AbstractExcelService<Btn, IBtnService> {
 
     public String getBusinessType() {
         return "btn";
+    }
+
+    @Override
+    public String getSheetName() {
+        return "按钮数据";
     }
 
     public Class<Btn> getEntityClass() {

@@ -103,10 +103,6 @@ async function handleClean() {
                 @imported="fetchLogs"
             >
               <button data-button-access-ignore="true" type="button" @click="handleReset">重置</button>
-              <button :disabled="cleaning" class="job-log-danger" data-button-access-ignore="true" type="button"
-                      @click="handleClean">
-                {{ cleaning ? '清空中...' : '清空日志' }}
-              </button>
             </SystemExcelActions>
           </div>
         </div>

@@ -26,6 +26,16 @@ public class SysJobLogExcelService extends AbstractExcelService<SysJobLog, ISysJ
         return "jobLog";
     }
 
+    /**
+     * 获取定时任务日志工作表名称。
+     *
+     * @return 定时任务日志工作表名称
+     */
+    @Override
+    public String getSheetName() {
+        return "定时任务日志";
+    }
+
     public Class<SysJobLog> getEntityClass() {
         return SysJobLog.class;
     }

@@ -34,6 +34,16 @@ public class PageExcelService extends AbstractExcelService<Page, IPageService> {
         return "page";
     }
 
+    /**
+     * 获取页面数据工作表名称。
+     *
+     * @return 页面数据工作表名称
+     */
+    @Override
+    public String getSheetName() {
+        return "页面数据";
+    }
+
     public Class<Page> getEntityClass() {
         return Page.class;
     }

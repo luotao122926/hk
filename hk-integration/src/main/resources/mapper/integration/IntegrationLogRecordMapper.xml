@@ -27,4 +27,38 @@
         <result property="durationMs" column="duration_ms"/>
         <result property="createTime" column="create_time"/>
     </resultMap>
+
+    <sql id="batchInsertColumns">id, trace_id, channel_code, api_code, direction, request_method, request_path, request_count, success_count, fail_count, page_no, page_size, total_count, status, auth_status, auth_error_msg, caller_ip, error_msg, start_time, end_time, duration_ms, create_time</sql>
+    <sql id="batchInsertValues">#{item.id}, #{item.traceId}, #{item.channelCode}, #{item.apiCode}, #{item.direction}, #{item.requestMethod}, #{item.requestPath}, #{item.requestCount}, #{item.successCount}, #{item.failCount}, #{item.pageNo}, #{item.pageSize}, #{item.totalCount}, #{item.status}, #{item.authStatus}, #{item.authErrorMsg}, #{item.callerIp}, #{item.errorMsg}, #{item.startTime}, #{item.endTime}, #{item.durationMs}, #{item.createTime}</sql>
+    <sql id="batchUpdateSet">
+        trace_id = case id <foreach collection="list" item="item">when #{item.id} then #{item.traceId}</foreach> else trace_id end,
+        channel_code = case id <foreach collection="list" item="item">when #{item.id} then #{item.channelCode}</foreach> else channel_code end,
+        api_code = case id <foreach collection="list" item="item">when #{item.id} then #{item.apiCode}</foreach> else api_code end,
+        direction = case id <foreach collection="list" item="item">when #{item.id} then #{item.direction}</foreach> else direction end,
+        request_method = case id <foreach collection="list" item="item">when #{item.id} then #{item.requestMethod}</foreach> else request_method end,
+        request_path = case id <foreach collection="list" item="item">when #{item.id} then #{item.requestPath}</foreach> else request_path end,
+        request_count = case id <foreach collection="list" item="item">when #{item.id} then #{item.requestCount}</foreach> else request_count end,
+        success_count = case id <foreach collection="list" item="item">when #{item.id} then #{item.successCount}</foreach> else success_count end,
+        fail_count = case id <foreach collection="list" item="item">when #{item.id} then #{item.failCount}</foreach> else fail_count end,
+        page_no = case id <foreach collection="list" item="item">when #{item.id} then #{item.pageNo}</foreach> else page_no end,
+        page_size = case id <foreach collection="list" item="item">when #{item.id} then #{item.pageSize}</foreach> else page_size end,
+        total_count = case id <foreach collection="list" item="item">when #{item.id} then #{item.totalCount}</foreach> else total_count end,
+        status = case id <foreach collection="list" item="item">when #{item.id} then #{item.status}</foreach> else status end,
+        auth_status = case id <foreach collection="list" item="item">when #{item.id} then #{item.authStatus}</foreach> else auth_status end,
+        auth_error_msg = case id <foreach collection="list" item="item">when #{item.id} then #{item.authErrorMsg}</foreach> else auth_error_msg end,
+        caller_ip = case id <foreach collection="list" item="item">when #{item.id} then #{item.callerIp}</foreach> else caller_ip end,
+        error_msg = case id <foreach collection="list" item="item">when #{item.id} then #{item.errorMsg}</foreach> else error_msg end,
+        start_time = case id <foreach collection="list" item="item">when #{item.id} then #{item.startTime}</foreach> else start_time end,
+        end_time = case id <foreach collection="list" item="item">when #{item.id} then #{item.endTime}</foreach> else end_time end,
+        duration_ms = case id <foreach collection="list" item="item">when #{item.id} then #{item.durationMs}</foreach> else duration_ms end
+    </sql>
+
+    <insert id="executeBatchInsert" parameterType="java.util.List">
+        insert into sys_integration_log (<include refid="batchInsertColumns"/>) values
+        <foreach collection="list" item="item" separator=",">(<include refid="batchInsertValues"/>)</foreach>
+    </insert>
+    <update id="executeBatchUpdate" parameterType="java.util.List">
+        update sys_integration_log set <include refid="batchUpdateSet"/> where id in
+        <foreach collection="list" item="item" open="(" separator="," close=")">#{item.id}</foreach>
+    </update>
 </mapper>

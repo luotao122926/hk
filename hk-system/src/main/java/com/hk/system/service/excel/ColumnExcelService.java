@@ -42,6 +42,16 @@ public class ColumnExcelService extends AbstractExcelService<Column, IColumnServ
         return "column";
     }
 
+    /**
+     * 获取列配置工作表名称。
+     *
+     * @return 列配置工作表名称
+     */
+    @Override
+    public String getSheetName() {
+        return "列配置";
+    }
+
     public Class<Column> getEntityClass() {
         return Column.class;
     }

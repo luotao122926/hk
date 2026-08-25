@@ -107,6 +107,11 @@ public class PermissionResource implements Serializable {
          * Pages available below this menu.
          */
         private List<PageResource> pages = new ArrayList<>();
+
+        /**
+         * 子菜单资源。
+         */
+        private List<MenuResource> children = new ArrayList<>();
     }
 
     /**
@@ -166,6 +171,11 @@ public class PermissionResource implements Serializable {
          * Columns visible on this page.
          */
         private List<ColumnResource> columns = new ArrayList<>();
+
+        /**
+         * 子页面资源。
+         */
+        private List<PageResource> children = new ArrayList<>();
     }
 
     /**
