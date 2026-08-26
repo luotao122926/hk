@@ -50,8 +50,8 @@ public class ColumnDTO extends BaseDTO {
      * 数据类型。
      */
     @NotBlank(message = "数据类型不能为空")
-    @Pattern(regexp = "STRING|NUMBER|ENUM|API|BOOLEAN|DATE|DATETIME",
-            message = "数据类型仅支持 STRING、NUMBER、ENUM、API、BOOLEAN、DATE、DATETIME")
+    @Pattern(regexp = "STRING|NUMBER|ENUM|API|BOOLEAN|DATE|DATA_INTERVAL|DATETIME",
+            message = "数据类型仅支持 STRING、NUMBER、ENUM、API、BOOLEAN、DATE、DATA_INTERVAL、DATETIME")
     private String dataType;
 
     /**

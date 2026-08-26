@@ -1,4 +1,4 @@
-export type SystemQueryControlType = 'text' | 'number' | 'select' | 'date' | 'month' | 'time' | 'datetime-local'
+export type SystemQueryControlType = 'text' | 'number' | 'select' | 'date' | 'date-range' | 'month' | 'time' | 'datetime-local'
 
 export interface SystemQueryOption {
     label: string

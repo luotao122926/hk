@@ -41,6 +41,18 @@ public class ItemSpecificationDTO extends BaseDTO {
     private String itemName;
 
     /**
+     * 物料类型。
+     */
+    @Size(max = 32, message = "物料类型不能超过32个字符")
+    private String materialType;
+
+    /**
+     * 物料来源。
+     */
+    @Size(max = 64, message = "物料来源不能超过64个字符")
+    private String materialSource;
+
+    /**
      * 规格名称。
      */
     @NotBlank(message = "规格不能为空")

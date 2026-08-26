@@ -39,6 +39,11 @@ public enum ColumnDataType {
     DATE,
 
     /**
+     * 时间区间，查询参数分别使用列编码加 Start、End 后缀。
+     */
+    DATA_INTERVAL,
+
+    /**
      * 日期时间。
      */
     DATETIME

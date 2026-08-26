@@ -8,6 +8,8 @@
         <result property="itemId" column="item_id"/>
         <result property="itemCode" column="item_code"/>
         <result property="itemName" column="item_name"/>
+        <result property="materialType" column="material_type"/>
+        <result property="materialSource" column="material_source"/>
         <result property="specification" column="specification"/>
         <result property="specificationData" column="specification_data"/>
         <result property="status" column="status"/>
@@ -24,6 +26,8 @@
                item_id,
                item_code,
                item_name,
+               material_type,
+               material_source,
                specification,
                specification_data,
                status,
@@ -39,12 +43,12 @@
     </sql>
 
     <sql id="batchInsertColumns">
-        item_id, item_code, item_name, specification, specification_data, status, create_by, create_time, remark
+        item_id, item_code, item_name, material_type, material_source, specification, specification_data, status, create_by, create_time, remark
     </sql>
 
     <sql id="batchInsertValues">
         <foreach collection="list" item="item" separator=",">
-            (#{item.itemId}, #{item.itemCode}, #{item.itemName}, #{item.specification}, #{item.specificationData}, #{item.status}, #{item.createBy}, current_timestamp, #{item.remark})
+            (#{item.itemId}, #{item.itemCode}, #{item.itemName}, #{item.materialType}, #{item.materialSource}, #{item.specification}, #{item.specificationData}, #{item.status}, #{item.createBy}, current_timestamp, #{item.remark})
         </foreach>
     </sql>
 
@@ -62,6 +66,16 @@
         item_name = case id
             <foreach collection="list" item="item">
                 when #{item.id} then #{item.itemName}
+            </foreach>
+        end,
+        material_type = case id
+            <foreach collection="list" item="item">
+                when #{item.id} then #{item.materialType}
+            </foreach>
+        end,
+        material_source = case id
+            <foreach collection="list" item="item">
+                when #{item.id} then #{item.materialSource}
             </foreach>
         end,
         specification = case id
@@ -107,6 +121,12 @@
             </if>
             <if test="itemName != null and itemName != ''">
                 and item_name like concat('%', #{itemName}, '%')
+            </if>
+            <if test="materialType != null and materialType != ''">
+                and material_type = #{materialType}
+            </if>
+            <if test="materialSource != null and materialSource != ''">
+                and material_source = #{materialSource}
             </if>
             <if test="specification != null and specification != ''">
                 and specification like concat('%', #{specification}, '%')

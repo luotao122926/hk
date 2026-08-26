@@ -20,6 +20,9 @@
         <result property="purchasingCycle" column="purchasing_cycle"/>
         <result property="keyMaterial" column="key_material"/>
         <result property="customSpecEnabled" column="custom_spec_enabled"/>
+        <result property="priority" column="priority"/>
+        <result property="validStartTime" column="valid_start_time"/>
+        <result property="validEndTime" column="valid_end_time"/>
         <result property="status" column="status"/>
         <result property="createBy" column="create_by"/>
         <result property="createTime" column="create_time"/>
@@ -46,6 +49,9 @@
                purchasing_cycle,
                key_material,
                custom_spec_enabled,
+               priority,
+               valid_start_time,
+               valid_end_time,
                status,
                create_by,
                create_time,
@@ -59,12 +65,12 @@
     </sql>
 
     <sql id="batchInsertColumns">
-        material_code, material_name, product_group_id, product_group_code, product_group_name, manufacturing_enabled, purchasing_enabled, material_category, unit, grade, packaging_type, manufacturing_cycle, purchasing_cycle, key_material, custom_spec_enabled, status, create_by, create_time, remark
+        material_code, material_name, product_group_id, product_group_code, product_group_name, manufacturing_enabled, purchasing_enabled, material_category, unit, grade, packaging_type, manufacturing_cycle, purchasing_cycle, key_material, custom_spec_enabled, priority, valid_start_time, valid_end_time, status, create_by, create_time, remark
     </sql>
 
     <sql id="batchInsertValues">
         <foreach collection="list" item="item" separator=",">
-            (#{item.materialCode}, #{item.materialName}, #{item.productGroupId}, #{item.productGroupCode}, #{item.productGroupName}, #{item.manufacturingEnabled}, #{item.purchasingEnabled}, #{item.materialCategory}, #{item.unit}, #{item.grade}, #{item.packagingType}, #{item.manufacturingCycle}, #{item.purchasingCycle}, #{item.keyMaterial}, #{item.customSpecEnabled}, #{item.status}, #{item.createBy}, current_timestamp, #{item.remark})
+            (#{item.materialCode}, #{item.materialName}, #{item.productGroupId}, #{item.productGroupCode}, #{item.productGroupName}, #{item.manufacturingEnabled}, #{item.purchasingEnabled}, #{item.materialCategory}, #{item.unit}, #{item.grade}, #{item.packagingType}, #{item.manufacturingCycle}, #{item.purchasingCycle}, #{item.keyMaterial}, #{item.customSpecEnabled}, #{item.priority}, #{item.validStartTime}, #{item.validEndTime}, #{item.status}, #{item.createBy}, current_timestamp, #{item.remark})
         </foreach>
     </sql>
 
@@ -144,6 +150,21 @@
                 when #{item.id} then #{item.customSpecEnabled}
             </foreach>
         end,
+        priority = case id
+            <foreach collection="list" item="item">
+                when #{item.id} then #{item.priority}
+            </foreach>
+        end,
+        valid_start_time = case id
+            <foreach collection="list" item="item">
+                when #{item.id} then #{item.validStartTime}
+            </foreach>
+        end,
+        valid_end_time = case id
+            <foreach collection="list" item="item">
+                when #{item.id} then #{item.validEndTime}
+            </foreach>
+        end,
         status = case id
             <foreach collection="list" item="item">
                 when #{item.id} then #{item.status}
@@ -213,6 +234,15 @@
             </if>
             <if test="customSpecEnabled != null and customSpecEnabled != ''">
                 and custom_spec_enabled = #{customSpecEnabled}
+            </if>
+            <if test="priority != null">
+                and priority = #{priority}
+            </if>
+            <if test="validStartTime != null">
+                and valid_start_time &gt;= #{validStartTime}
+            </if>
+            <if test="validEndTime != null">
+                and valid_end_time &lt;= #{validEndTime}
             </if>
             <if test="status != null and status != ''">
                 and status = #{status}

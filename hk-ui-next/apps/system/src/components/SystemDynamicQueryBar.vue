@@ -51,6 +51,10 @@ function setInputValue(code: string, event: Event) {
   setValue(code, (event.target as HTMLInputElement).value)
 }
 
+function intervalKey(code: string, boundary: 'start' | 'end') {
+  return `${code}${boundary === 'start' ? 'Start' : 'End'}`
+}
+
 function reset() {
   dynamicQuery.clearAvailableValues()
   emit('reset')
@@ -61,6 +65,7 @@ function reset() {
   <div class="system-dynamic-query-bar">
     <div class="system-dynamic-query-bar__fields">
       <label v-for="field in dynamicQuery.selectedFields.value" :key="field.code"
+             :class="{'is-date-range': field.type === 'date-range'}"
              class="system-dynamic-query-bar__field">
         <span class="system-dynamic-query-bar__label">{{ field.label }}</span>
         <SystemSelectField
@@ -82,6 +87,21 @@ function reset() {
             :type="field.type"
             @update:model-value="setValue(field.code, $event)"
         />
+        <span v-else-if="field.type === 'date-range'" class="system-dynamic-query-bar__date-range">
+          <SystemDatePicker
+              :model-value="String(query[intervalKey(field.code, 'start')] ?? '')"
+              placeholder="开始日期"
+              type="date"
+              @update:model-value="setValue(intervalKey(field.code, 'start'), $event)"
+          />
+          <span class="system-dynamic-query-bar__date-separator">至</span>
+          <SystemDatePicker
+              :model-value="String(query[intervalKey(field.code, 'end')] ?? '')"
+              placeholder="结束日期"
+              type="date"
+              @update:model-value="setValue(intervalKey(field.code, 'end'), $event)"
+          />
+        </span>
         <input
             v-else
             :placeholder="field.placeholder || `请输入${field.label}`"
@@ -140,6 +160,10 @@ function reset() {
   min-width: 0;
 }
 
+.system-dynamic-query-bar__field.is-date-range {
+  grid-column: span 2;
+}
+
 .system-dynamic-query-bar__label {
   color: #334155;
   font-size: 13px;
@@ -163,6 +187,25 @@ function reset() {
 .system-dynamic-query-bar__field > input:focus {
   border-color: #0099cc;
   box-shadow: 0 0 0 3px rgba(0, 153, 204, .11);
+}
+
+.system-dynamic-query-bar__date-range {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.system-dynamic-query-bar__date-range :deep(.system-date-picker) {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.system-dynamic-query-bar__date-separator {
+  flex: 0 0 auto;
+  color: #7b95a9;
+  font-size: 13px;
+  font-weight: 600;
 }
 
 .system-dynamic-query-bar__actions {
@@ -217,6 +260,10 @@ function reset() {
 @container (max-width: 460px) {
   .system-dynamic-query-bar__fields {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .system-dynamic-query-bar__field.is-date-range {
+    grid-column: span 1;
   }
 }
 </style>

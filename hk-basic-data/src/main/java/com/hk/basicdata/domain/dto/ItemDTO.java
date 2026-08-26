@@ -1,9 +1,12 @@
 package com.hk.basicdata.domain.dto;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.hk.common.core.web.domain.BaseDTO;
 import jakarta.validation.constraints.*;
 import lombok.Getter;
 import lombok.Setter;
+
+import java.time.LocalDateTime;
 
 /**
  * 物料主数据请求对象。
@@ -121,4 +124,22 @@ public class ItemDTO extends BaseDTO {
     @NotBlank(message = "是否启用自定义规格不能为空")
     @Pattern(regexp = "[01]", message = "是否启用自定义规格取值不正确")
     private String customSpecEnabled;
+
+    /**
+     * 物料优先级，数值越小优先级越高。
+     */
+    @Min(value = 0, message = "优先级不能小于0")
+    private Integer priority;
+
+    /**
+     * 有效期开始时间。
+     */
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private LocalDateTime validStartTime;
+
+    /**
+     * 有效期结束时间。
+     */
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private LocalDateTime validEndTime;
 }

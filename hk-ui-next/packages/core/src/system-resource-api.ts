@@ -45,6 +45,7 @@ export const COLUMN_DATA_TYPE_OPTIONS = [
     {value: 'API', label: '接口'},
     {value: 'BOOLEAN', label: '布尔值'},
     {value: 'DATE', label: '日期'},
+    {value: 'DATA_INTERVAL', label: '时间区间'},
     {value: 'DATETIME', label: '日期时间'}
 ] as const
 

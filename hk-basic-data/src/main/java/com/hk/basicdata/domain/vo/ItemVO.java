@@ -1,8 +1,11 @@
 package com.hk.basicdata.domain.vo;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.hk.common.core.web.domain.BaseVO;
 import lombok.Getter;
 import lombok.Setter;
+
+import java.time.LocalDateTime;
 
 /**
  * 物料主数据响应对象。
@@ -98,6 +101,23 @@ public class ItemVO extends BaseVO {
      * 是否启用自定义规格，0表示否，1表示是。
      */
     private String customSpecEnabled;
+
+    /**
+     * 物料优先级，数值越小优先级越高。
+     */
+    private Integer priority;
+
+    /**
+     * 有效期开始时间。
+     */
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private LocalDateTime validStartTime;
+
+    /**
+     * 有效期结束时间。
+     */
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private LocalDateTime validEndTime;
 
     /**
      * 启用状态，0表示启用，1表示停用。

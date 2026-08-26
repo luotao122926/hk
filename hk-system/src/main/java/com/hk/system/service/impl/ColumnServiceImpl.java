@@ -140,7 +140,8 @@ public class ColumnServiceImpl extends BatchServiceImpl<ColumnMapper, Column> im
         try {
             return ColumnDataType.valueOf(normalized).name();
         } catch (IllegalArgumentException exception) {
-            throw new ServiceException("列数据类型仅支持 STRING、NUMBER、ENUM、API、BOOLEAN、DATE、DATETIME");
+            throw new ServiceException(
+                    "列数据类型仅支持 STRING、NUMBER、ENUM、API、BOOLEAN、DATE、DATA_INTERVAL、DATETIME");
         }
     }
 

@@ -23,6 +23,7 @@ function resolveControlType(column: PermissionColumn): SystemQueryControlType {
     if (dataType === 'NUMBER') return 'number'
     if (dataType === 'ENUM' || dataType === 'API' || dataType === 'BOOLEAN') return 'select'
     if (dataType === 'DATE' || dataType === 'DATA') return 'date'
+    if (dataType === 'DATA_INTERVAL') return 'date-range'
     if (dataType === 'DATETIME') return 'datetime-local'
     return 'text'
 }
@@ -159,6 +160,8 @@ export function useSystemDynamicQuery<T extends Record<string, unknown>>(
         const next = [...new Set(codes)].filter(code => available.has(code))
         selectedCodes.value.filter(code => !next.includes(code)).forEach(code => {
             ;(query as Record<string, unknown>)[code] = ''
+            ;(query as Record<string, unknown>)[`${code}Start`] = ''
+            ;(query as Record<string, unknown>)[`${code}End`] = ''
         })
         selectedCodes.value = next
     }
@@ -175,6 +178,10 @@ export function useSystemDynamicQuery<T extends Record<string, unknown>>(
     function clearAvailableValues() {
         availableFields.value.forEach(field => {
             ;(query as Record<string, unknown>)[field.code] = ''
+            if (field.dataType === 'DATA_INTERVAL') {
+                ;(query as Record<string, unknown>)[`${String(field.code)}Start`] = ''
+                ;(query as Record<string, unknown>)[`${String(field.code)}End`] = ''
+            }
         })
     }
 

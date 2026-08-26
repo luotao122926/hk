@@ -19,11 +19,6 @@ import lombok.Setter;
 public class ItemSpecification extends BaseEntity {
 
     /**
-     * 序列化版本号。
-     */
-    private static final long serialVersionUID = 1L;
-
-    /**
      * 物料规格标识。
      */
     @TableId(value = "id", type = IdType.AUTO)
@@ -43,6 +38,16 @@ public class ItemSpecification extends BaseEntity {
      * 物料名称。
      */
     private String itemName;
+
+    /**
+     * 物料类型。
+     */
+    private String materialType;
+
+    /**
+     * 物料来源。
+     */
+    private String materialSource;
 
     /**
      * 规格名称。
