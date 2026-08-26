@@ -625,7 +625,7 @@ public class MenuServiceImpl extends BatchServiceImpl<MenuMapper, Menu> implemen
      *
      * @param list     分类表
      * @param parentId 传入的父节点ID
-     * @return String
+     * @return 子菜单列表
      */
     public List<Menu> getChildPerms(List<Menu> list, long parentId) {
         List<Menu> returnList = new ArrayList<Menu>();

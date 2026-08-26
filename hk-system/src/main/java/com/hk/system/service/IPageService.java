@@ -41,20 +41,18 @@ public interface IPageService extends IService<Page> {
     /**
      * 查询页面详情。
      *
-     * @param pageId   页面标识
-     * @param systemId 系统标识
+     * @param pageId 页面标识
      * @return 页面信息
      */
-    Page selectPageById(Long pageId, Long systemId);
+    Page selectPageById(Long pageId);
 
     /**
-     * 查询页面在指定系统中的菜单关联。
+     * 查询页面的菜单关联。
      *
-     * @param pageId   页面标识
-     * @param systemId 系统标识
+     * @param pageId 页面标识
      * @return 页面关联信息
      */
-    MenuPage selectPageRelation(Long pageId, Long systemId);
+    MenuPage selectPageRelation(Long pageId);
 
     /**
      * 新增页面。
@@ -67,12 +65,11 @@ public interface IPageService extends IService<Page> {
     /**
      * 新增页面并维护菜单关联。
      *
-     * @param page     页面信息
-     * @param systemId 系统标识
-     * @param menuId   菜单标识
+     * @param page   页面信息
+     * @param menuId 菜单标识
      * @return 影响行数
      */
-    int insertPageWithMenu(Page page, Long systemId, Long menuId);
+    int insertPageWithMenu(Page page, Long menuId);
 
     /**
      * 批量新增页面。
@@ -93,12 +90,11 @@ public interface IPageService extends IService<Page> {
     /**
      * 修改页面并维护菜单关联。
      *
-     * @param page     页面信息
-     * @param systemId 系统标识
-     * @param menuId   菜单标识
+     * @param page   页面信息
+     * @param menuId 菜单标识
      * @return 影响行数
      */
-    int updatePageWithMenu(Page page, Long systemId, Long menuId);
+    int updatePageWithMenu(Page page, Long menuId);
 
     /**
      * 批量修改页面。
@@ -109,7 +105,7 @@ public interface IPageService extends IService<Page> {
     int batchUpdate(List<Page> list);
 
     /**
-     * 批量新增系统、菜单和页面关联。
+     * 批量新增菜单和页面关联。
      *
      * @param relations 页面关联集合
      * @return 影响行数

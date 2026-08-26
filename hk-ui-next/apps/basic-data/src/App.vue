@@ -1,12 +1,50 @@
 <script lang="ts" setup>
+import {computed, provide} from 'vue'
 import {SystemPromptHost} from '@hk/ui'
 import {RouterLink, RouterView} from 'vue-router'
+import {SYSTEM_PAGE_ACCESS_KEY} from '../../system/src/composables/systemPageAccess'
+import {SYSTEM_BUTTON_ACCESS_KEY, vSystemButtonAccess} from '../../system/src/directives/systemButtonAccess'
+import {vSystemColumnAccess} from '../../system/src/directives/systemColumnAccess'
 import {vSystemTableLayout} from '../../system/src/directives/systemTableLayout'
+import {vSystemTableSort} from '../../system/src/directives/systemTableSort'
 import {vSystemTableTruncate} from '../../system/src/directives/systemTableTruncate'
+
+const unrestrictedButtonAccess = computed(() => ({
+  buttonIds: [],
+  buttons: [],
+  loaded: true,
+  unrestricted: true
+}))
+const unrestrictedColumnAccess = computed(() => ({
+  columns: [],
+  loaded: true,
+  unrestricted: true,
+  showAssociationColumnsInTable: false,
+  associationColumnCodes: []
+}))
+
+provide(SYSTEM_BUTTON_ACCESS_KEY, unrestrictedButtonAccess)
+provide(SYSTEM_PAGE_ACCESS_KEY, computed(() => ({
+  columns: [],
+  columnCodes: [],
+  loaded: true,
+  unrestricted: true,
+  showAssociationColumnsInTable: false,
+  associationColumnCodes: []
+})))
+
+function handleTableSortChange(event: Event) {
+  const table = event.target instanceof HTMLTableElement ? event.target : null
+  const pageRoot = table?.closest<HTMLElement>('.basic-data-content')
+  const searchButton = Array.from(
+      pageRoot?.querySelectorAll<HTMLButtonElement>('[data-button-name="查询"]') || []
+  ).find(button => !button.disabled && button.offsetParent !== null)
+  searchButton?.click()
+}
 </script>
 
 <template>
-  <div v-system-table-layout v-system-table-truncate class="item-app">
+  <div class="item-app system-main">
     <nav aria-label="基础资料导航" class="item-navigation">
       <RouterLink to="/production-lines">产线管理</RouterLink>
       <RouterLink to="/organizations">组织管理</RouterLink>
@@ -20,7 +58,11 @@ import {vSystemTableTruncate} from '../../system/src/directives/systemTableTrunc
       <RouterLink to="/equipments">设备管理</RouterLink>
       <RouterLink to="/tools">工具管理</RouterLink>
     </nav>
-    <RouterView/>
+    <main v-system-button-access="unrestrictedButtonAccess" v-system-column-access="unrestrictedColumnAccess"
+          v-system-table-layout v-system-table-sort v-system-table-truncate class="basic-data-content system-content"
+          @system-table-sort-change="handleTableSortChange">
+      <RouterView/>
+    </main>
   </div>
   <SystemPromptHost/>
 </template>
@@ -35,7 +77,11 @@ import {vSystemTableTruncate} from '../../system/src/directives/systemTableTrunc
   background: #f1f5f9;
 }
 
-.item-app :deep(.basic-data-page) {
+.basic-data-content {
+  padding: 20px 30px;
+}
+
+.basic-data-content :deep(.basic-data-page) {
   flex: 1 1 auto;
   min-height: 0;
   overflow: hidden;
@@ -72,6 +118,10 @@ import {vSystemTableTruncate} from '../../system/src/directives/systemTableTrunc
 }
 
 @media (max-width: 720px) {
+  .basic-data-content {
+    padding: 14px 12px;
+  }
+
   .item-navigation {
     padding-inline: 12px;
   }

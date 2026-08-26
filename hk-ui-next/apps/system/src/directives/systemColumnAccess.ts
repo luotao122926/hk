@@ -118,14 +118,14 @@ function fieldCandidates(field: HTMLElement) {
 function applyFieldAccess(root: HTMLElement, binding: SystemColumnAccessBinding) {
     const allowed = allowedTokens(binding)
     root.querySelectorAll<HTMLElement>(
-        '.dialog-panel, .dialog-card, .catalog-dialog, .resource-dialog, .module-dialog-panel, .drawer-panel'
+        '.system-dialog-panel, .dialog-panel, .dialog-card, .catalog-dialog, .resource-dialog, .module-dialog-panel, .drawer-panel'
     ).forEach((panel) => {
         if (panel.hasAttribute('data-column-access-managed')) return
         const title = normalize(panel.querySelector('h2, h3, .dialog-title, .module-dialog-title')?.textContent)
         if (!/(新增|编辑|详情)/.test(title)) return
 
         panel.querySelectorAll<HTMLElement>([
-            '.dialog-field', '.system-dialog-field', '.module-dialog-field', '.catalog-grid > label',
+            '.dialog-field', '.system-dialog-field', '.system-dialog-grid > label', '.module-dialog-field', '.catalog-grid > label',
             '.resource-form-grid > label', '.drawer-item', '.detail-panel > p', '[data-column-code]'
         ].join(',')).forEach((field) => {
             const visible = binding.unrestricted

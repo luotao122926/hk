@@ -2,9 +2,8 @@
 import {onMounted} from 'vue'
 import {formatDisplayTime, showNotice} from '@hk/core'
 import CustomerFormDialog from '../components/CustomerFormDialog.vue'
-import BasicDataPagination from '../components/BasicDataPagination.vue'
-import BasicDataStatusSelect from '../components/BasicDataStatusSelect.vue'
-import SystemMoreActions from '../../../system/src/components/SystemMoreActions.vue'
+import SystemPagination from '../../../system/src/components/SystemPagination.vue'
+import SystemDynamicQueryBar from '../../../system/src/components/SystemDynamicQueryBar.vue'
 import {useCustomers} from '../composables/useCustomers'
 
 const {
@@ -41,24 +40,12 @@ onMounted(fetchCustomers)
     </header>
 
     <section class="customer-filter-band hk-panel basic-data-toolbar">
-      <label class="basic-data-field"><span>客户编码</span><input v-model.trim="query.customerCode" placeholder="请输入客户编码"
-                                         @keyup.enter="handleSearch"/></label>
-      <label class="basic-data-field"><span>客户名称</span><input v-model.trim="query.customerName" placeholder="请输入客户名称"
-                                         @keyup.enter="handleSearch"/></label>
-      <label class="basic-data-field"><span>客户等级</span><input v-model.trim="query.customerLevel" placeholder="请输入客户等级"
-                                         @keyup.enter="handleSearch"/></label>
-      <label class="basic-data-field"><span>联系方式</span><input v-model.trim="query.contactPhone" placeholder="请输入联系方式"
-                                         @keyup.enter="handleSearch"/></label>
-      <label class="basic-data-field"><span>状态</span><BasicDataStatusSelect v-model="query.status"/></label>
-      <div class="customer-filter-band__actions basic-data-actions">
-        <button :disabled="loading" class="customer-command customer-command--primary basic-data-command basic-data-command--primary"
-                data-button-name="查询" type="button"
-                @click="handleSearch">{{ loading ? '查询中...' : '查询' }}
-        </button>
+      <SystemDynamicQueryBar :loading="loading" :query="query" @reset="handleReset" @search="handleSearch">
+        <template #actions>
         <button class="customer-command customer-command--primary basic-data-command basic-data-command--primary"
                 data-button-name="新增" type="button" @click="openCreateForm">新增</button>
-        <SystemMoreActions><button data-button-name="重置" type="button" @click="handleReset">重置</button></SystemMoreActions>
-      </div>
+        </template>
+      </SystemDynamicQueryBar>
     </section>
 
     <section class="customer-results hk-panel basic-data-results">
@@ -68,14 +55,14 @@ onMounted(fetchCustomers)
         <table v-if="hasRows" class="customer-table">
           <thead>
           <tr>
-            <th>ID</th>
-            <th>客户编码</th>
-            <th>客户名称</th>
-            <th>客户等级</th>
-            <th>联系方式</th>
-            <th>地址</th>
-            <th>状态</th>
-            <th>创建时间</th>
+            <th data-column-code="id">ID</th>
+            <th data-column-code="customerCode">客户编码</th>
+            <th data-column-code="customerName">客户名称</th>
+            <th data-column-code="customerLevel">客户等级</th>
+            <th data-column-code="contactPhone">联系方式</th>
+            <th data-column-code="address">地址</th>
+            <th data-column-code="status">状态</th>
+            <th data-column-code="createTime">创建时间</th>
             <th class="customer-table__operation system-table-operation-column">操作</th>
           </tr>
           </thead>
@@ -92,8 +79,8 @@ onMounted(fetchCustomers)
             <td>{{ formatDisplayTime(row.createTime) || '-' }}</td>
             <td class="system-table-operation-cell">
               <div class="customer-row-actions basic-data-row-actions">
-                <button type="button" @click="openEditForm(row.id || '')">编辑</button>
-                <button class="is-danger" type="button" @click="handleDelete(row.id || 0, row.customerName)">删除
+                <button data-button-name="编辑" type="button" @click="openEditForm(row.id || '')">编辑</button>
+                <button class="is-danger" data-button-name="删除" type="button" @click="handleDelete(row.id || 0, row.customerName)">删除
                 </button>
               </div>
             </td>
@@ -103,7 +90,7 @@ onMounted(fetchCustomers)
         <div v-else-if="loading" class="customer-empty">正在加载客户数据...</div>
         <div v-else class="customer-empty">暂无客户数据</div>
       </div>
-      <BasicDataPagination v-model:page-num="query.pageNum" v-model:page-size="query.pageSize" :total="total"
+      <SystemPagination v-model:page-num="query.pageNum" v-model:page-size="query.pageSize" :total="total"
                            @change="fetchCustomers"/>
     </section>
 

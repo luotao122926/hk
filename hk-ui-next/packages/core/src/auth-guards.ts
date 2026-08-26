@@ -98,7 +98,7 @@ export function resolveLoginRedirect(target: unknown, baseOrigin?: string) {
         if (!path) return ''
         return new URL(path.replace(/^\//, ''), getApplicationOrigin(parsed.app)).href
     } catch {
-        // Accept old relative redirects during deployment, but never an origin-bearing URL.
+        // 部署期间兼容旧的相对跳转地址，但禁止包含来源域名的 URL。
         const path = normalizeRoutePath(target)
         if (!path) return ''
         const origin = baseOrigin

@@ -17,7 +17,7 @@
 
     <dependencies>
 
-        <!-- Hk Common Security -->
+        <!-- HK 公共安全组件 -->
         <dependency>
             <groupId>com.hk</groupId>
             <artifactId>hk-common-security</artifactId>

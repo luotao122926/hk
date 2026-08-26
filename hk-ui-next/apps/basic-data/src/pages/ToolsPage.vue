@@ -2,9 +2,8 @@
 import {onMounted} from 'vue'
 import {formatDisplayTime, showNotice} from '@hk/core'
 import ToolFormDialog from '../components/ToolFormDialog.vue'
-import BasicDataPagination from '../components/BasicDataPagination.vue'
-import BasicDataStatusSelect from '../components/BasicDataStatusSelect.vue'
-import SystemMoreActions from '../../../system/src/components/SystemMoreActions.vue'
+import SystemPagination from '../../../system/src/components/SystemPagination.vue'
+import SystemDynamicQueryBar from '../../../system/src/components/SystemDynamicQueryBar.vue'
 import {useTools} from '../composables/useTools'
 
 const {
@@ -41,20 +40,12 @@ onMounted(fetchTools)
     </header>
 
     <section class="tool-filter-band hk-panel basic-data-toolbar">
-      <label class="basic-data-field"><span>工具代码</span><input v-model.trim="query.toolCode" placeholder="请输入工具代码"
-                                         @keyup.enter="handleSearch"/></label>
-      <label class="basic-data-field"><span>工具名称</span><input v-model.trim="query.toolName" placeholder="请输入工具名称"
-                                         @keyup.enter="handleSearch"/></label>
-      <label class="basic-data-field"><span>状态</span><BasicDataStatusSelect v-model="query.status"/></label>
-      <div class="tool-filter-band__actions basic-data-actions">
-        <button :disabled="loading" class="tool-command tool-command--primary basic-data-command basic-data-command--primary"
-                data-button-name="查询" type="button" @click="handleSearch">
-          {{ loading ? '查询中...' : '查询' }}
-        </button>
+      <SystemDynamicQueryBar :loading="loading" :query="query" @reset="handleReset" @search="handleSearch">
+        <template #actions>
         <button class="tool-command tool-command--primary basic-data-command basic-data-command--primary"
                 data-button-name="新增" type="button" @click="openCreateForm">新增</button>
-        <SystemMoreActions><button data-button-name="重置" type="button" @click="handleReset">重置</button></SystemMoreActions>
-      </div>
+        </template>
+      </SystemDynamicQueryBar>
     </section>
 
     <section class="tool-results hk-panel basic-data-results">
@@ -64,12 +55,12 @@ onMounted(fetchTools)
         <table v-if="hasRows" class="tool-table">
           <thead>
           <tr>
-            <th>ID</th>
-            <th>工具代码</th>
-            <th>工具名称</th>
-            <th>到货时间</th>
-            <th>状态</th>
-            <th>创建时间</th>
+            <th data-column-code="id">ID</th>
+            <th data-column-code="toolCode">工具代码</th>
+            <th data-column-code="toolName">工具名称</th>
+            <th data-column-code="arrivalTime">到货时间</th>
+            <th data-column-code="status">状态</th>
+            <th data-column-code="createTime">创建时间</th>
             <th class="tool-table__operation system-table-operation-column">操作</th>
           </tr>
           </thead>
@@ -84,8 +75,8 @@ onMounted(fetchTools)
             <td>{{ formatDisplayTime(row.createTime) || '-' }}</td>
             <td class="system-table-operation-cell">
               <div class="tool-row-actions basic-data-row-actions">
-                <button type="button" @click="openEditForm(row.id || '')">编辑</button>
-                <button class="is-danger" type="button" @click="handleDelete(row.id || 0, row.toolName)">删除</button>
+                <button data-button-name="编辑" type="button" @click="openEditForm(row.id || '')">编辑</button>
+                <button class="is-danger" data-button-name="删除" type="button" @click="handleDelete(row.id || 0, row.toolName)">删除</button>
               </div>
             </td>
           </tr>
@@ -94,7 +85,7 @@ onMounted(fetchTools)
         <div v-else-if="loading" class="tool-empty">正在加载工具数据...</div>
         <div v-else class="tool-empty">暂无工具数据</div>
       </div>
-      <BasicDataPagination v-model:page-num="query.pageNum" v-model:page-size="query.pageSize" :total="total"
+      <SystemPagination v-model:page-num="query.pageNum" v-model:page-size="query.pageSize" :total="total"
                            @change="fetchTools"/>
     </section>
 

@@ -1,8 +1,8 @@
-# Tomcat
+# Tomcat 服务配置
 server:
   port: 8201
 
-# Spring
+# Spring 应用配置
 spring:
   profiles:
     active: @profileActive@

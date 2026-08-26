@@ -8,6 +8,14 @@
         <result property="pageId" column="page_id"/>
         <result property="btnId" column="btn_id"/>
     </resultMap>
+    <select id="selectByRoleIds" resultMap="Result">
+        select role_id, system_id, menu_id, page_id, btn_id
+        from sys_role_btn
+        where role_id in
+        <foreach collection="roleIds" item="roleId" open="(" separator="," close=")">
+            #{roleId}
+        </foreach>
+    </select>
     <select id="selectBtnIdsByRoleId" resultType="java.lang.Long">
         select btn_id
         from sys_role_btn

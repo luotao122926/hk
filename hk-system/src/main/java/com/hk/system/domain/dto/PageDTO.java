@@ -21,12 +21,12 @@ public class PageDTO extends BaseDTO {
     private Long pageId;
 
     /**
-     * 所属系统标识，仅用于维护系统、菜单和页面关联关系。
+     * 系统筛选标识，通过系统菜单关系限定可查询页面。
      */
     private Long systemId;
 
     /**
-     * 所属菜单标识，仅用于维护系统、菜单和页面关联关系。
+     * 所属菜单标识，用于维护菜单页面关系或筛选页面。
      */
     private Long menuId;
 

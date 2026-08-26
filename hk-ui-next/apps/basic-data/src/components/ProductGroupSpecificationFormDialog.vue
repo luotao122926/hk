@@ -2,7 +2,8 @@
 import {computed, reactive, watch} from 'vue'
 import type {ProductGroupRow, ProductGroupSpecificationRow} from '@hk/core'
 import SystemSelectField from '../../../system/src/components/SystemSelectField.vue'
-import BasicDataStatusSelect from './BasicDataStatusSelect.vue'
+import BasicDataStatusSwitch from './BasicDataStatusSwitch.vue'
+import BasicDataFormDialog from './BasicDataFormDialog.vue'
 
 const props = defineProps<{
   open: boolean
@@ -44,17 +45,9 @@ function handleSubmit() {
 </script>
 
 <template>
-  <div v-if="open" class="group-specification-dialog-mask" role="presentation">
-    <section aria-modal="true" class="group-specification-dialog" role="dialog">
-      <header class="group-specification-dialog__header">
-        <div><span>BASIC DATA</span>
-          <h2>{{ title }}</h2></div>
-        <button aria-label="关闭" class="group-specification-dialog__close" type="button" @click="emit('close')">×
-        </button>
-      </header>
-      <div class="group-specification-dialog__body">
-        <p v-if="errorMessage" class="group-specification-dialog__error">{{ errorMessage }}</p>
-        <div class="group-specification-dialog__grid">
+  <BasicDataFormDialog :error-message="errorMessage" :loading="loading" :open="open" :title="title"
+                       eyebrow="产品组规格" @close="emit('close')" @submit="handleSubmit">
+        <div class="group-specification-dialog__grid system-dialog-grid">
           <label>
             <span>产品组</span>
             <SystemSelectField :model-value="localModel.productGroupId" :options="productGroupSelectOptions"
@@ -67,22 +60,12 @@ function handleSubmit() {
           <label class="group-specification-dialog__full"><span>规格数据</span><textarea
               v-model="localModel.specificationData" maxlength="10000" placeholder="请输入规格数据，可使用 JSON 格式"
               rows="6"/></label>
-          <label><span>状态</span><BasicDataStatusSelect v-model="localModel.status" :include-all="false"/></label>
+          <label><span>状态</span><BasicDataStatusSwitch v-model="localModel.status"/></label>
           <label class="group-specification-dialog__full"><span>备注</span><textarea v-model="localModel.remark"
                                                                                      maxlength="500"
                                                                                      placeholder="请输入备注" rows="3"/></label>
         </div>
-      </div>
-      <footer class="group-specification-dialog__footer">
-        <button class="group-specification-btn group-specification-btn--ghost" type="button" @click="emit('close')">
-          取消
-        </button>
-        <button :disabled="loading" class="group-specification-btn group-specification-btn--primary" type="button"
-                @click="handleSubmit">{{ loading ? '保存中...' : '保存' }}
-        </button>
-      </footer>
-    </section>
-  </div>
+  </BasicDataFormDialog>
 </template>
 
 <style scoped>

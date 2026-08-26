@@ -3,11 +3,13 @@ package com.hk.common.core.mapstruct;
 import java.util.List;
 
 /**
- * Common conversions between entity, DTO and VO models.
+ * 实体、DTO 与 VO 模型之间的通用转换接口。
  *
- * @param <E> entity type
- * @param <D> DTO type
- * @param <V> VO type
+ * @param <E> 实体类型
+ * @param <D> DTO 类型
+ * @param <V> VO 类型
+ * @author hk
+ * @date 2026-08-26 11:08:39
  */
 public interface BaseConvert<E, D, V> {
 

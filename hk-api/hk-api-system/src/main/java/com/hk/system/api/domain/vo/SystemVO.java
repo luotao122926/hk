@@ -5,7 +5,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 /**
- * Response view for a system.
+ * 系统信息视图对象。
  *
  * @author hk
  * @date 2026-07-23 16:00:00
@@ -13,41 +13,49 @@ import lombok.Setter;
 @Getter
 @Setter
 public class SystemVO extends BaseVO {
+
     /**
-     * System identifier.
+     * 系统标识。
      */
     private Long systemId;
+
     /**
-     * System code.
+     * 系统编码。
      */
     private String systemCode;
+
     /**
-     * System display name.
+     * 系统显示名称。
      */
     private String systemName;
+
     /**
-     * System type: 0 for system management, 1 for business platform.
+     * 系统类型，0表示系统管理，1表示业务平台。
      */
     private String systemType;
+
     /**
-     * System icon identifier.
+     * 系统图标标识。
      */
     private String icon;
+
     /**
-     * System entry route.
+     * 系统入口路由。
      */
     private String path;
+
     /**
-     * Display order.
+     * 显示顺序。
      */
     private Integer orderNum;
+
     /**
-     * Enabled status.
+     * 启用状态。
      */
     private String status;
 
     /**
-     * Associated menu identifiers.
+     * 关联的菜单标识。
      */
     private Long[] menuIds;
 }

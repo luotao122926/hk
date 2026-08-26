@@ -6,7 +6,11 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.util.List;
 
 /**
- * Export operations supplied by one Excel business service.
+ * 单个 Excel 业务服务提供的导出操作接口。
+ *
+ * @param <T> 导出数据类型
+ * @author hk
+ * @date 2026-08-26 11:08:39
  */
 public interface ExportStrategy<T> extends ExcelStrategy {
 

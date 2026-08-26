@@ -1,8 +1,9 @@
 <script lang="ts" setup>
 import {reactive, watch} from 'vue'
 import type {ProductGroupRow} from '@hk/core'
-import ItemBooleanSwitch from './ItemBooleanSwitch.vue'
-import BasicDataStatusSelect from './BasicDataStatusSelect.vue'
+import SystemBooleanSwitch from '../../../system/src/components/SystemBooleanSwitch.vue'
+import BasicDataStatusSwitch from './BasicDataStatusSwitch.vue'
+import BasicDataFormDialog from './BasicDataFormDialog.vue'
 
 const props = defineProps<{
   open: boolean
@@ -36,38 +37,24 @@ function handleSubmit() {
 </script>
 
 <template>
-  <div v-if="open" class="product-group-dialog-mask" role="presentation">
-    <section aria-modal="true" class="product-group-dialog" role="dialog">
-      <header class="product-group-dialog__header">
-        <div><span>产品组资料</span>
-          <h2>{{ title }}</h2></div>
-        <button aria-label="关闭" class="product-group-dialog__close" type="button" @click="emit('close')">×</button>
-      </header>
-      <div class="product-group-dialog__body">
-        <p v-if="errorMessage" class="product-group-dialog__error">{{ errorMessage }}</p>
-        <div class="product-group-dialog__grid">
+  <BasicDataFormDialog :error-message="errorMessage" :loading="loading" :open="open" :title="title"
+                       eyebrow="产品组资料" @close="emit('close')" @submit="handleSubmit">
+        <div class="product-group-dialog__grid system-dialog-grid">
           <label><span>产品组代码</span><input v-model.trim="localModel.productGroupCode" maxlength="64"
                                                placeholder="请输入产品组代码"/></label>
           <label><span>产品组名称</span><input v-model.trim="localModel.productGroupName" maxlength="100"
                                                placeholder="请输入产品组名称"/></label>
           <label class="product-group-switch-field">
             <span>自定义规格</span>
-            <ItemBooleanSwitch v-model="localModel.customSpecEnabled" disabled-text="未启用" enabled-text="已启用"/>
+            <SystemBooleanSwitch v-model="localModel.customSpecEnabled" active-label="已启用" active-value="1"
+                                 inactive-label="未启用" inactive-value="0"/>
           </label>
-          <label><span>状态</span><BasicDataStatusSelect v-model="localModel.status" :include-all="false"/></label>
+          <label><span>状态</span><BasicDataStatusSwitch v-model="localModel.status"/></label>
           <label class="product-group-dialog__full"><span>备注</span><textarea v-model="localModel.remark"
                                                                                maxlength="500" placeholder="请输入备注"
                                                                                rows="3"/></label>
         </div>
-      </div>
-      <footer class="product-group-dialog__footer">
-        <button class="product-group-btn product-group-btn--ghost" type="button" @click="emit('close')">取消</button>
-        <button :disabled="loading" class="product-group-btn product-group-btn--primary" type="button"
-                @click="handleSubmit">{{ loading ? '保存中...' : '保存' }}
-        </button>
-      </footer>
-    </section>
-  </div>
+  </BasicDataFormDialog>
 </template>
 
 <style scoped>

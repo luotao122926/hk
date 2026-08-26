@@ -2,9 +2,8 @@
 import {onMounted} from 'vue'
 import {formatDisplayTime, showNotice} from '@hk/core'
 import ProductionLineFormDialog from '../components/ProductionLineFormDialog.vue'
-import BasicDataPagination from '../components/BasicDataPagination.vue'
-import BasicDataStatusSelect from '../components/BasicDataStatusSelect.vue'
-import SystemMoreActions from '../../../system/src/components/SystemMoreActions.vue'
+import SystemPagination from '../../../system/src/components/SystemPagination.vue'
+import SystemDynamicQueryBar from '../../../system/src/components/SystemDynamicQueryBar.vue'
 import {useProductionLines} from '../composables/useProductionLines'
 
 const {
@@ -41,22 +40,12 @@ onMounted(fetchProductionLines)
     </header>
 
     <section class="item-filter-band hk-panel basic-data-toolbar">
-      <label class="basic-data-field"><span>产线编码</span><input v-model.trim="query.lineCode" placeholder="请输入产线编码"
-                                         @keyup.enter="handleSearch"/></label>
-      <label class="basic-data-field"><span>产线名称</span><input v-model.trim="query.lineName" placeholder="请输入产线名称"
-                                         @keyup.enter="handleSearch"/></label>
-      <label class="basic-data-field"><span>组织名称</span><input v-model.trim="query.orgName" placeholder="请输入组织名称"
-                                         @keyup.enter="handleSearch"/></label>
-      <label class="basic-data-field"><span>状态</span><BasicDataStatusSelect v-model="query.status"/></label>
-      <div class="item-filter-band__actions basic-data-actions">
-        <button :disabled="loading" class="item-command item-command--primary basic-data-command basic-data-command--primary"
-                data-button-name="查询" type="button" @click="handleSearch">
-          {{ loading ? '查询中...' : '查询' }}
-        </button>
+      <SystemDynamicQueryBar :loading="loading" :query="query" @reset="handleReset" @search="handleSearch">
+        <template #actions>
         <button class="item-command item-command--primary basic-data-command basic-data-command--primary"
                 data-button-name="新增" type="button" @click="openCreateForm">新增</button>
-        <SystemMoreActions><button data-button-name="重置" type="button" @click="handleReset">重置</button></SystemMoreActions>
-      </div>
+        </template>
+      </SystemDynamicQueryBar>
     </section>
 
     <section class="item-results hk-panel basic-data-results">
@@ -66,13 +55,13 @@ onMounted(fetchProductionLines)
         <table v-if="hasRows" class="item-table">
           <thead>
           <tr>
-            <th>ID</th>
-            <th>产线编码</th>
-            <th>产线名称</th>
-            <th>组织ID</th>
-            <th>组织名称</th>
-            <th>状态</th>
-            <th>创建时间</th>
+            <th data-column-code="id">ID</th>
+            <th data-column-code="lineCode">产线编码</th>
+            <th data-column-code="lineName">产线名称</th>
+            <th data-column-code="orgId">组织ID</th>
+            <th data-column-code="orgName">组织名称</th>
+            <th data-column-code="status">状态</th>
+            <th data-column-code="createTime">创建时间</th>
             <th class="item-table__operation system-table-operation-column">操作</th>
           </tr>
           </thead>
@@ -88,8 +77,8 @@ onMounted(fetchProductionLines)
             <td>{{ formatDisplayTime(row.createTime) || '-' }}</td>
             <td class="system-table-operation-cell">
               <div class="item-row-actions basic-data-row-actions">
-                <button type="button" @click="openEditForm(row.id || '')">编辑</button>
-                <button class="is-danger" type="button" @click="handleDelete(row.id || 0, row.lineName)">删除</button>
+                <button data-button-name="编辑" type="button" @click="openEditForm(row.id || '')">编辑</button>
+                <button class="is-danger" data-button-name="删除" type="button" @click="handleDelete(row.id || 0, row.lineName)">删除</button>
               </div>
             </td>
           </tr>
@@ -98,7 +87,7 @@ onMounted(fetchProductionLines)
         <div v-else-if="loading" class="item-empty">正在加载产线数据...</div>
         <div v-else class="item-empty">暂无产线数据</div>
       </div>
-      <BasicDataPagination v-model:page-num="query.pageNum" v-model:page-size="query.pageSize"
+      <SystemPagination v-model:page-num="query.pageNum" v-model:page-size="query.pageSize"
                            :total="total" @change="fetchProductionLines"/>
     </section>
 

@@ -5,10 +5,38 @@
  * 产品组规格、设备、工具、客户。
  *
  * 本脚本可重复执行，只创建或校正页面、按钮和列数据，
- * 不创建菜单，不绑定系统、菜单和页面，也不自动向角色授予权限。
+ * 不创建菜单，不绑定系统、菜单和页面；只为已拥有页面权限的角色补齐按钮和列授权。
  */
 set names utf8mb4;
 start transaction;
+
+/*
+ * 历史 IBP 脚本曾为同一业务组件创建系统专属页面。页面资源应当全局复用，
+ * 因此直接校正原记录，保留 page_id 以及既有菜单、角色关联。
+ */
+drop temporary table if exists tmp_basic_data_legacy_page;
+create temporary table tmp_basic_data_legacy_page
+(
+    legacy_route_name varchar(50) not null primary key,
+    route_name        varchar(50) not null
+);
+
+insert into tmp_basic_data_legacy_page(legacy_route_name, route_name)
+values ('ibp-production-organization', 'organizations'),
+       ('ibp-warehouse-information', 'warehouses'),
+       ('ibp-customer-information', 'customers'),
+       ('ibp-material-data', 'items'),
+       ('ibp-substitute-material-data', 'item-substitutes'),
+       ('ibp-product-group', 'product-groups'),
+       ('ibp-production-line', 'production-lines'),
+       ('ibp-equipment-information', 'equipments'),
+       ('ibp-tooling-information', 'tools');
+
+update sys_page page
+    join tmp_basic_data_legacy_page legacy on legacy.legacy_route_name = page.route_name
+    left join sys_page canonical on canonical.route_name = legacy.route_name
+set page.route_name = legacy.route_name
+where canonical.page_id is null;
 
 drop
 temporary table if exists tmp_basic_data_page;
@@ -85,58 +113,57 @@ temporary table tmp_basic_data_button
 );
 
 insert into tmp_basic_data_button(route_name, btn_name, order_num)
-values ('production-lines', '新增产线', 1),
+values ('production-lines', '新增', 1),
        ('production-lines', '查询', 2),
        ('production-lines', '重置', 3),
        ('production-lines', '编辑', 4),
        ('production-lines', '删除', 5),
-       ('organizations', '新增组织', 1),
+       ('organizations', '新增', 1),
        ('organizations', '查询', 2),
        ('organizations', '重置', 3),
-       ('organizations', '新增子组织', 4),
-       ('organizations', '编辑', 5),
-       ('organizations', '删除', 6),
-       ('warehouses', '新增仓库', 1),
+       ('organizations', '编辑', 4),
+       ('organizations', '删除', 5),
+       ('warehouses', '新增', 1),
        ('warehouses', '查询', 2),
        ('warehouses', '重置', 3),
        ('warehouses', '编辑', 4),
        ('warehouses', '删除', 5),
-       ('product-groups', '新增产品组', 1),
+       ('product-groups', '新增', 1),
        ('product-groups', '查询', 2),
        ('product-groups', '重置', 3),
        ('product-groups', '编辑', 4),
        ('product-groups', '删除', 5),
-       ('items', '新增物料', 1),
+       ('items', '新增', 1),
        ('items', '查询', 2),
        ('items', '重置', 3),
        ('items', '编辑', 4),
        ('items', '删除', 5),
-       ('item-substitutes', '新增替代关系', 1),
+       ('item-substitutes', '新增', 1),
        ('item-substitutes', '查询', 2),
        ('item-substitutes', '重置', 3),
        ('item-substitutes', '编辑', 4),
        ('item-substitutes', '删除', 5),
-       ('item-specifications', '新增物料规格', 1),
+       ('item-specifications', '新增', 1),
        ('item-specifications', '查询', 2),
        ('item-specifications', '重置', 3),
        ('item-specifications', '编辑', 4),
        ('item-specifications', '删除', 5),
-       ('product-group-specifications', '新增产品组规格', 1),
+       ('product-group-specifications', '新增', 1),
        ('product-group-specifications', '查询', 2),
        ('product-group-specifications', '重置', 3),
        ('product-group-specifications', '编辑', 4),
        ('product-group-specifications', '删除', 5),
-       ('equipments', '新增设备', 1),
+       ('equipments', '新增', 1),
        ('equipments', '查询', 2),
        ('equipments', '重置', 3),
        ('equipments', '编辑', 4),
        ('equipments', '删除', 5),
-       ('tools', '新增工具', 1),
+       ('tools', '新增', 1),
        ('tools', '查询', 2),
        ('tools', '重置', 3),
        ('tools', '编辑', 4),
        ('tools', '删除', 5),
-       ('customers', '新增客户', 1),
+       ('customers', '新增', 1),
        ('customers', '查询', 2),
        ('customers', '重置', 3),
        ('customers', '编辑', 4),
@@ -381,12 +408,36 @@ end
     page_column.update_time = sysdate(),
     page_column.remark      = concat(page.page_name, '页面列权限');
 
-drop
-temporary table if exists tmp_basic_data_column;
-drop
-temporary table if exists tmp_basic_data_button;
-drop
-temporary table if exists tmp_basic_data_page;
+/*
+ * 页面授权早于按钮、列资源创建时，只补齐已经拥有该页面访问权的角色。
+ * system_id 与 menu_id 继续保留权限上下文，不把页面资源绑定到单一系统。
+ */
+insert ignore into sys_role_btn(role_id, system_id, menu_id, page_id, btn_id)
+select role_page.role_id,
+       role_page.system_id,
+       role_page.menu_id,
+       role_page.page_id,
+       button.btn_id
+from sys_role_page role_page
+         join sys_page page on page.page_id = role_page.page_id
+         join tmp_basic_data_page definition on definition.route_name = page.route_name
+         join sys_btn button on button.page_id = page.page_id and button.status = '0';
+
+insert ignore into sys_role_column(role_id, system_id, menu_id, page_id, column_id)
+select role_page.role_id,
+       role_page.system_id,
+       role_page.menu_id,
+       role_page.page_id,
+       page_column.column_id
+from sys_role_page role_page
+         join sys_page page on page.page_id = role_page.page_id
+         join tmp_basic_data_page definition on definition.route_name = page.route_name
+         join sys_column page_column on page_column.page_id = page.page_id and page_column.status = '0';
+
+drop temporary table if exists tmp_basic_data_column;
+drop temporary table if exists tmp_basic_data_button;
+drop temporary table if exists tmp_basic_data_page;
+drop temporary table if exists tmp_basic_data_legacy_page;
 
 commit;
 

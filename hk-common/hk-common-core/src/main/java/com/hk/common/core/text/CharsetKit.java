@@ -45,7 +45,7 @@ public class CharsetKit {
      * 转换为Charset对象
      *
      * @param charset 字符集，为空则返回默认字符集
-     * @return Charset
+     * @return 字符集对象
      */
     public static Charset charset(String charset) {
         return StringUtils.isEmpty(charset) ? Charset.defaultCharset() : Charset.forName(charset);

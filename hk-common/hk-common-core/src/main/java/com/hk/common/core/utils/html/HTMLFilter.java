@@ -13,8 +13,8 @@ import java.util.regex.Pattern;
  */
 public final class HTMLFilter {
     /**
-     * regex flag union representing /si modifiers in php
-     **/
+     * 表示 PHP 中 /si 修饰符组合的正则表达式标志。
+     */
     private static final int REGEX_FLAGS_SI = Pattern.CASE_INSENSITIVE | Pattern.DOTALL;
 
     private static final Pattern P_COMMENTS = Pattern.compile("<!--(.*?)-->", Pattern.DOTALL);
@@ -63,70 +63,72 @@ public final class HTMLFilter {
 
     private static final Pattern P_BOTH_ARROWS = Pattern.compile("<>");
 
-    // @xxx could grow large... maybe use sesat's ReferenceMap
+    /**
+     * 此缓存可能持续增长，后续可考虑使用弱引用映射实现。
+     */
     private static final ConcurrentMap<String, Pattern> P_REMOVE_PAIR_BLANKS = new ConcurrentHashMap<>();
 
     private static final ConcurrentMap<String, Pattern> P_REMOVE_SELF_BLANKS = new ConcurrentHashMap<>();
 
     /**
-     * set of allowed html elements, along with allowed attributes for each element
-     **/
+     * 允许的 HTML 元素及每个元素允许的属性。
+     */
     private final Map<String, List<String>> vAllowed;
 
     /**
-     * counts of open tags for each (allowable) html element
-     **/
+     * 每个允许的 HTML 元素尚未闭合的标签数量。
+     */
     private final Map<String, Integer> vTagCounts = new HashMap<>();
 
     /**
-     * html elements which must always be self-closing (e.g. "<img />")
-     **/
+     * 必须自闭合的 HTML 元素，例如 {@code <img />}。
+     */
     private final String[] vSelfClosingTags;
 
     /**
-     * html elements which must always have separate opening and closing tags (e.g. "<b></b>")
-     **/
+     * 必须具有独立开始和结束标签的 HTML 元素，例如 {@code <b></b>}。
+     */
     private final String[] vNeedClosingTags;
 
     /**
-     * set of disallowed html elements
-     **/
+     * 禁止使用的 HTML 元素。
+     */
     private final String[] vDisallowed;
 
     /**
-     * attributes which should be checked for valid protocols
-     **/
+     * 需要校验协议有效性的属性。
+     */
     private final String[] vProtocolAtts;
 
     /**
-     * allowed protocols
-     **/
+     * 允许使用的协议。
+     */
     private final String[] vAllowedProtocols;
 
     /**
-     * tags which should be removed if they contain no content (e.g. "<b></b>" or "<b />")
-     **/
+     * 内容为空时应移除的标签，例如 {@code <b></b>} 或 {@code <b />}。
+     */
     private final String[] vRemoveBlanks;
 
     /**
-     * entities allowed within html markup
-     **/
+     * HTML 标记中允许使用的实体。
+     */
     private final String[] vAllowedEntities;
 
     /**
-     * flag determining whether comments are allowed in input String.
+     * 是否移除输入字符串中的注释。
      */
     private final boolean stripComment;
     private final boolean encodeQuotes;
 
     /**
-     * flag determining whether to try to make tags when presented with "unbalanced" angle brackets (e.g. "<b text </b>"
-     * becomes "<b> text </b>"). If set to false, unbalanced angle brackets will be html escaped.
+     * 遇到不配对的尖括号时是否尝试补全标签。例如，将 {@code <b text </b>} 补全为
+     * {@code <b> text </b>}；设置为 {@code false} 时将转义不配对的尖括号。
      */
     private final boolean alwaysMakeTags;
 
     /**
-     * Default constructor.
+     * 使用默认白名单配置创建 HTML 过滤器。
      */
     public HTMLFilter() {
         vAllowed = new HashMap<>();
@@ -152,7 +154,10 @@ public final class HTMLFilter {
         vSelfClosingTags = new String[]{"img"};
         vNeedClosingTags = new String[]{"a", "b", "strong", "i", "em"};
         vDisallowed = new String[]{};
-        vAllowedProtocols = new String[]{"http", "mailto", "https"}; // no ftp.
+        /**
+         * 默认不允许 FTP 协议。
+         */
+        vAllowedProtocols = new String[]{"http", "mailto", "https"};
         vProtocolAtts = new String[]{"src", "href"};
         vRemoveBlanks = new String[]{"a", "b", "strong", "i", "em"};
         vAllowedEntities = new String[]{"amp", "gt", "lt", "quot"};
@@ -162,9 +167,9 @@ public final class HTMLFilter {
     }
 
     /**
-     * Map-parameter configurable constructor.
+     * 使用映射参数创建可配置的 HTML 过滤器。
      *
-     * @param conf map containing configuration. keys match field names.
+     * @param conf 配置映射，键名与字段名称一致
      */
     @SuppressWarnings("unchecked")
     public HTMLFilter(final Map<String, Object> conf) {
@@ -191,8 +196,9 @@ public final class HTMLFilter {
         alwaysMakeTags = conf.containsKey("alwaysMakeTags") ? (Boolean) conf.get("alwaysMakeTags") : true;
     }
 
-    // ---------------------------------------------------------------
-    // my versions of some PHP library functions
+    /**
+     * 本类使用的 PHP 库函数兼容实现。
+     */
     public static String chr(final int decimal) {
         return String.valueOf((char) decimal);
     }
@@ -211,8 +217,6 @@ public final class HTMLFilter {
         return m.replaceAll(replacement);
     }
 
-    // ---------------------------------------------------------------
-
     private static boolean inArray(final String s, final String[] array) {
         for (String item : array) {
             if (item != null && item.equals(s)) {
@@ -227,10 +231,10 @@ public final class HTMLFilter {
     }
 
     /**
-     * given a user submitted input String, filter out any invalid or restricted html.
+     * 过滤用户提交字符串中无效或受限的 HTML 内容。
      *
-     * @param input text (i.e. submitted by a user) than may contain html
-     * @return "clean" version of input, with only valid, whitelisted html elements allowed
+     * @param input 可能包含 HTML 的用户输入文本
+     * @return 仅保留有效白名单 HTML 元素的清理结果
      */
     public String filter(final String input) {
         reset();
@@ -271,26 +275,24 @@ public final class HTMLFilter {
 
     private String balanceHTML(String s) {
         if (alwaysMakeTags) {
-            //
-            // try and form html
-            //
+            /**
+             * 尝试补全 HTML 标签。
+             */
             s = regexReplace(P_END_ARROW, "", s);
             // 不追加结束标签
             s = regexReplace(P_BODY_TO_END, "<$1>", s);
             s = regexReplace(P_XML_CONTENT, "$1<$2", s);
 
         } else {
-            //
-            // escape stray brackets
-            //
+            /**
+             * 转义游离的尖括号。
+             */
             s = regexReplace(P_STRAY_LEFT_ARROW, "&lt;$1", s);
             s = regexReplace(P_STRAY_RIGHT_ARROW, "$1$2&gt;<", s);
 
-            //
-            // the last regexp causes '<>' entities to appear
-            // (we need to do a lookahead assertion so that the last bracket can
-            // be used in the next pass of the regexp)
-            //
+            /**
+             * 上一个正则处理会产生 {@code <>}，此处通过前瞻断言保留右括号供下一轮匹配使用。
+             */
             s = regexReplace(P_BOTH_ARROWS, "", s);
         }
 
@@ -308,8 +310,9 @@ public final class HTMLFilter {
         }
         m.appendTail(buf);
 
-        // these get tallied in processTag
-        // (remember to reset before subsequent calls to filter method)
+        /**
+         * 标签数量在 processTag 中累计，再次调用 filter 前需要重置。
+         */
         final StringBuilder sBuilder = new StringBuilder(buf.toString());
         for (String key : vTagCounts.keySet()) {
             for (int ii = 0; ii < vTagCounts.get(key); ii++) {
@@ -338,7 +341,9 @@ public final class HTMLFilter {
     }
 
     private String processTag(final String s) {
-        // ending tags
+        /**
+         * 处理结束标签。
+         */
         Matcher m = P_END_TAG.matcher(s);
         if (m.find()) {
             final String name = m.group(1).toLowerCase();
@@ -352,7 +357,9 @@ public final class HTMLFilter {
             }
         }
 
-        // starting tags
+        /**
+         * 处理开始标签。
+         */
         m = P_START_TAG.matcher(s);
         if (m.find()) {
             final String name = m.group(1).toLowerCase();
@@ -416,7 +423,9 @@ public final class HTMLFilter {
             }
         }
 
-        // comments
+        /**
+         * 处理 HTML 注释。
+         */
         m = P_COMMENT.matcher(s);
         if (!stripComment && m.find()) {
             return "<" + m.group() + ">";
@@ -431,7 +440,9 @@ public final class HTMLFilter {
         if (m.find()) {
             final String protocol = m.group(1);
             if (!inArray(protocol, vAllowedProtocols)) {
-                // bad protocol, turn into local anchor link instead
+                /**
+                 * 将不允许的协议转换为本地锚点链接。
+                 */
                 s = "#" + s.substring(protocol.length() + 1);
                 if (s.startsWith("#//")) {
                     s = "#" + s.substring(3);
@@ -481,7 +492,9 @@ public final class HTMLFilter {
     private String validateEntities(final String s) {
         StringBuffer buf = new StringBuffer();
 
-        // validate entities throughout the string
+        /**
+         * 校验字符串中的所有 HTML 实体。
+         */
         Matcher m = P_VALID_ENTITIES.matcher(s);
         while (m.find()) {
             final String one = m.group(1); // ([^&;]*)

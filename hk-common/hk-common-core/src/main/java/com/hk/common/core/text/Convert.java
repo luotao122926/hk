@@ -514,7 +514,7 @@ public class Convert {
      * @param clazz        Enum的Class
      * @param value        值
      * @param defaultValue 默认值
-     * @return Enum
+     * @return 转换后的枚举值
      */
     public static <E extends Enum<E>> E toEnum(Class<E> clazz, Object value, E defaultValue) {
         if (value == null) {
@@ -542,7 +542,7 @@ public class Convert {
      *
      * @param clazz Enum的Class
      * @param value 值
-     * @return Enum
+     * @return 转换后的枚举值
      */
     public static <E extends Enum<E>> E toEnum(Class<E> clazz, Object value) {
         return toEnum(clazz, value, null);
@@ -757,7 +757,7 @@ public class Convert {
     /**
      * 半角转全角
      *
-     * @param input String.
+     * @param input 待转换字符串
      * @return 全角字符串.
      */
     public static String toSBC(String input) {
@@ -767,7 +767,7 @@ public class Convert {
     /**
      * 半角转全角
      *
-     * @param input         String
+     * @param input 待转换字符串
      * @param notConvertSet 不替换的字符集合
      * @return 全角字符串.
      */
@@ -792,7 +792,7 @@ public class Convert {
     /**
      * 全角转半角
      *
-     * @param input String.
+     * @param input 待转换字符串
      * @return 半角字符串
      */
     public static String toDBC(String input) {

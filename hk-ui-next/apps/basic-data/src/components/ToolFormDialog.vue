@@ -2,7 +2,8 @@
 import {reactive, watch} from 'vue'
 import type {ToolRow} from '@hk/core'
 import SystemDatePicker from '../../../system/src/components/SystemDatePicker.vue'
-import BasicDataStatusSelect from './BasicDataStatusSelect.vue'
+import BasicDataStatusSwitch from './BasicDataStatusSwitch.vue'
+import BasicDataFormDialog from './BasicDataFormDialog.vue'
 
 const props = defineProps<{
   open: boolean
@@ -40,34 +41,19 @@ function handleSubmit() {
 </script>
 
 <template>
-  <div v-if="open" class="tool-dialog-mask" role="presentation">
-    <section aria-modal="true" class="tool-dialog" role="dialog">
-      <header class="tool-dialog__header">
-        <div><span>工具资料</span>
-          <h2>{{ title }}</h2></div>
-        <button aria-label="关闭" class="tool-dialog__close" type="button" @click="emit('close')">×</button>
-      </header>
-      <div class="tool-dialog__body">
-        <p v-if="errorMessage" class="tool-dialog__error">{{ errorMessage }}</p>
-        <div class="tool-dialog__grid">
+  <BasicDataFormDialog :error-message="errorMessage" :loading="loading" :open="open" :title="title"
+                       eyebrow="工具资料" @close="emit('close')" @submit="handleSubmit">
+        <div class="tool-dialog__grid system-dialog-grid">
           <label><span>工具代码</span><input v-model.trim="localModel.toolCode" maxlength="64"
                                              placeholder="请输入工具代码"/></label>
           <label><span>工具名称</span><input v-model.trim="localModel.toolName" maxlength="100"
                                              placeholder="请输入工具名称"/></label>
           <label><span>到货时间</span><SystemDatePicker v-model="localModel.arrivalTime" type="datetime-local"/></label>
-          <label><span>状态</span><BasicDataStatusSelect v-model="localModel.status" :include-all="false"/></label>
+          <label><span>状态</span><BasicDataStatusSwitch v-model="localModel.status"/></label>
           <label class="tool-dialog__full"><span>备注</span><textarea v-model="localModel.remark" maxlength="500"
                                                                       placeholder="请输入备注" rows="3"/></label>
         </div>
-      </div>
-      <footer class="tool-dialog__footer">
-        <button class="tool-btn tool-btn--ghost" type="button" @click="emit('close')">取消</button>
-        <button :disabled="loading" class="tool-btn tool-btn--primary" type="button" @click="handleSubmit">
-          {{ loading ? '保存中...' : '保存' }}
-        </button>
-      </footer>
-    </section>
-  </div>
+  </BasicDataFormDialog>
 </template>
 
 <style scoped>

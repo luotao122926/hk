@@ -3,10 +3,12 @@ package com.hk.auth.controller;
 import com.hk.auth.form.LoginBody;
 import com.hk.auth.form.RegisterBody;
 import com.hk.auth.form.UnLockBody;
+import com.hk.auth.service.CaptchaService;
 import com.hk.auth.service.SysLoginService;
 import com.hk.common.core.domain.R;
 import com.hk.common.core.utils.JwtUtils;
 import com.hk.common.core.utils.StringUtils;
+import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.security.annotation.ApiWhitelist;
 import com.hk.common.security.auth.AuthUtil;
 import com.hk.common.security.service.TokenService;
@@ -16,6 +18,7 @@ import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
@@ -39,6 +42,20 @@ public class TokenController {
     @Resource
     private SysLoginService sysLoginService;
 
+    @Resource
+    private CaptchaService captchaService;
+
+    /**
+     * 生成登录或注册使用的验证码。
+     *
+     * @return 验证码图片及唯一标识
+     */
+    @GetMapping("code")
+    @ApiWhitelist
+    public AjaxResult code() {
+        return captchaService.createCaptcha();
+    }
+
     /**
      * 校验用户凭证并签发访问令牌。
      *
@@ -49,6 +66,7 @@ public class TokenController {
     @ApiWhitelist
     public R<?> login(@RequestBody LoginBody form) {
         long requestStartNanos = System.nanoTime();
+        captchaService.checkCaptcha(form.getCode(), form.getUuid());
         LoginUser userInfo = sysLoginService.login(form.getUsername(), form.getPassword());
         long authenticationMillis = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - requestStartNanos);
         long tokenStartNanos = System.nanoTime();
@@ -88,6 +106,7 @@ public class TokenController {
     @PostMapping("register")
     @ApiWhitelist
     public R<?> register(@RequestBody RegisterBody registerBody) {
+        captchaService.checkCaptcha(registerBody.getCode(), registerBody.getUuid());
         // 用户注册
         sysLoginService.register(registerBody.getUsername(), registerBody.getPassword());
         return R.ok();

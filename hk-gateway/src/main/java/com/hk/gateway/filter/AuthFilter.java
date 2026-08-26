@@ -18,8 +18,10 @@ import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Mono;
 
 /**
- * Adds trusted user headers for valid tokens. Authentication and API whitelist
- * decisions are made by the downstream service interceptor.
+ * 为有效令牌添加可信用户请求头，认证与 API 白名单由下游服务拦截器判定。
+ *
+ * @author hk
+ * @date 2026-08-26 11:08:39
  */
 @Component
 public class AuthFilter implements GlobalFilter, Ordered {

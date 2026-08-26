@@ -2,7 +2,8 @@
 import {computed, reactive, watch} from 'vue'
 import type {OrganizationRow, WarehouseRow} from '@hk/core'
 import SystemSelectField from '../../../system/src/components/SystemSelectField.vue'
-import BasicDataStatusSelect from './BasicDataStatusSelect.vue'
+import BasicDataStatusSwitch from './BasicDataStatusSwitch.vue'
+import BasicDataFormDialog from './BasicDataFormDialog.vue'
 
 const props = defineProps<{
   open: boolean
@@ -52,16 +53,9 @@ function handleSubmit() {
 </script>
 
 <template>
-  <div v-if="open" class="warehouse-dialog-mask" role="presentation">
-    <section aria-modal="true" class="warehouse-dialog" role="dialog">
-      <header class="warehouse-dialog__header">
-        <div><span>仓库资料</span>
-          <h2>{{ title }}</h2></div>
-        <button aria-label="关闭" class="warehouse-dialog__close" type="button" @click="emit('close')">×</button>
-      </header>
-      <div class="warehouse-dialog__body">
-        <p v-if="errorMessage" class="warehouse-dialog__error">{{ errorMessage }}</p>
-        <div class="warehouse-dialog__grid">
+  <BasicDataFormDialog :error-message="errorMessage" :loading="loading" :open="open" :title="title"
+                       eyebrow="仓库资料" @close="emit('close')" @submit="handleSubmit">
+        <div class="warehouse-dialog__grid system-dialog-grid">
           <label><span>仓库代码</span><input v-model.trim="localModel.warehouseCode" maxlength="64"
                                              placeholder="请输入仓库代码"/></label>
           <label><span>仓库名称</span><input v-model.trim="localModel.warehouseName" maxlength="100"
@@ -75,19 +69,11 @@ function handleSubmit() {
           <label class="warehouse-dialog__full"><span>仓库地址</span><input v-model.trim="localModel.warehouseAddress"
                                                                             maxlength="255"
                                                                             placeholder="请输入仓库地址"/></label>
-          <label><span>状态</span><BasicDataStatusSelect v-model="localModel.status" :include-all="false"/></label>
+          <label><span>状态</span><BasicDataStatusSwitch v-model="localModel.status"/></label>
           <label class="warehouse-dialog__full"><span>备注</span><textarea v-model="localModel.remark" maxlength="500"
                                                                            placeholder="请输入备注" rows="3"/></label>
         </div>
-      </div>
-      <footer class="warehouse-dialog__footer">
-        <button class="warehouse-btn warehouse-btn--ghost" type="button" @click="emit('close')">取消</button>
-        <button :disabled="loading" class="warehouse-btn warehouse-btn--primary" type="button" @click="handleSubmit">
-          {{ loading ? '保存中...' : '保存' }}
-        </button>
-      </footer>
-    </section>
-  </div>
+  </BasicDataFormDialog>
 </template>
 
 <style scoped>

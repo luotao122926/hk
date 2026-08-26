@@ -6,7 +6,10 @@ import lombok.Setter;
 
 
 /**
- * RoleVO
+ * 角色信息视图对象。
+ *
+ * @author hk
+ * @date 2026-08-26 11:08:39
  */
 @Getter
 @Setter
@@ -14,51 +17,78 @@ public class RoleVO extends BaseVO {
 
     private static final long serialVersionUID = 1L;
 
+    /**
+     * 角色标识。
+     */
     private Long roleId;
 
+    /**
+     * 角色名称。
+     */
     private String roleName;
 
+    /**
+     * 角色权限字符。
+     */
     private String roleKey;
 
+    /**
+     * 角色显示顺序。
+     */
     private Integer roleSort;
 
+    /**
+     * 数据权限范围。
+     */
     private String dataScope;
 
     /**
-     * 鑿滃崟鏍戦€夋嫨椤规槸鍚﹀叧鑱旀樉绀?
+     * 菜单树选择项是否关联显示。
      */
     private boolean menuCheckStrictly;
 
     /**
-     * 閮ㄩ棬鏍戦€夋嫨椤规槸鍚﹀叧鑱旀樉绀?
+     * 部门树选择项是否关联显示。
      */
     private boolean deptCheckStrictly;
 
+    /**
+     * 角色状态。
+     */
     private String status;
 
     /**
-     * 鍒犻櫎鏍囧織
+     * 删除标志。
      */
     private String delFlag;
 
     /**
-     * 鐢ㄦ埛鏄惁瀛樺湪姝よ鑹叉爣璇?
+     * 用户是否已关联此角色。
      */
     private boolean flag = false;
 
     /**
-     * 鑿滃崟缁?
+     * 菜单标识集合。
      */
     private Long[] menuIds;
 
+    /**
+     * 系统标识集合。
+     */
     private Long[] systemIds;
 
+    /**
+     * 页面标识集合。
+     */
     private Long[] pageIds;
 
+    /**
+     * 按钮标识集合。
+     */
     private Long[] btnIds;
 
     /**
-     * Authorized column identifiers.
+     * 已授权的列标识集合。
      */
     private Long[] columnIds;
 
@@ -68,11 +98,8 @@ public class RoleVO extends BaseVO {
     private Long[] tenantIds;
 
     /**
-     * 閮ㄩ棬缁?
+     * 部门标识集合。
      */
     private Long[] deptIds;
 
-    /**
-     * 瑙掕壊鑿滃崟鏉冮檺
-     */
 }

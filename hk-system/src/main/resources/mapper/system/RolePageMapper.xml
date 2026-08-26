@@ -7,6 +7,14 @@
         <result property="menuId" column="menu_id"/>
         <result property="pageId" column="page_id"/>
     </resultMap>
+    <select id="selectByRoleIds" resultMap="Result">
+        select role_id, system_id, menu_id, page_id
+        from sys_role_page
+        where role_id in
+        <foreach collection="roleIds" item="roleId" open="(" separator="," close=")">
+            #{roleId}
+        </foreach>
+    </select>
     <select id="selectPageIdsByRoleId" resultType="java.lang.Long">
         select page_id
         from sys_role_page

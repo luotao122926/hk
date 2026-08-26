@@ -8,7 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Complete permission resource tree cached with the authenticated user.
+ * 登录用户缓存的完整权限资源树。
  *
  * @author hk
  * @date 2026-07-23 16:00:00
@@ -16,15 +16,16 @@ import java.util.List;
 @Getter
 @Setter
 public class PermissionResource implements Serializable {
+
     private static final long serialVersionUID = 1L;
 
     /**
-     * Systems visible to the authenticated user.
+     * 登录用户可见的系统资源。
      */
     private List<SystemResource> systems = new ArrayList<>();
 
     /**
-     * System-level permission resource.
+     * 系统级权限资源。
      *
      * @author hk
      * @date 2026-07-23 16:00:00
@@ -32,44 +33,52 @@ public class PermissionResource implements Serializable {
     @Getter
     @Setter
     public static class SystemResource implements Serializable {
+
         private static final long serialVersionUID = 1L;
 
         /**
-         * System identifier.
+         * 系统标识。
          */
         private Long systemId;
+
         /**
-         * System code.
+         * 系统编码。
          */
         private String code;
+
         /**
-         * System display name.
+         * 系统显示名称。
          */
         private String name;
+
         /**
-         * System type.
+         * 系统类型。
          */
         private String systemType;
+
         /**
-         * System icon identifier.
+         * 系统图标标识。
          */
         private String icon;
+
         /**
-         * System entry route.
+         * 系统入口路由。
          */
         private String path;
+
         /**
-         * System display order.
+         * 系统显示顺序。
          */
         private Integer orderNum;
+
         /**
-         * Menus available in this system.
+         * 系统下可用的菜单资源。
          */
         private List<MenuResource> menus = new ArrayList<>();
     }
 
     /**
-     * Menu-level permission resource.
+     * 菜单级权限资源。
      *
      * @author hk
      * @date 2026-07-23 16:00:00
@@ -80,31 +89,37 @@ public class PermissionResource implements Serializable {
         private static final long serialVersionUID = 1L;
 
         /**
-         * Menu identifier.
+         * 菜单标识。
          */
         private Long menuId;
+
         /**
-         * Menu display name.
+         * 菜单显示名称。
          */
         private String name;
+
         /**
-         * Parent menu identifier.
+         * 父菜单标识。
          */
         private Long parentId;
+
         /**
-         * Menu display order.
+         * 菜单显示顺序。
          */
         private Integer orderNum;
+
         /**
-         * Menu route path.
+         * 菜单路由路径。
          */
         private String path;
+
         /**
-         * Menu icon identifier.
+         * 菜单图标标识。
          */
         private String icon;
+
         /**
-         * Pages available below this menu.
+         * 菜单下可用的页面资源。
          */
         private List<PageResource> pages = new ArrayList<>();
 
@@ -115,7 +130,7 @@ public class PermissionResource implements Serializable {
     }
 
     /**
-     * Page-level permission resource.
+     * 页面级权限资源。
      *
      * @author hk
      * @date 2026-07-23 16:00:00
@@ -126,35 +141,42 @@ public class PermissionResource implements Serializable {
         private static final long serialVersionUID = 1L;
 
         /**
-         * Page identifier.
+         * 页面标识。
          */
         private Long pageId;
+
         /**
-         * Page display name.
+         * 页面显示名称。
          */
         private String name;
+
         /**
-         * Parent page identifier.
+         * 父页面标识。
          */
         private Long parentId;
+
         /**
-         * Page display order.
+         * 页面显示顺序。
          */
         private Integer orderNum;
+
         /**
-         * Page route path.
+         * 页面路由路径。
          */
         private String path;
+
         /**
-         * Page component name.
+         * 页面组件名称。
          */
         private String component;
+
         /**
-         * Page route name.
+         * 页面路由名称。
          */
         private String routeName;
+
         /**
-         * Page icon identifier.
+         * 页面图标标识。
          */
         private String icon;
 
@@ -164,11 +186,12 @@ public class PermissionResource implements Serializable {
         private boolean columnPermissionConfigured;
 
         /**
-         * Buttons visible on this page.
+         * 页面上可见的按钮资源。
          */
         private List<BtnResource> btns = new ArrayList<>();
+
         /**
-         * Columns visible on this page.
+         * 页面上可见的列资源。
          */
         private List<ColumnResource> columns = new ArrayList<>();
 
@@ -179,7 +202,7 @@ public class PermissionResource implements Serializable {
     }
 
     /**
-     * Button-level permission resource.
+     * 按钮级权限资源。
      *
      * @author hk
      * @date 2026-07-23 16:00:00
@@ -190,15 +213,17 @@ public class PermissionResource implements Serializable {
         private static final long serialVersionUID = 1L;
 
         /**
-         * Button identifier.
+         * 按钮标识。
          */
         private Long btnId;
+
         /**
-         * Button display name.
+         * 按钮显示名称。
          */
         private String name;
+
         /**
-         * Button display order.
+         * 按钮显示顺序。
          */
         private Integer orderNum;
     }
@@ -218,30 +243,37 @@ public class PermissionResource implements Serializable {
          * 页面列标识。
          */
         private Long columnId;
+
         /**
          * 父列节点标识，顶层节点为0。
          */
         private Long parentId;
+
         /**
          * 页面列业务编码。
          */
         private String code;
+
         /**
          * 页面列显示名称。
          */
         private String name;
+
         /**
          * 页面列数据类型。
          */
         private String dataType;
+
         /**
          * 页面列枚举缓存键或 API 网关相对路径。
          */
         private String dataSource;
+
         /**
          * 页面列 API 数据来源参数配置。
          */
         private String dataSourceParams;
+
         /**
          * 页面列显示顺序。
          */

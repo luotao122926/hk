@@ -259,7 +259,7 @@
     word-break: break-word;
 }
 
-/* Keep list row commands visible while the table scrolls horizontally. */
+/* 表格横向滚动时保持行操作按钮可见。 */
 .system-content table:has(th.system-table-operation-column) th.system-table-operation-column,
 .system-content table:has(th.system-table-operation-column) td.system-table-operation-cell {
     position: sticky;

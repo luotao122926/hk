@@ -2,9 +2,8 @@
 import {onMounted} from 'vue'
 import {formatDisplayTime, showNotice} from '@hk/core'
 import EquipmentFormDialog from '../components/EquipmentFormDialog.vue'
-import BasicDataPagination from '../components/BasicDataPagination.vue'
-import BasicDataStatusSelect from '../components/BasicDataStatusSelect.vue'
-import SystemMoreActions from '../../../system/src/components/SystemMoreActions.vue'
+import SystemPagination from '../../../system/src/components/SystemPagination.vue'
+import SystemDynamicQueryBar from '../../../system/src/components/SystemDynamicQueryBar.vue'
 import {useEquipments} from '../composables/useEquipments'
 
 const {
@@ -42,20 +41,12 @@ onMounted(fetchEquipments)
     </header>
 
     <section class="equipment-filter-band hk-panel basic-data-toolbar">
-      <label class="basic-data-field"><span>设备代码</span><input v-model.trim="query.equipmentCode" placeholder="请输入设备代码"
-                                         @keyup.enter="handleSearch"/></label>
-      <label class="basic-data-field"><span>设备名称</span><input v-model.trim="query.equipmentName" placeholder="请输入设备名称"
-                                         @keyup.enter="handleSearch"/></label>
-      <label class="basic-data-field"><span>状态</span><BasicDataStatusSelect v-model="query.status"/></label>
-      <div class="equipment-filter-band__actions basic-data-actions">
-        <button :disabled="loading" class="equipment-command equipment-command--primary basic-data-command basic-data-command--primary"
-                data-button-name="查询" type="button"
-                @click="handleSearch">{{ loading ? '查询中...' : '查询' }}
-        </button>
+      <SystemDynamicQueryBar :loading="loading" :query="query" @reset="handleReset" @search="handleSearch">
+        <template #actions>
         <button class="equipment-command equipment-command--primary basic-data-command basic-data-command--primary"
                 data-button-name="新增" type="button" @click="openCreateForm">新增</button>
-        <SystemMoreActions><button data-button-name="重置" type="button" @click="handleReset">重置</button></SystemMoreActions>
-      </div>
+        </template>
+      </SystemDynamicQueryBar>
     </section>
 
     <section class="equipment-results hk-panel basic-data-results">
@@ -65,12 +56,12 @@ onMounted(fetchEquipments)
         <table v-if="hasRows" class="equipment-table">
           <thead>
           <tr>
-            <th>ID</th>
-            <th>设备代码</th>
-            <th>设备名称</th>
-            <th>到货时间</th>
-            <th>状态</th>
-            <th>创建时间</th>
+            <th data-column-code="id">ID</th>
+            <th data-column-code="equipmentCode">设备代码</th>
+            <th data-column-code="equipmentName">设备名称</th>
+            <th data-column-code="arrivalTime">到货时间</th>
+            <th data-column-code="status">状态</th>
+            <th data-column-code="createTime">创建时间</th>
             <th class="equipment-table__operation system-table-operation-column">操作</th>
           </tr>
           </thead>
@@ -85,8 +76,8 @@ onMounted(fetchEquipments)
             <td>{{ formatDisplayTime(row.createTime) || '-' }}</td>
             <td class="system-table-operation-cell">
               <div class="equipment-row-actions basic-data-row-actions">
-                <button type="button" @click="openEditForm(row.id || '')">编辑</button>
-                <button class="is-danger" type="button" @click="handleDelete(row.id || 0, row.equipmentName)">删除
+                <button data-button-name="编辑" type="button" @click="openEditForm(row.id || '')">编辑</button>
+                <button class="is-danger" data-button-name="删除" type="button" @click="handleDelete(row.id || 0, row.equipmentName)">删除
                 </button>
               </div>
             </td>
@@ -96,7 +87,7 @@ onMounted(fetchEquipments)
         <div v-else-if="loading" class="equipment-empty">正在加载设备数据...</div>
         <div v-else class="equipment-empty">暂无设备数据</div>
       </div>
-      <BasicDataPagination v-model:page-num="query.pageNum" v-model:page-size="query.pageSize" :total="total"
+      <SystemPagination v-model:page-num="query.pageNum" v-model:page-size="query.pageSize" :total="total"
                            @change="fetchEquipments"/>
     </section>
 

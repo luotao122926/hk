@@ -15,6 +15,14 @@ import java.util.List;
 public interface RolePageMapper extends BatchMapper<RolePage> {
 
     /**
+     * 批量查询指定角色的页面授权关系。
+     *
+     * @param roleIds 角色标识集合
+     * @return 角色页面授权关系集合
+     */
+    List<RolePage> selectByRoleIds(@Param("roleIds") List<Long> roleIds);
+
+    /**
      * 查询角色已授权的页面标识。
      *
      * @param roleId 角色标识

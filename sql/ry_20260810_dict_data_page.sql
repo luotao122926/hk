@@ -1,5 +1,5 @@
--- Add the dictionary data page below dictionary management.
--- The script is idempotent and preserves existing page IDs and grants.
+-- 在字典管理下添加字典数据页面。
+-- 此脚本支持幂等执行，并保留现有页面标识和授权关系。
 
 set names utf8mb4;
 start transaction;

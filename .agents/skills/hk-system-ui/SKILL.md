@@ -82,6 +82,11 @@ Every newly generated page, route page, or management screen must include a date
 - Bind the page to its menu with `sys_menu_page(menu_id, page_id)`. Bind the menu to its system separately with
   `sys_system_menu(system_id, menu_id)`. Resolve the system, menu, and page by stable codes, names, paths, or route names
   instead of hard-coded generated IDs.
+- Treat `sys_page`, `sys_btn`, and `sys_column` as global reusable resources. Before creating a page, search existing
+  pages by route name, path, component, and business purpose. When another system or menu uses the same business page,
+  reuse its existing `page_id` and add only the required `sys_system_menu` / `sys_menu_page` relationships. Never copy
+  the page under a system-prefixed route or duplicate its buttons and columns for one system. Keep role grants scoped by
+  the existing system/menu/page permission context without changing ownership of the shared page resource.
 - When the feature introduces a new menu or menu group, define the concrete `sys_menu` row in the same migration and
   bind it with `sys_system_menu(system_id, menu_id)` before inserting the page relation.
 - Make inserts and updates safe to run repeatedly. Never produce duplicate resource or relationship rows.

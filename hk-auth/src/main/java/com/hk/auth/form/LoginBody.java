@@ -1,34 +1,34 @@
 package com.hk.auth.form;
 
+import lombok.Data;
+
 /**
- * 用户登录对象
+ * 用户登录请求对象。
  *
  * @author hk
+ * @date 2026-08-26 11:00:00
  */
+@Data
 public class LoginBody {
+
     /**
-     * 用户名
+     * 用户名。
      */
     private String username;
 
     /**
-     * 用户密码
+     * 用户密码。
      */
     private String password;
 
-    public String getUsername() {
-        return username;
-    }
+    /**
+     * 验证码。
+     */
+    private String code;
 
-    public void setUsername(String username) {
-        this.username = username;
-    }
+    /**
+     * 验证码唯一标识。
+     */
+    private String uuid;
 
-    public String getPassword() {
-        return password;
-    }
-
-    public void setPassword(String password) {
-        this.password = password;
-    }
 }

@@ -62,23 +62,13 @@ public class PageServiceImpl extends BatchServiceImpl<PageMapper, Page> implemen
     }
 
     @Override
-    public Page selectPageById(Long pageId, Long systemId) {
+    public Page selectPageById(Long pageId) {
         return pageMapper.selectById(pageId);
     }
 
     @Override
-    public MenuPage selectPageRelation(Long pageId, Long systemId) {
-        if (systemId == null) {
-            return menuPageMapper.selectByPageId(pageId);
-        }
-        List<Long> systemMenuIds = systemMenuMapper.selectMenuListBySystemId(systemId);
-        if (systemMenuIds == null || systemMenuIds.isEmpty()) {
-            return null;
-        }
-        return menuPageMapper.selectByMenuIds(systemMenuIds).stream()
-                .filter(relation -> Objects.equals(pageId, relation.getPageId()))
-                .findFirst()
-                .orElse(null);
+    public MenuPage selectPageRelation(Long pageId) {
+        return menuPageMapper.selectByPageId(pageId);
     }
 
     @Override
@@ -88,8 +78,8 @@ public class PageServiceImpl extends BatchServiceImpl<PageMapper, Page> implemen
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public int insertPageWithMenu(Page page, Long systemId, Long menuId) {
-        validatePageRelation(page, systemId, menuId);
+    public int insertPageWithMenu(Page page, Long menuId) {
+        validatePageRelation(page, menuId);
         int rows = pageMapper.insert(page);
         savePageRelation(page.getPageId(), menuId);
         return rows;
@@ -108,8 +98,8 @@ public class PageServiceImpl extends BatchServiceImpl<PageMapper, Page> implemen
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public int updatePageWithMenu(Page page, Long systemId, Long menuId) {
-        validatePageRelation(page, systemId, menuId);
+    public int updatePageWithMenu(Page page, Long menuId) {
+        validatePageRelation(page, menuId);
         int rows = pageMapper.updateById(page);
         savePageRelation(page.getPageId(), menuId);
         return rows;
@@ -122,7 +112,7 @@ public class PageServiceImpl extends BatchServiceImpl<PageMapper, Page> implemen
     }
 
     /**
-     * 批量新增系统、菜单和页面关联。
+     * 批量新增菜单和页面关联。
      *
      * @param relations 页面关联集合
      * @return 影响行数
@@ -220,20 +210,14 @@ public class PageServiceImpl extends BatchServiceImpl<PageMapper, Page> implemen
     }
 
     /**
-     * 校验系统、菜单和父页面关系。
+     * 校验菜单和父页面关系。
      *
-     * @param page     页面信息
-     * @param systemId 系统标识
-     * @param menuId   菜单标识
+     * @param page   页面信息
+     * @param menuId 菜单标识
      */
-    private void validatePageRelation(Page page, Long systemId, Long menuId) {
-        if (systemId == null || menuId == null) {
-            throw new ServiceException("所属系统和所属菜单不能为空");
-        }
-        List<Long> validMenuIds = systemMenuMapper.selectMenuIdsBySystemAndMenuIds(
-                systemId, Collections.singletonList(menuId));
-        if (validMenuIds == null || validMenuIds.isEmpty()) {
-            throw new ServiceException("所选菜单不属于当前系统");
+    private void validatePageRelation(Page page, Long menuId) {
+        if (menuId == null) {
+            throw new ServiceException("所属菜单不能为空");
         }
         Long parentId = page.getParentId();
         if (parentId == null || parentId == 0L) {

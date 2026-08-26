@@ -17,7 +17,9 @@ public class EscapeUtil {
             TEXT[i] = new char[]{(char) i};
         }
 
-        // special HTML characters
+        /**
+         * HTML 特殊字符。
+         */
         TEXT['\''] = "&#039;".toCharArray(); // 单引号
         TEXT['"'] = "&#34;".toCharArray(); // 双引号
         TEXT['&'] = "&#38;".toCharArray(); // &符

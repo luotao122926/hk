@@ -28,13 +28,17 @@ public class MimeTypeUtils {
     public static final String[] DEFAULT_ALLOWED_EXTENSION = {
             // 图片
             "bmp", "gif", "jpg", "jpeg", "png",
-            // word excel powerpoint
+            /**
+             * Word、Excel 和 PowerPoint 文档格式。
+             */
             "doc", "docx", "xls", "xlsx", "ppt", "pptx", "txt",
             // 压缩文件
             "rar", "zip", "gz", "bz2",
             // 视频格式
             "mp4", "avi", "rmvb",
-            // pdf
+            /**
+             * PDF 文档格式。
+             */
             "pdf"};
 
     public static String getExtension(String prefix) {

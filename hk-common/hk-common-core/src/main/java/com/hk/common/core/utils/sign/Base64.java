@@ -63,10 +63,10 @@ public final class Base64 {
     }
 
     /**
-     * Encodes hex octects into Base64
+     * 将二进制字节数组编码为 Base64 字符串。
      *
-     * @param binaryData Array containing binaryData
-     * @return Encoded Base64 array
+     * @param binaryData 二进制字节数组
+     * @return Base64 编码字符串
      */
     public static String encode(byte[] binaryData) {
         if (binaryData == null) {
@@ -108,7 +108,9 @@ public final class Base64 {
             encodedData[encodedIndex++] = lookUpBase64Alphabet[b3 & 0x3f];
         }
 
-        // form integral number of 6-bit groups
+        /**
+         * 组成完整的六位分组。
+         */
         if (fewerThan24bits == EIGHTBIT) {
             b1 = binaryData[dataIndex];
             k = (byte) (b1 & 0x03);
@@ -135,10 +137,10 @@ public final class Base64 {
     }
 
     /**
-     * Decodes Base64 data into octects
+     * 将 Base64 字符串解码为字节数组。
      *
-     * @param encoded string containing Base64 data
-     * @return Array containind decoded data.
+     * @param encoded Base64 编码字符串
+     * @return 解码后的字节数组
      */
     public static byte[] decode(String encoded) {
         if (encoded == null) {
@@ -146,7 +148,9 @@ public final class Base64 {
         }
 
         char[] base64Data = encoded.toCharArray();
-        // remove white spaces
+        /**
+         * 移除空白字符。
+         */
         int len = removeWhiteSpace(base64Data);
 
         if (len % FOURBYTE != 0) {
@@ -230,17 +234,19 @@ public final class Base64 {
     }
 
     /**
-     * remove WhiteSpace from MIME containing encoded Base64 data.
+     * 移除 MIME Base64 编码数据中的空白字符。
      *
-     * @param data the byte array of base64 data (with WS)
-     * @return the new length
+     * @param data 包含空白字符的 Base64 数据字符数组
+     * @return 移除空白字符后的长度
      */
     private static int removeWhiteSpace(char[] data) {
         if (data == null) {
             return 0;
         }
 
-        // count characters that's not whitespace
+        /**
+         * 统计非空白字符数量。
+         */
         int newSize = 0;
         int len = data.length;
         for (int i = 0; i < len; i++) {

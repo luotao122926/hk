@@ -17,7 +17,7 @@
 
     <dependencies>
 
-        <!-- SpringBoot Seata -->
+        <!-- Spring Boot Seata 分布式事务组件 -->
         <dependency>
             <groupId>com.alibaba.cloud</groupId>
             <artifactId>spring-cloud-starter-alibaba-seata</artifactId>
@@ -33,7 +33,7 @@
             </exclusions>
         </dependency>
 
-        <!-- Override older transitive versions from seata-all -->
+        <!-- 覆盖 seata-all 传递引入的旧版本依赖 -->
         <dependency>
             <groupId>com.alibaba.fastjson2</groupId>
             <artifactId>fastjson2</artifactId>

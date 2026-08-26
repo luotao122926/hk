@@ -8,6 +8,16 @@
         <result property="menuId" column="menu_id"/>
     </resultMap>
 
+    <select id="selectBySystemIds" resultMap="SysSystemMenuResult">
+        select system_id, menu_id
+        from sys_system_menu
+        where system_id in
+        <foreach collection="systemIds" item="systemId" open="(" separator="," close=")">
+            #{systemId}
+        </foreach>
+        order by system_id, menu_id
+    </select>
+
     <select id="selectSystemMenuAll" resultMap="SysSystemMenuResult">
         select system_id, menu_id
         from sys_system_menu

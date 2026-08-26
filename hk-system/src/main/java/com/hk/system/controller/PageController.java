@@ -88,19 +88,16 @@ public class PageController extends BaseController {
     /**
      * 查询页面详情及其菜单关联。
      *
-     * @param pageId   页面标识
-     * @param systemId 系统标识
+     * @param pageId 页面标识
      * @return 页面详情
      */
     @GetMapping("/{pageId}")
-    public AjaxResult getInfo(@PathVariable Long pageId,
-                              @RequestParam(value = "systemId", required = false) Long systemId) {
-        Page page = pageService.selectPageById(pageId, systemId);
+    public AjaxResult getInfo(@PathVariable Long pageId) {
+        Page page = pageService.selectPageById(pageId);
         PageVO pageVo = pageConvert.toVo(page);
         if (pageVo != null) {
-            MenuPage relation = pageService.selectPageRelation(pageId, systemId);
+            MenuPage relation = pageService.selectPageRelation(pageId);
             if (relation != null) {
-                pageVo.setSystemId(systemId);
                 pageVo.setMenuId(relation.getMenuId());
             }
         }
@@ -120,7 +117,7 @@ public class PageController extends BaseController {
     }
 
     /**
-     * 新增页面并建立系统菜单关联。
+     * 新增页面并建立菜单关联。
      *
      * @param page 页面信息
      * @return 操作结果
@@ -130,11 +127,11 @@ public class PageController extends BaseController {
     public AjaxResult add(@Validated @RequestBody PageDTO page) {
         Page entity = pageConvert.toEntity(page);
         entity.setCreateBy(SecurityUtils.getUsername());
-        return toAjax(pageService.insertPageWithMenu(entity, page.getSystemId(), page.getMenuId()));
+        return toAjax(pageService.insertPageWithMenu(entity, page.getMenuId()));
     }
 
     /**
-     * 修改页面并更新系统菜单关联。
+     * 修改页面并更新菜单关联。
      *
      * @param page 页面信息
      * @return 操作结果
@@ -144,7 +141,7 @@ public class PageController extends BaseController {
     public AjaxResult edit(@Validated @RequestBody PageDTO page) {
         Page entity = pageConvert.toEntity(page);
         entity.setUpdateBy(SecurityUtils.getUsername());
-        return toAjax(pageService.updatePageWithMenu(entity, page.getSystemId(), page.getMenuId()));
+        return toAjax(pageService.updatePageWithMenu(entity, page.getMenuId()));
     }
 
     /**

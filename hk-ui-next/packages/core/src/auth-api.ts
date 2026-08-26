@@ -124,7 +124,7 @@ export async function logout() {
 
 export function getCodeImg() {
     return request<CaptchaResponse>({
-        path: '/code',
+        path: '/auth/code',
         method: 'GET',
         withToken: false
     })

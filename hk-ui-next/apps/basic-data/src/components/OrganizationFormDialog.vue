@@ -2,7 +2,8 @@
 import {computed, reactive, watch} from 'vue'
 import type {OrganizationRow} from '@hk/core'
 import SystemSelectField from '../../../system/src/components/SystemSelectField.vue'
-import BasicDataStatusSelect from './BasicDataStatusSelect.vue'
+import BasicDataStatusSwitch from './BasicDataStatusSwitch.vue'
+import BasicDataFormDialog from './BasicDataFormDialog.vue'
 
 const props = defineProps<{
   open: boolean
@@ -34,16 +35,9 @@ function handleSubmit() {
 </script>
 
 <template>
-  <div v-if="open" class="organization-dialog-mask" role="presentation">
-    <section aria-modal="true" class="organization-dialog" role="dialog">
-      <header class="organization-dialog__header">
-        <div><span>组织资料</span>
-          <h2>{{ title }}</h2></div>
-        <button aria-label="关闭" class="organization-dialog__close" type="button" @click="emit('close')">×</button>
-      </header>
-      <div class="organization-dialog__body">
-        <p v-if="errorMessage" class="organization-dialog__error">{{ errorMessage }}</p>
-        <div class="organization-dialog__grid">
+  <BasicDataFormDialog :error-message="errorMessage" :loading="loading" :open="open" :title="title"
+                       eyebrow="组织资料" @close="emit('close')" @submit="handleSubmit">
+        <div class="organization-dialog__grid system-dialog-grid">
           <label><span>组织代码</span><input v-model.trim="localModel.orgCode" maxlength="64"
                                              placeholder="请输入组织代码"/></label>
           <label><span>组织名称</span><input v-model.trim="localModel.orgName" maxlength="100"
@@ -52,20 +46,12 @@ function handleSubmit() {
             <span>上级组织</span>
             <SystemSelectField v-model="localModel.parentId" :clearable="false" :options="parentSelectOptions"/>
           </label>
-          <label><span>状态</span><BasicDataStatusSelect v-model="localModel.status" :include-all="false"/></label>
+          <label><span>状态</span><BasicDataStatusSwitch v-model="localModel.status"/></label>
           <label class="organization-dialog__full"><span>备注</span><textarea v-model="localModel.remark"
                                                                               maxlength="500" placeholder="请输入备注"
                                                                               rows="3"/></label>
         </div>
-      </div>
-      <footer class="organization-dialog__footer">
-        <button class="organization-btn organization-btn--ghost" type="button" @click="emit('close')">取消</button>
-        <button :disabled="loading" class="organization-btn organization-btn--primary" type="button"
-                @click="handleSubmit">{{ loading ? '保存中...' : '保存' }}
-        </button>
-      </footer>
-    </section>
-  </div>
+  </BasicDataFormDialog>
 </template>
 
 <style scoped>

@@ -2,10 +2,9 @@
 import {onMounted, ref} from 'vue'
 import {formatDisplayTime, listProductGroupOptions, type ProductGroupRow, showNotice} from '@hk/core'
 import ItemFormDialog from '../components/ItemFormDialog.vue'
-import BasicDataPagination from '../components/BasicDataPagination.vue'
+import SystemPagination from '../../../system/src/components/SystemPagination.vue'
 import {useItems} from '../composables/useItems'
-import SystemMoreActions from '../../../system/src/components/SystemMoreActions.vue'
-import SystemSelectField from '../../../system/src/components/SystemSelectField.vue'
+import SystemDynamicQueryBar from '../../../system/src/components/SystemDynamicQueryBar.vue'
 
 const props = withDefaults(defineProps<{
   embedded?: boolean
@@ -16,22 +15,6 @@ const props = withDefaults(defineProps<{
 const categoryLabels: Record<string, string> = {
   FINISHED: '成品', SEMI_FINISHED: '半成品', RAW_MATERIAL: '原材料'
 }
-const categoryOptions = [
-  {value: '', label: '全部'},
-  {value: 'FINISHED', label: '成品'},
-  {value: 'SEMI_FINISHED', label: '半成品'},
-  {value: 'RAW_MATERIAL', label: '原材料'}
-]
-const yesNoOptions = [
-  {value: '', label: '全部'},
-  {value: '1', label: '是'},
-  {value: '0', label: '否'}
-]
-const statusOptions = [
-  {value: '', label: '全部'},
-  {value: '0', label: '启用'},
-  {value: '1', label: '停用'}
-]
 const productGroups = ref<ProductGroupRow[]>([])
 const {
   loading, saving, listError, dialogError, rows, total, query, hasRows, formOpen, formTitle, formModel,
@@ -73,31 +56,12 @@ onMounted(() => Promise.all([fetchItems(), fetchProductGroups()]))
     </header>
 
     <section class="hk-panel material-toolbar basic-data-toolbar">
-      <label class="material-field basic-data-field"><span>物料代码</span><input v-model.trim="query.materialCode" placeholder="请输入物料代码"
-                                         @keyup.enter="handleSearch"/></label>
-      <label class="material-field basic-data-field"><span>物料名称</span><input v-model.trim="query.materialName" placeholder="请输入物料名称"
-                                         @keyup.enter="handleSearch"/></label>
-      <label class="material-field basic-data-field"><span>产品组名称</span><input v-model.trim="query.productGroupName" placeholder="请输入产品组名称"
-                                           @keyup.enter="handleSearch"/></label>
-      <label class="material-field basic-data-field"><span>物料类别</span>
-        <SystemSelectField v-model="query.materialCategory" :options="categoryOptions" placeholder="全部"/>
-      </label>
-      <label class="material-field basic-data-field"><span>关键物料</span>
-        <SystemSelectField v-model="query.keyMaterial" :options="yesNoOptions" placeholder="全部"/>
-      </label>
-      <label class="material-field basic-data-field"><span>状态</span>
-        <SystemSelectField v-model="query.status" :options="statusOptions" placeholder="全部"/>
-      </label>
-      <div class="material-actions basic-data-actions">
-        <button :disabled="loading" class="material-command material-command--primary basic-data-command basic-data-command--primary" data-button-name="查询" type="button"
-                @click="handleSearch">{{ loading ? '查询中...' : '查询' }}
-        </button>
+      <SystemDynamicQueryBar :loading="loading" :query="query" @reset="handleReset" @search="handleSearch">
+        <template #actions>
         <button class="material-command material-command--primary basic-data-command basic-data-command--primary" data-button-name="新增" type="button"
                 @click="openCreateForm">新增</button>
-        <SystemMoreActions>
-          <button data-button-name="重置" type="button" @click="handleReset">重置</button>
-        </SystemMoreActions>
-      </div>
+        </template>
+      </SystemDynamicQueryBar>
     </section>
 
     <section class="hk-panel material-results basic-data-results">
@@ -107,23 +71,23 @@ onMounted(() => Promise.all([fetchItems(), fetchProductGroups()]))
         <table v-if="hasRows" class="material-table">
           <thead>
           <tr>
-            <th>ID</th>
-            <th>物料代码</th>
-            <th>物料名称</th>
-            <th>产品组代码</th>
-            <th>产品组名称</th>
-            <th>制造</th>
-            <th>采购</th>
-            <th>物料类别</th>
-            <th>单位</th>
-            <th>等级</th>
-            <th>包装类型</th>
-            <th>制造周期</th>
-            <th>采购周期</th>
-            <th>关键物料</th>
-            <th>自定义规格</th>
-            <th>状态</th>
-            <th>创建时间</th>
+            <th data-column-code="id">ID</th>
+            <th data-column-code="materialCode">物料代码</th>
+            <th data-column-code="materialName">物料名称</th>
+            <th data-column-code="productGroupCode">产品组代码</th>
+            <th data-column-code="productGroupName">产品组名称</th>
+            <th data-column-code="manufacturingEnabled">制造</th>
+            <th data-column-code="purchasingEnabled">采购</th>
+            <th data-column-code="materialCategory">物料类别</th>
+            <th data-column-code="unit">单位</th>
+            <th data-column-code="grade">等级</th>
+            <th data-column-code="packagingType">包装类型</th>
+            <th data-column-code="manufacturingCycle">制造周期</th>
+            <th data-column-code="purchasingCycle">采购周期</th>
+            <th data-column-code="keyMaterial">关键物料</th>
+            <th data-column-code="customSpecEnabled">自定义规格</th>
+            <th data-column-code="status">状态</th>
+            <th data-column-code="createTime">创建时间</th>
             <th class="material-table__operation system-table-operation-column">操作</th>
           </tr>
           </thead>
@@ -150,8 +114,8 @@ onMounted(() => Promise.all([fetchItems(), fetchProductGroups()]))
             <td>{{ formatDisplayTime(row.createTime) || '-' }}</td>
             <td class="system-table-operation-cell">
               <div class="material-row-actions basic-data-row-actions">
-                <button type="button" @click="openEditForm(row.id || '')">编辑</button>
-                <button class="is-danger" type="button" @click="handleDelete(row.id || 0, row.materialName)">删除
+                <button data-button-name="编辑" type="button" @click="openEditForm(row.id || '')">编辑</button>
+                <button class="is-danger" data-button-name="删除" type="button" @click="handleDelete(row.id || 0, row.materialName)">删除
                 </button>
               </div>
             </td>
@@ -161,7 +125,7 @@ onMounted(() => Promise.all([fetchItems(), fetchProductGroups()]))
         <div v-else-if="loading" class="material-empty">正在加载物料主数据...</div>
         <div v-else class="material-empty">暂无物料主数据</div>
       </div>
-      <BasicDataPagination v-model:page-num="query.pageNum" v-model:page-size="query.pageSize" :total="total"
+      <SystemPagination v-model:page-num="query.pageNum" v-model:page-size="query.pageSize" :total="total"
                            @change="fetchItems"/>
     </section>
 

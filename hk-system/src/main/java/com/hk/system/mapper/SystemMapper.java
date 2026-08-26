@@ -14,78 +14,66 @@ import java.util.List;
  */
 public interface SystemMapper extends BatchMapper<System> {
     /**
-     * Selects systems matching the query.
+     * 查询符合条件的系统列表。
      *
-     * @param system query
-     * @return systems
+     * @param system 系统查询条件
+     * @return 系统列表
      */
     List<System> selectSystemList(System system);
 
     /**
-     * Selects all enabled systems.
+     * 查询全部启用的系统。
      *
-     * @return systems
+     * @return 系统列表
      */
     List<System> selectSystemAll();
 
     /**
-     * Selects systems granted to a user.
+     * 查询用户已获授权的系统。
      *
-     * @param userId user identifier
-     * @return systems
+     * @param userId 用户标识
+     * @return 系统列表
      */
     List<System> selectSystemListByUserId(Long userId);
 
     /**
-     * Selects system identifiers granted to a role.
+     * 查询角色已获授权的系统标识。
      *
-     * @param roleId role identifier
-     * @return system identifiers
+     * @param roleId 角色标识
+     * @return 系统标识列表
      */
     List<Long> selectSystemListByRoleId(Long roleId);
 
     /**
-     * Selects one system.
+     * 根据名称查询系统。
      *
-     * @param systemId system identifier
-     * @return system or null
-     */
-    /**
-     * Finds a system by name.
-     *
-     * @param systemName system name
-     * @return system or null
+     * @param systemName 系统名称
+     * @return 系统信息，不存在时返回空
      */
     System checkSystemNameUnique(String systemName);
 
     /**
-     * Finds a system by code.
+     * 根据编码查询系统。
      *
-     * @param systemCode system code
-     * @return system or null
+     * @param systemCode 系统编码
+     * @return 系统信息，不存在时返回空
      */
     System checkSystemCodeUnique(String systemCode);
 
     /**
-     * Inserts a system.
+     * 统计系统关联的角色数量。
      *
-     * @param system system data
-     * @return affected rows
-     */
-    /**
-     * Counts role bindings for a system.
-     *
-     * @param systemId system identifier
-     * @return binding count
+     * @param systemId 系统标识
+     * @return 关联数量
      */
     int countRoleSystemBySystemId(Long systemId);
 
     /**
-     * Counts systems of one type while optionally excluding the edited row.
+     * 统计指定类型的系统数量，并可排除当前编辑记录。
      *
-     * @param systemType      system type
-     * @param excludeSystemId system identifier excluded from the count
-     * @return matching row count
+     * @param systemType 系统类型
+     * @param excludeSystemId 统计时排除的系统标识
+     * @return 符合条件的记录数量
      */
     int countSystemByTypeExcludingId(@Param("systemType") String systemType,
                                      @Param("excludeSystemId") Long excludeSystemId);

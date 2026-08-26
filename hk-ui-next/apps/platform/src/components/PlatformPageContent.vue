@@ -1,19 +1,66 @@
 <script lang="ts" setup>
-import {computed} from 'vue'
-import type {PermissionPage} from '@hk/core'
+import {computed, provide} from 'vue'
+import {getUserProfile, type PermissionPage} from '@hk/core'
 import {resolvePlatformPageComponent} from '../platformPageMapping'
+import {SYSTEM_PAGE_ACCESS_KEY} from '../../../system/src/composables/systemPageAccess'
+import {SYSTEM_BUTTON_ACCESS_KEY, vSystemButtonAccess} from '../../../system/src/directives/systemButtonAccess'
+import {vSystemColumnAccess} from '../../../system/src/directives/systemColumnAccess'
 import {vSystemTableLayout} from '../../../system/src/directives/systemTableLayout'
+import {vSystemTableSort} from '../../../system/src/directives/systemTableSort'
+import {vSystemTableTruncate} from '../../../system/src/directives/systemTableTruncate'
+import '../../../system/src/assets/system-ui.css'
+import '../../../basic-data/src/assets/basic-data-ui.css'
 
 const props = defineProps<{
   page: PermissionPage
 }>()
 
 const pageComponent = computed(() => resolvePlatformPageComponent(props.page))
+const pageComponentKey = computed(() => `${String(props.page.pageId)}:${String(props.page.routeName || '')}`)
+const unrestricted = computed(() => String(getUserProfile()?.userId || '') === '1')
+const buttonAccess = computed(() => ({
+  buttonIds: props.page.btns.map(button => button.btnId),
+  buttons: props.page.btns,
+  loaded: true,
+  unrestricted: unrestricted.value
+}))
+const columnAccess = computed(() => ({
+  columns: props.page.columns,
+  loaded: true,
+  unrestricted: unrestricted.value || props.page.columnPermissionConfigured === false,
+  showAssociationColumnsInTable: false,
+  associationColumnCodes: []
+}))
+
+provide(SYSTEM_BUTTON_ACCESS_KEY, buttonAccess)
+provide(SYSTEM_PAGE_ACCESS_KEY, computed(() => ({
+  columns: props.page.columns,
+  columnCodes: props.page.columns.map(column => column.code),
+  loaded: true,
+  unrestricted: unrestricted.value || props.page.columnPermissionConfigured === false,
+  showAssociationColumnsInTable: false,
+  associationColumnCodes: []
+})))
+
+function handleTableSortChange(event: Event) {
+  const table = event.target instanceof HTMLTableElement ? event.target : null
+  const pageRoot = table?.closest<HTMLElement>('.platform-page-content__view')
+  const searchButtons = Array.from(
+      pageRoot?.querySelectorAll<HTMLButtonElement>('[data-button-name="查询"]') || []
+  ).filter(button => !button.disabled && button.offsetParent !== null && button.getAttribute('aria-hidden') !== 'true')
+  const precedingButtons = table
+      ? searchButtons.filter(button => Boolean(button.compareDocumentPosition(table) & Node.DOCUMENT_POSITION_FOLLOWING))
+      : searchButtons
+  ;(precedingButtons.at(-1) || searchButtons[0])?.click()
+}
 </script>
 
 <template>
-  <div v-if="pageComponent" v-system-table-layout class="platform-page-content__view">
-    <component :is="pageComponent" embedded/>
+  <div v-if="pageComponent" v-system-button-access="buttonAccess" v-system-column-access="columnAccess"
+       v-system-table-layout v-system-table-sort v-system-table-truncate
+       class="platform-page-content__view system-main system-content"
+       @system-table-sort-change="handleTableSortChange">
+    <component :is="pageComponent" :key="pageComponentKey" embedded/>
   </div>
   <p v-else class="platform-page-content__empty">暂无页面数据</p>
 </template>

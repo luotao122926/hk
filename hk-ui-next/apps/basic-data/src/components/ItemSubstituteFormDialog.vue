@@ -3,7 +3,8 @@ import {computed, reactive, watch} from 'vue'
 import type {ItemRow, ItemSubstituteRow} from '@hk/core'
 import SystemDatePicker from '../../../system/src/components/SystemDatePicker.vue'
 import SystemSelectField from '../../../system/src/components/SystemSelectField.vue'
-import BasicDataStatusSelect from './BasicDataStatusSelect.vue'
+import BasicDataStatusSwitch from './BasicDataStatusSwitch.vue'
+import BasicDataFormDialog from './BasicDataFormDialog.vue'
 
 const props = defineProps<{
   open: boolean
@@ -74,16 +75,9 @@ function handleSubmit() {
 </script>
 
 <template>
-  <div v-if="open" class="substitute-dialog-mask" role="presentation">
-    <section aria-modal="true" class="substitute-dialog" role="dialog">
-      <header class="substitute-dialog__header">
-        <div><span>BASIC DATA</span>
-          <h2>{{ title }}</h2></div>
-        <button aria-label="关闭" class="substitute-dialog__close" type="button" @click="emit('close')">×</button>
-      </header>
-      <div class="substitute-dialog__body">
-        <p v-if="errorMessage" class="substitute-dialog__error">{{ errorMessage }}</p>
-        <div class="substitute-dialog__grid">
+  <BasicDataFormDialog :error-message="errorMessage" :loading="loading" :open="open" :title="title"
+                       eyebrow="物料替代料" @close="emit('close')" @submit="handleSubmit">
+        <div class="substitute-dialog__grid system-dialog-grid">
           <label>
             <span>物料</span>
             <SystemSelectField :model-value="localModel.itemId" :options="itemSelectOptions" placeholder="请选择物料"
@@ -97,19 +91,11 @@ function handleSubmit() {
           <label><span>物料代码</span><input :value="localModel.itemCode" disabled/></label>
           <label><span>替代料代码</span><input :value="localModel.substituteItemCode" disabled/></label>
           <label><span>生效时间</span><SystemDatePicker v-model="localModel.effectiveTime" type="datetime-local"/></label>
-          <label><span>状态</span><BasicDataStatusSelect v-model="localModel.status" :include-all="false"/></label>
+          <label><span>状态</span><BasicDataStatusSwitch v-model="localModel.status"/></label>
           <label class="substitute-dialog__full"><span>备注</span><textarea v-model="localModel.remark" maxlength="500"
                                                                             placeholder="请输入备注" rows="3"/></label>
         </div>
-      </div>
-      <footer class="substitute-dialog__footer">
-        <button class="substitute-btn substitute-btn--ghost" type="button" @click="emit('close')">取消</button>
-        <button :disabled="loading" class="substitute-btn substitute-btn--primary" type="button" @click="handleSubmit">
-          {{ loading ? '保存中...' : '保存' }}
-        </button>
-      </footer>
-    </section>
-  </div>
+  </BasicDataFormDialog>
 </template>
 
 <style scoped>

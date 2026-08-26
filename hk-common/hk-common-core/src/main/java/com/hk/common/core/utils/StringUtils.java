@@ -102,7 +102,7 @@ public class StringUtils extends org.apache.commons.lang3.StringUtils {
     /**
      * * 判断一个字符串是否为空串
      *
-     * @param str String
+     * @param str 待判断字符串
      * @return true：为空 false：非空
      */
     public static boolean isEmpty(String str) {
@@ -112,7 +112,7 @@ public class StringUtils extends org.apache.commons.lang3.StringUtils {
     /**
      * * 判断一个字符串是否为非空串
      *
-     * @param str String
+     * @param str 待判断字符串
      * @return true：非空串 false：空串
      */
     public static boolean isNotEmpty(String str) {
@@ -122,7 +122,7 @@ public class StringUtils extends org.apache.commons.lang3.StringUtils {
     /**
      * * 判断一个对象是否为空
      *
-     * @param object Object
+     * @param object 待判断对象
      * @return true：为空 false：非空
      */
     public static boolean isNull(Object object) {
@@ -132,7 +132,7 @@ public class StringUtils extends org.apache.commons.lang3.StringUtils {
     /**
      * * 判断一个对象是否非空
      *
-     * @param object Object
+     * @param object 待判断对象
      * @return true：非空 false：空
      */
     public static boolean isNotNull(Object object) {
@@ -576,12 +576,11 @@ public class StringUtils extends org.apache.commons.lang3.StringUtils {
     }
 
     /**
-     * Compares given {@code string} to a CharSequences vararg of {@code searchStrings},
-     * returning {@code true} if the {@code string} is equal to any of the {@code searchStrings}, ignoring case.
+     * 将指定字符串与可变参数中的候选字符串逐一比较，忽略大小写时与任意候选字符串相等则返回 {@code true}。
      *
-     * @param string        to compare, may be {@code null}.
-     * @param searchStrings a vararg of strings, may be {@code null}.
-     * @return {@code true} if the string is equal (case-insensitive) to any other element of {@code searchStrings};
+     * @param string 待比较的字符串，可以为 {@code null}
+     * @param searchStrings 候选字符串数组，可以为 {@code null}
+     * @return 忽略大小写时与任意候选字符串相等返回 {@code true}，否则返回 {@code false}
      */
     public static boolean equalsAnyIgnoreCase(final CharSequence string, final CharSequence... searchStrings) {
         return Strings.CI.equalsAny(string, searchStrings);
@@ -744,7 +743,7 @@ public class StringUtils extends org.apache.commons.lang3.StringUtils {
      *
      * @param pattern 匹配规则
      * @param url     需要匹配的url
-     * @return
+     * @return 路径匹配时返回 {@code true}，否则返回 {@code false}
      */
     public static boolean isMatch(String pattern, String url) {
         AntPathMatcher matcher = new AntPathMatcher();

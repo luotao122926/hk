@@ -8,7 +8,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * DeptVO
+ * 部门信息视图对象。
+ *
+ * @author hk
+ * @date 2026-08-26 11:08:39
  */
 @Getter
 @Setter
@@ -16,50 +19,62 @@ public class DeptVO extends BaseVO {
     private static final long serialVersionUID = 1L;
 
     /**
-     * 閮ㄩ棬ID
+     * 部门标识。
      */
     private Long deptId;
 
     /**
-     * 鐖堕儴闂↖D
+     * 父部门标识。
      */
     private Long parentId;
 
     /**
-     * 绁栫骇鍒楄〃
+     * 祖级部门列表。
      */
     private String ancestors;
 
+    /**
+     * 部门名称。
+     */
     private String deptName;
 
+    /**
+     * 显示顺序。
+     */
     private Integer orderNum;
 
     /**
-     * 璐熻矗浜?
+     * 负责人。
      */
     private String leader;
 
+    /**
+     * 联系电话。
+     */
     private String phone;
 
+    /**
+     * 联系邮箱。
+     */
     private String email;
 
     /**
-     * 閮ㄩ棬鐘舵€?
+     * 部门状态。
      */
     private String status;
 
     /**
-     * 鍒犻櫎鏍囧織
+     * 删除标志。
      */
     private String delFlag;
 
     /**
-     * 鐖堕儴闂ㄥ悕绉?
+     * 父部门名称。
      */
     private String parentName;
 
     /**
-     * 瀛愰儴闂?
+     * 子部门列表。
      */
-    private List<DeptVO> children = new ArrayList<DeptVO>();
+    private List<DeptVO> children = new ArrayList<>();
 }

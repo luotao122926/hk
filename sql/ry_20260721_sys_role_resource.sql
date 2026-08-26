@@ -1,4 +1,4 @@
--- Role resource permissions: system -> menu -> page -> button.
+-- 角色资源权限层级：系统 -> 菜单 -> 页面 -> 按钮。
 create table if not exists sys_role_page
 (
     role_id
@@ -43,7 +43,7 @@ create table if not exists sys_role_btn
 )
     ) engine=innodb comment='角色和按钮关联表';
 
--- Preserve the permissions inherited from existing role-system assignments.
+-- 保留从现有角色系统关系继承的权限。
 insert
 ignore into sys_role_menu (role_id, menu_id)
 select distinct rs.role_id, sm.menu_id

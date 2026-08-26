@@ -42,12 +42,12 @@ public class SecurityConstants {
     public static final String LOGIN_USER = "login_user";
 
     /**
-     * Complete permission resource tree for the current request.
+     * 当前请求的完整权限资源树。
      */
     public static final String PERMISSION_RESOURCE = "permission_resource";
 
     /**
-     * Column permissions grouped by systemId:menuId:pageId.
+     * 按系统、菜单和页面标识分组的列权限。
      */
     public static final String COLUMN_PERMISSION_SCOPES = "column_permission_scopes";
 

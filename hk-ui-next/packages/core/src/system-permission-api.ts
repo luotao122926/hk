@@ -117,7 +117,7 @@ export function resolvePageDisplayPermission(
         buttons: page?.btns || [],
         columns: page?.columns || [],
         columnCodes: page?.columns.map(item => item.code) || [],
-        // Older cached resources did not carry this flag. Default to restrictive behavior until refreshed.
+        // 旧版缓存资源不包含此标记，在刷新前默认采用限制性行为。
         columnPermissionConfigured: page?.columnPermissionConfigured !== false,
     }
 }

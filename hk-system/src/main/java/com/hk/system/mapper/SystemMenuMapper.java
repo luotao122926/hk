@@ -12,6 +12,15 @@ import java.util.List;
  * @author hk
  */
 public interface SystemMenuMapper extends BatchMapper<SystemMenu> {
+
+    /**
+     * 批量查询指定系统的菜单关系。
+     *
+     * @param systemIds 系统标识集合
+     * @return 系统菜单关系集合
+     */
+    List<SystemMenu> selectBySystemIds(@Param("systemIds") List<Long> systemIds);
+
     List<SystemMenu> selectSystemMenuAll();
 
     List<Long> selectMenuListBySystemId(@Param("systemId") Long systemId);

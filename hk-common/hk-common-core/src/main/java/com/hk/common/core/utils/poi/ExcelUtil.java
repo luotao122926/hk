@@ -68,7 +68,7 @@ public class ExcelUtil<T> {
      */
     public String[] excludeFields;
     /**
-     * When true, only explicitly included fields may be exported.
+     * 是否仅导出显式包含的字段。
      */
     private boolean strictIncludeFields;
     /**
@@ -1102,7 +1102,7 @@ public class ExcelUtil<T> {
      *
      * @param value 数据值
      * @param excel 数据注解
-     * @return
+     * @return 格式化后的数据值
      */
     public String dataFormatHandlerAdapter(Object value, Excel excel, Cell cell) {
         try {
@@ -1159,7 +1159,7 @@ public class ExcelUtil<T> {
      * @param field 字段
      * @param excel 注解
      * @return 最终的属性值
-     * @throws Exception
+     * @throws Exception 读取属性或执行转换失败时抛出
      */
     private Object getTargetValue(T vo, Field field, Excel excel) throws Exception {
         field.setAccessible(true);
@@ -1181,10 +1181,10 @@ public class ExcelUtil<T> {
     /**
      * 以类的属性的get方法方法形式获取值
      *
-     * @param o
-     * @param name
-     * @return value
-     * @throws Exception
+     * @param o 目标对象
+     * @param name 属性名称
+     * @return 属性值
+     * @throws Exception 调用属性读取方法失败时抛出
      */
     private Object getValue(Object o, String name) throws Exception {
         if (StringUtils.isNotNull(o) && StringUtils.isNotEmpty(name)) {
@@ -1358,7 +1358,7 @@ public class ExcelUtil<T> {
      * 判断是否是空行
      *
      * @param row 判断的行
-     * @return
+     * @return 空行返回 {@code true}，否则返回 {@code false}
      */
     private boolean isRowEmpty(Row row) {
         if (row == null) {

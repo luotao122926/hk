@@ -4,7 +4,10 @@ import com.hk.common.security.annotation.RequiresRoles;
 import com.hk.system.api.model.LoginUser;
 
 /**
- * Token authentication helper.
+ * 令牌认证工具类。
+ *
+ * @author hk
+ * @date 2026-08-26 11:08:39
  */
 public class AuthUtil {
     public static AuthLogic authLogic = new AuthLogic();

@@ -1,4 +1,4 @@
--- Add the owning menu to every page-button relation.
+-- 为每个页面按钮关系添加所属菜单。
 alter table sys_page_btn
     add column menu_id bigint(20) null comment '菜单ID' after system_id;
 

@@ -1,41 +1,31 @@
-package com.hk.gateway.config.properties;
+package com.hk.auth.config.properties;
 
+import lombok.Getter;
+import lombok.Setter;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.cloud.context.config.annotation.RefreshScope;
 import org.springframework.context.annotation.Configuration;
 
 /**
- * 验证码配置
+ * 认证服务验证码配置。
  *
  * @author hk
+ * @date 2026-08-26 11:00:00
  */
+@Getter
+@Setter
 @Configuration
 @RefreshScope
 @ConfigurationProperties(prefix = "security.captcha")
 public class CaptchaProperties {
+
     /**
-     * 验证码开关
+     * 是否启用验证码。
      */
     private Boolean enabled = Boolean.TRUE;
 
     /**
-     * 验证码类型（math 数组计算 char 字符）
+     * 验证码类型，支持 math 和 char。
      */
     private String type = "math";
-
-    public Boolean getEnabled() {
-        return enabled;
-    }
-
-    public void setEnabled(Boolean enabled) {
-        this.enabled = enabled;
-    }
-
-    public String getType() {
-        return type;
-    }
-
-    public void setType(String type) {
-        this.type = type;
-    }
 }

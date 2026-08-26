@@ -8,6 +8,15 @@
         <result property="systemId" column="system_id"/>
     </resultMap>
 
+    <select id="selectByRoleIds" resultMap="SysRoleSystemResult">
+        select role_id, system_id
+        from sys_role_system
+        where role_id in
+        <foreach collection="roleIds" item="roleId" open="(" separator="," close=")">
+            #{roleId}
+        </foreach>
+    </select>
+
     <delete id="deleteRoleSystemByRoleId" parameterType="java.lang.Long">
         delete
         from sys_role_system

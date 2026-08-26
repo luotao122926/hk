@@ -235,9 +235,6 @@ public class UserController extends BaseController {
         PermissionResource permissionResource = permissionResourceService.getResource(databaseUser);
         Set<String> roles = loginUser.getRoles();
         AjaxResult ajax = AjaxResult.success();
-        /**
-         * 每次刷新会话时从系统库实时计算，避免继续使用角色授权变更前的令牌快照。
-         */
         List<com.hk.system.domain.Tenant> tenants = tenantService.selectAccessibleTenants(databaseUser.getUserId());
         List<Long> tenantIds = tenants.stream().map(com.hk.system.domain.Tenant::getTenantId).toList();
         loginUser.setDefaultTenantId(tenantIds.isEmpty() ? null : tenantIds.get(0));

@@ -31,7 +31,7 @@ function persistTabs() {
     try {
         sessionStorage.setItem(STORAGE_KEY, JSON.stringify(historyTabs.value))
     } catch {
-        // The tab bar remains usable when browser storage is unavailable.
+        // 浏览器存储不可用时，页签栏仍可正常使用。
     }
 }
 

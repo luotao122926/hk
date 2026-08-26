@@ -29,6 +29,15 @@ const pageTitle = computed(() => navigation.selectedItem.value?.page.name
 const hasMappedPage = computed(() => Boolean(
     navigation.selectedItem.value && hasPlatformPageComponent(navigation.selectedItem.value.page)
 ))
+const selectedPageContextKey = computed(() => {
+  const selectedItem = navigation.selectedItem.value
+  if (!selectedItem) return 'empty'
+  return [
+    navigation.selectedSystem.value?.systemId,
+    selectedItem.menu.menuId,
+    selectedItem.page.pageId
+  ].map(value => String(value || '')).join(':')
+})
 
 function handleTenantChange(tenantId: string | number) {
   if (tenantContext.selectTenant(tenantId)) window.location.reload()
@@ -117,6 +126,7 @@ onMounted(() => {
         <p v-else-if="errorMessage" class="platform-state is-error">{{ errorMessage }}</p>
         <PlatformPageContent
             v-else-if="navigation.selectedItem.value && hasMappedPage"
+            :key="selectedPageContextKey"
             :page="navigation.selectedItem.value.page"
         />
         <section v-else-if="navigation.selectedItem.value" class="platform-page">
@@ -128,7 +138,10 @@ onMounted(() => {
             <span>{{ navigation.selectedSystem.value?.name }}</span>
           </header>
           <div class="platform-page__body">
-            <PlatformPageContent :page="navigation.selectedItem.value.page"/>
+            <PlatformPageContent
+                :key="selectedPageContextKey"
+                :page="navigation.selectedItem.value.page"
+            />
           </div>
         </section>
         <p v-else class="platform-state">当前账号没有可访问的业务页面</p>

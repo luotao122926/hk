@@ -16,19 +16,19 @@
 
     <dependencies>
 
-        <!-- Hk Common Core -->
+        <!-- HK 公共核心组件 -->
         <dependency>
             <groupId>com.hk</groupId>
             <artifactId>hk-common-core</artifactId>
         </dependency>
 
-        <!-- Spring Web -->
+        <!-- Spring Web 组件 -->
         <dependency>
             <groupId>org.springframework</groupId>
             <artifactId>spring-webmvc</artifactId>
         </dependency>
 
-        <!-- Hk Api System -->
+        <!-- HK 系统 API 组件 -->
         <dependency>
             <groupId>com.hk</groupId>
             <artifactId>hk-api-system</artifactId>
@@ -39,13 +39,13 @@
             <artifactId>hk-common-datasource</artifactId>
         </dependency>
 
-        <!-- Hk Common Redis-->
+        <!-- HK 公共 Redis 组件 -->
         <dependency>
             <groupId>com.hk</groupId>
             <artifactId>hk-common-redis</artifactId>
         </dependency>
 
-        <!-- Spring Boot Test -->
+        <!-- Spring Boot 测试组件 -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>

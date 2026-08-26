@@ -17,13 +17,13 @@
 
     <dependencies>
 
-        <!-- SpringBoot Boot Redis -->
+        <!-- Spring Boot Redis 组件 -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-data-redis</artifactId>
         </dependency>
 
-        <!-- Hk Common Core-->
+        <!-- HK 公共核心组件 -->
         <dependency>
             <groupId>com.hk</groupId>
             <artifactId>hk-common-core</artifactId>

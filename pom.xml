@@ -141,7 +141,7 @@
                 <version>${fastjson.version}</version>
             </dependency>
 
-            <!-- JWT -->
+            <!-- JWT 令牌组件 -->
             <dependency>
                 <groupId>io.jsonwebtoken</groupId>
                 <artifactId>jjwt-api</artifactId>

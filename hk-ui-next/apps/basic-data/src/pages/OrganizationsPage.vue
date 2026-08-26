@@ -2,9 +2,8 @@
 import {computed, onMounted} from 'vue'
 import {formatDisplayTime, showNotice} from '@hk/core'
 import OrganizationFormDialog from '../components/OrganizationFormDialog.vue'
-import BasicDataPagination from '../components/BasicDataPagination.vue'
-import BasicDataStatusSelect from '../components/BasicDataStatusSelect.vue'
-import SystemMoreActions from '../../../system/src/components/SystemMoreActions.vue'
+import SystemPagination from '../../../system/src/components/SystemPagination.vue'
+import SystemDynamicQueryBar from '../../../system/src/components/SystemDynamicQueryBar.vue'
 import {useOrganizations} from '../composables/useOrganizations'
 
 const {
@@ -50,20 +49,12 @@ onMounted(() => Promise.all([fetchOrganizations(), fetchOrganizationOptions()]))
     </header>
 
     <section class="organization-filter-band hk-panel basic-data-toolbar">
-      <label class="basic-data-field"><span>组织代码</span><input v-model.trim="query.orgCode" placeholder="请输入组织代码"
-                                         @keyup.enter="handleSearch"/></label>
-      <label class="basic-data-field"><span>组织名称</span><input v-model.trim="query.orgName" placeholder="请输入组织名称"
-                                         @keyup.enter="handleSearch"/></label>
-      <label class="basic-data-field"><span>状态</span><BasicDataStatusSelect v-model="query.status"/></label>
-      <div class="organization-filter-band__actions basic-data-actions">
-        <button :disabled="loading" class="organization-command organization-command--primary basic-data-command basic-data-command--primary"
-                data-button-name="查询" type="button"
-                @click="handleSearch">{{ loading ? '查询中...' : '查询' }}
-        </button>
+      <SystemDynamicQueryBar :loading="loading" :query="query" @reset="handleReset" @search="handleSearch">
+        <template #actions>
         <button class="organization-command organization-command--primary basic-data-command basic-data-command--primary"
                 data-button-name="新增" type="button" @click="openCreateForm()">新增</button>
-        <SystemMoreActions><button data-button-name="重置" type="button" @click="handleReset">重置</button></SystemMoreActions>
-      </div>
+        </template>
+      </SystemDynamicQueryBar>
     </section>
 
     <section class="organization-results hk-panel basic-data-results">
@@ -73,12 +64,12 @@ onMounted(() => Promise.all([fetchOrganizations(), fetchOrganizationOptions()]))
         <table v-if="hasRows" class="organization-table">
           <thead>
           <tr>
-            <th>ID</th>
-            <th>组织代码</th>
-            <th>组织名称</th>
-            <th>上级组织</th>
-            <th>状态</th>
-            <th>创建时间</th>
+            <th data-column-code="id">ID</th>
+            <th data-column-code="orgCode">组织代码</th>
+            <th data-column-code="orgName">组织名称</th>
+            <th data-column-code="parentId">上级组织</th>
+            <th data-column-code="status">状态</th>
+            <th data-column-code="createTime">创建时间</th>
             <th class="organization-table__operation system-table-operation-column">操作</th>
           </tr>
           </thead>
@@ -93,9 +84,9 @@ onMounted(() => Promise.all([fetchOrganizations(), fetchOrganizationOptions()]))
             <td>{{ formatDisplayTime(row.createTime) || '-' }}</td>
             <td class="system-table-operation-cell">
               <div class="organization-row-actions basic-data-row-actions">
-                <button type="button" @click="openCreateForm(row.id || 0)">新增子组织</button>
-                <button type="button" @click="openEditForm(row.id || '')">编辑</button>
-                <button class="is-danger" type="button" @click="handleDelete(row.id || 0, row.orgName)">删除</button>
+                <button data-button-name="新增" type="button" @click="openCreateForm(row.id || 0)">新增</button>
+                <button data-button-name="编辑" type="button" @click="openEditForm(row.id || '')">编辑</button>
+                <button class="is-danger" data-button-name="删除" type="button" @click="handleDelete(row.id || 0, row.orgName)">删除</button>
               </div>
             </td>
           </tr>
@@ -104,7 +95,7 @@ onMounted(() => Promise.all([fetchOrganizations(), fetchOrganizationOptions()]))
         <div v-else-if="loading" class="organization-empty">正在加载组织数据...</div>
         <div v-else class="organization-empty">暂无组织数据</div>
       </div>
-      <BasicDataPagination v-model:page-num="query.pageNum" v-model:page-size="query.pageSize"
+      <SystemPagination v-model:page-num="query.pageNum" v-model:page-size="query.pageSize"
                            :total="total" @change="fetchOrganizations"/>
     </section>
 

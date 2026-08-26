@@ -16,46 +16,52 @@
 
     <dependencies>
 
-        <!-- Hk System API models, including LoginUser -->
+        <!-- HK 系统 API 模型，包括 LoginUser -->
         <dependency>
             <groupId>com.hk</groupId>
             <artifactId>hk-api-system</artifactId>
         </dependency>
 
-        <!-- SpringCloud Alibaba Nacos -->
+        <!-- Spring Cloud Alibaba Nacos 注册中心 -->
         <dependency>
             <groupId>com.alibaba.cloud</groupId>
             <artifactId>spring-cloud-starter-alibaba-nacos-discovery</artifactId>
         </dependency>
 
-        <!-- SpringCloud Alibaba Nacos Config -->
+        <!-- Spring Cloud Alibaba Nacos 配置中心 -->
         <dependency>
             <groupId>com.alibaba.cloud</groupId>
             <artifactId>spring-cloud-starter-alibaba-nacos-config</artifactId>
         </dependency>
 
-        <!-- SpringCloud Alibaba Sentinel -->
+        <!-- Spring Cloud Alibaba Sentinel 流量防护组件 -->
         <dependency>
             <groupId>com.alibaba.cloud</groupId>
             <artifactId>spring-cloud-starter-alibaba-sentinel</artifactId>
         </dependency>
 
-        <!-- SpringBoot Web -->
+        <!-- Spring Boot Web 组件 -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-webmvc</artifactId>
         </dependency>
 
-        <!-- SpringBoot Actuator -->
+        <!-- Spring Boot 监控组件 -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-actuator</artifactId>
         </dependency>
 
-        <!-- Hk Common Security-->
+        <!-- HK 公共安全组件 -->
         <dependency>
             <groupId>com.hk</groupId>
             <artifactId>hk-common-security</artifactId>
+        </dependency>
+
+        <!-- 验证码 -->
+        <dependency>
+            <groupId>pro.fessional</groupId>
+            <artifactId>kaptcha</artifactId>
         </dependency>
 
     </dependencies>

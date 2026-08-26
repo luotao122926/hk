@@ -24,7 +24,6 @@
     </resultMap>
 
     <resultMap id="PageVOResult" type="com.hk.system.domain.vo.PageVO" extends="SysPageResult">
-        <result property="systemId" column="system_id"/>
         <result property="menuId" column="menu_id"/>
     </resultMap>
 
@@ -34,7 +33,7 @@
     </sql>
 
     <sql id="pageVOColumns">
-        <include refid="pageColumns"/>, system_id, menu_id
+        <include refid="pageColumns"/>, menu_id
     </sql>
 
     <sql id="batchInsertColumns">

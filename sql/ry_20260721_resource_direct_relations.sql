@@ -1,4 +1,4 @@
--- Move resource ownership from association tables to direct parent references.
+-- 将资源归属关系从关联表迁移为直接引用父级资源。
 alter table sys_page
     add column menu_id bigint(20) null comment '菜单ID' after page_id;
 

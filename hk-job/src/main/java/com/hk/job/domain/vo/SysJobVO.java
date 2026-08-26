@@ -6,7 +6,10 @@ import lombok.Getter;
 import lombok.Setter;
 
 /**
- * SysJobVO
+ * 定时任务视图对象。
+ *
+ * @author hk
+ * @date 2026-08-26 11:08:39
  */
 @Getter
 @Setter

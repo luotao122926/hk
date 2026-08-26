@@ -50,7 +50,7 @@ public class System extends BaseEntity {
     private String systemName;
 
     /**
-     * System type: 0 for system management, 1 for business platform.
+     * 系统类型，0表示系统管理，1表示业务平台。
      */
     @Excel(name = "System type", readConverterExp = "0=System management,1=Business platform")
     @NotBlank(message = "System type must not be blank")

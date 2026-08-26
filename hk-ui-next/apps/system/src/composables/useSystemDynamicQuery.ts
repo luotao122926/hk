@@ -1,5 +1,5 @@
 import {computed, inject, reactive, ref, watch} from 'vue'
-import {useRoute} from 'vue-router'
+import {routeLocationKey} from 'vue-router'
 import {
     getCommonApiOptions,
     getCommonEnumOptions,
@@ -99,7 +99,12 @@ function toQueryField<T extends Record<string, unknown>>(
 export function useSystemDynamicQuery<T extends Record<string, unknown>>(
     query: T, valueScopes: SystemDynamicQueryValueScopes = {}
 ) {
-    const route = useRoute()
+    const route = inject(routeLocationKey, null)
+    const fallbackRouteQuery = typeof window === 'undefined'
+        ? {}
+        : Object.fromEntries(new URLSearchParams(window.location.search))
+    const routeParams = computed<Record<string, unknown>>(() => route?.params || {})
+    const routeQuery = computed<Record<string, unknown>>(() => route?.query || fallbackRouteQuery)
     const pageAccess = inject(SYSTEM_PAGE_ACCESS_KEY, undefined)
     const optionByCode = reactive(new Map<string, SystemQueryFieldDefinition<T>['options']>())
     const loadingCodes = reactive(new Set<string>())
@@ -122,8 +127,7 @@ export function useSystemDynamicQuery<T extends Record<string, unknown>>(
                 return true
             })
             .map(column => toQueryField<T>(
-                column, query, valueScopes, route.params as Record<string, unknown>,
-                route.query as Record<string, unknown>,
+                column, query, valueScopes, routeParams.value, routeQuery.value,
                 optionByCode, loadingCodes, loadingMoreCodes, hasMoreCodes
             ))
     })

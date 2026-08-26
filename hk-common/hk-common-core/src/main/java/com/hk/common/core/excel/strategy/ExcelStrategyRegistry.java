@@ -10,7 +10,10 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Resolves all import and export operations through one business registry.
+ * 通过统一业务注册表解析所有导入和导出操作。
+ *
+ * @author hk
+ * @date 2026-08-26 11:08:39
  */
 public class ExcelStrategyRegistry {
     private final Map<String, ExcelStrategy> strategyMap = new LinkedHashMap<>();

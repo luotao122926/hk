@@ -15,6 +15,14 @@ import java.util.List;
 public interface RoleColumnMapper extends BatchMapper<RoleColumn> {
 
     /**
+     * 批量查询指定角色的列授权关系。
+     *
+     * @param roleIds 角色标识集合
+     * @return 角色列授权关系集合
+     */
+    List<RoleColumn> selectByRoleIds(@Param("roleIds") List<Long> roleIds);
+
+    /**
      * 查询角色已授权的列标识。
      *
      * @param roleId 角色标识

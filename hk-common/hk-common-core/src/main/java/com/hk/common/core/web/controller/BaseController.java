@@ -123,8 +123,11 @@ public class BaseController {
     }
 
     /**
-     * Build a paged response from the original PageHelper list while exposing
-     * a converted VO list to callers.
+     * 根据 PageHelper 原始列表构建分页响应，并向调用方返回转换后的 VO 列表。
+     *
+     * @param sourceList PageHelper 原始列表
+     * @param voList 转换后的 VO 列表
+     * @return 分页响应数据
      */
     protected TableDataInfo getDataTable(List<?> sourceList, List<?> voList) {
         TableDataInfo rspData = new TableDataInfo();

@@ -1,4 +1,4 @@
--- Contextual resource permissions. Execute after the existing system/menu split migrations.
+-- 上下文资源权限，请在现有系统与菜单拆分迁移后执行。
 alter table sys_page drop column menu_id;
 
 create table sys_role_menu
@@ -37,23 +37,23 @@ create table if not exists sys_role_column
     bigint
 (
     20
-) not null comment 'role id',
+) not null comment '角色标识',
     system_id bigint
 (
     20
-) not null comment 'system id',
+) not null comment '系统标识',
     menu_id bigint
 (
     20
-) not null comment 'menu id',
+) not null comment '菜单标识',
     page_id bigint
 (
     20
-) not null comment 'page id',
+) not null comment '页面标识',
     column_id bigint
 (
     20
-) not null comment 'column id',
+) not null comment '页面列标识',
     primary key
 (
     role_id,
@@ -71,7 +71,7 @@ create table if not exists sys_role_column
 )
     ) engine=innodb comment='role page column display permission';
 
--- Backfill contextual rows from the previous role-resource model.
+-- 根据旧版角色资源模型回填上下文数据。
 insert
 ignore into sys_role_menu(role_id, system_id, menu_id)
 select distinct rm.role_id, sm.system_id, rm.menu_id
@@ -103,6 +103,5 @@ select distinct rp.role_id, rp.system_id, rp.menu_id, rp.page_id, c.column_id
 from sys_role_page rp
          join sys_column c on c.page_id = rp.page_id;
 
--- The legacy model had no role-column relation. Existing page grants therefore
--- receive every column currently bound to that page; administrators can narrow
--- them after migration without silently hiding columns from existing roles.
+-- 旧版模型没有角色与列的关联关系，因此为已有页面授权分配当前页面绑定的全部列；
+-- 迁移后管理员可以缩小授权范围，避免现有角色的列被静默隐藏。

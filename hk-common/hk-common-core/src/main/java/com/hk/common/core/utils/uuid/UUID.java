@@ -158,7 +158,7 @@ public final class UUID implements java.io.Serializable, Comparable<UUID> {
     /**
      * 获取{@link SecureRandom}，类提供加密的强随机数生成器 (RNG)
      *
-     * @return {@link SecureRandom}
+     * @return 安全随机数生成器
      */
     public static SecureRandom getSecureRandom() {
         try {
@@ -172,7 +172,7 @@ public final class UUID implements java.io.Serializable, Comparable<UUID> {
      * 获取随机数生成器对象<br>
      * ThreadLocalRandom是JDK 7之后提供并发产生随机数，能够解决多个线程发生的竞争争夺。
      *
-     * @return {@link ThreadLocalRandom}
+     * @return 当前线程的随机数生成器
      */
     public static ThreadLocalRandom getRandom() {
         return ThreadLocalRandom.current();
@@ -210,7 +210,9 @@ public final class UUID implements java.io.Serializable, Comparable<UUID> {
      * @return 此 {@code UUID} 的版本号
      */
     public int version() {
-        // Version is bits masked by 0x000000000000F000 in MS long
+        /**
+         * 版本号位于最高有效长整型中由 0x000000000000F000 掩码标识的位段。
+         */
         return (int) ((mostSigBits >> 12) & 0x0f);
     }
 
@@ -228,11 +230,10 @@ public final class UUID implements java.io.Serializable, Comparable<UUID> {
      * @return 此 {@code UUID} 相关联的变体号
      */
     public int variant() {
-        // This field is composed of a varying number of bits.
-        // 0 - - Reserved for NCS backward compatibility
-        // 1 0 - The IETF aka Leach-Salz variant (used by this class)
-        // 1 1 0 Reserved, Microsoft backward compatibility
-        // 1 1 1 Reserved for future definition.
+        /**
+         * 此字段由可变数量的位组成：0表示为 NCS 向后兼容保留，10表示此类使用的 IETF
+         * Leach-Salz 变体，110表示为 Microsoft 向后兼容保留，111表示为未来定义保留。
+         */
         return (int) ((leastSigBits >>> (64 - (leastSigBits >>> 62))) & (leastSigBits >> 63));
     }
 
@@ -263,7 +264,7 @@ public final class UUID implements java.io.Serializable, Comparable<UUID> {
      * 14 位的时钟序列值根据此 UUID 的 clock_seq 字段构造。clock_seq 字段用于保证在基于时间的 UUID 中的时间唯一性。
      * <p>
      * {@code clockSequence} 值仅在基于时间的 UUID（其 version 类型为 1）中才有意义。 如果此 UUID 不是基于时间的 UUID，则此方法抛出
-     * UnsupportedOperationException。
+     * {@link UnsupportedOperationException} 异常。
      *
      * @return 此 {@code UUID} 的时钟序列
      * @throws UnsupportedOperationException 如果此 UUID 的 version 不为 1
@@ -345,33 +346,45 @@ public final class UUID implements java.io.Serializable, Comparable<UUID> {
      */
     public String toString(boolean isSimple) {
         final StringBuilder builder = new StringBuilder(isSimple ? 32 : 36);
-        // time_low
+        /**
+         * 时间低位字段。
+         */
         builder.append(digits(mostSigBits >> 32, 8));
         if (!isSimple) {
             builder.append('-');
         }
-        // time_mid
+        /**
+         * 时间中间位字段。
+         */
         builder.append(digits(mostSigBits >> 16, 4));
         if (!isSimple) {
             builder.append('-');
         }
-        // time_high_and_version
+        /**
+         * 时间高位与版本字段。
+         */
         builder.append(digits(mostSigBits, 4));
         if (!isSimple) {
             builder.append('-');
         }
-        // variant_and_sequence
+        /**
+         * 变体与序列字段。
+         */
         builder.append(digits(leastSigBits >> 48, 4));
         if (!isSimple) {
             builder.append('-');
         }
-        // node
+        /**
+         * 节点字段。
+         */
         builder.append(digits(leastSigBits, 12));
 
         return builder.toString();
     }
 
-    // Comparison Operations
+    /**
+     * 比较操作。
+     */
 
     /**
      * 返回此 UUID 的哈希码。
@@ -385,7 +398,9 @@ public final class UUID implements java.io.Serializable, Comparable<UUID> {
     }
 
     // -------------------------------------------------------------------------------------------------------------------
-    // Private method start
+    /**
+     * 私有方法区域。
+     */
 
     /**
      * 将此对象与指定对象比较。
@@ -416,8 +431,9 @@ public final class UUID implements java.io.Serializable, Comparable<UUID> {
      */
     @Override
     public int compareTo(UUID val) {
-        // The ordering is intentionally set up so that the UUIDs
-        // can simply be numerically compared as two numbers
+        /**
+         * 此排序规则经过专门设计，使 UUID 可以作为两个数值直接比较。
+         */
         return (this.mostSigBits < val.mostSigBits ? -1 : //
                 (this.mostSigBits > val.mostSigBits ? 1 : //
                  (this.leastSigBits < val.leastSigBits ? -1 : //

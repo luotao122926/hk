@@ -19,7 +19,7 @@ SET
 FOREIGN_KEY_CHECKS = 0;
 
 -- ----------------------------
--- Table structure for biz_cost_result
+-- biz_cost_result 表结构
 -- ----------------------------
 DROP TABLE IF EXISTS `biz_cost_result`;
 CREATE TABLE `biz_cost_result`
@@ -44,14 +44,14 @@ CREATE TABLE `biz_cost_result`
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
--- Records of biz_cost_result
+-- biz_cost_result 表数据
 -- ----------------------------
 INSERT INTO `biz_cost_result`
 VALUES ('2064180387919302656', 2063858363246186496, 0, 7287047.5, 416507422.5, 0, 11178427, 0, 0, 429233648.428571,
         '127.0.0.1', '2026-06-17 17:33:57', '127.0.0.1', '2026-06-17 17:34:01', NULL);
 
 -- ----------------------------
--- Table structure for chat_config
+-- chat_config 表结构
 -- ----------------------------
 DROP TABLE IF EXISTS `chat_config`;
 CREATE TABLE `chat_config`
@@ -76,7 +76,7 @@ CREATE TABLE `chat_config`
 ) ENGINE = InnoDB AUTO_INCREMENT = 1904862904897019906 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '配置信息表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
--- Records of chat_config
+-- chat_config 表数据
 -- ----------------------------
 INSERT INTO `chat_config`
 VALUES (1779450794448789505, 'chat', 'apiKey', 'sk-xx', 'API 密钥', 103, '2024-04-14 18:05:05', '1', '1',
@@ -154,7 +154,7 @@ VALUES (1897610056458412052, 'weaviate', 'classname', 'LocalKnowledge', '分类�
         '1', '2025-03-06 21:10:31', NULL, NULL, '0', NULL, 0);
 
 -- ----------------------------
--- Table structure for chat_message
+-- chat_message 表结构
 -- ----------------------------
 DROP TABLE IF EXISTS `chat_message`;
 CREATE TABLE `chat_message`
@@ -179,7 +179,7 @@ CREATE TABLE `chat_message`
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '聊天消息表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
--- Records of chat_message
+-- chat_message 表数据
 -- ----------------------------
 INSERT INTO `chat_message`
 VALUES (2067871966870581250, 2067871964655988737, 1, '你是谁', 'user', 0, 'qwen3.7-max', 103, 1, '2026-06-19 15:27:51',
@@ -629,7 +629,7 @@ VALUES (2069303829464076289, NULL, 1,
         'assistant', 0, 'qwen3.7-max', -1, -1, '2026-06-23 14:17:33', -1, '2026-06-23 14:17:33', NULL, 0, NULL, NULL);
 
 -- ----------------------------
--- Table structure for chat_model
+-- chat_model 表结构
 -- ----------------------------
 DROP TABLE IF EXISTS `chat_model`;
 CREATE TABLE `chat_model`
@@ -654,7 +654,7 @@ CREATE TABLE `chat_model`
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '模型管理' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
--- Records of chat_model
+-- chat_model 表数据
 -- ----------------------------
 INSERT INTO `chat_model`
 VALUES (2046119803482902530, 'chat', 'qwen3.7-max', 'qianwen', 'qwen3.7-max', NULL, 'Y',
@@ -662,7 +662,7 @@ VALUES (2046119803482902530, 'chat', 'qwen3.7-max', 'qianwen', 'qwen3.7-max', NU
         '2026-04-20 15:03:13', '千问3文本重排序', 0);
 
 -- ----------------------------
--- Table structure for chat_pay_order
+-- chat_pay_order 表结构
 -- ----------------------------
 DROP TABLE IF EXISTS `chat_pay_order`;
 CREATE TABLE `chat_pay_order`
@@ -684,11 +684,11 @@ CREATE TABLE `chat_pay_order`
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '支付订单表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
--- Records of chat_pay_order
+-- chat_pay_order 表数据
 -- ----------------------------
 
 -- ----------------------------
--- Table structure for chat_provider
+-- chat_provider 表结构
 -- ----------------------------
 DROP TABLE IF EXISTS `chat_provider`;
 CREATE TABLE `chat_provider`
@@ -717,7 +717,7 @@ CREATE TABLE `chat_provider`
 ) ENGINE = InnoDB AUTO_INCREMENT = 2045727230803255298 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '厂商管理表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
--- Records of chat_provider
+-- chat_provider 表数据
 -- ----------------------------
 INSERT INTO `chat_provider`
 VALUES (1, 'OpenAI', 'openai',
@@ -766,7 +766,7 @@ VALUES (18, '自定义厂商', 'custom_api',
         'OPENAI兼容格式', NULL, '0', NULL, 0);
 
 -- ----------------------------
--- Table structure for chat_session
+-- chat_session 表结构
 -- ----------------------------
 DROP TABLE IF EXISTS `chat_session`;
 CREATE TABLE `chat_session`
@@ -787,7 +787,7 @@ CREATE TABLE `chat_session`
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '会话管理' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
--- Records of chat_session
+-- chat_session 表数据
 -- ----------------------------
 INSERT INTO `chat_session`
 VALUES (2067870746919514114, 1, '你是谁', '你是谁', '103', 1, '2026-06-19 15:23:00', 1, '2026-06-19 15:23:00', '你是谁',
@@ -815,7 +815,7 @@ VALUES (2069283283611414529, 1, '识别图片中的内容', '识别图片中的�
         '2026-06-23 12:55:55', '识别图片中的内容', NULL, 0);
 
 -- ----------------------------
--- Table structure for chat_usage_token
+-- chat_usage_token 表结构
 -- ----------------------------
 DROP TABLE IF EXISTS `chat_usage_token`;
 CREATE TABLE `chat_usage_token`
@@ -829,11 +829,11 @@ CREATE TABLE `chat_usage_token`
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '用户token使用详情' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
--- Records of chat_usage_token
+-- chat_usage_token 表数据
 -- ----------------------------
 
 -- ----------------------------
--- Table structure for flow_category
+-- flow_category 表结构
 -- ----------------------------
 DROP TABLE IF EXISTS `flow_category`;
 CREATE TABLE `flow_category`
@@ -854,7 +854,7 @@ CREATE TABLE `flow_category`
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '流程分类' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
--- Records of flow_category
+-- flow_category 表数据
 -- ----------------------------
 INSERT INTO `flow_category`
 VALUES (100, '000000', 0, '0', 'OA审批', 0, '0', 103, 1, '2026-01-05 14:39:32', 1, '2026-01-09 10:09:44');
@@ -896,7 +896,7 @@ VALUES (2018858143858167810, '154726', 0, '0', 'OA审批', 0, '0', 103, 1, '2026
         '2026-02-04 09:24:25');
 
 -- ----------------------------
--- Table structure for flow_definition
+-- flow_definition 表结构
 -- ----------------------------
 DROP TABLE IF EXISTS `flow_definition`;
 CREATE TABLE `flow_definition`
@@ -924,7 +924,7 @@ CREATE TABLE `flow_definition`
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '流程定义表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
--- Records of flow_definition
+-- flow_definition 表数据
 -- ----------------------------
 INSERT INTO `flow_definition`
 VALUES (2008122523722002434, 'leave1', '请假申请-普通', 'CLASSICS', '103', '1', 0, 'N', '/workflow/leaveEdit/index', 1,
@@ -1137,7 +1137,7 @@ VALUES (2018858146580271106, 'leave5', '请假申请-并行会签网关', 'MIMIC
         '154726');
 
 -- ----------------------------
--- Table structure for flow_his_task
+-- flow_his_task 表结构
 -- ----------------------------
 DROP TABLE IF EXISTS `flow_his_task`;
 CREATE TABLE `flow_his_task`
@@ -1169,7 +1169,7 @@ CREATE TABLE `flow_his_task`
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '历史任务记录表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
--- Records of flow_his_task
+-- flow_his_task 表数据
 -- ----------------------------
 INSERT INTO `flow_his_task`
 VALUES (2016396747937550338, 2008122793122148354, 2016396747920773122, 2016396747929161730,
@@ -1185,7 +1185,7 @@ VALUES (2016396783530414081, 2008122793122148354, 2016396747920773122, 201639674
         '', '2026-01-28 14:23:42', '2026-01-28 14:23:51', '1', '000000');
 
 -- ----------------------------
--- Table structure for flow_instance
+-- flow_instance 表结构
 -- ----------------------------
 DROP TABLE IF EXISTS `flow_instance`;
 CREATE TABLE `flow_instance`
@@ -1211,7 +1211,7 @@ CREATE TABLE `flow_instance`
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '流程实例表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
--- Records of flow_instance
+-- flow_instance 表数据
 -- ----------------------------
 INSERT INTO `flow_instance`
 VALUES (2016396747920773122, 2008122793122148354, '2016396745383219202', 1, '5ed2362b-fc0c-4d52-831f-95208b830605',
@@ -1222,7 +1222,7 @@ VALUES (2016396747920773122, 2008122793122148354, '2016396745383219202', 1, '5ed
         '2026-01-28 14:23:42', '1', '2026-02-06 00:52:47', '1', NULL, '1', '000000');
 
 -- ----------------------------
--- Table structure for flow_instance_biz_ext
+-- flow_instance_biz_ext 表结构
 -- ----------------------------
 DROP TABLE IF EXISTS `flow_instance_biz_ext`;
 CREATE TABLE `flow_instance_biz_ext`
@@ -1243,14 +1243,14 @@ CREATE TABLE `flow_instance_biz_ext`
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '流程实例业务扩展表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
--- Records of flow_instance_biz_ext
+-- flow_instance_biz_ext 表数据
 -- ----------------------------
 INSERT INTO `flow_instance_biz_ext`
 VALUES (2016396751087472641, '000000', 103, 1, '2026-01-28 14:23:43', 1, '2026-01-28 14:23:43', '1769581421689', NULL,
         '0', 2016396747920773122, '2016396745383219202');
 
 -- ----------------------------
--- Table structure for flow_node
+-- flow_node 表结构
 -- ----------------------------
 DROP TABLE IF EXISTS `flow_node`;
 CREATE TABLE `flow_node`
@@ -1282,7 +1282,7 @@ CREATE TABLE `flow_node`
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '流程节点表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
--- Records of flow_node
+-- flow_node 表数据
 -- ----------------------------
 INSERT INTO `flow_node`
 VALUES (2008122524263067649, 0, 2008122523722002434, 'd5ee3ddf-3968-4379-a86f-9ceabde5faac', '开始', NULL, '0.000',
@@ -2352,7 +2352,7 @@ VALUES (2018858146609631240, 1, 2018858146580271106, '1e3e8d3b-18ae-4d6c-a814-ce
         NULL);
 
 -- ----------------------------
--- Table structure for flow_skip
+-- flow_skip 表结构
 -- ----------------------------
 DROP TABLE IF EXISTS `flow_skip`;
 CREATE TABLE `flow_skip`
@@ -2377,7 +2377,7 @@ CREATE TABLE `flow_skip`
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '节点跳转关联表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
--- Records of flow_skip
+-- flow_skip 表数据
 -- ----------------------------
 INSERT INTO `flow_skip`
 VALUES (2008122525873680386, 2008122523722002434, 'd5ee3ddf-3968-4379-a86f-9ceabde5faac', 0,
@@ -3318,7 +3318,7 @@ VALUES (2018858146802569220, 2018858146580271106, '1e3e8d3b-18ae-4d6c-a814-ce0d7
         '1', '2026-02-02 14:56:34', '1', '0', '154726');
 
 -- ----------------------------
--- Table structure for flow_spel
+-- flow_spel 表结构
 -- ----------------------------
 DROP TABLE IF EXISTS `flow_spel`;
 CREATE TABLE `flow_spel`
@@ -3340,7 +3340,7 @@ CREATE TABLE `flow_spel`
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '流程spel表达式定义表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
--- Records of flow_spel
+-- flow_spel 表数据
 -- ----------------------------
 INSERT INTO `flow_spel`
 VALUES (1, 'spelRuleComponent', 'selectDeptLeaderById', 'initiatorDeptId',
@@ -3357,7 +3357,7 @@ VALUES (2012219843198193666, '测试', '测试', '测试', '#{@测试.测试(#�
         '2026-01-17 01:46:11', 1, '2026-01-17 01:46:11');
 
 -- ----------------------------
--- Table structure for flow_task
+-- flow_task 表结构
 -- ----------------------------
 DROP TABLE IF EXISTS `flow_task`;
 CREATE TABLE `flow_task`
@@ -3381,7 +3381,7 @@ CREATE TABLE `flow_task`
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '待办任务表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
--- Records of flow_task
+-- flow_task 表数据
 -- ----------------------------
 INSERT INTO `flow_task`
 VALUES (2016396747937550339, 2008122793122148354, 2016396747920773122, 'fdcae93b-b69c-498a-b231-09255e74bcbd', '申请人',
@@ -3393,7 +3393,7 @@ VALUES (2016396783471693825, 2008122793122148354, 2016396747920773122, '5ed2362b
         '1', '1', '000000');
 
 -- ----------------------------
--- Table structure for flow_user
+-- flow_user 表结构
 -- ----------------------------
 DROP TABLE IF EXISTS `flow_user`;
 CREATE TABLE `flow_user`
@@ -3414,7 +3414,7 @@ CREATE TABLE `flow_user`
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '流程用户表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
--- Records of flow_user
+-- flow_user 表数据
 -- ----------------------------
 INSERT INTO `flow_user`
 VALUES (2016396748927406082, '1', '1', 2016396747937550339, '2026-01-28 14:23:43', '1', '2026-01-28 14:23:43', '1', '1',
@@ -3424,7 +3424,7 @@ VALUES (2016396783605911553, '1', '1', 2016396783471693825, '2026-01-28 14:23:51
         '000000');
 
 -- ----------------------------
--- Table structure for gen_table
+-- gen_table 表结构
 -- ----------------------------
 DROP TABLE IF EXISTS `gen_table`;
 CREATE TABLE `gen_table`
@@ -3455,7 +3455,7 @@ CREATE TABLE `gen_table`
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '代码生成业务表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
--- Records of gen_table
+-- gen_table 表数据
 -- ----------------------------
 INSERT INTO `gen_table`
 VALUES (2018961776515878913, 'master', 'sys_user', '用户信息表', NULL, NULL, 'SysUser', 'crud', 'org.ruoyi.system',
@@ -3463,7 +3463,7 @@ VALUES (2018961776515878913, 'master', 'sys_user', '用户信息表', NULL, NULL
         '2026-02-04 16:16:13', NULL);
 
 -- ----------------------------
--- Table structure for gen_table_column
+-- gen_table_column 表结构
 -- ----------------------------
 DROP TABLE IF EXISTS `gen_table_column`;
 CREATE TABLE `gen_table_column`
@@ -3495,7 +3495,7 @@ CREATE TABLE `gen_table_column`
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '代码生成业务表字段' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
--- Records of gen_table_column
+-- gen_table_column 表数据
 -- ----------------------------
 INSERT INTO `gen_table_column`
 VALUES (2018961776713011202, 2018961776515878913, 'user_id', '用户ID', 'bigint(20)', 'Long', 'userId', '1', '0', '1',
@@ -3575,7 +3575,7 @@ VALUES (2018961776721399813, 2018961776515878913, 'user_balance', '账户余额'
         '2026-02-04 16:20:23');
 
 -- ----------------------------
--- Table structure for knowledge_attach
+-- knowledge_attach 表结构
 -- ----------------------------
 DROP TABLE IF EXISTS `knowledge_attach`;
 CREATE TABLE `knowledge_attach`
@@ -3599,11 +3599,11 @@ CREATE TABLE `knowledge_attach`
 ) ENGINE = InnoDB AUTO_INCREMENT = 2033199209203183619 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '知识库附件' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
--- Records of knowledge_attach
+-- knowledge_attach 表数据
 -- ----------------------------
 
 -- ----------------------------
--- Table structure for knowledge_fragment
+-- knowledge_fragment 表结构
 -- ----------------------------
 DROP TABLE IF EXISTS `knowledge_fragment`;
 CREATE TABLE `knowledge_fragment`
@@ -3625,11 +3625,11 @@ CREATE TABLE `knowledge_fragment`
 ) ENGINE = InnoDB AUTO_INCREMENT = 2033199209131880451 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '知识片段' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
--- Records of knowledge_fragment
+-- knowledge_fragment 表数据
 -- ----------------------------
 
 -- ----------------------------
--- Table structure for knowledge_info
+-- knowledge_info 表结构
 -- ----------------------------
 DROP TABLE IF EXISTS `knowledge_info`;
 CREATE TABLE `knowledge_info`
@@ -3664,11 +3664,11 @@ CREATE TABLE `knowledge_info`
 ) ENGINE = InnoDB AUTO_INCREMENT = 2033198818050781187 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '知识库' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
--- Records of knowledge_info
+-- knowledge_info 表数据
 -- ----------------------------
 
 -- ----------------------------
--- Table structure for mcp_market_info
+-- mcp_market_info 表结构
 -- ----------------------------
 DROP TABLE IF EXISTS `mcp_market_info`;
 CREATE TABLE `mcp_market_info`
@@ -3693,11 +3693,11 @@ CREATE TABLE `mcp_market_info`
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = 'MCP市场表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
--- Records of mcp_market_info
+-- mcp_market_info 表数据
 -- ----------------------------
 
 -- ----------------------------
--- Table structure for mcp_market_tool
+-- mcp_market_tool 表结构
 -- ----------------------------
 DROP TABLE IF EXISTS `mcp_market_tool`;
 CREATE TABLE `mcp_market_tool`
@@ -3718,11 +3718,11 @@ CREATE TABLE `mcp_market_tool`
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = 'MCP市场工具关联表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
--- Records of mcp_market_tool
+-- mcp_market_tool 表数据
 -- ----------------------------
 
 -- ----------------------------
--- Table structure for mcp_tool_info
+-- mcp_tool_info 表结构
 -- ----------------------------
 DROP TABLE IF EXISTS `mcp_tool_info`;
 CREATE TABLE `mcp_tool_info`
@@ -3748,7 +3748,7 @@ CREATE TABLE `mcp_tool_info`
 ) ENGINE = InnoDB AUTO_INCREMENT = 7 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = 'MCP工具表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
--- Records of mcp_tool_info
+-- mcp_tool_info 表数据
 -- ----------------------------
 INSERT INTO `mcp_tool_info`
 VALUES (1, 'edit_file', '', 'BUILTIN', 'ENABLED', NULL, '000000', -1, -1, '2026-02-24 20:19:41', -1,
@@ -3770,7 +3770,7 @@ VALUES (6, 'query_table_schema', '', 'BUILTIN', 'ENABLED', NULL, '000000', -1, -
         '2026-03-10 21:21:09', '0');
 
 -- ----------------------------
--- Table structure for prompt_template
+-- prompt_template 表结构
 -- ----------------------------
 DROP TABLE IF EXISTS `prompt_template`;
 CREATE TABLE `prompt_template`
@@ -3789,11 +3789,11 @@ CREATE TABLE `prompt_template`
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '提示词模板表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
--- Records of prompt_template
+-- prompt_template 表数据
 -- ----------------------------
 
 -- ----------------------------
--- Table structure for sj_distributed_lock
+-- sj_distributed_lock 表结构
 -- ----------------------------
 DROP TABLE IF EXISTS `sj_distributed_lock`;
 CREATE TABLE `sj_distributed_lock`
@@ -3808,11 +3808,11 @@ CREATE TABLE `sj_distributed_lock`
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '锁定表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
--- Records of sj_distributed_lock
+-- sj_distributed_lock 表数据
 -- ----------------------------
 
 -- ----------------------------
--- Table structure for sj_group_config
+-- sj_group_config 表结构
 -- ----------------------------
 DROP TABLE IF EXISTS `sj_group_config`;
 CREATE TABLE `sj_group_config`
@@ -3821,7 +3821,7 @@ CREATE TABLE `sj_group_config`
     `namespace_id`      varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci  NOT NULL DEFAULT '764d604ec6fc45f68cd92514c40e9e1a' COMMENT '命名空间id',
     `group_name`        varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci  NOT NULL DEFAULT '' COMMENT '组名称',
     `description`       varchar(256) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL DEFAULT '' COMMENT '组描述',
-    `token`             varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci  NOT NULL DEFAULT 'SJ_cKqBTPzCsWA3VyuCfFoccmuIEGXjr5KT' COMMENT 'token',
+    `token`             varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci  NOT NULL DEFAULT 'SJ_cKqBTPzCsWA3VyuCfFoccmuIEGXjr5KT' COMMENT '访问令牌',
     `group_status`      tinyint                                                       NOT NULL DEFAULT 0 COMMENT '组状态 0、未启用 1、启用',
     `version`           int                                                           NOT NULL COMMENT '版本号',
     `group_partition`   int                                                           NOT NULL COMMENT '分区',
@@ -3834,7 +3834,7 @@ CREATE TABLE `sj_group_config`
 ) ENGINE = InnoDB AUTO_INCREMENT = 3 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '组配置' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
--- Records of sj_group_config
+-- sj_group_config 表数据
 -- ----------------------------
 INSERT INTO `sj_group_config`
 VALUES (1, 'dev', 'ruoyi_group', '', 'SJ_cKqBTPzCsWA3VyuCfFoccmuIEGXjr5KT', 1, 1, 0, 1, 1, '2026-02-05 10:17:11',
@@ -3844,7 +3844,7 @@ VALUES (2, 'prod', 'ruoyi_group', '', 'SJ_cKqBTPzCsWA3VyuCfFoccmuIEGXjr5KT', 1, 
         '2026-02-05 10:17:11');
 
 -- ----------------------------
--- Table structure for sj_job
+-- sj_job 表结构
 -- ----------------------------
 DROP TABLE IF EXISTS `sj_job`;
 CREATE TABLE `sj_job`
@@ -3868,7 +3868,7 @@ CREATE TABLE `sj_job`
     `max_retry_times`  int                                                           NOT NULL DEFAULT 0 COMMENT '最大重试次数',
     `parallel_num`     int                                                           NOT NULL DEFAULT 1 COMMENT '并行数',
     `retry_interval`   int                                                           NOT NULL DEFAULT 0 COMMENT '重试间隔(s)',
-    `bucket_index`     int                                                           NOT NULL DEFAULT 0 COMMENT 'bucket',
+    `bucket_index`     int                                                           NOT NULL DEFAULT 0 COMMENT '分桶索引',
     `resident`         tinyint                                                       NOT NULL DEFAULT 0 COMMENT '是否是常驻任务',
     `notify_ids`       varchar(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL DEFAULT '' COMMENT '通知告警场景配置id列表',
     `owner_id`         bigint NULL DEFAULT NULL COMMENT '负责人id',
@@ -3885,14 +3885,14 @@ CREATE TABLE `sj_job`
 ) ENGINE = InnoDB AUTO_INCREMENT = 2 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '任务信息' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
--- Records of sj_job
+-- sj_job 表数据
 -- ----------------------------
 INSERT INTO `sj_job`
 VALUES (1, 'dev', 'ruoyi_group', 'demo-job', NULL, 1, 1710344035622, 1, 1, 4, 1, 'testJobExecutor', 2, '60', 1, 60, 3,
         1, 1, 116, 0, '', 1, '', '', '', 0, '2026-02-05 10:17:13', '2026-02-05 10:17:13');
 
 -- ----------------------------
--- Table structure for sj_job_executor
+-- sj_job_executor 表结构
 -- ----------------------------
 DROP TABLE IF EXISTS `sj_job_executor`;
 CREATE TABLE `sj_job_executor`
@@ -3901,7 +3901,7 @@ CREATE TABLE `sj_job_executor`
     `namespace_id`  varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci  NOT NULL DEFAULT '764d604ec6fc45f68cd92514c40e9e1a' COMMENT '命名空间id',
     `group_name`    varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci  NOT NULL COMMENT '组名称',
     `executor_info` varchar(256) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '任务执行器名称',
-    `executor_type` varchar(3) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci   NOT NULL COMMENT '1:java 2:python 3:go',
+    `executor_type` varchar(3) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci   NOT NULL COMMENT '执行器类型：1为Java，2为Python，3为Go',
     `create_dt`     datetime                                                      NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
     `update_dt`     datetime                                                      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '修改时间',
     PRIMARY KEY (`id`) USING BTREE,
@@ -3910,11 +3910,11 @@ CREATE TABLE `sj_job_executor`
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '任务执行器信息' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
--- Records of sj_job_executor
+-- sj_job_executor 表数据
 -- ----------------------------
 
 -- ----------------------------
--- Table structure for sj_job_log_message
+-- sj_job_log_message 表结构
 -- ----------------------------
 DROP TABLE IF EXISTS `sj_job_log_message`;
 CREATE TABLE `sj_job_log_message`
@@ -3937,11 +3937,11 @@ CREATE TABLE `sj_job_log_message`
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '调度日志' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
--- Records of sj_job_log_message
+-- sj_job_log_message 表数据
 -- ----------------------------
 
 -- ----------------------------
--- Table structure for sj_job_summary
+-- sj_job_summary 表结构
 -- ----------------------------
 DROP TABLE IF EXISTS `sj_job_summary`;
 CREATE TABLE `sj_job_summary`
@@ -3967,11 +3967,11 @@ CREATE TABLE `sj_job_summary`
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = 'DashBoard_Job' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
--- Records of sj_job_summary
+-- sj_job_summary 表数据
 -- ----------------------------
 
 -- ----------------------------
--- Table structure for sj_job_task
+-- sj_job_task 表结构
 -- ----------------------------
 DROP TABLE IF EXISTS `sj_job_task`;
 CREATE TABLE `sj_job_task`
@@ -4002,11 +4002,11 @@ CREATE TABLE `sj_job_task`
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '任务实例' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
--- Records of sj_job_task
+-- sj_job_task 表数据
 -- ----------------------------
 
 -- ----------------------------
--- Table structure for sj_job_task_batch
+-- sj_job_task_batch 表结构
 -- ----------------------------
 DROP TABLE IF EXISTS `sj_job_task_batch`;
 CREATE TABLE `sj_job_task_batch`
@@ -4035,11 +4035,11 @@ CREATE TABLE `sj_job_task_batch`
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '任务批次' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
--- Records of sj_job_task_batch
+-- sj_job_task_batch 表数据
 -- ----------------------------
 
 -- ----------------------------
--- Table structure for sj_namespace
+-- sj_namespace 表结构
 -- ----------------------------
 DROP TABLE IF EXISTS `sj_namespace`;
 CREATE TABLE `sj_namespace`
@@ -4057,7 +4057,7 @@ CREATE TABLE `sj_namespace`
 ) ENGINE = InnoDB AUTO_INCREMENT = 3 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '命名空间' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
--- Records of sj_namespace
+-- sj_namespace 表数据
 -- ----------------------------
 INSERT INTO `sj_namespace`
 VALUES (1, 'Development', 'dev', '', 0, '2026-02-05 10:17:10', '2026-02-05 10:17:10');
@@ -4065,7 +4065,7 @@ INSERT INTO `sj_namespace`
 VALUES (2, 'Production', 'prod', '', 0, '2026-02-05 10:17:10', '2026-02-05 10:17:10');
 
 -- ----------------------------
--- Table structure for sj_notify_config
+-- sj_notify_config 表结构
 -- ----------------------------
 DROP TABLE IF EXISTS `sj_notify_config`;
 CREATE TABLE `sj_notify_config`
@@ -4089,11 +4089,11 @@ CREATE TABLE `sj_notify_config`
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '通知配置' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
--- Records of sj_notify_config
+-- sj_notify_config 表数据
 -- ----------------------------
 
 -- ----------------------------
--- Table structure for sj_notify_recipient
+-- sj_notify_recipient 表结构
 -- ----------------------------
 DROP TABLE IF EXISTS `sj_notify_recipient`;
 CREATE TABLE `sj_notify_recipient`
@@ -4111,11 +4111,11 @@ CREATE TABLE `sj_notify_recipient`
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '告警通知接收人' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
--- Records of sj_notify_recipient
+-- sj_notify_recipient 表数据
 -- ----------------------------
 
 -- ----------------------------
--- Table structure for sj_retry
+-- sj_retry 表结构
 -- ----------------------------
 DROP TABLE IF EXISTS `sj_retry`;
 CREATE TABLE `sj_retry`
@@ -4136,7 +4136,7 @@ CREATE TABLE `sj_retry`
     `retry_count`     int                                                           NOT NULL DEFAULT 0 COMMENT '重试次数',
     `retry_status`    tinyint                                                       NOT NULL DEFAULT 0 COMMENT '重试状态 0、重试中 1、成功 2、最大重试次数',
     `task_type`       tinyint                                                       NOT NULL DEFAULT 1 COMMENT '任务类型 1、重试数据 2、回调数据',
-    `bucket_index`    int                                                           NOT NULL DEFAULT 0 COMMENT 'bucket',
+    `bucket_index`    int                                                           NOT NULL DEFAULT 0 COMMENT '分桶索引',
     `parent_id`       bigint                                                        NOT NULL DEFAULT 0 COMMENT '父节点id',
     `deleted`         bigint                                                        NOT NULL DEFAULT 0 COMMENT '逻辑删除',
     `create_dt`       datetime                                                      NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
@@ -4151,11 +4151,11 @@ CREATE TABLE `sj_retry`
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '重试信息表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
--- Records of sj_retry
+-- sj_retry 表数据
 -- ----------------------------
 
 -- ----------------------------
--- Table structure for sj_retry_dead_letter
+-- sj_retry_dead_letter 表结构
 -- ----------------------------
 DROP TABLE IF EXISTS `sj_retry_dead_letter`;
 CREATE TABLE `sj_retry_dead_letter`
@@ -4181,11 +4181,11 @@ CREATE TABLE `sj_retry_dead_letter`
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '死信队列表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
--- Records of sj_retry_dead_letter
+-- sj_retry_dead_letter 表数据
 -- ----------------------------
 
 -- ----------------------------
--- Table structure for sj_retry_scene_config
+-- sj_retry_scene_config 表结构
 -- ----------------------------
 DROP TABLE IF EXISTS `sj_retry_scene_config`;
 CREATE TABLE `sj_retry_scene_config`
@@ -4217,11 +4217,11 @@ CREATE TABLE `sj_retry_scene_config`
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '场景配置' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
--- Records of sj_retry_scene_config
+-- sj_retry_scene_config 表数据
 -- ----------------------------
 
 -- ----------------------------
--- Table structure for sj_retry_summary
+-- sj_retry_summary 表结构
 -- ----------------------------
 DROP TABLE IF EXISTS `sj_retry_summary`;
 CREATE TABLE `sj_retry_summary`
@@ -4243,11 +4243,11 @@ CREATE TABLE `sj_retry_summary`
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = 'DashBoard_Retry' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
--- Records of sj_retry_summary
+-- sj_retry_summary 表数据
 -- ----------------------------
 
 -- ----------------------------
--- Table structure for sj_retry_task
+-- sj_retry_task 表结构
 -- ----------------------------
 DROP TABLE IF EXISTS `sj_retry_task`;
 CREATE TABLE `sj_retry_task`
@@ -4272,11 +4272,11 @@ CREATE TABLE `sj_retry_task`
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '重试任务表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
--- Records of sj_retry_task
+-- sj_retry_task 表数据
 -- ----------------------------
 
 -- ----------------------------
--- Table structure for sj_retry_task_log_message
+-- sj_retry_task_log_message 表结构
 -- ----------------------------
 DROP TABLE IF EXISTS `sj_retry_task_log_message`;
 CREATE TABLE `sj_retry_task_log_message`
@@ -4296,11 +4296,11 @@ CREATE TABLE `sj_retry_task_log_message`
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '任务调度日志信息记录表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
--- Records of sj_retry_task_log_message
+-- sj_retry_task_log_message 表数据
 -- ----------------------------
 
 -- ----------------------------
--- Table structure for sj_server_node
+-- sj_server_node 表结构
 -- ----------------------------
 DROP TABLE IF EXISTS `sj_server_node`;
 CREATE TABLE `sj_server_node`
@@ -4324,11 +4324,11 @@ CREATE TABLE `sj_server_node`
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '服务器节点' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
--- Records of sj_server_node
+-- sj_server_node 表数据
 -- ----------------------------
 
 -- ----------------------------
--- Table structure for sj_system_user
+-- sj_system_user 表结构
 -- ----------------------------
 DROP TABLE IF EXISTS `sj_system_user`;
 CREATE TABLE `sj_system_user`
@@ -4344,14 +4344,14 @@ CREATE TABLE `sj_system_user`
 ) ENGINE = InnoDB AUTO_INCREMENT = 2 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '系统用户表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
--- Records of sj_system_user
+-- sj_system_user 表数据
 -- ----------------------------
 INSERT INTO `sj_system_user`
 VALUES (1, 'admin', '465c194afb65670f38322df087f0a9bb225cc257e43eb4ac5a0c98ef5b3173ac', 2, '2026-02-05 10:17:13',
         '2026-02-05 10:17:13');
 
 -- ----------------------------
--- Table structure for sj_system_user_permission
+-- sj_system_user_permission 表结构
 -- ----------------------------
 DROP TABLE IF EXISTS `sj_system_user_permission`;
 CREATE TABLE `sj_system_user_permission`
@@ -4367,11 +4367,11 @@ CREATE TABLE `sj_system_user_permission`
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '系统用户权限表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
--- Records of sj_system_user_permission
+-- sj_system_user_permission 表数据
 -- ----------------------------
 
 -- ----------------------------
--- Table structure for sj_workflow
+-- sj_workflow 表结构
 -- ----------------------------
 DROP TABLE IF EXISTS `sj_workflow`;
 CREATE TABLE `sj_workflow`
@@ -4390,7 +4390,7 @@ CREATE TABLE `sj_workflow`
     `flow_info`        text CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL COMMENT '流程信息',
     `wf_context`       text CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL COMMENT '上下文',
     `notify_ids`       varchar(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL DEFAULT '' COMMENT '通知告警场景配置id列表',
-    `bucket_index`     int                                                           NOT NULL DEFAULT 0 COMMENT 'bucket',
+    `bucket_index`     int                                                           NOT NULL DEFAULT 0 COMMENT '分桶索引',
     `version`          int                                                           NOT NULL COMMENT '版本号',
     `owner_id`         bigint NULL DEFAULT NULL COMMENT '负责人id',
     `ext_attrs`        varchar(256) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT '' COMMENT '扩展字段',
@@ -4403,11 +4403,11 @@ CREATE TABLE `sj_workflow`
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '工作流' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
--- Records of sj_workflow
+-- sj_workflow 表数据
 -- ----------------------------
 
 -- ----------------------------
--- Table structure for sj_workflow_node
+-- sj_workflow_node 表结构
 -- ----------------------------
 DROP TABLE IF EXISTS `sj_workflow_node`;
 CREATE TABLE `sj_workflow_node`
@@ -4419,7 +4419,7 @@ CREATE TABLE `sj_workflow_node`
     `job_id`               bigint                                                       NOT NULL COMMENT '任务信息id',
     `workflow_id`          bigint                                                       NOT NULL COMMENT '工作流ID',
     `node_type`            tinyint                                                      NOT NULL DEFAULT 1 COMMENT '1、任务节点 2、条件节点',
-    `expression_type`      tinyint                                                      NOT NULL DEFAULT 0 COMMENT '1、SpEl、2、Aviator 3、QL',
+    `expression_type`      tinyint                                                      NOT NULL DEFAULT 0 COMMENT '表达式类型：1为SpEL，2为Aviator，3为QL',
     `fail_strategy`        tinyint                                                      NOT NULL DEFAULT 1 COMMENT '失败策略 1、跳过 2、阻塞',
     `workflow_node_status` tinyint                                                      NOT NULL DEFAULT 1 COMMENT '工作流节点状态 0、关闭、1、开启',
     `priority_level`       int                                                          NOT NULL DEFAULT 1 COMMENT '优先级',
@@ -4435,11 +4435,11 @@ CREATE TABLE `sj_workflow_node`
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '工作流节点' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
--- Records of sj_workflow_node
+-- sj_workflow_node 表数据
 -- ----------------------------
 
 -- ----------------------------
--- Table structure for sj_workflow_task_batch
+-- sj_workflow_task_batch 表结构
 -- ----------------------------
 DROP TABLE IF EXISTS `sj_workflow_task_batch`;
 CREATE TABLE `sj_workflow_task_batch`
@@ -4465,11 +4465,11 @@ CREATE TABLE `sj_workflow_task_batch`
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '工作流批次' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
--- Records of sj_workflow_task_batch
+-- sj_workflow_task_batch 表数据
 -- ----------------------------
 
 -- ----------------------------
--- Table structure for sys_client
+-- sys_client 表结构
 -- ----------------------------
 DROP TABLE IF EXISTS `sys_client`;
 CREATE TABLE `sys_client`
@@ -4493,7 +4493,7 @@ CREATE TABLE `sys_client`
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '系统授权表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
--- Records of sys_client
+-- sys_client 表数据
 -- ----------------------------
 INSERT INTO `sys_client`
 VALUES (1, 'e5cd7e4891bf95d1d19206ce24a7b32e', 'pc', 'pc123', 'password,social', 'pc', 1800, 604800, '0', '0', 103, 1,
@@ -4506,7 +4506,7 @@ VALUES (2033738530356912129, '0d4c873ff6146ecd7f38e2e45526ab1b', 'web', 'web123'
         604800, '0', '0', 103, 1, '2026-03-17 10:53:45', 1, '2026-03-17 10:59:16');
 
 -- ----------------------------
--- Table structure for sys_config
+-- sys_config 表结构
 -- ----------------------------
 DROP TABLE IF EXISTS `sys_config`;
 CREATE TABLE `sys_config`
@@ -4527,7 +4527,7 @@ CREATE TABLE `sys_config`
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '参数配置表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
--- Records of sys_config
+-- sys_config 表数据
 -- ----------------------------
 INSERT INTO `sys_config`
 VALUES (1, '000000', '主框架页-默认皮肤样式名称', 'sys.index.skinName', 'skin-blue', 'Y', 103, 1, '2026-02-03 05:14:52',
@@ -4562,7 +4562,7 @@ VALUES (2018858143803641862, '154726', 'OSS预览列表资源开关', 'sys.oss.p
         '2026-02-04 09:24:25', 1, '2026-02-04 09:24:25', 'true:开启, false:关闭');
 
 -- ----------------------------
--- Table structure for sys_dept
+-- sys_dept 表结构
 -- ----------------------------
 DROP TABLE IF EXISTS `sys_dept`;
 CREATE TABLE `sys_dept`
@@ -4588,7 +4588,7 @@ CREATE TABLE `sys_dept`
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '部门表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
--- Records of sys_dept
+-- sys_dept 表数据
 -- ----------------------------
 INSERT INTO `sys_dept`
 VALUES (100, '000000', 0, '0', '熊猫科技', NULL, 0, NULL, '15888888888', 'xxx@qq.com', '0', '0', 103, 1,
@@ -4625,7 +4625,7 @@ VALUES (2018858143262576642, '154726', 0, '0', '测试', NULL, 0, 20188581436232
         '2026-02-04 09:24:25', 1, '2026-02-04 09:24:25');
 
 -- ----------------------------
--- Table structure for sys_dict_data
+-- sys_dict_data 表结构
 -- ----------------------------
 DROP TABLE IF EXISTS `sys_dict_data`;
 CREATE TABLE `sys_dict_data`
@@ -4649,7 +4649,7 @@ CREATE TABLE `sys_dict_data`
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '字典数据表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
--- Records of sys_dict_data
+-- sys_dict_data 表数据
 -- ----------------------------
 INSERT INTO `sys_dict_data`
 VALUES (1, '000000', 1, '男', '0', 'sys_user_sex', '', '', 'Y', 103, 1, '2026-02-03 05:14:50', NULL, NULL, '性别男');
@@ -4873,7 +4873,7 @@ VALUES (2045070879435259905, '000000', 4, '重排序', 'rerank', 'chat_model_cat
         '2026-04-17 17:24:28', 1, '2026-04-19 01:02:20', '重排序模型');
 
 -- ----------------------------
--- Table structure for sys_dict_type
+-- sys_dict_type 表结构
 -- ----------------------------
 DROP TABLE IF EXISTS `sys_dict_type`;
 CREATE TABLE `sys_dict_type`
@@ -4893,7 +4893,7 @@ CREATE TABLE `sys_dict_type`
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '字典类型表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
--- Records of sys_dict_type
+-- sys_dict_type 表数据
 -- ----------------------------
 INSERT INTO `sys_dict_type`
 VALUES (1, '000000', '用户性别', 'sys_user_sex', 103, 1, '2026-02-03 05:14:50', NULL, NULL, '用户性别列表');
@@ -4953,7 +4953,7 @@ VALUES (2026642183606050817, '000000', '计费方式', 'sys_model_billing', 103,
         '2026-02-25 20:55:24', '计费方式');
 
 -- ----------------------------
--- Table structure for sys_file_info
+-- sys_file_info 表结构
 -- ----------------------------
 DROP TABLE IF EXISTS `sys_file_info`;
 CREATE TABLE `sys_file_info`
@@ -4983,11 +4983,11 @@ CREATE TABLE `sys_file_info`
 ) ENGINE = InnoDB CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci COMMENT = '文件记录表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
--- Records of sys_file_info
+-- sys_file_info 表数据
 -- ----------------------------
 
 -- ----------------------------
--- Table structure for sys_logininfor
+-- sys_logininfor 表结构
 -- ----------------------------
 DROP TABLE IF EXISTS `sys_logininfor`;
 CREATE TABLE `sys_logininfor`
@@ -5010,7 +5010,7 @@ CREATE TABLE `sys_logininfor`
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '系统访问记录' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
--- Records of sys_logininfor
+-- sys_logininfor 表数据
 -- ----------------------------
 INSERT INTO `sys_logininfor`
 VALUES (2067868637272682497, '000000', 'admin', 'pc', 'pc', '127.0.0.1', '内网IP', 'MSEdge',
@@ -5725,7 +5725,7 @@ VALUES (2069971532935753730, '0', 'default', '', '', '0:0:0:0:0:0:0:1', '内网I
         'Windows 10 or Windows Server 2016', '0', '登录成功', '2026-06-25 10:30:46');
 
 -- ----------------------------
--- Table structure for sys_menu
+-- sys_menu 表结构
 -- ----------------------------
 DROP TABLE IF EXISTS `sys_menu`;
 CREATE TABLE `sys_menu`
@@ -5754,7 +5754,7 @@ CREATE TABLE `sys_menu`
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '菜单权限表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
--- Records of sys_menu
+-- sys_menu 表数据
 -- ----------------------------
 INSERT INTO `sys_menu`
 VALUES (1, '系统管理', 0, 3, 'system', '', '', 1, 0, 'M', '0', '0', '', 'eos-icons:system-group', 103, 1,
@@ -6235,7 +6235,7 @@ VALUES (2031361596464902145, '编排管理', 2000209300188356609, 1, 'aiflow', '
         NULL, 'carbon:flow', 103, 1, '2026-03-10 21:28:40', 1, '2026-03-15 21:06:01', '');
 
 -- ----------------------------
--- Table structure for sys_notice
+-- sys_notice 表结构
 -- ----------------------------
 DROP TABLE IF EXISTS `sys_notice`;
 CREATE TABLE `sys_notice`
@@ -6256,7 +6256,7 @@ CREATE TABLE `sys_notice`
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '通知公告表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
--- Records of sys_notice
+-- sys_notice 表数据
 -- ----------------------------
 INSERT INTO `sys_notice`
 VALUES (1, '000000', '温馨提醒：2018-07-01 新版本发布啦', '2', 0xE696B0E78988E69CACE58685E5AEB9, '0', 103, 1,
@@ -6266,7 +6266,7 @@ VALUES (2, '000000', '维护通知：2018-07-01 系统凌晨维护', '1', 0xE7BB
         '2026-02-03 05:14:52', NULL, NULL, '管理员');
 
 -- ----------------------------
--- Table structure for sys_notice_state
+-- sys_notice_state 表结构
 -- ----------------------------
 DROP TABLE IF EXISTS `sys_notice_state`;
 CREATE TABLE `sys_notice_state`
@@ -6285,11 +6285,11 @@ CREATE TABLE `sys_notice_state`
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '用户阅读状态表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
--- Records of sys_notice_state
+-- sys_notice_state 表数据
 -- ----------------------------
 
 -- ----------------------------
--- Table structure for sys_oper_log
+-- sys_oper_log 表结构
 -- ----------------------------
 DROP TABLE IF EXISTS `sys_oper_log`;
 CREATE TABLE `sys_oper_log`
@@ -6319,7 +6319,7 @@ CREATE TABLE `sys_oper_log`
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '操作日志记录' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
--- Records of sys_oper_log
+-- sys_oper_log 表数据
 -- ----------------------------
 INSERT INTO `sys_oper_log`
 VALUES (2067870747049537537, '000000', '会话管理', 1, 'org.ruoyi.controller.chat.ChatSessionController.add()', 'POST',
@@ -6379,7 +6379,7 @@ VALUES (2069283283875655681, '000000', '会话管理', 1, 'org.hk.controller.cha
         '{\"code\":200,\"msg\":\"操作成功\",\"data\":\"2069283283611414529\"}', 0, '', '2026-06-23 12:55:55', 77);
 
 -- ----------------------------
--- Table structure for sys_oss
+-- sys_oss 表结构
 -- ----------------------------
 DROP TABLE IF EXISTS `sys_oss`;
 CREATE TABLE `sys_oss`
@@ -6401,7 +6401,7 @@ CREATE TABLE `sys_oss`
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = 'OSS对象存储表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
--- Records of sys_oss
+-- sys_oss 表数据
 -- ----------------------------
 INSERT INTO `sys_oss`
 VALUES (2026580908423340033, '000000', '2026/02/25/9219d6d71a6d45e19192014609d92dc9.png', 'logo.png', '.png',
@@ -6466,7 +6466,7 @@ VALUES (2033199209064771586, '000000', '2026/03/15/695360eb380d43d6af34e8a308c09
         1, 'qcloud');
 
 -- ----------------------------
--- Table structure for sys_oss_config
+-- sys_oss_config 表结构
 -- ----------------------------
 DROP TABLE IF EXISTS `sys_oss_config`;
 CREATE TABLE `sys_oss_config`
@@ -6474,7 +6474,7 @@ CREATE TABLE `sys_oss_config`
     `oss_config_id` bigint                                                       NOT NULL COMMENT '主键',
     `tenant_id`     varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT '000000' COMMENT '租户编号',
     `config_key`    varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL DEFAULT '' COMMENT '配置key',
-    `access_key`    varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT '' COMMENT 'accessKey',
+    `access_key`    varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT '' COMMENT '访问密钥',
     `secret_key`    varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT '' COMMENT '秘钥',
     `bucket_name`   varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT '' COMMENT '桶名称',
     `prefix`        varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT '' COMMENT '前缀',
@@ -6495,7 +6495,7 @@ CREATE TABLE `sys_oss_config`
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '对象存储配置表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
--- Records of sys_oss_config
+-- sys_oss_config 表数据
 -- ----------------------------
 INSERT INTO `sys_oss_config`
 VALUES (1, '000000', 'minio', 'ruoyi', 'ruoyi123', 'ruoyi', '', '127.0.0.1:9000', '', 'N', '', '1', '1', '', 103, 1,
@@ -6514,7 +6514,7 @@ VALUES (5, '000000', 'image', 'ruoyi', 'ruoyi123', 'ruoyi', 'image', '127.0.0.1:
         1, '2026-02-03 05:14:53', 1, '2026-02-03 05:14:53', NULL);
 
 -- ----------------------------
--- Table structure for sys_post
+-- sys_post 表结构
 -- ----------------------------
 DROP TABLE IF EXISTS `sys_post`;
 CREATE TABLE `sys_post`
@@ -6537,7 +6537,7 @@ CREATE TABLE `sys_post`
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '岗位信息表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
--- Records of sys_post
+-- sys_post 表数据
 -- ----------------------------
 INSERT INTO `sys_post`
 VALUES (1, '000000', 103, 'ceo', NULL, '董事长', 1, '0', 103, 1, '2026-02-03 05:14:39', NULL, NULL, '');
@@ -6549,7 +6549,7 @@ INSERT INTO `sys_post`
 VALUES (4, '000000', 100, 'user', NULL, '普通员工', 4, '0', 103, 1, '2026-02-03 05:14:39', NULL, NULL, '');
 
 -- ----------------------------
--- Table structure for sys_role
+-- sys_role 表结构
 -- ----------------------------
 DROP TABLE IF EXISTS `sys_role`;
 CREATE TABLE `sys_role`
@@ -6574,7 +6574,7 @@ CREATE TABLE `sys_role`
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '角色信息表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
--- Records of sys_role
+-- sys_role 表数据
 -- ----------------------------
 INSERT INTO `sys_role`
 VALUES (1, '000000', '超级管理员', 'superadmin', 1, '1', 1, 1, '0', '0', 103, 1, '2026-02-03 05:14:39', NULL, NULL,
@@ -6588,7 +6588,7 @@ VALUES (2018858143199662082, '154726', '管理员', 'admin', 1, '1', 1, 1, '0', 
         '2026-02-04 09:24:25', NULL);
 
 -- ----------------------------
--- Table structure for sys_role_dept
+-- sys_role_dept 表结构
 -- ----------------------------
 DROP TABLE IF EXISTS `sys_role_dept`;
 CREATE TABLE `sys_role_dept`
@@ -6599,13 +6599,13 @@ CREATE TABLE `sys_role_dept`
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '角色和部门关联表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
--- Records of sys_role_dept
+-- sys_role_dept 表数据
 -- ----------------------------
 INSERT INTO `sys_role_dept`
 VALUES (2018858143199662082, 2018858143262576642);
 
 -- ----------------------------
--- Table structure for sys_role_menu
+-- sys_role_menu 表结构
 -- ----------------------------
 DROP TABLE IF EXISTS `sys_role_menu`;
 CREATE TABLE `sys_role_menu`
@@ -6616,7 +6616,7 @@ CREATE TABLE `sys_role_menu`
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '角色和菜单关联表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
--- Records of sys_role_menu
+-- sys_role_menu 表数据
 -- ----------------------------
 INSERT INTO `sys_role_menu`
 VALUES (3, 1);
@@ -7026,7 +7026,7 @@ INSERT INTO `sys_role_menu`
 VALUES (2018858143199662082, 1623);
 
 -- ----------------------------
--- Table structure for sys_social
+-- sys_social 表结构
 -- ----------------------------
 DROP TABLE IF EXISTS `sys_social`;
 CREATE TABLE `sys_social`
@@ -7064,11 +7064,11 @@ CREATE TABLE `sys_social`
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '社会化关系表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
--- Records of sys_social
+-- sys_social 表数据
 -- ----------------------------
 
 -- ----------------------------
--- Table structure for sys_tenant
+-- sys_tenant 表结构
 -- ----------------------------
 DROP TABLE IF EXISTS `sys_tenant`;
 CREATE TABLE `sys_tenant`
@@ -7097,14 +7097,14 @@ CREATE TABLE `sys_tenant`
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '租户表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
--- Records of sys_tenant
+-- sys_tenant 表数据
 -- ----------------------------
 INSERT INTO `sys_tenant`
 VALUES (1, '000000', '管理组', '15888888888', '熊猫科技有限公司', NULL, NULL, '多租户通用后台管理管理系统', NULL, NULL,
         2018611998196109314, NULL, -1, '0', '0', 103, 1, '2026-02-03 05:14:38', NULL, NULL);
 
 -- ----------------------------
--- Table structure for sys_tenant_package
+-- sys_tenant_package 表结构
 -- ----------------------------
 DROP TABLE IF EXISTS `sys_tenant_package`;
 CREATE TABLE `sys_tenant_package`
@@ -7125,7 +7125,7 @@ CREATE TABLE `sys_tenant_package`
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '租户套餐表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
--- Records of sys_tenant_package
+-- sys_tenant_package 表数据
 -- ----------------------------
 INSERT INTO `sys_tenant_package`
 VALUES (2018611998196109314, '测试套餐',
@@ -7133,7 +7133,7 @@ VALUES (2018611998196109314, '测试套餐',
         '测试套餐', 1, '0', '0', 103, 1, '2026-02-03 17:06:19', 1, '2026-02-06 00:37:44');
 
 -- ----------------------------
--- Table structure for sys_user
+-- sys_user 表结构
 -- ----------------------------
 DROP TABLE IF EXISTS `sys_user`;
 CREATE TABLE `sys_user`
@@ -7165,7 +7165,7 @@ CREATE TABLE `sys_user`
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '用户信息表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
--- Records of sys_user
+-- sys_user 表数据
 -- ----------------------------
 INSERT INTO `sys_user`
 VALUES (1, '000000', 103, 'admin', 'admin', 'sys_user', 'ageerle@163.com', '15888888888', '1', NULL,
@@ -7181,7 +7181,7 @@ VALUES (4, '000000', 102, 'test1', '仅本人 密码666666', 'sys_user', '', '',
         103, 1, '2026-02-05 09:22:12', 4, '2026-02-05 09:22:12', NULL, NULL, 0.00);
 
 -- ----------------------------
--- Table structure for sys_user_post
+-- sys_user_post 表结构
 -- ----------------------------
 DROP TABLE IF EXISTS `sys_user_post`;
 CREATE TABLE `sys_user_post`
@@ -7192,13 +7192,13 @@ CREATE TABLE `sys_user_post`
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '用户与岗位关联表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
--- Records of sys_user_post
+-- sys_user_post 表数据
 -- ----------------------------
 INSERT INTO `sys_user_post`
 VALUES (1, 1);
 
 -- ----------------------------
--- Table structure for sys_user_role
+-- sys_user_role 表结构
 -- ----------------------------
 DROP TABLE IF EXISTS `sys_user_role`;
 CREATE TABLE `sys_user_role`
@@ -7209,7 +7209,7 @@ CREATE TABLE `sys_user_role`
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '用户和角色关联表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
--- Records of sys_user_role
+-- sys_user_role 表数据
 -- ----------------------------
 INSERT INTO `sys_user_role`
 VALUES (1, 1);
@@ -7221,7 +7221,7 @@ INSERT INTO `sys_user_role`
 VALUES (2018858143623286785, 2018858143199662082);
 
 -- ----------------------------
--- Table structure for t_workflow
+-- t_workflow 表结构
 -- ----------------------------
 DROP TABLE IF EXISTS `t_workflow`;
 CREATE TABLE `t_workflow`
@@ -7241,14 +7241,14 @@ CREATE TABLE `t_workflow`
 ) ENGINE = InnoDB AUTO_INCREMENT = 120 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '工作流定义（用户定义的工作流）| Workflow Definition' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
--- Records of t_workflow
+-- t_workflow 表数据
 -- ----------------------------
 INSERT INTO `t_workflow`
 VALUES (119, '7c95c7892dd544788d90e49ce2fad966', '测试工作流', 1, 1, 1, '2025-11-07 16:44:41', '2025-11-07 16:44:41',
         '测试工作流', 0, '000000');
 
 -- ----------------------------
--- Table structure for t_workflow_component
+-- t_workflow_component 表结构
 -- ----------------------------
 DROP TABLE IF EXISTS `t_workflow_component`;
 CREATE TABLE `t_workflow_component`
@@ -7269,7 +7269,7 @@ CREATE TABLE `t_workflow_component`
 ) ENGINE = InnoDB AUTO_INCREMENT = 37 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '工作流组件库 | Workflow Component' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
--- Records of t_workflow_component
+-- t_workflow_component 表数据
 -- ----------------------------
 INSERT INTO `t_workflow_component`
 VALUES (17, '5cd68dccbbb411f0bb7840c2ba9a7fbc', 'Start', '开始', '流程由此开始', 0, 1, '2025-11-07 16:32:49',
@@ -7291,7 +7291,7 @@ VALUES (36, 'f37dbcb8f0d5464d90fbb22774490a56', 'HumanFeedback', '人类', '人�
         '2025-12-30 17:37:14', 0, '000000');
 
 -- ----------------------------
--- Table structure for t_workflow_edge
+-- t_workflow_edge 表结构
 -- ----------------------------
 DROP TABLE IF EXISTS `t_workflow_edge`;
 CREATE TABLE `t_workflow_edge`
@@ -7311,7 +7311,7 @@ CREATE TABLE `t_workflow_edge`
 ) ENGINE = InnoDB AUTO_INCREMENT = 201 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '工作流定义的边 | Edge of Workflow Definition' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
--- Records of t_workflow_edge
+-- t_workflow_edge 表数据
 -- ----------------------------
 INSERT INTO `t_workflow_edge`
 VALUES (199, '6eddc13ea3e44baebaaca5bbc7f5ba8f', 119, 'f4660cebe26b439f8264ad0111b56c85', '',
@@ -7321,7 +7321,7 @@ VALUES (200, '9f500dce66354be99f14f53a7dbaa6c7', 119, '1b9c6f83822546b9af497e481
         'b3a95e6a16104598909269ed8cb3bb04', '2026-02-02 18:21:18', '2026-02-02 18:21:18', 0, '000000');
 
 -- ----------------------------
--- Table structure for t_workflow_node
+-- t_workflow_node 表结构
 -- ----------------------------
 DROP TABLE IF EXISTS `t_workflow_node`;
 CREATE TABLE `t_workflow_node`
@@ -7346,7 +7346,7 @@ CREATE TABLE `t_workflow_node`
 ) ENGINE = InnoDB AUTO_INCREMENT = 272 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '工作流定义的节点 | Node of Workflow Definition' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
--- Records of t_workflow_node
+-- t_workflow_node 表数据
 -- ----------------------------
 INSERT INTO `t_workflow_node`
 VALUES (269, 'f4660cebe26b439f8264ad0111b56c85', 119, 17, 0, '开始', '用户输入', '{
@@ -7363,7 +7363,7 @@ VALUES (271, '1b9c6f83822546b9af497e48108cea71', 119, 19, 0, '生成回答', '',
         '2026-02-02 18:21:17', '2026-02-02 18:21:17', 0, '000000');
 
 -- ----------------------------
--- Table structure for t_workflow_runtime
+-- t_workflow_runtime 表结构
 -- ----------------------------
 DROP TABLE IF EXISTS `t_workflow_runtime`;
 CREATE TABLE `t_workflow_runtime`
@@ -7386,11 +7386,11 @@ CREATE TABLE `t_workflow_runtime`
 ) ENGINE = InnoDB AUTO_INCREMENT = 297 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '工作流实例（运行时）| Workflow Runtime' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
--- Records of t_workflow_runtime
+-- t_workflow_runtime 表数据
 -- ----------------------------
 
 -- ----------------------------
--- Table structure for t_workflow_runtime_node
+-- t_workflow_runtime_node 表结构
 -- ----------------------------
 DROP TABLE IF EXISTS `t_workflow_runtime_node`;
 CREATE TABLE `t_workflow_runtime_node`
@@ -7414,11 +7414,11 @@ CREATE TABLE `t_workflow_runtime_node`
 ) ENGINE = InnoDB AUTO_INCREMENT = 805 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '工作流实例（运行时）- 节点 | Workflow Runtime Node' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
--- Records of t_workflow_runtime_node
+-- t_workflow_runtime_node 表数据
 -- ----------------------------
 
 -- ----------------------------
--- Table structure for test_demo
+-- test_demo 表结构
 -- ----------------------------
 DROP TABLE IF EXISTS `test_demo`;
 CREATE TABLE `test_demo`
@@ -7441,7 +7441,7 @@ CREATE TABLE `test_demo`
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '测试单表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
--- Records of test_demo
+-- test_demo 表数据
 -- ----------------------------
 INSERT INTO `test_demo`
 VALUES (1, '000000', 102, 4, 1, '测试数据权限', '测试', 0, 103, '2026-02-03 05:14:53', 1, NULL, NULL, 0);
@@ -7471,7 +7471,7 @@ INSERT INTO `test_demo`
 VALUES (13, '000000', 108, 3, 5, '子节点99', '9999', 0, 103, '2026-02-03 05:14:53', 1, NULL, NULL, 0);
 
 -- ----------------------------
--- Table structure for test_leave
+-- test_leave 表结构
 -- ----------------------------
 DROP TABLE IF EXISTS `test_leave`;
 CREATE TABLE `test_leave`
@@ -7494,7 +7494,7 @@ CREATE TABLE `test_leave`
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '请假申请表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
--- Records of test_leave
+-- test_leave 表数据
 -- ----------------------------
 INSERT INTO `test_leave`
 VALUES (2015843012517695489, '000000', '1769449401394', '2', '2026-01-27 01:42:57', '2026-02-26 01:42:57', 31, '123',
@@ -7510,7 +7510,7 @@ VALUES (2018244840488308738, '000000', '1770022041805', '3', '2026-02-02 16:46:3
         'draft', 103, 1, '2026-02-02 16:47:22', 1, '2026-02-02 16:47:22');
 
 -- ----------------------------
--- Table structure for test_tree
+-- test_tree 表结构
 -- ----------------------------
 DROP TABLE IF EXISTS `test_tree`;
 CREATE TABLE `test_tree`
@@ -7532,7 +7532,7 @@ CREATE TABLE `test_tree`
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '测试树表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
--- Records of test_tree
+-- test_tree 表数据
 -- ----------------------------
 INSERT INTO `test_tree`
 VALUES (1, '000000', 0, 102, 4, '测试数据权限', 0, 103, '2026-02-03 05:14:53', 1, NULL, NULL, 0);

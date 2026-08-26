@@ -17,13 +17,13 @@
 
     <dependencies>
 
-        <!-- SpringBoot Web -->
+        <!-- Spring Boot Web 组件 -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-webmvc</artifactId>
         </dependency>
 
-        <!-- SpringDoc webmvc -->
+        <!-- SpringDoc WebMVC 文档组件 -->
         <dependency>
             <groupId>org.springdoc</groupId>
             <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>

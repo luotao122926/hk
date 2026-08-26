@@ -11,8 +11,8 @@ FOREIGN_KEY_CHECKS = 0;
 USE
 `ry-seata`;
 
--- -------------------------------- The script used when storeMode is 'db' --------------------------------
--- the table to store GlobalSession data
+-- -------------------------------- storeMode 为 db 时使用的脚本 --------------------------------
+-- 存储全局会话数据的表
 CREATE TABLE IF NOT EXISTS `global_table`
 (
     `xid`
@@ -58,7 +58,7 @@ CREATE TABLE IF NOT EXISTS `global_table`
     ) ENGINE = InnoDB
     DEFAULT CHARSET = utf8mb4;
 
--- the table to store BranchSession data
+-- 存储分支会话数据的表
 CREATE TABLE IF NOT EXISTS `branch_table`
 (
     `branch_id`
@@ -111,7 +111,7 @@ CREATE TABLE IF NOT EXISTS `branch_table`
     ) ENGINE = InnoDB
     DEFAULT CHARSET = utf8mb4;
 
--- the table to store lock data
+-- 存储锁数据的表
 CREATE TABLE IF NOT EXISTS `lock_table`
 (
     `row_key`
@@ -150,35 +150,35 @@ CREATE TABLE IF NOT EXISTS `lock_table`
     ) ENGINE = InnoDB
     DEFAULT CHARSET = utf8mb4;
 
--- for AT mode you must to init this sql for you business database. the seata server not need it.
+-- AT 模式下必须在业务数据库中初始化此 SQL，Seata 服务端不需要执行。
 CREATE TABLE IF NOT EXISTS `undo_log`
 (
     `branch_id`
     BIGINT
 (
     20
-) NOT NULL COMMENT 'branch transaction id',
+) NOT NULL COMMENT '分支事务标识',
     `xid` VARCHAR
 (
     100
-) NOT NULL COMMENT 'global transaction id',
+) NOT NULL COMMENT '全局事务标识',
     `context` VARCHAR
 (
     128
-) NOT NULL COMMENT 'undo_log context,such as serialization',
-    `rollback_info` LONGBLOB NOT NULL COMMENT 'rollback info',
+) NOT NULL COMMENT 'undo_log 上下文，例如序列化方式',
+    `rollback_info` LONGBLOB NOT NULL COMMENT '回滚信息',
     `log_status` INT
 (
     11
-) NOT NULL COMMENT '0:normal status,1:defense status',
+) NOT NULL COMMENT '0正常状态，1防御状态',
     `log_created` DATETIME
 (
     6
-) NOT NULL COMMENT 'create datetime',
+) NOT NULL COMMENT '创建时间',
     `log_modified` DATETIME
 (
     6
-) NOT NULL COMMENT 'modify datetime',
+) NOT NULL COMMENT '修改时间',
     UNIQUE KEY `ux_undo_log`
 (
     `xid`,

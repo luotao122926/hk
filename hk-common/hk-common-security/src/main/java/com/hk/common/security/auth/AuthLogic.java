@@ -16,7 +16,10 @@ import java.util.HashSet;
 import java.util.Set;
 
 /**
- * Token authentication and role helper.
+ * 令牌认证与角色校验辅助类。
+ *
+ * @author hk
+ * @date 2026-08-26 11:08:39
  */
 public class AuthLogic {
     private static final String SUPER_ADMIN = "admin";

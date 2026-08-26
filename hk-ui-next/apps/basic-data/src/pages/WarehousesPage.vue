@@ -2,9 +2,8 @@
 import {onMounted, ref} from 'vue'
 import {formatDisplayTime, listOrganizationOptions, type OrganizationRow, showNotice} from '@hk/core'
 import WarehouseFormDialog from '../components/WarehouseFormDialog.vue'
-import BasicDataPagination from '../components/BasicDataPagination.vue'
-import BasicDataStatusSelect from '../components/BasicDataStatusSelect.vue'
-import SystemMoreActions from '../../../system/src/components/SystemMoreActions.vue'
+import SystemPagination from '../../../system/src/components/SystemPagination.vue'
+import SystemDynamicQueryBar from '../../../system/src/components/SystemDynamicQueryBar.vue'
 import {useWarehouses} from '../composables/useWarehouses'
 
 const organizations = ref<OrganizationRow[]>([])
@@ -52,22 +51,12 @@ onMounted(() => Promise.all([fetchWarehouses(), fetchOrganizations()]))
     </header>
 
     <section class="warehouse-filter-band hk-panel basic-data-toolbar">
-      <label class="basic-data-field"><span>仓库代码</span><input v-model.trim="query.warehouseCode" placeholder="请输入仓库代码"
-                                         @keyup.enter="handleSearch"/></label>
-      <label class="basic-data-field"><span>仓库名称</span><input v-model.trim="query.warehouseName" placeholder="请输入仓库名称"
-                                         @keyup.enter="handleSearch"/></label>
-      <label class="basic-data-field"><span>组织名称</span><input v-model.trim="query.orgName" placeholder="请输入组织名称"
-                                         @keyup.enter="handleSearch"/></label>
-      <label class="basic-data-field"><span>状态</span><BasicDataStatusSelect v-model="query.status"/></label>
-      <div class="warehouse-filter-band__actions basic-data-actions">
-        <button :disabled="loading" class="warehouse-command warehouse-command--primary basic-data-command basic-data-command--primary"
-                data-button-name="查询" type="button"
-                @click="handleSearch">{{ loading ? '查询中...' : '查询' }}
-        </button>
+      <SystemDynamicQueryBar :loading="loading" :query="query" @reset="handleReset" @search="handleSearch">
+        <template #actions>
         <button class="warehouse-command warehouse-command--primary basic-data-command basic-data-command--primary"
                 data-button-name="新增" type="button" @click="openCreateForm">新增</button>
-        <SystemMoreActions><button data-button-name="重置" type="button" @click="handleReset">重置</button></SystemMoreActions>
-      </div>
+        </template>
+      </SystemDynamicQueryBar>
     </section>
 
     <section class="warehouse-results hk-panel basic-data-results">
@@ -77,14 +66,14 @@ onMounted(() => Promise.all([fetchWarehouses(), fetchOrganizations()]))
         <table v-if="hasRows" class="warehouse-table">
           <thead>
           <tr>
-            <th>ID</th>
-            <th>仓库代码</th>
-            <th>仓库名称</th>
-            <th>组织代码</th>
-            <th>组织名称</th>
-            <th>仓库地址</th>
-            <th>状态</th>
-            <th>创建时间</th>
+            <th data-column-code="id">ID</th>
+            <th data-column-code="warehouseCode">仓库代码</th>
+            <th data-column-code="warehouseName">仓库名称</th>
+            <th data-column-code="orgCode">组织代码</th>
+            <th data-column-code="orgName">组织名称</th>
+            <th data-column-code="warehouseAddress">仓库地址</th>
+            <th data-column-code="status">状态</th>
+            <th data-column-code="createTime">创建时间</th>
             <th class="warehouse-table__operation system-table-operation-column">操作</th>
           </tr>
           </thead>
@@ -101,8 +90,8 @@ onMounted(() => Promise.all([fetchWarehouses(), fetchOrganizations()]))
             <td>{{ formatDisplayTime(row.createTime) || '-' }}</td>
             <td class="system-table-operation-cell">
               <div class="warehouse-row-actions basic-data-row-actions">
-                <button type="button" @click="openEditForm(row.id || '')">编辑</button>
-                <button class="is-danger" type="button" @click="handleDelete(row.id || 0, row.warehouseName)">删除
+                <button data-button-name="编辑" type="button" @click="openEditForm(row.id || '')">编辑</button>
+                <button class="is-danger" data-button-name="删除" type="button" @click="handleDelete(row.id || 0, row.warehouseName)">删除
                 </button>
               </div>
             </td>
@@ -112,7 +101,7 @@ onMounted(() => Promise.all([fetchWarehouses(), fetchOrganizations()]))
         <div v-else-if="loading" class="warehouse-empty">正在加载仓库数据...</div>
         <div v-else class="warehouse-empty">暂无仓库数据</div>
       </div>
-      <BasicDataPagination v-model:page-num="query.pageNum" v-model:page-size="query.pageSize" :total="total"
+      <SystemPagination v-model:page-num="query.pageNum" v-model:page-size="query.pageSize" :total="total"
                            @change="fetchWarehouses"/>
     </section>
 

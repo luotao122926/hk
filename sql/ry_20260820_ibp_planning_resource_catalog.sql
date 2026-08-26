@@ -168,18 +168,18 @@ create temporary table tmp_ibp_page
 
 /* 没有第三级的第二级节点直接作为页面，menu_key 指向其一级菜单。 */
 insert into tmp_ibp_page(menu_key, page_name, path, component, route_name, order_num, icon)
-values ('basic-data', '生产组织', 'ibp/production-organization', 'hk-demand/ibp/production-organization/index',
-        'ibp-production-organization', 1, 'network'),
-       ('basic-data', '仓库信息', 'ibp/warehouse-information', 'hk-demand/ibp/warehouse-information/index',
-        'ibp-warehouse-information', 2, 'warehouse'),
+values ('basic-data', '组织管理', 'organizations', 'hk-basic-data/organizations/index',
+        'organizations', 1, 'network'),
+       ('basic-data', '仓库管理', 'warehouses', 'hk-basic-data/warehouses/index',
+        'warehouses', 2, 'warehouse'),
        ('basic-data', '物料仓库关系', 'ibp/material-warehouse-relation',
         'hk-demand/ibp/material-warehouse-relation/index', 'ibp-material-warehouse-relation', 3, 'link'),
        ('basic-data', '标准BOM数据', 'ibp/standard-bom-data', 'hk-demand/ibp/standard-bom-data/index',
         'ibp-standard-bom-data', 5, 'list-tree'),
        ('basic-data', '物料和工艺关系', 'ibp/material-process-relation',
         'hk-demand/ibp/material-process-relation/index', 'ibp-material-process-relation', 7, 'git-merge'),
-       ('basic-data', '客户信息', 'ibp/customer-information', 'hk-demand/ibp/customer-information/index',
-        'ibp-customer-information', 8, 'users'),
+       ('basic-data', '客户管理', 'customers', 'hk-basic-data/customers/index',
+        'customers', 8, 'users'),
 
        ('demand-data', '预测需求', 'ibp/forecast-demand', 'hk-demand/ibp/forecast-demand/index',
         'ibp-forecast-demand', 1, 'chart-no-axes-combined'),
@@ -250,22 +250,22 @@ values ('basic-data', '生产组织', 'ibp/production-organization', 'hk-demand/
         'hk-demand/ibp/inventory-stagnation-warning/index', 'ibp-inventory-stagnation-warning', 6, 'archive-x'),
 
        /* 以下为有第三级的页面，menu_key 指向升级后的二级菜单。 */
-       ('material-master-data', '物料数据', 'ibp/material-data', 'hk-demand/ibp/material-data/index',
-        'ibp-material-data', 1, 'package'),
-       ('material-master-data', '替代料数据', 'ibp/substitute-material-data',
-        'hk-demand/ibp/substitute-material-data/index', 'ibp-substitute-material-data', 2, 'replace'),
-       ('material-master-data', '产品组', 'ibp/product-group', 'hk-demand/ibp/product-group/index',
-        'ibp-product-group', 3, 'boxes'),
-       ('standard-process-data', '产线管理', 'ibp/production-line', 'hk-demand/ibp/production-line/index',
-        'ibp-production-line', 1, 'git-branch'),
+       ('material-master-data', '物料主数据', 'items', 'hk-basic-data/items/index',
+        'items', 1, 'package'),
+       ('material-master-data', '物料替代料', 'item-substitutes',
+        'hk-basic-data/item-substitutes/index', 'item-substitutes', 2, 'replace'),
+       ('material-master-data', '产品组管理', 'product-groups', 'hk-basic-data/product-groups/index',
+        'product-groups', 3, 'boxes'),
+       ('standard-process-data', '产线管理', 'production-lines', 'hk-basic-data/production-lines/index',
+        'production-lines', 1, 'git-branch'),
        ('standard-process-data', '工艺路径', 'ibp/process-route', 'hk-demand/ibp/process-route/index',
         'ibp-process-route', 2, 'route'),
        ('standard-process-data', '工序信息', 'ibp/process-information', 'hk-demand/ibp/process-information/index',
         'ibp-process-information', 3, 'workflow'),
-       ('equipment-tool-information', '设备信息', 'ibp/equipment-information',
-        'hk-demand/ibp/equipment-information/index', 'ibp-equipment-information', 1, 'monitor-cog'),
-       ('equipment-tool-information', '工/装/模具信息', 'ibp/tooling-information',
-        'hk-demand/ibp/tooling-information/index', 'ibp-tooling-information', 2, 'wrench'),
+       ('equipment-tool-information', '设备管理', 'equipments',
+        'hk-basic-data/equipments/index', 'equipments', 1, 'monitor-cog'),
+       ('equipment-tool-information', '工具管理', 'tools',
+        'hk-basic-data/tools/index', 'tools', 2, 'wrench'),
        ('resource-relation', '物料-设备关系', 'ibp/material-equipment-relation',
         'hk-demand/ibp/material-equipment-relation/index', 'ibp-material-equipment-relation', 1, 'link'),
        ('resource-relation', '物料-工具关系', 'ibp/material-tool-relation',
@@ -318,8 +318,8 @@ from tmp_ibp_page definition
                   or page_info.path = definition.path
 group by definition.route_name;
 
-insert ignore into sys_menu_page(system_id, menu_id, page_id)
-select @ibp_system_id, resolved_menu.menu_id, resolved_page.page_id
+insert ignore into sys_menu_page(menu_id, page_id)
+select resolved_menu.menu_id, resolved_page.page_id
 from tmp_ibp_page definition
          join tmp_ibp_resolved_menu resolved_menu
               on resolved_menu.menu_key = definition.menu_key
@@ -338,4 +338,7 @@ commit;
 
 select @ibp_system_id                                                     system_id,
        (select count(*) from sys_system_menu where system_id = @ibp_system_id) bound_menu_count,
-       (select count(*) from sys_menu_page where system_id = @ibp_system_id)   bound_page_count;
+       (select count(distinct menu_page.page_id)
+        from sys_menu_page menu_page
+                 join sys_system_menu system_menu on system_menu.menu_id = menu_page.menu_id
+        where system_menu.system_id = @ibp_system_id)                         bound_page_count;

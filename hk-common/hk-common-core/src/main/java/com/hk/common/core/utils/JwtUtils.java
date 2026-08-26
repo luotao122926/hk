@@ -14,11 +14,13 @@ import java.security.MessageDigest;
 import java.util.Map;
 
 /**
- * Jwt tool class.
+ * JWT 工具类。
  *
- * <p>JJWT 0.12+ requires an explicit key object and uses a different parser API.
- * We normalize the configured secret into a fixed HS512-compatible key so the
- * existing token creation and parsing flow can continue to work.</p>
+ * <p>JJWT 0.12 及以上版本要求显式提供密钥对象，并采用不同的解析器 API。
+ * 将配置的密钥标准化为固定且兼容 HS512 的密钥，以兼容现有令牌创建和解析流程。</p>
+ *
+ * @author hk
+ * @date 2026-08-26 11:08:39
  */
 public class JwtUtils {
     private static final MacAlgorithm SIGNATURE_ALGORITHM = Jwts.SIG.HS512;
@@ -28,10 +30,10 @@ public class JwtUtils {
     public static String secret = TokenConstants.SECRET;
 
     /**
-     * Create token from claims.
+     * 根据声明载荷创建令牌。
      *
-     * @param claims claims payload
-     * @return signed jwt token
+     * @param claims 声明载荷
+     * @return 已签名的 JWT 令牌
      */
     public static String createToken(Map<String, Object> claims) {
         return Jwts.builder()
@@ -41,10 +43,10 @@ public class JwtUtils {
     }
 
     /**
-     * Parse claims from token.
+     * 从令牌中解析声明载荷。
      *
-     * @param token jwt token
-     * @return claims payload
+     * @param token JWT 令牌
+     * @return 声明载荷
      */
     public static Claims parseToken(String token) {
         return Jwts.parser()

@@ -22,7 +22,7 @@
             <artifactId>hk-api-common</artifactId>
         </dependency>
 
-        <!-- Hk Common Core-->
+        <!-- HK 公共核心组件 -->
         <dependency>
             <groupId>com.hk</groupId>
             <artifactId>hk-common-core</artifactId>

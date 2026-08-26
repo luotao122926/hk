@@ -4,13 +4,32 @@ import lombok.Getter;
 import lombok.Setter;
 
 /**
- * Role-page relation for sys_role_page.
+ * 角色与页面关联关系，对应 sys_role_page 表。
+ *
+ * @author hk
+ * @date 2026-08-26 11:08:39
  */
 @Getter
 @Setter
 public class RolePage {
+
+    /**
+     * 角色标识。
+     */
     private Long roleId;
+
+    /**
+     * 系统标识。
+     */
     private Long systemId;
+
+    /**
+     * 菜单标识。
+     */
     private Long menuId;
+
+    /**
+     * 页面标识。
+     */
     private Long pageId;
 }
