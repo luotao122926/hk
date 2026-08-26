@@ -1,6 +1,9 @@
 package com.hk.api.common;
 
 import com.hk.common.core.domain.R;
+import com.hk.common.core.web.domain.AjaxResult;
+import org.springframework.http.MediaType;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -9,12 +12,27 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 业务模块通用对象查询 API。
+ * 业务模块通用对象操作 API。
  *
  * @author hk
- * @date 2026-08-18 10:00:00
+ * @date 2026-08-26 16:54:00
  */
 public interface CommonServiceApi {
+
+    /**
+     * 通过公共导入策略远程导入实体集合。
+     *
+     * @param businessType  导入业务类型
+     * @param dataList      导入实体集合
+     * @param updateSupport 是否支持更新
+     * @param <T>           导入实体类型
+     * @return 导入结果
+     */
+    @PostMapping(value = "/common/import/data/{businessType}", consumes = MediaType.APPLICATION_JSON_VALUE)
+    <T> AjaxResult importEntityData(
+            @PathVariable("businessType") String businessType,
+            @RequestBody List<T> dataList,
+            @RequestParam(value = "updateSupport", defaultValue = "false") boolean updateSupport);
 
     /**
      * 根据 DTO 查询对象集合并转换为 VO 集合。

@@ -18,6 +18,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.http.MediaType;
 import org.springframework.web.bind.ServletRequestDataBinder;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -44,20 +45,52 @@ public class CommonController {
     @Resource
     private CommonEnumFactory commonEnumFactory;
 
-    @PostMapping("/common/import/data/{businessType}")
+    /**
+     * 通过公共 Excel 策略导入文件数据。
+     *
+     * @param businessType  Excel 业务类型
+     * @param file          导入文件
+     * @param updateSupport 是否支持更新
+     * @return 导入结果
+     * @throws IOException 文件读取失败时抛出
+     */
+    @PostMapping(value = "/common/import/data/{businessType}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public AjaxResult importData(@PathVariable String businessType,
                                  @RequestParam("file") MultipartFile file,
                                  @RequestParam(value = "updateSupport", defaultValue = "false")
                                  boolean updateSupport) throws IOException {
         ImportStrategy<?> strategy = excelStrategyRegistry.requireImportStrategy(businessType);
-        String operName = SecurityContextHolder.getUserName();
-        if (StringUtils.isEmpty(operName)) {
-            operName = "system";
-        }
-        ImportResult result = strategy.importData(file, updateSupport, operName);
+        ImportResult result = strategy.importData(file, updateSupport, resolveOperName());
         return AjaxResult.success(result.getMessage(), result);
     }
 
+    /**
+     * 通过公共导入策略直接导入实体集合。
+     *
+     * @param businessType  导入业务类型
+     * @param dataList      导入实体数据
+     * @param updateSupport 是否支持更新
+     * @param <T>           导入实体类型
+     * @return 导入结果
+     */
+    @PostMapping(value = "/common/import/data/{businessType}", consumes = MediaType.APPLICATION_JSON_VALUE)
+    @SuppressWarnings("unchecked")
+    public <T> AjaxResult importEntityData(@PathVariable String businessType,
+                                           @RequestBody List<T> dataList,
+                                           @RequestParam(value = "updateSupport", defaultValue = "false") boolean updateSupport) {
+        ImportStrategy<T> strategy =
+                (ImportStrategy<T>) excelStrategyRegistry.requireImportStrategy(businessType);
+        ImportResult result = strategy.importData(dataList, updateSupport, resolveOperName());
+        return AjaxResult.success(result.getMessage(), result);
+    }
+
+    /**
+     * 下载公共导入模板。
+     *
+     * @param businessType Excel 业务类型
+     * @param response     HTTP 响应
+     * @throws IOException 模板写入失败时抛出
+     */
     @PostMapping("/common/import/template/{businessType}")
     public void importTemplate(@PathVariable String businessType,
                                HttpServletResponse response) throws IOException {
@@ -107,6 +140,22 @@ public class CommonController {
         }
     }
 
+    /**
+     * 获取当前操作人，未登录时使用系统操作人。
+     *
+     * @return 当前操作人
+     */
+    private String resolveOperName() {
+        String operName = SecurityContextHolder.getUserName();
+        return StringUtils.isEmpty(operName) ? "system" : operName;
+    }
+
+    /**
+     * 下载公共导出模板。
+     *
+     * @param businessType Excel 业务类型
+     * @param response     HTTP 响应
+     */
     @PostMapping("/common/export/template/{businessType}")
     public void exportTemplate(@PathVariable String businessType, HttpServletResponse response) {
         excelStrategyRegistry.requireExportStrategy(businessType).exportTemplate(response);
@@ -143,6 +192,11 @@ public class CommonController {
         return AjaxResult.success(options);
     }
 
+    /**
+     * 查询全部公共枚举缓存。
+     *
+     * @return 全部公共枚举缓存
+     */
     @GetMapping("/common/enums/cache")
     public AjaxResult enumCache() {
         return AjaxResult.success(commonEnumFactory.getAll());
