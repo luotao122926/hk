@@ -2,6 +2,7 @@ package com.hk.basicdata.service.impl;
 
 import com.hk.common.core.mybatis.service.BatchServiceImpl;
 import com.hk.basicdata.domain.Equipment;
+import com.hk.basicdata.domain.dto.EquipmentDTO;
 import com.hk.basicdata.mapper.EquipmentMapper;
 import com.hk.basicdata.service.IEquipmentService;
 import com.hk.common.core.utils.StringUtils;
@@ -29,12 +30,12 @@ public class EquipmentServiceImpl extends BatchServiceImpl<EquipmentMapper, Equi
     /**
      * 根据条件查询设备信息列表。
      *
-     * @param equipment 查询条件
+     * @param query 查询条件
      * @return 设备信息列表
      */
     @Override
-    public List<Equipment> selectEquipmentList(Equipment equipment) {
-        return equipmentMapper.selectEquipmentList(equipment);
+    public List<Equipment> selectEquipmentList(EquipmentDTO query) {
+        return equipmentMapper.selectEquipmentList(query);
     }
 
     /**

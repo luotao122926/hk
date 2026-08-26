@@ -1,6 +1,7 @@
 package com.hk.system.mapper;
 
 import com.hk.common.core.mybatis.mapper.BatchMapper;
+import com.hk.system.api.domain.dto.UserDTO;
 import com.hk.system.domain.User;
 import org.apache.ibatis.annotations.Param;
 
@@ -15,10 +16,10 @@ public interface UserMapper extends BatchMapper<User> {
     /**
      * 根据条件分页查询用户列表
      *
-     * @param sysUser 用户信息
+     * @param query 用户查询条件
      * @return 用户信息集合信息
      */
-    List<User> selectUserList(User sysUser);
+    List<User> selectUserList(UserDTO query);
 
     /**
      * 根据条件分页查询已配用户角色列表

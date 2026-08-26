@@ -2,6 +2,7 @@ package com.hk.algorithm.mapper;
 
 import com.hk.common.core.mybatis.mapper.BatchMapper;
 import com.hk.algorithm.domain.AlgorithmExecutionLog;
+import com.hk.algorithm.domain.dto.AlgorithmExecutionLogDTO;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
@@ -16,6 +17,15 @@ import java.util.List;
  */
 @Mapper
 public interface AlgorithmExecutionLogMapper extends BatchMapper<AlgorithmExecutionLog> {
+
+    /**
+     * 根据数据传输对象查询算法执行日志列表。
+     *
+     * @param query 查询条件
+     * @return 算法执行日志列表
+     */
+    List<AlgorithmExecutionLog> selectExecutionList(AlgorithmExecutionLogDTO query);
+
     /**
      * 锁定全局最早的等待任务。
      *

@@ -41,16 +41,15 @@ public class LogininforController extends BaseController {
 
     @GetMapping("/list")
     public TableDataInfo list(LogininforDTO query) {
-        Logininfor logininfor = logininforConvert.toEntity(query);
         startPage();
-        List<Logininfor> list = logininforService.selectLogininforList(logininfor);
+        List<Logininfor> list = logininforService.selectLogininforList(query);
         return getDataTable(list, logininforConvert.toVoList(list));
     }
 
     @Log(title = "登录日志", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(HttpServletResponse response, LogininforDTO query) {
-        excelService.export(response, excelService.selectExportData(logininforConvert.toEntity(query)));
+        excelService.export(response, excelService.selectExportData(query));
     }
 
     @Log(title = "登录日志", businessType = BusinessType.DELETE)

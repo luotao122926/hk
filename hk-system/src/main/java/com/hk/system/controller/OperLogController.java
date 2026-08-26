@@ -37,16 +37,15 @@ public class OperLogController extends BaseController {
 
     @GetMapping("/list")
     public TableDataInfo list(OperLogDTO query) {
-        OperLog operLog = operLogConvert.toEntity(query);
         startPage();
-        List<OperLog> list = operLogService.selectOperLogList(operLog);
+        List<OperLog> list = operLogService.selectOperLogList(query);
         return getDataTable(list, operLogConvert.toVoList(list));
     }
 
     @Log(title = "操作日志", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(HttpServletResponse response, OperLogDTO query) {
-        excelService.export(response, excelService.selectExportData(operLogConvert.toEntity(query)));
+        excelService.export(response, excelService.selectExportData(query));
     }
 
     @Log(title = "操作日志", businessType = BusinessType.DELETE)

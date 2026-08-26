@@ -138,8 +138,32 @@ public class ItemDTO extends BaseDTO {
     private LocalDateTime validStartTime;
 
     /**
+     * 有效期开始时间范围开始值。
+     */
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private LocalDateTime validStartTimeStart;
+
+    /**
+     * 有效期开始时间范围结束值。
+     */
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private LocalDateTime validStartTimeEnd;
+
+    /**
      * 有效期结束时间。
      */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime validEndTime;
+
+    /**
+     * 有效期结束时间范围开始值。
+     */
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private LocalDateTime validEndTimeStart;
+
+    /**
+     * 有效期结束时间范围结束值。
+     */
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private LocalDateTime validEndTimeEnd;
 }

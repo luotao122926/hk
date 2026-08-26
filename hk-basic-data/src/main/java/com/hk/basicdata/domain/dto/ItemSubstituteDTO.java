@@ -66,4 +66,16 @@ public class ItemSubstituteDTO extends BaseDTO {
     @NotNull(message = "生效时间不能为空")
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime effectiveTime;
+
+    /**
+     * 替代关系生效时间范围开始值。
+     */
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private LocalDateTime effectiveTimeStart;
+
+    /**
+     * 替代关系生效时间范围结束值。
+     */
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private LocalDateTime effectiveTimeEnd;
 }

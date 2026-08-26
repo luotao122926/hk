@@ -78,7 +78,7 @@
         end
     </sql>
 
-    <select id="selectEquipmentList" parameterType="com.hk.basicdata.domain.Equipment" resultMap="EquipmentResult">
+    <select id="selectEquipmentList" parameterType="com.hk.basicdata.domain.dto.EquipmentDTO" resultMap="EquipmentResult">
         <include refid="selectEquipmentVo"/>
         <where>
             <if test="id != null">
@@ -92,6 +92,12 @@
             </if>
             <if test="arrivalTime != null">
                 and arrival_time = #{arrivalTime}
+            </if>
+            <if test="arrivalTimeStart != null">
+                and arrival_time &gt;= #{arrivalTimeStart}
+            </if>
+            <if test="arrivalTimeEnd != null">
+                and arrival_time &lt;= #{arrivalTimeEnd}
             </if>
             <if test="status != null and status != ''">
                 and status = #{status}

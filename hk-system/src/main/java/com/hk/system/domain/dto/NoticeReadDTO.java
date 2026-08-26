@@ -35,4 +35,14 @@ public class NoticeReadDTO extends BaseDTO {
      */
     private Date readTime;
 
+    /**
+     * 阅读时间范围开始值。
+     */
+    private Date readTimeStart;
+
+    /**
+     * 阅读时间范围结束值。
+     */
+    private Date readTimeEnd;
+
 }

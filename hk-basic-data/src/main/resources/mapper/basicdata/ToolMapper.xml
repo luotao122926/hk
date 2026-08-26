@@ -78,7 +78,7 @@
         end
     </sql>
 
-    <select id="selectToolList" parameterType="com.hk.basicdata.domain.Tool" resultMap="ToolResult">
+    <select id="selectToolList" parameterType="com.hk.basicdata.domain.dto.ToolDTO" resultMap="ToolResult">
         <include refid="selectToolVo"/>
         <where>
             <if test="id != null">and id = #{id}</if>
@@ -89,6 +89,8 @@
                 and tool_name like concat('%', #{toolName}, '%')
             </if>
             <if test="arrivalTime != null">and arrival_time = #{arrivalTime}</if>
+            <if test="arrivalTimeStart != null">and arrival_time &gt;= #{arrivalTimeStart}</if>
+            <if test="arrivalTimeEnd != null">and arrival_time &lt;= #{arrivalTimeEnd}</if>
             <if test="status != null and status != ''">
                 and status = #{status}
             </if>

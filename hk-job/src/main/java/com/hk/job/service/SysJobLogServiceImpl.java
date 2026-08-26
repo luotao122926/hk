@@ -2,6 +2,7 @@ package com.hk.job.service;
 
 import com.hk.common.core.mybatis.service.BatchServiceImpl;
 import com.hk.job.domain.SysJobLog;
+import com.hk.job.domain.dto.SysJobLogDTO;
 import com.hk.job.mapper.SysJobLogMapper;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
@@ -20,8 +21,8 @@ public class SysJobLogServiceImpl extends BatchServiceImpl<SysJobLogMapper, SysJ
     private SysJobLogMapper jobLogMapper;
 
     @Override
-    public List<SysJobLog> selectJobLogList(SysJobLog jobLog) {
-        return jobLogMapper.selectJobLogList(jobLog);
+    public List<SysJobLog> selectJobLogList(SysJobLogDTO query) {
+        return jobLogMapper.selectJobLogList(query);
     }
 
     @Override

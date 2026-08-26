@@ -69,12 +69,12 @@ public class UserServiceImpl extends BatchServiceImpl<UserMapper, User> implemen
     /**
      * 根据条件分页查询用户列表
      *
-     * @param user 用户信息
+     * @param query 用户查询条件
      * @return 用户信息集合信息
      */
     @Override
-    public List<User> selectUserList(User user) {
-        return userMapper.selectUserList(user);
+    public List<User> selectUserList(UserDTO query) {
+        return userMapper.selectUserList(query);
     }
 
     /**
@@ -219,9 +219,9 @@ public class UserServiceImpl extends BatchServiceImpl<UserMapper, User> implemen
     @Override
     public void checkUserDataScope(Long userId) {
         if (!SecurityUtils.isAdmin()) {
-            User user = new User();
-            user.setUserId(userId);
-            List<User> users = SpringUtils.getAopProxy(this).selectUserList(user);
+            UserDTO query = new UserDTO();
+            query.setUserId(userId);
+            List<User> users = SpringUtils.getAopProxy(this).selectUserList(query);
             if (StringUtils.isEmpty(users)) {
                 throw new ServiceException("没有权限访问用户数据！");
             }

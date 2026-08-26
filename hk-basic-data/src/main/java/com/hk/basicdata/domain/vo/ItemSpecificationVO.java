@@ -40,6 +40,11 @@ public class ItemSpecificationVO extends BaseVO {
     private String itemName;
 
     /**
+     * 所属物料。
+     */
+    private ItemVO item;
+
+    /**
      * 物料类型。
      */
     private String materialType;

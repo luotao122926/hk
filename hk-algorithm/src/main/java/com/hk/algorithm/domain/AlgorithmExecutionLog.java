@@ -19,6 +19,12 @@ import java.time.LocalDateTime;
 @Setter
 @TableName("algorithm_execution_log")
 public class AlgorithmExecutionLog extends BaseEntity {
+
+    /**
+     * 序列化版本号。
+     */
+    private static final long serialVersionUID = 1L;
+
     /**
      * 执行日志主键。
      */
@@ -52,18 +58,22 @@ public class AlgorithmExecutionLog extends BaseEntity {
      * 执行租约到期时间。
      */
     private LocalDateTime leaseExpireTime;
+
     /**
      * 最近一次状态监控心跳时间。
      */
     private LocalDateTime heartbeatTime;
+
     /**
      * 算法进程启动时间。
      */
     private LocalDateTime startTime;
+
     /**
      * 算法执行完成时间。
      */
     private LocalDateTime completeTime;
+
     /**
      * 单次执行最大持续秒数。
      */

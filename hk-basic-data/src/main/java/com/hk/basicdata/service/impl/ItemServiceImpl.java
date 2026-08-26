@@ -3,6 +3,7 @@ package com.hk.basicdata.service.impl;
 import com.hk.common.core.mybatis.service.BatchServiceImpl;
 import com.hk.basicdata.domain.Item;
 import com.hk.basicdata.domain.ProductGroup;
+import com.hk.basicdata.domain.dto.ItemDTO;
 import com.hk.basicdata.mapper.ItemMapper;
 import com.hk.basicdata.mapper.ProductGroupMapper;
 import com.hk.basicdata.service.IItemService;
@@ -39,12 +40,12 @@ public class ItemServiceImpl extends BatchServiceImpl<ItemMapper, Item>
     /**
      * 根据条件查询物料主数据列表。
      *
-     * @param item 查询条件
+     * @param query 查询条件
      * @return 物料主数据列表
      */
     @Override
-    public List<Item> selectItemList(Item item) {
-        return itemMapper.selectItemList(item);
+    public List<Item> selectItemList(ItemDTO query) {
+        return itemMapper.selectItemList(query);
     }
 
     /**

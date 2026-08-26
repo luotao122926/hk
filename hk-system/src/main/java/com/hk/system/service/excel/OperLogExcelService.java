@@ -2,12 +2,20 @@ package com.hk.system.service.excel;
 
 import com.hk.common.core.importer.service.AbstractExcelService;
 import com.hk.system.domain.OperLog;
+import com.hk.system.api.domain.dto.OperLogDTO;
+import com.hk.system.convert.OperLogConvert;
 import com.hk.system.service.IOperLogService;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
+/**
+ * 操作日志 Excel 服务。
+ *
+ * @author hk
+ * @date 2026-08-26 15:54:35
+ */
 @Service
 public class OperLogExcelService extends AbstractExcelService<OperLog, IOperLogService> {
 
@@ -16,6 +24,9 @@ public class OperLogExcelService extends AbstractExcelService<OperLog, IOperLogS
      */
     @Resource
     private IOperLogService operLogService;
+
+    @Resource
+    private OperLogConvert operLogConvert;
 
     @Override
     protected IOperLogService getService() {
@@ -40,7 +51,12 @@ public class OperLogExcelService extends AbstractExcelService<OperLog, IOperLogS
         return OperLog.class;
     }
 
+    @Override
     public List<OperLog> selectExportData(OperLog query) {
+        return getService().selectOperLogList(operLogConvert.toDto(query));
+    }
+
+    public List<OperLog> selectExportData(OperLogDTO query) {
         return getService().selectOperLogList(query);
     }
 

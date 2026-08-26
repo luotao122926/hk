@@ -47,9 +47,8 @@ public class ItemController extends BaseController {
      */
     @GetMapping("/list")
     public TableDataInfo list(ItemDTO query) {
-        Item item = itemConvert.toEntity(query);
         startPage();
-        List<Item> list = itemService.selectItemList(item);
+        List<Item> list = itemService.selectItemList(query);
         return getDataTable(list, itemConvert.toVoList(list));
     }
 

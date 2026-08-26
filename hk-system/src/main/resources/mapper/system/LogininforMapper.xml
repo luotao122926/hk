@@ -12,7 +12,7 @@
         <result property="accessTime" column="access_time"/>
     </resultMap>
 
-    <select id="selectLogininforList" parameterType="com.hk.system.domain.Logininfor"
+    <select id="selectLogininforList" parameterType="com.hk.system.api.domain.dto.LogininforDTO"
             resultMap="SysLogininforResult">
         select info_id, user_name, ipaddr, status, msg, access_time from sys_logininfor
         <where>
@@ -34,13 +34,11 @@
             <if test="accessTime != null">
                 AND access_time = #{accessTime}
             </if>
-            <if test="params.beginTime != null and params.beginTime != ''">
-                <!-- 瀵偓婵妞傞梻瀛橆梾缁?-->
-                AND access_time &gt;= #{params.beginTime}
+            <if test="accessTimeStart != null">
+                AND access_time &gt;= #{accessTimeStart}
             </if>
-            <if test="params.endTime != null and params.endTime != ''">
-                <!-- 缂佹挻娼弮鍫曟？濡偓缁?-->
-                AND access_time &lt;= #{params.endTime}
+            <if test="accessTimeEnd != null">
+                AND access_time &lt;= #{accessTimeEnd}
             </if>
         </where>
     </select>

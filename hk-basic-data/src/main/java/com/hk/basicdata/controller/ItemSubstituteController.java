@@ -46,9 +46,8 @@ public class ItemSubstituteController extends BaseController {
      */
     @GetMapping("/list")
     public TableDataInfo list(ItemSubstituteDTO query) {
-        ItemSubstitute itemSubstitute = itemSubstituteConvert.toEntity(query);
         startPage();
-        List<ItemSubstitute> list = itemSubstituteService.selectItemSubstituteList(itemSubstitute);
+        List<ItemSubstitute> list = itemSubstituteService.selectItemSubstituteList(query);
         return getDataTable(list, itemSubstituteConvert.toVoList(list));
     }
 

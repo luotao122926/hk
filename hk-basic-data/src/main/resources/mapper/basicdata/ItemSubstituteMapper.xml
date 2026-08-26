@@ -106,7 +106,7 @@
         end
     </sql>
 
-    <select id="selectItemSubstituteList" parameterType="com.hk.basicdata.domain.ItemSubstitute"
+    <select id="selectItemSubstituteList" parameterType="com.hk.basicdata.domain.dto.ItemSubstituteDTO"
             resultMap="ItemSubstituteResult">
         <include refid="selectItemSubstituteVo"/>
         <where>
@@ -130,6 +130,8 @@
                 and substitute_item_name like concat('%', #{substituteItemName}, '%')
             </if>
             <if test="effectiveTime != null">and effective_time = #{effectiveTime}</if>
+            <if test="effectiveTimeStart != null">and effective_time &gt;= #{effectiveTimeStart}</if>
+            <if test="effectiveTimeEnd != null">and effective_time &lt;= #{effectiveTimeEnd}</if>
             <if test="status != null and status != ''">
                 and status = #{status}
             </if>

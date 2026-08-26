@@ -1,11 +1,11 @@
 package com.hk.algorithm.service.impl;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.hk.common.core.mybatis.service.BatchServiceImpl;
 import com.hk.algorithm.component.AlgorithmBusinessComponentRegistry;
 import com.hk.algorithm.config.AlgorithmExecutionProperties;
 import com.hk.algorithm.domain.AlgorithmExecutionLog;
+import com.hk.algorithm.domain.dto.AlgorithmExecutionLogDTO;
 import com.hk.algorithm.domain.enums.AlgorithmExecutionStatus;
 import com.hk.algorithm.domain.enums.AlgorithmFileScene;
 import com.hk.algorithm.domain.model.AlgorithmFileContext;
@@ -101,14 +101,8 @@ public class AlgorithmExecutionServiceImpl
      * @return 算法执行日志列表
      */
     @Override
-    public List<AlgorithmExecutionLog> list(AlgorithmExecutionLog query) {
-        return baseMapper.selectList(new LambdaQueryWrapper<AlgorithmExecutionLog>()
-                .eq(query.getExecutionId() != null, AlgorithmExecutionLog::getExecutionId, query.getExecutionId())
-                .eq(query.getAlgorithmCode() != null, AlgorithmExecutionLog::getAlgorithmCode, query.getAlgorithmCode())
-                .eq(query.getBusinessType() != null, AlgorithmExecutionLog::getBusinessType, query.getBusinessType())
-                .eq(query.getExecutionStatus() != null, AlgorithmExecutionLog::getExecutionStatus,
-                        query.getExecutionStatus())
-                .orderByDesc(AlgorithmExecutionLog::getExecutionId));
+    public List<AlgorithmExecutionLog> list(AlgorithmExecutionLogDTO query) {
+        return baseMapper.selectExecutionList(query);
     }
 
     /**

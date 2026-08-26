@@ -50,6 +50,11 @@ public class WarehouseVO extends BaseVO {
     private String orgName;
 
     /**
+     * 所属组织。
+     */
+    private OrganizationVO organization;
+
+    /**
      * 仓库地址。
      */
     private String warehouseAddress;

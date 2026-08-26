@@ -30,7 +30,7 @@
         from sys_job_log
     </sql>
 
-    <select id="selectJobLogList" parameterType="com.hk.job.domain.SysJobLog" resultMap="SysJobLogResult">
+    <select id="selectJobLogList" parameterType="com.hk.job.domain.dto.SysJobLogDTO" resultMap="SysJobLogResult">
         <include refid="selectJobLogVo"/>
         <where>
             <if test="jobLogId != null">and job_log_id = #{jobLogId}</if>
@@ -49,14 +49,12 @@
             <if test="jobMessage != null and jobMessage != ''">and job_message like concat('%', #{jobMessage}, '%')</if>
             <if test="exceptionInfo != null and exceptionInfo != ''">and exception_info like concat('%', #{exceptionInfo}, '%')</if>
             <if test="startTime != null">and start_time = #{startTime}</if>
+            <if test="startTimeStart != null">and start_time &gt;= #{startTimeStart}</if>
+            <if test="startTimeEnd != null">and start_time &lt;= #{startTimeEnd}</if>
             <if test="endTime != null">and end_time = #{endTime}</if>
+            <if test="endTimeStart != null">and end_time &gt;= #{endTimeStart}</if>
+            <if test="endTimeEnd != null">and end_time &lt;= #{endTimeEnd}</if>
             <if test="createTime != null">and create_time = #{createTime}</if>
-            <if test="params.beginTime != null and params.beginTime != ''">
-                and date_format(create_time, '%Y%m%d') &gt;= date_format(#{params.beginTime}, '%Y%m%d')
-            </if>
-            <if test="params.endTime != null and params.endTime != ''">
-                and date_format(create_time, '%Y%m%d') &lt;= date_format(#{params.endTime}, '%Y%m%d')
-            </if>
         </where>
     </select>
 

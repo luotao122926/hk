@@ -1,5 +1,7 @@
 package com.hk.system.domain.vo;
 
+import com.hk.system.api.domain.vo.SystemVO;
+import com.hk.system.api.domain.vo.UserVO;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -17,6 +19,16 @@ public class UserFavoritePageVO {
      * 收藏标识。
      */
     private Long favoriteId;
+
+    /**
+     * 收藏用户标识。
+     */
+    private Long userId;
+
+    /**
+     * 收藏用户。
+     */
+    private UserVO user;
 
     /**
      * 系统标识。
@@ -39,6 +51,11 @@ public class UserFavoritePageVO {
     private String systemType;
 
     /**
+     * 收藏页面所属系统。
+     */
+    private SystemVO system;
+
+    /**
      * 菜单标识。
      */
     private Long menuId;
@@ -57,6 +74,11 @@ public class UserFavoritePageVO {
      * 菜单图标。
      */
     private String menuIcon;
+
+    /**
+     * 收藏页面所属菜单。
+     */
+    private MenuVO menu;
 
     /**
      * 页面标识。
@@ -87,6 +109,11 @@ public class UserFavoritePageVO {
      * 页面图标。
      */
     private String pageIcon;
+
+    /**
+     * 收藏的页面。
+     */
+    private PageVO page;
 
     /**
      * 显示顺序。

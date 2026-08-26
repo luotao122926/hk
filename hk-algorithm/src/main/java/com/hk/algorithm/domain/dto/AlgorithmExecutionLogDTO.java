@@ -57,9 +57,29 @@ public class AlgorithmExecutionLogDTO extends BaseDTO {
     private LocalDateTime leaseExpireTime;
 
     /**
+     * 执行租约到期时间范围开始值。
+     */
+    private LocalDateTime leaseExpireTimeStart;
+
+    /**
+     * 执行租约到期时间范围结束值。
+     */
+    private LocalDateTime leaseExpireTimeEnd;
+
+    /**
      * 最近一次状态监控心跳时间。
      */
     private LocalDateTime heartbeatTime;
+
+    /**
+     * 状态监控心跳时间范围开始值。
+     */
+    private LocalDateTime heartbeatTimeStart;
+
+    /**
+     * 状态监控心跳时间范围结束值。
+     */
+    private LocalDateTime heartbeatTimeEnd;
 
     /**
      * 算法进程启动时间。
@@ -67,9 +87,29 @@ public class AlgorithmExecutionLogDTO extends BaseDTO {
     private LocalDateTime startTime;
 
     /**
+     * 算法进程启动时间范围开始值。
+     */
+    private LocalDateTime startTimeStart;
+
+    /**
+     * 算法进程启动时间范围结束值。
+     */
+    private LocalDateTime startTimeEnd;
+
+    /**
      * 算法执行完成时间。
      */
     private LocalDateTime completeTime;
+
+    /**
+     * 算法执行完成时间范围开始值。
+     */
+    private LocalDateTime completeTimeStart;
+
+    /**
+     * 算法执行完成时间范围结束值。
+     */
+    private LocalDateTime completeTimeEnd;
 
     /**
      * 单次执行最大持续秒数。

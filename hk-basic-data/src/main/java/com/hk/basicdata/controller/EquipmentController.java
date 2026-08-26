@@ -46,9 +46,8 @@ public class EquipmentController extends BaseController {
      */
     @GetMapping("/list")
     public TableDataInfo list(EquipmentDTO query) {
-        Equipment equipment = equipmentConvert.toEntity(query);
         startPage();
-        List<Equipment> list = equipmentService.selectEquipmentList(equipment);
+        List<Equipment> list = equipmentService.selectEquipmentList(query);
         return getDataTable(list, equipmentConvert.toVoList(list));
     }
 

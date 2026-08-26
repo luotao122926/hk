@@ -16,6 +16,10 @@ import java.util.List;
 @Getter
 @Setter
 public class DeptVO extends BaseVO {
+
+    /**
+     * 序列化版本号。
+     */
     private static final long serialVersionUID = 1L;
 
     /**
@@ -27,6 +31,11 @@ public class DeptVO extends BaseVO {
      * 父部门标识。
      */
     private Long parentId;
+
+    /**
+     * 上级部门。
+     */
+    private DeptVO parent;
 
     /**
      * 祖级部门列表。

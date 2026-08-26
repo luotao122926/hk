@@ -74,7 +74,27 @@ public class SysJobLogDTO extends BaseDTO {
     private Date startTime;
 
     /**
+     * 任务开始时间范围开始值。
+     */
+    private Date startTimeStart;
+
+    /**
+     * 任务开始时间范围结束值。
+     */
+    private Date startTimeEnd;
+
+    /**
      * 任务结束时间。
      */
     private Date endTime;
+
+    /**
+     * 任务结束时间范围开始值。
+     */
+    private Date endTimeStart;
+
+    /**
+     * 任务结束时间范围结束值。
+     */
+    private Date endTimeEnd;
 }

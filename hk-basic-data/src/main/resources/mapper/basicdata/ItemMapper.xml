@@ -183,7 +183,7 @@
         end
     </sql>
 
-    <select id="selectItemList" parameterType="com.hk.basicdata.domain.Item"
+    <select id="selectItemList" parameterType="com.hk.basicdata.domain.dto.ItemDTO"
             resultMap="ItemResult">
         <include refid="selectItemVo"/>
         <where>
@@ -241,8 +241,20 @@
             <if test="validStartTime != null">
                 and valid_start_time &gt;= #{validStartTime}
             </if>
+            <if test="validStartTimeStart != null">
+                and valid_start_time &gt;= #{validStartTimeStart}
+            </if>
+            <if test="validStartTimeEnd != null">
+                and valid_start_time &lt;= #{validStartTimeEnd}
+            </if>
             <if test="validEndTime != null">
                 and valid_end_time &lt;= #{validEndTime}
+            </if>
+            <if test="validEndTimeStart != null">
+                and valid_end_time &gt;= #{validEndTimeStart}
+            </if>
+            <if test="validEndTimeEnd != null">
+                and valid_end_time &lt;= #{validEndTimeEnd}
             </if>
             <if test="status != null and status != ''">
                 and status = #{status}

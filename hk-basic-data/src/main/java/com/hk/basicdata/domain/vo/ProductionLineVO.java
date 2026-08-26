@@ -45,6 +45,11 @@ public class ProductionLineVO extends BaseVO {
     private String orgName;
 
     /**
+     * 所属组织。
+     */
+    private OrganizationVO organization;
+
+    /**
      * 启用状态，0表示启用，1表示停用。
      */
     private String status;

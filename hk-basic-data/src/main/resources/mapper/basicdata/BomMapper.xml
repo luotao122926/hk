@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hk.basicdata.mapper.BomMapper">
+    <resultMap id="BomResult" type="com.hk.basicdata.domain.Bom">
+        <id property="id" column="id"/>
+        <result property="materialCode" column="material_code"/>
+        <result property="materialName" column="material_name"/>
+        <result property="parentMaterialCode" column="parent_material_code"/>
+        <result property="parentMaterialName" column="parent_material_name"/>
+        <result property="quantity" column="quantity"/>
+        <result property="virtualPart" column="virtual_part"/>
+        <result property="version" column="version"/>
+        <result property="status" column="status"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="remark" column="remark"/>
+    </resultMap>
+
+    <resultMap id="BomVOResult" type="com.hk.basicdata.domain.vo.BomVO" extends="BomResult"/>
+
+    <sql id="BomColumns">
+        id, material_code, material_name, parent_material_code, parent_material_name,
+        quantity, virtual_part, version, status, create_by, create_time, update_by, update_time, remark
+    </sql>
+
+    <sql id="BomVOColumns">
+        <include refid="BomColumns"/>
+    </sql>
+
+    <sql id="selectBomVo">
+        select <include refid="BomColumns"/> from bom
+    </sql>
+
+    <sql id="batchInsertColumns">
+        material_code, material_name, parent_material_code, parent_material_name, quantity, virtual_part,
+        version, status, create_by, create_time, update_by, update_time, remark
+    </sql>
+
+    <sql id="batchInsertValues">
+        <foreach collection="list" item="item" separator=",">
+            (#{item.materialCode}, #{item.materialName}, #{item.parentMaterialCode},
+             #{item.parentMaterialName}, #{item.quantity}, #{item.virtualPart}, #{item.version},
+             #{item.status}, #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime}, #{item.remark})
+        </foreach>
+    </sql>
+
+    <sql id="batchUpdateSet">
+        material_code = case id
+            <foreach collection="list" item="item">when #{item.id} then #{item.materialCode}</foreach>
+        end,
+        material_name = case id
+            <foreach collection="list" item="item">when #{item.id} then #{item.materialName}</foreach>
+        end,
+        parent_material_code = case id
+            <foreach collection="list" item="item">when #{item.id} then #{item.parentMaterialCode}</foreach>
+        end,
+        parent_material_name = case id
+            <foreach collection="list" item="item">when #{item.id} then #{item.parentMaterialName}</foreach>
+        end,
+        quantity = case id
+            <foreach collection="list" item="item">when #{item.id} then #{item.quantity}</foreach>
+        end,
+        virtual_part = case id
+            <foreach collection="list" item="item">when #{item.id} then #{item.virtualPart}</foreach>
+        end,
+        version = case id
+            <foreach collection="list" item="item">when #{item.id} then #{item.version}</foreach>
+        end,
+        status = case id
+            <foreach collection="list" item="item">when #{item.id} then #{item.status}</foreach>
+        end,
+        update_by = case id
+            <foreach collection="list" item="item">when #{item.id} then #{item.updateBy}</foreach>
+        end,
+        update_time = case id
+            <foreach collection="list" item="item">when #{item.id} then #{item.updateTime}</foreach>
+        end,
+        remark = case id
+            <foreach collection="list" item="item">when #{item.id} then #{item.remark}</foreach>
+        end
+    </sql>
+
+    <select id="selectBomList" parameterType="com.hk.basicdata.domain.Bom" resultMap="BomResult">
+        <include refid="selectBomVo"/>
+        <where>
+            <if test="id != null">and id = #{id}</if>
+            <if test="materialCode != null and materialCode != ''">
+                and material_code like concat('%', #{materialCode}, '%')
+            </if>
+            <if test="materialName != null and materialName != ''">
+                and material_name like concat('%', #{materialName}, '%')
+            </if>
+            <if test="parentMaterialCode != null and parentMaterialCode != ''">
+                and parent_material_code like concat('%', #{parentMaterialCode}, '%')
+            </if>
+            <if test="parentMaterialName != null and parentMaterialName != ''">
+                and parent_material_name like concat('%', #{parentMaterialName}, '%')
+            </if>
+            <if test="quantity != null">and quantity = #{quantity}</if>
+            <if test="virtualPart != null and virtualPart != ''">and virtual_part = #{virtualPart}</if>
+            <if test="version != null and version != ''">and version like concat('%', #{version}, '%')</if>
+            <if test="status != null and status != ''">and status = #{status}</if>
+            <if test="remark != null and remark != ''">and remark like concat('%', #{remark}, '%')</if>
+        </where>
+    </select>
+
+    <select id="selectByBusinessKey" resultMap="BomResult">
+        <include refid="selectBomVo"/>
+        where parent_material_code = #{parentMaterialCode}
+          and material_code = #{materialCode}
+          and version = #{version}
+        limit 1
+    </select>
+
+    <insert id="executeBatchInsert">
+        insert into bom (<include refid="batchInsertColumns"/>)
+        values <include refid="batchInsertValues"/>
+    </insert>
+
+    <update id="executeBatchUpdate">
+        update bom
+        set <include refid="batchUpdateSet"/>
+        where id in
+        <foreach collection="list" item="item" open="(" separator="," close=")">
+            #{item.id}
+        </foreach>
+    </update>
+</mapper>

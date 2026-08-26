@@ -43,6 +43,11 @@ public class ItemSubstituteVO extends BaseVO {
     private String itemName;
 
     /**
+     * 原物料。
+     */
+    private ItemVO item;
+
+    /**
      * 替代料标识。
      */
     private Long substituteItemId;
@@ -56,6 +61,11 @@ public class ItemSubstituteVO extends BaseVO {
      * 替代料名称。
      */
     private String substituteItemName;
+
+    /**
+     * 替代物料。
+     */
+    private ItemVO substituteItem;
 
     /**
      * 替代关系生效时间。

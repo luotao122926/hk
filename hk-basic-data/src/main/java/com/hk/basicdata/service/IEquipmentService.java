@@ -2,6 +2,7 @@ package com.hk.basicdata.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.hk.basicdata.domain.Equipment;
+import com.hk.basicdata.domain.dto.EquipmentDTO;
 
 import java.util.List;
 
@@ -16,10 +17,10 @@ public interface IEquipmentService extends IService<Equipment> {
     /**
      * 根据条件查询设备信息列表。
      *
-     * @param equipment 查询条件
+     * @param query 查询条件
      * @return 设备信息列表
      */
-    List<Equipment> selectEquipmentList(Equipment equipment);
+    List<Equipment> selectEquipmentList(EquipmentDTO query);
 
     /**
      * 校验设备代码是否唯一。

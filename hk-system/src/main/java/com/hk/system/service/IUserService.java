@@ -15,10 +15,10 @@ public interface IUserService extends IService<User> {
     /**
      * 根据条件分页查询用户列表
      *
-     * @param user 用户信息
+     * @param query 用户查询条件
      * @return 用户信息集合信息
      */
-    List<User> selectUserList(User user);
+    List<User> selectUserList(UserDTO query);
 
     /**
      * 根据条件分页查询已分配用户角色列表

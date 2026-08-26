@@ -40,6 +40,11 @@ public class ProductGroupSpecificationVO extends BaseVO {
     private String productGroupName;
 
     /**
+     * 所属产品组。
+     */
+    private ProductGroupVO productGroup;
+
+    /**
      * 规格名称。
      */
     private String specification;

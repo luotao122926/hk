@@ -2,6 +2,7 @@ package com.hk.system.mapper;
 
 import com.hk.common.core.mybatis.mapper.BatchMapper;
 import com.hk.system.domain.Logininfor;
+import com.hk.system.api.domain.dto.LogininforDTO;
 
 import java.util.List;
 
@@ -14,10 +15,10 @@ public interface LogininforMapper extends BatchMapper<Logininfor> {
     /**
      * 查询系统登录日志集合
      *
-     * @param logininfor 访问日志对象
+     * @param query 登录日志查询条件
      * @return 登录记录集合
      */
-    List<Logininfor> selectLogininforList(Logininfor logininfor);
+    List<Logininfor> selectLogininforList(LogininforDTO query);
 
     /**
      * 清空系统登录日志

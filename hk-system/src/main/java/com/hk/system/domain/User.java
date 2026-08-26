@@ -24,12 +24,16 @@ import java.util.Date;
  * 用户对象 sys_user
  *
  * @author hk
+ * @date 2026-08-26 15:54:35
  */
 @Getter
 @Setter
 @TableName("sys_user")
 public class User extends BaseEntity {
 
+    /**
+     * 序列化版本号。
+     */
     private static final long serialVersionUID = 1L;
 
     /**

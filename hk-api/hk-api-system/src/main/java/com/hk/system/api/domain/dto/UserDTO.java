@@ -104,9 +104,29 @@ public class UserDTO extends BaseDTO {
     private Date loginDate;
 
     /**
+     * 最后登录时间范围开始值。
+     */
+    private Date loginDateStart;
+
+    /**
+     * 最后登录时间范围结束值。
+     */
+    private Date loginDateEnd;
+
+    /**
      * 密码最后更新时间。
      */
     private Date pwdUpdateDate;
+
+    /**
+     * 密码最后更新时间范围开始值。
+     */
+    private Date pwdUpdateDateStart;
+
+    /**
+     * 密码最后更新时间范围结束值。
+     */
+    private Date pwdUpdateDateEnd;
 
     /**
      * 角色标识集合。

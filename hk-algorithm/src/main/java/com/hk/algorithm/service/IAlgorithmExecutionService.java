@@ -2,6 +2,7 @@ package com.hk.algorithm.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.hk.algorithm.domain.AlgorithmExecutionLog;
+import com.hk.algorithm.domain.dto.AlgorithmExecutionLogDTO;
 import com.hk.algorithm.domain.enums.AlgorithmExecutionStatus;
 import com.hk.common.file.domain.FileDownloadResult;
 
@@ -39,7 +40,7 @@ public interface IAlgorithmExecutionService extends IService<AlgorithmExecutionL
      * @param query 查询条件
      * @return 算法执行日志列表
      */
-    List<AlgorithmExecutionLog> list(AlgorithmExecutionLog query);
+    List<AlgorithmExecutionLog> list(AlgorithmExecutionLogDTO query);
 
     /**
      * 锁定全局最早的等待执行日志。

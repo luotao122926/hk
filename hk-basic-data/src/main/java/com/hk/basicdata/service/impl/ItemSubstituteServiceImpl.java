@@ -3,6 +3,7 @@ package com.hk.basicdata.service.impl;
 import com.hk.common.core.mybatis.service.BatchServiceImpl;
 import com.hk.basicdata.domain.Item;
 import com.hk.basicdata.domain.ItemSubstitute;
+import com.hk.basicdata.domain.dto.ItemSubstituteDTO;
 import com.hk.basicdata.mapper.ItemMapper;
 import com.hk.basicdata.mapper.ItemSubstituteMapper;
 import com.hk.basicdata.service.IItemSubstituteService;
@@ -39,12 +40,12 @@ public class ItemSubstituteServiceImpl extends BatchServiceImpl<ItemSubstituteMa
     /**
      * 根据条件查询物料替代料关系列表。
      *
-     * @param itemSubstitute 查询条件
+     * @param query 查询条件
      * @return 物料替代料关系列表
      */
     @Override
-    public List<ItemSubstitute> selectItemSubstituteList(ItemSubstitute itemSubstitute) {
-        return itemSubstituteMapper.selectItemSubstituteList(itemSubstitute);
+    public List<ItemSubstitute> selectItemSubstituteList(ItemSubstituteDTO query) {
+        return itemSubstituteMapper.selectItemSubstituteList(query);
     }
 
     /**

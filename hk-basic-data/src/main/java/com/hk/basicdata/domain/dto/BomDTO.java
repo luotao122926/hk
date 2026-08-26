@@ -1,0 +1,75 @@
+package com.hk.basicdata.domain.dto;
+
+import com.hk.common.core.web.domain.BaseDTO;
+import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.math.BigDecimal;
+
+/**
+ * 标准BOM数据请求对象。
+ *
+ * @author hk
+ * @date 2026-08-26 16:00:00
+ */
+@Getter
+@Setter
+public class BomDTO extends BaseDTO {
+
+    /**
+     * BOM标识。
+     */
+    private Long id;
+
+    /**
+     * 物料编码。
+     */
+    @NotBlank(message = "物料编码不能为空")
+    @Size(max = 64, message = "物料编码不能超过64个字符")
+    private String materialCode;
+
+    /**
+     * 物料名称。
+     */
+    @NotBlank(message = "物料名称不能为空")
+    @Size(max = 100, message = "物料名称不能超过100个字符")
+    private String materialName;
+
+    /**
+     * 父件编码。
+     */
+    @NotBlank(message = "父件编码不能为空")
+    @Size(max = 64, message = "父件编码不能超过64个字符")
+    private String parentMaterialCode;
+
+    /**
+     * 父件名称。
+     */
+    @NotBlank(message = "父件名称不能为空")
+    @Size(max = 100, message = "父件名称不能超过100个字符")
+    private String parentMaterialName;
+
+    /**
+     * BOM用量。
+     */
+    @NotNull(message = "数量不能为空")
+    @DecimalMin(value = "0.000001", message = "数量必须大于0")
+    private BigDecimal quantity;
+
+    /**
+     * 是否虚拟件，0表示否，1表示是。
+     */
+    @NotBlank(message = "是否虚拟件不能为空")
+    private String virtualPart;
+
+    /**
+     * 版本号。
+     */
+    @NotBlank(message = "版本号不能为空")
+    @Size(max = 64, message = "版本号不能超过64个字符")
+    private String version;
+}

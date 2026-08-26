@@ -14,6 +14,7 @@ export const router = createRouter({
         {path: '/item-specifications', component: () => import('../pages/ItemSpecificationsPage.vue')},
         {path: '/product-group-specifications', component: () => import('../pages/ProductGroupSpecificationsPage.vue')},
         {path: '/equipments', component: () => import('../pages/EquipmentsPage.vue')},
-        {path: '/tools', component: () => import('../pages/ToolsPage.vue')}
+        {path: '/tools', component: () => import('../pages/ToolsPage.vue')},
+        {path: '/ibp/standard-bom-data', component: () => import('../pages/StandardBomsPage.vue')}
     ]
 })

@@ -46,9 +46,8 @@ public class ToolController extends BaseController {
      */
     @GetMapping("/list")
     public TableDataInfo list(ToolDTO query) {
-        Tool tool = toolConvert.toEntity(query);
         startPage();
-        List<Tool> list = toolService.selectToolList(tool);
+        List<Tool> list = toolService.selectToolList(query);
         return getDataTable(list, toolConvert.toVoList(list));
     }
 

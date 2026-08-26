@@ -45,4 +45,16 @@ public class EquipmentDTO extends BaseDTO {
     @NotNull(message = "到货时间不能为空")
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime arrivalTime;
+
+    /**
+     * 设备到货时间范围开始值。
+     */
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private LocalDateTime arrivalTimeStart;
+
+    /**
+     * 设备到货时间范围结束值。
+     */
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private LocalDateTime arrivalTimeEnd;
 }

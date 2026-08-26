@@ -14,6 +14,7 @@ const ProductGroupSpecificationsPage = defineAsyncComponent(
 const ProductionLinesPage = defineAsyncComponent(() => import('../../basic-data/src/pages/ProductionLinesPage.vue'))
 const ToolsPage = defineAsyncComponent(() => import('../../basic-data/src/pages/ToolsPage.vue'))
 const WarehousesPage = defineAsyncComponent(() => import('../../basic-data/src/pages/WarehousesPage.vue'))
+const StandardBomsPage = defineAsyncComponent(() => import('../../basic-data/src/pages/StandardBomsPage.vue'))
 
 const pageComponents: Record<string, Component> = {
   customers: CustomersPage,
@@ -56,7 +57,10 @@ const pageComponents: Record<string, Component> = {
   warehouses: WarehousesPage,
   'warehouse-information': WarehousesPage,
   'hk-basic-data/warehouses/index': WarehousesPage,
-  'hk-demand/ibp/warehouse-information/index': WarehousesPage
+  'hk-demand/ibp/warehouse-information/index': WarehousesPage,
+  'ibp-standard-bom-data': StandardBomsPage,
+  'ibp/standard-bom-data': StandardBomsPage,
+  'hk-basic-data/standard-bom-data/index': StandardBomsPage
 }
 
 function normalizePageIdentifier(value?: string) {

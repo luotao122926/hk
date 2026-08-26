@@ -114,6 +114,16 @@ public class OperLogDTO extends BaseDTO {
     private Date operTime;
 
     /**
+     * 操作时间范围开始值。
+     */
+    private Date operTimeStart;
+
+    /**
+     * 操作时间范围结束值。
+     */
+    private Date operTimeEnd;
+
+    /**
      * 操作耗时，单位为毫秒。
      */
     private Long costTime;

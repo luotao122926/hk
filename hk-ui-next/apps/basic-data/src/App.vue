@@ -57,6 +57,7 @@ function handleTableSortChange(event: Event) {
       <RouterLink to="/product-group-specifications">产品组规格</RouterLink>
       <RouterLink to="/equipments">设备管理</RouterLink>
       <RouterLink to="/tools">工具管理</RouterLink>
+      <RouterLink to="/ibp/standard-bom-data">标准BOM数据</RouterLink>
     </nav>
     <main v-system-button-access="unrestrictedButtonAccess" v-system-column-access="unrestrictedColumnAccess"
           v-system-table-layout v-system-table-sort v-system-table-truncate class="basic-data-content system-content"

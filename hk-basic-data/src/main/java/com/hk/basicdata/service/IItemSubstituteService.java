@@ -2,6 +2,7 @@ package com.hk.basicdata.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.hk.basicdata.domain.ItemSubstitute;
+import com.hk.basicdata.domain.dto.ItemSubstituteDTO;
 
 import java.util.List;
 
@@ -16,10 +17,10 @@ public interface IItemSubstituteService extends IService<ItemSubstitute> {
     /**
      * 根据条件查询物料替代料关系列表。
      *
-     * @param itemSubstitute 查询条件
+     * @param query 查询条件
      * @return 物料替代料关系列表
      */
-    List<ItemSubstitute> selectItemSubstituteList(ItemSubstitute itemSubstitute);
+    List<ItemSubstitute> selectItemSubstituteList(ItemSubstituteDTO query);
 
     /**
      * 校验替代关系是否唯一。

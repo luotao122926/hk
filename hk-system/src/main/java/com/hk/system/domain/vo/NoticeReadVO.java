@@ -1,6 +1,7 @@
 package com.hk.system.domain.vo;
 
 import com.hk.common.core.web.domain.BaseVO;
+import com.hk.system.api.domain.vo.UserVO;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -10,10 +11,17 @@ import java.util.Date;
  * 公告已读记录表 sys_notice_read
  *
  * @author hk
+ * @date 2026-08-26 15:54:35
  */
 @Getter
 @Setter
 public class NoticeReadVO extends BaseVO {
+
+    /**
+     * 序列化版本号。
+     */
+    private static final long serialVersionUID = 1L;
+
     /**
      * 主键
      */
@@ -25,9 +33,19 @@ public class NoticeReadVO extends BaseVO {
     private Long noticeId;
 
     /**
+     * 已读公告。
+     */
+    private NoticeVO notice;
+
+    /**
      * 用户ID
      */
     private Long userId;
+
+    /**
+     * 阅读用户。
+     */
+    private UserVO user;
 
     /**
      * 阅读时间

@@ -1,7 +1,6 @@
 package com.hk.algorithm.controller;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.hk.algorithm.convert.AlgorithmExecutionLogConvert;
 import com.hk.algorithm.domain.AlgorithmExecutionLog;
 import com.hk.algorithm.domain.dto.AlgorithmExecutionLogDTO;
 import com.hk.algorithm.domain.model.AlgorithmSubmitRequest;
@@ -39,23 +38,15 @@ public class AlgorithmExecutionController extends BaseController {
     private final IAlgorithmExecutionService executionService;
 
     /**
-     * 算法执行日志数据对象转换器。
-     */
-    private final AlgorithmExecutionLogConvert executionLogConvert;
-
-    /**
      * 创建算法执行接口。
      *
-     * @param applicationService  算法执行应用服务
-     * @param executionService    算法执行标准服务
-     * @param executionLogConvert 算法执行日志数据对象转换器
+     * @param applicationService 算法执行应用服务
+     * @param executionService   算法执行标准服务
      */
     public AlgorithmExecutionController(AlgorithmExecutionApplicationService applicationService,
-                                        IAlgorithmExecutionService executionService,
-                                        AlgorithmExecutionLogConvert executionLogConvert) {
+                                        IAlgorithmExecutionService executionService) {
         this.applicationService = applicationService;
         this.executionService = executionService;
-        this.executionLogConvert = executionLogConvert;
     }
 
     /**
@@ -78,8 +69,7 @@ public class AlgorithmExecutionController extends BaseController {
     @GetMapping
     public TableDataInfo list(AlgorithmExecutionLogDTO request) {
         startPage();
-        AlgorithmExecutionLog query = executionLogConvert.toEntity(request);
-        List<AlgorithmExecutionLog> list = executionService.list(query);
+        List<AlgorithmExecutionLog> list = executionService.list(request);
         return getDataTable(list);
     }
 

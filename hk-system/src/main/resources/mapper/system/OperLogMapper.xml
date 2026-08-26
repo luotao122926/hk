@@ -114,7 +114,7 @@
         from sys_oper_log
     </sql>
 
-    <select id="selectOperLogList" parameterType="com.hk.system.domain.OperLog" resultMap="SysOperLogResult">
+    <select id="selectOperLogList" parameterType="com.hk.system.api.domain.dto.OperLogDTO" resultMap="SysOperLogResult">
         <include refid="selectOperLogVo"/>
         <where>
             <if test="operId != null">
@@ -171,16 +171,14 @@
             <if test="operTime != null">
                 AND oper_time = #{operTime}
             </if>
+            <if test="operTimeStart != null">
+                AND oper_time &gt;= #{operTimeStart}
+            </if>
+            <if test="operTimeEnd != null">
+                AND oper_time &lt;= #{operTimeEnd}
+            </if>
             <if test="costTime != null">
                 AND cost_time = #{costTime}
-            </if>
-            <if test="params.beginTime != null and params.beginTime != ''">
-                <!-- 瀵偓婵妞傞梻瀛橆梾缁?-->
-                AND oper_time &gt;= #{params.beginTime}
-            </if>
-            <if test="params.endTime != null and params.endTime != ''">
-                <!-- 缂佹挻娼弮鍫曟？濡偓缁?-->
-                AND oper_time &lt;= #{params.endTime}
             </if>
         </where>
     </select>

@@ -2,6 +2,7 @@ package com.hk.basicdata.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.hk.basicdata.domain.Item;
+import com.hk.basicdata.domain.dto.ItemDTO;
 
 import java.util.List;
 
@@ -16,10 +17,10 @@ public interface IItemService extends IService<Item> {
     /**
      * 根据条件查询物料主数据列表。
      *
-     * @param item 查询条件
+     * @param query 查询条件
      * @return 物料主数据列表
      */
-    List<Item> selectItemList(Item item);
+    List<Item> selectItemList(ItemDTO query);
 
     /**
      * 查询全部可选物料。

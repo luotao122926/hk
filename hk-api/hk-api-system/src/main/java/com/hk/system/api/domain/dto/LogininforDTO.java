@@ -62,4 +62,14 @@ public class LogininforDTO extends BaseDTO {
      * 访问时间。
      */
     private Date accessTime;
+
+    /**
+     * 访问时间范围开始值。
+     */
+    private Date accessTimeStart;
+
+    /**
+     * 访问时间范围结束值。
+     */
+    private Date accessTimeEnd;
 }

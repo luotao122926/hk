@@ -40,6 +40,11 @@ public class OrganizationVO extends BaseVO {
     private Long parentId;
 
     /**
+     * 上级组织。
+     */
+    private OrganizationVO parent;
+
+    /**
      * 启用状态，0表示启用，1表示停用。
      */
     private String status;

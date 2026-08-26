@@ -2,6 +2,7 @@ package com.hk.basicdata.service.impl;
 
 import com.hk.common.core.mybatis.service.BatchServiceImpl;
 import com.hk.basicdata.domain.Tool;
+import com.hk.basicdata.domain.dto.ToolDTO;
 import com.hk.basicdata.mapper.ToolMapper;
 import com.hk.basicdata.service.IToolService;
 import com.hk.common.core.utils.StringUtils;
@@ -29,12 +30,12 @@ public class ToolServiceImpl extends BatchServiceImpl<ToolMapper, Tool> implemen
     /**
      * 根据条件查询工具信息列表。
      *
-     * @param tool 查询条件
+     * @param query 查询条件
      * @return 工具信息列表
      */
     @Override
-    public List<Tool> selectToolList(Tool tool) {
-        return toolMapper.selectToolList(tool);
+    public List<Tool> selectToolList(ToolDTO query) {
+        return toolMapper.selectToolList(query);
     }
 
     /**

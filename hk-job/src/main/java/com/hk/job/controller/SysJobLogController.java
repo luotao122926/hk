@@ -36,16 +36,15 @@ public class SysJobLogController extends BaseController {
 
     @GetMapping("/list")
     public TableDataInfo list(SysJobLogDTO query) {
-        SysJobLog sysJobLog = jobLogConvert.toEntity(query);
         startPage();
-        List<SysJobLog> list = jobLogService.selectJobLogList(sysJobLog);
+        List<SysJobLog> list = jobLogService.selectJobLogList(query);
         return getDataTable(list, jobLogConvert.toVoList(list));
     }
 
     @Log(title = "任务调度日志", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(HttpServletResponse response, SysJobLogDTO query) {
-        excelService.export(response, excelService.selectExportData(jobLogConvert.toEntity(query)));
+        excelService.export(response, excelService.selectExportData(query));
     }
 
     @GetMapping(value = "/{jobLogId}")

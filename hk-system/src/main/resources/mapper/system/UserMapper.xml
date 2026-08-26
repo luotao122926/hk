@@ -153,7 +153,7 @@
         end
     </sql>
 
-    <select id="selectUserList" parameterType="com.hk.system.domain.User" resultMap="SysUserResult">
+    <select id="selectUserList" parameterType="com.hk.system.api.domain.dto.UserDTO" resultMap="SysUserResult">
         select u.user_id, u.dept_id, u.nick_name, u.user_name, u.user_type, u.email, u.avatar, u.phonenumber, u.sex,
         u.status, u.del_flag, u.login_ip, u.login_date, u.pwd_update_date, u.create_by, u.create_time,
         u.update_by, u.update_time, u.remark, d.dept_name, d.leader from sys_user
@@ -193,26 +193,28 @@
         <if test="loginDate != null">
             AND u.login_date = #{loginDate}
         </if>
+        <if test="loginDateStart != null">
+            AND u.login_date &gt;= #{loginDateStart}
+        </if>
+        <if test="loginDateEnd != null">
+            AND u.login_date &lt;= #{loginDateEnd}
+        </if>
         <if test="pwdUpdateDate != null">
             AND u.pwd_update_date = #{pwdUpdateDate}
         </if>
+        <if test="pwdUpdateDateStart != null">
+            AND u.pwd_update_date &gt;= #{pwdUpdateDateStart}
+        </if>
+        <if test="pwdUpdateDateEnd != null">
+            AND u.pwd_update_date &lt;= #{pwdUpdateDateEnd}
+        </if>
         <if test="remark != null and remark != ''">
             AND u.remark like concat('%', #{remark}, '%')
-        </if>
-        <if test="params.beginTime != null and params.beginTime != ''">
-            <!-- 瀵偓婵妞傞梻瀛橆梾缁?-->
-            AND date_format(u.create_time,'%Y%m%d') &gt;= date_format(#{params.beginTime},'%Y%m%d')
-        </if>
-        <if test="params.endTime != null and params.endTime != ''">
-            <!-- 缂佹挻娼弮鍫曟？濡偓缁?-->
-            AND date_format(u.create_time,'%Y%m%d') &lt;= date_format(#{params.endTime},'%Y%m%d')
         </if>
         <if test="deptId != null and deptId != 0">
             AND (u.dept_id = #{deptId} OR u.dept_id IN ( SELECT t.dept_id FROM sys_dept t WHERE find_in_set(#{deptId},
             ancestors) ))
         </if>
-        <!-- 閺佺増宓侀懠鍐ㄦ纯鏉╁洦鎶?-->
-        ${params.dataScope}
     </select>
 
     <sql id="allocatedUserConditions">
@@ -274,7 +276,7 @@
         left join sys_role r on r.role_id = ur.role_id
         where u.del_flag = '0' and r.role_id = #{roleId}
         <include refid="allocatedUserConditions"/>
-        <!-- 閺佺増宓侀懠鍐ㄦ纯鏉╁洦鎶?-->
+        <!-- 数据权限过滤。 -->
         ${user.params.dataScope}
     </select>
 
@@ -288,7 +290,7 @@
         and u.user_id not in (select u.user_id from sys_user u inner join sys_user_role ur on u.user_id = ur.user_id and
         ur.role_id = #{roleId})
         <include refid="allocatedUserConditions"/>
-        <!-- 閺佺増宓侀懠鍐ㄦ纯鏉╁洦鎶?-->
+        <!-- 数据权限过滤。 -->
         ${user.params.dataScope}
     </select>
 

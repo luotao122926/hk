@@ -11,10 +11,15 @@ import java.util.List;
  * 菜单权限表 sys_menu
  *
  * @author hk
+ * @date 2026-08-26 15:54:35
  */
 @Getter
 @Setter
 public class MenuVO extends BaseVO {
+
+    /**
+     * 序列化版本号。
+     */
     private static final long serialVersionUID = 1L;
 
     /**
@@ -31,6 +36,11 @@ public class MenuVO extends BaseVO {
      * 父菜单ID
      */
     private Long parentId;
+
+    /**
+     * 上级菜单。
+     */
+    private MenuVO parent;
 
     /**
      * 显示顺序

@@ -53,6 +53,11 @@ public class ItemVO extends BaseVO {
     private String productGroupName;
 
     /**
+     * 所属产品组。
+     */
+    private ProductGroupVO productGroup;
+
+    /**
      * 是否具有制造属性，0表示否，1表示是。
      */
     private String manufacturingEnabled;

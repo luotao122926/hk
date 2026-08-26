@@ -104,9 +104,8 @@ public class UserController extends BaseController {
      */
     @GetMapping("/list")
     public TableDataInfo list(UserDTO query) {
-        User user = userConvert.toEntity(query);
         startPage();
-        List<User> list = userService.selectUserList(user);
+        List<User> list = userService.selectUserList(query);
         List<UserVO> views = userConvert.toVoList(list);
         views.forEach(view -> view.setPassword(null));
         return getDataTable(list, views);
@@ -122,7 +121,7 @@ public class UserController extends BaseController {
     @GetMapping("/options")
     public AjaxResult options(UserDTO query, @RequestParam(defaultValue = "1") Integer pageNum) {
         int currentPage = startOptionPage(pageNum);
-        List<User> list = userService.selectUserList(userConvert.toEntity(query));
+        List<User> list = userService.selectUserList(query);
         return success(getLabelValuePage(list, currentPage, item ->
                 new LabelValue<>(item.getNickName() + "（" + item.getUserName() + "）", item.getUserId())));
     }
@@ -130,7 +129,7 @@ public class UserController extends BaseController {
     @Log(title = "用户管理", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(HttpServletResponse response, UserDTO query) {
-        excelService.export(response, excelService.selectExportData(userConvert.toEntity(query)));
+        excelService.export(response, excelService.selectExportData(query));
     }
 
     @Log(title = "用户管理", businessType = BusinessType.IMPORT)
