@@ -30,6 +30,8 @@ public class FeignRequestInterceptor implements RequestInterceptor {
      */
     @Override
     public void apply(RequestTemplate requestTemplate) {
+        requestTemplate.removeHeader(SecurityConstants.FROM_SOURCE);
+        requestTemplate.header(SecurityConstants.FROM_SOURCE, SecurityConstants.INNER);
         HttpServletRequest httpServletRequest = ServletUtils.getRequest();
         if (StringUtils.isNotNull(httpServletRequest)) {
             Map<String, String> headers = ServletUtils.getHeaders(httpServletRequest);

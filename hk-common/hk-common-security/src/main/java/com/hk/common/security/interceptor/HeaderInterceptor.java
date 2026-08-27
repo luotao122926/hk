@@ -44,7 +44,7 @@ public class HeaderInterceptor implements AsyncHandlerInterceptor {
             return true;
         }
 
-        if (isAnnotated(handlerMethod, ApiWhitelist.class)) {
+        if (isFeignRequest(request) || isAnnotated(handlerMethod, ApiWhitelist.class)) {
             return true;
         }
 
@@ -107,6 +107,16 @@ public class HeaderInterceptor implements AsyncHandlerInterceptor {
             }
         }
         return scopes;
+    }
+
+    /**
+     * 判断当前请求是否由统一 Feign 拦截器发起。
+     *
+     * @param request HTTP 请求
+     * @return 请求来源标识为内部 Feign 调用时返回 true
+     */
+    private boolean isFeignRequest(HttpServletRequest request) {
+        return SecurityConstants.INNER.equals(request.getHeader(SecurityConstants.FROM_SOURCE));
     }
 
     /**

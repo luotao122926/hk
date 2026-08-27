@@ -1,5 +1,6 @@
 package com.hk.common.security.feign;
 
+import com.hk.common.core.constant.SecurityConstants;
 import feign.RequestTemplate;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -20,6 +21,19 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * @date 2026-07-30 16:10:00
  */
 class FeignRequestInterceptorTest {
+
+    /**
+     * 验证无 Servlet 上下文的异步 Feign 请求仍会携带内部来源标识。
+     */
+    @Test
+    void shouldMarkFeignRequestAsInternalWithoutServletContext() {
+        RequestTemplate requestTemplate = new RequestTemplate();
+
+        new FeignRequestInterceptor().apply(requestTemplate);
+
+        Collection<String> sourceHeaders = requestTemplate.headers().get(SecurityConstants.FROM_SOURCE);
+        assertEquals(java.util.List.of(SecurityConstants.INNER), java.util.List.copyOf(sourceHeaders));
+    }
 
     /**
      * 每次测试完成后清理当前线程的 Servlet 请求上下文。

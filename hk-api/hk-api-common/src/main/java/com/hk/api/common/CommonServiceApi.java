@@ -30,7 +30,7 @@ public interface CommonServiceApi {
      */
     @PostMapping(value = "/common/import/data/{businessType}", consumes = MediaType.APPLICATION_JSON_VALUE)
     <T> AjaxResult importEntityData(
-            @PathVariable("businessType") String businessType,
+            @PathVariable String businessType,
             @RequestBody List<T> dataList,
             @RequestParam(value = "updateSupport", defaultValue = "false") boolean updateSupport);
 

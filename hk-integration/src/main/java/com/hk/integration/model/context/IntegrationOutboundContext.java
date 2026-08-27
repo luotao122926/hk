@@ -4,6 +4,7 @@ import com.hk.integration.domain.IntegrationApiDefinition;
 import com.hk.integration.domain.IntegrationAuthDefinition;
 import com.hk.integration.model.request.IntegrationAssembledRequest;
 import com.hk.integration.model.request.IntegrationOutboundRequest;
+import lombok.Data;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -14,6 +15,7 @@ import java.util.List;
  * @author hk
  * @date 2026-08-04 18:30:00
  */
+@Data
 public class IntegrationOutboundContext {
     /**
      * 接口定义信息。
@@ -50,59 +52,4 @@ public class IntegrationOutboundContext {
      */
     private IntegrationAssembledRequest assembledRequest;
 
-    public IntegrationApiDefinition getApiDefinition() {
-        return apiDefinition;
-    }
-
-    public void setApiDefinition(IntegrationApiDefinition apiDefinition) {
-        this.apiDefinition = apiDefinition;
-    }
-
-    public IntegrationOutboundRequest getRequest() {
-        return request;
-    }
-
-    public void setRequest(IntegrationOutboundRequest request) {
-        this.request = request;
-    }
-
-    public List<?> getRecords() {
-        return records;
-    }
-
-    public void setRecords(List<?> records) {
-        this.records = records;
-    }
-
-    public Integer getBatchNo() {
-        return batchNo;
-    }
-
-    public void setBatchNo(Integer batchNo) {
-        this.batchNo = batchNo;
-    }
-
-    public Integer getBatchSize() {
-        return batchSize;
-    }
-
-    public void setBatchSize(Integer batchSize) {
-        this.batchSize = batchSize;
-    }
-
-    public IntegrationAuthDefinition getAuthDefinition() {
-        return authDefinition;
-    }
-
-    public void setAuthDefinition(IntegrationAuthDefinition authDefinition) {
-        this.authDefinition = authDefinition;
-    }
-
-    public IntegrationAssembledRequest getAssembledRequest() {
-        return assembledRequest;
-    }
-
-    public void setAssembledRequest(IntegrationAssembledRequest assembledRequest) {
-        this.assembledRequest = assembledRequest;
-    }
 }
