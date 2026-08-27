@@ -1,11 +1,13 @@
 package com.hk.integration.service.impl;
 
 import com.hk.common.core.mybatis.service.BatchServiceImpl;
+import com.hk.integration.domain.IntegrationLogRecord;
+import com.hk.integration.domain.dto.IntegrationLogRecordDTO;
 import com.hk.integration.mapper.IntegrationLogRecordMapper;
-import com.hk.integration.model.IntegrationLogRecord;
 import com.hk.integration.service.IntegrationLogRecordService;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * 第三方接口访问日志服务实现。
@@ -16,6 +18,17 @@ import java.time.LocalDateTime;
 public class IntegrationLogRecordServiceImpl
         extends BatchServiceImpl<IntegrationLogRecordMapper, IntegrationLogRecord>
         implements IntegrationLogRecordService {
+
+    /**
+     * 根据查询条件查询第三方接口访问日志列表。
+     *
+     * @param query 查询条件
+     * @return 第三方接口访问日志列表
+     */
+    @Override
+    public List<IntegrationLogRecord> selectIntegrationLogRecordList(IntegrationLogRecordDTO query) {
+        return getBaseMapper().selectIntegrationLogRecordList(query);
+    }
 
     /**
      * 保存第三方接口访问日志。

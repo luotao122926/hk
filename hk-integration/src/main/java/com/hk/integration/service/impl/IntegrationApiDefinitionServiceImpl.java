@@ -1,16 +1,21 @@
 package com.hk.integration.service.impl;
 
 import com.hk.common.core.mybatis.service.BatchServiceImpl;
+import com.hk.integration.domain.IntegrationApiDefinition;
+import com.hk.integration.domain.dto.IntegrationApiDefinitionDTO;
 import com.hk.integration.enums.IntegrationDirection;
 import com.hk.integration.enums.IntegrationOperationType;
 import com.hk.integration.enums.IntegrationParameterPosition;
 import com.hk.integration.mapper.IntegrationApiDefinitionMapper;
-import com.hk.integration.model.IntegrationApiDefinition;
 import com.hk.integration.model.request.IntegrationAssembledRequest;
 import com.hk.integration.service.IntegrationApiDefinitionService;
 import jakarta.annotation.Resource;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -37,6 +42,17 @@ public class IntegrationApiDefinitionServiceImpl
      */
     @Resource
     private IntegrationApiDefinitionMapper apiDefinitionMapper;
+
+    /**
+     * 根据查询条件查询第三方接口定义列表。
+     *
+     * @param query 查询条件
+     * @return 第三方接口定义列表
+     */
+    @Override
+    public List<IntegrationApiDefinition> selectIntegrationApiDefinitionList(IntegrationApiDefinitionDTO query) {
+        return apiDefinitionMapper.selectIntegrationApiDefinitionList(query);
+    }
 
     /**
      * 根据系统编码、接口编码和调用方向查询默认主动获取接口定义。

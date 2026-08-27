@@ -1,15 +1,17 @@
 package com.hk.integration.controller;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.hk.common.core.web.controller.BaseController;
 import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.core.web.page.TableDataInfo;
+import com.hk.common.log.annotation.Log;
+import com.hk.common.log.enums.BusinessType;
 import com.hk.common.security.utils.SecurityUtils;
 import com.hk.integration.convert.IntegrationApiDefinitionConvert;
-import com.hk.integration.model.IntegrationApiDefinition;
-import com.hk.integration.model.dto.IntegrationApiDefinitionDTO;
+import com.hk.integration.domain.IntegrationApiDefinition;
+import com.hk.integration.domain.dto.IntegrationApiDefinitionDTO;
 import com.hk.integration.service.IntegrationApiDefinitionService;
 import org.springframework.util.StringUtils;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Arrays;
@@ -55,21 +57,9 @@ public class IntegrationApiDefinitionController extends BaseController {
      */
     @GetMapping("/list")
     public TableDataInfo list(IntegrationApiDefinitionDTO request) {
-        IntegrationApiDefinition query = apiDefinitionConvert.toEntity(request);
         startPage();
-        LambdaQueryWrapper<IntegrationApiDefinition> wrapper = new LambdaQueryWrapper<>();
-        wrapper.like(StringUtils.hasText(query.getChannelCode()),
-                        IntegrationApiDefinition::getChannelCode, query.getChannelCode())
-                .like(StringUtils.hasText(query.getApiCode()),
-                        IntegrationApiDefinition::getApiCode, query.getApiCode())
-                .eq(query.getDirection() != null,
-                        IntegrationApiDefinition::getDirection, query.getDirection())
-                .eq(query.getOperationType() != null,
-                        IntegrationApiDefinition::getOperationType, query.getOperationType())
-                .orderByAsc(IntegrationApiDefinition::getSortOrder)
-                .orderByDesc(IntegrationApiDefinition::getId);
-        List<IntegrationApiDefinition> list = apiDefinitionService.list(wrapper);
-        return getDataTable(list);
+        List<IntegrationApiDefinition> list = apiDefinitionService.selectIntegrationApiDefinitionList(request);
+        return getDataTable(list, apiDefinitionConvert.toVoList(list));
     }
 
     /**
@@ -80,7 +70,7 @@ public class IntegrationApiDefinitionController extends BaseController {
      */
     @GetMapping("/{id}")
     public AjaxResult getInfo(@PathVariable Long id) {
-        return success(apiDefinitionService.getById(id));
+        return success(apiDefinitionConvert.toVo(apiDefinitionService.getById(id)));
     }
 
     /**
@@ -89,8 +79,9 @@ public class IntegrationApiDefinitionController extends BaseController {
      * @param request 接口配置
      * @return 新增结果
      */
+    @Log(title = "第三方接口配置", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@RequestBody IntegrationApiDefinitionDTO request) {
+    public AjaxResult add(@Validated @RequestBody IntegrationApiDefinitionDTO request) {
         IntegrationApiDefinition definition = apiDefinitionConvert.toEntity(request);
         String validationError = validateDefinition(definition);
         if (validationError != null) {
@@ -109,8 +100,9 @@ public class IntegrationApiDefinitionController extends BaseController {
      * @param request 接口配置
      * @return 修改结果
      */
+    @Log(title = "第三方接口配置", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@RequestBody IntegrationApiDefinitionDTO request) {
+    public AjaxResult edit(@Validated @RequestBody IntegrationApiDefinitionDTO request) {
         IntegrationApiDefinition definition = apiDefinitionConvert.toEntity(request);
         if (definition.getId() == null) {
             return error("接口配置标识不能为空");
@@ -132,6 +124,7 @@ public class IntegrationApiDefinitionController extends BaseController {
      * @param ids 接口配置标识集合
      * @return 删除结果
      */
+    @Log(title = "第三方接口配置", businessType = BusinessType.DELETE)
     @DeleteMapping("/{ids}")
     public AjaxResult remove(@PathVariable Long[] ids) {
         return toAjax(apiDefinitionService.removeBatchByIds(Arrays.asList(ids)));

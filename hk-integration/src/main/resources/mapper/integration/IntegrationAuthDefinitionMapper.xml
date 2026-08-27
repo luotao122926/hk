@@ -3,7 +3,7 @@
         PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hk.integration.mapper.IntegrationAuthDefinitionMapper">
-    <resultMap id="IntegrationAuthDefinitionResult" type="com.hk.integration.model.IntegrationAuthDefinition">
+    <resultMap id="IntegrationAuthDefinitionResult" type="com.hk.integration.domain.IntegrationAuthDefinition">
         <id property="id" column="id"/>
         <result property="channelCode" column="channel_code"/>
         <result property="direction" column="auth_direction"/>
@@ -23,6 +23,10 @@
         <result property="updateTime" column="update_time"/>
         <result property="remark" column="remark"/>
     </resultMap>
+
+    <resultMap id="IntegrationAuthDefinitionVOResult"
+               type="com.hk.integration.domain.vo.IntegrationAuthDefinitionVO"
+               extends="IntegrationAuthDefinitionResult"/>
 
     <sql id="selectIntegrationAuthDefinitionVo">
         select id,
@@ -46,6 +50,62 @@
         from sys_integration_auth
     </sql>
 
+    <select id="selectIntegrationAuthDefinitionList"
+            parameterType="com.hk.integration.domain.dto.IntegrationAuthDefinitionDTO"
+            resultMap="IntegrationAuthDefinitionResult">
+        <include refid="selectIntegrationAuthDefinitionVo"/>
+        <where>
+            <if test="id != null">
+                and id = #{id}
+            </if>
+            <if test="channelCode != null and channelCode != ''">
+                and channel_code like concat('%', #{channelCode}, '%')
+            </if>
+            <if test="direction != null">
+                and auth_direction = #{direction}
+            </if>
+            <if test="authType != null">
+                and auth_type = #{authType}
+            </if>
+            <if test="tokenName != null and tokenName != ''">
+                and token_name = #{tokenName}
+            </if>
+            <if test="tokenValue != null and tokenValue != ''">
+                and token_value = #{tokenValue}
+            </if>
+            <if test="tokenPrefix != null and tokenPrefix != ''">
+                and token_prefix = #{tokenPrefix}
+            </if>
+            <if test="tokenPosition != null">
+                and token_position = #{tokenPosition}
+            </if>
+            <if test="appKey != null and appKey != ''">
+                and app_key = #{appKey}
+            </if>
+            <if test="appSecret != null and appSecret != ''">
+                and app_secret = #{appSecret}
+            </if>
+            <if test="tokenUrl != null and tokenUrl != ''">
+                and token_url like concat('%', #{tokenUrl}, '%')
+            </if>
+            <if test="expireTime != null">
+                and expire_time = #{expireTime}
+            </if>
+            <if test="expireTimeStart != null">
+                and expire_time &gt;= #{expireTimeStart}
+            </if>
+            <if test="expireTimeEnd != null">
+                and expire_time &lt;= #{expireTimeEnd}
+            </if>
+            <if test="enabled != null">
+                and enabled = #{enabled}
+            </if>
+            <if test="remark != null and remark != ''">
+                and remark like concat('%', #{remark}, '%')
+            </if>
+        </where>
+    </select>
+
     <select id="selectByChannel" resultMap="IntegrationAuthDefinitionResult">
         <include refid="selectIntegrationAuthDefinitionVo"/>
         where channel_code = #{channelCode}
@@ -55,8 +115,8 @@
         limit 1
     </select>
 
-    <sql id="batchInsertColumns">id, channel_code, auth_direction, auth_type, token_name, token_value, token_prefix, token_position, app_key, app_secret, token_url, expire_time, enabled</sql>
-    <sql id="batchInsertValues">#{item.id}, #{item.channelCode}, #{item.direction}, #{item.authType}, #{item.tokenName}, #{item.tokenValue}, #{item.tokenPrefix}, #{item.tokenPosition}, #{item.appKey}, #{item.appSecret}, #{item.tokenUrl}, #{item.expireTime}, #{item.enabled}</sql>
+    <sql id="batchInsertColumns">id, channel_code, auth_direction, auth_type, token_name, token_value, token_prefix, token_position, app_key, app_secret, token_url, expire_time, enabled, create_by, create_time, update_by, update_time, remark</sql>
+    <sql id="batchInsertValues">#{item.id}, #{item.channelCode}, #{item.direction}, #{item.authType}, #{item.tokenName}, #{item.tokenValue}, #{item.tokenPrefix}, #{item.tokenPosition}, #{item.appKey}, #{item.appSecret}, #{item.tokenUrl}, #{item.expireTime}, #{item.enabled}, #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime}, #{item.remark}</sql>
     <sql id="batchUpdateSet">
         channel_code = case id <foreach collection="list" item="item">when #{item.id} then #{item.channelCode}</foreach> else channel_code end,
         auth_direction = case id <foreach collection="list" item="item">when #{item.id} then #{item.direction}</foreach> else auth_direction end,
@@ -69,7 +129,10 @@
         app_secret = case id <foreach collection="list" item="item">when #{item.id} then #{item.appSecret}</foreach> else app_secret end,
         token_url = case id <foreach collection="list" item="item">when #{item.id} then #{item.tokenUrl}</foreach> else token_url end,
         expire_time = case id <foreach collection="list" item="item">when #{item.id} then #{item.expireTime}</foreach> else expire_time end,
-        enabled = case id <foreach collection="list" item="item">when #{item.id} then #{item.enabled}</foreach> else enabled end
+        enabled = case id <foreach collection="list" item="item">when #{item.id} then #{item.enabled}</foreach> else enabled end,
+        update_by = case id <foreach collection="list" item="item">when #{item.id} then #{item.updateBy}</foreach> else update_by end,
+        update_time = case id <foreach collection="list" item="item">when #{item.id} then #{item.updateTime}</foreach> else update_time end,
+        remark = case id <foreach collection="list" item="item">when #{item.id} then #{item.remark}</foreach> else remark end
     </sql>
 
     <insert id="executeBatchInsert" parameterType="java.util.List">

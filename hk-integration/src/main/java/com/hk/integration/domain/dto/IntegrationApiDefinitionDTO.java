@@ -1,0 +1,136 @@
+package com.hk.integration.domain.dto;
+
+import com.hk.common.core.web.domain.BaseDTO;
+import com.hk.integration.enums.IntegrationDirection;
+import com.hk.integration.enums.IntegrationOperationType;
+import com.hk.integration.enums.IntegrationParameterPosition;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.util.Map;
+
+/**
+ * 第三方接口定义数据传输对象。
+ *
+ * @author hk
+ * @date 2026-08-27 09:38:13
+ */
+@Getter
+@Setter
+public class IntegrationApiDefinitionDTO extends BaseDTO {
+
+    /**
+     * 接口定义标识。
+     */
+    private Long id;
+
+    /**
+     * 第三方系统编码。
+     */
+    private String channelCode;
+
+    /**
+     * 第三方系统名称。
+     */
+    private String channelName;
+
+    /**
+     * 接口编码。
+     */
+    private String apiCode;
+
+    /**
+     * 接口名称。
+     */
+    private String apiName;
+
+    /**
+     * 接口调用方向。
+     */
+    private IntegrationDirection direction;
+
+    /**
+     * 主动访问操作类型。
+     */
+    private IntegrationOperationType operationType;
+
+    /**
+     * HTTP 请求方式。
+     */
+    private String requestMethod;
+
+    /**
+     * 接口请求路径。
+     */
+    private String requestPath;
+
+    /**
+     * 第三方系统基础地址。
+     */
+    private String baseUrl;
+
+    /**
+     * 请求头参数模板。
+     */
+    private Map<String, Object> requestHeaderParams;
+
+    /**
+     * 请求体参数模板。
+     */
+    private Map<String, Object> requestBodyParams;
+
+    /**
+     * 是否启用分批访问。
+     */
+    private Boolean batchEnabled;
+
+    /**
+     * 分批参数放置位置。
+     */
+    private IntegrationParameterPosition batchParamPosition;
+
+    /**
+     * 批次序号参数名称。
+     */
+    private String batchNoParam;
+
+    /**
+     * 单批数量参数名称。
+     */
+    private String batchSizeParam;
+
+    /**
+     * 起始批次序号。
+     */
+    private Integer batchStartNo;
+
+    /**
+     * 单批访问数据数量。
+     */
+    private Integer batchSize;
+
+    /**
+     * 最大批次数。
+     */
+    private Integer maxBatchCount;
+
+    /**
+     * 连接超时时间，单位为毫秒。
+     */
+    private Integer connectTimeout;
+
+    /**
+     * 读取超时时间，单位为毫秒。
+     */
+    private Integer readTimeout;
+
+    /**
+     * 主动拉取执行顺序。
+     */
+    private Integer sortOrder;
+
+    /**
+     * 是否启用接口。
+     */
+    private Boolean enabled;
+}

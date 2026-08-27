@@ -3,7 +3,7 @@
         PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hk.integration.mapper.IntegrationLogRecordMapper">
-    <resultMap id="IntegrationLogRecordResult" type="com.hk.integration.model.IntegrationLogRecord">
+    <resultMap id="IntegrationLogRecordResult" type="com.hk.integration.domain.IntegrationLogRecord">
         <id property="id" column="id"/>
         <result property="traceId" column="trace_id"/>
         <result property="channelCode" column="channel_code"/>
@@ -27,6 +27,128 @@
         <result property="durationMs" column="duration_ms"/>
         <result property="createTime" column="create_time"/>
     </resultMap>
+
+    <resultMap id="IntegrationLogRecordVOResult"
+               type="com.hk.integration.domain.vo.IntegrationLogRecordVO"
+               extends="IntegrationLogRecordResult"/>
+
+    <sql id="selectIntegrationLogRecordVo">
+        select id,
+               trace_id,
+               channel_code,
+               api_code,
+               direction,
+               request_method,
+               request_path,
+               request_count,
+               success_count,
+               fail_count,
+               page_no,
+               page_size,
+               total_count,
+               status,
+               auth_status,
+               auth_error_msg,
+               caller_ip,
+               error_msg,
+               start_time,
+               end_time,
+               duration_ms,
+               create_time
+        from sys_integration_log
+    </sql>
+
+    <select id="selectIntegrationLogRecordList"
+            parameterType="com.hk.integration.domain.dto.IntegrationLogRecordDTO"
+            resultMap="IntegrationLogRecordResult">
+        <include refid="selectIntegrationLogRecordVo"/>
+        <where>
+            <if test="id != null">
+                and id = #{id}
+            </if>
+            <if test="traceId != null and traceId != ''">
+                and trace_id like concat('%', #{traceId}, '%')
+            </if>
+            <if test="channelCode != null and channelCode != ''">
+                and channel_code like concat('%', #{channelCode}, '%')
+            </if>
+            <if test="apiCode != null and apiCode != ''">
+                and api_code like concat('%', #{apiCode}, '%')
+            </if>
+            <if test="direction != null">
+                and direction = #{direction}
+            </if>
+            <if test="requestMethod != null and requestMethod != ''">
+                and request_method = #{requestMethod}
+            </if>
+            <if test="requestPath != null and requestPath != ''">
+                and request_path like concat('%', #{requestPath}, '%')
+            </if>
+            <if test="requestCount != null">
+                and request_count = #{requestCount}
+            </if>
+            <if test="successCount != null">
+                and success_count = #{successCount}
+            </if>
+            <if test="failCount != null">
+                and fail_count = #{failCount}
+            </if>
+            <if test="pageNo != null">
+                and page_no = #{pageNo}
+            </if>
+            <if test="pageSize != null">
+                and page_size = #{pageSize}
+            </if>
+            <if test="totalCount != null">
+                and total_count = #{totalCount}
+            </if>
+            <if test="status != null and status != ''">
+                and status = #{status}
+            </if>
+            <if test="authStatus != null">
+                and auth_status = #{authStatus}
+            </if>
+            <if test="authErrorMsg != null and authErrorMsg != ''">
+                and auth_error_msg like concat('%', #{authErrorMsg}, '%')
+            </if>
+            <if test="callerIp != null and callerIp != ''">
+                and caller_ip like concat('%', #{callerIp}, '%')
+            </if>
+            <if test="errorMsg != null and errorMsg != ''">
+                and error_msg like concat('%', #{errorMsg}, '%')
+            </if>
+            <if test="startTime != null">
+                and start_time = #{startTime}
+            </if>
+            <if test="startTimeStart != null">
+                and start_time &gt;= #{startTimeStart}
+            </if>
+            <if test="startTimeEnd != null">
+                and start_time &lt;= #{startTimeEnd}
+            </if>
+            <if test="endTime != null">
+                and end_time = #{endTime}
+            </if>
+            <if test="endTimeStart != null">
+                and end_time &gt;= #{endTimeStart}
+            </if>
+            <if test="endTimeEnd != null">
+                and end_time &lt;= #{endTimeEnd}
+            </if>
+            <if test="durationMs != null">
+                and duration_ms = #{durationMs}
+            </if>
+            <if test="createTime != null">
+                and create_time = #{createTime}
+            </if>
+            <if test="createTimeStart != null">
+                and create_time &gt;= #{createTimeStart}
+            </if>
+            <if test="createTimeEnd != null">
+                and create_time &lt;= #{createTimeEnd}
+            </if>
+        </where>
+    </select>
 
     <sql id="batchInsertColumns">id, trace_id, channel_code, api_code, direction, request_method, request_path, request_count, success_count, fail_count, page_no, page_size, total_count, status, auth_status, auth_error_msg, caller_ip, error_msg, start_time, end_time, duration_ms, create_time</sql>
     <sql id="batchInsertValues">#{item.id}, #{item.traceId}, #{item.channelCode}, #{item.apiCode}, #{item.direction}, #{item.requestMethod}, #{item.requestPath}, #{item.requestCount}, #{item.successCount}, #{item.failCount}, #{item.pageNo}, #{item.pageSize}, #{item.totalCount}, #{item.status}, #{item.authStatus}, #{item.authErrorMsg}, #{item.callerIp}, #{item.errorMsg}, #{item.startTime}, #{item.endTime}, #{item.durationMs}, #{item.createTime}</sql>

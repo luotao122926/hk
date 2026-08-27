@@ -4,7 +4,7 @@ import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.security.annotation.ApiWhitelist;
 import com.hk.integration.auth.IntegrationAuthService;
 import com.hk.integration.enums.IntegrationDirection;
-import com.hk.integration.model.IntegrationAuthDefinition;
+import com.hk.integration.domain.IntegrationAuthDefinition;
 import com.hk.integration.model.request.IntegrationTokenRequest;
 import com.hk.integration.service.IntegrationAuthDefinitionService;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;

@@ -3,7 +3,7 @@
         PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hk.integration.mapper.IntegrationApiDefinitionMapper">
-    <resultMap id="IntegrationApiDefinitionResult" type="com.hk.integration.model.IntegrationApiDefinition">
+    <resultMap id="IntegrationApiDefinitionResult" type="com.hk.integration.domain.IntegrationApiDefinition">
         <id property="id" column="id"/>
         <result property="channelCode" column="channel_code"/>
         <result property="channelName" column="channel_name"/>
@@ -36,6 +36,10 @@
         <result property="remark" column="remark"/>
     </resultMap>
 
+    <resultMap id="IntegrationApiDefinitionVOResult"
+               type="com.hk.integration.domain.vo.IntegrationApiDefinitionVO"
+               extends="IntegrationApiDefinitionResult"/>
+
     <sql id="selectIntegrationApiDefinitionVo">
         select id,
                channel_code,
@@ -67,6 +71,80 @@
                remark
         from sys_integration_api
     </sql>
+
+    <select id="selectIntegrationApiDefinitionList"
+            parameterType="com.hk.integration.domain.dto.IntegrationApiDefinitionDTO"
+            resultMap="IntegrationApiDefinitionResult">
+        <include refid="selectIntegrationApiDefinitionVo"/>
+        <where>
+            <if test="id != null">
+                and id = #{id}
+            </if>
+            <if test="channelCode != null and channelCode != ''">
+                and channel_code like concat('%', #{channelCode}, '%')
+            </if>
+            <if test="channelName != null and channelName != ''">
+                and channel_name like concat('%', #{channelName}, '%')
+            </if>
+            <if test="apiCode != null and apiCode != ''">
+                and api_code like concat('%', #{apiCode}, '%')
+            </if>
+            <if test="apiName != null and apiName != ''">
+                and api_name like concat('%', #{apiName}, '%')
+            </if>
+            <if test="direction != null">
+                and direction = #{direction}
+            </if>
+            <if test="operationType != null">
+                and operation_type = #{operationType}
+            </if>
+            <if test="requestMethod != null and requestMethod != ''">
+                and request_method = #{requestMethod}
+            </if>
+            <if test="requestPath != null and requestPath != ''">
+                and request_path like concat('%', #{requestPath}, '%')
+            </if>
+            <if test="baseUrl != null and baseUrl != ''">
+                and base_url like concat('%', #{baseUrl}, '%')
+            </if>
+            <if test="batchEnabled != null">
+                and batch_enabled = #{batchEnabled}
+            </if>
+            <if test="batchParamPosition != null">
+                and batch_param_position = #{batchParamPosition}
+            </if>
+            <if test="batchNoParam != null and batchNoParam != ''">
+                and batch_no_param = #{batchNoParam}
+            </if>
+            <if test="batchSizeParam != null and batchSizeParam != ''">
+                and batch_size_param = #{batchSizeParam}
+            </if>
+            <if test="batchStartNo != null">
+                and batch_start_no = #{batchStartNo}
+            </if>
+            <if test="batchSize != null">
+                and batch_size = #{batchSize}
+            </if>
+            <if test="maxBatchCount != null">
+                and max_batch_count = #{maxBatchCount}
+            </if>
+            <if test="connectTimeout != null">
+                and connect_timeout = #{connectTimeout}
+            </if>
+            <if test="readTimeout != null">
+                and read_timeout = #{readTimeout}
+            </if>
+            <if test="sortOrder != null">
+                and sort_order = #{sortOrder}
+            </if>
+            <if test="enabled != null">
+                and enabled = #{enabled}
+            </if>
+            <if test="remark != null and remark != ''">
+                and remark like concat('%', #{remark}, '%')
+            </if>
+        </where>
+    </select>
 
     <select id="selectByCode" resultMap="IntegrationApiDefinitionResult">
         <include refid="selectIntegrationApiDefinitionVo"/>

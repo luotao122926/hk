@@ -1,9 +1,10 @@
 package com.hk.integration.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.hk.integration.domain.IntegrationApiDefinition;
+import com.hk.integration.domain.dto.IntegrationApiDefinitionDTO;
 import com.hk.integration.enums.IntegrationDirection;
 import com.hk.integration.enums.IntegrationOperationType;
-import com.hk.integration.model.IntegrationApiDefinition;
 import com.hk.integration.model.request.IntegrationAssembledRequest;
 
 import java.util.List;
@@ -17,6 +18,14 @@ import java.util.Optional;
  * @date 2026-08-04 09:26:44
  */
 public interface IntegrationApiDefinitionService extends IService<IntegrationApiDefinition> {
+
+    /**
+     * 根据查询条件查询第三方接口定义列表。
+     *
+     * @param query 查询条件
+     * @return 第三方接口定义列表
+     */
+    List<IntegrationApiDefinition> selectIntegrationApiDefinitionList(IntegrationApiDefinitionDTO query);
 
     /**
      * 根据系统编码、接口编码和调用方向查询默认主动获取接口定义。

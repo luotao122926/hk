@@ -1,23 +1,28 @@
-package com.hk.integration.model.vo;
+package com.hk.integration.domain.vo;
 
+import com.hk.common.core.web.domain.BaseVO;
 import com.hk.integration.enums.IntegrationDirection;
 import com.hk.integration.enums.IntegrationOperationType;
 import com.hk.integration.enums.IntegrationParameterPosition;
 import lombok.Getter;
 import lombok.Setter;
 
-import java.util.Date;
 import java.util.Map;
 
 /**
- * 第三方接口定义展示对象。
+ * 第三方接口定义视图对象。
  *
  * @author hk
- * @date 2026-08-17 16:30:00
+ * @date 2026-08-27 09:38:13
  */
 @Getter
 @Setter
-public class IntegrationApiDefinitionVO {
+public class IntegrationApiDefinitionVO extends BaseVO {
+
+    /**
+     * 序列化版本标识。
+     */
+    private static final long serialVersionUID = 1L;
 
     /**
      * 接口定义标识。
@@ -133,29 +138,4 @@ public class IntegrationApiDefinitionVO {
      * 是否启用接口。
      */
     private boolean enabled;
-
-    /**
-     * 创建者账号。
-     */
-    private String createBy;
-
-    /**
-     * 创建时间。
-     */
-    private Date createTime;
-
-    /**
-     * 更新者账号。
-     */
-    private String updateBy;
-
-    /**
-     * 更新时间。
-     */
-    private Date updateTime;
-
-    /**
-     * 备注信息。
-     */
-    private String remark;
 }

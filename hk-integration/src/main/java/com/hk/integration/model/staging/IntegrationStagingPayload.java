@@ -1,6 +1,6 @@
 package com.hk.integration.model.staging;
 
-import com.hk.integration.model.IntegrationApiDefinition;
+import com.hk.integration.domain.IntegrationApiDefinition;
 
 import java.util.ArrayList;
 import java.util.List;

@@ -1,7 +1,7 @@
 package com.hk.integration.model.context;
 
-import com.hk.integration.model.IntegrationApiDefinition;
-import com.hk.integration.model.IntegrationAuthDefinition;
+import com.hk.integration.domain.IntegrationApiDefinition;
+import com.hk.integration.domain.IntegrationAuthDefinition;
 import com.hk.integration.model.request.IntegrationAssembledRequest;
 import com.hk.integration.model.request.IntegrationOutboundRequest;
 

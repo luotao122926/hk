@@ -1,7 +1,7 @@
 package com.hk.integration.core;
 
 import com.hk.common.core.web.domain.BaseEntity;
-import com.hk.integration.model.IntegrationApiDefinition;
+import com.hk.integration.domain.IntegrationApiDefinition;
 import com.hk.integration.model.response.IntegrationHandleResult;
 import com.hk.integration.model.response.IntegrationPageResult;
 import com.hk.integration.model.staging.IntegrationStagingPayload;

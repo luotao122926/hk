@@ -1,29 +1,40 @@
-package com.hk.integration.model.dto;
+package com.hk.integration.domain;
 
-import com.hk.common.core.web.domain.BaseDTO;
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
+import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
+import com.hk.common.core.web.domain.BaseEntity;
 import com.hk.integration.enums.IntegrationDirection;
 import com.hk.integration.enums.IntegrationOperationType;
 import com.hk.integration.enums.IntegrationParameterPosition;
 import lombok.Getter;
 import lombok.Setter;
 
-import java.util.Date;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * 第三方接口定义请求数据传输对象。
+ * 第三方接口定义实体。
  *
  * @author hk
- * @date 2026-08-17 16:30:00
+ * @date 2026-08-27 09:38:13
  */
 @Getter
 @Setter
-public class IntegrationApiDefinitionDTO extends BaseDTO {
+@TableName(value = "sys_integration_api", autoResultMap = true)
+public class IntegrationApiDefinition extends BaseEntity {
 
     /**
-     * 接口定义标识。
+     * 序列化版本标识。
      */
+    private static final long serialVersionUID = 1L;
+
+    /**
+     * 第三方接口定义标识。
+     */
+    @TableId(value = "id", type = IdType.ASSIGN_ID)
     private Long id;
 
     /**
@@ -37,17 +48,17 @@ public class IntegrationApiDefinitionDTO extends BaseDTO {
     private String channelName;
 
     /**
-     * 接口编码。
+     * 第三方接口编码。
      */
     private String apiCode;
 
     /**
-     * 接口名称。
+     * 第三方接口名称。
      */
     private String apiName;
 
     /**
-     * 接口调用方向。
+     * 第三方接口调用方向。
      */
     private IntegrationDirection direction;
 
@@ -57,12 +68,12 @@ public class IntegrationApiDefinitionDTO extends BaseDTO {
     private IntegrationOperationType operationType = IntegrationOperationType.PULL;
 
     /**
-     * HTTP 请求方式。
+     * 第三方接口请求方式。
      */
     private String requestMethod;
 
     /**
-     * 接口请求路径。
+     * 第三方接口请求路径。
      */
     private String requestPath;
 
@@ -72,17 +83,19 @@ public class IntegrationApiDefinitionDTO extends BaseDTO {
     private String baseUrl;
 
     /**
-     * 请求头参数模板。
+     * 请求头参数模板，Content-Type 也在此处配置。
      */
+    @TableField(typeHandler = JacksonTypeHandler.class)
     private Map<String, Object> requestHeaderParams = new LinkedHashMap<>();
 
     /**
      * 请求体参数模板。
      */
+    @TableField(typeHandler = JacksonTypeHandler.class)
     private Map<String, Object> requestBodyParams = new LinkedHashMap<>();
 
     /**
-     * 是否启用分批访问。
+     * 是否分批访问第三方接口。
      */
     private boolean batchEnabled;
 
@@ -127,33 +140,12 @@ public class IntegrationApiDefinitionDTO extends BaseDTO {
     private Integer readTimeout = 30000;
 
     /**
-     * 主动拉取执行顺序。
+     * 主动拉取接口执行顺序。
      */
     private Integer sortOrder = 0;
 
     /**
-     * 是否启用接口。
+     * 接口是否启用。
      */
     private boolean enabled = true;
-
-    /**
-     * 创建者账号。
-     */
-    private String createBy;
-
-    /**
-     * 创建时间。
-     */
-    private Date createTime;
-
-    /**
-     * 更新者账号。
-     */
-    private String updateBy;
-
-    /**
-     * 更新时间。
-     */
-    private Date updateTime;
-
 }
