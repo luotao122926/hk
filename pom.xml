@@ -247,6 +247,11 @@
             </dependency>
             <dependency>
                 <groupId>com.hk</groupId>
+                <artifactId>hk-api-basic-data</artifactId>
+                <version>${hk.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.hk</groupId>
                 <artifactId>hk-common-message-core</artifactId>
                 <version>${hk.version}</version>
             </dependency>

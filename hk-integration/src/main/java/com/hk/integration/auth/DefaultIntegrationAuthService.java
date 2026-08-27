@@ -171,16 +171,17 @@ public class DefaultIntegrationAuthService implements IntegrationAuthService {
             String requestBody,
             String requestMethod,
             String requestPath) {
-        if (authDefinition == null || !authDefinition.isEnabled()) {
-            return "未配置有效的接入鉴权信息";
+        if (authDefinition == null || !authDefinition.isEnabled()
+                || authDefinition.getAuthType() == IntegrationAuthType.NONE) {
+            return null;
         }
         try {
             return switch (authDefinition.getAuthType()) {
-                case NONE -> null;
                 case TOKEN, OAUTH2 -> verifyToken(authDefinition, headers, queries);
                 case API_KEY -> verifyApiKey(authDefinition, headers, queries);
                 case BASIC -> verifyBasic(authDefinition, headers);
                 case SIGN -> verifySign(authDefinition, headers, requestBody, requestMethod, requestPath);
+                case NONE -> null;
             };
         } catch (RuntimeException exception) {
             return exception.getMessage();

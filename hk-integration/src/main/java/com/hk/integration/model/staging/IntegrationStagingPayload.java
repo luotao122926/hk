@@ -1,6 +1,7 @@
 package com.hk.integration.model.staging;
 
 import com.hk.integration.domain.IntegrationApiDefinition;
+import lombok.Data;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -11,6 +12,7 @@ import java.util.List;
  * @author hk
  * @date 2026-08-04 18:00:00
  */
+@Data
 public class IntegrationStagingPayload {
     /**
      * 第三方接口定义。
@@ -26,28 +28,4 @@ public class IntegrationStagingPayload {
      * 主动拉取返回的数据列表。
      */
     private List<?> records = new ArrayList<>();
-
-    public IntegrationApiDefinition getApiDefinition() {
-        return apiDefinition;
-    }
-
-    public void setApiDefinition(IntegrationApiDefinition apiDefinition) {
-        this.apiDefinition = apiDefinition;
-    }
-
-    public String getRequestBody() {
-        return requestBody;
-    }
-
-    public void setRequestBody(String requestBody) {
-        this.requestBody = requestBody;
-    }
-
-    public List<?> getRecords() {
-        return records;
-    }
-
-    public void setRecords(List<?> records) {
-        this.records = records;
-    }
 }

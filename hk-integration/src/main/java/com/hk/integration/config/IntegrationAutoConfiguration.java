@@ -3,8 +3,7 @@ package com.hk.integration.config;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.hk.integration.auth.DefaultIntegrationAuthService;
 import com.hk.integration.auth.IntegrationAuthService;
-import com.hk.integration.core.IntegrationInboundExecutor;
-import com.hk.integration.core.IntegrationOutboundExecutor;
+import com.hk.integration.core.IntegrationExecutor;
 import com.hk.integration.core.IntegrationStagingDispatcher;
 import com.hk.integration.core.IntegrationStrategyRegistry;
 import com.hk.integration.service.IntegrationApiDefinitionService;
@@ -34,7 +33,7 @@ import java.util.concurrent.Executor;
  * @date 2026-08-04 14:00:00
  */
 @AutoConfiguration
-@ComponentScan(basePackages = "com.hk.integration.controller")
+@ComponentScan(basePackages = {"com.hk.integration.controller", "com.hk.integration.handler"})
 @MapperScan("com.hk.integration.mapper")
 public class IntegrationAutoConfiguration {
 
@@ -145,33 +144,7 @@ public class IntegrationAutoConfiguration {
     }
 
     /**
-     * 创建第三方对外接入执行器。
-     *
-     * @param apiDefinitionService  接口定义服务
-     * @param authDefinitionService 鉴权配置服务
-     * @param authService           独立鉴权服务
-     * @param logRecordService      访问日志服务
-     * @param strategyRegistry      策略注册中心
-     * @param stagingDispatcher     中间表调度器
-     * @param objectMapper          JSON 处理器
-     * @return 对外接入执行器
-     */
-    @Bean
-    @ConditionalOnMissingBean
-    public IntegrationInboundExecutor integrationInboundExecutor(
-            IntegrationApiDefinitionService apiDefinitionService,
-            IntegrationAuthDefinitionService authDefinitionService,
-            IntegrationAuthService authService,
-            IntegrationLogRecordService logRecordService,
-            IntegrationStrategyRegistry strategyRegistry,
-            IntegrationStagingDispatcher stagingDispatcher,
-            ObjectMapper objectMapper) {
-        return new IntegrationInboundExecutor(apiDefinitionService, authDefinitionService, authService,
-                logRecordService, strategyRegistry, stagingDispatcher, objectMapper);
-    }
-
-    /**
-     * 创建主动访问第三方接口执行器。
+     * 创建第三方接口统一执行器。
      *
      * @param apiDefinitionService  接口定义服务
      * @param authDefinitionService 鉴权配置服务
@@ -180,19 +153,21 @@ public class IntegrationAutoConfiguration {
      * @param strategyRegistry      策略注册中心
      * @param stagingDispatcher     中间表调度器
      * @param pullTaskExecutor      异步拉取任务执行器
-     * @return 主动访问执行器
+     * @param objectMapper          JSON 处理器
+     * @return 第三方接口统一执行器
      */
     @Bean
     @ConditionalOnMissingBean
-    public IntegrationOutboundExecutor integrationOutboundExecutor(
+    public IntegrationExecutor integrationExecutor(
             IntegrationApiDefinitionService apiDefinitionService,
             IntegrationAuthDefinitionService authDefinitionService,
             IntegrationLogRecordService logRecordService,
             IntegrationAuthService authService,
             IntegrationStrategyRegistry strategyRegistry,
             IntegrationStagingDispatcher stagingDispatcher,
-            @Qualifier("integrationPullTaskExecutor") Executor pullTaskExecutor) {
-        return new IntegrationOutboundExecutor(apiDefinitionService, authDefinitionService, logRecordService,
-                authService, strategyRegistry, stagingDispatcher, pullTaskExecutor);
+            @Qualifier("integrationPullTaskExecutor") Executor pullTaskExecutor,
+            ObjectMapper objectMapper) {
+        return new IntegrationExecutor(apiDefinitionService, authDefinitionService, logRecordService,
+                authService, strategyRegistry, stagingDispatcher, pullTaskExecutor, objectMapper);
     }
 }

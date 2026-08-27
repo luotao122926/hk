@@ -59,6 +59,11 @@
 
         <dependency>
             <groupId>com.hk</groupId>
+            <artifactId>hk-api-basic-data</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.hk</groupId>
             <artifactId>hk-common-log</artifactId>
         </dependency>
 

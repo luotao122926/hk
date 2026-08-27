@@ -53,6 +53,10 @@
             <artifactId>hk-common-swagger</artifactId>
         </dependency>
         <dependency>
+            <groupId>com.hk</groupId>
+            <artifactId>hk-api-basic-data</artifactId>
+        </dependency>
+        <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-autoconfigure</artifactId>
         </dependency>

@@ -42,9 +42,9 @@ public class CommonServiceImpl implements CommonService {
     public <V> R<List<V>> queryByDto(Class<?> objectClass, Object query) {
         try {
             ResourceMetadata metadata = resolveMetadata(objectClass);
-            Object entity = objectMapper.convertValue(query, metadata.entityClass());
+            Object dto = objectMapper.convertValue(query, metadata.dtoClass());
             String methodName = "select" + metadata.operationName() + "List";
-            Object result = invokeQuery(metadata.serviceClass(), methodName, entity);
+            Object result = invokeQuery(metadata.serviceClass(), methodName, dto);
             return R.ok(convertList(result, metadata.voClass()));
         } catch (ReflectiveOperationException | IllegalArgumentException exception) {
             return R.fail("通用对象查询失败：" + exception.getMessage());
@@ -288,10 +288,15 @@ public class CommonServiceImpl implements CommonService {
         String operationName = simpleName;
         String packageName = objectClass.getPackageName();
         String entityPackage = packageName.replace(".dto", "").replace(".vo", "");
+        String dtoClassName = entityPackage + ".dto." + simpleName + "DTO";
+        String voClassName = entityPackage + ".vo." + simpleName + "VO";
         String modulePackage;
         int apiDomainIndex = packageName.indexOf(".api.domain");
         if (apiDomainIndex >= 0) {
             modulePackage = packageName.substring(0, apiDomainIndex);
+            entityPackage = modulePackage + ".domain";
+            dtoClassName = entityPackage + ".dto." + simpleName + "DTO";
+            voClassName = modulePackage + ".api.domain.vo." + simpleName + "VO";
         } else {
             int domainIndex = entityPackage.indexOf(".domain");
             if (domainIndex < 0) {
@@ -300,9 +305,10 @@ public class CommonServiceImpl implements CommonService {
             modulePackage = entityPackage.substring(0, domainIndex);
         }
         Class<?> entityClass = Class.forName(entityPackage + "." + simpleName);
-        Class<?> voClass = Class.forName(entityPackage + ".vo." + simpleName + "VO");
+        Class<?> dtoClass = Class.forName(dtoClassName);
+        Class<?> voClass = Class.forName(voClassName);
         Class<?> serviceClass = Class.forName(modulePackage + ".service.I" + simpleName + "Service");
-        return new ResourceMetadata(simpleName, operationName, entityClass, voClass, serviceClass);
+        return new ResourceMetadata(simpleName, operationName, entityClass, dtoClass, voClass, serviceClass);
     }
 
     /**
@@ -408,10 +414,11 @@ public class CommonServiceImpl implements CommonService {
      * @param simpleName    对象简单名称
      * @param operationName Service 方法使用的业务名称
      * @param entityClass   实体类型
+     * @param dtoClass      DTO 类型
      * @param voClass       VO 类型
      * @param serviceClass  Service 类型
      */
     private record ResourceMetadata(String simpleName, String operationName, Class<?> entityClass,
-                                    Class<?> voClass, Class<?> serviceClass) {
+                                    Class<?> dtoClass, Class<?> voClass, Class<?> serviceClass) {
     }
 }

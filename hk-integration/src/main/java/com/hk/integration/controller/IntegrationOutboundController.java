@@ -2,7 +2,7 @@ package com.hk.integration.controller;
 
 import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.security.annotation.ApiWhitelist;
-import com.hk.integration.core.IntegrationOutboundExecutor;
+import com.hk.integration.core.IntegrationExecutor;
 import com.hk.integration.model.request.IntegrationOutboundRequest;
 import com.hk.integration.model.response.IntegrationHandleResult;
 import com.hk.integration.model.response.IntegrationPullTaskResult;
@@ -16,22 +16,20 @@ import org.springframework.web.bind.annotation.*;
  * @date 2026-07-27 00:00:00
  */
 @RestController
-@RequestMapping("/integration/outbound")
-@ApiWhitelist
-@ConditionalOnProperty(prefix = "hk.integration.controller", name = "enabled", havingValue = "true", matchIfMissing = true)
+@RequestMapping("/outbound")
 public class IntegrationOutboundController {
     /**
      * 主动访问第三方接口执行器。
      */
-    private final IntegrationOutboundExecutor outboundExecutor;
+    private final IntegrationExecutor integrationExecutor;
 
     /**
      * 创建主动访问第三方接口统一控制器。
      *
-     * @param outboundExecutor 主动访问第三方接口执行器
+     * @param integrationExecutor 第三方接口统一执行器
      */
-    public IntegrationOutboundController(IntegrationOutboundExecutor outboundExecutor) {
-        this.outboundExecutor = outboundExecutor;
+    public IntegrationOutboundController(IntegrationExecutor integrationExecutor) {
+        this.integrationExecutor = integrationExecutor;
     }
 
     /**
@@ -42,12 +40,13 @@ public class IntegrationOutboundController {
      * @param request     分页请求
      * @return 处理结果
      */
+    @ApiWhitelist
     @PostMapping("/{channelCode}/{apiCode}/pull")
     public AjaxResult pull(
             @PathVariable String channelCode,
             @PathVariable String apiCode,
             @RequestBody(required = false) IntegrationOutboundRequest request) {
-        IntegrationHandleResult result = outboundExecutor.execute(channelCode, apiCode, request);
+        IntegrationHandleResult result = integrationExecutor.execute(channelCode, apiCode, request);
         return AjaxResult.success(result);
     }
 
@@ -64,7 +63,7 @@ public class IntegrationOutboundController {
             @PathVariable String channelCode,
             @PathVariable String apiCode,
             @RequestBody(required = false) IntegrationOutboundRequest request) {
-        IntegrationHandleResult result = outboundExecutor.push(channelCode, apiCode, request);
+        IntegrationHandleResult result = integrationExecutor.push(channelCode, apiCode, request);
         return AjaxResult.success(result);
     }
 
@@ -79,7 +78,7 @@ public class IntegrationOutboundController {
     public AjaxResult pullAllAsync(
             @PathVariable String channelCode,
             @RequestBody(required = false) IntegrationOutboundRequest request) {
-        IntegrationPullTaskResult result = outboundExecutor.executeAllAsync(channelCode, request);
+        IntegrationPullTaskResult result = integrationExecutor.executeAllAsync(channelCode, request);
         return AjaxResult.success(result);
     }
 
@@ -91,7 +90,7 @@ public class IntegrationOutboundController {
      */
     @GetMapping("/tasks/{taskId}")
     public AjaxResult taskResult(@PathVariable String taskId) {
-        return outboundExecutor.findPullTaskResult(taskId)
+        return integrationExecutor.findPullTaskResult(taskId)
                 .map(AjaxResult::success)
                 .orElseGet(() -> AjaxResult.error("异步拉取任务不存在：" + taskId));
     }

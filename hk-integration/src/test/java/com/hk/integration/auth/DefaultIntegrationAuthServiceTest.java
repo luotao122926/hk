@@ -32,6 +32,41 @@ import static org.junit.jupiter.api.Assertions.*;
 class DefaultIntegrationAuthServiceTest {
 
     /**
+     * 验证未配置鉴权时允许访问。
+     */
+    @Test
+    void shouldSkipInboundAuthenticationWithoutDefinition() {
+        DefaultIntegrationAuthService service = createService(List.of());
+
+        assertNull(service.verifyInbound(null, null, null, null, "POST", "/integration/inbound/demo/item"));
+    }
+
+    /**
+     * 验证鉴权配置禁用时允许访问。
+     */
+    @Test
+    void shouldSkipInboundAuthenticationWhenDefinitionDisabled() {
+        DefaultIntegrationAuthService service = createService(List.of());
+        IntegrationAuthDefinition authDefinition = createAuthDefinition(IntegrationAuthType.API_KEY);
+        authDefinition.setEnabled(false);
+
+        assertNull(service.verifyInbound(
+                authDefinition, null, null, null, "POST", "/integration/inbound/demo/item"));
+    }
+
+    /**
+     * 验证无鉴权类型允许访问。
+     */
+    @Test
+    void shouldSkipInboundAuthenticationForNoneType() {
+        DefaultIntegrationAuthService service = createService(List.of());
+        IntegrationAuthDefinition authDefinition = createAuthDefinition(IntegrationAuthType.NONE);
+
+        assertNull(service.verifyInbound(
+                authDefinition, null, null, null, "POST", "/integration/inbound/demo/item"));
+    }
+
+    /**
      * 验证 API Key 未配置固定值时使用应用标识。
      */
     @Test

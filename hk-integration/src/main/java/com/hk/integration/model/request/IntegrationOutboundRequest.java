@@ -1,5 +1,7 @@
 package com.hk.integration.model.request;
 
+import lombok.Data;
+
 import java.time.LocalDateTime;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -10,6 +12,7 @@ import java.util.Map;
  * @author hk
  * @date 2026-08-04 19:00:00
  */
+@Data
 public class IntegrationOutboundRequest {
 
     /**
@@ -46,60 +49,4 @@ public class IntegrationOutboundRequest {
      * 拉取、推送和请求组装使用的业务参数。
      */
     private Map<String, Object> parameters = new LinkedHashMap<>();
-
-    public Integer getPageNo() {
-        return pageNo;
-    }
-
-    public void setPageNo(Integer pageNo) {
-        this.pageNo = pageNo;
-    }
-
-    public Integer getPageSize() {
-        return pageSize;
-    }
-
-    public void setPageSize(Integer pageSize) {
-        this.pageSize = pageSize;
-    }
-
-    public String getCursor() {
-        return cursor;
-    }
-
-    public void setCursor(String cursor) {
-        this.cursor = cursor;
-    }
-
-    public LocalDateTime getStartTime() {
-        return startTime;
-    }
-
-    public void setStartTime(LocalDateTime startTime) {
-        this.startTime = startTime;
-    }
-
-    public LocalDateTime getEndTime() {
-        return endTime;
-    }
-
-    public void setEndTime(LocalDateTime endTime) {
-        this.endTime = endTime;
-    }
-
-    public Boolean getPullAll() {
-        return pullAll;
-    }
-
-    public void setPullAll(Boolean pullAll) {
-        this.pullAll = pullAll;
-    }
-
-    public Map<String, Object> getParameters() {
-        return parameters;
-    }
-
-    public void setParameters(Map<String, Object> parameters) {
-        this.parameters = parameters;
-    }
 }

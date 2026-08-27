@@ -1,5 +1,7 @@
 package com.hk.integration.model.response;
 
+import lombok.Data;
+
 import java.time.LocalDateTime;
 
 /**
@@ -8,6 +10,7 @@ import java.time.LocalDateTime;
  * @author hk
  * @date 2026-08-04 20:00:00
  */
+@Data
 public class IntegrationTokenResponse {
 
     /**
@@ -39,53 +42,5 @@ public class IntegrationTokenResponse {
      * Token 签发时间。
      */
     private LocalDateTime issuedTime;
-
-    public String getAccessToken() {
-        return accessToken;
-    }
-
-    public void setAccessToken(String accessToken) {
-        this.accessToken = accessToken;
-    }
-
-    public String getTokenPrefix() {
-        return tokenPrefix;
-    }
-
-    public void setTokenPrefix(String tokenPrefix) {
-        this.tokenPrefix = tokenPrefix;
-    }
-
-    public LocalDateTime getExpireTime() {
-        return expireTime;
-    }
-
-    public void setExpireTime(LocalDateTime expireTime) {
-        this.expireTime = expireTime;
-    }
-
-    public String getChannelCode() {
-        return channelCode;
-    }
-
-    public void setChannelCode(String channelCode) {
-        this.channelCode = channelCode;
-    }
-
-    public String getAppKey() {
-        return appKey;
-    }
-
-    public void setAppKey(String appKey) {
-        this.appKey = appKey;
-    }
-
-    public LocalDateTime getIssuedTime() {
-        return issuedTime;
-    }
-
-    public void setIssuedTime(LocalDateTime issuedTime) {
-        this.issuedTime = issuedTime;
-    }
 
 }

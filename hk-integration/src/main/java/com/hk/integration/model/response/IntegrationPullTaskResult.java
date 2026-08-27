@@ -1,6 +1,7 @@
 package com.hk.integration.model.response;
 
 import com.hk.integration.enums.IntegrationStatus;
+import lombok.Data;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -12,6 +13,7 @@ import java.util.List;
  * @author hk
  * @date 2026-07-27 16:00:00
  */
+@Data
 public class IntegrationPullTaskResult {
     /**
      * 异步拉取任务标识。
@@ -88,132 +90,13 @@ public class IntegrationPullTaskResult {
      */
     private LocalDateTime endTime;
 
-    public String getTaskId() {
-        return taskId;
-    }
-
-    public void setTaskId(String taskId) {
-        this.taskId = taskId;
-    }
-
-    public String getChannelCode() {
-        return channelCode;
-    }
-
-    public void setChannelCode(String channelCode) {
-        this.channelCode = channelCode;
-    }
-
-    public IntegrationStatus getStatus() {
-        return status;
-    }
-
-    public void setStatus(IntegrationStatus status) {
-        this.status = status;
-    }
-
-    public String getCurrentApiCode() {
-        return currentApiCode;
-    }
-
-    public void setCurrentApiCode(String currentApiCode) {
-        this.currentApiCode = currentApiCode;
-    }
-
-    public int getTotalApiCount() {
-        return totalApiCount;
-    }
-
-    public void setTotalApiCount(int totalApiCount) {
-        this.totalApiCount = totalApiCount;
-    }
-
-    public int getFinishedApiCount() {
-        return finishedApiCount;
-    }
-
-    public void setFinishedApiCount(int finishedApiCount) {
-        this.finishedApiCount = finishedApiCount;
-    }
-
-    public int getSuccessApiCount() {
-        return successApiCount;
-    }
-
-    public void setSuccessApiCount(int successApiCount) {
-        this.successApiCount = successApiCount;
-    }
-
-    public int getFailApiCount() {
-        return failApiCount;
-    }
-
-    public void setFailApiCount(int failApiCount) {
-        this.failApiCount = failApiCount;
-    }
-
-    public int getRequestCount() {
-        return requestCount;
-    }
-
-    public void setRequestCount(int requestCount) {
-        this.requestCount = requestCount;
-    }
-
-    public int getSuccessCount() {
-        return successCount;
-    }
-
-    public void setSuccessCount(int successCount) {
-        this.successCount = successCount;
-    }
-
-    public int getFailCount() {
-        return failCount;
-    }
-
-    public void setFailCount(int failCount) {
-        this.failCount = failCount;
-    }
-
-    public String getErrorMessage() {
-        return errorMessage;
-    }
-
-    public void setErrorMessage(String errorMessage) {
-        this.errorMessage = errorMessage;
-    }
-
-    public List<IntegrationPullApiResult> getApiResults() {
-        return apiResults;
-    }
-
-    public void setApiResults(List<IntegrationPullApiResult> apiResults) {
-        this.apiResults = apiResults;
-    }
-
-    public LocalDateTime getStartTime() {
-        return startTime;
-    }
-
-    public void setStartTime(LocalDateTime startTime) {
-        this.startTime = startTime;
-    }
-
-    public LocalDateTime getEndTime() {
-        return endTime;
-    }
-
-    public void setEndTime(LocalDateTime endTime) {
-        this.endTime = endTime;
-    }
-
     /**
      * 第三方单接口拉取结果。
      *
      * @author hk
      * @date 2026-07-27 16:00:00
      */
+    @Data
     public static class IntegrationPullApiResult {
         /**
          * 第三方接口编码。
@@ -254,69 +137,5 @@ public class IntegrationPullTaskResult {
          * 错误消息。
          */
         private String errorMessage;
-
-        public String getApiCode() {
-            return apiCode;
-        }
-
-        public void setApiCode(String apiCode) {
-            this.apiCode = apiCode;
-        }
-
-        public String getApiName() {
-            return apiName;
-        }
-
-        public void setApiName(String apiName) {
-            this.apiName = apiName;
-        }
-
-        public Integer getSortOrder() {
-            return sortOrder;
-        }
-
-        public void setSortOrder(Integer sortOrder) {
-            this.sortOrder = sortOrder;
-        }
-
-        public boolean isSuccess() {
-            return success;
-        }
-
-        public void setSuccess(boolean success) {
-            this.success = success;
-        }
-
-        public int getRequestCount() {
-            return requestCount;
-        }
-
-        public void setRequestCount(int requestCount) {
-            this.requestCount = requestCount;
-        }
-
-        public int getSuccessCount() {
-            return successCount;
-        }
-
-        public void setSuccessCount(int successCount) {
-            this.successCount = successCount;
-        }
-
-        public int getFailCount() {
-            return failCount;
-        }
-
-        public void setFailCount(int failCount) {
-            this.failCount = failCount;
-        }
-
-        public String getErrorMessage() {
-            return errorMessage;
-        }
-
-        public void setErrorMessage(String errorMessage) {
-            this.errorMessage = errorMessage;
-        }
     }
 }

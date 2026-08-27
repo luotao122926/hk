@@ -2,7 +2,7 @@ package com.hk.integration.controller;
 
 import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.security.annotation.ApiWhitelist;
-import com.hk.integration.core.IntegrationInboundExecutor;
+import com.hk.integration.core.IntegrationExecutor;
 import com.hk.integration.model.response.IntegrationHandleResult;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -27,15 +27,15 @@ public class IntegrationInboundController {
     /**
      * 第三方对外接入执行器。
      */
-    private final IntegrationInboundExecutor inboundExecutor;
+    private final IntegrationExecutor integrationExecutor;
 
     /**
      * 创建第三方对外接入统一控制器。
      *
-     * @param inboundExecutor 第三方对外接入执行器
+     * @param integrationExecutor 第三方接口统一执行器
      */
-    public IntegrationInboundController(IntegrationInboundExecutor inboundExecutor) {
-        this.inboundExecutor = inboundExecutor;
+    public IntegrationInboundController(IntegrationExecutor integrationExecutor) {
+        this.integrationExecutor = integrationExecutor;
     }
 
     /**
@@ -53,7 +53,7 @@ public class IntegrationInboundController {
             @PathVariable String apiCode,
             @RequestBody(required = false) String body,
             HttpServletRequest request) {
-        IntegrationHandleResult result = inboundExecutor.execute(
+        IntegrationHandleResult result = integrationExecutor.executeInbound(
                 channelCode,
                 apiCode,
                 body,

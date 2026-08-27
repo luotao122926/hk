@@ -13,8 +13,25 @@ cp ../sql/ry_20260402.sql ./mysql/db
 cp ../sql/ry_config_20260311.sql ./mysql/db
 
 # copy html
-echo "begin copy html "
-cp -r ../hk-ui/dist/** ./nginx/html/dist
+echo "begin copy hk-ui-next html "
+for app in platform auth demand basic-data job system; do
+	if [ ! -f "../hk-ui-next/apps/$app/dist/index.html" ]; then
+		echo "missing hk-ui-next/apps/$app/dist/index.html, run npm run build:all first"
+		exit 1
+	fi
+done
+mkdir -p ./nginx/html/dist/hk
+mkdir -p ./nginx/html/dist/hk/auth
+mkdir -p ./nginx/html/dist/hk/demand
+mkdir -p ./nginx/html/dist/hk/basic-data
+mkdir -p ./nginx/html/dist/hk/job
+mkdir -p ./nginx/html/dist/hk/system
+cp -r ../hk-ui-next/apps/platform/dist/. ./nginx/html/dist/hk/
+cp -r ../hk-ui-next/apps/auth/dist/. ./nginx/html/dist/hk/auth/
+cp -r ../hk-ui-next/apps/demand/dist/. ./nginx/html/dist/hk/demand/
+cp -r ../hk-ui-next/apps/basic-data/dist/. ./nginx/html/dist/hk/basic-data/
+cp -r ../hk-ui-next/apps/job/dist/. ./nginx/html/dist/hk/job/
+cp -r ../hk-ui-next/apps/system/dist/. ./nginx/html/dist/hk/system/
 
 
 # copy jar

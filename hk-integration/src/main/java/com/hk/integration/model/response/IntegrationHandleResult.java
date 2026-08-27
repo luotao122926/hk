@@ -1,5 +1,7 @@
 package com.hk.integration.model.response;
 
+import lombok.Data;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -9,6 +11,7 @@ import java.util.List;
  * @author hk
  * @date 2026-08-04 20:00:00
  */
+@Data
 public class IntegrationHandleResult {
     /**
      * 请求数据数量。
@@ -74,85 +77,5 @@ public class IntegrationHandleResult {
         result.setSuccess(true);
         result.setMessage("处理成功");
         return result;
-    }
-
-    public int getRequestCount() {
-        return requestCount;
-    }
-
-    public void setRequestCount(int requestCount) {
-        this.requestCount = requestCount;
-    }
-
-    public int getSuccessCount() {
-        return successCount;
-    }
-
-    public void setSuccessCount(int successCount) {
-        this.successCount = successCount;
-    }
-
-    public int getFailCount() {
-        return failCount;
-    }
-
-    public void setFailCount(int failCount) {
-        this.failCount = failCount;
-    }
-
-    public String getMessage() {
-        return message;
-    }
-
-    public void setMessage(String message) {
-        this.message = message;
-    }
-
-    public boolean isSuccess() {
-        return success;
-    }
-
-    public void setSuccess(boolean success) {
-        this.success = success;
-    }
-
-    public String getThirdPartyCode() {
-        return thirdPartyCode;
-    }
-
-    public void setThirdPartyCode(String thirdPartyCode) {
-        this.thirdPartyCode = thirdPartyCode;
-    }
-
-    public int getTotalBatchCount() {
-        return totalBatchCount;
-    }
-
-    public void setTotalBatchCount(int totalBatchCount) {
-        this.totalBatchCount = totalBatchCount;
-    }
-
-    public int getSuccessBatchCount() {
-        return successBatchCount;
-    }
-
-    public void setSuccessBatchCount(int successBatchCount) {
-        this.successBatchCount = successBatchCount;
-    }
-
-    public int getFailBatchCount() {
-        return failBatchCount;
-    }
-
-    public void setFailBatchCount(int failBatchCount) {
-        this.failBatchCount = failBatchCount;
-    }
-
-    public List<IntegrationHandleResult> getBatchResults() {
-        return batchResults;
-    }
-
-    public void setBatchResults(List<IntegrationHandleResult> batchResults) {
-        this.batchResults = batchResults;
     }
 }

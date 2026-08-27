@@ -31,4 +31,9 @@ public class ServiceNameConstants {
      */
     public static final String ALGORITHM_SERVICE = "algorithm";
 
+    /**
+     * 基础数据服务的 serviceid。
+     */
+    public static final String BASIC_DATA_SERVICE = "basic-data";
+
 }

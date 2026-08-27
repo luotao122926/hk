@@ -49,3 +49,19 @@ prefix from the environment files:
 - `/demand`
 - `/algorithm`
 - `/monitor`
+
+## Production routing
+
+The workspace uses HTML5 history routes. Production web servers must return the owning application's `index.html`
+when a browser directly requests or refreshes a frontend route.
+
+- `/hk/auth/*` falls back to `/hk/auth/index.html`.
+- `/hk/demand/*` falls back to `/hk/demand/index.html`.
+- `/hk/basic-data/*` falls back to `/hk/basic-data/index.html`.
+- `/hk/job/*` falls back to `/hk/job/index.html`.
+- `/hk/system/*` falls back to `/hk/system/index.html`.
+- Other `/hk/*` routes, including permission-driven paths such as `/hk/organizations`, fall back to `/hk/index.html`.
+- `/hk/api/*` must be proxied to the gateway before applying any frontend fallback rule.
+
+The repository Nginx example in `docker/nginx/conf/nginx.conf` implements these rules. The build deployment layout is
+prepared by `docker/copy.sh`.
