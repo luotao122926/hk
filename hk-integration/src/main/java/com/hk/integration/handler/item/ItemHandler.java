@@ -15,6 +15,7 @@ import com.hk.integration.model.response.IntegrationHandleResult;
 import com.hk.integration.model.response.IntegrationPageResult;
 import com.hk.integration.spi.IntegrationInboundHandler;
 import com.hk.integration.spi.IntegrationOutboundHandler;
+import jakarta.annotation.Resource;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
@@ -40,22 +41,11 @@ public class ItemHandler implements IntegrationInboundHandler, IntegrationOutbou
      */
     private static final String API_CODE = "ITEM_LIST";
 
-    private final ObjectMapper objectMapper;
+    @Resource
+    private ObjectMapper objectMapper;
 
-    private final RemoteBasicDataCommonService remoteBasicDataCommonService;
-
-    /**
-     * 创建基础数据物料处理器。
-     *
-     * @param objectMapper                 JSON 处理器
-     * @param remoteBasicDataCommonService 基础数据通用对象远程服务
-     */
-    public ItemHandler(
-            ObjectMapper objectMapper,
-            RemoteBasicDataCommonService remoteBasicDataCommonService) {
-        this.objectMapper = objectMapper;
-        this.remoteBasicDataCommonService = remoteBasicDataCommonService;
-    }
+    @Resource
+    private RemoteBasicDataCommonService remoteBasicDataCommonService;
 
     /**
      * 获取基础数据服务渠道编码。
