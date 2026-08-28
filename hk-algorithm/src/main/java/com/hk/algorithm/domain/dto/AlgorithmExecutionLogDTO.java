@@ -22,6 +22,11 @@ public class AlgorithmExecutionLogDTO extends BaseDTO {
     private Long executionId;
 
     /**
+     * 本次执行选中的算法配置主键。
+     */
+    private Long configId;
+
+    /**
      * 算法编码。
      */
     private String algorithmCode;
@@ -32,24 +37,14 @@ public class AlgorithmExecutionLogDTO extends BaseDTO {
     private String businessType;
 
     /**
+     * 算法输入类型。
+     */
+    private String inputType;
+
+    /**
      * 执行生命周期状态。
      */
     private String executionStatus;
-
-    /**
-     * 算法执行进度百分比。
-     */
-    private Integer progress;
-
-    /**
-     * 执行节点标识。
-     */
-    private String workerId;
-
-    /**
-     * 算法进程标识。
-     */
-    private Long pid;
 
     /**
      * 执行租约到期时间。
@@ -111,18 +106,4 @@ public class AlgorithmExecutionLogDTO extends BaseDTO {
      */
     private LocalDateTime completeTimeEnd;
 
-    /**
-     * 单次执行最大持续秒数。
-     */
-    private Long timeoutSeconds;
-
-    /**
-     * 乐观锁版本号。
-     */
-    private Integer version;
-
-    /**
-     * 执行结果或异常说明。
-     */
-    private String errorMessage;
 }

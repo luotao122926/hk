@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.hk.common.core.web.domain.BaseEntity;
+import com.hk.common.file.enums.FileStorageType;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -30,6 +31,12 @@ public class AlgorithmExecutionLog extends BaseEntity {
      */
     @TableId(value = "execution_id", type = IdType.ASSIGN_ID)
     private Long executionId;
+
+    /**
+     * 本次执行选中的算法配置主键。
+     */
+    private Long configId;
+
     /**
      * 算法编码。
      */
@@ -38,6 +45,17 @@ public class AlgorithmExecutionLog extends BaseEntity {
      * 业务类型。
      */
     private String businessType;
+
+    /**
+     * 算法输入类型。
+     */
+    private String inputType;
+
+    /**
+     * 本次执行使用的文件存储类型。
+     */
+    private FileStorageType fileStorageType;
+
     /**
      * 执行生命周期状态。
      */
@@ -79,9 +97,9 @@ public class AlgorithmExecutionLog extends BaseEntity {
      */
     private Long timeoutSeconds;
     /**
-     * 乐观锁版本号。
+     * 最终执行归档文件标识。
      */
-    private Integer version;
+    private String archiveFileKey;
     /**
      * 执行结果或异常说明。
      */

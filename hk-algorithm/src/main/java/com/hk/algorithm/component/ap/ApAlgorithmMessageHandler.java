@@ -2,16 +2,19 @@ package com.hk.algorithm.component.ap;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.hk.algorithm.component.AlgorithmMessageHandler;
-import com.hk.algorithm.config.AlgorithmExecutionProperties;
 import com.hk.algorithm.constant.AlgorithmMessageConstants;
+import com.hk.algorithm.domain.AlgorithmExecutionConfig;
 import com.hk.algorithm.domain.enums.AlgorithmBusinessType;
 import com.hk.algorithm.domain.enums.AlgorithmMessagePromptType;
 import com.hk.algorithm.domain.enums.AlgorithmMessageScene;
-import com.hk.algorithm.domain.model.AlgorithmMessageContext;
+import com.hk.algorithm.domain.AlgorithmExecutionLog;
+import com.hk.algorithm.domain.model.AlgorithmMessage;
 import com.hk.algorithm.domain.model.AlgorithmNotifyPayload;
 import com.hk.algorithm.domain.model.AlgorithmParseResult;
+import com.hk.algorithm.service.IAlgorithmExecutionConfigService;
 import com.hk.common.core.domain.R;
 import com.hk.message.core.gateway.MessagePublisher;
+import com.hk.message.core.enums.MessageChannelType;
 import com.hk.message.core.model.MessageCommand;
 import com.hk.message.core.model.MessageTarget;
 import com.hk.system.api.RemoteMessageService;
@@ -21,6 +24,7 @@ import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * AP业务算法消息处理器，负责生命周期消息和结果提示发送。
@@ -40,7 +44,7 @@ public class ApAlgorithmMessageHandler implements AlgorithmMessageHandler {
     /**
      * 算法执行配置。
      */
-    private final AlgorithmExecutionProperties properties;
+    private final IAlgorithmExecutionConfigService executionConfigService;
 
     /**
      * 系统消息远程服务。
@@ -56,16 +60,16 @@ public class ApAlgorithmMessageHandler implements AlgorithmMessageHandler {
      * 创建AP业务算法消息处理器。
      *
      * @param messagePublisher     统一消息发布器
-     * @param properties           算法执行配置
+     * @param executionConfigService 算法执行配置服务
      * @param remoteMessageService 系统消息远程服务
      * @param objectMapper         JSON数据转换器
      */
     public ApAlgorithmMessageHandler(MessagePublisher messagePublisher,
-                                     AlgorithmExecutionProperties properties,
+                                     IAlgorithmExecutionConfigService executionConfigService,
                                      RemoteMessageService remoteMessageService,
                                      ObjectMapper objectMapper) {
         this.messagePublisher = messagePublisher;
-        this.properties = properties;
+        this.executionConfigService = executionConfigService;
         this.remoteMessageService = remoteMessageService;
         this.objectMapper = objectMapper;
     }
@@ -86,20 +90,18 @@ public class ApAlgorithmMessageHandler implements AlgorithmMessageHandler {
      * @param context 算法消息上下文
      */
     @Override
-    public void send(AlgorithmMessageContext context) {
-        AlgorithmMessageScene scene = context.getMessage().getScene();
-        if (scene == AlgorithmMessageScene.NOTIFY) {
-            throw new IllegalArgumentException("算法结果提示必须通过notifyResult发送");
-        }
-        AlgorithmExecutionProperties.BusinessPolicy policy =
-                properties.getRequiredBusinessPolicy(context.getExecution().getBusinessType());
+    public void send(AlgorithmExecutionLog execution, AlgorithmMessage message) {
+        AlgorithmMessageScene scene = message.getScene();
+        AlgorithmExecutionConfig config = executionConfigService.getRequired(execution);
         messagePublisher.publish(MessageCommand.builder()
-                .messageId(messageId(context.getExecution().getExecutionId(), scene))
+                .messageId(messageId(execution.getExecutionId(), scene))
                 .businessType(AlgorithmMessageConstants.BUSINESS_TYPE)
                 .topic(AlgorithmMessageConstants.TOPIC)
-                .payload(context.getMessage())
+                .payload(message)
                 .targets(List.of(new MessageTarget(
-                        policy.getMessageChannel(), policy.getMessageSendType(), true)))
+                        MessageChannelType.valueOf(
+                                config.getMessageChannel().trim().toUpperCase(Locale.ROOT)),
+                        config.getMessageSendType(), true)))
                 .build());
     }
 
@@ -109,41 +111,41 @@ public class ApAlgorithmMessageHandler implements AlgorithmMessageHandler {
      * @param context 算法结果提示上下文
      */
     @Override
-    public void notifyResult(AlgorithmMessageContext context) {
-        AlgorithmExecutionProperties.BusinessPolicy policy =
-                properties.getRequiredBusinessPolicy(context.getExecution().getBusinessType());
-        if (!policy.isNotifyEnabled()) {
+    public void notifyResult(AlgorithmExecutionLog execution,
+                             AlgorithmMessage message,
+                             AlgorithmParseResult parseResult) {
+        AlgorithmExecutionConfig config = executionConfigService.getRequired(execution);
+        if (!Boolean.TRUE.equals(config.getNotifyEnabled())) {
             return;
         }
         try {
-            AlgorithmParseResult parseResult = context.getParseResult();
             AlgorithmMessagePromptType promptType = resolvePromptType(
-                    policy.getMessagePromptType(), parseResult.isSuccess());
+                    parsePromptType(config.getMessagePromptType()), parseResult.success());
             AlgorithmNotifyPayload payload = new AlgorithmNotifyPayload();
-            payload.setExecutionId(context.getExecution().getExecutionId());
-            payload.setAlgorithmCode(context.getExecution().getAlgorithmCode());
-            payload.setAlgorithmResultCode(context.getMessage().getResultCode());
-            payload.setParseResult(parseResult.isSuccess() ? "SUCCESS" : "FAILED");
+            payload.setExecutionId(execution.getExecutionId());
+            payload.setAlgorithmCode(execution.getAlgorithmCode());
+            payload.setAlgorithmResultCode(message.getResultCode());
+            payload.setParseResult(parseResult.success() ? "SUCCESS" : "FAILED");
             payload.setPromptType(promptType.name());
-            payload.setTitle(parseResult.isSuccess() ? "算法结果解析完成" : "算法结果解析失败");
-            payload.setMessage(parseResult.getMessage());
+            payload.setTitle(parseResult.success() ? "算法结果解析完成" : "算法结果解析失败");
+            payload.setMessage(parseResult.message());
             payload.setCompletedAt(LocalDateTime.now());
-            MessageOutboxDTO message = new MessageOutboxDTO();
-            message.setMessageId("algorithm-notify:" + context.getExecution().getExecutionId());
-            message.setBusinessType(AlgorithmMessageConstants.NOTIFY_BUSINESS_TYPE);
-            message.setTopic(AlgorithmMessageConstants.NOTIFY_TOPIC);
-            message.setChannel("MQ");
-            message.setPayloadJson(objectMapper.writeValueAsString(payload));
-            message.setTitle(payload.getTitle());
-            message.setContent(payload.getMessage());
-            message.setReceiversJson("[]");
-            R<Boolean> result = remoteMessageService.saveOutbox(message);
+            MessageOutboxDTO outbox = new MessageOutboxDTO();
+            outbox.setMessageId("algorithm-notify:" + execution.getExecutionId());
+            outbox.setBusinessType(AlgorithmMessageConstants.NOTIFY_BUSINESS_TYPE);
+            outbox.setTopic(AlgorithmMessageConstants.NOTIFY_TOPIC);
+            outbox.setChannel("MQ");
+            outbox.setPayloadJson(objectMapper.writeValueAsString(payload));
+            outbox.setTitle(payload.getTitle());
+            outbox.setContent(payload.getMessage());
+            outbox.setReceiversJson("[]");
+            R<Boolean> result = remoteMessageService.saveOutbox(outbox);
             if (result == null || R.isError(result) || !Boolean.TRUE.equals(result.getData())) {
                 throw new IllegalStateException(result == null ? "System服务未返回结果" : result.getMsg());
             }
         } catch (Exception exception) {
             log.warn("写入算法结果系统提示消息失败，executionId={}",
-                    context.getExecution().getExecutionId(), exception);
+                    execution.getExecutionId(), exception);
         }
     }
 
@@ -160,6 +162,19 @@ public class ApAlgorithmMessageHandler implements AlgorithmMessageHandler {
                 ? AlgorithmMessagePromptType.AUTO : configuredType;
         return type == AlgorithmMessagePromptType.AUTO
                 ? (success ? AlgorithmMessagePromptType.SUCCESS : AlgorithmMessagePromptType.ERROR) : type;
+    }
+
+    /**
+     * 将数据库消息提示类型转换为枚举，空值按自动类型处理。
+     *
+     * @param configuredType 数据库消息提示类型
+     * @return 消息提示类型
+     */
+    private AlgorithmMessagePromptType parsePromptType(String configuredType) {
+        return configuredType == null || configuredType.isBlank()
+                ? AlgorithmMessagePromptType.AUTO
+                : AlgorithmMessagePromptType.valueOf(
+                        configuredType.trim().toUpperCase(Locale.ROOT));
     }
 
     /**

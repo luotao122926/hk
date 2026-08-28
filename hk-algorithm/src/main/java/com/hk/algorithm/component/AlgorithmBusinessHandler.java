@@ -8,10 +8,10 @@ import com.hk.algorithm.domain.enums.AlgorithmBusinessType;
  * @author hk
  * @date 2026-07-29 11:30:00
  */
-public interface AlgorithmBusinessComponent {
+public interface AlgorithmBusinessHandler {
 
     /**
-     * 获取当前组件支持的业务类型。
+     * 获取当前处理器支持的业务类型。
      *
      * @return 算法业务类型
      */

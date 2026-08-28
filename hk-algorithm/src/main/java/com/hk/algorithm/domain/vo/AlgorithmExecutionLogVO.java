@@ -2,6 +2,7 @@ package com.hk.algorithm.domain.vo;
 
 import lombok.Getter;
 import lombok.Setter;
+import com.hk.common.file.enums.FileStorageType;
 
 import java.time.LocalDateTime;
 
@@ -21,6 +22,11 @@ public class AlgorithmExecutionLogVO {
     private Long executionId;
 
     /**
+     * 本次执行选中的算法配置主键。
+     */
+    private Long configId;
+
+    /**
      * 算法编码。
      */
     private String algorithmCode;
@@ -29,6 +35,16 @@ public class AlgorithmExecutionLogVO {
      * 业务类型。
      */
     private String businessType;
+
+    /**
+     * 算法输入类型。
+     */
+    private String inputType;
+
+    /**
+     * 本次执行使用的文件存储类型。
+     */
+    private FileStorageType fileStorageType;
 
     /**
      * 执行生命周期状态。
@@ -76,9 +92,9 @@ public class AlgorithmExecutionLogVO {
     private Long timeoutSeconds;
 
     /**
-     * 乐观锁版本号。
+     * 最终执行归档文件标识。
      */
-    private Integer version;
+    private String archiveFileKey;
 
     /**
      * 执行结果或异常说明。

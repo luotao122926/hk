@@ -1,18 +1,20 @@
 package com.hk.algorithm.consumer;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.hk.algorithm.component.AlgorithmBusinessComponentRegistry;
-import com.hk.algorithm.component.AlgorithmBusinessComponents;
+import com.hk.algorithm.component.AlgorithmBusinessHandlerRegistry;
+import com.hk.algorithm.component.AlgorithmBusinessHandlers;
 import com.hk.algorithm.component.AlgorithmDataHandler;
 import com.hk.algorithm.constant.AlgorithmMessageConstants;
 import com.hk.algorithm.domain.AlgorithmExecutionLog;
 import com.hk.algorithm.domain.enums.AlgorithmExecutionStatus;
 import com.hk.algorithm.domain.enums.AlgorithmFileScene;
+import com.hk.algorithm.domain.enums.AlgorithmInputType;
 import com.hk.algorithm.domain.enums.AlgorithmMessageScene;
 import com.hk.algorithm.domain.enums.AlgorithmResultCode;
 import com.hk.algorithm.domain.model.*;
 import com.hk.algorithm.service.AlgorithmExecutionCoordinator;
 import com.hk.algorithm.service.IAlgorithmExecutionService;
+import com.hk.common.file.utils.FileUploadUtils;
 import com.hk.message.core.annotation.MessageListener;
 import com.hk.message.core.consumer.MessageConsumer;
 import com.hk.message.core.model.MessageConsumeContext;
@@ -58,7 +60,7 @@ public class AlgorithmUnifiedMessageConsumer implements MessageConsumer {
     /**
      * 算法业务组件注册中心。
      */
-    private final AlgorithmBusinessComponentRegistry componentRegistry;
+    private final AlgorithmBusinessHandlerRegistry componentRegistry;
 
     /**
      * 算法执行统一协调器。
@@ -75,9 +77,9 @@ public class AlgorithmUnifiedMessageConsumer implements MessageConsumer {
      * @param executionCoordinator 算法执行统一协调器
      */
     public AlgorithmUnifiedMessageConsumer(ObjectMapper objectMapper,
-                                           Validator validator,
-                                           IAlgorithmExecutionService executionService,
-                                           AlgorithmBusinessComponentRegistry componentRegistry,
+                                            Validator validator,
+                                            IAlgorithmExecutionService executionService,
+                                            AlgorithmBusinessHandlerRegistry componentRegistry,
                                            AlgorithmExecutionCoordinator executionCoordinator) {
         this.objectMapper = objectMapper;
         this.validator = validator;
@@ -110,14 +112,15 @@ public class AlgorithmUnifiedMessageConsumer implements MessageConsumer {
             return;
         }
         execution = executionService.getRequired(message.getExecutionId());
-        AlgorithmBusinessComponents components = componentRegistry.getRequired(execution);
+        AlgorithmBusinessHandlers components = componentRegistry.getRequired(execution);
+        AlgorithmDataHandler<?> dataHandler = componentRegistry.getRequiredDataHandler(execution);
         try {
             if (message.getScene() == AlgorithmMessageScene.SUBMITTED) {
-                consumeSubmitted(execution, message, components);
+                consumeSubmitted(execution, message, components, dataHandler);
                 executionCoordinator.dispatchAvailable();
                 return;
             }
-            consumeCompleted(execution, message, components);
+            consumeCompleted(execution, message, components, dataHandler);
         } catch (Exception exception) {
             recordFailure(message, exception);
             log.error("算法生命周期消息消费失败，executionId={}，scene={}",
@@ -128,21 +131,24 @@ public class AlgorithmUnifiedMessageConsumer implements MessageConsumer {
     /**
      * 消费提交消息并在输入归档上传后进入等待执行状态。
      *
-     * @param execution  算法执行日志
-     * @param message    算法提交消息
-     * @param components 当前业务类型的完整能力集合
+     * @param execution    算法执行日志
+     * @param message      算法提交消息
+     * @param components   当前业务类型的完整能力集合
+     * @param dataHandler 当前算法输入处理器
      * @throws Exception 数据组装、文件上传或状态迁移失败时抛出
      */
     private void consumeSubmitted(AlgorithmExecutionLog execution,
                                   AlgorithmMessage message,
-                                  AlgorithmBusinessComponents components) throws Exception {
-        AlgorithmFileContext fileContext = AlgorithmFileContext.builder()
+                                  AlgorithmBusinessHandlers components,
+                                  AlgorithmDataHandler<?> dataHandler) throws Exception {
+        AlgorithmDataContext<String> fileContext = AlgorithmDataContext.<String>builder()
                 .execution(execution)
                 .scene(AlgorithmFileScene.INPUT)
                 .build();
         try {
-            prepareInput(components.dataHandler(), execution, message);
+            prepareInput(dataHandler, execution, message);
             components.fileHandler().upload(fileContext);
+            deleteStagedInput(execution, message);
             if (!executionService.queueAfterAssembly(execution.getExecutionId())) {
                 throw new IllegalStateException("算法输入组装状态已变化");
             }
@@ -152,12 +158,32 @@ public class AlgorithmUnifiedMessageConsumer implements MessageConsumer {
     }
 
     /**
+     * 在标准输入归档上传成功后删除文件输入暂存对象。
+     *
+     * @param execution 算法执行日志
+     * @param message 算法提交消息
+     */
+    private void deleteStagedInput(AlgorithmExecutionLog execution, AlgorithmMessage message) {
+        if (!AlgorithmInputType.FILE.getCode().equals(execution.getInputType())
+                || message.getPayload() == null || !message.getPayload().isTextual()) {
+            return;
+        }
+        try {
+            FileUploadUtils.delete(message.getPayload().asText(),
+                    execution.getFileStorageType());
+        } catch (RuntimeException exception) {
+            log.warn("算法输入暂存文件清理失败，executionId={}",
+                    message.getExecutionId(), exception);
+        }
+    }
+
+    /**
      * 按业务数据类型重新绑定提交消息并生成本地输入文件。
      *
-     * @param dataHandler 当前业务数据处理器
-     * @param execution   算法执行日志
-     * @param message     算法提交消息
-     * @param <P>         业务请求数据类型
+     * @param dataHandler 当前算法输入处理器
+     * @param execution    算法执行日志
+     * @param message      算法提交消息
+     * @param <P>          业务请求数据类型
      * @throws Exception 请求数据校验或输入文件生成失败时抛出
      */
     private <P> void prepareInput(AlgorithmDataHandler<P> dataHandler,
@@ -172,35 +198,41 @@ public class AlgorithmUnifiedMessageConsumer implements MessageConsumer {
                     .collect(Collectors.joining("; "));
             throw new IllegalArgumentException("算法业务数据校验失败: " + error);
         }
-        dataHandler.prepareInput(new AlgorithmAssemblyContext<>(execution, businessData));
+        dataHandler.prepareInput(AlgorithmDataContext.<P>builder()
+                .execution(execution)
+                .businessData(businessData)
+                .build());
     }
 
     /**
      * 消费算法完成消息并统一完成输出下载、业务处理、归档和提示。
      *
-     * @param execution  算法执行日志
-     * @param message    算法完成消息
-     * @param components 当前业务类型的完整能力集合
+     * @param execution    算法执行日志
+     * @param message      算法完成消息
+     * @param components   当前业务类型的完整能力集合
+     * @param dataHandler 当前算法输入处理器
      */
     private void consumeCompleted(AlgorithmExecutionLog execution,
                                   AlgorithmMessage message,
-                                  AlgorithmBusinessComponents components) {
-        AlgorithmFileContext handoff = AlgorithmFileContext.builder()
+                                  AlgorithmBusinessHandlers components,
+                                  AlgorithmDataHandler<?> dataHandler) {
+        AlgorithmDataContext<Object> handoff = AlgorithmDataContext.builder()
                 .execution(execution)
                 .scene(AlgorithmFileScene.HANDOFF)
                 .resultCode(message.getResultCode())
                 .build();
         AlgorithmParseResult parseResult;
         AlgorithmExecutionStatus finalStatus;
+        String archiveFileKey = null;
         try {
             components.fileHandler().download(handoff);
-            parseResult = components.dataHandler().processOutput(handoff);
-            components.fileHandler().upload(AlgorithmFileContext.builder()
+            parseResult = dataHandler.processOutput(handoff);
+            archiveFileKey = components.fileHandler().upload(AlgorithmDataContext.builder()
                     .execution(execution)
                     .scene(AlgorithmFileScene.FINAL_ARCHIVE)
                     .resultCode(message.getResultCode())
                     .build());
-            finalStatus = parseResult.isSuccess()
+            finalStatus = parseResult.success()
                     ? resultStatus(message.getResultCode()) : AlgorithmExecutionStatus.ABNORMAL;
         } catch (Exception exception) {
             parseResult = new AlgorithmParseResult(false, trim(exception.getMessage()));
@@ -209,18 +241,11 @@ public class AlgorithmUnifiedMessageConsumer implements MessageConsumer {
         }
         cleanup(components, handoff);
         if (!executionService.completeResult(execution.getExecutionId(), finalStatus,
-                trim(parseResult.getMessage()), execution.getProgress())) {
+                trim(parseResult.message()), execution.getProgress(), archiveFileKey)) {
             throw new IllegalStateException("算法执行最终状态更新失败: " + execution.getExecutionId());
         }
-        AlgorithmMessage notifyMessage = new AlgorithmMessage();
-        notifyMessage.setExecutionId(execution.getExecutionId());
-        notifyMessage.setScene(AlgorithmMessageScene.NOTIFY);
-        notifyMessage.setResultCode(message.getResultCode());
-        components.messageHandler().notifyResult(AlgorithmMessageContext.builder()
-                .execution(executionService.getRequired(execution.getExecutionId()))
-                .message(notifyMessage)
-                .parseResult(parseResult)
-                .build());
+        components.messageHandler().notifyResult(
+                executionService.getRequired(execution.getExecutionId()), message, parseResult);
     }
 
     /**
@@ -229,8 +254,8 @@ public class AlgorithmUnifiedMessageConsumer implements MessageConsumer {
      * @param components 当前业务类型的完整能力集合
      * @param context    算法交接文件上下文
      */
-    private void cleanup(AlgorithmBusinessComponents components,
-                         AlgorithmFileContext context) {
+    private void cleanup(AlgorithmBusinessHandlers components,
+                         AlgorithmDataContext<?> context) {
         try {
             components.fileHandler().cleanup(context);
         } catch (Exception exception) {
@@ -289,7 +314,8 @@ public class AlgorithmUnifiedMessageConsumer implements MessageConsumer {
             executionService.completeAssemblyFailure(message.getExecutionId(), error);
             return;
         }
-        executionService.completeResult(message.getExecutionId(), AlgorithmExecutionStatus.ABNORMAL, error, null);
+        executionService.completeResult(message.getExecutionId(), AlgorithmExecutionStatus.ABNORMAL,
+                error, null, null);
     }
 
     /**

@@ -3,16 +3,20 @@ package com.hk.algorithm.controller;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.hk.algorithm.domain.AlgorithmExecutionLog;
 import com.hk.algorithm.domain.dto.AlgorithmExecutionLogDTO;
-import com.hk.algorithm.domain.model.AlgorithmSubmitRequest;
+import com.hk.algorithm.domain.enums.AlgorithmBusinessType;
 import com.hk.algorithm.service.AlgorithmExecutionApplicationService;
+import com.hk.algorithm.service.AlgorithmExecutionCoordinator;
 import com.hk.algorithm.service.IAlgorithmExecutionService;
+import com.hk.algorithm.convert.AlgorithmExecutionLogConvert;
+import com.hk.algorithm.domain.vo.AlgorithmExecutionLogVO;
 import com.hk.common.core.web.controller.BaseController;
 import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.core.web.page.TableDataInfo;
 import com.hk.common.file.domain.FileDownloadResult;
 import jakarta.servlet.http.HttpServletResponse;
-import jakarta.validation.Valid;
+import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.io.InputStream;
 import java.net.URLEncoder;
@@ -37,27 +41,52 @@ public class AlgorithmExecutionController extends BaseController {
      */
     private final IAlgorithmExecutionService executionService;
 
+    private final AlgorithmExecutionCoordinator executionCoordinator;
+
+    private final AlgorithmExecutionLogConvert executionLogConvert;
+
     /**
      * 创建算法执行接口。
      *
      * @param applicationService 算法执行应用服务
      * @param executionService   算法执行标准服务
+     * @param executionCoordinator 算法执行协调器
+     * @param executionLogConvert 执行日志转换器
      */
     public AlgorithmExecutionController(AlgorithmExecutionApplicationService applicationService,
-                                        IAlgorithmExecutionService executionService) {
+                                        IAlgorithmExecutionService executionService,
+                                        AlgorithmExecutionCoordinator executionCoordinator,
+                                        AlgorithmExecutionLogConvert executionLogConvert) {
         this.applicationService = applicationService;
         this.executionService = executionService;
+        this.executionCoordinator = executionCoordinator;
+        this.executionLogConvert = executionLogConvert;
     }
 
     /**
-     * 提交算法执行任务，本接口可供页面、Feign 或其他 HTTP 客户端调用。
+     * 使用JSON业务数据提交算法执行任务。
      *
-     * @param request 算法执行提交请求
+     * @param businessType 算法业务类型
+     * @param businessData JSON业务输入数据
      * @return 算法执行提交结果
      */
-    @PostMapping
-    public AjaxResult submit(@Valid @RequestBody AlgorithmSubmitRequest<JsonNode> request) {
-        return success(applicationService.submit(request));
+    @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
+    public AjaxResult submitJson(@RequestParam("businessType") AlgorithmBusinessType businessType,
+                                 @RequestBody JsonNode businessData) {
+        return success(applicationService.submitJson(businessType, businessData));
+    }
+
+    /**
+     * 使用上传文件提交算法执行任务。
+     *
+     * @param businessType 算法业务类型
+     * @param file         算法输入文件
+     * @return 算法执行提交结果
+     */
+    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public AjaxResult submitFile(@RequestParam("businessType") AlgorithmBusinessType businessType,
+                                 @RequestPart("file") MultipartFile file) {
+        return success(applicationService.submitFile(businessType, file));
     }
 
     /**
@@ -70,7 +99,8 @@ public class AlgorithmExecutionController extends BaseController {
     public TableDataInfo list(AlgorithmExecutionLogDTO request) {
         startPage();
         List<AlgorithmExecutionLog> list = executionService.list(request);
-        return getDataTable(list);
+        List<AlgorithmExecutionLogVO> voList = executionLogConvert.toVoList(list);
+        return getDataTable(list, voList);
     }
 
     /**
@@ -81,7 +111,7 @@ public class AlgorithmExecutionController extends BaseController {
      */
     @GetMapping("/{executionId}")
     public AjaxResult detail(@PathVariable Long executionId) {
-        return success(executionService.getRequired(executionId));
+        return success(executionLogConvert.toVo(executionService.getRequired(executionId)));
     }
 
     /**
@@ -92,7 +122,7 @@ public class AlgorithmExecutionController extends BaseController {
      */
     @PostMapping("/{executionId}/terminate")
     public AjaxResult terminate(@PathVariable Long executionId) {
-        return success(applicationService.terminate(executionId));
+        return success(executionCoordinator.terminate(executionId));
     }
 
     /**
@@ -105,7 +135,7 @@ public class AlgorithmExecutionController extends BaseController {
     @GetMapping("/{executionId}/archive")
     public void download(@PathVariable Long executionId,
                          HttpServletResponse response) throws Exception {
-        FileDownloadResult result = executionService.openArchive(executionId);
+        FileDownloadResult result = applicationService.openArchive(executionId);
         if (result.getInputStream() == null) {
             response.sendRedirect(result.getDownloadUrl());
             return;

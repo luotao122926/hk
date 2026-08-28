@@ -23,7 +23,13 @@ public enum FileStorageType {
     /**
      * 杉岩对象存储。
      */
-    SANDSTONE("sandstone");
+    SANDSTONE("sandstone"),
+
+    /**
+     * 远程服务器SFTP存储。
+     */
+    REMOTE_SERVER("remote-server");
+
 
     /**
      * 配置文件中的存储类型编码。

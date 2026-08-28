@@ -9,7 +9,7 @@ import com.hk.algorithm.domain.model.AlgorithmProcessSpec;
  * @author hk
  * @date 2026-07-29 11:30:00
  */
-public interface AlgorithmProcessHandler extends AlgorithmBusinessComponent {
+public interface AlgorithmProcessHandler extends AlgorithmBusinessHandler {
 
     /**
      * 构建当前业务算法的结构化进程启动说明。

@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hk.algorithm.mapper.AlgorithmExecutionConfigMapper">
+    <sql id="batchInsertColumns">
+        config_id, business_type, input_type, algorithm_code, file_storage_type, windows_command, linux_command,
+        timeout_seconds, terminal_status_codes, success_status_codes, message_channel,
+        message_send_type, notify_enabled, message_prompt_type, status,
+        create_by, create_time, update_by, update_time, remark
+    </sql>
+    <sql id="batchInsertValues">
+        #{item.configId}, #{item.businessType}, #{item.inputType}, #{item.algorithmCode},
+        #{item.fileStorageType},
+        #{item.windowsCommand,javaType=java.util.List,typeHandler=com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler},
+        #{item.linuxCommand,javaType=java.util.List,typeHandler=com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler},
+        #{item.timeoutSeconds},
+        #{item.terminalStatusCodes,javaType=java.util.List,typeHandler=com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler},
+        #{item.successStatusCodes,javaType=java.util.List,typeHandler=com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler},
+        #{item.messageChannel}, #{item.messageSendType}, #{item.notifyEnabled},
+        #{item.messagePromptType}, #{item.status}, #{item.createBy}, #{item.createTime},
+        #{item.updateBy}, #{item.updateTime}, #{item.remark}
+    </sql>
+    <sql id="batchUpdateSet">
+        business_type = case config_id <foreach collection="list" item="item">
+        when #{item.configId} then #{item.businessType}
+    </foreach> else business_type end,
+        input_type = case config_id <foreach collection="list" item="item">
+        when #{item.configId} then #{item.inputType}
+    </foreach> else input_type end,
+        algorithm_code = case config_id <foreach collection="list" item="item">
+        when #{item.configId} then #{item.algorithmCode}
+    </foreach> else algorithm_code end,
+        file_storage_type = case config_id <foreach collection="list" item="item">
+        when #{item.configId} then #{item.fileStorageType}
+    </foreach> else file_storage_type end,
+        windows_command = case config_id <foreach collection="list" item="item">
+        when #{item.configId} then #{item.windowsCommand,javaType=java.util.List,typeHandler=com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler}
+    </foreach> else windows_command end,
+        linux_command = case config_id <foreach collection="list" item="item">
+        when #{item.configId} then #{item.linuxCommand,javaType=java.util.List,typeHandler=com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler}
+    </foreach> else linux_command end,
+        timeout_seconds = case config_id <foreach collection="list" item="item">
+        when #{item.configId} then #{item.timeoutSeconds}
+    </foreach> else timeout_seconds end,
+        terminal_status_codes = case config_id <foreach collection="list" item="item">
+        when #{item.configId} then #{item.terminalStatusCodes,javaType=java.util.List,typeHandler=com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler}
+    </foreach> else terminal_status_codes end,
+        success_status_codes = case config_id <foreach collection="list" item="item">
+        when #{item.configId} then #{item.successStatusCodes,javaType=java.util.List,typeHandler=com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler}
+    </foreach> else success_status_codes end,
+        message_channel = case config_id <foreach collection="list" item="item">
+        when #{item.configId} then #{item.messageChannel}
+    </foreach> else message_channel end,
+        message_send_type = case config_id <foreach collection="list" item="item">
+        when #{item.configId} then #{item.messageSendType}
+    </foreach> else message_send_type end,
+        notify_enabled = case config_id <foreach collection="list" item="item">
+        when #{item.configId} then #{item.notifyEnabled}
+    </foreach> else notify_enabled end,
+        message_prompt_type = case config_id <foreach collection="list" item="item">
+        when #{item.configId} then #{item.messagePromptType}
+    </foreach> else message_prompt_type end,
+        status = case config_id <foreach collection="list" item="item">
+        when #{item.configId} then #{item.status}
+    </foreach> else status end,
+        update_by = case config_id <foreach collection="list" item="item">
+        when #{item.configId} then #{item.updateBy}
+    </foreach> else update_by end,
+        update_time = case config_id <foreach collection="list" item="item">
+        when #{item.configId} then #{item.updateTime}
+    </foreach> else update_time end,
+        remark = case config_id <foreach collection="list" item="item">
+        when #{item.configId} then #{item.remark}
+    </foreach> else remark end
+    </sql>
+
+    <insert id="executeBatchInsert" parameterType="java.util.List">
+        insert into algorithm_execution_config (<include refid="batchInsertColumns"/>) values
+        <foreach collection="list" item="item" separator=",">
+            (<include refid="batchInsertValues"/>)
+        </foreach>
+    </insert>
+    <update id="executeBatchUpdate" parameterType="java.util.List">
+        update algorithm_execution_config set
+        <include refid="batchUpdateSet"/>
+        where config_id in
+        <foreach collection="list" item="item" open="(" separator="," close=")">
+            #{item.configId}
+        </foreach>
+    </update>
+</mapper>

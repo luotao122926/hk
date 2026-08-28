@@ -3,7 +3,7 @@
 ## 一、设计目标
 
 hk-common-file 模块统一提供文件上传、下载、删除能力。模块内部按照“存储客户端接口 + 抽象基类 + Spring 上下文缓存 +
-工具门面”的方式组织代码，业务模块只需要传入文件服务器存储类型，就可以调用对应的本地、MinIO、杉岩或后续扩展存储实现。
+工具门面”的方式组织代码，业务模块只需要传入文件服务器存储类型，就可以调用对应的本地、MinIO、杉岩、远程SFTP或后续扩展存储实现。
 
 核心目标如下：
 
@@ -25,8 +25,10 @@ hk-common/hk-common-file
     │   │   └── LocalFileStorageClient.java
     │   ├── minio
     │   │   └── MinioFileStorageClient.java
-    │   └── sandstone
-    │       └── SandstoneFileStorageClient.java
+    │   ├── sandstone
+    │   │   └── SandstoneFileStorageClient.java
+    │   └── remote
+    │       └── RemoteServerFileStorageClient.java
     ├── context
     │   └── FileStorageContext.java
     ├── utils
@@ -50,6 +52,7 @@ hk-common/hk-common-file
 | LocalFileStorageClient     | 实现本地文件服务器上传、下载、删除。                                       |
 | MinioFileStorageClient     | 实现 MinIO 文件服务器上传、下载、删除。                                  |
 | SandstoneFileStorageClient | 预留杉岩文件服务器上传、下载、删除接入点。                                    |
+| RemoteServerFileStorageClient | 通过SFTP实现远程服务器上传、下载、删除，实际调用时才建立连接。                       |
 | FileStorageContext         | Spring 启动时收集所有 FileStorageClient，并按照 FileStorageType 缓存。 |
 | FileUploadUtils            | 唯一业务入口，负责请求标准化、客户端分发、异常转换和文件操作日志。                        |
 
@@ -64,12 +67,15 @@ flowchart TD
     G --> H["LocalFileStorageClient"]
     G --> I["MinioFileStorageClient"]
     G --> J["SandstoneFileStorageClient"]
+    G --> O["RemoteServerFileStorageClient"]
     H --> K["AbstractFileStorageClient<br/>公共校验/Key生成/URL拼接"]
     I --> K
     J --> K
     H --> L["本地磁盘"]
     I --> M["MinIO"]
     J --> N["杉岩文件服务"]
+    O --> K
+    O --> P["远程SFTP服务器"]
 ```
 
 ## 五、Spring 启动注册流程
@@ -81,7 +87,7 @@ sequenceDiagram
     participant Context as FileStorageContext
     participant Utils as FileUploadUtils
 
-    Spring->>Client: 扫描 Local/MinIO/Sandstone 存储实现
+    Spring->>Client: 扫描 Local/MinIO/Sandstone/RemoteServer 存储实现
     Spring->>Context: 注入 List<FileStorageClient>
     Context->>Context: 按 FileStorageType 写入 EnumMap 缓存
     Context->>Utils: 设置静态 FileStorageContext
@@ -148,6 +154,25 @@ FileDownloadResult result = FileUploadUtils.download(
         fileKey, FileStorageEnum.COMMON, FileStorageType.LOCAL);
 ```
 
+远程服务器配置样例：
+
+```yaml
+hk:
+  file:
+    remote-server:
+      host: 192.168.1.10
+      port: 22
+      username: file-user
+      password: change-me
+      base-path: /data/hk-files
+      domain: https://files.example.com
+      connect-timeout-millis: 5000
+      strict-host-key-checking: true
+      known-hosts-path: /etc/ssh/ssh_known_hosts
+```
+
+使用远程服务器时传入 `FileStorageType.REMOTE_SERVER`。未使用该类型时，配置为空不会影响服务启动。
+
 ## 八、删除代码流转过程
 
 ```mermaid
@@ -210,7 +235,7 @@ Spring 启动后会自动把该实现放入 `FileStorageContext`，业务方无�
 
 ## 十、设计边界说明
 
-1. `FileStorageType` 表示文件服务器类型，例如 local、minio、sandstone。
+1. `FileStorageType` 表示文件服务器类型，例如 local、minio、sandstone、remote-server。
 2. `FileStorageEnum` 表示业务相对目录，例如 common、avatar、import、export。
 3. 默认存储类型仍由 `hk.file.storage-type` 控制。
 4. 请求对象中的 `storageType` 优先级高于默认配置。

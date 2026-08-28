@@ -2,40 +2,21 @@ package com.hk.algorithm.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.hk.common.core.mybatis.service.BatchServiceImpl;
-import com.hk.algorithm.component.AlgorithmBusinessComponentRegistry;
 import com.hk.algorithm.config.AlgorithmExecutionProperties;
 import com.hk.algorithm.domain.AlgorithmExecutionLog;
 import com.hk.algorithm.domain.dto.AlgorithmExecutionLogDTO;
 import com.hk.algorithm.domain.enums.AlgorithmExecutionStatus;
-import com.hk.algorithm.domain.enums.AlgorithmFileScene;
-import com.hk.algorithm.domain.model.AlgorithmFileContext;
 import com.hk.algorithm.mapper.AlgorithmExecutionLogMapper;
 import com.hk.algorithm.service.IAlgorithmExecutionService;
 import com.hk.common.core.exception.ServiceException;
-import com.hk.common.file.domain.FileDownloadResult;
-import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.io.BufferedInputStream;
-import java.io.BufferedOutputStream;
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.LinkOption;
-import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.time.LocalDateTime;
-import java.util.Comparator;
-import java.util.Iterator;
 import java.util.List;
-import java.util.stream.Stream;
-import java.util.zip.ZipEntry;
-import java.util.zip.ZipInputStream;
-import java.util.zip.ZipOutputStream;
 
 /**
- * 算法执行标准服务实现，统一管理执行日志、状态迁移、归档下载和临时文件操作。
+ * 算法执行标准服务实现，统一管理执行日志和状态迁移。
  *
  * @author hk
  * @date 2026-07-31 09:45:00
@@ -50,21 +31,12 @@ public class AlgorithmExecutionServiceImpl
     private final AlgorithmExecutionProperties properties;
 
     /**
-     * 算法业务组件注册中心延迟提供器。
-     */
-    private final ObjectProvider<AlgorithmBusinessComponentRegistry> componentRegistryProvider;
-
-    /**
      * 创建算法执行标准服务实现。
      *
      * @param properties                算法执行配置
-     * @param componentRegistryProvider 算法业务组件注册中心延迟提供器
      */
-    public AlgorithmExecutionServiceImpl(
-            AlgorithmExecutionProperties properties,
-            ObjectProvider<AlgorithmBusinessComponentRegistry> componentRegistryProvider) {
+    public AlgorithmExecutionServiceImpl(AlgorithmExecutionProperties properties) {
         this.properties = properties;
-        this.componentRegistryProvider = componentRegistryProvider;
     }
 
     /**
@@ -153,7 +125,6 @@ public class AlgorithmExecutionServiceImpl
                 .eq(AlgorithmExecutionLog::getExecutionId, executionId)
                 .eq(AlgorithmExecutionLog::getExecutionStatus, AlgorithmExecutionStatus.CREATED.name())
                 .set(AlgorithmExecutionLog::getExecutionStatus, AlgorithmExecutionStatus.ASSEMBLING.name())
-                .setSql("version = version + 1")
                 .setSql("update_time = now()")) > 0;
     }
 
@@ -169,7 +140,6 @@ public class AlgorithmExecutionServiceImpl
                 .eq(AlgorithmExecutionLog::getExecutionId, executionId)
                 .eq(AlgorithmExecutionLog::getExecutionStatus, AlgorithmExecutionStatus.ASSEMBLING.name())
                 .set(AlgorithmExecutionLog::getExecutionStatus, AlgorithmExecutionStatus.QUEUED.name())
-                .setSql("version = version + 1")
                 .setSql("update_time = now()")) > 0;
     }
 
@@ -188,7 +158,6 @@ public class AlgorithmExecutionServiceImpl
                 .set(AlgorithmExecutionLog::getExecutionStatus, AlgorithmExecutionStatus.ABNORMAL.name())
                 .set(AlgorithmExecutionLog::getErrorMessage, errorMessage)
                 .set(AlgorithmExecutionLog::getCompleteTime, LocalDateTime.now())
-                .setSql("version = version + 1")
                 .setSql("update_time = now()"));
     }
 
@@ -213,7 +182,6 @@ public class AlgorithmExecutionServiceImpl
                 .set(AlgorithmExecutionLog::getStartTime, now)
                 .set(AlgorithmExecutionLog::getHeartbeatTime, now)
                 .set(AlgorithmExecutionLog::getLeaseExpireTime, now.plusSeconds(properties.getLeaseSeconds()))
-                .setSql("version = version + 1")
                 .setSql("update_time = now()")) > 0;
     }
 
@@ -237,7 +205,6 @@ public class AlgorithmExecutionServiceImpl
                 .set(progress != null, AlgorithmExecutionLog::getProgress, progress)
                 .set(AlgorithmExecutionLog::getHeartbeatTime, now)
                 .set(AlgorithmExecutionLog::getLeaseExpireTime, now.plusSeconds(properties.getLeaseSeconds()))
-                .setSql("version = version + 1")
                 .setSql("update_time = now()"));
     }
 
@@ -307,7 +274,6 @@ public class AlgorithmExecutionServiceImpl
                 .set(AlgorithmExecutionLog::getExecutionStatus, AlgorithmExecutionStatus.RESULT_PENDING.name())
                 .set(AlgorithmExecutionLog::getProgress, execution.getProgress())
                 .set(AlgorithmExecutionLog::getErrorMessage, execution.getErrorMessage())
-                .setSql("version = version + 1")
                 .setSql("update_time = now()")) > 0;
     }
 
@@ -323,7 +289,6 @@ public class AlgorithmExecutionServiceImpl
                 .eq(AlgorithmExecutionLog::getExecutionId, executionId)
                 .eq(AlgorithmExecutionLog::getExecutionStatus, AlgorithmExecutionStatus.RESULT_PENDING.name())
                 .set(AlgorithmExecutionLog::getExecutionStatus, AlgorithmExecutionStatus.RESULT_PROCESSING.name())
-                .setSql("version = version + 1")
                 .setSql("update_time = now()")) > 0;
     }
 
@@ -334,13 +299,15 @@ public class AlgorithmExecutionServiceImpl
      * @param status       最终执行状态
      * @param errorMessage 结果或异常说明
      * @param progress     最终执行进度
+     * @param archiveFileKey 最终执行归档文件标识
      * @return 是否更新成功
      */
     @Override
     public boolean completeResult(Long executionId,
                                   AlgorithmExecutionStatus status,
                                   String errorMessage,
-                                  Integer progress) {
+                                  Integer progress,
+                                  String archiveFileKey) {
         if (!isTerminal(status)) {
             throw new ServiceException("不允许使用非终态结束算法执行: " + status);
         }
@@ -350,8 +317,8 @@ public class AlgorithmExecutionServiceImpl
                 .set(AlgorithmExecutionLog::getExecutionStatus, status.name())
                 .set(progress != null, AlgorithmExecutionLog::getProgress, progress)
                 .set(AlgorithmExecutionLog::getErrorMessage, errorMessage)
+                .set(archiveFileKey != null, AlgorithmExecutionLog::getArchiveFileKey, archiveFileKey)
                 .set(AlgorithmExecutionLog::getCompleteTime, LocalDateTime.now())
-                .setSql("version = version + 1")
                 .setSql("update_time = now()")) > 0;
     }
 
@@ -370,7 +337,6 @@ public class AlgorithmExecutionServiceImpl
                 .set(AlgorithmExecutionLog::getExecutionStatus, AlgorithmExecutionStatus.ABNORMAL.name())
                 .set(AlgorithmExecutionLog::getErrorMessage, errorMessage)
                 .set(AlgorithmExecutionLog::getCompleteTime, LocalDateTime.now())
-                .setSql("version = version + 1")
                 .setSql("update_time = now()"));
     }
 
@@ -400,137 +366,4 @@ public class AlgorithmExecutionServiceImpl
         return baseMapper.requestTermination(executionId) == 1;
     }
 
-    /**
-     * 判断算法执行是否正在终止。
-     *
-     * @param executionId 执行日志主键
-     * @return 是否正在终止
-     */
-    @Override
-    public boolean isTerminating(Long executionId) {
-        return AlgorithmExecutionStatus.TERMINATING.name()
-                .equals(getRequired(executionId).getExecutionStatus());
-    }
-
-    /**
-     * 打开指定执行任务保存的最终归档。
-     *
-     * @param executionId 执行日志主键
-     * @return 文件下载结果
-     * @throws Exception 文件存储读取失败时抛出
-     */
-    @Override
-    public FileDownloadResult openArchive(Long executionId) throws Exception {
-        AlgorithmExecutionLog execution = getRequired(executionId);
-        AlgorithmBusinessComponentRegistry componentRegistry =
-                componentRegistryProvider.getIfAvailable();
-        if (componentRegistry == null) {
-            throw new ServiceException("算法业务组件注册中心不可用");
-        }
-        FileDownloadResult result = componentRegistry.getRequired(execution).fileHandler().openArchive(
-                AlgorithmFileContext.builder()
-                        .execution(execution)
-                        .scene(AlgorithmFileScene.FINAL_ARCHIVE)
-                        .build());
-        if (result == null || (result.getInputStream() == null && isBlank(result.getDownloadUrl()))) {
-            throw new ServiceException("hk-file未返回可下载的算法执行归档: " + executionId);
-        }
-        return result;
-    }
-
-    /**
-     * 将目录中的普通文件压缩到指定ZIP文件并保留相对目录结构。
-     *
-     * @param sourceDirectory 待压缩目录
-     * @param archivePath     ZIP文件路径
-     * @throws IOException 目录遍历或压缩写入失败时抛出
-     */
-    @Override
-    public void createArchive(Path sourceDirectory, Path archivePath) throws IOException {
-        Path source = sourceDirectory.toAbsolutePath().normalize();
-        if (!Files.isDirectory(source, LinkOption.NOFOLLOW_LINKS)) {
-            throw new ServiceException("待压缩算法目录不存在: " + source);
-        }
-        Path archive = archivePath.toAbsolutePath().normalize();
-        Files.createDirectories(archive.getParent());
-        try (Stream<Path> paths = Files.walk(source);
-             ZipOutputStream outputStream = new ZipOutputStream(
-                     new BufferedOutputStream(Files.newOutputStream(archive)), StandardCharsets.UTF_8)) {
-            Iterator<Path> iterator = paths.iterator();
-            while (iterator.hasNext()) {
-                Path file = iterator.next().toAbsolutePath().normalize();
-                if (!file.startsWith(source) || !Files.isRegularFile(file, LinkOption.NOFOLLOW_LINKS)) {
-                    continue;
-                }
-                String entryName = source.relativize(file).toString().replace('\\', '/');
-                if (entryName.isBlank() || entryName.startsWith("../")) {
-                    continue;
-                }
-                outputStream.putNextEntry(new ZipEntry(entryName));
-                Files.copy(file, outputStream);
-                outputStream.closeEntry();
-            }
-            outputStream.finish();
-        }
-    }
-
-    /**
-     * 将ZIP文件安全解压到指定目录，拒绝越过目标目录的条目。
-     *
-     * @param archivePath     ZIP文件路径
-     * @param targetDirectory 目标目录
-     * @throws IOException ZIP读取或文件写入失败时抛出
-     */
-    @Override
-    public void extractArchive(Path archivePath, Path targetDirectory) throws IOException {
-        Path target = targetDirectory.toAbsolutePath().normalize();
-        Files.createDirectories(target);
-        try (ZipInputStream inputStream = new ZipInputStream(
-                new BufferedInputStream(Files.newInputStream(archivePath)), StandardCharsets.UTF_8)) {
-            ZipEntry entry;
-            while ((entry = inputStream.getNextEntry()) != null) {
-                Path destination = target.resolve(entry.getName()).normalize();
-                if (!destination.startsWith(target)) {
-                    throw new ServiceException("算法归档包含非法路径: " + entry.getName());
-                }
-                if (entry.isDirectory()) {
-                    Files.createDirectories(destination);
-                } else {
-                    Files.createDirectories(destination.getParent());
-                    Files.copy(inputStream, destination, StandardCopyOption.REPLACE_EXISTING);
-                }
-                inputStream.closeEntry();
-            }
-        }
-    }
-
-    /**
-     * 递归删除受控临时目录，不跟随符号链接。
-     *
-     * @param directory 待删除目录
-     * @throws IOException 目录遍历或删除失败时抛出
-     */
-    @Override
-    public void deleteDirectory(Path directory) throws IOException {
-        Path target = directory.toAbsolutePath().normalize();
-        if (!Files.exists(target, LinkOption.NOFOLLOW_LINKS)) {
-            return;
-        }
-        try (Stream<Path> paths = Files.walk(target)) {
-            Iterator<Path> iterator = paths.sorted(Comparator.reverseOrder()).iterator();
-            while (iterator.hasNext()) {
-                Files.deleteIfExists(iterator.next());
-            }
-        }
-    }
-
-    /**
-     * 判断文本是否为空。
-     *
-     * @param value 待判断文本
-     * @return 文本是否为空
-     */
-    private boolean isBlank(String value) {
-        return value == null || value.isBlank();
-    }
 }

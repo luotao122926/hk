@@ -24,10 +24,6 @@ public enum AlgorithmResultCode {
      */
     ABNORMAL_END,
     /**
-     * 未在规定时间内获得终态状态文件。
-     */
-    STATUS_FILE_MISSING,
-    /**
      * 算法执行超过配置的最大持续时间。
      */
     TIMEOUT

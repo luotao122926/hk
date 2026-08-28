@@ -1,6 +1,6 @@
 package com.hk.algorithm.domain.model;
 
-import com.hk.algorithm.config.AlgorithmExecutionProperties;
+import com.hk.algorithm.domain.AlgorithmExecutionConfig;
 import com.hk.algorithm.domain.AlgorithmExecutionLog;
 import lombok.Builder;
 import lombok.Getter;
@@ -25,12 +25,7 @@ public class AlgorithmProcessContext {
     /**
      * 当前算法运行协议定义。
      */
-    private final AlgorithmExecutionProperties.Definition definition;
-
-    /**
-     * 本次算法执行工作目录。
-     */
-    private final Path workDirectory;
+    private final AlgorithmExecutionConfig config;
 
     /**
      * 已物化到本地的算法输入文件路径。

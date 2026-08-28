@@ -39,8 +39,8 @@ public class ApAlgorithmProcessHandler implements AlgorithmProcessHandler {
         boolean windows = System.getProperty("os.name", "")
                 .toLowerCase(Locale.ROOT).contains("win");
         List<String> template = windows
-                ? context.getDefinition().getWindowsCommand()
-                : context.getDefinition().getLinuxCommand();
+                ? context.getConfig().getWindowsCommand()
+                : context.getConfig().getLinuxCommand();
         if (template == null || template.isEmpty()) {
             throw new ServiceException("当前操作系统未配置算法命令: "
                     + context.getExecution().getAlgorithmCode());

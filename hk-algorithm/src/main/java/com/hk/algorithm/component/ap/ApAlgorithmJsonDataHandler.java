@@ -3,11 +3,10 @@ package com.hk.algorithm.component.ap;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.hk.algorithm.component.AlgorithmDataHandler;
+import com.hk.algorithm.component.AbstractJsonNodeDataHandler;
 import com.hk.algorithm.domain.AlgorithmExecutionLog;
 import com.hk.algorithm.domain.enums.AlgorithmBusinessType;
-import com.hk.algorithm.domain.model.AlgorithmAssemblyContext;
-import com.hk.algorithm.domain.model.AlgorithmFileContext;
+import com.hk.algorithm.domain.model.AlgorithmDataContext;
 import com.hk.algorithm.domain.model.AlgorithmParseResult;
 import com.hk.algorithm.domain.model.ApAlgorithmInput;
 import org.springframework.stereotype.Component;
@@ -24,7 +23,7 @@ import java.util.stream.Stream;
  * @date 2026-07-31 10:00:00
  */
 @Component
-public class ApAlgorithmDataHandler implements AlgorithmDataHandler<JsonNode> {
+public class ApAlgorithmJsonDataHandler extends AbstractJsonNodeDataHandler<JsonNode> {
 
     /**
      * AP业务请求数据类型引用。
@@ -48,8 +47,8 @@ public class ApAlgorithmDataHandler implements AlgorithmDataHandler<JsonNode> {
      * @param objectMapper JSON数据转换器
      * @param fileHandler  AP业务算法文件处理器
      */
-    public ApAlgorithmDataHandler(ObjectMapper objectMapper,
-                                  ApAlgorithmFileHandler fileHandler) {
+    public ApAlgorithmJsonDataHandler(ObjectMapper objectMapper,
+                                       ApAlgorithmFileHandler fileHandler) {
         this.objectMapper = objectMapper;
         this.fileHandler = fileHandler;
     }
@@ -81,13 +80,13 @@ public class ApAlgorithmDataHandler implements AlgorithmDataHandler<JsonNode> {
      * @throws Exception 输入目录创建或JSON文件写入失败时抛出
      */
     @Override
-    public void prepareInput(AlgorithmAssemblyContext<JsonNode> context) throws Exception {
-        AlgorithmExecutionLog execution = context.execution();
+    protected void prepareJsonInput(AlgorithmDataContext<JsonNode> context) throws Exception {
+        AlgorithmExecutionLog execution = context.getExecution();
         ApAlgorithmInput input = new ApAlgorithmInput();
         input.setExecutionId(execution.getExecutionId());
         input.setAlgorithmCode(execution.getAlgorithmCode());
         input.setBusinessType(execution.getBusinessType());
-        input.setInputData(context.businessData().deepCopy());
+        input.setInputData(context.getBusinessData().deepCopy());
         Path inputDirectory = fileHandler.resolveInputDirectory(execution);
         Files.createDirectories(inputDirectory);
         objectMapper.writeValue(inputDirectory.resolve("input.json").toFile(), input);
@@ -101,7 +100,7 @@ public class ApAlgorithmDataHandler implements AlgorithmDataHandler<JsonNode> {
      * @throws Exception 输出文件读取或解析失败时抛出
      */
     @Override
-    public AlgorithmParseResult processOutput(AlgorithmFileContext context) throws Exception {
+    public AlgorithmParseResult processOutput(AlgorithmDataContext<?> context) throws Exception {
         Path outputDirectory = fileHandler.resolveOutputDirectory(context.getExecution());
         if (!hasFiles(outputDirectory)) {
             return new AlgorithmParseResult(true, "算法执行未产生输出文件，无需业务解析");

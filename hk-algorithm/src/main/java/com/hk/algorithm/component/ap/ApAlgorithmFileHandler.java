@@ -5,15 +5,17 @@ import com.hk.algorithm.config.AlgorithmExecutionProperties;
 import com.hk.algorithm.domain.AlgorithmExecutionLog;
 import com.hk.algorithm.domain.enums.AlgorithmBusinessType;
 import com.hk.algorithm.domain.enums.AlgorithmFileScene;
-import com.hk.algorithm.domain.model.AlgorithmFileContext;
-import com.hk.algorithm.service.IAlgorithmExecutionService;
-import com.hk.algorithm.support.PathMultipartFile;
+import com.hk.algorithm.domain.model.AlgorithmDataContext;
+import com.hk.common.file.client.PathMultipartFile;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.file.domain.FileDownloadRequest;
 import com.hk.common.file.domain.FileDownloadResult;
+import com.hk.common.file.domain.FileInfo;
 import com.hk.common.file.domain.FileUploadRequest;
 import com.hk.common.file.enums.FileStorageEnum;
+import com.hk.common.file.enums.FileStorageType;
 import com.hk.common.file.utils.FileUploadUtils;
+import com.hk.common.file.utils.FileArchiveUtils;
 import org.springframework.stereotype.Component;
 
 import java.io.InputStream;
@@ -81,20 +83,12 @@ public class ApAlgorithmFileHandler implements AlgorithmFileHandler {
     private final AlgorithmExecutionProperties properties;
 
     /**
-     * 算法执行标准服务。
-     */
-    private final IAlgorithmExecutionService executionService;
-
-    /**
      * 创建 AP 业务算法文件处理器。
      *
      * @param properties       算法执行配置
-     * @param executionService 算法执行标准服务
      */
-    public ApAlgorithmFileHandler(AlgorithmExecutionProperties properties,
-                                  IAlgorithmExecutionService executionService) {
+    public ApAlgorithmFileHandler(AlgorithmExecutionProperties properties) {
         this.properties = properties;
-        this.executionService = executionService;
     }
 
     /**
@@ -191,13 +185,13 @@ public class ApAlgorithmFileHandler implements AlgorithmFileHandler {
      * @throws Exception 归档生成或上传失败时抛出
      */
     @Override
-    public void upload(AlgorithmFileContext context) throws Exception {
+    public String upload(AlgorithmDataContext<?> context) throws Exception {
         String archiveName = archiveName(context.getScene());
         Path source = context.getScene() == AlgorithmFileScene.INPUT
                 ? resolveInputDirectory(context.getExecution())
                 : resolveWorkDirectory(context.getExecution());
         Path archive = resolveLocalArchive(context.getExecution(), archiveName);
-        executionService.createArchive(source, archive);
+        FileArchiveUtils.createZip(source, archive);
         FileUploadRequest request = new FileUploadRequest();
         request.setMultipartFile(new PathMultipartFile(archive, ZIP_CONTENT_TYPE));
         request.setOriginalName(archiveName);
@@ -205,8 +199,13 @@ public class ApAlgorithmFileHandler implements AlgorithmFileHandler {
         request.setFileSize(Files.size(archive));
         request.setBusinessType(context.getExecution().getBusinessType());
         request.setFileStorage(algorithmStorage());
+        request.setStorageType(storageType(context.getExecution()));
         setTargetFileKey(request, relativeKey(context.getExecution(), archiveName));
-        FileUploadUtils.upload(request);
+        FileInfo fileInfo = FileUploadUtils.upload(request);
+        if (fileInfo == null || fileInfo.getFileKey() == null || fileInfo.getFileKey().isBlank()) {
+            throw new ServiceException("文件服务未返回算法归档文件标识: " + archiveName);
+        }
+        return fileInfo.getFileKey();
     }
 
     /**
@@ -216,7 +215,7 @@ public class ApAlgorithmFileHandler implements AlgorithmFileHandler {
      * @throws Exception 归档下载或解压失败时抛出
      */
     @Override
-    public void download(AlgorithmFileContext context) throws Exception {
+    public void download(AlgorithmDataContext<?> context) throws Exception {
         String archiveName = archiveName(context.getScene());
         FileDownloadResult result = FileUploadUtils.download(
                 downloadRequest(context.getExecution(), archiveName));
@@ -232,20 +231,9 @@ public class ApAlgorithmFileHandler implements AlgorithmFileHandler {
         Path target = context.getScene() == AlgorithmFileScene.INPUT
                 ? resolveInputDirectory(execution)
                 : resolveWorkDirectory(execution);
-        executionService.deleteDirectory(resolveWorkDirectory(execution));
-        executionService.extractArchive(archive, target);
-        executionService.deleteDirectory(resolveTransferDirectory(execution));
-    }
-
-    /**
-     * 打开 AP 算法最终下载归档。
-     *
-     * @param context 算法文件上下文
-     * @return 文件下载结果
-     */
-    @Override
-    public FileDownloadResult openArchive(AlgorithmFileContext context) {
-        return FileUploadUtils.download(downloadRequest(context.getExecution(), FINAL_ARCHIVE));
+        FileArchiveUtils.deleteDirectory(resolveWorkDirectory(execution));
+        FileArchiveUtils.extractZip(archive, target);
+        FileArchiveUtils.deleteDirectory(resolveTransferDirectory(execution));
     }
 
     /**
@@ -255,13 +243,15 @@ public class ApAlgorithmFileHandler implements AlgorithmFileHandler {
      * @throws Exception 临时文件清理失败时抛出
      */
     @Override
-    public void cleanup(AlgorithmFileContext context) throws Exception {
+    public void cleanup(AlgorithmDataContext<?> context) throws Exception {
         AlgorithmExecutionLog execution = context.getExecution();
-        executionService.deleteDirectory(resolveWorkDirectory(execution));
-        executionService.deleteDirectory(resolveTransferDirectory(execution));
+        FileArchiveUtils.deleteDirectory(resolveWorkDirectory(execution));
+        FileArchiveUtils.deleteDirectory(resolveTransferDirectory(execution));
         if (context.getScene() == AlgorithmFileScene.HANDOFF) {
-            FileUploadUtils.delete(fullKey(context.getExecution(), INPUT_ARCHIVE));
-            FileUploadUtils.delete(fullKey(context.getExecution(), HANDOFF_ARCHIVE));
+            FileUploadUtils.delete(fullKey(context.getExecution(), INPUT_ARCHIVE),
+                    storageType(context.getExecution()));
+            FileUploadUtils.delete(fullKey(context.getExecution(), HANDOFF_ARCHIVE),
+                    storageType(context.getExecution()));
         }
     }
 
@@ -291,6 +281,7 @@ public class ApAlgorithmFileHandler implements AlgorithmFileHandler {
         request.setFileKey(relativeKey(execution, archiveName));
         request.setBusinessType(execution.getBusinessType());
         request.setFileStorage(algorithmStorage());
+        request.setStorageType(storageType(execution));
         return request;
     }
 
@@ -330,17 +321,23 @@ public class ApAlgorithmFileHandler implements AlgorithmFileHandler {
     }
 
     /**
-     * 设置固定目标文件标识，并在 hk-common-file 版本不兼容时明确失败。
+     * 获取当前算法执行配置指定的文件存储类型。
+     *
+     * @param execution 算法执行日志
+     * @return 文件存储类型
+     */
+    private FileStorageType storageType(AlgorithmExecutionLog execution) {
+        return execution.getFileStorageType();
+    }
+
+    /**
+     * 设置固定目标文件标识。
      *
      * @param request 文件上传请求
      * @param fileKey 固定目标文件标识
      */
     private void setTargetFileKey(FileUploadRequest request, String fileKey) {
-        try {
-            request.getClass().getMethod("setTargetFileKey", String.class).invoke(request, fileKey);
-        } catch (ReflectiveOperationException exception) {
-            throw new ServiceException("当前 hk-common-file 版本不支持固定目标文件标识");
-        }
+        request.setTargetFileKey(fileKey);
     }
 
     /**

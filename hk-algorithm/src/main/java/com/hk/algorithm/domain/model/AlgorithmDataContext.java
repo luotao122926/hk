@@ -6,14 +6,15 @@ import lombok.Builder;
 import lombok.Getter;
 
 /**
- * 算法输入、输出和文件操作上下文。
+ * 算法输入、输出及文件处理统一上下文。
  *
+ * @param <P> 业务数据类型
  * @author hk
- * @date 2026-07-29 11:30:00
+ * @date 2026-08-28 13:00:00
  */
 @Getter
 @Builder
-public class AlgorithmFileContext {
+public class AlgorithmDataContext<P> {
 
     /**
      * 当前算法执行日志。
@@ -29,4 +30,9 @@ public class AlgorithmFileContext {
      * 算法进程完成结果编码。
      */
     private final String resultCode;
+
+    /**
+     * 已完成类型绑定和参数校验的业务数据。
+     */
+    private final P businessData;
 }

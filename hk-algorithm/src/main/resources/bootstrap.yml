@@ -20,34 +20,3 @@ hk:
     polling-interval-millis: 30000
     process-exit-grace-seconds: 10
     polling-batch-size: 100
-    business-types:
-      AP:
-        algorithm-code: APS_V3
-        message-channel: MQ
-        message-send-type: rocketMq
-        notify-enabled: false
-        message-prompt-type: AUTO
-    definitions:
-      APS_V3:
-        windows-command:
-          - system:python
-          - C:/algorithm-scripts/demo.py
-          - --input
-          - "{inputDir}"
-          - --output
-          - "{outputDir}"
-          - --status
-          - "{status}"
-          - --execution-id
-          - "{executionId}"
-        linux-command:
-          - system:python3
-          - /opt/algorithm-scripts/demo.py
-          - --input
-          - "{inputDir}"
-          - --output
-          - "{outputDir}"
-          - --status
-          - "{status}"
-          - --execution-id
-          - "{executionId}"

@@ -3,33 +3,33 @@ package com.hk.algorithm.service;
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.hk.algorithm.component.AlgorithmBusinessComponentRegistry;
-import com.hk.algorithm.component.AlgorithmBusinessComponents;
+import com.hk.algorithm.component.AlgorithmBusinessHandlerRegistry;
+import com.hk.algorithm.component.AlgorithmBusinessHandlers;
 import com.hk.algorithm.component.AlgorithmDataHandler;
-import com.hk.algorithm.component.AlgorithmFileHandler;
-import com.hk.algorithm.config.AlgorithmExecutionProperties;
+import com.hk.algorithm.domain.AlgorithmExecutionConfig;
 import com.hk.algorithm.domain.AlgorithmExecutionLog;
 import com.hk.algorithm.domain.enums.AlgorithmExecutionStatus;
-import com.hk.algorithm.domain.enums.AlgorithmFileScene;
+import com.hk.algorithm.domain.enums.AlgorithmBusinessType;
+import com.hk.algorithm.domain.enums.AlgorithmInputType;
 import com.hk.algorithm.domain.enums.AlgorithmMessageScene;
 import com.hk.algorithm.domain.model.*;
-import com.hk.algorithm.support.AlgorithmProcessRegistry;
 import com.hk.common.core.exception.ServiceException;
+import com.hk.common.file.domain.FileInfo;
+import com.hk.common.file.domain.FileDownloadResult;
+import com.hk.common.file.domain.FileUploadRequest;
+import com.hk.common.file.enums.FileStorageEnum;
+import com.hk.common.file.enums.FileStorageType;
+import com.hk.common.file.utils.FileUploadUtils;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validator;
-import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Locale;
 import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
- * 算法执行公共应用服务，统一处理多业务类型的提交、进程启动和终止流程。
+ * 算法执行公共应用服务，统一处理多业务类型的任务提交和归档下载流程。
  *
  * @author hk
  * @date 2026-07-31 10:00:00
@@ -40,7 +40,7 @@ public class AlgorithmExecutionApplicationService {
     /**
      * 算法业务组件注册中心。
      */
-    private final AlgorithmBusinessComponentRegistry componentRegistry;
+    private final AlgorithmBusinessHandlerRegistry componentRegistry;
 
     /**
      * JSON数据转换器。
@@ -53,24 +53,14 @@ public class AlgorithmExecutionApplicationService {
     private final Validator validator;
 
     /**
-     * 算法执行配置。
-     */
-    private final AlgorithmExecutionProperties properties;
-
-    /**
      * 算法执行标准服务。
      */
     private final IAlgorithmExecutionService executionService;
 
     /**
-     * 算法执行统一协调器。
+     * 算法执行配置服务。
      */
-    private final ObjectProvider<AlgorithmExecutionCoordinator> executionCoordinatorProvider;
-
-    /**
-     * 当前节点算法进程注册表。
-     */
-    private final AlgorithmProcessRegistry processRegistry;
+    private final IAlgorithmExecutionConfigService executionConfigService;
 
     /**
      * 创建算法执行公共应用服务。
@@ -78,51 +68,90 @@ public class AlgorithmExecutionApplicationService {
      * @param componentRegistry            算法业务组件注册中心
      * @param objectMapper                 JSON数据转换器
      * @param validator                    业务请求参数校验器
-     * @param properties                   算法执行配置
      * @param executionService             算法执行标准服务
-     * @param executionCoordinatorProvider 算法执行统一协调器延迟提供器
-     * @param processRegistry              当前节点算法进程注册表
+     * @param executionConfigService       算法执行配置服务
      */
-    public AlgorithmExecutionApplicationService(AlgorithmBusinessComponentRegistry componentRegistry,
-                                                ObjectMapper objectMapper,
-                                                Validator validator,
-                                                AlgorithmExecutionProperties properties,
-                                                IAlgorithmExecutionService executionService,
-                                                ObjectProvider<AlgorithmExecutionCoordinator>
-                                                        executionCoordinatorProvider,
-                                                AlgorithmProcessRegistry processRegistry) {
+    public AlgorithmExecutionApplicationService(AlgorithmBusinessHandlerRegistry componentRegistry,
+                                                 ObjectMapper objectMapper,
+                                                 Validator validator,
+                                                 IAlgorithmExecutionService executionService,
+                                                 IAlgorithmExecutionConfigService executionConfigService) {
         this.componentRegistry = componentRegistry;
         this.objectMapper = objectMapper;
         this.validator = validator;
-        this.properties = properties;
         this.executionService = executionService;
-        this.executionCoordinatorProvider = executionCoordinatorProvider;
-        this.processRegistry = processRegistry;
+        this.executionConfigService = executionConfigService;
     }
 
     /**
-     * 按请求业务类型提交新的算法执行任务。
+     * 使用JSON业务数据提交新的算法执行任务。
      *
-     * @param request 算法执行提交请求
+     * @param businessType 算法业务类型
+     * @param businessData JSON业务输入数据
      * @return 算法提交结果
      */
-    public AlgorithmSubmitResult submit(AlgorithmSubmitRequest<JsonNode> request) {
-        AlgorithmBusinessComponents components = componentRegistry.getRequired(request.getBusinessType());
-        JsonNode payload = bindAndValidate(request.getBusinessData(), components.dataHandler());
-        AlgorithmExecutionProperties.BusinessPolicy policy =
-                properties.getRequiredBusinessPolicy(request.getBusinessType().getCode());
-        AlgorithmExecutionProperties.Definition definition =
-                properties.getRequiredDefinition(policy.getAlgorithmCode());
-        AlgorithmExecutionLog execution = createExecution(request, policy, definition);
+    public AlgorithmSubmitResult submitJson(AlgorithmBusinessType businessType, JsonNode businessData) {
+        AlgorithmExecutionConfig config = executionConfigService.getRequired(
+                businessType, AlgorithmInputType.JSON);
+        return submit(businessType, AlgorithmInputType.JSON, businessData, IdWorker.getId(), config);
+    }
+
+    /**
+     * 使用上传文件提交新的算法执行任务。
+     *
+     * @param businessType 算法业务类型
+     * @param file         算法输入文件
+     * @return 算法提交结果
+     */
+    public AlgorithmSubmitResult submitFile(AlgorithmBusinessType businessType, MultipartFile file) {
+        if (file == null || file.isEmpty()) {
+            throw new ServiceException("算法输入文件不能为空");
+        }
+        AlgorithmExecutionConfig config = executionConfigService.getRequired(
+                businessType, AlgorithmInputType.FILE);
+        long executionId = IdWorker.getId();
+        String fileKey = uploadInputFile(
+                businessType, executionId, file, config.getFileStorageType());
+        try {
+            return submit(businessType, AlgorithmInputType.FILE,
+                    objectMapper.valueToTree(fileKey), executionId, config);
+        } catch (RuntimeException exception) {
+            try {
+                FileUploadUtils.delete(fileKey, config.getFileStorageType());
+            } catch (RuntimeException cleanupException) {
+                exception.addSuppressed(cleanupException);
+            }
+            throw exception;
+        }
+    }
+
+    /**
+     * 统一校验输入、创建执行日志并发布算法提交消息。
+     *
+     * @param businessType 算法业务类型
+     * @param inputType    算法输入类型
+     * @param businessData 原始业务输入数据
+     * @param executionId  执行日志主键
+     * @param config       算法执行配置
+     * @return 算法提交结果
+     */
+    private AlgorithmSubmitResult submit(AlgorithmBusinessType businessType,
+                                         AlgorithmInputType inputType,
+                                         JsonNode businessData,
+                                         long executionId,
+                                         AlgorithmExecutionConfig config) {
+        AlgorithmBusinessHandlers components = componentRegistry.getRequired(businessType);
+        AlgorithmDataHandler<?> dataHandler =
+                componentRegistry.getRequiredDataHandler(businessType, inputType);
+        JsonNode payload = bindAndValidate(businessData, dataHandler);
+        AlgorithmExecutionLog execution = createExecution(
+                executionId, businessType, inputType, config);
         AlgorithmMessage message = new AlgorithmMessage();
         message.setExecutionId(execution.getExecutionId());
         message.setScene(AlgorithmMessageScene.SUBMITTED);
         message.setPayload(payload);
         try {
-            components.messageHandler().send(AlgorithmMessageContext.builder()
-                    .execution(execution)
-                    .message(message)
-                    .build());
+            components.messageHandler().send(execution, message);
         } catch (RuntimeException exception) {
             executionService.completeAssemblyFailure(execution.getExecutionId(), trim(exception.getMessage()));
             throw exception;
@@ -131,153 +160,59 @@ public class AlgorithmExecutionApplicationService {
     }
 
     /**
-     * 终止尚未完成的算法执行任务。
+     * 按执行日志记录的文件标识打开最终归档。
      *
      * @param executionId 执行日志主键
-     * @return 是否成功修改执行状态
+     * @return 文件下载结果
      */
-    public boolean terminate(Long executionId) {
-        return executionCoordinatorProvider.getObject().terminate(executionId);
-    }
-
-    /**
-     * 使用业务组件准备输入、构建命令并启动算法进程。
-     *
-     * @param execution  已领取算法执行日志
-     * @param components 当前业务类型的完整能力集合
-     * @throws Exception 文件下载、命令构建或进程启动失败时抛出
-     */
-    public void start(AlgorithmExecutionLog execution,
-                      AlgorithmBusinessComponents components) throws Exception {
-        AlgorithmFileHandler fileHandler = components.fileHandler();
-        fileHandler.download(AlgorithmFileContext.builder()
-                .execution(execution)
-                .scene(AlgorithmFileScene.INPUT)
-                .build());
-        AlgorithmExecutionProperties.Definition definition = definition(execution);
-        Path workDirectory = fileHandler.resolveWorkDirectory(execution);
-        Path inputDirectory = fileHandler.resolveInputDirectory(execution);
-        Path outputDirectory = fileHandler.resolveOutputDirectory(execution);
-        Path statusPath = fileHandler.resolveStatusPath(execution);
-        Path logPath = fileHandler.resolveLogPath(execution);
-        Files.createDirectories(outputDirectory);
-        AlgorithmProcessSpec processSpec = components.processHandler().buildProcess(
-                AlgorithmProcessContext.builder()
-                        .execution(execution)
-                        .definition(definition)
-                        .workDirectory(workDirectory)
-                        .inputDirectory(inputDirectory)
-                        .outputDirectory(outputDirectory)
-                        .statusPath(statusPath)
-                        .logPath(logPath)
-                        .build());
-        startProcess(execution, processSpec, workDirectory, logPath);
+    public FileDownloadResult openArchive(Long executionId) {
+        AlgorithmExecutionLog execution = executionService.getRequired(executionId);
+        if (execution.getArchiveFileKey() == null || execution.getArchiveFileKey().isBlank()) {
+            throw new ServiceException("算法执行日志未记录最终归档路径: " + executionId);
+        }
+        FileDownloadResult result = FileUploadUtils.download(
+                execution.getArchiveFileKey(), FileStorageEnum.ALGORITHM,
+                execution.getFileStorageType());
+        if (result == null || (result.getInputStream() == null
+                && (result.getDownloadUrl() == null || result.getDownloadUrl().isBlank()))) {
+            throw new ServiceException("文件服务未返回可下载的算法执行归档: " + executionId);
+        }
+        return result;
     }
 
     /**
      * 创建当前业务类型的新执行日志。
      *
-     * @param request    算法执行提交请求
-     * @param policy     业务类型执行策略
-     * @param definition 算法运行定义
+     * @param executionId 执行日志主键
+     * @param businessType 算法业务类型
+     * @param inputType    算法输入类型
+     * @param config 算法执行配置
      * @return 已保存的算法执行日志
      */
     private AlgorithmExecutionLog createExecution(
-            AlgorithmSubmitRequest<JsonNode> request,
-            AlgorithmExecutionProperties.BusinessPolicy policy,
-            AlgorithmExecutionProperties.Definition definition) {
+            long executionId,
+            AlgorithmBusinessType businessType,
+            AlgorithmInputType inputType,
+            AlgorithmExecutionConfig config) {
         AlgorithmExecutionLog execution = new AlgorithmExecutionLog();
-        execution.setExecutionId(IdWorker.getId());
-        execution.setAlgorithmCode(policy.getAlgorithmCode());
-        execution.setBusinessType(request.getBusinessType().getCode());
+        execution.setExecutionId(executionId);
+        execution.setConfigId(config.getConfigId());
+        execution.setAlgorithmCode(config.getAlgorithmCode());
+        execution.setBusinessType(businessType.getCode());
+        execution.setInputType(inputType.getCode());
+        execution.setFileStorageType(config.getFileStorageType());
         execution.setExecutionStatus(AlgorithmExecutionStatus.CREATED.name());
-        execution.setTimeoutSeconds(definition.getTimeoutSeconds());
-        execution.setVersion(0);
+        execution.setTimeoutSeconds(config.getTimeoutSeconds());
         execution.setProgress(0);
         executionService.create(execution);
         return execution;
     }
 
     /**
-     * 获取执行日志对应的算法运行定义。
-     *
-     * @param execution 算法执行日志
-     * @return 算法运行定义
-     */
-    private AlgorithmExecutionProperties.Definition definition(AlgorithmExecutionLog execution) {
-        String algorithmCode = properties.getRequiredBusinessPolicy(
-                execution.getBusinessType()).getAlgorithmCode();
-        return properties.getRequiredDefinition(algorithmCode);
-    }
-
-    /**
-     * 根据结构化启动说明创建进程并登记运行信息。
-     *
-     * @param execution     算法执行日志
-     * @param processSpec   结构化进程启动说明
-     * @param workDirectory 算法工作目录
-     * @param logPath       算法日志文件路径
-     * @throws Exception 进程创建或状态登记失败时抛出
-     */
-    private void startProcess(AlgorithmExecutionLog execution,
-                              AlgorithmProcessSpec processSpec,
-                              Path workDirectory,
-                              Path logPath) throws Exception {
-        if (processSpec == null || processSpec.getCommand() == null
-                || processSpec.getCommand().isEmpty()) {
-            throw new ServiceException("算法进程启动说明缺少命令参数");
-        }
-        List<String> command = new ArrayList<>(processSpec.getCommand());
-        command.set(0, resolveExecutable(command.get(0)));
-        ProcessBuilder processBuilder = new ProcessBuilder(command);
-        processBuilder.directory(workDirectory.toFile());
-        if (processSpec.getEnvironment() != null) {
-            processBuilder.environment().putAll(processSpec.getEnvironment());
-        }
-        processBuilder.redirectErrorStream(true);
-        processBuilder.redirectOutput(logPath.toFile());
-        Process process = processBuilder.start();
-        if (!executionService.markProcessStarted(
-                execution.getExecutionId(), execution.getWorkerId(), process.pid())) {
-            process.destroyForcibly();
-            throw new ServiceException("算法执行状态已变化，拒绝登记新进程");
-        }
-        processRegistry.register(execution.getExecutionId(), process);
-    }
-
-    /**
-     * 解析并校验算法命令的可执行文件。
-     *
-     * @param command 命令模板中的首个参数
-     * @return 可执行文件或受控系统命令
-     */
-    private String resolveExecutable(String command) {
-        if (command == null || command.isBlank()) {
-            throw new ServiceException("算法进程可执行命令不能为空");
-        }
-        if (command.startsWith("system:")) {
-            String systemCommand = command.substring("system:".length());
-            if (systemCommand.isBlank() || systemCommand.contains("/") || systemCommand.contains("\\")) {
-                throw new ServiceException("系统命令格式非法: " + command);
-            }
-            return systemCommand;
-        }
-        Path scriptRoot = properties.getScriptRoot().toAbsolutePath().normalize();
-        Path executable = scriptRoot.resolve(command).normalize();
-        if (!executable.startsWith(scriptRoot) || !Files.isRegularFile(executable)) {
-            throw new ServiceException("算法可执行文件不存在或超出受控目录: " + executable);
-        }
-        if (!System.getProperty("os.name", "").toLowerCase(Locale.ROOT).contains("win")) {
-            executable.toFile().setExecutable(true);
-        }
-        return executable.toString();
-    }
-
-    /**
      * 按业务数据处理器声明的类型绑定并校验请求数据。
      *
      * @param businessData 原始业务请求数据
-     * @param dataHandler  当前业务数据处理器
+     * @param dataHandler 当前算法输入处理器
      * @param <P>          业务请求数据类型
      * @return 重新序列化后的已校验请求数据
      */
@@ -300,6 +235,51 @@ public class AlgorithmExecutionApplicationService {
         } catch (IllegalArgumentException exception) {
             throw new ServiceException("算法业务数据类型转换失败: " + exception.getMessage());
         }
+    }
+
+    /**
+     * 将算法输入文件上传到执行任务对应的暂存位置。
+     *
+     * @param businessType 算法业务类型
+     * @param executionId  执行日志主键
+     * @param file         算法输入文件
+     * @param storageType  文件存储类型
+     * @return 文件存储标识
+     */
+    private String uploadInputFile(AlgorithmBusinessType businessType,
+                                   long executionId,
+                                   MultipartFile file,
+                                   FileStorageType storageType) {
+        String originalName = sanitizeFileName(file.getOriginalFilename());
+        FileUploadRequest request = FileUploadUtils.buildUploadRequest(
+                file, FileStorageEnum.ALGORITHM, storageType);
+        request.setBusinessType(businessType.getCode());
+        request.setTargetFileKey("staging/" + businessType.getCode()
+                + "/" + executionId + "/" + originalName);
+        FileInfo fileInfo = FileUploadUtils.upload(request);
+        if (fileInfo == null || fileInfo.getFileKey() == null || fileInfo.getFileKey().isBlank()) {
+            throw new ServiceException("文件服务未返回算法输入文件标识");
+        }
+        return fileInfo.getFileKey();
+    }
+
+    /**
+     * 将上传文件名称转换为安全的单层文件名。
+     *
+     * @param originalName 上传文件原始名称
+     * @return 安全文件名
+     */
+    private String sanitizeFileName(String originalName) {
+        if (originalName == null || originalName.isBlank()) {
+            throw new ServiceException("算法输入文件名称不能为空");
+        }
+        String fileName = originalName.replace('\\', '/');
+        fileName = fileName.substring(fileName.lastIndexOf('/') + 1)
+                .replaceAll("[^A-Za-z0-9._-]", "_");
+        if (fileName.isBlank() || ".".equals(fileName) || "..".equals(fileName)) {
+            throw new ServiceException("算法输入文件名称不合法");
+        }
+        return fileName;
     }
 
     /**

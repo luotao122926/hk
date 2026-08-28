@@ -4,10 +4,6 @@ import com.baomidou.mybatisplus.extension.service.IService;
 import com.hk.algorithm.domain.AlgorithmExecutionLog;
 import com.hk.algorithm.domain.dto.AlgorithmExecutionLogDTO;
 import com.hk.algorithm.domain.enums.AlgorithmExecutionStatus;
-import com.hk.common.file.domain.FileDownloadResult;
-
-import java.io.IOException;
-import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -165,9 +161,11 @@ public interface IAlgorithmExecutionService extends IService<AlgorithmExecutionL
      * @param status       最终执行状态
      * @param errorMessage 结果或异常说明
      * @param progress     最终执行进度
+     * @param archiveFileKey 最终执行归档文件标识
      * @return 是否更新成功
      */
-    boolean completeResult(Long executionId, AlgorithmExecutionStatus status, String errorMessage, Integer progress);
+    boolean completeResult(Long executionId, AlgorithmExecutionStatus status,
+                           String errorMessage, Integer progress, String archiveFileKey);
 
     /**
      * 将收口阶段的文件处理异常记录为最终异常状态。
@@ -193,46 +191,4 @@ public interface IAlgorithmExecutionService extends IService<AlgorithmExecutionL
      */
     boolean requestTermination(Long executionId);
 
-    /**
-     * 判断算法执行是否正在终止。
-     *
-     * @param executionId 执行日志主键
-     * @return 是否正在终止
-     */
-    boolean isTerminating(Long executionId);
-
-    /**
-     * 打开指定执行任务保存的最终归档。
-     *
-     * @param executionId 执行日志主键
-     * @return 文件下载结果
-     * @throws Exception 文件存储读取失败时抛出
-     */
-    FileDownloadResult openArchive(Long executionId) throws Exception;
-
-    /**
-     * 将目录中的普通文件压缩到指定ZIP文件并保留相对目录结构。
-     *
-     * @param sourceDirectory 待压缩目录
-     * @param archivePath     ZIP文件路径
-     * @throws IOException 目录遍历或压缩写入失败时抛出
-     */
-    void createArchive(Path sourceDirectory, Path archivePath) throws IOException;
-
-    /**
-     * 将ZIP文件安全解压到指定目录，拒绝越过目标目录的条目。
-     *
-     * @param archivePath     ZIP文件路径
-     * @param targetDirectory 目标目录
-     * @throws IOException ZIP读取或文件写入失败时抛出
-     */
-    void extractArchive(Path archivePath, Path targetDirectory) throws IOException;
-
-    /**
-     * 递归删除受控临时目录，不跟随符号链接。
-     *
-     * @param directory 待删除目录
-     * @throws IOException 目录遍历或删除失败时抛出
-     */
-    void deleteDirectory(Path directory) throws IOException;
 }

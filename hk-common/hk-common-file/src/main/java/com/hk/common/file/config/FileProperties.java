@@ -48,6 +48,11 @@ public class FileProperties {
     private Sandstone sandstone = new Sandstone();
 
     /**
+     * 远程服务器SFTP存储配置。
+     */
+    private RemoteServer remoteServer = new RemoteServer();
+
+    /**
      * 防盗链配置。
      */
     private Referer referer = new Referer();
@@ -148,6 +153,62 @@ public class FileProperties {
          */
         private String domain;
 
+    }
+
+    /**
+     * 远程服务器SFTP存储配置。
+     *
+     * @author hk
+     * @date 2026-08-28 11:00:00
+     */
+    @Setter
+    @Getter
+    public static class RemoteServer {
+
+        /**
+         * 远程服务器地址。
+         */
+        private String host;
+
+        /**
+         * SFTP服务端口。
+         */
+        private int port = 22;
+
+        /**
+         * SFTP登录账号。
+         */
+        private String username;
+
+        /**
+         * SFTP登录密码。
+         */
+        private String password;
+
+        /**
+         * 远程文件保存根目录。
+         */
+        private String basePath;
+
+        /**
+         * 文件外部访问域名或地址前缀。
+         */
+        private String domain;
+
+        /**
+         * 连接超时时间，单位为毫秒。
+         */
+        private int connectTimeoutMillis = 5000;
+
+        /**
+         * 是否校验SSH主机密钥。
+         */
+        private boolean strictHostKeyChecking;
+
+        /**
+         * SSH已知主机文件路径，启用主机密钥校验时必填。
+         */
+        private String knownHostsPath;
     }
 
     /**

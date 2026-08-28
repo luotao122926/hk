@@ -1,9 +1,7 @@
 package com.hk.algorithm.component;
 
 import com.hk.algorithm.domain.AlgorithmExecutionLog;
-import com.hk.algorithm.domain.model.AlgorithmFileContext;
-import com.hk.common.file.domain.FileDownloadResult;
-
+import com.hk.algorithm.domain.model.AlgorithmDataContext;
 import java.nio.file.Path;
 
 /**
@@ -12,7 +10,7 @@ import java.nio.file.Path;
  * @author hk
  * @date 2026-07-31 10:00:00
  */
-public interface AlgorithmFileHandler extends AlgorithmBusinessComponent {
+public interface AlgorithmFileHandler extends AlgorithmBusinessHandler {
 
     /**
      * 获取当前业务算法执行对应的本地工作目录。
@@ -66,9 +64,10 @@ public interface AlgorithmFileHandler extends AlgorithmBusinessComponent {
      * 上传当前文件场景对应的业务文件。
      *
      * @param context 算法文件上下文
+     * @return 上传后的文件存储标识
      * @throws Exception 文件上传失败时抛出
      */
-    void upload(AlgorithmFileContext context) throws Exception;
+    String upload(AlgorithmDataContext<?> context) throws Exception;
 
     /**
      * 下载并准备当前文件场景对应的本地文件。
@@ -76,16 +75,7 @@ public interface AlgorithmFileHandler extends AlgorithmBusinessComponent {
      * @param context 算法文件上下文
      * @throws Exception 文件下载或本地准备失败时抛出
      */
-    void download(AlgorithmFileContext context) throws Exception;
-
-    /**
-     * 打开前端下载使用的最终归档。
-     *
-     * @param context 算法文件上下文
-     * @return 文件下载结果
-     * @throws Exception 文件读取失败时抛出
-     */
-    FileDownloadResult openArchive(AlgorithmFileContext context) throws Exception;
+    void download(AlgorithmDataContext<?> context) throws Exception;
 
     /**
      * 清理当前执行任务不再需要的临时文件。
@@ -93,5 +83,5 @@ public interface AlgorithmFileHandler extends AlgorithmBusinessComponent {
      * @param context 算法文件上下文
      * @throws Exception 文件清理失败时抛出
      */
-    void cleanup(AlgorithmFileContext context) throws Exception;
+    void cleanup(AlgorithmDataContext<?> context) throws Exception;
 }

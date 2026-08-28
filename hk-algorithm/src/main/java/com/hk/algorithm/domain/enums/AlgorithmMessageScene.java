@@ -14,13 +14,5 @@ public enum AlgorithmMessageScene {
     /**
      * 算法进程已经完成。
      */
-    COMPLETED,
-    /**
-     * 唤醒同一业务类型的等待任务。
-     */
-    WAKEUP,
-    /**
-     * 发送业务处理结果提示。
-     */
-    NOTIFY
+    COMPLETED
 }

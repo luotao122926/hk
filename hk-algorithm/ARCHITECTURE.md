@@ -3,9 +3,9 @@
 ## 设计边界
 
 `businessType` 是算法业务能力的唯一分发键。算法模块只强制长期保存
-`algorithm_execution_log`，不保存请求快照、文件元数据、业务处理日志或数据库槽位。
+`algorithm_execution_log`，不保存请求快照、完整文件元数据、业务处理日志或数据库槽位；仅保存最终归档文件标识供下载使用。
 
-每个业务类型提供以下四类组件，并由 `AlgorithmBusinessComponentRegistry` 在启动时统一校验：
+每个业务类型提供以下四类处理器，并由 `AlgorithmBusinessHandlerRegistry` 在启动时统一校验：
 
 ```text
 AlgorithmDataHandler<P>       请求类型、输入生成、输出解析和业务处理
@@ -33,7 +33,7 @@ flowchart TD
     I --> J{"Redis Lua 原子占领槽位"}
     J -->|无可用槽位| G
     J -->|成功| K["CAS 更新 RUNNING 并绑定 workerId"]
-    K --> L["ApplicationService下载输入并按ProcessHandler规格启动"]
+    K --> L["Coordinator下载输入并按ProcessHandler规格启动"]
     L --> M["状态文件监控"]
     M --> N["终态、超时、异常或终止"]
     N --> O["协调器进入 FINALIZING 并上传交接文件"]
@@ -66,12 +66,12 @@ CAS，避免状态文件监控、终止请求和异常回收重复收口。
 AP、BP等业务类型平级注册，不设置默认业务实现，也不允许一个业务Handler继承另一个业务Handler：
 
 ```text
-AP -> ApAlgorithmDataHandler / FileHandler / MessageHandler / ProcessHandler
-BP -> BpAlgorithmDataHandler / FileHandler / MessageHandler / ProcessHandler
+AP -> JsonDataHandler + FileDataHandler / FileHandler / MessageHandler / ProcessHandler
+BP -> JsonDataHandler + FileDataHandler / FileHandler / MessageHandler / ProcessHandler
 ```
 
 启动时校验 `AlgorithmBusinessType`、`business-types`配置、算法定义和四类Handler完整对应，缺失、重复或非法业务类型直接启动失败。运行过程中始终通过一次
-`getRequired(businessType)`取得完整能力集合，避免跨业务混用组件。
+`getRequired(businessType)`取得完整能力集合，避免跨业务混用处理器。
 
 请求泛型只保留在`AlgorithmDataHandler<P>`
 。Assembler、InputFileGenerator、OutputParser和BusinessResultHandler作为DataHandler内部方法；CommandBuilder作为ProcessHandler内部方法，不再作为Spring注册扩展点。
@@ -151,7 +151,8 @@ LOCAL、MQ 和 Redis 使用相同的 `MessagePublisher`、`MessageEnvelope` 和 
 
 ## 文件与进程
 
-数据库不保存文件 key。文件位置通过 `businessType + executionId + 业务固定规则` 推导，下载接口只提供完整归档包，不提供单文件下载。
+输入和交接文件位置通过 `businessType + executionId + 业务固定规则` 推导。最终归档上传后将实际返回的
+`archive_file_key` 写入执行日志，下载接口只依据该字段调用公共文件模块，不再重新推导存储路径。
 
 AP 示例使用以下归档路径，其他业务可在自己的 `AlgorithmFileHandler` 中选择不同格式和存储方式：
 

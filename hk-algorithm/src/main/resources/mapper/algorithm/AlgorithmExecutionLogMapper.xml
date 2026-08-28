@@ -5,12 +5,15 @@
 <mapper namespace="com.hk.algorithm.mapper.AlgorithmExecutionLogMapper">
     <sql id="batchInsertColumns">
         execution_id
-        , algorithm_code, business_type, execution_status, progress, worker_id, pid, lease_expire_time, heartbeat_time, start_time, complete_time, timeout_seconds, version, error_message, create_by, create_time, update_by, update_time, remark
+        , config_id, algorithm_code, business_type, input_type, file_storage_type, execution_status, progress, worker_id, pid, lease_expire_time, heartbeat_time, start_time, complete_time, timeout_seconds, archive_file_key, error_message, create_by, create_time, update_by, update_time, remark
     </sql>
     <sql id="batchInsertValues">
         #{item.executionId},
+        #{item.configId},
         #{item.algorithmCode},
         #{item.businessType},
+        #{item.inputType},
+        #{item.fileStorageType},
         #{item.executionStatus},
         #{item.progress},
         #{item.workerId},
@@ -20,7 +23,7 @@
         #{item.startTime},
         #{item.completeTime},
         #{item.timeoutSeconds},
-        #{item.version},
+        #{item.archiveFileKey},
         #{item.errorMessage},
         #{item.createBy},
         #{item.createTime},
@@ -29,12 +32,21 @@
         #{item.remark}
     </sql>
     <sql id="batchUpdateSet">
+        config_id = case execution_id <foreach collection="list" item="item">
+        when #{item.executionId} then #{item.configId}
+    </foreach> else config_id end,
         algorithm_code = case execution_id <foreach collection="list" item="item">
         when #{item.executionId} then #{item.algorithmCode}
     </foreach> else algorithm_code end,
         business_type = case execution_id <foreach collection="list" item="item">
         when #{item.executionId} then #{item.businessType}
     </foreach> else business_type end,
+        input_type = case execution_id <foreach collection="list" item="item">
+        when #{item.executionId} then #{item.inputType}
+    </foreach> else input_type end,
+        file_storage_type = case execution_id <foreach collection="list" item="item">
+        when #{item.executionId} then #{item.fileStorageType}
+    </foreach> else file_storage_type end,
         execution_status = case execution_id <foreach collection="list" item="item">
         when #{item.executionId} then #{item.executionStatus}
     </foreach> else execution_status end,
@@ -62,9 +74,9 @@
         timeout_seconds = case execution_id <foreach collection="list" item="item">
         when #{item.executionId} then #{item.timeoutSeconds}
     </foreach> else timeout_seconds end,
-        version = case execution_id <foreach collection="list" item="item">
-        when #{item.executionId} then #{item.version}
-    </foreach> else version end,
+        archive_file_key = case execution_id <foreach collection="list" item="item">
+        when #{item.executionId} then #{item.archiveFileKey}
+    </foreach> else archive_file_key end,
         error_message = case execution_id <foreach collection="list" item="item">
         when #{item.executionId} then #{item.errorMessage}
     </foreach> else error_message end,
@@ -87,11 +99,17 @@
             <if test="executionId != null">
                 and execution_id = #{executionId}
             </if>
+            <if test="configId != null">
+                and config_id = #{configId}
+            </if>
             <if test="algorithmCode != null and algorithmCode != ''">
                 and algorithm_code = #{algorithmCode}
             </if>
             <if test="businessType != null and businessType != ''">
                 and business_type = #{businessType}
+            </if>
+            <if test="inputType != null and inputType != ''">
+                and input_type = #{inputType}
             </if>
             <if test="executionStatus != null and executionStatus != ''">
                 and execution_status = #{executionStatus}
@@ -153,7 +171,6 @@
             lease_expire_time = #{leaseExpireTime},
             heartbeat_time    = now(),
             start_time        = now(),
-            version           = version + 1,
             update_time       = now()
         where execution_id = #{executionId}
           and execution_status = 'QUEUED'
@@ -179,8 +196,7 @@
     <update id="beginFinalizing">
         update algorithm_execution_log
         set execution_status = 'FINALIZING',
-            update_time      = now(),
-            version          = version + 1
+            update_time      = now()
         where execution_id = #{executionId}
           and execution_status in ('RUNNING', 'TERMINATING')
     </update>
@@ -188,8 +204,7 @@
     <update id="beginFinalizingExpired">
         update algorithm_execution_log
         set execution_status = 'FINALIZING',
-            update_time      = now(),
-            version          = version + 1
+            update_time      = now()
         where execution_id = #{executionId}
           and execution_status in ('RUNNING', 'TERMINATING')
           and lease_expire_time &lt; now()
@@ -206,7 +221,6 @@
                                    else 'TERMINATING'
                 end,
             error_message    = '用户请求终止算法运算',
-            version          = version + 1,
             update_time      = now()
         where execution_id = #{executionId}
           and execution_status in (

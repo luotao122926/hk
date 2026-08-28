@@ -1,4 +1,4 @@
-package com.hk.algorithm.support;
+package com.hk.common.file.client;
 
 import org.jspecify.annotations.NonNull;
 import org.springframework.web.multipart.MultipartFile;
@@ -11,10 +11,10 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 
 /**
- * 基于磁盘路径的表单文件适配器，用于将本地临时归档交给 hk-common-file 上传。
+ * 基于磁盘路径的上传文件适配器。
  *
  * @author hk
- * @date 2026-07-29 09:31:17
+ * @date 2026-08-28 14:30:00
  */
 public class PathMultipartFile implements MultipartFile {
 
@@ -29,9 +29,9 @@ public class PathMultipartFile implements MultipartFile {
     private final String contentType;
 
     /**
-     * 创建基于磁盘路径的表单文件适配器。
+     * 创建基于磁盘路径的上传文件适配器。
      *
-     * @param path        源文件路径
+     * @param path 源文件路径
      * @param contentType 文件内容类型
      */
     public PathMultipartFile(Path path, String contentType) {
@@ -70,9 +70,9 @@ public class PathMultipartFile implements MultipartFile {
     }
 
     /**
-     * 判断文件内容是否为空。
+     * 判断文件是否为空。
      *
-     * @return 文件内容是否为空
+     * @return 文件是否为空
      */
     @Override
     public boolean isEmpty() {
@@ -80,9 +80,9 @@ public class PathMultipartFile implements MultipartFile {
     }
 
     /**
-     * 获取文件字节大小。
+     * 获取文件字节数。
      *
-     * @return 文件字节大小
+     * @return 文件字节数
      */
     @Override
     public long getSize() {
@@ -116,7 +116,7 @@ public class PathMultipartFile implements MultipartFile {
     }
 
     /**
-     * 将文件复制到目标位置。
+     * 将源文件复制到目标文件。
      *
      * @param destination 目标文件
      * @throws IOException 文件复制失败时抛出
@@ -127,7 +127,7 @@ public class PathMultipartFile implements MultipartFile {
     }
 
     /**
-     * 将文件复制到目标路径。
+     * 将源文件复制到目标路径。
      *
      * @param destination 目标路径
      * @throws IOException 文件复制失败时抛出

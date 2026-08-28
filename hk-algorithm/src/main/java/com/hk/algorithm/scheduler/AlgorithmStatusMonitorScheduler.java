@@ -1,13 +1,15 @@
 package com.hk.algorithm.scheduler;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.hk.algorithm.component.AlgorithmBusinessComponentRegistry;
+import com.hk.algorithm.component.AlgorithmBusinessHandlerRegistry;
 import com.hk.algorithm.config.AlgorithmExecutionProperties;
+import com.hk.algorithm.domain.AlgorithmExecutionConfig;
 import com.hk.algorithm.domain.AlgorithmExecutionLog;
 import com.hk.algorithm.domain.enums.AlgorithmExecutionStatus;
 import com.hk.algorithm.domain.enums.AlgorithmResultCode;
 import com.hk.algorithm.domain.model.AlgorithmStatusFile;
 import com.hk.algorithm.service.AlgorithmExecutionCoordinator;
+import com.hk.algorithm.service.IAlgorithmExecutionConfigService;
 import com.hk.algorithm.service.IAlgorithmExecutionService;
 import com.hk.algorithm.support.AlgorithmProcessRegistry;
 import com.hk.algorithm.support.AlgorithmWorkerIdentity;
@@ -43,6 +45,10 @@ public class AlgorithmStatusMonitorScheduler {
      */
     private final IAlgorithmExecutionService executionService;
     /**
+     * 算法执行配置服务。
+     */
+    private final IAlgorithmExecutionConfigService executionConfigService;
+    /**
      * 算法执行统一协调器。
      */
     private final AlgorithmExecutionCoordinator executionCoordinator;
@@ -57,7 +63,7 @@ public class AlgorithmStatusMonitorScheduler {
     /**
      * 算法业务组件注册中心。
      */
-    private final AlgorithmBusinessComponentRegistry componentRegistry;
+    private final AlgorithmBusinessHandlerRegistry componentRegistry;
 
     /**
      * 创建算法状态文件监控任务。
@@ -65,6 +71,7 @@ public class AlgorithmStatusMonitorScheduler {
      * @param objectMapper         JSON 反序列化器
      * @param properties           算法执行配置
      * @param executionService     算法执行标准服务
+     * @param executionConfigService 算法执行配置服务
      * @param executionCoordinator 算法执行统一协调器
      * @param processRegistry      当前节点算法进程注册表
      * @param workerIdentity       当前执行节点标识提供器
@@ -73,13 +80,15 @@ public class AlgorithmStatusMonitorScheduler {
     public AlgorithmStatusMonitorScheduler(ObjectMapper objectMapper,
                                            AlgorithmExecutionProperties properties,
                                            IAlgorithmExecutionService executionService,
+                                           IAlgorithmExecutionConfigService executionConfigService,
                                            AlgorithmExecutionCoordinator executionCoordinator,
                                            AlgorithmProcessRegistry processRegistry,
                                            AlgorithmWorkerIdentity workerIdentity,
-                                           AlgorithmBusinessComponentRegistry componentRegistry) {
+                                           AlgorithmBusinessHandlerRegistry componentRegistry) {
         this.objectMapper = objectMapper;
         this.properties = properties;
         this.executionService = executionService;
+        this.executionConfigService = executionConfigService;
         this.executionCoordinator = executionCoordinator;
         this.processRegistry = processRegistry;
         this.workerIdentity = workerIdentity;
@@ -115,9 +124,7 @@ public class AlgorithmStatusMonitorScheduler {
                     AlgorithmResultCode.CANCELLED, "用户请求终止算法运算");
             return;
         }
-        String algorithmCode = properties.getRequiredBusinessPolicy(execution.getBusinessType()).getAlgorithmCode();
-        AlgorithmExecutionProperties.Definition definition =
-                properties.getRequiredDefinition(algorithmCode);
+        AlgorithmExecutionConfig config = executionConfigService.getRequired(execution);
         Path statusPath = componentRegistry.getRequired(execution)
                 .fileHandler().resolveStatusPath(execution);
         if (Files.isRegularFile(statusPath)) {
@@ -131,9 +138,9 @@ public class AlgorithmStatusMonitorScheduler {
             validateStatus(execution, statusFile);
             executionService.observeStatus(
                     execution.getExecutionId(), execution.getWorkerId(), statusFile.getProgress());
-            if (definition.getTerminalStatusCodes().contains(statusFile.getStatusCode())) {
+            if (config.getTerminalStatusCodes().contains(statusFile.getStatusCode())) {
                 executionCoordinator.completeFromStatus(execution.getExecutionId(), statusFile,
-                        resolveResultCode(definition, statusFile.getStatusCode()));
+                        resolveResultCode(config, statusFile.getStatusCode()));
                 return;
             }
         }
@@ -165,9 +172,8 @@ public class AlgorithmStatusMonitorScheduler {
         if (!Objects.equals(execution.getExecutionId(), statusFile.getExecutionId())) {
             throw new IllegalArgumentException("算法状态文件的执行标识不匹配");
         }
-        if (statusFile.getSequence() == null || statusFile.getSequence() < 1L
-                || statusFile.getStatusCode() == null || statusFile.getStatusCode().isBlank()) {
-            throw new IllegalArgumentException("算法状态文件缺少有效的序号或状态编码");
+        if (statusFile.getStatusCode() == null || statusFile.getStatusCode().isBlank()) {
+            throw new IllegalArgumentException("算法状态文件缺少有效的状态编码");
         }
     }
 
@@ -185,13 +191,13 @@ public class AlgorithmStatusMonitorScheduler {
     /**
      * 将算法原始终态编码转换为统一结果编码。
      *
-     * @param definition 算法定义
+     * @param config 算法执行配置
      * @param statusCode 算法原始状态编码
      * @return 统一算法结果编码
      */
-    private AlgorithmResultCode resolveResultCode(AlgorithmExecutionProperties.Definition definition,
+    private AlgorithmResultCode resolveResultCode(AlgorithmExecutionConfig config,
                                                   String statusCode) {
-        if (definition.getSuccessStatusCodes().contains(statusCode)) {
+        if (config.getSuccessStatusCodes().contains(statusCode)) {
             return AlgorithmResultCode.SUCCESS;
         }
         if (AlgorithmResultCode.CANCELLED.name().equals(statusCode)) {
