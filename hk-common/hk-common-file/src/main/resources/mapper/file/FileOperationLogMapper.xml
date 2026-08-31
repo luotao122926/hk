@@ -1,23 +1,18 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hk.common.file.mapper.FileOperationLogMapper">
-    <resultMap id="FileOperationLogResult" type="com.hk.common.file.log.FileOperationLog">
-        <id property="fileLogId" column="file_log_id"/>
-    </resultMap>
+    <resultMap id="FileOperationLogResult" type="com.hk.common.file.log.FileOperationLog"><id property="fileLogId" column="file_log_id"/></resultMap>
     <sql id="baseColumns">file_log_id, business_type, operation_type, status, storage_type, download_type, file_name, file_key, file_url, file_size, total_count, success_count, error_count, error_message, cost_time, oper_name, create_by, create_time, update_by, update_time, remark</sql>
     <sql id="batchInsertColumns">business_type, operation_type, status, storage_type, download_type, file_name, file_key, file_url, file_size, total_count, success_count, error_count, error_message, cost_time, oper_name, create_by, create_time, update_by, update_time, remark</sql>
     <sql id="batchInsertValues">#{item.businessType}, #{item.operationType}, #{item.status}, #{item.storageType}, #{item.downloadType}, #{item.fileName}, #{item.fileKey}, #{item.fileUrl}, #{item.fileSize}, #{item.totalCount}, #{item.successCount}, #{item.errorCount}, #{item.errorMessage}, #{item.costTime}, #{item.operName}, #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime}, #{item.remark}</sql>
-    <sql id="batchUpdateSet">
-        status = case file_log_id <foreach collection="list" item="item"><if test="item.status != null">when #{item.fileLogId} then #{item.status}</if></foreach> else status end,
-        file_url = case file_log_id <foreach collection="list" item="item"><if test="item.fileUrl != null">when #{item.fileLogId} then #{item.fileUrl}</if></foreach> else file_url end,
-        success_count = case file_log_id <foreach collection="list" item="item"><if test="item.successCount != null">when #{item.fileLogId} then #{item.successCount}</if></foreach> else success_count end,
-        error_count = case file_log_id <foreach collection="list" item="item"><if test="item.errorCount != null">when #{item.fileLogId} then #{item.errorCount}</if></foreach> else error_count end,
-        error_message = case file_log_id <foreach collection="list" item="item"><if test="item.errorMessage != null">when #{item.fileLogId} then #{item.errorMessage}</if></foreach> else error_message end,
-        cost_time = case file_log_id <foreach collection="list" item="item"><if test="item.costTime != null">when #{item.fileLogId} then #{item.costTime}</if></foreach> else cost_time end,
-        update_by = case file_log_id <foreach collection="list" item="item"><if test="item.updateBy != null">when #{item.fileLogId} then #{item.updateBy}</if></foreach> else update_by end,
-        update_time = case file_log_id <foreach collection="list" item="item"><if test="item.updateTime != null">when #{item.fileLogId} then #{item.updateTime}</if></foreach> else update_time end,
-        remark = case file_log_id <foreach collection="list" item="item"><if test="item.remark != null">when #{item.fileLogId} then #{item.remark}</if></foreach> else remark end
-    </sql>
     <insert id="executeBatchInsert" parameterType="java.util.List" useGeneratedKeys="true" keyProperty="fileLogId">insert into sys_file_operation_log (<include refid="batchInsertColumns"/>) values <foreach collection="list" item="item" separator=",">(<include refid="batchInsertValues"/>)</foreach></insert>
-    <update id="executeBatchUpdate" parameterType="java.util.List">update sys_file_operation_log set <include refid="batchUpdateSet"/> where file_log_id in <foreach collection="list" item="item" open="(" separator="," close=")">#{item.fileLogId}</foreach></update>
+    <select id="selectFileOperationLogList" parameterType="com.hk.common.file.log.FileOperationLogQuery" resultMap="FileOperationLogResult">
+        select <include refid="baseColumns"/> from sys_file_operation_log
+        <where>
+            <if test="businessType != null and businessType != ''">and business_type = #{businessType}</if>
+            <if test="operationType != null and operationType != ''">and operation_type = #{operationType}</if>
+            <if test="status != null and status != ''">and status = #{status}</if>
+            <if test="storageType != null and storageType != ''">and storage_type = #{storageType}</if>
+        </where>
+    </select>
 </mapper>

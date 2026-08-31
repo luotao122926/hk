@@ -14,4 +14,5 @@ import org.springframework.context.annotation.ComponentScan;
 @EnableConfigurationProperties(FileProperties.class)
 @ComponentScan(basePackages = "com.hk.common.file")
 public class FileAutoConfiguration {
+
 }

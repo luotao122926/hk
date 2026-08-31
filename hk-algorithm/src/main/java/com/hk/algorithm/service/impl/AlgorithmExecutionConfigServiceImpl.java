@@ -10,6 +10,7 @@ import com.hk.algorithm.mapper.AlgorithmExecutionConfigMapper;
 import com.hk.algorithm.service.IAlgorithmExecutionConfigService;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.mybatis.service.BatchServiceImpl;
+import com.hk.common.core.utils.StringUtils;
 import com.hk.message.core.enums.MessageChannelType;
 import org.springframework.stereotype.Service;
 
@@ -96,7 +97,7 @@ public class AlgorithmExecutionConfigServiceImpl
      * @param config 待校验算法执行配置
      */
     private void validate(AlgorithmExecutionConfig config) {
-        if (isBlank(config.getAlgorithmCode())) {
+        if (StringUtils.isEmpty(config.getAlgorithmCode())) {
             throw new ServiceException("算法执行配置缺少算法编码: " + config.getConfigId());
         }
         if (config.getFileStorageType() == null) {
@@ -105,10 +106,10 @@ public class AlgorithmExecutionConfigServiceImpl
         if (config.getTimeoutSeconds() == null || config.getTimeoutSeconds() <= 0) {
             throw new ServiceException("算法执行配置的超时时间必须大于0: " + config.getConfigId());
         }
-        if (isEmpty(config.getWindowsCommand()) && isEmpty(config.getLinuxCommand())) {
+        if (StringUtils.isEmpty(config.getWindowsCommand()) && StringUtils.isEmpty(config.getLinuxCommand())) {
             throw new ServiceException("算法执行配置至少需要一个操作系统命令: " + config.getConfigId());
         }
-        if (isEmpty(config.getTerminalStatusCodes()) || isEmpty(config.getSuccessStatusCodes())) {
+        if (StringUtils.isEmpty(config.getTerminalStatusCodes()) || StringUtils.isEmpty(config.getSuccessStatusCodes())) {
             throw new ServiceException("算法执行配置缺少终态或成功状态编码: " + config.getConfigId());
         }
         MessageChannelType channelType;
@@ -118,10 +119,10 @@ public class AlgorithmExecutionConfigServiceImpl
         } catch (RuntimeException exception) {
             throw new ServiceException("算法执行配置的消息通道无效: " + config.getMessageChannel());
         }
-        if (channelType != MessageChannelType.LOCAL && isBlank(config.getMessageSendType())) {
+        if (channelType != MessageChannelType.LOCAL && StringUtils.isEmpty(config.getMessageSendType())) {
             throw new ServiceException("算法执行配置缺少次级消息发送类型: " + config.getConfigId());
         }
-        if (!isBlank(config.getMessagePromptType())) {
+        if (StringUtils.isNotEmpty(config.getMessagePromptType())) {
             try {
                 AlgorithmMessagePromptType.valueOf(
                         config.getMessagePromptType().trim().toUpperCase(Locale.ROOT));
@@ -130,25 +131,5 @@ public class AlgorithmExecutionConfigServiceImpl
                         + config.getMessagePromptType());
             }
         }
-    }
-
-    /**
-     * 判断字符串是否为空。
-     *
-     * @param value 待判断字符串
-     * @return 字符串是否为空
-     */
-    private boolean isBlank(String value) {
-        return value == null || value.isBlank();
-    }
-
-    /**
-     * 判断字符串列表是否为空。
-     *
-     * @param values 待判断字符串列表
-     * @return 字符串列表是否为空
-     */
-    private boolean isEmpty(List<String> values) {
-        return values == null || values.isEmpty();
     }
 }

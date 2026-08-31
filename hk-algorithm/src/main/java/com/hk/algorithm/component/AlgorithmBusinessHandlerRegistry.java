@@ -28,22 +28,20 @@ public class AlgorithmBusinessHandlerRegistry {
     /**
      * 创建统一算法业务处理器注册中心。
      *
-     * @param dataHandlers   算法数据处理器列表
-     * @param fileHandlers    算法文件处理器列表
-     * @param messageHandlers 算法消息处理器列表
-     * @param processHandlers 算法进程处理器列表
+     * @param businessHandlers 所有已注册的算法业务处理器
      */
-    public AlgorithmBusinessHandlerRegistry(List<AlgorithmDataHandler<?>> dataHandlers,
-                                              List<AlgorithmFileHandler> fileHandlers,
-                                              List<AlgorithmMessageHandler> messageHandlers,
-                                              List<AlgorithmProcessHandler> processHandlers) {
+    public AlgorithmBusinessHandlerRegistry(List<AlgorithmBusinessHandler> businessHandlers) {
         Map<AlgorithmBusinessType, Map<AlgorithmInputType, AlgorithmDataHandler<?>>> dataHandlerMap =
-                indexDataHandlers(dataHandlers);
-        Map<AlgorithmBusinessType, AlgorithmFileHandler> fileMap = index(fileHandlers, "算法文件处理器");
-        Map<AlgorithmBusinessType, AlgorithmMessageHandler> messageMap = index(messageHandlers,
-                "算法消息处理器");
-        Map<AlgorithmBusinessType, AlgorithmProcessHandler> processMap = index(processHandlers,
-                "算法进程处理器");
+                new EnumMap<>(AlgorithmBusinessType.class);
+        Map<AlgorithmBusinessType, AlgorithmFileHandler> fileMap =
+                new EnumMap<>(AlgorithmBusinessType.class);
+        Map<AlgorithmBusinessType, AlgorithmMessageHandler> messageMap =
+                new EnumMap<>(AlgorithmBusinessType.class);
+        Map<AlgorithmBusinessType, AlgorithmProcessHandler> processMap =
+                new EnumMap<>(AlgorithmBusinessType.class);
+        for (AlgorithmBusinessHandler handler : businessHandlers) {
+            registerCapabilities(handler, dataHandlerMap, fileMap, messageMap, processMap);
+        }
         for (AlgorithmBusinessType businessType : AlgorithmBusinessType.values()) {
             Map<AlgorithmInputType, AlgorithmDataHandler<?>> businessDataHandlers =
                     dataHandlerMap.get(businessType);
@@ -112,45 +110,70 @@ public class AlgorithmBusinessHandlerRegistry {
     }
 
     /**
-     * 按业务类型和输入类型建立算法数据处理器索引。
+     * 识别单个业务处理器实现的能力接口并注册到对应索引。
      *
-     * @param values 算法数据处理器列表
+     * @param handler         待识别的算法业务处理器
+     * @param dataHandlers    数据处理器索引
+     * @param fileHandlers    文件处理器索引
+     * @param messageHandlers 消息处理器索引
+     * @param processHandlers 进程处理器索引
      */
-    private Map<AlgorithmBusinessType, Map<AlgorithmInputType, AlgorithmDataHandler<?>>> indexDataHandlers(
-            List<AlgorithmDataHandler<?>> values) {
-        Map<AlgorithmBusinessType, Map<AlgorithmInputType, AlgorithmDataHandler<?>>> result =
-                new EnumMap<>(AlgorithmBusinessType.class);
-        for (AlgorithmDataHandler<?> handler : values) {
-            Map<AlgorithmInputType, AlgorithmDataHandler<?>> businessHandlers =
-                    result.computeIfAbsent(handler.getBusinessType(),
-                            ignored -> new EnumMap<>(AlgorithmInputType.class));
-            AlgorithmDataHandler<?> previous = businessHandlers.put(handler.getInputType(), handler);
-            if (previous != null) {
-                throw new ServiceException("算法数据处理器重复注册: "
-                        + handler.getInputType() + ":" + handler.getBusinessType());
-            }
+    private void registerCapabilities(
+            AlgorithmBusinessHandler handler,
+            Map<AlgorithmBusinessType, Map<AlgorithmInputType, AlgorithmDataHandler<?>>> dataHandlers,
+            Map<AlgorithmBusinessType, AlgorithmFileHandler> fileHandlers,
+            Map<AlgorithmBusinessType, AlgorithmMessageHandler> messageHandlers,
+            Map<AlgorithmBusinessType, AlgorithmProcessHandler> processHandlers) {
+        if (handler instanceof AlgorithmDataHandler<?> dataHandler) {
+            registerDataHandler(dataHandlers, dataHandler);
         }
-        return result;
+        if (handler instanceof AlgorithmFileHandler fileHandler) {
+            register(fileHandlers, handler.getBusinessType(), fileHandler, "算法文件处理器");
+        }
+        if (handler instanceof AlgorithmMessageHandler messageHandler) {
+            register(messageHandlers, handler.getBusinessType(), messageHandler, "算法消息处理器");
+        }
+        if (handler instanceof AlgorithmProcessHandler processHandler) {
+            register(processHandlers, handler.getBusinessType(), processHandler, "算法进程处理器");
+        }
     }
 
     /**
-     * 将同类业务处理器建立为业务类型索引。
+     * 将算法数据处理器注册到业务类型和输入类型二级索引。
      *
-     * @param values        同类业务处理器列表
-     * @param componentName 处理器名称
-     * @param <T>           业务处理器类型
-     * @return 按业务类型建立的处理器索引
+     * @param handlers 数据处理器索引
+     * @param handler  待注册的数据处理器
      */
-    private <T extends AlgorithmBusinessHandler> Map<AlgorithmBusinessType, T> index(
-            List<T> values, String componentName) {
-        Map<AlgorithmBusinessType, T> result = new EnumMap<>(AlgorithmBusinessType.class);
-        for (T value : values) {
-            T previous = result.put(value.getBusinessType(), value);
-            if (previous != null) {
-                throw new ServiceException(componentName + "重复注册: " + value.getBusinessType());
-            }
+    private void registerDataHandler(
+            Map<AlgorithmBusinessType, Map<AlgorithmInputType, AlgorithmDataHandler<?>>> handlers,
+            AlgorithmDataHandler<?> handler) {
+        Map<AlgorithmInputType, AlgorithmDataHandler<?>> businessHandlers =
+                handlers.computeIfAbsent(handler.getBusinessType(),
+                        ignored -> new EnumMap<>(AlgorithmInputType.class));
+        AlgorithmDataHandler<?> previous = businessHandlers.put(handler.getInputType(), handler);
+        if (previous != null) {
+            throw new ServiceException("算法数据处理器重复注册: "
+                    + handler.getInputType() + ":" + handler.getBusinessType());
         }
-        return result;
+    }
+
+    /**
+     * 将单一能力处理器注册到业务类型索引。
+     *
+     * @param handlers     处理器索引
+     * @param businessType 算法业务类型
+     * @param handler      待注册处理器
+     * @param handlerName  处理器名称
+     * @param <T>          处理器类型
+     */
+    private <T> void register(Map<AlgorithmBusinessType, T> handlers,
+                              AlgorithmBusinessType businessType,
+                              T handler,
+                              String handlerName) {
+        T previous = handlers.put(businessType, handler);
+        if (previous != null) {
+            throw new ServiceException(handlerName + "重复注册: " + businessType);
+        }
     }
 
     /**

@@ -30,18 +30,8 @@ public class ApAlgorithmFileDataHandler extends AbstractFileDataHandler {
      */
     public ApAlgorithmFileDataHandler(ApAlgorithmFileHandler fileHandler,
                                       ApAlgorithmJsonDataHandler jsonDataHandler) {
-        super(fileHandler);
+        super(AlgorithmBusinessType.AP, fileHandler);
         this.jsonDataHandler = jsonDataHandler;
-    }
-
-    /**
-     * 获取当前处理器支持的业务类型。
-     *
-     * @return 生产计划业务类型
-     */
-    @Override
-    public AlgorithmBusinessType getBusinessType() {
-        return AlgorithmBusinessType.AP;
     }
 
     /**

@@ -1,8 +1,8 @@
 package com.hk.common.log.service;
 
-import com.hk.common.core.constant.SecurityConstants;
-import com.hk.system.api.RemoteLogService;
 import com.hk.system.api.domain.dto.OperLogDTO;
+import com.hk.common.log.domain.OperLog;
+import com.hk.common.log.mapper.OperLogMapper;
 import jakarta.annotation.Resource;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
@@ -17,7 +17,7 @@ import org.springframework.stereotype.Service;
 public class AsyncLogService {
 
     @Resource
-    private RemoteLogService remoteLogService;
+    private OperLogMapper operLogMapper;
 
     /**
      * 异步发送系统操作日志。
@@ -27,7 +27,38 @@ public class AsyncLogService {
      */
     @Async
     public void saveSysLog(OperLogDTO operLog) throws Exception {
-        remoteLogService.saveLog(operLog, SecurityConstants.INNER);
+        if (operLog == null) {
+            return;
+        }
+        OperLog entity = new OperLog();
+        entity.setTitle(operLog.getTitle());
+        entity.setBusinessType(operLog.getBusinessType());
+        entity.setMethod(operLog.getMethod());
+        entity.setRequestMethod(operLog.getRequestMethod());
+        entity.setOperatorType(operLog.getOperatorType());
+        entity.setOperName(operLog.getOperName());
+        entity.setDeptName(operLog.getDeptName());
+        entity.setOperUrl(operLog.getOperUrl());
+        entity.setOperIp(operLog.getOperIp());
+        entity.setOperParam(operLog.getOperParam());
+        entity.setJsonResult(operLog.getJsonResult());
+        entity.setStatus(parseInteger(operLog.getStatus()));
+        entity.setErrorMsg(operLog.getErrorMsg());
+        entity.setOperTime(operLog.getOperTime());
+        entity.setCostTime(operLog.getCostTime());
+        entity.setCreateBy(operLog.getOperName());
+        entity.setUpdateBy(operLog.getOperName());
+        operLogMapper.insert(entity);
+    }
+
+    /**
+     * 将字符串数值转换为整型日志字段。
+     *
+     * @param value 字符串数值
+     * @return 整型值
+     */
+    private Integer parseInteger(String value) {
+        return value == null || value.isBlank() ? null : Integer.valueOf(value);
     }
 }
 

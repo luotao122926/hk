@@ -49,18 +49,9 @@ public class ApAlgorithmJsonDataHandler extends AbstractJsonNodeDataHandler<Json
      */
     public ApAlgorithmJsonDataHandler(ObjectMapper objectMapper,
                                        ApAlgorithmFileHandler fileHandler) {
+        super(AlgorithmBusinessType.AP);
         this.objectMapper = objectMapper;
         this.fileHandler = fileHandler;
-    }
-
-    /**
-     * 获取当前处理器支持的业务类型。
-     *
-     * @return AP业务类型
-     */
-    @Override
-    public AlgorithmBusinessType getBusinessType() {
-        return AlgorithmBusinessType.AP;
     }
 
     /**

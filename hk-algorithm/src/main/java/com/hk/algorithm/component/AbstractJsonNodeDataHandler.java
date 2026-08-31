@@ -1,8 +1,8 @@
 package com.hk.algorithm.component;
 
+import com.hk.algorithm.domain.enums.AlgorithmBusinessType;
 import com.hk.algorithm.domain.enums.AlgorithmInputType;
 import com.hk.algorithm.domain.model.AlgorithmDataContext;
-import com.hk.common.core.exception.ServiceException;
 
 /**
  * JSON算法输入公共处理模板，统一校验输入后交由具体业务生成算法文件。
@@ -11,7 +11,17 @@ import com.hk.common.core.exception.ServiceException;
  * @author hk
  * @date 2026-08-28 10:00:00
  */
-public abstract class AbstractJsonNodeDataHandler<P> implements AlgorithmDataHandler<P> {
+public abstract class AbstractJsonNodeDataHandler<P> extends AbstractAlgorithmHandler
+        implements AlgorithmDataHandler<P> {
+
+    /**
+     * 创建指定业务类型的JSON算法数据处理器。
+     *
+     * @param businessType 算法业务类型
+     */
+    protected AbstractJsonNodeDataHandler(AlgorithmBusinessType businessType) {
+        super(businessType);
+    }
 
     /**
      * 固定返回JSON输入类型。
@@ -31,9 +41,7 @@ public abstract class AbstractJsonNodeDataHandler<P> implements AlgorithmDataHan
      */
     @Override
     public final void prepareInput(AlgorithmDataContext<P> context) throws Exception {
-        if (context == null || context.getBusinessData() == null) {
-            throw new ServiceException("算法JSON输入数据不能为空");
-        }
+        requireBusinessData(context);
         prepareJsonInput(context);
     }
 

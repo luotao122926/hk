@@ -9,15 +9,16 @@ import com.hk.algorithm.domain.AlgorithmExecutionLog;
 import com.hk.algorithm.domain.enums.AlgorithmExecutionStatus;
 import com.hk.algorithm.domain.enums.AlgorithmFileScene;
 import com.hk.algorithm.domain.enums.AlgorithmMessageScene;
-import com.hk.algorithm.domain.enums.AlgorithmResultCode;
 import com.hk.algorithm.domain.model.AlgorithmDataContext;
 import com.hk.algorithm.domain.model.AlgorithmMessage;
 import com.hk.algorithm.domain.model.AlgorithmProcessContext;
 import com.hk.algorithm.domain.model.AlgorithmProcessSpec;
 import com.hk.algorithm.domain.model.AlgorithmStatusFile;
 import com.hk.algorithm.support.AlgorithmExecutionSlotSupport;
+import com.hk.algorithm.support.AlgorithmMessageSupport;
 import com.hk.algorithm.support.AlgorithmProcessRegistry;
 import com.hk.algorithm.support.AlgorithmWorkerIdentity;
+import com.hk.algorithm.utils.AlgorithmUtils;
 import com.hk.common.core.exception.ServiceException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -31,7 +32,6 @@ import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -158,7 +158,7 @@ public final class AlgorithmExecutionCoordinator {
         if (AlgorithmExecutionStatus.TERMINATING.name().equals(updated.getExecutionStatus())) {
             if (workerIdentity.getWorkerId().equals(updated.getWorkerId())) {
                 processRegistry.terminate(executionId);
-                completeAbnormal(executionId, AlgorithmResultCode.CANCELLED, "用户请求终止算法运算");
+                completeAbnormal(executionId, AlgorithmExecutionStatus.CANCELLED, "用户请求终止算法运算");
             }
         } else {
             dispatchAvailable();
@@ -171,23 +171,23 @@ public final class AlgorithmExecutionCoordinator {
      *
      * @param executionId 执行日志主键
      * @param statusFile  算法状态文件内容
-     * @param resultCode  归一化算法结果编码
+     * @param resultCode  归一化算法结果状态
      */
     public void completeFromStatus(Long executionId,
                                    AlgorithmStatusFile statusFile,
-                                   AlgorithmResultCode resultCode) {
+                                   AlgorithmExecutionStatus resultCode) {
         completeExecution(executionId, statusFile, resultCode, statusFile.getMessage(), false);
     }
 
     /**
-     * 使用指定结果编码完成异常算法执行收口。
+     * 使用指定结果状态完成异常算法执行收口。
      *
      * @param executionId  执行日志主键
-     * @param resultCode   归一化算法结果编码
+     * @param resultCode   归一化算法结果状态
      * @param errorMessage 异常说明
      */
     public void completeAbnormal(Long executionId,
-                                 AlgorithmResultCode resultCode,
+                                 AlgorithmExecutionStatus resultCode,
                                  String errorMessage) {
         completeExecution(executionId, null, resultCode, errorMessage, false);
     }
@@ -202,7 +202,7 @@ public final class AlgorithmExecutionCoordinator {
         boolean terminating = AlgorithmExecutionStatus.TERMINATING.name()
                 .equals(executionService.getRequired(executionId).getExecutionStatus());
         completeExecution(executionId, null,
-                terminating ? AlgorithmResultCode.CANCELLED : AlgorithmResultCode.ABNORMAL_END,
+                terminating ? AlgorithmExecutionStatus.CANCELLED : AlgorithmExecutionStatus.ABNORMAL,
                 terminating ? "用户请求终止算法运算" : errorMessage, true);
     }
 
@@ -260,7 +260,7 @@ public final class AlgorithmExecutionCoordinator {
             launcherExecutor.execute(() -> launch(execution));
         } catch (RejectedExecutionException exception) {
             completeAbnormal(execution.getExecutionId(),
-                    AlgorithmResultCode.ABNORMAL_END, "算法进程启动线程池已满");
+                    AlgorithmExecutionStatus.ABNORMAL, "算法进程启动线程池已满");
         }
     }
 
@@ -273,7 +273,7 @@ public final class AlgorithmExecutionCoordinator {
         try {
             startExecution(execution, componentRegistry.getRequired(execution));
         } catch (Exception exception) {
-            completeAbnormal(execution.getExecutionId(), AlgorithmResultCode.ABNORMAL_END,
+            completeAbnormal(execution.getExecutionId(), AlgorithmExecutionStatus.ABNORMAL,
                     "算法进程启动失败: " + exception.getMessage());
         }
     }
@@ -368,7 +368,7 @@ public final class AlgorithmExecutionCoordinator {
         if (!executable.startsWith(scriptRoot) || !Files.isRegularFile(executable)) {
             throw new ServiceException("算法可执行文件不存在或超出受控目录: " + executable);
         }
-        if (!System.getProperty("os.name", "").toLowerCase(Locale.ROOT).contains("win")) {
+        if (!AlgorithmUtils.isWindows()) {
             executable.toFile().setExecutable(true);
         }
         return executable.toString();
@@ -385,7 +385,7 @@ public final class AlgorithmExecutionCoordinator {
      */
     private void completeExecution(Long executionId,
                                    AlgorithmStatusFile statusFile,
-                                   AlgorithmResultCode resultCode,
+                                   AlgorithmExecutionStatus resultCode,
                                    String message,
                                    boolean expired) {
         boolean terminating = AlgorithmExecutionStatus.TERMINATING.name()
@@ -395,14 +395,14 @@ public final class AlgorithmExecutionCoordinator {
             return;
         }
         if (terminating) {
-            resultCode = AlgorithmResultCode.CANCELLED;
+            resultCode = AlgorithmExecutionStatus.CANCELLED;
             message = "用户请求终止算法运算";
         }
         AlgorithmExecutionLog execution = executionService.getRequired(executionId);
         if (statusFile != null) {
             execution.setProgress(statusFile.getProgress());
         }
-        execution.setErrorMessage(trim(message));
+        execution.setErrorMessage(AlgorithmMessageSupport.trim(message));
         try {
             componentRegistry.getRequired(execution).fileHandler().upload(
                     AlgorithmDataContext.builder()
@@ -413,10 +413,10 @@ public final class AlgorithmExecutionCoordinator {
             if (!executionService.markResultPending(execution)) {
                 throw new IllegalStateException("算法执行日志结果待处理状态更新失败: " + executionId);
             }
-            sendCompleted(executionService.getRequired(executionId), resultCode);
+            sendCompleted(execution, resultCode);
         } catch (Exception exception) {
             executionService.completeFinalizingFailure(executionId,
-                    trim("算法执行交接归档失败: " + exception.getMessage()));
+                    AlgorithmMessageSupport.trim("算法执行交接归档失败: " + exception.getMessage()));
             log.error("算法执行收口失败，executionId={}", executionId, exception);
         } finally {
             release(execution);
@@ -429,9 +429,9 @@ public final class AlgorithmExecutionCoordinator {
      * 发送算法进程完成消息，交由输出消费链处理业务数据。
      *
      * @param execution  算法执行日志
-     * @param resultCode 算法结果编码
+     * @param resultCode 算法结果状态
      */
-    private void sendCompleted(AlgorithmExecutionLog execution, AlgorithmResultCode resultCode) {
+    private void sendCompleted(AlgorithmExecutionLog execution, AlgorithmExecutionStatus resultCode) {
         AlgorithmMessage message = new AlgorithmMessage();
         message.setExecutionId(execution.getExecutionId());
         message.setScene(AlgorithmMessageScene.COMPLETED);
@@ -448,15 +448,5 @@ public final class AlgorithmExecutionCoordinator {
         if (execution != null) {
             slotSupport.release(execution.getExecutionId(), execution.getWorkerId());
         }
-    }
-
-    /**
-     * 截断执行日志允许记录的结果说明。
-     *
-     * @param message 原始说明
-     * @return 截断后的说明
-     */
-    private String trim(String message) {
-        return message == null || message.length() <= 2000 ? message : message.substring(0, 2000);
     }
 }

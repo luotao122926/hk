@@ -1,6 +1,7 @@
 package com.hk.algorithm.component.ap;
 
 import com.hk.algorithm.component.AlgorithmProcessHandler;
+import com.hk.algorithm.component.AbstractAlgorithmHandler;
 import com.hk.algorithm.domain.enums.AlgorithmBusinessType;
 import com.hk.algorithm.domain.model.AlgorithmProcessContext;
 import com.hk.algorithm.domain.model.AlgorithmProcessSpec;
@@ -16,16 +17,14 @@ import java.util.*;
  * @date 2026-07-29 20:10:00
  */
 @Component
-public class ApAlgorithmProcessHandler implements AlgorithmProcessHandler {
+public class ApAlgorithmProcessHandler extends AbstractAlgorithmHandler
+        implements AlgorithmProcessHandler {
 
     /**
-     * 获取当前处理器支持的业务类型。
-     *
-     * @return AP业务类型
+     * 创建AP业务算法进程处理器。
      */
-    @Override
-    public AlgorithmBusinessType getBusinessType() {
-        return AlgorithmBusinessType.AP;
+    public ApAlgorithmProcessHandler() {
+        super(AlgorithmBusinessType.AP);
     }
 
     /**

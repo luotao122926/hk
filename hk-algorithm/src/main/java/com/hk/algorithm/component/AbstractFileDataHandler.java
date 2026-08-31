@@ -2,6 +2,7 @@ package com.hk.algorithm.component;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.hk.algorithm.domain.AlgorithmExecutionLog;
+import com.hk.algorithm.domain.enums.AlgorithmBusinessType;
 import com.hk.algorithm.domain.enums.AlgorithmInputType;
 import com.hk.algorithm.domain.model.AlgorithmDataContext;
 import com.hk.common.core.exception.ServiceException;
@@ -20,7 +21,8 @@ import java.nio.file.StandardCopyOption;
  * @author hk
  * @date 2026-08-28 10:00:00
  */
-public abstract class AbstractFileDataHandler implements AlgorithmDataHandler<String> {
+public abstract class AbstractFileDataHandler extends AbstractAlgorithmHandler
+        implements AlgorithmDataHandler<String> {
 
     /**
      * 文件标识输入类型引用。
@@ -38,9 +40,12 @@ public abstract class AbstractFileDataHandler implements AlgorithmDataHandler<St
     /**
      * 创建文件算法输入公共处理器。
      *
-     * @param fileHandler 算法文件生命周期处理器
+     * @param businessType 算法业务类型
+     * @param fileHandler  算法文件生命周期处理器
      */
-    protected AbstractFileDataHandler(AlgorithmFileHandler fileHandler) {
+    protected AbstractFileDataHandler(AlgorithmBusinessType businessType,
+                                      AlgorithmFileHandler fileHandler) {
+        super(businessType);
         this.fileHandler = fileHandler;
     }
 
@@ -72,10 +77,7 @@ public abstract class AbstractFileDataHandler implements AlgorithmDataHandler<St
      */
     @Override
     public final void prepareInput(AlgorithmDataContext<String> context) throws Exception {
-        if (context == null || context.getExecution() == null) {
-            throw new ServiceException("算法文件输入上下文不能为空");
-        }
-        String fileKey = normalizeFileKey(context.getBusinessData());
+        String fileKey = normalizeFileKey(requireBusinessData(context));
         AlgorithmExecutionLog execution = context.getExecution();
         Path transferDirectory = fileHandler.resolveTransferDirectory(execution)
                 .toAbsolutePath().normalize();
