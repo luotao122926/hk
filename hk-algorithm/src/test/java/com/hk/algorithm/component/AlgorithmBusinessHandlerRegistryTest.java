@@ -9,7 +9,6 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
-import static org.mockito.Mockito.withSettings;
 
 /**
  * 算法业务处理器注册中心测试。
@@ -26,42 +25,16 @@ class AlgorithmBusinessHandlerRegistryTest {
     void shouldResolveDataHandlerByBusinessAndInputType() {
         AlgorithmDataHandler<?> jsonHandler = dataHandler(AlgorithmInputType.JSON);
         AlgorithmDataHandler<?> fileHandler = dataHandler(AlgorithmInputType.FILE);
-        AlgorithmFileHandler algorithmFileHandler = component(AlgorithmFileHandler.class);
-        AlgorithmMessageHandler messageHandler = component(AlgorithmMessageHandler.class);
-        AlgorithmProcessHandler processHandler = component(AlgorithmProcessHandler.class);
         AlgorithmBusinessHandlerRegistry registry = new AlgorithmBusinessHandlerRegistry(
-                List.of((AlgorithmBusinessHandler) jsonHandler,
-                        (AlgorithmBusinessHandler) fileHandler,
-                        algorithmFileHandler, messageHandler, processHandler));
+                List.of(jsonHandler, fileHandler),
+                List.of(component(AlgorithmFileHandler.class)),
+                List.of(component(AlgorithmMessageHandler.class)),
+                List.of(component(AlgorithmProcessHandler.class)));
 
         assertSame(jsonHandler, registry.getRequiredDataHandler(
                 AlgorithmBusinessType.AP, AlgorithmInputType.JSON));
         assertSame(fileHandler, registry.getRequiredDataHandler(
                 AlgorithmBusinessType.AP, AlgorithmInputType.FILE));
-    }
-
-    /**
-     * 验证同一个业务处理器可以同时注册多种算法能力。
-     */
-    @Test
-    void shouldRegisterMultipleCapabilitiesFromOneHandler() {
-        AlgorithmDataHandler<?> combined = mock(AlgorithmDataHandler.class,
-                withSettings().extraInterfaces(
-                        AlgorithmFileHandler.class,
-                        AlgorithmMessageHandler.class,
-                        AlgorithmProcessHandler.class));
-        when(combined.getBusinessType()).thenReturn(AlgorithmBusinessType.AP);
-        when(combined.getInputType()).thenReturn(AlgorithmInputType.JSON);
-        AlgorithmDataHandler<?> fileHandler = dataHandler(AlgorithmInputType.FILE);
-        AlgorithmBusinessHandlerRegistry registry = new AlgorithmBusinessHandlerRegistry(
-                List.of((AlgorithmBusinessHandler) combined,
-                        (AlgorithmBusinessHandler) fileHandler));
-
-        AlgorithmBusinessHandlers handlers = registry.getRequired(AlgorithmBusinessType.AP);
-        assertSame(combined, handlers.dataHandlers().get(AlgorithmInputType.JSON));
-        assertSame(combined, handlers.fileHandler());
-        assertSame(combined, handlers.messageHandler());
-        assertSame(combined, handlers.processHandler());
     }
 
     /**

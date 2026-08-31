@@ -2,7 +2,6 @@ package com.hk.algorithm.component.ap;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.hk.algorithm.component.AlgorithmMessageHandler;
-import com.hk.algorithm.component.AbstractAlgorithmHandler;
 import com.hk.algorithm.constant.AlgorithmMessageConstants;
 import com.hk.algorithm.domain.AlgorithmExecutionConfig;
 import com.hk.algorithm.domain.enums.AlgorithmBusinessType;
@@ -35,8 +34,7 @@ import java.util.Locale;
  */
 @Slf4j
 @Component
-public class ApAlgorithmMessageHandler extends AbstractAlgorithmHandler
-        implements AlgorithmMessageHandler {
+public class ApAlgorithmMessageHandler implements AlgorithmMessageHandler {
 
     /**
      * 统一消息发布器。
@@ -70,7 +68,6 @@ public class ApAlgorithmMessageHandler extends AbstractAlgorithmHandler
                                      IAlgorithmExecutionConfigService executionConfigService,
                                      RemoteMessageService remoteMessageService,
                                      ObjectMapper objectMapper) {
-        super(AlgorithmBusinessType.AP);
         this.messagePublisher = messagePublisher;
         this.executionConfigService = executionConfigService;
         this.remoteMessageService = remoteMessageService;
@@ -78,10 +75,19 @@ public class ApAlgorithmMessageHandler extends AbstractAlgorithmHandler
     }
 
     /**
+     * 获取当前处理器支持的业务类型。
+     *
+     * @return AP业务类型
+     */
+    @Override
+    public AlgorithmBusinessType getBusinessType() {
+        return AlgorithmBusinessType.AP;
+    }
+
+    /**
      * 发送AP算法生命周期消息。
      *
-     * @param execution 当前算法执行日志
-     * @param message   算法生命周期消息
+     * @param context 算法消息上下文
      */
     @Override
     public void send(AlgorithmExecutionLog execution, AlgorithmMessage message) {
@@ -102,9 +108,7 @@ public class ApAlgorithmMessageHandler extends AbstractAlgorithmHandler
     /**
      * 根据AP业务配置向System服务写入算法结果提示。
      *
-     * @param execution  当前算法执行日志
-     * @param message    算法完成消息
-     * @param parseResult 输出解析和业务处理结果
+     * @param context 算法结果提示上下文
      */
     @Override
     public void notifyResult(AlgorithmExecutionLog execution,

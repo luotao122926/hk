@@ -6,6 +6,7 @@ import com.hk.algorithm.config.AlgorithmExecutionProperties;
 import com.hk.algorithm.domain.AlgorithmExecutionConfig;
 import com.hk.algorithm.domain.AlgorithmExecutionLog;
 import com.hk.algorithm.domain.enums.AlgorithmExecutionStatus;
+import com.hk.algorithm.domain.enums.AlgorithmResultCode;
 import com.hk.algorithm.domain.model.AlgorithmStatusFile;
 import com.hk.algorithm.service.AlgorithmExecutionCoordinator;
 import com.hk.algorithm.service.IAlgorithmExecutionConfigService;
@@ -120,7 +121,7 @@ public class AlgorithmStatusMonitorScheduler {
         if (AlgorithmExecutionStatus.TERMINATING.name().equals(execution.getExecutionStatus())) {
             processRegistry.terminate(execution.getExecutionId());
             executionCoordinator.completeAbnormal(execution.getExecutionId(),
-                    AlgorithmExecutionStatus.CANCELLED, "用户请求终止算法运算");
+                    AlgorithmResultCode.CANCELLED, "用户请求终止算法运算");
             return;
         }
         AlgorithmExecutionConfig config = executionConfigService.getRequired(execution);
@@ -147,7 +148,7 @@ public class AlgorithmStatusMonitorScheduler {
         if (isTimedOut(execution)) {
             processRegistry.terminate(execution.getExecutionId());
             executionCoordinator.completeAbnormal(execution.getExecutionId(),
-                    AlgorithmExecutionStatus.TIMEOUT, "算法执行超过最大持续时间");
+                    AlgorithmResultCode.TIMEOUT, "算法执行超过最大持续时间");
             return;
         }
         processRegistry.find(execution.getExecutionId()).ifPresent(entry -> {
@@ -155,7 +156,7 @@ public class AlgorithmStatusMonitorScheduler {
                     && entry.getExitTime().plusSeconds(properties.getProcessExitGraceSeconds())
                     .isBefore(LocalDateTime.now())) {
                 executionCoordinator.completeAbnormal(execution.getExecutionId(),
-                        AlgorithmExecutionStatus.ABNORMAL,
+                        AlgorithmResultCode.ABNORMAL_END,
                         "算法进程已退出但未产生有效终态状态文件，exitCode=" + entry.getExitCode());
             }
         });
@@ -188,21 +189,21 @@ public class AlgorithmStatusMonitorScheduler {
     }
 
     /**
-     * 将算法原始终态编码转换为统一结果状态。
+     * 将算法原始终态编码转换为统一结果编码。
      *
      * @param config 算法执行配置
      * @param statusCode 算法原始状态编码
-     * @return 统一算法结果状态
+     * @return 统一算法结果编码
      */
-    private AlgorithmExecutionStatus resolveResultCode(AlgorithmExecutionConfig config,
-                                                       String statusCode) {
+    private AlgorithmResultCode resolveResultCode(AlgorithmExecutionConfig config,
+                                                  String statusCode) {
         if (config.getSuccessStatusCodes().contains(statusCode)) {
-            return AlgorithmExecutionStatus.SUCCESS;
+            return AlgorithmResultCode.SUCCESS;
         }
-        if (AlgorithmExecutionStatus.CANCELLED.name().equals(statusCode)) {
-            return AlgorithmExecutionStatus.CANCELLED;
+        if (AlgorithmResultCode.CANCELLED.name().equals(statusCode)) {
+            return AlgorithmResultCode.CANCELLED;
         }
-        return AlgorithmExecutionStatus.FAILED;
+        return AlgorithmResultCode.FAILED;
     }
 
     /**

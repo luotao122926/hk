@@ -10,24 +10,28 @@ import com.hk.algorithm.domain.enums.AlgorithmExecutionStatus;
 import com.hk.algorithm.domain.enums.AlgorithmFileScene;
 import com.hk.algorithm.domain.enums.AlgorithmInputType;
 import com.hk.algorithm.domain.enums.AlgorithmMessageScene;
+import com.hk.algorithm.domain.enums.AlgorithmResultCode;
 import com.hk.algorithm.domain.model.*;
 import com.hk.algorithm.service.AlgorithmExecutionCoordinator;
 import com.hk.algorithm.service.IAlgorithmExecutionService;
-import com.hk.algorithm.support.AlgorithmDataBinder;
-import com.hk.algorithm.support.AlgorithmMessageSupport;
 import com.hk.common.file.utils.FileUploadUtils;
 import com.hk.message.core.annotation.MessageListener;
 import com.hk.message.core.consumer.MessageConsumer;
 import com.hk.message.core.model.MessageConsumeContext;
 import com.hk.message.core.model.MessageEnvelope;
+import jakarta.validation.ConstraintViolation;
+import jakarta.validation.Validator;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
+
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * 算法生命周期统一消息消费者，负责公共状态迁移和业务能力编排。
  *
  * @author hk
- * @date 2026-08-14 13:30:00
+ * @date 2026-07-29 20:10:00
  */
 @Slf4j
 @Component
@@ -36,7 +40,7 @@ import org.springframework.stereotype.Component;
         topic = AlgorithmMessageConstants.TOPIC,
         consumerCode = AlgorithmMessageConstants.CONSUMER
 )
-public class AlgorithmMessageConsumer implements MessageConsumer {
+public class AlgorithmUnifiedMessageConsumer implements MessageConsumer {
 
     /**
      * JSON反序列化器。
@@ -44,9 +48,9 @@ public class AlgorithmMessageConsumer implements MessageConsumer {
     private final ObjectMapper objectMapper;
 
     /**
-     * 算法业务输入绑定与校验组件。
+     * 业务请求参数校验器。
      */
-    private final AlgorithmDataBinder dataBinder;
+    private final Validator validator;
 
     /**
      * 算法执行标准服务。
@@ -67,18 +71,18 @@ public class AlgorithmMessageConsumer implements MessageConsumer {
      * 创建算法生命周期统一消息消费者。
      *
      * @param objectMapper         JSON反序列化器
-     * @param dataBinder           算法业务输入绑定与校验组件
+     * @param validator            业务请求参数校验器
      * @param executionService     算法执行标准服务
      * @param componentRegistry    算法业务组件注册中心
      * @param executionCoordinator 算法执行统一协调器
      */
-    public AlgorithmMessageConsumer(ObjectMapper objectMapper,
-                                           AlgorithmDataBinder dataBinder,
-                                           IAlgorithmExecutionService executionService,
-                                           AlgorithmBusinessHandlerRegistry componentRegistry,
+    public AlgorithmUnifiedMessageConsumer(ObjectMapper objectMapper,
+                                            Validator validator,
+                                            IAlgorithmExecutionService executionService,
+                                            AlgorithmBusinessHandlerRegistry componentRegistry,
                                            AlgorithmExecutionCoordinator executionCoordinator) {
         this.objectMapper = objectMapper;
-        this.dataBinder = dataBinder;
+        this.validator = validator;
         this.executionService = executionService;
         this.componentRegistry = componentRegistry;
         this.executionCoordinator = executionCoordinator;
@@ -98,15 +102,16 @@ public class AlgorithmMessageConsumer implements MessageConsumer {
             log.warn("忽略缺少执行标识或场景的算法消息，messageId={}", envelope.getMessageId());
             return;
         }
-        String expectedId = AlgorithmMessageSupport.messageId(message.getExecutionId(), message.getScene());
+        String expectedId = "algorithm:" + message.getExecutionId() + ":" + message.getScene().name();
         if (!expectedId.equals(envelope.getMessageId())) {
             log.warn("忽略消息标识协议不匹配的算法消息，messageId={}", envelope.getMessageId());
             return;
         }
+        AlgorithmExecutionLog execution = executionService.getRequired(message.getExecutionId());
         if (!claim(message)) {
             return;
         }
-        AlgorithmExecutionLog execution = executionService.getRequired(message.getExecutionId());
+        execution = executionService.getRequired(message.getExecutionId());
         AlgorithmBusinessHandlers components = componentRegistry.getRequired(execution);
         AlgorithmDataHandler<?> dataHandler = componentRegistry.getRequiredDataHandler(execution);
         try {
@@ -173,18 +178,26 @@ public class AlgorithmMessageConsumer implements MessageConsumer {
     }
 
     /**
-     * 按业务数据类型绑定提交消息并生成本地输入文件。
+     * 按业务数据类型重新绑定提交消息并生成本地输入文件。
      *
      * @param dataHandler 当前算法输入处理器
-     * @param execution   算法执行日志
-     * @param message     算法提交消息
-     * @param <P>         业务请求数据类型
-     * @throws Exception 请求数据绑定或输入文件生成失败时抛出
+     * @param execution    算法执行日志
+     * @param message      算法提交消息
+     * @param <P>          业务请求数据类型
+     * @throws Exception 请求数据校验或输入文件生成失败时抛出
      */
     private <P> void prepareInput(AlgorithmDataHandler<P> dataHandler,
                                   AlgorithmExecutionLog execution,
                                   AlgorithmMessage message) throws Exception {
-        P businessData = dataBinder.bind(message.getPayload(), dataHandler);
+        P businessData = objectMapper.convertValue(message.getPayload(), dataHandler.getRequestType());
+        Set<ConstraintViolation<P>> violations = validator.validate(businessData);
+        if (!violations.isEmpty()) {
+            String error = violations.stream()
+                    .map(item -> item.getPropertyPath() + " " + item.getMessage())
+                    .sorted()
+                    .collect(Collectors.joining("; "));
+            throw new IllegalArgumentException("算法业务数据校验失败: " + error);
+        }
         dataHandler.prepareInput(AlgorithmDataContext.<P>builder()
                 .execution(execution)
                 .businessData(businessData)
@@ -222,13 +235,13 @@ public class AlgorithmMessageConsumer implements MessageConsumer {
             finalStatus = parseResult.success()
                     ? resultStatus(message.getResultCode()) : AlgorithmExecutionStatus.ABNORMAL;
         } catch (Exception exception) {
-            parseResult = new AlgorithmParseResult(false, AlgorithmMessageSupport.trim(exception.getMessage()));
+            parseResult = new AlgorithmParseResult(false, trim(exception.getMessage()));
             finalStatus = AlgorithmExecutionStatus.ABNORMAL;
             log.warn("算法输出处理失败，executionId={}", execution.getExecutionId(), exception);
         }
         cleanup(components, handoff);
         if (!executionService.completeResult(execution.getExecutionId(), finalStatus,
-                AlgorithmMessageSupport.trim(parseResult.message()), execution.getProgress(), archiveFileKey)) {
+                trim(parseResult.message()), execution.getProgress(), archiveFileKey)) {
             throw new IllegalStateException("算法执行最终状态更新失败: " + execution.getExecutionId());
         }
         components.messageHandler().notifyResult(
@@ -268,17 +281,25 @@ public class AlgorithmMessageConsumer implements MessageConsumer {
     }
 
     /**
-     * 根据算法结果编码生成最终执行状态，无法识别时按异常结束处理。
+     * 根据算法结果编码生成最终执行状态。
      *
      * @param resultCode 算法结果编码
      * @return 最终执行状态
      */
     private AlgorithmExecutionStatus resultStatus(String resultCode) {
-        try {
-            return AlgorithmExecutionStatus.valueOf(resultCode);
-        } catch (IllegalArgumentException exception) {
-            return AlgorithmExecutionStatus.ABNORMAL;
+        if (AlgorithmResultCode.SUCCESS.name().equals(resultCode)) {
+            return AlgorithmExecutionStatus.SUCCESS;
         }
+        if (AlgorithmResultCode.FAILED.name().equals(resultCode)) {
+            return AlgorithmExecutionStatus.FAILED;
+        }
+        if (AlgorithmResultCode.CANCELLED.name().equals(resultCode)) {
+            return AlgorithmExecutionStatus.CANCELLED;
+        }
+        if (AlgorithmResultCode.TIMEOUT.name().equals(resultCode)) {
+            return AlgorithmExecutionStatus.TIMEOUT;
+        }
+        return AlgorithmExecutionStatus.ABNORMAL;
     }
 
     /**
@@ -288,12 +309,22 @@ public class AlgorithmMessageConsumer implements MessageConsumer {
      * @param exception 消费异常
      */
     private void recordFailure(AlgorithmMessage message, Exception exception) {
-        String error = AlgorithmMessageSupport.trim(exception.getMessage());
+        String error = trim(exception.getMessage());
         if (message.getScene() == AlgorithmMessageScene.SUBMITTED) {
             executionService.completeAssemblyFailure(message.getExecutionId(), error);
             return;
         }
         executionService.completeResult(message.getExecutionId(), AlgorithmExecutionStatus.ABNORMAL,
                 error, null, null);
+    }
+
+    /**
+     * 截断执行日志允许记录的异常说明。
+     *
+     * @param message 原始异常说明
+     * @return 截断后的异常说明
+     */
+    private String trim(String message) {
+        return message == null || message.length() <= 2000 ? message : message.substring(0, 2000);
     }
 }

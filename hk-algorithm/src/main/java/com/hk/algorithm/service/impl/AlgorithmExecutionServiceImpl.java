@@ -14,7 +14,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.function.Consumer;
 
 /**
  * 算法执行标准服务实现，统一管理执行日志和状态迁移。
@@ -122,8 +121,11 @@ public class AlgorithmExecutionServiceImpl
      */
     @Override
     public boolean beginAssembly(Long executionId) {
-        return transition(executionId, List.of(AlgorithmExecutionStatus.CREATED),
-                AlgorithmExecutionStatus.ASSEMBLING, null);
+        return baseMapper.update(null, new LambdaUpdateWrapper<AlgorithmExecutionLog>()
+                .eq(AlgorithmExecutionLog::getExecutionId, executionId)
+                .eq(AlgorithmExecutionLog::getExecutionStatus, AlgorithmExecutionStatus.CREATED.name())
+                .set(AlgorithmExecutionLog::getExecutionStatus, AlgorithmExecutionStatus.ASSEMBLING.name())
+                .setSql("update_time = now()")) > 0;
     }
 
     /**
@@ -134,8 +136,11 @@ public class AlgorithmExecutionServiceImpl
      */
     @Override
     public boolean queueAfterAssembly(Long executionId) {
-        return transition(executionId, List.of(AlgorithmExecutionStatus.ASSEMBLING),
-                AlgorithmExecutionStatus.QUEUED, null);
+        return baseMapper.update(null, new LambdaUpdateWrapper<AlgorithmExecutionLog>()
+                .eq(AlgorithmExecutionLog::getExecutionId, executionId)
+                .eq(AlgorithmExecutionLog::getExecutionStatus, AlgorithmExecutionStatus.ASSEMBLING.name())
+                .set(AlgorithmExecutionLog::getExecutionStatus, AlgorithmExecutionStatus.QUEUED.name())
+                .setSql("update_time = now()")) > 0;
     }
 
     /**
@@ -146,12 +151,14 @@ public class AlgorithmExecutionServiceImpl
      */
     @Override
     public void completeAssemblyFailure(Long executionId, String errorMessage) {
-        transition(executionId,
-                List.of(AlgorithmExecutionStatus.CREATED, AlgorithmExecutionStatus.ASSEMBLING),
-                AlgorithmExecutionStatus.ABNORMAL,
-                wrapper -> wrapper
-                        .set(AlgorithmExecutionLog::getErrorMessage, errorMessage)
-                        .set(AlgorithmExecutionLog::getCompleteTime, LocalDateTime.now()));
+        baseMapper.update(null, new LambdaUpdateWrapper<AlgorithmExecutionLog>()
+                .eq(AlgorithmExecutionLog::getExecutionId, executionId)
+                .in(AlgorithmExecutionLog::getExecutionStatus,
+                        AlgorithmExecutionStatus.CREATED.name(), AlgorithmExecutionStatus.ASSEMBLING.name())
+                .set(AlgorithmExecutionLog::getExecutionStatus, AlgorithmExecutionStatus.ABNORMAL.name())
+                .set(AlgorithmExecutionLog::getErrorMessage, errorMessage)
+                .set(AlgorithmExecutionLog::getCompleteTime, LocalDateTime.now())
+                .setSql("update_time = now()"));
     }
 
     /**
@@ -261,11 +268,13 @@ public class AlgorithmExecutionServiceImpl
      */
     @Override
     public boolean markResultPending(AlgorithmExecutionLog execution) {
-        return transition(execution.getExecutionId(), List.of(AlgorithmExecutionStatus.FINALIZING),
-                AlgorithmExecutionStatus.RESULT_PENDING,
-                wrapper -> wrapper
-                        .set(AlgorithmExecutionLog::getProgress, execution.getProgress())
-                        .set(AlgorithmExecutionLog::getErrorMessage, execution.getErrorMessage()));
+        return baseMapper.update(null, new LambdaUpdateWrapper<AlgorithmExecutionLog>()
+                .eq(AlgorithmExecutionLog::getExecutionId, execution.getExecutionId())
+                .eq(AlgorithmExecutionLog::getExecutionStatus, AlgorithmExecutionStatus.FINALIZING.name())
+                .set(AlgorithmExecutionLog::getExecutionStatus, AlgorithmExecutionStatus.RESULT_PENDING.name())
+                .set(AlgorithmExecutionLog::getProgress, execution.getProgress())
+                .set(AlgorithmExecutionLog::getErrorMessage, execution.getErrorMessage())
+                .setSql("update_time = now()")) > 0;
     }
 
     /**
@@ -276,8 +285,11 @@ public class AlgorithmExecutionServiceImpl
      */
     @Override
     public boolean beginResultProcessing(Long executionId) {
-        return transition(executionId, List.of(AlgorithmExecutionStatus.RESULT_PENDING),
-                AlgorithmExecutionStatus.RESULT_PROCESSING, null);
+        return baseMapper.update(null, new LambdaUpdateWrapper<AlgorithmExecutionLog>()
+                .eq(AlgorithmExecutionLog::getExecutionId, executionId)
+                .eq(AlgorithmExecutionLog::getExecutionStatus, AlgorithmExecutionStatus.RESULT_PENDING.name())
+                .set(AlgorithmExecutionLog::getExecutionStatus, AlgorithmExecutionStatus.RESULT_PROCESSING.name())
+                .setSql("update_time = now()")) > 0;
     }
 
     /**
@@ -299,13 +311,15 @@ public class AlgorithmExecutionServiceImpl
         if (!isTerminal(status)) {
             throw new ServiceException("不允许使用非终态结束算法执行: " + status);
         }
-        return transition(executionId, List.of(AlgorithmExecutionStatus.RESULT_PROCESSING),
-                status,
-                wrapper -> wrapper
-                        .set(progress != null, AlgorithmExecutionLog::getProgress, progress)
-                        .set(AlgorithmExecutionLog::getErrorMessage, errorMessage)
-                        .set(archiveFileKey != null, AlgorithmExecutionLog::getArchiveFileKey, archiveFileKey)
-                        .set(AlgorithmExecutionLog::getCompleteTime, LocalDateTime.now()));
+        return baseMapper.update(null, new LambdaUpdateWrapper<AlgorithmExecutionLog>()
+                .eq(AlgorithmExecutionLog::getExecutionId, executionId)
+                .eq(AlgorithmExecutionLog::getExecutionStatus, AlgorithmExecutionStatus.RESULT_PROCESSING.name())
+                .set(AlgorithmExecutionLog::getExecutionStatus, status.name())
+                .set(progress != null, AlgorithmExecutionLog::getProgress, progress)
+                .set(AlgorithmExecutionLog::getErrorMessage, errorMessage)
+                .set(archiveFileKey != null, AlgorithmExecutionLog::getArchiveFileKey, archiveFileKey)
+                .set(AlgorithmExecutionLog::getCompleteTime, LocalDateTime.now())
+                .setSql("update_time = now()")) > 0;
     }
 
     /**
@@ -316,37 +330,14 @@ public class AlgorithmExecutionServiceImpl
      */
     @Override
     public void completeFinalizingFailure(Long executionId, String errorMessage) {
-        transition(executionId,
-                List.of(AlgorithmExecutionStatus.FINALIZING, AlgorithmExecutionStatus.RESULT_PENDING),
-                AlgorithmExecutionStatus.ABNORMAL,
-                wrapper -> wrapper
-                        .set(AlgorithmExecutionLog::getErrorMessage, errorMessage)
-                        .set(AlgorithmExecutionLog::getCompleteTime, LocalDateTime.now()));
-    }
-
-    /**
-     * 将执行日志从允许的来源状态原子迁移到目标状态，并应用附加字段更新。
-     *
-     * @param executionId  执行日志主键
-     * @param fromStatuses 允许迁移的来源状态
-     * @param toStatus     目标状态
-     * @param extra        附加字段更新器，可为空
-     * @return 是否更新成功
-     */
-    private boolean transition(Long executionId,
-                               List<AlgorithmExecutionStatus> fromStatuses,
-                               AlgorithmExecutionStatus toStatus,
-                               Consumer<LambdaUpdateWrapper<AlgorithmExecutionLog>> extra) {
-        LambdaUpdateWrapper<AlgorithmExecutionLog> wrapper = new LambdaUpdateWrapper<AlgorithmExecutionLog>()
+        baseMapper.update(null, new LambdaUpdateWrapper<AlgorithmExecutionLog>()
                 .eq(AlgorithmExecutionLog::getExecutionId, executionId)
                 .in(AlgorithmExecutionLog::getExecutionStatus,
-                        fromStatuses.stream().map(AlgorithmExecutionStatus::name).toList())
-                .set(AlgorithmExecutionLog::getExecutionStatus, toStatus.name())
-                .setSql("update_time = now()");
-        if (extra != null) {
-            extra.accept(wrapper);
-        }
-        return baseMapper.update(null, wrapper) > 0;
+                        AlgorithmExecutionStatus.FINALIZING.name(), AlgorithmExecutionStatus.RESULT_PENDING.name())
+                .set(AlgorithmExecutionLog::getExecutionStatus, AlgorithmExecutionStatus.ABNORMAL.name())
+                .set(AlgorithmExecutionLog::getErrorMessage, errorMessage)
+                .set(AlgorithmExecutionLog::getCompleteTime, LocalDateTime.now())
+                .setSql("update_time = now()"));
     }
 
     /**

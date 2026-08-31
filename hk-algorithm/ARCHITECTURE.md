@@ -5,8 +5,7 @@
 `businessType` 是算法业务能力的唯一分发键。算法模块只强制长期保存
 `algorithm_execution_log`，不保存请求快照、完整文件元数据、业务处理日志或数据库槽位；仅保存最终归档文件标识供下载使用。
 
-每个业务类型提供以下四类能力，并由 `AlgorithmBusinessHandlerRegistry` 从统一的
-`AlgorithmBusinessHandler` Bean 集合中自动识别和校验：
+每个业务类型提供以下四类处理器，并由 `AlgorithmBusinessHandlerRegistry` 在启动时统一校验：
 
 ```text
 AlgorithmDataHandler<P>       请求类型、输入生成、输出解析和业务处理
@@ -70,9 +69,6 @@ AP、BP等业务类型平级注册，不设置默认业务实现，也不允许�
 AP -> JsonDataHandler + FileDataHandler / FileHandler / MessageHandler / ProcessHandler
 BP -> JsonDataHandler + FileDataHandler / FileHandler / MessageHandler / ProcessHandler
 ```
-
-业务可按复杂度选择一个Bean同时实现多种能力接口，也可以继续拆分多个处理器。注册中心只注入一次统一处理器集合，
-不要求扩展模块了解不同能力的注册列表。处理器可继承`AbstractAlgorithmHandler`，在构造时声明一次业务类型。
 
 启动时校验 `AlgorithmBusinessType`、`business-types`配置、算法定义和四类Handler完整对应，缺失、重复或非法业务类型直接启动失败。运行过程中始终通过一次
 `getRequired(businessType)`取得完整能力集合，避免跨业务混用处理器。
@@ -173,8 +169,8 @@ algorithm/{businessType}/{executionId}/execution.zip
 新增业务类型只需要：
 
 1. 在 `AlgorithmBusinessType` 中增加合法值。
-2. 使用一个或多个Bean实现该业务的数据、文件、消息和进程能力接口。
+2. 实现该业务的数据、文件、消息和进程四类Handler。
 3. 在DataHandler内部实现请求绑定协议、输入生成、输出解析和业务处理。
 4. 配置业务对应的算法编码、消息通道、命令模板和状态码协议。
 
-配置文件不保存Java类名。业务实现、业务配置和算法编码必须一一对应；滚动发布期间不得修改仍有等待任务的映射关系。简单业务可使用一个主Handler组合多种能力，复杂业务再按能力拆分，不新增Application、Assembler、Parser、Generator或CommandBuilder注册类。
+配置文件不保存Java类名。业务实现、业务配置和算法编码必须一一对应；滚动发布期间不得修改仍有等待任务的映射关系。除必要数据模型外，每个新业务固定新增四个注册Handler，不新增Application、Assembler、Parser、Generator或CommandBuilder注册类。
