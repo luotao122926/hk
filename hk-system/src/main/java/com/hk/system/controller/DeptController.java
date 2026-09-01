@@ -75,7 +75,7 @@ public class DeptController extends BaseController {
     /**
      * 查询部门列表（排除节点）
      */
-    @GetMapping("/list/exclude/{deptId}")
+    @GetMapping("/excludeChild/{deptId}")
     public AjaxResult excludeChild(@PathVariable(required = false) Long deptId) {
         List<Dept> depts = deptService.selectDeptList(new Dept());
         depts.removeIf(d -> d.getDeptId().intValue() == deptId
@@ -86,7 +86,7 @@ public class DeptController extends BaseController {
     /**
      * 根据部门编号获取详细信息
      */
-    @GetMapping(value = "/{deptId}")
+    @GetMapping(value = "/getInfo/{deptId}")
     public AjaxResult getInfo(@PathVariable Long deptId) {
         deptService.checkDeptDataScope(deptId);
         return success(deptConvert.toVo(deptService.selectDeptById(deptId)));
@@ -96,7 +96,7 @@ public class DeptController extends BaseController {
      * 新增部门
      */
     @Log(title = "部门管理", businessType = BusinessType.INSERT)
-    @PostMapping
+    @PostMapping("/add")
     public AjaxResult add(@Validated @RequestBody DeptDTO request) {
         Dept dept = deptConvert.toEntity(request);
         if (!deptService.checkDeptNameUnique(dept)) {
@@ -110,7 +110,7 @@ public class DeptController extends BaseController {
      * 修改部门
      */
     @Log(title = "部门管理", businessType = BusinessType.UPDATE)
-    @PutMapping
+    @PutMapping("/edit")
     public AjaxResult edit(@Validated @RequestBody DeptDTO request) {
         Dept dept = deptConvert.toEntity(request);
         Long deptId = dept.getDeptId();
@@ -143,7 +143,7 @@ public class DeptController extends BaseController {
      * 删除部门
      */
     @Log(title = "部门管理", businessType = BusinessType.DELETE)
-    @DeleteMapping("/{deptId}")
+    @DeleteMapping("/remove/{deptId}")
     public AjaxResult remove(@PathVariable Long deptId) {
         if (deptService.hasChildByDeptId(deptId)) {
             return warn("存在下级部门，不允许删除");

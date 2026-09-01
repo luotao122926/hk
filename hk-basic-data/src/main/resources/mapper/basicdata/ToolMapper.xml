@@ -35,66 +35,78 @@
     </sql>
 
     <sql id="batchInsertColumns">
-        tool_code, tool_name, arrival_time, status, create_by, create_time, remark
+        tool_code
+        , tool_name, arrival_time, status, create_by, create_time, remark
     </sql>
 
     <sql id="batchInsertValues">
         <foreach collection="list" item="item" separator=",">
-            (#{item.toolCode}, #{item.toolName}, #{item.arrivalTime}, #{item.status}, #{item.createBy}, current_timestamp, #{item.remark})
+            (#{item.toolCode}, #{item.toolName}, #{item.arrivalTime}, #{item.status}, #{item.createBy},
+            current_timestamp, #{item.remark})
         </foreach>
     </sql>
 
     <sql id="batchUpdateSet">
         tool_code = case id
-            <foreach collection="list" item="item">
-                when #{item.id} then #{item.toolCode}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.toolCode}
+        </foreach>
         end,
         tool_name = case id
-            <foreach collection="list" item="item">
-                when #{item.id} then #{item.toolName}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.toolName}
+        </foreach>
         end,
         arrival_time = case id
-            <foreach collection="list" item="item">
-                when #{item.id} then #{item.arrivalTime}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.arrivalTime}
+        </foreach>
         end,
         status = case id
-            <foreach collection="list" item="item">
-                when #{item.id} then #{item.status}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.status}
+        </foreach>
         end,
         update_by = case id
-            <foreach collection="list" item="item">
-                when #{item.id} then #{item.updateBy}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.updateBy}
+        </foreach>
         end,
         update_time = current_timestamp,
         remark = case id
-            <foreach collection="list" item="item">
-                when #{item.id} then #{item.remark}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.remark}
+        </foreach>
         end
     </sql>
 
     <select id="selectToolList" parameterType="com.hk.basicdata.domain.dto.ToolDTO" resultMap="ToolResult">
         <include refid="selectToolVo"/>
         <where>
-            <if test="id != null">and id = #{id}</if>
+            <if test="id != null">
+                and id = #{id}
+            </if>
             <if test="toolCode != null and toolCode != ''">
                 and tool_code like concat('%', #{toolCode}, '%')
             </if>
             <if test="toolName != null and toolName != ''">
                 and tool_name like concat('%', #{toolName}, '%')
             </if>
-            <if test="arrivalTime != null">and arrival_time = #{arrivalTime}</if>
-            <if test="arrivalTimeStart != null">and arrival_time &gt;= #{arrivalTimeStart}</if>
-            <if test="arrivalTimeEnd != null">and arrival_time &lt;= #{arrivalTimeEnd}</if>
+            <if test="arrivalTime != null">
+                and arrival_time = #{arrivalTime}
+            </if>
+            <if test="arrivalTimeStart != null">
+                and arrival_time &gt;= #{arrivalTimeStart}
+            </if>
+            <if test="arrivalTimeEnd != null">
+                and arrival_time &lt;= #{arrivalTimeEnd}
+            </if>
             <if test="status != null and status != ''">
                 and status = #{status}
             </if>
-            <if test="remark != null and remark != ''">and remark like concat('%', #{remark}, '%')</if>
+            <if test="remark != null and remark != ''">
+                and remark like concat('%', #{remark}, '%')
+            </if>
         </where>
     </select>
 
@@ -106,12 +118,14 @@
 
     <insert id="executeBatchInsert">
         insert into tool (<include refid="batchInsertColumns"/>)
-        values <include refid="batchInsertValues"/>
+        values
+        <include refid="batchInsertValues"/>
     </insert>
 
     <update id="executeBatchUpdate">
         update tool
-        set <include refid="batchUpdateSet"/>
+        set
+        <include refid="batchUpdateSet"/>
         where id in
         <foreach collection="list" item="item" open="(" separator="," close=")">
             #{item.id}

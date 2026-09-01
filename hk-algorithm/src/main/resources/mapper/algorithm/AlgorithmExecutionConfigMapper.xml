@@ -4,22 +4,32 @@
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hk.algorithm.mapper.AlgorithmExecutionConfigMapper">
     <sql id="batchInsertColumns">
-        config_id, business_type, input_type, algorithm_code, file_storage_type, windows_command, linux_command,
-        timeout_seconds, terminal_status_codes, success_status_codes, message_channel,
-        message_send_type, notify_enabled, message_prompt_type, status,
+        config_id
+        , business_type, input_type, algorithm_code, algorithm_root, file_storage_type,
+        timeout_seconds, message_channel,
+        message_send_type, notify_enabled, delete_local_result, message_prompt_type, status,
         create_by, create_time, update_by, update_time, remark
     </sql>
     <sql id="batchInsertValues">
-        #{item.configId}, #{item.businessType}, #{item.inputType}, #{item.algorithmCode},
+        #{item.configId}
+        ,
+        #{item.businessType},
+        #{item.inputType},
+        #{item.algorithmCode},
+        #{item.algorithmRoot},
         #{item.fileStorageType},
-        #{item.windowsCommand,javaType=java.util.List,typeHandler=com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler},
-        #{item.linuxCommand,javaType=java.util.List,typeHandler=com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler},
         #{item.timeoutSeconds},
-        #{item.terminalStatusCodes,javaType=java.util.List,typeHandler=com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler},
-        #{item.successStatusCodes,javaType=java.util.List,typeHandler=com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler},
-        #{item.messageChannel}, #{item.messageSendType}, #{item.notifyEnabled},
-        #{item.messagePromptType}, #{item.status}, #{item.createBy}, #{item.createTime},
-        #{item.updateBy}, #{item.updateTime}, #{item.remark}
+        #{item.messageChannel},
+        #{item.messageSendType},
+        #{item.notifyEnabled},
+        #{item.deleteLocalResult},
+        #{item.messagePromptType},
+        #{item.status},
+        #{item.createBy},
+        #{item.createTime},
+        #{item.updateBy},
+        #{item.updateTime},
+        #{item.remark}
     </sql>
     <sql id="batchUpdateSet">
         business_type = case config_id <foreach collection="list" item="item">
@@ -31,24 +41,15 @@
         algorithm_code = case config_id <foreach collection="list" item="item">
         when #{item.configId} then #{item.algorithmCode}
     </foreach> else algorithm_code end,
+        algorithm_root = case config_id <foreach collection="list" item="item">
+        when #{item.configId} then #{item.algorithmRoot}
+    </foreach> else algorithm_root end,
         file_storage_type = case config_id <foreach collection="list" item="item">
         when #{item.configId} then #{item.fileStorageType}
     </foreach> else file_storage_type end,
-        windows_command = case config_id <foreach collection="list" item="item">
-        when #{item.configId} then #{item.windowsCommand,javaType=java.util.List,typeHandler=com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler}
-    </foreach> else windows_command end,
-        linux_command = case config_id <foreach collection="list" item="item">
-        when #{item.configId} then #{item.linuxCommand,javaType=java.util.List,typeHandler=com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler}
-    </foreach> else linux_command end,
         timeout_seconds = case config_id <foreach collection="list" item="item">
         when #{item.configId} then #{item.timeoutSeconds}
     </foreach> else timeout_seconds end,
-        terminal_status_codes = case config_id <foreach collection="list" item="item">
-        when #{item.configId} then #{item.terminalStatusCodes,javaType=java.util.List,typeHandler=com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler}
-    </foreach> else terminal_status_codes end,
-        success_status_codes = case config_id <foreach collection="list" item="item">
-        when #{item.configId} then #{item.successStatusCodes,javaType=java.util.List,typeHandler=com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler}
-    </foreach> else success_status_codes end,
         message_channel = case config_id <foreach collection="list" item="item">
         when #{item.configId} then #{item.messageChannel}
     </foreach> else message_channel end,
@@ -58,6 +59,9 @@
         notify_enabled = case config_id <foreach collection="list" item="item">
         when #{item.configId} then #{item.notifyEnabled}
     </foreach> else notify_enabled end,
+        delete_local_result = case config_id <foreach collection="list" item="item">
+        when #{item.configId} then #{item.deleteLocalResult}
+    </foreach> else delete_local_result end,
         message_prompt_type = case config_id <foreach collection="list" item="item">
         when #{item.configId} then #{item.messagePromptType}
     </foreach> else message_prompt_type end,

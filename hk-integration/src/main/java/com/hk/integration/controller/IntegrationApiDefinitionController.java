@@ -68,7 +68,7 @@ public class IntegrationApiDefinitionController extends BaseController {
      * @param id 接口配置标识
      * @return 接口配置详情
      */
-    @GetMapping("/{id}")
+    @GetMapping("/getInfo/{id}")
     public AjaxResult getInfo(@PathVariable Long id) {
         return success(apiDefinitionConvert.toVo(apiDefinitionService.getById(id)));
     }
@@ -80,7 +80,7 @@ public class IntegrationApiDefinitionController extends BaseController {
      * @return 新增结果
      */
     @Log(title = "第三方接口配置", businessType = BusinessType.INSERT)
-    @PostMapping
+    @PostMapping("/add")
     public AjaxResult add(@Validated @RequestBody IntegrationApiDefinitionDTO request) {
         IntegrationApiDefinition definition = apiDefinitionConvert.toEntity(request);
         String validationError = validateDefinition(definition);
@@ -101,7 +101,7 @@ public class IntegrationApiDefinitionController extends BaseController {
      * @return 修改结果
      */
     @Log(title = "第三方接口配置", businessType = BusinessType.UPDATE)
-    @PutMapping
+    @PutMapping("/edit")
     public AjaxResult edit(@Validated @RequestBody IntegrationApiDefinitionDTO request) {
         IntegrationApiDefinition definition = apiDefinitionConvert.toEntity(request);
         if (definition.getId() == null) {
@@ -125,7 +125,7 @@ public class IntegrationApiDefinitionController extends BaseController {
      * @return 删除结果
      */
     @Log(title = "第三方接口配置", businessType = BusinessType.DELETE)
-    @DeleteMapping("/{ids}")
+    @DeleteMapping("/remove/{ids}")
     public AjaxResult remove(@PathVariable Long[] ids) {
         return toAjax(apiDefinitionService.removeBatchByIds(Arrays.asList(ids)));
     }

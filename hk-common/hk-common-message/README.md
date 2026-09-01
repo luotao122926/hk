@@ -6,7 +6,7 @@
 
 - `hk-common-message-core`：消息模型、注解、SpEL、模板渲染器和扩展接口。
 - `hk-common-message-spring`：`@MessageSend` AOP、`@MessageListener` 注册、LOCAL 进程内通道和 Spring 自动配置。
-- `hk-common-message-remote`：通过 `hk-api-system` 调用 `hk-system` 的模板、发件箱和消费记录接口。
+- `hk-common-message-core`：包含消息模型、消息通道契约以及消息数据库实体、Mapper 和 Service。
 - `hk-common-message-channel`：MQ、邮件、短信和 Redis Pub/Sub 通道适配器。
 
 ## 业务模块依赖
@@ -20,7 +20,7 @@
 </dependency>
 <dependency>
     <groupId>com.hk</groupId>
-    <artifactId>hk-common-message-remote</artifactId>
+    <artifactId>hk-common-message-core</artifactId>
 </dependency>
 <dependency>
     <groupId>com.hk</groupId>

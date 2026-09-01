@@ -20,7 +20,7 @@ public class DictUtils {
      *
      * @param key       参数键
      * @param dictDatas 字典数据列表
-     * @param <T> 字典数据类型
+     * @param <T>       字典数据类型
      */
     public static <T> void setDictCache(String key, List<T> dictDatas) {
         SpringUtils.getBean(RedisService.class).setCacheObject(getCacheKey(key), dictDatas);
@@ -29,9 +29,9 @@ public class DictUtils {
     /**
      * 获取字典缓存
      *
-     * @param key 参数键
+     * @param key         参数键
      * @param elementType 字典数据类型
-     * @param <T> 字典数据类型
+     * @param <T>         字典数据类型
      * @return dictDatas 字典数据列表
      */
     public static <T> List<T> getDictCache(String key, Class<T> elementType) {

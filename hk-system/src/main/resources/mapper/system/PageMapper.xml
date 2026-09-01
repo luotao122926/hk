@@ -37,35 +37,66 @@
     </sql>
 
     <sql id="batchInsertColumns">
-        parent_id, page_name, order_num, path, component, `query`, route_name, is_frame,
+        parent_id
+        , page_name, order_num, path, component, `query`, route_name, is_frame,
         is_cache, visible, status, perms, icon, create_by, create_time, remark
     </sql>
 
     <sql id="batchInsertValues">
         <foreach collection="list" item="item" separator=",">
             (#{item.parentId}, #{item.pageName}, #{item.orderNum}, #{item.path}, #{item.component},
-             #{item.query}, #{item.routeName}, #{item.isFrame}, #{item.isCache}, #{item.visible},
-             #{item.status}, #{item.perms}, #{item.icon}, #{item.createBy}, current_timestamp, #{item.remark})
+            #{item.query}, #{item.routeName}, #{item.isFrame}, #{item.isCache}, #{item.visible},
+            #{item.status}, #{item.perms}, #{item.icon}, #{item.createBy}, current_timestamp, #{item.remark})
         </foreach>
     </sql>
 
     <sql id="batchUpdateSet">
-        parent_id = case page_id <foreach collection="list" item="item">when #{item.pageId} then #{item.parentId}</foreach> end,
-        page_name = case page_id <foreach collection="list" item="item">when #{item.pageId} then #{item.pageName}</foreach> end,
-        order_num = case page_id <foreach collection="list" item="item">when #{item.pageId} then #{item.orderNum}</foreach> end,
-        path = case page_id <foreach collection="list" item="item">when #{item.pageId} then #{item.path}</foreach> end,
-        component = case page_id <foreach collection="list" item="item">when #{item.pageId} then #{item.component}</foreach> end,
-        `query` = case page_id <foreach collection="list" item="item">when #{item.pageId} then #{item.query}</foreach> end,
-        route_name = case page_id <foreach collection="list" item="item">when #{item.pageId} then #{item.routeName}</foreach> end,
-        is_frame = case page_id <foreach collection="list" item="item">when #{item.pageId} then #{item.isFrame}</foreach> end,
-        is_cache = case page_id <foreach collection="list" item="item">when #{item.pageId} then #{item.isCache}</foreach> end,
-        visible = case page_id <foreach collection="list" item="item">when #{item.pageId} then #{item.visible}</foreach> end,
-        status = case page_id <foreach collection="list" item="item">when #{item.pageId} then #{item.status}</foreach> end,
-        perms = case page_id <foreach collection="list" item="item">when #{item.pageId} then #{item.perms}</foreach> end,
-        icon = case page_id <foreach collection="list" item="item">when #{item.pageId} then #{item.icon}</foreach> end,
-        update_by = case page_id <foreach collection="list" item="item">when #{item.pageId} then #{item.updateBy}</foreach> end,
+        parent_id = case page_id <foreach collection="list" item="item">
+        when #{item.pageId} then #{item.parentId}
+    </foreach> end,
+        page_name = case page_id <foreach collection="list" item="item">
+        when #{item.pageId} then #{item.pageName}
+    </foreach> end,
+        order_num = case page_id <foreach collection="list" item="item">
+        when #{item.pageId} then #{item.orderNum}
+    </foreach> end,
+        path = case page_id <foreach collection="list" item="item">
+        when #{item.pageId} then #{item.path}
+    </foreach> end,
+        component = case page_id <foreach collection="list" item="item">
+        when #{item.pageId} then #{item.component}
+    </foreach> end,
+        `query` = case page_id <foreach collection="list" item="item">
+        when #{item.pageId} then #{item.query}
+    </foreach> end,
+        route_name = case page_id <foreach collection="list" item="item">
+        when #{item.pageId} then #{item.routeName}
+    </foreach> end,
+        is_frame = case page_id <foreach collection="list" item="item">
+        when #{item.pageId} then #{item.isFrame}
+    </foreach> end,
+        is_cache = case page_id <foreach collection="list" item="item">
+        when #{item.pageId} then #{item.isCache}
+    </foreach> end,
+        visible = case page_id <foreach collection="list" item="item">
+        when #{item.pageId} then #{item.visible}
+    </foreach> end,
+        status = case page_id <foreach collection="list" item="item">
+        when #{item.pageId} then #{item.status}
+    </foreach> end,
+        perms = case page_id <foreach collection="list" item="item">
+        when #{item.pageId} then #{item.perms}
+    </foreach> end,
+        icon = case page_id <foreach collection="list" item="item">
+        when #{item.pageId} then #{item.icon}
+    </foreach> end,
+        update_by = case page_id <foreach collection="list" item="item">
+        when #{item.pageId} then #{item.updateBy}
+    </foreach> end,
         update_time = current_timestamp,
-        remark = case page_id <foreach collection="list" item="item">when #{item.pageId} then #{item.remark}</foreach> end
+        remark = case page_id <foreach collection="list" item="item">
+        when #{item.pageId} then #{item.remark}
+    </foreach> end
     </sql>
     <select id="selectPageList" resultMap="SysPageResult">
         select
@@ -116,17 +147,17 @@
             </if>
             <if test="query.menuId != null or query.systemId != null">
                 and exists (select 1
-                            from sys_menu_page mp
-                            <if test="query.systemId != null">
-                                join sys_system_menu sm on sm.menu_id = mp.menu_id
-                            </if>
-                            where mp.page_id = sys_page.page_id
-                            <if test="query.menuId != null">
-                                and mp.menu_id = #{query.menuId}
-                            </if>
-                            <if test="query.systemId != null">
-                                and sm.system_id = #{query.systemId}
-                            </if>)
+                from sys_menu_page mp
+                <if test="query.systemId != null">
+                    join sys_system_menu sm on sm.menu_id = mp.menu_id
+                </if>
+                where mp.page_id = sys_page.page_id
+                <if test="query.menuId != null">
+                    and mp.menu_id = #{query.menuId}
+                </if>
+                <if test="query.systemId != null">
+                    and sm.system_id = #{query.systemId}
+                </if>)
             </if>
         </where>
     </select>
@@ -159,11 +190,13 @@
     </select>
     <insert id="executeBatchInsert">
         insert into sys_page (<include refid="batchInsertColumns"/>)
-        values <include refid="batchInsertValues"/>
+        values
+        <include refid="batchInsertValues"/>
     </insert>
     <update id="executeBatchUpdate">
         update sys_page
-        set <include refid="batchUpdateSet"/>
+        set
+        <include refid="batchUpdateSet"/>
         where page_id in
         <foreach collection="list" item="item" open="(" separator="," close=")">
             #{item.pageId}

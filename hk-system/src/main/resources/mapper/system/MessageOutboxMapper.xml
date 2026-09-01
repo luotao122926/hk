@@ -1,11 +1,113 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hk.system.mapper.MessageOutboxMapper">
-    <resultMap id="MessageOutboxResult" type="com.hk.system.domain.MessageOutbox"><id property="outboxId" column="outbox_id"/></resultMap>
-    <sql id="baseColumns">outbox_id, delivery_id, message_id, business_type, topic, message_group, channel, send_type, consume_mode, consume_required, consume_status, consume_error_message, consumed_time, payload_json, content, title, receivers_json, status, retry_count, error_message, create_by, create_time, update_by, update_time, remark</sql>
-    <sql id="batchInsertColumns">delivery_id, message_id, business_type, topic, message_group, channel, send_type, consume_mode, consume_required, consume_status, consume_error_message, consumed_time, payload_json, content, title, receivers_json, status, retry_count, error_message, create_by, create_time, update_by, update_time, remark</sql>
-    <sql id="batchInsertValues">#{item.deliveryId}, #{item.messageId}, #{item.businessType}, #{item.topic}, #{item.messageGroup}, #{item.channel}, #{item.sendType}, #{item.consumeMode}, #{item.consumeRequired}, #{item.consumeStatus}, #{item.consumeErrorMessage}, #{item.consumedTime}, #{item.payloadJson}, #{item.content}, #{item.title}, #{item.receiversJson}, #{item.status}, #{item.retryCount}, #{item.errorMessage}, #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime}, #{item.remark}</sql>
-    <sql id="batchUpdateSet">consume_status = case outbox_id <foreach collection="list" item="item"><if test="item.consumeStatus != null">when #{item.outboxId} then #{item.consumeStatus}</if></foreach> else consume_status end, consume_error_message = case outbox_id <foreach collection="list" item="item"><if test="item.consumeErrorMessage != null">when #{item.outboxId} then #{item.consumeErrorMessage}</if></foreach> else consume_error_message end, consumed_time = case outbox_id <foreach collection="list" item="item"><if test="item.consumedTime != null">when #{item.outboxId} then #{item.consumedTime}</if></foreach> else consumed_time end, status = case outbox_id <foreach collection="list" item="item"><if test="item.status != null">when #{item.outboxId} then #{item.status}</if></foreach> else status end, retry_count = case outbox_id <foreach collection="list" item="item"><if test="item.retryCount != null">when #{item.outboxId} then #{item.retryCount}</if></foreach> else retry_count end, error_message = case outbox_id <foreach collection="list" item="item"><if test="item.errorMessage != null">when #{item.outboxId} then #{item.errorMessage}</if></foreach> else error_message end, update_by = case outbox_id <foreach collection="list" item="item"><if test="item.updateBy != null">when #{item.outboxId} then #{item.updateBy}</if></foreach> else update_by end, update_time = case outbox_id <foreach collection="list" item="item"><if test="item.updateTime != null">when #{item.outboxId} then #{item.updateTime}</if></foreach> else update_time end, remark = case outbox_id <foreach collection="list" item="item"><if test="item.remark != null">when #{item.outboxId} then #{item.remark}</if></foreach> else remark end</sql>
-    <insert id="executeBatchInsert" parameterType="java.util.List" useGeneratedKeys="true" keyProperty="outboxId">insert into sys_message_outbox (<include refid="batchInsertColumns"/>) values <foreach collection="list" item="item" separator=",">(<include refid="batchInsertValues"/>)</foreach></insert>
-    <update id="executeBatchUpdate" parameterType="java.util.List">update sys_message_outbox set <include refid="batchUpdateSet"/> where outbox_id in <foreach collection="list" item="item" open="(" separator="," close=")">#{item.outboxId}</foreach></update>
+    <resultMap id="MessageOutboxResult" type="com.hk.system.domain.MessageOutbox">
+        <id property="outboxId" column="outbox_id"/>
+    </resultMap>
+    <sql id="baseColumns">
+        outbox_id
+        , delivery_id, message_id, business_type, topic, message_group, channel, send_type, consume_mode, consume_required, consume_status, consume_error_message, consumed_time, payload_json, content, title, receivers_json, status, retry_count, error_message, create_by, create_time, update_by, update_time, remark
+    </sql>
+    <sql id="batchInsertColumns">
+        delivery_id
+        , message_id, business_type, topic, message_group, channel, send_type, consume_mode, consume_required, consume_status, consume_error_message, consumed_time, payload_json, content, title, receivers_json, status, retry_count, error_message, create_by, create_time, update_by, update_time, remark
+    </sql>
+    <sql id="batchInsertValues">
+        #{item.deliveryId}
+        ,
+        #{item.messageId},
+        #{item.businessType},
+        #{item.topic},
+        #{item.messageGroup},
+        #{item.channel},
+        #{item.sendType},
+        #{item.consumeMode},
+        #{item.consumeRequired},
+        #{item.consumeStatus},
+        #{item.consumeErrorMessage},
+        #{item.consumedTime},
+        #{item.payloadJson},
+        #{item.content},
+        #{item.title},
+        #{item.receiversJson},
+        #{item.status},
+        #{item.retryCount},
+        #{item.errorMessage},
+        #{item.createBy},
+        #{item.createTime},
+        #{item.updateBy},
+        #{item.updateTime},
+        #{item.remark}
+    </sql>
+    <sql id="batchUpdateSet">
+        consume_status = case outbox_id
+        <foreach collection="list" item="item">
+            <if test="item.consumeStatus != null">
+                when #{item.outboxId} then #{item.consumeStatus}
+            </if>
+        </foreach>
+        else consume_status end, consume_error_message = case outbox_id
+        <foreach collection="list" item="item">
+            <if test="item.consumeErrorMessage != null">
+                when #{item.outboxId} then #{item.consumeErrorMessage}
+            </if>
+        </foreach>
+        else consume_error_message end, consumed_time = case outbox_id
+        <foreach collection="list" item="item">
+            <if test="item.consumedTime != null">
+                when #{item.outboxId} then #{item.consumedTime}
+            </if>
+        </foreach>
+        else consumed_time end, status = case outbox_id
+        <foreach collection="list" item="item">
+            <if test="item.status != null">
+                when #{item.outboxId} then #{item.status}
+            </if>
+        </foreach>
+        else status end, retry_count = case outbox_id
+        <foreach collection="list" item="item">
+            <if test="item.retryCount != null">
+                when #{item.outboxId} then #{item.retryCount}
+            </if>
+        </foreach>
+        else retry_count end, error_message = case outbox_id
+        <foreach collection="list" item="item">
+            <if test="item.errorMessage != null">
+                when #{item.outboxId} then #{item.errorMessage}
+            </if>
+        </foreach>
+        else error_message end, update_by = case outbox_id
+        <foreach collection="list" item="item">
+            <if test="item.updateBy != null">
+                when #{item.outboxId} then #{item.updateBy}
+            </if>
+        </foreach>
+        else update_by end, update_time = case outbox_id
+        <foreach collection="list" item="item">
+            <if test="item.updateTime != null">
+                when #{item.outboxId} then #{item.updateTime}
+            </if>
+        </foreach>
+        else update_time end, remark = case outbox_id
+        <foreach collection="list" item="item">
+            <if test="item.remark != null">
+                when #{item.outboxId} then #{item.remark}
+            </if>
+        </foreach>
+        else remark end
+    </sql>
+    <insert id="executeBatchInsert" parameterType="java.util.List" useGeneratedKeys="true" keyProperty="outboxId">
+        insert into sys_message_outbox (<include refid="batchInsertColumns"/>) values
+        <foreach collection="list" item="item" separator=",">
+            (<include refid="batchInsertValues"/>)
+        </foreach>
+    </insert>
+    <update id="executeBatchUpdate" parameterType="java.util.List">
+        update sys_message_outbox set
+        <include refid="batchUpdateSet"/>
+        where outbox_id in
+        <foreach collection="list" item="item" open="(" separator="," close=")">
+            #{item.outboxId}
+        </foreach>
+    </update>
 </mapper>

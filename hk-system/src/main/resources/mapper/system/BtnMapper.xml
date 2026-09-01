@@ -26,47 +26,48 @@
     </sql>
 
     <sql id="batchInsertColumns">
-        page_id, btn_name, order_num, status, create_by, create_time, remark
+        page_id
+        , btn_name, order_num, status, create_by, create_time, remark
     </sql>
 
     <sql id="batchInsertValues">
         <foreach collection="list" item="item" separator=",">
             (#{item.pageId}, #{item.btnName}, #{item.orderNum}, #{item.status},
-             #{item.createBy}, current_timestamp, #{item.remark})
+            #{item.createBy}, current_timestamp, #{item.remark})
         </foreach>
     </sql>
 
     <sql id="batchUpdateSet">
         page_id = case btn_id
-            <foreach collection="list" item="item">
-                when #{item.btnId} then #{item.pageId}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.btnId} then #{item.pageId}
+        </foreach>
         end,
         btn_name = case btn_id
-            <foreach collection="list" item="item">
-                when #{item.btnId} then #{item.btnName}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.btnId} then #{item.btnName}
+        </foreach>
         end,
         order_num = case btn_id
-            <foreach collection="list" item="item">
-                when #{item.btnId} then #{item.orderNum}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.btnId} then #{item.orderNum}
+        </foreach>
         end,
         status = case btn_id
-            <foreach collection="list" item="item">
-                when #{item.btnId} then #{item.status}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.btnId} then #{item.status}
+        </foreach>
         end,
         update_by = case btn_id
-            <foreach collection="list" item="item">
-                when #{item.btnId} then #{item.updateBy}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.btnId} then #{item.updateBy}
+        </foreach>
         end,
         update_time = current_timestamp,
         remark = case btn_id
-            <foreach collection="list" item="item">
-                when #{item.btnId} then #{item.remark}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.btnId} then #{item.remark}
+        </foreach>
         end
     </sql>
 
@@ -104,12 +105,14 @@
 
     <insert id="executeBatchInsert">
         insert into sys_btn (<include refid="batchInsertColumns"/>)
-        values <include refid="batchInsertValues"/>
+        values
+        <include refid="batchInsertValues"/>
     </insert>
 
     <update id="executeBatchUpdate">
         update sys_btn
-        set <include refid="batchUpdateSet"/>
+        set
+        <include refid="batchUpdateSet"/>
         where btn_id in
         <foreach collection="list" item="item" open="(" separator="," close=")">
             #{item.btnId}

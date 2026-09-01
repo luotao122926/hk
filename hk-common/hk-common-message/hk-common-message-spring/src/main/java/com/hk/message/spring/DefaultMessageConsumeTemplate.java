@@ -1,6 +1,6 @@
 package com.hk.message.spring;
 
-import com.hk.message.core.gateway.MessageConsumeGateway;
+import com.hk.message.core.persistence.IMessageConsumeService;
 
 /**
  * 默认统一消息消费模板实现。
@@ -17,7 +17,10 @@ public class DefaultMessageConsumeTemplate extends AbstractMessageConsumeTemplat
      * @param consumeGateway   消息消费状态网关
      */
     public DefaultMessageConsumeTemplate(MessageConsumerRegistry consumerRegistry,
-                                         MessageConsumeGateway consumeGateway) {
+                                         IMessageConsumeService consumeGateway) {
         super(consumerRegistry, consumeGateway);
     }
 }
+
+
+

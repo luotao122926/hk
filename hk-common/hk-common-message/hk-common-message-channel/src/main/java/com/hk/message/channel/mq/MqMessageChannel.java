@@ -2,7 +2,7 @@ package com.hk.message.channel.mq;
 
 import com.hk.message.channel.support.AbstractProviderMessageChannel;
 import com.hk.message.core.enums.MessageChannelType;
-import com.hk.message.core.gateway.MessageOutboxGateway;
+import com.hk.message.core.persistence.IMessageOutboxService;
 import com.hk.message.core.model.MessageEnvelope;
 
 import java.util.List;
@@ -21,7 +21,7 @@ public class MqMessageChannel extends AbstractProviderMessageChannel<MessageMqCl
      * @param clients       MQ 次级客户端列表
      * @param outboxGateway 发件箱状态回写网关
      */
-    public MqMessageChannel(List<MessageMqClient> clients, MessageOutboxGateway outboxGateway) {
+    public MqMessageChannel(List<MessageMqClient> clients, IMessageOutboxService outboxGateway) {
         super(MessageChannelType.MQ, clients, outboxGateway);
     }
 
@@ -39,3 +39,6 @@ public class MqMessageChannel extends AbstractProviderMessageChannel<MessageMqCl
     }
 
 }
+
+
+

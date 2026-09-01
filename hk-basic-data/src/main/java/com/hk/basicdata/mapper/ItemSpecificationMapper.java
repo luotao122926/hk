@@ -1,13 +1,14 @@
 package com.hk.basicdata.mapper;
 
-import com.hk.common.core.mybatis.mapper.BatchMapper;
 import com.hk.basicdata.domain.ItemSpecification;
+import com.hk.common.core.mybatis.mapper.BatchMapper;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
 /**
  * 鐗╂枡瑙勬牸鏁版嵁璁块棶鎺ュ彛銆? *
+ *
  * @author hk
  * @date 2026-08-19 10:00:00
  */
@@ -15,6 +16,7 @@ public interface ItemSpecificationMapper extends BatchMapper<ItemSpecification> 
 
     /**
      * 鏍规嵁鏉′欢鏌ヨ鐗╂枡瑙勬牸鍒楄〃銆?     *
+     *
      * @param itemSpecification 鏌ヨ鏉′欢
      * @return 鐗╂枡瑙勬牸鍒楄〃
      */
@@ -22,6 +24,7 @@ public interface ItemSpecificationMapper extends BatchMapper<ItemSpecification> 
 
     /**
      * 鏍规嵁鐗╂枡鍜岃鏍兼煡璇㈠敮涓€璁板綍銆?     *
+     *
      * @param itemId        鐗╂枡鏍囪瘑
      * @param specification 瑙勬牸鍚嶇О
      * @return 鐗╂枡瑙勬牸璁板綍锛屼笉瀛樺湪鏃惰繑鍥炵┖

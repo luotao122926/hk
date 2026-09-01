@@ -68,7 +68,7 @@ public class OrganizationController extends BaseController {
      *
      * @return 组织下拉选项
      */
-    @GetMapping("/options/label-value")
+    @GetMapping("/labelValueOptions")
     public AjaxResult labelValueOptions() {
         List<LabelValue<Long>> options = organizationService.selectOrganizationOptions().stream()
                 .map(item -> new LabelValue<>(item.getOrgName(), item.getId()))
@@ -82,7 +82,7 @@ public class OrganizationController extends BaseController {
      * @param id 组织标识
      * @return 组织详情
      */
-    @GetMapping("/{id}")
+    @GetMapping("/getInfo/{id}")
     public AjaxResult getInfo(@PathVariable Long id) {
         return success(organizationConvert.toVo(organizationService.getById(id)));
     }
@@ -94,7 +94,7 @@ public class OrganizationController extends BaseController {
      * @return 操作结果
      */
     @Log(title = "组织管理", businessType = BusinessType.INSERT)
-    @PostMapping
+    @PostMapping("/add")
     public AjaxResult add(@Validated @RequestBody OrganizationDTO dto) {
         Organization organization = organizationConvert.toEntity(dto);
         if (!organizationService.checkOrgCodeUnique(organization)) {
@@ -112,7 +112,7 @@ public class OrganizationController extends BaseController {
      * @return 操作结果
      */
     @Log(title = "组织管理", businessType = BusinessType.UPDATE)
-    @PutMapping
+    @PutMapping("/edit")
     public AjaxResult edit(@Validated @RequestBody OrganizationDTO dto) {
         Organization organization = organizationConvert.toEntity(dto);
         if (!organizationService.checkOrgCodeUnique(organization)) {
@@ -130,7 +130,7 @@ public class OrganizationController extends BaseController {
      * @return 操作结果
      */
     @Log(title = "组织管理", businessType = BusinessType.DELETE)
-    @DeleteMapping("/{ids}")
+    @DeleteMapping("/remove/{ids}")
     public AjaxResult remove(@PathVariable Long[] ids) {
         return toAjax(organizationService.deleteOrganizationByIds(ids));
     }

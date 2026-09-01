@@ -50,16 +50,51 @@ public class ImportLog extends BaseEntity {
      */
     private String errorLog;
 
-    public Long getImportLogId() { return importLogId; }
-    public void setImportLogId(Long importLogId) { this.importLogId = importLogId; }
-    public String getBusinessType() { return businessType; }
-    public void setBusinessType(String businessType) { this.businessType = businessType; }
-    public Integer getTotalCount() { return totalCount; }
-    public void setTotalCount(Integer totalCount) { this.totalCount = totalCount; }
-    public Integer getErrorCount() { return errorCount; }
-    public void setErrorCount(Integer errorCount) { this.errorCount = errorCount; }
-    public Integer getSuccessCount() { return successCount; }
-    public void setSuccessCount(Integer successCount) { this.successCount = successCount; }
-    public String getErrorLog() { return errorLog; }
-    public void setErrorLog(String errorLog) { this.errorLog = errorLog; }
+    public Long getImportLogId() {
+        return importLogId;
+    }
+
+    public void setImportLogId(Long importLogId) {
+        this.importLogId = importLogId;
+    }
+
+    public String getBusinessType() {
+        return businessType;
+    }
+
+    public void setBusinessType(String businessType) {
+        this.businessType = businessType;
+    }
+
+    public Integer getTotalCount() {
+        return totalCount;
+    }
+
+    public void setTotalCount(Integer totalCount) {
+        this.totalCount = totalCount;
+    }
+
+    public Integer getErrorCount() {
+        return errorCount;
+    }
+
+    public void setErrorCount(Integer errorCount) {
+        this.errorCount = errorCount;
+    }
+
+    public Integer getSuccessCount() {
+        return successCount;
+    }
+
+    public void setSuccessCount(Integer successCount) {
+        this.successCount = successCount;
+    }
+
+    public String getErrorLog() {
+        return errorLog;
+    }
+
+    public void setErrorLog(String errorLog) {
+        this.errorLog = errorLog;
+    }
 }

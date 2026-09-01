@@ -33,7 +33,7 @@ public class AlgorithmExecutionServiceImpl
     /**
      * 创建算法执行标准服务实现。
      *
-     * @param properties                算法执行配置
+     * @param properties 算法执行配置
      */
     public AlgorithmExecutionServiceImpl(AlgorithmExecutionProperties properties) {
         this.properties = properties;
@@ -295,10 +295,10 @@ public class AlgorithmExecutionServiceImpl
     /**
      * 将结果处理中的任务更新为最终执行状态。
      *
-     * @param executionId  执行日志主键
-     * @param status       最终执行状态
-     * @param errorMessage 结果或异常说明
-     * @param progress     最终执行进度
+     * @param executionId    执行日志主键
+     * @param status         最终执行状态
+     * @param errorMessage   结果或异常说明
+     * @param progress       最终执行进度
      * @param archiveFileKey 最终执行归档文件标识
      * @return 是否更新成功
      */

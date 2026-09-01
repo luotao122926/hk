@@ -33,7 +33,7 @@ public abstract class BatchServiceImpl<M extends BatchMapper<T>, T> extends Serv
      * 按指定分批大小批量新增数据。
      *
      * @param entityList 待新增实体集合
-     * @param batchSize 分批大小
+     * @param batchSize  分批大小
      * @return 全部分批均执行成功时返回 true
      */
     @Override
@@ -58,7 +58,7 @@ public abstract class BatchServiceImpl<M extends BatchMapper<T>, T> extends Serv
      * 按指定分批大小批量更新数据。
      *
      * @param entityList 待更新实体集合
-     * @param batchSize 分批大小
+     * @param batchSize  分批大小
      * @return 全部分批均执行成功时返回 true
      */
     @Override

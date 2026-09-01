@@ -58,8 +58,10 @@ onMounted(() => Promise.all([fetchItems(), fetchProductGroups()]))
     <section class="hk-panel material-toolbar basic-data-toolbar">
       <SystemDynamicQueryBar :loading="loading" :query="query" @reset="handleReset" @search="handleSearch">
         <template #actions>
-        <button class="material-command material-command--primary basic-data-command basic-data-command--primary" data-button-name="新增" type="button"
-                @click="openCreateForm">新增</button>
+          <button class="material-command material-command--primary basic-data-command basic-data-command--primary"
+                  data-button-name="新增" type="button"
+                  @click="openCreateForm">新增
+          </button>
         </template>
       </SystemDynamicQueryBar>
     </section>
@@ -115,7 +117,8 @@ onMounted(() => Promise.all([fetchItems(), fetchProductGroups()]))
             <td class="system-table-operation-cell">
               <div class="material-row-actions basic-data-row-actions">
                 <button data-button-name="编辑" type="button" @click="openEditForm(row.id || '')">编辑</button>
-                <button class="is-danger" data-button-name="删除" type="button" @click="handleDelete(row.id || 0, row.materialName)">删除
+                <button class="is-danger" data-button-name="删除" type="button"
+                        @click="handleDelete(row.id || 0, row.materialName)">删除
                 </button>
               </div>
             </td>
@@ -126,7 +129,7 @@ onMounted(() => Promise.all([fetchItems(), fetchProductGroups()]))
         <div v-else class="material-empty">暂无物料主数据</div>
       </div>
       <SystemPagination v-model:page-num="query.pageNum" v-model:page-size="query.pageSize" :total="total"
-                           @change="fetchItems"/>
+                        @change="fetchItems"/>
     </section>
 
     <ItemFormDialog :error-message="dialogError" :loading="saving" :model-value="formModel"

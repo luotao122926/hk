@@ -1,0 +1,35 @@
+package com.hk.message.core.persistence.service;
+
+import com.hk.message.core.enums.MessageChannelType;
+import com.hk.message.core.persistence.IMessageTemplateService;
+import com.hk.message.core.persistence.domain.MessageTemplate;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.hk.message.core.persistence.mapper.MessageTemplateMapper;
+import jakarta.annotation.Resource;
+import org.springframework.stereotype.Component;
+import static com.hk.message.core.constant.MessageCoreConstants.ENABLED_STATUS;
+
+/**
+ * 本地消息模板网关，直接访问当前服务数据库。
+ *
+ * @author hk
+ * @date 2026-08-31 00:00:00
+ */
+@Component
+public class MessageTemplateServiceImpl implements IMessageTemplateService {
+    @Resource
+    private MessageTemplateMapper mapper;
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public MessageTemplate findEnabled(String code, MessageChannelType channel) {
+        var row = mapper.selectList(new LambdaQueryWrapper<MessageTemplate>()
+                .eq(MessageTemplate::getTemplateCode, code)
+                .eq(MessageTemplate::getChannel, channel.name())
+                .eq(MessageTemplate::getStatus, ENABLED_STATUS)
+                .orderByDesc(MessageTemplate::getVersion)).stream().findFirst().orElse(null);
+        return row;
+    }
+}

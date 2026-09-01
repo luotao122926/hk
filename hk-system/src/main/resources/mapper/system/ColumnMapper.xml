@@ -31,31 +31,54 @@
     </sql>
 
     <sql id="batchInsertColumns">
-        page_id, parent_id, column_code, column_name, data_type, data_source, data_source_params,
+        page_id
+        , parent_id, column_code, column_name, data_type, data_source, data_source_params,
         order_num, status, create_by, create_time, remark
     </sql>
 
     <sql id="batchInsertValues">
         <foreach collection="list" item="item" separator=",">
             (#{item.pageId}, #{item.parentId}, #{item.columnCode}, #{item.columnName}, #{item.dataType},
-             #{item.dataSource}, #{item.dataSourceParams}, #{item.orderNum}, #{item.status},
-             #{item.createBy}, current_timestamp, #{item.remark})
+            #{item.dataSource}, #{item.dataSourceParams}, #{item.orderNum}, #{item.status},
+            #{item.createBy}, current_timestamp, #{item.remark})
         </foreach>
     </sql>
 
     <sql id="batchUpdateSet">
-        page_id = case column_id <foreach collection="list" item="item">when #{item.columnId} then #{item.pageId}</foreach> end,
-        parent_id = case column_id <foreach collection="list" item="item">when #{item.columnId} then #{item.parentId}</foreach> end,
-        column_code = case column_id <foreach collection="list" item="item">when #{item.columnId} then #{item.columnCode}</foreach> end,
-        column_name = case column_id <foreach collection="list" item="item">when #{item.columnId} then #{item.columnName}</foreach> end,
-        data_type = case column_id <foreach collection="list" item="item">when #{item.columnId} then #{item.dataType}</foreach> end,
-        data_source = case column_id <foreach collection="list" item="item">when #{item.columnId} then #{item.dataSource}</foreach> end,
-        data_source_params = case column_id <foreach collection="list" item="item">when #{item.columnId} then #{item.dataSourceParams}</foreach> end,
-        order_num = case column_id <foreach collection="list" item="item">when #{item.columnId} then #{item.orderNum}</foreach> end,
-        status = case column_id <foreach collection="list" item="item">when #{item.columnId} then #{item.status}</foreach> end,
-        update_by = case column_id <foreach collection="list" item="item">when #{item.columnId} then #{item.updateBy}</foreach> end,
+        page_id = case column_id <foreach collection="list" item="item">
+        when #{item.columnId} then #{item.pageId}
+    </foreach> end,
+        parent_id = case column_id <foreach collection="list" item="item">
+        when #{item.columnId} then #{item.parentId}
+    </foreach> end,
+        column_code = case column_id <foreach collection="list" item="item">
+        when #{item.columnId} then #{item.columnCode}
+    </foreach> end,
+        column_name = case column_id <foreach collection="list" item="item">
+        when #{item.columnId} then #{item.columnName}
+    </foreach> end,
+        data_type = case column_id <foreach collection="list" item="item">
+        when #{item.columnId} then #{item.dataType}
+    </foreach> end,
+        data_source = case column_id <foreach collection="list" item="item">
+        when #{item.columnId} then #{item.dataSource}
+    </foreach> end,
+        data_source_params = case column_id <foreach collection="list" item="item">
+        when #{item.columnId} then #{item.dataSourceParams}
+    </foreach> end,
+        order_num = case column_id <foreach collection="list" item="item">
+        when #{item.columnId} then #{item.orderNum}
+    </foreach> end,
+        status = case column_id <foreach collection="list" item="item">
+        when #{item.columnId} then #{item.status}
+    </foreach> end,
+        update_by = case column_id <foreach collection="list" item="item">
+        when #{item.columnId} then #{item.updateBy}
+    </foreach> end,
         update_time = current_timestamp,
-        remark = case column_id <foreach collection="list" item="item">when #{item.columnId} then #{item.remark}</foreach> end
+        remark = case column_id <foreach collection="list" item="item">
+        when #{item.columnId} then #{item.remark}
+    </foreach> end
     </sql>
 
     <select id="selectColumnList" resultMap="SysColumnResult">
@@ -107,12 +130,14 @@
 
     <insert id="executeBatchInsert">
         insert into sys_column (<include refid="batchInsertColumns"/>)
-        values <include refid="batchInsertValues"/>
+        values
+        <include refid="batchInsertValues"/>
     </insert>
 
     <update id="executeBatchUpdate">
         update sys_column
-        set <include refid="batchUpdateSet"/>
+        set
+        <include refid="batchUpdateSet"/>
         where column_id in
         <foreach collection="list" item="item" open="(" separator="," close=")">
             #{item.columnId}

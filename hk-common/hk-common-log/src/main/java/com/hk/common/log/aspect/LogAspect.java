@@ -132,9 +132,9 @@ public class LogAspect {
     /**
      * 获取注解中对方法的描述信息 用于 Controller 层注解
      *
-     * @param joinPoint 方法切点
-     * @param log 日志注解
-     * @param operLog 操作日志数据传输对象
+     * @param joinPoint  方法切点
+     * @param log        日志注解
+     * @param operLog    操作日志数据传输对象
      * @param jsonResult 接口响应结果
      * @throws Exception 异常
      */
@@ -159,8 +159,8 @@ public class LogAspect {
     /**
      * 获取请求的参数，放到 log 中
      *
-     * @param joinPoint 方法切点
-     * @param operLog 操作日志数据传输对象
+     * @param joinPoint         方法切点
+     * @param operLog           操作日志数据传输对象
      * @param excludeParamNames 排除的参数名称
      * @throws Exception 异常
      */

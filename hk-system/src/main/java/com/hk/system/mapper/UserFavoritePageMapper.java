@@ -26,7 +26,7 @@ public interface UserFavoritePageMapper extends BatchMapper<UserFavoritePage> {
     /**
      * 查询用户指定的有效页面收藏数据。
      *
-     * @param userId 用户标识
+     * @param userId     用户标识
      * @param favoriteId 收藏标识
      * @return 页面收藏数据，不存在时返回空
      */

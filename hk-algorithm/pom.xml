@@ -49,7 +49,7 @@
 
         <dependency>
             <groupId>com.hk</groupId>
-            <artifactId>hk-common-message-remote</artifactId>
+            <artifactId>hk-common-message-core</artifactId>
         </dependency>
 
         <dependency>

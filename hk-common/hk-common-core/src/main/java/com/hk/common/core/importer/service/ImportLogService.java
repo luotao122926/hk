@@ -1,8 +1,9 @@
 package com.hk.common.core.importer.service;
 
-import com.hk.common.core.importer.model.ImportResult;
 import com.hk.common.core.importer.domain.ImportLogQuery;
 import com.hk.common.core.importer.domain.ImportLogVO;
+import com.hk.common.core.importer.model.ImportResult;
+
 import java.util.List;
 
 /**
@@ -16,7 +17,7 @@ public interface ImportLogService {
     /**
      * 保存一次导入结果。
      *
-     * @param result 导入结果
+     * @param result   导入结果
      * @param operName 操作人
      */
     void save(ImportResult result, String operName);

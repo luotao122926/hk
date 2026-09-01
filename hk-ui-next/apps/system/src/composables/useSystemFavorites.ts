@@ -2,9 +2,9 @@ import {computed, readonly, ref, shallowRef} from 'vue'
 import {
     createFavoritePage,
     deleteFavoritePage,
-    listFavoritePages,
     type FavoritePage,
-    type FavoritePageContext
+    type FavoritePageContext,
+    listFavoritePages
 } from '@hk/core'
 import {resolvePermissionPagePath} from './usePermissionNavigation'
 

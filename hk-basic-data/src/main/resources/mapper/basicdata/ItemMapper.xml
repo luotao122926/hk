@@ -65,121 +65,126 @@
     </sql>
 
     <sql id="batchInsertColumns">
-        material_code, material_name, product_group_id, product_group_code, product_group_name, manufacturing_enabled, purchasing_enabled, material_category, unit, grade, packaging_type, manufacturing_cycle, purchasing_cycle, key_material, custom_spec_enabled, priority, valid_start_time, valid_end_time, status, create_by, create_time, remark
+        material_code
+        , material_name, product_group_id, product_group_code, product_group_name, manufacturing_enabled, purchasing_enabled, material_category, unit, grade, packaging_type, manufacturing_cycle, purchasing_cycle, key_material, custom_spec_enabled, priority, valid_start_time, valid_end_time, status, create_by, create_time, remark
     </sql>
 
     <sql id="batchInsertValues">
         <foreach collection="list" item="item" separator=",">
-            (#{item.materialCode}, #{item.materialName}, #{item.productGroupId}, #{item.productGroupCode}, #{item.productGroupName}, #{item.manufacturingEnabled}, #{item.purchasingEnabled}, #{item.materialCategory}, #{item.unit}, #{item.grade}, #{item.packagingType}, #{item.manufacturingCycle}, #{item.purchasingCycle}, #{item.keyMaterial}, #{item.customSpecEnabled}, #{item.priority}, #{item.validStartTime}, #{item.validEndTime}, #{item.status}, #{item.createBy}, current_timestamp, #{item.remark})
+            (#{item.materialCode}, #{item.materialName}, #{item.productGroupId}, #{item.productGroupCode},
+            #{item.productGroupName}, #{item.manufacturingEnabled}, #{item.purchasingEnabled}, #{item.materialCategory},
+            #{item.unit}, #{item.grade}, #{item.packagingType}, #{item.manufacturingCycle}, #{item.purchasingCycle},
+            #{item.keyMaterial}, #{item.customSpecEnabled}, #{item.priority}, #{item.validStartTime},
+            #{item.validEndTime}, #{item.status}, #{item.createBy}, current_timestamp, #{item.remark})
         </foreach>
     </sql>
 
     <sql id="batchUpdateSet">
         material_code = case id
-            <foreach collection="list" item="item">
-                when #{item.id} then #{item.materialCode}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.materialCode}
+        </foreach>
         end,
         material_name = case id
-            <foreach collection="list" item="item">
-                when #{item.id} then #{item.materialName}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.materialName}
+        </foreach>
         end,
         product_group_id = case id
-            <foreach collection="list" item="item">
-                when #{item.id} then #{item.productGroupId}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.productGroupId}
+        </foreach>
         end,
         product_group_code = case id
-            <foreach collection="list" item="item">
-                when #{item.id} then #{item.productGroupCode}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.productGroupCode}
+        </foreach>
         end,
         product_group_name = case id
-            <foreach collection="list" item="item">
-                when #{item.id} then #{item.productGroupName}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.productGroupName}
+        </foreach>
         end,
         manufacturing_enabled = case id
-            <foreach collection="list" item="item">
-                when #{item.id} then #{item.manufacturingEnabled}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.manufacturingEnabled}
+        </foreach>
         end,
         purchasing_enabled = case id
-            <foreach collection="list" item="item">
-                when #{item.id} then #{item.purchasingEnabled}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.purchasingEnabled}
+        </foreach>
         end,
         material_category = case id
-            <foreach collection="list" item="item">
-                when #{item.id} then #{item.materialCategory}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.materialCategory}
+        </foreach>
         end,
         unit = case id
-            <foreach collection="list" item="item">
-                when #{item.id} then #{item.unit}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.unit}
+        </foreach>
         end,
         grade = case id
-            <foreach collection="list" item="item">
-                when #{item.id} then #{item.grade}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.grade}
+        </foreach>
         end,
         packaging_type = case id
-            <foreach collection="list" item="item">
-                when #{item.id} then #{item.packagingType}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.packagingType}
+        </foreach>
         end,
         manufacturing_cycle = case id
-            <foreach collection="list" item="item">
-                when #{item.id} then #{item.manufacturingCycle}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.manufacturingCycle}
+        </foreach>
         end,
         purchasing_cycle = case id
-            <foreach collection="list" item="item">
-                when #{item.id} then #{item.purchasingCycle}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.purchasingCycle}
+        </foreach>
         end,
         key_material = case id
-            <foreach collection="list" item="item">
-                when #{item.id} then #{item.keyMaterial}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.keyMaterial}
+        </foreach>
         end,
         custom_spec_enabled = case id
-            <foreach collection="list" item="item">
-                when #{item.id} then #{item.customSpecEnabled}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.customSpecEnabled}
+        </foreach>
         end,
         priority = case id
-            <foreach collection="list" item="item">
-                when #{item.id} then #{item.priority}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.priority}
+        </foreach>
         end,
         valid_start_time = case id
-            <foreach collection="list" item="item">
-                when #{item.id} then #{item.validStartTime}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.validStartTime}
+        </foreach>
         end,
         valid_end_time = case id
-            <foreach collection="list" item="item">
-                when #{item.id} then #{item.validEndTime}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.validEndTime}
+        </foreach>
         end,
         status = case id
-            <foreach collection="list" item="item">
-                when #{item.id} then #{item.status}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.status}
+        </foreach>
         end,
         update_by = case id
-            <foreach collection="list" item="item">
-                when #{item.id} then #{item.updateBy}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.updateBy}
+        </foreach>
         end,
         update_time = current_timestamp,
         remark = case id
-            <foreach collection="list" item="item">
-                when #{item.id} then #{item.remark}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.remark}
+        </foreach>
         end
     </sql>
 
@@ -300,12 +305,14 @@
 
     <insert id="executeBatchInsert">
         insert into item (<include refid="batchInsertColumns"/>)
-        values <include refid="batchInsertValues"/>
+        values
+        <include refid="batchInsertValues"/>
     </insert>
 
     <update id="executeBatchUpdate">
         update item
-        set <include refid="batchUpdateSet"/>
+        set
+        <include refid="batchUpdateSet"/>
         where id in
         <foreach collection="list" item="item" open="(" separator="," close=")">
             #{item.id}

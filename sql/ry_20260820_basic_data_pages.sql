@@ -14,8 +14,10 @@ start transaction;
  * 历史 IBP 脚本曾为同一业务组件创建系统专属页面。页面资源应当全局复用，
  * 因此直接校正原记录，保留 page_id 以及既有菜单、角色关联。
  */
-drop temporary table if exists tmp_basic_data_legacy_page;
-create temporary table tmp_basic_data_legacy_page
+drop
+temporary table if exists tmp_basic_data_legacy_page;
+create
+temporary table tmp_basic_data_legacy_page
 (
     legacy_route_name varchar(50) not null primary key,
     route_name        varchar(50) not null
@@ -33,9 +35,10 @@ values ('ibp-production-organization', 'organizations'),
        ('ibp-tooling-information', 'tools');
 
 update sys_page page
-    join tmp_basic_data_legacy_page legacy on legacy.legacy_route_name = page.route_name
+    join tmp_basic_data_legacy_page legacy
+on legacy.legacy_route_name = page.route_name
     left join sys_page canonical on canonical.route_name = legacy.route_name
-set page.route_name = legacy.route_name
+    set page.route_name = legacy.route_name
 where canonical.page_id is null;
 
 drop
@@ -412,7 +415,8 @@ end
  * 页面授权早于按钮、列资源创建时，只补齐已经拥有该页面访问权的角色。
  * system_id 与 menu_id 继续保留权限上下文，不把页面资源绑定到单一系统。
  */
-insert ignore into sys_role_btn(role_id, system_id, menu_id, page_id, btn_id)
+insert
+ignore into sys_role_btn(role_id, system_id, menu_id, page_id, btn_id)
 select role_page.role_id,
        role_page.system_id,
        role_page.menu_id,
@@ -423,7 +427,8 @@ from sys_role_page role_page
          join tmp_basic_data_page definition on definition.route_name = page.route_name
          join sys_btn button on button.page_id = page.page_id and button.status = '0';
 
-insert ignore into sys_role_column(role_id, system_id, menu_id, page_id, column_id)
+insert
+ignore into sys_role_column(role_id, system_id, menu_id, page_id, column_id)
 select role_page.role_id,
        role_page.system_id,
        role_page.menu_id,
@@ -434,10 +439,14 @@ from sys_role_page role_page
          join tmp_basic_data_page definition on definition.route_name = page.route_name
          join sys_column page_column on page_column.page_id = page.page_id and page_column.status = '0';
 
-drop temporary table if exists tmp_basic_data_column;
-drop temporary table if exists tmp_basic_data_button;
-drop temporary table if exists tmp_basic_data_page;
-drop temporary table if exists tmp_basic_data_legacy_page;
+drop
+temporary table if exists tmp_basic_data_column;
+drop
+temporary table if exists tmp_basic_data_button;
+drop
+temporary table if exists tmp_basic_data_page;
+drop
+temporary table if exists tmp_basic_data_legacy_page;
 
 commit;
 

@@ -30,7 +30,7 @@ public class MimeTypeUtils {
             "bmp", "gif", "jpg", "jpeg", "png",
             /**
              * Word、Excel 和 PowerPoint 文档格式。
-             */
+            */
             "doc", "docx", "xls", "xlsx", "ppt", "pptx", "txt",
             // 压缩文件
             "rar", "zip", "gz", "bz2",
@@ -38,7 +38,7 @@ public class MimeTypeUtils {
             "mp4", "avi", "rmvb",
             /**
              * PDF 文档格式。
-             */
+            */
             "pdf"};
 
     public static String getExtension(String prefix) {

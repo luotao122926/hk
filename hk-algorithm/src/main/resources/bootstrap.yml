@@ -8,11 +8,14 @@ spring:
     active: @profileActive@
   application:
     name: algorithm
+  servlet:
+    multipart:
+      max-file-size: 100MB
+      max-request-size: 100MB
 
 # 算法执行
 hk:
   algorithm:
-    script-root: algorithm-scripts
     max-concurrent: 2
     launcher-threads: 4
     lease-seconds: 60

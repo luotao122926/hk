@@ -26,14 +26,14 @@ export interface FavoritePageContext {
 }
 
 export function listFavoritePages() {
-    return request<{data?: FavoritePage[]}>({
+    return request<{ data?: FavoritePage[] }>({
         path: '/system/favorite/pages',
         method: 'GET'
     })
 }
 
 export function createFavoritePage(payload: FavoritePageContext) {
-    return request<{data: FavoritePage}>({
+    return request<{ data: FavoritePage }>({
         path: '/system/favorite/pages',
         method: 'POST',
         body: JSON.stringify(payload)

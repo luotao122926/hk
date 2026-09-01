@@ -1,12 +1,13 @@
 package com.hk.basicdata.mapper;
 
-import com.hk.common.core.mybatis.mapper.BatchMapper;
 import com.hk.basicdata.domain.Warehouse;
+import com.hk.common.core.mybatis.mapper.BatchMapper;
 
 import java.util.List;
 
 /**
  * 浠撳簱淇℃伅鏁版嵁璁块棶鎺ュ彛銆? *
+ *
  * @author hk
  * @date 2026-08-18 16:36:00
  */
@@ -14,6 +15,7 @@ public interface WarehouseMapper extends BatchMapper<Warehouse> {
 
     /**
      * 鏍规嵁鏉′欢鏌ヨ浠撳簱鍒楄〃銆?     *
+     *
      * @param warehouse 鏌ヨ鏉′欢
      * @return 浠撳簱淇℃伅鍒楄〃
      */
@@ -21,6 +23,7 @@ public interface WarehouseMapper extends BatchMapper<Warehouse> {
 
     /**
      * 鏍规嵁浠撳簱浠ｇ爜鏌ヨ浠撳簱淇℃伅銆?     *
+     *
      * @param warehouseCode 浠撳簱浠ｇ爜
      * @return 浠撳簱淇℃伅锛屼笉瀛樺湪鏃惰繑鍥炵┖
      */

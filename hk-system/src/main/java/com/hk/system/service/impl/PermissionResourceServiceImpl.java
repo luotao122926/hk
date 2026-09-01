@@ -52,55 +52,14 @@ import java.util.stream.Collectors;
 @Service
 public class PermissionResourceServiceImpl implements IPermissionResourceService {
 
-    @Resource
-    private SystemMapper systemMapper;
-
-    @Resource
-    private SystemMenuMapper systemMenuMapper;
-
-    @Resource
-    private MenuMapper menuMapper;
-
-    @Resource
-    private MenuPageMapper menuPageMapper;
-
-    @Resource
-    private PageMapper pageMapper;
-
-    @Resource
-    private BtnMapper btnMapper;
-
-    @Resource
-    private ColumnMapper columnMapper;
-
-    @Resource
-    private RoleMapper roleMapper;
-
-    @Resource
-    private RoleSystemMapper roleSystemMapper;
-
-    @Resource
-    private RoleMenuMapper roleMenuMapper;
-
-    @Resource
-    private RolePageMapper rolePageMapper;
-
-    @Resource
-    private RoleBtnMapper roleBtnMapper;
-
-    @Resource
-    private RoleColumnMapper roleColumnMapper;
-
     /**
      * 系统管理平台类型。
      */
     private static final String SYSTEM_MANAGEMENT_TYPE = "0";
-
     /**
      * 业务平台类型。
      */
     private static final String BUSINESS_PLATFORM_TYPE = "1";
-
     /**
      * 系统排序规则。
      */
@@ -108,20 +67,44 @@ public class PermissionResourceServiceImpl implements IPermissionResourceService
             .comparing(com.hk.system.domain.System::getOrderNum,
                     Comparator.nullsLast(Comparator.naturalOrder()))
             .thenComparing(com.hk.system.domain.System::getSystemId);
-
     /**
      * 菜单排序规则。
      */
     private static final Comparator<Menu> MENU_ORDER = Comparator
             .comparing(Menu::getOrderNum, Comparator.nullsLast(Comparator.naturalOrder()))
             .thenComparing(Menu::getMenuId);
-
     /**
      * 页面排序规则。
      */
     private static final Comparator<Page> PAGE_ORDER = Comparator
             .comparing(Page::getOrderNum, Comparator.nullsLast(Comparator.naturalOrder()))
             .thenComparing(Page::getPageId);
+    @Resource
+    private SystemMapper systemMapper;
+    @Resource
+    private SystemMenuMapper systemMenuMapper;
+    @Resource
+    private MenuMapper menuMapper;
+    @Resource
+    private MenuPageMapper menuPageMapper;
+    @Resource
+    private PageMapper pageMapper;
+    @Resource
+    private BtnMapper btnMapper;
+    @Resource
+    private ColumnMapper columnMapper;
+    @Resource
+    private RoleMapper roleMapper;
+    @Resource
+    private RoleSystemMapper roleSystemMapper;
+    @Resource
+    private RoleMenuMapper roleMenuMapper;
+    @Resource
+    private RolePageMapper rolePageMapper;
+    @Resource
+    private RoleBtnMapper roleBtnMapper;
+    @Resource
+    private RoleColumnMapper roleColumnMapper;
 
     /**
      * 通过单表批量查询逐级加载并组装用户权限资源树。
@@ -198,7 +181,7 @@ public class PermissionResourceServiceImpl implements IPermissionResourceService
     /**
      * 加载用户类型匹配的启用系统。
      *
-     * @param user 登录用户
+     * @param user      登录用户
      * @param allAccess 是否拥有全部权限
      * @param systemIds 已授权系统标识
      * @return 系统集合
@@ -240,7 +223,7 @@ public class PermissionResourceServiceImpl implements IPermissionResourceService
      * 加载菜单页面关系并生成页面上下文。
      *
      * @param systemMenus 系统菜单关系
-     * @param allAccess 是否拥有全部权限
+     * @param allAccess   是否拥有全部权限
      * @param grantedKeys 已授权页面上下文
      * @return 页面上下文集合
      */
@@ -316,14 +299,14 @@ public class PermissionResourceServiceImpl implements IPermissionResourceService
     /**
      * 按完整页面上下文过滤按钮授权。
      *
-     * @param pageKeys 页面上下文
+     * @param pageKeys    页面上下文
      * @param definitions 按钮定义
-     * @param allAccess 是否拥有全部权限
+     * @param allAccess   是否拥有全部权限
      * @param grantedKeys 已授权按钮上下文
      * @return 页面上下文按钮映射
      */
     private Map<PageKey, List<Btn>> filterButtons(Set<PageKey> pageKeys, Map<Long, List<Btn>> definitions,
-                                                   boolean allAccess, Set<ButtonKey> grantedKeys) {
+                                                  boolean allAccess, Set<ButtonKey> grantedKeys) {
         Map<PageKey, List<Btn>> result = new LinkedHashMap<>();
         for (PageKey pageKey : pageKeys) {
             result.put(pageKey, definitions.getOrDefault(pageKey.pageId(), List.of()).stream()
@@ -337,15 +320,15 @@ public class PermissionResourceServiceImpl implements IPermissionResourceService
     /**
      * 按完整页面上下文过滤列授权。
      *
-     * @param pageKeys 页面上下文
+     * @param pageKeys    页面上下文
      * @param definitions 列定义
-     * @param allAccess 是否拥有全部权限
+     * @param allAccess   是否拥有全部权限
      * @param grantedKeys 已授权列上下文
      * @return 页面上下文列映射
      */
     private Map<PageKey, List<Column>> filterColumns(Set<PageKey> pageKeys,
-                                                      Map<Long, List<Column>> definitions,
-                                                      boolean allAccess, Set<ColumnKey> grantedKeys) {
+                                                     Map<Long, List<Column>> definitions,
+                                                     boolean allAccess, Set<ColumnKey> grantedKeys) {
         Map<PageKey, List<Column>> result = new LinkedHashMap<>();
         for (PageKey pageKey : pageKeys) {
             result.put(pageKey, definitions.getOrDefault(pageKey.pageId(), List.of()).stream()
@@ -360,7 +343,7 @@ public class PermissionResourceServiceImpl implements IPermissionResourceService
      * 按系统分组菜单实体。
      *
      * @param relations 系统菜单关系
-     * @param menus 菜单实体映射
+     * @param menus     菜单实体映射
      * @return 系统菜单分组
      */
     private Map<Long, List<Menu>> groupMenus(List<SystemMenu> relations, Map<Long, Menu> menus) {
@@ -373,7 +356,7 @@ public class PermissionResourceServiceImpl implements IPermissionResourceService
     /**
      * 按系统菜单上下文分组页面实体。
      *
-     * @param keys 页面上下文
+     * @param keys  页面上下文
      * @param pages 页面实体映射
      * @return 菜单页面分组
      */
@@ -388,11 +371,11 @@ public class PermissionResourceServiceImpl implements IPermissionResourceService
     /**
      * 组装菜单层级。
      *
-     * @param systemId 系统标识
-     * @param menus 菜单实体
-     * @param pagesByMenu 页面分组
-     * @param buttons 按钮权限分组
-     * @param columns 列权限分组
+     * @param systemId       系统标识
+     * @param menus          菜单实体
+     * @param pagesByMenu    页面分组
+     * @param buttons        按钮权限分组
+     * @param columns        列权限分组
      * @param definedColumns 固定列定义
      * @return 顶层菜单集合
      */
@@ -421,11 +404,11 @@ public class PermissionResourceServiceImpl implements IPermissionResourceService
     /**
      * 组装页面层级及按钮、列权限。
      *
-     * @param systemId 系统标识
-     * @param menuId 菜单标识
-     * @param pages 页面实体
-     * @param buttons 按钮权限分组
-     * @param columns 列权限分组
+     * @param systemId       系统标识
+     * @param menuId         菜单标识
+     * @param pages          页面实体
+     * @param buttons        按钮权限分组
+     * @param columns        列权限分组
      * @param definedColumns 固定列定义
      * @return 顶层页面集合
      */
@@ -594,9 +577,9 @@ public class PermissionResourceServiceImpl implements IPermissionResourceService
     /**
      * 用户资源授权关系。
      *
-     * @param systemIds 系统授权
-     * @param menuKeys 菜单授权
-     * @param pageKeys 页面授权
+     * @param systemIds  系统授权
+     * @param menuKeys   菜单授权
+     * @param pageKeys   页面授权
      * @param buttonKeys 按钮授权
      * @param columnKeys 列授权
      */
@@ -616,7 +599,7 @@ public class PermissionResourceServiceImpl implements IPermissionResourceService
      * 菜单授权上下文键。
      *
      * @param systemId 系统标识
-     * @param menuId 菜单标识
+     * @param menuId   菜单标识
      */
     private record MenuKey(Long systemId, Long menuId) {
     }
@@ -625,8 +608,8 @@ public class PermissionResourceServiceImpl implements IPermissionResourceService
      * 页面授权上下文键。
      *
      * @param systemId 系统标识
-     * @param menuId 菜单标识
-     * @param pageId 页面标识
+     * @param menuId   菜单标识
+     * @param pageId   页面标识
      */
     private record PageKey(Long systemId, Long menuId, Long pageId) {
     }
@@ -635,8 +618,8 @@ public class PermissionResourceServiceImpl implements IPermissionResourceService
      * 按钮授权上下文键。
      *
      * @param systemId 系统标识
-     * @param menuId 菜单标识
-     * @param pageId 页面标识
+     * @param menuId   菜单标识
+     * @param pageId   页面标识
      * @param buttonId 按钮标识
      */
     private record ButtonKey(Long systemId, Long menuId, Long pageId, Long buttonId) {
@@ -646,8 +629,8 @@ public class PermissionResourceServiceImpl implements IPermissionResourceService
      * 列授权上下文键。
      *
      * @param systemId 系统标识
-     * @param menuId 菜单标识
-     * @param pageId 页面标识
+     * @param menuId   菜单标识
+     * @param pageId   页面标识
      * @param columnId 列标识
      */
     private record ColumnKey(Long systemId, Long menuId, Long pageId, Long columnId) {

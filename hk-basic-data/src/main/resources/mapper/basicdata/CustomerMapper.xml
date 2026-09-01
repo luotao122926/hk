@@ -39,56 +39,58 @@
     </sql>
 
     <sql id="batchInsertColumns">
-        customer_code, customer_name, customer_level, contact_phone, address, status, create_by, create_time, remark
+        customer_code
+        , customer_name, customer_level, contact_phone, address, status, create_by, create_time, remark
     </sql>
 
     <sql id="batchInsertValues">
         <foreach collection="list" item="item" separator=",">
-            (#{item.customerCode}, #{item.customerName}, #{item.customerLevel}, #{item.contactPhone}, #{item.address}, #{item.status}, #{item.createBy}, current_timestamp, #{item.remark})
+            (#{item.customerCode}, #{item.customerName}, #{item.customerLevel}, #{item.contactPhone}, #{item.address},
+            #{item.status}, #{item.createBy}, current_timestamp, #{item.remark})
         </foreach>
     </sql>
 
     <sql id="batchUpdateSet">
         customer_code = case id
-            <foreach collection="list" item="item">
-                when #{item.id} then #{item.customerCode}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.customerCode}
+        </foreach>
         end,
         customer_name = case id
-            <foreach collection="list" item="item">
-                when #{item.id} then #{item.customerName}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.customerName}
+        </foreach>
         end,
         customer_level = case id
-            <foreach collection="list" item="item">
-                when #{item.id} then #{item.customerLevel}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.customerLevel}
+        </foreach>
         end,
         contact_phone = case id
-            <foreach collection="list" item="item">
-                when #{item.id} then #{item.contactPhone}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.contactPhone}
+        </foreach>
         end,
         address = case id
-            <foreach collection="list" item="item">
-                when #{item.id} then #{item.address}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.address}
+        </foreach>
         end,
         status = case id
-            <foreach collection="list" item="item">
-                when #{item.id} then #{item.status}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.status}
+        </foreach>
         end,
         update_by = case id
-            <foreach collection="list" item="item">
-                when #{item.id} then #{item.updateBy}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.updateBy}
+        </foreach>
         end,
         update_time = current_timestamp,
         remark = case id
-            <foreach collection="list" item="item">
-                when #{item.id} then #{item.remark}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.remark}
+        </foreach>
         end
     </sql>
 
@@ -131,12 +133,14 @@
 
     <insert id="executeBatchInsert">
         insert into customer (<include refid="batchInsertColumns"/>)
-        values <include refid="batchInsertValues"/>
+        values
+        <include refid="batchInsertValues"/>
     </insert>
 
     <update id="executeBatchUpdate">
         update customer
-        set <include refid="batchUpdateSet"/>
+        set
+        <include refid="batchUpdateSet"/>
         where id in
         <foreach collection="list" item="item" open="(" separator="," close=")">
             #{item.id}

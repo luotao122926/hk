@@ -54,8 +54,10 @@ onMounted(() => Promise.all([fetchRows(), fetchItemOptions()]))
     <section class="specification-filter-band hk-panel basic-data-toolbar">
       <SystemDynamicQueryBar :loading="loading" :query="query" @reset="handleReset" @search="handleSearch">
         <template #actions>
-        <button class="specification-command specification-command--primary basic-data-command basic-data-command--primary"
-                data-button-name="新增" type="button" @click="openCreateForm">新增</button>
+          <button
+              class="specification-command specification-command--primary basic-data-command basic-data-command--primary"
+              data-button-name="新增" type="button" @click="openCreateForm">新增
+          </button>
         </template>
       </SystemDynamicQueryBar>
     </section>
@@ -102,7 +104,7 @@ onMounted(() => Promise.all([fetchRows(), fetchItemOptions()]))
         <div v-else class="specification-empty">暂无物料规格</div>
       </div>
       <SystemPagination v-model:page-num="query.pageNum" v-model:page-size="query.pageSize" :total="total"
-                           @change="fetchRows"/>
+                        @change="fetchRows"/>
     </section>
 
     <ItemSpecificationFormDialog :error-message="dialogError" :items="itemOptions" :loading="saving"

@@ -30,13 +30,15 @@ private Long postId;
 - Use `@RestController` and `@RequestMapping("/xxx")`.
 - Inject services with `@Resource`.
 - Standard methods:
-  - `GET /list`: 仅接收一个实体或 DTO 查询对象，调用 `startPage()`、service `selectXxxList(query)` 并返回 `getDataTable(list)`；不得附加独立查询参数。
-    - `GET /{id}`: return `success(service.getById(id))`.
-    - `POST`: validate uniqueness, set `createBy`, call `service.save(entity)`.
-    - `PUT`: validate uniqueness, set `updateBy`, call `service.updateById(entity)`.
-    - `DELETE /{ids}`: call `service.deleteXxxByIds(ids)` when custom delete validation exists; otherwise
-      `removeBatchByIds`.
-- `/list` 分页必须由 PageHelper/MyBatis 在数据库查询阶段完成，并返回 `rows/total`；不得查询全量集合后在 Java 或前端使用 `subList`、`slice` 分页。树形下拉数据使用独立接口，不复用分页列表接口。
+    - `GET /list`: 仅接收一个实体或 DTO 查询对象，调用 `startPage()`、service `selectXxxList(query)` 并返回
+      `getDataTable(list)`；不得附加独立查询参数。
+        - `GET /{id}`: return `success(service.getById(id))`.
+        - `POST`: validate uniqueness, set `createBy`, call `service.save(entity)`.
+        - `PUT`: validate uniqueness, set `updateBy`, call `service.updateById(entity)`.
+        - `DELETE /{ids}`: call `service.deleteXxxByIds(ids)` when custom delete validation exists; otherwise
+          `removeBatchByIds`.
+- `/list` 分页必须由 PageHelper/MyBatis 在数据库查询阶段完成，并返回 `rows/total`；不得查询全量集合后在 Java 或前端使用
+  `subList`、`slice` 分页。树形下拉数据使用独立接口，不复用分页列表接口。
 - 关联筛选字段已存在于 DTO 时，Mapper XML 直接读取 DTO 字段，禁止复制到实体的 `params` Map。
 - Use `@Log(title = "中文业务名", businessType = BusinessType.INSERT/UPDATE/DELETE/EXPORT)`.
 - Use the local error style:
@@ -107,7 +109,8 @@ return removeBatchByIds(Arrays.asList(xxxIds)) ? xxxIds.length : 0;
 ## Mapper Interface
 
 - Name: `XxxMapper`.
-- 实体 Mapper 和纯关系 Mapper 均统一继承 `BatchMapper<Xxx>`，批量新增、批量修改能力直接在该接口中定义，不再设计额外的批量 Mapper 接口。
+- 实体 Mapper 和纯关系 Mapper 均统一继承 `BatchMapper<Xxx>`，批量新增、批量修改能力直接在该接口中定义，不再设计额外的批量
+  Mapper 接口。
 - 不得声明与 `BaseMapper` 等价的单条查询、新增、修改和删除方法。简单 CRUD 由 Service 直接调用
   `selectById`、`insert`、`updateById`、`deleteById` 或 `deleteByIds`。
 - Declare custom XML-backed methods only:

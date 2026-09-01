@@ -29,10 +29,10 @@
             <artifactId>hk-common-message-spring</artifactId>
         </dependency>
 
-        <!-- 消息远程调用模块 -->
+        <!-- 消息核心模块，发送链路直接访问当前服务数据库 -->
         <dependency>
             <groupId>com.hk</groupId>
-            <artifactId>hk-common-message-remote</artifactId>
+            <artifactId>hk-common-message-core</artifactId>
         </dependency>
 
         <!-- 消息通道模块 -->

@@ -1,11 +1,100 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hk.system.mapper.MessageTemplateMapper">
-    <resultMap id="MessageTemplateResult" type="com.hk.system.domain.MessageTemplate"><id property="templateId" column="template_id"/></resultMap>
-    <sql id="baseColumns">template_id, template_code, channel, title, content, version, status, create_by, create_time, update_by, update_time, remark</sql>
-    <sql id="batchInsertColumns">template_code, channel, title, content, version, status, create_by, create_time, update_by, update_time, remark</sql>
-    <sql id="batchInsertValues">#{item.templateCode}, #{item.channel}, #{item.title}, #{item.content}, #{item.version}, #{item.status}, #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime}, #{item.remark}</sql>
-    <sql id="batchUpdateSet">template_code = case template_id <foreach collection="list" item="item"><if test="item.templateCode != null">when #{item.templateId} then #{item.templateCode}</if></foreach> else template_code end, channel = case template_id <foreach collection="list" item="item"><if test="item.channel != null">when #{item.templateId} then #{item.channel}</if></foreach> else channel end, title = case template_id <foreach collection="list" item="item"><if test="item.title != null">when #{item.templateId} then #{item.title}</if></foreach> else title end, content = case template_id <foreach collection="list" item="item"><if test="item.content != null">when #{item.templateId} then #{item.content}</if></foreach> else content end, version = case template_id <foreach collection="list" item="item"><if test="item.version != null">when #{item.templateId} then #{item.version}</if></foreach> else version end, status = case template_id <foreach collection="list" item="item"><if test="item.status != null">when #{item.templateId} then #{item.status}</if></foreach> else status end, update_by = case template_id <foreach collection="list" item="item"><if test="item.updateBy != null">when #{item.templateId} then #{item.updateBy}</if></foreach> else update_by end, update_time = case template_id <foreach collection="list" item="item"><if test="item.updateTime != null">when #{item.templateId} then #{item.updateTime}</if></foreach> else update_time end, remark = case template_id <foreach collection="list" item="item"><if test="item.remark != null">when #{item.templateId} then #{item.remark}</if></foreach> else remark end</sql>
-    <insert id="executeBatchInsert" parameterType="java.util.List" useGeneratedKeys="true" keyProperty="templateId">insert into sys_message_template (<include refid="batchInsertColumns"/>) values <foreach collection="list" item="item" separator=",">(<include refid="batchInsertValues"/>)</foreach></insert>
-    <update id="executeBatchUpdate" parameterType="java.util.List">update sys_message_template set <include refid="batchUpdateSet"/> where template_id in <foreach collection="list" item="item" open="(" separator="," close=")">#{item.templateId}</foreach></update>
+    <resultMap id="MessageTemplateResult" type="com.hk.system.domain.MessageTemplate">
+        <id property="templateId" column="template_id"/>
+    </resultMap>
+    <sql id="baseColumns">
+        template_id
+        , template_code, channel, title, content, version, status, create_by, create_time, update_by, update_time, remark
+    </sql>
+    <sql id="batchInsertColumns">
+        template_code
+        , channel, title, content, version, status, create_by, create_time, update_by, update_time, remark
+    </sql>
+    <sql id="batchInsertValues">
+        #{item.templateCode}
+        ,
+        #{item.channel},
+        #{item.title},
+        #{item.content},
+        #{item.version},
+        #{item.status},
+        #{item.createBy},
+        #{item.createTime},
+        #{item.updateBy},
+        #{item.updateTime},
+        #{item.remark}
+    </sql>
+    <sql id="batchUpdateSet">
+        template_code = case template_id
+        <foreach collection="list" item="item">
+            <if test="item.templateCode != null">
+                when #{item.templateId} then #{item.templateCode}
+            </if>
+        </foreach>
+        else template_code end, channel = case template_id
+        <foreach collection="list" item="item">
+            <if test="item.channel != null">
+                when #{item.templateId} then #{item.channel}
+            </if>
+        </foreach>
+        else channel end, title = case template_id
+        <foreach collection="list" item="item">
+            <if test="item.title != null">
+                when #{item.templateId} then #{item.title}
+            </if>
+        </foreach>
+        else title end, content = case template_id
+        <foreach collection="list" item="item">
+            <if test="item.content != null">
+                when #{item.templateId} then #{item.content}
+            </if>
+        </foreach>
+        else content end, version = case template_id
+        <foreach collection="list" item="item">
+            <if test="item.version != null">
+                when #{item.templateId} then #{item.version}
+            </if>
+        </foreach>
+        else version end, status = case template_id
+        <foreach collection="list" item="item">
+            <if test="item.status != null">
+                when #{item.templateId} then #{item.status}
+            </if>
+        </foreach>
+        else status end, update_by = case template_id
+        <foreach collection="list" item="item">
+            <if test="item.updateBy != null">
+                when #{item.templateId} then #{item.updateBy}
+            </if>
+        </foreach>
+        else update_by end, update_time = case template_id
+        <foreach collection="list" item="item">
+            <if test="item.updateTime != null">
+                when #{item.templateId} then #{item.updateTime}
+            </if>
+        </foreach>
+        else update_time end, remark = case template_id
+        <foreach collection="list" item="item">
+            <if test="item.remark != null">
+                when #{item.templateId} then #{item.remark}
+            </if>
+        </foreach>
+        else remark end
+    </sql>
+    <insert id="executeBatchInsert" parameterType="java.util.List" useGeneratedKeys="true" keyProperty="templateId">
+        insert into sys_message_template (<include refid="batchInsertColumns"/>) values
+        <foreach collection="list" item="item" separator=",">
+            (<include refid="batchInsertValues"/>)
+        </foreach>
+    </insert>
+    <update id="executeBatchUpdate" parameterType="java.util.List">
+        update sys_message_template set
+        <include refid="batchUpdateSet"/>
+        where template_id in
+        <foreach collection="list" item="item" open="(" separator="," close=")">
+            #{item.templateId}
+        </foreach>
+    </update>
 </mapper>

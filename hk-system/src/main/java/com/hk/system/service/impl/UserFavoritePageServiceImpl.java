@@ -35,13 +35,13 @@ public class UserFavoritePageServiceImpl
     /**
      * 查询当前用户仍有权限访问的收藏页面。
      *
-     * @param userId 用户标识
+     * @param userId             用户标识
      * @param permissionResource 登录会话权限快照
      * @return 收藏页面列表
      */
     @Override
     public List<UserFavoritePageVO> selectAccessibleFavorites(Long userId,
-                                                               PermissionResource permissionResource) {
+                                                              PermissionResource permissionResource) {
         Set<String> accessibleKeys = collectAccessiblePageKeys(permissionResource);
         if (accessibleKeys.isEmpty()) {
             return List.of();
@@ -55,9 +55,9 @@ public class UserFavoritePageServiceImpl
     /**
      * 添加当前用户的页面收藏。
      *
-     * @param userId 用户标识
+     * @param userId             用户标识
      * @param permissionResource 登录会话权限快照
-     * @param request 收藏页面请求
+     * @param request            收藏页面请求
      * @return 完整的收藏页面数据
      */
     @Override
@@ -94,7 +94,7 @@ public class UserFavoritePageServiceImpl
     /**
      * 删除当前用户的页面收藏。
      *
-     * @param userId 用户标识
+     * @param userId     用户标识
      * @param favoriteId 收藏标识
      * @return 是否删除成功
      */
@@ -109,7 +109,7 @@ public class UserFavoritePageServiceImpl
     /**
      * 查询新增或已存在收藏对应的完整页面数据。
      *
-     * @param userId 用户标识
+     * @param userId     用户标识
      * @param favoriteId 收藏标识
      * @return 完整的收藏页面数据
      * @throws ServiceException 收藏资源关系失效时抛出
@@ -144,9 +144,9 @@ public class UserFavoritePageServiceImpl
     /**
      * 递归收集菜单及其子菜单下的可访问页面。
      *
-     * @param result 页面上下文标识集合
+     * @param result   页面上下文标识集合
      * @param systemId 系统标识
-     * @param menu 菜单资源
+     * @param menu     菜单资源
      */
     private void collectAccessiblePageKeys(Set<String> result, Long systemId,
                                            PermissionResource.MenuResource menu) {
@@ -161,10 +161,10 @@ public class UserFavoritePageServiceImpl
     /**
      * 递归收集页面及其子页面的访问上下文。
      *
-     * @param result 页面上下文标识集合
+     * @param result   页面上下文标识集合
      * @param systemId 系统标识
-     * @param menuId 菜单标识
-     * @param page 页面资源
+     * @param menuId   菜单标识
+     * @param page     页面资源
      */
     private void collectAccessiblePageKeys(Set<String> result, Long systemId, Long menuId,
                                            PermissionResource.PageResource page) {
@@ -178,8 +178,8 @@ public class UserFavoritePageServiceImpl
      * 生成页面在系统和菜单下的唯一上下文标识。
      *
      * @param systemId 系统标识
-     * @param menuId 菜单标识
-     * @param pageId 页面标识
+     * @param menuId   菜单标识
+     * @param pageId   页面标识
      * @return 页面上下文标识
      */
     private String pageKey(Long systemId, Long menuId, Long pageId) {

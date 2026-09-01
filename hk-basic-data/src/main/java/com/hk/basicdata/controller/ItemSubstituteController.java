@@ -57,7 +57,7 @@ public class ItemSubstituteController extends BaseController {
      * @param id 替代关系标识
      * @return 物料替代料关系详情
      */
-    @GetMapping("/{id}")
+    @GetMapping("/getInfo/{id}")
     public AjaxResult getInfo(@PathVariable Long id) {
         return success(itemSubstituteConvert.toVo(itemSubstituteService.getById(id)));
     }
@@ -69,7 +69,7 @@ public class ItemSubstituteController extends BaseController {
      * @return 操作结果
      */
     @Log(title = "物料替代料管理", businessType = BusinessType.INSERT)
-    @PostMapping
+    @PostMapping("/add")
     public AjaxResult add(@Validated @RequestBody ItemSubstituteDTO dto) {
         ItemSubstitute itemSubstitute = itemSubstituteConvert.toEntity(dto);
         itemSubstituteService.normalizeItems(itemSubstitute);
@@ -87,7 +87,7 @@ public class ItemSubstituteController extends BaseController {
      * @return 操作结果
      */
     @Log(title = "物料替代料管理", businessType = BusinessType.UPDATE)
-    @PutMapping
+    @PutMapping("/edit")
     public AjaxResult edit(@Validated @RequestBody ItemSubstituteDTO dto) {
         ItemSubstitute itemSubstitute = itemSubstituteConvert.toEntity(dto);
         itemSubstituteService.normalizeItems(itemSubstitute);
@@ -105,7 +105,7 @@ public class ItemSubstituteController extends BaseController {
      * @return 操作结果
      */
     @Log(title = "物料替代料管理", businessType = BusinessType.DELETE)
-    @DeleteMapping("/{ids}")
+    @DeleteMapping("/remove/{ids}")
     public AjaxResult remove(@PathVariable Long[] ids) {
         return toAjax(itemSubstituteService.deleteItemSubstituteByIds(ids));
     }

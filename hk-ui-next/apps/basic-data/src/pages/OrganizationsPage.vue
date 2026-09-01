@@ -51,8 +51,10 @@ onMounted(() => Promise.all([fetchOrganizations(), fetchOrganizationOptions()]))
     <section class="organization-filter-band hk-panel basic-data-toolbar">
       <SystemDynamicQueryBar :loading="loading" :query="query" @reset="handleReset" @search="handleSearch">
         <template #actions>
-        <button class="organization-command organization-command--primary basic-data-command basic-data-command--primary"
-                data-button-name="新增" type="button" @click="openCreateForm()">新增</button>
+          <button
+              class="organization-command organization-command--primary basic-data-command basic-data-command--primary"
+              data-button-name="新增" type="button" @click="openCreateForm()">新增
+          </button>
         </template>
       </SystemDynamicQueryBar>
     </section>
@@ -86,7 +88,9 @@ onMounted(() => Promise.all([fetchOrganizations(), fetchOrganizationOptions()]))
               <div class="organization-row-actions basic-data-row-actions">
                 <button data-button-name="新增" type="button" @click="openCreateForm(row.id || 0)">新增</button>
                 <button data-button-name="编辑" type="button" @click="openEditForm(row.id || '')">编辑</button>
-                <button class="is-danger" data-button-name="删除" type="button" @click="handleDelete(row.id || 0, row.orgName)">删除</button>
+                <button class="is-danger" data-button-name="删除" type="button"
+                        @click="handleDelete(row.id || 0, row.orgName)">删除
+                </button>
               </div>
             </td>
           </tr>
@@ -96,7 +100,7 @@ onMounted(() => Promise.all([fetchOrganizations(), fetchOrganizationOptions()]))
         <div v-else class="organization-empty">暂无组织数据</div>
       </div>
       <SystemPagination v-model:page-num="query.pageNum" v-model:page-size="query.pageSize"
-                           :total="total" @change="fetchOrganizations"/>
+                        :total="total" @change="fetchOrganizations"/>
     </section>
 
     <OrganizationFormDialog :error-message="dialogError" :loading="saving" :model-value="formModel"

@@ -11,7 +11,8 @@
 set names utf8mb4;
 start transaction;
 
-set @ibp_system_id := (
+set
+@ibp_system_id := (
     select system_id
     from sys_system
     where lower(system_code) = lower('IBP')
@@ -19,8 +20,10 @@ set @ibp_system_id := (
     limit 1
 );
 
-drop temporary table if exists tmp_ibp_basic_data_menu;
-create temporary table tmp_ibp_basic_data_menu
+drop
+temporary table if exists tmp_ibp_basic_data_menu;
+create
+temporary table tmp_ibp_basic_data_menu
 (
     menu_key  varchar(64)  not null primary key,
     menu_path varchar(200) not null unique
@@ -32,8 +35,10 @@ values ('basic-data', 'ibp-basic-data'),
        ('standard-process-data', 'ibp-standard-process-data'),
        ('equipment-tool-information', 'ibp-equipment-tool-information');
 
-drop temporary table if exists tmp_ibp_basic_data_resolved_menu;
-create temporary table tmp_ibp_basic_data_resolved_menu
+drop
+temporary table if exists tmp_ibp_basic_data_resolved_menu;
+create
+temporary table tmp_ibp_basic_data_resolved_menu
 (
     menu_key varchar(64) not null primary key,
     menu_id  bigint      not null
@@ -47,13 +52,16 @@ where menu_info.status = '0'
 group by definition.menu_key;
 
 /* 系统与菜单仍通过 sys_system_menu 的 system_id、menu_id 进行绑定。 */
-insert ignore into sys_system_menu(system_id, menu_id)
+insert
+ignore into sys_system_menu(system_id, menu_id)
 select @ibp_system_id, resolved.menu_id
 from tmp_ibp_basic_data_resolved_menu resolved
 where @ibp_system_id is not null;
 
-drop temporary table if exists tmp_ibp_basic_data_page_binding;
-create temporary table tmp_ibp_basic_data_page_binding
+drop
+temporary table if exists tmp_ibp_basic_data_page_binding;
+create
+temporary table tmp_ibp_basic_data_page_binding
 (
     menu_key       varchar(64) not null,
     page_route_name varchar(50) not null primary key
@@ -71,7 +79,8 @@ values ('basic-data', 'organizations'),
        ('equipment-tool-information', 'tools');
 
 /* sys_menu_page 已移除 system_id，只保存可复用的菜单与页面关系。 */
-insert ignore into sys_menu_page(menu_id, page_id)
+insert
+ignore into sys_menu_page(menu_id, page_id)
 select resolved_menu.menu_id, page_info.page_id
 from tmp_ibp_basic_data_page_binding binding
          join tmp_ibp_basic_data_resolved_menu resolved_menu
@@ -79,13 +88,16 @@ from tmp_ibp_basic_data_page_binding binding
          join sys_page page_info on page_info.route_name = binding.page_route_name
 where page_info.status = '0';
 
-drop temporary table if exists tmp_ibp_basic_data_page_binding;
-drop temporary table if exists tmp_ibp_basic_data_resolved_menu;
-drop temporary table if exists tmp_ibp_basic_data_menu;
+drop
+temporary table if exists tmp_ibp_basic_data_page_binding;
+drop
+temporary table if exists tmp_ibp_basic_data_resolved_menu;
+drop
+temporary table if exists tmp_ibp_basic_data_menu;
 
 commit;
 
-select @ibp_system_id system_id,
+select @ibp_system_id                                 system_id,
        (select count(*)
         from sys_system_menu system_menu
         where system_menu.system_id = @ibp_system_id) bound_menu_count,

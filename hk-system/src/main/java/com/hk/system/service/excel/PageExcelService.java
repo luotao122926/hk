@@ -18,17 +18,16 @@ public class PageExcelService extends AbstractExcelService<Page, IPageService> {
      */
     @Resource
     private IPageService pageService;
-
-    @Override
-    protected IPageService getService() {
-        return pageService;
-    }
-
     /**
      * 页面对象转换器。
      */
     @Resource
     private PageConvert pageConvert;
+
+    @Override
+    protected IPageService getService() {
+        return pageService;
+    }
 
     public String getBusinessType() {
         return "page";

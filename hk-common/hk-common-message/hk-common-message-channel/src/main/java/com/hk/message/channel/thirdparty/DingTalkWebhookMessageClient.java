@@ -18,6 +18,8 @@ import java.util.Map;
 
 import static com.hk.message.channel.constant.MessageChannelConstants.*;
 
+import static com.hk.message.channel.constant.MessageChannelConstants.*;
+
 /**
  * 钉钉自定义机器人消息客户端。
  *
@@ -131,7 +133,7 @@ public class DingTalkWebhookMessageClient implements ThirdPartyMessageClient {
      * @param response 钉钉返回内容
      */
     private void validateResponse(Map<?, ?> response) {
-        if (response == null || !"0".equals(String.valueOf(response.get("errcode")))) {
+        if (response == null || !THIRD_PARTY_SUCCESS_CODE.equals(String.valueOf(response.get("errcode")))) {
             throw new ThirdPartyMessageException("钉钉消息发送失败，错误码："
                     + (response == null ? "空响应" : response.get("errcode")));
         }

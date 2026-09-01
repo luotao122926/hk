@@ -83,7 +83,7 @@ public class DataSourceConfigController extends BaseController {
      * @param id 数据源配置标识
      * @return 数据源配置详情
      */
-    @GetMapping("/{id}")
+    @GetMapping("/getInfo/{id}")
     public AjaxResult getInfo(@PathVariable Long id) {
         return success(dataSourceConfigConvert.toVo(dataSourceConfigService.selectDataSourceConfigById(id)));
     }
@@ -94,7 +94,7 @@ public class DataSourceConfigController extends BaseController {
      * @param id 数据源配置标识
      * @return 测试成功结果
      */
-    @PostMapping("/{id}/test")
+    @PostMapping("/testConnection/{id}")
     public AjaxResult testConnection(@PathVariable Long id) {
         dataSourceConfigService.testConnection(id);
         return success("数据源连接测试成功");
@@ -107,7 +107,7 @@ public class DataSourceConfigController extends BaseController {
      * @return 操作结果
      */
     @Log(title = "数据源配置", businessType = BusinessType.INSERT)
-    @PostMapping
+    @PostMapping("/add")
     public AjaxResult add(@Validated @RequestBody DataSourceConfigDTO dto) {
         DataSourceConfig config = dataSourceConfigConvert.toEntity(dto);
         if (!dataSourceConfigService.checkDataSourceKeyUnique(config)) {
@@ -124,7 +124,7 @@ public class DataSourceConfigController extends BaseController {
      * @return 操作结果
      */
     @Log(title = "数据源配置", businessType = BusinessType.UPDATE)
-    @PutMapping
+    @PutMapping("/edit")
     public AjaxResult edit(@Validated @RequestBody DataSourceConfigDTO dto) {
         DataSourceConfig config = dataSourceConfigConvert.toEntity(dto);
         if (!dataSourceConfigService.checkDataSourceKeyUnique(config)) {
@@ -141,7 +141,7 @@ public class DataSourceConfigController extends BaseController {
      * @return 操作结果
      */
     @Log(title = "数据源配置", businessType = BusinessType.DELETE)
-    @DeleteMapping("/{ids}")
+    @DeleteMapping("/remove/{ids}")
     public AjaxResult remove(@PathVariable Long[] ids) {
         return toAjax(dataSourceConfigService.deleteDataSourceConfigByIds(ids));
     }

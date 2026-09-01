@@ -9,11 +9,7 @@ import com.hk.common.file.domain.FileDownloadResult;
 import com.hk.common.file.domain.FileInfo;
 import com.hk.common.file.domain.FileUploadRequest;
 import com.hk.common.file.enums.FileStorageType;
-import com.jcraft.jsch.ChannelSftp;
-import com.jcraft.jsch.JSch;
-import com.jcraft.jsch.JSchException;
-import com.jcraft.jsch.Session;
-import com.jcraft.jsch.SftpException;
+import com.jcraft.jsch.*;
 import org.springframework.stereotype.Component;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -22,18 +18,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.Properties;
 
-import static com.hk.common.file.constant.FileConstants.CURRENT_DIRECTORY;
-import static com.hk.common.file.constant.FileConstants.EMPTY_PATH;
-import static com.hk.common.file.constant.FileConstants.NULL_CHARACTER;
-import static com.hk.common.file.constant.FileConstants.PARENT_DIRECTORY;
-import static com.hk.common.file.constant.FileConstants.PATH_SCHEME_SEPARATOR;
-import static com.hk.common.file.constant.FileConstants.PATH_SEPARATOR;
-import static com.hk.common.file.constant.FileConstants.PATH_SEPARATOR_CHAR;
-import static com.hk.common.file.constant.FileConstants.SFTP_CHANNEL_TYPE;
-import static com.hk.common.file.constant.FileConstants.SSH_OPTION_DISABLED;
-import static com.hk.common.file.constant.FileConstants.SSH_OPTION_ENABLED;
-import static com.hk.common.file.constant.FileConstants.STRICT_HOST_KEY_CHECKING;
-import static com.hk.common.file.constant.FileConstants.WINDOWS_PATH_SEPARATOR_CHAR;
+import static com.hk.common.file.constant.FileConstants.*;
 
 /**
  * 远程服务器SFTP文件存储客户端。
@@ -235,7 +220,7 @@ public class RemoteServerFileStorageClient extends AbstractFileStorageClient {
     /**
      * 递归创建远程目录。
      *
-     * @param channel 已连接的SFTP通道
+     * @param channel   已连接的SFTP通道
      * @param directory 远程目录
      * @throws SftpException 远程目录查询或创建失败时抛出
      */
@@ -275,7 +260,7 @@ public class RemoteServerFileStorageClient extends AbstractFileStorageClient {
      * 创建在流关闭时同步释放SFTP连接的输入流。
      *
      * @param inputStream 远程文件输入流
-     * @param channel SFTP通道
+     * @param channel     SFTP通道
      * @return 具备连接释放能力的输入流
      */
     private InputStream closeConnectionWith(InputStream inputStream, ChannelSftp channel) {

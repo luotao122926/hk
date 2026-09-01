@@ -3,7 +3,7 @@ package com.hk.message.spring;
 import com.hk.message.core.enums.MessageConsumeClaim;
 import com.hk.message.core.enums.MessageConsumeMode;
 import com.hk.message.core.enums.MessageConsumeResult;
-import com.hk.message.core.gateway.MessageConsumeGateway;
+import com.hk.message.core.persistence.IMessageConsumeService;
 import com.hk.message.core.gateway.MessageInboundDispatcher;
 import com.hk.message.core.model.MessageConsumeContext;
 import com.hk.message.core.model.MessageEnvelope;
@@ -33,7 +33,7 @@ public abstract class AbstractMessageConsumeTemplate implements MessageInboundDi
     /**
      * 消息消费状态网关。
      */
-    private final MessageConsumeGateway consumeGateway;
+    private final IMessageConsumeService consumeGateway;
 
     /**
      * 创建统一消息消费模板。
@@ -42,7 +42,7 @@ public abstract class AbstractMessageConsumeTemplate implements MessageInboundDi
      * @param consumeGateway   消息消费状态网关
      */
     protected AbstractMessageConsumeTemplate(MessageConsumerRegistry consumerRegistry,
-                                             MessageConsumeGateway consumeGateway) {
+                                             IMessageConsumeService consumeGateway) {
         this.consumerRegistry = consumerRegistry;
         this.consumeGateway = consumeGateway;
     }
@@ -233,3 +233,6 @@ public abstract class AbstractMessageConsumeTemplate implements MessageInboundDi
         return errorMessage.length() > 2000 ? errorMessage.substring(0, 2000) : errorMessage;
     }
 }
+
+
+

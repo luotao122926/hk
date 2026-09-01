@@ -12,14 +12,7 @@ import com.hk.common.log.enums.BusinessType;
 import com.hk.common.security.utils.SecurityUtils;
 import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -65,7 +58,7 @@ public class BomController extends BaseController {
      * @param id BOM标识
      * @return 标准BOM数据详情
      */
-    @GetMapping("/{id}")
+    @GetMapping("/getInfo/{id}")
     public AjaxResult getInfo(@PathVariable Long id) {
         return success(bomConvert.toVo(bomService.getById(id)));
     }
@@ -77,7 +70,7 @@ public class BomController extends BaseController {
      * @return 操作结果
      */
     @Log(title = "标准BOM数据", businessType = BusinessType.INSERT)
-    @PostMapping
+    @PostMapping("/add")
     public AjaxResult add(@Validated @RequestBody BomDTO dto) {
         Bom bom = bomConvert.toEntity(dto);
         if (!bomService.checkBusinessKeyUnique(bom)) {
@@ -94,7 +87,7 @@ public class BomController extends BaseController {
      * @return 操作结果
      */
     @Log(title = "标准BOM数据", businessType = BusinessType.UPDATE)
-    @PutMapping
+    @PutMapping("/edit")
     public AjaxResult edit(@Validated @RequestBody BomDTO dto) {
         Bom bom = bomConvert.toEntity(dto);
         if (!bomService.checkBusinessKeyUnique(bom)) {
@@ -111,7 +104,7 @@ public class BomController extends BaseController {
      * @return 操作结果
      */
     @Log(title = "标准BOM数据", businessType = BusinessType.DELETE)
-    @DeleteMapping("/{ids}")
+    @DeleteMapping("/remove/{ids}")
     public AjaxResult remove(@PathVariable Long[] ids) {
         return toAjax(bomService.deleteBomByIds(ids));
     }

@@ -84,7 +84,7 @@ public class TenantController extends BaseController {
      * @param tenantId 租户标识
      * @return 租户详情
      */
-    @GetMapping("/{tenantId}")
+    @GetMapping("/getInfo/{tenantId}")
     public AjaxResult getInfo(@PathVariable Long tenantId) {
         return success(tenantService.getById(tenantId));
     }
@@ -96,7 +96,7 @@ public class TenantController extends BaseController {
      * @return 操作结果
      */
     @Log(title = "租户管理", businessType = BusinessType.INSERT)
-    @PostMapping
+    @PostMapping("/add")
     public AjaxResult add(@Validated @RequestBody TenantDTO request) {
         Tenant tenant = tenantConvert.toEntity(request);
         if (!tenantService.checkTenantCodeUnique(tenant)) {
@@ -116,7 +116,7 @@ public class TenantController extends BaseController {
      * @return 操作结果
      */
     @Log(title = "租户管理", businessType = BusinessType.UPDATE)
-    @PutMapping
+    @PutMapping("/edit")
     public AjaxResult edit(@Validated @RequestBody TenantDTO request) {
         Tenant tenant = tenantConvert.toEntity(request);
         if (!tenantService.checkTenantCodeUnique(tenant)) {
@@ -136,7 +136,7 @@ public class TenantController extends BaseController {
      * @return 操作结果
      */
     @Log(title = "租户管理", businessType = BusinessType.DELETE)
-    @DeleteMapping("/{tenantIds}")
+    @DeleteMapping("/remove/{tenantIds}")
     public AjaxResult remove(@PathVariable Long[] tenantIds) {
         return toAjax(tenantService.deleteTenantByIds(tenantIds));
     }

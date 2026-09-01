@@ -54,8 +54,10 @@ onMounted(() => Promise.all([fetchRows(), fetchProductGroupOptions()]))
     <section class="group-specification-filter-band hk-panel basic-data-toolbar">
       <SystemDynamicQueryBar :loading="loading" :query="query" @reset="handleReset" @search="handleSearch">
         <template #actions>
-        <button class="group-specification-command group-specification-command--primary basic-data-command basic-data-command--primary"
-                data-button-name="新增" type="button" @click="openCreateForm">新增</button>
+          <button
+              class="group-specification-command group-specification-command--primary basic-data-command basic-data-command--primary"
+              data-button-name="新增" type="button" @click="openCreateForm">新增
+          </button>
         </template>
       </SystemDynamicQueryBar>
     </section>
@@ -102,7 +104,7 @@ onMounted(() => Promise.all([fetchRows(), fetchProductGroupOptions()]))
         <div v-else class="group-specification-empty">暂无产品组规格</div>
       </div>
       <SystemPagination v-model:page-num="query.pageNum" v-model:page-size="query.pageSize"
-                           :total="total" @change="fetchRows"/>
+                        :total="total" @change="fetchRows"/>
     </section>
 
     <ProductGroupSpecificationFormDialog :error-message="dialogError" :loading="saving"

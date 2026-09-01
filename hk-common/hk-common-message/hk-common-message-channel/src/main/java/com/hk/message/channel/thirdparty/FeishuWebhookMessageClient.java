@@ -133,7 +133,7 @@ public class FeishuWebhookMessageClient implements ThirdPartyMessageClient {
             throw new ThirdPartyMessageException("飞书未返回发送结果");
         }
         Object code = response.containsKey("code") ? response.get("code") : response.get("StatusCode");
-        if (code != null && !"0".equals(String.valueOf(code))) {
+        if (code != null && !THIRD_PARTY_SUCCESS_CODE.equals(String.valueOf(code))) {
             throw new ThirdPartyMessageException("飞书消息发送失败，错误码：" + code);
         }
     }

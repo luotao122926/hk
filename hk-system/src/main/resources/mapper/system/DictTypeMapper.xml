@@ -67,23 +67,54 @@
         where dict_type = #{dictType} limit 1
     </select>
 
-    <sql id="batchInsertColumns">dict_name, dict_type, status, create_by, create_time, update_by, update_time, remark</sql>
-    <sql id="batchInsertValues">#{item.dictName}, #{item.dictType}, #{item.status}, #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime}, #{item.remark}</sql>
+    <sql id="batchInsertColumns">
+        dict_name
+        , dict_type, status, create_by, create_time, update_by, update_time, remark
+    </sql>
+    <sql id="batchInsertValues">
+        #{item.dictName}
+        ,
+        #{item.dictType},
+        #{item.status},
+        #{item.createBy},
+        #{item.createTime},
+        #{item.updateBy},
+        #{item.updateTime},
+        #{item.remark}
+    </sql>
     <sql id="batchUpdateSet">
-        dict_name = case dict_id <foreach collection="list" item="item">when #{item.dictId} then #{item.dictName}</foreach> else dict_name end,
-        dict_type = case dict_id <foreach collection="list" item="item">when #{item.dictId} then #{item.dictType}</foreach> else dict_type end,
-        status = case dict_id <foreach collection="list" item="item">when #{item.dictId} then #{item.status}</foreach> else status end,
-        update_by = case dict_id <foreach collection="list" item="item">when #{item.dictId} then #{item.updateBy}</foreach> else update_by end,
-        update_time = case dict_id <foreach collection="list" item="item">when #{item.dictId} then #{item.updateTime}</foreach> else update_time end,
-        remark = case dict_id <foreach collection="list" item="item">when #{item.dictId} then #{item.remark}</foreach> else remark end
+        dict_name = case dict_id <foreach collection="list" item="item">
+        when #{item.dictId} then #{item.dictName}
+    </foreach> else dict_name end,
+        dict_type = case dict_id <foreach collection="list" item="item">
+        when #{item.dictId} then #{item.dictType}
+    </foreach> else dict_type end,
+        status = case dict_id <foreach collection="list" item="item">
+        when #{item.dictId} then #{item.status}
+    </foreach> else status end,
+        update_by = case dict_id <foreach collection="list" item="item">
+        when #{item.dictId} then #{item.updateBy}
+    </foreach> else update_by end,
+        update_time = case dict_id <foreach collection="list" item="item">
+        when #{item.dictId} then #{item.updateTime}
+    </foreach> else update_time end,
+        remark = case dict_id <foreach collection="list" item="item">
+        when #{item.dictId} then #{item.remark}
+    </foreach> else remark end
     </sql>
 
     <insert id="executeBatchInsert" parameterType="java.util.List" useGeneratedKeys="true" keyProperty="dictId">
         insert into sys_dict_type (<include refid="batchInsertColumns"/>) values
-        <foreach collection="list" item="item" separator=",">(<include refid="batchInsertValues"/>)</foreach>
+        <foreach collection="list" item="item" separator=",">
+            (<include refid="batchInsertValues"/>)
+        </foreach>
     </insert>
     <update id="executeBatchUpdate" parameterType="java.util.List">
-        update sys_dict_type set <include refid="batchUpdateSet"/> where dict_id in
-        <foreach collection="list" item="item" open="(" separator="," close=")">#{item.dictId}</foreach>
+        update sys_dict_type set
+        <include refid="batchUpdateSet"/>
+        where dict_id in
+        <foreach collection="list" item="item" open="(" separator="," close=")">
+            #{item.dictId}
+        </foreach>
     </update>
 </mapper>

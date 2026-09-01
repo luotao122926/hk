@@ -41,7 +41,7 @@ public class MenuController extends BaseController {
     /**
      * 获取指定系统下的菜单列表。
      *
-     * @param query    菜单查询条件
+     * @param query 菜单查询条件
      * @return 菜单列表
      */
     @GetMapping("/list")
@@ -54,7 +54,7 @@ public class MenuController extends BaseController {
     /**
      * 根据菜单编号获取详细信息
      */
-    @GetMapping(value = "/{menuId}")
+    @GetMapping(value = "/getInfo/{menuId}")
     public AjaxResult getInfo(@PathVariable Long menuId) {
         return success(menuConvert.toVo(menuService.selectMenuById(menuId)));
     }
@@ -121,7 +121,7 @@ public class MenuController extends BaseController {
      * @return 新增结果
      */
     @Log(title = "菜单管理", businessType = BusinessType.INSERT)
-    @PostMapping
+    @PostMapping("/add")
     public AjaxResult add(@Validated @RequestBody MenuDTO menu) {
         Menu entity = menuConvert.toEntity(menu);
         if (!menuService.checkMenuNameUnique(entity)) {
@@ -141,7 +141,7 @@ public class MenuController extends BaseController {
      * @return 修改结果
      */
     @Log(title = "菜单管理", businessType = BusinessType.UPDATE)
-    @PutMapping
+    @PutMapping("/edit")
     public AjaxResult edit(@Validated @RequestBody MenuDTO menu) {
         Menu entity = menuConvert.toEntity(menu);
         if (!menuService.checkMenuNameUnique(entity)) {
@@ -164,7 +164,7 @@ public class MenuController extends BaseController {
      * @return 复制结果
      */
     @Log(title = "菜单关联复制", businessType = BusinessType.INSERT)
-    @PostMapping("/{menuId}/copy")
+    @PostMapping("/copy/{menuId}")
     public AjaxResult copy(@PathVariable Long menuId, @Validated @RequestBody MenuCopyDTO request) {
         menuService.copyMenuRelations(menuId, request.getSourceSystemId(), request.getTargetSystemId());
         return success("菜单关联复制成功");
@@ -186,7 +186,7 @@ public class MenuController extends BaseController {
      * 删除菜单
      */
     @Log(title = "菜单管理", businessType = BusinessType.DELETE)
-    @DeleteMapping("/{menuId}")
+    @DeleteMapping("/remove/{menuId}")
     public AjaxResult remove(@PathVariable Long menuId) {
         if (menuService.hasChildByMenuId(menuId)) {
             return warn("存在子菜单，不允许删除");
@@ -206,7 +206,7 @@ public class MenuController extends BaseController {
      * @param systemId 系统标识
      * @return 路由信息
      */
-    @GetMapping("getRouters")
+    @GetMapping("/getRouters")
     public AjaxResult getRouters(@RequestParam Long systemId) {
         Long userId = SecurityUtils.getUserId();
         return success(menuService.buildMenus(menuService.selectRouteTreeByUserId(userId, systemId)));

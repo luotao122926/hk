@@ -19,7 +19,7 @@ public interface IUserFavoritePageService extends IService<UserFavoritePage> {
     /**
      * 查询当前用户仍有权限访问的收藏页面。
      *
-     * @param userId 用户标识
+     * @param userId             用户标识
      * @param permissionResource 登录会话权限快照
      * @return 收藏页面列表
      */
@@ -28,9 +28,9 @@ public interface IUserFavoritePageService extends IService<UserFavoritePage> {
     /**
      * 添加当前用户的页面收藏。
      *
-     * @param userId 用户标识
+     * @param userId             用户标识
      * @param permissionResource 登录会话权限快照
-     * @param request 收藏页面请求
+     * @param request            收藏页面请求
      * @return 完整的收藏页面数据
      */
     UserFavoritePageVO addFavorite(Long userId, PermissionResource permissionResource,
@@ -39,7 +39,7 @@ public interface IUserFavoritePageService extends IService<UserFavoritePage> {
     /**
      * 删除当前用户的页面收藏。
      *
-     * @param userId 用户标识
+     * @param userId     用户标识
      * @param favoriteId 收藏标识
      * @return 是否删除成功
      */

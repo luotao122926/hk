@@ -52,24 +52,26 @@ function handleSubmit() {
 <template>
   <BasicDataFormDialog :error-message="errorMessage" :loading="loading" :open="open" :title="title"
                        eyebrow="物料规格" @close="emit('close')" @submit="handleSubmit">
-        <div class="specification-dialog__grid system-dialog-grid">
-          <label>
-            <span>物料</span>
-            <SystemSelectField :model-value="localModel.itemId" :options="itemSelectOptions" placeholder="请选择物料"
-                               @update:model-value="handleItemChange"/>
-          </label>
-          <label><span>物料代码</span><input :value="localModel.itemCode" disabled/></label>
-          <label><span>物料名称</span><input :value="localModel.itemName" disabled/></label>
-          <label><span>规格</span><input v-model.trim="localModel.specification" maxlength="255"
-                                         placeholder="请输入规格名称"/></label>
-          <label class="specification-dialog__full"><span>规格数据</span><textarea
-              v-model="localModel.specificationData" maxlength="10000" placeholder="请输入规格数据，可使用 JSON 格式"
-              rows="6"/></label>
-          <label><span>状态</span><BasicDataStatusSwitch v-model="localModel.status"/></label>
-          <label class="specification-dialog__full"><span>备注</span><textarea v-model="localModel.remark"
-                                                                               maxlength="500" placeholder="请输入备注"
-                                                                               rows="3"/></label>
-        </div>
+    <div class="specification-dialog__grid system-dialog-grid">
+      <label>
+        <span>物料</span>
+        <SystemSelectField :model-value="localModel.itemId" :options="itemSelectOptions" placeholder="请选择物料"
+                           @update:model-value="handleItemChange"/>
+      </label>
+      <label><span>物料代码</span><input :value="localModel.itemCode" disabled/></label>
+      <label><span>物料名称</span><input :value="localModel.itemName" disabled/></label>
+      <label><span>规格</span><input v-model.trim="localModel.specification" maxlength="255"
+                                     placeholder="请输入规格名称"/></label>
+      <label class="specification-dialog__full"><span>规格数据</span><textarea
+          v-model="localModel.specificationData" maxlength="10000" placeholder="请输入规格数据，可使用 JSON 格式"
+          rows="6"/></label>
+      <label><span>状态</span>
+        <BasicDataStatusSwitch v-model="localModel.status"/>
+      </label>
+      <label class="specification-dialog__full"><span>备注</span><textarea v-model="localModel.remark"
+                                                                           maxlength="500" placeholder="请输入备注"
+                                                                           rows="3"/></label>
+    </div>
   </BasicDataFormDialog>
 </template>
 

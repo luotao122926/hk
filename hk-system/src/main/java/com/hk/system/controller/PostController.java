@@ -54,7 +54,7 @@ public class PostController extends BaseController {
     /**
      * 根据岗位编号获取详细信息
      */
-    @GetMapping(value = "/{postId}")
+    @GetMapping(value = "/getInfo/{postId}")
     public AjaxResult getInfo(@PathVariable Long postId) {
         return success(postConvert.toVo(postService.getById(postId)));
     }
@@ -63,7 +63,7 @@ public class PostController extends BaseController {
      * 新增岗位
      */
     @Log(title = "岗位管理", businessType = BusinessType.INSERT)
-    @PostMapping
+    @PostMapping("/add")
     public AjaxResult add(@Validated @RequestBody PostDTO request) {
         Post post = postConvert.toEntity(request);
         if (!postService.checkPostNameUnique(post)) {
@@ -79,7 +79,7 @@ public class PostController extends BaseController {
      * 修改岗位
      */
     @Log(title = "岗位管理", businessType = BusinessType.UPDATE)
-    @PutMapping
+    @PutMapping("/edit")
     public AjaxResult edit(@Validated @RequestBody PostDTO request) {
         Post post = postConvert.toEntity(request);
         if (!postService.checkPostNameUnique(post)) {
@@ -95,7 +95,7 @@ public class PostController extends BaseController {
      * 删除岗位
      */
     @Log(title = "岗位管理", businessType = BusinessType.DELETE)
-    @DeleteMapping("/{postIds}")
+    @DeleteMapping("/remove/{postIds}")
     public AjaxResult remove(@PathVariable Long[] postIds) {
         return toAjax(postService.deletePostByIds(postIds));
     }

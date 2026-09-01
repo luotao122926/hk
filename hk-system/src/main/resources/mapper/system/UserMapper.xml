@@ -60,96 +60,99 @@
                  left join sys_dept d on u.dept_id = d.dept_id
     </sql>
     <sql id="batchInsertColumns">
-        dept_id, user_name, user_type, nick_name, email, phonenumber, sex, avatar, password, status, del_flag, login_ip, login_date, pwd_update_date, create_by, create_time, remark
+        dept_id
+        , user_name, user_type, nick_name, email, phonenumber, sex, avatar, password, status, del_flag, login_ip, login_date, pwd_update_date, create_by, create_time, remark
     </sql>
 
     <sql id="batchInsertValues">
         <foreach collection="list" item="item" separator=",">
-            (#{item.deptId}, #{item.userName}, #{item.userType}, #{item.nickName}, #{item.email}, #{item.phonenumber}, #{item.sex}, #{item.avatar}, #{item.password}, #{item.status}, #{item.delFlag}, #{item.loginIp}, #{item.loginDate}, #{item.pwdUpdateDate}, #{item.createBy}, current_timestamp, #{item.remark})
+            (#{item.deptId}, #{item.userName}, #{item.userType}, #{item.nickName}, #{item.email}, #{item.phonenumber},
+            #{item.sex}, #{item.avatar}, #{item.password}, #{item.status}, #{item.delFlag}, #{item.loginIp},
+            #{item.loginDate}, #{item.pwdUpdateDate}, #{item.createBy}, current_timestamp, #{item.remark})
         </foreach>
     </sql>
 
     <sql id="batchUpdateSet">
         dept_id = case user_id
-            <foreach collection="list" item="item">
-                when #{item.userId} then #{item.deptId}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.userId} then #{item.deptId}
+        </foreach>
         end,
         user_name = case user_id
-            <foreach collection="list" item="item">
-                when #{item.userId} then #{item.userName}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.userId} then #{item.userName}
+        </foreach>
         end,
         user_type = case user_id
-            <foreach collection="list" item="item">
-                when #{item.userId} then #{item.userType}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.userId} then #{item.userType}
+        </foreach>
         end,
         nick_name = case user_id
-            <foreach collection="list" item="item">
-                when #{item.userId} then #{item.nickName}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.userId} then #{item.nickName}
+        </foreach>
         end,
         email = case user_id
-            <foreach collection="list" item="item">
-                when #{item.userId} then #{item.email}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.userId} then #{item.email}
+        </foreach>
         end,
         phonenumber = case user_id
-            <foreach collection="list" item="item">
-                when #{item.userId} then #{item.phonenumber}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.userId} then #{item.phonenumber}
+        </foreach>
         end,
         sex = case user_id
-            <foreach collection="list" item="item">
-                when #{item.userId} then #{item.sex}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.userId} then #{item.sex}
+        </foreach>
         end,
         avatar = case user_id
-            <foreach collection="list" item="item">
-                when #{item.userId} then #{item.avatar}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.userId} then #{item.avatar}
+        </foreach>
         end,
         password = case user_id
-            <foreach collection="list" item="item">
-                when #{item.userId} then #{item.password}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.userId} then #{item.password}
+        </foreach>
         end,
         status = case user_id
-            <foreach collection="list" item="item">
-                when #{item.userId} then #{item.status}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.userId} then #{item.status}
+        </foreach>
         end,
         del_flag = case user_id
-            <foreach collection="list" item="item">
-                when #{item.userId} then #{item.delFlag}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.userId} then #{item.delFlag}
+        </foreach>
         end,
         login_ip = case user_id
-            <foreach collection="list" item="item">
-                when #{item.userId} then #{item.loginIp}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.userId} then #{item.loginIp}
+        </foreach>
         end,
         login_date = case user_id
-            <foreach collection="list" item="item">
-                when #{item.userId} then #{item.loginDate}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.userId} then #{item.loginDate}
+        </foreach>
         end,
         pwd_update_date = case user_id
-            <foreach collection="list" item="item">
-                when #{item.userId} then #{item.pwdUpdateDate}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.userId} then #{item.pwdUpdateDate}
+        </foreach>
         end,
         update_by = case user_id
-            <foreach collection="list" item="item">
-                when #{item.userId} then #{item.updateBy}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.userId} then #{item.updateBy}
+        </foreach>
         end,
         update_time = current_timestamp,
         remark = case user_id
-            <foreach collection="list" item="item">
-                when #{item.userId} then #{item.remark}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.userId} then #{item.remark}
+        </foreach>
         end
     </sql>
 
@@ -369,12 +372,14 @@
 
     <insert id="executeBatchInsert">
         insert into sys_user (<include refid="batchInsertColumns"/>)
-        values <include refid="batchInsertValues"/>
+        values
+        <include refid="batchInsertValues"/>
     </insert>
 
     <update id="executeBatchUpdate">
         update sys_user
-        set <include refid="batchUpdateSet"/>
+        set
+        <include refid="batchUpdateSet"/>
         where user_id in
         <foreach collection="list" item="item" open="(" separator="," close=")">
             #{item.userId}

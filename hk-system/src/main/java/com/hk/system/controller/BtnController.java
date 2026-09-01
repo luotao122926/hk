@@ -55,7 +55,7 @@ public class BtnController extends BaseController {
                 item -> new LabelValue<>(item.getBtnName(), item.getBtnId())));
     }
 
-    @GetMapping("/{btnId}")
+    @GetMapping("/getInfo/{btnId}")
     public AjaxResult getInfo(@PathVariable Long btnId) {
         return success(btnConvert.toVo(btnService.selectBtnById(btnId)));
     }
@@ -67,7 +67,7 @@ public class BtnController extends BaseController {
     }
 
     @Log(title = "按钮管理", businessType = BusinessType.INSERT)
-    @PostMapping
+    @PostMapping("/add")
     public AjaxResult add(@Validated @RequestBody BtnDTO request) {
         Btn btn = btnConvert.toEntity(request);
         btn.setCreateBy(SecurityUtils.getUsername());
@@ -75,7 +75,7 @@ public class BtnController extends BaseController {
     }
 
     @Log(title = "按钮管理", businessType = BusinessType.UPDATE)
-    @PutMapping
+    @PutMapping("/edit")
     public AjaxResult edit(@Validated @RequestBody BtnDTO request) {
         Btn btn = btnConvert.toEntity(request);
         btn.setUpdateBy(SecurityUtils.getUsername());
@@ -83,7 +83,7 @@ public class BtnController extends BaseController {
     }
 
     @Log(title = "按钮管理", businessType = BusinessType.DELETE)
-    @DeleteMapping("/{btnIds}")
+    @DeleteMapping("/remove/{btnIds}")
     public AjaxResult remove(@PathVariable Long[] btnIds) {
         return toAjax(btnService.deleteBtnByIds(btnIds));
     }

@@ -5,7 +5,8 @@
 set names utf8mb4;
 start transaction;
 
-set @management_system_id := (
+set
+@management_system_id := (
     select system_id
     from sys_system
     where system_code = 'system'
@@ -14,7 +15,8 @@ set @management_system_id := (
     limit 1
 );
 
-set @system_manage_menu_id := (
+set
+@system_manage_menu_id := (
     select menu.menu_id
     from sys_menu menu
              join sys_system_menu relation on relation.menu_id = menu.menu_id
@@ -25,7 +27,8 @@ set @system_manage_menu_id := (
     limit 1
 );
 
-set @system_module_page_id := (
+set
+@system_module_page_id := (
     select page_id
     from sys_page
     where route_name = 'systems'
@@ -35,7 +38,8 @@ set @system_module_page_id := (
     limit 1
 );
 
-set @system_module_order_num := coalesce(
+set
+@system_module_order_num := coalesce(
     (select page_info.order_num
      from sys_page page_info
               join sys_menu_page relation on relation.page_id = page_info.page_id
@@ -67,13 +71,14 @@ select 0,
        'blocks',
        'system',
        sysdate(),
-       '维护 sys_system 系统模块数据'
-where @system_module_page_id is null
+       '维护 sys_system 系统模块数据' where @system_module_page_id is null
   and @management_system_id is not null
   and @system_manage_menu_id is not null;
 
-set @system_module_page_inserted := row_count();
-set @system_module_page_id := case
+set
+@system_module_page_inserted := row_count();
+set
+@system_module_page_id := case
     when @system_module_page_id is not null then @system_module_page_id
     when @system_module_page_inserted = 1 then last_insert_id()
     else null
@@ -97,48 +102,59 @@ set parent_id   = 0,
     remark      = '维护 sys_system 系统模块数据'
 where page_id = @system_module_page_id;
 
-drop temporary table if exists tmp_system_module_roles;
-create temporary table tmp_system_module_roles
+drop
+temporary table if exists tmp_system_module_roles;
+create
+temporary table tmp_system_module_roles
 (
     role_id bigint not null primary key
 );
 
-insert ignore into tmp_system_module_roles(role_id)
+insert
+ignore into tmp_system_module_roles(role_id)
 select role_id
 from sys_role_page
 where system_id = @management_system_id
   and page_id = @system_module_page_id;
 
-delete from sys_role_btn
+delete
+from sys_role_btn
 where system_id = @management_system_id
   and page_id = @system_module_page_id;
 
-delete from sys_role_column
+delete
+from sys_role_column
 where system_id = @management_system_id
   and page_id = @system_module_page_id;
 
-delete from sys_role_page
+delete
+from sys_role_page
 where system_id = @management_system_id
   and page_id = @system_module_page_id;
 
-delete from sys_menu_page
+delete
+from sys_menu_page
 where system_id = @management_system_id
   and page_id = @system_module_page_id;
 
-insert ignore into sys_menu_page(system_id, menu_id, page_id)
-select @management_system_id, @system_manage_menu_id, @system_module_page_id
-where @management_system_id is not null
+insert
+ignore into sys_menu_page(system_id, menu_id, page_id)
+select @management_system_id,
+       @system_manage_menu_id,
+       @system_module_page_id where @management_system_id is not null
   and @system_manage_menu_id is not null
   and @system_module_page_id is not null;
 
-insert ignore into sys_role_page(role_id, system_id, menu_id, page_id)
+insert
+ignore into sys_role_page(role_id, system_id, menu_id, page_id)
 select role_id, @management_system_id, @system_manage_menu_id, @system_module_page_id
 from tmp_system_module_roles
 where @management_system_id is not null
   and @system_manage_menu_id is not null
   and @system_module_page_id is not null;
 
-delete from sys_btn
+delete
+from sys_btn
 where page_id = @system_module_page_id
   and btn_name not in ('查询', '新增', '重置', '导出当前', '导出全部', '导出模板', '导入', '编辑', '删除');
 
@@ -151,14 +167,22 @@ select expected.page_id,
        sysdate(),
        concat('系统模块管理', expected.btn_name, '按钮')
 from (select @system_module_page_id page_id, '查询' btn_name, 1 order_num
-      union all select @system_module_page_id, '新增', 2
-      union all select @system_module_page_id, '重置', 3
-      union all select @system_module_page_id, '导出当前', 4
-      union all select @system_module_page_id, '导出全部', 5
-      union all select @system_module_page_id, '导出模板', 6
-      union all select @system_module_page_id, '导入', 7
-      union all select @system_module_page_id, '编辑', 8
-      union all select @system_module_page_id, '删除', 9) expected
+      union all
+      select @system_module_page_id, '新增', 2
+      union all
+      select @system_module_page_id, '重置', 3
+      union all
+      select @system_module_page_id, '导出当前', 4
+      union all
+      select @system_module_page_id, '导出全部', 5
+      union all
+      select @system_module_page_id, '导出模板', 6
+      union all
+      select @system_module_page_id, '导入', 7
+      union all
+      select @system_module_page_id, '编辑', 8
+      union all
+      select @system_module_page_id, '删除', 9) expected
 where expected.page_id is not null
   and not exists (select 1
                   from sys_btn button_info
@@ -167,21 +191,19 @@ where expected.page_id is not null
 
 update sys_btn button_info
     join (select @system_module_page_id page_id, '查询' btn_name, 1 order_num
-          union all select @system_module_page_id, '新增', 2
-          union all select @system_module_page_id, '重置', 3
-          union all select @system_module_page_id, '导出当前', 4
-          union all select @system_module_page_id, '导出全部', 5
-          union all select @system_module_page_id, '导出模板', 6
-          union all select @system_module_page_id, '导入', 7
-          union all select @system_module_page_id, '编辑', 8
-          union all select @system_module_page_id, '删除', 9) expected
-      on expected.page_id = button_info.page_id and expected.btn_name = button_info.btn_name
-set button_info.order_num = expected.order_num,
-    button_info.status = '0',
-    button_info.update_by = 'system',
-    button_info.update_time = sysdate();
+    union all select @system_module_page_id, '新增', 2
+    union all select @system_module_page_id, '重置', 3
+    union all select @system_module_page_id, '导出当前', 4
+    union all select @system_module_page_id, '导出全部', 5
+    union all select @system_module_page_id, '导出模板', 6
+    union all select @system_module_page_id, '导入', 7
+    union all select @system_module_page_id, '编辑', 8
+    union all select @system_module_page_id, '删除', 9) expected
+on expected.page_id = button_info.page_id and expected.btn_name = button_info.btn_name
+    set button_info.order_num = expected.order_num, button_info.status = '0', button_info.update_by = 'system', button_info.update_time = sysdate();
 
-delete from sys_column
+delete
+from sys_column
 where page_id = @system_module_page_id
   and column_code not in ('systemId', 'systemCode', 'systemName', 'systemType', 'icon', 'path', 'orderNum', 'status',
                           'createBy', 'createTime', 'updateBy', 'updateTime', 'remark');
@@ -199,20 +221,36 @@ select expected.page_id,
        'system',
        sysdate(),
        '系统模块管理页面字段'
-from (select @system_module_page_id page_id, 'systemId' column_code, '系统编号' column_name,
-             'NUMBER' data_type, null data_source, 1 order_num
-      union all select @system_module_page_id, 'systemCode', '系统编码', 'STRING', null, 2
-      union all select @system_module_page_id, 'systemName', '系统名称', 'STRING', null, 3
-      union all select @system_module_page_id, 'systemType', '系统类型', 'STRING', null, 4
-      union all select @system_module_page_id, 'icon', '图标', 'STRING', null, 5
-      union all select @system_module_page_id, 'path', '路由路径', 'STRING', null, 6
-      union all select @system_module_page_id, 'orderNum', '显示顺序', 'NUMBER', null, 7
-      union all select @system_module_page_id, 'status', '状态', 'ENUM', 'CommonStatus', 8
-      union all select @system_module_page_id, 'createBy', '创建人', 'STRING', null, 9
-      union all select @system_module_page_id, 'createTime', '创建时间', 'DATETIME', null, 10
-      union all select @system_module_page_id, 'updateBy', '更新人', 'STRING', null, 11
-      union all select @system_module_page_id, 'updateTime', '更新时间', 'DATETIME', null, 12
-      union all select @system_module_page_id, 'remark', '备注', 'STRING', null, 13) expected
+from (select @system_module_page_id page_id,
+             'systemId'             column_code,
+             '系统编号'             column_name,
+             'NUMBER'               data_type,
+             null                   data_source,
+             1                      order_num
+      union all
+      select @system_module_page_id, 'systemCode', '系统编码', 'STRING', null, 2
+      union all
+      select @system_module_page_id, 'systemName', '系统名称', 'STRING', null, 3
+      union all
+      select @system_module_page_id, 'systemType', '系统类型', 'STRING', null, 4
+      union all
+      select @system_module_page_id, 'icon', '图标', 'STRING', null, 5
+      union all
+      select @system_module_page_id, 'path', '路由路径', 'STRING', null, 6
+      union all
+      select @system_module_page_id, 'orderNum', '显示顺序', 'NUMBER', null, 7
+      union all
+      select @system_module_page_id, 'status', '状态', 'ENUM', 'CommonStatus', 8
+      union all
+      select @system_module_page_id, 'createBy', '创建人', 'STRING', null, 9
+      union all
+      select @system_module_page_id, 'createTime', '创建时间', 'DATETIME', null, 10
+      union all
+      select @system_module_page_id, 'updateBy', '更新人', 'STRING', null, 11
+      union all
+      select @system_module_page_id, 'updateTime', '更新时间', 'DATETIME', null, 12
+      union all
+      select @system_module_page_id, 'remark', '备注', 'STRING', null, 13) expected
 where expected.page_id is not null
   and not exists (select 1
                   from sys_column column_info
@@ -221,43 +259,39 @@ where expected.page_id is not null
 
 update sys_column column_info
     join (select @system_module_page_id page_id, 'systemId' column_code, '系统编号' column_name,
-                 'NUMBER' data_type, null data_source, 1 order_num
-          union all select @system_module_page_id, 'systemCode', '系统编码', 'STRING', null, 2
-          union all select @system_module_page_id, 'systemName', '系统名称', 'STRING', null, 3
-          union all select @system_module_page_id, 'systemType', '系统类型', 'STRING', null, 4
-          union all select @system_module_page_id, 'icon', '图标', 'STRING', null, 5
-          union all select @system_module_page_id, 'path', '路由路径', 'STRING', null, 6
-          union all select @system_module_page_id, 'orderNum', '显示顺序', 'NUMBER', null, 7
-          union all select @system_module_page_id, 'status', '状态', 'ENUM', 'CommonStatus', 8
-          union all select @system_module_page_id, 'createBy', '创建人', 'STRING', null, 9
-          union all select @system_module_page_id, 'createTime', '创建时间', 'DATETIME', null, 10
-          union all select @system_module_page_id, 'updateBy', '更新人', 'STRING', null, 11
-          union all select @system_module_page_id, 'updateTime', '更新时间', 'DATETIME', null, 12
-          union all select @system_module_page_id, 'remark', '备注', 'STRING', null, 13) expected
-      on expected.page_id = column_info.page_id and expected.column_code = column_info.column_code
-set column_info.parent_id = 0,
-    column_info.column_name = expected.column_name,
-    column_info.data_type = expected.data_type,
-    column_info.data_source = expected.data_source,
-    column_info.order_num = expected.order_num,
-    column_info.status = '0',
-    column_info.update_by = 'system',
-    column_info.update_time = sysdate();
+    'NUMBER' data_type, null data_source, 1 order_num
+    union all select @system_module_page_id, 'systemCode', '系统编码', 'STRING', null, 2
+    union all select @system_module_page_id, 'systemName', '系统名称', 'STRING', null, 3
+    union all select @system_module_page_id, 'systemType', '系统类型', 'STRING', null, 4
+    union all select @system_module_page_id, 'icon', '图标', 'STRING', null, 5
+    union all select @system_module_page_id, 'path', '路由路径', 'STRING', null, 6
+    union all select @system_module_page_id, 'orderNum', '显示顺序', 'NUMBER', null, 7
+    union all select @system_module_page_id, 'status', '状态', 'ENUM', 'CommonStatus', 8
+    union all select @system_module_page_id, 'createBy', '创建人', 'STRING', null, 9
+    union all select @system_module_page_id, 'createTime', '创建时间', 'DATETIME', null, 10
+    union all select @system_module_page_id, 'updateBy', '更新人', 'STRING', null, 11
+    union all select @system_module_page_id, 'updateTime', '更新时间', 'DATETIME', null, 12
+    union all select @system_module_page_id, 'remark', '备注', 'STRING', null, 13) expected
+on expected.page_id = column_info.page_id and expected.column_code = column_info.column_code
+    set column_info.parent_id = 0, column_info.column_name = expected.column_name, column_info.data_type = expected.data_type, column_info.data_source = expected.data_source, column_info.order_num = expected.order_num, column_info.status = '0', column_info.update_by = 'system', column_info.update_time = sysdate();
 
-insert ignore into sys_role_btn(role_id, system_id, menu_id, page_id, btn_id)
+insert
+ignore into sys_role_btn(role_id, system_id, menu_id, page_id, btn_id)
 select roles.role_id, @management_system_id, @system_manage_menu_id, @system_module_page_id, button_info.btn_id
 from tmp_system_module_roles roles
          join sys_btn button_info on button_info.page_id = @system_module_page_id and button_info.status = '0';
 
-insert ignore into sys_role_column(role_id, system_id, menu_id, page_id, column_id)
+insert
+ignore into sys_role_column(role_id, system_id, menu_id, page_id, column_id)
 select roles.role_id, @management_system_id, @system_manage_menu_id, @system_module_page_id, column_info.column_id
 from tmp_system_module_roles roles
          join sys_column column_info on column_info.page_id = @system_module_page_id and column_info.status = '0';
 
-drop temporary table if exists tmp_system_module_roles;
+drop
+temporary table if exists tmp_system_module_roles;
 commit;
 
-select @management_system_id system_id,
-       @system_manage_menu_id menu_id,
-       @system_module_page_id page_id,
+select @management_system_id    system_id,
+       @system_manage_menu_id   menu_id,
+       @system_module_page_id   page_id,
        @system_module_order_num order_num;

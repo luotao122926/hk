@@ -1,16 +1,16 @@
 <script lang="ts" setup>
 import {
   computed,
+  type CSSProperties,
   nextTick,
   onBeforeUnmount,
   onMounted,
   shallowRef,
   useTemplateRef,
-  watch,
-  type CSSProperties
+  watch
 } from 'vue'
 import type {PermissionMenu, PermissionSystem} from '@hk/core'
-import {useSystemPageSearch, type SystemPageSearchItem} from '../composables/useSystemPageSearch'
+import {type SystemPageSearchItem, useSystemPageSearch} from '../composables/useSystemPageSearch'
 
 const props = defineProps<{
   collapsed: boolean
@@ -42,7 +42,7 @@ function highlightParts(value: string) {
   const normalizedValue = value.toLocaleLowerCase()
   const normalizedKeyword = keyword.value.trim().toLocaleLowerCase()
   if (!normalizedKeyword) return [{text: value, highlighted: false}]
-  const parts: Array<{text: string; highlighted: boolean}> = []
+  const parts: Array<{ text: string; highlighted: boolean }> = []
   let start = 0
   let matchIndex = normalizedValue.indexOf(normalizedKeyword)
   while (matchIndex >= 0) {
@@ -205,12 +205,13 @@ onBeforeUnmount(() => {
           @keydown="handleInputKeydown"
       />
       <button v-if="keyword" aria-label="清空页面搜索" class="system-page-search__clear" type="button"
-              @click="clearSearch">×</button>
+              @click="clearSearch">×
+      </button>
     </div>
   </div>
 
   <Teleport to="body">
-    <section v-if="open" ref="panel" :style="panelStyle" class="system-page-search-panel" aria-label="页面搜索结果">
+    <section v-if="open" ref="panel" :style="panelStyle" aria-label="页面搜索结果" class="system-page-search-panel">
       <div v-if="collapsed" class="system-page-search-panel__field">
         <span aria-hidden="true" class="system-page-search__icon"></span>
         <input
@@ -224,7 +225,8 @@ onBeforeUnmount(() => {
             @keydown="handleInputKeydown"
         />
         <button v-if="keyword" aria-label="清空页面搜索" class="system-page-search__clear" type="button"
-                @click="clearSearch">×</button>
+                @click="clearSearch">×
+        </button>
       </div>
       <p class="system-page-search-panel__summary">{{ resultSummary }}</p>
       <div v-if="displayResults.length" class="system-page-search-panel__results" role="listbox">

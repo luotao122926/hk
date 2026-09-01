@@ -94,23 +94,54 @@
         order by r.read_time desc
     </select>
 
-    <sql id="batchInsertColumns">notice_id, user_id, read_time, create_by, create_time, update_by, update_time, remark</sql>
-    <sql id="batchInsertValues">#{item.noticeId}, #{item.userId}, #{item.readTime}, #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime}, #{item.remark}</sql>
+    <sql id="batchInsertColumns">
+        notice_id
+        , user_id, read_time, create_by, create_time, update_by, update_time, remark
+    </sql>
+    <sql id="batchInsertValues">
+        #{item.noticeId}
+        ,
+        #{item.userId},
+        #{item.readTime},
+        #{item.createBy},
+        #{item.createTime},
+        #{item.updateBy},
+        #{item.updateTime},
+        #{item.remark}
+    </sql>
     <sql id="batchUpdateSet">
-        notice_id = case read_id <foreach collection="list" item="item">when #{item.readId} then #{item.noticeId}</foreach> else notice_id end,
-        user_id = case read_id <foreach collection="list" item="item">when #{item.readId} then #{item.userId}</foreach> else user_id end,
-        read_time = case read_id <foreach collection="list" item="item">when #{item.readId} then #{item.readTime}</foreach> else read_time end,
-        update_by = case read_id <foreach collection="list" item="item">when #{item.readId} then #{item.updateBy}</foreach> else update_by end,
-        update_time = case read_id <foreach collection="list" item="item">when #{item.readId} then #{item.updateTime}</foreach> else update_time end,
-        remark = case read_id <foreach collection="list" item="item">when #{item.readId} then #{item.remark}</foreach> else remark end
+        notice_id = case read_id <foreach collection="list" item="item">
+        when #{item.readId} then #{item.noticeId}
+    </foreach> else notice_id end,
+        user_id = case read_id <foreach collection="list" item="item">
+        when #{item.readId} then #{item.userId}
+    </foreach> else user_id end,
+        read_time = case read_id <foreach collection="list" item="item">
+        when #{item.readId} then #{item.readTime}
+    </foreach> else read_time end,
+        update_by = case read_id <foreach collection="list" item="item">
+        when #{item.readId} then #{item.updateBy}
+    </foreach> else update_by end,
+        update_time = case read_id <foreach collection="list" item="item">
+        when #{item.readId} then #{item.updateTime}
+    </foreach> else update_time end,
+        remark = case read_id <foreach collection="list" item="item">
+        when #{item.readId} then #{item.remark}
+    </foreach> else remark end
     </sql>
 
     <insert id="executeBatchInsert" parameterType="java.util.List" useGeneratedKeys="true" keyProperty="readId">
         insert into sys_notice_read (<include refid="batchInsertColumns"/>) values
-        <foreach collection="list" item="item" separator=",">(<include refid="batchInsertValues"/>)</foreach>
+        <foreach collection="list" item="item" separator=",">
+            (<include refid="batchInsertValues"/>)
+        </foreach>
     </insert>
     <update id="executeBatchUpdate" parameterType="java.util.List">
-        update sys_notice_read set <include refid="batchUpdateSet"/> where read_id in
-        <foreach collection="list" item="item" open="(" separator="," close=")">#{item.readId}</foreach>
+        update sys_notice_read set
+        <include refid="batchUpdateSet"/>
+        where read_id in
+        <foreach collection="list" item="item" open="(" separator="," close=")">
+            #{item.readId}
+        </foreach>
     </update>
 </mapper>

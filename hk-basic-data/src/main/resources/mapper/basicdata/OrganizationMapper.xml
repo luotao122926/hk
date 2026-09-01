@@ -35,46 +35,48 @@
     </sql>
 
     <sql id="batchInsertColumns">
-        org_code, org_name, parent_id, status, create_by, create_time, remark
+        org_code
+        , org_name, parent_id, status, create_by, create_time, remark
     </sql>
 
     <sql id="batchInsertValues">
         <foreach collection="list" item="item" separator=",">
-            (#{item.orgCode}, #{item.orgName}, #{item.parentId}, #{item.status}, #{item.createBy}, current_timestamp, #{item.remark})
+            (#{item.orgCode}, #{item.orgName}, #{item.parentId}, #{item.status}, #{item.createBy}, current_timestamp,
+            #{item.remark})
         </foreach>
     </sql>
 
     <sql id="batchUpdateSet">
         org_code = case id
-            <foreach collection="list" item="item">
-                when #{item.id} then #{item.orgCode}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.orgCode}
+        </foreach>
         end,
         org_name = case id
-            <foreach collection="list" item="item">
-                when #{item.id} then #{item.orgName}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.orgName}
+        </foreach>
         end,
         parent_id = case id
-            <foreach collection="list" item="item">
-                when #{item.id} then #{item.parentId}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.parentId}
+        </foreach>
         end,
         status = case id
-            <foreach collection="list" item="item">
-                when #{item.id} then #{item.status}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.status}
+        </foreach>
         end,
         update_by = case id
-            <foreach collection="list" item="item">
-                when #{item.id} then #{item.updateBy}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.updateBy}
+        </foreach>
         end,
         update_time = current_timestamp,
         remark = case id
-            <foreach collection="list" item="item">
-                when #{item.id} then #{item.remark}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.remark}
+        </foreach>
         end
     </sql>
 
@@ -143,12 +145,14 @@
 
     <insert id="executeBatchInsert">
         insert into organization (<include refid="batchInsertColumns"/>)
-        values <include refid="batchInsertValues"/>
+        values
+        <include refid="batchInsertValues"/>
     </insert>
 
     <update id="executeBatchUpdate">
         update organization
-        set <include refid="batchUpdateSet"/>
+        set
+        <include refid="batchUpdateSet"/>
         where id in
         <foreach collection="list" item="item" open="(" separator="," close=")">
             #{item.id}

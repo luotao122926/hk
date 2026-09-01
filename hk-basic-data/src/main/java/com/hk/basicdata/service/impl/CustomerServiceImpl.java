@@ -1,9 +1,9 @@
 package com.hk.basicdata.service.impl;
 
-import com.hk.common.core.mybatis.service.BatchServiceImpl;
 import com.hk.basicdata.domain.Customer;
 import com.hk.basicdata.mapper.CustomerMapper;
 import com.hk.basicdata.service.ICustomerService;
+import com.hk.common.core.mybatis.service.BatchServiceImpl;
 import com.hk.common.core.utils.StringUtils;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;

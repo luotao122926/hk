@@ -100,7 +100,7 @@ public class WechatWorkWebhookMessageClient implements ThirdPartyMessageClient {
             throw new ThirdPartyMessageException("企业微信未返回发送结果");
         }
         Object errorCode = response.get("errcode");
-        if (errorCode != null && !"0".equals(String.valueOf(errorCode))) {
+        if (errorCode != null && !THIRD_PARTY_SUCCESS_CODE.equals(String.valueOf(errorCode))) {
             throw new ThirdPartyMessageException("企业微信消息发送失败，错误码：" + errorCode);
         }
     }

@@ -45,16 +45,16 @@ hk-common/hk-common-file
 
 ## 三、核心对象职责
 
-| 对象                         | 职责                                                       |
-|----------------------------|----------------------------------------------------------|
-| FileStorageClient          | 提供存储类型、上传、下载、删除统一接口。                                     |
-| AbstractFileStorageClient  | 提取上传校验、下载校验、文件标识生成、目标文件标识规范化、访问地址拼接等公共方法。                |
-| LocalFileStorageClient     | 实现本地文件服务器上传、下载、删除。                                       |
-| MinioFileStorageClient     | 实现 MinIO 文件服务器上传、下载、删除。                                  |
-| SandstoneFileStorageClient | 预留杉岩文件服务器上传、下载、删除接入点。                                    |
-| RemoteServerFileStorageClient | 通过SFTP实现远程服务器上传、下载、删除，实际调用时才建立连接。                       |
-| FileStorageContext         | Spring 启动时收集所有 FileStorageClient，并按照 FileStorageType 缓存。 |
-| FileUploadUtils            | 唯一业务入口，负责请求标准化、客户端分发、异常转换和文件操作日志。                        |
+| 对象                            | 职责                                                       |
+|-------------------------------|----------------------------------------------------------|
+| FileStorageClient             | 提供存储类型、上传、下载、删除统一接口。                                     |
+| AbstractFileStorageClient     | 提取上传校验、下载校验、文件标识生成、目标文件标识规范化、访问地址拼接等公共方法。                |
+| LocalFileStorageClient        | 实现本地文件服务器上传、下载、删除。                                       |
+| MinioFileStorageClient        | 实现 MinIO 文件服务器上传、下载、删除。                                  |
+| SandstoneFileStorageClient    | 预留杉岩文件服务器上传、下载、删除接入点。                                    |
+| RemoteServerFileStorageClient | 通过SFTP实现远程服务器上传、下载、删除，实际调用时才建立连接。                        |
+| FileStorageContext            | Spring 启动时收集所有 FileStorageClient，并按照 FileStorageType 缓存。 |
+| FileUploadUtils               | 唯一业务入口，负责请求标准化、客户端分发、异常转换和文件操作日志。                        |
 
 ## 四、整体流程图
 

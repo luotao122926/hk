@@ -51,13 +51,13 @@ public class SystemController extends BaseController {
         excelService.export(response, excelService.selectExportData(systemConvert.toEntity(query)));
     }
 
-    @GetMapping("/{systemId}")
+    @GetMapping("/getInfo/{systemId}")
     public AjaxResult getInfo(@PathVariable Long systemId) {
         return success(systemConvert.toVoFromDto(systemService.selectSystemDetailById(systemId)));
     }
 
     @Log(title = "系统管理", businessType = BusinessType.INSERT)
-    @PostMapping
+    @PostMapping("/add")
     public AjaxResult add(@Validated @RequestBody SystemDTO system) {
         System entity = systemConvert.toEntity(system);
         if (!systemService.checkSystemNameUnique(entity)) {
@@ -70,7 +70,7 @@ public class SystemController extends BaseController {
     }
 
     @Log(title = "系统管理", businessType = BusinessType.UPDATE)
-    @PutMapping
+    @PutMapping("/edit")
     public AjaxResult edit(@Validated @RequestBody SystemDTO system) {
         System entity = systemConvert.toEntity(system);
         if (!systemService.checkSystemNameUnique(entity)) {
@@ -83,7 +83,7 @@ public class SystemController extends BaseController {
     }
 
     @Log(title = "系统管理", businessType = BusinessType.DELETE)
-    @DeleteMapping("/{systemIds}")
+    @DeleteMapping("/remove/{systemIds}")
     public AjaxResult remove(@PathVariable Long[] systemIds) {
         return toAjax(systemService.deleteSystemByIds(systemIds));
     }

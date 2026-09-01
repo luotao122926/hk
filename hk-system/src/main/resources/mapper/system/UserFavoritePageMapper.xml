@@ -16,7 +16,8 @@
     </resultMap>
 
     <sql id="baseColumns">
-        favorite_id, user_id, system_id, menu_id, page_id, order_num,
+        favorite_id
+        , user_id, system_id, menu_id, page_id, order_num,
         create_by, create_time, update_by, update_time, remark
     </sql>
 
@@ -40,7 +41,10 @@
     </resultMap>
 
     <sql id="favoritePageVOColumns">
-        f.favorite_id,
+        f
+        .
+        favorite_id
+        ,
         f.system_id,
         s.system_code,
         s.system_name,
@@ -59,66 +63,85 @@
     </sql>
 
     <sql id="batchInsertColumns">
-        user_id, system_id, menu_id, page_id, order_num,
+        user_id
+        , system_id, menu_id, page_id, order_num,
         create_by, create_time, update_by, update_time, remark
     </sql>
 
     <sql id="batchInsertValues">
         <foreach collection="list" item="item" separator=",">
             (#{item.userId}, #{item.systemId}, #{item.menuId}, #{item.pageId}, #{item.orderNum},
-             #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime}, #{item.remark})
+            #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime}, #{item.remark})
         </foreach>
     </sql>
 
     <sql id="batchUpdateSet">
         user_id = case favorite_id
-        <foreach collection="list" item="item">when #{item.favoriteId} then #{item.userId}</foreach>
+        <foreach collection="list" item="item">
+            when #{item.favoriteId} then #{item.userId}
+        </foreach>
         end,
         system_id = case favorite_id
-        <foreach collection="list" item="item">when #{item.favoriteId} then #{item.systemId}</foreach>
+        <foreach collection="list" item="item">
+            when #{item.favoriteId} then #{item.systemId}
+        </foreach>
         end,
         menu_id = case favorite_id
-        <foreach collection="list" item="item">when #{item.favoriteId} then #{item.menuId}</foreach>
+        <foreach collection="list" item="item">
+            when #{item.favoriteId} then #{item.menuId}
+        </foreach>
         end,
         page_id = case favorite_id
-        <foreach collection="list" item="item">when #{item.favoriteId} then #{item.pageId}</foreach>
+        <foreach collection="list" item="item">
+            when #{item.favoriteId} then #{item.pageId}
+        </foreach>
         end,
         order_num = case favorite_id
-        <foreach collection="list" item="item">when #{item.favoriteId} then #{item.orderNum}</foreach>
+        <foreach collection="list" item="item">
+            when #{item.favoriteId} then #{item.orderNum}
+        </foreach>
         end,
         update_by = case favorite_id
-        <foreach collection="list" item="item">when #{item.favoriteId} then #{item.updateBy}</foreach>
+        <foreach collection="list" item="item">
+            when #{item.favoriteId} then #{item.updateBy}
+        </foreach>
         end,
         update_time = case favorite_id
-        <foreach collection="list" item="item">when #{item.favoriteId} then #{item.updateTime}</foreach>
+        <foreach collection="list" item="item">
+            when #{item.favoriteId} then #{item.updateTime}
+        </foreach>
         end,
         remark = case favorite_id
-        <foreach collection="list" item="item">when #{item.favoriteId} then #{item.remark}</foreach>
+        <foreach collection="list" item="item">
+            when #{item.favoriteId} then #{item.remark}
+        </foreach>
         end
     </sql>
 
     <select id="selectFavoritePageViews" resultMap="UserFavoritePageVOResult">
-        select <include refid="favoritePageVOColumns"/>
+        select
+        <include refid="favoritePageVOColumns"/>
         from sys_user_favorite_page f
-                 inner join sys_system s on s.system_id = f.system_id and s.status = '0'
-                 inner join sys_system_menu sm on sm.system_id = f.system_id and sm.menu_id = f.menu_id
-                 inner join sys_menu m on m.menu_id = f.menu_id and m.status = '0'
-                 inner join sys_menu_page mp on mp.menu_id = f.menu_id and mp.page_id = f.page_id
-                 inner join sys_page p on p.page_id = f.page_id and p.status = '0'
+        inner join sys_system s on s.system_id = f.system_id and s.status = '0'
+        inner join sys_system_menu sm on sm.system_id = f.system_id and sm.menu_id = f.menu_id
+        inner join sys_menu m on m.menu_id = f.menu_id and m.status = '0'
+        inner join sys_menu_page mp on mp.menu_id = f.menu_id and mp.page_id = f.page_id
+        inner join sys_page p on p.page_id = f.page_id and p.status = '0'
         where f.user_id = #{userId}
         order by f.order_num, f.favorite_id
     </select>
 
     <select id="selectFavoritePageView" resultMap="UserFavoritePageVOResult">
-        select <include refid="favoritePageVOColumns"/>
+        select
+        <include refid="favoritePageVOColumns"/>
         from sys_user_favorite_page f
-                 inner join sys_system s on s.system_id = f.system_id and s.status = '0'
-                 inner join sys_system_menu sm on sm.system_id = f.system_id and sm.menu_id = f.menu_id
-                 inner join sys_menu m on m.menu_id = f.menu_id and m.status = '0'
-                 inner join sys_menu_page mp on mp.menu_id = f.menu_id and mp.page_id = f.page_id
-                 inner join sys_page p on p.page_id = f.page_id and p.status = '0'
+        inner join sys_system s on s.system_id = f.system_id and s.status = '0'
+        inner join sys_system_menu sm on sm.system_id = f.system_id and sm.menu_id = f.menu_id
+        inner join sys_menu m on m.menu_id = f.menu_id and m.status = '0'
+        inner join sys_menu_page mp on mp.menu_id = f.menu_id and mp.page_id = f.page_id
+        inner join sys_page p on p.page_id = f.page_id and p.status = '0'
         where f.user_id = #{userId}
-          and f.favorite_id = #{favoriteId}
+        and f.favorite_id = #{favoriteId}
     </select>
 
     <select id="selectNextOrderNum" resultType="java.lang.Integer">
@@ -129,12 +152,14 @@
 
     <insert id="executeBatchInsert">
         insert into sys_user_favorite_page (<include refid="batchInsertColumns"/>)
-        values <include refid="batchInsertValues"/>
+        values
+        <include refid="batchInsertValues"/>
     </insert>
 
     <update id="executeBatchUpdate">
         update sys_user_favorite_page
-        set <include refid="batchUpdateSet"/>
+        set
+        <include refid="batchUpdateSet"/>
         where favorite_id in
         <foreach collection="list" item="item" open="(" separator="," close=")">
             #{item.favoriteId}

@@ -1,17 +1,17 @@
 package com.hk.integration.core;
 
-import com.hk.integration.auth.IntegrationAuthService;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.hk.integration.enums.IntegrationDirection;
-import com.hk.integration.enums.IntegrationAuthType;
-import com.hk.integration.enums.IntegrationOperationType;
-import com.hk.integration.enums.IntegrationStatus;
+import com.hk.integration.auth.IntegrationAuthService;
 import com.hk.integration.domain.IntegrationApiDefinition;
 import com.hk.integration.domain.IntegrationAuthDefinition;
 import com.hk.integration.domain.IntegrationLogRecord;
-import com.hk.integration.model.context.IntegrationOutboundContext;
+import com.hk.integration.enums.IntegrationAuthType;
+import com.hk.integration.enums.IntegrationDirection;
+import com.hk.integration.enums.IntegrationOperationType;
+import com.hk.integration.enums.IntegrationStatus;
 import com.hk.integration.model.context.IntegrationInboundContext;
+import com.hk.integration.model.context.IntegrationOutboundContext;
 import com.hk.integration.model.request.IntegrationOutboundRequest;
 import com.hk.integration.model.response.IntegrationHandleResult;
 import com.hk.integration.model.response.IntegrationPageResult;
@@ -19,8 +19,8 @@ import com.hk.integration.model.response.IntegrationPullTaskResult;
 import com.hk.integration.service.IntegrationApiDefinitionService;
 import com.hk.integration.service.IntegrationAuthDefinitionService;
 import com.hk.integration.service.IntegrationLogRecordService;
-import com.hk.integration.spi.IntegrationOutboundHandler;
 import com.hk.integration.spi.IntegrationInboundHandler;
+import com.hk.integration.spi.IntegrationOutboundHandler;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -1125,9 +1125,9 @@ public class IntegrationExecutor {
             String missingMessage) {
         IntegrationApiDefinition definition = operationType == null
                 ? apiDefinitionService.findByCode(channelCode, apiCode, direction).orElseThrow(
-                        () -> new IllegalArgumentException(missingMessage))
+                () -> new IllegalArgumentException(missingMessage))
                 : apiDefinitionService.findByCode(channelCode, apiCode, direction, operationType).orElseThrow(
-                        () -> new IllegalArgumentException(missingMessage));
+                () -> new IllegalArgumentException(missingMessage));
         if (!definition.isEnabled()) {
             throw new IllegalArgumentException("第三方接口未启用：" + channelCode + ":" + apiCode);
         }

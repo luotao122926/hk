@@ -53,7 +53,7 @@ public class LogininforController extends BaseController {
     }
 
     @Log(title = "登录日志", businessType = BusinessType.DELETE)
-    @DeleteMapping("/{infoIds}")
+    @DeleteMapping("/remove/{infoIds}")
     public AjaxResult remove(@PathVariable Long[] infoIds) {
         return toAjax(logininforService.removeBatchByIds(List.of(infoIds)));
     }
@@ -73,7 +73,7 @@ public class LogininforController extends BaseController {
     }
 
     @ApiWhitelist
-    @PostMapping
+    @PostMapping("/add")
     public AjaxResult add(@RequestBody LogininforDTO request) {
         Logininfor logininfor = logininforConvert.toEntity(request);
         if (logininfor.getAccessTime() == null) {

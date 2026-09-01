@@ -64,76 +64,79 @@
     </sql>
 
     <sql id="batchInsertColumns">
-        menu_name, parent_id, order_num, path, is_frame, is_cache, visible, status, perms, icon, create_by, create_time, remark
+        menu_name
+        , parent_id, order_num, path, is_frame, is_cache, visible, status, perms, icon, create_by, create_time, remark
     </sql>
 
     <sql id="batchInsertValues">
         <foreach collection="list" item="item" separator=",">
-            (#{item.menuName}, #{item.parentId}, #{item.orderNum}, #{item.path}, #{item.isFrame}, #{item.isCache}, #{item.visible}, #{item.status}, #{item.perms}, #{item.icon}, #{item.createBy}, current_timestamp, #{item.remark})
+            (#{item.menuName}, #{item.parentId}, #{item.orderNum}, #{item.path}, #{item.isFrame}, #{item.isCache},
+            #{item.visible}, #{item.status}, #{item.perms}, #{item.icon}, #{item.createBy}, current_timestamp,
+            #{item.remark})
         </foreach>
     </sql>
 
     <sql id="batchUpdateSet">
         menu_name = case menu_id
-            <foreach collection="list" item="item">
-                when #{item.menuId} then #{item.menuName}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.menuId} then #{item.menuName}
+        </foreach>
         end,
         parent_id = case menu_id
-            <foreach collection="list" item="item">
-                when #{item.menuId} then #{item.parentId}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.menuId} then #{item.parentId}
+        </foreach>
         end,
         order_num = case menu_id
-            <foreach collection="list" item="item">
-                when #{item.menuId} then #{item.orderNum}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.menuId} then #{item.orderNum}
+        </foreach>
         end,
         path = case menu_id
-            <foreach collection="list" item="item">
-                when #{item.menuId} then #{item.path}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.menuId} then #{item.path}
+        </foreach>
         end,
         is_frame = case menu_id
-            <foreach collection="list" item="item">
-                when #{item.menuId} then #{item.isFrame}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.menuId} then #{item.isFrame}
+        </foreach>
         end,
         is_cache = case menu_id
-            <foreach collection="list" item="item">
-                when #{item.menuId} then #{item.isCache}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.menuId} then #{item.isCache}
+        </foreach>
         end,
         visible = case menu_id
-            <foreach collection="list" item="item">
-                when #{item.menuId} then #{item.visible}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.menuId} then #{item.visible}
+        </foreach>
         end,
         status = case menu_id
-            <foreach collection="list" item="item">
-                when #{item.menuId} then #{item.status}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.menuId} then #{item.status}
+        </foreach>
         end,
         perms = case menu_id
-            <foreach collection="list" item="item">
-                when #{item.menuId} then #{item.perms}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.menuId} then #{item.perms}
+        </foreach>
         end,
         icon = case menu_id
-            <foreach collection="list" item="item">
-                when #{item.menuId} then #{item.icon}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.menuId} then #{item.icon}
+        </foreach>
         end,
         update_time = current_timestamp,
         update_by = case menu_id
-            <foreach collection="list" item="item">
-                when #{item.menuId} then #{item.updateBy}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.menuId} then #{item.updateBy}
+        </foreach>
         end,
         remark = case menu_id
-            <foreach collection="list" item="item">
-                when #{item.menuId} then #{item.remark}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.menuId} then #{item.remark}
+        </foreach>
         end
     </sql>
 
@@ -224,9 +227,9 @@
     <select id="selectMenuListBySystemId" resultMap="SysMenuResult">
         <include refid="selectMenuVo"/>
         where exists (select 1
-                      from sys_system_menu sm
-                      where sm.menu_id = sys_menu.menu_id
-                        and sm.system_id = #{systemId})
+        from sys_system_menu sm
+        where sm.menu_id = sys_menu.menu_id
+        and sm.system_id = #{systemId})
     </select>
 
     <select id="selectRouteTreeByUserId" parameterType="java.lang.Long" resultMap="RouteNodeResult">
@@ -320,12 +323,14 @@
 
     <insert id="executeBatchInsert">
         insert into sys_menu (<include refid="batchInsertColumns"/>)
-        values <include refid="batchInsertValues"/>
+        values
+        <include refid="batchInsertValues"/>
     </insert>
 
     <update id="executeBatchUpdate">
         update sys_menu
-        set <include refid="batchUpdateSet"/>
+        set
+        <include refid="batchUpdateSet"/>
         where menu_id in
         <foreach collection="list" item="item" open="(" separator="," close=")">
             #{item.menuId}

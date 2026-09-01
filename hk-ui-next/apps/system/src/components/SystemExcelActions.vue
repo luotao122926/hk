@@ -1,12 +1,12 @@
 <script lang="ts" setup>
 import {shallowRef, useTemplateRef} from 'vue'
 import {
+  type ExcelExportScope,
+  type ExcelServiceName,
   exportCommonExcelData,
   exportCommonExcelTemplate,
   importCommonExcelData,
-  showWarn,
-  type ExcelExportScope,
-  type ExcelServiceName
+  showWarn
 } from '@hk/core'
 import SystemMoreActions from './SystemMoreActions.vue'
 
@@ -127,9 +127,9 @@ async function handleImportFile(event: Event) {
         <button
             :aria-expanded="exportMenuOpen"
             :data-button-access-ignore="accessIgnoreValue()"
-            data-button-name="导出当前|导出全部|导出模板"
             aria-haspopup="menu"
             class="system-excel-actions__export-trigger"
+            data-button-name="导出当前|导出全部|导出模板"
             type="button"
             @click.stop
         >
@@ -193,9 +193,9 @@ async function handleImportFile(event: Event) {
         <button
             :aria-expanded="exportMenuOpen"
             :data-button-access-ignore="accessIgnoreValue()"
-            data-button-name="导出当前|导出全部|导出模板"
             aria-haspopup="menu"
             class="system-excel-actions__export-trigger"
+            data-button-name="导出当前|导出全部|导出模板"
             type="button"
             @click.stop
         >

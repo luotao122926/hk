@@ -2,7 +2,7 @@ package com.hk.message.channel.redis;
 
 import com.hk.message.channel.support.AbstractProviderMessageChannel;
 import com.hk.message.core.enums.MessageChannelType;
-import com.hk.message.core.gateway.MessageOutboxGateway;
+import com.hk.message.core.persistence.IMessageOutboxService;
 
 import java.util.List;
 
@@ -21,8 +21,11 @@ public class RedisMessageChannel extends AbstractProviderMessageChannel<RedisMes
      * @param outboxGateway 发件箱状态回写网关
      */
     public RedisMessageChannel(List<RedisMessageSender> senders,
-                               MessageOutboxGateway outboxGateway) {
+                               IMessageOutboxService outboxGateway) {
         super(MessageChannelType.REDIS, senders, outboxGateway);
     }
 
 }
+
+
+

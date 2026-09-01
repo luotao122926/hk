@@ -37,20 +37,22 @@ function handleSubmit() {
 <template>
   <BasicDataFormDialog :error-message="errorMessage" :loading="loading" :open="open" :title="title"
                        eyebrow="组织资料" @close="emit('close')" @submit="handleSubmit">
-        <div class="organization-dialog__grid system-dialog-grid">
-          <label><span>组织代码</span><input v-model.trim="localModel.orgCode" maxlength="64"
-                                             placeholder="请输入组织代码"/></label>
-          <label><span>组织名称</span><input v-model.trim="localModel.orgName" maxlength="100"
-                                             placeholder="请输入组织名称"/></label>
-          <label>
-            <span>上级组织</span>
-            <SystemSelectField v-model="localModel.parentId" :clearable="false" :options="parentSelectOptions"/>
-          </label>
-          <label><span>状态</span><BasicDataStatusSwitch v-model="localModel.status"/></label>
-          <label class="organization-dialog__full"><span>备注</span><textarea v-model="localModel.remark"
-                                                                              maxlength="500" placeholder="请输入备注"
-                                                                              rows="3"/></label>
-        </div>
+    <div class="organization-dialog__grid system-dialog-grid">
+      <label><span>组织代码</span><input v-model.trim="localModel.orgCode" maxlength="64"
+                                         placeholder="请输入组织代码"/></label>
+      <label><span>组织名称</span><input v-model.trim="localModel.orgName" maxlength="100"
+                                         placeholder="请输入组织名称"/></label>
+      <label>
+        <span>上级组织</span>
+        <SystemSelectField v-model="localModel.parentId" :clearable="false" :options="parentSelectOptions"/>
+      </label>
+      <label><span>状态</span>
+        <BasicDataStatusSwitch v-model="localModel.status"/>
+      </label>
+      <label class="organization-dialog__full"><span>备注</span><textarea v-model="localModel.remark"
+                                                                          maxlength="500" placeholder="请输入备注"
+                                                                          rows="3"/></label>
+    </div>
   </BasicDataFormDialog>
 </template>
 

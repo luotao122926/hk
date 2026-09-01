@@ -31,10 +31,15 @@
             (<include refid="batchInsertValues"/>)
         </foreach>
     </insert>
-    <select id="selectImportLogList" parameterType="com.hk.common.core.importer.domain.ImportLogQuery" resultMap="ImportLogResult">
-        select <include refid="baseColumns"/> from sys_import_log
+    <select id="selectImportLogList" parameterType="com.hk.common.core.importer.domain.ImportLogQuery"
+            resultMap="ImportLogResult">
+        select
+        <include refid="baseColumns"/>
+        from sys_import_log
         <where>
-            <if test="businessType != null and businessType != ''">and business_type = #{businessType}</if>
+            <if test="businessType != null and businessType != ''">
+                and business_type = #{businessType}
+            </if>
         </where>
     </select>
 </mapper>

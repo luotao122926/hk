@@ -6,7 +6,6 @@ import com.hk.integration.core.IntegrationExecutor;
 import com.hk.integration.model.request.IntegrationOutboundRequest;
 import com.hk.integration.model.response.IntegrationHandleResult;
 import com.hk.integration.model.response.IntegrationPullTaskResult;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.web.bind.annotation.*;
 
 /**
@@ -41,7 +40,7 @@ public class IntegrationOutboundController {
      * @return 处理结果
      */
     @ApiWhitelist
-    @PostMapping("/{channelCode}/{apiCode}/pull")
+    @PostMapping("/pull/{channelCode}/{apiCode}")
     public AjaxResult pull(
             @PathVariable String channelCode,
             @PathVariable String apiCode,
@@ -58,7 +57,7 @@ public class IntegrationOutboundController {
      * @param request     推送请求
      * @return 推送汇总结果
      */
-    @PostMapping("/{channelCode}/{apiCode}/push")
+    @PostMapping("/push/{channelCode}/{apiCode}")
     public AjaxResult push(
             @PathVariable String channelCode,
             @PathVariable String apiCode,
@@ -74,7 +73,7 @@ public class IntegrationOutboundController {
      * @param request     分页请求
      * @return 异步拉取任务结果
      */
-    @PostMapping("/{channelCode}/pull-all")
+    @PostMapping("/pullAllAsync/{channelCode}")
     public AjaxResult pullAllAsync(
             @PathVariable String channelCode,
             @RequestBody(required = false) IntegrationOutboundRequest request) {
@@ -88,7 +87,7 @@ public class IntegrationOutboundController {
      * @param taskId 异步拉取任务标识
      * @return 异步拉取任务结果
      */
-    @GetMapping("/tasks/{taskId}")
+    @GetMapping("/taskResult/{taskId}")
     public AjaxResult taskResult(@PathVariable String taskId) {
         return integrationExecutor.findPullTaskResult(taskId)
                 .map(AjaxResult::success)

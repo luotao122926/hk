@@ -191,7 +191,7 @@ public class AjaxResult extends HashMap<String, Object> {
     /**
      * 方便链式调用
      *
-     * @param key 响应数据键
+     * @param key   响应数据键
      * @param value 响应数据值
      * @return 当前响应结果
      */

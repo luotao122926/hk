@@ -8,6 +8,7 @@ import com.hk.common.core.importer.model.ImportResult;
 import com.hk.common.core.importer.service.ImportLogService;
 import com.hk.common.core.utils.DateUtils;
 import com.hk.common.core.utils.StringUtils;
+
 import java.util.List;
 
 /**
@@ -40,7 +41,7 @@ public class ImportLogServiceImpl implements ImportLogService {
     /**
      * 保存导入结果。
      *
-     * @param result 导入结果
+     * @param result   导入结果
      * @param operName 操作人
      */
     @Override

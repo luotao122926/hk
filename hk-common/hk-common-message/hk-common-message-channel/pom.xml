@@ -16,6 +16,10 @@
         </dependency>
         <dependency>
             <groupId>com.hk</groupId>
+            <artifactId>hk-common-message-spring</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.hk</groupId>
             <artifactId>hk-common-redis</artifactId>
         </dependency>
         <dependency>

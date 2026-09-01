@@ -48,12 +48,16 @@ function handleSubmit() {
                                      type="number"/></label>
       <label><span>版本号</span><input v-model.trim="localModel.version" maxlength="64"
                                        placeholder="请输入版本号"/></label>
-      <label><span>虚拟件</span><SystemBooleanSwitch v-model="localModel.virtualPart" active-label="是"
-                                                    active-value="1" aria-label="是否虚拟件"
-                                                    inactive-label="否" inactive-value="0"/></label>
-      <label><span>状态</span><BasicDataStatusSwitch v-model="localModel.status"/></label>
+      <label><span>虚拟件</span>
+        <SystemBooleanSwitch v-model="localModel.virtualPart" active-label="是"
+                             active-value="1" aria-label="是否虚拟件"
+                             inactive-label="否" inactive-value="0"/>
+      </label>
+      <label><span>状态</span>
+        <BasicDataStatusSwitch v-model="localModel.status"/>
+      </label>
       <label class="bom-dialog__full"><span>备注</span><textarea v-model="localModel.remark" maxlength="500"
-                                                                  placeholder="请输入备注" rows="3"/></label>
+                                                                 placeholder="请输入备注" rows="3"/></label>
     </div>
   </BasicDataFormDialog>
 </template>

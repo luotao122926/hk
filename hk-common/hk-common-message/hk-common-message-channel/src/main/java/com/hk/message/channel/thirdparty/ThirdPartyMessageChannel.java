@@ -2,7 +2,7 @@ package com.hk.message.channel.thirdparty;
 
 import com.hk.message.channel.support.AbstractProviderMessageChannel;
 import com.hk.message.core.enums.MessageChannelType;
-import com.hk.message.core.gateway.MessageOutboxGateway;
+import com.hk.message.core.persistence.IMessageOutboxService;
 
 import java.util.List;
 
@@ -21,8 +21,11 @@ public class ThirdPartyMessageChannel extends AbstractProviderMessageChannel<Thi
      * @param outboxGateway 发件箱状态回写网关
      */
     public ThirdPartyMessageChannel(List<ThirdPartyMessageClient> clients,
-                                    MessageOutboxGateway outboxGateway) {
+                                    IMessageOutboxService outboxGateway) {
         super(MessageChannelType.THIRD_PARTY, clients, outboxGateway);
     }
 
 }
+
+
+

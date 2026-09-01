@@ -3,9 +3,10 @@ package com.hk.message.spring;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.hk.message.core.channel.MessageChannel;
 import com.hk.message.core.enums.MessageChannelType;
-import com.hk.message.core.gateway.MessageOutboxGateway;
+import com.hk.message.core.persistence.IMessageOutboxService;
 import com.hk.message.core.gateway.MessagePublisher;
-import com.hk.message.core.gateway.MessageTemplateGateway;
+import com.hk.message.core.persistence.IMessageTemplateService;
+import com.hk.message.core.persistence.domain.MessageTemplate;
 import com.hk.message.core.model.*;
 import com.hk.message.core.template.MessageTemplateRenderer;
 import org.springframework.beans.factory.ObjectProvider;
@@ -34,12 +35,12 @@ public class DefaultMessagePublisher implements MessagePublisher {
     /**
      * 模板访问网关。
      */
-    private final MessageTemplateGateway templateGateway;
+    private final IMessageTemplateService templateGateway;
 
     /**
      * 发件箱访问网关。
      */
-    private final MessageOutboxGateway outboxGateway;
+    private final IMessageOutboxService outboxGateway;
 
     /**
      * 模板渲染器。
@@ -58,8 +59,8 @@ public class DefaultMessagePublisher implements MessagePublisher {
     public DefaultMessagePublisher(
             ObjectMapper objectMapper,
             ObjectProvider<MessageChannel> channelProvider,
-            ObjectProvider<MessageTemplateGateway> templateGateway,
-            ObjectProvider<MessageOutboxGateway> outboxGateway,
+            ObjectProvider<IMessageTemplateService> templateGateway,
+            ObjectProvider<IMessageOutboxService> outboxGateway,
             MessageTemplateRenderer templateRenderer) {
         this.objectMapper = objectMapper;
         channelProvider.orderedStream().forEach(this::registerChannel);
@@ -258,3 +259,6 @@ public class DefaultMessagePublisher implements MessagePublisher {
         }
     }
 }
+
+
+

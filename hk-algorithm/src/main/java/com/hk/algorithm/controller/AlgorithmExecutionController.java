@@ -13,11 +13,11 @@ import com.hk.common.core.web.controller.BaseController;
 import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.core.web.page.TableDataInfo;
 import com.hk.common.file.domain.FileDownloadResult;
+import com.hk.common.security.annotation.ApiWhitelist;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.http.MediaType;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation .*;
 import org.springframework.web.multipart.MultipartFile;
-
 import java.io.InputStream;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
@@ -30,7 +30,7 @@ import java.util.List;
  * @date 2026-07-28 15:52:43
  */
 @RestController
-@RequestMapping("/algorithm/executions")
+@RequestMapping("/executions")
 public class AlgorithmExecutionController extends BaseController {
     /**
      * 算法执行应用服务。
@@ -48,10 +48,10 @@ public class AlgorithmExecutionController extends BaseController {
     /**
      * 创建算法执行接口。
      *
-     * @param applicationService 算法执行应用服务
-     * @param executionService   算法执行标准服务
+     * @param applicationService   算法执行应用服务
+     * @param executionService     算法执行标准服务
      * @param executionCoordinator 算法执行协调器
-     * @param executionLogConvert 执行日志转换器
+     * @param executionLogConvert  执行日志转换器
      */
     public AlgorithmExecutionController(AlgorithmExecutionApplicationService applicationService,
                                         IAlgorithmExecutionService executionService,
@@ -70,7 +70,8 @@ public class AlgorithmExecutionController extends BaseController {
      * @param businessData JSON业务输入数据
      * @return 算法执行提交结果
      */
-    @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
+
+    @PostMapping(value = "/submitJson", consumes = MediaType.APPLICATION_JSON_VALUE)
     public AjaxResult submitJson(@RequestParam("businessType") AlgorithmBusinessType businessType,
                                  @RequestBody JsonNode businessData) {
         return success(applicationService.submitJson(businessType, businessData));
@@ -83,7 +84,9 @@ public class AlgorithmExecutionController extends BaseController {
      * @param file         算法输入文件
      * @return 算法执行提交结果
      */
-    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+
+    @PostMapping(value = "/submitFile", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @ApiWhitelist
     public AjaxResult submitFile(@RequestParam("businessType") AlgorithmBusinessType businessType,
                                  @RequestPart("file") MultipartFile file) {
         return success(applicationService.submitFile(businessType, file));
@@ -95,7 +98,7 @@ public class AlgorithmExecutionController extends BaseController {
      * @param request 算法执行日志查询条件
      * @return 算法执行日志分页数据
      */
-    @GetMapping
+    @GetMapping("/list")
     public TableDataInfo list(AlgorithmExecutionLogDTO request) {
         startPage();
         List<AlgorithmExecutionLog> list = executionService.list(request);
@@ -109,7 +112,7 @@ public class AlgorithmExecutionController extends BaseController {
      * @param executionId 执行日志主键
      * @return 算法执行日志详情
      */
-    @GetMapping("/{executionId}")
+    @GetMapping("/detail/{executionId}")
     public AjaxResult detail(@PathVariable Long executionId) {
         return success(executionLogConvert.toVo(executionService.getRequired(executionId)));
     }
@@ -120,7 +123,7 @@ public class AlgorithmExecutionController extends BaseController {
      * @param executionId 执行日志主键
      * @return 终止请求处理结果
      */
-    @PostMapping("/{executionId}/terminate")
+    @PostMapping("/terminate/{executionId}")
     public AjaxResult terminate(@PathVariable Long executionId) {
         return success(executionCoordinator.terminate(executionId));
     }
@@ -132,7 +135,7 @@ public class AlgorithmExecutionController extends BaseController {
      * @param response    HTTP 响应
      * @throws Exception 归档读取或响应写入失败时抛出
      */
-    @GetMapping("/{executionId}/archive")
+    @GetMapping("/download/{executionId}")
     public void download(@PathVariable Long executionId,
                          HttpServletResponse response) throws Exception {
         FileDownloadResult result = applicationService.openArchive(executionId);

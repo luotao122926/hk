@@ -53,8 +53,9 @@ onMounted(() => Promise.all([fetchWarehouses(), fetchOrganizations()]))
     <section class="warehouse-filter-band hk-panel basic-data-toolbar">
       <SystemDynamicQueryBar :loading="loading" :query="query" @reset="handleReset" @search="handleSearch">
         <template #actions>
-        <button class="warehouse-command warehouse-command--primary basic-data-command basic-data-command--primary"
-                data-button-name="新增" type="button" @click="openCreateForm">新增</button>
+          <button class="warehouse-command warehouse-command--primary basic-data-command basic-data-command--primary"
+                  data-button-name="新增" type="button" @click="openCreateForm">新增
+          </button>
         </template>
       </SystemDynamicQueryBar>
     </section>
@@ -91,7 +92,8 @@ onMounted(() => Promise.all([fetchWarehouses(), fetchOrganizations()]))
             <td class="system-table-operation-cell">
               <div class="warehouse-row-actions basic-data-row-actions">
                 <button data-button-name="编辑" type="button" @click="openEditForm(row.id || '')">编辑</button>
-                <button class="is-danger" data-button-name="删除" type="button" @click="handleDelete(row.id || 0, row.warehouseName)">删除
+                <button class="is-danger" data-button-name="删除" type="button"
+                        @click="handleDelete(row.id || 0, row.warehouseName)">删除
                 </button>
               </div>
             </td>
@@ -102,7 +104,7 @@ onMounted(() => Promise.all([fetchWarehouses(), fetchOrganizations()]))
         <div v-else class="warehouse-empty">暂无仓库数据</div>
       </div>
       <SystemPagination v-model:page-num="query.pageNum" v-model:page-size="query.pageSize" :total="total"
-                           @change="fetchWarehouses"/>
+                        @change="fetchWarehouses"/>
     </section>
 
     <WarehouseFormDialog :error-message="dialogError" :loading="saving" :model-value="formModel"

@@ -58,14 +58,16 @@ export function listDataSourceConfigs(query: DataSourceConfigListQuery) {
 
 export async function listDataSourceConfigOptions(): Promise<DataSourceConfigOptionsResponse> {
     const options = await getAllCommonApiOptions('/system/dataSourceConfig/options', {}, true)
-    return {data: options.map(option => ({
-        id: option.value,
-        dataSourceKey: String(option.value),
-        url: '',
-        username: '',
-        driverClassName: '',
-        status: '0'
-    }))}
+    return {
+        data: options.map(option => ({
+            id: option.value,
+            dataSourceKey: String(option.value),
+            url: '',
+            username: '',
+            driverClassName: '',
+            status: '0'
+        }))
+    }
 }
 
 export function getDataSourceConfig(id: string | number) {

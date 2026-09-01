@@ -44,8 +44,10 @@ onMounted(fetchProductGroups)
     <section class="product-group-filter-band hk-panel basic-data-toolbar">
       <SystemDynamicQueryBar :loading="loading" :query="query" @reset="handleReset" @search="handleSearch">
         <template #actions>
-        <button class="product-group-command product-group-command--primary basic-data-command basic-data-command--primary"
-                data-button-name="新增" type="button" @click="openCreateForm">新增</button>
+          <button
+              class="product-group-command product-group-command--primary basic-data-command basic-data-command--primary"
+              data-button-name="新增" type="button" @click="openCreateForm">新增
+          </button>
         </template>
       </SystemDynamicQueryBar>
     </section>
@@ -79,7 +81,8 @@ onMounted(fetchProductGroups)
             <td class="system-table-operation-cell">
               <div class="product-group-row-actions basic-data-row-actions">
                 <button data-button-name="编辑" type="button" @click="openEditForm(row.id || '')">编辑</button>
-                <button class="is-danger" data-button-name="删除" type="button" @click="handleDelete(row.id || 0, row.productGroupName)">删除
+                <button class="is-danger" data-button-name="删除" type="button"
+                        @click="handleDelete(row.id || 0, row.productGroupName)">删除
                 </button>
               </div>
             </td>
@@ -90,7 +93,7 @@ onMounted(fetchProductGroups)
         <div v-else class="product-group-empty">暂无产品组数据</div>
       </div>
       <SystemPagination v-model:page-num="query.pageNum" v-model:page-size="query.pageSize" :total="total"
-                           @change="fetchProductGroups"/>
+                        @change="fetchProductGroups"/>
     </section>
 
     <ProductGroupFormDialog :error-message="dialogError" :loading="saving" :model-value="formModel"

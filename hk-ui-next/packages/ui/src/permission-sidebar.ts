@@ -1,4 +1,4 @@
-import {computed, reactive, shallowRef, toValue, watch, type MaybeRefOrGetter, type Ref} from 'vue'
+import {computed, type MaybeRefOrGetter, reactive, type Ref, shallowRef, toValue, watch} from 'vue'
 import type {PermissionMenu, PermissionPage, PermissionSystem} from '@hk/core'
 
 export interface PermissionSidebarPageEntry {

@@ -59,7 +59,7 @@ public class ProductGroupSpecificationController extends BaseController {
      * @param id 产品组规格标识
      * @return 产品组规格详情
      */
-    @GetMapping("/{id}")
+    @GetMapping("/getInfo/{id}")
     public AjaxResult getInfo(@PathVariable Long id) {
         return success(productGroupSpecificationConvert.toVo(productGroupSpecificationService.getById(id)));
     }
@@ -71,7 +71,7 @@ public class ProductGroupSpecificationController extends BaseController {
      * @return 操作结果
      */
     @Log(title = "产品组规格管理", businessType = BusinessType.INSERT)
-    @PostMapping
+    @PostMapping("/add")
     public AjaxResult add(@Validated @RequestBody ProductGroupSpecificationDTO dto) {
         ProductGroupSpecification specification = productGroupSpecificationConvert.toEntity(dto);
         if (!productGroupSpecificationService.checkSpecificationUnique(specification)) {
@@ -89,7 +89,7 @@ public class ProductGroupSpecificationController extends BaseController {
      * @return 操作结果
      */
     @Log(title = "产品组规格管理", businessType = BusinessType.UPDATE)
-    @PutMapping
+    @PutMapping("/edit")
     public AjaxResult edit(@Validated @RequestBody ProductGroupSpecificationDTO dto) {
         ProductGroupSpecification specification = productGroupSpecificationConvert.toEntity(dto);
         if (!productGroupSpecificationService.checkSpecificationUnique(specification)) {
@@ -107,7 +107,7 @@ public class ProductGroupSpecificationController extends BaseController {
      * @return 操作结果
      */
     @Log(title = "产品组规格管理", businessType = BusinessType.DELETE)
-    @DeleteMapping("/{ids}")
+    @DeleteMapping("/remove/{ids}")
     public AjaxResult remove(@PathVariable Long[] ids) {
         return toAjax(productGroupSpecificationService.deleteProductGroupSpecificationByIds(ids));
     }

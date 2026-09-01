@@ -20,7 +20,7 @@ import com.hk.message.channel.thirdparty.ThirdPartyMessageClient;
 import com.hk.message.channel.thirdparty.ThirdPartyMessageProperties;
 import com.hk.message.core.channel.MessageChannel;
 import com.hk.message.core.gateway.MessageInboundDispatcher;
-import com.hk.message.core.gateway.MessageOutboxGateway;
+import com.hk.message.core.persistence.IMessageOutboxService;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
@@ -106,7 +106,7 @@ public class MessageChannelAutoConfiguration {
     @ConditionalOnMissingBean(name = "localMessageChannel")
     public MessageChannel localMessageChannel(
             List<LocalMessageSender> senders,
-            ObjectProvider<MessageOutboxGateway> outboxGatewayProvider) {
+            ObjectProvider<IMessageOutboxService> outboxGatewayProvider) {
         return new LocalMessageChannel(senders, outboxGatewayProvider.getIfAvailable());
     }
 
@@ -122,7 +122,7 @@ public class MessageChannelAutoConfiguration {
     @ConditionalOnMissingBean(name = "mqMessageChannel")
     public MessageChannel mqMessageChannel(
             List<MessageMqClient> clients,
-            ObjectProvider<MessageOutboxGateway> outboxGatewayProvider) {
+            ObjectProvider<IMessageOutboxService> outboxGatewayProvider) {
         return new MqMessageChannel(clients, outboxGatewayProvider.getIfAvailable());
     }
 
@@ -138,7 +138,7 @@ public class MessageChannelAutoConfiguration {
     @ConditionalOnMissingBean(name = "redisMessageChannel")
     public MessageChannel redisMessageChannel(
             List<RedisMessageSender> senders,
-            ObjectProvider<MessageOutboxGateway> outboxGatewayProvider) {
+            ObjectProvider<IMessageOutboxService> outboxGatewayProvider) {
         return new RedisMessageChannel(senders, outboxGatewayProvider.getIfAvailable());
     }
 
@@ -154,7 +154,7 @@ public class MessageChannelAutoConfiguration {
     @ConditionalOnMissingBean(name = "mailMessageChannel")
     public MessageChannel mailMessageChannel(
             List<MailMessageClient> clients,
-            ObjectProvider<MessageOutboxGateway> outboxGatewayProvider) {
+            ObjectProvider<IMessageOutboxService> outboxGatewayProvider) {
         return new MailMessageChannel(clients, outboxGatewayProvider.getIfAvailable());
     }
 
@@ -170,7 +170,7 @@ public class MessageChannelAutoConfiguration {
     @ConditionalOnMissingBean(name = "smsMessageChannel")
     public MessageChannel smsMessageChannel(
             List<MessageSmsClient> clients,
-            ObjectProvider<MessageOutboxGateway> outboxGatewayProvider) {
+            ObjectProvider<IMessageOutboxService> outboxGatewayProvider) {
         return new SmsMessageChannel(clients, outboxGatewayProvider.getIfAvailable());
     }
 
@@ -186,7 +186,10 @@ public class MessageChannelAutoConfiguration {
     @ConditionalOnMissingBean(name = "thirdPartyMessageChannel")
     public MessageChannel thirdPartyMessageChannel(
             List<ThirdPartyMessageClient> clients,
-            ObjectProvider<MessageOutboxGateway> outboxGatewayProvider) {
+            ObjectProvider<IMessageOutboxService> outboxGatewayProvider) {
         return new ThirdPartyMessageChannel(clients, outboxGatewayProvider.getIfAvailable());
     }
 }
+
+
+

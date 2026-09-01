@@ -47,22 +47,48 @@
         truncate table sys_logininfor
     </update>
 
-    <sql id="batchInsertColumns">user_name, status, ipaddr, msg, access_time</sql>
-    <sql id="batchInsertValues">#{item.userName}, #{item.status}, #{item.ipaddr}, #{item.msg}, #{item.accessTime}</sql>
+    <sql id="batchInsertColumns">
+        user_name
+        , status, ipaddr, msg, access_time
+    </sql>
+    <sql id="batchInsertValues">
+        #{item.userName}
+        ,
+        #{item.status},
+        #{item.ipaddr},
+        #{item.msg},
+        #{item.accessTime}
+    </sql>
     <sql id="batchUpdateSet">
-        user_name = case info_id <foreach collection="list" item="item">when #{item.infoId} then #{item.userName}</foreach> else user_name end,
-        status = case info_id <foreach collection="list" item="item">when #{item.infoId} then #{item.status}</foreach> else status end,
-        ipaddr = case info_id <foreach collection="list" item="item">when #{item.infoId} then #{item.ipaddr}</foreach> else ipaddr end,
-        msg = case info_id <foreach collection="list" item="item">when #{item.infoId} then #{item.msg}</foreach> else msg end,
-        access_time = case info_id <foreach collection="list" item="item">when #{item.infoId} then #{item.accessTime}</foreach> else access_time end
+        user_name = case info_id <foreach collection="list" item="item">
+        when #{item.infoId} then #{item.userName}
+    </foreach> else user_name end,
+        status = case info_id <foreach collection="list" item="item">
+        when #{item.infoId} then #{item.status}
+    </foreach> else status end,
+        ipaddr = case info_id <foreach collection="list" item="item">
+        when #{item.infoId} then #{item.ipaddr}
+    </foreach> else ipaddr end,
+        msg = case info_id <foreach collection="list" item="item">
+        when #{item.infoId} then #{item.msg}
+    </foreach> else msg end,
+        access_time = case info_id <foreach collection="list" item="item">
+        when #{item.infoId} then #{item.accessTime}
+    </foreach> else access_time end
     </sql>
 
     <insert id="executeBatchInsert" parameterType="java.util.List" useGeneratedKeys="true" keyProperty="infoId">
         insert into sys_logininfor (<include refid="batchInsertColumns"/>) values
-        <foreach collection="list" item="item" separator=",">(<include refid="batchInsertValues"/>)</foreach>
+        <foreach collection="list" item="item" separator=",">
+            (<include refid="batchInsertValues"/>)
+        </foreach>
     </insert>
     <update id="executeBatchUpdate" parameterType="java.util.List">
-        update sys_logininfor set <include refid="batchUpdateSet"/> where info_id in
-        <foreach collection="list" item="item" open="(" separator="," close=")">#{item.infoId}</foreach>
+        update sys_logininfor set
+        <include refid="batchUpdateSet"/>
+        where info_id in
+        <foreach collection="list" item="item" open="(" separator="," close=")">
+            #{item.infoId}
+        </foreach>
     </update>
 </mapper>

@@ -46,7 +46,7 @@ public class ProfileController extends BaseController {
     /**
      * 个人信息
      */
-    @GetMapping
+    @GetMapping("/profile")
     public AjaxResult profile() {
         String username = SecurityUtils.getUsername();
         User user = userService.selectUserByUserName(username);
@@ -60,7 +60,7 @@ public class ProfileController extends BaseController {
      * 修改用户
      */
     @Log(title = "个人信息", businessType = BusinessType.UPDATE)
-    @PutMapping
+    @PutMapping("/updateProfile")
     public AjaxResult updateProfile(@RequestBody UserDTO request) {
         User user = userConvert.toEntity(request);
         LoginUser loginUser = SecurityUtils.getLoginUser();

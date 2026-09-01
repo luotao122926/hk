@@ -4,8 +4,6 @@ import lombok.Getter;
 import lombok.Setter;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
-import java.nio.file.Path;
-
 /**
  * 算法执行配置属性。
  *
@@ -17,10 +15,6 @@ import java.nio.file.Path;
 @Setter
 public class AlgorithmExecutionProperties {
 
-    /**
-     * 算法脚本受控根目录。
-     */
-    private Path scriptRoot = Path.of("algorithm-scripts");
     /**
      * 集群可同时运行的算法进程数量。
      */

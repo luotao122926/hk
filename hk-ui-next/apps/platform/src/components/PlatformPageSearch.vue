@@ -1,7 +1,16 @@
 <script lang="ts" setup>
-import {computed, nextTick, onBeforeUnmount, onMounted, shallowRef, useTemplateRef, watch, type CSSProperties} from 'vue'
+import {
+  computed,
+  type CSSProperties,
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  shallowRef,
+  useTemplateRef,
+  watch
+} from 'vue'
 import type {PermissionMenu, PermissionSystem} from '@hk/core'
-import {usePlatformPageSearch, type PlatformPageSearchItem} from '../composables/usePlatformPageSearch'
+import {type PlatformPageSearchItem, usePlatformPageSearch} from '../composables/usePlatformPageSearch'
 
 const props = defineProps<{
   collapsed: boolean
@@ -135,26 +144,151 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-.platform-page-search { width: 100%; flex: 0 0 auto; }
+.platform-page-search {
+  width: 100%;
+  flex: 0 0 auto;
+}
+
 .platform-page-search__field, .platform-search-panel__field {
-  min-height: 40px; display: grid; grid-template-columns: 18px minmax(0, 1fr) 24px; align-items: center; gap: 8px;
-  padding: 0 10px; border: 1px solid rgba(148, 163, 184, .28); border-radius: 10px;
+  min-height: 40px;
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) 24px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+  border: 1px solid rgba(148, 163, 184, .28);
+  border-radius: 10px;
   background: rgba(255, 255, 255, .08);
 }
-.platform-page-search__field:focus-within { border-color: rgba(56, 189, 248, .7); box-shadow: 0 0 0 3px rgba(56, 189, 248, .12); }
-.platform-page-search input, .platform-search-panel input { min-width: 0; height: 38px; border: 0; outline: 0; background: transparent; color: inherit; font: inherit; font-size: 13px; font-weight: 600; }
-.platform-page-search__field input { color: #f8fafc; }
-.platform-page-search__field input::placeholder { color: rgba(219, 234, 254, .54); }
-.platform-page-search__field button { border: 0; background: transparent; color: #bfdbfe; font-size: 17px; cursor: pointer; }
-.platform-page-search__icon { position: relative; width: 14px; height: 14px; border: 2px solid currentColor; border-radius: 50%; color: #93c5fd; box-sizing: border-box; }
-.platform-page-search__icon::after { content: ''; position: absolute; right: -5px; bottom: -3px; width: 6px; height: 2px; background: currentColor; transform: rotate(45deg); }
-.platform-page-search__compact { width: 42px; height: 42px; margin: auto; display: grid; place-items: center; border: 1px solid rgba(148, 163, 184, .24); border-radius: 11px; background: rgba(255, 255, 255, .06); cursor: pointer; }
-.platform-search-panel { position: fixed; z-index: 2400; display: flex; flex-direction: column; padding: 8px; overflow: hidden; border: 1px solid #b8dced; border-radius: 12px; background: #fff; color: #16324a; box-shadow: 0 18px 42px rgba(15, 23, 42, .24); box-sizing: border-box; }
-.platform-search-panel__field { flex: 0 0 auto; border-color: #c9dbe9; background: #f7fbfe; }
-.platform-search-panel__summary, .platform-search-panel__empty { margin: 0; padding: 8px; color: #7890a3; font-size: 12px; font-weight: 600; }
-.platform-search-panel__results { min-height: 0; overflow-y: auto; }
-.platform-search-panel__results button { width: 100%; min-height: 54px; display: grid; gap: 3px; padding: 8px 10px; border: 0; border-radius: 9px; background: transparent; color: #38566d; text-align: left; cursor: pointer; }
-.platform-search-panel__results button:hover, .platform-search-panel__results button.is-active { background: #eaf7fc; color: #026f96; }
-.platform-search-panel__results strong { font-size: 14px; }
-.platform-search-panel__results span { overflow: hidden; color: #7890a3; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+
+.platform-page-search__field:focus-within {
+  border-color: rgba(56, 189, 248, .7);
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, .12);
+}
+
+.platform-page-search input, .platform-search-panel input {
+  min-width: 0;
+  height: 38px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.platform-page-search__field input {
+  color: #f8fafc;
+}
+
+.platform-page-search__field input::placeholder {
+  color: rgba(219, 234, 254, .54);
+}
+
+.platform-page-search__field button {
+  border: 0;
+  background: transparent;
+  color: #bfdbfe;
+  font-size: 17px;
+  cursor: pointer;
+}
+
+.platform-page-search__icon {
+  position: relative;
+  width: 14px;
+  height: 14px;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  color: #93c5fd;
+  box-sizing: border-box;
+}
+
+.platform-page-search__icon::after {
+  content: '';
+  position: absolute;
+  right: -5px;
+  bottom: -3px;
+  width: 6px;
+  height: 2px;
+  background: currentColor;
+  transform: rotate(45deg);
+}
+
+.platform-page-search__compact {
+  width: 42px;
+  height: 42px;
+  margin: auto;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(148, 163, 184, .24);
+  border-radius: 11px;
+  background: rgba(255, 255, 255, .06);
+  cursor: pointer;
+}
+
+.platform-search-panel {
+  position: fixed;
+  z-index: 2400;
+  display: flex;
+  flex-direction: column;
+  padding: 8px;
+  overflow: hidden;
+  border: 1px solid #b8dced;
+  border-radius: 12px;
+  background: #fff;
+  color: #16324a;
+  box-shadow: 0 18px 42px rgba(15, 23, 42, .24);
+  box-sizing: border-box;
+}
+
+.platform-search-panel__field {
+  flex: 0 0 auto;
+  border-color: #c9dbe9;
+  background: #f7fbfe;
+}
+
+.platform-search-panel__summary, .platform-search-panel__empty {
+  margin: 0;
+  padding: 8px;
+  color: #7890a3;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.platform-search-panel__results {
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.platform-search-panel__results button {
+  width: 100%;
+  min-height: 54px;
+  display: grid;
+  gap: 3px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: #38566d;
+  text-align: left;
+  cursor: pointer;
+}
+
+.platform-search-panel__results button:hover, .platform-search-panel__results button.is-active {
+  background: #eaf7fc;
+  color: #026f96;
+}
+
+.platform-search-panel__results strong {
+  font-size: 14px;
+}
+
+.platform-search-panel__results span {
+  overflow: hidden;
+  color: #7890a3;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 </style>

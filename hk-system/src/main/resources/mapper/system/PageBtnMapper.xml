@@ -8,10 +8,12 @@
         <id property="btnId" column="btn_id"/>
     </resultMap>
     <sql id="baseColumns">
-        system_id, menu_id, page_id, btn_id
+        system_id
+        , menu_id, page_id, btn_id
     </sql>
     <sql id="batchInsertColumns">
-        system_id, menu_id, page_id, btn_id
+        system_id
+        , menu_id, page_id, btn_id
     </sql>
     <sql id="batchInsertValues">
         <foreach collection="list" item="item" separator=",">
@@ -19,7 +21,9 @@
         </foreach>
     </sql>
     <select id="selectPageBtnList" resultMap="Result">
-        select <include refid="baseColumns"/> from sys_page_btn
+        select
+        <include refid="baseColumns"/>
+        from sys_page_btn
         <where>
             <if test="query.systemId != null">
                 and system_id=#{query.systemId}
@@ -48,7 +52,8 @@
     </select>
     <insert id="executeBatchInsert">
         insert ignore into sys_page_btn (<include refid="batchInsertColumns"/>)
-        values <include refid="batchInsertValues"/>
+        values
+        <include refid="batchInsertValues"/>
     </insert>
     <delete id="deleteBySystemAndPage">
         delete
@@ -75,6 +80,17 @@
         </foreach>
     </delete>
 
-    <sql id="batchUpdateSet">system_id = system_id</sql>
-    <update id="executeBatchUpdate" parameterType="java.util.List">update sys_page_btn set <include refid="batchUpdateSet"/> where <foreach collection="list" item="item" separator=" or ">(system_id = #{item.systemId} and menu_id = #{item.menuId} and page_id = #{item.pageId} and btn_id = #{item.btnId})</foreach></update>
+    <sql id="batchUpdateSet">
+        system_id
+        = system_id
+    </sql>
+    <update id="executeBatchUpdate" parameterType="java.util.List">
+        update sys_page_btn set
+        <include refid="batchUpdateSet"/>
+        where
+        <foreach collection="list" item="item" separator=" or ">
+            (system_id = #{item.systemId} and menu_id = #{item.menuId} and page_id = #{item.pageId} and btn_id =
+            #{item.btnId})
+        </foreach>
+    </update>
 </mapper>

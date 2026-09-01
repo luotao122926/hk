@@ -34,9 +34,31 @@
         </foreach>
     </insert>
 
-    <sql id="batchInsertColumns">user_id, post_id</sql>
-    <sql id="batchInsertValues">#{item.userId}, #{item.postId}</sql>
-    <insert id="executeBatchInsert" parameterType="java.util.List">insert into sys_user_post (<include refid="batchInsertColumns"/>) values <foreach collection="list" item="item" separator=",">(<include refid="batchInsertValues"/>)</foreach></insert>
-    <sql id="batchUpdateSet">user_id = user_id</sql>
-    <update id="executeBatchUpdate" parameterType="java.util.List">update sys_user_post set <include refid="batchUpdateSet"/> where <foreach collection="list" item="item" separator=" or ">(user_id = #{item.userId} and post_id = #{item.postId})</foreach></update>
+    <sql id="batchInsertColumns">
+        user_id
+        , post_id
+    </sql>
+    <sql id="batchInsertValues">
+        #{item.userId}
+        ,
+        #{item.postId}
+    </sql>
+    <insert id="executeBatchInsert" parameterType="java.util.List">
+        insert into sys_user_post (<include refid="batchInsertColumns"/>) values
+        <foreach collection="list" item="item" separator=",">
+            (<include refid="batchInsertValues"/>)
+        </foreach>
+    </insert>
+    <sql id="batchUpdateSet">
+        user_id
+        = user_id
+    </sql>
+    <update id="executeBatchUpdate" parameterType="java.util.List">
+        update sys_user_post set
+        <include refid="batchUpdateSet"/>
+        where
+        <foreach collection="list" item="item" separator=" or ">
+            (user_id = #{item.userId} and post_id = #{item.postId})
+        </foreach>
+    </update>
 </mapper>

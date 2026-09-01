@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.extension.service.IService;
 import com.hk.algorithm.domain.AlgorithmExecutionLog;
 import com.hk.algorithm.domain.dto.AlgorithmExecutionLogDTO;
 import com.hk.algorithm.domain.enums.AlgorithmExecutionStatus;
+
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -157,10 +158,10 @@ public interface IAlgorithmExecutionService extends IService<AlgorithmExecutionL
     /**
      * 将结果处理中的任务更新为最终执行状态。
      *
-     * @param executionId  执行日志主键
-     * @param status       最终执行状态
-     * @param errorMessage 结果或异常说明
-     * @param progress     最终执行进度
+     * @param executionId    执行日志主键
+     * @param status         最终执行状态
+     * @param errorMessage   结果或异常说明
+     * @param progress       最终执行进度
      * @param archiveFileKey 最终执行归档文件标识
      * @return 是否更新成功
      */

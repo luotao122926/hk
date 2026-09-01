@@ -64,7 +64,7 @@ public class NoticeController extends BaseController {
     /**
      * 根据通知公告编号获取详细信息
      */
-    @GetMapping(value = "/{noticeId}")
+    @GetMapping(value = "/getInfo/{noticeId}")
     public AjaxResult getInfo(@PathVariable Long noticeId) {
         return success(noticeConvert.toVo(noticeService.getById(noticeId)));
     }
@@ -73,7 +73,7 @@ public class NoticeController extends BaseController {
      * 新增通知公告
      */
     @Log(title = "通知公告", businessType = BusinessType.INSERT)
-    @PostMapping
+    @PostMapping("/add")
     public AjaxResult add(@Validated @RequestBody NoticeDTO request) {
         Notice notice = noticeConvert.toEntity(request);
         notice.setCreateBy(SecurityUtils.getUsername());
@@ -84,7 +84,7 @@ public class NoticeController extends BaseController {
      * 修改通知公告
      */
     @Log(title = "通知公告", businessType = BusinessType.UPDATE)
-    @PutMapping
+    @PutMapping("/edit")
     public AjaxResult edit(@Validated @RequestBody NoticeDTO request) {
         Notice notice = noticeConvert.toEntity(request);
         notice.setUpdateBy(SecurityUtils.getUsername());
@@ -143,7 +143,7 @@ public class NoticeController extends BaseController {
      * 删除通知公告
      */
     @Log(title = "通知公告", businessType = BusinessType.DELETE)
-    @DeleteMapping("/{noticeIds}")
+    @DeleteMapping("/remove/{noticeIds}")
     public AjaxResult remove(@PathVariable Long[] noticeIds) {
         noticeReadService.deleteByNoticeIds(noticeIds);
         return toAjax(noticeService.removeBatchByIds(List.of(noticeIds)));

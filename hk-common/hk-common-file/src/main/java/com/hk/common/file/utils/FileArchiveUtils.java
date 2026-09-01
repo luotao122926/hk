@@ -35,7 +35,7 @@ public final class FileArchiveUtils {
      * 将目录中的普通文件压缩为ZIP文件并保留相对路径。
      *
      * @param sourceDirectory 待压缩目录
-     * @param archivePath ZIP文件路径
+     * @param archivePath     ZIP文件路径
      * @throws IOException 目录遍历或归档写入失败时抛出
      */
     public static void createZip(Path sourceDirectory, Path archivePath) throws IOException {
@@ -72,7 +72,7 @@ public final class FileArchiveUtils {
     /**
      * 将ZIP文件安全解压到指定目录。
      *
-     * @param archivePath ZIP文件路径
+     * @param archivePath     ZIP文件路径
      * @param targetDirectory 目标目录
      * @throws IOException ZIP读取或文件写入失败时抛出
      */

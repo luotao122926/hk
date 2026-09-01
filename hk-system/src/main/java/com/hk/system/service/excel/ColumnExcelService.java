@@ -22,21 +22,19 @@ import java.util.*;
 @Service
 public class ColumnExcelService extends AbstractExcelService<Column, IColumnService> {
 
+    private static final String COLUMN_INDEX_KEY = "columnIndex";
     @Resource
     private IColumnService columnService;
-
-    @Override
-    protected IColumnService getService() {
-        return columnService;
-    }
-
     @Resource
     private CommonEnumFactory commonEnumFactory;
 
     @Resource
     private ColumnDataSourceParamsValidator dataSourceParamsValidator;
 
-    private static final String COLUMN_INDEX_KEY = "columnIndex";
+    @Override
+    protected IColumnService getService() {
+        return columnService;
+    }
 
     public String getBusinessType() {
         return "column";

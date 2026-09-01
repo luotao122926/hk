@@ -34,7 +34,7 @@ public interface BatchMapper<T> extends BaseMapper<T> {
     /**
      * 按指定分批大小批量新增数据。
      *
-     * @param entities 待新增实体集合
+     * @param entities  待新增实体集合
      * @param batchSize 分批大小
      * @return 新增记录数
      */
@@ -63,7 +63,7 @@ public interface BatchMapper<T> extends BaseMapper<T> {
     /**
      * 按指定分批大小批量修改数据。
      *
-     * @param entities 待修改实体集合
+     * @param entities  待修改实体集合
      * @param batchSize 分批大小
      * @return 修改记录数
      */
@@ -82,9 +82,9 @@ public interface BatchMapper<T> extends BaseMapper<T> {
     /**
      * 将实体集合切分后依次执行单条多值 SQL。
      *
-     * @param entities 待处理实体集合
+     * @param entities  待处理实体集合
      * @param batchSize 分批大小
-     * @param executor 单批执行器
+     * @param executor  单批执行器
      * @return 累计影响记录数
      */
     private int executeInBatches(Collection<T> entities, int batchSize, BatchExecutor<T> executor) {

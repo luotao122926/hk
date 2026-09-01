@@ -94,11 +94,11 @@ async function handleClean() {
               {{ loading ? '查询中...' : '查询' }}
             </button>
             <SystemExcelActions
-                business-type="jobLog"
-                filename="调度日志.xlsx"
                 :has-rows="rows.length > 0"
                 :ignore-permission="true"
                 :query="query"
+                business-type="jobLog"
+                filename="调度日志.xlsx"
                 service-name="job"
                 @imported="fetchLogs"
             >

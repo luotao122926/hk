@@ -1,8 +1,8 @@
 package com.hk.basicdata.mapper;
 
-import com.hk.common.core.mybatis.mapper.BatchMapper;
 import com.hk.basicdata.domain.ItemSubstitute;
 import com.hk.basicdata.domain.dto.ItemSubstituteDTO;
+import com.hk.common.core.mybatis.mapper.BatchMapper;
 import org.apache.ibatis.annotations.Param;
 
 import java.time.LocalDateTime;
@@ -27,9 +27,9 @@ public interface ItemSubstituteMapper extends BatchMapper<ItemSubstitute> {
     /**
      * 根据原物料、替代物料和生效时间查询替代关系。
      *
-     * @param itemId          原物料标识
+     * @param itemId           原物料标识
      * @param substituteItemId 替代物料标识
-     * @param effectiveTime   生效时间
+     * @param effectiveTime    生效时间
      * @return 替代关系，不存在时返回空
      */
     ItemSubstitute selectByRelation(@Param("itemId") Long itemId,

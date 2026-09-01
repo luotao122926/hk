@@ -236,8 +236,8 @@ public class PageServiceImpl extends BatchServiceImpl<PageMapper, Page> implemen
     /**
      * 保存页面与菜单的全局关联。
      *
-     * @param pageId   页面标识
-     * @param menuId   菜单标识
+     * @param pageId 页面标识
+     * @param menuId 菜单标识
      */
     private void savePageRelation(Long pageId, Long menuId) {
         if (pageId == null) {

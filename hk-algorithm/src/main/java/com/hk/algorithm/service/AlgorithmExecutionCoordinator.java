@@ -1,18 +1,12 @@
 package com.hk.algorithm.service;
 
-import com.hk.algorithm.component.AlgorithmBusinessHandlerRegistry;
-import com.hk.algorithm.component.AlgorithmBusinessHandlers;
-import com.hk.algorithm.component.AlgorithmFileHandler;
 import com.hk.algorithm.config.AlgorithmExecutionProperties;
 import com.hk.algorithm.domain.AlgorithmExecutionConfig;
 import com.hk.algorithm.domain.AlgorithmExecutionLog;
 import com.hk.algorithm.domain.enums.AlgorithmExecutionStatus;
-import com.hk.algorithm.domain.enums.AlgorithmFileScene;
 import com.hk.algorithm.domain.enums.AlgorithmMessageScene;
 import com.hk.algorithm.domain.enums.AlgorithmResultCode;
-import com.hk.algorithm.domain.model.AlgorithmDataContext;
 import com.hk.algorithm.domain.model.AlgorithmMessage;
-import com.hk.algorithm.domain.model.AlgorithmProcessContext;
 import com.hk.algorithm.domain.model.AlgorithmProcessSpec;
 import com.hk.algorithm.domain.model.AlgorithmStatusFile;
 import com.hk.algorithm.support.AlgorithmExecutionSlotSupport;
@@ -56,11 +50,6 @@ public final class AlgorithmExecutionCoordinator {
     private final AlgorithmWorkerIdentity workerIdentity;
 
     /**
-     * 算法业务组件注册中心。
-     */
-    private final AlgorithmBusinessHandlerRegistry componentRegistry;
-
-    /**
      * 算法进程启动线程池。
      */
     private final ThreadPoolTaskExecutor launcherExecutor;
@@ -86,6 +75,16 @@ public final class AlgorithmExecutionCoordinator {
     private final AlgorithmExecutionSlotSupport slotSupport;
 
     /**
+     * 算法执行运行时。
+     */
+    private final AlgorithmRuntime runtime;
+
+    /**
+     * 算法生命周期消息服务。
+     */
+    private final AlgorithmMessageService messageService;
+
+    /**
      * 算法任务领取事务模板。
      */
     private final TransactionTemplate transactionTemplate;
@@ -93,34 +92,37 @@ public final class AlgorithmExecutionCoordinator {
     /**
      * 创建算法执行统一协调器。
      *
-     * @param properties                  算法执行配置
-     * @param workerIdentity              当前执行节点标识提供器
-     * @param componentRegistry           算法业务组件注册中心
-     * @param launcherExecutor            算法进程启动线程池
-     * @param executionService            算法执行标准服务
-     * @param processRegistry             当前节点算法进程注册表
-     * @param executionConfigService       算法执行配置服务
-     * @param slotSupport                 Redis算法执行槽位工具
-     * @param transactionManager          平台事务管理器
+     * @param properties             算法执行配置
+     * @param workerIdentity         当前执行节点标识提供器
+     * @param launcherExecutor       算法进程启动线程池
+     * @param executionService       算法执行标准服务
+     * @param processRegistry        当前节点算法进程注册表
+     * @param executionConfigService 算法执行配置服务
+     * @param slotSupport            Redis算法执行槽位工具
+     * @param runtime                算法执行运行时
+     * @param messageService         算法生命周期消息服务
+     * @param transactionManager     平台事务管理器
      */
     public AlgorithmExecutionCoordinator(AlgorithmExecutionProperties properties,
                                          AlgorithmWorkerIdentity workerIdentity,
-                                         AlgorithmBusinessHandlerRegistry componentRegistry,
                                          @Qualifier("algorithmLauncherExecutor")
                                          ThreadPoolTaskExecutor launcherExecutor,
                                          IAlgorithmExecutionService executionService,
                                          AlgorithmProcessRegistry processRegistry,
                                          IAlgorithmExecutionConfigService executionConfigService,
                                          AlgorithmExecutionSlotSupport slotSupport,
+                                         AlgorithmRuntime runtime,
+                                         AlgorithmMessageService messageService,
                                          PlatformTransactionManager transactionManager) {
         this.properties = properties;
         this.workerIdentity = workerIdentity;
-        this.componentRegistry = componentRegistry;
         this.launcherExecutor = launcherExecutor;
         this.executionService = executionService;
         this.processRegistry = processRegistry;
         this.executionConfigService = executionConfigService;
         this.slotSupport = slotSupport;
+        this.runtime = runtime;
+        this.messageService = messageService;
         this.transactionTemplate = new TransactionTemplate(transactionManager);
     }
 
@@ -271,7 +273,7 @@ public final class AlgorithmExecutionCoordinator {
      */
     private void launch(AlgorithmExecutionLog execution) {
         try {
-            startExecution(execution, componentRegistry.getRequired(execution));
+            startExecution(execution);
         } catch (Exception exception) {
             completeAbnormal(execution.getExecutionId(), AlgorithmResultCode.ABNORMAL_END,
                     "算法进程启动失败: " + exception.getMessage());
@@ -282,32 +284,16 @@ public final class AlgorithmExecutionCoordinator {
      * 下载算法输入、构建进程启动说明并启动已领取的算法任务。
      *
      * @param execution 已领取算法执行日志
-     * @param handlers  当前业务类型的完整处理器集合
      * @throws Exception 文件下载、命令构建或进程启动失败时抛出
      */
-    private void startExecution(AlgorithmExecutionLog execution,
-                                AlgorithmBusinessHandlers handlers) throws Exception {
-        AlgorithmFileHandler fileHandler = handlers.fileHandler();
-        fileHandler.download(AlgorithmDataContext.builder()
-                .execution(execution)
-                .scene(AlgorithmFileScene.INPUT)
-                .build());
+    private void startExecution(AlgorithmExecutionLog execution) throws Exception {
         AlgorithmExecutionConfig config = executionConfigService.getRequired(execution);
-        Path workDirectory = fileHandler.resolveWorkDirectory(execution);
-        Path inputDirectory = fileHandler.resolveInputDirectory(execution);
-        Path outputDirectory = fileHandler.resolveOutputDirectory(execution);
-        Path statusPath = fileHandler.resolveStatusPath(execution);
-        Path logPath = fileHandler.resolveLogPath(execution);
+        runtime.downloadInput(execution);
+        Path workDirectory = runtime.resolveWorkDirectory(execution);
+        Path outputDirectory = runtime.resolveOutputDirectory(execution);
+        Path logPath = runtime.resolveLogPath(execution);
         Files.createDirectories(outputDirectory);
-        AlgorithmProcessSpec processSpec = handlers.processHandler().buildProcess(
-                AlgorithmProcessContext.builder()
-                        .execution(execution)
-                        .config(config)
-                        .inputDirectory(inputDirectory)
-                        .outputDirectory(outputDirectory)
-                        .statusPath(statusPath)
-                        .logPath(logPath)
-                        .build());
+        AlgorithmProcessSpec processSpec = runtime.buildProcess(execution, config);
         startProcess(execution, processSpec, workDirectory, logPath);
     }
 
@@ -329,7 +315,8 @@ public final class AlgorithmExecutionCoordinator {
             throw new ServiceException("算法进程启动说明缺少命令参数");
         }
         List<String> command = new ArrayList<>(processSpec.command());
-        command.set(0, resolveExecutable(command.get(0)));
+        AlgorithmExecutionConfig config = executionConfigService.getRequired(execution);
+        command.set(0, resolveExecutable(command.get(0), config));
         ProcessBuilder processBuilder = new ProcessBuilder(command);
         processBuilder.directory(workDirectory.toFile());
         if (processSpec.environment() != null) {
@@ -352,7 +339,7 @@ public final class AlgorithmExecutionCoordinator {
      * @param command 命令模板中的首个参数
      * @return 可执行文件或受控系统命令
      */
-    private String resolveExecutable(String command) {
+    private String resolveExecutable(String command, AlgorithmExecutionConfig config) {
         if (command == null || command.isBlank()) {
             throw new ServiceException("算法进程可执行命令不能为空");
         }
@@ -363,12 +350,21 @@ public final class AlgorithmExecutionCoordinator {
             }
             return systemCommand;
         }
-        Path scriptRoot = properties.getScriptRoot().toAbsolutePath().normalize();
-        Path executable = scriptRoot.resolve(command).normalize();
-        if (!executable.startsWith(scriptRoot) || !Files.isRegularFile(executable)) {
+        if (config.getAlgorithmRoot() == null || config.getAlgorithmRoot().isBlank()) {
+            throw new ServiceException("算法执行配置缺少算法根目录: " + config.getConfigId());
+        }
+        Path algorithmRoot = Path.of(config.getAlgorithmRoot()).toAbsolutePath().normalize();
+        Path executable = algorithmRoot.resolve(command).normalize();
+        boolean windows = System.getProperty("os.name", "")
+                .toLowerCase(Locale.ROOT).contains("win");
+        if (windows && !Files.isRegularFile(executable)
+                && !command.toLowerCase(Locale.ROOT).endsWith(".exe")) {
+            executable = algorithmRoot.resolve(command + ".exe").normalize();
+        }
+        if (!executable.startsWith(algorithmRoot) || !Files.isRegularFile(executable)) {
             throw new ServiceException("算法可执行文件不存在或超出受控目录: " + executable);
         }
-        if (!System.getProperty("os.name", "").toLowerCase(Locale.ROOT).contains("win")) {
+        if (!windows) {
             executable.toFile().setExecutable(true);
         }
         return executable.toString();
@@ -404,12 +400,7 @@ public final class AlgorithmExecutionCoordinator {
         }
         execution.setErrorMessage(trim(message));
         try {
-            componentRegistry.getRequired(execution).fileHandler().upload(
-                    AlgorithmDataContext.builder()
-                            .execution(execution)
-                            .scene(AlgorithmFileScene.HANDOFF)
-                            .resultCode(resultCode.name())
-                            .build());
+            runtime.uploadHandoff(execution);
             if (!executionService.markResultPending(execution)) {
                 throw new IllegalStateException("算法执行日志结果待处理状态更新失败: " + executionId);
             }
@@ -419,6 +410,7 @@ public final class AlgorithmExecutionCoordinator {
                     trim("算法执行交接归档失败: " + exception.getMessage()));
             log.error("算法执行收口失败，executionId={}", executionId, exception);
         } finally {
+            runtime.cleanupLocal(execution);
             release(execution);
             processRegistry.remove(executionId);
             dispatchAvailable();
@@ -436,7 +428,7 @@ public final class AlgorithmExecutionCoordinator {
         message.setExecutionId(execution.getExecutionId());
         message.setScene(AlgorithmMessageScene.COMPLETED);
         message.setResultCode(resultCode.name());
-        componentRegistry.getRequired(execution).messageHandler().send(execution, message);
+        messageService.send(execution, message);
     }
 
     /**

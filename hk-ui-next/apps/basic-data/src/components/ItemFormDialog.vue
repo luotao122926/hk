@@ -73,60 +73,62 @@ function handleSubmit() {
   <BasicDataFormDialog :error-message="errorMessage" :loading="loading" :open="open" :title="title"
                        eyebrow="物料主数据" width="min(900px, 100%)"
                        @close="emit('close')" @submit="handleSubmit">
-        <h3 class="material-dialog__section-title system-dialog-section-label">基础信息</h3>
-        <div class="material-dialog__grid system-dialog-grid">
-          <label><span>物料代码</span><input v-model.trim="localModel.materialCode" maxlength="64"
-                                             placeholder="请输入物料代码"/></label>
-          <label><span>物料名称</span><input v-model.trim="localModel.materialName" maxlength="100"
-                                             placeholder="请输入物料名称"/></label>
-          <label>
-            <span>产品组</span>
-            <SystemSelectField :model-value="localModel.productGroupId" :options="productGroupSelectOptions"
-                               placeholder="请选择产品组" @update:model-value="handleProductGroupChange"/>
-          </label>
-          <label><span>产品组代码</span><input :value="localModel.productGroupCode" disabled/></label>
-          <label>
-            <span>物料类别</span>
-            <SystemSelectField v-model="localModel.materialCategory" :clearable="false"
-                               :options="materialCategoryOptions"/>
-          </label>
-          <label><span>计量单位</span><input v-model.trim="localModel.unit" maxlength="32"
-                                             placeholder="例如：件、千克、米"/></label>
-          <label><span>等级</span><input v-model.number="localModel.grade" min="0" step="1" type="number"/></label>
-          <label><span>包装类型</span><input v-model.trim="localModel.packagingType" maxlength="64"
-                                             placeholder="请输入包装类型"/></label>
-        </div>
+    <h3 class="material-dialog__section-title system-dialog-section-label">基础信息</h3>
+    <div class="material-dialog__grid system-dialog-grid">
+      <label><span>物料代码</span><input v-model.trim="localModel.materialCode" maxlength="64"
+                                         placeholder="请输入物料代码"/></label>
+      <label><span>物料名称</span><input v-model.trim="localModel.materialName" maxlength="100"
+                                         placeholder="请输入物料名称"/></label>
+      <label>
+        <span>产品组</span>
+        <SystemSelectField :model-value="localModel.productGroupId" :options="productGroupSelectOptions"
+                           placeholder="请选择产品组" @update:model-value="handleProductGroupChange"/>
+      </label>
+      <label><span>产品组代码</span><input :value="localModel.productGroupCode" disabled/></label>
+      <label>
+        <span>物料类别</span>
+        <SystemSelectField v-model="localModel.materialCategory" :clearable="false"
+                           :options="materialCategoryOptions"/>
+      </label>
+      <label><span>计量单位</span><input v-model.trim="localModel.unit" maxlength="32"
+                                         placeholder="例如：件、千克、米"/></label>
+      <label><span>等级</span><input v-model.number="localModel.grade" min="0" step="1" type="number"/></label>
+      <label><span>包装类型</span><input v-model.trim="localModel.packagingType" maxlength="64"
+                                         placeholder="请输入包装类型"/></label>
+    </div>
 
-        <h3 class="material-dialog__section-title system-dialog-section-label">计划属性</h3>
-        <div class="material-dialog__grid system-dialog-grid">
-          <label><span>制造周期</span><input v-model.number="localModel.manufacturingCycle" min="0" step="1"
-                                             type="number"/></label>
-          <label><span>采购周期</span><input v-model.number="localModel.purchasingCycle" min="0" step="1"
-                                             type="number"/></label>
-          <label><span>制造属性</span>
-            <SystemBooleanSwitch v-model="localModel.manufacturingEnabled" active-label="是" active-value="1"
-                                 inactive-label="否" inactive-value="0"/>
-          </label>
-          <label><span>采购属性</span>
-            <SystemBooleanSwitch v-model="localModel.purchasingEnabled" active-label="是" active-value="1"
-                                 inactive-label="否" inactive-value="0"/>
-          </label>
-        </div>
+    <h3 class="material-dialog__section-title system-dialog-section-label">计划属性</h3>
+    <div class="material-dialog__grid system-dialog-grid">
+      <label><span>制造周期</span><input v-model.number="localModel.manufacturingCycle" min="0" step="1"
+                                         type="number"/></label>
+      <label><span>采购周期</span><input v-model.number="localModel.purchasingCycle" min="0" step="1"
+                                         type="number"/></label>
+      <label><span>制造属性</span>
+        <SystemBooleanSwitch v-model="localModel.manufacturingEnabled" active-label="是" active-value="1"
+                             inactive-label="否" inactive-value="0"/>
+      </label>
+      <label><span>采购属性</span>
+        <SystemBooleanSwitch v-model="localModel.purchasingEnabled" active-label="是" active-value="1"
+                             inactive-label="否" inactive-value="0"/>
+      </label>
+    </div>
 
-        <h3 class="material-dialog__section-title system-dialog-section-label">控制属性</h3>
-        <div class="material-dialog__grid system-dialog-grid">
-          <label><span>关键物料</span>
-            <SystemBooleanSwitch v-model="localModel.keyMaterial" active-label="是" active-value="1"
-                                 inactive-label="否" inactive-value="0"/>
-          </label>
-          <label><span>自定义规格</span>
-            <SystemBooleanSwitch v-model="localModel.customSpecEnabled" active-label="已启用" active-value="1"
-                                 inactive-label="未启用" inactive-value="0"/>
-          </label>
-          <label><span>状态</span><BasicDataStatusSwitch v-model="localModel.status"/></label>
-          <label class="material-dialog__full"><span>备注</span><textarea v-model="localModel.remark" maxlength="500"
-                                                                          placeholder="请输入备注" rows="3"/></label>
-        </div>
+    <h3 class="material-dialog__section-title system-dialog-section-label">控制属性</h3>
+    <div class="material-dialog__grid system-dialog-grid">
+      <label><span>关键物料</span>
+        <SystemBooleanSwitch v-model="localModel.keyMaterial" active-label="是" active-value="1"
+                             inactive-label="否" inactive-value="0"/>
+      </label>
+      <label><span>自定义规格</span>
+        <SystemBooleanSwitch v-model="localModel.customSpecEnabled" active-label="已启用" active-value="1"
+                             inactive-label="未启用" inactive-value="0"/>
+      </label>
+      <label><span>状态</span>
+        <BasicDataStatusSwitch v-model="localModel.status"/>
+      </label>
+      <label class="material-dialog__full"><span>备注</span><textarea v-model="localModel.remark" maxlength="500"
+                                                                      placeholder="请输入备注" rows="3"/></label>
+    </div>
   </BasicDataFormDialog>
 </template>
 

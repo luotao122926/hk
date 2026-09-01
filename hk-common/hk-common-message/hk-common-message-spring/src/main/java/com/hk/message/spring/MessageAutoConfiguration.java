@@ -3,6 +3,9 @@ package com.hk.message.spring;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.hk.message.core.channel.MessageChannel;
 import com.hk.message.core.gateway.*;
+import com.hk.message.core.persistence.IMessageConsumeService;
+import com.hk.message.core.persistence.IMessageOutboxService;
+import com.hk.message.core.persistence.IMessageTemplateService;
 import com.hk.message.core.spel.MessageExpressionContextFactory;
 import com.hk.message.core.spel.MessageExpressionResolver;
 import com.hk.message.core.template.MessageTemplateRenderer;
@@ -69,8 +72,8 @@ public class MessageAutoConfiguration {
     public DefaultMessagePublisher messagePublisher(
             ObjectMapper objectMapper,
             ObjectProvider<MessageChannel> channels,
-            ObjectProvider<MessageTemplateGateway> templateGateway,
-            ObjectProvider<MessageOutboxGateway> outboxGateway,
+            ObjectProvider<IMessageTemplateService> templateGateway,
+            ObjectProvider<IMessageOutboxService> outboxGateway,
             MessageTemplateRenderer renderer) {
         return new DefaultMessagePublisher(objectMapper, channels, templateGateway, outboxGateway, renderer);
     }
@@ -113,7 +116,10 @@ public class MessageAutoConfiguration {
     @ConditionalOnMissingBean(MessageInboundDispatcher.class)
     public MessageInboundDispatcher messageInboundDispatcher(
             MessageConsumerRegistry consumerRegistry,
-            ObjectProvider<MessageConsumeGateway> consumeGateway) {
+            ObjectProvider<IMessageConsumeService> consumeGateway) {
         return new DefaultMessageConsumeTemplate(consumerRegistry, consumeGateway.getIfAvailable());
     }
 }
+
+
+

@@ -1,11 +1,6 @@
 import {computed, inject, reactive, ref, watch} from 'vue'
 import {routeLocationKey} from 'vue-router'
-import {
-    getCommonApiOptions,
-    getCommonEnumOptions,
-    type ApiDataSourceParam,
-    type PermissionColumn
-} from '@hk/core'
+import {type ApiDataSourceParam, getCommonApiOptions, getCommonEnumOptions, type PermissionColumn} from '@hk/core'
 import {SYSTEM_PAGE_ACCESS_KEY} from './systemPageAccess'
 import type {SystemQueryControlType, SystemQueryFieldDefinition} from '../types/systemDynamicQuery'
 
@@ -54,8 +49,7 @@ function resolveApiParams(
             value = form[definition.sourceField || '']
         } else if (definition.source === 'CONTEXT') {
             value = context[definition.sourceField || ''] ?? routeQuery[definition.sourceField || '']
-        }
-        else if (definition.source === 'ROUTE') {
+        } else if (definition.source === 'ROUTE') {
             value = routeParams[definition.sourceField || ''] ?? routeQuery[definition.sourceField || '']
         }
         if (isEmptyQueryValue(value)) {

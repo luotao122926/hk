@@ -18,7 +18,7 @@ public interface IAlgorithmExecutionConfigService extends IService<AlgorithmExec
      * 根据业务类型和输入类型查询唯一启用配置。
      *
      * @param businessType 算法业务类型
-     * @param inputType 算法输入类型
+     * @param inputType    算法输入类型
      * @return 启用的算法执行配置
      */
     AlgorithmExecutionConfig getRequired(AlgorithmBusinessType businessType,

@@ -47,24 +47,27 @@ function handleSubmit() {
 <template>
   <BasicDataFormDialog :error-message="errorMessage" :loading="loading" :open="open" :title="title"
                        eyebrow="产品组规格" @close="emit('close')" @submit="handleSubmit">
-        <div class="group-specification-dialog__grid system-dialog-grid">
-          <label>
-            <span>产品组</span>
-            <SystemSelectField :model-value="localModel.productGroupId" :options="productGroupSelectOptions"
-                               placeholder="请选择产品组" @update:model-value="handleProductGroupChange"/>
-          </label>
-          <label><span>产品组代码</span><input :value="localModel.productGroupCode" disabled/></label>
-          <label><span>产品组名称</span><input :value="localModel.productGroupName" disabled/></label>
-          <label><span>规格</span><input v-model.trim="localModel.specification" maxlength="255"
-                                         placeholder="请输入规格名称"/></label>
-          <label class="group-specification-dialog__full"><span>规格数据</span><textarea
-              v-model="localModel.specificationData" maxlength="10000" placeholder="请输入规格数据，可使用 JSON 格式"
-              rows="6"/></label>
-          <label><span>状态</span><BasicDataStatusSwitch v-model="localModel.status"/></label>
-          <label class="group-specification-dialog__full"><span>备注</span><textarea v-model="localModel.remark"
-                                                                                     maxlength="500"
-                                                                                     placeholder="请输入备注" rows="3"/></label>
-        </div>
+    <div class="group-specification-dialog__grid system-dialog-grid">
+      <label>
+        <span>产品组</span>
+        <SystemSelectField :model-value="localModel.productGroupId" :options="productGroupSelectOptions"
+                           placeholder="请选择产品组" @update:model-value="handleProductGroupChange"/>
+      </label>
+      <label><span>产品组代码</span><input :value="localModel.productGroupCode" disabled/></label>
+      <label><span>产品组名称</span><input :value="localModel.productGroupName" disabled/></label>
+      <label><span>规格</span><input v-model.trim="localModel.specification" maxlength="255"
+                                     placeholder="请输入规格名称"/></label>
+      <label class="group-specification-dialog__full"><span>规格数据</span><textarea
+          v-model="localModel.specificationData" maxlength="10000" placeholder="请输入规格数据，可使用 JSON 格式"
+          rows="6"/></label>
+      <label><span>状态</span>
+        <BasicDataStatusSwitch v-model="localModel.status"/>
+      </label>
+      <label class="group-specification-dialog__full"><span>备注</span><textarea v-model="localModel.remark"
+                                                                                 maxlength="500"
+                                                                                 placeholder="请输入备注"
+                                                                                 rows="3"/></label>
+    </div>
   </BasicDataFormDialog>
 </template>
 

@@ -55,13 +55,13 @@ public class SysJobController extends BaseController {
         excelService.export(response, excelService.selectExportData(jobConvert.toEntity(query)));
     }
 
-    @GetMapping(value = "/{jobId}")
+    @GetMapping(value = "/getInfo/{jobId}")
     public AjaxResult getInfo(@PathVariable("jobId") Long jobId) {
         return success(jobConvert.toVo(jobService.getById(jobId)));
     }
 
     @Log(title = "定时任务", businessType = BusinessType.INSERT)
-    @PostMapping
+    @PostMapping("/add")
     public AjaxResult add(@RequestBody SysJobDTO request) throws SchedulerException, TaskException {
         SysJob job = jobConvert.toEntity(request);
         if (!CronUtils.isValid(job.getCronExpression())) {
@@ -82,7 +82,7 @@ public class SysJobController extends BaseController {
     }
 
     @Log(title = "定时任务", businessType = BusinessType.UPDATE)
-    @PutMapping
+    @PutMapping("/edit")
     public AjaxResult edit(@RequestBody SysJobDTO request) throws SchedulerException, TaskException {
         SysJob job = jobConvert.toEntity(request);
         if (!CronUtils.isValid(job.getCronExpression())) {
@@ -120,7 +120,7 @@ public class SysJobController extends BaseController {
     }
 
     @Log(title = "定时任务", businessType = BusinessType.DELETE)
-    @DeleteMapping("/{jobIds}")
+    @DeleteMapping("/remove/{jobIds}")
     public AjaxResult remove(@PathVariable Long[] jobIds) throws SchedulerException {
         jobService.deleteJobByIds(jobIds);
         return success();

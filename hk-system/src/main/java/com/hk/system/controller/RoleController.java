@@ -85,7 +85,7 @@ public class RoleController extends BaseController {
         excelService.export(response, excelService.selectExportData(roleConvert.toEntity(query)));
     }
 
-    @GetMapping(value = "/{roleId}")
+    @GetMapping(value = "/getInfo/{roleId}")
     public AjaxResult getInfo(@PathVariable Long roleId) {
         roleService.checkRoleDataScope(roleId);
         return success(roleConvert.toVoFromDto(roleService.selectRoleDetailById(roleId)));
@@ -104,7 +104,7 @@ public class RoleController extends BaseController {
     }
 
     @Log(title = "角色管理", businessType = BusinessType.INSERT)
-    @PostMapping
+    @PostMapping("/add")
     public AjaxResult add(@Validated @RequestBody RoleDTO role) {
         Role entity = roleConvert.toEntity(role);
         if (!roleService.checkRoleNameUnique(entity)) {
@@ -117,7 +117,7 @@ public class RoleController extends BaseController {
     }
 
     @Log(title = "角色管理", businessType = BusinessType.UPDATE)
-    @PutMapping
+    @PutMapping("/edit")
     public AjaxResult edit(@Validated @RequestBody RoleDTO role) {
         Role entity = roleConvert.toEntity(role);
         roleService.checkRoleAllowed(entity);
@@ -164,7 +164,7 @@ public class RoleController extends BaseController {
     }
 
     @Log(title = "角色管理", businessType = BusinessType.DELETE)
-    @DeleteMapping("/{roleIds}")
+    @DeleteMapping("/remove/{roleIds}")
     public AjaxResult remove(@PathVariable Long[] roleIds) {
         return toAjax(roleService.deleteRoleByIds(roleIds));
     }
@@ -189,7 +189,7 @@ public class RoleController extends BaseController {
                 new LabelValue<>(item.getRoleName() + "（" + item.getRoleKey() + "）", item.getRoleId())));
     }
 
-    @GetMapping("/authUser/allocatedList")
+    @GetMapping("/allocatedList")
     public TableDataInfo allocatedList(UserDTO user) {
         startPage();
         List<User> list = userService.selectAllocatedList(userConvert.toEntity(user), user.getRoleId());
@@ -198,7 +198,7 @@ public class RoleController extends BaseController {
         return getDataTable(list, views);
     }
 
-    @GetMapping("/authUser/unallocatedList")
+    @GetMapping("/unallocatedList")
     public TableDataInfo unallocatedList(UserDTO user) {
         startPage();
         List<User> list = userService.selectUnallocatedList(userConvert.toEntity(user), user.getRoleId());
@@ -208,20 +208,20 @@ public class RoleController extends BaseController {
     }
 
     @Log(title = "角色管理", businessType = BusinessType.GRANT)
-    @PutMapping("/authUser/cancel")
+    @PutMapping("/cancelAuthUser")
     public AjaxResult cancelAuthUser(@RequestBody UserRoleDTO request) {
         UserRole userRole = userRoleConvert.toEntity(request);
         return toAjax(roleService.deleteAuthUser(userRole));
     }
 
     @Log(title = "角色管理", businessType = BusinessType.GRANT)
-    @PutMapping("/authUser/cancelAll")
+    @PutMapping("/cancelAuthUserAll")
     public AjaxResult cancelAuthUserAll(Long roleId, Long[] userIds) {
         return toAjax(roleService.deleteAuthUsers(roleId, userIds));
     }
 
     @Log(title = "角色管理", businessType = BusinessType.GRANT)
-    @PutMapping("/authUser/selectAll")
+    @PutMapping("/selectAuthUserAll")
     public AjaxResult selectAuthUserAll(Long roleId, Long[] userIds) {
         roleService.checkRoleDataScope(roleId);
         return toAjax(roleService.insertAuthUsers(roleId, userIds));

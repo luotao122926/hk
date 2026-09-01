@@ -10,8 +10,8 @@ import com.hk.common.core.exporter.strategy.ExportStrategy;
 import com.hk.common.core.importer.model.ImportResult;
 import com.hk.common.core.importer.strategy.ImportStrategy;
 import com.hk.common.core.model.LabelValue;
-import com.hk.common.core.utils.StringUtils;
 import com.hk.common.core.utils.PageUtils;
+import com.hk.common.core.utils.StringUtils;
 import com.hk.common.core.web.domain.AjaxResult;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
@@ -54,7 +54,7 @@ public class CommonController {
      * @return 导入结果
      * @throws IOException 文件读取失败时抛出
      */
-    @PostMapping(value = "/common/import/data/{businessType}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PostMapping(value = "/importData/{businessType}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public AjaxResult importData(@PathVariable String businessType,
                                  @RequestParam("file") MultipartFile file,
                                  @RequestParam(value = "updateSupport", defaultValue = "false")
@@ -91,7 +91,7 @@ public class CommonController {
      * @param response     HTTP 响应
      * @throws IOException 模板写入失败时抛出
      */
-    @PostMapping("/common/import/template/{businessType}")
+    @PostMapping("/importTemplate/{businessType}")
     public void importTemplate(@PathVariable String businessType,
                                HttpServletResponse response) throws IOException {
         excelStrategyRegistry.requireImportStrategy(businessType).importTemplate(response);
@@ -105,7 +105,7 @@ public class CommonController {
      * @param request      HTTP 请求
      * @param response     HTTP 响应
      */
-    @PostMapping("/common/export/data/{businessType}")
+    @PostMapping("/export/{businessType}")
     public void export(@PathVariable String businessType,
                        @RequestParam(value = "exportScope", defaultValue = "ALL") String exportScope,
                        HttpServletRequest request,
@@ -156,7 +156,7 @@ public class CommonController {
      * @param businessType Excel 业务类型
      * @param response     HTTP 响应
      */
-    @PostMapping("/common/export/template/{businessType}")
+    @PostMapping("/exportTemplate/{businessType}")
     public void exportTemplate(@PathVariable String businessType, HttpServletResponse response) {
         excelStrategyRegistry.requireExportStrategy(businessType).exportTemplate(response);
     }
@@ -166,7 +166,7 @@ public class CommonController {
      *
      * @return 公共枚举类型选项
      */
-    @GetMapping("/common/enums")
+    @GetMapping("/enums")
     public AjaxResult enums() {
         List<LabelValue<String>> options = commonEnumFactory.getEnumTypes().stream()
                 .map(enumType -> new LabelValue<>(enumType, enumType))
@@ -180,7 +180,7 @@ public class CommonController {
      * @param name 枚举缓存键
      * @return 枚举下拉选项
      */
-    @GetMapping("/common/enums/{name}")
+    @GetMapping("/getEnumByName/{name}")
     public AjaxResult getEnumByName(@PathVariable String name) {
         List<BaseCodeEnum> enums = commonEnumFactory.getByName(name);
         if (enums.isEmpty()) {
@@ -197,7 +197,7 @@ public class CommonController {
      *
      * @return 全部公共枚举缓存
      */
-    @GetMapping("/common/enums/cache")
+    @GetMapping("/enumCache")
     public AjaxResult enumCache() {
         return AjaxResult.success(commonEnumFactory.getAll());
     }
@@ -209,7 +209,7 @@ public class CommonController {
      * @param query       DTO 查询参数
      * @return VO 集合
      */
-    @PostMapping("/internal/common/query/dto")
+    @PostMapping("/queryByDto")
     public <V> R<List<V>> queryByDto(@RequestParam("objectClass") Class<?> objectClass,
                                      @RequestBody Object query) {
         return requireCommonService().queryByDto(objectClass, query);
@@ -222,7 +222,7 @@ public class CommonController {
      * @param query       Map 查询参数
      * @return VO 集合
      */
-    @PostMapping("/internal/common/query/map")
+    @PostMapping("/queryByMap")
     public <V> R<List<V>> queryByMap(@RequestParam("objectClass") Class<?> objectClass,
                                      @RequestBody Map<String, Object> query) {
         return requireCommonService().queryByMap(objectClass, query);
@@ -235,7 +235,7 @@ public class CommonController {
      * @param query       Map 查询参数
      * @return 原始对象 Map 集合
      */
-    @PostMapping("/internal/common/query/map/raw")
+    @PostMapping("/queryMapRaw")
     public R<List<Map<String, Object>>> queryMapRaw(
             @RequestParam("objectClass") Class<?> objectClass,
             @RequestBody Map<String, Object> query) {
@@ -249,7 +249,7 @@ public class CommonController {
      * @param id          主键
      * @return VO 对象
      */
-    @PostMapping("/internal/common/detail")
+    @PostMapping("/getById")
     public <V> R<V> getById(@RequestParam("objectClass") Class<?> objectClass,
                             @RequestParam("id") Long id) {
         return requireCommonService().getById(objectClass, id);
@@ -262,7 +262,7 @@ public class CommonController {
      * @param object      新增 DTO
      * @return 是否新增成功
      */
-    @PostMapping("/internal/common/add")
+    @PostMapping("/add")
     public <T> R<Boolean> add(@RequestParam("objectClass") Class<T> objectClass,
                               @RequestBody T object) {
         return requireCommonService().add(objectClass, object);
@@ -275,7 +275,7 @@ public class CommonController {
      * @param object      修改 DTO
      * @return 是否修改成功
      */
-    @PostMapping("/internal/common/edit")
+    @PostMapping("/edit")
     public <T> R<Boolean> edit(@RequestParam("objectClass") Class<T> objectClass,
                                @RequestBody T object) {
         return requireCommonService().edit(objectClass, object);
@@ -288,7 +288,7 @@ public class CommonController {
      * @param ids         主键数组
      * @return 是否删除成功
      */
-    @PostMapping("/internal/common/remove")
+    @PostMapping("/remove")
     public R<Boolean> remove(@RequestParam("objectClass") Class<?> objectClass,
                              @RequestBody Long[] ids) {
         return requireCommonService().remove(objectClass, ids);

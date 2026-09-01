@@ -43,7 +43,7 @@ public class PageController extends BaseController {
     /**
      * 分页查询页面列表。
      *
-     * @param request  页面查询条件
+     * @param request 页面查询条件
      * @return 页面分页数据
      */
     @GetMapping("/list")
@@ -91,7 +91,7 @@ public class PageController extends BaseController {
      * @param pageId 页面标识
      * @return 页面详情
      */
-    @GetMapping("/{pageId}")
+    @GetMapping("/getInfo/{pageId}")
     public AjaxResult getInfo(@PathVariable Long pageId) {
         Page page = pageService.selectPageById(pageId);
         PageVO pageVo = pageConvert.toVo(page);
@@ -123,7 +123,7 @@ public class PageController extends BaseController {
      * @return 操作结果
      */
     @Log(title = "页面管理", businessType = BusinessType.INSERT)
-    @PostMapping
+    @PostMapping("/add")
     public AjaxResult add(@Validated @RequestBody PageDTO page) {
         Page entity = pageConvert.toEntity(page);
         entity.setCreateBy(SecurityUtils.getUsername());
@@ -137,7 +137,7 @@ public class PageController extends BaseController {
      * @return 操作结果
      */
     @Log(title = "页面管理", businessType = BusinessType.UPDATE)
-    @PutMapping
+    @PutMapping("/edit")
     public AjaxResult edit(@Validated @RequestBody PageDTO page) {
         Page entity = pageConvert.toEntity(page);
         entity.setUpdateBy(SecurityUtils.getUsername());
@@ -152,7 +152,7 @@ public class PageController extends BaseController {
      * @return 复制结果
      */
     @Log(title = "页面复制", businessType = BusinessType.INSERT)
-    @PostMapping("/{pageId}/copy")
+    @PostMapping("/copy/{pageId}")
     public AjaxResult copy(@PathVariable Long pageId, @Validated @RequestBody PageCopyDTO request) {
         pageService.copyPageToMenu(pageId, request.getSourceSystemId(), request.getTargetSystemId(),
                 request.getTargetMenuId());
@@ -160,7 +160,7 @@ public class PageController extends BaseController {
     }
 
     @Log(title = "页面管理", businessType = BusinessType.DELETE)
-    @DeleteMapping("/{pageIds}")
+    @DeleteMapping("/remove/{pageIds}")
     public AjaxResult remove(@PathVariable("pageIds") Long[] pageIds) {
         return toAjax(pageService.deletePageByIds(pageIds));
     }

@@ -41,61 +41,63 @@
     </sql>
 
     <sql id="batchInsertColumns">
-        warehouse_code, warehouse_name, org_id, org_code, org_name, warehouse_address, status, create_by, create_time, remark
+        warehouse_code
+        , warehouse_name, org_id, org_code, org_name, warehouse_address, status, create_by, create_time, remark
     </sql>
 
     <sql id="batchInsertValues">
         <foreach collection="list" item="item" separator=",">
-            (#{item.warehouseCode}, #{item.warehouseName}, #{item.orgId}, #{item.orgCode}, #{item.orgName}, #{item.warehouseAddress}, #{item.status}, #{item.createBy}, current_timestamp, #{item.remark})
+            (#{item.warehouseCode}, #{item.warehouseName}, #{item.orgId}, #{item.orgCode}, #{item.orgName},
+            #{item.warehouseAddress}, #{item.status}, #{item.createBy}, current_timestamp, #{item.remark})
         </foreach>
     </sql>
 
     <sql id="batchUpdateSet">
         warehouse_code = case id
-            <foreach collection="list" item="item">
-                when #{item.id} then #{item.warehouseCode}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.warehouseCode}
+        </foreach>
         end,
         warehouse_name = case id
-            <foreach collection="list" item="item">
-                when #{item.id} then #{item.warehouseName}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.warehouseName}
+        </foreach>
         end,
         org_id = case id
-            <foreach collection="list" item="item">
-                when #{item.id} then #{item.orgId}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.orgId}
+        </foreach>
         end,
         org_code = case id
-            <foreach collection="list" item="item">
-                when #{item.id} then #{item.orgCode}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.orgCode}
+        </foreach>
         end,
         org_name = case id
-            <foreach collection="list" item="item">
-                when #{item.id} then #{item.orgName}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.orgName}
+        </foreach>
         end,
         warehouse_address = case id
-            <foreach collection="list" item="item">
-                when #{item.id} then #{item.warehouseAddress}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.warehouseAddress}
+        </foreach>
         end,
         status = case id
-            <foreach collection="list" item="item">
-                when #{item.id} then #{item.status}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.status}
+        </foreach>
         end,
         update_by = case id
-            <foreach collection="list" item="item">
-                when #{item.id} then #{item.updateBy}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.updateBy}
+        </foreach>
         end,
         update_time = current_timestamp,
         remark = case id
-            <foreach collection="list" item="item">
-                when #{item.id} then #{item.remark}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.remark}
+        </foreach>
         end
     </sql>
 
@@ -141,12 +143,14 @@
 
     <insert id="executeBatchInsert">
         insert into warehouse (<include refid="batchInsertColumns"/>)
-        values <include refid="batchInsertValues"/>
+        values
+        <include refid="batchInsertValues"/>
     </insert>
 
     <update id="executeBatchUpdate">
         update warehouse
-        set <include refid="batchUpdateSet"/>
+        set
+        <include refid="batchUpdateSet"/>
         where id in
         <foreach collection="list" item="item" open="(" separator="," close=")">
             #{item.id}

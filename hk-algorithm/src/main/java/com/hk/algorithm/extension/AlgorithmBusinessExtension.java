@@ -1,35 +1,60 @@
 package com.hk.algorithm.extension;
 
+import com.hk.algorithm.domain.AlgorithmExecutionConfig;
+import com.hk.algorithm.domain.AlgorithmExecutionLog;
 import com.hk.algorithm.domain.enums.AlgorithmBusinessType;
 import com.hk.algorithm.domain.model.AlgorithmExecutionContext;
 import com.hk.algorithm.domain.model.AlgorithmParseResult;
-import com.hk.algorithm.domain.model.AlgorithmProcessContext;
-import com.hk.algorithm.domain.model.AlgorithmProcessSpec;
+
+import java.nio.file.Path;
 
 /**
- * 算法业务扩展接口，仅定义业务差异点。
+ * 算法业务扩展契约，仅承载业务输入物化和输出解析差异。
  *
  * @author hk
- * @date 2026-08-31 00:00:00
+ * @date 2026-08-31 10:00:00
  */
 public interface AlgorithmBusinessExtension {
-    /** 获取业务类型。 */
-    AlgorithmBusinessType businessType();
 
-    /** 校验业务输入。 */
-    default void validate(AlgorithmExecutionContext context) {
-    }
+    /**
+     * 获取业务类型。
+     *
+     * @return 业务类型
+     */
+    AlgorithmBusinessType getBusinessType();
 
-    /** 准备算法输入文件。 */
+    /**
+     * 获取业务输入文件目录。
+     *
+     * @param execution 执行日志
+     * @param config 执行配置
+     * @return 输入文件目录
+     */
+    Path resolveInputDirectory(AlgorithmExecutionLog execution, AlgorithmExecutionConfig config);
+
+    /**
+     * 获取业务输出文件目录。
+     *
+     * @param execution 执行日志
+     * @param config 执行配置
+     * @return 输出文件目录
+     */
+    Path resolveOutputDirectory(AlgorithmExecutionLog execution, AlgorithmExecutionConfig config);
+
+    /**
+     * 将业务输入物化为算法输入文件。
+     *
+     * @param context 算法执行上下文
+     * @throws Exception 输入文件生成失败时抛出
+     */
     void prepareInput(AlgorithmExecutionContext context) throws Exception;
 
-    /** 构建进程启动规格。 */
-    AlgorithmProcessSpec buildProcess(AlgorithmExecutionContext context);
-
-    /** 解析算法输出。 */
+    /**
+     * 解析算法输出并完成业务处理。
+     *
+     * @param context 算法执行上下文
+     * @return 输出解析结果
+     * @throws Exception 输出解析或业务处理失败时抛出
+     */
     AlgorithmParseResult parseOutput(AlgorithmExecutionContext context) throws Exception;
-
-    /** 发送业务结果通知。 */
-    default void notifyResult(AlgorithmExecutionContext context, AlgorithmParseResult result) {
-    }
 }

@@ -43,66 +43,69 @@
                  left join sys_dept d on u.dept_id = d.dept_id
     </sql>
     <sql id="batchInsertColumns">
-        role_name, role_key, role_sort, data_scope, menu_check_strictly, dept_check_strictly, status, del_flag, create_by, create_time, remark
+        role_name
+        , role_key, role_sort, data_scope, menu_check_strictly, dept_check_strictly, status, del_flag, create_by, create_time, remark
     </sql>
 
     <sql id="batchInsertValues">
         <foreach collection="list" item="item" separator=",">
-            (#{item.roleName}, #{item.roleKey}, #{item.roleSort}, #{item.dataScope}, #{item.menuCheckStrictly}, #{item.deptCheckStrictly}, #{item.status}, #{item.delFlag}, #{item.createBy}, current_timestamp, #{item.remark})
+            (#{item.roleName}, #{item.roleKey}, #{item.roleSort}, #{item.dataScope}, #{item.menuCheckStrictly},
+            #{item.deptCheckStrictly}, #{item.status}, #{item.delFlag}, #{item.createBy}, current_timestamp,
+            #{item.remark})
         </foreach>
     </sql>
 
     <sql id="batchUpdateSet">
         role_name = case role_id
-            <foreach collection="list" item="item">
-                when #{item.roleId} then #{item.roleName}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.roleId} then #{item.roleName}
+        </foreach>
         end,
         role_key = case role_id
-            <foreach collection="list" item="item">
-                when #{item.roleId} then #{item.roleKey}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.roleId} then #{item.roleKey}
+        </foreach>
         end,
         role_sort = case role_id
-            <foreach collection="list" item="item">
-                when #{item.roleId} then #{item.roleSort}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.roleId} then #{item.roleSort}
+        </foreach>
         end,
         data_scope = case role_id
-            <foreach collection="list" item="item">
-                when #{item.roleId} then #{item.dataScope}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.roleId} then #{item.dataScope}
+        </foreach>
         end,
         menu_check_strictly = case role_id
-            <foreach collection="list" item="item">
-                when #{item.roleId} then #{item.menuCheckStrictly}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.roleId} then #{item.menuCheckStrictly}
+        </foreach>
         end,
         dept_check_strictly = case role_id
-            <foreach collection="list" item="item">
-                when #{item.roleId} then #{item.deptCheckStrictly}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.roleId} then #{item.deptCheckStrictly}
+        </foreach>
         end,
         status = case role_id
-            <foreach collection="list" item="item">
-                when #{item.roleId} then #{item.status}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.roleId} then #{item.status}
+        </foreach>
         end,
         del_flag = case role_id
-            <foreach collection="list" item="item">
-                when #{item.roleId} then #{item.delFlag}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.roleId} then #{item.delFlag}
+        </foreach>
         end,
         update_by = case role_id
-            <foreach collection="list" item="item">
-                when #{item.roleId} then #{item.updateBy}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.roleId} then #{item.updateBy}
+        </foreach>
         end,
         update_time = current_timestamp,
         remark = case role_id
-            <foreach collection="list" item="item">
-                when #{item.roleId} then #{item.remark}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.roleId} then #{item.remark}
+        </foreach>
         end
     </sql>
 
@@ -203,12 +206,14 @@
 
     <insert id="executeBatchInsert">
         insert into sys_role (<include refid="batchInsertColumns"/>)
-        values <include refid="batchInsertValues"/>
+        values
+        <include refid="batchInsertValues"/>
     </insert>
 
     <update id="executeBatchUpdate">
         update sys_role
-        set <include refid="batchUpdateSet"/>
+        set
+        <include refid="batchUpdateSet"/>
         where role_id in
         <foreach collection="list" item="item" open="(" separator="," close=")">
             #{item.roleId}

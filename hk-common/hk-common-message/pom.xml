@@ -25,11 +25,6 @@
             </dependency>
             <dependency>
                 <groupId>com.hk</groupId>
-                <artifactId>hk-common-message-remote</artifactId>
-                <version>${hk.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.hk</groupId>
                 <artifactId>hk-common-message-channel</artifactId>
                 <version>${hk.version}</version>
             </dependency>
@@ -38,7 +33,6 @@
     <modules>
         <module>hk-common-message-core</module>
         <module>hk-common-message-spring</module>
-        <module>hk-common-message-remote</module>
         <module>hk-common-message-channel</module>
     </modules>
 </project>

@@ -2,7 +2,7 @@ package com.hk.message.channel.sms;
 
 import com.hk.message.channel.support.AbstractProviderMessageChannel;
 import com.hk.message.core.enums.MessageChannelType;
-import com.hk.message.core.gateway.MessageOutboxGateway;
+import com.hk.message.core.persistence.IMessageOutboxService;
 import com.hk.message.core.model.MessageEnvelope;
 
 import java.util.List;
@@ -21,7 +21,7 @@ public class SmsMessageChannel extends AbstractProviderMessageChannel<MessageSms
      * @param clients       短信次级客户端列表
      * @param outboxGateway 发件箱状态回写网关
      */
-    public SmsMessageChannel(List<MessageSmsClient> clients, MessageOutboxGateway outboxGateway) {
+    public SmsMessageChannel(List<MessageSmsClient> clients, IMessageOutboxService outboxGateway) {
         super(MessageChannelType.SMS, clients, outboxGateway);
     }
 
@@ -39,3 +39,6 @@ public class SmsMessageChannel extends AbstractProviderMessageChannel<MessageSms
     }
 
 }
+
+
+

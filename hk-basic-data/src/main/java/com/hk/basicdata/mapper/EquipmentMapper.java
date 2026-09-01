@@ -1,8 +1,8 @@
 package com.hk.basicdata.mapper;
 
-import com.hk.common.core.mybatis.mapper.BatchMapper;
 import com.hk.basicdata.domain.Equipment;
 import com.hk.basicdata.domain.dto.EquipmentDTO;
+import com.hk.common.core.mybatis.mapper.BatchMapper;
 
 import java.util.List;
 

@@ -3,8 +3,8 @@ package com.hk.integration.controller;
 import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.security.annotation.ApiWhitelist;
 import com.hk.integration.auth.IntegrationAuthService;
-import com.hk.integration.enums.IntegrationDirection;
 import com.hk.integration.domain.IntegrationAuthDefinition;
+import com.hk.integration.enums.IntegrationDirection;
 import com.hk.integration.model.request.IntegrationTokenRequest;
 import com.hk.integration.service.IntegrationAuthDefinitionService;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -52,7 +52,7 @@ public class IntegrationAuthController {
      * @param request     Token 签发请求
      * @return Token 签发结果
      */
-    @PostMapping("/{channelCode}/token")
+    @PostMapping("/generateToken/{channelCode}")
     public AjaxResult generateToken(
             @PathVariable String channelCode,
             @RequestBody IntegrationTokenRequest request) {

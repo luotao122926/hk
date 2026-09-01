@@ -1,7 +1,8 @@
 /**
  * 页面列增加 API 数据来源参数配置。
  */
-set @column_exists = (
+set
+@column_exists = (
     select count(1)
     from information_schema.columns
     where table_schema = database()
@@ -9,7 +10,8 @@ set @column_exists = (
       and column_name = 'data_source_params'
 );
 
-set @add_column_sql = if(
+set
+@add_column_sql = if(
     @column_exists = 0,
     'alter table sys_column add column data_source_params text null comment ''API数据来源参数配置'' after data_source',
     'select 1'
@@ -24,8 +26,8 @@ deallocate prepare add_column_statement;
  */
 update sys_column
 set data_source_params = '[{"name":"systemId","source":"CONTEXT","sourceField":"systemId","required":true}]',
-    update_by = 'system',
-    update_time = sysdate()
+    update_by          = 'system',
+    update_time        = sysdate()
 where data_type = 'API'
   and data_source in ('/system/menu/options', '/system/page/options');
 
@@ -34,8 +36,8 @@ where data_type = 'API'
  */
 update sys_column
 set data_source_params = '[{"name":"pageId","source":"QUERY_FIELD","sourceField":"pageId","required":true}]',
-    update_by = 'system',
-    update_time = sysdate()
+    update_by          = 'system',
+    update_time        = sysdate()
 where data_type = 'API'
   and data_source in ('/system/btn/options', '/system/column/options');
 

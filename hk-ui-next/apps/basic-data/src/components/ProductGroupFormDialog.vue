@@ -39,21 +39,23 @@ function handleSubmit() {
 <template>
   <BasicDataFormDialog :error-message="errorMessage" :loading="loading" :open="open" :title="title"
                        eyebrow="产品组资料" @close="emit('close')" @submit="handleSubmit">
-        <div class="product-group-dialog__grid system-dialog-grid">
-          <label><span>产品组代码</span><input v-model.trim="localModel.productGroupCode" maxlength="64"
-                                               placeholder="请输入产品组代码"/></label>
-          <label><span>产品组名称</span><input v-model.trim="localModel.productGroupName" maxlength="100"
-                                               placeholder="请输入产品组名称"/></label>
-          <label class="product-group-switch-field">
-            <span>自定义规格</span>
-            <SystemBooleanSwitch v-model="localModel.customSpecEnabled" active-label="已启用" active-value="1"
-                                 inactive-label="未启用" inactive-value="0"/>
-          </label>
-          <label><span>状态</span><BasicDataStatusSwitch v-model="localModel.status"/></label>
-          <label class="product-group-dialog__full"><span>备注</span><textarea v-model="localModel.remark"
-                                                                               maxlength="500" placeholder="请输入备注"
-                                                                               rows="3"/></label>
-        </div>
+    <div class="product-group-dialog__grid system-dialog-grid">
+      <label><span>产品组代码</span><input v-model.trim="localModel.productGroupCode" maxlength="64"
+                                           placeholder="请输入产品组代码"/></label>
+      <label><span>产品组名称</span><input v-model.trim="localModel.productGroupName" maxlength="100"
+                                           placeholder="请输入产品组名称"/></label>
+      <label class="product-group-switch-field">
+        <span>自定义规格</span>
+        <SystemBooleanSwitch v-model="localModel.customSpecEnabled" active-label="已启用" active-value="1"
+                             inactive-label="未启用" inactive-value="0"/>
+      </label>
+      <label><span>状态</span>
+        <BasicDataStatusSwitch v-model="localModel.status"/>
+      </label>
+      <label class="product-group-dialog__full"><span>备注</span><textarea v-model="localModel.remark"
+                                                                           maxlength="500" placeholder="请输入备注"
+                                                                           rows="3"/></label>
+    </div>
   </BasicDataFormDialog>
 </template>
 

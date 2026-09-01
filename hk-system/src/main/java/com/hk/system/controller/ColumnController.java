@@ -58,7 +58,7 @@ public class ColumnController extends BaseController {
                         item.getColumnCode(), item.getColumnName())));
     }
 
-    @GetMapping("/{columnId}")
+    @GetMapping("/getInfo/{columnId}")
     public AjaxResult getInfo(@PathVariable("columnId") Long columnId) {
         return success(columnConvert.toVo(columnService.selectColumnById(columnId)));
     }
@@ -70,7 +70,7 @@ public class ColumnController extends BaseController {
     }
 
     @Log(title = "列管理", businessType = BusinessType.INSERT)
-    @PostMapping
+    @PostMapping("/add")
     public AjaxResult add(@Validated @RequestBody ColumnDTO request) {
         Column column = columnConvert.toEntity(request);
         column.setCreateBy(SecurityUtils.getUsername());
@@ -78,7 +78,7 @@ public class ColumnController extends BaseController {
     }
 
     @Log(title = "列管理", businessType = BusinessType.UPDATE)
-    @PutMapping
+    @PutMapping("/edit")
     public AjaxResult edit(@Validated @RequestBody ColumnDTO request) {
         Column column = columnConvert.toEntity(request);
         column.setUpdateBy(SecurityUtils.getUsername());
@@ -86,7 +86,7 @@ public class ColumnController extends BaseController {
     }
 
     @Log(title = "列管理", businessType = BusinessType.DELETE)
-    @DeleteMapping("/{columnIds}")
+    @DeleteMapping("/remove/{columnIds}")
     public AjaxResult remove(@PathVariable("columnIds") Long[] columnIds) {
         return toAjax(columnService.deleteColumnByIds(columnIds));
     }

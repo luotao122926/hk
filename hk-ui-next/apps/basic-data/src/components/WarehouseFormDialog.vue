@@ -55,24 +55,26 @@ function handleSubmit() {
 <template>
   <BasicDataFormDialog :error-message="errorMessage" :loading="loading" :open="open" :title="title"
                        eyebrow="仓库资料" @close="emit('close')" @submit="handleSubmit">
-        <div class="warehouse-dialog__grid system-dialog-grid">
-          <label><span>仓库代码</span><input v-model.trim="localModel.warehouseCode" maxlength="64"
-                                             placeholder="请输入仓库代码"/></label>
-          <label><span>仓库名称</span><input v-model.trim="localModel.warehouseName" maxlength="100"
-                                             placeholder="请输入仓库名称"/></label>
-          <label>
-            <span>所属组织</span>
-            <SystemSelectField :model-value="localModel.orgId" :options="organizationSelectOptions"
-                               placeholder="请选择所属组织" @update:model-value="handleOrganizationChange"/>
-          </label>
-          <label><span>组织代码</span><input :value="localModel.orgCode" disabled/></label>
-          <label class="warehouse-dialog__full"><span>仓库地址</span><input v-model.trim="localModel.warehouseAddress"
-                                                                            maxlength="255"
-                                                                            placeholder="请输入仓库地址"/></label>
-          <label><span>状态</span><BasicDataStatusSwitch v-model="localModel.status"/></label>
-          <label class="warehouse-dialog__full"><span>备注</span><textarea v-model="localModel.remark" maxlength="500"
-                                                                           placeholder="请输入备注" rows="3"/></label>
-        </div>
+    <div class="warehouse-dialog__grid system-dialog-grid">
+      <label><span>仓库代码</span><input v-model.trim="localModel.warehouseCode" maxlength="64"
+                                         placeholder="请输入仓库代码"/></label>
+      <label><span>仓库名称</span><input v-model.trim="localModel.warehouseName" maxlength="100"
+                                         placeholder="请输入仓库名称"/></label>
+      <label>
+        <span>所属组织</span>
+        <SystemSelectField :model-value="localModel.orgId" :options="organizationSelectOptions"
+                           placeholder="请选择所属组织" @update:model-value="handleOrganizationChange"/>
+      </label>
+      <label><span>组织代码</span><input :value="localModel.orgCode" disabled/></label>
+      <label class="warehouse-dialog__full"><span>仓库地址</span><input v-model.trim="localModel.warehouseAddress"
+                                                                        maxlength="255"
+                                                                        placeholder="请输入仓库地址"/></label>
+      <label><span>状态</span>
+        <BasicDataStatusSwitch v-model="localModel.status"/>
+      </label>
+      <label class="warehouse-dialog__full"><span>备注</span><textarea v-model="localModel.remark" maxlength="500"
+                                                                       placeholder="请输入备注" rows="3"/></label>
+    </div>
   </BasicDataFormDialog>
 </template>
 

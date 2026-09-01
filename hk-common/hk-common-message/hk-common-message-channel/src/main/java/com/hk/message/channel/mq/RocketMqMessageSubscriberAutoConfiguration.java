@@ -2,6 +2,8 @@ package com.hk.message.channel.mq;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.hk.message.core.gateway.MessageInboundDispatcher;
+import com.hk.message.core.consumer.MessageConsumer;
+import com.hk.message.spring.MessageConsumerRegistry;
 import org.apache.rocketmq.client.consumer.DefaultMQPushConsumer;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.AutoConfigureAfter;
@@ -10,6 +12,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
+import org.springframework.beans.factory.ObjectProvider;
 
 import static com.hk.message.channel.constant.MessageChannelConstants.*;
 
@@ -44,7 +47,10 @@ public class RocketMqMessageSubscriberAutoConfiguration {
     public RocketMqMessageSubscriber rocketMqMessageSubscriber(
             RocketMqMessageProperties properties,
             ObjectMapper objectMapper,
-            MessageInboundDispatcher inboundDispatcher) throws Exception {
-        return new RocketMqMessageSubscriber(properties, objectMapper, inboundDispatcher);
+            MessageInboundDispatcher inboundDispatcher,
+            MessageConsumerRegistry consumerRegistry,
+            ObjectProvider<MessageConsumer> consumers) throws Exception {
+        consumers.orderedStream().toList();
+        return new RocketMqMessageSubscriber(properties, objectMapper, inboundDispatcher, consumerRegistry);
     }
 }

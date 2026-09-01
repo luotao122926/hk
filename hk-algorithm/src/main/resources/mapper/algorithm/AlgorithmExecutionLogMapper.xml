@@ -8,7 +8,8 @@
         , config_id, algorithm_code, business_type, input_type, file_storage_type, execution_status, progress, worker_id, pid, lease_expire_time, heartbeat_time, start_time, complete_time, timeout_seconds, archive_file_key, error_message, create_by, create_time, update_by, update_time, remark
     </sql>
     <sql id="batchInsertValues">
-        #{item.executionId},
+        #{item.executionId}
+        ,
         #{item.configId},
         #{item.algorithmCode},
         #{item.businessType},

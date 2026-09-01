@@ -2,7 +2,7 @@ package com.hk.message.spring;
 
 import com.hk.message.core.channel.AbstractMessageSendingChannel;
 import com.hk.message.core.enums.MessageChannelType;
-import com.hk.message.core.gateway.MessageOutboxGateway;
+import com.hk.message.core.persistence.IMessageOutboxService;
 import com.hk.message.core.model.MessageEnvelope;
 import org.junit.jupiter.api.Test;
 
@@ -23,7 +23,7 @@ class AbstractMessageSendingChannelTest {
      */
     @Test
     void shouldMarkFailureAndRethrowException() {
-        MessageOutboxGateway outboxGateway = mock(MessageOutboxGateway.class);
+        IMessageOutboxService outboxGateway = mock(IMessageOutboxService.class);
         FailingMessageChannel channel = new FailingMessageChannel(outboxGateway);
         MessageEnvelope envelope = MessageEnvelope.builder()
                 .deliveryId("delivery-1")
@@ -51,7 +51,7 @@ class AbstractMessageSendingChannelTest {
          *
          * @param outboxGateway 发件箱状态网关
          */
-        private FailingMessageChannel(MessageOutboxGateway outboxGateway) {
+        private FailingMessageChannel(IMessageOutboxService outboxGateway) {
             super(outboxGateway);
         }
 
@@ -76,3 +76,5 @@ class AbstractMessageSendingChannelTest {
         }
     }
 }
+
+

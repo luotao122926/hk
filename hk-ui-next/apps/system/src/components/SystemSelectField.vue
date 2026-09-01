@@ -282,7 +282,8 @@ onBeforeUnmount(() => {
       <span v-if="clearable && selectedValues().length > 0" aria-label="清除" class="system-select__clear" role="button"
             @click="clearValue">×</span>
       <span aria-hidden="true" class="system-select__caret">
-        <svg fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"
+        <svg fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
+             stroke-width="2.2"
              viewBox="0 0 24 24" width="16"><path d="m6 9 6 6 6-6"/></svg>
       </span>
     </button>
@@ -303,7 +304,8 @@ onBeforeUnmount(() => {
         >
           <span class="system-select__option-label">{{ option.label }}</span>
           <span v-if="isSelected(option.value)" aria-hidden="true" class="system-select__check">
-            <svg fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4"
+            <svg fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
+                 stroke-width="2.4"
                  viewBox="0 0 24 24" width="16"><path d="M20 6 9 17l-5-5"/></svg>
           </span>
         </div>

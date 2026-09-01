@@ -4,7 +4,7 @@ import com.hk.common.core.utils.StringUtils;
 import com.hk.message.channel.MessageChannelSender;
 import com.hk.message.core.channel.AbstractMessageSendingChannel;
 import com.hk.message.core.enums.MessageChannelType;
-import com.hk.message.core.gateway.MessageOutboxGateway;
+import com.hk.message.core.persistence.IMessageOutboxService;
 import com.hk.message.core.model.MessageEnvelope;
 
 import java.util.LinkedHashMap;
@@ -41,7 +41,7 @@ public abstract class AbstractProviderMessageChannel<S extends MessageChannelSen
      */
     protected AbstractProviderMessageChannel(MessageChannelType channelType,
                                              List<S> senderList,
-                                             MessageOutboxGateway outboxGateway) {
+                                             IMessageOutboxService outboxGateway) {
         super(outboxGateway);
         this.channelType = channelType;
         registerSenders(senderList);
@@ -139,3 +139,6 @@ public abstract class AbstractProviderMessageChannel<S extends MessageChannelSen
         return sendType.trim().toLowerCase(Locale.ROOT);
     }
 }
+
+
+

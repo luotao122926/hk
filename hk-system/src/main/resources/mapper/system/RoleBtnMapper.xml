@@ -73,9 +73,35 @@
         </foreach>
     </insert>
 
-    <sql id="batchInsertColumns">role_id, system_id, menu_id, page_id, btn_id</sql>
-    <sql id="batchInsertValues">#{item.roleId}, #{item.systemId}, #{item.menuId}, #{item.pageId}, #{item.btnId}</sql>
-    <insert id="executeBatchInsert" parameterType="java.util.List">insert into sys_role_btn (<include refid="batchInsertColumns"/>) values <foreach collection="list" item="item" separator=",">(<include refid="batchInsertValues"/>)</foreach></insert>
-    <sql id="batchUpdateSet">role_id = role_id</sql>
-    <update id="executeBatchUpdate" parameterType="java.util.List">update sys_role_btn set <include refid="batchUpdateSet"/> where <foreach collection="list" item="item" separator=" or ">(role_id = #{item.roleId} and system_id = #{item.systemId} and menu_id = #{item.menuId} and page_id = #{item.pageId} and btn_id = #{item.btnId})</foreach></update>
+    <sql id="batchInsertColumns">
+        role_id
+        , system_id, menu_id, page_id, btn_id
+    </sql>
+    <sql id="batchInsertValues">
+        #{item.roleId}
+        ,
+        #{item.systemId},
+        #{item.menuId},
+        #{item.pageId},
+        #{item.btnId}
+    </sql>
+    <insert id="executeBatchInsert" parameterType="java.util.List">
+        insert into sys_role_btn (<include refid="batchInsertColumns"/>) values
+        <foreach collection="list" item="item" separator=",">
+            (<include refid="batchInsertValues"/>)
+        </foreach>
+    </insert>
+    <sql id="batchUpdateSet">
+        role_id
+        = role_id
+    </sql>
+    <update id="executeBatchUpdate" parameterType="java.util.List">
+        update sys_role_btn set
+        <include refid="batchUpdateSet"/>
+        where
+        <foreach collection="list" item="item" separator=" or ">
+            (role_id = #{item.roleId} and system_id = #{item.systemId} and menu_id = #{item.menuId} and page_id =
+            #{item.pageId} and btn_id = #{item.btnId})
+        </foreach>
+    </update>
 </mapper>

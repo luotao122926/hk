@@ -32,7 +32,7 @@ public class MessageInternalController {
      * @return 模板结果
      */
     @ApiWhitelist
-    @PostMapping("/template")
+    @PostMapping("/findTemplate")
     public R<MessageTemplateVO> findTemplate(
             @RequestParam("templateCode") String templateCode,
             @RequestParam("channel") String channel) {
@@ -46,7 +46,7 @@ public class MessageInternalController {
      * @return 保存结果
      */
     @ApiWhitelist
-    @PostMapping("/outbox")
+    @PostMapping("/saveOutbox")
     public R<Boolean> saveOutbox(@RequestBody MessageOutboxDTO outbox) {
         return R.ok(messageService.saveOutbox(outbox));
     }
@@ -58,7 +58,7 @@ public class MessageInternalController {
      * @return 处理结果
      */
     @ApiWhitelist
-    @PostMapping("/outbox/sending")
+    @PostMapping("/markOutboxSending")
     public R<Boolean> markOutboxSending(
             @RequestParam("deliveryId") String deliveryId) {
         return R.ok(messageService.markOutboxSending(deliveryId));
@@ -71,7 +71,7 @@ public class MessageInternalController {
      * @return 处理结果
      */
     @ApiWhitelist
-    @PostMapping("/outbox/success")
+    @PostMapping("/markOutboxSuccess")
     public R<Boolean> markOutboxSuccess(
             @RequestParam("deliveryId") String deliveryId) {
         return R.ok(messageService.markOutboxSuccess(deliveryId));
@@ -85,7 +85,7 @@ public class MessageInternalController {
      * @return 处理结果
      */
     @ApiWhitelist
-    @PostMapping("/outbox/failure")
+    @PostMapping("/markOutboxFailure")
     public R<Boolean> markOutboxFailure(
             @RequestParam("deliveryId") String deliveryId,
             @RequestParam("errorMessage") String errorMessage) {
@@ -99,7 +99,7 @@ public class MessageInternalController {
      * @return 消费领取结果编码
      */
     @ApiWhitelist
-    @PostMapping("/outbox/consume/claim")
+    @PostMapping("/claimConsume")
     public R<String> claimConsume(@RequestParam("deliveryId") String deliveryId) {
         return R.ok(messageService.claimConsume(deliveryId));
     }
@@ -113,7 +113,7 @@ public class MessageInternalController {
      * @return 处理结果
      */
     @ApiWhitelist
-    @PostMapping("/outbox/consume/status")
+    @PostMapping("/markConsumeStatus")
     public R<Boolean> markConsumeStatus(
             @RequestParam("deliveryId") String deliveryId,
             @RequestParam("status") String status,
@@ -128,7 +128,7 @@ public class MessageInternalController {
      * @return 保存结果
      */
     @ApiWhitelist
-    @PostMapping("/consume")
+    @PostMapping("/saveConsume")
     public R<Boolean> saveConsume(@RequestBody MessageConsumeDTO consume) {
         return R.ok(messageService.saveConsume(consume));
     }

@@ -47,13 +47,13 @@ public class SysJobLogController extends BaseController {
         excelService.export(response, excelService.selectExportData(query));
     }
 
-    @GetMapping(value = "/{jobLogId}")
+    @GetMapping(value = "/getInfo/{jobLogId}")
     public AjaxResult getInfo(@PathVariable Long jobLogId) {
         return success(jobLogConvert.toVo(jobLogService.getById(jobLogId)));
     }
 
     @Log(title = "定时任务调度日志", businessType = BusinessType.DELETE)
-    @DeleteMapping("/{jobLogIds}")
+    @DeleteMapping("/remove/{jobLogIds}")
     public AjaxResult remove(@PathVariable Long[] jobLogIds) {
         return toAjax(jobLogService.deleteJobLogByIds(jobLogIds));
     }

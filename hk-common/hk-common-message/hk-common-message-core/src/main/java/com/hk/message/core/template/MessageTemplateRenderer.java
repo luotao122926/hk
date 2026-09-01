@@ -1,7 +1,7 @@
 package com.hk.message.core.template;
 
 import com.hk.message.core.model.MessageContext;
-import com.hk.message.core.model.MessageTemplate;
+import com.hk.message.core.persistence.domain.MessageTemplate;
 
 import static com.hk.message.core.constant.MessageCoreConstants.TRACE_ID;
 
@@ -55,13 +55,13 @@ public class MessageTemplateRenderer {
         if (template == null) {
             return null;
         }
-        return MessageTemplate.builder()
-                .code(template.getCode())
-                .channel(template.getChannel())
-                .version(template.getVersion())
-                .title(render(template.getTitle(), payload, context))
-                .content(render(template.getContent(), payload, context))
-                .build();
+        MessageTemplate rendered = new MessageTemplate();
+        rendered.setTemplateCode(template.getTemplateCode());
+        rendered.setChannel(template.getChannel());
+        rendered.setVersion(template.getVersion());
+        rendered.setTitle(render(template.getTitle(), payload, context));
+        rendered.setContent(render(template.getContent(), payload, context));
+        return rendered;
     }
 
     /**

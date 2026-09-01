@@ -63,7 +63,7 @@ public class CalculationRuleController extends BaseController {
      * @param ruleId 计算规则标识
      * @return 计算规则详情
      */
-    @GetMapping("/{ruleId}")
+    @GetMapping("/getInfo/{ruleId}")
     public AjaxResult getInfo(@PathVariable Long ruleId) {
         return success(calculationRuleService.selectCalculationRuleById(ruleId));
     }
@@ -75,7 +75,7 @@ public class CalculationRuleController extends BaseController {
      * @return 操作结果
      */
     @Log(title = "计算规则", businessType = BusinessType.INSERT)
-    @PostMapping
+    @PostMapping("/add")
     public AjaxResult add(@Validated @RequestBody CalculationRuleDTO request) {
         CalculationRule rule = calculationRuleConvert.toEntity(request);
         if (!calculationRuleService.checkRuleCodeUnique(rule)) {
@@ -92,7 +92,7 @@ public class CalculationRuleController extends BaseController {
      * @return 操作结果
      */
     @Log(title = "计算规则", businessType = BusinessType.UPDATE)
-    @PutMapping
+    @PutMapping("/edit")
     public AjaxResult edit(@Validated @RequestBody CalculationRuleDTO request) {
         CalculationRule rule = calculationRuleConvert.toEntity(request);
         if (!calculationRuleService.checkRuleCodeUnique(rule)) {
@@ -109,7 +109,7 @@ public class CalculationRuleController extends BaseController {
      * @return 操作结果
      */
     @Log(title = "计算规则", businessType = BusinessType.DELETE)
-    @DeleteMapping("/{ruleIds}")
+    @DeleteMapping("/remove/{ruleIds}")
     public AjaxResult remove(@PathVariable Long[] ruleIds) {
         return toAjax(calculationRuleService.deleteCalculationRuleByIds(ruleIds));
     }

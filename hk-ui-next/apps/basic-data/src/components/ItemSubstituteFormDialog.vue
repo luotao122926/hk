@@ -77,24 +77,28 @@ function handleSubmit() {
 <template>
   <BasicDataFormDialog :error-message="errorMessage" :loading="loading" :open="open" :title="title"
                        eyebrow="物料替代料" @close="emit('close')" @submit="handleSubmit">
-        <div class="substitute-dialog__grid system-dialog-grid">
-          <label>
-            <span>物料</span>
-            <SystemSelectField :model-value="localModel.itemId" :options="itemSelectOptions" placeholder="请选择物料"
-                               @update:model-value="handleItemChange"/>
-          </label>
-          <label>
-            <span>替代料</span>
-            <SystemSelectField :model-value="localModel.substituteItemId" :options="substituteSelectOptions"
-                               placeholder="请选择替代料" @update:model-value="handleSubstituteChange"/>
-          </label>
-          <label><span>物料代码</span><input :value="localModel.itemCode" disabled/></label>
-          <label><span>替代料代码</span><input :value="localModel.substituteItemCode" disabled/></label>
-          <label><span>生效时间</span><SystemDatePicker v-model="localModel.effectiveTime" type="datetime-local"/></label>
-          <label><span>状态</span><BasicDataStatusSwitch v-model="localModel.status"/></label>
-          <label class="substitute-dialog__full"><span>备注</span><textarea v-model="localModel.remark" maxlength="500"
-                                                                            placeholder="请输入备注" rows="3"/></label>
-        </div>
+    <div class="substitute-dialog__grid system-dialog-grid">
+      <label>
+        <span>物料</span>
+        <SystemSelectField :model-value="localModel.itemId" :options="itemSelectOptions" placeholder="请选择物料"
+                           @update:model-value="handleItemChange"/>
+      </label>
+      <label>
+        <span>替代料</span>
+        <SystemSelectField :model-value="localModel.substituteItemId" :options="substituteSelectOptions"
+                           placeholder="请选择替代料" @update:model-value="handleSubstituteChange"/>
+      </label>
+      <label><span>物料代码</span><input :value="localModel.itemCode" disabled/></label>
+      <label><span>替代料代码</span><input :value="localModel.substituteItemCode" disabled/></label>
+      <label><span>生效时间</span>
+        <SystemDatePicker v-model="localModel.effectiveTime" type="datetime-local"/>
+      </label>
+      <label><span>状态</span>
+        <BasicDataStatusSwitch v-model="localModel.status"/>
+      </label>
+      <label class="substitute-dialog__full"><span>备注</span><textarea v-model="localModel.remark" maxlength="500"
+                                                                        placeholder="请输入备注" rows="3"/></label>
+    </div>
   </BasicDataFormDialog>
 </template>
 

@@ -11,7 +11,8 @@
 set names utf8mb4;
 start transaction;
 
-set @ibp_system_id := (
+set
+@ibp_system_id := (
     select system_id
     from sys_system
     where system_code = 'IBP'
@@ -19,8 +20,10 @@ set @ibp_system_id := (
     limit 1
 );
 
-drop temporary table if exists tmp_ibp_level_one_menu;
-create temporary table tmp_ibp_level_one_menu
+drop
+temporary table if exists tmp_ibp_level_one_menu;
+create
+temporary table tmp_ibp_level_one_menu
 (
     menu_key  varchar(64)  not null primary key,
     menu_name varchar(50)  not null,
@@ -60,8 +63,10 @@ where @ibp_system_id is not null
                     and (menu_info.path = definition.path
                       or menu_info.menu_name = definition.menu_name));
 
-drop temporary table if exists tmp_ibp_resolved_menu;
-create temporary table tmp_ibp_resolved_menu
+drop
+temporary table if exists tmp_ibp_resolved_menu;
+create
+temporary table tmp_ibp_resolved_menu
 (
     menu_key varchar(64) not null primary key,
     menu_id  bigint      not null
@@ -73,16 +78,19 @@ from tmp_ibp_level_one_menu definition
          join sys_menu menu_info
               on menu_info.parent_id = 0
                   and (menu_info.path = definition.path
-                    or menu_info.menu_name = definition.menu_name)
+                      or menu_info.menu_name = definition.menu_name)
 group by definition.menu_key;
 
-insert ignore into sys_system_menu(system_id, menu_id)
+insert
+ignore into sys_system_menu(system_id, menu_id)
 select @ibp_system_id, resolved.menu_id
 from tmp_ibp_resolved_menu resolved
 where @ibp_system_id is not null;
 
-drop temporary table if exists tmp_ibp_level_two_menu;
-create temporary table tmp_ibp_level_two_menu
+drop
+temporary table if exists tmp_ibp_level_two_menu;
+create
+temporary table tmp_ibp_level_two_menu
 (
     parent_key varchar(64)  not null,
     menu_key   varchar(64)  not null primary key,
@@ -125,8 +133,10 @@ where @ibp_system_id is not null
                     and (menu_info.path = definition.path
                       or menu_info.menu_name = definition.menu_name));
 
-drop temporary table if exists tmp_ibp_level_two_resolved;
-create temporary table tmp_ibp_level_two_resolved
+drop
+temporary table if exists tmp_ibp_level_two_resolved;
+create
+temporary table tmp_ibp_level_two_resolved
 (
     menu_key varchar(64) not null primary key,
     menu_id  bigint      not null
@@ -140,22 +150,25 @@ from tmp_ibp_level_two_menu definition
          join sys_menu menu_info
               on menu_info.parent_id = parent_menu.menu_id
                   and (menu_info.path = definition.path
-                    or menu_info.menu_name = definition.menu_name)
+                      or menu_info.menu_name = definition.menu_name)
 group by definition.menu_key;
 
 insert into tmp_ibp_resolved_menu(menu_key, menu_id)
 select menu_key, menu_id
 from tmp_ibp_level_two_resolved;
 
-insert ignore into sys_system_menu(system_id, menu_id)
+insert
+ignore into sys_system_menu(system_id, menu_id)
 select @ibp_system_id, resolved.menu_id
 from tmp_ibp_level_two_menu definition
          join tmp_ibp_level_two_resolved resolved
               on resolved.menu_key = definition.menu_key
 where @ibp_system_id is not null;
 
-drop temporary table if exists tmp_ibp_page;
-create temporary table tmp_ibp_page
+drop
+temporary table if exists tmp_ibp_page;
+create
+temporary table tmp_ibp_page
 (
     menu_key   varchar(64)  not null,
     page_name  varchar(50)  not null,
@@ -249,7 +262,7 @@ values ('basic-data', '组织管理', 'organizations', 'hk-basic-data/organizati
        ('planning-warning', '库存呆滞预警', 'ibp/inventory-stagnation-warning',
         'hk-demand/ibp/inventory-stagnation-warning/index', 'ibp-inventory-stagnation-warning', 6, 'archive-x'),
 
-       /* 以下为有第三级的页面，menu_key 指向升级后的二级菜单。 */
+    /* 以下为有第三级的页面，menu_key 指向升级后的二级菜单。 */
        ('material-master-data', '物料主数据', 'items', 'hk-basic-data/items/index',
         'items', 1, 'package'),
        ('material-master-data', '物料替代料', 'item-substitutes',
@@ -303,8 +316,10 @@ where @ibp_system_id is not null
                   where page_info.route_name = definition.route_name
                      or page_info.path = definition.path);
 
-drop temporary table if exists tmp_ibp_resolved_page;
-create temporary table tmp_ibp_resolved_page
+drop
+temporary table if exists tmp_ibp_resolved_page;
+create
+temporary table tmp_ibp_resolved_page
 (
     route_name varchar(50) not null primary key,
     page_id    bigint      not null
@@ -318,7 +333,8 @@ from tmp_ibp_page definition
                   or page_info.path = definition.path
 group by definition.route_name;
 
-insert ignore into sys_menu_page(menu_id, page_id)
+insert
+ignore into sys_menu_page(menu_id, page_id)
 select resolved_menu.menu_id, resolved_page.page_id
 from tmp_ibp_page definition
          join tmp_ibp_resolved_menu resolved_menu
@@ -327,18 +343,24 @@ from tmp_ibp_page definition
               on resolved_page.route_name = definition.route_name
 where @ibp_system_id is not null;
 
-drop temporary table if exists tmp_ibp_resolved_page;
-drop temporary table if exists tmp_ibp_page;
-drop temporary table if exists tmp_ibp_level_two_resolved;
-drop temporary table if exists tmp_ibp_level_two_menu;
-drop temporary table if exists tmp_ibp_resolved_menu;
-drop temporary table if exists tmp_ibp_level_one_menu;
+drop
+temporary table if exists tmp_ibp_resolved_page;
+drop
+temporary table if exists tmp_ibp_page;
+drop
+temporary table if exists tmp_ibp_level_two_resolved;
+drop
+temporary table if exists tmp_ibp_level_two_menu;
+drop
+temporary table if exists tmp_ibp_resolved_menu;
+drop
+temporary table if exists tmp_ibp_level_one_menu;
 
 commit;
 
-select @ibp_system_id                                                     system_id,
+select @ibp_system_id                                                          system_id,
        (select count(*) from sys_system_menu where system_id = @ibp_system_id) bound_menu_count,
        (select count(distinct menu_page.page_id)
         from sys_menu_page menu_page
                  join sys_system_menu system_menu on system_menu.menu_id = menu_page.menu_id
-        where system_menu.system_id = @ibp_system_id)                         bound_page_count;
+        where system_menu.system_id = @ibp_system_id)                          bound_page_count;

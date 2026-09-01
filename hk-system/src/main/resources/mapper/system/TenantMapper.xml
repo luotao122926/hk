@@ -109,25 +109,62 @@
         </foreach>
     </delete>
 
-    <sql id="batchInsertColumns">tenant_code, tenant_name, data_source_key, order_num, status, create_by, create_time, update_by, update_time, remark</sql>
-    <sql id="batchInsertValues">#{item.tenantCode}, #{item.tenantName}, #{item.dataSourceKey}, #{item.orderNum}, #{item.status}, #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime}, #{item.remark}</sql>
+    <sql id="batchInsertColumns">
+        tenant_code
+        , tenant_name, data_source_key, order_num, status, create_by, create_time, update_by, update_time, remark
+    </sql>
+    <sql id="batchInsertValues">
+        #{item.tenantCode}
+        ,
+        #{item.tenantName},
+        #{item.dataSourceKey},
+        #{item.orderNum},
+        #{item.status},
+        #{item.createBy},
+        #{item.createTime},
+        #{item.updateBy},
+        #{item.updateTime},
+        #{item.remark}
+    </sql>
     <sql id="batchUpdateSet">
-        tenant_code = case tenant_id <foreach collection="list" item="item">when #{item.tenantId} then #{item.tenantCode}</foreach> else tenant_code end,
-        tenant_name = case tenant_id <foreach collection="list" item="item">when #{item.tenantId} then #{item.tenantName}</foreach> else tenant_name end,
-        data_source_key = case tenant_id <foreach collection="list" item="item">when #{item.tenantId} then #{item.dataSourceKey}</foreach> else data_source_key end,
-        order_num = case tenant_id <foreach collection="list" item="item">when #{item.tenantId} then #{item.orderNum}</foreach> else order_num end,
-        status = case tenant_id <foreach collection="list" item="item">when #{item.tenantId} then #{item.status}</foreach> else status end,
-        update_by = case tenant_id <foreach collection="list" item="item">when #{item.tenantId} then #{item.updateBy}</foreach> else update_by end,
-        update_time = case tenant_id <foreach collection="list" item="item">when #{item.tenantId} then #{item.updateTime}</foreach> else update_time end,
-        remark = case tenant_id <foreach collection="list" item="item">when #{item.tenantId} then #{item.remark}</foreach> else remark end
+        tenant_code = case tenant_id <foreach collection="list" item="item">
+        when #{item.tenantId} then #{item.tenantCode}
+    </foreach> else tenant_code end,
+        tenant_name = case tenant_id <foreach collection="list" item="item">
+        when #{item.tenantId} then #{item.tenantName}
+    </foreach> else tenant_name end,
+        data_source_key = case tenant_id <foreach collection="list" item="item">
+        when #{item.tenantId} then #{item.dataSourceKey}
+    </foreach> else data_source_key end,
+        order_num = case tenant_id <foreach collection="list" item="item">
+        when #{item.tenantId} then #{item.orderNum}
+    </foreach> else order_num end,
+        status = case tenant_id <foreach collection="list" item="item">
+        when #{item.tenantId} then #{item.status}
+    </foreach> else status end,
+        update_by = case tenant_id <foreach collection="list" item="item">
+        when #{item.tenantId} then #{item.updateBy}
+    </foreach> else update_by end,
+        update_time = case tenant_id <foreach collection="list" item="item">
+        when #{item.tenantId} then #{item.updateTime}
+    </foreach> else update_time end,
+        remark = case tenant_id <foreach collection="list" item="item">
+        when #{item.tenantId} then #{item.remark}
+    </foreach> else remark end
     </sql>
 
     <insert id="executeBatchInsert" parameterType="java.util.List" useGeneratedKeys="true" keyProperty="tenantId">
         insert into sys_tenant (<include refid="batchInsertColumns"/>) values
-        <foreach collection="list" item="item" separator=",">(<include refid="batchInsertValues"/>)</foreach>
+        <foreach collection="list" item="item" separator=",">
+            (<include refid="batchInsertValues"/>)
+        </foreach>
     </insert>
     <update id="executeBatchUpdate" parameterType="java.util.List">
-        update sys_tenant set <include refid="batchUpdateSet"/> where tenant_id in
-        <foreach collection="list" item="item" open="(" separator="," close=")">#{item.tenantId}</foreach>
+        update sys_tenant set
+        <include refid="batchUpdateSet"/>
+        where tenant_id in
+        <foreach collection="list" item="item" open="(" separator="," close=")">
+            #{item.tenantId}
+        </foreach>
     </update>
 </mapper>

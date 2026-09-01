@@ -223,7 +223,7 @@ public class UserController extends BaseController {
      *
      * @return 用户信息
      */
-    @GetMapping("getInfo")
+    @GetMapping("/getInfo")
     public AjaxResult getInfo() {
         LoginUser loginUser = SecurityUtils.getLoginUser();
         UserVO user = loginUser.getSysUser();
@@ -327,7 +327,7 @@ public class UserController extends BaseController {
      * 新增用户
      */
     @Log(title = "用户管理", businessType = BusinessType.INSERT)
-    @PostMapping
+    @PostMapping("/add")
     public AjaxResult add(@Validated @RequestBody UserDTO user) {
         User entity = userConvert.toEntity(user);
         deptService.checkDeptDataScope(user.getDeptId());
@@ -350,7 +350,7 @@ public class UserController extends BaseController {
      * 修改用户
      */
     @Log(title = "用户管理", businessType = BusinessType.UPDATE)
-    @PutMapping
+    @PutMapping("/edit")
     public AjaxResult edit(@Validated @RequestBody UserDTO user) {
         User entity = userConvert.toEntity(user);
         userService.checkUserAllowed(entity);
@@ -372,7 +372,7 @@ public class UserController extends BaseController {
      * 删除用户
      */
     @Log(title = "用户管理", businessType = BusinessType.DELETE)
-    @DeleteMapping("/{userIds}")
+    @DeleteMapping("/remove/{userIds}")
     public AjaxResult remove(@PathVariable Long[] userIds) {
         if (ArrayUtils.contains(userIds, SecurityUtils.getUserId())) {
             return error("当前用户不能删除");
@@ -428,7 +428,7 @@ public class UserController extends BaseController {
      * 用户授权角色
      */
     @Log(title = "用户管理", businessType = BusinessType.GRANT)
-    @PutMapping("/authRole")
+    @PutMapping("/insertAuthRole")
     public AjaxResult insertAuthRole(Long userId, Long[] roleIds) {
         userService.checkUserDataScope(userId);
         roleService.checkRoleDataScope(roleIds);

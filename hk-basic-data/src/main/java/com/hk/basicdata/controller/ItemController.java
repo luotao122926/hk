@@ -10,7 +10,6 @@ import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.core.web.page.TableDataInfo;
 import com.hk.common.log.annotation.Log;
 import com.hk.common.log.enums.BusinessType;
-import com.hk.common.security.annotation.ApiWhitelist;
 import com.hk.common.security.utils.SecurityUtils;
 import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
@@ -68,7 +67,7 @@ public class ItemController extends BaseController {
      *
      * @return 物料下拉选项
      */
-    @GetMapping("/options/label-value")
+    @GetMapping("/labelValueOptions")
     public AjaxResult labelValueOptions() {
         List<LabelValue<Long>> options = itemService.selectItemOptions().stream()
                 .map(item -> new LabelValue<>(item.getMaterialName(), item.getId()))
@@ -82,7 +81,7 @@ public class ItemController extends BaseController {
      * @param id 物料标识
      * @return 物料主数据详情
      */
-    @GetMapping("/{id}")
+    @GetMapping("/getInfo/{id}")
     public AjaxResult getInfo(@PathVariable Long id) {
         return success(itemConvert.toVo(itemService.getById(id)));
     }
@@ -94,7 +93,7 @@ public class ItemController extends BaseController {
      * @return 操作结果
      */
     @Log(title = "物料主数据管理", businessType = BusinessType.INSERT)
-    @PostMapping
+    @PostMapping("/add")
     public AjaxResult add(@Validated @RequestBody ItemDTO dto) {
         Item item = itemConvert.toEntity(dto);
         if (!itemService.checkMaterialCodeUnique(item)) {
@@ -112,7 +111,7 @@ public class ItemController extends BaseController {
      * @return 操作结果
      */
     @Log(title = "物料主数据管理", businessType = BusinessType.UPDATE)
-    @PutMapping
+    @PutMapping("/edit")
     public AjaxResult edit(@Validated @RequestBody ItemDTO dto) {
         Item item = itemConvert.toEntity(dto);
         if (!itemService.checkMaterialCodeUnique(item)) {
@@ -130,7 +129,7 @@ public class ItemController extends BaseController {
      * @return 操作结果
      */
     @Log(title = "物料主数据管理", businessType = BusinessType.DELETE)
-    @DeleteMapping("/{ids}")
+    @DeleteMapping("/remove/{ids}")
     public AjaxResult remove(@PathVariable Long[] ids) {
         return toAjax(itemService.deleteItemByIds(ids));
     }

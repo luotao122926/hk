@@ -57,7 +57,7 @@ public class ToolController extends BaseController {
      * @param id 工具标识
      * @return 工具信息详情
      */
-    @GetMapping("/{id}")
+    @GetMapping("/getInfo/{id}")
     public AjaxResult getInfo(@PathVariable Long id) {
         return success(toolConvert.toVo(toolService.getById(id)));
     }
@@ -69,7 +69,7 @@ public class ToolController extends BaseController {
      * @return 操作结果
      */
     @Log(title = "工具管理", businessType = BusinessType.INSERT)
-    @PostMapping
+    @PostMapping("/add")
     public AjaxResult add(@Validated @RequestBody ToolDTO dto) {
         Tool tool = toolConvert.toEntity(dto);
         if (!toolService.checkToolCodeUnique(tool)) {
@@ -86,7 +86,7 @@ public class ToolController extends BaseController {
      * @return 操作结果
      */
     @Log(title = "工具管理", businessType = BusinessType.UPDATE)
-    @PutMapping
+    @PutMapping("/edit")
     public AjaxResult edit(@Validated @RequestBody ToolDTO dto) {
         Tool tool = toolConvert.toEntity(dto);
         if (!toolService.checkToolCodeUnique(tool)) {
@@ -103,7 +103,7 @@ public class ToolController extends BaseController {
      * @return 操作结果
      */
     @Log(title = "工具管理", businessType = BusinessType.DELETE)
-    @DeleteMapping("/{ids}")
+    @DeleteMapping("/remove/{ids}")
     public AjaxResult remove(@PathVariable Long[] ids) {
         return toAjax(toolService.deleteToolByIds(ids));
     }

@@ -103,10 +103,10 @@ onMounted(fetchJobs)
             <button class="job-btn job-btn--create" data-button-name="新增" type="button" @click="openCreateForm">新增
             </button>
             <SystemExcelActions
-                business-type="job"
-                filename="定时任务.xlsx"
                 :has-rows="rows.length > 0"
                 :query="query"
+                business-type="job"
+                filename="定时任务.xlsx"
                 service-name="job"
                 @imported="fetchJobs"
             >

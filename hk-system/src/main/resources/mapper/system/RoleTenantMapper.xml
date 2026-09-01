@@ -2,10 +2,12 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hk.system.mapper.RoleTenantMapper">
     <sql id="baseColumns">
-        role_id, tenant_id
+        role_id
+        , tenant_id
     </sql>
     <sql id="batchInsertColumns">
-        role_id, tenant_id
+        role_id
+        , tenant_id
     </sql>
     <sql id="batchInsertValues">
         <foreach collection="list" item="item" separator=",">
@@ -34,9 +36,20 @@
 
     <insert id="executeBatchInsert">
         insert into sys_role_tenant (<include refid="batchInsertColumns"/>)
-        values <include refid="batchInsertValues"/>
+        values
+        <include refid="batchInsertValues"/>
     </insert>
 
-    <sql id="batchUpdateSet">role_id = role_id</sql>
-    <update id="executeBatchUpdate" parameterType="java.util.List">update sys_role_tenant set <include refid="batchUpdateSet"/> where <foreach collection="list" item="item" separator=" or ">(role_id = #{item.roleId} and tenant_id = #{item.tenantId})</foreach></update>
+    <sql id="batchUpdateSet">
+        role_id
+        = role_id
+    </sql>
+    <update id="executeBatchUpdate" parameterType="java.util.List">
+        update sys_role_tenant set
+        <include refid="batchUpdateSet"/>
+        where
+        <foreach collection="list" item="item" separator=" or ">
+            (role_id = #{item.roleId} and tenant_id = #{item.tenantId})
+        </foreach>
+    </update>
 </mapper>

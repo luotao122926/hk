@@ -41,9 +41,31 @@
         </foreach>
     </select>
 
-    <sql id="batchInsertColumns">role_id, dept_id</sql>
-    <sql id="batchInsertValues">#{item.roleId}, #{item.deptId}</sql>
-    <insert id="executeBatchInsert" parameterType="java.util.List">insert into sys_role_dept (<include refid="batchInsertColumns"/>) values <foreach collection="list" item="item" separator=",">(<include refid="batchInsertValues"/>)</foreach></insert>
-    <sql id="batchUpdateSet">role_id = role_id</sql>
-    <update id="executeBatchUpdate" parameterType="java.util.List">update sys_role_dept set <include refid="batchUpdateSet"/> where <foreach collection="list" item="item" separator=" or ">(role_id = #{item.roleId} and dept_id = #{item.deptId})</foreach></update>
+    <sql id="batchInsertColumns">
+        role_id
+        , dept_id
+    </sql>
+    <sql id="batchInsertValues">
+        #{item.roleId}
+        ,
+        #{item.deptId}
+    </sql>
+    <insert id="executeBatchInsert" parameterType="java.util.List">
+        insert into sys_role_dept (<include refid="batchInsertColumns"/>) values
+        <foreach collection="list" item="item" separator=",">
+            (<include refid="batchInsertValues"/>)
+        </foreach>
+    </insert>
+    <sql id="batchUpdateSet">
+        role_id
+        = role_id
+    </sql>
+    <update id="executeBatchUpdate" parameterType="java.util.List">
+        update sys_role_dept set
+        <include refid="batchUpdateSet"/>
+        where
+        <foreach collection="list" item="item" separator=" or ">
+            (role_id = #{item.roleId} and dept_id = #{item.deptId})
+        </foreach>
+    </update>
 </mapper>

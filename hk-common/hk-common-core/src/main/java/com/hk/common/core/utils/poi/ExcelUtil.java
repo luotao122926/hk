@@ -1181,7 +1181,7 @@ public class ExcelUtil<T> {
     /**
      * 以类的属性的get方法方法形式获取值
      *
-     * @param o 目标对象
+     * @param o    目标对象
      * @param name 属性名称
      * @return 属性值
      * @throws Exception 调用属性读取方法失败时抛出

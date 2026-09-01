@@ -1,7 +1,7 @@
 package com.hk.message.core.channel;
 
 import com.hk.common.core.utils.StringUtils;
-import com.hk.message.core.gateway.MessageOutboxGateway;
+import com.hk.message.core.persistence.IMessageOutboxService;
 import com.hk.message.core.model.MessageEnvelope;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -24,14 +24,14 @@ public abstract class AbstractMessageSendingChannel extends AbstractMessageChann
     /**
      * 发件箱状态回写网关。
      */
-    private final MessageOutboxGateway outboxGateway;
+    private final IMessageOutboxService outboxGateway;
 
     /**
      * 创建只执行一次发送的消息通道。
      *
      * @param outboxGateway 发件箱状态回写网关
      */
-    protected AbstractMessageSendingChannel(MessageOutboxGateway outboxGateway) {
+    protected AbstractMessageSendingChannel(IMessageOutboxService outboxGateway) {
         this.outboxGateway = outboxGateway;
     }
 
@@ -93,3 +93,7 @@ public abstract class AbstractMessageSendingChannel extends AbstractMessageChann
                 : errorMessage;
     }
 }
+
+
+
+

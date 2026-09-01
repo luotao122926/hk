@@ -97,7 +97,7 @@ public class MenuServiceImpl extends BatchServiceImpl<MenuMapper, Menu> implemen
                             "page:" + page.getPageId(), page.getPageName(), "C", false);
                     pageNodes.put(page.getPageId(), node);
                     childrenByParent.computeIfAbsent(
-                            Objects.requireNonNullElse(page.getParentId(), MENU_ROOT_ID), key -> new ArrayList<>())
+                                    Objects.requireNonNullElse(page.getParentId(), MENU_ROOT_ID), key -> new ArrayList<>())
                             .add(node);
                 });
         for (Map.Entry<Long, List<SystemResourceTreeNode>> entry : childrenByParent.entrySet()) {

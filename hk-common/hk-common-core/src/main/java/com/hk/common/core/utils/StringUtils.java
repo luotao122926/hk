@@ -578,7 +578,7 @@ public class StringUtils extends org.apache.commons.lang3.StringUtils {
     /**
      * 将指定字符串与可变参数中的候选字符串逐一比较，忽略大小写时与任意候选字符串相等则返回 {@code true}。
      *
-     * @param string 待比较的字符串，可以为 {@code null}
+     * @param string        待比较的字符串，可以为 {@code null}
      * @param searchStrings 候选字符串数组，可以为 {@code null}
      * @return 忽略大小写时与任意候选字符串相等返回 {@code true}，否则返回 {@code false}
      */

@@ -35,46 +35,48 @@
     </sql>
 
     <sql id="batchInsertColumns">
-        product_group_code, product_group_name, custom_spec_enabled, status, create_by, create_time, remark
+        product_group_code
+        , product_group_name, custom_spec_enabled, status, create_by, create_time, remark
     </sql>
 
     <sql id="batchInsertValues">
         <foreach collection="list" item="item" separator=",">
-            (#{item.productGroupCode}, #{item.productGroupName}, #{item.customSpecEnabled}, #{item.status}, #{item.createBy}, current_timestamp, #{item.remark})
+            (#{item.productGroupCode}, #{item.productGroupName}, #{item.customSpecEnabled}, #{item.status},
+            #{item.createBy}, current_timestamp, #{item.remark})
         </foreach>
     </sql>
 
     <sql id="batchUpdateSet">
         product_group_code = case id
-            <foreach collection="list" item="item">
-                when #{item.id} then #{item.productGroupCode}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.productGroupCode}
+        </foreach>
         end,
         product_group_name = case id
-            <foreach collection="list" item="item">
-                when #{item.id} then #{item.productGroupName}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.productGroupName}
+        </foreach>
         end,
         custom_spec_enabled = case id
-            <foreach collection="list" item="item">
-                when #{item.id} then #{item.customSpecEnabled}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.customSpecEnabled}
+        </foreach>
         end,
         status = case id
-            <foreach collection="list" item="item">
-                when #{item.id} then #{item.status}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.status}
+        </foreach>
         end,
         update_by = case id
-            <foreach collection="list" item="item">
-                when #{item.id} then #{item.updateBy}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.updateBy}
+        </foreach>
         end,
         update_time = current_timestamp,
         remark = case id
-            <foreach collection="list" item="item">
-                when #{item.id} then #{item.remark}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.remark}
+        </foreach>
         end
     </sql>
 
@@ -134,12 +136,14 @@
 
     <insert id="executeBatchInsert">
         insert into product_group (<include refid="batchInsertColumns"/>)
-        values <include refid="batchInsertValues"/>
+        values
+        <include refid="batchInsertValues"/>
     </insert>
 
     <update id="executeBatchUpdate">
         update product_group
-        set <include refid="batchUpdateSet"/>
+        set
+        <include refid="batchUpdateSet"/>
         where id in
         <foreach collection="list" item="item" open="(" separator="," close=")">
             #{item.id}

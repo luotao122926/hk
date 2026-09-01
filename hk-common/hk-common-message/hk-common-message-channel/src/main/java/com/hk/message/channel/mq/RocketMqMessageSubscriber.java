@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.hk.message.core.enums.MessageConsumeResult;
 import com.hk.message.core.gateway.MessageInboundDispatcher;
 import com.hk.message.core.model.MessageEnvelope;
+import com.hk.message.spring.MessageConsumerRegistry;
 import jakarta.annotation.PreDestroy;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.rocketmq.client.consumer.DefaultMQPushConsumer;
@@ -14,6 +15,8 @@ import org.apache.rocketmq.common.message.MessageExt;
 import org.apache.rocketmq.remoting.protocol.heartbeat.MessageModel;
 
 import java.util.List;
+import java.util.LinkedHashSet;
+import java.util.Set;
 
 /**
  * RocketMQ 消息入站订阅器，将消息信封交给统一分发入口处理。
@@ -45,11 +48,13 @@ public class RocketMqMessageSubscriber {
      * @param properties        消息通道配置
      * @param objectMapper      JSON 反序列化器
      * @param inboundDispatcher 消息入站统一分发器
+     * @param consumerRegistry  消费者注册中心
      * @throws MQClientException RocketMQ 消费者启动失败时抛出
      */
     public RocketMqMessageSubscriber(RocketMqMessageProperties properties,
                                      ObjectMapper objectMapper,
-                                     MessageInboundDispatcher inboundDispatcher) throws MQClientException {
+                                     MessageInboundDispatcher inboundDispatcher,
+                                     MessageConsumerRegistry consumerRegistry) throws MQClientException {
         validate(properties);
         this.objectMapper = objectMapper;
         this.inboundDispatcher = inboundDispatcher;
@@ -58,8 +63,16 @@ public class RocketMqMessageSubscriber {
         this.consumer.setNamesrvAddr(properties.getNameServer());
         this.consumer.setMessageModel(MessageModel.BROADCASTING);
         this.consumer.setConsumeMessageBatchMaxSize(1);
-        for (String topic : properties.getConsumerTopics()) {
-            this.consumer.subscribe(topic.trim(), properties.getConsumerTagExpression());
+        Set<String> topics = new LinkedHashSet<>(properties.getConsumerTopics());
+        topics.addAll(consumerRegistry.getTopics());
+        if (topics.isEmpty()) {
+            throw new IllegalArgumentException("RocketMQ 消费主题不能为空，且未找到 @MessageListener 主题");
+        }
+        for (String topic : topics) {
+            String physicalTopic = properties.resolveTopic(topic.trim());
+            this.consumer.subscribe(physicalTopic, properties.getConsumerTagExpression());
+            log.info("RocketMQ 入站消费者已订阅主题，logicalTopic={}，physicalTopic={}，tag={}",
+                    topic.trim(), physicalTopic, properties.getConsumerTagExpression());
         }
         this.consumer.registerMessageListener(this::consume);
         this.consumer.start();
@@ -104,8 +117,8 @@ public class RocketMqMessageSubscriber {
         if (properties.getConsumerGroup() == null || properties.getConsumerGroup().isBlank()) {
             throw new IllegalArgumentException("RocketMQ 消费者组不能为空");
         }
-        if (properties.getConsumerTopics() == null || properties.getConsumerTopics().isEmpty()
-                || properties.getConsumerTopics().stream().anyMatch(topic -> topic == null || topic.isBlank())) {
+        if (properties.getConsumerTopics() != null
+                && properties.getConsumerTopics().stream().anyMatch(topic -> topic == null || topic.isBlank())) {
             throw new IllegalArgumentException("RocketMQ 消费主题不能为空");
         }
         if (properties.getConsumerTagExpression() == null || properties.getConsumerTagExpression().isBlank()) {

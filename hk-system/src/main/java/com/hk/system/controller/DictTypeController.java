@@ -52,7 +52,7 @@ public class DictTypeController extends BaseController {
     /**
      * 查询字典类型详细
      */
-    @GetMapping(value = "/{dictId}")
+    @GetMapping(value = "/getInfo/{dictId}")
     public AjaxResult getInfo(@PathVariable Long dictId) {
         return success(dictTypeConvert.toVo(dictTypeService.getById(dictId)));
     }
@@ -61,7 +61,7 @@ public class DictTypeController extends BaseController {
      * 新增字典类型
      */
     @Log(title = "字典类型", businessType = BusinessType.INSERT)
-    @PostMapping
+    @PostMapping("/add")
     public AjaxResult add(@Validated @RequestBody DictTypeDTO request) {
         DictType dict = dictTypeConvert.toEntity(request);
         if (!dictTypeService.checkDictTypeUnique(dict)) {
@@ -75,7 +75,7 @@ public class DictTypeController extends BaseController {
      * 修改字典类型
      */
     @Log(title = "字典类型", businessType = BusinessType.UPDATE)
-    @PutMapping
+    @PutMapping("/edit")
     public AjaxResult edit(@Validated @RequestBody DictTypeDTO request) {
         DictType dict = dictTypeConvert.toEntity(request);
         if (!dictTypeService.checkDictTypeUnique(dict)) {
@@ -89,7 +89,7 @@ public class DictTypeController extends BaseController {
      * 删除字典类型
      */
     @Log(title = "字典类型", businessType = BusinessType.DELETE)
-    @DeleteMapping("/{dictIds}")
+    @DeleteMapping("/remove/{dictIds}")
     public AjaxResult remove(@PathVariable Long[] dictIds) {
         dictTypeService.deleteDictTypeByIds(dictIds);
         return success();

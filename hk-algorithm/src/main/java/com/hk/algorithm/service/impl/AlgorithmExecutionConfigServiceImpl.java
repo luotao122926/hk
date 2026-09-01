@@ -31,7 +31,7 @@ public class AlgorithmExecutionConfigServiceImpl
      * 根据业务类型和输入类型查询唯一启用配置。
      *
      * @param businessType 算法业务类型
-     * @param inputType 算法输入类型
+     * @param inputType    算法输入类型
      * @return 启用的算法执行配置
      */
     @Override
@@ -71,7 +71,7 @@ public class AlgorithmExecutionConfigServiceImpl
         }
         AlgorithmExecutionConfig config = execution.getConfigId() == null
                 ? getRequired(AlgorithmBusinessType.fromCode(execution.getBusinessType()),
-                        AlgorithmInputType.fromCode(execution.getInputType()))
+                AlgorithmInputType.fromCode(execution.getInputType()))
                 : baseMapper.selectById(execution.getConfigId());
         if (config == null) {
             throw new ServiceException("算法执行配置不存在: " + execution.getConfigId());
@@ -99,17 +99,14 @@ public class AlgorithmExecutionConfigServiceImpl
         if (isBlank(config.getAlgorithmCode())) {
             throw new ServiceException("算法执行配置缺少算法编码: " + config.getConfigId());
         }
+        if (isBlank(config.getAlgorithmRoot())) {
+            throw new ServiceException("算法执行配置缺少算法根目录: " + config.getConfigId());
+        }
         if (config.getFileStorageType() == null) {
             throw new ServiceException("算法执行配置缺少文件存储类型: " + config.getConfigId());
         }
         if (config.getTimeoutSeconds() == null || config.getTimeoutSeconds() <= 0) {
             throw new ServiceException("算法执行配置的超时时间必须大于0: " + config.getConfigId());
-        }
-        if (isEmpty(config.getWindowsCommand()) && isEmpty(config.getLinuxCommand())) {
-            throw new ServiceException("算法执行配置至少需要一个操作系统命令: " + config.getConfigId());
-        }
-        if (isEmpty(config.getTerminalStatusCodes()) || isEmpty(config.getSuccessStatusCodes())) {
-            throw new ServiceException("算法执行配置缺少终态或成功状态编码: " + config.getConfigId());
         }
         MessageChannelType channelType;
         try {
@@ -142,13 +139,4 @@ public class AlgorithmExecutionConfigServiceImpl
         return value == null || value.isBlank();
     }
 
-    /**
-     * 判断字符串列表是否为空。
-     *
-     * @param values 待判断字符串列表
-     * @return 字符串列表是否为空
-     */
-    private boolean isEmpty(List<String> values) {
-        return values == null || values.isEmpty();
-    }
 }

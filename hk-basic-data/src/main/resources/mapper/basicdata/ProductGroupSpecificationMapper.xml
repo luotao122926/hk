@@ -17,7 +17,8 @@
         <result property="updateTime" column="update_time"/>
         <result property="remark" column="remark"/>
     </resultMap>
-    <resultMap id="ProductGroupSpecificationVOResult" type="com.hk.basicdata.domain.vo.ProductGroupSpecificationVO" extends="ProductGroupSpecificationResult"/>
+    <resultMap id="ProductGroupSpecificationVOResult" type="com.hk.basicdata.domain.vo.ProductGroupSpecificationVO"
+               extends="ProductGroupSpecificationResult"/>
 
     <sql id="selectProductGroupSpecificationVo">
         select id,
@@ -39,56 +40,58 @@
     </sql>
 
     <sql id="batchInsertColumns">
-        product_group_id, product_group_code, product_group_name, specification, specification_data, status, create_by, create_time, remark
+        product_group_id
+        , product_group_code, product_group_name, specification, specification_data, status, create_by, create_time, remark
     </sql>
 
     <sql id="batchInsertValues">
         <foreach collection="list" item="item" separator=",">
-            (#{item.productGroupId}, #{item.productGroupCode}, #{item.productGroupName}, #{item.specification}, #{item.specificationData}, #{item.status}, #{item.createBy}, current_timestamp, #{item.remark})
+            (#{item.productGroupId}, #{item.productGroupCode}, #{item.productGroupName}, #{item.specification},
+            #{item.specificationData}, #{item.status}, #{item.createBy}, current_timestamp, #{item.remark})
         </foreach>
     </sql>
 
     <sql id="batchUpdateSet">
         product_group_id = case id
-            <foreach collection="list" item="item">
-                when #{item.id} then #{item.productGroupId}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.productGroupId}
+        </foreach>
         end,
         product_group_code = case id
-            <foreach collection="list" item="item">
-                when #{item.id} then #{item.productGroupCode}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.productGroupCode}
+        </foreach>
         end,
         product_group_name = case id
-            <foreach collection="list" item="item">
-                when #{item.id} then #{item.productGroupName}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.productGroupName}
+        </foreach>
         end,
         specification = case id
-            <foreach collection="list" item="item">
-                when #{item.id} then #{item.specification}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.specification}
+        </foreach>
         end,
         specification_data = case id
-            <foreach collection="list" item="item">
-                when #{item.id} then #{item.specificationData}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.specificationData}
+        </foreach>
         end,
         status = case id
-            <foreach collection="list" item="item">
-                when #{item.id} then #{item.status}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.status}
+        </foreach>
         end,
         update_by = case id
-            <foreach collection="list" item="item">
-                when #{item.id} then #{item.updateBy}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.updateBy}
+        </foreach>
         end,
         update_time = current_timestamp,
         remark = case id
-            <foreach collection="list" item="item">
-                when #{item.id} then #{item.remark}
-            </foreach>
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.remark}
+        </foreach>
         end
     </sql>
 
@@ -97,7 +100,9 @@
             resultMap="ProductGroupSpecificationResult">
         <include refid="selectProductGroupSpecificationVo"/>
         <where>
-            <if test="id != null">and id = #{id}</if>
+            <if test="id != null">
+                and id = #{id}
+            </if>
             <if test="productGroupId != null">
                 and product_group_id = #{productGroupId}
             </if>
@@ -110,29 +115,35 @@
             <if test="specification != null and specification != ''">
                 and specification like concat('%', #{specification}, '%')
             </if>
-            <if test="specificationData != null and specificationData != ''">and specification_data like concat('%', #{specificationData}, '%')</if>
+            <if test="specificationData != null and specificationData != ''">
+                and specification_data like concat('%', #{specificationData}, '%')
+            </if>
             <if test="status != null and status != ''">
                 and status = #{status}
             </if>
-            <if test="remark != null and remark != ''">and remark like concat('%', #{remark}, '%')</if>
+            <if test="remark != null and remark != ''">
+                and remark like concat('%', #{remark}, '%')
+            </if>
         </where>
     </select>
 
     <select id="selectByProductGroupAndSpecification" resultMap="ProductGroupSpecificationResult">
         <include refid="selectProductGroupSpecificationVo"/>
         where product_group_id = #{productGroupId}
-          and specification = #{specification}
+        and specification = #{specification}
         limit 1
     </select>
 
     <insert id="executeBatchInsert">
         insert into product_group_specification (<include refid="batchInsertColumns"/>)
-        values <include refid="batchInsertValues"/>
+        values
+        <include refid="batchInsertValues"/>
     </insert>
 
     <update id="executeBatchUpdate">
         update product_group_specification
-        set <include refid="batchUpdateSet"/>
+        set
+        <include refid="batchUpdateSet"/>
         where id in
         <foreach collection="list" item="item" open="(" separator="," close=")">
             #{item.id}

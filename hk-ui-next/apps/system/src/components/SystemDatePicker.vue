@@ -295,12 +295,14 @@ onBeforeUnmount(() => {
            role="dialog" @keydown="handlePanelKeydown">
         <div class="system-date-picker__header">
           <button aria-label="上个月" class="system-date-picker__nav" type="button" @click="prevMonth">
-            <svg fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"
+            <svg fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
+                 stroke-width="2.2"
                  viewBox="0 0 24 24" width="16"><path d="m15 18-6-6 6-6"/></svg>
           </button>
           <span class="system-date-picker__title">{{ viewYear }} 年 {{ viewMonth + 1 }} 月</span>
           <button aria-label="下个月" class="system-date-picker__nav" type="button" @click="nextMonth">
-            <svg fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"
+            <svg fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
+                 stroke-width="2.2"
                  viewBox="0 0 24 24" width="16"><path d="m9 18 6-6-6-6"/></svg>
           </button>
         </div>

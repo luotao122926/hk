@@ -44,8 +44,8 @@ public class SystemResourceTreeNode {
     /**
      * 创建系统权限树资源节点。
      *
-     * @param id 节点标识
-     * @param label 节点显示名称
+     * @param id       节点标识
+     * @param label    节点显示名称
      * @param menuType 菜单类型
      * @param disabled 是否禁用节点
      */

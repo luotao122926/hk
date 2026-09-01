@@ -1,16 +1,13 @@
 package com.hk.algorithm.domain;
 
 import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
-import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
 import com.hk.common.core.web.domain.BaseEntity;
 import com.hk.common.file.enums.FileStorageType;
 import lombok.Getter;
 import lombok.Setter;
 
-import java.util.List;
 
 /**
  * 算法执行配置实体，按业务类型和输入类型定义算法运行及消息参数。
@@ -45,38 +42,19 @@ public class AlgorithmExecutionConfig extends BaseEntity {
     private String algorithmCode;
 
     /**
+     * 算法执行根目录。
+     */
+    private String algorithmRoot;
+
+    /**
      * 算法文件上传和下载使用的存储类型。
      */
     private FileStorageType fileStorageType;
 
     /**
-     * Windows系统命令参数列表。
-     */
-    @TableField(typeHandler = JacksonTypeHandler.class)
-    private List<String> windowsCommand;
-
-    /**
-     * Linux系统命令参数列表。
-     */
-    @TableField(typeHandler = JacksonTypeHandler.class)
-    private List<String> linuxCommand;
-
-    /**
      * 单次运行最大持续秒数。
      */
     private Long timeoutSeconds;
-
-    /**
-     * 算法终态状态编码列表。
-     */
-    @TableField(typeHandler = JacksonTypeHandler.class)
-    private List<String> terminalStatusCodes;
-
-    /**
-     * 算法成功状态编码列表。
-     */
-    @TableField(typeHandler = JacksonTypeHandler.class)
-    private List<String> successStatusCodes;
 
     /**
      * 算法内部事件消息通道。
@@ -92,6 +70,11 @@ public class AlgorithmExecutionConfig extends BaseEntity {
      * 是否在业务结果解析完成后写入系统提示消息。
      */
     private Boolean notifyEnabled;
+
+    /**
+     * 算法结果上传后是否删除本地执行目录。
+     */
+    private Boolean deleteLocalResult = Boolean.TRUE;
 
     /**
      * 默认系统消息提示类型。

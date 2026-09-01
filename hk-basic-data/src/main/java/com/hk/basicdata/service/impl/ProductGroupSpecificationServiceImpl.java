@@ -1,12 +1,12 @@
 package com.hk.basicdata.service.impl;
 
-import com.hk.common.core.mybatis.service.BatchServiceImpl;
 import com.hk.basicdata.domain.ProductGroup;
 import com.hk.basicdata.domain.ProductGroupSpecification;
 import com.hk.basicdata.mapper.ProductGroupMapper;
 import com.hk.basicdata.mapper.ProductGroupSpecificationMapper;
 import com.hk.basicdata.service.IProductGroupSpecificationService;
 import com.hk.common.core.exception.ServiceException;
+import com.hk.common.core.mybatis.service.BatchServiceImpl;
 import com.hk.common.core.utils.StringUtils;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;

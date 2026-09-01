@@ -5,7 +5,7 @@ import com.hk.message.core.consumer.MessageConsumer;
 import com.hk.message.core.enums.MessageChannelType;
 import com.hk.message.core.enums.MessageConsumeMode;
 import com.hk.message.core.enums.MessageConsumeResult;
-import com.hk.message.core.gateway.MessageConsumeGateway;
+import com.hk.message.core.persistence.IMessageConsumeService;
 import com.hk.message.core.model.MessageConsumeContext;
 import com.hk.message.core.model.MessageEnvelope;
 import org.junit.jupiter.api.Test;
@@ -32,7 +32,7 @@ class AbstractMessageConsumeTemplateTest {
         MessageConsumerRegistry consumerRegistry = new MessageConsumerRegistry();
         CountingMessageConsumer consumer = new CountingMessageConsumer();
         consumerRegistry.postProcessAfterInitialization(consumer, "countingMessageConsumer");
-        MessageConsumeGateway consumeGateway = mock(MessageConsumeGateway.class);
+        IMessageConsumeService consumeGateway = mock(IMessageConsumeService.class);
         DefaultMessageConsumeTemplate consumeTemplate = new DefaultMessageConsumeTemplate(
                 consumerRegistry, consumeGateway);
         MessageEnvelope envelope = MessageEnvelope.builder()
@@ -90,3 +90,5 @@ class AbstractMessageConsumeTemplateTest {
         }
     }
 }
+
+

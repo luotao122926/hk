@@ -81,24 +81,58 @@
         where post_code = #{postCode} limit 1
     </select>
 
-    <sql id="batchInsertColumns">post_code, post_name, post_sort, status, create_by, create_time, update_by, update_time, remark</sql>
-    <sql id="batchInsertValues">#{item.postCode}, #{item.postName}, #{item.postSort}, #{item.status}, #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime}, #{item.remark}</sql>
+    <sql id="batchInsertColumns">
+        post_code
+        , post_name, post_sort, status, create_by, create_time, update_by, update_time, remark
+    </sql>
+    <sql id="batchInsertValues">
+        #{item.postCode}
+        ,
+        #{item.postName},
+        #{item.postSort},
+        #{item.status},
+        #{item.createBy},
+        #{item.createTime},
+        #{item.updateBy},
+        #{item.updateTime},
+        #{item.remark}
+    </sql>
     <sql id="batchUpdateSet">
-        post_code = case post_id <foreach collection="list" item="item">when #{item.postId} then #{item.postCode}</foreach> else post_code end,
-        post_name = case post_id <foreach collection="list" item="item">when #{item.postId} then #{item.postName}</foreach> else post_name end,
-        post_sort = case post_id <foreach collection="list" item="item">when #{item.postId} then #{item.postSort}</foreach> else post_sort end,
-        status = case post_id <foreach collection="list" item="item">when #{item.postId} then #{item.status}</foreach> else status end,
-        update_by = case post_id <foreach collection="list" item="item">when #{item.postId} then #{item.updateBy}</foreach> else update_by end,
-        update_time = case post_id <foreach collection="list" item="item">when #{item.postId} then #{item.updateTime}</foreach> else update_time end,
-        remark = case post_id <foreach collection="list" item="item">when #{item.postId} then #{item.remark}</foreach> else remark end
+        post_code = case post_id <foreach collection="list" item="item">
+        when #{item.postId} then #{item.postCode}
+    </foreach> else post_code end,
+        post_name = case post_id <foreach collection="list" item="item">
+        when #{item.postId} then #{item.postName}
+    </foreach> else post_name end,
+        post_sort = case post_id <foreach collection="list" item="item">
+        when #{item.postId} then #{item.postSort}
+    </foreach> else post_sort end,
+        status = case post_id <foreach collection="list" item="item">
+        when #{item.postId} then #{item.status}
+    </foreach> else status end,
+        update_by = case post_id <foreach collection="list" item="item">
+        when #{item.postId} then #{item.updateBy}
+    </foreach> else update_by end,
+        update_time = case post_id <foreach collection="list" item="item">
+        when #{item.postId} then #{item.updateTime}
+    </foreach> else update_time end,
+        remark = case post_id <foreach collection="list" item="item">
+        when #{item.postId} then #{item.remark}
+    </foreach> else remark end
     </sql>
 
     <insert id="executeBatchInsert" parameterType="java.util.List" useGeneratedKeys="true" keyProperty="postId">
         insert into sys_post (<include refid="batchInsertColumns"/>) values
-        <foreach collection="list" item="item" separator=",">(<include refid="batchInsertValues"/>)</foreach>
+        <foreach collection="list" item="item" separator=",">
+            (<include refid="batchInsertValues"/>)
+        </foreach>
     </insert>
     <update id="executeBatchUpdate" parameterType="java.util.List">
-        update sys_post set <include refid="batchUpdateSet"/> where post_id in
-        <foreach collection="list" item="item" open="(" separator="," close=")">#{item.postId}</foreach>
+        update sys_post set
+        <include refid="batchUpdateSet"/>
+        where post_id in
+        <foreach collection="list" item="item" open="(" separator="," close=")">
+            #{item.postId}
+        </foreach>
     </update>
 </mapper>

@@ -17,11 +17,7 @@ import com.hk.system.api.model.LoginUser;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
@@ -92,7 +88,7 @@ public class TokenController {
         return R.ok();
     }
 
-    @PostMapping("refresh")
+    @PostMapping("/refresh")
     public R<?> refresh(HttpServletRequest request) {
         LoginUser loginUser = tokenService.getLoginUser(request);
         if (StringUtils.isNotNull(loginUser)) {
@@ -115,7 +111,7 @@ public class TokenController {
     /**
      * 解锁屏幕
      */
-    @PostMapping("/unlockscreen")
+    @PostMapping("/unlockScreen")
     public R<?> unlockScreen(@RequestBody UnLockBody unLockBody) {
         sysLoginService.unlock(unLockBody.getPassword());
         return R.ok();

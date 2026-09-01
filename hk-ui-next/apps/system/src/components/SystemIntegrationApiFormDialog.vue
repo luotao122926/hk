@@ -124,8 +124,8 @@ function handleSubmit() {
         </label>
         <div class="dialog-field">
           <span>是否分批</span>
-          <SystemBooleanSwitch v-model="localModel.batchEnabled" :active-value="true" aria-label="是否分批"
-                               :inactive-value="false"/>
+          <SystemBooleanSwitch v-model="localModel.batchEnabled" :active-value="true" :inactive-value="false"
+                               aria-label="是否分批"/>
         </div>
         <label class="dialog-field">
           <span>分批参数位置</span>
@@ -163,8 +163,8 @@ function handleSubmit() {
         </label>
         <div class="dialog-field">
           <span>启用状态</span>
-          <SystemBooleanSwitch v-model="localModel.enabled" :active-value="true" active-label="启用"
-                               aria-label="启用状态" :inactive-value="false" inactive-label="停用"/>
+          <SystemBooleanSwitch v-model="localModel.enabled" :active-value="true" :inactive-value="false"
+                               active-label="启用" aria-label="启用状态" inactive-label="停用"/>
         </div>
         <label class="dialog-field dialog-field--full">
           <span>备注</span>

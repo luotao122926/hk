@@ -71,7 +71,7 @@ public interface SystemMapper extends BatchMapper<System> {
     /**
      * 统计指定类型的系统数量，并可排除当前编辑记录。
      *
-     * @param systemType 系统类型
+     * @param systemType      系统类型
      * @param excludeSystemId 统计时排除的系统标识
      * @return 符合条件的记录数量
      */

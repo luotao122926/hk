@@ -34,25 +34,27 @@ function handleSubmit() {
 <template>
   <BasicDataFormDialog :error-message="errorMessage" :loading="loading" :open="open" :title="title"
                        eyebrow="客户资料" @close="emit('close')" @submit="handleSubmit">
-        <div class="customer-dialog__grid system-dialog-grid">
-          <label><span>客户编码</span><input v-model.trim="localModel.customerCode" maxlength="64"
-                                             placeholder="请输入客户编码"/></label>
-          <label><span>客户名称</span><input v-model.trim="localModel.customerName" maxlength="100"
-                                             placeholder="请输入客户名称"/></label>
-          <label><span>客户等级</span><input v-model.trim="localModel.customerLevel" maxlength="20"
-                                             placeholder="请输入客户等级"/></label>
-          <label>
-            <span>联系方式</span>
-            <input v-model.trim="localModel.contactPhone" inputmode="tel" maxlength="32"
-                   placeholder="例如 +86-13800138000"/>
-            <small>支持区号与手机号组合，也可直接填写手机号</small>
-          </label>
-          <label class="customer-dialog__full"><span>地址</span><input v-model.trim="localModel.address" maxlength="500"
-                                                                       placeholder="请输入客户地址"/></label>
-          <label><span>状态</span><BasicDataStatusSwitch v-model="localModel.status"/></label>
-          <label class="customer-dialog__full"><span>备注</span><textarea v-model="localModel.remark" maxlength="500"
-                                                                          placeholder="请输入备注" rows="3"/></label>
-        </div>
+    <div class="customer-dialog__grid system-dialog-grid">
+      <label><span>客户编码</span><input v-model.trim="localModel.customerCode" maxlength="64"
+                                         placeholder="请输入客户编码"/></label>
+      <label><span>客户名称</span><input v-model.trim="localModel.customerName" maxlength="100"
+                                         placeholder="请输入客户名称"/></label>
+      <label><span>客户等级</span><input v-model.trim="localModel.customerLevel" maxlength="20"
+                                         placeholder="请输入客户等级"/></label>
+      <label>
+        <span>联系方式</span>
+        <input v-model.trim="localModel.contactPhone" inputmode="tel" maxlength="32"
+               placeholder="例如 +86-13800138000"/>
+        <small>支持区号与手机号组合，也可直接填写手机号</small>
+      </label>
+      <label class="customer-dialog__full"><span>地址</span><input v-model.trim="localModel.address" maxlength="500"
+                                                                   placeholder="请输入客户地址"/></label>
+      <label><span>状态</span>
+        <BasicDataStatusSwitch v-model="localModel.status"/>
+      </label>
+      <label class="customer-dialog__full"><span>备注</span><textarea v-model="localModel.remark" maxlength="500"
+                                                                      placeholder="请输入备注" rows="3"/></label>
+    </div>
   </BasicDataFormDialog>
 </template>
 

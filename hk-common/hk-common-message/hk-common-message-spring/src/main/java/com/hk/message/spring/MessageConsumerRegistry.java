@@ -63,6 +63,18 @@ public class MessageConsumerRegistry implements BeanPostProcessor {
     }
 
     /**
+     * 获取已注册消费者声明的全部主题。
+     *
+     * @return 去重后的逻辑主题集合
+     */
+    public java.util.Set<String> getTopics() {
+        return registrations.values().stream()
+                .map(MessageConsumerRegistration::topic)
+                .filter(topic -> topic != null && !topic.isBlank())
+                .collect(java.util.stream.Collectors.toUnmodifiableSet());
+    }
+
+    /**
      * 注册消费者并拒绝空编码或重复编码。
      *
      * @param registration 待注册的消费者定义

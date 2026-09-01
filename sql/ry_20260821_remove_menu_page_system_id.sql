@@ -9,14 +9,16 @@ create table sys_menu_page_new_20260821
     menu_id bigint(20) not null comment '菜单ID',
     page_id bigint(20) not null comment '页面ID',
     primary key (menu_id, page_id),
-    key idx_sys_menu_page_page (page_id)
+    key     idx_sys_menu_page_page (page_id)
 ) engine = innodb comment = '菜单和页面关联表';
 
-insert ignore into sys_menu_page_new_20260821 (menu_id, page_id)
+insert
+ignore into sys_menu_page_new_20260821 (menu_id, page_id)
 select menu_id, page_id
 from sys_menu_page;
 
-rename table sys_menu_page to sys_menu_page_backup_20260821,
+rename
+table sys_menu_page to sys_menu_page_backup_20260821,
     sys_menu_page_new_20260821 to sys_menu_page;
 
 drop table sys_menu_page_backup_20260821;

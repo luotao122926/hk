@@ -26,8 +26,8 @@ public interface BomMapper extends BatchMapper<Bom> {
      * 根据父件、物料和版本查询标准BOM数据。
      *
      * @param parentMaterialCode 父件编码
-     * @param materialCode 物料编码
-     * @param version 版本号
+     * @param materialCode       物料编码
+     * @param version            版本号
      * @return 标准BOM数据，不存在时返回空
      */
     Bom selectByBusinessKey(@Param("parentMaterialCode") String parentMaterialCode,

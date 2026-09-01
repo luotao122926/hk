@@ -58,7 +58,7 @@ public class CustomerController extends BaseController {
      * @param id 客户标识
      * @return 客户详情
      */
-    @GetMapping("/{id}")
+    @GetMapping("/getInfo/{id}")
     public AjaxResult getInfo(@PathVariable Long id) {
         return success(customerConvert.toVo(customerService.getById(id)));
     }
@@ -70,7 +70,7 @@ public class CustomerController extends BaseController {
      * @return 操作结果
      */
     @Log(title = "客户管理", businessType = BusinessType.INSERT)
-    @PostMapping
+    @PostMapping("/add")
     public AjaxResult add(@Validated @RequestBody CustomerDTO dto) {
         Customer customer = customerConvert.toEntity(dto);
         if (!customerService.checkCustomerCodeUnique(customer)) {
@@ -87,7 +87,7 @@ public class CustomerController extends BaseController {
      * @return 操作结果
      */
     @Log(title = "客户管理", businessType = BusinessType.UPDATE)
-    @PutMapping
+    @PutMapping("/edit")
     public AjaxResult edit(@Validated @RequestBody CustomerDTO dto) {
         Customer customer = customerConvert.toEntity(dto);
         if (!customerService.checkCustomerCodeUnique(customer)) {
@@ -104,7 +104,7 @@ public class CustomerController extends BaseController {
      * @return 操作结果
      */
     @Log(title = "客户管理", businessType = BusinessType.DELETE)
-    @DeleteMapping("/{ids}")
+    @DeleteMapping("/remove/{ids}")
     public AjaxResult remove(@PathVariable Long[] ids) {
         return toAjax(customerService.deleteCustomerByIds(ids));
     }

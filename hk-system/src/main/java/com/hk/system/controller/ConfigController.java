@@ -55,7 +55,7 @@ public class ConfigController extends BaseController {
     /**
      * 根据参数编号获取详细信息
      */
-    @GetMapping(value = "/{configId}")
+    @GetMapping(value = "/getInfo/{configId}")
     public AjaxResult getInfo(@PathVariable Long configId) {
         return success(configConvert.toVo(configService.getById(configId)));
     }
@@ -63,7 +63,7 @@ public class ConfigController extends BaseController {
     /**
      * 根据参数键名查询参数值
      */
-    @GetMapping(value = "/configKey/{configKey}")
+    @GetMapping(value = "/getConfigKey/{configKey}")
     public AjaxResult getConfigKey(@PathVariable String configKey) {
         return success(configService.selectConfigByKey(configKey));
     }
@@ -72,7 +72,7 @@ public class ConfigController extends BaseController {
      * 新增参数配置
      */
     @Log(title = "参数管理", businessType = BusinessType.INSERT)
-    @PostMapping
+    @PostMapping("/add")
     public AjaxResult add(@Validated @RequestBody ConfigDTO request) {
         Config config = configConvert.toEntity(request);
         if (!configService.checkConfigKeyUnique(config)) {
@@ -86,7 +86,7 @@ public class ConfigController extends BaseController {
      * 修改参数配置
      */
     @Log(title = "参数管理", businessType = BusinessType.UPDATE)
-    @PutMapping
+    @PutMapping("/edit")
     public AjaxResult edit(@Validated @RequestBody ConfigDTO request) {
         Config config = configConvert.toEntity(request);
         if (!configService.checkConfigKeyUnique(config)) {
@@ -100,7 +100,7 @@ public class ConfigController extends BaseController {
      * 删除参数配置
      */
     @Log(title = "参数管理", businessType = BusinessType.DELETE)
-    @DeleteMapping("/{configIds}")
+    @DeleteMapping("/remove/{configIds}")
     public AjaxResult remove(@PathVariable Long[] configIds) {
         configService.deleteConfigByIds(configIds);
         return success();

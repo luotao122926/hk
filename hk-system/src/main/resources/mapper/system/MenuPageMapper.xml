@@ -6,10 +6,12 @@
         <id property="pageId" column="page_id"/>
     </resultMap>
     <sql id="baseColumns">
-        menu_id, page_id
+        menu_id
+        , page_id
     </sql>
     <sql id="batchInsertColumns">
-        menu_id, page_id
+        menu_id
+        , page_id
     </sql>
     <sql id="batchInsertValues">
         <foreach collection="list" item="item" separator=",">
@@ -17,7 +19,9 @@
         </foreach>
     </sql>
     <select id="selectMenuPageList" resultMap="Result">
-        select <include refid="baseColumns"/> from sys_menu_page
+        select
+        <include refid="baseColumns"/>
+        from sys_menu_page
         <where>
             <if test="query.menuId != null">
                 and menu_id=#{query.menuId}
@@ -28,13 +32,15 @@
         </where>
     </select>
     <select id="selectByPageId" resultMap="Result">
-        select <include refid="baseColumns"/>
+        select
+        <include refid="baseColumns"/>
         from sys_menu_page
         where page_id = #{pageId}
         order by menu_id limit 1
     </select>
     <select id="selectByMenuIds" resultMap="Result">
-        select <include refid="baseColumns"/>
+        select
+        <include refid="baseColumns"/>
         from sys_menu_page
         where menu_id in
         <foreach collection="menuIds" item="menuId" open="(" separator="," close=")">
@@ -50,7 +56,8 @@
     </select>
     <insert id="executeBatchInsert">
         insert ignore into sys_menu_page (<include refid="batchInsertColumns"/>)
-        values <include refid="batchInsertValues"/>
+        values
+        <include refid="batchInsertValues"/>
     </insert>
     <delete id="deleteByPageIds">
         delete from sys_menu_page where page_id in
@@ -69,6 +76,16 @@
         where menu_id = #{menuId}
     </select>
 
-    <sql id="batchUpdateSet">menu_id = menu_id</sql>
-    <update id="executeBatchUpdate" parameterType="java.util.List">update sys_menu_page set <include refid="batchUpdateSet"/> where <foreach collection="list" item="item" separator=" or ">(menu_id = #{item.menuId} and page_id = #{item.pageId})</foreach></update>
+    <sql id="batchUpdateSet">
+        menu_id
+        = menu_id
+    </sql>
+    <update id="executeBatchUpdate" parameterType="java.util.List">
+        update sys_menu_page set
+        <include refid="batchUpdateSet"/>
+        where
+        <foreach collection="list" item="item" separator=" or ">
+            (menu_id = #{item.menuId} and page_id = #{item.pageId})
+        </foreach>
+    </update>
 </mapper>

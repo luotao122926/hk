@@ -68,7 +68,7 @@ public class ProductGroupController extends BaseController {
      *
      * @return 产品组下拉选项
      */
-    @GetMapping("/options/label-value")
+    @GetMapping("/labelValueOptions")
     public AjaxResult labelValueOptions() {
         List<LabelValue<Long>> options = productGroupService.selectProductGroupOptions().stream()
                 .map(item -> new LabelValue<>(item.getProductGroupName(), item.getId()))
@@ -82,7 +82,7 @@ public class ProductGroupController extends BaseController {
      * @param id 产品组标识
      * @return 产品组详情
      */
-    @GetMapping("/{id}")
+    @GetMapping("/getInfo/{id}")
     public AjaxResult getInfo(@PathVariable Long id) {
         return success(productGroupConvert.toVo(productGroupService.getById(id)));
     }
@@ -94,7 +94,7 @@ public class ProductGroupController extends BaseController {
      * @return 操作结果
      */
     @Log(title = "产品组管理", businessType = BusinessType.INSERT)
-    @PostMapping
+    @PostMapping("/add")
     public AjaxResult add(@Validated @RequestBody ProductGroupDTO dto) {
         ProductGroup productGroup = productGroupConvert.toEntity(dto);
         if (!productGroupService.checkProductGroupCodeUnique(productGroup)) {
@@ -111,7 +111,7 @@ public class ProductGroupController extends BaseController {
      * @return 操作结果
      */
     @Log(title = "产品组管理", businessType = BusinessType.UPDATE)
-    @PutMapping
+    @PutMapping("/edit")
     public AjaxResult edit(@Validated @RequestBody ProductGroupDTO dto) {
         ProductGroup productGroup = productGroupConvert.toEntity(dto);
         if (!productGroupService.checkProductGroupCodeUnique(productGroup)) {
@@ -128,7 +128,7 @@ public class ProductGroupController extends BaseController {
      * @return 操作结果
      */
     @Log(title = "产品组管理", businessType = BusinessType.DELETE)
-    @DeleteMapping("/{ids}")
+    @DeleteMapping("/remove/{ids}")
     public AjaxResult remove(@PathVariable Long[] ids) {
         return toAjax(productGroupService.deleteProductGroupByIds(ids));
     }

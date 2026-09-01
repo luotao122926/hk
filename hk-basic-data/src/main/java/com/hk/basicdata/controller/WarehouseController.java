@@ -58,7 +58,7 @@ public class WarehouseController extends BaseController {
      * @param id 仓库标识
      * @return 仓库详情
      */
-    @GetMapping("/{id}")
+    @GetMapping("/getInfo/{id}")
     public AjaxResult getInfo(@PathVariable Long id) {
         return success(warehouseConvert.toVo(warehouseService.getById(id)));
     }
@@ -70,7 +70,7 @@ public class WarehouseController extends BaseController {
      * @return 操作结果
      */
     @Log(title = "仓库管理", businessType = BusinessType.INSERT)
-    @PostMapping
+    @PostMapping("/add")
     public AjaxResult add(@Validated @RequestBody WarehouseDTO dto) {
         Warehouse warehouse = warehouseConvert.toEntity(dto);
         if (!warehouseService.checkWarehouseCodeUnique(warehouse)) {
@@ -88,7 +88,7 @@ public class WarehouseController extends BaseController {
      * @return 操作结果
      */
     @Log(title = "仓库管理", businessType = BusinessType.UPDATE)
-    @PutMapping
+    @PutMapping("/edit")
     public AjaxResult edit(@Validated @RequestBody WarehouseDTO dto) {
         Warehouse warehouse = warehouseConvert.toEntity(dto);
         if (!warehouseService.checkWarehouseCodeUnique(warehouse)) {
@@ -106,7 +106,7 @@ public class WarehouseController extends BaseController {
      * @return 操作结果
      */
     @Log(title = "仓库管理", businessType = BusinessType.DELETE)
-    @DeleteMapping("/{ids}")
+    @DeleteMapping("/remove/{ids}")
     public AjaxResult remove(@PathVariable Long[] ids) {
         return toAjax(warehouseService.deleteWarehouseByIds(ids));
     }

@@ -56,7 +56,7 @@ public class DictDataController extends BaseController {
     /**
      * 查询字典数据详细
      */
-    @GetMapping(value = "/{dictCode}")
+    @GetMapping(value = "/getInfo/{dictCode}")
     public AjaxResult getInfo(@PathVariable Long dictCode) {
         return success(dictDataConvert.toVo(dictDataService.getById(dictCode)));
     }
@@ -64,7 +64,7 @@ public class DictDataController extends BaseController {
     /**
      * 根据字典类型查询字典数据信息
      */
-    @GetMapping(value = "/type/{dictType}")
+    @GetMapping(value = "/dictType/{dictType}")
     public AjaxResult dictType(@PathVariable String dictType) {
         List<DictData> data = dictTypeService.selectDictDataByType(dictType);
         if (StringUtils.isNull(data)) {
@@ -77,7 +77,7 @@ public class DictDataController extends BaseController {
      * 新增字典数据
      */
     @Log(title = "字典数据", businessType = BusinessType.INSERT)
-    @PostMapping
+    @PostMapping("/add")
     public AjaxResult add(@Validated @RequestBody DictDataDTO request) {
         DictData dict = dictDataConvert.toEntity(request);
         dict.setCreateBy(SecurityUtils.getUsername());
@@ -88,7 +88,7 @@ public class DictDataController extends BaseController {
      * 修改保存字典数据
      */
     @Log(title = "字典数据", businessType = BusinessType.UPDATE)
-    @PutMapping
+    @PutMapping("/edit")
     public AjaxResult edit(@Validated @RequestBody DictDataDTO request) {
         DictData dict = dictDataConvert.toEntity(request);
         dict.setUpdateBy(SecurityUtils.getUsername());
@@ -99,7 +99,7 @@ public class DictDataController extends BaseController {
      * 删除字典数据
      */
     @Log(title = "字典数据", businessType = BusinessType.DELETE)
-    @DeleteMapping("/{dictCodes}")
+    @DeleteMapping("/remove/{dictCodes}")
     public AjaxResult remove(@PathVariable Long[] dictCodes) {
         dictDataService.deleteDictDataByIds(dictCodes);
         return success();

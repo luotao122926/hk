@@ -43,8 +43,9 @@ onMounted(fetchEquipments)
     <section class="equipment-filter-band hk-panel basic-data-toolbar">
       <SystemDynamicQueryBar :loading="loading" :query="query" @reset="handleReset" @search="handleSearch">
         <template #actions>
-        <button class="equipment-command equipment-command--primary basic-data-command basic-data-command--primary"
-                data-button-name="新增" type="button" @click="openCreateForm">新增</button>
+          <button class="equipment-command equipment-command--primary basic-data-command basic-data-command--primary"
+                  data-button-name="新增" type="button" @click="openCreateForm">新增
+          </button>
         </template>
       </SystemDynamicQueryBar>
     </section>
@@ -77,7 +78,8 @@ onMounted(fetchEquipments)
             <td class="system-table-operation-cell">
               <div class="equipment-row-actions basic-data-row-actions">
                 <button data-button-name="编辑" type="button" @click="openEditForm(row.id || '')">编辑</button>
-                <button class="is-danger" data-button-name="删除" type="button" @click="handleDelete(row.id || 0, row.equipmentName)">删除
+                <button class="is-danger" data-button-name="删除" type="button"
+                        @click="handleDelete(row.id || 0, row.equipmentName)">删除
                 </button>
               </div>
             </td>
@@ -88,7 +90,7 @@ onMounted(fetchEquipments)
         <div v-else class="equipment-empty">暂无设备数据</div>
       </div>
       <SystemPagination v-model:page-num="query.pageNum" v-model:page-size="query.pageSize" :total="total"
-                           @change="fetchEquipments"/>
+                        @change="fetchEquipments"/>
     </section>
 
     <EquipmentFormDialog :error-message="dialogError" :loading="saving" :model-value="formModel"

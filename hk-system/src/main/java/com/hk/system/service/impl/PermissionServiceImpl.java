@@ -83,9 +83,9 @@ public class PermissionServiceImpl implements IPermissionService {
     /**
      * 递归收集菜单及其子菜单下的列权限。
      *
-     * @param scopes 列权限范围
+     * @param scopes   列权限范围
      * @param systemId 系统标识
-     * @param menu 菜单资源
+     * @param menu     菜单资源
      */
     private void collectColumnPermissionScopes(Map<String, Set<String>> scopes, Long systemId,
                                                PermissionResource.MenuResource menu) {
@@ -100,10 +100,10 @@ public class PermissionServiceImpl implements IPermissionService {
     /**
      * 递归收集页面及其子页面的列权限。
      *
-     * @param scopes 列权限范围
+     * @param scopes   列权限范围
      * @param systemId 系统标识
-     * @param menuId 菜单标识
-     * @param page 页面资源
+     * @param menuId   菜单标识
+     * @param page     页面资源
      */
     private void collectPageColumnPermissionScopes(Map<String, Set<String>> scopes, Long systemId,
                                                    Long menuId, PermissionResource.PageResource page) {
