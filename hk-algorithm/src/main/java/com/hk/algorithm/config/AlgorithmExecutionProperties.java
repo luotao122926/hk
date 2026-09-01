@@ -3,6 +3,7 @@ package com.hk.algorithm.config;
 import lombok.Getter;
 import lombok.Setter;
 import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.context.annotation.Configuration;
 
 /**
  * 算法执行配置属性。
@@ -10,6 +11,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  * @author hk
  * @date 2026-07-29 16:20:00
  */
+@Configuration
 @ConfigurationProperties(prefix = "hk.algorithm")
 @Getter
 @Setter

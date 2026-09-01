@@ -27,6 +27,10 @@ import java.util.stream.Stream;
 @Service
 public class AlgorithmStorageService {
 
+    private static final String INPUT = "input";
+
+    private static final String OUTPUT = "output";
+
     private final IAlgorithmExecutionConfigService executionConfigService;
 
     /**
@@ -49,17 +53,38 @@ public class AlgorithmStorageService {
     public String saveSubmittedFileLocally(long executionId,
                                            MultipartFile file,
                                            AlgorithmExecutionConfig config) {
-        String originalName = sanitizeFileName(file.getOriginalFilename());
-        Path inputDirectory = Path.of(config.getAlgorithmRoot()).toAbsolutePath().normalize()
-                .resolve(String.valueOf(executionId)).resolve("input").normalize();
+        return saveSubmittedFilesLocally(executionId, List.of(file), config).get(0);
+    }
+
+    /**
+     * 将多个提交的算法输入文件保存到本地执行目录。
+     *
+     * @param executionId 执行日志主键
+     * @param files 上传文件列表
+     * @param config 算法执行配置
+     * @return 本地文件路径列表
+     */
+    public List<String> saveSubmittedFilesLocally(long executionId,
+                                                  List<MultipartFile> files,
+                                                  AlgorithmExecutionConfig config) {
+        if (files == null || files.isEmpty()) {
+            throw new ServiceException("算法输入文件不能为空");
+        }
+        List<String> localFiles = new ArrayList<>(files.size());
+        Path inputDirectory = Path.of(config.getAlgorithmRoot()).toAbsolutePath().resolve(INPUT)
+                .resolve(String.valueOf(executionId)).normalize();
         try {
             Files.createDirectories(inputDirectory);
-            Path target = inputDirectory.resolve(originalName).normalize();
-            if (!target.startsWith(inputDirectory)) {
-                throw new ServiceException("算法输入文件路径超出受控目录");
+            for (MultipartFile file : files) {
+                String originalName = sanitizeFileName(file.getOriginalFilename());
+                Path target = inputDirectory.resolve(originalName).normalize();
+                if (!target.startsWith(inputDirectory)) {
+                    throw new ServiceException("算法输入文件路径超出受控目录");
+                }
+                file.transferTo(target);
+                localFiles.add(target.toString());
             }
-            file.transferTo(target);
-            return target.toString();
+            return localFiles;
         } catch (ServiceException exception) {
             throw exception;
         } catch (Exception exception) {
@@ -77,7 +102,7 @@ public class AlgorithmStorageService {
         if (inputFiles == null || inputFiles.isEmpty()) {
             throw new ServiceException("算法扩展未生成输入文件");
         }
-        uploadFiles(context.getExecution(), context.getWorkspace().inputDirectory(), inputFiles, "input");
+        uploadFiles(context.getExecution(), context.getWorkspace().inputDirectory(), inputFiles, INPUT);
     }
 
     /**
@@ -92,7 +117,10 @@ public class AlgorithmStorageService {
         try (Stream<Path> paths = Files.walk(context.getWorkspace().outputDirectory())) {
             paths.filter(Files::isRegularFile).forEach(outputFiles::add);
         }
-        return uploadFiles(context.getExecution(), context.getWorkspace().outputDirectory(), outputFiles, "output");
+        if (outputFiles.isEmpty()) {
+            return null;
+        }
+        return uploadFiles(context.getExecution(), context.getWorkspace().outputDirectory(), outputFiles, OUTPUT);
     }
 
     /**
@@ -127,8 +155,8 @@ public class AlgorithmStorageService {
         request.setStorageType(execution.getFileStorageType());
         request.setTargetFileKey(relativeKey(execution, remoteDirectory));
         List<FileInfo> results = FileUploadUtils.uploadBatch(request);
-        if (results == null || results.isEmpty()) {
-            throw new ServiceException("文件服务未返回算法上传结果");
+        if (results == null || results.size() != multipartFiles.size()) {
+            throw new ServiceException("文件服务返回的算法上传结果数量不完整");
         }
         return requiredFileKey(results.get(0));
     }

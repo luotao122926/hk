@@ -70,7 +70,9 @@ public class AlgorithmMessageConsumer implements MessageConsumer {
         AlgorithmExecutionLog execution = executionService.getRequired(message.getExecutionId());
         try {
             if (message.getScene() == AlgorithmMessageScene.SUBMITTED) {
-                consumeSubmitted(execution, message);
+                if (!executionService.queueAfterAssembly(execution.getExecutionId())) {
+                    throw new IllegalStateException("算法输入组装状态已变化");
+                }
                 executionCoordinator.dispatchAvailable();
                 return;
             }
@@ -100,20 +102,6 @@ public class AlgorithmMessageConsumer implements MessageConsumer {
             return false;
         }
         return true;
-    }
-
-    /**
-     * 处理提交消息并将任务推进到等待执行状态。
-     *
-     * @param execution 执行日志
-     * @param message 算法消息
-     * @throws Exception 状态推进失败时抛出
-     */
-    private void consumeSubmitted(AlgorithmExecutionLog execution,
-                                  AlgorithmMessage message) throws Exception {
-        if (!executionService.queueAfterAssembly(execution.getExecutionId())) {
-            throw new IllegalStateException("算法输入组装状态已变化");
-        }
     }
 
     /**

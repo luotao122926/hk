@@ -41,6 +41,9 @@ public class AlgorithmExecutionApplicationService {
      */
     private final AlgorithmMessageService messageService;
 
+    /**
+     * 算法执行流水线。
+     */
     private final AlgorithmExecutionPipeline executionPipeline;
 
     /**
@@ -62,15 +65,14 @@ public class AlgorithmExecutionApplicationService {
     }
 
     /**
-     * 使用JSON业务数据提交新的算法执行任务。
+     * 接收内部Feign传入的动态JSON，并交由对应业务扩展生成输入文件。
      *
      * @param businessType 算法业务类型
      * @param businessData JSON业务输入数据
      * @return 算法提交结果
      */
     public AlgorithmSubmitResult submitJson(AlgorithmBusinessType businessType, JsonNode businessData) {
-        AlgorithmExecutionConfig config = executionConfigService.getRequired(
-                businessType, AlgorithmInputType.JSON);
+        AlgorithmExecutionConfig config = executionConfigService.getRequired(businessType, AlgorithmInputType.JSON);
         AlgorithmExecutionLog execution = createExecution(IdWorker.getId(), businessType, AlgorithmInputType.JSON, config);
         prepareInput(execution, businessData);
         return submit(execution);

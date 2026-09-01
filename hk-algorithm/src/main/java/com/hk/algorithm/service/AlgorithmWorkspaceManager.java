@@ -12,7 +12,6 @@ import java.nio.file.Path;
 
 /**
  * 算法工作空间管理服务，负责创建和清理默认的受控工作空间。
- * 业务扩展可覆盖工作空间解析规则，以适配不同算法的目录布局。
  *
  * @author hk
  * @date 2026-09-01 10:00:00
@@ -57,8 +56,7 @@ public class AlgorithmWorkspaceManager {
         if (!workDirectory.startsWith(root)) {
             throw new ServiceException("算法执行目录超出受控根目录");
         }
-        return new AlgorithmWorkspace(
-                workDirectory,
+        return new AlgorithmWorkspace(workDirectory,
                 workDirectory.resolve(inputDirectoryName),
                 workDirectory.resolve(outputDirectoryName),
                 workDirectory.resolve(statusFileName),
@@ -88,4 +86,5 @@ public class AlgorithmWorkspaceManager {
         } catch (Exception ignored) {
         }
     }
+
 }

@@ -32,7 +32,7 @@ AlgorithmExecutionCoordinator
 ## 执行流程
 
 ```text
-1. 前端上传文件，或者内部提交 JsonNode
+1. 前端上传文件，或者内部提交继承 `AlgorithmInputBase` 的业务输入模型
 2. 创建执行日志并立即生成算法执行输入文件
 3. 按 `upload_enabled` 配置决定是否上传输入目录下的全部文件
 4. 仅发送不携带业务数据的 SUBMITTED 消息
@@ -62,7 +62,7 @@ AlgorithmExecutionCoordinator
 {algorithmRoot}/{executionId}/run.log
 ```
 
-业务扩展不得自行拼接受控根目录。每个业务扩展必须实现 `resolveWorkspace` 定义专属目录布局；
+业务扩展不得自行拼接受控根目录。每个业务扩展必须实现 `resolveWorkspace` 并显式提供目录和文件名称；
 需要特殊文件名称时，只在 `prepareInput`、`buildCommand` 或 `parseOutput` 中使用工作空间提供的目录。
 
 ## 业务扩展

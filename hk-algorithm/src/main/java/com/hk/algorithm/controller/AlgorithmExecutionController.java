@@ -1,7 +1,7 @@
 package com.hk.algorithm.controller;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import com.hk.algorithm.domain.AlgorithmExecutionLog;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.hk.algorithm.domain.dto.AlgorithmExecutionLogDTO;
 import com.hk.algorithm.domain.enums.AlgorithmBusinessType;
 import com.hk.algorithm.service.AlgorithmExecutionApplicationService;
@@ -64,16 +64,15 @@ public class AlgorithmExecutionController extends BaseController {
     }
 
     /**
-     * 使用JSON业务数据提交算法执行任务。
+     * 接收内部服务通过Feign提交的动态算法输入。
      *
      * @param businessType 算法业务类型
-     * @param businessData JSON业务输入数据
-     * @return 算法执行提交结果
+     * @param businessData 算法业务输入数据
+     * @return 算法提交结果
      */
-
-    @PostMapping(value = "/submitJson", consumes = MediaType.APPLICATION_JSON_VALUE)
-    public AjaxResult submitJson(@RequestParam("businessType") AlgorithmBusinessType businessType,
-                                 @RequestBody JsonNode businessData) {
+    @PostMapping(value = "/submit", consumes = MediaType.APPLICATION_JSON_VALUE)
+    public AjaxResult submitInternal(@RequestParam("businessType") AlgorithmBusinessType businessType,
+                                     @RequestBody JsonNode businessData) {
         return success(applicationService.submitJson(businessType, businessData));
     }
 

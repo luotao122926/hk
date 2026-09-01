@@ -10,9 +10,11 @@ workflows.
 
 ## Inspect Before Editing
 
-1. Read `hk-ui-next/PRODUCT.md`.
-2. Read `hk-ui-next/apps/system/src/assets/system-ui.css`.
-3. Read `SystemLayout.vue`, `SystemPagination.vue`, and one nearby page with the same data shape.
+1. Read [references/frontend-baseline.md](references/frontend-baseline.md) and
+   [references/frontend-file-contracts.md](references/frontend-file-contracts.md).
+2. Read `hk-ui-next/PRODUCT.md` and `hk-ui-next/apps/system/src/assets/system-ui.css`.
+3. Read `SystemLayout.vue`, `SystemPagination.vue`, and one nearby page with the same data shape when those source
+   files exist in the checkout. Use the paths and fallback rule in the frontend baseline reference when a file is absent.
 4. Reuse existing components and composables before adding another abstraction.
 5. Preserve the gateway API contracts in `packages/core`; do not change endpoints for a visual task.
 

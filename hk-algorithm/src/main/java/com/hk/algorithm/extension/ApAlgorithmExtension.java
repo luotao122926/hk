@@ -63,16 +63,8 @@ public class ApAlgorithmExtension implements AlgorithmBusinessExtension {
         Path inputDirectory = context.getWorkspace().inputDirectory();
         Files.createDirectories(inputDirectory);
         if (context.getInputType() == AlgorithmInputType.JSON) {
-            if (!(context.getBusinessData() instanceof JsonNode businessData)
-                    || !businessData.isObject()) {
-                throw new ServiceException("AP算法JSON输入必须为对象");
-            }
-            ObjectNode input = (ObjectNode) businessData.deepCopy();
-            input.put("executionId", context.getExecution().getExecutionId());
-            input.put("algorithmCode", context.getExecution().getAlgorithmCode());
-            input.put("businessType", context.getExecution().getBusinessType());
             Path inputFile = inputDirectory.resolve("input.json");
-            objectMapper.writeValue(inputFile.toFile(), input);
+            objectMapper.writeValue(inputFile.toFile(), context.getBusinessData());
             return List.of(inputFile);
         }
         Path inputFile = context.getInputFile();
@@ -96,8 +88,8 @@ public class ApAlgorithmExtension implements AlgorithmBusinessExtension {
     public AlgorithmProcessSpec buildCommand(AlgorithmExecutionContext<?> context) {
         return new AlgorithmProcessSpec(List.of(
                 context.getConfig().getAlgorithmCode(),
-                context.getWorkspace().inputDirectory().toString(),
-                context.getWorkspace().outputDirectory().toString()), Map.of());
+                context.getWorkspace().inputDirectory().toString() + "/input.json",
+                context.getWorkspace().outputDirectory().toString() + "/output.json"), Map.of());
     }
 
     @Override
