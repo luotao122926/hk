@@ -41,10 +41,14 @@ create table if not exists algorithm_execution_config
 (
     1
 ) not null default 0 comment '是否写入系统提示消息',
-    delete_local_result tinyint
+    local_file_policy varchar
+(
+    32
+) not null default 'DELETE' comment '本地文件策略：DELETE、KEEP、KEEP_ON_FAILURE',
+    result_upload_enabled tinyint
 (
     1
-) not null default 1 comment '结果上传后是否删除本地执行目录',
+) not null default 1 comment '是否将最终算法结果上传到文件服务器',
     message_prompt_type varchar
 (
     32

@@ -7,7 +7,7 @@ import com.hk.algorithm.domain.enums.AlgorithmExecutionStatus;
 import com.hk.algorithm.domain.enums.AlgorithmResultCode;
 import com.hk.algorithm.domain.model.AlgorithmStatusFile;
 import com.hk.algorithm.service.AlgorithmExecutionCoordinator;
-import com.hk.algorithm.service.AlgorithmRuntime;
+import com.hk.algorithm.service.AlgorithmExecutionPipeline;
 import com.hk.algorithm.service.IAlgorithmExecutionService;
 import com.hk.algorithm.support.AlgorithmProcessRegistry;
 import com.hk.algorithm.support.AlgorithmWorkerIdentity;
@@ -55,9 +55,9 @@ public class AlgorithmStatusMonitorScheduler {
      */
     private final AlgorithmWorkerIdentity workerIdentity;
     /**
-     * 算法业务组件注册中心。
+     * 算法执行流水线。
      */
-    private final AlgorithmRuntime runtime;
+    private final AlgorithmExecutionPipeline executionPipeline;
 
     /**
      * 创建算法状态文件监控任务。
@@ -68,7 +68,7 @@ public class AlgorithmStatusMonitorScheduler {
      * @param executionCoordinator 算法执行统一协调器
      * @param processRegistry      当前节点算法进程注册表
      * @param workerIdentity       当前执行节点标识提供器
-     * @param runtime              算法执行运行时
+     * @param executionPipeline    算法执行流水线
      */
     public AlgorithmStatusMonitorScheduler(ObjectMapper objectMapper,
                                            AlgorithmExecutionProperties properties,
@@ -76,14 +76,14 @@ public class AlgorithmStatusMonitorScheduler {
                                            AlgorithmExecutionCoordinator executionCoordinator,
                                            AlgorithmProcessRegistry processRegistry,
                                            AlgorithmWorkerIdentity workerIdentity,
-                                           AlgorithmRuntime runtime) {
+                                           AlgorithmExecutionPipeline executionPipeline) {
         this.objectMapper = objectMapper;
         this.properties = properties;
         this.executionService = executionService;
         this.executionCoordinator = executionCoordinator;
         this.processRegistry = processRegistry;
         this.workerIdentity = workerIdentity;
-        this.runtime = runtime;
+        this.executionPipeline = executionPipeline;
     }
 
     /**
@@ -115,7 +115,7 @@ public class AlgorithmStatusMonitorScheduler {
                     AlgorithmResultCode.CANCELLED, "用户请求终止算法运算");
             return;
         }
-        Path statusPath = runtime.resolveStatusPath(execution);
+        Path statusPath = executionPipeline.resolveWorkspace(execution).statusPath();
         if (Files.isRegularFile(statusPath)) {
             AlgorithmStatusFile statusFile;
             try {

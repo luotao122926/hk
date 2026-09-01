@@ -11,11 +11,8 @@ import com.hk.algorithm.domain.enums.AlgorithmInputType;
 import com.hk.algorithm.domain.enums.AlgorithmMessageScene;
 import com.hk.algorithm.domain.model.*;
 import com.hk.common.core.exception.ServiceException;
-import com.hk.common.file.domain.FileInfo;
 import com.hk.common.file.domain.FileDownloadResult;
-import com.hk.common.file.domain.FileUploadRequest;
 import com.hk.common.file.enums.FileStorageEnum;
-import com.hk.common.file.enums.FileStorageType;
 import com.hk.common.file.utils.FileUploadUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -50,6 +47,8 @@ public class AlgorithmExecutionApplicationService {
      */
     private final AlgorithmMessageService messageService;
 
+    private final AlgorithmStorageService storageService;
+
     /**
      * 创建算法执行公共应用服务。
      *
@@ -57,15 +56,18 @@ public class AlgorithmExecutionApplicationService {
      * @param executionService       算法执行标准服务
      * @param executionConfigService 算法执行配置服务
      * @param messageService         算法生命周期消息服务
+     * @param storageService         算法文件存储服务
      */
     public AlgorithmExecutionApplicationService(ObjectMapper objectMapper,
                                                 IAlgorithmExecutionService executionService,
                                                 IAlgorithmExecutionConfigService executionConfigService,
-                                                AlgorithmMessageService messageService) {
+                                                AlgorithmMessageService messageService,
+                                                AlgorithmStorageService storageService) {
         this.objectMapper = objectMapper;
         this.executionService = executionService;
         this.executionConfigService = executionConfigService;
         this.messageService = messageService;
+        this.storageService = storageService;
     }
 
     /**
@@ -95,14 +97,14 @@ public class AlgorithmExecutionApplicationService {
         AlgorithmExecutionConfig config = executionConfigService.getRequired(
                 businessType, AlgorithmInputType.FILE);
         long executionId = IdWorker.getId();
-        String fileKey = uploadInputFile(
+        String fileKey = storageService.uploadSubmittedFile(
                 businessType, executionId, file, config.getFileStorageType());
         try {
             return submit(businessType, AlgorithmInputType.FILE,
                     objectMapper.valueToTree(fileKey), executionId, config);
         } catch (RuntimeException exception) {
             try {
-                FileUploadUtils.delete(fileKey, config.getFileStorageType());
+                storageService.deleteSubmittedFile(fileKey, config.getFileStorageType());
             } catch (RuntimeException cleanupException) {
                 exception.addSuppressed(cleanupException);
             }
@@ -187,51 +189,6 @@ public class AlgorithmExecutionApplicationService {
         execution.setProgress(0);
         executionService.create(execution);
         return execution;
-    }
-
-    /**
-     * 将算法输入文件上传到执行任务对应的暂存位置。
-     *
-     * @param businessType 算法业务类型
-     * @param executionId  执行日志主键
-     * @param file         算法输入文件
-     * @param storageType  文件存储类型
-     * @return 文件存储标识
-     */
-    private String uploadInputFile(AlgorithmBusinessType businessType,
-                                   long executionId,
-                                   MultipartFile file,
-                                   FileStorageType storageType) {
-        String originalName = sanitizeFileName(file.getOriginalFilename());
-        FileUploadRequest request = FileUploadUtils.buildUploadRequest(
-                file, FileStorageEnum.ALGORITHM, storageType);
-        request.setBusinessType(businessType.getCode());
-        request.setTargetFileKey("staging/" + businessType.getCode()
-                + "/" + executionId + "/" + originalName);
-        FileInfo fileInfo = FileUploadUtils.upload(request);
-        if (fileInfo == null || fileInfo.getFileKey() == null || fileInfo.getFileKey().isBlank()) {
-            throw new ServiceException("文件服务未返回算法输入文件标识");
-        }
-        return fileInfo.getFileKey();
-    }
-
-    /**
-     * 将上传文件名称转换为安全的单层文件名。
-     *
-     * @param originalName 上传文件原始名称
-     * @return 安全文件名
-     */
-    private String sanitizeFileName(String originalName) {
-        if (originalName == null || originalName.isBlank()) {
-            throw new ServiceException("算法输入文件名称不能为空");
-        }
-        String fileName = originalName.replace('\\', '/');
-        fileName = fileName.substring(fileName.lastIndexOf('/') + 1)
-                .replaceAll("[^A-Za-z0-9._-]", "_");
-        if (fileName.isBlank() || ".".equals(fileName) || "..".equals(fileName)) {
-            throw new ServiceException("算法输入文件名称不合法");
-        }
-        return fileName;
     }
 
     /**

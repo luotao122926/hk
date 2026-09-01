@@ -1,89 +1,66 @@
 # 算法执行模块
 
-## 设计边界
+## 设计目标
 
-算法模块负责执行日志、队列调度、进程生命周期、输入输出归档和统一消息协议。
-业务模块只通过一个 `AlgorithmBusinessExtension` 提供输入物化和输出解析逻辑。
+算法模块使用固定流水线管理提交、输入文件、文件服务器、进程、结果解析和清理策略。
+业务扩展不操作消息、Redis、文件存储实现或进程注册表，只定义当前算法真正存在差异的三个行为：
 
-公共运行时统一处理工作目录、JSON/文件输入、ZIP 归档、命令模板、进程启动、消息发布和清理，
-不要求每个业务重复实现 File、Message、Process 等处理器。
+- 将统一输入来源转换成算法输入文件；
+- 组装算法进程命令；
+- 解析算法输出并写入具体业务。
 
-## 核心组件
+## 核心结构
 
 ```text
-AlgorithmExecutionCoordinator
-  ├── IAlgorithmExecutionService          状态迁移和执行日志
-  ├── AlgorithmRuntime                    文件、归档和进程运行时
-  ├── AlgorithmBusinessExtensionRegistry  业务扩展查找
-  └── AlgorithmMessageService             生命周期消息和结果通知
+AlgorithmExecutionApplicationService
+  -> 创建执行日志并发布 SUBMITTED
 
-AlgorithmBusinessExtension                业务输入物化和输出解析
+AlgorithmMessageConsumer
+  -> AlgorithmExecutionPipeline
+       +-- AlgorithmInputMaterializerRegistry
+       |    +-- JsonAlgorithmInputMaterializer
+       |    +-- FileAlgorithmInputMaterializer
+       +-- AlgorithmWorkspaceManager
+       +-- AlgorithmStorageService
+       +-- AlgorithmBusinessExtensionRegistry
+       +-- AlgorithmProcessExecutor
+       +-- AlgorithmCleanupService
+
+AlgorithmExecutionCoordinator
+  -> 任务领取、Redis槽位、租约、终止和结果交接
 ```
 
-`AlgorithmExecutionCoordinator` 保留分布式调度、Redis 槽位、节点租约和进程终止等必要复杂度。
-这些能力不暴露给业务扩展。
+`AlgorithmExecutionPipeline` 是模板方法入口，统一控制每个阶段的顺序。
+输入物化、业务算法和本地清理使用策略模式，注册中心负责根据类型进行分发。
 
 ## 执行流程
 
 ```text
-提交
-  -> 透传调用方输入
-  -> 创建执行日志 CREATED
-  -> MessageService 发布 SUBMITTED
-
-输入组装
-  -> 消费者 CAS 进入 ASSEMBLING
-  -> AlgorithmRuntime 下载文件暂存（FILE 输入）
-  -> BusinessExtension.prepareInput
-  -> Runtime 上传 input.zip
-  -> QUEUED
-
-进程执行
-  -> Coordinator 领取 QUEUED 并占领 Redis 槽位
-  -> Runtime 下载 input.zip
-  -> Runtime 根据配置模板构建并启动进程
-  -> 状态监控、租约续期、超时和终止
-
-结果收口
-  -> Runtime 上传 handoff.zip
-  -> 释放 Redis 槽位
-  -> MessageService 发布 COMPLETED
-
-业务结果
-  -> Runtime 下载 handoff.zip
-  -> BusinessExtension.parseOutput
-  -> Runtime 上传 execution.zip
-  -> 写入 SUCCESS、FAILED、TIMEOUT、CANCELLED 或 ABNORMAL
+1. 前端上传文件，或者内部提交 JsonNode
+2. 创建执行日志并发布 SUBMITTED 消息
+3. InputMaterializer 准备输入来源
+4. BusinessExtension.prepareInput 生成算法输入文件
+5. StorageService 上传 input.zip
+6. Coordinator 领取任务并占用执行槽位
+7. StorageService 下载 input.zip
+8. BusinessExtension.buildCommand 组装命令
+9. ProcessExecutor 启动算法进程
+10. 状态监控读取 status.json
+11. StorageService 上传 handoff.zip 进行跨节点交接
+12. BusinessExtension.parseOutput 解析业务结果
+13. 按 `result_upload_enabled` 配置决定是否上传 result.zip
+14. CleanupService 按配置清理本地结果文件
+15. 写入最终状态并发送结果通知
 ```
 
-## 业务扩展
+`handoff.zip` 是分布式节点之间的内部结果交接文件，不是对外最终结果。
+最终下载接口只使用解析完成后上传的 `result.zip`。
 
-新增业务只需实现一个扩展类：
+`result_upload_enabled` 只控制最终结果归档 `result.zip` 是否上传到文件服务器。关闭该配置时，结果仍会解析并正常完成执行，但不会生成 `archive_file_key`，下载接口会提示没有结果归档；输入归档 `input.zip` 和交接归档 `handoff.zip` 仍按流水线要求执行。
 
-```java
-public interface AlgorithmBusinessExtension {
-    AlgorithmBusinessType getBusinessType();
+## 工作空间
 
-    void prepareInput(AlgorithmExecutionContext context) throws Exception;
-
-    AlgorithmParseResult parseOutput(AlgorithmExecutionContext context) throws Exception;
-}
-```
-
-JSON 和 FILE 是输入来源，不是两个业务策略。扩展通过 `context.getInputType()` 区分输入来源，
-公共运行时负责文件下载、暂存和目录安全检查。算法模块不再执行 DTO 绑定、Bean Validation 或二次校验，
-业务扩展自行决定是否需要业务级校验。
-
-算法编码、超时时间、消息通道和存储类型来自执行配置；输入和输出目录由业务扩展实现，状态文件中的 `statusCode` 直接按标准结果编码解析，
-只有真正不同的业务协议才需要在
-扩展中增加逻辑。
-
-现有配置表继续保留 `input_type` 以兼容历史数据；运行时不再按它注册业务处理器，
-它只用于选择 JSON/FILE 物化路径。后续可将相同业务的 JSON/FILE 配置合并为一条算法定义记录。
-
-## 文件和命令
-
-工作目录固定为：
+本地工作空间由 `AlgorithmWorkspaceManager` 统一创建：
 
 ```text
 {algorithmRoot}/{executionId}/input
@@ -92,24 +69,54 @@ JSON 和 FILE 是输入来源，不是两个业务策略。扩展通过 `context
 {algorithmRoot}/{executionId}/run.log
 ```
 
-`algorithmRoot` 从 `algorithm_execution_config.algorithm_root` 读取，不再通过应用配置固定。
-每个 `AlgorithmBusinessExtension` 必须实现 `resolveInputDirectory` 和 `resolveOutputDirectory`。
-运行时使用 `algorithmCode` 定位算法文件，并将业务扩展返回的输入、输出目录作为命令参数传入。
+业务扩展不得自行拼接根目录。需要特殊文件名称时，只在 `prepareInput`、`buildCommand`
+或 `parseOutput` 中使用工作空间提供的目录。
 
-归档路径固定为：
+## 业务扩展
 
-```text
-algorithm/{businessType}/{executionId}/input.zip
-algorithm/{businessType}/{executionId}/handoff.zip
-algorithm/{businessType}/{executionId}/execution.zip
+新增算法业务只需实现：
+
+```java
+public interface AlgorithmBusinessExtension {
+    AlgorithmBusinessType getBusinessType();
+
+    void prepareInput(AlgorithmExecutionContext context) throws Exception;
+
+    AlgorithmProcessSpec buildCommand(AlgorithmExecutionContext context);
+
+    AlgorithmParseResult parseOutput(AlgorithmExecutionContext context) throws Exception;
+}
 ```
 
-算法文件必须位于 `algorithmRoot` 目录内。Windows 下当 `algorithmCode` 未携带扩展名时，
-运行时会自动尝试同名 `.exe` 文件。
+文件与 JSON 输入不需要分别创建业务扩展。业务扩展可以通过 `context.getInputType()` 判断来源；
+文件输入通过 `context.getInputFile()` 读取，JSON 输入通过 `context.getBusinessData()` 读取。
 
-## 状态和幂等
+## 文件路径
 
-状态机仍保留：
+文件服务器路径固定为：
+
+```text
+algorithm/staging/{businessType}/{executionId}/{originalName}
+algorithm/{businessType}/{executionId}/input.zip
+algorithm/{businessType}/{executionId}/handoff.zip
+algorithm/{businessType}/{executionId}/result.zip
+```
+
+原始上传文件在输入归档上传成功后删除。`input.zip` 和 `handoff.zip` 在结果解析及可选结果上传处理完成后删除。
+
+## 本地清理策略
+
+配置字段 `local_file_policy` 支持：
+
+| 策略 | 成功后 | 失败后 |
+|---|---|---|
+| `DELETE` | 删除 | 删除 |
+| `KEEP` | 保留 | 保留 |
+| `KEEP_ON_FAILURE` | 删除 | 保留 |
+
+临时 ZIP 文件无论成功或失败都会删除，不受该策略影响。
+
+## 状态与幂等
 
 ```text
 CREATED -> ASSEMBLING -> QUEUED -> RUNNING -> FINALIZING
@@ -117,10 +124,4 @@ FINALIZING -> RESULT_PENDING -> RESULT_PROCESSING -> 终态
 RUNNING -> TERMINATING -> FINALIZING
 ```
 
-状态 CAS 保证重复消息、并发监控和跨节点终止只产生一次有效收口。`RESULT_PENDING` 用于释放算法
-运行槽位后异步处理业务输出，避免业务解析阻塞算法进程容量。
-
-## 扩展约束
-
-业务扩展不得直接访问 Redis、线程池、消息底层实现或拼装归档路径。需要容器执行、特殊归档格式
-或额外通知时，新增可选的运行时策略，并保持默认运行时不变。
+状态 CAS、消息幂等标识、Redis执行槽位和节点租约继续负责重复消息、并发领取、超时及节点故障恢复。
