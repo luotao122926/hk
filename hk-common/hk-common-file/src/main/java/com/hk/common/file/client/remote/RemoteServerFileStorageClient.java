@@ -17,6 +17,8 @@ import java.io.FilterInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.Properties;
+import java.util.ArrayList;
+import java.util.List;
 
 import static com.hk.common.file.constant.FileConstants.*;
 
@@ -69,6 +71,51 @@ public class RemoteServerFileStorageClient extends AbstractFileStorageClient {
             channel.put(inputStream, remotePath);
             return buildFileInfo(fileKey, file,
                     joinUrl(properties.getRemoteServer().getDomain(), EMPTY_PATH, fileKey));
+        } finally {
+            close(channel);
+        }
+    }
+
+    /**
+     * 通过同一个SFTP通道批量上传文件，避免重复创建会话和通道。
+     *
+     * @param request 批量文件上传请求
+     * @return 文件存储结果集合
+     * @throws Exception 批量上传失败时抛出
+     */
+    @Override
+    public List<FileInfo> uploadBatch(FileUploadRequest request) throws Exception {
+        if (request == null || request.getMultipartFiles() == null) {
+            throw new ServiceException("批量文件上传请求不能为空");
+        }
+        ChannelSftp channel = openChannel();
+        try {
+            List<FileInfo> results = new ArrayList<>(request.getMultipartFiles().size());
+            for (MultipartFile file : request.getMultipartFiles()) {
+                FileUploadRequest item = new FileUploadRequest();
+                item.setMultipartFile(file);
+                item.setOriginalName(file.getOriginalFilename());
+                item.setContentType(file.getContentType());
+                item.setFileSize(file.getSize());
+                item.setBusinessType(request.getBusinessType());
+                item.setFileStorage(request.getFileStorage());
+                item.setStorageType(request.getStorageType());
+                String target = request.getTargetFileKey();
+                item.setTargetFileKey(hasText(target)
+                        ? target.replaceAll("[/\\\\]+$", "") + "/" + file.getOriginalFilename()
+                        : null);
+                MultipartFile validated = validateUploadRequest(item);
+                assertAllowed(validated, MimeTypeUtils.DEFAULT_ALLOWED_EXTENSION);
+                String fileKey = buildFileKey(item, validated);
+                String remotePath = resolveRemotePath(fileKey);
+                createDirectories(channel, parentPath(remotePath));
+                try (InputStream inputStream = validated.getInputStream()) {
+                    channel.put(inputStream, remotePath);
+                }
+                results.add(buildFileInfo(fileKey, validated,
+                        joinUrl(properties.getRemoteServer().getDomain(), EMPTY_PATH, fileKey)));
+            }
+            return results;
         } finally {
             close(channel);
         }

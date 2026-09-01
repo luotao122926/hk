@@ -258,7 +258,7 @@ public final class AlgorithmExecutionCoordinator {
     }
 
     /**
-     * 抢占收口权、上传交接归档并发布算法完成消息。
+     * 抢占收口权并发布算法完成消息。
      *
      * @param executionId 执行日志主键
      * @param statusFile  算法状态文件内容
@@ -287,7 +287,6 @@ public final class AlgorithmExecutionCoordinator {
         }
         execution.setErrorMessage(trim(message));
         try {
-            executionPipeline.handoffResult(execution);
             if (!executionService.markResultPending(execution)) {
                 throw new IllegalStateException("算法执行日志结果待处理状态更新失败: " + executionId);
             }

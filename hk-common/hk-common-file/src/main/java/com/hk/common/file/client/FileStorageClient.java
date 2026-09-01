@@ -5,6 +5,7 @@ import com.hk.common.file.domain.FileDownloadResult;
 import com.hk.common.file.domain.FileInfo;
 import com.hk.common.file.domain.FileUploadRequest;
 import com.hk.common.file.enums.FileStorageType;
+import java.util.List;
 
 /**
  * 文件存储客户端公共接口。
@@ -29,6 +30,17 @@ public interface FileStorageClient {
      * @throws Exception 文件上传失败时抛出
      */
     FileInfo upload(FileUploadRequest request) throws Exception;
+
+    /**
+     * 批量上传文件。
+     *
+     * @param request 批量文件上传请求
+     * @return 文件存储结果集合
+     * @throws Exception 批量上传失败时抛出
+     */
+    default List<FileInfo> uploadBatch(FileUploadRequest request) throws Exception {
+        throw new UnsupportedOperationException("当前文件存储客户端不支持批量上传");
+    }
 
     /**
      * 下载文件并返回文件下载结果。

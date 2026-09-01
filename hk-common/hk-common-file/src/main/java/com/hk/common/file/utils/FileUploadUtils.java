@@ -15,6 +15,7 @@ import com.hk.common.file.log.FileOperationLogService;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.function.Supplier;
+import java.util.List;
 
 /**
  * 文件操作统一门面，集中提供上传、下载、删除及文件过程日志能力。
@@ -129,6 +130,21 @@ public final class FileUploadUtils {
                 throw asServiceException(exception);
             }
         });
+    }
+
+    /**
+     * 批量上传文件并统一转发到对应存储客户端。
+     *
+     * @param request 批量文件上传请求
+     * @return 文件存储结果集合
+     */
+    public static List<FileInfo> uploadBatch(FileUploadRequest request) {
+        request.setFileStorage(requiredFileStorage(request.getFileStorage()));
+        try {
+            return resolveClient(request.getStorageType()).uploadBatch(request);
+        } catch (Exception exception) {
+            throw asServiceException(exception);
+        }
     }
 
     /**

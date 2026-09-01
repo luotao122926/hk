@@ -107,11 +107,10 @@ public class AlgorithmMessageConsumer implements MessageConsumer {
      *
      * @param execution 执行日志
      * @param message 算法消息
-     * @throws Exception 输入物化或上传失败时抛出
+     * @throws Exception 状态推进失败时抛出
      */
     private void consumeSubmitted(AlgorithmExecutionLog execution,
                                   AlgorithmMessage message) throws Exception {
-        executionPipeline.prepareInput(execution, message.getPayload());
         if (!executionService.queueAfterAssembly(execution.getExecutionId())) {
             throw new IllegalStateException("算法输入组装状态已变化");
         }
@@ -126,8 +125,7 @@ public class AlgorithmMessageConsumer implements MessageConsumer {
      */
     private void consumeCompleted(AlgorithmExecutionLog execution,
                                   AlgorithmMessage message) throws Exception {
-        AlgorithmResultProcessingResult result = executionPipeline.processResult(
-                execution, message.getResultCode());
+        AlgorithmResultProcessingResult result = executionPipeline.processResult(execution, message.getResultCode());
         if (!executionService.completeResult(execution.getExecutionId(), result.status(),
                 trim(result.parseResult().message()), execution.getProgress(), result.archiveFileKey())) {
             throw new IllegalStateException("算法执行最终状态更新失败: " + execution.getExecutionId());

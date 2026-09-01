@@ -14,6 +14,7 @@ import com.hk.common.file.domain.FileDownloadRequest;
 import com.hk.common.file.domain.FileInfo;
 import com.hk.common.file.domain.FileUploadRequest;
 import com.hk.common.file.enums.FileStorageEnum;
+import com.hk.common.file.executor.FileThreadPool;
 import org.apache.commons.io.FilenameUtils;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -21,6 +22,9 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.file.Paths;
 import java.util.Objects;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.Future;
 
 /**
  * 文件存储客户端抽象基类。
@@ -29,6 +33,54 @@ import java.util.Objects;
  * @date 2026-07-29 10:05:00
  */
 public abstract class AbstractFileStorageClient implements FileStorageClient {
+
+    /**
+     * 批量上传文件并限制并发数量。
+     *
+     * @param request 批量文件上传请求
+     * @return 文件存储结果集合
+     * @throws Exception 批量上传失败时抛出
+     */
+    @Override
+    public List<FileInfo> uploadBatch(FileUploadRequest request) throws Exception {
+        if (request == null || request.getMultipartFiles() == null) {
+            throw new ServiceException("批量文件上传请求不能为空");
+        }
+        List<MultipartFile> files = request.getMultipartFiles();
+        List<Future<FileInfo>> futures = new ArrayList<>(files.size());
+        for (MultipartFile file : files) {
+            FileUploadRequest item = copyRequest(request, file);
+            futures.add(FileThreadPool.executor().submit(() -> upload(item)));
+        }
+        List<FileInfo> results = new ArrayList<>(files.size());
+        for (Future<FileInfo> future : futures) {
+            results.add(future.get());
+        }
+        return results;
+    }
+
+    /**
+     * 复制批量请求的公共属性并绑定当前文件。
+     *
+     * @param source 批量请求
+     * @param file 当前文件
+     * @return 单文件上传请求
+     */
+    private FileUploadRequest copyRequest(FileUploadRequest source, MultipartFile file) {
+        FileUploadRequest target = new FileUploadRequest();
+        target.setMultipartFile(file);
+        target.setOriginalName(file.getOriginalFilename());
+        target.setContentType(file.getContentType());
+        target.setFileSize(file.getSize());
+        target.setBusinessType(source.getBusinessType());
+        target.setFileStorage(source.getFileStorage());
+        target.setStorageType(source.getStorageType());
+        String targetDirectory = source.getTargetFileKey();
+        target.setTargetFileKey(hasText(targetDirectory)
+                ? targetDirectory.replaceAll("[/\\\\]+$", "") + "/" + file.getOriginalFilename()
+                : null);
+        return target;
+    }
 
     /**
      * 默认允许上传的最大文件大小。

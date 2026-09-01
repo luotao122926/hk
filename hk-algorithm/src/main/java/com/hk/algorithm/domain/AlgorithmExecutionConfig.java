@@ -5,7 +5,6 @@ import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.hk.common.core.web.domain.BaseEntity;
 import com.hk.common.file.enums.FileStorageType;
-import com.hk.algorithm.domain.enums.AlgorithmLocalFilePolicy;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -48,6 +47,11 @@ public class AlgorithmExecutionConfig extends BaseEntity {
     private String algorithmRoot;
 
     /**
+     * 输入和结果文件在文件服务器中的上传根目录。
+     */
+    private String uploadRoot;
+
+    /**
      * 算法文件上传和下载使用的存储类型。
      */
     private FileStorageType fileStorageType;
@@ -73,14 +77,9 @@ public class AlgorithmExecutionConfig extends BaseEntity {
     private Boolean notifyEnabled;
 
     /**
-     * 算法本地执行文件清理策略。
+     * 是否将算法输入和结果文件上传到文件服务器。
      */
-    private AlgorithmLocalFilePolicy localFilePolicy = AlgorithmLocalFilePolicy.DELETE;
-
-    /**
-     * 是否将最终算法结果上传到文件服务器。
-     */
-    private Boolean resultUploadEnabled = Boolean.TRUE;
+    private Boolean uploadEnabled = Boolean.TRUE;
 
     /**
      * 默认系统消息提示类型。

@@ -45,7 +45,7 @@ public class AlgorithmProcessExecutor {
      * @param processSpec 进程启动说明
      * @throws Exception 命令校验、进程启动或状态登记失败时抛出
      */
-    public void execute(AlgorithmExecutionContext context,
+    public void execute(AlgorithmExecutionContext<?> context,
                         AlgorithmProcessSpec processSpec) throws Exception {
         if (processSpec == null || processSpec.command() == null
                 || processSpec.command().isEmpty()) {

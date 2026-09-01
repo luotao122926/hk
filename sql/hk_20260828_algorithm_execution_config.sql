@@ -23,6 +23,10 @@ CREATE TABLE IF NOT EXISTS algorithm_execution_config
 (
     500
 ) NOT NULL COMMENT '算法执行根目录',
+    upload_root VARCHAR
+(
+    500
+) NULL COMMENT '输入和结果文件上传根目录',
     file_storage_type VARCHAR
 (
     32
@@ -40,14 +44,10 @@ CREATE TABLE IF NOT EXISTS algorithm_execution_config
 (
     1
 ) NOT NULL DEFAULT 0 COMMENT '是否写入系统提示消息',
-    local_file_policy VARCHAR
-(
-    32
-) NOT NULL DEFAULT 'DELETE' COMMENT '本地文件策略：DELETE、KEEP、KEEP_ON_FAILURE',
-    result_upload_enabled TINYINT
+    upload_enabled TINYINT
 (
     1
-) NOT NULL DEFAULT 1 COMMENT '是否将最终算法结果上传到文件服务器',
+) NOT NULL DEFAULT 1 COMMENT '是否将算法输入和结果文件上传到文件服务器',
     message_prompt_type VARCHAR
 (
     32
@@ -98,14 +98,14 @@ COLUMN IF EXISTS terminal_status_codes,
 INSERT INTO algorithm_execution_config
 (config_id, business_type, input_type, algorithm_code, algorithm_root, file_storage_type,
  timeout_seconds, message_channel,
- message_send_type, notify_enabled, local_file_policy, result_upload_enabled, message_prompt_type, status,
+ message_send_type, notify_enabled, upload_enabled, message_prompt_type, status,
  create_by, create_time, update_by, update_time, remark)
 VALUES (1, 'AP', 'JSON', 'APS_V3', 'C:/algorithm-scripts', 'MINIO',
         3600,
-        'MQ', 'rocketMq', 0, 'DELETE', 1, 'AUTO', '0', 'system', NOW(), 'system', NOW(), 'AP JSON输入配置'),
+        'MQ', 'rocketMq', 0, 1, 'AUTO', '0', 'system', NOW(), 'system', NOW(), 'AP JSON输入配置'),
        (2, 'AP', 'FILE', 'APS_V3', 'C:/algorithm-scripts', 'MINIO',
         3600,
-        'MQ', 'rocketMq', 0, 'DELETE', 1, 'AUTO', '0', 'system', NOW(), 'system', NOW(), 'AP文件输入配置') ON DUPLICATE KEY
+        'MQ', 'rocketMq', 0, 1, 'AUTO', '0', 'system', NOW(), 'system', NOW(), 'AP文件输入配置') ON DUPLICATE KEY
 UPDATE
     algorithm_code =
 VALUES (algorithm_code), algorithm_root =
@@ -114,9 +114,8 @@ VALUES (file_storage_type), timeout_seconds =
 VALUES (timeout_seconds), message_channel =
 VALUES (message_channel), message_send_type =
 VALUES (message_send_type), notify_enabled =
-VALUES (notify_enabled), local_file_policy =
-VALUES (local_file_policy), result_upload_enabled =
-VALUES (result_upload_enabled), message_prompt_type =
+VALUES (notify_enabled), upload_enabled =
+VALUES (upload_enabled), message_prompt_type =
 VALUES (message_prompt_type), status =
 VALUES (status), update_by = 'system', update_time = NOW();
 

@@ -5,9 +5,9 @@
 <mapper namespace="com.hk.algorithm.mapper.AlgorithmExecutionConfigMapper">
     <sql id="batchInsertColumns">
         config_id
-        , business_type, input_type, algorithm_code, algorithm_root, file_storage_type,
+        , business_type, input_type, algorithm_code, algorithm_root, upload_root, file_storage_type,
         timeout_seconds, message_channel,
-        message_send_type, notify_enabled, local_file_policy, result_upload_enabled, message_prompt_type, status,
+        message_send_type, notify_enabled, upload_enabled, message_prompt_type, status,
         create_by, create_time, update_by, update_time, remark
     </sql>
     <sql id="batchInsertValues">
@@ -17,13 +17,13 @@
         #{item.inputType},
         #{item.algorithmCode},
         #{item.algorithmRoot},
+        #{item.uploadRoot},
         #{item.fileStorageType},
         #{item.timeoutSeconds},
         #{item.messageChannel},
         #{item.messageSendType},
         #{item.notifyEnabled},
-        #{item.localFilePolicy},
-        #{item.resultUploadEnabled},
+        #{item.uploadEnabled},
         #{item.messagePromptType},
         #{item.status},
         #{item.createBy},
@@ -45,6 +45,9 @@
         algorithm_root = case config_id <foreach collection="list" item="item">
         when #{item.configId} then #{item.algorithmRoot}
     </foreach> else algorithm_root end,
+        upload_root = case config_id <foreach collection="list" item="item">
+        when #{item.configId} then #{item.uploadRoot}
+    </foreach> else upload_root end,
         file_storage_type = case config_id <foreach collection="list" item="item">
         when #{item.configId} then #{item.fileStorageType}
     </foreach> else file_storage_type end,
@@ -60,12 +63,9 @@
         notify_enabled = case config_id <foreach collection="list" item="item">
         when #{item.configId} then #{item.notifyEnabled}
     </foreach> else notify_enabled end,
-        local_file_policy = case config_id <foreach collection="list" item="item">
-        when #{item.configId} then #{item.localFilePolicy}
-    </foreach> else local_file_policy end,
-        result_upload_enabled = case config_id <foreach collection="list" item="item">
-        when #{item.configId} then #{item.resultUploadEnabled}
-    </foreach> else result_upload_enabled end,
+        upload_enabled = case config_id <foreach collection="list" item="item">
+        when #{item.configId} then #{item.uploadEnabled}
+    </foreach> else upload_enabled end,
         message_prompt_type = case config_id <foreach collection="list" item="item">
         when #{item.configId} then #{item.messagePromptType}
     </foreach> else message_prompt_type end,

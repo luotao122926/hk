@@ -11,7 +11,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 /**
- * 算法工作空间管理服务，统一创建和清理受控的输入、输出及状态目录。
+ * 算法工作空间管理服务，负责创建和清理默认的受控工作空间。
+ * 业务扩展可覆盖工作空间解析规则，以适配不同算法的目录布局。
  *
  * @author hk
  * @date 2026-09-01 10:00:00
@@ -28,6 +29,26 @@ public class AlgorithmWorkspaceManager {
      */
     public AlgorithmWorkspace resolve(AlgorithmExecutionLog execution,
                                       AlgorithmExecutionConfig config) {
+        return resolve(execution, config, "input", "output", "status.json", "run.log");
+    }
+
+    /**
+     * 按指定目录和文件名称创建业务工作空间。
+     *
+     * @param execution 执行日志
+     * @param config 执行配置
+     * @param inputDirectoryName 输入目录名称
+     * @param outputDirectoryName 输出目录名称
+     * @param statusFileName 状态文件名称
+     * @param logFileName 运行日志名称
+     * @return 算法工作空间
+     */
+    public AlgorithmWorkspace resolve(AlgorithmExecutionLog execution,
+                                      AlgorithmExecutionConfig config,
+                                      String inputDirectoryName,
+                                      String outputDirectoryName,
+                                      String statusFileName,
+                                      String logFileName) {
         if (config.getAlgorithmRoot() == null || config.getAlgorithmRoot().isBlank()) {
             throw new ServiceException("算法执行配置缺少算法根目录: " + config.getConfigId());
         }
@@ -38,10 +59,10 @@ public class AlgorithmWorkspaceManager {
         }
         return new AlgorithmWorkspace(
                 workDirectory,
-                workDirectory.resolve("input"),
-                workDirectory.resolve("output"),
-                workDirectory.resolve("status.json"),
-                workDirectory.resolve("run.log"));
+                workDirectory.resolve(inputDirectoryName),
+                workDirectory.resolve(outputDirectoryName),
+                workDirectory.resolve(statusFileName),
+                workDirectory.resolve(logFileName));
     }
 
     /**

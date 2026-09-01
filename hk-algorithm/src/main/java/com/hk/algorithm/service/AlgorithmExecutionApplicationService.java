@@ -2,7 +2,6 @@ package com.hk.algorithm.service;
 
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.hk.algorithm.domain.AlgorithmExecutionConfig;
 import com.hk.algorithm.domain.AlgorithmExecutionLog;
 import com.hk.algorithm.domain.enums.AlgorithmExecutionStatus;
@@ -28,11 +27,6 @@ import org.springframework.web.multipart.MultipartFile;
 public class AlgorithmExecutionApplicationService {
 
     /**
-     * JSON数据转换器。
-     */
-    private final ObjectMapper objectMapper;
-
-    /**
      * 算法执行标准服务。
      */
     private final IAlgorithmExecutionService executionService;
@@ -47,27 +41,24 @@ public class AlgorithmExecutionApplicationService {
      */
     private final AlgorithmMessageService messageService;
 
-    private final AlgorithmStorageService storageService;
+    private final AlgorithmExecutionPipeline executionPipeline;
 
     /**
      * 创建算法执行公共应用服务。
      *
-     * @param objectMapper           JSON数据转换器
      * @param executionService       算法执行标准服务
      * @param executionConfigService 算法执行配置服务
      * @param messageService         算法生命周期消息服务
-     * @param storageService         算法文件存储服务
+     * @param executionPipeline      算法执行流水线
      */
-    public AlgorithmExecutionApplicationService(ObjectMapper objectMapper,
-                                                IAlgorithmExecutionService executionService,
+    public AlgorithmExecutionApplicationService(IAlgorithmExecutionService executionService,
                                                 IAlgorithmExecutionConfigService executionConfigService,
                                                 AlgorithmMessageService messageService,
-                                                AlgorithmStorageService storageService) {
-        this.objectMapper = objectMapper;
+                                                AlgorithmExecutionPipeline executionPipeline) {
         this.executionService = executionService;
         this.executionConfigService = executionConfigService;
         this.messageService = messageService;
-        this.storageService = storageService;
+        this.executionPipeline = executionPipeline;
     }
 
     /**
@@ -80,7 +71,9 @@ public class AlgorithmExecutionApplicationService {
     public AlgorithmSubmitResult submitJson(AlgorithmBusinessType businessType, JsonNode businessData) {
         AlgorithmExecutionConfig config = executionConfigService.getRequired(
                 businessType, AlgorithmInputType.JSON);
-        return submit(businessType, AlgorithmInputType.JSON, businessData, IdWorker.getId(), config);
+        AlgorithmExecutionLog execution = createExecution(IdWorker.getId(), businessType, AlgorithmInputType.JSON, config);
+        prepareInput(execution, businessData);
+        return submit(execution);
     }
 
     /**
@@ -94,52 +87,46 @@ public class AlgorithmExecutionApplicationService {
         if (file == null || file.isEmpty()) {
             throw new ServiceException("算法输入文件不能为空");
         }
-        AlgorithmExecutionConfig config = executionConfigService.getRequired(
-                businessType, AlgorithmInputType.FILE);
+        AlgorithmExecutionConfig config = executionConfigService.getRequired(businessType, AlgorithmInputType.FILE);
         long executionId = IdWorker.getId();
-        String fileKey = storageService.uploadSubmittedFile(
-                businessType, executionId, file, config.getFileStorageType());
-        try {
-            return submit(businessType, AlgorithmInputType.FILE,
-                    objectMapper.valueToTree(fileKey), executionId, config);
-        } catch (RuntimeException exception) {
-            try {
-                storageService.deleteSubmittedFile(fileKey, config.getFileStorageType());
-            } catch (RuntimeException cleanupException) {
-                exception.addSuppressed(cleanupException);
-            }
-            throw exception;
-        }
+        AlgorithmExecutionLog execution = createExecution(executionId, businessType, AlgorithmInputType.FILE, config);
+        prepareInput(execution, file);
+        return submit(execution);
     }
 
     /**
-     * 透传输入、创建执行日志并发布算法提交消息。
+     * 发布已完成输入文件处理的算法提交消息。
      *
-     * @param businessType 算法业务类型
-     * @param inputType    算法输入类型
-     * @param businessData 原始业务输入数据
-     * @param executionId  执行日志主键
-     * @param config       算法执行配置
+     * @param execution 已创建并完成输入处理的执行日志
      * @return 算法提交结果
      */
-    private AlgorithmSubmitResult submit(AlgorithmBusinessType businessType,
-                                         AlgorithmInputType inputType,
-                                         JsonNode businessData,
-                                         long executionId,
-                                         AlgorithmExecutionConfig config) {
-        AlgorithmExecutionLog execution = createExecution(
-                executionId, businessType, inputType, config);
+    private AlgorithmSubmitResult submit(AlgorithmExecutionLog execution) {
         AlgorithmMessage message = new AlgorithmMessage();
         message.setExecutionId(execution.getExecutionId());
         message.setScene(AlgorithmMessageScene.SUBMITTED);
-        message.setPayload(businessData);
         try {
             messageService.send(execution, message);
         } catch (RuntimeException exception) {
             executionService.completeAssemblyFailure(execution.getExecutionId(), trim(exception.getMessage()));
-            throw exception;
+            throw new ServiceException("算法消息失败：" + exception.getMessage());
         }
         return new AlgorithmSubmitResult(execution.getExecutionId(), execution.getExecutionStatus());
+    }
+
+    /**
+     * 生成算法执行输入文件并按配置上传。
+     *
+     * @param <T> 输入数据类型
+     * @param execution 执行日志
+     * @param businessData 原始业务输入数据
+     */
+    private <T> void prepareInput(AlgorithmExecutionLog execution, T businessData) {
+        try {
+            executionPipeline.prepareInput(execution, businessData);
+        } catch (Exception exception) {
+            executionService.completeAssemblyFailure(execution.getExecutionId(), trim(exception.getMessage()));
+            throw new ServiceException("算法输入文件处理失败：" + exception.getMessage());
+        }
     }
 
     /**

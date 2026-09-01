@@ -29,14 +29,31 @@ public class PathMultipartFile implements MultipartFile {
     private final String contentType;
 
     /**
+     * 上传时使用的原始文件名称。
+     */
+    private final String originalFilename;
+
+    /**
      * 创建基于磁盘路径的上传文件适配器。
      *
      * @param path        源文件路径
      * @param contentType 文件内容类型
      */
     public PathMultipartFile(Path path, String contentType) {
+        this(path, contentType, path.getFileName().toString());
+    }
+
+    /**
+     * 创建带指定相对文件名称的磁盘文件适配器。
+     *
+     * @param path 源文件路径
+     * @param contentType 文件内容类型
+     * @param originalFilename 上传时使用的原始文件名称
+     */
+    public PathMultipartFile(Path path, String contentType, String originalFilename) {
         this.path = path;
         this.contentType = contentType;
+        this.originalFilename = originalFilename;
     }
 
     /**
@@ -56,7 +73,7 @@ public class PathMultipartFile implements MultipartFile {
      */
     @Override
     public String getOriginalFilename() {
-        return path.getFileName().toString();
+        return originalFilename;
     }
 
     /**

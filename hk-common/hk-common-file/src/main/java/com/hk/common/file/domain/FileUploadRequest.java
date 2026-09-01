@@ -6,6 +6,7 @@ import lombok.Data;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.InputStream;
+import java.util.List;
 
 /**
  * 文件上传请求。
@@ -59,4 +60,14 @@ public class FileUploadRequest {
      * 调用方指定的目标文件标识，为空时仍由存储策略自动生成。
      */
     private String targetFileKey;
+
+    /**
+     * 批量上传的文件集合。
+     */
+    private List<MultipartFile> multipartFiles;
+
+    /**
+     * 批量上传时的最大并发数。
+     */
+    private Integer batchSize = 10;
 }

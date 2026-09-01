@@ -1,6 +1,5 @@
 package com.hk.algorithm.domain.model;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import com.hk.algorithm.domain.AlgorithmExecutionConfig;
 import com.hk.algorithm.domain.AlgorithmExecutionLog;
 import com.hk.algorithm.domain.enums.AlgorithmInputType;
@@ -19,29 +18,35 @@ import java.nio.file.Path;
 @Getter
 @Setter
 @Builder
-public class AlgorithmExecutionContext {
+public class AlgorithmExecutionContext<T> {
+
     /**
      * 算法执行日志。
      */
     private AlgorithmExecutionLog execution;
+
     /**
      * 算法执行配置。
      */
     private AlgorithmExecutionConfig config;
+
     /**
      * 算法输入类型。
      */
     private AlgorithmInputType inputType;
+
     /**
-     * 原始业务输入数据，文件输入时为文件标识字符串节点。
+     * 原始业务输入数据，文件输入时为本地文件路径字符串，结构化输入时为业务输入模型。
      */
-    private JsonNode businessData;
+    private T businessData;
+
     /**
      * 算法工作目录。
      */
     private AlgorithmWorkspace workspace;
+
     /**
-     * 文件输入下载后的本地暂存文件。
+     * 文件输入对应的本地执行文件。
      */
     private Path inputFile;
 }

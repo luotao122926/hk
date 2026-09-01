@@ -11,6 +11,7 @@ import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.Comparator;
+import java.util.List;
 import java.util.Iterator;
 import java.util.stream.Stream;
 import java.util.zip.ZipEntry;
@@ -60,6 +61,46 @@ public final class FileArchiveUtils {
                 String entryName = source.relativize(file).toString().replace('\\', '/');
                 if (entryName.isBlank() || entryName.startsWith("../")) {
                     continue;
+                }
+                outputStream.putNextEntry(new ZipEntry(entryName));
+                Files.copy(file, outputStream);
+                outputStream.closeEntry();
+            }
+            outputStream.finish();
+        }
+    }
+
+    /**
+     * 将指定文件列表压缩为ZIP文件，并保留文件相对于源目录的路径。
+     *
+     * @param sourceDirectory 文件所属源目录
+     * @param files 待压缩文件列表
+     * @param archivePath ZIP文件路径
+     * @throws IOException 文件校验或归档写入失败时抛出
+     */
+    public static void createZip(Path sourceDirectory, List<Path> files, Path archivePath) throws IOException {
+        Path source = sourceDirectory.toAbsolutePath().normalize();
+        if (!Files.isDirectory(source, LinkOption.NOFOLLOW_LINKS)) {
+            throw new ServiceException("待压缩目录不存在: " + source);
+        }
+        Path archive = archivePath.toAbsolutePath().normalize();
+        Path archiveParent = archive.getParent();
+        if (archiveParent != null) {
+            Files.createDirectories(archiveParent);
+        }
+        try (ZipOutputStream outputStream = new ZipOutputStream(
+                new BufferedOutputStream(Files.newOutputStream(archive)), StandardCharsets.UTF_8)) {
+            for (Path candidate : files) {
+                if (candidate == null) {
+                    continue;
+                }
+                Path file = candidate.toAbsolutePath().normalize();
+                if (!file.startsWith(source) || !Files.isRegularFile(file, LinkOption.NOFOLLOW_LINKS)) {
+                    throw new ServiceException("待压缩文件不在源目录中: " + candidate);
+                }
+                String entryName = source.relativize(file).toString().replace('\\', '/');
+                if (entryName.isBlank() || entryName.startsWith("../")) {
+                    throw new ServiceException("待压缩文件路径不合法: " + candidate);
                 }
                 outputStream.putNextEntry(new ZipEntry(entryName));
                 Files.copy(file, outputStream);

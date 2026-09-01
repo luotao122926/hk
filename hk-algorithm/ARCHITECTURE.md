@@ -17,46 +17,39 @@ AlgorithmExecutionApplicationService
 
 AlgorithmMessageConsumer
   -> AlgorithmExecutionPipeline
-       +-- AlgorithmInputMaterializerRegistry
-       |    +-- JsonAlgorithmInputMaterializer
-       |    +-- FileAlgorithmInputMaterializer
        +-- AlgorithmWorkspaceManager
        +-- AlgorithmStorageService
        +-- AlgorithmBusinessExtensionRegistry
        +-- AlgorithmProcessExecutor
-       +-- AlgorithmCleanupService
 
 AlgorithmExecutionCoordinator
   -> 任务领取、Redis槽位、租约、终止和结果交接
 ```
 
 `AlgorithmExecutionPipeline` 是模板方法入口，统一控制每个阶段的顺序。
-输入物化、业务算法和本地清理使用策略模式，注册中心负责根据类型进行分发。
+输入文件由提交阶段直接交给业务扩展解析，流水线不再通过通用物化器二次解析。
 
 ## 执行流程
 
 ```text
 1. 前端上传文件，或者内部提交 JsonNode
-2. 创建执行日志并发布 SUBMITTED 消息
-3. InputMaterializer 准备输入来源
-4. BusinessExtension.prepareInput 生成算法输入文件
-5. StorageService 上传 input.zip
-6. Coordinator 领取任务并占用执行槽位
-7. StorageService 下载 input.zip
-8. BusinessExtension.buildCommand 组装命令
-9. ProcessExecutor 启动算法进程
-10. 状态监控读取 status.json
-11. StorageService 上传 handoff.zip 进行跨节点交接
-12. BusinessExtension.parseOutput 解析业务结果
-13. 按 `result_upload_enabled` 配置决定是否上传 result.zip
-14. CleanupService 按配置清理本地结果文件
-15. 写入最终状态并发送结果通知
+2. 创建执行日志并立即生成算法执行输入文件
+3. 按 `upload_enabled` 配置决定是否上传输入目录下的全部文件
+4. 仅发送不携带业务数据的 SUBMITTED 消息
+5. Coordinator 领取任务并占用执行槽位
+6. 直接使用提交阶段生成的本地输入文件
+7. BusinessExtension.buildCommand 组装命令
+8. ProcessExecutor 启动算法进程
+9. 状态监控读取 status.json
+10. BusinessExtension.parseOutput 解析本地结果文件
+11. 按 `upload_enabled` 配置上传输出目录下的全部结果文件
+12. 保留本地输入、输出和临时文件，不自动删除
+13. 写入最终状态并发送结果通知
 ```
 
-`handoff.zip` 是分布式节点之间的内部结果交接文件，不是对外最终结果。
-最终下载接口只使用解析完成后上传的 `result.zip`。
+最终下载接口使用算法执行节点上传的结果文件；结果解析阶段直接读取本地输出目录，不重复下载远程文件。
 
-`result_upload_enabled` 只控制最终结果归档 `result.zip` 是否上传到文件服务器。关闭该配置时，结果仍会解析并正常完成执行，但不会生成 `archive_file_key`，下载接口会提示没有结果归档；输入归档 `input.zip` 和交接归档 `handoff.zip` 仍按流水线要求执行。
+`upload_enabled` 控制输入目录和输出目录中的文件是否上传到文件服务器。算法启动阶段始终使用提交阶段生成的本地输入目录，不在启动阶段重复下载。
 
 ## 工作空间
 
@@ -69,8 +62,8 @@ AlgorithmExecutionCoordinator
 {algorithmRoot}/{executionId}/run.log
 ```
 
-业务扩展不得自行拼接根目录。需要特殊文件名称时，只在 `prepareInput`、`buildCommand`
-或 `parseOutput` 中使用工作空间提供的目录。
+业务扩展不得自行拼接受控根目录。每个业务扩展必须实现 `resolveWorkspace` 定义专属目录布局；
+需要特殊文件名称时，只在 `prepareInput`、`buildCommand` 或 `parseOutput` 中使用工作空间提供的目录。
 
 ## 业务扩展
 
@@ -80,16 +73,16 @@ AlgorithmExecutionCoordinator
 public interface AlgorithmBusinessExtension {
     AlgorithmBusinessType getBusinessType();
 
-    void prepareInput(AlgorithmExecutionContext context) throws Exception;
+    <T> List<Path> prepareInput(AlgorithmExecutionContext<T> context) throws Exception;
 
-    AlgorithmProcessSpec buildCommand(AlgorithmExecutionContext context);
+    AlgorithmProcessSpec buildCommand(AlgorithmExecutionContext<?> context);
 
-    AlgorithmParseResult parseOutput(AlgorithmExecutionContext context) throws Exception;
+    AlgorithmParseResult parseOutput(AlgorithmExecutionContext<?> context) throws Exception;
 }
 ```
 
-文件与 JSON 输入不需要分别创建业务扩展。业务扩展可以通过 `context.getInputType()` 判断来源；
-文件输入通过 `context.getInputFile()` 读取，JSON 输入通过 `context.getBusinessData()` 读取。
+文件与 JSON 输入不需要分别创建业务扩展。业务扩展负责将 `context.getBusinessData()` 转换为一个或多个
+算法输入文件并返回文件路径列表，流水线不提前判断输入数据类型。
 
 ## 文件路径
 
@@ -97,24 +90,15 @@ public interface AlgorithmBusinessExtension {
 
 ```text
 algorithm/staging/{businessType}/{executionId}/{originalName}
-algorithm/{businessType}/{executionId}/input.zip
-algorithm/{businessType}/{executionId}/handoff.zip
-algorithm/{businessType}/{executionId}/result.zip
+{uploadRoot}/{businessType}/{executionId}/input/{relativePath}
+{uploadRoot}/{businessType}/{executionId}/output/{relativePath}
 ```
 
-原始上传文件在输入归档上传成功后删除。`input.zip` 和 `handoff.zip` 在结果解析及可选结果上传处理完成后删除。
+提交文件直接保存在算法本地工作目录。本地输入、输出和临时文件不自动删除。
 
 ## 本地清理策略
 
-配置字段 `local_file_policy` 支持：
-
-| 策略 | 成功后 | 失败后 |
-|---|---|---|
-| `DELETE` | 删除 | 删除 |
-| `KEEP` | 保留 | 保留 |
-| `KEEP_ON_FAILURE` | 删除 | 保留 |
-
-临时 ZIP 文件无论成功或失败都会删除，不受该策略影响。
+本地输入、输出和临时文件不因上传状态自动删除，由运维或业务侧统一管理。
 
 ## 状态与幂等
 
