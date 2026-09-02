@@ -1,4 +1,4 @@
-package com.hk.common.message.channel.mq;
+package com.hk.common.message.channel.mq.rocketmq;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.hk.common.message.core.gateway.MessageInboundDispatcher;

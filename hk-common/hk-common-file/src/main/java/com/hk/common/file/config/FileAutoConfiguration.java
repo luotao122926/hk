@@ -3,6 +3,7 @@ package com.hk.common.file.config;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.ComponentScan;
+import org.mybatis.spring.annotation.MapperScan;
 
 /**
  * 公共文件组件自动配置。
@@ -13,6 +14,7 @@ import org.springframework.context.annotation.ComponentScan;
 @AutoConfiguration
 @EnableConfigurationProperties(FileProperties.class)
 @ComponentScan(basePackages = "com.hk.common.file")
+@MapperScan(basePackages = "com.hk.common.file.mapper")
 public class FileAutoConfiguration {
 
 }

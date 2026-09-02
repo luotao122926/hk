@@ -4,7 +4,6 @@ import com.hk.common.security.annotation.EnableCustomConfig;
 import com.hk.common.security.annotation.EnableRyFeignClients;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-import org.springframework.context.annotation.ComponentScan;
 import org.mybatis.spring.annotation.MapperScan;
 
 /**
@@ -15,8 +14,7 @@ import org.mybatis.spring.annotation.MapperScan;
 @EnableCustomConfig
 @EnableRyFeignClients
 @SpringBootApplication
-@ComponentScan(basePackages = {"com.hk.algorithm", "com.hk.common"})
-@MapperScan(basePackages = {"com.hk.algorithm.mapper", "com.hk.common"})
+@MapperScan(basePackages = "com.hk.algorithm.mapper")
 public class HkAlgorithmApplication {
     public static void main(String[] args) {
         SpringApplication.run(HkAlgorithmApplication.class, args);

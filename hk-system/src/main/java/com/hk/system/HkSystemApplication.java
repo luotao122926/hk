@@ -15,8 +15,6 @@ import org.mybatis.spring.annotation.MapperScan;
 @EnableCustomConfig
 @EnableRyFeignClients
 @SpringBootApplication
-@ComponentScan(basePackages = {"com.hk.system", "com.hk.common"})
-@MapperScan(basePackages = {"com.hk.system.mapper", "com.hk.common"})
 public class HkSystemApplication {
     public static void main(String[] args) {
         SpringApplication.run(HkSystemApplication.class, args);

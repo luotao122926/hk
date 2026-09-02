@@ -1,2 +1,1 @@
-com.hk.common.log.service.AsyncLogService
-com.hk.common.log.aspect.LogAspect
+com.hk.common.log.config.LogAutoConfiguration

@@ -1,4 +1,4 @@
-package com.hk.common.message.channel.mq;
+package com.hk.common.message.channel.mq.kafka;
 
 import lombok.Getter;
 import lombok.Setter;

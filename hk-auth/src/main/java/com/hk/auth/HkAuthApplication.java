@@ -3,7 +3,6 @@ package com.hk.auth;
 import com.hk.common.security.annotation.EnableRyFeignClients;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-import org.springframework.context.annotation.ComponentScan;
 import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration;
 import org.springframework.scheduling.annotation.EnableAsync;
@@ -17,8 +16,7 @@ import org.springframework.scheduling.annotation.EnableAsync;
 @EnableRyFeignClients
 @EnableAsync
 @SpringBootApplication(exclude = {DataSourceAutoConfiguration.class})
-@ComponentScan(basePackages = {"com.hk.auth", "com.hk.common"})
-@MapperScan(basePackages = {"com.hk.auth.mapper", "com.hk.common"})
+@MapperScan(basePackages = "com.hk.auth.mapper")
 public class HkAuthApplication {
     public static void main(String[] args) {
         SpringApplication.run(HkAuthApplication.class, args);

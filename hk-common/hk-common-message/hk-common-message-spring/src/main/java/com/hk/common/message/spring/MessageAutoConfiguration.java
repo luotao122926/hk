@@ -112,7 +112,7 @@ public class MessageAutoConfiguration {
      * @param consumeGateway   消费状态网关提供器
      * @return 消息入站统一分发器
      */
-    @Bean("defaultMessageInboundDispatcher")
+    @Bean
     @ConditionalOnMissingBean(MessageInboundDispatcher.class)
     public MessageInboundDispatcher messageInboundDispatcher(
             MessageConsumerRegistry consumerRegistry,

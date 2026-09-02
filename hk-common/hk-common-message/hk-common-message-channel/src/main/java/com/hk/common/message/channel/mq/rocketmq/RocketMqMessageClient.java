@@ -1,6 +1,7 @@
-package com.hk.common.message.channel.mq;
+package com.hk.common.message.channel.mq.rocketmq;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.hk.common.message.channel.mq.MessageMqClient;
 import com.hk.common.message.channel.thirdparty.ThirdPartyMessageException;
 import com.hk.common.message.core.model.MessageEnvelope;
 import jakarta.annotation.PreDestroy;
