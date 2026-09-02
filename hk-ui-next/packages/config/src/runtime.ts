@@ -1,4 +1,4 @@
-export type ServiceKey = 'auth' | 'demand' | 'item' | 'job' | 'system'
+export type ServiceKey = 'auth' | 'demand' | 'item' | 'system'
 
 export interface ServiceDefinition {
     key: ServiceKey
@@ -17,7 +17,6 @@ export const runtimeEnv = {
     prefixes: {
         auth: env.VITE_AUTH_PREFIX || '/auth',
         system: env.VITE_SYSTEM_PREFIX || '/system',
-        job: env.VITE_JOB_PREFIX || '/job',
         file: env.VITE_FILE_PREFIX || '/file',
         item: env.VITE_ITEM_PREFIX || '/item',
         demand: env.VITE_DEMAND_PREFIX || '/demand',
@@ -47,13 +46,6 @@ export const services: ServiceDefinition[] = [
         description: 'Item catalog, product metadata and inventory-facing operations.',
         prefix: runtimeEnv.prefixes.item,
         accent: '#7c3aed'
-    },
-    {
-        key: 'job',
-        title: 'Job Service',
-        description: 'Schedule, job execution history and operational monitoring.',
-        prefix: runtimeEnv.prefixes.job,
-        accent: '#ea580c'
     },
     {
         key: 'system',

@@ -59,7 +59,6 @@ com.hk
 │   ├── hk-common-security     安全能力
 │   └── hk-common-swagger      接口文档能力
 ├── hk-system              系统模块，端口 9201
-├── hk-job                 定时任务模块，端口 9203
 ├── sql                    数据初始化脚本
 ├── docker                 容器化部署脚本
 └── pom.xml                根聚合构建文件
@@ -71,7 +70,6 @@ com.hk
 - 参数配置、字典配置、通知公告
 - 登录认证、令牌鉴权、在线用户监控
 - 操作日志、登录日志
-- 定时任务调度与执行日志
 - 文件上传与对象存储扩展
 - OpenAPI 接口文档
 - 网关统一路由、过滤与安全控制
@@ -117,7 +115,6 @@ mvn clean install
 1. `hk-gateway`
 2. `hk-auth`
 3. `hk-system`
-4. `hk-job`
 
 也可以使用 `bin` 目录中的脚本分别启动服务。
 
@@ -193,10 +190,6 @@ npm run build:prod
 ### hk-system
 
 负责平台核心业务，包括组织、权限、字典、参数、公告等系统能力。
-
-### hk-job
-
-负责定时任务调度与执行日志管理。
 
 ### hk-common-file
 

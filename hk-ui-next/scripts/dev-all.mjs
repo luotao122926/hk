@@ -11,7 +11,6 @@ const availableApps = [
     ['auth', '@hk/auth'],
     ['demand', '@hk/demand'],
     ['basic-data', '@hk/basic-data'],
-    ['job', '@hk/job'],
     ['system', '@hk/system']
 ]
 const requestedApps = new Set(process.argv.slice(3))

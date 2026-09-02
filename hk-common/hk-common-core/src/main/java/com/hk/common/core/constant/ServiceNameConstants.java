@@ -17,11 +17,6 @@ public class ServiceNameConstants {
     public static final String SYSTEM_SERVICE = "system";
 
     /**
-     * 定时任务服务的 serviceid。
-     */
-    public static final String JOB_SERVICE = "job";
-
-    /**
      * 第三方集成服务的 serviceid。
      */
     public static final String INTEGRATION_SERVICE = "integration";

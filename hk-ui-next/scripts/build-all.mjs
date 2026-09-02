@@ -7,7 +7,6 @@ const workspaces = [
     '@hk/auth',
     '@hk/demand',
     '@hk/basic-data',
-    '@hk/job',
     '@hk/system'
 ]
 

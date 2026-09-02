@@ -36,21 +36,6 @@
       "/item"
     ]
   },
-  "job": {
-    "id": "job",
-    "title": "Job",
-    "entryRoute": "/micro/job",
-    "pathPrefixes": [
-      "/job",
-      "/monitor/job",
-      "/monitor/job-log",
-      "/micro/job"
-    ],
-    "menuPrefixes": [
-      "/job",
-      "/monitor/job"
-    ]
-  },
   "system": {
     "id": "system",
     "title": "System",

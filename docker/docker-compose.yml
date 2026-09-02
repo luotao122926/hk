@@ -103,17 +103,6 @@ services:
     links:
       - hk-redis
       - hk-mysql
-  hk-modules-hk-job:
-    container_name: hk-modules-hk-job
-    build:
-      context: ./hk/modules/hk-job
-      dockerhk-file: dockerhk-file
-    ports:
-      - "9203:9203"
-    depends_on:
-      - hk-mysql
-    links:
-      - hk-mysql
   hk-modules-hk-file:
     container_name: hk-modules-hk-file
     build:

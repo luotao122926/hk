@@ -11,7 +11,6 @@
     <modules>
         <module>hk-api-common</module>
         <module>hk-api-system</module>
-        <module>hk-api-job</module>
         <module>hk-api-integration</module>
         <module>hk-api-algorithm</module>
         <module>hk-api-basic-data</module>

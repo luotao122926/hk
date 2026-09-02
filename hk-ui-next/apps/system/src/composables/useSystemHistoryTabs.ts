@@ -1,5 +1,6 @@
 import {readonly, shallowRef} from 'vue'
 import type {RouteLocationNormalizedLoaded} from 'vue-router'
+import {createHistoryTabsController} from '@hk/ui'
 
 const STORAGE_KEY = 'hk-system-history-tabs'
 
@@ -9,35 +10,12 @@ export interface SystemHistoryTab {
     fullPath: string
 }
 
-function readStoredTabs(): SystemHistoryTab[] {
-    try {
-        const storedValue = sessionStorage.getItem(STORAGE_KEY)
-        if (!storedValue) return []
-        const parsedValue = JSON.parse(storedValue)
-        if (!Array.isArray(parsedValue)) return []
-        return parsedValue.filter((item): item is SystemHistoryTab => (
-            typeof item?.id === 'string'
-            && typeof item?.title === 'string'
-            && typeof item?.fullPath === 'string'
-        ))
-    } catch {
-        return []
-    }
-}
-
-const historyTabs = shallowRef<SystemHistoryTab[]>(readStoredTabs())
-
-function persistTabs() {
-    try {
-        sessionStorage.setItem(STORAGE_KEY, JSON.stringify(historyTabs.value))
-    } catch {
-        // 浏览器存储不可用时，页签栏仍可正常使用。
-    }
-}
+const historyController = createHistoryTabsController(STORAGE_KEY)
+const historyTabs = shallowRef<SystemHistoryTab[]>([...historyController.tabs.value])
 
 export function clearSystemHistoryTabs() {
+    historyController.clearTabs()
     historyTabs.value = []
-    persistTabs()
 }
 
 export function getSystemHistoryTabId(route: Pick<RouteLocationNormalizedLoaded, 'name' | 'path'>) {
@@ -54,30 +32,25 @@ export function useSystemHistoryTabs() {
             title,
             fullPath: route.fullPath
         }
-        const currentIndex = historyTabs.value.findIndex((item) => item.id === tab.id)
-        const nextTabs = [...historyTabs.value]
-        if (currentIndex >= 0) {
-            nextTabs.splice(currentIndex, 1, tab)
-        } else {
-            nextTabs.push(tab)
-        }
-        historyTabs.value = nextTabs
-        persistTabs()
+        historyController.openTab(tab)
+        // controller is the shared persistence boundary; mirror its value for the legacy API.
+        historyTabs.value = [...historyController.tabs.value]
         return tab
     }
 
     function removeTab(tabId: string) {
-        historyTabs.value = historyTabs.value.filter((item) => item.id !== tabId)
-        persistTabs()
+        historyController.removeTab(tabId)
+        historyTabs.value = [...historyController.tabs.value]
     }
 
     function retainTab(tabId: string) {
-        historyTabs.value = historyTabs.value.filter((item) => item.id === tabId)
-        persistTabs()
+        historyController.retainTab(tabId)
+        historyTabs.value = [...historyController.tabs.value]
     }
 
     function clearTabs() {
-        clearSystemHistoryTabs()
+        historyController.clearTabs()
+        historyTabs.value = []
     }
 
     return {

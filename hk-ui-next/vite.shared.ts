@@ -12,7 +12,6 @@ const workspaceAppProxies: Record<string, number> = {
     '/hk/auth': 9301,
     '/hk/demand': 9302,
     '/hk/basic-data': 9303,
-    '/hk/job': 9304,
     '/hk/system': 9305
 }
 

@@ -41,20 +41,6 @@ export const microApps = [
     ]
   },
   {
-    id: 'job',
-    name: '任务服务',
-    shortName: 'JOB',
-    description: '承载调度任务、执行日志和运维面板，适合作为独立运维子应用拆分。',
-    color: '#ea580c',
-    status: 'integrated',
-    route: '/micro/job',
-    routePrefix: '/job',
-    links: [
-      {label: '服务主页', to: '/micro/job'},
-      {label: '任务日志示例', to: '/monitor/job-log/index/1'}
-    ]
-  },
-  {
     id: 'system',
     name: '系统服务',
     shortName: 'SYSTEM',

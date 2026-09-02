@@ -353,6 +353,14 @@ Every newly generated page, route page, or management screen must include a date
   overflow the viewport bottom.
 ## Preserve Component Boundaries
 
+## Apply Shared History Tabs
+
+- Use the public `HistoryTabs` component and `createHistoryTabsController` from `@hk/ui` for both system and business platforms; do not copy a second tab bar implementation into an app.
+- Router hosts adapt `select` to `router.push(tab.path)`. Non-router hosts (such as the business platform's embedded page shell) use a stable page context ID (`systemId:menuId:pageId`) and adapt `select` to the navigation service.
+- Opening a page calls `openTab` exactly once and keeps the existing tab when revisiting it. The component provides refresh, close current, close others, and close all context actions; business handlers remain in the host.
+- Switching the active system must call `clearTabs` before selecting the new system's first page. Do not retain tabs from the previous system in memory or `sessionStorage`.
+- Closing all tabs displays the host's blank state. The shared component must not force a user-management page or another fallback page.
+
 - `SystemLayout`: navigation, page metadata, logout, and routed content only.
 - Route page: compose filters, result state, table/tree, pagination, and feature dialogs.
 - `useSystemXxx`: query state, API calls, mutation state, and reset behavior.

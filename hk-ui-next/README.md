@@ -15,7 +15,6 @@
 - `apps/auth`: auth frontend
 - `apps/demand`: demand frontend
 - `apps/basic-data`: 基础数据前端
-- `apps/job`: job frontend
 - `apps/system`: system frontend
 - `packages/config`: env and gateway prefix helpers
 - `packages/ui`: shared theme and layout components
@@ -43,7 +42,6 @@ prefix from the environment files:
 
 - `/auth`
 - `/system`
-- `/job`
 - `/file`
 - `/basic-data`
 - `/demand`
@@ -58,7 +56,6 @@ when a browser directly requests or refreshes a frontend route.
 - `/hk/auth/*` falls back to `/hk/auth/index.html`.
 - `/hk/demand/*` falls back to `/hk/demand/index.html`.
 - `/hk/basic-data/*` falls back to `/hk/basic-data/index.html`.
-- `/hk/job/*` falls back to `/hk/job/index.html`.
 - `/hk/system/*` falls back to `/hk/system/index.html`.
 - Other `/hk/*` routes, including permission-driven paths such as `/hk/organizations`, fall back to `/hk/index.html`.
 - `/hk/api/*` must be proxied to the gateway before applying any frontend fallback rule.

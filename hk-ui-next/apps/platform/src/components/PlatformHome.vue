@@ -1,0 +1,447 @@
+<script lang="ts" setup>
+import {computed, onMounted, shallowRef, toRef, watch} from 'vue'
+import {type FavoritePage, type FavoritePageContext, type PermissionMenu, type PermissionPage, type PermissionResource, type UserProfile, useTenantContext} from '@hk/core'
+import PlatformSidebar from './PlatformSidebar.vue'
+import PlatformPageContextMenu from './PlatformPageContextMenu.vue'
+import PlatformPageContent from './PlatformPageContent.vue'
+import PlatformTenantSelect from './PlatformTenantSelect.vue'
+import {HistoryTabs, type HistoryTab} from '@hk/ui'
+import {usePlatformNavigation} from '../composables/usePlatformNavigation'
+import {usePlatformHistoryTabs} from '../composables/usePlatformHistoryTabs'
+import {usePlatformFavorites} from '../composables/usePlatformFavorites'
+import {hasPlatformPageComponent} from '../platformPageMapping'
+
+const SIDEBAR_COLLAPSED_KEY = 'hk-platform-sidebar-collapsed'
+const props = defineProps<{
+  loading: boolean
+  errorMessage: string
+  profile: UserProfile | null
+  permissionResource: PermissionResource | null
+}>()
+
+const emit = defineEmits<{ logout: [] }>()
+const navigation = usePlatformNavigation(toRef(props, 'permissionResource'))
+const tenantContext = useTenantContext()
+const favorites = usePlatformFavorites()
+const history = usePlatformHistoryTabs()
+const sidebarCollapsed = shallowRef(localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === 'true')
+const contextMenu = shallowRef({open: false, x: 0, y: 0, systemId: '', menuId: '', pageId: ''})
+const pageTitle = computed(() => navigation.selectedItem.value?.page.name
+    || navigation.selectedSystem.value?.name
+    || '业务工作台')
+const hasMappedPage = computed(() => Boolean(
+    navigation.selectedItem.value && hasPlatformPageComponent(navigation.selectedItem.value.page)
+))
+const selectedPageContextKey = computed(() => {
+  const selectedItem = navigation.selectedItem.value
+  if (!selectedItem) return 'empty'
+  return [
+    navigation.selectedSystem.value?.systemId,
+    selectedItem.menu.menuId,
+    selectedItem.page.pageId
+  ].map(value => String(value || '')).join(':')
+})
+
+function handleTenantChange(tenantId: string | number) {
+  if (tenantContext.selectTenant(tenantId)) window.location.reload()
+}
+
+function favoriteContext(): FavoritePageContext {
+  return {
+    systemId: contextMenu.value.systemId,
+    menuId: contextMenu.value.menuId,
+    pageId: contextMenu.value.pageId
+  }
+}
+
+function openFavoriteContextMenu(event: MouseEvent, page: FavoritePage) {
+  contextMenu.value = {
+    open: true,
+    x: Math.max(8, Math.min(event.clientX, window.innerWidth - 184)),
+    y: Math.max(8, Math.min(event.clientY, window.innerHeight - 52)),
+    systemId: String(page.systemId),
+    menuId: String(page.menuId),
+    pageId: String(page.pageId)
+  }
+}
+
+function closeFavoriteContextMenu() {
+  contextMenu.value = {...contextMenu.value, open: false}
+}
+
+async function toggleFavorite() {
+  try {
+    await favorites.toggleFavorite(favoriteContext())
+  } finally {
+    closeFavoriteContextMenu()
+  }
+}
+
+function selectFavorite(favorite: FavoritePage) {
+  navigation.selectPageContext(favorite.systemId, favorite.menuId, favorite.pageId)
+  history.openPage({systemId: favorite.systemId, menuId: favorite.menuId, pageId: favorite.pageId, title: favorite.pageName})
+}
+
+function selectPage(menu: PermissionMenu, page: PermissionPage) {
+  navigation.selectPage(menu, page)
+  history.openPage({
+    systemId: navigation.selectedSystem.value?.systemId || '',
+    menuId: menu.menuId,
+    pageId: page.pageId,
+    title: page.name
+  })
+}
+
+function selectTab(tab: HistoryTab) {
+  const [systemId, menuId, pageId] = String(tab.key || '').split(':')
+  navigation.selectPageContext(systemId, menuId, pageId)
+  history.activate(tab)
+}
+
+function closeTab(tab: HistoryTab) {
+  history.removeTab(tab.id)
+  if (tab.id === history.activeId.value) {
+    const replacement = history.tabs.value.at(-1)
+    if (replacement) selectTab(replacement)
+  }
+}
+
+function handleTabAction(action: 'refresh' | 'close-current' | 'close-others' | 'close-all', tab?: HistoryTab) {
+  if (action === 'close-current' && tab) closeTab(tab)
+  else if (action === 'close-others' && tab) {
+    history.retainTab(tab.id)
+    history.activate(tab)
+  } else if (action === 'close-all') history.clearTabs()
+}
+
+function handleSystemChange(systemId: string | number) {
+  history.clearTabs()
+  navigation.selectSystem(systemId)
+}
+
+watch(sidebarCollapsed, (collapsed) => {
+  localStorage.setItem(SIDEBAR_COLLAPSED_KEY, String(collapsed))
+})
+
+onMounted(() => {
+  void tenantContext.loadTenants().catch(() => undefined)
+  void favorites.loadFavorites().catch(() => undefined)
+})
+</script>
+
+<template>
+  <div class="platform-layout">
+    <PlatformSidebar
+        v-model:collapsed="sidebarCollapsed"
+        :menus="navigation.menus.value"
+        :favorites="favorites.favorites.value"
+        :favorites-loading="favorites.loading.value"
+        :selected-page-id="navigation.selectedPageId.value"
+        :selected-system-id="navigation.selectedSystemId.value"
+        :systems="navigation.systems.value"
+        @select-page="selectPage"
+        @favorite-contextmenu="openFavoriteContextMenu"
+        @select-favorite="selectFavorite"
+        @select-system="handleSystemChange"
+    />
+
+    <section class="platform-main">
+      <header class="platform-header">
+        <h1>{{ pageTitle }}</h1>
+        <div class="platform-header__actions">
+          <PlatformTenantSelect
+              :error-message="tenantContext.errorMessage.value"
+              :loading="tenantContext.loading.value"
+              :model-value="tenantContext.currentTenantId.value"
+              :tenants="tenantContext.tenants.value"
+              @change="handleTenantChange"
+          />
+          <button class="platform-logout" type="button" @click="emit('logout')">退出登录</button>
+        </div>
+      </header>
+
+      <HistoryTabs
+          :active-id="history.activeId.value"
+          :tabs="history.tabs.value"
+          @action="handleTabAction"
+          @close="closeTab"
+          @home="history.clearTabs"
+          @select="selectTab"
+      />
+
+      <main class="platform-content">
+        <div v-if="loading" aria-live="polite" class="platform-state platform-state--loading">
+          <span></span><span></span><span></span>
+        </div>
+        <p v-else-if="errorMessage" class="platform-state is-error">{{ errorMessage }}</p>
+        <PlatformPageContent
+            v-else-if="navigation.selectedItem.value && hasMappedPage"
+            :key="selectedPageContextKey"
+            :page="navigation.selectedItem.value.page"
+        />
+        <section v-else-if="navigation.selectedItem.value" class="platform-page">
+          <header class="platform-page__header">
+            <div>
+              <p>{{ navigation.selectedItem.value.menu.name }}</p>
+              <h2>{{ navigation.selectedItem.value.page.name }}</h2>
+            </div>
+            <span>{{ navigation.selectedSystem.value?.name }}</span>
+          </header>
+          <div class="platform-page__body">
+            <PlatformPageContent
+                :key="selectedPageContextKey"
+                :page="navigation.selectedItem.value.page"
+            />
+          </div>
+        </section>
+        <p v-else class="platform-state">当前账号没有可访问的业务页面</p>
+      </main>
+    </section>
+    <PlatformPageContextMenu
+        :favorited="Boolean(favorites.findFavorite(favoriteContext()))"
+        :loading="Boolean(favorites.mutatingKey.value)"
+        :open="contextMenu.open"
+        :x="contextMenu.x"
+        :y="contextMenu.y"
+        @action="toggleFavorite"
+        @close="closeFavoriteContextMenu"
+    />
+  </div>
+</template>
+
+<style scoped>
+.platform-layout {
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+  background: radial-gradient(circle at 86% 8%, rgba(34, 197, 94, 0.15), transparent 30%),
+  linear-gradient(180deg, #f8fbff 0%, #eef4f7 100%);
+  font-family: "Microsoft YaHei UI", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+}
+
+.platform-main {
+  min-width: 0;
+  min-height: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.platform-header {
+  min-height: 76px;
+  flex: 0 0 auto;
+  padding: 12px 30px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(16px);
+}
+
+.platform-header h1 {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  color: #0f172a;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.platform-header__actions {
+  min-width: 0;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+
+.platform-logout {
+  min-width: max-content;
+  height: 34px;
+  min-height: 34px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 10px;
+  appearance: none;
+  background: #0f172a;
+  color: #fff;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.platform-logout:hover {
+  background: #1e293b;
+}
+
+.platform-logout:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+.platform-content {
+  min-width: 0;
+  min-height: 0;
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+  padding: 20px 30px;
+}
+
+.platform-page,
+.platform-state {
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 18px 45px rgba(15, 23, 42, 0.07);
+}
+
+.platform-page {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.platform-page__header {
+  min-height: 72px;
+  padding: 16px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+}
+
+.platform-page__header p {
+  margin: 0 0 4px;
+  color: #16a34a;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.platform-page__header h2 {
+  margin: 0;
+  color: #0f172a;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 0;
+}
+
+.platform-page__header > span {
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.platform-page__body {
+  min-height: 0;
+  flex: 1;
+  padding: 24px;
+  overflow: auto;
+  color: #475569;
+}
+
+.platform-page__body p {
+  margin: 0;
+}
+
+.platform-state {
+  align-self: flex-start;
+  padding: 18px;
+  color: #475569;
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.platform-state.is-error {
+  background: #fff6f7;
+  color: #b4233b;
+}
+
+.platform-state--loading {
+  display: grid;
+  gap: 10px;
+}
+
+.platform-state--loading span {
+  height: 12px;
+  border-radius: 6px;
+  background: #e7eef3;
+}
+
+.platform-state--loading span:nth-child(1) {
+  width: 34%;
+}
+
+.platform-state--loading span:nth-child(2) {
+  width: 68%;
+}
+
+.platform-state--loading span:nth-child(3) {
+  width: 52%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .platform-sidebar,
+  .platform-logout {
+    transition: none;
+  }
+}
+
+@media (max-width: 960px) {
+  .platform-header {
+    padding-inline: 20px;
+  }
+
+  .platform-header__actions {
+    flex: 0 1 390px;
+  }
+
+  .platform-content {
+    padding: 16px 20px;
+  }
+}
+
+@media (max-width: 760px) {
+  .platform-header {
+    min-height: 126px;
+    padding-inline: 16px;
+    align-items: stretch;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .platform-header__actions {
+    width: 100%;
+    flex: 0 0 auto;
+  }
+
+  .platform-logout {
+    flex: 0 0 auto;
+  }
+
+  .platform-page__header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+</style>
