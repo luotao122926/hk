@@ -12,6 +12,6 @@ import org.springframework.context.annotation.Configuration;
  */
 @Configuration
 @ComponentScan(basePackages = {"com.hk.common.message"})
-@MapperScan(basePackages = "com.hk.common.message.core.persistence")
+@MapperScan(basePackages = "com.hk.common.message.core.persistence.mapper")
 public class MessageCoreConfiguration {
 }
