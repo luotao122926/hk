@@ -38,6 +38,21 @@ public class RocketMqMessageProperties {
     private String nameServer;
 
     /**
+     * 获取 NameServer 地址；未配置时按环境变量和本地默认地址解析。
+     *
+     * @return NameServer 地址
+     */
+    public String getNameServer() {
+        if (nameServer != null && !nameServer.isBlank()) {
+            return nameServer.trim();
+        }
+        String environmentValue = System.getenv("ROCKETMQ_NAME_SERVER");
+        return environmentValue == null || environmentValue.isBlank()
+                ? "localhost:9876"
+                : environmentValue.trim();
+    }
+
+    /**
      * 生产者组名称。
      */
     private String producerGroup = ROCKET_MQ_DEFAULT_PRODUCER_GROUP;

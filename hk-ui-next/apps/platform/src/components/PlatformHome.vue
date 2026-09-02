@@ -125,8 +125,10 @@ function handleSystemChange(systemId: string | number) {
 }
 
 function handleHistoryHome() {
-  history.clearTabs()
-  showBlankPage.value = true
+  const systemId = navigation.selectedSystem.value?.systemId
+  if (systemId == null) return
+  showBlankPage.value = false
+  navigation.selectSystem(systemId)
 }
 
 watch(sidebarCollapsed, (collapsed) => {
@@ -230,11 +232,22 @@ onMounted(() => {
 </template>
 
 <style scoped>
+:global(html),
+:global(body),
+:global(#app) {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  overflow: hidden;
+}
+
 .platform-layout {
   width: 100%;
   height: 100vh;
   height: 100dvh;
   min-height: 0;
+  box-sizing: border-box;
   display: flex;
   overflow: hidden;
   background: radial-gradient(circle at 86% 8%, rgba(34, 197, 94, 0.15), transparent 30%),
@@ -246,6 +259,7 @@ onMounted(() => {
   min-width: 0;
   min-height: 0;
   flex: 1;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -254,6 +268,7 @@ onMounted(() => {
 .platform-header {
   min-height: 76px;
   flex: 0 0 auto;
+  box-sizing: border-box;
   padding: 12px 30px;
   display: flex;
   align-items: center;
@@ -317,6 +332,7 @@ onMounted(() => {
   min-width: 0;
   min-height: 0;
   flex: 1;
+  box-sizing: border-box;
   display: flex;
   overflow: hidden;
   padding: 20px 30px;
@@ -327,6 +343,7 @@ onMounted(() => {
   width: 100%;
   min-width: 0;
   min-height: 0;
+  box-sizing: border-box;
   margin: 0;
   border-radius: 22px;
   background: rgba(255, 255, 255, 0.92);
@@ -338,6 +355,15 @@ onMounted(() => {
   display: flex;
   flex-direction: column;
   overflow: hidden;
+}
+
+.platform-content > :deep(.platform-page-content__view) {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  flex: 1 1 auto;
 }
 
 .platform-page__header {

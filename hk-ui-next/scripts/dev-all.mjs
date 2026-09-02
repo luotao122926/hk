@@ -14,15 +14,32 @@ const availableApps = [
     ['system', '@hk/system']
 ]
 const requestedApps = new Set(process.argv.slice(3))
-const apps = requestedApps.size
+const selectedApps = requestedApps.size
     ? availableApps.filter(([name]) => requestedApps.has(name))
     : availableApps
 const modeArgs = mode === 'local' ? [] : ['--', '--mode', mode]
 
-if (requestedApps.size && apps.length !== requestedApps.size) {
+if (requestedApps.size && selectedApps.length !== requestedApps.size) {
     const knownApps = new Set(availableApps.map(([name]) => name))
     const unknownApps = [...requestedApps].filter(name => !knownApps.has(name))
     console.error(`Unknown frontend app: ${unknownApps.join(', ')}`)
+    process.exit(1)
+}
+
+// A workspace must have its package manifest. Some deployments only contain
+// a prebuilt dist directory for an optional app (for example demand), so do
+// not pass that directory to npm as a workspace.
+const apps = selectedApps.filter(([name]) => {
+    const manifest = `apps/${name}/package.json`
+    if (!existsSync(manifest)) {
+        console.warn(`[${name}] skipped: ${manifest} not found (frontend source is not installed)`)
+        return false
+    }
+    return true
+})
+
+if (requestedApps.size && apps.length === 0) {
+    console.error('No requested frontend app is available to start.')
     process.exit(1)
 }
 

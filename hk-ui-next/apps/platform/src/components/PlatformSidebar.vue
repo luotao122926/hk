@@ -170,6 +170,7 @@ function emitPageContextmenu(event: MouseEvent, menu: PermissionMenu, page: Perm
   min-height: 100dvh;
   max-height: 100vh;
   max-height: 100dvh;
+  box-sizing: border-box;
   align-self: stretch;
   padding: 18px 16px 22px;
   display: flex;
@@ -493,4 +494,3 @@ function emitPageContextmenu(event: MouseEvent, menu: PermissionMenu, page: Perm
   }
 }
 </style>
-

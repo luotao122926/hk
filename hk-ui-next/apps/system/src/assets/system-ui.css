@@ -35,6 +35,9 @@
 }
 
 .system-content :is([class$="-toolbar"], .filters) {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
     display: flex !important;
     flex-wrap: wrap;
     align-items: flex-end !important;
@@ -63,6 +66,7 @@
     gap: 8px !important;
     margin-left: auto;
     flex-wrap: wrap;
+    box-sizing: border-box;
 }
 
 .system-content :is([class$="-field"], .filters-field) > span {
@@ -708,4 +712,3 @@
         padding-right: 17px !important;
     }
 }
-

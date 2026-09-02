@@ -139,6 +139,9 @@ function reset() {
 <style scoped>
 .system-dynamic-query-bar {
   container-type: inline-size;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
   display: flex;
   align-items: end;
   justify-content: space-between;
@@ -214,6 +217,7 @@ function reset() {
   justify-content: flex-end;
   gap: 10px;
   flex: 0 0 auto;
+  min-width: max-content;
   margin-left: auto;
 }
 

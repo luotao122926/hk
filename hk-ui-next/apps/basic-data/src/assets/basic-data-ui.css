@@ -19,6 +19,7 @@
 
 .basic-data-toolbar,
 .basic-data-results {
+    box-sizing: border-box;
     width: 100%;
     min-width: 0;
     max-width: none !important;
@@ -30,6 +31,7 @@
 }
 
 .basic-data-toolbar > .system-dynamic-query-bar {
+    box-sizing: border-box;
     width: 100%;
     min-width: 0;
 }

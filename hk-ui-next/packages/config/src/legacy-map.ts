@@ -38,16 +38,6 @@ export const legacyMigrationMap: LegacyMigrationGroup[] = [
         notes: 'Catalog and item-facing pages should share a dedicated API layer inside the item app.'
     },
     {
-        service: 'job',
-        sourceModules: [
-            'src/views/monitor/job/**',
-            'src/api/monitor/job.js',
-            'src/api/monitor/jobLog.js'
-        ],
-        targetApp: 'apps/job',
-        notes: 'Scheduler and execution log pages are the first stable candidates for the job app.'
-    },
-    {
         service: 'system',
         sourceModules: [
             'src/views/system/**',
@@ -61,4 +51,3 @@ export const legacyMigrationMap: LegacyMigrationGroup[] = [
         notes: 'The system app should absorb users, roles, dict, config and operational admin pages.'
     }
 ]
-

@@ -253,7 +253,7 @@ function redirectTo(target: string) {
 function firstRenderablePermissionPage(resource: PermissionResource | null) {
     const flattenMenus = (menus: PermissionResource['systems'][number]['menus']): PermissionResource['systems'][number]['menus'] =>
         menus.flatMap((menu) => [menu, ...(menu.children ? flattenMenus(menu.children) : [])])
-    const flattenPages = (pages: NonNullable<PermissionResource['systems'][number]['menus'][number]['pages']>) =>
+    const flattenPages = (pages: NonNullable<PermissionResource['systems'][number]['menus'][number]['pages']>): NonNullable<PermissionResource['systems'][number]['menus'][number]['pages']> =>
         pages.flatMap((page) => [page, ...(page.children ? flattenPages(page.children) : [])])
     for (const system of resource?.systems || []) {
         const menus = flattenMenus(system.menus)
