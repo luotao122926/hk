@@ -2,7 +2,7 @@ package com.hk.system.convert;
 
 import com.hk.common.core.mapstruct.BaseConvert;
 import com.hk.common.core.mapstruct.BaseMapperStruct;
-import com.hk.system.domain.MessageOutbox;
+import com.hk.message.core.persistence.domain.MessageOutbox;
 import com.hk.system.domain.dto.MessageOutboxQueryDTO;
 import com.hk.system.domain.vo.MessageOutboxVO;
 import org.mapstruct.Mapper;

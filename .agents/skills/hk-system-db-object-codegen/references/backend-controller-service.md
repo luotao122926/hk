@@ -1,0 +1,24 @@
+# Controller 与 Service 规范
+
+## Controller
+
+- Controller 放在约定的 `controller` 包中，继承 `BaseController`，使用 `@RestController` 和 `@RequestMapping`。
+- 通过 `@Resource` 注入 Service，使用 `AjaxResult`、`TableDataInfo`、`@Log`、`BusinessType`、`SecurityUtils` 和 `@Validated @RequestBody` 等项目公共能力。
+- `GET /list` 只能接收一个实体或 DTO 查询对象；调用 `startPage()` 后查询数据库并通过 `getDataTable(...)` 返回分页结果。分页参数由公共分页上下文解析，不作为独立方法参数。
+- `GET /{id}` 使用 Service 的单条查询；新增、修改前执行必要的唯一性校验并写入审计字段；删除使用批量删除或业务校验删除方法。
+- 列表不得先查全量数据再使用 `subList`、`slice` 或前端分页；树形下拉等全量结构应使用独立接口。
+- 关联查询字段已存在于 DTO 时，XML 或 Wrapper 直接读取 DTO 字段，不得复制到实体 `params`。
+- 日志标题和错误提示使用中文；破坏性操作必须确认。
+
+## Service 接口
+
+- Service 接口使用 `IXxxService` 命名并继承 `IService<Xxx>`。
+- 只声明无法由 MyBatis-Plus 原生方法替代的列表、唯一性、删除校验和选项查询方法。
+- 接口及每个方法必须有中文 JavaDoc，完整说明参数、返回值和异常。
+
+## Service 实现
+
+- 实现类使用 `XxxServiceImpl` 命名，继承项目公共 `BatchServiceImpl<M, T>` 并实现对应 Service 接口；不得直接继承 MyBatis-Plus `ServiceImpl`。
+- 列表方法委托 Mapper；简单的 `getById`、`save`、`updateById` 和批量删除直接使用公共方法。
+- 唯一性检查沿用项目已有常量和比较方式；删除前发现引用或保护记录时抛出中文 `ServiceException`。
+- 多行新增、复制、迁移和同步先批量查询并在内存收集实体，再按实体类型调用一次批量新增；禁止在集合循环中逐条访问 Mapper。

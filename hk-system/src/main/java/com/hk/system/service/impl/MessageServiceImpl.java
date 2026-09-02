@@ -1,31 +1,30 @@
 package com.hk.system.service.impl;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.hk.common.core.mybatis.service.BatchServiceImpl;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.hk.common.core.utils.StringUtils;
 import com.hk.message.core.enums.MessageConsumeMode;
+import com.hk.message.core.enums.MessageChannelType;
 import com.hk.message.core.enums.MessageSendStatus;
 import com.hk.message.core.gateway.MessagePublisher;
 import com.hk.message.core.model.MessageEnvelope;
+import com.hk.message.core.persistence.IMessageConsumeService;
+import com.hk.message.core.persistence.IMessageOutboxService;
+import com.hk.message.core.persistence.IMessageTemplateService;
+import com.hk.message.core.persistence.domain.MessageOutbox;
+import com.hk.message.core.persistence.domain.MessageTemplate;
+import com.hk.message.core.persistence.model.MessageOutboxQuery;
+import com.hk.message.core.persistence.mapper.MessageTemplateMapper;
 import com.hk.system.api.domain.dto.MessageConsumeDTO;
 import com.hk.system.api.domain.dto.MessageOutboxDTO;
 import com.hk.system.api.domain.vo.MessageTemplateVO;
-import com.hk.system.domain.MessageConsume;
-import com.hk.system.domain.MessageOutbox;
-import com.hk.system.domain.MessageTemplate;
 import com.hk.system.domain.dto.MessageOutboxQueryDTO;
-import com.hk.system.mapper.MessageConsumeMapper;
-import com.hk.system.mapper.MessageOutboxMapper;
-import com.hk.system.mapper.MessageTemplateMapper;
 import com.hk.system.service.IMessageService;
 import jakarta.annotation.Resource;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDateTime;
 import java.util.*;
 
 import static com.hk.message.core.constant.MessageCoreConstants.CONSUME_STATUS_NOT_TRACKED;
@@ -43,19 +42,19 @@ public class MessageServiceImpl extends BatchServiceImpl<MessageTemplateMapper, 
      * 模板数据访问接口。
      */
     @Resource
-    private MessageTemplateMapper templateMapper;
+    private IMessageTemplateService templateService;
 
     /**
      * 发件箱数据访问接口。
      */
     @Resource
-    private MessageOutboxMapper outboxMapper;
+    private IMessageOutboxService outboxService;
 
     /**
-     * 消费记录数据访问接口。
+     * 消息消费记录公共服务。
      */
     @Resource
-    private MessageConsumeMapper consumeMapper;
+    private IMessageConsumeService consumeService;
 
     /**
      * 消息发布器。
@@ -78,14 +77,8 @@ public class MessageServiceImpl extends BatchServiceImpl<MessageTemplateMapper, 
      */
     @Override
     public MessageTemplateVO findTemplate(String templateCode, String channel) {
-        MessageTemplate entity = templateMapper.selectList(new LambdaQueryWrapper<MessageTemplate>()
-                        .eq(MessageTemplate::getTemplateCode, templateCode)
-                        .eq(MessageTemplate::getChannel, channel)
-                        .eq(MessageTemplate::getStatus, "0")
-                        .orderByDesc(MessageTemplate::getVersion))
-                .stream()
-                .findFirst()
-                .orElse(null);
+        MessageTemplate entity = templateService.findEnabled(templateCode,
+                MessageChannelType.valueOf(channel));
         if (entity == null) {
             return null;
         }
@@ -116,7 +109,7 @@ public class MessageServiceImpl extends BatchServiceImpl<MessageTemplateMapper, 
         entity.setConsumeMode(resolveConsumeMode(outbox.getConsumeMode()).name());
         entity.setConsumeRequired(Boolean.TRUE.equals(outbox.getConsumeRequired()));
         entity.setConsumeStatus(resolveConsumeStatus(entity));
-        return outboxMapper.insert(entity) > 0;
+        return outboxService.saveEntity(entity);
     }
 
     /**
@@ -127,10 +120,8 @@ public class MessageServiceImpl extends BatchServiceImpl<MessageTemplateMapper, 
      */
     @Override
     public boolean markOutboxSending(String deliveryId) {
-        return outboxMapper.update(null, new LambdaUpdateWrapper<MessageOutbox>()
-                .eq(MessageOutbox::getDeliveryId, deliveryId)
-                .set(MessageOutbox::getStatus, MessageSendStatus.SENDING.getCode())
-                .set(MessageOutbox::getErrorMessage, null)) > 0;
+        outboxService.markSending(deliveryId);
+        return true;
     }
 
     /**
@@ -141,9 +132,15 @@ public class MessageServiceImpl extends BatchServiceImpl<MessageTemplateMapper, 
      */
     @Override
     public List<MessageOutbox> selectOutboxList(MessageOutboxQueryDTO query) {
-        return outboxMapper.selectList(buildOutboxQuery(query)
-                .orderByDesc(MessageOutbox::getCreateTime)
-                .orderByDesc(MessageOutbox::getOutboxId));
+        MessageOutboxQuery commonQuery = new MessageOutboxQuery();
+        if (query != null) {
+            commonQuery.setMessageId(query.getMessageId());
+            commonQuery.setBusinessType(query.getBusinessType());
+            commonQuery.setTopic(query.getTopic());
+            commonQuery.setChannel(query.getChannel());
+            commonQuery.setStatus(query.getStatus());
+        }
+        return outboxService.list(commonQuery);
     }
 
     /**
@@ -154,10 +151,8 @@ public class MessageServiceImpl extends BatchServiceImpl<MessageTemplateMapper, 
      */
     @Override
     public boolean markOutboxSuccess(String deliveryId) {
-        return outboxMapper.update(null, new LambdaUpdateWrapper<MessageOutbox>()
-                .eq(MessageOutbox::getDeliveryId, deliveryId)
-                .set(MessageOutbox::getStatus, MessageSendStatus.SUCCESS.getCode())
-                .set(MessageOutbox::getErrorMessage, null)) > 0;
+        outboxService.markSuccess(deliveryId);
+        return true;
     }
 
     /**
@@ -169,10 +164,8 @@ public class MessageServiceImpl extends BatchServiceImpl<MessageTemplateMapper, 
      */
     @Override
     public boolean markOutboxFailure(String deliveryId, String errorMessage) {
-        return outboxMapper.update(null, new LambdaUpdateWrapper<MessageOutbox>()
-                .eq(MessageOutbox::getDeliveryId, deliveryId)
-                .set(MessageOutbox::getStatus, MessageSendStatus.FAILED.getCode())
-                .set(MessageOutbox::getErrorMessage, trimErrorMessage(errorMessage))) > 0;
+        outboxService.markFailure(deliveryId, trimErrorMessage(errorMessage));
+        return true;
     }
 
     /**
@@ -183,20 +176,14 @@ public class MessageServiceImpl extends BatchServiceImpl<MessageTemplateMapper, 
      */
     @Override
     public String claimConsume(String deliveryId) {
-        MessageOutbox outbox = outboxMapper.selectOne(new LambdaQueryWrapper<MessageOutbox>()
-                .eq(MessageOutbox::getDeliveryId, deliveryId));
+        MessageOutbox outbox = outboxService.findByDeliveryId(deliveryId);
         if (outbox == null) {
             return "DUPLICATE";
         }
         if (!Boolean.TRUE.equals(outbox.getConsumeRequired())) {
             return "NOT_REQUIRED";
         }
-        int updated = outboxMapper.update(null, new LambdaUpdateWrapper<MessageOutbox>()
-                .eq(MessageOutbox::getDeliveryId, deliveryId)
-                .eq(MessageOutbox::getConsumeStatus, "PENDING")
-                .set(MessageOutbox::getConsumeStatus, "PROCESSING")
-                .set(MessageOutbox::getConsumeErrorMessage, null));
-        return updated > 0 ? "ACQUIRED" : "DUPLICATE";
+        return outboxService.updateConsumeStatus(deliveryId, "PROCESSING", null) ? "ACQUIRED" : "DUPLICATE";
     }
 
     /**
@@ -213,12 +200,8 @@ public class MessageServiceImpl extends BatchServiceImpl<MessageTemplateMapper, 
         if (!supportedStatuses.contains(status)) {
             throw new IllegalArgumentException("不支持的消息消费状态: " + status);
         }
-        return outboxMapper.update(null, new LambdaUpdateWrapper<MessageOutbox>()
-                .eq(MessageOutbox::getDeliveryId, deliveryId)
-                .set(MessageOutbox::getConsumeStatus, status)
-                .set(MessageOutbox::getConsumeErrorMessage,
-                        "FAILED".equals(status) ? trimErrorMessage(errorMessage) : null)
-                .set(MessageOutbox::getConsumedTime, LocalDateTime.now())) > 0;
+        return outboxService.updateConsumeStatus(deliveryId, status,
+                "FAILED".equals(status) ? trimErrorMessage(errorMessage) : null);
     }
 
     /**
@@ -229,17 +212,11 @@ public class MessageServiceImpl extends BatchServiceImpl<MessageTemplateMapper, 
      */
     @Override
     public boolean resendOutbox(Long outboxId) {
-        MessageOutbox outbox = outboxMapper.selectById(outboxId);
+        MessageOutbox outbox = outboxService.findById(outboxId);
         if (outbox == null) {
             return false;
         }
-        int claimed = outboxMapper.update(null, new LambdaUpdateWrapper<MessageOutbox>()
-                .eq(MessageOutbox::getOutboxId, outboxId)
-                .eq(MessageOutbox::getStatus, MessageSendStatus.FAILED.getCode())
-                .set(MessageOutbox::getStatus, MessageSendStatus.SENDING.getCode())
-                .set(MessageOutbox::getErrorMessage, null)
-                .setSql("retry_count = COALESCE(retry_count, 0) + 1"));
-        if (claimed == 0) {
+        if (!outboxService.claimFailure(outboxId)) {
             return false;
         }
         try {
@@ -259,18 +236,10 @@ public class MessageServiceImpl extends BatchServiceImpl<MessageTemplateMapper, 
      */
     @Override
     public boolean saveConsume(MessageConsumeDTO consume) {
-        MessageConsume existing = consumeMapper.selectOne(new LambdaQueryWrapper<MessageConsume>()
-                .eq(MessageConsume::getMessageId, consume.getMessageId())
-                .eq(MessageConsume::getConsumerCode, consume.getConsumerCode()));
-        if (existing != null) {
-            existing.setStatus(consume.getStatus());
-            existing.setErrorMessage(trimErrorMessage(consume.getErrorMessage()));
-            return consumeMapper.updateById(existing) > 0;
-        }
-        MessageConsume entity = new MessageConsume();
-        BeanUtils.copyProperties(consume, entity);
-        entity.setErrorMessage(trimErrorMessage(entity.getErrorMessage()));
-        return consumeMapper.insert(entity) > 0;
+        boolean success = "1".equals(consume.getStatus())
+                || "SUCCESS".equalsIgnoreCase(consume.getStatus());
+        return consumeService.save(consume.getMessageId(), consume.getConsumerCode(), success,
+                trimErrorMessage(consume.getErrorMessage()));
     }
 
     /**
@@ -282,37 +251,15 @@ public class MessageServiceImpl extends BatchServiceImpl<MessageTemplateMapper, 
      */
     @Override
     public boolean consumed(String messageId, String consumerCode) {
-        return consumeMapper.selectCount(new LambdaQueryWrapper<MessageConsume>()
-                .eq(MessageConsume::getMessageId, messageId)
-                .eq(MessageConsume::getConsumerCode, consumerCode)
-                .eq(MessageConsume::getStatus, "1")) > 0;
+        return consumeService.consumed(messageId, consumerCode);
     }
 
-    /**
-     * 构建发件箱查询条件。
-     *
-     * @param query 查询请求
-     * @return 查询条件
-     */
-    private LambdaQueryWrapper<MessageOutbox> buildOutboxQuery(MessageOutboxQueryDTO query) {
-        MessageOutboxQueryDTO safeQuery = query == null ? new MessageOutboxQueryDTO() : query;
-        return new LambdaQueryWrapper<MessageOutbox>()
-                .like(StringUtils.isNotBlank(safeQuery.getMessageId()), MessageOutbox::getMessageId,
-                        safeQuery.getMessageId())
-                .like(StringUtils.isNotBlank(safeQuery.getBusinessType()), MessageOutbox::getBusinessType,
-                        safeQuery.getBusinessType())
-                .like(StringUtils.isNotBlank(safeQuery.getTopic()), MessageOutbox::getTopic, safeQuery.getTopic())
-                .eq(StringUtils.isNotBlank(safeQuery.getChannel()), MessageOutbox::getChannel,
-                        safeQuery.getChannel())
-                .eq(StringUtils.isNotBlank(safeQuery.getStatus()), MessageOutbox::getStatus,
-                        safeQuery.getStatus());
-    }
 
     /**
      * 截断超过数据库字段长度的消息错误信息。
      *
-     * @param retryCount 已重试次数
-     * @return 等待秒数
+     * @param errorMessage 原始错误信息
+     * @return 截断后的错误信息
      */
     private String trimErrorMessage(String errorMessage) {
         if (errorMessage == null) {
@@ -347,7 +294,7 @@ public class MessageServiceImpl extends BatchServiceImpl<MessageTemplateMapper, 
                 .content(outbox.getContent())
                 .title(outbox.getTitle())
                 .receivers(receivers)
-                .channel(com.hk.message.core.enums.MessageChannelType.valueOf(outbox.getChannel()))
+                .channel(MessageChannelType.valueOf(outbox.getChannel()))
                 .sendType(outbox.getSendType())
                 .consumeMode(resolveConsumeMode(outbox.getConsumeMode()))
                 .consumeRequired(Boolean.TRUE.equals(outbox.getConsumeRequired()))

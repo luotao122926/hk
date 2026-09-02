@@ -56,14 +56,34 @@ public class MessageConsumeServiceImpl implements IMessageConsumeService {
      */
     @Override
     public void record(MessageEnvelope envelope, String consumerCode, boolean success, String errorMessage) {
-        MessageConsume c = new MessageConsume();
-        c.setMessageId(envelope.getMessageId());
-        c.setConsumerCode(consumerCode);
-        c.setStatus(success ? CONSUME_RECORD_SUCCESS : CONSUME_RECORD_FAILED);
-        c.setErrorMessage(errorMessage);
+        save(envelope.getMessageId(), consumerCode, success, errorMessage);
+    }
+
+    /**
+     * 保存或更新消息消费记录。
+     *
+     * @param messageId    消息标识
+     * @param consumerCode 消费者标识
+     * @param success      是否消费成功
+     * @param errorMessage 消费错误信息
+     */
+    @Override
+    public boolean save(String messageId, String consumerCode, boolean success, String errorMessage) {
+        MessageConsume record = new MessageConsume();
+        record.setMessageId(messageId);
+        record.setConsumerCode(consumerCode);
+        record.setStatus(success ? CONSUME_RECORD_SUCCESS : CONSUME_RECORD_FAILED);
+        record.setErrorMessage(errorMessage);
         MessageConsume old = consumeMapper.selectOne(new LambdaQueryWrapper<MessageConsume>()
-                .eq(MessageConsume::getMessageId, c.getMessageId()).eq(MessageConsume::getConsumerCode, c.getConsumerCode()));
-        if (old == null) consumeMapper.insert(c); else { old.setStatus(c.getStatus()); old.setErrorMessage(c.getErrorMessage()); consumeMapper.updateById(old); }
+                .eq(MessageConsume::getMessageId, messageId)
+                .eq(MessageConsume::getConsumerCode, consumerCode));
+        if (old == null) {
+            return consumeMapper.insert(record) > 0;
+        } else {
+            old.setStatus(record.getStatus());
+            old.setErrorMessage(record.getErrorMessage());
+            return consumeMapper.updateById(old) > 0;
+        }
     }
 
     /**
@@ -104,4 +124,3 @@ public class MessageConsumeServiceImpl implements IMessageConsumeService {
                 .set(MessageOutbox::getConsumeErrorMessage, errorMessage));
     }
 }
-

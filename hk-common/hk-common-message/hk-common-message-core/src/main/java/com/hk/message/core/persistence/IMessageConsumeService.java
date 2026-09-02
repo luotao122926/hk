@@ -29,6 +29,17 @@ public interface IMessageConsumeService {
     boolean consumed(String messageId, String consumerCode);
 
     /**
+     * 保存或更新消息消费记录。
+     *
+     * @param messageId    消息标识
+     * @param consumerCode 消费者标识
+     * @param success      是否消费成功
+     * @param errorMessage 消费错误信息
+     * @return 保存或更新是否成功
+     */
+    boolean save(String messageId, String consumerCode, boolean success, String errorMessage);
+
+    /**
      * 保存消费结果。
      *
      * @param envelope     消息信封

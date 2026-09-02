@@ -5,7 +5,10 @@ import com.hk.message.core.persistence.domain.MessageTemplate;
 import org.apache.ibatis.annotations.Mapper;
 
 /**
- * 消息模板数据访问接口。 @author hk @date 2026-08-31 00:00:00
+ * 消息模板数据访问接口。
+ *
+ * @author hk
+ * @date 2026-08-31 00:00:00
  */
 @Mapper
 public interface MessageTemplateMapper extends BatchMapper<MessageTemplate> {

@@ -1,11 +1,11 @@
 package com.hk.system.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.hk.message.core.persistence.domain.MessageOutbox;
+import com.hk.message.core.persistence.domain.MessageTemplate;
 import com.hk.system.api.domain.dto.MessageConsumeDTO;
 import com.hk.system.api.domain.dto.MessageOutboxDTO;
 import com.hk.system.api.domain.vo.MessageTemplateVO;
-import com.hk.system.domain.MessageOutbox;
-import com.hk.system.domain.MessageTemplate;
 import com.hk.system.domain.dto.MessageOutboxQueryDTO;
 
 import java.util.List;
