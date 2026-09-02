@@ -1,6 +1,6 @@
 package com.hk.system.service.excel;
 
-import com.hk.common.core.importer.service.AbstractExcelService;
+import com.hk.common.core.excel.importer.service.AbstractExcelService;
 import com.hk.system.domain.System;
 import com.hk.system.service.ISystemService;
 import jakarta.annotation.Resource;

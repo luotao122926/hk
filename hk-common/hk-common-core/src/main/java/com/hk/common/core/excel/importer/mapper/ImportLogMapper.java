@@ -1,7 +1,7 @@
-package com.hk.common.core.importer.mapper;
+package com.hk.common.core.excel.importer.mapper;
 
-import com.hk.common.core.importer.domain.ImportLog;
-import com.hk.common.core.importer.domain.ImportLogQuery;
+import com.hk.common.core.excel.importer.domain.ImportLog;
+import com.hk.common.core.excel.importer.domain.ImportLogQuery;
 import com.hk.common.core.mybatis.mapper.BatchMapper;
 
 /**

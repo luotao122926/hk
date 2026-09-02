@@ -1,4 +1,4 @@
-package com.hk.common.core.importer.domain;
+package com.hk.common.core.excel.importer.domain;
 
 import com.hk.common.core.web.domain.BaseVO;
 

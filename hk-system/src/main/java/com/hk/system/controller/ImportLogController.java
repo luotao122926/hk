@@ -1,8 +1,8 @@
 package com.hk.system.controller;
 
-import com.hk.common.core.importer.domain.ImportLogQuery;
-import com.hk.common.core.importer.domain.ImportLogVO;
-import com.hk.common.core.importer.service.ImportLogService;
+import com.hk.common.core.excel.importer.domain.ImportLogQuery;
+import com.hk.common.core.excel.importer.domain.ImportLogVO;
+import com.hk.common.core.excel.importer.service.ImportLogService;
 import com.hk.common.core.web.controller.BaseController;
 import com.hk.common.core.web.page.TableDataInfo;
 import jakarta.annotation.Resource;

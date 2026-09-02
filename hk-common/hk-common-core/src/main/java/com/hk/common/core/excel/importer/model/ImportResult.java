@@ -1,4 +1,4 @@
-package com.hk.common.core.importer.model;
+package com.hk.common.core.excel.importer.model;
 
 /**
  * 导入结果

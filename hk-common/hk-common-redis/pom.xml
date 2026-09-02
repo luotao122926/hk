@@ -23,11 +23,5 @@
             <artifactId>spring-boot-starter-data-redis</artifactId>
         </dependency>
 
-        <!-- HK 公共核心组件 -->
-        <dependency>
-            <groupId>com.hk</groupId>
-            <artifactId>hk-common-core</artifactId>
-        </dependency>
-
     </dependencies>
 </project>

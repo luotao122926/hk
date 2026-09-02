@@ -1,6 +1,7 @@
 package com.hk.common.core.config;
 
 import org.mybatis.spring.annotation.MapperScan;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
 
@@ -11,10 +12,11 @@ import org.springframework.context.annotation.Configuration;
  * @date 2026-09-02
  */
 @Configuration
+@ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
 @ComponentScan(basePackages = {
         "com.hk.common.core.common",
-        "com.hk.common.core.importer.service"
+        "com.hk.common.core.excel.importer.service"
 })
-@MapperScan(basePackages = "com.hk.common.core.importer.mapper")
+@MapperScan(basePackages = "com.hk.common.core.excel.importer.mapper")
 public class CommonCoreComponentConfiguration {
 }

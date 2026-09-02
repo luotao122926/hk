@@ -1,14 +1,12 @@
 package com.hk.common.log.service.excel;
 
-import com.hk.common.core.importer.service.AbstractExcelService;
+import com.hk.common.core.excel.importer.service.AbstractExcelService;
 import com.hk.common.log.convert.OperLogConvert;
 import com.hk.common.log.domain.OperLog;
 import com.hk.common.log.service.IOperLogService;
 import com.hk.common.log.domain.dto.OperLogDTO;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
-import com.hk.common.core.importer.service.ImportLogService;
 
 import java.util.List;
 
