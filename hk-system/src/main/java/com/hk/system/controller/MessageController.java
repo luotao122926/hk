@@ -5,7 +5,7 @@ import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.core.web.page.TableDataInfo;
 import com.hk.common.log.annotation.Log;
 import com.hk.common.log.enums.BusinessType;
-import com.hk.message.core.persistence.domain.MessageOutbox;
+import com.hk.common.message.core.persistence.domain.MessageOutbox;
 import com.hk.system.convert.MessageOutboxConvert;
 import com.hk.system.domain.dto.MessageOutboxQueryDTO;
 import com.hk.system.domain.vo.MessageOutboxVO;

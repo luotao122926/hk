@@ -11,10 +11,10 @@ import com.hk.algorithm.service.AlgorithmExecutionCoordinator;
 import com.hk.algorithm.service.AlgorithmExecutionPipeline;
 import com.hk.algorithm.service.AlgorithmMessageService;
 import com.hk.algorithm.service.IAlgorithmExecutionService;
-import com.hk.message.core.annotation.MessageListener;
-import com.hk.message.core.consumer.MessageConsumer;
-import com.hk.message.core.model.MessageConsumeContext;
-import com.hk.message.core.model.MessageEnvelope;
+import com.hk.common.message.core.annotation.MessageListener;
+import com.hk.common.message.core.consumer.MessageConsumer;
+import com.hk.common.message.core.model.MessageConsumeContext;
+import com.hk.common.message.core.model.MessageEnvelope;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 

@@ -7,6 +7,7 @@ import com.hk.integration.enums.IntegrationDirection;
 import com.hk.integration.mapper.IntegrationAuthDefinitionMapper;
 import com.hk.integration.service.IntegrationAuthDefinitionService;
 import jakarta.annotation.Resource;
+import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Optional;
@@ -17,6 +18,7 @@ import java.util.Optional;
  * @author hk
  * @date 2026-08-04 14:00:00
  */
+@Service
 public class IntegrationAuthDefinitionServiceImpl
         extends BatchServiceImpl<IntegrationAuthDefinitionMapper, IntegrationAuthDefinition>
         implements IntegrationAuthDefinitionService {

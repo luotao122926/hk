@@ -5,6 +5,7 @@ import com.hk.integration.domain.IntegrationLogRecord;
 import com.hk.integration.domain.dto.IntegrationLogRecordDTO;
 import com.hk.integration.mapper.IntegrationLogRecordMapper;
 import com.hk.integration.service.IntegrationLogRecordService;
+import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -15,6 +16,7 @@ import java.util.List;
  * @author hk
  * @date 2026-08-04 09:41:34
  */
+@Service
 public class IntegrationLogRecordServiceImpl
         extends BatchServiceImpl<IntegrationLogRecordMapper, IntegrationLogRecord>
         implements IntegrationLogRecordService {

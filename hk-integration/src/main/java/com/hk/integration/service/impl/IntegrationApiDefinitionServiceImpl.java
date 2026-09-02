@@ -10,6 +10,7 @@ import com.hk.integration.mapper.IntegrationApiDefinitionMapper;
 import com.hk.integration.model.request.IntegrationAssembledRequest;
 import com.hk.integration.service.IntegrationApiDefinitionService;
 import jakarta.annotation.Resource;
+import org.springframework.stereotype.Service;
 
 import java.util.*;
 import java.util.regex.Matcher;
@@ -21,6 +22,7 @@ import java.util.regex.Pattern;
  * @author hk
  * @date 2026-08-04 09:41:34
  */
+@Service
 public class IntegrationApiDefinitionServiceImpl
         extends BatchServiceImpl<IntegrationApiDefinitionMapper, IntegrationApiDefinition>
         implements IntegrationApiDefinitionService {

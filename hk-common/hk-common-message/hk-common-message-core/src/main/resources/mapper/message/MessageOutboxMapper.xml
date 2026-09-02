@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.hk.message.core.persistence.mapper.MessageOutboxMapper">
+<mapper namespace="com.hk.common.message.core.persistence.mapper.MessageOutboxMapper">
     <sql id="batchInsertColumns">delivery_id, message_id, business_type, topic, message_group, channel, send_type, consume_mode, consume_required, consume_status, consume_error_message, consumed_time, payload_json, content, title, receivers_json, status, retry_count, error_message, create_by, create_time, update_by, update_time, remark</sql>
     <sql id="batchInsertValues">
         #{item.deliveryId}, #{item.messageId}, #{item.businessType}, #{item.topic}, #{item.messageGroup}, #{item.channel}, #{item.sendType}, #{item.consumeMode}, #{item.consumeRequired}, #{item.consumeStatus}, #{item.consumeErrorMessage}, #{item.consumedTime}, #{item.payloadJson}, #{item.content}, #{item.title}, #{item.receiversJson}, #{item.status}, #{item.retryCount}, #{item.errorMessage}, #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime}, #{item.remark}

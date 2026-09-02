@@ -4,6 +4,8 @@ import com.hk.common.core.importer.domain.ImportLog;
 import com.hk.common.core.importer.domain.ImportLogQuery;
 import com.hk.common.core.importer.domain.ImportLogVO;
 import com.hk.common.core.importer.mapper.ImportLogMapper;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
+import org.springframework.stereotype.Service;
 import com.hk.common.core.importer.model.ImportResult;
 import com.hk.common.core.importer.service.ImportLogService;
 import com.hk.common.core.utils.DateUtils;
@@ -17,6 +19,7 @@ import java.util.List;
  * @author hk
  * @date 2026-08-31 10:00:00
  */
+@Service
 public class ImportLogServiceImpl implements ImportLogService {
 
     /**

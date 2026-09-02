@@ -4,6 +4,8 @@ import com.hk.common.security.annotation.EnableCustomConfig;
 import com.hk.common.security.annotation.EnableRyFeignClients;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.annotation.ComponentScan;
+import org.mybatis.spring.annotation.MapperScan;
 
 /**
  * 基础数据服务启动入口。
@@ -14,6 +16,8 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 @EnableCustomConfig
 @EnableRyFeignClients
 @SpringBootApplication
+@ComponentScan(basePackages = {"com.hk.basicdata", "com.hk.common"})
+@MapperScan(basePackages = {"com.hk.basicdata.mapper", "com.hk.common"})
 public class HkBasicDataApplication {
 
     /**

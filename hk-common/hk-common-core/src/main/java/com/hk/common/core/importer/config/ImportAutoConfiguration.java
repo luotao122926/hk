@@ -5,10 +5,6 @@ import com.hk.common.core.common.factory.CommonEnumFactory;
 import com.hk.common.core.common.service.CommonServiceImpl;
 import com.hk.common.core.excel.strategy.ExcelStrategy;
 import com.hk.common.core.excel.strategy.ExcelStrategyRegistry;
-import com.hk.common.core.importer.mapper.ImportLogMapper;
-import com.hk.common.core.importer.service.ImportLogService;
-import com.hk.common.core.importer.service.impl.ImportLogServiceImpl;
-import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
@@ -32,8 +28,6 @@ import java.util.List;
 @ConditionalOnClass({DataSource.class, MultipartFile.class})
 @ConditionalOnBean(DataSource.class)
 @ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
-@MapperScan(basePackageClasses = ImportLogMapper.class)
-@Import({CommonController.class, CommonEnumFactory.class, CommonServiceImpl.class})
 public class ImportAutoConfiguration {
 
     /**
@@ -47,18 +41,6 @@ public class ImportAutoConfiguration {
     public ExcelStrategyRegistry excelStrategyRegistry(ObjectProvider<ExcelStrategy> strategyProvider) {
         List<ExcelStrategy> strategies = strategyProvider.orderedStream().toList();
         return new ExcelStrategyRegistry(strategies);
-    }
-
-    /**
-     * 创建导入日志服务。
-     *
-     * @param importLogMapper 导入日志 Mapper
-     * @return 导入日志服务
-     */
-    @Bean
-    @ConditionalOnMissingBean
-    public ImportLogService importLogService(ImportLogMapper importLogMapper) {
-        return new ImportLogServiceImpl(importLogMapper);
     }
 
 }

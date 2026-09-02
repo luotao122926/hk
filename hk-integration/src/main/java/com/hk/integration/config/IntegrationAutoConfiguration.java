@@ -15,12 +15,10 @@ import com.hk.integration.service.impl.IntegrationLogRecordServiceImpl;
 import com.hk.integration.spi.IntegrationInboundHandler;
 import com.hk.integration.spi.IntegrationOutboundHandler;
 import com.hk.integration.spi.IntegrationTokenClient;
-import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.ComponentScan;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 
 import java.util.List;
@@ -33,42 +31,7 @@ import java.util.concurrent.Executor;
  * @date 2026-08-04 14:00:00
  */
 @AutoConfiguration
-@ComponentScan(basePackages = {"com.hk.integration.controller", "com.hk.integration.handler"})
-@MapperScan("com.hk.integration.mapper")
 public class IntegrationAutoConfiguration {
-
-    /**
-     * 创建第三方接口定义服务。
-     *
-     * @return 第三方接口定义服务
-     */
-    @Bean
-    @ConditionalOnMissingBean
-    public IntegrationApiDefinitionServiceImpl integrationApiDefinitionService() {
-        return new IntegrationApiDefinitionServiceImpl();
-    }
-
-    /**
-     * 创建第三方接口鉴权配置服务。
-     *
-     * @return 第三方接口鉴权配置服务
-     */
-    @Bean
-    @ConditionalOnMissingBean
-    public IntegrationAuthDefinitionServiceImpl integrationAuthDefinitionService() {
-        return new IntegrationAuthDefinitionServiceImpl();
-    }
-
-    /**
-     * 创建第三方接口访问日志服务。
-     *
-     * @return 第三方接口访问日志服务
-     */
-    @Bean
-    @ConditionalOnMissingBean
-    public IntegrationLogRecordServiceImpl integrationLogRecordService() {
-        return new IntegrationLogRecordServiceImpl();
-    }
 
     /**
      * 创建第三方接口策略注册中心。

@@ -10,7 +10,7 @@ import com.hk.algorithm.mapper.AlgorithmExecutionConfigMapper;
 import com.hk.algorithm.service.IAlgorithmExecutionConfigService;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.mybatis.service.BatchServiceImpl;
-import com.hk.message.core.enums.MessageChannelType;
+import com.hk.common.message.core.enums.MessageChannelType;
 import org.springframework.stereotype.Service;
 
 import java.util.List;

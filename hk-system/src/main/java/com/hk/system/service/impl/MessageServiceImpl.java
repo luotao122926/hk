@@ -4,18 +4,18 @@ import com.hk.common.core.mybatis.service.BatchServiceImpl;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.hk.common.core.utils.StringUtils;
-import com.hk.message.core.enums.MessageConsumeMode;
-import com.hk.message.core.enums.MessageChannelType;
-import com.hk.message.core.enums.MessageSendStatus;
-import com.hk.message.core.gateway.MessagePublisher;
-import com.hk.message.core.model.MessageEnvelope;
-import com.hk.message.core.persistence.IMessageConsumeService;
-import com.hk.message.core.persistence.IMessageOutboxService;
-import com.hk.message.core.persistence.IMessageTemplateService;
-import com.hk.message.core.persistence.domain.MessageOutbox;
-import com.hk.message.core.persistence.domain.MessageTemplate;
-import com.hk.message.core.persistence.model.MessageOutboxQuery;
-import com.hk.message.core.persistence.mapper.MessageTemplateMapper;
+import com.hk.common.message.core.enums.MessageConsumeMode;
+import com.hk.common.message.core.enums.MessageChannelType;
+import com.hk.common.message.core.enums.MessageSendStatus;
+import com.hk.common.message.core.gateway.MessagePublisher;
+import com.hk.common.message.core.model.MessageEnvelope;
+import com.hk.common.message.core.persistence.IMessageConsumeService;
+import com.hk.common.message.core.persistence.IMessageOutboxService;
+import com.hk.common.message.core.persistence.IMessageTemplateService;
+import com.hk.common.message.core.persistence.domain.MessageOutbox;
+import com.hk.common.message.core.persistence.domain.MessageTemplate;
+import com.hk.common.message.core.persistence.model.MessageOutboxQuery;
+import com.hk.common.message.core.persistence.mapper.MessageTemplateMapper;
 import com.hk.system.api.domain.dto.MessageConsumeDTO;
 import com.hk.system.api.domain.dto.MessageOutboxDTO;
 import com.hk.system.api.domain.vo.MessageTemplateVO;
@@ -27,7 +27,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.*;
 
-import static com.hk.message.core.constant.MessageCoreConstants.CONSUME_STATUS_NOT_TRACKED;
+import static com.hk.common.message.core.constant.MessageCoreConstants.CONSUME_STATUS_NOT_TRACKED;
 
 /**
  * 消息数据管理服务实现。

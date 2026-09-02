@@ -11,7 +11,7 @@ import com.hk.common.log.enums.BusinessStatus;
 import com.hk.common.log.filter.PropertyPreExcludeFilter;
 import com.hk.common.log.service.AsyncLogService;
 import com.hk.common.security.utils.SecurityUtils;
-import com.hk.system.api.domain.dto.OperLogDTO;
+import com.hk.common.log.domain.dto.OperLogDTO;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
