@@ -24,6 +24,7 @@ const navigation = usePlatformNavigation(toRef(props, 'permissionResource'))
 const tenantContext = useTenantContext()
 const favorites = usePlatformFavorites()
 const history = usePlatformHistoryTabs()
+const showBlankPage = shallowRef(false)
 const sidebarCollapsed = shallowRef(localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === 'true')
 const contextMenu = shallowRef({open: false, x: 0, y: 0, systemId: '', menuId: '', pageId: ''})
 const pageTitle = computed(() => navigation.selectedItem.value?.page.name
@@ -78,11 +79,13 @@ async function toggleFavorite() {
 }
 
 function selectFavorite(favorite: FavoritePage) {
+  showBlankPage.value = false
   navigation.selectPageContext(favorite.systemId, favorite.menuId, favorite.pageId)
   history.openPage({systemId: favorite.systemId, menuId: favorite.menuId, pageId: favorite.pageId, title: favorite.pageName})
 }
 
 function selectPage(menu: PermissionMenu, page: PermissionPage) {
+  showBlankPage.value = false
   navigation.selectPage(menu, page)
   history.openPage({
     systemId: navigation.selectedSystem.value?.systemId || '',
@@ -93,6 +96,7 @@ function selectPage(menu: PermissionMenu, page: PermissionPage) {
 }
 
 function selectTab(tab: HistoryTab) {
+  showBlankPage.value = false
   const [systemId, menuId, pageId] = String(tab.key || '').split(':')
   navigation.selectPageContext(systemId, menuId, pageId)
   history.activate(tab)
@@ -111,17 +115,33 @@ function handleTabAction(action: 'refresh' | 'close-current' | 'close-others' | 
   else if (action === 'close-others' && tab) {
     history.retainTab(tab.id)
     history.activate(tab)
-  } else if (action === 'close-all') history.clearTabs()
+  } else if (action === 'close-all') { history.clearTabs(); showBlankPage.value = true }
 }
 
 function handleSystemChange(systemId: string | number) {
+  showBlankPage.value = false
   history.clearTabs()
   navigation.selectSystem(systemId)
+}
+
+function handleHistoryHome() {
+  history.clearTabs()
+  showBlankPage.value = true
 }
 
 watch(sidebarCollapsed, (collapsed) => {
   localStorage.setItem(SIDEBAR_COLLAPSED_KEY, String(collapsed))
 })
+
+watch(() => navigation.selectedItem.value, (item) => {
+  if (!item) return
+  history.openPage({
+    systemId: navigation.selectedSystem.value?.systemId || '',
+    menuId: item.menu.menuId,
+    pageId: item.page.pageId,
+    title: item.page.name
+  })
+}, {flush: 'post'})
 
 onMounted(() => {
   void tenantContext.loadTenants().catch(() => undefined)
@@ -165,7 +185,7 @@ onMounted(() => {
           :tabs="history.tabs.value"
           @action="handleTabAction"
           @close="closeTab"
-          @home="history.clearTabs"
+          @home="handleHistoryHome"
           @select="selectTab"
       />
 
@@ -175,11 +195,11 @@ onMounted(() => {
         </div>
         <p v-else-if="errorMessage" class="platform-state is-error">{{ errorMessage }}</p>
         <PlatformPageContent
-            v-else-if="navigation.selectedItem.value && hasMappedPage"
+            v-if="!showBlankPage && navigation.selectedItem.value && hasMappedPage"
             :key="selectedPageContextKey"
             :page="navigation.selectedItem.value.page"
         />
-        <section v-else-if="navigation.selectedItem.value" class="platform-page">
+        <section v-else-if="!showBlankPage && navigation.selectedItem.value" class="platform-page">
           <header class="platform-page__header">
             <div>
               <p>{{ navigation.selectedItem.value.menu.name }}</p>

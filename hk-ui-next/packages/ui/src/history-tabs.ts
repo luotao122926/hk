@@ -11,7 +11,7 @@ export interface HistoryTab {
 export type HistoryTabAction = 'refresh' | 'close-current' | 'close-others' | 'close-all'
 
 export interface HistoryTabsController {
-    tabs: Readonly<Ref<HistoryTab[]>>
+    tabs: Readonly<Ref<readonly HistoryTab[]>>
     openTab: (tab: HistoryTab) => void
     removeTab: (id: string) => void
     retainTab: (id: string) => void

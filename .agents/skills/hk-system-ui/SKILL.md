@@ -1,6 +1,6 @@
 ---
 name: hk-system-ui
-description: Standardize and implement Vue 3 system-management pages in hk-ui-next, including framework-wide column permissions, fixed display-time formats, list and pagination layout, CRUD forms and details, date controls, dialogs, and visual consistency. Use when creating, migrating, reviewing, or modifying files under hk-ui-next/apps/system or shared UI that affects the HK system console.
+description: Standardize and implement Vue 3 system-management pages with the HK admin-console conventions, including framework-wide permissions, fixed display-time formats, list and pagination layout, CRUD forms and details, date controls, dialogs, and visual consistency. Use for system-management pages and shared UI that follows the HK system-console contracts.
 ---
 
 # HK System UI
@@ -8,15 +8,74 @@ description: Standardize and implement Vue 3 system-management pages in hk-ui-ne
 Build system-management pages that match the existing HK admin console and remain consistent across repeated CRUD
 workflows.
 
-## Inspect Before Editing
+## Use The Built-In Baseline
 
-1. Read [references/frontend-baseline.md](references/frontend-baseline.md) and
-   [references/frontend-file-contracts.md](references/frontend-file-contracts.md).
-2. Read `hk-ui-next/PRODUCT.md` and `hk-ui-next/apps/system/src/assets/system-ui.css`.
-3. Read `SystemLayout.vue`, `SystemPagination.vue`, and one nearby page with the same data shape when those source
-   files exist in the checkout. Use the paths and fallback rule in the frontend baseline reference when a file is absent.
-4. Reuse existing components and composables before adding another abstraction.
-5. Preserve the gateway API contracts in `packages/core`; do not change endpoints for a visual task.
+This skill is self-contained. Treat the rules below as the authoritative frontend baseline; do not require generated
+pages, checked-in CSS, project README files, or other repository artifacts to discover these conventions.
+
+- Build for a restrained, compact, work-focused admin console. Prioritize scanning, comparison, predictable navigation,
+  accessible controls, stable dimensions, and responsive behavior over decorative composition.
+- Reuse the named shared components and composables when the host application provides them, but do not recreate their
+  responsibilities inside a page. If a host does not provide one, preserve the contract and report the missing shared
+  implementation instead of creating a page-local competing version.
+- Keep gateway/API contracts unchanged for visual or layout work. Use the existing GET list and CRUD contracts.
+
+### Built-In Component Contracts
+
+- `SystemLayout` is the permission-loading and routed-content boundary. It owns page context, button access, column
+  access, table layout, sorting, truncation, navigation metadata, and logout.
+- `SystemPagination` is the shared list footer. It must be the final direct child of a paginated result panel.
+- `SystemDynamicQueryBar` renders permission-filtered query fields and exposes search, reset, field configuration, and
+  a right-aligned page-action slot. Query fields are metadata-driven, never a page-local field array.
+- `SystemSelectField` is the keyboard-accessible, clearable dropdown. It owns selection state, option positioning,
+  outside-click handling, Escape handling, and teleporting its panel to the document body.
+- `SystemDatePicker` and `SystemDateRangeField` own date input and range state. Do not duplicate their picker or range
+  behavior in pages.
+- `SystemDialog` owns overlay, header, scrollable body, footer, and explicit close actions. Business form fields stay in
+  the page or form component.
+- `SystemBooleanSwitch` is the control for required two-state values; nullable three-state values remain dropdowns.
+- `SystemMoreActions` owns the auxiliary-action trigger and teleported menu; business handlers remain in the page.
+- `SystemTreeToggleButton` is the shared square expand/collapse control for permission and resource trees.
+- `v-system-button-access`, `v-system-column-access`, `v-system-table-layout`, `v-system-table-sort`, and
+  `v-system-table-truncate` are framework behaviors. Do not replace them with page-local directives or helpers.
+- A basic-data or business-platform theme may override tokens and page accents, but it must remain compatible with the
+  system shell, shared control dimensions, permission directives, and table behavior. Never create a second page shell.
+
+### Built-In Platform Host Contracts
+
+- An embedded page receives its system, menu, and page permission context from the host. The page must not load or parse
+  permission resources independently and must remain keyed by its stable resource context when the selected page changes.
+- The platform host owns navigation, page sizing, history tabs, favorites, and blank-state behavior. A route host adapts
+  tab selection to router navigation; an embedded host adapts it to the platform navigation service.
+- Opening a page calls `openTab` once and reuses the existing tab when revisited. Switching systems clears the old tab
+  set before opening the first page of the new system. Closing all tabs shows the host blank state and never forces a
+  user-management or other business page.
+- Page-resource mapping uses the global `sys_page.page_id` identity. Reuse one page mapping across systems and add
+  system/menu relationships instead of creating system-prefixed duplicate pages or routes.
+
+### Missing Shared Implementation Rule
+
+If a named shared component, directive, style token, or composable is unavailable in the host, treat that as a shared
+implementation gap. Preserve the intended contract, use the nearest existing shared implementation when compatible,
+and report the gap before making a cross-page architectural replacement. Do not silently create a page-local duplicate
+that will diverge from the shared behavior.
+
+### Built-In File And Data Contracts
+
+These contracts are logical interfaces, not references to generated source files:
+
+| Area | Required contract |
+| --- | --- |
+| Query fields | Derive fields from permission-filtered `sys_column` metadata. |
+| Select options | Use a shared clearable select and cached enum/API option requests. |
+| Dates | Use the shared date picker and fixed project formats. |
+| Buttons | `data-button-name`, visible text, and `sys_btn.btn_name` match exactly. |
+| Columns | Use the real `sys_column.column_code`; preserve structural columns. |
+| Table sizing | Shared equal-width calculation, sticky operation column, external scrollbar. |
+| Sorting | Shared sort control and GET list parameters `orderByColumn` and `isAsc`. |
+| Long text | First 100 Unicode characters plus `...`; complete value in a body-level tooltip. |
+| Platform embedding | Provide permission context and a stable page key; do not duplicate page shells. |
+| Resource identity | `sys_page.page_id` is globally reusable; systems add relationships only. |
 
 ## Use This Page Structure
 
@@ -157,7 +216,7 @@ Every newly generated page, route page, or management screen must include a date
   stays above the footer.
 - Keep pagination at the bottom of the result panel rather than immediately after the last row when the result set is
   short or empty.
-- Use the shared full-height flex chain in `SystemLayout.vue` and `system-ui.css`: the content viewport, `AppShell`,
+- Use the shared full-height flex chain defined by the host shell and shared style contract: the content viewport, `AppShell`,
   slot wrapper, page container, and paginated result panel must propagate the available height. Do not replace it with a
   page-local pixel or viewport-height calculation.
 - Let every direct `.hk-panel` containing `SystemPagination` grow into the remaining page height. Keep
@@ -278,7 +337,7 @@ Every newly generated page, route page, or management screen must include a date
 
 - Every enabled interactive button and compact row command must use `cursor: pointer` so toolbar and row actions
   consistently show the hand cursor on hover; disabled buttons must retain `cursor: not-allowed`.
-- Use `--system-control-height` from `system-ui.css`; the system standard is `34px`.
+- Use the shared `--system-control-height` token; the system standard is `34px`.
 - Let width follow the button text. Never assign a fixed width to a text command.
 - Keep `min-width: max-content`, horizontal padding, and `white-space: nowrap` through the shared stylesheet.
 - Keep page-level buttons in the toolbar action group and table commands in the final column.
@@ -305,7 +364,7 @@ Every newly generated page, route page, or management screen must include a date
   dropdowns for nullable or three-state choices such as all/yes/no and none/yes/no because a switch cannot represent
   the third state.
 - Use the inherited application font, `14px`/`600` control text, and the same placeholder color across input types.
-- Never use native `<input type="date">` or `<input type="datetime-local">`: browser-locale rendering shows `yyyy/mm/日` and cannot be restyled. Use `SystemDatePicker.vue` for single dates and `SystemDateRangeField.vue` for begin/end ranges.
+- Never use native `<input type="date">` or `<input type="datetime-local">`: browser-locale rendering shows `yyyy/mm/日` and cannot be restyled. Use `SystemDatePicker` for single dates and `SystemDateRangeField` for begin/end ranges.
 - `SystemDateRangeField` composes two `SystemDatePicker` controls around a `至` separator and keeps the `v-model:start` / `v-model:end` API; do not introduce duplicate date state. Select `type="date"` for day-level queries and `type="datetime-local"` for audit-log queries.
 - Displayed text is always `yyyy-MM-dd` (`yyyy-MM-dd HH:mm` for datetime), while the emitted model value stays `yyyy-MM-dd` (`yyyy-MM-ddTHH:mm` for datetime) so backend contracts are unchanged.
 - The picker trigger matches the dropdown trigger: `42px` min-height, `10px` radius, `1.5px #c9dbe9` border, cyan ring while focused or expanded, and a calendar icon on the right.
@@ -314,14 +373,14 @@ Every newly generated page, route page, or management screen must include a date
 
 ## Apply Dialog Rules
 
-- Use `SystemDialog.vue` for all new dialogs: a fixed overlay, a white panel with `16px` rounded corners, cyan corner
+- Use `SystemDialog` for all new dialogs: a fixed overlay, a white panel with `16px` rounded corners, cyan corner
   accents, a light gradient header with eyebrow and bold title, a scrollable body, and a footer holding status text
   plus actions.
 - Keep every dialog open when the user clicks its overlay, clicks elsewhere outside the dialog panel, presses Escape,
   or moves focus outside the panel. A dialog may close only through an explicit button inside the dialog, such as its
   close, cancel, confirm, or business-action button. Never add `@click.self` close handlers to masks, global outside-click
   close listeners, Escape-to-close handlers, or blur-to-close behavior to dialogs, drawers, and shared prompt overlays.
-- Existing dialog shells are visually normalized by `system-ui.css`; keep their DOM semantics and classes, but do not
+- Existing dialog shells are visually normalized by the shared style contract; keep their DOM semantics and classes, but do not
   reintroduce square corners, heavy shadows, or browser-default controls.
 - Group related fields with `.system-dialog-section` and `.system-dialog-section-label`; lay fields out with
   `.system-dialog-grid` and `.system-dialog-field`. Keep error text inside the dialog body as
@@ -334,7 +393,7 @@ Every newly generated page, route page, or management screen must include a date
 
 ## Apply Dropdown Rules
 
-- Never use native `<select>` for form or filter dropdowns in `apps/system`; use `SystemSelectField.vue` so the opened
+- Never use native `<select>` for form or filter dropdowns in the management console; use `SystemSelectField` so the opened
   panel follows the rounded light-tech style and remains keyboard accessible.
 - Trigger: `42px` min-height (`30px` with `size="small"` inside `SystemPagination`), `10px` radius, `1.5px` border,
   bold `14px` text, and a cyan ring while focused or expanded. The global `.system-main button` rule must not resize
@@ -381,37 +440,23 @@ Every newly generated page, route page, or management screen must include a date
   behavior for non-interactive table cells only.
 - `v-system-table-layout`: permission-aware, container-relative equal data-column sizing; adaptive sticky operation
   width; and the synchronized horizontal scrollbar positioned between the list viewport and pagination.
-- `system-ui.css`: cross-page dimensions, toolbar alignment, focus treatment, truncation tooltip presentation, and
+- Shared style contract: cross-page dimensions, toolbar alignment, focus treatment, truncation tooltip presentation, and
   responsive rules.
 
 ## Verify Before Finishing
 
-Before frontend checks, compare the resource migration to the implemented page:
+Before handing off a page, verify the implementation against this skill's contracts rather than against copied or
+generated project files:
 
-```powershell
-rg -n 'data-button-name' apps/system/src -g '*.vue'
-rg -n 'data-column-code|<th|system-dialog-field' apps/system/src -g '*.vue'
-rg -n 'sys_page|sys_btn|sys_column|sys_menu_page|sys_menu|sys_system_menu' ../../sql -g '*.sql'
-```
-
-Confirm every business `data-button-name` has a matching `sys_btn.btn_name`, every permission-controlled field has a
-matching `sys_column.column_code`, and any newly defined menu has both `sys_menu` and `sys_system_menu` SQL.
-
-Run from `hk-ui-next`:
-
-```powershell
-npx.cmd tsc --noEmit -p tsconfig.json
-npm.cmd run build:system
-```
-
-Then verify no page bypasses the shared date-range component:
-
-```powershell
-rg -n 'type="date"|type="datetime-local"' apps/system/src/pages -g '*.vue'
-rg -n '导出表格|导入数据' apps/system/src/pages -g '*.vue'
-rg -n '<select' apps/system/src -g '*.vue'
-rg -n 'table-wrap.*overflow-x:\s*auto|row-actions.*flex-wrap:\s*wrap' apps/system/src/pages -g '*.vue'
-```
+- Every business button has an exact `data-button-name` and matching `sys_btn.btn_name`; structural controls are not
+  included in the button inventory.
+- Every permission-controlled field has a real `data-column-code` matching an authorized `sys_column.column_code`.
+- New or changed resources have idempotent SQL for the page, buttons, columns, menu-page relation, and system-menu
+  relation, with no hard-coded generated IDs.
+- No page uses native date inputs, native selects, page-local truncation, page-local table-width calculations, or an
+  internal horizontal scrollbar that duplicates shared behavior.
+- Type-check and build with the host frontend's standard commands, then inspect dense, empty, tree, and date-filtered
+  views at desktop and mobile widths.
 
 Inspect at least one dense list page, one empty list, one tree list, and one date-filtered page at desktop and mobile
 widths. Open both a toolbar and a row-level `···` menu. Confirm equal button heights, content-based widths,

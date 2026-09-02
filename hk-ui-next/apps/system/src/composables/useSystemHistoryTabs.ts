@@ -11,7 +11,15 @@ export interface SystemHistoryTab {
 }
 
 const historyController = createHistoryTabsController(STORAGE_KEY)
-const historyTabs = shallowRef<SystemHistoryTab[]>([...historyController.tabs.value])
+const historyTabs = shallowRef<SystemHistoryTab[]>([])
+
+function syncTabs() {
+    historyTabs.value = historyController.tabs.value
+        .filter((tab): tab is typeof tab & {path: string} => typeof tab.path === 'string')
+        .map(tab => ({id: tab.id, title: tab.title, fullPath: tab.path}))
+}
+
+syncTabs()
 
 export function clearSystemHistoryTabs() {
     historyController.clearTabs()
@@ -27,25 +35,26 @@ export function useSystemHistoryTabs() {
         const title = String(route.meta.title || '').trim()
         if (!title) return null
 
-        const tab: SystemHistoryTab = {
+        const tab: SystemHistoryTab & {path: string} = {
             id: getSystemHistoryTabId(route),
             title,
-            fullPath: route.fullPath
+            fullPath: route.fullPath,
+            path: route.fullPath
         }
         historyController.openTab(tab)
         // controller is the shared persistence boundary; mirror its value for the legacy API.
-        historyTabs.value = [...historyController.tabs.value]
+        syncTabs()
         return tab
     }
 
     function removeTab(tabId: string) {
         historyController.removeTab(tabId)
-        historyTabs.value = [...historyController.tabs.value]
+        syncTabs()
     }
 
     function retainTab(tabId: string) {
         historyController.retainTab(tabId)
-        historyTabs.value = [...historyController.tabs.value]
+        syncTabs()
     }
 
     function clearTabs() {
