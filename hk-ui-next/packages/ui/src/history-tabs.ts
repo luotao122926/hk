@@ -25,15 +25,10 @@ function storageAvailable() {
 export function createHistoryTabsController(storageKey: string): HistoryTabsController {
     const tabs = shallowRef<HistoryTab[]>([])
 
+    // History tabs belong to the current page lifecycle. Do not restore tabs
+    // after a browser refresh or a new login session.
     try {
-        const stored = storageAvailable() ? sessionStorage.getItem(storageKey) : null
-        const parsed = stored ? JSON.parse(stored) : []
-        if (Array.isArray(parsed)) {
-            tabs.value = parsed.filter((item): item is HistoryTab =>
-                typeof item?.id === 'string' && typeof item?.title === 'string'
-                && (item.path === undefined || typeof item.path === 'string')
-                && (item.key === undefined || typeof item.key === 'string'))
-        }
+        if (storageAvailable()) sessionStorage.removeItem(storageKey)
     } catch {
         tabs.value = []
     }

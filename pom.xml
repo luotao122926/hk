@@ -193,13 +193,6 @@
                 <version>${hk.version}</version>
             </dependency>
 
-            <!-- 分布式事务 -->
-            <dependency>
-                <groupId>com.hk</groupId>
-                <artifactId>hk-common-seata</artifactId>
-                <version>${hk.version}</version>
-            </dependency>
-
             <!-- 日志记录 -->
             <dependency>
                 <groupId>com.hk</groupId>

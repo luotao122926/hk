@@ -286,7 +286,6 @@ public class TenantRuntimeDataSourceManager implements SmartInitializingSingleto
         property.setUsername(config.getUsername());
         property.setPassword(config.getPassword());
         property.setP6spy(false);
-        property.setSeata(false);
         property.setLazy(false);
         DruidConfig druid = property.getDruid();
         druid.setInitialSize(1);
