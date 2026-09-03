@@ -1,17 +1,16 @@
 package com.hk.system.service.support;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ArrayNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.ObjectNode;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.utils.StringUtils;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Component;
 
 import java.util.HashSet;
-import java.util.Iterator;
 import java.util.Locale;
 import java.util.Set;
 import java.util.regex.Pattern;
@@ -87,7 +86,7 @@ public class ColumnDataSourceParamsValidator {
                 validateParam(arrayNode.get(index), index, names);
             }
             return objectMapper.writeValueAsString(root);
-        } catch (JsonProcessingException exception) {
+        } catch (JacksonException exception) {
             throw new ServiceException("API 数据来源参数不是有效的 JSON");
         }
     }
@@ -140,9 +139,7 @@ public class ColumnDataSourceParamsValidator {
      * @throws ServiceException 存在未知属性时抛出
      */
     private void validateConfigFields(ObjectNode node, int displayIndex) {
-        Iterator<String> fields = node.fieldNames();
-        while (fields.hasNext()) {
-            String field = fields.next();
+        for (String field : node.propertyNames()) {
             if (!CONFIG_FIELDS.contains(field)) {
                 throw new ServiceException("第" + displayIndex + "项 API 参数包含未知属性: " + field);
             }
@@ -177,7 +174,7 @@ public class ColumnDataSourceParamsValidator {
      */
     private void validateFixedValue(ObjectNode node, int displayIndex) {
         JsonNode value = node.get("value");
-        if (value == null || value.isNull() || value.isContainerNode()) {
+        if (value == null || value.isNull() || value.isArray() || value.isObject()) {
             throw new ServiceException("第" + displayIndex + "项固定 API 参数必须配置基础类型值");
         }
         node.remove("sourceField");

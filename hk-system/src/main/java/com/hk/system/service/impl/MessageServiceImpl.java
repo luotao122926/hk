@@ -1,8 +1,8 @@
 package com.hk.system.service.impl;
 
 import com.hk.common.core.mybatis.service.BatchServiceImpl;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
 import com.hk.common.core.utils.StringUtils;
 import com.hk.common.message.core.enums.MessageConsumeMode;
 import com.hk.common.message.core.enums.MessageChannelType;

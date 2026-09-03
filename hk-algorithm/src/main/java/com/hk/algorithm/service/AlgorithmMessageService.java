@@ -1,6 +1,6 @@
 package com.hk.algorithm.service;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.hk.algorithm.constant.AlgorithmMessageConstants;
 import com.hk.algorithm.domain.AlgorithmExecutionConfig;
 import com.hk.algorithm.domain.AlgorithmExecutionLog;

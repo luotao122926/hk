@@ -1,19 +1,16 @@
 package com.hk.common.sensitive.config;
 
-import com.fasterxml.jackson.core.JacksonException;
-import com.fasterxml.jackson.core.JsonGenerator;
-import com.fasterxml.jackson.databind.BeanProperty;
-import com.fasterxml.jackson.databind.JsonMappingException;
-import com.fasterxml.jackson.databind.JsonSerializer;
-import com.fasterxml.jackson.databind.SerializerProvider;
-import com.fasterxml.jackson.databind.ser.ContextualSerializer;
-import com.fasterxml.jackson.databind.ser.std.StdSerializer;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.JsonGenerator;
+import tools.jackson.databind.BeanProperty;
+import tools.jackson.databind.SerializationContext;
+import tools.jackson.databind.ValueSerializer;
+import tools.jackson.databind.ser.std.StdSerializer;
 import com.hk.common.core.constant.UserConstants;
 import com.hk.common.core.context.SecurityContextHolder;
 import com.hk.common.sensitive.annotation.Sensitive;
 import com.hk.common.sensitive.enums.DesensitizedType;
 
-import java.io.IOException;
 import java.util.Objects;
 
 /**
@@ -22,7 +19,7 @@ import java.util.Objects;
  * @author hk
  * @date 2026-07-30 15:15:00
  */
-public class SensitiveJsonSerializer extends StdSerializer<String> implements ContextualSerializer {
+public class SensitiveJsonSerializer extends StdSerializer<String> {
 
     /**
      * 当前字段使用的脱敏类型。
@@ -48,7 +45,7 @@ public class SensitiveJsonSerializer extends StdSerializer<String> implements Co
     }
 
     @Override
-    public void serialize(String value, JsonGenerator gen, SerializerProvider serializers) throws IOException, JacksonException {
+    public void serialize(String value, JsonGenerator gen, SerializationContext context) throws JacksonException {
         if (desensitizedType != null && desensitization()) {
             gen.writeString(desensitizedType.desensitizer().apply(value));
         } else {
@@ -57,7 +54,7 @@ public class SensitiveJsonSerializer extends StdSerializer<String> implements Co
     }
 
     @Override
-    public JsonSerializer<?> createContextual(SerializerProvider serializers, BeanProperty property) throws JsonMappingException {
+    public ValueSerializer<?> createContextual(SerializationContext context, BeanProperty property) {
         if (property == null) {
             return this;
         }
@@ -65,7 +62,7 @@ public class SensitiveJsonSerializer extends StdSerializer<String> implements Co
         if (Objects.nonNull(annotation) && Objects.equals(String.class, property.getType().getRawClass())) {
             return new SensitiveJsonSerializer(annotation.desensitizedType());
         }
-        return serializers.findValueSerializer(property.getType(), property);
+        return context.findValueSerializer(property.getType());
     }
 
     /**

@@ -1,8 +1,8 @@
 package com.hk.integration.handler.item;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.hk.basicdata.api.RemoteBasicDataCommonService;
 import com.hk.basicdata.api.domain.dto.ItemDTO;
 import com.hk.basicdata.api.domain.vo.ItemVO;
@@ -146,7 +146,7 @@ public class ItemHandler implements IntegrationInboundHandler, IntegrationOutbou
                 return root.path("data").size();
             }
             return root.isObject() ? 1 : 0;
-        } catch (JsonProcessingException exception) {
+        } catch (JacksonException exception) {
             throw new IllegalArgumentException("物料列表请求报文格式不正确", exception);
         }
     }

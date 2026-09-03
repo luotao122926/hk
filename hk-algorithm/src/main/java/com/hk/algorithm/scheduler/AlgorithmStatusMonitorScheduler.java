@@ -1,6 +1,6 @@
 package com.hk.algorithm.scheduler;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.hk.algorithm.config.AlgorithmExecutionProperties;
 import com.hk.algorithm.domain.AlgorithmExecutionLog;
 import com.hk.algorithm.domain.enums.AlgorithmExecutionStatus;

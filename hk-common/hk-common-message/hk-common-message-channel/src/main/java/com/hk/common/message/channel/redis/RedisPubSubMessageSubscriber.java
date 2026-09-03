@@ -1,6 +1,6 @@
 package com.hk.common.message.channel.redis;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.hk.common.message.core.gateway.MessageInboundDispatcher;
 import com.hk.common.message.core.model.MessageEnvelope;
 import lombok.extern.slf4j.Slf4j;

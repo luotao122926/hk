@@ -1,6 +1,8 @@
 package com.hk.integration.auth;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
+import com.hk.common.core.config.JacksonAutoConfiguration;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.integration.core.IntegrationStrategyRegistry;
 import com.hk.integration.domain.IntegrationApiDefinition;
@@ -170,7 +172,10 @@ class DefaultIntegrationAuthServiceTest {
     private DefaultIntegrationAuthService createService(List<IntegrationTokenClient> tokenClients) {
         IntegrationStrategyRegistry registry = new IntegrationStrategyRegistry(
                 List.of(), List.of(), tokenClients);
-        return new DefaultIntegrationAuthService(registry, new ObjectMapper());
+        ObjectMapper objectMapper = JsonMapper.builder()
+                .addModule(JacksonAutoConfiguration.newDateModule())
+                .build();
+        return new DefaultIntegrationAuthService(registry, objectMapper);
     }
 
     /**

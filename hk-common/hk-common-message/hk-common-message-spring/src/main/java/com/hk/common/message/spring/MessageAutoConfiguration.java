@@ -1,6 +1,6 @@
 package com.hk.common.message.spring;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.hk.common.message.core.channel.MessageChannel;
 import com.hk.common.message.core.gateway.*;
 import com.hk.common.message.core.persistence.IMessageConsumeService;

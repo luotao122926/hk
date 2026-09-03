@@ -1,6 +1,6 @@
 package com.hk.common.message.channel.redis;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.hk.common.redis.service.RedisService;
 import com.hk.common.message.core.enums.MessageChannelType;
 import com.hk.common.message.core.model.MessageEnvelope;

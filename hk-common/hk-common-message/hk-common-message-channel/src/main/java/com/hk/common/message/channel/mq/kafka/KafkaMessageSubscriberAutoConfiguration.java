@@ -1,6 +1,6 @@
 package com.hk.common.message.channel.mq.kafka;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.hk.common.message.core.gateway.MessageInboundDispatcher;
 import org.apache.kafka.clients.consumer.KafkaConsumer;
 import org.springframework.context.annotation.Configuration;

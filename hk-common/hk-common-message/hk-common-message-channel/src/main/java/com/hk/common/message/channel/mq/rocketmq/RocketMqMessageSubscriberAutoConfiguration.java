@@ -1,6 +1,6 @@
 package com.hk.common.message.channel.mq.rocketmq;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.hk.common.message.core.gateway.MessageInboundDispatcher;
 import com.hk.common.message.core.consumer.MessageConsumer;
 import com.hk.common.message.spring.MessageConsumerRegistry;

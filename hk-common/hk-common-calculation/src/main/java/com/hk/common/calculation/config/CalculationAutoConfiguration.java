@@ -1,6 +1,6 @@
 package com.hk.common.calculation.config;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.hk.common.calculation.cache.CalculationRuleRedisCache;
 import com.hk.common.calculation.service.CalculationExpressionExecutor;
 import com.hk.common.calculation.service.CalculationRuleEngine;

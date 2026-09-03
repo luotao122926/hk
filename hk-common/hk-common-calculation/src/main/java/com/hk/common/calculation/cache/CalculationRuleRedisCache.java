@@ -1,7 +1,7 @@
 package com.hk.common.calculation.cache;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 import com.hk.common.calculation.constant.CalculationCacheConstants;
 import com.hk.common.calculation.model.CalculationRuleDefinition;
 import com.hk.common.core.exception.ServiceException;
@@ -52,7 +52,7 @@ public class CalculationRuleRedisCache {
         }
         try {
             return objectMapper.readValue(json, CalculationRuleDefinition.class);
-        } catch (JsonProcessingException exception) {
+        } catch (JacksonException exception) {
             throw new ServiceException("计算规则缓存数据格式错误：" + ruleCode);
         }
     }
@@ -65,7 +65,7 @@ public class CalculationRuleRedisCache {
     public void put(CalculationRuleDefinition definition) {
         try {
             redisService.setCacheObject(buildKey(definition.getRuleCode()), objectMapper.writeValueAsString(definition));
-        } catch (JsonProcessingException exception) {
+        } catch (JacksonException exception) {
             throw new ServiceException("计算规则缓存序列化失败：" + definition.getRuleCode());
         }
     }

@@ -1,7 +1,7 @@
 package com.hk.algorithm.controller;
 
 import com.hk.algorithm.domain.AlgorithmExecutionLog;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import com.hk.algorithm.domain.dto.AlgorithmExecutionLogDTO;
 import com.hk.algorithm.domain.enums.AlgorithmBusinessType;
 import com.hk.algorithm.service.AlgorithmExecutionApplicationService;

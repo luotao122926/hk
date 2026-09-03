@@ -1,7 +1,7 @@
 package com.hk.integration.auth;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 import com.hk.common.core.utils.JwtUtils;
 import com.hk.integration.core.IntegrationStrategyRegistry;
 import com.hk.integration.domain.IntegrationApiDefinition;
@@ -629,7 +629,7 @@ public class DefaultIntegrationAuthService implements IntegrationAuthService {
     private String toJson(Object value) {
         try {
             return objectMapper.writeValueAsString(value);
-        } catch (JsonProcessingException exception) {
+        } catch (JacksonException exception) {
             throw new IllegalArgumentException("生成签名请求体失败", exception);
         }
     }

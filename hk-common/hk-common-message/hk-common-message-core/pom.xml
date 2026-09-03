@@ -31,5 +31,11 @@
             <artifactId>lombok</artifactId>
             <scope>provided</scope>
         </dependency>
+
+        <!-- Lombok @Jacksonized 注解处理需要引用 Jackson 2 注解包，与运行期使用的 Jackson 3 并存 -->
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+        </dependency>
     </dependencies>
 </project>

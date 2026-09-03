@@ -1,6 +1,6 @@
 package com.hk.integration.config;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.hk.integration.auth.DefaultIntegrationAuthService;
 import com.hk.integration.auth.IntegrationAuthService;
 import com.hk.integration.core.IntegrationExecutor;
@@ -48,17 +48,6 @@ public class IntegrationAutoConfiguration {
             List<IntegrationOutboundHandler> outboundHandlers,
             List<IntegrationTokenClient> tokenClients) {
         return new IntegrationStrategyRegistry(inboundHandlers, outboundHandlers, tokenClients);
-    }
-
-    /**
-     * 创建默认 JSON 处理器。
-     *
-     * @return JSON 处理器
-     */
-    @Bean
-    @ConditionalOnMissingBean
-    public ObjectMapper integrationObjectMapper() {
-        return new ObjectMapper();
     }
 
     /**

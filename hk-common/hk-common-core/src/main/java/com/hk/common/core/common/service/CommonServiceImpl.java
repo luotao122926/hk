@@ -1,6 +1,6 @@
 package com.hk.common.core.common.service;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.hk.common.core.domain.R;
 import com.hk.common.core.utils.SpringUtils;
 import org.springframework.stereotype.Service;
