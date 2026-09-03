@@ -173,7 +173,6 @@ class DefaultIntegrationAuthServiceTest {
         IntegrationStrategyRegistry registry = new IntegrationStrategyRegistry(
                 List.of(), List.of(), tokenClients);
         ObjectMapper objectMapper = JsonMapper.builder()
-                .addModule(JacksonAutoConfiguration.newDateModule())
                 .build();
         return new DefaultIntegrationAuthService(registry, objectMapper);
     }
