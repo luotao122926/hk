@@ -111,15 +111,9 @@ function closeTab(tab: HistoryTab) {
       return
     }
 
-    // The last tab was closed: leave the closed page and navigate to the
-    // configured first page of the current system.
-    const systemId = navigation.selectedSystem.value?.systemId
-    if (systemId != null) {
-      showBlankPage.value = false
-      navigation.selectSystem(systemId)
-    } else {
-      showBlankPage.value = true
-    }
+    // The last tab was closed: leave the closed page and show the platform
+    // home state without selecting a page that would be remembered again.
+    showBlankPage.value = true
   }
 }
 

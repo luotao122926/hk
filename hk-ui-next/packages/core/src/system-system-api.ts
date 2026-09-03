@@ -52,27 +52,27 @@ function toQueryString(query: SystemModuleListQuery) {
 export function listSystemModules(query: SystemModuleListQuery = {}) {
     const queryString = toQueryString(query)
     return request<SystemModuleListResponse>({
-        path: `/system/system/list${queryString ? `?${queryString}` : ''}`,
+        path: `/system/list${queryString ? `?${queryString}` : ''}`,
         method: 'GET'
     })
 }
 
 export function getSystemModule(systemId: string | number) {
     return request<SystemModuleFormResponse>({
-        path: `/system/system/${systemId}`,
+        path: `/system/getInfo/${systemId}`,
         method: 'GET'
     })
 }
 
 export function getSystemModuleMenus(systemId: string | number) {
     return request<SystemModuleMenuTreeResponse>({
-        path: `/system/system/menuList/${systemId}`,
+        path: `/system/menuList/${systemId}`,
         method: 'GET'
     })
 }
 
 export async function listSystemOptions() {
-    const options = await getAllCommonApiOptions('/system/system/options', {}, true)
+    const options = await getAllCommonApiOptions('/system/options', {}, true)
     return {data: options.map(option => ({
         systemId: option.value,
         systemCode: '',
@@ -85,7 +85,7 @@ export async function listSystemOptions() {
 
 export function createSystemModule(payload: SystemModuleRow) {
     return request<unknown>({
-        path: '/system/system',
+        path: '/system/add',
         method: 'POST',
         body: JSON.stringify(payload)
     })
@@ -93,7 +93,7 @@ export function createSystemModule(payload: SystemModuleRow) {
 
 export function updateSystemModule(payload: SystemModuleRow) {
     return request<unknown>({
-        path: '/system/system',
+        path: '/system/edit',
         method: 'PUT',
         body: JSON.stringify(payload)
     })
@@ -101,8 +101,7 @@ export function updateSystemModule(payload: SystemModuleRow) {
 
 export function deleteSystemModule(systemId: string | number) {
     return request<unknown>({
-        path: `/system/system/${systemId}`,
+        path: `/system/remove/${systemId}`,
         method: 'DELETE'
     })
 }
-

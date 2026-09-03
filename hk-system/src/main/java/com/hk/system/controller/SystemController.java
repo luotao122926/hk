@@ -108,7 +108,7 @@ public class SystemController extends BaseController {
     }
 
     @GetMapping("/menuList/{systemId}")
-    public AjaxResult menuList(@PathVariable("systemId") Long systemId) {
+    public AjaxResult menuList(@PathVariable Long systemId) {
         SystemResourceTree tree = systemService.selectSystemResourceTree(systemId);
         AjaxResult ajax = AjaxResult.success();
         ajax.put("checkedKeys", tree.getCheckedKeys());
