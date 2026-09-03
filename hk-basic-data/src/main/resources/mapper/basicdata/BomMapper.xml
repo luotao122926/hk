@@ -32,10 +32,8 @@
         <include refid="BomColumns"/>
     </sql>
 
-    <sql id="selectBomVo">
-        select
+    <sql id="bomColumns">
         <include refid="BomColumns"/>
-        from bom
     </sql>
 
     <sql id="batchInsertColumns">
@@ -111,7 +109,9 @@
     </sql>
 
     <select id="selectBomList" parameterType="com.hk.basicdata.domain.Bom" resultMap="BomResult">
-        <include refid="selectBomVo"/>
+        select
+        <include refid="bomColumns"/>
+        from bom
         <where>
             <if test="id != null">
                 and id = #{id}
@@ -147,7 +147,9 @@
     </select>
 
     <select id="selectByBusinessKey" resultMap="BomResult">
-        <include refid="selectBomVo"/>
+        select
+        <include refid="bomColumns"/>
+        from bom
         where parent_material_code = #{parentMaterialCode}
         and material_code = #{materialCode}
         and version = #{version}

@@ -18,8 +18,8 @@
         <result property="remark" column="remark"/>
     </resultMap>
 
-    <sql id="selectCalculationRuleVo">
-        select rule_id,
+    <sql id="calculationRuleColumns">
+        rule_id,
                rule_code,
                rule_name,
                expression,
@@ -31,12 +31,13 @@
                update_by,
                update_time,
                remark
-        from sys_calculation_rule
     </sql>
 
     <select id="selectCalculationRuleList" parameterType="com.hk.system.domain.CalculationRule"
             resultMap="CalculationRuleResult">
-        <include refid="selectCalculationRuleVo"/>
+        select
+        <include refid="calculationRuleColumns"/>
+        from sys_calculation_rule
         <where>
             <if test="ruleId != null">
                 and rule_id = #{ruleId}
@@ -63,7 +64,9 @@
     </select>
 
     <select id="selectByRuleCode" parameterType="java.lang.String" resultMap="CalculationRuleResult">
-        <include refid="selectCalculationRuleVo"/>
+        select
+        <include refid="calculationRuleColumns"/>
+        from sys_calculation_rule
         where rule_code = #{ruleCode}
         limit 1
     </select>

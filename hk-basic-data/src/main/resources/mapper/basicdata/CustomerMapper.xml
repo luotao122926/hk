@@ -19,8 +19,8 @@
     </resultMap>
     <resultMap id="CustomerVOResult" type="com.hk.basicdata.domain.vo.CustomerVO" extends="CustomerResult"/>
 
-    <sql id="selectCustomerVo">
-        select id,
+    <sql id="customerColumns">
+        id,
                customer_code,
                customer_name,
                customer_level,
@@ -32,10 +32,9 @@
                update_by,
                update_time,
                remark
-        from customer
     </sql>
     <sql id="CustomerVOColumns">
-        <include refid="selectCustomerVo"/>
+        <include refid="customerColumns"/>
     </sql>
 
     <sql id="batchInsertColumns">
@@ -96,7 +95,9 @@
 
     <select id="selectCustomerList" parameterType="com.hk.basicdata.domain.Customer"
             resultMap="CustomerResult">
-        <include refid="selectCustomerVo"/>
+        select
+        <include refid="customerColumns"/>
+        from customer
         <where>
             <if test="id != null">
                 and id = #{id}
@@ -126,7 +127,9 @@
     </select>
 
     <select id="selectByCustomerCode" parameterType="java.lang.String" resultMap="CustomerResult">
-        <include refid="selectCustomerVo"/>
+        select
+        <include refid="customerColumns"/>
+        from customer
         where customer_code = #{customerCode}
         limit 1
     </select>

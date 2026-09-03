@@ -32,8 +32,8 @@
                type="com.hk.integration.domain.vo.IntegrationLogRecordVO"
                extends="IntegrationLogRecordResult"/>
 
-    <sql id="selectIntegrationLogRecordVo">
-        select id,
+    <sql id="integrationLogRecordColumns">
+        id,
                trace_id,
                channel_code,
                api_code,
@@ -55,13 +55,14 @@
                end_time,
                duration_ms,
                create_time
-        from sys_integration_log
     </sql>
 
     <select id="selectIntegrationLogRecordList"
             parameterType="com.hk.integration.domain.dto.IntegrationLogRecordDTO"
             resultMap="IntegrationLogRecordResult">
-        <include refid="selectIntegrationLogRecordVo"/>
+        select
+        <include refid="integrationLogRecordColumns"/>
+        from sys_integration_log
         <where>
             <if test="id != null">
                 and id = #{id}

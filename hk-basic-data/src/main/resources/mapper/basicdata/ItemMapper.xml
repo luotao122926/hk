@@ -32,8 +32,8 @@
     </resultMap>
     <resultMap id="ItemVOResult" type="com.hk.basicdata.domain.vo.ItemVO" extends="ItemResult"/>
 
-    <sql id="selectItemVo">
-        select id,
+    <sql id="itemColumns">
+        id,
                material_code,
                material_name,
                product_group_id,
@@ -58,10 +58,9 @@
                update_by,
                update_time,
                remark
-        from item
     </sql>
     <sql id="ItemVOColumns">
-        <include refid="selectItemVo"/>
+        <include refid="itemColumns"/>
     </sql>
 
     <sql id="batchInsertColumns">
@@ -190,7 +189,9 @@
 
     <select id="selectItemList" parameterType="com.hk.basicdata.domain.dto.ItemDTO"
             resultMap="ItemResult">
-        <include refid="selectItemVo"/>
+        select
+        <include refid="itemColumns"/>
+        from item
         <where>
             <if test="id != null">
                 and id = #{id}
@@ -271,13 +272,17 @@
     </select>
 
     <select id="selectByMaterialCode" parameterType="java.lang.String" resultMap="ItemResult">
-        <include refid="selectItemVo"/>
+        select
+        <include refid="itemColumns"/>
+        from item
         where material_code = #{materialCode}
         limit 1
     </select>
 
     <select id="selectItemOptions" resultMap="ItemResult">
-        <include refid="selectItemVo"/>
+        select
+        <include refid="itemColumns"/>
+        from item
         order by material_name asc, id asc
     </select>
 

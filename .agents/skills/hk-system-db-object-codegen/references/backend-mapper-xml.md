@@ -14,6 +14,13 @@
 - 有 VO 时定义对应 VO `resultMap` 和查询字段；VO 没有额外字段可以继承实体映射。纯关系对象没有 VO 时不得虚构 VO。
 - 实体基础字段按对象实际字段映射 `create_by`、`create_time`、`update_by`、`update_time`、`remark` 等字段。
 
+### 字段 SQL 片段
+
+- 用于复用查询字段的 `<sql>` 必须使用“实体名 + `Columns`”命名，例如 `columnColumns`、`calculationRuleInputColumns`。
+- 禁止使用 `selectXxxVo`、`selectXxxVO` 等带查询动作或返回类型的命名。
+- 字段 SQL 片段中只能包含字段名或字段表达式及其别名，不得包含 `select`、`from`、`join`、`where`、`order by` 等查询语句。
+- `select`、表名、连接和过滤条件必须写在具体的 `<select>` 中；所有引用字段片段的查询都要显式补齐这些查询结构。
+
 ## 列表查询
 
 - 列表查询必须覆盖 DTO/查询对象中全部可查询字段，同时保留完整返回列。主键、外键、枚举、布尔值和时间通常精确匹配，名称、编码和描述按业务需要模糊匹配。

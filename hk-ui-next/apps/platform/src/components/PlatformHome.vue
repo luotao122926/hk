@@ -106,7 +106,20 @@ function closeTab(tab: HistoryTab) {
   history.removeTab(tab.id)
   if (tab.id === history.activeId.value) {
     const replacement = history.tabs.value.at(-1)
-    if (replacement) selectTab(replacement)
+    if (replacement) {
+      selectTab(replacement)
+      return
+    }
+
+    // The last tab was closed: leave the closed page and navigate to the
+    // configured first page of the current system.
+    const systemId = navigation.selectedSystem.value?.systemId
+    if (systemId != null) {
+      showBlankPage.value = false
+      navigation.selectSystem(systemId)
+    } else {
+      showBlankPage.value = true
+    }
   }
 }
 

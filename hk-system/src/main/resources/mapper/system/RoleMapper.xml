@@ -22,8 +22,8 @@
 
     <resultMap id="RoleVOResult" type="com.hk.system.api.domain.vo.RoleVO" extends="SysRoleResult"/>
 
-    <sql id="selectRoleVo">
-        select distinct r.role_id,
+    <sql id="roleColumns">
+        r.role_id,
                         r.role_name,
                         r.role_key,
                         r.role_sort,
@@ -37,10 +37,6 @@
                         r.update_by,
                         r.update_time,
                         r.remark
-        from sys_role r
-                 left join sys_user_role ur on ur.role_id = r.role_id
-                 left join sys_user u on u.user_id = ur.user_id
-                 left join sys_dept d on u.dept_id = d.dept_id
     </sql>
     <sql id="batchInsertColumns">
         role_name
@@ -110,7 +106,12 @@
     </sql>
 
     <select id="selectRoleList" parameterType="com.hk.system.domain.Role" resultMap="SysRoleResult">
-        <include refid="selectRoleVo"/>
+        select distinct
+        <include refid="roleColumns"/>
+        from sys_role r
+                 left join sys_user_role ur on ur.role_id = r.role_id
+                 left join sys_user u on u.user_id = ur.user_id
+                 left join sys_dept d on u.dept_id = d.dept_id
         where r.del_flag = '0'
         <if test="roleId != null and roleId != 0">
             AND r.role_id = #{roleId}
@@ -134,19 +135,24 @@
             AND r.remark like concat('%', #{remark}, '%')
         </if>
         <if test="params.beginTime != null and params.beginTime != ''">
-            <!-- 鐎殿喒鍋撳┑顔碱儐濡炲倿姊荤€涙﹩姊剧紒?-->
+            <!-- 閻庢鍠掗崑鎾斥攽椤旂⒈鍎愭俊鐐插€垮鑽も偓娑欙供濮婂墽绱?-->
             and date_format(r.create_time,'%Y%m%d') &gt;= date_format(#{params.beginTime},'%Y%m%d')
         </if>
         <if test="params.endTime != null and params.endTime != ''">
-            <!-- 缂備焦鎸诲顐﹀籍閸洘锛熸俊顐熷亾缂?-->
+            <!-- 缂傚倷鐒﹂幐璇差焽椤愶箑绫嶉柛顐ｆ礃閿涚喐淇婇鐔蜂壕缂?-->
             and date_format(r.create_time,'%Y%m%d') &lt;= date_format(#{params.endTime},'%Y%m%d')
         </if>
-        <!-- 闁轰胶澧楀畵渚€鎳犻崘銊︾函閺夆晛娲﹂幎?-->
+        <!-- 闂佽桨鑳舵晶妤€鐣垫笟鈧幊鐘诲礃閵婏妇鍑介柡澶嗘櫅濞诧箓骞?-->
         ${params.dataScope}
     </select>
 
     <select id="selectRoleListByIds" resultMap="SysRoleResult">
-        <include refid="selectRoleVo"/>
+        select distinct
+        <include refid="roleColumns"/>
+        from sys_role r
+                 left join sys_user_role ur on ur.role_id = r.role_id
+                 left join sys_user u on u.user_id = ur.user_id
+                 left join sys_dept d on u.dept_id = d.dept_id
         where r.del_flag = '0'
         and r.role_id in
         <foreach collection="roleIds" item="roleId" open="(" separator="," close=")">
@@ -155,12 +161,22 @@
     </select>
 
     <select id="selectRolePermissionByUserId" parameterType="java.lang.Long" resultMap="SysRoleResult">
-        <include refid="selectRoleVo"/>
+        select distinct
+        <include refid="roleColumns"/>
+        from sys_role r
+                 left join sys_user_role ur on ur.role_id = r.role_id
+                 left join sys_user u on u.user_id = ur.user_id
+                 left join sys_dept d on u.dept_id = d.dept_id
         WHERE r.del_flag = '0' and ur.user_id = #{userId}
     </select>
 
     <select id="selectRoleAll" resultMap="SysRoleResult">
-        <include refid="selectRoleVo"/>
+        select distinct
+        <include refid="roleColumns"/>
+        from sys_role r
+                 left join sys_user_role ur on ur.role_id = r.role_id
+                 left join sys_user u on u.user_id = ur.user_id
+                 left join sys_dept d on u.dept_id = d.dept_id
     </select>
 
     <select id="selectRoleListByUserId" parameterType="java.lang.Long" resultType="java.lang.Long">
@@ -172,22 +188,42 @@
     </select>
 
     <select id="selectRoleById" parameterType="java.lang.Long" resultMap="SysRoleResult">
-        <include refid="selectRoleVo"/>
+        select distinct
+        <include refid="roleColumns"/>
+        from sys_role r
+                 left join sys_user_role ur on ur.role_id = r.role_id
+                 left join sys_user u on u.user_id = ur.user_id
+                 left join sys_dept d on u.dept_id = d.dept_id
         where r.role_id = #{roleId}
     </select>
 
     <select id="selectRolesByUserName" parameterType="java.lang.String" resultMap="SysRoleResult">
-        <include refid="selectRoleVo"/>
+        select distinct
+        <include refid="roleColumns"/>
+        from sys_role r
+                 left join sys_user_role ur on ur.role_id = r.role_id
+                 left join sys_user u on u.user_id = ur.user_id
+                 left join sys_dept d on u.dept_id = d.dept_id
         WHERE r.del_flag = '0' and u.user_name = #{userName}
     </select>
 
     <select id="checkRoleNameUnique" parameterType="java.lang.String" resultMap="SysRoleResult">
-        <include refid="selectRoleVo"/>
+        select distinct
+        <include refid="roleColumns"/>
+        from sys_role r
+                 left join sys_user_role ur on ur.role_id = r.role_id
+                 left join sys_user u on u.user_id = ur.user_id
+                 left join sys_dept d on u.dept_id = d.dept_id
         where r.role_name=#{roleName} and r.del_flag = '0' limit 1
     </select>
 
     <select id="checkRoleKeyUnique" parameterType="java.lang.String" resultMap="SysRoleResult">
-        <include refid="selectRoleVo"/>
+        select distinct
+        <include refid="roleColumns"/>
+        from sys_role r
+                 left join sys_user_role ur on ur.role_id = r.role_id
+                 left join sys_user u on u.user_id = ur.user_id
+                 left join sys_dept d on u.dept_id = d.dept_id
         where r.role_key=#{roleKey} and r.del_flag = '0' limit 1
     </select>
 

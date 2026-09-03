@@ -40,8 +40,8 @@
         <result property="orderNum" column="order_num"/>
     </resultMap>
 
-    <sql id="selectMenuVo">
-        select menu_id,
+    <sql id="menuColumns">
+        menu_id,
                menu_name,
                parent_id,
                order_num,
@@ -57,10 +57,9 @@
                update_by,
                update_time,
                remark
-        from sys_menu
     </sql>
     <sql id="MenuVOColumns">
-        <include refid="selectMenuVo"/>
+        <include refid="menuColumns"/>
     </sql>
 
     <sql id="batchInsertColumns">
@@ -141,7 +140,9 @@
     </sql>
 
     <select id="selectMenuList" parameterType="com.hk.system.domain.dto.MenuDTO" resultMap="SysMenuResult">
-        <include refid="selectMenuVo"/>
+        select
+        <include refid="menuColumns"/>
+        from sys_menu
         <where>
             <if test="menuId != null">
                 and menu_id = #{menuId}
@@ -225,7 +226,9 @@
     </select>
 
     <select id="selectMenuListBySystemId" resultMap="SysMenuResult">
-        <include refid="selectMenuVo"/>
+        select
+        <include refid="menuColumns"/>
+        from sys_menu
         where exists (select 1
         from sys_system_menu sm
         where sm.menu_id = sys_menu.menu_id
@@ -306,12 +309,16 @@
     </select>
 
     <select id="checkMenuNameUnique" parameterType="com.hk.system.domain.Menu" resultMap="SysMenuResult">
-        <include refid="selectMenuVo"/>
+        select
+        <include refid="menuColumns"/>
+        from sys_menu
         where menu_name = #{menuName} and parent_id = #{parentId} limit 1
     </select>
 
     <select id="selectMenusByPath" parameterType="java.lang.String" resultMap="SysMenuResult">
-        <include refid="selectMenuVo"/>
+        select
+        <include refid="menuColumns"/>
+        from sys_menu
         where path = #{path}
     </select>
 

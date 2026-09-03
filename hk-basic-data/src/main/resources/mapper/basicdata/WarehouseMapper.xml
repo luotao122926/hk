@@ -20,8 +20,8 @@
     </resultMap>
     <resultMap id="WarehouseVOResult" type="com.hk.basicdata.domain.vo.WarehouseVO" extends="WarehouseResult"/>
 
-    <sql id="selectWarehouseVo">
-        select id,
+    <sql id="warehouseColumns">
+        id,
                warehouse_code,
                warehouse_name,
                org_id,
@@ -34,10 +34,9 @@
                update_by,
                update_time,
                remark
-        from warehouse
     </sql>
     <sql id="WarehouseVOColumns">
-        <include refid="selectWarehouseVo"/>
+        <include refid="warehouseColumns"/>
     </sql>
 
     <sql id="batchInsertColumns">
@@ -103,7 +102,9 @@
 
     <select id="selectWarehouseList" parameterType="com.hk.basicdata.domain.Warehouse"
             resultMap="WarehouseResult">
-        <include refid="selectWarehouseVo"/>
+        select
+        <include refid="warehouseColumns"/>
+        from warehouse
         <where>
             <if test="id != null">
                 and id = #{id}
@@ -136,7 +137,9 @@
     </select>
 
     <select id="selectByWarehouseCode" parameterType="java.lang.String" resultMap="WarehouseResult">
-        <include refid="selectWarehouseVo"/>
+        select
+        <include refid="warehouseColumns"/>
+        from warehouse
         where warehouse_code = #{warehouseCode}
         limit 1
     </select>

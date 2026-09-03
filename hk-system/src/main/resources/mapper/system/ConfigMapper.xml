@@ -15,8 +15,8 @@
         <result property="updateTime" column="update_time"/>
     </resultMap>
 
-    <sql id="selectConfigVo">
-        select config_id,
+    <sql id="configColumns">
+        config_id,
                config_name,
                config_key,
                config_value,
@@ -26,7 +26,6 @@
                update_by,
                update_time,
                remark
-        from sys_config
     </sql>
 
     <sql id="sqlwhereSearch">
@@ -41,12 +40,16 @@
     </sql>
 
     <select id="selectConfig" parameterType="com.hk.system.domain.Config" resultMap="SysConfigResult">
-        <include refid="selectConfigVo"/>
+        select
+        <include refid="configColumns"/>
+        from sys_config
         <include refid="sqlwhereSearch"/>
     </select>
 
     <select id="selectConfigList" parameterType="com.hk.system.domain.Config" resultMap="SysConfigResult">
-        <include refid="selectConfigVo"/>
+        select
+        <include refid="configColumns"/>
+        from sys_config
         <where>
             <if test="configId != null">
                 and config_id = #{configId}
@@ -73,7 +76,9 @@
     </select>
 
     <select id="checkConfigKeyUnique" parameterType="java.lang.String" resultMap="SysConfigResult">
-        <include refid="selectConfigVo"/>
+        select
+        <include refid="configColumns"/>
+        from sys_config
         where config_key = #{configKey} limit 1
     </select>
 

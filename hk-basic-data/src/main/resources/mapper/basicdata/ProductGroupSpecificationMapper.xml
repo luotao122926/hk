@@ -20,8 +20,8 @@
     <resultMap id="ProductGroupSpecificationVOResult" type="com.hk.basicdata.domain.vo.ProductGroupSpecificationVO"
                extends="ProductGroupSpecificationResult"/>
 
-    <sql id="selectProductGroupSpecificationVo">
-        select id,
+    <sql id="productGroupSpecificationColumns">
+        id,
                product_group_id,
                product_group_code,
                product_group_name,
@@ -33,10 +33,9 @@
                update_by,
                update_time,
                remark
-        from product_group_specification
     </sql>
     <sql id="ProductGroupSpecificationVOColumns">
-        <include refid="selectProductGroupSpecificationVo"/>
+        <include refid="productGroupSpecificationColumns"/>
     </sql>
 
     <sql id="batchInsertColumns">
@@ -98,7 +97,9 @@
     <select id="selectProductGroupSpecificationList"
             parameterType="com.hk.basicdata.domain.ProductGroupSpecification"
             resultMap="ProductGroupSpecificationResult">
-        <include refid="selectProductGroupSpecificationVo"/>
+        select
+        <include refid="productGroupSpecificationColumns"/>
+        from product_group_specification
         <where>
             <if test="id != null">
                 and id = #{id}
@@ -128,7 +129,9 @@
     </select>
 
     <select id="selectByProductGroupAndSpecification" resultMap="ProductGroupSpecificationResult">
-        <include refid="selectProductGroupSpecificationVo"/>
+        select
+        <include refid="productGroupSpecificationColumns"/>
+        from product_group_specification
         where product_group_id = #{productGroupId}
         and specification = #{specification}
         limit 1

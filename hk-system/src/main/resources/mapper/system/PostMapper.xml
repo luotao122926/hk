@@ -16,8 +16,8 @@
         <result property="remark" column="remark"/>
     </resultMap>
 
-    <sql id="selectPostVo">
-        select post_id,
+    <sql id="postColumns">
+        post_id,
                post_code,
                post_name,
                post_sort,
@@ -27,11 +27,12 @@
                update_by,
                update_time,
                remark
-        from sys_post
     </sql>
 
     <select id="selectPostList" parameterType="com.hk.system.domain.Post" resultMap="SysPostResult">
-        <include refid="selectPostVo"/>
+        select
+        <include refid="postColumns"/>
+        from sys_post
         <where>
             <if test="postId != null">
                 and post_id = #{postId}
@@ -52,7 +53,9 @@
     </select>
 
     <select id="selectPostAll" resultMap="SysPostResult">
-        <include refid="selectPostVo"/>
+        select
+        <include refid="postColumns"/>
+        from sys_post
     </select>
 
     <select id="selectPostListByUserId" parameterType="java.lang.Long" resultType="java.lang.Long">
@@ -72,12 +75,16 @@
     </select>
 
     <select id="checkPostNameUnique" parameterType="java.lang.String" resultMap="SysPostResult">
-        <include refid="selectPostVo"/>
+        select
+        <include refid="postColumns"/>
+        from sys_post
         where post_name = #{postName} limit 1
     </select>
 
     <select id="checkPostCodeUnique" parameterType="java.lang.String" resultMap="SysPostResult">
-        <include refid="selectPostVo"/>
+        select
+        <include refid="postColumns"/>
+        from sys_post
         where post_code = #{postCode} limit 1
     </select>
 

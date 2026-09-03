@@ -17,8 +17,8 @@
     </resultMap>
     <resultMap id="EquipmentVOResult" type="com.hk.basicdata.domain.vo.EquipmentVO" extends="EquipmentResult"/>
 
-    <sql id="selectEquipmentVo">
-        select id,
+    <sql id="equipmentColumns">
+        id,
                equipment_code,
                equipment_name,
                arrival_time,
@@ -28,10 +28,9 @@
                update_by,
                update_time,
                remark
-        from equipment
     </sql>
     <sql id="EquipmentVOColumns">
-        <include refid="selectEquipmentVo"/>
+        <include refid="equipmentColumns"/>
     </sql>
 
     <sql id="batchInsertColumns">
@@ -82,7 +81,9 @@
 
     <select id="selectEquipmentList" parameterType="com.hk.basicdata.domain.dto.EquipmentDTO"
             resultMap="EquipmentResult">
-        <include refid="selectEquipmentVo"/>
+        select
+        <include refid="equipmentColumns"/>
+        from equipment
         <where>
             <if test="id != null">
                 and id = #{id}
@@ -112,7 +113,9 @@
     </select>
 
     <select id="selectByEquipmentCode" parameterType="java.lang.String" resultMap="EquipmentResult">
-        <include refid="selectEquipmentVo"/>
+        select
+        <include refid="equipmentColumns"/>
+        from equipment
         where equipment_code = #{equipmentCode}
         limit 1
     </select>

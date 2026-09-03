@@ -24,8 +24,8 @@
     <resultMap id="CalculationRuleInputVOResult" type="com.hk.system.domain.vo.CalculationRuleInputVO"
                extends="CalculationRuleInputResult"/>
 
-    <sql id="selectCalculationRuleInputVo">
-        select input_id,
+    <sql id="calculationRuleInputColumns">
+        input_id,
                rule_id,
                input_name,
                input_label,
@@ -40,7 +40,6 @@
                update_by,
                update_time,
                remark
-        from sys_calculation_rule_input
     </sql>
     <sql id="batchInsertColumns">
         rule_id
@@ -115,7 +114,9 @@
     </sql>
 
     <select id="selectByRuleIds" resultMap="CalculationRuleInputResult">
-        <include refid="selectCalculationRuleInputVo"/>
+        select
+        <include refid="calculationRuleInputColumns"/>
+        from sys_calculation_rule_input
         where rule_id in
         <foreach collection="ruleIds" item="ruleId" open="(" separator="," close=")">
             #{ruleId}

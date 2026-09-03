@@ -40,8 +40,8 @@
                type="com.hk.integration.domain.vo.IntegrationApiDefinitionVO"
                extends="IntegrationApiDefinitionResult"/>
 
-    <sql id="selectIntegrationApiDefinitionVo">
-        select id,
+    <sql id="integrationApiDefinitionColumns">
+        id,
                channel_code,
                channel_name,
                api_code,
@@ -69,13 +69,14 @@
                update_by,
                update_time,
                remark
-        from sys_integration_api
     </sql>
 
     <select id="selectIntegrationApiDefinitionList"
             parameterType="com.hk.integration.domain.dto.IntegrationApiDefinitionDTO"
             resultMap="IntegrationApiDefinitionResult">
-        <include refid="selectIntegrationApiDefinitionVo"/>
+        select
+        <include refid="integrationApiDefinitionColumns"/>
+        from sys_integration_api
         <where>
             <if test="id != null">
                 and id = #{id}
@@ -147,7 +148,9 @@
     </select>
 
     <select id="selectByCode" resultMap="IntegrationApiDefinitionResult">
-        <include refid="selectIntegrationApiDefinitionVo"/>
+        select
+        <include refid="integrationApiDefinitionColumns"/>
+        from sys_integration_api
         where channel_code = #{channelCode}
         and api_code = #{apiCode}
         and direction = #{direction}
@@ -156,7 +159,9 @@
     </select>
 
     <select id="selectOutboundApis" parameterType="java.lang.String" resultMap="IntegrationApiDefinitionResult">
-        <include refid="selectIntegrationApiDefinitionVo"/>
+        select
+        <include refid="integrationApiDefinitionColumns"/>
+        from sys_integration_api
         where channel_code = #{channelCode}
         and direction = 'OUTBOUND'
         and operation_type = 'PULL'

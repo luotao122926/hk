@@ -15,8 +15,8 @@
         <result property="remark" column="remark"/>
     </resultMap>
 
-    <sql id="selectTenantVo">
-        select tenant_id,
+    <sql id="tenantColumns">
+        tenant_id,
                tenant_code,
                tenant_name,
                data_source_key,
@@ -27,11 +27,12 @@
                update_by,
                update_time,
                remark
-        from sys_tenant
     </sql>
 
     <select id="selectTenantList" resultMap="SysTenantResult">
-        <include refid="selectTenantVo"/>
+        select
+        <include refid="tenantColumns"/>
+        from sys_tenant
         <where>
             <if test="tenantId != null">
                 and tenant_id = #{tenantId}
@@ -58,12 +59,16 @@
     </select>
 
     <select id="selectByTenantCode" resultMap="SysTenantResult">
-        <include refid="selectTenantVo"/>
+        select
+        <include refid="tenantColumns"/>
+        from sys_tenant
         where tenant_code = #{tenantCode}
     </select>
 
     <select id="selectByDataSourceKey" resultMap="SysTenantResult">
-        <include refid="selectTenantVo"/>
+        select
+        <include refid="tenantColumns"/>
+        from sys_tenant
         where data_source_key = #{dataSourceKey}
     </select>
 
@@ -88,7 +93,9 @@
     </select>
 
     <select id="selectAllEnabled" resultMap="SysTenantResult">
-        <include refid="selectTenantVo"/>
+        select
+        <include refid="tenantColumns"/>
+        from sys_tenant
         where status = '0'
         order by order_num, tenant_id
     </select>

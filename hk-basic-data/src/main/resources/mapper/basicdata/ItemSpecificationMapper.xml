@@ -22,8 +22,8 @@
     <resultMap id="ItemSpecificationVOResult" type="com.hk.basicdata.domain.vo.ItemSpecificationVO"
                extends="ItemSpecificationResult"/>
 
-    <sql id="selectItemSpecificationVo">
-        select id,
+    <sql id="itemSpecificationColumns">
+        id,
                item_id,
                item_code,
                item_name,
@@ -37,10 +37,9 @@
                update_by,
                update_time,
                remark
-        from item_specification
     </sql>
     <sql id="ItemSpecificationVOColumns">
-        <include refid="selectItemSpecificationVo"/>
+        <include refid="itemSpecificationColumns"/>
     </sql>
 
     <sql id="batchInsertColumns">
@@ -112,7 +111,9 @@
 
     <select id="selectItemSpecificationList" parameterType="com.hk.basicdata.domain.ItemSpecification"
             resultMap="ItemSpecificationResult">
-        <include refid="selectItemSpecificationVo"/>
+        select
+        <include refid="itemSpecificationColumns"/>
+        from item_specification
         <where>
             <if test="id != null">
                 and id = #{id}
@@ -148,7 +149,9 @@
     </select>
 
     <select id="selectByItemAndSpecification" resultMap="ItemSpecificationResult">
-        <include refid="selectItemSpecificationVo"/>
+        select
+        <include refid="itemSpecificationColumns"/>
+        from item_specification
         where item_id = #{itemId}
         and specification = #{specification}
         limit 1

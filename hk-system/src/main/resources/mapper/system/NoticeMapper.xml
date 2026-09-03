@@ -16,8 +16,8 @@
         <result property="remark" column="remark"/>
     </resultMap>
 
-    <sql id="selectNoticeVo">
-        select notice_id,
+    <sql id="noticeColumns">
+        notice_id,
                notice_title,
                notice_type,
                cast(notice_content as char) as notice_content,
@@ -27,11 +27,12 @@
                update_by,
                update_time,
                remark
-        from sys_notice
     </sql>
 
     <select id="selectNoticeList" parameterType="com.hk.system.domain.Notice" resultMap="SysNoticeResult">
-        <include refid="selectNoticeVo"/>
+        select
+        <include refid="noticeColumns"/>
+        from sys_notice
         <where>
             <if test="noticeId != null">
                 and notice_id = #{noticeId}

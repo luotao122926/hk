@@ -22,8 +22,8 @@
     <resultMap id="ItemSubstituteVOResult" type="com.hk.basicdata.domain.vo.ItemSubstituteVO"
                extends="ItemSubstituteResult"/>
 
-    <sql id="selectItemSubstituteVo">
-        select id,
+    <sql id="itemSubstituteColumns">
+        id,
                item_id,
                item_code,
                item_name,
@@ -37,10 +37,9 @@
                update_by,
                update_time,
                remark
-        from item_substitute
     </sql>
     <sql id="ItemSubstituteVOColumns">
-        <include refid="selectItemSubstituteVo"/>
+        <include refid="itemSubstituteColumns"/>
     </sql>
 
     <sql id="batchInsertColumns">
@@ -112,7 +111,9 @@
 
     <select id="selectItemSubstituteList" parameterType="com.hk.basicdata.domain.dto.ItemSubstituteDTO"
             resultMap="ItemSubstituteResult">
-        <include refid="selectItemSubstituteVo"/>
+        select
+        <include refid="itemSubstituteColumns"/>
+        from item_substitute
         <where>
             <if test="id != null">
                 and id = #{id}
@@ -154,7 +155,9 @@
     </select>
 
     <select id="selectByRelation" resultMap="ItemSubstituteResult">
-        <include refid="selectItemSubstituteVo"/>
+        select
+        <include refid="itemSubstituteColumns"/>
+        from item_substitute
         where item_id = #{itemId}
         and substitute_item_id = #{substituteItemId}
         and effective_time = #{effectiveTime}

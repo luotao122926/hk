@@ -19,8 +19,8 @@
     <resultMap id="ProductionLineVOResult" type="com.hk.basicdata.domain.vo.ProductionLineVO"
                extends="ProductionLineResult"/>
 
-    <sql id="selectProductionLineVo">
-        select id,
+    <sql id="productionLineColumns">
+        id,
                line_code,
                line_name,
                org_id,
@@ -31,10 +31,9 @@
                update_by,
                update_time,
                remark
-        from production_line
     </sql>
     <sql id="ProductionLineVOColumns">
-        <include refid="selectProductionLineVo"/>
+        <include refid="productionLineColumns"/>
     </sql>
 
     <sql id="batchInsertColumns">
@@ -90,7 +89,9 @@
 
     <select id="selectProductionLineList" parameterType="com.hk.basicdata.domain.ProductionLine"
             resultMap="ProductionLineResult">
-        <include refid="selectProductionLineVo"/>
+        select
+        <include refid="productionLineColumns"/>
+        from production_line
         <where>
             <if test="id != null">
                 and id = #{id}
@@ -117,7 +118,9 @@
     </select>
 
     <select id="selectByLineCode" parameterType="java.lang.String" resultMap="ProductionLineResult">
-        <include refid="selectProductionLineVo"/>
+        select
+        <include refid="productionLineColumns"/>
+        from production_line
         where line_code = #{lineCode}
         limit 1
     </select>

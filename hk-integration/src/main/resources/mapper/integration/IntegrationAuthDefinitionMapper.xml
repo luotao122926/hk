@@ -28,8 +28,8 @@
                type="com.hk.integration.domain.vo.IntegrationAuthDefinitionVO"
                extends="IntegrationAuthDefinitionResult"/>
 
-    <sql id="selectIntegrationAuthDefinitionVo">
-        select id,
+    <sql id="integrationAuthDefinitionColumns">
+        id,
                channel_code,
                auth_direction,
                auth_type,
@@ -47,13 +47,14 @@
                update_by,
                update_time,
                remark
-        from sys_integration_auth
     </sql>
 
     <select id="selectIntegrationAuthDefinitionList"
             parameterType="com.hk.integration.domain.dto.IntegrationAuthDefinitionDTO"
             resultMap="IntegrationAuthDefinitionResult">
-        <include refid="selectIntegrationAuthDefinitionVo"/>
+        select
+        <include refid="integrationAuthDefinitionColumns"/>
+        from sys_integration_auth
         <where>
             <if test="id != null">
                 and id = #{id}
@@ -107,7 +108,9 @@
     </select>
 
     <select id="selectByChannel" resultMap="IntegrationAuthDefinitionResult">
-        <include refid="selectIntegrationAuthDefinitionVo"/>
+        select
+        <include refid="integrationAuthDefinitionColumns"/>
+        from sys_integration_auth
         where channel_code = #{channelCode}
         and auth_direction = #{direction}
         and enabled = '1'

@@ -17,8 +17,8 @@
     </resultMap>
     <resultMap id="ToolVOResult" type="com.hk.basicdata.domain.vo.ToolVO" extends="ToolResult"/>
 
-    <sql id="selectToolVo">
-        select id,
+    <sql id="toolColumns">
+        id,
                tool_code,
                tool_name,
                arrival_time,
@@ -28,10 +28,9 @@
                update_by,
                update_time,
                remark
-        from tool
     </sql>
     <sql id="ToolVOColumns">
-        <include refid="selectToolVo"/>
+        <include refid="toolColumns"/>
     </sql>
 
     <sql id="batchInsertColumns">
@@ -81,7 +80,9 @@
     </sql>
 
     <select id="selectToolList" parameterType="com.hk.basicdata.domain.dto.ToolDTO" resultMap="ToolResult">
-        <include refid="selectToolVo"/>
+        select
+        <include refid="toolColumns"/>
+        from tool
         <where>
             <if test="id != null">
                 and id = #{id}
@@ -111,7 +112,9 @@
     </select>
 
     <select id="selectByToolCode" parameterType="java.lang.String" resultMap="ToolResult">
-        <include refid="selectToolVo"/>
+        select
+        <include refid="toolColumns"/>
+        from tool
         where tool_code = #{toolCode}
         limit 1
     </select>

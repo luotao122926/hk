@@ -14,8 +14,8 @@
         <result property="updateTime" column="update_time"/>
     </resultMap>
 
-    <sql id="selectDictTypeVo">
-        select dict_id,
+    <sql id="dictTypeColumns">
+        dict_id,
                dict_name,
                dict_type,
                status,
@@ -24,11 +24,12 @@
                update_by,
                update_time,
                remark
-        from sys_dict_type
     </sql>
 
     <select id="selectDictTypeList" parameterType="com.hk.system.domain.DictType" resultMap="SysDictTypeResult">
-        <include refid="selectDictTypeVo"/>
+        select
+        <include refid="dictTypeColumns"/>
+        from sys_dict_type
         <where>
             <if test="dictId != null">
                 AND dict_id = #{dictId}
@@ -43,27 +44,33 @@
                 AND dict_type like concat('%', #{dictType}, '%')
             </if>
             <if test="params.beginTime != null and params.beginTime != ''">
-                <!-- 寮€濮嬫椂闂存绱?-->
+                <!-- 瀵偓婵妞傞梻瀛橆梾缁?-->
                 and date_format(create_time,'%Y%m%d') &gt;= date_format(#{params.beginTime},'%Y%m%d')
             </if>
             <if test="params.endTime != null and params.endTime != ''">
-                <!-- 缁撴潫鏃堕棿妫€绱?-->
+                <!-- 缂佹挻娼弮鍫曟？濡偓缁?-->
                 and date_format(create_time,'%Y%m%d') &lt;= date_format(#{params.endTime},'%Y%m%d')
             </if>
         </where>
     </select>
 
     <select id="selectDictTypeAll" resultMap="SysDictTypeResult">
-        <include refid="selectDictTypeVo"/>
+        select
+        <include refid="dictTypeColumns"/>
+        from sys_dict_type
     </select>
 
     <select id="selectDictTypeByType" parameterType="java.lang.String" resultMap="SysDictTypeResult">
-        <include refid="selectDictTypeVo"/>
+        select
+        <include refid="dictTypeColumns"/>
+        from sys_dict_type
         where dict_type = #{dictType}
     </select>
 
     <select id="checkDictTypeUnique" parameterType="java.lang.String" resultMap="SysDictTypeResult">
-        <include refid="selectDictTypeVo"/>
+        select
+        <include refid="dictTypeColumns"/>
+        from sys_dict_type
         where dict_type = #{dictType} limit 1
     </select>
 

@@ -17,8 +17,8 @@
     </resultMap>
     <resultMap id="ProductGroupVOResult" type="com.hk.basicdata.domain.vo.ProductGroupVO" extends="ProductGroupResult"/>
 
-    <sql id="selectProductGroupVo">
-        select id,
+    <sql id="productGroupColumns">
+        id,
                product_group_code,
                product_group_name,
                custom_spec_enabled,
@@ -28,10 +28,9 @@
                update_by,
                update_time,
                remark
-        from product_group
     </sql>
     <sql id="ProductGroupVOColumns">
-        <include refid="selectProductGroupVo"/>
+        <include refid="productGroupColumns"/>
     </sql>
 
     <sql id="batchInsertColumns">
@@ -82,7 +81,9 @@
 
     <select id="selectProductGroupList" parameterType="com.hk.basicdata.domain.ProductGroup"
             resultMap="ProductGroupResult">
-        <include refid="selectProductGroupVo"/>
+        select
+        <include refid="productGroupColumns"/>
+        from product_group
         <where>
             <if test="id != null">
                 and id = #{id}
@@ -106,13 +107,17 @@
     </select>
 
     <select id="selectByProductGroupCode" parameterType="java.lang.String" resultMap="ProductGroupResult">
-        <include refid="selectProductGroupVo"/>
+        select
+        <include refid="productGroupColumns"/>
+        from product_group
         where product_group_code = #{productGroupCode}
         limit 1
     </select>
 
     <select id="selectProductGroupOptions" resultMap="ProductGroupResult">
-        <include refid="selectProductGroupVo"/>
+        select
+        <include refid="productGroupColumns"/>
+        from product_group
         order by product_group_name asc, id asc
     </select>
 

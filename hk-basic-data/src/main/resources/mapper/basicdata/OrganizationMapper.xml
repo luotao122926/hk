@@ -17,8 +17,8 @@
     </resultMap>
     <resultMap id="OrganizationVOResult" type="com.hk.basicdata.domain.vo.OrganizationVO" extends="OrganizationResult"/>
 
-    <sql id="selectOrganizationVo">
-        select id,
+    <sql id="organizationColumns">
+        id,
                org_code,
                org_name,
                parent_id,
@@ -28,10 +28,9 @@
                update_by,
                update_time,
                remark
-        from organization
     </sql>
     <sql id="OrganizationVOColumns">
-        <include refid="selectOrganizationVo"/>
+        <include refid="organizationColumns"/>
     </sql>
 
     <sql id="batchInsertColumns">
@@ -82,7 +81,9 @@
 
     <select id="selectOrganizationList" parameterType="com.hk.basicdata.domain.Organization"
             resultMap="OrganizationResult">
-        <include refid="selectOrganizationVo"/>
+        select
+        <include refid="organizationColumns"/>
+        from organization
         <where>
             <if test="id != null">
                 and id = #{id}
@@ -106,12 +107,16 @@
     </select>
 
     <select id="selectOrganizationOptions" resultMap="OrganizationResult">
-        <include refid="selectOrganizationVo"/>
+        select
+        <include refid="organizationColumns"/>
+        from organization
         order by org_name asc, id asc
     </select>
 
     <select id="selectByOrgCode" parameterType="java.lang.String" resultMap="OrganizationResult">
-        <include refid="selectOrganizationVo"/>
+        select
+        <include refid="organizationColumns"/>
+        from organization
         where org_code = #{orgCode}
         limit 1
     </select>
