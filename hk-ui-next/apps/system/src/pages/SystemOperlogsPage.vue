@@ -120,6 +120,11 @@ onMounted(fetchOperlogs)
               <th data-column-code="errorMsg">错误消息</th>
               <th data-column-code="operTime">操作时间</th>
               <th data-column-code="costTime">耗时</th>
+              <th data-column-code="createBy">创建人</th>
+              <th data-column-code="createTime">创建时间</th>
+              <th data-column-code="updateBy">更新人</th>
+              <th data-column-code="updateTime">更新时间</th>
+              <th data-column-code="remark">备注</th>
               <th class="system-table-operation-column">操作</th>
             </tr>
             </thead>
@@ -143,6 +148,11 @@ onMounted(fetchOperlogs)
               <td>{{ row.errorMsg || '-' }}</td>
               <td>{{ formatDisplayTime(row.operTime) }}</td>
               <td>{{ row.costTime ?? 0 }} ms</td>
+              <td>{{ row.createBy || '-' }}</td>
+              <td>{{ formatDisplayTime(row.createTime) }}</td>
+              <td>{{ row.updateBy || '-' }}</td>
+              <td>{{ formatDisplayTime(row.updateTime) }}</td>
+              <td>{{ row.remark || '-' }}</td>
               <td>
                 <div class="log-row-actions">
                   <button class="log-link" data-button-name="详情" @click="openDetail(row)">详情</button>
@@ -277,4 +287,3 @@ onMounted(fetchOperlogs)
   text-align: center;
 }
 </style>
-

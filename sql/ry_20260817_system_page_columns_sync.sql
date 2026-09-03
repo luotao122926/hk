@@ -292,6 +292,11 @@ values ('系统模块管理', 'systems', 'systems', 'sys_system', 'create_by', '
        ('操作日志', 'operlogs', 'operlogs', 'sys_oper_log', 'dept_name', 'deptName', '部门名称', 13),
        ('操作日志', 'operlogs', 'operlogs', 'sys_oper_log', 'oper_url', 'operUrl', '请求地址', 14),
        ('操作日志', 'operlogs', 'operlogs', 'sys_oper_log', 'error_msg', 'errorMsg', '错误消息', 15),
+       ('操作日志', 'operlogs', 'operlogs', 'sys_oper_log', 'create_by', 'createBy', '创建人', 16),
+       ('操作日志', 'operlogs', 'operlogs', 'sys_oper_log', 'create_time', 'createTime', '创建时间', 17),
+       ('操作日志', 'operlogs', 'operlogs', 'sys_oper_log', 'update_by', 'updateBy', '更新人', 18),
+       ('操作日志', 'operlogs', 'operlogs', 'sys_oper_log', 'update_time', 'updateTime', '更新时间', 19),
+       ('操作日志', 'operlogs', 'operlogs', 'sys_oper_log', 'remark', 'remark', '备注', 20),
 
        ('租户管理', 'tenants', 'tenants', 'sys_tenant', 'create_by', 'createBy', '创建人', 11),
        ('租户管理', 'tenants', 'tenants', 'sys_tenant', 'update_by', 'updateBy', '更新人', 12),

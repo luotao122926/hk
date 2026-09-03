@@ -32,6 +32,11 @@ export interface OperlogRow {
     operParam?: string
     jsonResult?: string
     errorMsg?: string
+    createBy?: string
+    createTime?: string
+    updateBy?: string
+    updateTime?: string
+    remark?: string
 }
 
 export interface OperlogListResponse {
@@ -70,4 +75,3 @@ export function cleanOperlogs() {
         method: 'DELETE'
     })
 }
-

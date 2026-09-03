@@ -42,11 +42,14 @@ const hasOperatorFields = computed(() => ['operName', 'deptName', 'operIp', 'ope
     .some((code) => canShowField(code)))
 const hasRequestFields = computed(() => ['requestMethod', 'operUrl', 'method', 'costTime']
     .some((code) => canShowField(code)))
+const hasAuditFields = computed(() => ['createBy', 'createTime', 'updateBy', 'updateTime', 'remark']
+    .some((code) => canShowField(code)))
 const canShowError = computed(() => canShowField('errorMsg')
     && String(props.modelValue?.status ?? '0') !== '0')
 const hasVisibleFields = computed(() => hasBasicFields.value
     || hasOperatorFields.value
     || hasRequestFields.value
+    || hasAuditFields.value
     || ['operParam', 'jsonResult'].some((code) => canShowField(code))
     || canShowError.value)
 
@@ -95,6 +98,15 @@ function formatJson(value?: string) {
           <p v-if="canShowField('operUrl')"><strong>请求地址：</strong>{{ modelValue?.operUrl || '-' }}</p>
           <p v-if="canShowField('method')"><strong>操作方法：</strong>{{ modelValue?.method || '-' }}</p>
           <p v-if="canShowField('costTime')"><strong>耗时：</strong>{{ modelValue?.costTime ?? 0 }} ms</p>
+        </article>
+
+        <article v-if="hasAuditFields" class="detail-panel">
+          <h4>基础信息</h4>
+          <p v-if="canShowField('createBy')"><strong>创建人：</strong>{{ modelValue?.createBy || '-' }}</p>
+          <p v-if="canShowField('createTime')"><strong>创建时间：</strong>{{ formatDisplayTime(modelValue?.createTime) }}</p>
+          <p v-if="canShowField('updateBy')"><strong>更新人：</strong>{{ modelValue?.updateBy || '-' }}</p>
+          <p v-if="canShowField('updateTime')"><strong>更新时间：</strong>{{ formatDisplayTime(modelValue?.updateTime) }}</p>
+          <p v-if="canShowField('remark')"><strong>备注：</strong>{{ modelValue?.remark || '-' }}</p>
         </article>
 
         <article v-if="canShowField('operParam')" class="detail-panel detail-panel--full">
@@ -259,4 +271,3 @@ function formatJson(value?: string) {
   }
 }
 </style>
-
