@@ -136,9 +136,12 @@ onMounted(async () => {
         :model-value="state.formModel"
         :open="state.formOpen"
         :pages="state.pageOptions"
+        :pages-has-more="state.pageOptionsHasMore"
+        :pages-loading-more="state.pageOptionsLoadingMore"
         :title="state.formTitle"
         @close="state.closeForm"
         @submit="state.submitForm"
+        @load-more-pages="state.loadMorePageOptions"
     />
   </AppShell>
 </template>
@@ -292,4 +295,3 @@ onMounted(async () => {
   text-align: center;
 }
 </style>
-

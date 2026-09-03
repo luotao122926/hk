@@ -2,13 +2,10 @@
 import {computed, onMounted, reactive, shallowRef} from 'vue'
 import {useRoute} from 'vue-router'
 import {
-  clearRememberedAccount,
   getInfo,
-  getRememberedAccount,
   login,
   resolveAccountHome,
   resolveLoginRedirect,
-  setRememberedAccount,
   unlockScreenState
 } from '@hk/core'
 import AuthFrame from '../components/AuthFrame.vue'
@@ -21,7 +18,6 @@ const {captchaEnabled, captchaImage, captchaUuid, refreshCaptcha} = useCaptcha()
 const form = reactive({
   username: 'admin',
   password: 'admin123',
-  rememberMe: false,
   code: ''
 })
 const loading = shallowRef(false)
@@ -68,16 +64,6 @@ async function handleSubmit() {
     })
     unlockScreenState()
 
-    if (form.rememberMe) {
-      setRememberedAccount({
-        username: form.username.trim(),
-        password: form.password,
-        rememberMe: true
-      })
-    } else {
-      clearRememberedAccount()
-    }
-
     await navigateAfterLogin()
   } catch (error) {
     errorMessage.value = error instanceof Error ? error.message : '登录失败'
@@ -89,12 +75,6 @@ async function handleSubmit() {
 }
 
 onMounted(async () => {
-  const remembered = getRememberedAccount()
-  if (remembered?.rememberMe) {
-    form.username = remembered.username
-    form.password = remembered.password
-    form.rememberMe = true
-  }
   await refreshCaptcha()
 })
 </script>
@@ -122,11 +102,6 @@ onMounted(async () => {
           <span v-else>刷新验证码</span>
         </button>
       </div>
-
-      <label class="auth-check">
-        <input v-model="form.rememberMe" type="checkbox"/>
-        <span>记住账号信息</span>
-      </label>
 
       <AuthErrorMessage v-if="errorMessage" :message="errorMessage"/>
 
@@ -204,14 +179,6 @@ onMounted(async () => {
   object-fit: cover;
 }
 
-.auth-check {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  color: #475569;
-  font-size: 14px;
-}
-
 .auth-submit {
   border: none;
   border-radius: 18px;
@@ -243,4 +210,3 @@ onMounted(async () => {
   }
 }
 </style>
-

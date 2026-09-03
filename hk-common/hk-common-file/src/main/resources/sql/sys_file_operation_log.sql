@@ -49,10 +49,6 @@ CREATE TABLE IF NOT EXISTS `sys_file_operation_log`
     2000
 ) DEFAULT NULL COMMENT '错误消息',
     `cost_time` BIGINT DEFAULT NULL COMMENT '执行耗时毫秒数',
-    `oper_name` VARCHAR
-(
-    64
-) DEFAULT NULL COMMENT '操作人员名称',
     `create_by` VARCHAR
 (
     64

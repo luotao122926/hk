@@ -42,6 +42,22 @@ public class FileOperationLogVO extends BaseVO {
      */
     private Long fileSize;
     /**
+     * 数据总数量。
+     */
+    private Integer totalCount;
+    /**
+     * 成功数据数量。
+     */
+    private Integer successCount;
+    /**
+     * 失败数据数量。
+     */
+    private Integer errorCount;
+    /**
+     * 错误消息。
+     */
+    private String errorMessage;
+    /**
      * 执行耗时。
      */
     private Long costTime;
@@ -108,6 +124,38 @@ public class FileOperationLogVO extends BaseVO {
 
     public void setFileSize(Long value) {
         fileSize = value;
+    }
+
+    public Integer getTotalCount() {
+        return totalCount;
+    }
+
+    public void setTotalCount(Integer value) {
+        totalCount = value;
+    }
+
+    public Integer getSuccessCount() {
+        return successCount;
+    }
+
+    public void setSuccessCount(Integer value) {
+        successCount = value;
+    }
+
+    public Integer getErrorCount() {
+        return errorCount;
+    }
+
+    public void setErrorCount(Integer value) {
+        errorCount = value;
+    }
+
+    public String getErrorMessage() {
+        return errorMessage;
+    }
+
+    public void setErrorMessage(String value) {
+        errorMessage = value;
     }
 
     public Long getCostTime() {

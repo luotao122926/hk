@@ -6,11 +6,11 @@
     </resultMap>
     <sql id="baseColumns">
         file_log_id
-        , business_type, operation_type, status, storage_type, download_type, file_name, file_key, file_url, file_size, total_count, success_count, error_count, error_message, cost_time, oper_name, create_by, create_time, update_by, update_time, remark
+        , business_type, operation_type, status, storage_type, download_type, file_name, file_key, file_url, file_size, total_count, success_count, error_count, error_message, cost_time, create_by, create_time, update_by, update_time, remark
     </sql>
     <sql id="batchInsertColumns">
         business_type
-        , operation_type, status, storage_type, download_type, file_name, file_key, file_url, file_size, total_count, success_count, error_count, error_message, cost_time, oper_name, create_by, create_time, update_by, update_time, remark
+        , operation_type, status, storage_type, download_type, file_name, file_key, file_url, file_size, total_count, success_count, error_count, error_message, cost_time, create_by, create_time, update_by, update_time, remark
     </sql>
     <sql id="batchInsertValues">
         #{item.businessType}
@@ -28,7 +28,6 @@
         #{item.errorCount},
         #{item.errorMessage},
         #{item.costTime},
-        #{item.operName},
         #{item.createBy},
         #{item.createTime},
         #{item.updateBy},

@@ -655,6 +655,25 @@
     box-shadow: 0 0 0 3px rgba(0, 153, 204, .11) !important;
 }
 
+/* 菜单授权树中的复选框不能继承表单输入框尺寸。 */
+.system-main .module-menu-field .system-menu-tree__selection input {
+    width: 15px !important;
+    min-width: 15px !important;
+    height: 15px !important;
+    min-height: 15px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 2px !important;
+    box-shadow: none !important;
+    box-sizing: border-box !important;
+}
+
+.system-main .module-menu-field .system-menu-tree__selection input:focus,
+.system-main .module-menu-field .system-menu-tree__selection input:focus-visible {
+    outline: none !important;
+    box-shadow: none !important;
+}
+
 .system-main :is(.dialog-footer, .dialog-actions, .module-dialog-actions, .catalog-dialog > footer, .resource-dialog__actions, .job-log-actions) {
     padding: 16px 26px !important;
     border-top: 1px solid #dbe7f1 !important;

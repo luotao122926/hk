@@ -13,6 +13,9 @@ export function useSystemBtns() {
     const rows = ref<BtnRow[]>([])
     const formModel = ref<BtnRow>(emptyBtn())
     const pageOptions = ref<PageRow[]>([])
+    const pageOptionsHasMore = ref(false)
+    const pageOptionsLoadingMore = ref(false)
+    let pageOptionsPage = 1
     const query = reactive({pageNum: 1, pageSize: 10, btnName: '', pageId: '' as string | number, status: ''})
     const hasRows = computed(() => rows.value.length > 0)
     let optionsLoaded = false
@@ -25,6 +28,8 @@ export function useSystemBtns() {
         optionsRequest = (async () => {
             const response = await listPageOptions()
             pageOptions.value = response.data || []
+            pageOptionsHasMore.value = response.hasMore === true
+            pageOptionsPage = response.pageNum || 1
             optionsLoaded = true
         })()
         try {
@@ -82,6 +87,19 @@ export function useSystemBtns() {
         await fetchBtns()
     }
 
+    async function loadMorePageOptions() {
+        if (pageOptionsLoadingMore.value || !pageOptionsHasMore.value) return
+        pageOptionsLoadingMore.value = true
+        try {
+            const response = await listPageOptions({}, pageOptionsPage + 1)
+            pageOptions.value = [...pageOptions.value, ...(response.data || [])]
+            pageOptionsPage = response.pageNum || pageOptionsPage + 1
+            pageOptionsHasMore.value = response.hasMore === true
+        } finally {
+            pageOptionsLoadingMore.value = false
+        }
+    }
+
     function resetFilters() {
         query.pageNum = 1
         query.btnName = ''
@@ -101,6 +119,9 @@ export function useSystemBtns() {
         formTitle,
         formModel,
         pageOptions,
+        pageOptionsHasMore,
+        pageOptionsLoadingMore,
+        loadMorePageOptions,
         loadOptions,
         fetchBtns,
         openCreateForm,
@@ -113,4 +134,3 @@ export function useSystemBtns() {
         }
     }
 }
-

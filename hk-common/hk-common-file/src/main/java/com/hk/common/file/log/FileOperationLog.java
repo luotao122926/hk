@@ -95,9 +95,4 @@ public class FileOperationLog extends BaseEntity {
      */
     private Long costTime;
 
-    /**
-     * 操作人员名称。
-     */
-    private String operName;
-
 }

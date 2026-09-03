@@ -25,6 +25,12 @@ export const runtimeEnv = {
     }
 }
 
+export function resolveCurrentServicePrefix() {
+    const base = String(env.BASE_URL || '').toLowerCase()
+    const known = Object.values(runtimeEnv.prefixes)
+    return known.find(prefix => base.includes(`${prefix.replace(/^\//, '')}/`)) || runtimeEnv.prefixes.system
+}
+
 export const services: ServiceDefinition[] = [
     {
         key: 'auth',

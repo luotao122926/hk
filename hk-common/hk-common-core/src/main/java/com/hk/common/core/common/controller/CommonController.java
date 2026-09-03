@@ -34,6 +34,7 @@ import java.util.Map;
  * @date 2026-08-18 12:00:00
  */
 @RestController
+@RequestMapping("/common")
 public class CommonController {
 
     @Resource
@@ -73,7 +74,7 @@ public class CommonController {
      * @param <T>           导入实体类型
      * @return 导入结果
      */
-    @PostMapping(value = "/common/import/data/{businessType}", consumes = MediaType.APPLICATION_JSON_VALUE)
+    @PostMapping(value = "/import/data/{businessType}", consumes = MediaType.APPLICATION_JSON_VALUE)
     @SuppressWarnings("unchecked")
     public <T> AjaxResult importEntityData(@PathVariable String businessType,
                                            @RequestBody List<T> dataList,

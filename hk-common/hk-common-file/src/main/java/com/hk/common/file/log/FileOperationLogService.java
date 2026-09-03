@@ -74,6 +74,10 @@ public class FileOperationLogService {
             vo.setFileName(entity.getFileName());
             vo.setFileKey(entity.getFileKey());
             vo.setFileSize(entity.getFileSize());
+            vo.setTotalCount(entity.getTotalCount());
+            vo.setSuccessCount(entity.getSuccessCount());
+            vo.setErrorCount(entity.getErrorCount());
+            vo.setErrorMessage(entity.getErrorMessage());
             vo.setCostTime(entity.getCostTime());
             vo.setCreateBy(entity.getCreateBy());
             vo.setCreateTime(entity.getCreateTime());

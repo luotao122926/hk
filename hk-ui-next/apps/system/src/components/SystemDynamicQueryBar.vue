@@ -3,7 +3,7 @@ import {ref} from 'vue'
 import SystemMoreActions from './SystemMoreActions.vue'
 import SystemQueryFieldDialog from './SystemQueryFieldDialog.vue'
 import SystemDatePicker from './SystemDatePicker.vue'
-import SystemSelectField from './SystemSelectField.vue'
+import SystemPagedSelectField from './SystemPagedSelectField.vue'
 import {useSystemDynamicQuery} from '../composables/useSystemDynamicQuery'
 
 const props = withDefaults(defineProps<{
@@ -68,7 +68,7 @@ function reset() {
              :class="{'is-date-range': field.type === 'date-range'}"
              class="system-dynamic-query-bar__field">
         <span class="system-dynamic-query-bar__label">{{ field.label }}</span>
-        <SystemSelectField
+        <SystemPagedSelectField
             v-if="field.dataType === 'BOOLEAN' || field.type === 'select'"
             :clearable="true"
             :disabled="field.optionsLoading"

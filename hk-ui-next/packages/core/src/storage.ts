@@ -3,7 +3,6 @@ const EXPIRES_IN_KEY = 'hk-next-expires-in'
 const PROFILE_KEY = 'hk-next-profile'
 const LOCK_KEY = 'hk-next-screen-lock'
 const LOCK_PATH_KEY = 'hk-next-screen-lock-path'
-const REMEMBER_KEY = 'hk-next-remember-account'
 const PERMISSION_CONTEXT_KEY = 'hk-next-permission-context'
 const PERMISSION_RESOURCE_KEY = 'hk-next-permission-resource'
 const PERMISSION_RESOURCE_OWNER_KEY = 'hk-next-permission-resource-owner'
@@ -32,12 +31,6 @@ export function setCurrentTenantId(tenantId: string | number) {
 
 export function clearCurrentTenantId() {
     sessionStorage.removeItem(CURRENT_TENANT_ID_KEY)
-}
-
-export interface RememberedAccount {
-    username: string
-    password: string
-    rememberMe: boolean
 }
 
 export interface PermissionContext {
@@ -208,19 +201,6 @@ export function setLockRedirectPath(path: string) {
     localStorage.setItem(LOCK_PATH_KEY, path)
 }
 
-export function getRememberedAccount(): RememberedAccount | null {
-    const raw = localStorage.getItem(REMEMBER_KEY)
-    return raw ? JSON.parse(raw) : null
-}
-
-export function setRememberedAccount(payload: RememberedAccount) {
-    localStorage.setItem(REMEMBER_KEY, JSON.stringify(payload))
-}
-
-export function clearRememberedAccount() {
-    localStorage.removeItem(REMEMBER_KEY)
-}
-
 export function clearAuthSession() {
     clearAccessToken()
     clearUserProfile()
@@ -231,4 +211,3 @@ export function clearAuthSession() {
     clearCurrentTenantId()
     clearPermissionResourceSnapshot()
 }
-

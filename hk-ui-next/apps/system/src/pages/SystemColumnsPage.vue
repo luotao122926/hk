@@ -1,12 +1,10 @@
 <script lang="ts" setup>
-import SystemSelectField from '../components/SystemSelectField.vue'
-
-import {computed, onMounted, reactive} from 'vue'
+import {onMounted, reactive} from 'vue'
 import {AppShell} from '@hk/ui/shell'
 import {getService, runtimeEnv} from '@hk/config/runtime'
 import {COLUMN_DATA_TYPE_OPTIONS, showNotice} from '@hk/core'
 import SystemColumnFormDialog from '../components/SystemColumnFormDialog.vue'
-import SystemMoreActions from '../components/SystemMoreActions.vue'
+import SystemDynamicQueryBar from '../components/SystemDynamicQueryBar.vue'
 import SystemPagination from '../components/SystemPagination.vue'
 import SystemAuditTableColumns from '../components/SystemAuditTableColumns.vue'
 import {useSystemColumns} from '../composables/useSystemColumns'
@@ -14,13 +12,6 @@ import {useSystemColumns} from '../composables/useSystemColumns'
 const service = getService('system')
 const state = reactive(useSystemColumns())
 const columnDataTypeLabels = new Map(COLUMN_DATA_TYPE_OPTIONS.map((option) => [option.value, option.label]))
-const parentColumnOptions = computed(() => [
-  {value: 0, label: '顶层节点'},
-  ...state.columnOptions
-      .filter((column) => !state.query.pageId || String(column.pageId) === String(state.query.pageId))
-      .map((column) => ({value: column.columnId, label: `${column.columnName}（${column.columnCode}）`}))
-])
-
 function formatColumnDataType(dataType: string) {
   return columnDataTypeLabels.get(dataType as typeof COLUMN_DATA_TYPE_OPTIONS[number]['value']) || dataType || '-'
 }
@@ -60,58 +51,17 @@ onMounted(async () => {
 <template>
   <AppShell :accent="service.accent" :env-label="runtimeEnv.appEnv" :title="`${service.title} / 列管理`"
             description="维护可绑定到页面的数据列定义。">
-    <div class="catalog-page">
-      <section class="hk-panel">
-        <div class="catalog-toolbar">
-          <label class="catalog-field">
-            <span>绑定页面</span>
-            <SystemSelectField v-model="state.query.pageId" :options="state.pageOptions" option-label="pageName"
-                               option-value="pageId" placeholder="请选择"/>
-          </label>
-          <label class="catalog-field">
-            <span>列编码</span>
-            <input v-model="state.query.columnCode" placeholder="请输入列编码" type="text" @keyup.enter="search"/>
-          </label>
-          <label class="catalog-field">
-            <span>父节点</span>
-            <SystemSelectField v-model="state.query.parentId" :options="parentColumnOptions" placeholder="请选择"/>
-          </label>
-          <label class="catalog-field">
-            <span>列名称</span>
-            <input v-model="state.query.columnName" placeholder="请输入列名称" type="text" @keyup.enter="search"/>
-          </label>
-          <label class="catalog-field">
-            <span>数据类型</span>
-            <SystemSelectField v-model="state.query.dataType" :options="COLUMN_DATA_TYPE_OPTIONS"
-                               placeholder="请选择数据类型"/>
-          </label>
-          <label class="catalog-field">
-            <span>数据来源</span>
-            <SystemSelectField v-if="state.query.dataType === 'ENUM'" v-model="state.query.dataSource"
-                               :options="state.enumDataSources" placeholder="请选择枚举缓存 Key"/>
-            <input v-else v-model.trim="state.query.dataSource" placeholder="请输入数据来源" type="text"
-                   @keyup.enter="search"/>
-          </label>
-          <label class="catalog-field">
-            <span>状态</span>
-            <SystemSelectField v-model="state.query.status"
-                               :options="[{value:'',label:'全部'},{value:'0',label:'启用'},{value:'1',label:'停用'}]"
-                               placeholder="请选择"/>
-          </label>
-          <div class="catalog-actions">
-            <button :disabled="state.loading" class="catalog-btn" data-button-name="查询" @click="search">
-              {{ state.loading ? '查询中...' : '查询' }}
-            </button>
-            <button class="catalog-btn catalog-btn--create" data-button-name="新增" @click="state.openCreateForm">新增
-            </button>
-            <SystemMoreActions>
-              <button class="catalog-btn catalog-btn--plain" data-button-name="重置" @click="reset">重置</button>
-            </SystemMoreActions>
-          </div>
-        </div>
+    <div class="catalog-page hk-page-content">
+      <section class="hk-panel catalog-filter-panel">
+        <SystemDynamicQueryBar :loading="state.loading" :query="state.query" @reset="reset" @search="search">
+          <template #actions>
+            <button class="catalog-btn catalog-btn--create" data-button-name="新增" type="button"
+                    @click="state.openCreateForm">新增</button>
+          </template>
+        </SystemDynamicQueryBar>
       </section>
 
-      <section class="hk-panel">
+      <section class="hk-panel catalog-results-panel">
         <div class="catalog-summary">
           <div>
             <p class="hk-eyebrow">列总数</p>
@@ -120,8 +70,8 @@ onMounted(async () => {
         </div>
 
         <p v-if="state.errorMessage" class="catalog-error">{{ state.errorMessage }}</p>
-        <div v-if="state.hasRows" class="catalog-table-wrap">
-          <table class="catalog-table">
+        <div v-if="state.hasRows" class="catalog-table-wrap system-table-layout-wrap">
+          <table class="catalog-table system-table--managed">
             <thead>
             <tr>
               <th>列编码</th>
@@ -184,24 +134,36 @@ onMounted(async () => {
         :model-value="state.formModel"
         :open="state.formOpen"
         :pages="state.pageOptions"
+        :pages-has-more="state.pageOptionsHasMore"
+        :pages-loading-more="state.pageOptionsLoadingMore"
+        :columns-has-more="state.columnOptionsHasMore"
+        :columns-loading-more="state.columnOptionsLoadingMore"
         :title="state.formTitle"
         @close="state.closeForm"
         @submit="state.submitForm"
+        @load-more-pages="state.loadMorePageOptions"
+        @load-more-columns="state.loadMoreColumnOptions"
     />
   </AppShell>
 </template>
 
 <style scoped>
 .catalog-page {
-  display: grid;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
   gap: 20px;
+  overflow: hidden;
 }
 
 .catalog-toolbar {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   align-items: end;
-  gap: 16px;
-  flex-wrap: wrap;
+  gap: 14px;
 }
 
 .catalog-field {
@@ -231,8 +193,17 @@ onMounted(async () => {
   align-items: center;
   justify-content: flex-end;
   gap: 10px;
-  flex: 1;
+  min-width: max-content;
+  margin-left: auto;
   flex-wrap: nowrap;
+}
+
+.catalog-results-panel {
+  min-height: 0;
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
 }
 
 .catalog-btn {
@@ -283,7 +254,9 @@ onMounted(async () => {
 }
 
 .catalog-table-wrap {
-  overflow: visible;
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow: auto;
 }
 
 .catalog-table {
@@ -350,6 +323,10 @@ onMounted(async () => {
 
 @media (max-width: 760px) {
   .catalog-toolbar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .catalog-toolbar {
     align-items: stretch;
   }
 
@@ -358,6 +335,7 @@ onMounted(async () => {
   }
 
   .catalog-actions {
+    grid-column: 1 / -1;
     justify-content: flex-end;
   }
 
@@ -366,5 +344,14 @@ onMounted(async () => {
     font-size: 12px;
   }
 }
-</style>
 
+@media (max-width: 460px) {
+  .catalog-toolbar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .catalog-actions {
+    grid-column: auto;
+  }
+}
+</style>

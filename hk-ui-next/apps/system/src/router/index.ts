@@ -180,7 +180,13 @@ const router = createRouter({
                     alias: '/message',
                     name: 'messages',
                     component: () => import('../pages/SystemMessagesPage.vue'),
-                    meta: {title: '消息管理', description: '查询消息发送记录、重试状态与失败原因。'}
+                    meta: {title: '消息日志', description: '查询消息发送记录、重试状态与失败原因。'}
+                },
+                {
+                    path: 'file-operation-logs',
+                    name: 'file-operation-logs',
+                    component: () => import('../pages/SystemFileOperationLogsPage.vue'),
+                    meta: {title: '上传文件日志', description: '查询文件上传、下载及存储操作记录。'}
                 },
                 {
                     path: 'interfaces',

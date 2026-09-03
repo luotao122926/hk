@@ -36,6 +36,12 @@ export function useSystemColumns() {
     const formModel = ref<ColumnRow>(emptyColumn())
     const pageOptions = ref<PageRow[]>([])
     const columnOptions = ref<ColumnRow[]>([])
+    const pageOptionsHasMore = ref(false)
+    const columnOptionsHasMore = ref(false)
+    const pageOptionsLoadingMore = ref(false)
+    const columnOptionsLoadingMore = ref(false)
+    let pageOptionsPage = 1
+    let columnOptionsPage = 1
     const enumDataSources = ref<string[]>([])
     const query = reactive({
         pageNum: 1,
@@ -64,6 +70,10 @@ export function useSystemColumns() {
             ])
             pageOptions.value = pageResponse.data || []
             columnOptions.value = columnResponse.data || []
+            pageOptionsHasMore.value = pageResponse.hasMore === true
+            columnOptionsHasMore.value = columnResponse.hasMore === true
+            pageOptionsPage = pageResponse.pageNum || 1
+            columnOptionsPage = columnResponse.pageNum || 1
             enumDataSources.value = enumTypes
             optionsLoaded = true
         })()
@@ -143,6 +153,33 @@ export function useSystemColumns() {
     async function refreshColumnOptions() {
         const response = await listColumnOptions()
         columnOptions.value = response.data || []
+        columnOptionsHasMore.value = response.hasMore === true
+    }
+
+    async function loadMorePageOptions() {
+        if (pageOptionsLoadingMore.value || !pageOptionsHasMore.value) return
+        pageOptionsLoadingMore.value = true
+        try {
+            const response = await listPageOptions({}, pageOptionsPage + 1)
+            pageOptions.value = [...pageOptions.value, ...(response.data || [])]
+            pageOptionsPage = response.pageNum || pageOptionsPage + 1
+            pageOptionsHasMore.value = response.hasMore === true
+        } finally {
+            pageOptionsLoadingMore.value = false
+        }
+    }
+
+    async function loadMoreColumnOptions() {
+        if (columnOptionsLoadingMore.value || !columnOptionsHasMore.value) return
+        columnOptionsLoadingMore.value = true
+        try {
+            const response = await listColumnOptions(columnOptionsPage + 1)
+            columnOptions.value = [...columnOptions.value, ...(response.data || [])]
+            columnOptionsPage = response.pageNum || columnOptionsPage + 1
+            columnOptionsHasMore.value = response.hasMore === true
+        } finally {
+            columnOptionsLoadingMore.value = false
+        }
     }
 
     function resetFilters() {
@@ -169,6 +206,10 @@ export function useSystemColumns() {
         formModel,
         pageOptions,
         columnOptions,
+        pageOptionsHasMore,
+        columnOptionsHasMore,
+        pageOptionsLoadingMore,
+        columnOptionsLoadingMore,
         enumDataSources,
         loadOptions,
         fetchColumns,
@@ -177,9 +218,10 @@ export function useSystemColumns() {
         submitForm,
         removeColumn,
         resetFilters,
+        loadMorePageOptions,
+        loadMoreColumnOptions,
         closeForm: () => {
             formOpen.value = false
         }
     }
 }
-

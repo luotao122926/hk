@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import SystemSelectField from './SystemSelectField.vue'
+import SystemPagedSelectField from './SystemPagedSelectField.vue'
 
 import {computed, reactive, ref, watch} from 'vue'
 import {
@@ -18,8 +19,12 @@ const props = defineProps<{
   pages: PageRow[]
   columns: ColumnRow[]
   enumDataSources: string[]
+  pagesHasMore?: boolean
+  pagesLoadingMore?: boolean
+  columnsHasMore?: boolean
+  columnsLoadingMore?: boolean
 }>()
-const emit = defineEmits<{ close: []; submit: [payload: ColumnRow] }>()
+const emit = defineEmits<{ close: []; submit: [payload: ColumnRow]; 'load-more-pages': []; 'load-more-columns': [] }>()
 const form = reactive<ColumnRow>({
   pageId: '',
   parentId: 0,
@@ -148,13 +153,15 @@ watch(
       <div class="catalog-grid">
         <label class="full">
           <span>绑定页面</span>
-          <SystemSelectField v-model="form.pageId" :options="pages" option-label="pageName" option-value="pageId"
-                             placeholder="请选择"/>
+          <SystemPagedSelectField v-model="form.pageId" :options="pages" option-label="pageName" option-value="pageId"
+                                  :has-more="pagesHasMore" :loading-more="pagesLoadingMore" placeholder="请选择"
+                                  @load-more="emit('load-more-pages')"/>
         </label>
         <label class="full">
           <span>父节点</span>
-          <SystemSelectField v-model="form.parentId" :clearable="false" :options="parentOptions"
-                             placeholder="请选择父节点"/>
+          <SystemPagedSelectField v-model="form.parentId" :clearable="false" :options="parentOptions"
+                                  :has-more="columnsHasMore" :loading-more="columnsLoadingMore"
+                                  placeholder="请选择父节点" @load-more="emit('load-more-columns')"/>
         </label>
         <label>
           <span>列编码</span>
@@ -376,4 +383,3 @@ watch(
   }
 }
 </style>
-

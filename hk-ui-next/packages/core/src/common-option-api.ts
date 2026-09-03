@@ -1,4 +1,5 @@
 import {request} from './request'
+import {resolveCurrentServicePrefix} from '@hk/config/runtime'
 
 export interface LabelValue<T extends string | number = string | number> {
     label: string
@@ -23,6 +24,9 @@ function normalizeApiPath(path: string) {
     if (!normalized.startsWith('/') || normalized.startsWith('//')
         || normalized.includes('://') || normalized.includes('..')) {
         throw new Error('API 数据来源必须为网关相对路径')
+    }
+    if (normalized === '/common' || normalized.startsWith('/common/')) {
+        return `${resolveCurrentServicePrefix()}${normalized}`
     }
     return normalized
 }

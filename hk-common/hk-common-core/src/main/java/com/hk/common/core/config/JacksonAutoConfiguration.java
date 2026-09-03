@@ -6,6 +6,7 @@ import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.context.annotation.Bean;
 
+import java.text.SimpleDateFormat;
 import java.util.TimeZone;
 
 /**
@@ -28,6 +29,7 @@ public class JacksonAutoConfiguration {
         ObjectMapper objectMapper = JsonMapper.builder().build();
         objectMapper.findAndRegisterModules();
         objectMapper.setTimeZone(TimeZone.getDefault());
+        objectMapper.setDateFormat(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss"));
         return objectMapper;
     }
 }

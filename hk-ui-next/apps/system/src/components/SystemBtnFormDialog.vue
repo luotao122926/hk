@@ -1,11 +1,12 @@
 <script lang="ts" setup>
+import SystemPagedSelectField from './SystemPagedSelectField.vue'
 import SystemSelectField from './SystemSelectField.vue'
 
 import {reactive, watch} from 'vue'
 import type {BtnRow, PageRow} from '@hk/core'
 
-const props = defineProps<{ open: boolean; loading: boolean; title: string; modelValue: BtnRow; pages: PageRow[] }>()
-const emit = defineEmits<{ close: []; submit: [payload: BtnRow] }>()
+const props = defineProps<{ open: boolean; loading: boolean; title: string; modelValue: BtnRow; pages: PageRow[]; pagesHasMore?: boolean; pagesLoadingMore?: boolean }>()
+const emit = defineEmits<{ close: []; submit: [payload: BtnRow]; 'load-more-pages': [] }>()
 const form = reactive<BtnRow>({pageId: '', btnName: '', orderNum: 0, status: '0', remark: ''})
 
 watch(
@@ -25,8 +26,9 @@ watch(
       <div class="catalog-grid">
         <label class="full">
           <span>绑定页面</span>
-          <SystemSelectField v-model="form.pageId" :options="pages" option-label="pageName" option-value="pageId"
-                             placeholder="请选择"/>
+          <SystemPagedSelectField v-model="form.pageId" :options="pages" option-label="pageName" option-value="pageId"
+                                  :has-more="pagesHasMore" :loading-more="pagesLoadingMore" placeholder="请选择"
+                                  @load-more="emit('load-more-pages')"/>
         </label>
         <label>
           <span>按钮名称</span>
@@ -147,4 +149,3 @@ watch(
   }
 }
 </style>
-

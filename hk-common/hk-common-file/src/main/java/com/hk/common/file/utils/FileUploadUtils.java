@@ -120,13 +120,18 @@ public final class FileUploadUtils {
         context.setOperationType(FileOperationType.UPLOAD);
         context.setFileName(request.getOriginalName());
         context.setFileSize(request.getFileSize());
+        context.setTotalCount(1);
         return execute(context, () -> {
             try {
                 FileInfo fileInfo = resolveClient(request.getStorageType()).upload(request);
                 context.setFileKey(fileInfo.getFileKey());
                 context.setFileUrl(fileInfo.getUrl());
+                context.setSuccessCount(1);
+                context.setErrorCount(0);
                 return fileInfo;
             } catch (Exception exception) {
+                context.setSuccessCount(0);
+                context.setErrorCount(1);
                 throw asServiceException(exception);
             }
         });
@@ -140,11 +145,24 @@ public final class FileUploadUtils {
      */
     public static List<FileInfo> uploadBatch(FileUploadRequest request) {
         request.setFileStorage(requiredFileStorage(request.getFileStorage()));
-        try {
-            return resolveClient(request.getStorageType()).uploadBatch(request);
-        } catch (Exception exception) {
-            throw asServiceException(exception);
-        }
+        FileOperationContext context = new FileOperationContext();
+        context.setBusinessType(request.getBusinessType());
+        context.setOperationType(FileOperationType.UPLOAD);
+        int totalCount = request.getMultipartFiles() == null ? 0 : request.getMultipartFiles().size();
+        context.setTotalCount(totalCount);
+        return execute(context, () -> {
+            try {
+                List<FileInfo> result = resolveClient(request.getStorageType()).uploadBatch(request);
+                int successCount = result == null ? 0 : result.size();
+                context.setSuccessCount(successCount);
+                context.setErrorCount(Math.max(totalCount - successCount, 0));
+                return result;
+            } catch (Exception exception) {
+                context.setSuccessCount(0);
+                context.setErrorCount(totalCount);
+                throw asServiceException(exception);
+            }
+        });
     }
 
     /**
@@ -206,10 +224,18 @@ public final class FileUploadUtils {
         context.setOperationType(FileOperationType.DOWNLOAD);
         context.setFileKey(request.getFileKey());
         context.setFileUrl(request.getFileUrl());
+        context.setTotalCount(1);
         return execute(context, () -> {
             try {
-                return resolveClient(request.getStorageType()).download(request);
+                FileDownloadResult result = resolveClient(request.getStorageType()).download(request);
+                context.setFileName(result.getFileName());
+                context.setFileSize(result.getFileSize());
+                context.setSuccessCount(1);
+                context.setErrorCount(0);
+                return result;
             } catch (Exception exception) {
+                context.setSuccessCount(0);
+                context.setErrorCount(1);
                 throw asServiceException(exception);
             }
         });
@@ -404,7 +430,6 @@ public final class FileUploadUtils {
         operationLog.setTotalCount(context.getTotalCount());
         operationLog.setSuccessCount(context.getSuccessCount());
         operationLog.setErrorCount(context.getErrorCount());
-        operationLog.setOperName(context.getOperName());
         operationLog.setCostTime(costTime);
         operationLog.setErrorMessage(errorMessage);
         requiredLogService().save(operationLog);

@@ -24,11 +24,6 @@ public class FileOperationContext {
     private FileOperationType operationType;
 
     /**
-     * 操作人员名称。
-     */
-    private String operName;
-
-    /**
      * 文件名称。
      */
     private String fileName;

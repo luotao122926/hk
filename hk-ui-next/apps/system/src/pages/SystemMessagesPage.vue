@@ -1,11 +1,9 @@
 <script lang="ts" setup>
-import SystemSelectField from '../components/SystemSelectField.vue'
-
 import {computed, onMounted} from 'vue'
 import {AppShell} from '@hk/ui/shell'
 import {getService, runtimeEnv} from '@hk/config/runtime'
 import {formatDisplayTime, type MessageOutboxRow, showNotice} from '@hk/core'
-import SystemMoreActions from '../components/SystemMoreActions.vue'
+import SystemDynamicQueryBar from '../components/SystemDynamicQueryBar.vue'
 import SystemPagination from '../components/SystemPagination.vue'
 import SystemAuditTableColumns from '../components/SystemAuditTableColumns.vue'
 import {useSystemMessages} from '../composables/useSystemMessages'
@@ -80,48 +78,17 @@ onMounted(fetchMessages)
   <AppShell
       :accent="service.accent"
       :env-label="runtimeEnv.appEnv"
-      :title="`${service.title} / 消息管理`"
+      :title="`${service.title} / 消息日志`"
       description="查看消息发件箱发送状态、失败原因和重发次数，并支持对失败消息执行表驱动重发。"
   >
     <div class="message-page">
       <section class="hk-panel">
-        <div class="message-toolbar">
-          <label class="message-field">
-            <span>消息ID</span>
-            <input v-model="query.messageId" placeholder="请输入消息ID" type="text" @keyup.enter="handleSearch"/>
-          </label>
-          <label class="message-field">
-            <span>业务类型</span>
-            <input v-model="query.businessType" placeholder="请输入业务类型" type="text" @keyup.enter="handleSearch"/>
-          </label>
-          <label class="message-field">
-            <span>主题</span>
-            <input v-model="query.topic" placeholder="请输入主题" type="text" @keyup.enter="handleSearch"/>
-          </label>
-          <label class="message-field">
-            <span>通道</span>
-            <SystemSelectField v-model="query.channel"
-                               :options="[{value:'',label:'全部'},{value:'MQ',label:'MQ'},{value:'MAIL',label:'邮件'},{value:'SMS',label:'短信'},{value:'REDIS',label:'Redis'},{value:'FEISHU',label:'飞书'},{value:'WECHAT_WORK',label:'企业微信'},{value:'DING_TALK',label:'钉钉'}]"
-                               placeholder="请选择"/>
-          </label>
-          <label class="message-field">
-            <span>状态</span>
-            <SystemSelectField v-model="query.status"
-                               :options="[{value:'',label:'全部'},{value:'0',label:'待发送'},{value:'1',label:'成功'},{value:'2',label:'失败'},{value:'3',label:'发送中'}]"
-                               placeholder="请选择"/>
-          </label>
-          <div class="message-actions">
-            <button :disabled="loading" class="message-btn" data-button-name="查询" @click="handleSearch">
-              {{ loading ? '查询中...' : '查询' }}
-            </button>
-            <SystemMoreActions>
-              <button class="message-btn message-btn--plain" data-button-name="重置" @click="handleReset">重置</button>
-              <button :disabled="loading" class="message-btn message-btn--soft" data-button-name="刷新"
-                      @click="fetchMessages">刷新
-              </button>
-            </SystemMoreActions>
-          </div>
-        </div>
+        <SystemDynamicQueryBar :loading="loading" :query="query" @reset="handleReset" @search="handleSearch">
+          <template #moreActions>
+            <SystemExcelActions business-type="messageLog" embedded filename="消息日志.xlsx" :has-rows="rows.length > 0"
+                                :query="query" service-name="system" @imported="fetchMessages" />
+          </template>
+        </SystemDynamicQueryBar>
       </section>
       <section class="hk-panel">
         <div class="message-summary">
@@ -367,4 +334,3 @@ onMounted(fetchMessages)
   text-align: center;
 }
 </style>
-

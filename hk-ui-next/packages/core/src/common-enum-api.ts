@@ -1,5 +1,6 @@
 import {request} from './request'
 import type {LabelValue} from './common-option-api'
+import {resolveCurrentServicePrefix} from '@hk/config/runtime'
 
 const enumRequestCache = new Map<string, Promise<LabelValue<string>[]>>()
 let enumTypeRequest: Promise<string[]> | null = null
@@ -15,7 +16,7 @@ export function getCommonEnumOptions(dataSource: string) {
     if (cached) return cached
 
     const pending = request<{ data?: LabelValue<string>[] }>(
-        {path: `/common/enums/${encodeURIComponent(enumName)}`, method: 'GET'}
+        {path: `${resolveCurrentServicePrefix()}/common/enums/${encodeURIComponent(enumName)}`, method: 'GET'}
     ).then(response => response.data || []).catch(error => {
         enumRequestCache.delete(enumName)
         throw error
@@ -26,7 +27,7 @@ export function getCommonEnumOptions(dataSource: string) {
 
 export function listCommonEnumTypes() {
     if (enumTypeRequest) return enumTypeRequest
-    enumTypeRequest = request<{ data?: LabelValue<string>[] }>({path: '/common/enums', method: 'GET'})
+    enumTypeRequest = request<{ data?: LabelValue<string>[] }>({path: `${resolveCurrentServicePrefix()}/common/enums`, method: 'GET'})
         .then(response => (response.data || []).map(item => item.value))
         .catch(error => {
             enumTypeRequest = null
