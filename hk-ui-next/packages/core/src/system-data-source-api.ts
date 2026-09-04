@@ -72,14 +72,14 @@ export async function listDataSourceConfigOptions(): Promise<DataSourceConfigOpt
 
 export function getDataSourceConfig(id: string | number) {
     return request<DataSourceConfigFormResponse>({
-        path: `/system/dataSourceConfig/${id}`,
+        path: `/system/dataSourceConfig/getInfo/${id}`,
         method: 'GET'
     })
 }
 
 export function createDataSourceConfig(payload: DataSourceConfigRow) {
     return request<unknown>({
-        path: '/system/dataSourceConfig',
+        path: '/system/dataSourceConfig/add',
         method: 'POST',
         body: JSON.stringify(payload)
     })
@@ -87,7 +87,7 @@ export function createDataSourceConfig(payload: DataSourceConfigRow) {
 
 export function updateDataSourceConfig(payload: DataSourceConfigRow) {
     return request<unknown>({
-        path: '/system/dataSourceConfig',
+        path: '/system/dataSourceConfig/edit',
         method: 'PUT',
         body: JSON.stringify(payload)
     })
@@ -95,7 +95,7 @@ export function updateDataSourceConfig(payload: DataSourceConfigRow) {
 
 export function deleteDataSourceConfig(id: string | number) {
     return request<unknown>({
-        path: `/system/dataSourceConfig/${id}`,
+        path: `/system/dataSourceConfig/remove/${id}`,
         method: 'DELETE'
     })
 }

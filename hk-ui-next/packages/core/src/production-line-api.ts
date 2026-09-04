@@ -52,17 +52,17 @@ export function listProductionLines(query: ProductionLineQuery) {
 }
 
 export function getProductionLine(id: string | number) {
-    return request<ProductionLineDetailResponse>({path: `/basic-data/productionLine/${id}`})
+    return request<ProductionLineDetailResponse>({path: `/basic-data/productionLine/getInfo/${id}`})
 }
 
 export function createProductionLine(payload: ProductionLineRow) {
-    return request<void>({path: '/basic-data/productionLine', method: 'POST', body: JSON.stringify(payload)})
+    return request<void>({path: '/basic-data/productionLine/add', method: 'POST', body: JSON.stringify(payload)})
 }
 
 export function updateProductionLine(payload: ProductionLineRow) {
-    return request<void>({path: '/basic-data/productionLine', method: 'PUT', body: JSON.stringify(payload)})
+    return request<void>({path: '/basic-data/productionLine/edit', method: 'PUT', body: JSON.stringify(payload)})
 }
 
 export function deleteProductionLine(id: string | number) {
-    return request<void>({path: `/basic-data/productionLine/${id}`, method: 'DELETE'})
+    return request<void>({path: `/basic-data/productionLine/remove/${id}`, method: 'DELETE'})
 }

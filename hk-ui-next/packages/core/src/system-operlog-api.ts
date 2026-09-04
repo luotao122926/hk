@@ -64,7 +64,7 @@ export function listOperlogs(query: OperlogListQuery) {
 
 export function deleteOperlog(operId: string | number) {
     return request<unknown>({
-        path: `/system/operlog/${operId}`,
+        path: `/system/operlog/remove/${operId}`,
         method: 'DELETE'
     })
 }

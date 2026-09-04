@@ -60,14 +60,14 @@ export function listAccessibleTenants() {
 
 export function getTenant(tenantId: string | number) {
     return request<TenantFormResponse>({
-        path: `/system/tenant/${tenantId}`,
+        path: `/system/tenant/getInfo/${tenantId}`,
         method: 'GET'
     })
 }
 
 export function createTenant(payload: TenantRow) {
     return request<unknown>({
-        path: '/system/tenant',
+        path: '/system/tenant/add',
         method: 'POST',
         body: JSON.stringify(payload)
     })
@@ -75,7 +75,7 @@ export function createTenant(payload: TenantRow) {
 
 export function updateTenant(payload: TenantRow) {
     return request<unknown>({
-        path: '/system/tenant',
+        path: '/system/tenant/edit',
         method: 'PUT',
         body: JSON.stringify(payload)
     })
@@ -83,7 +83,7 @@ export function updateTenant(payload: TenantRow) {
 
 export function deleteTenant(tenantId: string | number) {
     return request<unknown>({
-        path: `/system/tenant/${tenantId}`,
+        path: `/system/tenant/remove/${tenantId}`,
         method: 'DELETE'
     })
 }

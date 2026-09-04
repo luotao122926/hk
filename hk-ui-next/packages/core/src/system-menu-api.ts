@@ -77,7 +77,7 @@ export function listMenus(query: MenuListQuery) {
 
 export function getMenu(menuId: string | number) {
     return request<MenuFormResponse>({
-        path: `/system/menu/${menuId}`,
+        path: `/system/menu/getInfo/${menuId}`,
         method: 'GET'
     })
 }
@@ -100,7 +100,7 @@ export function getMenuPageTree(menuId?: string | number) {
 
 export function createMenu(payload: MenuMutationPayload) {
     return request<unknown>({
-        path: '/system/menu',
+        path: '/system/menu/add',
         method: 'POST',
         body: JSON.stringify(payload)
     })
@@ -108,7 +108,7 @@ export function createMenu(payload: MenuMutationPayload) {
 
 export function updateMenu(payload: MenuMutationPayload) {
     return request<unknown>({
-        path: '/system/menu',
+        path: '/system/menu/edit',
         method: 'PUT',
         body: JSON.stringify(payload)
     })
@@ -116,7 +116,7 @@ export function updateMenu(payload: MenuMutationPayload) {
 
 export function copyMenu(menuId: string | number, payload: MenuCopyPayload) {
     return request<unknown>({
-        path: `/system/menu/${menuId}/copy`,
+        path: `/system/menu/copy/${menuId}`,
         method: 'POST',
         body: JSON.stringify(payload)
     })
@@ -132,8 +132,7 @@ export function updateMenuSort(payload: MenuRow[]) {
 
 export function deleteMenu(menuId: string | number) {
     return request<unknown>({
-        path: `/system/menu/${menuId}`,
+        path: `/system/menu/remove/${menuId}`,
         method: 'DELETE'
     })
 }
-

@@ -75,7 +75,7 @@ export function register(payload: RegisterPayload) {
 
 export function unlockScreen(password: string) {
     return request<ApiEnvelope<unknown>>({
-        path: '/auth/unlockscreen',
+        path: '/auth/unlockScreen',
         method: 'POST',
         body: JSON.stringify({password})
     })
@@ -129,4 +129,3 @@ export function getCodeImg() {
         withToken: false
     })
 }
-

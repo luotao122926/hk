@@ -16,7 +16,7 @@ export function getCommonEnumOptions(dataSource: string) {
     if (cached) return cached
 
     const pending = request<{ data?: LabelValue<string>[] }>(
-        {path: `${resolveCurrentServicePrefix()}/common/enums/${encodeURIComponent(enumName)}`, method: 'GET'}
+        {path: `${resolveCurrentServicePrefix()}/common/getEnumByName/${encodeURIComponent(enumName)}`, method: 'GET'}
     ).then(response => response.data || []).catch(error => {
         enumRequestCache.delete(enumName)
         throw error

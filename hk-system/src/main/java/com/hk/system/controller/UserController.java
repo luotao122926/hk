@@ -411,7 +411,7 @@ public class UserController extends BaseController {
      * 根据用户编号获取授权角色
      */
     @GetMapping("/authRole/{userId}")
-    public AjaxResult authRole(@PathVariable("userId") Long userId) {
+    public AjaxResult authRole(@PathVariable Long userId) {
         AjaxResult ajax = AjaxResult.success();
         User user = userService.selectUserById(userId);
         List<RoleDTO> roles = roleService.selectRolesByUserId(userId);

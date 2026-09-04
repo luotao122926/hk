@@ -53,17 +53,17 @@ export function listItemSpecifications(query: ItemSpecificationQuery) {
 }
 
 export function getItemSpecification(id: string | number) {
-    return request<ItemSpecificationDetailResponse>({path: `/basic-data/itemSpecification/${id}`})
+    return request<ItemSpecificationDetailResponse>({path: `/basic-data/itemSpecification/getInfo/${id}`})
 }
 
 export function createItemSpecification(payload: ItemSpecificationRow) {
-    return request<void>({path: '/basic-data/itemSpecification', method: 'POST', body: JSON.stringify(payload)})
+    return request<void>({path: '/basic-data/itemSpecification/add', method: 'POST', body: JSON.stringify(payload)})
 }
 
 export function updateItemSpecification(payload: ItemSpecificationRow) {
-    return request<void>({path: '/basic-data/itemSpecification', method: 'PUT', body: JSON.stringify(payload)})
+    return request<void>({path: '/basic-data/itemSpecification/edit', method: 'PUT', body: JSON.stringify(payload)})
 }
 
 export function deleteItemSpecification(id: string | number) {
-    return request<void>({path: `/basic-data/itemSpecification/${id}`, method: 'DELETE'})
+    return request<void>({path: `/basic-data/itemSpecification/remove/${id}`, method: 'DELETE'})
 }

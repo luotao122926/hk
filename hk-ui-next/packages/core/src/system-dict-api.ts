@@ -81,14 +81,14 @@ export function listDictTypes(query: DictTypeListQuery) {
 
 export function getDictType(dictId: string | number) {
     return request<DictTypeFormResponse>({
-        path: `/system/dict/type/${dictId}`,
+        path: `/system/dict/type/getInfo/${dictId}`,
         method: 'GET'
     })
 }
 
 export function createDictType(payload: DictTypeRow) {
     return request<unknown>({
-        path: '/system/dict/type',
+        path: '/system/dict/type/add',
         method: 'POST',
         body: JSON.stringify(payload)
     })
@@ -96,7 +96,7 @@ export function createDictType(payload: DictTypeRow) {
 
 export function updateDictType(payload: DictTypeRow) {
     return request<unknown>({
-        path: '/system/dict/type',
+        path: '/system/dict/type/edit',
         method: 'PUT',
         body: JSON.stringify(payload)
     })
@@ -104,7 +104,7 @@ export function updateDictType(payload: DictTypeRow) {
 
 export function deleteDictType(dictId: string | number) {
     return request<unknown>({
-        path: `/system/dict/type/${dictId}`,
+        path: `/system/dict/type/remove/${dictId}`,
         method: 'DELETE'
     })
 }
@@ -142,14 +142,14 @@ export function listDictData(query: DictDataListQuery) {
 
 export function getDictData(dictCode: string | number) {
     return request<DictDataFormResponse>({
-        path: `/system/dict/data/${dictCode}`,
+        path: `/system/dict/data/getInfo/${dictCode}`,
         method: 'GET'
     })
 }
 
 export function createDictData(payload: DictDataRow) {
     return request<unknown>({
-        path: '/system/dict/data',
+        path: '/system/dict/data/add',
         method: 'POST',
         body: JSON.stringify(payload)
     })
@@ -157,7 +157,7 @@ export function createDictData(payload: DictDataRow) {
 
 export function updateDictData(payload: DictDataRow) {
     return request<unknown>({
-        path: '/system/dict/data',
+        path: '/system/dict/data/edit',
         method: 'PUT',
         body: JSON.stringify(payload)
     })
@@ -165,8 +165,7 @@ export function updateDictData(payload: DictDataRow) {
 
 export function deleteDictData(dictCode: string | number) {
     return request<unknown>({
-        path: `/system/dict/data/${dictCode}`,
+        path: `/system/dict/data/remove/${dictCode}`,
         method: 'DELETE'
     })
 }
-

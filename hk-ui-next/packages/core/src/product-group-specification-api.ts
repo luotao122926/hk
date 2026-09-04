@@ -53,17 +53,17 @@ export function listProductGroupSpecifications(query: ProductGroupSpecificationQ
 }
 
 export function getProductGroupSpecification(id: string | number) {
-    return request<ProductGroupSpecificationDetailResponse>({path: `/basic-data/productGroupSpecification/${id}`})
+    return request<ProductGroupSpecificationDetailResponse>({path: `/basic-data/productGroupSpecification/getInfo/${id}`})
 }
 
 export function createProductGroupSpecification(payload: ProductGroupSpecificationRow) {
-    return request<void>({path: '/basic-data/productGroupSpecification', method: 'POST', body: JSON.stringify(payload)})
+    return request<void>({path: '/basic-data/productGroupSpecification/add', method: 'POST', body: JSON.stringify(payload)})
 }
 
 export function updateProductGroupSpecification(payload: ProductGroupSpecificationRow) {
-    return request<void>({path: '/basic-data/productGroupSpecification', method: 'PUT', body: JSON.stringify(payload)})
+    return request<void>({path: '/basic-data/productGroupSpecification/edit', method: 'PUT', body: JSON.stringify(payload)})
 }
 
 export function deleteProductGroupSpecification(id: string | number) {
-    return request<void>({path: `/basic-data/productGroupSpecification/${id}`, method: 'DELETE'})
+    return request<void>({path: `/basic-data/productGroupSpecification/remove/${id}`, method: 'DELETE'})
 }

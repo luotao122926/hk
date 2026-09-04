@@ -30,7 +30,7 @@ export function exportCommonExcelData(
     scope: ExcelExportScope
 ) {
     return downloadFile(
-        commonPath(serviceName, 'export/data', businessType),
+        commonPath(serviceName, 'export', businessType),
         {...query, exportScope: scope},
         filename,
         {includePagination: scope === 'CURRENT'}
@@ -42,7 +42,7 @@ export function exportCommonExcelTemplate(
     businessType: string,
     filename: string
 ) {
-    return downloadFile(commonPath(serviceName, 'export/template', businessType), {}, filename)
+    return downloadFile(commonPath(serviceName, 'exportTemplate', businessType), {}, filename)
 }
 
 export function importCommonExcelData(

@@ -60,17 +60,17 @@ export function listOrganizationOptions() {
 }
 
 export function getOrganization(id: string | number) {
-    return request<OrganizationDetailResponse>({path: `/basic-data/organization/${id}`})
+    return request<OrganizationDetailResponse>({path: `/basic-data/organization/getInfo/${id}`})
 }
 
 export function createOrganization(payload: OrganizationRow) {
-    return request<void>({path: '/basic-data/organization', method: 'POST', body: JSON.stringify(payload)})
+    return request<void>({path: '/basic-data/organization/add', method: 'POST', body: JSON.stringify(payload)})
 }
 
 export function updateOrganization(payload: OrganizationRow) {
-    return request<void>({path: '/basic-data/organization', method: 'PUT', body: JSON.stringify(payload)})
+    return request<void>({path: '/basic-data/organization/edit', method: 'PUT', body: JSON.stringify(payload)})
 }
 
 export function deleteOrganization(id: string | number) {
-    return request<void>({path: `/basic-data/organization/${id}`, method: 'DELETE'})
+    return request<void>({path: `/basic-data/organization/remove/${id}`, method: 'DELETE'})
 }

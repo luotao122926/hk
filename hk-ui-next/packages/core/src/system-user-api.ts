@@ -147,7 +147,7 @@ export function getUserForm(userId?: string | number) {
 
 export function createUser(payload: UserFormPayload) {
     return request<unknown>({
-        path: '/system/user',
+        path: '/system/user/add',
         method: 'POST',
         body: JSON.stringify(payload)
     })
@@ -155,7 +155,7 @@ export function createUser(payload: UserFormPayload) {
 
 export function updateUser(payload: UserFormPayload) {
     return request<unknown>({
-        path: '/system/user',
+        path: '/system/user/edit',
         method: 'PUT',
         body: JSON.stringify(payload)
     })
@@ -163,7 +163,7 @@ export function updateUser(payload: UserFormPayload) {
 
 export function deleteUser(userId: string | number) {
     return request<unknown>({
-        path: `/system/user/${userId}`,
+        path: `/system/user/remove/${userId}`,
         method: 'DELETE'
     })
 }
@@ -195,21 +195,21 @@ export function updateUserAuthRoles(userId: string | number, roleIds: Array<stri
     params.set('userId', String(userId))
     params.set('roleIds', roleIds.join(','))
     return request<unknown>({
-        path: `/system/user/authRole?${params.toString()}`,
+        path: `/system/user/insertAuthRole?${params.toString()}`,
         method: 'PUT'
     })
 }
 
 export function getCurrentUserProfile() {
     return request<UserProfileResponse>({
-        path: '/system/user/profile',
+        path: '/system/user/profile/profile',
         method: 'GET'
     })
 }
 
 export function updateCurrentUserProfile(payload: Pick<UserFormPayload, 'nickName' | 'phonenumber' | 'email' | 'sex'>) {
     return request<unknown>({
-        path: '/system/user/profile',
+        path: '/system/user/profile/updateProfile',
         method: 'PUT',
         body: JSON.stringify(payload)
     })
@@ -232,4 +232,3 @@ export function uploadCurrentUserAvatar(file: File | Blob, fileName = 'avatar.pn
         body: formData
     })
 }
-

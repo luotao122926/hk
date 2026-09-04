@@ -82,19 +82,19 @@ export function listCalculationRules(query: CalculationRuleListQuery) {
 }
 
 export function getCalculationRule(ruleId: string | number) {
-    return request<CalculationRuleDetailResponse>({path: `/system/calculationRule/${ruleId}`})
+    return request<CalculationRuleDetailResponse>({path: `/system/calculationRule/getInfo/${ruleId}`})
 }
 
 export function createCalculationRule(payload: CalculationRuleRow) {
-    return request<void>({path: '/system/calculationRule', method: 'POST', body: JSON.stringify(payload)})
+    return request<void>({path: '/system/calculationRule/add', method: 'POST', body: JSON.stringify(payload)})
 }
 
 export function updateCalculationRule(payload: CalculationRuleRow) {
-    return request<void>({path: '/system/calculationRule', method: 'PUT', body: JSON.stringify(payload)})
+    return request<void>({path: '/system/calculationRule/edit', method: 'PUT', body: JSON.stringify(payload)})
 }
 
 export function deleteCalculationRule(ruleId: string | number) {
-    return request<void>({path: `/system/calculationRule/${ruleId}`, method: 'DELETE'})
+    return request<void>({path: `/system/calculationRule/remove/${ruleId}`, method: 'DELETE'})
 }
 
 export function validateCalculationRule(payload: CalculationRuleRow) {

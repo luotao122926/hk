@@ -46,7 +46,7 @@ export function listLogininfors(query: LogininforListQuery) {
 
 export function deleteLogininfor(infoId: string | number) {
     return request<unknown>({
-        path: `/system/logininfor/${infoId}`,
+        path: `/system/logininfor/remove/${infoId}`,
         method: 'DELETE'
     })
 }
@@ -64,4 +64,3 @@ export function cleanLogininfors() {
         method: 'DELETE'
     })
 }
-

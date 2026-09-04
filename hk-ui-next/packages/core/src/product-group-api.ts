@@ -57,7 +57,7 @@ export function listProductGroups(query: ProductGroupQuery) {
 }
 
 export function getProductGroup(id: string | number) {
-    return request<ProductGroupDetailResponse>({path: `/basic-data/productGroup/${id}`})
+    return request<ProductGroupDetailResponse>({path: `/basic-data/productGroup/getInfo/${id}`})
 }
 
 export function listProductGroupOptions() {
@@ -65,13 +65,13 @@ export function listProductGroupOptions() {
 }
 
 export function createProductGroup(payload: ProductGroupRow) {
-    return request<void>({path: '/basic-data/productGroup', method: 'POST', body: JSON.stringify(payload)})
+    return request<void>({path: '/basic-data/productGroup/add', method: 'POST', body: JSON.stringify(payload)})
 }
 
 export function updateProductGroup(payload: ProductGroupRow) {
-    return request<void>({path: '/basic-data/productGroup', method: 'PUT', body: JSON.stringify(payload)})
+    return request<void>({path: '/basic-data/productGroup/edit', method: 'PUT', body: JSON.stringify(payload)})
 }
 
 export function deleteProductGroup(id: string | number) {
-    return request<void>({path: `/basic-data/productGroup/${id}`, method: 'DELETE'})
+    return request<void>({path: `/basic-data/productGroup/remove/${id}`, method: 'DELETE'})
 }

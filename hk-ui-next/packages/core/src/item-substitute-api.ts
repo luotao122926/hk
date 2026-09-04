@@ -56,17 +56,17 @@ export function listItemSubstitutes(query: ItemSubstituteQuery) {
 }
 
 export function getItemSubstitute(id: string | number) {
-    return request<ItemSubstituteDetailResponse>({path: `/basic-data/itemSubstitute/${id}`})
+    return request<ItemSubstituteDetailResponse>({path: `/basic-data/itemSubstitute/getInfo/${id}`})
 }
 
 export function createItemSubstitute(payload: ItemSubstituteRow) {
-    return request<void>({path: '/basic-data/itemSubstitute', method: 'POST', body: JSON.stringify(payload)})
+    return request<void>({path: '/basic-data/itemSubstitute/add', method: 'POST', body: JSON.stringify(payload)})
 }
 
 export function updateItemSubstitute(payload: ItemSubstituteRow) {
-    return request<void>({path: '/basic-data/itemSubstitute', method: 'PUT', body: JSON.stringify(payload)})
+    return request<void>({path: '/basic-data/itemSubstitute/edit', method: 'PUT', body: JSON.stringify(payload)})
 }
 
 export function deleteItemSubstitute(id: string | number) {
-    return request<void>({path: `/basic-data/itemSubstitute/${id}`, method: 'DELETE'})
+    return request<void>({path: `/basic-data/itemSubstitute/remove/${id}`, method: 'DELETE'})
 }

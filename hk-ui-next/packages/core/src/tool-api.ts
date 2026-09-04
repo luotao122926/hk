@@ -48,17 +48,17 @@ export function listTools(query: ToolQuery) {
 }
 
 export function getTool(id: string | number) {
-    return request<ToolDetailResponse>({path: `/basic-data/tool/${id}`})
+    return request<ToolDetailResponse>({path: `/basic-data/tool/getInfo/${id}`})
 }
 
 export function createTool(payload: ToolRow) {
-    return request<void>({path: '/basic-data/tool', method: 'POST', body: JSON.stringify(payload)})
+    return request<void>({path: '/basic-data/tool/add', method: 'POST', body: JSON.stringify(payload)})
 }
 
 export function updateTool(payload: ToolRow) {
-    return request<void>({path: '/basic-data/tool', method: 'PUT', body: JSON.stringify(payload)})
+    return request<void>({path: '/basic-data/tool/edit', method: 'PUT', body: JSON.stringify(payload)})
 }
 
 export function deleteTool(id: string | number) {
-    return request<void>({path: `/basic-data/tool/${id}`, method: 'DELETE'})
+    return request<void>({path: `/basic-data/tool/remove/${id}`, method: 'DELETE'})
 }

@@ -127,14 +127,14 @@ export function listRoles(query: RoleListQuery) {
 
 export function getRole(roleId: string | number) {
     return request<RoleFormResponse>({
-        path: `/system/role/${roleId}`,
+        path: `/system/role/getInfo/${roleId}`,
         method: 'GET'
     })
 }
 
 export function createRole(payload: RoleRow) {
     return request<unknown>({
-        path: '/system/role',
+        path: '/system/role/add',
         method: 'POST',
         body: JSON.stringify(payload)
     })
@@ -142,7 +142,7 @@ export function createRole(payload: RoleRow) {
 
 export function updateRole(payload: RoleRow) {
     return request<unknown>({
-        path: '/system/role',
+        path: '/system/role/edit',
         method: 'PUT',
         body: JSON.stringify(payload)
     })
@@ -150,7 +150,7 @@ export function updateRole(payload: RoleRow) {
 
 export function deleteRole(roleId: string | number) {
     return request<unknown>({
-        path: `/system/role/${roleId}`,
+        path: `/system/role/remove/${roleId}`,
         method: 'DELETE'
     })
 }
@@ -217,7 +217,7 @@ export function updateRoleTenantScope(payload: Pick<RoleRow, 'roleId' | 'tenantI
 export function listAllocatedRoleUsers(query: RoleUserListQuery) {
     const queryString = toQueryString(query)
     return request<RoleUserListResponse>({
-        path: `/system/role/authUser/allocatedList${queryString ? `?${queryString}` : ''}`,
+        path: `/system/role/allocatedList${queryString ? `?${queryString}` : ''}`,
         method: 'GET'
     })
 }
@@ -225,14 +225,14 @@ export function listAllocatedRoleUsers(query: RoleUserListQuery) {
 export function listUnallocatedRoleUsers(query: RoleUserListQuery) {
     const queryString = toQueryString(query)
     return request<RoleUserListResponse>({
-        path: `/system/role/authUser/unallocatedList${queryString ? `?${queryString}` : ''}`,
+        path: `/system/role/unallocatedList${queryString ? `?${queryString}` : ''}`,
         method: 'GET'
     })
 }
 
 export function cancelRoleUser(roleId: string | number, userId: string | number) {
     return request<unknown>({
-        path: '/system/role/authUser/cancel',
+        path: '/system/role/cancelAuthUser',
         method: 'PUT',
         body: JSON.stringify({roleId, userId})
     })
@@ -243,7 +243,7 @@ export function cancelAllRoleUsers(roleId: string | number, userIds: Array<strin
     params.set('roleId', String(roleId))
     params.set('userIds', userIds.join(','))
     return request<unknown>({
-        path: `/system/role/authUser/cancelAll?${params.toString()}`,
+        path: `/system/role/cancelAuthUserAll?${params.toString()}`,
         method: 'PUT'
     })
 }
@@ -253,8 +253,7 @@ export function selectAllRoleUsers(roleId: string | number, userIds: Array<strin
     params.set('roleId', String(roleId))
     params.set('userIds', userIds.join(','))
     return request<unknown>({
-        path: `/system/role/authUser/selectAll?${params.toString()}`,
+        path: `/system/role/selectAuthUserAll?${params.toString()}`,
         method: 'PUT'
     })
 }
-

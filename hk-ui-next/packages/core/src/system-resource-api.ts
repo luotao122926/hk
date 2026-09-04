@@ -131,29 +131,29 @@ export async function listPageOptions(query: Record<string, unknown> = {}, pageN
 
 export function getPage(pageId: string | number, systemId?: string | number) {
     return request<DataResponse<PageRow>>({
-        path: `/system/page/${pageId}${queryString({systemId})}`,
+        path: `/system/page/getInfo/${pageId}${queryString({systemId})}`,
         method: 'GET'
     })
 }
 
 export function createPage(data: PageRow) {
-    return request<unknown>({path: '/system/page', method: 'POST', body: JSON.stringify(data)})
+    return request<unknown>({path: '/system/page/add', method: 'POST', body: JSON.stringify(data)})
 }
 
 export function updatePage(data: PageRow) {
-    return request<unknown>({path: '/system/page', method: 'PUT', body: JSON.stringify(data)})
+    return request<unknown>({path: '/system/page/edit', method: 'PUT', body: JSON.stringify(data)})
 }
 
 export function copyPage(pageId: string | number, data: PageCopyPayload) {
     return request<unknown>({
-        path: `/system/page/${pageId}/copy`,
+        path: `/system/page/copy/${pageId}`,
         method: 'POST',
         body: JSON.stringify(data)
     })
 }
 
 export function deletePage(ids: string | number | Array<string | number>) {
-    return request<unknown>({path: `/system/page/${Array.isArray(ids) ? ids.join(',') : ids}`, method: 'DELETE'})
+    return request<unknown>({path: `/system/page/remove/${Array.isArray(ids) ? ids.join(',') : ids}`, method: 'DELETE'})
 }
 
 export function listBtns(query: Record<string, unknown>) {
@@ -166,19 +166,19 @@ export async function listBtnOptions() {
 }
 
 export function getBtn(btnId: string | number) {
-    return request<DataResponse<BtnRow>>({path: `/system/btn/${btnId}`, method: 'GET'})
+    return request<DataResponse<BtnRow>>({path: `/system/btn/getInfo/${btnId}`, method: 'GET'})
 }
 
 export function createBtn(data: BtnRow) {
-    return request<unknown>({path: '/system/btn', method: 'POST', body: JSON.stringify(data)})
+    return request<unknown>({path: '/system/btn/add', method: 'POST', body: JSON.stringify(data)})
 }
 
 export function updateBtn(data: BtnRow) {
-    return request<unknown>({path: '/system/btn', method: 'PUT', body: JSON.stringify(data)})
+    return request<unknown>({path: '/system/btn/edit', method: 'PUT', body: JSON.stringify(data)})
 }
 
 export function deleteBtn(ids: string | number | Array<string | number>) {
-    return request<unknown>({path: `/system/btn/${Array.isArray(ids) ? ids.join(',') : ids}`, method: 'DELETE'})
+    return request<unknown>({path: `/system/btn/remove/${Array.isArray(ids) ? ids.join(',') : ids}`, method: 'DELETE'})
 }
 
 export function listColumns(query: Record<string, unknown>) {
@@ -198,17 +198,17 @@ export async function listColumnOptions(pageNum = 1) {
 }
 
 export function getColumn(columnId: string | number) {
-    return request<DataResponse<ColumnRow>>({path: `/system/column/${columnId}`, method: 'GET'})
+    return request<DataResponse<ColumnRow>>({path: `/system/column/getInfo/${columnId}`, method: 'GET'})
 }
 
 export function createColumn(data: ColumnRow) {
-    return request<unknown>({path: '/system/column', method: 'POST', body: JSON.stringify(data)})
+    return request<unknown>({path: '/system/column/add', method: 'POST', body: JSON.stringify(data)})
 }
 
 export function updateColumn(data: ColumnRow) {
-    return request<unknown>({path: '/system/column', method: 'PUT', body: JSON.stringify(data)})
+    return request<unknown>({path: '/system/column/edit', method: 'PUT', body: JSON.stringify(data)})
 }
 
 export function deleteColumn(ids: string | number | Array<string | number>) {
-    return request<unknown>({path: `/system/column/${Array.isArray(ids) ? ids.join(',') : ids}`, method: 'DELETE'})
+    return request<unknown>({path: `/system/column/remove/${Array.isArray(ids) ? ids.join(',') : ids}`, method: 'DELETE'})
 }

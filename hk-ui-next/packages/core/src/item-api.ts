@@ -74,7 +74,7 @@ export function listItems(query: ItemQuery) {
 }
 
 export function getItem(id: string | number) {
-    return request<ItemDetailResponse>({path: `/basic-data/item/${id}`})
+    return request<ItemDetailResponse>({path: `/basic-data/item/getInfo/${id}`})
 }
 
 export function listItemOptions() {
@@ -82,13 +82,13 @@ export function listItemOptions() {
 }
 
 export function createItem(payload: ItemRow) {
-    return request<void>({path: '/basic-data/item', method: 'POST', body: JSON.stringify(payload)})
+    return request<void>({path: '/basic-data/item/add', method: 'POST', body: JSON.stringify(payload)})
 }
 
 export function updateItem(payload: ItemRow) {
-    return request<void>({path: '/basic-data/item', method: 'PUT', body: JSON.stringify(payload)})
+    return request<void>({path: '/basic-data/item/edit', method: 'PUT', body: JSON.stringify(payload)})
 }
 
 export function deleteItem(id: string | number) {
-    return request<void>({path: `/basic-data/item/${id}`, method: 'DELETE'})
+    return request<void>({path: `/basic-data/item/remove/${id}`, method: 'DELETE'})
 }

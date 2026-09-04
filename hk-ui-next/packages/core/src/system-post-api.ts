@@ -46,14 +46,14 @@ export function listPosts(query: PostListQuery) {
 
 export function getPost(postId: string | number) {
     return request<PostFormResponse>({
-        path: `/system/post/${postId}`,
+        path: `/system/post/getInfo/${postId}`,
         method: 'GET'
     })
 }
 
 export function createPost(payload: PostRow) {
     return request<unknown>({
-        path: '/system/post',
+        path: '/system/post/add',
         method: 'POST',
         body: JSON.stringify(payload)
     })
@@ -61,7 +61,7 @@ export function createPost(payload: PostRow) {
 
 export function updatePost(payload: PostRow) {
     return request<unknown>({
-        path: '/system/post',
+        path: '/system/post/edit',
         method: 'PUT',
         body: JSON.stringify(payload)
     })
@@ -69,8 +69,7 @@ export function updatePost(payload: PostRow) {
 
 export function deletePost(postId: string | number) {
     return request<unknown>({
-        path: `/system/post/${postId}`,
+        path: `/system/post/remove/${postId}`,
         method: 'DELETE'
     })
 }
-

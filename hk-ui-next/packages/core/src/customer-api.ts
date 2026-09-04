@@ -54,17 +54,17 @@ export function listCustomers(query: CustomerQuery) {
 }
 
 export function getCustomer(id: string | number) {
-    return request<CustomerDetailResponse>({path: `/basic-data/customer/${id}`})
+    return request<CustomerDetailResponse>({path: `/basic-data/customer/getInfo/${id}`})
 }
 
 export function createCustomer(payload: CustomerRow) {
-    return request<void>({path: '/basic-data/customer', method: 'POST', body: JSON.stringify(payload)})
+    return request<void>({path: '/basic-data/customer/add', method: 'POST', body: JSON.stringify(payload)})
 }
 
 export function updateCustomer(payload: CustomerRow) {
-    return request<void>({path: '/basic-data/customer', method: 'PUT', body: JSON.stringify(payload)})
+    return request<void>({path: '/basic-data/customer/edit', method: 'PUT', body: JSON.stringify(payload)})
 }
 
 export function deleteCustomer(id: string | number) {
-    return request<void>({path: `/basic-data/customer/${id}`, method: 'DELETE'})
+    return request<void>({path: `/basic-data/customer/remove/${id}`, method: 'DELETE'})
 }

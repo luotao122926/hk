@@ -42,7 +42,7 @@ export function createFavoritePage(payload: FavoritePageContext) {
 
 export function deleteFavoritePage(favoriteId: string | number) {
     return request<unknown>({
-        path: `/system/favorite/pages/${favoriteId}`,
+        path: `/system/favorite/remove/${favoriteId}`,
         method: 'DELETE'
     })
 }

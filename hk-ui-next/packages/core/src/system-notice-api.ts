@@ -70,14 +70,14 @@ export function listNotices(query: NoticeListQuery) {
 
 export function getNotice(noticeId: string | number) {
     return request<NoticeFormResponse>({
-        path: `/system/notice/${noticeId}`,
+        path: `/system/notice/getInfo/${noticeId}`,
         method: 'GET'
     })
 }
 
 export function createNotice(payload: NoticeRow) {
     return request<unknown>({
-        path: '/system/notice',
+        path: '/system/notice/add',
         method: 'POST',
         body: JSON.stringify(payload)
     })
@@ -85,7 +85,7 @@ export function createNotice(payload: NoticeRow) {
 
 export function updateNotice(payload: NoticeRow) {
     return request<unknown>({
-        path: '/system/notice',
+        path: '/system/notice/edit',
         method: 'PUT',
         body: JSON.stringify(payload)
     })
@@ -93,7 +93,7 @@ export function updateNotice(payload: NoticeRow) {
 
 export function deleteNotice(noticeId: string | number) {
     return request<unknown>({
-        path: `/system/notice/${noticeId}`,
+        path: `/system/notice/remove/${noticeId}`,
         method: 'DELETE'
     })
 }
@@ -105,4 +105,3 @@ export function listNoticeReadUsers(query: NoticeReadUsersQuery) {
         method: 'GET'
     })
 }
-

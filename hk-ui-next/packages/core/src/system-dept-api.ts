@@ -65,21 +65,21 @@ export function getDeptTreeSelect(query: Omit<DeptListQuery, 'pageNum' | 'pageSi
 
 export function listDeptExcludeChild(deptId: string | number) {
     return request<{ data: DeptRow[] }>({
-        path: `/system/dept/list/exclude/${deptId}`,
+        path: `/system/dept/excludeChild/${deptId}`,
         method: 'GET'
     })
 }
 
 export function getDept(deptId: string | number) {
     return request<DeptFormResponse>({
-        path: `/system/dept/${deptId}`,
+        path: `/system/dept/getInfo/${deptId}`,
         method: 'GET'
     })
 }
 
 export function createDept(payload: DeptRow) {
     return request<unknown>({
-        path: '/system/dept',
+        path: '/system/dept/add',
         method: 'POST',
         body: JSON.stringify(payload)
     })
@@ -87,7 +87,7 @@ export function createDept(payload: DeptRow) {
 
 export function updateDept(payload: DeptRow) {
     return request<unknown>({
-        path: '/system/dept',
+        path: '/system/dept/edit',
         method: 'PUT',
         body: JSON.stringify(payload)
     })
@@ -103,8 +103,7 @@ export function updateDeptSort(payload: DeptRow[]) {
 
 export function deleteDept(deptId: string | number) {
     return request<unknown>({
-        path: `/system/dept/${deptId}`,
+        path: `/system/dept/remove/${deptId}`,
         method: 'DELETE'
     })
 }
-

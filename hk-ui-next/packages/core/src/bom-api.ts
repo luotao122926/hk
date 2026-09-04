@@ -56,17 +56,17 @@ export function listBoms(query: BomQuery) {
 }
 
 export function getBom(id: string | number) {
-    return request<BomDetailResponse>({path: `/basic-data/bom/${id}`})
+    return request<BomDetailResponse>({path: `/basic-data/bom/getInfo/${id}`})
 }
 
 export function createBom(payload: BomRow) {
-    return request<void>({path: '/basic-data/bom', method: 'POST', body: JSON.stringify(payload)})
+    return request<void>({path: '/basic-data/bom/add', method: 'POST', body: JSON.stringify(payload)})
 }
 
 export function updateBom(payload: BomRow) {
-    return request<void>({path: '/basic-data/bom', method: 'PUT', body: JSON.stringify(payload)})
+    return request<void>({path: '/basic-data/bom/edit', method: 'PUT', body: JSON.stringify(payload)})
 }
 
 export function deleteBom(id: string | number) {
-    return request<void>({path: `/basic-data/bom/${id}`, method: 'DELETE'})
+    return request<void>({path: `/basic-data/bom/remove/${id}`, method: 'DELETE'})
 }

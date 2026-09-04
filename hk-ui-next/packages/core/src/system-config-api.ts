@@ -50,14 +50,14 @@ export function listConfigs(query: ConfigListQuery) {
 
 export function getConfig(configId: string | number) {
     return request<ConfigFormResponse>({
-        path: `/system/config/${configId}`,
+        path: `/system/config/getInfo/${configId}`,
         method: 'GET'
     })
 }
 
 export function createConfig(payload: ConfigRow) {
     return request<unknown>({
-        path: '/system/config',
+        path: '/system/config/add',
         method: 'POST',
         body: JSON.stringify(payload)
     })
@@ -65,7 +65,7 @@ export function createConfig(payload: ConfigRow) {
 
 export function updateConfig(payload: ConfigRow) {
     return request<unknown>({
-        path: '/system/config',
+        path: '/system/config/edit',
         method: 'PUT',
         body: JSON.stringify(payload)
     })
@@ -73,7 +73,7 @@ export function updateConfig(payload: ConfigRow) {
 
 export function deleteConfig(configId: string | number) {
     return request<unknown>({
-        path: `/system/config/${configId}`,
+        path: `/system/config/remove/${configId}`,
         method: 'DELETE'
     })
 }
@@ -84,4 +84,3 @@ export function refreshConfigCache() {
         method: 'DELETE'
     })
 }
-

@@ -48,17 +48,17 @@ export function listEquipments(query: EquipmentQuery) {
 }
 
 export function getEquipment(id: string | number) {
-    return request<EquipmentDetailResponse>({path: `/basic-data/equipment/${id}`})
+    return request<EquipmentDetailResponse>({path: `/basic-data/equipment/getInfo/${id}`})
 }
 
 export function createEquipment(payload: EquipmentRow) {
-    return request<void>({path: '/basic-data/equipment', method: 'POST', body: JSON.stringify(payload)})
+    return request<void>({path: '/basic-data/equipment/add', method: 'POST', body: JSON.stringify(payload)})
 }
 
 export function updateEquipment(payload: EquipmentRow) {
-    return request<void>({path: '/basic-data/equipment', method: 'PUT', body: JSON.stringify(payload)})
+    return request<void>({path: '/basic-data/equipment/edit', method: 'PUT', body: JSON.stringify(payload)})
 }
 
 export function deleteEquipment(id: string | number) {
-    return request<void>({path: `/basic-data/equipment/${id}`, method: 'DELETE'})
+    return request<void>({path: `/basic-data/equipment/remove/${id}`, method: 'DELETE'})
 }

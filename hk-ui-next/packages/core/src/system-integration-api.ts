@@ -71,14 +71,14 @@ export function listIntegrationApis(query: IntegrationApiListQuery) {
 
 export function getIntegrationApi(id: string | number) {
     return request<IntegrationApiDetailResponse>({
-        path: `/integration/integration/api/${id}`,
+        path: `/integration/integration/api/getInfo/${id}`,
         method: 'GET'
     })
 }
 
 export function createIntegrationApi(payload: IntegrationApiRow) {
     return request<unknown>({
-        path: '/integration/integration/api',
+        path: '/integration/integration/api/add',
         method: 'POST',
         body: JSON.stringify(payload)
     })
@@ -86,7 +86,7 @@ export function createIntegrationApi(payload: IntegrationApiRow) {
 
 export function updateIntegrationApi(payload: IntegrationApiRow) {
     return request<unknown>({
-        path: '/integration/integration/api',
+        path: '/integration/integration/api/edit',
         method: 'PUT',
         body: JSON.stringify(payload)
     })
@@ -94,7 +94,7 @@ export function updateIntegrationApi(payload: IntegrationApiRow) {
 
 export function deleteIntegrationApi(id: string | number) {
     return request<unknown>({
-        path: `/integration/integration/api/${id}`,
+        path: `/integration/integration/api/remove/${id}`,
         method: 'DELETE'
     })
 }

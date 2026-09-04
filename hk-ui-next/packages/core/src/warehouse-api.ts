@@ -54,17 +54,17 @@ export function listWarehouses(query: WarehouseQuery) {
 }
 
 export function getWarehouse(id: string | number) {
-    return request<WarehouseDetailResponse>({path: `/basic-data/warehouse/${id}`})
+    return request<WarehouseDetailResponse>({path: `/basic-data/warehouse/getInfo/${id}`})
 }
 
 export function createWarehouse(payload: WarehouseRow) {
-    return request<void>({path: '/basic-data/warehouse', method: 'POST', body: JSON.stringify(payload)})
+    return request<void>({path: '/basic-data/warehouse/add', method: 'POST', body: JSON.stringify(payload)})
 }
 
 export function updateWarehouse(payload: WarehouseRow) {
-    return request<void>({path: '/basic-data/warehouse', method: 'PUT', body: JSON.stringify(payload)})
+    return request<void>({path: '/basic-data/warehouse/edit', method: 'PUT', body: JSON.stringify(payload)})
 }
 
 export function deleteWarehouse(id: string | number) {
-    return request<void>({path: `/basic-data/warehouse/${id}`, method: 'DELETE'})
+    return request<void>({path: `/basic-data/warehouse/remove/${id}`, method: 'DELETE'})
 }
