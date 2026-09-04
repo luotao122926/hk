@@ -13,6 +13,7 @@ import {vSystemColumnAccess} from '../directives/systemColumnAccess'
 import {SYSTEM_BUTTON_ACCESS_KEY, vSystemButtonAccess} from '../directives/systemButtonAccess'
 import {SYSTEM_PAGE_ACCESS_KEY} from '../composables/systemPageAccess'
 import {resolveAssociationColumnCodes} from '../composables/systemAssociationColumns'
+import {WorkspaceLayout} from '@hk/ui'
 
 const SIDEBAR_COLLAPSED_KEY = 'hk-system-sidebar-collapsed'
 const route = useRoute()
@@ -105,23 +106,13 @@ async function handleLogout() {
 </script>
 
 <template>
-  <div class="system-layout">
-    <PermissionSidebar v-model:collapsed="sidebarCollapsed"/>
-
-    <section class="system-main">
-      <header class="system-header">
-        <div>
-          <h1>{{ pageTitle }}</h1>
-        </div>
-
-        <div class="system-header__actions">
-          <button class="system-logout" type="button" @click="handleLogout">退出登录</button>
-        </div>
-      </header>
-
-      <SystemHistoryTabs @invalidate="invalidateRouteViews"/>
-
-      <main v-system-button-access="buttonAccess" v-system-column-access="columnAccess" v-system-table-layout
+  <WorkspaceLayout :title="pageTitle">
+    <template #sidebar><PermissionSidebar v-model:collapsed="sidebarCollapsed"/></template>
+    <template #header-actions>
+      <button class="system-logout" type="button" @click="handleLogout">退出登录</button>
+    </template>
+    <template #tabs><SystemHistoryTabs @invalidate="invalidateRouteViews"/></template>
+    <main v-system-button-access="buttonAccess" v-system-column-access="columnAccess" v-system-table-layout
             v-system-table-sort v-system-table-truncate class="system-content"
             @system-table-sort-change="handleTableSortChange">
         <RouterView v-slot="{ Component }">
@@ -131,9 +122,8 @@ async function handleLogout() {
             </KeepAlive>
           </Transition>
         </RouterView>
-      </main>
-    </section>
-  </div>
+    </main>
+  </WorkspaceLayout>
 </template>
 
 <style scoped>
@@ -332,4 +322,3 @@ async function handleLogout() {
   }
 }
 </style>
-

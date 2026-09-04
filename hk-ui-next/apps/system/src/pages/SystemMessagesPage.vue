@@ -4,6 +4,7 @@ import {AppShell} from '@hk/ui/shell'
 import {getService, runtimeEnv} from '@hk/config/runtime'
 import {formatDisplayTime, type MessageOutboxRow, showNotice} from '@hk/core'
 import SystemDynamicQueryBar from '../components/SystemDynamicQueryBar.vue'
+import SystemExcelActions from '../components/SystemExcelActions.vue'
 import SystemPagination from '../components/SystemPagination.vue'
 import SystemAuditTableColumns from '../components/SystemAuditTableColumns.vue'
 import {useSystemMessages} from '../composables/useSystemMessages'
@@ -100,8 +101,8 @@ onMounted(fetchMessages)
             条。重发仅领取失败消息，同一条消息不会被多个节点重复领取。</p>
         </div>
         <p v-if="errorMessage" class="message-error">{{ errorMessage }}</p>
-        <div v-if="hasRows" class="message-table-wrap">
-          <table class="message-table">
+        <div v-if="hasRows" class="message-table-wrap system-table-layout-wrap">
+          <table class="message-table system-table--managed">
             <thead>
             <tr>
               <th>发件箱ID</th>
@@ -258,12 +259,14 @@ onMounted(fetchMessages)
 }
 
 .message-table-wrap {
-  overflow: visible;
+  min-height: 0;
 }
 
 .message-table {
   width: 100%;
-  border-collapse: collapse;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
 }
 
 .message-table th,
@@ -272,6 +275,9 @@ onMounted(fetchMessages)
   border-bottom: 1px solid rgba(148, 163, 184, 0.2);
   font-size: 14px;
   text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .message-table th {

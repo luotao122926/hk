@@ -10,6 +10,7 @@ import {
 } from '@hk/core/auth'
 import {getCachedPermissionResource, type PermissionResource} from '@hk/core/permission'
 import SystemLayout from '../components/SystemLayout.vue'
+import {getPageComponent} from '../../../shared/pageComponentRegistry'
 import {
     findPermissionPage,
     isLegacySystemInterfacePath,
@@ -26,135 +27,135 @@ const router = createRouter({
                 {
                     path: '',
                     name: 'system-empty',
-                    component: () => import('../pages/SystemBlankPage.vue')
+                    component: getPageComponent('system-empty')
                 },
                 {
                     path: 'profile/:activeTab?',
                     name: 'profile',
-                    component: () => import('../pages/SystemProfilePage.vue'),
+                    component: getPageComponent('profile'),
                     meta: {title: '个人中心', description: '维护当前账号资料、安全设置与个人偏好。'}
                 },
                 {
                     path: 'users',
                     alias: '/user',
                     name: 'users',
-                    component: () => import('../pages/SystemUsersPage.vue'),
+                    component: getPageComponent('users'),
                     meta: {title: '用户管理', description: '维护系统用户、状态、角色分配与密码重置。'}
                 },
                 {
                     path: 'tenants',
                     alias: '/tenant',
                     name: 'tenants',
-                    component: () => import('../pages/SystemTenantsPage.vue'),
+                    component: getPageComponent('tenants'),
                     meta: {title: '租户管理', description: '维护租户编码、名称、数据源绑定与启停状态。'}
                 },
                 {
                     path: 'roles',
                     alias: '/role',
                     name: 'roles',
-                    component: () => import('../pages/SystemRolesPage.vue'),
+                    component: getPageComponent('roles'),
                     meta: {title: '角色管理', description: '维护角色权限、数据权限与角色用户关系。'}
                 },
                 {
                     path: 'roles/:roleId/users',
                     name: 'role-users',
-                    component: () => import('../pages/SystemRoleUsersPage.vue'),
+                    component: getPageComponent('role-users'),
                     meta: {title: '分配用户', description: '查看并维护角色下已分配和可分配用户。'}
                 },
                 {
                     path: 'depts',
                     alias: '/dept',
                     name: 'depts',
-                    component: () => import('../pages/SystemDeptsPage.vue'),
+                    component: getPageComponent('depts'),
                     meta: {title: '部门管理', description: '维护组织架构、部门状态与排序关系。'}
                 },
                 {
                     path: 'posts',
                     alias: '/post',
                     name: 'posts',
-                    component: () => import('../pages/SystemPostsPage.vue'),
+                    component: getPageComponent('posts'),
                     meta: {title: '岗位管理', description: '维护岗位编码、岗位名称与启停状态。'}
                 },
                 {
                     path: 'configs',
                     alias: '/config',
                     name: 'configs',
-                    component: () => import('../pages/SystemConfigsPage.vue'),
+                    component: getPageComponent('configs'),
                     meta: {title: '参数配置', description: '维护系统参数键值、内置状态与运行配置。'}
                 },
                 {
                     path: 'calculation-rules',
                     alias: '/calculationRule',
                     name: 'calculation-rules',
-                    component: () => import('../pages/SystemCalculationRulesPage.vue'),
+                    component: getPageComponent('calculation-rules'),
                     meta: {title: '计算规则', description: '配置输入参数、计算公式并在线验证计算结果。'}
                 },
                 {
                     path: 'data-source-configs',
                     alias: '/dataSourceConfig',
                     name: 'data-source-configs',
-                    component: () => import('../pages/SystemDataSourceConfigsPage.vue'),
+                    component: getPageComponent('data-source-configs'),
                     meta: {title: '数据源配置', description: '维护租户业务数据库连接、连接池和启停状态。'}
                 },
                 {
                     path: 'systems',
                     alias: '/system',
                     name: 'systems',
-                    component: () => import('../pages/SystemModulesPage.vue'),
+                    component: getPageComponent('systems'),
                     meta: {title: '系统模块管理', description: '维护系统模块、访问入口、显示顺序与菜单归属。'}
                 },
                 {
                     path: 'notices',
                     alias: '/notice',
                     name: 'notices',
-                    component: () => import('../pages/SystemNoticesPage.vue'),
+                    component: getPageComponent('notices'),
                     meta: {title: '通知公告', description: '维护平台通知、公告发布与阅读状态。'}
                 },
                 {
                     path: 'menus',
                     alias: '/menu',
                     name: 'menus',
-                    component: () => import('../pages/SystemMenusPage.vue'),
+                    component: getPageComponent('menus'),
                     meta: {title: '菜单管理', description: '维护系统菜单、路由、按钮权限与显示顺序。'}
                 },
                 {
                     path: 'pages',
                     alias: '/page',
                     name: 'pages',
-                    component: () => import('../pages/SystemPagesPage.vue'),
+                    component: getPageComponent('pages'),
                     meta: {title: '页面管理', description: '维护页面路由及其菜单、按钮和列绑定。'}
                 },
                 {
                     path: 'buttons',
                     alias: '/btn',
                     name: 'buttons',
-                    component: () => import('../pages/SystemBtnsPage.vue'),
+                    component: getPageComponent('buttons'),
                     meta: {title: '按钮管理', description: '维护页面按钮权限定义。'}
                 },
                 {
                     path: 'columns',
                     alias: '/column',
                     name: 'columns',
-                    component: () => import('../pages/SystemColumnsPage.vue'),
+                    component: getPageComponent('columns'),
                     meta: {title: '列管理', description: '维护页面数据列定义。'}
                 },
                 {
                     path: 'dicts',
                     alias: '/dict',
                     name: 'dicts',
-                    component: () => import('../pages/SystemDictTypesPage.vue'),
+                    component: getPageComponent('dicts'),
                     meta: {title: '字典管理', description: '维护字典类型与业务枚举配置。'}
                 },
                 {
                     path: 'dict-data',
                     name: 'dict-data',
-                    component: () => import('../pages/SystemDictDataPage.vue'),
+                    component: getPageComponent('dict-data'),
                     meta: {title: '字典数据', description: '维护字典类型下的数据项、样式与默认值。'}
                 },
                 {
                     path: 'dicts/:dictId/data',
                     name: 'dict-data-detail',
-                    component: () => import('../pages/SystemDictDataPage.vue'),
+                    component: getPageComponent('dict-data'),
                     meta: {
                         title: '字典数据',
                         description: '维护字典类型下的数据项、样式与默认值。',
@@ -166,33 +167,33 @@ const router = createRouter({
                     path: 'operlogs',
                     alias: '/operlog',
                     name: 'operlogs',
-                    component: () => import('../pages/SystemOperlogsPage.vue'),
+                    component: getPageComponent('operlogs'),
                     meta: {title: '操作日志', description: '查询系统操作记录、请求信息与执行结果。'}
                 },
                 {
                     path: 'logininfor',
                     name: 'logininfor',
-                    component: () => import('../pages/SystemLogininforsPage.vue'),
+                    component: getPageComponent('logininfor'),
                     meta: {title: '登录日志', description: '查询账号登录记录、登录状态与访问来源。'}
                 },
                 {
                     path: 'messages',
                     alias: '/message',
                     name: 'messages',
-                    component: () => import('../pages/SystemMessagesPage.vue'),
+                    component: getPageComponent('messages'),
                     meta: {title: '消息日志', description: '查询消息发送记录、重试状态与失败原因。'}
                 },
                 {
                     path: 'file-operation-logs',
                     name: 'file-operation-logs',
-                    component: () => import('../pages/SystemFileOperationLogsPage.vue'),
+                    component: getPageComponent('file-operation-logs'),
                     meta: {title: '上传文件日志', description: '查询文件上传、下载及存储操作记录。'}
                 },
                 {
                     path: 'interfaces',
                     alias: ['/swagger', '/system-interface'],
                     name: 'interfaces',
-                    component: () => import('../pages/SystemIntegrationApisPage.vue'),
+                    component: getPageComponent('interfaces'),
                     meta: {title: '系统接口', description: '维护第三方系统接口的访问方向、请求参数与分批配置。'}
                 }
             ]

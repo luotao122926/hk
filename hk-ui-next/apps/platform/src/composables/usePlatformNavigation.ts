@@ -13,7 +13,8 @@ export function usePlatformNavigation(resource: Ref<PermissionResource | null>) 
     const selectedSystemId = shallowRef('')
     const selectedPageId = shallowRef('')
 
-    const systems = computed(() => (resource.value?.systems || []).filter((system) => system.systemType === '1'))
+    // 页面归属不限制宿主平台；用户可访问的系统集合完全由权限资源决定。
+    const systems = computed(() => resource.value?.systems || [])
     const selectedSystem = computed(() => systems.value.find(
         (system) => String(system.systemId) === selectedSystemId.value
     ) || systems.value[0])
@@ -104,4 +105,3 @@ export function usePlatformNavigation(resource: Ref<PermissionResource | null>) 
         selectPageContext
     }
 }
-

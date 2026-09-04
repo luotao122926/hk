@@ -89,10 +89,10 @@ export function usePermissionNavigation() {
     const route = useRoute()
     const router = useRouter()
     const resource = shallowRef<PermissionResource | null>(getCachedPermissionResource({allowExpired: true}))
-    const cachedManagementSystem = resource.value?.systems?.find((item) => item.systemType === '0')
-    const selectedSystemId = shallowRef(String(route.query.systemId || cachedManagementSystem?.systemId || ''))
+    const selectedSystemId = shallowRef(String(route.query.systemId || resource.value?.systems?.[0]?.systemId || ''))
 
-    const systems = computed(() => (resource.value?.systems || []).filter((item) => item.systemType === '0'))
+    // 系统、业务平台共享页面；平台类型不参与页面路由筛选。
+    const systems = computed(() => resource.value?.systems || [])
     const selectedSystem = computed(() => systems.value.find((item) => String(item.systemId) === selectedSystemId.value))
     const menus = computed(() => selectedSystem.value?.menus || [])
     const navigation = computed(() => flattenMenus(menus.value).flatMap((menu) => flattenPages(menu.pages || []).map((page) => ({
@@ -106,8 +106,7 @@ export function usePermissionNavigation() {
         }
         const response = await getPermissionResource()
         resource.value = response.data
-        const managementSystem = response.data.systems?.find((item) => item.systemType === '0')
-        selectedSystemId.value = String(managementSystem?.systemId || '')
+        selectedSystemId.value = String(response.data.systems?.[0]?.systemId || '')
         return response.data
     }
 
@@ -124,4 +123,3 @@ export function usePermissionNavigation() {
 
     return {resource, systems, selectedSystemId, selectedSystem, menus, navigation, load, selectSystem, isActive}
 }
-

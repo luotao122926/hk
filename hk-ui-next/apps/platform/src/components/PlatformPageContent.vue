@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import {computed, provide} from 'vue'
 import {getUserProfile, type PermissionPage} from '@hk/core'
-import {resolvePlatformPageComponent} from '../platformPageMapping'
+import {resolvePageComponent} from '../../../shared/pageComponentRegistry'
 import {SYSTEM_PAGE_ACCESS_KEY} from '../../../system/src/composables/systemPageAccess'
 import {SYSTEM_BUTTON_ACCESS_KEY, vSystemButtonAccess} from '../../../system/src/directives/systemButtonAccess'
 import {vSystemColumnAccess} from '../../../system/src/directives/systemColumnAccess'
@@ -15,7 +15,7 @@ const props = defineProps<{
   page: PermissionPage
 }>()
 
-const pageComponent = computed(() => resolvePlatformPageComponent(props.page))
+const pageComponent = computed(() => resolvePageComponent(props.page))
 const pageComponentKey = computed(() => `${String(props.page.pageId)}:${String(props.page.routeName || '')}`)
 const unrestricted = computed(() => String(getUserProfile()?.userId || '') === '1')
 const buttonAccess = computed(() => ({
@@ -78,6 +78,65 @@ function handleTableSortChange(event: Event) {
 
 .platform-page-content__empty {
   margin: 0;
+}
+
+/* System pages keep AppShell for standalone routing; the platform host owns the outer header. */
+.platform-page-content__view :deep(.hk-page) {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  flex: 1 1 auto;
+  display: flex;
+  overflow: auto;
+  padding: 0;
+  background: transparent;
+}
+
+.platform-page-content__view :deep(.hk-page:has(.system-pagination)),
+.platform-page-content__view :deep(.hk-page:has(.roles-workspace)) {
+  overflow: hidden;
+}
+
+.platform-page-content__view :deep(.hk-shell) {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  max-width: none;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.platform-page-content__view :deep(.hk-hero) {
+  display: none;
+}
+
+.platform-page-content__view :deep(.hk-shell > section:last-child) {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  margin-top: 0 !important;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.platform-page-content__view :deep(.hk-shell > section:last-child > :first-child) {
+  min-width: 0;
+  min-height: 0;
+  flex: 1 1 auto;
+}
+
+.platform-page-content__view :deep(.hk-panel) {
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 18px 45px rgba(15, 23, 42, 0.07);
+  /* Keep embedded pages identical to pages rendered by SystemLayout. */
+  padding: 24px;
 }
 
 .platform-page-content__view :deep(.system-table-layout-wrap) {

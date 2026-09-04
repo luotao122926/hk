@@ -102,8 +102,8 @@ onMounted(fetchOperlogs)
           </div>
         </div>
         <p v-if="errorMessage" class="log-error">{{ errorMessage }}</p>
-        <div v-if="hasRows" class="log-table-wrap">
-          <table class="log-table">
+        <div v-if="hasRows" class="log-table-wrap system-table-layout-wrap">
+          <table class="log-table system-table--managed">
             <thead>
             <tr>
               <th data-column-code="operId">日志编号</th>
@@ -227,12 +227,14 @@ onMounted(fetchOperlogs)
 }
 
 .log-table-wrap {
-  overflow: visible;
+  min-height: 0;
 }
 
 .log-table {
   width: 100%;
-  border-collapse: collapse;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
 }
 
 .log-table th, .log-table td {
@@ -240,6 +242,9 @@ onMounted(fetchOperlogs)
   border-bottom: 1px solid rgba(148, 163, 184, 0.2);
   text-align: left;
   font-size: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .log-table th {

@@ -1,4 +1,5 @@
 export {default as HistoryTabs} from './HistoryTabs.vue'
+export {default as WorkspaceLayout} from './WorkspaceLayout.vue'
 export * from './history-tabs'
 export {SystemPromptHost} from './prompt'
 export * from './permission-sidebar'

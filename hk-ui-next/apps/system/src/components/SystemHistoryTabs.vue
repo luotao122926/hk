@@ -1,12 +1,25 @@
 <script lang="ts" setup>
 import {HistoryTabs, type HistoryTab} from '@hk/ui'
 import {useRoute, useRouter} from 'vue-router'
-import {computed, watch} from 'vue'
+import {computed, onMounted, watch} from 'vue'
 import {getSystemHistoryTabId, useSystemHistoryTabs} from '../composables/useSystemHistoryTabs'
 const emit = defineEmits<{invalidate: [tabIds: string[]]}>()
 const route = useRoute(); const router = useRouter(); const history = useSystemHistoryTabs()
 const activeId = computed(() => getSystemHistoryTabId(route))
-watch(() => route.fullPath, () => history.rememberRoute(route), {immediate: true})
+function isBrowserReload() {
+  const entry = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined
+  return entry?.type === 'reload'
+}
+
+onMounted(() => {
+  if (isBrowserReload() && route.path !== '/') {
+    history.clearTabs()
+    void router.replace('/')
+    return
+  }
+  history.rememberRoute(route)
+})
+watch(() => route.fullPath, () => history.rememberRoute(route))
 function toTab(tab: {id: string; title: string; fullPath: string}): HistoryTab { return {id: tab.id, title: tab.title, path: tab.fullPath} }
 async function select(tab: HistoryTab) { if (tab.path && tab.path !== route.fullPath) await router.push(tab.path) }
 async function close(tab: HistoryTab) {

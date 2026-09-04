@@ -5,11 +5,11 @@ import PlatformSidebar from './PlatformSidebar.vue'
 import PlatformPageContextMenu from './PlatformPageContextMenu.vue'
 import PlatformPageContent from './PlatformPageContent.vue'
 import PlatformTenantSelect from './PlatformTenantSelect.vue'
-import {HistoryTabs, type HistoryTab} from '@hk/ui'
+import {HistoryTabs, type HistoryTab, WorkspaceLayout} from '@hk/ui'
 import {usePlatformNavigation} from '../composables/usePlatformNavigation'
 import {usePlatformHistoryTabs} from '../composables/usePlatformHistoryTabs'
 import {usePlatformFavorites} from '../composables/usePlatformFavorites'
-import {hasPlatformPageComponent} from '../platformPageMapping'
+import {hasPageComponent} from '../../../shared/pageComponentRegistry'
 
 const SIDEBAR_COLLAPSED_KEY = 'hk-platform-sidebar-collapsed'
 const props = defineProps<{
@@ -31,7 +31,7 @@ const pageTitle = computed(() => navigation.selectedItem.value?.page.name
     || navigation.selectedSystem.value?.name
     || '业务工作台')
 const hasMappedPage = computed(() => Boolean(
-    navigation.selectedItem.value && hasPlatformPageComponent(navigation.selectedItem.value.page)
+    navigation.selectedItem.value && hasPageComponent(navigation.selectedItem.value.page)
 ))
 const selectedPageContextKey = computed(() => {
   const selectedItem = navigation.selectedItem.value
@@ -42,6 +42,11 @@ const selectedPageContextKey = computed(() => {
     selectedItem.page.pageId
   ].map(value => String(value || '')).join(':')
 })
+
+function isBrowserReload() {
+  const entry = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined
+  return entry?.type === 'reload'
+}
 
 function handleTenantChange(tenantId: string | number) {
   if (tenantContext.selectTenant(tenantId)) window.location.reload()
@@ -143,7 +148,7 @@ watch(sidebarCollapsed, (collapsed) => {
 })
 
 watch(() => navigation.selectedItem.value, (item) => {
-  if (!item) return
+  if (!item || showBlankPage.value) return
   history.openPage({
     systemId: navigation.selectedSystem.value?.systemId || '',
     menuId: item.menu.menuId,
@@ -153,14 +158,19 @@ watch(() => navigation.selectedItem.value, (item) => {
 }, {flush: 'post'})
 
 onMounted(() => {
+  if (isBrowserReload()) {
+    history.clearTabs()
+    showBlankPage.value = true
+  }
   void tenantContext.loadTenants().catch(() => undefined)
   void favorites.loadFavorites().catch(() => undefined)
 })
 </script>
 
 <template>
-  <div class="platform-layout">
-    <PlatformSidebar
+  <WorkspaceLayout :title="pageTitle">
+    <template #sidebar>
+      <PlatformSidebar
         v-model:collapsed="sidebarCollapsed"
         :menus="navigation.menus.value"
         :favorites="favorites.favorites.value"
@@ -172,23 +182,19 @@ onMounted(() => {
         @favorite-contextmenu="openFavoriteContextMenu"
         @select-favorite="selectFavorite"
         @select-system="handleSystemChange"
-    />
-
-    <section class="platform-main">
-      <header class="platform-header">
-        <h1>{{ pageTitle }}</h1>
-        <div class="platform-header__actions">
-          <PlatformTenantSelect
+      />
+    </template>
+    <template #header-actions>
+      <PlatformTenantSelect
               :error-message="tenantContext.errorMessage.value"
               :loading="tenantContext.loading.value"
               :model-value="tenantContext.currentTenantId.value"
               :tenants="tenantContext.tenants.value"
               @change="handleTenantChange"
-          />
-          <button class="platform-logout" type="button" @click="emit('logout')">退出登录</button>
-        </div>
-      </header>
-
+      />
+      <button class="platform-logout" type="button" @click="emit('logout')">退出登录</button>
+    </template>
+    <template #tabs>
       <HistoryTabs
           :active-id="history.activeId.value"
           :tabs="history.tabs.value"
@@ -197,8 +203,8 @@ onMounted(() => {
           @home="handleHistoryHome"
           @select="selectTab"
       />
-
-      <main class="platform-content">
+    </template>
+      <div class="platform-content">
         <div v-if="loading" aria-live="polite" class="platform-state platform-state--loading">
           <span></span><span></span><span></span>
         </div>
@@ -224,8 +230,7 @@ onMounted(() => {
           </div>
         </section>
         <p v-else class="platform-state">当前账号没有可访问的业务页面</p>
-      </main>
-    </section>
+      </div>
     <PlatformPageContextMenu
         :favorited="Boolean(favorites.findFavorite(favoriteContext()))"
         :loading="Boolean(favorites.mutatingKey.value)"
@@ -235,7 +240,7 @@ onMounted(() => {
         @action="toggleFavorite"
         @close="closeFavoriteContextMenu"
     />
-  </div>
+  </WorkspaceLayout>
 </template>
 
 <style scoped>
@@ -336,13 +341,14 @@ onMounted(() => {
 }
 
 .platform-content {
+  width: 100%;
   min-width: 0;
   min-height: 0;
   flex: 1;
   box-sizing: border-box;
   display: flex;
   overflow: hidden;
-  padding: 20px 30px;
+  padding: 0;
 }
 
 .platform-page,

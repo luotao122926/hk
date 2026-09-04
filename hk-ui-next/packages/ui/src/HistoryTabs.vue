@@ -20,7 +20,7 @@ const menu = computed(() => context.value.open)
 const context = shallowRef({open: false, x: 0, y: 0, tabId: ''})
 
 function findTab() { return props.tabs.find(tab => tab.id === context.value.tabId) }
-function closeMenu() { context.value.open = false }
+function closeMenu() { context.value = {...context.value, open: false} }
 function openMenu(event: MouseEvent, tab: HistoryTab) {
     const width = 176
     context.value = {open: true, x: Math.max(8, Math.min(event.clientX, innerWidth - width - 8)), y: Math.max(8, Math.min(event.clientY, innerHeight - 170)), tabId: tab.id}
@@ -61,7 +61,7 @@ onBeforeUnmount(() => {
     </div>
   </nav>
   <Teleport to="body">
-    <div v-if="menu" class="hk-history-tabs__menu" :style="{left: `${context.value.x}px`, top: `${context.value.y}px`}" @click.stop @contextmenu.prevent>
+    <div v-if="menu" class="hk-history-tabs__menu" :style="{left: `${context.x}px`, top: `${context.y}px`}" @click.stop @contextmenu.prevent>
       <button type="button" @click="run('refresh')">刷新</button>
       <button type="button" @click="run('close-current')">关闭当前页面</button>
       <button type="button" :disabled="tabs.length <= 1" @click="run('close-others')">关闭其他页面</button>
@@ -76,7 +76,7 @@ onBeforeUnmount(() => {
   min-height: 40px;
   box-sizing: border-box;
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   min-width: 0;
   background: #ffffff;
   border-bottom: 1px solid #cbd5e1;
@@ -103,7 +103,7 @@ onBeforeUnmount(() => {
   flex: 1 1 auto;
   height: 100%;
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   box-sizing: border-box;
   padding-left: 4px;
   overflow-x: auto;
@@ -113,14 +113,13 @@ onBeforeUnmount(() => {
 .hk-history-tabs__list::-webkit-scrollbar { display: none; }
 
 .hk-history-tabs__item {
-  height: 34px;
+  height: 32px;
   min-width: max-content;
   display: flex;
   align-items: stretch;
   box-sizing: border-box;
   border: 1px solid #cbd5e1;
-  border-bottom: 0;
-  border-radius: 4px 4px 0 0;
+  border-radius: 6px;
   background: #f1f5f9;
   color: #475569;
 }
@@ -135,8 +134,8 @@ onBeforeUnmount(() => {
 
 .hk-history-tabs__tab,
 .hk-history-tabs__close {
-  height: 33px;
-  min-height: 33px;
+  height: 30px;
+  min-height: 30px;
   border: 0;
   background: transparent;
   color: inherit;
@@ -209,7 +208,7 @@ onBeforeUnmount(() => {
 @media (max-width: 760px) {
   .hk-history-tabs { height: 38px; min-height: 38px; }
   .hk-history-tabs__home { width: 48px; flex-basis: 48px; height: 37px; font-size: 22px; }
-  .hk-history-tabs__item { height: 32px; }
-  .hk-history-tabs__tab, .hk-history-tabs__close { height: 31px; min-height: 31px; }
+  .hk-history-tabs__item { height: 30px; }
+  .hk-history-tabs__tab, .hk-history-tabs__close { height: 28px; min-height: 28px; }
 }
 </style>

@@ -35,7 +35,8 @@ onMounted(fetchLogs)
 </script>
 
 <template>
-  <AppShell :accent="service.accent" :env-label="runtimeEnv.appEnv" :title="`${service.title} / 上传文件日志`">
+  <AppShell :accent="service.accent" :env-label="runtimeEnv.appEnv" :title="`${service.title} / 上传文件日志`"
+            description="查询文件上传、下载及存储操作记录。">
     <div class="log-page">
       <section class="hk-panel">
         <SystemDynamicQueryBar :loading="loading" :query="query" @reset="reset" @search="search" />
@@ -43,7 +44,7 @@ onMounted(fetchLogs)
       <section class="hk-panel log-results">
         <div class="log-summary"><div><p class="hk-eyebrow">日志总数</p><h2 class="hk-card-title">{{ total }}</h2></div></div>
         <p v-if="errorMessage" class="log-error">{{ errorMessage }}</p>
-        <div v-if="rows.length" class="log-table-wrap">
+        <div v-if="rows.length" class="log-table-wrap system-table-layout-wrap">
           <table class="log-table system-table--managed"><thead><tr>
             <th v-if="hasColumn('fileLogId')" data-column-code="fileLogId">日志编号</th>
             <th v-if="hasColumn('businessType')" data-column-code="businessType">业务类型</th>

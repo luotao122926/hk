@@ -153,6 +153,7 @@ function reset() {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 14px;
+  column-gap: 16px;
   flex: 1 1 0;
   min-width: 0;
 }
@@ -161,6 +162,7 @@ function reset() {
   display: grid;
   gap: 8px;
   min-width: 0;
+  position: relative;
 }
 
 .system-dynamic-query-bar__field.is-date-range {
@@ -175,6 +177,7 @@ function reset() {
 
 .system-dynamic-query-bar__field > input {
   width: 100%;
+  min-width: 0;
   min-height: 42px;
   padding: 0 13px;
   border: 1.5px solid #c9dbe9;
@@ -185,6 +188,9 @@ function reset() {
   font: inherit;
   font-size: 14px;
   font-weight: 600;
+  box-sizing: border-box;
+  position: relative;
+  z-index: 1;
 }
 
 .system-dynamic-query-bar__field > input:focus {

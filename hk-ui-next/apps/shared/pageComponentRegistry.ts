@@ -1,0 +1,178 @@
+import {type Component, defineAsyncComponent} from 'vue'
+import type {PermissionPage} from '@hk/core'
+
+const CustomersPage = defineAsyncComponent(() => import('../basic-data/src/pages/CustomersPage.vue'))
+const EquipmentsPage = defineAsyncComponent(() => import('../basic-data/src/pages/EquipmentsPage.vue'))
+const ItemsPage = defineAsyncComponent(() => import('../basic-data/src/pages/ItemsPage.vue'))
+const ItemSpecificationsPage = defineAsyncComponent(() => import('../basic-data/src/pages/ItemSpecificationsPage.vue'))
+const ItemSubstitutesPage = defineAsyncComponent(() => import('../basic-data/src/pages/ItemSubstitutesPage.vue'))
+const OrganizationsPage = defineAsyncComponent(() => import('../basic-data/src/pages/OrganizationsPage.vue'))
+const ProductGroupsPage = defineAsyncComponent(() => import('../basic-data/src/pages/ProductGroupsPage.vue'))
+const ProductGroupSpecificationsPage = defineAsyncComponent(
+    () => import('../basic-data/src/pages/ProductGroupSpecificationsPage.vue')
+)
+const ProductionLinesPage = defineAsyncComponent(() => import('../basic-data/src/pages/ProductionLinesPage.vue'))
+const ToolsPage = defineAsyncComponent(() => import('../basic-data/src/pages/ToolsPage.vue'))
+const WarehousesPage = defineAsyncComponent(() => import('../basic-data/src/pages/WarehousesPage.vue'))
+const StandardBomsPage = defineAsyncComponent(() => import('../basic-data/src/pages/StandardBomsPage.vue'))
+// 系统日志页面属于跨平台公共资源，业务平台按权限展示同一套页面组件。
+const SystemLogininforsPage = defineAsyncComponent(() => import('../system/src/pages/SystemLogininforsPage.vue'))
+const SystemOperlogsPage = defineAsyncComponent(() => import('../system/src/pages/SystemOperlogsPage.vue'))
+const SystemMessagesPage = defineAsyncComponent(() => import('../system/src/pages/SystemMessagesPage.vue'))
+const SystemFileOperationLogsPage = defineAsyncComponent(
+    () => import('../system/src/pages/SystemFileOperationLogsPage.vue')
+)
+const SystemUsersPage = defineAsyncComponent(() => import('../system/src/pages/SystemUsersPage.vue'))
+const SystemRolesPage = defineAsyncComponent(() => import('../system/src/pages/SystemRolesPage.vue'))
+const SystemDeptsPage = defineAsyncComponent(() => import('../system/src/pages/SystemDeptsPage.vue'))
+const SystemPostsPage = defineAsyncComponent(() => import('../system/src/pages/SystemPostsPage.vue'))
+const SystemConfigsPage = defineAsyncComponent(() => import('../system/src/pages/SystemConfigsPage.vue'))
+const SystemModulesPage = defineAsyncComponent(() => import('../system/src/pages/SystemModulesPage.vue'))
+const SystemNoticesPage = defineAsyncComponent(() => import('../system/src/pages/SystemNoticesPage.vue'))
+const SystemMenusPage = defineAsyncComponent(() => import('../system/src/pages/SystemMenusPage.vue'))
+const SystemPagesPage = defineAsyncComponent(() => import('../system/src/pages/SystemPagesPage.vue'))
+const SystemBtnsPage = defineAsyncComponent(() => import('../system/src/pages/SystemBtnsPage.vue'))
+const SystemColumnsPage = defineAsyncComponent(() => import('../system/src/pages/SystemColumnsPage.vue'))
+const SystemDictTypesPage = defineAsyncComponent(() => import('../system/src/pages/SystemDictTypesPage.vue'))
+const SystemDictDataPage = defineAsyncComponent(() => import('../system/src/pages/SystemDictDataPage.vue'))
+const SystemTenantsPage = defineAsyncComponent(() => import('../system/src/pages/SystemTenantsPage.vue'))
+const SystemProfilePage = defineAsyncComponent(() => import('../system/src/pages/SystemProfilePage.vue'))
+const SystemRoleUsersPage = defineAsyncComponent(() => import('../system/src/pages/SystemRoleUsersPage.vue'))
+const SystemCalculationRulesPage = defineAsyncComponent(() => import('../system/src/pages/SystemCalculationRulesPage.vue'))
+const SystemDataSourceConfigsPage = defineAsyncComponent(() => import('../system/src/pages/SystemDataSourceConfigsPage.vue'))
+const SystemIntegrationApisPage = defineAsyncComponent(() => import('../system/src/pages/SystemIntegrationApisPage.vue'))
+const SystemBlankPage = defineAsyncComponent(() => import('../system/src/pages/SystemBlankPage.vue'))
+
+const pageComponents: Record<string, Component> = {
+    customers: CustomersPage,
+    'customer-information': CustomersPage,
+    'hk-basic-data/customers/index': CustomersPage,
+    'hk-demand/ibp/customer-information/index': CustomersPage,
+    equipments: EquipmentsPage,
+    'equipment-information': EquipmentsPage,
+    'hk-basic-data/equipments/index': EquipmentsPage,
+    'hk-demand/ibp/equipment-information/index': EquipmentsPage,
+    item: ItemsPage,
+    items: ItemsPage,
+    'material-data': ItemsPage,
+    'hk-basic-data/items/index': ItemsPage,
+    'hk-demand/ibp/material-data/index': ItemsPage,
+    'item-specifications': ItemSpecificationsPage,
+    'hk-basic-data/item-specifications/index': ItemSpecificationsPage,
+    'item-substitutes': ItemSubstitutesPage,
+    'substitute-material-data': ItemSubstitutesPage,
+    'hk-basic-data/item-substitutes/index': ItemSubstitutesPage,
+    'hk-demand/ibp/substitute-material-data/index': ItemSubstitutesPage,
+    organizations: OrganizationsPage,
+    'production-organization': OrganizationsPage,
+    'hk-basic-data/organizations/index': OrganizationsPage,
+    'hk-demand/ibp/production-organization/index': OrganizationsPage,
+    'product-groups': ProductGroupsPage,
+    'product-group': ProductGroupsPage,
+    'hk-basic-data/product-groups/index': ProductGroupsPage,
+    'hk-demand/ibp/product-group/index': ProductGroupsPage,
+    'product-group-specifications': ProductGroupSpecificationsPage,
+    'hk-basic-data/product-group-specifications/index': ProductGroupSpecificationsPage,
+    'production-lines': ProductionLinesPage,
+    'production-line': ProductionLinesPage,
+    'hk-basic-data/production-lines/index': ProductionLinesPage,
+    'hk-demand/ibp/production-line/index': ProductionLinesPage,
+    tools: ToolsPage,
+    'tooling-information': ToolsPage,
+    'hk-basic-data/tools/index': ToolsPage,
+    'hk-demand/ibp/tooling-information/index': ToolsPage,
+    warehouses: WarehousesPage,
+    'warehouse-information': WarehousesPage,
+    'hk-basic-data/warehouses/index': WarehousesPage,
+    'hk-demand/ibp/warehouse-information/index': WarehousesPage,
+    'ibp-standard-bom-data': StandardBomsPage,
+    'ibp/standard-bom-data': StandardBomsPage,
+    'hk-basic-data/standard-bom-data/index': StandardBomsPage
+    ,
+    // 日志管理公共页面（系统平台、业务平台统一复用）
+    logininfor: SystemLogininforsPage,
+    logininfors: SystemLogininforsPage,
+    'login-infor': SystemLogininforsPage,
+    'system/logininfor': SystemLogininforsPage,
+    operlog: SystemOperlogsPage,
+    operlogs: SystemOperlogsPage,
+    'operation-log': SystemOperlogsPage,
+    'system/operlog': SystemOperlogsPage,
+    message: SystemMessagesPage,
+    messages: SystemMessagesPage,
+    'message-log': SystemMessagesPage,
+    'system/message': SystemMessagesPage,
+    fileoperationlog: SystemFileOperationLogsPage,
+    'file-operation-log': SystemFileOperationLogsPage,
+    'file-operation-logs': SystemFileOperationLogsPage,
+    fileOperationLog: SystemFileOperationLogsPage,
+    'system/fileoperationlog': SystemFileOperationLogsPage,
+    users: SystemUsersPage,
+    user: SystemUsersPage,
+    roles: SystemRolesPage,
+    role: SystemRolesPage,
+    depts: SystemDeptsPage,
+    dept: SystemDeptsPage,
+    posts: SystemPostsPage,
+    post: SystemPostsPage,
+    configs: SystemConfigsPage,
+    config: SystemConfigsPage,
+    systems: SystemModulesPage,
+    system: SystemModulesPage,
+    notices: SystemNoticesPage,
+    notice: SystemNoticesPage,
+    menus: SystemMenusPage,
+    menu: SystemMenusPage,
+    pages: SystemPagesPage,
+    page: SystemPagesPage,
+    buttons: SystemBtnsPage,
+    btn: SystemBtnsPage,
+    columns: SystemColumnsPage,
+    column: SystemColumnsPage,
+    dicts: SystemDictTypesPage,
+    dict: SystemDictTypesPage,
+    'dict-data': SystemDictDataPage,
+    tenants: SystemTenantsPage,
+    tenant: SystemTenantsPage,
+    profile: SystemProfilePage,
+    'personal-profile': SystemProfilePage,
+    'profile/:activetab?': SystemProfilePage,
+    'role-users': SystemRoleUsersPage,
+    'roles/users': SystemRoleUsersPage,
+    'roles/:roleid/users': SystemRoleUsersPage,
+    'calculation-rules': SystemCalculationRulesPage,
+    calculationrule: SystemCalculationRulesPage,
+    'calculation-rule': SystemCalculationRulesPage,
+    'data-source-configs': SystemDataSourceConfigsPage,
+    datasourceconfig: SystemDataSourceConfigsPage,
+    'data-source-config': SystemDataSourceConfigsPage,
+    interfaces: SystemIntegrationApisPage,
+    swagger: SystemIntegrationApisPage,
+    'system-interface': SystemIntegrationApisPage,
+    'integration/api': SystemIntegrationApisPage
+    ,
+    'system-empty': SystemBlankPage
+}
+
+function normalizePageIdentifier(value?: string) {
+    return String(value || '')
+        .trim()
+        .replace(/^\/+|\/+$/g, '')
+        .toLowerCase()
+}
+
+export function resolvePageComponent(page: PermissionPage) {
+    const identifiers = [page.routeName, page.path, page.component]
+        .map(normalizePageIdentifier)
+        .filter(Boolean)
+
+    return identifiers.map(identifier => pageComponents[identifier]).find(Boolean)
+}
+
+export function hasPageComponent(page: PermissionPage) {
+    return Boolean(resolvePageComponent(page))
+}
+
+export function getPageComponent(identifier: string) {
+    return pageComponents[normalizePageIdentifier(identifier)] || SystemBlankPage
+}

@@ -112,8 +112,8 @@ onMounted(fetchLogininfors)
           </div>
         </div>
         <p v-if="errorMessage" class="login-error">{{ errorMessage }}</p>
-        <div v-if="hasRows" class="login-table-wrap">
-          <table class="login-table">
+        <div v-if="hasRows" class="login-table-wrap system-table-layout-wrap">
+          <table class="login-table system-table--managed">
             <thead>
             <tr>
               <th></th>
@@ -205,12 +205,14 @@ onMounted(fetchLogininfors)
 }
 
 .login-table-wrap {
-  overflow: visible;
+  min-height: 0;
 }
 
 .login-table {
   width: 100%;
-  border-collapse: collapse;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
 }
 
 .login-table th, .login-table td {
@@ -218,6 +220,9 @@ onMounted(fetchLogininfors)
   border-bottom: 1px solid rgba(148, 163, 184, 0.2);
   text-align: left;
   font-size: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .login-table th {
@@ -250,4 +255,3 @@ onMounted(fetchLogininfors)
   text-align: center;
 }
 </style>
-
