@@ -87,7 +87,7 @@ defineProps<{
   box-sizing: border-box;
   display: flex;
   overflow: hidden;
-  padding: 20px 30px;
+  padding: 8px 12px;
 }
 
 .hk-workspace-content > :deep(*) {

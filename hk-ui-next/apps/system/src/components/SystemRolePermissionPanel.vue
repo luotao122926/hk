@@ -90,12 +90,12 @@ const permissionSummary = computed(() => ({
     <footer class="role-permission-footer">
       <span>权限修改仅对当前选中角色生效</span>
       <div class="role-permission-actions">
-        <button :disabled="loading || saving || !role" data-button-name="重置" type="button" @click="emit('reset')">
+        <button :disabled="loading || saving || !role" class="system-btn system-btn--ghost" data-button-name="重置" type="button" @click="emit('reset')">
           重置
         </button>
         <button
             :disabled="loading || saving || !role"
-            class="role-permission-save"
+            class="system-btn system-btn--primary role-permission-save"
             data-button-name="保存权限"
             type="button"
             @click="emit('save')"
@@ -214,7 +214,7 @@ const permissionSummary = computed(() => ({
 .role-permission-tree {
   flex: 1;
   min-height: 0;
-  padding: 14px 18px 18px;
+  padding: 10px 14px 14px;
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-gutter: stable;
@@ -244,19 +244,6 @@ const permissionSummary = computed(() => ({
 
 .role-permission-actions {
   gap: 8px;
-}
-
-.role-permission-actions button {
-  border: 1px solid rgba(148, 163, 184, 0.4);
-  background: #fff;
-  color: #334155;
-  cursor: pointer;
-}
-
-.role-permission-actions button.role-permission-save {
-  border-color: #2563eb;
-  background: #2563eb;
-  color: #fff;
 }
 
 .role-permission-actions button:disabled {

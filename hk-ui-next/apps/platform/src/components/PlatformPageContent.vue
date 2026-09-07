@@ -1,6 +1,6 @@
 <script lang="ts" setup>
-import {computed, provide} from 'vue'
-import {getUserProfile, type PermissionPage} from '@hk/core'
+import {computed, onMounted, provide} from 'vue'
+import {type PermissionPage, usePagePermissions} from '@hk/core'
 import {resolvePageComponent} from '../../../shared/pageComponentRegistry'
 import {SYSTEM_PAGE_ACCESS_KEY} from '../../../system/src/composables/systemPageAccess'
 import {SYSTEM_BUTTON_ACCESS_KEY, vSystemButtonAccess} from '../../../system/src/directives/systemButtonAccess'
@@ -13,34 +13,45 @@ import '../../../basic-data/src/assets/basic-data-ui.css'
 
 const props = defineProps<{
   page: PermissionPage
+  systemId?: string | number
+  menuId?: string | number
 }>()
 
 const pageComponent = computed(() => resolvePageComponent(props.page))
 const pageComponentKey = computed(() => `${String(props.page.pageId)}:${String(props.page.routeName || '')}`)
-const unrestricted = computed(() => String(getUserProfile()?.userId || '') === '1')
+const pagePermissions = usePagePermissions({
+  systemId: props.systemId,
+  menuId: props.menuId,
+  pageId: props.page.pageId
+})
+const unrestricted = pagePermissions.unrestricted
 const buttonAccess = computed(() => ({
-  buttonIds: props.page.btns.map(button => button.btnId),
-  buttons: props.page.btns,
-  loaded: true,
+  buttonIds: pagePermissions.buttonIds.value,
+  buttons: pagePermissions.buttons.value,
+  loaded: pagePermissions.loaded.value,
   unrestricted: unrestricted.value
 }))
 const columnAccess = computed(() => ({
-  columns: props.page.columns,
-  loaded: true,
-  unrestricted: unrestricted.value || props.page.columnPermissionConfigured === false,
+  columns: pagePermissions.columns.value,
+  loaded: pagePermissions.loaded.value,
+  unrestricted: pagePermissions.columnUnrestricted.value,
   showAssociationColumnsInTable: false,
   associationColumnCodes: []
 }))
 
 provide(SYSTEM_BUTTON_ACCESS_KEY, buttonAccess)
 provide(SYSTEM_PAGE_ACCESS_KEY, computed(() => ({
-  columns: props.page.columns,
-  columnCodes: props.page.columns.map(column => column.code),
-  loaded: true,
-  unrestricted: unrestricted.value || props.page.columnPermissionConfigured === false,
+  columns: pagePermissions.columns.value,
+  columnCodes: pagePermissions.columnCodes.value,
+  loaded: pagePermissions.loaded.value,
+  unrestricted: pagePermissions.columnUnrestricted.value,
   showAssociationColumnsInTable: false,
   associationColumnCodes: []
 })))
+
+onMounted(() => {
+  void pagePermissions.load()
+})
 
 function handleTableSortChange(event: Event) {
   const table = event.target instanceof HTMLTableElement ? event.target : null
@@ -58,7 +69,7 @@ function handleTableSortChange(event: Event) {
 <template>
   <div v-if="pageComponent" v-system-button-access="buttonAccess" v-system-column-access="columnAccess"
        v-system-table-layout v-system-table-sort v-system-table-truncate
-       class="platform-page-content__view system-main system-content"
+       class="platform-page-content__view system-content"
        @system-table-sort-change="handleTableSortChange">
     <component :is="pageComponent" :key="pageComponentKey" embedded/>
   </div>
@@ -131,59 +142,4 @@ function handleTableSortChange(event: Event) {
   flex: 1 1 auto;
 }
 
-.platform-page-content__view :deep(.hk-panel) {
-  border-radius: 22px;
-  background: rgba(255, 255, 255, 0.92);
-  box-shadow: 0 18px 45px rgba(15, 23, 42, 0.07);
-  /* Keep embedded pages identical to pages rendered by SystemLayout. */
-  padding: 24px;
-}
-
-.platform-page-content__view :deep(.system-table-layout-wrap) {
-  width: 100%;
-  overflow-x: hidden !important;
-  container-type: inline-size;
-}
-
-.platform-page-content__view :deep(table.system-table--managed) {
-  width: var(--system-table-width) !important;
-  min-width: var(--system-table-width) !important;
-}
-
-.platform-page-content__view :deep(table.system-table--managed th),
-.platform-page-content__view :deep(table.system-table--managed td) {
-  box-sizing: border-box;
-  width: var(--system-data-column-width);
-  min-width: var(--system-data-column-width);
-  max-width: var(--system-data-column-width);
-}
-
-.platform-page-content__view :deep(table.system-table--managed th.system-table-operation-column),
-.platform-page-content__view :deep(table.system-table--managed td.system-table-operation-cell) {
-  width: var(--system-operation-column-width);
-  min-width: var(--system-operation-column-width);
-  max-width: var(--system-operation-column-width);
-}
-
-.platform-page-content__view :deep(.system-table-layout-scrollbar) {
-  width: 100%;
-  flex: 0 0 auto;
-  margin-top: auto;
-  overflow-x: auto;
-  overflow-y: hidden;
-  container-type: inline-size;
-  scrollbar-width: thin;
-}
-
-.platform-page-content__view :deep(.system-table-layout-scrollbar[hidden]) {
-  display: none;
-}
-
-.platform-page-content__view :deep(.system-table-layout-scrollbar__track) {
-  height: 1px;
-}
-
-.platform-page-content__view :deep(.system-table-layout-scrollbar:not([hidden]) + .system-pagination) {
-  margin-top: 0;
-}
 </style>

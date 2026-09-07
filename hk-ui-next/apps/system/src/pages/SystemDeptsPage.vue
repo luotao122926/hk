@@ -165,11 +165,12 @@ onMounted(fetchDepts)
                 <div class="dept-row-actions">
                   <button class="dept-link" data-button-name="编辑" @click="openEditForm(item.row.deptId || '')">编辑
                   </button>
-                  <button class="dept-link" data-button-name="新增子部门" @click="openCreateForm(item.row)">新增子部门
-                  </button>
                   <button v-if="item.row.parentId !== 0" class="dept-link dept-link--danger" data-button-name="删除"
                           @click="handleDelete(item.row.deptId || '')">删除
                   </button>
+                  <SystemMoreActions>
+                    <button class="dept-link" data-button-name="新增子部门" @click="openCreateForm(item.row)">新增子部门</button>
+                  </SystemMoreActions>
                 </div>
               </td>
             </tr>
@@ -366,4 +367,3 @@ onMounted(fetchDepts)
   text-align: center;
 }
 </style>
-

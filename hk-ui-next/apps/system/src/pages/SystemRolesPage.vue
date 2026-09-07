@@ -9,6 +9,7 @@ import SystemRoleFormDialog from '../components/SystemRoleFormDialog.vue'
 import SystemRoleListPanel from '../components/SystemRoleListPanel.vue'
 import SystemRolePermissionPanel from '../components/SystemRolePermissionPanel.vue'
 import SystemRoleTenantScopeDialog from '../components/SystemRoleTenantScopeDialog.vue'
+import SystemExcelActions from '../components/SystemExcelActions.vue'
 import {useSystemRoles} from '../composables/useSystemRoles'
 
 const service = getService('system')
@@ -147,7 +148,19 @@ onMounted(fetchRoles)
           @tenant-scope="openTenantScope"
           @page-change="fetchRoles"
           @toggle-status="handleToggleStatus"
-      />
+      >
+        <template #excelActions>
+          <SystemExcelActions
+              business-type="role"
+              embedded
+              filename="角色数据.xlsx"
+              :has-rows="rows.length > 0"
+              :query="query"
+              service-name="system"
+              @imported="fetchRoles"
+          />
+        </template>
+      </SystemRoleListPanel>
 
       <SystemRolePermissionPanel
           :error-message="permissionError"
@@ -214,4 +227,3 @@ onMounted(fetchRoles)
   }
 }
 </style>
-

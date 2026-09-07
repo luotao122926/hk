@@ -35,6 +35,10 @@ const emit = defineEmits<{
   pageChange: []
 }>()
 
+defineSlots<{
+  excelActions(): unknown
+}>()
+
 function memberSummary(roleId?: string | number) {
   return roleId === undefined ? undefined : props.members[String(roleId)]
 }
@@ -79,15 +83,16 @@ function dataScopeLabel(value?: string) {
                            placeholder="请选择"/>
       </label>
       <div class="role-list-actions">
-        <button :disabled="loading" class="role-command role-command--primary" data-button-name="查询" type="button"
+        <button :disabled="loading" class="system-btn system-btn--secondary role-command role-command--primary" data-button-name="查询" type="button"
                 @click="emit('search')">
           {{ loading ? '查询中...' : '查询' }}
         </button>
-        <button class="role-command role-command--create" data-button-name="新增" type="button" @click="emit('create')">
+        <button class="system-btn system-btn--primary role-command role-command--create" data-button-name="新增" type="button" @click="emit('create')">
           新增
         </button>
         <SystemMoreActions>
-          <button class="role-command" data-button-name="重置" type="button" @click="emit('reset')">重置</button>
+          <button class="system-btn system-btn--ghost role-command" data-button-name="重置" type="button" @click="emit('reset')">重置</button>
+          <slot name="excelActions" />
         </SystemMoreActions>
       </div>
     </div>

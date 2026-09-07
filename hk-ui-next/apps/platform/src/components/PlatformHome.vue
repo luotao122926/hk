@@ -213,6 +213,8 @@ onMounted(() => {
             v-if="!showBlankPage && navigation.selectedItem.value && hasMappedPage"
             :key="selectedPageContextKey"
             :page="navigation.selectedItem.value.page"
+            :system-id="navigation.selectedSystem.value?.systemId"
+            :menu-id="navigation.selectedItem.value.menu.menuId"
         />
         <section v-else-if="!showBlankPage && navigation.selectedItem.value" class="platform-page">
           <header class="platform-page__header">
@@ -226,6 +228,8 @@ onMounted(() => {
             <PlatformPageContent
                 :key="selectedPageContextKey"
                 :page="navigation.selectedItem.value.page"
+                :system-id="navigation.selectedSystem.value?.systemId"
+                :menu-id="navigation.selectedItem.value.menu.menuId"
             />
           </div>
         </section>

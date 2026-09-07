@@ -74,6 +74,11 @@ function normalizedNodeType(node: TreeNode) {
   return String(node.menuType || '').toUpperCase()
 }
 
+function resourceNodeClass(node: TreeNode) {
+  const type = normalizedNodeType(node)
+  return type === 'BTN' ? 'is-button-resource' : `is-${type.toLowerCase()}`
+}
+
 function isResourceNode(node: TreeNode) {
   const type = normalizedNodeType(node)
   return type === 'BTN' || type === 'COLUMN'
@@ -131,9 +136,15 @@ function handleChildToggle(node: TreeNode, checked: boolean) {
 </script>
 
 <template>
-  <ul :class="{ 'resource-tree--nested': level > 0 }" class="resource-tree">
+  <ul
+      :class="{
+        'resource-tree--nested': level > 0,
+        'resource-tree--resources': !groupResources
+      }"
+      class="resource-tree"
+  >
     <li v-for="node in ordinaryNodes" :key="String(node.id)" class="resource-tree__item">
-      <div :class="`is-${normalizedNodeType(node).toLowerCase()}`" class="resource-tree__row">
+      <div :class="resourceNodeClass(node)" class="resource-tree__row">
         <SystemTreeToggleButton
             v-if="node.children?.length"
             :expanded="isExpanded(node)"
@@ -165,7 +176,7 @@ function handleChildToggle(node: TreeNode, checked: boolean) {
     <li
         v-for="group in resourceGroups"
         :key="groupKey(group.type)"
-        :class="`is-${group.type.toLowerCase()}`"
+        :class="group.type === 'BTN' ? 'is-button-resource' : 'is-column'"
         class="resource-tree__item resource-tree__group"
     >
       <div class="resource-tree__group-header">
@@ -202,12 +213,19 @@ function handleChildToggle(node: TreeNode, checked: boolean) {
 
 <style scoped>
 .resource-tree {
-  --system-tree-node-line-height: 18px;
+  --system-tree-node-line-height: 30px;
+  --system-tree-toggle-size: 22px;
   display: grid;
-  gap: 4px;
+  gap: 0;
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+/* 资源分组中的按钮、列权限使用同一套紧凑行布局。 */
+.resource-tree--resources {
+  --system-tree-node-line-height: 24px;
+  grid-auto-rows: 24px;
 }
 
 .resource-tree--nested {
@@ -217,10 +235,10 @@ function handleChildToggle(node: TreeNode, checked: boolean) {
 }
 
 .resource-tree__row {
-  min-height: 32px;
+  min-height: 30px;
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
 }
 
 .resource-tree__expand,
@@ -232,16 +250,19 @@ function handleChildToggle(node: TreeNode, checked: boolean) {
 .resource-tree__check {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   color: #1e293b;
   font-size: 13px;
+  font-weight: 500;
   line-height: var(--system-tree-node-line-height);
   cursor: pointer;
 }
 
 .resource-tree__check input {
-  width: 16px;
-  height: 16px;
+  width: 13px;
+  min-width: 13px;
+  height: 13px;
+  min-height: 13px;
   accent-color: #2563eb;
   cursor: pointer;
 }
@@ -256,13 +277,16 @@ function handleChildToggle(node: TreeNode, checked: boolean) {
 }
 
 .resource-tree__group {
-  margin: 4px 0;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  margin: 1px 0;
   border: 1px solid #dbe7f1;
   border-radius: 6px;
   background: #fbfdff;
 }
 
-.resource-tree__group.is-btn {
+.resource-tree__group.is-button-resource {
   border-left: 3px solid #2563eb;
 }
 
@@ -271,25 +295,31 @@ function handleChildToggle(node: TreeNode, checked: boolean) {
 }
 
 .resource-tree__group-header {
-  min-height: 36px;
-  padding: 3px 8px;
+  box-sizing: border-box;
+  flex: 0 0 28px;
+  min-height: 28px;
+  padding: 1px 8px;
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
 }
 
 .resource-tree__group-check {
   min-width: 0;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   color: #334155;
+  font-size: 13px;
+  line-height: 26px;
   cursor: pointer;
 }
 
 .resource-tree__group-check input {
-  width: 16px;
-  height: 16px;
+  width: 13px;
+  min-width: 13px;
+  height: 13px;
+  min-height: 13px;
   margin: 0;
   accent-color: #2563eb;
   cursor: pointer;
@@ -302,7 +332,7 @@ function handleChildToggle(node: TreeNode, checked: boolean) {
 
 .resource-tree__group-check > span:last-child {
   color: #64748b;
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .resource-tree__group.is-column .resource-tree__group-check input {
@@ -320,16 +350,52 @@ function handleChildToggle(node: TreeNode, checked: boolean) {
 }
 
 .resource-tree__group > .resource-tree--nested {
-  margin: 0 8px 8px 35px;
-  padding: 4px 0 2px 12px;
+  box-sizing: border-box;
+  flex: 0 0 auto;
+  width: 100%;
+  margin: 0;
+  padding: 0 8px 4px;
+  border-left: 0;
 }
 
-.resource-tree__row.is-btn .resource-tree__check {
+.resource-tree__row.is-button-resource .resource-tree__check {
   color: #1d4ed8;
+}
+
+.resource-tree__row.is-button-resource,
+.resource-tree__row.is-column {
+  min-height: 24px;
+}
+
+.resource-tree--resources > .resource-tree__item > .resource-tree__row,
+.resource-tree__row.is-button-resource,
+.resource-tree__row.is-column {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  align-items: center;
+  gap: 5px;
+  min-height: 24px;
+  height: 24px;
+}
+
+.resource-tree--resources > .resource-tree__item {
+  height: 24px;
+  min-height: 24px;
+  margin: 0;
+  padding: 0;
+}
+
+.resource-tree--resources > .resource-tree__item > .resource-tree__row .resource-tree__check,
+.resource-tree__row.is-button-resource .resource-tree__check,
+.resource-tree__row.is-column .resource-tree__check {
+  min-width: 0;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 24px;
 }
 
 .resource-tree__row.is-column .resource-tree__check {
   color: #0e7490;
 }
 </style>
-

@@ -7,6 +7,7 @@ import SystemDynamicQueryBar from '../components/SystemDynamicQueryBar.vue'
 import SystemPagination from '../components/SystemPagination.vue'
 import SystemAuditTableColumns from '../components/SystemAuditTableColumns.vue'
 import SystemPostFormDialog from '../components/SystemPostFormDialog.vue'
+import SystemExcelActions from '../components/SystemExcelActions.vue'
 import {useSystemPosts} from '../composables/useSystemPosts'
 
 const service = getService('system')
@@ -67,6 +68,17 @@ onMounted(fetchPosts)
         <SystemDynamicQueryBar :loading="loading" :query="query" @reset="handleReset" @search="handleSearch">
           <template #actions>
             <button class="post-btn post-btn--create" data-button-name="新增" @click="openCreateForm">新增</button>
+          </template>
+          <template #moreActions>
+            <SystemExcelActions
+                business-type="post"
+                embedded
+                filename="岗位数据.xlsx"
+                :has-rows="rows.length > 0"
+                :query="query"
+                service-name="system"
+                @imported="fetchPosts"
+            />
           </template>
         </SystemDynamicQueryBar>
       </section>
@@ -290,4 +302,3 @@ onMounted(fetchPosts)
   text-align: center;
 }
 </style>
-

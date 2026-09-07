@@ -114,7 +114,7 @@ function reset() {
       </label>
     </div>
     <div class="system-dynamic-query-bar__actions">
-      <button :disabled="loading" class="system-dynamic-query-bar__search" data-button-name="查询" type="button"
+      <button :disabled="loading" class="system-btn system-btn--primary system-dynamic-query-bar__search" data-button-name="查询" type="button"
               @click="search">
         {{ loading ? '查询中...' : '查询' }}
       </button>

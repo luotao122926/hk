@@ -9,29 +9,67 @@
     display: none !important;
 }
 
-.system-main button:not(.system-select__trigger),
-.system-main a[class*="-btn"] {
+/* 标准页面按钮模板：页面只提供语义类，尺寸和交互保持一致。 */
+.system-content :is(.system-btn, [class*="-btn"], [class*="-command"]) {
     box-sizing: border-box;
-    width: auto !important;
     min-width: max-content;
-    min-height: var(--system-control-height) !important;
-    height: var(--system-control-height) !important;
-    padding: 0 var(--system-control-padding-inline) !important;
-    border-radius: var(--system-control-radius) !important;
-    font-family: inherit;
-    font-size: var(--system-control-font-size) !important;
+    min-height: 34px !important;
+    padding: 0 8px !important;
+    border: 1px solid transparent;
+    border-radius: 8px !important;
+    font: inherit;
+    font-size: 13px !important;
+    font-weight: 600;
     line-height: 1;
-    letter-spacing: 0;
     white-space: nowrap;
+    cursor: pointer;
 }
 
-.system-main button:focus-visible,
-.system-main a[class*="-btn"]:focus-visible,
-.system-main input:focus-visible,
-.system-main select:focus-visible,
-.system-main textarea:focus-visible {
+.system-btn--primary,
+.system-content :is([class$="-btn--create"], [class$="-command--primary"]) {
+    background: #0788b5;
+    border-color: #0788b5;
+    color: #fff;
+    box-shadow: 0 5px 14px rgba(7, 136, 181, .2);
+}
+
+.system-btn--secondary,
+.system-content :is([class$="-btn--soft"], [class*="-command"]:not([class*="--primary"])) {
+    background: #16a34a;
+    border-color: #16a34a;
+    color: #fff;
+    box-shadow: 0 5px 14px rgba(22, 163, 74, .16);
+}
+
+.system-btn--ghost,
+.system-content :is([class$="-btn--plain"]) {
+    background: #fff;
+    border-color: #b9d0e1;
+    color: #16324a;
+    box-shadow: 0 3px 10px rgba(15, 53, 74, .08);
+}
+
+.system-btn--danger {
+    background: #dc2626;
+    border-color: #dc2626;
+    color: #fff;
+}
+
+.system-content :is(.system-btn, [class*="-btn"], [class*="-command"]):disabled {
+    opacity: .62;
+    cursor: not-allowed;
+}
+
+.system-content :is(.system-btn, [class*="-btn"], [class*="-command"]):focus-visible {
     outline: 2px solid #2563eb;
     outline-offset: 2px;
+}
+
+/* 标准查询与操作按钮沿用页面基准尺寸，避免被 34px 分页控件变量压缩。 */
+.system-content .system-dynamic-query-bar__search {
+    min-height: 34px !important;
+    height: 34px !important;
+    border-radius: 8px !important;
 }
 
 .system-content :is([class$="-toolbar"], .filters) {
@@ -120,6 +158,41 @@
 .system-content .hk-panel:has(> .system-pagination) {
     flex: 1 1 0;
     min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+/* 列表查询区与结果区保持连续的工作台表面，避免出现明显的卡片断层。 */
+.system-content :is(.hk-panel, .catalog-page > .hk-panel, .log-page > .hk-panel) {
+    border: 1px solid rgba(148, 163, 184, 0.12) !important;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.035) !important;
+    background: rgba(255, 255, 255, 0.78) !important;
+}
+
+.system-content :is([class$="-page"], .log-page, .catalog-page) {
+    gap: 10px !important;
+}
+
+/* 标准列表页统一使用同一条高度链，查询面板不参与结果区伸缩。 */
+.system-content .system-standard-page {
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    overflow: hidden;
+}
+
+.system-content .system-standard-filter-panel {
+    flex: 0 0 auto;
+}
+
+.system-content .system-standard-results-panel {
+    min-height: 0;
+    flex: 1 1 0;
     display: flex;
     flex-direction: column;
     overflow: hidden;
@@ -268,12 +341,16 @@
 .system-content table:has(th.system-table-operation-column) td.system-table-operation-cell {
     position: sticky;
     right: 0;
-    z-index: 5;
+    z-index: 30;
     box-sizing: border-box;
+    /* 列宽随当前可见操作由布局指令动态计算。fixed 布局下 max-content 会被视同 auto 压缩列宽，
+       行内最右的 ··· 将溢出表格右缘而被外层滚动容器裁切，故禁用 max-content。 */
     width: var(--system-operation-column-width);
-    min-width: var(--system-operation-column-width);
-    max-width: var(--system-operation-column-width);
+    min-width: var(--system-operation-column-width) !important;
+    max-width: var(--system-operation-column-width) !important;
+    padding-inline: 6px !important;
     white-space: nowrap;
+    overflow: visible;
     overflow-wrap: normal;
     word-break: normal;
     background: #ffffff;
@@ -283,7 +360,7 @@
 }
 
 .system-content table:has(th.system-table-operation-column) th.system-table-operation-column {
-    z-index: 12;
+    z-index: 40;
     isolation: isolate;
     background: #f8fafc !important;
 }
@@ -325,13 +402,14 @@
 
 .system-content :is([class$="-row-actions"], .row-actions) {
     display: flex !important;
-    width: 100%;
-    min-width: 0;
+    width: max-content !important;
+    min-width: max-content !important;
     align-items: center;
     justify-content: flex-start;
-    gap: 8px !important;
+    gap: 10px !important;
     flex-wrap: nowrap !important;
     white-space: nowrap;
+    overflow: visible;
 }
 
 .system-content .system-pagination {
@@ -339,32 +417,32 @@
 }
 
 /* 弹框统一：头部与底部操作区固定，内容区在弹框内部滚动 */
-.system-main :is(.dialog-panel, .dialog-card, .resource-dialog, .module-dialog-panel, .catalog-dialog) {
+.system-content :is(.dialog-panel, .dialog-card, .resource-dialog, .module-dialog-panel, .catalog-dialog) {
     display: flex !important;
     flex-direction: column !important;
     overflow: hidden !important;
 }
 
-.system-main :is(.dialog-panel, .dialog-card, .resource-dialog, .module-dialog-panel, .catalog-dialog) > * {
+.system-content :is(.dialog-panel, .dialog-card, .resource-dialog, .module-dialog-panel, .catalog-dialog) > * {
     flex: 0 0 auto;
 }
 
-.system-main :is(.dialog-panel, .dialog-card, .resource-dialog, .module-dialog-panel, .catalog-dialog) > :is(.dialog-grid, .role-list, .detail-grid, .resource-form-grid, .module-dialog-grid, .catalog-grid, .table-wrap) {
+.system-content :is(.dialog-panel, .dialog-card, .resource-dialog, .module-dialog-panel, .catalog-dialog) > :is(.dialog-grid, .role-list, .detail-grid, .resource-form-grid, .module-dialog-grid, .catalog-grid, .table-wrap) {
     flex: 1 1 auto !important;
     min-height: 0;
     overflow-y: auto !important;
     scrollbar-width: thin;
 }
 
-.system-main :is(.dialog-mask, .resource-dialog-mask, .module-dialog-mask) {
+.system-content :is(.dialog-mask, .resource-dialog-mask, .module-dialog-mask) {
     overflow: hidden !important;
 }
 
-.system-main :is(.dialog-panel, .dialog-card, .resource-dialog, .module-dialog-panel, .catalog-dialog) {
+.system-content :is(.dialog-panel, .dialog-card, .resource-dialog, .module-dialog-panel, .catalog-dialog) {
     max-height: calc(100vh - 48px) !important;
 }
 
-.system-main :is(.dialog-panel, .dialog-card, .resource-dialog, .module-dialog-panel, .catalog-dialog) > :is(.dialog-grid, .role-list, .detail-grid, .resource-form-grid, .module-dialog-grid, .catalog-grid, .table-wrap) {
+.system-content :is(.dialog-panel, .dialog-card, .resource-dialog, .module-dialog-panel, .catalog-dialog) > :is(.dialog-grid, .role-list, .detail-grid, .resource-form-grid, .module-dialog-grid, .catalog-grid, .table-wrap) {
     padding: 4px;
 }
 
@@ -527,13 +605,13 @@
 }
 
 /* ===== 浅色科技感弹框统一视觉（覆盖既有弹框壳） ===== */
-.system-main :is(.dialog-mask, .catalog-mask, .resource-dialog-mask, .module-dialog-mask, .job-log-mask) {
+.system-content :is(.dialog-mask, .catalog-mask, .resource-dialog-mask, .module-dialog-mask, .job-log-mask) {
     padding: 24px !important;
     background: rgba(23, 46, 66, .34) !important;
     place-items: center !important;
 }
 
-.system-main :is(.dialog-panel, .dialog-card, .catalog-dialog, .resource-dialog, .module-dialog-panel, .job-log-dialog) {
+.system-content :is(.dialog-panel, .dialog-card, .catalog-dialog, .resource-dialog, .module-dialog-panel, .job-log-dialog) {
     position: relative !important;
     border: 1px solid #cde3f2 !important;
     border-radius: 16px !important;
@@ -541,8 +619,8 @@
     box-shadow: 0 22px 50px rgba(24, 72, 108, .16), 0 0 0 1px rgba(0, 153, 204, .05) !important;
 }
 
-.system-main :is(.dialog-panel, .dialog-card, .catalog-dialog, .resource-dialog, .module-dialog-panel, .job-log-dialog)::before,
-.system-main :is(.dialog-panel, .dialog-card, .catalog-dialog, .resource-dialog, .module-dialog-panel, .job-log-dialog)::after {
+.system-content :is(.dialog-panel, .dialog-card, .catalog-dialog, .resource-dialog, .module-dialog-panel, .job-log-dialog)::before,
+.system-content :is(.dialog-panel, .dialog-card, .catalog-dialog, .resource-dialog, .module-dialog-panel, .job-log-dialog)::after {
     content: "" !important;
     position: absolute !important;
     width: 26px !important;
@@ -552,7 +630,7 @@
     pointer-events: none;
 }
 
-.system-main :is(.dialog-panel, .dialog-card, .catalog-dialog, .resource-dialog, .module-dialog-panel, .job-log-dialog)::before {
+.system-content :is(.dialog-panel, .dialog-card, .catalog-dialog, .resource-dialog, .module-dialog-panel, .job-log-dialog)::before {
     top: -1px;
     left: -1px;
     border-top: 3px solid;
@@ -560,7 +638,7 @@
     border-top-left-radius: 16px;
 }
 
-.system-main :is(.dialog-panel, .dialog-card, .catalog-dialog, .resource-dialog, .module-dialog-panel, .job-log-dialog)::after {
+.system-content :is(.dialog-panel, .dialog-card, .catalog-dialog, .resource-dialog, .module-dialog-panel, .job-log-dialog)::after {
     right: -1px;
     bottom: -1px;
     border-right: 3px solid;
@@ -568,14 +646,14 @@
     border-bottom-right-radius: 16px;
 }
 
-.system-main :is(.dialog-header, .module-dialog-header, .job-log-header, .catalog-dialog > header, .resource-dialog__header) {
+.system-content :is(.dialog-header, .module-dialog-header, .job-log-header, .catalog-dialog > header, .resource-dialog__header) {
     padding: 18px 26px 16px !important;
     border-bottom: 1px solid #dbe7f1 !important;
     border-radius: 15px 15px 0 0 !important;
     background: linear-gradient(90deg, #f3faff 0%, #ffffff 55%, #eaf7fc 100%) !important;
 }
 
-.system-main :is(.dialog-eyebrow, .module-dialog-eyebrow) {
+.system-content :is(.dialog-eyebrow, .module-dialog-eyebrow) {
     margin: 0 0 6px !important;
     color: #0099cc !important;
     font-size: 12px !important;
@@ -584,8 +662,8 @@
     text-transform: uppercase !important;
 }
 
-.system-main :is(.dialog-header, .module-dialog-header, .job-log-header, .catalog-dialog > header, .resource-dialog__header) h2,
-.system-main :is(.dialog-title, .module-dialog-title) {
+.system-content :is(.dialog-header, .module-dialog-header, .job-log-header, .catalog-dialog > header, .resource-dialog__header) h2,
+.system-content :is(.dialog-title, .module-dialog-title) {
     margin: 0 !important;
     color: #16324a !important;
     font-size: 22px !important;
@@ -593,7 +671,7 @@
     letter-spacing: .01em !important;
 }
 
-.system-main :is(.dialog-close, .module-dialog-close, .job-log-close) {
+.system-content :is(.dialog-close, .module-dialog-close, .job-log-close) {
     border: 1px solid #cde3f2 !important;
     border-radius: 9px !important;
     background: #ffffff !important;
@@ -605,36 +683,36 @@
     cursor: pointer !important;
 }
 
-.system-main :is(.dialog-close, .module-dialog-close, .job-log-close):hover {
+.system-content :is(.dialog-close, .module-dialog-close, .job-log-close):hover {
     background: #eef7fc !important;
     color: #0099cc !important;
 }
 
-.system-main :is(.dialog-grid, .catalog-grid, .resource-form-grid, .module-dialog-grid) {
+.system-content :is(.dialog-grid, .catalog-grid, .resource-form-grid, .module-dialog-grid) {
     display: grid !important;
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     gap: 15px 18px !important;
 }
 
-.system-main :is(.dialog-grid--single, .catalog-grid--single) {
+.system-content :is(.dialog-grid--single, .catalog-grid--single) {
     grid-template-columns: 1fr !important;
 }
 
-.system-main :is(.dialog-field, .module-dialog-field, .catalog-grid label, .resource-form-grid label, .job-log-field) {
+.system-content :is(.dialog-field, .module-dialog-field, .catalog-grid label, .resource-form-grid label, .job-log-field) {
     display: grid !important;
     gap: 7px !important;
     min-width: 0;
 }
 
-.system-main :is(.dialog-field, .module-dialog-field, .catalog-grid label, .resource-form-grid label, .job-log-field) > span,
-.system-main :is(.dialog-field, .module-dialog-field, .catalog-grid label, .resource-form-grid label, .job-log-field) > label {
+.system-content :is(.dialog-field, .module-dialog-field, .catalog-grid label, .resource-form-grid label, .job-log-field) > span,
+.system-content :is(.dialog-field, .module-dialog-field, .catalog-grid label, .resource-form-grid label, .job-log-field) > label {
     color: #3f5c74 !important;
     font-size: 13px !important;
     font-weight: 700 !important;
 }
 
-.system-main :is(.dialog-field, .module-dialog-field, .catalog-grid label, .resource-form-grid label, .job-log-field) input,
-.system-main :is(.dialog-field, .module-dialog-field, .catalog-grid label, .resource-form-grid label, .job-log-field) textarea {
+.system-content :is(.dialog-field, .module-dialog-field, .catalog-grid label, .resource-form-grid label, .job-log-field) input,
+.system-content :is(.dialog-field, .module-dialog-field, .catalog-grid label, .resource-form-grid label, .job-log-field) textarea {
     width: 100% !important;
     border: 1.5px solid #c9dbe9 !important;
     border-radius: 10px !important;
@@ -649,14 +727,14 @@
     box-sizing: border-box !important;
 }
 
-.system-main :is(.dialog-field, .module-dialog-field, .catalog-grid label, .resource-form-grid label, .job-log-field) input:focus,
-.system-main :is(.dialog-field, .module-dialog-field, .catalog-grid label, .resource-form-grid label, .job-log-field) textarea:focus {
+.system-content :is(.dialog-field, .module-dialog-field, .catalog-grid label, .resource-form-grid label, .job-log-field) input:focus,
+.system-content :is(.dialog-field, .module-dialog-field, .catalog-grid label, .resource-form-grid label, .job-log-field) textarea:focus {
     border-color: #0099cc !important;
     box-shadow: 0 0 0 3px rgba(0, 153, 204, .11) !important;
 }
 
 /* 菜单授权树中的复选框不能继承表单输入框尺寸。 */
-.system-main .module-menu-field .system-menu-tree__selection input {
+.system-content .module-menu-field .system-menu-tree__selection input {
     width: 15px !important;
     min-width: 15px !important;
     height: 15px !important;
@@ -668,13 +746,13 @@
     box-sizing: border-box !important;
 }
 
-.system-main .module-menu-field .system-menu-tree__selection input:focus,
-.system-main .module-menu-field .system-menu-tree__selection input:focus-visible {
+.system-content .module-menu-field .system-menu-tree__selection input:focus,
+.system-content .module-menu-field .system-menu-tree__selection input:focus-visible {
     outline: none !important;
     box-shadow: none !important;
 }
 
-.system-main :is(.dialog-footer, .dialog-actions, .module-dialog-actions, .catalog-dialog > footer, .resource-dialog__actions, .job-log-actions) {
+.system-content :is(.dialog-footer, .dialog-actions, .module-dialog-actions, .catalog-dialog > footer, .resource-dialog__actions, .job-log-actions) {
     padding: 16px 26px !important;
     border-top: 1px solid #dbe7f1 !important;
     border-radius: 0 0 15px 15px !important;
@@ -685,7 +763,7 @@
     gap: 10px !important;
 }
 
-.system-main :is(.dialog-btn, .dialog-submit, .dialog-cancel, .module-dialog-submit, .module-dialog-cancel, .job-log-btn, .btn) {
+.system-content :is(.dialog-btn, .dialog-submit, .dialog-cancel, .module-dialog-submit, .module-dialog-cancel, .job-log-btn, .btn) {
     border: 1px solid #b9d0e1 !important;
     border-radius: 10px !important;
     background: #ffffff !important;
@@ -699,34 +777,34 @@
     white-space: nowrap !important;
 }
 
-.system-main :is(.dialog-btn--ghost, .dialog-cancel, .module-dialog-cancel):hover,
-.system-main :is(.dialog-btn, .dialog-submit, .module-dialog-submit, .module-dialog-cancel, .job-log-btn, .btn):hover {
+.system-content :is(.dialog-btn--ghost, .dialog-cancel, .module-dialog-cancel):hover,
+.system-content :is(.dialog-btn, .dialog-submit, .module-dialog-submit, .module-dialog-cancel, .job-log-btn, .btn):hover {
     border-color: #0099cc !important;
     color: #0099cc !important;
 }
 
-.system-main :is(.dialog-submit, .module-dialog-submit) {
+.system-content :is(.dialog-submit, .module-dialog-submit) {
     border-color: #0099cc !important;
     background: #0099cc !important;
     color: #ffffff !important;
 }
 
-.system-main :is(.dialog-submit, .module-dialog-submit):hover {
+.system-content :is(.dialog-submit, .module-dialog-submit):hover {
     background: #0ba8dd !important;
     color: #ffffff !important;
 }
 
-.system-main :is(.dialog-submit, .module-dialog-submit):disabled {
+.system-content :is(.dialog-submit, .module-dialog-submit):disabled {
     opacity: .6;
     cursor: not-allowed;
 }
 
 @media (max-width: 760px) {
-    .system-main :is(.dialog-grid, .catalog-grid, .resource-form-grid, .module-dialog-grid) {
+    .system-content :is(.dialog-grid, .catalog-grid, .resource-form-grid, .module-dialog-grid) {
         grid-template-columns: 1fr !important;
     }
 
-    .system-main :is(.dialog-header, .dialog-footer, .dialog-actions, .module-dialog-header, .module-dialog-actions, .catalog-dialog > header, .catalog-dialog > footer) {
+    .system-content :is(.dialog-header, .dialog-footer, .dialog-actions, .module-dialog-header, .module-dialog-actions, .catalog-dialog > header, .catalog-dialog > footer) {
         padding-left: 17px !important;
         padding-right: 17px !important;
     }

@@ -82,8 +82,8 @@ onMounted(fetchMessages)
       :title="`${service.title} / 消息日志`"
       description="查看消息发件箱发送状态、失败原因和重发次数，并支持对失败消息执行表驱动重发。"
   >
-    <div class="message-page">
-      <section class="hk-panel">
+    <div class="system-standard-page message-page">
+      <section class="hk-panel system-standard-filter-panel">
         <SystemDynamicQueryBar :loading="loading" :query="query" @reset="handleReset" @search="handleSearch">
           <template #moreActions>
             <SystemExcelActions business-type="messageLog" embedded filename="消息日志.xlsx" :has-rows="rows.length > 0"
@@ -91,7 +91,7 @@ onMounted(fetchMessages)
           </template>
         </SystemDynamicQueryBar>
       </section>
-      <section class="hk-panel">
+      <section class="hk-panel system-standard-results-panel">
         <div class="message-summary">
           <div>
             <p class="hk-eyebrow">消息总数</p>
@@ -180,66 +180,14 @@ onMounted(fetchMessages)
 
 <style scoped>
 .message-page {
-  display: grid;
-  gap: 20px;
-}
-
-.message-toolbar {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 16px;
-}
-
-.message-field {
-  display: grid;
-  gap: 8px;
-}
-
-.message-field span {
-  color: #334155;
-  font-size: 13px;
-  font-weight: 700;
-}
-
-.message-field input,
-.message-field select {
   width: 100%;
-  border: 1px solid rgba(148, 163, 184, 0.35);
-  border-radius: 14px;
-  padding: 12px 14px;
-  background: #ffffff;
-  font-size: 14px;
-}
-
-.message-actions {
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
   display: flex;
-  align-items: end;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.message-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  padding: 0 16px;
-  border: none;
-  border-radius: 14px;
-  background: #16a34a;
-  color: #ffffff;
-  cursor: pointer;
-  font-weight: 700;
-  text-decoration: none;
-}
-
-.message-btn--plain {
-  background: #e2e8f0;
-  color: #0f172a;
-}
-
-.message-btn--soft {
-  background: #0f766e;
+  flex-direction: column;
+  gap: 10px;
+  overflow: hidden;
 }
 
 .message-summary {

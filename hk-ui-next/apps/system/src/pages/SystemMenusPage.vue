@@ -9,6 +9,7 @@ import SystemMenuCopyDialog from '../components/SystemMenuCopyDialog.vue'
 import SystemPagination from '../components/SystemPagination.vue'
 import SystemAuditTableColumns from '../components/SystemAuditTableColumns.vue'
 import SystemIcon from '../components/SystemIcon.vue'
+import SystemMoreActions from '../components/SystemMoreActions.vue'
 import {useSystemMenus} from '../composables/useSystemMenus'
 
 const service = getService('system')
@@ -174,14 +175,15 @@ onMounted(async () => {
               <SystemAuditTableColumns :row="item.row" mode="cells"/>
               <td>
                 <div class="menu-row-actions">
-                  <button class="menu-link" data-button-name="新增下级" @click="openCreateForm(item.row)">新增下级
-                  </button>
-                  <button class="menu-link" data-button-name="复制" @click="openCopyForm(item.row)">复制</button>
                   <button class="menu-link" data-button-name="编辑" @click="openEditForm(item.row.menuId || '')">编辑
                   </button>
                   <button class="menu-link menu-link--danger" data-button-name="删除"
                           @click="handleDelete(item.row.menuId || '', item.row.menuName)">删除
                   </button>
+                  <SystemMoreActions>
+                    <button class="menu-link" data-button-name="新增下级" @click="openCreateForm(item.row)">新增下级</button>
+                    <button class="menu-link" data-button-name="复制" @click="openCopyForm(item.row)">复制</button>
+                  </SystemMoreActions>
                 </div>
               </td>
             </tr>
@@ -420,4 +422,3 @@ onMounted(async () => {
   }
 }
 </style>
-

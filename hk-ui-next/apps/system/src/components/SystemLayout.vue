@@ -213,7 +213,7 @@ async function handleLogout() {
   min-width: 0;
   display: flex;
   overflow: hidden;
-  padding: 20px 30px;
+  padding: 8px 12px;
 }
 
 .system-content :deep(.hk-page) {

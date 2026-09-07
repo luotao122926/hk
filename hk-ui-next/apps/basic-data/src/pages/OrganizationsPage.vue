@@ -4,6 +4,7 @@ import {formatDisplayTime, showNotice} from '@hk/core'
 import OrganizationFormDialog from '../components/OrganizationFormDialog.vue'
 import SystemPagination from '../../../system/src/components/SystemPagination.vue'
 import SystemDynamicQueryBar from '../../../system/src/components/SystemDynamicQueryBar.vue'
+import SystemMoreActions from '../../../system/src/components/SystemMoreActions.vue'
 import {useOrganizations} from '../composables/useOrganizations'
 
 const {
@@ -86,11 +87,13 @@ onMounted(() => Promise.all([fetchOrganizations(), fetchOrganizationOptions()]))
             <td>{{ formatDisplayTime(row.createTime) || '-' }}</td>
             <td class="system-table-operation-cell">
               <div class="organization-row-actions basic-data-row-actions">
-                <button data-button-name="新增" type="button" @click="openCreateForm(row.id || 0)">新增</button>
                 <button data-button-name="编辑" type="button" @click="openEditForm(row.id || '')">编辑</button>
                 <button class="is-danger" data-button-name="删除" type="button"
                         @click="handleDelete(row.id || 0, row.orgName)">删除
                 </button>
+                <SystemMoreActions>
+                  <button data-button-name="新增" type="button" @click="openCreateForm(row.id || 0)">新增</button>
+                </SystemMoreActions>
               </div>
             </td>
           </tr>

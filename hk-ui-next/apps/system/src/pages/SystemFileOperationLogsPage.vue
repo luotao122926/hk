@@ -37,11 +37,11 @@ onMounted(fetchLogs)
 <template>
   <AppShell :accent="service.accent" :env-label="runtimeEnv.appEnv" :title="`${service.title} / 上传文件日志`"
             description="查询文件上传、下载及存储操作记录。">
-    <div class="log-page">
-      <section class="hk-panel">
+    <div class="system-standard-page log-page">
+      <section class="hk-panel system-standard-filter-panel">
         <SystemDynamicQueryBar :loading="loading" :query="query" @reset="reset" @search="search" />
       </section>
-      <section class="hk-panel log-results">
+      <section class="hk-panel log-results system-standard-results-panel">
         <div class="log-summary"><div><p class="hk-eyebrow">日志总数</p><h2 class="hk-card-title">{{ total }}</h2></div></div>
         <p v-if="errorMessage" class="log-error">{{ errorMessage }}</p>
         <div v-if="rows.length" class="log-table-wrap system-table-layout-wrap">
@@ -78,5 +78,60 @@ onMounted(fetchLogs)
 </template>
 
 <style scoped>
-.log-page{display:grid;gap:20px}.log-results{min-height:0;display:flex;flex-direction:column;overflow:hidden}.log-summary{margin-bottom:16px}.log-error{padding:12px 14px;background:#fef2f2;color:#b91c1c;border-radius:10px}.log-table-wrap{min-height:0;overflow:auto;flex:1}.log-table{width:100%;table-layout:fixed;border-collapse:collapse}.log-table th,.log-table td{min-width:0;padding:14px 12px;border-bottom:1px solid rgba(148,163,184,.2);text-align:left;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.log-table th{color:#475569;font-weight:700}.log-empty{padding:32px 0;color:#64748b;text-align:center}
+.log-page {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.log-results {
+  min-height: 0;
+}
+
+.log-summary {
+  margin-bottom: 16px;
+}
+
+.log-error {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+.log-table-wrap {
+  min-height: 0;
+  flex: 1;
+}
+
+.log-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+
+.log-table th,
+.log-table td {
+  min-width: 0;
+  padding: 14px 12px;
+  border-bottom: 1px solid rgba(148, 163, 184, .2);
+  text-align: left;
+  font-size: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.log-table th {
+  color: #475569;
+  font-weight: 700;
+}
+
+.log-empty {
+  padding: 32px 0;
+  color: #64748b;
+  text-align: center;
+}
 </style>

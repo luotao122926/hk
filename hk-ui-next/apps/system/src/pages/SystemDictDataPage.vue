@@ -23,7 +23,6 @@ const {
   rows,
   total,
   typeOptions,
-  currentType,
   query,
   hasRows,
   formOpen,
@@ -74,23 +73,8 @@ onMounted(initialize)
       :title="`${service.title} / 字典数据`"
       description="字典数据维护已经迁移到新的 system 子应用，可直接维护某个字典类型下的全部数据项，并支持导出当前列表。"
   >
-    <div class="dict-data-page">
-      <section class="hk-panel dict-data-summary">
-        <div>
-          <p class="hk-eyebrow">当前类型</p>
-          <h2 class="hk-card-title">{{ currentType?.dictName || (dictId ? `字典 ${dictId}` : '全部字典数据') }}</h2>
-          <p class="hk-card-desc">字典类型：{{ currentType?.dictType || '未限定' }}</p>
-        </div>
-        <div class="dict-data-links">
-          <SystemMoreActions>
-            <RouterLink class="dict-data-btn dict-data-btn--plain" data-button-access-ignore="true" to="/dicts">
-              返回字典类型
-            </RouterLink>
-          </SystemMoreActions>
-        </div>
-      </section>
-
-      <section class="hk-panel">
+    <div class="system-standard-page dict-data-page">
+      <section class="hk-panel system-standard-filter-panel">
         <div class="dict-data-toolbar">
           <label class="dict-data-field">
             <span>字典类型</span>
@@ -114,22 +98,28 @@ onMounted(initialize)
             </button>
             <button class="dict-data-btn dict-data-btn--create" data-button-name="新增" @click="openCreateForm">新增
             </button>
-            <SystemExcelActions
-                business-type="dictData"
-                filename="字典数据.xlsx"
-                :has-rows="rows.length > 0"
-                :query="query"
-                service-name="system"
-                @imported="fetchDictData"
-            >
-              <button class="dict-data-btn dict-data-btn--plain" data-button-name="重置" @click="handleReset">重置
-              </button>
-            </SystemExcelActions>
+            <SystemMoreActions>
+              <RouterLink class="dict-data-btn dict-data-btn--plain" data-button-access-ignore="true" to="/dicts">
+                返回字典类型
+              </RouterLink>
+              <SystemExcelActions
+                  business-type="dictData"
+                  embedded
+                  filename="字典数据.xlsx"
+                  :has-rows="rows.length > 0"
+                  :query="query"
+                  service-name="system"
+                  @imported="fetchDictData"
+              >
+                <button class="dict-data-btn dict-data-btn--plain" data-button-name="重置" @click="handleReset">重置
+                </button>
+              </SystemExcelActions>
+            </SystemMoreActions>
           </div>
         </div>
       </section>
 
-      <section class="hk-panel">
+      <section class="hk-panel system-standard-results-panel">
         <div class="dict-data-header">
           <div>
             <p class="hk-eyebrow">数据总数</p>
@@ -211,11 +201,17 @@ onMounted(initialize)
 
 <style scoped>
 .dict-data-page {
-  display: grid;
-  gap: 20px;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow: hidden;
 }
 
-.dict-data-summary, .dict-data-links, .dict-data-header {
+.dict-data-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -361,4 +357,3 @@ onMounted(initialize)
   text-align: center;
 }
 </style>
-

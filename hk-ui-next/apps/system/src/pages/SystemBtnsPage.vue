@@ -6,7 +6,7 @@ import {AppShell} from '@hk/ui/shell'
 import {getService, runtimeEnv} from '@hk/config/runtime'
 import {showNotice} from '@hk/core'
 import SystemBtnFormDialog from '../components/SystemBtnFormDialog.vue'
-import SystemMoreActions from '../components/SystemMoreActions.vue'
+import SystemExcelActions from '../components/SystemExcelActions.vue'
 import SystemPagination from '../components/SystemPagination.vue'
 import SystemAuditTableColumns from '../components/SystemAuditTableColumns.vue'
 import {useSystemBtns} from '../composables/useSystemBtns'
@@ -68,9 +68,16 @@ onMounted(async () => {
             </button>
             <button class="catalog-btn catalog-btn--create" data-button-name="新增" @click="state.openCreateForm">新增
             </button>
-            <SystemMoreActions>
+            <SystemExcelActions
+                business-type="btn"
+                filename="按钮数据.xlsx"
+                :has-rows="state.rows.length > 0"
+                :query="state.query"
+                service-name="system"
+                @imported="state.fetchBtns"
+            >
               <button class="catalog-btn catalog-btn--plain" data-button-name="重置" @click="reset">重置</button>
-            </SystemMoreActions>
+            </SystemExcelActions>
           </div>
         </div>
       </section>

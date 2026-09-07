@@ -10,6 +10,7 @@ import SystemUserPasswordDialog from '../components/SystemUserPasswordDialog.vue
 import SystemUserRoleDialog from '../components/SystemUserRoleDialog.vue'
 import SystemMoreActions from '../components/SystemMoreActions.vue'
 import SystemDynamicQueryBar from '../components/SystemDynamicQueryBar.vue'
+import SystemExcelActions from '../components/SystemExcelActions.vue'
 import SystemPagination from '../components/SystemPagination.vue'
 import {useSystemUsers} from '../composables/useSystemUsers'
 import {SYSTEM_PAGE_ACCESS_KEY} from '../composables/systemPageAccess'
@@ -187,6 +188,15 @@ onMounted(fetchUsers)
           <template #moreActions>
             <RouterLink class="users-btn users-btn--plain" data-button-name="个人中心" to="/profile/info">个人中心
             </RouterLink>
+            <SystemExcelActions
+                business-type="user"
+                embedded
+                filename="用户数据.xlsx"
+                :has-rows="rows.length > 0"
+                :query="query"
+                service-name="system"
+                @imported="fetchUsers"
+            />
           </template>
         </SystemDynamicQueryBar>
       </section>
@@ -227,14 +237,14 @@ onMounted(fetchUsers)
               </td>
               <td>
                 <div class="users-row-actions">
-                  <button class="users-link" data-button-name="启用|停用" @click="handleToggleStatus(row.userId)">
-                    {{ row.status === '0' ? '停用' : '启用' }}
-                  </button>
                   <button class="users-link" data-button-name="编辑" @click="openEditForm(row.userId)">编辑</button>
                   <button class="users-link users-link--danger" data-button-name="删除"
                           @click="handleDelete(row.userId)">删除
                   </button>
                   <SystemMoreActions>
+                    <button class="users-link" data-button-name="启用|停用" @click="handleToggleStatus(row.userId)">
+                      {{ row.status === '0' ? '停用' : '启用' }}
+                    </button>
                     <button class="users-link" data-button-name="重置密码" @click="openPasswordDialog(row)">重置密码
                     </button>
                     <button class="users-link" data-button-name="分配角色" @click="openRoleDialog(row.userId)">
@@ -428,6 +438,9 @@ onMounted(fetchUsers)
   display: flex;
   gap: 8px;
   flex-wrap: nowrap;
+  align-items: center;
+  min-width: max-content;
+  overflow: visible;
 }
 
 .users-link {
@@ -453,4 +466,3 @@ onMounted(fetchUsers)
   text-align: center;
 }
 </style>
-

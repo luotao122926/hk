@@ -5,6 +5,7 @@ import {getService, runtimeEnv} from '@hk/config/runtime'
 import {COLUMN_DATA_TYPE_OPTIONS, showNotice} from '@hk/core'
 import SystemColumnFormDialog from '../components/SystemColumnFormDialog.vue'
 import SystemDynamicQueryBar from '../components/SystemDynamicQueryBar.vue'
+import SystemExcelActions from '../components/SystemExcelActions.vue'
 import SystemPagination from '../components/SystemPagination.vue'
 import SystemAuditTableColumns from '../components/SystemAuditTableColumns.vue'
 import {useSystemColumns} from '../composables/useSystemColumns'
@@ -58,17 +59,21 @@ onMounted(async () => {
             <button class="catalog-btn catalog-btn--create" data-button-name="新增" type="button"
                     @click="state.openCreateForm">新增</button>
           </template>
+          <template #moreActions>
+            <SystemExcelActions
+                business-type="column"
+                embedded
+                filename="列配置.xlsx"
+                :has-rows="state.rows.length > 0"
+                :query="state.query"
+                service-name="system"
+                @imported="state.fetchColumns"
+            />
+          </template>
         </SystemDynamicQueryBar>
       </section>
 
       <section class="hk-panel catalog-results-panel">
-        <div class="catalog-summary">
-          <div>
-            <p class="hk-eyebrow">列总数</p>
-            <h2 class="hk-card-title">{{ state.total }}</h2>
-          </div>
-        </div>
-
         <p v-if="state.errorMessage" class="catalog-error">{{ state.errorMessage }}</p>
         <div v-if="state.hasRows" class="catalog-table-wrap system-table-layout-wrap">
           <table class="catalog-table system-table--managed">

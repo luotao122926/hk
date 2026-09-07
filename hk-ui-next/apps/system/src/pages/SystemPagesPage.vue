@@ -9,6 +9,8 @@ import SystemPageCopyDialog from '../components/SystemPageCopyDialog.vue'
 import SystemPagination from '../components/SystemPagination.vue'
 import SystemAuditTableColumns from '../components/SystemAuditTableColumns.vue'
 import SystemIcon from '../components/SystemIcon.vue'
+import SystemExcelActions from '../components/SystemExcelActions.vue'
+import SystemMoreActions from '../components/SystemMoreActions.vue'
 import {useSystemPages} from '../composables/useSystemPages'
 
 const service = getService('system')
@@ -56,6 +58,17 @@ onMounted(async () => {
           <template #actions>
             <button class="catalog-btn catalog-btn--create" data-button-name="新增" @click="state.openCreateForm">新增
             </button>
+          </template>
+          <template #moreActions>
+            <SystemExcelActions
+                business-type="page"
+                embedded
+                filename="页面数据.xlsx"
+                :has-rows="state.rows.length > 0"
+                :query="state.query"
+                service-name="system"
+                @imported="state.fetchPages"
+            />
           </template>
         </SystemDynamicQueryBar>
       </section>
@@ -118,13 +131,15 @@ onMounted(async () => {
               <SystemAuditTableColumns :row="row" mode="cells"/>
               <td>
                 <div class="catalog-row-actions">
-                  <button class="catalog-link" data-button-name="复制" @click="state.openCopyForm(row)">复制</button>
                   <button class="catalog-link" data-button-name="编辑" @click="state.openEditForm(row.pageId || '')">
                     编辑
                   </button>
                   <button class="catalog-link catalog-link--danger" data-button-name="删除"
                           @click="remove(row.pageId || '', row.pageName)">删除
                   </button>
+                  <SystemMoreActions>
+                    <button class="catalog-link" data-button-name="复制" @click="state.openCopyForm(row)">复制</button>
+                  </SystemMoreActions>
                 </div>
               </td>
             </tr>
@@ -312,4 +327,3 @@ onMounted(async () => {
   text-align: center;
 }
 </style>
-

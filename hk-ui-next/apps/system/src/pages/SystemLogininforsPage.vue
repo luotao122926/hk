@@ -2,7 +2,7 @@
 import {onMounted} from 'vue'
 import {AppShell} from '@hk/ui/shell'
 import {getService, runtimeEnv} from '@hk/config/runtime'
-import {formatDisplayTime, showNotice} from '@hk/core'
+import {formatDisplayTime} from '@hk/core'
 import SystemDynamicQueryBar from '../components/SystemDynamicQueryBar.vue'
 import SystemExcelActions from '../components/SystemExcelActions.vue'
 import SystemPagination from '../components/SystemPagination.vue'
@@ -11,18 +11,12 @@ import {useSystemLogininfors} from '../composables/useSystemLogininfors'
 const service = getService('system')
 const {
   loading,
-  cleaning,
-  unlocking,
   errorMessage,
   rows,
   total,
   query,
-  selectedIds,
-  selectedUserNames,
   hasRows,
   fetchLogininfors,
-  cleanAllLogininfors,
-  unlockUser,
   resetFilters
 } = useSystemLogininfors()
 
@@ -36,47 +30,6 @@ async function handleReset() {
   await fetchLogininfors()
 }
 
-async function handleClean() {
-  if (!await showNotice('确认清空全部登录日志吗？')) {
-    return
-  }
-  try {
-    await cleanAllLogininfors()
-  } catch (error) {
-    console.error(error)
-  }
-}
-
-async function handleUnlock() {
-  const userName = selectedUserNames.value[0]
-  if (!userName) {
-    return
-  }
-  if (!await showNotice(`确认解锁用户 ${userName} 吗？`)) {
-    return
-  }
-  try {
-    await unlockUser(userName)
-  } catch (error) {
-    console.error(error)
-  }
-}
-
-function handleSelectionChange(event: Event, infoId: string | number, userName: string) {
-  const checked = (event.target as HTMLInputElement).checked
-  const nextIds = new Set(selectedIds.value)
-  const nextNames = new Set(selectedUserNames.value)
-  if (checked) {
-    nextIds.add(infoId)
-    nextNames.add(userName)
-  } else {
-    nextIds.delete(infoId)
-    nextNames.delete(userName)
-  }
-  selectedIds.value = Array.from(nextIds)
-  selectedUserNames.value = Array.from(nextNames)
-}
-
 onMounted(fetchLogininfors)
 </script>
 
@@ -85,10 +38,10 @@ onMounted(fetchLogininfors)
       :accent="service.accent"
       :env-label="runtimeEnv.appEnv"
       :title="`${service.title} / 登录日志`"
-      description="登录日志支持查询、清空、用户解锁与当前结果导出。"
+      description="登录日志支持按权限查询、重置筛选条件和导出当前结果。"
   >
-    <div class="login-page">
-      <section class="hk-panel">
+    <div class="system-standard-page login-page">
+      <section class="hk-panel system-standard-filter-panel">
         <SystemDynamicQueryBar :loading="loading" :query="query" @reset="handleReset" @search="handleSearch">
           <template #moreActions>
             <SystemExcelActions
@@ -104,7 +57,7 @@ onMounted(fetchLogininfors)
           </template>
         </SystemDynamicQueryBar>
       </section>
-      <section class="hk-panel">
+      <section class="hk-panel system-standard-results-panel">
         <div class="login-summary">
           <div>
             <p class="hk-eyebrow">登录日志总数</p>
@@ -116,7 +69,6 @@ onMounted(fetchLogininfors)
           <table class="login-table system-table--managed">
             <thead>
             <tr>
-              <th></th>
               <th data-column-code="infoId">访问编号</th>
               <th data-column-code="userName">用户名称</th>
               <th data-column-code="ipaddr">地址</th>
@@ -127,8 +79,6 @@ onMounted(fetchLogininfors)
             </thead>
             <tbody>
             <tr v-for="row in rows" :key="row.infoId">
-              <td><input :checked="selectedIds.includes(row.infoId || '')" type="checkbox"
-                         @change="handleSelectionChange($event, row.infoId || '', row.userName || '')"/></td>
               <td>{{ row.infoId }}</td>
               <td>{{ row.userName || '-' }}</td>
               <td>{{ row.ipaddr || '-' }}</td>
@@ -157,35 +107,14 @@ onMounted(fetchLogininfors)
 
 <style scoped>
 .login-page {
-  display: grid;
-  gap: 20px;
-}
-
-.login-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  padding: 0 16px;
-  border: none;
-  border-radius: 14px;
-  background: #16a34a;
-  color: white;
-  font-weight: 700;
-  cursor: pointer;
-  text-decoration: none;
-}
-
-.login-btn--danger {
-  background: #dc2626;
-}
-
-.login-btn--soft {
-  background: #0f766e;
-}
-
-.login-btn--warning {
-  background: #d97706;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow: hidden;
 }
 
 .login-summary {

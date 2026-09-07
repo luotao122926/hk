@@ -172,22 +172,35 @@ onUnmounted(() => {
 .system-more-actions {
   display: inline-flex;
   flex: 0 0 auto;
+  width: 32px;
+  height: 30px;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  z-index: 2;
 }
 
 .system-more-actions__trigger {
-  min-width: 42px !important;
+  width: 32px !important;
+  min-width: 32px !important;
+  height: 30px !important;
+  min-height: 30px !important;
+  padding: 0 !important;
   border: 1px solid rgba(148, 163, 184, 0.35) !important;
-  background: #fff !important;
-  color: #334155 !important;
-  font-size: 16px !important;
+  border-radius: 8px !important;
+  background: #f8fcff !important;
+  color: #087ca6 !important;
+  font-size: 14px !important;
   font-weight: 800;
   cursor: pointer;
+  box-shadow: 0 4px 12px rgba(7, 136, 181, .12) !important;
 }
 
 .system-more-actions__trigger:hover,
 .system-more-actions__trigger[aria-expanded='true'] {
-  border-color: #16a34a !important;
-  color: #15803d !important;
+  border-color: #0788b5 !important;
+  background: #e8f8fd !important;
+  color: #056b8c !important;
 }
 
 .system-more-actions__menu {
@@ -249,4 +262,3 @@ onUnmounted(() => {
   }
 }
 </style>
-

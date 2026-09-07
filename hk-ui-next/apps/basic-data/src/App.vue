@@ -79,7 +79,7 @@ function handleTableSortChange(event: Event) {
 }
 
 .basic-data-content {
-  padding: 20px 30px;
+  padding: 8px 12px;
 }
 
 .basic-data-content :deep(.basic-data-page) {
