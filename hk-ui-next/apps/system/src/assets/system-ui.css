@@ -1,75 +1,9 @@
-:root {
-    --system-control-height: 34px;
-    --system-control-radius: 10px;
-    --system-control-font-size: 13px;
-    --system-control-padding-inline: 12px;
+.system-content {
+    --system-primary: var(--hk-primary, #0788b5);
 }
 
 .system-column-access-hidden {
     display: none !important;
-}
-
-/* 标准页面按钮模板：页面只提供语义类，尺寸和交互保持一致。 */
-.system-content :is(.system-btn, [class*="-btn"], [class*="-command"]) {
-    box-sizing: border-box;
-    min-width: max-content;
-    min-height: 34px !important;
-    padding: 0 8px !important;
-    border: 1px solid transparent;
-    border-radius: 8px !important;
-    font: inherit;
-    font-size: 13px !important;
-    font-weight: 600;
-    line-height: 1;
-    white-space: nowrap;
-    cursor: pointer;
-}
-
-.system-btn--primary,
-.system-content :is([class$="-btn--create"], [class$="-command--primary"]) {
-    background: #0788b5;
-    border-color: #0788b5;
-    color: #fff;
-    box-shadow: 0 5px 14px rgba(7, 136, 181, .2);
-}
-
-.system-btn--secondary,
-.system-content :is([class$="-btn--soft"], [class*="-command"]:not([class*="--primary"])) {
-    background: #16a34a;
-    border-color: #16a34a;
-    color: #fff;
-    box-shadow: 0 5px 14px rgba(22, 163, 74, .16);
-}
-
-.system-btn--ghost,
-.system-content :is([class$="-btn--plain"]) {
-    background: #fff;
-    border-color: #b9d0e1;
-    color: #16324a;
-    box-shadow: 0 3px 10px rgba(15, 53, 74, .08);
-}
-
-.system-btn--danger {
-    background: #dc2626;
-    border-color: #dc2626;
-    color: #fff;
-}
-
-.system-content :is(.system-btn, [class*="-btn"], [class*="-command"]):disabled {
-    opacity: .62;
-    cursor: not-allowed;
-}
-
-.system-content :is(.system-btn, [class*="-btn"], [class*="-command"]):focus-visible {
-    outline: 2px solid #2563eb;
-    outline-offset: 2px;
-}
-
-/* 标准查询与操作按钮沿用页面基准尺寸，避免被 34px 分页控件变量压缩。 */
-.system-content .system-dynamic-query-bar__search {
-    min-height: 34px !important;
-    height: 34px !important;
-    border-radius: 8px !important;
 }
 
 .system-content :is([class$="-toolbar"], .filters) {
@@ -186,7 +120,36 @@
     overflow: hidden;
 }
 
+/* 兼容存量标准列表：页面无需依赖业务前缀才能获得同一条高度链。 */
+.system-content :is([class$="-page"], .catalog-page, .log-page, .basic-data-page):has(> .hk-panel + .hk-panel):not(.role-users-page) {
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 0;
+    gap: 10px !important;
+    overflow: hidden;
+}
+
+.system-content :is([class$="-page"], .catalog-page, .log-page, .basic-data-page):has(> .hk-panel + .hk-panel):not(.role-users-page) > .hk-panel:first-of-type {
+    flex: 0 0 auto;
+}
+
+.system-content :is([class$="-page"], .catalog-page, .log-page, .basic-data-page):has(> .hk-panel + .hk-panel):not(.role-users-page) > .hk-panel:last-of-type {
+    min-height: 0;
+    flex: 1 1 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
 .system-content .system-standard-filter-panel {
+    flex: 0 0 auto;
+}
+
+.system-content .system-standard-page > .hk-panel:first-of-type {
     flex: 0 0 auto;
 }
 
@@ -196,6 +159,77 @@
     display: flex;
     flex-direction: column;
     overflow: hidden;
+}
+
+.system-content .system-standard-page > .hk-panel:last-of-type {
+    min-height: 0;
+    flex: 1 1 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+/* 标准页面工具栏按钮只使用公共紧凑尺寸，语义颜色由公共按钮组件决定。 */
+.system-content :is([class$="-page"], .catalog-page, .log-page, .basic-data-page):not(.role-users-page)
+> .hk-panel:first-of-type :is([class$="-actions"], .system-dynamic-query-bar__actions) > :is(button, a) {
+    box-sizing: border-box !important;
+    min-width: max-content;
+    min-height: var(--system-control-height, 34px) !important;
+    height: var(--system-control-height, 34px) !important;
+    padding: 0 var(--system-control-padding-inline, 12px) !important;
+    border-radius: 8px !important;
+    font-family: inherit !important;
+    font-size: var(--system-control-font-size, 13px) !important;
+    font-weight: 600 !important;
+    line-height: 1 !important;
+    white-space: nowrap;
+}
+
+/* 所有标准表格共享同一套行操作排版和文字按钮，不再按页面前缀重复定义。 */
+.system-content :is([class$="-row-actions"], .basic-data-row-actions) {
+    min-width: max-content;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: flex-start;
+    gap: 6px !important;
+    flex-wrap: nowrap !important;
+    overflow: visible !important;
+    white-space: nowrap;
+}
+
+.system-content :is([class$="-row-actions"], .basic-data-row-actions) > :is(button, a) {
+    min-width: 0 !important;
+    min-height: 20px !important;
+    height: 20px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    color: var(--hk-primary, #0788b5) !important;
+    font-family: inherit !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    line-height: 20px !important;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.system-content :is([class$="-row-actions"], .basic-data-row-actions) > :is(button, a):is(.is-danger, [class$="--danger"]) {
+    color: #dc2626 !important;
+}
+
+.system-content :is([class$="-row-actions"], .basic-data-row-actions) > :is(button, a).system-btn--danger {
+    color: #dc2626 !important;
+}
+
+.system-content :is([class$="-row-actions"], .basic-data-row-actions) > :is(button, a).system-btn--danger:hover:not(:disabled) {
+    color: #b91c1c !important;
+}
+
+.system-content :is([class$="-row-actions"], .basic-data-row-actions) > :is(button, a):disabled {
+    color: #94a3b8 !important;
+    cursor: not-allowed;
 }
 
 .system-content :is([class$="-table-wrap"], .table-wrap) {
@@ -279,11 +313,11 @@
     width: var(--system-data-column-width);
     min-width: var(--system-data-column-width);
     max-width: var(--system-data-column-width);
-    padding: 14px 12px;
+    padding: 12px 10px !important;
     border-bottom: 1px solid rgba(148, 163, 184, 0.2);
     color: #0f172a;
     font-family: inherit;
-    font-size: 14px;
+    font-size: 13px !important;
     font-weight: 400;
     line-height: 1.5;
     text-align: left;
@@ -338,7 +372,8 @@
 
 /* 表格横向滚动时保持行操作按钮可见。 */
 .system-content table:has(th.system-table-operation-column) th.system-table-operation-column,
-.system-content table:has(th.system-table-operation-column) td.system-table-operation-cell {
+.system-content table:has(th.system-table-operation-column) td.system-table-operation-cell,
+.system-content table:has(th.system-table-operation-column) tr > td:last-child {
     position: sticky;
     right: 0;
     z-index: 30;
@@ -398,18 +433,6 @@
 
 .system-table-tooltip.is-visible {
     opacity: 1;
-}
-
-.system-content :is([class$="-row-actions"], .row-actions) {
-    display: flex !important;
-    width: max-content !important;
-    min-width: max-content !important;
-    align-items: center;
-    justify-content: flex-start;
-    gap: 10px !important;
-    flex-wrap: nowrap !important;
-    white-space: nowrap;
-    overflow: visible;
 }
 
 .system-content .system-pagination {
@@ -547,40 +570,6 @@
 .system-dialog-mask .system-textarea:focus {
     border-color: #0099cc;
     box-shadow: 0 0 0 3px rgba(0, 153, 204, .11);
-}
-
-.system-dialog-mask .system-btn {
-    min-height: 40px;
-    border: 1px solid #b9d0e1;
-    border-radius: 10px;
-    padding: 0 19px;
-    background: #ffffff;
-    color: #16324a;
-    cursor: pointer;
-    font-family: inherit;
-    font-size: 14px;
-    font-weight: 600;
-    white-space: nowrap;
-}
-
-.system-dialog-mask .system-btn--primary {
-    border-color: #0099cc;
-    background: #0099cc;
-    color: #ffffff;
-}
-
-.system-dialog-mask .system-btn--primary:hover {
-    background: #0ba8dd;
-}
-
-.system-dialog-mask .system-btn--primary:disabled {
-    opacity: .6;
-    cursor: not-allowed;
-}
-
-.system-dialog-mask .system-btn--ghost:hover {
-    border-color: #0099cc;
-    color: #0099cc;
 }
 
 .system-dialog-mask .system-dialog-error {
@@ -763,7 +752,9 @@
     gap: 10px !important;
 }
 
-.system-content :is(.dialog-btn, .dialog-submit, .dialog-cancel, .module-dialog-submit, .module-dialog-cancel, .job-log-btn, .btn) {
+.system-content :is(.dialog-btn, .dialog-submit, .dialog-cancel, .module-dialog-submit, .module-dialog-cancel, .job-log-btn, .btn),
+.system-content .catalog-dialog > footer button,
+.system-content .resource-dialog__actions button {
     border: 1px solid #b9d0e1 !important;
     border-radius: 10px !important;
     background: #ffffff !important;
@@ -783,20 +774,41 @@
     color: #0099cc !important;
 }
 
-.system-content :is(.dialog-submit, .module-dialog-submit) {
+.system-content :is(.dialog-btn:not(.dialog-btn--ghost), .dialog-submit, .module-dialog-submit),
+.system-content .catalog-dialog > footer .primary,
+.system-content .resource-dialog__actions .is-primary {
     border-color: #0099cc !important;
     background: #0099cc !important;
     color: #ffffff !important;
 }
 
-.system-content :is(.dialog-submit, .module-dialog-submit):hover {
+.system-content :is(.dialog-btn:not(.dialog-btn--ghost), .dialog-submit, .module-dialog-submit):hover,
+.system-content .catalog-dialog > footer .primary:hover,
+.system-content .resource-dialog__actions .is-primary:hover {
     background: #0ba8dd !important;
     color: #ffffff !important;
 }
 
-.system-content :is(.dialog-submit, .module-dialog-submit):disabled {
+.system-content :is(.dialog-btn:not(.dialog-btn--ghost), .dialog-submit, .module-dialog-submit):disabled,
+.system-content .catalog-dialog > footer .primary:disabled,
+.system-content .resource-dialog__actions .is-primary:disabled {
     opacity: .6;
     cursor: not-allowed;
+}
+
+.system-content :is(.dialog-btn:not(.dialog-btn--ghost), .dialog-submit, .module-dialog-submit),
+.system-content .catalog-dialog > footer .primary,
+.system-content .resource-dialog__actions .is-primary {
+    border-color: var(--hk-primary, #0788b5) !important;
+    background: var(--hk-primary, #0788b5) !important;
+    color: var(--hk-primary-text, #fff) !important;
+}
+
+.system-content :is(.dialog-btn:not(.dialog-btn--ghost), .dialog-submit, .module-dialog-submit):hover,
+.system-content .catalog-dialog > footer .primary:hover,
+.system-content .resource-dialog__actions .is-primary:hover {
+    background: var(--hk-primary, #0788b5) !important;
+    filter: brightness(.94);
 }
 
 @media (max-width: 760px) {

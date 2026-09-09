@@ -3,6 +3,7 @@ import {computed, inject, onMounted} from 'vue'
 import {AppShell} from '@hk/ui/shell'
 import {getService, runtimeEnv} from '@hk/config/runtime'
 import SystemDynamicQueryBar from '../components/SystemDynamicQueryBar.vue'
+import SystemExcelActions from '../components/SystemExcelActions.vue'
 import SystemPagination from '../components/SystemPagination.vue'
 import SystemAuditTableColumns from '../components/SystemAuditTableColumns.vue'
 import {SYSTEM_PAGE_ACCESS_KEY} from '../composables/systemPageAccess'
@@ -39,7 +40,19 @@ onMounted(fetchLogs)
             description="查询文件上传、下载及存储操作记录。">
     <div class="system-standard-page log-page">
       <section class="hk-panel system-standard-filter-panel">
-        <SystemDynamicQueryBar :loading="loading" :query="query" @reset="reset" @search="search" />
+        <SystemDynamicQueryBar :loading="loading" :query="query" @reset="reset" @search="search">
+          <template #moreActions>
+            <SystemExcelActions
+                business-type="fileLog"
+                embedded
+                filename="上传文件日志.xlsx"
+                :has-rows="rows.length > 0"
+                :query="query"
+                service-name="system"
+                @imported="fetchLogs"
+            />
+          </template>
+        </SystemDynamicQueryBar>
       </section>
       <section class="hk-panel log-results system-standard-results-panel">
         <div class="log-summary"><div><p class="hk-eyebrow">日志总数</p><h2 class="hk-card-title">{{ total }}</h2></div></div>
@@ -59,7 +72,7 @@ onMounted(fetchLogs)
             <th v-if="hasColumn('errorCount')" data-column-code="errorCount">失败数量</th>
             <th v-if="hasColumn('operName')" data-column-code="operName">操作人</th>
             <th v-if="hasColumn('costTime')" data-column-code="costTime">耗时</th>
-            <SystemAuditTableColumns mode="header"/><th class="system-table-operation-column">操作</th>
+            <SystemAuditTableColumns mode="header"/>
           </tr></thead><tbody><tr v-for="row in rows" :key="row.fileLogId">
             <td v-if="hasColumn('fileLogId')">{{ row.fileLogId }}</td><td v-if="hasColumn('businessType')">{{ row.businessType || '-' }}</td>
             <td v-if="hasColumn('operationType')">{{ operationLabel(row.operationType) }}</td><td v-if="hasColumn('status')">{{ statusLabel(row.status) }}</td>
@@ -68,7 +81,7 @@ onMounted(fetchLogs)
             <td v-if="hasColumn('totalCount')">{{ row.totalCount ?? '-' }}</td><td v-if="hasColumn('successCount')">{{ row.successCount ?? '-' }}</td>
             <td v-if="hasColumn('errorCount')">{{ row.errorCount ?? '-' }}</td><td v-if="hasColumn('operName')">{{ row.operName || '-' }}</td>
             <td v-if="hasColumn('costTime')">{{ row.costTime ?? 0 }} ms</td>
-            <SystemAuditTableColumns :row="row" mode="cells"/><td></td>
+            <SystemAuditTableColumns :row="row" mode="cells"/>
           </tr></tbody></table>
         </div><div v-else-if="!loading" class="log-empty">暂无上传文件日志</div>
         <SystemPagination v-model:page-num="query.pageNum" v-model:page-size="query.pageSize" :total="total" @change="fetchLogs" />
@@ -91,11 +104,11 @@ onMounted(fetchLogs)
 }
 
 .log-summary {
-  margin-bottom: 16px;
+  margin-bottom: 12px;
 }
 
 .log-error {
-  padding: 12px 14px;
+  padding: 10px 12px;
   border-radius: 10px;
   background: #fef2f2;
   color: #b91c1c;
@@ -115,10 +128,10 @@ onMounted(fetchLogs)
 .log-table th,
 .log-table td {
   min-width: 0;
-  padding: 14px 12px;
+  padding: 12px 10px;
   border-bottom: 1px solid rgba(148, 163, 184, .2);
   text-align: left;
-  font-size: 14px;
+  font-size: 13px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -130,7 +143,7 @@ onMounted(fetchLogs)
 }
 
 .log-empty {
-  padding: 32px 0;
+  padding: 28px 0 8px;
   color: #64748b;
   text-align: center;
 }

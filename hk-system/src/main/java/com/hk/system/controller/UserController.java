@@ -154,7 +154,6 @@ public class UserController extends BaseController {
      * @param username 用户名
      * @return 登录用户及其角色、资源、租户和数据权限
      */
-    @ApiWhitelist
     @GetMapping("/info/{username}")
     public R<LoginUser> info(@PathVariable String username) {
         long totalStartNanos = System.nanoTime();

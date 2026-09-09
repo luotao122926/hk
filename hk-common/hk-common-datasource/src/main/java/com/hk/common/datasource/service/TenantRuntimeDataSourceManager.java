@@ -5,28 +5,50 @@ import com.baomidou.dynamic.datasource.DynamicRoutingDataSource;
 import com.baomidou.dynamic.datasource.creator.DataSourceProperty;
 import com.baomidou.dynamic.datasource.creator.DefaultDataSourceCreator;
 import com.baomidou.dynamic.datasource.creator.druid.DruidConfig;
+import com.baomidou.dynamic.datasource.toolkit.DynamicDataSourceContextHolder;
 import com.hk.common.core.constant.UserConstants;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.utils.StringUtils;
 import com.hk.common.datasource.model.TenantDataSourceConfig;
 import lombok.extern.slf4j.Slf4j;
+import org.jspecify.annotations.NonNull;
+import org.springframework.beans.factory.DisposableBean;
 import org.springframework.beans.factory.SmartInitializingSingleton;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.context.ApplicationListener;
 
 import javax.sql.DataSource;
-import java.sql.*;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Properties;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 /**
  * 业务服务运行时动态数据源管理器。
  *
+ * <p>
+ * 该管理器负责从主库加载租户数据源配置、注册运行时数据源，并在应用启动完成后异步预热主库
+ * 与租户库连接。
+ * </p>
+ *
  * @author hk
- * @date 2026-08-17 10:04:00
+ * @date 2026-09-08 13:00:00
  */
 @Slf4j
-public class TenantRuntimeDataSourceManager implements SmartInitializingSingleton {
+public class TenantRuntimeDataSourceManager implements SmartInitializingSingleton,
+        ApplicationListener<ApplicationReadyEvent>, DisposableBean {
 
     /**
      * 数据库连接和获取连接的最大等待毫秒数。
@@ -69,6 +91,31 @@ public class TenantRuntimeDataSourceManager implements SmartInitializingSingleto
             """;
 
     /**
+     * 预热线程名称。
+     */
+    private static final String WARMUP_THREAD_NAME = "tenant-data-source-warmup";
+
+    /**
+     * 连接池空闲连接检测间隔毫秒数。
+     */
+    private static final long EVICTION_RUN_INTERVAL_MILLIS = 60000L;
+
+    /**
+     * 连接池允许连接保持空闲的最短毫秒数。
+     */
+    private static final long MIN_EVICTABLE_IDLE_TIME_MILLIS = 1800000L;
+
+    /**
+     * 连接池允许连接保持空闲的最长毫秒数。
+     */
+    private static final long MAX_EVICTABLE_IDLE_TIME_MILLIS = 3600000L;
+
+    /**
+     * Druid 保活连接的最小间隔毫秒数。
+     */
+    private static final long KEEP_ALIVE_BETWEEN_TIME_MILLIS = 60000L;
+
+    /**
      * 数据源创建器。
      */
     private final DefaultDataSourceCreator dataSourceCreator;
@@ -89,6 +136,15 @@ public class TenantRuntimeDataSourceManager implements SmartInitializingSingleto
     private final Map<String, Integer> configFingerprints = new ConcurrentHashMap<>();
 
     /**
+     * 数据源预热线程池。
+     */
+    private final ExecutorService warmupExecutor = Executors.newSingleThreadExecutor(runnable -> {
+        Thread thread = new Thread(runnable, WARMUP_THREAD_NAME);
+        thread.setDaemon(true);
+        return thread;
+    });
+
+    /**
      * 创建租户运行时数据源管理器。
      *
      * @param dataSourceCreator 数据源创建器
@@ -107,6 +163,7 @@ public class TenantRuntimeDataSourceManager implements SmartInitializingSingleto
      */
     @Override
     public void afterSingletonsInstantiated() {
+        tuneExistingDataSources();
         Map<String, TenantDataSourceConfig> latest = loadFromSystemDataSource();
         int loadedCount = 0;
         for (TenantDataSourceConfig config : latest.values()) {
@@ -120,6 +177,20 @@ public class TenantRuntimeDataSourceManager implements SmartInitializingSingleto
         }
         log.info("业务数据源初始化完成，配置数量：{}，成功数量：{}，失败数量：{}",
                 latest.size(), loadedCount, latest.size() - loadedCount);
+    }
+
+    /**
+     * 应用启动完成后异步预热主库和租户库连接。
+     *
+     * @param event 应用启动完成事件
+     */
+    @Override
+    public void onApplicationEvent(@NonNull ApplicationReadyEvent event) {
+        CompletableFuture.runAsync(this::warmupAllDataSources, warmupExecutor)
+                .exceptionally(exception -> {
+                    log.error("数据源预热任务执行失败，原因：{}", exception.getMessage(), exception);
+                    return null;
+                });
     }
 
     /**
@@ -194,12 +265,103 @@ public class TenantRuntimeDataSourceManager implements SmartInitializingSingleto
         }
         if (routingDataSource.getDataSources().containsKey(config.getDataSourceKey())
                 && !configFingerprints.containsKey(config.getDataSourceKey())) {
-            throw new ServiceException("租户数据源键与静态数据源冲突：" + config.getDataSourceKey());
+            dataSourceConfigs.put(config.getDataSourceKey(), config);
+            tuneDataSource(routingDataSource.getDataSources().get(config.getDataSourceKey()));
+            configFingerprints.put(config.getDataSourceKey(), fingerprint);
+            log.info("业务数据源复用已存在连接池，数据源键：{}", config.getDataSourceKey());
+            return;
         }
         routingDataSource.addDataSource(config.getDataSourceKey(), createDataSource(config));
         configFingerprints.put(config.getDataSourceKey(), fingerprint);
         dataSourceConfigs.put(config.getDataSourceKey(), config);
         log.info("业务数据源加载成功，数据源键：{}", config.getDataSourceKey());
+    }
+
+    /**
+     * 预热主库和所有租户库连接。
+     */
+    private void warmupAllDataSources() {
+        warmupPrimaryDataSource();
+        warmupTenantDataSources();
+    }
+
+    /**
+     * 预热当前服务的主数据源连接。
+     */
+    private void warmupPrimaryDataSource() {
+        warmupByConnection(null, "主数据源");
+    }
+
+    /**
+     * 预热已注册的所有租户数据源连接。
+     */
+    private void warmupTenantDataSources() {
+        List<TenantDataSourceConfig> configs = new ArrayList<>(dataSourceConfigs.values());
+        configs.sort(Comparator.comparing(TenantDataSourceConfig::getDataSourceKey));
+        for (TenantDataSourceConfig config : configs) {
+            warmupByConnection(config.getDataSourceKey(), "租户数据源");
+        }
+    }
+
+    /**
+     * 按指定数据源键进行连接预热。
+     *
+     * @param dataSourceKey 数据源键，空值时表示使用主数据源
+     * @param label         日志标识
+     */
+    private void warmupByConnection(String dataSourceKey, String label) {
+        boolean pushContext = StringUtils.isNotBlank(dataSourceKey);
+        if (pushContext) {
+            DynamicDataSourceContextHolder.push(dataSourceKey);
+        }
+        try (Connection connection = routingDataSource.getConnection();
+             Statement statement = connection.createStatement()) {
+            statement.setQueryTimeout(VALIDATION_QUERY_TIMEOUT_SECONDS);
+            statement.execute(DEFAULT_VALIDATION_QUERY);
+            if (pushContext) {
+                log.info("{}预热成功，数据源键：{}", label, dataSourceKey);
+            } else {
+                log.info("{}预热成功", label);
+            }
+        } catch (Exception exception) {
+            if (pushContext) {
+                log.warn("{}预热失败，数据源键：{}，原因：{}", label, dataSourceKey, exception.getMessage());
+            } else {
+                log.warn("{}预热失败，原因：{}", label, exception.getMessage());
+            }
+        } finally {
+            if (pushContext) {
+                DynamicDataSourceContextHolder.poll();
+            }
+        }
+    }
+
+    /**
+     * 统一调整启动时已经存在的数据源连接池参数，覆盖主库及静态从库配置。
+     */
+    private void tuneExistingDataSources() {
+        routingDataSource.getDataSources().values().forEach(this::tuneDataSource);
+    }
+
+    /**
+     * 调整单个 Druid 数据源的保活与连接校验策略。
+     *
+     * @param dataSource 待调整的数据源
+     */
+    private void tuneDataSource(DataSource dataSource) {
+        if (!(dataSource instanceof DruidDataSource druid)) {
+            return;
+        }
+        druid.setMinIdle(Math.max(1, druid.getMinIdle()));
+        druid.setKeepAlive(true);
+        druid.setKeepAliveBetweenTimeMillis(KEEP_ALIVE_BETWEEN_TIME_MILLIS);
+        druid.setTimeBetweenEvictionRunsMillis(EVICTION_RUN_INTERVAL_MILLIS);
+        druid.setMinEvictableIdleTimeMillis(MIN_EVICTABLE_IDLE_TIME_MILLIS);
+        druid.setMaxEvictableIdleTimeMillis(MAX_EVICTABLE_IDLE_TIME_MILLIS);
+        druid.setValidationQuery(DEFAULT_VALIDATION_QUERY);
+        druid.setValidationQueryTimeout(VALIDATION_QUERY_TIMEOUT_SECONDS);
+        druid.setTestWhileIdle(true);
+        druid.setTestOnBorrow(true);
     }
 
     /**
@@ -297,7 +459,12 @@ public class TenantRuntimeDataSourceManager implements SmartInitializingSingleto
         druid.setValidationQuery(DEFAULT_VALIDATION_QUERY);
         druid.setValidationQueryTimeout(VALIDATION_QUERY_TIMEOUT_SECONDS);
         druid.setTestWhileIdle(true);
-        druid.setKeepAlive(false);
+        druid.setTestOnBorrow(true);
+        druid.setKeepAlive(true);
+        druid.setKeepAliveBetweenTimeMillis(KEEP_ALIVE_BETWEEN_TIME_MILLIS);
+        druid.setTimeBetweenEvictionRunsMillis(EVICTION_RUN_INTERVAL_MILLIS);
+        druid.setMinEvictableIdleTimeMillis(MIN_EVICTABLE_IDLE_TIME_MILLIS);
+        druid.setMaxEvictableIdleTimeMillis(MAX_EVICTABLE_IDLE_TIME_MILLIS);
         druid.setAsyncInit(false);
         druid.setConnectTimeout(CONNECTION_TIMEOUT_MILLIS);
         druid.setSocketTimeout(CONNECTION_TIMEOUT_MILLIS);
@@ -328,5 +495,13 @@ public class TenantRuntimeDataSourceManager implements SmartInitializingSingleto
      */
     private Integer defaultValue(Integer value, Integer defaultValue) {
         return value == null ? defaultValue : value;
+    }
+
+    /**
+     * 关闭预热线程池，避免应用退出时遗留后台线程。
+     */
+    @Override
+    public void destroy() {
+        warmupExecutor.shutdownNow();
     }
 }

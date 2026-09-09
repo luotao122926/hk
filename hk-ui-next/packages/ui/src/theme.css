@@ -1,6 +1,22 @@
 :root {
-    --hk-bg: linear-gradient(180deg, #f8fbff 0%, #eef4fb 100%);
+    --hk-bg-color: radial-gradient(circle at 86% 8%, rgba(34, 197, 94, 0.15), transparent 30%), linear-gradient(180deg, #f8fbff 0%, #eef4f7 100%);
+    --hk-bg: var(--hk-bg-color);
+    --hk-sidebar-bg: radial-gradient(circle at 18% 8%, rgba(34, 197, 94, 0.16), transparent 34%), linear-gradient(180deg, #07111f 0%, #0b1726 62%, #111827 100%);
+    --hk-sidebar-text: #dbeafe;
+    --hk-sidebar-text-soft: rgba(219, 234, 254, .68);
+    --hk-sidebar-border: rgba(226, 232, 240, .1);
+    --hk-primary: #0788b5;
+    --hk-primary-text: #ffffff;
+    --hk-primary-soft: #e6f5fb;
+    --hk-query-background: linear-gradient(135deg, #0f9f8f 0%, #0788b5 100%);
+    --hk-query-border: #0f9f8f;
+    --hk-query-shadow: 0 5px 14px rgba(15, 159, 143, .18);
+    --hk-ghost-background: #ffffff;
+    --hk-ghost-border: #b9d0e1;
+    --hk-sidebar-hover: rgba(255, 255, 255, .1);
+    --hk-sidebar-active: rgba(255, 255, 255, .12);
     --hk-panel: rgba(255, 255, 255, 0.88);
+    --hk-panel-solid: #ffffff;
     --hk-panel-border: rgba(148, 163, 184, 0.22);
     --hk-text: #0f172a;
     --hk-text-soft: #475569;
@@ -27,8 +43,12 @@ body,
 
 body {
     font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
-    background: var(--hk-bg);
+    background: var(--hk-bg-color);
     color: var(--hk-text);
+}
+
+.hk-workspace-layout {
+    background: var(--hk-bg-color) !important;
 }
 
 a {
@@ -147,4 +167,3 @@ a {
         padding: 22px;
     }
 }
-

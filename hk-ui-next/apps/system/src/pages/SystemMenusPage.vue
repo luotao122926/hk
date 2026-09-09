@@ -10,6 +10,8 @@ import SystemPagination from '../components/SystemPagination.vue'
 import SystemAuditTableColumns from '../components/SystemAuditTableColumns.vue'
 import SystemIcon from '../components/SystemIcon.vue'
 import SystemMoreActions from '../components/SystemMoreActions.vue'
+import SystemButton from '../components/SystemButton.vue'
+import SystemExcelActions from '../components/SystemExcelActions.vue'
 import {useSystemMenus} from '../composables/useSystemMenus'
 
 const service = getService('system')
@@ -105,22 +107,30 @@ onMounted(async () => {
       :title="`${service.title} / 菜单管理`"
       description="维护系统菜单与子菜单，页面、按钮和列分别在独立功能中管理。"
   >
-    <div class="menu-page">
-      <section class="hk-panel">
+    <div class="menu-page system-standard-page">
+      <section class="hk-panel system-standard-filter-panel">
         <SystemDynamicQueryBar :loading="loading" :query="query" @reset="handleReset" @search="handleSearch">
           <template #actions>
-            <button class="menu-btn menu-btn--soft" data-button-name="新增" @click="openCreateForm()">新增</button>
+            <SystemButton data-button-name="新增" variant="primary" @click="openCreateForm()">新增</SystemButton>
           </template>
           <template #moreActions>
-            <button :disabled="sortSaving" class="menu-btn menu-btn--create" data-button-name="保存排序"
-                    @click="handleSaveSort">
+            <SystemExcelActions
+                business-type="menu"
+                embedded
+                filename="菜单数据.xlsx"
+                :has-rows="viewRows.length > 0"
+                :query="query"
+                service-name="system"
+                @imported="fetchMenus"
+            />
+            <SystemButton :disabled="sortSaving" data-button-name="保存排序" variant="query" @click="handleSaveSort">
               {{ sortSaving ? '保存中...' : '保存排序' }}
-            </button>
+            </SystemButton>
           </template>
         </SystemDynamicQueryBar>
       </section>
 
-      <section class="hk-panel">
+      <section class="hk-panel system-standard-results-panel">
         <div class="menu-summary">
           <div>
             <p class="hk-eyebrow">菜单树</p>
@@ -130,8 +140,8 @@ onMounted(async () => {
 
         <p v-if="errorMessage" class="menu-error">{{ errorMessage }}</p>
 
-        <div v-if="hasRows" class="menu-table-wrap">
-          <table class="menu-table">
+        <div v-if="hasRows" class="menu-table-wrap system-table-layout-wrap">
+          <table class="menu-table system-table--managed">
             <thead>
             <tr>
               <th>菜单名称</th>
@@ -175,14 +185,12 @@ onMounted(async () => {
               <SystemAuditTableColumns :row="item.row" mode="cells"/>
               <td>
                 <div class="menu-row-actions">
-                  <button class="menu-link" data-button-name="编辑" @click="openEditForm(item.row.menuId || '')">编辑
-                  </button>
-                  <button class="menu-link menu-link--danger" data-button-name="删除"
-                          @click="handleDelete(item.row.menuId || '', item.row.menuName)">删除
-                  </button>
+                  <SystemButton data-button-name="编辑" variant="ghost" @click="openEditForm(item.row.menuId || '')">编辑</SystemButton>
+                  <SystemButton data-button-name="删除" variant="danger"
+                                @click="handleDelete(item.row.menuId || '', item.row.menuName)">删除</SystemButton>
                   <SystemMoreActions>
-                    <button class="menu-link" data-button-name="新增下级" @click="openCreateForm(item.row)">新增下级</button>
-                    <button class="menu-link" data-button-name="复制" @click="openCopyForm(item.row)">复制</button>
+                    <SystemButton data-button-name="新增下级" variant="ghost" @click="openCreateForm(item.row)">新增下级</SystemButton>
+                    <SystemButton data-button-name="复制" variant="ghost" @click="openCopyForm(item.row)">复制</SystemButton>
                   </SystemMoreActions>
                 </div>
               </td>
@@ -224,96 +232,23 @@ onMounted(async () => {
 <style scoped>
 .menu-page {
   display: grid;
-  gap: 20px;
-}
-
-.menu-toolbar {
-  display: flex;
-  align-items: end;
-  gap: 16px;
-  flex-wrap: wrap;
-}
-
-.menu-field {
-  display: grid;
-  gap: 8px;
-  min-width: 180px;
-}
-
-.menu-field span {
-  font-size: 13px;
-  font-weight: 700;
-  color: #334155;
-}
-
-.menu-field input, .menu-field select {
-  width: 100%;
-  min-height: var(--system-control-height, 34px);
-  border: 1px solid rgba(148, 163, 184, 0.35);
-  border-radius: 8px;
-  padding: 0 10px;
-  font-size: 13px;
-  background: white;
-}
-
-.menu-actions {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 10px;
-  flex: 1;
-  flex-wrap: nowrap;
-}
-
-.menu-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: var(--system-control-height, 34px);
-  min-width: max-content;
-  padding: 0 14px;
-  border: none;
-  border-radius: 8px;
-  background: #16a34a;
-  color: white;
-  font-weight: 700;
-  cursor: pointer;
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.menu-btn--plain {
-  background: #e2e8f0;
-  color: #0f172a;
-}
-
-.menu-btn--soft {
-  background: #0f766e;
-}
-
-.menu-btn--create {
-  background: #2563eb;
-}
-
-.menu-btn:disabled {
-  opacity: 0.65;
-  cursor: not-allowed;
+  gap: 12px;
 }
 
 .menu-summary {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 16px;
+  gap: 12px;
+  margin-bottom: 12px;
 }
 
 .menu-error {
   margin: 0 0 16px;
-  border-radius: 14px;
+  border-radius: 10px;
   background: #fef2f2;
   color: #b91c1c;
-  padding: 12px 14px;
+  padding: 10px 12px;
 }
 
 .menu-table-wrap {
@@ -327,20 +262,16 @@ onMounted(async () => {
 }
 
 .menu-table th, .menu-table td {
-  padding: 14px 12px;
+  padding: 12px 10px;
   border-bottom: 1px solid rgba(148, 163, 184, 0.2);
   text-align: left;
-  font-size: 14px;
+  font-size: 13px;
   vertical-align: middle;
 }
 
 .menu-table th {
   color: #475569;
   font-weight: 700;
-}
-
-.menu-table th:last-child, .menu-table td:last-child {
-  width: 210px;
 }
 
 .menu-name {
@@ -354,14 +285,14 @@ onMounted(async () => {
   border: 1px solid rgba(148, 163, 184, 0.35);
   border-radius: 8px;
   padding: 8px 10px;
-  font-size: 14px;
+  font-size: 13px;
 }
 
 .menu-status {
   display: inline-flex;
   align-items: center;
   border-radius: 999px;
-  padding: 6px 10px;
+  padding: 5px 9px;
   font-size: 12px;
   font-weight: 700;
 }
@@ -378,44 +309,18 @@ onMounted(async () => {
 
 .menu-row-actions {
   display: flex;
-  gap: 8px;
+  gap: 6px;
   flex-wrap: nowrap;
   white-space: nowrap;
 }
 
-.menu-link {
-  border: none;
-  background: transparent;
-  color: #0f766e;
-  font-weight: 700;
-  cursor: pointer;
-  padding: 0;
-  white-space: nowrap;
-}
-
-.menu-link--danger {
-  color: #dc2626;
-}
-
 .menu-empty {
-  padding: 32px 0 12px;
+  padding: 28px 0 8px;
   color: #64748b;
   text-align: center;
 }
 
 @media (max-width: 760px) {
-  .menu-toolbar {
-    align-items: stretch;
-  }
-
-  .menu-field {
-    min-width: 100%;
-  }
-
-  .menu-actions {
-    justify-content: flex-end;
-  }
-
   .menu-table th, .menu-table td {
     padding: 10px 8px;
     font-size: 12px;

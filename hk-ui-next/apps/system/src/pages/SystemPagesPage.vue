@@ -11,6 +11,7 @@ import SystemAuditTableColumns from '../components/SystemAuditTableColumns.vue'
 import SystemIcon from '../components/SystemIcon.vue'
 import SystemExcelActions from '../components/SystemExcelActions.vue'
 import SystemMoreActions from '../components/SystemMoreActions.vue'
+import SystemButton from '../components/SystemButton.vue'
 import {useSystemPages} from '../composables/useSystemPages'
 
 const service = getService('system')
@@ -52,12 +53,11 @@ onMounted(async () => {
 <template>
   <AppShell :accent="service.accent" :env-label="runtimeEnv.appEnv"
             :title="`${service.title} / 页面管理`" description="维护页面路由，并通过菜单绑定页面归属。">
-    <div class="catalog-page">
-      <section class="hk-panel">
+    <div class="catalog-page system-standard-page">
+      <section class="hk-panel system-standard-filter-panel">
         <SystemDynamicQueryBar :loading="state.loading" :query="state.query" @reset="reset" @search="search">
           <template #actions>
-            <button class="catalog-btn catalog-btn--create" data-button-name="新增" @click="state.openCreateForm">新增
-            </button>
+            <SystemButton data-button-name="新增" variant="primary" @click="state.openCreateForm">新增</SystemButton>
           </template>
           <template #moreActions>
             <SystemExcelActions
@@ -73,7 +73,7 @@ onMounted(async () => {
         </SystemDynamicQueryBar>
       </section>
 
-      <section class="hk-panel">
+      <section class="hk-panel system-standard-results-panel">
         <div class="catalog-summary">
           <div>
             <p class="hk-eyebrow">页面总数</p>
@@ -82,8 +82,8 @@ onMounted(async () => {
         </div>
 
         <p v-if="state.errorMessage" class="catalog-error">{{ state.errorMessage }}</p>
-        <div v-if="state.hasRows" class="catalog-table-wrap">
-          <table class="catalog-table">
+        <div v-if="state.hasRows" class="catalog-table-wrap system-table-layout-wrap">
+          <table class="catalog-table system-table--managed">
             <thead>
             <tr>
               <th>页面名称</th>
@@ -131,14 +131,10 @@ onMounted(async () => {
               <SystemAuditTableColumns :row="row" mode="cells"/>
               <td>
                 <div class="catalog-row-actions">
-                  <button class="catalog-link" data-button-name="编辑" @click="state.openEditForm(row.pageId || '')">
-                    编辑
-                  </button>
-                  <button class="catalog-link catalog-link--danger" data-button-name="删除"
-                          @click="remove(row.pageId || '', row.pageName)">删除
-                  </button>
+                  <SystemButton data-button-name="编辑" variant="ghost" @click="state.openEditForm(row.pageId || '')">编辑</SystemButton>
+                  <SystemButton data-button-name="删除" variant="danger" @click="remove(row.pageId || '', row.pageName)">删除</SystemButton>
                   <SystemMoreActions>
-                    <button class="catalog-link" data-button-name="复制" @click="state.openCopyForm(row)">复制</button>
+                    <SystemButton data-button-name="复制" variant="ghost" @click="state.openCopyForm(row)">复制</SystemButton>
                   </SystemMoreActions>
                 </div>
               </td>
@@ -181,69 +177,7 @@ onMounted(async () => {
 <style scoped>
 .catalog-page {
   display: grid;
-  gap: 20px;
-}
-
-.catalog-toolbar {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 16px;
-}
-
-.catalog-field {
-  display: grid;
-  gap: 8px;
-}
-
-.catalog-field span {
-  font-size: 13px;
-  font-weight: 700;
-  color: #334155;
-}
-
-.catalog-field input, .catalog-field select {
-  width: 100%;
-  border: 1px solid rgba(148, 163, 184, 0.35);
-  border-radius: 14px;
-  padding: 12px 14px;
-  font-size: 14px;
-  background: white;
-}
-
-.catalog-actions {
-  display: flex;
-  align-items: end;
   gap: 12px;
-  flex-wrap: wrap;
-}
-
-.catalog-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  padding: 0 16px;
-  border: none;
-  border-radius: 14px;
-  background: #16a34a;
-  color: white;
-  font-weight: 700;
-  cursor: pointer;
-  text-decoration: none;
-}
-
-.catalog-btn--plain {
-  background: #e2e8f0;
-  color: #0f172a;
-}
-
-.catalog-btn--create {
-  background: #2563eb;
-}
-
-.catalog-btn:disabled {
-  opacity: 0.65;
-  cursor: not-allowed;
 }
 
 .catalog-summary {
@@ -256,10 +190,10 @@ onMounted(async () => {
 
 .catalog-error {
   margin: 0 0 16px;
-  border-radius: 14px;
+  border-radius: 10px;
   background: #fef2f2;
   color: #b91c1c;
-  padding: 12px 14px;
+  padding: 10px 12px;
 }
 
 .catalog-table-wrap {
@@ -272,10 +206,10 @@ onMounted(async () => {
 }
 
 .catalog-table th, .catalog-table td {
-  padding: 14px 12px;
+  padding: 12px 10px;
   border-bottom: 1px solid rgba(148, 163, 184, 0.2);
   text-align: left;
-  font-size: 14px;
+  font-size: 13px;
 }
 
 .catalog-table th {
@@ -304,21 +238,8 @@ onMounted(async () => {
 
 .catalog-row-actions {
   display: flex;
-  gap: 8px;
+  gap: 6px;
   flex-wrap: nowrap;
-}
-
-.catalog-link {
-  border: none;
-  background: transparent;
-  color: #0f766e;
-  font-weight: 700;
-  cursor: pointer;
-  padding: 0;
-}
-
-.catalog-link--danger {
-  color: #dc2626;
 }
 
 .catalog-empty {

@@ -77,8 +77,8 @@ onMounted(fetchOperlogs)
       :title="`${service.title} / 操作日志`"
       description="操作日志支持查询、详情查看、清空与表格导出。"
   >
-    <div class="log-page">
-      <section class="hk-panel">
+    <div class="log-page system-standard-page">
+      <section class="hk-panel system-standard-filter-panel">
         <SystemDynamicQueryBar :loading="loading" :query="query" @reset="handleReset" @search="handleSearch">
           <template #moreActions>
             <SystemExcelActions
@@ -94,7 +94,7 @@ onMounted(fetchOperlogs)
           </template>
         </SystemDynamicQueryBar>
       </section>
-      <section class="hk-panel">
+      <section class="hk-panel system-standard-results-panel">
         <div class="log-summary">
           <div>
             <p class="hk-eyebrow">日志总数</p>
@@ -155,7 +155,7 @@ onMounted(fetchOperlogs)
               <td>{{ row.remark || '-' }}</td>
               <td>
                 <div class="log-row-actions">
-                  <button class="log-link" data-button-name="详情" @click="openDetail(row)">详情</button>
+                  <SystemButton data-button-name="详情" variant="ghost" @click="openDetail(row)">详情</SystemButton>
                 </div>
               </td>
             </tr>
@@ -184,46 +184,23 @@ onMounted(fetchOperlogs)
 <style scoped>
 .log-page {
   display: grid;
-  gap: 20px;
-}
-
-.log-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  padding: 0 16px;
-  border: none;
-  border-radius: 14px;
-  background: #16a34a;
-  color: white;
-  font-weight: 700;
-  cursor: pointer;
-  text-decoration: none;
-}
-
-.log-btn--danger {
-  background: #dc2626;
-}
-
-.log-btn--warning {
-  background: #d97706;
+  gap: 12px;
 }
 
 .log-summary {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 16px;
+  gap: 12px;
+  margin-bottom: 12px;
 }
 
 .log-error {
   margin: 0 0 16px;
-  border-radius: 14px;
+  border-radius: 10px;
   background: #fef2f2;
   color: #b91c1c;
-  padding: 12px 14px;
+  padding: 10px 12px;
 }
 
 .log-table-wrap {
@@ -238,10 +215,10 @@ onMounted(fetchOperlogs)
 }
 
 .log-table th, .log-table td {
-  padding: 14px 12px;
+  padding: 12px 10px;
   border-bottom: 1px solid rgba(148, 163, 184, 0.2);
   text-align: left;
-  font-size: 14px;
+  font-size: 13px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -256,7 +233,7 @@ onMounted(fetchOperlogs)
   display: inline-flex;
   align-items: center;
   border-radius: 999px;
-  padding: 6px 10px;
+  padding: 5px 9px;
   font-size: 12px;
   font-weight: 700;
 }
@@ -273,21 +250,12 @@ onMounted(fetchOperlogs)
 
 .log-row-actions {
   display: flex;
-  gap: 8px;
+  gap: 6px;
   flex-wrap: nowrap;
 }
 
-.log-link {
-  border: none;
-  background: transparent;
-  color: #0f766e;
-  font-weight: 700;
-  cursor: pointer;
-  padding: 0;
-}
-
 .log-empty {
-  padding: 32px 0 12px;
+  padding: 28px 0 8px;
   color: #64748b;
   text-align: center;
 }

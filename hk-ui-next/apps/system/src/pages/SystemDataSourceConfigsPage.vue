@@ -3,8 +3,9 @@ import {onMounted} from 'vue'
 import {AppShell} from '@hk/ui/shell'
 import {showNotice} from '@hk/core'
 import {getService, runtimeEnv} from '@hk/config/runtime'
-import SystemSelectField from '../components/SystemSelectField.vue'
-import SystemMoreActions from '../components/SystemMoreActions.vue'
+import SystemButton from '../components/SystemButton.vue'
+import SystemDynamicQueryBar from '../components/SystemDynamicQueryBar.vue'
+import SystemExcelActions from '../components/SystemExcelActions.vue'
 import SystemPagination from '../components/SystemPagination.vue'
 import SystemAuditTableColumns from '../components/SystemAuditTableColumns.vue'
 import SystemDataSourceConfigFormDialog from '../components/SystemDataSourceConfigFormDialog.vue'
@@ -31,12 +32,6 @@ const {
   closeForm,
   resetFilters
 } = useSystemDataSourceConfigs()
-
-const statusOptions = [
-  {value: '', label: '全部'},
-  {value: '0', label: '启用'},
-  {value: '1', label: '停用'}
-]
 
 async function handleSearch() {
   query.pageNum = 1
@@ -69,35 +64,29 @@ onMounted(fetchDataSourceConfigs)
       :title="`${service.title} / 数据源配置`"
       description="维护租户业务数据库连接、连接池参数与启停状态。密码字段仅支持写入，不在列表和编辑回显中展示。"
   >
-    <div class="data-source-page">
-      <section class="hk-panel">
-        <div class="data-source-toolbar">
-          <label class="data-source-field">
-            <span>数据源键</span>
-            <input v-model="query.dataSourceKey" placeholder="请输入数据源键" type="text" @keyup.enter="handleSearch"/>
-          </label>
-          <label class="data-source-field">
-            <span>状态</span>
-            <SystemSelectField v-model="query.status" :options="statusOptions" placeholder="请选择状态"/>
-          </label>
-          <div class="data-source-actions">
-            <button :disabled="loading" class="data-source-btn" data-button-name="查询" type="button"
-                    @click="handleSearch">
-              {{ loading ? '查询中...' : '查询' }}
-            </button>
-            <button class="data-source-btn data-source-btn--create" data-button-name="新增" type="button"
-                    @click="openCreateForm">新增
-            </button>
-            <SystemMoreActions>
-              <button class="data-source-btn data-source-btn--plain" data-button-name="重置" type="button"
-                      @click="handleReset">重置
-              </button>
-            </SystemMoreActions>
-          </div>
-        </div>
+    <div class="data-source-page system-standard-page">
+      <section class="hk-panel system-standard-filter-panel">
+        <SystemDynamicQueryBar :loading="loading" :query="query" @reset="handleReset" @search="handleSearch">
+          <template #actions>
+            <SystemButton data-button-name="新增" variant="primary" @click="openCreateForm">新增</SystemButton>
+          </template>
+          <template #moreActions>
+            <SystemExcelActions
+                business-type="dataSourceConfig"
+                embedded
+                filename="数据源配置.xlsx"
+                :has-rows="rows.length > 0"
+                :query="query"
+                service-name="system"
+                @imported="fetchDataSourceConfigs"
+            >
+              <SystemButton data-button-name="重置" variant="ghost" @click="handleReset">重置</SystemButton>
+            </SystemExcelActions>
+          </template>
+        </SystemDynamicQueryBar>
       </section>
 
-      <section class="hk-panel">
+      <section class="hk-panel system-standard-results-panel">
         <div class="data-source-summary">
           <div>
             <p class="hk-eyebrow">数据源总数</p>
@@ -105,8 +94,8 @@ onMounted(fetchDataSourceConfigs)
           </div>
         </div>
         <p v-if="listErrorMessage" class="data-source-error">{{ listErrorMessage }}</p>
-        <div v-if="hasRows" class="data-source-table-wrap">
-          <table class="data-source-table">
+        <div v-if="hasRows" class="data-source-table-wrap system-table-layout-wrap">
+          <table class="data-source-table system-table--managed">
             <thead>
             <tr>
               <th>配置ID</th>
@@ -140,12 +129,8 @@ onMounted(fetchDataSourceConfigs)
               <SystemAuditTableColumns :row="row" mode="cells"/>
               <td>
                 <div class="data-source-row-actions">
-                  <button class="data-source-link" data-button-name="编辑" type="button"
-                          @click="openEditForm(row.id || '')">编辑
-                  </button>
-                  <button class="data-source-link data-source-link--danger" data-button-name="删除" type="button"
-                          @click="handleDelete(row.id || '')">删除
-                  </button>
+                  <SystemButton data-button-name="编辑" variant="ghost" @click="openEditForm(row.id || '')">编辑</SystemButton>
+                  <SystemButton data-button-name="删除" variant="danger" @click="handleDelete(row.id || '')">删除</SystemButton>
                 </div>
               </td>
             </tr>
@@ -165,7 +150,7 @@ onMounted(fetchDataSourceConfigs)
 <style scoped>
 .data-source-page {
   display: grid;
-  gap: 20px;
+  gap: 12px;
 }
 
 .data-source-toolbar {
@@ -177,7 +162,7 @@ onMounted(fetchDataSourceConfigs)
 
 .data-source-field {
   display: grid;
-  gap: 8px;
+  gap: 6px;
 }
 
 .data-source-field span {
@@ -189,10 +174,10 @@ onMounted(fetchDataSourceConfigs)
 .data-source-field input {
   width: 100%;
   border: 1px solid rgba(148, 163, 184, 0.35);
-  border-radius: 14px;
-  padding: 12px 14px;
+  border-radius: 10px;
+  padding: 10px 12px;
   background: #ffffff;
-  font-size: 14px;
+  font-size: 13px;
 }
 
 .data-source-actions {
@@ -202,46 +187,18 @@ onMounted(fetchDataSourceConfigs)
   flex-wrap: wrap;
 }
 
-.data-source-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  border: none;
-  border-radius: 14px;
-  padding: 0 16px;
-  background: #16a34a;
-  color: #ffffff;
-  cursor: pointer;
-  font-weight: 700;
-}
-
-.data-source-btn--create {
-  background: #2563eb;
-}
-
-.data-source-btn--plain {
-  background: #e2e8f0;
-  color: #0f172a;
-}
-
-.data-source-btn:disabled {
-  cursor: not-allowed;
-  opacity: 0.65;
-}
-
 .data-source-summary {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 16px;
+  gap: 12px;
+  margin-bottom: 12px;
 }
 
 .data-source-error {
   margin: 0 0 16px;
-  border-radius: 14px;
-  padding: 12px 14px;
+  border-radius: 10px;
+  padding: 10px 12px;
   background: #fef2f2;
   color: #b91c1c;
 }
@@ -257,8 +214,8 @@ onMounted(fetchDataSourceConfigs)
 
 .data-source-table th, .data-source-table td {
   border-bottom: 1px solid rgba(148, 163, 184, 0.2);
-  padding: 14px 12px;
-  font-size: 14px;
+  padding: 12px 10px;
+  font-size: 13px;
   text-align: left;
 }
 
@@ -271,7 +228,7 @@ onMounted(fetchDataSourceConfigs)
   display: inline-flex;
   align-items: center;
   border-radius: 999px;
-  padding: 6px 10px;
+  padding: 5px 9px;
   font-size: 12px;
   font-weight: 700;
 }
@@ -288,26 +245,14 @@ onMounted(fetchDataSourceConfigs)
 
 .data-source-row-actions {
   display: flex;
-  gap: 8px;
+  gap: 6px;
   flex-wrap: nowrap;
 }
 
-.data-source-link {
-  border: none;
-  padding: 0;
-  background: transparent;
-  color: #0f766e;
-  cursor: pointer;
-  font-weight: 700;
-}
-
-.data-source-link--danger {
-  color: #dc2626;
-}
-
 .data-source-empty {
-  padding: 32px 0 12px;
+  padding: 28px 0 8px;
   color: #64748b;
   text-align: center;
 }
 </style>
+

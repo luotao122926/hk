@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import {onMounted} from 'vue'
 import {formatDisplayTime, showNotice} from '@hk/core'
+import {SystemButton} from '@hk/ui'
 import BomFormDialog from '../components/BomFormDialog.vue'
 import SystemPagination from '../../../system/src/components/SystemPagination.vue'
 import SystemDynamicQueryBar from '../../../system/src/components/SystemDynamicQueryBar.vue'
@@ -30,20 +31,18 @@ onMounted(fetchRows)
 </script>
 
 <template>
-  <main :class="{'is-embedded': props.embedded}" class="bom-page basic-data-page">
+  <main :class="{'is-embedded': props.embedded}" class="bom-page basic-data-page system-standard-page">
     <header v-if="!props.embedded" class="bom-page__header">
       <div><span>BASIC DATA</span>
         <h1>标准BOM数据</h1>
         <p>维护父件与物料之间的标准用量关系</p></div>
-      <button class="bom-command bom-command--primary" type="button" @click="openCreateForm">新增BOM</button>
+      <SystemButton variant="primary" @click="openCreateForm">新增</SystemButton>
     </header>
 
     <section class="bom-filter-band hk-panel basic-data-toolbar">
       <SystemDynamicQueryBar :loading="loading" :query="query" @reset="handleReset" @search="handleSearch">
         <template #actions>
-          <button class="bom-command bom-command--primary basic-data-command basic-data-command--primary"
-                  data-button-name="新增" type="button" @click="openCreateForm">新增
-          </button>
+          <SystemButton data-button-name="新增" variant="primary" @click="openCreateForm">新增</SystemButton>
         </template>
       </SystemDynamicQueryBar>
     </section>

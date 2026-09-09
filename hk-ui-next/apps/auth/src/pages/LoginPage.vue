@@ -83,22 +83,22 @@ onMounted(async () => {
   <AuthFrame title="登录">
     <form class="auth-form" @submit.prevent="handleSubmit">
       <label class="auth-field">
-        <span>账号</span>
-        <input v-model="form.username" autocomplete="username" placeholder="请输入账号" type="text"/>
+        <span class="auth-field__label">账号</span>
+        <input v-model="form.username" class="auth-field__input" autocomplete="username" placeholder="请输入账号" type="text"/>
       </label>
 
       <label class="auth-field">
-        <span>密码</span>
-        <input v-model="form.password" autocomplete="current-password" placeholder="请输入密码" type="password"/>
+        <span class="auth-field__label">密码</span>
+        <input v-model="form.password" class="auth-field__input" autocomplete="current-password" placeholder="请输入密码" type="password"/>
       </label>
 
       <div v-if="captchaEnabled" class="auth-captcha">
         <label class="auth-field" style="margin-bottom: 0;">
-          <span>验证码</span>
-          <input v-model="form.code" placeholder="请输入验证码" type="text"/>
+          <span class="auth-field__label">验证码</span>
+          <input v-model="form.code" class="auth-field__input" placeholder="请输入验证码" type="text"/>
         </label>
-        <button class="captcha-preview" type="button" @click="refreshCaptcha">
-          <img v-if="captchaImage" :src="captchaImage" alt="captcha"/>
+        <button aria-label="刷新验证码" class="auth-captcha__preview" type="button" @click="refreshCaptcha">
+          <img v-if="captchaImage" :src="captchaImage" alt="验证码" class="auth-captcha__image"/>
           <span v-else>刷新验证码</span>
         </button>
       </div>
@@ -111,102 +111,8 @@ onMounted(async () => {
     </form>
 
     <div class="auth-links">
-      <RouterLink to="/register">注册</RouterLink>
+      <span>还没有账号？</span>
+      <RouterLink class="auth-link" to="/register">立即注册</RouterLink>
     </div>
   </AuthFrame>
 </template>
-
-<style scoped>
-.auth-form {
-  display: grid;
-  gap: 16px;
-  margin-top: 24px;
-  min-width: 0;
-}
-
-.auth-field {
-  display: grid;
-  gap: 8px;
-  min-width: 0;
-}
-
-.auth-field span {
-  font-size: 13px;
-  font-weight: 600;
-  color: #334155;
-}
-
-.auth-field input {
-  box-sizing: border-box;
-  width: 100%;
-  min-width: 0;
-  border: 1px solid rgba(148, 163, 184, 0.35);
-  border-radius: 16px;
-  padding: 14px 16px;
-  font-size: 15px;
-  transition: border-color 0.2s, box-shadow 0.2s;
-}
-
-.auth-field input:focus {
-  outline: none;
-  border-color: #2563eb;
-  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
-}
-
-.auth-captcha {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 120px;
-  gap: 12px;
-  align-items: end;
-}
-
-.auth-captcha > * {
-  min-width: 0;
-}
-
-.captcha-preview {
-  height: 52px;
-  border: 1px solid rgba(148, 163, 184, 0.25);
-  border-radius: 16px;
-  background: #f8fafc;
-  cursor: pointer;
-  overflow: hidden;
-}
-
-.captcha-preview img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.auth-submit {
-  border: none;
-  border-radius: 18px;
-  padding: 14px 18px;
-  background: linear-gradient(135deg, #2563eb, #0f766e);
-  color: white;
-  font-size: 15px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.auth-submit:disabled {
-  opacity: 0.65;
-  cursor: not-allowed;
-}
-
-.auth-links {
-  margin-top: 18px;
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  color: #64748b;
-  font-size: 14px;
-}
-
-@media (max-width: 520px) {
-  .auth-captcha {
-    grid-template-columns: minmax(0, 1fr) 104px;
-  }
-}
-</style>

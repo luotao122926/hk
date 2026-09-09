@@ -177,9 +177,8 @@ function emitPageContextmenu(event: MouseEvent, menu: PermissionMenu, page: Perm
   flex-direction: column;
   gap: 14px;
   overflow: hidden;
-  background: radial-gradient(circle at 18% 8%, rgba(34, 197, 94, 0.16), transparent 34%),
-  linear-gradient(180deg, #07111f 0%, #0b1726 62%, #111827 100%);
-  color: #dbeafe;
+  background: var(--hk-sidebar-bg, #07111f);
+  color: var(--hk-sidebar-text, #dbeafe);
   box-shadow: 18px 0 45px rgba(15, 23, 42, 0.16);
   transition: width 0.2s ease, flex-basis 0.2s ease, padding 0.2s ease;
 }
@@ -189,7 +188,7 @@ function emitPageContextmenu(event: MouseEvent, menu: PermissionMenu, page: Perm
   display: flex;
   align-items: center;
   gap: 8px;
-  border-bottom: 1px solid rgba(226, 232, 240, 0.1);
+  border-bottom: 1px solid var(--hk-sidebar-border, rgba(226, 232, 240, .1));
 }
 
 .platform-sidebar__system-name {
@@ -198,7 +197,7 @@ function emitPageContextmenu(event: MouseEvent, menu: PermissionMenu, page: Perm
   margin: 0;
   padding: 0 4px 8px 10px;
   overflow: hidden;
-  color: #f8fafc;
+  color: var(--hk-sidebar-text, #dbeafe);
   font-size: 20px;
   font-weight: 800;
   line-height: 1.35;
@@ -208,7 +207,7 @@ function emitPageContextmenu(event: MouseEvent, menu: PermissionMenu, page: Perm
 
 .platform-sidebar__mark {
   flex: 1;
-  color: #fff;
+  color: var(--hk-primary, #0788b5);
   font-size: 15px;
   font-weight: 900;
   text-align: center;
@@ -221,10 +220,10 @@ function emitPageContextmenu(event: MouseEvent, menu: PermissionMenu, page: Perm
   display: grid;
   place-items: center;
   padding: 0;
-  border: 1px solid rgba(226, 232, 240, 0.14);
+  border: 1px solid var(--hk-sidebar-border, rgba(226, 232, 240, .1));
   border-radius: 9px;
-  background: rgba(255, 255, 255, 0.06);
-  color: #dbeafe;
+  background: var(--hk-sidebar-hover, rgba(7, 136, 181, .08));
+  color: var(--hk-sidebar-text, #dbeafe);
   cursor: pointer;
 }
 
@@ -261,8 +260,8 @@ function emitPageContextmenu(event: MouseEvent, menu: PermissionMenu, page: Perm
 .platform-sidebar__collapse:hover,
 .platform-menu__trigger:hover,
 .platform-page-link:hover {
-  background: rgba(255, 255, 255, 0.1);
-  color: #fff;
+  background: var(--hk-sidebar-hover, rgba(7, 136, 181, .08));
+  color: var(--hk-primary, #0788b5);
 }
 
 .platform-sidebar__nav {
@@ -291,7 +290,7 @@ function emitPageContextmenu(event: MouseEvent, menu: PermissionMenu, page: Perm
   border: 0;
   border-radius: 14px;
   background: transparent;
-  color: rgba(219, 234, 254, 0.9);
+  color: var(--hk-sidebar-text, #dbeafe);
   cursor: pointer;
   text-align: left;
 }
@@ -308,7 +307,7 @@ function emitPageContextmenu(event: MouseEvent, menu: PermissionMenu, page: Perm
 
 .platform-menu__chevron {
   justify-self: center;
-  color: rgba(219, 234, 254, 0.62);
+  color: var(--hk-sidebar-text-soft, rgba(219, 234, 254, .68));
   transition: transform 0.18s ease;
 }
 
@@ -332,7 +331,7 @@ function emitPageContextmenu(event: MouseEvent, menu: PermissionMenu, page: Perm
   border: 0;
   border-radius: 12px;
   background: transparent;
-  color: rgba(219, 234, 254, 0.76);
+  color: var(--hk-sidebar-text-soft, rgba(219, 234, 254, .68));
   font-size: 13px;
   font-weight: 700;
   cursor: pointer;
@@ -345,19 +344,19 @@ function emitPageContextmenu(event: MouseEvent, menu: PermissionMenu, page: Perm
 }
 
 .platform-page-link.is-active {
-  background: rgba(255, 255, 255, 0.12);
-  color: #fff;
-  box-shadow: inset 3px 0 0 #22c55e;
+  background: var(--hk-sidebar-active, rgba(7, 136, 181, .14));
+  color: var(--hk-primary, #0788b5);
+  box-shadow: inset 3px 0 0 var(--hk-primary, #0788b5);
 }
 
 .platform-page-link__icon {
   flex: 0 0 auto;
-  color: rgba(219, 234, 254, 0.68);
+  color: var(--hk-sidebar-text-soft, rgba(219, 234, 254, .68));
 }
 
 .platform-page-link:hover .platform-page-link__icon,
 .platform-page-link.is-active .platform-page-link__icon {
-  color: #bbf7d0;
+  color: var(--hk-primary, #0788b5);
 }
 
 .platform-page-link__text {
@@ -369,7 +368,7 @@ function emitPageContextmenu(event: MouseEvent, menu: PermissionMenu, page: Perm
 
 .platform-sidebar__empty {
   margin: 8px 10px;
-  color: rgba(219, 234, 254, 0.62);
+  color: var(--hk-sidebar-text-soft, rgba(219, 234, 254, .68));
   font-size: 13px;
 }
 
@@ -379,7 +378,7 @@ function emitPageContextmenu(event: MouseEvent, menu: PermissionMenu, page: Perm
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 7px;
-  border-top: 1px solid rgba(226, 232, 240, 0.1);
+  border-top: 1px solid var(--hk-sidebar-border, rgba(226, 232, 240, .1));
 }
 
 .platform-systems button {
@@ -390,15 +389,15 @@ function emitPageContextmenu(event: MouseEvent, menu: PermissionMenu, page: Perm
   place-items: center;
   border: 1px solid transparent;
   border-radius: 9px;
-  background: rgba(255, 255, 255, 0.06);
-  color: rgba(219, 234, 254, 0.76);
+  background: var(--hk-sidebar-hover, rgba(7, 136, 181, .08));
+  color: var(--hk-sidebar-text-soft, rgba(219, 234, 254, .68));
   cursor: pointer;
 }
 
 .platform-systems button:hover,
 .platform-systems button.is-active {
-  background: rgba(255, 255, 255, 0.12);
-  color: #fff;
+  background: var(--hk-sidebar-active, rgba(7, 136, 181, .14));
+  color: var(--hk-primary, #0788b5);
 }
 
 .platform-systems button.is-active {
@@ -413,7 +412,7 @@ function emitPageContextmenu(event: MouseEvent, menu: PermissionMenu, page: Perm
 }
 
 .platform-sidebar button:focus-visible {
-  outline: 2px solid #38bdf8;
+  outline: 2px solid var(--hk-primary, #0788b5);
   outline-offset: 2px;
 }
 

@@ -327,7 +327,7 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 6px;
   border: 1.5px solid #c9dbe9;
   border-radius: 10px;
   background: #fbfdff;
@@ -337,7 +337,7 @@ onBeforeUnmount(() => {
   outline: none;
   cursor: pointer;
   font: inherit;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
   text-align: left;
 }
@@ -375,7 +375,7 @@ onBeforeUnmount(() => {
   height: 18px;
   border-radius: 50%;
   color: #7b95a9;
-  font-size: 14px;
+  font-size: 13px;
   line-height: 1;
   cursor: pointer;
 }
@@ -431,7 +431,7 @@ onBeforeUnmount(() => {
   padding: 9px 12px;
   border-radius: 9px;
   color: #38566d;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
   cursor: pointer;
   outline: none;
@@ -470,7 +470,7 @@ onBeforeUnmount(() => {
 .system-select__loading {
   padding: 9px 12px;
   color: #6f8799;
-  font-size: 13px;
+  font-size: 12px;
   text-align: center;
 }
 

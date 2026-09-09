@@ -1,6 +1,6 @@
 import {createApp} from 'vue'
 import App from './App.vue'
-import '@hk/ui'
+import '@hk/ui/theme.css'
 import '../../system/src/assets/system-ui.css'
 import './assets/basic-data-ui.css'
 import {router} from './router'

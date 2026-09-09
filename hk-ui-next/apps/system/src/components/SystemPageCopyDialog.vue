@@ -2,6 +2,7 @@
 import {computed, shallowRef, watch} from 'vue'
 import type {SystemModuleRow} from '@hk/core'
 import SystemDialog from './SystemDialog.vue'
+import SystemButton from './SystemButton.vue'
 import SystemSelectField from './SystemSelectField.vue'
 
 interface MenuOption {
@@ -101,15 +102,14 @@ function handleSubmit() {
     </div>
 
     <template #footer="{close}">
-      <button class="system-btn system-btn--ghost" type="button" @click="close">取消</button>
-      <button
+      <SystemButton variant="ghost" @click="close">取消</SystemButton>
+      <SystemButton
           :disabled="loading || !canSubmit"
-          class="system-btn system-btn--primary"
-          type="button"
+          variant="primary"
           @click="handleSubmit"
       >
         {{ loading ? '复制中...' : '确定复制' }}
-      </button>
+      </SystemButton>
     </template>
   </SystemDialog>
 </template>

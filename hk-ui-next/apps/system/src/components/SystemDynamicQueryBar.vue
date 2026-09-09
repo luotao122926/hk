@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import {ref} from 'vue'
+import SystemButton from './SystemButton.vue'
 import SystemMoreActions from './SystemMoreActions.vue'
 import SystemQueryFieldDialog from './SystemQueryFieldDialog.vue'
 import SystemDatePicker from './SystemDatePicker.vue'
@@ -114,10 +115,10 @@ function reset() {
       </label>
     </div>
     <div class="system-dynamic-query-bar__actions">
-      <button :disabled="loading" class="system-btn system-btn--primary system-dynamic-query-bar__search" data-button-name="查询" type="button"
-              @click="search">
+      <SystemButton :disabled="loading" class="system-dynamic-query-bar__search" data-button-name="查询" variant="query"
+                    @click="search">
         {{ loading ? '查询中...' : '查询' }}
-      </button>
+      </SystemButton>
       <slot name="actions"/>
       <SystemMoreActions>
         <button data-button-access-ignore="true" type="button" @click="dialogOpen = true">查询字段设置</button>
@@ -138,7 +139,6 @@ function reset() {
 
 <style scoped>
 .system-dynamic-query-bar {
-  container-type: inline-size;
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
@@ -160,7 +160,7 @@ function reset() {
 
 .system-dynamic-query-bar__field {
   display: grid;
-  gap: 8px;
+  gap: 6px;
   min-width: 0;
   position: relative;
 }
@@ -171,7 +171,7 @@ function reset() {
 
 .system-dynamic-query-bar__label {
   color: #334155;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 700;
 }
 
@@ -186,7 +186,7 @@ function reset() {
   color: #16324a;
   outline: none;
   font: inherit;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
   box-sizing: border-box;
   position: relative;
@@ -221,42 +221,29 @@ function reset() {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 10px;
+  gap: 6px;
   flex: 0 0 auto;
   min-width: max-content;
   margin-left: auto;
 }
 
 .system-dynamic-query-bar__search {
-  min-height: var(--system-control-height, 42px);
-  padding: 0 16px;
-  border: 0;
-  border-radius: 10px;
-  background: #0788b5;
-  color: #fff;
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
+  flex: 0 0 auto;
 }
 
-.system-dynamic-query-bar__search:disabled {
-  opacity: .62;
-  cursor: not-allowed;
-}
-
-@container (max-width: 1180px) {
+@media (max-width: 1180px) {
   .system-dynamic-query-bar__fields {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
-@container (max-width: 940px) {
+@media (max-width: 940px) {
   .system-dynamic-query-bar__fields {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
-@container (max-width: 720px) {
+@media (max-width: 720px) {
   .system-dynamic-query-bar__fields {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     flex-basis: 100%;
@@ -267,7 +254,7 @@ function reset() {
   }
 }
 
-@container (max-width: 460px) {
+@media (max-width: 460px) {
   .system-dynamic-query-bar__fields {
     grid-template-columns: minmax(0, 1fr);
   }

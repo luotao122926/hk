@@ -8,6 +8,7 @@ import {
   importCommonExcelData,
   showWarn
 } from '@hk/core'
+import SystemButton from './SystemButton.vue'
 import SystemMoreActions from './SystemMoreActions.vue'
 
 const props = withDefaults(defineProps<{
@@ -124,60 +125,69 @@ async function handleImportFile(event: Event) {
           @mouseenter="exportMenuOpen = true"
           @mouseleave="exportMenuOpen = false"
       >
-        <button
+        <SystemButton
             :aria-expanded="exportMenuOpen"
             :data-button-access-ignore="accessIgnoreValue()"
             aria-haspopup="menu"
             class="system-excel-actions__export-trigger"
+            variant="secondary"
             data-button-name="导出当前|导出全部|导出模板"
             type="button"
             @click.stop
         >
           <span>导出</span>
           <span aria-hidden="true" class="system-excel-actions__chevron">&lt;</span>
-        </button>
+        </SystemButton>
         <span class="system-excel-actions__export-menu" role="menu">
-          <button
+          <SystemButton
               :data-button-access-ignore="accessIgnoreValue()"
               :disabled="!hasRows || exportingScope !== null || exportingTemplate || importing"
               data-button-name="导出当前"
+              class="system-excel-actions__menu-item"
+              variant="ghost"
               role="menuitem"
               type="button"
               @click="handleExport('CURRENT')"
           >
             {{ exportingScope === 'CURRENT' ? '导出中...' : '导出当前' }}
-          </button>
-          <button
+          </SystemButton>
+          <SystemButton
               :data-button-access-ignore="accessIgnoreValue()"
               :disabled="!hasRows || exportingScope !== null || exportingTemplate || importing"
               data-button-name="导出全部"
+              class="system-excel-actions__menu-item"
+              variant="ghost"
               role="menuitem"
               type="button"
               @click="handleExport('ALL')"
           >
             {{ exportingScope === 'ALL' ? '导出中...' : '导出全部' }}
-          </button>
-          <button
+          </SystemButton>
+          <SystemButton
               :data-button-access-ignore="accessIgnoreValue()"
               :disabled="exportingScope !== null || exportingTemplate || importing"
               data-button-name="导出模板"
+              class="system-excel-actions__menu-item"
+              variant="ghost"
               role="menuitem"
               type="button"
               @click="handleExportTemplate"
           >
             {{ exportingTemplate ? '导出中...' : '导出模板' }}
-          </button>
+          </SystemButton>
         </span>
       </span>
-      <button
+      <SystemButton
           :data-button-access-ignore="accessIgnoreValue()"
           :disabled="exportingScope !== null || exportingTemplate || importing"
           data-button-name="导入"
+          class="system-excel-actions__import-trigger"
+          variant="secondary"
           type="button"
           @click.stop="chooseImportFile"
       >
         {{ importing ? '导入中...' : '导入' }}
-      </button>
+      </SystemButton>
     </SystemMoreActions>
     <template v-else>
       <slot/>
@@ -190,60 +200,69 @@ async function handleImportFile(event: Event) {
           @mouseenter="exportMenuOpen = true"
           @mouseleave="exportMenuOpen = false"
       >
-        <button
+        <SystemButton
             :aria-expanded="exportMenuOpen"
             :data-button-access-ignore="accessIgnoreValue()"
             aria-haspopup="menu"
             class="system-excel-actions__export-trigger"
+            variant="secondary"
             data-button-name="导出当前|导出全部|导出模板"
             type="button"
             @click.stop
         >
           <span>导出</span>
           <span aria-hidden="true" class="system-excel-actions__chevron">&lt;</span>
-        </button>
+        </SystemButton>
         <span class="system-excel-actions__export-menu" role="menu">
-          <button
+          <SystemButton
               :data-button-access-ignore="accessIgnoreValue()"
               :disabled="!hasRows || exportingScope !== null || exportingTemplate || importing"
               data-button-name="导出当前"
+              class="system-excel-actions__menu-item"
+              variant="ghost"
               role="menuitem"
               type="button"
               @click="handleExport('CURRENT')"
           >
             {{ exportingScope === 'CURRENT' ? '导出中...' : '导出当前' }}
-          </button>
-          <button
+          </SystemButton>
+          <SystemButton
               :data-button-access-ignore="accessIgnoreValue()"
               :disabled="!hasRows || exportingScope !== null || exportingTemplate || importing"
               data-button-name="导出全部"
+              class="system-excel-actions__menu-item"
+              variant="ghost"
               role="menuitem"
               type="button"
               @click="handleExport('ALL')"
           >
             {{ exportingScope === 'ALL' ? '导出中...' : '导出全部' }}
-          </button>
-          <button
+          </SystemButton>
+          <SystemButton
               :data-button-access-ignore="accessIgnoreValue()"
               :disabled="exportingScope !== null || exportingTemplate || importing"
               data-button-name="导出模板"
+              class="system-excel-actions__menu-item"
+              variant="ghost"
               role="menuitem"
               type="button"
               @click="handleExportTemplate"
           >
             {{ exportingTemplate ? '导出中...' : '导出模板' }}
-          </button>
+          </SystemButton>
         </span>
       </span>
-      <button
+      <SystemButton
           :data-button-access-ignore="accessIgnoreValue()"
           :disabled="exportingScope !== null || exportingTemplate || importing"
           data-button-name="导入"
+          class="system-excel-actions__import-trigger"
+          variant="secondary"
           type="button"
           @click.stop="chooseImportFile"
       >
         {{ importing ? '导入中...' : '导入' }}
-      </button>
+      </SystemButton>
     </template>
     <input
         ref="fileInput"
@@ -275,6 +294,10 @@ async function handleImportFile(event: Event) {
   gap: 16px;
 }
 
+.system-excel-actions__import-trigger {
+  min-width: 72px;
+}
+
 .system-excel-actions__chevron {
   color: #94a3b8;
   font-size: 16px;
@@ -294,6 +317,18 @@ async function handleImportFile(event: Event) {
   border-radius: 10px;
   background: #fff;
   box-shadow: 0 14px 32px rgba(15, 23, 42, 0.16);
+}
+
+.system-excel-actions__export-menu :deep(.system-btn) {
+  width: 100%;
+  min-width: 126px;
+  justify-content: flex-start;
+  /* 导出子项属于更多操作菜单，统一使用无阴影的扁平按钮。 */
+  box-shadow: none !important;
+}
+
+.system-excel-actions__menu-item {
+  padding-inline: 10px !important;
 }
 
 .system-excel-actions__export-menu::after {

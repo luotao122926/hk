@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import {onMounted, ref} from 'vue'
 import {formatDisplayTime, listProductGroupOptions, type ProductGroupRow, showNotice} from '@hk/core'
+import {SystemButton} from '@hk/ui'
 import ItemFormDialog from '../components/ItemFormDialog.vue'
 import SystemPagination from '../../../system/src/components/SystemPagination.vue'
 import {useItems} from '../composables/useItems'
@@ -48,7 +49,7 @@ onMounted(() => Promise.all([fetchItems(), fetchProductGroups()]))
 </script>
 
 <template>
-  <main :class="{'material-page--embedded is-embedded': props.embedded}" class="material-page basic-data-page">
+  <main :class="{'material-page--embedded is-embedded': props.embedded}" class="material-page basic-data-page system-standard-page">
     <header v-if="!props.embedded" class="material-page__header">
       <div><span>BASIC DATA</span>
         <h1>物料主数据</h1>
@@ -58,10 +59,7 @@ onMounted(() => Promise.all([fetchItems(), fetchProductGroups()]))
     <section class="hk-panel material-toolbar basic-data-toolbar">
       <SystemDynamicQueryBar :loading="loading" :query="query" @reset="handleReset" @search="handleSearch">
         <template #actions>
-          <button class="material-command material-command--primary basic-data-command basic-data-command--primary"
-                  data-button-name="新增" type="button"
-                  @click="openCreateForm">新增
-          </button>
+          <SystemButton data-button-name="新增" variant="primary" @click="openCreateForm">新增</SystemButton>
         </template>
       </SystemDynamicQueryBar>
     </section>

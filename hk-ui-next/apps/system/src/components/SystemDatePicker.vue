@@ -378,7 +378,7 @@ onBeforeUnmount(() => {
   background: #fbfdff;
   color: #16324a;
   font-family: inherit;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
   outline: none;
   cursor: pointer;
@@ -555,7 +555,7 @@ onBeforeUnmount(() => {
   background: #fbfdff;
   color: #16324a;
   font-family: inherit;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
   text-align: center;
   outline: none;

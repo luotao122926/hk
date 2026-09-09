@@ -33,6 +33,7 @@ const pageTitle = computed(() => navigation.selectedItem.value?.page.name
 const hasMappedPage = computed(() => Boolean(
     navigation.selectedItem.value && hasPageComponent(navigation.selectedItem.value.page)
 ))
+const systemProfileHref = computed(() => `${(import.meta.env.VITE_SYSTEM_APP_ORIGIN || '/hk/system').replace(/\/$/, '')}/profile/info`)
 const selectedPageContextKey = computed(() => {
   const selectedItem = navigation.selectedItem.value
   if (!selectedItem) return 'empty'
@@ -168,7 +169,14 @@ onMounted(() => {
 </script>
 
 <template>
-  <WorkspaceLayout :title="pageTitle">
+  <WorkspaceLayout
+      :title="pageTitle"
+      :user-avatar="profile?.avatar"
+      :user-href="systemProfileHref"
+      :user-id="profile?.userId"
+      :user-label="profile?.nickName || profile?.userName || '用户'"
+      @logout="emit('logout')"
+  >
     <template #sidebar>
       <PlatformSidebar
         v-model:collapsed="sidebarCollapsed"
@@ -192,7 +200,6 @@ onMounted(() => {
               :tenants="tenantContext.tenants.value"
               @change="handleTenantChange"
       />
-      <button class="platform-logout" type="button" @click="emit('logout')">退出登录</button>
     </template>
     <template #tabs>
       <HistoryTabs
@@ -266,8 +273,7 @@ onMounted(() => {
   box-sizing: border-box;
   display: flex;
   overflow: hidden;
-  background: radial-gradient(circle at 86% 8%, rgba(34, 197, 94, 0.15), transparent 30%),
-  linear-gradient(180deg, #f8fbff 0%, #eef4f7 100%);
+  background: var(--hk-bg-color, #f4f8fc);
   font-family: "Microsoft YaHei UI", "PingFang SC", "Noto Sans CJK SC", sans-serif;
 }
 
@@ -318,31 +324,6 @@ onMounted(() => {
   white-space: nowrap;
 }
 
-.platform-logout {
-  min-width: max-content;
-  height: 34px;
-  min-height: 34px;
-  padding: 0 16px;
-  border: 0;
-  border-radius: 10px;
-  appearance: none;
-  background: #0f172a;
-  color: #fff;
-  font-family: inherit;
-  font-size: 13px;
-  font-weight: 800;
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.platform-logout:hover {
-  background: #1e293b;
-}
-
-.platform-logout:focus-visible {
-  outline: 2px solid #2563eb;
-  outline-offset: 2px;
-}
 
 .platform-content {
   width: 100%;
@@ -464,8 +445,7 @@ onMounted(() => {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .platform-sidebar,
-  .platform-logout {
+  .platform-sidebar {
     transition: none;
   }
 }
@@ -495,10 +475,6 @@ onMounted(() => {
 
   .platform-header__actions {
     width: 100%;
-    flex: 0 0 auto;
-  }
-
-  .platform-logout {
     flex: 0 0 auto;
   }
 

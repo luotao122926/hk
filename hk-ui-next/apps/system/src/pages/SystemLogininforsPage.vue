@@ -3,8 +3,10 @@ import {onMounted} from 'vue'
 import {AppShell} from '@hk/ui/shell'
 import {getService, runtimeEnv} from '@hk/config/runtime'
 import {formatDisplayTime} from '@hk/core'
-import SystemDynamicQueryBar from '../components/SystemDynamicQueryBar.vue'
+import SystemButton from '../components/SystemButton.vue'
 import SystemExcelActions from '../components/SystemExcelActions.vue'
+import SystemSelectField from '../components/SystemSelectField.vue'
+import SystemDatePicker from '../components/SystemDatePicker.vue'
 import SystemPagination from '../components/SystemPagination.vue'
 import {useSystemLogininfors} from '../composables/useSystemLogininfors'
 
@@ -42,8 +44,41 @@ onMounted(fetchLogininfors)
   >
     <div class="system-standard-page login-page">
       <section class="hk-panel system-standard-filter-panel">
-        <SystemDynamicQueryBar :loading="loading" :query="query" @reset="handleReset" @search="handleSearch">
-          <template #moreActions>
+        <div class="login-toolbar">
+          <label class="login-field">
+            <span>用户名称</span>
+            <input v-model="query.userName" placeholder="请输入用户名称" type="text" @keyup.enter="handleSearch"/>
+          </label>
+          <label class="login-field">
+            <span>IP地址</span>
+            <input v-model="query.ipaddr" placeholder="请输入IP地址" type="text" @keyup.enter="handleSearch"/>
+          </label>
+          <label class="login-field">
+            <span>登录状态</span>
+            <SystemSelectField
+                v-model="query.status"
+                :clearable="true"
+                :options="[
+                  {value: '0', label: '正常'},
+                  {value: '1', label: '失败'}
+                ]"
+                placeholder="请选择登录状态"
+            />
+          </label>
+          <label class="login-field login-field--range">
+            <span>访问时间</span>
+            <div class="login-date-range">
+              <SystemDatePicker v-model="query.beginTime" placeholder="开始日期" type="date"/>
+              <span class="login-date-separator">至</span>
+              <SystemDatePicker v-model="query.endTime" placeholder="结束日期" type="date"/>
+            </div>
+          </label>
+
+          <div class="login-actions">
+            <SystemButton :disabled="loading" data-button-name="查询" variant="query" @click="handleSearch">
+              {{ loading ? '查询中...' : '查询' }}
+            </SystemButton>
+            <SystemButton data-button-name="重置" variant="ghost" @click="handleReset">重置</SystemButton>
             <SystemExcelActions
                 business-type="logininfor"
                 embedded
@@ -52,10 +87,9 @@ onMounted(fetchLogininfors)
                 :query="query"
                 service-name="system"
                 @imported="fetchLogininfors"
-            >
-            </SystemExcelActions>
-          </template>
-        </SystemDynamicQueryBar>
+            />
+          </div>
+        </div>
       </section>
       <section class="hk-panel system-standard-results-panel">
         <div class="login-summary">
@@ -117,20 +151,96 @@ onMounted(fetchLogininfors)
   overflow: hidden;
 }
 
+.login-toolbar {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: end;
+  gap: 12px 16px;
+}
+
+.login-field {
+  min-width: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.login-field > span {
+  color: #334155;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.login-field > input {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  height: 42px;
+  box-sizing: border-box;
+  padding: 9px 13px;
+  border: 1.5px solid #c9dbe9;
+  border-radius: 10px;
+  background: #fbfdff;
+  color: #16324a;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  outline: none;
+}
+
+.login-field > input:focus {
+  border-color: #0099cc;
+  box-shadow: 0 0 0 3px rgba(0, 153, 204, .11);
+}
+
+.login-field--range {
+  grid-column: span 2;
+}
+
+.login-date-range {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.login-date-range :deep(.system-date-picker) {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.login-date-separator {
+  flex: 0 0 auto;
+  color: #7b95a9;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.login-actions {
+  min-width: max-content;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  grid-column: 1 / -1;
+}
+
 .login-summary {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 16px;
+  gap: 12px;
+  margin-bottom: 12px;
 }
 
 .login-error {
   margin: 0 0 16px;
-  border-radius: 14px;
+  border-radius: 10px;
   background: #fef2f2;
   color: #b91c1c;
-  padding: 12px 14px;
+  padding: 10px 12px;
 }
 
 .login-table-wrap {
@@ -145,10 +255,10 @@ onMounted(fetchLogininfors)
 }
 
 .login-table th, .login-table td {
-  padding: 14px 12px;
+  padding: 12px 10px;
   border-bottom: 1px solid rgba(148, 163, 184, 0.2);
   text-align: left;
-  font-size: 14px;
+  font-size: 13px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -163,7 +273,7 @@ onMounted(fetchLogininfors)
   display: inline-flex;
   align-items: center;
   border-radius: 999px;
-  padding: 6px 10px;
+  padding: 5px 9px;
   font-size: 12px;
   font-weight: 700;
 }
@@ -179,8 +289,62 @@ onMounted(fetchLogininfors)
 }
 
 .login-empty {
-  padding: 32px 0 12px;
+  padding: 28px 0 8px;
   color: #64748b;
   text-align: center;
+}
+
+@media (max-width: 1180px) {
+  .login-toolbar {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .login-field--range {
+    grid-column: span 2;
+  }
+
+  .login-actions {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 940px) {
+  .login-toolbar {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .login-field--range {
+    grid-column: span 2;
+  }
+
+  .login-actions {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 720px) {
+  .login-toolbar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .login-field--range,
+  .login-actions {
+    grid-column: span 2;
+  }
+
+  .login-actions {
+    justify-content: flex-end;
+  }
+}
+
+@media (max-width: 460px) {
+  .login-toolbar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .login-field--range,
+  .login-actions {
+    grid-column: span 1;
+  }
 }
 </style>

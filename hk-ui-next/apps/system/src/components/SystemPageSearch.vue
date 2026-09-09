@@ -270,7 +270,7 @@ onBeforeUnmount(() => {
   display: grid;
   grid-template-columns: 18px minmax(0, 1fr) 24px;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   padding: 0 10px;
   border: 1px solid rgba(148, 163, 184, 0.28);
   border-radius: 10px;
@@ -449,7 +449,7 @@ onBeforeUnmount(() => {
 
 .system-page-search-result__name {
   overflow: hidden;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 700;
   text-overflow: ellipsis;
   white-space: nowrap;

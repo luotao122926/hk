@@ -1,20 +1,21 @@
 <script lang="ts" setup>
-import SystemSelectField from '../components/SystemSelectField.vue'
-
 import {onMounted} from 'vue'
-import {RouterLink} from 'vue-router'
+import {useRoute, useRouter} from 'vue-router'
 import {AppShell} from '@hk/ui/shell'
 import {getService, runtimeEnv} from '@hk/config/runtime'
 import {showNotice} from '@hk/core'
-import SystemDateRangeField from '../components/SystemDateRangeField.vue'
 import SystemExcelActions from '../components/SystemExcelActions.vue'
-import SystemMoreActions from '../components/SystemMoreActions.vue'
+import SystemDynamicQueryBar from '../components/SystemDynamicQueryBar.vue'
 import SystemPagination from '../components/SystemPagination.vue'
 import SystemAuditTableColumns from '../components/SystemAuditTableColumns.vue'
 import SystemDictTypeFormDialog from '../components/SystemDictTypeFormDialog.vue'
+import SystemButton from '../components/SystemButton.vue'
+import SystemMoreActions from '../components/SystemMoreActions.vue'
 import {useSystemDictTypes} from '../composables/useSystemDictTypes'
 
 const service = getService('system')
+const route = useRoute()
+const router = useRouter()
 const {
   loading,
   saving,
@@ -36,6 +37,14 @@ const {
   closeForm,
   resetFilters
 } = useSystemDictTypes()
+
+function dictDataLocation(dictId: string | number) {
+  return `/dicts/${dictId}/data?systemId=${route.query.systemId || ''}&menuId=${route.query.menuId || ''}&pageId=${route.query.pageId || ''}`
+}
+
+function openDictData(dictId: string | number) {
+  void router.push(dictDataLocation(dictId))
+}
 
 async function handleSearch() {
   query.pageNum = 1
@@ -76,49 +85,32 @@ onMounted(fetchDictTypes)
       :title="`${service.title} / 字典类型`"
       description="字典类型管理已经迁移到新的 system 子应用，当前支持查询、时间范围筛选、增删改、缓存刷新、导出以及进入数据项维护。"
   >
-    <div class="dict-page">
-      <section class="hk-panel">
-        <div class="dict-toolbar">
-          <label class="dict-field">
-            <span>字典名称</span>
-            <input v-model="query.dictName" placeholder="请输入字典名称" type="text" @keyup.enter="handleSearch"/>
-          </label>
-          <label class="dict-field">
-            <span>字典类型</span>
-            <input v-model="query.dictType" placeholder="请输入字典类型" type="text" @keyup.enter="handleSearch"/>
-          </label>
-          <label class="dict-field">
-            <span>状态</span>
-            <SystemSelectField v-model="query.status"
-                               :options="[{value:'',label:'全部'},{value:'0',label:'启用'},{value:'1',label:'停用'}]"
-                               placeholder="请选择"/>
-          </label>
-          <SystemDateRangeField v-model:end="query.endTime" v-model:start="query.beginTime"/>
-          <div class="dict-actions">
-            <button :disabled="loading" class="dict-btn" data-button-name="查询" @click="handleSearch">{{
-                loading ? '查询中...' : '查询'
-              }}
-            </button>
-            <button class="dict-btn dict-btn--create" data-button-name="新增" @click="openCreateForm">新增</button>
+    <div class="dict-page system-standard-page">
+      <section class="hk-panel system-standard-filter-panel">
+        <SystemDynamicQueryBar :loading="loading" :query="query" @reset="handleReset" @search="handleSearch">
+          <template #actions>
+            <SystemButton data-button-name="新增" variant="primary" @click="openCreateForm">新增</SystemButton>
+          </template>
+          <template #moreActions>
             <SystemExcelActions
                 business-type="dictType"
+                embedded
                 filename="字典类型.xlsx"
                 :has-rows="rows.length > 0"
                 :query="query"
                 service-name="system"
                 @imported="fetchDictTypes"
             >
-              <button class="dict-btn dict-btn--plain" data-button-name="重置" @click="handleReset">重置</button>
-              <button :disabled="refreshing" class="dict-btn dict-btn--soft" data-button-name="刷新缓存"
-                      @click="handleRefreshCache">
-                {{ refreshing ? '刷新中...' : '刷新缓存' }}
-              </button>
+              <SystemButton data-button-name="重置" variant="secondary" @click="handleReset">重置</SystemButton>
             </SystemExcelActions>
-          </div>
-        </div>
+            <SystemButton :disabled="refreshing" data-button-name="刷新缓存" variant="query" @click="handleRefreshCache">
+              {{ refreshing ? '刷新中...' : '刷新缓存' }}
+            </SystemButton>
+          </template>
+        </SystemDynamicQueryBar>
       </section>
 
-      <section class="hk-panel">
+      <section class="hk-panel system-standard-results-panel">
         <div class="dict-summary">
           <div>
             <p class="hk-eyebrow">类型总数</p>
@@ -128,8 +120,8 @@ onMounted(fetchDictTypes)
 
         <p v-if="errorMessage" class="dict-error">{{ errorMessage }}</p>
 
-        <div v-if="hasRows" class="dict-table-wrap">
-          <table class="dict-table">
+        <div v-if="hasRows" class="dict-table-wrap system-table-layout-wrap">
+          <table class="dict-table system-table--managed">
             <thead>
             <tr>
               <th>字典编号</th>
@@ -153,14 +145,10 @@ onMounted(fetchDictTypes)
               <SystemAuditTableColumns :fields="['createBy', 'createTime', 'remark']" :row="row" mode="cells"/>
               <td>
                 <div class="dict-row-actions">
-                  <button class="dict-link" data-button-name="编辑" @click="openEditForm(row.dictId || '')">编辑
-                  </button>
-                  <button class="dict-link dict-link--danger" data-button-name="删除"
-                          @click="handleDelete(row.dictId || '')">删除
-                  </button>
+                  <SystemButton data-button-name="编辑" variant="ghost" @click="openEditForm(row.dictId || '')">编辑</SystemButton>
+                  <SystemButton data-button-name="删除" variant="danger" @click="handleDelete(row.dictId || '')">删除</SystemButton>
                   <SystemMoreActions>
-                    <RouterLink :to="`/dicts/${row.dictId}/data`" class="dict-link" data-button-name="数据项">数据项
-                    </RouterLink>
+                    <SystemButton data-button-name="数据项" variant="ghost" @click="openDictData(row.dictId || '')">数据项</SystemButton>
                   </SystemMoreActions>
                 </div>
               </td>
@@ -193,93 +181,23 @@ onMounted(fetchDictTypes)
 <style scoped>
 .dict-page {
   display: grid;
-  gap: 20px;
-}
-
-.dict-toolbar {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 16px;
-}
-
-.dict-field {
-  display: grid;
-  gap: 8px;
-}
-
-.dict-field span {
-  font-size: 13px;
-  font-weight: 700;
-  color: #334155;
-}
-
-.dict-field input, .dict-field select {
-  width: 100%;
-  border: 1px solid rgba(148, 163, 184, 0.35);
-  border-radius: 14px;
-  padding: 12px 14px;
-  font-size: 14px;
-  background: white;
-}
-
-.dict-actions {
-  display: flex;
-  align-items: end;
   gap: 12px;
-  flex-wrap: wrap;
-}
-
-.dict-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  padding: 0 16px;
-  border: none;
-  border-radius: 14px;
-  background: #16a34a;
-  color: white;
-  font-weight: 700;
-  cursor: pointer;
-  text-decoration: none;
-}
-
-.dict-btn--plain {
-  background: #e2e8f0;
-  color: #0f172a;
-}
-
-.dict-btn--soft {
-  background: #0f766e;
-}
-
-.dict-btn--create {
-  background: #2563eb;
-}
-
-.dict-btn--warning {
-  background: #d97706;
-}
-
-.dict-btn:disabled {
-  opacity: 0.65;
-  cursor: not-allowed;
 }
 
 .dict-summary {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 16px;
+  gap: 12px;
+  margin-bottom: 12px;
 }
 
 .dict-error {
   margin: 0 0 16px;
-  border-radius: 14px;
+  border-radius: 10px;
   background: #fef2f2;
   color: #b91c1c;
-  padding: 12px 14px;
+  padding: 10px 12px;
 }
 
 .dict-table-wrap {
@@ -292,10 +210,10 @@ onMounted(fetchDictTypes)
 }
 
 .dict-table th, .dict-table td {
-  padding: 14px 12px;
+  padding: 12px 10px;
   border-bottom: 1px solid rgba(148, 163, 184, 0.2);
   text-align: left;
-  font-size: 14px;
+  font-size: 13px;
 }
 
 .dict-table th {
@@ -307,7 +225,7 @@ onMounted(fetchDictTypes)
   display: inline-flex;
   align-items: center;
   border-radius: 999px;
-  padding: 6px 10px;
+  padding: 5px 9px;
   font-size: 12px;
   font-weight: 700;
 }
@@ -324,26 +242,12 @@ onMounted(fetchDictTypes)
 
 .dict-row-actions {
   display: flex;
-  gap: 8px;
+  gap: 6px;
   flex-wrap: nowrap;
 }
 
-.dict-link {
-  border: none;
-  background: transparent;
-  color: #0f766e;
-  font-weight: 700;
-  cursor: pointer;
-  padding: 0;
-  text-decoration: none;
-}
-
-.dict-link--danger {
-  color: #dc2626;
-}
-
 .dict-empty {
-  padding: 32px 0 12px;
+  padding: 28px 0 8px;
   color: #64748b;
   text-align: center;
 }

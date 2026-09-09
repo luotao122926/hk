@@ -129,12 +129,10 @@ onMounted(fetchRoles)
       <SystemRoleListPanel
           v-model:page-num="query.pageNum"
           v-model:page-size="query.pageSize"
-          v-model:role-key="query.roleKey"
-          v-model:role-name="query.roleName"
-          v-model:status="query.status"
           :error-message="errorMessage"
           :loading="loading"
           :members="roleMembers"
+          :query="query"
           :rows="rows"
           :selected-role-id="selectedRoleId"
           :total="total"

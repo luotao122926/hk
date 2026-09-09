@@ -6,7 +6,7 @@
     display: flex;
     flex: 1 1 auto;
     flex-direction: column;
-    gap: 20px;
+    gap: 10px;
     overflow: hidden;
     padding: 0 !important;
     background: transparent !important;
@@ -130,24 +130,6 @@
 .basic-data-page .basic-data-toolbar :is(input, textarea):focus {
     border-color: #0099cc !important;
     box-shadow: 0 0 0 3px rgba(0, 153, 204, .11) !important;
-}
-
-.basic-data-row-actions {
-    flex-wrap: nowrap !important;
-    white-space: nowrap;
-}
-
-.basic-data-row-actions button {
-    border: 0 !important;
-    padding: 0 !important;
-    background: transparent !important;
-    color: #0f766e !important;
-    font-weight: 700;
-    cursor: pointer;
-}
-
-.basic-data-row-actions button.is-danger {
-    color: #dc2626 !important;
 }
 
 .basic-data-page :is([class$="-empty"], [class$="-results__error"]) {

@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import {onMounted} from 'vue'
 import {formatDisplayTime, showNotice} from '@hk/core'
+import {SystemButton} from '@hk/ui'
 import ProductionLineFormDialog from '../components/ProductionLineFormDialog.vue'
 import SystemPagination from '../../../system/src/components/SystemPagination.vue'
 import SystemDynamicQueryBar from '../../../system/src/components/SystemDynamicQueryBar.vue'
@@ -31,20 +32,18 @@ onMounted(fetchProductionLines)
 </script>
 
 <template>
-  <main :class="{'is-embedded': props.embedded}" class="item-page basic-data-page">
+  <main :class="{'is-embedded': props.embedded}" class="item-page basic-data-page system-standard-page">
     <header v-if="!props.embedded" class="item-page__header">
       <div><span>BASIC DATA</span>
         <h1>产线管理</h1>
         <p>维护产线与所属组织的基础资料</p></div>
-      <button class="item-command item-command--primary" type="button" @click="openCreateForm">新增产线</button>
+      <SystemButton variant="primary" @click="openCreateForm">新增</SystemButton>
     </header>
 
     <section class="item-filter-band hk-panel basic-data-toolbar">
       <SystemDynamicQueryBar :loading="loading" :query="query" @reset="handleReset" @search="handleSearch">
         <template #actions>
-          <button class="item-command item-command--primary basic-data-command basic-data-command--primary"
-                  data-button-name="新增" type="button" @click="openCreateForm">新增
-          </button>
+          <SystemButton data-button-name="新增" variant="primary" @click="openCreateForm">新增</SystemButton>
         </template>
       </SystemDynamicQueryBar>
     </section>

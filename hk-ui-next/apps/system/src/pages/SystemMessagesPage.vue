@@ -152,14 +152,13 @@ onMounted(fetchMessages)
               <SystemAuditTableColumns :row="row" mode="cells"/>
               <td>
                 <div class="message-row-actions">
-                  <button
+                  <SystemButton
                       :disabled="resending || !canResend(row)"
-                      class="message-link"
                       data-button-name="重发"
                       @click="handleResend(row)"
                   >
                     {{ resending ? '重发中...' : '重发' }}
-                  </button>
+                  </SystemButton>
                 </div>
               </td>
             </tr>
@@ -200,8 +199,8 @@ onMounted(fetchMessages)
 
 .message-error {
   margin: 0 0 16px;
-  border-radius: 14px;
-  padding: 12px 14px;
+  border-radius: 10px;
+  padding: 10px 12px;
   background: #fef2f2;
   color: #b91c1c;
 }
@@ -219,9 +218,9 @@ onMounted(fetchMessages)
 
 .message-table th,
 .message-table td {
-  padding: 14px 12px;
+  padding: 12px 10px;
   border-bottom: 1px solid rgba(148, 163, 184, 0.2);
-  font-size: 14px;
+  font-size: 13px;
   text-align: left;
   white-space: nowrap;
   overflow: hidden;
@@ -264,22 +263,8 @@ onMounted(fetchMessages)
 
 .message-row-actions {
   display: flex;
-  gap: 8px;
+  gap: 6px;
   flex-wrap: nowrap;
-}
-
-.message-link {
-  border: none;
-  background: transparent;
-  color: #0f766e;
-  cursor: pointer;
-  font-weight: 700;
-  padding: 0;
-}
-
-.message-link:disabled {
-  color: #94a3b8;
-  cursor: not-allowed;
 }
 
 .message-empty {

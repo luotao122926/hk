@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import {computed, provide, reactive, shallowRef, watch} from 'vue'
 import {RouterView, useRoute} from 'vue-router'
-import {usePagePermissions} from '@hk/core'
+import {getUserProfile, usePagePermissions} from '@hk/core'
 import {logout} from '@hk/core/auth'
 import PermissionSidebar from './PermissionSidebar.vue'
 import SystemHistoryTabs from './SystemHistoryTabs.vue'
@@ -17,6 +17,8 @@ import {WorkspaceLayout} from '@hk/ui'
 
 const SIDEBAR_COLLAPSED_KEY = 'hk-system-sidebar-collapsed'
 const route = useRoute()
+const profile = getUserProfile()
+const profileHref = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/profile/info`
 const pagePermissions = usePagePermissions()
 const pageTitle = computed(() => (route.meta.title as string) || '系统工作台')
 const sidebarCollapsed = shallowRef(localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === 'true')
@@ -106,11 +108,15 @@ async function handleLogout() {
 </script>
 
 <template>
-  <WorkspaceLayout :title="pageTitle">
+  <WorkspaceLayout
+      :title="pageTitle"
+      :user-avatar="profile?.avatar"
+      :user-href="profileHref"
+      :user-id="profile?.userId"
+      :user-label="profile?.nickName || profile?.userName || '用户'"
+      @logout="handleLogout"
+  >
     <template #sidebar><PermissionSidebar v-model:collapsed="sidebarCollapsed"/></template>
-    <template #header-actions>
-      <button class="system-logout" type="button" @click="handleLogout">退出登录</button>
-    </template>
     <template #tabs><SystemHistoryTabs @invalidate="invalidateRouteViews"/></template>
     <main v-system-button-access="buttonAccess" v-system-column-access="columnAccess" v-system-table-layout
             v-system-table-sort v-system-table-truncate class="system-content"
@@ -133,8 +139,7 @@ async function handleLogout() {
   min-height: 0;
   display: flex;
   overflow: hidden;
-  background: radial-gradient(circle at 86% 8%, rgba(34, 197, 94, 0.15), transparent 30%),
-  linear-gradient(180deg, #f8fbff 0%, #eef4f7 100%);
+  background: var(--hk-bg-color, #f4f8fc);
 }
 
 .system-main {
@@ -195,16 +200,6 @@ async function handleLogout() {
   align-items: center;
   gap: 12px;
   min-width: 0;
-}
-
-.system-logout {
-  border: 0;
-  border-radius: 16px;
-  padding: 12px 16px;
-  background: #0f172a;
-  color: #fff;
-  font-weight: 800;
-  cursor: pointer;
 }
 
 .system-content {

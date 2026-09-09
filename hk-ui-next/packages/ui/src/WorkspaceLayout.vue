@@ -1,6 +1,17 @@
 <script lang="ts" setup>
-defineProps<{
+import WorkspaceAppearanceMenu from './WorkspaceAppearanceMenu.vue'
+import WorkspaceUserMenu from './WorkspaceUserMenu.vue'
+
+const props = defineProps<{
   title: string
+  userId?: string | number | null
+  userAvatar?: string
+  userLabel?: string
+  userHref?: string
+}>()
+
+const emit = defineEmits<{
+  logout: []
 }>()
 </script>
 
@@ -12,6 +23,13 @@ defineProps<{
         <h1>{{ title }}</h1>
         <div class="hk-workspace-header__actions">
           <slot name="header-actions" />
+          <WorkspaceAppearanceMenu :user-id="props.userId" />
+          <WorkspaceUserMenu
+              :user-avatar="props.userAvatar"
+              :user-href="props.userHref"
+              :user-label="props.userLabel"
+              @logout="emit('logout')"
+          />
         </div>
       </header>
       <slot name="tabs" />
@@ -30,8 +48,7 @@ defineProps<{
   min-height: 0;
   display: flex;
   overflow: hidden;
-  background: radial-gradient(circle at 86% 8%, rgba(34, 197, 94, 0.15), transparent 30%),
-  linear-gradient(180deg, #f8fbff 0%, #eef4f7 100%);
+  background: var(--hk-bg-color);
   font-family: "Microsoft YaHei UI", "PingFang SC", "Noto Sans CJK SC", sans-serif;
 }
 

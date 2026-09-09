@@ -1,12 +1,12 @@
 <script lang="ts" setup>
-import SystemSelectField from '../components/SystemSelectField.vue'
-
 import {onMounted} from 'vue'
 import {AppShell} from '@hk/ui/shell'
 import {showNotice} from '@hk/core'
 import {getService, runtimeEnv} from '@hk/config/runtime'
 import SystemIntegrationApiFormDialog from '../components/SystemIntegrationApiFormDialog.vue'
-import SystemMoreActions from '../components/SystemMoreActions.vue'
+import SystemButton from '../components/SystemButton.vue'
+import SystemDynamicQueryBar from '../components/SystemDynamicQueryBar.vue'
+import SystemExcelActions from '../components/SystemExcelActions.vue'
 import SystemPagination from '../components/SystemPagination.vue'
 import SystemAuditTableColumns from '../components/SystemAuditTableColumns.vue'
 import {useSystemIntegrationApis} from '../composables/useSystemIntegrationApis'
@@ -65,55 +65,37 @@ onMounted(fetchApis)
 <template>
   <AppShell :accent="service.accent" :env-label="runtimeEnv.appEnv" :title="`${service.title} / 系统接口`"
             description="">
-    <div class="integration-page">
-      <section class="hk-panel">
-        <div class="integration-toolbar">
-          <label class="integration-field">
-            <span>系统编码</span>
-            <input v-model="query.channelCode" placeholder="请输入系统编码" type="text" @keyup.enter="handleSearch">
-          </label>
-          <label class="integration-field">
-            <span>接口编码</span>
-            <input v-model="query.apiCode" placeholder="请输入接口编码" type="text" @keyup.enter="handleSearch">
-          </label>
-          <label class="integration-field">
-            <span>接口方向</span>
-            <SystemSelectField v-model="query.direction"
-                               :options="[{value:'',label:'全部'},{value:'INBOUND',label:'第三方访问当前服务'},{value:'OUTBOUND',label:'当前服务访问第三方'}]"
-                               placeholder="请选择"/>
-          </label>
-          <label class="integration-field">
-            <span>操作类型</span>
-            <SystemSelectField v-model="query.operationType"
-                               :options="[{value:'',label:'全部'},{value:'PULL',label:'拉取'},{value:'PUSH',label:'推送'}]"
-                               placeholder="请选择"/>
-          </label>
-          <div class="integration-actions">
-            <button :disabled="loading" class="integration-btn" data-button-name="查询" type="button"
-                    @click="handleSearch">
-              {{ loading ? '查询中...' : '查询' }}
-            </button>
-            <button class="integration-btn integration-btn--create" data-button-name="新增" type="button"
-                    @click="openCreateForm">新增
-            </button>
-            <SystemMoreActions>
-              <button class="integration-btn integration-btn--plain" data-button-name="重置" type="button"
-                      @click="handleReset">重置
-              </button>
-            </SystemMoreActions>
-          </div>
-        </div>
+    <div class="integration-page system-standard-page">
+      <section class="hk-panel system-standard-filter-panel">
+        <SystemDynamicQueryBar :loading="loading" :query="query" @reset="handleReset" @search="handleSearch">
+          <template #actions>
+            <SystemButton data-button-name="新增" variant="primary" @click="openCreateForm">新增</SystemButton>
+          </template>
+          <template #moreActions>
+            <SystemExcelActions
+                business-type="integrationApi"
+                embedded
+                filename="系统接口.xlsx"
+                :has-rows="rows.length > 0"
+                :query="query"
+                service-name="system"
+                @imported="fetchApis"
+            >
+              <SystemButton data-button-name="重置" variant="ghost" @click="handleReset">重置</SystemButton>
+            </SystemExcelActions>
+          </template>
+        </SystemDynamicQueryBar>
       </section>
 
-      <section class="hk-panel integration-results">
+      <section class="hk-panel integration-results system-standard-results-panel">
         <div class="integration-summary">
           <span>接口总数</span>
           <strong>{{ total }}</strong>
         </div>
         <p v-if="errorMessage" class="integration-error">{{ errorMessage }}</p>
 
-        <div v-if="hasRows" class="integration-table-wrap">
-          <table class="integration-table">
+        <div v-if="hasRows" class="integration-table-wrap system-table-layout-wrap">
+          <table class="integration-table system-table--managed">
             <thead>
             <tr>
               <th>配置编号</th>
@@ -171,16 +153,12 @@ onMounted(fetchApis)
               <SystemAuditTableColumns :row="row" mode="cells"/>
               <td>
                 <div class="integration-row-actions">
-                  <button class="integration-link" data-button-name="编辑" type="button"
-                          @click="openEditForm(row.id || '')">编辑
-                  </button>
-                  <button
-                      class="integration-link integration-link--danger"
+                  <SystemButton data-button-name="编辑" variant="ghost" @click="openEditForm(row.id || '')">编辑</SystemButton>
+                  <SystemButton
                       data-button-name="删除"
-                      type="button"
+                      variant="danger"
                       @click="handleDelete(row.id || '', row.apiName || row.apiCode)"
-                  >删除
-                  </button>
+                  >删除</SystemButton>
                 </div>
               </td>
             </tr>
@@ -214,62 +192,7 @@ onMounted(fetchApis)
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 20px;
-}
-
-.integration-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
   gap: 12px;
-}
-
-.integration-field {
-  display: grid;
-  gap: 7px;
-}
-
-.integration-field span {
-  color: #334155;
-  font-size: 13px;
-  font-weight: 700;
-}
-
-.integration-field input, .integration-field select {
-  width: 100%;
-  border: 1px solid rgba(148, 163, 184, 0.35);
-  background: #fff;
-  color: #0f172a;
-}
-
-.integration-actions {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 8px;
-  margin-left: auto;
-}
-
-.integration-btn {
-  border: 0;
-  background: #0f766e;
-  color: #fff;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.integration-btn--create {
-  background: #2563eb;
-}
-
-.integration-btn--plain {
-  background: #e2e8f0;
-  color: #0f172a;
-}
-
-.integration-btn:disabled {
-  opacity: 0.65;
-  cursor: not-allowed;
 }
 
 .integration-results {
@@ -283,7 +206,7 @@ onMounted(fetchApis)
 .integration-summary {
   display: flex;
   align-items: baseline;
-  gap: 8px;
+  gap: 6px;
   margin-bottom: 14px;
   color: #64748b;
   font-size: 13px;
@@ -347,20 +270,8 @@ onMounted(fetchApis)
 .integration-row-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   flex-wrap: nowrap;
-}
-
-.integration-link {
-  border: 0;
-  background: transparent;
-  color: #0f766e;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.integration-link--danger {
-  color: #dc2626;
 }
 
 .integration-empty {
@@ -369,3 +280,4 @@ onMounted(fetchApis)
   text-align: center;
 }
 </style>
+

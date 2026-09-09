@@ -4,6 +4,8 @@ import {AppShell} from '@hk/ui/shell'
 import {showNotice} from '@hk/core'
 import {getService, runtimeEnv} from '@hk/config/runtime'
 import SystemDynamicQueryBar from '../components/SystemDynamicQueryBar.vue'
+import SystemExcelActions from '../components/SystemExcelActions.vue'
+import SystemButton from '../components/SystemButton.vue'
 import SystemPagination from '../components/SystemPagination.vue'
 import SystemAuditTableColumns from '../components/SystemAuditTableColumns.vue'
 import SystemTenantFormDialog from '../components/SystemTenantFormDialog.vue'
@@ -60,18 +62,29 @@ onMounted(fetchTenants)
 <template>
   <AppShell :accent="service.accent" :env-label="runtimeEnv.appEnv" :title="`${service.title} / 租户管理`"
             description="维护租户编码、名称、业务数据源键与启停状态。">
-    <div class="tenant-page">
-      <section class="hk-panel">
+    <div class="tenant-page system-standard-page">
+      <section class="hk-panel system-standard-filter-panel">
         <SystemDynamicQueryBar :loading="loading" :query="query" @reset="handleReset" @search="handleSearch">
           <template #actions>
-            <button class="tenant-btn tenant-btn--create" data-button-name="新增" type="button" @click="openCreateForm">
-              新增
-            </button>
+            <SystemButton data-button-name="新增" variant="primary" @click="openCreateForm">新增</SystemButton>
+          </template>
+          <template #moreActions>
+            <SystemExcelActions
+                business-type="tenant"
+                embedded
+                filename="租户数据.xlsx"
+                :has-rows="rows.length > 0"
+                :query="query"
+                service-name="system"
+                @imported="fetchTenants"
+            >
+              <SystemButton data-button-name="重置" variant="ghost" @click="handleReset">重置</SystemButton>
+            </SystemExcelActions>
           </template>
         </SystemDynamicQueryBar>
       </section>
 
-      <section class="hk-panel">
+      <section class="hk-panel system-standard-results-panel">
         <div class="tenant-summary">
           <div>
             <p class="hk-eyebrow">租户总数</p>
@@ -79,8 +92,8 @@ onMounted(fetchTenants)
           </div>
         </div>
         <p v-if="errorMessage" class="tenant-error">{{ errorMessage }}</p>
-        <div v-if="hasRows" class="tenant-table-wrap">
-          <table class="tenant-table">
+        <div v-if="hasRows" class="tenant-table-wrap system-table-layout-wrap">
+          <table class="tenant-table system-table--managed">
             <thead>
             <tr>
               <th>租户ID</th>
@@ -108,12 +121,8 @@ onMounted(fetchTenants)
               <SystemAuditTableColumns :row="row" mode="cells"/>
               <td>
                 <div class="tenant-row-actions">
-                  <button class="tenant-link" data-button-name="编辑" type="button"
-                          @click="openEditForm(row.tenantId || '')">编辑
-                  </button>
-                  <button class="tenant-link tenant-link--danger" data-button-name="删除" type="button"
-                          @click="handleDelete(row.tenantId || '')">删除
-                  </button>
+                  <SystemButton data-button-name="编辑" variant="ghost" @click="openEditForm(row.tenantId || '')">编辑</SystemButton>
+                  <SystemButton data-button-name="删除" variant="danger" @click="handleDelete(row.tenantId || '')">删除</SystemButton>
                 </div>
               </td>
             </tr>
@@ -134,83 +143,21 @@ onMounted(fetchTenants)
 <style scoped>
 .tenant-page {
   display: grid;
-  gap: 20px;
-}
-
-.tenant-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
   gap: 12px;
-}
-
-.tenant-field {
-  display: grid;
-  gap: 8px;
-}
-
-.tenant-field span {
-  color: #334155;
-  font-size: 13px;
-  font-weight: 700;
-}
-
-.tenant-field input {
-  width: 100%;
-  border: 1px solid rgba(148, 163, 184, 0.35);
-  border-radius: 14px;
-  padding: 12px 14px;
-  background: #ffffff;
-  font-size: 14px;
-}
-
-.tenant-actions {
-  display: flex;
-  align-items: end;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.tenant-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  border: none;
-  border-radius: 14px;
-  padding: 0 16px;
-  background: #16a34a;
-  color: #ffffff;
-  cursor: pointer;
-  font-weight: 700;
-}
-
-.tenant-btn--create {
-  background: #2563eb;
-}
-
-.tenant-btn--plain {
-  background: #e2e8f0;
-  color: #0f172a;
-}
-
-.tenant-btn:disabled {
-  cursor: not-allowed;
-  opacity: 0.65;
 }
 
 .tenant-summary {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 16px;
+  gap: 12px;
+  margin-bottom: 12px;
 }
 
 .tenant-error {
   margin: 0 0 16px;
-  border-radius: 14px;
-  padding: 12px 14px;
+  border-radius: 10px;
+  padding: 10px 12px;
   background: #fef2f2;
   color: #b91c1c;
 }
@@ -226,8 +173,8 @@ onMounted(fetchTenants)
 
 .tenant-table th, .tenant-table td {
   border-bottom: 1px solid rgba(148, 163, 184, 0.2);
-  padding: 14px 12px;
-  font-size: 14px;
+  padding: 12px 10px;
+  font-size: 13px;
   text-align: left;
 }
 
@@ -240,7 +187,7 @@ onMounted(fetchTenants)
   display: inline-flex;
   align-items: center;
   border-radius: 999px;
-  padding: 6px 10px;
+  padding: 5px 9px;
   font-size: 12px;
   font-weight: 700;
 }
@@ -257,25 +204,12 @@ onMounted(fetchTenants)
 
 .tenant-row-actions {
   display: flex;
-  gap: 8px;
+  gap: 6px;
   flex-wrap: nowrap;
 }
 
-.tenant-link {
-  border: none;
-  padding: 0;
-  background: transparent;
-  color: #0f766e;
-  cursor: pointer;
-  font-weight: 700;
-}
-
-.tenant-link--danger {
-  color: #dc2626;
-}
-
 .tenant-empty {
-  padding: 32px 0 12px;
+  padding: 28px 0 8px;
   color: #64748b;
   text-align: center;
 }

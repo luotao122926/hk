@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import SystemButton from './SystemButton.vue'
+
 defineProps<{
   open: boolean
   title: string
@@ -44,13 +46,13 @@ function submit() {
           <span v-if="statusText" class="system-dialog-status">{{ statusText }}</span>
           <div class="system-dialog-actions">
             <slot :close="close" :submit="submit" name="footer">
-              <button class="system-btn system-btn--ghost" type="button" @click="close">{{
+              <SystemButton size="dialog" variant="ghost" @click="close">{{
                   cancelText || '取消'
                 }}
-              </button>
-              <button :disabled="loading" class="system-btn system-btn--primary" type="button" @click="submit">
+              </SystemButton>
+              <SystemButton :disabled="loading" size="dialog" variant="primary" @click="submit">
                 {{ loading ? '保存中...' : confirmText || '保存' }}
-              </button>
+              </SystemButton>
             </slot>
           </div>
         </footer>
@@ -196,6 +198,16 @@ function submit() {
   display: flex;
   gap: 10px;
   margin-left: auto;
+}
+
+.system-dialog-actions :deep(> button) {
+  min-height: 40px !important;
+  padding-inline: 19px !important;
+  border-radius: 10px !important;
+  font-family: inherit;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  white-space: nowrap;
 }
 
 @media (max-width: 760px) {

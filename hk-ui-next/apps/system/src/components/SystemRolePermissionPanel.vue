@@ -2,6 +2,7 @@
 import {computed} from 'vue'
 import type {RoleRow, TreeNode} from '@hk/core'
 import SystemRoleResourceTree from './SystemRoleResourceTree.vue'
+import SystemButton from './SystemButton.vue'
 import {collectRoleResourceKeys} from '../utils/roleResourceSelection'
 
 const props = defineProps<{
@@ -90,18 +91,18 @@ const permissionSummary = computed(() => ({
     <footer class="role-permission-footer">
       <span>权限修改仅对当前选中角色生效</span>
       <div class="role-permission-actions">
-        <button :disabled="loading || saving || !role" class="system-btn system-btn--ghost" data-button-name="重置" type="button" @click="emit('reset')">
+        <SystemButton :disabled="loading || saving || !role" data-button-name="重置" variant="ghost" @click="emit('reset')">
           重置
-        </button>
-        <button
+        </SystemButton>
+        <SystemButton
             :disabled="loading || saving || !role"
-            class="system-btn system-btn--primary role-permission-save"
+            class="role-permission-save"
             data-button-name="保存权限"
-            type="button"
+            variant="primary"
             @click="emit('save')"
         >
           {{ saving ? '保存中...' : '保存权限' }}
-        </button>
+        </SystemButton>
       </div>
     </footer>
   </section>
@@ -243,7 +244,7 @@ const permissionSummary = computed(() => ({
 }
 
 .role-permission-actions {
-  gap: 8px;
+  gap: 6px;
 }
 
 .role-permission-actions button:disabled {

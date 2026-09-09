@@ -6,6 +6,7 @@ import {showNotice, type SystemModuleRow} from '@hk/core'
 import SystemExcelActions from '../components/SystemExcelActions.vue'
 import SystemModuleFormDialog from '../components/SystemModuleFormDialog.vue'
 import SystemDynamicQueryBar from '../components/SystemDynamicQueryBar.vue'
+import SystemButton from '../components/SystemButton.vue'
 import SystemIcon from '../components/SystemIcon.vue'
 import SystemPagination from '../components/SystemPagination.vue'
 import SystemAuditTableColumns from '../components/SystemAuditTableColumns.vue'
@@ -67,14 +68,12 @@ onMounted(state.fetchSystemModules)
       :title="`${service.title} / 系统模块管理`"
       description="维护平台系统模块、访问入口、展示顺序与资源授权范围。"
   >
-    <div class="module-page">
-      <section class="hk-panel">
+    <div class="module-page system-standard-page">
+      <section class="hk-panel system-standard-filter-panel">
         <SystemDynamicQueryBar :loading="state.loading.value" :query="state.query"
                                @reset="handleReset" @search="handleSearch">
           <template #actions>
-            <button class="module-btn module-btn--create" data-button-name="新增" @click="handleOpenCreate">
-              新增
-            </button>
+            <SystemButton data-button-name="新增" variant="primary" @click="handleOpenCreate">新增</SystemButton>
           </template>
           <template #moreActions>
             <SystemExcelActions
@@ -90,7 +89,7 @@ onMounted(state.fetchSystemModules)
         </SystemDynamicQueryBar>
       </section>
 
-      <section class="hk-panel">
+      <section class="hk-panel system-standard-results-panel">
         <div class="module-summary">
           <div>
             <p class="hk-eyebrow">系统模块总数</p>
@@ -99,8 +98,8 @@ onMounted(state.fetchSystemModules)
         </div>
         <p v-if="state.errorMessage.value" class="module-error">{{ state.errorMessage.value }}</p>
 
-        <div v-if="state.hasRows.value" class="module-table-wrap">
-          <table class="module-table">
+        <div v-if="state.hasRows.value" class="module-table-wrap system-table-layout-wrap">
+          <table class="module-table system-table--managed">
             <thead>
             <tr>
               <th data-column-code="systemId">系统编号</th>
@@ -136,11 +135,8 @@ onMounted(state.fetchSystemModules)
               <SystemAuditTableColumns :row="row" mode="cells"/>
               <td>
                 <div class="module-row-actions">
-                  <button class="module-link" data-button-name="编辑" @click="handleOpenEdit(row.systemId || '')">编辑
-                  </button>
-                  <button class="module-link module-link--danger" data-button-name="删除" @click="handleDelete(row)">
-                    删除
-                  </button>
+                  <SystemButton data-button-name="编辑" variant="ghost" @click="handleOpenEdit(row.systemId || '')">编辑</SystemButton>
+                  <SystemButton data-button-name="删除" variant="danger" @click="handleDelete(row)">删除</SystemButton>
                 </div>
               </td>
             </tr>
@@ -174,31 +170,7 @@ onMounted(state.fetchSystemModules)
 <style scoped>
 .module-page {
   display: grid;
-  gap: 20px;
-}
-
-.module-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border: 0;
-  background: #16a34a;
-  color: #fff;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.module-btn--create {
-  background: #2563eb;
-}
-
-.module-btn--warning {
-  background: #d97706;
-}
-
-.module-btn:disabled {
-  opacity: 0.65;
-  cursor: not-allowed;
+  gap: 12px;
 }
 
 .module-summary {
@@ -259,7 +231,7 @@ onMounted(state.fetchSystemModules)
 .module-icon-cell {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   color: #0f172a;
 }
 
@@ -271,21 +243,8 @@ onMounted(state.fetchSystemModules)
 .module-row-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   flex-wrap: nowrap;
-}
-
-.module-link {
-  border: 0;
-  padding: 0;
-  background: transparent;
-  color: #0f766e;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.module-link--danger {
-  color: #dc2626;
 }
 
 .module-empty {
@@ -300,4 +259,3 @@ onMounted(state.fetchSystemModules)
   }
 }
 </style>
-

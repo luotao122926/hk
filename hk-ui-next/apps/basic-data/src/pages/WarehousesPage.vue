@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import {onMounted, ref} from 'vue'
 import {formatDisplayTime, listOrganizationOptions, type OrganizationRow, showNotice} from '@hk/core'
+import {SystemButton} from '@hk/ui'
 import WarehouseFormDialog from '../components/WarehouseFormDialog.vue'
 import SystemPagination from '../../../system/src/components/SystemPagination.vue'
 import SystemDynamicQueryBar from '../../../system/src/components/SystemDynamicQueryBar.vue'
@@ -41,21 +42,18 @@ onMounted(() => Promise.all([fetchWarehouses(), fetchOrganizations()]))
 </script>
 
 <template>
-  <main :class="{'is-embedded': props.embedded}" class="warehouse-page basic-data-page">
+  <main :class="{'is-embedded': props.embedded}" class="warehouse-page basic-data-page system-standard-page">
     <header v-if="!props.embedded" class="warehouse-page__header">
       <div><span>BASIC DATA</span>
         <h1>仓库管理</h1>
         <p>维护仓库、所属组织与地址资料</p></div>
-      <button class="warehouse-command warehouse-command--primary" type="button" @click="openCreateForm">新增仓库
-      </button>
+      <SystemButton variant="primary" @click="openCreateForm">新增</SystemButton>
     </header>
 
     <section class="warehouse-filter-band hk-panel basic-data-toolbar">
       <SystemDynamicQueryBar :loading="loading" :query="query" @reset="handleReset" @search="handleSearch">
         <template #actions>
-          <button class="warehouse-command warehouse-command--primary basic-data-command basic-data-command--primary"
-                  data-button-name="新增" type="button" @click="openCreateForm">新增
-          </button>
+          <SystemButton data-button-name="新增" variant="primary" @click="openCreateForm">新增</SystemButton>
         </template>
       </SystemDynamicQueryBar>
     </section>

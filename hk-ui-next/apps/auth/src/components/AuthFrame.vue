@@ -18,11 +18,13 @@ defineProps<{
 <style scoped>
 .auth-page {
   position: relative;
+  box-sizing: border-box;
   min-height: 100vh;
   display: grid;
   place-items: center;
   padding: 24px;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
   background: radial-gradient(circle at top left, rgba(37, 99, 235, 0.18), transparent 28%),
   radial-gradient(circle at bottom right, rgba(14, 116, 144, 0.2), transparent 30%),
   linear-gradient(180deg, #f8fbff 0%, #eef4fb 100%);
@@ -89,5 +91,19 @@ defineProps<{
   color: #64748b;
   line-height: 1.7;
 }
-</style>
 
+@media (max-width: 520px) {
+  .auth-page {
+    padding: 16px;
+  }
+
+  .auth-card {
+    padding: 26px 22px;
+    border-radius: 22px;
+  }
+
+  .auth-card__title {
+    font-size: 28px;
+  }
+}
+</style>

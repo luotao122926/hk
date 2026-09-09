@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import {onMounted, ref} from 'vue'
 import {formatDisplayTime, listProductGroupOptions, type ProductGroupRow, showNotice} from '@hk/core'
+import {SystemButton} from '@hk/ui'
 import ProductGroupSpecificationFormDialog from '../components/ProductGroupSpecificationFormDialog.vue'
 import SystemPagination from '../../../system/src/components/SystemPagination.vue'
 import SystemDynamicQueryBar from '../../../system/src/components/SystemDynamicQueryBar.vue'
@@ -41,23 +42,18 @@ onMounted(() => Promise.all([fetchRows(), fetchProductGroupOptions()]))
 </script>
 
 <template>
-  <main :class="{'is-embedded': props.embedded}" class="group-specification-page basic-data-page">
+  <main :class="{'is-embedded': props.embedded}" class="group-specification-page basic-data-page system-standard-page">
     <header v-if="!props.embedded" class="group-specification-page__header">
       <div><span>BASIC DATA</span>
         <h1>产品组规格</h1>
         <p>维护产品组的规格名称与规格数据</p></div>
-      <button class="group-specification-command group-specification-command--primary" type="button"
-              @click="openCreateForm">新增产品组规格
-      </button>
+      <SystemButton variant="primary" @click="openCreateForm">新增</SystemButton>
     </header>
 
     <section class="group-specification-filter-band hk-panel basic-data-toolbar">
       <SystemDynamicQueryBar :loading="loading" :query="query" @reset="handleReset" @search="handleSearch">
         <template #actions>
-          <button
-              class="group-specification-command group-specification-command--primary basic-data-command basic-data-command--primary"
-              data-button-name="新增" type="button" @click="openCreateForm">新增
-          </button>
+          <SystemButton data-button-name="新增" variant="primary" @click="openCreateForm">新增</SystemButton>
         </template>
       </SystemDynamicQueryBar>
     </section>

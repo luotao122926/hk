@@ -1,21 +1,23 @@
 <script lang="ts" setup>
-import SystemSelectField from '../components/SystemSelectField.vue'
-
-import {onMounted} from 'vue'
-import {RouterLink, useRoute} from 'vue-router'
+import {computed, onMounted} from 'vue'
+import {useRoute, useRouter} from 'vue-router'
 import {AppShell} from '@hk/ui/shell'
 import {showNotice} from '@hk/core'
 import {getService, runtimeEnv} from '@hk/config/runtime'
 import SystemExcelActions from '../components/SystemExcelActions.vue'
-import SystemMoreActions from '../components/SystemMoreActions.vue'
+import SystemDynamicQueryBar from '../components/SystemDynamicQueryBar.vue'
+import SystemButton from '../components/SystemButton.vue'
 import SystemPagination from '../components/SystemPagination.vue'
 import SystemAuditTableColumns from '../components/SystemAuditTableColumns.vue'
 import SystemDictDataFormDialog from '../components/SystemDictDataFormDialog.vue'
 import {useSystemDictData} from '../composables/useSystemDictData'
+import {permissionPageLocation, usePermissionNavigation} from '../composables/usePermissionNavigation'
 
 const route = useRoute()
+const router = useRouter()
 const service = getService('system')
 const dictId = String(route.params.dictId || '')
+const {resource: permissionResource, load: loadPermissionNavigation} = usePermissionNavigation()
 const {
   loading,
   saving,
@@ -37,9 +39,40 @@ const {
   closeForm,
   resetFilters
 } = useSystemDictData(dictId)
+const currentSystemId = computed(() => String(route.query.systemId || ''))
+
+function flattenPages<T extends { children?: T[] }>(pages: T[]): T[] {
+  return pages.flatMap(page => [page, ...flattenPages(page.children || [])])
+}
+
+const dictTypesLocation = computed(() => {
+  const systems = permissionResource.value?.systems || []
+  const prioritizedSystems = currentSystemId.value
+      ? [
+        ...systems.filter((system) => String(system.systemId) === currentSystemId.value),
+        ...systems.filter((system) => String(system.systemId) !== currentSystemId.value)
+      ]
+      : systems
+  for (const system of prioritizedSystems) {
+    for (const menu of system.menus || []) {
+      const page = flattenPages(menu.pages || []).find((item) => {
+        const routeName = String((item as { routeName?: string }).routeName || '').toLowerCase()
+        const pageName = String((item as { name?: string }).name || '')
+        const pagePath = String((item as { path?: string }).path || '').replace(/^\/+/, '')
+        return routeName === 'dicts' || pageName === '字典管理' || pagePath === 'dicts'
+      })
+      if (page) return permissionPageLocation({system, menu, page})
+    }
+  }
+  return '/dicts'
+})
 
 function listClassLabel(value?: string) {
   return value || 'default'
+}
+
+function goBackToDictTypes() {
+  void router.push(dictTypesLocation.value)
 }
 
 async function handleSearch() {
@@ -63,7 +96,10 @@ async function handleDelete(dictCode: string | number) {
   }
 }
 
-onMounted(initialize)
+onMounted(async () => {
+  await loadPermissionNavigation()
+  await initialize()
+})
 </script>
 
 <template>
@@ -75,48 +111,23 @@ onMounted(initialize)
   >
     <div class="system-standard-page dict-data-page">
       <section class="hk-panel system-standard-filter-panel">
-        <div class="dict-data-toolbar">
-          <label class="dict-data-field">
-            <span>字典类型</span>
-            <SystemSelectField v-model="query.dictType" :options="typeOptions" option-label="dictName"
-                               option-value="dictType" placeholder="请选择"/>
-          </label>
-          <label class="dict-data-field">
-            <span>数据标签</span>
-            <input v-model="query.dictLabel" placeholder="请输入数据标签" type="text" @keyup.enter="handleSearch"/>
-          </label>
-          <label class="dict-data-field">
-            <span>状态</span>
-            <SystemSelectField v-model="query.status"
-                               :options="[{value:'',label:'全部'},{value:'0',label:'启用'},{value:'1',label:'停用'}]"
-                               placeholder="请选择"/>
-          </label>
-          <div class="dict-data-actions">
-            <button :disabled="loading" class="dict-data-btn" data-button-name="查询" @click="handleSearch">{{
-                loading ? '查询中...' : '查询'
-              }}
-            </button>
-            <button class="dict-data-btn dict-data-btn--create" data-button-name="新增" @click="openCreateForm">新增
-            </button>
-            <SystemMoreActions>
-              <RouterLink class="dict-data-btn dict-data-btn--plain" data-button-access-ignore="true" to="/dicts">
-                返回字典类型
-              </RouterLink>
-              <SystemExcelActions
-                  business-type="dictData"
-                  embedded
-                  filename="字典数据.xlsx"
-                  :has-rows="rows.length > 0"
-                  :query="query"
-                  service-name="system"
-                  @imported="fetchDictData"
-              >
-                <button class="dict-data-btn dict-data-btn--plain" data-button-name="重置" @click="handleReset">重置
-                </button>
-              </SystemExcelActions>
-            </SystemMoreActions>
-          </div>
-        </div>
+        <SystemDynamicQueryBar :loading="loading" :query="query" @reset="handleReset" @search="handleSearch">
+          <template #actions>
+            <SystemButton data-button-name="新增" variant="primary" @click="openCreateForm">新增</SystemButton>
+          </template>
+          <template #moreActions>
+            <SystemButton data-button-name="返回字典类型" variant="ghost" @click="goBackToDictTypes">返回字典类型</SystemButton>
+            <SystemExcelActions
+                business-type="dictData"
+                embedded
+                filename="字典数据.xlsx"
+                :has-rows="rows.length > 0"
+                :query="query"
+                service-name="system"
+                @imported="fetchDictData"
+            />
+          </template>
+        </SystemDynamicQueryBar>
       </section>
 
       <section class="hk-panel system-standard-results-panel">
@@ -129,8 +140,8 @@ onMounted(initialize)
 
         <p v-if="errorMessage" class="dict-data-error">{{ errorMessage }}</p>
 
-        <div v-if="hasRows" class="dict-data-table-wrap">
-          <table class="dict-data-table">
+        <div v-if="hasRows" class="dict-data-table-wrap system-table-layout-wrap">
+          <table class="dict-data-table system-table--managed">
             <thead>
             <tr>
               <th>字典编码</th>
@@ -164,12 +175,8 @@ onMounted(initialize)
               <SystemAuditTableColumns :fields="['createBy', 'createTime', 'remark']" :row="row" mode="cells"/>
               <td>
                 <div class="dict-data-row-actions">
-                  <button class="dict-data-link" data-button-name="编辑" @click="openEditForm(row.dictCode || '')">
-                    编辑
-                  </button>
-                  <button class="dict-data-link dict-data-link--danger" data-button-name="删除"
-                          @click="handleDelete(row.dictCode || '')">删除
-                  </button>
+                  <SystemButton data-button-name="编辑" variant="ghost" @click="openEditForm(row.dictCode || '')">编辑</SystemButton>
+                  <SystemButton data-button-name="删除" variant="danger" @click="handleDelete(row.dictCode || '')">删除</SystemButton>
                 </div>
               </td>
             </tr>
@@ -219,77 +226,12 @@ onMounted(initialize)
   flex-wrap: wrap;
 }
 
-.dict-data-toolbar {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 16px;
-}
-
-.dict-data-field {
-  display: grid;
-  gap: 8px;
-}
-
-.dict-data-field span {
-  font-size: 13px;
-  font-weight: 700;
-  color: #334155;
-}
-
-.dict-data-field input, .dict-data-field select {
-  width: 100%;
-  border: 1px solid rgba(148, 163, 184, 0.35);
-  border-radius: 14px;
-  padding: 12px 14px;
-  font-size: 14px;
-  background: white;
-}
-
-.dict-data-actions {
-  display: flex;
-  align-items: end;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.dict-data-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  padding: 0 16px;
-  border: none;
-  border-radius: 14px;
-  background: #16a34a;
-  color: white;
-  font-weight: 700;
-  cursor: pointer;
-  text-decoration: none;
-}
-
-.dict-data-btn--plain {
-  background: #e2e8f0;
-  color: #0f172a;
-}
-
-.dict-data-btn--soft {
-  background: #0f766e;
-}
-
-.dict-data-btn--create {
-  background: #2563eb;
-}
-
-.dict-data-btn--warning {
-  background: #d97706;
-}
-
 .dict-data-error {
   margin: 0 0 16px;
-  border-radius: 14px;
+  border-radius: 10px;
   background: #fef2f2;
   color: #b91c1c;
-  padding: 12px 14px;
+  padding: 10px 12px;
 }
 
 .dict-data-table-wrap {
@@ -302,10 +244,10 @@ onMounted(initialize)
 }
 
 .dict-data-table th, .dict-data-table td {
-  padding: 14px 12px;
+  padding: 12px 10px;
   border-bottom: 1px solid rgba(148, 163, 184, 0.2);
   text-align: left;
-  font-size: 14px;
+  font-size: 13px;
 }
 
 .dict-data-table th {
@@ -334,21 +276,8 @@ onMounted(initialize)
 
 .dict-data-row-actions {
   display: flex;
-  gap: 8px;
+  gap: 6px;
   flex-wrap: nowrap;
-}
-
-.dict-data-link {
-  border: none;
-  background: transparent;
-  color: #0f766e;
-  font-weight: 700;
-  cursor: pointer;
-  padding: 0;
-}
-
-.dict-data-link--danger {
-  color: #dc2626;
 }
 
 .dict-data-empty {
@@ -357,3 +286,4 @@ onMounted(initialize)
   text-align: center;
 }
 </style>
+

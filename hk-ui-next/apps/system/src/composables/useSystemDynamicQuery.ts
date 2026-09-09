@@ -133,13 +133,12 @@ export function useSystemDynamicQuery<T extends Record<string, unknown>>(
         if (!permissionReady.value) return
         const available = new Set<string>(availableFields.value.map(field => field.code))
         const selected = selectedCodes.value.filter(code => available.has(code))
-        const defaultCandidates = availableFields.value.filter(field => field.defaultSelected !== false)
         const associationCodes = new Set(pageAccess?.value.associationColumnCodes || [])
-        const defaults = pageAccess?.value.showAssociationColumnsInTable
-            ? defaultCandidates.slice(0, 3)
-            : [...defaultCandidates.filter(field => associationCodes.has(field.code)),
-                ...defaultCandidates.filter(field => !associationCodes.has(field.code))
-                    .slice(0, Math.max(0, 3 - associationCodes.size))]
+        const prioritized = [
+            ...availableFields.value.filter(field => associationCodes.has(String(field.code))),
+            ...availableFields.value.filter(field => !associationCodes.has(String(field.code)))
+        ]
+        const defaults = prioritized.slice(0, 3)
         selectedCodes.value = initialized.value ? selected : defaults.map(field => field.code)
         initialized.value = true
     }

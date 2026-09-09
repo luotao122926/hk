@@ -185,21 +185,28 @@ onUnmounted(() => {
   min-width: 32px !important;
   height: 30px !important;
   min-height: 30px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
   padding: 0 !important;
   border: 1px solid rgba(148, 163, 184, 0.35) !important;
   border-radius: 8px !important;
-  background: #f8fcff !important;
+  background: var(--hk-primary-soft, #f8fcff) !important;
   color: #087ca6 !important;
-  font-size: 14px !important;
+  font-size: 13px !important;
   font-weight: 800;
+  line-height: 1 !important;
+  text-align: center !important;
+  vertical-align: middle !important;
   cursor: pointer;
-  box-shadow: 0 4px 12px rgba(7, 136, 181, .12) !important;
+  /* 更多操作入口保持扁平，不增加阴影层级。 */
+  box-shadow: none !important;
 }
 
 .system-more-actions__trigger:hover,
 .system-more-actions__trigger[aria-expanded='true'] {
   border-color: #0788b5 !important;
-  background: #e8f8fd !important;
+  background: var(--hk-primary-soft, #e8f8fd) !important;
   color: #056b8c !important;
 }
 
@@ -220,8 +227,8 @@ onUnmounted(() => {
 .system-more-actions__menu :deep(a) {
   width: 100% !important;
   min-width: 126px !important;
-  min-height: var(--system-control-height) !important;
-  height: var(--system-control-height) !important;
+  min-height: 34px !important;
+  height: 34px !important;
   display: flex !important;
   align-items: center;
   justify-content: flex-start !important;
@@ -229,9 +236,11 @@ onUnmounted(() => {
   border: 0 !important;
   border-radius: 7px !important;
   background: transparent !important;
+  /* 下拉动作项保持扁平，避免继承 SystemButton 的卡片阴影。 */
+  box-shadow: none !important;
   color: #334155 !important;
   font-family: inherit;
-  font-size: var(--system-control-font-size) !important;
+  font-size: 13px !important;
   font-weight: 600;
   line-height: 1;
   text-align: left;
@@ -242,8 +251,9 @@ onUnmounted(() => {
 
 .system-more-actions__menu :deep(button:hover:not(:disabled)),
 .system-more-actions__menu :deep(a:hover) {
-  background: #f1f5f9 !important;
+  background: var(--hk-primary-soft, #f1f5f9) !important;
   color: #0f172a !important;
+  box-shadow: none !important;
 }
 
 .system-more-actions__menu :deep([class*='danger']) {

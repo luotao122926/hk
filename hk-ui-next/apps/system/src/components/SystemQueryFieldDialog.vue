@@ -78,14 +78,14 @@ function toggle(code: string) {
 <style scoped>
 .query-field-dialog {
   display: grid;
-  gap: 16px;
+  gap: 14px;
 }
 
 .query-field-dialog__search {
   display: grid;
-  gap: 8px;
+  gap: 7px;
   color: #334155;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 700;
 }
 
@@ -116,9 +116,9 @@ function toggle(code: string) {
 .query-field-dialog__item {
   display: flex;
   align-items: center;
-  gap: 11px;
-  min-height: 58px;
-  padding: 10px 12px;
+  gap: 10px;
+  min-height: 52px;
+  padding: 9px 11px;
   border: 1px solid #d8e5ee;
   border-radius: 10px;
   background: #fbfdff;
@@ -156,7 +156,7 @@ function toggle(code: string) {
 .query-field-dialog__item small {
   margin-top: 3px;
   color: #7890a2;
-  font-size: 12px;
+  font-size: 11px;
 }
 
 .query-field-dialog__empty {

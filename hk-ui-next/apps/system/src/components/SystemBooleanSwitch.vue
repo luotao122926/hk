@@ -57,20 +57,20 @@ function toggle() {
 .system-boolean-switch.system-boolean-switch {
   position: relative;
   box-sizing: border-box;
-  width: 92px !important;
-  min-width: 92px !important;
-  height: 38px !important;
-  min-height: 38px !important;
+  width: 86px !important;
+  min-width: 86px !important;
+  height: 36px !important;
+  min-height: 36px !important;
   padding: 0 !important;
   overflow: hidden;
   border: 1px solid #c7d8e5;
-  border-radius: 19px !important;
+  border-radius: 18px !important;
   background: #e9f0f5;
   box-shadow: inset 0 1px 2px rgba(40, 72, 96, .08);
   color: #60778a;
   cursor: pointer;
   font-family: inherit;
-  font-size: 14px !important;
+  font-size: 13px !important;
   font-weight: 600;
   letter-spacing: 0;
   transition: background-color .18s ease, border-color .18s ease, box-shadow .18s ease;
@@ -106,10 +106,10 @@ function toggle() {
 .system-boolean-switch__label {
   position: absolute;
   top: 50%;
-  right: 11px;
-  max-width: 48px;
+  right: 10px;
+  max-width: 44px;
   overflow: hidden;
-  line-height: 20px;
+  line-height: 18px;
   text-overflow: ellipsis;
   transform: translateY(-50%);
   white-space: nowrap;
@@ -117,15 +117,15 @@ function toggle() {
 
 .is-active .system-boolean-switch__label {
   right: auto;
-  left: 11px;
+  left: 10px;
 }
 
 .system-boolean-switch__thumb {
   position: absolute;
   top: 3px;
   left: 3px;
-  width: 30px;
-  height: 30px;
+  width: 28px;
+  height: 28px;
   border: 1px solid rgba(92, 122, 145, .14);
   border-radius: 50%;
   background: #fff;
@@ -134,7 +134,7 @@ function toggle() {
 }
 
 .is-active .system-boolean-switch__thumb {
-  transform: translateX(54px);
+  transform: translateX(50px);
 }
 
 @media (prefers-reduced-motion: reduce) {

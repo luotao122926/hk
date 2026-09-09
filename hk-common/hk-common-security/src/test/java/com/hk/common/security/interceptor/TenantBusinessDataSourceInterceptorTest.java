@@ -117,10 +117,10 @@ class TenantBusinessDataSourceInterceptorTest {
     }
 
     /**
-     * 验证系统平台账号不受角色租户列表约束。
+     * 验证请求携带租户请求头时按请求头执行数据源切换。
      */
     @Test
-    void shouldAllowSystemPlatformUserToAccessAnyLoadedTenant() {
+    void shouldSwitchDataSourceWhenTenantHeaderIsPresent() {
         setLoginUser("00", Map.of("9", "tenant:9"));
         TenantRuntimeDataSourceManager manager = mock(TenantRuntimeDataSourceManager.class);
         HttpServletRequest request = mock(HttpServletRequest.class);
@@ -130,6 +130,7 @@ class TenantBusinessDataSourceInterceptorTest {
         interceptor(manager).preHandle(request, mock(HttpServletResponse.class), new Object());
 
         assertEquals("tenant:9", DynamicDataSourceContextHolder.peek());
+        verify(manager).findDataSource("tenant:9");
     }
 
     /**

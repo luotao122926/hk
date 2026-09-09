@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import {computed, inject, onMounted} from 'vue'
-import {RouterLink} from 'vue-router'
+import {useRouter} from 'vue-router'
 import {AppShell} from '@hk/ui/shell'
 import {formatDisplayTime, showError, showNotice, type UserFormPayload, type UserRow} from '@hk/core'
 import {getService, runtimeEnv} from '@hk/config/runtime'
@@ -9,6 +9,7 @@ import SystemUserFormDialog from '../components/SystemUserFormDialog.vue'
 import SystemUserPasswordDialog from '../components/SystemUserPasswordDialog.vue'
 import SystemUserRoleDialog from '../components/SystemUserRoleDialog.vue'
 import SystemMoreActions from '../components/SystemMoreActions.vue'
+import SystemButton from '../components/SystemButton.vue'
 import SystemDynamicQueryBar from '../components/SystemDynamicQueryBar.vue'
 import SystemExcelActions from '../components/SystemExcelActions.vue'
 import SystemPagination from '../components/SystemPagination.vue'
@@ -17,6 +18,7 @@ import {SYSTEM_PAGE_ACCESS_KEY} from '../composables/systemPageAccess'
 import {isSystemButtonDeclarationAllowed, SYSTEM_BUTTON_ACCESS_KEY} from '../directives/systemButtonAccess'
 
 const service = getService('system')
+const router = useRouter()
 const pageAccess = inject(SYSTEM_PAGE_ACCESS_KEY)
 const buttonAccess = inject(SYSTEM_BUTTON_ACCESS_KEY)
 
@@ -114,6 +116,10 @@ async function handleReset() {
   await fetchUsers()
 }
 
+function openProfilePage() {
+  void router.push('/profile/info')
+}
+
 async function handleToggleStatus(userId: string | number) {
   const row = rows.value.find((item) => item.userId === userId)
   if (!row) return
@@ -179,15 +185,14 @@ onMounted(fetchUsers)
       :title="`${service.title} / 用户管理`"
       description="用户管理已经迁入新的 system 子应用，当前支持新增、编辑、详情查看、删除、重置密码与角色分配。"
   >
-    <div class="users-page">
-      <section class="hk-panel">
+    <div class="users-page system-standard-page">
+      <section class="hk-panel system-standard-filter-panel">
         <SystemDynamicQueryBar :loading="loading" :query="query" @reset="handleReset" @search="handleSearch">
           <template #actions>
-            <button class="users-btn users-btn--create" data-button-name="新增" @click="openCreateForm">新增</button>
+            <SystemButton data-button-name="新增" variant="primary" @click="openCreateForm">新增</SystemButton>
           </template>
           <template #moreActions>
-            <RouterLink class="users-btn users-btn--plain" data-button-name="个人中心" to="/profile/info">个人中心
-            </RouterLink>
+            <SystemButton data-button-name="个人中心" variant="ghost" @click="openProfilePage">个人中心</SystemButton>
             <SystemExcelActions
                 business-type="user"
                 embedded
@@ -201,7 +206,7 @@ onMounted(fetchUsers)
         </SystemDynamicQueryBar>
       </section>
 
-      <section class="hk-panel">
+      <section class="hk-panel system-standard-results-panel">
         <div class="users-summary">
           <div>
             <p class="hk-eyebrow">用户总数</p>
@@ -211,8 +216,8 @@ onMounted(fetchUsers)
 
         <p v-if="errorMessage" class="users-error">{{ errorMessage }}</p>
 
-        <div v-if="hasRows && pageAccess?.loaded" class="users-table-wrap">
-          <table class="users-table">
+        <div v-if="hasRows && pageAccess?.loaded" class="users-table-wrap system-table-layout-wrap">
+          <table class="users-table system-table--managed">
             <thead>
             <tr>
               <th v-for="column in visibleUserColumns" :key="column.key" :data-column-code="column.key">
@@ -224,10 +229,10 @@ onMounted(fetchUsers)
             <tbody>
             <tr v-for="row in rows" :key="row.userId">
               <td v-for="column in visibleUserColumns" :key="column.key">
-                <button v-if="column.key === 'userName' && canViewUserDetail" class="users-link users-link--primary"
-                        data-button-name="详情" @click="openDetail(row.userId)">
+                <SystemButton v-if="column.key === 'userName' && canViewUserDetail" data-button-name="详情"
+                              variant="ghost" @click="openDetail(row.userId)">
                   {{ row.userName }}
-                </button>
+                </SystemButton>
                 <span v-else-if="column.key === 'userName'">{{ row.userName || '-' }}</span>
                 <span v-else-if="column.key === 'status'"
                       :class="row.status === '0' ? 'is-active' : 'is-inactive'" class="users-status">
@@ -237,19 +242,14 @@ onMounted(fetchUsers)
               </td>
               <td>
                 <div class="users-row-actions">
-                  <button class="users-link" data-button-name="编辑" @click="openEditForm(row.userId)">编辑</button>
-                  <button class="users-link users-link--danger" data-button-name="删除"
-                          @click="handleDelete(row.userId)">删除
-                  </button>
+                  <SystemButton data-button-name="编辑" variant="ghost" @click="openEditForm(row.userId)">编辑</SystemButton>
+                  <SystemButton data-button-name="删除" variant="danger" @click="handleDelete(row.userId)">删除</SystemButton>
                   <SystemMoreActions>
-                    <button class="users-link" data-button-name="启用|停用" @click="handleToggleStatus(row.userId)">
+                    <SystemButton data-button-name="启用|停用" variant="ghost" @click="handleToggleStatus(row.userId)">
                       {{ row.status === '0' ? '停用' : '启用' }}
-                    </button>
-                    <button class="users-link" data-button-name="重置密码" @click="openPasswordDialog(row)">重置密码
-                    </button>
-                    <button class="users-link" data-button-name="分配角色" @click="openRoleDialog(row.userId)">
-                      分配角色
-                    </button>
+                    </SystemButton>
+                    <SystemButton data-button-name="重置密码" variant="ghost" @click="openPasswordDialog(row)">重置密码</SystemButton>
+                    <SystemButton data-button-name="分配角色" variant="ghost" @click="openRoleDialog(row.userId)">分配角色</SystemButton>
                   </SystemMoreActions>
                 </div>
               </td>
@@ -314,7 +314,7 @@ onMounted(fetchUsers)
 <style scoped>
 .users-page {
   display: grid;
-  gap: 20px;
+  gap: 12px;
 }
 
 .users-toolbar {
@@ -325,7 +325,7 @@ onMounted(fetchUsers)
 
 .users-field {
   display: grid;
-  gap: 8px;
+  gap: 6px;
 }
 
 .users-field span {
@@ -337,9 +337,9 @@ onMounted(fetchUsers)
 .users-field input, .users-field select {
   width: 100%;
   border: 1px solid rgba(148, 163, 184, 0.35);
-  border-radius: 14px;
-  padding: 12px 14px;
-  font-size: 14px;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 13px;
   background: white;
 }
 
@@ -350,48 +350,20 @@ onMounted(fetchUsers)
   flex-wrap: wrap;
 }
 
-.users-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  padding: 0 16px;
-  border: none;
-  border-radius: 14px;
-  background: #16a34a;
-  color: white;
-  font-weight: 700;
-  cursor: pointer;
-  text-decoration: none;
-}
-
-.users-btn--soft {
-  background: #0f766e;
-}
-
-.users-btn--create {
-  background: #2563eb;
-}
-
-.users-btn--plain {
-  background: #e2e8f0;
-  color: #0f172a;
-}
-
 .users-summary {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 16px;
+  gap: 12px;
+  margin-bottom: 12px;
 }
 
 .users-error {
   margin: 0 0 16px;
-  border-radius: 14px;
+  border-radius: 10px;
   background: #fef2f2;
   color: #b91c1c;
-  padding: 12px 14px;
+  padding: 10px 12px;
 }
 
 .users-table-wrap {
@@ -404,10 +376,10 @@ onMounted(fetchUsers)
 }
 
 .users-table th, .users-table td {
-  padding: 14px 12px;
+  padding: 12px 10px;
   border-bottom: 1px solid rgba(148, 163, 184, 0.2);
   text-align: left;
-  font-size: 14px;
+  font-size: 13px;
 }
 
 .users-table th {
@@ -419,7 +391,7 @@ onMounted(fetchUsers)
   display: inline-flex;
   align-items: center;
   border-radius: 999px;
-  padding: 6px 10px;
+  padding: 5px 9px;
   font-size: 12px;
   font-weight: 700;
 }
@@ -436,33 +408,17 @@ onMounted(fetchUsers)
 
 .users-row-actions {
   display: flex;
-  gap: 8px;
+  gap: 6px;
   flex-wrap: nowrap;
   align-items: center;
   min-width: max-content;
   overflow: visible;
 }
 
-.users-link {
-  border: none;
-  background: transparent;
-  color: #0f766e;
-  font-weight: 700;
-  cursor: pointer;
-  padding: 0;
-}
-
-.users-link--primary {
-  color: #2563eb;
-}
-
-.users-link--danger {
-  color: #dc2626;
-}
-
 .users-empty {
-  padding: 32px 0 12px;
+  padding: 28px 0 8px;
   color: #64748b;
   text-align: center;
 }
 </style>
+

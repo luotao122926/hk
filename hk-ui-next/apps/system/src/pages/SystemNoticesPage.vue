@@ -1,16 +1,16 @@
 <script lang="ts" setup>
-import SystemSelectField from '../components/SystemSelectField.vue'
-
 import {onMounted} from 'vue'
 import {AppShell} from '@hk/ui/shell'
 import {getService, runtimeEnv} from '@hk/config/runtime'
 import {showNotice} from '@hk/core'
 import NoticeReadUsersDialog from '../components/NoticeReadUsersDialog.vue'
 import SystemExcelActions from '../components/SystemExcelActions.vue'
-import SystemMoreActions from '../components/SystemMoreActions.vue'
+import SystemDynamicQueryBar from '../components/SystemDynamicQueryBar.vue'
 import SystemPagination from '../components/SystemPagination.vue'
 import SystemAuditTableColumns from '../components/SystemAuditTableColumns.vue'
 import SystemNoticeFormDialog from '../components/SystemNoticeFormDialog.vue'
+import SystemButton from '../components/SystemButton.vue'
+import SystemMoreActions from '../components/SystemMoreActions.vue'
 import {useNoticeReadUsers} from '../composables/useNoticeReadUsers'
 import {useSystemNotices} from '../composables/useSystemNotices'
 
@@ -99,50 +99,29 @@ onMounted(fetchNotices)
       :title="`${service.title} / 通知公告`"
       description="通知公告能力已经迁入新的 system 子应用，当前支持列表筛选、新增编辑删除、内容维护以及已读用户查看。"
   >
-    <div class="notice-page">
-      <section class="hk-panel">
-        <div class="notice-toolbar">
-          <label class="notice-field">
-            <span>公告标题</span>
-            <input v-model="query.noticeTitle" placeholder="请输入公告标题" type="text" @keyup.enter="handleSearch"/>
-          </label>
-          <label class="notice-field">
-            <span>创建人</span>
-            <input v-model="query.createBy" placeholder="请输入创建人" type="text" @keyup.enter="handleSearch"/>
-          </label>
-          <label class="notice-field">
-            <span>公告类型</span>
-            <SystemSelectField v-model="query.noticeType"
-                               :options="[{value:'',label:'全部'},{value:'1',label:'通知'},{value:'2',label:'公告'}]"
-                               placeholder="请选择"/>
-          </label>
-          <label class="notice-field">
-            <span>状态</span>
-            <SystemSelectField v-model="query.status"
-                               :options="[{value:'',label:'全部'},{value:'0',label:'正常'},{value:'1',label:'关闭'}]"
-                               placeholder="请选择"/>
-          </label>
-          <div class="notice-actions">
-            <button :disabled="loading" class="notice-btn" data-button-name="查询" @click="handleSearch">{{
-                loading ? '查询中...' : '查询'
-              }}
-            </button>
-            <button class="notice-btn notice-btn--create" data-button-name="新增" @click="openCreateForm">新增</button>
+    <div class="notice-page system-standard-page">
+      <section class="hk-panel system-standard-filter-panel">
+        <SystemDynamicQueryBar :loading="loading" :query="query" @reset="handleReset" @search="handleSearch">
+          <template #actions>
+            <SystemButton data-button-name="新增" variant="primary" @click="openCreateForm">新增</SystemButton>
+          </template>
+          <template #moreActions>
             <SystemExcelActions
                 business-type="notice"
+                embedded
                 filename="通知公告.xlsx"
                 :has-rows="rows.length > 0"
                 :query="query"
                 service-name="system"
                 @imported="fetchNotices"
             >
-              <button class="notice-btn notice-btn--plain" data-button-name="重置" @click="handleReset">重置</button>
+              <SystemButton data-button-name="重置" variant="secondary" @click="handleReset">重置</SystemButton>
             </SystemExcelActions>
-          </div>
-        </div>
+          </template>
+        </SystemDynamicQueryBar>
       </section>
 
-      <section class="hk-panel">
+      <section class="hk-panel system-standard-results-panel">
         <div class="notice-summary">
           <div>
             <p class="hk-eyebrow">公告总数</p>
@@ -152,8 +131,8 @@ onMounted(fetchNotices)
 
         <p v-if="errorMessage" class="notice-error">{{ errorMessage }}</p>
 
-        <div v-if="hasRows" class="notice-table-wrap">
-          <table class="notice-table">
+        <div v-if="hasRows" class="notice-table-wrap system-table-layout-wrap">
+          <table class="notice-table system-table--managed">
             <thead>
             <tr>
               <th>公告编号</th>
@@ -179,14 +158,10 @@ onMounted(fetchNotices)
               <SystemAuditTableColumns :row="row" mode="cells"/>
               <td>
                 <div class="notice-row-actions">
-                  <button class="notice-link" data-button-name="编辑" @click="openEditForm(row.noticeId || '')">编辑
-                  </button>
-                  <button class="notice-link notice-link--danger" data-button-name="删除"
-                          @click="handleDelete(row.noticeId || '')">删除
-                  </button>
+                  <SystemButton data-button-name="编辑" variant="ghost" @click="openEditForm(row.noticeId || '')">编辑</SystemButton>
+                  <SystemButton data-button-name="删除" variant="danger" @click="handleDelete(row.noticeId || '')">删除</SystemButton>
                   <SystemMoreActions>
-                    <button class="notice-link" data-button-name="已读用户" @click="handleReadUsers(row)">已读用户
-                    </button>
+                    <SystemButton data-button-name="已读用户" variant="ghost" @click="handleReadUsers(row)">已读用户</SystemButton>
                   </SystemMoreActions>
                 </div>
               </td>
@@ -233,83 +208,23 @@ onMounted(fetchNotices)
 <style scoped>
 .notice-page {
   display: grid;
-  gap: 20px;
-}
-
-.notice-toolbar {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 16px;
-}
-
-.notice-field {
-  display: grid;
-  gap: 8px;
-}
-
-.notice-field span {
-  font-size: 13px;
-  font-weight: 700;
-  color: #334155;
-}
-
-.notice-field input, .notice-field select {
-  width: 100%;
-  border: 1px solid rgba(148, 163, 184, 0.35);
-  border-radius: 14px;
-  padding: 12px 14px;
-  font-size: 14px;
-  background: white;
-}
-
-.notice-actions {
-  display: flex;
-  align-items: end;
   gap: 12px;
-  flex-wrap: wrap;
-}
-
-.notice-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  padding: 0 16px;
-  border: none;
-  border-radius: 14px;
-  background: #16a34a;
-  color: white;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.notice-btn--plain {
-  background: #e2e8f0;
-  color: #0f172a;
-}
-
-.notice-btn--create {
-  background: #2563eb;
-}
-
-.notice-btn--warning {
-  background: #d97706;
 }
 
 .notice-summary {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 16px;
+  gap: 12px;
+  margin-bottom: 12px;
 }
 
 .notice-error {
   margin: 0 0 16px;
-  border-radius: 14px;
+  border-radius: 10px;
   background: #fef2f2;
   color: #b91c1c;
-  padding: 12px 14px;
+  padding: 10px 12px;
 }
 
 .notice-table-wrap {
@@ -322,10 +237,10 @@ onMounted(fetchNotices)
 }
 
 .notice-table th, .notice-table td {
-  padding: 14px 12px;
+  padding: 12px 10px;
   border-bottom: 1px solid rgba(148, 163, 184, 0.2);
   text-align: left;
-  font-size: 14px;
+  font-size: 13px;
 }
 
 .notice-table th {
@@ -337,7 +252,7 @@ onMounted(fetchNotices)
   display: inline-flex;
   align-items: center;
   border-radius: 999px;
-  padding: 6px 10px;
+  padding: 5px 9px;
   font-size: 12px;
   font-weight: 700;
 }
@@ -360,25 +275,12 @@ onMounted(fetchNotices)
 
 .notice-row-actions {
   display: flex;
-  gap: 8px;
+  gap: 6px;
   flex-wrap: nowrap;
 }
 
-.notice-link {
-  border: none;
-  background: transparent;
-  color: #0f766e;
-  font-weight: 700;
-  cursor: pointer;
-  padding: 0;
-}
-
-.notice-link--danger {
-  color: #dc2626;
-}
-
 .notice-empty {
-  padding: 32px 0 12px;
+  padding: 28px 0 8px;
   color: #64748b;
   text-align: center;
 }

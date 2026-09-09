@@ -101,7 +101,11 @@ function buildRequestHeaders(options: RequestOptions) {
     }
 
     const tenantId = getCurrentTenantId()
-    if (options.withToken !== false && tenantId && !headers.has('tenant')) {
+    const businessPlatformPath = typeof window !== 'undefined'
+        && window.location.pathname.startsWith((import.meta.env.VITE_PLATFORM_APP_ORIGIN || '/hk').replace(/\/$/, '') + '/')
+        && !window.location.pathname.startsWith((import.meta.env.VITE_SYSTEM_APP_ORIGIN || '/hk/system').replace(/\/$/, '') + '/')
+        && !window.location.pathname.startsWith((import.meta.env.VITE_AUTH_APP_ORIGIN || '/hk/auth').replace(/\/$/, '') + '/')
+    if (businessPlatformPath && options.withToken !== false && tenantId && !headers.has('tenant')) {
         headers.set('tenant', tenantId)
     }
 
@@ -258,4 +262,3 @@ export async function request<T>(options: RequestOptions): Promise<T> {
 
     return payload as T
 }
-

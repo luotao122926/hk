@@ -4,6 +4,7 @@ import {AppShell} from '@hk/ui/shell'
 import {showNotice} from '@hk/core'
 import {getService, runtimeEnv} from '@hk/config/runtime'
 import SystemDynamicQueryBar from '../components/SystemDynamicQueryBar.vue'
+import SystemButton from '../components/SystemButton.vue'
 import SystemPagination from '../components/SystemPagination.vue'
 import SystemAuditTableColumns from '../components/SystemAuditTableColumns.vue'
 import SystemPostFormDialog from '../components/SystemPostFormDialog.vue'
@@ -63,11 +64,11 @@ onMounted(fetchPosts)
       :title="`${service.title} / 岗位管理`"
       description="岗位管理已经迁入新的 system 子应用，当前支持岗位查询、新增、编辑和删除。"
   >
-    <div class="post-page">
-      <section class="hk-panel">
+    <div class="post-page system-standard-page">
+      <section class="hk-panel system-standard-filter-panel">
         <SystemDynamicQueryBar :loading="loading" :query="query" @reset="handleReset" @search="handleSearch">
           <template #actions>
-            <button class="post-btn post-btn--create" data-button-name="新增" @click="openCreateForm">新增</button>
+            <SystemButton data-button-name="新增" variant="primary" @click="openCreateForm">新增</SystemButton>
           </template>
           <template #moreActions>
             <SystemExcelActions
@@ -83,7 +84,7 @@ onMounted(fetchPosts)
         </SystemDynamicQueryBar>
       </section>
 
-      <section class="hk-panel">
+      <section class="hk-panel system-standard-results-panel">
         <div class="post-summary">
           <div>
             <p class="hk-eyebrow">岗位总数</p>
@@ -93,8 +94,8 @@ onMounted(fetchPosts)
 
         <p v-if="errorMessage" class="post-error">{{ errorMessage }}</p>
 
-        <div v-if="hasRows" class="post-table-wrap">
-          <table class="post-table">
+        <div v-if="hasRows" class="post-table-wrap system-table-layout-wrap">
+          <table class="post-table system-table--managed">
             <thead>
             <tr>
               <th>岗位编号</th>
@@ -120,11 +121,8 @@ onMounted(fetchPosts)
               <SystemAuditTableColumns :fields="['createBy', 'createTime', 'remark']" :row="row" mode="cells"/>
               <td>
                 <div class="post-row-actions">
-                  <button class="post-link" data-button-name="编辑" @click="openEditForm(row.postId || '')">编辑
-                  </button>
-                  <button class="post-link post-link--danger" data-button-name="删除"
-                          @click="handleDelete(row.postId || '')">删除
-                  </button>
+                  <SystemButton data-button-name="编辑" variant="ghost" @click="openEditForm(row.postId || '')">编辑</SystemButton>
+                  <SystemButton data-button-name="删除" variant="danger" @click="handleDelete(row.postId || '')">删除</SystemButton>
                 </div>
               </td>
             </tr>
@@ -156,85 +154,23 @@ onMounted(fetchPosts)
 <style scoped>
 .post-page {
   display: grid;
-  gap: 20px;
-}
-
-.post-toolbar {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 16px;
-}
-
-.post-field {
-  display: grid;
-  gap: 8px;
-}
-
-.post-field span {
-  font-size: 13px;
-  font-weight: 700;
-  color: #334155;
-}
-
-.post-field input, .post-field select {
-  width: 100%;
-  border: 1px solid rgba(148, 163, 184, 0.35);
-  border-radius: 14px;
-  padding: 12px 14px;
-  font-size: 14px;
-  background: white;
-}
-
-.post-actions {
-  display: flex;
-  align-items: end;
   gap: 12px;
-  flex-wrap: wrap;
-}
-
-.post-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  padding: 0 16px;
-  border: none;
-  border-radius: 14px;
-  background: #16a34a;
-  color: white;
-  font-weight: 700;
-  cursor: pointer;
-  text-decoration: none;
-}
-
-.post-btn--plain {
-  background: #e2e8f0;
-  color: #0f172a;
-}
-
-.post-btn--create {
-  background: #2563eb;
-}
-
-.post-btn:disabled {
-  opacity: 0.65;
-  cursor: not-allowed;
 }
 
 .post-summary {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 16px;
+  gap: 12px;
+  margin-bottom: 12px;
 }
 
 .post-error {
   margin: 0 0 16px;
-  border-radius: 14px;
+  border-radius: 10px;
   background: #fef2f2;
   color: #b91c1c;
-  padding: 12px 14px;
+  padding: 10px 12px;
 }
 
 .post-table-wrap {
@@ -247,10 +183,10 @@ onMounted(fetchPosts)
 }
 
 .post-table th, .post-table td {
-  padding: 14px 12px;
+  padding: 12px 10px;
   border-bottom: 1px solid rgba(148, 163, 184, 0.2);
   text-align: left;
-  font-size: 14px;
+  font-size: 13px;
 }
 
 .post-table th {
@@ -262,7 +198,7 @@ onMounted(fetchPosts)
   display: inline-flex;
   align-items: center;
   border-radius: 999px;
-  padding: 6px 10px;
+  padding: 5px 9px;
   font-size: 12px;
   font-weight: 700;
 }
@@ -279,26 +215,14 @@ onMounted(fetchPosts)
 
 .post-row-actions {
   display: flex;
-  gap: 8px;
+  gap: 6px;
   flex-wrap: nowrap;
 }
 
-.post-link {
-  border: none;
-  background: transparent;
-  color: #0f766e;
-  font-weight: 700;
-  cursor: pointer;
-  padding: 0;
-}
-
-.post-link--danger {
-  color: #dc2626;
-}
-
 .post-empty {
-  padding: 32px 0 12px;
+  padding: 28px 0 8px;
   color: #64748b;
   text-align: center;
 }
 </style>
+

@@ -1,20 +1,20 @@
 <script lang="ts" setup>
-import SystemSelectField from './SystemSelectField.vue'
+import {useRouter} from 'vue-router'
+import SystemButton from './SystemButton.vue'
+import SystemDynamicQueryBar from './SystemDynamicQueryBar.vue'
 
-import {RouterLink} from 'vue-router'
 import {formatDisplayTime, type RoleRow} from '@hk/core'
 import SystemMoreActions from './SystemMoreActions.vue'
 import SystemPagination from './SystemPagination.vue'
 import type {RoleMemberSummary} from '../composables/useSystemRoles'
 
-const roleName = defineModel<string>('roleName', {required: true})
-const roleKey = defineModel<string>('roleKey', {required: true})
-const status = defineModel<string>('status', {required: true})
 const pageNum = defineModel<number>('pageNum', {required: true})
 const pageSize = defineModel<number>('pageSize', {required: true})
+const router = useRouter()
 
 const props = defineProps<{
   loading: boolean
+  query: Record<string, unknown>
   rows: RoleRow[]
   total: number
   selectedRoleId?: string | number
@@ -56,6 +56,12 @@ function dataScopeLabel(value?: string) {
     '5': '仅本人数据'
   } as Record<string, string>)[value || ''] || '-'
 }
+
+function openRoleUsers(roleId?: string | number) {
+  if (roleId === undefined) return
+  void router.push(`/roles/${roleId}/users`)
+}
+
 </script>
 
 <template>
@@ -68,33 +74,14 @@ function dataScopeLabel(value?: string) {
     </header>
 
     <div class="role-list-toolbar">
-      <label class="role-list-field">
-        <span>角色名称</span>
-        <input v-model="roleName" placeholder="请输入角色名称" type="text" @keyup.enter="emit('search')"/>
-      </label>
-      <label class="role-list-field">
-        <span>权限字符</span>
-        <input v-model="roleKey" placeholder="请输入权限字符" type="text" @keyup.enter="emit('search')"/>
-      </label>
-      <label class="role-list-field">
-        <span>状态</span>
-        <SystemSelectField v-model="status"
-                           :options="[{value:'',label:'全部'},{value:'0',label:'启用'},{value:'1',label:'停用'}]"
-                           placeholder="请选择"/>
-      </label>
-      <div class="role-list-actions">
-        <button :disabled="loading" class="system-btn system-btn--secondary role-command role-command--primary" data-button-name="查询" type="button"
-                @click="emit('search')">
-          {{ loading ? '查询中...' : '查询' }}
-        </button>
-        <button class="system-btn system-btn--primary role-command role-command--create" data-button-name="新增" type="button" @click="emit('create')">
-          新增
-        </button>
-        <SystemMoreActions>
-          <button class="system-btn system-btn--ghost role-command" data-button-name="重置" type="button" @click="emit('reset')">重置</button>
+      <SystemDynamicQueryBar :loading="loading" :query="props.query" @reset="emit('reset')" @search="emit('search')">
+        <template #actions>
+          <SystemButton data-button-name="新增" variant="primary" @click="emit('create')">新增</SystemButton>
+        </template>
+        <template #moreActions>
           <slot name="excelActions" />
-        </SystemMoreActions>
-      </div>
+        </template>
+      </SystemDynamicQueryBar>
     </div>
 
     <p v-if="errorMessage" class="role-list-error">{{ errorMessage }}</p>
@@ -169,19 +156,19 @@ function dataScopeLabel(value?: string) {
           </td>
           <td>
             <div class="role-list-row-actions">
-              <button data-button-name="编辑" type="button" @click="emit('edit', row.roleId || '')">编辑</button>
-              <button class="is-danger" data-button-name="删除" type="button" @click="emit('remove', row)">删除</button>
+              <SystemButton data-button-name="编辑" variant="ghost" @click="emit('edit', row.roleId || '')">编辑</SystemButton>
+              <SystemButton data-button-name="删除" variant="danger" @click="emit('remove', row)">删除</SystemButton>
               <SystemMoreActions>
-                <button data-button-name="启用|停用" type="button" @click="emit('toggleStatus', row)">
+                <SystemButton data-button-name="启用|停用" variant="ghost" @click="emit('toggleStatus', row)">
                   {{ row.status === '0' ? '停用' : '启用' }}
-                </button>
-                <button data-button-name="数据权限" type="button" @click="emit('dataScope', row.roleId || '')">
+                </SystemButton>
+                <SystemButton data-button-name="数据权限" variant="ghost" @click="emit('dataScope', row.roleId || '')">
                   数据权限
-                </button>
-                <button data-button-name="租户权限" type="button" @click="emit('tenantScope', row.roleId || '')">
+                </SystemButton>
+                <SystemButton data-button-name="租户权限" variant="ghost" @click="emit('tenantScope', row.roleId || '')">
                   分配租户
-                </button>
-                <RouterLink :to="`/roles/${row.roleId}/users`" data-button-name="分配用户">分配用户</RouterLink>
+                </SystemButton>
+                <SystemButton data-button-name="分配用户" variant="ghost" @click="openRoleUsers(row.roleId)">分配用户</SystemButton>
               </SystemMoreActions>
             </div>
           </td>
@@ -234,75 +221,6 @@ function dataScopeLabel(value?: string) {
   margin-top: 5px;
   color: #64748b;
   font-size: 12px;
-}
-
-.role-list-toolbar {
-  padding: 0 20px 16px;
-  display: flex;
-  align-items: flex-end;
-  gap: 10px;
-  flex-wrap: wrap;
-  border-bottom: 1px solid rgba(148, 163, 184, 0.22);
-}
-
-.role-list-field {
-  min-width: 128px;
-  flex: 1 1 142px;
-  display: grid;
-  gap: 6px;
-}
-
-.role-list-field span {
-  color: #475569;
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.role-list-field input,
-.role-list-field select {
-  width: 100%;
-  height: var(--system-control-height);
-  padding: 0 10px;
-  border: 1px solid rgba(148, 163, 184, 0.4);
-  border-radius: var(--system-control-radius);
-  background: #fff;
-  color: #0f172a;
-  font: inherit;
-  font-size: 13px;
-}
-
-.role-list-actions {
-  flex: 1 1 230px;
-  margin-left: auto;
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.role-command {
-  border: 1px solid rgba(148, 163, 184, 0.4);
-  background: #fff;
-  color: #334155;
-  cursor: pointer;
-}
-
-.role-command--primary {
-  border-color: #16a34a;
-  background: #16a34a;
-  color: #fff;
-}
-
-.role-command--create {
-  border-color: #2563eb;
-  background: #2563eb;
-  color: #fff;
-}
-
-.role-command:disabled {
-  opacity: 0.62;
-  cursor: not-allowed;
 }
 
 .role-list-error {
@@ -403,20 +321,6 @@ function dataScopeLabel(value?: string) {
   flex-wrap: nowrap;
 }
 
-.role-list-row-actions > button {
-  min-width: 0 !important;
-  padding: 0 2px !important;
-  border: 0;
-  background: transparent;
-  color: #0f766e;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.role-list-row-actions > button.is-danger {
-  color: #dc2626;
-}
-
 .role-list-members-cell {
   display: flex;
   align-items: center;
@@ -473,4 +377,14 @@ function dataScopeLabel(value?: string) {
     transition: none;
   }
 }
+
+.role-list-toolbar {
+  padding: 0 20px 16px;
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.22);
+}
+
 </style>

@@ -1,10 +1,11 @@
 <script lang="ts" setup>
-import SystemSelectField from '../components/SystemSelectField.vue'
-
 import {onMounted} from 'vue'
 import {AppShell} from '@hk/ui/shell'
 import {showNotice} from '@hk/core'
 import {getService, runtimeEnv} from '@hk/config/runtime'
+import SystemButton from '../components/SystemButton.vue'
+import SystemDynamicQueryBar from '../components/SystemDynamicQueryBar.vue'
+import SystemExcelActions from '../components/SystemExcelActions.vue'
 import SystemMoreActions from '../components/SystemMoreActions.vue'
 import SystemDeptFormDialog from '../components/SystemDeptFormDialog.vue'
 import SystemPagination from '../components/SystemPagination.vue'
@@ -81,37 +82,32 @@ onMounted(fetchDepts)
       :title="`${service.title} / 部门管理`"
       description="部门管理已经迁入新的 system 子应用，当前支持部门树查询、新增、编辑、删除和排序保存。"
   >
-    <div class="dept-page">
-      <section class="hk-panel">
-        <div class="dept-toolbar">
-          <label class="dept-field">
-            <span>部门名称</span>
-            <input v-model="query.deptName" placeholder="请输入部门名称" type="text" @keyup.enter="handleSearch"/>
-          </label>
-          <label class="dept-field">
-            <span>状态</span>
-            <SystemSelectField v-model="query.status"
-                               :options="[{value:'',label:'全部'},{value:'0',label:'启用'},{value:'1',label:'停用'}]"
-                               placeholder="请选择"/>
-          </label>
-          <div class="dept-actions">
-            <button :disabled="loading" class="dept-btn" data-button-name="查询" @click="handleSearch">{{
-                loading ? '查询中...' : '查询'
-              }}
-            </button>
-            <button class="dept-btn dept-btn--soft" data-button-name="新增" @click="openCreateForm()">新增</button>
-            <SystemMoreActions>
-              <button class="dept-btn dept-btn--plain" data-button-name="重置" @click="handleReset">重置</button>
-              <button :disabled="sortSaving" class="dept-btn dept-btn--create" data-button-name="保存排序"
-                      @click="handleSaveSort">
-                {{ sortSaving ? '保存中...' : '保存排序' }}
-              </button>
-            </SystemMoreActions>
-          </div>
-        </div>
+    <div class="dept-page system-standard-page">
+      <section class="hk-panel system-standard-filter-panel">
+        <SystemDynamicQueryBar :loading="loading" :query="query" @reset="handleReset" @search="handleSearch">
+          <template #actions>
+            <SystemButton data-button-name="新增" variant="primary" @click="openCreateForm()">新增</SystemButton>
+          </template>
+          <template #moreActions>
+            <SystemExcelActions
+                business-type="dept"
+                embedded
+                filename="部门数据.xlsx"
+                :has-rows="viewRows.length > 0"
+                :query="query"
+                service-name="system"
+                @imported="fetchDepts"
+            >
+              <SystemButton data-button-name="重置" variant="secondary" @click="handleReset">重置</SystemButton>
+            </SystemExcelActions>
+            <SystemButton :disabled="sortSaving" data-button-name="保存排序" variant="query" @click="handleSaveSort">
+              {{ sortSaving ? '保存中...' : '保存排序' }}
+            </SystemButton>
+          </template>
+        </SystemDynamicQueryBar>
       </section>
 
-      <section class="hk-panel">
+      <section class="hk-panel system-standard-results-panel">
         <div class="dept-summary">
           <div>
             <p class="hk-eyebrow">部门树</p>
@@ -121,8 +117,8 @@ onMounted(fetchDepts)
 
         <p v-if="errorMessage" class="dept-error">{{ errorMessage }}</p>
 
-        <div v-if="hasRows" class="dept-table-wrap">
-          <table class="dept-table">
+        <div v-if="hasRows" class="dept-table-wrap system-table-layout-wrap">
+          <table class="dept-table system-table--managed">
             <thead>
             <tr>
               <th>部门名称</th>
@@ -163,13 +159,11 @@ onMounted(fetchDepts)
               <SystemAuditTableColumns :fields="['createBy', 'createTime']" :row="item.row" mode="cells"/>
               <td>
                 <div class="dept-row-actions">
-                  <button class="dept-link" data-button-name="编辑" @click="openEditForm(item.row.deptId || '')">编辑
-                  </button>
-                  <button v-if="item.row.parentId !== 0" class="dept-link dept-link--danger" data-button-name="删除"
-                          @click="handleDelete(item.row.deptId || '')">删除
-                  </button>
+                  <SystemButton data-button-name="编辑" variant="ghost" @click="openEditForm(item.row.deptId || '')">编辑</SystemButton>
+                  <SystemButton v-if="item.row.parentId !== 0" data-button-name="删除" variant="danger"
+                                @click="handleDelete(item.row.deptId || '')">删除</SystemButton>
                   <SystemMoreActions>
-                    <button class="dept-link" data-button-name="新增子部门" @click="openCreateForm(item.row)">新增子部门</button>
+                    <SystemButton data-button-name="新增子部门" variant="ghost" @click="openCreateForm(item.row)">新增子部门</SystemButton>
                   </SystemMoreActions>
                 </div>
               </td>
@@ -202,33 +196,7 @@ onMounted(fetchDepts)
 <style scoped>
 .dept-page {
   display: grid;
-  gap: 20px;
-}
-
-.dept-toolbar {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 16px;
-}
-
-.dept-field {
-  display: grid;
-  gap: 8px;
-}
-
-.dept-field span {
-  font-size: 13px;
-  font-weight: 700;
-  color: #334155;
-}
-
-.dept-field input, .dept-field select, .dept-order {
-  width: 100%;
-  border: 1px solid rgba(148, 163, 184, 0.35);
-  border-radius: 14px;
-  padding: 12px 14px;
-  font-size: 14px;
-  background: white;
+  gap: 12px;
 }
 
 .dept-order {
@@ -236,60 +204,20 @@ onMounted(fetchDepts)
   padding: 10px 12px;
 }
 
-.dept-actions {
-  display: flex;
-  align-items: end;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.dept-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  padding: 0 16px;
-  border: none;
-  border-radius: 14px;
-  background: #16a34a;
-  color: white;
-  font-weight: 700;
-  cursor: pointer;
-  text-decoration: none;
-}
-
-.dept-btn--plain {
-  background: #e2e8f0;
-  color: #0f172a;
-}
-
-.dept-btn--soft {
-  background: #0f766e;
-}
-
-.dept-btn--create {
-  background: #2563eb;
-}
-
-.dept-btn:disabled {
-  opacity: 0.65;
-  cursor: not-allowed;
-}
-
 .dept-summary {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 16px;
+  gap: 12px;
+  margin-bottom: 12px;
 }
 
 .dept-error {
   margin: 0 0 16px;
-  border-radius: 14px;
+  border-radius: 10px;
   background: #fef2f2;
   color: #b91c1c;
-  padding: 12px 14px;
+  padding: 10px 12px;
 }
 
 .dept-table-wrap {
@@ -302,10 +230,10 @@ onMounted(fetchDepts)
 }
 
 .dept-table th, .dept-table td {
-  padding: 14px 12px;
+  padding: 12px 10px;
   border-bottom: 1px solid rgba(148, 163, 184, 0.2);
   text-align: left;
-  font-size: 14px;
+  font-size: 13px;
 }
 
 .dept-table th {
@@ -316,7 +244,7 @@ onMounted(fetchDepts)
 .dept-name {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
 }
 
 .dept-indent {
@@ -327,7 +255,7 @@ onMounted(fetchDepts)
   display: inline-flex;
   align-items: center;
   border-radius: 999px;
-  padding: 6px 10px;
+  padding: 5px 9px;
   font-size: 12px;
   font-weight: 700;
 }
@@ -344,26 +272,14 @@ onMounted(fetchDepts)
 
 .dept-row-actions {
   display: flex;
-  gap: 8px;
+  gap: 6px;
   flex-wrap: nowrap;
 }
 
-.dept-link {
-  border: none;
-  background: transparent;
-  color: #0f766e;
-  font-weight: 700;
-  cursor: pointer;
-  padding: 0;
-}
-
-.dept-link--danger {
-  color: #dc2626;
-}
-
 .dept-empty {
-  padding: 32px 0 12px;
+  padding: 28px 0 8px;
   color: #64748b;
   text-align: center;
 }
 </style>
+

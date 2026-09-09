@@ -4,6 +4,7 @@ import {AppShell} from '@hk/ui/shell'
 import {getService, runtimeEnv} from '@hk/config/runtime'
 import {COLUMN_DATA_TYPE_OPTIONS, showNotice} from '@hk/core'
 import SystemColumnFormDialog from '../components/SystemColumnFormDialog.vue'
+import SystemButton from '../components/SystemButton.vue'
 import SystemDynamicQueryBar from '../components/SystemDynamicQueryBar.vue'
 import SystemExcelActions from '../components/SystemExcelActions.vue'
 import SystemPagination from '../components/SystemPagination.vue'
@@ -52,12 +53,11 @@ onMounted(async () => {
 <template>
   <AppShell :accent="service.accent" :env-label="runtimeEnv.appEnv" :title="`${service.title} / 列管理`"
             description="维护可绑定到页面的数据列定义。">
-    <div class="catalog-page hk-page-content">
-      <section class="hk-panel catalog-filter-panel">
+    <div class="catalog-page hk-page-content system-standard-page">
+      <section class="hk-panel catalog-filter-panel system-standard-filter-panel">
         <SystemDynamicQueryBar :loading="state.loading" :query="state.query" @reset="reset" @search="search">
           <template #actions>
-            <button class="catalog-btn catalog-btn--create" data-button-name="新增" type="button"
-                    @click="state.openCreateForm">新增</button>
+            <SystemButton data-button-name="新增" variant="primary" @click="state.openCreateForm">新增</SystemButton>
           </template>
           <template #moreActions>
             <SystemExcelActions
@@ -73,7 +73,7 @@ onMounted(async () => {
         </SystemDynamicQueryBar>
       </section>
 
-      <section class="hk-panel catalog-results-panel">
+      <section class="hk-panel catalog-results-panel system-standard-results-panel">
         <p v-if="state.errorMessage" class="catalog-error">{{ state.errorMessage }}</p>
         <div v-if="state.hasRows" class="catalog-table-wrap system-table-layout-wrap">
           <table class="catalog-table system-table--managed">
@@ -115,12 +115,8 @@ onMounted(async () => {
               <SystemAuditTableColumns :row="row" mode="cells"/>
               <td>
                 <div class="catalog-row-actions">
-                  <button class="catalog-link" data-button-name="编辑" @click="state.openEditForm(row.columnId || '')">
-                    编辑
-                  </button>
-                  <button class="catalog-link catalog-link--danger" data-button-name="删除"
-                          @click="remove(row.columnId || '', row.columnName)">删除
-                  </button>
+                  <SystemButton data-button-name="编辑" variant="ghost" @click="state.openEditForm(row.columnId || '')">编辑</SystemButton>
+                  <SystemButton data-button-name="删除" variant="danger" @click="remove(row.columnId || '', row.columnName)">删除</SystemButton>
                 </div>
               </td>
             </tr>
@@ -160,47 +156,8 @@ onMounted(async () => {
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 12px;
   overflow: hidden;
-}
-
-.catalog-toolbar {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  align-items: end;
-  gap: 14px;
-}
-
-.catalog-field {
-  display: grid;
-  gap: 8px;
-  min-width: 180px;
-}
-
-.catalog-field span {
-  font-size: 13px;
-  font-weight: 700;
-  color: #334155;
-}
-
-.catalog-field input, .catalog-field select {
-  width: 100%;
-  min-height: var(--system-control-height, 34px);
-  border: 1px solid rgba(148, 163, 184, 0.35);
-  border-radius: 8px;
-  padding: 0 10px;
-  font-size: 13px;
-  background: white;
-}
-
-.catalog-actions {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 10px;
-  min-width: max-content;
-  margin-left: auto;
-  flex-wrap: nowrap;
 }
 
 .catalog-results-panel {
@@ -211,51 +168,20 @@ onMounted(async () => {
   overflow: hidden;
 }
 
-.catalog-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: var(--system-control-height, 34px);
-  min-width: max-content;
-  padding: 0 14px;
-  border: none;
-  border-radius: 8px;
-  background: #16a34a;
-  color: white;
-  font-weight: 700;
-  cursor: pointer;
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.catalog-btn--plain {
-  background: #e2e8f0;
-  color: #0f172a;
-}
-
-.catalog-btn--create {
-  background: #0f766e;
-}
-
-.catalog-btn:disabled {
-  opacity: 0.65;
-  cursor: not-allowed;
-}
-
 .catalog-summary {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 16px;
+  gap: 12px;
+  margin-bottom: 12px;
 }
 
 .catalog-error {
   margin: 0 0 16px;
-  border-radius: 14px;
+  border-radius: 10px;
   background: #fef2f2;
   color: #b91c1c;
-  padding: 12px 14px;
+  padding: 10px 12px;
 }
 
 .catalog-table-wrap {
@@ -271,10 +197,10 @@ onMounted(async () => {
 }
 
 .catalog-table th, .catalog-table td {
-  padding: 14px 12px;
+  padding: 12px 10px;
   border-bottom: 1px solid rgba(148, 163, 184, 0.2);
   text-align: left;
-  font-size: 14px;
+  font-size: 13px;
 }
 
 .catalog-table th {
@@ -286,7 +212,7 @@ onMounted(async () => {
   display: inline-flex;
   align-items: center;
   border-radius: 999px;
-  padding: 6px 10px;
+  padding: 5px 9px;
   font-size: 12px;
   font-weight: 700;
 }
@@ -303,60 +229,14 @@ onMounted(async () => {
 
 .catalog-row-actions {
   display: flex;
-  gap: 8px;
+  gap: 6px;
   flex-wrap: nowrap;
 }
 
-.catalog-link {
-  border: none;
-  background: transparent;
-  color: #0f766e;
-  font-weight: 700;
-  cursor: pointer;
-  padding: 0;
-}
-
-.catalog-link--danger {
-  color: #dc2626;
-}
-
 .catalog-empty {
-  padding: 32px 0 12px;
+  padding: 28px 0 8px;
   text-align: center;
   color: #64748b;
 }
 
-@media (max-width: 760px) {
-  .catalog-toolbar {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .catalog-toolbar {
-    align-items: stretch;
-  }
-
-  .catalog-field {
-    min-width: 100%;
-  }
-
-  .catalog-actions {
-    grid-column: 1 / -1;
-    justify-content: flex-end;
-  }
-
-  .catalog-table th, .catalog-table td {
-    padding: 10px 8px;
-    font-size: 12px;
-  }
-}
-
-@media (max-width: 460px) {
-  .catalog-toolbar {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .catalog-actions {
-    grid-column: auto;
-  }
-}
 </style>

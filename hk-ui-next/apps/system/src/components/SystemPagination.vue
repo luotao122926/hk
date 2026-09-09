@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import SystemSelectField from './SystemSelectField.vue'
+import SystemButton from './SystemButton.vue'
 
 import {computed} from 'vue'
 
@@ -56,9 +57,13 @@ function updatePageSize(nextSize: string | number | Array<string | number> | nul
       <SystemSelectField :clearable="false" :model-value="pageSize" :options="pageSizes" placeholder="每页条数"
                          size="small" @change="updatePageSize"/>
 
-      <button :disabled="!canPrev" type="button" @click="updatePage(pageNum - 1)">上一页</button>
+      <SystemButton :disabled="!canPrev" size="compact" variant="ghost" @click="updatePage(pageNum - 1)">
+        上一页
+      </SystemButton>
       <span class="system-pagination__page">{{ pageNum }} / {{ pageCount }}</span>
-      <button :disabled="!canNext" type="button" @click="updatePage(pageNum + 1)">下一页</button>
+      <SystemButton :disabled="!canNext" size="compact" variant="ghost" @click="updatePage(pageNum + 1)">
+        下一页
+      </SystemButton>
     </div>
   </div>
 </template>
@@ -79,38 +84,12 @@ function updatePageSize(nextSize: string | number | Array<string | number> | nul
 .system-pagination__controls {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   flex-wrap: wrap;
-}
-
-.system-pagination__size,
-.system-pagination button {
-  height: 32px;
-  border: 1px solid rgba(148, 163, 184, 0.32);
-  border-radius: 10px;
-  background: #fff;
-  color: #0f172a;
-  font-size: 13px;
 }
 
 .system-pagination__size {
   padding: 0 8px;
-}
-
-.system-pagination button {
-  min-width: 66px;
-  padding: 0 10px;
-  cursor: pointer;
-}
-
-.system-pagination button:not(:disabled):hover {
-  border-color: #16a34a;
-  color: #15803d;
-}
-
-.system-pagination button:disabled {
-  color: #94a3b8;
-  cursor: not-allowed;
 }
 
 .system-pagination__page {
@@ -127,4 +106,3 @@ function updatePageSize(nextSize: string | number | Array<string | number> | nul
   }
 }
 </style>
-

@@ -1,8 +1,9 @@
 <script lang="ts" setup>
 import SystemSelectField from '../components/SystemSelectField.vue'
+import SystemButton from '../components/SystemButton.vue'
 
 import {onMounted, watch} from 'vue'
-import {RouterLink, useRoute, useRouter} from 'vue-router'
+import {useRoute, useRouter} from 'vue-router'
 import {AppShell} from '@hk/ui/shell'
 import {formatDisplayTime, showError} from '@hk/core'
 import {getService, runtimeEnv} from '@hk/config/runtime'
@@ -114,18 +115,28 @@ onMounted(fetchProfile)
         </ul>
 
         <div class="profile-side-actions">
-          <RouterLink class="profile-link" to="/users">进入用户管理</RouterLink>
+          <SystemButton data-button-name="进入用户管理" variant="ghost" @click="router.push('/users')">进入用户管理</SystemButton>
         </div>
       </aside>
 
       <section class="hk-panel profile-main">
         <div class="profile-tabs">
-          <button :class="{ 'is-active': activeTab === 'info' }" class="profile-tab" @click="switchTab('info')">
+          <SystemButton
+              :variant="activeTab === 'info' ? 'primary' : 'ghost'"
+              class="profile-tab"
+              data-button-name="基本资料"
+              @click="switchTab('info')"
+          >
             基本资料
-          </button>
-          <button :class="{ 'is-active': activeTab === 'password' }" class="profile-tab" @click="switchTab('password')">
+          </SystemButton>
+          <SystemButton
+              :variant="activeTab === 'password' ? 'primary' : 'ghost'"
+              class="profile-tab"
+              data-button-name="修改密码"
+              @click="switchTab('password')"
+          >
             修改密码
-          </button>
+          </SystemButton>
         </div>
 
         <div v-if="activeTab === 'info'" class="profile-form-wrap">
@@ -158,9 +169,9 @@ onMounted(fetchProfile)
           </div>
 
           <div class="profile-actions">
-            <button :disabled="saving || loading" class="profile-btn" @click="handleProfileSubmit">
+            <SystemButton :disabled="saving || loading" data-button-name="保存资料" variant="primary" @click="handleProfileSubmit">
               {{ saving ? '保存中...' : '保存资料' }}
-            </button>
+            </SystemButton>
           </div>
         </div>
 
@@ -189,9 +200,9 @@ onMounted(fetchProfile)
           </div>
 
           <div class="profile-actions">
-            <button :disabled="passwordSaving || loading" class="profile-btn" @click="handlePasswordSubmit">
+            <SystemButton :disabled="passwordSaving || loading" data-button-name="修改密码" variant="primary" @click="handlePasswordSubmit">
               {{ passwordSaving ? '提交中...' : '修改密码' }}
-            </button>
+            </SystemButton>
           </div>
         </div>
       </section>
@@ -203,13 +214,13 @@ onMounted(fetchProfile)
 .profile-layout {
   display: grid;
   grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);
-  gap: 20px;
+  gap: 12px;
   align-items: start;
 }
 
 .profile-side, .profile-main, .profile-form-wrap {
   display: grid;
-  gap: 18px;
+  gap: 12px;
 }
 
 .avatar-card {
@@ -282,36 +293,13 @@ onMounted(fetchProfile)
   flex-wrap: wrap;
 }
 
-.profile-link, .profile-tab, .profile-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  padding: 0 16px;
-  border-radius: 14px;
-  font-weight: 700;
-}
-
-.profile-link {
-  background: #e2e8f0;
-  color: #0f172a;
-}
-
 .profile-tabs {
   padding-bottom: 6px;
   border-bottom: 1px solid rgba(148, 163, 184, 0.18);
 }
 
 .profile-tab {
-  border: none;
-  cursor: pointer;
-  background: #f8fafc;
-  color: #475569;
-}
-
-.profile-tab.is-active {
-  background: #16a34a;
-  color: white;
+  min-width: 104px;
 }
 
 .profile-form-head {
@@ -330,7 +318,7 @@ onMounted(fetchProfile)
 
 .profile-field {
   display: grid;
-  gap: 8px;
+  gap: 6px;
 }
 
 .profile-field--full {
@@ -346,29 +334,17 @@ onMounted(fetchProfile)
 .profile-field input, .profile-field select {
   width: 100%;
   border: 1px solid rgba(148, 163, 184, 0.35);
-  border-radius: 14px;
-  padding: 12px 14px;
-  font-size: 14px;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 13px;
   background: white;
-}
-
-.profile-btn {
-  border: none;
-  cursor: pointer;
-  background: #16a34a;
-  color: white;
-}
-
-.profile-btn:disabled {
-  opacity: 0.65;
-  cursor: not-allowed;
 }
 
 .profile-success {
   margin: 0;
   color: #166534;
   background: #dcfce7;
-  border-radius: 12px;
+  border-radius: 10px;
   padding: 10px 12px;
 }
 
@@ -376,7 +352,7 @@ onMounted(fetchProfile)
   margin: 0;
   color: #b91c1c;
   background: #fef2f2;
-  border-radius: 12px;
+  border-radius: 10px;
   padding: 10px 12px;
 }
 
@@ -390,4 +366,3 @@ onMounted(fetchProfile)
   }
 }
 </style>
-

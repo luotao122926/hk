@@ -1,15 +1,17 @@
 <script lang="ts" setup>
 import {computed, onMounted} from 'vue'
-import {RouterLink, useRoute} from 'vue-router'
+import {useRoute, useRouter} from 'vue-router'
 import {AppShell} from '@hk/ui/shell'
 import {showNotice} from '@hk/core'
 import {getService, runtimeEnv} from '@hk/config/runtime'
-import SystemMoreActions from '../components/SystemMoreActions.vue'
+import SystemButton from '../components/SystemButton.vue'
+import SystemDynamicQueryBar from '../components/SystemDynamicQueryBar.vue'
 import SystemPagination from '../components/SystemPagination.vue'
 import SystemAuditTableColumns from '../components/SystemAuditTableColumns.vue'
 import {useSystemRoleUsers} from '../composables/useSystemRoleUsers'
 
 const route = useRoute()
+const router = useRouter()
 const service = getService('system')
 const roleId = computed(() => String(route.params.roleId || ''))
 const {
@@ -36,6 +38,10 @@ const {
   resetAllocatedFilters,
   resetCandidateFilters
 } = useSystemRoleUsers(roleId.value)
+
+function goBackToRoleList() {
+  void router.push('/roles')
+}
 
 async function handleAllocatedSearch() {
   allocatedQuery.pageNum = 1
@@ -127,59 +133,37 @@ onMounted(fetchAll)
       :title="`${service.title} / 角色分配用户`"
       description="继续沿着 system 服务迁移角色授权链路，这一页负责查看已分配用户，并批量添加或移除用户。"
   >
-    <div class="role-users-page">
-      <section class="hk-panel role-summary">
+    <div class="role-users-page system-standard-page">
+      <section class="hk-panel role-summary system-standard-filter-panel">
         <div>
           <p class="hk-eyebrow">当前角色</p>
           <h2 class="hk-card-title">{{ role?.roleName || `角色 ${roleId}` }}</h2>
           <p class="hk-card-desc">权限字符：{{ role?.roleKey || '-' }}</p>
         </div>
         <div class="role-summary-links">
-          <SystemMoreActions>
-            <RouterLink class="role-btn role-btn--plain" data-button-access-ignore="true" to="/roles">返回角色列表
-            </RouterLink>
-          </SystemMoreActions>
+          <SystemButton data-button-name="返回角色列表" variant="ghost" @click="goBackToRoleList">返回角色列表</SystemButton>
         </div>
       </section>
 
       <p v-if="errorMessage" class="role-error">{{ errorMessage }}</p>
 
-      <section class="hk-panel">
+      <section class="hk-panel system-standard-results-panel">
         <div class="table-head">
           <div>
             <p class="hk-eyebrow">已分配</p>
             <h3>已分配用户</h3>
             <p class="hk-card-desc">当前共 {{ allocatedTotal }} 位用户持有该角色。</p>
           </div>
-          <button :disabled="syncing || !selectedAllocatedIds.length" class="role-btn" data-button-name="批量移除"
-                  @click="handleRemoveSelected">
+          <SystemButton :disabled="syncing || !selectedAllocatedIds.length" data-button-name="批量移除" variant="danger"
+                        @click="handleRemoveSelected">
             {{ syncing ? '处理中...' : `批量移除 (${selectedAllocatedIds.length})` }}
-          </button>
+          </SystemButton>
         </div>
 
-        <div class="filters">
-          <label class="filters-field">
-            <span>用户名称</span>
-            <input v-model="allocatedQuery.userName" placeholder="按用户名称筛选" type="text"
-                   @keyup.enter="handleAllocatedSearch"/>
-          </label>
-          <label class="filters-field">
-            <span>手机号码</span>
-            <input v-model="allocatedQuery.phonenumber" placeholder="按手机号码筛选" type="text"
-                   @keyup.enter="handleAllocatedSearch"/>
-          </label>
-          <div class="filters-actions">
-            <button :disabled="loading" class="role-btn" data-button-name="查询" @click="handleAllocatedSearch">查询
-            </button>
-            <SystemMoreActions>
-              <button class="role-btn role-btn--plain" data-button-name="重置" @click="handleAllocatedReset">重置
-              </button>
-            </SystemMoreActions>
-          </div>
-        </div>
+        <SystemDynamicQueryBar :loading="loading" :query="allocatedQuery" @reset="handleAllocatedReset" @search="handleAllocatedSearch" />
 
-        <div v-if="hasAllocatedRows" class="table-wrap">
-          <table class="role-table">
+        <div v-if="hasAllocatedRows" class="table-wrap system-table-layout-wrap">
+          <table class="role-table system-table--managed">
             <thead>
             <tr>
               <th>
@@ -220,9 +204,7 @@ onMounted(fetchAll)
               </td>
               <SystemAuditTableColumns :fields="['createTime']" :row="row" mode="cells"/>
               <td>
-                <button class="role-link role-link--danger" data-button-name="移除"
-                        @click="handleRemoveUser(row.userId)">移除
-                </button>
+                <SystemButton data-button-name="移除" variant="danger" @click="handleRemoveUser(row.userId)">移除</SystemButton>
               </td>
             </tr>
             </tbody>
@@ -238,43 +220,23 @@ onMounted(fetchAll)
         />
       </section>
 
-      <section class="hk-panel">
+      <section class="hk-panel system-standard-results-panel">
         <div class="table-head">
           <div>
             <p class="hk-eyebrow">待分配</p>
             <h3>待分配用户</h3>
             <p class="hk-card-desc">当前共 {{ candidateTotal }} 位用户可加入该角色。</p>
           </div>
-          <button :disabled="syncing || !selectedCandidateIds.length" class="role-btn role-btn--create"
-                  data-button-name="批量分配"
-                  @click="handleAssignSelected">
+          <SystemButton :disabled="syncing || !selectedCandidateIds.length" data-button-name="批量分配" variant="primary"
+                        @click="handleAssignSelected">
             {{ syncing ? '处理中...' : `批量分配 (${selectedCandidateIds.length})` }}
-          </button>
+          </SystemButton>
         </div>
 
-        <div class="filters">
-          <label class="filters-field">
-            <span>用户名称</span>
-            <input v-model="candidateQuery.userName" placeholder="按用户名称筛选" type="text"
-                   @keyup.enter="handleCandidateSearch"/>
-          </label>
-          <label class="filters-field">
-            <span>手机号码</span>
-            <input v-model="candidateQuery.phonenumber" placeholder="按手机号码筛选" type="text"
-                   @keyup.enter="handleCandidateSearch"/>
-          </label>
-          <div class="filters-actions">
-            <button :disabled="loading" class="role-btn" data-button-name="查询" @click="handleCandidateSearch">查询
-            </button>
-            <SystemMoreActions>
-              <button class="role-btn role-btn--plain" data-button-name="重置" @click="handleCandidateReset">重置
-              </button>
-            </SystemMoreActions>
-          </div>
-        </div>
+        <SystemDynamicQueryBar :loading="loading" :query="candidateQuery" @reset="handleCandidateReset" @search="handleCandidateSearch" />
 
-        <div v-if="hasCandidateRows" class="table-wrap">
-          <table class="role-table">
+        <div v-if="hasCandidateRows" class="table-wrap system-table-layout-wrap">
+          <table class="role-table system-table--managed">
             <thead>
             <tr>
               <th>
@@ -333,10 +295,10 @@ onMounted(fetchAll)
 <style scoped>
 .role-users-page {
   display: grid;
-  gap: 20px;
+  gap: 12px;
 }
 
-.role-summary, .table-head, .filters, .filters-actions, .role-summary-links {
+.role-summary, .table-head, .role-summary-links {
   display: flex;
   gap: 16px;
   flex-wrap: wrap;
@@ -344,74 +306,17 @@ onMounted(fetchAll)
   justify-content: space-between;
 }
 
-.filters {
-  margin: 20px 0 16px;
-}
-
-.filters-field {
-  display: grid;
-  gap: 8px;
-  min-width: 220px;
-  flex: 1;
-}
-
-.filters-field span {
-  font-size: 13px;
-  font-weight: 700;
-  color: #334155;
-}
-
-.filters-field input {
-  width: 100%;
-  border: 1px solid rgba(148, 163, 184, 0.35);
-  border-radius: 14px;
-  padding: 12px 14px;
-  font-size: 14px;
-}
-
-.role-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  padding: 0 16px;
-  border: none;
-  border-radius: 14px;
-  background: #16a34a;
-  color: white;
-  font-weight: 700;
-  cursor: pointer;
-  text-decoration: none;
-}
-
-.role-btn--plain {
-  background: #e2e8f0;
-  color: #0f172a;
-}
-
-.role-btn--soft {
-  background: #0f766e;
-}
-
-.role-btn--create {
-  background: #2563eb;
-}
-
-.role-btn:disabled {
-  opacity: 0.65;
-  cursor: not-allowed;
-}
-
 .role-error {
   margin: 0;
-  border-radius: 14px;
+  border-radius: 10px;
   background: #fef2f2;
   color: #b91c1c;
-  padding: 12px 14px;
+  padding: 10px 12px;
 }
 
 .table-wrap {
-  overflow: visible;
+  min-height: 0;
+  overflow: auto;
 }
 
 .role-table {
@@ -420,10 +325,10 @@ onMounted(fetchAll)
 }
 
 .role-table th, .role-table td {
-  padding: 14px 12px;
+  padding: 12px 10px;
   border-bottom: 1px solid rgba(148, 163, 184, 0.2);
   text-align: left;
-  font-size: 14px;
+  font-size: 13px;
 }
 
 .role-table th {
@@ -448,19 +353,6 @@ onMounted(fetchAll)
 .role-status.is-inactive {
   background: #fee2e2;
   color: #991b1b;
-}
-
-.role-link {
-  border: none;
-  background: transparent;
-  color: #0f766e;
-  font-weight: 700;
-  cursor: pointer;
-  padding: 0;
-}
-
-.role-link--danger {
-  color: #dc2626;
 }
 
 .role-empty {

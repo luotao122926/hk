@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import SystemSelectField from './SystemSelectField.vue'
+import SystemButton from './SystemButton.vue'
 
 import {reactive, watch} from 'vue'
 import type {DictTypeRow} from '@hk/core'
@@ -74,10 +75,10 @@ function handleSubmit() {
         </label>
       </div>
       <footer class="dialog-footer">
-        <button class="dialog-btn dialog-btn--ghost" type="button" @click="emit('close')">取消</button>
-        <button :disabled="loading" class="dialog-btn" type="button" @click="handleSubmit">
+        <SystemButton variant="ghost" @click="emit('close')">取消</SystemButton>
+        <SystemButton :disabled="loading" variant="primary" @click="handleSubmit">
           {{ loading ? '保存中...' : '保存' }}
-        </button>
+        </SystemButton>
       </footer>
     </section>
   </div>
@@ -155,7 +156,7 @@ function handleSubmit() {
   font-family: inherit;
 }
 
-.dialog-btn, .dialog-close {
+.dialog-close {
   border: none;
   border-radius: 14px;
   padding: 12px 16px;
@@ -163,14 +164,8 @@ function handleSubmit() {
   cursor: pointer;
 }
 
-.dialog-btn {
-  background: #16a34a;
-  color: white;
-}
-
-.dialog-btn--ghost, .dialog-close {
+.dialog-close {
   background: #e2e8f0;
   color: #0f172a;
 }
 </style>
-
