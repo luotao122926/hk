@@ -5,7 +5,6 @@ import com.hk.common.core.model.LabelValue;
 import com.hk.common.core.text.Convert;
 import com.hk.common.core.utils.DateUtils;
 import com.hk.common.core.utils.StringUtils;
-import com.hk.common.core.utils.poi.ExcelUtil;
 import com.hk.common.core.web.controller.BaseController;
 import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.core.web.page.TableDataInfo;
@@ -14,19 +13,19 @@ import com.hk.common.log.enums.BusinessType;
 import com.hk.common.security.annotation.ApiWhitelist;
 import com.hk.common.security.service.TokenService;
 import com.hk.common.security.utils.SecurityUtils;
-import com.hk.system.convert.DeptConvert;
-import com.hk.system.convert.RoleConvert;
-import com.hk.system.convert.UserConvert;
-import com.hk.system.domain.Role;
-import com.hk.system.domain.User;
 import com.hk.system.api.domain.dto.DeptDTO;
 import com.hk.system.api.domain.dto.RoleDTO;
 import com.hk.system.api.domain.dto.UserDTO;
 import com.hk.system.api.domain.vo.UserVO;
 import com.hk.system.api.model.LoginUser;
 import com.hk.system.api.model.PermissionResource;
+import com.hk.system.convert.DeptConvert;
 import com.hk.system.convert.PostConvert;
+import com.hk.system.convert.RoleConvert;
+import com.hk.system.convert.UserConvert;
+import com.hk.system.domain.Role;
 import com.hk.system.domain.Tenant;
+import com.hk.system.domain.User;
 import com.hk.system.domain.vo.CurrentUserVO;
 import com.hk.system.service.*;
 import com.hk.system.service.excel.UserExcelService;
@@ -124,28 +123,6 @@ public class UserController extends BaseController {
         List<User> list = userService.selectUserList(query);
         return success(getLabelValuePage(list, currentPage, item ->
                 new LabelValue<>(item.getNickName() + "（" + item.getUserName() + "）", item.getUserId())));
-    }
-
-    @Log(title = "用户管理", businessType = BusinessType.EXPORT)
-    @PostMapping("/export")
-    public void export(HttpServletResponse response, UserDTO query) {
-        excelService.export(response, excelService.selectExportData(query));
-    }
-
-    @Log(title = "用户管理", businessType = BusinessType.IMPORT)
-    @PostMapping("/importData")
-    public AjaxResult importData(MultipartFile file, boolean updateSupport) throws Exception {
-        ExcelUtil<User> util = new ExcelUtil<User>(User.class);
-        List<User> userList = util.importExcel(file.getInputStream());
-        String operName = SecurityUtils.getUsername();
-        String message = userService.importUser(userList, updateSupport, operName);
-        return success(message);
-    }
-
-    @PostMapping("/importTemplate")
-    public void importTemplate(HttpServletResponse response) throws IOException {
-        ExcelUtil<User> util = new ExcelUtil<User>(User.class);
-        util.importTemplateExcel(response, "用户数据");
     }
 
     /**

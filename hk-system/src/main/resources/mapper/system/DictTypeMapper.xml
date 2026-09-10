@@ -15,7 +15,8 @@
     </resultMap>
 
     <sql id="dictTypeColumns">
-        dict_id,
+        dict_id
+        ,
                dict_name,
                dict_type,
                status,

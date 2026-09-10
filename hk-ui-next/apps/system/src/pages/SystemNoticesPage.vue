@@ -107,11 +107,11 @@ onMounted(fetchNotices)
           </template>
           <template #moreActions>
             <SystemExcelActions
+                :has-rows="rows.length > 0"
+                :query="query"
                 business-type="notice"
                 embedded
                 filename="通知公告.xlsx"
-                :has-rows="rows.length > 0"
-                :query="query"
                 service-name="system"
                 @imported="fetchNotices"
             >
@@ -158,10 +158,14 @@ onMounted(fetchNotices)
               <SystemAuditTableColumns :row="row" mode="cells"/>
               <td>
                 <div class="notice-row-actions">
-                  <SystemButton data-button-name="编辑" variant="ghost" @click="openEditForm(row.noticeId || '')">编辑</SystemButton>
-                  <SystemButton data-button-name="删除" variant="danger" @click="handleDelete(row.noticeId || '')">删除</SystemButton>
+                  <SystemButton data-button-name="编辑" variant="ghost" @click="openEditForm(row.noticeId || '')">编辑
+                  </SystemButton>
+                  <SystemButton data-button-name="删除" variant="danger" @click="handleDelete(row.noticeId || '')">
+                    删除
+                  </SystemButton>
                   <SystemMoreActions>
-                    <SystemButton data-button-name="已读用户" variant="ghost" @click="handleReadUsers(row)">已读用户</SystemButton>
+                    <SystemButton data-button-name="已读用户" variant="ghost" @click="handleReadUsers(row)">已读用户
+                    </SystemButton>
                   </SystemMoreActions>
                 </div>
               </td>

@@ -4,7 +4,7 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.hk.common.core.annotation.Excel;
-import com.hk.common.core.annotation.Excel.ColumnType;
+import com.hk.common.core.excel.converter.*;
 import com.hk.common.core.web.domain.BaseEntity;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -28,7 +28,7 @@ public class Role extends BaseEntity {
     /**
      * 角色ID
      */
-    @Excel(name = "角色序号", cellType = ColumnType.NUMERIC)
+    @Excel(name = "角色序号", converter = NumericExcelConverter.class)
     @TableId(value = "role_id", type = IdType.AUTO)
     private Long roleId;
 
@@ -58,7 +58,7 @@ public class Role extends BaseEntity {
     /**
      * 数据范围
      */
-    @Excel(name = "数据范围", readConverterExp = "1=全部数据权限,2=自定义数据权限,3=本部门数据权限,4=本部门及以下数据权限,5=仅本人数据权限")
+    @Excel(name = "数据范围", converter = ExpressionExcelConverter.class, args = {"1=全部数据权限,2=自定义数据权限,3=本部门数据权限,4=本部门及以下数据权限,5=仅本人数据权限"})
     private String dataScope;
 
     /**
@@ -74,7 +74,7 @@ public class Role extends BaseEntity {
     /**
      * 角色状态
      */
-    @Excel(name = "角色状态", readConverterExp = "0=正常,1=停用")
+    @Excel(name = "角色状态", converter = ExpressionExcelConverter.class, args = {"0=正常,1=停用"})
     private String status;
 
     /**

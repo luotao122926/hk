@@ -14,6 +14,7 @@ import {useSystemColumns} from '../composables/useSystemColumns'
 const service = getService('system')
 const state = reactive(useSystemColumns())
 const columnDataTypeLabels = new Map(COLUMN_DATA_TYPE_OPTIONS.map((option) => [option.value, option.label]))
+
 function formatColumnDataType(dataType: string) {
   return columnDataTypeLabels.get(dataType as typeof COLUMN_DATA_TYPE_OPTIONS[number]['value']) || dataType || '-'
 }
@@ -61,11 +62,11 @@ onMounted(async () => {
           </template>
           <template #moreActions>
             <SystemExcelActions
+                :has-rows="state.rows.length > 0"
+                :query="state.query"
                 business-type="column"
                 embedded
                 filename="列配置.xlsx"
-                :has-rows="state.rows.length > 0"
-                :query="state.query"
                 service-name="system"
                 @imported="state.fetchColumns"
             />
@@ -115,8 +116,12 @@ onMounted(async () => {
               <SystemAuditTableColumns :row="row" mode="cells"/>
               <td>
                 <div class="catalog-row-actions">
-                  <SystemButton data-button-name="编辑" variant="ghost" @click="state.openEditForm(row.columnId || '')">编辑</SystemButton>
-                  <SystemButton data-button-name="删除" variant="danger" @click="remove(row.columnId || '', row.columnName)">删除</SystemButton>
+                  <SystemButton data-button-name="编辑" variant="ghost" @click="state.openEditForm(row.columnId || '')">
+                    编辑
+                  </SystemButton>
+                  <SystemButton data-button-name="删除" variant="danger"
+                                @click="remove(row.columnId || '', row.columnName)">删除
+                  </SystemButton>
                 </div>
               </td>
             </tr>
@@ -130,6 +135,8 @@ onMounted(async () => {
     </div>
     <SystemColumnFormDialog
         :columns="state.columnOptions"
+        :columns-has-more="state.columnOptionsHasMore"
+        :columns-loading-more="state.columnOptionsLoadingMore"
         :enum-data-sources="state.enumDataSources"
         :loading="state.saving"
         :model-value="state.formModel"
@@ -137,8 +144,6 @@ onMounted(async () => {
         :pages="state.pageOptions"
         :pages-has-more="state.pageOptionsHasMore"
         :pages-loading-more="state.pageOptionsLoadingMore"
-        :columns-has-more="state.columnOptionsHasMore"
-        :columns-loading-more="state.columnOptionsLoadingMore"
         :title="state.formTitle"
         @close="state.closeForm"
         @submit="state.submitForm"

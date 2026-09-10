@@ -72,11 +72,11 @@ onMounted(fetchPosts)
           </template>
           <template #moreActions>
             <SystemExcelActions
+                :has-rows="rows.length > 0"
+                :query="query"
                 business-type="post"
                 embedded
                 filename="岗位数据.xlsx"
-                :has-rows="rows.length > 0"
-                :query="query"
                 service-name="system"
                 @imported="fetchPosts"
             />
@@ -121,8 +121,10 @@ onMounted(fetchPosts)
               <SystemAuditTableColumns :fields="['createBy', 'createTime', 'remark']" :row="row" mode="cells"/>
               <td>
                 <div class="post-row-actions">
-                  <SystemButton data-button-name="编辑" variant="ghost" @click="openEditForm(row.postId || '')">编辑</SystemButton>
-                  <SystemButton data-button-name="删除" variant="danger" @click="handleDelete(row.postId || '')">删除</SystemButton>
+                  <SystemButton data-button-name="编辑" variant="ghost" @click="openEditForm(row.postId || '')">编辑
+                  </SystemButton>
+                  <SystemButton data-button-name="删除" variant="danger" @click="handleDelete(row.postId || '')">删除
+                  </SystemButton>
                 </div>
               </td>
             </tr>

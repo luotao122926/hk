@@ -23,7 +23,10 @@
     <resultMap id="RoleVOResult" type="com.hk.system.api.domain.vo.RoleVO" extends="SysRoleResult"/>
 
     <sql id="roleColumns">
-        r.role_id,
+        r
+        .
+        role_id
+        ,
                         r.role_name,
                         r.role_key,
                         r.role_sort,
@@ -109,9 +112,9 @@
         select distinct
         <include refid="roleColumns"/>
         from sys_role r
-                 left join sys_user_role ur on ur.role_id = r.role_id
-                 left join sys_user u on u.user_id = ur.user_id
-                 left join sys_dept d on u.dept_id = d.dept_id
+        left join sys_user_role ur on ur.role_id = r.role_id
+        left join sys_user u on u.user_id = ur.user_id
+        left join sys_dept d on u.dept_id = d.dept_id
         where r.del_flag = '0'
         <if test="roleId != null and roleId != 0">
             AND r.role_id = #{roleId}
@@ -150,9 +153,9 @@
         select distinct
         <include refid="roleColumns"/>
         from sys_role r
-                 left join sys_user_role ur on ur.role_id = r.role_id
-                 left join sys_user u on u.user_id = ur.user_id
-                 left join sys_dept d on u.dept_id = d.dept_id
+        left join sys_user_role ur on ur.role_id = r.role_id
+        left join sys_user u on u.user_id = ur.user_id
+        left join sys_dept d on u.dept_id = d.dept_id
         where r.del_flag = '0'
         and r.role_id in
         <foreach collection="roleIds" item="roleId" open="(" separator="," close=")">
@@ -164,9 +167,9 @@
         select distinct
         <include refid="roleColumns"/>
         from sys_role r
-                 left join sys_user_role ur on ur.role_id = r.role_id
-                 left join sys_user u on u.user_id = ur.user_id
-                 left join sys_dept d on u.dept_id = d.dept_id
+        left join sys_user_role ur on ur.role_id = r.role_id
+        left join sys_user u on u.user_id = ur.user_id
+        left join sys_dept d on u.dept_id = d.dept_id
         WHERE r.del_flag = '0' and ur.user_id = #{userId}
     </select>
 
@@ -174,9 +177,9 @@
         select distinct
         <include refid="roleColumns"/>
         from sys_role r
-                 left join sys_user_role ur on ur.role_id = r.role_id
-                 left join sys_user u on u.user_id = ur.user_id
-                 left join sys_dept d on u.dept_id = d.dept_id
+        left join sys_user_role ur on ur.role_id = r.role_id
+        left join sys_user u on u.user_id = ur.user_id
+        left join sys_dept d on u.dept_id = d.dept_id
     </select>
 
     <select id="selectRoleListByUserId" parameterType="java.lang.Long" resultType="java.lang.Long">
@@ -191,9 +194,9 @@
         select distinct
         <include refid="roleColumns"/>
         from sys_role r
-                 left join sys_user_role ur on ur.role_id = r.role_id
-                 left join sys_user u on u.user_id = ur.user_id
-                 left join sys_dept d on u.dept_id = d.dept_id
+        left join sys_user_role ur on ur.role_id = r.role_id
+        left join sys_user u on u.user_id = ur.user_id
+        left join sys_dept d on u.dept_id = d.dept_id
         where r.role_id = #{roleId}
     </select>
 
@@ -201,9 +204,9 @@
         select distinct
         <include refid="roleColumns"/>
         from sys_role r
-                 left join sys_user_role ur on ur.role_id = r.role_id
-                 left join sys_user u on u.user_id = ur.user_id
-                 left join sys_dept d on u.dept_id = d.dept_id
+        left join sys_user_role ur on ur.role_id = r.role_id
+        left join sys_user u on u.user_id = ur.user_id
+        left join sys_dept d on u.dept_id = d.dept_id
         WHERE r.del_flag = '0' and u.user_name = #{userName}
     </select>
 
@@ -211,9 +214,9 @@
         select distinct
         <include refid="roleColumns"/>
         from sys_role r
-                 left join sys_user_role ur on ur.role_id = r.role_id
-                 left join sys_user u on u.user_id = ur.user_id
-                 left join sys_dept d on u.dept_id = d.dept_id
+        left join sys_user_role ur on ur.role_id = r.role_id
+        left join sys_user u on u.user_id = ur.user_id
+        left join sys_dept d on u.dept_id = d.dept_id
         where r.role_name=#{roleName} and r.del_flag = '0' limit 1
     </select>
 
@@ -221,9 +224,9 @@
         select distinct
         <include refid="roleColumns"/>
         from sys_role r
-                 left join sys_user_role ur on ur.role_id = r.role_id
-                 left join sys_user u on u.user_id = ur.user_id
-                 left join sys_dept d on u.dept_id = d.dept_id
+        left join sys_user_role ur on ur.role_id = r.role_id
+        left join sys_user u on u.user_id = ur.user_id
+        left join sys_dept d on u.dept_id = d.dept_id
         where r.role_key=#{roleKey} and r.del_flag = '0' limit 1
     </select>
 

@@ -21,7 +21,8 @@
     <resultMap id="WarehouseVOResult" type="com.hk.basicdata.domain.vo.WarehouseVO" extends="WarehouseResult"/>
 
     <sql id="warehouseColumns">
-        id,
+        id
+        ,
                warehouse_code,
                warehouse_name,
                org_id,

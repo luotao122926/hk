@@ -1,5 +1,7 @@
 package com.hk.common.core.annotation;
 
+import com.hk.common.core.excel.converter.AutoExcelConverter;
+import com.hk.common.core.excel.converter.ExcelConverter;
 import com.hk.common.core.utils.poi.ExcelHandlerAdapter;
 import org.apache.poi.ss.usermodel.HorizontalAlignment;
 import org.apache.poi.ss.usermodel.IndexedColors;
@@ -14,6 +16,7 @@ import java.math.BigDecimal;
  * 自定义导出Excel数据注解
  *
  * @author hk
+ * @date 2026-09-10 00:00:00
  */
 @Retention(RetentionPolicy.RUNTIME)
 @Target(ElementType.FIELD)
@@ -32,16 +35,6 @@ public @interface Excel {
      * 日期格式, 如: yyyy-MM-dd
      */
     String dateFormat() default "";
-
-    /**
-     * 读取内容转表达式 (如: 0=男,1=女,2=未知)
-     */
-    String readConverterExp() default "";
-
-    /**
-     * 分隔符，读取字符串组内容
-     */
-    String separator() default ",";
 
     /**
      * BigDecimal 精度 默认:-1(默认不开启BigDecimal格式化)
@@ -110,9 +103,11 @@ public @interface Excel {
     boolean isStatistics() default false;
 
     /**
-     * 导出类型（0数字 1字符串）
+     * Excel字段转换器。
+     *
+     * @return Excel字段转换器类型
      */
-    ColumnType cellType() default ColumnType.STRING;
+    Class<? extends ExcelConverter> converter() default AutoExcelConverter.class;
 
     /**
      * 导出列头背景颜色
@@ -145,7 +140,10 @@ public @interface Excel {
     Class<?> handler() default ExcelHandlerAdapter.class;
 
     /**
-     * 自定义数据处理器参数
+     * 转换器或自定义数据处理器参数。
+     *
+     * <p>转换器使用时由具体转换器解释参数，例如枚举转换器使用第一个参数
+     * 表示基础枚举完整类名，表达式转换器使用第一个参数表示编码映射表达式。</p>
      */
     String[] args() default {};
 
@@ -154,7 +152,7 @@ public @interface Excel {
      */
     Type type() default Type.ALL;
 
-    public enum Type {
+    enum Type {
         ALL(0), EXPORT(1), IMPORT(2);
         private final int value;
 
@@ -167,16 +165,4 @@ public @interface Excel {
         }
     }
 
-    public enum ColumnType {
-        NUMERIC(0), STRING(1), IMAGE(2), TEXT(3);
-        private final int value;
-
-        ColumnType(int value) {
-            this.value = value;
-        }
-
-        public int value() {
-            return this.value;
-        }
-    }
 }

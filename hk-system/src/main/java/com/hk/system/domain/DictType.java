@@ -4,7 +4,7 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.hk.common.core.annotation.Excel;
-import com.hk.common.core.annotation.Excel.ColumnType;
+import com.hk.common.core.excel.converter.*;
 import com.hk.common.core.web.domain.BaseEntity;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
@@ -30,7 +30,7 @@ public class DictType extends BaseEntity {
      * 字典主键
      */
     @TableId(value = "dict_id", type = IdType.AUTO)
-    @Excel(name = "字典主键", cellType = ColumnType.NUMERIC)
+    @Excel(name = "字典主键", converter = NumericExcelConverter.class)
     private Long dictId;
 
     /**
@@ -53,7 +53,7 @@ public class DictType extends BaseEntity {
     /**
      * 状态
      */
-    @Excel(name = "状态", readConverterExp = "0=正常,1=停用")
+    @Excel(name = "状态", converter = ExpressionExcelConverter.class, args = {"0=正常,1=停用"})
     private String status;
 
     @Override

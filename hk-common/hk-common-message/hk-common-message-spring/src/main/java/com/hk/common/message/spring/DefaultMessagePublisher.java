@@ -1,15 +1,18 @@
 package com.hk.common.message.spring;
 
-import tools.jackson.databind.ObjectMapper;
 import com.hk.common.message.core.channel.MessageChannel;
 import com.hk.common.message.core.enums.MessageChannelType;
-import com.hk.common.message.core.persistence.IMessageOutboxService;
 import com.hk.common.message.core.gateway.MessagePublisher;
+import com.hk.common.message.core.model.MessageCommand;
+import com.hk.common.message.core.model.MessageContext;
+import com.hk.common.message.core.model.MessageEnvelope;
+import com.hk.common.message.core.model.MessageTarget;
+import com.hk.common.message.core.persistence.IMessageOutboxService;
 import com.hk.common.message.core.persistence.IMessageTemplateService;
 import com.hk.common.message.core.persistence.domain.MessageTemplate;
-import com.hk.common.message.core.model.*;
 import com.hk.common.message.core.template.MessageTemplateRenderer;
 import org.springframework.beans.factory.ObjectProvider;
+import tools.jackson.databind.ObjectMapper;
 
 import java.util.*;
 

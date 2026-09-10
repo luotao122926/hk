@@ -1,6 +1,6 @@
 <script lang="ts" setup>
-import SystemSelectField from './SystemSelectField.vue'
 import type {SystemSelectOption} from './SystemSelectField.vue'
+import SystemSelectField from './SystemSelectField.vue'
 
 withDefaults(defineProps<{
   modelValue?: string | number | Array<string | number> | null
@@ -24,6 +24,6 @@ const emit = defineEmits<{
 </script>
 
 <template>
-  <SystemSelectField v-bind="$props" @update:model-value="emit('update:modelValue', $event)"
-                     @change="emit('change', $event)" @load-more="emit('load-more')"/>
+  <SystemSelectField v-bind="$props" @change="emit('change', $event)"
+                     @update:model-value="emit('update:modelValue', $event)" @load-more="emit('load-more')"/>
 </template>

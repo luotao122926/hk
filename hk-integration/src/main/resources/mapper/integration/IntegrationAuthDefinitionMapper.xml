@@ -29,7 +29,8 @@
                extends="IntegrationAuthDefinitionResult"/>
 
     <sql id="integrationAuthDefinitionColumns">
-        id,
+        id
+        ,
                channel_code,
                auth_direction,
                auth_type,

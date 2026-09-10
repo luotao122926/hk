@@ -30,7 +30,7 @@ public class AlgorithmProcessExecutor {
      * 创建算法本地进程执行器。
      *
      * @param executionService 算法执行服务
-     * @param processRegistry 算法进程注册表
+     * @param processRegistry  算法进程注册表
      */
     public AlgorithmProcessExecutor(IAlgorithmExecutionService executionService,
                                     AlgorithmProcessRegistry processRegistry) {
@@ -41,7 +41,7 @@ public class AlgorithmProcessExecutor {
     /**
      * 根据业务扩展生成的启动说明执行算法进程。
      *
-     * @param context 算法执行上下文
+     * @param context     算法执行上下文
      * @param processSpec 进程启动说明
      * @throws Exception 命令校验、进程启动或状态登记失败时抛出
      */
@@ -74,7 +74,7 @@ public class AlgorithmProcessExecutor {
      * 解析并校验业务扩展指定的算法可执行文件。
      *
      * @param command 算法命令首参数
-     * @param config 算法执行配置
+     * @param config  算法执行配置
      * @return 可执行文件完整路径或受控系统命令
      */
     private String resolveExecutable(String command, AlgorithmExecutionConfig config) {

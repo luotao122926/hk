@@ -5,6 +5,7 @@ import {SystemButton} from '@hk/ui'
 import ProductGroupFormDialog from '../components/ProductGroupFormDialog.vue'
 import SystemPagination from '../../../system/src/components/SystemPagination.vue'
 import SystemDynamicQueryBar from '../../../system/src/components/SystemDynamicQueryBar.vue'
+import SystemExcelActions from '../../../system/src/components/SystemExcelActions.vue'
 import {useProductGroups} from '../composables/useProductGroups'
 
 const {
@@ -45,14 +46,18 @@ onMounted(fetchProductGroups)
         <template #actions>
           <SystemButton data-button-name="新增" variant="primary" @click="openCreateForm">新增</SystemButton>
         </template>
+        <template #moreActions>
+          <SystemExcelActions :has-rows="hasRows" :query="query" business-type="productGroup"
+                              embedded
+                              filename="产品组.xlsx" service-name="basic-data" update-support @imported="fetchProductGroups"/>
+        </template>
       </SystemDynamicQueryBar>
     </section>
 
     <section class="product-group-results hk-panel basic-data-results">
-      <div class="product-group-results__summary"><strong>{{ total }}</strong><span>条产品组记录</span></div>
       <p v-if="listError" class="product-group-results__error">{{ listError }}</p>
       <div class="product-group-table-wrap basic-data-table-wrap">
-        <table v-if="hasRows" class="product-group-table">
+        <table class="product-group-table">
           <thead>
           <tr>
             <th data-column-code="id">ID</th>
@@ -85,8 +90,8 @@ onMounted(fetchProductGroups)
           </tr>
           </tbody>
         </table>
-        <div v-else-if="loading" class="product-group-empty">正在加载产品组数据...</div>
-        <div v-else class="product-group-empty">暂无产品组数据</div>
+        <div v-if="loading" class="product-group-empty">正在加载产品组数据...</div>
+        <div v-else-if="!hasRows" class="product-group-empty">暂无产品组数据</div>
       </div>
       <SystemPagination v-model:page-num="query.pageNum" v-model:page-size="query.pageSize" :total="total"
                         @change="fetchProductGroups"/>
@@ -211,20 +216,6 @@ onMounted(fetchProductGroups)
   padding: 18px;
   border-top: 0;
   border-radius: 0 0 8px 8px;
-}
-
-.product-group-results__summary {
-  display: flex;
-  align-items: baseline;
-  gap: 7px;
-  margin-bottom: 14px;
-  color: #64748b;
-  font-size: 13px;
-}
-
-.product-group-results__summary strong {
-  color: #0f172a;
-  font-size: 20px;
 }
 
 .product-group-results__error {

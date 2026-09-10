@@ -5,6 +5,7 @@ import {SystemButton} from '@hk/ui'
 import EquipmentFormDialog from '../components/EquipmentFormDialog.vue'
 import SystemPagination from '../../../system/src/components/SystemPagination.vue'
 import SystemDynamicQueryBar from '../../../system/src/components/SystemDynamicQueryBar.vue'
+import SystemExcelActions from '../../../system/src/components/SystemExcelActions.vue'
 import {useEquipments} from '../composables/useEquipments'
 
 const {
@@ -45,14 +46,17 @@ onMounted(fetchEquipments)
         <template #actions>
           <SystemButton data-button-name="新增" variant="primary" @click="openCreateForm">新增</SystemButton>
         </template>
+        <template #moreActions>
+          <SystemExcelActions :has-rows="hasRows" :query="query" business-type="equipment" embedded
+                              filename="设备.xlsx" service-name="basic-data" update-support @imported="fetchEquipments"/>
+        </template>
       </SystemDynamicQueryBar>
     </section>
 
     <section class="equipment-results hk-panel basic-data-results">
-      <div class="equipment-results__summary"><strong>{{ total }}</strong><span>条设备记录</span></div>
       <p v-if="listError" class="equipment-results__error">{{ listError }}</p>
       <div class="equipment-table-wrap basic-data-table-wrap">
-        <table v-if="hasRows" class="equipment-table">
+        <table class="equipment-table">
           <thead>
           <tr>
             <th data-column-code="id">ID</th>
@@ -84,8 +88,8 @@ onMounted(fetchEquipments)
           </tr>
           </tbody>
         </table>
-        <div v-else-if="loading" class="equipment-empty">正在加载设备数据...</div>
-        <div v-else class="equipment-empty">暂无设备数据</div>
+        <div v-if="loading" class="equipment-empty">正在加载设备数据...</div>
+        <div v-else-if="!hasRows" class="equipment-empty">暂无设备数据</div>
       </div>
       <SystemPagination v-model:page-num="query.pageNum" v-model:page-size="query.pageSize" :total="total"
                         @change="fetchEquipments"/>
@@ -210,20 +214,6 @@ onMounted(fetchEquipments)
   padding: 18px;
   border-top: 0;
   border-radius: 0 0 8px 8px;
-}
-
-.equipment-results__summary {
-  display: flex;
-  align-items: baseline;
-  gap: 7px;
-  margin-bottom: 14px;
-  color: #64748b;
-  font-size: 13px;
-}
-
-.equipment-results__summary strong {
-  color: #0f172a;
-  font-size: 20px;
 }
 
 .equipment-results__error {

@@ -8,7 +8,8 @@ withDefaults(defineProps<{
 </script>
 
 <template>
-  <button :class="[`system-btn--${variant}`, `system-btn--${size}`]" class="system-btn" :disabled="disabled" :type="type">
+  <button :class="[`system-btn--${variant}`, `system-btn--${size}`]" :disabled="disabled" :type="type"
+          class="system-btn">
     <slot/>
   </button>
 </template>

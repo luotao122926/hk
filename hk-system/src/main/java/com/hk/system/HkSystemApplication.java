@@ -4,8 +4,6 @@ import com.hk.common.security.annotation.EnableCustomConfig;
 import com.hk.common.security.annotation.EnableRyFeignClients;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-import org.springframework.context.annotation.ComponentScan;
-import org.mybatis.spring.annotation.MapperScan;
 
 /**
  * 系统模块

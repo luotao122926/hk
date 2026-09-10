@@ -5,6 +5,7 @@ import {SystemButton} from '@hk/ui'
 import BomFormDialog from '../components/BomFormDialog.vue'
 import SystemPagination from '../../../system/src/components/SystemPagination.vue'
 import SystemDynamicQueryBar from '../../../system/src/components/SystemDynamicQueryBar.vue'
+import SystemExcelActions from '../../../system/src/components/SystemExcelActions.vue'
 import {useBoms} from '../composables/useBoms'
 
 const props = withDefaults(defineProps<{ embedded?: boolean }>(), {embedded: false})
@@ -44,14 +45,17 @@ onMounted(fetchRows)
         <template #actions>
           <SystemButton data-button-name="新增" variant="primary" @click="openCreateForm">新增</SystemButton>
         </template>
+        <template #moreActions>
+          <SystemExcelActions :has-rows="hasRows" :query="query" business-type="bom" embedded
+                              filename="标准BOM数据.xlsx" service-name="basic-data" update-support @imported="fetchRows"/>
+        </template>
       </SystemDynamicQueryBar>
     </section>
 
     <section class="bom-results hk-panel basic-data-results">
-      <div class="bom-results__summary"><strong>{{ total }}</strong><span>条标准BOM数据</span></div>
       <p v-if="listError" class="bom-results__error">{{ listError }}</p>
       <div class="bom-table-wrap basic-data-table-wrap">
-        <table v-if="hasRows" class="bom-table">
+        <table class="bom-table">
           <thead>
           <tr>
             <th data-column-code="id">ID</th>
@@ -92,8 +96,8 @@ onMounted(fetchRows)
           </tr>
           </tbody>
         </table>
-        <div v-else-if="loading" class="bom-empty">正在加载标准BOM数据...</div>
-        <div v-else class="bom-empty">暂无标准BOM数据</div>
+        <div v-if="loading" class="bom-empty">正在加载标准BOM数据...</div>
+        <div v-else-if="!hasRows" class="bom-empty">暂无标准BOM数据</div>
       </div>
       <SystemPagination v-model:page-num="query.pageNum" v-model:page-size="query.pageSize" :total="total"
                         @change="fetchRows"/>
@@ -158,19 +162,6 @@ onMounted(fetchRows)
   padding: 18px;
   border-top: 0;
   border-radius: 0 0 8px 8px;
-}
-
-.bom-results__summary {
-  display: flex;
-  align-items: baseline;
-  gap: 7px;
-  color: #64748b;
-  font-size: 13px;
-}
-
-.bom-results__summary strong {
-  color: #0f172a;
-  font-size: 20px;
 }
 
 .bom-results__error {

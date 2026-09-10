@@ -3,6 +3,7 @@ package com.hk.common.core.excel.export;
 import com.hk.common.core.excel.ExcelStrategy;
 import jakarta.servlet.http.HttpServletResponse;
 
+import java.io.IOException;
 import java.util.List;
 
 /**
@@ -18,7 +19,7 @@ public interface ExportStrategy<T> extends ExcelStrategy {
 
     List<T> selectExportData(T query);
 
-    void export(HttpServletResponse response, List<T> data);
+    void export(HttpServletResponse response, List<T> data) throws IOException;
 
-    void exportTemplate(HttpServletResponse response);
+    void exportTemplate(HttpServletResponse response) throws IOException;
 }

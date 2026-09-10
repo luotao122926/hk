@@ -110,7 +110,7 @@ public class CommonController {
     public void export(@PathVariable String businessType,
                        @RequestParam(value = "exportScope", defaultValue = "ALL") String exportScope,
                        HttpServletRequest request,
-                       HttpServletResponse response) {
+                       HttpServletResponse response) throws IOException {
         ExportStrategy<?> strategy = excelStrategyRegistry.requireExportStrategy(businessType);
         Object query = BeanUtils.instantiateClass(strategy.getEntityClass());
         ServletRequestDataBinder binder = new ServletRequestDataBinder(query, "query");
@@ -128,7 +128,7 @@ public class CommonController {
      * @param <T>         业务实体类型
      */
     private <T> void export(HttpServletResponse response, ExportStrategy<T> strategy, Object query,
-                            boolean currentPage) {
+                            boolean currentPage) throws IOException {
         try {
             if (currentPage) {
                 PageUtils.startPage();
@@ -158,7 +158,7 @@ public class CommonController {
      * @param response     HTTP 响应
      */
     @PostMapping("/exportTemplate/{businessType}")
-    public void exportTemplate(@PathVariable String businessType, HttpServletResponse response) {
+    public void exportTemplate(@PathVariable String businessType, HttpServletResponse response) throws IOException {
         excelStrategyRegistry.requireExportStrategy(businessType).exportTemplate(response);
     }
 

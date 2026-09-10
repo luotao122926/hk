@@ -19,7 +19,8 @@
     </resultMap>
 
     <sql id="calculationRuleColumns">
-        rule_id,
+        rule_id
+        ,
                rule_code,
                rule_name,
                expression,

@@ -1,6 +1,5 @@
 package com.hk.common.message.channel.mq.kafka;
 
-import tools.jackson.databind.ObjectMapper;
 import com.hk.common.message.channel.mq.MessageMqClient;
 import com.hk.common.message.core.model.MessageEnvelope;
 import jakarta.annotation.PreDestroy;
@@ -13,6 +12,7 @@ import org.apache.kafka.common.serialization.StringSerializer;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
+import tools.jackson.databind.ObjectMapper;
 
 import java.time.Duration;
 import java.util.HashMap;

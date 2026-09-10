@@ -22,7 +22,7 @@ public interface AlgorithmCommonService extends CommonServiceApi {
      *
      * @param businessType 算法业务类型
      * @param businessData 调用方自定义业务输入模型
-     * @param <T> 业务输入模型类型
+     * @param <T>          业务输入模型类型
      * @return 算法提交结果
      */
     @PostMapping("/executions/internal/submit")

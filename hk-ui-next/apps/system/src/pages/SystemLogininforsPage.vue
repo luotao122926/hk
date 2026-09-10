@@ -80,11 +80,11 @@ onMounted(fetchLogininfors)
             </SystemButton>
             <SystemButton data-button-name="重置" variant="ghost" @click="handleReset">重置</SystemButton>
             <SystemExcelActions
+                :has-rows="rows.length > 0"
+                :query="query"
                 business-type="logininfor"
                 embedded
                 filename="登录日志.xlsx"
-                :has-rows="rows.length > 0"
-                :query="query"
                 service-name="system"
                 @imported="fetchLogininfors"
             />

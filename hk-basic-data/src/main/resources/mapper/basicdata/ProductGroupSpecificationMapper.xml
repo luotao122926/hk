@@ -21,7 +21,8 @@
                extends="ProductGroupSpecificationResult"/>
 
     <sql id="productGroupSpecificationColumns">
-        id,
+        id
+        ,
                product_group_id,
                product_group_code,
                product_group_name,

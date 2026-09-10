@@ -135,7 +135,8 @@ function emitPageContextmenu(event: MouseEvent, menu: PermissionMenu, page: Perm
                 @click="emit('selectPage', entry.menu, item.page)"
                 @contextmenu.prevent.stop="emitPageContextmenu($event, entry.menu, item.page)"
             >
-              <PlatformIcon :value="item.page.icon || item.page.path || item.page.name" class="platform-page-link__icon"/>
+              <PlatformIcon :value="item.page.icon || item.page.path || item.page.name"
+                            class="platform-page-link__icon"/>
               <span class="platform-page-link__text">{{ item.page.name }}</span>
             </button>
           </div>

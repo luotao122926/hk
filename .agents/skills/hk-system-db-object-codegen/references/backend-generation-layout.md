@@ -18,7 +18,8 @@
 
 - Java 类型从表名转换为 PascalCase；表名的业务前缀按现有领域约定保留。
 - 数据库下划线字段转换为 lowerCamelCase；主键和批量删除路径使用明确的单复数形式。
-- Service 接口命名为 `IXxxService`，实现命名为 `XxxServiceImpl`，Mapper 命名为 `XxxMapper`，XML 的 namespace 使用 Mapper 全限定名。
+- Service 接口命名为 `IXxxService`，实现命名为 `XxxServiceImpl`，Mapper 命名为 `XxxMapper`，XML 的 namespace 使用 Mapper
+  全限定名。
 - Controller 路径使用业务名称的小写片段；字段、方法和资源名称表达实际业务含义，不使用无意义缩写。
 - 复杂查询方法使用 `selectXxxList`、`checkXxxUnique` 等能表达意图的名称，不为 MyBatis-Plus 已有方法另起同义包装。
 

@@ -73,11 +73,11 @@ onMounted(fetchApis)
           </template>
           <template #moreActions>
             <SystemExcelActions
+                :has-rows="rows.length > 0"
+                :query="query"
                 business-type="integrationApi"
                 embedded
                 filename="系统接口.xlsx"
-                :has-rows="rows.length > 0"
-                :query="query"
                 service-name="system"
                 @imported="fetchApis"
             >
@@ -153,12 +153,14 @@ onMounted(fetchApis)
               <SystemAuditTableColumns :row="row" mode="cells"/>
               <td>
                 <div class="integration-row-actions">
-                  <SystemButton data-button-name="编辑" variant="ghost" @click="openEditForm(row.id || '')">编辑</SystemButton>
+                  <SystemButton data-button-name="编辑" variant="ghost" @click="openEditForm(row.id || '')">编辑
+                  </SystemButton>
                   <SystemButton
                       data-button-name="删除"
                       variant="danger"
                       @click="handleDelete(row.id || '', row.apiName || row.apiCode)"
-                  >删除</SystemButton>
+                  >删除
+                  </SystemButton>
                 </div>
               </td>
             </tr>

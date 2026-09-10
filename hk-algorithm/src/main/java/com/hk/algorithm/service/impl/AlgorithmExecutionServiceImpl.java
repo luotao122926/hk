@@ -1,7 +1,6 @@
 package com.hk.algorithm.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
-import com.hk.common.core.mybatis.service.BatchServiceImpl;
 import com.hk.algorithm.config.AlgorithmExecutionProperties;
 import com.hk.algorithm.domain.AlgorithmExecutionLog;
 import com.hk.algorithm.domain.dto.AlgorithmExecutionLogDTO;
@@ -9,6 +8,7 @@ import com.hk.algorithm.domain.enums.AlgorithmExecutionStatus;
 import com.hk.algorithm.mapper.AlgorithmExecutionLogMapper;
 import com.hk.algorithm.service.IAlgorithmExecutionService;
 import com.hk.common.core.exception.ServiceException;
+import com.hk.common.core.mybatis.service.BatchServiceImpl;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

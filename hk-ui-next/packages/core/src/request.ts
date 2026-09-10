@@ -33,6 +33,16 @@ function resolveRequestPath(options: RequestOptions) {
     return `${pathname}?${query.toString()}`
 }
 
+/**
+ * 按实际请求的服务模块决定是否携带租户上下文。
+ * 平台外壳只负责导航，不能作为租户判断依据；系统服务和 Integration 服务是全局服务。
+ */
+function requiresTenantContext(path: string) {
+    const pathname = path.split('?', 1)[0].replace(/^\/+/, '')
+    const moduleName = pathname.split('/', 1)[0].toLowerCase()
+    return moduleName !== 'system' && moduleName !== 'integration'
+}
+
 function isPerformanceLoggingEnabled() {
     return typeof window !== 'undefined'
         && localStorage.getItem('hk-render-performance') !== 'false'
@@ -101,12 +111,11 @@ function buildRequestHeaders(options: RequestOptions) {
     }
 
     const tenantId = getCurrentTenantId()
-    const businessPlatformPath = typeof window !== 'undefined'
-        && window.location.pathname.startsWith((import.meta.env.VITE_PLATFORM_APP_ORIGIN || '/hk').replace(/\/$/, '') + '/')
-        && !window.location.pathname.startsWith((import.meta.env.VITE_SYSTEM_APP_ORIGIN || '/hk/system').replace(/\/$/, '') + '/')
-        && !window.location.pathname.startsWith((import.meta.env.VITE_AUTH_APP_ORIGIN || '/hk/auth').replace(/\/$/, '') + '/')
-    if (businessPlatformPath && options.withToken !== false && tenantId && !headers.has('tenant')) {
+    if (requiresTenantContext(options.path) && options.withToken !== false && tenantId) {
         headers.set('tenant', tenantId)
+    } else {
+        // 即使调用方误传租户头，全局服务也不能接收租户上下文。
+        headers.delete('tenant')
     }
 
     if (typeof window !== 'undefined') {

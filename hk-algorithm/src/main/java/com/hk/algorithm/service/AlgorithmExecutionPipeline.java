@@ -36,10 +36,10 @@ public class AlgorithmExecutionPipeline {
      * 创建算法执行流水线。
      *
      * @param executionConfigService 算法执行配置服务
-     * @param extensionRegistry 算法业务扩展注册中心
-     * @param workspaceManager 工作空间管理服务
-     * @param storageService 算法文件存储服务
-     * @param processExecutor 算法进程执行器
+     * @param extensionRegistry      算法业务扩展注册中心
+     * @param workspaceManager       工作空间管理服务
+     * @param storageService         算法文件存储服务
+     * @param processExecutor        算法进程执行器
      */
     public AlgorithmExecutionPipeline(IAlgorithmExecutionConfigService executionConfigService,
                                       AlgorithmBusinessExtensionRegistry extensionRegistry,
@@ -56,9 +56,9 @@ public class AlgorithmExecutionPipeline {
     /**
      * 将提交参数生成算法输入文件并按配置上传到文件服务器。
      *
-     * @param <T> 输入数据类型
+     * @param <T>       输入数据类型
      * @param execution 执行日志
-     * @param payload 原始输入参数
+     * @param payload   原始输入参数
      * @throws Exception 输入转换、归档或上传失败时抛出
      */
     public <T> void prepareInput(AlgorithmExecutionLog execution, T payload) throws Exception {
@@ -89,7 +89,7 @@ public class AlgorithmExecutionPipeline {
     /**
      * 解析本地执行结果，并按配置上传最终结果归档。
      *
-     * @param execution 执行日志
+     * @param execution  执行日志
      * @param resultCode 算法统一结果编码
      * @return 结果处理信息
      * @throws Exception 结果下载、解析或上传失败时抛出
@@ -121,7 +121,7 @@ public class AlgorithmExecutionPipeline {
      * 创建算法执行上下文。
      *
      * @param execution 执行日志
-     * @param payload 原始输入参数
+     * @param payload   原始输入参数
      * @return 算法执行上下文
      */
     private <T> AlgorithmExecutionContext<T> createContext(AlgorithmExecutionLog execution, T payload) {

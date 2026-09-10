@@ -10,7 +10,6 @@ import com.hk.system.convert.ConfigConvert;
 import com.hk.system.domain.Config;
 import com.hk.system.domain.dto.ConfigDTO;
 import com.hk.system.service.IConfigService;
-import com.hk.system.service.excel.ConfigExcelService;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.validation.annotation.Validated;
@@ -29,8 +28,6 @@ public class ConfigController extends BaseController {
 
     @Resource
     private IConfigService configService;
-    @Resource
-    private ConfigExcelService excelService;
 
     @Resource
     private ConfigConvert configConvert;
@@ -44,12 +41,6 @@ public class ConfigController extends BaseController {
         startPage();
         List<Config> list = configService.selectConfigList(config);
         return getDataTable(list, configConvert.toVoList(list));
-    }
-
-    @Log(title = "参数管理", businessType = BusinessType.EXPORT)
-    @PostMapping("/export")
-    public void export(HttpServletResponse response, ConfigDTO query) {
-        excelService.export(response, excelService.selectExportData(configConvert.toEntity(query)));
     }
 
     /**

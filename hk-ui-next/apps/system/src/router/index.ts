@@ -9,6 +9,7 @@ import {
     type UserProfile
 } from '@hk/core/auth'
 import {getCachedPermissionResource, type PermissionResource} from '@hk/core/permission'
+import {setPermissionContext} from '@hk/core'
 import SystemLayout from '../components/SystemLayout.vue'
 import {getPageComponent} from '../../../shared/pageComponentRegistry'
 import {
@@ -337,11 +338,19 @@ router.beforeEach(async (to) => {
         return to.path === '/users' ? true : '/users'
     }
 
-    const expected = permissionPageLocation(permitted)
-    if (String(to.query.systemId || '') !== String(expected.query.systemId)
-        || String(to.query.menuId || '') !== String(expected.query.menuId)
-        || String(to.query.pageId || '') !== String(expected.query.pageId)) {
-        return {path: to.path, query: {...to.query, ...expected.query}}
+    setPermissionContext({
+        systemId: permitted.system.systemId,
+        menuId: permitted.menu.menuId,
+        pageId: permitted.page.pageId
+    })
+
+    // 兼容旧书签：首次访问带资源 ID 的地址时立即规范化，地址栏不再暴露权限 ID。
+    if ('systemId' in to.query || 'menuId' in to.query || 'pageId' in to.query) {
+        const query = {...to.query}
+        delete query.systemId
+        delete query.menuId
+        delete query.pageId
+        return {path: to.path, query}
     }
 
     return true

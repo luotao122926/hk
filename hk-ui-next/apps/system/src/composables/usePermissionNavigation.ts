@@ -8,6 +8,7 @@ import {
     type PermissionResource,
     type PermissionSystem
 } from '@hk/core/permission'
+import {getPermissionContext} from '@hk/core'
 
 export interface PermissionNavigationItem {
     system: PermissionSystem
@@ -75,21 +76,14 @@ export function firstPermissionPage(resource: PermissionResource | null | undefi
 
 export function permissionPageLocation(item: PermissionNavigationItem) {
     const pagePath = resolvePermissionPagePath(item.page, item.menu.path)
-    return {
-        path: pagePath,
-        query: {
-            systemId: String(item.system.systemId),
-            menuId: String(item.menu.menuId),
-            pageId: String(item.page.pageId)
-        }
-    }
+    return {path: pagePath}
 }
 
 export function usePermissionNavigation() {
     const route = useRoute()
     const router = useRouter()
     const resource = shallowRef<PermissionResource | null>(getCachedPermissionResource({allowExpired: true}))
-    const selectedSystemId = shallowRef(String(route.query.systemId || resource.value?.systems?.[0]?.systemId || ''))
+    const selectedSystemId = shallowRef(String(getPermissionContext().systemId || resource.value?.systems?.[0]?.systemId || ''))
 
     // 系统、业务平台共享页面；平台类型不参与页面路由筛选。
     const systems = computed(() => resource.value?.systems || [])

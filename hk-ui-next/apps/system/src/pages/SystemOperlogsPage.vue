@@ -82,11 +82,11 @@ onMounted(fetchOperlogs)
         <SystemDynamicQueryBar :loading="loading" :query="query" @reset="handleReset" @search="handleSearch">
           <template #moreActions>
             <SystemExcelActions
+                :has-rows="rows.length > 0"
+                :query="query"
                 business-type="operLog"
                 embedded
                 filename="操作日志.xlsx"
-                :has-rows="rows.length > 0"
-                :query="query"
                 service-name="system"
                 @imported="fetchOperlogs"
             >

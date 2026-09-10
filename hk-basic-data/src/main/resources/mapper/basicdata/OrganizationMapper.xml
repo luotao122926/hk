@@ -18,7 +18,8 @@
     <resultMap id="OrganizationVOResult" type="com.hk.basicdata.domain.vo.OrganizationVO" extends="OrganizationResult"/>
 
     <sql id="organizationColumns">
-        id,
+        id
+        ,
                org_code,
                org_name,
                parent_id,

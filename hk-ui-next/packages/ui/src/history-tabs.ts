@@ -1,4 +1,4 @@
-import {readonly, shallowRef, type Ref} from 'vue'
+import {readonly, type Ref, shallowRef} from 'vue'
 
 export interface HistoryTab {
     id: string

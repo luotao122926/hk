@@ -18,18 +18,8 @@ import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.ApplicationListener;
 
 import javax.sql.DataSource;
-import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.sql.Statement;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Properties;
+import java.sql.*;
+import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
@@ -113,7 +103,7 @@ public class TenantRuntimeDataSourceManager implements SmartInitializingSingleto
     /**
      * Druid 保活连接的最小间隔毫秒数。
      */
-    private static final long KEEP_ALIVE_BETWEEN_TIME_MILLIS = 60000L;
+    private static final long KEEP_ALIVE_BETWEEN_TIME_MILLIS = 120000L;
 
     /**
      * 数据源创建器。

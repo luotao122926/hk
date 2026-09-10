@@ -16,7 +16,8 @@
     </resultMap>
 
     <sql id="configColumns">
-        config_id,
+        config_id
+        ,
                config_name,
                config_key,
                config_value,

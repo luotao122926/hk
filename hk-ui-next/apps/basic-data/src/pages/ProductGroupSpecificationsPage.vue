@@ -5,6 +5,7 @@ import {SystemButton} from '@hk/ui'
 import ProductGroupSpecificationFormDialog from '../components/ProductGroupSpecificationFormDialog.vue'
 import SystemPagination from '../../../system/src/components/SystemPagination.vue'
 import SystemDynamicQueryBar from '../../../system/src/components/SystemDynamicQueryBar.vue'
+import SystemExcelActions from '../../../system/src/components/SystemExcelActions.vue'
 import {useProductGroupSpecifications} from '../composables/useProductGroupSpecifications'
 
 const productGroupOptions = ref<ProductGroupRow[]>([])
@@ -55,14 +56,17 @@ onMounted(() => Promise.all([fetchRows(), fetchProductGroupOptions()]))
         <template #actions>
           <SystemButton data-button-name="新增" variant="primary" @click="openCreateForm">新增</SystemButton>
         </template>
+        <template #moreActions>
+          <SystemExcelActions service-name="basic-data" business-type="productGroupSpecification" :query="query" filename="产品组规格.xlsx"
+                              :has-rows="hasRows" embedded update-support @imported="fetchRows"/>
+        </template>
       </SystemDynamicQueryBar>
     </section>
 
     <section class="group-specification-results hk-panel basic-data-results">
-      <div class="group-specification-results__summary"><strong>{{ total }}</strong><span>条产品组规格</span></div>
       <p v-if="listError" class="group-specification-results__error">{{ listError }}</p>
       <div class="group-specification-table-wrap basic-data-table-wrap">
-        <table v-if="hasRows" class="group-specification-table">
+        <table class="group-specification-table">
           <thead>
           <tr>
             <th data-column-code="id">ID</th>
@@ -96,8 +100,8 @@ onMounted(() => Promise.all([fetchRows(), fetchProductGroupOptions()]))
           </tr>
           </tbody>
         </table>
-        <div v-else-if="loading" class="group-specification-empty">正在加载产品组规格...</div>
-        <div v-else class="group-specification-empty">暂无产品组规格</div>
+        <div v-if="loading" class="group-specification-empty">正在加载产品组规格...</div>
+        <div v-else-if="!hasRows" class="group-specification-empty">暂无产品组规格</div>
       </div>
       <SystemPagination v-model:page-num="query.pageNum" v-model:page-size="query.pageSize"
                         :total="total" @change="fetchRows"/>
@@ -224,20 +228,6 @@ onMounted(() => Promise.all([fetchRows(), fetchProductGroupOptions()]))
   padding: 18px;
   border-top: 0;
   border-radius: 0 0 8px 8px;
-}
-
-.group-specification-results__summary {
-  display: flex;
-  align-items: baseline;
-  gap: 7px;
-  margin-bottom: 14px;
-  color: #64748b;
-  font-size: 13px;
-}
-
-.group-specification-results__summary strong {
-  color: #0f172a;
-  font-size: 20px;
 }
 
 .group-specification-results__error {

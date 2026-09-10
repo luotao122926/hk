@@ -2,8 +2,8 @@ package com.hk.common.message.spring;
 
 import com.hk.common.message.core.channel.AbstractMessageSendingChannel;
 import com.hk.common.message.core.enums.MessageChannelType;
-import com.hk.common.message.core.persistence.IMessageOutboxService;
 import com.hk.common.message.core.model.MessageEnvelope;
+import com.hk.common.message.core.persistence.IMessageOutboxService;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;

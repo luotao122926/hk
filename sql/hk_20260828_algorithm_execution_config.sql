@@ -91,9 +91,12 @@ ALTER TABLE algorithm_execution_config
 ALTER TABLE algorithm_execution_config
 DROP
 COLUMN IF EXISTS terminal_status_codes,
-    DROP COLUMN IF EXISTS success_status_codes,
-    DROP COLUMN IF EXISTS windows_command,
-    DROP COLUMN IF EXISTS linux_command;
+    DROP
+COLUMN IF EXISTS success_status_codes,
+    DROP
+COLUMN IF EXISTS windows_command,
+    DROP
+COLUMN IF EXISTS linux_command;
 
 INSERT INTO algorithm_execution_config
 (config_id, business_type, input_type, algorithm_code, algorithm_root, file_storage_type,

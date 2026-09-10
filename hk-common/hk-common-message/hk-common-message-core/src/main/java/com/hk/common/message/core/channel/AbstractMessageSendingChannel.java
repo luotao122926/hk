@@ -1,8 +1,8 @@
 package com.hk.common.message.core.channel;
 
 import com.hk.common.core.utils.StringUtils;
-import com.hk.common.message.core.persistence.IMessageOutboxService;
 import com.hk.common.message.core.model.MessageEnvelope;
+import com.hk.common.message.core.persistence.IMessageOutboxService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 

@@ -91,7 +91,8 @@ const permissionSummary = computed(() => ({
     <footer class="role-permission-footer">
       <span>权限修改仅对当前选中角色生效</span>
       <div class="role-permission-actions">
-        <SystemButton :disabled="loading || saving || !role" data-button-name="重置" variant="ghost" @click="emit('reset')">
+        <SystemButton :disabled="loading || saving || !role" data-button-name="重置" variant="ghost"
+                      @click="emit('reset')">
           重置
         </SystemButton>
         <SystemButton

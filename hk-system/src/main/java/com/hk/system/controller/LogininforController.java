@@ -9,11 +9,10 @@ import com.hk.common.log.annotation.Log;
 import com.hk.common.log.enums.BusinessType;
 import com.hk.common.redis.service.RedisService;
 import com.hk.common.security.annotation.ApiWhitelist;
+import com.hk.system.api.domain.dto.LogininforDTO;
 import com.hk.system.convert.LogininforConvert;
 import com.hk.system.domain.Logininfor;
-import com.hk.system.api.domain.dto.LogininforDTO;
 import com.hk.system.service.ILogininforService;
-import com.hk.system.service.excel.LogininforExcelService;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.web.bind.annotation.*;
@@ -30,8 +29,6 @@ import java.util.List;
 public class LogininforController extends BaseController {
     @Resource
     private ILogininforService logininforService;
-    @Resource
-    private LogininforExcelService excelService;
 
     @Resource
     private LogininforConvert logininforConvert;
@@ -44,12 +41,6 @@ public class LogininforController extends BaseController {
         startPage();
         List<Logininfor> list = logininforService.selectLogininforList(query);
         return getDataTable(list, logininforConvert.toVoList(list));
-    }
-
-    @Log(title = "登录日志", businessType = BusinessType.EXPORT)
-    @PostMapping("/export")
-    public void export(HttpServletResponse response, LogininforDTO query) {
-        excelService.export(response, excelService.selectExportData(query));
     }
 
     @Log(title = "登录日志", businessType = BusinessType.DELETE)

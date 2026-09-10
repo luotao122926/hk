@@ -153,14 +153,14 @@ watch(
       <div class="catalog-grid">
         <label class="full">
           <span>绑定页面</span>
-          <SystemPagedSelectField v-model="form.pageId" :options="pages" option-label="pageName" option-value="pageId"
-                                  :has-more="pagesHasMore" :loading-more="pagesLoadingMore" placeholder="请选择"
+          <SystemPagedSelectField v-model="form.pageId" :has-more="pagesHasMore" :loading-more="pagesLoadingMore" :options="pages"
+                                  option-label="pageName" option-value="pageId" placeholder="请选择"
                                   @load-more="emit('load-more-pages')"/>
         </label>
         <label class="full">
           <span>父节点</span>
-          <SystemPagedSelectField v-model="form.parentId" :clearable="false" :options="parentOptions"
-                                  :has-more="columnsHasMore" :loading-more="columnsLoadingMore"
+          <SystemPagedSelectField v-model="form.parentId" :clearable="false" :has-more="columnsHasMore"
+                                  :loading-more="columnsLoadingMore" :options="parentOptions"
                                   placeholder="请选择父节点" @load-more="emit('load-more-columns')"/>
         </label>
         <label>

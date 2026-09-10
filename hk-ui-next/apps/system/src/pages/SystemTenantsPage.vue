@@ -70,11 +70,11 @@ onMounted(fetchTenants)
           </template>
           <template #moreActions>
             <SystemExcelActions
+                :has-rows="rows.length > 0"
+                :query="query"
                 business-type="tenant"
                 embedded
                 filename="租户数据.xlsx"
-                :has-rows="rows.length > 0"
-                :query="query"
                 service-name="system"
                 @imported="fetchTenants"
             >
@@ -121,8 +121,11 @@ onMounted(fetchTenants)
               <SystemAuditTableColumns :row="row" mode="cells"/>
               <td>
                 <div class="tenant-row-actions">
-                  <SystemButton data-button-name="编辑" variant="ghost" @click="openEditForm(row.tenantId || '')">编辑</SystemButton>
-                  <SystemButton data-button-name="删除" variant="danger" @click="handleDelete(row.tenantId || '')">删除</SystemButton>
+                  <SystemButton data-button-name="编辑" variant="ghost" @click="openEditForm(row.tenantId || '')">编辑
+                  </SystemButton>
+                  <SystemButton data-button-name="删除" variant="danger" @click="handleDelete(row.tenantId || '')">
+                    删除
+                  </SystemButton>
                 </div>
               </td>
             </tr>

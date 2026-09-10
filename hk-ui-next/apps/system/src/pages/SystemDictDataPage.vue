@@ -2,7 +2,7 @@
 import {computed, onMounted} from 'vue'
 import {useRoute, useRouter} from 'vue-router'
 import {AppShell} from '@hk/ui/shell'
-import {showNotice} from '@hk/core'
+import {getPermissionContext, showNotice} from '@hk/core'
 import {getService, runtimeEnv} from '@hk/config/runtime'
 import SystemExcelActions from '../components/SystemExcelActions.vue'
 import SystemDynamicQueryBar from '../components/SystemDynamicQueryBar.vue'
@@ -39,7 +39,7 @@ const {
   closeForm,
   resetFilters
 } = useSystemDictData(dictId)
-const currentSystemId = computed(() => String(route.query.systemId || ''))
+const currentSystemId = computed(() => String(getPermissionContext().systemId || ''))
 
 function flattenPages<T extends { children?: T[] }>(pages: T[]): T[] {
   return pages.flatMap(page => [page, ...flattenPages(page.children || [])])
@@ -116,13 +116,14 @@ onMounted(async () => {
             <SystemButton data-button-name="新增" variant="primary" @click="openCreateForm">新增</SystemButton>
           </template>
           <template #moreActions>
-            <SystemButton data-button-name="返回字典类型" variant="ghost" @click="goBackToDictTypes">返回字典类型</SystemButton>
+            <SystemButton data-button-name="返回字典类型" variant="ghost" @click="goBackToDictTypes">返回字典类型
+            </SystemButton>
             <SystemExcelActions
+                :has-rows="rows.length > 0"
+                :query="query"
                 business-type="dictData"
                 embedded
                 filename="字典数据.xlsx"
-                :has-rows="rows.length > 0"
-                :query="query"
                 service-name="system"
                 @imported="fetchDictData"
             />
@@ -175,8 +176,11 @@ onMounted(async () => {
               <SystemAuditTableColumns :fields="['createBy', 'createTime', 'remark']" :row="row" mode="cells"/>
               <td>
                 <div class="dict-data-row-actions">
-                  <SystemButton data-button-name="编辑" variant="ghost" @click="openEditForm(row.dictCode || '')">编辑</SystemButton>
-                  <SystemButton data-button-name="删除" variant="danger" @click="handleDelete(row.dictCode || '')">删除</SystemButton>
+                  <SystemButton data-button-name="编辑" variant="ghost" @click="openEditForm(row.dictCode || '')">编辑
+                  </SystemButton>
+                  <SystemButton data-button-name="删除" variant="danger" @click="handleDelete(row.dictCode || '')">
+                    删除
+                  </SystemButton>
                 </div>
               </td>
             </tr>

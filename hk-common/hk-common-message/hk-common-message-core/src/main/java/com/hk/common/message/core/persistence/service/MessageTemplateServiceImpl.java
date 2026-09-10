@@ -1,9 +1,9 @@
 package com.hk.common.message.core.persistence.service;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.hk.common.message.core.enums.MessageChannelType;
 import com.hk.common.message.core.persistence.IMessageTemplateService;
 import com.hk.common.message.core.persistence.domain.MessageTemplate;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.hk.common.message.core.persistence.mapper.MessageTemplateMapper;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;

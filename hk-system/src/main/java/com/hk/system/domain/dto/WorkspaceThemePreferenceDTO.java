@@ -3,11 +3,7 @@ package com.hk.system.domain.dto;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.hk.common.core.web.domain.BaseDTO;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Pattern;
-import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.*;
 import lombok.Getter;
 import lombok.Setter;
 

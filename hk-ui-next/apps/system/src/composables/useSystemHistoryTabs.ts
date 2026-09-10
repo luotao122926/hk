@@ -15,7 +15,7 @@ const historyTabs = shallowRef<SystemHistoryTab[]>([])
 
 function syncTabs() {
     historyTabs.value = historyController.tabs.value
-        .filter((tab): tab is typeof tab & {path: string} => typeof tab.path === 'string')
+        .filter((tab): tab is typeof tab & { path: string } => typeof tab.path === 'string')
         .map(tab => ({id: tab.id, title: tab.title, fullPath: tab.path}))
 }
 
@@ -35,7 +35,7 @@ export function useSystemHistoryTabs() {
         const title = String(route.meta.title || '').trim()
         if (!title) return null
 
-        const tab: SystemHistoryTab & {path: string} = {
+        const tab: SystemHistoryTab & { path: string } = {
             id: getSystemHistoryTabId(route),
             title,
             fullPath: route.fullPath,

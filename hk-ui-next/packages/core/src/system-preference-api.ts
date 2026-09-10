@@ -21,7 +21,7 @@ export interface WorkspaceThemePreference {
 }
 
 export function getWorkspaceThemePreference() {
-    return request<{data?: Partial<WorkspaceThemePreference>}>({
+    return request<{ data?: Partial<WorkspaceThemePreference> }>({
         path: '/system/preference/workspace-theme',
         method: 'GET'
     })

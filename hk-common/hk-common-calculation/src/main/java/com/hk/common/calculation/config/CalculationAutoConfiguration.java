@@ -1,6 +1,5 @@
 package com.hk.common.calculation.config;
 
-import tools.jackson.databind.ObjectMapper;
 import com.hk.common.calculation.cache.CalculationRuleRedisCache;
 import com.hk.common.calculation.service.CalculationExpressionExecutor;
 import com.hk.common.calculation.service.CalculationRuleEngine;
@@ -8,6 +7,7 @@ import com.hk.common.redis.service.RedisService;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.context.annotation.Bean;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * 公共计算规则自动配置。

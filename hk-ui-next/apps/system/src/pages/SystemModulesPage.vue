@@ -77,11 +77,11 @@ onMounted(state.fetchSystemModules)
           </template>
           <template #moreActions>
             <SystemExcelActions
+                :has-rows="state.rows.value.length > 0"
+                :query="state.query"
                 business-type="system"
                 embedded
                 filename="系统模块.xlsx"
-                :has-rows="state.rows.value.length > 0"
-                :query="state.query"
                 service-name="system"
                 @imported="state.fetchSystemModules"
             />
@@ -135,7 +135,9 @@ onMounted(state.fetchSystemModules)
               <SystemAuditTableColumns :row="row" mode="cells"/>
               <td>
                 <div class="module-row-actions">
-                  <SystemButton data-button-name="编辑" variant="ghost" @click="handleOpenEdit(row.systemId || '')">编辑</SystemButton>
+                  <SystemButton data-button-name="编辑" variant="ghost" @click="handleOpenEdit(row.systemId || '')">
+                    编辑
+                  </SystemButton>
                   <SystemButton data-button-name="删除" variant="danger" @click="handleDelete(row)">删除</SystemButton>
                 </div>
               </td>

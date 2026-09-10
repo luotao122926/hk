@@ -31,6 +31,7 @@
         <jjwt.version>0.12.7</jjwt.version>
         <minio.version>8.6.0</minio.version>
         <poi.version>5.4.1</poi.version>
+        <easyexcel.version>4.0.3</easyexcel.version>
         <springdoc.version>3.0.3</springdoc.version>
         <transmittable-thread-local.version>2.14.5</transmittable-thread-local.version>
         <mapstruct.version>1.6.3</mapstruct.version>
@@ -125,6 +126,13 @@
                 <groupId>org.apache.poi</groupId>
                 <artifactId>poi-ooxml</artifactId>
                 <version>${poi.version}</version>
+            </dependency>
+
+            <!-- EasyExcel 文件处理组件 -->
+            <dependency>
+                <groupId>com.alibaba</groupId>
+                <artifactId>easyexcel</artifactId>
+                <version>${easyexcel.version}</version>
             </dependency>
 
             <!-- 代码生成使用模板 -->

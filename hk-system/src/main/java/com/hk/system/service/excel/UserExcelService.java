@@ -4,6 +4,7 @@ import com.hk.common.core.excel.importer.service.AbstractExcelService;
 import com.hk.system.api.domain.dto.UserDTO;
 import com.hk.system.convert.UserConvert;
 import com.hk.system.domain.User;
+import com.hk.system.domain.excel.UserExcel;
 import com.hk.system.service.IUserService;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
@@ -47,8 +48,9 @@ public class UserExcelService extends AbstractExcelService<User, IUserService> {
         return "用户数据";
     }
 
+    @SuppressWarnings("unchecked")
     public Class<User> getEntityClass() {
-        return User.class;
+        return (Class<User>) (Class<?>) UserExcel.class;
     }
 
     @Override

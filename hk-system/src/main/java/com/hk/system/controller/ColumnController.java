@@ -11,7 +11,6 @@ import com.hk.system.domain.Column;
 import com.hk.system.domain.dto.ColumnDTO;
 import com.hk.system.domain.vo.ColumnOptionVO;
 import com.hk.system.service.IColumnService;
-import com.hk.system.service.excel.ColumnExcelService;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.validation.annotation.Validated;
@@ -23,9 +22,6 @@ public class ColumnController extends BaseController {
 
     @Resource
     private IColumnService columnService;
-
-    @Resource
-    private ColumnExcelService excelService;
 
     @Resource
     private ColumnConvert columnConvert;
@@ -61,12 +57,6 @@ public class ColumnController extends BaseController {
     @GetMapping("/getInfo/{columnId}")
     public AjaxResult getInfo(@PathVariable("columnId") Long columnId) {
         return success(columnConvert.toVo(columnService.selectColumnById(columnId)));
-    }
-
-    @Log(title = "列管理", businessType = BusinessType.EXPORT)
-    @PostMapping("/export")
-    public void export(HttpServletResponse response, @ModelAttribute("query") ColumnDTO query) {
-        excelService.export(response, excelService.selectExportData(columnConvert.toEntity(query)));
     }
 
     @Log(title = "列管理", businessType = BusinessType.INSERT)

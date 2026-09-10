@@ -98,7 +98,9 @@ public final class MessageChannelConstants {
      */
     public static final String DEFAULT_MQ_SEND_TYPE = "default";
 
-    /** 第三方 webhook 成功响应编码。 */
+    /**
+     * 第三方 webhook 成功响应编码。
+     */
     public static final String THIRD_PARTY_SUCCESS_CODE = "0";
 
     /**

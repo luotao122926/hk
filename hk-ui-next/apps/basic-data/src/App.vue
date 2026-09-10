@@ -1,37 +1,9 @@
 <script lang="ts" setup>
-import {computed, provide} from 'vue'
 import {SystemPromptHost} from '@hk/ui'
 import {RouterLink, RouterView} from 'vue-router'
-import {SYSTEM_PAGE_ACCESS_KEY} from '../../system/src/composables/systemPageAccess'
-import {SYSTEM_BUTTON_ACCESS_KEY, vSystemButtonAccess} from '../../system/src/directives/systemButtonAccess'
-import {vSystemColumnAccess} from '../../system/src/directives/systemColumnAccess'
 import {vSystemTableLayout} from '../../system/src/directives/systemTableLayout'
 import {vSystemTableSort} from '../../system/src/directives/systemTableSort'
 import {vSystemTableTruncate} from '../../system/src/directives/systemTableTruncate'
-
-const unrestrictedButtonAccess = computed(() => ({
-  buttonIds: [],
-  buttons: [],
-  loaded: true,
-  unrestricted: true
-}))
-const unrestrictedColumnAccess = computed(() => ({
-  columns: [],
-  loaded: true,
-  unrestricted: true,
-  showAssociationColumnsInTable: false,
-  associationColumnCodes: []
-}))
-
-provide(SYSTEM_BUTTON_ACCESS_KEY, unrestrictedButtonAccess)
-provide(SYSTEM_PAGE_ACCESS_KEY, computed(() => ({
-  columns: [],
-  columnCodes: [],
-  loaded: true,
-  unrestricted: true,
-  showAssociationColumnsInTable: false,
-  associationColumnCodes: []
-})))
 
 function handleTableSortChange(event: Event) {
   const table = event.target instanceof HTMLTableElement ? event.target : null
@@ -59,8 +31,7 @@ function handleTableSortChange(event: Event) {
       <RouterLink to="/tools">工具管理</RouterLink>
       <RouterLink to="/ibp/standard-bom-data">标准BOM数据</RouterLink>
     </nav>
-    <main v-system-button-access="unrestrictedButtonAccess" v-system-column-access="unrestrictedColumnAccess"
-          v-system-table-layout v-system-table-sort v-system-table-truncate class="basic-data-content system-content"
+    <main v-system-table-layout v-system-table-sort v-system-table-truncate class="basic-data-content system-content"
           @system-table-sort-change="handleTableSortChange">
       <RouterView/>
     </main>

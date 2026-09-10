@@ -5,6 +5,7 @@ import {SystemButton} from '@hk/ui'
 import ItemSpecificationFormDialog from '../components/ItemSpecificationFormDialog.vue'
 import SystemPagination from '../../../system/src/components/SystemPagination.vue'
 import SystemDynamicQueryBar from '../../../system/src/components/SystemDynamicQueryBar.vue'
+import SystemExcelActions from '../../../system/src/components/SystemExcelActions.vue'
 import {useItemSpecifications} from '../composables/useItemSpecifications'
 
 const itemOptions = ref<ItemRow[]>([])
@@ -55,14 +56,17 @@ onMounted(() => Promise.all([fetchRows(), fetchItemOptions()]))
         <template #actions>
           <SystemButton data-button-name="新增" variant="primary" @click="openCreateForm">新增</SystemButton>
         </template>
+        <template #moreActions>
+          <SystemExcelActions service-name="basic-data" business-type="itemSpecification" :query="query" filename="物料规格.xlsx"
+                              :has-rows="hasRows" embedded update-support @imported="fetchRows"/>
+        </template>
       </SystemDynamicQueryBar>
     </section>
 
     <section class="specification-results hk-panel basic-data-results">
-      <div class="specification-results__summary"><strong>{{ total }}</strong><span>条物料规格</span></div>
       <p v-if="listError" class="specification-results__error">{{ listError }}</p>
       <div class="specification-table-wrap basic-data-table-wrap">
-        <table v-if="hasRows" class="specification-table">
+        <table class="specification-table">
           <thead>
           <tr>
             <th data-column-code="id">ID</th>
@@ -96,8 +100,8 @@ onMounted(() => Promise.all([fetchRows(), fetchItemOptions()]))
           </tr>
           </tbody>
         </table>
-        <div v-else-if="loading" class="specification-empty">正在加载物料规格...</div>
-        <div v-else class="specification-empty">暂无物料规格</div>
+        <div v-if="loading" class="specification-empty">正在加载物料规格...</div>
+        <div v-else-if="!hasRows" class="specification-empty">暂无物料规格</div>
       </div>
       <SystemPagination v-model:page-num="query.pageNum" v-model:page-size="query.pageSize" :total="total"
                         @change="fetchRows"/>
@@ -223,20 +227,6 @@ onMounted(() => Promise.all([fetchRows(), fetchItemOptions()]))
   padding: 18px;
   border-top: 0;
   border-radius: 0 0 8px 8px;
-}
-
-.specification-results__summary {
-  display: flex;
-  align-items: baseline;
-  gap: 7px;
-  margin-bottom: 14px;
-  color: #64748b;
-  font-size: 13px;
-}
-
-.specification-results__summary strong {
-  color: #0f172a;
-  font-size: 20px;
 }
 
 .specification-results__error {

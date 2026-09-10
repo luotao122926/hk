@@ -1,14 +1,14 @@
 package com.hk.common.message.channel.mq.kafka;
 
-import tools.jackson.databind.ObjectMapper;
 import com.hk.common.message.core.gateway.MessageInboundDispatcher;
 import org.apache.kafka.clients.consumer.KafkaConsumer;
-import org.springframework.context.annotation.Configuration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import tools.jackson.databind.ObjectMapper;
 
 import static com.hk.common.message.channel.constant.MessageChannelConstants.*;
 

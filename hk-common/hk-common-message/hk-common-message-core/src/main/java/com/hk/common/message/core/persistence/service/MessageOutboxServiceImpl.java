@@ -1,13 +1,13 @@
 package com.hk.common.message.core.persistence.service;
 
-import com.hk.common.message.core.persistence.IMessageOutboxService;
-import com.hk.common.message.core.model.MessageEnvelope;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.hk.common.message.core.enums.MessageConsumeMode;
+import com.hk.common.message.core.model.MessageEnvelope;
+import com.hk.common.message.core.persistence.IMessageOutboxService;
 import com.hk.common.message.core.persistence.domain.MessageOutbox;
 import com.hk.common.message.core.persistence.mapper.MessageOutboxMapper;
 import com.hk.common.message.core.persistence.model.MessageOutboxQuery;
-import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
@@ -107,7 +107,9 @@ public class MessageOutboxServiceImpl implements IMessageOutboxService {
      * @return 发件箱实体
      */
     @Override
-    public MessageOutbox findById(Long outboxId) { return mapper.selectById(outboxId); }
+    public MessageOutbox findById(Long outboxId) {
+        return mapper.selectById(outboxId);
+    }
 
     /**
      * 按投递标识查询发件箱记录。
@@ -123,8 +125,8 @@ public class MessageOutboxServiceImpl implements IMessageOutboxService {
     /**
      * 更新消费状态。
      *
-     * @param deliveryId 物理投递标识
-     * @param status 消费状态
+     * @param deliveryId   物理投递标识
+     * @param status       消费状态
      * @param errorMessage 消费错误信息
      * @return 是否更新成功
      */
@@ -155,8 +157,8 @@ public class MessageOutboxServiceImpl implements IMessageOutboxService {
     /**
      * 更新发件箱发送状态和错误信息。
      *
-     * @param deliveryId 物理投递标识
-     * @param status 发送状态
+     * @param deliveryId   物理投递标识
+     * @param status       发送状态
      * @param errorMessage 错误信息
      */
     private void update(String deliveryId, String status, String errorMessage) {

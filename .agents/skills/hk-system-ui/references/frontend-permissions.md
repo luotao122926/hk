@@ -23,25 +23,32 @@
 ### 动态查询字段
 
 - 使用当前页面经过权限过滤的 `sys_column` 作为动态查询字段唯一来源，不定义页面级 `queryFields` 或手写字段清单。
-- `查询字段设置` 放入 `SystemMoreActions`。设置窗口展示所有已授权列，包括 `createBy`、`createTime`、`updateBy`、`updateTime`、`remark` 等基础字段，不维护前端基础字段排除表。
+- `查询字段设置` 放入 `SystemMoreActions`。设置窗口展示所有已授权列，包括 `createBy`、`createTime`、`updateBy`、`updateTime`、
+  `remark` 等基础字段，不维护前端基础字段排除表。
 - 查询区不提供单字段删除图标；字段只能在设置窗口增删，删除时清空该字段的值；未选择任何查询字段也是合法状态。
 - 普通列表首次加载时先启用全部已授权的 `API` 关联字段，再按权限顺序补充普通字段，直到默认查询控件至少三个；所有授权字段仍可在设置窗口启用。按钮管理和列管理保留前三个字段策略。
-- 根据 `sys_column.data_type` 选择控件：`STRING` 使用文本框，`DATE` 使用日期模式，`DATETIME` 使用日期时间模式，`NUMBER` 使用数字框，`ENUM` 与 `API` 使用 `SystemSelectField`。
-- `ENUM` 选项通过公共枚举接口按 `data_source` 加载；`API` 的 `data_source` 只能是网关相对后端路径，不能存来源地址、前端路径或绝对 URL。两类接口统一返回 `{ label, value }`，由共享层缓存。
+- 根据 `sys_column.data_type` 选择控件：`STRING` 使用文本框，`DATE` 使用日期模式，`DATETIME` 使用日期时间模式，`NUMBER`
+  使用数字框，`ENUM` 与 `API` 使用 `SystemSelectField`。
+- `ENUM` 选项通过公共枚举接口按 `data_source` 加载；`API` 的 `data_source` 只能是网关相对后端路径，不能存来源地址、前端路径或绝对
+  URL。两类接口统一返回 `{ label, value }`，由共享层缓存。
 - 普通列表中的 `API` 关联列只作为查询字段，不显示表头和行单元格，即使是无限制管理员也隐藏；按钮管理和列管理因关联关系属于自身数据，保留其表格显示，创建、编辑和详情不受此表格隐藏规则影响。
-- 查询使用既有 GET `/list` 和普通 URL 查询参数，不新增 POST 请求体、通用 `conditions` 或客户端 SQL/操作符；宽屏查询区固定最多五个等宽轨道，每行最多五个字段，响应式断点可减少轨道数。
+- 查询使用既有 GET `/list` 和普通 URL 查询参数，不新增 POST 请求体、通用 `conditions` 或客户端
+  SQL/操作符；宽屏查询区固定最多五个等宽轨道，每行最多五个字段，响应式断点可减少轨道数。
 
 ### 列权限
 
-- 列权限是全局规则，列表、创建、编辑和详情都必须应用当前页面的列权限；权限由页面资源上下文一次加载，页面不得自行解析缓存或重复判断用户 ID。
+- 列权限是全局规则，列表、创建、编辑和详情都必须应用当前页面的列权限；权限由页面资源上下文一次加载，页面不得自行解析缓存或重复判断用户
+  ID。
 - 超级管理员（`userId = 1`）使用共享的 `unrestricted` 绕过并看到全部字段；普通用户在权限加载完成前默认不显示数据列。
 - `v-system-column-access` 应覆盖列表和全部 CRUD/详情表面，异步渲染后要重新应用；选择列和操作列等结构列不被隐藏。
-- 显示标签与资源名称不一致时，在字段容器或表头声明真实 `data-column-code`；配置驱动表格使用 `visibleColumns`，创建、编辑和详情使用 `canShowColumn`，别名只用于同一数据库列的多个属性。
+- 显示标签与资源名称不一致时，在字段容器或表头声明真实 `data-column-code`；配置驱动表格使用 `visibleColumns`，创建、编辑和详情使用
+  `canShowColumn`，别名只用于同一数据库列的多个属性。
 - 隐藏字段的值仍保留在提交载荷中；列权限只控制可见性，不清空字段、不修改 API 数据、不替代按钮权限，也不改变操作列行为。新增页面必须同时覆盖列表、创建、编辑和详情。
 
 ## 关系与迁移
 
-- 页面与菜单通过 `sys_menu_page(menu_id, page_id)` 关联，菜单与系统通过 `sys_system_menu(system_id, menu_id)` 关联；`sys_page` 不直接持有菜单或系统字段。
+- 页面与菜单通过 `sys_menu_page(menu_id, page_id)` 关联，菜单与系统通过 `sys_system_menu(system_id, menu_id)` 关联；
+  `sys_page` 不直接持有菜单或系统字段。
 - 新菜单或菜单组必须同时维护 `sys_menu` 与 `sys_system_menu`，再建立页面关系。
 - SQL 使用 `not exists`、`insert ignore` 或等价幂等保护，系统、菜单和页面 ID 通过稳定业务键解析，不硬编码生成 ID。
 - 默认不授予所有角色。迁移既有页面时保留 `sys_role_page`、`sys_role_btn`、`sys_role_column` 的权限上下文。
@@ -56,10 +63,15 @@
 ## 按钮运行时规则
 
 - 运行时按钮以 `sys_btn.page_id` 为准，权限接口按页面直接关联有效按钮；旧的 `sys_page_btn` 只能用于幂等迁移或兼容清理。
-- `SystemLayout` 是唯一的按钮权限加载边界，路由内容根节点使用 `v-system-button-access`；权限加载完成前普通按钮保持隐藏，超级管理员使用 `unrestricted` 绕过。
-- 已知按钮 ID 时优先使用 `data-button-id`，否则使用与 `sys_btn.btn_name` 完全一致的 `data-button-name`。每个可授权业务操作独立登记，详情、状态切换、重置密码、授权、执行、重试等不得复用查询或编辑名称。
-- 页面声明的业务按钮是资源同步清单：补齐缺失的 `(page_id, btn_name)`，清理未声明行，重复按钮合并时迁移角色授权，并在同一事务清理过期角色按钮和旧关系；确认、取消、关闭、分页、下拉、标签、树展开等结构控件排除在清单之外。
+- `SystemLayout` 是唯一的按钮权限加载边界，路由内容根节点使用 `v-system-button-access`；权限加载完成前普通按钮保持隐藏，超级管理员使用
+  `unrestricted` 绕过。
+- 已知按钮 ID 时优先使用 `data-button-id`，否则使用与 `sys_btn.btn_name` 完全一致的 `data-button-name`
+  。每个可授权业务操作独立登记，详情、状态切换、重置密码、授权、执行、重试等不得复用查询或编辑名称。
+- 页面声明的业务按钮是资源同步清单：补齐缺失的 `(page_id, btn_name)`
+  ，清理未声明行，重复按钮合并时迁移角色授权，并在同一事务清理过期角色按钮和旧关系；确认、取消、关闭、分页、下拉、标签、树展开等结构控件排除在清单之外。
 - `SystemMoreActions` 的菜单项使用同一按钮权限状态过滤；没有任何授权辅助操作时隐藏 `···` 入口。
-- 启用按钮和行命令使用 `cursor: pointer`，禁用按钮使用 `cursor: not-allowed`；系统命令按钮使用共享 `--system-control-height`（标准 `34px`），宽度跟随文字，不设固定宽度并保持不换行。
-- 页面直接展示查询、新增、编辑、删除等主要命令；重置、刷新、导入、导出、导航、权限分配、缓存、解锁和批量工具放入 `SystemMoreActions`。导入和导出的可见文案固定为 `导入`、`导出`。
+- 启用按钮和行命令使用 `cursor: pointer`，禁用按钮使用 `cursor: not-allowed`；系统命令按钮使用共享
+  `--system-control-height`（标准 `34px`），宽度跟随文字，不设固定宽度并保持不换行。
+- 页面直接展示查询、新增、编辑、删除等主要命令；重置、刷新、导入、导出、导航、权限分配、缓存、解锁和批量工具放入
+  `SystemMoreActions`。导入和导出的可见文案固定为 `导入`、`导出`。
 - 页面级按钮组靠右，行操作留在最后一列；保留悬停、键盘焦点、激活、禁用和加载状态，图标集支持时图标工具操作优先使用图标。

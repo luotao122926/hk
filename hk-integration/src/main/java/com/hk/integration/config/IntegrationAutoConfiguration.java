@@ -1,6 +1,5 @@
 package com.hk.integration.config;
 
-import tools.jackson.databind.ObjectMapper;
 import com.hk.integration.auth.DefaultIntegrationAuthService;
 import com.hk.integration.auth.IntegrationAuthService;
 import com.hk.integration.core.IntegrationExecutor;
@@ -9,9 +8,6 @@ import com.hk.integration.core.IntegrationStrategyRegistry;
 import com.hk.integration.service.IntegrationApiDefinitionService;
 import com.hk.integration.service.IntegrationAuthDefinitionService;
 import com.hk.integration.service.IntegrationLogRecordService;
-import com.hk.integration.service.impl.IntegrationApiDefinitionServiceImpl;
-import com.hk.integration.service.impl.IntegrationAuthDefinitionServiceImpl;
-import com.hk.integration.service.impl.IntegrationLogRecordServiceImpl;
 import com.hk.integration.spi.IntegrationInboundHandler;
 import com.hk.integration.spi.IntegrationOutboundHandler;
 import com.hk.integration.spi.IntegrationTokenClient;
@@ -20,6 +16,7 @@ import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
+import tools.jackson.databind.ObjectMapper;
 
 import java.util.List;
 import java.util.concurrent.Executor;

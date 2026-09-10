@@ -65,7 +65,8 @@ function handleLogout() {
           <span aria-hidden="true" class="hk-user-panel__icon">◎</span>
           <span>个人中心</span>
         </a>
-        <button class="hk-user-panel__item hk-user-panel__item--danger" role="menuitem" type="button" @click="handleLogout">
+        <button class="hk-user-panel__item hk-user-panel__item--danger" role="menuitem" type="button"
+                @click="handleLogout">
           <span aria-hidden="true" class="hk-user-panel__icon">↪</span>
           <span>退出登录</span>
         </button>

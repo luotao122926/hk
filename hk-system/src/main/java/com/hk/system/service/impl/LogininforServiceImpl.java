@@ -1,8 +1,8 @@
 package com.hk.system.service.impl;
 
 import com.hk.common.core.mybatis.service.BatchServiceImpl;
-import com.hk.system.domain.Logininfor;
 import com.hk.system.api.domain.dto.LogininforDTO;
+import com.hk.system.domain.Logininfor;
 import com.hk.system.mapper.LogininforMapper;
 import com.hk.system.service.ILogininforService;
 import jakarta.annotation.Resource;

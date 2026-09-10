@@ -1,8 +1,8 @@
 package com.hk.algorithm.mapper;
 
-import com.hk.common.core.mybatis.mapper.BatchMapper;
 import com.hk.algorithm.domain.AlgorithmExecutionLog;
 import com.hk.algorithm.domain.dto.AlgorithmExecutionLogDTO;
+import com.hk.common.core.mybatis.mapper.BatchMapper;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 

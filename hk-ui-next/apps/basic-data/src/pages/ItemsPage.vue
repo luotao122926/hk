@@ -6,6 +6,7 @@ import ItemFormDialog from '../components/ItemFormDialog.vue'
 import SystemPagination from '../../../system/src/components/SystemPagination.vue'
 import {useItems} from '../composables/useItems'
 import SystemDynamicQueryBar from '../../../system/src/components/SystemDynamicQueryBar.vue'
+import SystemExcelActions from '../../../system/src/components/SystemExcelActions.vue'
 
 const props = withDefaults(defineProps<{
   embedded?: boolean
@@ -49,7 +50,8 @@ onMounted(() => Promise.all([fetchItems(), fetchProductGroups()]))
 </script>
 
 <template>
-  <main :class="{'material-page--embedded is-embedded': props.embedded}" class="material-page basic-data-page system-standard-page">
+  <main :class="{'material-page--embedded is-embedded': props.embedded}"
+        class="material-page basic-data-page system-standard-page">
     <header v-if="!props.embedded" class="material-page__header">
       <div><span>BASIC DATA</span>
         <h1>物料主数据</h1>
@@ -61,14 +63,17 @@ onMounted(() => Promise.all([fetchItems(), fetchProductGroups()]))
         <template #actions>
           <SystemButton data-button-name="新增" variant="primary" @click="openCreateForm">新增</SystemButton>
         </template>
+        <template #moreActions>
+          <SystemExcelActions :has-rows="hasRows" :query="query" business-type="item" embedded
+                              filename="物料主数据.xlsx" service-name="basic-data" update-support @imported="fetchItems"/>
+        </template>
       </SystemDynamicQueryBar>
     </section>
 
     <section class="hk-panel material-results basic-data-results">
-      <div class="material-results__summary"><strong>{{ total }}</strong><span>条物料记录</span></div>
       <p v-if="listError" class="material-results__error">{{ listError }}</p>
       <div class="material-table-wrap basic-data-table-wrap">
-        <table v-if="hasRows" class="material-table">
+        <table class="material-table">
           <thead>
           <tr>
             <th data-column-code="id">ID</th>
@@ -123,8 +128,8 @@ onMounted(() => Promise.all([fetchItems(), fetchProductGroups()]))
           </tr>
           </tbody>
         </table>
-        <div v-else-if="loading" class="material-empty">正在加载物料主数据...</div>
-        <div v-else class="material-empty">暂无物料主数据</div>
+        <div v-if="loading" class="material-empty">正在加载物料主数据...</div>
+        <div v-else-if="!hasRows" class="material-empty">暂无物料主数据</div>
       </div>
       <SystemPagination v-model:page-num="query.pageNum" v-model:page-size="query.pageSize" :total="total"
                         @change="fetchItems"/>
@@ -291,20 +296,6 @@ onMounted(() => Promise.all([fetchItems(), fetchProductGroups()]))
   padding: 18px;
   overflow: hidden;
   border-radius: 16px;
-}
-
-.material-results__summary {
-  display: flex;
-  align-items: baseline;
-  gap: 7px;
-  margin-bottom: 14px;
-  color: #64748b;
-  font-size: 13px;
-}
-
-.material-results__summary strong {
-  color: #0f172a;
-  font-size: 20px;
 }
 
 .material-results__error {

@@ -52,11 +52,11 @@ onMounted(async () => {
           </template>
           <template #moreActions>
             <SystemExcelActions
+                :has-rows="state.rows.length > 0"
+                :query="state.query"
                 business-type="btn"
                 embedded
                 filename="按钮数据.xlsx"
-                :has-rows="state.rows.length > 0"
-                :query="state.query"
                 service-name="system"
                 @imported="state.fetchBtns"
             >
@@ -105,8 +105,12 @@ onMounted(async () => {
               <SystemAuditTableColumns :row="row" mode="cells"/>
               <td>
                 <div class="catalog-row-actions">
-                  <SystemButton data-button-name="编辑" variant="ghost" @click="state.openEditForm(row.btnId || '')">编辑</SystemButton>
-                  <SystemButton data-button-name="删除" variant="danger" @click="remove(row.btnId || '', row.btnName)">删除</SystemButton>
+                  <SystemButton data-button-name="编辑" variant="ghost" @click="state.openEditForm(row.btnId || '')">
+                    编辑
+                  </SystemButton>
+                  <SystemButton data-button-name="删除" variant="danger" @click="remove(row.btnId || '', row.btnName)">
+                    删除
+                  </SystemButton>
                 </div>
               </td>
             </tr>

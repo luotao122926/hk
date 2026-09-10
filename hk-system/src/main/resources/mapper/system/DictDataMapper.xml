@@ -20,7 +20,8 @@
     </resultMap>
 
     <sql id="dictDataColumns">
-        dict_code,
+        dict_code
+        ,
                dict_sort,
                dict_label,
                dict_value,

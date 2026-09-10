@@ -18,7 +18,8 @@
     <resultMap id="ProductGroupVOResult" type="com.hk.basicdata.domain.vo.ProductGroupVO" extends="ProductGroupResult"/>
 
     <sql id="productGroupColumns">
-        id,
+        id
+        ,
                product_group_code,
                product_group_name,
                custom_spec_enabled,

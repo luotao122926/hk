@@ -79,7 +79,7 @@ function openRoleUsers(roleId?: string | number) {
           <SystemButton data-button-name="新增" variant="primary" @click="emit('create')">新增</SystemButton>
         </template>
         <template #moreActions>
-          <slot name="excelActions" />
+          <slot name="excelActions"/>
         </template>
       </SystemDynamicQueryBar>
     </div>
@@ -156,7 +156,8 @@ function openRoleUsers(roleId?: string | number) {
           </td>
           <td>
             <div class="role-list-row-actions">
-              <SystemButton data-button-name="编辑" variant="ghost" @click="emit('edit', row.roleId || '')">编辑</SystemButton>
+              <SystemButton data-button-name="编辑" variant="ghost" @click="emit('edit', row.roleId || '')">编辑
+              </SystemButton>
               <SystemButton data-button-name="删除" variant="danger" @click="emit('remove', row)">删除</SystemButton>
               <SystemMoreActions>
                 <SystemButton data-button-name="启用|停用" variant="ghost" @click="emit('toggleStatus', row)">
@@ -165,10 +166,12 @@ function openRoleUsers(roleId?: string | number) {
                 <SystemButton data-button-name="数据权限" variant="ghost" @click="emit('dataScope', row.roleId || '')">
                   数据权限
                 </SystemButton>
-                <SystemButton data-button-name="租户权限" variant="ghost" @click="emit('tenantScope', row.roleId || '')">
+                <SystemButton data-button-name="租户权限" variant="ghost"
+                              @click="emit('tenantScope', row.roleId || '')">
                   分配租户
                 </SystemButton>
-                <SystemButton data-button-name="分配用户" variant="ghost" @click="openRoleUsers(row.roleId)">分配用户</SystemButton>
+                <SystemButton data-button-name="分配用户" variant="ghost" @click="openRoleUsers(row.roleId)">分配用户
+                </SystemButton>
               </SystemMoreActions>
             </div>
           </td>

@@ -29,7 +29,10 @@
     <resultMap id="UserVOResult" type="com.hk.system.api.domain.vo.UserVO" extends="SysUserResult"/>
 
     <sql id="userColumns">
-        u.user_id,
+        u
+        .
+        user_id
+        ,
                u.dept_id,
                u.user_name,
                u.user_type,

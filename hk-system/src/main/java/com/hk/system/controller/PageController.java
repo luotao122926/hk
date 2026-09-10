@@ -10,10 +10,9 @@ import com.hk.system.domain.MenuPage;
 import com.hk.system.domain.Page;
 import com.hk.system.domain.dto.PageCopyDTO;
 import com.hk.system.domain.dto.PageDTO;
-import com.hk.system.domain.vo.PageVO;
 import com.hk.system.domain.vo.PageOptionVO;
+import com.hk.system.domain.vo.PageVO;
 import com.hk.system.service.IPageService;
-import com.hk.system.service.excel.PageExcelService;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.validation.annotation.Validated;
@@ -33,9 +32,6 @@ public class PageController extends BaseController {
 
     @Resource
     private IPageService pageService;
-
-    @Resource
-    private PageExcelService excelService;
 
     @Resource
     private com.hk.system.convert.PageConvert pageConvert;
@@ -102,18 +98,6 @@ public class PageController extends BaseController {
             }
         }
         return success(pageVo);
-    }
-
-    /**
-     * 导出符合查询条件的页面数据。
-     *
-     * @param response HTTP 响应
-     * @param request  页面查询条件
-     */
-    @Log(title = "页面管理", businessType = BusinessType.EXPORT)
-    @PostMapping("/export")
-    public void export(HttpServletResponse response, @ModelAttribute("query") PageDTO request) {
-        excelService.export(response, excelService.selectExportData(request));
     }
 
     /**

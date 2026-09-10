@@ -7,11 +7,10 @@ import com.hk.common.core.web.page.TableDataInfo;
 import com.hk.common.log.annotation.Log;
 import com.hk.common.log.enums.BusinessType;
 import com.hk.common.security.utils.SecurityUtils;
-import com.hk.system.domain.DictData;
 import com.hk.system.api.domain.dto.DictDataDTO;
+import com.hk.system.domain.DictData;
 import com.hk.system.service.IDictDataService;
 import com.hk.system.service.IDictTypeService;
-import com.hk.system.service.excel.DictDataExcelService;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.validation.annotation.Validated;
@@ -30,8 +29,6 @@ import java.util.List;
 public class DictDataController extends BaseController {
     @Resource
     private IDictDataService dictDataService;
-    @Resource
-    private DictDataExcelService excelService;
 
     @Resource
     private com.hk.system.convert.DictDataConvert dictDataConvert;
@@ -45,12 +42,6 @@ public class DictDataController extends BaseController {
         startPage();
         List<DictData> list = dictDataService.selectDictDataList(dictData);
         return getDataTable(list, dictDataConvert.toVoList(list));
-    }
-
-    @Log(title = "字典数据", businessType = BusinessType.EXPORT)
-    @PostMapping("/export")
-    public void export(HttpServletResponse response, DictDataDTO query) {
-        excelService.export(response, excelService.selectExportData(dictDataConvert.toEntity(query)));
     }
 
     /**

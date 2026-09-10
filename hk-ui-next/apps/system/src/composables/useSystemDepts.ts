@@ -2,10 +2,10 @@ import {computed, reactive, ref, watch} from 'vue'
 import {
     createDept,
     deleteDept,
-    type DeptTreeNode,
     type DeptRow,
-    getDeptTreeSelect,
+    type DeptTreeNode,
     getDept,
+    getDeptTreeSelect,
     listDeptExcludeChild,
     listDepts,
     updateDept,

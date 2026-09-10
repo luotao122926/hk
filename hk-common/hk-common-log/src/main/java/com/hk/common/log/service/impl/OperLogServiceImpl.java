@@ -2,9 +2,9 @@ package com.hk.common.log.service.impl;
 
 import com.hk.common.core.mybatis.service.BatchServiceImpl;
 import com.hk.common.log.domain.OperLog;
+import com.hk.common.log.domain.dto.OperLogDTO;
 import com.hk.common.log.mapper.OperLogMapper;
 import com.hk.common.log.service.IOperLogService;
-import com.hk.common.log.domain.dto.OperLogDTO;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 

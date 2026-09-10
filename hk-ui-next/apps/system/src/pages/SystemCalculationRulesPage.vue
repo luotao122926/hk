@@ -46,11 +46,11 @@ onMounted(fetchRules)
           </template>
           <template #moreActions>
             <SystemExcelActions
+                :has-rows="rows.length > 0"
+                :query="query"
                 business-type="calculationRule"
                 embedded
                 filename="计算规则.xlsx"
-                :has-rows="rows.length > 0"
-                :query="query"
                 service-name="system"
                 @imported="fetchRules"
             >
@@ -91,9 +91,11 @@ onMounted(fetchRules)
               <SystemAuditTableColumns :row="row" mode="cells"/>
               <td class="system-table-operation-cell">
                 <div class="calculation-rule-row-actions">
-                  <SystemButton data-button-name="编辑" variant="ghost" @click="openEditForm(row.ruleId || '')">编辑</SystemButton>
+                  <SystemButton data-button-name="编辑" variant="ghost" @click="openEditForm(row.ruleId || '')">编辑
+                  </SystemButton>
                   <SystemButton data-button-name="删除" variant="danger"
-                                @click="handleDelete(row.ruleId || '', row.ruleName)">删除</SystemButton>
+                                @click="handleDelete(row.ruleId || '', row.ruleName)">删除
+                  </SystemButton>
                 </div>
               </td>
             </tr>

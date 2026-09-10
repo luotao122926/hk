@@ -6,11 +6,10 @@ import com.hk.common.core.web.page.TableDataInfo;
 import com.hk.common.log.annotation.Log;
 import com.hk.common.log.enums.BusinessType;
 import com.hk.common.security.utils.SecurityUtils;
-import com.hk.system.domain.DictType;
 import com.hk.system.api.domain.dto.DictTypeDTO;
-import com.hk.system.service.IDictTypeService;
+import com.hk.system.domain.DictType;
 import com.hk.system.domain.vo.DictTypeOptionVO;
-import com.hk.system.service.excel.DictTypeExcelService;
+import com.hk.system.service.IDictTypeService;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.validation.annotation.Validated;
@@ -29,8 +28,6 @@ public class DictTypeController extends BaseController {
 
     @Resource
     private IDictTypeService dictTypeService;
-    @Resource
-    private DictTypeExcelService excelService;
 
     @Resource
     private com.hk.system.convert.DictTypeConvert dictTypeConvert;
@@ -41,12 +38,6 @@ public class DictTypeController extends BaseController {
         startPage();
         List<DictType> list = dictTypeService.selectDictTypeList(dictType);
         return getDataTable(list, dictTypeConvert.toVoList(list));
-    }
-
-    @Log(title = "字典类型", businessType = BusinessType.EXPORT)
-    @PostMapping("/export")
-    public void export(HttpServletResponse response, DictTypeDTO query) {
-        excelService.export(response, excelService.selectExportData(dictTypeConvert.toEntity(query)));
     }
 
     /**

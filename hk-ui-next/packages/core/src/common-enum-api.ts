@@ -27,7 +27,10 @@ export function getCommonEnumOptions(dataSource: string) {
 
 export function listCommonEnumTypes() {
     if (enumTypeRequest) return enumTypeRequest
-    enumTypeRequest = request<{ data?: LabelValue<string>[] }>({path: `${resolveCurrentServicePrefix()}/common/enums`, method: 'GET'})
+    enumTypeRequest = request<{ data?: LabelValue<string>[] }>({
+        path: `${resolveCurrentServicePrefix()}/common/enums`,
+        method: 'GET'
+    })
         .then(response => (response.data || []).map(item => item.value))
         .catch(error => {
             enumTypeRequest = null

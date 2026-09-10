@@ -23,7 +23,7 @@ public class AlgorithmWorkspaceManager {
      * 根据执行配置创建工作空间描述。
      *
      * @param execution 执行日志
-     * @param config 执行配置
+     * @param config    执行配置
      * @return 算法工作空间
      */
     public AlgorithmWorkspace resolve(AlgorithmExecutionLog execution,
@@ -34,12 +34,12 @@ public class AlgorithmWorkspaceManager {
     /**
      * 按指定目录和文件名称创建业务工作空间。
      *
-     * @param execution 执行日志
-     * @param config 执行配置
-     * @param inputDirectoryName 输入目录名称
+     * @param execution           执行日志
+     * @param config              执行配置
+     * @param inputDirectoryName  输入目录名称
      * @param outputDirectoryName 输出目录名称
-     * @param statusFileName 状态文件名称
-     * @param logFileName 运行日志名称
+     * @param statusFileName      状态文件名称
+     * @param logFileName         运行日志名称
      * @return 算法工作空间
      */
     public AlgorithmWorkspace resolve(AlgorithmExecutionLog execution,

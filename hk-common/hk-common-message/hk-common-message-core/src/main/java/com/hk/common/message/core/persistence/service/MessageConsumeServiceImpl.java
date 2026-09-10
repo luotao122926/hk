@@ -3,12 +3,12 @@ package com.hk.common.message.core.persistence.service;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.hk.common.message.core.enums.MessageConsumeClaim;
-import com.hk.common.message.core.persistence.IMessageConsumeService;
 import com.hk.common.message.core.model.MessageEnvelope;
+import com.hk.common.message.core.persistence.IMessageConsumeService;
+import com.hk.common.message.core.persistence.domain.MessageConsume;
 import com.hk.common.message.core.persistence.domain.MessageOutbox;
 import com.hk.common.message.core.persistence.mapper.MessageConsumeMapper;
 import com.hk.common.message.core.persistence.mapper.MessageOutboxMapper;
-import com.hk.common.message.core.persistence.domain.MessageConsume;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 

@@ -6,7 +6,7 @@ import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.hk.common.core.annotation.Excel;
-import com.hk.common.core.annotation.Excel.ColumnType;
+import com.hk.common.core.excel.converter.*;
 import com.hk.common.core.web.domain.BaseEntity;
 import com.hk.common.core.xss.Xss;
 import jakarta.validation.constraints.NotBlank;
@@ -36,7 +36,7 @@ public class Notice extends BaseEntity {
      * 公告ID
      */
     @TableId(value = "notice_id", type = IdType.AUTO)
-    @Excel(name = "公告编号", cellType = ColumnType.NUMERIC)
+    @Excel(name = "公告编号", converter = NumericExcelConverter.class)
     private Long noticeId;
 
     /**
@@ -51,7 +51,7 @@ public class Notice extends BaseEntity {
     /**
      * 公告类型
      */
-    @Excel(name = "公告类型", readConverterExp = "1=通知,2=公告")
+    @Excel(name = "公告类型", converter = ExpressionExcelConverter.class, args = {"1=通知,2=公告"})
     private String noticeType;
 
     /**
@@ -63,7 +63,7 @@ public class Notice extends BaseEntity {
     /**
      * 公告状态
      */
-    @Excel(name = "公告状态", readConverterExp = "0=正常,1=关闭")
+    @Excel(name = "公告状态", converter = ExpressionExcelConverter.class, args = {"0=正常,1=关闭"})
     private String status;
 
     /**

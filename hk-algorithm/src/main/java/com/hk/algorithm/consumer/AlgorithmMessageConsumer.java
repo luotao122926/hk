@@ -1,6 +1,5 @@
 package com.hk.algorithm.consumer;
 
-import tools.jackson.databind.ObjectMapper;
 import com.hk.algorithm.constant.AlgorithmMessageConstants;
 import com.hk.algorithm.domain.AlgorithmExecutionLog;
 import com.hk.algorithm.domain.enums.AlgorithmExecutionStatus;
@@ -17,6 +16,7 @@ import com.hk.common.message.core.model.MessageConsumeContext;
 import com.hk.common.message.core.model.MessageEnvelope;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * 算法生命周期统一消息消费者，仅负责消息校验、状态迁移和流水线触发。
@@ -42,10 +42,10 @@ public class AlgorithmMessageConsumer implements MessageConsumer {
     /**
      * 创建算法生命周期统一消息消费者。
      *
-     * @param objectMapper JSON数据转换器
-     * @param executionService 算法执行服务
-     * @param executionPipeline 算法执行流水线
-     * @param messageService 算法消息服务
+     * @param objectMapper         JSON数据转换器
+     * @param executionService     算法执行服务
+     * @param executionPipeline    算法执行流水线
+     * @param messageService       算法消息服务
      * @param executionCoordinator 算法执行协调器
      */
     public AlgorithmMessageConsumer(ObjectMapper objectMapper,
@@ -88,7 +88,7 @@ public class AlgorithmMessageConsumer implements MessageConsumer {
      * 校验算法消息基本字段和幂等标识。
      *
      * @param envelope 消息信封
-     * @param message 算法消息
+     * @param message  算法消息
      * @return 消息是否有效
      */
     private boolean isValidMessage(MessageEnvelope envelope, AlgorithmMessage message) {
@@ -108,7 +108,7 @@ public class AlgorithmMessageConsumer implements MessageConsumer {
      * 处理算法完成消息并写入最终执行状态。
      *
      * @param execution 执行日志
-     * @param message 算法消息
+     * @param message   算法消息
      * @throws Exception 结果下载、解析或上传失败时抛出
      */
     private void consumeCompleted(AlgorithmExecutionLog execution,
@@ -141,7 +141,7 @@ public class AlgorithmMessageConsumer implements MessageConsumer {
     /**
      * 记录算法消息处理失败状态。
      *
-     * @param message 算法消息
+     * @param message   算法消息
      * @param exception 处理异常
      */
     private void recordFailure(AlgorithmMessage message, Exception exception) {

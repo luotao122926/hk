@@ -5,7 +5,7 @@ import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.hk.common.core.annotation.Excel;
-import com.hk.common.core.annotation.Excel.ColumnType;
+import com.hk.common.core.excel.converter.*;
 import com.hk.common.core.annotation.Excel.Type;
 import com.hk.common.core.constant.UserConstants;
 import com.hk.common.core.web.domain.BaseEntity;
@@ -39,7 +39,7 @@ public class User extends BaseEntity {
     /**
      * 用户ID
      */
-    @Excel(name = "用户序号", type = Type.EXPORT, cellType = ColumnType.NUMERIC, prompt = "用户编号")
+    @Excel(name = "用户序号", type = Type.EXPORT, converter = NumericExcelConverter.class, prompt = "用户编号")
     @TableId(value = "user_id", type = IdType.AUTO)
     private Long userId;
 
@@ -82,14 +82,14 @@ public class User extends BaseEntity {
     /**
      * 手机号码
      */
-    @Excel(name = "手机号码", cellType = ColumnType.TEXT)
+    @Excel(name = "手机号码", converter = TextExcelConverter.class)
     @Size(min = 0, max = 11, message = "手机号码长度不能超过11个字符")
     private String phonenumber;
 
     /**
      * 用户性别
      */
-    @Excel(name = "用户性别", readConverterExp = "0=男,1=女,2=未知")
+    @Excel(name = "用户性别", converter = ExpressionExcelConverter.class, args = {"0=男,1=女,2=未知"})
     private String sex;
 
     /**
@@ -105,7 +105,7 @@ public class User extends BaseEntity {
     /**
      * 帐号状态
      */
-    @Excel(name = "帐号状态", readConverterExp = "0=正常,1=停用")
+    @Excel(name = "帐号状态", converter = ExpressionExcelConverter.class, args = {"0=正常,1=停用"})
     private String status;
 
     /**

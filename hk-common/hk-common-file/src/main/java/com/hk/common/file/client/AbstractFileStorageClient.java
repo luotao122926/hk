@@ -21,9 +21,9 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Paths;
-import java.util.Objects;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.concurrent.Future;
 
 /**
@@ -33,6 +33,15 @@ import java.util.concurrent.Future;
  * @date 2026-07-29 10:05:00
  */
 public abstract class AbstractFileStorageClient implements FileStorageClient {
+
+    /**
+     * 默认允许上传的最大文件大小。
+     */
+    protected static final long DEFAULT_MAX_SIZE = 50 * 1024 * 1024L;
+    /**
+     * 默认允许上传的最大文件名长度。
+     */
+    protected static final int DEFAULT_FILE_NAME_LENGTH = 100;
 
     /**
      * 批量上传文件并限制并发数量。
@@ -63,7 +72,7 @@ public abstract class AbstractFileStorageClient implements FileStorageClient {
      * 复制批量请求的公共属性并绑定当前文件。
      *
      * @param source 批量请求
-     * @param file 当前文件
+     * @param file   当前文件
      * @return 单文件上传请求
      */
     private FileUploadRequest copyRequest(FileUploadRequest source, MultipartFile file) {
@@ -81,16 +90,6 @@ public abstract class AbstractFileStorageClient implements FileStorageClient {
                 : null);
         return target;
     }
-
-    /**
-     * 默认允许上传的最大文件大小。
-     */
-    protected static final long DEFAULT_MAX_SIZE = 50 * 1024 * 1024L;
-
-    /**
-     * 默认允许上传的最大文件名长度。
-     */
-    protected static final int DEFAULT_FILE_NAME_LENGTH = 100;
 
     /**
      * 校验文件上传请求并返回表单文件对象。

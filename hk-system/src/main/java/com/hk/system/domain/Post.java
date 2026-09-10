@@ -5,7 +5,7 @@ import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.hk.common.core.annotation.Excel;
-import com.hk.common.core.annotation.Excel.ColumnType;
+import com.hk.common.core.excel.converter.*;
 import com.hk.common.core.web.domain.BaseEntity;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -35,7 +35,7 @@ public class Post extends BaseEntity {
      * 岗位序号
      */
     @TableId(value = "post_id", type = IdType.AUTO)
-    @Excel(name = "岗位序号", cellType = ColumnType.NUMERIC)
+    @Excel(name = "岗位序号", converter = NumericExcelConverter.class)
     private Long postId;
 
     /**
@@ -64,7 +64,7 @@ public class Post extends BaseEntity {
     /**
      * 状态
      */
-    @Excel(name = "状态", readConverterExp = "0=正常,1=停用")
+    @Excel(name = "状态", converter = ExpressionExcelConverter.class, args = {"0=正常,1=停用"})
     private String status;
 
     /**

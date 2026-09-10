@@ -29,7 +29,7 @@ export const legacyMigrationMap: LegacyMigrationGroup[] = [
         notes: 'Demand pages can be migrated as a standalone domain without waiting for system pages.'
     },
     {
-        service: 'item',
+        service: 'basicData',
         sourceModules: [
             'src/views/item/**',
             'src/api/item/**'

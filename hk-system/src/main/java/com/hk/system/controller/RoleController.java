@@ -7,22 +7,18 @@ import com.hk.common.core.web.page.TableDataInfo;
 import com.hk.common.log.annotation.Log;
 import com.hk.common.log.enums.BusinessType;
 import com.hk.common.security.utils.SecurityUtils;
-import com.hk.system.convert.RoleConvert;
-import com.hk.system.convert.SystemConvert;
-import com.hk.system.convert.UserConvert;
-import com.hk.system.domain.Dept;
-import com.hk.system.domain.Role;
-import com.hk.system.domain.System;
-import com.hk.system.domain.User;
 import com.hk.system.api.domain.dto.RoleDTO;
 import com.hk.system.api.domain.dto.UserDTO;
 import com.hk.system.api.domain.vo.UserVO;
+import com.hk.system.convert.RoleConvert;
+import com.hk.system.convert.SystemConvert;
+import com.hk.system.convert.UserConvert;
 import com.hk.system.convert.UserRoleConvert;
-import com.hk.system.domain.UserRole;
+import com.hk.system.domain.*;
+import com.hk.system.domain.System;
 import com.hk.system.domain.dto.UserRoleDTO;
 import com.hk.system.domain.vo.RoleResourceTree;
 import com.hk.system.service.*;
-import com.hk.system.service.excel.RoleExcelService;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.validation.annotation.Validated;
@@ -41,8 +37,6 @@ public class RoleController extends BaseController {
 
     @Resource
     private IRoleService roleService;
-    @Resource
-    private RoleExcelService excelService;
 
     @Resource
     private RoleConvert roleConvert;
@@ -77,12 +71,6 @@ public class RoleController extends BaseController {
         startPage();
         List<Role> list = roleService.selectRoleList(role);
         return getDataTable(list, roleConvert.toVoList(list));
-    }
-
-    @Log(title = "角色管理", businessType = BusinessType.EXPORT)
-    @PostMapping("/export")
-    public void export(HttpServletResponse response, RoleDTO query) {
-        excelService.export(response, excelService.selectExportData(roleConvert.toEntity(query)));
     }
 
     @GetMapping(value = "/getInfo/{roleId}")

@@ -2,8 +2,8 @@ package com.hk.common.message.channel.mail;
 
 import com.hk.common.message.channel.support.AbstractProviderMessageChannel;
 import com.hk.common.message.core.enums.MessageChannelType;
-import com.hk.common.message.core.persistence.IMessageOutboxService;
 import com.hk.common.message.core.model.MessageEnvelope;
+import com.hk.common.message.core.persistence.IMessageOutboxService;
 
 import java.util.List;
 

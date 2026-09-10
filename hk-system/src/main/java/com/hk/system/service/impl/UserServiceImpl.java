@@ -1,19 +1,15 @@
 package com.hk.system.service.impl;
 
-import com.hk.common.core.mybatis.service.BatchServiceImpl;
 import com.hk.common.core.constant.UserConstants;
 import com.hk.common.core.exception.ServiceException;
+import com.hk.common.core.mybatis.service.BatchServiceImpl;
 import com.hk.common.core.utils.SpringUtils;
 import com.hk.common.core.utils.StringUtils;
 import com.hk.common.core.utils.bean.BeanValidators;
 import com.hk.common.security.utils.SecurityUtils;
-import com.hk.system.convert.UserConvert;
-import com.hk.system.domain.Role;
-import com.hk.system.domain.User;
 import com.hk.system.api.domain.dto.UserDTO;
-import com.hk.system.domain.Post;
-import com.hk.system.domain.UserPost;
-import com.hk.system.domain.UserRole;
+import com.hk.system.convert.UserConvert;
+import com.hk.system.domain.*;
 import com.hk.system.mapper.*;
 import com.hk.system.service.IConfigService;
 import com.hk.system.service.IDeptService;

@@ -136,6 +136,12 @@
             <artifactId>poi-ooxml</artifactId>
         </dependency>
 
+        <!-- EasyExcel 文件处理组件 -->
+        <dependency>
+            <groupId>com.alibaba</groupId>
+            <artifactId>easyexcel</artifactId>
+        </dependency>
+
         <!-- Java Servlet 接口组件 -->
         <dependency>
             <groupId>jakarta.servlet</groupId>

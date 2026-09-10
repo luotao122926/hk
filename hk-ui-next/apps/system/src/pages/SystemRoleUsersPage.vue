@@ -141,7 +141,8 @@ onMounted(fetchAll)
           <p class="hk-card-desc">权限字符：{{ role?.roleKey || '-' }}</p>
         </div>
         <div class="role-summary-links">
-          <SystemButton data-button-name="返回角色列表" variant="ghost" @click="goBackToRoleList">返回角色列表</SystemButton>
+          <SystemButton data-button-name="返回角色列表" variant="ghost" @click="goBackToRoleList">返回角色列表
+          </SystemButton>
         </div>
       </section>
 
@@ -160,7 +161,8 @@ onMounted(fetchAll)
           </SystemButton>
         </div>
 
-        <SystemDynamicQueryBar :loading="loading" :query="allocatedQuery" @reset="handleAllocatedReset" @search="handleAllocatedSearch" />
+        <SystemDynamicQueryBar :loading="loading" :query="allocatedQuery" @reset="handleAllocatedReset"
+                               @search="handleAllocatedSearch"/>
 
         <div v-if="hasAllocatedRows" class="table-wrap system-table-layout-wrap">
           <table class="role-table system-table--managed">
@@ -204,7 +206,8 @@ onMounted(fetchAll)
               </td>
               <SystemAuditTableColumns :fields="['createTime']" :row="row" mode="cells"/>
               <td>
-                <SystemButton data-button-name="移除" variant="danger" @click="handleRemoveUser(row.userId)">移除</SystemButton>
+                <SystemButton data-button-name="移除" variant="danger" @click="handleRemoveUser(row.userId)">移除
+                </SystemButton>
               </td>
             </tr>
             </tbody>
@@ -227,13 +230,15 @@ onMounted(fetchAll)
             <h3>待分配用户</h3>
             <p class="hk-card-desc">当前共 {{ candidateTotal }} 位用户可加入该角色。</p>
           </div>
-          <SystemButton :disabled="syncing || !selectedCandidateIds.length" data-button-name="批量分配" variant="primary"
+          <SystemButton :disabled="syncing || !selectedCandidateIds.length" data-button-name="批量分配"
+                        variant="primary"
                         @click="handleAssignSelected">
             {{ syncing ? '处理中...' : `批量分配 (${selectedCandidateIds.length})` }}
           </SystemButton>
         </div>
 
-        <SystemDynamicQueryBar :loading="loading" :query="candidateQuery" @reset="handleCandidateReset" @search="handleCandidateSearch" />
+        <SystemDynamicQueryBar :loading="loading" :query="candidateQuery" @reset="handleCandidateReset"
+                               @search="handleCandidateSearch"/>
 
         <div v-if="hasCandidateRows" class="table-wrap system-table-layout-wrap">
           <table class="role-table system-table--managed">

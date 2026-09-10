@@ -1,7 +1,7 @@
 package com.hk.system.service.impl;
 
-import com.hk.common.core.mybatis.service.BatchServiceImpl;
 import com.hk.common.core.exception.ServiceException;
+import com.hk.common.core.mybatis.service.BatchServiceImpl;
 import com.hk.system.domain.MenuPage;
 import com.hk.system.domain.Page;
 import com.hk.system.domain.dto.PageDTO;

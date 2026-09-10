@@ -10,7 +10,9 @@ withDefaults(defineProps<{
 </script>
 
 <template>
-  <SharedSystemButton :disabled="disabled" :size="size" :type="type" :variant="variant"><slot/></SharedSystemButton>
+  <SharedSystemButton :disabled="disabled" :size="size" :type="type" :variant="variant">
+    <slot/>
+  </SharedSystemButton>
 </template>
 
 <style scoped>

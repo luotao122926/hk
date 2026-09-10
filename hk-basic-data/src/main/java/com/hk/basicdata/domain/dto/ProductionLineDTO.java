@@ -43,6 +43,13 @@ public class ProductionLineDTO extends BaseDTO {
     private Long orgId;
 
     /**
+     * 所属组织编码。
+     */
+    @NotBlank(message = "组织编码不能为空")
+    @Size(max = 64, message = "组织编码不能超过64个字符")
+    private String orgCode;
+
+    /**
      * 所属组织名称。
      */
     @NotBlank(message = "组织名称不能为空")

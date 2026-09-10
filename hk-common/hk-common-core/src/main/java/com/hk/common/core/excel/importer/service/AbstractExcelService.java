@@ -5,15 +5,19 @@ import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.hk.common.core.constant.SecurityConstants;
 import com.hk.common.core.context.SecurityContextHolder;
-import com.hk.common.core.exception.ServiceException;
+import com.hk.common.core.annotation.Excel;
 import com.hk.common.core.excel.export.ExportStrategy;
 import com.hk.common.core.excel.importer.model.ImportResult;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
 import com.hk.common.core.excel.importer.strategy.ImportStrategy;
+import com.hk.common.core.excel.processor.ExcelFieldDefinition;
+import com.hk.common.core.excel.processor.ExcelProcessor;
+import com.hk.common.core.excel.processor.ExcelProcessorType;
+import com.hk.common.core.excel.processor.UseExcelProcessor;
+import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.utils.ServletUtils;
 import com.hk.common.core.utils.StringUtils;
 import com.hk.common.core.utils.bean.BeanValidators;
-import com.hk.common.core.utils.poi.ExcelUtil;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Validator;
@@ -22,8 +26,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.beans.PropertyDescriptor;
 import java.io.IOException;
 import java.lang.reflect.Field;
+import java.lang.reflect.Modifier;
 import java.util.*;
 
 /**
@@ -42,6 +48,9 @@ public abstract class AbstractExcelService<T, M extends IService<T>> implements 
 
     @Resource
     protected ImportLogService importLogService;
+
+    @Resource
+    private List<ExcelProcessor> excelProcessors;
 
     /**
      * 获取业务实体服务。
@@ -79,6 +88,16 @@ public abstract class AbstractExcelService<T, M extends IService<T>> implements 
     }
 
     /**
+     * 校验当前导入批次内的数据重复性。
+     *
+     * @param item    待校验的数据
+     * @param context 导入校验上下文
+     * @param errors  当前行错误集合
+     */
+    protected void validateBatchUnique(T item, ImportValidationContext<T> context, List<String> errors) {
+    }
+
+    /**
      * 数据唯一性校验
      *
      * @param item    导入数据
@@ -86,6 +105,21 @@ public abstract class AbstractExcelService<T, M extends IService<T>> implements 
      * @param errors  错误列表
      */
     protected void validateUniqueness(T item, ImportValidationContext<T> context, List<String> errors) {
+    }
+
+    /**
+     * 在逐行校验前准备批次级校验数据。
+     *
+     * <p>子类应在此处一次性加载唯一性和外键校验所需的数据，逐行校验阶段只允许读取上下文，
+     * 不应再次访问数据库。</p>
+     *
+     * @param dataList      导入数据集合
+     * @param updateSupport 是否支持更新
+     * @param operName      操作人
+     * @param attributes    批次共享属性
+     */
+    protected void prepareValidation(List<T> dataList, boolean updateSupport, String operName,
+                                     Map<String, Object> attributes) {
     }
 
     /**
@@ -118,7 +152,10 @@ public abstract class AbstractExcelService<T, M extends IService<T>> implements 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public ImportResult importData(MultipartFile file, boolean updateSupport, String operName) throws IOException {
-        List<T> dataList = buildExcelUtil().importExcel(file.getInputStream());
+        List<ExcelFieldDefinition> fields = resolveExcelFields(Set.of(), Excel.Type.IMPORT);
+        List<?> excelData = getExcelProcessor().importExcel(
+                file.getInputStream(), getEntityClass(), fields);
+        List<T> dataList = excelData.stream().map(this::convertToPersistence).toList();
         return importData(dataList, updateSupport, operName);
     }
 
@@ -145,6 +182,7 @@ public abstract class AbstractExcelService<T, M extends IService<T>> implements 
 
         StringBuilder errorBuilder = new StringBuilder();
         Map<String, Object> sharedAttributes = new HashMap<>();
+        prepareValidation(dataList, updateSupport, operName, sharedAttributes);
         List<T> validData = new ArrayList<>();
         for (int i = 0; i < dataList.size(); i++) {
             T item = dataList.get(i);
@@ -157,6 +195,7 @@ public abstract class AbstractExcelService<T, M extends IService<T>> implements 
             } else {
                 validateBean(item, errors);
                 validateFieldLegal(item, context, errors);
+                validateBatchUnique(item, context, errors);
                 validateForeignKey(item, context, errors);
                 validateUniqueness(item, context, errors);
             }
@@ -194,7 +233,8 @@ public abstract class AbstractExcelService<T, M extends IService<T>> implements 
      */
     @Override
     public void importTemplate(HttpServletResponse response) throws IOException {
-        buildExcelUtil().importTemplateExcel(response, getSheetName());
+        List<ExcelFieldDefinition> fields = resolveExcelFields(Set.of(), Excel.Type.EXPORT);
+        getExcelProcessor().exportTemplate(response, getEntityClass(), getSheetName(), fields);
     }
 
     /**
@@ -204,9 +244,14 @@ public abstract class AbstractExcelService<T, M extends IService<T>> implements 
      * @param data     导出实体集合
      */
     @Override
-    public void export(HttpServletResponse response, List<T> data) {
-        ExcelUtil<T> util = buildStrictExportUtil();
-        util.exportExcel(response, data, getSheetName());
+    public void export(HttpServletResponse response, List<T> data) throws IOException {
+        List<ExcelFieldDefinition> fields = resolveExportFields();
+        @SuppressWarnings("unchecked")
+        List<T> excelData = data == null
+                ? List.of()
+                : (List<T>) data.stream().map(this::convertToExcel).toList();
+        getExcelProcessor().exportExcel(response, excelData, getEntityClass(),
+                getSheetName(), fields);
     }
 
     /**
@@ -215,9 +260,9 @@ public abstract class AbstractExcelService<T, M extends IService<T>> implements 
      * @param response HTTP 响应
      */
     @Override
-    public void exportTemplate(HttpServletResponse response) {
-        ExcelUtil<T> util = buildStrictExportUtil();
-        util.exportExcel(response, new ArrayList<>(), getSheetName());
+    public void exportTemplate(HttpServletResponse response) throws IOException {
+        getExcelProcessor().exportTemplate(response, getEntityClass(), getSheetName(),
+                resolveExportFields());
     }
 
     /**
@@ -228,7 +273,7 @@ public abstract class AbstractExcelService<T, M extends IService<T>> implements 
      * @param operName      操作人
      */
     protected void saveData(List<T> dataList, boolean updateSupport, String operName) {
-        TableInfo tableInfo = TableInfoHelper.getTableInfo(getEntityClass());
+        TableInfo tableInfo = resolveTableInfo();
         if (tableInfo == null || StringUtils.isEmpty(tableInfo.getKeyProperty())) {
             throw new ServiceException("Excel实体未配置主键: " + getEntityClass().getName());
         }
@@ -253,28 +298,171 @@ public abstract class AbstractExcelService<T, M extends IService<T>> implements 
     }
 
     /**
-     * 根据当前页面列权限创建严格模式导出工具。
+     * 获取 Excel 模型对应的持久化实体元数据。
      *
-     * @return 严格模式导出工具
+     * @return 数据库实体元数据
      */
-    private ExcelUtil<T> buildStrictExportUtil() {
-        String scopeKey = requiredHeader("X-System-Id") + ":" + requiredHeader("X-Menu-Id") + ":"
-                + requiredHeader("X-Page-Id");
+    private TableInfo resolveTableInfo() {
+        Class<?> type = resolvePersistenceEntityClass();
+        while (type != null) {
+            TableInfo tableInfo = TableInfoHelper.getTableInfo(type);
+            if (tableInfo != null) {
+                return tableInfo;
+            }
+            type = type.getSuperclass();
+        }
+        return null;
+    }
+
+    /**
+     * 将独立 Excel 模型转换为数据库实体。
+     *
+     * @param source Excel 模型
+     * @return 数据库实体
+     */
+    @SuppressWarnings("unchecked")
+    private T convertToPersistence(Object source) {
+        if (source == null) {
+            return null;
+        }
+        Class<?> targetType = resolvePersistenceEntityClass();
+        try {
+            Object target = targetType.getDeclaredConstructor().newInstance();
+            BeanWrapperImpl sourceWrapper = new BeanWrapperImpl(source);
+            BeanWrapperImpl targetWrapper = new BeanWrapperImpl(target);
+            for (PropertyDescriptor descriptor : sourceWrapper.getPropertyDescriptors()) {
+                String name = descriptor.getName();
+                if (!"class".equals(name) && targetWrapper.isWritableProperty(name)
+                        && sourceWrapper.isReadableProperty(name)) {
+                    targetWrapper.setPropertyValue(name, sourceWrapper.getPropertyValue(name));
+                }
+            }
+            return (T) target;
+        } catch (ReflectiveOperationException ex) {
+            throw new ServiceException("Excel模型转换失败: " + ex.getMessage());
+        }
+    }
+
+    /**
+     * 将数据库实体转换为独立 Excel 模型。
+     *
+     * @param source 数据库实体
+     * @return Excel 模型
+     */
+    @SuppressWarnings("unchecked")
+    private Object convertToExcel(T source) {
+        if (source == null) {
+            return null;
+        }
+        try {
+            Object target = getEntityClass().getDeclaredConstructor().newInstance();
+            BeanWrapperImpl sourceWrapper = new BeanWrapperImpl(source);
+            BeanWrapperImpl targetWrapper = new BeanWrapperImpl(target);
+            for (PropertyDescriptor descriptor : sourceWrapper.getPropertyDescriptors()) {
+                String name = descriptor.getName();
+                if (!"class".equals(name) && targetWrapper.isWritableProperty(name)
+                        && sourceWrapper.isReadableProperty(name)) {
+                    targetWrapper.setPropertyValue(name, sourceWrapper.getPropertyValue(name));
+                }
+            }
+            return target;
+        } catch (ReflectiveOperationException ex) {
+            throw new ServiceException("实体转换失败: " + ex.getMessage());
+        }
+    }
+
+    /**
+     * 根据 Excel 模型名称解析数据库实体类型。
+     *
+     * @return 数据库实体类型
+     */
+    private Class<?> resolvePersistenceEntityClass() {
+        String excelName = getEntityClass().getName();
+        if (excelName.endsWith("Excel")) {
+            String entityName = excelName.substring(0, excelName.length() - "Excel".length())
+                    .replace(".domain.excel.", ".domain.");
+            try {
+                return Class.forName(entityName);
+            } catch (ClassNotFoundException ex) {
+                throw new ServiceException("找不到 Excel 对应的数据库实体: " + entityName);
+            }
+        }
+        return getEntityClass();
+    }
+
+    /**
+     * 获取当前Excel策略使用的文件处理器。
+     *
+     * @return Excel文件处理器
+     */
+    protected ExcelProcessor getExcelProcessor() {
+        ExcelProcessorType processorType = ExcelProcessorType.POI;
+        UseExcelProcessor annotation = getClass().getAnnotation(UseExcelProcessor.class);
+        if (annotation != null) {
+            processorType = annotation.value();
+        }
+        ExcelProcessorType selectedType = processorType;
+        return excelProcessors.stream()
+                .filter(processor -> processor.getType() == selectedType)
+                .findFirst()
+                .orElseThrow(() -> new ServiceException("未找到Excel文件处理器: " + selectedType));
+    }
+
+    /**
+     * 获取当前页面允许导出的字段定义。
+     *
+     * @return 已完成权限过滤的Excel字段
+     */
+    protected List<ExcelFieldDefinition> resolveExportFields() {
+        String scopeKey = requiredHeader("X-System-Id") + ":" + requiredHeader("X-Menu-Id") + ":" + requiredHeader("X-Page-Id");
         @SuppressWarnings("unchecked")
         Map<String, Set<String>> scopes = SecurityContextHolder.get(
                 SecurityConstants.COLUMN_PERMISSION_SCOPES, Map.class);
         Set<String> allowedCodes = scopes == null ? Set.of() : scopes.getOrDefault(scopeKey, Set.of());
-        Set<String> entityFields = new HashSet<>();
-        for (Class<?> type = getEntityClass(); type != null; type = type.getSuperclass()) {
-            Arrays.stream(type.getDeclaredFields()).map(Field::getName).forEach(entityFields::add);
-        }
-        String[] fields = allowedCodes.stream().filter(entityFields::contains).distinct().toArray(String[]::new);
-        if (fields.length == 0) {
+        List<ExcelFieldDefinition> fields = resolveExcelFields(allowedCodes, Excel.Type.EXPORT);
+        if (fields.isEmpty()) {
             throw new ServiceException("当前页面没有可导出的列权限");
         }
-        ExcelUtil<T> util = buildExcelUtil();
-        util.showColumnStrict(fields);
-        return util;
+        return fields;
+    }
+
+    /**
+     * 扫描Excel模型字段并完成字段权限过滤。
+     *
+     * @param allowedFields 允许使用的属性名称，空集合表示不进行权限过滤
+     * @param operationType Excel字段使用类型
+     * @return Excel字段定义
+     */
+    protected List<ExcelFieldDefinition> resolveExcelFields(
+            Set<String> allowedFields, Excel.Type operationType) {
+        List<ExcelFieldDefinition> definitions = new ArrayList<>();
+        int defaultOrder = 0;
+        for (Class<?> type = getEntityClass(); type != null && type != Object.class;
+             type = type.getSuperclass()) {
+            Field[] declaredFields = type.getDeclaredFields();
+            for (Field field : declaredFields) {
+                if (field.isSynthetic() || Modifier.isStatic(field.getModifiers())) {
+                    continue;
+                }
+                if (!allowedFields.isEmpty() && !allowedFields.contains(field.getName())) {
+                    continue;
+                }
+                Excel excel = field.getAnnotation(Excel.class);
+                if (excel != null && excel.type() != Excel.Type.ALL
+                        && excel.type() != operationType) {
+                    continue;
+                }
+                String headerName = excel == null || StringUtils.isEmpty(excel.name())
+                        ? field.getName() : excel.name();
+                int order = excel == null || excel.sort() == Integer.MAX_VALUE
+                        ? Integer.MAX_VALUE / 2 + defaultOrder : excel.sort();
+                definitions.add(new ExcelFieldDefinition(
+                        field.getName(), headerName, order, field, excel));
+                defaultOrder++;
+            }
+        }
+        definitions.sort(Comparator.comparingInt(ExcelFieldDefinition::order));
+        return definitions;
     }
 
     /**
@@ -299,7 +487,7 @@ public abstract class AbstractExcelService<T, M extends IService<T>> implements 
      * @return 标准化后的请求头值
      */
     private String requiredHeader(String name) {
-        String value = ServletUtils.getRequest().getHeader(name);
+        String value = Objects.requireNonNull(ServletUtils.getRequest()).getHeader(name);
         if (!StringUtils.hasText(value)) {
             throw new ServiceException("导出请求缺少页面权限上下文: " + name);
         }
@@ -329,15 +517,6 @@ public abstract class AbstractExcelService<T, M extends IService<T>> implements 
         if (existedRowNum != null) {
             errors.add(label + "重复，首次出现于第" + existedRowNum + "行");
         }
-    }
-
-    /**
-     * 创建当前实体类型的 Excel 工具。
-     *
-     * @return Excel 工具
-     */
-    protected ExcelUtil<T> buildExcelUtil() {
-        return new ExcelUtil<>(getEntityClass());
     }
 
     /**

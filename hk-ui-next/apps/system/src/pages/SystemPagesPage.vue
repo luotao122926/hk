@@ -61,11 +61,11 @@ onMounted(async () => {
           </template>
           <template #moreActions>
             <SystemExcelActions
+                :has-rows="state.rows.length > 0"
+                :query="state.query"
                 business-type="page"
                 embedded
                 filename="页面数据.xlsx"
-                :has-rows="state.rows.length > 0"
-                :query="state.query"
                 service-name="system"
                 @imported="state.fetchPages"
             />
@@ -131,10 +131,15 @@ onMounted(async () => {
               <SystemAuditTableColumns :row="row" mode="cells"/>
               <td>
                 <div class="catalog-row-actions">
-                  <SystemButton data-button-name="编辑" variant="ghost" @click="state.openEditForm(row.pageId || '')">编辑</SystemButton>
-                  <SystemButton data-button-name="删除" variant="danger" @click="remove(row.pageId || '', row.pageName)">删除</SystemButton>
+                  <SystemButton data-button-name="编辑" variant="ghost" @click="state.openEditForm(row.pageId || '')">
+                    编辑
+                  </SystemButton>
+                  <SystemButton data-button-name="删除" variant="danger"
+                                @click="remove(row.pageId || '', row.pageName)">删除
+                  </SystemButton>
                   <SystemMoreActions>
-                    <SystemButton data-button-name="复制" variant="ghost" @click="state.openCopyForm(row)">复制</SystemButton>
+                    <SystemButton data-button-name="复制" variant="ghost" @click="state.openCopyForm(row)">复制
+                    </SystemButton>
                   </SystemMoreActions>
                 </div>
               </td>

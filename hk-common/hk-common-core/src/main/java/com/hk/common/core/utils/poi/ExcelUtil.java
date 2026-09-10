@@ -1,9 +1,11 @@
 package com.hk.common.core.utils.poi;
 
 import com.hk.common.core.annotation.Excel;
-import com.hk.common.core.annotation.Excel.ColumnType;
 import com.hk.common.core.annotation.Excel.Type;
 import com.hk.common.core.annotation.Excels;
+import com.hk.common.core.excel.converter.ExcelCellType;
+import com.hk.common.core.excel.converter.ExcelConverter;
+import com.hk.common.core.excel.converter.ExcelConverterFactory;
 import com.hk.common.core.exception.UtilException;
 import com.hk.common.core.text.Convert;
 import com.hk.common.core.utils.DateUtils;
@@ -27,9 +29,7 @@ import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.lang.reflect.Field;
-import java.lang.reflect.Method;
-import java.lang.reflect.ParameterizedType;
+import java.lang.reflect.*;
 import java.math.BigDecimal;
 import java.text.DecimalFormat;
 import java.time.LocalDate;
@@ -74,7 +74,7 @@ public class ExcelUtil<T> {
     /**
      * 单元格样式缓存
      */
-    private Map<String, CellStyle> cellStyleCache = new HashMap<String, CellStyle>();
+    private final Map<String, CellStyle> cellStyleCache = new HashMap<>();
 
     /**
      * 工作表名称
@@ -114,7 +114,7 @@ public class ExcelUtil<T> {
     /**
      * 当前行号
      */
-    private int rownum;
+    private int rowNum;
 
     /**
      * 标题
@@ -149,7 +149,7 @@ public class ExcelUtil<T> {
     /**
      * 统计列表
      */
-    private Map<Integer, Double> statistics = new HashMap<Integer, Double>();
+    private final Map<Integer, Double> statistics = new HashMap<>();
 
     public ExcelUtil(Class<T> clazz) {
         this.clazz = clazz;
@@ -220,7 +220,7 @@ public class ExcelUtil<T> {
             if (StringUtils.containsAny(propertyValue, separator)) {
                 for (String value : propertyValue.split(separator)) {
                     if (itemArray[0].equals(value)) {
-                        propertyString.append(itemArray[1] + separator);
+                        propertyString.append(itemArray[1]).append(separator);
                         break;
                     }
                 }
@@ -249,7 +249,7 @@ public class ExcelUtil<T> {
             if (StringUtils.containsAny(propertyValue, separator)) {
                 for (String value : propertyValue.split(separator)) {
                     if (itemArray[1].equals(value)) {
-                        propertyString.append(itemArray[0] + separator);
+                        propertyString.append(itemArray[0]).append(separator);
                         break;
                     }
                 }
@@ -290,7 +290,7 @@ public class ExcelUtil<T> {
 
     public void init(List<T> list, String sheetName, String title, Type type) {
         if (list == null) {
-            list = new ArrayList<T>();
+            list = new ArrayList<>();
         }
         this.list = list;
         this.sheetName = sheetName;
@@ -313,7 +313,7 @@ public class ExcelUtil<T> {
                     titleLastCol = titleLastCol + currentSubFields.size() - 1;
                 }
             }
-            Row titleRow = sheet.createRow(rownum == 0 ? rownum++ : 0);
+            Row titleRow = sheet.createRow(rowNum == 0 ? rowNum++ : 0);
             titleRow.setHeightInPoints(30);
             Cell titleCell = titleRow.createCell(0);
             titleCell.setCellStyle(styles.get("title"));
@@ -327,7 +327,7 @@ public class ExcelUtil<T> {
      */
     public void createSubHead() {
         if (isSubList()) {
-            Row subRow = sheet.createRow(rownum);
+            Row subRow = sheet.createRow(rowNum);
             int column = 0;
             for (Object[] objects : fields) {
                 Field field = (Field) objects[0];
@@ -339,7 +339,7 @@ public class ExcelUtil<T> {
                     cell.setCellStyle(cellStyle);
                     int subFieldSize = subFieldsMap != null ? subFieldsMap.get(field.getName()).size() : 0;
                     if (subFieldSize > 1) {
-                        CellRangeAddress cellAddress = new CellRangeAddress(rownum, rownum, column, column + subFieldSize - 1);
+                        CellRangeAddress cellAddress = new CellRangeAddress(rowNum, rowNum, column, column + subFieldSize - 1);
                         sheet.addMergedRegion(cellAddress);
                     }
                     column += subFieldSize;
@@ -349,7 +349,7 @@ public class ExcelUtil<T> {
                     cell.setCellStyle(cellStyle);
                 }
             }
-            rownum++;
+            rowNum++;
         }
     }
 
@@ -446,12 +446,22 @@ public class ExcelUtil<T> {
                     Excel attr = (Excel) entry.getValue()[1];
                     // 取得类型,并根据对象类型设置值.
                     Class<?> fieldType = field.getType();
+                    ExcelConverter converter = ExcelConverterFactory.get(attr);
+                    val = converter.importValue(val, field, attr);
+                    if (converter.isFinalImportValue()) {
+                        String propertyName = field.getName();
+                        if (StringUtils.isNotEmpty(attr.targetAttr())) {
+                            propertyName = field.getName() + "." + attr.targetAttr();
+                        }
+                        ReflectUtils.invokeSetter(entity, propertyName, val);
+                        continue;
+                    }
                     if (String.class == fieldType) {
                         String s = Convert.toStr(val);
                         if (s.matches("^\\d+\\.0$")) {
                             val = StringUtils.substringBefore(s, ".0");
                         } else {
-                            String dateFormat = field.getAnnotation(Excel.class).dateFormat();
+                            String dateFormat = attr.dateFormat();
                             if (StringUtils.isNotEmpty(dateFormat)) {
                                 val = parseDateToStr(dateFormat, val);
                             } else {
@@ -477,18 +487,14 @@ public class ExcelUtil<T> {
                     } else if (Boolean.TYPE == fieldType || Boolean.class == fieldType) {
                         val = Convert.toBool(val, false);
                     }
-                    if (StringUtils.isNotNull(fieldType)) {
-                        String propertyName = field.getName();
-                        if (StringUtils.isNotEmpty(attr.targetAttr())) {
-                            propertyName = field.getName() + "." + attr.targetAttr();
-                        }
-                        if (StringUtils.isNotEmpty(attr.readConverterExp())) {
-                            val = reverseByExp(Convert.toStr(val), attr.readConverterExp(), attr.separator());
-                        } else if (!attr.handler().equals(ExcelHandlerAdapter.class)) {
-                            val = dataFormatHandlerAdapter(val, attr, null);
-                        }
-                        ReflectUtils.invokeSetter(entity, propertyName, val);
+                    String propertyName = field.getName();
+                    if (StringUtils.isNotEmpty(attr.targetAttr())) {
+                        propertyName = field.getName() + "." + attr.targetAttr();
                     }
+                    if (!attr.handler().equals(ExcelHandlerAdapter.class)) {
+                        val = dataFormatHandlerAdapter(val, attr, null);
+                    }
+                    ReflectUtils.invokeSetter(entity, propertyName, val);
                 }
                 list.add(entity);
             }
@@ -515,7 +521,6 @@ public class ExcelUtil<T> {
      * @param list      导出数据集合
      * @param sheetName 工作表的名称
      * @param title     标题
-     * @return 结果
      */
     public void exportExcel(HttpServletResponse response, List<T> list, String sheetName, String title) {
         response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
@@ -541,7 +546,7 @@ public class ExcelUtil<T> {
         this.sheetName = sheetName;
         this.title = title != null ? title : "";
         this.type = Type.EXPORT;
-        this.rownum = 0;
+        this.rowNum = 0;
         this.wb = wb;
         this.sheet = wb.createSheet(sheetName);
         createExcelField();
@@ -554,7 +559,6 @@ public class ExcelUtil<T> {
      * 对list数据源将其里面的数据导入到excel表单
      *
      * @param sheetName 工作表的名称
-     * @return 结果
      */
     public void importTemplateExcel(HttpServletResponse response, String sheetName) {
         importTemplateExcel(response, sheetName, StringUtils.EMPTY);
@@ -577,7 +581,6 @@ public class ExcelUtil<T> {
     /**
      * 对list数据源将其里面的数据导入到excel表单
      *
-     * @return 结果
      */
     public void exportExcel(HttpServletResponse response) {
         try {
@@ -600,7 +603,7 @@ public class ExcelUtil<T> {
             createSheet(sheetNo, index);
 
             // 产生一行
-            Row row = sheet.createRow(rownum);
+            Row row = sheet.createRow(rowNum);
             int column = 0;
             // 写入各个字段的列头名称
             for (Object[] os : fields) {
@@ -632,10 +635,10 @@ public class ExcelUtil<T> {
     public void fillExcelData(int index) {
         int startNo = index * sheetSize;
         int endNo = Math.min(startNo + sheetSize, list.size());
-        int currentRowNum = rownum + 1; // 从标题行后开始
+        int currentrowNum = rowNum + 1; // 从标题行后开始
 
         for (int i = startNo; i < endNo; i++) {
-            Row row = sheet.createRow(currentRowNum);
+            Row row = sheet.createRow(currentrowNum);
             T vo = (T) list.get(i);
             int column = 0;
             int maxSubListSize = getCurrentMaxSubListSize(vo);
@@ -649,9 +652,9 @@ public class ExcelUtil<T> {
                         if (subList != null && !subList.isEmpty()) {
                             int subIndex = 0;
                             for (Object subVo : subList) {
-                                Row subRow = sheet.getRow(currentRowNum + subIndex);
+                                Row subRow = sheet.getRow(currentrowNum + subIndex);
                                 if (subRow == null) {
-                                    subRow = sheet.createRow(currentRowNum + subIndex);
+                                    subRow = sheet.createRow(currentrowNum + subIndex);
                                 }
 
                                 int subColumn = column;
@@ -670,12 +673,12 @@ public class ExcelUtil<T> {
                     // 创建单元格并设置值
                     addCell(excel, row, vo, field, column);
                     if (maxSubListSize > 1 && excel.needMerge()) {
-                        sheet.addMergedRegion(new CellRangeAddress(currentRowNum, currentRowNum + maxSubListSize - 1, column, column));
+                        sheet.addMergedRegion(new CellRangeAddress(currentrowNum, currentrowNum + maxSubListSize - 1, column, column));
                     }
                     column++;
                 }
             }
-            currentRowNum += maxSubListSize;
+            currentrowNum += maxSubListSize;
         }
     }
 
@@ -750,7 +753,7 @@ public class ExcelUtil<T> {
 
         styles.putAll(annotationHeaderStyles(wb, styles));
 
-        styles.putAll(annotationDataStyles(wb));
+        styles.putAll(annotationDataStyles());
 
         return styles;
     }
@@ -791,11 +794,10 @@ public class ExcelUtil<T> {
     /**
      * 根据Excel注解创建表格列样式
      *
-     * @param wb 工作薄对象
      * @return 自定义样式列表
      */
-    private Map<String, CellStyle> annotationDataStyles(Workbook wb) {
-        Map<String, CellStyle> styles = new HashMap<String, CellStyle>();
+    private Map<String, CellStyle> annotationDataStyles() {
+        Map<String, CellStyle> styles = new HashMap<>();
         for (Object[] os : fields) {
             Field field = (Field) os[0];
             Excel excel = (Excel) os[1];
@@ -822,7 +824,8 @@ public class ExcelUtil<T> {
      * @param excel  注解信息
      */
     public void annotationDataStyles(Map<String, CellStyle> styles, Field field, Excel excel) {
-        String key = StringUtils.format("data_{}_{}_{}_{}_{}", excel.align(), excel.color(), excel.backgroundColor(), excel.cellType(), excel.wrapText());
+        String key = StringUtils.format("data_{}_{}_{}_{}_{}", excel.align(), excel.color(),
+                excel.backgroundColor(), ExcelConverterFactory.get(excel).cellType(), excel.wrapText());
         if (!styles.containsKey(key)) {
             CellStyle style = wb.createCellStyle();
             style.setAlignment(excel.align());
@@ -843,7 +846,7 @@ public class ExcelUtil<T> {
             dataFont.setFontHeightInPoints((short) 10);
             dataFont.setColor(excel.color().index);
             style.setFont(dataFont);
-            if (ColumnType.TEXT == excel.cellType()) {
+            if (ExcelConverterFactory.get(excel).cellType() == ExcelCellType.TEXT) {
                 DataFormat dataFormat = wb.createDataFormat();
                 style.setDataFormat(dataFormat.getFormat("@"));
             }
@@ -854,7 +857,7 @@ public class ExcelUtil<T> {
     /**
      * 创建单元格
      */
-    public Cell createHeadCell(Excel attr, Row row, int column) {
+    public void createHeadCell(Excel attr, Row row, int column) {
         // 创建列
         Cell cell = row.createCell(column);
         // 写入列信息
@@ -863,12 +866,13 @@ public class ExcelUtil<T> {
         cell.setCellStyle(styles.get(StringUtils.format("header_{}_{}", attr.headerColor(), attr.headerBackgroundColor())));
         if (isSubList()) {
             // 填充默认样式，防止合并单元格样式失效
-            sheet.setDefaultColumnStyle(column, styles.get(StringUtils.format("data_{}_{}_{}_{}_{}", attr.align(), attr.color(), attr.backgroundColor(), attr.cellType(), attr.wrapText())));
+            sheet.setDefaultColumnStyle(column, styles.get(StringUtils.format("data_{}_{}_{}_{}_{}",
+                    attr.align(), attr.color(), attr.backgroundColor(),
+                    ExcelConverterFactory.get(attr).cellType(), attr.wrapText())));
             if (attr.needMerge()) {
-                sheet.addMergedRegion(new CellRangeAddress(rownum - 1, rownum, column, column));
+                sheet.addMergedRegion(new CellRangeAddress(rowNum - 1, rowNum, column, column));
             }
         }
-        return cell;
     }
 
     /**
@@ -879,7 +883,9 @@ public class ExcelUtil<T> {
      * @param cell  单元格信息
      */
     public void setCellVo(Object value, Excel attr, Cell cell) {
-        if (ColumnType.STRING == attr.cellType() || ColumnType.TEXT == attr.cellType()) {
+        ExcelCellType cellType = ExcelConverterFactory.get(attr).cellType();
+        if (ExcelCellType.AUTO == cellType || ExcelCellType.STRING == cellType
+                || ExcelCellType.TEXT == cellType) {
             String cellValue = Convert.toStr(value);
             // 对于任何以表达式触发字符 =-+@开头的单元格，直接使用tab字符作为前缀，防止CSV注入。
             if (StringUtils.startsWithAny(cellValue, FORMULA_STR)) {
@@ -889,11 +895,11 @@ public class ExcelUtil<T> {
                 cellValue = StringUtils.EMPTY;
             }
             cell.setCellValue(StringUtils.isNull(cellValue) ? attr.defaultValue() : cellValue + attr.suffix());
-        } else if (ColumnType.NUMERIC == attr.cellType()) {
+        } else if (ExcelCellType.NUMERIC == cellType) {
             if (StringUtils.isNotNull(value)) {
                 cell.setCellValue(StringUtils.contains(Convert.toStr(value), ".") ? Convert.toDouble(value) : Convert.toInt(value));
             }
-        } else if (ColumnType.IMAGE == attr.cellType()) {
+        } else if (ExcelCellType.IMAGE == cellType) {
             ClientAnchor anchor = new XSSFClientAnchor(0, 0, 0, 0, (short) cell.getColumnIndex(), cell.getRow().getRowNum(), (short) (cell.getColumnIndex() + 1), cell.getRow().getRowNum() + 1);
             String imagePath = Convert.toStr(value);
             if (StringUtils.isNotEmpty(imagePath)) {
@@ -921,7 +927,7 @@ public class ExcelUtil<T> {
      * 创建表格样式
      */
     public void setDataValidation(Excel attr, Row row, int column) {
-        if (attr.name().indexOf("注：") >= 0) {
+        if (attr.name().contains("注：")) {
             sheet.setColumnWidth(column, 6000);
         } else {
             // 设置列宽
@@ -942,7 +948,7 @@ public class ExcelUtil<T> {
      * 添加单元格
      */
     @SuppressWarnings("deprecation")
-    public Cell addCell(Excel attr, Row row, T vo, Field field, int column) {
+    public void addCell(Excel attr, Row row, T vo, Field field, int column) {
         Cell cell = null;
         try {
             // 设置行高
@@ -956,32 +962,31 @@ public class ExcelUtil<T> {
                         sheet.addMergedRegion(new CellRangeAddress(subMergedFirstRowNum, subMergedLastRowNum, column, column));
                     }
                 }
-                cell.setCellStyle(styles.get(StringUtils.format("data_{}_{}_{}_{}_{}", attr.align(), attr.color(), attr.backgroundColor(), attr.cellType(), attr.wrapText())));
+                cell.setCellStyle(styles.get(StringUtils.format("data_{}_{}_{}_{}_{}",
+                        attr.align(), attr.color(), attr.backgroundColor(),
+                        ExcelConverterFactory.get(attr).cellType(), attr.wrapText())));
 
                 // 用于读取对象中的属性
                 Object value = getTargetValue(vo, field, attr);
+                ExcelConverter converter = ExcelConverterFactory.get(attr);
+                Object exportValue = converter.exportValue(value, field, attr);
                 String dateFormat = attr.dateFormat();
-                String readConverterExp = attr.readConverterExp();
-                String separator = attr.separator();
-                if (StringUtils.isNotEmpty(dateFormat) && StringUtils.isNotNull(value)) {
+                if (StringUtils.isNotEmpty(dateFormat) && StringUtils.isNotNull(exportValue)) {
                     cell.setCellStyle(createCellStyle(cell.getCellStyle(), dateFormat));
-                    cell.setCellValue(parseDateToStr(dateFormat, value));
-                } else if (StringUtils.isNotEmpty(readConverterExp) && StringUtils.isNotNull(value)) {
-                    cell.setCellValue(convertByExp(Convert.toStr(value), readConverterExp, separator));
-                } else if (value instanceof BigDecimal && -1 != attr.scale()) {
-                    cell.setCellValue((((BigDecimal) value).setScale(attr.scale(), attr.roundingMode())).doubleValue());
+                    cell.setCellValue(parseDateToStr(dateFormat, exportValue));
+                } else if (exportValue instanceof BigDecimal && -1 != attr.scale()) {
+                    cell.setCellValue((((BigDecimal) exportValue).setScale(attr.scale(), attr.roundingMode())).doubleValue());
                 } else if (!attr.handler().equals(ExcelHandlerAdapter.class)) {
-                    cell.setCellValue(dataFormatHandlerAdapter(value, attr, cell));
+                    cell.setCellValue(dataFormatHandlerAdapter(exportValue, attr, cell));
                 } else {
                     // 设置列类型
-                    setCellVo(value, attr, cell);
+                    setCellVo(exportValue, attr, cell);
                 }
                 addStatisticsData(column, Convert.toStr(value), attr);
             }
         } catch (Exception e) {
-            log.error("导出Excel失败{}", e);
+            log.error("导出Excel失败{}", e.getMessage());
         }
-        return cell;
     }
 
     /**
@@ -1107,10 +1112,10 @@ public class ExcelUtil<T> {
     public String dataFormatHandlerAdapter(Object value, Excel excel, Cell cell) {
         try {
             Object instance = excel.handler().getDeclaredConstructor().newInstance();
-            Method formatMethod = excel.handler().getMethod("format", new Class[]{Object.class, String[].class, Cell.class, Workbook.class});
+            Method formatMethod = excel.handler().getMethod("format", Object.class, String[].class, Cell.class, Workbook.class);
             value = formatMethod.invoke(instance, value, excel.args(), cell, this.wb);
         } catch (Exception e) {
-            log.error("不能格式化数据 " + excel.handler(), e.getMessage());
+            log.error("不能格式化数据{}, {}", excel.handler(), e.getMessage());
         }
         return Convert.toStr(value);
     }
@@ -1136,7 +1141,7 @@ public class ExcelUtil<T> {
      * 创建统计行
      */
     public void addStatisticsRow() {
-        if (statistics.size() > 0) {
+        if (!statistics.isEmpty()) {
             Row row = sheet.createRow(sheet.getLastRowNum() + 1);
             Set<Integer> keys = statistics.keySet();
             Cell cell = row.createCell(0);
@@ -1240,6 +1245,9 @@ public class ExcelUtil<T> {
      * 添加字段信息
      */
     public void addField(List<Object[]> fields, Field field) {
+        if (field.isSynthetic() || java.lang.reflect.Modifier.isStatic(field.getModifiers())) {
+            return;
+        }
         // 单注解
         if (field.isAnnotationPresent(Excel.class)) {
             Excel attr = field.getAnnotation(Excel.class);
@@ -1253,6 +1261,8 @@ public class ExcelUtil<T> {
                 Class<?> subClass = (Class<?>) pt.getActualTypeArguments()[0];
                 subFieldsMap.put(fieldName, FieldUtils.getFieldsListWithAnnotation(subClass, Excel.class));
             }
+        } else if (type == null || type == Type.ALL || type == Type.EXPORT || type == Type.IMPORT) {
+            fields.add(new Object[]{field, createDefaultExcel(field)});
         }
 
         // 多注解
@@ -1273,6 +1283,36 @@ public class ExcelUtil<T> {
                 }
             }
         }
+    }
+
+    /**
+     * 为未标注 Excel 注解的字段创建默认元数据。
+     *
+     * @param field 数据字段
+     * @return 使用属性名作为列名的默认注解
+     */
+    private Excel createDefaultExcel(Field field) {
+        InvocationHandler handler = (proxy, method, args) -> {
+            String methodName = method.getName();
+            if ("name".equals(methodName)) {
+                return field.getName();
+            }
+            if ("annotationType".equals(methodName)) {
+                return Excel.class;
+            }
+            if ("toString".equals(methodName)) {
+                return "@" + Excel.class.getName() + "(name=\"" + field.getName() + "\")";
+            }
+            if ("hashCode".equals(methodName)) {
+                return field.hashCode();
+            }
+            if ("equals".equals(methodName)) {
+                return proxy == args[0];
+            }
+            return method.getDefaultValue();
+        };
+        return (Excel) Proxy.newProxyInstance(
+                Excel.class.getClassLoader(), new Class<?>[]{Excel.class}, handler);
     }
 
     /**

@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import {onMounted} from 'vue'
-import {useRoute, useRouter} from 'vue-router'
+import {useRouter} from 'vue-router'
 import {AppShell} from '@hk/ui/shell'
 import {getService, runtimeEnv} from '@hk/config/runtime'
 import {showNotice} from '@hk/core'
@@ -14,7 +14,6 @@ import SystemMoreActions from '../components/SystemMoreActions.vue'
 import {useSystemDictTypes} from '../composables/useSystemDictTypes'
 
 const service = getService('system')
-const route = useRoute()
 const router = useRouter()
 const {
   loading,
@@ -39,7 +38,7 @@ const {
 } = useSystemDictTypes()
 
 function dictDataLocation(dictId: string | number) {
-  return `/dicts/${dictId}/data?systemId=${route.query.systemId || ''}&menuId=${route.query.menuId || ''}&pageId=${route.query.pageId || ''}`
+  return `/dicts/${dictId}/data`
 }
 
 function openDictData(dictId: string | number) {
@@ -93,17 +92,18 @@ onMounted(fetchDictTypes)
           </template>
           <template #moreActions>
             <SystemExcelActions
+                :has-rows="rows.length > 0"
+                :query="query"
                 business-type="dictType"
                 embedded
                 filename="字典类型.xlsx"
-                :has-rows="rows.length > 0"
-                :query="query"
                 service-name="system"
                 @imported="fetchDictTypes"
             >
               <SystemButton data-button-name="重置" variant="secondary" @click="handleReset">重置</SystemButton>
             </SystemExcelActions>
-            <SystemButton :disabled="refreshing" data-button-name="刷新缓存" variant="query" @click="handleRefreshCache">
+            <SystemButton :disabled="refreshing" data-button-name="刷新缓存" variant="query"
+                          @click="handleRefreshCache">
               {{ refreshing ? '刷新中...' : '刷新缓存' }}
             </SystemButton>
           </template>
@@ -145,10 +145,14 @@ onMounted(fetchDictTypes)
               <SystemAuditTableColumns :fields="['createBy', 'createTime', 'remark']" :row="row" mode="cells"/>
               <td>
                 <div class="dict-row-actions">
-                  <SystemButton data-button-name="编辑" variant="ghost" @click="openEditForm(row.dictId || '')">编辑</SystemButton>
-                  <SystemButton data-button-name="删除" variant="danger" @click="handleDelete(row.dictId || '')">删除</SystemButton>
+                  <SystemButton data-button-name="编辑" variant="ghost" @click="openEditForm(row.dictId || '')">编辑
+                  </SystemButton>
+                  <SystemButton data-button-name="删除" variant="danger" @click="handleDelete(row.dictId || '')">删除
+                  </SystemButton>
                   <SystemMoreActions>
-                    <SystemButton data-button-name="数据项" variant="ghost" @click="openDictData(row.dictId || '')">数据项</SystemButton>
+                    <SystemButton data-button-name="数据项" variant="ghost" @click="openDictData(row.dictId || '')">
+                      数据项
+                    </SystemButton>
                   </SystemMoreActions>
                 </div>
               </td>

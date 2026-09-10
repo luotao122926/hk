@@ -20,7 +20,8 @@
     <resultMap id="CustomerVOResult" type="com.hk.basicdata.domain.vo.CustomerVO" extends="CustomerResult"/>
 
     <sql id="customerColumns">
-        id,
+        id
+        ,
                customer_code,
                customer_name,
                customer_level,

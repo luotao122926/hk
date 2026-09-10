@@ -128,4 +128,3 @@ export function filterPermittedColumns<T extends { key?: string; prop?: string; 
     const allowed = new Set(allowedCodes)
     return columns.filter((column) => allowed.has(String(column.key || column.prop || column.field || '')))
 }
-

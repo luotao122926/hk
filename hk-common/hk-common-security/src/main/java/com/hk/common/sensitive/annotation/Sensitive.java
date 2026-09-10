@@ -1,9 +1,9 @@
 package com.hk.common.sensitive.annotation;
 
 import com.fasterxml.jackson.annotation.JacksonAnnotationsInside;
-import tools.jackson.databind.annotation.JsonSerialize;
 import com.hk.common.sensitive.config.SensitiveJsonSerializer;
 import com.hk.common.sensitive.enums.DesensitizedType;
+import tools.jackson.databind.annotation.JsonSerialize;
 
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;

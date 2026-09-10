@@ -1,4 +1,4 @@
-export type ServiceKey = 'auth' | 'demand' | 'item' | 'system'
+export type ServiceKey = 'auth' | 'demand' | 'basicData' | 'system'
 
 export interface ServiceDefinition {
     key: ServiceKey
@@ -18,7 +18,7 @@ export const runtimeEnv = {
         auth: env.VITE_AUTH_PREFIX || '/auth',
         system: env.VITE_SYSTEM_PREFIX || '/system',
         file: env.VITE_FILE_PREFIX || '/file',
-        item: env.VITE_ITEM_PREFIX || '/item',
+        basicData: env.VITE_BASIC_DATA_PREFIX || '/basic-data',
         demand: env.VITE_DEMAND_PREFIX || '/demand',
         algorithm: env.VITE_ALGORITHM_PREFIX || '/algorithm',
         monitor: env.VITE_MONITOR_PREFIX || '/monitor'
@@ -47,10 +47,10 @@ export const services: ServiceDefinition[] = [
         accent: '#0891b2'
     },
     {
-        key: 'item',
-        title: 'Item Service',
-        description: 'Item catalog, product metadata and inventory-facing operations.',
-        prefix: runtimeEnv.prefixes.item,
+        key: 'basicData',
+        title: 'Basic Data Service',
+        description: 'Basic data, item catalog, product metadata and inventory-facing operations.',
+        prefix: runtimeEnv.prefixes.basicData,
         accent: '#7c3aed'
     },
     {

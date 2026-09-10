@@ -1,11 +1,11 @@
 package com.hk.common.message.channel.redis;
 
-import tools.jackson.databind.ObjectMapper;
 import com.hk.common.message.core.gateway.MessageInboundDispatcher;
 import com.hk.common.message.core.model.MessageEnvelope;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.connection.Message;
 import org.springframework.data.redis.connection.MessageListener;
+import tools.jackson.databind.ObjectMapper;
 
 import java.nio.charset.StandardCharsets;
 

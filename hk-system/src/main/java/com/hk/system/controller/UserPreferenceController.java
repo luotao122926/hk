@@ -14,11 +14,7 @@ import com.hk.system.service.IUserPreferenceService;
 import com.hk.system.service.support.WorkspaceThemePreferenceCodec;
 import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 当前用户个性化配置接口。

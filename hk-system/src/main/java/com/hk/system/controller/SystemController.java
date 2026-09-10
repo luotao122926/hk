@@ -7,12 +7,11 @@ import com.hk.common.core.web.page.TableDataInfo;
 import com.hk.common.log.annotation.Log;
 import com.hk.common.log.enums.BusinessType;
 import com.hk.common.security.utils.SecurityUtils;
+import com.hk.system.api.domain.dto.SystemDTO;
 import com.hk.system.convert.SystemConvert;
 import com.hk.system.domain.System;
-import com.hk.system.api.domain.dto.SystemDTO;
 import com.hk.system.domain.vo.SystemResourceTree;
 import com.hk.system.service.ISystemService;
-import com.hk.system.service.excel.SystemExcelService;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.validation.annotation.Validated;
@@ -31,8 +30,6 @@ public class SystemController extends BaseController {
 
     @Resource
     private ISystemService systemService;
-    @Resource
-    private SystemExcelService excelService;
 
     @Resource
     private SystemConvert systemConvert;
@@ -43,12 +40,6 @@ public class SystemController extends BaseController {
         startPage();
         List<System> list = systemService.selectSystemList(system);
         return getDataTable(list, systemConvert.toVoList(list));
-    }
-
-    @Log(title = "系统管理", businessType = BusinessType.EXPORT)
-    @PostMapping("/export")
-    public void export(HttpServletResponse response, SystemDTO query) {
-        excelService.export(response, excelService.selectExportData(systemConvert.toEntity(query)));
     }
 
     @GetMapping("/getInfo/{systemId}")

@@ -1,6 +1,5 @@
 package com.hk.algorithm.scheduler;
 
-import tools.jackson.databind.ObjectMapper;
 import com.hk.algorithm.config.AlgorithmExecutionProperties;
 import com.hk.algorithm.domain.AlgorithmExecutionLog;
 import com.hk.algorithm.domain.enums.AlgorithmExecutionStatus;
@@ -14,6 +13,7 @@ import com.hk.algorithm.support.AlgorithmWorkerIdentity;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
+import tools.jackson.databind.ObjectMapper;
 
 import java.nio.file.Files;
 import java.nio.file.Path;

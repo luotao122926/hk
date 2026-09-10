@@ -1,8 +1,8 @@
 package com.hk.algorithm.domain.vo;
 
+import com.hk.common.file.enums.FileStorageType;
 import lombok.Getter;
 import lombok.Setter;
-import com.hk.common.file.enums.FileStorageType;
 
 import java.time.LocalDateTime;
 

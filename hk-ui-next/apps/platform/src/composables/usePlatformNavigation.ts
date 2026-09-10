@@ -1,5 +1,5 @@
 import {computed, type Ref, shallowRef, watch} from 'vue'
-import {type PermissionMenu, type PermissionPage, type PermissionResource, setPermissionContext} from '@hk/core'
+import {getPermissionContext, type PermissionMenu, type PermissionPage, type PermissionResource, setPermissionContext} from '@hk/core'
 
 function flattenMenus(menus: PermissionMenu[]): PermissionMenu[] {
     return menus.flatMap((menu) => [menu, ...flattenMenus(menu.children || [])])
@@ -39,12 +39,8 @@ export function usePlatformNavigation(resource: Ref<PermissionResource | null>) 
         const path = page.path?.startsWith('/') ? page.path : `/${page.path || ''}`
         const basePath = import.meta.env.BASE_URL.replace(/\/$/, '')
         const routePath = path === '/' ? basePath || '/' : `${basePath}${path}`
-        const query = new URLSearchParams({
-            systemId: String(selectedSystem.value?.systemId || ''),
-            menuId: String(menu.menuId),
-            pageId: String(page.pageId)
-        })
-        window.history.replaceState(null, '', `${routePath}?${query}`)
+        // 页面地址只暴露业务路由名称，资源 ID 保存在会话权限上下文中。
+        window.history.replaceState(null, '', routePath)
         setPermissionContext({
             systemId: selectedSystem.value?.systemId,
             menuId: menu.menuId,
@@ -77,14 +73,14 @@ export function usePlatformNavigation(resource: Ref<PermissionResource | null>) 
 
     watch(systems, (availableSystems) => {
         if (!availableSystems.length) return
-        const query = new URLSearchParams(window.location.search)
-        const requestedSystemId = query.get('systemId') || selectedSystemId.value
+        const context = getPermissionContext()
+        const requestedSystemId = String(context.systemId || selectedSystemId.value || '')
         selectedSystemId.value = availableSystems.some((system) => String(system.systemId) === requestedSystemId)
             ? requestedSystemId
             : String(availableSystems[0].systemId)
-        const requestedPageId = query.get('pageId') || ''
+        const currentPath = window.location.pathname.replace(import.meta.env.BASE_URL.replace(/\/$/, ''), '') || '/'
         const requested = flattenMenus(menus.value).flatMap((menu) => flattenPages(menu.pages || []))
-            .find((page) => String(page.pageId) === requestedPageId)
+            .find((page) => String(page.path || '').replace(/^\/+/, '') === currentPath.replace(/^\/+/, ''))
         if (requested) {
             selectedPageId.value = String(requested.pageId)
             return

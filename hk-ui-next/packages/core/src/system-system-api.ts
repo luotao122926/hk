@@ -73,14 +73,16 @@ export function getSystemModuleMenus(systemId: string | number) {
 
 export async function listSystemOptions() {
     const options = await getAllCommonApiOptions('/system/system/options', {}, true)
-    return {data: options.map(option => ({
-        systemId: option.value,
-        systemCode: '',
-        systemName: option.label,
-        systemType: '0' as SystemType,
-        orderNum: 0,
-        status: '0'
-    }))}
+    return {
+        data: options.map(option => ({
+            systemId: option.value,
+            systemCode: '',
+            systemName: option.label,
+            systemType: '0' as SystemType,
+            orderNum: 0,
+            status: '0'
+        }))
+    }
 }
 
 export function createSystemModule(payload: SystemModuleRow) {

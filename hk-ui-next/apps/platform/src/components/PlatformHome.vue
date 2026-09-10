@@ -1,11 +1,19 @@
 <script lang="ts" setup>
 import {computed, onMounted, shallowRef, toRef, watch} from 'vue'
-import {type FavoritePage, type FavoritePageContext, type PermissionMenu, type PermissionPage, type PermissionResource, type UserProfile, useTenantContext} from '@hk/core'
+import {
+  type FavoritePage,
+  type FavoritePageContext,
+  type PermissionMenu,
+  type PermissionPage,
+  type PermissionResource,
+  type UserProfile,
+  useTenantContext
+} from '@hk/core'
 import PlatformSidebar from './PlatformSidebar.vue'
 import PlatformPageContextMenu from './PlatformPageContextMenu.vue'
 import PlatformPageContent from './PlatformPageContent.vue'
 import PlatformTenantSelect from './PlatformTenantSelect.vue'
-import {HistoryTabs, type HistoryTab, WorkspaceLayout} from '@hk/ui'
+import {type HistoryTab, HistoryTabs, WorkspaceLayout} from '@hk/ui'
 import {usePlatformNavigation} from '../composables/usePlatformNavigation'
 import {usePlatformHistoryTabs} from '../composables/usePlatformHistoryTabs'
 import {usePlatformFavorites} from '../composables/usePlatformFavorites'
@@ -87,7 +95,12 @@ async function toggleFavorite() {
 function selectFavorite(favorite: FavoritePage) {
   showBlankPage.value = false
   navigation.selectPageContext(favorite.systemId, favorite.menuId, favorite.pageId)
-  history.openPage({systemId: favorite.systemId, menuId: favorite.menuId, pageId: favorite.pageId, title: favorite.pageName})
+  history.openPage({
+    systemId: favorite.systemId,
+    menuId: favorite.menuId,
+    pageId: favorite.pageId,
+    title: favorite.pageName
+  })
 }
 
 function selectPage(menu: PermissionMenu, page: PermissionPage) {
@@ -128,7 +141,10 @@ function handleTabAction(action: 'refresh' | 'close-current' | 'close-others' | 
   else if (action === 'close-others' && tab) {
     history.retainTab(tab.id)
     history.activate(tab)
-  } else if (action === 'close-all') { history.clearTabs(); showBlankPage.value = true }
+  } else if (action === 'close-all') {
+    history.clearTabs();
+    showBlankPage.value = true
+  }
 }
 
 function handleSystemChange(systemId: string | number) {
@@ -179,26 +195,26 @@ onMounted(() => {
   >
     <template #sidebar>
       <PlatformSidebar
-        v-model:collapsed="sidebarCollapsed"
-        :menus="navigation.menus.value"
-        :favorites="favorites.favorites.value"
-        :favorites-loading="favorites.loading.value"
-        :selected-page-id="navigation.selectedPageId.value"
-        :selected-system-id="navigation.selectedSystemId.value"
-        :systems="navigation.systems.value"
-        @select-page="selectPage"
-        @favorite-contextmenu="openFavoriteContextMenu"
-        @select-favorite="selectFavorite"
-        @select-system="handleSystemChange"
+          v-model:collapsed="sidebarCollapsed"
+          :favorites="favorites.favorites.value"
+          :favorites-loading="favorites.loading.value"
+          :menus="navigation.menus.value"
+          :selected-page-id="navigation.selectedPageId.value"
+          :selected-system-id="navigation.selectedSystemId.value"
+          :systems="navigation.systems.value"
+          @select-page="selectPage"
+          @favorite-contextmenu="openFavoriteContextMenu"
+          @select-favorite="selectFavorite"
+          @select-system="handleSystemChange"
       />
     </template>
     <template #header-actions>
       <PlatformTenantSelect
-              :error-message="tenantContext.errorMessage.value"
-              :loading="tenantContext.loading.value"
-              :model-value="tenantContext.currentTenantId.value"
-              :tenants="tenantContext.tenants.value"
-              @change="handleTenantChange"
+          :error-message="tenantContext.errorMessage.value"
+          :loading="tenantContext.loading.value"
+          :model-value="tenantContext.currentTenantId.value"
+          :tenants="tenantContext.tenants.value"
+          @change="handleTenantChange"
       />
     </template>
     <template #tabs>
@@ -211,37 +227,37 @@ onMounted(() => {
           @select="selectTab"
       />
     </template>
-      <div class="platform-content">
-        <div v-if="loading" aria-live="polite" class="platform-state platform-state--loading">
-          <span></span><span></span><span></span>
-        </div>
-        <p v-else-if="errorMessage" class="platform-state is-error">{{ errorMessage }}</p>
-        <PlatformPageContent
-            v-if="!showBlankPage && navigation.selectedItem.value && hasMappedPage"
-            :key="selectedPageContextKey"
-            :page="navigation.selectedItem.value.page"
-            :system-id="navigation.selectedSystem.value?.systemId"
-            :menu-id="navigation.selectedItem.value.menu.menuId"
-        />
-        <section v-else-if="!showBlankPage && navigation.selectedItem.value" class="platform-page">
-          <header class="platform-page__header">
-            <div>
-              <p>{{ navigation.selectedItem.value.menu.name }}</p>
-              <h2>{{ navigation.selectedItem.value.page.name }}</h2>
-            </div>
-            <span>{{ navigation.selectedSystem.value?.name }}</span>
-          </header>
-          <div class="platform-page__body">
-            <PlatformPageContent
-                :key="selectedPageContextKey"
-                :page="navigation.selectedItem.value.page"
-                :system-id="navigation.selectedSystem.value?.systemId"
-                :menu-id="navigation.selectedItem.value.menu.menuId"
-            />
-          </div>
-        </section>
-        <p v-else class="platform-state">当前账号没有可访问的业务页面</p>
+    <div class="platform-content">
+      <div v-if="loading" aria-live="polite" class="platform-state platform-state--loading">
+        <span></span><span></span><span></span>
       </div>
+      <p v-else-if="errorMessage" class="platform-state is-error">{{ errorMessage }}</p>
+      <PlatformPageContent
+          v-if="!showBlankPage && navigation.selectedItem.value && hasMappedPage"
+          :key="selectedPageContextKey"
+          :menu-id="navigation.selectedItem.value.menu.menuId"
+          :page="navigation.selectedItem.value.page"
+          :system-id="navigation.selectedSystem.value?.systemId"
+      />
+      <section v-else-if="!showBlankPage && navigation.selectedItem.value" class="platform-page">
+        <header class="platform-page__header">
+          <div>
+            <p>{{ navigation.selectedItem.value.menu.name }}</p>
+            <h2>{{ navigation.selectedItem.value.page.name }}</h2>
+          </div>
+          <span>{{ navigation.selectedSystem.value?.name }}</span>
+        </header>
+        <div class="platform-page__body">
+          <PlatformPageContent
+              :key="selectedPageContextKey"
+              :menu-id="navigation.selectedItem.value.menu.menuId"
+              :page="navigation.selectedItem.value.page"
+              :system-id="navigation.selectedSystem.value?.systemId"
+          />
+        </div>
+      </section>
+      <p v-else class="platform-state">当前账号没有可访问的业务页面</p>
+    </div>
     <PlatformPageContextMenu
         :favorited="Boolean(favorites.findFavorite(favoriteContext()))"
         :loading="Boolean(favorites.mutatingKey.value)"

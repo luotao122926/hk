@@ -16,7 +16,8 @@
     </resultMap>
 
     <sql id="tenantColumns">
-        tenant_id,
+        tenant_id
+        ,
                tenant_code,
                tenant_name,
                data_source_key,

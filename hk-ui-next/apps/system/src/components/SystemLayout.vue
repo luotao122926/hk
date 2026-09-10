@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import {computed, provide, reactive, shallowRef, watch} from 'vue'
 import {RouterView, useRoute} from 'vue-router'
-import {getUserProfile, usePagePermissions} from '@hk/core'
+import {getPermissionContext, getUserProfile, usePagePermissions} from '@hk/core'
 import {logout} from '@hk/core/auth'
 import PermissionSidebar from './PermissionSidebar.vue'
 import SystemHistoryTabs from './SystemHistoryTabs.vue'
@@ -56,12 +56,15 @@ provide(SYSTEM_PAGE_ACCESS_KEY, computed(() => ({
 })))
 
 watch(
-    () => [route.query.systemId, route.query.menuId, route.query.pageId],
-    ([systemId, menuId, pageId]) => pagePermissions.load({
-      systemId: systemId == null ? undefined : String(systemId),
-      menuId: menuId == null ? undefined : String(menuId),
-      pageId: pageId == null ? undefined : String(pageId)
-    }),
+    () => route.fullPath,
+    () => {
+      const context = getPermissionContext()
+      void pagePermissions.load({
+        systemId: context.systemId == null ? undefined : String(context.systemId),
+        menuId: context.menuId == null ? undefined : String(context.menuId),
+        pageId: context.pageId == null ? undefined : String(context.pageId)
+      })
+    },
     {immediate: true}
 )
 
@@ -116,18 +119,22 @@ async function handleLogout() {
       :user-label="profile?.nickName || profile?.userName || '用户'"
       @logout="handleLogout"
   >
-    <template #sidebar><PermissionSidebar v-model:collapsed="sidebarCollapsed"/></template>
-    <template #tabs><SystemHistoryTabs @invalidate="invalidateRouteViews"/></template>
+    <template #sidebar>
+      <PermissionSidebar v-model:collapsed="sidebarCollapsed"/>
+    </template>
+    <template #tabs>
+      <SystemHistoryTabs @invalidate="invalidateRouteViews"/>
+    </template>
     <main v-system-button-access="buttonAccess" v-system-column-access="columnAccess" v-system-table-layout
-            v-system-table-sort v-system-table-truncate class="system-content"
-            @system-table-sort-change="handleTableSortChange">
-        <RouterView v-slot="{ Component }">
-          <Transition mode="out-in" name="system-page">
-            <KeepAlive :max="50">
-              <component :is="Component" :key="routeViewKey"/>
-            </KeepAlive>
-          </Transition>
-        </RouterView>
+          v-system-table-sort v-system-table-truncate class="system-content"
+          @system-table-sort-change="handleTableSortChange">
+      <RouterView v-slot="{ Component }">
+        <Transition mode="out-in" name="system-page">
+          <KeepAlive :max="50">
+            <component :is="Component" :key="routeViewKey"/>
+          </KeepAlive>
+        </Transition>
+      </RouterView>
     </main>
   </WorkspaceLayout>
 </template>

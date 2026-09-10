@@ -5,6 +5,7 @@ import {SystemButton} from '@hk/ui'
 import ItemSubstituteFormDialog from '../components/ItemSubstituteFormDialog.vue'
 import SystemPagination from '../../../system/src/components/SystemPagination.vue'
 import SystemDynamicQueryBar from '../../../system/src/components/SystemDynamicQueryBar.vue'
+import SystemExcelActions from '../../../system/src/components/SystemExcelActions.vue'
 import {useItemSubstitutes} from '../composables/useItemSubstitutes'
 
 const itemOptions = ref<ItemRow[]>([])
@@ -55,14 +56,18 @@ onMounted(() => Promise.all([fetchRows(), fetchItemOptions()]))
         <template #actions>
           <SystemButton data-button-name="新增" variant="primary" @click="openCreateForm">新增</SystemButton>
         </template>
+        <template #moreActions>
+          <SystemExcelActions :has-rows="hasRows" :query="query" business-type="itemSubstitute"
+                              embedded
+                              filename="物料替代料.xlsx" service-name="basic-data" update-support @imported="fetchRows"/>
+        </template>
       </SystemDynamicQueryBar>
     </section>
 
     <section class="substitute-results hk-panel basic-data-results">
-      <div class="substitute-results__summary"><strong>{{ total }}</strong><span>条替代关系</span></div>
       <p v-if="listError" class="substitute-results__error">{{ listError }}</p>
       <div class="substitute-table-wrap basic-data-table-wrap">
-        <table v-if="hasRows" class="substitute-table">
+        <table class="substitute-table">
           <thead>
           <tr>
             <th data-column-code="id">ID</th>
@@ -98,8 +103,8 @@ onMounted(() => Promise.all([fetchRows(), fetchItemOptions()]))
           </tr>
           </tbody>
         </table>
-        <div v-else-if="loading" class="substitute-empty">正在加载物料替代料...</div>
-        <div v-else class="substitute-empty">暂无物料替代料</div>
+        <div v-if="loading" class="substitute-empty">正在加载物料替代料...</div>
+        <div v-else-if="!hasRows" class="substitute-empty">暂无物料替代料</div>
       </div>
       <SystemPagination v-model:page-num="query.pageNum" v-model:page-size="query.pageSize" :total="total"
                         @change="fetchRows"/>
@@ -225,20 +230,6 @@ onMounted(() => Promise.all([fetchRows(), fetchItemOptions()]))
   padding: 18px;
   border-top: 0;
   border-radius: 0 0 8px 8px;
-}
-
-.substitute-results__summary {
-  display: flex;
-  align-items: baseline;
-  gap: 7px;
-  margin-bottom: 14px;
-  color: #64748b;
-  font-size: 13px;
-}
-
-.substitute-results__summary strong {
-  color: #0f172a;
-  font-size: 20px;
 }
 
 .substitute-results__error {

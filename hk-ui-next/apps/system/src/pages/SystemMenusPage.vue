@@ -115,11 +115,11 @@ onMounted(async () => {
           </template>
           <template #moreActions>
             <SystemExcelActions
+                :has-rows="viewRows.length > 0"
+                :query="query"
                 business-type="menu"
                 embedded
                 filename="菜单数据.xlsx"
-                :has-rows="viewRows.length > 0"
-                :query="query"
                 service-name="system"
                 @imported="fetchMenus"
             />
@@ -185,12 +185,18 @@ onMounted(async () => {
               <SystemAuditTableColumns :row="item.row" mode="cells"/>
               <td>
                 <div class="menu-row-actions">
-                  <SystemButton data-button-name="编辑" variant="ghost" @click="openEditForm(item.row.menuId || '')">编辑</SystemButton>
+                  <SystemButton data-button-name="编辑" variant="ghost" @click="openEditForm(item.row.menuId || '')">
+                    编辑
+                  </SystemButton>
                   <SystemButton data-button-name="删除" variant="danger"
-                                @click="handleDelete(item.row.menuId || '', item.row.menuName)">删除</SystemButton>
+                                @click="handleDelete(item.row.menuId || '', item.row.menuName)">删除
+                  </SystemButton>
                   <SystemMoreActions>
-                    <SystemButton data-button-name="新增下级" variant="ghost" @click="openCreateForm(item.row)">新增下级</SystemButton>
-                    <SystemButton data-button-name="复制" variant="ghost" @click="openCopyForm(item.row)">复制</SystemButton>
+                    <SystemButton data-button-name="新增下级" variant="ghost" @click="openCreateForm(item.row)">
+                      新增下级
+                    </SystemButton>
+                    <SystemButton data-button-name="复制" variant="ghost" @click="openCopyForm(item.row)">复制
+                    </SystemButton>
                   </SystemMoreActions>
                 </div>
               </td>
@@ -208,9 +214,9 @@ onMounted(async () => {
         :loading="saving"
         :model-value="formModel"
         :open="formOpen"
-        :parent-options="parentOptions"
-        :page-options="pageOptions"
         :page-checked-keys="pageCheckedKeys"
+        :page-options="pageOptions"
+        :parent-options="parentOptions"
         :systems="systems"
         :title="formTitle"
         @close="closeForm"

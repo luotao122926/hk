@@ -40,6 +40,11 @@ public class ProductionLineVO extends BaseVO {
     private Long orgId;
 
     /**
+     * 所属组织编码。
+     */
+    private String orgCode;
+
+    /**
      * 所属组织名称。
      */
     private String orgName;

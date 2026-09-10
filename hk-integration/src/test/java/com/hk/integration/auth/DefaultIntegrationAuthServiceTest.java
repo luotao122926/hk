@@ -1,8 +1,5 @@
 package com.hk.integration.auth;
 
-import tools.jackson.databind.ObjectMapper;
-import tools.jackson.databind.json.JsonMapper;
-import com.hk.common.core.config.JacksonAutoConfiguration;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.integration.core.IntegrationStrategyRegistry;
 import com.hk.integration.domain.IntegrationApiDefinition;
@@ -14,6 +11,8 @@ import com.hk.integration.model.request.IntegrationTokenRequest;
 import com.hk.integration.model.response.IntegrationTokenResponse;
 import com.hk.integration.spi.IntegrationTokenClient;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;

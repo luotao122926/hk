@@ -13,7 +13,7 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ close: []; submit: [payload: ProductionLineRow] }>()
 const localModel = reactive<ProductionLineRow>({
-  lineCode: '', lineName: '', orgId: undefined, orgName: '', status: '0', remark: ''
+  lineCode: '', lineName: '', orgId: undefined, orgCode: '', orgName: '', status: '0', remark: ''
 })
 
 watch(
@@ -23,6 +23,7 @@ watch(
       lineCode: '',
       lineName: '',
       orgId: undefined,
+      orgCode: '',
       orgName: '',
       status: '0',
       remark: '',
@@ -46,6 +47,8 @@ function handleSubmit() {
                                          placeholder="请输入产线名称"/></label>
       <label><span>组织ID</span><input v-model.number="localModel.orgId" min="1" placeholder="请输入组织ID"
                                        type="number"/></label>
+      <label><span>组织编码</span><input v-model.trim="localModel.orgCode" maxlength="64"
+                                         placeholder="请输入组织编码"/></label>
       <label><span>组织名称</span><input v-model.trim="localModel.orgName" maxlength="100"
                                          placeholder="请输入组织名称"/></label>
       <label><span>状态</span>

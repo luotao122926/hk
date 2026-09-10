@@ -17,7 +17,8 @@
     </resultMap>
 
     <sql id="noticeColumns">
-        notice_id,
+        notice_id
+        ,
                notice_title,
                notice_type,
                cast(notice_content as char) as notice_content,

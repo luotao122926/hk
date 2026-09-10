@@ -46,8 +46,8 @@ public class AlgorithmStorageService {
      * 将提交的算法输入文件保存到本地执行目录。
      *
      * @param executionId 执行日志主键
-     * @param file 上传文件
-     * @param config 算法执行配置
+     * @param file        上传文件
+     * @param config      算法执行配置
      * @return 本地文件路径
      */
     public String saveSubmittedFileLocally(long executionId,
@@ -60,8 +60,8 @@ public class AlgorithmStorageService {
      * 将多个提交的算法输入文件保存到本地执行目录。
      *
      * @param executionId 执行日志主键
-     * @param files 上传文件列表
-     * @param config 算法执行配置
+     * @param files       上传文件列表
+     * @param config      算法执行配置
      * @return 本地文件路径列表
      */
     public List<String> saveSubmittedFilesLocally(long executionId,
@@ -126,9 +126,9 @@ public class AlgorithmStorageService {
     /**
      * 上传指定目录下的文件并保留目录层级。
      *
-     * @param execution 执行日志
+     * @param execution       执行日志
      * @param sourceDirectory 文件所属源目录
-     * @param files 待上传文件列表
+     * @param files           待上传文件列表
      * @param remoteDirectory 远程存储目录名称
      * @return 首个上传文件的存储标识
      * @throws Exception 文件上传失败时抛出
@@ -197,7 +197,7 @@ public class AlgorithmStorageService {
     /**
      * 获取算法文件相对存储路径。
      *
-     * @param execution 执行日志
+     * @param execution   执行日志
      * @param archiveName 文件相对路径
      * @return 相对存储路径
      */

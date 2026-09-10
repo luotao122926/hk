@@ -86,27 +86,63 @@ public class HeaderInterceptor implements AsyncHandlerInterceptor {
                 continue;
             }
             for (PermissionResource.MenuResource menu : system.getMenus()) {
-                if (menu == null || menu.getPages() == null) {
-                    continue;
-                }
-                for (PermissionResource.PageResource page : menu.getPages()) {
-                    if (page == null) {
-                        continue;
-                    }
-                    String scopeKey = system.getSystemId() + ":" + menu.getMenuId() + ":" + page.getPageId();
-                    Set<String> columnCodes = scopes.computeIfAbsent(scopeKey, ignored -> new LinkedHashSet<>());
-                    if (page.getColumns() == null) {
-                        continue;
-                    }
-                    for (PermissionResource.ColumnResource column : page.getColumns()) {
-                        if (column != null && StringUtils.isNotEmpty(column.getCode())) {
-                            columnCodes.add(column.getCode());
-                        }
-                    }
-                }
+                collectMenuColumnScopes(scopes, system.getSystemId(), menu);
             }
         }
         return scopes;
+    }
+
+    /**
+     * 按实际菜单标识递归收集页面列权限。
+     *
+     * @param scopes   列权限范围
+     * @param systemId 系统标识
+     * @param menu     当前菜单
+     */
+    private void collectMenuColumnScopes(Map<String, Set<String>> scopes, Long systemId,
+                                         PermissionResource.MenuResource menu) {
+        if (menu == null) {
+            return;
+        }
+        if (menu.getPages() != null) {
+            for (PermissionResource.PageResource page : menu.getPages()) {
+                collectPageColumnScopes(scopes, systemId, menu.getMenuId(), page);
+            }
+        }
+        if (menu.getChildren() != null) {
+            for (PermissionResource.MenuResource child : menu.getChildren()) {
+                collectMenuColumnScopes(scopes, systemId, child);
+            }
+        }
+    }
+
+    /**
+     * 按实际页面标识递归收集列权限。
+     *
+     * @param scopes   列权限范围
+     * @param systemId 系统标识
+     * @param menuId   菜单标识
+     * @param page     当前页面
+     */
+    private void collectPageColumnScopes(Map<String, Set<String>> scopes, Long systemId,
+                                         Long menuId, PermissionResource.PageResource page) {
+        if (page == null) {
+            return;
+        }
+        String scopeKey = systemId + ":" + menuId + ":" + page.getPageId();
+        Set<String> columnCodes = scopes.computeIfAbsent(scopeKey, ignored -> new LinkedHashSet<>());
+        if (page.getColumns() != null) {
+            for (PermissionResource.ColumnResource column : page.getColumns()) {
+                if (column != null && StringUtils.isNotEmpty(column.getCode())) {
+                    columnCodes.add(column.getCode());
+                }
+            }
+        }
+        if (page.getChildren() != null) {
+            for (PermissionResource.PageResource child : page.getChildren()) {
+                collectPageColumnScopes(scopes, systemId, menuId, child);
+            }
+        }
     }
 
     /**

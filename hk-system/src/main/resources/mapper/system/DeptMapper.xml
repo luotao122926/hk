@@ -23,7 +23,10 @@
     <resultMap id="DeptVOResult" type="com.hk.system.api.domain.vo.DeptVO" extends="SysDeptResult"/>
 
     <sql id="deptColumns">
-        d.dept_id,
+        d
+        .
+        dept_id
+        ,
                d.parent_id,
                d.ancestors,
                d.dept_name,

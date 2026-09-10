@@ -4,10 +4,10 @@ import com.hk.common.core.constant.Constants;
 import com.hk.common.core.constant.UserConstants;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.model.DataScopeSnapshot;
+import com.hk.system.api.model.PermissionResource;
 import com.hk.system.domain.Dept;
 import com.hk.system.domain.Role;
 import com.hk.system.domain.User;
-import com.hk.system.api.model.PermissionResource;
 import com.hk.system.mapper.DeptMapper;
 import com.hk.system.mapper.RoleDeptMapper;
 import com.hk.system.mapper.RoleMapper;
@@ -89,11 +89,18 @@ public class PermissionServiceImpl implements IPermissionService {
      */
     private void collectColumnPermissionScopes(Map<String, Set<String>> scopes, Long systemId,
                                                PermissionResource.MenuResource menu) {
-        for (PermissionResource.PageResource page : menu.getPages()) {
-            collectPageColumnPermissionScopes(scopes, systemId, menu.getMenuId(), page);
+        if (menu == null) {
+            return;
         }
-        for (PermissionResource.MenuResource child : menu.getChildren()) {
-            collectColumnPermissionScopes(scopes, systemId, child);
+        if (menu.getPages() != null) {
+            for (PermissionResource.PageResource page : menu.getPages()) {
+                collectPageColumnPermissionScopes(scopes, systemId, menu.getMenuId(), page);
+            }
+        }
+        if (menu.getChildren() != null) {
+            for (PermissionResource.MenuResource child : menu.getChildren()) {
+                collectColumnPermissionScopes(scopes, systemId, child);
+            }
         }
     }
 
@@ -107,11 +114,22 @@ public class PermissionServiceImpl implements IPermissionService {
      */
     private void collectPageColumnPermissionScopes(Map<String, Set<String>> scopes, Long systemId,
                                                    Long menuId, PermissionResource.PageResource page) {
+        if (page == null) {
+            return;
+        }
         String key = systemId + ":" + menuId + ":" + page.getPageId();
         Set<String> columnCodes = scopes.computeIfAbsent(key, ignored -> new HashSet<>());
-        page.getColumns().forEach(column -> columnCodes.add(column.getCode()));
-        for (PermissionResource.PageResource child : page.getChildren()) {
-            collectPageColumnPermissionScopes(scopes, systemId, menuId, child);
+        if (page.getColumns() != null) {
+            page.getColumns().forEach(column -> {
+                if (column != null && column.getCode() != null) {
+                    columnCodes.add(column.getCode());
+                }
+            });
+        }
+        if (page.getChildren() != null) {
+            for (PermissionResource.PageResource child : page.getChildren()) {
+                collectPageColumnPermissionScopes(scopes, systemId, menuId, child);
+            }
         }
     }
 

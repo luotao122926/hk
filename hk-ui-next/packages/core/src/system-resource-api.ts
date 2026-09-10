@@ -120,13 +120,15 @@ export function listPages(query: Record<string, unknown>) {
 
 export async function listPageOptions(query: Record<string, unknown> = {}, pageNum = 1) {
     const page = await getCommonApiOptions<string | number, PageOption>('/system/page/options', pageNum, query)
-    return {data: page.rows.map(option => ({
-        pageId: option.value,
-        pageName: option.label,
-        parentId: option.parentId,
-        orderNum: option.orderNum,
-        path: ''
-    })), hasMore: page.hasMore, pageNum: page.pageNum, pageSize: page.pageSize}
+    return {
+        data: page.rows.map(option => ({
+            pageId: option.value,
+            pageName: option.label,
+            parentId: option.parentId,
+            orderNum: option.orderNum,
+            path: ''
+        })), hasMore: page.hasMore, pageNum: page.pageNum, pageSize: page.pageSize
+    }
 }
 
 export function getPage(pageId: string | number, systemId?: string | number) {
@@ -187,14 +189,16 @@ export function listColumns(query: Record<string, unknown>) {
 
 export async function listColumnOptions(pageNum = 1) {
     const page = await getCommonApiOptions<string | number, ColumnOption>('/system/column/options', pageNum)
-    return {data: page.rows.map(option => ({
-        columnId: option.value,
-        pageId: option.pageId,
-        parentId: option.parentId,
-        columnCode: option.columnCode || '',
-        columnName: option.columnName || option.label,
-        dataType: 'STRING' as ColumnDataType
-    })), hasMore: page.hasMore, pageNum: page.pageNum, pageSize: page.pageSize}
+    return {
+        data: page.rows.map(option => ({
+            columnId: option.value,
+            pageId: option.pageId,
+            parentId: option.parentId,
+            columnCode: option.columnCode || '',
+            columnName: option.columnName || option.label,
+            dataType: 'STRING' as ColumnDataType
+        })), hasMore: page.hasMore, pageNum: page.pageNum, pageSize: page.pageSize
+    }
 }
 
 export function getColumn(columnId: string | number) {
@@ -210,5 +214,8 @@ export function updateColumn(data: ColumnRow) {
 }
 
 export function deleteColumn(ids: string | number | Array<string | number>) {
-    return request<unknown>({path: `/system/column/remove/${Array.isArray(ids) ? ids.join(',') : ids}`, method: 'DELETE'})
+    return request<unknown>({
+        path: `/system/column/remove/${Array.isArray(ids) ? ids.join(',') : ids}`,
+        method: 'DELETE'
+    })
 }

@@ -115,7 +115,8 @@ onMounted(fetchProfile)
         </ul>
 
         <div class="profile-side-actions">
-          <SystemButton data-button-name="进入用户管理" variant="ghost" @click="router.push('/users')">进入用户管理</SystemButton>
+          <SystemButton data-button-name="进入用户管理" variant="ghost" @click="router.push('/users')">进入用户管理
+          </SystemButton>
         </div>
       </aside>
 
@@ -169,7 +170,8 @@ onMounted(fetchProfile)
           </div>
 
           <div class="profile-actions">
-            <SystemButton :disabled="saving || loading" data-button-name="保存资料" variant="primary" @click="handleProfileSubmit">
+            <SystemButton :disabled="saving || loading" data-button-name="保存资料" variant="primary"
+                          @click="handleProfileSubmit">
               {{ saving ? '保存中...' : '保存资料' }}
             </SystemButton>
           </div>
@@ -200,7 +202,8 @@ onMounted(fetchProfile)
           </div>
 
           <div class="profile-actions">
-            <SystemButton :disabled="passwordSaving || loading" data-button-name="修改密码" variant="primary" @click="handlePasswordSubmit">
+            <SystemButton :disabled="passwordSaving || loading" data-button-name="修改密码" variant="primary"
+                          @click="handlePasswordSubmit">
               {{ passwordSaving ? '提交中...' : '修改密码' }}
             </SystemButton>
           </div>

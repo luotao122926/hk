@@ -81,17 +81,18 @@ onMounted(fetchConfigs)
           </template>
           <template #moreActions>
             <SystemExcelActions
+                :has-rows="rows.length > 0"
+                :query="query"
                 business-type="config"
                 embedded
                 filename="参数配置.xlsx"
-                :has-rows="rows.length > 0"
-                :query="query"
                 service-name="system"
                 @imported="fetchConfigs"
             >
               <SystemButton data-button-name="重置" variant="ghost" @click="handleReset">重置</SystemButton>
             </SystemExcelActions>
-            <SystemButton :disabled="refreshing" data-button-name="刷新缓存" variant="query" @click="handleRefreshCache">
+            <SystemButton :disabled="refreshing" data-button-name="刷新缓存" variant="query"
+                          @click="handleRefreshCache">
               {{ refreshing ? '刷新中...' : '刷新缓存' }}
             </SystemButton>
           </template>
@@ -135,8 +136,11 @@ onMounted(fetchConfigs)
               <SystemAuditTableColumns :row="row" mode="cells"/>
               <td>
                 <div class="config-row-actions">
-                  <SystemButton data-button-name="编辑" variant="ghost" @click="openEditForm(row.configId || '')">编辑</SystemButton>
-                  <SystemButton data-button-name="删除" variant="danger" @click="handleDelete(row.configId || '')">删除</SystemButton>
+                  <SystemButton data-button-name="编辑" variant="ghost" @click="openEditForm(row.configId || '')">编辑
+                  </SystemButton>
+                  <SystemButton data-button-name="删除" variant="danger" @click="handleDelete(row.configId || '')">
+                    删除
+                  </SystemButton>
                 </div>
               </td>
             </tr>

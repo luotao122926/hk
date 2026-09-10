@@ -75,17 +75,20 @@ onMounted(refreshCaptcha)
     <form class="auth-form" @submit.prevent="handleSubmit">
       <label class="auth-field">
         <span class="auth-field__label">账号</span>
-        <input v-model="form.username" class="auth-field__input" autocomplete="username" placeholder="请输入账号" type="text"/>
+        <input v-model="form.username" autocomplete="username" class="auth-field__input" placeholder="请输入账号"
+               type="text"/>
       </label>
 
       <label class="auth-field">
         <span class="auth-field__label">密码</span>
-        <input v-model="form.password" class="auth-field__input" autocomplete="new-password" placeholder="请输入密码" type="password"/>
+        <input v-model="form.password" autocomplete="new-password" class="auth-field__input" placeholder="请输入密码"
+               type="password"/>
       </label>
 
       <label class="auth-field">
         <span class="auth-field__label">确认密码</span>
-        <input v-model="form.confirmPassword" class="auth-field__input" autocomplete="new-password" placeholder="请再次输入密码" type="password"/>
+        <input v-model="form.confirmPassword" autocomplete="new-password" class="auth-field__input"
+               placeholder="请再次输入密码" type="password"/>
       </label>
 
       <div v-if="captchaEnabled" class="auth-captcha">

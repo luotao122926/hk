@@ -11,8 +11,8 @@ import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.Comparator;
-import java.util.List;
 import java.util.Iterator;
+import java.util.List;
 import java.util.stream.Stream;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
@@ -74,8 +74,8 @@ public final class FileArchiveUtils {
      * 将指定文件列表压缩为ZIP文件，并保留文件相对于源目录的路径。
      *
      * @param sourceDirectory 文件所属源目录
-     * @param files 待压缩文件列表
-     * @param archivePath ZIP文件路径
+     * @param files           待压缩文件列表
+     * @param archivePath     ZIP文件路径
      * @throws IOException 文件校验或归档写入失败时抛出
      */
     public static void createZip(Path sourceDirectory, List<Path> files, Path archivePath) throws IOException {

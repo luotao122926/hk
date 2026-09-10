@@ -6,6 +6,7 @@ import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+
 import java.util.List;
 
 /**
@@ -19,7 +20,7 @@ public class MailMessageChannelConfiguration {
     @Bean("mailMessageChannel")
     @ConditionalOnBean(MailMessageClient.class)
     public MessageChannel mailMessageChannel(List<MailMessageClient> clients,
-                                              ObjectProvider<IMessageOutboxService> outbox) {
+                                             ObjectProvider<IMessageOutboxService> outbox) {
         return new MailMessageChannel(clients, outbox.getIfAvailable());
     }
 }

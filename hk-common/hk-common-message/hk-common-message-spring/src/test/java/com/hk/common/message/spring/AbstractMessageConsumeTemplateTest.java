@@ -5,9 +5,9 @@ import com.hk.common.message.core.consumer.MessageConsumer;
 import com.hk.common.message.core.enums.MessageChannelType;
 import com.hk.common.message.core.enums.MessageConsumeMode;
 import com.hk.common.message.core.enums.MessageConsumeResult;
-import com.hk.common.message.core.persistence.IMessageConsumeService;
 import com.hk.common.message.core.model.MessageConsumeContext;
 import com.hk.common.message.core.model.MessageEnvelope;
+import com.hk.common.message.core.persistence.IMessageConsumeService;
 import org.junit.jupiter.api.Test;
 
 import java.util.concurrent.atomic.AtomicInteger;

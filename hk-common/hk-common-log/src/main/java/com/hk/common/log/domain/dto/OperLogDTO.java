@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 import com.hk.common.core.web.domain.BaseDTO;
 import lombok.Getter;
 import lombok.Setter;
+
 import java.util.Date;
 
 /**
@@ -16,17 +17,32 @@ import java.util.Date;
 @Setter
 public class OperLogDTO extends BaseDTO {
     private String createBy;
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss") private Date createTime;
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private Date createTime;
     private String updateBy;
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss") private Date updateTime;
-    private Long operId; private String title; private Integer businessType; private Integer[] businessTypes;
-    private String method; private String requestMethod; private Integer operatorType; private String operName;
-    private String deptName; private String operUrl; private String operIp; private String operParam;
-    
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private Date updateTime;
+    private Long operId;
+    private String title;
+    private Integer businessType;
+    private Integer[] businessTypes;
+    private String method;
+    private String requestMethod;
+    private Integer operatorType;
+    private String operName;
+    private String deptName;
+    private String operUrl;
+    private String operIp;
+    private String operParam;
+
     /**
      * 操作地点。
      */
     private String operLocation;
-    private String jsonResult; private String errorMsg; private Date operTime; private Date operTimeStart;
-    private Date operTimeEnd; private Long costTime;
+    private String jsonResult;
+    private String errorMsg;
+    private Date operTime;
+    private Date operTimeStart;
+    private Date operTimeEnd;
+    private Long costTime;
 }

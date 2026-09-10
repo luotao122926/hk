@@ -46,8 +46,8 @@ public class PathMultipartFile implements MultipartFile {
     /**
      * 创建带指定相对文件名称的磁盘文件适配器。
      *
-     * @param path 源文件路径
-     * @param contentType 文件内容类型
+     * @param path             源文件路径
+     * @param contentType      文件内容类型
      * @param originalFilename 上传时使用的原始文件名称
      */
     public PathMultipartFile(Path path, String contentType, String originalFilename) {

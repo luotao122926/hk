@@ -156,7 +156,8 @@ function handleSubmit() {
         </label>
         <label v-if="form.pageId == null">
           <span>所属菜单</span>
-          <SystemSelectField v-model="form.menuId" :disabled="menus.length === 0" :options="menus" :placeholder="menus.length ? '请选择' : '当前系统暂无菜单'"
+          <SystemSelectField v-model="form.menuId" :disabled="menus.length === 0" :options="menus"
+                             :placeholder="menus.length ? '请选择' : '当前系统暂无菜单'"
                              option-label="label" option-value="value"
                              @change="handleMenuChange"/>
         </label>

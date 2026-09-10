@@ -1,17 +1,19 @@
 package com.hk.common.message.channel.local;
 
-import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import com.hk.common.message.core.channel.MessageChannel;
 import com.hk.common.message.core.gateway.MessageInboundDispatcher;
 import com.hk.common.message.core.persistence.IMessageOutboxService;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
+
 import java.util.List;
 import java.util.concurrent.ThreadPoolExecutor;
+
 import static com.hk.common.message.channel.constant.MessageChannelConstants.LOCAL_EXECUTOR_THREAD_NAME_PREFIX;
-import org.springframework.context.annotation.Configuration;
 
 /**
  * 本地消息通道配置。
@@ -38,13 +40,13 @@ public class LocalMessageChannelConfiguration {
 
     @Bean("springEventLocalMessageSender")
     public LocalMessageSender springEventLocalMessageSender(ObjectProvider<MessageInboundDispatcher> dispatcher,
-                                                              @Qualifier("localMessageExecutor") ThreadPoolTaskExecutor executor) {
+                                                            @Qualifier("localMessageExecutor") ThreadPoolTaskExecutor executor) {
         return new SpringEventLocalMessageSender(dispatcher, executor);
     }
 
     @Bean("localMessageChannel")
     public MessageChannel localMessageChannel(List<LocalMessageSender> senders,
-                                               ObjectProvider<IMessageOutboxService> outbox) {
+                                              ObjectProvider<IMessageOutboxService> outbox) {
         return new LocalMessageChannel(senders, outbox.getIfAvailable());
     }
 }

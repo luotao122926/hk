@@ -30,57 +30,16 @@ import static org.assertj.core.api.Assertions.assertThat;
 class JacksonAutoConfigurationTest {
 
     /**
-     * 仅加载公共 Jackson 自动配置的测试上下文配置。
-     */
-    @Configuration(proxyBeanMethods = false)
-    @EnableAutoConfiguration(excludeName = {
-            "com.hk.common.core.utils.SpringUtils",
-            "com.hk.common.core.config.CommonCoreComponentConfiguration",
-            "com.hk.common.core.excel.importer.config.ImportAutoConfiguration",
-            "com.hk.common.core.threadpool.AlgorithmThreadPoolAutoConfiguration",
-            "org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration",
-            "org.springframework.boot.jdbc.autoconfigure.DataSourceTransactionManagerAutoConfiguration",
-            "org.springframework.boot.jdbc.autoconfigure.JdbcTemplateAutoConfiguration"
-    })
-    public static class BootContextConfig {
-    }
-
-    /**
-     * 未标注格式注解的日期字段。
-     */
-    public static class PlainDateBean {
-
-        /**
-         * 日期字段。
-         */
-        public Date time;
-    }
-
-    /**
-     * 标注格式注解的日期字段。
-     */
-    public static class AnnotatedDateBean {
-
-        /**
-         * 日期字段。
-         */
-        @JsonFormat(pattern = "yyyy/MM/dd")
-        public Date time;
-    }
-
-    /**
      * 业务代码按 ObjectMapper 类型注入的公共对象转换器，应解析到 Boot 的 Web JsonMapper。
      */
     @Autowired
     private ObjectMapper objectMapper;
-
     /**
      * Boot 自建的 Web JsonMapper。
      */
     @Autowired
     @Qualifier("jacksonJsonMapper")
     private JsonMapper webJsonMapper;
-
     /**
      * Spring 应用上下文。
      */
@@ -134,5 +93,44 @@ class JacksonAutoConfigurationTest {
         AnnotatedDateBean bean = webJsonMapper.readValue("{\"time\":\"2026/07/19\"}", AnnotatedDateBean.class);
         assertThat(bean.time).isNotNull();
         assertThat(webJsonMapper.writeValueAsString(bean)).contains("2026/07/19");
+    }
+
+    /**
+     * 仅加载公共 Jackson 自动配置的测试上下文配置。
+     */
+    @Configuration(proxyBeanMethods = false)
+    @EnableAutoConfiguration(excludeName = {
+            "com.hk.common.core.utils.SpringUtils",
+            "com.hk.common.core.config.CommonCoreComponentConfiguration",
+            "com.hk.common.core.excel.importer.config.ImportAutoConfiguration",
+            "com.hk.common.core.threadpool.AlgorithmThreadPoolAutoConfiguration",
+            "org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration",
+            "org.springframework.boot.jdbc.autoconfigure.DataSourceTransactionManagerAutoConfiguration",
+            "org.springframework.boot.jdbc.autoconfigure.JdbcTemplateAutoConfiguration"
+    })
+    public static class BootContextConfig {
+    }
+
+    /**
+     * 未标注格式注解的日期字段。
+     */
+    public static class PlainDateBean {
+
+        /**
+         * 日期字段。
+         */
+        public Date time;
+    }
+
+    /**
+     * 标注格式注解的日期字段。
+     */
+    public static class AnnotatedDateBean {
+
+        /**
+         * 日期字段。
+         */
+        @JsonFormat(pattern = "yyyy/MM/dd")
+        public Date time;
     }
 }

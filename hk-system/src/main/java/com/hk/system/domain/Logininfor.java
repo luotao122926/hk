@@ -5,7 +5,7 @@ import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.hk.common.core.annotation.Excel;
-import com.hk.common.core.annotation.Excel.ColumnType;
+import com.hk.common.core.excel.converter.*;
 import com.hk.common.core.web.domain.BaseEntity;
 import lombok.Getter;
 import lombok.Setter;
@@ -32,7 +32,7 @@ public class Logininfor extends BaseEntity {
      * ID
      */
     @TableId(value = "info_id", type = IdType.AUTO)
-    @Excel(name = "序号", cellType = ColumnType.NUMERIC)
+    @Excel(name = "序号", converter = NumericExcelConverter.class)
     private Long infoId;
 
     /**
@@ -44,7 +44,7 @@ public class Logininfor extends BaseEntity {
     /**
      * 状态 0成功 1失败
      */
-    @Excel(name = "状态", readConverterExp = "0=成功,1=失败")
+    @Excel(name = "状态", converter = ExpressionExcelConverter.class, args = {"0=成功,1=失败"})
     private String status;
 
     /**

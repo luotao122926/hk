@@ -194,11 +194,11 @@ onMounted(fetchUsers)
           <template #moreActions>
             <SystemButton data-button-name="个人中心" variant="ghost" @click="openProfilePage">个人中心</SystemButton>
             <SystemExcelActions
+                :has-rows="rows.length > 0"
+                :query="query"
                 business-type="user"
                 embedded
                 filename="用户数据.xlsx"
-                :has-rows="rows.length > 0"
-                :query="query"
                 service-name="system"
                 @imported="fetchUsers"
             />
@@ -242,14 +242,20 @@ onMounted(fetchUsers)
               </td>
               <td>
                 <div class="users-row-actions">
-                  <SystemButton data-button-name="编辑" variant="ghost" @click="openEditForm(row.userId)">编辑</SystemButton>
-                  <SystemButton data-button-name="删除" variant="danger" @click="handleDelete(row.userId)">删除</SystemButton>
+                  <SystemButton data-button-name="编辑" variant="ghost" @click="openEditForm(row.userId)">编辑
+                  </SystemButton>
+                  <SystemButton data-button-name="删除" variant="danger" @click="handleDelete(row.userId)">删除
+                  </SystemButton>
                   <SystemMoreActions>
                     <SystemButton data-button-name="启用|停用" variant="ghost" @click="handleToggleStatus(row.userId)">
                       {{ row.status === '0' ? '停用' : '启用' }}
                     </SystemButton>
-                    <SystemButton data-button-name="重置密码" variant="ghost" @click="openPasswordDialog(row)">重置密码</SystemButton>
-                    <SystemButton data-button-name="分配角色" variant="ghost" @click="openRoleDialog(row.userId)">分配角色</SystemButton>
+                    <SystemButton data-button-name="重置密码" variant="ghost" @click="openPasswordDialog(row)">
+                      重置密码
+                    </SystemButton>
+                    <SystemButton data-button-name="分配角色" variant="ghost" @click="openRoleDialog(row.userId)">
+                      分配角色
+                    </SystemButton>
                   </SystemMoreActions>
                 </div>
               </td>

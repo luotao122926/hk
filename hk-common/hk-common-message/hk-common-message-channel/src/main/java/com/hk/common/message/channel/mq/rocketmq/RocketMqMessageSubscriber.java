@@ -1,6 +1,5 @@
 package com.hk.common.message.channel.mq.rocketmq;
 
-import tools.jackson.databind.ObjectMapper;
 import com.hk.common.message.core.enums.MessageConsumeResult;
 import com.hk.common.message.core.gateway.MessageInboundDispatcher;
 import com.hk.common.message.core.model.MessageEnvelope;
@@ -13,9 +12,10 @@ import org.apache.rocketmq.client.consumer.listener.ConsumeConcurrentlyStatus;
 import org.apache.rocketmq.client.exception.MQClientException;
 import org.apache.rocketmq.common.message.MessageExt;
 import org.apache.rocketmq.remoting.protocol.heartbeat.MessageModel;
+import tools.jackson.databind.ObjectMapper;
 
-import java.util.List;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Set;
 
 /**

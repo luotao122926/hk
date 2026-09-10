@@ -3,68 +3,89 @@ import {computed, nextTick, onBeforeUnmount, onMounted, shallowRef, useTemplateR
 import type {HistoryTab, HistoryTabAction} from './history-tabs'
 
 const props = withDefaults(defineProps<{
-    tabs: readonly HistoryTab[]
-    activeId?: string
-    homeLabel?: string
+  tabs: readonly HistoryTab[]
+  activeId?: string
+  homeLabel?: string
 }>(), {homeLabel: '返回首页'})
 
 const emit = defineEmits<{
-    select: [tab: HistoryTab]
-    close: [tab: HistoryTab]
-    action: [action: HistoryTabAction, tab?: HistoryTab]
-    home: []
+  select: [tab: HistoryTab]
+  close: [tab: HistoryTab]
+  action: [action: HistoryTabAction, tab?: HistoryTab]
+  home: []
 }>()
 
 const list = useTemplateRef<HTMLElement>('list')
 const menu = computed(() => context.value.open)
 const context = shallowRef({open: false, x: 0, y: 0, tabId: ''})
 
-function findTab() { return props.tabs.find(tab => tab.id === context.value.tabId) }
-function closeMenu() { context.value = {...context.value, open: false} }
+function findTab() {
+  return props.tabs.find(tab => tab.id === context.value.tabId)
+}
+
+function closeMenu() {
+  context.value = {...context.value, open: false}
+}
+
 function openMenu(event: MouseEvent, tab: HistoryTab) {
-    const width = 176
-    context.value = {open: true, x: Math.max(8, Math.min(event.clientX, innerWidth - width - 8)), y: Math.max(8, Math.min(event.clientY, innerHeight - 170)), tabId: tab.id}
+  const width = 176
+  context.value = {
+    open: true,
+    x: Math.max(8, Math.min(event.clientX, innerWidth - width - 8)),
+    y: Math.max(8, Math.min(event.clientY, innerHeight - 170)),
+    tabId: tab.id
+  }
 }
+
 function run(action: HistoryTabAction) {
-    const tab = findTab()
-    closeMenu()
-    emit('action', action, tab)
+  const tab = findTab()
+  closeMenu()
+  emit('action', action, tab)
 }
+
 function scrollActive() {
-    nextTick(() => Array.from(list.value?.querySelectorAll<HTMLElement>('[data-tab-id]') || [])
-        .find(element => element.dataset.tabId === props.activeId)
-        ?.scrollIntoView({block: 'nearest', inline: 'nearest'}))
+  nextTick(() => Array.from(list.value?.querySelectorAll<HTMLElement>('[data-tab-id]') || [])
+      .find(element => element.dataset.tabId === props.activeId)
+      ?.scrollIntoView({block: 'nearest', inline: 'nearest'}))
 }
-function escape(event: KeyboardEvent) { if (event.key === 'Escape') closeMenu() }
+
+function escape(event: KeyboardEvent) {
+  if (event.key === 'Escape') closeMenu()
+}
+
 watch(() => props.activeId, scrollActive, {immediate: true})
 onMounted(() => {
-    document.addEventListener('click', closeMenu)
-    window.addEventListener('keydown', escape)
+  document.addEventListener('click', closeMenu)
+  window.addEventListener('keydown', escape)
 })
 onBeforeUnmount(() => {
-    document.removeEventListener('click', closeMenu)
-    window.removeEventListener('keydown', escape)
+  document.removeEventListener('click', closeMenu)
+  window.removeEventListener('keydown', escape)
 })
 </script>
 
 <template>
-  <nav class="hk-history-tabs" aria-label="访问历史页面">
-    <button class="hk-history-tabs__home" type="button" :aria-label="homeLabel" @click="emit('home')">⌂</button>
+  <nav aria-label="访问历史页面" class="hk-history-tabs">
+    <button :aria-label="homeLabel" class="hk-history-tabs__home" type="button" @click="emit('home')">⌂</button>
     <div ref="list" class="hk-history-tabs__list" role="tablist">
-      <div v-for="tab in tabs" :key="tab.id" :data-tab-id="tab.id" class="hk-history-tabs__item"
-           :class="{'is-active': tab.id === activeId}" @contextmenu.prevent="openMenu($event, tab)">
-        <button class="hk-history-tabs__tab" role="tab" type="button" :aria-selected="tab.id === activeId" @click="emit('select', tab)">
+      <div v-for="tab in tabs" :key="tab.id" :class="{'is-active': tab.id === activeId}" :data-tab-id="tab.id"
+           class="hk-history-tabs__item" @contextmenu.prevent="openMenu($event, tab)">
+        <button :aria-selected="tab.id === activeId" class="hk-history-tabs__tab" role="tab" type="button"
+                @click="emit('select', tab)">
           <span class="hk-history-tabs__title">{{ tab.title }}</span>
         </button>
-        <button class="hk-history-tabs__close" type="button" :aria-label="`关闭${tab.title}`" @click.stop="emit('close', tab)">×</button>
+        <button :aria-label="`关闭${tab.title}`" class="hk-history-tabs__close" type="button"
+                @click.stop="emit('close', tab)">×
+        </button>
       </div>
     </div>
   </nav>
   <Teleport to="body">
-    <div v-if="menu" class="hk-history-tabs__menu" :style="{left: `${context.x}px`, top: `${context.y}px`}" @click.stop @contextmenu.prevent>
+    <div v-if="menu" :style="{left: `${context.x}px`, top: `${context.y}px`}" class="hk-history-tabs__menu" @click.stop
+         @contextmenu.prevent>
       <button type="button" @click="run('refresh')">刷新</button>
       <button type="button" @click="run('close-current')">关闭当前页面</button>
-      <button type="button" :disabled="tabs.length <= 1" @click="run('close-others')">关闭其他页面</button>
+      <button :disabled="tabs.length <= 1" type="button" @click="run('close-others')">关闭其他页面</button>
       <button type="button" @click="run('close-all')">关闭所有页面</button>
     </div>
   </Teleport>
@@ -110,7 +131,9 @@ onBeforeUnmount(() => {
   scrollbar-width: none;
 }
 
-.hk-history-tabs__list::-webkit-scrollbar { display: none; }
+.hk-history-tabs__list::-webkit-scrollbar {
+  display: none;
+}
 
 .hk-history-tabs__item {
   height: 32px;
@@ -124,7 +147,9 @@ onBeforeUnmount(() => {
   color: #475569;
 }
 
-.hk-history-tabs__item + .hk-history-tabs__item { margin-left: 4px; }
+.hk-history-tabs__item + .hk-history-tabs__item {
+  margin-left: 4px;
+}
 
 .hk-history-tabs__item.is-active {
   border-color: #d8bc58;
@@ -170,8 +195,16 @@ onBeforeUnmount(() => {
   line-height: 1;
 }
 
-.hk-history-tabs__close:hover { border-radius: 3px; background: #e2e8f0; color: #334155; }
-.hk-history-tabs__item.is-active .hk-history-tabs__close:hover { background: #f4e7a8; color: #765b13; }
+.hk-history-tabs__close:hover {
+  border-radius: 3px;
+  background: #e2e8f0;
+  color: #334155;
+}
+
+.hk-history-tabs__item.is-active .hk-history-tabs__close:hover {
+  background: #f4e7a8;
+  color: #765b13;
+}
 
 .hk-history-tabs__home:focus-visible,
 .hk-history-tabs__tab:focus-visible,
@@ -202,13 +235,36 @@ onBeforeUnmount(() => {
   cursor: pointer;
 }
 
-.hk-history-tabs__menu button:hover:not(:disabled) { background: #ecfeff; color: #0e7490; }
-.hk-history-tabs__menu button:disabled { color: #cbd5e1; cursor: not-allowed; }
+.hk-history-tabs__menu button:hover:not(:disabled) {
+  background: #ecfeff;
+  color: #0e7490;
+}
+
+.hk-history-tabs__menu button:disabled {
+  color: #cbd5e1;
+  cursor: not-allowed;
+}
 
 @media (max-width: 760px) {
-  .hk-history-tabs { height: 38px; min-height: 38px; }
-  .hk-history-tabs__home { width: 48px; flex-basis: 48px; height: 37px; font-size: 22px; }
-  .hk-history-tabs__item { height: 30px; }
-  .hk-history-tabs__tab, .hk-history-tabs__close { height: 28px; min-height: 28px; }
+  .hk-history-tabs {
+    height: 38px;
+    min-height: 38px;
+  }
+
+  .hk-history-tabs__home {
+    width: 48px;
+    flex-basis: 48px;
+    height: 37px;
+    font-size: 22px;
+  }
+
+  .hk-history-tabs__item {
+    height: 30px;
+  }
+
+  .hk-history-tabs__tab, .hk-history-tabs__close {
+    height: 28px;
+    min-height: 28px;
+  }
 }
 </style>

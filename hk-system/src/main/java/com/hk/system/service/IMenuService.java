@@ -5,8 +5,8 @@ import com.hk.system.domain.Menu;
 import com.hk.system.domain.dto.MenuDTO;
 import com.hk.system.domain.vo.RouteNode;
 import com.hk.system.domain.vo.RouterVO;
-import com.hk.system.domain.vo.TreeSelect;
 import com.hk.system.domain.vo.SystemResourceTree;
+import com.hk.system.domain.vo.TreeSelect;
 
 import java.util.List;
 

@@ -1,8 +1,8 @@
 package com.hk.common.core.threadpool;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 
@@ -22,7 +22,7 @@ public class AlgorithmThreadPoolAutoConfiguration {
      * 创建算法进程启动专用线程池。
      *
      * @param launcherThreads 算法进程启动线程数量
-     * @param maxConcurrent 算法最大并发数量
+     * @param maxConcurrent   算法最大并发数量
      * @return 算法进程启动线程池
      */
     @Bean("algorithmLauncherExecutor")

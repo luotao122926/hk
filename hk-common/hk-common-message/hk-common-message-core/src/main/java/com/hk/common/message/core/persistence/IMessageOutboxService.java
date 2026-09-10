@@ -77,8 +77,8 @@ public interface IMessageOutboxService {
     /**
      * 更新消费状态。
      *
-     * @param deliveryId 物理投递标识
-     * @param status 消费状态
+     * @param deliveryId   物理投递标识
+     * @param status       消费状态
      * @param errorMessage 消费错误信息
      * @return 是否更新成功
      */

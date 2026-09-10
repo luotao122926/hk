@@ -1,6 +1,5 @@
 package com.hk.common.message.channel.mq.kafka;
 
-import tools.jackson.databind.ObjectMapper;
 import com.hk.common.message.core.enums.MessageConsumeResult;
 import com.hk.common.message.core.gateway.MessageInboundDispatcher;
 import com.hk.common.message.core.model.MessageEnvelope;
@@ -11,6 +10,7 @@ import org.apache.kafka.common.TopicPartition;
 import org.apache.kafka.common.errors.WakeupException;
 import org.apache.kafka.common.serialization.ByteArrayDeserializer;
 import org.apache.kafka.common.serialization.StringDeserializer;
+import tools.jackson.databind.ObjectMapper;
 
 import java.time.Duration;
 import java.util.HashMap;

@@ -1,7 +1,7 @@
 package com.hk.system.domain.vo;
 
-import com.hk.system.domain.PageBtn;
 import com.hk.system.api.domain.vo.SystemVO;
+import com.hk.system.domain.PageBtn;
 import lombok.Getter;
 import lombok.Setter;
 

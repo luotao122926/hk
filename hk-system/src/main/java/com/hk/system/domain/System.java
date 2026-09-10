@@ -4,7 +4,7 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.hk.common.core.annotation.Excel;
-import com.hk.common.core.annotation.Excel.ColumnType;
+import com.hk.common.core.excel.converter.*;
 import com.hk.common.core.web.domain.BaseEntity;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -29,7 +29,7 @@ public class System extends BaseEntity {
     /**
      * 系统ID
      */
-    @Excel(name = "系统序号", cellType = ColumnType.NUMERIC)
+    @Excel(name = "系统序号", converter = NumericExcelConverter.class)
     @TableId(value = "system_id", type = IdType.AUTO)
     private Long systemId;
 
@@ -52,7 +52,7 @@ public class System extends BaseEntity {
     /**
      * 系统类型，0表示系统管理，1表示业务平台。
      */
-    @Excel(name = "System type", readConverterExp = "0=System management,1=Business platform")
+    @Excel(name = "System type", converter = ExpressionExcelConverter.class, args = {"0=System management,1=Business platform"})
     @NotBlank(message = "System type must not be blank")
     private String systemType;
 
@@ -80,7 +80,7 @@ public class System extends BaseEntity {
     /**
      * 系统状态
      */
-    @Excel(name = "系统状态", readConverterExp = "0=正常,1=停用")
+    @Excel(name = "系统状态", converter = ExpressionExcelConverter.class, args = {"0=正常,1=停用"})
     @NotBlank(message = "系统状态不能为空")
     private String status;
 

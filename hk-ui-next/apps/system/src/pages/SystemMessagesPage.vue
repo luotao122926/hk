@@ -86,8 +86,8 @@ onMounted(fetchMessages)
       <section class="hk-panel system-standard-filter-panel">
         <SystemDynamicQueryBar :loading="loading" :query="query" @reset="handleReset" @search="handleSearch">
           <template #moreActions>
-            <SystemExcelActions business-type="messageLog" embedded filename="消息日志.xlsx" :has-rows="rows.length > 0"
-                                :query="query" service-name="system" @imported="fetchMessages" />
+            <SystemExcelActions :has-rows="rows.length > 0" :query="query" business-type="messageLog" embedded
+                                filename="消息日志.xlsx" service-name="system" @imported="fetchMessages"/>
           </template>
         </SystemDynamicQueryBar>
       </section>

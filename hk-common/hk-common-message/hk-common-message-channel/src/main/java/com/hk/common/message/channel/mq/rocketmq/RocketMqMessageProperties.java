@@ -36,6 +36,30 @@ public class RocketMqMessageProperties {
      * NameServer 地址。
      */
     private String nameServer;
+    /**
+     * 生产者组名称。
+     */
+    private String producerGroup = ROCKET_MQ_DEFAULT_PRODUCER_GROUP;
+    /**
+     * 消费者组名称。
+     */
+    private String consumerGroup = ROCKET_MQ_DEFAULT_CONSUMER_GROUP;
+    /**
+     * 入站消费者订阅的主题列表。
+     */
+    private List<String> consumerTopics = new ArrayList<>();
+    /**
+     * 逻辑主题与 RocketMQ 物理主题的映射。
+     */
+    private Map<String, String> topicMappings = new HashMap<>();
+    /**
+     * 入站消费者订阅的消息标签表达式。
+     */
+    private String consumerTagExpression = ROCKET_MQ_ALL_TAGS;
+    /**
+     * 发送超时时间，单位毫秒。
+     */
+    private long sendTimeoutMillis = ROCKET_MQ_DEFAULT_SEND_TIMEOUT_MILLIS;
 
     /**
      * 获取 NameServer 地址；未配置时按环境变量和本地默认地址解析。
@@ -51,36 +75,6 @@ public class RocketMqMessageProperties {
                 ? "localhost:9876"
                 : environmentValue.trim();
     }
-
-    /**
-     * 生产者组名称。
-     */
-    private String producerGroup = ROCKET_MQ_DEFAULT_PRODUCER_GROUP;
-
-    /**
-     * 消费者组名称。
-     */
-    private String consumerGroup = ROCKET_MQ_DEFAULT_CONSUMER_GROUP;
-
-    /**
-     * 入站消费者订阅的主题列表。
-     */
-    private List<String> consumerTopics = new ArrayList<>();
-
-    /**
-     * 逻辑主题与 RocketMQ 物理主题的映射。
-     */
-    private Map<String, String> topicMappings = new HashMap<>();
-
-    /**
-     * 入站消费者订阅的消息标签表达式。
-     */
-    private String consumerTagExpression = ROCKET_MQ_ALL_TAGS;
-
-    /**
-     * 发送超时时间，单位毫秒。
-     */
-    private long sendTimeoutMillis = ROCKET_MQ_DEFAULT_SEND_TIMEOUT_MILLIS;
 
     /**
      * 将逻辑主题解析为 RocketMQ 物理主题，未配置映射时使用显式传入的主题。

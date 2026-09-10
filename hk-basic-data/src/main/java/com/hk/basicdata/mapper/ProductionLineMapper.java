@@ -2,6 +2,7 @@ package com.hk.basicdata.mapper;
 
 import com.hk.basicdata.domain.ProductionLine;
 import com.hk.common.core.mybatis.mapper.BatchMapper;
+import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
@@ -22,10 +23,12 @@ public interface ProductionLineMapper extends BatchMapper<ProductionLine> {
     List<ProductionLine> selectProductionLineList(ProductionLine productionLine);
 
     /**
-     * 鏍规嵁浜х嚎缂栫爜鏌ヨ浜х嚎淇℃伅銆?     *
+     * 根据产线编码和组织编码查询产线信息。
      *
-     * @param lineCode 浜х嚎缂栫爜
-     * @return 浜х嚎淇℃伅锛屼笉瀛樺湪鏃惰繑鍥炵┖
+     * @param lineCode 产线编码
+     * @param orgCode  组织编码
+     * @return 产线信息，不存在时返回空
      */
-    ProductionLine selectByLineCode(String lineCode);
+    ProductionLine selectByLineAndOrg(@Param("lineCode") String lineCode,
+                                      @Param("orgCode") String orgCode);
 }

@@ -16,9 +16,9 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.FilterInputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.util.Properties;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Properties;
 
 import static com.hk.common.file.constant.FileConstants.*;
 

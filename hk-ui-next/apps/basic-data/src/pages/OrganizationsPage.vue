@@ -6,6 +6,7 @@ import OrganizationFormDialog from '../components/OrganizationFormDialog.vue'
 import SystemPagination from '../../../system/src/components/SystemPagination.vue'
 import SystemDynamicQueryBar from '../../../system/src/components/SystemDynamicQueryBar.vue'
 import SystemMoreActions from '../../../system/src/components/SystemMoreActions.vue'
+import SystemExcelActions from '../../../system/src/components/SystemExcelActions.vue'
 import {useOrganizations} from '../composables/useOrganizations'
 
 const {
@@ -53,14 +54,17 @@ onMounted(() => Promise.all([fetchOrganizations(), fetchOrganizationOptions()]))
         <template #actions>
           <SystemButton data-button-name="新增" variant="primary" @click="openCreateForm()">新增</SystemButton>
         </template>
+        <template #moreActions>
+          <SystemExcelActions :has-rows="hasRows" :query="query" business-type="organization" embedded
+                              filename="组织.xlsx" service-name="basic-data" update-support @imported="fetchOrganizations"/>
+        </template>
       </SystemDynamicQueryBar>
     </section>
 
     <section class="organization-results hk-panel basic-data-results">
-      <div class="organization-results__summary"><strong>{{ total }}</strong><span>条组织记录</span></div>
       <p v-if="listError" class="organization-results__error">{{ listError }}</p>
       <div class="organization-table-wrap basic-data-table-wrap">
-        <table v-if="hasRows" class="organization-table">
+        <table class="organization-table">
           <thead>
           <tr>
             <th data-column-code="id">ID</th>
@@ -95,8 +99,8 @@ onMounted(() => Promise.all([fetchOrganizations(), fetchOrganizationOptions()]))
           </tr>
           </tbody>
         </table>
-        <div v-else-if="loading" class="organization-empty">正在加载组织数据...</div>
-        <div v-else class="organization-empty">暂无组织数据</div>
+        <div v-if="loading" class="organization-empty">正在加载组织数据...</div>
+        <div v-else-if="!hasRows" class="organization-empty">暂无组织数据</div>
       </div>
       <SystemPagination v-model:page-num="query.pageNum" v-model:page-size="query.pageSize"
                         :total="total" @change="fetchOrganizations"/>
@@ -222,20 +226,6 @@ onMounted(() => Promise.all([fetchOrganizations(), fetchOrganizationOptions()]))
   padding: 18px;
   border-top: 0;
   border-radius: 0 0 8px 8px;
-}
-
-.organization-results__summary {
-  display: flex;
-  align-items: baseline;
-  gap: 7px;
-  margin-bottom: 14px;
-  color: #64748b;
-  font-size: 13px;
-}
-
-.organization-results__summary strong {
-  color: #0f172a;
-  font-size: 20px;
 }
 
 .organization-results__error {

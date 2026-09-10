@@ -1,9 +1,9 @@
 package com.hk.common.file.config;
 
+import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.ComponentScan;
-import org.mybatis.spring.annotation.MapperScan;
 
 /**
  * 公共文件组件自动配置。

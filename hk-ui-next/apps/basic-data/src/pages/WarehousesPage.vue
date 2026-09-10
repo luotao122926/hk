@@ -5,6 +5,7 @@ import {SystemButton} from '@hk/ui'
 import WarehouseFormDialog from '../components/WarehouseFormDialog.vue'
 import SystemPagination from '../../../system/src/components/SystemPagination.vue'
 import SystemDynamicQueryBar from '../../../system/src/components/SystemDynamicQueryBar.vue'
+import SystemExcelActions from '../../../system/src/components/SystemExcelActions.vue'
 import {useWarehouses} from '../composables/useWarehouses'
 
 const organizations = ref<OrganizationRow[]>([])
@@ -55,14 +56,17 @@ onMounted(() => Promise.all([fetchWarehouses(), fetchOrganizations()]))
         <template #actions>
           <SystemButton data-button-name="新增" variant="primary" @click="openCreateForm">新增</SystemButton>
         </template>
+        <template #moreActions>
+          <SystemExcelActions :has-rows="hasRows" :query="query" business-type="warehouse" embedded
+                              filename="仓库.xlsx" service-name="basic-data" update-support @imported="fetchWarehouses"/>
+        </template>
       </SystemDynamicQueryBar>
     </section>
 
     <section class="warehouse-results hk-panel basic-data-results">
-      <div class="warehouse-results__summary"><strong>{{ total }}</strong><span>条仓库记录</span></div>
       <p v-if="listError" class="warehouse-results__error">{{ listError }}</p>
       <div class="warehouse-table-wrap basic-data-table-wrap">
-        <table v-if="hasRows" class="warehouse-table">
+        <table class="warehouse-table">
           <thead>
           <tr>
             <th data-column-code="id">ID</th>
@@ -98,8 +102,8 @@ onMounted(() => Promise.all([fetchWarehouses(), fetchOrganizations()]))
           </tr>
           </tbody>
         </table>
-        <div v-else-if="loading" class="warehouse-empty">正在加载仓库数据...</div>
-        <div v-else class="warehouse-empty">暂无仓库数据</div>
+        <div v-if="loading" class="warehouse-empty">正在加载仓库数据...</div>
+        <div v-else-if="!hasRows" class="warehouse-empty">暂无仓库数据</div>
       </div>
       <SystemPagination v-model:page-num="query.pageNum" v-model:page-size="query.pageSize" :total="total"
                         @change="fetchWarehouses"/>
@@ -225,20 +229,6 @@ onMounted(() => Promise.all([fetchWarehouses(), fetchOrganizations()]))
   padding: 18px;
   border-top: 0;
   border-radius: 0 0 8px 8px;
-}
-
-.warehouse-results__summary {
-  display: flex;
-  align-items: baseline;
-  gap: 7px;
-  margin-bottom: 14px;
-  color: #64748b;
-  font-size: 13px;
-}
-
-.warehouse-results__summary strong {
-  color: #0f172a;
-  font-size: 20px;
 }
 
 .warehouse-results__error {

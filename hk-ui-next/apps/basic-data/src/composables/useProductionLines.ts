@@ -10,7 +10,7 @@ import {
 } from '@hk/core'
 
 function createEmptyProductionLine(): ProductionLineRow {
-    return {lineCode: '', lineName: '', orgId: undefined, orgName: '', status: '0', remark: ''}
+    return {lineCode: '', lineName: '', orgId: undefined, orgCode: '', orgName: '', status: '0', remark: ''}
 }
 
 export function useProductionLines() {
@@ -24,7 +24,7 @@ export function useProductionLines() {
     const formTitle = shallowRef('新增产线')
     const formModel = ref<ProductionLineRow>(createEmptyProductionLine())
     const query = reactive<ProductionLineQuery>({
-        pageNum: 1, pageSize: 10, lineCode: '', lineName: '', orgName: '', status: ''
+        pageNum: 1, pageSize: 10, lineCode: '', lineName: '', orgCode: '', orgName: '', status: ''
     })
     const hasRows = computed(() => rows.value.length > 0)
 
@@ -68,7 +68,7 @@ export function useProductionLines() {
             if (!payload.lineCode.trim()) throw new Error('请输入产线编码')
             if (!payload.lineName.trim()) throw new Error('请输入产线名称')
             if (payload.orgId === undefined || payload.orgId === null) throw new Error('请输入组织ID')
-            if (!payload.orgName.trim()) throw new Error('请输入组织名称')
+            if (!payload.orgCode.trim()) throw new Error('请输入组织编码')
             if (payload.id) await updateProductionLine(payload)
             else await createProductionLine(payload)
             formOpen.value = false
@@ -96,7 +96,15 @@ export function useProductionLines() {
     }
 
     function resetFilters() {
-        Object.assign(query, {pageNum: 1, pageSize: 10, lineCode: '', lineName: '', orgName: '', status: ''})
+        Object.assign(query, {
+            pageNum: 1,
+            pageSize: 10,
+            lineCode: '',
+            lineName: '',
+            orgCode: '',
+            orgName: '',
+            status: ''
+        })
     }
 
     return {

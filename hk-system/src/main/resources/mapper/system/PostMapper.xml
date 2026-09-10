@@ -17,7 +17,8 @@
     </resultMap>
 
     <sql id="postColumns">
-        post_id,
+        post_id
+        ,
                post_code,
                post_name,
                post_sort,

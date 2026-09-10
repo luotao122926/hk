@@ -1,8 +1,5 @@
 package com.hk.integration.handler.item;
 
-import tools.jackson.core.JacksonException;
-import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.ObjectMapper;
 import com.hk.basicdata.api.RemoteBasicDataCommonService;
 import com.hk.basicdata.api.domain.dto.ItemDTO;
 import com.hk.basicdata.api.domain.vo.ItemVO;
@@ -18,6 +15,9 @@ import com.hk.integration.spi.IntegrationOutboundHandler;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 import java.util.Collections;
 import java.util.List;

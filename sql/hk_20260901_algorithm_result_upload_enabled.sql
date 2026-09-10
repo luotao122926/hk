@@ -3,8 +3,10 @@
  */
 ALTER TABLE algorithm_execution_config
     CHANGE COLUMN result_upload_enabled upload_enabled TINYINT(1) NOT NULL DEFAULT 1
-        COMMENT '是否将算法输入和结果文件上传到文件服务器';
+    COMMENT '是否将算法输入和结果文件上传到文件服务器';
 
 ALTER TABLE algorithm_execution_config
-    DROP COLUMN IF EXISTS local_file_policy,
-    DROP COLUMN IF EXISTS delete_local_result;
+DROP
+COLUMN IF EXISTS local_file_policy,
+    DROP
+COLUMN IF EXISTS delete_local_result;

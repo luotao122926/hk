@@ -1,6 +1,5 @@
 package com.hk.common.message.channel.mq.rocketmq;
 
-import tools.jackson.databind.ObjectMapper;
 import com.hk.common.message.channel.mq.MessageMqClient;
 import com.hk.common.message.channel.thirdparty.ThirdPartyMessageException;
 import com.hk.common.message.core.model.MessageEnvelope;
@@ -11,6 +10,7 @@ import org.apache.rocketmq.client.producer.selector.SelectMessageQueueByHash;
 import org.apache.rocketmq.common.message.Message;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
+import tools.jackson.databind.ObjectMapper;
 
 import static com.hk.common.message.channel.constant.MessageChannelConstants.*;
 

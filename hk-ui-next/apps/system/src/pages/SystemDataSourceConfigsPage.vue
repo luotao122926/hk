@@ -72,11 +72,11 @@ onMounted(fetchDataSourceConfigs)
           </template>
           <template #moreActions>
             <SystemExcelActions
+                :has-rows="rows.length > 0"
+                :query="query"
                 business-type="dataSourceConfig"
                 embedded
                 filename="数据源配置.xlsx"
-                :has-rows="rows.length > 0"
-                :query="query"
                 service-name="system"
                 @imported="fetchDataSourceConfigs"
             >
@@ -129,8 +129,10 @@ onMounted(fetchDataSourceConfigs)
               <SystemAuditTableColumns :row="row" mode="cells"/>
               <td>
                 <div class="data-source-row-actions">
-                  <SystemButton data-button-name="编辑" variant="ghost" @click="openEditForm(row.id || '')">编辑</SystemButton>
-                  <SystemButton data-button-name="删除" variant="danger" @click="handleDelete(row.id || '')">删除</SystemButton>
+                  <SystemButton data-button-name="编辑" variant="ghost" @click="openEditForm(row.id || '')">编辑
+                  </SystemButton>
+                  <SystemButton data-button-name="删除" variant="danger" @click="handleDelete(row.id || '')">删除
+                  </SystemButton>
                 </div>
               </td>
             </tr>

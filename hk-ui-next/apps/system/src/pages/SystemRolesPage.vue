@@ -149,11 +149,11 @@ onMounted(fetchRoles)
       >
         <template #excelActions>
           <SystemExcelActions
+              :has-rows="rows.length > 0"
+              :query="query"
               business-type="role"
               embedded
               filename="角色数据.xlsx"
-              :has-rows="rows.length > 0"
-              :query="query"
               service-name="system"
               @imported="fetchRoles"
           />

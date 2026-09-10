@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-labelledby="title desc">
+  <title id="title">鹈鹕骑自行车</title>
+  <desc id="desc">一只鹈鹕骑着自行车向右前进的循环动画</desc>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#bde9ff"/><stop offset="1" stop-color="#f4fbff"/>
+    </linearGradient>
+    <linearGradient id="road" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#4e7184"/><stop offset="1" stop-color="#2f5266"/>
+    </linearGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="4"/></filter>
+  </defs>
+  <rect width="800" height="500" fill="url(#sky)"/>
+  <circle cx="675" cy="92" r="45" fill="#fff6b0" opacity=".85"/>
+  <g fill="#fff" opacity=".75">
+    <ellipse cx="130" cy="112" rx="62" ry="18"/><ellipse cx="185" cy="108" rx="42" ry="14"/>
+    <ellipse cx="420" cy="72" rx="56" ry="16"/><ellipse cx="470" cy="70" rx="35" ry="12"/>
+  </g>
+  <path d="M0 335 Q140 300 280 330 T560 325 T800 320 V500 H0Z" fill="#8fc8a0"/>
+  <rect y="382" width="800" height="118" fill="url(#road)"/>
+  <path d="M0 441H800" stroke="#c8e9ef" stroke-width="7" stroke-dasharray="42 30">
+    <animate attributeName="stroke-dashoffset" from="0" to="-72" dur=".65s" repeatCount="indefinite"/>
+  </path>
+  <ellipse cx="395" cy="430" rx="170" ry="18" fill="#183442" opacity=".28" filter="url(#shadow)"/>
+
+  <g transform="translate(0 0)">
+    <!-- bicycle -->
+    <g fill="none" stroke="#ef704f" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="270" cy="390" r="58" stroke="#dcebf0" stroke-width="6"/>
+      <circle cx="515" cy="390" r="58" stroke="#dcebf0" stroke-width="6"/>
+      <path d="M270 390 L358 390 L420 315 L515 390 L358 390 L330 327 L420 315"/>
+      <path d="M420 315 L438 283 M426 283h-35 M515 390l18-86h-33"/>
+    </g>
+    <g stroke="#dcebf0" stroke-width="3">
+      <path d="M270 390v-58m0 58v58m0-58h-58m58 0h58"/><path d="M515 390v-58m0 58v58m0-58h-58m58 0h58"/>
+    </g>
+    <g transform="translate(358 390)">
+      <circle r="13" fill="#f4c44e"/>
+      <g stroke="#f4c44e" stroke-width="5">
+        <path d="M0 0l35-16M0 0l-35 16"/>
+        <path d="M0 0l16 35M0 0l-16-35"/>
+      </g>
+      <animateTransform attributeName="transform" type="rotate" from="0 0 0" to="360 0 0" dur=".8s" repeatCount="indefinite"/>
+    </g>
+
+    <!-- pelican body -->
+    <g>
+      <ellipse cx="393" cy="245" rx="66" ry="83" fill="#f7f7f2" stroke="#294b5b" stroke-width="5"/>
+      <path d="M356 220 Q335 271 365 305 Q390 326 424 292 Q405 272 407 238Z" fill="#d6e8ed"/>
+      <path d="M380 175 Q390 130 430 127 Q475 125 479 170 Q480 210 438 220 Q395 220 380 175Z" fill="#fff" stroke="#294b5b" stroke-width="5"/>
+      <path d="M418 165 Q469 150 548 182 Q564 189 548 202 Q478 220 425 193Z" fill="#e79a55" stroke="#294b5b" stroke-width="5"/>
+      <path d="M425 193 Q487 208 548 202" fill="none" stroke="#c9763f" stroke-width="4"/>
+      <circle cx="449" cy="157" r="7" fill="#183442"/>
+      <path d="M370 292 Q345 320 326 354 M416 294 Q440 324 459 354" fill="none" stroke="#e79a55" stroke-width="9" stroke-linecap="round"/>
+      <path d="M326 354h-25m25 0 19 9m114-9h25m-25 0-19 9" stroke="#e79a55" stroke-width="7" stroke-linecap="round"/>
+      <path d="M347 220 Q310 235 300 205 Q327 195 366 200Z" fill="#d6e8ed" stroke="#294b5b" stroke-width="4"/>
+      <animateTransform attributeName="transform" type="translate" values="0 0;0 -5;0 0" dur=".8s" repeatCount="indefinite"/>
+    </g>
+  </g>
+</svg>

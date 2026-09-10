@@ -2,9 +2,9 @@ package com.hk.system.convert;
 
 import com.hk.common.core.mapstruct.BaseConvert;
 import com.hk.common.core.mapstruct.BaseMapperStruct;
-import com.hk.system.domain.Dept;
 import com.hk.system.api.domain.dto.DeptDTO;
 import com.hk.system.api.domain.vo.DeptVO;
+import com.hk.system.domain.Dept;
 import org.mapstruct.Mapper;
 
 /**

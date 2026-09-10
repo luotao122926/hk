@@ -25,7 +25,8 @@
                extends="CalculationRuleInputResult"/>
 
     <sql id="calculationRuleInputColumns">
-        input_id,
+        input_id
+        ,
                rule_id,
                input_name,
                input_label,

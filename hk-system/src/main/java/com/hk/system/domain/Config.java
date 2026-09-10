@@ -4,7 +4,7 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.hk.common.core.annotation.Excel;
-import com.hk.common.core.annotation.Excel.ColumnType;
+import com.hk.common.core.excel.converter.*;
 import com.hk.common.core.web.domain.BaseEntity;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
@@ -28,7 +28,7 @@ public class Config extends BaseEntity {
      * 参数主键
      */
     @TableId(value = "config_id", type = IdType.AUTO)
-    @Excel(name = "参数主键", cellType = ColumnType.NUMERIC)
+    @Excel(name = "参数主键", converter = NumericExcelConverter.class)
     private Long configId;
 
     /**
@@ -58,7 +58,7 @@ public class Config extends BaseEntity {
     /**
      * 系统内置
      */
-    @Excel(name = "系统内置", readConverterExp = "Y=是,N=否")
+    @Excel(name = "系统内置", converter = ExpressionExcelConverter.class, args = {"Y=是,N=否"})
     private String configType;
 
     @Override

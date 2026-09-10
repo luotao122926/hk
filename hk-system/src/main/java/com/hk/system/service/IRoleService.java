@@ -1,8 +1,8 @@
 package com.hk.system.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
-import com.hk.system.domain.Role;
 import com.hk.system.api.domain.dto.RoleDTO;
+import com.hk.system.domain.Role;
 import com.hk.system.domain.UserRole;
 import com.hk.system.domain.vo.RoleResourceTree;
 

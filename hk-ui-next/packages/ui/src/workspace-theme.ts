@@ -1,4 +1,4 @@
-import {computed, shallowRef, watch, type Ref} from 'vue'
+import {computed, type Ref, shallowRef, watch} from 'vue'
 import {
     getWorkspaceThemePreference,
     saveWorkspaceThemePreference,

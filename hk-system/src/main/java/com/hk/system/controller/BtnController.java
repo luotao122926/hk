@@ -11,7 +11,6 @@ import com.hk.system.convert.BtnConvert;
 import com.hk.system.domain.Btn;
 import com.hk.system.domain.dto.BtnDTO;
 import com.hk.system.service.IBtnService;
-import com.hk.system.service.excel.BtnExcelService;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.validation.annotation.Validated;
@@ -23,8 +22,6 @@ public class BtnController extends BaseController {
 
     @Resource
     private IBtnService btnService;
-    @Resource
-    private BtnExcelService excelService;
 
     @Resource
     private BtnConvert btnConvert;
@@ -58,12 +55,6 @@ public class BtnController extends BaseController {
     @GetMapping("/getInfo/{btnId}")
     public AjaxResult getInfo(@PathVariable Long btnId) {
         return success(btnConvert.toVo(btnService.selectBtnById(btnId)));
-    }
-
-    @Log(title = "按钮管理", businessType = BusinessType.EXPORT)
-    @PostMapping("/export")
-    public void export(HttpServletResponse response, @ModelAttribute("query") BtnDTO query) {
-        excelService.export(response, excelService.selectExportData(btnConvert.toEntity(query)));
     }
 
     @Log(title = "按钮管理", businessType = BusinessType.INSERT)

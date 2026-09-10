@@ -33,7 +33,8 @@
                extends="IntegrationLogRecordResult"/>
 
     <sql id="integrationLogRecordColumns">
-        id,
+        id
+        ,
                trace_id,
                channel_code,
                api_code,

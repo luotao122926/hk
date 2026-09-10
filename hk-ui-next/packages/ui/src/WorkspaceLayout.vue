@@ -17,13 +17,13 @@ const emit = defineEmits<{
 
 <template>
   <div class="hk-workspace-layout">
-    <slot name="sidebar" />
+    <slot name="sidebar"/>
     <section class="hk-workspace-main">
       <header class="hk-workspace-header">
         <h1>{{ title }}</h1>
         <div class="hk-workspace-header__actions">
-          <slot name="header-actions" />
-          <WorkspaceAppearanceMenu :user-id="props.userId" />
+          <slot name="header-actions"/>
+          <WorkspaceAppearanceMenu :user-id="props.userId"/>
           <WorkspaceUserMenu
               :user-avatar="props.userAvatar"
               :user-href="props.userHref"
@@ -32,9 +32,9 @@ const emit = defineEmits<{
           />
         </div>
       </header>
-      <slot name="tabs" />
+      <slot name="tabs"/>
       <main class="hk-workspace-content">
-        <slot />
+        <slot/>
       </main>
     </section>
   </div>
@@ -114,9 +114,22 @@ const emit = defineEmits<{
 }
 
 @media (max-width: 960px) {
-  .hk-workspace-layout { height: auto; min-height: 100dvh; overflow: visible; }
-  .hk-workspace-main { overflow: visible; }
-  .hk-workspace-content { overflow: visible; }
-  .hk-workspace-header { align-items: stretch; }
+  .hk-workspace-layout {
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+  }
+
+  .hk-workspace-main {
+    overflow: visible;
+  }
+
+  .hk-workspace-content {
+    overflow: visible;
+  }
+
+  .hk-workspace-header {
+    align-items: stretch;
+  }
 }
 </style>

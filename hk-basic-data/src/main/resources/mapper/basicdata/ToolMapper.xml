@@ -18,7 +18,8 @@
     <resultMap id="ToolVOResult" type="com.hk.basicdata.domain.vo.ToolVO" extends="ToolResult"/>
 
     <sql id="toolColumns">
-        id,
+        id
+        ,
                tool_code,
                tool_name,
                arrival_time,

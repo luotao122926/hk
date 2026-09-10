@@ -18,7 +18,8 @@
     <resultMap id="EquipmentVOResult" type="com.hk.basicdata.domain.vo.EquipmentVO" extends="EquipmentResult"/>
 
     <sql id="equipmentColumns">
-        id,
+        id
+        ,
                equipment_code,
                equipment_name,
                arrival_time,

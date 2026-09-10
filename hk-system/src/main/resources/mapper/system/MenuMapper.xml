@@ -41,7 +41,8 @@
     </resultMap>
 
     <sql id="menuColumns">
-        menu_id,
+        menu_id
+        ,
                menu_name,
                parent_id,
                order_num,

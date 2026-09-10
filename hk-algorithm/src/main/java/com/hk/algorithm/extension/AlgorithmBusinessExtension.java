@@ -30,8 +30,8 @@ public interface AlgorithmBusinessExtension {
     /**
      * 解析当前业务类型使用的工作空间布局。
      *
-     * @param execution 执行日志
-     * @param config 执行配置
+     * @param execution        执行日志
+     * @param config           执行配置
      * @param workspaceManager 工作空间管理器
      * @return 当前业务类型的工作空间
      */
@@ -42,7 +42,7 @@ public interface AlgorithmBusinessExtension {
     /**
      * 将统一输入来源转换为当前业务算法要求的输入文件。
      *
-     * @param <T> 输入数据类型
+     * @param <T>     输入数据类型
      * @param context 算法执行上下文
      * @return 生成的算法输入文件列表
      * @throws Exception 输入文件生成失败时抛出

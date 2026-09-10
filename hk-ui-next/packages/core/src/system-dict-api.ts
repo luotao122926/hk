@@ -125,11 +125,13 @@ export async function listDictTypeOptions() {
     const options = await getAllCommonApiOptions<string | number, DictTypeOption>(
         '/system/dict/type/options', {}, true
     )
-    return {data: options.map(option => ({
-        dictId: option.value,
-        dictName: option.dictName || option.label,
-        dictType: option.dictType || ''
-    }))}
+    return {
+        data: options.map(option => ({
+            dictId: option.value,
+            dictName: option.dictName || option.label,
+            dictType: option.dictType || ''
+        }))
+    }
 }
 
 export function listDictData(query: DictDataListQuery) {

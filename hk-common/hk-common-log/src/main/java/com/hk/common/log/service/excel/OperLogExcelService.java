@@ -3,8 +3,9 @@ package com.hk.common.log.service.excel;
 import com.hk.common.core.excel.importer.service.AbstractExcelService;
 import com.hk.common.log.convert.OperLogConvert;
 import com.hk.common.log.domain.OperLog;
-import com.hk.common.log.service.IOperLogService;
 import com.hk.common.log.domain.dto.OperLogDTO;
+import com.hk.common.log.domain.excel.OperLogExcel;
+import com.hk.common.log.service.IOperLogService;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
@@ -61,8 +62,9 @@ public class OperLogExcelService extends AbstractExcelService<OperLog, IOperLogS
      * @return 实体类型
      */
     @Override
+    @SuppressWarnings("unchecked")
     public Class<OperLog> getEntityClass() {
-        return OperLog.class;
+        return (Class<OperLog>) (Class<?>) OperLogExcel.class;
     }
 
     /**

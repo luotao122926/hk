@@ -10,7 +10,6 @@ import com.hk.common.security.utils.SecurityUtils;
 import com.hk.system.domain.Post;
 import com.hk.system.domain.dto.PostDTO;
 import com.hk.system.service.IPostService;
-import com.hk.system.service.excel.PostExcelService;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.validation.annotation.Validated;
@@ -26,10 +25,9 @@ import java.util.List;
 @RestController
 @RequestMapping("/post")
 public class PostController extends BaseController {
+
     @Resource
     private IPostService postService;
-    @Resource
-    private PostExcelService excelService;
 
     @Resource
     private com.hk.system.convert.PostConvert postConvert;
@@ -43,12 +41,6 @@ public class PostController extends BaseController {
         startPage();
         List<Post> list = postService.selectPostList(post);
         return getDataTable(list, postConvert.toVoList(list));
-    }
-
-    @Log(title = "岗位管理", businessType = BusinessType.EXPORT)
-    @PostMapping("/export")
-    public void export(HttpServletResponse response, PostDTO query) {
-        excelService.export(response, excelService.selectExportData(postConvert.toEntity(query)));
     }
 
     /**

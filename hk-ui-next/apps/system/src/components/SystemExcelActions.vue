@@ -130,9 +130,9 @@ async function handleImportFile(event: Event) {
             :data-button-access-ignore="accessIgnoreValue()"
             aria-haspopup="menu"
             class="system-excel-actions__export-trigger"
-            variant="secondary"
             data-button-name="导出当前|导出全部|导出模板"
             type="button"
+            variant="secondary"
             @click.stop
         >
           <span>导出</span>
@@ -142,11 +142,11 @@ async function handleImportFile(event: Event) {
           <SystemButton
               :data-button-access-ignore="accessIgnoreValue()"
               :disabled="!hasRows || exportingScope !== null || exportingTemplate || importing"
-              data-button-name="导出当前"
               class="system-excel-actions__menu-item"
-              variant="ghost"
+              data-button-name="导出当前"
               role="menuitem"
               type="button"
+              variant="ghost"
               @click="handleExport('CURRENT')"
           >
             {{ exportingScope === 'CURRENT' ? '导出中...' : '导出当前' }}
@@ -154,11 +154,11 @@ async function handleImportFile(event: Event) {
           <SystemButton
               :data-button-access-ignore="accessIgnoreValue()"
               :disabled="!hasRows || exportingScope !== null || exportingTemplate || importing"
-              data-button-name="导出全部"
               class="system-excel-actions__menu-item"
-              variant="ghost"
+              data-button-name="导出全部"
               role="menuitem"
               type="button"
+              variant="ghost"
               @click="handleExport('ALL')"
           >
             {{ exportingScope === 'ALL' ? '导出中...' : '导出全部' }}
@@ -166,11 +166,11 @@ async function handleImportFile(event: Event) {
           <SystemButton
               :data-button-access-ignore="accessIgnoreValue()"
               :disabled="exportingScope !== null || exportingTemplate || importing"
-              data-button-name="导出模板"
               class="system-excel-actions__menu-item"
-              variant="ghost"
+              data-button-name="导出模板"
               role="menuitem"
               type="button"
+              variant="ghost"
               @click="handleExportTemplate"
           >
             {{ exportingTemplate ? '导出中...' : '导出模板' }}
@@ -180,10 +180,10 @@ async function handleImportFile(event: Event) {
       <SystemButton
           :data-button-access-ignore="accessIgnoreValue()"
           :disabled="exportingScope !== null || exportingTemplate || importing"
-          data-button-name="导入"
           class="system-excel-actions__import-trigger"
-          variant="secondary"
+          data-button-name="导入"
           type="button"
+          variant="secondary"
           @click.stop="chooseImportFile"
       >
         {{ importing ? '导入中...' : '导入' }}
@@ -205,9 +205,9 @@ async function handleImportFile(event: Event) {
             :data-button-access-ignore="accessIgnoreValue()"
             aria-haspopup="menu"
             class="system-excel-actions__export-trigger"
-            variant="secondary"
             data-button-name="导出当前|导出全部|导出模板"
             type="button"
+            variant="secondary"
             @click.stop
         >
           <span>导出</span>
@@ -217,11 +217,11 @@ async function handleImportFile(event: Event) {
           <SystemButton
               :data-button-access-ignore="accessIgnoreValue()"
               :disabled="!hasRows || exportingScope !== null || exportingTemplate || importing"
-              data-button-name="导出当前"
               class="system-excel-actions__menu-item"
-              variant="ghost"
+              data-button-name="导出当前"
               role="menuitem"
               type="button"
+              variant="ghost"
               @click="handleExport('CURRENT')"
           >
             {{ exportingScope === 'CURRENT' ? '导出中...' : '导出当前' }}
@@ -229,11 +229,11 @@ async function handleImportFile(event: Event) {
           <SystemButton
               :data-button-access-ignore="accessIgnoreValue()"
               :disabled="!hasRows || exportingScope !== null || exportingTemplate || importing"
-              data-button-name="导出全部"
               class="system-excel-actions__menu-item"
-              variant="ghost"
+              data-button-name="导出全部"
               role="menuitem"
               type="button"
+              variant="ghost"
               @click="handleExport('ALL')"
           >
             {{ exportingScope === 'ALL' ? '导出中...' : '导出全部' }}
@@ -241,11 +241,11 @@ async function handleImportFile(event: Event) {
           <SystemButton
               :data-button-access-ignore="accessIgnoreValue()"
               :disabled="exportingScope !== null || exportingTemplate || importing"
-              data-button-name="导出模板"
               class="system-excel-actions__menu-item"
-              variant="ghost"
+              data-button-name="导出模板"
               role="menuitem"
               type="button"
+              variant="ghost"
               @click="handleExportTemplate"
           >
             {{ exportingTemplate ? '导出中...' : '导出模板' }}
@@ -255,10 +255,10 @@ async function handleImportFile(event: Event) {
       <SystemButton
           :data-button-access-ignore="accessIgnoreValue()"
           :disabled="exportingScope !== null || exportingTemplate || importing"
-          data-button-name="导入"
           class="system-excel-actions__import-trigger"
-          variant="secondary"
+          data-button-name="导入"
           type="button"
+          variant="secondary"
           @click.stop="chooseImportFile"
       >
         {{ importing ? '导入中...' : '导入' }}

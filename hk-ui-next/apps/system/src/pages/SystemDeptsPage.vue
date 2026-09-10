@@ -90,11 +90,11 @@ onMounted(fetchDepts)
           </template>
           <template #moreActions>
             <SystemExcelActions
+                :has-rows="viewRows.length > 0"
+                :query="query"
                 business-type="dept"
                 embedded
                 filename="部门数据.xlsx"
-                :has-rows="viewRows.length > 0"
-                :query="query"
                 service-name="system"
                 @imported="fetchDepts"
             >
@@ -159,11 +159,16 @@ onMounted(fetchDepts)
               <SystemAuditTableColumns :fields="['createBy', 'createTime']" :row="item.row" mode="cells"/>
               <td>
                 <div class="dept-row-actions">
-                  <SystemButton data-button-name="编辑" variant="ghost" @click="openEditForm(item.row.deptId || '')">编辑</SystemButton>
+                  <SystemButton data-button-name="编辑" variant="ghost" @click="openEditForm(item.row.deptId || '')">
+                    编辑
+                  </SystemButton>
                   <SystemButton v-if="item.row.parentId !== 0" data-button-name="删除" variant="danger"
-                                @click="handleDelete(item.row.deptId || '')">删除</SystemButton>
+                                @click="handleDelete(item.row.deptId || '')">删除
+                  </SystemButton>
                   <SystemMoreActions>
-                    <SystemButton data-button-name="新增子部门" variant="ghost" @click="openCreateForm(item.row)">新增子部门</SystemButton>
+                    <SystemButton data-button-name="新增子部门" variant="ghost" @click="openCreateForm(item.row)">
+                      新增子部门
+                    </SystemButton>
                   </SystemMoreActions>
                 </div>
               </td>

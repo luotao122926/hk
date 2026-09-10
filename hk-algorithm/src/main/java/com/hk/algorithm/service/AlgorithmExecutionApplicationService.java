@@ -1,20 +1,21 @@
 package com.hk.algorithm.service;
 
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
-import tools.jackson.databind.JsonNode;
 import com.hk.algorithm.domain.AlgorithmExecutionConfig;
 import com.hk.algorithm.domain.AlgorithmExecutionLog;
-import com.hk.algorithm.domain.enums.AlgorithmExecutionStatus;
 import com.hk.algorithm.domain.enums.AlgorithmBusinessType;
+import com.hk.algorithm.domain.enums.AlgorithmExecutionStatus;
 import com.hk.algorithm.domain.enums.AlgorithmInputType;
 import com.hk.algorithm.domain.enums.AlgorithmMessageScene;
-import com.hk.algorithm.domain.model.*;
+import com.hk.algorithm.domain.model.AlgorithmMessage;
+import com.hk.algorithm.domain.model.AlgorithmSubmitResult;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.file.domain.FileDownloadResult;
 import com.hk.common.file.enums.FileStorageEnum;
 import com.hk.common.file.utils.FileUploadUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
+import tools.jackson.databind.JsonNode;
 
 
 /**
@@ -118,8 +119,8 @@ public class AlgorithmExecutionApplicationService {
     /**
      * 生成算法执行输入文件并按配置上传。
      *
-     * @param <T> 输入数据类型
-     * @param execution 执行日志
+     * @param <T>          输入数据类型
+     * @param execution    执行日志
      * @param businessData 原始业务输入数据
      */
     private <T> void prepareInput(AlgorithmExecutionLog execution, T businessData) {

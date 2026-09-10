@@ -103,9 +103,11 @@ function formatJson(value?: string) {
         <article v-if="hasAuditFields" class="detail-panel">
           <h4>基础信息</h4>
           <p v-if="canShowField('createBy')"><strong>创建人：</strong>{{ modelValue?.createBy || '-' }}</p>
-          <p v-if="canShowField('createTime')"><strong>创建时间：</strong>{{ formatDisplayTime(modelValue?.createTime) }}</p>
+          <p v-if="canShowField('createTime')"><strong>创建时间：</strong>{{ formatDisplayTime(modelValue?.createTime) }}
+          </p>
           <p v-if="canShowField('updateBy')"><strong>更新人：</strong>{{ modelValue?.updateBy || '-' }}</p>
-          <p v-if="canShowField('updateTime')"><strong>更新时间：</strong>{{ formatDisplayTime(modelValue?.updateTime) }}</p>
+          <p v-if="canShowField('updateTime')"><strong>更新时间：</strong>{{ formatDisplayTime(modelValue?.updateTime) }}
+          </p>
           <p v-if="canShowField('remark')"><strong>备注：</strong>{{ modelValue?.remark || '-' }}</p>
         </article>
 

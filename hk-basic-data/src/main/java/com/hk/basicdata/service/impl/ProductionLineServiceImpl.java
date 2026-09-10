@@ -47,7 +47,8 @@ public class ProductionLineServiceImpl extends BatchServiceImpl<ProductionLineMa
     @Override
     public boolean checkLineCodeUnique(ProductionLine productionLine) {
         Long productionLineId = StringUtils.isNull(productionLine.getId()) ? -1L : productionLine.getId();
-        ProductionLine existingProductionLine = productionLineMapper.selectByLineCode(productionLine.getLineCode());
+        ProductionLine existingProductionLine = productionLineMapper.selectByLineAndOrg(
+                productionLine.getLineCode(), productionLine.getOrgCode());
         return StringUtils.isNull(existingProductionLine)
                 || existingProductionLine.getId().longValue() == productionLineId.longValue();
     }

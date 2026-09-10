@@ -14,18 +14,27 @@
     </resultMap>
 
     <sql id="userPreferenceColumns">
-        preference_id, user_id, preference_key, preference_value,
+        preference_id
+        , user_id, preference_key, preference_value,
         create_by, create_time, update_by, update_time, remark
     </sql>
 
     <sql id="batchInsertColumns">
-        user_id, preference_key, preference_value,
+        user_id
+        , preference_key, preference_value,
         create_by, create_time, update_by, update_time, remark
     </sql>
 
     <sql id="batchInsertValues">
-        #{item.userId}, #{item.preferenceKey}, #{item.preferenceValue},
-        #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime}, #{item.remark}
+        #{item.userId}
+        ,
+        #{item.preferenceKey},
+        #{item.preferenceValue},
+        #{item.createBy},
+        #{item.createTime},
+        #{item.updateBy},
+        #{item.updateTime},
+        #{item.remark}
     </sql>
 
     <sql id="batchUpdateSet">
@@ -83,7 +92,8 @@
 
     <update id="executeBatchUpdate" parameterType="java.util.List">
         update sys_user_preference
-        set <include refid="batchUpdateSet"/>
+        set
+        <include refid="batchUpdateSet"/>
         where preference_id in
         <foreach collection="list" item="item" open="(" separator="," close=")">
             #{item.preferenceId}

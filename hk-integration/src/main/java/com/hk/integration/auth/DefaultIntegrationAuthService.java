@@ -1,7 +1,5 @@
 package com.hk.integration.auth;
 
-import tools.jackson.core.JacksonException;
-import tools.jackson.databind.ObjectMapper;
 import com.hk.common.core.utils.JwtUtils;
 import com.hk.integration.core.IntegrationStrategyRegistry;
 import com.hk.integration.domain.IntegrationApiDefinition;
@@ -13,6 +11,8 @@ import com.hk.integration.model.request.IntegrationTokenRequest;
 import com.hk.integration.model.response.IntegrationTokenResponse;
 import io.jsonwebtoken.Claims;
 import org.springframework.util.StringUtils;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;

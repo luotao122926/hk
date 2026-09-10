@@ -14,7 +14,15 @@ import type {SystemPageSearchItem} from '../composables/useSystemPageSearch'
 const {menus, selectedSystem, isActive, load} = usePermissionNavigation()
 const router = useRouter()
 const collapsed = defineModel<boolean>('collapsed', {default: false})
-const {favorites, loading: favoritesLoading, loadFavorites, findFavorite, addFavorite, removeFavorite, mutatingKey} = useSystemFavorites()
+const {
+  favorites,
+  loading: favoritesLoading,
+  loadFavorites,
+  findFavorite,
+  addFavorite,
+  removeFavorite,
+  mutatingKey
+} = useSystemFavorites()
 const {
   visibleMenus,
   isMenuCollapsed,

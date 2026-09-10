@@ -3,10 +3,10 @@ package com.hk.common.message.spring;
 import com.hk.common.message.core.enums.MessageConsumeClaim;
 import com.hk.common.message.core.enums.MessageConsumeMode;
 import com.hk.common.message.core.enums.MessageConsumeResult;
-import com.hk.common.message.core.persistence.IMessageConsumeService;
 import com.hk.common.message.core.gateway.MessageInboundDispatcher;
 import com.hk.common.message.core.model.MessageConsumeContext;
 import com.hk.common.message.core.model.MessageEnvelope;
+import com.hk.common.message.core.persistence.IMessageConsumeService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 

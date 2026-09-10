@@ -11,9 +11,11 @@
 
 - 只有用户明确要求，或同一对象族已经采用 DTO 转换时才生成 DTO。
 - DTO 必须继承 `BaseDTO`，从基类继承 `status` 和 `remark`，不得重复声明这两个字段。
-- 只保留 API 契约需要的业务字段，不复制实体技术字段 `createBy`、`createTime`、`updateBy`、`updateTime`、`searchValue` 和 `params`。
+- 只保留 API 契约需要的业务字段，不复制实体技术字段 `createBy`、`createTime`、`updateBy`、`updateTime`、`searchValue` 和
+  `params`。
 - 不实现 `Serializable`，不声明 `serialVersionUID`，避免无意义的序列化提示。
-- DTO 直接声明的每个字段都必须有独立的中文 JavaDoc；时间查询字段按项目约定同步生成 `Start`、`End` 字段时，原始字段保持不变并在 XML 中直接读取扩展条件。
+- DTO 直接声明的每个字段都必须有独立的中文 JavaDoc；时间查询字段按项目约定同步生成 `Start`、`End` 字段时，原始字段保持不变并在
+  XML 中直接读取扩展条件。
 
 ## VO 与转换
 

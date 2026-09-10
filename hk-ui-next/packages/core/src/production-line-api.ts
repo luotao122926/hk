@@ -5,6 +5,7 @@ export interface ProductionLineRow {
     lineCode: string
     lineName: string
     orgId?: number
+    orgCode: string
     orgName: string
     status: string
     remark?: string
@@ -20,6 +21,7 @@ export interface ProductionLineQuery {
     lineCode: string
     lineName: string
     orgName: string
+    orgCode: string
     status: string
 }
 

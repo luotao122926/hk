@@ -3,6 +3,7 @@ package com.hk.common.log.domain.vo;
 import com.hk.common.core.web.domain.BaseVO;
 import lombok.Getter;
 import lombok.Setter;
+
 import java.util.Date;
 
 /**

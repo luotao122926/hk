@@ -1,8 +1,8 @@
 package com.hk.common.message.spring;
 
-import tools.jackson.databind.ObjectMapper;
 import com.hk.common.message.core.channel.MessageChannel;
-import com.hk.common.message.core.gateway.*;
+import com.hk.common.message.core.gateway.MessageInboundDispatcher;
+import com.hk.common.message.core.gateway.MessagePublisher;
 import com.hk.common.message.core.persistence.IMessageConsumeService;
 import com.hk.common.message.core.persistence.IMessageOutboxService;
 import com.hk.common.message.core.persistence.IMessageTemplateService;
@@ -10,10 +10,11 @@ import com.hk.common.message.core.spel.MessageExpressionContextFactory;
 import com.hk.common.message.core.spel.MessageExpressionResolver;
 import com.hk.common.message.core.template.MessageTemplateRenderer;
 import org.springframework.beans.factory.ObjectProvider;
-import org.springframework.context.annotation.Configuration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * 消息平台 Spring 自动配置。

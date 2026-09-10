@@ -10,6 +10,7 @@ import java.util.Map;
  * @param <T> 数据类型
  */
 public class ImportValidationContext<T> {
+
     private final int rowNum;
 
     private final boolean updateSupport;

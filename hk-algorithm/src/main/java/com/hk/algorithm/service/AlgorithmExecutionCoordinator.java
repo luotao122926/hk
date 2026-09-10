@@ -79,15 +79,15 @@ public final class AlgorithmExecutionCoordinator {
     /**
      * 创建算法执行统一协调器。
      *
-     * @param properties             算法执行配置
-     * @param workerIdentity         当前执行节点标识提供器
-     * @param launcherExecutor       算法进程启动线程池
-     * @param executionService       算法执行标准服务
-     * @param processRegistry        当前节点算法进程注册表
-     * @param slotSupport            Redis算法执行槽位工具
-     * @param executionPipeline      算法执行流水线
-     * @param messageService         算法生命周期消息服务
-     * @param transactionManager     平台事务管理器
+     * @param properties         算法执行配置
+     * @param workerIdentity     当前执行节点标识提供器
+     * @param launcherExecutor   算法进程启动线程池
+     * @param executionService   算法执行标准服务
+     * @param processRegistry    当前节点算法进程注册表
+     * @param slotSupport        Redis算法执行槽位工具
+     * @param executionPipeline  算法执行流水线
+     * @param messageService     算法生命周期消息服务
+     * @param transactionManager 平台事务管理器
      */
     public AlgorithmExecutionCoordinator(AlgorithmExecutionProperties properties,
                                          AlgorithmWorkerIdentity workerIdentity,

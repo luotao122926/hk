@@ -1,7 +1,7 @@
 package com.hk.system.service;
 
-import com.hk.system.domain.User;
 import com.hk.system.api.model.PermissionResource;
+import com.hk.system.domain.User;
 
 /**
  * 为已认证用户提供权限资源树。

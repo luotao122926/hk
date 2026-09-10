@@ -33,7 +33,8 @@
     <resultMap id="ItemVOResult" type="com.hk.basicdata.domain.vo.ItemVO" extends="ItemResult"/>
 
     <sql id="itemColumns">
-        id,
+        id
+        ,
                material_code,
                material_name,
                product_group_id,

@@ -22,7 +22,8 @@
     <resultMap id="SystemVOResult" type="com.hk.system.api.domain.vo.SystemVO" extends="SysSystemResult"/>
 
     <sql id="systemColumns">
-        system_id,
+        system_id
+        ,
                system_code,
                system_name,
                system_type,
