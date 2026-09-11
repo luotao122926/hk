@@ -95,12 +95,8 @@ export function useSystemDepts() {
         loading.value = true
         errorMessage.value = ''
         try {
-            const response = await listDepts({
-                pageNum: query.pageNum,
-                pageSize: query.pageSize,
-                deptName: query.deptName,
-                status: query.status
-            })
+            // 动态查询栏会根据列权限向 query 追加字段，完整传递 GET 查询参数。
+            const response = await listDepts(query)
             rows.value = response.rows || []
             total.value = response.total || 0
             query.pageNum = Math.min(query.pageNum, Math.max(1, Math.ceil(total.value / query.pageSize)))
@@ -218,4 +214,3 @@ export function useSystemDepts() {
         resetFilters
     }
 }
-

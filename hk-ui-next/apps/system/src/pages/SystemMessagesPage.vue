@@ -8,6 +8,7 @@ import SystemDynamicQueryBar from '../components/SystemDynamicQueryBar.vue'
 import SystemExcelActions from '../components/SystemPlatformExcelActions.vue'
 import SystemPagination from '../components/SystemPagination.vue'
 import SystemAuditTableColumns from '../components/SystemAuditTableColumns.vue'
+import SystemButton from '../components/SystemButton.vue'
 import {useSystemMessages} from '../composables/useSystemMessages'
 
 const service = getService('system')
@@ -46,7 +47,11 @@ function statusClass(value?: string) {
 }
 
 function canResend(row: MessageOutboxRow) {
-  return Boolean(row.outboxId) && String(row.status ?? '') === '2'
+  const consumeStatus = String(row.consumeStatus ?? '').trim().toUpperCase()
+  const consumedSuccessfully = consumeStatus === 'SUCCESS' || consumeStatus === '1'
+  return Boolean(row.outboxId)
+      && String(row.status ?? '') === '2'
+      && !consumedSuccessfully
 }
 
 async function handleSearch() {
@@ -60,7 +65,7 @@ async function handleReset() {
 }
 
 async function handleResend(row: MessageOutboxRow) {
-  if (!row.outboxId) {
+  if (!canResend(row)) {
     return
   }
   if (!await showNotice(`确认重新发送消息 ${row.messageId || row.outboxId} 吗？`)) {
@@ -156,6 +161,7 @@ onMounted(fetchMessages)
                   <SystemButton
                       :disabled="resending || !canResend(row)"
                       data-button-name="重发"
+                      variant="ghost"
                       @click="handleResend(row)"
                   >
                     {{ resending ? '重发中...' : '重发' }}

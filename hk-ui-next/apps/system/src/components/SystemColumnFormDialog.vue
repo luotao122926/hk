@@ -1,6 +1,8 @@
 <script lang="ts" setup>
 import SystemSelectField from './SystemSelectField.vue'
 import SystemPagedSelectField from './SystemPagedSelectField.vue'
+import SystemButton from './SystemButton.vue'
+import SystemDialog from './SystemDialog.vue'
 
 import {computed, reactive, ref, watch} from 'vue'
 import {
@@ -144,182 +146,99 @@ watch(
 </script>
 
 <template>
-  <div v-if="open" class="catalog-mask">
-    <section class="catalog-dialog">
-      <header>
-        <h2>{{ title }}</h2>
-        <button type="button" @click="emit('close')">关闭</button>
-      </header>
-      <div class="catalog-grid">
-        <label class="full">
+  <SystemDialog :loading="loading" :open="open" :title="title" eyebrow="列管理" width="min(880px, 100%)"
+                @close="emit('close')" @submit="submit">
+      <div class="system-dialog-grid">
+        <label class="system-dialog-field system-dialog-field--full">
           <span>绑定页面</span>
           <SystemPagedSelectField v-model="form.pageId" :has-more="pagesHasMore" :loading-more="pagesLoadingMore" :options="pages"
                                   option-label="pageName" option-value="pageId" placeholder="请选择"
                                   @load-more="emit('load-more-pages')"/>
         </label>
-        <label class="full">
+        <label class="system-dialog-field system-dialog-field--full">
           <span>父节点</span>
           <SystemPagedSelectField v-model="form.parentId" :clearable="false" :has-more="columnsHasMore"
                                   :loading-more="columnsLoadingMore" :options="parentOptions"
                                   placeholder="请选择父节点" @load-more="emit('load-more-columns')"/>
         </label>
-        <label>
+        <label class="system-dialog-field">
           <span>列编码</span>
           <input v-model="form.columnCode"/>
         </label>
-        <label>
+        <label class="system-dialog-field">
           <span>列名称</span>
           <input v-model="form.columnName"/>
         </label>
-        <label>
+        <label class="system-dialog-field">
           <span>数据类型</span>
           <SystemSelectField v-model="form.dataType" :clearable="false" :options="COLUMN_DATA_TYPE_OPTIONS"
                              placeholder="请选择数据类型" @change="changeDataType"/>
         </label>
-        <label v-if="form.dataType === 'ENUM'" class="full">
+        <label v-if="form.dataType === 'ENUM'" class="system-dialog-field system-dialog-field--full">
           <span>数据来源</span>
           <SystemSelectField v-model="form.dataSource" :clearable="false" :options="enumDataSources"
                              placeholder="请选择枚举缓存 Key"/>
         </label>
-        <label v-if="form.dataType === 'API'" class="full">
+        <label v-if="form.dataType === 'API'" class="system-dialog-field system-dialog-field--full">
           <span>数据来源</span>
           <input v-model.trim="form.dataSource" maxlength="255"
                  placeholder="请输入网关相对路径，例如 /system/user/options"/>
         </label>
-        <div v-if="form.dataType === 'API'" class="api-params full">
+        <div v-if="form.dataType === 'API'" class="api-params system-dialog-field--full">
           <div class="api-params__header">
             <span>请求参数</span>
-            <button type="button" @click="addApiParam">添加参数</button>
+            <SystemButton size="compact" variant="secondary" @click="addApiParam">添加参数</SystemButton>
           </div>
           <div v-if="apiParams.length === 0" class="api-params__empty">未配置请求参数</div>
           <div v-for="(param, index) in apiParams" :key="index" class="api-params__row">
-            <label>
+            <label class="system-dialog-field">
               <span>参数名</span>
               <input v-model.trim="param.name" maxlength="64" placeholder="例如 systemId"/>
             </label>
-            <label>
+            <label class="system-dialog-field">
               <span>取值来源</span>
               <SystemSelectField v-model="param.source" :clearable="false"
                                  :options="API_DATA_SOURCE_PARAM_OPTIONS"
                                  @change="changeApiParamSource(param)"/>
             </label>
-            <label>
+            <label class="system-dialog-field">
               <span>{{ param.source === 'FIXED' ? '固定值' : '来源字段' }}</span>
               <input v-if="param.source === 'FIXED'" v-model="param.value" placeholder="请输入固定值"/>
               <input v-else v-model.trim="param.sourceField" maxlength="64" placeholder="请输入字段名"/>
             </label>
-            <label class="api-params__required">
+            <div class="api-params__required">
               <input v-model="param.required" type="checkbox"/>
               <span>必填</span>
-            </label>
-            <button class="api-params__remove" type="button" @click="removeApiParam(index)">删除</button>
+            </div>
+            <SystemButton class="api-params__remove" size="compact" variant="ghost" @click="removeApiParam(index)">
+              删除
+            </SystemButton>
           </div>
         </div>
-        <label>
+        <label class="system-dialog-field">
           <span>显示顺序</span>
           <input v-model.number="form.orderNum" min="0" type="number"/>
         </label>
-        <label>
+        <label class="system-dialog-field">
           <span>状态</span>
           <SystemSelectField v-model="form.status" :options="[{value:'0',label:'启用'},{value:'1',label:'停用'}]"
                              placeholder="请选择"/>
         </label>
-        <label class="full">
+        <label class="system-dialog-field system-dialog-field--full">
           <span>备注</span>
           <textarea v-model="form.remark" rows="3"/>
         </label>
       </div>
-      <footer>
-        <button type="button" @click="emit('close')">取消</button>
-        <button :disabled="loading" class="primary" @click="submit">
+      <template #footer="{close, submit: submitDialog}">
+        <SystemButton size="dialog" variant="ghost" @click="close">取消</SystemButton>
+        <SystemButton :disabled="loading" size="dialog" variant="primary" @click="submitDialog">
           {{ loading ? '保存中...' : '保存' }}
-        </button>
-      </footer>
-    </section>
-  </div>
+        </SystemButton>
+      </template>
+  </SystemDialog>
 </template>
 
 <style scoped>
-.catalog-mask {
-  position: fixed;
-  inset: 0;
-  z-index: 60;
-  display: grid;
-  place-items: center;
-  padding: 20px;
-  background: rgba(15, 23, 42, .42)
-}
-
-.catalog-dialog {
-  width: min(880px, 100%);
-  padding: 24px;
-  border-radius: 8px;
-  background: #fff
-}
-
-.catalog-dialog header, .catalog-dialog footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px
-}
-
-.catalog-dialog h2 {
-  margin: 0;
-  font-size: 20px
-}
-
-.catalog-dialog button {
-  border: 0;
-  background: #e2e8f0;
-  cursor: pointer
-}
-
-.catalog-grid {
-  margin-top: 20px;
-  display: grid;
-  grid-template-columns:1fr 1fr;
-  gap: 14px
-}
-
-.catalog-grid label {
-  display: grid;
-  gap: 7px
-}
-
-.catalog-grid .full {
-  grid-column: 1/-1
-}
-
-.catalog-grid span {
-  font-size: 12px;
-  font-weight: 700;
-  color: #334155
-}
-
-.catalog-grid input, .catalog-grid select, .catalog-grid textarea {
-  width: 100%;
-  border: 1px solid rgba(148, 163, 184, .38);
-  border-radius: 6px;
-  padding: 8px 10px;
-  font: inherit
-}
-
-.catalog-dialog footer {
-  margin-top: 20px;
-  justify-content: flex-end
-}
-
-.catalog-dialog .primary {
-  background: #2563eb;
-  color: white
-}
-
-.catalog-dialog .primary:disabled {
-  opacity: .6;
-  cursor: not-allowed
-}
-
 .api-params {
   display: grid;
   gap: 10px;
@@ -341,9 +260,11 @@ watch(
 }
 
 .api-params__row {
+  --api-param-label-height: 18px;
+  --api-param-field-gap: 7px;
   display: grid;
   grid-template-columns: 1fr 1.1fr 1.2fr auto auto;
-  align-items: end;
+  align-items: start;
   gap: 10px;
   padding: 12px;
   border: 1px solid #dce8f0;
@@ -352,32 +273,45 @@ watch(
 }
 
 .api-params__required {
-  display: flex !important;
-  grid-auto-flow: column;
+  display: flex;
   align-items: center;
-  gap: 6px !important;
-  min-height: 38px;
+  gap: 6px;
+  height: 42px;
+  margin-top: calc(var(--api-param-label-height) + var(--api-param-field-gap));
   white-space: nowrap;
 }
 
 .api-params__required input {
-  width: auto;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--system-primary, #0099cc);
+}
+
+.api-params__required span,
+.api-params__row > .system-dialog-field > span {
+  line-height: var(--api-param-label-height);
 }
 
 .api-params__remove {
-  min-height: 38px;
-  color: #b91c1c;
+  align-self: start;
+  margin-top: calc(var(--api-param-label-height) + var(--api-param-field-gap) + 4px);
+  min-height: 34px !important;
+  padding-inline: 12px !important;
+  border-color: #efc7cf !important;
+  border-radius: 8px !important;
+  background: #fff7f8 !important;
+  color: #c0364e !important;
+  box-shadow: none !important;
+}
+
+.api-params__remove:hover:not(:disabled) {
+  border-color: #dc7f90 !important;
+  background: #ffedf0 !important;
+  color: #a52c40 !important;
 }
 
 @media (max-width: 640px) {
-  .catalog-grid {
-    grid-template-columns:1fr
-  }
-
-  .catalog-grid .full {
-    grid-column: auto
-  }
-
   .api-params__row {
     grid-template-columns: 1fr;
   }

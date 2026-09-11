@@ -48,9 +48,6 @@ onMounted(async () => {
     <div class="catalog-page system-standard-page">
       <section class="hk-panel system-standard-filter-panel">
         <SystemDynamicQueryBar :loading="state.loading" :query="state.query" @reset="reset" @search="search">
-          <template #actions>
-            <SystemButton data-button-name="新增" variant="primary" @click="state.openCreateForm">新增</SystemButton>
-          </template>
           <template #moreActions>
             <SystemExcelActions
                 :has-rows="state.rows.length > 0"

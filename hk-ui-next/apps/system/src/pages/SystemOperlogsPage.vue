@@ -8,6 +8,7 @@ import SystemExcelActions from '../components/SystemPlatformExcelActions.vue'
 import SystemOperlogDetailDialog from '../components/SystemOperlogDetailDialog.vue'
 import SystemDynamicQueryBar from '../components/SystemDynamicQueryBar.vue'
 import SystemPagination from '../components/SystemPagination.vue'
+import SystemButton from '../components/SystemButton.vue'
 import {SYSTEM_PAGE_ACCESS_KEY} from '../composables/systemPageAccess'
 import {useSystemOperlogs} from '../composables/useSystemOperlogs'
 
@@ -156,7 +157,9 @@ onMounted(fetchOperlogs)
               <td>{{ row.remark || '-' }}</td>
               <td>
                 <SystemRowActions>
-                  <SystemButton data-button-name="详情" variant="ghost" @click="openDetail(row)">详情</SystemButton>
+                  <SystemButton data-button-name="详情" size="compact" variant="ghost" @click="openDetail(row)">
+                    详情
+                  </SystemButton>
                 </SystemRowActions>
               </td>
             </tr>

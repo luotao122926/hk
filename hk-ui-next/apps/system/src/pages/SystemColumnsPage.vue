@@ -58,9 +58,6 @@ onMounted(async () => {
     <div class="catalog-page hk-page-content system-standard-page">
       <section class="hk-panel catalog-filter-panel system-standard-filter-panel">
         <SystemDynamicQueryBar :loading="state.loading" :query="state.query" @reset="reset" @search="search">
-          <template #actions>
-            <SystemButton data-button-name="新增" variant="primary" @click="state.openCreateForm">新增</SystemButton>
-          </template>
           <template #moreActions>
             <SystemExcelActions
                 :has-rows="state.rows.length > 0"
@@ -115,7 +112,7 @@ onMounted(async () => {
                 </span>
               </td>
               <SystemAuditTableColumns :row="row" mode="cells"/>
-              <td>
+              <td class="system-table-operation-cell">
                 <SystemRowActions>
                   <SystemButton data-button-name="编辑" variant="ghost" @click="state.openEditForm(row.columnId || '')">
                     编辑

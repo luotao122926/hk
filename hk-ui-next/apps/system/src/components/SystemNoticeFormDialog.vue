@@ -1,5 +1,7 @@
 <script lang="ts" setup>
 import SystemSelectField from './SystemSelectField.vue'
+import SystemButton from './SystemButton.vue'
+import SystemDialog from './SystemDialog.vue'
 
 import {reactive, watch} from 'vue'
 import type {NoticeRow} from '@hk/core'
@@ -47,48 +49,38 @@ function handleSubmit() {
 </script>
 
 <template>
-  <div v-if="open" class="dialog-mask">
-    <section class="dialog-card">
-      <header class="dialog-header">
-        <div>
-          <p class="dialog-eyebrow">通知公告</p>
-          <h3>{{ title }}</h3>
-        </div>
-        <button class="dialog-close" type="button" @click="emit('close')">关闭</button>
-      </header>
-
-      <div class="dialog-grid">
-        <label class="dialog-field">
+  <SystemDialog :loading="loading" :open="open" :title="title" eyebrow="通知公告" width="min(820px, 100%)"
+                @close="emit('close')" @submit="handleSubmit">
+      <div class="system-dialog-grid">
+        <label class="system-dialog-field">
           <span>公告标题</span>
           <input v-model="localModel.noticeTitle" placeholder="请输入公告标题" type="text"/>
         </label>
 
-        <label class="dialog-field">
+        <label class="system-dialog-field">
           <span>公告类型</span>
           <SystemSelectField v-model="localModel.noticeType"
                              :options="[{value:'1',label:'通知'},{value:'2',label:'公告'}]" placeholder="请选择"/>
         </label>
 
-        <label class="dialog-field">
+        <label class="system-dialog-field">
           <span>状态</span>
           <SystemSelectField v-model="localModel.status" :options="[{value:'0',label:'正常'},{value:'1',label:'关闭'}]"
                              placeholder="请选择"/>
         </label>
 
-        <label class="dialog-field dialog-field--full">
+        <label class="system-dialog-field system-dialog-field--full">
           <span>公告内容</span>
           <textarea v-model="localModel.noticeContent" placeholder="请输入公告内容" rows="8"/>
         </label>
       </div>
-
-      <footer class="dialog-footer">
-        <button class="dialog-btn dialog-btn--ghost" type="button" @click="emit('close')">取消</button>
-        <button :disabled="loading" class="dialog-btn" type="button" @click="handleSubmit">
+      <template #footer="{close, submit}">
+        <SystemButton size="dialog" variant="ghost" @click="close">取消</SystemButton>
+        <SystemButton :disabled="loading" size="dialog" variant="primary" @click="submit">
           {{ loading ? '保存中...' : '保存' }}
-        </button>
-      </footer>
-    </section>
-  </div>
+        </SystemButton>
+      </template>
+  </SystemDialog>
 </template>
 
 <style scoped>
@@ -191,4 +183,3 @@ function handleSubmit() {
   cursor: not-allowed;
 }
 </style>
-

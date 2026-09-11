@@ -7,12 +7,14 @@ export interface MenuListQuery {
     pageSize?: number
     systemId?: string | number
     menuId?: string | number
+    parentId?: string | number
     menuName?: string
     status?: string
 }
 
 export interface MenuRow extends SystemAuditFields {
     menuId?: number | string
+    systemId?: number | string
     parentId?: number | string
     menuName: string
     icon?: string

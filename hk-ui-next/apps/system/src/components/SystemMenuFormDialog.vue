@@ -2,6 +2,7 @@
 import SystemSelectField from './SystemSelectField.vue'
 import SystemMenuTreeList from './SystemMenuTreeList.vue'
 import SystemBooleanSwitch from './SystemBooleanSwitch.vue'
+import SystemButton from './SystemButton.vue'
 
 import {reactive, watch} from 'vue'
 import type {MenuMutationPayload, SystemModuleRow, TreeNode} from '@hk/core'
@@ -117,7 +118,7 @@ function handleSubmit() {
       </header>
 
       <div class="dialog-grid">
-        <label class="dialog-field">
+        <label v-if="!localModel.menuId" class="dialog-field">
           <span>所属系统</span>
           <SystemSelectField v-model="localModel.systemId" :options="systems" disabled option-label="systemName"
                              option-value="systemId" placeholder="请选择"/>
@@ -192,10 +193,10 @@ function handleSubmit() {
       </div>
 
       <footer class="dialog-footer">
-        <button class="dialog-btn dialog-btn--ghost" type="button" @click="emit('close')">取消</button>
-        <button :disabled="loading" class="dialog-btn" type="button" @click="handleSubmit">
+        <SystemButton class="dialog-btn--ghost" size="dialog" variant="ghost" @click="emit('close')">取消</SystemButton>
+        <SystemButton :disabled="loading" size="dialog" variant="primary" @click="handleSubmit">
           {{ loading ? '保存中...' : '保存' }}
-        </button>
+        </SystemButton>
       </footer>
     </section>
   </div>
@@ -219,7 +220,8 @@ function handleSubmit() {
   border-radius: 20px;
   background: #fff;
   padding: 24px;
-  box-shadow: 0 28px 80px rgba(15, 23, 42, 0.24);
+  border: 1px solid #cde3f2;
+  box-shadow: 0 22px 50px rgba(24, 72, 108, .16), 0 0 0 1px rgba(0, 153, 204, .05);
   display: grid;
   gap: 20px;
 }
@@ -362,4 +364,3 @@ function handleSubmit() {
   }
 }
 </style>
-

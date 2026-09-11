@@ -1,6 +1,8 @@
 <script lang="ts" setup>
 import SystemSelectField from './SystemSelectField.vue'
 import SystemBooleanSwitch from './SystemBooleanSwitch.vue'
+import SystemButton from './SystemButton.vue'
+import SystemDialog from './SystemDialog.vue'
 
 import {reactive, shallowRef, watch} from 'vue'
 import type {IntegrationApiRow} from '@hk/core'
@@ -61,14 +63,9 @@ function handleSubmit() {
 </script>
 
 <template>
-  <div v-if="open" class="dialog-mask">
-    <section class="dialog-card integration-dialog">
-      <header class="dialog-header">
-        <h3>{{ title }}</h3>
-        <button class="dialog-close" type="button" @click="emit('close')">关闭</button>
-      </header>
-
-      <div class="dialog-grid integration-dialog-grid">
+  <SystemDialog :loading="loading" :open="open" :title="title" eyebrow="系统接口" width="min(900px, 100%)"
+                @close="emit('close')" @submit="handleSubmit">
+      <div class="system-dialog-grid integration-dialog-grid">
         <label class="dialog-field">
           <span>系统编码</span>
           <input v-model="localModel.channelCode" placeholder="请输入系统编码" type="text">
@@ -172,15 +169,14 @@ function handleSubmit() {
         </label>
       </div>
 
-      <p v-if="formError" class="dialog-error">{{ formError }}</p>
-      <footer class="dialog-footer">
-        <button class="dialog-btn dialog-btn--ghost" type="button" @click="emit('close')">取消</button>
-        <button :disabled="loading" class="dialog-btn" type="button" @click="handleSubmit">
+      <p v-if="formError" class="system-dialog-error">{{ formError }}</p>
+      <template #footer="{close, submit}">
+        <SystemButton size="dialog" variant="ghost" @click="close">取消</SystemButton>
+        <SystemButton :disabled="loading" size="dialog" variant="primary" @click="submit">
           {{ loading ? '保存中...' : '保存' }}
-        </button>
-      </footer>
-    </section>
-  </div>
+        </SystemButton>
+      </template>
+  </SystemDialog>
 </template>
 
 <style scoped>

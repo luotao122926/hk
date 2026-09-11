@@ -54,49 +54,60 @@ public final class MessageCoreConstants {
     public static final String DEFAULT_MQ_GROUP = "default";
 
     /**
-     * 发件箱发送中状态。
+     * 发件箱发送中状态编码。
      */
-    public static final String SEND_STATUS_SENDING = "SENDING";
+    public static final String SEND_STATUS_SENDING = "3";
+
     /**
-     * 发件箱发送成功状态。
+     * 发件箱发送成功状态编码。
      */
-    public static final String SEND_STATUS_SUCCESS = "SUCCESS";
+    public static final String SEND_STATUS_SUCCESS = "1";
+
     /**
-     * 发件箱发送失败状态。
+     * 发件箱发送失败状态编码。
      */
-    public static final String SEND_STATUS_FAILED = "FAILED";
+    public static final String SEND_STATUS_FAILED = "2";
+
     /**
      * 消费待处理状态。
      */
     public static final String CONSUME_STATUS_PENDING = "PENDING";
+
     /**
      * 消费处理中状态。
      */
     public static final String CONSUME_STATUS_PROCESSING = "PROCESSING";
+
     /**
      * 消费无需处理状态。
      */
     public static final String CONSUME_STATUS_NOT_REQUIRED = "NOT_REQUIRED";
+
     /**
      * 消费成功状态。
      */
     public static final String CONSUME_STATUS_SUCCESS = "SUCCESS";
+
     /**
      * 消费失败状态。
      */
     public static final String CONSUME_STATUS_FAILED = "FAILED";
+
     /**
      * 消费重复状态。
      */
     public static final String CONSUME_STATUS_DUPLICATE = "DUPLICATE";
+
     /**
      * 消费记录成功状态。
      */
     public static final String CONSUME_RECORD_SUCCESS = "1";
+
     /**
      * 消费记录失败状态。
      */
     public static final String CONSUME_RECORD_FAILED = "2";
+
     /**
      * 数据启用状态。
      */

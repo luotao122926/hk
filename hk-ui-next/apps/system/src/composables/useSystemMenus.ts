@@ -12,8 +12,7 @@ import {
     type MenuRow,
     type MenuTreeNode,
     type SystemModuleRow,
-    updateMenu,
-    updateMenuSort
+    updateMenu
 } from '@hk/core'
 
 interface MenuOption {
@@ -63,20 +62,9 @@ function flattenRows(nodes: MenuRow[], level = 0): MenuViewRow[] {
     ])
 }
 
-function collectSortPayload(nodes: MenuRow[]): MenuRow[] {
-    return nodes.flatMap((node) => [
-        {
-            menuId: node.menuId,
-            orderNum: node.orderNum
-        } as MenuRow,
-        ...collectSortPayload(node.children || [])
-    ])
-}
-
 export function useSystemMenus() {
     const loading = shallowRef(false)
     const saving = shallowRef(false)
-    const sortSaving = shallowRef(false)
     const copySaving = shallowRef(false)
     const errorMessage = shallowRef('')
     const rows = ref<MenuRow[]>([])
@@ -96,6 +84,7 @@ export function useSystemMenus() {
         pageNum: 1,
         pageSize: 10,
         systemId: '' as string | number,
+        parentId: '' as string | number,
         menuName: '',
         status: ''
     })
@@ -131,13 +120,9 @@ export function useSystemMenus() {
         loading.value = true
         errorMessage.value = ''
         try {
-            const response = await listMenus({
-                pageNum: query.pageNum,
-                pageSize: query.pageSize,
-                systemId: query.systemId,
-                menuName: query.menuName,
-                status: query.status
-            })
+            // 动态查询栏会根据当前页面的列权限向 query 追加字段。
+            // 必须把完整 query 传给 GET list 接口，避免新增查询列在请求前丢失。
+            const response = await listMenus(query)
             rows.value = response.rows || []
             total.value = response.total || 0
             query.pageNum = Math.min(query.pageNum, Math.max(1, Math.ceil(total.value / query.pageSize)))
@@ -223,20 +208,6 @@ export function useSystemMenus() {
         }
     }
 
-    async function submitSort() {
-        sortSaving.value = true
-        errorMessage.value = ''
-        try {
-            await updateMenuSort(collectSortPayload(rows.value))
-            await fetchMenus()
-        } catch (error) {
-            errorMessage.value = error instanceof Error ? error.message : '保存菜单排序失败'
-            throw error
-        } finally {
-            sortSaving.value = false
-        }
-    }
-
     async function removeMenu(menuId: string | number) {
         await deleteMenu(menuId)
         await fetchMenus()
@@ -285,6 +256,7 @@ export function useSystemMenus() {
 
     function resetFilters() {
         query.pageNum = 1
+        query.parentId = ''
         query.menuName = ''
         query.status = ''
     }
@@ -292,7 +264,6 @@ export function useSystemMenus() {
     return {
         loading,
         saving,
-        sortSaving,
         copySaving,
         errorMessage,
         query,
@@ -315,7 +286,6 @@ export function useSystemMenus() {
         openCreateForm,
         openEditForm,
         submitForm,
-        submitSort,
         removeMenu,
         openCopyForm,
         submitCopy,
@@ -324,4 +294,3 @@ export function useSystemMenus() {
         resetFilters
     }
 }
-

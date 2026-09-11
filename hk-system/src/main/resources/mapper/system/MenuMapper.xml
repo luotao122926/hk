@@ -62,7 +62,6 @@
     <sql id="MenuVOColumns">
         <include refid="menuColumns"/>
     </sql>
-
     <sql id="batchInsertColumns">
         menu_name
         , parent_id, order_num, path, is_frame, is_cache, visible, status, perms, icon, create_by, create_time, remark
@@ -177,6 +176,12 @@
             </if>
             <if test="remark != null and remark != ''">
                 and remark like concat('%', #{remark}, '%')
+            </if>
+            <if test="systemId != null">
+                and exists (select 1
+                            from sys_system_menu scoped_relation
+                            where scoped_relation.menu_id = sys_menu.menu_id
+                              and scoped_relation.system_id = #{systemId})
             </if>
         </where>
     </select>

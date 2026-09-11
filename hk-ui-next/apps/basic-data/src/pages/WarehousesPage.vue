@@ -51,7 +51,7 @@ onMounted(() => Promise.all([fetchWarehouses(), fetchOrganizations()]))
       <SystemButton variant="primary" @click="openCreateForm">新增</SystemButton>
     </header>
 
-    <section class="warehouse-filter-band hk-panel basic-data-toolbar">
+    <section class="warehouse-filter-band hk-panel basic-data-toolbar system-standard-filter-panel">
       <SystemDynamicQueryBar :loading="loading" :query="query" @reset="handleReset" @search="handleSearch">
         <template #actions>
           <SystemButton data-button-name="新增" variant="primary" @click="openCreateForm">新增</SystemButton>
@@ -63,9 +63,9 @@ onMounted(() => Promise.all([fetchWarehouses(), fetchOrganizations()]))
       </SystemDynamicQueryBar>
     </section>
 
-    <section class="warehouse-results hk-panel basic-data-results">
+    <section class="warehouse-results hk-panel basic-data-results system-standard-results-panel">
       <p v-if="listError" class="warehouse-results__error">{{ listError }}</p>
-      <div class="warehouse-table-wrap basic-data-table-wrap">
+      <div class="warehouse-table-wrap basic-data-table-wrap system-table-layout-wrap">
         <table class="warehouse-table">
           <thead>
           <tr>

@@ -23,6 +23,8 @@ const emit = defineEmits<{
   <SystemDialog :eyebrow="eyebrow" :loading="loading" :open="open" :title="title" :width="width"
                 @close="emit('close')" @submit="emit('submit')">
     <p v-if="errorMessage" class="system-dialog-error">{{ errorMessage }}</p>
-    <slot/>
+    <div class="system-dialog-slot">
+      <slot/>
+    </div>
   </SystemDialog>
 </template>

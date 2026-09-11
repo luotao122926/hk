@@ -1,6 +1,8 @@
 <script lang="ts" setup>
 import SystemSelectField from './SystemSelectField.vue'
 import SystemBooleanSwitch from './SystemBooleanSwitch.vue'
+import SystemButton from './SystemButton.vue'
+import SystemDialog from './SystemDialog.vue'
 
 import {reactive, watch} from 'vue'
 import type {DictDataRow, DictTypeRow} from '@hk/core'
@@ -57,66 +59,58 @@ function handleSubmit() {
 </script>
 
 <template>
-  <div v-if="open" class="dialog-mask">
-    <section class="dialog-card">
-      <header class="dialog-header">
-        <div>
-          <p class="dialog-eyebrow">字典数据</p>
-          <h3>{{ title }}</h3>
-        </div>
-        <button class="dialog-close" type="button" @click="emit('close')">关闭</button>
-      </header>
-      <div class="dialog-grid">
-        <label class="dialog-field">
+  <SystemDialog :loading="loading" :open="open" :title="title" eyebrow="字典数据" width="min(860px, 100%)"
+                @close="emit('close')" @submit="handleSubmit">
+      <div class="system-dialog-grid">
+        <label class="system-dialog-field">
           <span>字典类型</span>
           <SystemSelectField v-model="localModel.dictType" :options="typeOptions" option-label="dictName"
                              option-value="dictType" placeholder="请选择"/>
         </label>
-        <label class="dialog-field">
+        <label class="system-dialog-field">
           <span>数据标签</span>
           <input v-model="localModel.dictLabel" placeholder="请输入数据标签" type="text"/>
         </label>
-        <label class="dialog-field">
+        <label class="system-dialog-field">
           <span>数据键值</span>
           <input v-model="localModel.dictValue" placeholder="请输入数据键值" type="text"/>
         </label>
-        <label class="dialog-field">
+        <label class="system-dialog-field">
           <span>数据排序</span>
           <input v-model.number="localModel.dictSort" min="0" type="number"/>
         </label>
-        <label class="dialog-field">
+        <label class="system-dialog-field">
           <span>回显样式</span>
           <SystemSelectField v-model="localModel.listClass"
                              :options="[{value:'default',label:'default'},{value:'primary',label:'primary'},{value:'success',label:'success'},{value:'info',label:'info'},{value:'warning',label:'warning'},{value:'danger',label:'danger'}]"
                              placeholder="请选择"/>
         </label>
-        <label class="dialog-field">
+        <label class="system-dialog-field">
           <span>样式类</span>
           <input v-model="localModel.cssClass" placeholder="请输入样式类" type="text"/>
         </label>
-        <div class="dialog-field">
+        <div class="system-dialog-field">
           <span>默认值</span>
           <SystemBooleanSwitch v-model="localModel.isDefault" active-value="Y" aria-label="默认值"
                                inactive-value="N"/>
         </div>
-        <label class="dialog-field">
+        <label class="system-dialog-field">
           <span>状态</span>
           <SystemSelectField v-model="localModel.status" :options="[{value:'0',label:'启用'},{value:'1',label:'停用'}]"
                              placeholder="请选择"/>
         </label>
-        <label class="dialog-field dialog-field--full">
+        <label class="system-dialog-field system-dialog-field--full">
           <span>备注</span>
           <textarea v-model="localModel.remark" placeholder="请输入备注" rows="3"/>
         </label>
       </div>
-      <footer class="dialog-footer">
-        <button class="dialog-btn dialog-btn--ghost" type="button" @click="emit('close')">取消</button>
-        <button :disabled="loading" class="dialog-btn" type="button" @click="handleSubmit">
+      <template #footer="{close, submit}">
+        <SystemButton size="dialog" variant="ghost" @click="close">取消</SystemButton>
+        <SystemButton :disabled="loading" size="dialog" variant="primary" @click="submit">
           {{ loading ? '保存中...' : '保存' }}
-        </button>
-      </footer>
-    </section>
-  </div>
+        </SystemButton>
+      </template>
+  </SystemDialog>
 </template>
 
 <style scoped>
@@ -209,4 +203,3 @@ function handleSubmit() {
   color: #0f172a;
 }
 </style>
-

@@ -1,5 +1,7 @@
 <script lang="ts" setup>
 import {ref, watch} from 'vue'
+import SystemButton from './SystemButton.vue'
+import SystemDialog from './SystemDialog.vue'
 
 const props = defineProps<{
   open: boolean
@@ -42,40 +44,29 @@ function handleSubmit() {
 </script>
 
 <template>
-  <div v-if="open" class="dialog-mask">
-    <section class="dialog-panel dialog-panel--compact">
-      <div class="dialog-header">
-        <div>
-          <p class="dialog-eyebrow">用户管理</p>
-          <h2 class="dialog-title">重置密码</h2>
-        </div>
-        <button class="dialog-close" @click="emit('close')">关闭</button>
-      </div>
-
+  <SystemDialog :loading="loading" :open="open" confirm-text="确认重置" eyebrow="用户管理" title="重置密码"
+                width="min(520px, 100%)" @close="emit('close')" @submit="handleSubmit">
       <p class="dialog-desc">正在为用户 <strong>{{ userName || '-' }}</strong> 设置新密码。</p>
 
-      <div class="dialog-grid dialog-grid--single">
-        <label class="dialog-field">
+      <div class="system-dialog-grid system-dialog-grid--single">
+        <label class="system-dialog-field">
           <span>新密码</span>
           <input v-model="password" placeholder="请输入新密码" type="password"/>
         </label>
-        <label class="dialog-field">
+        <label class="system-dialog-field">
           <span>确认密码</span>
           <input v-model="confirmPassword" placeholder="请再次输入新密码" type="password"/>
         </label>
       </div>
 
-      <p v-if="errorMessage" class="dialog-error">{{ errorMessage }}</p>
-
-      <div class="dialog-actions">
-        <button :disabled="loading" class="dialog-submit" @click="handleSubmit">{{
-            loading ? '提交中...' : '确认重置'
-          }}
-        </button>
-        <button class="dialog-cancel" @click="emit('close')">取消</button>
-      </div>
-    </section>
-  </div>
+      <p v-if="errorMessage" class="system-dialog-error">{{ errorMessage }}</p>
+      <template #footer="{close, submit}">
+        <SystemButton size="dialog" variant="ghost" @click="close">取消</SystemButton>
+        <SystemButton :disabled="loading" size="dialog" variant="primary" @click="submit">
+          {{ loading ? '提交中...' : '确认重置' }}
+        </SystemButton>
+      </template>
+  </SystemDialog>
 </template>
 
 <style scoped>
@@ -193,4 +184,3 @@ function handleSubmit() {
   gap: 12px;
 }
 </style>
-

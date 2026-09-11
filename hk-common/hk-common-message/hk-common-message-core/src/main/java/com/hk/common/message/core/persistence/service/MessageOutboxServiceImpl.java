@@ -3,6 +3,7 @@ package com.hk.common.message.core.persistence.service;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.hk.common.message.core.enums.MessageConsumeMode;
+import com.hk.common.message.core.enums.MessageSendStatus;
 import com.hk.common.message.core.model.MessageEnvelope;
 import com.hk.common.message.core.persistence.IMessageOutboxService;
 import com.hk.common.message.core.persistence.domain.MessageOutbox;
@@ -10,6 +11,8 @@ import com.hk.common.message.core.persistence.mapper.MessageOutboxMapper;
 import com.hk.common.message.core.persistence.model.MessageOutboxQuery;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
+
+import java.time.LocalDateTime;
 
 import static com.hk.common.message.core.constant.MessageCoreConstants.*;
 
@@ -43,7 +46,9 @@ public class MessageOutboxServiceImpl implements IMessageOutboxService {
         row.setConsumeStatus(envelope.isConsumeRequired() ? CONSUME_STATUS_PENDING : CONSUME_STATUS_NOT_REQUIRED);
         row.setPayloadJson(envelope.getPayloadJson());
         row.setContent(envelope.getContent());
-        row.setTitle(envelope.getTitle());
+        row.setTitle(resolveTitle(envelope));
+        row.setStatus(MessageSendStatus.PENDING.getCode());
+        row.setRetryCount(0);
         mapper.insert(row);
     }
 
@@ -55,6 +60,15 @@ public class MessageOutboxServiceImpl implements IMessageOutboxService {
      */
     @Override
     public boolean saveEntity(MessageOutbox outbox) {
+        if (outbox.getStatus() == null || outbox.getStatus().isBlank()) {
+            outbox.setStatus(MessageSendStatus.PENDING.getCode());
+        }
+        if (outbox.getRetryCount() == null) {
+            outbox.setRetryCount(0);
+        }
+        if (outbox.getTitle() == null || outbox.getTitle().isBlank()) {
+            outbox.setTitle(resolveTitle(outbox));
+        }
         return mapper.insert(outbox) > 0;
     }
 
@@ -63,7 +77,7 @@ public class MessageOutboxServiceImpl implements IMessageOutboxService {
      */
     @Override
     public void markSending(String deliveryId) {
-        update(deliveryId, SEND_STATUS_SENDING, null);
+        update(deliveryId, MessageSendStatus.SENDING.getCode(), null);
     }
 
     /**
@@ -71,7 +85,7 @@ public class MessageOutboxServiceImpl implements IMessageOutboxService {
      */
     @Override
     public void markSuccess(String deliveryId) {
-        update(deliveryId, SEND_STATUS_SUCCESS, null);
+        update(deliveryId, MessageSendStatus.SUCCESS.getCode(), null);
     }
 
     /**
@@ -79,7 +93,7 @@ public class MessageOutboxServiceImpl implements IMessageOutboxService {
      */
     @Override
     public void markFailure(String deliveryId, String errorMessage) {
-        update(deliveryId, SEND_STATUS_FAILED, errorMessage);
+        update(deliveryId, MessageSendStatus.FAILED.getCode(), errorMessage);
     }
 
     /**
@@ -132,10 +146,16 @@ public class MessageOutboxServiceImpl implements IMessageOutboxService {
      */
     @Override
     public boolean updateConsumeStatus(String deliveryId, String status, String errorMessage) {
-        return mapper.update(null, new LambdaUpdateWrapper<MessageOutbox>()
+        LambdaUpdateWrapper<MessageOutbox> wrapper = new LambdaUpdateWrapper<MessageOutbox>()
                 .eq(MessageOutbox::getDeliveryId, deliveryId)
                 .set(MessageOutbox::getConsumeStatus, status)
-                .set(MessageOutbox::getConsumeErrorMessage, errorMessage)) > 0;
+                .set(MessageOutbox::getConsumeErrorMessage, errorMessage);
+        if (isTerminalConsumeStatus(status)) {
+            wrapper.set(MessageOutbox::getConsumedTime, LocalDateTime.now());
+        } else {
+            wrapper.set(MessageOutbox::getConsumedTime, null);
+        }
+        return mapper.update(null, wrapper) > 0;
     }
 
     /**
@@ -148,8 +168,8 @@ public class MessageOutboxServiceImpl implements IMessageOutboxService {
     public boolean claimFailure(Long outboxId) {
         return mapper.update(null, new LambdaUpdateWrapper<MessageOutbox>()
                 .eq(MessageOutbox::getOutboxId, outboxId)
-                .eq(MessageOutbox::getStatus, SEND_STATUS_FAILED)
-                .set(MessageOutbox::getStatus, SEND_STATUS_SENDING)
+                .eq(MessageOutbox::getStatus, MessageSendStatus.FAILED.getCode())
+                .set(MessageOutbox::getStatus, MessageSendStatus.SENDING.getCode())
                 .set(MessageOutbox::getErrorMessage, null)
                 .setSql("retry_count = COALESCE(retry_count, 0) + 1")) > 0;
     }
@@ -167,5 +187,46 @@ public class MessageOutboxServiceImpl implements IMessageOutboxService {
                 .set(MessageOutbox::getStatus, status)
                 .set(MessageOutbox::getErrorMessage, errorMessage));
     }
-}
 
+    /**
+     * 解析消息日志标题。
+     *
+     * @param envelope 消息信封
+     * @return 消息标题
+     */
+    private String resolveTitle(MessageEnvelope envelope) {
+        if (envelope.getTitle() != null && !envelope.getTitle().isBlank()) {
+            return envelope.getTitle();
+        }
+        if (envelope.getBusinessType() != null && !envelope.getBusinessType().isBlank()) {
+            return envelope.getBusinessType();
+        }
+        return envelope.getTopic();
+    }
+
+    /**
+     * 解析持久化实体的消息日志标题。
+     *
+     * @param outbox 发件箱实体
+     * @return 消息标题
+     */
+    private String resolveTitle(MessageOutbox outbox) {
+        if (outbox.getBusinessType() != null && !outbox.getBusinessType().isBlank()) {
+            return outbox.getBusinessType();
+        }
+        return outbox.getTopic();
+    }
+
+    /**
+     * 判断消费状态是否已经结束。
+     *
+     * @param status 消费状态
+     * @return 是否为终态
+     */
+    private boolean isTerminalConsumeStatus(String status) {
+        return CONSUME_STATUS_SUCCESS.equals(status)
+                || CONSUME_STATUS_FAILED.equals(status)
+                || CONSUME_STATUS_NOT_REQUIRED.equals(status)
+                || CONSUME_STATUS_DUPLICATE.equals(status);
+    }
+}

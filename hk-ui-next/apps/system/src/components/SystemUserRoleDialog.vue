@@ -1,6 +1,8 @@
 <script lang="ts" setup>
 import {computed, ref, watch} from 'vue'
 import type {RoleOption, UserFormPayload} from '@hk/core'
+import SystemButton from './SystemButton.vue'
+import SystemDialog from './SystemDialog.vue'
 
 const props = defineProps<{
   open: boolean
@@ -42,16 +44,8 @@ function handleSubmit() {
 </script>
 
 <template>
-  <div v-if="open" class="dialog-mask">
-    <section class="dialog-panel">
-      <div class="dialog-header">
-        <div>
-          <p class="dialog-eyebrow">用户管理</p>
-          <h2 class="dialog-title">分配角色</h2>
-        </div>
-        <button class="dialog-close" @click="emit('close')">关闭</button>
-      </div>
-
+  <SystemDialog :loading="loading" :open="open" eyebrow="用户管理" title="分配角色" width="min(860px, 100%)"
+                @close="emit('close')" @submit="handleSubmit">
       <p class="dialog-desc">当前用户：<strong>{{ user?.nickName || user?.userName || '-' }}</strong></p>
 
       <div class="role-list">
@@ -65,16 +59,13 @@ function handleSubmit() {
           </div>
         </label>
       </div>
-
-      <div class="dialog-actions">
-        <button :disabled="loading" class="dialog-submit" @click="handleSubmit">{{
-            loading ? '提交中...' : '保存角色分配'
-          }}
-        </button>
-        <button class="dialog-cancel" @click="emit('close')">取消</button>
-      </div>
-    </section>
-  </div>
+      <template #footer="{close, submit}">
+        <SystemButton size="dialog" variant="ghost" @click="close">取消</SystemButton>
+        <SystemButton :disabled="loading" size="dialog" variant="primary" @click="submit">
+          {{ loading ? '提交中...' : '保存角色分配' }}
+        </SystemButton>
+      </template>
+  </SystemDialog>
 </template>
 
 <style scoped>
@@ -182,4 +173,3 @@ function handleSubmit() {
   gap: 12px;
 }
 </style>
-

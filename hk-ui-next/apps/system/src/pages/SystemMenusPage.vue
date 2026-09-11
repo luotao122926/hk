@@ -19,7 +19,6 @@ const service = getService('system')
 const {
   loading,
   saving,
-  sortSaving,
   copySaving,
   errorMessage,
   query,
@@ -42,7 +41,6 @@ const {
   openCreateForm,
   openEditForm,
   submitForm,
-  submitSort,
   removeMenu,
   openCopyForm,
   submitCopy,
@@ -74,14 +72,6 @@ async function handleDelete(menuId: string | number, menuName: string) {
   }
   try {
     await removeMenu(menuId)
-  } catch (error) {
-    console.error(error)
-  }
-}
-
-async function handleSaveSort() {
-  try {
-    await submitSort()
   } catch (error) {
     console.error(error)
   }
@@ -124,9 +114,6 @@ onMounted(async () => {
                 service-name="system"
                 @imported="fetchMenus"
             />
-            <SystemButton :disabled="sortSaving" data-button-name="保存排序" variant="query" @click="handleSaveSort">
-              {{ sortSaving ? '保存中...' : '保存排序' }}
-            </SystemButton>
           </template>
         </SystemDynamicQueryBar>
       </section>
@@ -171,9 +158,7 @@ onMounted(async () => {
               <td>
                 <SystemIcon :value="item.row.icon || 'menu'"/>
               </td>
-              <td>
-                <input v-model.number="item.row.orderNum" class="menu-order" min="0" type="number"/>
-              </td>
+              <td>{{ item.row.orderNum ?? 0 }}</td>
               <td>{{ item.row.path || '-' }}</td>
               <td>{{ item.row.isFrame === '0' ? '是' : '否' }}</td>
               <td>{{ item.row.isCache === '0' ? '是' : '否' }}</td>
@@ -266,14 +251,6 @@ onMounted(async () => {
   display: flex;
   align-items: center;
   min-height: 32px;
-}
-
-.menu-order {
-  width: 92px;
-  border: 1px solid rgba(148, 163, 184, 0.35);
-  border-radius: 8px;
-  padding: 8px 10px;
-  font-size: 13px;
 }
 
 .menu-status {

@@ -28,6 +28,7 @@ import tools.jackson.databind.ObjectMapper;
 import java.util.*;
 
 import static com.hk.common.message.core.constant.MessageCoreConstants.CONSUME_STATUS_NOT_TRACKED;
+import static com.hk.common.message.core.constant.MessageCoreConstants.CONSUME_STATUS_SUCCESS;
 
 /**
  * 消息数据管理服务实现。
@@ -214,6 +215,10 @@ public class MessageServiceImpl extends BatchServiceImpl<MessageTemplateMapper, 
     public boolean resendOutbox(Long outboxId) {
         MessageOutbox outbox = outboxService.findById(outboxId);
         if (outbox == null) {
+            return false;
+        }
+        if (CONSUME_STATUS_SUCCESS.equalsIgnoreCase(outbox.getConsumeStatus())
+                || "1".equals(outbox.getConsumeStatus())) {
             return false;
         }
         if (!outboxService.claimFailure(outboxId)) {

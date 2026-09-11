@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import SystemSelectField from './SystemSelectField.vue'
 import SystemButton from './SystemButton.vue'
+import SystemDialog from './SystemDialog.vue'
 
 import {reactive, watch} from 'vue'
 import type {DictTypeRow} from '@hk/core'
@@ -46,42 +47,34 @@ function handleSubmit() {
 </script>
 
 <template>
-  <div v-if="open" class="dialog-mask">
-    <section class="dialog-card">
-      <header class="dialog-header">
-        <div>
-          <p class="dialog-eyebrow">字典类型</p>
-          <h3>{{ title }}</h3>
-        </div>
-        <button class="dialog-close" type="button" @click="emit('close')">关闭</button>
-      </header>
-      <div class="dialog-grid">
-        <label class="dialog-field">
+  <SystemDialog :loading="loading" :open="open" :title="title" eyebrow="字典类型"
+                @close="emit('close')" @submit="handleSubmit">
+      <div class="system-dialog-grid">
+        <label class="system-dialog-field">
           <span>字典名称</span>
           <input v-model="localModel.dictName" placeholder="请输入字典名称" type="text"/>
         </label>
-        <label class="dialog-field">
+        <label class="system-dialog-field">
           <span>字典类型</span>
           <input v-model="localModel.dictType" placeholder="请输入字典类型" type="text"/>
         </label>
-        <label class="dialog-field">
+        <label class="system-dialog-field">
           <span>状态</span>
           <SystemSelectField v-model="localModel.status" :options="[{value:'0',label:'启用'},{value:'1',label:'停用'}]"
                              placeholder="请选择"/>
         </label>
-        <label class="dialog-field dialog-field--full">
+        <label class="system-dialog-field system-dialog-field--full">
           <span>备注</span>
           <textarea v-model="localModel.remark" placeholder="请输入备注" rows="3"/>
         </label>
       </div>
-      <footer class="dialog-footer">
-        <SystemButton variant="ghost" @click="emit('close')">取消</SystemButton>
-        <SystemButton :disabled="loading" variant="primary" @click="handleSubmit">
+      <template #footer="{close, submit}">
+        <SystemButton size="dialog" variant="ghost" @click="close">取消</SystemButton>
+        <SystemButton :disabled="loading" size="dialog" variant="primary" @click="submit">
           {{ loading ? '保存中...' : '保存' }}
         </SystemButton>
-      </footer>
-    </section>
-  </div>
+      </template>
+  </SystemDialog>
 </template>
 
 <style scoped>

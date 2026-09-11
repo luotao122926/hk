@@ -821,3 +821,364 @@
         padding-right: 17px !important;
     }
 }
+
+/* ===== 所有新增/编辑弹框统一标准外观（兼容 Teleport 到 body 的弹框） ===== */
+:is(.dialog-mask, .catalog-mask, .resource-dialog-mask, .module-dialog-mask, .job-log-mask) {
+    padding: 24px !important;
+    background: rgba(23, 46, 66, .34) !important;
+    place-items: center !important;
+}
+
+:is(.system-dialog-panel, .dialog-panel, .dialog-card, .catalog-dialog, .resource-dialog, .module-dialog-panel, .job-log-dialog) {
+    position: relative !important;
+    display: flex !important;
+    flex-direction: column !important;
+    box-sizing: border-box !important;
+    max-height: calc(100vh - 48px) !important;
+    overflow: hidden !important;
+    padding: 0 !important;
+    border: 1px solid #cde3f2 !important;
+    border-radius: 16px !important;
+    background: #ffffff !important;
+    box-shadow: 0 22px 50px rgba(24, 72, 108, .16), 0 0 0 1px rgba(0, 153, 204, .05) !important;
+}
+
+:is(.system-dialog-panel, .dialog-panel, .dialog-card, .catalog-dialog, .resource-dialog, .module-dialog-panel, .job-log-dialog)::before,
+:is(.system-dialog-panel, .dialog-panel, .catalog-dialog, .resource-dialog, .module-dialog-panel, .job-log-dialog)::after {
+    content: "" !important;
+    position: absolute !important;
+    z-index: 2;
+    width: 26px !important;
+    height: 26px !important;
+    border-color: #0099cc !important;
+    opacity: .65;
+    pointer-events: none;
+}
+
+:is(.system-dialog-panel, .dialog-panel, .catalog-dialog, .resource-dialog, .module-dialog-panel, .job-log-dialog)::before {
+    top: -1px;
+    left: -1px;
+    border-top: 3px solid;
+    border-left: 3px solid;
+    border-top-left-radius: 16px;
+}
+
+:is(.system-dialog-panel, .dialog-panel, .catalog-dialog, .resource-dialog, .module-dialog-panel, .job-log-dialog)::after {
+    right: -1px;
+    bottom: -1px;
+    border-right: 3px solid;
+    border-bottom: 3px solid;
+    border-bottom-right-radius: 16px;
+}
+
+:is(.system-dialog-header, .dialog-header, .module-dialog-header, .job-log-header, .catalog-dialog > header, .resource-dialog__header) {
+    flex: 0 0 auto !important;
+    margin: 0 !important;
+    padding: 18px 26px 16px !important;
+    border-bottom: 1px solid #dbe7f1 !important;
+    border-radius: 15px 15px 0 0 !important;
+    background: linear-gradient(90deg, #f3faff 0%, #ffffff 55%, #eaf7fc 100%) !important;
+}
+
+:is(.system-dialog-header, .dialog-header, .module-dialog-header, .job-log-header, .catalog-dialog > header, .resource-dialog__header) h2,
+:is(.system-dialog-header, .dialog-header, .module-dialog-header, .job-log-header, .catalog-dialog > header, .resource-dialog__header) h3,
+:is(.dialog-title, .module-dialog-title) {
+    margin: 0 !important;
+    color: #16324a !important;
+    font-size: 22px !important;
+    font-weight: 700 !important;
+    letter-spacing: .01em;
+}
+
+:is(.dialog-eyebrow, .module-dialog-eyebrow) {
+    margin: 0 0 6px !important;
+    color: #0099cc !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    letter-spacing: .14em !important;
+    text-transform: uppercase !important;
+}
+
+:is(.dialog-close, .module-dialog-close, .job-log-close) {
+    flex: 0 0 auto;
+    border: 1px solid #cde3f2 !important;
+    border-radius: 9px !important;
+    background: #ffffff !important;
+    color: #6b8399 !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    min-height: 34px !important;
+    padding: 0 14px !important;
+    cursor: pointer !important;
+}
+
+:is(.dialog-close, .module-dialog-close, .job-log-close):hover {
+    background: #eef7fc !important;
+    color: #0099cc !important;
+}
+
+:is(.dialog-panel, .dialog-card, .catalog-dialog, .resource-dialog, .module-dialog-panel, .job-log-dialog)
+> :is(.dialog-grid, .role-list, .detail-grid, .resource-form-grid, .module-dialog-grid, .catalog-grid, .table-wrap) {
+    flex: 1 1 auto !important;
+    min-height: 0;
+    overflow-y: auto !important;
+    scrollbar-width: thin;
+    scrollbar-color: #a9c8dc transparent;
+}
+
+:is(.dialog-grid, .catalog-grid, .resource-form-grid, .module-dialog-grid) {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 15px 18px !important;
+    padding: 22px 26px 20px !important;
+}
+
+:is(.dialog-card, .dialog-panel, .catalog-dialog, .resource-dialog, .module-dialog-panel, .job-log-dialog)
+> :is(.toolbar, .error, .dialog-error, .system-dialog-error, .detail-grid, .role-list, .table-wrap, .menu-copy-dialog__empty) {
+    flex: 0 0 auto;
+    margin: 0 !important;
+    padding: 22px 26px 0 !important;
+}
+
+:is(.dialog-card, .dialog-panel, .catalog-dialog, .resource-dialog, .module-dialog-panel, .job-log-dialog)
+> :is(.table-wrap, .detail-grid, .role-list) {
+    flex: 1 1 auto !important;
+    min-height: 0;
+    overflow-y: auto !important;
+    padding-bottom: 20px !important;
+}
+
+:is(.dialog-grid--single, .catalog-grid--single) {
+    grid-template-columns: 1fr !important;
+}
+
+:is(.system-dialog-field, .dialog-field, .module-dialog-field, .catalog-grid label, .resource-form-grid label, .job-log-field) {
+    display: grid !important;
+    gap: 7px !important;
+    min-width: 0;
+}
+
+:is(.system-dialog-field, .dialog-field, .module-dialog-field, .catalog-grid label, .resource-form-grid label, .job-log-field) > span,
+:is(.system-dialog-field, .dialog-field, .module-dialog-field, .catalog-grid label, .resource-form-grid label, .job-log-field) > label {
+    color: #3f5c74 !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+}
+
+:is(.system-dialog-field, .dialog-field, .module-dialog-field, .catalog-grid label, .resource-form-grid label, .job-log-field) input,
+:is(.system-dialog-field, .dialog-field, .module-dialog-field, .catalog-grid label, .resource-form-grid label, .job-log-field) textarea {
+    width: 100% !important;
+    min-height: 42px !important;
+    box-sizing: border-box !important;
+    border: 1.5px solid #c9dbe9 !important;
+    border-radius: 10px !important;
+    background: #fbfdff !important;
+    color: #16324a !important;
+    padding: 9px 13px !important;
+    outline: none !important;
+    font-family: inherit !important;
+    font-size: 14px !important;
+    font-weight: 500 !important;
+}
+
+:is(.system-dialog-field, .dialog-field, .module-dialog-field, .catalog-grid label, .resource-form-grid label, .job-log-field) textarea {
+    min-height: 76px !important;
+    resize: vertical;
+}
+
+:is(.system-dialog-field, .dialog-field, .module-dialog-field, .catalog-grid label, .resource-form-grid label, .job-log-field) input:focus,
+:is(.system-dialog-field, .dialog-field, .module-dialog-field, .catalog-grid label, .resource-form-grid label, .job-log-field) textarea:focus {
+    border-color: #0099cc !important;
+    box-shadow: 0 0 0 3px rgba(0, 153, 204, .11) !important;
+}
+
+:is(.system-dialog-field, .dialog-field, .module-dialog-field, .catalog-grid label, .resource-form-grid label, .job-log-field) input:disabled,
+:is(.system-dialog-field, .dialog-field, .module-dialog-field, .catalog-grid label, .resource-form-grid label, .job-log-field) textarea:disabled {
+    background: #f1f6fa !important;
+    color: #6b8399 !important;
+    cursor: not-allowed;
+}
+
+:is(.dialog-card, .dialog-panel) .field {
+    display: grid !important;
+    gap: 7px !important;
+    min-width: 0;
+}
+
+:is(.dialog-card, .dialog-panel) .field > span {
+    color: #3f5c74 !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+}
+
+:is(.dialog-card, .dialog-panel) .field input {
+    width: 100% !important;
+    min-height: 42px !important;
+    box-sizing: border-box !important;
+    border: 1.5px solid #c9dbe9 !important;
+    border-radius: 10px !important;
+    background: #fbfdff !important;
+    color: #16324a !important;
+    padding: 9px 13px !important;
+    outline: none !important;
+    font-family: inherit !important;
+    font-size: 14px !important;
+    font-weight: 500 !important;
+}
+
+:is(.dialog-card, .dialog-panel) .field input:focus {
+    border-color: #0099cc !important;
+    box-shadow: 0 0 0 3px rgba(0, 153, 204, .11) !important;
+}
+
+:is(.dialog-card, .dialog-panel) .toolbar {
+    display: grid !important;
+    grid-template-columns: minmax(220px, 1fr) auto auto;
+    align-items: end;
+    gap: 15px 18px;
+}
+
+:is(.dialog-card, .dialog-panel) .actions {
+    display: flex !important;
+    align-items: center;
+    gap: 10px;
+}
+
+:is(.dialog-card, .dialog-panel) .stat {
+    margin: 0 !important;
+    color: #6b8399;
+    font-size: 13px;
+}
+
+:is(.dialog-card, .dialog-panel) .btn {
+    min-height: 40px !important;
+    padding: 0 19px !important;
+    border: 1px solid #b9d0e1 !important;
+    border-radius: 10px !important;
+    background: #ffffff !important;
+    color: #16324a !important;
+    font-family: inherit !important;
+    font-size: 14px !important;
+    font-weight: 600 !important;
+}
+
+:is(.dialog-card, .dialog-panel) .btn:not(.btn--plain) {
+    border-color: var(--hk-primary, #0788b5) !important;
+    background: var(--hk-primary, #0788b5) !important;
+    color: var(--hk-primary-text, #fff) !important;
+}
+
+:is(.system-dialog-footer, .dialog-footer, .dialog-actions, .module-dialog-actions, .catalog-dialog > footer, .resource-dialog__actions, .job-log-actions) {
+    flex: 0 0 auto !important;
+    margin: 0 !important;
+    padding: 16px 26px !important;
+    border-top: 1px solid #dbe7f1 !important;
+    border-radius: 0 0 15px 15px !important;
+    background: #f7fbfe !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    gap: 10px !important;
+}
+
+:is(.dialog-btn, .dialog-submit, .dialog-cancel, .module-dialog-submit, .module-dialog-cancel, .job-log-btn, .btn),
+.catalog-dialog > footer button,
+.resource-dialog__actions button {
+    min-height: 40px !important;
+    padding: 0 19px !important;
+    border: 1px solid #b9d0e1 !important;
+    border-radius: 10px !important;
+    background: #ffffff !important;
+    color: #16324a !important;
+    font-family: inherit !important;
+    font-size: 14px !important;
+    font-weight: 600 !important;
+    cursor: pointer !important;
+}
+
+:is(.dialog-btn:not(.dialog-btn--ghost), .dialog-submit, .module-dialog-submit),
+.catalog-dialog > footer .primary,
+.resource-dialog__actions .is-primary {
+    border-color: var(--hk-primary, #0788b5) !important;
+    background: var(--hk-primary, #0788b5) !important;
+    color: var(--hk-primary-text, #fff) !important;
+}
+
+@media (max-width: 760px) {
+    :is(.dialog-grid, .catalog-grid, .resource-form-grid, .module-dialog-grid) {
+        grid-template-columns: 1fr !important;
+    }
+
+    :is(.dialog-header, .dialog-footer, .dialog-actions, .module-dialog-header, .module-dialog-actions, .catalog-dialog > header, .catalog-dialog > footer) {
+        padding-left: 17px !important;
+        padding-right: 17px !important;
+    }
+}
+
+/* Basic Data 表单通过 BasicDataFormDialog 复用同一外壳；
+   这里只约束 slot 内的基础控件，业务字段布局仍由页面决定。 */
+.system-dialog-slot {
+    display: grid;
+    gap: 15px;
+    min-width: 0;
+}
+
+.system-dialog-slot > .system-dialog-grid,
+.system-dialog-slot > [class*="dialog"][class*="grid"] {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 15px 18px !important;
+    min-width: 0;
+}
+
+.system-dialog-slot :is(label, .system-dialog-field) {
+    display: grid !important;
+    gap: 7px !important;
+    min-width: 0;
+}
+
+.system-dialog-slot :is(label, .system-dialog-field) > span {
+    color: #3f5c74 !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+}
+
+.system-dialog-slot :is(label, .system-dialog-field) :is(input, select, textarea) {
+    width: 100% !important;
+    min-height: 42px !important;
+    box-sizing: border-box !important;
+    border: 1.5px solid #c9dbe9 !important;
+    border-radius: 10px !important;
+    background: #fbfdff !important;
+    color: #16324a !important;
+    padding: 9px 13px !important;
+    outline: none !important;
+    font-family: inherit !important;
+    font-size: 14px !important;
+    font-weight: 500 !important;
+}
+
+.system-dialog-slot :is(label, .system-dialog-field) textarea {
+    min-height: 76px !important;
+    resize: vertical;
+}
+
+.system-dialog-slot :is(label, .system-dialog-field) :is(input, select, textarea):focus {
+    border-color: #0099cc !important;
+    box-shadow: 0 0 0 3px rgba(0, 153, 204, .11) !important;
+}
+
+.system-dialog-slot :is([class$="__full"], .system-dialog-field--full) {
+    grid-column: 1 / -1 !important;
+}
+
+@media (max-width: 760px) {
+    .system-dialog-slot > .system-dialog-grid,
+    .system-dialog-slot > [class*="dialog"][class*="grid"] {
+        grid-template-columns: 1fr !important;
+    }
+
+    .system-dialog-slot :is([class$="__full"], .system-dialog-field--full) {
+        grid-column: auto !important;
+    }
+}

@@ -35,7 +35,7 @@ function submit() {
             <p v-if="eyebrow" class="system-dialog-eyebrow">{{ eyebrow }}</p>
             <h2 class="system-dialog-title">{{ title }}</h2>
           </div>
-          <button aria-label="关闭" class="system-dialog-close" type="button" @click="close">×</button>
+          <button aria-label="关闭" class="system-dialog-close" type="button" @click="close">关闭</button>
         </header>
 
         <div class="system-dialog-body">
@@ -139,13 +139,15 @@ function submit() {
 }
 
 .system-dialog-close {
-  border: 0;
+  border: 1px solid #cde3f2;
   border-radius: 9px;
-  background: transparent;
+  background: #ffffff;
   color: #6b8399;
-  font-size: 22px;
-  line-height: 1;
-  padding: 5px 10px;
+  min-height: 34px;
+  padding: 0 14px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
   cursor: pointer;
 }
 

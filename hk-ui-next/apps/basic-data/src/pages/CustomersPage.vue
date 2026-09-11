@@ -41,7 +41,7 @@ onMounted(fetchCustomers)
       <SystemButton variant="primary" @click="openCreateForm">新增</SystemButton>
     </header>
 
-    <section class="customer-filter-band hk-panel basic-data-toolbar">
+    <section class="customer-filter-band hk-panel basic-data-toolbar system-standard-filter-panel">
       <SystemDynamicQueryBar :loading="loading" :query="query" @reset="handleReset" @search="handleSearch">
         <template #actions>
           <SystemButton data-button-name="新增" variant="primary" @click="openCreateForm">新增</SystemButton>
@@ -53,9 +53,9 @@ onMounted(fetchCustomers)
       </SystemDynamicQueryBar>
     </section>
 
-    <section class="customer-results hk-panel basic-data-results">
+    <section class="customer-results hk-panel basic-data-results system-standard-results-panel">
       <p v-if="listError" class="customer-results__error">{{ listError }}</p>
-      <div class="customer-table-wrap basic-data-table-wrap">
+      <div class="customer-table-wrap basic-data-table-wrap system-table-layout-wrap">
         <table class="customer-table">
           <thead>
           <tr>
