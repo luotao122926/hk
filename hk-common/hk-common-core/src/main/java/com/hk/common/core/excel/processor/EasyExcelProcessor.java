@@ -3,6 +3,8 @@ package com.hk.common.core.excel.processor;
 import com.alibaba.excel.EasyExcel;
 import com.alibaba.excel.context.AnalysisContext;
 import com.alibaba.excel.event.AnalysisEventListener;
+import com.alibaba.excel.write.handler.WriteHandler;
+import com.alibaba.excel.write.builder.ExcelWriterBuilder;
 import com.hk.common.core.annotation.Excel;
 import com.hk.common.core.excel.converter.ExcelConverter;
 import com.hk.common.core.excel.converter.ExcelConverterFactory;
@@ -34,6 +36,20 @@ import java.util.Map;
  */
 @Component
 public class EasyExcelProcessor implements ExcelProcessor {
+
+    /**
+     * EasyExcel写处理器注册器。
+     */
+    private final EasyExcelWriteHandlerRegistry writeHandlerRegistry;
+
+    /**
+     * 创建EasyExcel文件处理器。
+     *
+     * @param writeHandlerRegistry EasyExcel写处理器注册器
+     */
+    public EasyExcelProcessor(EasyExcelWriteHandlerRegistry writeHandlerRegistry) {
+        this.writeHandlerRegistry = writeHandlerRegistry;
+    }
 
     /**
      * 获取处理器类型。
@@ -132,7 +148,11 @@ public class EasyExcelProcessor implements ExcelProcessor {
         response.setCharacterEncoding(StandardCharsets.UTF_8.name());
         response.setHeader("Content-Disposition", "attachment;filename="
                 + URLEncoder.encode(sheetName + ".xlsx", StandardCharsets.UTF_8));
-        EasyExcel.write(response.getOutputStream()).head(head).sheet(sheetName).doWrite(rows);
+        ExcelWriterBuilder writerBuilder = EasyExcel.write(response.getOutputStream());
+        for (WriteHandler handler : writeHandlerRegistry.register(fields, rows)) {
+            writerBuilder.registerWriteHandler(handler);
+        }
+        writerBuilder.head(head).sheet(sheetName).doWrite(rows);
     }
 
     /**

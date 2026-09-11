@@ -24,7 +24,8 @@ public class UserExcel {
     /**
      * 用户类型。
      */
-    @Excel(name = "用户类型", sort = 4)
+    @Excel(name = "用户类型", converter = EnumExcelConverter.class,
+            args = {"com.hk.common.core.enums.UserType"}, sort = 4)
     private String userType;
     /**
      * 昵称。
@@ -85,6 +86,5 @@ public class UserExcel {
     @Excel(name = "密码更新时间", dateFormat = "yyyy-MM-dd HH:mm:ss", sort = 15)
     private Date pwdUpdateDate;
 }
-
 
 

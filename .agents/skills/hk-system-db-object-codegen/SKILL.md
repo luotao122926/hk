@@ -29,6 +29,8 @@ description: 根据数据库表或领域对象，按 HK 后端约定生成或改
 5. 若任务包含管理页面或路由，按资源 SQL 规范生成带日期且幂等的迁移；只有表结构变更时不虚构页面资源。
 6. 必须遵守 `code-documentation-rules` skill 的中文 JavaDoc 规则；业务类中的注册 Bean 不添加无意义注释。
 7. 完成 [backend-validation.md](references/backend-validation.md) 的逐项检查，并说明编译或测试命令及结果。
+8. 进行既有代码批量迁移时，先同步 Mapper、Service、ServiceImpl、Controller 和 XML 的方法签名，再处理 Convert 和 Excel
+   服务，禁止只修改单层接口造成编译期或运行期类型不一致。
 
 ## 模块边界
 
@@ -36,6 +38,13 @@ description: 根据数据库表或领域对象，按 HK 后端约定生成或改
 - `hk-api-*` 或 Feign 模块只承载接口、DTO、VO 和独立响应模型，不放持久化实体或 Convert；Feign 对象入参使用 DTO，返回使用 VO 或专用响应模型。
 - DTO 从 `BaseDTO` 继承基础 `status`、`remark`，不重复声明，不实现 `Serializable`，不声明 `serialVersionUID`，并为每个直接字段添加中文 JavaDoc。
 - VO 用于接口返回；关联字段使用对应 VO 或中立契约模型，不把实体泄漏到 API 边界。
+- 数据库实体、DTO、VO 之间必须通过业务模块内的 Convert 显式转换。Controller 接收 DTO、返回 VO；Service 的自定义查询
+  接口使用 DTO 入参和 VO 返回；Mapper 的自定义查询同样使用 DTO 入参和 VO 返回。只有继承 `IService<Xxx>`、
+  `BatchMapper<Xxx>` 以及内部新增、修改、删除等持久化流程可以使用数据库实体。
+- ServiceImpl 在唯一性校验、关联校验或其他需要实体属性的内部逻辑中，必须将 DTO/VO 转换为实体后再处理，不能把实体重新暴露
+  到 Controller、Feign 或查询契约。Excel 导入导出服务也必须通过 Convert 在 Excel 模型、DTO/VO 与实体之间转换。
+- 新增或修改的 Spring 依赖注入字段（`@Resource`、`@Autowired`、`@Inject`）不添加 JavaDoc；其他业务字段、常量和模型属性仍
+  必须遵守中文注释规范。
 
 ## 范围边界
 

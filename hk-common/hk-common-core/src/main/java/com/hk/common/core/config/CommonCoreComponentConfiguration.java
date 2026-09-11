@@ -13,10 +13,7 @@ import org.springframework.context.annotation.Configuration;
  */
 @Configuration
 @ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
-@ComponentScan(basePackages = {
-        "com.hk.common.core.common",
-        "com.hk.common.core.excel.importer.service"
-})
+@ComponentScan(basePackages = {"com.hk.common.core"})
 @MapperScan(basePackages = "com.hk.common.core.excel.importer.mapper")
 public class CommonCoreComponentConfiguration {
 }

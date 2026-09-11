@@ -60,9 +60,6 @@ public class UserController extends BaseController {
     private IUserService userService;
 
     @Resource
-    private UserExcelService excelService;
-
-    @Resource
     private UserConvert userConvert;
 
     @Resource

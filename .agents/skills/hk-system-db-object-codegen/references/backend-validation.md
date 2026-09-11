@@ -6,6 +6,11 @@
 - 实体、Mapper、Service、Convert 均位于拥有职责的业务模块；API/Feign 不包含持久化实体或 Convert。
 - Mapper namespace、XML 路径、resultMap 类型和 Java 包名一致；列表查询覆盖全部可查询字段并保留完整返回列。
 - 每个列表接口只有一个实体或 DTO 查询参数，查询前完成数据库分页；没有内存分页或无条件逐条持久化循环。
+- 逐项核对 DTO/VO 边界：Controller 接收 DTO 并返回 VO，Service 和 Mapper 的自定义查询使用 DTO 入参、VO 出参；
+  ServiceImpl 仅在内部持久化或校验流程中转换实体；Excel 服务通过 Convert 完成模型转换。
+- Excel 枚举字段必须核对 `@Excel` 使用 `EnumExcelConverter`，`args` 指向继承 `BaseCodeEnum` 的枚举，
+  并确认编码与中文展示值均可正确导入导出。
+- 检查新增或修改的依赖注入字段上没有多余 JavaDoc，避免把 Bean 注册说明误当成业务属性说明。
 - 批量 SQL 是单条多值 INSERT 或单条 CASE UPDATE，并由 `BatchMapper` 默认方法分片调用。
 - 生成页面时，SQL 同时包含 `sys_page`、`sys_btn`、`sys_column`；引入菜单时还要包含 `sys_menu` 和 `sys_system_menu`。
 - 编译或测试使用项目可用的最窄命令；若依赖或环境阻塞，必须在交付说明中明确原因。
