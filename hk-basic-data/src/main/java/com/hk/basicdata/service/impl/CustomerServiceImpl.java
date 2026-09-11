@@ -1,6 +1,9 @@
 package com.hk.basicdata.service.impl;
 
 import com.hk.basicdata.domain.Customer;
+import com.hk.basicdata.domain.dto.CustomerDTO;
+import com.hk.basicdata.domain.vo.CustomerVO;
+import com.hk.basicdata.convert.CustomerConvert;
 import com.hk.basicdata.mapper.CustomerMapper;
 import com.hk.basicdata.service.ICustomerService;
 import com.hk.common.core.mybatis.service.BatchServiceImpl;
@@ -21,11 +24,11 @@ import java.util.List;
 public class CustomerServiceImpl extends BatchServiceImpl<CustomerMapper, Customer>
         implements ICustomerService {
 
-    /**
-     * 客户信息数据访问接口。
-     */
     @Resource
     private CustomerMapper customerMapper;
+
+    @Resource
+    private CustomerConvert customerConvert;
 
     /**
      * 根据条件查询客户列表。
@@ -34,8 +37,8 @@ public class CustomerServiceImpl extends BatchServiceImpl<CustomerMapper, Custom
      * @return 客户信息列表
      */
     @Override
-    public List<Customer> selectCustomerList(Customer customer) {
-        return customerMapper.selectCustomerList(customer);
+    public List<CustomerVO> selectCustomerList(CustomerDTO query) {
+        return customerMapper.selectCustomerList(query);
     }
 
     /**
@@ -45,9 +48,11 @@ public class CustomerServiceImpl extends BatchServiceImpl<CustomerMapper, Custom
      * @return 唯一时返回 true
      */
     @Override
-    public boolean checkCustomerCodeUnique(Customer customer) {
+    public boolean checkCustomerCodeUnique(CustomerDTO dto) {
+        Customer customer = customerConvert.toEntity(dto);
         Long customerId = StringUtils.isNull(customer.getId()) ? -1L : customer.getId();
-        Customer existingCustomer = customerMapper.selectByCustomerCode(customer.getCustomerCode());
+        CustomerVO source = customerMapper.selectByCustomerCode(customer.getCustomerCode());
+        Customer existingCustomer = source == null ? null : customerConvert.toEntityFromVo(source);
         return StringUtils.isNull(existingCustomer)
                 || existingCustomer.getId().longValue() == customerId.longValue();
     }

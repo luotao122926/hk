@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import {onMounted} from 'vue'
 import {formatDisplayTime, showNotice} from '@hk/core'
-import {SystemButton} from '@hk/ui'
+import {SystemButton, SystemRowActions} from '@hk/ui'
 import ProductionLineFormDialog from '../components/ProductionLineFormDialog.vue'
 import SystemPagination from '../../../system/src/components/SystemPagination.vue'
 import SystemDynamicQueryBar from '../../../system/src/components/SystemDynamicQueryBar.vue'
@@ -83,12 +83,12 @@ onMounted(fetchProductionLines)
                       class="item-status">{{ row.status === '0' ? '启用' : '停用' }}</span></td>
             <td>{{ formatDisplayTime(row.createTime) || '-' }}</td>
             <td class="system-table-operation-cell">
-              <div class="item-row-actions basic-data-row-actions">
-                <button data-button-name="编辑" type="button" @click="openEditForm(row.id || '')">编辑</button>
-                <button class="is-danger" data-button-name="删除" type="button"
+              <SystemRowActions>
+                <SystemButton data-button-name="编辑" variant="ghost" @click="openEditForm(row.id || '')">编辑</SystemButton>
+                <SystemButton data-button-name="删除" variant="danger"
                         @click="handleDelete(row.id || 0, row.lineName)">删除
-                </button>
-              </div>
+                </SystemButton>
+              </SystemRowActions>
             </td>
           </tr>
           </tbody>
@@ -187,30 +187,9 @@ onMounted(fetchProductionLines)
   gap: 8px;
 }
 
-.item-command {
-  min-height: 38px;
-  border: 1px solid #cbd5e1;
-  border-radius: 6px;
-  padding: 0 15px;
-  font-weight: 700;
-  cursor: pointer;
-}
 
-.item-command--primary {
-  border-color: #0284c7;
-  background: #0284c7;
-  color: #fff;
-}
 
-.item-command--ghost {
-  background: #fff;
-  color: #334155;
-}
 
-.item-command:disabled {
-  cursor: not-allowed;
-  opacity: .6;
-}
 
 .item-results {
   min-height: 520px;
@@ -231,38 +210,10 @@ onMounted(fetchProductionLines)
   font-size: 13px;
 }
 
-.item-table-wrap {
-  flex: 1;
-  min-height: 0;
-  overflow: auto;
-}
 
-.item-table {
-  width: 100%;
-  border-collapse: collapse;
-  table-layout: fixed;
-}
 
-.item-table th, .item-table td {
-  padding: 13px 12px;
-  border-bottom: 1px solid #e2e8f0;
-  overflow-wrap: anywhere;
-  text-align: left;
-  font-size: 13px;
-}
 
-.item-table th {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  background: #f8fafc;
-  color: #475569;
-  font-weight: 700;
-}
 
-.item-table__operation {
-  width: 120px;
-}
 
 .item-status {
   display: inline-flex;
@@ -280,25 +231,6 @@ onMounted(fetchProductionLines)
 .item-status.is-disabled {
   background: #f1f5f9;
   color: #64748b;
-}
-
-.item-row-actions {
-  display: flex;
-  gap: 12px;
-  white-space: nowrap;
-}
-
-.item-row-actions button {
-  border: 0;
-  padding: 0;
-  background: transparent;
-  color: #0369a1;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.item-row-actions button.is-danger {
-  color: #dc2626;
 }
 
 .item-empty {
@@ -332,8 +264,5 @@ onMounted(fetchProductionLines)
     min-height: 440px;
   }
 
-  .item-table {
-    min-width: 900px;
-  }
 }
 </style>

@@ -5,6 +5,7 @@ import com.hk.basicdata.convert.ToolConvert;
 import com.hk.basicdata.domain.Tool;
 import com.hk.basicdata.domain.excel.ToolExcel;
 import com.hk.basicdata.service.IToolService;
+import com.hk.common.core.excel.converter.ExcelModelMapper;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
 import com.hk.common.core.excel.importer.service.AbstractExcelService;
 import jakarta.annotation.Resource;
@@ -21,7 +22,7 @@ import java.util.Map;
  * @date 2026-09-09 11:00:00
  */
 @Service
-public class ToolExcelService extends AbstractExcelService<Tool, IToolService> {
+public class ToolExcelService extends AbstractExcelService<ToolExcel, Tool, IToolService> {
 
     @Resource
     private IToolService toolService;
@@ -46,13 +47,28 @@ public class ToolExcelService extends AbstractExcelService<Tool, IToolService> {
 
     @Override
     @SuppressWarnings("unchecked")
-    public Class<Tool> getEntityClass() {
-        return (Class<Tool>) (Class<?>) ToolExcel.class;
+    public Class<ToolExcel> getEntityClass() {
+        return ToolExcel.class;
     }
 
     @Override
-    public List<Tool> selectExportData(Tool query) {
-        return toolService.selectToolList(toolConvert.toDto(query));
+    protected List<Tool> selectPersistenceData(Tool query) {
+        return toolConvert.toEntityListFromVoList(toolService.selectToolList(toolConvert.toDto(query)));
+    }
+
+    @Override
+    protected Tool convertToPersistence(ToolExcel source) {
+        return ExcelModelMapper.map(source, Tool.class);
+    }
+
+    @Override
+    protected ToolExcel convertToExcel(Tool source) {
+        return ExcelModelMapper.map(source, ToolExcel.class);
+    }
+
+    @Override
+    protected Class<Tool> getPersistenceClass() {
+        return Tool.class;
     }
 
     @Override

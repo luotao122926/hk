@@ -81,7 +81,7 @@
     </sql>
 
     <select id="selectEquipmentList" parameterType="com.hk.basicdata.domain.dto.EquipmentDTO"
-            resultMap="EquipmentResult">
+            resultMap="EquipmentVOResult">
         select
         <include refid="equipmentColumns"/>
         from equipment
@@ -113,7 +113,7 @@
         </where>
     </select>
 
-    <select id="selectByEquipmentCode" parameterType="java.lang.String" resultMap="EquipmentResult">
+    <select id="selectByEquipmentCode" parameterType="java.lang.String" resultMap="EquipmentVOResult">
         select
         <include refid="equipmentColumns"/>
         from equipment

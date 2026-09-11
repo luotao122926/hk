@@ -4,11 +4,12 @@
     <resultMap id="OperLogResult" type="com.hk.common.log.domain.OperLog">
         <id property="operId" column="oper_id"/>
     </resultMap>
+    <resultMap id="OperLogVOResult" type="com.hk.common.log.domain.vo.OperLogVO" extends="OperLogResult"/>
     <sql id="operLogColumns">
         oper_id
         , title, business_type, method, request_method, operator_type, oper_name, dept_name, oper_url, oper_ip, oper_location, oper_param, json_result, status, error_msg, oper_time, cost_time, create_by, create_time, update_by, update_time, remark
     </sql>
-    <select id="selectOperLogList" parameterType="com.hk.common.log.domain.dto.OperLogDTO" resultMap="OperLogResult">
+    <select id="selectOperLogList" parameterType="com.hk.common.log.domain.dto.OperLogDTO" resultMap="OperLogVOResult">
         select
         <include refid="operLogColumns"/>
         from sys_oper_log

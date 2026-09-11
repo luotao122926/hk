@@ -1,6 +1,8 @@
 package com.hk.basicdata.mapper;
 
 import com.hk.basicdata.domain.Organization;
+import com.hk.basicdata.domain.dto.OrganizationDTO;
+import com.hk.basicdata.domain.vo.OrganizationVO;
 import com.hk.common.core.mybatis.mapper.BatchMapper;
 import org.apache.ibatis.annotations.Param;
 
@@ -21,14 +23,14 @@ public interface OrganizationMapper extends BatchMapper<Organization> {
      * @param organization 鏌ヨ鏉′欢
      * @return 缁勭粐淇℃伅鍒楄〃
      */
-    List<Organization> selectOrganizationList(Organization organization);
+    List<OrganizationVO> selectOrganizationList(OrganizationDTO query);
 
     /**
      * 鏌ヨ鍏ㄩ儴鍙€夌粍缁囥€?     *
      *
      * @return 缁勭粐淇℃伅鍒楄〃
      */
-    List<Organization> selectOrganizationOptions();
+    List<OrganizationVO> selectOrganizationOptions();
 
     /**
      * 鏍规嵁缁勭粐浠ｇ爜鏌ヨ缁勭粐銆?     *
@@ -36,7 +38,7 @@ public interface OrganizationMapper extends BatchMapper<Organization> {
      * @param orgCode 缁勭粐浠ｇ爜
      * @return 缁勭粐淇℃伅锛屼笉瀛樺湪鏃惰繑鍥炵┖
      */
-    Organization selectByOrgCode(String orgCode);
+    OrganizationVO selectByOrgCode(String orgCode);
 
     /**
      * 缁熻鎸囧畾缁勭粐涓嬬殑鐩存帴瀛愮粍缁囨暟閲忋€?     *

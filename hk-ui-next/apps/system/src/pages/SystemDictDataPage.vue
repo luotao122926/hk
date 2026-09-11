@@ -2,9 +2,10 @@
 import {computed, onMounted} from 'vue'
 import {useRoute, useRouter} from 'vue-router'
 import {AppShell} from '@hk/ui/shell'
+import {SystemRowActions} from '@hk/ui'
 import {getPermissionContext, showNotice} from '@hk/core'
 import {getService, runtimeEnv} from '@hk/config/runtime'
-import SystemExcelActions from '../components/SystemExcelActions.vue'
+import SystemExcelActions from '../components/SystemPlatformExcelActions.vue'
 import SystemDynamicQueryBar from '../components/SystemDynamicQueryBar.vue'
 import SystemButton from '../components/SystemButton.vue'
 import SystemPagination from '../components/SystemPagination.vue'
@@ -175,13 +176,13 @@ onMounted(async () => {
               </td>
               <SystemAuditTableColumns :fields="['createBy', 'createTime', 'remark']" :row="row" mode="cells"/>
               <td>
-                <div class="dict-data-row-actions">
+                <SystemRowActions>
                   <SystemButton data-button-name="编辑" variant="ghost" @click="openEditForm(row.dictCode || '')">编辑
                   </SystemButton>
                   <SystemButton data-button-name="删除" variant="danger" @click="handleDelete(row.dictCode || '')">
                     删除
                   </SystemButton>
-                </div>
+                </SystemRowActions>
               </td>
             </tr>
             </tbody>
@@ -238,26 +239,9 @@ onMounted(async () => {
   padding: 10px 12px;
 }
 
-.dict-data-table-wrap {
-  overflow: visible;
-}
 
-.dict-data-table {
-  width: 100%;
-  border-collapse: collapse;
-}
 
-.dict-data-table th, .dict-data-table td {
-  padding: 12px 10px;
-  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
-  text-align: left;
-  font-size: 13px;
-}
 
-.dict-data-table th {
-  color: #475569;
-  font-weight: 700;
-}
 
 .dict-data-status {
   display: inline-flex;
@@ -278,11 +262,6 @@ onMounted(async () => {
   color: #991b1b;
 }
 
-.dict-data-row-actions {
-  display: flex;
-  gap: 6px;
-  flex-wrap: nowrap;
-}
 
 .dict-data-empty {
   padding: 32px 0 12px;
@@ -290,4 +269,3 @@ onMounted(async () => {
   text-align: center;
 }
 </style>
-

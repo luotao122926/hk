@@ -1,10 +1,11 @@
 <script lang="ts" setup>
 import {computed, onMounted} from 'vue'
 import {AppShell} from '@hk/ui/shell'
+import {SystemRowActions} from '@hk/ui'
 import {getService, runtimeEnv} from '@hk/config/runtime'
 import {formatDisplayTime, type MessageOutboxRow, showNotice} from '@hk/core'
 import SystemDynamicQueryBar from '../components/SystemDynamicQueryBar.vue'
-import SystemExcelActions from '../components/SystemExcelActions.vue'
+import SystemExcelActions from '../components/SystemPlatformExcelActions.vue'
 import SystemPagination from '../components/SystemPagination.vue'
 import SystemAuditTableColumns from '../components/SystemAuditTableColumns.vue'
 import {useSystemMessages} from '../composables/useSystemMessages'
@@ -151,7 +152,7 @@ onMounted(fetchMessages)
               <td>{{ row.errorMessage || '-' }}</td>
               <SystemAuditTableColumns :row="row" mode="cells"/>
               <td>
-                <div class="message-row-actions">
+                <SystemRowActions>
                   <SystemButton
                       :disabled="resending || !canResend(row)"
                       data-button-name="重发"
@@ -159,7 +160,7 @@ onMounted(fetchMessages)
                   >
                     {{ resending ? '重发中...' : '重发' }}
                   </SystemButton>
-                </div>
+                </SystemRowActions>
               </td>
             </tr>
             </tbody>
@@ -204,34 +205,6 @@ onMounted(fetchMessages)
   background: #fef2f2;
   color: #b91c1c;
 }
-
-.message-table-wrap {
-  min-height: 0;
-}
-
-.message-table {
-  width: 100%;
-  table-layout: fixed;
-  border-collapse: separate;
-  border-spacing: 0;
-}
-
-.message-table th,
-.message-table td {
-  padding: 12px 10px;
-  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
-  font-size: 13px;
-  text-align: left;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.message-table th {
-  color: #475569;
-  font-weight: 700;
-}
-
 .message-status {
   display: inline-flex;
   align-items: center;
@@ -261,11 +234,6 @@ onMounted(fetchMessages)
   color: #1d4ed8;
 }
 
-.message-row-actions {
-  display: flex;
-  gap: 6px;
-  flex-wrap: nowrap;
-}
 
 .message-empty {
   padding: 32px 0 12px;

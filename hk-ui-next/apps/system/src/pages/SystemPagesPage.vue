@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import {onMounted, reactive} from 'vue'
 import {AppShell} from '@hk/ui/shell'
+import {SystemRowActions} from '@hk/ui'
 import {showNotice} from '@hk/core'
 import {getService, runtimeEnv} from '@hk/config/runtime'
 import SystemDynamicQueryBar from '../components/SystemDynamicQueryBar.vue'
@@ -9,7 +10,7 @@ import SystemPageCopyDialog from '../components/SystemPageCopyDialog.vue'
 import SystemPagination from '../components/SystemPagination.vue'
 import SystemAuditTableColumns from '../components/SystemAuditTableColumns.vue'
 import SystemIcon from '../components/SystemIcon.vue'
-import SystemExcelActions from '../components/SystemExcelActions.vue'
+import SystemExcelActions from '../components/SystemPlatformExcelActions.vue'
 import SystemMoreActions from '../components/SystemMoreActions.vue'
 import SystemButton from '../components/SystemButton.vue'
 import {useSystemPages} from '../composables/useSystemPages'
@@ -130,7 +131,7 @@ onMounted(async () => {
               </td>
               <SystemAuditTableColumns :row="row" mode="cells"/>
               <td>
-                <div class="catalog-row-actions">
+                <SystemRowActions>
                   <SystemButton data-button-name="编辑" variant="ghost" @click="state.openEditForm(row.pageId || '')">
                     编辑
                   </SystemButton>
@@ -141,7 +142,7 @@ onMounted(async () => {
                     <SystemButton data-button-name="复制" variant="ghost" @click="state.openCopyForm(row)">复制
                     </SystemButton>
                   </SystemMoreActions>
-                </div>
+                </SystemRowActions>
               </td>
             </tr>
             </tbody>
@@ -201,26 +202,9 @@ onMounted(async () => {
   padding: 10px 12px;
 }
 
-.catalog-table-wrap {
-  overflow: visible;
-}
 
-.catalog-table {
-  width: 100%;
-  border-collapse: collapse;
-}
 
-.catalog-table th, .catalog-table td {
-  padding: 12px 10px;
-  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
-  text-align: left;
-  font-size: 13px;
-}
 
-.catalog-table th {
-  color: #475569;
-  font-weight: 700;
-}
 
 .catalog-status {
   display: inline-flex;
@@ -241,11 +225,6 @@ onMounted(async () => {
   color: #991b1b;
 }
 
-.catalog-row-actions {
-  display: flex;
-  gap: 6px;
-  flex-wrap: nowrap;
-}
 
 .catalog-empty {
   padding: 32px 0 12px;

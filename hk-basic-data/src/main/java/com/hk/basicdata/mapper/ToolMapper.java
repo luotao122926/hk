@@ -2,6 +2,7 @@ package com.hk.basicdata.mapper;
 
 import com.hk.basicdata.domain.Tool;
 import com.hk.basicdata.domain.dto.ToolDTO;
+import com.hk.basicdata.domain.vo.ToolVO;
 import com.hk.common.core.mybatis.mapper.BatchMapper;
 
 import java.util.List;
@@ -20,7 +21,7 @@ public interface ToolMapper extends BatchMapper<Tool> {
      * @param query 查询条件
      * @return 工具信息列表
      */
-    List<Tool> selectToolList(ToolDTO query);
+    List<ToolVO> selectToolList(ToolDTO query);
 
     /**
      * 根据工具代码查询工具信息。
@@ -28,5 +29,5 @@ public interface ToolMapper extends BatchMapper<Tool> {
      * @param toolCode 工具代码
      * @return 工具信息，不存在时返回空
      */
-    Tool selectByToolCode(String toolCode);
+    ToolVO selectByToolCode(String toolCode);
 }

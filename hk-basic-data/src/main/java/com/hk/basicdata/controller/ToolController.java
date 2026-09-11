@@ -3,6 +3,7 @@ package com.hk.basicdata.controller;
 import com.hk.basicdata.convert.ToolConvert;
 import com.hk.basicdata.domain.Tool;
 import com.hk.basicdata.domain.dto.ToolDTO;
+import com.hk.basicdata.domain.vo.ToolVO;
 import com.hk.basicdata.service.IToolService;
 import com.hk.common.core.web.controller.BaseController;
 import com.hk.common.core.web.domain.AjaxResult;
@@ -17,24 +18,17 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 /**
- * 工具信息管理接口。
+ * 工具管理接口。
  *
  * @author hk
- * @date 2026-08-19 11:40:00
+ * @date 2026-09-09 11:00:00
  */
 @RestController
 @RequestMapping("/tool")
 public class ToolController extends BaseController {
 
-    /**
-     * 工具信息服务。
-     */
     @Resource
     private IToolService toolService;
-
-    /**
-     * 工具信息模型转换器。
-     */
     @Resource
     private ToolConvert toolConvert;
 
@@ -47,8 +41,8 @@ public class ToolController extends BaseController {
     @GetMapping("/list")
     public TableDataInfo list(ToolDTO query) {
         startPage();
-        List<Tool> list = toolService.selectToolList(query);
-        return getDataTable(list, toolConvert.toVoList(list));
+        List<ToolVO> list = toolService.selectToolList(query);
+        return getDataTable(list, list);
     }
 
     /**
@@ -72,7 +66,7 @@ public class ToolController extends BaseController {
     @PostMapping("/add")
     public AjaxResult add(@Validated @RequestBody ToolDTO dto) {
         Tool tool = toolConvert.toEntity(dto);
-        if (!toolService.checkToolCodeUnique(tool)) {
+        if (!toolService.checkToolCodeUnique(dto)) {
             return error("新增工具'" + tool.getToolName() + "'失败，工具代码已存在");
         }
         tool.setCreateBy(SecurityUtils.getUsername());
@@ -89,7 +83,7 @@ public class ToolController extends BaseController {
     @PutMapping("/edit")
     public AjaxResult edit(@Validated @RequestBody ToolDTO dto) {
         Tool tool = toolConvert.toEntity(dto);
-        if (!toolService.checkToolCodeUnique(tool)) {
+        if (!toolService.checkToolCodeUnique(dto)) {
             return error("修改工具'" + tool.getToolName() + "'失败，工具代码已存在");
         }
         tool.setUpdateBy(SecurityUtils.getUsername());

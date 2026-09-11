@@ -11,16 +11,16 @@ import java.util.List;
 /**
  * 公共数据导入策略。
  *
- * @param <T> 导入数据类型
+ * @param <T> Excel导入模型类型
  * @author hk
  * @date 2026-08-26 16:44:59
  */
 public interface ImportStrategy<T> extends ExcelStrategy {
 
     /**
-     * 获取导入实体类型。
+     * 获取Excel导入模型类型。
      *
-     * @return 导入实体类型
+     * @return Excel导入模型类型
      */
     Class<T> getEntityClass();
 
@@ -36,9 +36,9 @@ public interface ImportStrategy<T> extends ExcelStrategy {
     ImportResult importData(MultipartFile file, boolean updateSupport, String operName) throws IOException;
 
     /**
-     * 直接导入已经转换为实体的集合。
+     * 直接导入已经转换为Excel模型的集合。
      *
-     * @param dataList      导入实体集合
+     * @param dataList      Excel模型集合
      * @param updateSupport 是否支持更新
      * @param operName      操作人
      * @return 导入结果

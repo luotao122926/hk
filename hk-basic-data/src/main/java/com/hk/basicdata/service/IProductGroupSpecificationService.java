@@ -2,6 +2,8 @@ package com.hk.basicdata.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.hk.basicdata.domain.ProductGroupSpecification;
+import com.hk.basicdata.domain.dto.ProductGroupSpecificationDTO;
+import com.hk.basicdata.domain.vo.ProductGroupSpecificationVO;
 
 import java.util.List;
 
@@ -16,24 +18,24 @@ public interface IProductGroupSpecificationService extends IService<ProductGroup
     /**
      * 根据条件查询产品组规格列表。
      *
-     * @param productGroupSpecification 查询条件
+     * @param query 查询条件
      * @return 产品组规格列表
      */
-    List<ProductGroupSpecification> selectProductGroupSpecificationList(
-            ProductGroupSpecification productGroupSpecification);
+    List<ProductGroupSpecificationVO> selectProductGroupSpecificationList(
+            ProductGroupSpecificationDTO query);
 
     /**
      * 校验产品组规格是否唯一。
      *
-     * @param productGroupSpecification 产品组规格
+     * @param dto 产品组规格
      * @return 唯一时返回 true
      */
-    boolean checkSpecificationUnique(ProductGroupSpecification productGroupSpecification);
+    boolean checkSpecificationUnique(ProductGroupSpecificationDTO dto);
 
     /**
      * 校验并补全产品组信息。
      *
-     * @param productGroupSpecification 产品组规格
+     * @param dto 产品组规格
      */
     void normalizeProductGroup(ProductGroupSpecification productGroupSpecification);
 

@@ -2,6 +2,9 @@ package com.hk.basicdata.service.impl;
 
 import com.hk.basicdata.domain.Organization;
 import com.hk.basicdata.domain.Warehouse;
+import com.hk.basicdata.domain.dto.WarehouseDTO;
+import com.hk.basicdata.domain.vo.WarehouseVO;
+import com.hk.basicdata.convert.WarehouseConvert;
 import com.hk.basicdata.mapper.OrganizationMapper;
 import com.hk.basicdata.mapper.WarehouseMapper;
 import com.hk.basicdata.service.IWarehouseService;
@@ -24,15 +27,12 @@ import java.util.List;
 public class WarehouseServiceImpl extends BatchServiceImpl<WarehouseMapper, Warehouse>
         implements IWarehouseService {
 
-    /**
-     * 仓库信息数据访问接口。
-     */
     @Resource
     private WarehouseMapper warehouseMapper;
 
-    /**
-     * 组织信息数据访问接口。
-     */
+    @Resource
+    private WarehouseConvert warehouseConvert;
+
     @Resource
     private OrganizationMapper organizationMapper;
 
@@ -43,8 +43,8 @@ public class WarehouseServiceImpl extends BatchServiceImpl<WarehouseMapper, Ware
      * @return 仓库信息列表
      */
     @Override
-    public List<Warehouse> selectWarehouseList(Warehouse warehouse) {
-        return warehouseMapper.selectWarehouseList(warehouse);
+    public List<WarehouseVO> selectWarehouseList(WarehouseDTO query) {
+        return warehouseMapper.selectWarehouseList(query);
     }
 
     /**
@@ -54,9 +54,11 @@ public class WarehouseServiceImpl extends BatchServiceImpl<WarehouseMapper, Ware
      * @return 唯一时返回 true
      */
     @Override
-    public boolean checkWarehouseCodeUnique(Warehouse warehouse) {
+    public boolean checkWarehouseCodeUnique(WarehouseDTO dto) {
+        Warehouse warehouse = warehouseConvert.toEntity(dto);
         Long warehouseId = StringUtils.isNull(warehouse.getId()) ? -1L : warehouse.getId();
-        Warehouse existingWarehouse = warehouseMapper.selectByWarehouseCode(warehouse.getWarehouseCode());
+        WarehouseVO source = warehouseMapper.selectByWarehouseCode(warehouse.getWarehouseCode());
+        Warehouse existingWarehouse = source == null ? null : warehouseConvert.toEntityFromVo(source);
         return StringUtils.isNull(existingWarehouse)
                 || existingWarehouse.getId().longValue() == warehouseId.longValue();
     }

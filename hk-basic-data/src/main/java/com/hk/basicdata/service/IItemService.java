@@ -3,6 +3,7 @@ package com.hk.basicdata.service;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.hk.basicdata.domain.Item;
 import com.hk.basicdata.domain.dto.ItemDTO;
+import com.hk.basicdata.domain.vo.ItemVO;
 
 import java.util.List;
 
@@ -20,22 +21,22 @@ public interface IItemService extends IService<Item> {
      * @param query 查询条件
      * @return 物料主数据列表
      */
-    List<Item> selectItemList(ItemDTO query);
+    List<ItemVO> selectItemList(ItemDTO query);
 
     /**
      * 查询全部可选物料。
      *
      * @return 物料主数据列表
      */
-    List<Item> selectItemOptions();
+    List<ItemVO> selectItemOptions();
 
     /**
      * 校验物料代码是否唯一。
      *
-     * @param item 物料主数据
+     * @param dto 物料主数据
      * @return 唯一时返回 true
      */
-    boolean checkMaterialCodeUnique(Item item);
+    boolean checkMaterialCodeUnique(ItemDTO dto);
 
     /**
      * 校验并补全产品组信息。

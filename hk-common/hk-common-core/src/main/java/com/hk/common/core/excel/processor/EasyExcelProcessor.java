@@ -212,7 +212,7 @@ public class EasyExcelProcessor implements ExcelProcessor {
      */
     private Object formatValue(Object value, ExcelFieldDefinition definition) {
         if (value == null) {
-            return value;
+            return null;
         }
         Excel excel = definition.excel();
         if (excel == null) {

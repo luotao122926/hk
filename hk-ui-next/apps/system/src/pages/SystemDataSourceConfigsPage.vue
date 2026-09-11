@@ -1,11 +1,12 @@
 <script lang="ts" setup>
 import {onMounted} from 'vue'
 import {AppShell} from '@hk/ui/shell'
+import {SystemRowActions} from '@hk/ui'
 import {showNotice} from '@hk/core'
 import {getService, runtimeEnv} from '@hk/config/runtime'
 import SystemButton from '../components/SystemButton.vue'
 import SystemDynamicQueryBar from '../components/SystemDynamicQueryBar.vue'
-import SystemExcelActions from '../components/SystemExcelActions.vue'
+import SystemExcelActions from '../components/SystemPlatformExcelActions.vue'
 import SystemPagination from '../components/SystemPagination.vue'
 import SystemAuditTableColumns from '../components/SystemAuditTableColumns.vue'
 import SystemDataSourceConfigFormDialog from '../components/SystemDataSourceConfigFormDialog.vue'
@@ -128,12 +129,12 @@ onMounted(fetchDataSourceConfigs)
               </td>
               <SystemAuditTableColumns :row="row" mode="cells"/>
               <td>
-                <div class="data-source-row-actions">
+                <SystemRowActions>
                   <SystemButton data-button-name="编辑" variant="ghost" @click="openEditForm(row.id || '')">编辑
                   </SystemButton>
                   <SystemButton data-button-name="删除" variant="danger" @click="handleDelete(row.id || '')">删除
                   </SystemButton>
-                </div>
+                </SystemRowActions>
               </td>
             </tr>
             </tbody>
@@ -205,26 +206,9 @@ onMounted(fetchDataSourceConfigs)
   color: #b91c1c;
 }
 
-.data-source-table-wrap {
-  overflow: visible;
-}
 
-.data-source-table {
-  width: 100%;
-  border-collapse: collapse;
-}
 
-.data-source-table th, .data-source-table td {
-  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
-  padding: 12px 10px;
-  font-size: 13px;
-  text-align: left;
-}
 
-.data-source-table th {
-  color: #475569;
-  font-weight: 700;
-}
 
 .data-source-status {
   display: inline-flex;
@@ -245,11 +229,6 @@ onMounted(fetchDataSourceConfigs)
   color: #991b1b;
 }
 
-.data-source-row-actions {
-  display: flex;
-  gap: 6px;
-  flex-wrap: nowrap;
-}
 
 .data-source-empty {
   padding: 28px 0 8px;
@@ -257,4 +236,3 @@ onMounted(fetchDataSourceConfigs)
   text-align: center;
 }
 </style>
-

@@ -108,7 +108,7 @@
         end
     </sql>
 
-    <select id="selectBomList" parameterType="com.hk.basicdata.domain.Bom" resultMap="BomResult">
+    <select id="selectBomList" parameterType="com.hk.basicdata.domain.dto.BomDTO" resultMap="BomVOResult">
         select
         <include refid="bomColumns"/>
         from bom
@@ -146,7 +146,7 @@
         </where>
     </select>
 
-    <select id="selectByBusinessKey" resultMap="BomResult">
+    <select id="selectByBusinessKey" resultMap="BomVOResult">
         select
         <include refid="bomColumns"/>
         from bom

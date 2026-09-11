@@ -3,6 +3,7 @@ package com.hk.basicdata.controller;
 import com.hk.basicdata.convert.ProductGroupSpecificationConvert;
 import com.hk.basicdata.domain.ProductGroupSpecification;
 import com.hk.basicdata.domain.dto.ProductGroupSpecificationDTO;
+import com.hk.basicdata.domain.vo.ProductGroupSpecificationVO;
 import com.hk.basicdata.service.IProductGroupSpecificationService;
 import com.hk.common.core.web.controller.BaseController;
 import com.hk.common.core.web.domain.AjaxResult;
@@ -20,21 +21,14 @@ import java.util.List;
  * 产品组规格管理接口。
  *
  * @author hk
- * @date 2026-08-19 09:35:00
+ * @date 2026-09-09 11:00:00
  */
 @RestController
 @RequestMapping("/productGroupSpecification")
 public class ProductGroupSpecificationController extends BaseController {
 
-    /**
-     * 产品组规格服务。
-     */
     @Resource
     private IProductGroupSpecificationService productGroupSpecificationService;
-
-    /**
-     * 产品组规格模型转换器。
-     */
     @Resource
     private ProductGroupSpecificationConvert productGroupSpecificationConvert;
 
@@ -46,11 +40,10 @@ public class ProductGroupSpecificationController extends BaseController {
      */
     @GetMapping("/list")
     public TableDataInfo list(ProductGroupSpecificationDTO query) {
-        ProductGroupSpecification specification = productGroupSpecificationConvert.toEntity(query);
         startPage();
-        List<ProductGroupSpecification> list = productGroupSpecificationService
-                .selectProductGroupSpecificationList(specification);
-        return getDataTable(list, productGroupSpecificationConvert.toVoList(list));
+        List<ProductGroupSpecificationVO> list = productGroupSpecificationService
+                .selectProductGroupSpecificationList(query);
+        return getDataTable(list, list);
     }
 
     /**
@@ -74,7 +67,7 @@ public class ProductGroupSpecificationController extends BaseController {
     @PostMapping("/add")
     public AjaxResult add(@Validated @RequestBody ProductGroupSpecificationDTO dto) {
         ProductGroupSpecification specification = productGroupSpecificationConvert.toEntity(dto);
-        if (!productGroupSpecificationService.checkSpecificationUnique(specification)) {
+        if (!productGroupSpecificationService.checkSpecificationUnique(dto)) {
             return error("新增产品组规格失败，相同产品组的规格已存在");
         }
         productGroupSpecificationService.normalizeProductGroup(specification);
@@ -92,7 +85,7 @@ public class ProductGroupSpecificationController extends BaseController {
     @PutMapping("/edit")
     public AjaxResult edit(@Validated @RequestBody ProductGroupSpecificationDTO dto) {
         ProductGroupSpecification specification = productGroupSpecificationConvert.toEntity(dto);
-        if (!productGroupSpecificationService.checkSpecificationUnique(specification)) {
+        if (!productGroupSpecificationService.checkSpecificationUnique(dto)) {
             return error("修改产品组规格失败，相同产品组的规格已存在");
         }
         productGroupSpecificationService.normalizeProductGroup(specification);

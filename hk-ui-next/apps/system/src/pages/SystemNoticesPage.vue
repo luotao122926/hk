@@ -1,10 +1,11 @@
 <script lang="ts" setup>
 import {onMounted} from 'vue'
 import {AppShell} from '@hk/ui/shell'
+import {SystemRowActions} from '@hk/ui'
 import {getService, runtimeEnv} from '@hk/config/runtime'
 import {showNotice} from '@hk/core'
 import NoticeReadUsersDialog from '../components/NoticeReadUsersDialog.vue'
-import SystemExcelActions from '../components/SystemExcelActions.vue'
+import SystemExcelActions from '../components/SystemPlatformExcelActions.vue'
 import SystemDynamicQueryBar from '../components/SystemDynamicQueryBar.vue'
 import SystemPagination from '../components/SystemPagination.vue'
 import SystemAuditTableColumns from '../components/SystemAuditTableColumns.vue'
@@ -157,7 +158,7 @@ onMounted(fetchNotices)
               <td class="notice-content">{{ row.noticeContent || '-' }}</td>
               <SystemAuditTableColumns :row="row" mode="cells"/>
               <td>
-                <div class="notice-row-actions">
+                <SystemRowActions>
                   <SystemButton data-button-name="编辑" variant="ghost" @click="openEditForm(row.noticeId || '')">编辑
                   </SystemButton>
                   <SystemButton data-button-name="删除" variant="danger" @click="handleDelete(row.noticeId || '')">
@@ -167,7 +168,7 @@ onMounted(fetchNotices)
                     <SystemButton data-button-name="已读用户" variant="ghost" @click="handleReadUsers(row)">已读用户
                     </SystemButton>
                   </SystemMoreActions>
-                </div>
+                </SystemRowActions>
               </td>
             </tr>
             </tbody>
@@ -231,26 +232,9 @@ onMounted(fetchNotices)
   padding: 10px 12px;
 }
 
-.notice-table-wrap {
-  overflow: visible;
-}
 
-.notice-table {
-  width: 100%;
-  border-collapse: collapse;
-}
 
-.notice-table th, .notice-table td {
-  padding: 12px 10px;
-  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
-  text-align: left;
-  font-size: 13px;
-}
 
-.notice-table th {
-  color: #475569;
-  font-weight: 700;
-}
 
 .notice-status {
   display: inline-flex;
@@ -277,11 +261,6 @@ onMounted(fetchNotices)
   word-break: break-word;
 }
 
-.notice-row-actions {
-  display: flex;
-  gap: 6px;
-  flex-wrap: nowrap;
-}
 
 .notice-empty {
   padding: 28px 0 8px;
@@ -289,4 +268,3 @@ onMounted(fetchNotices)
   text-align: center;
 }
 </style>
-

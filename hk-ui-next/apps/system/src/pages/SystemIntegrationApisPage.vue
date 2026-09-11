@@ -1,12 +1,13 @@
 <script lang="ts" setup>
 import {onMounted} from 'vue'
 import {AppShell} from '@hk/ui/shell'
+import {SystemRowActions} from '@hk/ui'
 import {showNotice} from '@hk/core'
 import {getService, runtimeEnv} from '@hk/config/runtime'
 import SystemIntegrationApiFormDialog from '../components/SystemIntegrationApiFormDialog.vue'
 import SystemButton from '../components/SystemButton.vue'
 import SystemDynamicQueryBar from '../components/SystemDynamicQueryBar.vue'
-import SystemExcelActions from '../components/SystemExcelActions.vue'
+import SystemExcelActions from '../components/SystemPlatformExcelActions.vue'
 import SystemPagination from '../components/SystemPagination.vue'
 import SystemAuditTableColumns from '../components/SystemAuditTableColumns.vue'
 import {useSystemIntegrationApis} from '../composables/useSystemIntegrationApis'
@@ -152,7 +153,7 @@ onMounted(fetchApis)
               </td>
               <SystemAuditTableColumns :row="row" mode="cells"/>
               <td>
-                <div class="integration-row-actions">
+                <SystemRowActions>
                   <SystemButton data-button-name="编辑" variant="ghost" @click="openEditForm(row.id || '')">编辑
                   </SystemButton>
                   <SystemButton
@@ -161,7 +162,7 @@ onMounted(fetchApis)
                       @click="handleDelete(row.id || '', row.apiName || row.apiCode)"
                   >删除
                   </SystemButton>
-                </div>
+                </SystemRowActions>
               </td>
             </tr>
             </tbody>
@@ -227,29 +228,9 @@ onMounted(fetchApis)
   color: #b91c1c;
 }
 
-.integration-table-wrap {
-  width: 100%;
-  min-height: 0;
-}
 
-.integration-table {
-  width: 100%;
-  border-collapse: collapse;
-  table-layout: fixed;
-}
 
-.integration-table th, .integration-table td {
-  padding: 12px 10px;
-  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
-  text-align: left;
-  font-size: 13px;
-}
 
-.integration-table th {
-  background: #f8fafc;
-  color: #475569;
-  font-weight: 700;
-}
 
 .integration-status {
   display: inline-flex;
@@ -269,12 +250,6 @@ onMounted(fetchApis)
   color: #991b1b;
 }
 
-.integration-row-actions {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: nowrap;
-}
 
 .integration-empty {
   padding: 48px 0;
@@ -282,4 +257,3 @@ onMounted(fetchApis)
   text-align: center;
 }
 </style>
-

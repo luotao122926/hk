@@ -110,8 +110,8 @@
         end
     </sql>
 
-    <select id="selectItemSpecificationList" parameterType="com.hk.basicdata.domain.ItemSpecification"
-            resultMap="ItemSpecificationResult">
+    <select id="selectItemSpecificationList" parameterType="com.hk.basicdata.domain.dto.ItemSpecificationDTO"
+            resultMap="ItemSpecificationVOResult">
         select
         <include refid="itemSpecificationColumns"/>
         from item_specification
@@ -149,7 +149,7 @@
         </where>
     </select>
 
-    <select id="selectByItemAndSpecification" resultMap="ItemSpecificationResult">
+    <select id="selectByItemAndSpecification" resultMap="ItemSpecificationVOResult">
         select
         <include refid="itemSpecificationColumns"/>
         from item_specification

@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import {onMounted} from 'vue'
 import {formatDisplayTime, showNotice} from '@hk/core'
-import {SystemButton} from '@hk/ui'
+import {SystemButton, SystemRowActions} from '@hk/ui'
 import ToolFormDialog from '../components/ToolFormDialog.vue'
 import SystemPagination from '../../../system/src/components/SystemPagination.vue'
 import SystemDynamicQueryBar from '../../../system/src/components/SystemDynamicQueryBar.vue'
@@ -78,12 +78,12 @@ onMounted(fetchTools)
                       class="tool-status">{{ row.status === '0' ? '启用' : '停用' }}</span></td>
             <td>{{ formatDisplayTime(row.createTime) || '-' }}</td>
             <td class="system-table-operation-cell">
-              <div class="tool-row-actions basic-data-row-actions">
-                <button data-button-name="编辑" type="button" @click="openEditForm(row.id || '')">编辑</button>
-                <button class="is-danger" data-button-name="删除" type="button"
+              <SystemRowActions>
+                <SystemButton data-button-name="编辑" variant="ghost" @click="openEditForm(row.id || '')">编辑</SystemButton>
+                <SystemButton data-button-name="删除" variant="danger"
                         @click="handleDelete(row.id || 0, row.toolName)">删除
-                </button>
-              </div>
+                </SystemButton>
+              </SystemRowActions>
             </td>
           </tr>
           </tbody>
@@ -182,30 +182,9 @@ onMounted(fetchTools)
   gap: 8px;
 }
 
-.tool-command {
-  min-height: 38px;
-  border: 1px solid #cbd5e1;
-  border-radius: 6px;
-  padding: 0 15px;
-  font-weight: 700;
-  cursor: pointer;
-}
 
-.tool-command--primary {
-  border-color: #0284c7;
-  background: #0284c7;
-  color: #fff;
-}
 
-.tool-command--ghost {
-  background: #fff;
-  color: #334155;
-}
 
-.tool-command:disabled {
-  cursor: not-allowed;
-  opacity: .6;
-}
 
 .tool-results {
   min-height: 520px;
@@ -226,39 +205,10 @@ onMounted(fetchTools)
   font-size: 13px;
 }
 
-.tool-table-wrap {
-  flex: 1;
-  min-height: 0;
-  overflow: auto;
-}
 
-.tool-table {
-  width: 100%;
-  min-width: 900px;
-  border-collapse: collapse;
-  table-layout: fixed;
-}
 
-.tool-table th, .tool-table td {
-  padding: 13px 12px;
-  border-bottom: 1px solid #e2e8f0;
-  overflow-wrap: anywhere;
-  text-align: left;
-  font-size: 13px;
-}
 
-.tool-table th {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  background: #f8fafc;
-  color: #475569;
-  font-weight: 700;
-}
 
-.tool-table__operation {
-  width: 120px;
-}
 
 .tool-status {
   display: inline-flex;
@@ -276,26 +226,6 @@ onMounted(fetchTools)
 .tool-status.is-disabled {
   background: #f1f5f9;
   color: #64748b;
-}
-
-.tool-row-actions {
-  display: flex;
-  gap: 12px;
-  flex-wrap: nowrap;
-  white-space: nowrap;
-}
-
-.tool-row-actions button {
-  border: 0;
-  padding: 0;
-  background: transparent;
-  color: #0369a1;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.tool-row-actions button.is-danger {
-  color: #dc2626;
 }
 
 .tool-empty {

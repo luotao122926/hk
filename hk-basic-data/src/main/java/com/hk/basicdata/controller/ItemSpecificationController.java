@@ -3,6 +3,7 @@ package com.hk.basicdata.controller;
 import com.hk.basicdata.convert.ItemSpecificationConvert;
 import com.hk.basicdata.domain.ItemSpecification;
 import com.hk.basicdata.domain.dto.ItemSpecificationDTO;
+import com.hk.basicdata.domain.vo.ItemSpecificationVO;
 import com.hk.basicdata.service.IItemSpecificationService;
 import com.hk.common.core.web.controller.BaseController;
 import com.hk.common.core.web.domain.AjaxResult;
@@ -20,21 +21,14 @@ import java.util.List;
  * 物料规格管理接口。
  *
  * @author hk
- * @date 2026-08-19 10:00:00
+ * @date 2026-09-09 11:00:00
  */
 @RestController
 @RequestMapping("/itemSpecification")
 public class ItemSpecificationController extends BaseController {
 
-    /**
-     * 物料规格服务。
-     */
     @Resource
     private IItemSpecificationService itemSpecificationService;
-
-    /**
-     * 物料规格模型转换器。
-     */
     @Resource
     private ItemSpecificationConvert itemSpecificationConvert;
 
@@ -46,10 +40,9 @@ public class ItemSpecificationController extends BaseController {
      */
     @GetMapping("/list")
     public TableDataInfo list(ItemSpecificationDTO query) {
-        ItemSpecification itemSpecification = itemSpecificationConvert.toEntity(query);
         startPage();
-        List<ItemSpecification> list = itemSpecificationService.selectItemSpecificationList(itemSpecification);
-        return getDataTable(list, itemSpecificationConvert.toVoList(list));
+        List<ItemSpecificationVO> list = itemSpecificationService.selectItemSpecificationList(query);
+        return getDataTable(list, list);
     }
 
     /**
@@ -73,7 +66,7 @@ public class ItemSpecificationController extends BaseController {
     @PostMapping("/add")
     public AjaxResult add(@Validated @RequestBody ItemSpecificationDTO dto) {
         ItemSpecification itemSpecification = itemSpecificationConvert.toEntity(dto);
-        if (!itemSpecificationService.checkSpecificationUnique(itemSpecification)) {
+        if (!itemSpecificationService.checkSpecificationUnique(dto)) {
             return error("新增物料规格失败，相同物料的规格已存在");
         }
         itemSpecificationService.normalizeItem(itemSpecification);
@@ -91,7 +84,7 @@ public class ItemSpecificationController extends BaseController {
     @PutMapping("/edit")
     public AjaxResult edit(@Validated @RequestBody ItemSpecificationDTO dto) {
         ItemSpecification itemSpecification = itemSpecificationConvert.toEntity(dto);
-        if (!itemSpecificationService.checkSpecificationUnique(itemSpecification)) {
+        if (!itemSpecificationService.checkSpecificationUnique(dto)) {
             return error("修改物料规格失败，相同物料的规格已存在");
         }
         itemSpecificationService.normalizeItem(itemSpecification);

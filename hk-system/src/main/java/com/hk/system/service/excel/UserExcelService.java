@@ -1,11 +1,11 @@
 package com.hk.system.service.excel;
 
 import com.hk.common.core.excel.importer.service.AbstractExcelService;
-import com.hk.system.api.domain.dto.UserDTO;
 import com.hk.system.convert.UserConvert;
 import com.hk.system.domain.User;
 import com.hk.system.domain.excel.UserExcel;
 import com.hk.system.service.IUserService;
+import com.hk.common.core.excel.converter.ExcelModelMapper;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
@@ -18,11 +18,8 @@ import java.util.List;
  * @date 2026-08-26 15:54:35
  */
 @Service
-public class UserExcelService extends AbstractExcelService<User, IUserService> {
+public class UserExcelService extends AbstractExcelService<UserExcel, User, IUserService> {
 
-    /**
-     * 用户服务。
-     */
     @Resource
     private IUserService userService;
 
@@ -48,18 +45,28 @@ public class UserExcelService extends AbstractExcelService<User, IUserService> {
         return "用户数据";
     }
 
-    @SuppressWarnings("unchecked")
-    public Class<User> getEntityClass() {
-        return (Class<User>) (Class<?>) UserExcel.class;
+    public Class<UserExcel> getEntityClass() {
+        return UserExcel.class;
     }
 
     @Override
-    public List<User> selectExportData(User query) {
+    protected List<User> selectPersistenceData(User query) {
         return getService().selectUserList(userConvert.toDto(query));
     }
 
-    public List<User> selectExportData(UserDTO query) {
-        return getService().selectUserList(query);
+    @Override
+    protected User convertToPersistence(UserExcel source) {
+        return ExcelModelMapper.map(source, User.class);
+    }
+
+    @Override
+    protected UserExcel convertToExcel(User source) {
+        return ExcelModelMapper.map(source, UserExcel.class);
+    }
+
+    @Override
+    protected Class<User> getPersistenceClass() {
+        return User.class;
     }
 
 }

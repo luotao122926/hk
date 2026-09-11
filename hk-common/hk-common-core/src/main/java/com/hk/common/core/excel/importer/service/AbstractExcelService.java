@@ -26,7 +26,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.beans.PropertyDescriptor;
 import java.io.IOException;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
@@ -35,13 +34,15 @@ import java.util.*;
 /**
  * 公共 Excel 导入导出抽象服务。
  *
- * @param <T> 导入数据类型
- * @param <M> 业务实体服务类型
+ * @param <E> Excel导入导出模型类型
+ * @param <P> 数据库持久化实体类型
+ * @param <M> 数据库实体服务类型
  * @author hk
  * @date 2026-08-26 16:44:59
  */
 @Service
-public abstract class AbstractExcelService<T, M extends IService<T>> implements ImportStrategy<T>, ExportStrategy<T> {
+public abstract class AbstractExcelService<E, P, M extends IService<P>>
+        implements ImportStrategy<E>, ExportStrategy<E> {
 
     @Resource
     protected Validator validator;
@@ -60,12 +61,57 @@ public abstract class AbstractExcelService<T, M extends IService<T>> implements 
     protected abstract M getService();
 
     /**
-     * 获取导入实体类型。
+     * 将Excel模型转换为持久化实体。
      *
-     * @return 实体类型
+     * @param source Excel模型
+     * @return 持久化实体
+     */
+    protected abstract P convertToPersistence(E source);
+
+    /**
+     * 将持久化实体转换为Excel模型。
+     *
+     * @param source 持久化实体
+     * @return Excel模型
+     */
+    protected abstract E convertToExcel(P source);
+
+    /**
+     * 获取持久化实体类型。
+     *
+     * @return 持久化实体类型
+     */
+    protected abstract Class<P> getPersistenceClass();
+
+    /**
+     * 查询数据库导出数据。
+     *
+     * @param query 持久化查询对象
+     * @return 持久化实体集合
+     */
+    protected abstract List<P> selectPersistenceData(P query);
+
+    /**
+     * 获取Excel导入导出模型类型。
+     *
+     * @return Excel模型类型
      */
     @Override
-    public abstract Class<T> getEntityClass();
+    public abstract Class<E> getEntityClass();
+
+    /**
+     * 查询并转换导出数据。
+     *
+     * @param query Excel查询模型
+     * @return Excel模型集合
+     */
+    @Override
+    public List<E> selectExportData(E query) {
+        P persistenceQuery = convertToPersistence(query);
+        return selectPersistenceData(persistenceQuery).stream()
+                .map(this::convertToExcel)
+                .toList();
+    }
 
     /**
      * 字段合法性校验
@@ -74,7 +120,7 @@ public abstract class AbstractExcelService<T, M extends IService<T>> implements 
      * @param context 校验上下文
      * @param errors  错误列表
      */
-    protected void validateFieldLegal(T item, ImportValidationContext<T> context, List<String> errors) {
+    protected void validateFieldLegal(P item, ImportValidationContext<P> context, List<String> errors) {
     }
 
     /**
@@ -84,7 +130,7 @@ public abstract class AbstractExcelService<T, M extends IService<T>> implements 
      * @param context 校验上下文
      * @param errors  错误列表
      */
-    protected void validateForeignKey(T item, ImportValidationContext<T> context, List<String> errors) {
+    protected void validateForeignKey(P item, ImportValidationContext<P> context, List<String> errors) {
     }
 
     /**
@@ -94,7 +140,7 @@ public abstract class AbstractExcelService<T, M extends IService<T>> implements 
      * @param context 导入校验上下文
      * @param errors  当前行错误集合
      */
-    protected void validateBatchUnique(T item, ImportValidationContext<T> context, List<String> errors) {
+    protected void validateBatchUnique(P item, ImportValidationContext<P> context, List<String> errors) {
     }
 
     /**
@@ -104,7 +150,7 @@ public abstract class AbstractExcelService<T, M extends IService<T>> implements 
      * @param context 校验上下文
      * @param errors  错误列表
      */
-    protected void validateUniqueness(T item, ImportValidationContext<T> context, List<String> errors) {
+    protected void validateUniqueness(P item, ImportValidationContext<P> context, List<String> errors) {
     }
 
     /**
@@ -118,7 +164,7 @@ public abstract class AbstractExcelService<T, M extends IService<T>> implements 
      * @param operName      操作人
      * @param attributes    批次共享属性
      */
-    protected void prepareValidation(List<T> dataList, boolean updateSupport, String operName,
+    protected void prepareValidation(List<P> dataList, boolean updateSupport, String operName,
                                      Map<String, Object> attributes) {
     }
 
@@ -129,7 +175,7 @@ public abstract class AbstractExcelService<T, M extends IService<T>> implements 
      * @param updateSupport 是否支持更新
      * @param operName      操作人
      */
-    protected void beforeImport(List<T> dataList, boolean updateSupport, String operName) {
+    protected void beforeImport(List<P> dataList, boolean updateSupport, String operName) {
     }
 
     /**
@@ -153,23 +199,35 @@ public abstract class AbstractExcelService<T, M extends IService<T>> implements 
     @Transactional(rollbackFor = Exception.class)
     public ImportResult importData(MultipartFile file, boolean updateSupport, String operName) throws IOException {
         List<ExcelFieldDefinition> fields = resolveExcelFields(Set.of(), Excel.Type.IMPORT);
-        List<?> excelData = getExcelProcessor().importExcel(
+        List<E> excelData = getExcelProcessor().importExcel(
                 file.getInputStream(), getEntityClass(), fields);
-        List<T> dataList = excelData.stream().map(this::convertToPersistence).toList();
-        return importData(dataList, updateSupport, operName);
+        List<P> dataList = excelData.stream().map(this::convertToPersistence).toList();
+        return processImport(dataList, updateSupport, operName);
     }
 
     /**
      * 直接导入已经由文件或其他数据源转换完成的实体集合。
      *
-     * @param dataList      导入实体集合
      * @param updateSupport 是否支持更新
      * @param operName      操作人
      * @return 导入结果
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public ImportResult importData(List<T> dataList, boolean updateSupport, String operName) {
+    public ImportResult importData(List<E> excelData, boolean updateSupport, String operName) {
+        List<P> dataList = excelData.stream().map(this::convertToPersistence).toList();
+        return processImport(dataList, updateSupport, operName);
+    }
+
+    /**
+     * 执行持久化实体集合的导入校验与保存。
+     *
+     * @param dataList      持久化实体集合
+     * @param updateSupport 是否支持更新
+     * @param operName      操作人
+     * @return 导入结果
+     */
+    private ImportResult processImport(List<P> dataList, boolean updateSupport, String operName) {
         if (dataList == null || dataList.isEmpty()) {
             throw new ServiceException("导入数据不能为空");
         }
@@ -183,11 +241,11 @@ public abstract class AbstractExcelService<T, M extends IService<T>> implements 
         StringBuilder errorBuilder = new StringBuilder();
         Map<String, Object> sharedAttributes = new HashMap<>();
         prepareValidation(dataList, updateSupport, operName, sharedAttributes);
-        List<T> validData = new ArrayList<>();
+        List<P> validData = new ArrayList<>();
         for (int i = 0; i < dataList.size(); i++) {
-            T item = dataList.get(i);
+            P item = dataList.get(i);
             int rowNum = i + 2;
-            ImportValidationContext<T> context =
+            ImportValidationContext<P> context =
                     new ImportValidationContext<>(rowNum, updateSupport, operName, dataList, sharedAttributes);
             List<String> errors = new ArrayList<>();
             if (item == null) {
@@ -241,15 +299,12 @@ public abstract class AbstractExcelService<T, M extends IService<T>> implements 
      * 导出指定业务实体集合。
      *
      * @param response HTTP 响应
-     * @param data     导出实体集合
+     * @param data     Excel导出模型集合
      */
     @Override
-    public void export(HttpServletResponse response, List<T> data) throws IOException {
+    public void export(HttpServletResponse response, List<E> data) throws IOException {
         List<ExcelFieldDefinition> fields = resolveExportFields();
-        @SuppressWarnings("unchecked")
-        List<T> excelData = data == null
-                ? List.of()
-                : (List<T>) data.stream().map(this::convertToExcel).toList();
+        List<E> excelData = data == null ? List.of() : data;
         getExcelProcessor().exportExcel(response, excelData, getEntityClass(),
                 getSheetName(), fields);
     }
@@ -272,14 +327,14 @@ public abstract class AbstractExcelService<T, M extends IService<T>> implements 
      * @param updateSupport 是否支持更新
      * @param operName      操作人
      */
-    protected void saveData(List<T> dataList, boolean updateSupport, String operName) {
-        TableInfo tableInfo = resolveTableInfo();
+    protected void saveData(List<P> dataList, boolean updateSupport, String operName) {
+        TableInfo tableInfo = TableInfoHelper.getTableInfo(getPersistenceClass());
         if (tableInfo == null || StringUtils.isEmpty(tableInfo.getKeyProperty())) {
-            throw new ServiceException("Excel实体未配置主键: " + getEntityClass().getName());
+            throw new ServiceException("数据库实体未配置主键: " + getPersistenceClass().getName());
         }
-        List<T> inserts = new ArrayList<>();
-        List<T> updates = new ArrayList<>();
-        for (T item : dataList) {
+        List<P> inserts = new ArrayList<>();
+        List<P> updates = new ArrayList<>();
+        for (P item : dataList) {
             Object id = new BeanWrapperImpl(item).getPropertyValue(tableInfo.getKeyProperty());
             if (updateSupport && id != null) {
                 setAuditUser(item, operName, false);
@@ -295,99 +350,6 @@ public abstract class AbstractExcelService<T, M extends IService<T>> implements 
         if (!updates.isEmpty()) {
             getService().updateBatchById(updates);
         }
-    }
-
-    /**
-     * 获取 Excel 模型对应的持久化实体元数据。
-     *
-     * @return 数据库实体元数据
-     */
-    private TableInfo resolveTableInfo() {
-        Class<?> type = resolvePersistenceEntityClass();
-        while (type != null) {
-            TableInfo tableInfo = TableInfoHelper.getTableInfo(type);
-            if (tableInfo != null) {
-                return tableInfo;
-            }
-            type = type.getSuperclass();
-        }
-        return null;
-    }
-
-    /**
-     * 将独立 Excel 模型转换为数据库实体。
-     *
-     * @param source Excel 模型
-     * @return 数据库实体
-     */
-    @SuppressWarnings("unchecked")
-    private T convertToPersistence(Object source) {
-        if (source == null) {
-            return null;
-        }
-        Class<?> targetType = resolvePersistenceEntityClass();
-        try {
-            Object target = targetType.getDeclaredConstructor().newInstance();
-            BeanWrapperImpl sourceWrapper = new BeanWrapperImpl(source);
-            BeanWrapperImpl targetWrapper = new BeanWrapperImpl(target);
-            for (PropertyDescriptor descriptor : sourceWrapper.getPropertyDescriptors()) {
-                String name = descriptor.getName();
-                if (!"class".equals(name) && targetWrapper.isWritableProperty(name)
-                        && sourceWrapper.isReadableProperty(name)) {
-                    targetWrapper.setPropertyValue(name, sourceWrapper.getPropertyValue(name));
-                }
-            }
-            return (T) target;
-        } catch (ReflectiveOperationException ex) {
-            throw new ServiceException("Excel模型转换失败: " + ex.getMessage());
-        }
-    }
-
-    /**
-     * 将数据库实体转换为独立 Excel 模型。
-     *
-     * @param source 数据库实体
-     * @return Excel 模型
-     */
-    @SuppressWarnings("unchecked")
-    private Object convertToExcel(T source) {
-        if (source == null) {
-            return null;
-        }
-        try {
-            Object target = getEntityClass().getDeclaredConstructor().newInstance();
-            BeanWrapperImpl sourceWrapper = new BeanWrapperImpl(source);
-            BeanWrapperImpl targetWrapper = new BeanWrapperImpl(target);
-            for (PropertyDescriptor descriptor : sourceWrapper.getPropertyDescriptors()) {
-                String name = descriptor.getName();
-                if (!"class".equals(name) && targetWrapper.isWritableProperty(name)
-                        && sourceWrapper.isReadableProperty(name)) {
-                    targetWrapper.setPropertyValue(name, sourceWrapper.getPropertyValue(name));
-                }
-            }
-            return target;
-        } catch (ReflectiveOperationException ex) {
-            throw new ServiceException("实体转换失败: " + ex.getMessage());
-        }
-    }
-
-    /**
-     * 根据 Excel 模型名称解析数据库实体类型。
-     *
-     * @return 数据库实体类型
-     */
-    private Class<?> resolvePersistenceEntityClass() {
-        String excelName = getEntityClass().getName();
-        if (excelName.endsWith("Excel")) {
-            String entityName = excelName.substring(0, excelName.length() - "Excel".length())
-                    .replace(".domain.excel.", ".domain.");
-            try {
-                return Class.forName(entityName);
-            } catch (ClassNotFoundException ex) {
-                throw new ServiceException("找不到 Excel 对应的数据库实体: " + entityName);
-            }
-        }
-        return getEntityClass();
     }
 
     /**
@@ -472,7 +434,7 @@ public abstract class AbstractExcelService<T, M extends IService<T>> implements 
      * @param operName 操作人
      * @param insert   是否为新增操作
      */
-    private void setAuditUser(T item, String operName, boolean insert) {
+    private void setAuditUser(P item, String operName, boolean insert) {
         BeanWrapperImpl wrapper = new BeanWrapperImpl(item);
         String property = insert ? "createBy" : "updateBy";
         if (wrapper.isWritableProperty(property)) {
@@ -507,7 +469,7 @@ public abstract class AbstractExcelService<T, M extends IService<T>> implements 
      * @param context 校验上下文
      * @param errors  错误列表
      */
-    protected void validateBatchUnique(String key, Object value, String label, ImportValidationContext<T> context,
+    protected void validateBatchUnique(String key, Object value, String label, ImportValidationContext<P> context,
                                        List<String> errors) {
         if (value == null || StringUtils.isEmpty(String.valueOf(value))) {
             return;
@@ -525,7 +487,7 @@ public abstract class AbstractExcelService<T, M extends IService<T>> implements 
      * @param item   导入实体
      * @param errors 错误列表
      */
-    private void validateBean(T item, List<String> errors) {
+    private void validateBean(P item, List<String> errors) {
         try {
             BeanValidators.validateWithException(validator, item);
         } catch (Exception ex) {

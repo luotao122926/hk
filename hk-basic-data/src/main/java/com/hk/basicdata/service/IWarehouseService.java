@@ -2,6 +2,8 @@ package com.hk.basicdata.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.hk.basicdata.domain.Warehouse;
+import com.hk.basicdata.domain.dto.WarehouseDTO;
+import com.hk.basicdata.domain.vo.WarehouseVO;
 
 import java.util.List;
 
@@ -16,23 +18,23 @@ public interface IWarehouseService extends IService<Warehouse> {
     /**
      * 根据条件查询仓库列表。
      *
-     * @param warehouse 查询条件
+     * @param query 查询条件
      * @return 仓库信息列表
      */
-    List<Warehouse> selectWarehouseList(Warehouse warehouse);
+    List<WarehouseVO> selectWarehouseList(WarehouseDTO query);
 
     /**
      * 校验仓库代码是否唯一。
      *
-     * @param warehouse 仓库信息
+     * @param dto 仓库信息
      * @return 唯一时返回 true
      */
-    boolean checkWarehouseCodeUnique(Warehouse warehouse);
+    boolean checkWarehouseCodeUnique(WarehouseDTO dto);
 
     /**
      * 校验并补全所属组织信息。
      *
-     * @param warehouse 仓库信息
+     * @param dto 仓库信息
      */
     void normalizeOrganization(Warehouse warehouse);
 

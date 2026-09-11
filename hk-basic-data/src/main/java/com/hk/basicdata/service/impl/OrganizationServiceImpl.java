@@ -1,6 +1,9 @@
 package com.hk.basicdata.service.impl;
 
 import com.hk.basicdata.domain.Organization;
+import com.hk.basicdata.domain.dto.OrganizationDTO;
+import com.hk.basicdata.domain.vo.OrganizationVO;
+import com.hk.basicdata.convert.OrganizationConvert;
 import com.hk.basicdata.mapper.OrganizationMapper;
 import com.hk.basicdata.service.IOrganizationService;
 import com.hk.common.core.exception.ServiceException;
@@ -23,11 +26,11 @@ import java.util.stream.Collectors;
 public class OrganizationServiceImpl extends BatchServiceImpl<OrganizationMapper, Organization>
         implements IOrganizationService {
 
-    /**
-     * 组织信息数据访问接口。
-     */
     @Resource
     private OrganizationMapper organizationMapper;
+
+    @Resource
+    private OrganizationConvert organizationConvert;
 
     /**
      * 根据条件查询组织列表。
@@ -36,8 +39,8 @@ public class OrganizationServiceImpl extends BatchServiceImpl<OrganizationMapper
      * @return 组织信息列表
      */
     @Override
-    public List<Organization> selectOrganizationList(Organization organization) {
-        return organizationMapper.selectOrganizationList(organization);
+    public List<OrganizationVO> selectOrganizationList(OrganizationDTO query) {
+        return organizationMapper.selectOrganizationList(query);
     }
 
     /**
@@ -46,7 +49,7 @@ public class OrganizationServiceImpl extends BatchServiceImpl<OrganizationMapper
      * @return 组织信息列表
      */
     @Override
-    public List<Organization> selectOrganizationOptions() {
+    public List<OrganizationVO> selectOrganizationOptions() {
         return organizationMapper.selectOrganizationOptions();
     }
 
@@ -57,9 +60,11 @@ public class OrganizationServiceImpl extends BatchServiceImpl<OrganizationMapper
      * @return 唯一时返回 true
      */
     @Override
-    public boolean checkOrgCodeUnique(Organization organization) {
+    public boolean checkOrgCodeUnique(OrganizationDTO dto) {
+        Organization organization = organizationConvert.toEntity(dto);
         Long organizationId = StringUtils.isNull(organization.getId()) ? -1L : organization.getId();
-        Organization existingOrganization = organizationMapper.selectByOrgCode(organization.getOrgCode());
+        OrganizationVO source = organizationMapper.selectByOrgCode(organization.getOrgCode());
+        Organization existingOrganization = source == null ? null : organizationConvert.toEntityFromVo(source);
         return StringUtils.isNull(existingOrganization)
                 || existingOrganization.getId().longValue() == organizationId.longValue();
     }
@@ -79,6 +84,7 @@ public class OrganizationServiceImpl extends BatchServiceImpl<OrganizationMapper
             throw new ServiceException("上级组织不能选择当前组织");
         }
         Map<Long, Organization> organizationMap = organizationMapper.selectOrganizationOptions().stream()
+                .map(organizationConvert::toEntityFromVo)
                 .collect(Collectors.toMap(Organization::getId, Function.identity()));
         Set<Long> visitedIds = new HashSet<>();
         while (parentId != null && parentId != 0L) {

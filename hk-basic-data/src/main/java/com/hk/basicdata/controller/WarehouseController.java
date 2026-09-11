@@ -3,6 +3,7 @@ package com.hk.basicdata.controller;
 import com.hk.basicdata.convert.WarehouseConvert;
 import com.hk.basicdata.domain.Warehouse;
 import com.hk.basicdata.domain.dto.WarehouseDTO;
+import com.hk.basicdata.domain.vo.WarehouseVO;
 import com.hk.basicdata.service.IWarehouseService;
 import com.hk.common.core.web.controller.BaseController;
 import com.hk.common.core.web.domain.AjaxResult;
@@ -17,24 +18,17 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 /**
- * 仓库信息管理接口。
+ * 仓库管理接口。
  *
  * @author hk
- * @date 2026-08-18 16:36:00
+ * @date 2026-09-09 11:00:00
  */
 @RestController
 @RequestMapping("/warehouse")
 public class WarehouseController extends BaseController {
 
-    /**
-     * 仓库信息服务。
-     */
     @Resource
     private IWarehouseService warehouseService;
-
-    /**
-     * 仓库信息模型转换器。
-     */
     @Resource
     private WarehouseConvert warehouseConvert;
 
@@ -46,10 +40,9 @@ public class WarehouseController extends BaseController {
      */
     @GetMapping("/list")
     public TableDataInfo list(WarehouseDTO query) {
-        Warehouse warehouse = warehouseConvert.toEntity(query);
         startPage();
-        List<Warehouse> list = warehouseService.selectWarehouseList(warehouse);
-        return getDataTable(list, warehouseConvert.toVoList(list));
+        List<WarehouseVO> list = warehouseService.selectWarehouseList(query);
+        return getDataTable(list, list);
     }
 
     /**
@@ -73,7 +66,7 @@ public class WarehouseController extends BaseController {
     @PostMapping("/add")
     public AjaxResult add(@Validated @RequestBody WarehouseDTO dto) {
         Warehouse warehouse = warehouseConvert.toEntity(dto);
-        if (!warehouseService.checkWarehouseCodeUnique(warehouse)) {
+        if (!warehouseService.checkWarehouseCodeUnique(dto)) {
             return error("新增仓库'" + warehouse.getWarehouseName() + "'失败，仓库代码已存在");
         }
         warehouseService.normalizeOrganization(warehouse);
@@ -91,7 +84,7 @@ public class WarehouseController extends BaseController {
     @PutMapping("/edit")
     public AjaxResult edit(@Validated @RequestBody WarehouseDTO dto) {
         Warehouse warehouse = warehouseConvert.toEntity(dto);
-        if (!warehouseService.checkWarehouseCodeUnique(warehouse)) {
+        if (!warehouseService.checkWarehouseCodeUnique(dto)) {
             return error("修改仓库'" + warehouse.getWarehouseName() + "'失败，仓库代码已存在");
         }
         warehouseService.normalizeOrganization(warehouse);

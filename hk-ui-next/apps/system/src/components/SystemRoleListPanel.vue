@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import {useRouter} from 'vue-router'
 import SystemButton from './SystemButton.vue'
+import {SystemRowActions} from '@hk/ui'
 import SystemDynamicQueryBar from './SystemDynamicQueryBar.vue'
 
 import {formatDisplayTime, type RoleRow} from '@hk/core'
@@ -155,7 +156,7 @@ function openRoleUsers(roleId?: string | number) {
             </div>
           </td>
           <td>
-            <div class="role-list-row-actions">
+            <SystemRowActions>
               <SystemButton data-button-name="编辑" variant="ghost" @click="emit('edit', row.roleId || '')">编辑
               </SystemButton>
               <SystemButton data-button-name="删除" variant="danger" @click="emit('remove', row)">删除</SystemButton>
@@ -173,7 +174,7 @@ function openRoleUsers(roleId?: string | number) {
                 <SystemButton data-button-name="分配用户" variant="ghost" @click="openRoleUsers(row.roleId)">分配用户
                 </SystemButton>
               </SystemMoreActions>
-            </div>
+            </SystemRowActions>
           </td>
         </tr>
         </tbody>
@@ -317,13 +318,6 @@ function openRoleUsers(roleId?: string | number) {
   color: #991b1b;
 }
 
-.role-list-row-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: nowrap;
-}
-
 .role-list-members-cell {
   display: flex;
   align-items: center;
@@ -367,12 +361,6 @@ function openRoleUsers(roleId?: string | number) {
 .role-list-panel :deep(.system-pagination) {
   margin: auto 18px 0;
   padding-bottom: 14px;
-}
-
-@media (max-width: 760px) {
-  .role-list-row-actions {
-    gap: 5px;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

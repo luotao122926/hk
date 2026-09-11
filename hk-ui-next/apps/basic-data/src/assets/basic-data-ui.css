@@ -1,186 +1,76 @@
+/*
+ * Basic Data 只保留业务页面的结构兼容规则。
+ *
+ * 标准查询栏、按钮、表格、操作列、分页和弹框视觉全部由 system-ui.css
+ * 与 @hk/ui 公共组件提供，禁止在业务模块重新定义尺寸或颜色。
+ */
 .basic-data-page {
-    width: 100%;
-    height: 100%;
-    min-width: 0;
-    min-height: 0;
-    display: flex;
-    flex: 1 1 auto;
-    flex-direction: column;
-    gap: 10px;
-    overflow: hidden;
-    padding: 0 !important;
-    background: transparent !important;
-    color: #0f172a;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 10px;
+  overflow: hidden;
+  padding: 0 !important;
+  background: transparent !important;
 }
 
 .basic-data-page > header {
-    display: none;
+  display: none;
 }
 
 .basic-data-toolbar,
 .basic-data-results {
-    box-sizing: border-box;
-    width: 100%;
-    min-width: 0;
-    max-width: none !important;
-    margin: 0 !important;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: none !important;
+  margin: 0 !important;
 }
 
 .basic-data-toolbar {
-    flex: 0 0 auto;
-}
-
-.basic-data-toolbar > .system-dynamic-query-bar {
-    box-sizing: border-box;
-    width: 100%;
-    min-width: 0;
-}
-
-.basic-data-field {
-    display: grid !important;
-    gap: 7px !important;
-}
-
-.basic-data-actions {
-    margin-left: auto;
+  flex: 0 0 auto;
 }
 
 .basic-data-results {
-    flex: 1 1 0;
-    min-height: 0 !important;
-    display: flex !important;
-    flex-direction: column;
-    overflow: hidden !important;
+  flex: 1 1 0;
+  min-height: 0 !important;
+  display: flex !important;
+  flex-direction: column;
+  overflow: hidden !important;
 }
 
 .basic-data-table-wrap {
-    position: relative;
-    isolation: isolate;
-    flex: 1 1 auto;
-    min-height: 0;
-    overflow: auto !important;
+  position: relative;
+  isolation: isolate;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto !important;
 }
 
-/* 共享表格管理器统一负责所有基础数据页面的尺寸和滚动。 */
-.basic-data-page .basic-data-table-wrap.system-table-layout-wrap {
-    width: 100% !important;
-    max-width: none !important;
-    overflow-x: auto !important;
-    overflow-y: auto !important;
-    container-type: inline-size;
-}
-
-.basic-data-page table.system-table--managed {
-    width: var(--system-table-width) !important;
-    min-width: var(--system-table-width) !important;
-    max-width: none !important;
-    table-layout: fixed !important;
-}
-
-.basic-data-page table.system-table--managed th,
-.basic-data-page table.system-table--managed td {
-    box-sizing: border-box;
-    width: var(--system-data-column-width) !important;
-    min-width: var(--system-data-column-width) !important;
-    max-width: var(--system-data-column-width) !important;
-    text-align: left !important;
-}
-
-.basic-data-page table.system-table--managed th.system-table-operation-column,
-.basic-data-page table.system-table--managed td.system-table-operation-cell {
-    width: var(--system-operation-column-width) !important;
-    min-width: var(--system-operation-column-width) !important;
-    max-width: var(--system-operation-column-width) !important;
+.basic-data-page .system-table-layout-wrap {
+  width: 100% !important;
+  max-width: none !important;
+  container-type: inline-size;
 }
 
 .basic-data-page .system-table-layout-scrollbar {
-    width: 100%;
-    flex: 0 0 auto;
-    margin-top: auto;
-    overflow-x: auto;
-    overflow-y: hidden;
-    container-type: inline-size;
-    scrollbar-width: thin;
+  width: 100%;
+  flex: 0 0 auto;
+  margin-top: auto;
 }
 
 .basic-data-page .system-table-layout-scrollbar[hidden] {
-    display: none;
+  display: none;
 }
 
 .basic-data-page .system-table-layout-scrollbar__track {
-    height: 1px;
+  height: 1px;
 }
 
 .basic-data-page .system-table-layout-scrollbar:not([hidden]) + .system-pagination {
-    margin-top: 0;
-}
-
-.basic-data-page .basic-data-toolbar :is(input, textarea) {
-    box-sizing: border-box !important;
-    min-height: 42px !important;
-    border: 1.5px solid #c9dbe9 !important;
-    border-radius: 10px !important;
-    background: #fbfdff !important;
-    color: #16324a !important;
-    font-family: inherit !important;
-    font-size: 14px !important;
-    font-weight: 500 !important;
-}
-
-.basic-data-page .basic-data-toolbar :is(input, textarea):focus {
-    border-color: #0099cc !important;
-    box-shadow: 0 0 0 3px rgba(0, 153, 204, .11) !important;
-}
-
-.basic-data-page :is([class$="-empty"], [class$="-results__error"]) {
-    font-size: 14px;
-}
-
-.basic-data-page :is([class$="-results__summary"], [class$="-summary"]) {
-    margin-bottom: 16px;
-}
-
-.system-dialog-grid > label {
-    display: grid;
-    min-width: 0;
-    gap: 7px;
-    color: #3f5c74;
-    font-size: 13px;
-    font-weight: 700;
-}
-
-.system-dialog-grid > label[class$="__full"] {
-    grid-column: 1 / -1;
-}
-
-.system-dialog-grid > label :is(input, textarea) {
-    box-sizing: border-box !important;
-    width: 100% !important;
-    min-height: 42px !important;
-    height: auto !important;
-    padding: 9px 13px !important;
-    border: 1.5px solid #c9dbe9 !important;
-    border-radius: 10px !important;
-    outline: none !important;
-    background: #fbfdff !important;
-    color: #16324a !important;
-    font-family: inherit !important;
-    font-size: 14px !important;
-    font-weight: 500 !important;
-}
-
-.system-dialog-grid > label :is(input, textarea):focus {
-    border-color: #0099cc !important;
-    box-shadow: 0 0 0 3px rgba(0, 153, 204, .11) !important;
-}
-
-.system-dialog-grid > label textarea {
-    min-height: 76px;
-    resize: vertical;
-}
-
-@media (max-width: 760px) {
-    .system-dialog-grid > label[class$="__full"] {
-        grid-column: auto;
-    }
+  margin-top: 0;
 }

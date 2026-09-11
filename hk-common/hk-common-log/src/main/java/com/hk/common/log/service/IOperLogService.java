@@ -3,6 +3,7 @@ package com.hk.common.log.service;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.hk.common.log.domain.OperLog;
 import com.hk.common.log.domain.dto.OperLogDTO;
+import com.hk.common.log.domain.vo.OperLogVO;
 
 import java.util.List;
 
@@ -20,7 +21,7 @@ public interface IOperLogService extends IService<OperLog> {
      * @param query 查询条件
      * @return 操作日志列表
      */
-    List<OperLog> selectOperLogList(OperLogDTO query);
+    List<OperLogVO> selectOperLogList(OperLogDTO query);
 
     /**
      * 清空操作日志。

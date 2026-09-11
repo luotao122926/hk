@@ -3,6 +3,8 @@ package com.hk.basicdata.service.impl;
 import com.hk.basicdata.domain.Item;
 import com.hk.basicdata.domain.ItemSubstitute;
 import com.hk.basicdata.domain.dto.ItemSubstituteDTO;
+import com.hk.basicdata.domain.vo.ItemSubstituteVO;
+import com.hk.basicdata.convert.ItemSubstituteConvert;
 import com.hk.basicdata.mapper.ItemMapper;
 import com.hk.basicdata.mapper.ItemSubstituteMapper;
 import com.hk.basicdata.service.IItemSubstituteService;
@@ -25,15 +27,12 @@ import java.util.List;
 public class ItemSubstituteServiceImpl extends BatchServiceImpl<ItemSubstituteMapper, ItemSubstitute>
         implements IItemSubstituteService {
 
-    /**
-     * 物料替代料关系数据访问接口。
-     */
     @Resource
     private ItemSubstituteMapper itemSubstituteMapper;
 
-    /**
-     * 物料主数据访问接口。
-     */
+    @Resource
+    private ItemSubstituteConvert itemSubstituteConvert;
+
     @Resource
     private ItemMapper itemMapper;
 
@@ -44,21 +43,23 @@ public class ItemSubstituteServiceImpl extends BatchServiceImpl<ItemSubstituteMa
      * @return 物料替代料关系列表
      */
     @Override
-    public List<ItemSubstitute> selectItemSubstituteList(ItemSubstituteDTO query) {
+    public List<ItemSubstituteVO> selectItemSubstituteList(ItemSubstituteDTO query) {
         return itemSubstituteMapper.selectItemSubstituteList(query);
     }
 
     /**
      * 校验替代关系是否唯一。
      *
-     * @param itemSubstitute 替代关系
+     * @param dto 替代关系
      * @return 唯一时返回 true
      */
     @Override
-    public boolean checkRelationUnique(ItemSubstitute itemSubstitute) {
+    public boolean checkRelationUnique(ItemSubstituteDTO dto) {
+        ItemSubstitute itemSubstitute = itemSubstituteConvert.toEntity(dto);
         Long relationId = StringUtils.isNull(itemSubstitute.getId()) ? -1L : itemSubstitute.getId();
-        ItemSubstitute existingRelation = itemSubstituteMapper.selectByRelation(
+        ItemSubstituteVO source = itemSubstituteMapper.selectByRelation(
                 itemSubstitute.getItemId(), itemSubstitute.getSubstituteItemId(), itemSubstitute.getEffectiveTime());
+        ItemSubstitute existingRelation = source == null ? null : itemSubstituteConvert.toEntityFromVo(source);
         return StringUtils.isNull(existingRelation)
                 || existingRelation.getId().longValue() == relationId.longValue();
     }

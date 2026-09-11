@@ -3,6 +3,7 @@ package com.hk.basicdata.controller;
 import com.hk.basicdata.convert.BomConvert;
 import com.hk.basicdata.domain.Bom;
 import com.hk.basicdata.domain.dto.BomDTO;
+import com.hk.basicdata.domain.vo.BomVO;
 import com.hk.basicdata.service.IBomService;
 import com.hk.common.core.web.controller.BaseController;
 import com.hk.common.core.web.domain.AjaxResult;
@@ -20,21 +21,14 @@ import java.util.List;
  * 标准BOM数据管理接口。
  *
  * @author hk
- * @date 2026-08-26 16:00:00
+ * @date 2026-09-09 11:00:00
  */
 @RestController
 @RequestMapping("/bom")
 public class BomController extends BaseController {
 
-    /**
-     * 标准BOM数据服务。
-     */
     @Resource
     private IBomService bomService;
-
-    /**
-     * 标准BOM数据模型转换器。
-     */
     @Resource
     private BomConvert bomConvert;
 
@@ -46,10 +40,9 @@ public class BomController extends BaseController {
      */
     @GetMapping("/list")
     public TableDataInfo list(BomDTO query) {
-        Bom bom = bomConvert.toEntity(query);
         startPage();
-        List<Bom> list = bomService.selectBomList(bom);
-        return getDataTable(list, bomConvert.toVoList(list));
+        List<BomVO> list = bomService.selectBomList(query);
+        return getDataTable(list, list);
     }
 
     /**
@@ -73,7 +66,7 @@ public class BomController extends BaseController {
     @PostMapping("/add")
     public AjaxResult add(@Validated @RequestBody BomDTO dto) {
         Bom bom = bomConvert.toEntity(dto);
-        if (!bomService.checkBusinessKeyUnique(bom)) {
+        if (!bomService.checkBusinessKeyUnique(dto)) {
             return error("新增标准BOM数据失败，相同父件、物料和版本的数据已存在");
         }
         bom.setCreateBy(SecurityUtils.getUsername());
@@ -90,7 +83,7 @@ public class BomController extends BaseController {
     @PutMapping("/edit")
     public AjaxResult edit(@Validated @RequestBody BomDTO dto) {
         Bom bom = bomConvert.toEntity(dto);
-        if (!bomService.checkBusinessKeyUnique(bom)) {
+        if (!bomService.checkBusinessKeyUnique(dto)) {
             return error("修改标准BOM数据失败，相同父件、物料和版本的数据已存在");
         }
         bom.setUpdateBy(SecurityUtils.getUsername());

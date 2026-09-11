@@ -1,13 +1,14 @@
 <script lang="ts" setup>
 import {onMounted} from 'vue'
 import {AppShell} from '@hk/ui/shell'
+import {SystemRowActions} from '@hk/ui'
 import {showNotice} from '@hk/core'
 import {getService, runtimeEnv} from '@hk/config/runtime'
 import SystemAuditTableColumns from '../components/SystemAuditTableColumns.vue'
 import SystemButton from '../components/SystemButton.vue'
 import SystemCalculationRuleFormDialog from '../components/SystemCalculationRuleFormDialog.vue'
 import SystemDynamicQueryBar from '../components/SystemDynamicQueryBar.vue'
-import SystemExcelActions from '../components/SystemExcelActions.vue'
+import SystemExcelActions from '../components/SystemPlatformExcelActions.vue'
 import SystemPagination from '../components/SystemPagination.vue'
 import {useSystemCalculationRules} from '../composables/useSystemCalculationRules'
 
@@ -90,13 +91,13 @@ onMounted(fetchRules)
                         class="calculation-rule-status">{{ row.status === '0' ? '启用' : '停用' }}</span></td>
               <SystemAuditTableColumns :row="row" mode="cells"/>
               <td class="system-table-operation-cell">
-                <div class="calculation-rule-row-actions">
+                <SystemRowActions>
                   <SystemButton data-button-name="编辑" variant="ghost" @click="openEditForm(row.ruleId || '')">编辑
                   </SystemButton>
                   <SystemButton data-button-name="删除" variant="danger"
                                 @click="handleDelete(row.ruleId || '', row.ruleName)">删除
                   </SystemButton>
-                </div>
+                </SystemRowActions>
               </td>
             </tr>
             </tbody>
@@ -145,30 +146,9 @@ onMounted(fetchRules)
   color: #c0364e;
 }
 
-.calculation-rule-table-wrap {
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow: auto;
-}
 
-.calculation-rule-table {
-  width: 100%;
-  border-collapse: collapse;
-  table-layout: fixed;
-}
 
-.calculation-rule-table th, .calculation-rule-table td {
-  padding: 13px 12px;
-  border-bottom: 1px solid #e2e8f0;
-  overflow-wrap: anywhere;
-  text-align: left;
-}
 
-.calculation-rule-table th {
-  background: #f8fafc;
-  color: #475569;
-  font-size: 13px;
-}
 
 .calculation-rule-expression {
   font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
@@ -193,12 +173,6 @@ onMounted(fetchRules)
   color: #64748b;
 }
 
-.calculation-rule-row-actions {
-  display: flex;
-  gap: 6px;
-  flex-wrap: nowrap;
-  white-space: nowrap;
-}
 
 .calculation-rule-empty {
   display: grid;
@@ -207,4 +181,3 @@ onMounted(fetchRules)
   color: #94a3b8;
 }
 </style>
-

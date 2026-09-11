@@ -3,6 +3,7 @@ package com.hk.basicdata.controller;
 import com.hk.basicdata.convert.OrganizationConvert;
 import com.hk.basicdata.domain.Organization;
 import com.hk.basicdata.domain.dto.OrganizationDTO;
+import com.hk.basicdata.domain.vo.OrganizationVO;
 import com.hk.basicdata.service.IOrganizationService;
 import com.hk.common.core.model.LabelValue;
 import com.hk.common.core.web.controller.BaseController;
@@ -18,24 +19,17 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 /**
- * 组织信息管理接口。
+ * 组织管理接口。
  *
  * @author hk
- * @date 2026-08-18 16:26:00
+ * @date 2026-09-09 11:00:00
  */
 @RestController
 @RequestMapping("/organization")
 public class OrganizationController extends BaseController {
 
-    /**
-     * 组织信息服务。
-     */
     @Resource
     private IOrganizationService organizationService;
-
-    /**
-     * 组织信息模型转换器。
-     */
     @Resource
     private OrganizationConvert organizationConvert;
 
@@ -47,10 +41,9 @@ public class OrganizationController extends BaseController {
      */
     @GetMapping("/list")
     public TableDataInfo list(OrganizationDTO query) {
-        Organization organization = organizationConvert.toEntity(query);
         startPage();
-        List<Organization> list = organizationService.selectOrganizationList(organization);
-        return getDataTable(list, organizationConvert.toVoList(list));
+        List<OrganizationVO> list = organizationService.selectOrganizationList(query);
+        return getDataTable(list, list);
     }
 
     /**
@@ -60,7 +53,7 @@ public class OrganizationController extends BaseController {
      */
     @GetMapping("/options")
     public AjaxResult options() {
-        return success(organizationConvert.toVoList(organizationService.selectOrganizationOptions()));
+        return success(organizationService.selectOrganizationOptions());
     }
 
     /**
@@ -97,7 +90,7 @@ public class OrganizationController extends BaseController {
     @PostMapping("/add")
     public AjaxResult add(@Validated @RequestBody OrganizationDTO dto) {
         Organization organization = organizationConvert.toEntity(dto);
-        if (!organizationService.checkOrgCodeUnique(organization)) {
+        if (!organizationService.checkOrgCodeUnique(dto)) {
             return error("新增组织'" + organization.getOrgName() + "'失败，组织代码已存在");
         }
         organizationService.validateParent(organization);
@@ -115,7 +108,7 @@ public class OrganizationController extends BaseController {
     @PutMapping("/edit")
     public AjaxResult edit(@Validated @RequestBody OrganizationDTO dto) {
         Organization organization = organizationConvert.toEntity(dto);
-        if (!organizationService.checkOrgCodeUnique(organization)) {
+        if (!organizationService.checkOrgCodeUnique(dto)) {
             return error("修改组织'" + organization.getOrgName() + "'失败，组织代码已存在");
         }
         organizationService.validateParent(organization);

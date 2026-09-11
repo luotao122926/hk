@@ -7,6 +7,7 @@ import com.hk.basicdata.domain.ItemSubstitute;
 import com.hk.basicdata.domain.excel.ItemSubstituteExcel;
 import com.hk.basicdata.service.IItemService;
 import com.hk.basicdata.service.IItemSubstituteService;
+import com.hk.common.core.excel.converter.ExcelModelMapper;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
 import com.hk.common.core.excel.importer.service.AbstractExcelService;
 import com.hk.common.core.utils.StringUtils;
@@ -25,7 +26,7 @@ import java.util.Map;
  */
 @Service
 public class ItemSubstituteExcelService
-        extends AbstractExcelService<ItemSubstitute, IItemSubstituteService> {
+        extends AbstractExcelService<ItemSubstituteExcel, ItemSubstitute, IItemSubstituteService> {
 
     @Resource
     private IItemSubstituteService itemSubstituteService;
@@ -53,13 +54,29 @@ public class ItemSubstituteExcelService
 
     @Override
     @SuppressWarnings("unchecked")
-    public Class<ItemSubstitute> getEntityClass() {
-        return (Class<ItemSubstitute>) (Class<?>) ItemSubstituteExcel.class;
+    public Class<ItemSubstituteExcel> getEntityClass() {
+        return ItemSubstituteExcel.class;
     }
 
     @Override
-    public List<ItemSubstitute> selectExportData(ItemSubstitute query) {
-        return itemSubstituteService.selectItemSubstituteList(itemSubstituteConvert.toDto(query));
+    protected List<ItemSubstitute> selectPersistenceData(ItemSubstitute query) {
+        return itemSubstituteConvert.toEntityListFromVoList(
+                itemSubstituteService.selectItemSubstituteList(itemSubstituteConvert.toDto(query)));
+    }
+
+    @Override
+    protected ItemSubstitute convertToPersistence(ItemSubstituteExcel source) {
+        return ExcelModelMapper.map(source, ItemSubstitute.class);
+    }
+
+    @Override
+    protected ItemSubstituteExcel convertToExcel(ItemSubstitute source) {
+        return ExcelModelMapper.map(source, ItemSubstituteExcel.class);
+    }
+
+    @Override
+    protected Class<ItemSubstitute> getPersistenceClass() {
+        return ItemSubstitute.class;
     }
 
     @Override

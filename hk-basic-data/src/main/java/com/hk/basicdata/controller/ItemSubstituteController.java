@@ -3,6 +3,7 @@ package com.hk.basicdata.controller;
 import com.hk.basicdata.convert.ItemSubstituteConvert;
 import com.hk.basicdata.domain.ItemSubstitute;
 import com.hk.basicdata.domain.dto.ItemSubstituteDTO;
+import com.hk.basicdata.domain.vo.ItemSubstituteVO;
 import com.hk.basicdata.service.IItemSubstituteService;
 import com.hk.common.core.web.controller.BaseController;
 import com.hk.common.core.web.domain.AjaxResult;
@@ -17,24 +18,17 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 /**
- * 物料替代料关系管理接口。
+ * 物料替代料管理接口。
  *
  * @author hk
- * @date 2026-08-18 17:18:38
+ * @date 2026-09-09 11:00:00
  */
 @RestController
 @RequestMapping("/itemSubstitute")
 public class ItemSubstituteController extends BaseController {
 
-    /**
-     * 物料替代料关系服务。
-     */
     @Resource
     private IItemSubstituteService itemSubstituteService;
-
-    /**
-     * 物料替代料关系模型转换器。
-     */
     @Resource
     private ItemSubstituteConvert itemSubstituteConvert;
 
@@ -47,8 +41,8 @@ public class ItemSubstituteController extends BaseController {
     @GetMapping("/list")
     public TableDataInfo list(ItemSubstituteDTO query) {
         startPage();
-        List<ItemSubstitute> list = itemSubstituteService.selectItemSubstituteList(query);
-        return getDataTable(list, itemSubstituteConvert.toVoList(list));
+        List<ItemSubstituteVO> list = itemSubstituteService.selectItemSubstituteList(query);
+        return getDataTable(list, list);
     }
 
     /**
@@ -73,7 +67,7 @@ public class ItemSubstituteController extends BaseController {
     public AjaxResult add(@Validated @RequestBody ItemSubstituteDTO dto) {
         ItemSubstitute itemSubstitute = itemSubstituteConvert.toEntity(dto);
         itemSubstituteService.normalizeItems(itemSubstitute);
-        if (!itemSubstituteService.checkRelationUnique(itemSubstitute)) {
+        if (!itemSubstituteService.checkRelationUnique(dto)) {
             return error("新增物料替代关系失败，相同生效时间的替代关系已存在");
         }
         itemSubstitute.setCreateBy(SecurityUtils.getUsername());
@@ -91,7 +85,7 @@ public class ItemSubstituteController extends BaseController {
     public AjaxResult edit(@Validated @RequestBody ItemSubstituteDTO dto) {
         ItemSubstitute itemSubstitute = itemSubstituteConvert.toEntity(dto);
         itemSubstituteService.normalizeItems(itemSubstitute);
-        if (!itemSubstituteService.checkRelationUnique(itemSubstitute)) {
+        if (!itemSubstituteService.checkRelationUnique(dto)) {
             return error("修改物料替代关系失败，相同生效时间的替代关系已存在");
         }
         itemSubstitute.setUpdateBy(SecurityUtils.getUsername());

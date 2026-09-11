@@ -3,6 +3,8 @@ package com.hk.basicdata.service.impl;
 import com.hk.basicdata.domain.Item;
 import com.hk.basicdata.domain.ProductGroup;
 import com.hk.basicdata.domain.dto.ItemDTO;
+import com.hk.basicdata.domain.vo.ItemVO;
+import com.hk.basicdata.convert.ItemConvert;
 import com.hk.basicdata.mapper.ItemMapper;
 import com.hk.basicdata.mapper.ProductGroupMapper;
 import com.hk.basicdata.service.IItemService;
@@ -25,15 +27,12 @@ import java.util.List;
 public class ItemServiceImpl extends BatchServiceImpl<ItemMapper, Item>
         implements IItemService {
 
-    /**
-     * 物料主数据访问接口。
-     */
     @Resource
     private ItemMapper itemMapper;
 
-    /**
-     * 产品组信息数据访问接口。
-     */
+    @Resource
+    private ItemConvert itemConvert;
+
     @Resource
     private ProductGroupMapper productGroupMapper;
 
@@ -44,7 +43,7 @@ public class ItemServiceImpl extends BatchServiceImpl<ItemMapper, Item>
      * @return 物料主数据列表
      */
     @Override
-    public List<Item> selectItemList(ItemDTO query) {
+    public List<ItemVO> selectItemList(ItemDTO query) {
         return itemMapper.selectItemList(query);
     }
 
@@ -54,20 +53,22 @@ public class ItemServiceImpl extends BatchServiceImpl<ItemMapper, Item>
      * @return 物料主数据列表
      */
     @Override
-    public List<Item> selectItemOptions() {
+    public List<ItemVO> selectItemOptions() {
         return itemMapper.selectItemOptions();
     }
 
     /**
      * 校验物料代码是否唯一。
      *
-     * @param item 物料主数据
+     * @param dto 物料主数据
      * @return 唯一时返回 true
      */
     @Override
-    public boolean checkMaterialCodeUnique(Item item) {
+    public boolean checkMaterialCodeUnique(ItemDTO dto) {
+        Item item = itemConvert.toEntity(dto);
         Long materialId = StringUtils.isNull(item.getId()) ? -1L : item.getId();
-        Item existingMaterial = itemMapper.selectByMaterialCode(item.getMaterialCode());
+        ItemVO source = itemMapper.selectByMaterialCode(item.getMaterialCode());
+        Item existingMaterial = source == null ? null : itemConvert.toEntityFromVo(source);
         return StringUtils.isNull(existingMaterial)
                 || existingMaterial.getId().longValue() == materialId.longValue();
     }

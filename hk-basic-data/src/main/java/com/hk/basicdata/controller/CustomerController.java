@@ -3,6 +3,7 @@ package com.hk.basicdata.controller;
 import com.hk.basicdata.convert.CustomerConvert;
 import com.hk.basicdata.domain.Customer;
 import com.hk.basicdata.domain.dto.CustomerDTO;
+import com.hk.basicdata.domain.vo.CustomerVO;
 import com.hk.basicdata.service.ICustomerService;
 import com.hk.common.core.web.controller.BaseController;
 import com.hk.common.core.web.domain.AjaxResult;
@@ -17,24 +18,17 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 /**
- * 客户信息管理接口。
+ * 客户管理接口。
  *
  * @author hk
- * @date 2026-08-20 00:00:00
+ * @date 2026-09-09 11:00:00
  */
 @RestController
 @RequestMapping("/customer")
 public class CustomerController extends BaseController {
 
-    /**
-     * 客户信息服务。
-     */
     @Resource
     private ICustomerService customerService;
-
-    /**
-     * 客户信息模型转换器。
-     */
     @Resource
     private CustomerConvert customerConvert;
 
@@ -46,10 +40,9 @@ public class CustomerController extends BaseController {
      */
     @GetMapping("/list")
     public TableDataInfo list(CustomerDTO query) {
-        Customer customer = customerConvert.toEntity(query);
         startPage();
-        List<Customer> list = customerService.selectCustomerList(customer);
-        return getDataTable(list, customerConvert.toVoList(list));
+        List<CustomerVO> list = customerService.selectCustomerList(query);
+        return getDataTable(list, list);
     }
 
     /**
@@ -73,7 +66,7 @@ public class CustomerController extends BaseController {
     @PostMapping("/add")
     public AjaxResult add(@Validated @RequestBody CustomerDTO dto) {
         Customer customer = customerConvert.toEntity(dto);
-        if (!customerService.checkCustomerCodeUnique(customer)) {
+        if (!customerService.checkCustomerCodeUnique(dto)) {
             return error("新增客户'" + customer.getCustomerName() + "'失败，客户编码已存在");
         }
         customer.setCreateBy(SecurityUtils.getUsername());
@@ -90,7 +83,7 @@ public class CustomerController extends BaseController {
     @PutMapping("/edit")
     public AjaxResult edit(@Validated @RequestBody CustomerDTO dto) {
         Customer customer = customerConvert.toEntity(dto);
-        if (!customerService.checkCustomerCodeUnique(customer)) {
+        if (!customerService.checkCustomerCodeUnique(dto)) {
             return error("修改客户'" + customer.getCustomerName() + "'失败，客户编码已存在");
         }
         customer.setUpdateBy(SecurityUtils.getUsername());

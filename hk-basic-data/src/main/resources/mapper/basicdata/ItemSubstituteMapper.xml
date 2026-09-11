@@ -111,7 +111,7 @@
     </sql>
 
     <select id="selectItemSubstituteList" parameterType="com.hk.basicdata.domain.dto.ItemSubstituteDTO"
-            resultMap="ItemSubstituteResult">
+            resultMap="ItemSubstituteVOResult">
         select
         <include refid="itemSubstituteColumns"/>
         from item_substitute
@@ -155,7 +155,7 @@
         </where>
     </select>
 
-    <select id="selectByRelation" resultMap="ItemSubstituteResult">
+    <select id="selectByRelation" resultMap="ItemSubstituteVOResult">
         select
         <include refid="itemSubstituteColumns"/>
         from item_substitute

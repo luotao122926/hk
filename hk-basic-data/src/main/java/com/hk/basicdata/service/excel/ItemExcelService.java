@@ -7,6 +7,7 @@ import com.hk.basicdata.domain.ProductGroup;
 import com.hk.basicdata.domain.excel.ItemExcel;
 import com.hk.basicdata.service.IItemService;
 import com.hk.basicdata.service.IProductGroupService;
+import com.hk.common.core.excel.converter.ExcelModelMapper;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
 import com.hk.common.core.excel.importer.service.AbstractExcelService;
 import com.hk.common.core.utils.StringUtils;
@@ -22,7 +23,7 @@ import java.util.*;
  * @date 2026-09-09 11:00:00
  */
 @Service
-public class ItemExcelService extends AbstractExcelService<Item, IItemService> {
+public class ItemExcelService extends AbstractExcelService<ItemExcel, Item, IItemService> {
 
     @Resource
     private IItemService itemService;
@@ -50,13 +51,28 @@ public class ItemExcelService extends AbstractExcelService<Item, IItemService> {
 
     @Override
     @SuppressWarnings("unchecked")
-    public Class<Item> getEntityClass() {
-        return (Class<Item>) (Class<?>) ItemExcel.class;
+    public Class<ItemExcel> getEntityClass() {
+        return ItemExcel.class;
     }
 
     @Override
-    public List<Item> selectExportData(Item query) {
-        return itemService.selectItemList(itemConvert.toDto(query));
+    protected List<Item> selectPersistenceData(Item query) {
+        return itemConvert.toEntityListFromVoList(itemService.selectItemList(itemConvert.toDto(query)));
+    }
+
+    @Override
+    protected Item convertToPersistence(ItemExcel source) {
+        return ExcelModelMapper.map(source, Item.class);
+    }
+
+    @Override
+    protected ItemExcel convertToExcel(Item source) {
+        return ExcelModelMapper.map(source, ItemExcel.class);
+    }
+
+    @Override
+    protected Class<Item> getPersistenceClass() {
+        return Item.class;
     }
 
     /**

@@ -2,6 +2,7 @@ package com.hk.basicdata.mapper;
 
 import com.hk.basicdata.domain.Equipment;
 import com.hk.basicdata.domain.dto.EquipmentDTO;
+import com.hk.basicdata.domain.vo.EquipmentVO;
 import com.hk.common.core.mybatis.mapper.BatchMapper;
 
 import java.util.List;
@@ -20,7 +21,7 @@ public interface EquipmentMapper extends BatchMapper<Equipment> {
      * @param query 查询条件
      * @return 设备信息列表
      */
-    List<Equipment> selectEquipmentList(EquipmentDTO query);
+    List<EquipmentVO> selectEquipmentList(EquipmentDTO query);
 
     /**
      * 根据设备代码查询设备信息。
@@ -28,5 +29,5 @@ public interface EquipmentMapper extends BatchMapper<Equipment> {
      * @param equipmentCode 设备代码
      * @return 设备信息，不存在时返回空
      */
-    Equipment selectByEquipmentCode(String equipmentCode);
+    EquipmentVO selectByEquipmentCode(String equipmentCode);
 }

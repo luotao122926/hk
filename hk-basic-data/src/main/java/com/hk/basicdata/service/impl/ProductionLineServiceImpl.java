@@ -1,6 +1,9 @@
 package com.hk.basicdata.service.impl;
 
 import com.hk.basicdata.domain.ProductionLine;
+import com.hk.basicdata.domain.dto.ProductionLineDTO;
+import com.hk.basicdata.domain.vo.ProductionLineVO;
+import com.hk.basicdata.convert.ProductionLineConvert;
 import com.hk.basicdata.mapper.ProductionLineMapper;
 import com.hk.basicdata.service.IProductionLineService;
 import com.hk.common.core.mybatis.service.BatchServiceImpl;
@@ -21,11 +24,11 @@ import java.util.List;
 public class ProductionLineServiceImpl extends BatchServiceImpl<ProductionLineMapper, ProductionLine>
         implements IProductionLineService {
 
-    /**
-     * 产线信息数据访问接口。
-     */
     @Resource
     private ProductionLineMapper productionLineMapper;
+
+    @Resource
+    private ProductionLineConvert productionLineConvert;
 
     /**
      * 根据条件查询产线列表。
@@ -34,8 +37,8 @@ public class ProductionLineServiceImpl extends BatchServiceImpl<ProductionLineMa
      * @return 产线信息列表
      */
     @Override
-    public List<ProductionLine> selectProductionLineList(ProductionLine productionLine) {
-        return productionLineMapper.selectProductionLineList(productionLine);
+    public List<ProductionLineVO> selectProductionLineList(ProductionLineDTO query) {
+        return productionLineMapper.selectProductionLineList(query);
     }
 
     /**
@@ -45,10 +48,13 @@ public class ProductionLineServiceImpl extends BatchServiceImpl<ProductionLineMa
      * @return 唯一时返回 true
      */
     @Override
-    public boolean checkLineCodeUnique(ProductionLine productionLine) {
+    public boolean checkLineCodeUnique(ProductionLineDTO dto) {
+        ProductionLine productionLine = productionLineConvert.toEntity(dto);
         Long productionLineId = StringUtils.isNull(productionLine.getId()) ? -1L : productionLine.getId();
-        ProductionLine existingProductionLine = productionLineMapper.selectByLineAndOrg(
+        ProductionLineVO source = productionLineMapper.selectByLineAndOrg(
                 productionLine.getLineCode(), productionLine.getOrgCode());
+        ProductionLine existingProductionLine = source == null
+                ? null : productionLineConvert.toEntityFromVo(source);
         return StringUtils.isNull(existingProductionLine)
                 || existingProductionLine.getId().longValue() == productionLineId.longValue();
     }

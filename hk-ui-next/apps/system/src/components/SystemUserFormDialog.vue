@@ -1,5 +1,7 @@
 <script lang="ts" setup>
 import SystemSelectField from './SystemSelectField.vue'
+import SystemDialog from './SystemDialog.vue'
+import SystemButton from './SystemButton.vue'
 
 import {computed, reactive, watch} from 'vue'
 import type {DeptNode, PostOption, RoleOption, UserFormPayload} from '@hk/core'
@@ -95,95 +97,84 @@ function handleSubmit() {
 </script>
 
 <template>
-  <div v-if="open" class="dialog-mask">
-    <section class="dialog-panel" data-column-access-managed>
-      <div class="dialog-header">
-        <div>
-          <p class="dialog-eyebrow">用户管理</p>
-          <h2 class="dialog-title">{{ title }}</h2>
-        </div>
-        <button class="dialog-close" @click="emit('close')">关闭</button>
-      </div>
-
-      <div class="dialog-grid">
-        <label v-if="canShowField('nickName')" class="dialog-field">
+  <SystemDialog :loading="loading" :open="open" :title="title" eyebrow="用户管理" @close="emit('close')"
+                @submit="handleSubmit">
+      <div class="system-dialog-grid" data-column-access-managed>
+        <label v-if="canShowField('nickName')" class="system-dialog-field">
           <span>昵称</span>
           <input v-model="form.nickName" placeholder="请输入昵称" type="text"/>
         </label>
 
-        <label v-if="canShowField('userName')" class="dialog-field">
+        <label v-if="canShowField('userName')" class="system-dialog-field">
           <span>用户名</span>
           <input v-model="form.userName" :disabled="Boolean(form.userId)" placeholder="请输入用户名" type="text"/>
         </label>
 
-        <label v-if="!form.userId && canShowField('password')" class="dialog-field">
+        <label v-if="!form.userId && canShowField('password')" class="system-dialog-field">
           <span>初始密码</span>
           <input v-model="form.password" placeholder="请输入初始密码" type="password"/>
         </label>
 
-        <label v-if="!form.userId && canShowField('userType')" class="dialog-field">
+        <label v-if="!form.userId && canShowField('userType')" class="system-dialog-field">
           <span>用户类型</span>
           <SystemSelectField v-model="form.userType"
                              :options="[{value:'00',label:'系统平台'},{value:'01',label:'业务平台'}]"
                              placeholder="请选择"/>
         </label>
 
-        <label v-if="canShowField('phonenumber')" class="dialog-field">
+        <label v-if="canShowField('phonenumber')" class="system-dialog-field">
           <span>手机号码</span>
           <input v-model="form.phonenumber" placeholder="请输入手机号码" type="text"/>
         </label>
 
-        <label v-if="canShowField('email')" class="dialog-field">
+        <label v-if="canShowField('email')" class="system-dialog-field">
           <span>邮箱</span>
           <input v-model="form.email" placeholder="请输入邮箱" type="text"/>
         </label>
 
-        <label v-if="canShowField('deptId', 'deptName', 'dept')" class="dialog-field">
+        <label v-if="canShowField('deptId', 'deptName', 'dept')" class="system-dialog-field">
           <span>部门</span>
           <SystemSelectField v-model="form.deptId" :options="flattenedDeptOptions" option-label="label"
                              option-value="id" placeholder="请选择"/>
         </label>
 
-        <label v-if="canShowField('sex')" class="dialog-field">
+        <label v-if="canShowField('sex')" class="system-dialog-field">
           <span>性别</span>
           <SystemSelectField v-model="form.sex"
                              :options="[{value:'0',label:'男'},{value:'1',label:'女'},{value:'2',label:'未知'}]"
                              placeholder="请选择"/>
         </label>
 
-        <label v-if="canShowField('status')" class="dialog-field">
+        <label v-if="canShowField('status')" class="system-dialog-field">
           <span>状态</span>
           <SystemSelectField v-model="form.status" :options="[{value:'0',label:'启用'},{value:'1',label:'停用'}]"
                              placeholder="请选择"/>
         </label>
 
-        <label v-if="canShowField('postIds', 'postName', 'posts')" class="dialog-field dialog-field--full">
+        <label v-if="canShowField('postIds', 'postName', 'posts')" class="system-dialog-field system-dialog-field--full">
           <span>岗位</span>
           <SystemSelectField v-model="form.postIds" :options="postOptions" multiple option-label="postName"
                              option-value="postId" placeholder="请选择"/>
         </label>
 
-        <label v-if="canShowField('roleIds', 'roleName', 'roles')" class="dialog-field dialog-field--full">
+        <label v-if="canShowField('roleIds', 'roleName', 'roles')" class="system-dialog-field system-dialog-field--full">
           <span>角色</span>
           <SystemSelectField v-model="form.roleIds" :options="roleOptions" multiple option-label="roleName"
                              option-value="roleId" placeholder="请选择"/>
         </label>
 
-        <label v-if="canShowField('remark')" class="dialog-field dialog-field--full">
+        <label v-if="canShowField('remark')" class="system-dialog-field system-dialog-field--full">
           <span>备注</span>
           <textarea v-model="form.remark" placeholder="请输入备注" rows="4"></textarea>
         </label>
       </div>
-
-      <div class="dialog-actions">
-        <button :disabled="loading" class="dialog-submit" @click="handleSubmit">{{
-            loading ? '提交中...' : '提交'
-          }}
-        </button>
-        <button class="dialog-cancel" @click="emit('close')">取消</button>
-      </div>
-    </section>
-  </div>
+      <template #footer="{close, submit}">
+        <SystemButton size="dialog" variant="ghost" @click="close">取消</SystemButton>
+        <SystemButton :disabled="loading" size="dialog" variant="primary" @click="submit">
+          {{ loading ? '提交中...' : '提交' }}
+        </SystemButton>
+      </template>
+  </SystemDialog>
 </template>
 
 <style scoped>
@@ -289,4 +280,3 @@ function handleSubmit() {
   }
 }
 </style>
-

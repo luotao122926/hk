@@ -3,6 +3,7 @@ package com.hk.common.log.service.impl;
 import com.hk.common.core.mybatis.service.BatchServiceImpl;
 import com.hk.common.log.domain.OperLog;
 import com.hk.common.log.domain.dto.OperLogDTO;
+import com.hk.common.log.domain.vo.OperLogVO;
 import com.hk.common.log.mapper.OperLogMapper;
 import com.hk.common.log.service.IOperLogService;
 import jakarta.annotation.Resource;
@@ -29,7 +30,7 @@ public class OperLogServiceImpl extends BatchServiceImpl<OperLogMapper, OperLog>
      * @return 操作日志列表
      */
     @Override
-    public List<OperLog> selectOperLogList(OperLogDTO query) {
+    public List<OperLogVO> selectOperLogList(OperLogDTO query) {
         return operLogMapper.selectOperLogList(query);
     }
 

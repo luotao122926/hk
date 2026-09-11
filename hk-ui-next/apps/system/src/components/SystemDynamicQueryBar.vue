@@ -121,8 +121,14 @@ function reset() {
       </SystemButton>
       <slot name="actions"/>
       <SystemMoreActions>
-        <button data-button-access-ignore="true" type="button" @click="dialogOpen = true">查询字段设置</button>
-        <button data-button-name="重置" type="button" @click="reset">重置</button>
+        <SystemButton
+            data-button-access-ignore="true"
+            variant="ghost"
+            @click="dialogOpen = true"
+        >
+          查询字段设置
+        </SystemButton>
+        <SystemButton data-button-name="重置" variant="ghost" @click="reset">重置</SystemButton>
         <slot name="moreActions"/>
       </SystemMoreActions>
     </div>

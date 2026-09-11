@@ -4,7 +4,7 @@ import {AppShell} from '@hk/ui/shell'
 import {getService, runtimeEnv} from '@hk/config/runtime'
 import {formatDisplayTime} from '@hk/core'
 import SystemButton from '../components/SystemButton.vue'
-import SystemExcelActions from '../components/SystemExcelActions.vue'
+import SystemExcelActions from '../components/SystemPlatformExcelActions.vue'
 import SystemSelectField from '../components/SystemSelectField.vue'
 import SystemDatePicker from '../components/SystemDatePicker.vue'
 import SystemPagination from '../components/SystemPagination.vue'
@@ -243,31 +243,9 @@ onMounted(fetchLogininfors)
   padding: 10px 12px;
 }
 
-.login-table-wrap {
-  min-height: 0;
-}
 
-.login-table {
-  width: 100%;
-  table-layout: fixed;
-  border-collapse: separate;
-  border-spacing: 0;
-}
 
-.login-table th, .login-table td {
-  padding: 12px 10px;
-  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
-  text-align: left;
-  font-size: 13px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
 
-.login-table th {
-  color: #475569;
-  font-weight: 700;
-}
 
 .login-status {
   display: inline-flex;

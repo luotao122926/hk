@@ -1,6 +1,8 @@
 package com.hk.basicdata.mapper;
 
 import com.hk.basicdata.domain.Customer;
+import com.hk.basicdata.domain.dto.CustomerDTO;
+import com.hk.basicdata.domain.vo.CustomerVO;
 import com.hk.common.core.mybatis.mapper.BatchMapper;
 
 import java.util.List;
@@ -19,7 +21,7 @@ public interface CustomerMapper extends BatchMapper<Customer> {
      * @param customer 鏌ヨ鏉′欢
      * @return 瀹㈡埛淇℃伅鍒楄〃
      */
-    List<Customer> selectCustomerList(Customer customer);
+    List<CustomerVO> selectCustomerList(CustomerDTO query);
 
     /**
      * 鏍规嵁瀹㈡埛缂栫爜鏌ヨ瀹㈡埛淇℃伅銆?     *
@@ -27,5 +29,5 @@ public interface CustomerMapper extends BatchMapper<Customer> {
      * @param customerCode 瀹㈡埛缂栫爜
      * @return 瀹㈡埛淇℃伅锛屼笉瀛樺湪鏃惰繑鍥炵┖
      */
-    Customer selectByCustomerCode(String customerCode);
+    CustomerVO selectByCustomerCode(String customerCode);
 }

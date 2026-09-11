@@ -3,7 +3,7 @@ import {computed, inject, onMounted} from 'vue'
 import {AppShell} from '@hk/ui/shell'
 import {getService, runtimeEnv} from '@hk/config/runtime'
 import SystemDynamicQueryBar from '../components/SystemDynamicQueryBar.vue'
-import SystemExcelActions from '../components/SystemExcelActions.vue'
+import SystemExcelActions from '../components/SystemPlatformExcelActions.vue'
 import SystemPagination from '../components/SystemPagination.vue'
 import SystemAuditTableColumns from '../components/SystemAuditTableColumns.vue'
 import {SYSTEM_PAGE_ACCESS_KEY} from '../composables/systemPageAccess'
@@ -143,35 +143,6 @@ onMounted(fetchLogs)
   background: #fef2f2;
   color: #b91c1c;
 }
-
-.log-table-wrap {
-  min-height: 0;
-  flex: 1;
-}
-
-.log-table {
-  width: 100%;
-  table-layout: fixed;
-  border-collapse: collapse;
-}
-
-.log-table th,
-.log-table td {
-  min-width: 0;
-  padding: 12px 10px;
-  border-bottom: 1px solid rgba(148, 163, 184, .2);
-  text-align: left;
-  font-size: 13px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.log-table th {
-  color: #475569;
-  font-weight: 700;
-}
-
 .log-empty {
   padding: 28px 0 8px;
   color: #64748b;

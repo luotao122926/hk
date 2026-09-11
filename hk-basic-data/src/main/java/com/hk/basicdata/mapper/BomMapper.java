@@ -1,6 +1,8 @@
 package com.hk.basicdata.mapper;
 
 import com.hk.basicdata.domain.Bom;
+import com.hk.basicdata.domain.dto.BomDTO;
+import com.hk.basicdata.domain.vo.BomVO;
 import com.hk.common.core.mybatis.mapper.BatchMapper;
 import org.apache.ibatis.annotations.Param;
 
@@ -20,7 +22,7 @@ public interface BomMapper extends BatchMapper<Bom> {
      * @param bom 查询条件
      * @return 标准BOM数据列表
      */
-    List<Bom> selectBomList(Bom bom);
+    List<BomVO> selectBomList(BomDTO query);
 
     /**
      * 根据父件、物料和版本查询标准BOM数据。
@@ -30,7 +32,7 @@ public interface BomMapper extends BatchMapper<Bom> {
      * @param version            版本号
      * @return 标准BOM数据，不存在时返回空
      */
-    Bom selectByBusinessKey(@Param("parentMaterialCode") String parentMaterialCode,
-                            @Param("materialCode") String materialCode,
-                            @Param("version") String version);
+    BomVO selectByBusinessKey(@Param("parentMaterialCode") String parentMaterialCode,
+                              @Param("materialCode") String materialCode,
+                              @Param("version") String version);
 }

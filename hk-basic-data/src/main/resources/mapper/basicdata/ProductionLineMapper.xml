@@ -96,8 +96,8 @@
         end
     </sql>
 
-    <select id="selectProductionLineList" parameterType="com.hk.basicdata.domain.ProductionLine"
-            resultMap="ProductionLineResult">
+    <select id="selectProductionLineList" parameterType="com.hk.basicdata.domain.dto.ProductionLineDTO"
+            resultMap="ProductionLineVOResult">
         select
         <include refid="productionLineColumns"/>
         from production_line
@@ -129,7 +129,7 @@
         </where>
     </select>
 
-    <select id="selectByLineAndOrg" resultMap="ProductionLineResult">
+    <select id="selectByLineAndOrg" resultMap="ProductionLineVOResult">
         select
         <include refid="productionLineColumns"/>
         from production_line

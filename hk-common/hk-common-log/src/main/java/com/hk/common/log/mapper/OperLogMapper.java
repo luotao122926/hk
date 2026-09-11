@@ -3,6 +3,7 @@ package com.hk.common.log.mapper;
 import com.hk.common.core.mybatis.mapper.BatchMapper;
 import com.hk.common.log.domain.OperLog;
 import com.hk.common.log.domain.dto.OperLogDTO;
+import com.hk.common.log.domain.vo.OperLogVO;
 import org.apache.ibatis.annotations.Mapper;
 
 import java.util.List;
@@ -22,7 +23,7 @@ public interface OperLogMapper extends BatchMapper<OperLog> {
      * @param query 查询条件
      * @return 操作日志列表
      */
-    List<OperLog> selectOperLogList(OperLogDTO query);
+    List<OperLogVO> selectOperLogList(OperLogDTO query);
 
     /**
      * 清空操作日志。

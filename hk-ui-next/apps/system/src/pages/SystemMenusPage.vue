@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import {onMounted} from 'vue'
 import {AppShell} from '@hk/ui/shell'
+import {SystemRowActions} from '@hk/ui'
 import {showNotice} from '@hk/core'
 import {getService, runtimeEnv} from '@hk/config/runtime'
 import SystemDynamicQueryBar from '../components/SystemDynamicQueryBar.vue'
@@ -11,7 +12,7 @@ import SystemAuditTableColumns from '../components/SystemAuditTableColumns.vue'
 import SystemIcon from '../components/SystemIcon.vue'
 import SystemMoreActions from '../components/SystemMoreActions.vue'
 import SystemButton from '../components/SystemButton.vue'
-import SystemExcelActions from '../components/SystemExcelActions.vue'
+import SystemExcelActions from '../components/SystemPlatformExcelActions.vue'
 import {useSystemMenus} from '../composables/useSystemMenus'
 
 const service = getService('system')
@@ -184,7 +185,7 @@ onMounted(async () => {
               </td>
               <SystemAuditTableColumns :row="item.row" mode="cells"/>
               <td>
-                <div class="menu-row-actions">
+                <SystemRowActions>
                   <SystemButton data-button-name="编辑" variant="ghost" @click="openEditForm(item.row.menuId || '')">
                     编辑
                   </SystemButton>
@@ -198,7 +199,7 @@ onMounted(async () => {
                     <SystemButton data-button-name="复制" variant="ghost" @click="openCopyForm(item.row)">复制
                     </SystemButton>
                   </SystemMoreActions>
-                </div>
+                </SystemRowActions>
               </td>
             </tr>
             </tbody>
@@ -257,28 +258,9 @@ onMounted(async () => {
   padding: 10px 12px;
 }
 
-.menu-table-wrap {
-  overflow: visible;
-}
 
-.menu-table {
-  width: 100%;
-  table-layout: fixed;
-  border-collapse: collapse;
-}
 
-.menu-table th, .menu-table td {
-  padding: 12px 10px;
-  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
-  text-align: left;
-  font-size: 13px;
-  vertical-align: middle;
-}
 
-.menu-table th {
-  color: #475569;
-  font-weight: 700;
-}
 
 .menu-name {
   display: flex;
@@ -313,12 +295,6 @@ onMounted(async () => {
   color: #991b1b;
 }
 
-.menu-row-actions {
-  display: flex;
-  gap: 6px;
-  flex-wrap: nowrap;
-  white-space: nowrap;
-}
 
 .menu-empty {
   padding: 28px 0 8px;
@@ -327,9 +303,5 @@ onMounted(async () => {
 }
 
 @media (max-width: 760px) {
-  .menu-table th, .menu-table td {
-    padding: 10px 8px;
-    font-size: 12px;
-  }
 }
 </style>

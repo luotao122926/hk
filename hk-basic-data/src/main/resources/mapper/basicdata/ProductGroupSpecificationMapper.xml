@@ -96,8 +96,8 @@
     </sql>
 
     <select id="selectProductGroupSpecificationList"
-            parameterType="com.hk.basicdata.domain.ProductGroupSpecification"
-            resultMap="ProductGroupSpecificationResult">
+            parameterType="com.hk.basicdata.domain.dto.ProductGroupSpecificationDTO"
+            resultMap="ProductGroupSpecificationVOResult">
         select
         <include refid="productGroupSpecificationColumns"/>
         from product_group_specification
@@ -129,7 +129,7 @@
         </where>
     </select>
 
-    <select id="selectByProductGroupAndSpecification" resultMap="ProductGroupSpecificationResult">
+    <select id="selectByProductGroupAndSpecification" resultMap="ProductGroupSpecificationVOResult">
         select
         <include refid="productGroupSpecificationColumns"/>
         from product_group_specification

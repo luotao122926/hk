@@ -80,8 +80,8 @@
         end
     </sql>
 
-    <select id="selectOrganizationList" parameterType="com.hk.basicdata.domain.Organization"
-            resultMap="OrganizationResult">
+    <select id="selectOrganizationList" parameterType="com.hk.basicdata.domain.dto.OrganizationDTO"
+            resultMap="OrganizationVOResult">
         select
         <include refid="organizationColumns"/>
         from organization
@@ -107,14 +107,14 @@
         </where>
     </select>
 
-    <select id="selectOrganizationOptions" resultMap="OrganizationResult">
+    <select id="selectOrganizationOptions" resultMap="OrganizationVOResult">
         select
         <include refid="organizationColumns"/>
         from organization
         order by org_name asc, id asc
     </select>
 
-    <select id="selectByOrgCode" parameterType="java.lang.String" resultMap="OrganizationResult">
+    <select id="selectByOrgCode" parameterType="java.lang.String" resultMap="OrganizationVOResult">
         select
         <include refid="organizationColumns"/>
         from organization

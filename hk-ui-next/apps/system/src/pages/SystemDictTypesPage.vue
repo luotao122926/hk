@@ -2,9 +2,10 @@
 import {onMounted} from 'vue'
 import {useRouter} from 'vue-router'
 import {AppShell} from '@hk/ui/shell'
+import {SystemRowActions} from '@hk/ui'
 import {getService, runtimeEnv} from '@hk/config/runtime'
 import {showNotice} from '@hk/core'
-import SystemExcelActions from '../components/SystemExcelActions.vue'
+import SystemExcelActions from '../components/SystemPlatformExcelActions.vue'
 import SystemDynamicQueryBar from '../components/SystemDynamicQueryBar.vue'
 import SystemPagination from '../components/SystemPagination.vue'
 import SystemAuditTableColumns from '../components/SystemAuditTableColumns.vue'
@@ -144,7 +145,7 @@ onMounted(fetchDictTypes)
               </td>
               <SystemAuditTableColumns :fields="['createBy', 'createTime', 'remark']" :row="row" mode="cells"/>
               <td>
-                <div class="dict-row-actions">
+                <SystemRowActions>
                   <SystemButton data-button-name="编辑" variant="ghost" @click="openEditForm(row.dictId || '')">编辑
                   </SystemButton>
                   <SystemButton data-button-name="删除" variant="danger" @click="handleDelete(row.dictId || '')">删除
@@ -154,7 +155,7 @@ onMounted(fetchDictTypes)
                       数据项
                     </SystemButton>
                   </SystemMoreActions>
-                </div>
+                </SystemRowActions>
               </td>
             </tr>
             </tbody>
@@ -204,26 +205,9 @@ onMounted(fetchDictTypes)
   padding: 10px 12px;
 }
 
-.dict-table-wrap {
-  overflow: visible;
-}
 
-.dict-table {
-  width: 100%;
-  border-collapse: collapse;
-}
 
-.dict-table th, .dict-table td {
-  padding: 12px 10px;
-  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
-  text-align: left;
-  font-size: 13px;
-}
 
-.dict-table th {
-  color: #475569;
-  font-weight: 700;
-}
 
 .dict-status {
   display: inline-flex;
@@ -244,11 +228,6 @@ onMounted(fetchDictTypes)
   color: #991b1b;
 }
 
-.dict-row-actions {
-  display: flex;
-  gap: 6px;
-  flex-wrap: nowrap;
-}
 
 .dict-empty {
   padding: 28px 0 8px;
@@ -256,4 +235,3 @@ onMounted(fetchDictTypes)
   text-align: center;
 }
 </style>
-

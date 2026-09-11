@@ -1,11 +1,13 @@
 package com.hk.basicdata.service.excel;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.hk.basicdata.convert.WarehouseConvert;
 import com.hk.basicdata.domain.Organization;
 import com.hk.basicdata.domain.Warehouse;
 import com.hk.basicdata.domain.excel.WarehouseExcel;
 import com.hk.basicdata.service.IOrganizationService;
 import com.hk.basicdata.service.IWarehouseService;
+import com.hk.common.core.excel.converter.ExcelModelMapper;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
 import com.hk.common.core.excel.importer.service.AbstractExcelService;
 import jakarta.annotation.Resource;
@@ -22,10 +24,13 @@ import java.util.Map;
  * @date 2026-09-09 11:00:00
  */
 @Service
-public class WarehouseExcelService extends AbstractExcelService<Warehouse, IWarehouseService> {
+public class WarehouseExcelService extends AbstractExcelService<WarehouseExcel, Warehouse, IWarehouseService> {
 
     @Resource
     private IWarehouseService warehouseService;
+
+    @Resource
+    private WarehouseConvert warehouseConvert;
 
     @Resource
     private IOrganizationService organizationService;
@@ -47,13 +52,29 @@ public class WarehouseExcelService extends AbstractExcelService<Warehouse, IWare
 
     @Override
     @SuppressWarnings("unchecked")
-    public Class<Warehouse> getEntityClass() {
-        return (Class<Warehouse>) (Class<?>) WarehouseExcel.class;
+    public Class<WarehouseExcel> getEntityClass() {
+        return WarehouseExcel.class;
     }
 
     @Override
-    public List<Warehouse> selectExportData(Warehouse query) {
-        return warehouseService.selectWarehouseList(query);
+    protected List<Warehouse> selectPersistenceData(Warehouse query) {
+        return warehouseConvert.toEntityListFromVoList(
+                warehouseService.selectWarehouseList(warehouseConvert.toDto(query)));
+    }
+
+    @Override
+    protected Warehouse convertToPersistence(WarehouseExcel source) {
+        return ExcelModelMapper.map(source, Warehouse.class);
+    }
+
+    @Override
+    protected WarehouseExcel convertToExcel(Warehouse source) {
+        return ExcelModelMapper.map(source, WarehouseExcel.class);
+    }
+
+    @Override
+    protected Class<Warehouse> getPersistenceClass() {
+        return Warehouse.class;
     }
 
     @Override

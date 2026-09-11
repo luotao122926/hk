@@ -22,6 +22,7 @@ import org.springframework.http.MediaType;
 import org.springframework.web.bind.ServletRequestDataBinder;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+import tools.jackson.databind.ObjectMapper;
 
 import java.io.IOException;
 import java.util.List;
@@ -45,6 +46,9 @@ public class CommonController {
 
     @Resource
     private CommonEnumFactory commonEnumFactory;
+
+    @Resource
+    private ObjectMapper objectMapper;
 
     /**
      * 通过公共 Excel 策略导入文件数据。
@@ -71,18 +75,32 @@ public class CommonController {
      * @param businessType  导入业务类型
      * @param dataList      导入实体数据
      * @param updateSupport 是否支持更新
-     * @param <T>           导入实体类型
      * @return 导入结果
      */
     @PostMapping(value = "/import/data/{businessType}", consumes = MediaType.APPLICATION_JSON_VALUE)
-    @SuppressWarnings("unchecked")
-    public <T> AjaxResult importEntityData(@PathVariable String businessType,
-                                           @RequestBody List<T> dataList,
-                                           @RequestParam(value = "updateSupport", defaultValue = "false") boolean updateSupport) {
-        ImportStrategy<T> strategy =
-                (ImportStrategy<T>) excelStrategyRegistry.requireImportStrategy(businessType);
-        ImportResult result = strategy.importData(dataList, updateSupport, resolveOperName());
+    public AjaxResult importEntityData(@PathVariable String businessType,
+                                       @RequestBody List<Object> dataList,
+                                       @RequestParam(value = "updateSupport", defaultValue = "false") boolean updateSupport) {
+        ImportStrategy<?> strategy = excelStrategyRegistry.requireImportStrategy(businessType);
+        List<?> excelData = dataList == null ? List.of() : dataList.stream()
+                .map(item -> objectMapper.convertValue(item, strategy.getEntityClass()))
+                .toList();
+        ImportResult result = importExcelData(strategy, excelData, updateSupport);
         return AjaxResult.success(result.getMessage(), result);
+    }
+
+    /**
+     * 调用指定Excel模型策略执行集合导入。
+     *
+     * @param strategy      Excel导入策略
+     * @param excelData     Excel模型集合
+     * @param updateSupport 是否支持更新
+     * @return 导入结果
+     */
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    private ImportResult importExcelData(ImportStrategy<?> strategy, List<?> excelData,
+                                         boolean updateSupport) {
+        return ((ImportStrategy) strategy).importData(excelData, updateSupport, resolveOperName());
     }
 
     /**
@@ -123,9 +141,9 @@ public class CommonController {
      *
      * @param response    HTTP 响应
      * @param strategy    Excel 导出策略
-     * @param query       业务查询对象
+     * @param query       Excel模型查询对象
      * @param currentPage 是否仅导出当前页
-     * @param <T>         业务实体类型
+     * @param <T>         Excel模型类型
      */
     private <T> void export(HttpServletResponse response, ExportStrategy<T> strategy, Object query,
                             boolean currentPage) throws IOException {

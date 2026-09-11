@@ -1,11 +1,13 @@
 package com.hk.basicdata.service.excel;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.hk.basicdata.convert.ProductGroupSpecificationConvert;
 import com.hk.basicdata.domain.ProductGroup;
 import com.hk.basicdata.domain.ProductGroupSpecification;
 import com.hk.basicdata.domain.excel.ProductGroupSpecificationExcel;
 import com.hk.basicdata.service.IProductGroupService;
 import com.hk.basicdata.service.IProductGroupSpecificationService;
+import com.hk.common.core.excel.converter.ExcelModelMapper;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
 import com.hk.common.core.excel.importer.service.AbstractExcelService;
 import jakarta.annotation.Resource;
@@ -23,10 +25,13 @@ import java.util.Map;
  */
 @Service
 public class ProductGroupSpecificationExcelService
-        extends AbstractExcelService<ProductGroupSpecification, IProductGroupSpecificationService> {
+        extends AbstractExcelService<ProductGroupSpecificationExcel, ProductGroupSpecification, IProductGroupSpecificationService> {
 
     @Resource
     private IProductGroupSpecificationService productGroupSpecificationService;
+
+    @Resource
+    private ProductGroupSpecificationConvert productGroupSpecificationConvert;
 
     @Resource
     private IProductGroupService productGroupService;
@@ -48,13 +53,30 @@ public class ProductGroupSpecificationExcelService
 
     @Override
     @SuppressWarnings("unchecked")
-    public Class<ProductGroupSpecification> getEntityClass() {
-        return (Class<ProductGroupSpecification>) (Class<?>) ProductGroupSpecificationExcel.class;
+    public Class<ProductGroupSpecificationExcel> getEntityClass() {
+        return ProductGroupSpecificationExcel.class;
     }
 
     @Override
-    public List<ProductGroupSpecification> selectExportData(ProductGroupSpecification query) {
-        return productGroupSpecificationService.selectProductGroupSpecificationList(query);
+    protected List<ProductGroupSpecification> selectPersistenceData(ProductGroupSpecification query) {
+        return productGroupSpecificationConvert.toEntityListFromVoList(
+                productGroupSpecificationService.selectProductGroupSpecificationList(
+                        productGroupSpecificationConvert.toDto(query)));
+    }
+
+    @Override
+    protected ProductGroupSpecification convertToPersistence(ProductGroupSpecificationExcel source) {
+        return ExcelModelMapper.map(source, ProductGroupSpecification.class);
+    }
+
+    @Override
+    protected ProductGroupSpecificationExcel convertToExcel(ProductGroupSpecification source) {
+        return ExcelModelMapper.map(source, ProductGroupSpecificationExcel.class);
+    }
+
+    @Override
+    protected Class<ProductGroupSpecification> getPersistenceClass() {
+        return ProductGroupSpecification.class;
     }
 
     @Override

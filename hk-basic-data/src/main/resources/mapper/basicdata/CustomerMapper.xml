@@ -94,8 +94,8 @@
         end
     </sql>
 
-    <select id="selectCustomerList" parameterType="com.hk.basicdata.domain.Customer"
-            resultMap="CustomerResult">
+    <select id="selectCustomerList" parameterType="com.hk.basicdata.domain.dto.CustomerDTO"
+            resultMap="CustomerVOResult">
         select
         <include refid="customerColumns"/>
         from customer
@@ -127,7 +127,7 @@
         </where>
     </select>
 
-    <select id="selectByCustomerCode" parameterType="java.lang.String" resultMap="CustomerResult">
+    <select id="selectByCustomerCode" parameterType="java.lang.String" resultMap="CustomerVOResult">
         select
         <include refid="customerColumns"/>
         from customer

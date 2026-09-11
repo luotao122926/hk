@@ -1,11 +1,13 @@
 package com.hk.basicdata.service.excel;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.hk.basicdata.convert.ProductionLineConvert;
 import com.hk.basicdata.domain.Organization;
 import com.hk.basicdata.domain.ProductionLine;
 import com.hk.basicdata.domain.excel.ProductionLineExcel;
 import com.hk.basicdata.service.IOrganizationService;
 import com.hk.basicdata.service.IProductionLineService;
+import com.hk.common.core.excel.converter.ExcelModelMapper;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
 import com.hk.common.core.excel.importer.service.AbstractExcelService;
 import com.hk.common.core.utils.StringUtils;
@@ -23,10 +25,13 @@ import java.util.Map;
  * @date 2026-09-09 11:00:00
  */
 @Service
-public class ProductionLineExcelService extends AbstractExcelService<ProductionLine, IProductionLineService> {
+public class ProductionLineExcelService extends AbstractExcelService<ProductionLineExcel, ProductionLine, IProductionLineService> {
 
     @Resource
     private IProductionLineService productionLineService;
+
+    @Resource
+    private ProductionLineConvert productionLineConvert;
 
     @Resource
     private IOrganizationService organizationService;
@@ -48,13 +53,29 @@ public class ProductionLineExcelService extends AbstractExcelService<ProductionL
 
     @Override
     @SuppressWarnings("unchecked")
-    public Class<ProductionLine> getEntityClass() {
-        return (Class<ProductionLine>) (Class<?>) ProductionLineExcel.class;
+    public Class<ProductionLineExcel> getEntityClass() {
+        return ProductionLineExcel.class;
     }
 
     @Override
-    public List<ProductionLine> selectExportData(ProductionLine query) {
-        return productionLineService.selectProductionLineList(query);
+    protected List<ProductionLine> selectPersistenceData(ProductionLine query) {
+        return productionLineConvert.toEntityListFromVoList(
+                productionLineService.selectProductionLineList(productionLineConvert.toDto(query)));
+    }
+
+    @Override
+    protected ProductionLine convertToPersistence(ProductionLineExcel source) {
+        return ExcelModelMapper.map(source, ProductionLine.class);
+    }
+
+    @Override
+    protected ProductionLineExcel convertToExcel(ProductionLine source) {
+        return ExcelModelMapper.map(source, ProductionLineExcel.class);
+    }
+
+    @Override
+    protected Class<ProductionLine> getPersistenceClass() {
+        return ProductionLine.class;
     }
 
     @Override

@@ -80,7 +80,7 @@
         end
     </sql>
 
-    <select id="selectToolList" parameterType="com.hk.basicdata.domain.dto.ToolDTO" resultMap="ToolResult">
+    <select id="selectToolList" parameterType="com.hk.basicdata.domain.dto.ToolDTO" resultMap="ToolVOResult">
         select
         <include refid="toolColumns"/>
         from tool
@@ -112,7 +112,7 @@
         </where>
     </select>
 
-    <select id="selectByToolCode" parameterType="java.lang.String" resultMap="ToolResult">
+    <select id="selectByToolCode" parameterType="java.lang.String" resultMap="ToolVOResult">
         select
         <include refid="toolColumns"/>
         from tool

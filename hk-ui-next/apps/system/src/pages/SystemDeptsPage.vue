@@ -1,11 +1,12 @@
 <script lang="ts" setup>
 import {onMounted} from 'vue'
 import {AppShell} from '@hk/ui/shell'
+import {SystemRowActions} from '@hk/ui'
 import {showNotice} from '@hk/core'
 import {getService, runtimeEnv} from '@hk/config/runtime'
 import SystemButton from '../components/SystemButton.vue'
 import SystemDynamicQueryBar from '../components/SystemDynamicQueryBar.vue'
-import SystemExcelActions from '../components/SystemExcelActions.vue'
+import SystemExcelActions from '../components/SystemPlatformExcelActions.vue'
 import SystemMoreActions from '../components/SystemMoreActions.vue'
 import SystemDeptFormDialog from '../components/SystemDeptFormDialog.vue'
 import SystemPagination from '../components/SystemPagination.vue'
@@ -158,7 +159,7 @@ onMounted(fetchDepts)
               </td>
               <SystemAuditTableColumns :fields="['createBy', 'createTime']" :row="item.row" mode="cells"/>
               <td>
-                <div class="dept-row-actions">
+                <SystemRowActions>
                   <SystemButton data-button-name="编辑" variant="ghost" @click="openEditForm(item.row.deptId || '')">
                     编辑
                   </SystemButton>
@@ -170,7 +171,7 @@ onMounted(fetchDepts)
                       新增子部门
                     </SystemButton>
                   </SystemMoreActions>
-                </div>
+                </SystemRowActions>
               </td>
             </tr>
             </tbody>
@@ -225,26 +226,9 @@ onMounted(fetchDepts)
   padding: 10px 12px;
 }
 
-.dept-table-wrap {
-  overflow: visible;
-}
 
-.dept-table {
-  width: 100%;
-  border-collapse: collapse;
-}
 
-.dept-table th, .dept-table td {
-  padding: 12px 10px;
-  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
-  text-align: left;
-  font-size: 13px;
-}
 
-.dept-table th {
-  color: #475569;
-  font-weight: 700;
-}
 
 .dept-name {
   display: inline-flex;
@@ -275,11 +259,6 @@ onMounted(fetchDepts)
   color: #991b1b;
 }
 
-.dept-row-actions {
-  display: flex;
-  gap: 6px;
-  flex-wrap: nowrap;
-}
 
 .dept-empty {
   padding: 28px 0 8px;
@@ -287,4 +266,3 @@ onMounted(fetchDepts)
   text-align: center;
 }
 </style>
-

@@ -2,14 +2,16 @@
 import {computed, onMounted, provide} from 'vue'
 import {type PermissionPage, usePagePermissions} from '@hk/core'
 import {resolvePageComponent} from '../../../shared/pageComponentRegistry'
-import {SYSTEM_PAGE_ACCESS_KEY} from '../../../system/src/composables/systemPageAccess'
-import {SYSTEM_BUTTON_ACCESS_KEY, vSystemButtonAccess} from '../../../system/src/directives/systemButtonAccess'
-import {vSystemColumnAccess} from '../../../system/src/directives/systemColumnAccess'
-import {vSystemTableLayout} from '../../../system/src/directives/systemTableLayout'
-import {vSystemTableSort} from '../../../system/src/directives/systemTableSort'
-import {vSystemTableTruncate} from '../../../system/src/directives/systemTableTruncate'
-import '../../../system/src/assets/system-ui.css'
-import '../../../basic-data/src/assets/basic-data-ui.css'
+import {
+  SYSTEM_BUTTON_ACCESS_KEY,
+  SYSTEM_PAGE_ACCESS_KEY,
+  vSystemButtonAccess,
+  vSystemColumnAccess,
+  vSystemTableLayout,
+  vSystemTableSort,
+  vSystemTableTruncate
+} from '../../../shared/systemPageRuntime'
+import '../../../shared/system-ui.css'
 
 const props = defineProps<{
   page: PermissionPage

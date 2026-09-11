@@ -2,6 +2,7 @@
 import {computed, inject, onMounted} from 'vue'
 import {useRouter} from 'vue-router'
 import {AppShell} from '@hk/ui/shell'
+import {SystemRowActions} from '@hk/ui'
 import {formatDisplayTime, showError, showNotice, type UserFormPayload, type UserRow} from '@hk/core'
 import {getService, runtimeEnv} from '@hk/config/runtime'
 import SystemUserDetailDrawer from '../components/SystemUserDetailDrawer.vue'
@@ -11,7 +12,7 @@ import SystemUserRoleDialog from '../components/SystemUserRoleDialog.vue'
 import SystemMoreActions from '../components/SystemMoreActions.vue'
 import SystemButton from '../components/SystemButton.vue'
 import SystemDynamicQueryBar from '../components/SystemDynamicQueryBar.vue'
-import SystemExcelActions from '../components/SystemExcelActions.vue'
+import SystemExcelActions from '../components/SystemPlatformExcelActions.vue'
 import SystemPagination from '../components/SystemPagination.vue'
 import {useSystemUsers} from '../composables/useSystemUsers'
 import {SYSTEM_PAGE_ACCESS_KEY} from '../composables/systemPageAccess'
@@ -241,7 +242,7 @@ onMounted(fetchUsers)
                 <template v-else>{{ getColumnValue(row, column.key) }}</template>
               </td>
               <td>
-                <div class="users-row-actions">
+                <SystemRowActions>
                   <SystemButton data-button-name="编辑" variant="ghost" @click="openEditForm(row.userId)">编辑
                   </SystemButton>
                   <SystemButton data-button-name="删除" variant="danger" @click="handleDelete(row.userId)">删除
@@ -257,7 +258,7 @@ onMounted(fetchUsers)
                       分配角色
                     </SystemButton>
                   </SystemMoreActions>
-                </div>
+                </SystemRowActions>
               </td>
             </tr>
             </tbody>
@@ -372,26 +373,9 @@ onMounted(fetchUsers)
   padding: 10px 12px;
 }
 
-.users-table-wrap {
-  overflow: visible;
-}
 
-.users-table {
-  width: 100%;
-  border-collapse: collapse;
-}
 
-.users-table th, .users-table td {
-  padding: 12px 10px;
-  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
-  text-align: left;
-  font-size: 13px;
-}
 
-.users-table th {
-  color: #475569;
-  font-weight: 700;
-}
 
 .users-status {
   display: inline-flex;
@@ -412,14 +396,6 @@ onMounted(fetchUsers)
   color: #991b1b;
 }
 
-.users-row-actions {
-  display: flex;
-  gap: 6px;
-  flex-wrap: nowrap;
-  align-items: center;
-  min-width: max-content;
-  overflow: visible;
-}
 
 .users-empty {
   padding: 28px 0 8px;
@@ -427,4 +403,3 @@ onMounted(fetchUsers)
   text-align: center;
 }
 </style>
-

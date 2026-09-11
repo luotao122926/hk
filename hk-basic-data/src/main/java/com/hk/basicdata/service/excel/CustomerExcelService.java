@@ -1,9 +1,11 @@
 package com.hk.basicdata.service.excel;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.hk.basicdata.convert.CustomerConvert;
 import com.hk.basicdata.domain.Customer;
 import com.hk.basicdata.domain.excel.CustomerExcel;
 import com.hk.basicdata.service.ICustomerService;
+import com.hk.common.core.excel.converter.ExcelModelMapper;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
 import com.hk.common.core.excel.importer.service.AbstractExcelService;
 import jakarta.annotation.Resource;
@@ -20,10 +22,13 @@ import java.util.Map;
  * @date 2026-09-09 11:00:00
  */
 @Service
-public class CustomerExcelService extends AbstractExcelService<Customer, ICustomerService> {
+public class CustomerExcelService extends AbstractExcelService<CustomerExcel, Customer, ICustomerService> {
 
     @Resource
     private ICustomerService customerService;
+
+    @Resource
+    private CustomerConvert customerConvert;
 
     @Override
     protected ICustomerService getService() {
@@ -42,13 +47,29 @@ public class CustomerExcelService extends AbstractExcelService<Customer, ICustom
 
     @Override
     @SuppressWarnings("unchecked")
-    public Class<Customer> getEntityClass() {
-        return (Class<Customer>) (Class<?>) CustomerExcel.class;
+    public Class<CustomerExcel> getEntityClass() {
+        return CustomerExcel.class;
     }
 
     @Override
-    public List<Customer> selectExportData(Customer query) {
-        return customerService.selectCustomerList(query);
+    protected List<Customer> selectPersistenceData(Customer query) {
+        return customerConvert.toEntityListFromVoList(
+                customerService.selectCustomerList(customerConvert.toDto(query)));
+    }
+
+    @Override
+    protected Customer convertToPersistence(CustomerExcel source) {
+        return ExcelModelMapper.map(source, Customer.class);
+    }
+
+    @Override
+    protected CustomerExcel convertToExcel(Customer source) {
+        return ExcelModelMapper.map(source, CustomerExcel.class);
+    }
+
+    @Override
+    protected Class<Customer> getPersistenceClass() {
+        return Customer.class;
     }
 
     @Override

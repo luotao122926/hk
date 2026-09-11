@@ -2,6 +2,9 @@ package com.hk.basicdata.service.impl;
 
 import com.hk.basicdata.domain.Item;
 import com.hk.basicdata.domain.ItemSpecification;
+import com.hk.basicdata.domain.dto.ItemSpecificationDTO;
+import com.hk.basicdata.domain.vo.ItemSpecificationVO;
+import com.hk.basicdata.convert.ItemSpecificationConvert;
 import com.hk.basicdata.mapper.ItemMapper;
 import com.hk.basicdata.mapper.ItemSpecificationMapper;
 import com.hk.basicdata.service.IItemSpecificationService;
@@ -24,15 +27,12 @@ import java.util.List;
 public class ItemSpecificationServiceImpl extends BatchServiceImpl<ItemSpecificationMapper, ItemSpecification>
         implements IItemSpecificationService {
 
-    /**
-     * 物料规格数据访问接口。
-     */
     @Resource
     private ItemSpecificationMapper itemSpecificationMapper;
 
-    /**
-     * 物料主数据访问接口。
-     */
+    @Resource
+    private ItemSpecificationConvert itemSpecificationConvert;
+
     @Resource
     private ItemMapper itemMapper;
 
@@ -43,8 +43,8 @@ public class ItemSpecificationServiceImpl extends BatchServiceImpl<ItemSpecifica
      * @return 物料规格列表
      */
     @Override
-    public List<ItemSpecification> selectItemSpecificationList(ItemSpecification itemSpecification) {
-        return itemSpecificationMapper.selectItemSpecificationList(itemSpecification);
+    public List<ItemSpecificationVO> selectItemSpecificationList(ItemSpecificationDTO query) {
+        return itemSpecificationMapper.selectItemSpecificationList(query);
     }
 
     /**
@@ -54,10 +54,12 @@ public class ItemSpecificationServiceImpl extends BatchServiceImpl<ItemSpecifica
      * @return 唯一时返回 true
      */
     @Override
-    public boolean checkSpecificationUnique(ItemSpecification itemSpecification) {
+    public boolean checkSpecificationUnique(ItemSpecificationDTO dto) {
+        ItemSpecification itemSpecification = itemSpecificationConvert.toEntity(dto);
         Long currentId = StringUtils.isNull(itemSpecification.getId()) ? -1L : itemSpecification.getId();
-        ItemSpecification existing = itemSpecificationMapper.selectByItemAndSpecification(
+        ItemSpecificationVO source = itemSpecificationMapper.selectByItemAndSpecification(
                 itemSpecification.getItemId(), itemSpecification.getSpecification());
+        ItemSpecification existing = source == null ? null : itemSpecificationConvert.toEntityFromVo(source);
         return StringUtils.isNull(existing) || existing.getId().longValue() == currentId.longValue();
     }
 

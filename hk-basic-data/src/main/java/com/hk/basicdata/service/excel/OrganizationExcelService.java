@@ -1,9 +1,11 @@
 package com.hk.basicdata.service.excel;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.hk.basicdata.convert.OrganizationConvert;
 import com.hk.basicdata.domain.Organization;
 import com.hk.basicdata.domain.excel.OrganizationExcel;
 import com.hk.basicdata.service.IOrganizationService;
+import com.hk.common.core.excel.converter.ExcelModelMapper;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
 import com.hk.common.core.excel.importer.service.AbstractExcelService;
 import jakarta.annotation.Resource;
@@ -20,10 +22,13 @@ import java.util.Map;
  * @date 2026-09-09 11:00:00
  */
 @Service
-public class OrganizationExcelService extends AbstractExcelService<Organization, IOrganizationService> {
+public class OrganizationExcelService extends AbstractExcelService<OrganizationExcel, Organization, IOrganizationService> {
 
     @Resource
     private IOrganizationService organizationService;
+
+    @Resource
+    private OrganizationConvert organizationConvert;
 
     @Override
     protected IOrganizationService getService() {
@@ -42,13 +47,29 @@ public class OrganizationExcelService extends AbstractExcelService<Organization,
 
     @Override
     @SuppressWarnings("unchecked")
-    public Class<Organization> getEntityClass() {
-        return (Class<Organization>) (Class<?>) OrganizationExcel.class;
+    public Class<OrganizationExcel> getEntityClass() {
+        return OrganizationExcel.class;
     }
 
     @Override
-    public List<Organization> selectExportData(Organization query) {
-        return organizationService.selectOrganizationList(query);
+    protected List<Organization> selectPersistenceData(Organization query) {
+        return organizationConvert.toEntityListFromVoList(
+                organizationService.selectOrganizationList(organizationConvert.toDto(query)));
+    }
+
+    @Override
+    protected Organization convertToPersistence(OrganizationExcel source) {
+        return ExcelModelMapper.map(source, Organization.class);
+    }
+
+    @Override
+    protected OrganizationExcel convertToExcel(Organization source) {
+        return ExcelModelMapper.map(source, OrganizationExcel.class);
+    }
+
+    @Override
+    protected Class<Organization> getPersistenceClass() {
+        return Organization.class;
     }
 
     @Override

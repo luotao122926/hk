@@ -189,7 +189,7 @@
     </sql>
 
     <select id="selectItemList" parameterType="com.hk.basicdata.domain.dto.ItemDTO"
-            resultMap="ItemResult">
+            resultMap="ItemVOResult">
         select
         <include refid="itemColumns"/>
         from item
@@ -272,7 +272,7 @@
         </where>
     </select>
 
-    <select id="selectByMaterialCode" parameterType="java.lang.String" resultMap="ItemResult">
+    <select id="selectByMaterialCode" parameterType="java.lang.String" resultMap="ItemVOResult">
         select
         <include refid="itemColumns"/>
         from item
@@ -280,7 +280,7 @@
         limit 1
     </select>
 
-    <select id="selectItemOptions" resultMap="ItemResult">
+    <select id="selectItemOptions" resultMap="ItemVOResult">
         select
         <include refid="itemColumns"/>
         from item

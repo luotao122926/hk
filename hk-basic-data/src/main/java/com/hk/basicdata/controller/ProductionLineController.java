@@ -3,6 +3,7 @@ package com.hk.basicdata.controller;
 import com.hk.basicdata.convert.ProductionLineConvert;
 import com.hk.basicdata.domain.ProductionLine;
 import com.hk.basicdata.domain.dto.ProductionLineDTO;
+import com.hk.basicdata.domain.vo.ProductionLineVO;
 import com.hk.basicdata.service.IProductionLineService;
 import com.hk.common.core.web.controller.BaseController;
 import com.hk.common.core.web.domain.AjaxResult;
@@ -17,24 +18,17 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 /**
- * 产线信息管理接口。
+ * 产线管理接口。
  *
  * @author hk
- * @date 2026-08-18 00:00:00
+ * @date 2026-09-09 11:00:00
  */
 @RestController
 @RequestMapping("/productionLine")
 public class ProductionLineController extends BaseController {
 
-    /**
-     * 产线信息服务。
-     */
     @Resource
     private IProductionLineService productionLineService;
-
-    /**
-     * 产线信息模型转换器。
-     */
     @Resource
     private ProductionLineConvert productionLineConvert;
 
@@ -46,10 +40,9 @@ public class ProductionLineController extends BaseController {
      */
     @GetMapping("/list")
     public TableDataInfo list(ProductionLineDTO query) {
-        ProductionLine productionLine = productionLineConvert.toEntity(query);
         startPage();
-        List<ProductionLine> list = productionLineService.selectProductionLineList(productionLine);
-        return getDataTable(list, productionLineConvert.toVoList(list));
+        List<ProductionLineVO> list = productionLineService.selectProductionLineList(query);
+        return getDataTable(list, list);
     }
 
     /**
@@ -73,7 +66,7 @@ public class ProductionLineController extends BaseController {
     @PostMapping("/add")
     public AjaxResult add(@Validated @RequestBody ProductionLineDTO dto) {
         ProductionLine productionLine = productionLineConvert.toEntity(dto);
-        if (!productionLineService.checkLineCodeUnique(productionLine)) {
+        if (!productionLineService.checkLineCodeUnique(dto)) {
             return error("新增产线'" + productionLine.getLineName() + "'失败，产线编码已存在");
         }
         productionLine.setCreateBy(SecurityUtils.getUsername());
@@ -90,7 +83,7 @@ public class ProductionLineController extends BaseController {
     @PutMapping("/edit")
     public AjaxResult edit(@Validated @RequestBody ProductionLineDTO dto) {
         ProductionLine productionLine = productionLineConvert.toEntity(dto);
-        if (!productionLineService.checkLineCodeUnique(productionLine)) {
+        if (!productionLineService.checkLineCodeUnique(dto)) {
             return error("修改产线'" + productionLine.getLineName() + "'失败，产线编码已存在");
         }
         productionLine.setUpdateBy(SecurityUtils.getUsername());

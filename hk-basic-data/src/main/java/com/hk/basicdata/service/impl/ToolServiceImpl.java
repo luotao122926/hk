@@ -2,6 +2,8 @@ package com.hk.basicdata.service.impl;
 
 import com.hk.basicdata.domain.Tool;
 import com.hk.basicdata.domain.dto.ToolDTO;
+import com.hk.basicdata.domain.vo.ToolVO;
+import com.hk.basicdata.convert.ToolConvert;
 import com.hk.basicdata.mapper.ToolMapper;
 import com.hk.basicdata.service.IToolService;
 import com.hk.common.core.mybatis.service.BatchServiceImpl;
@@ -21,11 +23,11 @@ import java.util.List;
 @Service
 public class ToolServiceImpl extends BatchServiceImpl<ToolMapper, Tool> implements IToolService {
 
-    /**
-     * 工具信息数据访问接口。
-     */
     @Resource
     private ToolMapper toolMapper;
+
+    @Resource
+    private ToolConvert toolConvert;
 
     /**
      * 根据条件查询工具信息列表。
@@ -34,20 +36,22 @@ public class ToolServiceImpl extends BatchServiceImpl<ToolMapper, Tool> implemen
      * @return 工具信息列表
      */
     @Override
-    public List<Tool> selectToolList(ToolDTO query) {
+    public List<ToolVO> selectToolList(ToolDTO query) {
         return toolMapper.selectToolList(query);
     }
 
     /**
      * 校验工具代码是否唯一。
      *
-     * @param tool 工具信息
+     * @param dto 工具信息
      * @return 唯一时返回 true
      */
     @Override
-    public boolean checkToolCodeUnique(Tool tool) {
+    public boolean checkToolCodeUnique(ToolDTO dto) {
+        Tool tool = toolConvert.toEntity(dto);
         Long currentId = StringUtils.isNull(tool.getId()) ? -1L : tool.getId();
-        Tool existing = toolMapper.selectByToolCode(tool.getToolCode());
+        ToolVO source = toolMapper.selectByToolCode(tool.getToolCode());
+        Tool existing = source == null ? null : toolConvert.toEntityFromVo(source);
         return StringUtils.isNull(existing) || existing.getId().longValue() == currentId.longValue();
     }
 

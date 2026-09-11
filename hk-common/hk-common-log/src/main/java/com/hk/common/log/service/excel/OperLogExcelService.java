@@ -1,9 +1,9 @@
 package com.hk.common.log.service.excel;
 
 import com.hk.common.core.excel.importer.service.AbstractExcelService;
+import com.hk.common.core.excel.converter.ExcelModelMapper;
 import com.hk.common.log.convert.OperLogConvert;
 import com.hk.common.log.domain.OperLog;
-import com.hk.common.log.domain.dto.OperLogDTO;
 import com.hk.common.log.domain.excel.OperLogExcel;
 import com.hk.common.log.service.IOperLogService;
 import jakarta.annotation.Resource;
@@ -18,7 +18,7 @@ import java.util.List;
  * @date 2026-09-02 00:00:00
  */
 @Service
-public class OperLogExcelService extends AbstractExcelService<OperLog, IOperLogService> {
+public class OperLogExcelService extends AbstractExcelService<OperLogExcel, OperLog, IOperLogService> {
 
     @Resource
     private IOperLogService operLogService;
@@ -63,8 +63,8 @@ public class OperLogExcelService extends AbstractExcelService<OperLog, IOperLogS
      */
     @Override
     @SuppressWarnings("unchecked")
-    public Class<OperLog> getEntityClass() {
-        return (Class<OperLog>) (Class<?>) OperLogExcel.class;
+    public Class<OperLogExcel> getEntityClass() {
+        return OperLogExcel.class;
     }
 
     /**
@@ -74,17 +74,23 @@ public class OperLogExcelService extends AbstractExcelService<OperLog, IOperLogS
      * @return 导出数据
      */
     @Override
-    public List<OperLog> selectExportData(OperLog query) {
-        return getService().selectOperLogList(operLogConvert.toDto(query));
+    protected List<OperLog> selectPersistenceData(OperLog query) {
+        return operLogConvert.toEntityListFromVoList(getService().selectOperLogList(operLogConvert.toDto(query)));
     }
 
-    /**
-     * 按请求条件查询导出数据。
-     *
-     * @param query 查询条件
-     * @return 导出数据
-     */
-    public List<OperLog> selectExportData(OperLogDTO query) {
-        return getService().selectOperLogList(query);
+    @Override
+    protected OperLog convertToPersistence(OperLogExcel source) {
+        return ExcelModelMapper.map(source, OperLog.class);
     }
+
+    @Override
+    protected OperLogExcel convertToExcel(OperLog source) {
+        return ExcelModelMapper.map(source, OperLogExcel.class);
+    }
+
+    @Override
+    protected Class<OperLog> getPersistenceClass() {
+        return OperLog.class;
+    }
+
 }

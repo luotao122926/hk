@@ -1,9 +1,11 @@
 package com.hk.basicdata.service.excel;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.hk.basicdata.convert.ProductGroupConvert;
 import com.hk.basicdata.domain.ProductGroup;
 import com.hk.basicdata.domain.excel.ProductGroupExcel;
 import com.hk.basicdata.service.IProductGroupService;
+import com.hk.common.core.excel.converter.ExcelModelMapper;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
 import com.hk.common.core.excel.importer.service.AbstractExcelService;
 import jakarta.annotation.Resource;
@@ -20,10 +22,13 @@ import java.util.Map;
  * @date 2026-09-09 11:00:00
  */
 @Service
-public class ProductGroupExcelService extends AbstractExcelService<ProductGroup, IProductGroupService> {
+public class ProductGroupExcelService extends AbstractExcelService<ProductGroupExcel, ProductGroup, IProductGroupService> {
 
     @Resource
     private IProductGroupService productGroupService;
+
+    @Resource
+    private ProductGroupConvert productGroupConvert;
 
     @Override
     protected IProductGroupService getService() {
@@ -42,13 +47,29 @@ public class ProductGroupExcelService extends AbstractExcelService<ProductGroup,
 
     @Override
     @SuppressWarnings("unchecked")
-    public Class<ProductGroup> getEntityClass() {
-        return (Class<ProductGroup>) (Class<?>) ProductGroupExcel.class;
+    public Class<ProductGroupExcel> getEntityClass() {
+        return ProductGroupExcel.class;
     }
 
     @Override
-    public List<ProductGroup> selectExportData(ProductGroup query) {
-        return productGroupService.selectProductGroupList(query);
+    protected List<ProductGroup> selectPersistenceData(ProductGroup query) {
+        return productGroupConvert.toEntityListFromVoList(
+                productGroupService.selectProductGroupList(productGroupConvert.toDto(query)));
+    }
+
+    @Override
+    protected ProductGroup convertToPersistence(ProductGroupExcel source) {
+        return ExcelModelMapper.map(source, ProductGroup.class);
+    }
+
+    @Override
+    protected ProductGroupExcel convertToExcel(ProductGroup source) {
+        return ExcelModelMapper.map(source, ProductGroupExcel.class);
+    }
+
+    @Override
+    protected Class<ProductGroup> getPersistenceClass() {
+        return ProductGroup.class;
     }
 
     @Override

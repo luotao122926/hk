@@ -2,6 +2,8 @@ package com.hk.basicdata.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.hk.basicdata.domain.Organization;
+import com.hk.basicdata.domain.dto.OrganizationDTO;
+import com.hk.basicdata.domain.vo.OrganizationVO;
 
 import java.util.List;
 
@@ -16,30 +18,30 @@ public interface IOrganizationService extends IService<Organization> {
     /**
      * 根据条件查询组织列表。
      *
-     * @param organization 查询条件
+     * @param query 查询条件
      * @return 组织信息列表
      */
-    List<Organization> selectOrganizationList(Organization organization);
+    List<OrganizationVO> selectOrganizationList(OrganizationDTO query);
 
     /**
      * 查询全部可选组织。
      *
      * @return 组织信息列表
      */
-    List<Organization> selectOrganizationOptions();
+    List<OrganizationVO> selectOrganizationOptions();
 
     /**
      * 校验组织代码是否唯一。
      *
-     * @param organization 组织信息
+     * @param dto 组织信息
      * @return 唯一时返回 true
      */
-    boolean checkOrgCodeUnique(Organization organization);
+    boolean checkOrgCodeUnique(OrganizationDTO dto);
 
     /**
      * 校验组织层级关系是否合法。
      *
-     * @param organization 组织信息
+     * @param dto 组织信息
      * @throws com.hk.common.core.exception.ServiceException 上级组织不存在或形成循环层级时抛出
      */
     void validateParent(Organization organization);

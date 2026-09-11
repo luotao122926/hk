@@ -1,11 +1,13 @@
 package com.hk.basicdata.service.excel;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.hk.basicdata.convert.ItemSpecificationConvert;
 import com.hk.basicdata.domain.Item;
 import com.hk.basicdata.domain.ItemSpecification;
 import com.hk.basicdata.domain.excel.ItemSpecificationExcel;
 import com.hk.basicdata.service.IItemService;
 import com.hk.basicdata.service.IItemSpecificationService;
+import com.hk.common.core.excel.converter.ExcelModelMapper;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
 import com.hk.common.core.excel.importer.service.AbstractExcelService;
 import jakarta.annotation.Resource;
@@ -23,10 +25,13 @@ import java.util.Map;
  */
 @Service
 public class ItemSpecificationExcelService
-        extends AbstractExcelService<ItemSpecification, IItemSpecificationService> {
+        extends AbstractExcelService<ItemSpecificationExcel, ItemSpecification, IItemSpecificationService> {
 
     @Resource
     private IItemSpecificationService itemSpecificationService;
+
+    @Resource
+    private ItemSpecificationConvert itemSpecificationConvert;
 
     @Resource
     private IItemService itemService;
@@ -48,13 +53,29 @@ public class ItemSpecificationExcelService
 
     @Override
     @SuppressWarnings("unchecked")
-    public Class<ItemSpecification> getEntityClass() {
-        return (Class<ItemSpecification>) (Class<?>) ItemSpecificationExcel.class;
+    public Class<ItemSpecificationExcel> getEntityClass() {
+        return ItemSpecificationExcel.class;
     }
 
     @Override
-    public List<ItemSpecification> selectExportData(ItemSpecification query) {
-        return itemSpecificationService.selectItemSpecificationList(query);
+    protected List<ItemSpecification> selectPersistenceData(ItemSpecification query) {
+        return itemSpecificationConvert.toEntityListFromVoList(
+                itemSpecificationService.selectItemSpecificationList(itemSpecificationConvert.toDto(query)));
+    }
+
+    @Override
+    protected ItemSpecification convertToPersistence(ItemSpecificationExcel source) {
+        return ExcelModelMapper.map(source, ItemSpecification.class);
+    }
+
+    @Override
+    protected ItemSpecificationExcel convertToExcel(ItemSpecification source) {
+        return ExcelModelMapper.map(source, ItemSpecificationExcel.class);
+    }
+
+    @Override
+    protected Class<ItemSpecification> getPersistenceClass() {
+        return ItemSpecification.class;
     }
 
     @Override

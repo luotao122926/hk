@@ -1,6 +1,8 @@
 package com.hk.basicdata.mapper;
 
 import com.hk.basicdata.domain.Warehouse;
+import com.hk.basicdata.domain.dto.WarehouseDTO;
+import com.hk.basicdata.domain.vo.WarehouseVO;
 import com.hk.common.core.mybatis.mapper.BatchMapper;
 
 import java.util.List;
@@ -19,7 +21,7 @@ public interface WarehouseMapper extends BatchMapper<Warehouse> {
      * @param warehouse 鏌ヨ鏉′欢
      * @return 浠撳簱淇℃伅鍒楄〃
      */
-    List<Warehouse> selectWarehouseList(Warehouse warehouse);
+    List<WarehouseVO> selectWarehouseList(WarehouseDTO query);
 
     /**
      * 鏍规嵁浠撳簱浠ｇ爜鏌ヨ浠撳簱淇℃伅銆?     *
@@ -27,5 +29,5 @@ public interface WarehouseMapper extends BatchMapper<Warehouse> {
      * @param warehouseCode 浠撳簱浠ｇ爜
      * @return 浠撳簱淇℃伅锛屼笉瀛樺湪鏃惰繑鍥炵┖
      */
-    Warehouse selectByWarehouseCode(String warehouseCode);
+    WarehouseVO selectByWarehouseCode(String warehouseCode);
 }

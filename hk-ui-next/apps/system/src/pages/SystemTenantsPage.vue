@@ -1,10 +1,11 @@
 <script lang="ts" setup>
 import {onMounted} from 'vue'
 import {AppShell} from '@hk/ui/shell'
+import {SystemRowActions} from '@hk/ui'
 import {showNotice} from '@hk/core'
 import {getService, runtimeEnv} from '@hk/config/runtime'
 import SystemDynamicQueryBar from '../components/SystemDynamicQueryBar.vue'
-import SystemExcelActions from '../components/SystemExcelActions.vue'
+import SystemExcelActions from '../components/SystemPlatformExcelActions.vue'
 import SystemButton from '../components/SystemButton.vue'
 import SystemPagination from '../components/SystemPagination.vue'
 import SystemAuditTableColumns from '../components/SystemAuditTableColumns.vue'
@@ -120,13 +121,13 @@ onMounted(fetchTenants)
               </td>
               <SystemAuditTableColumns :row="row" mode="cells"/>
               <td>
-                <div class="tenant-row-actions">
+                <SystemRowActions>
                   <SystemButton data-button-name="编辑" variant="ghost" @click="openEditForm(row.tenantId || '')">编辑
                   </SystemButton>
                   <SystemButton data-button-name="删除" variant="danger" @click="handleDelete(row.tenantId || '')">
                     删除
                   </SystemButton>
-                </div>
+                </SystemRowActions>
               </td>
             </tr>
             </tbody>
@@ -165,26 +166,9 @@ onMounted(fetchTenants)
   color: #b91c1c;
 }
 
-.tenant-table-wrap {
-  overflow: visible;
-}
 
-.tenant-table {
-  width: 100%;
-  border-collapse: collapse;
-}
 
-.tenant-table th, .tenant-table td {
-  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
-  padding: 12px 10px;
-  font-size: 13px;
-  text-align: left;
-}
 
-.tenant-table th {
-  color: #475569;
-  font-weight: 700;
-}
 
 .tenant-status {
   display: inline-flex;
@@ -205,11 +189,6 @@ onMounted(fetchTenants)
   color: #991b1b;
 }
 
-.tenant-row-actions {
-  display: flex;
-  gap: 6px;
-  flex-wrap: nowrap;
-}
 
 .tenant-empty {
   padding: 28px 0 8px;

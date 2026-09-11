@@ -9,7 +9,7 @@ import SystemRoleFormDialog from '../components/SystemRoleFormDialog.vue'
 import SystemRoleListPanel from '../components/SystemRoleListPanel.vue'
 import SystemRolePermissionPanel from '../components/SystemRolePermissionPanel.vue'
 import SystemRoleTenantScopeDialog from '../components/SystemRoleTenantScopeDialog.vue'
-import SystemExcelActions from '../components/SystemExcelActions.vue'
+import SystemExcelActions from '../components/SystemPlatformExcelActions.vue'
 import {useSystemRoles} from '../composables/useSystemRoles'
 
 const service = getService('system')

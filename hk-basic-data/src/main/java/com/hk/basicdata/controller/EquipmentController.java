@@ -3,6 +3,7 @@ package com.hk.basicdata.controller;
 import com.hk.basicdata.convert.EquipmentConvert;
 import com.hk.basicdata.domain.Equipment;
 import com.hk.basicdata.domain.dto.EquipmentDTO;
+import com.hk.basicdata.domain.vo.EquipmentVO;
 import com.hk.basicdata.service.IEquipmentService;
 import com.hk.common.core.web.controller.BaseController;
 import com.hk.common.core.web.domain.AjaxResult;
@@ -17,24 +18,17 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 /**
- * 设备信息管理接口。
+ * 设备管理接口。
  *
  * @author hk
- * @date 2026-08-19 10:00:00
+ * @date 2026-09-09 11:00:00
  */
 @RestController
 @RequestMapping("/equipment")
 public class EquipmentController extends BaseController {
 
-    /**
-     * 设备信息服务。
-     */
     @Resource
     private IEquipmentService equipmentService;
-
-    /**
-     * 设备信息模型转换器。
-     */
     @Resource
     private EquipmentConvert equipmentConvert;
 
@@ -47,8 +41,8 @@ public class EquipmentController extends BaseController {
     @GetMapping("/list")
     public TableDataInfo list(EquipmentDTO query) {
         startPage();
-        List<Equipment> list = equipmentService.selectEquipmentList(query);
-        return getDataTable(list, equipmentConvert.toVoList(list));
+        List<EquipmentVO> list = equipmentService.selectEquipmentList(query);
+        return getDataTable(list, list);
     }
 
     /**
@@ -72,7 +66,7 @@ public class EquipmentController extends BaseController {
     @PostMapping("/add")
     public AjaxResult add(@Validated @RequestBody EquipmentDTO dto) {
         Equipment equipment = equipmentConvert.toEntity(dto);
-        if (!equipmentService.checkEquipmentCodeUnique(equipment)) {
+        if (!equipmentService.checkEquipmentCodeUnique(dto)) {
             return error("新增设备'" + equipment.getEquipmentName() + "'失败，设备代码已存在");
         }
         equipment.setCreateBy(SecurityUtils.getUsername());
@@ -89,7 +83,7 @@ public class EquipmentController extends BaseController {
     @PutMapping("/edit")
     public AjaxResult edit(@Validated @RequestBody EquipmentDTO dto) {
         Equipment equipment = equipmentConvert.toEntity(dto);
-        if (!equipmentService.checkEquipmentCodeUnique(equipment)) {
+        if (!equipmentService.checkEquipmentCodeUnique(dto)) {
             return error("修改设备'" + equipment.getEquipmentName() + "'失败，设备代码已存在");
         }
         equipment.setUpdateBy(SecurityUtils.getUsername());

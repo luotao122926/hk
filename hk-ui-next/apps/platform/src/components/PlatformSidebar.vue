@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import {computed} from 'vue'
 import type {FavoritePage, PermissionMenu, PermissionPage, PermissionSystem} from '@hk/core'
-import {usePermissionSidebarTree} from '@hk/ui'
+import {SidebarCollapseButton, usePermissionSidebarTree} from '@hk/ui'
 import PlatformIcon from './PlatformIcon.vue'
 import PlatformFavorites from './PlatformFavorites.vue'
 import PlatformPageSearch from './PlatformPageSearch.vue'
@@ -61,23 +61,7 @@ function emitPageContextmenu(event: MouseEvent, menu: PermissionMenu, page: Perm
     <div class="platform-sidebar__header">
       <span v-if="collapsed" class="platform-sidebar__mark">HK</span>
       <p v-else class="platform-sidebar__system-name">{{ selectedSystem?.name || '业务管理平台' }}</p>
-      <button
-          :aria-label="collapsed ? '展开左侧菜单' : '收拢左侧菜单'"
-          :title="collapsed ? '展开左侧菜单' : '收拢左侧菜单'"
-          class="platform-sidebar__collapse"
-          type="button"
-          @click="collapsed = !collapsed"
-      >
-        <span
-            :class="{'is-collapsed': collapsed}"
-            aria-hidden="true"
-            class="platform-sidebar__collapse-icon"
-        >
-          <svg viewBox="0 0 24 24">
-            <path d="m15 18-6-6 6-6"/>
-          </svg>
-        </span>
-      </button>
+      <SidebarCollapseButton v-model:collapsed="collapsed"/>
     </div>
 
     <PlatformPageSearch
@@ -214,21 +198,6 @@ function emitPageContextmenu(event: MouseEvent, menu: PermissionMenu, page: Perm
   text-align: center;
 }
 
-.platform-sidebar__collapse {
-  width: 32px;
-  height: 32px;
-  flex: 0 0 32px;
-  display: grid;
-  place-items: center;
-  padding: 0;
-  border: 1px solid var(--hk-sidebar-border, rgba(226, 232, 240, .1));
-  border-radius: 9px;
-  background: var(--hk-sidebar-hover, rgba(7, 136, 181, .08));
-  color: var(--hk-sidebar-text, #dbeafe);
-  cursor: pointer;
-}
-
-.platform-sidebar__collapse-icon,
 .platform-menu__chevron {
   display: inline-flex;
   align-items: center;
@@ -238,15 +207,6 @@ function emitPageContextmenu(event: MouseEvent, menu: PermissionMenu, page: Perm
   line-height: 0;
 }
 
-.platform-sidebar__collapse-icon {
-  transition: transform 0.18s ease;
-}
-
-.platform-sidebar__collapse-icon.is-collapsed {
-  transform: rotate(180deg);
-}
-
-.platform-sidebar__collapse-icon svg,
 .platform-menu__chevron svg {
   display: block;
   width: 16px;
@@ -258,7 +218,6 @@ function emitPageContextmenu(event: MouseEvent, menu: PermissionMenu, page: Perm
   stroke-linejoin: round;
 }
 
-.platform-sidebar__collapse:hover,
 .platform-menu__trigger:hover,
 .platform-page-link:hover {
   background: var(--hk-sidebar-hover, rgba(7, 136, 181, .08));
@@ -431,7 +390,6 @@ function emitPageContextmenu(event: MouseEvent, menu: PermissionMenu, page: Perm
 @media (prefers-reduced-motion: reduce) {
   .platform-sidebar,
   .platform-page-link,
-  .platform-sidebar__collapse-icon,
   .platform-menu__chevron,
   .platform-submenu-enter-active,
   .platform-submenu-leave-active {
@@ -454,11 +412,6 @@ function emitPageContextmenu(event: MouseEvent, menu: PermissionMenu, page: Perm
 
   .platform-sidebar.is-collapsed .platform-sidebar__header {
     gap: 2px;
-  }
-
-  .platform-sidebar.is-collapsed .platform-sidebar__collapse {
-    width: 28px;
-    flex-basis: 28px;
   }
 
   .platform-sidebar.is-collapsed .platform-menu__trigger {

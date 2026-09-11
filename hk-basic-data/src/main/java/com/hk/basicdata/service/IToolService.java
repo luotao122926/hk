@@ -3,6 +3,7 @@ package com.hk.basicdata.service;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.hk.basicdata.domain.Tool;
 import com.hk.basicdata.domain.dto.ToolDTO;
+import com.hk.basicdata.domain.vo.ToolVO;
 
 import java.util.List;
 
@@ -20,15 +21,15 @@ public interface IToolService extends IService<Tool> {
      * @param query 查询条件
      * @return 工具信息列表
      */
-    List<Tool> selectToolList(ToolDTO query);
+    List<ToolVO> selectToolList(ToolDTO query);
 
     /**
      * 校验工具代码是否唯一。
      *
-     * @param tool 工具信息
+     * @param dto 工具信息
      * @return 唯一时返回 true
      */
-    boolean checkToolCodeUnique(Tool tool);
+    boolean checkToolCodeUnique(ToolDTO dto);
 
     /**
      * 批量删除工具信息。

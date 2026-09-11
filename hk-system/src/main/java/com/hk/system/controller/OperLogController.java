@@ -5,7 +5,6 @@ import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.core.web.page.TableDataInfo;
 import com.hk.common.log.annotation.Log;
 import com.hk.common.log.convert.OperLogConvert;
-import com.hk.common.log.domain.OperLog;
 import com.hk.common.log.domain.dto.OperLogDTO;
 import com.hk.common.log.domain.vo.OperLogVO;
 import com.hk.common.log.enums.BusinessType;
@@ -37,9 +36,8 @@ public class OperLogController extends BaseController {
     @GetMapping("/list")
     public TableDataInfo list(OperLogDTO query) {
         startPage();
-        List<OperLog> list = operLogService.selectOperLogList(query);
-        List<OperLogVO> voList = operLogConvert.toVoList(list);
-        return getDataTable(list, voList);
+        List<OperLogVO> list = operLogService.selectOperLogList(query);
+        return getDataTable(list, list);
     }
 
     @Log(title = "操作日志", businessType = BusinessType.DELETE)

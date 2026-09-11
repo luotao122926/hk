@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import {onMounted} from 'vue'
 import {formatDisplayTime, showNotice} from '@hk/core'
-import {SystemButton} from '@hk/ui'
+import {SystemButton, SystemRowActions} from '@hk/ui'
 import BomFormDialog from '../components/BomFormDialog.vue'
 import SystemPagination from '../../../system/src/components/SystemPagination.vue'
 import SystemDynamicQueryBar from '../../../system/src/components/SystemDynamicQueryBar.vue'
@@ -86,12 +86,12 @@ onMounted(fetchRows)
             </span></td>
             <td>{{ formatDisplayTime(row.createTime) || '-' }}</td>
             <td class="system-table-operation-cell">
-              <div class="bom-row-actions basic-data-row-actions">
-                <button data-button-name="编辑" type="button" @click="openEditForm(row.id || '')">编辑</button>
-                <button class="is-danger" data-button-name="删除" type="button"
+              <SystemRowActions>
+                <SystemButton data-button-name="编辑" variant="ghost" @click="openEditForm(row.id || '')">编辑</SystemButton>
+                <SystemButton data-button-name="删除" variant="danger"
                         @click="handleDelete(row.id || 0, row.parentMaterialName, row.materialName)">删除
-                </button>
-              </div>
+                </SystemButton>
+              </SystemRowActions>
             </td>
           </tr>
           </tbody>
@@ -173,54 +173,12 @@ onMounted(fetchRows)
   color: #be123c;
 }
 
-.bom-table-wrap {
-  flex: 1;
-  min-height: 0;
-  overflow: auto;
-}
 
-.bom-table {
-  width: 100%;
-  min-width: 1420px;
-  border-collapse: collapse;
-  table-layout: fixed;
-}
 
-.bom-table th, .bom-table td {
-  padding: 13px 12px;
-  border-bottom: 1px solid #e2e8f0;
-  overflow-wrap: anywhere;
-  text-align: left;
-  font-size: 13px;
-}
 
-.bom-table th {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  background: #f8fafc;
-  color: #475569;
-  font-weight: 700;
-}
 
-.bom-table__operation {
-  width: 110px;
-}
 
-.bom-command {
-  min-height: 38px;
-  border: 1px solid #cbd5e1;
-  border-radius: 6px;
-  padding: 0 15px;
-  font-weight: 700;
-  cursor: pointer;
-}
 
-.bom-command--primary {
-  border-color: #0284c7;
-  background: #0284c7;
-  color: #fff;
-}
 
 .bom-status {
   display: inline-flex;
@@ -238,11 +196,6 @@ onMounted(fetchRows)
 .bom-status.is-disabled {
   background: #f1f5f9;
   color: #64748b;
-}
-
-.bom-row-actions {
-  display: flex;
-  gap: 12px;
 }
 
 .bom-empty {

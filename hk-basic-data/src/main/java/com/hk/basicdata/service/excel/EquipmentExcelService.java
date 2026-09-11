@@ -5,6 +5,7 @@ import com.hk.basicdata.convert.EquipmentConvert;
 import com.hk.basicdata.domain.Equipment;
 import com.hk.basicdata.domain.excel.EquipmentExcel;
 import com.hk.basicdata.service.IEquipmentService;
+import com.hk.common.core.excel.converter.ExcelModelMapper;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
 import com.hk.common.core.excel.importer.service.AbstractExcelService;
 import jakarta.annotation.Resource;
@@ -21,7 +22,7 @@ import java.util.Map;
  * @date 2026-09-09 11:00:00
  */
 @Service
-public class EquipmentExcelService extends AbstractExcelService<Equipment, IEquipmentService> {
+public class EquipmentExcelService extends AbstractExcelService<EquipmentExcel, Equipment, IEquipmentService> {
 
     @Resource
     private IEquipmentService equipmentService;
@@ -46,13 +47,28 @@ public class EquipmentExcelService extends AbstractExcelService<Equipment, IEqui
 
     @Override
     @SuppressWarnings("unchecked")
-    public Class<Equipment> getEntityClass() {
-        return (Class<Equipment>) (Class<?>) EquipmentExcel.class;
+    public Class<EquipmentExcel> getEntityClass() {
+        return EquipmentExcel.class;
     }
 
     @Override
-    public List<Equipment> selectExportData(Equipment query) {
-        return equipmentService.selectEquipmentList(equipmentConvert.toDto(query));
+    protected List<Equipment> selectPersistenceData(Equipment query) {
+        return equipmentConvert.toEntityListFromVoList(equipmentService.selectEquipmentList(equipmentConvert.toDto(query)));
+    }
+
+    @Override
+    protected Equipment convertToPersistence(EquipmentExcel source) {
+        return ExcelModelMapper.map(source, Equipment.class);
+    }
+
+    @Override
+    protected EquipmentExcel convertToExcel(Equipment source) {
+        return ExcelModelMapper.map(source, EquipmentExcel.class);
+    }
+
+    @Override
+    protected Class<Equipment> getPersistenceClass() {
+        return Equipment.class;
     }
 
     @Override

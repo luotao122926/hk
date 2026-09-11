@@ -2,6 +2,7 @@ package com.hk.basicdata.mapper;
 
 import com.hk.basicdata.domain.Item;
 import com.hk.basicdata.domain.dto.ItemDTO;
+import com.hk.basicdata.domain.vo.ItemVO;
 import com.hk.common.core.mybatis.mapper.BatchMapper;
 import org.apache.ibatis.annotations.Param;
 
@@ -22,7 +23,7 @@ public interface ItemMapper extends BatchMapper<Item> {
      * @param query 查询条件
      * @return 物料主数据列表
      */
-    List<Item> selectItemList(ItemDTO query);
+    List<ItemVO> selectItemList(ItemDTO query);
 
     /**
      * 根据物料代码查询物料主数据。
@@ -30,14 +31,14 @@ public interface ItemMapper extends BatchMapper<Item> {
      * @param materialCode 物料代码
      * @return 物料主数据，不存在时返回空
      */
-    Item selectByMaterialCode(String materialCode);
+    ItemVO selectByMaterialCode(String materialCode);
 
     /**
      * 查询全部可选物料。
      *
      * @return 物料主数据列表
      */
-    List<Item> selectItemOptions();
+    List<ItemVO> selectItemOptions();
 
     /**
      * 统计指定物料参与的替代关系数量。

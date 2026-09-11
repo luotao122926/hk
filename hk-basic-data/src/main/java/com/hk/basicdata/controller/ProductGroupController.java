@@ -3,6 +3,7 @@ package com.hk.basicdata.controller;
 import com.hk.basicdata.convert.ProductGroupConvert;
 import com.hk.basicdata.domain.ProductGroup;
 import com.hk.basicdata.domain.dto.ProductGroupDTO;
+import com.hk.basicdata.domain.vo.ProductGroupVO;
 import com.hk.basicdata.service.IProductGroupService;
 import com.hk.common.core.model.LabelValue;
 import com.hk.common.core.web.controller.BaseController;
@@ -18,24 +19,17 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 /**
- * 产品组信息管理接口。
+ * 产品组管理接口。
  *
  * @author hk
- * @date 2026-08-18 16:47:34
+ * @date 2026-09-09 11:00:00
  */
 @RestController
 @RequestMapping("/productGroup")
 public class ProductGroupController extends BaseController {
 
-    /**
-     * 产品组信息服务。
-     */
     @Resource
     private IProductGroupService productGroupService;
-
-    /**
-     * 产品组信息模型转换器。
-     */
     @Resource
     private ProductGroupConvert productGroupConvert;
 
@@ -47,10 +41,9 @@ public class ProductGroupController extends BaseController {
      */
     @GetMapping("/list")
     public TableDataInfo list(ProductGroupDTO query) {
-        ProductGroup productGroup = productGroupConvert.toEntity(query);
         startPage();
-        List<ProductGroup> list = productGroupService.selectProductGroupList(productGroup);
-        return getDataTable(list, productGroupConvert.toVoList(list));
+        List<ProductGroupVO> list = productGroupService.selectProductGroupList(query);
+        return getDataTable(list, list);
     }
 
     /**
@@ -60,7 +53,7 @@ public class ProductGroupController extends BaseController {
      */
     @GetMapping("/options")
     public AjaxResult options() {
-        return success(productGroupConvert.toVoList(productGroupService.selectProductGroupOptions()));
+        return success(productGroupService.selectProductGroupOptions());
     }
 
     /**
@@ -97,7 +90,7 @@ public class ProductGroupController extends BaseController {
     @PostMapping("/add")
     public AjaxResult add(@Validated @RequestBody ProductGroupDTO dto) {
         ProductGroup productGroup = productGroupConvert.toEntity(dto);
-        if (!productGroupService.checkProductGroupCodeUnique(productGroup)) {
+        if (!productGroupService.checkProductGroupCodeUnique(dto)) {
             return error("新增产品组'" + productGroup.getProductGroupName() + "'失败，产品组代码已存在");
         }
         productGroup.setCreateBy(SecurityUtils.getUsername());
@@ -114,7 +107,7 @@ public class ProductGroupController extends BaseController {
     @PutMapping("/edit")
     public AjaxResult edit(@Validated @RequestBody ProductGroupDTO dto) {
         ProductGroup productGroup = productGroupConvert.toEntity(dto);
-        if (!productGroupService.checkProductGroupCodeUnique(productGroup)) {
+        if (!productGroupService.checkProductGroupCodeUnique(dto)) {
             return error("修改产品组'" + productGroup.getProductGroupName() + "'失败，产品组代码已存在");
         }
         productGroup.setUpdateBy(SecurityUtils.getUsername());

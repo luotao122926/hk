@@ -1,9 +1,10 @@
 <script lang="ts" setup>
 import {computed, inject, onMounted} from 'vue'
 import {AppShell} from '@hk/ui/shell'
+import {SystemRowActions} from '@hk/ui'
 import {getService, runtimeEnv} from '@hk/config/runtime'
 import {formatDisplayTime, showNotice} from '@hk/core'
-import SystemExcelActions from '../components/SystemExcelActions.vue'
+import SystemExcelActions from '../components/SystemPlatformExcelActions.vue'
 import SystemOperlogDetailDialog from '../components/SystemOperlogDetailDialog.vue'
 import SystemDynamicQueryBar from '../components/SystemDynamicQueryBar.vue'
 import SystemPagination from '../components/SystemPagination.vue'
@@ -154,9 +155,9 @@ onMounted(fetchOperlogs)
               <td>{{ formatDisplayTime(row.updateTime) }}</td>
               <td>{{ row.remark || '-' }}</td>
               <td>
-                <div class="log-row-actions">
+                <SystemRowActions>
                   <SystemButton data-button-name="详情" variant="ghost" @click="openDetail(row)">详情</SystemButton>
-                </div>
+                </SystemRowActions>
               </td>
             </tr>
             </tbody>
@@ -203,31 +204,9 @@ onMounted(fetchOperlogs)
   padding: 10px 12px;
 }
 
-.log-table-wrap {
-  min-height: 0;
-}
 
-.log-table {
-  width: 100%;
-  table-layout: fixed;
-  border-collapse: separate;
-  border-spacing: 0;
-}
 
-.log-table th, .log-table td {
-  padding: 12px 10px;
-  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
-  text-align: left;
-  font-size: 13px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
 
-.log-table th {
-  color: #475569;
-  font-weight: 700;
-}
 
 .log-status {
   display: inline-flex;
@@ -248,11 +227,6 @@ onMounted(fetchOperlogs)
   color: #991b1b;
 }
 
-.log-row-actions {
-  display: flex;
-  gap: 6px;
-  flex-wrap: nowrap;
-}
 
 .log-empty {
   padding: 28px 0 8px;

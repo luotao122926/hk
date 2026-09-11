@@ -1,6 +1,9 @@
 package com.hk.basicdata.service.impl;
 
 import com.hk.basicdata.domain.ProductGroup;
+import com.hk.basicdata.domain.dto.ProductGroupDTO;
+import com.hk.basicdata.domain.vo.ProductGroupVO;
+import com.hk.basicdata.convert.ProductGroupConvert;
 import com.hk.basicdata.mapper.ProductGroupMapper;
 import com.hk.basicdata.service.IProductGroupService;
 import com.hk.common.core.exception.ServiceException;
@@ -22,11 +25,11 @@ import java.util.List;
 public class ProductGroupServiceImpl extends BatchServiceImpl<ProductGroupMapper, ProductGroup>
         implements IProductGroupService {
 
-    /**
-     * 产品组信息数据访问接口。
-     */
     @Resource
     private ProductGroupMapper productGroupMapper;
+
+    @Resource
+    private ProductGroupConvert productGroupConvert;
 
     /**
      * 根据条件查询产品组列表。
@@ -35,8 +38,8 @@ public class ProductGroupServiceImpl extends BatchServiceImpl<ProductGroupMapper
      * @return 产品组信息列表
      */
     @Override
-    public List<ProductGroup> selectProductGroupList(ProductGroup productGroup) {
-        return productGroupMapper.selectProductGroupList(productGroup);
+    public List<ProductGroupVO> selectProductGroupList(ProductGroupDTO query) {
+        return productGroupMapper.selectProductGroupList(query);
     }
 
     /**
@@ -45,7 +48,7 @@ public class ProductGroupServiceImpl extends BatchServiceImpl<ProductGroupMapper
      * @return 产品组信息列表
      */
     @Override
-    public List<ProductGroup> selectProductGroupOptions() {
+    public List<ProductGroupVO> selectProductGroupOptions() {
         return productGroupMapper.selectProductGroupOptions();
     }
 
@@ -56,10 +59,12 @@ public class ProductGroupServiceImpl extends BatchServiceImpl<ProductGroupMapper
      * @return 唯一时返回 true
      */
     @Override
-    public boolean checkProductGroupCodeUnique(ProductGroup productGroup) {
+    public boolean checkProductGroupCodeUnique(ProductGroupDTO dto) {
+        ProductGroup productGroup = productGroupConvert.toEntity(dto);
         Long productGroupId = StringUtils.isNull(productGroup.getId()) ? -1L : productGroup.getId();
-        ProductGroup existingProductGroup = productGroupMapper.selectByProductGroupCode(
+        ProductGroupVO source = productGroupMapper.selectByProductGroupCode(
                 productGroup.getProductGroupCode());
+        ProductGroup existingProductGroup = source == null ? null : productGroupConvert.toEntityFromVo(source);
         return StringUtils.isNull(existingProductGroup)
                 || existingProductGroup.getId().longValue() == productGroupId.longValue();
     }

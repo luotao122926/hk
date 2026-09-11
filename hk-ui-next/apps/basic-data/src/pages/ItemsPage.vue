@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import {onMounted, ref} from 'vue'
 import {formatDisplayTime, listProductGroupOptions, type ProductGroupRow, showNotice} from '@hk/core'
-import {SystemButton} from '@hk/ui'
+import {SystemButton, SystemRowActions} from '@hk/ui'
 import ItemFormDialog from '../components/ItemFormDialog.vue'
 import SystemPagination from '../../../system/src/components/SystemPagination.vue'
 import {useItems} from '../composables/useItems'
@@ -118,12 +118,12 @@ onMounted(() => Promise.all([fetchItems(), fetchProductGroups()]))
                       class="material-status">{{ row.status === '0' ? '启用' : '停用' }}</span></td>
             <td>{{ formatDisplayTime(row.createTime) || '-' }}</td>
             <td class="system-table-operation-cell">
-              <div class="material-row-actions basic-data-row-actions">
-                <button data-button-name="编辑" type="button" @click="openEditForm(row.id || '')">编辑</button>
-                <button class="is-danger" data-button-name="删除" type="button"
+              <SystemRowActions>
+                <SystemButton data-button-name="编辑" variant="ghost" @click="openEditForm(row.id || '')">编辑</SystemButton>
+                <SystemButton data-button-name="删除" variant="danger"
                         @click="handleDelete(row.id || 0, row.materialName)">删除
-                </button>
-              </div>
+                </SystemButton>
+              </SystemRowActions>
             </td>
           </tr>
           </tbody>
@@ -249,44 +249,11 @@ onMounted(() => Promise.all([fetchItems(), fetchProductGroups()]))
   flex-wrap: wrap;
 }
 
-.material-command {
-  min-width: max-content;
-  height: 34px;
-  border: 1px solid #cbd5e1;
-  border-radius: 10px;
-  padding: 0 12px;
-  font-family: inherit;
-  font-size: 13px;
-  font-weight: 700;
-  cursor: pointer;
-  white-space: nowrap;
-}
 
-.material-command--primary {
-  border-color: #0284c7;
-  background: #0284c7;
-  color: #fff;
-}
 
-.material-command--primary:hover:not(:disabled) {
-  border-color: #0ba8dd;
-  background: #0ba8dd;
-}
 
-.material-command--ghost {
-  background: #fff;
-  color: #334155;
-}
 
-.material-command--ghost:hover:not(:disabled) {
-  border-color: #0099cc;
-  color: #007da8;
-}
 
-.material-command:disabled {
-  cursor: not-allowed;
-  opacity: .6;
-}
 
 .material-results {
   flex: 1 1 0;
@@ -308,54 +275,10 @@ onMounted(() => Promise.all([fetchItems(), fetchProductGroups()]))
   font-size: 13px;
 }
 
-.material-table-wrap {
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow: auto;
-}
 
-.material-table {
-  width: calc(100% * 17 / 8);
-  min-width: 100%;
-  border-collapse: collapse;
-  table-layout: fixed;
-}
 
-.material-table th, .material-table td {
-  padding: 13px 12px;
-  border-bottom: 1px solid #e2e8f0;
-  overflow-wrap: anywhere;
-  text-align: left;
-  font-size: 13px;
-}
 
-.material-table th {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  background: #f8fafc;
-  color: #475569;
-  font-weight: 700;
-}
 
-.material-table__operation {
-  white-space: nowrap;
-}
-
-.material-table th.system-table-operation-column,
-.material-table td.system-table-operation-cell {
-  position: sticky;
-  right: 0;
-  z-index: 3;
-  background: #fff;
-  border-left: 1px solid rgba(148, 163, 184, .18);
-  box-shadow: -8px 0 12px -12px rgba(15, 23, 42, .5);
-}
-
-.material-table th.system-table-operation-column {
-  z-index: 5;
-  background: #f8fafc;
-}
 
 .material-status {
   display: inline-flex;
@@ -373,26 +296,6 @@ onMounted(() => Promise.all([fetchItems(), fetchProductGroups()]))
 .material-status.is-disabled {
   background: #f1f5f9;
   color: #64748b;
-}
-
-.material-row-actions {
-  display: flex;
-  gap: 12px;
-  flex-wrap: nowrap;
-  white-space: nowrap;
-}
-
-.material-row-actions button {
-  border: 0;
-  padding: 0;
-  background: transparent;
-  color: #0369a1;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.material-row-actions button.is-danger {
-  color: #dc2626;
 }
 
 .material-empty {

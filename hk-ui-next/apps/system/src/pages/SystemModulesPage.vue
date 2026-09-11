@@ -1,9 +1,10 @@
 <script lang="ts" setup>
 import {onMounted} from 'vue'
 import {AppShell} from '@hk/ui/shell'
+import {SystemRowActions} from '@hk/ui'
 import {getService, runtimeEnv} from '@hk/config/runtime'
 import {showNotice, type SystemModuleRow} from '@hk/core'
-import SystemExcelActions from '../components/SystemExcelActions.vue'
+import SystemExcelActions from '../components/SystemPlatformExcelActions.vue'
 import SystemModuleFormDialog from '../components/SystemModuleFormDialog.vue'
 import SystemDynamicQueryBar from '../components/SystemDynamicQueryBar.vue'
 import SystemButton from '../components/SystemButton.vue'
@@ -134,12 +135,12 @@ onMounted(state.fetchSystemModules)
               </td>
               <SystemAuditTableColumns :row="row" mode="cells"/>
               <td>
-                <div class="module-row-actions">
+                <SystemRowActions>
                   <SystemButton data-button-name="编辑" variant="ghost" @click="handleOpenEdit(row.systemId || '')">
                     编辑
                   </SystemButton>
                   <SystemButton data-button-name="删除" variant="danger" @click="handleDelete(row)">删除</SystemButton>
-                </div>
+                </SystemRowActions>
               </td>
             </tr>
             </tbody>
@@ -191,26 +192,9 @@ onMounted(state.fetchSystemModules)
   color: #b91c1c;
 }
 
-.module-table-wrap {
-  overflow: visible;
-}
 
-.module-table {
-  width: 100%;
-  border-collapse: collapse;
-}
 
-.module-table th, .module-table td {
-  padding: 12px 10px;
-  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
-  text-align: left;
-  font-size: 13px;
-}
 
-.module-table th {
-  color: #475569;
-  font-weight: 700;
-}
 
 .module-status {
   display: inline-flex;
@@ -242,12 +226,6 @@ onMounted(state.fetchSystemModules)
   color: #15803d;
 }
 
-.module-row-actions {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: nowrap;
-}
 
 .module-empty {
   padding: 32px 0 12px;

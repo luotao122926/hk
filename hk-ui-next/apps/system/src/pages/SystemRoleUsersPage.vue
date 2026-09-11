@@ -319,27 +319,9 @@ onMounted(fetchAll)
   padding: 10px 12px;
 }
 
-.table-wrap {
-  min-height: 0;
-  overflow: auto;
-}
 
-.role-table {
-  width: 100%;
-  border-collapse: collapse;
-}
 
-.role-table th, .role-table td {
-  padding: 12px 10px;
-  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
-  text-align: left;
-  font-size: 13px;
-}
 
-.role-table th {
-  color: #475569;
-  font-weight: 700;
-}
 
 .role-status {
   display: inline-flex;

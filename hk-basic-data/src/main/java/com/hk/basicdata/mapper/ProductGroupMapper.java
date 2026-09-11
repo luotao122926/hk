@@ -1,6 +1,8 @@
 package com.hk.basicdata.mapper;
 
 import com.hk.basicdata.domain.ProductGroup;
+import com.hk.basicdata.domain.dto.ProductGroupDTO;
+import com.hk.basicdata.domain.vo.ProductGroupVO;
 import com.hk.common.core.mybatis.mapper.BatchMapper;
 import org.apache.ibatis.annotations.Param;
 
@@ -21,21 +23,21 @@ public interface ProductGroupMapper extends BatchMapper<ProductGroup> {
      * @param productGroup 鏌ヨ鏉′欢
      * @return 浜у搧缁勪俊鎭垪琛?
      */
-    List<ProductGroup> selectProductGroupList(ProductGroup productGroup);
+    List<ProductGroupVO> selectProductGroupList(ProductGroupDTO query);
 
     /**
      * 鏍规嵁浜у搧缁勪唬鐮佹煡璇骇鍝佺粍淇℃伅銆?     *
      *
      * @param productGroupCode 浜у搧缁勪唬鐮?     * @return 浜у搧缁勪俊鎭紝涓嶅瓨鍦ㄦ椂杩斿洖绌?
      */
-    ProductGroup selectByProductGroupCode(String productGroupCode);
+    ProductGroupVO selectByProductGroupCode(String productGroupCode);
 
     /**
      * 鏌ヨ鍏ㄩ儴鍙€変骇鍝佺粍銆?     *
      *
      * @return 浜у搧缁勪俊鎭垪琛?
      */
-    List<ProductGroup> selectProductGroupOptions();
+    List<ProductGroupVO> selectProductGroupOptions();
 
     /**
      * 缁熻鎸囧畾浜у搧缁勭粦瀹氱殑鐗╂枡鏁伴噺銆?     *

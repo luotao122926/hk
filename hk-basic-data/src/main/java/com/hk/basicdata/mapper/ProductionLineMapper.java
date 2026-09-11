@@ -1,6 +1,8 @@
 package com.hk.basicdata.mapper;
 
 import com.hk.basicdata.domain.ProductionLine;
+import com.hk.basicdata.domain.dto.ProductionLineDTO;
+import com.hk.basicdata.domain.vo.ProductionLineVO;
 import com.hk.common.core.mybatis.mapper.BatchMapper;
 import org.apache.ibatis.annotations.Param;
 
@@ -20,7 +22,7 @@ public interface ProductionLineMapper extends BatchMapper<ProductionLine> {
      * @param productionLine 鏌ヨ鏉′欢
      * @return 浜х嚎淇℃伅鍒楄〃
      */
-    List<ProductionLine> selectProductionLineList(ProductionLine productionLine);
+    List<ProductionLineVO> selectProductionLineList(ProductionLineDTO query);
 
     /**
      * 根据产线编码和组织编码查询产线信息。
@@ -29,6 +31,6 @@ public interface ProductionLineMapper extends BatchMapper<ProductionLine> {
      * @param orgCode  组织编码
      * @return 产线信息，不存在时返回空
      */
-    ProductionLine selectByLineAndOrg(@Param("lineCode") String lineCode,
-                                      @Param("orgCode") String orgCode);
+    ProductionLineVO selectByLineAndOrg(@Param("lineCode") String lineCode,
+                                        @Param("orgCode") String orgCode);
 }

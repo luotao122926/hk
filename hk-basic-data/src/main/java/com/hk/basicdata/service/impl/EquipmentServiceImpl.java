@@ -2,6 +2,8 @@ package com.hk.basicdata.service.impl;
 
 import com.hk.basicdata.domain.Equipment;
 import com.hk.basicdata.domain.dto.EquipmentDTO;
+import com.hk.basicdata.domain.vo.EquipmentVO;
+import com.hk.basicdata.convert.EquipmentConvert;
 import com.hk.basicdata.mapper.EquipmentMapper;
 import com.hk.basicdata.service.IEquipmentService;
 import com.hk.common.core.mybatis.service.BatchServiceImpl;
@@ -21,11 +23,11 @@ import java.util.List;
 @Service
 public class EquipmentServiceImpl extends BatchServiceImpl<EquipmentMapper, Equipment> implements IEquipmentService {
 
-    /**
-     * 设备信息数据访问接口。
-     */
     @Resource
     private EquipmentMapper equipmentMapper;
+
+    @Resource
+    private EquipmentConvert equipmentConvert;
 
     /**
      * 根据条件查询设备信息列表。
@@ -34,20 +36,22 @@ public class EquipmentServiceImpl extends BatchServiceImpl<EquipmentMapper, Equi
      * @return 设备信息列表
      */
     @Override
-    public List<Equipment> selectEquipmentList(EquipmentDTO query) {
+    public List<EquipmentVO> selectEquipmentList(EquipmentDTO query) {
         return equipmentMapper.selectEquipmentList(query);
     }
 
     /**
      * 校验设备代码是否唯一。
      *
-     * @param equipment 设备信息
+     * @param dto 设备信息
      * @return 唯一时返回 true
      */
     @Override
-    public boolean checkEquipmentCodeUnique(Equipment equipment) {
+    public boolean checkEquipmentCodeUnique(EquipmentDTO dto) {
+        Equipment equipment = equipmentConvert.toEntity(dto);
         Long currentId = StringUtils.isNull(equipment.getId()) ? -1L : equipment.getId();
-        Equipment existing = equipmentMapper.selectByEquipmentCode(equipment.getEquipmentCode());
+        EquipmentVO source = equipmentMapper.selectByEquipmentCode(equipment.getEquipmentCode());
+        Equipment existing = source == null ? null : equipmentConvert.toEntityFromVo(source);
         return StringUtils.isNull(existing) || existing.getId().longValue() == currentId.longValue();
     }
 

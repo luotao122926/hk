@@ -17,12 +17,6 @@ import java.util.Date;
 @Setter
 public class UserExcel {
     /**
-     * 用户标识。
-     */
-    /**
-     * 部门标识。
-     */
-    /**
      * 用户名。
      */
     @Excel(name = "用户名", sort = 3)

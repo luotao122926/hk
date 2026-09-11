@@ -80,8 +80,8 @@
         end
     </sql>
 
-    <select id="selectProductGroupList" parameterType="com.hk.basicdata.domain.ProductGroup"
-            resultMap="ProductGroupResult">
+    <select id="selectProductGroupList" parameterType="com.hk.basicdata.domain.dto.ProductGroupDTO"
+            resultMap="ProductGroupVOResult">
         select
         <include refid="productGroupColumns"/>
         from product_group
@@ -107,7 +107,7 @@
         </where>
     </select>
 
-    <select id="selectByProductGroupCode" parameterType="java.lang.String" resultMap="ProductGroupResult">
+    <select id="selectByProductGroupCode" parameterType="java.lang.String" resultMap="ProductGroupVOResult">
         select
         <include refid="productGroupColumns"/>
         from product_group
@@ -115,7 +115,7 @@
         limit 1
     </select>
 
-    <select id="selectProductGroupOptions" resultMap="ProductGroupResult">
+    <select id="selectProductGroupOptions" resultMap="ProductGroupVOResult">
         select
         <include refid="productGroupColumns"/>
         from product_group

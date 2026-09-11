@@ -2,7 +2,7 @@
 import {computed, nextTick, onBeforeUnmount, onMounted, reactive, shallowRef} from 'vue'
 import {RouterLink, useRouter} from 'vue-router'
 import type {FavoritePage} from '@hk/core'
-import {usePermissionSidebarTree} from '@hk/ui'
+import {SidebarCollapseButton, usePermissionSidebarTree} from '@hk/ui'
 import SystemIcon from './SystemIcon.vue'
 import {permissionPageLocation, usePermissionNavigation} from '../composables/usePermissionNavigation'
 import SystemFavoritePages from './SystemFavoritePages.vue'
@@ -116,15 +116,7 @@ onBeforeUnmount(() => {
     <div class="permission-sidebar__header">
       <span v-if="collapsed" class="permission-sidebar__mark">HK</span>
       <p v-else class="permission-sidebar__system-name">{{ selectedSystem?.name || '系统管理' }}</p>
-      <button
-          :aria-label="collapsed ? '展开左侧菜单' : '收拢左侧菜单'"
-          :title="collapsed ? '展开左侧菜单' : '收拢左侧菜单'"
-          class="permission-sidebar__collapse"
-          type="button"
-          @click="collapsed = !collapsed"
-      >
-        <span aria-hidden="true">{{ collapsed ? '›' : '‹' }}</span>
-      </button>
+      <SidebarCollapseButton v-model:collapsed="collapsed"/>
     </div>
 
     <SystemPageSearch
@@ -258,26 +250,6 @@ onBeforeUnmount(() => {
   font-size: 15px;
   font-weight: 900;
   text-align: center;
-}
-
-.permission-sidebar__collapse {
-  width: 32px;
-  height: 32px;
-  flex: 0 0 32px;
-  display: grid;
-  place-items: center;
-  padding: 0;
-  border: 1px solid var(--hk-sidebar-border, rgba(226, 232, 240, .1));
-  border-radius: 9px;
-  background: var(--hk-sidebar-hover, rgba(7, 136, 181, .08));
-  color: var(--hk-sidebar-text, #dbeafe);
-  font-size: 22px;
-  cursor: pointer;
-}
-
-.permission-sidebar__collapse:hover {
-  background: var(--hk-sidebar-active, rgba(7, 136, 181, .14));
-  color: var(--hk-primary, #0788b5);
 }
 
 .permission-sidebar__nav {
@@ -503,11 +475,6 @@ onBeforeUnmount(() => {
     gap: 2px;
   }
 
-  .permission-sidebar.is-collapsed .permission-sidebar__collapse {
-    width: 28px;
-    flex-basis: 28px;
-  }
-
   .permission-sidebar.is-collapsed .permission-menu__trigger {
     grid-template-columns: 1fr;
     justify-items: center;
@@ -547,8 +514,5 @@ onBeforeUnmount(() => {
     max-height: none;
   }
 
-  .permission-sidebar__collapse {
-    display: none;
-  }
 }
 </style>

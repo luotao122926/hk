@@ -1,9 +1,10 @@
 <script lang="ts" setup>
 import {onMounted} from 'vue'
 import {AppShell} from '@hk/ui/shell'
+import {SystemRowActions} from '@hk/ui'
 import {showNotice} from '@hk/core'
 import {getService, runtimeEnv} from '@hk/config/runtime'
-import SystemExcelActions from '../components/SystemExcelActions.vue'
+import SystemExcelActions from '../components/SystemPlatformExcelActions.vue'
 import SystemConfigFormDialog from '../components/SystemConfigFormDialog.vue'
 import SystemButton from '../components/SystemButton.vue'
 import SystemDynamicQueryBar from '../components/SystemDynamicQueryBar.vue'
@@ -135,13 +136,13 @@ onMounted(fetchConfigs)
               </td>
               <SystemAuditTableColumns :row="row" mode="cells"/>
               <td>
-                <div class="config-row-actions">
+                <SystemRowActions>
                   <SystemButton data-button-name="编辑" variant="ghost" @click="openEditForm(row.configId || '')">编辑
                   </SystemButton>
                   <SystemButton data-button-name="删除" variant="danger" @click="handleDelete(row.configId || '')">
                     删除
                   </SystemButton>
-                </div>
+                </SystemRowActions>
               </td>
             </tr>
             </tbody>
@@ -190,29 +191,6 @@ onMounted(fetchConfigs)
   color: #b91c1c;
   padding: 10px 12px;
 }
-
-.config-table-wrap {
-  overflow: visible;
-}
-
-.config-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-.config-table th,
-.config-table td {
-  padding: 12px 10px;
-  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
-  text-align: left;
-  font-size: 13px;
-}
-
-.config-table th {
-  color: #475569;
-  font-weight: 700;
-}
-
 .config-value {
   max-width: 300px;
   white-space: pre-wrap;
@@ -238,11 +216,6 @@ onMounted(fetchConfigs)
   color: #991b1b;
 }
 
-.config-row-actions {
-  display: flex;
-  gap: 6px;
-  flex-wrap: nowrap;
-}
 
 .config-empty {
   padding: 28px 0 8px;
@@ -250,4 +223,3 @@ onMounted(fetchConfigs)
   text-align: center;
 }
 </style>
-

@@ -2,6 +2,7 @@ package com.hk.basicdata.mapper;
 
 import com.hk.basicdata.domain.ItemSubstitute;
 import com.hk.basicdata.domain.dto.ItemSubstituteDTO;
+import com.hk.basicdata.domain.vo.ItemSubstituteVO;
 import com.hk.common.core.mybatis.mapper.BatchMapper;
 import org.apache.ibatis.annotations.Param;
 
@@ -22,7 +23,7 @@ public interface ItemSubstituteMapper extends BatchMapper<ItemSubstitute> {
      * @param query 查询条件
      * @return 物料替代关系列表
      */
-    List<ItemSubstitute> selectItemSubstituteList(ItemSubstituteDTO query);
+    List<ItemSubstituteVO> selectItemSubstituteList(ItemSubstituteDTO query);
 
     /**
      * 根据原物料、替代物料和生效时间查询替代关系。
@@ -32,7 +33,7 @@ public interface ItemSubstituteMapper extends BatchMapper<ItemSubstitute> {
      * @param effectiveTime    生效时间
      * @return 替代关系，不存在时返回空
      */
-    ItemSubstitute selectByRelation(@Param("itemId") Long itemId,
-                                    @Param("substituteItemId") Long substituteItemId,
-                                    @Param("effectiveTime") LocalDateTime effectiveTime);
+    ItemSubstituteVO selectByRelation(@Param("itemId") Long itemId,
+                                      @Param("substituteItemId") Long substituteItemId,
+                                      @Param("effectiveTime") LocalDateTime effectiveTime);
 }

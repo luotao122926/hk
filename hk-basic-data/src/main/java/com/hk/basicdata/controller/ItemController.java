@@ -3,6 +3,7 @@ package com.hk.basicdata.controller;
 import com.hk.basicdata.convert.ItemConvert;
 import com.hk.basicdata.domain.Item;
 import com.hk.basicdata.domain.dto.ItemDTO;
+import com.hk.basicdata.domain.vo.ItemVO;
 import com.hk.basicdata.service.IItemService;
 import com.hk.common.core.model.LabelValue;
 import com.hk.common.core.web.controller.BaseController;
@@ -18,24 +19,17 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 /**
- * 物料主数据管理接口。
+ * 物料管理接口。
  *
  * @author hk
- * @date 2026-08-18 16:58:43
+ * @date 2026-09-09 11:00:00
  */
 @RestController
 @RequestMapping("/item")
 public class ItemController extends BaseController {
 
-    /**
-     * 物料主数据服务。
-     */
     @Resource
     private IItemService itemService;
-
-    /**
-     * 物料主数据模型转换器。
-     */
     @Resource
     private ItemConvert itemConvert;
 
@@ -48,8 +42,8 @@ public class ItemController extends BaseController {
     @GetMapping("/list")
     public TableDataInfo list(ItemDTO query) {
         startPage();
-        List<Item> list = itemService.selectItemList(query);
-        return getDataTable(list, itemConvert.toVoList(list));
+        List<ItemVO> list = itemService.selectItemList(query);
+        return getDataTable(list, list);
     }
 
     /**
@@ -59,7 +53,7 @@ public class ItemController extends BaseController {
      */
     @GetMapping("/options")
     public AjaxResult options() {
-        return success(itemConvert.toVoList(itemService.selectItemOptions()));
+        return success(itemService.selectItemOptions());
     }
 
     /**
@@ -96,7 +90,7 @@ public class ItemController extends BaseController {
     @PostMapping("/add")
     public AjaxResult add(@Validated @RequestBody ItemDTO dto) {
         Item item = itemConvert.toEntity(dto);
-        if (!itemService.checkMaterialCodeUnique(item)) {
+        if (!itemService.checkMaterialCodeUnique(dto)) {
             return error("新增物料'" + item.getMaterialName() + "'失败，物料代码已存在");
         }
         itemService.normalizeProductGroup(item);
@@ -114,7 +108,7 @@ public class ItemController extends BaseController {
     @PutMapping("/edit")
     public AjaxResult edit(@Validated @RequestBody ItemDTO dto) {
         Item item = itemConvert.toEntity(dto);
-        if (!itemService.checkMaterialCodeUnique(item)) {
+        if (!itemService.checkMaterialCodeUnique(dto)) {
             return error("修改物料'" + item.getMaterialName() + "'失败，物料代码已存在");
         }
         itemService.normalizeProductGroup(item);

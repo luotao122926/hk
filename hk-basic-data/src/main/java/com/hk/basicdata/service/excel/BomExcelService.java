@@ -1,9 +1,11 @@
 package com.hk.basicdata.service.excel;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.hk.basicdata.convert.BomConvert;
 import com.hk.basicdata.domain.Bom;
 import com.hk.basicdata.domain.excel.BomExcel;
 import com.hk.basicdata.service.IBomService;
+import com.hk.common.core.excel.converter.ExcelModelMapper;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
 import com.hk.common.core.excel.importer.service.AbstractExcelService;
 import com.hk.common.core.utils.StringUtils;
@@ -21,10 +23,13 @@ import java.util.Map;
  * @date 2026-09-09 11:00:00
  */
 @Service
-public class BomExcelService extends AbstractExcelService<Bom, IBomService> {
+public class BomExcelService extends AbstractExcelService<BomExcel, Bom, IBomService> {
 
     @Resource
     private IBomService bomService;
+
+    @Resource
+    private BomConvert bomConvert;
 
     @Override
     protected IBomService getService() {
@@ -42,14 +47,28 @@ public class BomExcelService extends AbstractExcelService<Bom, IBomService> {
     }
 
     @Override
-    @SuppressWarnings("unchecked")
-    public Class<Bom> getEntityClass() {
-        return (Class<Bom>) (Class<?>) BomExcel.class;
+    public Class<BomExcel> getEntityClass() {
+        return BomExcel.class;
     }
 
     @Override
-    public List<Bom> selectExportData(Bom query) {
-        return bomService.selectBomList(query);
+    protected List<Bom> selectPersistenceData(Bom query) {
+        return bomConvert.toEntityListFromVoList(bomService.selectBomList(bomConvert.toDto(query)));
+    }
+
+    @Override
+    protected Bom convertToPersistence(BomExcel source) {
+        return ExcelModelMapper.map(source, Bom.class);
+    }
+
+    @Override
+    protected BomExcel convertToExcel(Bom source) {
+        return ExcelModelMapper.map(source, BomExcel.class);
+    }
+
+    @Override
+    protected Class<Bom> getPersistenceClass() {
+        return Bom.class;
     }
 
     @Override

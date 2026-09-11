@@ -1,6 +1,8 @@
 package com.hk.basicdata.mapper;
 
 import com.hk.basicdata.domain.ItemSpecification;
+import com.hk.basicdata.domain.dto.ItemSpecificationDTO;
+import com.hk.basicdata.domain.vo.ItemSpecificationVO;
 import com.hk.common.core.mybatis.mapper.BatchMapper;
 import org.apache.ibatis.annotations.Param;
 
@@ -20,7 +22,7 @@ public interface ItemSpecificationMapper extends BatchMapper<ItemSpecification> 
      * @param itemSpecification 鏌ヨ鏉′欢
      * @return 鐗╂枡瑙勬牸鍒楄〃
      */
-    List<ItemSpecification> selectItemSpecificationList(ItemSpecification itemSpecification);
+    List<ItemSpecificationVO> selectItemSpecificationList(ItemSpecificationDTO query);
 
     /**
      * 鏍规嵁鐗╂枡鍜岃鏍兼煡璇㈠敮涓€璁板綍銆?     *
@@ -29,6 +31,6 @@ public interface ItemSpecificationMapper extends BatchMapper<ItemSpecification> 
      * @param specification 瑙勬牸鍚嶇О
      * @return 鐗╂枡瑙勬牸璁板綍锛屼笉瀛樺湪鏃惰繑鍥炵┖
      */
-    ItemSpecification selectByItemAndSpecification(@Param("itemId") Long itemId,
-                                                   @Param("specification") String specification);
+    ItemSpecificationVO selectByItemAndSpecification(@Param("itemId") Long itemId,
+                                                     @Param("specification") String specification);
 }

@@ -1,0 +1,5 @@
+/*
+ * 标准页面视觉入口。
+ * 具体令牌和兼容规则暂由 system 应用维护，其他宿主统一从 shared 引用。
+ */
+@import '../system/src/assets/system-ui.css';

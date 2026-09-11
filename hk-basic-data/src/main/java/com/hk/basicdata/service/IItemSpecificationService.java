@@ -2,6 +2,8 @@ package com.hk.basicdata.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.hk.basicdata.domain.ItemSpecification;
+import com.hk.basicdata.domain.dto.ItemSpecificationDTO;
+import com.hk.basicdata.domain.vo.ItemSpecificationVO;
 
 import java.util.List;
 
@@ -16,23 +18,23 @@ public interface IItemSpecificationService extends IService<ItemSpecification> {
     /**
      * 根据条件查询物料规格列表。
      *
-     * @param itemSpecification 查询条件
+     * @param query 查询条件
      * @return 物料规格列表
      */
-    List<ItemSpecification> selectItemSpecificationList(ItemSpecification itemSpecification);
+    List<ItemSpecificationVO> selectItemSpecificationList(ItemSpecificationDTO query);
 
     /**
      * 校验物料规格是否唯一。
      *
-     * @param itemSpecification 物料规格
+     * @param dto 物料规格
      * @return 唯一时返回 true
      */
-    boolean checkSpecificationUnique(ItemSpecification itemSpecification);
+    boolean checkSpecificationUnique(ItemSpecificationDTO dto);
 
     /**
      * 校验并补全物料信息。
      *
-     * @param itemSpecification 物料规格
+     * @param dto 物料规格
      */
     void normalizeItem(ItemSpecification itemSpecification);
 
