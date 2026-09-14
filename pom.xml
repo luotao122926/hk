@@ -293,6 +293,7 @@
         <module>hk-common</module>
         <module>hk-integration</module>
         <module>hk-system</module>
+        <module>hk-job</module>
         <module>hk-basic-data</module>
         <module>hk-demand</module>
         <module>hk-algorithm</module>
