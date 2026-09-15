@@ -34,7 +34,7 @@ public class ColumnController extends BaseController {
     }
 
     @GetMapping("/optionselect")
-    public AjaxResult optionselect() {
+    public AjaxResult<Object> optionselect() {
         return success(columnConvert.toVoList(columnService.selectColumnAll()));
     }
 
@@ -45,7 +45,7 @@ public class ColumnController extends BaseController {
      * @return 列下拉分页数据
      */
     @GetMapping("/options")
-    public AjaxResult options(@RequestParam(defaultValue = "1") Integer pageNum) {
+    public AjaxResult<Object> options(@RequestParam(defaultValue = "1") Integer pageNum) {
         int currentPage = startOptionPage(pageNum);
         var list = columnService.selectColumnList(new Column());
         return success(getLabelValuePage(list, currentPage, item ->
@@ -55,13 +55,13 @@ public class ColumnController extends BaseController {
     }
 
     @GetMapping("/getInfo/{columnId}")
-    public AjaxResult getInfo(@PathVariable("columnId") Long columnId) {
+    public AjaxResult<Object> getInfo(@PathVariable("columnId") Long columnId) {
         return success(columnConvert.toVo(columnService.selectColumnById(columnId)));
     }
 
     @Log(title = "列管理", businessType = BusinessType.INSERT)
     @PostMapping("/add")
-    public AjaxResult add(@Validated @RequestBody ColumnDTO request) {
+    public AjaxResult<Object> add(@Validated @RequestBody ColumnDTO request) {
         Column column = columnConvert.toEntity(request);
         column.setCreateBy(SecurityUtils.getUsername());
         return toAjax(columnService.insertColumn(column));
@@ -69,7 +69,7 @@ public class ColumnController extends BaseController {
 
     @Log(title = "列管理", businessType = BusinessType.UPDATE)
     @PutMapping("/edit")
-    public AjaxResult edit(@Validated @RequestBody ColumnDTO request) {
+    public AjaxResult<Object> edit(@Validated @RequestBody ColumnDTO request) {
         Column column = columnConvert.toEntity(request);
         column.setUpdateBy(SecurityUtils.getUsername());
         return toAjax(columnService.updateColumn(column));
@@ -77,7 +77,7 @@ public class ColumnController extends BaseController {
 
     @Log(title = "列管理", businessType = BusinessType.DELETE)
     @DeleteMapping("/remove/{columnIds}")
-    public AjaxResult remove(@PathVariable("columnIds") Long[] columnIds) {
+    public AjaxResult<Object> remove(@PathVariable("columnIds") Long[] columnIds) {
         return toAjax(columnService.deleteColumnByIds(columnIds));
     }
 }

@@ -141,43 +141,43 @@ public class BaseController {
     /**
      * 返回成功
      */
-    public AjaxResult success() {
+    public AjaxResult<Object> success() {
         return AjaxResult.success();
     }
 
     /**
      * 返回成功消息
      */
-    public AjaxResult success(String message) {
-        return AjaxResult.success(message);
+    public AjaxResult<Object> success(String message) {
+        return AjaxResult.<Object>success(message, null);
     }
 
     /**
      * 返回成功消息
      */
-    public AjaxResult success(Object data) {
-        return AjaxResult.success(data);
+    public AjaxResult<Object> success(Object data) {
+        return AjaxResult.<Object>success(data);
     }
 
     /**
      * 返回失败消息
      */
-    public AjaxResult error() {
+    public AjaxResult<Object> error() {
         return AjaxResult.error();
     }
 
     /**
      * 返回失败消息
      */
-    public AjaxResult error(String message) {
+    public AjaxResult<Object> error(String message) {
         return AjaxResult.error(message);
     }
 
     /**
      * 返回警告消息
      */
-    public AjaxResult warn(String message) {
-        return AjaxResult.warn(message);
+    public AjaxResult<Object> warn(String message) {
+        return AjaxResult.<Object>warn(message);
     }
 
     /**
@@ -186,7 +186,7 @@ public class BaseController {
      * @param rows 影响行数
      * @return 操作结果
      */
-    protected AjaxResult toAjax(int rows) {
+    protected AjaxResult<Object> toAjax(int rows) {
         return rows > 0 ? AjaxResult.success() : AjaxResult.error();
     }
 
@@ -196,7 +196,7 @@ public class BaseController {
      * @param result 结果
      * @return 操作结果
      */
-    protected AjaxResult toAjax(boolean result) {
+    protected AjaxResult<Object> toAjax(boolean result) {
         return result ? success() : error();
     }
 }

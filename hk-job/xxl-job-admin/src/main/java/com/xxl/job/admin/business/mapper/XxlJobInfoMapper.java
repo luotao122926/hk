@@ -1,6 +1,7 @@
 package com.xxl.job.admin.business.mapper;
 
 import com.xxl.job.admin.business.model.XxlJobInfo;
+import com.hk.common.core.mybatis.mapper.BatchMapper;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
@@ -12,7 +13,7 @@ import java.util.List;
  * @author xuxueli 2016-1-12 18:03:45
  */
 @Mapper
-public interface XxlJobInfoMapper {
+public interface XxlJobInfoMapper extends BatchMapper<XxlJobInfo> {
 
 	public List<XxlJobInfo> pageList(@Param("offset") int offset,
 									 @Param("pagesize") int pagesize,

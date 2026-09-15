@@ -39,15 +39,7 @@ public class EmbedServer {
     private Thread thread;
 
     public void start(final XxlJobExecutor xxlJobExecutor) {
-
-        /**
-         * init executor biz service
-         */
         executorBiz = new ExecutorBizImpl();
-
-        /**
-         * start server
-         */
         thread = new Thread(new Runnable() {
             @Override
             public void run() {

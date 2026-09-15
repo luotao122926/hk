@@ -42,6 +42,9 @@ const SystemCalculationRulesPage = defineAsyncComponent(() => import('../system/
 const SystemDataSourceConfigsPage = defineAsyncComponent(() => import('../system/src/pages/SystemDataSourceConfigsPage.vue'))
 const SystemIntegrationApisPage = defineAsyncComponent(() => import('../system/src/pages/SystemIntegrationApisPage.vue'))
 const SystemBlankPage = defineAsyncComponent(() => import('../system/src/pages/SystemBlankPage.vue'))
+const JobTasksPage = defineAsyncComponent(() => import('../job/src/pages/JobTasksPage.vue'))
+const JobExecutorsPage = defineAsyncComponent(() => import('../job/src/pages/JobExecutorsPage.vue'))
+const JobLogsPage = defineAsyncComponent(() => import('../job/src/pages/JobLogsPage.vue'))
 
 const pageComponents: Record<string, Component> = {
     customers: CustomersPage,
@@ -151,6 +154,20 @@ const pageComponents: Record<string, Component> = {
     'system-interface': SystemIntegrationApisPage,
     'integration/api': SystemIntegrationApisPage
     ,
+    jobs: JobTasksPage,
+    'job/tasks': JobTasksPage,
+    'jobinfo': JobTasksPage,
+    'hk-system/jobs/index': JobTasksPage,
+    'hk-job/jobs/index': JobTasksPage,
+    'job': JobTasksPage,
+    dashboard: JobTasksPage,
+    'job/dashboard': JobTasksPage,
+    executors: JobExecutorsPage,
+    'jobgroup': JobExecutorsPage,
+    'job/executors': JobExecutorsPage,
+    'joblog': JobLogsPage,
+    logs: JobLogsPage,
+    'job/logs': JobLogsPage,
     'system-empty': SystemBlankPage
 }
 

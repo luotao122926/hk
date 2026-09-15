@@ -47,10 +47,10 @@ public class ProfileController extends BaseController {
      * 个人信息
      */
     @GetMapping("/profile")
-    public AjaxResult profile() {
+    public AjaxResult<Object> profile() {
         String username = SecurityUtils.getUsername();
         User user = userService.selectUserByUserName(username);
-        AjaxResult ajax = AjaxResult.success(ProfileVO.from(userConvert.toVo(user)));
+        AjaxResult<Object> ajax = AjaxResult.success(ProfileVO.from(userConvert.toVo(user)));
         ajax.put("roleGroup", userService.selectUserRoleGroup(username));
         ajax.put("postGroup", userService.selectUserPostGroup(username));
         return ajax;
@@ -61,7 +61,7 @@ public class ProfileController extends BaseController {
      */
     @Log(title = "个人信息", businessType = BusinessType.UPDATE)
     @PutMapping("/updateProfile")
-    public AjaxResult updateProfile(@RequestBody UserDTO request) {
+    public AjaxResult<Object> updateProfile(@RequestBody UserDTO request) {
         User user = userConvert.toEntity(request);
         LoginUser loginUser = SecurityUtils.getLoginUser();
         User currentUser = userConvert.toEntityFromVo(loginUser.getSysUser());
@@ -89,7 +89,7 @@ public class ProfileController extends BaseController {
      */
     @Log(title = "个人信息", businessType = BusinessType.UPDATE)
     @PutMapping("/updatePwd")
-    public AjaxResult updatePwd(@RequestBody Map<String, String> params) {
+    public AjaxResult<Object> updatePwd(@RequestBody Map<String, String> params) {
         String oldPassword = params.get("oldPassword");
         String newPassword = params.get("newPassword");
         LoginUser loginUser = SecurityUtils.getLoginUser();
@@ -119,7 +119,7 @@ public class ProfileController extends BaseController {
      */
     @Log(title = "用户头像", businessType = BusinessType.UPDATE)
     @PostMapping("/avatar")
-    public AjaxResult avatar(@RequestParam("avatarfile") MultipartFile file) {
+    public AjaxResult<Object> avatar(@RequestParam("avatarfile") MultipartFile file) {
         if (!file.isEmpty()) {
             LoginUser loginUser = SecurityUtils.getLoginUser();
             String extension = FileTypeUtils.getExtension(file);
@@ -136,7 +136,7 @@ public class ProfileController extends BaseController {
                 if (StringUtils.isNotEmpty(oldAvatarUrl)) {
                     FileUploadUtils.delete(oldAvatarUrl);
                 }
-                AjaxResult ajax = AjaxResult.success();
+                AjaxResult<Object> ajax = AjaxResult.success();
                 ajax.put("imgUrl", url);
                 // 更新缓存用户头像
                 loginUser.getSysUser().setAvatar(url);

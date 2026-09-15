@@ -13,7 +13,7 @@
 	    <result column="update_time" property="updateTime" />
 	</resultMap>
 
-	<sql id="Base_Column_List">
+	<sql id="xxlJobLogGlueColumns">
 		t.id,
 		t.job_id,
 		t.glue_type,
@@ -45,7 +45,7 @@
 	</insert>
 	
 	<select id="findByJobId" parameterType="java.lang.Integer" resultMap="XxlJobLogGlue">
-		SELECT <include refid="Base_Column_List" />
+		SELECT <include refid="xxlJobLogGlueColumns" />
 		FROM xxl_job_logglue AS t
 		WHERE t.job_id = #{jobId}
 		ORDER BY id DESC

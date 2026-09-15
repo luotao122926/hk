@@ -1,14 +1,13 @@
 package com.xxl.job.admin.business.scheduler.openapi.impl;
 
+import com.hk.common.core.web.domain.AjaxResult;
 import com.xxl.job.admin.business.model.XxlJobInfo;
-import com.xxl.job.admin.business.service.XxlJobService;
-import com.xxl.job.admin.framework.constant.Consts;
+import com.xxl.job.admin.business.service.IXxlJobService;
 import com.xxl.job.core.openapi.admin.AdminJobBiz;
 import com.xxl.job.core.openapi.admin.dto.JobAddRequest;
 import com.xxl.job.core.openapi.admin.dto.JobOperateRequest;
 import com.xxl.job.core.openapi.admin.dto.JobTriggerRequest;
 import com.xxl.job.core.openapi.admin.dto.JobUpdateRequest;
-import com.xxl.sso.core.model.LoginInfo;
 import com.xxl.tool.concurrent.TokenBucket;
 import com.xxl.tool.response.Response;
 import com.xxl.tool.response.ResponseCode;
@@ -16,32 +15,26 @@ import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
 import java.time.Duration;
-import java.util.List;
 
 /**
- * openapi admin job service, delegates to XxlJobService with a system-level LoginInfo
+ * OpenAPI 管理服务，使用系统级用户上下文委托调度服务。
+ *
+ * @author hk
+ * @date 2026-09-14 00:00:00
  */
 @Service
 public class AdminJobBizImpl implements AdminJobBiz {
 
     @Resource
-    private XxlJobService xxlJobService;
+	private IXxlJobService xxlJobService;
 
     /**
-     * openapi login info
+     * OpenAPI 调用使用的系统操作人名称。
      */
-    private final LoginInfo OPENAPI_LOGIN_INFO = new LoginInfo(
-            "0",
-            "openapi",
-            "OpenAPI",
-            null,
-            List.of(Consts.ADMIN_ROLE),
-            null,
-            -1L,
-            null);
+    private static final String OPENAPI_OPERATOR = "openapi";
 
     /**
-     * token bucket, for rate limiting
+     * OpenAPI 请求限流器。
      */
     private final TokenBucket tokenBucket = TokenBucket.create(100, Duration.ofSeconds(30));
 
@@ -74,7 +67,7 @@ public class AdminJobBizImpl implements AdminJobBiz {
         jobInfo.setChildJobId(null);
 
         // add job
-        return xxlJobService.add(jobInfo, OPENAPI_LOGIN_INFO);
+        return toProtocolResponse(xxlJobService.add(jobInfo, OPENAPI_OPERATOR));
     }
 
     @Override
@@ -107,7 +100,7 @@ public class AdminJobBizImpl implements AdminJobBiz {
         jobInfo.setChildJobId(null);
 
         // update job
-        return xxlJobService.update(jobInfo, OPENAPI_LOGIN_INFO);
+        return toProtocolResponse(xxlJobService.update(jobInfo, OPENAPI_OPERATOR));
     }
 
     @Override
@@ -118,7 +111,7 @@ public class AdminJobBizImpl implements AdminJobBiz {
             return Response.of(ResponseCode.CODE_502.getCode(), "Too many requests, please try again later.");
         }
 
-        return xxlJobService.remove(request.getId(), OPENAPI_LOGIN_INFO);
+        return toProtocolResponse(xxlJobService.remove(request.getId(), OPENAPI_OPERATOR));
     }
 
     @Override
@@ -129,7 +122,7 @@ public class AdminJobBizImpl implements AdminJobBiz {
             return Response.of(ResponseCode.CODE_502.getCode(), "Too many requests, please try again later.");
         }
 
-        return xxlJobService.start(request.getId(), OPENAPI_LOGIN_INFO);
+        return toProtocolResponse(xxlJobService.start(request.getId(), OPENAPI_OPERATOR));
     }
 
     @Override
@@ -140,7 +133,7 @@ public class AdminJobBizImpl implements AdminJobBiz {
             return Response.of(ResponseCode.CODE_502.getCode(), "Too many requests, please try again later.");
         }
 
-        return xxlJobService.stop(request.getId(), OPENAPI_LOGIN_INFO);
+        return toProtocolResponse(xxlJobService.stop(request.getId(), OPENAPI_OPERATOR));
     }
 
     @Override
@@ -151,11 +144,22 @@ public class AdminJobBizImpl implements AdminJobBiz {
             return Response.of(ResponseCode.CODE_502.getCode(), "Too many requests, please try again later.");
         }
 
-        return xxlJobService.trigger(
-                OPENAPI_LOGIN_INFO,
+        return toProtocolResponse(xxlJobService.trigger(
+                OPENAPI_OPERATOR,
                 request.getId(),
                 request.getExecutorParam(),
-                request.getAddressList());
+                request.getAddressList()));
+    }
+
+    /**
+     * 将平台统一响应转换为 XXL-JOB OpenAPI 协议响应。
+     *
+     * @param result 平台统一响应
+     * @param <T> 响应数据类型
+     * @return XXL-JOB 协议响应
+     */
+    private <T> Response<T> toProtocolResponse(AjaxResult<T> result) {
+        return Response.of(result.getCode(), result.getMsg(), result.getData());
     }
 
 }

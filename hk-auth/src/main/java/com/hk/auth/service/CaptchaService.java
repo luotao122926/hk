@@ -17,7 +17,7 @@ public interface CaptchaService {
      * @return 验证码图片和唯一标识
      * @throws CaptchaException 验证码配置或图片生成失败时抛出
      */
-    AjaxResult createCaptcha() throws CaptchaException;
+    AjaxResult<Object> createCaptcha() throws CaptchaException;
 
     /**
      * 校验并消费验证码。

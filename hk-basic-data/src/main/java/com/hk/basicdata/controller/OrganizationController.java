@@ -52,7 +52,7 @@ public class OrganizationController extends BaseController {
      * @return 可选组织列表
      */
     @GetMapping("/options")
-    public AjaxResult options() {
+    public AjaxResult<Object> options() {
         return success(organizationService.selectOrganizationOptions());
     }
 
@@ -62,7 +62,7 @@ public class OrganizationController extends BaseController {
      * @return 组织下拉选项
      */
     @GetMapping("/labelValueOptions")
-    public AjaxResult labelValueOptions() {
+    public AjaxResult<Object> labelValueOptions() {
         List<LabelValue<Long>> options = organizationService.selectOrganizationOptions().stream()
                 .map(item -> new LabelValue<>(item.getOrgName(), item.getId()))
                 .toList();
@@ -76,7 +76,7 @@ public class OrganizationController extends BaseController {
      * @return 组织详情
      */
     @GetMapping("/getInfo/{id}")
-    public AjaxResult getInfo(@PathVariable Long id) {
+    public AjaxResult<Object> getInfo(@PathVariable Long id) {
         return success(organizationConvert.toVo(organizationService.getById(id)));
     }
 
@@ -88,7 +88,7 @@ public class OrganizationController extends BaseController {
      */
     @Log(title = "组织管理", businessType = BusinessType.INSERT)
     @PostMapping("/add")
-    public AjaxResult add(@Validated @RequestBody OrganizationDTO dto) {
+    public AjaxResult<Object> add(@Validated @RequestBody OrganizationDTO dto) {
         Organization organization = organizationConvert.toEntity(dto);
         if (!organizationService.checkOrgCodeUnique(dto)) {
             return error("新增组织'" + organization.getOrgName() + "'失败，组织代码已存在");
@@ -106,7 +106,7 @@ public class OrganizationController extends BaseController {
      */
     @Log(title = "组织管理", businessType = BusinessType.UPDATE)
     @PutMapping("/edit")
-    public AjaxResult edit(@Validated @RequestBody OrganizationDTO dto) {
+    public AjaxResult<Object> edit(@Validated @RequestBody OrganizationDTO dto) {
         Organization organization = organizationConvert.toEntity(dto);
         if (!organizationService.checkOrgCodeUnique(dto)) {
             return error("修改组织'" + organization.getOrgName() + "'失败，组织代码已存在");
@@ -124,7 +124,7 @@ public class OrganizationController extends BaseController {
      */
     @Log(title = "组织管理", businessType = BusinessType.DELETE)
     @DeleteMapping("/remove/{ids}")
-    public AjaxResult remove(@PathVariable Long[] ids) {
+    public AjaxResult<Object> remove(@PathVariable Long[] ids) {
         return toAjax(organizationService.deleteOrganizationByIds(ids));
     }
 }

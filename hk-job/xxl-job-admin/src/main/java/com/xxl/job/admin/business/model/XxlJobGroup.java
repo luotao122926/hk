@@ -1,5 +1,8 @@
 package com.xxl.job.admin.business.model;
 
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
 import com.xxl.tool.core.StringTool;
 
 import java.util.ArrayList;
@@ -10,8 +13,10 @@ import java.util.List;
 /**
  * Created by xuxueli on 16/9/30.
  */
+@TableName("xxl_job_group")
 public class XxlJobGroup {
 
+    @TableId(value = "id", type = IdType.AUTO)
     private int id;
     private String appname;
     private String name;

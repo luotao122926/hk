@@ -1,5 +1,9 @@
 package com.xxl.job.admin.business.model;
 
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
+
 import java.util.Date;
 
 /**
@@ -7,7 +11,13 @@ import java.util.Date;
  *
  * @author xuxueli  2016-1-12 18:25:49
  */
+@TableName("xxl_job_info")
 public class XxlJobInfo {
+
+	/**
+	 * 任务主键。
+	 */
+	@TableId(value = "id", type = IdType.AUTO)
 	
 	private int id;				// 主键ID
 	

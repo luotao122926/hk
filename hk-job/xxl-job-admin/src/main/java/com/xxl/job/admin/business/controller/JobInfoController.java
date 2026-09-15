@@ -7,23 +7,22 @@ import com.xxl.job.admin.business.scheduler.exception.XxlJobException;
 import com.xxl.job.admin.business.scheduler.misfire.MisfireStrategyEnum;
 import com.xxl.job.admin.business.scheduler.route.ExecutorRouteStrategyEnum;
 import com.xxl.job.admin.business.scheduler.type.ScheduleTypeEnum;
-import com.xxl.job.admin.business.service.XxlJobService;
+import com.xxl.job.admin.business.service.IXxlJobService;
 import com.xxl.job.admin.framework.util.I18nUtil;
-import com.xxl.job.admin.framework.util.JobGroupPermissionUtil;
 import com.xxl.job.core.constant.ExecutorBlockStrategyEnum;
 import com.xxl.job.core.glue.GlueTypeEnum;
-import com.xxl.sso.core.helper.XxlSsoHelper;
-import com.xxl.sso.core.model.LoginInfo;
+import com.hk.common.security.utils.SecurityUtils;
+import com.hk.common.core.web.domain.AjaxResult;
+import com.hk.common.core.web.page.TableDataInfo;
+import com.hk.common.core.web.controller.BaseController;
 import com.xxl.tool.core.CollectionTool;
 import com.xxl.tool.core.DateTool;
 import com.xxl.tool.core.StringTool;
-import com.xxl.tool.response.PageModel;
-import com.xxl.tool.response.Response;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.RestController;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -32,23 +31,26 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 
 /**
- * index controller
- * @author xuxueli 2015-12-19 16:13:16
+ * 任务信息管理控制器。
+ *
+ * @author hk
+ * @date 2026-09-14 00:00:00
  */
-@Controller
+@RestController
 @RequestMapping("/jobinfo")
-public class JobInfoController {
+public class JobInfoController extends BaseController {
 	private static Logger logger = LoggerFactory.getLogger(JobInfoController.class);
 
 	@Resource
 	private XxlJobGroupMapper xxlJobGroupMapper;
 	@Resource
-	private XxlJobService xxlJobService;
+	private IXxlJobService xxlJobService;
 	
 	@RequestMapping
-	public String index(HttpServletRequest request, Model model, @RequestParam(value = "jobGroup", required = false, defaultValue = "-1") int jobGroup) {
+	public AjaxResult<Map<String, Object>> index(HttpServletRequest request, Model model, @RequestParam(value = "jobGroup", required = false, defaultValue = "-1") int jobGroup) {
 
 		// 枚举-字典
 		model.addAttribute("ExecutorRouteStrategyEnum", ExecutorRouteStrategyEnum.values());	    // 路由策略-列表
@@ -61,7 +63,7 @@ public class JobInfoController {
 		List<XxlJobGroup> jobGroupListTotal =  xxlJobGroupMapper.findAll();
 
 		// filter group
-		List<XxlJobGroup> jobGroupList = JobGroupPermissionUtil.filterJobGroupByPermission(request, jobGroupListTotal);
+		List<XxlJobGroup> jobGroupList = jobGroupListTotal;
 		if (CollectionTool.isEmpty(jobGroupList)) {
 			throw new XxlJobException(I18nUtil.getString("jobgroup_empty"));
 		}
@@ -75,12 +77,12 @@ public class JobInfoController {
 		model.addAttribute("JobGroupList", jobGroupList);
 		model.addAttribute("jobGroup", jobGroup);
 
-		return "business/job.list";
+		return AjaxResult.ok(Map.of("frontend", "/hk/job/", "page", "jobs"));
 	}
 
-	@RequestMapping("/pageList")
+	@RequestMapping({"/pageList", "/list"})
 	@ResponseBody
-	public Response<PageModel<XxlJobInfo>> pageList(HttpServletRequest request,
+	public TableDataInfo pageList(HttpServletRequest request,
 													@RequestParam(required = false, defaultValue = "0") int offset,
 													@RequestParam(required = false, defaultValue = "10") int pagesize,
 													@RequestParam int jobGroup,
@@ -89,93 +91,80 @@ public class JobInfoController {
 													@RequestParam String executorHandler,
 													@RequestParam String author) {
 
-		// valid jobGroup permission
-		JobGroupPermissionUtil.validJobGroupPermission(request, jobGroup);
-
 		// page
 		return xxlJobService.pageList(offset, pagesize, jobGroup, triggerStatus, name, executorHandler, author);
 	}
 	
 	@RequestMapping("/insert")
 	@ResponseBody
-	public Response<String> add(HttpServletRequest request, XxlJobInfo jobInfo) {
-		// valid permission
-		LoginInfo loginInfo = JobGroupPermissionUtil.validJobGroupPermission(request, jobInfo.getJobGroup());
-
+	public AjaxResult<String> add(HttpServletRequest request, XxlJobInfo jobInfo) {
 		// opt
-		return xxlJobService.add(jobInfo, loginInfo);
+		return xxlJobService.add(jobInfo, SecurityUtils.getUsername());
 	}
 
 	@RequestMapping("/update")
 	@ResponseBody
-	public Response<String> update(HttpServletRequest request, XxlJobInfo jobInfo) {
-		// valid permission
-		LoginInfo loginInfo = JobGroupPermissionUtil.validJobGroupPermission(request, jobInfo.getJobGroup());
-
+	public AjaxResult<String> update(HttpServletRequest request, XxlJobInfo jobInfo) {
 		// opt
-		return xxlJobService.update(jobInfo, loginInfo);
+		return xxlJobService.update(jobInfo, SecurityUtils.getUsername());
 	}
 	
 	@RequestMapping("/delete")
 	@ResponseBody
-	public Response<String> delete(HttpServletRequest request, @RequestParam("ids[]") List<Integer> ids) {
+	public AjaxResult<String> delete(HttpServletRequest request, @RequestParam("ids[]") List<Integer> ids) {
 
 		// valid
 		if (CollectionTool.isEmpty(ids) || ids.size()!=1) {
-			return Response.ofFail(I18nUtil.getString("system_please_choose") + I18nUtil.getString("system_one") + I18nUtil.getString("system_data"));
+			return AjaxResult.fail(I18nUtil.getString("system_please_choose") + I18nUtil.getString("system_one") + I18nUtil.getString("system_data"));
 		}
 
 		// invoke
-		Response<LoginInfo> loginInfoResponse = XxlSsoHelper.loginCheckWithAttr(request);
-		return xxlJobService.remove(ids.get(0), loginInfoResponse.getData());
+		return xxlJobService.remove(ids.get(0), SecurityUtils.getUsername());
 	}
 	
 	@RequestMapping("/stop")
 	@ResponseBody
-	public Response<String> pause(HttpServletRequest request, @RequestParam("ids[]") List<Integer> ids) {
+	public AjaxResult<String> pause(HttpServletRequest request, @RequestParam("ids[]") List<Integer> ids) {
 
 		// valid
 		if (CollectionTool.isEmpty(ids) || ids.size()!=1) {
-			return Response.ofFail(I18nUtil.getString("system_please_choose") + I18nUtil.getString("system_one") + I18nUtil.getString("system_data"));
+			return AjaxResult.fail(I18nUtil.getString("system_please_choose") + I18nUtil.getString("system_one") + I18nUtil.getString("system_data"));
 		}
 
 		// invoke
-		Response<LoginInfo> loginInfoResponse = XxlSsoHelper.loginCheckWithAttr(request);
-		return xxlJobService.stop(ids.get(0), loginInfoResponse.getData());
+		return xxlJobService.stop(ids.get(0), SecurityUtils.getUsername());
 	}
 	
 	@RequestMapping("/start")
 	@ResponseBody
-	public Response<String> start(HttpServletRequest request, @RequestParam("ids[]") List<Integer> ids) {
+	public AjaxResult<String> start(HttpServletRequest request, @RequestParam("ids[]") List<Integer> ids) {
 
 		// valid
 		if (CollectionTool.isEmpty(ids) || ids.size()!=1) {
-			return Response.ofFail(I18nUtil.getString("system_please_choose") + I18nUtil.getString("system_one") + I18nUtil.getString("system_data"));
+			return AjaxResult.fail(I18nUtil.getString("system_please_choose") + I18nUtil.getString("system_one") + I18nUtil.getString("system_data"));
 		}
 
 		// invoke
-		Response<LoginInfo> loginInfoResponse = XxlSsoHelper.loginCheckWithAttr(request);
-		return xxlJobService.start(ids.get(0), loginInfoResponse.getData());
+		return xxlJobService.start(ids.get(0), SecurityUtils.getUsername());
 	}
 	
 	@RequestMapping("/trigger")
 	@ResponseBody
-	public Response<String> triggerJob(HttpServletRequest request,
+	public AjaxResult<String> triggerJob(HttpServletRequest request,
 									  @RequestParam("id") int id,
 									  @RequestParam("executorParam") String executorParam,
 									  @RequestParam("addressList") String addressList) {
-		Response<LoginInfo> loginInfoResponse = XxlSsoHelper.loginCheckWithAttr(request);
-		return xxlJobService.trigger(loginInfoResponse.getData(), id, executorParam, addressList);
+		return xxlJobService.trigger(SecurityUtils.getUsername(), id, executorParam, addressList);
 	}
 
 	@RequestMapping("/nextTriggerTime")
 	@ResponseBody
-	public Response<List<String>> nextTriggerTime(@RequestParam("scheduleType") String scheduleType,
+	public AjaxResult<List<String>> nextTriggerTime(@RequestParam("scheduleType") String scheduleType,
 												 @RequestParam("scheduleConf") String scheduleConf) {
 
 		// valid
 		if (StringTool.isBlank(scheduleType) || StringTool.isBlank(scheduleConf)) {
-			return Response.ofSuccess(new ArrayList<>());
+			return AjaxResult.ok(new ArrayList<>());
 		}
 
 		// param
@@ -202,9 +191,9 @@ public class JobInfoController {
 			}
 		} catch (Exception e) {
 			logger.error(">>>>>>>>>>> nextTriggerTime error. scheduleType = {}, scheduleConf= {}, error:{} ", scheduleType, scheduleConf, e.getMessage());
-			return Response.ofFail((I18nUtil.getString("schedule_type")+I18nUtil.getString("system_invalid")) + e.getMessage());
+			return AjaxResult.fail((I18nUtil.getString("schedule_type")+I18nUtil.getString("system_invalid")) + e.getMessage());
 		}
-		return Response.ofSuccess(result);
+		return AjaxResult.ok(result);
 
 	}
 

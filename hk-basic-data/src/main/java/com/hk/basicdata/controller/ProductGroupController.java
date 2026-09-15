@@ -52,7 +52,7 @@ public class ProductGroupController extends BaseController {
      * @return 可选产品组列表
      */
     @GetMapping("/options")
-    public AjaxResult options() {
+    public AjaxResult<Object> options() {
         return success(productGroupService.selectProductGroupOptions());
     }
 
@@ -62,7 +62,7 @@ public class ProductGroupController extends BaseController {
      * @return 产品组下拉选项
      */
     @GetMapping("/labelValueOptions")
-    public AjaxResult labelValueOptions() {
+    public AjaxResult<Object> labelValueOptions() {
         List<LabelValue<Long>> options = productGroupService.selectProductGroupOptions().stream()
                 .map(item -> new LabelValue<>(item.getProductGroupName(), item.getId()))
                 .toList();
@@ -76,7 +76,7 @@ public class ProductGroupController extends BaseController {
      * @return 产品组详情
      */
     @GetMapping("/getInfo/{id}")
-    public AjaxResult getInfo(@PathVariable Long id) {
+    public AjaxResult<Object> getInfo(@PathVariable Long id) {
         return success(productGroupConvert.toVo(productGroupService.getById(id)));
     }
 
@@ -88,7 +88,7 @@ public class ProductGroupController extends BaseController {
      */
     @Log(title = "产品组管理", businessType = BusinessType.INSERT)
     @PostMapping("/add")
-    public AjaxResult add(@Validated @RequestBody ProductGroupDTO dto) {
+    public AjaxResult<Object> add(@Validated @RequestBody ProductGroupDTO dto) {
         ProductGroup productGroup = productGroupConvert.toEntity(dto);
         if (!productGroupService.checkProductGroupCodeUnique(dto)) {
             return error("新增产品组'" + productGroup.getProductGroupName() + "'失败，产品组代码已存在");
@@ -105,7 +105,7 @@ public class ProductGroupController extends BaseController {
      */
     @Log(title = "产品组管理", businessType = BusinessType.UPDATE)
     @PutMapping("/edit")
-    public AjaxResult edit(@Validated @RequestBody ProductGroupDTO dto) {
+    public AjaxResult<Object> edit(@Validated @RequestBody ProductGroupDTO dto) {
         ProductGroup productGroup = productGroupConvert.toEntity(dto);
         if (!productGroupService.checkProductGroupCodeUnique(dto)) {
             return error("修改产品组'" + productGroup.getProductGroupName() + "'失败，产品组代码已存在");
@@ -122,7 +122,7 @@ public class ProductGroupController extends BaseController {
      */
     @Log(title = "产品组管理", businessType = BusinessType.DELETE)
     @DeleteMapping("/remove/{ids}")
-    public AjaxResult remove(@PathVariable Long[] ids) {
+    public AjaxResult<Object> remove(@PathVariable Long[] ids) {
         return toAjax(productGroupService.deleteProductGroupByIds(ids));
     }
 }

@@ -58,7 +58,7 @@ public class MessageController extends BaseController {
      */
     @Log(title = "消息发件箱", businessType = BusinessType.UPDATE)
     @PostMapping("/resend/{outboxId}")
-    public AjaxResult resend(@PathVariable Long outboxId) {
+    public AjaxResult<Object> resend(@PathVariable Long outboxId) {
         return toAjax(messageService.resendOutbox(outboxId));
     }
 }

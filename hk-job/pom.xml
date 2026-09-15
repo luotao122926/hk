@@ -16,6 +16,8 @@
     </modules>
 
 	<properties>
+		<!-- 当前运行环境，构建时可通过 -Pdev/-Ptest/-Pprod 覆盖 -->
+		<profileActive>local</profileActive>
 		<!-- env -->
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
@@ -40,6 +42,9 @@
 		<!-- spring -->
 		<spring-boot.version>4.1.0</spring-boot.version>
 		<spring.version>7.0.8</spring.version>
+		<!-- Spring Cloud Alibaba -->
+		<spring-cloud.version>2025.1.1</spring-cloud.version>
+		<spring-cloud-alibaba.version>2025.1.0.0</spring-cloud-alibaba.version>
 		<!-- mybatis & db -->
 		<mybatis-spring-boot-starter.version>4.0.1</mybatis-spring-boot-starter.version>
 		<mysql-connector-j.version>9.7.0</mysql-connector-j.version>
@@ -49,8 +54,6 @@
 		<!-- groovy -->
 		<groovy.version>5.0.6</groovy.version>
 
-		<!-- xxl-sso -->
-		<xxl-sso.version>2.4.0</xxl-sso.version>
 		<!-- xxl-tool -->
 		<xxl-tool.version>2.5.0</xxl-tool.version>
 		<!-- gson -->
@@ -69,6 +72,22 @@
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-dependencies</artifactId>
 				<version>${spring-boot.version}</version>
+				<type>pom</type>
+				<scope>import</scope>
+			</dependency>
+
+			<!-- Spring Cloud 依赖管理 -->
+			<dependency>
+				<groupId>org.springframework.cloud</groupId>
+				<artifactId>spring-cloud-dependencies</artifactId>
+				<version>${spring-cloud.version}</version>
+				<type>pom</type>
+				<scope>import</scope>
+			</dependency>
+			<dependency>
+				<groupId>com.alibaba.cloud</groupId>
+				<artifactId>spring-cloud-alibaba-dependencies</artifactId>
+				<version>${spring-cloud-alibaba.version}</version>
 				<type>pom</type>
 				<scope>import</scope>
 			</dependency>
@@ -154,13 +173,6 @@
 				<version>${project.parent.version}</version>
 			</dependency>
 
-			<!-- xxl-sso (xxl-tool、gson) -->
-			<dependency>
-				<groupId>com.xuxueli</groupId>
-				<artifactId>xxl-sso-core</artifactId>
-				<version>${xxl-sso.version}</version>
-			</dependency>
-
 			<!-- spring-ai: ollama、openai -->
 			<dependency>
 				<groupId>org.springframework.ai</groupId>
@@ -204,11 +216,66 @@
 	</developers>
 
 	<build>
+		<resources>
+			<resource>
+				<directory>src/main/resources</directory>
+				<filtering>false</filtering>
+				<excludes>
+					<exclude>bootstrap*.yml</exclude>
+				</excludes>
+			</resource>
+			<resource>
+				<directory>src/main/resources</directory>
+				<filtering>true</filtering>
+				<includes>
+					<include>bootstrap*.yml</include>
+				</includes>
+			</resource>
+		</resources>
 		<plugins>
+			<!-- 统一 Java 编译级别，避免根项目环境 profile 禁用 release profile 后回落到 Java 8。 -->
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-compiler-plugin</artifactId>
+				<version>${maven-compiler-plugin.version}</version>
+				<configuration>
+					<release>17</release>
+					<source>${maven.compiler.source}</source>
+					<target>${maven.compiler.target}</target>
+					<parameters>true</parameters>
+				</configuration>
+			</plugin>
 		</plugins>
 	</build>
 
 	<profiles>
+		<profile>
+			<id>local</id>
+			<activation>
+				<activeByDefault>true</activeByDefault>
+			</activation>
+			<properties>
+				<profileActive>local</profileActive>
+			</properties>
+		</profile>
+		<profile>
+			<id>dev</id>
+			<properties>
+				<profileActive>dev</profileActive>
+			</properties>
+		</profile>
+		<profile>
+			<id>test</id>
+			<properties>
+				<profileActive>test</profileActive>
+			</properties>
+		</profile>
+		<profile>
+			<id>prod</id>
+			<properties>
+				<profileActive>prod</profileActive>
+			</properties>
+		</profile>
 
 		<profile>
 			<id>release</id>
@@ -225,8 +292,9 @@
 						<groupId>org.apache.maven.plugins</groupId>
 						<artifactId>maven-compiler-plugin</artifactId>
 						<version>${maven-compiler-plugin.version}</version>
-						<configuration>
-							<source>${maven.compiler.source}</source>
+					<configuration>
+						<release>17</release>
+						<source>${maven.compiler.source}</source>
 							<target>${maven.compiler.target}</target>
 							<parameters>true</parameters>
 						</configuration>

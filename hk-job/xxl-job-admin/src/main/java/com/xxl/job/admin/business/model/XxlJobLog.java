@@ -1,13 +1,18 @@
 package com.xxl.job.admin.business.model;
 
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
 import java.util.Date;
 
 /**
  * xxl-job log, used to track trigger process
  * @author xuxueli  2015-12-19 23:19:09
  */
+@TableName("xxl_job_log")
 public class XxlJobLog {
 	
+	@TableId(value = "id", type = IdType.AUTO)
 	private long id;
 	
 	// job info

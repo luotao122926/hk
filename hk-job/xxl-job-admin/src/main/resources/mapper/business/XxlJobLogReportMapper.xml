@@ -12,7 +12,7 @@
 		<result column="update_time" property="updateTime" />
 	</resultMap>
 
-	<sql id="Base_Column_List">
+	<sql id="xxlJobLogReportColumns">
 		t.id,
 		t.trigger_day,
 		t.running_count,
@@ -68,7 +68,7 @@
 	</insert>
 
 	<select id="queryLogReport" resultMap="XxlJobLogReport">
-		SELECT <include refid="Base_Column_List" />
+		SELECT <include refid="xxlJobLogReportColumns" />
 		FROM xxl_job_log_report AS t
 		WHERE t.trigger_day between #{triggerDayFrom} and #{triggerDayTo}
 		ORDER BY t.trigger_day ASC

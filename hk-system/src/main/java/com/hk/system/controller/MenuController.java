@@ -55,7 +55,7 @@ public class MenuController extends BaseController {
      * 根据菜单编号获取详细信息
      */
     @GetMapping(value = "/getInfo/{menuId}")
-    public AjaxResult getInfo(@PathVariable Long menuId) {
+    public AjaxResult<Object> getInfo(@PathVariable Long menuId) {
         return success(menuConvert.toVo(menuService.selectMenuById(menuId)));
     }
 
@@ -66,7 +66,7 @@ public class MenuController extends BaseController {
      * @return 菜单下拉树
      */
     @GetMapping("/treeselect")
-    public AjaxResult treeselect(MenuDTO query) {
+    public AjaxResult<Object> treeselect(MenuDTO query) {
         List<Menu> menus = menuService.selectMenuList(query);
         return success(menuService.buildMenuTreeSelect(menus));
     }
@@ -78,9 +78,9 @@ public class MenuController extends BaseController {
      * @return 页面资源树及已关联节点
      */
     @GetMapping("/pageTree")
-    public AjaxResult pageTree(@RequestParam(required = false) Long menuId) {
+    public AjaxResult<Object> pageTree(@RequestParam(required = false) Long menuId) {
         SystemResourceTree tree = menuService.selectMenuPageResourceTree(menuId);
-        AjaxResult ajax = AjaxResult.success();
+        AjaxResult<Object> ajax = AjaxResult.success();
         ajax.put("checkedKeys", tree.getCheckedKeys());
         ajax.put("menus", tree.getMenus());
         return ajax;
@@ -94,7 +94,7 @@ public class MenuController extends BaseController {
      * @return 菜单下拉分页数据
      */
     @GetMapping("/options")
-    public AjaxResult options(MenuDTO query,
+    public AjaxResult<Object> options(MenuDTO query,
                               @RequestParam(defaultValue = "1") Integer pageNum) {
         int currentPage = startOptionPage(pageNum);
         List<Menu> list = menuService.selectMenuList(query);
@@ -106,9 +106,9 @@ public class MenuController extends BaseController {
      * 加载对应角色菜单列表树
      */
     @GetMapping(value = "/roleMenuTreeselect/{roleId}")
-    public AjaxResult roleMenuTreeselect(@PathVariable Long roleId) {
+    public AjaxResult<Object> roleMenuTreeselect(@PathVariable Long roleId) {
         List<Menu> menus = menuService.selectMenuList(new MenuDTO());
-        AjaxResult ajax = AjaxResult.success();
+        AjaxResult<Object> ajax = AjaxResult.success();
         ajax.put("checkedKeys", menuService.selectMenuListByRoleId(roleId));
         ajax.put("menus", menuService.buildMenuTreeSelect(menus));
         return ajax;
@@ -122,7 +122,7 @@ public class MenuController extends BaseController {
      */
     @Log(title = "菜单管理", businessType = BusinessType.INSERT)
     @PostMapping("/add")
-    public AjaxResult add(@Validated @RequestBody MenuDTO menu) {
+    public AjaxResult<Object> add(@Validated @RequestBody MenuDTO menu) {
         Menu entity = menuConvert.toEntity(menu);
         if (!menuService.checkMenuNameUnique(entity)) {
             return error("新增菜单'" + menu.getMenuName() + "'失败，菜单名称已存在");
@@ -142,7 +142,7 @@ public class MenuController extends BaseController {
      */
     @Log(title = "菜单管理", businessType = BusinessType.UPDATE)
     @PutMapping("/edit")
-    public AjaxResult edit(@Validated @RequestBody MenuDTO menu) {
+    public AjaxResult<Object> edit(@Validated @RequestBody MenuDTO menu) {
         Menu entity = menuConvert.toEntity(menu);
         if (!menuService.checkMenuNameUnique(entity)) {
             return error("修改菜单'" + menu.getMenuName() + "'失败，菜单名称已存在");
@@ -165,7 +165,7 @@ public class MenuController extends BaseController {
      */
     @Log(title = "菜单关联复制", businessType = BusinessType.INSERT)
     @PostMapping("/copy/{menuId}")
-    public AjaxResult copy(@PathVariable Long menuId, @Validated @RequestBody MenuCopyDTO request) {
+    public AjaxResult<Object> copy(@PathVariable Long menuId, @Validated @RequestBody MenuCopyDTO request) {
         menuService.copyMenuRelations(menuId, request.getSourceSystemId(), request.getTargetSystemId());
         return success("菜单关联复制成功");
     }
@@ -175,7 +175,7 @@ public class MenuController extends BaseController {
      */
     @Log(title = "保存菜单排序", businessType = BusinessType.UPDATE)
     @PutMapping("/updateSort")
-    public AjaxResult updateSort(@RequestBody Map<String, String> params) {
+    public AjaxResult<Object> updateSort(@RequestBody Map<String, String> params) {
         String[] menuIds = params.get("menuIds").split(",");
         String[] orderNums = params.get("orderNums").split(",");
         menuService.updateMenuSort(menuIds, orderNums);
@@ -187,7 +187,7 @@ public class MenuController extends BaseController {
      */
     @Log(title = "菜单管理", businessType = BusinessType.DELETE)
     @DeleteMapping("/remove/{menuId}")
-    public AjaxResult remove(@PathVariable Long menuId) {
+    public AjaxResult<Object> remove(@PathVariable Long menuId) {
         if (menuService.hasChildByMenuId(menuId)) {
             return warn("存在子菜单，不允许删除");
         }
@@ -207,7 +207,7 @@ public class MenuController extends BaseController {
      * @return 路由信息
      */
     @GetMapping("/getRouters")
-    public AjaxResult getRouters(@RequestParam Long systemId) {
+    public AjaxResult<Object> getRouters(@RequestParam Long systemId) {
         Long userId = SecurityUtils.getUserId();
         return success(menuService.buildMenus(menuService.selectRouteTreeByUserId(userId, systemId)));
     }

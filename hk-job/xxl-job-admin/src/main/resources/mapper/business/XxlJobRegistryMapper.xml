@@ -11,7 +11,7 @@
 		<result column="update_time" property="updateTime" />
 	</resultMap>
 
-	<sql id="Base_Column_List">
+	<sql id="xxlJobRegistryColumns">
 		t.id,
 		t.registry_group,
 		t.registry_key,
@@ -34,7 +34,7 @@
 	</delete>
 
 	<select id="findAll" parameterType="java.util.HashMap" resultMap="XxlJobRegistry">
-		SELECT <include refid="Base_Column_List" />
+		SELECT <include refid="xxlJobRegistryColumns" />
 		FROM xxl_job_registry AS t
 		WHERE t.update_time <![CDATA[ > ]]> DATE_ADD(#{nowTime},INTERVAL -#{timeout} SECOND)
 	</select>

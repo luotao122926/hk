@@ -1,6 +1,6 @@
 package com.hk.system.api.factory;
 
-import com.hk.common.core.domain.R;
+import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.system.api.RemoteUserService;
 import com.hk.system.api.domain.dto.UserDTO;
 import com.hk.system.api.model.LoginUser;
@@ -23,18 +23,18 @@ public class RemoteUserFallbackFactory implements FallbackFactory<RemoteUserServ
         log.error("用户服务调用失败:{}", throwable.getMessage());
         return new RemoteUserService() {
             @Override
-            public R<LoginUser> getUserInfo(String username, String source) {
-                return R.fail("获取用户失败:" + throwable.getMessage());
+            public AjaxResult<LoginUser> getUserInfo(String username, String source) {
+                return AjaxResult.fail("获取用户失败:" + throwable.getMessage());
             }
 
             @Override
-            public R<Boolean> registerUserInfo(UserDTO sysUser, String source) {
-                return R.fail("注册用户失败:" + throwable.getMessage());
+            public AjaxResult<Boolean> registerUserInfo(UserDTO sysUser, String source) {
+                return AjaxResult.fail("注册用户失败:" + throwable.getMessage());
             }
 
             @Override
-            public R<Boolean> recordUserLogin(UserDTO sysUser, String source) {
-                return R.fail("记录用户登录信息失败:" + throwable.getMessage());
+            public AjaxResult<Boolean> recordUserLogin(UserDTO sysUser, String source) {
+                return AjaxResult.fail("记录用户登录信息失败:" + throwable.getMessage());
             }
         };
     }

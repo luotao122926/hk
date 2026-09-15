@@ -1,12 +1,18 @@
 package com.xxl.job.admin.business.model;
 
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
 import java.util.Date;
 
 /**
  * xxl-job log for glue, used to track job code process
  * @author xuxueli 2016-5-19 17:57:46
  */
+@TableName("xxl_job_logglue")
 public class XxlJobLogGlue {
+
+	@TableId(value = "id", type = IdType.AUTO)
 	
 	private int id;
 	private int jobId;				// 任务主键ID

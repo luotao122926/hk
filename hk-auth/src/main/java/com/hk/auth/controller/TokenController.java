@@ -5,7 +5,6 @@ import com.hk.auth.form.RegisterBody;
 import com.hk.auth.form.UnLockBody;
 import com.hk.auth.service.CaptchaService;
 import com.hk.auth.service.SysLoginService;
-import com.hk.common.core.domain.R;
 import com.hk.common.core.utils.JwtUtils;
 import com.hk.common.core.utils.StringUtils;
 import com.hk.common.core.web.domain.AjaxResult;
@@ -48,7 +47,7 @@ public class TokenController {
      */
     @GetMapping("code")
     @ApiWhitelist
-    public AjaxResult code() {
+    public AjaxResult<Object> code() {
         return captchaService.createCaptcha();
     }
 
@@ -60,7 +59,7 @@ public class TokenController {
      */
     @PostMapping("login")
     @ApiWhitelist
-    public R<?> login(@RequestBody LoginBody form) {
+    public AjaxResult<Object> login(@RequestBody LoginBody form) {
         long requestStartNanos = System.nanoTime();
         captchaService.checkCaptcha(form.getCode(), form.getUuid());
         LoginUser userInfo = sysLoginService.login(form.getUsername(), form.getPassword());
@@ -71,12 +70,12 @@ public class TokenController {
         long totalMillis = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - requestStartNanos);
         log.info("登录接口分段耗时，username={}，authenticationMs={}，tokenMs={}，totalMs={}",
                 form.getUsername(), authenticationMillis, tokenMillis, totalMillis);
-        return R.ok(token);
+        return AjaxResult.ok(token);
     }
 
     @DeleteMapping("logout")
     @ApiWhitelist
-    public R<?> logout(HttpServletRequest request) {
+    public AjaxResult<Object> logout(HttpServletRequest request) {
         String token = SecurityUtils.getToken(request);
         if (StringUtils.isNotEmpty(token)) {
             String username = JwtUtils.getUserName(token);
@@ -85,36 +84,36 @@ public class TokenController {
             // 记录用户退出日志
             sysLoginService.logout(username);
         }
-        return R.ok();
+        return AjaxResult.ok();
     }
 
     @PostMapping("/refresh")
-    public R<?> refresh(HttpServletRequest request) {
+    public AjaxResult<Object> refresh(HttpServletRequest request) {
         LoginUser loginUser = tokenService.getLoginUser(request);
         if (StringUtils.isNotNull(loginUser)) {
             // 刷新令牌有效期
             tokenService.refreshToken(loginUser);
-            return R.ok();
+            return AjaxResult.ok();
         }
-        return R.ok();
+        return AjaxResult.ok();
     }
 
     @PostMapping("register")
     @ApiWhitelist
-    public R<?> register(@RequestBody RegisterBody registerBody) {
+    public AjaxResult<Object> register(@RequestBody RegisterBody registerBody) {
         captchaService.checkCaptcha(registerBody.getCode(), registerBody.getUuid());
         // 用户注册
         sysLoginService.register(registerBody.getUsername(), registerBody.getPassword());
-        return R.ok();
+        return AjaxResult.ok();
     }
 
     /**
      * 解锁屏幕
      */
     @PostMapping("/unlockScreen")
-    public R<?> unlockScreen(@RequestBody UnLockBody unLockBody) {
+    public AjaxResult<Object> unlockScreen(@RequestBody UnLockBody unLockBody) {
         sysLoginService.unlock(unLockBody.getPassword());
-        return R.ok();
+        return AjaxResult.ok();
     }
 }
 

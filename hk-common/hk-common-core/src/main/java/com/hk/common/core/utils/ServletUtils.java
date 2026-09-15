@@ -2,7 +2,7 @@ package com.hk.common.core.utils;
 
 import com.alibaba.fastjson2.JSON;
 import com.hk.common.core.constant.Constants;
-import com.hk.common.core.domain.R;
+import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.core.text.Convert;
 import jakarta.servlet.ServletRequest;
 import jakarta.servlet.http.HttpServletRequest;
@@ -239,7 +239,7 @@ public class ServletUtils {
      * @return 响应写入完成信号
      */
     public static Mono<Void> webFluxResponseWriter(ServerHttpResponse response, Object value) {
-        return webFluxResponseWriter(response, HttpStatus.OK, value, R.FAIL);
+        return webFluxResponseWriter(response, HttpStatus.OK, value, AjaxResult.FAIL);
     }
 
     /**
@@ -280,7 +280,7 @@ public class ServletUtils {
     public static Mono<Void> webFluxResponseWriter(ServerHttpResponse response, String contentType, HttpStatus status, Object value, int code) {
         response.setStatusCode(status);
         response.getHeaders().add(HttpHeaders.CONTENT_TYPE, contentType);
-        R<?> result = R.fail(code, value.toString());
+        AjaxResult<Object> result = AjaxResult.fail(code, value.toString());
         DataBuffer dataBuffer = response.bufferFactory().wrap(JSON.toJSONString(result).getBytes());
         return response.writeWith(Mono.just(dataBuffer));
     }

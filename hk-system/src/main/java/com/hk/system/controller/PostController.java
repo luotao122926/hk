@@ -47,7 +47,7 @@ public class PostController extends BaseController {
      * 根据岗位编号获取详细信息
      */
     @GetMapping(value = "/getInfo/{postId}")
-    public AjaxResult getInfo(@PathVariable Long postId) {
+    public AjaxResult<Object> getInfo(@PathVariable Long postId) {
         return success(postConvert.toVo(postService.getById(postId)));
     }
 
@@ -56,7 +56,7 @@ public class PostController extends BaseController {
      */
     @Log(title = "岗位管理", businessType = BusinessType.INSERT)
     @PostMapping("/add")
-    public AjaxResult add(@Validated @RequestBody PostDTO request) {
+    public AjaxResult<Object> add(@Validated @RequestBody PostDTO request) {
         Post post = postConvert.toEntity(request);
         if (!postService.checkPostNameUnique(post)) {
             return error("新增岗位'" + post.getPostName() + "'失败，岗位名称已存在");
@@ -72,7 +72,7 @@ public class PostController extends BaseController {
      */
     @Log(title = "岗位管理", businessType = BusinessType.UPDATE)
     @PutMapping("/edit")
-    public AjaxResult edit(@Validated @RequestBody PostDTO request) {
+    public AjaxResult<Object> edit(@Validated @RequestBody PostDTO request) {
         Post post = postConvert.toEntity(request);
         if (!postService.checkPostNameUnique(post)) {
             return error("修改岗位'" + post.getPostName() + "'失败，岗位名称已存在");
@@ -88,7 +88,7 @@ public class PostController extends BaseController {
      */
     @Log(title = "岗位管理", businessType = BusinessType.DELETE)
     @DeleteMapping("/remove/{postIds}")
-    public AjaxResult remove(@PathVariable Long[] postIds) {
+    public AjaxResult<Object> remove(@PathVariable Long[] postIds) {
         return toAjax(postService.deletePostByIds(postIds));
     }
 
@@ -96,7 +96,7 @@ public class PostController extends BaseController {
      * 获取岗位选择框列表
      */
     @GetMapping("/optionselect")
-    public AjaxResult optionselect() {
+    public AjaxResult<Object> optionselect() {
         List<Post> posts = postService.selectPostAll();
         return success(postConvert.toVoList(posts));
     }
@@ -109,7 +109,7 @@ public class PostController extends BaseController {
      * @return 岗位下拉分页数据
      */
     @GetMapping("/options")
-    public AjaxResult options(PostDTO query, @RequestParam(defaultValue = "1") Integer pageNum) {
+    public AjaxResult<Object> options(PostDTO query, @RequestParam(defaultValue = "1") Integer pageNum) {
         int currentPage = startOptionPage(pageNum);
         List<Post> list = postService.selectPostList(postConvert.toEntity(query));
         return success(getLabelValuePage(list, currentPage, item ->

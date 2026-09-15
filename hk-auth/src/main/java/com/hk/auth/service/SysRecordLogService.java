@@ -2,7 +2,7 @@ package com.hk.auth.service;
 
 import com.hk.common.core.constant.Constants;
 import com.hk.common.core.constant.SecurityConstants;
-import com.hk.common.core.domain.R;
+import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.core.utils.StringUtils;
 import com.hk.system.api.RemoteLogService;
 import com.hk.system.api.RemoteUserService;
@@ -51,8 +51,8 @@ public class SysRecordLogService {
             loginInfor.setStatus(Constants.LOGIN_FAIL_STATUS);
         }
         try {
-            R<Boolean> result = remoteLogService.saveLogininfor(loginInfor, SecurityConstants.INNER);
-            if (result == null || R.FAIL == result.getCode()) {
+            AjaxResult<Boolean> result = remoteLogService.saveLogininfor(loginInfor, SecurityConstants.INNER);
+            if (result == null || AjaxResult.FAIL == result.getCode()) {
                 log.error("异步保存登录日志失败，username={}，status={}，message={}",
                         username, status, result == null ? "远程调用未返回结果" : result.getMsg());
             }
@@ -75,8 +75,8 @@ public class SysRecordLogService {
         sysUser.setLoginIp(loginIp);
         sysUser.setLoginDate(loginDate);
         try {
-            R<Boolean> result = remoteUserService.recordUserLogin(sysUser, SecurityConstants.INNER);
-            if (result == null || R.FAIL == result.getCode()) {
+            AjaxResult<Boolean> result = remoteUserService.recordUserLogin(sysUser, SecurityConstants.INNER);
+            if (result == null || AjaxResult.FAIL == result.getCode()) {
                 log.error("异步更新用户最后登录信息失败，userId={}，message={}",
                         userId, result == null ? "远程调用未返回结果" : result.getMsg());
             }

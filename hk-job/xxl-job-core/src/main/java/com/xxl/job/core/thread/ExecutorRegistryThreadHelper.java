@@ -1,10 +1,10 @@
 package com.xxl.job.core.thread;
 
+import com.xxl.job.core.constant.Const;
 import com.xxl.job.core.constant.RegistTypeEnum;
+import com.xxl.job.core.executor.XxlJobExecutor;
 import com.xxl.job.core.openapi.admin.AdminBiz;
 import com.xxl.job.core.openapi.admin.dto.RegistryRequest;
-import com.xxl.job.core.constant.Const;
-import com.xxl.job.core.executor.XxlJobExecutor;
 import com.xxl.tool.concurrent.CyclicThread;
 import com.xxl.tool.core.CollectionTool;
 import com.xxl.tool.core.StringTool;
@@ -27,11 +27,8 @@ public class ExecutorRegistryThreadHelper {
     /**
      * start
      */
-    public void start(final XxlJobExecutor xxlJobExecutor){
+    public void start(final XxlJobExecutor xxlJobExecutor) {
 
-        /**
-         * valid
-          */
         if (StringTool.isBlank(xxlJobExecutor.getAppname())) {
             logger.warn(">>>>>>>>>>> xxl-job, executor registry config fail, appname is null.");
             return;
@@ -42,17 +39,14 @@ public class ExecutorRegistryThreadHelper {
         }
 
 
-        /**
-         * registry thread
-          */
         registryThread = new CyclicThread("ExecutorRegistryThread#registryThread", true, new Runnable() {
             @Override
             public void run() {
                 RegistryRequest registryParam = new RegistryRequest(RegistTypeEnum.EXECUTOR.name(), xxlJobExecutor.getAppname(), xxlJobExecutor.getAddress());
-                for (AdminBiz adminBiz: xxlJobExecutor.getAdminBizList()) {
+                for (AdminBiz adminBiz : xxlJobExecutor.getAdminBizList()) {
                     try {
                         Response<String> registryResult = adminBiz.registry(registryParam);
-                        if (registryResult!=null && registryResult.isSuccess()) {
+                        if (registryResult != null && registryResult.isSuccess()) {
                             registryResult = Response.ofSuccess();
                             logger.debug(">>>>>>>>>>> xxl-job registry success, registryParam:{}, registryResult:{}", new Object[]{registryParam, registryResult});
                             break;
@@ -75,25 +69,19 @@ public class ExecutorRegistryThreadHelper {
      */
     public void stop(final XxlJobExecutor xxlJobExecutor) {
 
-        /**
-         * 1、stop registryThread
-         */
         if (registryThread != null) {
             registryThread.stop();
         }
 
-        /**
-         * 2、registry remove
-         */
         registryRemove(xxlJobExecutor);
     }
 
-    private void registryRemove(final XxlJobExecutor xxlJobExecutor){
+    private void registryRemove(final XxlJobExecutor xxlJobExecutor) {
         RegistryRequest registryParam = new RegistryRequest(RegistTypeEnum.EXECUTOR.name(), xxlJobExecutor.getAppname(), xxlJobExecutor.getAddress());
-        for (AdminBiz adminBiz: xxlJobExecutor.getAdminBizList()) {
+        for (AdminBiz adminBiz : xxlJobExecutor.getAdminBizList()) {
             try {
                 Response<String> registryResult = adminBiz.registryRemove(registryParam);
-                if (registryResult!=null && registryResult.isSuccess()) {
+                if (registryResult != null && registryResult.isSuccess()) {
                     registryResult = Response.ofSuccess();
                     logger.info(">>>>>>>>>>> xxl-job registry-remove success, registryParam:{}, registryResult:{}", new Object[]{registryParam, registryResult});
                     break;

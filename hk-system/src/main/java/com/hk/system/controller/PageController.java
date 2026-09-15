@@ -57,7 +57,7 @@ public class PageController extends BaseController {
      * @return 页面下拉选项
      */
     @GetMapping("/optionselect")
-    public AjaxResult optionselect(@RequestParam(value = "systemId", required = false) Long systemId,
+    public AjaxResult<Object> optionselect(@RequestParam(value = "systemId", required = false) Long systemId,
                                    @RequestParam(value = "menuId", required = false) Long menuId) {
         return success(pageConvert.toVoList(pageService.selectPageOptions(systemId, menuId)));
     }
@@ -71,7 +71,7 @@ public class PageController extends BaseController {
      * @return 页面下拉分页数据
      */
     @GetMapping("/options")
-    public AjaxResult options(@RequestParam(value = "systemId", required = false) Long systemId,
+    public AjaxResult<Object> options(@RequestParam(value = "systemId", required = false) Long systemId,
                               @RequestParam(value = "menuId", required = false) Long menuId,
                               @RequestParam(defaultValue = "1") Integer pageNum) {
         int currentPage = startOptionPage(pageNum);
@@ -88,7 +88,7 @@ public class PageController extends BaseController {
      * @return 页面详情
      */
     @GetMapping("/getInfo/{pageId}")
-    public AjaxResult getInfo(@PathVariable Long pageId) {
+    public AjaxResult<Object> getInfo(@PathVariable Long pageId) {
         Page page = pageService.selectPageById(pageId);
         PageVO pageVo = pageConvert.toVo(page);
         if (pageVo != null) {
@@ -108,7 +108,7 @@ public class PageController extends BaseController {
      */
     @Log(title = "页面管理", businessType = BusinessType.INSERT)
     @PostMapping("/add")
-    public AjaxResult add(@Validated @RequestBody PageDTO page) {
+    public AjaxResult<Object> add(@Validated @RequestBody PageDTO page) {
         Page entity = pageConvert.toEntity(page);
         entity.setCreateBy(SecurityUtils.getUsername());
         return toAjax(pageService.insertPageWithMenu(entity, page.getMenuId()));
@@ -122,7 +122,7 @@ public class PageController extends BaseController {
      */
     @Log(title = "页面管理", businessType = BusinessType.UPDATE)
     @PutMapping("/edit")
-    public AjaxResult edit(@Validated @RequestBody PageDTO page) {
+    public AjaxResult<Object> edit(@Validated @RequestBody PageDTO page) {
         Page entity = pageConvert.toEntity(page);
         entity.setUpdateBy(SecurityUtils.getUsername());
         return toAjax(pageService.updatePageWithMenu(entity, page.getMenuId()));
@@ -137,7 +137,7 @@ public class PageController extends BaseController {
      */
     @Log(title = "页面复制", businessType = BusinessType.INSERT)
     @PostMapping("/copy/{pageId}")
-    public AjaxResult copy(@PathVariable Long pageId, @Validated @RequestBody PageCopyDTO request) {
+    public AjaxResult<Object> copy(@PathVariable Long pageId, @Validated @RequestBody PageCopyDTO request) {
         pageService.copyPageToMenu(pageId, request.getSourceSystemId(), request.getTargetSystemId(),
                 request.getTargetMenuId());
         return success("页面关联复制成功");
@@ -145,7 +145,7 @@ public class PageController extends BaseController {
 
     @Log(title = "页面管理", businessType = BusinessType.DELETE)
     @DeleteMapping("/remove/{pageIds}")
-    public AjaxResult remove(@PathVariable("pageIds") Long[] pageIds) {
+    public AjaxResult<Object> remove(@PathVariable("pageIds") Long[] pageIds) {
         return toAjax(pageService.deletePageByIds(pageIds));
     }
 }

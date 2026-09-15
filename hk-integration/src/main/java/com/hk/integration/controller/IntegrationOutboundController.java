@@ -41,7 +41,7 @@ public class IntegrationOutboundController {
      */
     @ApiWhitelist
     @PostMapping("/pull/{channelCode}/{apiCode}")
-    public AjaxResult pull(
+    public AjaxResult<IntegrationHandleResult> pull(
             @PathVariable String channelCode,
             @PathVariable String apiCode,
             @RequestBody(required = false) IntegrationOutboundRequest request) {
@@ -58,7 +58,7 @@ public class IntegrationOutboundController {
      * @return 推送汇总结果
      */
     @PostMapping("/push/{channelCode}/{apiCode}")
-    public AjaxResult push(
+    public AjaxResult<IntegrationHandleResult> push(
             @PathVariable String channelCode,
             @PathVariable String apiCode,
             @RequestBody(required = false) IntegrationOutboundRequest request) {
@@ -74,7 +74,7 @@ public class IntegrationOutboundController {
      * @return 异步拉取任务结果
      */
     @PostMapping("/pullAllAsync/{channelCode}")
-    public AjaxResult pullAllAsync(
+    public AjaxResult<IntegrationPullTaskResult> pullAllAsync(
             @PathVariable String channelCode,
             @RequestBody(required = false) IntegrationOutboundRequest request) {
         IntegrationPullTaskResult result = integrationExecutor.executeAllAsync(channelCode, request);
@@ -88,9 +88,9 @@ public class IntegrationOutboundController {
      * @return 异步拉取任务结果
      */
     @GetMapping("/taskResult/{taskId}")
-    public AjaxResult taskResult(@PathVariable String taskId) {
+    public AjaxResult<IntegrationPullTaskResult> taskResult(@PathVariable String taskId) {
         return integrationExecutor.findPullTaskResult(taskId)
-                .map(AjaxResult::success)
-                .orElseGet(() -> AjaxResult.error("异步拉取任务不存在：" + taskId));
+                .map(AjaxResult::<IntegrationPullTaskResult>success)
+                .orElseGet(() -> AjaxResult.<IntegrationPullTaskResult>error("异步拉取任务不存在：" + taskId));
     }
 }

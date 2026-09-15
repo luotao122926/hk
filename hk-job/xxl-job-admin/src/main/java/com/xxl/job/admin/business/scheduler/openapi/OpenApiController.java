@@ -11,7 +11,7 @@ import com.xxl.job.core.openapi.admin.dto.JobOperateRequest;
 import com.xxl.job.core.openapi.admin.dto.JobTriggerRequest;
 import com.xxl.job.core.openapi.admin.dto.JobUpdateRequest;
 import com.xxl.job.core.openapi.admin.dto.RegistryRequest;
-import com.xxl.sso.core.annotation.XxlSso;
+import com.hk.common.security.annotation.ApiWhitelist;
 import com.xxl.tool.core.StringTool;
 import com.xxl.tool.json.GsonTool;
 import com.xxl.tool.response.Response;
@@ -21,7 +21,10 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 
 /**
- * Created by xuxueli on 17/5/10.
+ * 执行器 OpenAPI 接口控制器。
+ *
+ * @author hk
+ * @date 2026-09-14 00:00:00
  */
 @Controller
 public class OpenApiController {
@@ -33,13 +36,20 @@ public class OpenApiController {
     private AdminJobBiz adminJobBiz;
 
     /**
-     * api
+     * 处理执行器注册、回调及管理操作请求。
+     *
+     * @param request HTTP 请求
+     * @param uri 请求路径中的 OpenAPI 操作名
+     * @param accessToken 执行器访问令牌
+     * @param appname 执行器应用名称
+     * @param requestBody JSON 请求体
+     * @return OpenAPI 操作结果
      */
     @RequestMapping("/api/{uri}")
     @ResponseBody
-    @XxlSso(login = false)
+    @ApiWhitelist
     public Object api(HttpServletRequest request,
-                      @PathVariable("uri") String uri,
+                      @PathVariable String uri,
                       @RequestHeader(value = Const.XXL_JOB_ACCESS_TOKEN, required = false) String accessToken,
                       @RequestHeader(value = Const.XXL_JOB_APPNAME, required = false) String appname,
                       @RequestBody(required = false) String requestBody) {
@@ -66,46 +76,45 @@ public class OpenApiController {
 
         // dispatch request
         try {
-            switch (uri) {
-                case "callback": {
+            return switch (uri) {
+                case "callback" -> {
                     CallbackRequest callbackParam = GsonTool.fromJson(requestBody, CallbackRequest.class);
-                    return adminBiz.callback(callbackParam);
+                    yield adminBiz.callback(callbackParam);
                 }
-                case "registry": {
+                case "registry" -> {
                     RegistryRequest registryParam = GsonTool.fromJson(requestBody, RegistryRequest.class);
-                    return adminBiz.registry(registryParam);
+                    yield adminBiz.registry(registryParam);
                 }
-                case "registryRemove": {
+                case "registryRemove" -> {
                     RegistryRequest registryParam = GsonTool.fromJson(requestBody, RegistryRequest.class);
-                    return adminBiz.registryRemove(registryParam);
-                    }
-                case "addJob": {
+                    yield adminBiz.registryRemove(registryParam);
+                }
+                case "addJob" -> {
                     JobAddRequest jobParam = GsonTool.fromJson(requestBody, JobAddRequest.class);
-                    return adminJobBiz.addJob(jobParam);
+                    yield adminJobBiz.addJob(jobParam);
                 }
-                case "updateJob": {
+                case "updateJob" -> {
                     JobUpdateRequest jobParam = GsonTool.fromJson(requestBody, JobUpdateRequest.class);
-                    return adminJobBiz.updateJob(jobParam);
+                    yield adminJobBiz.updateJob(jobParam);
                 }
-                case "removeJob": {
+                case "removeJob" -> {
                     JobOperateRequest jobParam = GsonTool.fromJson(requestBody, JobOperateRequest.class);
-                    return adminJobBiz.removeJob(jobParam);
+                    yield adminJobBiz.removeJob(jobParam);
                 }
-                case "startJob": {
+                case "startJob" -> {
                     JobOperateRequest jobParam = GsonTool.fromJson(requestBody, JobOperateRequest.class);
-                    return adminJobBiz.startJob(jobParam);
+                    yield adminJobBiz.startJob(jobParam);
                 }
-                case "stopJob": {
+                case "stopJob" -> {
                     JobOperateRequest jobParam = GsonTool.fromJson(requestBody, JobOperateRequest.class);
-                    return adminJobBiz.stopJob(jobParam);
+                    yield adminJobBiz.stopJob(jobParam);
                 }
-                case "triggerJob": {
+                case "triggerJob" -> {
                     JobTriggerRequest jobParam = GsonTool.fromJson(requestBody, JobTriggerRequest.class);
-                    return adminJobBiz.triggerJob(jobParam);
+                    yield adminJobBiz.triggerJob(jobParam);
                 }
-                default:
-                    return Response.ofFail("invalid request, uri-mapping("+ uri +") not found.");
-            }
+                default -> Response.ofFail("invalid request, uri-mapping(" + uri + ") not found.");
+            };
         } catch (Exception e) {
             return Response.ofFail("openapi invoke error: " + e.getMessage());
         }

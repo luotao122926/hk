@@ -1,6 +1,7 @@
 package com.xxl.job.admin.business.mapper;
 
 import com.xxl.job.admin.business.model.XxlJobRegistry;
+import com.hk.common.core.mybatis.mapper.BatchMapper;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
@@ -11,7 +12,7 @@ import java.util.List;
  * Created by xuxueli on 16/9/30.
  */
 @Mapper
-public interface XxlJobRegistryMapper {
+public interface XxlJobRegistryMapper extends BatchMapper<XxlJobRegistry> {
 
     public List<Integer> findDead(@Param("timeout") int timeout,
                                   @Param("nowTime") Date nowTime);

@@ -1,6 +1,6 @@
 package com.hk.system.controller;
 
-import com.hk.common.core.domain.R;
+import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.core.model.LabelValue;
 import com.hk.common.core.text.Convert;
 import com.hk.common.core.utils.DateUtils;
@@ -115,7 +115,7 @@ public class UserController extends BaseController {
      * @return 用户下拉分页数据
      */
     @GetMapping("/options")
-    public AjaxResult options(UserDTO query, @RequestParam(defaultValue = "1") Integer pageNum) {
+    public AjaxResult<Object> options(UserDTO query, @RequestParam(defaultValue = "1") Integer pageNum) {
         int currentPage = startOptionPage(pageNum);
         List<User> list = userService.selectUserList(query);
         return success(getLabelValuePage(list, currentPage, item ->
@@ -129,14 +129,14 @@ public class UserController extends BaseController {
      * @return 登录用户及其角色、资源、租户和数据权限
      */
     @GetMapping("/info/{username}")
-    public R<LoginUser> info(@PathVariable String username) {
+    public AjaxResult<LoginUser> info(@PathVariable String username) {
         long totalStartNanos = System.nanoTime();
         User sysUser = userService.selectUserByUserName(username);
         long userQueryMillis = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - totalStartNanos);
         if (StringUtils.isNull(sysUser)) {
             log.info("登录用户信息加载耗时，username={}，userQueryMs={}，result=notFound",
                     username, userQueryMillis);
-            return R.fail("用户名或密码错误");
+            return AjaxResult.fail("用户名或密码错误");
         }
         LoginUser sysUserVo = new LoginUser();
         sysUserVo.setSysUser(userConvert.toVo(sysUser));
@@ -162,7 +162,7 @@ public class UserController extends BaseController {
         long totalMillis = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - totalStartNanos);
         log.info("登录用户信息加载耗时，username={}，userQueryMs={}，roleMs={}，resourceMs={}，tenantMs={}，dataScopeMs={}，totalMs={}",
                 username, userQueryMillis, roleMillis, resourceMillis, tenantMillis, dataScopeMillis, totalMillis);
-        return R.ok(sysUserVo);
+        return AjaxResult.ok(sysUserVo);
     }
 
     /**
@@ -170,16 +170,16 @@ public class UserController extends BaseController {
      */
     @ApiWhitelist
     @PostMapping("/register")
-    public R<Boolean> register(@RequestBody UserDTO request) {
+    public AjaxResult<Boolean> register(@RequestBody UserDTO request) {
         User sysUser = userConvert.toEntity(request);
         String username = sysUser.getUserName();
         if (!("true".equals(configService.selectConfigByKey("sys.account.registerUser")))) {
-            return R.fail("当前系统没有开启注册功能！");
+            return AjaxResult.fail("当前系统没有开启注册功能！");
         }
         if (!userService.checkUserNameUnique(sysUser)) {
-            return R.fail("保存用户'" + username + "'失败，注册账号已存在");
+            return AjaxResult.fail("保存用户'" + username + "'失败，注册账号已存在");
         }
-        return R.ok(userService.registerUser(sysUser));
+        return AjaxResult.ok(userService.registerUser(sysUser));
     }
 
     /**
@@ -187,8 +187,8 @@ public class UserController extends BaseController {
      */
     @ApiWhitelist
     @PutMapping("/recordlogin")
-    public R<Boolean> recordlogin(@RequestBody UserDTO request) {
-        return R.ok(userService.updateLoginInfo(userConvert.toEntity(request)));
+    public AjaxResult<Boolean> recordlogin(@RequestBody UserDTO request) {
+        return AjaxResult.ok(userService.updateLoginInfo(userConvert.toEntity(request)));
     }
 
     /**
@@ -197,7 +197,7 @@ public class UserController extends BaseController {
      * @return 用户信息
      */
     @GetMapping("/getInfo")
-    public AjaxResult getInfo() {
+    public AjaxResult<Object> getInfo() {
         LoginUser loginUser = SecurityUtils.getLoginUser();
         UserVO user = loginUser.getSysUser();
         User databaseUser = userService.getById(loginUser.getUserid());
@@ -206,7 +206,7 @@ public class UserController extends BaseController {
         }
         PermissionResource permissionResource = permissionResourceService.getResource(databaseUser);
         Set<String> roles = loginUser.getRoles();
-        AjaxResult ajax = AjaxResult.success();
+        AjaxResult<Object> ajax = AjaxResult.success();
         List<com.hk.system.domain.Tenant> tenants = tenantService.selectAccessibleTenants(databaseUser.getUserId());
         List<Long> tenantIds = tenants.stream().map(com.hk.system.domain.Tenant::getTenantId).toList();
         loginUser.setDefaultTenantId(tenantIds.isEmpty() ? null : tenantIds.get(0));
@@ -278,8 +278,8 @@ public class UserController extends BaseController {
      * 根据用户编号获取详细信息
      */
     @GetMapping(value = {"/", "/{userId}"})
-    public AjaxResult getInfo(@PathVariable(required = false) Long userId) {
-        AjaxResult ajax = AjaxResult.success();
+    public AjaxResult<Object> getInfo(@PathVariable(required = false) Long userId) {
+        AjaxResult<Object> ajax = AjaxResult.success();
         if (StringUtils.isNotNull(userId)) {
             userService.checkUserDataScope(userId);
             User sysUser = userService.selectUserById(userId);
@@ -301,7 +301,7 @@ public class UserController extends BaseController {
      */
     @Log(title = "用户管理", businessType = BusinessType.INSERT)
     @PostMapping("/add")
-    public AjaxResult add(@Validated @RequestBody UserDTO user) {
+    public AjaxResult<Object> add(@Validated @RequestBody UserDTO user) {
         User entity = userConvert.toEntity(user);
         deptService.checkDeptDataScope(user.getDeptId());
         roleService.checkRoleDataScope(user.getRoleIds());
@@ -324,7 +324,7 @@ public class UserController extends BaseController {
      */
     @Log(title = "用户管理", businessType = BusinessType.UPDATE)
     @PutMapping("/edit")
-    public AjaxResult edit(@Validated @RequestBody UserDTO user) {
+    public AjaxResult<Object> edit(@Validated @RequestBody UserDTO user) {
         User entity = userConvert.toEntity(user);
         userService.checkUserAllowed(entity);
         userService.checkUserDataScope(user.getUserId());
@@ -346,7 +346,7 @@ public class UserController extends BaseController {
      */
     @Log(title = "用户管理", businessType = BusinessType.DELETE)
     @DeleteMapping("/remove/{userIds}")
-    public AjaxResult remove(@PathVariable Long[] userIds) {
+    public AjaxResult<Object> remove(@PathVariable Long[] userIds) {
         if (ArrayUtils.contains(userIds, SecurityUtils.getUserId())) {
             return error("当前用户不能删除");
         }
@@ -358,7 +358,7 @@ public class UserController extends BaseController {
      */
     @Log(title = "用户管理", businessType = BusinessType.UPDATE)
     @PutMapping("/resetPwd")
-    public AjaxResult resetPwd(@RequestBody UserDTO request) {
+    public AjaxResult<Object> resetPwd(@RequestBody UserDTO request) {
         User user = userConvert.toEntity(request);
         userService.checkUserAllowed(user);
         userService.checkUserDataScope(user.getUserId());
@@ -372,7 +372,7 @@ public class UserController extends BaseController {
      */
     @Log(title = "用户管理", businessType = BusinessType.UPDATE)
     @PutMapping("/changeStatus")
-    public AjaxResult changeStatus(@RequestBody UserDTO request) {
+    public AjaxResult<Object> changeStatus(@RequestBody UserDTO request) {
         User user = userConvert.toEntity(request);
         userService.checkUserAllowed(user);
         userService.checkUserDataScope(user.getUserId());
@@ -384,8 +384,8 @@ public class UserController extends BaseController {
      * 根据用户编号获取授权角色
      */
     @GetMapping("/authRole/{userId}")
-    public AjaxResult authRole(@PathVariable Long userId) {
-        AjaxResult ajax = AjaxResult.success();
+    public AjaxResult<Object> authRole(@PathVariable Long userId) {
+        AjaxResult<Object> ajax = AjaxResult.success();
         User user = userService.selectUserById(userId);
         List<RoleDTO> roles = roleService.selectRolesByUserId(userId);
         UserVO view = userConvert.toVo(user);
@@ -402,7 +402,7 @@ public class UserController extends BaseController {
      */
     @Log(title = "用户管理", businessType = BusinessType.GRANT)
     @PutMapping("/insertAuthRole")
-    public AjaxResult insertAuthRole(Long userId, Long[] roleIds) {
+    public AjaxResult<Object> insertAuthRole(Long userId, Long[] roleIds) {
         userService.checkUserDataScope(userId);
         roleService.checkRoleDataScope(roleIds);
         userService.insertUserAuth(userId, roleIds);
@@ -413,7 +413,7 @@ public class UserController extends BaseController {
      * 获取部门树列表
      */
     @GetMapping("/deptTree")
-    public AjaxResult deptTree(DeptDTO query) {
+    public AjaxResult<Object> deptTree(DeptDTO query) {
         return success(deptService.selectDeptTreeList(deptConvert.toEntity(query)));
     }
 }

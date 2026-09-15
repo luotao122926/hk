@@ -1,6 +1,6 @@
 package com.hk.common.core.common.service;
 
-import com.hk.common.core.domain.R;
+import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.core.utils.SpringUtils;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.ObjectMapper;
@@ -39,15 +39,15 @@ public class CommonServiceImpl implements CommonService {
      * @return VO 集合
      */
     @Override
-    public <V> R<List<V>> queryByDto(Class<?> objectClass, Object query) {
+    public <V> AjaxResult<List<V>> queryByDto(Class<?> objectClass, Object query) {
         try {
             ResourceMetadata metadata = resolveMetadata(objectClass);
             Object dto = objectMapper.convertValue(query, metadata.dtoClass());
             String methodName = "select" + metadata.operationName() + "List";
             Object result = invokeQuery(metadata.serviceClass(), methodName, dto);
-            return R.ok(convertList(result, metadata.voClass()));
+            return AjaxResult.ok(convertList(result, metadata.voClass()));
         } catch (ReflectiveOperationException | IllegalArgumentException exception) {
-            return R.fail("通用对象查询失败：" + exception.getMessage());
+            return AjaxResult.fail("通用对象查询失败：" + exception.getMessage());
         }
     }
 
@@ -59,15 +59,15 @@ public class CommonServiceImpl implements CommonService {
      * @return VO 集合
      */
     @Override
-    public <V> R<List<V>> queryByMap(Class<?> objectClass, Map<String, Object> query) {
+    public <V> AjaxResult<List<V>> queryByMap(Class<?> objectClass, Map<String, Object> query) {
         try {
             ResourceMetadata metadata = resolveMetadata(objectClass);
             String methodName = "select" + metadata.operationName() + "List";
             Object result = invokeMapQuery(metadata.serviceClass(), methodName,
                     query, metadata.entityClass());
-            return R.ok(convertList(result, metadata.voClass()));
+            return AjaxResult.ok(convertList(result, metadata.voClass()));
         } catch (ReflectiveOperationException | IllegalArgumentException exception) {
-            return R.fail("通用 Map 查询失败：" + exception.getMessage());
+            return AjaxResult.fail("通用 Map 查询失败：" + exception.getMessage());
         }
     }
 
@@ -79,7 +79,7 @@ public class CommonServiceImpl implements CommonService {
      * @return 原始对象 Map 集合
      */
     @Override
-    public R<List<Map<String, Object>>> queryMapRaw(Class<?> objectClass, Map<String, Object> query) {
+    public AjaxResult<List<Map<String, Object>>> queryMapRaw(Class<?> objectClass, Map<String, Object> query) {
         try {
             ResourceMetadata metadata = resolveMetadata(objectClass);
             String methodName = "select" + metadata.operationName() + "List";
@@ -89,9 +89,9 @@ public class CommonServiceImpl implements CommonService {
             for (Object item : toList(result)) {
                 rows.add(objectMapper.convertValue(item, LinkedHashMap.class));
             }
-            return R.ok(rows);
+            return AjaxResult.ok(rows);
         } catch (ReflectiveOperationException | IllegalArgumentException exception) {
-            return R.fail("通用 Map 查询失败：" + exception.getMessage());
+            return AjaxResult.fail("通用 Map 查询失败：" + exception.getMessage());
         }
     }
 
@@ -103,15 +103,15 @@ public class CommonServiceImpl implements CommonService {
      * @return VO 对象
      */
     @Override
-    public <V> R<V> getById(Class<?> objectClass, Long id) {
+    public <V> AjaxResult<V> getById(Class<?> objectClass, Long id) {
         try {
             ResourceMetadata metadata = resolveMetadata(objectClass);
             String methodName = "select" + metadata.operationName() + "ById";
             Object result = invoke(metadata.serviceClass(), methodName, id, "select", "get");
             V value = result == null ? null : (V) (Object) objectMapper.convertValue(result, metadata.voClass());
-            return R.ok(value);
+            return AjaxResult.ok(value);
         } catch (ReflectiveOperationException | IllegalArgumentException exception) {
-            return R.fail("通用详情查询失败：" + exception.getMessage());
+            return AjaxResult.fail("通用详情查询失败：" + exception.getMessage());
         }
     }
 
@@ -123,7 +123,7 @@ public class CommonServiceImpl implements CommonService {
      * @return 是否新增成功
      */
     @Override
-    public <T> R<Boolean> add(Class<T> objectClass, T object) {
+    public <T> AjaxResult<Boolean> add(Class<T> objectClass, T object) {
         return invokeDtoCommand(objectClass, object, "insert", "save");
     }
 
@@ -135,7 +135,7 @@ public class CommonServiceImpl implements CommonService {
      * @return 是否修改成功
      */
     @Override
-    public <T> R<Boolean> edit(Class<T> objectClass, T object) {
+    public <T> AjaxResult<Boolean> edit(Class<T> objectClass, T object) {
         return invokeDtoCommand(objectClass, object, "update");
     }
 
@@ -147,15 +147,15 @@ public class CommonServiceImpl implements CommonService {
      * @return 是否删除成功
      */
     @Override
-    public R<Boolean> remove(Class<?> objectClass, Long[] ids) {
+    public AjaxResult<Boolean> remove(Class<?> objectClass, Long[] ids) {
         try {
             ResourceMetadata metadata = resolveMetadata(objectClass);
             String methodName = "delete" + metadata.operationName() + "ByIds";
             Object result = invoke(metadata.serviceClass(), methodName, ids,
                     "delete", "remove");
-            return R.ok(isSuccessful(result));
+            return AjaxResult.ok(isSuccessful(result));
         } catch (ReflectiveOperationException | IllegalArgumentException exception) {
-            return R.fail("通用删除失败：" + exception.getMessage());
+            return AjaxResult.fail("通用删除失败：" + exception.getMessage());
         }
     }
 
@@ -167,7 +167,7 @@ public class CommonServiceImpl implements CommonService {
      * @param allowedPrefixes 允许的方法名前缀
      * @return 是否操作成功
      */
-    private R<Boolean> invokeDtoCommand(Class<?> objectClass, Object object, String... allowedPrefixes) {
+    private AjaxResult<Boolean> invokeDtoCommand(Class<?> objectClass, Object object, String... allowedPrefixes) {
         try {
             ResourceMetadata metadata = resolveMetadata(objectClass);
             Object entity = objectMapper.convertValue(object, metadata.entityClass());
@@ -183,9 +183,9 @@ public class CommonServiceImpl implements CommonService {
                     result = invoke(metadata.serviceClass(), "save", entity, allowedPrefixes);
                 }
             }
-            return R.ok(isSuccessful(result));
+            return AjaxResult.ok(isSuccessful(result));
         } catch (ReflectiveOperationException | IllegalArgumentException exception) {
-            return R.fail("通用写操作失败：" + exception.getMessage());
+            return AjaxResult.fail("通用写操作失败：" + exception.getMessage());
         }
     }
 

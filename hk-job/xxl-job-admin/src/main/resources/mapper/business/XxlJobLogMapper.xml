@@ -26,7 +26,7 @@
 		<result column="alarm_status" property="alarmStatus" />
 	</resultMap>
 
-	<sql id="Base_Column_List">
+	<sql id="xxlJobLogColumns">
 		t.id,
 		t.job_group,
 		t.job_id,
@@ -45,7 +45,7 @@
 	</sql>
 	
 	<select id="pageList" resultMap="XxlJobLog">
-		SELECT <include refid="Base_Column_List" />
+		SELECT <include refid="xxlJobLogColumns" />
 		FROM xxl_job_log AS t
 		<trim prefix="WHERE" prefixOverrides="AND | OR" >
 			<if test="jobGroup gt 0">
@@ -111,7 +111,7 @@
 	</select>
 	
 	<select id="load" parameterType="java.lang.Long" resultMap="XxlJobLog">
-		SELECT <include refid="Base_Column_List" />
+		SELECT <include refid="xxlJobLogColumns" />
 		FROM xxl_job_log AS t
 		WHERE t.id = #{id}
 	</select>

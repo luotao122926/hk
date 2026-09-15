@@ -3,7 +3,7 @@ package com.hk.auth.service;
 import com.hk.common.core.constant.Constants;
 import com.hk.common.core.constant.SecurityConstants;
 import com.hk.common.core.constant.UserConstants;
-import com.hk.common.core.domain.R;
+import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.core.enums.UserStatus;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.utils.DateUtils;
@@ -69,9 +69,9 @@ public class SysLoginService {
         }
 
         long userInfoStartNanos = System.nanoTime();
-        R<LoginUser> userResult = remoteUserService.getUserInfo(username, SecurityConstants.INNER);
+        AjaxResult<LoginUser> userResult = remoteUserService.getUserInfo(username, SecurityConstants.INNER);
         long userInfoMillis = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - userInfoStartNanos);
-        if (R.FAIL == userResult.getCode()) {
+        if (AjaxResult.FAIL == userResult.getCode()) {
             throw new ServiceException(userResult.getMsg());
         }
 
@@ -115,8 +115,8 @@ public class SysLoginService {
             throw new ServiceException("密码不能为空");
         }
 
-        R<LoginUser> userResult = remoteUserService.getUserInfo(username, SecurityConstants.INNER);
-        if (R.FAIL == userResult.getCode()) {
+        AjaxResult<LoginUser> userResult = remoteUserService.getUserInfo(username, SecurityConstants.INNER);
+        if (AjaxResult.FAIL == userResult.getCode()) {
             throw new ServiceException(userResult.getMsg());
         }
 
@@ -147,8 +147,8 @@ public class SysLoginService {
         sysUser.setNickName(username);
         sysUser.setPwdUpdateDate(DateUtils.getNowDate());
         sysUser.setPassword(SecurityUtils.encryptPassword(password));
-        R<?> registerResult = remoteUserService.registerUserInfo(sysUser, SecurityConstants.INNER);
-        if (R.FAIL == registerResult.getCode()) {
+        AjaxResult<Boolean> registerResult = remoteUserService.registerUserInfo(sysUser, SecurityConstants.INNER);
+        if (AjaxResult.FAIL == registerResult.getCode()) {
             throw new ServiceException(registerResult.getMsg());
         }
         recordLogService.recordLoginInfor(username, Constants.REGISTER, "注册成功", IpUtils.getIpAddr());

@@ -52,7 +52,7 @@ public class ItemController extends BaseController {
      * @return 可选物料列表
      */
     @GetMapping("/options")
-    public AjaxResult options() {
+    public AjaxResult<Object> options() {
         return success(itemService.selectItemOptions());
     }
 
@@ -62,7 +62,7 @@ public class ItemController extends BaseController {
      * @return 物料下拉选项
      */
     @GetMapping("/labelValueOptions")
-    public AjaxResult labelValueOptions() {
+    public AjaxResult<Object> labelValueOptions() {
         List<LabelValue<Long>> options = itemService.selectItemOptions().stream()
                 .map(item -> new LabelValue<>(item.getMaterialName(), item.getId()))
                 .toList();
@@ -76,7 +76,7 @@ public class ItemController extends BaseController {
      * @return 物料主数据详情
      */
     @GetMapping("/getInfo/{id}")
-    public AjaxResult getInfo(@PathVariable Long id) {
+    public AjaxResult<Object> getInfo(@PathVariable Long id) {
         return success(itemConvert.toVo(itemService.getById(id)));
     }
 
@@ -88,7 +88,7 @@ public class ItemController extends BaseController {
      */
     @Log(title = "物料主数据管理", businessType = BusinessType.INSERT)
     @PostMapping("/add")
-    public AjaxResult add(@Validated @RequestBody ItemDTO dto) {
+    public AjaxResult<Object> add(@Validated @RequestBody ItemDTO dto) {
         Item item = itemConvert.toEntity(dto);
         if (!itemService.checkMaterialCodeUnique(dto)) {
             return error("新增物料'" + item.getMaterialName() + "'失败，物料代码已存在");
@@ -106,7 +106,7 @@ public class ItemController extends BaseController {
      */
     @Log(title = "物料主数据管理", businessType = BusinessType.UPDATE)
     @PutMapping("/edit")
-    public AjaxResult edit(@Validated @RequestBody ItemDTO dto) {
+    public AjaxResult<Object> edit(@Validated @RequestBody ItemDTO dto) {
         Item item = itemConvert.toEntity(dto);
         if (!itemService.checkMaterialCodeUnique(dto)) {
             return error("修改物料'" + item.getMaterialName() + "'失败，物料代码已存在");
@@ -124,7 +124,7 @@ public class ItemController extends BaseController {
      */
     @Log(title = "物料主数据管理", businessType = BusinessType.DELETE)
     @DeleteMapping("/remove/{ids}")
-    public AjaxResult remove(@PathVariable Long[] ids) {
+    public AjaxResult<Object> remove(@PathVariable Long[] ids) {
         return toAjax(itemService.deleteItemByIds(ids));
     }
 }

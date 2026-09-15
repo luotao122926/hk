@@ -8,7 +8,7 @@ import com.hk.algorithm.domain.enums.AlgorithmMessageScene;
 import com.hk.algorithm.domain.model.AlgorithmMessage;
 import com.hk.algorithm.domain.model.AlgorithmNotifyPayload;
 import com.hk.algorithm.domain.model.AlgorithmParseResult;
-import com.hk.common.core.domain.R;
+import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.message.core.enums.MessageChannelType;
 import com.hk.common.message.core.gateway.MessagePublisher;
 import com.hk.common.message.core.model.MessageCommand;
@@ -117,8 +117,8 @@ public class AlgorithmMessageService {
             outbox.setTitle(payload.getTitle());
             outbox.setContent(payload.getMessage());
             outbox.setReceiversJson("[]");
-            R<Boolean> result = remoteMessageService.saveOutbox(outbox);
-            if (result == null || R.isError(result) || !Boolean.TRUE.equals(result.getData())) {
+            AjaxResult<Boolean> result = remoteMessageService.saveOutbox(outbox);
+            if (result == null || AjaxResult.isError(result) || !Boolean.TRUE.equals(result.getData())) {
                 throw new IllegalStateException(result == null ? "System服务未返回结果" : result.getMsg());
             }
         } catch (Exception exception) {

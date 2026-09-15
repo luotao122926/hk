@@ -48,7 +48,7 @@ public class IntegrationInboundController {
      * @return 处理结果
      */
     @PostMapping("/inbound/{channelCode}/{apiCode}")
-    public AjaxResult inbound(
+    public AjaxResult<Object> inbound(
             @PathVariable String channelCode,
             @PathVariable String apiCode,
             @RequestBody(required = false) String body,

@@ -69,7 +69,7 @@ public class IntegrationApiDefinitionController extends BaseController {
      * @return 接口配置详情
      */
     @GetMapping("/getInfo/{id}")
-    public AjaxResult getInfo(@PathVariable Long id) {
+    public AjaxResult<Object> getInfo(@PathVariable Long id) {
         return success(apiDefinitionConvert.toVo(apiDefinitionService.getById(id)));
     }
 
@@ -81,7 +81,7 @@ public class IntegrationApiDefinitionController extends BaseController {
      */
     @Log(title = "第三方接口配置", businessType = BusinessType.INSERT)
     @PostMapping("/add")
-    public AjaxResult add(@Validated @RequestBody IntegrationApiDefinitionDTO request) {
+    public AjaxResult<Object> add(@Validated @RequestBody IntegrationApiDefinitionDTO request) {
         IntegrationApiDefinition definition = apiDefinitionConvert.toEntity(request);
         String validationError = validateDefinition(definition);
         if (validationError != null) {
@@ -102,7 +102,7 @@ public class IntegrationApiDefinitionController extends BaseController {
      */
     @Log(title = "第三方接口配置", businessType = BusinessType.UPDATE)
     @PutMapping("/edit")
-    public AjaxResult edit(@Validated @RequestBody IntegrationApiDefinitionDTO request) {
+    public AjaxResult<Object> edit(@Validated @RequestBody IntegrationApiDefinitionDTO request) {
         IntegrationApiDefinition definition = apiDefinitionConvert.toEntity(request);
         if (definition.getId() == null) {
             return error("接口配置标识不能为空");
@@ -126,7 +126,7 @@ public class IntegrationApiDefinitionController extends BaseController {
      */
     @Log(title = "第三方接口配置", businessType = BusinessType.DELETE)
     @DeleteMapping("/remove/{ids}")
-    public AjaxResult remove(@PathVariable Long[] ids) {
+    public AjaxResult<Object> remove(@PathVariable Long[] ids) {
         return toAjax(apiDefinitionService.removeBatchByIds(Arrays.asList(ids)));
     }
 

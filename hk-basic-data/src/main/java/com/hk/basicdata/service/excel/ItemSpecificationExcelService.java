@@ -52,7 +52,6 @@ public class ItemSpecificationExcelService
     }
 
     @Override
-    @SuppressWarnings("unchecked")
     public Class<ItemSpecificationExcel> getEntityClass() {
         return ItemSpecificationExcel.class;
     }

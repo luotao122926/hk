@@ -209,14 +209,25 @@ public class DefaultMessagePublisher implements MessagePublisher {
                 .topic(command.getTopic())
                 .group(resolveGroup(command, target))
                 .payloadJson(payloadJson)
-                .content(rendered == null ? payloadJson : rendered.getContent())
-                .title(rendered == null ? null : rendered.getTitle())
+                .content(rendered == null ? resolveContent(command, payloadJson) : rendered.getContent())
+                .title(rendered == null ? command.getTitle() : rendered.getTitle())
                 .receivers(command.getReceivers() == null ? List.of() : command.getReceivers())
                 .channel(target.channel())
                 .sendType(target.sendType())
                 .consumeRequired(target.consumeRequired())
                 .traceId(null)
                 .build();
+    }
+
+    /**
+     * 解析未配置模板时的消息正文。
+     *
+     * @param command     消息发送命令
+     * @param payloadJson 序列化后的业务数据
+     * @return 消息正文
+     */
+    private String resolveContent(MessageCommand command, String payloadJson) {
+        return command.getContent() == null ? payloadJson : command.getContent();
     }
 
     /**
@@ -262,6 +273,4 @@ public class DefaultMessagePublisher implements MessagePublisher {
         }
     }
 }
-
-
 

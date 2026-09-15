@@ -1,6 +1,7 @@
 package com.xxl.job.admin.business.mapper;
 
 import com.xxl.job.admin.business.model.XxlJobLogReport;
+import com.hk.common.core.mybatis.mapper.BatchMapper;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
@@ -12,7 +13,7 @@ import java.util.List;
  * @author xuxueli 2019-11-22
  */
 @Mapper
-public interface XxlJobLogReportMapper {
+public interface XxlJobLogReportMapper extends BatchMapper<XxlJobLogReport> {
 
 	/*public int save(XxlJobLogReport xxlJobLogReport);
 

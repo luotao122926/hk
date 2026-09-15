@@ -2,13 +2,10 @@ package com.xxl.job.admin.framework.util;
 
 import com.xxl.job.core.constant.ExecutorBlockStrategyEnum;
 import com.xxl.tool.core.PropTool;
-import com.xxl.tool.freemarker.FtlTool;
 import com.xxl.tool.json.GsonTool;
-import freemarker.template.Configuration;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.InitializingBean;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
@@ -35,17 +32,9 @@ public class I18nUtil implements InitializingBean {
     @Value("${xxl.job.i18n}")
     private String i18n;
 
-    /**
-     * freemarker config
-     */
-    @Autowired
-    private Configuration configuration;
-
     @Override
     public void afterPropertiesSet() throws Exception {
-        // init freemarker shared variable
-        configuration.setSharedVariable("I18nUtil", FtlTool.generateStaticModel(I18nUtil.class.getName()));
-        // init single
+        // 页面已迁移到 Vue，初始化仅保留枚举和属性加载，不再注册 Freemarker 变量。
         single = this;
 
         // init i18n-enum

@@ -41,6 +41,16 @@ public class MessageCommand {
     private String topic;
 
     /**
+     * 消息标题，未配置模板时作为最终标题使用。
+     */
+    private String title;
+
+    /**
+     * 消息正文，未配置模板时作为最终正文使用。
+     */
+    private String content;
+
+    /**
      * MQ 消息分组标识。
      */
     private String group;

@@ -2,7 +2,7 @@ package com.hk.system.api;
 
 import com.hk.common.core.constant.SecurityConstants;
 import com.hk.common.core.constant.ServiceNameConstants;
-import com.hk.common.core.domain.R;
+import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.system.api.domain.dto.LogininforDTO;
 import com.hk.system.api.domain.dto.OperLogDTO;
 import com.hk.system.api.factory.RemoteLogFallbackFactory;
@@ -26,7 +26,7 @@ public interface RemoteLogService {
      * @return 结果
      */
     @PostMapping("/operlog")
-    R<Boolean> saveLog(@RequestBody OperLogDTO sysOperLog, @RequestHeader(SecurityConstants.FROM_SOURCE) String source) throws Exception;
+    AjaxResult<Boolean> saveLog(@RequestBody OperLogDTO sysOperLog, @RequestHeader(SecurityConstants.FROM_SOURCE) String source) throws Exception;
 
     /**
      * 保存访问记录
@@ -36,5 +36,5 @@ public interface RemoteLogService {
      * @return 结果
      */
     @PostMapping("/logininfor")
-    R<Boolean> saveLogininfor(@RequestBody LogininforDTO sysLogininfor, @RequestHeader(SecurityConstants.FROM_SOURCE) String source);
+    AjaxResult<Boolean> saveLogininfor(@RequestBody LogininforDTO sysLogininfor, @RequestHeader(SecurityConstants.FROM_SOURCE) String source);
 }

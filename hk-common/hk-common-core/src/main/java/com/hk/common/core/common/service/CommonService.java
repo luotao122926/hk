@@ -1,6 +1,6 @@
 package com.hk.common.core.common.service;
 
-import com.hk.common.core.domain.R;
+import com.hk.common.core.web.domain.AjaxResult;
 
 import java.util.List;
 import java.util.Map;
@@ -21,7 +21,7 @@ public interface CommonService {
      * @param <V>         VO 类型
      * @return VO 集合
      */
-    <V> R<List<V>> queryByDto(Class<?> objectClass, Object query);
+    <V> AjaxResult<List<V>> queryByDto(Class<?> objectClass, Object query);
 
     /**
      * 根据 Map 查询对象集合并转换为 VO 集合。
@@ -31,7 +31,7 @@ public interface CommonService {
      * @param <V>         VO 类型
      * @return VO 集合
      */
-    <V> R<List<V>> queryByMap(Class<?> objectClass, Map<String, Object> query);
+    <V> AjaxResult<List<V>> queryByMap(Class<?> objectClass, Map<String, Object> query);
 
     /**
      * 根据 Map 查询原始对象集合。
@@ -40,7 +40,7 @@ public interface CommonService {
      * @param query       Map 查询参数
      * @return 原始对象 Map 集合
      */
-    R<List<Map<String, Object>>> queryMapRaw(Class<?> objectClass, Map<String, Object> query);
+    AjaxResult<List<Map<String, Object>>> queryMapRaw(Class<?> objectClass, Map<String, Object> query);
 
     /**
      * 根据主键查询对象并转换为 VO。
@@ -50,7 +50,7 @@ public interface CommonService {
      * @param <V>         VO 类型
      * @return VO 对象
      */
-    <V> R<V> getById(Class<?> objectClass, Long id);
+    <V> AjaxResult<V> getById(Class<?> objectClass, Long id);
 
     /**
      * 根据 DTO 新增业务对象。
@@ -60,7 +60,7 @@ public interface CommonService {
      * @param <T>         DTO 类型
      * @return 是否新增成功
      */
-    <T> R<Boolean> add(Class<T> objectClass, T object);
+    <T> AjaxResult<Boolean> add(Class<T> objectClass, T object);
 
     /**
      * 根据 DTO 修改业务对象。
@@ -70,7 +70,7 @@ public interface CommonService {
      * @param <T>         DTO 类型
      * @return 是否修改成功
      */
-    <T> R<Boolean> edit(Class<T> objectClass, T object);
+    <T> AjaxResult<Boolean> edit(Class<T> objectClass, T object);
 
     /**
      * 根据主键数组批量删除业务对象。
@@ -79,5 +79,5 @@ public interface CommonService {
      * @param ids         主键数组
      * @return 是否删除成功
      */
-    R<Boolean> remove(Class<?> objectClass, Long[] ids);
+    AjaxResult<Boolean> remove(Class<?> objectClass, Long[] ids);
 }

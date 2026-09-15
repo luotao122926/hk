@@ -47,8 +47,8 @@ public class CaptchaServiceImpl implements CaptchaService {
      * @return 验证码图片和唯一标识
      */
     @Override
-    public AjaxResult createCaptcha() {
-        AjaxResult result = AjaxResult.success();
+    public AjaxResult<Object> createCaptcha() {
+        AjaxResult<Object> result = AjaxResult.success();
         boolean enabled = Boolean.TRUE.equals(captchaProperties.getEnabled());
         result.put("captchaEnabled", enabled);
         if (!enabled) {

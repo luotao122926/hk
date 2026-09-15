@@ -3,7 +3,6 @@ package com.hk.common.core.common.controller;
 import com.hk.common.core.common.factory.CommonEnumFactory;
 import com.hk.common.core.common.service.CommonService;
 import com.hk.common.core.context.SecurityContextHolder;
-import com.hk.common.core.domain.R;
 import com.hk.common.core.enums.BaseCodeEnum;
 import com.hk.common.core.excel.ExcelStrategyRegistry;
 import com.hk.common.core.excel.export.ExportStrategy;
@@ -60,7 +59,7 @@ public class CommonController {
      * @throws IOException 文件读取失败时抛出
      */
     @PostMapping(value = "/importData/{businessType}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public AjaxResult importData(@PathVariable String businessType,
+    public AjaxResult<Object> importData(@PathVariable String businessType,
                                  @RequestParam("file") MultipartFile file,
                                  @RequestParam(value = "updateSupport", defaultValue = "false")
                                  boolean updateSupport) throws IOException {
@@ -78,7 +77,7 @@ public class CommonController {
      * @return 导入结果
      */
     @PostMapping(value = "/import/data/{businessType}", consumes = MediaType.APPLICATION_JSON_VALUE)
-    public AjaxResult importEntityData(@PathVariable String businessType,
+    public AjaxResult<Object> importEntityData(@PathVariable String businessType,
                                        @RequestBody List<Object> dataList,
                                        @RequestParam(value = "updateSupport", defaultValue = "false") boolean updateSupport) {
         ImportStrategy<?> strategy = excelStrategyRegistry.requireImportStrategy(businessType);
@@ -186,7 +185,7 @@ public class CommonController {
      * @return 公共枚举类型选项
      */
     @GetMapping("/enums")
-    public AjaxResult enums() {
+    public AjaxResult<Object> enums() {
         List<LabelValue<String>> options = commonEnumFactory.getEnumTypes().stream()
                 .map(enumType -> new LabelValue<>(enumType, enumType))
                 .toList();
@@ -200,7 +199,7 @@ public class CommonController {
      * @return 枚举下拉选项
      */
     @GetMapping("/getEnumByName/{name}")
-    public AjaxResult getEnumByName(@PathVariable String name) {
+    public AjaxResult<Object> getEnumByName(@PathVariable String name) {
         List<BaseCodeEnum> enums = commonEnumFactory.getByName(name);
         if (enums.isEmpty()) {
             return AjaxResult.error("未找到对应的枚举: " + name);
@@ -217,7 +216,7 @@ public class CommonController {
      * @return 全部公共枚举缓存
      */
     @GetMapping("/enumCache")
-    public AjaxResult enumCache() {
+    public AjaxResult<Object> enumCache() {
         return AjaxResult.success(commonEnumFactory.getAll());
     }
 
@@ -229,7 +228,7 @@ public class CommonController {
      * @return VO 集合
      */
     @PostMapping("/queryByDto")
-    public <V> R<List<V>> queryByDto(@RequestParam("objectClass") Class<?> objectClass,
+    public <V> AjaxResult<List<V>> queryByDto(@RequestParam("objectClass") Class<?> objectClass,
                                      @RequestBody Object query) {
         return requireCommonService().queryByDto(objectClass, query);
     }
@@ -242,7 +241,7 @@ public class CommonController {
      * @return VO 集合
      */
     @PostMapping("/queryByMap")
-    public <V> R<List<V>> queryByMap(@RequestParam("objectClass") Class<?> objectClass,
+    public <V> AjaxResult<List<V>> queryByMap(@RequestParam("objectClass") Class<?> objectClass,
                                      @RequestBody Map<String, Object> query) {
         return requireCommonService().queryByMap(objectClass, query);
     }
@@ -255,7 +254,7 @@ public class CommonController {
      * @return 原始对象 Map 集合
      */
     @PostMapping("/queryMapRaw")
-    public R<List<Map<String, Object>>> queryMapRaw(
+    public AjaxResult<List<Map<String, Object>>> queryMapRaw(
             @RequestParam("objectClass") Class<?> objectClass,
             @RequestBody Map<String, Object> query) {
         return requireCommonService().queryMapRaw(objectClass, query);
@@ -269,7 +268,7 @@ public class CommonController {
      * @return VO 对象
      */
     @PostMapping("/getById")
-    public <V> R<V> getById(@RequestParam("objectClass") Class<?> objectClass,
+    public <V> AjaxResult<V> getById(@RequestParam("objectClass") Class<?> objectClass,
                             @RequestParam("id") Long id) {
         return requireCommonService().getById(objectClass, id);
     }
@@ -282,7 +281,7 @@ public class CommonController {
      * @return 是否新增成功
      */
     @PostMapping("/add")
-    public <T> R<Boolean> add(@RequestParam("objectClass") Class<T> objectClass,
+    public <T> AjaxResult<Boolean> add(@RequestParam("objectClass") Class<T> objectClass,
                               @RequestBody T object) {
         return requireCommonService().add(objectClass, object);
     }
@@ -295,7 +294,7 @@ public class CommonController {
      * @return 是否修改成功
      */
     @PostMapping("/edit")
-    public <T> R<Boolean> edit(@RequestParam("objectClass") Class<T> objectClass,
+    public <T> AjaxResult<Boolean> edit(@RequestParam("objectClass") Class<T> objectClass,
                                @RequestBody T object) {
         return requireCommonService().edit(objectClass, object);
     }
@@ -308,7 +307,7 @@ public class CommonController {
      * @return 是否删除成功
      */
     @PostMapping("/remove")
-    public R<Boolean> remove(@RequestParam("objectClass") Class<?> objectClass,
+    public AjaxResult<Boolean> remove(@RequestParam("objectClass") Class<?> objectClass,
                              @RequestBody Long[] ids) {
         return requireCommonService().remove(objectClass, ids);
     }

@@ -3,7 +3,7 @@ package com.hk.integration.handler.item;
 import com.hk.basicdata.api.RemoteBasicDataCommonService;
 import com.hk.basicdata.api.domain.dto.ItemDTO;
 import com.hk.basicdata.api.domain.vo.ItemVO;
-import com.hk.common.core.domain.R;
+import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.integration.core.AbstractIntegrationDataHandler;
 import com.hk.integration.enums.IntegrationOperationType;
 import com.hk.integration.model.context.IntegrationInboundContext;
@@ -110,8 +110,8 @@ public class ItemHandler implements IntegrationInboundHandler, IntegrationOutbou
     @Override
     public IntegrationPageResult<ItemVO> pull(IntegrationOutboundContext context) {
         ItemDTO query = objectMapper.convertValue(context.getRequest().getParameters(), ItemDTO.class);
-        R<List<ItemVO>> response = remoteBasicDataCommonService.queryByDto(ItemDTO.class, query);
-        if (response == null || R.isError(response)) {
+        AjaxResult<List<ItemVO>> response = remoteBasicDataCommonService.queryByDto(ItemDTO.class, query);
+        if (response == null || AjaxResult.isError(response)) {
             throw new IllegalStateException(response == null ? "基础数据物料接口无响应" : response.getMsg());
         }
         List<ItemVO> records = response.getData() == null ? Collections.emptyList() : response.getData();

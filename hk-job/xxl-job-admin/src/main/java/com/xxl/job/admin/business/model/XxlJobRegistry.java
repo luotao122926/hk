@@ -1,11 +1,17 @@
 package com.xxl.job.admin.business.model;
 
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
 import java.util.Date;
 
 /**
  * Created by xuxueli on 16/9/30.
  */
+@TableName("xxl_job_registry")
 public class XxlJobRegistry {
+
+	@TableId(value = "id", type = IdType.AUTO)
 
     private long id;
 

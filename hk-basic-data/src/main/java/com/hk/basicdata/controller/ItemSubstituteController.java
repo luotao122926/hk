@@ -52,7 +52,7 @@ public class ItemSubstituteController extends BaseController {
      * @return 物料替代料关系详情
      */
     @GetMapping("/getInfo/{id}")
-    public AjaxResult getInfo(@PathVariable Long id) {
+    public AjaxResult<Object> getInfo(@PathVariable Long id) {
         return success(itemSubstituteConvert.toVo(itemSubstituteService.getById(id)));
     }
 
@@ -64,7 +64,7 @@ public class ItemSubstituteController extends BaseController {
      */
     @Log(title = "物料替代料管理", businessType = BusinessType.INSERT)
     @PostMapping("/add")
-    public AjaxResult add(@Validated @RequestBody ItemSubstituteDTO dto) {
+    public AjaxResult<Object> add(@Validated @RequestBody ItemSubstituteDTO dto) {
         ItemSubstitute itemSubstitute = itemSubstituteConvert.toEntity(dto);
         itemSubstituteService.normalizeItems(itemSubstitute);
         if (!itemSubstituteService.checkRelationUnique(dto)) {
@@ -82,7 +82,7 @@ public class ItemSubstituteController extends BaseController {
      */
     @Log(title = "物料替代料管理", businessType = BusinessType.UPDATE)
     @PutMapping("/edit")
-    public AjaxResult edit(@Validated @RequestBody ItemSubstituteDTO dto) {
+    public AjaxResult<Object> edit(@Validated @RequestBody ItemSubstituteDTO dto) {
         ItemSubstitute itemSubstitute = itemSubstituteConvert.toEntity(dto);
         itemSubstituteService.normalizeItems(itemSubstitute);
         if (!itemSubstituteService.checkRelationUnique(dto)) {
@@ -100,7 +100,7 @@ public class ItemSubstituteController extends BaseController {
      */
     @Log(title = "物料替代料管理", businessType = BusinessType.DELETE)
     @DeleteMapping("/remove/{ids}")
-    public AjaxResult remove(@PathVariable Long[] ids) {
+    public AjaxResult<Object> remove(@PathVariable Long[] ids) {
         return toAjax(itemSubstituteService.deleteItemSubstituteByIds(ids));
     }
 }

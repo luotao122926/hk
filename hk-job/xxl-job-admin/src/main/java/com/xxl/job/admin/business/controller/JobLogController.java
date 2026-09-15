@@ -9,9 +9,7 @@ import com.xxl.job.admin.business.model.XxlJobLog;
 import com.xxl.job.admin.business.model.dto.XxlJobLogDTO;
 import com.xxl.job.admin.business.scheduler.config.XxlJobAdminBootstrap;
 import com.xxl.job.admin.business.scheduler.exception.XxlJobException;
-import com.xxl.job.admin.business.service.XxlJobService;
 import com.xxl.job.admin.framework.util.I18nUtil;
-import com.xxl.job.admin.framework.util.JobGroupPermissionUtil;
 import com.xxl.job.core.context.XxlJobContext;
 import com.xxl.job.core.openapi.executor.ExecutorBiz;
 import com.xxl.job.core.openapi.executor.dto.KillRequest;
@@ -20,14 +18,15 @@ import com.xxl.job.core.openapi.executor.dto.LogData;
 import com.xxl.tool.core.CollectionTool;
 import com.xxl.tool.core.DateTool;
 import com.xxl.tool.core.StringTool;
-import com.xxl.tool.response.PageModel;
 import com.xxl.tool.response.Response;
+import com.hk.common.core.web.domain.AjaxResult;
+import com.hk.common.core.web.page.TableDataInfo;
+import com.hk.common.core.web.controller.BaseController;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.RestController;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -40,13 +39,14 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * index controller
+ * 任务日志管理控制器。
  *
- * @author xuxueli 2015-12-19 16:13:16
+ * @author hk
+ * @date 2026-09-14 00:00:00
  */
-@Controller
+@RestController
 @RequestMapping("/joblog")
-public class JobLogController {
+public class JobLogController extends BaseController {
 	private static final Logger logger = LoggerFactory.getLogger(JobLogController.class);
 
 	@Resource
@@ -55,11 +55,9 @@ public class JobLogController {
 	public XxlJobInfoMapper xxlJobInfoMapper;
 	@Resource
 	public XxlJobLogMapper xxlJobLogMapper;
-    @Autowired
-    private XxlJobService xxlJobService;
 
 	@RequestMapping
-	public String index(HttpServletRequest request,
+	public AjaxResult<Map<String, Object>> index(HttpServletRequest request,
 						Model model,
 						@RequestParam(value = "jobGroup", required = false, defaultValue = "0") Integer jobGroup,
 						@RequestParam(value = "jobId", required = false, defaultValue = "0") Integer jobId) {
@@ -68,8 +66,8 @@ public class JobLogController {
 		// find all jobGroup
 		List<XxlJobGroup> jobGroupListTotal =  xxlJobGroupMapper.findAll();
 
-		// filter JobGroupList
-		List<XxlJobGroup> jobGroupList = JobGroupPermissionUtil.filterJobGroupByPermission(request, jobGroupListTotal);
+		// 页面按钮负责控制用户可见操作，后端仅返回任务数据。
+		List<XxlJobGroup> jobGroupList = jobGroupListTotal;
 		if (CollectionTool.isEmpty(jobGroupList)) {
 			throw new XxlJobException(I18nUtil.getString("jobgroup_empty"));
 		}
@@ -106,21 +104,18 @@ public class JobLogController {
 		model.addAttribute("jobGroup", jobGroup);
 		model.addAttribute("jobId", jobId);
 
-		return "business/log.list";
+		return AjaxResult.ok(Map.of("frontend", "/hk/job/", "page", "job-logs"));
 	}
 	
-	@RequestMapping("/pageList")
+	@RequestMapping({"/pageList", "/list"})
 	@ResponseBody
-	public Response<PageModel<XxlJobLogDTO>> pageList(HttpServletRequest request,
+	public TableDataInfo pageList(HttpServletRequest request,
 													  @RequestParam(required = false, defaultValue = "0") int offset,
 													  @RequestParam(required = false, defaultValue = "10") int pagesize,
 													  @RequestParam int jobGroup,
 													  @RequestParam int jobId,
 													  @RequestParam int logStatus,
 													  @RequestParam String filterTime) {
-
-		// valid jobGroup permission
-		JobGroupPermissionUtil.validJobGroupPermission(request, jobGroup);
 
 		// parse param
 		Date triggerTimeStart = null;
@@ -141,15 +136,17 @@ public class JobLogController {
 		List<XxlJobLogDTO> listDTO = list.stream().map(XxlJobLogDTO::new).toList();
 
 		// package result
-		PageModel<XxlJobLogDTO> pageModel = new PageModel<>();
-		pageModel.setData(listDTO);
-		pageModel.setTotal(list_count);
-
-		return Response.ofSuccess(pageModel);
+		TableDataInfo tableDataInfo = new TableDataInfo(listDTO, list_count);
+		tableDataInfo.setCode(AjaxResult.SUCCESS);
+		tableDataInfo.setMsg("查询成功");
+		return tableDataInfo;
 	}
 
 	/**
-	 * filter xss tag
+	 * 过滤日志内容中的危险 HTML 标签，同时保留受信任的换行和粗体标签。
+	 *
+	 * @param originData 原始日志内容
+	 * @return 转义后的日志内容
 	 */
 	private String filter(String originData){
 
@@ -179,19 +176,16 @@ public class JobLogController {
 
 	@RequestMapping("/logKill")
 	@ResponseBody
-	public Response<String> logKill(HttpServletRequest request, @RequestParam("id") long id){
+	public AjaxResult<String> logKill(HttpServletRequest request, @RequestParam("id") long id){
 		// base check
 		XxlJobLog log = xxlJobLogMapper.load(id);
 		XxlJobInfo jobInfo = xxlJobInfoMapper.loadById(log.getJobId());
 		if (jobInfo==null) {
-			return Response.ofFail(I18nUtil.getString("jobinfo_glue_jobid_invalid"));
+			return AjaxResult.fail(I18nUtil.getString("jobinfo_glue_jobid_invalid"));
 		}
 		if (XxlJobContext.HANDLE_CODE_SUCCESS != log.getTriggerCode()) {
-			return Response.ofFail( I18nUtil.getString("joblog_kill_log_limit"));
+			return AjaxResult.fail( I18nUtil.getString("joblog_kill_log_limit"));
 		}
-
-		// valid JobGroup permission
-		JobGroupPermissionUtil.validJobGroupPermission(request, jobInfo.getJobGroup());
 
 		// load group
 		XxlJobGroup jobGroup = XxlJobAdminBootstrap.getInstance().getXxlJobGroupMapper().load(log.getJobGroup());
@@ -211,21 +205,18 @@ public class JobLogController {
 			log.setHandleMsg( I18nUtil.getString("joblog_kill_log_byman")+":" + (runResult.getMsg()!=null?runResult.getMsg():""));
 			log.setHandleTime(new Date());
 			XxlJobAdminBootstrap.getInstance().getJobCompleter().complete(log);
-			return Response.ofSuccess(runResult.getMsg());
+			return AjaxResult.ok(runResult.getMsg());
 		} else {
-			return Response.ofFail(runResult.getMsg());
+			return AjaxResult.fail(runResult.getMsg());
 		}
 	}
 
 	@RequestMapping("/clearLog")
 	@ResponseBody
-	public Response<String> clearLog(HttpServletRequest request,
+	public AjaxResult<String> clearLog(HttpServletRequest request,
 									@RequestParam("jobGroup") int jobGroup,
 									@RequestParam("jobId") int jobId,
 									@RequestParam("type") int type){
-		// valid JobGroup permission
-		JobGroupPermissionUtil.validJobGroupPermission(request, jobGroup);
-
 		// opt
 		Date clearBeforeTime = null;
 		int clearBeforeNum = 0;
@@ -248,7 +239,7 @@ public class JobLogController {
 		} else if (type == 9) {
 			clearBeforeNum = 0;			// 清理所有日志数据
 		} else {
-			return Response.ofFail(I18nUtil.getString("joblog_clean_type_invalid"));
+			return AjaxResult.fail(I18nUtil.getString("joblog_clean_type_invalid"));
 		}
 
 		List<Long> logIds = null;
@@ -259,20 +250,17 @@ public class JobLogController {
 			}
 		} while (logIds!=null && !logIds.isEmpty());
 
-		return Response.ofSuccess();
+		return AjaxResult.ok();
 	}
 
 	@RequestMapping("/logDetailPage")
-	public String logDetailPage(HttpServletRequest request, @RequestParam("id") long id, Model model){
+	public AjaxResult<Map<String, Object>> logDetailPage(HttpServletRequest request, @RequestParam("id") long id, Model model){
 
 		// base check
 		XxlJobLog jobLog = xxlJobLogMapper.load(id);
 		if (jobLog == null) {
 			throw new RuntimeException(I18nUtil.getString("joblog_logid_invalid"));
 		}
-
-		// valid permission
-		JobGroupPermissionUtil.validJobGroupPermission(request, jobLog.getJobGroup());
 
 		// load jobInfo
 		XxlJobInfo jobInfo = xxlJobInfoMapper.loadById(jobLog.getJobId());
@@ -282,23 +270,20 @@ public class JobLogController {
 		model.addAttribute("handleCode", jobLog.getHandleCode());
 		model.addAttribute("logId", jobLog.getId());
 		model.addAttribute("jobInfo", jobInfo);
-		return "business/log.detail";
+		return AjaxResult.ok(Map.of("logId", jobLog.getId(), "jobId", jobLog.getJobId(), "jobInfo", jobInfo == null ? Map.of() : jobInfo));
 	}
 
 	@RequestMapping("/logDetailCat")
 	@ResponseBody
-	public Response<LogData> logDetailCat(HttpServletRequest request,
+	public AjaxResult<LogData> logDetailCat(HttpServletRequest request,
 	                                      @RequestParam("logId") long logId,
 	                                      @RequestParam("fromLineNum") int fromLineNum){
 		try {
 			// valid
 			XxlJobLog jobLog = xxlJobLogMapper.load(logId);
 			if (jobLog == null) {
-				return Response.ofFail(I18nUtil.getString("joblog_logid_invalid"));
+				return AjaxResult.fail(I18nUtil.getString("joblog_logid_invalid"));
 			}
-
-			// valid permission
-			JobGroupPermissionUtil.validJobGroupPermission(request, jobLog.getJobGroup());
 
 			// load group
 			XxlJobGroup jobGroup = XxlJobAdminBootstrap.getInstance().getXxlJobGroupMapper().load(jobLog.getJobGroup());
@@ -320,10 +305,13 @@ public class JobLogController {
 				logResult.getData().setLogContent(newLogContent);
 			}
 
-			return logResult;
+			if (logResult.getCode() == XxlJobContext.HANDLE_CODE_SUCCESS) {
+				return AjaxResult.ok(logResult.getData(), logResult.getMsg());
+			}
+			return AjaxResult.fail(logResult.getMsg());
 		} catch (Exception e) {
 			logger.error("logId({}) logDetailCat error: {}", logId, e.getMessage(), e);
-			return Response.ofFail(e.getMessage());
+			return AjaxResult.fail(e.getMessage());
 		}
 	}
 

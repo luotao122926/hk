@@ -2,21 +2,21 @@ package com.xxl.job.admin.business.scheduler.config;
 
 import com.xxl.job.admin.business.mapper.*;
 import com.xxl.job.admin.business.model.XxlJobGroup;
-import com.xxl.job.admin.business.scheduler.alarm.JobAlarmer;
 import com.xxl.job.admin.business.scheduler.complete.JobCompleter;
 import com.xxl.job.admin.business.scheduler.thread.*;
 import com.xxl.job.admin.business.scheduler.trigger.JobTrigger;
+import com.hk.common.message.core.gateway.MessagePublisher;
 import com.xxl.job.core.constant.Const;
 import com.xxl.job.core.openapi.executor.ExecutorBiz;
 import com.xxl.tool.core.StringTool;
 import com.xxl.tool.http.HttpTool;
 import jakarta.annotation.Resource;
+import lombok.Getter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.DisposableBean;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.PlatformTransactionManager;
 
@@ -60,22 +60,20 @@ public class XxlJobAdminBootstrap implements InitializingBean, DisposableBean {
     }
 
     // job module
+    @Getter
     private JobTriggerPoolHelper jobTriggerPoolHelper;
-    private JobRegistryHelper jobRegistryHelper;
-    private JobFailAlarmMonitorHelper jobFailAlarmMonitorHelper;
-    private JobCompleteHelper jobCompleteHelper;
-    private JobLogReportHelper jobLogReportHelper;
-    private JobScheduleHelper jobScheduleHelper;
 
-    public JobTriggerPoolHelper getJobTriggerPoolHelper() {
-        return jobTriggerPoolHelper;
-    }
-    public JobRegistryHelper getJobRegistryHelper() {
-        return jobRegistryHelper;
-    }
-    public JobCompleteHelper getJobCompleteHelper() {
-        return jobCompleteHelper;
-    }
+    @Getter
+    private JobRegistryHelper jobRegistryHelper;
+
+    private JobFailAlarmMonitorHelper jobFailAlarmMonitorHelper;
+
+    @Getter
+    private JobCompleteHelper jobCompleteHelper;
+
+    private JobLogReportHelper jobLogReportHelper;
+
+    private JobScheduleHelper jobScheduleHelper;
 
     /**
      * do start
@@ -90,10 +88,10 @@ public class XxlJobAdminBootstrap implements InitializingBean, DisposableBean {
         jobRegistryHelper.start();
 
         // fail-alarm monitor start
-        jobFailAlarmMonitorHelper = new JobFailAlarmMonitorHelper();
+        jobFailAlarmMonitorHelper = new JobFailAlarmMonitorHelper(messagePublisher);
         jobFailAlarmMonitorHelper.start();
 
-        // job complate start  ( depend on JobTriggerPoolHelper ) for callback and result-lost
+        // job complete start  ( depend on JobTriggerPoolHelper ) for callback and result-lost
         jobCompleteHelper = new JobCompleteHelper();
         jobCompleteHelper.start();
 
@@ -118,7 +116,7 @@ public class XxlJobAdminBootstrap implements InitializingBean, DisposableBean {
         // log-report stop
         jobLogReportHelper.stop();
 
-        // job complate stop
+        // job complete stop
         jobCompleteHelper.stop();
 
         // fail-alarm monitor stop
@@ -174,18 +172,12 @@ public class XxlJobAdminBootstrap implements InitializingBean, DisposableBean {
         return executorBiz;
     }
 
-
-    // ---------------------- field ----------------------
-
-    // conf
     @Value("${xxl.job.i18n}")
     private String i18n;
 
+    @Getter
     @Value("${xxl.job.timeout}")
     private int timeout;
-
-    @Value("${spring.mail.from}")
-    private String emailFrom;
 
     @Value("${xxl.job.triggerpool.fast.max}")
     private int triggerPoolFastMax;
@@ -199,29 +191,43 @@ public class XxlJobAdminBootstrap implements InitializingBean, DisposableBean {
     @Value("${xxl.job.logretentiondays}")
     private int logretentiondays;
 
-    // service, mapper
+    @Getter
     @Resource
     private XxlJobLogMapper xxlJobLogMapper;
+
+    @Getter
     @Resource
     private XxlJobInfoMapper xxlJobInfoMapper;
+
+    @Getter
     @Resource
     private XxlJobRegistryMapper xxlJobRegistryMapper;
+
+    @Getter
     @Resource
     private XxlJobGroupMapper xxlJobGroupMapper;
+
+    @Getter
     @Resource
     private XxlJobLogReportMapper xxlJobLogReportMapper;
+
+    @Getter
     @Resource
     private XxlJobLockMapper xxlJobLockMapper;
-    @Resource
-    private JavaMailSender mailSender;
-    /*@Resource
-    private DataSource dataSource;*/
+
+    @Getter
     @Resource
     private PlatformTransactionManager transactionManager;
+
+    @Getter
     @Resource
-    private JobAlarmer jobAlarmer;
+    private MessagePublisher messagePublisher;
+
+    @Getter
     @Resource
     private JobTrigger jobTrigger;
+
+    @Getter
     @Resource
     private JobCompleter jobCompleter;
 
@@ -231,14 +237,6 @@ public class XxlJobAdminBootstrap implements InitializingBean, DisposableBean {
             return "zh_CN";
         }
         return i18n;
-    }
-
-    public int getTimeout() {
-        return timeout;
-    }
-
-    public String getEmailFrom() {
-        return emailFrom;
     }
 
     public int getTriggerPoolFastMax() {
@@ -267,54 +265,6 @@ public class XxlJobAdminBootstrap implements InitializingBean, DisposableBean {
             return -1;  // Limit greater than or equal to 3, otherwise close
         }
         return logretentiondays;
-    }
-
-    public XxlJobLogMapper getXxlJobLogMapper() {
-        return xxlJobLogMapper;
-    }
-
-    public XxlJobInfoMapper getXxlJobInfoMapper() {
-        return xxlJobInfoMapper;
-    }
-
-    public XxlJobRegistryMapper getXxlJobRegistryMapper() {
-        return xxlJobRegistryMapper;
-    }
-
-    public XxlJobGroupMapper getXxlJobGroupMapper() {
-        return xxlJobGroupMapper;
-    }
-
-    public XxlJobLogReportMapper getXxlJobLogReportMapper() {
-        return xxlJobLogReportMapper;
-    }
-
-    public XxlJobLockMapper getXxlJobLockMapper() {
-        return xxlJobLockMapper;
-    }
-
-    public JavaMailSender getMailSender() {
-        return mailSender;
-    }
-
-    /*public DataSource getDataSource() {
-        return dataSource;
-    }*/
-
-    public PlatformTransactionManager getTransactionManager() {
-        return transactionManager;
-    }
-
-    public JobAlarmer getJobAlarmer() {
-        return jobAlarmer;
-    }
-
-    public JobTrigger getJobTrigger() {
-        return jobTrigger;
-    }
-
-    public JobCompleter getJobCompleter() {
-        return jobCompleter;
     }
 
 }

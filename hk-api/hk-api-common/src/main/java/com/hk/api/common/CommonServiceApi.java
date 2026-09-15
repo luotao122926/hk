@@ -1,6 +1,5 @@
 package com.hk.api.common;
 
-import com.hk.common.core.domain.R;
 import com.hk.common.core.web.domain.AjaxResult;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -29,7 +28,7 @@ public interface CommonServiceApi {
      * @return 导入结果
      */
     @PostMapping(value = "/common/import/data/{businessType}", consumes = MediaType.APPLICATION_JSON_VALUE)
-    <T> AjaxResult importEntityData(
+    <T> AjaxResult<Object> importEntityData(
             @PathVariable String businessType,
             @RequestBody List<T> dataList,
             @RequestParam(value = "updateSupport", defaultValue = "false") boolean updateSupport);
@@ -42,7 +41,7 @@ public interface CommonServiceApi {
      * @return VO 集合
      */
     @PostMapping("/internal/common/query/dto")
-    <V> R<List<V>> queryByDto(@RequestParam("objectClass") Class<?> objectClass,
+    <V> AjaxResult<List<V>> queryByDto(@RequestParam("objectClass") Class<?> objectClass,
                               @RequestBody Object query);
 
     /**
@@ -53,7 +52,7 @@ public interface CommonServiceApi {
      * @return VO 集合
      */
     @PostMapping("/internal/common/query/map")
-    <V> R<List<V>> queryByMap(@RequestParam("objectClass") Class<?> objectClass,
+    <V> AjaxResult<List<V>> queryByMap(@RequestParam("objectClass") Class<?> objectClass,
                               @RequestBody Map<String, Object> query);
 
     /**
@@ -64,7 +63,7 @@ public interface CommonServiceApi {
      * @return 原始对象集合
      */
     @PostMapping("/internal/common/query/map/raw")
-    R<List<Map<String, Object>>> queryMapRaw(
+    AjaxResult<List<Map<String, Object>>> queryMapRaw(
             @RequestParam("objectClass") Class<?> objectClass,
             @RequestBody Map<String, Object> query);
 
@@ -76,7 +75,7 @@ public interface CommonServiceApi {
      * @return VO 对象
      */
     @PostMapping("/internal/common/detail")
-    <V> R<V> getById(
+    <V> AjaxResult<V> getById(
             @RequestParam("objectClass") Class<?> objectClass,
             @RequestParam("id") Long id);
 
@@ -88,7 +87,7 @@ public interface CommonServiceApi {
      * @return 是否新增成功
      */
     @PostMapping("/internal/common/add")
-    <T> R<Boolean> add(
+    <T> AjaxResult<Boolean> add(
             @RequestParam("objectClass") Class<T> objectClass,
             @RequestBody Object object);
 
@@ -100,7 +99,7 @@ public interface CommonServiceApi {
      * @return 是否修改成功
      */
     @PostMapping("/internal/common/edit")
-    <T> R<Boolean> edit(
+    <T> AjaxResult<Boolean> edit(
             @RequestParam("objectClass") Class<T> objectClass,
             @RequestBody Object object);
 
@@ -112,7 +111,7 @@ public interface CommonServiceApi {
      * @return 是否删除成功
      */
     @PostMapping("/internal/common/remove")
-    R<Boolean> remove(
+    AjaxResult<Boolean> remove(
             @RequestParam("objectClass") Class<?> objectClass,
             @RequestBody Long[] ids);
 }

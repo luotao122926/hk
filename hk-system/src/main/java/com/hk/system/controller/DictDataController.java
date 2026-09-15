@@ -48,7 +48,7 @@ public class DictDataController extends BaseController {
      * 查询字典数据详细
      */
     @GetMapping(value = "/getInfo/{dictCode}")
-    public AjaxResult getInfo(@PathVariable Long dictCode) {
+    public AjaxResult<Object> getInfo(@PathVariable Long dictCode) {
         return success(dictDataConvert.toVo(dictDataService.getById(dictCode)));
     }
 
@@ -56,7 +56,7 @@ public class DictDataController extends BaseController {
      * 根据字典类型查询字典数据信息
      */
     @GetMapping(value = "/dictType/{dictType}")
-    public AjaxResult dictType(@PathVariable String dictType) {
+    public AjaxResult<Object> dictType(@PathVariable String dictType) {
         List<DictData> data = dictTypeService.selectDictDataByType(dictType);
         if (StringUtils.isNull(data)) {
             data = new ArrayList<DictData>();
@@ -69,7 +69,7 @@ public class DictDataController extends BaseController {
      */
     @Log(title = "字典数据", businessType = BusinessType.INSERT)
     @PostMapping("/add")
-    public AjaxResult add(@Validated @RequestBody DictDataDTO request) {
+    public AjaxResult<Object> add(@Validated @RequestBody DictDataDTO request) {
         DictData dict = dictDataConvert.toEntity(request);
         dict.setCreateBy(SecurityUtils.getUsername());
         return toAjax(dictDataService.save(dict));
@@ -80,7 +80,7 @@ public class DictDataController extends BaseController {
      */
     @Log(title = "字典数据", businessType = BusinessType.UPDATE)
     @PutMapping("/edit")
-    public AjaxResult edit(@Validated @RequestBody DictDataDTO request) {
+    public AjaxResult<Object> edit(@Validated @RequestBody DictDataDTO request) {
         DictData dict = dictDataConvert.toEntity(request);
         dict.setUpdateBy(SecurityUtils.getUsername());
         return toAjax(dictDataService.updateById(dict));
@@ -91,7 +91,7 @@ public class DictDataController extends BaseController {
      */
     @Log(title = "字典数据", businessType = BusinessType.DELETE)
     @DeleteMapping("/remove/{dictCodes}")
-    public AjaxResult remove(@PathVariable Long[] dictCodes) {
+    public AjaxResult<Object> remove(@PathVariable Long[] dictCodes) {
         dictDataService.deleteDictDataByIds(dictCodes);
         return success();
     }

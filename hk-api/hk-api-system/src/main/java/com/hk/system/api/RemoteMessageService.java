@@ -1,7 +1,7 @@
 package com.hk.system.api;
 
 import com.hk.common.core.constant.ServiceNameConstants;
-import com.hk.common.core.domain.R;
+import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.system.api.domain.dto.MessageConsumeDTO;
 import com.hk.system.api.domain.dto.MessageOutboxDTO;
 import com.hk.system.api.domain.vo.MessageTemplateVO;
@@ -26,7 +26,7 @@ public interface RemoteMessageService {
      * @return 模板数据
      */
     @PostMapping("/internal/message/template")
-    R<MessageTemplateVO> findTemplate(
+    AjaxResult<MessageTemplateVO> findTemplate(
             @RequestParam("templateCode") String templateCode,
             @RequestParam("channel") String channel);
 
@@ -37,7 +37,7 @@ public interface RemoteMessageService {
      * @return 保存结果
      */
     @PostMapping("/internal/message/outbox")
-    R<Boolean> saveOutbox(@RequestBody MessageOutboxDTO outbox);
+    AjaxResult<Boolean> saveOutbox(@RequestBody MessageOutboxDTO outbox);
 
     /**
      * 标记发件箱消息正在发送。
@@ -46,7 +46,7 @@ public interface RemoteMessageService {
      * @return 处理结果
      */
     @PostMapping("/internal/message/outbox/sending")
-    R<Boolean> markOutboxSending(
+    AjaxResult<Boolean> markOutboxSending(
             @RequestParam("deliveryId") String deliveryId);
 
     /**
@@ -56,7 +56,7 @@ public interface RemoteMessageService {
      * @return 处理结果
      */
     @PostMapping("/internal/message/outbox/success")
-    R<Boolean> markOutboxSuccess(
+    AjaxResult<Boolean> markOutboxSuccess(
             @RequestParam("deliveryId") String deliveryId);
 
     /**
@@ -67,7 +67,7 @@ public interface RemoteMessageService {
      * @return 处理结果
      */
     @PostMapping("/internal/message/outbox/failure")
-    R<Boolean> markOutboxFailure(
+    AjaxResult<Boolean> markOutboxFailure(
             @RequestParam("deliveryId") String deliveryId,
             @RequestParam("errorMessage") String errorMessage);
 
@@ -78,7 +78,7 @@ public interface RemoteMessageService {
      * @return 消费领取结果编码
      */
     @PostMapping("/internal/message/outbox/consume/claim")
-    R<String> claimConsume(@RequestParam("deliveryId") String deliveryId);
+    AjaxResult<String> claimConsume(@RequestParam("deliveryId") String deliveryId);
 
     /**
      * 更新物理投递的消费状态。
@@ -89,7 +89,7 @@ public interface RemoteMessageService {
      * @return 处理结果
      */
     @PostMapping("/internal/message/outbox/consume/status")
-    R<Boolean> markConsumeStatus(
+    AjaxResult<Boolean> markConsumeStatus(
             @RequestParam("deliveryId") String deliveryId,
             @RequestParam("status") String status,
             @RequestParam(value = "errorMessage", required = false) String errorMessage);
@@ -101,7 +101,7 @@ public interface RemoteMessageService {
      * @return 保存结果
      */
     @PostMapping("/internal/message/consume")
-    R<Boolean> saveConsume(@RequestBody MessageConsumeDTO consume);
+    AjaxResult<Boolean> saveConsume(@RequestBody MessageConsumeDTO consume);
 
     /**
      * 判断消息是否已经消费成功。
@@ -111,7 +111,7 @@ public interface RemoteMessageService {
      * @return 是否已消费
      */
     @PostMapping("/internal/message/consumed")
-    R<Boolean> consumed(
+    AjaxResult<Boolean> consumed(
             @RequestParam("messageId") String messageId,
             @RequestParam("consumerCode") String consumerCode);
 }

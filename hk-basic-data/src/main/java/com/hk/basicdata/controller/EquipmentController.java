@@ -52,7 +52,7 @@ public class EquipmentController extends BaseController {
      * @return 设备信息详情
      */
     @GetMapping("/getInfo/{id}")
-    public AjaxResult getInfo(@PathVariable Long id) {
+    public AjaxResult<Object> getInfo(@PathVariable Long id) {
         return success(equipmentConvert.toVo(equipmentService.getById(id)));
     }
 
@@ -64,7 +64,7 @@ public class EquipmentController extends BaseController {
      */
     @Log(title = "设备管理", businessType = BusinessType.INSERT)
     @PostMapping("/add")
-    public AjaxResult add(@Validated @RequestBody EquipmentDTO dto) {
+    public AjaxResult<Object> add(@Validated @RequestBody EquipmentDTO dto) {
         Equipment equipment = equipmentConvert.toEntity(dto);
         if (!equipmentService.checkEquipmentCodeUnique(dto)) {
             return error("新增设备'" + equipment.getEquipmentName() + "'失败，设备代码已存在");
@@ -81,7 +81,7 @@ public class EquipmentController extends BaseController {
      */
     @Log(title = "设备管理", businessType = BusinessType.UPDATE)
     @PutMapping("/edit")
-    public AjaxResult edit(@Validated @RequestBody EquipmentDTO dto) {
+    public AjaxResult<Object> edit(@Validated @RequestBody EquipmentDTO dto) {
         Equipment equipment = equipmentConvert.toEntity(dto);
         if (!equipmentService.checkEquipmentCodeUnique(dto)) {
             return error("修改设备'" + equipment.getEquipmentName() + "'失败，设备代码已存在");
@@ -98,7 +98,7 @@ public class EquipmentController extends BaseController {
      */
     @Log(title = "设备管理", businessType = BusinessType.DELETE)
     @DeleteMapping("/remove/{ids}")
-    public AjaxResult remove(@PathVariable Long[] ids) {
+    public AjaxResult<Object> remove(@PathVariable Long[] ids) {
         return toAjax(equipmentService.deleteEquipmentByIds(ids));
     }
 }

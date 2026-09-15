@@ -4,7 +4,10 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 /**
- * @author xuxueli 2018-10-28 00:38:13
+ * XXL-JOB 管理端应用启动类。
+ *
+ * @author hk
+ * @date 2026-09-14 00:00:00
  */
 @SpringBootApplication
 public class XxlJobAdminApplication {

@@ -52,7 +52,7 @@ public class ToolController extends BaseController {
      * @return 工具信息详情
      */
     @GetMapping("/getInfo/{id}")
-    public AjaxResult getInfo(@PathVariable Long id) {
+    public AjaxResult<Object> getInfo(@PathVariable Long id) {
         return success(toolConvert.toVo(toolService.getById(id)));
     }
 
@@ -64,7 +64,7 @@ public class ToolController extends BaseController {
      */
     @Log(title = "工具管理", businessType = BusinessType.INSERT)
     @PostMapping("/add")
-    public AjaxResult add(@Validated @RequestBody ToolDTO dto) {
+    public AjaxResult<Object> add(@Validated @RequestBody ToolDTO dto) {
         Tool tool = toolConvert.toEntity(dto);
         if (!toolService.checkToolCodeUnique(dto)) {
             return error("新增工具'" + tool.getToolName() + "'失败，工具代码已存在");
@@ -81,7 +81,7 @@ public class ToolController extends BaseController {
      */
     @Log(title = "工具管理", businessType = BusinessType.UPDATE)
     @PutMapping("/edit")
-    public AjaxResult edit(@Validated @RequestBody ToolDTO dto) {
+    public AjaxResult<Object> edit(@Validated @RequestBody ToolDTO dto) {
         Tool tool = toolConvert.toEntity(dto);
         if (!toolService.checkToolCodeUnique(dto)) {
             return error("修改工具'" + tool.getToolName() + "'失败，工具代码已存在");
@@ -98,7 +98,7 @@ public class ToolController extends BaseController {
      */
     @Log(title = "工具管理", businessType = BusinessType.DELETE)
     @DeleteMapping("/remove/{ids}")
-    public AjaxResult remove(@PathVariable Long[] ids) {
+    public AjaxResult<Object> remove(@PathVariable Long[] ids) {
         return toAjax(toolService.deleteToolByIds(ids));
     }
 }

@@ -52,7 +52,7 @@ public class ProductionLineController extends BaseController {
      * @return 产线详情
      */
     @GetMapping("/getInfo/{id}")
-    public AjaxResult getInfo(@PathVariable Long id) {
+    public AjaxResult<Object> getInfo(@PathVariable Long id) {
         return success(productionLineConvert.toVo(productionLineService.getById(id)));
     }
 
@@ -64,7 +64,7 @@ public class ProductionLineController extends BaseController {
      */
     @Log(title = "产线管理", businessType = BusinessType.INSERT)
     @PostMapping("/add")
-    public AjaxResult add(@Validated @RequestBody ProductionLineDTO dto) {
+    public AjaxResult<Object> add(@Validated @RequestBody ProductionLineDTO dto) {
         ProductionLine productionLine = productionLineConvert.toEntity(dto);
         if (!productionLineService.checkLineCodeUnique(dto)) {
             return error("新增产线'" + productionLine.getLineName() + "'失败，产线编码已存在");
@@ -81,7 +81,7 @@ public class ProductionLineController extends BaseController {
      */
     @Log(title = "产线管理", businessType = BusinessType.UPDATE)
     @PutMapping("/edit")
-    public AjaxResult edit(@Validated @RequestBody ProductionLineDTO dto) {
+    public AjaxResult<Object> edit(@Validated @RequestBody ProductionLineDTO dto) {
         ProductionLine productionLine = productionLineConvert.toEntity(dto);
         if (!productionLineService.checkLineCodeUnique(dto)) {
             return error("修改产线'" + productionLine.getLineName() + "'失败，产线编码已存在");
@@ -98,7 +98,7 @@ public class ProductionLineController extends BaseController {
      */
     @Log(title = "产线管理", businessType = BusinessType.DELETE)
     @DeleteMapping("/remove/{ids}")
-    public AjaxResult remove(@PathVariable Long[] ids) {
+    public AjaxResult<Object> remove(@PathVariable Long[] ids) {
         return toAjax(productionLineService.deleteProductionLineByIds(ids));
     }
 }

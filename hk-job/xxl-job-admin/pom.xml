@@ -27,12 +27,18 @@
 			<scope>test</scope>
 		</dependency>
 
-		<!-- freemarker-starter -->
+		<!-- HK 统一消息模块 -->
 		<dependency>
-			<groupId>org.springframework.boot</groupId>
-			<artifactId>spring-boot-starter-freemarker</artifactId>
+			<groupId>com.hk</groupId>
+			<artifactId>hk-common-message-spring</artifactId>
+			<version>3.6.8</version>
 		</dependency>
-		<!-- mail-starter -->
+		<dependency>
+			<groupId>com.hk</groupId>
+			<artifactId>hk-common-message-channel</artifactId>
+			<version>3.6.8</version>
+		</dependency>
+		<!-- message 邮件通道依赖 Spring Mail -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-mail</artifactId>
@@ -60,10 +66,36 @@
 			<artifactId>hk-job-core</artifactId>
 		</dependency>
 
-		<!-- xxl-sso -->
+		<!-- HK 统一安全认证 -->
 		<dependency>
-			<groupId>com.xuxueli</groupId>
-			<artifactId>xxl-sso-core</artifactId>
+			<groupId>com.hk</groupId>
+			<artifactId>hk-common-security</artifactId>
+			<version>3.6.8</version>
+		</dependency>
+		<!-- 沿用 HK 项目统一主数据源 -->
+		<dependency>
+			<groupId>com.hk</groupId>
+			<artifactId>hk-common-datasource</artifactId>
+			<version>3.6.8</version>
+		</dependency>
+		<dependency>
+			<groupId>com.hk</groupId>
+			<artifactId>hk-api-system</artifactId>
+			<version>3.6.8</version>
+		</dependency>
+
+		<!-- Nacos 服务注册与配置中心 -->
+		<dependency>
+			<groupId>com.alibaba.cloud</groupId>
+			<artifactId>spring-cloud-starter-alibaba-nacos-discovery</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>com.alibaba.cloud</groupId>
+			<artifactId>spring-cloud-starter-alibaba-nacos-config</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.cloud</groupId>
+			<artifactId>spring-cloud-starter-bootstrap</artifactId>
 		</dependency>
 
 	</dependencies>

@@ -46,7 +46,7 @@ public class UserPreferenceController extends BaseController {
      * @return 当前用户保存的完整主题配置
      */
     @GetMapping("/workspace-theme")
-    public AjaxResult workspaceTheme() {
+    public AjaxResult<Object> workspaceTheme() {
         UserPreference preference = userPreferenceService.selectPreference(
                 SecurityUtils.getUserId(), WORKSPACE_THEME_KEY);
         UserPreferenceVO preferenceVO = userPreferenceConvert.toVo(preference);
@@ -62,7 +62,7 @@ public class UserPreferenceController extends BaseController {
      */
     @Log(title = "工作台主题设置", businessType = BusinessType.UPDATE)
     @PutMapping("/workspace-theme")
-    public AjaxResult saveWorkspaceTheme(
+    public AjaxResult<Object> saveWorkspaceTheme(
             @Validated @RequestBody WorkspaceThemePreferenceDTO request) {
         UserPreferenceDTO preferenceDTO = new UserPreferenceDTO();
         preferenceDTO.setPreferenceKey(WORKSPACE_THEME_KEY);

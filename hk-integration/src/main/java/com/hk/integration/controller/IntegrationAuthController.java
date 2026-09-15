@@ -53,7 +53,7 @@ public class IntegrationAuthController {
      * @return Token 签发结果
      */
     @PostMapping("/generateToken/{channelCode}")
-    public AjaxResult generateToken(
+    public AjaxResult<Object> generateToken(
             @PathVariable String channelCode,
             @RequestBody IntegrationTokenRequest request) {
         IntegrationAuthDefinition authDefinition = authDefinitionService

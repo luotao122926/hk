@@ -1,6 +1,6 @@
 package com.hk.system.controller;
 
-import com.hk.common.core.domain.R;
+import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.security.annotation.ApiWhitelist;
 import com.hk.system.api.domain.dto.MessageConsumeDTO;
 import com.hk.system.api.domain.dto.MessageOutboxDTO;
@@ -33,10 +33,10 @@ public class MessageInternalController {
      */
     @ApiWhitelist
     @PostMapping("/findTemplate")
-    public R<MessageTemplateVO> findTemplate(
+    public AjaxResult<MessageTemplateVO> findTemplate(
             @RequestParam("templateCode") String templateCode,
             @RequestParam("channel") String channel) {
-        return R.ok(messageService.findTemplate(templateCode, channel));
+        return AjaxResult.ok(messageService.findTemplate(templateCode, channel));
     }
 
     /**
@@ -47,8 +47,8 @@ public class MessageInternalController {
      */
     @ApiWhitelist
     @PostMapping("/saveOutbox")
-    public R<Boolean> saveOutbox(@RequestBody MessageOutboxDTO outbox) {
-        return R.ok(messageService.saveOutbox(outbox));
+    public AjaxResult<Boolean> saveOutbox(@RequestBody MessageOutboxDTO outbox) {
+        return AjaxResult.ok(messageService.saveOutbox(outbox));
     }
 
     /**
@@ -59,9 +59,9 @@ public class MessageInternalController {
      */
     @ApiWhitelist
     @PostMapping("/markOutboxSending")
-    public R<Boolean> markOutboxSending(
+    public AjaxResult<Boolean> markOutboxSending(
             @RequestParam("deliveryId") String deliveryId) {
-        return R.ok(messageService.markOutboxSending(deliveryId));
+        return AjaxResult.ok(messageService.markOutboxSending(deliveryId));
     }
 
     /**
@@ -72,9 +72,9 @@ public class MessageInternalController {
      */
     @ApiWhitelist
     @PostMapping("/markOutboxSuccess")
-    public R<Boolean> markOutboxSuccess(
+    public AjaxResult<Boolean> markOutboxSuccess(
             @RequestParam("deliveryId") String deliveryId) {
-        return R.ok(messageService.markOutboxSuccess(deliveryId));
+        return AjaxResult.ok(messageService.markOutboxSuccess(deliveryId));
     }
 
     /**
@@ -86,10 +86,10 @@ public class MessageInternalController {
      */
     @ApiWhitelist
     @PostMapping("/markOutboxFailure")
-    public R<Boolean> markOutboxFailure(
+    public AjaxResult<Boolean> markOutboxFailure(
             @RequestParam("deliveryId") String deliveryId,
             @RequestParam("errorMessage") String errorMessage) {
-        return R.ok(messageService.markOutboxFailure(deliveryId, errorMessage));
+        return AjaxResult.ok(messageService.markOutboxFailure(deliveryId, errorMessage));
     }
 
     /**
@@ -100,8 +100,8 @@ public class MessageInternalController {
      */
     @ApiWhitelist
     @PostMapping("/claimConsume")
-    public R<String> claimConsume(@RequestParam("deliveryId") String deliveryId) {
-        return R.ok(messageService.claimConsume(deliveryId));
+    public AjaxResult<String> claimConsume(@RequestParam("deliveryId") String deliveryId) {
+        return AjaxResult.ok(messageService.claimConsume(deliveryId));
     }
 
     /**
@@ -114,11 +114,11 @@ public class MessageInternalController {
      */
     @ApiWhitelist
     @PostMapping("/markConsumeStatus")
-    public R<Boolean> markConsumeStatus(
+    public AjaxResult<Boolean> markConsumeStatus(
             @RequestParam("deliveryId") String deliveryId,
             @RequestParam("status") String status,
             @RequestParam(value = "errorMessage", required = false) String errorMessage) {
-        return R.ok(messageService.markConsumeStatus(deliveryId, status, errorMessage));
+        return AjaxResult.ok(messageService.markConsumeStatus(deliveryId, status, errorMessage));
     }
 
     /**
@@ -129,8 +129,8 @@ public class MessageInternalController {
      */
     @ApiWhitelist
     @PostMapping("/saveConsume")
-    public R<Boolean> saveConsume(@RequestBody MessageConsumeDTO consume) {
-        return R.ok(messageService.saveConsume(consume));
+    public AjaxResult<Boolean> saveConsume(@RequestBody MessageConsumeDTO consume) {
+        return AjaxResult.ok(messageService.saveConsume(consume));
     }
 
     /**
@@ -142,9 +142,9 @@ public class MessageInternalController {
      */
     @ApiWhitelist
     @PostMapping("/consumed")
-    public R<Boolean> consumed(
+    public AjaxResult<Boolean> consumed(
             @RequestParam("messageId") String messageId,
             @RequestParam("consumerCode") String consumerCode) {
-        return R.ok(messageService.consumed(messageId, consumerCode));
+        return AjaxResult.ok(messageService.consumed(messageId, consumerCode));
     }
 }
