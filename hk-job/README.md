@@ -1,5 +1,5 @@
 <p align="center" >
-    <img src="https://www.xuxueli.com/project/static/xxl-job/images/xxl-logo.jpg" width="150">
+    <img src="https://www.xuxueli.com/project/static/xxl-job/images/hk-logo.jpg" width="150">
     <h3 align="center">XXL-JOB</h3>
     <p align="center">
         XXL-JOB, a distributed task scheduling framework.
