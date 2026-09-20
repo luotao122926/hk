@@ -91,6 +91,22 @@ public interface RoleBtnMapper extends BatchMapper<RoleBtn> {
     int deleteByBtnIds(@Param("btnIds") Long[] btnIds);
 
     /**
+     * 删除指定系统的全部角色按钮权限。
+     *
+     * @param systemIds 系统标识数组
+     * @return 删除数量
+     */
+    int deleteBySystemIds(@Param("systemIds") Long[] systemIds);
+
+    /**
+     * 删除指定菜单下的全部角色按钮权限。
+     *
+     * @param menuIds 菜单标识数组
+     * @return 删除数量
+     */
+    int deleteByMenuIds(@Param("menuIds") Long[] menuIds);
+
+    /**
      * 批量新增角色按钮权限。
      *
      * @param roleBtnList 角色按钮关系集合

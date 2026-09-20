@@ -57,7 +57,7 @@ onMounted(async () => {
             description="维护可绑定到页面的数据列定义。">
     <div class="catalog-page hk-page-content system-standard-page">
       <section class="hk-panel catalog-filter-panel system-standard-filter-panel">
-        <SystemDynamicQueryBar :loading="state.loading" :query="state.query" @reset="reset" @search="search">
+        <SystemDynamicQueryBar :enum-service-prefix="runtimeEnv.prefixes.system" :loading="state.loading" :query="state.query" @reset="reset" @search="search">
           <template #moreActions>
             <SystemExcelActions
                 :has-rows="state.rows.length > 0"
@@ -73,8 +73,7 @@ onMounted(async () => {
       </section>
 
       <section class="hk-panel catalog-results-panel system-standard-results-panel">
-        <p v-if="state.errorMessage" class="catalog-error">{{ state.errorMessage }}</p>
-        <div v-if="state.hasRows" class="catalog-table-wrap system-table-layout-wrap">
+        <div class="catalog-table-wrap system-table-layout-wrap">
           <table class="catalog-table system-table--managed">
             <thead>
             <tr>
@@ -126,7 +125,7 @@ onMounted(async () => {
             </tbody>
           </table>
         </div>
-        <div v-else-if="!state.loading" class="catalog-empty">暂无列数据</div>
+        <div v-if="!state.loading && !state.hasRows" class="catalog-empty">暂无列数据</div>
         <SystemPagination v-model:page-num="state.query.pageNum" v-model:page-size="state.query.pageSize"
                           :total="state.total" @change="state.fetchColumns"/>
       </section>

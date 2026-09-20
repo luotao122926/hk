@@ -1,8 +1,10 @@
 package com.hk.job.admin.controller;
 
 import com.hk.job.admin.mapper.JobGroupMapper;
-import com.hk.job.admin.model.JobGroup;
-import com.hk.job.admin.model.JobInfo;
+import com.hk.job.admin.domain.JobGroup;
+import com.hk.job.admin.domain.JobInfo;
+import com.hk.job.admin.convert.JobInfoConvert;
+import com.hk.job.admin.domain.dto.JobInfoDTO;
 import com.hk.job.admin.scheduler.exception.JobException;
 import com.hk.job.admin.scheduler.misfire.MisfireStrategyEnum;
 import com.hk.job.admin.scheduler.route.ExecutorRouteStrategyEnum;
@@ -15,9 +17,8 @@ import com.hk.common.security.utils.SecurityUtils;
 import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.core.web.page.TableDataInfo;
 import com.hk.common.core.web.controller.BaseController;
-import com.xxl.tool.core.CollectionTool;
-import com.xxl.tool.core.DateTool;
-import com.xxl.tool.core.StringTool;
+import com.hk.common.core.utils.StringUtils;
+import com.hk.common.core.utils.DateUtils;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
@@ -48,6 +49,8 @@ public class JobInfoController extends BaseController {
 	private JobGroupMapper jobGroupMapper;
 	@Resource
 	private IJobService jobService;
+	@Resource
+	private JobInfoConvert jobInfoConvert;
 	
 	@RequestMapping
 	public AjaxResult<Map<String, Object>> index(HttpServletRequest request, Model model, @RequestParam(value = "jobGroup", required = false, defaultValue = "-1") int jobGroup) {
@@ -64,12 +67,12 @@ public class JobInfoController extends BaseController {
 
 		// filter group
 		List<JobGroup> jobGroupList = jobGroupListTotal;
-		if (CollectionTool.isEmpty(jobGroupList)) {
+		if (StringUtils.isEmpty(jobGroupList)) {
 			throw new JobException(I18nUtil.getString("jobgroup_empty"));
 		}
 
 		// parse jobGroup
-		if (!(CollectionTool.isNotEmpty(jobGroupList)
+		if (!(StringUtils.isNotEmpty(jobGroupList)
 				&& jobGroupList.stream().map(JobGroup::getId).toList().contains(jobGroup))) {
 			jobGroup = -1;
 		}
@@ -82,31 +85,24 @@ public class JobInfoController extends BaseController {
 
 	@RequestMapping({"/pageList", "/list"})
 	@ResponseBody
-	public TableDataInfo pageList(HttpServletRequest request,
-													@RequestParam(required = false, defaultValue = "0") int offset,
-													@RequestParam(required = false, defaultValue = "10") int pagesize,
-													@RequestParam int jobGroup,
-													@RequestParam int triggerStatus,
-													@RequestParam String name,
-													@RequestParam String executorHandler,
-													@RequestParam String author) {
+	public TableDataInfo pageList(JobInfoDTO query) {
 
 		// page
-		return jobService.pageList(offset, pagesize, jobGroup, triggerStatus, name, executorHandler, author);
+		return jobService.pageList(query);
 	}
 	
 	@RequestMapping("/insert")
 	@ResponseBody
-	public AjaxResult<String> add(HttpServletRequest request, JobInfo jobInfo) {
+	public AjaxResult<String> add(JobInfoDTO request) {
 		// opt
-		return jobService.add(jobInfo, SecurityUtils.getUsername());
+		return jobService.add(request, SecurityUtils.getUsername());
 	}
 
 	@RequestMapping("/update")
 	@ResponseBody
-	public AjaxResult<String> update(HttpServletRequest request, JobInfo jobInfo) {
+	public AjaxResult<String> update(JobInfoDTO request) {
 		// opt
-		return jobService.update(jobInfo, SecurityUtils.getUsername());
+		return jobService.update(request, SecurityUtils.getUsername());
 	}
 	
 	@RequestMapping("/delete")
@@ -114,7 +110,7 @@ public class JobInfoController extends BaseController {
 	public AjaxResult<String> delete(HttpServletRequest request, @RequestParam("ids[]") List<Integer> ids) {
 
 		// valid
-		if (CollectionTool.isEmpty(ids) || ids.size()!=1) {
+		if (StringUtils.isEmpty(ids) || ids.size()!=1) {
 			return AjaxResult.fail(I18nUtil.getString("system_please_choose") + I18nUtil.getString("system_one") + I18nUtil.getString("system_data"));
 		}
 
@@ -127,7 +123,7 @@ public class JobInfoController extends BaseController {
 	public AjaxResult<String> pause(HttpServletRequest request, @RequestParam("ids[]") List<Integer> ids) {
 
 		// valid
-		if (CollectionTool.isEmpty(ids) || ids.size()!=1) {
+		if (StringUtils.isEmpty(ids) || ids.size()!=1) {
 			return AjaxResult.fail(I18nUtil.getString("system_please_choose") + I18nUtil.getString("system_one") + I18nUtil.getString("system_data"));
 		}
 
@@ -140,7 +136,7 @@ public class JobInfoController extends BaseController {
 	public AjaxResult<String> start(HttpServletRequest request, @RequestParam("ids[]") List<Integer> ids) {
 
 		// valid
-		if (CollectionTool.isEmpty(ids) || ids.size()!=1) {
+		if (StringUtils.isEmpty(ids) || ids.size()!=1) {
 			return AjaxResult.fail(I18nUtil.getString("system_please_choose") + I18nUtil.getString("system_one") + I18nUtil.getString("system_data"));
 		}
 
@@ -163,14 +159,15 @@ public class JobInfoController extends BaseController {
 												 @RequestParam("scheduleConf") String scheduleConf) {
 
 		// valid
-		if (StringTool.isBlank(scheduleType) || StringTool.isBlank(scheduleConf)) {
+		if (StringUtils.isBlank(scheduleType) || StringUtils.isBlank(scheduleConf)) {
 			return AjaxResult.ok(new ArrayList<>());
 		}
 
 		// param
-		JobInfo paramJobInfo = new JobInfo();
-		paramJobInfo.setScheduleType(scheduleType);
-		paramJobInfo.setScheduleConf(scheduleConf);
+		JobInfoDTO query = new JobInfoDTO();
+		query.setScheduleType(scheduleType);
+		query.setScheduleConf(scheduleConf);
+		JobInfo paramJobInfo = jobInfoConvert.toEntity(query);
 
 		// generate
 		List<String> result = new ArrayList<>();
@@ -184,7 +181,7 @@ public class JobInfoController extends BaseController {
 
 				// collect data
 				if (lastTime != null) {
-					result.add(DateTool.formatDateTime(lastTime));
+					result.add(DateUtils.formatDateTime(lastTime));
 				} else {
 					break;
 				}

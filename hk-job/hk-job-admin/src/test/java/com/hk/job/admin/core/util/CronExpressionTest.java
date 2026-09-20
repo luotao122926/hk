@@ -1,7 +1,7 @@
 package com.hk.job.admin.core.util;
 
 import com.hk.job.admin.scheduler.cron.CronExpression;
-import com.xxl.tool.core.DateTool;
+import com.hk.common.core.utils.DateUtils;
 import org.junit.jupiter.api.Test;
 
 import java.text.ParseException;
@@ -15,7 +15,7 @@ public class CronExpressionTest {
         Date lastTriggerTime = new Date();
         for (int i = 0; i < 5; i++) {
             Date nextTriggerTime = cronExpression.getNextValidTimeAfter(lastTriggerTime);
-            System.out.println(DateTool.formatDateTime(nextTriggerTime));
+            System.out.println(DateUtils.formatDateTime(nextTriggerTime));
 
             lastTriggerTime = nextTriggerTime;
         }

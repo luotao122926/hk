@@ -265,7 +265,7 @@ public class PermissionResource implements Serializable {
         private String dataType;
 
         /**
-         * 页面列枚举缓存键或 API 网关相对路径。
+         * 页面列枚举缓存键、静态选项数组或 API 网关相对路径。
          */
         private String dataSource;
 

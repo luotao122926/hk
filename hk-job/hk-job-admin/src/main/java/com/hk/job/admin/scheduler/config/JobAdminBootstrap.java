@@ -1,15 +1,15 @@
 package com.hk.job.admin.scheduler.config;
 
 import com.hk.job.admin.mapper.*;
-import com.hk.job.admin.model.JobGroup;
+import com.hk.job.admin.domain.JobGroup;
 import com.hk.job.admin.scheduler.complete.JobCompleter;
 import com.hk.job.admin.scheduler.thread.*;
 import com.hk.job.admin.scheduler.trigger.JobTrigger;
 import com.hk.common.message.core.gateway.MessagePublisher;
 import com.hk.job.core.constant.Const;
 import com.hk.job.core.openapi.executor.ExecutorBiz;
-import com.xxl.tool.core.StringTool;
-import com.xxl.tool.http.HttpTool;
+import com.hk.common.core.utils.StringUtils;
+import com.hk.job.core.util.JobHttpClient;
 import jakarta.annotation.Resource;
 import lombok.Getter;
 import org.slf4j.Logger;
@@ -142,7 +142,7 @@ public class JobAdminBootstrap implements InitializingBean, DisposableBean {
      */
     public static ExecutorBiz getExecutorBiz(String address, JobGroup jobGroup) throws Exception {
         // valid
-        if (StringTool.isBlank(address) || jobGroup == null) {
+        if (StringUtils.isBlank(address) || jobGroup == null) {
             return null;
         }
         address = address.trim();
@@ -157,7 +157,7 @@ public class JobAdminBootstrap implements InitializingBean, DisposableBean {
         }
 
         // new client
-        executorBiz = HttpTool.createClient()
+        executorBiz = JobHttpClient.create()
                 .url(address)
                 .timeout(JobAdminBootstrap.getInstance().getTimeout() * 1000)
                 .header(Const.JOB_ACCESS_TOKEN, accessToken)
@@ -172,23 +172,23 @@ public class JobAdminBootstrap implements InitializingBean, DisposableBean {
         return executorBiz;
     }
 
-    @Value("${xxl.job.i18n}")
+    @Value("${hk.job.i18n}")
     private String i18n;
 
     @Getter
-    @Value("${xxl.job.timeout}")
+    @Value("${hk.job.timeout}")
     private int timeout;
 
-    @Value("${xxl.job.triggerpool.fast.max}")
+    @Value("${hk.job.triggerpool.fast.max}")
     private int triggerPoolFastMax;
 
-    @Value("${xxl.job.triggerpool.slow.max}")
+    @Value("${hk.job.triggerpool.slow.max}")
     private int triggerPoolSlowMax;
 
-    @Value("${xxl.job.schedule.batchsize}")
+    @Value("${hk.job.schedule.batchsize}")
     private int scheduleBatchSize;
 
-    @Value("${xxl.job.logretentiondays}")
+    @Value("${hk.job.logretentiondays}")
     private int logretentiondays;
 
     @Getter

@@ -67,7 +67,7 @@ onMounted(fetchPosts)
   >
     <div class="post-page system-standard-page">
       <section class="hk-panel system-standard-filter-panel">
-        <SystemDynamicQueryBar :loading="loading" :query="query" @reset="handleReset" @search="handleSearch">
+        <SystemDynamicQueryBar :enum-service-prefix="runtimeEnv.prefixes.system" :loading="loading" :query="query" @reset="handleReset" @search="handleSearch">
           <template #actions>
             <SystemButton data-button-name="新增" variant="primary" @click="openCreateForm">新增</SystemButton>
           </template>
@@ -93,9 +93,8 @@ onMounted(fetchPosts)
           </div>
         </div>
 
-        <p v-if="errorMessage" class="post-error">{{ errorMessage }}</p>
 
-        <div v-if="hasRows" class="post-table-wrap system-table-layout-wrap">
+        <div class="post-table-wrap system-table-layout-wrap">
           <table class="post-table system-table--managed">
             <thead>
             <tr>
@@ -133,7 +132,7 @@ onMounted(fetchPosts)
           </table>
         </div>
 
-        <div v-else-if="!loading" class="post-empty">暂无岗位数据</div>
+        <div v-if="!loading && !hasRows" class="post-empty">暂无岗位数据</div>
         <SystemPagination
             v-model:page-num="query.pageNum"
             v-model:page-size="query.pageSize"

@@ -2,14 +2,14 @@ package com.hk.job.admin.scheduler.complete;
 
 import com.hk.job.admin.mapper.JobInfoMapper;
 import com.hk.job.admin.mapper.JobLogMapper;
-import com.hk.job.admin.model.JobInfo;
-import com.hk.job.admin.model.JobLog;
+import com.hk.job.admin.domain.JobInfo;
+import com.hk.job.admin.domain.JobLog;
 import com.hk.job.admin.scheduler.config.JobAdminBootstrap;
 import com.hk.job.admin.scheduler.trigger.TriggerTypeEnum;
 import com.hk.job.admin.util.I18nUtil;
 import com.hk.job.core.context.JobContext;
-import com.xxl.tool.core.StringTool;
-import com.xxl.tool.response.Response;
+import com.hk.common.core.utils.StringUtils;
+import com.hk.common.core.web.domain.AjaxResult;
 import jakarta.annotation.Resource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -65,13 +65,13 @@ public class JobCompleter {
             JobInfo jobInfo = jobInfoMapper.loadById(jobLog.getJobId());
 
             // process child job
-            if (jobInfo!=null && StringTool.isNotBlank(jobInfo.getChildJobId())) {
+            if (jobInfo!=null && StringUtils.isNotBlank(jobInfo.getChildJobId())) {
                 triggerChildMsg = "<br><br><span style=\"color:#00c0ef;\" > >>>>>>>>>>>"+ I18nUtil.getString("jobconf_trigger_child_run") +"<<<<<<<<<<< </span><br>";
                 String[] childJobIds = jobInfo.getChildJobId().split(",");
                 for (int i = 0; i < childJobIds.length; i++) {
 
                     // process eath child
-                    int childJobId = (StringTool.isNotBlank(childJobIds[i]) && StringTool.isNumeric(childJobIds[i]))
+                    int childJobId = (StringUtils.isNotBlank(childJobIds[i]) && StringUtils.isNumeric(childJobIds[i]))
                             ?Integer.parseInt(childJobIds[i])
                             :-1;
                     if (childJobId > 0) {
@@ -83,7 +83,7 @@ public class JobCompleter {
 
                         // trigger child job
                         JobAdminBootstrap.getInstance().getJobTriggerPoolHelper().trigger(childJobId, TriggerTypeEnum.PARENT, -1, null, null, null);
-                        Response<String> triggerChildResult = Response.ofSuccess();
+                        AjaxResult<String> triggerChildResult = AjaxResult.ok();
 
                         // add msg
                         triggerChildMsg += MessageFormat.format(I18nUtil.getString("jobconf_callback_child_msg1"),
@@ -104,7 +104,7 @@ public class JobCompleter {
         }
 
         // 2、append trigger-child message
-        if (StringTool.isNotBlank(triggerChildMsg)) {
+        if (StringUtils.isNotBlank(triggerChildMsg)) {
             jobLog.setHandleMsg( jobLog.getHandleMsg() + triggerChildMsg );
         }
 

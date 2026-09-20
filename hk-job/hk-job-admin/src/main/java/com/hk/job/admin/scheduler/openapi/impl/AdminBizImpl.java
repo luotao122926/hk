@@ -4,7 +4,7 @@ import com.hk.job.admin.scheduler.config.JobAdminBootstrap;
 import com.hk.job.core.openapi.admin.AdminBiz;
 import com.hk.job.core.openapi.admin.dto.CallbackRequest;
 import com.hk.job.core.openapi.admin.dto.RegistryRequest;
-import com.xxl.tool.response.Response;
+import com.hk.common.core.web.domain.AjaxResult;
 import org.springframework.stereotype.Service;
 
 /**
@@ -14,17 +14,17 @@ import org.springframework.stereotype.Service;
 public class AdminBizImpl implements AdminBiz {
 
     @Override
-    public Response<String> callback(CallbackRequest callbackRequest) {
+    public AjaxResult<String> callback(CallbackRequest callbackRequest) {
         return JobAdminBootstrap.getInstance().getJobCompleteHelper().callback(callbackRequest.getCallbackList());
     }
 
     @Override
-    public Response<String> registry(RegistryRequest registryRequest) {
+    public AjaxResult<String> registry(RegistryRequest registryRequest) {
         return JobAdminBootstrap.getInstance().getJobRegistryHelper().registry(registryRequest);
     }
 
     @Override
-    public Response<String> registryRemove(RegistryRequest registryRequest) {
+    public AjaxResult<String> registryRemove(RegistryRequest registryRequest) {
         return JobAdminBootstrap.getInstance().getJobRegistryHelper().registryRemove(registryRequest);
     }
 

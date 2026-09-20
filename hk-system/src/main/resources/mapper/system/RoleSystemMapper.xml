@@ -30,6 +30,13 @@
         </foreach>
     </delete>
 
+    <delete id="deleteBySystemIds">
+        delete from sys_role_system where system_id in
+        <foreach collection="systemIds" item="systemId" open="(" separator="," close=")">
+            #{systemId}
+        </foreach>
+    </delete>
+
     <insert id="batchRoleSystem">
         insert into sys_role_system(role_id, system_id) values
         <foreach item="item" index="index" collection="list" separator=",">

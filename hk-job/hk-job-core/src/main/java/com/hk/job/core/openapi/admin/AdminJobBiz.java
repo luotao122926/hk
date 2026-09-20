@@ -4,7 +4,7 @@ import com.hk.job.core.openapi.admin.dto.JobAddRequest;
 import com.hk.job.core.openapi.admin.dto.JobOperateRequest;
 import com.hk.job.core.openapi.admin.dto.JobTriggerRequest;
 import com.hk.job.core.openapi.admin.dto.JobUpdateRequest;
-import com.xxl.tool.response.Response;
+import com.hk.common.core.web.domain.AjaxResult;
 
 /**
  * openapi admin job interface for job lifecycle management
@@ -16,31 +16,31 @@ public interface AdminJobBiz {
     /**
      * add a new job
      */
-    Response<String> addJob(JobAddRequest request);
+    AjaxResult<String> addJob(JobAddRequest request);
 
     /**
      * update existing job config
      */
-    Response<String> updateJob(JobUpdateRequest request);
+    AjaxResult<String> updateJob(JobUpdateRequest request);
 
     /**
      * remove a job by id
      */
-    Response<String> removeJob(JobOperateRequest request);
+    AjaxResult<String> removeJob(JobOperateRequest request);
 
     /**
      * start / enable a scheduled job
      */
-    Response<String> startJob(JobOperateRequest request);
+    AjaxResult<String> startJob(JobOperateRequest request);
 
     /**
      * stop / disable a scheduled job
      */
-    Response<String> stopJob(JobOperateRequest request);
+    AjaxResult<String> stopJob(JobOperateRequest request);
 
     /**
      * trigger a job manually once
      */
-    Response<String> triggerJob(JobTriggerRequest request);
+    AjaxResult<String> triggerJob(JobTriggerRequest request);
 
 }

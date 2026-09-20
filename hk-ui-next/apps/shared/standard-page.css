@@ -31,6 +31,12 @@
   box-shadow: 0 8px 24px rgba(15, 23, 42, 0.035) !important;
 }
 
+/* 列表请求失败统一由 core request 层的错误弹框承接，结果面板不再插入错误横幅。 */
+.system-standard-results-panel > p[class*="error"],
+.system-standard-results-panel > div[class*="error"] {
+  display: none !important;
+}
+
 .system-content .system-standard-page > .system-standard-filter-panel {
   flex: 0 0 auto !important;
   padding: 14px !important;
@@ -57,5 +63,8 @@
   min-width: 0 !important;
   max-width: none !important;
   flex: 1 1 auto;
-  overflow: auto !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
 }

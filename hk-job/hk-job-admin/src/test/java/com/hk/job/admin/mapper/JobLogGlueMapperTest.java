@@ -1,6 +1,8 @@
 package com.hk.job.admin.mapper;
 
-import com.hk.job.admin.model.JobLogGlue;
+import com.hk.job.admin.domain.JobLogGlue;
+import com.hk.job.admin.domain.dto.JobLogGlueDTO;
+import com.hk.job.admin.domain.vo.JobLogGlueVO;
 import jakarta.annotation.Resource;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -26,7 +28,9 @@ public class JobLogGlueMapperTest {
         logGlue.setUpdateTime(new Date());
         int ret = jobLogGlueMapper.save(logGlue);
 
-        List<JobLogGlue> list = jobLogGlueMapper.findByJobId(1);
+        JobLogGlueDTO query = new JobLogGlueDTO();
+        query.setJobId(1);
+        List<JobLogGlueVO> list = jobLogGlueMapper.findByJobId(query);
 
         int ret2 = jobLogGlueMapper.removeOld(1, 1);
 

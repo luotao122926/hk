@@ -39,10 +39,10 @@
 			<artifactId>gson</artifactId>
 		</dependency>
 
-		<!-- ********************** tool: xxl-tool ********************** -->
+		<!-- ********************** HK 公共核心模块 ********************** -->
 		<dependency>
-			<groupId>com.xuxueli</groupId>
-			<artifactId>xxl-tool</artifactId>
+			<groupId>com.hk</groupId>
+			<artifactId>hk-common-core</artifactId>
 		</dependency>
 
 		<!-- ********************** plugin: groovy + spring ********************** -->
@@ -57,6 +57,12 @@
 			<groupId>org.springframework</groupId>
 			<artifactId>spring-context</artifactId>
 			<scope>provided</scope>
+		</dependency>
+
+		<!-- Spring Boot 自动配置支持 -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-autoconfigure</artifactId>
 		</dependency>
 
 		<!-- ********************** test ********************** -->

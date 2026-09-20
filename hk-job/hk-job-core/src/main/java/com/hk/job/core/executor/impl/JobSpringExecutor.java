@@ -97,11 +97,6 @@ public class JobSpringExecutor extends JobExecutor implements ApplicationContext
         String[] beanNames = applicationContext.getBeanNamesForType(Object.class, false, false);  // allowEagerInit=false, avoid early initialization
         for (String beanName : beanNames) {
 
-            /**
-             * 2.1、skip by BeanDefinition:
-             *      - skip excluded-package bean
-             *      - skip lazy-init bean
-              */
             if (applicationContext instanceof BeanDefinitionRegistry beanDefinitionRegistry) {
                 // get BeanDefinition
                 if (!beanDefinitionRegistry.containsBeanDefinition(beanName)) {

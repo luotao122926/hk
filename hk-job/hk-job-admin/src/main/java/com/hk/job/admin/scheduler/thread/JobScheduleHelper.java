@@ -1,13 +1,13 @@
 package com.hk.job.admin.scheduler.thread;
 
 import com.hk.job.admin.constant.TriggerStatus;
-import com.hk.job.admin.model.JobInfo;
+import com.hk.job.admin.domain.JobInfo;
 import com.hk.job.admin.scheduler.config.JobAdminBootstrap;
 import com.hk.job.admin.scheduler.misfire.MisfireStrategyEnum;
 import com.hk.job.admin.scheduler.trigger.TriggerTypeEnum;
 import com.hk.job.admin.scheduler.type.ScheduleTypeEnum;
-import com.xxl.tool.core.CollectionTool;
-import com.xxl.tool.core.MapTool;
+import com.hk.common.core.utils.CollectionUtils;
+import com.hk.common.core.utils.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.transaction.TransactionStatus;
@@ -83,7 +83,7 @@ public class JobScheduleHelper {
 
                         // scan and process job
                         List<JobInfo> scheduleList = JobAdminBootstrap.getInstance().getJobInfoMapper().scheduleJobQuery(nowTime + PRE_READ_MS, preReadCount);
-                        if (CollectionTool.isNotEmpty(scheduleList)) {
+                        if (StringUtils.isNotEmpty(scheduleList)) {
 
                             // 2、push time-ring
                             for (JobInfo jobInfo: scheduleList) {
@@ -143,7 +143,7 @@ public class JobScheduleHelper {
 
                             // 3、update trigger info
                             int batchSize = JobAdminBootstrap.getInstance().getScheduleBatchSize();
-                            List<List<JobInfo>> scheduleListBatches = CollectionTool.split(scheduleList, batchSize);
+                            List<List<JobInfo>> scheduleListBatches = CollectionUtils.split(scheduleList, batchSize);
                             for (List<JobInfo> scheduleListBatch : scheduleListBatches) {
                                 int totalAffected = JobAdminBootstrap.getInstance().getJobInfoMapper().scheduleBatchUpdate(scheduleListBatch);
                                 logger.debug(">>>>>>>>>>> hk-job, JobScheduleHelper scheduleBatchUpdate records:" + totalAffected);
@@ -216,7 +216,7 @@ public class JobScheduleHelper {
                         int nowSecond = Calendar.getInstance().get(Calendar.SECOND);
                         for (int i = 0; i <= 2; i++) {                                                              // 避免调度遗漏：处理耗时太长、跨过刻度，除当前刻度外 + 向前校验2个刻度；
                             List<Integer> ringItemList = ringData.remove( (nowSecond+60-i)%60 );
-                            if (CollectionTool.isNotEmpty(ringItemList)) {
+                            if (StringUtils.isNotEmpty(ringItemList)) {
                                 // distinct for each second
                                 List<Integer> ringItemListDistinct = ringItemList.stream().distinct().toList();     // 避免调度重复：重复推送时间轮刻度，去重只保留一个；；
                                 if (ringItemListDistinct.size() < ringItemList.size()) {
@@ -230,7 +230,7 @@ public class JobScheduleHelper {
 
                         // ring trigger
                         logger.debug(">>>>>>>>>>> hk-job, time-ring beat : " + nowSecond + " = " + ringItemData);
-                        if (CollectionTool.isNotEmpty(ringItemData)) {
+                        if (StringUtils.isNotEmpty(ringItemData)) {
                             // do trigger
                             for (int jobId: ringItemData) {
                                 // do trigger
@@ -331,10 +331,10 @@ public class JobScheduleHelper {
 
         // if has ring data, wait for elegent shutdown
         boolean hasRingData = false;
-        if (MapTool.isNotEmpty(ringData)) {
+        if (StringUtils.isNotEmpty(ringData)) {
             for (int second : ringData.keySet()) {
                 List<Integer> ringItemList = ringData.get(second);
-                if (CollectionTool.isNotEmpty(ringItemList)) {
+                if (StringUtils.isNotEmpty(ringItemList)) {
                     hasRingData = true;
                     break;
                 }

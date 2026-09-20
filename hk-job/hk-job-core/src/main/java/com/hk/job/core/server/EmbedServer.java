@@ -8,10 +8,10 @@ import com.hk.job.core.openapi.executor.dto.KillRequest;
 import com.hk.job.core.openapi.executor.dto.LogRequest;
 import com.hk.job.core.openapi.executor.dto.TriggerRequest;
 import com.hk.job.core.openapi.executor.impl.ExecutorBizImpl;
-import com.xxl.tool.core.StringTool;
-import com.xxl.tool.error.ThrowableTool;
-import com.xxl.tool.json.GsonTool;
-import com.xxl.tool.response.Response;
+import com.hk.common.core.utils.StringUtils;
+import com.hk.common.core.utils.ExceptionUtil;
+import com.hk.job.core.util.JobJsonUtils;
+import com.hk.common.core.web.domain.AjaxResult;
 import io.netty.bootstrap.ServerBootstrap;
 import io.netty.buffer.Unpooled;
 import io.netty.channel.*;
@@ -165,7 +165,7 @@ public class EmbedServer {
                     Object responseObj = dispatchRequest(httpMethod, uri, requestData, accessToken, appname);
 
                     // to json
-                    String responseJson = GsonTool.toJson(responseObj);
+                    String responseJson = JobJsonUtils.toJson(responseObj);
 
                     // write response
                     writeResponse(ctx, keepAlive, responseJson);
@@ -179,19 +179,19 @@ public class EmbedServer {
         private Object dispatchRequest(HttpMethod httpMethod, String uri, String requestData, String accessToken, String appname) {
             // valid
             if (HttpMethod.POST != httpMethod) {
-                return Response.ofFail("invalid request, HttpMethod not support.");
+                return AjaxResult.fail("invalid request, HttpMethod not support.");
             }
             if (uri == null || uri.trim().isEmpty()) {
-                return Response.ofFail( "invalid request, uri-mapping empty.");
+                return AjaxResult.fail( "invalid request, uri-mapping empty.");
             }
 
             // valid access token
-            if (StringTool.isBlank(accessToken) || StringTool.isBlank(appname)) {
-                return Response.ofFail("invalid request, accessToken or appname is empty.");
+            if (StringUtils.isBlank(accessToken) || StringUtils.isBlank(appname)) {
+                return AjaxResult.fail("invalid request, accessToken or appname is empty.");
             }
             if (!(accessToken.equals(jobExecutor.getAccessToken())
                     && appname.equals(jobExecutor.getAppname()))) {
-                return Response.ofFail("invalid request, accessToken or appname invalid.");
+                return AjaxResult.fail("invalid request, accessToken or appname invalid.");
             }
 
             // services mapping
@@ -200,23 +200,23 @@ public class EmbedServer {
                     case "/beat":
                         return executorBiz.beat();
                     case "/idleBeat":
-                        IdleBeatRequest idleBeatParam = GsonTool.fromJson(requestData, IdleBeatRequest.class);
+                        IdleBeatRequest idleBeatParam = JobJsonUtils.fromJson(requestData, IdleBeatRequest.class);
                         return executorBiz.idleBeat(idleBeatParam);
                     case "/trigger":
-                        TriggerRequest triggerParam = GsonTool.fromJson(requestData, TriggerRequest.class);
+                        TriggerRequest triggerParam = JobJsonUtils.fromJson(requestData, TriggerRequest.class);
                         return executorBiz.trigger(triggerParam);
                     case "/kill":
-                        KillRequest killParam = GsonTool.fromJson(requestData, KillRequest.class);
+                        KillRequest killParam = JobJsonUtils.fromJson(requestData, KillRequest.class);
                         return executorBiz.kill(killParam);
                     case "/log":
-                        LogRequest logParam = GsonTool.fromJson(requestData, LogRequest.class);
+                        LogRequest logParam = JobJsonUtils.fromJson(requestData, LogRequest.class);
                         return executorBiz.log(logParam);
                     default:
-                        return Response.ofFail( "invalid request, uri-mapping(" + uri + ") not found.");
+                        return AjaxResult.fail( "invalid request, uri-mapping(" + uri + ") not found.");
                 }
             } catch (Throwable e) {
                 logger.error(e.getMessage(), e);
-                return Response.ofFail("request error:" + ThrowableTool.toString(e));
+                return AjaxResult.fail("request error:" + ExceptionUtil.getExceptionMessage(e));
             }
         }
 

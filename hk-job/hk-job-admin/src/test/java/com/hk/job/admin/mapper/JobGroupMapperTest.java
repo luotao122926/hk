@@ -1,6 +1,8 @@
 package com.hk.job.admin.mapper;
 
-import com.hk.job.admin.model.JobGroup;
+import com.hk.job.admin.domain.JobGroup;
+import com.hk.job.admin.domain.dto.JobGroupDTO;
+import com.hk.job.admin.domain.vo.JobGroupVO;
 import jakarta.annotation.Resource;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -19,6 +21,11 @@ public class JobGroupMapperTest {
         List<JobGroup> list = jobGroupMapper.findAll();
 
         List<JobGroup> list2 = jobGroupMapper.findByAddressType(0);
+
+        JobGroupDTO query = new JobGroupDTO();
+        query.setOffset(0);
+        query.setPagesize(10);
+        List<JobGroupVO> page = jobGroupMapper.pageList(query);
 
         JobGroup group = new JobGroup();
         group.setAppname("setAppName");

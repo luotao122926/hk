@@ -1,9 +1,7 @@
 package com.hk.job.core.util;
 
 import com.hk.job.core.context.JobHelper;
-import com.xxl.tool.core.ArrayTool;
-import com.xxl.tool.io.FileTool;
-import com.xxl.tool.io.IOTool;
+import com.hk.common.core.utils.StringUtils;
 
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -29,7 +27,7 @@ public class ScriptUtil {
      */
     public static void markScriptFile(String scriptFileName, String scriptContent) throws IOException {
         // make file: filePath/gluesource/666-123456789.py
-        FileTool.writeString(scriptFileName, scriptContent);
+        JobFileUtils.writeString(scriptFileName, scriptContent);
     }
 
     /**
@@ -56,7 +54,7 @@ public class ScriptUtil {
             List<String> cmdarray = new ArrayList<>();
             cmdarray.add(command);
             cmdarray.add(scriptFile);
-            if (ArrayTool.isNotEmpty(params)) {
+            if (StringUtils.isNotEmpty(params)) {
                 for (String param:params) {
                     cmdarray.add(param);
                 }
@@ -72,14 +70,14 @@ public class ScriptUtil {
             inputThread = new Thread(() -> {
                 try {
                     // 数据流Copy（Input自动关闭，Output不处理）
-                    IOTool.copy(finalProcess.getInputStream(), finalFileOutputStream, true, false);
+                    JobFileUtils.copy(finalProcess.getInputStream(), finalFileOutputStream, true, false);
                 } catch (IOException e) {
                     JobHelper.log(e);
                 }
             });
             errorThread = new Thread(() -> {
                 try {
-                    IOTool.copy(finalProcess.getErrorStream(), finalFileOutputStream, true, false);
+                    JobFileUtils.copy(finalProcess.getErrorStream(), finalFileOutputStream, true, false);
                 } catch (IOException e) {
                     JobHelper.log(e);
                 }

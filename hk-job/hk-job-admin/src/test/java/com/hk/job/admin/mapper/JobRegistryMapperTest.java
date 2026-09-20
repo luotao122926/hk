@@ -1,6 +1,7 @@
 package com.hk.job.admin.mapper;
 
-import com.hk.job.admin.model.JobRegistry;
+import com.hk.job.admin.domain.dto.JobRegistryDTO;
+import com.hk.job.admin.domain.vo.JobRegistryVO;
 import com.hk.job.core.constant.RegistTypeEnum;
 import jakarta.annotation.Resource;
 import org.junit.jupiter.api.Test;
@@ -21,7 +22,10 @@ public class JobRegistryMapperTest {
     public void test(){
         int ret = jobRegistryMapper.registrySaveOrUpdate(RegistTypeEnum.EXECUTOR.name(), "hk-job-executor-z1", "v1", new Date());
 
-        List<JobRegistry> list = jobRegistryMapper.findAll(1, new Date());
+        JobRegistryDTO query = new JobRegistryDTO();
+        query.setTimeout(1);
+        query.setNowTime(new Date());
+        List<JobRegistryVO> list = jobRegistryMapper.findAll(query);
 
         int ret2 = jobRegistryMapper.removeDead(Arrays.asList(1));
     }

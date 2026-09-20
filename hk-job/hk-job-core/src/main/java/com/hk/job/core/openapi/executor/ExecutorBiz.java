@@ -1,7 +1,7 @@
 package com.hk.job.core.openapi.executor;
 
 import com.hk.job.core.openapi.executor.dto.*;
-import com.xxl.tool.response.Response;
+import com.hk.common.core.web.domain.AjaxResult;
 
 /**
  * Created by xuxueli on 17/3/1.
@@ -13,7 +13,7 @@ public interface ExecutorBiz {
      *
      * @return response
      */
-    Response<String> beat();
+    AjaxResult<String> beat();
 
     /**
      * idle beat
@@ -21,7 +21,7 @@ public interface ExecutorBiz {
      * @param idleBeatRequest idleBeatRequest
      * @return response
      */
-    Response<String> idleBeat(IdleBeatRequest idleBeatRequest);
+    AjaxResult<String> idleBeat(IdleBeatRequest idleBeatRequest);
 
     /**
      * run
@@ -29,7 +29,7 @@ public interface ExecutorBiz {
      * @param triggerRequest triggerRequest
      * @return response
      */
-    Response<String> trigger(TriggerRequest triggerRequest);
+    AjaxResult<String> trigger(TriggerRequest triggerRequest);
 
     /**
      * kill
@@ -37,7 +37,7 @@ public interface ExecutorBiz {
      * @param killRequest killRequest
      * @return response
      */
-    Response<String> kill(KillRequest killRequest);
+    AjaxResult<String> kill(KillRequest killRequest);
 
     /**
      * log
@@ -45,6 +45,6 @@ public interface ExecutorBiz {
      * @param logRequest logRequest
      * @return response
      */
-    Response<LogData> log(LogRequest logRequest);
+    AjaxResult<LogData> log(LogRequest logRequest);
 
 }

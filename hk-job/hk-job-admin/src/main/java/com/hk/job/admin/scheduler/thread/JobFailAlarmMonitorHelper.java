@@ -4,14 +4,14 @@ import com.hk.common.message.core.enums.MessageChannelType;
 import com.hk.common.message.core.gateway.MessagePublisher;
 import com.hk.common.message.core.model.MessageCommand;
 import com.hk.common.message.core.model.MessageTarget;
-import com.hk.job.admin.model.JobGroup;
-import com.hk.job.admin.model.JobInfo;
-import com.hk.job.admin.model.JobLog;
+import com.hk.job.admin.domain.JobGroup;
+import com.hk.job.admin.domain.JobInfo;
+import com.hk.job.admin.domain.JobLog;
 import com.hk.job.admin.scheduler.config.JobAdminBootstrap;
 import com.hk.job.admin.scheduler.trigger.TriggerTypeEnum;
 import com.hk.job.admin.util.I18nUtil;
 import com.hk.job.core.context.JobContext;
-import com.xxl.tool.concurrent.CyclicThread;
+import com.hk.common.core.concurrent.CyclicThread;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 

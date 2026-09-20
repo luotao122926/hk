@@ -3,7 +3,7 @@
 	"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hk.job.admin.mapper.JobGroupMapper">
 	
-	<resultMap id="JobGroup" type="com.hk.job.admin.model.JobGroup" >
+	<resultMap id="JobGroup" type="com.hk.job.admin.domain.JobGroup" >
 		<result column="id" property="id" />
 	    <result column="app_name" property="appname" />
 	    <result column="name" property="name" />
@@ -12,6 +12,8 @@
 		<result column="access_token" property="accessToken" />
 		<result column="update_time" property="updateTime" />
 	</resultMap>
+
+	<resultMap id="JobGroupVO" type="com.hk.job.admin.domain.vo.JobGroupVO" extends="JobGroup" />
 
 	<sql id="jobGroupColumns">
 		t.id,
@@ -25,24 +27,24 @@
 
 	<select id="findAll" resultMap="JobGroup">
 		SELECT <include refid="jobGroupColumns" />
-		FROM hk_job_group AS t
+		FROM job_group AS t
 		ORDER BY t.app_name, t.name, t.id ASC
 	</select>
 
 	<select id="findByAddressType" parameterType="java.lang.Integer" resultMap="JobGroup">
 		SELECT <include refid="jobGroupColumns" />
-		FROM hk_job_group AS t
+		FROM job_group AS t
 		WHERE t.address_type = #{addressType}
 		ORDER BY t.app_name, t.name, t.id ASC
 	</select>
 
-	<insert id="save" parameterType="com.hk.job.admin.model.JobGroup" useGeneratedKeys="true" keyProperty="id" >
-		INSERT INTO hk_job_group ( `app_name`, `name`, `address_type`, `address_list`, `access_token`, `update_time`)
+	<insert id="save" parameterType="com.hk.job.admin.domain.JobGroup" useGeneratedKeys="true" keyProperty="id" >
+		INSERT INTO job_group ( `app_name`, `name`, `address_type`, `address_list`, `access_token`, `update_time`)
 		values ( #{appname}, #{name}, #{addressType}, #{addressList}, #{accessToken}, #{updateTime} );
 	</insert>
 
-	<update id="update" parameterType="com.hk.job.admin.model.JobGroup" >
-		UPDATE hk_job_group
+	<update id="update" parameterType="com.hk.job.admin.domain.JobGroup" >
+		UPDATE job_group
 		SET `name` = #{name},
 			`address_type` = #{addressType},
 			`address_list` = #{addressList},
@@ -52,25 +54,25 @@
 	</update>
 
 	<delete id="remove" parameterType="java.lang.Integer" >
-		DELETE FROM hk_job_group
+		DELETE FROM job_group
 		WHERE id = #{id}
 	</delete>
 
 	<select id="load" parameterType="java.lang.Integer" resultMap="JobGroup">
 		SELECT <include refid="jobGroupColumns" />
-		FROM hk_job_group AS t
+		FROM job_group AS t
 		WHERE t.id = #{id}
 	</select>
 
 	<select id="loadByAppname" parameterType="java.lang.String" resultMap="JobGroup">
 		SELECT <include refid="jobGroupColumns" />
-		FROM hk_job_group AS t
+		FROM job_group AS t
 		WHERE t.app_name = #{appname}
 	</select>
 
-	<select id="pageList" parameterType="java.util.HashMap" resultMap="JobGroup">
+	<select id="pageList" parameterType="com.hk.job.admin.domain.dto.JobGroupDTO" resultMap="JobGroupVO">
 		SELECT <include refid="jobGroupColumns" />
-		FROM hk_job_group AS t
+		FROM job_group AS t
 		<trim prefix="WHERE" prefixOverrides="AND | OR" >
 			<if test="appname != null and appname != ''">
 				AND t.app_name like CONCAT(CONCAT('%', #{appname}), '%')
@@ -83,9 +85,9 @@
 		LIMIT #{offset}, #{pagesize}
 	</select>
 
-	<select id="pageListCount" parameterType="java.util.HashMap" resultType="int">
+	<select id="pageListCount" parameterType="com.hk.job.admin.domain.dto.JobGroupDTO" resultType="int">
 		SELECT count(1)
-		FROM hk_job_group AS t
+		FROM job_group AS t
 		<trim prefix="WHERE" prefixOverrides="AND | OR" >
 			<if test="appname != null and appname != ''">
 				AND t.app_name like CONCAT(CONCAT('%', #{appname}), '%')

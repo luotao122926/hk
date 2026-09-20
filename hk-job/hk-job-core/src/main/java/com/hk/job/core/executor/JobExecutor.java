@@ -11,10 +11,9 @@ import com.hk.job.core.thread.ExecutorRegistryThreadHelper;
 import com.hk.job.core.thread.JobLogFileCleanThreadHelper;
 import com.hk.job.core.thread.JobThread;
 import com.hk.job.core.thread.TriggerCallbackThreadHelper;
-import com.xxl.tool.core.MapTool;
-import com.xxl.tool.core.StringTool;
-import com.xxl.tool.http.HttpTool;
-import com.xxl.tool.http.IPTool;
+import com.hk.common.core.utils.StringUtils;
+import com.hk.job.core.util.JobHttpClient;
+import com.hk.job.core.util.JobNetworkUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -134,13 +133,13 @@ public class JobExecutor  {
         }
 
         // valid param
-        if (StringTool.isBlank(adminAddresses)) {
+        if (StringUtils.isBlank(adminAddresses)) {
             throw new RuntimeException("hk-job executor adminAddresses empty.");
         }
-        if (StringTool.isBlank(appname)) {
+        if (StringUtils.isBlank(appname)) {
             throw new RuntimeException("hk-job executor appname empty.");
         }
-        if (StringTool.isBlank(accessToken)) {
+        if (StringUtils.isBlank(accessToken)) {
             throw new RuntimeException("hk-job executor accessToken empty.");
         }
 
@@ -174,7 +173,7 @@ public class JobExecutor  {
         stopEmbedServer();
 
         // destroy jobThreadRepository
-        if (MapTool.isNotEmpty(jobThreadRepository)) {
+        if (StringUtils.isNotEmpty(jobThreadRepository)) {
 
             // 1.1、elegant shutdown wait job finish
             try {
@@ -220,13 +219,13 @@ public class JobExecutor  {
     private void initAdminBizList() throws Exception {
 
         // valid
-        if (StringTool.isBlank(adminAddresses)) {
+        if (StringUtils.isBlank(adminAddresses)) {
             return;
         }
 
         // build adminBizList
         for (String address: adminAddresses.trim().split(",")) {
-            if (StringTool.isBlank(address)) {
+            if (StringUtils.isBlank(address)) {
                 continue;
             }
 
@@ -238,7 +237,7 @@ public class JobExecutor  {
                     :3;
 
             // build
-            AdminBiz adminBiz = HttpTool.createClient()
+            AdminBiz adminBiz = JobHttpClient.create()
                     .url(finalAddress)
                     .timeout(finalTimeout * 1000)
                     .header(Const.JOB_ACCESS_TOKEN, accessToken)
@@ -268,18 +267,18 @@ public class JobExecutor  {
     private void startEmbedServer() throws Exception {
 
         // fill ip port
-        this.port = this.port>0?this.port: IPTool.getAvailablePort(9999);
-        this.ip = StringTool.isNotBlank(this.ip) ? this.ip : IPTool.getIp();
+        this.port = this.port>0?this.port: JobNetworkUtils.getAvailablePort(9999);
+        this.ip = StringUtils.isNotBlank(this.ip) ? this.ip : JobNetworkUtils.getIp();
 
         // generate address
-        if (StringTool.isBlank(this.address)) {
+        if (StringUtils.isBlank(this.address)) {
             // registry-address：default use address to registry , otherwise use ip:port if address is null
-            String ip_port_address = IPTool.toAddressString(ip, port);
+            String ip_port_address = JobNetworkUtils.toAddressString(ip, port);
             this.address = "http://{ip_port}/".replace("{ip_port}", ip_port_address);
         }
 
         // accessToken
-        if (StringTool.isBlank(this.accessToken)) {
+        if (StringUtils.isBlank(this.accessToken)) {
             logger.warn(">>>>>>>>>>> hk-job accessToken is empty. To ensure system security, please set the accessToken.");
         }
 
@@ -350,7 +349,7 @@ public class JobExecutor  {
         Method initMethod = null;
         Method destroyMethod = null;
 
-        if (StringTool.isNotBlank(job.init())) {
+        if (StringUtils.isNotBlank(job.init())) {
             try {
                 initMethod = clazz.getDeclaredMethod(job.init());
                 initMethod.setAccessible(true);
@@ -358,7 +357,7 @@ public class JobExecutor  {
                 throw new RuntimeException("hk-job method-jobhandler initMethod invalid, for[" + clazz + "#" + methodName + "] .");
             }
         }
-        if (StringTool.isNotBlank(job.destroy())) {
+        if (StringUtils.isNotBlank(job.destroy())) {
             try {
                 destroyMethod = clazz.getDeclaredMethod(job.destroy());
                 destroyMethod.setAccessible(true);

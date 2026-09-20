@@ -505,14 +505,4 @@ onBeforeUnmount(() => {
   }
 }
 
-@media (max-width: 960px) {
-  .permission-sidebar {
-    flex-basis: auto;
-    width: 100%;
-    height: auto;
-    min-height: auto;
-    max-height: none;
-  }
-
-}
 </style>

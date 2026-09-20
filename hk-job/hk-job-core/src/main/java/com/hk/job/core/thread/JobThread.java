@@ -7,7 +7,7 @@ import com.hk.job.core.context.JobHelper;
 import com.hk.job.core.executor.JobExecutor;
 import com.hk.job.core.handler.IJobHandler;
 import com.hk.job.core.log.JobFileAppender;
-import com.xxl.tool.response.Response;
+import com.hk.common.core.web.domain.AjaxResult;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -53,16 +53,16 @@ public class JobThread extends Thread{
     /**
      * new trigger to queue
      */
-	public Response<String> pushTriggerQueue(TriggerRequest triggerParam) {
+	public AjaxResult<String> pushTriggerQueue(TriggerRequest triggerParam) {
         // avoid repeat
 		if (!triggerLogIdSet.add(triggerParam.getLogId())) {
 			logger.info(">>>>>>>>>>> repeat trigger job, logId:{}", triggerParam.getLogId());
-			return Response.of(JobContext.HANDLE_CODE_FAIL, "repeat trigger job, logId:" + triggerParam.getLogId());
+			return new AjaxResult<>(JobContext.HANDLE_CODE_FAIL, "repeat trigger job, logId:" + triggerParam.getLogId());
 		}
 
 		// push trigger queue
 		triggerQueue.add(triggerParam);
-        return Response.ofSuccess();
+        return AjaxResult.ok();
 	}
 
     /**

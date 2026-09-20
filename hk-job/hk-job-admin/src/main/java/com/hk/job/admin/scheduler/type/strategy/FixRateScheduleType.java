@@ -1,8 +1,8 @@
 package com.hk.job.admin.scheduler.type.strategy;
 
-import com.hk.job.admin.model.JobInfo;
+import com.hk.job.admin.domain.JobInfo;
 import com.hk.job.admin.scheduler.type.ScheduleType;
-import com.xxl.tool.core.DateTool;
+import com.hk.common.core.utils.DateUtils;
 
 import java.util.Date;
 
@@ -16,7 +16,7 @@ public class FixRateScheduleType extends ScheduleType {
 
         // assign second:
         if (nextTriggerTime.getTime() % 1000 != 0) {
-            nextTriggerTime = DateTool.addSeconds(DateTool.setMilliseconds(nextTriggerTime, 0), 1);
+            nextTriggerTime = DateUtils.addSeconds(DateUtils.setMilliseconds(nextTriggerTime, 0), 1);
         }
 
         return nextTriggerTime;

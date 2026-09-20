@@ -146,8 +146,6 @@ onMounted(fetchAll)
         </div>
       </section>
 
-      <p v-if="errorMessage" class="role-error">{{ errorMessage }}</p>
-
       <section class="hk-panel system-standard-results-panel">
         <div class="table-head">
           <div>
@@ -161,10 +159,10 @@ onMounted(fetchAll)
           </SystemButton>
         </div>
 
-        <SystemDynamicQueryBar :loading="loading" :query="allocatedQuery" @reset="handleAllocatedReset"
+        <SystemDynamicQueryBar :enum-service-prefix="runtimeEnv.prefixes.system" :loading="loading" :query="allocatedQuery" @reset="handleAllocatedReset"
                                @search="handleAllocatedSearch"/>
 
-        <div v-if="hasAllocatedRows" class="table-wrap system-table-layout-wrap">
+        <div class="table-wrap system-table-layout-wrap">
           <table class="role-table system-table--managed">
             <thead>
             <tr>
@@ -214,7 +212,7 @@ onMounted(fetchAll)
           </table>
         </div>
 
-        <div v-else-if="!loading" class="role-empty">暂无已分配用户</div>
+        <div v-if="!loading && !hasAllocatedRows" class="role-empty">暂无已分配用户</div>
         <SystemPagination
             v-model:page-num="allocatedQuery.pageNum"
             v-model:page-size="allocatedQuery.pageSize"
@@ -237,10 +235,10 @@ onMounted(fetchAll)
           </SystemButton>
         </div>
 
-        <SystemDynamicQueryBar :loading="loading" :query="candidateQuery" @reset="handleCandidateReset"
+        <SystemDynamicQueryBar :enum-service-prefix="runtimeEnv.prefixes.system" :loading="loading" :query="candidateQuery" @reset="handleCandidateReset"
                                @search="handleCandidateSearch"/>
 
-        <div v-if="hasCandidateRows" class="table-wrap system-table-layout-wrap">
+        <div class="table-wrap system-table-layout-wrap">
           <table class="role-table system-table--managed">
             <thead>
             <tr>
@@ -285,7 +283,7 @@ onMounted(fetchAll)
           </table>
         </div>
 
-        <div v-else-if="!loading" class="role-empty">暂无可分配用户</div>
+        <div v-if="!loading && !hasCandidateRows" class="role-empty">暂无可分配用户</div>
         <SystemPagination
             v-model:page-num="candidateQuery.pageNum"
             v-model:page-size="candidateQuery.pageSize"
@@ -348,4 +346,3 @@ onMounted(fetchAll)
   text-align: center;
 }
 </style>
-

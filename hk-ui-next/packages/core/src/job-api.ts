@@ -50,20 +50,32 @@ export interface JobLogRow {
 export interface JobListQuery {
   pageNum: number
   pageSize: number
-  jobGroup: number
-  triggerStatus: number
-  name: string
-  executorHandler: string
-  author: string
+  jobGroup?: number | string
+  triggerStatus?: number | string
+  name?: string
+  executorHandler?: string
+  author?: string
+  [key: string]: unknown
 }
 
 export interface JobLogQuery {
   pageNum: number
   pageSize: number
-  jobGroup: number
-  jobId: number
-  logStatus: number
-  filterTime: string
+  jobGroup?: number | string
+  jobId?: number | string
+  logStatus?: number | string
+  filterTime?: string
+  [key: string]: unknown
+}
+
+export interface JobGroupListQuery {
+  pageNum: number
+  pageSize: number
+  appname?: string
+  name?: string
+  addressType?: number | string
+  addressList?: string
+  [key: string]: unknown
 }
 
 interface ListResponse<T> { code: number; msg: string; rows: T[]; total: number }
@@ -85,8 +97,9 @@ function formBody(payload: Record<string, unknown>) {
   return body
 }
 
-export function listJobGroups() {
-  return request<ListResponse<JobGroupRow>>({path: '/job/jobgroup/list?pageNum=1&pageSize=500&offset=0&pagesize=500'})
+export function listJobGroups(query: JobGroupListQuery = {pageNum: 1, pageSize: 10}) {
+  const params = queryString({...query, offset: (query.pageNum - 1) * query.pageSize, pagesize: query.pageSize})
+  return request<ListResponse<JobGroupRow>>({path: `/job/jobgroup/list?${params}`})
 }
 
 export function saveJobGroup(payload: JobGroupRow) {

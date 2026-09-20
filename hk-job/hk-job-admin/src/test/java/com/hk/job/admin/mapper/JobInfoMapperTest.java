@@ -1,12 +1,14 @@
 package com.hk.job.admin.mapper;
 
 import com.hk.job.admin.constant.TriggerStatus;
-import com.hk.job.admin.model.JobInfo;
+import com.hk.job.admin.domain.JobInfo;
+import com.hk.job.admin.domain.dto.JobInfoDTO;
+import com.hk.job.admin.domain.vo.JobInfoVO;
 import com.hk.job.admin.scheduler.config.JobAdminBootstrap;
 import com.hk.job.admin.scheduler.misfire.MisfireStrategyEnum;
 import com.hk.job.admin.scheduler.type.ScheduleTypeEnum;
-import com.xxl.tool.core.CollectionTool;
-import com.xxl.tool.core.DateTool;
+import com.hk.common.core.utils.CollectionUtils;
+import com.hk.common.core.utils.DateUtils;
 import jakarta.annotation.Resource;
 import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
@@ -25,8 +27,13 @@ public class JobInfoMapperTest {
 	
 	@Test
 	public void pageList(){
-		List<JobInfo> list = jobInfoMapper.pageList(0, 20, 0, -1, null, null, null);
-		int list_count = jobInfoMapper.pageListCount(0, 20, 0, -1, null, null, null);
+		JobInfoDTO query = new JobInfoDTO();
+		query.setOffset(0);
+		query.setPagesize(20);
+		query.setJobGroup(0);
+		query.setTriggerStatus(-1);
+		List<JobInfoVO> list = jobInfoMapper.pageList(query);
+		int list_count = jobInfoMapper.pageListCount(query);
 
 		logger.info("", list);
 		logger.info("", list_count);
@@ -90,21 +97,26 @@ public class JobInfoMapperTest {
 	@Test
 	public void scheduleBatchUpdateTest(){
 
-		List<JobInfo> list1 = jobInfoMapper.pageList(0, 20, 0, -1, null, null, null);
+		JobInfoDTO query = new JobInfoDTO();
+		query.setOffset(0);
+		query.setPagesize(20);
+		query.setJobGroup(0);
+		query.setTriggerStatus(-1);
+		List<JobInfo> list1 = jobInfoMapper.pageList(query).stream().map(item -> jobInfoMapper.loadById(item.getId())).toList();
 		int batchSize = 5;
 
 		// update
 		List<JobInfo> list2 = list1.stream().filter(item -> (item.getId()>=4 && item.getId()<=14)).toList();
 		list2.forEach(item -> {
-			item.setTriggerLastTime(DateTool.addHours(new Date(), -1).getTime());
-			item.setTriggerNextTime(DateTool.addHours(new Date(), 1).getTime());
+			item.setTriggerLastTime(DateUtils.addHours(new Date(), -1).getTime());
+			item.setTriggerNextTime(DateUtils.addHours(new Date(), 1).getTime());
 			if (item.getId() == 5) {
 				item.setTriggerStatus(TriggerStatus.STOPPED.getValue());
 			}
 		});
 
 		// batch update
-		List<List<JobInfo>> scheduleListBatches = CollectionTool.split(list2, batchSize);
+		List<List<JobInfo>> scheduleListBatches = CollectionUtils.split(list2, batchSize);
 		for (List<JobInfo> scheduleListBatch : scheduleListBatches) {
 			int totalAffected = JobAdminBootstrap.getInstance().getJobInfoMapper().scheduleBatchUpdate(scheduleListBatch);
 			logger.info("scheduleBatchUpdate records:" + totalAffected);

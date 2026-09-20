@@ -25,5 +25,13 @@ public interface RoleSystemMapper extends BatchMapper<RoleSystem> {
 
     int deleteRoleSystem(Long[] roleIds);
 
+    /**
+     * 删除指定系统的全部角色系统权限。
+     *
+     * @param systemIds 系统标识数组
+     * @return 删除数量
+     */
+    int deleteBySystemIds(@Param("systemIds") Long[] systemIds);
+
     int batchRoleSystem(List<RoleSystem> roleSystemList);
 }

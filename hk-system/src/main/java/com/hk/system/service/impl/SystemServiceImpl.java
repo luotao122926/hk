@@ -52,6 +52,12 @@ public class SystemServiceImpl extends BatchServiceImpl<SystemMapper, System> im
     private RoleColumnMapper roleColumnMapper;
 
     @Resource
+    private RoleSystemMapper roleSystemMapper;
+
+    @Resource
+    private PageBtnMapper pageBtnMapper;
+
+    @Resource
     private SystemConvert systemConvert;
 
     @Override
@@ -207,15 +213,15 @@ public class SystemServiceImpl extends BatchServiceImpl<SystemMapper, System> im
     @Override
     @Transactional(rollbackFor = Exception.class)
     public int deleteSystemByIds(Long[] systemIds) {
-        for (Long systemId : systemIds) {
-            System system = systemMapper.selectById(systemId);
-            if (StringUtils.isNull(system)) {
-                continue;
-            }
-            if (systemMapper.countRoleSystemBySystemId(systemId) > 0) {
-                throw new ServiceException(String.format("系统%s已分配角色，不能删除", system.getSystemName()));
-            }
+        if (systemIds == null || systemIds.length == 0) {
+            return 0;
         }
+        roleColumnMapper.deleteBySystemIds(systemIds);
+        roleBtnMapper.deleteBySystemIds(systemIds);
+        rolePageMapper.deleteBySystemIds(systemIds);
+        roleMenuMapper.deleteBySystemIds(systemIds);
+        roleSystemMapper.deleteBySystemIds(systemIds);
+        pageBtnMapper.deleteBySystemIds(systemIds);
         systemMenuMapper.deleteSystemMenuBySystemIds(systemIds);
         return systemMapper.deleteByIds(Arrays.asList(systemIds));
     }

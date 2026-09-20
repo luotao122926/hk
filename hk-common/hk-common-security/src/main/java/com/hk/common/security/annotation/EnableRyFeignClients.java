@@ -1,5 +1,6 @@
 package com.hk.common.security.annotation;
 
+import com.hk.common.security.feign.FeignAutoConfiguration;
 import org.springframework.cloud.openfeign.EnableFeignClients;
 import org.springframework.core.annotation.AliasFor;
 
@@ -46,7 +47,7 @@ public @interface EnableRyFeignClients {
      * @return 默认配置类型集合
      */
     @AliasFor(annotation = EnableFeignClients.class, attribute = "defaultConfiguration")
-    Class<?>[] defaultConfiguration() default {};
+    Class<?>[] defaultConfiguration() default {FeignAutoConfiguration.class};
 
     /**
      * 需要显式注册的 Feign 客户端类型。

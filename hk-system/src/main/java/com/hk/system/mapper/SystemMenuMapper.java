@@ -34,6 +34,14 @@ public interface SystemMenuMapper extends BatchMapper<SystemMenu> {
 
     int deleteSystemMenuBySystemIds(@Param("systemIds") Long[] systemIds);
 
+    /**
+     * 删除指定菜单的全部系统关联。
+     *
+     * @param menuIds 菜单标识数组
+     * @return 删除数量
+     */
+    int deleteByMenuIds(@Param("menuIds") Long[] menuIds);
+
     int deleteSystemMenuBySystemIdAndMenuId(@Param("systemId") Long systemId, @Param("menuId") Long menuId);
 
     int countSystemMenuByMenuId(@Param("menuId") Long menuId);

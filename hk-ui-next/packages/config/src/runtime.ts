@@ -21,7 +21,9 @@ export const runtimeEnv = {
         basicData: env.VITE_BASIC_DATA_PREFIX || '/basic-data',
         demand: env.VITE_DEMAND_PREFIX || '/demand',
         algorithm: env.VITE_ALGORITHM_PREFIX || '/algorithm',
-        monitor: env.VITE_MONITOR_PREFIX || '/monitor'
+        monitor: env.VITE_MONITOR_PREFIX || '/monitor',
+        job: env.VITE_JOB_PREFIX || '/job',
+        integration: env.VITE_INTEGRATION_PREFIX || '/integration'
     }
 }
 

@@ -1,16 +1,16 @@
 package com.hk.job.admin.scheduler.thread;
 
-import com.hk.job.admin.model.JobGroup;
-import com.hk.job.admin.model.JobRegistry;
+import com.hk.job.admin.domain.JobGroup;
+import com.hk.job.admin.domain.dto.JobRegistryDTO;
+import com.hk.job.admin.domain.vo.JobRegistryVO;
 import com.hk.job.admin.scheduler.config.JobAdminBootstrap;
 import com.hk.job.core.constant.Const;
 import com.hk.job.core.constant.RegistTypeEnum;
 import com.hk.job.core.openapi.admin.dto.RegistryRequest;
-import com.xxl.tool.concurrent.CyclicThread;
-import com.xxl.tool.core.CollectionTool;
-import com.xxl.tool.core.StringTool;
-import com.xxl.tool.json.GsonTool;
-import com.xxl.tool.response.Response;
+import com.hk.common.core.concurrent.CyclicThread;
+import com.hk.common.core.utils.StringUtils;
+import com.hk.job.core.util.JobJsonUtils;
+import com.hk.common.core.web.domain.AjaxResult;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -84,9 +84,12 @@ public class JobRegistryHelper {
 
 					// b、fresh online address (appname ： List<address>)
 					HashMap<String, List<String>> appnameAddressMap = new HashMap<>();
-					List<JobRegistry> list = JobAdminBootstrap.getInstance().getJobRegistryMapper().findAll(Const.DEAD_TIMEOUT, new Date());
+					JobRegistryDTO registryQuery = new JobRegistryDTO();
+					registryQuery.setTimeout(Const.DEAD_TIMEOUT);
+					registryQuery.setNowTime(new Date());
+					List<JobRegistryVO> list = JobAdminBootstrap.getInstance().getJobRegistryMapper().findAll(registryQuery);
 					if (list != null) {
-						for (JobRegistry item: list) {
+						for (JobRegistryVO item: list) {
 							if (RegistTypeEnum.EXECUTOR.name().equals(item.getRegistryGroup())) {
 								String appname = item.getRegistryKey();
 								List<String> registryList = appnameAddressMap.get(appname);
@@ -107,9 +110,9 @@ public class JobRegistryHelper {
 						List<String> registryList = appnameAddressMap.get(group.getAppname());
 						// generate address list
 						String addressListStr = null;
-						if (CollectionTool.isNotEmpty(registryList)) {
+						if (StringUtils.isNotEmpty(registryList)) {
 							Collections.sort(registryList);
-							addressListStr = StringTool.join(registryList, ",");
+							addressListStr = StringUtils.join(registryList, ",");
 						}
 						// fill address
 						group.setAddressList(addressListStr);
@@ -123,14 +126,14 @@ public class JobRegistryHelper {
 				List<JobGroup> jobGroupList = JobAdminBootstrap.getInstance().getJobGroupMapper().findAll();
 				Map<String, JobGroup> appname2GroupCacheNew = new ConcurrentHashMap<>();
 				Map<Integer, JobGroup> id2GroupCacheNew = new ConcurrentHashMap<>();
-				if (CollectionTool.isNotEmpty(jobGroupList)) {
+				if (StringUtils.isNotEmpty(jobGroupList)) {
 					for (JobGroup group: jobGroupList) {
 						group.setUpdateTime(null);
 						appname2GroupCacheNew.put(group.getAppname(), group);
 						id2GroupCacheNew.put(group.getId(), group);
 					}
 				}
-				if (!GsonTool.toJson(appname2GroupCacheNew).equals(GsonTool.toJson(appname2GroupCache))) {
+				if (!JobJsonUtils.toJson(appname2GroupCacheNew).equals(JobJsonUtils.toJson(appname2GroupCache))) {
 					appname2GroupCache = appname2GroupCacheNew;
 					id2GroupCache = id2GroupCacheNew;
 					logger.info(">>>>>>>>>>> hk-job, JobRegistryHelper, detect changes and refresh JobGroupCache success, appname2GroupCache:{}, id2GroupCache:{}", appname2GroupCache, id2GroupCache);
@@ -161,13 +164,13 @@ public class JobRegistryHelper {
 	/**
 	 * registry
 	 */
-	public Response<String> registry(RegistryRequest registryParam) {
+	public AjaxResult<String> registry(RegistryRequest registryParam) {
 
 		// valid
-		if (StringTool.isBlank(registryParam.getRegistryGroup())
-				|| StringTool.isBlank(registryParam.getRegistryKey())
-				|| StringTool.isBlank(registryParam.getRegistryValue())) {
-			return Response.ofFail("Illegal Argument.");
+		if (StringUtils.isBlank(registryParam.getRegistryGroup())
+				|| StringUtils.isBlank(registryParam.getRegistryKey())
+				|| StringUtils.isBlank(registryParam.getRegistryValue())) {
+			return AjaxResult.fail("Illegal Argument.");
 		}
 
 		// async execute
@@ -183,19 +186,19 @@ public class JobRegistryHelper {
 			}
 		});
 
-		return Response.ofSuccess();
+		return AjaxResult.ok();
 	}
 
 	/**
 	 * registry remove
 	 */
-	public Response<String> registryRemove(RegistryRequest registryParam) {
+	public AjaxResult<String> registryRemove(RegistryRequest registryParam) {
 
 		// valid
-		if (StringTool.isBlank(registryParam.getRegistryGroup())
-				|| StringTool.isBlank(registryParam.getRegistryKey())
-				|| StringTool.isBlank(registryParam.getRegistryValue())) {
-			return Response.ofFail("Illegal Argument.");
+		if (StringUtils.isBlank(registryParam.getRegistryGroup())
+				|| StringUtils.isBlank(registryParam.getRegistryKey())
+				|| StringUtils.isBlank(registryParam.getRegistryValue())) {
+			return AjaxResult.fail("Illegal Argument.");
 		}
 
 		// async execute
@@ -210,7 +213,7 @@ public class JobRegistryHelper {
 			}
 		});
 
-		return Response.ofSuccess();
+		return AjaxResult.ok();
 	}
 
 	private void freshGroupRegistryInfo(RegistryRequest registryParam){

@@ -8,15 +8,13 @@ import com.hk.job.core.log.JobFileAppender;
 import com.hk.job.core.openapi.admin.AdminBiz;
 import com.hk.job.core.openapi.admin.dto.CallbackData;
 import com.hk.job.core.openapi.admin.dto.CallbackRequest;
-import com.xxl.tool.concurrent.CyclicThread;
-import com.xxl.tool.concurrent.MessageQueue;
-import com.xxl.tool.core.ArrayTool;
-import com.xxl.tool.core.CollectionTool;
-import com.xxl.tool.core.StringTool;
-import com.xxl.tool.crypto.Md5Tool;
-import com.xxl.tool.io.FileTool;
-import com.xxl.tool.json.GsonTool;
-import com.xxl.tool.response.Response;
+import com.hk.common.core.concurrent.CyclicThread;
+import com.hk.common.core.concurrent.MessageQueue;
+import com.hk.common.core.utils.StringUtils;
+import com.hk.common.core.utils.DigestUtils;
+import com.hk.job.core.util.JobFileUtils;
+import com.hk.job.core.util.JobJsonUtils;
+import com.hk.common.core.web.domain.AjaxResult;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -85,12 +83,12 @@ public class TriggerCallbackThreadHelper {
                     return;
                 }
                 // valid file type: must be directory
-                if (!FileTool.isDirectory(callbackLogPath)) {
-                    FileTool.delete(callbackLogPath);
+                if (!JobFileUtils.isDirectory(callbackLogPath)) {
+                    JobFileUtils.delete(callbackLogPath);
                     return;
                 }
                 // valid none file
-                if (ArrayTool.isEmpty(callbackLogPath.listFiles())) {
+                if (StringUtils.isEmpty(callbackLogPath.listFiles())) {
                     return;
                 }
 
@@ -98,15 +96,15 @@ public class TriggerCallbackThreadHelper {
                 for (File callbackLogFile: callbackLogPath.listFiles()) {
                     try {
                         // load data
-                        String callbackData = FileTool.readString(callbackLogFile.getPath());
-                        if (StringTool.isBlank(callbackData)) {
-                            FileTool.delete(callbackLogFile);
+                        String callbackData = JobFileUtils.readString(callbackLogFile.getPath());
+                        if (StringUtils.isBlank(callbackData)) {
+                            JobFileUtils.delete(callbackLogFile);
                             continue;
                         }
 
                         // parse callback param
-                        List<CallbackData> callbackParamList = GsonTool.fromJsonList(callbackData, CallbackData.class);
-                        FileTool.delete(callbackLogFile);
+                        List<CallbackData> callbackParamList = JobJsonUtils.fromJsonList(callbackData, CallbackData.class);
+                        JobFileUtils.delete(callbackLogFile);
 
                         // retry callback
                         doCallback(callbackParamList, jobExecutor);
@@ -160,7 +158,7 @@ public class TriggerCallbackThreadHelper {
         // callback request, will retry + append-log if fail
         for (AdminBiz adminBiz: jobExecutor.getAdminBizList()) {
             try {
-                Response<String> callbackResult = adminBiz.callback(new CallbackRequest(callbackDataList));
+                AjaxResult<String> callbackResult = adminBiz.callback(new CallbackRequest(callbackDataList));
                 if (callbackResult!=null && callbackResult.isSuccess()) {
                     appendCallbackResult(callbackDataList, "<br>----------- hk-job job callback finish.");
                     callbackRet = true;
@@ -216,13 +214,13 @@ public class TriggerCallbackThreadHelper {
      */
     private void writeCallbackLog(List<CallbackData> callbackParamList) {
         // valid
-        if (CollectionTool.isEmpty(callbackParamList)) {
+        if (StringUtils.isEmpty(callbackParamList)) {
             return;
         }
 
         // generate callback data
-        String callbackData = GsonTool.toJson(callbackParamList);
-        String callbackDataMd5 = Md5Tool.md5(callbackData);
+        String callbackData = JobJsonUtils.toJson(callbackParamList);
+        String callbackDataMd5 = DigestUtils.md5Hex(callbackData);
 
 
         // create file
@@ -230,7 +228,7 @@ public class TriggerCallbackThreadHelper {
 
         // write callback log
         try {
-            FileTool.writeString(finalLogFileName, callbackData);
+            JobFileUtils.writeString(finalLogFileName, callbackData);
         } catch (IOException e) {
             logger.error(">>>>>>>>>>> TriggerCallbackThread appendFailCallbackFile error, finalLogFileName:{}", finalLogFileName, e);
         }

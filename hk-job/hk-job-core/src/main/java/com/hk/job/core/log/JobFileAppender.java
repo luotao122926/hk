@@ -1,9 +1,9 @@
 package com.hk.job.core.log;
 
 import com.hk.job.core.openapi.executor.dto.LogData;
-import com.xxl.tool.core.DateTool;
-import com.xxl.tool.core.StringTool;
-import com.xxl.tool.io.FileTool;
+import com.hk.common.core.utils.DateUtils;
+import com.hk.common.core.utils.StringUtils;
+import com.hk.job.core.util.JobFileUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -42,24 +42,24 @@ public class JobFileAppender {
 	 */
 	public static void initLogPath(String logPath) throws IOException {
 		// init
-		if (StringTool.isBlank(logPath)) {
+		if (StringUtils.isBlank(logPath)) {
 			throw new RuntimeException("hk-job logPath cannot be empty");
 		}
 		logBasePath = logPath.trim();
 
 		// mk base dir
 		File logPathDir = new File(logBasePath);
-        FileTool.createDirectories(logPathDir);
+        JobFileUtils.createDirectories(logPathDir);
 		logBasePath = logPathDir.getPath();
 
 		// mk glue dir
 		File glueBaseDir = new File(logPathDir, "gluesource");
-        FileTool.createDirectories(glueBaseDir);
+        JobFileUtils.createDirectories(glueBaseDir);
 		glueSrcPath = glueBaseDir.getPath();
 
 		// mk callback log dir
 		File callbackBaseDir = new File(logPathDir, "callbacklogs");
-        FileTool.createDirectories(callbackBaseDir);
+        JobFileUtils.createDirectories(callbackBaseDir);
 		callbackLogPath = callbackBaseDir.getPath();
 	}
 	public static String getLogPath() {
@@ -81,9 +81,9 @@ public class JobFileAppender {
 	public static String makeLogFileName(Date triggerDate, long logId) {
 
 		// "filePath/yyyy-MM-dd"
-		File logFilePath = new File(getLogPath(), DateTool.formatDate(triggerDate));
+		File logFilePath = new File(getLogPath(), DateUtils.formatDate(triggerDate));
         try {
-            FileTool.createDirectories(logFilePath);
+            JobFileUtils.createDirectories(logFilePath);
         } catch (IOException e) {
             throw new RuntimeException("JobFileAppender makeLogFileName error, logFilePath:"+ logFilePath.getPath(), e);
         }
@@ -104,13 +104,13 @@ public class JobFileAppender {
 	public static void appendLog(String logFileName, String appendLog) {
 
 		// valid
-		if (StringTool.isBlank(logFileName) || appendLog == null) {
+		if (StringUtils.isBlank(logFileName) || appendLog == null) {
 			return;
 		}
 
 		// append log
         try {
-            FileTool.writeLines(logFileName, List.of(appendLog), true);
+            JobFileUtils.writeLines(logFileName, List.of(appendLog), true);
         } catch (IOException e) {
             throw new RuntimeException("JobFileAppender appendLog error, logFileName:"+ logFileName, e);
         }
@@ -126,10 +126,10 @@ public class JobFileAppender {
 	public static LogData readLog(String logFileName, final int fromLineNum){
 
 		// valid
-		if (StringTool.isBlank(logFileName)) {
+		if (StringUtils.isBlank(logFileName)) {
             return new LogData(fromLineNum, 0, "readLog fail, logFile not found", true);
 		}
-		if (!FileTool.exists(logFileName)) {
+		if (!JobFileUtils.exists(logFileName)) {
             return new LogData(fromLineNum, 0, "readLog fail, logFile not exists", true);
 		}
 
@@ -140,7 +140,7 @@ public class JobFileAppender {
         AtomicInteger currentLineNum = new AtomicInteger(0);
         // do read
         try {
-            FileTool.readLines(logFileName, new Consumer<String>() {
+            JobFileUtils.readLines(logFileName, new Consumer<String>() {
                 @Override
                 public void accept(String line) {
                     // refresh line num

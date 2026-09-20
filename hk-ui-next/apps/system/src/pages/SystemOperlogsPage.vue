@@ -81,7 +81,7 @@ onMounted(fetchOperlogs)
   >
     <div class="log-page system-standard-page">
       <section class="hk-panel system-standard-filter-panel">
-        <SystemDynamicQueryBar :loading="loading" :query="query" @reset="handleReset" @search="handleSearch">
+        <SystemDynamicQueryBar :enum-service-prefix="runtimeEnv.prefixes.system" :loading="loading" :query="query" @reset="handleReset" @search="handleSearch">
           <template #moreActions>
             <SystemExcelActions
                 :has-rows="rows.length > 0"
@@ -103,8 +103,7 @@ onMounted(fetchOperlogs)
             <h2 class="hk-card-title">{{ total }}</h2>
           </div>
         </div>
-        <p v-if="errorMessage" class="log-error">{{ errorMessage }}</p>
-        <div v-if="hasRows" class="log-table-wrap system-table-layout-wrap">
+        <div class="log-table-wrap system-table-layout-wrap">
           <table class="log-table system-table--managed">
             <thead>
             <tr>
@@ -166,7 +165,7 @@ onMounted(fetchOperlogs)
             </tbody>
           </table>
         </div>
-        <div v-else-if="!loading" class="log-empty">暂无操作日志</div>
+        <div v-if="!loading && !hasRows" class="log-empty">暂无操作日志</div>
         <SystemPagination
             v-model:page-num="query.pageNum"
             v-model:page-size="query.pageSize"

@@ -871,7 +871,7 @@ XXL-JOB是一个分布式任务调度平台，其核心设计目标是开发迅�
 "调度数据库初始化SQL脚本" 位置为:
 
 ```
-/xxl-job/doc/db/tables_hk_job.sql
+/xxl-job/doc/db/tables_job.sql
 ```
 
 调度中心支持集群部署，集群情况下各节点务必连接同一个mysql实例;
@@ -1533,14 +1533,14 @@ try{
 XXL-JOB调度模块基于自研调度组件并支持集群部署，调度数据库表说明如下：
 
 ```
-- hk_job_lock：任务调度锁表；
-- hk_job_group：执行器信息表，维护任务执行器信息；
-- hk_job_info：调度扩展信息表：用于保存 HK-JOB 调度任务的扩展信息，如任务分组、任务名、机器地址、执行器、执行入参和报警消息等；
-- hk_job_log：调度日志表：用于保存 HK-JOB 任务调度的历史信息，如调度结果、执行结果、调度入参、调度机器和执行器等；
-- hk_job_log_report：调度日志报表：用于存储 HK-JOB 任务调度日志的报表，调度中心报表功能页面会用到；
-- hk_job_logglue：任务 GLUE 日志：用于保存 GLUE 更新历史，支持 GLUE 版本回溯；
-- hk_job_registry：执行器注册表，维护在线的执行器和调度中心机器地址信息；
-- hk_job_user：历史用户表；
+- job_lock：任务调度锁表；
+- job_group：执行器信息表，维护任务执行器信息；
+- job_info：调度扩展信息表：用于保存 HK-JOB 调度任务的扩展信息，如任务分组、任务名、机器地址、执行器、执行入参和报警消息等；
+- job_log：调度日志表：用于保存 HK-JOB 任务调度的历史信息，如调度结果、执行结果、调度入参、调度机器和执行器等；
+- job_log_report：调度日志报表：用于存储 HK-JOB 任务调度日志的报表，调度中心报表功能页面会用到；
+- job_logglue：任务 GLUE 日志：用于保存 GLUE 更新历史，支持 GLUE 版本回溯；
+- job_registry：执行器注册表，维护在线的执行器和调度中心机器地址信息；
+- job_user：历史用户表；
 ```
 
 ### 5.3 架构设计
@@ -1727,7 +1727,7 @@ XXL-JOB会为每次调度请求生成一个单独的日志文件，需要通过 
 
 ```
 AppName: 每个执行器机器集群的唯一标示, 任务注册以 "执行器" 为最小粒度进行注册; 每个任务通过其绑定的执行器可感知对应的执行器机器列表;
-注册表：见 `hk_job_registry` 表。执行器注册任务时会周期性维护机器地址与 AppName 的绑定记录，调度中心据此动态感知每个 AppName 的在线机器列表。
+注册表：见 `job_registry` 表。执行器注册任务时会周期性维护机器地址与 AppName 的绑定记录，调度中心据此动态感知每个 AppName 的在线机器列表。
 执行器注册: 任务注册Beat周期默认30s; 执行器以一倍Beat进行执行器注册, 调度中心以一倍Beat进行动态任务发现; 注册信息的失效时间为三倍Beat; 
 执行器注册摘除：执行器销毁时，将会主动上报调度中心并摘除对应的执行器机器信息，提高心跳注册的实时性；
 ```
@@ -2867,7 +2867,7 @@ public void execute() {
 - 14、【升级】多个项目依赖升级至较新稳定版本，涉及netty、slf4j、junit等；
 
 **备注：**
-- a、本次升级数据模型及通讯协议向前兼容，v2.4.* 代码和系统可无缝升级（该版本优化了 `hk_job_log` 表索引，建议低版本参考调整）；
+- a、本次升级数据模型及通讯协议向前兼容，v2.4.* 代码和系统可无缝升级（该版本优化了 `job_log` 表索引，建议低版本参考调整）；
 - b、版本v2.5.x为基于jdk8的最后的大版本，将会长期持续维护，问题及漏洞将会及时跟进修复。
 - c、下个大版本（v3.0）将会基于 jdk17 与 springboot3.x 构建；
 
@@ -2889,7 +2889,7 @@ public void execute() {
     - 执行器代码：xxl-job-executor-sample-springboot-ai
     - 执行器初始化脚本：执行参考SQL脚本，或自行人工创建：
         ```
-        INSERT INTO `hk_job_group`(`app_name`, `title`, `address_type`, `address_list`, `update_time`)
+        INSERT INTO `job_group`(`app_name`, `title`, `address_type`, `address_list`, `update_time`)
             VALUES ('xxl-job-executor-sample-ai', 'AI执行器Sample', 0, NULL, now());
         ```
 - 2、【新增】新增多个 Bean模式 AI任务Handler，如 ollamaJobHandler、difyWorkflowJobHandler 等，支持快速集成开发AI任务。任务配置可参考 [AI执行器](https://www.xuxueli.com/xxl-job/#原生内置Bean模式任务（AI执行器）)
@@ -2915,13 +2915,13 @@ public void execute() {
 - 2、【安全】登录认证重构：密码加密算法从Md5改为Sha256；登录态改为登录后动态随机生成；提升系统安全性；（需要针对用户表进行字段调整，同时需要重新初始化密码信息；相关SQL脚本如下）
     ```
     // 1、用户表password字段需要调整长度，执行如下命令
-    ALTER TABLE hk_job_user
+    ALTER TABLE job_user
         MODIFY COLUMN `password` varchar(100) NOT NULL COMMENT '密码加密信息';
-    ALTER TABLE hk_job_user
+    ALTER TABLE job_user
         ADD COLUMN `token` varchar(100) DEFAULT NULL COMMENT '登录token';
         
     // 2、存量用户密码需要修改，可执行如下命令将密码初始化 “123456”；也可以自行通过 “SHA256Tool.sha256” 工具生成其他初始化密码；
-    UPDATE hk_job_user t SET t.password = '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92' WHERE t.username = {用户名};
+    UPDATE job_user t SET t.password = '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92' WHERE t.username = {用户名};
     ```
 - 3、【强化】GLUE模式(Python) 扩展，支持 "GLUE(Python3)" 与 "GLUE(Python2)" 两种模式，分别支持 python3/2 多版本；
 - 4、【强化】调度中心系统日志调整，支持启动时指定 -DLOG_HOME 参数自定义日志位置；同时优化日志格式提升易读性；
@@ -3055,22 +3055,22 @@ public void execute() {
 数据库升级脚本：
 ``` 
 -- 任务日志表：添加索引
-create index I_jobgroup on hk_job_log (job_group);
+create index I_jobgroup on job_log (job_group);
 
 -- 执行器表：修改字段长度
-alter table hk_job_group
+alter table job_group
     modify title varchar(64) not null comment '执行器名称';
 
 -- 执行器注册表：修改自增ID类型
-alter table hk_job_registry
+alter table job_registry
     modify id bigint(20)   NOT NULL AUTO_INCREMENT;
     
 -- 任务表：修改字段长度
-alter table hk_job_info
+alter table job_info
     modify executor_param text null comment '任务参数';
     
 -- 日志表：修改字段长度
-alter table hk_job_log
+alter table job_log
     modify executor_param text null comment '任务参数';
 ```
 
@@ -3111,18 +3111,18 @@ alter table hk_job_log
 数据库升级脚本：
 ```
 -- 1. 添加 access_token 列
-ALTER TABLE `hk_job_group` 
+ALTER TABLE `job_group`
 ADD COLUMN `access_token` varchar(255) DEFAULT NULL COMMENT '执行器AccessToken' AFTER `address_list`;
 
 -- 2. 创建 app_name 的唯一索引
-ALTER TABLE `hk_job_group` ADD UNIQUE KEY `i_app_name` (`app_name`) USING BTREE;
+ALTER TABLE `job_group` ADD UNIQUE KEY `i_app_name` (`app_name`) USING BTREE;
 
 -- 3. 将指定 AppName 的 access_token 更新为目标值；（ 默认值为 'default_token'，可自行修改）
-UPDATE `hk_job_group` SET `access_token` = '<新Token值>' WHERE `app_name` = '<目标AppName>';
+UPDATE `job_group` SET `access_token` = '<新Token值>' WHERE `app_name` = '<目标AppName>';
 
 -- 4. 执行器与任务表 name 字段标准化调整；
-ALTER TABLE `hk_job_group` CHANGE `title` `name` VARCHAR(64) NOT NULL COMMENT '执行器名称';                                                                                                                            
-ALTER TABLE `hk_job_info` CHANGE `job_desc` `name` VARCHAR(255) NOT NULL COMMENT '任务描述'; 
+ALTER TABLE `job_group` CHANGE `title` `name` VARCHAR(64) NOT NULL COMMENT '执行器名称';
+ALTER TABLE `job_info` CHANGE `job_desc` `name` VARCHAR(255) NOT NULL COMMENT '任务描述';
 ```
 
 

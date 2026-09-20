@@ -3,7 +3,7 @@
 	"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hk.job.admin.mapper.JobLogGlueMapper">
 	
-	<resultMap id="JobLogGlue" type="com.hk.job.admin.model.JobLogGlue" >
+	<resultMap id="JobLogGlue" type="com.hk.job.admin.domain.JobLogGlue" >
 		<result column="id" property="id" />
 	    <result column="job_id" property="jobId" />
 		<result column="glue_type" property="glueType" />
@@ -12,6 +12,8 @@
 	    <result column="add_time" property="addTime" />
 	    <result column="update_time" property="updateTime" />
 	</resultMap>
+
+	<resultMap id="JobLogGlueVO" type="com.hk.job.admin.domain.vo.JobLogGlueVO" extends="JobLogGlue" />
 
 	<sql id="jobLogGlueColumns">
 		t.id,
@@ -23,8 +25,8 @@
 		t.update_time
 	</sql>
 	
-	<insert id="save" parameterType="com.hk.job.admin.model.JobLogGlue" useGeneratedKeys="true" keyProperty="id" >
-		INSERT INTO hk_job_logglue (
+	<insert id="save" parameterType="com.hk.job.admin.domain.JobLogGlue" useGeneratedKeys="true" keyProperty="id" >
+		INSERT INTO job_logglue (
 			`job_id`,
 			`glue_type`,
 			`glue_source`,
@@ -41,18 +43,18 @@
 		);
 	</insert>
 	
-	<select id="findByJobId" parameterType="java.lang.Integer" resultMap="JobLogGlue">
+	<select id="findByJobId" parameterType="com.hk.job.admin.domain.dto.JobLogGlueDTO" resultMap="JobLogGlueVO">
 		SELECT <include refid="jobLogGlueColumns" />
-		FROM hk_job_logglue AS t
+		FROM job_logglue AS t
 		WHERE t.job_id = #{jobId}
 		ORDER BY id DESC
 	</select>
 	
 	<delete id="removeOld" >
-		DELETE FROM hk_job_logglue
+		DELETE FROM job_logglue
 		WHERE id NOT in(
 			SELECT id FROM(
-				SELECT id FROM hk_job_logglue
+				SELECT id FROM job_logglue
 				WHERE `job_id` = #{jobId}
 				ORDER BY update_time desc
 				LIMIT 0, #{limit}
@@ -61,7 +63,7 @@
 	</delete>
 	
 	<delete id="deleteByJobId" parameterType="java.lang.Integer" >
-		DELETE FROM hk_job_logglue
+		DELETE FROM job_logglue
 		WHERE `job_id` = #{jobId}
 	</delete>
 	

@@ -1,9 +1,9 @@
 package com.hk.job.core.thread;
 
 import com.hk.job.core.log.JobFileAppender;
-import com.xxl.tool.concurrent.CyclicThread;
-import com.xxl.tool.core.DateTool;
-import com.xxl.tool.io.FileTool;
+import com.hk.common.core.concurrent.CyclicThread;
+import com.hk.common.core.utils.DateUtils;
+import com.hk.job.core.util.JobFileUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -73,7 +73,7 @@ public class JobLogFileCleanThreadHelper {
                         // parse create-day of file-path
                         Date logFileCreateDate = null;
                         try {
-                            logFileCreateDate = DateTool.parseDate(childFile.getName());
+                            logFileCreateDate = DateUtils.parseDate(childFile.getName());
                         } catch (Exception e) {
                             logger.error(e.getMessage(), e);
                         }
@@ -82,16 +82,16 @@ public class JobLogFileCleanThreadHelper {
                         }
 
                         // check expired
-                        Date expiredDate = DateTool.addDays(logFileCreateDate, logRetentionDays);
+                        Date expiredDate = DateUtils.addDays(logFileCreateDate, logRetentionDays);
                         if (todayDate.getTime() > expiredDate.getTime()) {
                             // expired, remove all log of this day
-                            FileTool.delete(childFile);
+                            JobFileUtils.delete(childFile);
                             //FileUtil.deleteRecursively(childFile);
                         }
                     }
                 }
             }
-        }, DateTool.MILLIS_PER_DAY, true);
+        }, DateUtils.MILLIS_PER_DAY, true);
         logFileCleanThread.start();
 
     }

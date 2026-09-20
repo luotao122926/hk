@@ -9,6 +9,7 @@ import {useSystemDynamicQuery} from '../composables/useSystemDynamicQuery'
 
 const props = withDefaults(defineProps<{
   query: Record<string, unknown>
+  enumServicePrefix: string
   loading?: boolean
   formValues?: Record<string, unknown>
   contextValues?: Record<string, unknown>
@@ -33,7 +34,7 @@ const valueScopes = {
     return props.contextValues
   }
 }
-const dynamicQuery = useSystemDynamicQuery(props.query, valueScopes)
+const dynamicQuery = useSystemDynamicQuery(props.query, props.enumServicePrefix, valueScopes)
 
 function search() {
   emit('search', dynamicQuery.prepareSearch() as Record<string, unknown>)

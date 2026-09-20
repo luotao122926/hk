@@ -18,6 +18,12 @@ export interface DownloadOptions {
 
 let redirectingToLogin = false
 const REQUEST_WARN_MS = 300
+const DEFAULT_DATA_SOURCE_SERVICES = new Set([
+    'auth',
+    'system',
+    'integration',
+    'job'
+])
 
 function resolveRequestPath(options: RequestOptions) {
     const method = String(options.method || 'GET').toUpperCase()
@@ -40,7 +46,7 @@ function resolveRequestPath(options: RequestOptions) {
 function requiresTenantContext(path: string) {
     const pathname = path.split('?', 1)[0].replace(/^\/+/, '')
     const moduleName = pathname.split('/', 1)[0].toLowerCase()
-    return moduleName !== 'system' && moduleName !== 'integration'
+    return !DEFAULT_DATA_SOURCE_SERVICES.has(moduleName)
 }
 
 function isPerformanceLoggingEnabled() {

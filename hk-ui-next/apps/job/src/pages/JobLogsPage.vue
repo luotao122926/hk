@@ -1,15 +1,135 @@
-<script setup lang="ts">
-import {onMounted, reactive, ref} from 'vue'
-import {killJobLog, listJobGroups, listJobLogs, type JobGroupRow, type JobLogRow} from '@hk/core'
-import {showNotice} from '@hk/core'
-import {SystemButton} from '@hk/ui'
+<script lang="ts" setup>
+import {runtimeEnv} from '@hk/config/runtime'
+import {computed, onMounted, reactive, ref, shallowRef} from 'vue'
+import {
+  formatDisplayTime,
+  killJobLog,
+  listJobLogs,
+  showNotice,
+  type JobLogQuery,
+  type JobLogRow
+} from '@hk/core'
+import {SystemButton, SystemRowActions} from '@hk/ui'
+import JobLogDetailDialog from '../components/JobLogDetailDialog.vue'
+import SystemDynamicQueryBar from '../../../system/src/components/SystemDynamicQueryBar.vue'
 import SystemPagination from '../../../system/src/components/SystemPagination.vue'
-const groups=ref<JobGroupRow[]>([]), rows=ref<JobLogRow[]>([]), total=ref(0), loading=ref(false), error=ref(''); const query=reactive({pageNum:1,pageSize:10,jobGroup:-1,jobId:0,logStatus:-1,filterTime:''})
-async function loadGroups(){try{groups.value=(await listJobGroups()).rows||[]}catch{groups.value=[]}}
-async function load(){loading.value=true;try{const r=await listJobLogs(query);rows.value=r.rows||[];total.value=r.total||0}catch(e){error.value=e instanceof Error?e.message:'获取日志失败'}finally{loading.value=false}}
-async function kill(row:JobLogRow){if(!(await showNotice('确认终止该运行日志吗？')))return;try{await killJobLog(row.id);await load()}catch(e){error.value=e instanceof Error?e.message:'终止失败'}}
-onMounted(async()=>{await loadGroups();await load()})
+
+const rows = ref<JobLogRow[]>([])
+const total = shallowRef(0)
+const loading = shallowRef(false)
+const error = shallowRef('')
+const detailOpen = shallowRef(false)
+const selectedLog = shallowRef<JobLogRow | null>(null)
+const query = reactive<JobLogQuery>({pageNum: 1, pageSize: 10})
+const hasRows = computed(() => rows.value.length > 0)
+
+function errorMessage(value: unknown, fallback: string) {
+  return value instanceof Error ? value.message : fallback
+}
+
+function resultLabel(code: number, pendingText: string) {
+  if (code === 200) return '成功'
+  return code > 0 ? '失败' : pendingText
+}
+
+function resultClass(code: number) {
+  if (code === 200) return 'is-success'
+  return code > 0 ? 'is-failed' : 'is-pending'
+}
+
+async function load() {
+  loading.value = true
+  error.value = ''
+  try {
+    const response = await listJobLogs(query)
+    rows.value = response.rows || []
+    total.value = response.total || 0
+  } catch (loadError) {
+    error.value = errorMessage(loadError, '获取运行日志失败')
+  } finally {
+    loading.value = false
+  }
+}
+
+async function handleSearch(body: Record<string, unknown>) {
+  const start = String(body.filterTimeStart || '').trim()
+  const end = String(body.filterTimeEnd || '').trim()
+  Object.keys(query).forEach((key) => {
+    if (key !== 'pageNum' && key !== 'pageSize') delete query[key]
+  })
+  Object.assign(query, body)
+  query.filterTime = start && end ? `${start} 00:00:00 - ${end} 23:59:59` : ''
+  delete query.filterTimeStart
+  delete query.filterTimeEnd
+  query.pageNum = 1
+  await load()
+}
+
+async function handleReset() {
+  Object.keys(query).forEach((key) => {
+    if (key !== 'pageNum' && key !== 'pageSize') delete query[key]
+  })
+  query.pageNum = 1
+  await load()
+}
+
+async function kill(row: JobLogRow) {
+  if (!await showNotice('确认终止该运行日志吗？')) return
+  try {
+    await killJobLog(row.id)
+    await load()
+  } catch (killError) {
+    error.value = errorMessage(killError, '终止任务失败')
+  }
+}
+
+function openDetail(row: JobLogRow) {
+  selectedLog.value = row
+  detailOpen.value = true
+}
+
+function closeDetail() {
+  detailOpen.value = false
+  selectedLog.value = null
+}
+
+onMounted(load)
 </script>
-<template><main class="job-page hk-page"><header class="job-header"><div><span>JOB LOGS</span><h1>运行日志</h1><p>查询任务触发、执行和处理结果</p></div></header><section class="hk-panel job-filter"><div class="job-filter-grid"><label>执行器<select v-model.number="query.jobGroup"><option :value="-1">全部</option><option v-for="g in groups" :key="g.id" :value="g.id">{{g.name}}</option></select></label><label>状态<select v-model.number="query.logStatus"><option :value="-1">全部</option><option :value="1">成功</option><option :value="2">失败</option><option :value="3">运行中</option></select></label><label>时间范围<input v-model="query.filterTime" placeholder="YYYY-MM-DD HH:mm:ss - ..."/></label><div class="job-filter-actions"><SystemButton variant="query" data-button-name="查询" @click="query.pageNum=1;load()">查询</SystemButton></div></div></section><section class="hk-panel job-results"><p v-if="error" class="job-error">{{error}}</p><table class="job-table"><thead><tr><th>ID</th><th>任务</th><th>触发时间</th><th>触发结果</th><th>处理时间</th><th>处理结果</th><th>操作</th></tr></thead><tbody><tr v-for="row in rows" :key="row.id"><td>{{row.id}}</td><td>{{row.jobId}}</td><td>{{row.triggerTime||'—'}}</td><td><span :class="row.triggerCode===200?'ok':'fail'">{{row.triggerCode===200?'成功':row.triggerCode>0?'失败':'未执行'}}</span></td><td>{{row.handleTime||'—'}}</td><td>{{row.handleCode===200?'成功':row.handleCode>0?'失败':'处理中'}}</td><td><SystemButton v-if="row.handleCode===0" variant="ghost" data-button-name="终止" @click="kill(row)">终止</SystemButton></td></tr></tbody></table><div v-if="loading" class="job-empty">正在加载日志...</div><div v-else-if="!rows.length" class="job-empty">暂无运行日志</div><SystemPagination v-model:page-num="query.pageNum" v-model:page-size="query.pageSize" :total="total" @change="load"/></section></main></template>
-<style scoped>.job-page{height:100%;padding:24px 30px;display:flex;flex-direction:column;gap:18px;background:#f1f5f9;color:#0f172a;overflow:auto}.job-header span{color:#0284c7;font-size:11px;font-weight:800;letter-spacing:.1em}.job-header h1{margin:5px 0;font-size:26px}.job-header p{margin:0;color:#64748b;font-size:13px}.hk-panel{border:1px solid #dbe4ee;border-radius:16px;background:#fff}.job-filter,.job-results{padding:16px}.job-filter-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:end}.job-filter label{display:grid;gap:6px;color:#334155;font-size:12px;font-weight:700}.job-filter input,.job-filter select{min-height:40px;border:1px solid #c9dbe9;border-radius:9px;padding:8px 11px}.job-filter-actions{display:flex;justify-content:flex-end}.job-results{overflow:auto}.job-table{width:100%;border-collapse:collapse;font-size:13px}.job-table th,.job-table td{padding:12px 10px;border-bottom:1px solid #e8eef3;text-align:left;white-space:nowrap}.job-table th{color:#64748b;background:#f8fbfd}.ok{color:#15803d}.fail{color:#dc2626}.job-empty{text-align:center;padding:70px;color:#94a3b8}.job-error{padding:10px;background:#fff1f2;color:#be123c}@media(max-width:700px){.job-page{padding:18px 12px}.job-filter-grid{grid-template-columns:1fr 1fr}}
+
+<template>
+  <div class="job-log-page system-standard-page">
+    <section class="hk-panel system-standard-filter-panel">
+      <SystemDynamicQueryBar :enum-service-prefix="runtimeEnv.prefixes.job" :loading="loading" :query="query" @reset="handleReset" @search="handleSearch"/>
+    </section>
+
+    <section class="hk-panel system-standard-results-panel">
+      <div class="job-log-summary"><div><p class="hk-eyebrow">运行日志总数</p><h2 class="hk-card-title">{{ total }}</h2></div></div>
+      <div class="job-log-table-wrap system-table-layout-wrap">
+        <table class="job-log-table system-table--managed">
+          <thead><tr><th data-column-code="id">日志编号</th><th data-column-code="jobId">任务编号</th><th data-column-code="jobGroup">执行器</th><th data-column-code="triggerTime">触发时间</th><th data-column-code="triggerCode">触发结果</th><th data-column-code="handleTime">处理时间</th><th data-column-code="handleCode">处理结果</th><th class="system-table-operation-column">操作</th></tr></thead>
+          <tbody>
+          <tr v-for="row in rows" :key="row.id">
+            <td>{{ row.id }}</td><td>{{ row.jobId }}</td><td>{{ row.jobGroup }}</td><td>{{ formatDisplayTime(row.triggerTime) }}</td>
+            <td><span :class="resultClass(row.triggerCode)" class="job-log-status">{{ resultLabel(row.triggerCode, '未执行') }}</span></td>
+            <td>{{ formatDisplayTime(row.handleTime) }}</td>
+            <td><span :class="resultClass(row.handleCode)" class="job-log-status">{{ resultLabel(row.handleCode, '处理中') }}</span></td>
+            <td>
+              <SystemRowActions>
+                <SystemButton data-button-name="详情" variant="ghost" @click="openDetail(row)">详情</SystemButton>
+                <SystemButton v-if="row.handleCode === 0" data-button-name="终止" variant="danger" @click="kill(row)">终止</SystemButton>
+              </SystemRowActions>
+            </td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+      <div v-if="loading" class="job-log-empty">正在加载运行日志...</div><div v-if="!loading && !hasRows" class="job-log-empty">暂无运行日志数据</div>
+      <SystemPagination v-model:page-num="query.pageNum" v-model:page-size="query.pageSize" :total="total" @change="load"/>
+    </section>
+    <JobLogDetailDialog :log="selectedLog" :open="detailOpen" @close="closeDetail"/>
+  </div>
+</template>
+
+<style scoped>
+.job-log-summary{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px}.job-log-error{margin:0 0 16px;padding:10px 12px;border-radius:10px;background:#fef2f2;color:#b91c1c}.job-log-empty{padding:28px 0 8px;color:#64748b;text-align:center}.job-log-status{display:inline-flex;align-items:center;border-radius:999px;padding:5px 9px;font-size:12px;font-weight:700}.job-log-status.is-success{background:#dcfce7;color:#166534}.job-log-status.is-failed{background:#fee2e2;color:#991b1b}.job-log-status.is-pending{background:#f1f5f9;color:#64748b}
 </style>

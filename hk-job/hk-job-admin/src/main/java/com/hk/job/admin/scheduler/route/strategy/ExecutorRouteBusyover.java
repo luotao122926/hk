@@ -1,13 +1,13 @@
 package com.hk.job.admin.scheduler.route.strategy;
 
-import com.hk.job.admin.model.JobGroup;
+import com.hk.job.admin.domain.JobGroup;
 import com.hk.job.admin.scheduler.config.JobAdminBootstrap;
 import com.hk.job.admin.scheduler.route.ExecutorRouter;
 import com.hk.job.admin.util.I18nUtil;
 import com.hk.job.core.openapi.executor.ExecutorBiz;
 import com.hk.job.core.openapi.executor.dto.IdleBeatRequest;
 import com.hk.job.core.openapi.executor.dto.TriggerRequest;
-import com.xxl.tool.response.Response;
+import com.hk.common.core.web.domain.AjaxResult;
 
 import java.util.List;
 
@@ -17,19 +17,19 @@ import java.util.List;
 public class ExecutorRouteBusyover extends ExecutorRouter {
 
     @Override
-    public Response<String> route(TriggerRequest triggerParam, JobGroup jobGroup) {
+    public AjaxResult<String> route(TriggerRequest triggerParam, JobGroup jobGroup) {
         List<String> addressList = jobGroup.getRegistryList();
 
         StringBuffer idleBeatResultSB = new StringBuffer();
         for (String address : addressList) {
             // beat
-            Response<String> idleBeatResult = null;
+            AjaxResult<String> idleBeatResult = null;
             try {
                 ExecutorBiz executorBiz = JobAdminBootstrap.getExecutorBiz(address, jobGroup);
                 idleBeatResult = executorBiz.idleBeat(new IdleBeatRequest(triggerParam.getJobId()));
             } catch (Exception e) {
                 logger.error(e.getMessage(), e);
-                idleBeatResult = Response.ofFail( ""+e );
+                idleBeatResult = AjaxResult.fail( ""+e );
             }
             idleBeatResultSB.append( (idleBeatResultSB.length()>0)?"<br><br>":"")
                     .append(I18nUtil.getString("jobconf_idleBeat") + "：")
@@ -45,7 +45,7 @@ public class ExecutorRouteBusyover extends ExecutorRouter {
             }
         }
 
-        return Response.ofFail( idleBeatResultSB.toString());
+        return AjaxResult.fail( idleBeatResultSB.toString());
     }
 
 }

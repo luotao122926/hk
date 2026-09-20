@@ -1,17 +1,172 @@
-<script setup lang="ts">
-import {onMounted, reactive, ref} from 'vue'
-import {deleteJobGroup, listJobGroups, saveJobGroup, type JobGroupRow} from '@hk/core'
-import {showNotice} from '@hk/core'
-import {SystemButton} from '@hk/ui'
+<script lang="ts" setup>
+import {runtimeEnv} from '@hk/config/runtime'
+import {computed, onMounted, reactive, ref, shallowRef} from 'vue'
+import {
+  deleteJobGroup,
+  formatDisplayTime,
+  listJobGroups,
+  saveJobGroup,
+  showNotice,
+  type JobGroupListQuery,
+  type JobGroupRow
+} from '@hk/core'
+import {SystemButton, SystemRowActions} from '@hk/ui'
 import SystemDialog from '../../../system/src/components/SystemDialog.vue'
-const rows=ref<JobGroupRow[]>([]), loading=ref(false), open=ref(false), saving=ref(false), error=ref(''), form=reactive<JobGroupRow>({appname:'',name:'',addressType:0,addressList:'',accessToken:''})
-async function load(){loading.value=true;try{rows.value=(await listJobGroups()).rows||[]}catch(e){error.value=e instanceof Error?e.message:'获取执行器失败'}finally{loading.value=false}}
-function create(){Object.assign(form,{id:undefined,appname:'',name:'',addressType:0,addressList:'',accessToken:''});open.value=true}
-function edit(row:JobGroupRow){Object.assign(form,row);open.value=true}
-async function submit(){if(!form.appname.trim()||!form.name.trim()){error.value='请输入 AppName 和名称';return} saving.value=true;try{await saveJobGroup({...form});open.value=false;await load()}catch(e){error.value=e instanceof Error?e.message:'保存执行器失败'}finally{saving.value=false}}
-async function remove(row:JobGroupRow){if(!(await showNotice(`确认删除执行器“${row.name}”吗？`)))return;try{await deleteJobGroup(row.id||0);await load()}catch(e){error.value=e instanceof Error?e.message:'删除执行器失败'}}
+import SystemDynamicQueryBar from '../../../system/src/components/SystemDynamicQueryBar.vue'
+import SystemPagination from '../../../system/src/components/SystemPagination.vue'
+import SystemSelectField from '../../../system/src/components/SystemSelectField.vue'
+
+const rows = ref<JobGroupRow[]>([])
+const total = shallowRef(0)
+const loading = shallowRef(false)
+const saving = shallowRef(false)
+const formOpen = shallowRef(false)
+const listError = shallowRef('')
+const formError = shallowRef('')
+const formTitle = shallowRef('新增执行器')
+const query = reactive<JobGroupListQuery>({pageNum: 1, pageSize: 10})
+const form = reactive<JobGroupRow>(createEmptyForm())
+const hasRows = computed(() => rows.value.length > 0)
+const addressTypeOptions = [
+  {value: 0, label: '自动注册'},
+  {value: 1, label: '手动录入'}
+]
+
+function createEmptyForm(): JobGroupRow {
+  return {appname: '', name: '', addressType: 0, addressList: '', accessToken: ''}
+}
+
+function errorMessage(error: unknown, fallback: string) {
+  return error instanceof Error ? error.message : fallback
+}
+
+async function load() {
+  loading.value = true
+  listError.value = ''
+  try {
+    const response = await listJobGroups(query)
+    rows.value = response.rows || []
+    total.value = response.total || 0
+  } catch (error) {
+    listError.value = errorMessage(error, '获取执行器失败')
+  } finally {
+    loading.value = false
+  }
+}
+
+async function handleSearch(body: Record<string, unknown>) {
+  Object.keys(query).forEach((key) => {
+    if (key !== 'pageNum' && key !== 'pageSize') delete query[key]
+  })
+  Object.assign(query, body)
+  query.pageNum = 1
+  await load()
+}
+
+async function handleReset() {
+  Object.keys(query).forEach((key) => {
+    if (key !== 'pageNum' && key !== 'pageSize') delete query[key]
+  })
+  query.pageNum = 1
+  await load()
+}
+
+function openCreateForm() {
+  Object.assign(form, createEmptyForm())
+  formTitle.value = '新增执行器'
+  formError.value = ''
+  formOpen.value = true
+}
+
+function openEditForm(row: JobGroupRow) {
+  Object.assign(form, createEmptyForm(), row)
+  formTitle.value = '编辑执行器'
+  formError.value = ''
+  formOpen.value = true
+}
+
+function closeForm() {
+  if (saving.value) return
+  formOpen.value = false
+  formError.value = ''
+}
+
+async function submitForm() {
+  formError.value = ''
+  if (!form.appname.trim() || !form.name.trim()) {
+    formError.value = '请输入 AppName 和执行器名称'
+    return
+  }
+  saving.value = true
+  try {
+    await saveJobGroup({...form})
+    formOpen.value = false
+    await load()
+  } catch (error) {
+    formError.value = errorMessage(error, '保存执行器失败')
+  } finally {
+    saving.value = false
+  }
+}
+
+async function removeExecutor(row: JobGroupRow) {
+  if (!await showNotice(`确认删除执行器“${row.name}”吗？`)) return
+  try {
+    await deleteJobGroup(row.id || 0)
+    await load()
+  } catch (error) {
+    listError.value = errorMessage(error, '删除执行器失败')
+  }
+}
+
 onMounted(load)
 </script>
-<template><main class="job-page hk-page"><header class="job-header"><div><span>JOB EXECUTORS</span><h1>执行器管理</h1><p>维护执行器注册信息与访问令牌</p></div><SystemButton variant="primary" data-button-name="新增" @click="create">新增执行器</SystemButton></header><section class="hk-panel job-results"><p v-if="error" class="job-error">{{error}}</p><table class="job-table"><thead><tr><th>ID</th><th>AppName</th><th>名称</th><th>注册方式</th><th>地址</th><th>更新时间</th><th>操作</th></tr></thead><tbody><tr v-for="row in rows" :key="row.id"><td>{{row.id}}</td><td>{{row.appname}}</td><td>{{row.name}}</td><td>{{row.addressType===0?'自动注册':'手动录入'}}</td><td>{{row.addressList||'—'}}</td><td>{{row.updateTime||'—'}}</td><td><SystemButton variant="ghost" data-button-name="编辑" @click="edit(row)">编辑</SystemButton><SystemButton variant="danger" data-button-name="删除" @click="remove(row)">删除</SystemButton></td></tr></tbody></table><div v-if="loading" class="job-empty">正在加载执行器...</div><div v-else-if="!rows.length" class="job-empty">暂无执行器</div></section><SystemDialog :open="open" title="执行器" eyebrow="JOB EXECUTOR" :loading="saving" @close="open=false" @submit="submit"><div class="job-form"><label>AppName<input v-model.trim="form.appname" maxlength="64"/></label><label>名称<input v-model.trim="form.name" maxlength="64"/></label><label>注册方式<select v-model.number="form.addressType"><option :value="0">自动注册</option><option :value="1">手动录入</option></select></label><label>访问令牌<input v-model.trim="form.accessToken" maxlength="50"/></label><label class="job-form__wide">地址列表<textarea v-model.trim="form.addressList" rows="3" placeholder="多个地址使用逗号分隔"/></label></div></SystemDialog></main></template>
-<style scoped>.job-page{height:100%;padding:24px 30px;display:flex;flex-direction:column;gap:18px;background:#f1f5f9;color:#0f172a;overflow:auto}.job-header{display:flex;align-items:flex-end;justify-content:space-between}.job-header span{color:#0284c7;font-size:11px;font-weight:800;letter-spacing:.1em}.job-header h1{margin:5px 0;font-size:26px}.job-header p{margin:0;color:#64748b;font-size:13px}.hk-panel{border:1px solid #dbe4ee;border-radius:16px;background:#fff}.job-results{padding:16px;overflow:auto}.job-table{width:100%;border-collapse:collapse;font-size:13px}.job-table th,.job-table td{padding:12px 10px;border-bottom:1px solid #e8eef3;text-align:left;white-space:nowrap}.job-table th{color:#64748b;font-size:12px;background:#f8fbfd}.job-empty{text-align:center;padding:70px;color:#94a3b8}.job-error{padding:10px;background:#fff1f2;color:#be123c}.job-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.job-form label{display:grid;gap:6px;color:#334155;font-size:12px;font-weight:700}.job-form input,.job-form select,.job-form textarea{box-sizing:border-box;width:100%;min-height:40px;border:1px solid #c9dbe9;border-radius:9px;padding:8px 11px;font:inherit}.job-form__wide{grid-column:1/-1}@media(max-width:700px){.job-page{padding:18px 12px}.job-form{grid-template-columns:1fr}.job-form__wide{grid-column:auto}}
+
+<template>
+  <div class="executor-page system-standard-page">
+    <section class="hk-panel system-standard-filter-panel">
+      <SystemDynamicQueryBar :enum-service-prefix="runtimeEnv.prefixes.job" :loading="loading" :query="query" @reset="handleReset" @search="handleSearch">
+        <template #actions>
+          <SystemButton data-button-name="新增" variant="primary" @click="openCreateForm">新增</SystemButton>
+        </template>
+      </SystemDynamicQueryBar>
+    </section>
+
+    <section class="hk-panel system-standard-results-panel">
+      <div class="executor-summary">
+        <div><p class="hk-eyebrow">执行器总数</p><h2 class="hk-card-title">{{ total }}</h2></div>
+      </div>
+      <div class="executor-table-wrap system-table-layout-wrap">
+        <table class="executor-table system-table--managed">
+          <thead><tr><th data-column-code="id">执行器编号</th><th data-column-code="appname">AppName</th><th data-column-code="name">执行器名称</th><th data-column-code="addressType">注册方式</th><th data-column-code="addressList">地址列表</th><th data-column-code="updateTime">更新时间</th><th class="system-table-operation-column">操作</th></tr></thead>
+          <tbody>
+          <tr v-for="row in rows" :key="row.id">
+            <td>{{ row.id }}</td><td>{{ row.appname }}</td><td>{{ row.name }}</td>
+            <td>{{ row.addressType === 0 ? '自动注册' : '手动录入' }}</td>
+            <td>{{ row.addressList || '-' }}</td><td>{{ formatDisplayTime(row.updateTime) }}</td>
+            <td><SystemRowActions><SystemButton data-button-name="编辑" variant="ghost" @click="openEditForm(row)">编辑</SystemButton><SystemButton data-button-name="删除" variant="danger" @click="removeExecutor(row)">删除</SystemButton></SystemRowActions></td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+      <div v-if="loading" class="executor-empty">正在加载执行器...</div>
+      <div v-if="!loading && !hasRows" class="executor-empty">暂无执行器数据</div>
+      <SystemPagination v-model:page-num="query.pageNum" v-model:page-size="query.pageSize" :total="total" @change="load"/>
+    </section>
+
+    <SystemDialog :loading="saving" :open="formOpen" :title="formTitle" eyebrow="JOB EXECUTOR" @close="closeForm" @submit="submitForm">
+      <p v-if="formError" class="system-dialog-error">{{ formError }}</p>
+      <div class="system-dialog-grid">
+        <label class="system-dialog-field" data-column-code="appname"><span>AppName</span><input v-model.trim="form.appname" maxlength="64"/></label>
+        <label class="system-dialog-field" data-column-code="name"><span>执行器名称</span><input v-model.trim="form.name" maxlength="64"/></label>
+        <label class="system-dialog-field" data-column-code="addressType"><span>注册方式</span><SystemSelectField v-model="form.addressType" :clearable="false" :options="addressTypeOptions"/></label>
+        <label class="system-dialog-field" data-column-code="accessToken"><span>访问令牌</span><input v-model.trim="form.accessToken" maxlength="50"/></label>
+        <label class="system-dialog-field system-dialog-field--full" data-column-code="addressList"><span>地址列表</span><textarea v-model.trim="form.addressList" placeholder="多个地址使用逗号分隔" rows="3"/></label>
+      </div>
+    </SystemDialog>
+  </div>
+</template>
+
+<style scoped>
+.executor-summary{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px}.executor-error{margin:0 0 16px;padding:10px 12px;border-radius:10px;background:#fef2f2;color:#b91c1c}.executor-empty{padding:28px 0 8px;color:#64748b;text-align:center}
 </style>

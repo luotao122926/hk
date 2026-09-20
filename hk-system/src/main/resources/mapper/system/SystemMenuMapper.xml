@@ -68,6 +68,13 @@
         </foreach>
     </delete>
 
+    <delete id="deleteByMenuIds">
+        delete from sys_system_menu where menu_id in
+        <foreach collection="menuIds" item="menuId" open="(" separator="," close=")">
+            #{menuId}
+        </foreach>
+    </delete>
+
     <delete id="deleteSystemMenuBySystemIdAndMenuId">
         delete
         from sys_system_menu

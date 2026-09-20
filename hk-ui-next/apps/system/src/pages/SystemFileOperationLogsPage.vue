@@ -52,7 +52,7 @@ onMounted(fetchLogs)
             description="查询文件上传、下载及存储操作记录。">
     <div class="system-standard-page log-page">
       <section class="hk-panel system-standard-filter-panel">
-        <SystemDynamicQueryBar :loading="loading" :query="query" @reset="reset" @search="search">
+        <SystemDynamicQueryBar :enum-service-prefix="runtimeEnv.prefixes.system" :loading="loading" :query="query" @reset="reset" @search="search">
           <template #moreActions>
             <SystemExcelActions
                 :has-rows="rows.length > 0"
@@ -71,8 +71,7 @@ onMounted(fetchLogs)
           <div><p class="hk-eyebrow">日志总数</p>
             <h2 class="hk-card-title">{{ total }}</h2></div>
         </div>
-        <p v-if="errorMessage" class="log-error">{{ errorMessage }}</p>
-        <div v-if="rows.length" class="log-table-wrap system-table-layout-wrap">
+        <div class="log-table-wrap system-table-layout-wrap">
           <table class="log-table system-table--managed">
             <thead>
             <tr>
@@ -112,7 +111,7 @@ onMounted(fetchLogs)
             </tbody>
           </table>
         </div>
-        <div v-else-if="!loading" class="log-empty">暂无上传文件日志</div>
+        <div v-if="!loading && !rows.length" class="log-empty">暂无上传文件日志</div>
         <SystemPagination v-model:page-num="query.pageNum" v-model:page-size="query.pageSize" :total="total"
                           @change="fetchLogs"/>
       </section>

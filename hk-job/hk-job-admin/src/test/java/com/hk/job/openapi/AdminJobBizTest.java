@@ -6,8 +6,8 @@ import com.hk.job.core.openapi.admin.dto.JobAddRequest;
 import com.hk.job.core.openapi.admin.dto.JobOperateRequest;
 import com.hk.job.core.openapi.admin.dto.JobTriggerRequest;
 import com.hk.job.core.openapi.admin.dto.JobUpdateRequest;
-import com.xxl.tool.http.HttpTool;
-import com.xxl.tool.response.Response;
+import com.hk.job.core.util.JobHttpClient;
+import com.hk.common.core.web.domain.AjaxResult;
 import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -30,7 +30,7 @@ public class AdminJobBizTest {
     private AdminJobBiz buildClient() {
         String finalUrl = addressUrl + "/api";
 
-        return HttpTool.createClient()
+        return JobHttpClient.create()
                 .url(finalUrl)
                 .timeout(3 * 1000)
                 .header(Const.JOB_ACCESS_TOKEN, accessToken)
@@ -58,7 +58,7 @@ public class AdminJobBizTest {
         request.setExecutorFailRetryCount(0);
         request.setGlueType("BEAN");
 
-        Response<String> returnT = adminJobBiz.addJob(request);
+        AjaxResult<String> returnT = adminJobBiz.addJob(request);
         assertTrue(returnT.isSuccess());
         assertNotNull(returnT.getData());
         jobId = Integer.parseInt(returnT.getData());
@@ -84,7 +84,7 @@ public class AdminJobBizTest {
         request.setExecutorFailRetryCount(0);
         request.setGlueType("BEAN");
 
-        Response<String> returnT = adminJobBiz.updateJob(request);
+        AjaxResult<String> returnT = adminJobBiz.updateJob(request);
         logger.info("updateJob response: {}", returnT);
         assertTrue(returnT.isSuccess());
     }
@@ -96,7 +96,7 @@ public class AdminJobBizTest {
         JobOperateRequest request = new JobOperateRequest();
         request.setId(jobId);
 
-        Response<String> returnT = adminJobBiz.startJob(request);
+        AjaxResult<String> returnT = adminJobBiz.startJob(request);
         logger.info("startJob response: {}", returnT);
         assertTrue(returnT.isSuccess());
     }
@@ -108,7 +108,7 @@ public class AdminJobBizTest {
         JobOperateRequest request = new JobOperateRequest();
         request.setId(jobId);
 
-        Response<String> returnT = adminJobBiz.stopJob(request);
+        AjaxResult<String> returnT = adminJobBiz.stopJob(request);
         logger.info("stopJob response: {}", returnT);
         assertTrue(returnT.isSuccess());
     }
@@ -120,7 +120,7 @@ public class AdminJobBizTest {
         JobTriggerRequest request = new JobTriggerRequest();
         request.setId(jobId);
 
-        Response<String> returnT = adminJobBiz.triggerJob(request);
+        AjaxResult<String> returnT = adminJobBiz.triggerJob(request);
         logger.info("triggerJob response: {}", returnT);
         assertTrue(returnT.isSuccess());
     }
@@ -132,7 +132,7 @@ public class AdminJobBizTest {
         JobOperateRequest request = new JobOperateRequest();
         request.setId(jobId);
 
-        Response<String> returnT = adminJobBiz.removeJob(request);
+        AjaxResult<String> returnT = adminJobBiz.removeJob(request);
         logger.info("removeJob response: {}", returnT);
         assertTrue(returnT.isSuccess());
     }

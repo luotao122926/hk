@@ -13,6 +13,11 @@ import com.hk.system.service.support.ColumnDataSourceParamsValidator;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.ObjectNode;
 
 import java.util.*;
 
@@ -24,6 +29,17 @@ import java.util.*;
  */
 @Service
 public class ColumnServiceImpl extends BatchServiceImpl<ColumnMapper, Column> implements IColumnService {
+
+    /**
+     * 静态数组允许配置的最大选项数量。
+     */
+    private static final int MAX_ARRAY_OPTION_COUNT = 100;
+
+    /**
+     * 静态数组选项允许出现的属性。
+     */
+    private static final Set<String> ARRAY_OPTION_FIELDS = Set.of("label", "value");
+
     @Resource
     private ColumnMapper columnMapper;
 
@@ -41,6 +57,9 @@ public class ColumnServiceImpl extends BatchServiceImpl<ColumnMapper, Column> im
      */
     @Resource
     private ColumnDataSourceParamsValidator dataSourceParamsValidator;
+
+    @Resource
+    private ObjectMapper objectMapper;
 
     public List<Column> selectColumnList(Column query) {
         return columnMapper.selectColumnList(query);
@@ -141,7 +160,7 @@ public class ColumnServiceImpl extends BatchServiceImpl<ColumnMapper, Column> im
             return ColumnDataType.valueOf(normalized).name();
         } catch (IllegalArgumentException exception) {
             throw new ServiceException(
-                    "列数据类型仅支持 STRING、NUMBER、ENUM、API、BOOLEAN、DATE、DATA_INTERVAL、DATETIME");
+                    "列数据类型仅支持 STRING、NUMBER、ENUM、ARRAY、API、BOOLEAN、DATE、DATA_INTERVAL、DATETIME");
         }
     }
 
@@ -184,8 +203,86 @@ public class ColumnServiceImpl extends BatchServiceImpl<ColumnMapper, Column> im
             column.setDataSourceParams(dataSourceParamsValidator.normalize(column.getDataSourceParams()));
             return;
         }
+        if (ColumnDataType.ARRAY.name().equals(dataType)) {
+            column.setDataSource(normalizeArrayDataSource(column.getDataSource()));
+            column.setDataSourceParams(null);
+            return;
+        }
         column.setDataSource(null);
         column.setDataSourceParams(null);
+    }
+
+    /**
+     * 校验并规范化静态数组数据来源。
+     *
+     * @param dataSource 静态选项 JSON
+     * @return 规范化后的静态选项 JSON
+     * @throws ServiceException 配置为空、结构错误或选项值重复时抛出
+     */
+    private String normalizeArrayDataSource(String dataSource) {
+        if (StringUtils.isBlank(dataSource)) {
+            throw new ServiceException("ARRAY 类型的数据来源不能为空");
+        }
+        try {
+            JsonNode root = objectMapper.readTree(dataSource);
+            if (!(root instanceof ArrayNode arrayNode) || arrayNode.size() == 0) {
+                throw new ServiceException("ARRAY 数据来源必须为非空 JSON 数组");
+            }
+            if (arrayNode.size() > MAX_ARRAY_OPTION_COUNT) {
+                throw new ServiceException("ARRAY 数据来源最多允许配置100项");
+            }
+            Set<String> values = new HashSet<>();
+            for (int index = 0; index < arrayNode.size(); index++) {
+                normalizeArrayOption(arrayNode.get(index), index, values);
+            }
+            return objectMapper.writeValueAsString(root);
+        } catch (JacksonException exception) {
+            throw new ServiceException("ARRAY 数据来源不是有效的 JSON");
+        }
+    }
+
+    /**
+     * 校验并规范化单个静态数组选项。
+     *
+     * @param node   静态选项节点
+     * @param index  静态选项序号
+     * @param values 已使用的选项值
+     * @throws ServiceException 选项结构、文本或值不合法时抛出
+     */
+    private void normalizeArrayOption(JsonNode node, int index, Set<String> values) {
+        int displayIndex = index + 1;
+        if (!(node instanceof ObjectNode objectNode)) {
+            throw new ServiceException("第" + displayIndex + "项 ARRAY 配置必须为 JSON 对象");
+        }
+        for (String field : objectNode.propertyNames()) {
+            if (!ARRAY_OPTION_FIELDS.contains(field)) {
+                throw new ServiceException("第" + displayIndex + "项 ARRAY 配置包含未知属性: " + field);
+            }
+        }
+        JsonNode labelNode = objectNode.get("label");
+        if (labelNode == null || !labelNode.isTextual() || StringUtils.isBlank(labelNode.asText())) {
+            throw new ServiceException("第" + displayIndex + "项 ARRAY 配置的显示文本不能为空");
+        }
+        String label = labelNode.asText().trim();
+        if (label.length() > 100) {
+            throw new ServiceException("第" + displayIndex + "项 ARRAY 配置的显示文本不能超过100个字符");
+        }
+        objectNode.put("label", label);
+        JsonNode valueNode = objectNode.get("value");
+        if (valueNode == null || (!valueNode.isTextual() && !valueNode.isNumber())) {
+            throw new ServiceException("第" + displayIndex + "项 ARRAY 配置的选项值仅支持字符串或数字");
+        }
+        if (valueNode.isTextual()) {
+            String value = valueNode.asText().trim();
+            if (StringUtils.isBlank(value)) {
+                throw new ServiceException("第" + displayIndex + "项 ARRAY 配置的选项值不能为空");
+            }
+            objectNode.put("value", value);
+        }
+        String valueKey = valueNode.isNumber() ? "NUMBER:" + valueNode.asText() : "STRING:" + valueNode.asText().trim();
+        if (!values.add(valueKey)) {
+            throw new ServiceException("ARRAY 配置的选项值不能重复: " + valueNode.asText());
+        }
     }
 
     /**

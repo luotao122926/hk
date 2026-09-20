@@ -3,7 +3,7 @@
 	"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hk.job.admin.mapper.JobLogReportMapper">
 	
-	<resultMap id="JobLogReport" type="com.hk.job.admin.model.JobLogReport" >
+	<resultMap id="JobLogReport" type="com.hk.job.admin.domain.JobLogReport" >
 		<result column="id" property="id" />
 	    <result column="trigger_day" property="triggerDay" />
 		<result column="running_count" property="runningCount" />
@@ -11,6 +11,8 @@
 	    <result column="fail_count" property="failCount" />
 		<result column="update_time" property="updateTime" />
 	</resultMap>
+
+	<resultMap id="JobLogReportVO" type="com.hk.job.admin.domain.vo.JobLogReportVO" extends="JobLogReport" />
 
 	<sql id="jobLogReportColumns">
 		t.id,
@@ -21,8 +23,8 @@
 		t.update_time
 	</sql>
 
-	<insert id="saveOrUpdate" parameterType="com.hk.job.admin.model.JobLogReport" useGeneratedKeys="true" keyProperty="id" >
-		INSERT INTO hk_job_log_report (
+	<insert id="saveOrUpdate" parameterType="com.hk.job.admin.domain.JobLogReport" useGeneratedKeys="true" keyProperty="id" >
+		INSERT INTO job_log_report (
 			`trigger_day`,
 			`running_count`,
 			`suc_count`,
@@ -42,19 +44,19 @@
 			`update_time` = #{updateTime}
 	</insert>
 
-	<select id="queryLogReport" resultMap="JobLogReport">
+	<select id="queryLogReport" parameterType="com.hk.job.admin.domain.dto.JobLogReportDTO" resultMap="JobLogReportVO">
 		SELECT <include refid="jobLogReportColumns" />
-		FROM hk_job_log_report AS t
+		FROM job_log_report AS t
 		WHERE t.trigger_day between #{triggerDayFrom} and #{triggerDayTo}
 		ORDER BY t.trigger_day ASC
 	</select>
 
-	<select id="queryLogReportTotal" resultMap="JobLogReport">
+	<select id="queryLogReportTotal" resultMap="JobLogReportVO">
 		SELECT
 			SUM(running_count) running_count,
 			SUM(suc_count) suc_count,
 			SUM(fail_count) fail_count
-		FROM hk_job_log_report AS t
+		FROM job_log_report AS t
 	</select>
 
 </mapper>

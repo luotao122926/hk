@@ -1,8 +1,8 @@
 package com.hk.job.admin.util;
 
 import com.hk.job.core.constant.ExecutorBlockStrategyEnum;
-import com.xxl.tool.core.PropTool;
-import com.xxl.tool.json.GsonTool;
+import com.hk.common.core.utils.PropertiesUtils;
+import com.hk.job.core.util.JobJsonUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.InitializingBean;
@@ -42,7 +42,7 @@ public class I18nUtil implements InitializingBean {
     /**
      * 国际化语言标识。
      */
-    @Value("${xxl.job.i18n}")
+    @Value("${hk.job.i18n}")
     private String i18n;
 
     /**
@@ -77,7 +77,7 @@ public class I18nUtil implements InitializingBean {
         }
         String language = getInstance().getI18n();
         String i18nFile = MessageFormat.format("i18n/message_{0}.properties", language);
-        properties = PropTool.loadProp(i18nFile);
+        properties = PropertiesUtils.loadFromClasspath(i18nFile);
         return properties;
     }
 
@@ -117,7 +117,7 @@ public class I18nUtil implements InitializingBean {
                 result.put(key, resources.getProperty(key));
             }
         }
-        return GsonTool.toJson(result);
+        return JobJsonUtils.toJson(result);
     }
 
     /**

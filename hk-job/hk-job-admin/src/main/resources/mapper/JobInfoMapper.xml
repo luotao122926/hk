@@ -3,7 +3,7 @@
 	"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hk.job.admin.mapper.JobInfoMapper">
 
-	<resultMap id="JobInfo" type="com.hk.job.admin.model.JobInfo" >
+	<resultMap id="JobInfo" type="com.hk.job.admin.domain.JobInfo" >
 		<result column="id" property="id" />
 
 		<result column="job_group" property="jobGroup" />
@@ -38,6 +38,8 @@
 		<result column="trigger_next_time" property="triggerNextTime" />
 	</resultMap>
 
+	<resultMap id="JobInfoVO" type="com.hk.job.admin.domain.vo.JobInfoVO" extends="JobInfo" />
+
 	<sql id="jobInfoColumns">
 		t.id,
 		t.job_group,
@@ -65,9 +67,9 @@
 		t.trigger_next_time
 	</sql>
 
-	<select id="pageList" parameterType="java.util.HashMap" resultMap="JobInfo">
+	<select id="pageList" parameterType="com.hk.job.admin.domain.dto.JobInfoDTO" resultMap="JobInfoVO">
 		SELECT <include refid="jobInfoColumns" />
-		FROM hk_job_info AS t
+		FROM job_info AS t
 		<trim prefix="WHERE" prefixOverrides="AND | OR" >
 			<if test="jobGroup gt 0">
 				AND t.job_group = #{jobGroup}
@@ -89,9 +91,9 @@
 		LIMIT #{offset}, #{pagesize}
 	</select>
 
-	<select id="pageListCount" parameterType="java.util.HashMap" resultType="int">
+	<select id="pageListCount" parameterType="com.hk.job.admin.domain.dto.JobInfoDTO" resultType="int">
 		SELECT count(1)
-		FROM hk_job_info AS t
+		FROM job_info AS t
 		<trim prefix="WHERE" prefixOverrides="AND | OR" >
 			<if test="jobGroup gt 0">
 				AND t.job_group = #{jobGroup}
@@ -111,8 +113,8 @@
 		</trim>
 	</select>
 
-	<insert id="save" parameterType="com.hk.job.admin.model.JobInfo" useGeneratedKeys="true" keyProperty="id" >
-		INSERT INTO hk_job_info (
+	<insert id="save" parameterType="com.hk.job.admin.domain.JobInfo" useGeneratedKeys="true" keyProperty="id" >
+		INSERT INTO job_info (
 			job_group,
 			name,
 			add_time,
@@ -165,12 +167,12 @@
 
 	<select id="loadById" parameterType="java.util.HashMap" resultMap="JobInfo">
 		SELECT <include refid="jobInfoColumns" />
-		FROM hk_job_info AS t
+		FROM job_info AS t
 		WHERE t.id = #{id}
 	</select>
 
-	<update id="update" parameterType="com.hk.job.admin.model.JobInfo" >
-		UPDATE hk_job_info
+	<update id="update" parameterType="com.hk.job.admin.domain.JobInfo" >
+		UPDATE job_info
 		SET
 			job_group = #{jobGroup},
 			name = #{name},
@@ -199,33 +201,33 @@
 
 	<delete id="delete" parameterType="java.util.HashMap">
 		DELETE
-		FROM hk_job_info
+		FROM job_info
 		WHERE id = #{id}
 	</delete>
 
 	<select id="getJobsByGroup" parameterType="java.util.HashMap" resultMap="JobInfo">
 		SELECT <include refid="jobInfoColumns" />
-		FROM hk_job_info AS t
+		FROM job_info AS t
 		WHERE t.job_group = #{jobGroup}
 	</select>
 
 	<select id="findAllCount" resultType="int">
 		SELECT count(1)
-		FROM hk_job_info
+		FROM job_info
 	</select>
 
 
 	<select id="scheduleJobQuery" parameterType="java.util.HashMap" resultMap="JobInfo">
 		SELECT <include refid="jobInfoColumns" />
-		FROM hk_job_info AS t
+		FROM job_info AS t
 		WHERE t.trigger_status = 1
 			and t.trigger_next_time <![CDATA[ <= ]]> #{maxNextTime}
 		ORDER BY id ASC
 		LIMIT #{pagesize}
 	</select>
 
-	<update id="scheduleUpdate" parameterType="com.hk.job.admin.model.JobInfo"  >
-		UPDATE hk_job_info
+	<update id="scheduleUpdate" parameterType="com.hk.job.admin.domain.JobInfo"  >
+		UPDATE job_info
 		SET
 			trigger_last_time = #{triggerLastTime},
 			trigger_next_time = #{triggerNextTime}
@@ -237,7 +239,7 @@
 	</update>
 
 	<update id="scheduleBatchUpdate" parameterType="java.util.List">
-		UPDATE hk_job_info
+		UPDATE job_info
 		SET
 			trigger_last_time = CASE id
 			<foreach collection="list" item="item" separator=" ">

@@ -80,6 +80,13 @@
         </foreach>
     </delete>
 
+    <delete id="deleteByMenuIds">
+        delete from sys_page_btn where menu_id in
+        <foreach collection="menuIds" item="menuId" open="(" separator="," close=")">
+            #{menuId}
+        </foreach>
+    </delete>
+
     <sql id="batchUpdateSet">
         system_id
         = system_id

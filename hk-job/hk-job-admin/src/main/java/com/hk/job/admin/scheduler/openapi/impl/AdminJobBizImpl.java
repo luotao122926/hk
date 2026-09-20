@@ -1,16 +1,15 @@
 package com.hk.job.admin.scheduler.openapi.impl;
 
 import com.hk.common.core.web.domain.AjaxResult;
-import com.hk.job.admin.model.JobInfo;
+import com.hk.job.admin.domain.dto.JobInfoDTO;
 import com.hk.job.admin.service.IJobService;
 import com.hk.job.core.openapi.admin.AdminJobBiz;
 import com.hk.job.core.openapi.admin.dto.JobAddRequest;
 import com.hk.job.core.openapi.admin.dto.JobOperateRequest;
 import com.hk.job.core.openapi.admin.dto.JobTriggerRequest;
 import com.hk.job.core.openapi.admin.dto.JobUpdateRequest;
-import com.xxl.tool.concurrent.TokenBucket;
-import com.xxl.tool.response.Response;
-import com.xxl.tool.response.ResponseCode;
+import com.hk.common.core.concurrent.TokenBucket;
+
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
@@ -39,15 +38,15 @@ public class AdminJobBizImpl implements AdminJobBiz {
     private final TokenBucket tokenBucket = TokenBucket.create(100, Duration.ofSeconds(30));
 
     @Override
-    public Response<String> addJob(JobAddRequest request) {
+    public AjaxResult<String> addJob(JobAddRequest request) {
 
         // rate limit
         if (!tokenBucket.tryAcquire(1, Duration.ofMillis(1000L))) {
-            return Response.of(ResponseCode.CODE_502.getCode(), "Too many requests, please try again later.");
+            return new AjaxResult<>(502, "Too many requests, please try again later.");
         }
 
         // convert JobAddRequest to JobInfo
-        JobInfo jobInfo = new JobInfo();
+        JobInfoDTO jobInfo = new JobInfoDTO();
         jobInfo.setJobGroup(request.getJobGroup());
         jobInfo.setName(request.getName());
         jobInfo.setAuthor(request.getAuthor());
@@ -71,15 +70,15 @@ public class AdminJobBizImpl implements AdminJobBiz {
     }
 
     @Override
-    public Response<String> updateJob(JobUpdateRequest request) {
+    public AjaxResult<String> updateJob(JobUpdateRequest request) {
 
         // rate limit
         if (!tokenBucket.tryAcquire(1, Duration.ofMillis(1000L))) {
-            return Response.of(ResponseCode.CODE_502.getCode(), "Too many requests, please try again later.");
+            return new AjaxResult<>(502, "Too many requests, please try again later.");
         }
 
         // convert JobUpdateRequest to JobInfo
-        JobInfo jobInfo = new JobInfo();
+        JobInfoDTO jobInfo = new JobInfoDTO();
         jobInfo.setId(request.getId());
         jobInfo.setJobGroup(0);
         jobInfo.setName(request.getName());
@@ -104,44 +103,44 @@ public class AdminJobBizImpl implements AdminJobBiz {
     }
 
     @Override
-    public Response<String> removeJob(JobOperateRequest request) {
+    public AjaxResult<String> removeJob(JobOperateRequest request) {
 
         // rate limit
         if (!tokenBucket.tryAcquire(1, Duration.ofMillis(1000L))) {
-            return Response.of(ResponseCode.CODE_502.getCode(), "Too many requests, please try again later.");
+            return new AjaxResult<>(502, "Too many requests, please try again later.");
         }
 
         return toProtocolResponse(jobService.remove(request.getId(), OPENAPI_OPERATOR));
     }
 
     @Override
-    public Response<String> startJob(JobOperateRequest request) {
+    public AjaxResult<String> startJob(JobOperateRequest request) {
 
         // rate limit
         if (!tokenBucket.tryAcquire(1, Duration.ofMillis(1000L))) {
-            return Response.of(ResponseCode.CODE_502.getCode(), "Too many requests, please try again later.");
+            return new AjaxResult<>(502, "Too many requests, please try again later.");
         }
 
         return toProtocolResponse(jobService.start(request.getId(), OPENAPI_OPERATOR));
     }
 
     @Override
-    public Response<String> stopJob(JobOperateRequest request) {
+    public AjaxResult<String> stopJob(JobOperateRequest request) {
 
         // rate limit
         if (!tokenBucket.tryAcquire(1, Duration.ofMillis(1000L))) {
-            return Response.of(ResponseCode.CODE_502.getCode(), "Too many requests, please try again later.");
+            return new AjaxResult<>(502, "Too many requests, please try again later.");
         }
 
         return toProtocolResponse(jobService.stop(request.getId(), OPENAPI_OPERATOR));
     }
 
     @Override
-    public Response<String> triggerJob(JobTriggerRequest request) {
+    public AjaxResult<String> triggerJob(JobTriggerRequest request) {
 
         // rate limit
         if (!tokenBucket.tryAcquire(1, Duration.ofMillis(1000L))) {
-            return Response.of(ResponseCode.CODE_502.getCode(), "Too many requests, please try again later.");
+            return new AjaxResult<>(502, "Too many requests, please try again later.");
         }
 
         return toProtocolResponse(jobService.trigger(
@@ -158,8 +157,8 @@ public class AdminJobBizImpl implements AdminJobBiz {
      * @param <T> 响应数据类型
      * @return HK-JOB 协议响应
      */
-    private <T> Response<T> toProtocolResponse(AjaxResult<T> result) {
-        return Response.of(result.getCode(), result.getMsg(), result.getData());
+    private <T> AjaxResult<T> toProtocolResponse(AjaxResult<T> result) {
+        return new AjaxResult<>(result.getCode(), result.getMsg(), result.getData());
     }
 
 }

@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import {runtimeEnv} from '@hk/config/runtime'
 import {onMounted, ref} from 'vue'
 import {formatDisplayTime, listProductGroupOptions, type ProductGroupRow, showNotice} from '@hk/core'
 import {SystemButton, SystemRowActions} from '@hk/ui'
@@ -59,7 +60,7 @@ onMounted(() => Promise.all([fetchItems(), fetchProductGroups()]))
     </header>
 
     <section class="hk-panel material-toolbar basic-data-toolbar system-standard-filter-panel">
-      <SystemDynamicQueryBar :loading="loading" :query="query" @reset="handleReset" @search="handleSearch">
+      <SystemDynamicQueryBar :enum-service-prefix="runtimeEnv.prefixes.basicData" :loading="loading" :query="query" @reset="handleReset" @search="handleSearch">
         <template #actions>
           <SystemButton data-button-name="新增" variant="primary" @click="openCreateForm">新增</SystemButton>
         </template>
@@ -71,7 +72,6 @@ onMounted(() => Promise.all([fetchItems(), fetchProductGroups()]))
     </section>
 
     <section class="hk-panel material-results basic-data-results system-standard-results-panel">
-      <p v-if="listError" class="material-results__error">{{ listError }}</p>
       <div class="material-table-wrap basic-data-table-wrap system-table-layout-wrap">
         <table class="material-table">
           <thead>

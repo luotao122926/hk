@@ -1,7 +1,12 @@
 package com.hk.job.admin.controller;
 
-import com.hk.job.admin.model.JobGroup;
-import com.hk.job.admin.model.JobRegistry;
+import com.hk.job.admin.domain.JobGroup;
+import com.hk.job.admin.convert.JobGroupConvert;
+import com.hk.job.admin.domain.dto.JobGroupDTO;
+import com.hk.job.admin.domain.dto.JobInfoDTO;
+import com.hk.job.admin.domain.dto.JobRegistryDTO;
+import com.hk.job.admin.domain.vo.JobGroupVO;
+import com.hk.job.admin.domain.vo.JobRegistryVO;
 import com.hk.job.admin.util.I18nUtil;
 import com.hk.job.admin.mapper.JobGroupMapper;
 import com.hk.job.admin.mapper.JobInfoMapper;
@@ -9,15 +14,15 @@ import com.hk.job.admin.mapper.JobRegistryMapper;
 import com.hk.job.admin.util.XssUtil;
 import com.hk.job.core.constant.Const;
 import com.hk.job.core.constant.RegistTypeEnum;
-import com.xxl.tool.core.CollectionTool;
-import com.xxl.tool.core.StringTool;
-import com.xxl.tool.http.HttpTool;
+import com.hk.common.core.utils.StringUtils;
+import com.hk.common.core.model.LabelValue;
 import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.core.web.page.TableDataInfo;
 import com.hk.common.core.web.controller.BaseController;
 import jakarta.annotation.Resource;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
@@ -40,6 +45,8 @@ public class JobGroupController extends BaseController {
 	public JobGroupMapper jobGroupMapper;
 	@Resource
 	private JobRegistryMapper jobRegistryMapper;
+	@Resource
+	private JobGroupConvert jobGroupConvert;
 
 	@RequestMapping
 	public AjaxResult<String> index(Model model) {
@@ -48,14 +55,11 @@ public class JobGroupController extends BaseController {
 
 	@RequestMapping({"/pageList", "/list"})
 	@ResponseBody
-	public TableDataInfo pageList(@RequestParam(required = false, defaultValue = "0") int offset,
-													 @RequestParam(required = false, defaultValue = "10") int pagesize,
-													 String appname,
-													 String name) {
+	public TableDataInfo pageList(JobGroupDTO query) {
 
 		// page query
-		List<JobGroup> list = jobGroupMapper.pageList(offset, pagesize, appname, name);
-		int list_count = jobGroupMapper.pageListCount(offset, pagesize, appname, name);
+		List<JobGroupVO> list = jobGroupMapper.pageList(query);
+		int list_count = jobGroupMapper.pageListCount(query);
 
 		// package result
 		TableDataInfo tableDataInfo = new TableDataInfo(list, list_count);
@@ -64,12 +68,27 @@ public class JobGroupController extends BaseController {
 		return tableDataInfo;
 	}
 
+	/**
+	 * 分页查询执行器下拉选项。
+	 *
+	 * @param pageNum 页码
+	 * @return 执行器下拉分页数据
+	 */
+	@GetMapping("/options")
+	public AjaxResult<Object> options(@RequestParam(defaultValue = "1") Integer pageNum) {
+		int currentPage = startOptionPage(pageNum);
+		List<JobGroup> list = jobGroupMapper.findAll();
+		return success(getLabelValuePage(list, currentPage,
+				item -> new LabelValue<>(item.getName(), item.getId())));
+	}
+
 	@RequestMapping("/insert")
 	@ResponseBody
-	public AjaxResult<String> insert(JobGroup jobGroup){
+	public AjaxResult<String> insert(JobGroupDTO request){
+		JobGroup jobGroup = jobGroupConvert.toEntity(request);
 
 		// valid appname
-		if (StringTool.isBlank(jobGroup.getAppname())) {
+		if (StringUtils.isBlank(jobGroup.getAppname())) {
 			return AjaxResult.fail((I18nUtil.getString("system_please_input")+"AppName") );
 		}
 		if (jobGroup.getAppname().length()<4 || jobGroup.getAppname().length()>64) {
@@ -80,7 +99,7 @@ public class JobGroupController extends BaseController {
 		}
 
 		// valid title
-		if (StringTool.isBlank(jobGroup.getName())) {
+		if (StringUtils.isBlank(jobGroup.getName())) {
 			return AjaxResult.fail((I18nUtil.getString("system_please_input") + I18nUtil.getString("jobgroup_field_title")) );
 		}
 		if (XssUtil.hasXss(jobGroup.getName())) {
@@ -89,7 +108,7 @@ public class JobGroupController extends BaseController {
 		if (jobGroup.getAddressType() != 0) {
 
 			// valid addressList
-			if (StringTool.isBlank(jobGroup.getAddressList())) {
+			if (StringUtils.isBlank(jobGroup.getAddressList())) {
 				return AjaxResult.fail( I18nUtil.getString("jobgroup_field_addressType_limit") );
 			}
 			if (XssUtil.hasXss(jobGroup.getAddressList())) {
@@ -98,10 +117,10 @@ public class JobGroupController extends BaseController {
 
 			String[] addresss = jobGroup.getAddressList().split(",");
 			for (String item: addresss) {
-				if (StringTool.isBlank(item)) {
+				if (StringUtils.isBlank(item)) {
 					return AjaxResult.fail( I18nUtil.getString("jobgroup_field_registryList_invalid") );
 				}
-                if (!(HttpTool.isHttp(item) || HttpTool.isHttps(item))) {
+                if (!StringUtils.ishttp(item)) {
                     return AjaxResult.fail( I18nUtil.getString("jobgroup_field_registryList_invalid")+"[2]" );
                 }
 			}
@@ -121,7 +140,11 @@ public class JobGroupController extends BaseController {
 
 	@RequestMapping("/update")
 	@ResponseBody
-	public AjaxResult<String> update(JobGroup jobGroup){
+	public AjaxResult<String> update(JobGroupDTO request){
+		JobGroup jobGroup = jobGroupConvert.toEntity(request);
+		if (jobGroup.getId() == null || jobGroup.getId() < 1) {
+			return AjaxResult.fail(I18nUtil.getString("system_opt_error"));
+		}
 
 		// load existing, appname not allowed to change
 		JobGroup exists = jobGroupMapper.load(jobGroup.getId());
@@ -130,7 +153,7 @@ public class JobGroupController extends BaseController {
 		}
 
 		// valid title
-		if (StringTool.isBlank(jobGroup.getName())) {
+		if (StringUtils.isBlank(jobGroup.getName())) {
 			return AjaxResult.fail((I18nUtil.getString("system_please_input") + I18nUtil.getString("jobgroup_field_title")) );
 		}
 		if (XssUtil.hasXss(jobGroup.getName())) {
@@ -141,7 +164,7 @@ public class JobGroupController extends BaseController {
 			// 0=自动注册
 			List<String> registryList = findRegistryByAppName(jobGroup.getAppname());
 			String addressListStr = null;
-			if (CollectionTool.isNotEmpty(registryList)) {
+			if (StringUtils.isNotEmpty(registryList)) {
 				Collections.sort(registryList);
 				addressListStr = String.join(",", registryList);
 			}
@@ -150,7 +173,7 @@ public class JobGroupController extends BaseController {
 			// 1=手动录入
 
 			// valid addressList
-			if (StringTool.isBlank(jobGroup.getAddressList())) {
+			if (StringUtils.isBlank(jobGroup.getAddressList())) {
 				return AjaxResult.fail( I18nUtil.getString("jobgroup_field_addressType_limit") );
 			}
 			if (XssUtil.hasXss(jobGroup.getAddressList())) {
@@ -159,10 +182,10 @@ public class JobGroupController extends BaseController {
 
 			String[] addresss = jobGroup.getAddressList().split(",");
 			for (String item: addresss) {
-				if (StringTool.isBlank(item)) {
+				if (StringUtils.isBlank(item)) {
 					return AjaxResult.fail(I18nUtil.getString("jobgroup_field_registryList_invalid") );
 				}
-                if (!(HttpTool.isHttp(item) || HttpTool.isHttps(item))) {
+                if (!StringUtils.ishttp(item)) {
                     return AjaxResult.fail( I18nUtil.getString("jobgroup_field_registryList_invalid")+"[2]" );
                 }
 			}
@@ -177,9 +200,12 @@ public class JobGroupController extends BaseController {
 
 	private List<String> findRegistryByAppName(String appnameParam){
 		HashMap<String, List<String>> appAddressMap = new HashMap<>();
-		List<JobRegistry> list = jobRegistryMapper.findAll(Const.DEAD_TIMEOUT, new Date());
-		if (CollectionTool.isNotEmpty(list)) {
-			for (JobRegistry item: list) {
+		JobRegistryDTO query = new JobRegistryDTO();
+		query.setTimeout(Const.DEAD_TIMEOUT);
+		query.setNowTime(new Date());
+		List<JobRegistryVO> list = jobRegistryMapper.findAll(query);
+		if (StringUtils.isNotEmpty(list)) {
+			for (JobRegistryVO item: list) {
 				if (!RegistTypeEnum.EXECUTOR.name().equals(item.getRegistryGroup())) {
 					continue;
 				}
@@ -200,7 +226,7 @@ public class JobGroupController extends BaseController {
 	public AjaxResult<String> delete(@RequestParam("ids[]") List<Integer> ids){
 
 		// parse id
-		if (CollectionTool.isEmpty(ids) || ids.size()!=1) {
+		if (StringUtils.isEmpty(ids) || ids.size()!=1) {
 			return AjaxResult.fail(I18nUtil.getString("system_please_choose") + I18nUtil.getString("system_one") + I18nUtil.getString("system_data"));
 		}
 		int id = ids.get(0);
@@ -212,7 +238,12 @@ public class JobGroupController extends BaseController {
         }
 
 		// whether exists job
-		int count = jobInfoMapper.pageListCount(0, 10, id, -1,  null, null, null);
+		JobInfoDTO query = new JobInfoDTO();
+		query.setOffset(0);
+		query.setPagesize(10);
+		query.setJobGroup(id);
+		query.setTriggerStatus(-1);
+		int count = jobInfoMapper.pageListCount(query);
 		if (count > 0) {
 			return AjaxResult.fail( I18nUtil.getString("jobgroup_del_limit_0") );
 		}
@@ -232,9 +263,9 @@ public class JobGroupController extends BaseController {
 
 	@RequestMapping("/loadById")
 	@ResponseBody
-	public AjaxResult<JobGroup> loadById(@RequestParam("id") int id){
+	public AjaxResult<JobGroupVO> loadById(@RequestParam("id") int id){
 		JobGroup jobGroup = jobGroupMapper.load(id);
-		return jobGroup!=null?AjaxResult.ok(jobGroup):AjaxResult.fail();
+		return jobGroup!=null?AjaxResult.ok(jobGroupConvert.toVo(jobGroup)):AjaxResult.fail();
 	}
 
 }

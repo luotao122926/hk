@@ -191,12 +191,6 @@ public class MenuController extends BaseController {
         if (menuService.hasChildByMenuId(menuId)) {
             return warn("存在子菜单，不允许删除");
         }
-        if (menuService.checkMenuExistRole(menuId)) {
-            return warn("菜单已分配，不允许删除");
-        }
-        if (menuService.checkMenuExistSystem(menuId)) {
-            return warn("菜单已分配系统，不允许删除");
-        }
         return toAjax(menuService.deleteMenuById(menuId));
     }
 

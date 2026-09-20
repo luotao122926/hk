@@ -41,7 +41,7 @@ onMounted(fetchRules)
             description="配置输入参数和计算公式，并通过在线测试验证计算结果。">
     <div class="calculation-rule-page system-standard-page">
       <section class="hk-panel system-standard-filter-panel">
-        <SystemDynamicQueryBar :loading="loading" :query="query" @reset="handleReset" @search="handleSearch">
+        <SystemDynamicQueryBar :enum-service-prefix="runtimeEnv.prefixes.system" :loading="loading" :query="query" @reset="handleReset" @search="handleSearch">
           <template #actions>
             <SystemButton data-button-name="新增" variant="primary" @click="openCreateForm">新增</SystemButton>
           </template>
@@ -63,9 +63,8 @@ onMounted(fetchRules)
 
       <section class="hk-panel system-standard-results-panel">
         <div class="calculation-rule-summary"><strong>{{ total }}</strong><span>条计算规则</span></div>
-        <p v-if="listError" class="calculation-rule-error">{{ listError }}</p>
         <div class="calculation-rule-table-wrap system-table-layout-wrap">
-          <table v-if="hasRows" class="calculation-rule-table system-table--managed">
+          <table class="calculation-rule-table system-table--managed">
             <thead>
             <tr>
               <th>规则编码</th>
@@ -102,8 +101,8 @@ onMounted(fetchRules)
             </tr>
             </tbody>
           </table>
-          <div v-else-if="loading" class="calculation-rule-empty">正在加载计算规则...</div>
-          <div v-else class="calculation-rule-empty">暂无计算规则</div>
+          <div v-if="loading" class="calculation-rule-empty">正在加载计算规则...</div>
+          <div v-if="!loading && !hasRows" class="calculation-rule-empty">暂无计算规则</div>
         </div>
         <SystemPagination v-model:page-num="query.pageNum" v-model:page-size="query.pageSize" :total="total"
                           @change="fetchRules"/>

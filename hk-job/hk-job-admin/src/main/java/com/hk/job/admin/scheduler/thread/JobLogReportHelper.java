@@ -1,8 +1,8 @@
 package com.hk.job.admin.scheduler.thread;
 
-import com.hk.job.admin.model.JobLogReport;
+import com.hk.job.admin.domain.JobLogReport;
 import com.hk.job.admin.scheduler.config.JobAdminBootstrap;
-import com.xxl.tool.concurrent.CyclicThread;
+import com.hk.common.core.concurrent.CyclicThread;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 

@@ -6,6 +6,25 @@ export interface LabelValue<T extends string | number = string | number> {
     value: T
 }
 
+export function parseArrayOptions(dataSource?: string): LabelValue[] {
+    if (!dataSource?.trim()) return []
+    try {
+        const parsed: unknown = JSON.parse(dataSource)
+        if (!Array.isArray(parsed)) return []
+        return parsed.flatMap(item => {
+            if (!item || typeof item !== 'object') return []
+            const option = item as Record<string, unknown>
+            const label = typeof option.label === 'string' ? option.label.trim() : ''
+            const value = option.value
+            return label && (typeof value === 'string' || typeof value === 'number')
+                ? [{label, value}]
+                : []
+        })
+    } catch {
+        return []
+    }
+}
+
 export interface LabelValuePage<
     T extends string | number = string | number,
     O extends LabelValue<T> = LabelValue<T>

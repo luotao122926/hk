@@ -3,7 +3,7 @@
 	"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hk.job.admin.mapper.JobLockMapper">
 
-	<resultMap id="jobLockResultMap" type="com.hk.job.admin.model.JobLock">
+	<resultMap id="jobLockResultMap" type="com.hk.job.admin.domain.JobLock">
 		<id column="lock_name" property="lockName" />
 	</resultMap>
 
@@ -13,7 +13,7 @@
 
 	<select id="scheduleLock" resultType="java.lang.String">
 		SELECT <include refid="jobLockColumns" />
-		FROM hk_job_lock AS t
+		FROM job_lock AS t
 		WHERE t.lock_name = 'schedule_lock'
 		FOR UPDATE
 	</select>

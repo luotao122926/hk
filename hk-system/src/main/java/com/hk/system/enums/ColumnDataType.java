@@ -24,6 +24,11 @@ public enum ColumnDataType {
     ENUM,
 
     /**
+     * 数据库静态数组下拉选项。
+     */
+    ARRAY,
+
+    /**
      * 后端接口下拉选项。
      */
     API,

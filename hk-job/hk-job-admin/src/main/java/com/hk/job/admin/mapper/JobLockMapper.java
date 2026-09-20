@@ -1,7 +1,7 @@
 package com.hk.job.admin.mapper;
 
 import com.hk.common.core.mybatis.mapper.BatchMapper;
-import com.hk.job.admin.model.JobLock;
+import com.hk.job.admin.domain.JobLock;
 import org.apache.ibatis.annotations.Mapper;
 
 /**

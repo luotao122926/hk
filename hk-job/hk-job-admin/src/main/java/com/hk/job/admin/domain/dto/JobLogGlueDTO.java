@@ -1,0 +1,31 @@
+package com.hk.job.admin.domain.dto;
+
+import com.hk.common.core.web.domain.BaseDTO;
+import lombok.Getter;
+import lombok.Setter;
+
+/**
+ * 任务 GLUE 请求数据传输对象。
+ *
+ * @author hk
+ * @date 2026-09-16 00:00:00
+ */
+@Getter
+@Setter
+public class JobLogGlueDTO extends BaseDTO {
+
+    /**
+     * 任务标识。
+     */
+    private Integer jobId;
+
+    /**
+     * GLUE 源代码。
+     */
+    private String glueSource;
+
+    /**
+     * GLUE 备注。
+     */
+    private String glueRemark;
+}

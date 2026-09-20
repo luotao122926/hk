@@ -7,8 +7,8 @@ import com.hk.job.core.openapi.admin.dto.CallbackRequest;
 import com.hk.job.core.openapi.admin.dto.RegistryRequest;
 import com.hk.job.core.context.JobContext;
 import com.hk.job.core.constant.Const;
-import com.xxl.tool.http.HttpTool;
-import com.xxl.tool.response.Response;
+import com.hk.job.core.util.JobHttpClient;
+import com.hk.common.core.web.domain.AjaxResult;
 import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -32,7 +32,7 @@ public class AdminBizTest {
     private AdminBiz buildClient(){
         String finalUrl = addressUrl + "/api";
 
-        return HttpTool.createClient()
+        return JobHttpClient.create()
                 .url(finalUrl)
                 .timeout(3 * 1000)
                 .header(Const.JOB_ACCESS_TOKEN, accessToken)
@@ -50,7 +50,7 @@ public class AdminBizTest {
 
         CallbackRequest callbackParam = new CallbackRequest(List.of(param));
 
-        Response<String> returnT = adminBiz.callback(callbackParam);
+        AjaxResult<String> returnT = adminBiz.callback(callbackParam);
         assertTrue(returnT.isSuccess());
     }
 
@@ -65,7 +65,7 @@ public class AdminBizTest {
 
         RegistryRequest registryParam = new RegistryRequest(RegistTypeEnum.EXECUTOR.name(), "hk-job-executor-sample", "127.0.0.1:9999");
 
-        Response<String> returnT = adminBiz.registry(registryParam);
+        AjaxResult<String> returnT = adminBiz.registry(registryParam);
         assertTrue(returnT.isSuccess());
     }
 
@@ -80,7 +80,7 @@ public class AdminBizTest {
 
         RegistryRequest registryParam = new RegistryRequest(RegistTypeEnum.EXECUTOR.name(), "hk-job-executor-sample", "127.0.0.1:9999");
 
-        Response<String> returnT = adminBiz.registryRemove(registryParam);
+        AjaxResult<String> returnT = adminBiz.registryRemove(registryParam);
         assertTrue(returnT.isSuccess());
 
     }

@@ -2,7 +2,7 @@ package com.hk.job.core.glue.impl;
 
 import com.hk.job.core.executor.impl.JobSpringExecutor;
 import com.hk.job.core.glue.GlueFactory;
-import com.xxl.tool.core.StringTool;
+import com.hk.common.core.utils.StringUtils;
 import jakarta.annotation.Resource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -47,7 +47,7 @@ public class SpringGlueFactory extends GlueFactory {
             if (AnnotationUtils.getAnnotation(field, Resource.class) != null) {
                 try {
                     Resource resource = AnnotationUtils.getAnnotation(field, Resource.class);
-                    if (resource!=null && StringTool.isNotBlank(resource.name())){
+                    if (resource!=null && StringUtils.isNotBlank(resource.name())){
                         fieldBean = JobSpringExecutor.getApplicationContext().getBean(resource.name());
                     } else {
                         fieldBean = JobSpringExecutor.getApplicationContext().getBean(field.getName());
@@ -58,7 +58,7 @@ public class SpringGlueFactory extends GlueFactory {
                 }
             } else if (AnnotationUtils.getAnnotation(field, Autowired.class) != null) {
                 Qualifier qualifier = AnnotationUtils.getAnnotation(field, Qualifier.class);
-                if (qualifier!=null && StringTool.isNotBlank(qualifier.value())) {
+                if (qualifier!=null && StringUtils.isNotBlank(qualifier.value())) {
                     fieldBean = JobSpringExecutor.getApplicationContext().getBean(qualifier.value());
                 } else {
                     fieldBean = JobSpringExecutor.getApplicationContext().getBean(field.getType());

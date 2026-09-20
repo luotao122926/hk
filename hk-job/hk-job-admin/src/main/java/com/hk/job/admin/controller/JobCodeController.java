@@ -2,16 +2,20 @@ package com.hk.job.admin.controller;
 
 import com.hk.job.admin.mapper.JobInfoMapper;
 import com.hk.job.admin.mapper.JobLogGlueMapper;
-import com.hk.job.admin.model.JobInfo;
-import com.hk.job.admin.model.JobLogGlue;
+import com.hk.job.admin.domain.JobInfo;
+import com.hk.job.admin.domain.JobLogGlue;
+import com.hk.job.admin.convert.JobInfoConvert;
+import com.hk.job.admin.convert.JobLogGlueConvert;
+import com.hk.job.admin.domain.dto.JobLogGlueDTO;
+import com.hk.job.admin.domain.vo.JobLogGlueVO;
 import com.hk.job.admin.util.I18nUtil;
 import com.hk.job.admin.util.XssUtil;
 import com.hk.job.core.glue.GlueTypeEnum;
 import com.hk.common.security.utils.SecurityUtils;
 import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.core.web.controller.BaseController;
-import com.xxl.tool.core.StringTool;
-import com.xxl.tool.json.GsonTool;
+import com.hk.common.core.utils.StringUtils;
+import com.hk.job.core.util.JobJsonUtils;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
@@ -41,11 +45,17 @@ public class JobCodeController extends BaseController {
 	private JobInfoMapper jobInfoMapper;
 	@Resource
 	private JobLogGlueMapper jobLogGlueMapper;
+	@Resource
+	private JobInfoConvert jobInfoConvert;
+	@Resource
+	private JobLogGlueConvert jobLogGlueConvert;
 
 	@RequestMapping
 	public AjaxResult<Map<String, Object>> index(HttpServletRequest request, Model model, @RequestParam("jobId") int jobId) {
 		JobInfo jobInfo = jobInfoMapper.loadById(jobId);
-		List<JobLogGlue> jobLogGlues = jobLogGlueMapper.findByJobId(jobId);
+		JobLogGlueDTO query = new JobLogGlueDTO();
+		query.setJobId(jobId);
+		List<JobLogGlueVO> jobLogGlues = jobLogGlueMapper.findByJobId(query);
 
 		if (jobInfo == null) {
 			throw new RuntimeException(I18nUtil.getString("jobinfo_glue_jobid_invalid"));
@@ -59,18 +69,17 @@ public class JobCodeController extends BaseController {
 
 		model.addAttribute("jobInfo", jobInfo);
 		model.addAttribute("jobLogGlues", jobLogGlues);
-		return AjaxResult.ok(Map.of("jobInfo", jobInfo, "history", jobLogGlues));
+		return AjaxResult.ok(Map.of("jobInfo", jobInfoConvert.toVo(jobInfo), "history", jobLogGlues));
 	}
 	
 	@RequestMapping("/save")
 	@ResponseBody
-	public AjaxResult<String> save(HttpServletRequest request,
-								 @RequestParam("id") int id,
-								 @RequestParam("glueSource") String glueSource,
-								 @RequestParam("glueRemark") String glueRemark) {
+	public AjaxResult<String> save(@RequestParam("id") int id, JobLogGlueDTO request) {
+		String glueSource = request.getGlueSource();
+		String glueRemark = request.getGlueRemark();
 
 		// valid
-		if (StringTool.isBlank(glueSource)) {
+		if (StringUtils.isBlank(glueSource)) {
 			return AjaxResult.fail( (I18nUtil.getString("system_please_input") + I18nUtil.getString("jobinfo_glue_source")) );
 		}
 		if (glueRemark==null) {
@@ -98,8 +107,8 @@ public class JobCodeController extends BaseController {
 		jobInfoMapper.update(existsJobInfo);
 
 		// log old code
-		JobLogGlue jobLogGlue = new JobLogGlue();
-		jobLogGlue.setJobId(existsJobInfo.getId());
+		request.setJobId(existsJobInfo.getId());
+		JobLogGlue jobLogGlue = jobLogGlueConvert.toEntity(request);
 		jobLogGlue.setGlueType(existsJobInfo.getGlueType());
 		jobLogGlue.setGlueSource(glueSource);
 		jobLogGlue.setGlueRemark(glueRemark);
@@ -113,7 +122,7 @@ public class JobCodeController extends BaseController {
 
 		// write operation log
 		logger.info(">>>>>>>>>>> hk-job operation log: operator = {}, type = {}, content = {}",
-				operator, "jobcode-update", GsonTool.toJson(jobLogGlue));
+				operator, "jobcode-update", JobJsonUtils.toJson(jobLogGlue));
 		return AjaxResult.ok();
 	}
 

@@ -73,6 +73,22 @@ public interface RoleMenuMapper extends BatchMapper<RoleMenu> {
                                  @Param("menuIds") List<Long> menuIds);
 
     /**
+     * 删除指定系统的全部角色菜单权限。
+     *
+     * @param systemIds 系统标识数组
+     * @return 删除数量
+     */
+    int deleteBySystemIds(@Param("systemIds") Long[] systemIds);
+
+    /**
+     * 删除指定菜单的全部角色菜单权限。
+     *
+     * @param menuIds 菜单标识数组
+     * @return 删除数量
+     */
+    int deleteByMenuIds(@Param("menuIds") Long[] menuIds);
+
+    /**
      * 批量新增角色菜单信息
      *
      * @param roleMenuList 角色菜单列表

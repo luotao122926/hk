@@ -1,18 +1,23 @@
 package com.hk.common.core.web.domain;
 
+import com.fasterxml.jackson.annotation.JsonAnyGetter;
+import com.fasterxml.jackson.annotation.JsonAnySetter;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.hk.common.core.constant.HttpStatus;
-import com.hk.common.core.utils.StringUtils;
 
-import java.util.HashMap;
-import java.util.Objects;
+import java.io.Serial;
+import java.io.Serializable;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 /**
- * 操作消息提醒
+ * 统一操作响应结果。
  *
  * @author hk
- * @date 2026-09-14 00:00:00
+ * @date 2026-09-16 00:00:00
  */
-public class AjaxResult<T> extends HashMap<String, Object> {
+public class AjaxResult<T> implements Serializable {
 
     /**
      * 成功状态码。
@@ -27,6 +32,7 @@ public class AjaxResult<T> extends HashMap<String, Object> {
     /**
      * 序列化版本号。
      */
+    @Serial
     private static final long serialVersionUID = 1L;
 
     /**
@@ -45,6 +51,27 @@ public class AjaxResult<T> extends HashMap<String, Object> {
     public static final String DATA_TAG = "data";
 
     /**
+     * 响应状态码。
+     */
+    private int code;
+
+    /**
+     * 响应消息。
+     */
+    private String msg;
+
+    /**
+     * 泛型响应数据。
+     */
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private T data;
+
+    /**
+     * 兼容历史接口的顶层扩展属性。
+     */
+    private transient Map<String, Object> extensionAttributes = new LinkedHashMap<>();
+
+    /**
      * 初始化一个新创建的 AjaxResult 对象，使其表示一个空消息。
      */
     public AjaxResult() {
@@ -57,8 +84,7 @@ public class AjaxResult<T> extends HashMap<String, Object> {
      * @param msg  返回内容
      */
     public AjaxResult(int code, String msg) {
-        super.put(CODE_TAG, code);
-        super.put(MSG_TAG, msg);
+        this(code, msg, null);
     }
 
     /**
@@ -68,12 +94,10 @@ public class AjaxResult<T> extends HashMap<String, Object> {
      * @param msg  返回内容
      * @param data 数据对象
      */
-    public AjaxResult(int code, String msg, Object data) {
-        super.put(CODE_TAG, code);
-        super.put(MSG_TAG, msg);
-        if (StringUtils.isNotNull(data)) {
-            super.put(DATA_TAG, data);
-        }
+    public AjaxResult(int code, String msg, T data) {
+        this.code = code;
+        this.msg = msg;
+        this.data = data;
     }
 
     /**
@@ -269,8 +293,9 @@ public class AjaxResult<T> extends HashMap<String, Object> {
      *
      * @return 结果
      */
+    @JsonIgnore
     public boolean isSuccess() {
-        return Objects.equals(HttpStatus.SUCCESS, this.get(CODE_TAG));
+        return code == HttpStatus.SUCCESS;
     }
 
     /**
@@ -278,8 +303,9 @@ public class AjaxResult<T> extends HashMap<String, Object> {
      *
      * @return 结果
      */
+    @JsonIgnore
     public boolean isWarn() {
-        return Objects.equals(HttpStatus.WARN, this.get(CODE_TAG));
+        return code == HttpStatus.WARN;
     }
 
     /**
@@ -287,8 +313,9 @@ public class AjaxResult<T> extends HashMap<String, Object> {
      *
      * @return 结果
      */
+    @JsonIgnore
     public boolean isError() {
-        return Objects.equals(HttpStatus.ERROR, this.get(CODE_TAG));
+        return code == HttpStatus.ERROR;
     }
 
     /**
@@ -298,7 +325,7 @@ public class AjaxResult<T> extends HashMap<String, Object> {
      * @return 是否成功
      */
     public static boolean isSuccess(AjaxResult<?> result) {
-        return result != null && Objects.equals(HttpStatus.SUCCESS, result.get(CODE_TAG));
+        return result != null && result.isSuccess();
     }
 
     /**
@@ -317,8 +344,7 @@ public class AjaxResult<T> extends HashMap<String, Object> {
      * @return 响应状态码
      */
     public int getCode() {
-        Object value = get(CODE_TAG);
-        return value instanceof Number ? ((Number) value).intValue() : 0;
+        return code;
     }
 
     /**
@@ -327,7 +353,7 @@ public class AjaxResult<T> extends HashMap<String, Object> {
      * @param code 响应状态码
      */
     public void setCode(int code) {
-        put(CODE_TAG, code);
+        this.code = code;
     }
 
     /**
@@ -336,8 +362,7 @@ public class AjaxResult<T> extends HashMap<String, Object> {
      * @return 响应消息
      */
     public String getMsg() {
-        Object value = get(MSG_TAG);
-        return value == null ? null : String.valueOf(value);
+        return msg;
     }
 
     /**
@@ -346,20 +371,68 @@ public class AjaxResult<T> extends HashMap<String, Object> {
      * @param msg 响应消息
      */
     public void setMsg(String msg) {
-        put(MSG_TAG, msg);
+        this.msg = msg;
     }
 
     /**
-     * 方便链式调用
+     * 追加顶层扩展属性并支持链式调用。
      *
      * @param key   响应数据键
      * @param value 响应数据值
      * @return 当前响应结果
      */
-    @Override
+    @SuppressWarnings("unchecked")
     public AjaxResult<T> put(String key, Object value) {
-        super.put(key, value);
+        switch (key) {
+            case CODE_TAG -> setCode(toCode(value));
+            case MSG_TAG -> setMsg(value == null ? null : String.valueOf(value));
+            case DATA_TAG -> setData((T) value);
+            default -> getExtensionAttributes().put(key, value);
+        }
         return this;
+    }
+
+    /**
+     * 按键读取响应属性，兼容历史 Map 访问方式。
+     *
+     * @param key 响应数据键
+     * @return 响应属性值
+     */
+    public Object get(Object key) {
+        if (CODE_TAG.equals(key)) {
+            return code;
+        }
+        if (MSG_TAG.equals(key)) {
+            return msg;
+        }
+        if (DATA_TAG.equals(key)) {
+            return data;
+        }
+        return getExtensionAttributes().get(key);
+    }
+
+    /**
+     * 获取需要平铺到 JSON 顶层的扩展属性。
+     *
+     * @return 顶层扩展属性
+     */
+    @JsonAnyGetter
+    public Map<String, Object> getExtensionAttributes() {
+        if (extensionAttributes == null) {
+            extensionAttributes = new LinkedHashMap<>();
+        }
+        return extensionAttributes;
+    }
+
+    /**
+     * 接收 JSON 中除标准字段以外的顶层扩展属性。
+     *
+     * @param key   扩展属性键
+     * @param value 扩展属性值
+     */
+    @JsonAnySetter
+    public void setExtensionAttribute(String key, Object value) {
+        getExtensionAttributes().put(key, value);
     }
 
     /**
@@ -367,9 +440,8 @@ public class AjaxResult<T> extends HashMap<String, Object> {
      *
      * @return 泛型数据
      */
-    @SuppressWarnings("unchecked")
     public T getData() {
-        return (T) get(DATA_TAG);
+        return data;
     }
 
     /**
@@ -379,7 +451,21 @@ public class AjaxResult<T> extends HashMap<String, Object> {
      * @return 当前结果对象
      */
     public AjaxResult<T> setData(T data) {
-        put(DATA_TAG, data);
+        this.data = data;
         return this;
+    }
+
+    /**
+     * 将兼容入口传入的状态码转换为整数。
+     *
+     * @param value 状态码值
+     * @return 整数状态码
+     * @throws IllegalArgumentException 状态码不是数值时抛出
+     */
+    private int toCode(Object value) {
+        if (value instanceof Number number) {
+            return number.intValue();
+        }
+        throw new IllegalArgumentException("响应状态码必须为数值类型");
     }
 }

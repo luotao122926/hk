@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import {runtimeEnv} from '@hk/config/runtime'
 import {computed, onMounted} from 'vue'
 import {formatDisplayTime, showNotice} from '@hk/core'
 import {SystemButton, SystemRowActions} from '@hk/ui'
@@ -50,7 +51,7 @@ onMounted(() => Promise.all([fetchOrganizations(), fetchOrganizationOptions()]))
     </header>
 
     <section class="organization-filter-band hk-panel basic-data-toolbar system-standard-filter-panel">
-      <SystemDynamicQueryBar :loading="loading" :query="query" @reset="handleReset" @search="handleSearch">
+      <SystemDynamicQueryBar :enum-service-prefix="runtimeEnv.prefixes.basicData" :loading="loading" :query="query" @reset="handleReset" @search="handleSearch">
         <template #actions>
           <SystemButton data-button-name="新增" variant="primary" @click="openCreateForm()">新增</SystemButton>
         </template>
@@ -62,7 +63,6 @@ onMounted(() => Promise.all([fetchOrganizations(), fetchOrganizationOptions()]))
     </section>
 
     <section class="organization-results hk-panel basic-data-results system-standard-results-panel">
-      <p v-if="listError" class="organization-results__error">{{ listError }}</p>
       <div class="organization-table-wrap basic-data-table-wrap system-table-layout-wrap">
         <table class="organization-table">
           <thead>

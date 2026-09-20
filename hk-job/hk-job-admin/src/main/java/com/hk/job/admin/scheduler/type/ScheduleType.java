@@ -1,6 +1,6 @@
 package com.hk.job.admin.scheduler.type;
 
-import com.hk.job.admin.model.JobInfo;
+import com.hk.job.admin.domain.JobInfo;
 
 import java.util.Date;
 

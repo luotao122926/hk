@@ -1,12 +1,12 @@
 package com.hk.job.admin.scheduler.route.strategy;
 
-import com.hk.job.admin.model.JobGroup;
+import com.hk.job.admin.domain.JobGroup;
 import com.hk.job.admin.scheduler.config.JobAdminBootstrap;
 import com.hk.job.admin.scheduler.route.ExecutorRouter;
 import com.hk.job.admin.util.I18nUtil;
 import com.hk.job.core.openapi.executor.ExecutorBiz;
 import com.hk.job.core.openapi.executor.dto.TriggerRequest;
-import com.xxl.tool.response.Response;
+import com.hk.common.core.web.domain.AjaxResult;
 
 import java.util.List;
 
@@ -16,20 +16,20 @@ import java.util.List;
 public class ExecutorRouteFailover extends ExecutorRouter {
 
     @Override
-    public Response<String> route(TriggerRequest triggerParam, JobGroup jobGroup) {
+    public AjaxResult<String> route(TriggerRequest triggerParam, JobGroup jobGroup) {
 
         List<String> addressList = jobGroup.getRegistryList();
 
         StringBuffer beatResultSB = new StringBuffer();
         for (String address : addressList) {
             // beat
-            Response<String> beatResult = null;
+            AjaxResult<String> beatResult = null;
             try {
                 ExecutorBiz executorBiz = JobAdminBootstrap.getExecutorBiz(address, jobGroup);
                 beatResult = executorBiz.beat();
             } catch (Exception e) {
                 logger.error(e.getMessage(), e);
-                beatResult = Response.ofFail(e.getMessage() );
+                beatResult = AjaxResult.fail(e.getMessage() );
             }
             beatResultSB.append( (beatResultSB.length()>0)?"<br><br>":"")
                     .append(I18nUtil.getString("jobconf_beat") + "：")
@@ -45,7 +45,7 @@ public class ExecutorRouteFailover extends ExecutorRouter {
                 return beatResult;
             }
         }
-        return Response.ofFail( beatResultSB.toString());
+        return AjaxResult.fail( beatResultSB.toString());
 
     }
 }

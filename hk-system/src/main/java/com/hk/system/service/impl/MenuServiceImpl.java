@@ -44,6 +44,15 @@ public class MenuServiceImpl extends BatchServiceImpl<MenuMapper, Menu> implemen
     private RoleMenuMapper roleMenuMapper;
 
     @Resource
+    private RolePageMapper rolePageMapper;
+
+    @Resource
+    private RoleBtnMapper roleBtnMapper;
+
+    @Resource
+    private RoleColumnMapper roleColumnMapper;
+
+    @Resource
     private SystemMenuMapper systemMenuMapper;
 
     @Resource
@@ -51,6 +60,9 @@ public class MenuServiceImpl extends BatchServiceImpl<MenuMapper, Menu> implemen
 
     @Resource
     private MenuPageMapper menuPageMapper;
+
+    @Resource
+    private PageBtnMapper pageBtnMapper;
 
     @Resource
     private SystemMapper systemMapper;
@@ -464,7 +476,16 @@ public class MenuServiceImpl extends BatchServiceImpl<MenuMapper, Menu> implemen
      * @return 结果
      */
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public int deleteMenuById(Long menuId) {
+        Long[] menuIds = {menuId};
+        roleColumnMapper.deleteByMenuIds(menuIds);
+        roleBtnMapper.deleteByMenuIds(menuIds);
+        rolePageMapper.deleteByMenuIds(menuIds);
+        roleMenuMapper.deleteByMenuIds(menuIds);
+        pageBtnMapper.deleteByMenuIds(menuIds);
+        menuPageMapper.deleteByMenuId(menuId);
+        systemMenuMapper.deleteByMenuIds(menuIds);
         return menuMapper.deleteById(menuId);
     }
 

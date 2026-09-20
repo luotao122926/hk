@@ -14,7 +14,7 @@ services:
       - "3306:3306"
     volumes:
       # 说明：仅数据库首次初始化时执行；
-      - ../doc/db/tables_hk_job.sql:/docker-entrypoint-initdb.d/tables_hk_job.sql:ro
+      - ../doc/db/tables_job.sql:/docker-entrypoint-initdb.d/tables_job.sql:ro
       # 3、数据库持久化目录位置，建议自定义：
       - ${MYSQL_PATH}/conf:/etc/mysql/conf.d
       - ${MYSQL_PATH}/logs:/var/log/mysql
@@ -50,23 +50,6 @@ services:
     depends_on:
       mysql:
         condition: service_healthy
-    networks:
-      - hk-job-network
-
-  hk-job-executor-sample-springboot:
-    image: hk-job-executor-sample-springboot:local
-    build:
-      context: ../hk-job-executor-samples/hk-job-executor-sample-springboot
-      dockerfile: Dockerfile
-    container_name: hk-job-executor-sample-springboot
-    environment:
-      PARAMS: >-
-        --xxl.job.admin.addresses=http://hk-job-admin:${XXL_JOB_ADMIN_PORT}${XXL_JOB_ADMIN_CONTEXT_PATH:-/}
-    ports:
-      - "9999:9999"
-    depends_on:
-      hk-job-admin:
-        condition: service_started
     networks:
       - hk-job-network
 

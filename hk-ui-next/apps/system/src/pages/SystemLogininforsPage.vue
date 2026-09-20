@@ -98,8 +98,7 @@ onMounted(fetchLogininfors)
             <h2 class="hk-card-title">{{ total }}</h2>
           </div>
         </div>
-        <p v-if="errorMessage" class="login-error">{{ errorMessage }}</p>
-        <div v-if="hasRows" class="login-table-wrap system-table-layout-wrap">
+        <div class="login-table-wrap system-table-layout-wrap">
           <table class="login-table system-table--managed">
             <thead>
             <tr>
@@ -127,7 +126,7 @@ onMounted(fetchLogininfors)
             </tbody>
           </table>
         </div>
-        <div v-else-if="!loading" class="login-empty">暂无登录日志</div>
+        <div v-if="!loading && !hasRows" class="login-empty">暂无登录日志</div>
         <SystemPagination
             v-model:page-num="query.pageNum"
             v-model:page-size="query.pageSize"

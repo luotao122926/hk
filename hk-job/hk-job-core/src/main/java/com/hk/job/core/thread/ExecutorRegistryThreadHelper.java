@@ -5,10 +5,9 @@ import com.hk.job.core.constant.RegistTypeEnum;
 import com.hk.job.core.executor.JobExecutor;
 import com.hk.job.core.openapi.admin.AdminBiz;
 import com.hk.job.core.openapi.admin.dto.RegistryRequest;
-import com.xxl.tool.concurrent.CyclicThread;
-import com.xxl.tool.core.CollectionTool;
-import com.xxl.tool.core.StringTool;
-import com.xxl.tool.response.Response;
+import com.hk.common.core.concurrent.CyclicThread;
+import com.hk.common.core.utils.StringUtils;
+import com.hk.common.core.web.domain.AjaxResult;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -29,11 +28,11 @@ public class ExecutorRegistryThreadHelper {
      */
     public void start(final JobExecutor jobExecutor) {
 
-        if (StringTool.isBlank(jobExecutor.getAppname())) {
+        if (StringUtils.isBlank(jobExecutor.getAppname())) {
             logger.warn(">>>>>>>>>>> hk-job, executor registry config fail, appname is null.");
             return;
         }
-        if (CollectionTool.isEmpty(jobExecutor.getAdminBizList())) {
+        if (StringUtils.isEmpty(jobExecutor.getAdminBizList())) {
             logger.warn(">>>>>>>>>>> hk-job, executor registry config fail, adminAddresses is null.");
             return;
         }
@@ -45,9 +44,9 @@ public class ExecutorRegistryThreadHelper {
                 RegistryRequest registryParam = new RegistryRequest(RegistTypeEnum.EXECUTOR.name(), jobExecutor.getAppname(), jobExecutor.getAddress());
                 for (AdminBiz adminBiz : jobExecutor.getAdminBizList()) {
                     try {
-                        Response<String> registryResult = adminBiz.registry(registryParam);
+                        AjaxResult<String> registryResult = adminBiz.registry(registryParam);
                         if (registryResult != null && registryResult.isSuccess()) {
-                            registryResult = Response.ofSuccess();
+                            registryResult = AjaxResult.ok();
                             logger.debug(">>>>>>>>>>> hk-job registry success, registryParam:{}, registryResult:{}", new Object[]{registryParam, registryResult});
                             break;
                         } else {
@@ -80,9 +79,9 @@ public class ExecutorRegistryThreadHelper {
         RegistryRequest registryParam = new RegistryRequest(RegistTypeEnum.EXECUTOR.name(), jobExecutor.getAppname(), jobExecutor.getAddress());
         for (AdminBiz adminBiz : jobExecutor.getAdminBizList()) {
             try {
-                Response<String> registryResult = adminBiz.registryRemove(registryParam);
+                AjaxResult<String> registryResult = adminBiz.registryRemove(registryParam);
                 if (registryResult != null && registryResult.isSuccess()) {
-                    registryResult = Response.ofSuccess();
+                    registryResult = AjaxResult.ok();
                     logger.info(">>>>>>>>>>> hk-job registry-remove success, registryParam:{}, registryResult:{}", new Object[]{registryParam, registryResult});
                     break;
                 } else {

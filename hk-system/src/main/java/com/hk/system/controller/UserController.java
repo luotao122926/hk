@@ -285,7 +285,7 @@ public class UserController extends BaseController {
             User sysUser = userService.selectUserById(userId);
             UserVO view = userConvert.toVo(sysUser);
             view.setPassword(null);
-            ajax.put(AjaxResult.DATA_TAG, view);
+            ajax.setData(view);
             ajax.put("postIds", postService.selectPostListByUserId(userId));
             ajax.put("roleIds", roleService.selectRoleListByUserId(userId));
         }

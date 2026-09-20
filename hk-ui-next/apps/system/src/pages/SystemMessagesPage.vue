@@ -90,7 +90,7 @@ onMounted(fetchMessages)
   >
     <div class="system-standard-page message-page">
       <section class="hk-panel system-standard-filter-panel">
-        <SystemDynamicQueryBar :loading="loading" :query="query" @reset="handleReset" @search="handleSearch">
+        <SystemDynamicQueryBar :enum-service-prefix="runtimeEnv.prefixes.system" :loading="loading" :query="query" @reset="handleReset" @search="handleSearch">
           <template #moreActions>
             <SystemExcelActions :has-rows="rows.length > 0" :query="query" business-type="messageLog" embedded
                                 filename="消息日志.xlsx" service-name="system" @imported="fetchMessages"/>
@@ -106,8 +106,7 @@ onMounted(fetchMessages)
           <p class="hk-card-desc">当前页失败 {{ failedCount }}
             条。重发仅领取失败消息，同一条消息不会被多个节点重复领取。</p>
         </div>
-        <p v-if="errorMessage" class="message-error">{{ errorMessage }}</p>
-        <div v-if="hasRows" class="message-table-wrap system-table-layout-wrap">
+        <div class="message-table-wrap system-table-layout-wrap">
           <table class="message-table system-table--managed">
             <thead>
             <tr>
@@ -172,7 +171,7 @@ onMounted(fetchMessages)
             </tbody>
           </table>
         </div>
-        <div v-else-if="!loading" class="message-empty">暂无消息记录</div>
+        <div v-if="!loading && !hasRows" class="message-empty">暂无消息记录</div>
         <SystemPagination
             v-model:page-num="query.pageNum"
             v-model:page-size="query.pageSize"

@@ -3,7 +3,8 @@ package com.hk.job.admin.service;
 import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.core.web.page.TableDataInfo;
 import com.baomidou.mybatisplus.extension.service.IService;
-import com.hk.job.admin.model.JobInfo;
+import com.hk.job.admin.domain.JobInfo;
+import com.hk.job.admin.domain.dto.JobInfoDTO;
 
 import java.util.Date;
 import java.util.Map;
@@ -19,34 +20,28 @@ public interface IJobService extends IService<JobInfo> {
     /**
      * 分页查询任务。
      *
-     * @param offset 偏移量
-     * @param pagesize 分页大小
-     * @param jobGroup 执行器组标识
-     * @param triggerStatus 触发状态
-     * @param name 任务名称
-     * @param executorHandler 执行器处理器
-     * @param author 任务作者
+     * @param query 任务查询条件
      * @return 分页任务列表
      */
-    TableDataInfo pageList(int offset, int pagesize, int jobGroup, int triggerStatus, String name, String executorHandler, String author);
+    TableDataInfo pageList(JobInfoDTO query);
 
     /**
      * 新增任务。
      *
-     * @param jobInfo 任务信息
+     * @param request 任务请求信息
      * @param operator 当前操作人用户名
      * @return 操作结果
      */
-    AjaxResult<String> add(JobInfo jobInfo, String operator);
+    AjaxResult<String> add(JobInfoDTO request, String operator);
 
     /**
      * 更新任务。
      *
-     * @param jobInfo 任务信息
+     * @param request 任务请求信息
      * @param operator 当前操作人用户名
      * @return 操作结果
      */
-    AjaxResult<String> update(JobInfo jobInfo, String operator);
+    AjaxResult<String> update(JobInfoDTO request, String operator);
 
     /**
      * 删除任务。

@@ -3,7 +3,7 @@
 	"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hk.job.admin.mapper.JobLogMapper">
 	
-	<resultMap id="JobLog" type="com.hk.job.admin.model.JobLog" >
+	<resultMap id="JobLog" type="com.hk.job.admin.domain.JobLog" >
 		<result column="id" property="id" />
 
 		<result column="job_group" property="jobGroup" />
@@ -26,6 +26,8 @@
 		<result column="alarm_status" property="alarmStatus" />
 	</resultMap>
 
+	<resultMap id="JobLogVO" type="com.hk.job.admin.domain.vo.JobLogVO" extends="JobLog" />
+
 	<sql id="jobLogColumns">
 		t.id,
 		t.job_group,
@@ -44,9 +46,9 @@
 		t.alarm_status
 	</sql>
 	
-	<select id="pageList" resultMap="JobLog">
+	<select id="pageList" parameterType="com.hk.job.admin.domain.dto.JobLogDTO" resultMap="JobLogVO">
 		SELECT <include refid="jobLogColumns" />
-		FROM hk_job_log AS t
+		FROM job_log AS t
 		<trim prefix="WHERE" prefixOverrides="AND | OR" >
 			<if test="jobGroup gt 0">
 				AND t.job_group = #{jobGroup}
@@ -78,9 +80,9 @@
 		LIMIT #{offset}, #{pagesize}
 	</select>
 	
-	<select id="pageListCount" resultType="int">
+	<select id="pageListCount" parameterType="com.hk.job.admin.domain.dto.JobLogDTO" resultType="int">
 		SELECT count(1)
-		FROM hk_job_log AS t
+		FROM job_log AS t
 		<trim prefix="WHERE" prefixOverrides="AND | OR" >
 			<if test="jobGroup gt 0">
 				AND t.job_group = #{jobGroup}
@@ -112,13 +114,13 @@
 	
 	<select id="load" parameterType="java.lang.Long" resultMap="JobLog">
 		SELECT <include refid="jobLogColumns" />
-		FROM hk_job_log AS t
+		FROM job_log AS t
 		WHERE t.id = #{id}
 	</select>
 
 	
-	<insert id="save" parameterType="com.hk.job.admin.model.JobLog" useGeneratedKeys="true" keyProperty="id" >
-		INSERT INTO hk_job_log (
+	<insert id="save" parameterType="com.hk.job.admin.domain.JobLog" useGeneratedKeys="true" keyProperty="id" >
+		INSERT INTO job_log (
 			`job_group`,
 			`job_id`,
 			`trigger_time`,
@@ -134,7 +136,7 @@
 	</insert>
 
 	<update id="updateTriggerInfo" >
-		UPDATE hk_job_log
+		UPDATE job_log
 		SET
 			`trigger_time`= #{triggerTime},
 			`trigger_code`= #{triggerCode},
@@ -148,7 +150,7 @@
 	</update>
 
 	<update id="updateHandleInfo">
-		UPDATE hk_job_log
+		UPDATE job_log
 		SET 
 			`handle_time`= #{handleTime}, 
 			`handle_code`= #{handleCode},
@@ -157,7 +159,7 @@
 	</update>
 	
 	<delete id="delete" >
-		delete from hk_job_log
+		delete from job_log
 		WHERE job_id = #{jobId}
 	</delete>
     <select id="findLogReport" resultType="java.util.Map" >
@@ -165,12 +167,12 @@
 			IFNULL(COUNT(handle_code),0) triggerDayCount,
 			IFNULL(SUM(CASE WHEN (trigger_code in (0, 200) and handle_code = 0) then 1 else 0 end),0) as triggerDayCountRunning,
 			IFNULL(SUM(CASE WHEN handle_code = 200 then 1 else 0 end),0) as triggerDayCountSuc
-		FROM hk_job_log
+		FROM job_log
 		WHERE trigger_time BETWEEN #{from} and #{to}
     </select>
 
 	<select id="findClearLogIds" resultType="long" >
-		SELECT id FROM hk_job_log
+		SELECT id FROM job_log
 		<trim prefix="WHERE" prefixOverrides="AND | OR" >
 			<if test="jobGroup gt 0">
 				AND job_group = #{jobGroup}
@@ -184,7 +186,7 @@
 			<if test="clearBeforeNum gt 0">
 				AND id NOT in(
 				SELECT id FROM(
-				SELECT id FROM hk_job_log AS t
+				SELECT id FROM job_log AS t
 				<trim prefix="WHERE" prefixOverrides="AND | OR" >
 					<if test="jobGroup gt 0">
 						AND t.job_group = #{jobGroup}
@@ -204,7 +206,7 @@
 	</select>
 
 	<delete id="clearLog" >
-		delete from hk_job_log
+		delete from job_log
 		WHERE id in
 		<foreach collection="logIds" item="item" open="(" close=")" separator="," >
 			#{item}
@@ -212,7 +214,7 @@
 	</delete>
 
 	<select id="findFailJobLogIds" resultType="long" >
-		SELECT id FROM `hk_job_log`
+		SELECT id FROM `job_log`
 		WHERE !(
 			(trigger_code in (0, 200) and handle_code = 0)
 			OR
@@ -224,7 +226,7 @@
 	</select>
 
 	<update id="updateAlarmStatus" >
-		UPDATE hk_job_log
+		UPDATE job_log
 		SET
 			`alarm_status` = #{newAlarmStatus}
 		WHERE `id`= #{logId} AND `alarm_status` = #{oldAlarmStatus}
@@ -234,8 +236,8 @@
 		SELECT
 			t.id
 		FROM
-			hk_job_log t
-			LEFT JOIN hk_job_registry t2 ON t.executor_address = t2.registry_value
+			job_log t
+			LEFT JOIN job_registry t2 ON t.executor_address = t2.registry_value
 		WHERE
 			t.trigger_code = 200
 				AND t.handle_code = 0

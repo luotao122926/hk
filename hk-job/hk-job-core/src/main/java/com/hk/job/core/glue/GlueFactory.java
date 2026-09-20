@@ -2,7 +2,7 @@ package com.hk.job.core.glue;
 
 import com.hk.job.core.glue.impl.SpringGlueFactory;
 import com.hk.job.core.handler.IJobHandler;
-import com.xxl.tool.core.StringTool;
+import com.hk.common.core.utils.StringUtils;
 import groovy.lang.GroovyClassLoader;
 
 import java.math.BigInteger;
@@ -50,7 +50,7 @@ public class GlueFactory {
 	 * @return IJobHandler
 	 */
 	public IJobHandler loadNewInstance(String codeSource) throws Exception{
-		if (StringTool.isNotBlank(codeSource)) {
+		if (StringUtils.isNotBlank(codeSource)) {
 			Class<?> clazz = getCodeSourceClass(codeSource);
 			if (clazz != null) {
 				Object instance = clazz.newInstance();

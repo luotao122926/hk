@@ -2,9 +2,13 @@ package com.hk.job.admin.service.impl;
 
 import com.hk.job.admin.constant.TriggerStatus;
 import com.hk.job.admin.mapper.*;
-import com.hk.job.admin.model.JobGroup;
-import com.hk.job.admin.model.JobInfo;
-import com.hk.job.admin.model.JobLogReport;
+import com.hk.job.admin.domain.JobGroup;
+import com.hk.job.admin.domain.JobInfo;
+import com.hk.job.admin.convert.JobInfoConvert;
+import com.hk.job.admin.domain.dto.JobInfoDTO;
+import com.hk.job.admin.domain.dto.JobLogReportDTO;
+import com.hk.job.admin.domain.vo.JobInfoVO;
+import com.hk.job.admin.domain.vo.JobLogReportVO;
 import com.hk.job.admin.scheduler.config.JobAdminBootstrap;
 import com.hk.job.admin.scheduler.cron.CronExpression;
 import com.hk.job.admin.scheduler.misfire.MisfireStrategyEnum;
@@ -17,9 +21,9 @@ import com.hk.common.core.mybatis.service.BatchServiceImpl;
 import com.hk.job.admin.util.I18nUtil;
 import com.hk.job.core.constant.ExecutorBlockStrategyEnum;
 import com.hk.job.core.glue.GlueTypeEnum;
-import com.xxl.tool.core.DateTool;
-import com.xxl.tool.core.StringTool;
-import com.xxl.tool.json.GsonTool;
+import com.hk.common.core.utils.DateUtils;
+import com.hk.common.core.utils.StringUtils;
+import com.hk.job.core.util.JobJsonUtils;
 import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.core.web.page.TableDataInfo;
 import jakarta.annotation.Resource;
@@ -55,12 +59,15 @@ public class JobServiceImpl extends BatchServiceImpl<JobInfoMapper, JobInfo> imp
     @Resource
     private JobLogReportMapper jobLogReportMapper;
 
+    @Resource
+    private JobInfoConvert jobInfoConvert;
+
     @Override
-    public TableDataInfo pageList(int offset, int pagesize, int jobGroup, int triggerStatus, String name, String executorHandler, String author) {
+    public TableDataInfo pageList(JobInfoDTO query) {
 
         // page list
-        List<JobInfo> list = jobInfoMapper.pageList(offset, pagesize, jobGroup, triggerStatus, name, executorHandler, author);
-        int list_count = jobInfoMapper.pageListCount(offset, pagesize, jobGroup, triggerStatus, name, executorHandler, author);
+        List<JobInfoVO> list = jobInfoMapper.pageList(query);
+        int list_count = jobInfoMapper.pageListCount(query);
 
         // package result
         TableDataInfo tableDataInfo = new TableDataInfo(list, list_count);
@@ -70,13 +77,14 @@ public class JobServiceImpl extends BatchServiceImpl<JobInfoMapper, JobInfo> imp
     }
 
     @Override
-    public AjaxResult<String> add(JobInfo jobInfo, String operator) {
+    public AjaxResult<String> add(JobInfoDTO request, String operator) {
+        JobInfo jobInfo = jobInfoConvert.toEntity(request);
 
         // valid base
-        if (StringTool.isBlank(jobInfo.getName())) {
+        if (StringUtils.isBlank(jobInfo.getName())) {
             return AjaxResult.fail((I18nUtil.getString("system_please_input") + I18nUtil.getString("jobinfo_field_jobdesc")));
         }
-        if (StringTool.isBlank(jobInfo.getAuthor())) {
+        if (StringUtils.isBlank(jobInfo.getAuthor())) {
             return AjaxResult.fail((I18nUtil.getString("system_please_input") + I18nUtil.getString("jobinfo_field_author")));
         }
 
@@ -113,7 +121,7 @@ public class JobServiceImpl extends BatchServiceImpl<JobInfoMapper, JobInfo> imp
         if (GlueTypeEnum.match(jobInfo.getGlueType()) == null) {
             return AjaxResult.fail((I18nUtil.getString("jobinfo_field_gluetype") + I18nUtil.getString("system_invalid")));
         }
-        if (GlueTypeEnum.BEAN == GlueTypeEnum.match(jobInfo.getGlueType()) && StringTool.isBlank(jobInfo.getExecutorHandler())) {
+        if (GlueTypeEnum.BEAN == GlueTypeEnum.match(jobInfo.getGlueType()) && StringUtils.isBlank(jobInfo.getExecutorHandler())) {
             return AjaxResult.fail((I18nUtil.getString("system_please_input") + "JobHandler"));
         }
         // 》fix "\r" in shell
@@ -133,10 +141,10 @@ public class JobServiceImpl extends BatchServiceImpl<JobInfoMapper, JobInfo> imp
         }
 
         // 》ChildJobId valid
-        if (StringTool.isNotBlank(jobInfo.getChildJobId())) {
+        if (StringUtils.isNotBlank(jobInfo.getChildJobId())) {
             String[] childJobIds = jobInfo.getChildJobId().split(",");
             for (String childJobIdItem : childJobIds) {
-                if (StringTool.isNotBlank(childJobIdItem) && StringTool.isNumeric(childJobIdItem)) {
+                if (StringUtils.isNotBlank(childJobIdItem) && StringUtils.isNumeric(childJobIdItem)) {
                     JobInfo childJobInfo = jobInfoMapper.loadById(Integer.parseInt(childJobIdItem));
                     if (childJobInfo == null) {
                         return AjaxResult.fail(
@@ -166,25 +174,30 @@ public class JobServiceImpl extends BatchServiceImpl<JobInfoMapper, JobInfo> imp
         jobInfo.setExecutorHandler(jobInfo.getExecutorHandler().trim());
 
         jobInfoMapper.save(jobInfo);
-        if (jobInfo.getId() < 1) {
+        if (jobInfo.getId() == null || jobInfo.getId() < 1) {
             return AjaxResult.fail((I18nUtil.getString("system_opt_add") + I18nUtil.getString("jobinfo_job") + I18nUtil.getString("system_fail")));
         }
 
         // write operation log
         logger.info(">>>>>>>>>>> hk-job operation log: operator = {}, type = {}, content = {}",
-                operator, "jobinfo-save", GsonTool.toJson(jobInfo));
+                operator, "jobinfo-save", JobJsonUtils.toJson(jobInfo));
 
         return AjaxResult.ok(String.valueOf(jobInfo.getId()));
     }
 
     @Override
-    public AjaxResult<String> update(JobInfo jobInfo, String operator) {
+    public AjaxResult<String> update(JobInfoDTO request, String operator) {
+        JobInfo jobInfo = jobInfoConvert.toEntity(request);
+
+        if (jobInfo.getId() == null || jobInfo.getId() < 1) {
+            return AjaxResult.fail(I18nUtil.getString("jobinfo_field_id") + I18nUtil.getString("system_invalid"));
+        }
 
         // valid base
-        if (StringTool.isBlank(jobInfo.getName())) {
+        if (StringUtils.isBlank(jobInfo.getName())) {
             return AjaxResult.fail((I18nUtil.getString("system_please_input") + I18nUtil.getString("jobinfo_field_jobdesc")));
         }
-        if (StringTool.isBlank(jobInfo.getAuthor())) {
+        if (StringUtils.isBlank(jobInfo.getAuthor())) {
             return AjaxResult.fail((I18nUtil.getString("system_please_input") + I18nUtil.getString("jobinfo_field_author")));
         }
 
@@ -231,10 +244,10 @@ public class JobServiceImpl extends BatchServiceImpl<JobInfoMapper, JobInfo> imp
         }
 
         // 》ChildJobId valid
-        if (StringTool.isNotBlank(jobInfo.getChildJobId())) {
+        if (StringUtils.isNotBlank(jobInfo.getChildJobId())) {
             String[] childJobIds = jobInfo.getChildJobId().split(",");
             for (String childJobIdItem : childJobIds) {
-                if (StringTool.isNotBlank(childJobIdItem) && StringTool.isNumeric(childJobIdItem)) {
+                if (StringUtils.isNotBlank(childJobIdItem) && StringUtils.isNumeric(childJobIdItem)) {
                     // parse child
                     int childJobId = Integer.parseInt(childJobIdItem);
                     if (childJobId == jobInfo.getId()) {
@@ -310,7 +323,7 @@ public class JobServiceImpl extends BatchServiceImpl<JobInfoMapper, JobInfo> imp
 
         // write operation log
         logger.info(">>>>>>>>>>> hk-job operation log: operator = {}, type = {}, content = {}",
-                operator, "jobinfo-update", GsonTool.toJson(exists_jobInfo));
+                operator, "jobinfo-update", JobJsonUtils.toJson(exists_jobInfo));
 
         return AjaxResult.ok();
     }
@@ -329,7 +342,7 @@ public class JobServiceImpl extends BatchServiceImpl<JobInfoMapper, JobInfo> imp
 
         // write operation log
         logger.info(">>>>>>>>>>> hk-job operation log: operator = {}, type = {}, content = {}",
-                operator, "jobinfo-remove", GsonTool.toJson(jobInfo));
+                operator, "jobinfo-remove", JobJsonUtils.toJson(jobInfo));
 
         return AjaxResult.ok();
     }
@@ -428,7 +441,7 @@ public class JobServiceImpl extends BatchServiceImpl<JobInfoMapper, JobInfo> imp
         int jobInfoCount = jobInfoMapper.findAllCount();
         int jobLogCount = 0;
         int jobLogSuccessCount = 0;
-        JobLogReport jobLogReport = jobLogReportMapper.queryLogReportTotal();
+        JobLogReportVO jobLogReport = jobLogReportMapper.queryLogReportTotal();
         if (jobLogReport != null) {
             jobLogCount = jobLogReport.getRunningCount() + jobLogReport.getSucCount() + jobLogReport.getFailCount();
             jobLogSuccessCount = jobLogReport.getSucCount();
@@ -468,11 +481,14 @@ public class JobServiceImpl extends BatchServiceImpl<JobInfoMapper, JobInfo> imp
         int triggerCountSucTotal = 0;
         int triggerCountFailTotal = 0;
 
-        List<JobLogReport> logReportList = jobLogReportMapper.queryLogReport(startDate, endDate);
+        JobLogReportDTO query = new JobLogReportDTO();
+        query.setTriggerDayFrom(startDate);
+        query.setTriggerDayTo(endDate);
+        List<JobLogReportVO> logReportList = jobLogReportMapper.queryLogReport(query);
 
         if (logReportList != null && !logReportList.isEmpty()) {
-            for (JobLogReport item : logReportList) {
-                String day = DateTool.formatDate(item.getTriggerDay());
+            for (JobLogReportVO item : logReportList) {
+                String day = DateUtils.formatDate(item.getTriggerDay());
                 int triggerDayCountRunning = item.getRunningCount();
                 int triggerDayCountSuc = item.getSucCount();
                 int triggerDayCountFail = item.getFailCount();
@@ -488,7 +504,7 @@ public class JobServiceImpl extends BatchServiceImpl<JobInfoMapper, JobInfo> imp
             }
         } else {
             for (int i = -6; i <= 0; i++) {
-                triggerDayList.add(DateTool.formatDate(DateTool.addDays(new Date(), i)));
+                triggerDayList.add(DateUtils.formatDate(DateUtils.addDays(new Date(), i)));
                 triggerDayCountRunningList.add(0);
                 triggerDayCountSucList.add(0);
                 triggerDayCountFailList.add(0);

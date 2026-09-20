@@ -1,7 +1,7 @@
 package com.hk.job.core.context;
 
 import com.hk.job.core.log.JobFileAppender;
-import com.xxl.tool.core.DateTool;
+import com.hk.common.core.utils.DateUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.helpers.FormattingTuple;
@@ -169,13 +169,12 @@ public class JobHelper {
             return false;
         }
 
-        String formatAppendLog = DateTool.formatDateTime(new Date()) + " " +
+        String formatAppendLog = DateUtils.formatDateTime(new Date()) + " " +
                 "[" + callInfo.getClassName() + "#" + callInfo.getMethodName() + "]" + "-" +
                 "[" + callInfo.getLineNumber() + "]" + "-" +
                 "[" + Thread.currentThread().getName() + "]" + " " +
                 (appendLog != null ? appendLog : "");
 
-        // appendlog
         String logFileName = jobContext.getLogFileName();
 
         if (logFileName!=null && !logFileName.trim().isEmpty()) {
@@ -191,11 +190,9 @@ public class JobHelper {
 
     /**
      * handle success
-     *
-     * @return true if handle success
      */
-    public static boolean handleSuccess(){
-        return handleResult(JobContext.HANDLE_CODE_SUCCESS, null);
+    public static void handleSuccess(){
+        handleResult(JobContext.HANDLE_CODE_SUCCESS, null);
     }
 
     /**
@@ -221,10 +218,9 @@ public class JobHelper {
      * handle fail with log msg
      *
      * @param handleMsg log msg
-     * @return true if handle fail
      */
-    public static boolean handleFail(String handleMsg) {
-        return handleResult(JobContext.HANDLE_CODE_FAIL, handleMsg);
+    public static void handleFail(String handleMsg) {
+        handleResult(JobContext.HANDLE_CODE_FAIL, handleMsg);
     }
 
     /**
@@ -240,10 +236,9 @@ public class JobHelper {
      * handle timeout with log msg
      *
      * @param handleMsg log msg
-     * @return true if handle timeout
      */
-    public static boolean handleTimeout(String handleMsg){
-        return handleResult(JobContext.HANDLE_CODE_TIMEOUT, handleMsg);
+    public static void handleTimeout(String handleMsg){
+        handleResult(JobContext.HANDLE_CODE_TIMEOUT, handleMsg);
     }
 
     /**

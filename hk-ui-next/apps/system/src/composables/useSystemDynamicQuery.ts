@@ -1,7 +1,8 @@
 import {computed, inject, reactive, ref, watch} from 'vue'
 import {routeLocationKey} from 'vue-router'
-import {type ApiDataSourceParam, getCommonApiOptions, getCommonEnumOptions, type PermissionColumn} from '@hk/core'
+import {getCommonApiOptions, getCommonEnumOptions, parseArrayOptions, type PermissionColumn} from '@hk/core'
 import {SYSTEM_PAGE_ACCESS_KEY} from './systemPageAccess'
+import {parseSystemApiDataSourceParams, resolveSystemApiDataSourceParams} from './systemApiDataSource'
 import type {SystemQueryControlType, SystemQueryFieldDefinition} from '../types/systemDynamicQuery'
 
 export interface SystemDynamicQueryValueScopes {
@@ -16,50 +17,11 @@ function isEmptyQueryValue(value: unknown) {
 function resolveControlType(column: PermissionColumn): SystemQueryControlType {
     const dataType = String(column.dataType || 'STRING').toUpperCase()
     if (dataType === 'NUMBER') return 'number'
-    if (dataType === 'ENUM' || dataType === 'API' || dataType === 'BOOLEAN') return 'select'
+    if (dataType === 'ENUM' || dataType === 'ARRAY' || dataType === 'API' || dataType === 'BOOLEAN') return 'select'
     if (dataType === 'DATE' || dataType === 'DATA') return 'date'
     if (dataType === 'DATA_INTERVAL') return 'date-range'
     if (dataType === 'DATETIME') return 'datetime-local'
     return 'text'
-}
-
-function parseApiParamDefinitions(value?: string): ApiDataSourceParam[] {
-    if (!value?.trim()) return []
-    try {
-        const parsed = JSON.parse(value)
-        return Array.isArray(parsed) ? parsed : []
-    } catch {
-        return []
-    }
-}
-
-function resolveApiParams(
-    definitions: ApiDataSourceParam[], query: Record<string, unknown>, form: Record<string, unknown>,
-    context: Record<string, unknown>,
-    routeParams: Record<string, unknown>, routeQuery: Record<string, unknown>
-) {
-    const params: Record<string, unknown> = {}
-    let ready = true
-    definitions.forEach(definition => {
-        let value: unknown
-        if (definition.source === 'FIXED') value = definition.value
-        else if (definition.source === 'QUERY_FIELD') {
-            value = query[definition.sourceField || '']
-        } else if (definition.source === 'FORM_FIELD') {
-            value = form[definition.sourceField || '']
-        } else if (definition.source === 'CONTEXT') {
-            value = context[definition.sourceField || ''] ?? routeQuery[definition.sourceField || '']
-        } else if (definition.source === 'ROUTE') {
-            value = routeParams[definition.sourceField || ''] ?? routeQuery[definition.sourceField || '']
-        }
-        if (isEmptyQueryValue(value)) {
-            if (definition.required) ready = false
-            return
-        }
-        params[definition.name] = Array.isArray(value) ? value[0] : value
-    })
-    const sortedParams = Object.fromEntries(Object.entries(params).sort(([left], [right]) => left.localeCompare(right)))
-    return {params, ready, signature: JSON.stringify(sortedParams)}
 }
 
 function toQueryField<T extends Record<string, unknown>>(
@@ -72,19 +34,19 @@ function toQueryField<T extends Record<string, unknown>>(
     const dataType = String(column.dataType || 'STRING').toUpperCase()
     const dataSource = String(column.dataSource || '').trim()
     const dataSourceParams = String(column.dataSourceParams || '').trim()
-    const apiState = resolveApiParams(
-        parseApiParamDefinitions(dataSourceParams), query, valueScopes.form || {}, valueScopes.context || {},
-        routeParams, routeQuery
-    )
+    const apiState = resolveSystemApiDataSourceParams(parseSystemApiDataSourceParams(dataSourceParams), {
+        query, form: valueScopes.form, context: valueScopes.context, routeParams, routeQuery
+    })
     return {
         code: code as Extract<keyof T, string>, label: column.name, type: resolveControlType(column),
         options: dataType === 'BOOLEAN'
             ? [{value: 'true', label: '是'}, {value: 'false', label: '否'}]
-            : dataType === 'ENUM' || dataType === 'API' ? optionByCode.get(code) || [] : undefined,
+            : dataType === 'ARRAY' ? parseArrayOptions(dataSource)
+                : dataType === 'ENUM' || dataType === 'API' ? optionByCode.get(code) || [] : undefined,
         optionsLoading: (dataType === 'ENUM' || dataType === 'API') && loadingCodes.has(code),
         optionsLoadingMore: dataType === 'API' && loadingMoreCodes.has(code),
         optionsHasMore: dataType === 'API' && hasMoreCodes.get(code) === true,
-        dataSource: dataType === 'ENUM' || dataType === 'API' ? dataSource : undefined,
+        dataSource: dataType === 'ENUM' || dataType === 'ARRAY' || dataType === 'API' ? dataSource : undefined,
         dataSourceParams: dataType === 'API' ? dataSourceParams : undefined,
         dataType, apiParams: apiState.params, apiParamsReady: dataType !== 'API' || apiState.ready,
         optionStateKey: `${dataSource}:${apiState.signature}`
@@ -92,7 +54,7 @@ function toQueryField<T extends Record<string, unknown>>(
 }
 
 export function useSystemDynamicQuery<T extends Record<string, unknown>>(
-    query: T, valueScopes: SystemDynamicQueryValueScopes = {}
+    query: T, enumServicePrefix: string, valueScopes: SystemDynamicQueryValueScopes = {}
 ) {
     const route = inject(routeLocationKey, null)
     const fallbackRouteQuery = typeof window === 'undefined'
@@ -183,6 +145,7 @@ export function useSystemDynamicQuery<T extends Record<string, unknown>>(
         const dataSource = field.dataSource || ''
         const stateKey = field.optionStateKey || dataSource
         if (!dataSource || field.apiParamsReady === false) return
+        if (field.dataType === 'ARRAY') return
         if (field.dataType !== 'API' && loadedStateKeys.get(code) === stateKey) return
         if (loadingCodes.has(code) || loadingMoreCodes.has(code)) return
         if (loadMore && hasMoreCodes.get(code) !== true) return
@@ -197,7 +160,7 @@ export function useSystemDynamicQuery<T extends Record<string, unknown>>(
                 optionByCode.set(code, [...new Map(merged.map(item => [String(item.value), item])).values()])
                 apiPages.set(code, result.pageNum)
                 hasMoreCodes.set(code, result.hasMore)
-            } else optionByCode.set(code, await getCommonEnumOptions(dataSource))
+            } else optionByCode.set(code, await getCommonEnumOptions(dataSource, enumServicePrefix))
             loadedStateKeys.set(code, stateKey)
         } finally {
             loadingSet.delete(code)

@@ -68,7 +68,7 @@ onMounted(fetchApis)
             description="">
     <div class="integration-page system-standard-page">
       <section class="hk-panel system-standard-filter-panel">
-        <SystemDynamicQueryBar :loading="loading" :query="query" @reset="handleReset" @search="handleSearch">
+        <SystemDynamicQueryBar :enum-service-prefix="runtimeEnv.prefixes.integration" :loading="loading" :query="query" @reset="handleReset" @search="handleSearch">
           <template #actions>
             <SystemButton data-button-name="新增" variant="primary" @click="openCreateForm">新增</SystemButton>
           </template>
@@ -93,9 +93,8 @@ onMounted(fetchApis)
           <span>接口总数</span>
           <strong>{{ total }}</strong>
         </div>
-        <p v-if="errorMessage" class="integration-error">{{ errorMessage }}</p>
 
-        <div v-if="hasRows" class="integration-table-wrap system-table-layout-wrap">
+        <div class="integration-table-wrap system-table-layout-wrap">
           <table class="integration-table system-table--managed">
             <thead>
             <tr>
@@ -168,7 +167,7 @@ onMounted(fetchApis)
             </tbody>
           </table>
         </div>
-        <div v-else-if="!loading" class="integration-empty">暂无系统接口数据</div>
+        <div v-if="!loading && !hasRows" class="integration-empty">暂无系统接口数据</div>
         <SystemPagination
             v-model:page-num="query.pageNum"
             v-model:page-size="query.pageSize"

@@ -71,7 +71,7 @@ onMounted(state.fetchSystemModules)
   >
     <div class="module-page system-standard-page">
       <section class="hk-panel system-standard-filter-panel">
-        <SystemDynamicQueryBar :loading="state.loading.value" :query="state.query"
+        <SystemDynamicQueryBar :enum-service-prefix="runtimeEnv.prefixes.system" :loading="state.loading.value" :query="state.query"
                                @reset="handleReset" @search="handleSearch">
           <template #actions>
             <SystemButton data-button-name="新增" variant="primary" @click="handleOpenCreate">新增</SystemButton>
@@ -97,9 +97,8 @@ onMounted(state.fetchSystemModules)
             <h2 class="hk-card-title">{{ state.total.value }}</h2>
           </div>
         </div>
-        <p v-if="state.errorMessage.value" class="module-error">{{ state.errorMessage.value }}</p>
 
-        <div v-if="state.hasRows.value" class="module-table-wrap system-table-layout-wrap">
+        <div class="module-table-wrap system-table-layout-wrap">
           <table class="module-table system-table--managed">
             <thead>
             <tr>
@@ -146,7 +145,7 @@ onMounted(state.fetchSystemModules)
             </tbody>
           </table>
         </div>
-        <div v-else-if="!state.loading.value" class="module-empty">暂无系统模块数据</div>
+        <div v-if="!state.loading.value && !state.hasRows.value" class="module-empty">暂无系统模块数据</div>
         <SystemPagination
             v-model:page-num="state.query.pageNum"
             v-model:page-size="state.query.pageSize"

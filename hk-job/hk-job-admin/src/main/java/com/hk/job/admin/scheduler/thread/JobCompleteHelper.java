@@ -1,13 +1,13 @@
 package com.hk.job.admin.scheduler.thread;
 
-import com.hk.job.admin.model.JobLog;
+import com.hk.job.admin.domain.JobLog;
 import com.hk.job.admin.scheduler.config.JobAdminBootstrap;
 import com.hk.job.admin.util.I18nUtil;
 import com.hk.job.core.context.JobContext;
 import com.hk.job.core.openapi.admin.dto.CallbackData;
-import com.xxl.tool.concurrent.CyclicThread;
-import com.xxl.tool.core.DateTool;
-import com.xxl.tool.response.Response;
+import com.hk.common.core.concurrent.CyclicThread;
+import com.hk.common.core.utils.DateUtils;
+import com.hk.common.core.web.domain.AjaxResult;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -60,7 +60,7 @@ public class JobCompleteHelper {
 			@Override
 			public void run() {
 				// 任务结果丢失处理：调度记录停留在 "运行中" 状态超过10min，且对应执行器心跳注册失败不在线，则将本地调度主动标记失败；
-				Date losedTime = DateTool.addMinutes(new Date(), -10);
+				Date losedTime = DateUtils.addMinutes(new Date(), -10);
 				List<Long> losedJobIds  = JobAdminBootstrap.getInstance().getJobLogMapper().findLostJobIds(losedTime);
 
 				if (losedJobIds!=null && losedJobIds.size()>0) {
@@ -104,30 +104,30 @@ public class JobCompleteHelper {
 	 * @param callbackParamList callback param
 	 * @return callback result
 	 */
-	public Response<String> callback(List<CallbackData> callbackParamList) {
+	public AjaxResult<String> callback(List<CallbackData> callbackParamList) {
 
 		callbackThreadPool.execute(new Runnable() {
 			@Override
 			public void run() {
 				for (CallbackData callbackRequest: callbackParamList) {
-					Response<String> callbackResult = doCallback(callbackRequest);
+					AjaxResult<String> callbackResult = doCallback(callbackRequest);
 					logger.debug(">>>>>>>>> JobApiController.callback {}, callbackRequest={}, callbackResult={}",
 							(callbackResult.isSuccess()?"success":"fail"), callbackRequest, callbackResult);
 				}
 			}
 		});
 
-		return Response.ofSuccess();
+		return AjaxResult.ok();
 	}
 
-	private Response<String> doCallback(CallbackData handleCallbackParam) {
+	private AjaxResult<String> doCallback(CallbackData handleCallbackParam) {
 		// valid log item
 		JobLog log = JobAdminBootstrap.getInstance().getJobLogMapper().load(handleCallbackParam.getLogId());
 		if (log == null) {
-			return Response.ofFail( "log item not found.");
+			return AjaxResult.fail( "log item not found.");
 		}
 		if (log.getHandleCode() > 0) {
-			return Response.ofFail("log repeate callback.");     // avoid repeat callback, trigger child job etc
+			return AjaxResult.fail("log repeate callback.");     // avoid repeat callback, trigger child job etc
 		}
 
 		// handle msg
@@ -145,7 +145,7 @@ public class JobCompleteHelper {
 		log.setHandleMsg(handleMsg.toString());
 		JobAdminBootstrap.getInstance().getJobCompleter().complete(log);
 
-		return Response.ofSuccess();
+		return AjaxResult.ok();
 	}
 
 

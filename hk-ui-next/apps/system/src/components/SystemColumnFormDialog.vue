@@ -9,9 +9,16 @@ import {
   API_DATA_SOURCE_PARAM_OPTIONS,
   type ApiDataSourceParam,
   COLUMN_DATA_TYPE_OPTIONS,
+  type ColumnDataType,
   type ColumnRow,
+  parseArrayOptions,
   type PageRow
 } from '@hk/core'
+
+interface ArrayOption {
+  label: string
+  value: string | number
+}
 
 const props = defineProps<{
   open: boolean
@@ -40,6 +47,8 @@ const form = reactive<ColumnRow>({
   remark: ''
 })
 const apiParams = ref<ApiDataSourceParam[]>([])
+const arrayOptions = ref<ArrayOption[]>([])
+const previousDataType = ref<ColumnDataType>('STRING')
 
 function parseApiParams(value?: string) {
   if (!value?.trim()) return []
@@ -67,14 +76,30 @@ watch(
         remark: '', ...value
       })
       apiParams.value = parseApiParams(value.dataSourceParams)
+      arrayOptions.value = value.dataType === 'ARRAY'
+          ? parseArrayOptions(value.dataSource).map(option => ({...option}))
+          : []
+      previousDataType.value = value.dataType || 'STRING'
     },
     {immediate: true, deep: true}
 )
 
-function changeDataType() {
+function changeDataType(value: string | number | Array<string | number> | null) {
+  const nextDataType = String(value || 'STRING') as ColumnDataType
+  if (nextDataType === previousDataType.value) return
   form.dataSource = ''
   form.dataSourceParams = ''
   apiParams.value = []
+  arrayOptions.value = []
+  previousDataType.value = nextDataType
+}
+
+function addArrayOption() {
+  arrayOptions.value = [...arrayOptions.value, {label: '', value: ''}]
+}
+
+function removeArrayOption(index: number) {
+  arrayOptions.value = arrayOptions.value.filter((_, currentIndex) => currentIndex !== index)
 }
 
 function addApiParam() {
@@ -101,6 +126,7 @@ function changeApiParamSource(param: ApiDataSourceParam) {
 }
 
 function submit() {
+  if (form.dataType === 'ARRAY') form.dataSource = JSON.stringify(arrayOptions.value)
   form.dataSourceParams = form.dataType === 'API' && apiParams.value.length > 0
       ? JSON.stringify(apiParams.value)
       : ''
@@ -184,6 +210,25 @@ watch(
           <input v-model.trim="form.dataSource" maxlength="255"
                  placeholder="请输入网关相对路径，例如 /system/user/options"/>
         </label>
+        <div v-if="form.dataType === 'ARRAY'" class="array-options system-dialog-field--full">
+          <div class="array-options__header">
+            <span>静态选项</span>
+            <SystemButton size="compact" variant="secondary" @click="addArrayOption">添加选项</SystemButton>
+          </div>
+          <div v-if="arrayOptions.length === 0" class="array-options__empty">未配置静态选项</div>
+          <div v-for="(option, index) in arrayOptions" :key="index" class="array-options__row">
+            <label class="system-dialog-field">
+              <span>显示文本</span>
+              <input v-model.trim="option.label" maxlength="100" placeholder="例如 启用"/>
+            </label>
+            <label class="system-dialog-field">
+              <span>提交值</span>
+              <input v-model="option.value" maxlength="255" placeholder="例如 0"/>
+            </label>
+            <SystemButton class="array-options__remove" size="compact" variant="ghost"
+                          @click="removeArrayOption(index)">删除</SystemButton>
+          </div>
+        </div>
         <div v-if="form.dataType === 'API'" class="api-params system-dialog-field--full">
           <div class="api-params__header">
             <span>请求参数</span>
@@ -242,6 +287,44 @@ watch(
 .api-params {
   display: grid;
   gap: 10px;
+}
+
+.array-options {
+  display: grid;
+  gap: 10px;
+}
+
+.array-options__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.array-options__empty {
+  padding: 12px;
+  border: 1px dashed #c9dbe9;
+  border-radius: 6px;
+  color: #64748b;
+  text-align: center;
+}
+
+.array-options__row {
+  --array-option-label-height: 18px;
+  --array-option-field-gap: 7px;
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  align-items: start;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid #dce8f0;
+  border-radius: 6px;
+  background: #f8fbfd;
+}
+
+.array-options__remove {
+  align-self: start;
+  margin-top: calc(var(--array-option-label-height) + var(--array-option-field-gap) + 4px);
 }
 
 .api-params__header {
@@ -313,6 +396,10 @@ watch(
 
 @media (max-width: 640px) {
   .api-params__row {
+    grid-template-columns: 1fr;
+  }
+
+  .array-options__row {
     grid-template-columns: 1fr;
   }
 }

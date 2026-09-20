@@ -20,4 +20,12 @@ public interface PageBtnMapper extends BatchMapper<PageBtn> {
     int deleteByBtnIds(@Param("btnIds") Long[] btnIds);
 
     int deleteBySystemIds(@Param("systemIds") Long[] systemIds);
+
+    /**
+     * 删除指定菜单下的页面按钮关系。
+     *
+     * @param menuIds 菜单标识数组
+     * @return 删除数量
+     */
+    int deleteByMenuIds(@Param("menuIds") Long[] menuIds);
 }

@@ -15,6 +15,18 @@
 
 	<dependencies>
 
+		<!-- 实体访问器代码生成 -->
+		<dependency>
+			<groupId>org.projectlombok</groupId>
+			<artifactId>lombok</artifactId>
+			<optional>true</optional>
+		</dependency>
+		<dependency>
+			<groupId>org.mapstruct</groupId>
+			<artifactId>mapstruct</artifactId>
+			<version>${mapstruct.version}</version>
+		</dependency>
+
 		<!-- starter-web -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>

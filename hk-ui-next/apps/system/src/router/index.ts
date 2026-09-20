@@ -191,6 +191,24 @@ const router = createRouter({
                     meta: {title: '上传文件日志', description: '查询文件上传、下载及存储操作记录。'}
                 },
                 {
+                    path: 'job/tasks',
+                    name: 'jobs',
+                    component: getPageComponent('jobs'),
+                    meta: {title: '定时任务', description: '维护定时任务及其调度策略。'}
+                },
+                {
+                    path: 'job/executors',
+                    name: 'executors',
+                    component: getPageComponent('executors'),
+                    meta: {title: '执行器管理', description: '维护任务执行器注册信息。'}
+                },
+                {
+                    path: 'job/logs',
+                    name: 'logs',
+                    component: getPageComponent('logs'),
+                    meta: {title: '运行日志', description: '查询任务调度与执行日志。'}
+                },
+                {
                     path: 'interfaces',
                     alias: ['/swagger', '/system-interface'],
                     name: 'interfaces',

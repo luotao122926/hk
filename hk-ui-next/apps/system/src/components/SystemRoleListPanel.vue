@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import {runtimeEnv} from '@hk/config/runtime'
 import {useRouter} from 'vue-router'
 import SystemButton from './SystemButton.vue'
 import {SystemRowActions} from '@hk/ui'
@@ -75,7 +76,7 @@ function openRoleUsers(roleId?: string | number) {
     </header>
 
     <div class="role-list-toolbar">
-      <SystemDynamicQueryBar :loading="loading" :query="props.query" @reset="emit('reset')" @search="emit('search')">
+      <SystemDynamicQueryBar :enum-service-prefix="runtimeEnv.prefixes.system" :loading="loading" :query="props.query" @reset="emit('reset')" @search="emit('search')">
         <template #actions>
           <SystemButton data-button-name="新增" variant="primary" @click="emit('create')">新增</SystemButton>
         </template>
@@ -85,9 +86,7 @@ function openRoleUsers(roleId?: string | number) {
       </SystemDynamicQueryBar>
     </div>
 
-    <p v-if="errorMessage" class="role-list-error">{{ errorMessage }}</p>
-
-    <div v-if="rows.length" class="role-list-table-wrap">
+    <div class="role-list-table-wrap">
       <table class="role-list-table">
         <thead>
         <tr>
@@ -181,8 +180,8 @@ function openRoleUsers(roleId?: string | number) {
       </table>
     </div>
 
-    <div v-else-if="!loading" class="role-list-empty">暂无角色数据</div>
-    <div v-else class="role-list-empty">角色数据加载中...</div>
+    <div v-if="!loading && !rows.length" class="role-list-empty">暂无角色数据</div>
+    <div v-if="loading" class="role-list-empty">角色数据加载中...</div>
 
     <SystemPagination
         v-model:page-num="pageNum"

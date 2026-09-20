@@ -3,10 +3,12 @@ package com.hk.job.admin.controller;
 import com.hk.job.admin.mapper.JobGroupMapper;
 import com.hk.job.admin.mapper.JobInfoMapper;
 import com.hk.job.admin.mapper.JobLogMapper;
-import com.hk.job.admin.model.JobGroup;
-import com.hk.job.admin.model.JobInfo;
-import com.hk.job.admin.model.JobLog;
-import com.hk.job.admin.model.dto.JobLogDTO;
+import com.hk.job.admin.domain.JobGroup;
+import com.hk.job.admin.domain.JobInfo;
+import com.hk.job.admin.domain.JobLog;
+import com.hk.job.admin.convert.JobInfoConvert;
+import com.hk.job.admin.domain.dto.JobLogDTO;
+import com.hk.job.admin.domain.vo.JobLogVO;
 import com.hk.job.admin.scheduler.config.JobAdminBootstrap;
 import com.hk.job.admin.scheduler.exception.JobException;
 import com.hk.job.admin.util.I18nUtil;
@@ -15,10 +17,8 @@ import com.hk.job.core.openapi.executor.ExecutorBiz;
 import com.hk.job.core.openapi.executor.dto.KillRequest;
 import com.hk.job.core.openapi.executor.dto.LogRequest;
 import com.hk.job.core.openapi.executor.dto.LogData;
-import com.xxl.tool.core.CollectionTool;
-import com.xxl.tool.core.DateTool;
-import com.xxl.tool.core.StringTool;
-import com.xxl.tool.response.Response;
+import com.hk.common.core.utils.StringUtils;
+import com.hk.common.core.utils.DateUtils;
 import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.core.web.page.TableDataInfo;
 import com.hk.common.core.web.controller.BaseController;
@@ -55,6 +55,8 @@ public class JobLogController extends BaseController {
 	public JobInfoMapper jobInfoMapper;
 	@Resource
 	public JobLogMapper jobLogMapper;
+	@Resource
+	private JobInfoConvert jobInfoConvert;
 
 	@RequestMapping
 	public AjaxResult<Map<String, Object>> index(HttpServletRequest request,
@@ -68,7 +70,7 @@ public class JobLogController extends BaseController {
 
 		// 页面按钮负责控制用户可见操作，后端仅返回任务数据。
 		List<JobGroup> jobGroupList = jobGroupListTotal;
-		if (CollectionTool.isEmpty(jobGroupList)) {
+		if (StringUtils.isEmpty(jobGroupList)) {
 			throw new JobException(I18nUtil.getString("jobgroup_empty"));
 		}
 		List<Integer> jobGroupIds = jobGroupList.stream().map(JobGroup::getId).toList();
@@ -109,34 +111,27 @@ public class JobLogController extends BaseController {
 	
 	@RequestMapping({"/pageList", "/list"})
 	@ResponseBody
-	public TableDataInfo pageList(HttpServletRequest request,
-													  @RequestParam(required = false, defaultValue = "0") int offset,
-													  @RequestParam(required = false, defaultValue = "10") int pagesize,
-													  @RequestParam int jobGroup,
-													  @RequestParam int jobId,
-													  @RequestParam int logStatus,
-													  @RequestParam String filterTime) {
+	public TableDataInfo pageList(JobLogDTO query) {
 
 		// parse param
 		Date triggerTimeStart = null;
 		Date triggerTimeEnd = null;
-		if (StringTool.isNotBlank(filterTime)) {
-			String[] temp = filterTime.split(" - ");
+		if (StringUtils.isNotBlank(query.getFilterTime())) {
+			String[] temp = query.getFilterTime().split(" - ");
 			if (temp.length == 2) {
-				triggerTimeStart = DateTool.parseDateTime(temp[0]);
-				triggerTimeEnd = DateTool.parseDateTime(temp[1]);
+				triggerTimeStart = DateUtils.parseDateTime(temp[0]);
+				triggerTimeEnd = DateUtils.parseDateTime(temp[1]);
 			}
 		}
 		
 		// page query
-		List<JobLog> list = jobLogMapper.pageList(offset, pagesize, jobGroup, jobId, triggerTimeStart, triggerTimeEnd, logStatus);
-		int list_count = jobLogMapper.pageListCount(offset, pagesize, jobGroup, jobId, triggerTimeStart, triggerTimeEnd, logStatus);
-
-		// model > dto
-		List<JobLogDTO> listDTO = list.stream().map(JobLogDTO::new).toList();
+		query.setTriggerTimeStart(triggerTimeStart);
+		query.setTriggerTimeEnd(triggerTimeEnd);
+		List<JobLogVO> list = jobLogMapper.pageList(query);
+		int list_count = jobLogMapper.pageListCount(query);
 
 		// package result
-		TableDataInfo tableDataInfo = new TableDataInfo(listDTO, list_count);
+		TableDataInfo tableDataInfo = new TableDataInfo(list, list_count);
 		tableDataInfo.setCode(AjaxResult.SUCCESS);
 		tableDataInfo.setMsg("查询成功");
 		return tableDataInfo;
@@ -191,13 +186,13 @@ public class JobLogController extends BaseController {
 		JobGroup jobGroup = JobAdminBootstrap.getInstance().getJobGroupMapper().load(log.getJobGroup());
 
 		// request of kill
-		Response<String> runResult = null;
+		AjaxResult<String> runResult = null;
 		try {
 			ExecutorBiz executorBiz = JobAdminBootstrap.getExecutorBiz(log.getExecutorAddress(), jobGroup);
 			runResult = executorBiz.kill(new KillRequest(jobInfo.getId()));
 		} catch (Exception e) {
 			logger.error(e.getMessage(), e);
-			runResult = Response.ofFail( e.getMessage());
+			runResult = AjaxResult.fail( e.getMessage());
 		}
 
 		if (JobContext.HANDLE_CODE_SUCCESS == runResult.getCode()) {
@@ -221,13 +216,13 @@ public class JobLogController extends BaseController {
 		Date clearBeforeTime = null;
 		int clearBeforeNum = 0;
 		if (type == 1) {
-			clearBeforeTime = DateTool.addMonths(new Date(), -1);	// 清理一个月之前日志数据
+			clearBeforeTime = DateUtils.addMonths(new Date(), -1);	// 清理一个月之前日志数据
 		} else if (type == 2) {
-			clearBeforeTime = DateTool.addMonths(new Date(), -3);	// 清理三个月之前日志数据
+			clearBeforeTime = DateUtils.addMonths(new Date(), -3);	// 清理三个月之前日志数据
 		} else if (type == 3) {
-			clearBeforeTime = DateTool.addMonths(new Date(), -6);	// 清理六个月之前日志数据
+			clearBeforeTime = DateUtils.addMonths(new Date(), -6);	// 清理六个月之前日志数据
 		} else if (type == 4) {
-			clearBeforeTime = DateTool.addYears(new Date(), -1);	// 清理一年之前日志数据
+			clearBeforeTime = DateUtils.addYears(new Date(), -1);	// 清理一年之前日志数据
 		} else if (type == 5) {
 			clearBeforeNum = 1000;		// 清理一千条以前日志数据
 		} else if (type == 6) {
@@ -270,7 +265,7 @@ public class JobLogController extends BaseController {
 		model.addAttribute("handleCode", jobLog.getHandleCode());
 		model.addAttribute("logId", jobLog.getId());
 		model.addAttribute("jobInfo", jobInfo);
-		return AjaxResult.ok(Map.of("logId", jobLog.getId(), "jobId", jobLog.getJobId(), "jobInfo", jobInfo == null ? Map.of() : jobInfo));
+		return AjaxResult.ok(Map.of("logId", jobLog.getId(), "jobId", jobLog.getJobId(), "jobInfo", jobInfo == null ? Map.of() : jobInfoConvert.toVo(jobInfo)));
 	}
 
 	@RequestMapping("/logDetailCat")
@@ -290,7 +285,7 @@ public class JobLogController extends BaseController {
 
 			// log cat
 			ExecutorBiz executorBiz = JobAdminBootstrap.getExecutorBiz(jobLog.getExecutorAddress(), jobGroup);
-			Response<LogData> logResult = executorBiz.log(new LogRequest(logId, jobLog.getTriggerTime().getTime(), fromLineNum));
+			AjaxResult<LogData> logResult = executorBiz.log(new LogRequest(logId, jobLog.getTriggerTime().getTime(), fromLineNum));
 
 			// is end
 			if (logResult.getData()!=null && logResult.getData().getFromLineNum() > logResult.getData().getToLineNum()) {
@@ -300,7 +295,7 @@ public class JobLogController extends BaseController {
 			}
 
 			// fix xss
-			if (logResult.getData()!=null && StringTool.isNotBlank(logResult.getData().getLogContent())) {
+			if (logResult.getData()!=null && StringUtils.isNotBlank(logResult.getData().getLogContent())) {
 				String newLogContent = filter(logResult.getData().getLogContent());
 				logResult.getData().setLogContent(newLogContent);
 			}

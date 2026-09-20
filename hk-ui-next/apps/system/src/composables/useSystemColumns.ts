@@ -11,6 +11,7 @@ import {
     type PageRow,
     updateColumn
 } from '@hk/core'
+import {runtimeEnv} from '@hk/config/runtime'
 
 const emptyColumn = (): ColumnRow => ({
     pageId: '',
@@ -66,7 +67,7 @@ export function useSystemColumns() {
             const [pageResponse, columnResponse, enumTypes] = await Promise.all([
                 listPageOptions(),
                 listColumnOptions(),
-                listCommonEnumTypes()
+                listCommonEnumTypes(runtimeEnv.prefixes.system)
             ])
             pageOptions.value = pageResponse.data || []
             columnOptions.value = columnResponse.data || []
@@ -122,6 +123,9 @@ export function useSystemColumns() {
                 throw new Error('请选择有效的枚举数据来源')
             }
             const dataSource = data.dataSource?.trim() || ''
+            if (data.dataType === 'ARRAY' && !dataSource) {
+                throw new Error('请至少配置一项静态数组数据来源')
+            }
             if (data.dataType === 'API'
                 && (!dataSource.startsWith('/') || dataSource.startsWith('//')
                     || dataSource.includes('://') || dataSource.includes('..'))) {
@@ -132,7 +136,8 @@ export function useSystemColumns() {
                 columnCode: data.columnCode.trim(),
                 columnName: data.columnName.trim(),
                 dataType: data.dataType || 'STRING',
-                dataSource: data.dataType === 'ENUM' || data.dataType === 'API' ? dataSource : undefined,
+                dataSource: data.dataType === 'ENUM' || data.dataType === 'ARRAY' || data.dataType === 'API'
+                    ? dataSource : undefined,
                 dataSourceParams: data.dataType === 'API' ? data.dataSourceParams?.trim() || undefined : undefined,
                 parentId: data.parentId || 0,
                 pageId: data.pageId || undefined

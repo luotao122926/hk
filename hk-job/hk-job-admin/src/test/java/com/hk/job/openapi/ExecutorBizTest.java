@@ -5,8 +5,8 @@ import com.hk.job.core.openapi.executor.ExecutorBiz;
 import com.hk.job.core.openapi.executor.dto.*;
 import com.hk.job.core.constant.ExecutorBlockStrategyEnum;
 import com.hk.job.core.glue.GlueTypeEnum;
-import com.xxl.tool.http.HttpTool;
-import com.xxl.tool.response.Response;
+import com.hk.job.core.util.JobHttpClient;
+import com.hk.common.core.web.domain.AjaxResult;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
@@ -25,7 +25,7 @@ public class ExecutorBizTest {
     private static String appname = "hk-job-executor-sample";
 
     private ExecutorBiz buildClient(){
-        return HttpTool.createClient()
+        return JobHttpClient.create()
                 .url(addressUrl)
                 .timeout(3 * 1000)
                 .header(Const.JOB_ACCESS_TOKEN, accessToken)
@@ -37,12 +37,12 @@ public class ExecutorBizTest {
     public void beat() throws Exception {
         ExecutorBiz executorBiz = buildClient();
         // Act
-        final Response<String> retval = executorBiz.beat();
+        final AjaxResult<String> retval = executorBiz.beat();
         logger.info("retval:{}", retval);
 
         // Assert result
         Assertions.assertNotNull(retval);
-        Assertions.assertNull(((Response<String>) retval).getData());
+        Assertions.assertNull(((AjaxResult<String>) retval).getData());
         Assertions.assertEquals(200, retval.getCode());
     }
 
@@ -53,11 +53,11 @@ public class ExecutorBizTest {
         final int jobId = 0;
 
         // Act
-        final Response<String> retval = executorBiz.idleBeat(new IdleBeatRequest(jobId));
+        final AjaxResult<String> retval = executorBiz.idleBeat(new IdleBeatRequest(jobId));
 
         // Assert result
         Assertions.assertNotNull(retval);
-        Assertions.assertNull(((Response<String>) retval).getData());
+        Assertions.assertNull(((AjaxResult<String>) retval).getData());
         Assertions.assertEquals(500, retval.getCode());
         Assertions.assertEquals("job thread is running or has trigger queue.", retval.getMsg());
     }
@@ -79,7 +79,7 @@ public class ExecutorBizTest {
         triggerParam.setLogDateTime(System.currentTimeMillis());
 
         // Act
-        final Response<String> retval = executorBiz.trigger(triggerParam);
+        final AjaxResult<String> retval = executorBiz.trigger(triggerParam);
 
         // Assert result
         Assertions.assertNotNull(retval);
@@ -93,11 +93,11 @@ public class ExecutorBizTest {
         final int jobId = 0;
 
         // Act
-        final Response<String> retval = executorBiz.kill(new KillRequest(jobId));
+        final AjaxResult<String> retval = executorBiz.kill(new KillRequest(jobId));
 
         // Assert result
         Assertions.assertNotNull(retval);
-        Assertions.assertNull(((Response<String>) retval).getData());
+        Assertions.assertNull(((AjaxResult<String>) retval).getData());
         Assertions.assertEquals(200, retval.getCode());
         Assertions.assertNull(retval.getMsg());
     }
@@ -111,7 +111,7 @@ public class ExecutorBizTest {
         final int fromLineNum = 0;
 
         // Act
-        final Response<LogData> retval = executorBiz.log(new LogRequest(logId, logDateTim, fromLineNum));
+        final AjaxResult<LogData> retval = executorBiz.log(new LogRequest(logId, logDateTim, fromLineNum));
 
         // Assert result
         Assertions.assertNotNull(retval);

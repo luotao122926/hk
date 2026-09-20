@@ -1,9 +1,9 @@
 package com.hk.job.admin.scheduler.route.strategy;
 
-import com.hk.job.admin.model.JobGroup;
+import com.hk.job.admin.domain.JobGroup;
 import com.hk.job.admin.scheduler.route.ExecutorRouter;
 import com.hk.job.core.openapi.executor.dto.TriggerRequest;
-import com.xxl.tool.response.Response;
+import com.hk.common.core.web.domain.AjaxResult;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -73,10 +73,10 @@ public class ExecutorRouteLRU extends ExecutorRouter {
     }
 
     @Override
-    public Response<String> route(TriggerRequest triggerParam, JobGroup jobGroup) {
+    public AjaxResult<String> route(TriggerRequest triggerParam, JobGroup jobGroup) {
         List<String> addressList = jobGroup.getRegistryList();
         String address = route(triggerParam.getJobId(), addressList);
-        return Response.ofSuccess(address);
+        return AjaxResult.ok(address);
     }
 
 }

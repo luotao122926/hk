@@ -12,7 +12,7 @@ import com.hk.job.core.log.JobFileAppender;
 import com.hk.job.core.openapi.executor.ExecutorBiz;
 import com.hk.job.core.openapi.executor.dto.*;
 import com.hk.job.core.thread.JobThread;
-import com.xxl.tool.response.Response;
+import com.hk.common.core.web.domain.AjaxResult;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -25,12 +25,12 @@ public class ExecutorBizImpl implements ExecutorBiz {
     private static final Logger logger = LoggerFactory.getLogger(ExecutorBizImpl.class);
 
     @Override
-    public Response<String> beat() {
-        return Response.ofSuccess();
+    public AjaxResult<String> beat() {
+        return AjaxResult.ok();
     }
 
     @Override
-    public Response<String> idleBeat(IdleBeatRequest idleBeatRequest) {
+    public AjaxResult<String> idleBeat(IdleBeatRequest idleBeatRequest) {
 
         // isRunningOrHasQueue
         boolean isRunningOrHasQueue = false;
@@ -40,13 +40,13 @@ public class ExecutorBizImpl implements ExecutorBiz {
         }
 
         if (isRunningOrHasQueue) {
-            return Response.ofFail("job thread is running or has trigger queue.");
+            return AjaxResult.fail("job thread is running or has trigger queue.");
         }
-        return Response.ofSuccess();
+        return AjaxResult.ok();
     }
 
     @Override
-    public Response<String> trigger(TriggerRequest triggerRequest) {
+    public AjaxResult<String> trigger(TriggerRequest triggerRequest) {
 
         // load job info：jobHandler + jobThread + glueTypeEnum
         JobThread jobThread = JobExecutor.getInstance().loadJobThread(triggerRequest.getJobId());
@@ -59,7 +59,7 @@ public class ExecutorBizImpl implements ExecutorBiz {
             boolean glueEnabled = JobExecutor.getInstance().getGlueEnabled();
             if (!glueEnabled) {
                 logger.warn(">>>>>>>>>>> hk-job executor not support current glue type[{}], please check executor configuration.", glueTypeEnum.getDesc());
-                return Response.of(JobContext.HANDLE_CODE_FAIL, "fail, current glue type ["+ glueTypeEnum.getDesc() +"] not supported.");
+                return new AjaxResult<>(JobContext.HANDLE_CODE_FAIL, "fail, current glue type ["+ glueTypeEnum.getDesc() +"] not supported.");
             }
         }
 
@@ -82,7 +82,7 @@ public class ExecutorBizImpl implements ExecutorBiz {
             if (jobHandler == null) {
                 jobHandler = newJobHandler;
                 if (jobHandler == null) {
-                    return Response.of(JobContext.HANDLE_CODE_FAIL, "job handler [" + triggerRequest.getExecutorHandler() + "] not found.");
+                    return new AjaxResult<>(JobContext.HANDLE_CODE_FAIL, "job handler [" + triggerRequest.getExecutorHandler() + "] not found.");
                 }
             }
 
@@ -106,7 +106,7 @@ public class ExecutorBizImpl implements ExecutorBiz {
                     jobHandler = new GlueJobHandler(originJobHandler, triggerRequest.getGlueUpdatetime());
                 } catch (Exception e) {
                     logger.error(e.getMessage(), e);
-                    return Response.of(JobContext.HANDLE_CODE_FAIL, e.getMessage());
+                    return new AjaxResult<>(JobContext.HANDLE_CODE_FAIL, e.getMessage());
                 }
             }
         } else if (glueTypeEnum!=null && glueTypeEnum.isScript()) {
@@ -127,7 +127,7 @@ public class ExecutorBizImpl implements ExecutorBiz {
                 jobHandler = new ScriptJobHandler(triggerRequest.getJobId(), triggerRequest.getGlueUpdatetime(), triggerRequest.getGlueSource(), GlueTypeEnum.match(triggerRequest.getGlueType()));
             }
         } else {
-            return Response.of(JobContext.HANDLE_CODE_FAIL, "glueType[" + triggerRequest.getGlueType() + "] is not valid.");
+            return new AjaxResult<>(JobContext.HANDLE_CODE_FAIL, "glueType[" + triggerRequest.getGlueType() + "] is not valid.");
         }
 
         // executor block strategy
@@ -136,7 +136,7 @@ public class ExecutorBizImpl implements ExecutorBiz {
             if (ExecutorBlockStrategyEnum.DISCARD_LATER == blockStrategy) {
                 // discard when running
                 if (jobThread.isRunningOrHasQueue()) {
-                    return Response.of(JobContext.HANDLE_CODE_FAIL, "block strategy effect："+ExecutorBlockStrategyEnum.DISCARD_LATER.getTitle());
+                    return new AjaxResult<>(JobContext.HANDLE_CODE_FAIL, "block strategy effect："+ExecutorBlockStrategyEnum.DISCARD_LATER.getTitle());
                 }
             } else if (ExecutorBlockStrategyEnum.COVER_EARLY == blockStrategy) {
                 // kill running jobThread
@@ -160,24 +160,24 @@ public class ExecutorBizImpl implements ExecutorBiz {
     }
 
     @Override
-    public Response<String> kill(KillRequest killRequest) {
+    public AjaxResult<String> kill(KillRequest killRequest) {
         // kill handlerThread, and create new one
         JobThread jobThread = JobExecutor.getInstance().loadJobThread(killRequest.getJobId());
         if (jobThread != null) {
             JobExecutor.getInstance().removeJobThread(killRequest.getJobId(), "scheduling center kill job.");
-            return Response.ofSuccess();
+            return AjaxResult.ok();
         }
 
-        return Response.ofSuccess( "job thread already killed.");
+        return AjaxResult.ok( "job thread already killed.");
     }
 
     @Override
-    public Response<LogData> log(LogRequest logRequest) {
+    public AjaxResult<LogData> log(LogRequest logRequest) {
         // log filename: logPath/yyyy-MM-dd/9999.log
         String logFileName = JobFileAppender.makeLogFileName(new Date(logRequest.getLogDateTime()), logRequest.getLogId());
 
         LogData logResult = JobFileAppender.readLog(logFileName, logRequest.getFromLineNum());
-        return Response.ofSuccess(logResult);
+        return AjaxResult.ok(logResult);
     }
 
 }
