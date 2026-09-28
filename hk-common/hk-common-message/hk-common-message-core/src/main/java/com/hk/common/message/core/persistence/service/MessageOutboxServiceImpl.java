@@ -11,8 +11,10 @@ import com.hk.common.message.core.persistence.mapper.MessageOutboxMapper;
 import com.hk.common.message.core.persistence.model.MessageOutboxQuery;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
+import tools.jackson.databind.ObjectMapper;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 import static com.hk.common.message.core.constant.MessageCoreConstants.*;
 
@@ -27,6 +29,9 @@ public class MessageOutboxServiceImpl implements IMessageOutboxService {
 
     @Resource
     private MessageOutboxMapper mapper;
+
+    @Resource
+    private ObjectMapper objectMapper;
 
     /**
      * {@inheritDoc}
@@ -47,6 +52,7 @@ public class MessageOutboxServiceImpl implements IMessageOutboxService {
         row.setPayloadJson(envelope.getPayloadJson());
         row.setContent(envelope.getContent());
         row.setTitle(resolveTitle(envelope));
+        row.setReceiversJson(writeReceivers(envelope.getReceivers()));
         row.setStatus(MessageSendStatus.PENDING.getCode());
         row.setRetryCount(0);
         mapper.insert(row);
@@ -215,6 +221,20 @@ public class MessageOutboxServiceImpl implements IMessageOutboxService {
             return outbox.getBusinessType();
         }
         return outbox.getTopic();
+    }
+
+    /**
+     * 将消息接收人序列化为可供失败重发恢复的 JSON。
+     *
+     * @param receivers 消息接收人
+     * @return 接收人 JSON
+     */
+    private String writeReceivers(List<String> receivers) {
+        try {
+            return objectMapper.writeValueAsString(receivers == null ? List.of() : receivers);
+        } catch (Exception exception) {
+            throw new IllegalStateException("序列化消息接收人失败", exception);
+        }
     }
 
     /**

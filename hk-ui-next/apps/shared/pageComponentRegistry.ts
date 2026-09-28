@@ -45,6 +45,14 @@ const SystemBlankPage = defineAsyncComponent(() => import('../system/src/pages/S
 const JobTasksPage = defineAsyncComponent(() => import('../job/src/pages/JobTasksPage.vue'))
 const JobExecutorsPage = defineAsyncComponent(() => import('../job/src/pages/JobExecutorsPage.vue'))
 const JobLogsPage = defineAsyncComponent(() => import('../job/src/pages/JobLogsPage.vue'))
+const WorkflowBusinessTypesPage = defineAsyncComponent(() => import('../workflow/src/pages/WorkflowBusinessTypesPage.vue'))
+const WorkflowFormDesignerPage = defineAsyncComponent(() => import('../workflow/src/pages/WorkflowFormDesignerPage.vue'))
+const WorkflowProcessDesignerPage = defineAsyncComponent(() => import('../workflow/src/pages/WorkflowProcessDesignerPage.vue'))
+const WorkflowStartPage = defineAsyncComponent(() => import('../workflow/src/pages/WorkflowStartPage.vue'))
+const WorkflowMyApplicationsPage = defineAsyncComponent(() => import('../workflow/src/pages/WorkflowMyApplicationsPage.vue'))
+const WorkflowTaskCenterPage = defineAsyncComponent(() => import('../workflow/src/pages/WorkflowTaskCenterPage.vue'))
+const WorkflowApplicationDetailPage = defineAsyncComponent(() => import('../workflow/src/pages/WorkflowApplicationDetailPage.vue'))
+const WorkflowOutboxAdminPage = defineAsyncComponent(() => import('../workflow/src/pages/WorkflowOutboxAdminPage.vue'))
 
 const pageComponents: Record<string, Component> = {
     customers: CustomersPage,
@@ -168,7 +176,23 @@ const pageComponents: Record<string, Component> = {
     'joblog': JobLogsPage,
     logs: JobLogsPage,
     'job/logs': JobLogsPage,
-    'system-empty': SystemBlankPage
+    'system-empty': SystemBlankPage,
+    'workflow/business-types': WorkflowBusinessTypesPage,
+    'hk-workflow/business-types/index': WorkflowBusinessTypesPage,
+    'workflow/forms': WorkflowFormDesignerPage,
+    'hk-workflow/forms/index': WorkflowFormDesignerPage,
+    'workflow/processes': WorkflowProcessDesignerPage,
+    'hk-workflow/processes/index': WorkflowProcessDesignerPage,
+    'workflow/start': WorkflowStartPage,
+    'hk-workflow/start/index': WorkflowStartPage,
+    'workflow/applications': WorkflowMyApplicationsPage,
+    'hk-workflow/applications/index': WorkflowMyApplicationsPage,
+    'workflow/tasks': WorkflowTaskCenterPage,
+    'hk-workflow/tasks/index': WorkflowTaskCenterPage,
+    'workflow/application-detail': WorkflowApplicationDetailPage,
+    'hk-workflow/application-detail/index': WorkflowApplicationDetailPage,
+    'workflow/outbox': WorkflowOutboxAdminPage,
+    'hk-workflow/outbox/index': WorkflowOutboxAdminPage
 }
 
 function normalizePageIdentifier(value?: string) {

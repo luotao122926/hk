@@ -93,6 +93,18 @@ spring:
                 - Path=/hk/api/integration/**
               filters:
                 - StripPrefix=2
+            - id: workflow
+              uri: lb://workflow
+              predicates:
+                - Path=/workflow/**
+              filters:
+                - StripPrefix=1
+            - id: hk-api-workflow
+              uri: lb://workflow
+              predicates:
+                - Path=/hk/api/workflow/**
+              filters:
+                - StripPrefix=2
 
 security:
   captcha:

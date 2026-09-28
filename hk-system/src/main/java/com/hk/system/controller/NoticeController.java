@@ -99,9 +99,8 @@ public class NoticeController extends BaseController {
     public AjaxResult<Object> listTop() {
         Long userId = SecurityUtils.getUserId();
         List<Notice> list = noticeReadService.selectNoticeListWithReadStatus(userId, 5);
-        long unreadCount = list.stream().filter(n -> !n.getIsRead()).count();
         AjaxResult<Object> result = AjaxResult.success(noticeConvert.toVoList(list));
-        result.put("unreadCount", unreadCount);
+        result.put("unreadCount", noticeReadService.selectUnreadCount(userId));
         return result;
     }
 

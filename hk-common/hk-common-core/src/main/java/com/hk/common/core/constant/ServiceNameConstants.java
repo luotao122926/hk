@@ -31,4 +31,9 @@ public class ServiceNameConstants {
      */
     public static final String BASIC_DATA_SERVICE = "basic-data";
 
+    /**
+     * 中心工作流服务的 serviceid。
+     */
+    public static final String WORKFLOW_SERVICE = "workflow";
+
 }

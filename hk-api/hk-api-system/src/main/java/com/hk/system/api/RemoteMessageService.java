@@ -4,6 +4,7 @@ import com.hk.common.core.constant.ServiceNameConstants;
 import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.system.api.domain.dto.MessageConsumeDTO;
 import com.hk.system.api.domain.dto.MessageOutboxDTO;
+import com.hk.system.api.domain.dto.SystemNoticePublishDTO;
 import com.hk.system.api.domain.vo.MessageTemplateVO;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -114,4 +115,13 @@ public interface RemoteMessageService {
     AjaxResult<Boolean> consumed(
             @RequestParam("messageId") String messageId,
             @RequestParam("consumerCode") String consumerCode);
+
+    /**
+     * 幂等发布一条定向系统通知。
+     *
+     * @param request 系统通知发布数据
+     * @return 是否发布成功
+     */
+    @PostMapping("/internal/notice/publish")
+    AjaxResult<Boolean> publish(@RequestBody SystemNoticePublishDTO request);
 }

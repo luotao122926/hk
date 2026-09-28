@@ -28,6 +28,16 @@
 
     <resultMap id="UserVOResult" type="com.hk.system.api.domain.vo.UserVO" extends="SysUserResult"/>
 
+    <resultMap id="WorkflowOrganizationUserResult"
+               type="com.hk.system.api.domain.vo.WorkflowOrganizationUserVO">
+        <id property="userId" column="user_id"/>
+        <result property="userName" column="user_name"/>
+        <result property="displayName" column="display_name"/>
+        <result property="departmentId" column="department_id"/>
+        <result property="email" column="email"/>
+        <result property="phoneNumber" column="phone_number"/>
+    </resultMap>
+
     <sql id="userColumns">
         u
         .
@@ -57,6 +67,45 @@
         dept_id
         , user_name, user_type, nick_name, email, phonenumber, sex, avatar, password, status, del_flag, login_ip, login_date, pwd_update_date, create_by, create_time, remark
     </sql>
+
+    <select id="selectWorkflowOrganizationUsers" resultMap="WorkflowOrganizationUserResult">
+        select distinct cast(u.user_id as char) as user_id,
+               u.user_name,
+               u.nick_name as display_name,
+               cast(u.dept_id as char) as department_id,
+               u.email,
+               u.phonenumber as phone_number
+        from sys_user u
+        <if test="roleIds != null and !roleIds.isEmpty()">
+            inner join sys_user_role ur on ur.user_id = u.user_id
+        </if>
+        <if test="postIds != null and !postIds.isEmpty()">
+            inner join sys_user_post up on up.user_id = u.user_id
+        </if>
+        where u.status = '0' and u.del_flag = '0'
+        <if test="userIds != null and !userIds.isEmpty()">
+            and u.user_id in
+            <foreach collection="userIds" item="item" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        <if test="roleIds != null and !roleIds.isEmpty()">
+            and ur.role_id in
+            <foreach collection="roleIds" item="item" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        <if test="postIds != null and !postIds.isEmpty()">
+            and up.post_id in
+            <foreach collection="postIds" item="item" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        <if test="departmentId != null and departmentId != ''">
+            and u.dept_id = #{departmentId}
+        </if>
+        order by u.user_id
+    </select>
 
     <sql id="batchInsertValues">
         <foreach collection="list" item="item" separator=",">

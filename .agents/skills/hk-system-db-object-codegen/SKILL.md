@@ -23,7 +23,7 @@ description: 根据数据库表或领域对象，按 HK 后端约定生成或改
 ## 生成流程
 
 1. 从 DDL 或明确的领域对象确认表名、主键、字段类型、唯一约束、关联关系和是否需要页面或远程契约。
-2. 确认持久化职责所属业务模块，再按实体、DTO/VO、Mapper/XML、Service、Controller 的依赖顺序生成或迁移代码。
+2. 确认持久化职责所属业务模块，并先检索同领域已有 Mapper/XML、Service、Controller 和 Feign 契约；已有职责类可以自然承接时，直接扩展原类，再按实体、DTO/VO、Mapper/XML、Service、Controller 的依赖顺序生成或迁移代码。
 3. 列表查询只接收一个实体或 DTO 查询对象；分页由公共分页上下文处理，所有有效查询字段必须在 Wrapper 或 XML 中生效，不能以内存分页替代数据库分页。
 4. 按批量规范处理多行新增、修改、复制和同步；公共批量接口负责分片，XML 只负责当前分片的一条多值 INSERT 或一条 CASE UPDATE。
 5. 若任务包含管理页面或路由，按资源 SQL 规范生成带日期且幂等的迁移；只有表结构变更时不虚构页面资源。
@@ -31,6 +31,9 @@ description: 根据数据库表或领域对象，按 HK 后端约定生成或改
 7. 完成 [backend-validation.md](references/backend-validation.md) 的逐项检查，并说明编译或测试命令及结果。
 8. 进行既有代码批量迁移时，先同步 Mapper、Service、ServiceImpl、Controller 和 XML 的方法签名，再处理 Convert 和 Excel
    服务，禁止只修改单层接口造成编译期或运行期类型不一致。
+9. 禁止为单个查询、单个远程方法或同一领域的轻量适配创建平行薄层，例如已有 `UserMapper`、`UserService`、
+   `UserController`、`RemoteUserService` 时，不再创建 `XxxOrganizationMapper` 或 `RemoteXxxOrganizationService`。
+   只有职责、数据源、事务边界或独立演进需求明确不同，才允许新增独立类型。
 
 ## 模块边界
 

@@ -10,17 +10,10 @@
         <result property="readTime" column="read_time"/>
     </resultMap>
 
-    <!-- 閺傛澘顤冨鑼额嚢鐠佹澘缍?-->
+    <!-- 新增已读记录并忽略重复提交。 -->
     <insert id="insertNoticeRead" parameterType="com.hk.system.domain.NoticeRead">
-        insert
-        ignore into sys_notice_read (notice_id, user_id, read_time)
-        values (
-        #{noticeId},
-        #{userId},
-        sysdate
-        (
-        )
-        )
+        insert ignore into sys_notice_read (notice_id, user_id, read_time)
+        values (#{noticeId}, #{userId}, sysdate())
     </insert>
 
     <!-- 閺屻儴顕楅張顏囶嚢閺佷即鍣洪敍姘劀鐢摜濮搁幀浣稿彆閸?閸戝繐骞?瑜版挸澧犻悽銊﹀煕瀹歌尪顕伴弫?-->
@@ -28,6 +21,9 @@
         select count(*)
         from sys_notice n
         where n.status = '0'
+          and (n.receiver_ids_json is null
+            or n.receiver_ids_json = ''
+            or json_contains(n.receiver_ids_json, json_quote(cast(#{userId} as char)), '$'))
           and not exists (select 1 from sys_notice_read r where r.notice_id = n.notice_id and r.user_id = #{userId})
     </select>
 
@@ -44,7 +40,10 @@
         select n.notice_id                                                as noticeId,
                n.notice_title                                             as noticeTitle,
                n.notice_type                                              as noticeType,
+               cast(n.notice_content as char)                             as noticeContent,
                n.status,
+               n.source_type                                              as sourceType,
+               n.target_url                                               as targetUrl,
                n.create_by                                                as createBy,
                n.create_time                                              as createTime,
                case when r.notice_id is not null then true else false end as isRead
@@ -52,7 +51,11 @@
                  left join sys_notice_read r
                            on r.notice_id = n.notice_id and r.user_id = #{userId}
         where n.status = '0'
-            limit #{limit}
+          and (n.receiver_ids_json is null
+            or n.receiver_ids_json = ''
+            or json_contains(n.receiver_ids_json, json_quote(cast(#{userId} as char)), '$'))
+        order by n.create_time desc, n.notice_id desc
+        limit #{limit}
     </select>
 
     <!-- 閹靛綊鍣洪弽鍥唶瀹歌尪顕?-->

@@ -9,10 +9,15 @@ import lombok.Setter;
  * 通知公告表 sys_notice
  *
  * @author hk
+ * @date 2026-09-23 13:49:21
  */
 @Getter
 @Setter
 public class NoticeVO extends BaseVO {
+
+    /**
+     * 序列化版本号。
+     */
     private static final long serialVersionUID = 1L;
 
     /**
@@ -39,6 +44,16 @@ public class NoticeVO extends BaseVO {
      * 公告状态
      */
     private String status;
+
+    /**
+     * 通知来源类型。
+     */
+    private String sourceType;
+
+    /**
+     * 通知点击跳转地址。
+     */
+    private String targetUrl;
 
     /**
      * 是否已读

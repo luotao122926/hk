@@ -1,0 +1,82 @@
+package com.hk.workflow.client.autoconfigure;
+
+import com.hk.common.core.constant.ServiceNameConstants;
+import com.hk.workflow.api.WorkflowApi;
+import com.hk.workflow.client.service.WorkflowIntegrationService;
+import com.hk.workflow.client.support.WorkflowContextFactory;
+import com.hk.workflow.core.registry.WorkflowExtensionRegistry;
+import com.hk.workflow.core.registry.WorkflowExtensionRegistryFactory;
+import com.hk.workflow.core.spi.WorkflowCallback;
+import com.hk.workflow.core.spi.WorkflowSubmissionValidator;
+import org.springframework.beans.factory.ListableBeanFactory;
+import org.springframework.boot.autoconfigure.AutoConfiguration;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.cloud.openfeign.FeignClientBuilder;
+import org.springframework.cloud.openfeign.FeignAutoConfiguration;
+import org.springframework.context.ApplicationContext;
+import org.springframework.context.annotation.Bean;
+
+/**
+ * 业务服务工作流统一集成自动配置。
+ *
+ * @author hk
+ * @date 2026-09-28 09:45:57
+ */
+@AutoConfiguration(after = FeignAutoConfiguration.class)
+@ConditionalOnProperty(prefix = "hk.workflow.client", name = "enabled", havingValue = "true", matchIfMissing = true)
+public class WorkflowIntegrationAutoConfiguration {
+
+    /**
+     * 构建不可变扩展注册中心。
+     *
+     * @param beanFactory Spring Bean 工厂
+     * @return 扩展注册中心
+     */
+    @Bean
+    @ConditionalOnMissingBean
+    public WorkflowExtensionRegistry workflowExtensionRegistry(ListableBeanFactory beanFactory) {
+        return WorkflowExtensionRegistryFactory.create(
+                beanFactory.getBeansOfType(WorkflowSubmissionValidator.class),
+                beanFactory.getBeansOfType(WorkflowCallback.class));
+    }
+
+    /**
+     * 注册业务侧工作流上下文工厂。
+     *
+     * @return 上下文工厂
+     */
+    @Bean
+    @ConditionalOnMissingBean
+    public WorkflowContextFactory workflowContextFactory() {
+        return new WorkflowContextFactory();
+    }
+
+    /**
+     * 创建固定指向中心工作流服务的 Feign 客户端。
+     *
+     * @param applicationContext Spring 应用上下文
+     * @return 工作流统一远程契约
+     */
+    @Bean
+    @ConditionalOnMissingBean
+    public WorkflowApi workflowApi(ApplicationContext applicationContext) {
+        return new FeignClientBuilder(applicationContext)
+                .forType(WorkflowApi.class, ServiceNameConstants.WORKFLOW_SERVICE)
+                .contextId("workflowApi")
+                .build();
+    }
+
+    /**
+     * 注册业务服务工作流统一集成入口。
+     *
+     * @param registry 扩展注册中心
+     * @return 工作流统一集成服务
+     */
+    @Bean
+    @ConditionalOnMissingBean
+    public WorkflowIntegrationService workflowIntegrationService(
+            WorkflowExtensionRegistry registry) {
+        return new WorkflowIntegrationService(registry);
+    }
+}

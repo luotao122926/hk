@@ -9,6 +9,10 @@
         <result property="noticeType" column="notice_type"/>
         <result property="noticeContent" column="notice_content"/>
         <result property="status" column="status"/>
+        <result property="sourceType" column="source_type"/>
+        <result property="sourceId" column="source_id"/>
+        <result property="receiverIdsJson" column="receiver_ids_json"/>
+        <result property="targetUrl" column="target_url"/>
         <result property="createBy" column="create_by"/>
         <result property="createTime" column="create_time"/>
         <result property="updateBy" column="update_by"/>
@@ -23,6 +27,10 @@
                notice_type,
                cast(notice_content as char) as notice_content,
                status,
+               source_type,
+               source_id,
+               receiver_ids_json,
+               target_url,
                create_by,
                create_time,
                update_by,
@@ -58,7 +66,8 @@
 
     <sql id="batchInsertColumns">
         notice_title
-        , notice_type, notice_content, status, create_by, create_time, update_by, update_time, remark
+        , notice_type, notice_content, status, source_type, source_id, receiver_ids_json, target_url,
+        create_by, create_time, update_by, update_time, remark
     </sql>
     <sql id="batchInsertValues">
         #{item.noticeTitle}
@@ -66,6 +75,10 @@
         #{item.noticeType},
         #{item.noticeContent},
         #{item.status},
+        #{item.sourceType},
+        #{item.sourceId},
+        #{item.receiverIdsJson},
+        #{item.targetUrl},
         #{item.createBy},
         #{item.createTime},
         #{item.updateBy},

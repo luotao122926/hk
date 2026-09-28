@@ -1,9 +1,10 @@
 package com.hk.system;
 
 import com.hk.common.security.annotation.EnableCustomConfig;
-import com.hk.common.security.annotation.EnableRyFeignClients;
+import com.hk.common.security.feign.FeignAutoConfiguration;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.cloud.openfeign.EnableFeignClients;
 
 /**
  * 系统模块
@@ -11,7 +12,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
  * @author hk
  */
 @EnableCustomConfig
-@EnableRyFeignClients
+@EnableFeignClients(basePackages = "com.hk", defaultConfiguration = FeignAutoConfiguration.class)
 @SpringBootApplication
 public class HkSystemApplication {
     public static void main(String[] args) {

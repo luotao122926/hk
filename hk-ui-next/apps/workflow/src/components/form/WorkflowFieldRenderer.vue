@@ -1,0 +1,90 @@
+<script setup lang="ts">
+import {computed} from 'vue'
+import {parseArrayOptions, type LabelValue, type WorkflowFormField} from '@hk/core'
+
+const props = withDefaults(defineProps<{
+  field: WorkflowFormField
+  modelValue?: unknown
+  disabled?: boolean
+  options?: LabelValue[]
+}>(), {modelValue: undefined, disabled: false, options: () => []})
+
+const emit = defineEmits<{ 'update:modelValue': [value: unknown] }>()
+const fieldOptions = computed(() => props.field.dataType === 'ARRAY'
+  ? parseArrayOptions(props.field.dataSource)
+  : props.options)
+const inputType = computed(() => {
+  if (props.field.component === 'date') return 'date'
+  if (props.field.component === 'datetime') return 'datetime-local'
+  if (props.field.dataType === 'NUMBER') return 'number'
+  return 'text'
+})
+
+function update(event: Event) {
+  const target = event.target as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
+  if (target instanceof HTMLSelectElement && target.multiple) {
+    emit('update:modelValue', Array.from(target.selectedOptions).map(option => option.value))
+    return
+  }
+  if (props.field.dataType === 'NUMBER') {
+    emit('update:modelValue', target.value === '' ? undefined : Number(target.value))
+  } else {
+    emit('update:modelValue', target.value)
+  }
+}
+
+function updateCheckbox(optionValue: string | number, checked: boolean) {
+  const current = Array.isArray(props.modelValue) ? [...props.modelValue] : []
+  const next = checked
+    ? [...current.filter(item => String(item) !== String(optionValue)), optionValue]
+    : current.filter(item => String(item) !== String(optionValue))
+  emit('update:modelValue', next)
+}
+</script>
+
+<template>
+  <p v-if="field.component === 'description'" class="workflow-field-description">{{ field.placeholder || field.label }}</p>
+  <textarea v-else-if="field.component === 'textarea'" class="workflow-textarea" :disabled="disabled"
+            :maxlength="field.props?.maxLength" :placeholder="field.placeholder" :value="String(modelValue ?? '')"
+            @input="update"/>
+  <label v-else-if="field.component === 'switch'" class="workflow-switch">
+    <input type="checkbox" :checked="Boolean(modelValue)" :disabled="disabled"
+           @change="$emit('update:modelValue', ($event.target as HTMLInputElement).checked)">
+    <span>{{ modelValue ? '是' : '否' }}</span>
+  </label>
+  <div v-else-if="field.component === 'radio'" class="workflow-option-list">
+    <label v-for="option in fieldOptions" :key="String(option.value)">
+      <input type="radio" :checked="String(modelValue ?? '') === String(option.value)" :disabled="disabled"
+             :name="field.key" @change="$emit('update:modelValue', option.value)"> {{ option.label }}
+    </label>
+  </div>
+  <div v-else-if="field.component === 'checkbox'" class="workflow-option-list">
+    <label v-for="option in fieldOptions" :key="String(option.value)">
+      <input type="checkbox" :checked="Array.isArray(modelValue) && modelValue.some(item => String(item) === String(option.value))"
+             :disabled="disabled" @change="updateCheckbox(option.value, ($event.target as HTMLInputElement).checked)">
+      {{ option.label }}
+    </label>
+  </div>
+  <select v-else-if="['select','user','users','department','departments'].includes(field.component)"
+          class="workflow-select" :disabled="disabled" :multiple="['users','departments'].includes(field.component)"
+          :value="modelValue as string | number | undefined" @change="update">
+    <option value="">{{ field.placeholder || '请选择' }}</option>
+    <option v-for="option in fieldOptions" :key="String(option.value)" :value="option.value">{{ option.label }}</option>
+  </select>
+  <div v-else-if="['date-range','datetime-range'].includes(field.component)" class="workflow-range-field">
+    <input class="workflow-input" :disabled="disabled" :type="field.component === 'date-range' ? 'date' : 'datetime-local'">
+    <span>至</span>
+    <input class="workflow-input" :disabled="disabled" :type="field.component === 'date-range' ? 'date' : 'datetime-local'">
+  </div>
+  <input v-else class="workflow-input" :disabled="disabled" :max="field.props?.max" :maxlength="field.props?.maxLength"
+         :min="field.props?.min" :minlength="field.props?.minLength" :placeholder="field.placeholder"
+         :step="field.props?.scale === undefined ? undefined : 1 / 10 ** field.props.scale" :type="inputType"
+         :value="modelValue as string | number | undefined" @input="update">
+</template>
+
+<style scoped>
+.workflow-field-description { margin: 0; color: #657b87; font-size: 13px; line-height: 1.7; }
+.workflow-switch, .workflow-option-list { display: flex; align-items: center; gap: 12px; font-weight: 400; color: #365262; }
+.workflow-option-list { flex-wrap: wrap; min-height: 38px; }
+.workflow-range-field { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; }
+</style>

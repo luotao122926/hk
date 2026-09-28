@@ -1,10 +1,11 @@
 package com.hk.integration;
 
 import com.hk.common.security.annotation.EnableCustomConfig;
-import com.hk.common.security.annotation.EnableRyFeignClients;
+import com.hk.common.security.feign.FeignAutoConfiguration;
 import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.cloud.openfeign.EnableFeignClients;
 
 /**
  * 第三方接口集成服务启动入口。
@@ -13,7 +14,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
  * @date 2026-08-05 00:00:00
  */
 @EnableCustomConfig
-@EnableRyFeignClients
+@EnableFeignClients(basePackages = "com.hk", defaultConfiguration = FeignAutoConfiguration.class)
 @SpringBootApplication
 @MapperScan(basePackages = "com.hk.integration.mapper")
 public class HkIntegrationApplication {

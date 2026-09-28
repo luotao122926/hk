@@ -18,6 +18,9 @@ export interface NoticeRow extends SystemAuditFields {
     status?: string
     createBy?: string
     createTime?: string
+    sourceType?: string
+    targetUrl?: string
+    isRead?: boolean
 }
 
 export interface NoticeListResponse {

@@ -67,6 +67,26 @@ public class Notice extends BaseEntity {
     private String status;
 
     /**
+     * 通知来源类型，空值表示人工发布的系统公告。
+     */
+    private String sourceType;
+
+    /**
+     * 来源业务幂等标识。
+     */
+    private String sourceId;
+
+    /**
+     * 定向接收用户标识 JSON，空值表示全部用户可见。
+     */
+    private String receiverIdsJson;
+
+    /**
+     * 通知点击跳转地址。
+     */
+    private String targetUrl;
+
+    /**
      * 是否已读
      */
     @TableField(exist = false)
@@ -89,6 +109,10 @@ public class Notice extends BaseEntity {
                 .append("noticeType", getNoticeType())
                 .append("noticeContent", getNoticeContent())
                 .append("status", getStatus())
+                .append("sourceType", getSourceType())
+                .append("sourceId", getSourceId())
+                .append("receiverIdsJson", getReceiverIdsJson())
+                .append("targetUrl", getTargetUrl())
                 .append("createBy", getCreateBy())
                 .append("createTime", getCreateTime())
                 .append("updateBy", getUpdateBy())

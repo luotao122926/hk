@@ -1,10 +1,11 @@
 package com.hk.auth;
 
-import com.hk.common.security.annotation.EnableRyFeignClients;
+import com.hk.common.security.feign.FeignAutoConfiguration;
 import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration;
+import org.springframework.cloud.openfeign.EnableFeignClients;
 import org.springframework.scheduling.annotation.EnableAsync;
 
 /**
@@ -13,7 +14,7 @@ import org.springframework.scheduling.annotation.EnableAsync;
  * @author hk
  * @date 2026-08-14 16:39:55
  */
-@EnableRyFeignClients
+@EnableFeignClients(basePackages = "com.hk", defaultConfiguration = FeignAutoConfiguration.class)
 @EnableAsync
 @SpringBootApplication(exclude = {DataSourceAutoConfiguration.class})
 @MapperScan(basePackages = "com.hk.auth.mapper")
