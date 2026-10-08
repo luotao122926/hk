@@ -97,12 +97,6 @@ onMounted(fetchOperlogs)
         </SystemDynamicQueryBar>
       </section>
       <section class="hk-panel system-standard-results-panel">
-        <div class="log-summary">
-          <div>
-            <p class="hk-eyebrow">日志总数</p>
-            <h2 class="hk-card-title">{{ total }}</h2>
-          </div>
-        </div>
         <div class="log-table-wrap system-table-layout-wrap">
           <table class="log-table system-table--managed">
             <thead>
@@ -188,14 +182,6 @@ onMounted(fetchOperlogs)
 .log-page {
   display: grid;
   gap: 12px;
-}
-
-.log-summary {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 12px;
 }
 
 .log-error {

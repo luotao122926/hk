@@ -109,14 +109,6 @@ onMounted(fetchDepts)
       </section>
 
       <section class="hk-panel system-standard-results-panel">
-        <div class="dept-summary">
-          <div>
-            <p class="hk-eyebrow">部门树</p>
-            <h2 class="hk-card-title">{{ total }}</h2>
-          </div>
-        </div>
-
-
         <div class="dept-table-wrap system-table-layout-wrap">
           <table class="dept-table system-table--managed">
             <thead>
@@ -207,14 +199,6 @@ onMounted(fetchDepts)
 .dept-order {
   min-width: 88px;
   padding: 10px 12px;
-}
-
-.dept-summary {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 12px;
 }
 
 .dept-error {

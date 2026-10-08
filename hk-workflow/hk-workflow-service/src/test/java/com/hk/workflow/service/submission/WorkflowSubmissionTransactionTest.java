@@ -7,11 +7,11 @@ import com.hk.workflow.domain.WorkflowApplication;
 import com.hk.workflow.domain.WorkflowFormVersion;
 import com.hk.workflow.domain.WorkflowProcessVersion;
 import com.hk.workflow.domain.enums.WorkflowVersionStatus;
-import com.hk.workflow.domain.vo.WorkflowBusinessTypeVO;
+import com.hk.workflow.domain.vo.WorkflowBusinessDefinitionVO;
 import com.hk.workflow.domain.form.WorkflowFormSchemaValidator;
 import com.hk.workflow.domain.port.WorkflowRuntimePort;
 import com.hk.workflow.service.IWorkflowApplicationService;
-import com.hk.workflow.service.IWorkflowBusinessTypeService;
+import com.hk.workflow.service.IWorkflowBusinessDefinitionService;
 import com.hk.workflow.service.IWorkflowFormVersionService;
 import com.hk.workflow.service.IWorkflowOperationLogService;
 import com.hk.workflow.service.IWorkflowProcessVersionService;
@@ -48,7 +48,7 @@ class WorkflowSubmissionTransactionTest {
             "APPROVING", "RETURNED", "APPROVED", "REJECTED"
     })
     void shouldCreateNewRoundRegardlessOfLatestStatus(String latestStatus) {
-        IWorkflowBusinessTypeService businessTypeService = mock(IWorkflowBusinessTypeService.class);
+        IWorkflowBusinessDefinitionService businessDefinitionService = mock(IWorkflowBusinessDefinitionService.class);
         IWorkflowFormVersionService formVersionService = mock(IWorkflowFormVersionService.class);
         IWorkflowProcessVersionService processVersionService = mock(IWorkflowProcessVersionService.class);
         IWorkflowApplicationService applicationService = mock(IWorkflowApplicationService.class);
@@ -56,15 +56,15 @@ class WorkflowSubmissionTransactionTest {
         WorkflowFormSchemaValidator schemaValidator = mock(WorkflowFormSchemaValidator.class);
         WorkflowRuntimePort runtimePort = mock(WorkflowRuntimePort.class);
         WorkflowSubmissionTransaction transaction = new WorkflowSubmissionTransaction(
-                businessTypeService, formVersionService, processVersionService, applicationService,
+                businessDefinitionService, formVersionService, processVersionService, applicationService,
                 operationLogService, schemaValidator, runtimePort);
 
-        WorkflowBusinessTypeVO binding = publishedBinding();
+        WorkflowBusinessDefinitionVO binding = publishedBinding();
         WorkflowFormVersion formVersion = publishedFormVersion();
         WorkflowProcessVersion processVersion = publishedProcessVersion();
         WorkflowApplication latest = latestApplication(latestStatus);
         WorkflowSubmitRequest request = submitRequest();
-        when(businessTypeService.selectByBusinessType("PURCHASE")).thenReturn(binding);
+        when(businessDefinitionService.selectByBusinessType("PURCHASE")).thenReturn(binding);
         when(formVersionService.getById(11L)).thenReturn(formVersion);
         when(processVersionService.getById(12L)).thenReturn(processVersion);
         when(schemaValidator.validateData(anyString(), anyMap(), anyMap()))
@@ -94,8 +94,8 @@ class WorkflowSubmissionTransactionTest {
      *
      * @return 业务类型
      */
-    private static WorkflowBusinessTypeVO publishedBinding() {
-        WorkflowBusinessTypeVO binding = new WorkflowBusinessTypeVO();
+    private static WorkflowBusinessDefinitionVO publishedBinding() {
+        WorkflowBusinessDefinitionVO binding = new WorkflowBusinessDefinitionVO();
         binding.setBusinessType("PURCHASE");
         binding.setBusinessName("采购审批");
         binding.setCurrentFormVersionId(11L);

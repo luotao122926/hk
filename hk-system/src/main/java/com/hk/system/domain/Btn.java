@@ -17,6 +17,7 @@ import lombok.Setter;
 @Setter
 @TableName("sys_btn")
 public class Btn extends BaseEntity {
+
     private static final long serialVersionUID = 1L;
 
     @TableId(value = "btn_id", type = IdType.AUTO)

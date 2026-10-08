@@ -119,14 +119,6 @@ onMounted(async () => {
       </section>
 
       <section class="hk-panel system-standard-results-panel">
-        <div class="menu-summary">
-          <div>
-            <p class="hk-eyebrow">菜单树</p>
-            <h2 class="hk-card-title">{{ total }}</h2>
-          </div>
-        </div>
-
-
         <div class="menu-table-wrap system-table-layout-wrap">
           <table class="menu-table system-table--managed">
             <thead>
@@ -224,14 +216,6 @@ onMounted(async () => {
 .menu-page {
   display: grid;
   gap: 12px;
-}
-
-.menu-summary {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 12px;
 }
 
 .menu-error {

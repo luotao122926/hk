@@ -1,24 +1,30 @@
 package com.hk.system.service.impl;
 
 import com.hk.common.core.mybatis.service.BatchServiceImpl;
-import com.hk.common.security.utils.DictUtils;
 import com.hk.system.domain.DictData;
 import com.hk.system.mapper.DictDataMapper;
 import com.hk.system.service.IDictDataService;
+import com.hk.system.service.IDictTypeService;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * 字典 业务层处理
  *
  * @author hk
+ * @date 2026-09-29 16:23:47
  */
 @Service
 public class DictDataServiceImpl extends BatchServiceImpl<DictDataMapper, DictData> implements IDictDataService {
     @Resource
     private DictDataMapper dictDataMapper;
+
+    @Resource
+    private IDictTypeService dictTypeService;
 
     /**
      * 根据条件分页查询字典数据
@@ -50,12 +56,13 @@ public class DictDataServiceImpl extends BatchServiceImpl<DictDataMapper, DictDa
      */
     @Override
     public void deleteDictDataByIds(Long[] dictCodes) {
+        Set<String> dictTypes = new HashSet<>();
         for (Long dictCode : dictCodes) {
             DictData data = getById(dictCode);
             removeById(dictCode);
-            List<DictData> dictDatas = dictDataMapper.selectDictDataByType(data.getDictType());
-            DictUtils.setDictCache(data.getDictType(), dictDatas);
+            dictTypes.add(data.getDictType());
         }
+        dictTypes.forEach(dictTypeService::refreshDictCache);
     }
 
     /**
@@ -68,8 +75,7 @@ public class DictDataServiceImpl extends BatchServiceImpl<DictDataMapper, DictDa
     public boolean save(DictData data) {
         boolean result = super.save(data);
         if (result) {
-            List<DictData> dictDatas = dictDataMapper.selectDictDataByType(data.getDictType());
-            DictUtils.setDictCache(data.getDictType(), dictDatas);
+            dictTypeService.refreshDictCache(data.getDictType());
         }
         return result;
     }
@@ -82,10 +88,13 @@ public class DictDataServiceImpl extends BatchServiceImpl<DictDataMapper, DictDa
      */
     @Override
     public boolean updateById(DictData data) {
+        DictData oldData = getById(data.getDictCode());
         boolean result = super.updateById(data);
         if (result) {
-            List<DictData> dictDatas = dictDataMapper.selectDictDataByType(data.getDictType());
-            DictUtils.setDictCache(data.getDictType(), dictDatas);
+            if (oldData != null && !oldData.getDictType().equals(data.getDictType())) {
+                dictTypeService.refreshDictCache(oldData.getDictType());
+            }
+            dictTypeService.refreshDictCache(data.getDictType());
         }
         return result;
     }

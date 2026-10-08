@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import {computed} from 'vue'
 import {parseArrayOptions, type LabelValue, type WorkflowFormField} from '@hk/core'
+import SystemSelectField from '../../../../system/src/components/SystemSelectField.vue'
+import SystemDatePicker from '../../../../system/src/components/SystemDatePicker.vue'
 
 const props = withDefaults(defineProps<{
   field: WorkflowFormField
@@ -65,16 +67,15 @@ function updateCheckbox(optionValue: string | number, checked: boolean) {
       {{ option.label }}
     </label>
   </div>
-  <select v-else-if="['select','user','users','department','departments'].includes(field.component)"
-          class="workflow-select" :disabled="disabled" :multiple="['users','departments'].includes(field.component)"
-          :value="modelValue as string | number | undefined" @change="update">
-    <option value="">{{ field.placeholder || '请选择' }}</option>
-    <option v-for="option in fieldOptions" :key="String(option.value)" :value="option.value">{{ option.label }}</option>
-  </select>
+  <SystemSelectField v-else-if="['select','user','users','department','departments'].includes(field.component)"
+                     :clearable="true" :disabled="disabled" :multiple="['users','departments'].includes(field.component)"
+                     :model-value="(modelValue as string | number | Array<string | number> | null) || null"
+                     :options="fieldOptions" option-value="value" option-label="label" :placeholder="field.placeholder || '请选择'"
+                     @update:model-value="$emit('update:modelValue', $event)"/>
   <div v-else-if="['date-range','datetime-range'].includes(field.component)" class="workflow-range-field">
-    <input class="workflow-input" :disabled="disabled" :type="field.component === 'date-range' ? 'date' : 'datetime-local'">
+    <SystemDatePicker :model-value="(modelValue as {start?: string} | undefined)?.start || ''" :disabled="disabled" :type="field.component === 'date-range' ? 'date' : 'datetime-local'" placeholder="开始日期" @update:model-value="$emit('update:modelValue', {start: $event, end: (modelValue as {end?: string} | undefined)?.end || ''})"/>
     <span>至</span>
-    <input class="workflow-input" :disabled="disabled" :type="field.component === 'date-range' ? 'date' : 'datetime-local'">
+    <SystemDatePicker :model-value="(modelValue as {end?: string} | undefined)?.end || ''" :disabled="disabled" :type="field.component === 'date-range' ? 'date' : 'datetime-local'" placeholder="结束日期" @update:model-value="$emit('update:modelValue', {start: (modelValue as {start?: string} | undefined)?.start || '', end: $event})"/>
   </div>
   <input v-else class="workflow-input" :disabled="disabled" :max="field.props?.max" :maxlength="field.props?.maxLength"
          :min="field.props?.min" :minlength="field.props?.minLength" :placeholder="field.placeholder"

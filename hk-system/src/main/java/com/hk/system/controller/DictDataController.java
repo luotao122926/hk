@@ -1,5 +1,6 @@
 package com.hk.system.controller;
 
+import com.hk.common.core.model.LabelValue;
 import com.hk.common.core.utils.StringUtils;
 import com.hk.common.core.web.controller.BaseController;
 import com.hk.common.core.web.domain.AjaxResult;
@@ -62,6 +63,24 @@ public class DictDataController extends BaseController {
             data = new ArrayList<DictData>();
         }
         return success(dictDataConvert.toVoList(data));
+    }
+
+    /**
+     * 查询指定字典类型的启用下拉选项。
+     *
+     * @param dictType 字典类型编码
+     * @return 字典下拉选项
+     */
+    @GetMapping(value = "/options/{dictType}")
+    public AjaxResult<List<LabelValue<String>>> options(@PathVariable String dictType) {
+        List<DictData> data = dictTypeService.selectDictDataByType(dictType);
+        if (StringUtils.isNull(data)) {
+            data = new ArrayList<>();
+        }
+        List<LabelValue<String>> options = data.stream()
+                .map(item -> new LabelValue<>(item.getDictLabel(), item.getDictValue()))
+                .toList();
+        return AjaxResult.success(options);
     }
 
     /**

@@ -133,15 +133,22 @@ function toggle(code: string) {
 }
 
 .query-field-dialog__check {
-  display: grid;
-  place-items: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   flex: 0 0 20px;
   width: 20px;
   height: 20px;
+  padding: 0;
   border: 1.5px solid #9eb7c9;
   border-radius: 5px;
   color: #fff;
+  font-family: Arial, sans-serif;
+  font-size: 14px;
   font-weight: 800;
+  line-height: 1;
+  text-align: center;
+  box-sizing: border-box;
 }
 
 .query-field-dialog__item[aria-pressed='true'] .query-field-dialog__check {

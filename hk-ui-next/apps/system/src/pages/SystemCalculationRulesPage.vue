@@ -62,7 +62,6 @@ onMounted(fetchRules)
       </section>
 
       <section class="hk-panel system-standard-results-panel">
-        <div class="calculation-rule-summary"><strong>{{ total }}</strong><span>条计算规则</span></div>
         <div class="calculation-rule-table-wrap system-table-layout-wrap">
           <table class="calculation-rule-table system-table--managed">
             <thead>
@@ -121,19 +120,6 @@ onMounted(fetchRules)
 .calculation-rule-page {
   display: grid;
   gap: 12px;
-}
-
-.calculation-rule-summary {
-  display: flex;
-  align-items: baseline;
-  gap: 6px;
-  margin-bottom: 14px;
-  color: #64748b;
-}
-
-.calculation-rule-summary strong {
-  color: #16324a;
-  font-size: 22px;
 }
 
 .calculation-rule-error {

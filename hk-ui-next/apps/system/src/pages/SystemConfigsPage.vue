@@ -2,7 +2,7 @@
 import {onMounted} from 'vue'
 import {AppShell} from '@hk/ui/shell'
 import {SystemRowActions} from '@hk/ui'
-import {showNotice} from '@hk/core'
+import {showError, showNotice, type ConfigRow} from '@hk/core'
 import {getService, runtimeEnv} from '@hk/config/runtime'
 import SystemExcelActions from '../components/SystemPlatformExcelActions.vue'
 import SystemConfigFormDialog from '../components/SystemConfigFormDialog.vue'
@@ -17,7 +17,6 @@ const {
   loading,
   saving,
   refreshing,
-  errorMessage,
   rows,
   total,
   query,
@@ -52,7 +51,23 @@ async function handleDelete(configId: string | number) {
   try {
     await removeConfig(configId)
   } catch (error) {
-    console.error(error)
+    await showError(error instanceof Error ? error.message : '删除参数失败')
+  }
+}
+
+async function handleEdit(configId: string | number) {
+  try {
+    await openEditForm(configId)
+  } catch (error) {
+    await showError(error instanceof Error ? error.message : '获取参数详情失败')
+  }
+}
+
+async function handleSubmit(payload: ConfigRow) {
+  try {
+    await submitForm(payload)
+  } catch (error) {
+    await showError(error instanceof Error ? error.message : '保存参数失败')
   }
 }
 
@@ -89,9 +104,7 @@ onMounted(fetchConfigs)
                 filename="参数配置.xlsx"
                 service-name="system"
                 @imported="fetchConfigs"
-            >
-              <SystemButton data-button-name="重置" variant="ghost" @click="handleReset">重置</SystemButton>
-            </SystemExcelActions>
+            />
             <SystemButton :disabled="refreshing" data-button-name="刷新缓存" variant="query"
                           @click="handleRefreshCache">
               {{ refreshing ? '刷新中...' : '刷新缓存' }}
@@ -101,23 +114,15 @@ onMounted(fetchConfigs)
       </section>
 
       <section class="hk-panel system-standard-results-panel">
-        <div class="config-summary">
-          <div>
-            <p class="hk-eyebrow">参数总数</p>
-            <h2 class="hk-card-title">{{ total }}</h2>
-          </div>
-        </div>
-
-
         <div class="config-table-wrap system-table-layout-wrap">
           <table class="config-table system-table--managed">
             <thead>
             <tr>
-              <th>参数编号</th>
-              <th>参数名称</th>
-              <th>参数键名</th>
-              <th>参数键值</th>
-              <th>系统内置</th>
+              <th data-column-code="configId">参数编号</th>
+              <th data-column-code="configName">参数名称</th>
+              <th data-column-code="configKey">参数键名</th>
+              <th data-column-code="configValue">参数键值</th>
+              <th data-column-code="configType">系统内置</th>
               <SystemAuditTableColumns mode="header"/>
               <th class="system-table-operation-column">操作</th>
             </tr>
@@ -136,7 +141,7 @@ onMounted(fetchConfigs)
               <SystemAuditTableColumns :row="row" mode="cells"/>
               <td>
                 <SystemRowActions>
-                  <SystemButton data-button-name="编辑" variant="ghost" @click="openEditForm(row.configId || '')">编辑
+                  <SystemButton data-button-name="编辑" variant="ghost" @click="handleEdit(row.configId || '')">编辑
                   </SystemButton>
                   <SystemButton data-button-name="删除" variant="danger" @click="handleDelete(row.configId || '')">
                     删除
@@ -164,7 +169,7 @@ onMounted(fetchConfigs)
         :open="formOpen"
         :title="formTitle"
         @close="closeForm"
-        @submit="submitForm"
+        @submit="handleSubmit"
     />
   </AppShell>
 </template>
@@ -175,21 +180,6 @@ onMounted(fetchConfigs)
   gap: 12px;
 }
 
-.config-summary {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 12px;
-}
-
-.config-error {
-  margin: 0 0 16px;
-  border-radius: 10px;
-  background: #fef2f2;
-  color: #b91c1c;
-  padding: 10px 12px;
-}
 .config-value {
   max-width: 300px;
   white-space: pre-wrap;

@@ -9,6 +9,7 @@ temporary table if exists tmp_system_page_column_inventory;
 create
 temporary table tmp_system_page_column_inventory
 (
+    page_id       bigint null,
     page_name     varchar(100) not null,
     route_name    varchar(100) not null,
     page_path     varchar(200) not null,
@@ -108,13 +109,13 @@ values ('系统模块管理', 'systems', 'systems', 'sys_system', 'system_id', '
        ('字典数据', 'dict-data', 'dict-data', 'sys_dict_data', 'status', 'status', '状态', 7),
        ('字典数据', 'dict-data', 'dict-data', 'sys_dict_data', 'create_time', 'createTime', '创建时间', 8),
 
-       ('参数配置', 'configs', 'configs', 'sys_config', 'config_id', 'configId', '参数编号', 1),
-       ('参数配置', 'configs', 'configs', 'sys_config', 'config_name', 'configName', '参数名称', 2),
-       ('参数配置', 'configs', 'configs', 'sys_config', 'config_key', 'configKey', '参数键名', 3),
-       ('参数配置', 'configs', 'configs', 'sys_config', 'config_value', 'configValue', '参数键值', 4),
-       ('参数配置', 'configs', 'configs', 'sys_config', 'config_type', 'configType', '系统内置', 5),
-       ('参数配置', 'configs', 'configs', 'sys_config', 'remark', 'remark', '备注', 6),
-       ('参数配置', 'configs', 'configs', 'sys_config', 'create_time', 'createTime', '创建时间', 7),
+       ('参数设置', 'configs', 'configs', 'sys_config', 'config_id', 'configId', '参数编号', 1),
+       ('参数设置', 'configs', 'configs', 'sys_config', 'config_name', 'configName', '参数名称', 2),
+       ('参数设置', 'configs', 'configs', 'sys_config', 'config_key', 'configKey', '参数键名', 3),
+       ('参数设置', 'configs', 'configs', 'sys_config', 'config_value', 'configValue', '参数键值', 4),
+       ('参数设置', 'configs', 'configs', 'sys_config', 'config_type', 'configType', '系统内置', 5),
+       ('参数设置', 'configs', 'configs', 'sys_config', 'remark', 'remark', '备注', 6),
+       ('参数设置', 'configs', 'configs', 'sys_config', 'create_time', 'createTime', '创建时间', 7),
 
        ('通知公告', 'notices', 'notices', 'sys_notice', 'notice_id', 'noticeId', '公告编号', 1),
        ('通知公告', 'notices', 'notices', 'sys_notice', 'notice_title', 'noticeTitle', '公告标题', 2),
@@ -279,9 +280,9 @@ values ('系统模块管理', 'systems', 'systems', 'sys_system', 'create_by', '
        ('字典数据', 'dict-data', 'dict-data', 'sys_dict_data', 'create_by', 'createBy', '创建人', 13),
        ('字典数据', 'dict-data', 'dict-data', 'sys_dict_data', 'remark', 'remark', '备注', 14),
 
-       ('参数配置', 'configs', 'configs', 'sys_config', 'create_by', 'createBy', '创建人', 11),
-       ('参数配置', 'configs', 'configs', 'sys_config', 'update_by', 'updateBy', '更新人', 12),
-       ('参数配置', 'configs', 'configs', 'sys_config', 'update_time', 'updateTime', '更新时间', 13),
+       ('参数设置', 'configs', 'configs', 'sys_config', 'create_by', 'createBy', '创建人', 11),
+       ('参数设置', 'configs', 'configs', 'sys_config', 'update_by', 'updateBy', '更新人', 12),
+       ('参数设置', 'configs', 'configs', 'sys_config', 'update_time', 'updateTime', '更新时间', 13),
 
        ('通知公告', 'notices', 'notices', 'sys_notice', 'update_by', 'updateBy', '更新人', 11),
        ('通知公告', 'notices', 'notices', 'sys_notice', 'update_time', 'updateTime', '更新时间', 12),
@@ -363,6 +364,11 @@ values ('系统模块管理', 'systems', 'systems', 'sys_system', 'create_by', '
        ('系统接口', 'interfaces', 'interfaces', 'sys_integration_api', 'update_time', 'updateTime', '更新时间', 27),
        ('系统接口', 'interfaces', 'interfaces', 'sys_integration_api', 'remark', 'remark', '备注', 28);
 
+/* 参数设置页面沿用系统页面迁移后的固定 page_id，后续列同步按 page_id 关联。 */
+update tmp_system_page_column_inventory
+set page_id = 106
+where route_name = 'configs';
+
 update tmp_system_page_column_inventory
 set column_name = '最小空闲连接'
 where route_name = 'data-source-configs'
@@ -400,51 +406,56 @@ deallocate prepare drop_global_column_code_index_stmt;
 start transaction;
 
 insert into sys_column(page_id, column_code, column_name, order_num, status,
-                       create_by, create_time, update_by, update_time, remark)
+                       `create_by`, `create_time`, `update_by`, `update_time`)
 select distinct p.page_id,
-                expected.column_code,
-                expected.column_name,
-                expected.order_num,
+                inventory.column_code,
+                inventory.column_name,
+                inventory.order_num,
                 '0',
                 'system',
                 sysdate(),
                 '',
-                null,
-                concat('依据系统页面、接口返回对象及 ', expected.source_table, '.', expected.source_column, ' 同步')
-from tmp_system_page_column_inventory expected
-         join information_schema.columns source_field
-              on source_field.table_schema = database()
-                  and source_field.table_name = expected.source_table
-                  and source_field.column_name = expected.source_column
-         join sys_page p
-              on p.status = '0'
-                  and (p.page_name = expected.page_name
-                      or p.route_name = expected.route_name
-                      or p.path = expected.page_path)
-where exists (select 1
-              from sys_menu_page mp
-                       join sys_system s on s.system_id = mp.system_id
-              where mp.page_id = p.page_id
-                and s.system_type = '0'
-                and s.status = '0')
+                null
+from tmp_system_page_column_inventory inventory,
+     information_schema.columns source_field,
+     sys_page p
+where source_field.table_schema = database()
+  and source_field.table_name = inventory.source_table
+  and source_field.column_name = inventory.source_column
+  and p.status = '0'
+  and (p.page_id = inventory.page_id
+      or (inventory.page_id is null and p.page_name = inventory.page_name)
+      or (inventory.page_id is null and p.route_name = inventory.route_name)
+      or (inventory.page_id is null and p.path = inventory.page_path))
+  and p.page_id in (
+    select menu_page_scope.page_id
+    from sys_menu_page menu_page_scope
+             join sys_system_menu system_menu_scope
+                  on system_menu_scope.menu_id = menu_page_scope.menu_id
+             join sys_system system_scope
+                  on system_scope.system_id = system_menu_scope.system_id
+    where system_scope.system_type = '0'
+      and system_scope.status = '0'
+)
   and not exists (select 1
                   from sys_column existing
                   where existing.page_id = p.page_id
-                    and existing.column_code = expected.column_code);
+                    and existing.column_code = inventory.column_code);
 
 update sys_column target
     join sys_page p
 on p.page_id = target.page_id
-    join tmp_system_page_column_inventory expected
-    on (p.page_name = expected.page_name
-    or p.route_name = expected.route_name
-    or p.path = expected.page_path)
-    and target.column_code = expected.column_code
+    join tmp_system_page_column_inventory inventory
+    on (p.page_id = inventory.page_id
+    or (inventory.page_id is null and p.page_name = inventory.page_name)
+    or (inventory.page_id is null and p.route_name = inventory.route_name)
+    or (inventory.page_id is null and p.path = inventory.page_path))
+    and target.column_code = inventory.column_code
     join information_schema.columns source_field
     on source_field.table_schema = database()
-    and source_field.table_name = expected.source_table
-    and source_field.column_name = expected.source_column
-    set target.column_name = expected.column_name, target.order_num = expected.order_num, target.status = '0', target.update_by = 'system', target.update_time = sysdate(), target.remark = concat('依据系统页面、接口返回对象及 ', expected.source_table, '.', expected.source_column, ' 同步');
+    and source_field.table_name = inventory.source_table
+    and source_field.column_name = inventory.source_column
+    set target.column_name = inventory.column_name, target.order_num = inventory.order_num, target.status = '0', target.update_by = 'system', target.update_time = sysdate(), target.remark = '依据系统页面、接口返回对象及数据库字段同步';
 
 /* 保留最早的列定义，并将历史角色授权迁移到保留记录。 */
 drop

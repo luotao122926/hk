@@ -61,6 +61,15 @@ export interface DictDataFormResponse {
     data?: DictDataRow
 }
 
+export async function listDictDataOptions(dictType: string) {
+    const query = encodeURIComponent(dictType)
+    const response = await request<{data?: LabelValue<string>[]}>({
+        path: `/system/dict/data/options/${query}`,
+        method: 'GET'
+    })
+    return response.data || []
+}
+
 function toQueryString(query: object) {
     const params = new URLSearchParams()
     Object.entries(query).forEach(([key, value]) => {

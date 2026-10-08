@@ -5,9 +5,10 @@ import SystemButton from './SystemButton.vue'
 import {SystemRowActions} from '@hk/ui'
 import SystemDynamicQueryBar from './SystemDynamicQueryBar.vue'
 
-import {formatDisplayTime, type RoleRow} from '@hk/core'
+import type {RoleRow} from '@hk/core'
 import SystemMoreActions from './SystemMoreActions.vue'
 import SystemPagination from './SystemPagination.vue'
+import SystemAuditTableColumns from './SystemAuditTableColumns.vue'
 import type {RoleMemberSummary} from '../composables/useSystemRoles'
 
 const pageNum = defineModel<number>('pageNum', {required: true})
@@ -67,15 +68,8 @@ function openRoleUsers(roleId?: string | number) {
 </script>
 
 <template>
-  <section class="hk-panel role-list-panel">
-    <header class="role-list-heading">
-      <div>
-        <h2>角色列表</h2>
-        <p>共 {{ total }} 个角色</p>
-      </div>
-    </header>
-
-    <div class="role-list-toolbar">
+  <div class="role-list-panel system-standard-page">
+    <section class="hk-panel system-standard-filter-panel role-list-filter-panel">
       <SystemDynamicQueryBar :enum-service-prefix="runtimeEnv.prefixes.system" :loading="loading" :query="props.query" @reset="emit('reset')" @search="emit('search')">
         <template #actions>
           <SystemButton data-button-name="新增" variant="primary" @click="emit('create')">新增</SystemButton>
@@ -84,10 +78,11 @@ function openRoleUsers(roleId?: string | number) {
           <slot name="excelActions"/>
         </template>
       </SystemDynamicQueryBar>
-    </div>
+    </section>
 
-    <div class="role-list-table-wrap">
-      <table class="role-list-table">
+    <section class="hk-panel system-standard-results-panel role-list-results-panel">
+      <div class="role-list-table-wrap system-table-layout-wrap">
+        <table class="role-list-table system-table--managed">
         <thead>
         <tr>
           <th data-column-code="roleName">角色名称</th>
@@ -98,12 +93,8 @@ function openRoleUsers(roleId?: string | number) {
           <th data-column-code="dataScope">数据范围</th>
           <th data-column-code="menuCheckStrictly">菜单级联</th>
           <th data-column-code="deptCheckStrictly">部门级联</th>
-          <th data-column-code="createBy">创建人</th>
-          <th data-column-code="createTime">创建时间</th>
-          <th data-column-code="updateBy">更新人</th>
-          <th data-column-code="updateTime">更新时间</th>
-          <th data-column-code="remark">备注</th>
           <th data-column-code="users">角色用户</th>
+          <SystemAuditTableColumns mode="header"/>
           <th class="system-table-operation-column">操作</th>
         </tr>
         </thead>
@@ -131,11 +122,6 @@ function openRoleUsers(roleId?: string | number) {
           <td>{{ dataScopeLabel(row.dataScope) }}</td>
           <td>{{ row.menuCheckStrictly ? '是' : '否' }}</td>
           <td>{{ row.deptCheckStrictly ? '是' : '否' }}</td>
-          <td>{{ row.createBy || '-' }}</td>
-          <td>{{ formatDisplayTime(row.createTime) }}</td>
-          <td>{{ row.updateBy || '-' }}</td>
-          <td>{{ formatDisplayTime(row.updateTime) }}</td>
-          <td>{{ row.remark || '-' }}</td>
           <td>
             <div class="role-list-members-cell">
               <span v-if="memberSummary(row.roleId)?.loading" class="role-list-members__muted">加载中...</span>
@@ -154,6 +140,7 @@ function openRoleUsers(roleId?: string | number) {
               <span v-else class="role-list-members__muted">暂无用户</span>
             </div>
           </td>
+          <SystemAuditTableColumns :row="row" mode="cells"/>
           <td>
             <SystemRowActions>
               <SystemButton data-button-name="编辑" variant="ghost" @click="emit('edit', row.roleId || '')">编辑
@@ -178,18 +165,19 @@ function openRoleUsers(roleId?: string | number) {
         </tr>
         </tbody>
       </table>
-    </div>
+      </div>
 
-    <div v-if="!loading && !rows.length" class="role-list-empty">暂无角色数据</div>
-    <div v-if="loading" class="role-list-empty">角色数据加载中...</div>
+      <div v-if="!loading && !rows.length" class="role-list-empty">暂无角色数据</div>
+      <div v-if="loading" class="role-list-empty">角色数据加载中...</div>
 
-    <SystemPagination
-        v-model:page-num="pageNum"
-        v-model:page-size="pageSize"
-        :total="total"
-        @change="emit('pageChange')"
-    />
-  </section>
+      <SystemPagination
+          v-model:page-num="pageNum"
+          v-model:page-size="pageSize"
+          :total="total"
+          @change="emit('pageChange')"
+      />
+    </section>
+  </div>
 </template>
 
 <style scoped>
@@ -197,90 +185,29 @@ function openRoleUsers(roleId?: string | number) {
   height: 100%;
   min-width: 0;
   min-height: 0;
-  padding: 0 !important;
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  border: 1px solid rgba(148, 163, 184, 0.28);
-  border-radius: 8px !important;
-  box-shadow: none !important;
+  gap: 12px;
 }
 
-.role-list-heading {
-  padding: 18px 20px 10px;
+.role-list-filter-panel {
+  flex: 0 0 auto;
+  min-width: 0;
+  padding: 16px 18px !important;
 }
 
-.role-list-heading h2,
-.role-list-heading p {
-  margin: 0;
-}
-
-.role-list-heading h2 {
-  color: #0f172a;
-  font-size: 18px;
-}
-
-.role-list-heading p {
-  margin-top: 5px;
-  color: #64748b;
-  font-size: 12px;
-}
-
-.role-list-error {
-  margin: 12px 20px 0;
-  padding: 10px 12px;
-  border-radius: 6px;
-  background: #fef2f2;
-  color: #b91c1c;
-  font-size: 13px;
-}
-
-.role-list-table-wrap {
+.role-list-results-panel {
   flex: 1;
   min-height: 0;
-  overflow: auto;
-  overscroll-behavior: contain;
-  scrollbar-gutter: stable;
-  scrollbar-width: thin;
-}
-
-.role-list-table {
-  width: 100%;
-  border-collapse: separate;
-  border-spacing: 0;
-  table-layout: fixed;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
 }
 
 .role-list-table th,
 .role-list-table td {
-  padding: 13px 14px;
-  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
-  color: #334155;
-  font-size: 13px;
   text-align: left;
-  vertical-align: middle;
-}
-
-.role-list-table th {
-  position: sticky;
-  top: 0;
-  z-index: 2;
-  background: #f8fafc;
-  color: #475569;
-  font-weight: 700;
-}
-
-.role-list-table tbody tr {
-  background: #fff;
-  transition: background-color 0.16s ease;
-}
-
-.role-list-table tbody tr:hover {
-  background: #f8fafc;
-}
-
-.role-list-table tbody tr.is-selected {
-  background: #eff6ff;
 }
 
 .role-list-name {
@@ -349,8 +276,8 @@ function openRoleUsers(roleId?: string | number) {
 }
 
 .role-list-empty {
-  flex: 1;
-  min-height: 260px;
+  flex: 0 0 auto;
+  min-height: 120px;
   display: grid;
   place-items: center;
   color: #64748b;
@@ -358,23 +285,13 @@ function openRoleUsers(roleId?: string | number) {
 }
 
 .role-list-panel :deep(.system-pagination) {
-  margin: auto 18px 0;
-  padding-bottom: 14px;
+  margin-top: auto;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .role-list-table tbody tr {
     transition: none;
   }
-}
-
-.role-list-toolbar {
-  padding: 0 20px 16px;
-  display: flex;
-  align-items: flex-end;
-  gap: 10px;
-  flex-wrap: wrap;
-  border-bottom: 1px solid rgba(148, 163, 184, 0.22);
 }
 
 </style>

@@ -4,12 +4,20 @@ import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.mybatis.service.BatchServiceImpl;
 import com.hk.common.security.utils.SecurityUtils;
-import com.hk.workflow.convert.WorkflowBusinessTypeConvert;
-import com.hk.workflow.domain.WorkflowBusinessType;
-import com.hk.workflow.domain.dto.WorkflowBusinessTypeDTO;
-import com.hk.workflow.domain.vo.WorkflowBusinessTypeVO;
-import com.hk.workflow.mapper.WorkflowBusinessTypeMapper;
-import com.hk.workflow.service.IWorkflowBusinessTypeService;
+import com.hk.workflow.convert.WorkflowBusinessDefinitionConvert;
+import com.hk.workflow.domain.WorkflowBusinessDefinition;
+import com.hk.workflow.domain.dto.WorkflowBusinessDefinitionDTO;
+import com.hk.workflow.domain.dto.WorkflowBusinessDefinitionVersionBindDTO;
+import com.hk.workflow.domain.WorkflowFormVersion;
+import com.hk.workflow.domain.WorkflowProcessVersion;
+import com.hk.workflow.domain.enums.WorkflowBusinessTypeEnum;
+import com.hk.workflow.domain.enums.WorkflowVersionStatus;
+import com.hk.workflow.domain.enums.WorkflowExtensionService;
+import com.hk.workflow.domain.vo.WorkflowBusinessDefinitionVO;
+import com.hk.workflow.mapper.WorkflowBusinessDefinitionMapper;
+import com.hk.workflow.mapper.WorkflowFormVersionMapper;
+import com.hk.workflow.mapper.WorkflowProcessVersionMapper;
+import com.hk.workflow.service.IWorkflowBusinessDefinitionService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,25 +25,34 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * 工作流业务类型服务实现。
+ * 工作流业务定义服务实现。
  *
  * @author hk
- * @date 2026-09-28 11:06:37
+ * @date 2026-10-08 10:26:17
  */
 @Service
-public class WorkflowBusinessTypeServiceImpl
-        extends BatchServiceImpl<WorkflowBusinessTypeMapper, WorkflowBusinessType>
-        implements IWorkflowBusinessTypeService {
+public class WorkflowBusinessDefinitionServiceImpl
+        extends BatchServiceImpl<WorkflowBusinessDefinitionMapper, WorkflowBusinessDefinition>
+        implements IWorkflowBusinessDefinitionService {
 
-    private final WorkflowBusinessTypeConvert businessTypeConvert;
+    private final WorkflowBusinessDefinitionConvert businessDefinitionConvert;
+
+    private final WorkflowFormVersionMapper formVersionMapper;
+    private final WorkflowProcessVersionMapper processVersionMapper;
 
     /**
      * 创建工作流业务类型服务。
      *
-     * @param businessTypeConvert 业务类型模型转换器
+     * @param businessDefinitionConvert 业务定义模型转换器
+     * @param formVersionMapper 表单版本数据访问层
+     * @param processVersionMapper 流程版本数据访问层
      */
-    public WorkflowBusinessTypeServiceImpl(WorkflowBusinessTypeConvert businessTypeConvert) {
-        this.businessTypeConvert = businessTypeConvert;
+    public WorkflowBusinessDefinitionServiceImpl(WorkflowBusinessDefinitionConvert businessDefinitionConvert,
+                                                 WorkflowFormVersionMapper formVersionMapper,
+                                                 WorkflowProcessVersionMapper processVersionMapper) {
+        this.businessDefinitionConvert = businessDefinitionConvert;
+        this.formVersionMapper = formVersionMapper;
+        this.processVersionMapper = processVersionMapper;
     }
 
     /**
@@ -45,9 +62,9 @@ public class WorkflowBusinessTypeServiceImpl
      * @return 业务类型列表
      */
     @Override
-    public List<WorkflowBusinessTypeVO> selectList(WorkflowBusinessTypeDTO query) {
+    public List<WorkflowBusinessDefinitionVO> selectList(WorkflowBusinessDefinitionDTO query) {
         normalizeQuery(query);
-        return baseMapper.selectWorkflowBusinessTypeList(query);
+        return baseMapper.selectWorkflowBusinessDefinitionList(query);
     }
 
     /**
@@ -57,8 +74,8 @@ public class WorkflowBusinessTypeServiceImpl
      * @return 业务类型详情
      */
     @Override
-    public WorkflowBusinessTypeVO selectDetail(Long id) {
-        return baseMapper.selectWorkflowBusinessTypeById(id);
+    public WorkflowBusinessDefinitionVO selectDetail(Long id) {
+        return baseMapper.selectWorkflowBusinessDefinitionById(id);
     }
 
     /**
@@ -68,7 +85,7 @@ public class WorkflowBusinessTypeServiceImpl
      * @return 业务类型，不存在时返回空
      */
     @Override
-    public WorkflowBusinessTypeVO selectByBusinessType(String businessType) {
+    public WorkflowBusinessDefinitionVO selectByBusinessType(String businessType) {
         return baseMapper.selectByBusinessType(normalizeUpper(businessType));
     }
 
@@ -80,9 +97,11 @@ public class WorkflowBusinessTypeServiceImpl
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public boolean createBusinessType(WorkflowBusinessTypeDTO dto) {
-        WorkflowBusinessType entity = businessTypeConvert.toEntity(dto);
+    public boolean createBusinessDefinition(WorkflowBusinessDefinitionDTO dto) {
+        WorkflowBusinessDefinition entity = businessDefinitionConvert.toEntity(dto);
         normalizeCodes(entity);
+        validateBusinessType(entity.getBusinessType());
+        validateExtensionService(entity.getExtensionService());
         validateUnique(entity);
         entity.setCurrentFormVersionId(null);
         entity.setCurrentProcessVersionId(null);
@@ -102,16 +121,19 @@ public class WorkflowBusinessTypeServiceImpl
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public boolean updateBusinessType(WorkflowBusinessTypeDTO dto) {
-        WorkflowBusinessType entity = businessTypeConvert.toEntity(dto);
-        WorkflowBusinessType existing = requireExisting(dto.getId());
+    public boolean updateBusinessDefinition(WorkflowBusinessDefinitionDTO dto) {
+        WorkflowBusinessDefinition entity = businessDefinitionConvert.toEntity(dto);
+        WorkflowBusinessDefinition existing = requireExisting(dto.getId());
         entity.setBusinessType(existing.getBusinessType());
         entity.setFormCode(existing.getFormCode());
         entity.setProcessCode(existing.getProcessCode());
         entity.setCurrentFormVersionId(existing.getCurrentFormVersionId());
         entity.setCurrentProcessVersionId(existing.getCurrentProcessVersionId());
         entity.setStatus(existing.getStatus());
+        entity.setExtensionService(normalizeLower(entity.getExtensionService()));
         entity.setUpdateBy(SecurityUtils.getUsername());
+        validateBusinessType(entity.getBusinessType());
+        validateExtensionService(entity.getExtensionService());
         validateUnique(entity);
         if (!updateById(entity)) {
             throw new ServiceException("业务类型版本已变化，请刷新后重试");
@@ -136,11 +158,11 @@ public class WorkflowBusinessTypeServiceImpl
         if (id == null || version == null) {
             throw new ServiceException("业务类型标识和版本不能为空");
         }
-        boolean updated = update(new LambdaUpdateWrapper<WorkflowBusinessType>()
-                .eq(WorkflowBusinessType::getId, id)
-                .eq(WorkflowBusinessType::getVersion, version)
-                .set(WorkflowBusinessType::getStatus, status)
-                .set(WorkflowBusinessType::getVersion, version + 1));
+        boolean updated = update(new LambdaUpdateWrapper<WorkflowBusinessDefinition>()
+                .eq(WorkflowBusinessDefinition::getId, id)
+                .eq(WorkflowBusinessDefinition::getVersion, version)
+                .set(WorkflowBusinessDefinition::getStatus, status)
+                .set(WorkflowBusinessDefinition::getVersion, version + 1));
         if (!updated) {
             throw new ServiceException("业务类型版本已变化，请刷新后重试");
         }
@@ -162,16 +184,40 @@ public class WorkflowBusinessTypeServiceImpl
         if (id == null || formVersionId == null || processVersionId == null || version == null) {
             throw new ServiceException("业务类型和发布版本标识不能为空");
         }
-        boolean updated = update(new LambdaUpdateWrapper<WorkflowBusinessType>()
-                .eq(WorkflowBusinessType::getId, id)
-                .eq(WorkflowBusinessType::getVersion, version)
-                .set(WorkflowBusinessType::getCurrentFormVersionId, formVersionId)
-                .set(WorkflowBusinessType::getCurrentProcessVersionId, processVersionId)
-                .set(WorkflowBusinessType::getVersion, version + 1));
+        boolean updated = update(new LambdaUpdateWrapper<WorkflowBusinessDefinition>()
+                .eq(WorkflowBusinessDefinition::getId, id)
+                .eq(WorkflowBusinessDefinition::getVersion, version)
+                .set(WorkflowBusinessDefinition::getCurrentFormVersionId, formVersionId)
+                .set(WorkflowBusinessDefinition::getCurrentProcessVersionId, processVersionId)
+                .set(WorkflowBusinessDefinition::getVersion, version + 1));
         if (!updated) {
             throw new ServiceException("业务类型版本已变化，请刷新后重试");
         }
         return true;
+    }
+
+    /**
+     * 校验并绑定业务类型当前已发布的表单和流程版本。
+     *
+     * @param id 业务类型记录标识
+     * @param dto 版本绑定请求
+     * @return 是否更新成功
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public boolean bindCurrentVersions(Long id, WorkflowBusinessDefinitionVersionBindDTO dto) {
+        WorkflowBusinessDefinition binding = requireExisting(id);
+        WorkflowFormVersion form = formVersionMapper.selectById(dto.getFormVersionId());
+        WorkflowProcessVersion process = processVersionMapper.selectById(dto.getProcessVersionId());
+        if (form == null || !binding.getBusinessType().equals(form.getBusinessType())
+                || !WorkflowVersionStatus.PUBLISHED.name().equals(form.getVersionStatus())) {
+            throw new ServiceException("表单版本不存在、归属不匹配或尚未发布");
+        }
+        if (process == null || !binding.getBusinessType().equals(process.getBusinessType())
+                || !WorkflowVersionStatus.PUBLISHED.name().equals(process.getVersionStatus())) {
+            throw new ServiceException("流程版本不存在、归属不匹配或尚未发布");
+        }
+        return updateCurrentVersions(id, form.getId(), process.getId(), dto.getVersion());
     }
 
     /**
@@ -181,8 +227,8 @@ public class WorkflowBusinessTypeServiceImpl
      * @return 业务类型实体
      * @throws ServiceException 记录不存在时抛出
      */
-    private WorkflowBusinessType requireExisting(Long id) {
-        WorkflowBusinessType existing = id == null ? null : getById(id);
+    private WorkflowBusinessDefinition requireExisting(Long id) {
+        WorkflowBusinessDefinition existing = id == null ? null : getById(id);
         if (existing == null) {
             throw new ServiceException("工作流业务类型不存在");
         }
@@ -195,10 +241,37 @@ public class WorkflowBusinessTypeServiceImpl
      * @param entity 待校验业务类型实体
      * @throws ServiceException 任一编码重复时抛出
      */
-    private void validateUnique(WorkflowBusinessType entity) {
+    private void validateUnique(WorkflowBusinessDefinition entity) {
         checkUnique("business_type", entity.getBusinessType(), entity.getId(), "业务类型编码");
         checkUnique("form_code", entity.getFormCode(), entity.getId(), "表单编码");
         checkUnique("process_code", entity.getProcessCode(), entity.getId(), "流程编码");
+    }
+
+    /**
+     * 校验业务类型绑定的扩展服务是否受后端支持。
+     *
+     * @param extensionService 扩展服务稳定编码
+     * @throws ServiceException 扩展服务不受支持时抛出
+     */
+    private static void validateExtensionService(String extensionService) {
+        if (!WorkflowExtensionService.supports(extensionService)) {
+            throw new ServiceException("扩展服务不受支持: " + extensionService);
+        }
+    }
+
+    /**
+     * 校验业务类型编码是否属于工作流后端枚举。
+     *
+     * @param businessType 业务类型编码
+     * @throws ServiceException 编码为空或不受支持时抛出
+     */
+    private static void validateBusinessType(String businessType) {
+        if (businessType == null || businessType.isBlank()) {
+            throw new ServiceException("业务类型编码不能为空");
+        }
+        if (!WorkflowBusinessTypeEnum.supports(businessType)) {
+            throw new ServiceException("业务类型编码不受支持: " + businessType);
+        }
     }
 
     /**
@@ -221,7 +294,7 @@ public class WorkflowBusinessTypeServiceImpl
      *
      * @param entity 业务类型实体
      */
-    private static void normalizeCodes(WorkflowBusinessType entity) {
+    private static void normalizeCodes(WorkflowBusinessDefinition entity) {
         entity.setBusinessType(normalizeUpper(entity.getBusinessType()));
         entity.setFormCode(normalizeLower(entity.getFormCode()));
         entity.setProcessCode(normalizeLower(entity.getProcessCode()));
@@ -233,7 +306,7 @@ public class WorkflowBusinessTypeServiceImpl
      *
      * @param query 查询条件
      */
-    private static void normalizeQuery(WorkflowBusinessTypeDTO query) {
+    private static void normalizeQuery(WorkflowBusinessDefinitionDTO query) {
         if (query != null && query.getBusinessType() != null && !query.getBusinessType().isBlank()) {
             query.setBusinessType(normalizeUpper(query.getBusinessType()));
         }

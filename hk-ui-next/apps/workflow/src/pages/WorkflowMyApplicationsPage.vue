@@ -1,12 +1,60 @@
 <script setup lang="ts">
 import {onMounted, ref} from 'vue'
-import {listMyWorkflowApplications, type WorkflowApplicationListItem} from '@hk/core'
+import {formatDisplayTime, listMyWorkflowApplications, showError, type WorkflowApplicationListItem} from '@hk/core'
+import {SystemButton} from '@hk/ui'
+import SystemPagination from '../../../system/src/components/SystemPagination.vue'
+import SystemSelectField from '../../../system/src/components/SystemSelectField.vue'
+import {useWorkflowTableColumns} from '../composables/useWorkflowTableColumns'
 
 const rows = ref<WorkflowApplicationListItem[]>([])
 const status = ref('')
-const error = ref('')
-async function load() { try { const response = await listMyWorkflowApplications({status: status.value, pageNum: 1, pageSize: 50}); rows.value = response.rows || [] } catch (cause) { error.value = cause instanceof Error ? cause.message : '申请加载失败' } }
+const pageNum = ref(1)
+const pageSize = ref(10)
+const total = ref(0)
+const {visibleColumns, pageAccess} = useWorkflowTableColumns([
+  {code: 'applicationId', label: '申请标识'}, {code: 'title', label: '标题'},
+  {code: 'businessType', label: '业务类型'}, {code: 'businessId', label: '业务标识'},
+  {code: 'status', label: '状态'}, {code: 'submittedAt', label: '提交时间'},
+  {code: 'finishedAt', label: '完成时间'}, {code: 'version', label: '申请版本'}
+])
+
+async function load() {
+  try {
+    const response = await listMyWorkflowApplications({status: status.value, pageNum: pageNum.value, pageSize: pageSize.value})
+    rows.value = response.rows || []
+    total.value = response.total || 0
+  } catch (cause) {
+    await showError(cause instanceof Error ? cause.message : '申请加载失败')
+  }
+}
+
 onMounted(load)
 </script>
 
-<template><section class="workflow-page"><header class="workflow-page-header"><div><h1>我的申请</h1><p>查看由当前账号发起的流程与冻结版本。</p></div><div class="workflow-toolbar"><select v-model="status" class="workflow-select" @change="load"><option value="">全部状态</option><option>APPROVING</option><option>RETURNED</option><option>APPROVED</option><option>REJECTED</option></select><button class="workflow-btn" @click="load">刷新</button></div></header><p v-if="error" class="workflow-error">{{ error }}</p><div class="workflow-panel"><div class="workflow-table-wrap"><table class="workflow-table"><thead><tr><th>标题</th><th>业务类型</th><th>业务标识</th><th>状态</th><th>提交时间</th><th>完成时间</th><th>操作</th></tr></thead><tbody><tr v-for="row in rows" :key="row.applicationId"><td><strong>{{ row.title }}</strong></td><td>{{ row.businessType }}</td><td>{{ row.businessId }}</td><td><span class="workflow-badge">{{ row.status }}</span></td><td>{{ row.submittedAt }}</td><td>{{ row.finishedAt || '-' }}</td><td><a class="workflow-btn" :href="`/hk/workflow/applications/${row.applicationId}`">查看</a></td></tr></tbody></table><div v-if="rows.length===0" class="workflow-empty">暂无申请记录</div></div></div></section></template>
+<template>
+  <section class="workflow-page system-standard-page">
+    <header class="workflow-page-header"><div><h1>我的申请</h1><p>查看由当前账号发起的流程与冻结版本。</p></div></header>
+    <div class="workflow-toolbar workflow-standard-filter system-standard-filter-panel">
+      <label class="workflow-filter-field"><span>申请状态</span><SystemSelectField v-model="status" :options="[{value:'APPROVING',label:'审批中'},{value:'RETURNED',label:'已退回'},{value:'APPROVED',label:'已通过'},{value:'REJECTED',label:'已拒绝'}]" placeholder="全部状态" @change="pageNum = 1; load()"/></label>
+      <div class="workflow-standard-actions"><SystemButton variant="query" @click="pageNum = 1; load()">查询</SystemButton><SystemButton variant="ghost" @click="status = ''; pageNum = 1; load()">重置</SystemButton></div>
+    </div>
+    <div class="workflow-panel workflow-standard-results system-standard-results-panel">
+      <div class="workflow-table-wrap">
+        <table v-if="pageAccess?.loaded" class="workflow-table">
+          <thead><tr><th v-for="column in visibleColumns" :key="column.code" :data-column-code="column.code">{{ column.label }}</th><th class="system-table-operation-column">操作</th></tr></thead>
+          <tbody><tr v-for="row in rows" :key="row.applicationId">
+            <template v-for="column in visibleColumns" :key="column.code">
+              <td v-if="column.code === 'applicationId'">{{ row.applicationId }}</td><td v-else-if="column.code === 'title'"><strong>{{ row.title }}</strong></td>
+              <td v-else-if="column.code === 'businessType'">{{ row.businessType }}</td><td v-else-if="column.code === 'businessId'">{{ row.businessId }}</td>
+              <td v-else-if="column.code === 'status'"><span class="workflow-badge">{{ row.status }}</span></td><td v-else-if="column.code === 'submittedAt'">{{ formatDisplayTime(row.submittedAt) || '-' }}</td>
+              <td v-else-if="column.code === 'finishedAt'">{{ formatDisplayTime(row.finishedAt) || '-' }}</td><td v-else-if="column.code === 'version'">{{ row.version }}</td>
+            </template>
+            <td class="workflow-table-actions"><SystemButton variant="ghost" @click="$router.push(`/workflow/applications/${row.applicationId}`)">查看</SystemButton></td>
+          </tr></tbody>
+        </table>
+        <div v-if="rows.length === 0" class="workflow-empty">暂无申请记录</div>
+      </div>
+      <SystemPagination v-model:page-num="pageNum" v-model:page-size="pageSize" :total="total" @change="load" />
+    </div>
+  </section>
+</template>

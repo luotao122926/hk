@@ -103,7 +103,6 @@ onMounted(load)
     </section>
 
     <section class="hk-panel system-standard-results-panel">
-      <div class="job-log-summary"><div><p class="hk-eyebrow">运行日志总数</p><h2 class="hk-card-title">{{ total }}</h2></div></div>
       <div class="job-log-table-wrap system-table-layout-wrap">
         <table class="job-log-table system-table--managed">
           <thead><tr><th data-column-code="id">日志编号</th><th data-column-code="jobId">任务编号</th><th data-column-code="jobGroup">执行器</th><th data-column-code="triggerTime">触发时间</th><th data-column-code="triggerCode">触发结果</th><th data-column-code="handleTime">处理时间</th><th data-column-code="handleCode">处理结果</th><th class="system-table-operation-column">操作</th></tr></thead>
@@ -131,5 +130,5 @@ onMounted(load)
 </template>
 
 <style scoped>
-.job-log-summary{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px}.job-log-error{margin:0 0 16px;padding:10px 12px;border-radius:10px;background:#fef2f2;color:#b91c1c}.job-log-empty{padding:28px 0 8px;color:#64748b;text-align:center}.job-log-status{display:inline-flex;align-items:center;border-radius:999px;padding:5px 9px;font-size:12px;font-weight:700}.job-log-status.is-success{background:#dcfce7;color:#166534}.job-log-status.is-failed{background:#fee2e2;color:#991b1b}.job-log-status.is-pending{background:#f1f5f9;color:#64748b}
+.job-log-error{margin:0 0 16px;padding:10px 12px;border-radius:10px;background:#fef2f2;color:#b91c1c}.job-log-empty{padding:28px 0 8px;color:#64748b;text-align:center}.job-log-status{display:inline-flex;align-items:center;border-radius:999px;padding:5px 9px;font-size:12px;font-weight:700}.job-log-status.is-success{background:#dcfce7;color:#166534}.job-log-status.is-failed{background:#fee2e2;color:#991b1b}.job-log-status.is-pending{background:#f1f5f9;color:#64748b}
 </style>

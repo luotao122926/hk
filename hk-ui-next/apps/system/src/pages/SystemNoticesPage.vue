@@ -123,14 +123,6 @@ onMounted(fetchNotices)
       </section>
 
       <section class="hk-panel system-standard-results-panel">
-        <div class="notice-summary">
-          <div>
-            <p class="hk-eyebrow">公告总数</p>
-            <h2 class="hk-card-title">{{ total }}</h2>
-          </div>
-        </div>
-
-
         <div class="notice-table-wrap system-table-layout-wrap">
           <table class="notice-table system-table--managed">
             <thead>
@@ -213,14 +205,6 @@ onMounted(fetchNotices)
 .notice-page {
   display: grid;
   gap: 12px;
-}
-
-.notice-summary {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 12px;
 }
 
 .notice-error {

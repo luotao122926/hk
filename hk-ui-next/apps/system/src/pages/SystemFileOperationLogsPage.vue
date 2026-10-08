@@ -67,10 +67,6 @@ onMounted(fetchLogs)
         </SystemDynamicQueryBar>
       </section>
       <section class="hk-panel log-results system-standard-results-panel">
-        <div class="log-summary">
-          <div><p class="hk-eyebrow">日志总数</p>
-            <h2 class="hk-card-title">{{ total }}</h2></div>
-        </div>
         <div class="log-table-wrap system-table-layout-wrap">
           <table class="log-table system-table--managed">
             <thead>
@@ -130,10 +126,6 @@ onMounted(fetchLogs)
 
 .log-results {
   min-height: 0;
-}
-
-.log-summary {
-  margin-bottom: 12px;
 }
 
 .log-error {

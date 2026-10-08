@@ -89,7 +89,7 @@ export function useSystemDynamicQuery<T extends Record<string, unknown>>(
             ))
     })
     const selectedCodes = ref<string[]>([])
-    const initialized = ref(false)
+    const selectionCustomized = ref(false)
 
     function synchronizeSelection() {
         if (!permissionReady.value) return
@@ -101,8 +101,7 @@ export function useSystemDynamicQuery<T extends Record<string, unknown>>(
             ...availableFields.value.filter(field => !associationCodes.has(String(field.code)))
         ]
         const defaults = prioritized.slice(0, 3)
-        selectedCodes.value = initialized.value ? selected : defaults.map(field => field.code)
-        initialized.value = true
+        selectedCodes.value = selectionCustomized.value ? selected : defaults.map(field => field.code)
     }
 
     const selectedFields = computed(() => {
@@ -119,6 +118,7 @@ export function useSystemDynamicQuery<T extends Record<string, unknown>>(
             ;(query as Record<string, unknown>)[`${code}End`] = ''
         })
         selectedCodes.value = next
+        selectionCustomized.value = true
     }
 
     function buildRequestBody() {
@@ -144,7 +144,9 @@ export function useSystemDynamicQuery<T extends Record<string, unknown>>(
         const code = String(field.code)
         const dataSource = field.dataSource || ''
         const stateKey = field.optionStateKey || dataSource
-        if (!dataSource || field.apiParamsReady === false) return
+        // 依赖字段为空时仍然请求数据源，后端按缺少筛选参数返回全部选项。
+        // 这样页面管理的菜单编号、父页面不会因为系统编号未输入/未选中而没有候选数据。
+        if (!dataSource) return
         if (field.dataType === 'ARRAY') return
         if (field.dataType !== 'API' && loadedStateKeys.get(code) === stateKey) return
         if (loadingCodes.has(code) || loadingMoreCodes.has(code)) return

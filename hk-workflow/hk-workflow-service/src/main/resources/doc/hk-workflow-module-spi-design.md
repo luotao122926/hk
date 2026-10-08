@@ -159,7 +159,7 @@ Spring Bean SPI 注册只在当前 Spring 容器内有效。业务模块中的�
 - 审批校验器仍注册在业务服务，由客户端 Starter 暴露统一内部端点；只有审批或会签节点显式配置 `businessApprovalValidation=true` 时，工作流服务才同步调用该端点。
 - 审批人规则属于工作流核心能力，流程设计时通过 `assigneeRuleCode` 选择核心支持的规则，业务模块不得注册或定义审批人解析器。
 - 工作流服务产生标准事件，Outbox 投递器调用业务服务内部回调端点，再由本地注册中心执行回调。
-- `wf_business_type.extension_service` 是稳定业务扩展服务契约名的唯一权威来源，创建申请时冻结到 `wf_application.extension_service`；业务方不在客户端配置或提交请求中重复声明服务名。
+- `wf_business_definition.extension_service` 是稳定业务扩展服务契约名的唯一权威来源，创建申请时冻结到 `wf_application.extension_service`；业务方不在客户端配置或提交请求中重复声明服务名。
 - 所有表单都是业务表单，必须经过所属业务服务的提交校验，不存在绕过业务模块的中心直提入口。
 - 所有服务间接口统一通过 Feign 调用，并由 Feign 拦截器写入 `from-source: inner`；业务服务不向工作流服务暴露任意类名或方法名。
 - 工作流服务只依赖 `hk-workflow-core` 的公共模型和 `hk-api-workflow` 的远程契约，不依赖业务实现类。
@@ -634,7 +634,7 @@ SubmissionResult result = workflowSubmissionTemplate.submit(
                 .build());
 ```
 
-三参数方法只是便捷重载：标题为空时根据 `wf_business_type.title_field` 从表单数据提取；没有发起人选人节点时 `starterSelections` 为空。发起人选人结果统一以流程节点配置的稳定 `selectionKey`（例如 `purchase.manager.reviewer`）为键，不能使用易随版本变化的 `nodeId`；发布时校验同一流程版本内 `selectionKey` 唯一，提交时要求传入键集合与所有 `STARTER_SELECTED` 节点要求的键集合完全一致，多传或少传都拒绝。调用方仍然不能传入校验器、解析器或回调编码。
+三参数方法只是便捷重载：标题为空时根据 `wf_business_definition.title_field` 从表单数据提取；没有发起人选人节点时 `starterSelections` 为空。发起人选人结果统一以流程节点配置的稳定 `selectionKey`（例如 `purchase.manager.reviewer`）为键，不能使用易随版本变化的 `nodeId`；发布时校验同一流程版本内 `selectionKey` 唯一，提交时要求传入键集合与所有 `STARTER_SELECTED` 节点要求的键集合完全一致，多传或少传都拒绝。调用方仍然不能传入校验器、解析器或回调编码。
 
 `WorkflowIntegrationService` 自动补充：
 
@@ -643,7 +643,7 @@ SubmissionResult result = workflowSubmissionTemplate.submit(
 - 链路追踪标识。
 
 处理器编码和扩展服务名都不出现在提交参数中。扩展服务只由中心配置的
-`wf_business_type.extension_service` 决定，并在创建申请时冻结。
+`wf_business_definition.extension_service` 决定，并在创建申请时冻结。
 
 ### 7.2 业务侧统一集成服务
 
@@ -733,7 +733,7 @@ public void dispatch(WorkflowEventOutboxRecord record) {
 }
 ```
 
-Outbox 写入时必须冻结 `target_service`、事件版本和顺序号；投递器不得根据当前 `wf_business_type` 重新解析服务。业务类型停用或服务契约升级只影响新提交，不能阻断已经产生的事件。事件领取使用原子条件更新或 `SELECT ... FOR UPDATE SKIP LOCKED`，租约到期后可重新领取；同一 `application_id` 按 `seq` 串行投递，避免状态事件倒序。
+Outbox 写入时必须冻结 `target_service`、事件版本和顺序号；投递器不得根据当前 `wf_business_definition` 重新解析服务。业务类型停用或服务契约升级只影响新提交，不能阻断已经产生的事件。事件领取使用原子条件更新或 `SELECT ... FOR UPDATE SKIP LOCKED`，租约到期后可重新领取；同一 `application_id` 按 `seq` 串行投递，避免状态事件倒序。
 
 每个流程节点完成只生成一个逻辑回调事件，幂等键为：
 
@@ -835,7 +835,7 @@ public record WorkflowTaskActionCommand(
 │   ├── ACT_HI_*      历史实例、任务和变量
 │   └── ACT_GE_*      通用资源和属性
 └── HK 工作流扩展表
-    ├── wf_business_type
+    ├── wf_business_definition
     ├── wf_form_version
     ├── wf_process_version
     ├── wf_application
@@ -847,7 +847,7 @@ public record WorkflowTaskActionCommand(
 
 | 表 | 作用 | 关键字段 |
 |---|---|---|
-| `wf_business_type` | 业务类型、表单/流程身份、当前成对版本和业务服务注册 | `business_type`、`form_code`、`process_code`、`current_form_version_id`、`current_process_version_id`、`extension_service` |
+| `wf_business_definition` | 业务类型、表单/流程身份、当前成对版本和业务服务注册 | `business_type`、`form_code`、`process_code`、`current_form_version_id`、`current_process_version_id`、`extension_service` |
 | `wf_form_version` | 不可变的字段、规则和填写/详情布局版本 | `business_type`、`version_no`、`version_status`、`form_schema_json`、`layout_json`、`version` |
 | `wf_process_version` | 节点设计稿、BPMN XML 与 Flowable 部署引用 | `business_type`、`version_no`、`model_json`、`bpmn_xml`、`deployment_id`、`process_definition_id`、`version_status`、`version` |
 | `wf_application` | 一次申请轮次的数据和状态投影 | `id`、`root_application_id`、`previous_application_id`、`submit_round`、`business_type`、`business_id`、`extension_service`、`title`、`status`、`applicant_id`、`applicant_dept_id`、`submitted_at`、`finished_at`、`return_count`、`return_target_node`、`form_version_id`、`process_version_id`、`process_definition_id`、`data_json`、`display_data_json`、`process_instance_id`、`request_id`、`version` |
@@ -862,15 +862,15 @@ public record WorkflowTaskActionCommand(
 
 约束基线：
 
-- `wf_form_version(business_type, version_no)` 和 `wf_process_version(business_type, version_no)` 分别唯一，并通过 `business_type` 外键引用 `wf_business_type.business_type`。
-- 三张可编辑设计表统一使用 MyBatis-Plus `@Version`：`wf_business_type.version`、表单草稿 `version`、流程草稿 `version`。
+- `wf_form_version(business_type, version_no)` 和 `wf_process_version(business_type, version_no)` 分别唯一，并通过 `business_type` 外键引用 `wf_business_definition.business_type`。
+- 三张可编辑设计表统一使用 MyBatis-Plus `@Version`：`wf_business_definition.version`、表单草稿 `version`、流程草稿 `version`。
 - `wf_operation_log(application_id, action_id)` 唯一，作为审批动作幂等屏障。
 - 系统通知使用 `sys_notice(source_type, source_id)` 唯一约束，避免监听器或任务重试产生重复站内通知。
 - `wf_application(business_type, business_id, submit_round)` 唯一，保证轮次分配不重复；同一实例内的"退回/拒绝退回"不新建轮次，只递增 `return_count`。
 
 ### 8.3 表单定义与版本模型
 
-`wf_business_type` 合并原表单定义、流程定义和业务绑定的稳定信息。一个业务类型对应一个表单身份、一套流程身份和一对当前生效版本；同一业务流程需要不同入口时，使用不同业务类型编码：
+`wf_business_definition` 合并原表单定义、流程定义和业务绑定的稳定信息。一个业务类型对应一个表单身份、一套流程身份和一对当前生效版本；同一业务流程需要不同入口时，使用不同业务类型编码：
 
 ```text
 id
@@ -921,8 +921,8 @@ stateDiagram-v2
 - 草稿版本允许编辑字段、布局、校验和详情展示配置。
 - 已发布版本禁止原地修改，编辑操作必须复制为新的草稿版本。
 - 新版本发布后，只影响后续新建的申请，不影响历史申请。
-- `wf_business_type` 的两个当前版本指针只能指向本业务类型下已发布的表单版本和流程版本。
-- 业务服务注册返回的 `businessType` 必须与 `wf_business_type.business_type` 一致。
+- `wf_business_definition` 的两个当前版本指针只能指向本业务类型下已发布的表单版本和流程版本。
+- 业务服务注册返回的 `businessType` 必须与 `wf_business_definition.business_type` 一致。
 - 业务表单发布必须同时具备已发布表单版本、已发布流程版本和有效业务服务绑定，不能单独发布一个脱离流程的表单。
 - `wf_application` 在提交时冻结 `form_version_id`、`process_version_id`、`process_definition_id` 和 `extension_service`；业务类型后续修改扩展服务只影响新申请。
 - 已被申请引用的版本禁止物理删除，只能停用。
@@ -1222,7 +1222,7 @@ wf_application.process_instance_id
 - 先生成 `application_id` 并保存申请，再以它作为 `businessKey` 启动 Flowable；流程启动成功后回写 `process_instance_id`。
 - 不直接使用 `process_instance_id` 作为申请主键，因为草稿和启动失败记录尚不存在 Flowable 实例。
 - Flowable `businessKey` 必须设置为 `application_id`，不得使用可能重复的业务单号。
-- `wf_business_type.business_type` 在全系统范围内唯一，解析当前设计包不附加租户条件。
+- `wf_business_definition.business_type` 在全系统范围内唯一，解析当前设计包不附加租户条件。
 - 子表统一通过 `application_id` 关联，所有工作流表均不保存 `tenant_id`。
 - 调用工作流接口时不传 `tenant` 请求头；工作流服务不读取或传播租户上下文。
 - Flowable 的 `tenantId` 不参与流程定义部署、实例启动、流程定位或表关联，本方案不使用 Flowable Tenant API。
@@ -1314,7 +1314,7 @@ BPMN 设计模型
     ↓
 查询并保存 processDefinitionId
     ↓
-在同一事务中发布两个版本并更新 wf_business_type 当前版本指针
+在同一事务中发布两个版本并更新 wf_business_definition 当前版本指针
 ```
 
 流程启动：
@@ -1559,7 +1559,7 @@ execution listener：进入节点时按核心审批人规则解析接收人并�
 ### 9.2 数据库
 
 - 初始化 Flowable 原生 `ACT_RE_*`、`ACT_RU_*`、`ACT_HI_*` 和 `ACT_GE_*` 表。
-- 新增 `wf_business_type`，保存稳定业务编码、表单/流程身份、业务服务契约和当前成对版本指针。
+- 新增 `wf_business_definition`，保存稳定业务编码、表单/流程身份、业务服务契约和当前成对版本指针。
 - 新增 `wf_form_version`。
 - 新增 `wf_process_version`。
 - 新增 `wf_application`。
@@ -2165,7 +2165,7 @@ mvn -pl hk-workflow/hk-workflow-service -am -Pworkflow-integration verify
 ### 第一阶段：核心闭环
 
 - 建立 `hk-workflow-core`、`hk-workflow-client-starter`、`hk-workflow-service` 和 `hk-api-workflow`；不创建独立 API、SPI、引擎或服务端 Starter 模块。
-- 实现 `wf_business_type`、表单/流程版本、申请、操作日志和 Outbox；站内通知复用系统 `sys_notice/sys_notice_read`，动态索引表按需启用。
+- 实现 `wf_business_definition`、表单/流程版本、申请、操作日志和 Outbox；站内通知复用系统 `sys_notice/sys_notice_read`，动态索引表按需启用。
 - 实现基础表单设计器、动态填写渲染器和申请详情渲染器。
 - 实现草稿保存、发布、复制新版本、停用和版本冻结。
 - 实现前端可视化流程图设计器、BPMN 生成、部署和版本冻结；画布节点展示表单字段绑定、审批人规则和节点权限。

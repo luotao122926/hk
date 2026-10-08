@@ -1,15 +1,11 @@
 import {computed, reactive, ref} from 'vue'
-import {cleanLogininfors, listLogininfors, type LogininforRow, unlockLogininfor} from '@hk/core'
+import {listLogininfors, showError, type LogininforRow} from '@hk/core'
 
 export function useSystemLogininfors() {
     const loading = ref(false)
-    const cleaning = ref(false)
-    const unlocking = ref(false)
     const errorMessage = ref('')
     const rows = ref<LogininforRow[]>([])
     const total = ref(0)
-    const selectedIds = ref<Array<string | number>>([])
-    const selectedUserNames = ref<string[]>([])
 
     const query = reactive({
         pageNum: 1,
@@ -30,31 +26,11 @@ export function useSystemLogininfors() {
             const response = await listLogininfors(query)
             rows.value = response.rows || []
             total.value = response.total || 0
-            selectedIds.value = []
-            selectedUserNames.value = []
         } catch (error) {
             errorMessage.value = error instanceof Error ? error.message : '获取登录日志失败'
+            await showError(errorMessage.value)
         } finally {
             loading.value = false
-        }
-    }
-
-    async function cleanAllLogininfors() {
-        cleaning.value = true
-        try {
-            await cleanLogininfors()
-            await fetchLogininfors()
-        } finally {
-            cleaning.value = false
-        }
-    }
-
-    async function unlockUser(userName: string) {
-        unlocking.value = true
-        try {
-            await unlockLogininfor(userName)
-        } finally {
-            unlocking.value = false
         }
     }
 
@@ -70,19 +46,12 @@ export function useSystemLogininfors() {
 
     return {
         loading,
-        cleaning,
-        unlocking,
         errorMessage,
         rows,
         total,
         query,
-        selectedIds,
-        selectedUserNames,
         hasRows,
         fetchLogininfors,
-        cleanAllLogininfors,
-        unlockUser,
         resetFilters
     }
 }
-

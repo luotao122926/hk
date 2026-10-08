@@ -257,7 +257,7 @@
 .system-content .hk-panel:has(> .system-pagination) > :is([class$="-table-wrap"], .table-wrap) thead th {
     position: relative;
     z-index: 1;
-    background: #f8fafc;
+    background: transparent;
 }
 
 .system-content table {
@@ -397,7 +397,7 @@
 .system-content table:has(th.system-table-operation-column) th.system-table-operation-column {
     z-index: 40;
     isolation: isolate;
-    background: #f8fafc !important;
+    background: #ffffff !important;
 }
 
 .system-content .system-table-cell--truncated {

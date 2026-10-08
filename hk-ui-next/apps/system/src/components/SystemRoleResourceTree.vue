@@ -214,7 +214,7 @@ function handleChildToggle(node: TreeNode, checked: boolean) {
 <style scoped>
 .resource-tree {
   --system-tree-node-line-height: 30px;
-  --system-tree-toggle-size: 26px;
+  --system-tree-toggle-size: 22px;
   display: grid;
   gap: 0;
   margin: 0;
@@ -243,8 +243,8 @@ function handleChildToggle(node: TreeNode, checked: boolean) {
 
 .resource-tree__expand,
 .resource-tree__spacer {
-  width: var(--system-tree-node-line-height) !important;
-  min-width: var(--system-tree-node-line-height) !important;
+  width: var(--system-tree-toggle-size) !important;
+  min-width: var(--system-tree-toggle-size) !important;
 }
 
 .resource-tree__check {

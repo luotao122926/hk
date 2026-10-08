@@ -170,14 +170,6 @@ onMounted(async () => {
   overflow: hidden;
 }
 
-.catalog-summary {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 12px;
-}
-
 .catalog-error {
   margin: 0 0 16px;
   border-radius: 10px;

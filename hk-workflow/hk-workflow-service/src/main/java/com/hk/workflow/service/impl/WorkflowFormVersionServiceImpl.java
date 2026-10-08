@@ -8,10 +8,10 @@ import com.hk.workflow.domain.WorkflowFormVersion;
 import com.hk.workflow.domain.dto.WorkflowFormVersionDTO;
 import com.hk.workflow.domain.enums.WorkflowVersionStatus;
 import com.hk.workflow.domain.form.WorkflowFormSchemaValidator;
-import com.hk.workflow.domain.vo.WorkflowBusinessTypeVO;
+import com.hk.workflow.domain.vo.WorkflowBusinessDefinitionVO;
 import com.hk.workflow.domain.vo.WorkflowFormVersionVO;
 import com.hk.workflow.mapper.WorkflowFormVersionMapper;
-import com.hk.workflow.service.IWorkflowBusinessTypeService;
+import com.hk.workflow.service.IWorkflowBusinessDefinitionService;
 import com.hk.workflow.service.IWorkflowFormVersionService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -29,21 +29,21 @@ import java.util.Locale;
 public class WorkflowFormVersionServiceImpl extends BatchServiceImpl<WorkflowFormVersionMapper, WorkflowFormVersion>
         implements IWorkflowFormVersionService {
 
-    private final IWorkflowBusinessTypeService businessTypeService;
+    private final IWorkflowBusinessDefinitionService businessDefinitionService;
     private final WorkflowFormSchemaValidator schemaValidator;
     private final WorkflowFormVersionConvert formVersionConvert;
 
     /**
      * 创建工作流表单版本服务。
      *
-     * @param businessTypeService 业务类型服务
+     * @param businessDefinitionService 业务定义服务
      * @param schemaValidator 表单结构校验器
      * @param formVersionConvert 表单版本模型转换器
      */
-    public WorkflowFormVersionServiceImpl(IWorkflowBusinessTypeService businessTypeService,
+    public WorkflowFormVersionServiceImpl(IWorkflowBusinessDefinitionService businessDefinitionService,
                                           WorkflowFormSchemaValidator schemaValidator,
                                           WorkflowFormVersionConvert formVersionConvert) {
-        this.businessTypeService = businessTypeService;
+        this.businessDefinitionService = businessDefinitionService;
         this.schemaValidator = schemaValidator;
         this.formVersionConvert = formVersionConvert;
     }
@@ -58,7 +58,7 @@ public class WorkflowFormVersionServiceImpl extends BatchServiceImpl<WorkflowFor
     @Transactional(rollbackFor = Exception.class)
     public WorkflowFormVersionVO saveDraft(WorkflowFormVersionDTO dto) {
         String businessType = normalizeBusinessType(dto.getBusinessType());
-        WorkflowBusinessTypeVO binding = businessTypeService.selectByBusinessType(businessType);
+        WorkflowBusinessDefinitionVO binding = businessDefinitionService.selectByBusinessType(businessType);
         if (binding == null) {
             throw new ServiceException("工作流业务类型不存在");
         }

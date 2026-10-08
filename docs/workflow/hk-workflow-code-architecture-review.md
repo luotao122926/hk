@@ -156,7 +156,7 @@ public AjaxResult<Object> retry(@PathVariable Long id) { ... }
 
 **修法**：
 1. 路径改为 `/admin/outbox`（与结构文档一致，且便于在权限资源里独立授权）；
-2. `WorkflowOutboxAdminService.retry` 入口判定 `SecurityUtils.isAdmin()`（或走独立权限码），并在 `sql/workflow/04_hk_workflow_permissions.sql` 里为"重投"按钮登记 `sys_btn`。
+2. `WorkflowOutboxAdminService.retry` 入口判定 `SecurityUtils.isAdmin()`（或走独立权限码），并在 `sql/workflow/hk_workflow_init.sql` 的权限资源章节为"重投"按钮登记 `sys_btn`。
 
 ---
 

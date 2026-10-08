@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import {ref, watch} from 'vue'
 import type {WorkflowTaskListItem} from '@hk/core'
+import {SystemButton} from '@hk/ui'
+import SystemSelectField from '../../../../system/src/components/SystemSelectField.vue'
+import SystemDialog from '../../../../system/src/components/SystemDialog.vue'
 
 const props = defineProps<{
   task: WorkflowTaskListItem
@@ -26,20 +29,16 @@ function actionLabel(value: string) {
 </script>
 
 <template>
-  <div class="workflow-dialog-mask" role="presentation">
-    <section class="workflow-dialog" role="dialog" aria-modal="true" aria-labelledby="workflow-action-title">
-      <header>
-        <h2 id="workflow-action-title">办理 {{ task.title }}</h2>
-        <button class="workflow-btn" :disabled="submitting" @click="emit('close')">关闭</button>
-      </header>
-      <div class="workflow-form">
-        <label class="workflow-field">审批动作<select v-model="action" class="workflow-select" :disabled="submitting"><option v-for="item in actions" :key="item" :value="item">{{ actionLabel(item) }}</option></select></label>
-        <label class="workflow-field">审批意见<textarea v-model="comment" class="workflow-textarea" :disabled="submitting"></textarea></label>
-      </div>
-      <footer>
-        <button class="workflow-btn" :disabled="submitting" @click="emit('close')">取消</button>
-        <button class="workflow-btn workflow-btn--primary" :disabled="submitting" @click="emit('submit', {action, comment})">{{ submitting ? '提交中' : '确认提交' }}</button>
-      </footer>
-    </section>
-  </div>
+  <SystemDialog :open="true" :loading="submitting" :title="`办理 ${task.title}`" confirm-text="确认提交" @close="emit('close')" @submit="emit('submit', {action, comment})">
+    <div class="system-dialog-grid system-dialog-grid--single">
+      <label class="system-dialog-field">
+        <span>审批动作</span>
+        <SystemSelectField v-model="action" :disabled="submitting" :options="actions.map(item => ({value: item, label: actionLabel(item)}))"/>
+      </label>
+      <label class="system-dialog-field">
+        <span>审批意见</span>
+        <textarea v-model="comment" class="workflow-textarea" :disabled="submitting"></textarea>
+      </label>
+    </div>
+  </SystemDialog>
 </template>

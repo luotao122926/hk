@@ -56,7 +56,14 @@ onMounted(async () => {
             :title="`${service.title} / 页面管理`" description="维护页面路由，并通过菜单绑定页面归属。">
     <div class="catalog-page system-standard-page">
       <section class="hk-panel system-standard-filter-panel">
-        <SystemDynamicQueryBar :enum-service-prefix="runtimeEnv.prefixes.system" :loading="state.loading" :query="state.query" @reset="reset" @search="search">
+        <SystemDynamicQueryBar
+            :context-values="{systemId: state.query.systemId}"
+            :enum-service-prefix="runtimeEnv.prefixes.system"
+            :loading="state.loading"
+            :query="state.query"
+            @reset="reset"
+            @search="search"
+        >
           <template #actions>
             <SystemButton data-button-name="新增" variant="primary" @click="state.openCreateForm">新增</SystemButton>
           </template>
@@ -75,13 +82,6 @@ onMounted(async () => {
       </section>
 
       <section class="hk-panel system-standard-results-panel">
-        <div class="catalog-summary">
-          <div>
-            <p class="hk-eyebrow">页面总数</p>
-            <h2 class="hk-card-title">{{ state.total }}</h2>
-          </div>
-        </div>
-
         <div class="catalog-table-wrap system-table-layout-wrap">
           <table class="catalog-table system-table--managed">
             <thead>
@@ -183,14 +183,6 @@ onMounted(async () => {
 .catalog-page {
   display: grid;
   gap: 12px;
-}
-
-.catalog-summary {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 16px;
 }
 
 .catalog-error {

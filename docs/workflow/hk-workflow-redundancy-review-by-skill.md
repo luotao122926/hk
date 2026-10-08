@@ -16,7 +16,7 @@
 
 **同时发现一个比冗余更严重的问题（R-8）**：`hk-workflow` 下**一个 SQL 文件都没有**——Skill 要求的 5 个 SQL 全部缺失，而前端 8 个页面已经建好。这导致的不是"多余"，而是"跑不起来 / 页面无权限资源"。
 
-**Skill 硬性生成的合法产物（不可动）见第五节**，其中 `wf_business_type` 完整链与 6 个 Mapper XML 均合规，我没有、也不建议改动它们。
+**Skill 硬性生成的合法产物（不可动）见第五节**，其中 `wf_business_definition` 完整链与 6 个 Mapper XML 均合规，我没有、也不建议改动它们。
 
 ---
 
@@ -128,7 +128,7 @@ convert/WorkflowEventOutboxConvert        ← WorkflowOutboxAdminService 使用
 
 以下均为 Skill 明确要求的产物，**不要因为"看起来像样板"而改动**：
 
-1. **`wf_business_type` 完整对象链**（设计文档 §11.1 明确要求用 Skill 生成）：`domain/WorkflowBusinessType` + `domain/dto/WorkflowBusinessTypeDTO` + `domain/vo/WorkflowBusinessTypeVO` + `convert/WorkflowBusinessTypeConvert` + `mapper/WorkflowBusinessTypeMapper` + `WorkflowBusinessTypeMapper.xml` + `service/IWorkflowBusinessTypeService` + `service/impl/WorkflowBusinessTypeServiceImpl` + `controller/WorkflowBusinessTypeController`（`/business-type`）。
+1. **`wf_business_definition` 完整对象链**（设计文档 §11.1 明确要求用 Skill 生成）：`domain/WorkflowBusinessType` + `domain/dto/WorkflowBusinessTypeDTO` + `domain/vo/WorkflowBusinessTypeVO` + `convert/WorkflowBusinessTypeConvert` + `mapper/WorkflowBusinessTypeMapper` + `WorkflowBusinessTypeMapper.xml` + `service/IWorkflowBusinessTypeService` + `service/impl/WorkflowBusinessTypeServiceImpl` + `controller/WorkflowBusinessTypeController`（`/business-type`）。
    它是**唯一有页面（`WorkflowBusinessTypesPage`）且经网关可达**的标准链 → 合规，保持不动。
 2. **6 个 Mapper + 6 个 Mapper XML**：`BatchMapper<Xxx>` 继承、`XxxResult`/`XxxVOResult`/`xxxColumns`、`selectXxxList`、`executeBatchInsert`/`executeBatchUpdate` 单条多值 INSERT / CASE UPDATE —— 均为 Skill 强制写法。
 3. **DTO/VO 写法约束**：DTO 继承 `BaseDTO`、不实现 `Serializable`、不重复 `status`/`remark`；VO 用于返回投影，不泄漏实体。
@@ -142,7 +142,10 @@ convert/WorkflowEventOutboxConvert        ← WorkflowOutboxAdminService 使用
 
 ## 六、R-8（比冗余更严重）Skill 交付物缺失：5 个 SQL 全部没有
 
-**事实**：`hk-workflow/**` 下**没有任何 `.sql` 文件**；仓库 `sql/` 目录 100 个文件中也**没有 workflow 相关脚本**。而结构文档 §11 规定应有：
+> 当前状态更新：原计划的 5 个独立脚本及后续审计字段迁移已整合为
+> `sql/workflow/hk_workflow_init.sql`。下述内容保留为当时的历史评审记录，不再代表当前仓库状态。
+
+**历史事实**：评审当时 `hk-workflow/**` 下**没有任何 `.sql` 文件**；仓库 `sql/` 目录 100 个文件中也**没有 workflow 相关脚本**。而结构文档 §11 规定应有：
 
 | 应存在的 SQL | 现状 | 影响 |
 |---|---|---|
@@ -174,6 +177,8 @@ convert/WorkflowEventOutboxConvert        ← WorkflowOutboxAdminService 使用
 
 ## 八、结论与建议顺序
 
+> 状态说明：下表第 1、2、6 项的 SQL 补充已由初始化脚本 `sql/workflow/hk_workflow_init.sql` 完成；表中的独立文件名仅保留为历史计划记录。
+
 **冗余总量**：可安全删除约 **21 个类**（另 5~8 个属可合并），Java 文件 **166 → 约 140**，**功能零损失**——因为待删部分既无页面、无调用方，也通不过 Skill 的交付校验。
 
 | 顺序 | 动作 | 依据 |
@@ -186,4 +191,4 @@ convert/WorkflowEventOutboxConvert        ← WorkflowOutboxAdminService 使用
 | **6** | 补 `01_flowable_mysql.sql`、`05_hk_workflow_message_templates.sql`；统一 R-9 | 结构文档 §11 |
 | **7** | 按第四节修正同步结构文档与代码结构文档 | 防返工 |
 
-**保持不变**：第五节列出的全部 Skill 硬性生成物（`wf_business_type` 完整链、6 个 Mapper/XML 及其强制写法、DTO/VO/Controller 写法、命名、中文 JavaDoc）。
+**保持不变**：第五节列出的全部 Skill 硬性生成物（`wf_business_definition` 完整链、6 个 Mapper/XML 及其强制写法、DTO/VO/Controller 写法、命名、中文 JavaDoc）。

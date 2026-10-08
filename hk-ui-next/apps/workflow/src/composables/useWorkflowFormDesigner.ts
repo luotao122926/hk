@@ -5,14 +5,14 @@ import {
   showError,
   showNotice,
   type WorkflowFormField,
+  type WorkflowFormLayout,
   type WorkflowFormRule,
   type WorkflowFormVersion
 } from '@hk/core'
-
-interface WorkflowFormLayout {
-  fill: {columns: number}
-  detail: {columns: number}
-}
+import {
+  normalizeWorkflowFormLayoutSection,
+  parseWorkflowFormLayout
+} from '../utils/workflow-form-layout'
 
 function defaultField(sequence: number): WorkflowFormField {
   return {
@@ -36,7 +36,7 @@ export function useWorkflowFormDesigner() {
   const selectedVersionId = shallowRef<number>()
   const loading = shallowRef(false)
   const saving = shallowRef(false)
-  const layout = reactive<WorkflowFormLayout>({fill: {columns: 2}, detail: {columns: 2}})
+  const layout = reactive<WorkflowFormLayout>(parseWorkflowFormLayout(undefined, []))
   const draft = computed(() => versions.value.find(item => item.versionStatus === 'DRAFT'))
   const selectedVersion = computed(() => versions.value.find(item => item.id === selectedVersionId.value))
   const readOnly = computed(() => Boolean(selectedVersion.value && selectedVersion.value.versionStatus !== 'DRAFT'))
@@ -57,7 +57,9 @@ export function useWorkflowFormDesigner() {
       ? schema.fields.map(field => ({...field, props: field.props || {}}))
       : [defaultField(1)]
     rules.value = schema.rules || []
-    Object.assign(layout, JSON.parse(version.layoutJson || '{}'))
+    const normalizedLayout = parseWorkflowFormLayout(version.layoutJson, fields.value)
+    layout.fill = normalizedLayout.fill
+    layout.detail = normalizedLayout.detail
   }
 
   function resetDesigner() {
@@ -66,7 +68,9 @@ export function useWorkflowFormDesigner() {
     selectedVersionId.value = undefined
     fields.value = [defaultField(1)]
     rules.value = []
-    Object.assign(layout, {fill: {columns: 2}, detail: {columns: 2}})
+    const normalizedLayout = parseWorkflowFormLayout(undefined, fields.value)
+    layout.fill = normalizedLayout.fill
+    layout.detail = normalizedLayout.detail
   }
 
   async function loadVersions() {
@@ -97,6 +101,8 @@ export function useWorkflowFormDesigner() {
     if (!businessType.value || saving.value) return
     saving.value = true
     try {
+      layout.fill = normalizeWorkflowFormLayoutSection(layout.fill, fields.value)
+      layout.detail = normalizeWorkflowFormLayoutSection(layout.detail, fields.value)
       const response = await saveWorkflowFormDraft({
         id: draftId.value,
         businessType: businessType.value,

@@ -1,19 +1,20 @@
 package com.hk.workflow.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
-import com.hk.workflow.domain.WorkflowBusinessType;
-import com.hk.workflow.domain.dto.WorkflowBusinessTypeDTO;
-import com.hk.workflow.domain.vo.WorkflowBusinessTypeVO;
+import com.hk.workflow.domain.WorkflowBusinessDefinition;
+import com.hk.workflow.domain.dto.WorkflowBusinessDefinitionDTO;
+import com.hk.workflow.domain.dto.WorkflowBusinessDefinitionVersionBindDTO;
+import com.hk.workflow.domain.vo.WorkflowBusinessDefinitionVO;
 
 import java.util.List;
 
 /**
- * 工作流业务类型服务。
+ * 工作流业务定义服务。
  *
  * @author hk
- * @date 2026-09-28 11:06:37
+ * @date 2026-10-08 10:26:17
  */
-public interface IWorkflowBusinessTypeService extends IService<WorkflowBusinessType> {
+public interface IWorkflowBusinessDefinitionService extends IService<WorkflowBusinessDefinition> {
 
     /**
      * 按条件查询业务类型。
@@ -21,7 +22,7 @@ public interface IWorkflowBusinessTypeService extends IService<WorkflowBusinessT
      * @param query 查询条件
      * @return 业务类型列表
      */
-    List<WorkflowBusinessTypeVO> selectList(WorkflowBusinessTypeDTO query);
+    List<WorkflowBusinessDefinitionVO> selectList(WorkflowBusinessDefinitionDTO query);
 
     /**
      * 查询业务类型详情。
@@ -29,7 +30,7 @@ public interface IWorkflowBusinessTypeService extends IService<WorkflowBusinessT
      * @param id 记录标识
      * @return 业务类型详情
      */
-    WorkflowBusinessTypeVO selectDetail(Long id);
+    WorkflowBusinessDefinitionVO selectDetail(Long id);
 
     /**
      * 按稳定业务类型编码查询业务类型。
@@ -37,7 +38,7 @@ public interface IWorkflowBusinessTypeService extends IService<WorkflowBusinessT
      * @param businessType 业务类型编码
      * @return 业务类型，不存在时返回空
      */
-    WorkflowBusinessTypeVO selectByBusinessType(String businessType);
+    WorkflowBusinessDefinitionVO selectByBusinessType(String businessType);
 
     /**
      * 新增业务类型。
@@ -45,7 +46,7 @@ public interface IWorkflowBusinessTypeService extends IService<WorkflowBusinessT
      * @param dto 业务类型请求
      * @return 是否新增成功
      */
-    boolean createBusinessType(WorkflowBusinessTypeDTO dto);
+    boolean createBusinessDefinition(WorkflowBusinessDefinitionDTO dto);
 
     /**
      * 修改业务类型。
@@ -53,7 +54,7 @@ public interface IWorkflowBusinessTypeService extends IService<WorkflowBusinessT
      * @param dto 业务类型请求
      * @return 是否修改成功
      */
-    boolean updateBusinessType(WorkflowBusinessTypeDTO dto);
+    boolean updateBusinessDefinition(WorkflowBusinessDefinitionDTO dto);
 
     /**
      * 修改业务类型状态。
@@ -75,4 +76,13 @@ public interface IWorkflowBusinessTypeService extends IService<WorkflowBusinessT
      * @return 是否更新成功
      */
     boolean updateCurrentVersions(Long id, Long formVersionId, Long processVersionId, Integer version);
+
+    /**
+     * 绑定业务类型当前已发布的表单和流程版本。
+     *
+     * @param id 业务类型记录标识
+     * @param dto 版本绑定请求
+     * @return 是否更新成功
+     */
+    boolean bindCurrentVersions(Long id, WorkflowBusinessDefinitionVersionBindDTO dto);
 }

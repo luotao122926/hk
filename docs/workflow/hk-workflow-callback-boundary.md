@@ -20,7 +20,7 @@ Outbox 投递器 -> Nacos 服务发现 + Feign -> 业务服务 WorkflowIntegrati
 ## 注册与路由
 
 - 业务方通过 Spring Bean 实现 `WorkflowSubmissionValidator` 和 `WorkflowCallback`；构建的本地注册表不可变。
-- `wf_business_type.extension_service` 是一个业务类型对应的稳定服务归属，多个事件回调 Bean 在该服务本地分发。
+- `wf_business_definition.extension_service` 是一个业务类型对应的稳定服务归属，多个事件回调 Bean 在该服务本地分发。
 - 提交时将服务归属冻结到 `wf_application.extension_service`；之后创建的审批 Outbox 一律使用该申请快照，
   已产生的 `wf_event_outbox.target_service` 也保持不变。更改当前业务类型归属不迁移历史申请或事件。
 - 业务类型管理仍配置服务名；表单设计器也使用该字段作为枚举与数据源前缀，不能直接删除或改义。

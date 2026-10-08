@@ -5,7 +5,7 @@ import {
     deletePage,
     getMenuTreeSelect,
     getPage,
-    listPageOptions,
+    listAllPageOptions,
     listPages,
     listSystemOptions,
     type MenuTreeNode,
@@ -86,15 +86,17 @@ export function useSystemPages() {
 
     async function loadMenuOptions(systemId: string | number) {
         menuOptions.value = []
-        if (!systemId) return
-        const response = await getMenuTreeSelect({systemId})
+        const response = await getMenuTreeSelect(systemId ? {systemId} : {})
         menuOptions.value = flattenMenuOptions(response.data || [])
     }
 
-    async function loadPageOptions(menuId?: string | number | null) {
+    async function loadPageOptions(menuId?: string | number | null, systemId: string | number = query.systemId) {
         pageOptions.value = []
-        if (!query.systemId || !menuId) return
-        const response = await listPageOptions({systemId: query.systemId, menuId})
+        const queryParams = {
+            ...(systemId ? {systemId} : {}),
+            ...(menuId ? {menuId} : {})
+        }
+        const response = await listAllPageOptions(queryParams)
         pageOptions.value = response.data || []
     }
 
@@ -114,20 +116,21 @@ export function useSystemPages() {
 
     async function openCreateForm() {
         await loadMenuOptions(query.systemId)
-        pageOptions.value = []
+        // 未选择菜单时也加载当前系统下的全部页面，供父页面下拉选择。
+        await loadPageOptions(undefined, query.systemId)
         formTitle.value = '新增页面'
         formModel.value = {...emptyPage(), systemId: query.systemId}
         formOpen.value = true
     }
 
     async function openEditForm(pageId: string | number) {
-        const [, res] = await Promise.all([
-            loadMenuOptions(query.systemId),
-            getPage(pageId, query.systemId)
-        ])
+        const res = await getPage(pageId, query.systemId)
         formTitle.value = '编辑页面'
         formModel.value = {...emptyPage(), systemId: query.systemId, ...res.data}
-        await loadPageOptions(formModel.value.menuId)
+        await Promise.all([
+            loadMenuOptions(formModel.value.systemId || query.systemId),
+            loadPageOptions(formModel.value.menuId, formModel.value.systemId || query.systemId)
+        ])
         formOpen.value = true
     }
 
@@ -257,4 +260,3 @@ export function useSystemPages() {
         }
     }
 }
-

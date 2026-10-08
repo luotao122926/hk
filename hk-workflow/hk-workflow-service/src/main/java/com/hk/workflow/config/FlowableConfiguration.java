@@ -18,6 +18,7 @@ import javax.sql.DataSource;
  * Flowable 引擎中心数据源配置。
  *
  * @author hk
+ * @date 2026-09-29 10:00:00
  */
 @Configuration(proxyBeanMethods = false)
 public class FlowableConfiguration {
@@ -35,13 +36,20 @@ public class FlowableConfiguration {
         SpringProcessEngineConfiguration configuration = new SpringProcessEngineConfiguration();
         configuration.setDataSource(dataSource);
         configuration.setTransactionManager(transactionManager);
-        configuration.setDatabaseSchemaUpdate(ProcessEngineConfiguration.DB_SCHEMA_UPDATE_FALSE);
+        configuration.setDatabaseSchemaUpdate(ProcessEngineConfiguration.DB_SCHEMA_UPDATE_TRUE);
         configuration.setAsyncExecutorActivate(false);
+        configuration.setDisableIdmEngine(true);
+        configuration.setDisableEventRegistry(true);
         configuration.setHistory("audit");
         return configuration;
     }
 
-    /** @param configuration Flowable 配置 @return 引擎工厂 */
+    /**
+     * 创建 Flowable 流程引擎工厂。
+     *
+     * @param configuration Flowable 配置
+     * @return 引擎工厂
+     */
     @Bean
     public ProcessEngineFactoryBean processEngineFactoryBean(SpringProcessEngineConfiguration configuration) {
         ProcessEngineFactoryBean factoryBean = new ProcessEngineFactoryBean();
@@ -49,25 +57,45 @@ public class FlowableConfiguration {
         return factoryBean;
     }
 
-    /** @param processEngine 流程引擎 @return 定义服务 */
+    /**
+     * 获取流程定义服务。
+     *
+     * @param processEngine 流程引擎
+     * @return 定义服务
+     */
     @Bean
     public RepositoryService repositoryService(ProcessEngine processEngine) {
         return processEngine.getRepositoryService();
     }
 
-    /** @param processEngine 流程引擎 @return 运行时服务 */
+    /**
+     * 获取流程运行时服务。
+     *
+     * @param processEngine 流程引擎
+     * @return 运行时服务
+     */
     @Bean
     public RuntimeService runtimeService(ProcessEngine processEngine) {
         return processEngine.getRuntimeService();
     }
 
-    /** @param processEngine 流程引擎 @return 任务服务 */
+    /**
+     * 获取流程任务服务。
+     *
+     * @param processEngine 流程引擎
+     * @return 任务服务
+     */
     @Bean
     public TaskService taskService(ProcessEngine processEngine) {
         return processEngine.getTaskService();
     }
 
-    /** @param processEngine 流程引擎 @return 历史服务 */
+    /**
+     * 获取流程历史服务。
+     *
+     * @param processEngine 流程引擎
+     * @return 历史服务
+     */
     @Bean
     public HistoryService historyService(ProcessEngine processEngine) {
         return processEngine.getHistoryService();

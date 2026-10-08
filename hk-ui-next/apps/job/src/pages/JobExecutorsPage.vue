@@ -133,9 +133,6 @@ onMounted(load)
     </section>
 
     <section class="hk-panel system-standard-results-panel">
-      <div class="executor-summary">
-        <div><p class="hk-eyebrow">执行器总数</p><h2 class="hk-card-title">{{ total }}</h2></div>
-      </div>
       <div class="executor-table-wrap system-table-layout-wrap">
         <table class="executor-table system-table--managed">
           <thead><tr><th data-column-code="id">执行器编号</th><th data-column-code="appname">AppName</th><th data-column-code="name">执行器名称</th><th data-column-code="addressType">注册方式</th><th data-column-code="addressList">地址列表</th><th data-column-code="updateTime">更新时间</th><th class="system-table-operation-column">操作</th></tr></thead>
@@ -168,5 +165,5 @@ onMounted(load)
 </template>
 
 <style scoped>
-.executor-summary{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px}.executor-error{margin:0 0 16px;padding:10px 12px;border-radius:10px;background:#fef2f2;color:#b91c1c}.executor-empty{padding:28px 0 8px;color:#64748b;text-align:center}
+.executor-error{margin:0 0 16px;padding:10px 12px;border-radius:10px;background:#fef2f2;color:#b91c1c}.executor-empty{padding:28px 0 8px;color:#64748b;text-align:center}
 </style>

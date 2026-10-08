@@ -1,9 +1,16 @@
 export type WorkflowApplicationStatus = 'APPROVING' | 'RETURNED' | 'APPROVED' | 'REJECTED'
 
-export interface WorkflowBusinessType {
-    id: number
+export interface WorkflowDesignBusinessContext {
     businessType: string
     businessName: string
+    id?: number
+    version?: number
+    currentFormVersionId?: number
+    currentProcessVersionId?: number
+}
+
+export interface WorkflowBusinessType extends WorkflowDesignBusinessContext {
+    id: number
     formCode: string
     formName: string
     processCode: string
@@ -12,10 +19,8 @@ export interface WorkflowBusinessType {
     titleField?: string
     status: string
     version: number
-    currentFormVersionId?: number
     currentFormVersionNo?: number
     currentFormVersionStatus?: string
-    currentProcessVersionId?: number
     currentProcessVersionNo?: number
     currentProcessVersionStatus?: string
 }
@@ -80,6 +85,21 @@ export interface WorkflowFormSchema {
     rules?: WorkflowFormRule[]
 }
 
+export interface WorkflowFormLayoutItem {
+    key: string
+    span: number
+}
+
+export interface WorkflowFormLayoutSection {
+    columns: number
+    items: WorkflowFormLayoutItem[]
+}
+
+export interface WorkflowFormLayout {
+    fill: WorkflowFormLayoutSection
+    detail: WorkflowFormLayoutSection
+}
+
 export interface WorkflowFormVersion {
     id: number
     businessType: string
@@ -96,6 +116,11 @@ export interface WorkflowProcessNode {
     nodeId: string
     nodeType: 'START' | 'APPROVAL' | 'COUNTERSIGN' | 'CONDITION' | 'PARALLEL' | 'CC' | 'END'
     label: string
+    /** 设计器画布坐标；旧版模型缺失时由前端自动补齐。 */
+    position?: {
+        x: number
+        y: number
+    }
     assigneeRuleCode?: string
     assigneeRuleParams?: Record<string, unknown>
     assigneeDisplay?: string

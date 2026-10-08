@@ -10,10 +10,10 @@ import com.hk.workflow.domain.WorkflowApplication;
 import com.hk.workflow.domain.WorkflowFormVersion;
 import com.hk.workflow.domain.WorkflowProcessVersion;
 import com.hk.workflow.domain.enums.WorkflowVersionStatus;
-import com.hk.workflow.domain.vo.WorkflowBusinessTypeVO;
+import com.hk.workflow.domain.vo.WorkflowBusinessDefinitionVO;
 import com.hk.workflow.domain.form.WorkflowFormSchemaValidator;
 import com.hk.workflow.domain.port.WorkflowRuntimePort;
-import com.hk.workflow.service.IWorkflowBusinessTypeService;
+import com.hk.workflow.service.IWorkflowBusinessDefinitionService;
 import com.hk.workflow.service.IWorkflowApplicationService;
 import com.hk.workflow.service.IWorkflowFormVersionService;
 import com.hk.workflow.service.IWorkflowOperationLogService;
@@ -33,7 +33,7 @@ import java.util.Map;
 @Service
 public class WorkflowSubmissionTransaction {
 
-    private final IWorkflowBusinessTypeService businessTypeService;
+    private final IWorkflowBusinessDefinitionService businessDefinitionService;
     private final IWorkflowFormVersionService formVersionService;
     private final IWorkflowProcessVersionService processVersionService;
     private final IWorkflowApplicationService applicationService;
@@ -44,7 +44,7 @@ public class WorkflowSubmissionTransaction {
     /**
      * 创建工作流提交事务服务。
      *
-     * @param businessTypeService 业务类型服务
+     * @param businessDefinitionService 业务定义服务
      * @param formVersionService  表单版本持久化服务
      * @param processVersionService 流程版本持久化服务
      * @param applicationService  申请持久化服务
@@ -53,14 +53,14 @@ public class WorkflowSubmissionTransaction {
      * @param runtimePort        工作流运行时端口
      */
     public WorkflowSubmissionTransaction(
-            IWorkflowBusinessTypeService businessTypeService,
+            IWorkflowBusinessDefinitionService businessDefinitionService,
             IWorkflowFormVersionService formVersionService,
             IWorkflowProcessVersionService processVersionService,
             IWorkflowApplicationService applicationService,
             IWorkflowOperationLogService operationLogService,
             WorkflowFormSchemaValidator schemaValidator,
             WorkflowRuntimePort runtimePort) {
-        this.businessTypeService = businessTypeService;
+        this.businessDefinitionService = businessDefinitionService;
         this.formVersionService = formVersionService;
         this.processVersionService = processVersionService;
         this.applicationService = applicationService;
@@ -78,7 +78,7 @@ public class WorkflowSubmissionTransaction {
     @Transactional(rollbackFor = Exception.class)
     public SubmissionResult execute(WorkflowSubmitRequest request) {
         validateRequest(request);
-        WorkflowBusinessTypeVO businessType = requireBinding(request);
+        WorkflowBusinessDefinitionVO businessType = requireBinding(request);
         WorkflowFormVersion formVersion = requirePublishedForm(businessType);
         WorkflowProcessVersion processVersion = requirePublishedProcess(businessType);
         Map<String, Object> displayData = schemaValidator.validateData(
@@ -103,8 +103,8 @@ public class WorkflowSubmissionTransaction {
                 WorkflowApplicationStatus.APPROVING, false);
     }
 
-    private WorkflowBusinessTypeVO requireBinding(WorkflowSubmitRequest request) {
-        WorkflowBusinessTypeVO binding = businessTypeService.selectByBusinessType(request.businessType());
+    private WorkflowBusinessDefinitionVO requireBinding(WorkflowSubmitRequest request) {
+        WorkflowBusinessDefinitionVO binding = businessDefinitionService.selectByBusinessType(request.businessType());
         if (binding == null || !"0".equals(binding.getStatus())) {
             throw new ServiceException("工作流业务类型不存在或已停用");
         }
@@ -117,7 +117,7 @@ public class WorkflowSubmissionTransaction {
         return binding;
     }
 
-    private WorkflowFormVersion requirePublishedForm(WorkflowBusinessTypeVO binding) {
+    private WorkflowFormVersion requirePublishedForm(WorkflowBusinessDefinitionVO binding) {
         WorkflowFormVersion version = formVersionService.getById(binding.getCurrentFormVersionId());
         if (version == null || !WorkflowVersionStatus.PUBLISHED.name().equals(version.getVersionStatus())
                 || !binding.getBusinessType().equals(version.getBusinessType())) {
@@ -126,7 +126,7 @@ public class WorkflowSubmissionTransaction {
         return version;
     }
 
-    private WorkflowProcessVersion requirePublishedProcess(WorkflowBusinessTypeVO binding) {
+    private WorkflowProcessVersion requirePublishedProcess(WorkflowBusinessDefinitionVO binding) {
         WorkflowProcessVersion version = processVersionService.getById(binding.getCurrentProcessVersionId());
         if (version == null || !WorkflowVersionStatus.PUBLISHED.name().equals(version.getVersionStatus())
                 || version.getProcessDefinitionId() == null
@@ -150,7 +150,7 @@ public class WorkflowSubmissionTransaction {
     }
 
     private static WorkflowApplication createApplication(
-            WorkflowSubmitRequest request, WorkflowBusinessTypeVO binding,
+            WorkflowSubmitRequest request, WorkflowBusinessDefinitionVO binding,
             WorkflowFormVersion formVersion, WorkflowProcessVersion processVersion,
             WorkflowApplication latest, int submitRound, Map<String, Object> displayData) {
         Date now = new Date();
@@ -186,7 +186,7 @@ public class WorkflowSubmissionTransaction {
     private void appendStartedEvent(WorkflowApplication application, WorkflowSubmitRequest request) {
     }
 
-    private static String resolveTitle(WorkflowSubmitRequest request, WorkflowBusinessTypeVO binding) {
+    private static String resolveTitle(WorkflowSubmitRequest request, WorkflowBusinessDefinitionVO binding) {
         if (request.title() != null && !request.title().isBlank()) {
             return request.title().trim();
         }

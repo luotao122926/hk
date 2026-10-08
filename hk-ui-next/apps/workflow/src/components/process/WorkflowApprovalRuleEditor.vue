@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type {ApprovalRuleDescriptor, WorkflowProcessNode} from '@hk/core'
+import SystemSelectField from '../../../../system/src/components/SystemSelectField.vue'
 
 const props = defineProps<{node: WorkflowProcessNode; rules: ApprovalRuleDescriptor[]}>()
 
@@ -23,14 +24,14 @@ function updateArray(key: string, value: string) {
 
 <template>
   <div class="workflow-rule-editor">
-    <label class="workflow-field"><span>人员规则</span><select v-model="node.assigneeRuleCode" class="workflow-select" @change="changeRule"><option v-for="rule in rules.filter(item => item.supportedNodes.includes(node.nodeType))" :key="rule.code" :value="rule.code">{{ rule.name }}</option></select></label>
+    <label class="workflow-field"><span>人员规则</span><SystemSelectField v-model="node.assigneeRuleCode" :options="rules.filter(item => item.supportedNodes.includes(node.nodeType)).map(rule => ({value: rule.code, label: rule.name}))" @change="changeRule"/></label>
     <template v-for="(type, key) in rules.find(item => item.code === node.assigneeRuleCode)?.parameterSchema || {}" :key="key">
       <label v-if="type === 'boolean'" class="workflow-rule-editor__check"><input v-model="node.assigneeRuleParams![key]" type="checkbox"> {{ key }}</label>
       <label v-else class="workflow-field"><span>{{ key }}</span>
         <input v-if="type === 'integer'" v-model.number="node.assigneeRuleParams![key]" class="workflow-input" min="0" type="number">
         <input v-else-if="type === 'string[]'" class="workflow-input" placeholder="多个值使用逗号分隔" :value="(node.assigneeRuleParams?.[key] as string[] || []).join(',')" @input="updateArray(String(key), ($event.target as HTMLInputElement).value)">
-        <select v-else-if="key === 'emptyStrategy'" v-model="node.assigneeRuleParams![key]" class="workflow-select"><option value="FAIL">无人时失败</option><option value="SKIP">无人时跳过</option></select>
-        <select v-else-if="key === 'source'" v-model="node.assigneeRuleParams![key]" class="workflow-select"><option value="APPLICANT">发起人</option><option value="APPLICANT_DEPARTMENT">发起人部门</option></select>
+        <SystemSelectField v-else-if="key === 'emptyStrategy'" v-model="node.assigneeRuleParams![key]" :options="[{value: 'FAIL', label: '无人时失败'}, {value: 'SKIP', label: '无人时跳过'}]"/>
+        <SystemSelectField v-else-if="key === 'source'" v-model="node.assigneeRuleParams![key]" :options="[{value: 'APPLICANT', label: '发起人'}, {value: 'APPLICANT_DEPARTMENT', label: '发起人部门'}]"/>
         <input v-else v-model.trim="node.assigneeRuleParams![key]" class="workflow-input">
       </label>
     </template>

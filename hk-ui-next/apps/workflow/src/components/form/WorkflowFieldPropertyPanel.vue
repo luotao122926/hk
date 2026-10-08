@@ -11,9 +11,15 @@ import {
   type WorkflowFormField
 } from '@hk/core'
 import {SystemButton} from '@hk/ui'
+import SystemSelectField from '../../../../system/src/components/SystemSelectField.vue'
 
 const field = defineModel<WorkflowFormField | undefined>('field', {required: true})
-defineProps<{readOnly?: boolean}>()
+const props = withDefaults(defineProps<{
+  readOnly?: boolean
+  layoutColumns?: number
+  layoutSpan?: number
+}>(), {readOnly: false, layoutColumns: 2, layoutSpan: 1})
+const emit = defineEmits<{'update:layoutSpan': [value: number]}>()
 
 const componentOptions: Record<ColumnDataType, Array<{value: WorkflowFieldComponent; label: string}>> = {
   STRING: [{value: 'input', label: '单行文本'}, {value: 'textarea', label: '多行文本'}, {value: 'description', label: '说明'}],
@@ -28,6 +34,10 @@ const componentOptions: Record<ColumnDataType, Array<{value: WorkflowFieldCompon
 }
 
 const components = computed(() => field.value ? componentOptions[field.value.dataType] : [])
+const layoutSpanOptions = computed(() => Array.from({length: props.layoutColumns}, (_, index) => ({
+  value: index + 1,
+  label: index + 1 === props.layoutColumns ? '整行' : `占 ${index + 1} 列`
+})))
 const arrayOptions = computed<LabelValue[]>({
   get: () => parseArrayOptions(field.value?.dataSource),
   set: value => { if (field.value) field.value.dataSource = JSON.stringify(value) }
@@ -73,6 +83,11 @@ function changeParamSource(param: ApiDataSourceParam) {
     param.sourceField = ''
   }
 }
+
+function changeLayoutSpan(value: string | number | Array<string | number> | null) {
+  if (value == null || Array.isArray(value)) return
+  emit('update:layoutSpan', Number(value))
+}
 </script>
 
 <template>
@@ -82,8 +97,9 @@ function changeParamSource(param: ApiDataSourceParam) {
       <fieldset :disabled="readOnly">
         <label class="workflow-field"><span>稳定编码</span><input v-model.trim="field.key" class="workflow-input" maxlength="128"></label>
         <label class="workflow-field"><span>字段名称</span><input v-model.trim="field.label" class="workflow-input" maxlength="100"></label>
-        <label class="workflow-field"><span>数据类型</span><select v-model="field.dataType" class="workflow-select"><option v-for="option in COLUMN_DATA_TYPE_OPTIONS" :key="option.value" :value="option.value">{{ option.label }}</option></select></label>
-        <label class="workflow-field"><span>控件</span><select v-model="field.component" class="workflow-select"><option v-for="option in components" :key="option.value" :value="option.value">{{ option.label }}</option></select></label>
+        <label class="workflow-field"><span>数据类型</span><SystemSelectField v-model="field.dataType" :disabled="readOnly" :options="COLUMN_DATA_TYPE_OPTIONS" option-value="value" option-label="label"/></label>
+        <label class="workflow-field"><span>控件</span><SystemSelectField v-model="field.component" :disabled="readOnly" :options="components" option-value="value" option-label="label"/></label>
+        <label class="workflow-field"><span>填写宽度</span><SystemSelectField :model-value="layoutSpan" :clearable="false" :disabled="readOnly" :options="layoutSpanOptions" option-value="value" option-label="label" @change="changeLayoutSpan"/></label>
         <label class="workflow-field"><span>占位内容</span><input v-model.trim="field.placeholder" class="workflow-input" maxlength="100"></label>
         <label class="workflow-check"><input v-model="field.required" type="checkbox"> 必填</label>
         <label v-if="field.dataType === 'ENUM'" class="workflow-field"><span>枚举缓存 Key</span><input v-model.trim="field.dataSource" class="workflow-input"></label>
@@ -100,7 +116,7 @@ function changeParamSource(param: ApiDataSourceParam) {
           <header><strong>请求参数</strong><SystemButton variant="secondary" @click="addParam">添加</SystemButton></header>
           <div v-for="(param, index) in apiParams" :key="index" class="workflow-property-param">
             <input v-model.trim="param.name" class="workflow-input" placeholder="参数名">
-            <select v-model="param.source" class="workflow-select" @change="changeParamSource(param)"><option v-for="option in API_DATA_SOURCE_PARAM_OPTIONS" :key="option.value" :value="option.value">{{ option.label }}</option></select>
+            <SystemSelectField v-model="param.source" :disabled="readOnly" :options="API_DATA_SOURCE_PARAM_OPTIONS" option-value="value" option-label="label" @change="changeParamSource(param)"/>
             <input v-if="param.source === 'FIXED'" v-model="param.value" class="workflow-input" placeholder="固定值">
             <input v-else v-model.trim="param.sourceField" class="workflow-input" placeholder="来源字段">
             <label class="workflow-check"><input v-model="param.required" type="checkbox"> 必填</label>
@@ -123,13 +139,20 @@ function changeParamSource(param: ApiDataSourceParam) {
 </template>
 
 <style scoped>
-.workflow-property-panel__body { padding: 14px; }
-.workflow-property-panel fieldset { margin: 0; padding: 0; display: grid; gap: 13px; border: 0; }
+.workflow-property-panel__body { min-width: 0; height: 100%; padding: 14px; overflow: auto; }
+.workflow-property-panel fieldset { min-width: 0; margin: 0; padding: 0; display: grid; gap: 13px; border: 0; }
+.workflow-property-panel .workflow-field,
+.workflow-property-panel .workflow-property-group,
+.workflow-property-panel .workflow-property-row,
+.workflow-property-panel .workflow-property-param { min-width: 0; }
+.workflow-property-panel .workflow-input,
+.workflow-property-panel .workflow-select,
+.workflow-property-panel :deep(.system-select) { width: 100%; max-width: 100%; min-width: 0; }
 .workflow-check { display: flex; align-items: center; gap: 7px; color: #47606e; font-size: 13px; }
 .workflow-property-group { display: grid; gap: 8px; padding-top: 12px; border-top: 1px solid #e0e8eb; }
 .workflow-property-group header { display: flex; align-items: center; justify-content: space-between; }
-.workflow-property-row { display: grid; grid-template-columns: 1fr 1fr 30px; gap: 6px; align-items: end; }
-.workflow-property-row--two { grid-template-columns: 1fr 1fr; }
+.workflow-property-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 30px; gap: 6px; align-items: end; }
+.workflow-property-row--two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 .workflow-property-param { display: grid; gap: 6px; padding: 10px; border: 1px solid #dce6e9; border-radius: 6px; background: #f8fbfc; }
 .workflow-property-row > button, .workflow-property-param > button { min-height: 34px; border: 1px solid #e0b9b7; border-radius: 5px; background: #fff5f4; color: #ad322d; }
 </style>

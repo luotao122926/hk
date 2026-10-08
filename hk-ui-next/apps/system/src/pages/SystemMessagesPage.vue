@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import {computed, onMounted} from 'vue'
+import {onMounted} from 'vue'
 import {AppShell} from '@hk/ui/shell'
 import {SystemRowActions} from '@hk/ui'
 import {getService, runtimeEnv} from '@hk/config/runtime'
@@ -24,8 +24,6 @@ const {
   resendMessage,
   resetFilters
 } = useSystemMessages()
-
-const failedCount = computed(() => rows.value.filter((row) => String(row.status ?? '') === '2').length)
 
 function statusLabel(value?: string) {
   const map: Record<string, string> = {
@@ -98,14 +96,6 @@ onMounted(fetchMessages)
         </SystemDynamicQueryBar>
       </section>
       <section class="hk-panel system-standard-results-panel">
-        <div class="message-summary">
-          <div>
-            <p class="hk-eyebrow">消息总数</p>
-            <h2 class="hk-card-title">{{ total }}</h2>
-          </div>
-          <p class="hk-card-desc">当前页失败 {{ failedCount }}
-            条。重发仅领取失败消息，同一条消息不会被多个节点重复领取。</p>
-        </div>
         <div class="message-table-wrap system-table-layout-wrap">
           <table class="message-table system-table--managed">
             <thead>
@@ -193,14 +183,6 @@ onMounted(fetchMessages)
   flex-direction: column;
   gap: 10px;
   overflow: hidden;
-}
-
-.message-summary {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 16px;
 }
 
 .message-error {

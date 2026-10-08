@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import {onMounted} from 'vue'
+import {onMounted, reactive} from 'vue'
+import {SystemButton} from '@hk/ui'
 import WorkflowTaskActionDialog from '../components/application/WorkflowTaskActionDialog.vue'
 import WorkflowTaskTable from '../components/application/WorkflowTaskTable.vue'
 import {useWorkflowTaskCenter, type WorkflowTaskCenterTab} from '../composables/useWorkflowTaskCenter'
 
-const taskCenter = useWorkflowTaskCenter()
+const taskCenter = reactive(useWorkflowTaskCenter())
 
 const tabs: Array<{value: WorkflowTaskCenterTab; label: string}> = [
   {value: 'todo', label: '待办'},
@@ -15,32 +16,37 @@ onMounted(taskCenter.load)
 </script>
 
 <template>
-  <section class="workflow-page">
-    <header class="workflow-page-header">
-      <div><h1>任务中心</h1><p>集中查看待办与已办记录。</p></div>
-      <button class="workflow-btn" :disabled="taskCenter.loading.value" @click="taskCenter.load">刷新</button>
-    </header>
-    <div class="workflow-tabs" role="tablist" aria-label="任务类型">
+  <section class="workflow-page system-standard-page">
+    <div class="workflow-toolbar workflow-standard-filter system-standard-filter-panel">
+      <div class="workflow-tabs" role="tablist" aria-label="任务类型">
       <button
         v-for="tab in tabs"
         :key="tab.value"
         role="tab"
-        :aria-selected="taskCenter.activeTab.value === tab.value"
-        :class="{active: taskCenter.activeTab.value === tab.value}"
+        :aria-selected="taskCenter.activeTab === tab.value"
+        :class="{active: taskCenter.activeTab === tab.value}"
         @click="taskCenter.changeTab(tab.value)"
       >{{ tab.label }}</button>
+      </div>
+      <div class="workflow-standard-actions"><SystemButton variant="query" :disabled="taskCenter.loading" @click="taskCenter.load">刷新</SystemButton></div>
     </div>
     <WorkflowTaskTable
-      :mode="taskCenter.activeTab.value"
-      :task-rows="taskCenter.taskRows.value"
-      :loading="taskCenter.loading.value"
+      :mode="taskCenter.activeTab"
+      :task-rows="taskCenter.taskRows"
+      :loading="taskCenter.loading"
+      :page-num="taskCenter.pageNum"
+      :page-size="taskCenter.pageSize"
+      :total="taskCenter.total"
+      @update:page-num="taskCenter.pageNum = $event"
+      @update:page-size="taskCenter.pageSize = $event"
+      @page-change="taskCenter.load"
       @open-action="taskCenter.openAction"
     />
     <WorkflowTaskActionDialog
-      v-if="taskCenter.actionTask.value"
-      :task="taskCenter.actionTask.value"
-      :actions="taskCenter.availableActions.value"
-      :submitting="taskCenter.submitting.value"
+      v-if="taskCenter.actionTask"
+      :task="taskCenter.actionTask"
+      :actions="taskCenter.availableActions"
+      :submitting="taskCenter.submitting"
       @close="taskCenter.closeAction"
       @submit="taskCenter.submitAction"
     />

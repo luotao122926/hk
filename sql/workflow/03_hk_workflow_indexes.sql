@@ -1,2 +1,0 @@
--- 首期固定字段索引已随 02_hk_workflow_tables.sql 创建。
--- 动态表单字段索引在启用 wf_application_index 时按查询需求另行评审。

@@ -3,6 +3,7 @@ package com.hk.system.convert;
 import com.hk.common.core.mapstruct.BaseConvert;
 import com.hk.common.core.mapstruct.BaseMapperStruct;
 import com.hk.system.api.domain.dto.DictTypeDTO;
+import com.hk.system.api.domain.vo.DictCacheVO;
 import com.hk.system.api.domain.vo.DictTypeVO;
 import com.hk.system.domain.DictType;
 import org.mapstruct.Mapper;
@@ -15,4 +16,12 @@ import org.mapstruct.Mapper;
  */
 @Mapper(config = BaseMapperStruct.class)
 public interface DictTypeConvert extends BaseConvert<DictType, DictTypeDTO, DictTypeVO> {
+
+    /**
+     * 将字典类型实体转换为字典缓存视图对象。
+     *
+     * @param entity 字典类型实体
+     * @return 字典缓存视图对象
+     */
+    DictCacheVO toCacheVo(DictType entity);
 }

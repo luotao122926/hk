@@ -88,12 +88,6 @@ onMounted(fetchDataSourceConfigs)
       </section>
 
       <section class="hk-panel system-standard-results-panel">
-        <div class="data-source-summary">
-          <div>
-            <p class="hk-eyebrow">数据源总数</p>
-            <h2 class="hk-card-title">{{ total }}</h2>
-          </div>
-        </div>
         <div class="data-source-table-wrap system-table-layout-wrap">
           <table class="data-source-table system-table--managed">
             <thead>
@@ -187,14 +181,6 @@ onMounted(fetchDataSourceConfigs)
   align-items: end;
   gap: 12px;
   flex-wrap: wrap;
-}
-
-.data-source-summary {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 12px;
 }
 
 .data-source-error {

@@ -86,14 +86,6 @@ onMounted(fetchPosts)
       </section>
 
       <section class="hk-panel system-standard-results-panel">
-        <div class="post-summary">
-          <div>
-            <p class="hk-eyebrow">岗位总数</p>
-            <h2 class="hk-card-title">{{ total }}</h2>
-          </div>
-        </div>
-
-
         <div class="post-table-wrap system-table-layout-wrap">
           <table class="post-table system-table--managed">
             <thead>
@@ -157,14 +149,6 @@ onMounted(fetchPosts)
 .post-page {
   display: grid;
   gap: 12px;
-}
-
-.post-summary {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 12px;
 }
 
 .post-error {

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {computed, onMounted, ref} from 'vue'
-import {getWorkflowApplicationDetail, showError, type WorkflowApplicationDetail} from '@hk/core'
+import {formatDisplayTime, getWorkflowApplicationDetail, showError, type WorkflowApplicationDetail} from '@hk/core'
 import {useRoute} from 'vue-router'
 import WorkflowFormDetail from '../components/form/WorkflowFormDetail.vue'
 
@@ -22,7 +22,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <section class="workflow-page">
+  <section class="workflow-page workflow-special-page">
     <header class="workflow-page-header">
       <div>
         <h1>{{ detail?.title || '申请详情' }}</h1>
@@ -48,7 +48,7 @@ onMounted(async () => {
         <div class="workflow-form">
           <div v-for="(item, index) in detail.timeline" :key="`${item.action}-${index}`">
             <strong>{{ item.action }}</strong> · {{ item.operatorName || '-' }}<br>
-            <small>{{ item.occurredAt }} {{ item.comment || '' }}</small>
+            <small>{{ formatDisplayTime(item.occurredAt) || '-' }} {{ item.comment || '' }}</small>
           </div>
         </div>
       </section>

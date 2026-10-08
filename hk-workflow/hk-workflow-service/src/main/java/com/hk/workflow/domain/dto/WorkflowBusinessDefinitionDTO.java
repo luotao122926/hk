@@ -8,14 +8,14 @@ import lombok.Getter;
 import lombok.Setter;
 
 /**
- * 工作流业务类型请求对象。
+ * 工作流业务定义请求对象。
  *
  * @author hk
- * @date 2026-09-23 10:30:00
+ * @date 2026-10-08 10:26:17
  */
 @Getter
 @Setter
-public class WorkflowBusinessTypeDTO extends BaseDTO {
+public class WorkflowBusinessDefinitionDTO extends BaseDTO {
 
     /**
      * 业务类型记录标识。
@@ -45,6 +45,11 @@ public class WorkflowBusinessTypeDTO extends BaseDTO {
     @NotBlank(message = "表单名称不能为空")
     @Size(max = 128, message = "表单名称不能超过128个字符")
     private String formName;
+
+    /**
+     * 当前发布的表单版本号查询条件。
+     */
+    private Integer currentFormVersionNo;
     /**
      * 稳定流程编码。
      */
@@ -57,6 +62,11 @@ public class WorkflowBusinessTypeDTO extends BaseDTO {
     @NotBlank(message = "流程名称不能为空")
     @Size(max = 128, message = "流程名称不能超过128个字符")
     private String processName;
+
+    /**
+     * 当前发布的流程版本号查询条件。
+     */
+    private Integer currentProcessVersionNo;
     /**
      * 业务扩展服务名称。
      */

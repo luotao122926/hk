@@ -10,6 +10,7 @@ import java.util.List;
  * 字典 业务层
  *
  * @author hk
+ * @date 2026-09-29 16:23:47
  */
 public interface IDictTypeService extends IService<DictType> {
     /**
@@ -34,6 +35,13 @@ public interface IDictTypeService extends IService<DictType> {
      * @return 字典数据集合信息
      */
     List<DictData> selectDictDataByType(String dictType);
+
+    /**
+     * 根据字典类型重新构建完整字典缓存。
+     *
+     * @param dictType 字典类型编码
+     */
+    void refreshDictCache(String dictType);
 
     /**
      * 根据字典类型查询信息

@@ -5,9 +5,10 @@ import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.core.web.page.TableDataInfo;
 import com.hk.common.log.annotation.Log;
 import com.hk.common.log.enums.BusinessType;
-import com.hk.workflow.domain.dto.WorkflowBusinessTypeDTO;
-import com.hk.workflow.domain.vo.WorkflowBusinessTypeVO;
-import com.hk.workflow.service.IWorkflowBusinessTypeService;
+import com.hk.workflow.domain.dto.WorkflowBusinessDefinitionDTO;
+import com.hk.workflow.domain.dto.WorkflowBusinessDefinitionVersionBindDTO;
+import com.hk.workflow.domain.vo.WorkflowBusinessDefinitionVO;
+import com.hk.workflow.service.IWorkflowBusinessDefinitionService;
 import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -22,17 +23,17 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 /**
- * 工作流业务类型管理接口。
+ * 工作流业务定义管理接口。
  *
  * @author hk
- * @date 2026-09-23 10:30:00
+ * @date 2026-10-08 10:26:17
  */
 @RestController
-@RequestMapping("/business-type")
-public class WorkflowBusinessTypeController extends BaseController {
+@RequestMapping({"/business-definition", "/business-type"})
+public class WorkflowBusinessDefinitionController extends BaseController {
 
     @Resource
-    private IWorkflowBusinessTypeService workflowBusinessTypeService;
+    private IWorkflowBusinessDefinitionService workflowBusinessDefinitionService;
 
     /**
      * 分页查询工作流业务类型。
@@ -41,9 +42,9 @@ public class WorkflowBusinessTypeController extends BaseController {
      * @return 业务类型分页列表
      */
     @GetMapping("/list")
-    public TableDataInfo list(WorkflowBusinessTypeDTO query) {
+    public TableDataInfo list(WorkflowBusinessDefinitionDTO query) {
         startPage();
-        List<WorkflowBusinessTypeVO> list = workflowBusinessTypeService.selectList(query);
+        List<WorkflowBusinessDefinitionVO> list = workflowBusinessDefinitionService.selectList(query);
         return getDataTable(list);
     }
 
@@ -55,7 +56,7 @@ public class WorkflowBusinessTypeController extends BaseController {
      */
     @GetMapping("/{id}")
     public AjaxResult<Object> detail(@PathVariable Long id) {
-        return success(workflowBusinessTypeService.selectDetail(id));
+        return success(workflowBusinessDefinitionService.selectDetail(id));
     }
 
     /**
@@ -66,8 +67,8 @@ public class WorkflowBusinessTypeController extends BaseController {
      */
     @Log(title = "工作流业务类型", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult<Object> add(@Validated @RequestBody WorkflowBusinessTypeDTO dto) {
-        return toAjax(workflowBusinessTypeService.createBusinessType(dto));
+    public AjaxResult<Object> add(@Validated @RequestBody WorkflowBusinessDefinitionDTO dto) {
+        return toAjax(workflowBusinessDefinitionService.createBusinessDefinition(dto));
     }
 
     /**
@@ -78,8 +79,8 @@ public class WorkflowBusinessTypeController extends BaseController {
      */
     @Log(title = "工作流业务类型", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult<Object> edit(@Validated @RequestBody WorkflowBusinessTypeDTO dto) {
-        return toAjax(workflowBusinessTypeService.updateBusinessType(dto));
+    public AjaxResult<Object> edit(@Validated @RequestBody WorkflowBusinessDefinitionDTO dto) {
+        return toAjax(workflowBusinessDefinitionService.updateBusinessDefinition(dto));
     }
 
     /**
@@ -95,6 +96,20 @@ public class WorkflowBusinessTypeController extends BaseController {
     public AjaxResult<Object> status(@PathVariable Long id,
                                      @RequestParam String status,
                                      @RequestParam Integer version) {
-        return toAjax(workflowBusinessTypeService.updateStatus(id, status, version));
+        return toAjax(workflowBusinessDefinitionService.updateStatus(id, status, version));
+    }
+
+    /**
+     * 绑定业务类型当前已发布的表单和流程版本。
+     *
+     * @param id 业务类型记录标识
+     * @param dto 版本绑定请求
+     * @return 操作结果
+     */
+    @Log(title = "工作流版本绑定", businessType = BusinessType.UPDATE)
+    @PutMapping("/{id}/versions")
+    public AjaxResult<Object> bindVersions(@PathVariable Long id,
+                                           @Validated @RequestBody WorkflowBusinessDefinitionVersionBindDTO dto) {
+        return toAjax(workflowBusinessDefinitionService.bindCurrentVersions(id, dto));
     }
 }

@@ -132,6 +132,25 @@ export async function listPageOptions(query: Record<string, unknown> = {}, pageN
     }
 }
 
+/**
+ * 查询页面下拉的完整选项集合，供页面管理表单在缺少筛选条件时加载全部页面。
+ */
+export async function listAllPageOptions(query: Record<string, unknown> = {}) {
+    const response = await request<{ data?: PageOption[] }>({
+        path: `/system/page/optionselect${queryString(query)}`,
+        method: 'GET'
+    })
+    return {
+        data: (response.data || []).map(option => ({
+            pageId: option.value,
+            pageName: option.label,
+            parentId: option.parentId,
+            orderNum: option.orderNum,
+            path: ''
+        }))
+    }
+}
+
 export function getPage(pageId: string | number, systemId?: string | number) {
     return request<DataResponse<PageRow>>({
         path: `/system/page/getInfo/${pageId}${queryString({systemId})}`,

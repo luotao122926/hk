@@ -5,12 +5,12 @@ import com.hk.common.security.utils.SecurityUtils;
 import com.hk.workflow.domain.WorkflowFormVersion;
 import com.hk.workflow.domain.WorkflowProcessVersion;
 import com.hk.workflow.domain.enums.WorkflowVersionStatus;
-import com.hk.workflow.domain.vo.WorkflowBusinessTypeVO;
+import com.hk.workflow.domain.vo.WorkflowBusinessDefinitionVO;
 import com.hk.workflow.domain.form.WorkflowFormSchemaValidator;
 import com.hk.workflow.domain.port.WorkflowDefinitionPort;
 import com.hk.workflow.domain.process.WorkflowProcessModelValidator;
 import com.hk.workflow.domain.dto.DesignPackagePublishDTO;
-import com.hk.workflow.service.IWorkflowBusinessTypeService;
+import com.hk.workflow.service.IWorkflowBusinessDefinitionService;
 import com.hk.workflow.service.IWorkflowFormVersionService;
 import com.hk.workflow.service.IWorkflowProcessVersionService;
 import com.hk.workflow.flowable.FlowableBpmnGenerator;
@@ -30,7 +30,7 @@ import java.util.Objects;
 @Service
 public class WorkflowDesignPackagePublishService {
 
-    private final IWorkflowBusinessTypeService businessTypeService;
+    private final IWorkflowBusinessDefinitionService businessDefinitionService;
     private final IWorkflowFormVersionService formVersionService;
     private final IWorkflowProcessVersionService processVersionService;
     private final WorkflowFormSchemaValidator schemaValidator;
@@ -41,7 +41,7 @@ public class WorkflowDesignPackagePublishService {
     /**
      * 创建联合发布服务。
      *
-     * @param businessTypeService 业务类型服务
+     * @param businessDefinitionService 业务定义服务
      * @param formVersionService 表单版本持久化服务
      * @param processVersionService 流程版本持久化服务
      * @param schemaValidator 表单结构校验器
@@ -50,14 +50,14 @@ public class WorkflowDesignPackagePublishService {
      * @param bpmnGenerator  服务端 BPMN 生成器
      */
     public WorkflowDesignPackagePublishService(
-            IWorkflowBusinessTypeService businessTypeService,
+            IWorkflowBusinessDefinitionService businessDefinitionService,
             IWorkflowFormVersionService formVersionService,
             IWorkflowProcessVersionService processVersionService,
             WorkflowFormSchemaValidator schemaValidator,
             WorkflowProcessModelValidator processModelValidator,
             WorkflowDefinitionPort definitionPort,
             FlowableBpmnGenerator bpmnGenerator) {
-        this.businessTypeService = businessTypeService;
+        this.businessDefinitionService = businessDefinitionService;
         this.formVersionService = formVersionService;
         this.processVersionService = processVersionService;
         this.schemaValidator = schemaValidator;
@@ -74,7 +74,7 @@ public class WorkflowDesignPackagePublishService {
     @Transactional(rollbackFor = Exception.class)
     public void publish(DesignPackagePublishDTO dto) {
         String businessType = dto.businessType().trim().toUpperCase(Locale.ROOT);
-        WorkflowBusinessTypeVO binding = businessTypeService.selectByBusinessType(businessType);
+        WorkflowBusinessDefinitionVO binding = businessDefinitionService.selectByBusinessType(businessType);
         if (binding == null || !dto.businessVersion().equals(binding.getVersion())) {
             throw new ServiceException("业务类型版本已变化，请刷新后重试");
         }
@@ -106,7 +106,7 @@ public class WorkflowDesignPackagePublishService {
         process.setPublishedAt(now);
         formVersionService.publishVersion(form);
         processVersionService.publishVersion(process);
-        businessTypeService.updateCurrentVersions(
+        businessDefinitionService.updateCurrentVersions(
                 binding.getId(), form.getId(), process.getId(), dto.businessVersion());
     }
 

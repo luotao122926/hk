@@ -181,7 +181,6 @@ onMounted(load)
     </section>
 
     <section class="hk-panel system-standard-results-panel">
-      <div class="task-summary"><div><p class="hk-eyebrow">定时任务总数</p><h2 class="hk-card-title">{{ total }}</h2></div></div>
       <div class="task-table-wrap system-table-layout-wrap">
         <table class="task-table system-table--managed">
           <thead><tr><th data-column-code="id">任务编号</th><th data-column-code="name">任务名称</th><th data-column-code="jobGroup">执行器</th><th data-column-code="executorHandler">JobHandler</th><th data-column-code="scheduleConf">调度配置</th><th data-column-code="triggerStatus">运行状态</th><th data-column-code="triggerNextTime">下次执行时间</th><th class="system-table-operation-column">操作</th></tr></thead>
@@ -220,5 +219,5 @@ onMounted(load)
 </template>
 
 <style scoped>
-.task-summary{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px}.task-error{margin:0 0 16px;padding:10px 12px;border-radius:10px;background:#fef2f2;color:#b91c1c}.task-empty{padding:28px 0 8px;color:#64748b;text-align:center}.task-status{display:inline-flex;align-items:center;border-radius:999px;padding:5px 9px;font-size:12px;font-weight:700}.task-status.is-active{background:#dcfce7;color:#166534}.task-status.is-inactive{background:#f1f5f9;color:#64748b}
+.task-error{margin:0 0 16px;padding:10px 12px;border-radius:10px;background:#fef2f2;color:#b91c1c}.task-empty{padding:28px 0 8px;color:#64748b;text-align:center}.task-status{display:inline-flex;align-items:center;border-radius:999px;padding:5px 9px;font-size:12px;font-weight:700}.task-status.is-active{background:#dcfce7;color:#166534}.task-status.is-inactive{background:#f1f5f9;color:#64748b}
 </style>

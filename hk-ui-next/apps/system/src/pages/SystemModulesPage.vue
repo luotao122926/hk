@@ -91,13 +91,6 @@ onMounted(state.fetchSystemModules)
       </section>
 
       <section class="hk-panel system-standard-results-panel">
-        <div class="module-summary">
-          <div>
-            <p class="hk-eyebrow">系统模块总数</p>
-            <h2 class="hk-card-title">{{ state.total.value }}</h2>
-          </div>
-        </div>
-
         <div class="module-table-wrap system-table-layout-wrap">
           <table class="module-table system-table--managed">
             <thead>
@@ -175,14 +168,6 @@ onMounted(state.fetchSystemModules)
   gap: 12px;
 }
 
-.module-summary {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 16px;
-}
-
 .module-error {
   margin: 0 0 16px;
   padding: 12px 14px;
@@ -232,9 +217,4 @@ onMounted(state.fetchSystemModules)
   text-align: center;
 }
 
-@media (max-width: 760px) {
-  .module-summary {
-    flex-direction: column;
-  }
-}
 </style>

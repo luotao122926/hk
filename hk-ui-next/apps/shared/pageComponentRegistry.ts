@@ -1,5 +1,7 @@
 import {type Component, defineAsyncComponent} from 'vue'
 import type {PermissionPage} from '@hk/core'
+// 工作流页面在系统/业务平台嵌入时也需要加载其公共视觉令牌和布局样式。
+import '../workflow/src/assets/workflow-ui.css'
 
 const CustomersPage = defineAsyncComponent(() => import('../basic-data/src/pages/CustomersPage.vue'))
 const EquipmentsPage = defineAsyncComponent(() => import('../basic-data/src/pages/EquipmentsPage.vue'))

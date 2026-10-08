@@ -208,14 +208,6 @@ onMounted(fetchUsers)
       </section>
 
       <section class="hk-panel system-standard-results-panel">
-        <div class="users-summary">
-          <div>
-            <p class="hk-eyebrow">用户总数</p>
-            <h2 class="hk-card-title">{{ total }}</h2>
-          </div>
-        </div>
-
-
         <div v-if="pageAccess?.loaded" class="users-table-wrap system-table-layout-wrap">
           <table class="users-table system-table--managed">
             <thead>
@@ -354,14 +346,6 @@ onMounted(fetchUsers)
   align-items: end;
   gap: 12px;
   flex-wrap: wrap;
-}
-
-.users-summary {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 12px;
 }
 
 .users-error {

@@ -1,5 +1,6 @@
 package com.hk.system.domain;
 
+import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -13,8 +14,11 @@ import java.io.Serializable;
  */
 @Getter
 @Setter
+@TableName("sys_menu_page")
 public class MenuPage implements Serializable {
+
     private static final long serialVersionUID = 1L;
+
     /**
      * 菜单标识。
      */

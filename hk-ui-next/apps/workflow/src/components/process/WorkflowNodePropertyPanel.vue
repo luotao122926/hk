@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import {computed} from 'vue'
 import {SystemButton} from '@hk/ui'
+import SystemSelectField from '../../../../system/src/components/SystemSelectField.vue'
 import type {ApprovalRuleDescriptor, WorkflowFormField, WorkflowProcessNode} from '@hk/core'
 import WorkflowApprovalRuleEditor from './WorkflowApprovalRuleEditor.vue'
 import WorkflowNodePermissionEditor from './WorkflowNodePermissionEditor.vue'
@@ -26,7 +27,7 @@ const approvalNode = computed(() => node.value && ['APPROVAL', 'COUNTERSIGN'].in
       <label class="workflow-field"><span>节点名称</span><input v-model.trim="node.label" class="workflow-input" maxlength="100"></label>
       <WorkflowApprovalRuleEditor v-if="personnelNode" :node="node" :rules="rules"/>
       <template v-if="approvalNode">
-        <label v-if="node.nodeType === 'COUNTERSIGN'" class="workflow-field"><span>会签方式</span><select v-model="node.approvalMode" class="workflow-select"><option value="ALL">全部通过</option><option value="ANY">任一通过</option></select></label>
+        <label v-if="node.nodeType === 'COUNTERSIGN'" class="workflow-field"><span>会签方式</span><SystemSelectField v-model="node.approvalMode" :options="[{value: 'ALL', label: '全部通过'}, {value: 'ANY', label: '任一通过'}]"/></label>
         <section class="workflow-node-actions">
           <strong>允许动作</strong>
           <label><input v-model="node.allowedActions" type="checkbox" value="APPROVE"> 同意</label>

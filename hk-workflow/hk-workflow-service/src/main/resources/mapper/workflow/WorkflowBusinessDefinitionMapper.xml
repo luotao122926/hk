@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.hk.workflow.mapper.WorkflowBusinessTypeMapper">
-    <resultMap id="WorkflowBusinessTypeResult" type="com.hk.workflow.domain.WorkflowBusinessType">
+<mapper namespace="com.hk.workflow.mapper.WorkflowBusinessDefinitionMapper">
+    <resultMap id="WorkflowBusinessDefinitionResult" type="com.hk.workflow.domain.WorkflowBusinessDefinition">
         <id property="id" column="id"/>
         <result property="businessType" column="business_type"/>
         <result property="businessName" column="business_name"/>
@@ -22,7 +22,7 @@
         <result property="remark" column="remark"/>
     </resultMap>
 
-    <resultMap id="WorkflowBusinessTypeVOResult" type="com.hk.workflow.domain.vo.WorkflowBusinessTypeVO">
+    <resultMap id="WorkflowBusinessDefinitionVOResult" type="com.hk.workflow.domain.vo.WorkflowBusinessDefinitionVO">
         <id property="id" column="id"/>
         <result property="businessType" column="business_type"/>
         <result property="businessName" column="business_name"/>
@@ -47,7 +47,7 @@
         <result property="remark" column="remark"/>
     </resultMap>
 
-    <sql id="workflowBusinessTypeColumns">
+    <sql id="workflowBusinessDefinitionColumns">
         bt.id, bt.business_type, bt.business_name, bt.form_code, bt.form_name,
         bt.process_code, bt.process_name, bt.current_form_version_id,
         fv.version_no current_form_version_no, fv.version_status current_form_version_status,
@@ -56,9 +56,9 @@
         bt.status, bt.version, bt.create_by, bt.create_time, bt.update_by, bt.update_time, bt.remark
     </sql>
 
-    <select id="selectWorkflowBusinessTypeList" resultMap="WorkflowBusinessTypeVOResult">
-        select <include refid="workflowBusinessTypeColumns"/>
-        from wf_business_type bt
+    <select id="selectWorkflowBusinessDefinitionList" resultMap="WorkflowBusinessDefinitionVOResult">
+        select <include refid="workflowBusinessDefinitionColumns"/>
+        from wf_business_definition bt
         left join wf_form_version fv on fv.id = bt.current_form_version_id
         left join wf_process_version pv on pv.id = bt.current_process_version_id
         <where>
@@ -71,8 +71,14 @@
             <if test="formCode != null and formCode != ''">
                 and bt.form_code = #{formCode}
             </if>
+            <if test="formName != null and formName != ''">
+                and bt.form_name like concat('%', #{formName}, '%')
+            </if>
             <if test="processCode != null and processCode != ''">
                 and bt.process_code = #{processCode}
+            </if>
+            <if test="processName != null and processName != ''">
+                and bt.process_name like concat('%', #{processName}, '%')
             </if>
             <if test="extensionService != null and extensionService != ''">
                 and bt.extension_service = #{extensionService}
@@ -80,27 +86,33 @@
             <if test="status != null and status != ''">
                 and bt.status = #{status}
             </if>
+            <if test="currentFormVersionNo != null">
+                and fv.version_no = #{currentFormVersionNo}
+            </if>
+            <if test="currentProcessVersionNo != null">
+                and pv.version_no = #{currentProcessVersionNo}
+            </if>
         </where>
     </select>
 
-    <select id="selectWorkflowBusinessTypeById" resultMap="WorkflowBusinessTypeVOResult">
-        select <include refid="workflowBusinessTypeColumns"/>
-        from wf_business_type bt
+    <select id="selectWorkflowBusinessDefinitionById" resultMap="WorkflowBusinessDefinitionVOResult">
+        select <include refid="workflowBusinessDefinitionColumns"/>
+        from wf_business_definition bt
         left join wf_form_version fv on fv.id = bt.current_form_version_id
         left join wf_process_version pv on pv.id = bt.current_process_version_id
         where bt.id = #{id}
     </select>
 
-    <select id="selectByBusinessType" resultMap="WorkflowBusinessTypeVOResult">
-        select <include refid="workflowBusinessTypeColumns"/>
-        from wf_business_type bt
+    <select id="selectByBusinessType" resultMap="WorkflowBusinessDefinitionVOResult">
+        select <include refid="workflowBusinessDefinitionColumns"/>
+        from wf_business_definition bt
         left join wf_form_version fv on fv.id = bt.current_form_version_id
         left join wf_process_version pv on pv.id = bt.current_process_version_id
         where bt.business_type = #{businessType}
     </select>
 
     <select id="countDuplicateCode" resultType="int">
-        select count(1) from wf_business_type
+        select count(1) from wf_business_definition
         where
         <choose>
             <when test="field == 'business_type'">business_type = #{value}</when>
@@ -112,7 +124,7 @@
     </select>
 
     <insert id="executeBatchInsert" parameterType="java.util.List">
-        insert into wf_business_type
+        insert into wf_business_definition
         (id, business_type, business_name, form_code, form_name, process_code, process_name,
          current_form_version_id, current_process_version_id, extension_service, title_field,
          status, version, create_by, create_time, update_by, update_time, remark)
@@ -127,7 +139,7 @@
     </insert>
 
     <update id="executeBatchUpdate" parameterType="java.util.List">
-        update wf_business_type
+        update wf_business_definition
         set business_name = case id
             <foreach collection="list" item="item">when #{item.id} then #{item.businessName}</foreach>
             end,

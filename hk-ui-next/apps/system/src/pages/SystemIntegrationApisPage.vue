@@ -89,11 +89,6 @@ onMounted(fetchApis)
       </section>
 
       <section class="hk-panel integration-results system-standard-results-panel">
-        <div class="integration-summary">
-          <span>接口总数</span>
-          <strong>{{ total }}</strong>
-        </div>
-
         <div class="integration-table-wrap system-table-layout-wrap">
           <table class="integration-table system-table--managed">
             <thead>
@@ -203,20 +198,6 @@ onMounted(fetchApis)
   display: flex;
   flex-direction: column;
   overflow: hidden;
-}
-
-.integration-summary {
-  display: flex;
-  align-items: baseline;
-  gap: 6px;
-  margin-bottom: 14px;
-  color: #64748b;
-  font-size: 13px;
-}
-
-.integration-summary strong {
-  color: #0f172a;
-  font-size: 22px;
 }
 
 .integration-error {

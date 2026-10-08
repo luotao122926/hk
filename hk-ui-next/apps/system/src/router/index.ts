@@ -208,6 +208,62 @@ const router = createRouter({
                     component: getPageComponent('logs'),
                     meta: {title: '运行日志', description: '查询任务调度与执行日志。'}
                 },
+                // 工作流页面由系统宿主统一承载，组件来源于共享页面注册表。
+                // 权限导航返回的是页面 path；若只在独立 workflow 应用中注册，
+                // 系统平台中的 permissionPageLocation 将无法匹配路由而显示空白。
+                {
+                    path: 'workflow/business-types',
+                    name: 'workflow-business-types',
+                    component: getPageComponent('workflow/business-types'),
+                    meta: {title: '流程定义', description: '维护工作流业务类型与版本绑定。'}
+                },
+                {
+                    path: 'workflow/forms',
+                    name: 'workflow-forms',
+                    component: getPageComponent('workflow/forms'),
+                    meta: {title: '表单设计', description: '维护工作流表单字段与布局。'}
+                },
+                {
+                    path: 'workflow/processes',
+                    name: 'workflow-processes',
+                    component: getPageComponent('workflow/processes'),
+                    meta: {title: '流程设计', description: '维护工作流节点、审批规则与版本。'}
+                },
+                {
+                    path: 'workflow/start',
+                    name: 'workflow-start',
+                    component: getPageComponent('workflow/start'),
+                    meta: {title: '发起流程', description: '选择可用业务流程并发起申请。'}
+                },
+                {
+                    path: 'workflow/applications',
+                    name: 'workflow-applications',
+                    component: getPageComponent('workflow/applications'),
+                    meta: {title: '我的申请', description: '查看当前账号发起的流程申请。'}
+                },
+                {
+                    path: 'workflow/applications/:applicationId',
+                    name: 'workflow-application-detail',
+                    component: getPageComponent('workflow/application-detail'),
+                    meta: {
+                        title: '申请详情',
+                        description: '查看工作流申请表单、当前任务与审批时间线。',
+                        permissionPath: '/workflow/applications',
+                        permissionRouteName: 'workflow-applications'
+                    }
+                },
+                {
+                    path: 'workflow/tasks',
+                    name: 'workflow-tasks',
+                    component: getPageComponent('workflow/tasks'),
+                    meta: {title: '任务中心', description: '查看工作流待办与已办任务。'}
+                },
+                {
+                    path: 'workflow/outbox',
+                    name: 'workflow-outbox',
+                    component: getPageComponent('workflow/outbox'),
+                    meta: {title: '事件投递', description: '查看工作流事件投递与重试状态。'}
+                },
                 {
                     path: 'interfaces',
                     alias: ['/swagger', '/system-interface'],

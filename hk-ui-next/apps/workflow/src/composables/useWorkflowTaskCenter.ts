@@ -16,6 +16,9 @@ export function useWorkflowTaskCenter() {
   const activeTab = ref<WorkflowTaskCenterTab>('todo')
   const taskRows = ref<WorkflowTaskListItem[]>([])
   const loading = ref(false)
+  const pageNum = ref(1)
+  const pageSize = ref(10)
+  const total = ref(0)
   const submitting = ref(false)
   const actionTask = ref<WorkflowTaskListItem>()
   const actionDetail = ref<WorkflowApplicationDetail>()
@@ -28,8 +31,9 @@ export function useWorkflowTaskCenter() {
   async function load() {
     loading.value = true
     try {
-      const response = await listWorkflowTasks(activeTab.value, {pageNum: 1, pageSize: 50})
+      const response = await listWorkflowTasks(activeTab.value, {pageNum: pageNum.value, pageSize: pageSize.value})
       taskRows.value = response.rows || []
+      total.value = response.total || 0
     } catch (cause) {
       await showError(cause instanceof Error ? cause.message : '任务中心加载失败')
     } finally {
@@ -39,6 +43,7 @@ export function useWorkflowTaskCenter() {
 
   async function changeTab(tab: WorkflowTaskCenterTab) {
     activeTab.value = tab
+    pageNum.value = 1
     await load()
   }
 
@@ -91,6 +96,9 @@ export function useWorkflowTaskCenter() {
   return {
     activeTab,
     taskRows,
+    pageNum,
+    pageSize,
+    total,
     loading,
     submitting,
     actionTask,

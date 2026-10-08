@@ -65,13 +65,6 @@ onMounted(async () => {
       </section>
 
       <section class="hk-panel system-standard-results-panel">
-        <div class="catalog-summary">
-          <div>
-            <p class="hk-eyebrow">按钮总数</p>
-            <h2 class="hk-card-title">{{ state.total }}</h2>
-          </div>
-        </div>
-
         <div class="catalog-table-wrap system-table-layout-wrap">
           <table class="catalog-table system-table--managed">
             <thead>
@@ -138,14 +131,6 @@ onMounted(async () => {
 .catalog-page {
   display: grid;
   gap: 12px;
-}
-
-.catalog-summary {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 12px;
 }
 
 .catalog-error {

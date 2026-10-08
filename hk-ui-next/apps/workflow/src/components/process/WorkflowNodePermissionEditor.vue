@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type {WorkflowFormField, WorkflowProcessNode} from '@hk/core'
+import SystemSelectField from '../../../../system/src/components/SystemSelectField.vue'
 
 const props = defineProps<{node: WorkflowProcessNode; fields: WorkflowFormField[]}>()
 const permissions = [
@@ -17,9 +18,7 @@ function update(key: string, value: string) {
     <header><strong>字段权限</strong></header>
     <div v-for="field in fields" :key="field.key" class="workflow-permission-editor__row">
       <span>{{ field.label }}</span>
-      <select class="workflow-select" :value="node.fieldPermissions?.[field.key] || 'VISIBLE'" @change="update(field.key, ($event.target as HTMLSelectElement).value)">
-        <option v-for="permission in permissions" :key="permission.value" :value="permission.value">{{ permission.label }}</option>
-      </select>
+      <SystemSelectField :model-value="node.fieldPermissions?.[field.key] || 'VISIBLE'" :options="permissions" option-value="value" option-label="label" @change="update(field.key, String($event))"/>
     </div>
   </section>
 </template>

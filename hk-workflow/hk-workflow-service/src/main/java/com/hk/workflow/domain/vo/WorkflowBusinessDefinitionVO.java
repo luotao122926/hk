@@ -1,33 +1,26 @@
-package com.hk.workflow.domain;
+package com.hk.workflow.domain.vo;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableId;
-import com.baomidou.mybatisplus.annotation.TableName;
-import com.baomidou.mybatisplus.annotation.Version;
-import com.hk.common.core.web.domain.BaseEntity;
+import com.hk.common.core.web.domain.BaseVO;
 import lombok.Getter;
 import lombok.Setter;
 
 /**
- * 工作流业务类型实体。
+ * 工作流业务定义响应对象。
  *
  * @author hk
- * @date 2026-09-23 10:30:00
+ * @date 2026-10-08 10:26:17
  */
 @Getter
 @Setter
-@TableName("wf_business_type")
-public class WorkflowBusinessType extends BaseEntity {
+public class WorkflowBusinessDefinitionVO extends BaseVO {
 
     /**
      * 序列化版本号。
      */
     private static final long serialVersionUID = 1L;
-
     /**
      * 业务类型记录标识。
      */
-    @TableId(value = "id", type = IdType.ASSIGN_ID)
     private Long id;
     /**
      * 全局稳定业务类型编码。
@@ -58,9 +51,25 @@ public class WorkflowBusinessType extends BaseEntity {
      */
     private Long currentFormVersionId;
     /**
+     * 当前发布表单版本号。
+     */
+    private Integer currentFormVersionNo;
+    /**
+     * 当前发布表单版本状态。
+     */
+    private String currentFormVersionStatus;
+    /**
      * 当前发布流程版本标识。
      */
     private Long currentProcessVersionId;
+    /**
+     * 当前发布流程版本号。
+     */
+    private Integer currentProcessVersionNo;
+    /**
+     * 当前发布流程版本状态。
+     */
+    private String currentProcessVersionStatus;
     /**
      * 业务扩展服务名称。
      */
@@ -70,12 +79,11 @@ public class WorkflowBusinessType extends BaseEntity {
      */
     private String titleField;
     /**
-     * 启用状态，零表示启用，一表示停用。
+     * 启用状态。
      */
     private String status;
     /**
      * 乐观锁版本。
      */
-    @Version
     private Integer version;
 }

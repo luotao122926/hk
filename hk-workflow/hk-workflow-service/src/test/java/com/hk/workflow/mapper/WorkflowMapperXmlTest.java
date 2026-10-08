@@ -23,7 +23,7 @@ class WorkflowMapperXmlTest {
      */
     private static final List<String> MAPPER_RESOURCES = List.of(
             "mapper/workflow/WorkflowApplicationMapper.xml",
-            "mapper/workflow/WorkflowBusinessTypeMapper.xml",
+            "mapper/workflow/WorkflowBusinessDefinitionMapper.xml",
             "mapper/workflow/WorkflowEventOutboxMapper.xml",
             "mapper/workflow/WorkflowFormVersionMapper.xml",
             "mapper/workflow/WorkflowOperationLogMapper.xml",

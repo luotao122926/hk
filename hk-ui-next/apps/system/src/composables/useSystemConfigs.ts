@@ -6,7 +6,8 @@ import {
     getConfig,
     listConfigs,
     refreshConfigCache,
-    updateConfig
+    updateConfig,
+    showError
 } from '@hk/core'
 
 function createEmptyConfig(): ConfigRow {
@@ -52,6 +53,7 @@ export function useSystemConfigs() {
             total.value = response.total || 0
         } catch (error) {
             errorMessage.value = error instanceof Error ? error.message : '获取参数配置失败'
+            await showError(errorMessage.value)
         } finally {
             loading.value = false
         }
@@ -114,6 +116,7 @@ export function useSystemConfigs() {
             await refreshConfigCache()
         } catch (error) {
             errorMessage.value = error instanceof Error ? error.message : '刷新参数缓存失败'
+            await showError(errorMessage.value)
             throw error
         } finally {
             refreshing.value = false
@@ -156,4 +159,3 @@ export function useSystemConfigs() {
         resetFilters
     }
 }
-

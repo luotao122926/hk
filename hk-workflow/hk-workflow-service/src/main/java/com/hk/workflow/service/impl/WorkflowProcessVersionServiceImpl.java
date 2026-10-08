@@ -8,10 +8,10 @@ import com.hk.workflow.domain.WorkflowProcessVersion;
 import com.hk.workflow.domain.dto.WorkflowProcessVersionDTO;
 import com.hk.workflow.domain.enums.WorkflowVersionStatus;
 import com.hk.workflow.domain.process.WorkflowProcessModelValidator;
-import com.hk.workflow.domain.vo.WorkflowBusinessTypeVO;
+import com.hk.workflow.domain.vo.WorkflowBusinessDefinitionVO;
 import com.hk.workflow.domain.vo.WorkflowProcessVersionVO;
 import com.hk.workflow.mapper.WorkflowProcessVersionMapper;
-import com.hk.workflow.service.IWorkflowBusinessTypeService;
+import com.hk.workflow.service.IWorkflowBusinessDefinitionService;
 import com.hk.workflow.service.IWorkflowProcessVersionService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -29,21 +29,21 @@ import java.util.Locale;
 public class WorkflowProcessVersionServiceImpl extends BatchServiceImpl<WorkflowProcessVersionMapper, WorkflowProcessVersion>
         implements IWorkflowProcessVersionService {
 
-    private final IWorkflowBusinessTypeService businessTypeService;
+    private final IWorkflowBusinessDefinitionService businessDefinitionService;
     private final WorkflowProcessModelValidator processModelValidator;
     private final WorkflowProcessVersionConvert processVersionConvert;
 
     /**
      * 创建工作流流程版本服务。
      *
-     * @param businessTypeService 业务类型服务
+     * @param businessDefinitionService 业务定义服务
      * @param processModelValidator 流程设计模型校验器
      * @param processVersionConvert 流程版本模型转换器
      */
-    public WorkflowProcessVersionServiceImpl(IWorkflowBusinessTypeService businessTypeService,
+    public WorkflowProcessVersionServiceImpl(IWorkflowBusinessDefinitionService businessDefinitionService,
                                              WorkflowProcessModelValidator processModelValidator,
                                              WorkflowProcessVersionConvert processVersionConvert) {
-        this.businessTypeService = businessTypeService;
+        this.businessDefinitionService = businessDefinitionService;
         this.processModelValidator = processModelValidator;
         this.processVersionConvert = processVersionConvert;
     }
@@ -58,7 +58,7 @@ public class WorkflowProcessVersionServiceImpl extends BatchServiceImpl<Workflow
     @Transactional(rollbackFor = Exception.class)
     public WorkflowProcessVersionVO saveDraft(WorkflowProcessVersionDTO dto) {
         String businessType = normalizeBusinessType(dto.getBusinessType());
-        WorkflowBusinessTypeVO binding = businessTypeService.selectByBusinessType(businessType);
+        WorkflowBusinessDefinitionVO binding = businessDefinitionService.selectByBusinessType(businessType);
         if (binding == null) {
             throw new ServiceException("工作流业务类型不存在");
         }

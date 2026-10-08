@@ -1,45 +1,68 @@
 package com.hk.common.security.utils;
 
-import com.alibaba.fastjson2.JSONArray;
+import com.alibaba.fastjson2.JSON;
 import com.hk.common.core.constant.CacheConstants;
 import com.hk.common.core.utils.SpringUtils;
 import com.hk.common.core.utils.StringUtils;
 import com.hk.common.redis.service.RedisService;
+import com.hk.system.api.domain.vo.DictCacheVO;
 
 import java.util.Collection;
-import java.util.List;
 
 /**
  * 字典工具类
  *
  * @author hk
+ * @date 2026-09-29 16:17:00
  */
 public class DictUtils {
+
+    /**
+     * 禁止创建字典工具类实例。
+     */
+    private DictUtils() {
+    }
+
     /**
      * 设置字典缓存
      *
-     * @param key       参数键
-     * @param dictDatas 字典数据列表
-     * @param <T>       字典数据类型
+     * @param dictionary 字典缓存视图对象
      */
-    public static <T> void setDictCache(String key, List<T> dictDatas) {
-        SpringUtils.getBean(RedisService.class).setCacheObject(getCacheKey(key), dictDatas);
+    public static void setDictCache(DictCacheVO dictionary) {
+        SpringUtils.getBean(RedisService.class)
+                .setCacheObject(getCacheKey(dictionary.getDictType()), dictionary);
     }
 
     /**
      * 获取字典缓存
      *
-     * @param key         参数键
-     * @param elementType 字典数据类型
-     * @param <T>         字典数据类型
-     * @return dictDatas 字典数据列表
+     * @param key 字典类型编码
+     * @return 字典缓存视图对象，不存在或旧结构失效时返回空
      */
-    public static <T> List<T> getDictCache(String key, Class<T> elementType) {
-        JSONArray arrayCache = SpringUtils.getBean(RedisService.class).getCacheObject(getCacheKey(key));
-        if (StringUtils.isNotNull(arrayCache)) {
-            return arrayCache.toList(elementType);
+    public static DictCacheVO getDictCache(String key) {
+        Object cache = SpringUtils.getBean(RedisService.class).getCacheObject(getCacheKey(key));
+        if (StringUtils.isNotNull(cache)) {
+            DictCacheVO dictionary = convertCache(cache);
+            if (dictionary == null || !key.equals(dictionary.getDictType())) {
+                removeDictCache(key);
+                return null;
+            }
+            return dictionary;
         }
         return null;
+    }
+
+    /**
+     * 将 Redis 反序列化得到的缓存对象转换为字典缓存视图对象。
+     *
+     * @param cache 缓存对象
+     * @return 字典缓存视图对象；旧版裸列表缓存返回空
+     */
+    static DictCacheVO convertCache(Object cache) {
+        if (cache instanceof Collection<?>) {
+            return null;
+        }
+        return JSON.parseObject(JSON.toJSONString(cache), DictCacheVO.class);
     }
 
     /**

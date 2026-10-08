@@ -133,14 +133,6 @@ onMounted(async () => {
       </section>
 
       <section class="hk-panel system-standard-results-panel">
-        <div class="dict-data-header">
-          <div>
-            <p class="hk-eyebrow">数据总数</p>
-            <h2 class="hk-card-title">{{ total }}</h2>
-          </div>
-        </div>
-
-
         <div class="dict-data-table-wrap system-table-layout-wrap">
           <table class="dict-data-table system-table--managed">
             <thead>
@@ -220,14 +212,6 @@ onMounted(async () => {
   flex-direction: column;
   gap: 10px;
   overflow: hidden;
-}
-
-.dict-data-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
 }
 
 .dict-data-error {

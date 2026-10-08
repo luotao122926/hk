@@ -342,7 +342,7 @@ interfaces/
     └── WorkflowTaskAssembler.java
 ```
 
-`wf_business_type` 的数据库对象 Controller 不放在上述编排接口目录，而是按 `hk-system-db-object-codegen` 约定生成到 `com.hk.workflow.controller.WorkflowBusinessTypeController`。其请求和返回分别使用 `WorkflowBusinessTypeDTO` 与 `WorkflowBusinessTypeVO`，不再生成重复的 `BusinessTypeSaveRequest` 或 `BusinessTypeDetailResponse`。
+`wf_business_definition` 的数据库对象 Controller 不放在上述编排接口目录，而是按 `hk-system-db-object-codegen` 约定生成到 `com.hk.workflow.controller.WorkflowBusinessTypeController`。其请求和返回分别使用 `WorkflowBusinessTypeDTO` 与 `WorkflowBusinessTypeVO`，不再生成重复的 `BusinessTypeSaveRequest` 或 `BusinessTypeDetailResponse`。
 
 浏览器接口统一使用 DTO 入参、VO 出参；Core 中的 `WorkflowSubmitCommand`、`WorkflowTaskActionCommand` 以及服务内部的强类型动作命令仍按语义命名，不为了统一后缀把领域命令改成 DTO/VO。`WorkflowTaskActionDTO` 通过 `action` 区分动作，并在进入 `WorkflowActionExecutor` 前完成动作与专属参数的组合校验。
 
@@ -591,17 +591,13 @@ Outbox 不创建独立 `WorkflowOutboxLeaseRecovery`。Worker 的原子领取 SQ
 
 ```text
 sql/workflow/
-├── 01_flowable_mysql.sql
-├── 02_hk_workflow_tables.sql
-├── 03_hk_workflow_indexes.sql
-├── 04_hk_workflow_permissions.sql
-└── 05_hk_workflow_message_templates.sql
+└── hk_workflow_init.sql
 ```
 
-`02_hk_workflow_tables.sql` 创建：
+`hk_workflow_init.sql` 的业务表章节创建：
 
 ```text
-wf_business_type
+wf_business_definition
 wf_form_version
 wf_process_version
 wf_application
@@ -625,7 +621,7 @@ wf_event_outbox(event_id)
 `(source_type, source_id)` 唯一约束实现来源幂等，`receiver_ids_json` 限定接收用户，`target_url` 跳转流程详情，
 已读状态复用 `sys_notice_read`。站外消息由 `sys_message_outbox` 记录发送状态并执行技术重试。
 
-`wf_business_type.extension_service` 是扩展服务路由的唯一权威来源。创建申请时必须将其冻结到
+`wf_business_definition.extension_service` 是扩展服务路由的唯一权威来源。创建申请时必须将其冻结到
 `wf_application.extension_service`，后续可选的审批前业务校验和该申请产生的事件都使用冻结值；业务提交请求、
 `WorkflowOperator` 不携带服务名。业务类型后续修改扩展服务只影响新申请。
 
@@ -641,9 +637,9 @@ wf_event_outbox(event_id)
 
 Flowable DDL 必须来自最终锁定版本的官方 MySQL 脚本，不手工改写引擎表。
 
-### 11.1 `wf_business_type` Skill 生成要求
+### 11.1 `wf_business_definition` Skill 生成要求
 
-`wf_business_type` 必须使用项目内 `hk-system-db-object-codegen` Skill 生成，不允许只手写一个实体类。持久化职责属于 `hk-workflow-service`，完整生成链如下：
+`wf_business_definition` 必须使用项目内 `hk-system-db-object-codegen` Skill 生成，不允许只手写一个实体类。持久化职责属于 `hk-workflow-service`，完整生成链如下：
 
 ```text
 src/main/java/com/hk/workflow/
@@ -687,7 +683,7 @@ src/test/java/com/hk/workflow/
 
 生成规则：
 
-1. `WorkflowBusinessType` 继承 `BaseEntity`，使用 `@Getter`、`@Setter`、`@TableName("wf_business_type")`、`@TableId` 和 `@Version`。
+1. `WorkflowBusinessType` 继承 `BaseEntity`，使用 `@Getter`、`@Setter`、`@TableName("wf_business_definition")`、`@TableId` 和 `@Version`。
 2. `WorkflowBusinessTypeDTO` 继承 `BaseDTO`，不实现 `Serializable`，不声明审计字段、`status`、`remark` 或 `serialVersionUID`。
 3. `WorkflowBusinessTypeVO` 是 Controller 返回模型，不允许返回持久化实体。
 4. `WorkflowBusinessTypeConvert` 显式完成 Entity、DTO、VO 转换，不放入 `hk-api-workflow`。
@@ -726,15 +722,15 @@ Controller 接口：
 唯一约束和索引：
 
 ```text
-UNIQUE KEY uk_wf_business_type_business_type (business_type)
-UNIQUE KEY uk_wf_business_type_form_code (form_code)
-UNIQUE KEY uk_wf_business_type_process_code (process_code)
-KEY idx_wf_business_type_extension_status (extension_service, status)
+UNIQUE KEY uk_wf_business_definition_business_type (business_type)
+UNIQUE KEY uk_wf_business_definition_form_code (form_code)
+UNIQUE KEY uk_wf_business_definition_process_code (process_code)
+KEY idx_wf_business_definition_extension_status (extension_service, status)
 ```
 
-由于前端存在“流程定义管理”页面，`04_hk_workflow_permissions.sql` 必须按 Skill 生成幂等的 `sys_page`、`sys_btn`、`sys_column` 和菜单关系。页面按钮至少包含新增、修改、启用、停用、表单设计、流程设计、查看版本和联合发布；不登记删除按钮。页面列编码必须与 `WorkflowBusinessTypeVO` 和前端字段一致。
+由于前端存在“流程定义管理”页面，`hk_workflow_init.sql` 的权限资源章节必须按 Skill 生成幂等的 `sys_page`、`sys_btn`、`sys_column` 和菜单关系。页面按钮至少包含新增、修改、启用、停用、表单设计、流程设计、查看版本和联合发布；不登记删除按钮。页面列编码必须与 `WorkflowBusinessTypeVO` 和前端字段一致。
 
-其他工作流持久化对象后续生成时同样执行该 Skill；本节先固定 `wf_business_type` 的完整对象链，不能用通用 Repository 或动态 Map 替代。
+其他工作流持久化对象后续生成时同样执行该 Skill；本节先固定 `wf_business_definition` 的完整对象链，不能用通用 Repository 或动态 Map 替代。
 
 实际生成代码后的最窄验收命令：
 
@@ -939,7 +935,7 @@ utils/
 | `hk-ui-next/.env.local`、`.env.dev`、`.env.test`、`.env.prod` | 增加 `VITE_WORKFLOW_PREFIX=/workflow` |
 | `hk-ui-next/packages/core/src/request.ts` | 把 `workflow` 加入中心服务集合，浏览器请求不注入 `tenant` |
 | `hk-common-security` Feign 请求拦截器 | 识别目标服务 `workflow` 并禁止透传 `tenant`；其他服务维持原行为 |
-| `sql/workflow/04_hk_workflow_permissions.sql` | 菜单、页面、按钮和列权限资源 |
+| `sql/workflow/hk_workflow_init.sql` | 完整初始化脚本，仅包含建表和初始化数据；其中权限资源章节将工作流作为菜单功能挂载到系统管理平台，并登记页面、按钮和列权限资源 |
 
 前端或后端调用工作流接口时均不传 `tenant`。浏览器请求使用登录 Token；服务间请求使用统一 Feign 内部标记。工作流服务仍需防御性忽略误传的 `tenant`，并增加“有无该请求头行为完全一致”的回归测试。
 

@@ -32,6 +32,12 @@ export const updateWorkflowBusinessType = (body: Partial<WorkflowBusinessType>) 
     request<AjaxResult<unknown>>({path: `${root}/business-type`, method: 'PUT', body: JSON.stringify(body)})
 export const changeWorkflowBusinessTypeStatus = (row: WorkflowBusinessType, status: string) =>
     request<AjaxResult<unknown>>({path: `${root}/business-type/${row.id}/status?status=${status}&version=${row.version}`, method: 'PUT'})
+export const bindWorkflowBusinessTypeVersions = (row: WorkflowBusinessType, formVersionId: number, processVersionId: number) =>
+    request<AjaxResult<unknown>>({
+        path: `${root}/business-type/${row.id}/versions`,
+        method: 'PUT',
+        body: JSON.stringify({formVersionId, processVersionId, version: row.version})
+    })
 
 export const listWorkflowFormVersions = (businessType: string) =>
     request<AjaxResult<WorkflowFormVersion[]>>({path: `${root}/form/versions?businessType=${encodeURIComponent(businessType)}`})
