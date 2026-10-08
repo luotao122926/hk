@@ -34,7 +34,7 @@ public class BtnController extends BaseController {
     }
 
     @GetMapping("/optionselect")
-    public AjaxResult<Object> optionselect() {
+    public AjaxResult<?> optionselect() {
         return success(btnConvert.toVoList(btnService.selectBtnAll()));
     }
 
@@ -45,7 +45,7 @@ public class BtnController extends BaseController {
      * @return 按钮下拉分页数据
      */
     @GetMapping("/options")
-    public AjaxResult<Object> options(@RequestParam(defaultValue = "1") Integer pageNum) {
+    public AjaxResult<?> options(@RequestParam(defaultValue = "1") Integer pageNum) {
         int currentPage = startOptionPage(pageNum);
         var list = btnService.selectBtnList(new Btn());
         return success(getLabelValuePage(list, currentPage,
@@ -53,13 +53,13 @@ public class BtnController extends BaseController {
     }
 
     @GetMapping("/getInfo/{btnId}")
-    public AjaxResult<Object> getInfo(@PathVariable Long btnId) {
+    public AjaxResult<?> getInfo(@PathVariable Long btnId) {
         return success(btnConvert.toVo(btnService.selectBtnById(btnId)));
     }
 
     @Log(title = "按钮管理", businessType = BusinessType.INSERT)
     @PostMapping("/add")
-    public AjaxResult<Object> add(@Validated @RequestBody BtnDTO request) {
+    public AjaxResult<?> add(@Validated @RequestBody BtnDTO request) {
         Btn btn = btnConvert.toEntity(request);
         btn.setCreateBy(SecurityUtils.getUsername());
         return toAjax(btnService.insertBtn(btn));
@@ -67,7 +67,7 @@ public class BtnController extends BaseController {
 
     @Log(title = "按钮管理", businessType = BusinessType.UPDATE)
     @PutMapping("/edit")
-    public AjaxResult<Object> edit(@Validated @RequestBody BtnDTO request) {
+    public AjaxResult<?> edit(@Validated @RequestBody BtnDTO request) {
         Btn btn = btnConvert.toEntity(request);
         btn.setUpdateBy(SecurityUtils.getUsername());
         return toAjax(btnService.updateBtn(btn));
@@ -75,7 +75,7 @@ public class BtnController extends BaseController {
 
     @Log(title = "按钮管理", businessType = BusinessType.DELETE)
     @DeleteMapping("/remove/{btnIds}")
-    public AjaxResult<Object> remove(@PathVariable Long[] btnIds) {
+    public AjaxResult<?> remove(@PathVariable Long[] btnIds) {
         return toAjax(btnService.deleteBtnByIds(btnIds));
     }
 }

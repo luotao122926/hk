@@ -13,8 +13,8 @@ import org.flowable.bpmn.model.ExtensionElement;
 import org.flowable.bpmn.model.FlowElement;
 import org.flowable.bpmn.model.FlowableListener;
 import org.flowable.bpmn.model.ImplementationType;
+import org.flowable.bpmn.model.InclusiveGateway;
 import org.flowable.bpmn.model.MultiInstanceLoopCharacteristics;
-import org.flowable.bpmn.model.ParallelGateway;
 import org.flowable.bpmn.model.SequenceFlow;
 import org.flowable.bpmn.model.ServiceTask;
 import org.flowable.bpmn.model.StartEvent;
@@ -29,6 +29,7 @@ import java.util.Map;
  * 将受控 HK 流程设计模型编译为 Flowable BPMN。
  *
  * @author hk
+ * @date 2026-10-08 15:10:00
  */
 @Component
 public class FlowableBpmnGenerator {
@@ -78,6 +79,12 @@ public class FlowableBpmnGenerator {
         return elements;
     }
 
+    /**
+     * 创建流程节点，并行分支使用包容网关以汇合实际命中的所有路径。
+     *
+     * @param node 节点定义
+     * @return 引擎节点
+     */
     private static FlowElement createElement(JSONObject node) {
         String nodeType = WorkflowProcessModelSupport.nodeType(node);
         return switch (nodeType) {
@@ -86,7 +93,7 @@ public class FlowableBpmnGenerator {
             case "APPROVAL" -> createApprovalTask();
             case "COUNTERSIGN" -> createCountersignTask(node);
             case "CONDITION" -> new ExclusiveGateway();
-            case "PARALLEL" -> new ParallelGateway();
+            case "PARALLEL" -> new InclusiveGateway();
             case "CC" -> createCcTask();
             default -> throw new ServiceException("不支持的流程节点类型: " + nodeType);
         };
@@ -124,6 +131,13 @@ public class FlowableBpmnGenerator {
         return task;
     }
 
+    /**
+     * 将受控连线编译为引擎顺序流，条件值留在冻结模型中进行计算。
+     *
+     * @param process 流程模型
+     * @param edges 连线集合
+     * @param elements 节点映射
+     */
     private static void addEdges(org.flowable.bpmn.model.Process process, JSONArray edges,
                                  Map<String, FlowElement> elements) {
         for (int index = 0; index < edges.size(); index++) {
@@ -138,6 +152,15 @@ public class FlowableBpmnGenerator {
                     : edge.getString("id"));
             sequenceFlow.setSourceRef(source);
             sequenceFlow.setTargetRef(target);
+            if (edge.getJSONObject("condition") != null) {
+                if (!source.matches("[A-Za-z][A-Za-z0-9_-]{0,127}") || !target.matches("[A-Za-z][A-Za-z0-9_-]{0,127}")) {
+                    throw new ServiceException("分支节点编码非法");
+                }
+                sequenceFlow.setConditionExpression("${workflowBranchConditionResolver.matches(execution, '" + source + "', '" + target + "')}");
+            }
+            if (Boolean.TRUE.equals(edge.getBoolean("defaultFlow")) && elements.get(source) instanceof ExclusiveGateway gateway) {
+                gateway.setDefaultFlow(sequenceFlow.getId());
+            }
             String conditionExpression = edge.getString("conditionExpression");
             if (conditionExpression != null && !conditionExpression.isBlank()) {
                 sequenceFlow.setConditionExpression(conditionExpression.trim());

@@ -12,7 +12,7 @@ import lombok.Setter;
  * 工作流业务定义实体。
  *
  * @author hk
- * @date 2026-10-08 10:26:17
+ * @date 2026-10-08 11:01:10
  */
 @Getter
 @Setter
@@ -25,7 +25,7 @@ public class WorkflowBusinessDefinition extends BaseEntity {
     private static final long serialVersionUID = 1L;
 
     /**
-     * 业务类型记录标识。
+     * 流程定义标识。
      */
     @TableId(value = "id", type = IdType.ASSIGN_ID)
     private Long id;
@@ -34,33 +34,18 @@ public class WorkflowBusinessDefinition extends BaseEntity {
      */
     private String businessType;
     /**
-     * 业务类型展示名称。
+     * 稳定流程定义编码。
      */
-    private String businessName;
+    private String definitionCode;
     /**
-     * 稳定表单编码。
+     * 流程定义名称。
      */
-    private String formCode;
+    private String definitionName;
+
     /**
-     * 表单展示名称。
+     * 发起流程入口图标，支持内置编码、自定义字符或图片地址。
      */
-    private String formName;
-    /**
-     * 稳定流程编码。
-     */
-    private String processCode;
-    /**
-     * 流程展示名称。
-     */
-    private String processName;
-    /**
-     * 当前发布表单版本标识。
-     */
-    private Long currentFormVersionId;
-    /**
-     * 当前发布流程版本标识。
-     */
-    private Long currentProcessVersionId;
+    private String icon;
     /**
      * 业务扩展服务名称。
      */

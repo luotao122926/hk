@@ -1,28 +1,24 @@
 export type WorkflowApplicationStatus = 'APPROVING' | 'RETURNED' | 'APPROVED' | 'REJECTED'
 
-export interface WorkflowDesignBusinessContext {
+/** 工作流标识保留接口字符串；number 仅兼容旧接口的安全整数标识。 */
+export type WorkflowId = string | number
+
+export interface WorkflowDefinitionContext {
     businessType: string
-    businessName: string
-    id?: number
+    definitionName: string
+    definitionCode: string
+    icon?: string
+    id: WorkflowId
     version?: number
-    currentFormVersionId?: number
-    currentProcessVersionId?: number
+    extensionService?: string
 }
 
-export interface WorkflowBusinessType extends WorkflowDesignBusinessContext {
-    id: number
-    formCode: string
-    formName: string
-    processCode: string
-    processName: string
+export interface WorkflowBusinessDefinition extends WorkflowDefinitionContext {
+    id: WorkflowId
     extensionService: string
     titleField?: string
     status: string
     version: number
-    currentFormVersionNo?: number
-    currentFormVersionStatus?: string
-    currentProcessVersionNo?: number
-    currentProcessVersionStatus?: string
 }
 
 import type {ApiDataSourceParam, ColumnDataType} from './system-resource-api'
@@ -101,8 +97,12 @@ export interface WorkflowFormLayout {
 }
 
 export interface WorkflowFormVersion {
-    id: number
-    businessType: string
+    id: WorkflowId
+    definitionId: WorkflowId
+    businessType?: string
+    definitionCode?: string
+    definitionName?: string
+    extensionService?: string
     versionNo: number
     versionStatus: string
     formSchemaJson: string
@@ -110,6 +110,7 @@ export interface WorkflowFormVersion {
     version: number
     publishedBy?: string
     publishedAt?: string
+    createTime?: string
 }
 
 export interface WorkflowProcessNode {
@@ -121,6 +122,13 @@ export interface WorkflowProcessNode {
         x: number
         y: number
     }
+    /** 分支编排角色；条件卡片是单入单出的透明网关。 */
+    gatewayRole?: 'SPLIT' | 'JOIN' | 'ROUTE'
+    /** 分支结构的汇合节点编码。 */
+    joinNodeId?: string
+    /** 条件卡片所属的分支节点编码。 */
+    branchOwnerId?: string
+    branchEdgeId?: string
     assigneeRuleCode?: string
     assigneeRuleParams?: Record<string, unknown>
     assigneeDisplay?: string
@@ -140,19 +148,36 @@ export interface WorkflowProcessEdge {
     id?: string
     source: string
     target: string
+    label?: string
     conditionExpression?: string
+    condition?: WorkflowBranchCondition
+    defaultFlow?: boolean
+}
+
+export interface WorkflowBranchCondition {
+    field: string
+    operator: 'EQ' | 'NE' | 'GT' | 'GTE' | 'LT' | 'LTE' | 'CONTAINS' | 'NOT_CONTAINS'
+    value: unknown
 }
 
 export interface WorkflowProcessModel {
     businessType: string
-    formVersionId?: number
+    formVersionId?: WorkflowId
     nodes: WorkflowProcessNode[]
     edges: WorkflowProcessEdge[]
 }
 
 export interface WorkflowProcessVersion {
-    id: number
-    businessType: string
+    id: WorkflowId
+    definitionId: WorkflowId
+    definitionCode?: string
+    definitionName?: string
+    icon?: string
+    businessType?: string
+    extensionService?: string
+    titleField?: string
+    formVersionId: WorkflowId
+    formVersionNo?: number
     versionNo: number
     versionStatus: string
     modelJson: string
@@ -160,6 +185,7 @@ export interface WorkflowProcessVersion {
     version: number
     publishedBy?: string
     publishedAt?: string
+    createTime?: string
 }
 
 export interface ApprovalRuleDescriptor {

@@ -53,7 +53,7 @@ public class WorkflowApplicationController extends BaseController {
      * @return 申请聚合详情
      */
     @GetMapping("/{applicationId}/detail")
-    public AjaxResult<Object> detail(@PathVariable Long applicationId) {
+    public AjaxResult<?> detail(@PathVariable Long applicationId) {
         return success(detailService.detail(
                 applicationId, String.valueOf(SecurityUtils.getUserId()), SecurityUtils.isAdmin()));
     }

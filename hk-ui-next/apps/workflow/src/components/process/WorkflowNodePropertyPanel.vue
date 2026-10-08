@@ -2,30 +2,37 @@
 import {computed} from 'vue'
 import {SystemButton} from '@hk/ui'
 import SystemSelectField from '../../../../system/src/components/SystemSelectField.vue'
-import type {ApprovalRuleDescriptor, WorkflowFormField, WorkflowProcessNode} from '@hk/core'
+import type {ApprovalRuleDescriptor, WorkflowFormField, WorkflowProcessNode, WorkflowProcessEdge} from '@hk/core'
+import WorkflowBranchConditionEditor from './WorkflowBranchConditionEditor.vue'
 import WorkflowApprovalRuleEditor from './WorkflowApprovalRuleEditor.vue'
 import WorkflowNodePermissionEditor from './WorkflowNodePermissionEditor.vue'
 
 const node = defineModel<WorkflowProcessNode | undefined>('node')
+const edges = defineModel<WorkflowProcessEdge[]>('edges', {required: true})
 const props = defineProps<{
   rules: ApprovalRuleDescriptor[]
   fields: WorkflowFormField[]
+  nodes: WorkflowProcessNode[]
+  enumServicePrefix: string
 }>()
 defineEmits<{remove: []}>()
 const personnelNode = computed(() => node.value && ['APPROVAL', 'COUNTERSIGN', 'CC'].includes(node.value.nodeType))
 const approvalNode = computed(() => node.value && ['APPROVAL', 'COUNTERSIGN'].includes(node.value.nodeType))
+const branchNode = computed(() => node.value?.gatewayRole === 'ROUTE' ? props.nodes.find(item => item.nodeId === node.value?.branchOwnerId) : node.value)
 </script>
 
 <template>
   <aside class="workflow-designer-pane">
     <div class="workflow-designer-pane__header">
       <h2>节点属性</h2>
-      <SystemButton v-if="node && !['START','END'].includes(node.nodeType)" variant="danger" @click="$emit('remove')">删除</SystemButton>
+      <SystemButton v-if="node && !['START','END'].includes(node.nodeType) && node.gatewayRole !== 'JOIN'" variant="danger" @click="$emit('remove')">删除</SystemButton>
     </div>
     <div v-if="node" class="workflow-node-properties">
-      <label class="workflow-field"><span>节点编码</span><input v-model.trim="node.nodeId" class="workflow-input" maxlength="128"></label>
+      <label class="workflow-field"><span>节点编码</span><input :value="node.nodeId" class="workflow-input" readonly></label>
       <label class="workflow-field"><span>节点名称</span><input v-model.trim="node.label" class="workflow-input" maxlength="100"></label>
       <WorkflowApprovalRuleEditor v-if="personnelNode" :node="node" :rules="rules"/>
+      <WorkflowBranchConditionEditor v-if="branchNode && ['CONDITION', 'PARALLEL'].includes(node.nodeType) && node.gatewayRole !== 'JOIN'" v-model:edges="edges"
+                                     :node="branchNode" :selected-edge-id="node.gatewayRole === 'ROUTE' ? node.branchEdgeId : undefined" :nodes="nodes" :fields="fields" :enum-service-prefix="enumServicePrefix"/>
       <template v-if="approvalNode">
         <label v-if="node.nodeType === 'COUNTERSIGN'" class="workflow-field"><span>会签方式</span><SystemSelectField v-model="node.approvalMode" :options="[{value: 'ALL', label: '全部通过'}, {value: 'ANY', label: '任一通过'}]"/></label>
         <section class="workflow-node-actions">
@@ -48,7 +55,7 @@ const approvalNode = computed(() => node.value && ['APPROVAL', 'COUNTERSIGN'].in
 </template>
 
 <style scoped>
-.workflow-node-properties { padding: 14px; display: grid; gap: 13px; }
+.workflow-node-properties { padding: 14px; display: grid; align-content: start; gap: 13px; }
 .workflow-node-actions, .workflow-node-notification { display: grid; gap: 7px; padding-top: 12px; border-top: 1px solid #e1e9ec; color: #47606e; font-size: 13px; }
 .workflow-node-actions label, .workflow-node-notification label { display: flex; align-items: center; gap: 7px; }
 </style>

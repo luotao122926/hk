@@ -74,18 +74,18 @@ public class RoleController extends BaseController {
     }
 
     @GetMapping(value = "/getInfo/{roleId}")
-    public AjaxResult<Object> getInfo(@PathVariable Long roleId) {
+    public AjaxResult<?> getInfo(@PathVariable Long roleId) {
         roleService.checkRoleDataScope(roleId);
         return success(roleConvert.toVoFromDto(roleService.selectRoleDetailById(roleId)));
     }
 
     @GetMapping(value = {"/resourceTree", "/resourceTree/{roleId}"})
-    public AjaxResult<Object> resourceTree(@PathVariable(required = false) Long roleId) {
+    public AjaxResult<?> resourceTree(@PathVariable(required = false) Long roleId) {
         if (roleId != null) {
             roleService.checkRoleDataScope(roleId);
         }
         RoleResourceTree tree = roleService.selectRoleResourceTree(roleId);
-        AjaxResult<Object> ajax = AjaxResult.success();
+        AjaxResult<?> ajax = AjaxResult.success();
         ajax.put("resources", tree.getResources());
         ajax.put("checkedKeys", tree.getCheckedKeys());
         return ajax;
@@ -93,7 +93,7 @@ public class RoleController extends BaseController {
 
     @Log(title = "角色管理", businessType = BusinessType.INSERT)
     @PostMapping("/add")
-    public AjaxResult<Object> add(@Validated @RequestBody RoleDTO role) {
+    public AjaxResult<?> add(@Validated @RequestBody RoleDTO role) {
         Role entity = roleConvert.toEntity(role);
         if (!roleService.checkRoleNameUnique(entity)) {
             return error("新增角色'" + role.getRoleName() + "'失败，角色名称已存在");
@@ -106,7 +106,7 @@ public class RoleController extends BaseController {
 
     @Log(title = "角色管理", businessType = BusinessType.UPDATE)
     @PutMapping("/edit")
-    public AjaxResult<Object> edit(@Validated @RequestBody RoleDTO role) {
+    public AjaxResult<?> edit(@Validated @RequestBody RoleDTO role) {
         Role entity = roleConvert.toEntity(role);
         roleService.checkRoleAllowed(entity);
         roleService.checkRoleDataScope(role.getRoleId());
@@ -121,7 +121,7 @@ public class RoleController extends BaseController {
 
     @Log(title = "角色管理", businessType = BusinessType.UPDATE)
     @PutMapping("/dataScope")
-    public AjaxResult<Object> dataScope(@RequestBody RoleDTO role) {
+    public AjaxResult<?> dataScope(@RequestBody RoleDTO role) {
         roleService.checkRoleAllowed(roleConvert.toEntity(role));
         roleService.checkRoleDataScope(role.getRoleId());
         return toAjax(roleService.authDataScope(role));
@@ -135,7 +135,7 @@ public class RoleController extends BaseController {
      */
     @Log(title = "角色租户权限", businessType = BusinessType.GRANT)
     @PutMapping("/tenantScope")
-    public AjaxResult<Object> tenantScope(@RequestBody RoleDTO role) {
+    public AjaxResult<?> tenantScope(@RequestBody RoleDTO role) {
         roleService.checkRoleAllowed(roleConvert.toEntity(role));
         roleService.checkRoleDataScope(role.getRoleId());
         return toAjax(roleService.authTenantScope(role));
@@ -143,7 +143,7 @@ public class RoleController extends BaseController {
 
     @Log(title = "角色管理", businessType = BusinessType.UPDATE)
     @PutMapping("/changeStatus")
-    public AjaxResult<Object> changeStatus(@RequestBody RoleDTO request) {
+    public AjaxResult<?> changeStatus(@RequestBody RoleDTO request) {
         Role role = roleConvert.toEntity(request);
         roleService.checkRoleAllowed(role);
         roleService.checkRoleDataScope(role.getRoleId());
@@ -153,12 +153,12 @@ public class RoleController extends BaseController {
 
     @Log(title = "角色管理", businessType = BusinessType.DELETE)
     @DeleteMapping("/remove/{roleIds}")
-    public AjaxResult<Object> remove(@PathVariable Long[] roleIds) {
+    public AjaxResult<?> remove(@PathVariable Long[] roleIds) {
         return toAjax(roleService.deleteRoleByIds(roleIds));
     }
 
     @GetMapping("/optionselect")
-    public AjaxResult<Object> optionselect() {
+    public AjaxResult<?> optionselect() {
         return success(roleConvert.toVoList(roleService.selectRoleAll()));
     }
 
@@ -170,7 +170,7 @@ public class RoleController extends BaseController {
      * @return 角色下拉分页数据
      */
     @GetMapping("/options")
-    public AjaxResult<Object> options(RoleDTO query, @RequestParam(defaultValue = "1") Integer pageNum) {
+    public AjaxResult<?> options(RoleDTO query, @RequestParam(defaultValue = "1") Integer pageNum) {
         int currentPage = startOptionPage(pageNum);
         List<Role> list = roleService.selectRoleList(roleConvert.toEntity(query));
         return success(getLabelValuePage(list, currentPage, item ->
@@ -197,35 +197,35 @@ public class RoleController extends BaseController {
 
     @Log(title = "角色管理", businessType = BusinessType.GRANT)
     @PutMapping("/cancelAuthUser")
-    public AjaxResult<Object> cancelAuthUser(@RequestBody UserRoleDTO request) {
+    public AjaxResult<?> cancelAuthUser(@RequestBody UserRoleDTO request) {
         UserRole userRole = userRoleConvert.toEntity(request);
         return toAjax(roleService.deleteAuthUser(userRole));
     }
 
     @Log(title = "角色管理", businessType = BusinessType.GRANT)
     @PutMapping("/cancelAuthUserAll")
-    public AjaxResult<Object> cancelAuthUserAll(Long roleId, Long[] userIds) {
+    public AjaxResult<?> cancelAuthUserAll(Long roleId, Long[] userIds) {
         return toAjax(roleService.deleteAuthUsers(roleId, userIds));
     }
 
     @Log(title = "角色管理", businessType = BusinessType.GRANT)
     @PutMapping("/selectAuthUserAll")
-    public AjaxResult<Object> selectAuthUserAll(Long roleId, Long[] userIds) {
+    public AjaxResult<?> selectAuthUserAll(Long roleId, Long[] userIds) {
         roleService.checkRoleDataScope(roleId);
         return toAjax(roleService.insertAuthUsers(roleId, userIds));
     }
 
     @GetMapping(value = "/deptTree/{roleId}")
-    public AjaxResult<Object> deptTree(@PathVariable Long roleId) {
-        AjaxResult<Object> ajax = AjaxResult.success();
+    public AjaxResult<?> deptTree(@PathVariable Long roleId) {
+        AjaxResult<?> ajax = AjaxResult.success();
         ajax.put("checkedKeys", deptService.selectDeptListByRoleId(roleId));
         ajax.put("depts", deptService.selectDeptTreeList(new Dept()));
         return ajax;
     }
 
     @GetMapping(value = "/systemList/{roleId}")
-    public AjaxResult<Object> systemList(@PathVariable Long roleId) {
-        AjaxResult<Object> ajax = AjaxResult.success();
+    public AjaxResult<?> systemList(@PathVariable Long roleId) {
+        AjaxResult<?> ajax = AjaxResult.success();
         List<System> systems = systemService.selectSystemAll();
         ajax.put("checkedKeys", systemService.selectSystemListByRoleId(roleId));
         ajax.put("systems", systemConvert.toVoList(systems));
@@ -239,10 +239,10 @@ public class RoleController extends BaseController {
      * @return 全部租户及已授权租户标识
      */
     @GetMapping(value = "/tenantList/{roleId}")
-    public AjaxResult<Object> tenantList(@PathVariable Long roleId) {
+    public AjaxResult<?> tenantList(@PathVariable Long roleId) {
         roleService.checkRoleDataScope(roleId);
         RoleDTO role = roleService.selectRoleDetailById(roleId);
-        AjaxResult<Object> ajax = AjaxResult.success();
+        AjaxResult<?> ajax = AjaxResult.success();
         ajax.put("checkedKeys", role == null ? new Long[0] : role.getTenantIds());
         ajax.put("tenants", tenantService.selectTenantList(new com.hk.system.domain.Tenant()));
         return ajax;

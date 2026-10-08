@@ -52,7 +52,7 @@ public class CustomerController extends BaseController {
      * @return 客户详情
      */
     @GetMapping("/getInfo/{id}")
-    public AjaxResult<Object> getInfo(@PathVariable Long id) {
+    public AjaxResult<?> getInfo(@PathVariable Long id) {
         return success(customerConvert.toVo(customerService.getById(id)));
     }
 
@@ -64,7 +64,7 @@ public class CustomerController extends BaseController {
      */
     @Log(title = "客户管理", businessType = BusinessType.INSERT)
     @PostMapping("/add")
-    public AjaxResult<Object> add(@Validated @RequestBody CustomerDTO dto) {
+    public AjaxResult<?> add(@Validated @RequestBody CustomerDTO dto) {
         Customer customer = customerConvert.toEntity(dto);
         if (!customerService.checkCustomerCodeUnique(dto)) {
             return error("新增客户'" + customer.getCustomerName() + "'失败，客户编码已存在");
@@ -81,7 +81,7 @@ public class CustomerController extends BaseController {
      */
     @Log(title = "客户管理", businessType = BusinessType.UPDATE)
     @PutMapping("/edit")
-    public AjaxResult<Object> edit(@Validated @RequestBody CustomerDTO dto) {
+    public AjaxResult<?> edit(@Validated @RequestBody CustomerDTO dto) {
         Customer customer = customerConvert.toEntity(dto);
         if (!customerService.checkCustomerCodeUnique(dto)) {
             return error("修改客户'" + customer.getCustomerName() + "'失败，客户编码已存在");
@@ -98,7 +98,7 @@ public class CustomerController extends BaseController {
      */
     @Log(title = "客户管理", businessType = BusinessType.DELETE)
     @DeleteMapping("/remove/{ids}")
-    public AjaxResult<Object> remove(@PathVariable Long[] ids) {
+    public AjaxResult<?> remove(@PathVariable Long[] ids) {
         return toAjax(customerService.deleteCustomerByIds(ids));
     }
 }

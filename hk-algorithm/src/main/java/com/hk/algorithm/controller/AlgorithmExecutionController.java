@@ -72,7 +72,7 @@ public class AlgorithmExecutionController extends BaseController {
      * @return 算法提交结果
      */
     @PostMapping(value = "/submit", consumes = MediaType.APPLICATION_JSON_VALUE)
-    public AjaxResult<Object> submitInternal(@RequestParam("businessType") AlgorithmBusinessType businessType,
+    public AjaxResult<?> submitInternal(@RequestParam("businessType") AlgorithmBusinessType businessType,
                                      @RequestBody JsonNode businessData) {
         return success(applicationService.submitJson(businessType, businessData));
     }
@@ -87,7 +87,7 @@ public class AlgorithmExecutionController extends BaseController {
 
     @PostMapping(value = "/submitFile", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @ApiWhitelist
-    public AjaxResult<Object> submitFile(@RequestParam("businessType") AlgorithmBusinessType businessType,
+    public AjaxResult<?> submitFile(@RequestParam("businessType") AlgorithmBusinessType businessType,
                                  @RequestPart("file") MultipartFile file) {
         return success(applicationService.submitFile(businessType, file));
     }
@@ -113,7 +113,7 @@ public class AlgorithmExecutionController extends BaseController {
      * @return 算法执行日志详情
      */
     @GetMapping("/detail/{executionId}")
-    public AjaxResult<Object> detail(@PathVariable Long executionId) {
+    public AjaxResult<?> detail(@PathVariable Long executionId) {
         return success(executionLogConvert.toVo(executionService.getRequired(executionId)));
     }
 
@@ -124,7 +124,7 @@ public class AlgorithmExecutionController extends BaseController {
      * @return 终止请求处理结果
      */
     @PostMapping("/terminate/{executionId}")
-    public AjaxResult<Object> terminate(@PathVariable Long executionId) {
+    public AjaxResult<?> terminate(@PathVariable Long executionId) {
         return success(executionCoordinator.terminate(executionId));
     }
 

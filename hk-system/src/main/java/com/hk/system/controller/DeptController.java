@@ -53,7 +53,7 @@ public class DeptController extends BaseController {
      * @return 部门下拉树
      */
     @GetMapping("/treeselect")
-    public AjaxResult<Object> treeselect(DeptDTO query) {
+    public AjaxResult<?> treeselect(DeptDTO query) {
         return success(deptService.selectDeptTreeList(deptConvert.toEntity(query)));
     }
 
@@ -65,7 +65,7 @@ public class DeptController extends BaseController {
      * @return 部门下拉分页数据
      */
     @GetMapping("/options")
-    public AjaxResult<Object> options(DeptDTO query, @RequestParam(defaultValue = "1") Integer pageNum) {
+    public AjaxResult<?> options(DeptDTO query, @RequestParam(defaultValue = "1") Integer pageNum) {
         int currentPage = startOptionPage(pageNum);
         List<Dept> list = deptService.selectDeptList(deptConvert.toEntity(query));
         return success(getLabelValuePage(list, currentPage,
@@ -76,7 +76,7 @@ public class DeptController extends BaseController {
      * 查询部门列表（排除节点）
      */
     @GetMapping("/excludeChild/{deptId}")
-    public AjaxResult<Object> excludeChild(@PathVariable(required = false) Long deptId) {
+    public AjaxResult<?> excludeChild(@PathVariable(required = false) Long deptId) {
         List<Dept> depts = deptService.selectDeptList(new Dept());
         depts.removeIf(d -> d.getDeptId().intValue() == deptId
                 || ArrayUtils.contains(StringUtils.split(d.getAncestors(), ","), deptId + ""));
@@ -87,7 +87,7 @@ public class DeptController extends BaseController {
      * 根据部门编号获取详细信息
      */
     @GetMapping(value = "/getInfo/{deptId}")
-    public AjaxResult<Object> getInfo(@PathVariable Long deptId) {
+    public AjaxResult<?> getInfo(@PathVariable Long deptId) {
         deptService.checkDeptDataScope(deptId);
         return success(deptConvert.toVo(deptService.selectDeptById(deptId)));
     }
@@ -97,7 +97,7 @@ public class DeptController extends BaseController {
      */
     @Log(title = "部门管理", businessType = BusinessType.INSERT)
     @PostMapping("/add")
-    public AjaxResult<Object> add(@Validated @RequestBody DeptDTO request) {
+    public AjaxResult<?> add(@Validated @RequestBody DeptDTO request) {
         Dept dept = deptConvert.toEntity(request);
         if (!deptService.checkDeptNameUnique(dept)) {
             return error("新增部门'" + dept.getDeptName() + "'失败，部门名称已存在");
@@ -111,7 +111,7 @@ public class DeptController extends BaseController {
      */
     @Log(title = "部门管理", businessType = BusinessType.UPDATE)
     @PutMapping("/edit")
-    public AjaxResult<Object> edit(@Validated @RequestBody DeptDTO request) {
+    public AjaxResult<?> edit(@Validated @RequestBody DeptDTO request) {
         Dept dept = deptConvert.toEntity(request);
         Long deptId = dept.getDeptId();
         deptService.checkDeptDataScope(deptId);
@@ -132,7 +132,7 @@ public class DeptController extends BaseController {
      */
     @Log(title = "保存部门排序", businessType = BusinessType.UPDATE)
     @PutMapping("/updateSort")
-    public AjaxResult<Object> updateSort(@RequestBody Map<String, String> params) {
+    public AjaxResult<?> updateSort(@RequestBody Map<String, String> params) {
         String[] deptIds = params.get("deptIds").split(",");
         String[] orderNums = params.get("orderNums").split(",");
         deptService.updateDeptSort(deptIds, orderNums);
@@ -144,7 +144,7 @@ public class DeptController extends BaseController {
      */
     @Log(title = "部门管理", businessType = BusinessType.DELETE)
     @DeleteMapping("/remove/{deptId}")
-    public AjaxResult<Object> remove(@PathVariable Long deptId) {
+    public AjaxResult<?> remove(@PathVariable Long deptId) {
         if (deptService.hasChildByDeptId(deptId)) {
             return warn("存在下级部门，不允许删除");
         }

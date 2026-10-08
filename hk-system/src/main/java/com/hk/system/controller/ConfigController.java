@@ -47,7 +47,7 @@ public class ConfigController extends BaseController {
      * 根据参数编号获取详细信息
      */
     @GetMapping(value = "/getInfo/{configId}")
-    public AjaxResult<Object> getInfo(@PathVariable Long configId) {
+    public AjaxResult<?> getInfo(@PathVariable Long configId) {
         return success(configConvert.toVo(configService.getById(configId)));
     }
 
@@ -55,7 +55,7 @@ public class ConfigController extends BaseController {
      * 根据参数键名查询参数值
      */
     @GetMapping(value = "/getConfigKey/{configKey}")
-    public AjaxResult<Object> getConfigKey(@PathVariable String configKey) {
+    public AjaxResult<?> getConfigKey(@PathVariable String configKey) {
         return success(configService.selectConfigByKey(configKey));
     }
 
@@ -64,7 +64,7 @@ public class ConfigController extends BaseController {
      */
     @Log(title = "参数管理", businessType = BusinessType.INSERT)
     @PostMapping("/add")
-    public AjaxResult<Object> add(@Validated @RequestBody ConfigDTO request) {
+    public AjaxResult<?> add(@Validated @RequestBody ConfigDTO request) {
         Config config = configConvert.toEntity(request);
         if (!configService.checkConfigKeyUnique(config)) {
             return error("新增参数'" + config.getConfigName() + "'失败，参数键名已存在");
@@ -78,7 +78,7 @@ public class ConfigController extends BaseController {
      */
     @Log(title = "参数管理", businessType = BusinessType.UPDATE)
     @PutMapping("/edit")
-    public AjaxResult<Object> edit(@Validated @RequestBody ConfigDTO request) {
+    public AjaxResult<?> edit(@Validated @RequestBody ConfigDTO request) {
         Config config = configConvert.toEntity(request);
         if (!configService.checkConfigKeyUnique(config)) {
             return error("修改参数'" + config.getConfigName() + "'失败，参数键名已存在");
@@ -92,7 +92,7 @@ public class ConfigController extends BaseController {
      */
     @Log(title = "参数管理", businessType = BusinessType.DELETE)
     @DeleteMapping("/remove/{configIds}")
-    public AjaxResult<Object> remove(@PathVariable Long[] configIds) {
+    public AjaxResult<?> remove(@PathVariable Long[] configIds) {
         configService.deleteConfigByIds(configIds);
         return success();
     }
@@ -102,7 +102,7 @@ public class ConfigController extends BaseController {
      */
     @Log(title = "参数管理", businessType = BusinessType.CLEAN)
     @DeleteMapping("/refreshCache")
-    public AjaxResult<Object> refreshCache() {
+    public AjaxResult<?> refreshCache() {
         configService.resetConfigCache();
         return success();
     }

@@ -75,7 +75,7 @@ public class JobGroupController extends BaseController {
 	 * @return 执行器下拉分页数据
 	 */
 	@GetMapping("/options")
-	public AjaxResult<Object> options(@RequestParam(defaultValue = "1") Integer pageNum) {
+	public AjaxResult<?> options(@RequestParam(defaultValue = "1") Integer pageNum) {
 		int currentPage = startOptionPage(pageNum);
 		List<JobGroup> list = jobGroupMapper.findAll();
 		return success(getLabelValuePage(list, currentPage,

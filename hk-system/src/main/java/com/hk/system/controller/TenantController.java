@@ -61,7 +61,7 @@ public class TenantController extends BaseController {
      * @return 租户下拉分页数据
      */
     @GetMapping("/options")
-    public AjaxResult<Object> options(TenantDTO query, @RequestParam(defaultValue = "1") Integer pageNum) {
+    public AjaxResult<?> options(TenantDTO query, @RequestParam(defaultValue = "1") Integer pageNum) {
         int currentPage = startOptionPage(pageNum);
         List<Tenant> list = tenantService.selectTenantList(tenantConvert.toEntity(query));
         return success(getLabelValuePage(list, currentPage, item ->
@@ -74,7 +74,7 @@ public class TenantController extends BaseController {
      * @return 可访问租户列表
      */
     @GetMapping("/accessible")
-    public AjaxResult<Object> accessible() {
+    public AjaxResult<?> accessible() {
         return success(tenantService.selectAccessibleTenants(SecurityUtils.getUserId()));
     }
 
@@ -85,7 +85,7 @@ public class TenantController extends BaseController {
      * @return 租户详情
      */
     @GetMapping("/getInfo/{tenantId}")
-    public AjaxResult<Object> getInfo(@PathVariable Long tenantId) {
+    public AjaxResult<?> getInfo(@PathVariable Long tenantId) {
         return success(tenantService.getById(tenantId));
     }
 
@@ -97,7 +97,7 @@ public class TenantController extends BaseController {
      */
     @Log(title = "租户管理", businessType = BusinessType.INSERT)
     @PostMapping("/add")
-    public AjaxResult<Object> add(@Validated @RequestBody TenantDTO request) {
+    public AjaxResult<?> add(@Validated @RequestBody TenantDTO request) {
         Tenant tenant = tenantConvert.toEntity(request);
         if (!tenantService.checkTenantCodeUnique(tenant)) {
             return error("新增租户失败，租户编码已存在");
@@ -117,7 +117,7 @@ public class TenantController extends BaseController {
      */
     @Log(title = "租户管理", businessType = BusinessType.UPDATE)
     @PutMapping("/edit")
-    public AjaxResult<Object> edit(@Validated @RequestBody TenantDTO request) {
+    public AjaxResult<?> edit(@Validated @RequestBody TenantDTO request) {
         Tenant tenant = tenantConvert.toEntity(request);
         if (!tenantService.checkTenantCodeUnique(tenant)) {
             return error("修改租户失败，租户编码已存在");
@@ -137,7 +137,7 @@ public class TenantController extends BaseController {
      */
     @Log(title = "租户管理", businessType = BusinessType.DELETE)
     @DeleteMapping("/remove/{tenantIds}")
-    public AjaxResult<Object> remove(@PathVariable Long[] tenantIds) {
+    public AjaxResult<?> remove(@PathVariable Long[] tenantIds) {
         return toAjax(tenantService.deleteTenantByIds(tenantIds));
     }
 }

@@ -33,7 +33,7 @@ public class UserFavoritePageController extends BaseController {
      * @return 收藏页面列表
      */
     @GetMapping("/pages")
-    public AjaxResult<Object> pages() {
+    public AjaxResult<?> pages() {
         return success(userFavoritePageService.selectAccessibleFavorites(
                 SecurityUtils.getUserId(), SecurityUtils.getPermissionResource()));
     }
@@ -46,7 +46,7 @@ public class UserFavoritePageController extends BaseController {
      */
     @Log(title = "页面收藏", businessType = BusinessType.INSERT)
     @PostMapping("/add")
-    public AjaxResult<Object> add(@Validated @RequestBody UserFavoritePageDTO request) {
+    public AjaxResult<?> add(@Validated @RequestBody UserFavoritePageDTO request) {
         return success(userFavoritePageService.addFavorite(
                 SecurityUtils.getUserId(), SecurityUtils.getPermissionResource(), request));
     }
@@ -59,7 +59,7 @@ public class UserFavoritePageController extends BaseController {
      */
     @Log(title = "页面收藏", businessType = BusinessType.DELETE)
     @DeleteMapping("/remove/{favoriteId}")
-    public AjaxResult<Object> remove(@PathVariable Long favoriteId) {
+    public AjaxResult<?> remove(@PathVariable Long favoriteId) {
         return toAjax(userFavoritePageService.removeFavorite(SecurityUtils.getUserId(), favoriteId));
     }
 

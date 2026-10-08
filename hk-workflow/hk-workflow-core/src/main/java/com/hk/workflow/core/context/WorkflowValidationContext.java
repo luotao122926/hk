@@ -10,6 +10,7 @@ import java.util.Map;
  * 工作流提交校验上下文。
  *
  * @param businessType      业务类型
+ * @param processVersionId  已发布流程版本标识
  * @param businessId        全局业务标识
  * @param title             申请标题
  * @param formData          表单数据
@@ -18,10 +19,11 @@ import java.util.Map;
  * @param requestId         请求幂等标识
  * @param operator          操作人
  * @author hk
- * @date 2026-09-21 20:30:00
+ * @date 2026-10-08 11:01:10
  */
 public record WorkflowValidationContext(
         String businessType,
+        Long processVersionId,
         String businessId,
         String title,
         Map<String, Object> formData,

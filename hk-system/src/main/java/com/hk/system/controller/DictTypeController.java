@@ -44,7 +44,7 @@ public class DictTypeController extends BaseController {
      * 查询字典类型详细
      */
     @GetMapping(value = "/getInfo/{dictId}")
-    public AjaxResult<Object> getInfo(@PathVariable Long dictId) {
+    public AjaxResult<?> getInfo(@PathVariable Long dictId) {
         return success(dictTypeConvert.toVo(dictTypeService.getById(dictId)));
     }
 
@@ -53,7 +53,7 @@ public class DictTypeController extends BaseController {
      */
     @Log(title = "字典类型", businessType = BusinessType.INSERT)
     @PostMapping("/add")
-    public AjaxResult<Object> add(@Validated @RequestBody DictTypeDTO request) {
+    public AjaxResult<?> add(@Validated @RequestBody DictTypeDTO request) {
         DictType dict = dictTypeConvert.toEntity(request);
         if (!dictTypeService.checkDictTypeUnique(dict)) {
             return error("新增字典'" + dict.getDictName() + "'失败，字典类型已存在");
@@ -67,7 +67,7 @@ public class DictTypeController extends BaseController {
      */
     @Log(title = "字典类型", businessType = BusinessType.UPDATE)
     @PutMapping("/edit")
-    public AjaxResult<Object> edit(@Validated @RequestBody DictTypeDTO request) {
+    public AjaxResult<?> edit(@Validated @RequestBody DictTypeDTO request) {
         DictType dict = dictTypeConvert.toEntity(request);
         if (!dictTypeService.checkDictTypeUnique(dict)) {
             return error("修改字典'" + dict.getDictName() + "'失败，字典类型已存在");
@@ -81,7 +81,7 @@ public class DictTypeController extends BaseController {
      */
     @Log(title = "字典类型", businessType = BusinessType.DELETE)
     @DeleteMapping("/remove/{dictIds}")
-    public AjaxResult<Object> remove(@PathVariable Long[] dictIds) {
+    public AjaxResult<?> remove(@PathVariable Long[] dictIds) {
         dictTypeService.deleteDictTypeByIds(dictIds);
         return success();
     }
@@ -91,7 +91,7 @@ public class DictTypeController extends BaseController {
      */
     @Log(title = "字典类型", businessType = BusinessType.CLEAN)
     @DeleteMapping("/refreshCache")
-    public AjaxResult<Object> refreshCache() {
+    public AjaxResult<?> refreshCache() {
         dictTypeService.resetDictCache();
         return success();
     }
@@ -100,7 +100,7 @@ public class DictTypeController extends BaseController {
      * 获取字典选择框列表
      */
     @GetMapping("/optionselect")
-    public AjaxResult<Object> optionselect() {
+    public AjaxResult<?> optionselect() {
         List<DictType> dictTypes = dictTypeService.selectDictTypeAll();
         return success(dictTypeConvert.toVoList(dictTypes));
     }
@@ -113,7 +113,7 @@ public class DictTypeController extends BaseController {
      * @return 字典类型下拉分页数据
      */
     @GetMapping("/options")
-    public AjaxResult<Object> options(DictTypeDTO query, @RequestParam(defaultValue = "1") Integer pageNum) {
+    public AjaxResult<?> options(DictTypeDTO query, @RequestParam(defaultValue = "1") Integer pageNum) {
         int currentPage = startOptionPage(pageNum);
         List<DictType> list = dictTypeService.selectDictTypeList(dictTypeConvert.toEntity(query));
         return success(getLabelValuePage(list, currentPage, item ->

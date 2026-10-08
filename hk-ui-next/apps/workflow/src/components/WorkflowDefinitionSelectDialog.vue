@@ -8,29 +8,30 @@ import SystemSelectField from '../../../system/src/components/SystemSelectField.
 const props = withDefaults(defineProps<{
   open: boolean
   title: string
-  options: LabelValue<string>[]
+  options: LabelValue<string | number>[]
   loading?: boolean
   confirmText?: string
 }>(), {options: () => [], loading: false, confirmText: '进入设计'})
 
 const emit = defineEmits<{
   close: []
-  confirm: [businessType: string]
+  confirm: [definitionCode: string | number]
 }>()
 
-const selectedBusinessType = shallowRef<string | null>(null)
+const selectedDefinitionId = shallowRef<string | number | null>(null)
 const errorMessage = shallowRef('')
+
 function confirm() {
-  if (!selectedBusinessType.value) {
-    errorMessage.value = '请选择业务类型'
+  if (selectedDefinitionId.value === null) {
+    errorMessage.value = '请选择流程定义'
     return
   }
-  emit('confirm', selectedBusinessType.value)
+  emit('confirm', selectedDefinitionId.value)
 }
 
 watch(() => props.open, open => {
   if (!open) return
-  selectedBusinessType.value = null
+  selectedDefinitionId.value = null
   errorMessage.value = ''
 })
 </script>
@@ -40,17 +41,17 @@ watch(() => props.open, open => {
                 @close="emit('close')" @submit="confirm">
     <div class="system-dialog-grid system-dialog-grid--single">
       <label class="system-dialog-field">
-        <span>业务类型</span>
-        <SystemSelectField v-model="selectedBusinessType" :disabled="loading" :options="options"
-                           placeholder="请选择业务类型"/>
+        <span>流程定义</span>
+        <SystemSelectField v-model="selectedDefinitionId" :disabled="loading" :options="options"
+                           placeholder="请选择流程定义"/>
       </label>
     </div>
-    <p v-if="!loading && options.length === 0" class="system-dialog-empty">暂无可用的业务类型枚举</p>
+    <p v-if="!loading && options.length === 0" class="system-dialog-empty">暂无启用的流程定义</p>
     <p v-if="errorMessage" class="system-dialog-error">{{ errorMessage }}</p>
     <template #footer>
       <SystemButton size="dialog" variant="ghost" @click="emit('close')">取消</SystemButton>
-      <SystemButton :disabled="loading || selectedBusinessType === null || options.length === 0" size="dialog" variant="primary"
-                    @click="confirm">
+      <SystemButton :disabled="loading || selectedDefinitionId === null || options.length === 0"
+                    size="dialog" variant="primary" @click="confirm">
         {{ confirmText }}
       </SystemButton>
     </template>

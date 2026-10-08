@@ -10,7 +10,7 @@ import java.util.Map;
  * 业务侧工作流提交命令。
  *
  * @author hk
- * @date 2026-09-21 20:30:00
+ * @date 2026-10-08 11:01:10
  */
 public final class WorkflowSubmitCommand {
 
@@ -18,6 +18,11 @@ public final class WorkflowSubmitCommand {
      * 业务类型。
      */
     private final String businessType;
+
+    /**
+     * 已发布流程版本标识。
+     */
+    private final Long processVersionId;
 
     /**
      * 全局业务标识。
@@ -46,6 +51,7 @@ public final class WorkflowSubmitCommand {
 
     private WorkflowSubmitCommand(Builder builder) {
         this.businessType = builder.businessType;
+        this.processVersionId = builder.processVersionId;
         this.businessId = builder.businessId;
         this.formData = builder.formData == null ? Map.of() : Map.copyOf(builder.formData);
         this.displayData = builder.displayData == null ? Map.of() : Map.copyOf(builder.displayData);
@@ -69,6 +75,15 @@ public final class WorkflowSubmitCommand {
      */
     public String businessType() {
         return businessType;
+    }
+
+    /**
+     * 获取已发布流程版本标识。
+     *
+     * @return 流程版本标识
+     */
+    public Long processVersionId() {
+        return processVersionId;
     }
 
     /**
@@ -135,7 +150,7 @@ public final class WorkflowSubmitCommand {
      * 工作流提交命令构建器。
      *
      * @author hk
-     * @date 2026-09-21 20:30:00
+     * @date 2026-10-08 11:01:10
      */
     public static final class Builder {
 
@@ -143,6 +158,11 @@ public final class WorkflowSubmitCommand {
          * 业务类型。
          */
         private String businessType;
+
+        /**
+         * 已发布流程版本标识。
+         */
+        private Long processVersionId;
 
         /**
          * 全局业务标识。
@@ -180,6 +200,17 @@ public final class WorkflowSubmitCommand {
          */
         public Builder businessType(String value) {
             this.businessType = value;
+            return this;
+        }
+
+        /**
+         * 设置已发布流程版本标识。
+         *
+         * @param value 流程版本标识
+         * @return 当前构建器
+         */
+        public Builder processVersionId(Long value) {
+            this.processVersionId = value;
             return this;
         }
 

@@ -2,7 +2,6 @@ package com.hk.workflow.domain.dto;
 
 import com.hk.common.core.web.domain.BaseDTO;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -10,7 +9,7 @@ import lombok.Setter;
  * 工作流表单版本请求对象。
  *
  * @author hk
- * @date 2026-09-23 09:45:00
+ * @date 2026-10-08 11:01:10
  */
 @Getter
 @Setter
@@ -22,11 +21,14 @@ public class WorkflowFormVersionDTO extends BaseDTO {
     private Long id;
 
     /**
-     * 业务类型编码。
+     * 所属流程定义标识；后端允许使用稳定编码解析该关系。
      */
-    @NotBlank(message = "业务类型不能为空")
-    @Size(max = 64, message = "业务类型不能超过64个字符")
-    private String businessType;
+    private Long definitionId;
+
+    /**
+     * 流程定义稳定编码，用于避免前端传递雪花主键时的 JavaScript 精度损失。
+     */
+    private String definitionCode;
 
     /**
      * 表单版本号。

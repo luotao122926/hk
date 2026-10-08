@@ -11,7 +11,7 @@ import java.util.Map;
 /**
  * 发往中心工作流服务的提交请求。
  *
- * @param businessType      业务类型
+ * @param processVersionId  已发布流程版本标识
  * @param businessId        全局业务标识
  * @param title             申请标题
  * @param formData          表单数据
@@ -23,10 +23,10 @@ import java.util.Map;
  * @param applicantDeptId   发起人部门标识
  * @param traceId           链路追踪标识
  * @author hk
- * @date 2026-09-22 15:10:00
+ * @date 2026-10-08 11:01:10
  */
 public record WorkflowSubmitRequest(
-        String businessType,
+        Long processVersionId,
         String businessId,
         String title,
         Map<String, Object> formData,
@@ -56,7 +56,8 @@ public record WorkflowSubmitRequest(
     public static WorkflowSubmitRequest from(WorkflowValidationContext context) {
         WorkflowOperator operator = context.operator();
         return new WorkflowSubmitRequest(
-                context.businessType(), context.businessId(), context.title(), context.formData(), context.displayData(),
+                context.processVersionId(), context.businessId(), context.title(),
+                context.formData(), context.displayData(),
                 context.starterSelections(), context.requestId(), operator.userId(), operator.userName(),
                 operator.departmentId(), operator.traceId());
     }

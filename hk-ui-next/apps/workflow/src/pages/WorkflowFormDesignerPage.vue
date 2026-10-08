@@ -1,50 +1,58 @@
 <script setup lang="ts">
-import {onMounted, reactive, ref, shallowRef} from 'vue'
+import {computed, onMounted, reactive, ref, shallowRef} from 'vue'
 import {runtimeEnv} from '@hk/config/runtime'
 import {
-  listWorkflowBusinessTypes,
+  formatDisplayTime,
+  listWorkflowDefinitions,
+  listWorkflowForms,
   showError,
-  type WorkflowBusinessType
+  type WorkflowBusinessDefinition,
+  type WorkflowFormVersion
 } from '@hk/core'
 import {SystemButton} from '@hk/ui'
 import SystemDynamicQueryBar from '../../../system/src/components/SystemDynamicQueryBar.vue'
 import SystemPagination from '../../../system/src/components/SystemPagination.vue'
-import WorkflowBusinessTypeSelectDialog from '../components/WorkflowBusinessTypeSelectDialog.vue'
+import WorkflowDefinitionSelectDialog from '../components/WorkflowDefinitionSelectDialog.vue'
 import WorkflowFormDesignerWorkspace from '../components/form/WorkflowFormDesignerWorkspace.vue'
 import {useWorkflowBusinessTypeOptions} from '../composables/useWorkflowBusinessTypeOptions'
 import {useWorkflowTableColumns} from '../composables/useWorkflowTableColumns'
 
-interface WorkflowBusinessTypeQuery extends Record<string, unknown> {
+interface WorkflowDefinitionQuery extends Record<string, unknown> {
   pageNum: number
   pageSize: number
 }
 
-const rows = ref<WorkflowBusinessType[]>([])
+const rows = ref<WorkflowFormVersion[]>([])
 const total = ref(0)
 const loading = ref(false)
-const selectedBusiness = ref<WorkflowBusinessType | null>(null)
+const selectedBusiness = ref<WorkflowBusinessDefinition | null>(null)
+const definitionCatalog = ref<WorkflowBusinessDefinition[]>([])
 const createDialogOpen = shallowRef(false)
 const startNewDesign = shallowRef(false)
-const query = reactive<WorkflowBusinessTypeQuery>({pageNum: 1, pageSize: 10})
+const selectedVersionId = shallowRef<WorkflowFormVersion['id']>()
+const selectedVersionNo = shallowRef<number>()
+const query = reactive<WorkflowDefinitionQuery>({pageNum: 1, pageSize: 10})
 const {
-  options: businessTypeOptions,
-  loading: businessTypeOptionsLoading,
   load: loadBusinessTypeOptions,
   getLabel: getBusinessTypeLabel
 } = useWorkflowBusinessTypeOptions()
 const {visibleColumns, pageAccess} = useWorkflowTableColumns([
   {code: 'businessType', label: '业务类型'},
-  {code: 'businessName', label: '业务名称'},
-  {code: 'formCode', label: '表单编码'},
-  {code: 'formName', label: '表单名称'},
-  {code: 'currentFormVersionNo', label: '当前版本'},
-  {code: 'status', label: '状态'}
+  {code: 'definitionCode', label: '定义编码'},
+  {code: 'definitionName', label: '定义名称'},
+  {code: 'versionNo', label: '表单版本'},
+  {code: 'versionStatus', label: '版本状态'},
+  {code: 'createTime', label: '创建时间'}
 ])
+const definitionOptions = computed(() => definitionCatalog.value.map(item => ({
+  value: item.definitionCode,
+  label: `${item.definitionName}（${item.definitionCode}）`
+})))
 
 async function load() {
   loading.value = true
   try {
-    const response = await listWorkflowBusinessTypes(query)
+    const response = await listWorkflowForms(query)
     rows.value = response.rows || []
     total.value = response.total || 0
   } catch (cause) {
@@ -70,30 +78,49 @@ async function handleReset() {
   await load()
 }
 
-function openDesigner(row: WorkflowBusinessType) {
+function openDesigner(row: WorkflowFormVersion) {
   createDialogOpen.value = false
   startNewDesign.value = false
-  selectedBusiness.value = row
+  selectedVersionId.value = row.id
+  selectedVersionNo.value = row.versionNo
+  selectedBusiness.value = {
+    id: row.definitionId,
+    businessType: row.businessType || '',
+    definitionCode: row.definitionCode || '',
+    definitionName: row.definitionName || '',
+    extensionService: row.extensionService || '',
+    titleField: '',
+    status: '0',
+    version: 0
+  }
 }
 
-async function openNewDesigner(businessType: string) {
-  try {
-    const response = await listWorkflowBusinessTypes({businessType, pageNum: 1, pageSize: 1})
-    const business = response.rows?.find(item => item.businessType === businessType && item.status === '0')
-    if (!business) {
-      await showError('请先在流程定义中新增并启用该业务类型')
-      return
-    }
+async function openNewDesigner(selectedDefinitionCode: string | number) {
+  const definitionCode = String(selectedDefinitionCode)
+  const definition = definitionCatalog.value.find(item => item.definitionCode === definitionCode)
+  if (definition) {
     createDialogOpen.value = false
     startNewDesign.value = true
-    selectedBusiness.value = business
+    selectedVersionId.value = undefined
+    selectedVersionNo.value = undefined
+    selectedBusiness.value = definition
+  }
+}
+
+async function openCreateDialog() {
+  try {
+    const response = await listWorkflowDefinitions({status: '0', pageNum: 1, pageSize: 200})
+    definitionCatalog.value = response.rows || []
+    createDialogOpen.value = true
   } catch (cause) {
-    await showError(cause instanceof Error ? cause.message : '业务类型定义加载失败')
+    await showError(cause instanceof Error ? cause.message : '流程定义加载失败')
   }
 }
 
 async function closeDesigner() {
   selectedBusiness.value = null
+  selectedVersionId.value = undefined
+  selectedVersionNo.value = undefined
   await load()
 }
 
@@ -106,10 +133,14 @@ onMounted(async () => {
   <main class="workflow-form-page-root">
     <WorkflowFormDesignerWorkspace
         v-if="selectedBusiness"
-        :business-name="selectedBusiness.businessName"
+        :definition-id="selectedBusiness.id"
+        :definition-code="selectedBusiness.definitionCode"
+        :definition-name="selectedBusiness.definitionName"
         :business-type="selectedBusiness.businessType"
         :extension-service="selectedBusiness.extensionService"
         :start-new="startNewDesign"
+        :initial-version-id="selectedVersionId"
+        :initial-version-no="selectedVersionNo"
         @back="closeDesigner"
     />
 
@@ -118,7 +149,7 @@ onMounted(async () => {
         <SystemDynamicQueryBar :enum-service-prefix="runtimeEnv.prefixes.workflow" :loading="loading" :query="query"
                                @reset="handleReset" @search="handleSearch">
           <template #actions>
-            <SystemButton data-button-name="新增" variant="primary" @click="createDialogOpen = true">新增</SystemButton>
+            <SystemButton data-button-name="新增" variant="primary" @click="openCreateDialog">新增</SystemButton>
           </template>
         </SystemDynamicQueryBar>
       </div>
@@ -133,14 +164,14 @@ onMounted(async () => {
             </tr>
             </thead>
             <tbody>
-            <tr v-for="row in rows" :key="row.id">
+            <tr v-for="row in rows" :key="`${row.definitionCode || row.definitionId}-${row.versionNo}`">
               <template v-for="column in visibleColumns" :key="column.code">
                 <td v-if="column.code === 'businessType'">{{ getBusinessTypeLabel(row.businessType) }}</td>
-                <td v-else-if="column.code === 'businessName'">{{ row.businessName }}</td>
-                <td v-else-if="column.code === 'formCode'">{{ row.formCode }}</td>
-                <td v-else-if="column.code === 'formName'">{{ row.formName }}</td>
-                <td v-else-if="column.code === 'currentFormVersionNo'">{{ row.currentFormVersionNo ? `v${row.currentFormVersionNo}` : '未设计' }}</td>
-                <td v-else-if="column.code === 'status'"><span class="workflow-badge" :class="{'workflow-badge--active': row.status === '0'}">{{ row.status === '0' ? '启用' : '停用' }}</span></td>
+                <td v-else-if="column.code === 'definitionCode'">{{ row.definitionCode }}</td>
+                <td v-else-if="column.code === 'definitionName'">{{ row.definitionName }}</td>
+                <td v-else-if="column.code === 'versionNo'">v{{ row.versionNo }}</td>
+                <td v-else-if="column.code === 'versionStatus'"><span class="workflow-badge" :class="{'workflow-badge--active': row.versionStatus === 'PUBLISHED'}">{{ row.versionStatus === 'PUBLISHED' ? '已发布' : '草稿' }}</span></td>
+                <td v-else-if="column.code === 'createTime'">{{ formatDisplayTime(row.createTime) }}</td>
               </template>
               <td class="workflow-row-actions">
                 <SystemButton data-button-name="编辑" variant="ghost" @click="openDesigner(row)">编辑</SystemButton>
@@ -148,14 +179,14 @@ onMounted(async () => {
             </tr>
             </tbody>
           </table>
-          <div v-if="!loading && rows.length === 0" class="workflow-empty">暂无表单定义</div>
+          <div v-if="!loading && rows.length === 0" class="workflow-empty">暂无表单设计</div>
         </div>
         <SystemPagination v-model:page-num="query.pageNum" v-model:page-size="query.pageSize" :total="total" @change="load"/>
       </div>
 
-      <WorkflowBusinessTypeSelectDialog :loading="businessTypeOptionsLoading" :open="createDialogOpen"
-                                        :options="businessTypeOptions" title="选择表单业务类型"
-                                        @close="createDialogOpen = false" @confirm="openNewDesigner"/>
+      <WorkflowDefinitionSelectDialog :open="createDialogOpen" :options="definitionOptions"
+                                      title="选择流程定义" @close="createDialogOpen = false"
+                                      @confirm="openNewDesigner"/>
     </section>
   </main>
 </template>

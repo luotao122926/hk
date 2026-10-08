@@ -1,24 +1,24 @@
 import {computed, ref, shallowRef} from 'vue'
 import {
   listApprovalRules,
-  listWorkflowBusinessTypes,
-  listWorkflowFormVersions,
+  listPublishedWorkflowFormVersions,
   listWorkflowProcessVersions,
   publishWorkflowDesign,
   saveWorkflowProcessDraft,
   showError,
   showNotice,
   type ApprovalRuleDescriptor,
-  type WorkflowDesignBusinessContext,
+  type WorkflowDefinitionContext,
   type WorkflowFormField,
   type WorkflowFormVersion,
   type WorkflowProcessModel,
   type WorkflowProcessNode,
   type WorkflowProcessVersion
 } from '@hk/core'
+import {appendBranch, insertProcessNode, layoutProcess, removeProcessNode} from '../utils/workflow-process-graph'
 
 function createInitialModel(businessType = ''): WorkflowProcessModel {
-  return {
+  const model: WorkflowProcessModel = {
     businessType,
     nodes: [
       {nodeId: 'start', nodeType: 'START', label: '发起申请', position: {x: 40, y: 42}},
@@ -38,6 +38,8 @@ function createInitialModel(businessType = ''): WorkflowProcessModel {
     ],
     edges: [{source: 'start', target: 'approval1'}, {source: 'approval1', target: 'end'}]
   }
+  layoutProcess(model)
+  return model
 }
 
 function normalizeModel(source: WorkflowProcessModel): WorkflowProcessModel {
@@ -76,27 +78,29 @@ function normalizeModel(source: WorkflowProcessModel): WorkflowProcessModel {
 }
 
 export function useWorkflowProcessDesigner() {
-  const business = shallowRef<WorkflowDesignBusinessContext | null>(null)
+  const business = shallowRef<WorkflowDefinitionContext | null>(null)
   const rules = ref<ApprovalRuleDescriptor[]>([])
   const formVersions = ref<WorkflowFormVersion[]>([])
   const processVersions = ref<WorkflowProcessVersion[]>([])
-  const draftId = shallowRef<number>()
+  const draftId = shallowRef<WorkflowProcessVersion['id']>()
   const draftVersion = shallowRef<number>()
+  const selectedVersion = shallowRef<WorkflowProcessVersion>()
+  const selectedFormVersionId = shallowRef<WorkflowFormVersion['id']>()
   const selectedIndex = shallowRef(1)
   const loading = shallowRef(false)
   const saving = shallowRef(false)
   const publishing = shallowRef(false)
   const model = ref<WorkflowProcessModel>(createInitialModel())
+  const readOnly = computed(() => selectedVersion.value?.versionStatus === 'PUBLISHED')
 
   const selected = computed({
     get: () => model.value.nodes[selectedIndex.value],
     set: (node: WorkflowProcessNode | undefined) => {
-      if (node) model.value.nodes[selectedIndex.value] = node
+      if (node && !readOnly.value) model.value.nodes[selectedIndex.value] = node
     }
   })
   const formFields = computed<WorkflowFormField[]>(() => {
-    const version = formVersions.value.find(item => item.versionStatus === 'DRAFT')
-      || formVersions.value.find(item => item.id === business.value?.currentFormVersionId)
+    const version = formVersions.value.find(item => item.id === selectedFormVersionId.value)
     if (!version) return []
     try {
       return (JSON.parse(version.formSchemaJson).fields || []) as WorkflowFormField[]
@@ -105,80 +109,95 @@ export function useWorkflowProcessDesigner() {
     }
   })
   const currentVersionLabel = computed(() => {
-    const draft = processVersions.value.find(item => item.id === draftId.value)
-    if (draft) return `草稿 v${draft.versionNo}`
-    const published = processVersions.value.find(item => item.id === business.value?.currentProcessVersionId)
-    return published ? `基于已发布 v${published.versionNo}` : '新流程'
+    const version = selectedVersion.value
+    return version ? `v${version.versionNo} · ${version.versionStatus === 'DRAFT' ? '草稿' : '已发布'}` : '新流程'
   })
 
-  function rebuildEdges() {
-    model.value.edges = model.value.nodes.slice(0, -1)
-      .map((node, index) => ({source: node.nodeId, target: model.value.nodes[index + 1].nodeId}))
-  }
-
   function updateEdges(edges: WorkflowProcessModel['edges']) {
+    if (readOnly.value) return
     model.value.edges = edges
   }
 
   function addNode(type: WorkflowProcessNode['nodeType'], position?: NonNullable<WorkflowProcessNode['position']>) {
-    const endIndex = Math.max(1, model.value.nodes.findIndex(node => node.nodeType === 'END'))
-    let sequence = model.value.nodes.length
-    while (model.value.nodes.some(node => node.nodeId === `${type.toLowerCase()}${sequence}`)) sequence += 1
-    const labels: Partial<Record<WorkflowProcessNode['nodeType'], string>> = {
-      APPROVAL: '审批',
-      COUNTERSIGN: '会签',
-      CC: '抄送',
-      CONDITION: '条件分支',
-      PARALLEL: '并行分支'
-    }
-    const node: WorkflowProcessNode = {
-      nodeId: `${type.toLowerCase()}${sequence}`,
-      nodeType: type,
-      label: labels[type] || type,
-      assigneeRuleCode: ['APPROVAL', 'COUNTERSIGN', 'CC'].includes(type) ? 'SPECIFIED_USERS' : undefined,
-      assigneeRuleParams: ['APPROVAL', 'COUNTERSIGN', 'CC'].includes(type) ? {userIds: []} : undefined,
-      assigneeDisplay: ['APPROVAL', 'COUNTERSIGN', 'CC'].includes(type) ? '指定人员' : undefined,
-      allowedActions: ['APPROVAL', 'COUNTERSIGN'].includes(type) ? ['APPROVE', 'REJECT_END'] : [],
-      fieldPermissions: {},
-      approvalMode: type === 'COUNTERSIGN' ? 'ALL' : undefined,
-      multiInstanceMode: type === 'COUNTERSIGN' ? 'PARALLEL' : undefined,
-      notificationPolicy: {onEnter: true, channels: []}
-    }
-    node.position = position || {x: 40 + (sequence % 3) * 230, y: 42 + Math.floor(sequence / 3) * 150}
-    model.value.nodes.splice(endIndex, 0, node)
-    selectedIndex.value = endIndex
-    rebuildEdges()
+    if (readOnly.value) return
+    const selectedNode = selected.value
+    let edgeIndex = selectedNode ? model.value.edges.findIndex(edge => edge.source === selectedNode.nodeId) : -1
+    if (edgeIndex < 0) edgeIndex = model.value.edges.findIndex(edge => model.value.nodes.some(node => node.nodeId === edge.target && node.nodeType === 'END'))
+    insertNode(edgeIndex, type)
+    if (position && selected.value && !['CONDITION', 'PARALLEL'].includes(type)) selected.value.position = position
   }
 
-  function removeSelected() {
-    const node = selected.value
-    if (!node || ['START', 'END'].includes(node.nodeType)) return
-    model.value.nodes.splice(selectedIndex.value, 1)
-    selectedIndex.value = Math.max(0, selectedIndex.value - 1)
-    rebuildEdges()
+  function insertNode(edgeIndex: number, type: WorkflowProcessNode['nodeType'], label?: string) {
+    if (readOnly.value) return
+    const id = insertProcessNode(model.value, edgeIndex, type, label)
+    if (id) selectedIndex.value = model.value.nodes.findIndex(node => node.nodeId === id)
   }
 
-  async function loadWorkspace(nextBusiness: WorkflowDesignBusinessContext, startNew = false) {
+  function addBranch(splitId: string) {
+    if (readOnly.value) return
+    const id = appendBranch(model.value, splitId)
+    layoutProcess(model.value)
+    if (id) selectedIndex.value = model.value.nodes.findIndex(node => node.nodeId === id)
+  }
+
+  function autoLayout() {
+    if (!readOnly.value) layoutProcess(model.value)
+  }
+
+  async function removeSelected() {
+    if (readOnly.value || !selected.value) return
+    try {
+      if (removeProcessNode(model.value, selected.value.nodeId)) selectedIndex.value = 0
+    } catch (cause) {
+      await showError(cause instanceof Error ? cause.message : '节点删除失败')
+    }
+  }
+
+  function applyVersion(version?: WorkflowProcessVersion) {
+    selectedVersion.value = version
+    draftId.value = version?.versionStatus === 'DRAFT' ? version.id : undefined
+    draftVersion.value = version?.versionStatus === 'DRAFT' ? version.version : undefined
+    model.value = version ? normalizeModel(JSON.parse(version.modelJson)) : createInitialModel(business.value?.businessType)
+    model.value.businessType = business.value?.businessType || ''
+    const boundForm = formVersions.value.find(item => item.id === version?.formVersionId)
+    const latestForm = formVersions.value.reduce<WorkflowFormVersion | undefined>(
+      (latest, item) => !latest || item.versionNo > latest.versionNo ? item : latest,
+      undefined
+    )
+    selectedFormVersionId.value = boundForm?.id || latestForm?.id
+    selectedIndex.value = Math.min(1, Math.max(0, model.value.nodes.length - 1))
+  }
+
+  function createDraftFromSelected() {
+    const draft = processVersions.value.find(item => item.versionStatus === 'DRAFT')
+    if (draft) applyVersion(draft)
+    else {
+      selectedVersion.value = undefined
+      draftId.value = undefined
+      draftVersion.value = undefined
+    }
+  }
+
+  async function loadWorkspace(nextBusiness: WorkflowDefinitionContext, startNew = false, initialVersionNo?: number) {
     business.value = {...nextBusiness}
     loading.value = true
     try {
       const [forms, processes, catalog] = await Promise.all([
-        listWorkflowFormVersions(nextBusiness.businessType),
-        listWorkflowProcessVersions(nextBusiness.businessType),
+        listPublishedWorkflowFormVersions(nextBusiness.definitionCode),
+        listWorkflowProcessVersions(nextBusiness.id, nextBusiness.definitionCode),
         listApprovalRules()
       ])
       formVersions.value = forms.data || []
       processVersions.value = processes.data || []
       rules.value = catalog.data || []
       const draft = processVersions.value.find(item => item.versionStatus === 'DRAFT')
-      const published = processVersions.value.find(item => item.id === nextBusiness.currentProcessVersionId)
-        || processVersions.value.find(item => item.versionStatus === 'PUBLISHED')
-      const source = draft || (startNew ? undefined : published)
-      draftId.value = draft?.id
-      draftVersion.value = draft?.version
-      model.value = source ? normalizeModel(JSON.parse(source.modelJson)) : createInitialModel(nextBusiness.businessType)
-      model.value.businessType = nextBusiness.businessType
-      selectedIndex.value = Math.min(1, Math.max(0, model.value.nodes.length - 1))
+      const published = processVersions.value.find(item => item.versionStatus === 'PUBLISHED')
+      const source = initialVersionNo != null
+        ? processVersions.value.find(item => item.versionNo === initialVersionNo)
+        : draft || published
+      if (initialVersionNo != null && !source) throw new Error('流程版本不存在，请刷新列表后重试')
+      applyVersion(source)
+      if (startNew) createDraftFromSelected()
     } catch (cause) {
       await showError(cause instanceof Error ? cause.message : '流程设计加载失败')
     } finally {
@@ -186,20 +205,31 @@ export function useWorkflowProcessDesigner() {
     }
   }
 
-  async function save() {
-    if (!business.value || saving.value) return
+  async function save(notify = true) {
+    if (readOnly.value) return
+    const selectedFormVersion = formVersions.value.find(item => item.id === selectedFormVersionId.value)
+    if (!business.value || !selectedFormVersion || saving.value) {
+      if (!selectedFormVersion) await showError('请先选择已发布的表单版本')
+      return
+    }
     saving.value = true
     try {
+      model.value.formVersionId = selectedFormVersionId.value
       const response = await saveWorkflowProcessDraft({
         id: draftId.value,
-        businessType: business.value.businessType,
+        definitionId: business.value.id,
+        definitionCode: business.value.definitionCode,
+        formVersionId: selectedFormVersionId.value,
+        formVersionNo: selectedFormVersion.versionNo,
+        versionNo: selectedVersion.value?.versionNo,
         modelJson: JSON.stringify(model.value),
         version: draftVersion.value
       })
       draftId.value = response.data.id
       draftVersion.value = response.data.version
-      await loadWorkspace(business.value)
-      await showNotice(`流程草稿 v${response.data.versionNo} 已保存`, {title: '保存成功'})
+      await loadWorkspace(business.value, false, response.data.versionNo)
+      if (notify) await showNotice(`流程草稿 v${response.data.versionNo} 已保存`, {title: '保存成功'})
+      return response.data
     } catch (cause) {
       await showError(cause instanceof Error ? cause.message : '流程草稿保存失败')
     } finally {
@@ -208,34 +238,26 @@ export function useWorkflowProcessDesigner() {
   }
 
   async function publish() {
+    if (publishing.value || saving.value || readOnly.value) return
     const currentBusiness = business.value
-    const form = formVersions.value.find(item => item.versionStatus === 'DRAFT')
-    const process = processVersions.value.find(item => item.versionStatus === 'DRAFT')
-    if (!currentBusiness || !form || !process) {
-      await showError('联合发布需要同一业务类型的表单草稿和流程草稿')
-      return
-    }
-    if (currentBusiness.version == null) {
-      await showError('联合发布前请先在流程定义中保存该业务类型')
-      return
-    }
+    if (!currentBusiness) return
     publishing.value = true
     try {
+      const process = await save(false)
+      if (!process) return
+      const form = formVersions.value.find(item => item.id === process.formVersionId)
+      if (!form) throw new Error('发布前必须绑定已发布的表单版本')
       await publishWorkflowDesign({
-        businessType: currentBusiness.businessType,
-        formVersionId: form.id,
         processVersionId: process.id,
-        businessVersion: currentBusiness.version,
+        definitionCode: currentBusiness.definitionCode,
+        versionNo: process.versionNo,
         formVersion: form.version,
-        processVersion: process.version,
-        currentFormVersionId: currentBusiness.currentFormVersionId,
-        currentProcessVersionId: currentBusiness.currentProcessVersionId
+        processVersion: process.version
       })
-      const refreshed = await listWorkflowBusinessTypes({businessType: currentBusiness.businessType, pageNum: 1, pageSize: 1})
-      await loadWorkspace(refreshed.rows[0] || currentBusiness)
-      await showNotice('表单和流程已联合发布', {title: '发布成功'})
+      await loadWorkspace(currentBusiness, false, process.versionNo)
+      await showNotice('流程版本及其绑定表单已发布', {title: '发布成功'})
     } catch (cause) {
-      await showError(cause instanceof Error ? cause.message : '联合发布失败')
+      await showError(cause instanceof Error ? cause.message : '流程版本发布失败')
     } finally {
       publishing.value = false
     }
@@ -246,16 +268,23 @@ export function useWorkflowProcessDesigner() {
     model,
     selected,
     formFields,
+    formVersions,
+    selectedFormVersionId,
     draftId,
     selectedIndex,
     currentVersionLabel,
     loading,
     saving,
     publishing,
+    readOnly,
+    createDraftFromSelected,
     loadWorkspace,
     save,
     publish,
     addNode,
+    insertNode,
+    addBranch,
+    autoLayout,
     removeSelected,
     updateEdges
   }

@@ -47,7 +47,7 @@ public class TokenController {
      */
     @GetMapping("code")
     @ApiWhitelist
-    public AjaxResult<Object> code() {
+    public AjaxResult<?> code() {
         return captchaService.createCaptcha();
     }
 
@@ -59,7 +59,7 @@ public class TokenController {
      */
     @PostMapping("login")
     @ApiWhitelist
-    public AjaxResult<Object> login(@RequestBody LoginBody form) {
+    public AjaxResult<?> login(@RequestBody LoginBody form) {
         long requestStartNanos = System.nanoTime();
         captchaService.checkCaptcha(form.getCode(), form.getUuid());
         LoginUser userInfo = sysLoginService.login(form.getUsername(), form.getPassword());
@@ -75,7 +75,7 @@ public class TokenController {
 
     @DeleteMapping("logout")
     @ApiWhitelist
-    public AjaxResult<Object> logout(HttpServletRequest request) {
+    public AjaxResult<?> logout(HttpServletRequest request) {
         String token = SecurityUtils.getToken(request);
         if (StringUtils.isNotEmpty(token)) {
             String username = JwtUtils.getUserName(token);
@@ -88,7 +88,7 @@ public class TokenController {
     }
 
     @PostMapping("/refresh")
-    public AjaxResult<Object> refresh(HttpServletRequest request) {
+    public AjaxResult<?> refresh(HttpServletRequest request) {
         LoginUser loginUser = tokenService.getLoginUser(request);
         if (StringUtils.isNotNull(loginUser)) {
             // 刷新令牌有效期
@@ -100,7 +100,7 @@ public class TokenController {
 
     @PostMapping("register")
     @ApiWhitelist
-    public AjaxResult<Object> register(@RequestBody RegisterBody registerBody) {
+    public AjaxResult<?> register(@RequestBody RegisterBody registerBody) {
         captchaService.checkCaptcha(registerBody.getCode(), registerBody.getUuid());
         // 用户注册
         sysLoginService.register(registerBody.getUsername(), registerBody.getPassword());
@@ -111,7 +111,7 @@ public class TokenController {
      * 解锁屏幕
      */
     @PostMapping("/unlockScreen")
-    public AjaxResult<Object> unlockScreen(@RequestBody UnLockBody unLockBody) {
+    public AjaxResult<?> unlockScreen(@RequestBody UnLockBody unLockBody) {
         sysLoginService.unlock(unLockBody.getPassword());
         return AjaxResult.ok();
     }

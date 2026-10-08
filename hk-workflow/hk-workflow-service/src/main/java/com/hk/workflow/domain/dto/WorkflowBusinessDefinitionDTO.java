@@ -11,14 +11,14 @@ import lombok.Setter;
  * 工作流业务定义请求对象。
  *
  * @author hk
- * @date 2026-10-08 10:26:17
+ * @date 2026-10-08 11:01:10
  */
 @Getter
 @Setter
 public class WorkflowBusinessDefinitionDTO extends BaseDTO {
 
     /**
-     * 业务类型记录标识。
+     * 流程定义标识。
      */
     private Long id;
     /**
@@ -28,45 +28,23 @@ public class WorkflowBusinessDefinitionDTO extends BaseDTO {
     @Pattern(regexp = "[A-Za-z][A-Za-z0-9_]{0,63}", message = "业务类型编码格式不正确")
     private String businessType;
     /**
-     * 业务类型展示名称。
+     * 稳定流程定义编码。
      */
-    @NotBlank(message = "业务类型名称不能为空")
-    @Size(max = 128, message = "业务类型名称不能超过128个字符")
-    private String businessName;
+    @NotBlank(message = "流程定义编码不能为空")
+    @Pattern(regexp = "[A-Za-z][A-Za-z0-9_-]{0,63}", message = "流程定义编码格式不正确")
+    private String definitionCode;
     /**
-     * 稳定表单编码。
+     * 流程定义名称。
      */
-    @NotBlank(message = "表单编码不能为空")
-    @Size(max = 64, message = "表单编码不能超过64个字符")
-    private String formCode;
-    /**
-     * 表单展示名称。
-     */
-    @NotBlank(message = "表单名称不能为空")
-    @Size(max = 128, message = "表单名称不能超过128个字符")
-    private String formName;
+    @NotBlank(message = "流程定义名称不能为空")
+    @Size(max = 128, message = "流程定义名称不能超过128个字符")
+    private String definitionName;
 
     /**
-     * 当前发布的表单版本号查询条件。
+     * 发起流程入口图标，空字符串表示恢复默认图标。
      */
-    private Integer currentFormVersionNo;
-    /**
-     * 稳定流程编码。
-     */
-    @NotBlank(message = "流程编码不能为空")
-    @Size(max = 64, message = "流程编码不能超过64个字符")
-    private String processCode;
-    /**
-     * 流程展示名称。
-     */
-    @NotBlank(message = "流程名称不能为空")
-    @Size(max = 128, message = "流程名称不能超过128个字符")
-    private String processName;
-
-    /**
-     * 当前发布的流程版本号查询条件。
-     */
-    private Integer currentProcessVersionNo;
+    @Size(max = 512, message = "流程图标配置不能超过512个字符")
+    private String icon;
     /**
      * 业务扩展服务名称。
      */

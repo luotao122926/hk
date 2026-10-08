@@ -241,6 +241,16 @@ button { cursor: pointer; }
     height: 100%;
     overflow: hidden;
 }
+.workflow-process-designer > .workflow-designer-pane {
+    display: flex;
+    flex-direction: column;
+}
+.workflow-process-designer .workflow-designer-pane__header {
+    flex: 0 0 auto;
+}
+.workflow-process-designer .workflow-designer-pane > :is(.workflow-process-canvas, .workflow-node-properties, .workflow-node-palette) {
+    flex: 1 1 0;
+}
 .workflow-process-designer .workflow-designer-pane > :is(.workflow-process-canvas, .workflow-node-properties, .workflow-node-palette),
 .workflow-form-designer__workspace .workflow-designer-pane > :is(.workflow-form-canvas__body, .workflow-property-panel__body, .workflow-field-palette__list) {
     min-height: 0;

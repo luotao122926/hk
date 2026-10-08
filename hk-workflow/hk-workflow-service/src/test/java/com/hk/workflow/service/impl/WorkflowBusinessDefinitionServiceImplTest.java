@@ -2,8 +2,6 @@ package com.hk.workflow.service.impl;
 
 import com.hk.common.core.exception.ServiceException;
 import com.hk.workflow.convert.WorkflowBusinessDefinitionConvert;
-import com.hk.workflow.mapper.WorkflowFormVersionMapper;
-import com.hk.workflow.mapper.WorkflowProcessVersionMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
@@ -17,7 +15,7 @@ import static org.mockito.Mockito.mock;
  * 工作流业务定义服务测试。
  *
  * @author hk
- * @date 2026-10-08 10:26:17
+ * @date 2026-10-08 11:01:10
  */
 class WorkflowBusinessDefinitionServiceImplTest {
 
@@ -29,9 +27,7 @@ class WorkflowBusinessDefinitionServiceImplTest {
     @BeforeEach
     void setUp() {
         service = new WorkflowBusinessDefinitionServiceImpl(
-                mock(WorkflowBusinessDefinitionConvert.class),
-                mock(WorkflowFormVersionMapper.class),
-                mock(WorkflowProcessVersionMapper.class));
+                mock(WorkflowBusinessDefinitionConvert.class));
     }
 
     /**

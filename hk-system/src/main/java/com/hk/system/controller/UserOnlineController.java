@@ -71,7 +71,7 @@ public class UserOnlineController extends BaseController {
      */
     @Log(title = "在线用户", businessType = BusinessType.FORCE)
     @DeleteMapping("/forceLogout/{tokenId}")
-    public AjaxResult<Object> forceLogout(@PathVariable String tokenId) {
+    public AjaxResult<?> forceLogout(@PathVariable String tokenId) {
         redisService.deleteObject(CacheConstants.LOGIN_TOKEN_KEY + tokenId);
         return success();
     }

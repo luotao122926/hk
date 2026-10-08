@@ -4,10 +4,10 @@ import com.hk.workflow.core.enums.WorkflowApplicationStatus;
 import com.hk.workflow.core.model.SubmissionResult;
 import com.hk.workflow.core.model.WorkflowSubmitRequest;
 import com.hk.workflow.domain.WorkflowApplication;
+import com.hk.workflow.domain.WorkflowBusinessDefinition;
 import com.hk.workflow.domain.WorkflowFormVersion;
 import com.hk.workflow.domain.WorkflowProcessVersion;
 import com.hk.workflow.domain.enums.WorkflowVersionStatus;
-import com.hk.workflow.domain.vo.WorkflowBusinessDefinitionVO;
 import com.hk.workflow.domain.form.WorkflowFormSchemaValidator;
 import com.hk.workflow.domain.port.WorkflowRuntimePort;
 import com.hk.workflow.service.IWorkflowApplicationService;
@@ -34,7 +34,7 @@ import static org.mockito.Mockito.when;
  * 工作流提交中心事务测试。
  *
  * @author hk
- * @date 2026-09-22 14:40:00
+ * @date 2026-10-08 11:01:10
  */
 class WorkflowSubmissionTransactionTest {
 
@@ -59,12 +59,12 @@ class WorkflowSubmissionTransactionTest {
                 businessDefinitionService, formVersionService, processVersionService, applicationService,
                 operationLogService, schemaValidator, runtimePort);
 
-        WorkflowBusinessDefinitionVO binding = publishedBinding();
+        WorkflowBusinessDefinition definition = publishedDefinition();
         WorkflowFormVersion formVersion = publishedFormVersion();
         WorkflowProcessVersion processVersion = publishedProcessVersion();
         WorkflowApplication latest = latestApplication(latestStatus);
         WorkflowSubmitRequest request = submitRequest();
-        when(businessDefinitionService.selectByBusinessType("PURCHASE")).thenReturn(binding);
+        when(businessDefinitionService.getById(21L)).thenReturn(definition);
         when(formVersionService.getById(11L)).thenReturn(formVersion);
         when(processVersionService.getById(12L)).thenReturn(processVersion);
         when(schemaValidator.validateData(anyString(), anyMap(), anyMap()))
@@ -94,15 +94,14 @@ class WorkflowSubmissionTransactionTest {
      *
      * @return 业务类型
      */
-    private static WorkflowBusinessDefinitionVO publishedBinding() {
-        WorkflowBusinessDefinitionVO binding = new WorkflowBusinessDefinitionVO();
-        binding.setBusinessType("PURCHASE");
-        binding.setBusinessName("采购审批");
-        binding.setCurrentFormVersionId(11L);
-        binding.setCurrentProcessVersionId(12L);
-        binding.setExtensionService("purchase-service");
-        binding.setStatus("0");
-        return binding;
+    private static WorkflowBusinessDefinition publishedDefinition() {
+        WorkflowBusinessDefinition definition = new WorkflowBusinessDefinition();
+        definition.setId(21L);
+        definition.setBusinessType("PURCHASE");
+        definition.setDefinitionName("采购审批");
+        definition.setExtensionService("purchase-service");
+        definition.setStatus("0");
+        return definition;
     }
 
     /**
@@ -113,7 +112,7 @@ class WorkflowSubmissionTransactionTest {
     private static WorkflowFormVersion publishedFormVersion() {
         WorkflowFormVersion version = new WorkflowFormVersion();
         version.setId(11L);
-        version.setBusinessType("PURCHASE");
+        version.setDefinitionId(21L);
         version.setVersionStatus(WorkflowVersionStatus.PUBLISHED.name());
         version.setFormSchemaJson("{\"fields\":[]}");
         return version;
@@ -127,7 +126,8 @@ class WorkflowSubmissionTransactionTest {
     private static WorkflowProcessVersion publishedProcessVersion() {
         WorkflowProcessVersion version = new WorkflowProcessVersion();
         version.setId(12L);
-        version.setBusinessType("PURCHASE");
+        version.setDefinitionId(21L);
+        version.setFormVersionId(11L);
         version.setVersionStatus(WorkflowVersionStatus.PUBLISHED.name());
         version.setProcessDefinitionId("purchase:3:1");
         return version;
@@ -155,7 +155,7 @@ class WorkflowSubmissionTransactionTest {
      */
     private static WorkflowSubmitRequest submitRequest() {
         return new WorkflowSubmitRequest(
-                "PURCHASE", "PO-1001", null, Map.of("amount", 100), Map.of(), Map.of(),
+                12L, "PO-1001", null, Map.of("amount", 100), Map.of(), Map.of(),
                 "request-2001", "9", "测试用户", "2", "trace-2001");
     }
 }

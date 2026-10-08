@@ -21,11 +21,13 @@ final class WorkflowProcessGraphValidator {
      * 校验所有节点的入出线约束以及起止节点可达性。
      *
      * @param nodeTypes   节点类型映射
+     * @param gatewayRoles 分支编排角色映射
      * @param outgoing    节点出线映射
      * @param incoming    节点入线映射
      * @param startNodeId 开始节点编码
      */
     void validate(Map<String, WorkflowNodeType> nodeTypes,
+                  Map<String, String> gatewayRoles,
                   Map<String, List<String>> outgoing,
                   Map<String, List<String>> incoming,
                   String startNodeId) {
@@ -38,9 +40,23 @@ final class WorkflowProcessGraphValidator {
             if (nodeType != WorkflowNodeType.END && outgoing.get(nodeId).isEmpty()) {
                 throw new ServiceException("流程节点缺少出线: " + nodeId);
             }
-            if (Set.of(WorkflowNodeType.CONDITION, WorkflowNodeType.PARALLEL).contains(nodeType)
-                    && outgoing.get(nodeId).size() < 2) {
-                throw new ServiceException("分支节点至少需要两条出线: " + nodeId);
+            String role = gatewayRoles.get(nodeId);
+            boolean gateway = Set.of(WorkflowNodeType.CONDITION, WorkflowNodeType.PARALLEL).contains(nodeType);
+            if (role != null && (!gateway || !Set.of("SPLIT", "JOIN", "ROUTE").contains(role))) {
+                throw new ServiceException("分支编排角色非法: " + nodeId);
+            }
+            if (gateway) {
+                int inCount = incoming.get(nodeId).size();
+                int outCount = outgoing.get(nodeId).size();
+                if ("ROUTE".equals(role) && (inCount != 1 || outCount != 1)) {
+                    throw new ServiceException("条件路径节点必须为单入单出: " + nodeId);
+                }
+                if ("JOIN".equals(role) && (inCount < 2 || outCount != 1)) {
+                    throw new ServiceException("汇合节点至少需要两条入线且只能有一条出线: " + nodeId);
+                }
+                if ((role == null || "SPLIT".equals(role)) && outCount < 2) {
+                    throw new ServiceException("分支节点至少需要两条出线: " + nodeId);
+                }
             }
         }
         Set<String> reachable = traverse(Set.of(startNodeId), outgoing);

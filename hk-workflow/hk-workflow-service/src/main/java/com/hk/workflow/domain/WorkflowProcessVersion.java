@@ -14,7 +14,7 @@ import java.util.Date;
  * 工作流流程设计版本实体。
  *
  * @author hk
- * @date 2026-09-23 10:30:00
+ * @date 2026-10-08 11:01:10
  */
 @Getter
 @Setter
@@ -30,9 +30,13 @@ public class WorkflowProcessVersion extends BaseEntity {
     @TableId(type = IdType.ASSIGN_ID)
     private Long id;
     /**
-     * 业务类型。
+     * 所属流程定义标识。
      */
-    private String businessType;
+    private Long definitionId;
+    /**
+     * 绑定的表单版本标识。
+     */
+    private Long formVersionId;
     /**
      * 版本号。
      */

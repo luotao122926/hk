@@ -33,7 +33,7 @@ function startDrag(event: DragEvent, type: WorkflowProcessNode['nodeType']) {
 </template>
 
 <style scoped>
-.workflow-node-palette { padding: 13px; display: grid; gap: 9px; }
+.workflow-node-palette { padding: 13px; display: grid; align-content: start; gap: 9px; }
 .workflow-node-palette__item { min-height: 54px; display: grid; align-content: center; gap: 3px; padding: 8px 10px; border: 1px solid #d6e2e7; border-radius: 6px; background: #fff; color: #284454; text-align: left; cursor: grab; transition: border-color .15s ease, background-color .15s ease, box-shadow .15s ease; }
 .workflow-node-palette__item:active { cursor: grabbing; }
 .workflow-node-palette__item:hover, .workflow-node-palette__item:focus-visible { border-color: var(--hk-primary, #07877b); background: var(--hk-primary-soft, #f1faf8); box-shadow: 0 0 0 2px color-mix(in srgb, var(--hk-primary, #07877b) 11%, transparent); outline: none; }

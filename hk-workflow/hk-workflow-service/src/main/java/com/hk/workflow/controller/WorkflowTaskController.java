@@ -76,7 +76,7 @@ public class WorkflowTaskController extends BaseController {
      * @return 动作最终结果
      */
     @PostMapping("/action")
-    public AjaxResult<Object> action(@Valid @RequestBody WorkflowTaskActionDTO dto) {
+    public AjaxResult<?> action(@Valid @RequestBody WorkflowTaskActionDTO dto) {
         LoginUser loginUser = SecurityUtils.getLoginUser();
         if (loginUser == null || loginUser.getUserid() == null) {
             return error("当前用户未登录");

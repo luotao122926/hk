@@ -32,7 +32,7 @@ public class PermissionResourceController {
      * @return 当前用户可访问的系统、菜单、页面、按钮及列资源
      */
     @GetMapping("/resource")
-    public AjaxResult<Object> resource() {
+    public AjaxResult<?> resource() {
         User user = userService.getById(SecurityUtils.getUserId());
         if (user == null) {
             return AjaxResult.error("当前登录用户不存在，请重新登录");

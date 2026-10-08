@@ -52,7 +52,7 @@ public class ItemSpecificationController extends BaseController {
      * @return 物料规格详情
      */
     @GetMapping("/getInfo/{id}")
-    public AjaxResult<Object> getInfo(@PathVariable Long id) {
+    public AjaxResult<?> getInfo(@PathVariable Long id) {
         return success(itemSpecificationConvert.toVo(itemSpecificationService.getById(id)));
     }
 
@@ -64,7 +64,7 @@ public class ItemSpecificationController extends BaseController {
      */
     @Log(title = "物料规格管理", businessType = BusinessType.INSERT)
     @PostMapping("/add")
-    public AjaxResult<Object> add(@Validated @RequestBody ItemSpecificationDTO dto) {
+    public AjaxResult<?> add(@Validated @RequestBody ItemSpecificationDTO dto) {
         ItemSpecification itemSpecification = itemSpecificationConvert.toEntity(dto);
         if (!itemSpecificationService.checkSpecificationUnique(dto)) {
             return error("新增物料规格失败，相同物料的规格已存在");
@@ -82,7 +82,7 @@ public class ItemSpecificationController extends BaseController {
      */
     @Log(title = "物料规格管理", businessType = BusinessType.UPDATE)
     @PutMapping("/edit")
-    public AjaxResult<Object> edit(@Validated @RequestBody ItemSpecificationDTO dto) {
+    public AjaxResult<?> edit(@Validated @RequestBody ItemSpecificationDTO dto) {
         ItemSpecification itemSpecification = itemSpecificationConvert.toEntity(dto);
         if (!itemSpecificationService.checkSpecificationUnique(dto)) {
             return error("修改物料规格失败，相同物料的规格已存在");
@@ -100,7 +100,7 @@ public class ItemSpecificationController extends BaseController {
      */
     @Log(title = "物料规格管理", businessType = BusinessType.DELETE)
     @DeleteMapping("/remove/{ids}")
-    public AjaxResult<Object> remove(@PathVariable Long[] ids) {
+    public AjaxResult<?> remove(@PathVariable Long[] ids) {
         return toAjax(itemSpecificationService.deleteItemSpecificationByIds(ids));
     }
 }

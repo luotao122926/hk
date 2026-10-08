@@ -45,27 +45,27 @@ public class LogininforController extends BaseController {
 
     @Log(title = "登录日志", businessType = BusinessType.DELETE)
     @DeleteMapping("/remove/{infoIds}")
-    public AjaxResult<Object> remove(@PathVariable Long[] infoIds) {
+    public AjaxResult<?> remove(@PathVariable Long[] infoIds) {
         return toAjax(logininforService.removeBatchByIds(List.of(infoIds)));
     }
 
     @Log(title = "登录日志", businessType = BusinessType.DELETE)
     @DeleteMapping("/clean")
-    public AjaxResult<Object> clean() {
+    public AjaxResult<?> clean() {
         logininforService.cleanLogininfor();
         return success();
     }
 
     @Log(title = "账户解锁", businessType = BusinessType.OTHER)
     @GetMapping("/unlock/{userName}")
-    public AjaxResult<Object> unlock(@PathVariable String userName) {
+    public AjaxResult<?> unlock(@PathVariable String userName) {
         redisService.deleteObject(CacheConstants.PWD_ERR_CNT_KEY + userName);
         return success();
     }
 
     @ApiWhitelist
     @PostMapping("/add")
-    public AjaxResult<Object> add(@RequestBody LogininforDTO request) {
+    public AjaxResult<?> add(@RequestBody LogininforDTO request) {
         Logininfor logininfor = logininforConvert.toEntity(request);
         if (logininfor.getAccessTime() == null) {
             logininfor.setAccessTime(DateUtils.getNowDate());

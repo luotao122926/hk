@@ -59,7 +59,7 @@ public class DataSourceConfigController extends BaseController {
      * @return 可选数据源配置列表
      */
     @GetMapping("/optionselect")
-    public AjaxResult<Object> optionselect() {
+    public AjaxResult<?> optionselect() {
         return success(dataSourceConfigConvert.toVoList(dataSourceConfigService.selectOptionList()));
     }
 
@@ -70,7 +70,7 @@ public class DataSourceConfigController extends BaseController {
      * @return 数据源下拉分页数据
      */
     @GetMapping("/options")
-    public AjaxResult<Object> options(@RequestParam(defaultValue = "1") Integer pageNum) {
+    public AjaxResult<?> options(@RequestParam(defaultValue = "1") Integer pageNum) {
         int currentPage = startOptionPage(pageNum);
         List<DataSourceConfig> list = dataSourceConfigService.selectOptionList();
         return success(getLabelValuePage(list, currentPage,
@@ -84,7 +84,7 @@ public class DataSourceConfigController extends BaseController {
      * @return 数据源配置详情
      */
     @GetMapping("/getInfo/{id}")
-    public AjaxResult<Object> getInfo(@PathVariable Long id) {
+    public AjaxResult<?> getInfo(@PathVariable Long id) {
         return success(dataSourceConfigConvert.toVo(dataSourceConfigService.selectDataSourceConfigById(id)));
     }
 
@@ -95,7 +95,7 @@ public class DataSourceConfigController extends BaseController {
      * @return 测试成功结果
      */
     @PostMapping("/testConnection/{id}")
-    public AjaxResult<Object> testConnection(@PathVariable Long id) {
+    public AjaxResult<?> testConnection(@PathVariable Long id) {
         dataSourceConfigService.testConnection(id);
         return success("数据源连接测试成功");
     }
@@ -108,7 +108,7 @@ public class DataSourceConfigController extends BaseController {
      */
     @Log(title = "数据源配置", businessType = BusinessType.INSERT)
     @PostMapping("/add")
-    public AjaxResult<Object> add(@Validated @RequestBody DataSourceConfigDTO dto) {
+    public AjaxResult<?> add(@Validated @RequestBody DataSourceConfigDTO dto) {
         DataSourceConfig config = dataSourceConfigConvert.toEntity(dto);
         if (!dataSourceConfigService.checkDataSourceKeyUnique(config)) {
             return error("新增数据源失败，数据源键已存在");
@@ -125,7 +125,7 @@ public class DataSourceConfigController extends BaseController {
      */
     @Log(title = "数据源配置", businessType = BusinessType.UPDATE)
     @PutMapping("/edit")
-    public AjaxResult<Object> edit(@Validated @RequestBody DataSourceConfigDTO dto) {
+    public AjaxResult<?> edit(@Validated @RequestBody DataSourceConfigDTO dto) {
         DataSourceConfig config = dataSourceConfigConvert.toEntity(dto);
         if (!dataSourceConfigService.checkDataSourceKeyUnique(config)) {
             return error("修改数据源失败，数据源键已存在");
@@ -142,7 +142,7 @@ public class DataSourceConfigController extends BaseController {
      */
     @Log(title = "数据源配置", businessType = BusinessType.DELETE)
     @DeleteMapping("/remove/{ids}")
-    public AjaxResult<Object> remove(@PathVariable Long[] ids) {
+    public AjaxResult<?> remove(@PathVariable Long[] ids) {
         return toAjax(dataSourceConfigService.deleteDataSourceConfigByIds(ids));
     }
 }

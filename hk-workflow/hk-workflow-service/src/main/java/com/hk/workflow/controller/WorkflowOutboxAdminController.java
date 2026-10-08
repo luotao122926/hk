@@ -52,7 +52,7 @@ public class WorkflowOutboxAdminController extends BaseController {
      */
     @Log(title = "工作流事件重投", businessType = BusinessType.UPDATE)
     @PutMapping("/{id}/retry")
-    public AjaxResult<Object> retry(@PathVariable Long id) {
+    public AjaxResult<?> retry(@PathVariable Long id) {
         outboxAdminService.retry(id);
         return success();
     }

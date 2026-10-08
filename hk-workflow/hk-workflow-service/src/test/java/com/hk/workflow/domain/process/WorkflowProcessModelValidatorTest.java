@@ -22,6 +22,28 @@ import static org.mockito.Mockito.verify;
  */
 class WorkflowProcessModelValidatorTest {
 
+    /**
+     * 验证画布创建的条件卡片与汇合节点可保存发布。
+     */
+    @Test
+    void shouldAcceptSplitRoutesAndJoin() {
+        String model = """
+                {"nodes":[{"nodeId":"start","nodeType":"START"},
+                {"nodeId":"split","nodeType":"CONDITION","gatewayRole":"SPLIT"},
+                {"nodeId":"route1","nodeType":"CONDITION","gatewayRole":"ROUTE"},
+                {"nodeId":"route2","nodeType":"CONDITION","gatewayRole":"ROUTE"},
+                {"nodeId":"join","nodeType":"CONDITION","gatewayRole":"JOIN"},
+                {"nodeId":"end","nodeType":"END"}],"edges":[
+                {"source":"start","target":"split"},{"source":"split","target":"route1"},
+                {"source":"split","target":"route2","defaultFlow":true},
+                {"source":"route1","target":"join"},{"source":"route2","target":"join"},
+                {"source":"join","target":"end"}]}
+                """;
+        assertDoesNotThrow(() -> validator.validate(model));
+        assertThrows(ServiceException.class, () -> validator.validate(model.replace("\"gatewayRole\":\"JOIN\"", "\"gatewayRole\":\"ROUTE\"")));
+        assertThrows(ServiceException.class, () -> validator.validate(model.replace("\"gatewayRole\":\"SPLIT\"", "\"gatewayRole\":\"JOIN\"")));
+    }
+
     private ApprovalAssigneeRuleRegistry ruleRegistry;
     private WorkflowProcessModelValidator validator;
 
@@ -73,7 +95,7 @@ class WorkflowProcessModelValidatorTest {
     }
 
     /**
-     * 验证联合发布拒绝不存在的表单字段引用。
+     * 验证流程版本发布拒绝不存在的表单字段引用。
      */
     @Test
     void shouldRejectUnknownFormFieldReference() {

@@ -139,45 +139,67 @@ public class BaseController {
     }
 
     /**
-     * 返回成功
+     * 返回不包含业务数据的成功结果。
+     *
+     * @param <T> 响应数据类型
+     * @return 成功结果
      */
-    public AjaxResult<Object> success() {
+    public <T> AjaxResult<T> success() {
         return AjaxResult.success();
     }
 
     /**
-     * 返回成功消息
+     * 返回仅包含消息、不包含业务数据的成功结果。
+     *
+     * @param message 成功消息
+     * @param <T> 响应数据类型
+     * @return 成功结果
      */
-    public AjaxResult<Object> success(String message) {
-        return AjaxResult.<Object>success(message, null);
+    public <T> AjaxResult<T> success(String message) {
+        return AjaxResult.success(message, null);
     }
 
     /**
-     * 返回成功消息
+     * 返回包含指定业务数据的成功结果。
+     *
+     * @param data 业务数据
+     * @param <T> 响应数据类型
+     * @return 成功结果
      */
-    public AjaxResult<Object> success(Object data) {
-        return AjaxResult.<Object>success(data);
+    public <T> AjaxResult<T> success(T data) {
+        return AjaxResult.success(data);
     }
 
     /**
-     * 返回失败消息
+     * 返回不包含业务数据的失败结果。
+     *
+     * @param <T> 响应数据类型
+     * @return 失败结果
      */
-    public AjaxResult<Object> error() {
+    public <T> AjaxResult<T> error() {
         return AjaxResult.error();
     }
 
     /**
-     * 返回失败消息
+     * 返回仅包含消息、不包含业务数据的失败结果。
+     *
+     * @param message 失败消息
+     * @param <T> 响应数据类型
+     * @return 失败结果
      */
-    public AjaxResult<Object> error(String message) {
+    public <T> AjaxResult<T> error(String message) {
         return AjaxResult.error(message);
     }
 
     /**
-     * 返回警告消息
+     * 返回仅包含消息、不包含业务数据的警告结果。
+     *
+     * @param message 警告消息
+     * @param <T> 响应数据类型
+     * @return 警告结果
      */
-    public AjaxResult<Object> warn(String message) {
-        return AjaxResult.<Object>warn(message);
+    public <T> AjaxResult<T> warn(String message) {
+        return AjaxResult.warn(message);
     }
 
     /**
@@ -186,7 +208,7 @@ public class BaseController {
      * @param rows 影响行数
      * @return 操作结果
      */
-    protected AjaxResult<Object> toAjax(int rows) {
+    protected <T> AjaxResult<T> toAjax(int rows) {
         return rows > 0 ? AjaxResult.success() : AjaxResult.error();
     }
 
@@ -196,7 +218,7 @@ public class BaseController {
      * @param result 结果
      * @return 操作结果
      */
-    protected AjaxResult<Object> toAjax(boolean result) {
+    protected <T> AjaxResult<T> toAjax(boolean result) {
         return result ? success() : error();
     }
 }

@@ -65,7 +65,7 @@ public class WorkflowProcessModelValidator {
     }
 
     /**
-     * 在联合发布时校验流程对冻结表单字段的引用。
+     * 在流程版本发布时校验流程对冻结表单字段的引用。
      *
      * @param modelJson      流程设计模型 JSON
      * @param formSchemaJson 表单结构 JSON
@@ -81,6 +81,18 @@ public class WorkflowProcessModelValidator {
         JSONArray nodes = model.getJSONArray("nodes");
         for (int index = 0; index < nodes.size(); index++) {
             validateFormReferences(nodes.getJSONObject(index), formFields);
+        }
+        Map<String, JSONObject> fieldMetadata = new HashMap<>();
+        JSONObject.parseObject(formSchemaJson).getJSONArray("fields").forEach(value -> {
+            JSONObject field = value instanceof JSONObject object ? object : JSONObject.from(value);
+            fieldMetadata.put(field.getString("key"), field);
+        });
+        for (Object value : model.getJSONArray("edges")) {
+            JSONObject edge = value instanceof JSONObject object ? object : JSONObject.from(value);
+            JSONObject condition = edge.getJSONObject("condition");
+            if (condition != null) {
+                WorkflowBranchConditionSupport.validateField(condition, fieldMetadata.get(condition.getString("field")));
+            }
         }
     }
 
@@ -98,6 +110,7 @@ public class WorkflowProcessModelValidator {
             throw new ServiceException("流程模型至少需要一个节点");
         }
         Map<String, WorkflowNodeType> nodeTypes = new HashMap<>();
+        Map<String, String> gatewayRoles = new HashMap<>();
         Map<String, List<String>> outgoing = new HashMap<>();
         Map<String, List<String>> incoming = new HashMap<>();
         Set<String> selectionKeys = new HashSet<>();
@@ -113,6 +126,9 @@ public class WorkflowProcessModelValidator {
                 throw new ServiceException("流程节点编码非法或重复: " + nodeId);
             }
             outgoing.put(nodeId, new ArrayList<>());
+            if (node.getString("gatewayRole") != null) {
+                gatewayRoles.put(nodeId, node.getString("gatewayRole"));
+            }
             incoming.put(nodeId, new ArrayList<>());
             if (nodeType == WorkflowNodeType.START) {
                 if (startNodeId != null) {
@@ -129,6 +145,7 @@ public class WorkflowProcessModelValidator {
         }
 
         Set<String> edgeKeys = new HashSet<>();
+        Set<String> defaultSources = new HashSet<>();
         for (int index = 0; index < edges.size(); index++) {
             JSONObject edge = edges.getJSONObject(index);
             String source = edge.getString("source");
@@ -146,10 +163,20 @@ public class WorkflowProcessModelValidator {
             if (conditionExpression != null && !conditionExpression.isBlank()) {
                 throw new ServiceException("流程连线不允许直接提交 UEL、SpEL 或 JavaScript 表达式");
             }
+            JSONObject condition = edge.getJSONObject("condition");
+            if (condition != null && !Set.of(WorkflowNodeType.CONDITION, WorkflowNodeType.PARALLEL).contains(nodeTypes.get(source))) {
+                throw new ServiceException("只有条件分支和并行分支允许配置判断条件");
+            }
+            WorkflowBranchConditionSupport.validate(condition);
+            if (Boolean.TRUE.equals(edge.getBoolean("defaultFlow"))) {
+                if (nodeTypes.get(source) != WorkflowNodeType.CONDITION || condition != null || !defaultSources.add(source)) {
+                    throw new ServiceException("条件分支最多配置一条无条件的默认连线");
+                }
+            }
             outgoing.get(source).add(target);
             incoming.get(target).add(source);
         }
-        graphValidator.validate(nodeTypes, outgoing, incoming, startNodeId);
+        graphValidator.validate(nodeTypes, gatewayRoles, outgoing, incoming, startNodeId);
         return model;
     }
 
@@ -182,6 +209,10 @@ public class WorkflowProcessModelValidator {
                 approvalRuleRegistry.validate(code, nodeType, ruleParams);
             } catch (IllegalArgumentException exception) {
                 throw new ServiceException(exception.getMessage());
+            }
+            if (code == ApprovalRuleCode.SPECIFIED_USERS && nodeType == WorkflowNodeType.APPROVAL
+                    && ruleParams.getJSONArray("userIds").size() != 1) {
+                throw new ServiceException("审批节点指定人员必须且只能选择一人: " + nodeId);
             }
             if (code == ApprovalRuleCode.STARTER_SELECTED) {
                 String selectionKey = ruleParams.getString("selectionKey");

@@ -1,168 +1,181 @@
 <script setup lang="ts">
-import {ref} from 'vue'
+import {computed, nextTick, shallowRef, useTemplateRef} from 'vue'
 import {SystemButton} from '@hk/ui'
 import type {ApprovalRuleDescriptor, WorkflowProcessEdge, WorkflowProcessNode} from '@hk/core'
+import {nodeHeight, PROCESS_CARD_WIDTH} from '../../utils/workflow-process-graph'
+import WorkflowConnectionMenu from './WorkflowConnectionMenu.vue'
 
-const props = defineProps<{
-  nodes: WorkflowProcessNode[]
-  edges: WorkflowProcessEdge[]
-  rules: ApprovalRuleDescriptor[]
-  selectedIndex: number
-}>()
+const props = defineProps<{nodes: WorkflowProcessNode[]; edges: WorkflowProcessEdge[]; rules: ApprovalRuleDescriptor[]; selectedIndex: number; readOnly?: boolean}>()
 const emit = defineEmits<{
   select: [index: number]
   'add-node': [payload: {type: WorkflowProcessNode['nodeType']; position: {x: number; y: number}}]
+  'insert-node': [payload: {edgeIndex: number; type: WorkflowProcessNode['nodeType']; label?: string}]
+  'add-branch': [id: string]
+  layout: []
   'update-edges': [edges: WorkflowProcessEdge[]]
   'update:nodes': [nodes: WorkflowProcessNode[]]
 }>()
-
-const canvasRef = ref<HTMLElement | null>(null)
-const dropActive = ref(false)
-const dragging = ref<{nodeId: string; offsetX: number; offsetY: number} | null>(null)
-const dragTarget = ref<HTMLElement | null>(null)
-const connectSource = ref<string>()
-const connecting = ref(false)
-
-function position(node: WorkflowProcessNode) {
-  return node.position || {x: 40, y: 40}
+const canvasRef = useTemplateRef<HTMLElement>('canvasRef')
+const zoom = shallowRef(100)
+const scale = computed(() => zoom.value / 100)
+const dropActive = shallowRef(false)
+const dragging = shallowRef<{nodeId: string; offsetX: number; offsetY: number; element: HTMLElement} | null>(null)
+const connecting = shallowRef(false)
+const connectSource = shallowRef<string>()
+const menu = shallowRef<{edgeIndex: number; x: number; y: number} | null>(null)
+const nodeMap = computed(() => new Map(props.nodes.map(node => [node.nodeId, node])))
+const bounds = computed(() => ({
+  width: Math.max(640, ...props.nodes.map(node => position(node).x + PROCESS_CARD_WIDTH + 80)),
+  height: Math.max(540, ...props.nodes.map(node => position(node).y + nodeHeight(node) + 100))
+}))
+const connections = computed(() => props.edges.flatMap((edge, index) => {
+  const source = nodeMap.value.get(edge.source), target = nodeMap.value.get(edge.target)
+  if (!source || !target) return []
+  const a = position(source), b = position(target)
+  const x1 = a.x + PROCESS_CARD_WIDTH / 2, y1 = a.y + nodeHeight(source)
+  const x2 = b.x + PROCESS_CARD_WIDTH / 2, y2 = b.y
+  const middle = (y1 + y2) / 2
+  const split = source.gatewayRole === 'SPLIT', join = target.gatewayRole === 'JOIN'
+  const turn = split ? y1 + 24 : join ? y2 - 24 : middle
+  return [{edge, index, path: `M ${x1} ${y1} V ${turn} H ${x2} V ${y2}`,
+    x: split ? x2 : join ? x1 : (x1 + x2) / 2,
+    y: split ? (turn + y2) / 2 : join ? (y1 + turn) / 2 : middle}]
+}))
+const names: Record<string, string> = {START: '申请人', END: '流程结束', APPROVAL: '审批人', COUNTERSIGN: '会签', CC: '抄送人', CONDITION: '条件分支', PARALLEL: '并行分支'}
+const operators: Record<string, string> = {EQ: '等于', NE: '不等于', GT: '大于', GTE: '大于等于', LT: '小于', LTE: '小于等于', CONTAINS: '包含', NOT_CONTAINS: '不包含'}
+function position(node: WorkflowProcessNode) { return node.position || {x: 40, y: 40} }
+function point(event: MouseEvent | DragEvent) {
+  const element = canvasRef.value!, rect = element.getBoundingClientRect()
+  return {x: (event.clientX - rect.left + element.scrollLeft) / scale.value, y: (event.clientY - rect.top + element.scrollTop) / scale.value}
 }
-
-function hasNodeDrag(event: DragEvent) {
-  return Array.from(event.dataTransfer?.types || []).includes('application/x-hk-workflow-node')
+async function changeZoom(value: number) {
+  const element = canvasRef.value, oldScale = scale.value
+  const center = element ? {x: (element.scrollLeft + element.clientWidth / 2) / oldScale, y: (element.scrollTop + element.clientHeight / 2) / oldScale} : null
+  zoom.value = Math.max(25, Math.min(200, value))
+  menu.value = null
+  await nextTick()
+  if (element && center) element.scrollTo(Math.max(0, center.x * scale.value - element.clientWidth / 2), Math.max(0, center.y * scale.value - element.clientHeight / 2))
 }
-
 function activateDrop(event: DragEvent) {
-  if (!hasNodeDrag(event)) return
-  event.preventDefault()
-  dropActive.value = true
-  if (event.dataTransfer) event.dataTransfer.dropEffect = 'copy'
+  if (props.readOnly || !Array.from(event.dataTransfer?.types || []).includes('application/x-hk-workflow-node')) return
+  event.preventDefault(); dropActive.value = true
 }
-
 function dropNode(event: DragEvent) {
-  if (!hasNodeDrag(event) || !canvasRef.value) return
-  event.preventDefault()
+  if (props.readOnly || !canvasRef.value) return
   const type = event.dataTransfer?.getData('application/x-hk-workflow-node') as WorkflowProcessNode['nodeType']
   if (!['APPROVAL', 'COUNTERSIGN', 'CC', 'CONDITION', 'PARALLEL'].includes(type)) return
-  const rect = canvasRef.value.getBoundingClientRect()
-  emit('add-node', {
-    type,
-    position: {
-      x: Math.max(8, event.clientX - rect.left + canvasRef.value.scrollLeft - 86),
-      y: Math.max(8, event.clientY - rect.top + canvasRef.value.scrollTop - 38)
-    }
-  })
+  event.preventDefault()
+  const p = point(event)
+  emit('add-node', {type, position: {x: Math.max(8, p.x - 100), y: Math.max(8, p.y - 42)}})
   dropActive.value = false
 }
-
 function beginDrag(event: PointerEvent, node: WorkflowProcessNode) {
-  if (event.button !== 0) return
-  const rect = canvasRef.value?.getBoundingClientRect()
-  const current = position(node)
-  if (!rect) return
-  dragging.value = {
-    nodeId: node.nodeId,
-    offsetX: event.clientX - rect.left + (canvasRef.value?.scrollLeft || 0) - current.x,
-    offsetY: event.clientY - rect.top + (canvasRef.value?.scrollTop || 0) - current.y
-  }
-  dragTarget.value = event.currentTarget as HTMLElement
-  dragTarget.value.setPointerCapture(event.pointerId)
+  if (props.readOnly || connecting.value || event.button !== 0 || !canvasRef.value) return
+  const p = point(event), current = position(node), element = event.currentTarget as HTMLElement
+  dragging.value = {nodeId: node.nodeId, offsetX: p.x - current.x, offsetY: p.y - current.y, element}
+  element.setPointerCapture(event.pointerId)
 }
-
 function drag(event: PointerEvent) {
   if (!dragging.value || !canvasRef.value) return
-  const rect = canvasRef.value.getBoundingClientRect()
-  const node = props.nodes.find(item => item.nodeId === dragging.value?.nodeId)
-  if (!node) return
-  const next = {
-    x: Math.max(8, event.clientX - rect.left + canvasRef.value.scrollLeft - dragging.value.offsetX),
-    y: Math.max(8, event.clientY - rect.top + canvasRef.value.scrollTop - dragging.value.offsetY)
-  }
-  emit('update:nodes', props.nodes.map(item => item.nodeId === node.nodeId
-    ? {...item, position: next}
-    : item))
+  const p = point(event), state = dragging.value
+  emit('update:nodes', props.nodes.map(node => node.nodeId === state.nodeId ? {...node, position: {x: Math.max(8, p.x - state.offsetX), y: Math.max(8, p.y - state.offsetY)}} : node))
 }
-
-function endDrag(event?: PointerEvent) {
-  if (event && dragTarget.value?.hasPointerCapture(event.pointerId)) {
-    dragTarget.value.releasePointerCapture(event.pointerId)
-  }
+function endDrag(event: PointerEvent) {
+  if (dragging.value?.element.hasPointerCapture(event.pointerId)) dragging.value.element.releasePointerCapture(event.pointerId)
   dragging.value = null
-  dragTarget.value = null
 }
-
 function selectNode(index: number, node: WorkflowProcessNode) {
-  if (connecting.value && !connectSource.value) {
-    connectSource.value = node.nodeId
-    emit('select', index)
-    return
-  }
-  if (connecting.value && connectSource.value && connectSource.value !== node.nodeId) {
-    const exists = props.edges.some(edge => edge.source === connectSource.value && edge.target === node.nodeId)
-    if (!exists) emit('update-edges', [...props.edges, {source: connectSource.value, target: node.nodeId}])
-    connectSource.value = undefined
-    connecting.value = false
-    return
+  menu.value = null
+  if (connecting.value) {
+    if (!connectSource.value) { connectSource.value = node.nodeId; emit('select', index); return }
+    if (connectSource.value !== node.nodeId && !props.edges.some(edge => edge.source === connectSource.value && edge.target === node.nodeId)) emit('update-edges', [...props.edges, {source: connectSource.value, target: node.nodeId}])
+    connecting.value = false; connectSource.value = undefined
   }
   emit('select', index)
 }
-
-function edgePoints(edge: WorkflowProcessEdge) {
-  const source = props.nodes.find(node => node.nodeId === edge.source)
-  const target = props.nodes.find(node => node.nodeId === edge.target)
-  if (!source || !target) return null
-  const start = position(source)
-  const end = position(target)
-  return {x1: start.x + 86, y1: start.y + 72, x2: end.x + 86, y2: end.y}
+function summary(node: WorkflowProcessNode) {
+  if (node.gatewayRole === 'ROUTE') {
+    const edge = props.edges.find(item => item.id === node.branchEdgeId)
+    if (edge?.defaultFlow) return '其他条件未满足时进入此路径'
+    return edge?.condition ? `${edge.condition.field} ${operators[edge.condition.operator]} ${String(edge.condition.value ?? '')}` : '请设置条件'
+  }
+  return props.rules.find(rule => rule.code === node.assigneeRuleCode)?.name || node.assigneeDisplay || '点击配置'
 }
-
-function ruleName(node: WorkflowProcessNode) {
-  return props.rules.find(rule => rule.code === node.assigneeRuleCode)?.name || node.assigneeRuleCode || '无需人员规则'
+function openMenu(event: MouseEvent, edgeIndex: number) {
+  const rect = (event.currentTarget as HTMLElement).getBoundingClientRect()
+  menu.value = {edgeIndex, x: rect.right + 8, y: rect.top}
 }
-
-function permissionSummary(node: WorkflowProcessNode) {
-  const values = Object.values(node.fieldPermissions || {})
-  return values.length ? `${values.length} 个字段权限` : '默认字段权限'
+function routePriority(node: WorkflowProcessNode) {
+  const routes = props.edges.filter(edge => edge.source === node.branchOwnerId)
+  const index = routes.findIndex(edge => edge.id === node.branchEdgeId)
+  return routes[index]?.defaultFlow ? '默认' : `优先级${index + 1}`
 }
 </script>
 
 <template>
   <section class="workflow-designer-pane">
-    <div class="workflow-designer-pane__header"><h2>流程画布</h2><div class="workflow-process-canvas__tools"><span>{{ nodes.length }} 个节点 · {{ edges.length }} 条连线</span><SystemButton size="compact" :variant="connecting ? 'primary' : 'ghost'" @click="connecting = !connecting; connectSource = undefined">{{ connecting ? '取消连线' : '连线模式' }}</SystemButton></div></div>
-    <div ref="canvasRef" class="workflow-process-canvas"
-         :class="{'workflow-process-canvas--drop-active': dropActive}"
+    <div class="workflow-designer-pane__header"><h2>流程画布</h2><div class="workflow-process-canvas__tools">
+      <SystemButton size="compact" :disabled="zoom <= 25" aria-label="缩小画布" @click="changeZoom(zoom - 10)">−</SystemButton>
+      <label class="workflow-process-zoom"><input :value="zoom" type="number" min="25" max="200" aria-label="画布缩放百分比" @change="changeZoom(Number(($event.target as HTMLInputElement).value) || 100)"><span>%</span></label>
+      <SystemButton size="compact" :disabled="zoom >= 200" aria-label="放大画布" @click="changeZoom(zoom + 10)">＋</SystemButton>
+      <SystemButton size="compact" variant="ghost" @click="changeZoom(100)">重置缩放</SystemButton>
+      <SystemButton size="compact" variant="ghost" :disabled="readOnly" @click="emit('layout')">自动排版</SystemButton>
+      <SystemButton size="compact" :disabled="readOnly" :variant="connecting ? 'primary' : 'ghost'" @click="connecting = !connecting; connectSource = undefined">{{ connecting ? '取消连线' : '连线模式' }}</SystemButton>
+    </div></div>
+    <div ref="canvasRef" class="workflow-process-canvas" :class="{'workflow-process-canvas--drop-active': dropActive}"
          @dragenter="activateDrop" @dragover="activateDrop" @dragleave.self="dropActive = false" @drop="dropNode"
-         @pointermove="drag" @pointerup="endDrag" @pointercancel="endDrag">
-      <svg class="workflow-process-canvas__edges" aria-hidden="true">
-        <defs><marker id="workflow-arrow" markerHeight="8" markerWidth="8" orient="auto" refX="6" refY="3"><path d="M0,0 L0,6 L6,3 z" fill="#7a9aa5"/></marker></defs>
-        <line v-for="edge in edges" :key="`${edge.source}-${edge.target}`" v-bind="edgePoints(edge) || {}" marker-end="url(#workflow-arrow)"/>
-      </svg>
-      <article v-for="(node, index) in nodes" :key="node.nodeId" class="workflow-process-node"
-              :style="{left: `${position(node).x}px`, top: `${position(node).y}px`}"
-              :class="[`workflow-process-node--${node.nodeType.toLowerCase()}`, {'workflow-process-node--selected': selectedIndex === index}]"
-              role="button" tabindex="0" @pointerdown="beginDrag($event, node)" @click="selectNode(index, node)"
-              @keydown.enter="selectNode(index, node)">
-        <span class="workflow-process-node__type">{{ node.nodeType }}</span>
-        <strong>{{ node.label }}</strong>
-        <small v-if="!['START','END'].includes(node.nodeType)">{{ ruleName(node) }}</small>
-        <small v-if="['APPROVAL','COUNTERSIGN'].includes(node.nodeType)">{{ permissionSummary(node) }}</small>
-      </article>
+         @pointermove="drag" @pointerup="endDrag" @pointercancel="endDrag" @scroll="menu = null">
+      <div class="workflow-process-space" :style="{width: `${bounds.width * scale}px`, height: `${bounds.height * scale}px`}">
+        <div class="workflow-process-stage" :style="{width: `${bounds.width}px`, height: `${bounds.height}px`, transform: `scale(${scale})`}">
+          <svg class="workflow-process-canvas__edges" aria-hidden="true"><defs><marker id="workflow-arrow" markerHeight="8" markerWidth="8" orient="auto" refX="6" refY="3"><path d="M0,0 L0,6 L6,3 z" fill="currentColor"/></marker></defs>
+            <path v-for="connection in connections" :key="`${connection.edge.source}-${connection.edge.target}`" :d="connection.path" marker-end="url(#workflow-arrow)"/>
+          </svg>
+          <button v-for="connection in connections" :key="`insert-${connection.edge.source}-${connection.edge.target}`" class="workflow-connection-add" :style="{left: `${connection.x}px`, top: `${connection.y}px`}" :disabled="readOnly" :aria-label="`在${nodeMap.get(connection.edge.source)?.label}之后插入节点`" @click.stop="openMenu($event, connection.index)">＋</button>
+          <article v-for="(node, index) in nodes" :key="node.nodeId" class="workflow-process-node"
+                   :style="{left: `${position(node).x}px`, top: `${position(node).y}px`, height: `${nodeHeight(node)}px`}" :class="[`workflow-process-node--${node.nodeType.toLowerCase()}`, `workflow-process-node--${node.gatewayRole?.toLowerCase() || 'task'}`, {'workflow-process-node--selected': selectedIndex === index}]"
+                   role="button" tabindex="0" @pointerdown="beginDrag($event, node)" @click="selectNode(index, node)" @keydown.enter="selectNode(index, node)">
+            <template v-if="node.gatewayRole === 'SPLIT'"><span>{{ node.label }}</span><button class="workflow-branch-add" :disabled="readOnly" @pointerdown.stop @click.stop="emit('add-branch', node.nodeId)">＋添加{{ node.nodeType === 'CONDITION' ? '条件' : '路径' }}</button></template>
+            <template v-else-if="node.gatewayRole === 'JOIN'"><span class="workflow-join-label">汇合</span></template>
+            <template v-else><div class="workflow-process-node__heading"><strong>{{ ['START', 'END'].includes(node.nodeType) ? names[node.nodeType] : node.label }}</strong><span v-if="node.gatewayRole === 'ROUTE'">{{ routePriority(node) }}</span></div>
+              <div class="workflow-process-node__body"><span>{{ ['START', 'END'].includes(node.nodeType) ? node.label : summary(node) }}</span><span v-if="node.nodeType !== 'END'" aria-hidden="true">›</span></div>
+            </template>
+          </article>
+        </div>
+      </div>
     </div>
+    <WorkflowConnectionMenu v-if="menu && !readOnly" :x="menu.x" :y="menu.y" @close="menu = null" @select="emit('insert-node', {edgeIndex: menu!.edgeIndex, ...$event}); menu = null"/>
   </section>
 </template>
 
 <style scoped>
-.workflow-process-canvas { position: relative; min-height: 520px; padding: 8px; overflow: auto; background: linear-gradient(90deg, rgba(148,163,184,.08) 1px, transparent 1px), linear-gradient(rgba(148,163,184,.08) 1px, transparent 1px); background-size: 24px 24px; }
-.workflow-process-canvas::after { content: ''; position: absolute; inset: 7px; z-index: 3; border: 1px dashed transparent; border-radius: 6px; pointer-events: none; transition: border-color .15s ease, background-color .15s ease; }
-.workflow-process-canvas--drop-active::after { border-color: var(--hk-primary, #07877b); background: color-mix(in srgb, var(--hk-primary, #07877b) 5%, transparent); }
-.workflow-process-canvas__edges { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
-.workflow-process-canvas__edges line { stroke: #7a9aa5; stroke-width: 2; }
-.workflow-process-canvas__tools { display: flex; align-items: center; gap: 8px; }
-.workflow-process-node { position: absolute; z-index: 1; width: 172px; min-height: 76px; padding: 12px 14px 12px 18px; display: grid; gap: 5px; border: 1px solid #b9cbd1; border-left: 4px solid #07877b; border-radius: 6px; background: #fff; color: #294756; text-align: left; cursor: grab; touch-action: none; user-select: none; }
-.workflow-process-node:active { cursor: grabbing; }
-.workflow-process-node--selected { border-color: #07877b; box-shadow: 0 0 0 3px rgba(7, 135, 123, .14); }
-.workflow-process-node--start, .workflow-process-node--end { border-left-color: #4b7187; }
-.workflow-process-node--countersign { border-left-color: #a46d00; }
-.workflow-process-node--cc { border-left-color: #7d58a6; }
-.workflow-process-node__type { color: #718995; font-size: 10px; }
-.workflow-process-node small { color: #6f838e; }
+.workflow-designer-pane { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+.workflow-designer-pane__header { flex: 0 0 auto; flex-wrap: wrap; gap: 8px; }
+.workflow-process-canvas__tools { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.workflow-process-zoom { display: flex; align-items: center; gap: 2px; color: var(--theme-text, #38566d); font-size: 13px; }
+.workflow-process-zoom input { width: 48px; border: 0; background: transparent; color: inherit; text-align: center; font: inherit; appearance: textfield; }
+.workflow-process-zoom input::-webkit-inner-spin-button { appearance: none; }
+.workflow-process-canvas { position: relative; flex: 1 1 0; min-height: 0; overflow: auto; background: var(--theme-page-bg, #f3f6f8); }
+.workflow-process-canvas--drop-active { outline: 2px dashed var(--hk-primary, #07877b); outline-offset: -4px; }
+.workflow-process-space { position: relative; min-width: 100%; }
+.workflow-process-stage { position: absolute; top: 0; left: 0; transform-origin: top left; }
+.workflow-process-canvas__edges { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; color: #9aabb6; }
+.workflow-process-canvas__edges > path { stroke: currentColor; stroke-width: 1.5; fill: none; }
+.workflow-process-node { box-sizing: border-box; position: absolute; z-index: 1; width: 200px; border: 1px solid var(--theme-border, #cedbe3); border-top: 3px solid var(--hk-primary, #07877b); border-radius: 7px; background: var(--theme-panel-bg, #fff); color: var(--theme-text, #294756); text-align: left; cursor: grab; touch-action: none; user-select: none; overflow: hidden; }
+.workflow-process-node:focus-visible, .workflow-connection-add:focus-visible { outline: 2px solid var(--hk-primary, #07877b); outline-offset: 3px; }
+.workflow-process-node--selected { border-color: var(--hk-primary, #07877b); box-shadow: 0 0 0 2px color-mix(in srgb, var(--hk-primary, #07877b) 15%, transparent); }
+.workflow-process-node--start { border-top-color: #6589ce; }
+.workflow-process-node--approval, .workflow-process-node--countersign { border-top-color: #dba037; }
+.workflow-process-node--cc { border-top-color: #42a5a1; }
+.workflow-process-node--route { border-top-color: #91a0ae; }
+.workflow-process-node__heading { display: flex; align-items: center; justify-content: space-between; height: 27px; padding: 0 12px; background: color-mix(in srgb, var(--hk-primary, #07877b) 7%, var(--theme-panel-bg, #fff)); font-size: 13px; }
+.workflow-process-node__heading > span { font-size: 11px; color: #768996; }
+.workflow-process-node__body { display: flex; align-items: center; justify-content: space-between; gap: 8px; height: 50px; padding: 0 12px; font-size: 13px; }
+.workflow-process-node__body > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.workflow-process-node--split { display: flex; align-items: center; justify-content: center; gap: 6px; border-top-width: 1px; font-size: 12px; cursor: pointer; }
+.workflow-branch-add { border: 0; padding: 2px; background: transparent; color: var(--hk-primary, #07877b); font: inherit; cursor: pointer; }
+.workflow-process-node--join { overflow: visible; border: 0; background: transparent; text-align: center; cursor: default; }
+.workflow-join-label { display: inline-block; padding: 1px 10px; border-radius: 10px; background: var(--theme-page-bg, #f3f6f8); color: #8798a4; font-size: 11px; }
+.workflow-connection-add { position: absolute; z-index: 2; transform: translate(-50%, -50%); width: 26px; height: 26px; border: 1px solid #829aaa; border-radius: 50%; background: #829aaa; color: #fff; display: grid; place-items: center; padding: 0; font-size: 21px; line-height: 1; cursor: pointer; }
+.workflow-connection-add:hover { background: var(--hk-primary, #07877b); border-color: var(--hk-primary, #07877b); }
+.workflow-connection-add:disabled { opacity: .45; cursor: default; }
 </style>

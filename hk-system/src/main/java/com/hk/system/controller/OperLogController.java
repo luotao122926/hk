@@ -42,20 +42,20 @@ public class OperLogController extends BaseController {
 
     @Log(title = "操作日志", businessType = BusinessType.DELETE)
     @DeleteMapping("/remove/{operIds}")
-    public AjaxResult<Object> remove(@PathVariable Long[] operIds) {
+    public AjaxResult<?> remove(@PathVariable Long[] operIds) {
         return toAjax(operLogService.removeBatchByIds(List.of(operIds)));
     }
 
     @Log(title = "操作日志", businessType = BusinessType.CLEAN)
     @DeleteMapping("/clean")
-    public AjaxResult<Object> clean() {
+    public AjaxResult<?> clean() {
         operLogService.cleanOperLog();
         return success();
     }
 
     @ApiWhitelist
     @PostMapping("/add")
-    public AjaxResult<Object> add(@RequestBody OperLogDTO request) {
+    public AjaxResult<?> add(@RequestBody OperLogDTO request) {
         return toAjax(operLogService.save(operLogConvert.toEntity(request)));
     }
 }

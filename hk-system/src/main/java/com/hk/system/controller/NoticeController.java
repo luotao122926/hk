@@ -54,7 +54,7 @@ public class NoticeController extends BaseController {
      * @return 公告下拉分页数据
      */
     @GetMapping("/options")
-    public AjaxResult<Object> options(NoticeDTO query, @RequestParam(defaultValue = "1") Integer pageNum) {
+    public AjaxResult<?> options(NoticeDTO query, @RequestParam(defaultValue = "1") Integer pageNum) {
         int currentPage = startOptionPage(pageNum);
         List<Notice> list = noticeService.selectNoticeList(noticeConvert.toEntity(query));
         return success(getLabelValuePage(list, currentPage,
@@ -65,7 +65,7 @@ public class NoticeController extends BaseController {
      * 根据通知公告编号获取详细信息
      */
     @GetMapping(value = "/getInfo/{noticeId}")
-    public AjaxResult<Object> getInfo(@PathVariable Long noticeId) {
+    public AjaxResult<?> getInfo(@PathVariable Long noticeId) {
         return success(noticeConvert.toVo(noticeService.getById(noticeId)));
     }
 
@@ -74,7 +74,7 @@ public class NoticeController extends BaseController {
      */
     @Log(title = "通知公告", businessType = BusinessType.INSERT)
     @PostMapping("/add")
-    public AjaxResult<Object> add(@Validated @RequestBody NoticeDTO request) {
+    public AjaxResult<?> add(@Validated @RequestBody NoticeDTO request) {
         Notice notice = noticeConvert.toEntity(request);
         notice.setCreateBy(SecurityUtils.getUsername());
         return toAjax(noticeService.save(notice));
@@ -85,7 +85,7 @@ public class NoticeController extends BaseController {
      */
     @Log(title = "通知公告", businessType = BusinessType.UPDATE)
     @PutMapping("/edit")
-    public AjaxResult<Object> edit(@Validated @RequestBody NoticeDTO request) {
+    public AjaxResult<?> edit(@Validated @RequestBody NoticeDTO request) {
         Notice notice = noticeConvert.toEntity(request);
         notice.setUpdateBy(SecurityUtils.getUsername());
         return toAjax(noticeService.updateById(notice));
@@ -96,10 +96,10 @@ public class NoticeController extends BaseController {
      */
     @GetMapping("/listTop")
     @ResponseBody
-    public AjaxResult<Object> listTop() {
+    public AjaxResult<?> listTop() {
         Long userId = SecurityUtils.getUserId();
         List<Notice> list = noticeReadService.selectNoticeListWithReadStatus(userId, 5);
-        AjaxResult<Object> result = AjaxResult.success(noticeConvert.toVoList(list));
+        AjaxResult<?> result = AjaxResult.success(noticeConvert.toVoList(list));
         result.put("unreadCount", noticeReadService.selectUnreadCount(userId));
         return result;
     }
@@ -109,7 +109,7 @@ public class NoticeController extends BaseController {
      */
     @PostMapping("/markRead")
     @ResponseBody
-    public AjaxResult<Object> markRead(Long noticeId) {
+    public AjaxResult<?> markRead(Long noticeId) {
         Long userId = SecurityUtils.getUserId();
         noticeReadService.markRead(noticeId, userId);
         return success();
@@ -120,7 +120,7 @@ public class NoticeController extends BaseController {
      */
     @PostMapping("/markReadAll")
     @ResponseBody
-    public AjaxResult<Object> markReadAll(String ids) {
+    public AjaxResult<?> markReadAll(String ids) {
         Long userId = SecurityUtils.getUserId();
         Long[] noticeIds = Convert.toLongArray(ids);
         noticeReadService.markReadBatch(userId, noticeIds);
@@ -143,7 +143,7 @@ public class NoticeController extends BaseController {
      */
     @Log(title = "通知公告", businessType = BusinessType.DELETE)
     @DeleteMapping("/remove/{noticeIds}")
-    public AjaxResult<Object> remove(@PathVariable Long[] noticeIds) {
+    public AjaxResult<?> remove(@PathVariable Long[] noticeIds) {
         noticeReadService.deleteByNoticeIds(noticeIds);
         return toAjax(noticeService.removeBatchByIds(List.of(noticeIds)));
     }

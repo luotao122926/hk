@@ -1114,13 +1114,9 @@ values ('schema.history', 'create(7.2.0.2)', 1);
 create table if not exists wf_business_definition (
     id bigint not null,
     business_type varchar(64) not null,
-    business_name varchar(128) not null,
-    form_code varchar(64) not null,
-    form_name varchar(128) not null,
-    process_code varchar(64) not null,
-    process_name varchar(128) not null,
-    current_form_version_id bigint null,
-    current_process_version_id bigint null,
+    definition_code varchar(64) not null,
+    definition_name varchar(128) not null,
+    icon varchar(512) not null default '' comment '发起流程入口图标',
     extension_service varchar(64) not null,
     title_field varchar(128) null,
     status char(1) not null default '0',
@@ -1131,15 +1127,14 @@ create table if not exists wf_business_definition (
     update_time datetime null,
     remark varchar(500) null,
     primary key (id),
-    unique key uk_wf_business_definition_business_type (business_type),
-    unique key uk_wf_business_definition_form_code (form_code),
-    unique key uk_wf_business_definition_process_code (process_code),
+    unique key uk_wf_business_definition_code (definition_code),
+    key idx_wf_business_definition_type_status (business_type, status),
     key idx_wf_business_definition_extension_status (extension_service, status)
 ) engine=InnoDB default charset=utf8mb4 collate=utf8mb4_unicode_ci comment='工作流业务定义';
 
 create table if not exists wf_form_version (
     id bigint not null,
-    business_type varchar(64) not null,
+    definition_id bigint not null,
     version_no int not null,
     version_status varchar(16) not null,
     form_schema_json json not null,
@@ -1153,15 +1148,16 @@ create table if not exists wf_form_version (
     update_time datetime null,
     remark varchar(500) null,
     primary key (id),
-    unique key uk_wf_form_version_business_version (business_type, version_no),
-    key idx_wf_form_version_status (business_type, version_status),
-    constraint fk_wf_form_version_business_type foreign key (business_type)
-        references wf_business_definition (business_type)
+    unique key uk_wf_form_version_definition_version (definition_id, version_no),
+    key idx_wf_form_version_status (definition_id, version_status),
+    constraint fk_wf_form_version_definition foreign key (definition_id)
+        references wf_business_definition (id)
 ) engine=InnoDB default charset=utf8mb4 collate=utf8mb4_unicode_ci comment='工作流表单版本';
 
 create table if not exists wf_process_version (
     id bigint not null,
-    business_type varchar(64) not null,
+    definition_id bigint not null,
+    form_version_id bigint not null,
     version_no int not null,
     version_status varchar(16) not null,
     model_json json not null,
@@ -1177,10 +1173,13 @@ create table if not exists wf_process_version (
     update_time datetime null,
     remark varchar(500) null,
     primary key (id),
-    unique key uk_wf_process_version_business_version (business_type, version_no),
-    key idx_wf_process_version_status (business_type, version_status),
-    constraint fk_wf_process_version_business_type foreign key (business_type)
-        references wf_business_definition (business_type)
+    unique key uk_wf_process_version_definition_version (definition_id, version_no),
+    key idx_wf_process_version_status (definition_id, version_status),
+    key idx_wf_process_version_form (form_version_id),
+    constraint fk_wf_process_version_definition foreign key (definition_id)
+        references wf_business_definition (id),
+    constraint fk_wf_process_version_form foreign key (form_version_id)
+        references wf_form_version (id)
 ) engine=InnoDB default charset=utf8mb4 collate=utf8mb4_unicode_ci comment='工作流流程版本';
 
 create table if not exists wf_application (
@@ -1384,15 +1383,14 @@ create temporary table tmp_workflow_button (
 
 insert into tmp_workflow_button(route_name, btn_name, order_num)
 values ('workflow-business-types', '查询', 1), ('workflow-business-types', '新增', 2),
-       ('workflow-business-types', '修改', 3), ('workflow-business-types', '启用', 4),
-       ('workflow-business-types', '停用', 5), ('workflow-business-types', '表单设计', 6),
-       ('workflow-business-types', '流程设计', 7), ('workflow-business-types', '查看版本', 8),
-       ('workflow-business-types', '联合发布', 9),
+       ('workflow-business-types', '编辑', 3), ('workflow-business-types', '启用', 4),
+       ('workflow-business-types', '停用', 5),
        ('workflow-forms', '查询', 1), ('workflow-forms', '新增', 2),
        ('workflow-forms', '编辑', 3), ('workflow-forms', '保存草稿', 4),
+       ('workflow-forms', '发布', 5),
        ('workflow-processes', '查询', 1), ('workflow-processes', '新增', 2),
        ('workflow-processes', '编辑', 3), ('workflow-processes', '保存草稿', 4),
-       ('workflow-processes', '联合发布', 5),
+       ('workflow-processes', '发布', 5),
        ('workflow-start', '查询', 1),
        ('workflow-applications', '查询', 1), ('workflow-applications', '查看详情', 2),
        ('workflow-tasks', '查询', 1), ('workflow-tasks', '同意', 2),
@@ -1420,25 +1418,29 @@ create temporary table tmp_workflow_column (
 
 insert into tmp_workflow_column(route_name, column_code, column_name, data_type, order_num)
 values ('workflow-business-types', 'businessType', '业务类型', 'ENUM', 1),
-       ('workflow-business-types', 'businessName', '业务名称', 'STRING', 2),
-       ('workflow-business-types', 'formCode', '表单编码', 'STRING', 3),
-       ('workflow-business-types', 'processCode', '流程编码', 'STRING', 4),
-       ('workflow-business-types', 'extensionService', '扩展服务', 'STRING', 5),
-       ('workflow-business-types', 'status', '状态', 'ENUM', 6),
-       ('workflow-business-types', 'currentFormVersionNo', '表单版本', 'NUMBER', 7),
-       ('workflow-business-types', 'currentProcessVersionNo', '流程版本', 'NUMBER', 8),
+       ('workflow-business-types', 'definitionCode', '定义编码', 'STRING', 2),
+       ('workflow-business-types', 'definitionName', '定义名称', 'STRING', 3),
+       ('workflow-business-types', 'icon', '流程图标', 'STRING', 6),
+       ('workflow-business-types', 'extensionService', '扩展服务', 'ENUM', 4),
+       ('workflow-business-types', 'status', '状态', 'ARRAY', 5),
        ('workflow-forms', 'businessType', '业务类型', 'ENUM', 1),
-       ('workflow-forms', 'businessName', '业务名称', 'STRING', 2),
-       ('workflow-forms', 'formCode', '表单编码', 'STRING', 3),
-       ('workflow-forms', 'formName', '表单名称', 'STRING', 4),
-       ('workflow-forms', 'currentFormVersionNo', '当前版本', 'NUMBER', 5),
-       ('workflow-forms', 'status', '状态', 'ARRAY', 6),
+       ('workflow-forms', 'definitionCode', '定义编码', 'STRING', 2),
+       ('workflow-forms', 'definitionName', '定义名称', 'STRING', 3),
+       ('workflow-forms', 'versionNo', '表单版本', 'NUMBER', 4),
+       ('workflow-forms', 'versionStatus', '版本状态', 'ARRAY', 5),
+       ('workflow-forms', 'createTime', '创建时间', 'DATETIME', 6),
        ('workflow-processes', 'businessType', '业务类型', 'ENUM', 1),
-       ('workflow-processes', 'businessName', '业务名称', 'STRING', 2),
-       ('workflow-processes', 'processCode', '流程编码', 'STRING', 3),
-       ('workflow-processes', 'processName', '流程名称', 'STRING', 4),
-       ('workflow-processes', 'currentProcessVersionNo', '当前版本', 'NUMBER', 5),
-       ('workflow-processes', 'status', '状态', 'ARRAY', 6),
+       ('workflow-processes', 'definitionCode', '定义编码', 'STRING', 2),
+       ('workflow-processes', 'definitionName', '定义名称', 'STRING', 3),
+       ('workflow-processes', 'versionNo', '流程版本', 'NUMBER', 4),
+       ('workflow-processes', 'versionStatus', '版本状态', 'ARRAY', 5),
+       ('workflow-processes', 'formVersionNo', '表单版本', 'NUMBER', 6),
+       ('workflow-processes', 'createTime', '创建时间', 'DATETIME', 7),
+       ('workflow-start', 'definitionName', '流程定义', 'STRING', 1),
+       ('workflow-start', 'businessType', '业务类型', 'ENUM', 2),
+       ('workflow-start', 'versionNo', '流程版本', 'NUMBER', 3),
+       ('workflow-start', 'formVersionNo', '表单版本', 'NUMBER', 4),
+       ('workflow-start', 'extensionService', '扩展服务', 'STRING', 5),
        ('workflow-applications', 'title', '申请标题', 'STRING', 1),
        ('workflow-applications', 'businessType', '业务类型', 'ENUM', 2),
        ('workflow-applications', 'businessId', '业务标识', 'STRING', 3),
@@ -1485,13 +1487,35 @@ where page_info.route_name in (
 
 update sys_column column_info
          join sys_page page_info on page_info.page_id = column_info.page_id
+set column_info.data_type = 'ENUM',
+    column_info.data_source = 'WorkflowExtensionService',
+    column_info.data_source_params = null,
+    column_info.update_by = 'system',
+    column_info.update_time = sysdate(),
+    column_info.remark = '流程定义扩展服务后端枚举下拉'
+where page_info.route_name = 'workflow-business-types'
+  and column_info.column_code = 'extensionService';
+
+update sys_column column_info
+         join sys_page page_info on page_info.page_id = column_info.page_id
 set column_info.data_type = 'ARRAY',
     column_info.data_source = '[{"label":"启用","value":"0"},{"label":"停用","value":"1"}]',
+    column_info.data_source_params = null,
+    column_info.update_by = 'system',
+    column_info.update_time = sysdate(),
+    column_info.remark = '流程定义列表状态查询选项'
+where page_info.route_name = 'workflow-business-types'
+  and column_info.column_code = 'status';
+
+update sys_column column_info
+         join sys_page page_info on page_info.page_id = column_info.page_id
+set column_info.data_type = 'ARRAY',
+    column_info.data_source = '[{"label":"草稿","value":"DRAFT"},{"label":"已发布","value":"PUBLISHED"}]',
     column_info.update_by = 'system',
     column_info.update_time = sysdate(),
     column_info.remark = '表单设计列表状态查询选项'
 where page_info.route_name = 'workflow-forms'
-  and column_info.column_code = 'status';
+  and column_info.column_code = 'versionStatus';
 
 update sys_column column_info
          join sys_page page_info on page_info.page_id = column_info.page_id
@@ -1506,12 +1530,12 @@ where page_info.route_name = 'workflow-forms'
 update sys_column column_info
          join sys_page page_info on page_info.page_id = column_info.page_id
 set column_info.data_type = 'ARRAY',
-    column_info.data_source = '[{"label":"启用","value":"0"},{"label":"停用","value":"1"}]',
+    column_info.data_source = '[{"label":"草稿","value":"DRAFT"},{"label":"已发布","value":"PUBLISHED"}]',
     column_info.update_by = 'system',
     column_info.update_time = sysdate(),
     column_info.remark = '流程设计列表状态查询选项'
 where page_info.route_name = 'workflow-processes'
-  and column_info.column_code = 'status';
+  and column_info.column_code = 'versionStatus';
 
 update sys_column column_info
          join sys_page page_info on page_info.page_id = column_info.page_id

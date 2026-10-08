@@ -59,7 +59,7 @@ public class CommonController {
      * @throws IOException 文件读取失败时抛出
      */
     @PostMapping(value = "/importData/{businessType}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public AjaxResult<Object> importData(@PathVariable String businessType,
+    public AjaxResult<?> importData(@PathVariable String businessType,
                                  @RequestParam("file") MultipartFile file,
                                  @RequestParam(value = "updateSupport", defaultValue = "false")
                                  boolean updateSupport) throws IOException {
@@ -77,7 +77,7 @@ public class CommonController {
      * @return 导入结果
      */
     @PostMapping(value = "/import/data/{businessType}", consumes = MediaType.APPLICATION_JSON_VALUE)
-    public AjaxResult<Object> importEntityData(@PathVariable String businessType,
+    public AjaxResult<?> importEntityData(@PathVariable String businessType,
                                        @RequestBody List<Object> dataList,
                                        @RequestParam(value = "updateSupport", defaultValue = "false") boolean updateSupport) {
         ImportStrategy<?> strategy = excelStrategyRegistry.requireImportStrategy(businessType);
@@ -185,7 +185,7 @@ public class CommonController {
      * @return 公共枚举类型选项
      */
     @GetMapping("/enums")
-    public AjaxResult<Object> enums() {
+    public AjaxResult<?> enums() {
         List<LabelValue<String>> options = commonEnumFactory.getEnumTypes().stream()
                 .map(enumType -> new LabelValue<>(enumType, enumType))
                 .toList();
@@ -199,7 +199,7 @@ public class CommonController {
      * @return 枚举下拉选项
      */
     @GetMapping("/getEnumByName/{name}")
-    public AjaxResult<Object> getEnumByName(@PathVariable String name) {
+    public AjaxResult<?> getEnumByName(@PathVariable String name) {
         List<BaseCodeEnum> enums = commonEnumFactory.getByName(name);
         if (enums.isEmpty()) {
             return AjaxResult.error("未找到对应的枚举: " + name);
@@ -216,7 +216,7 @@ public class CommonController {
      * @return 全部公共枚举缓存
      */
     @GetMapping("/enumCache")
-    public AjaxResult<Object> enumCache() {
+    public AjaxResult<?> enumCache() {
         return AjaxResult.success(commonEnumFactory.getAll());
     }
 

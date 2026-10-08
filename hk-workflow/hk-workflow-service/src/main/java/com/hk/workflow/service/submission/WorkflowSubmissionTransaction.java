@@ -7,10 +7,10 @@ import com.hk.workflow.core.enums.WorkflowApplicationStatus;
 import com.hk.workflow.core.model.SubmissionResult;
 import com.hk.workflow.core.model.WorkflowSubmitRequest;
 import com.hk.workflow.domain.WorkflowApplication;
+import com.hk.workflow.domain.WorkflowBusinessDefinition;
 import com.hk.workflow.domain.WorkflowFormVersion;
 import com.hk.workflow.domain.WorkflowProcessVersion;
 import com.hk.workflow.domain.enums.WorkflowVersionStatus;
-import com.hk.workflow.domain.vo.WorkflowBusinessDefinitionVO;
 import com.hk.workflow.domain.form.WorkflowFormSchemaValidator;
 import com.hk.workflow.domain.port.WorkflowRuntimePort;
 import com.hk.workflow.service.IWorkflowBusinessDefinitionService;
@@ -28,7 +28,7 @@ import java.util.Map;
  * 工作流提交中心数据库事务。
  *
  * @author hk
- * @date 2026-09-28 12:08:12
+ * @date 2026-10-08 11:01:10
  */
 @Service
 public class WorkflowSubmissionTransaction {
@@ -78,17 +78,17 @@ public class WorkflowSubmissionTransaction {
     @Transactional(rollbackFor = Exception.class)
     public SubmissionResult execute(WorkflowSubmitRequest request) {
         validateRequest(request);
-        WorkflowBusinessDefinitionVO businessType = requireBinding(request);
-        WorkflowFormVersion formVersion = requirePublishedForm(businessType);
-        WorkflowProcessVersion processVersion = requirePublishedProcess(businessType);
+        WorkflowProcessVersion processVersion = requirePublishedProcess(request.processVersionId());
+        WorkflowBusinessDefinition definition = requireDefinition(processVersion);
+        WorkflowFormVersion formVersion = requirePublishedForm(processVersion);
         Map<String, Object> displayData = schemaValidator.validateData(
                 formVersion.getFormSchemaJson(), request.formData(), request.displayData());
 
         WorkflowApplication latest = applicationService.getLatestForUpdate(
-                request.businessType(), request.businessId());
+                definition.getBusinessType(), request.businessId());
         int submitRound = resolveNextRound(latest);
         WorkflowApplication application = createApplication(
-                request, businessType, formVersion, processVersion, latest, submitRound, displayData);
+                request, definition, formVersion, processVersion, latest, submitRound, displayData);
         applicationService.saveSubmission(application);
 
         String processInstanceId = runtimePort.start(
@@ -103,35 +103,52 @@ public class WorkflowSubmissionTransaction {
                 WorkflowApplicationStatus.APPROVING, false);
     }
 
-    private WorkflowBusinessDefinitionVO requireBinding(WorkflowSubmitRequest request) {
-        WorkflowBusinessDefinitionVO binding = businessDefinitionService.selectByBusinessType(request.businessType());
-        if (binding == null || !"0".equals(binding.getStatus())) {
-            throw new ServiceException("工作流业务类型不存在或已停用");
+    /**
+     * 获取流程版本所属且已启用的流程定义。
+     *
+     * @param processVersion 已发布流程版本
+     * @return 流程定义
+     * @throws ServiceException 流程定义不存在、停用或扩展服务未配置时抛出
+     */
+    private WorkflowBusinessDefinition requireDefinition(WorkflowProcessVersion processVersion) {
+        WorkflowBusinessDefinition definition = businessDefinitionService.getById(processVersion.getDefinitionId());
+        if (definition == null || !"0".equals(definition.getStatus())) {
+            throw new ServiceException("流程定义不存在或已停用");
         }
-        if (isBlank(binding.getExtensionService())) {
-            throw new ServiceException("工作流业务类型未绑定业务扩展服务");
+        if (isBlank(definition.getExtensionService())) {
+            throw new ServiceException("流程定义未绑定业务扩展服务");
         }
-        if (binding.getCurrentFormVersionId() == null || binding.getCurrentProcessVersionId() == null) {
-            throw new ServiceException("业务类型尚未联合发布表单和流程版本");
-        }
-        return binding;
+        return definition;
     }
 
-    private WorkflowFormVersion requirePublishedForm(WorkflowBusinessDefinitionVO binding) {
-        WorkflowFormVersion version = formVersionService.getById(binding.getCurrentFormVersionId());
+    /**
+     * 获取流程版本冻结的已发布表单版本。
+     *
+     * @param processVersion 已发布流程版本
+     * @return 已发布表单版本
+     * @throws ServiceException 表单版本无效时抛出
+     */
+    private WorkflowFormVersion requirePublishedForm(WorkflowProcessVersion processVersion) {
+        WorkflowFormVersion version = formVersionService.getById(processVersion.getFormVersionId());
         if (version == null || !WorkflowVersionStatus.PUBLISHED.name().equals(version.getVersionStatus())
-                || !binding.getBusinessType().equals(version.getBusinessType())) {
-            throw new ServiceException("当前表单版本无效");
+                || !processVersion.getDefinitionId().equals(version.getDefinitionId())) {
+            throw new ServiceException("流程版本绑定的表单版本无效");
         }
         return version;
     }
 
-    private WorkflowProcessVersion requirePublishedProcess(WorkflowBusinessDefinitionVO binding) {
-        WorkflowProcessVersion version = processVersionService.getById(binding.getCurrentProcessVersionId());
+    /**
+     * 获取可发起的已发布流程版本。
+     *
+     * @param processVersionId 流程版本标识
+     * @return 已发布流程版本
+     * @throws ServiceException 流程版本无效时抛出
+     */
+    private WorkflowProcessVersion requirePublishedProcess(Long processVersionId) {
+        WorkflowProcessVersion version = processVersionService.getById(processVersionId);
         if (version == null || !WorkflowVersionStatus.PUBLISHED.name().equals(version.getVersionStatus())
-                || version.getProcessDefinitionId() == null
-                || !binding.getBusinessType().equals(version.getBusinessType())) {
-            throw new ServiceException("当前流程版本无效");
+                || version.getProcessDefinitionId() == null || version.getFormVersionId() == null) {
+            throw new ServiceException("流程版本不存在或尚未发布");
         }
         return version;
     }
@@ -150,7 +167,7 @@ public class WorkflowSubmissionTransaction {
     }
 
     private static WorkflowApplication createApplication(
-            WorkflowSubmitRequest request, WorkflowBusinessDefinitionVO binding,
+            WorkflowSubmitRequest request, WorkflowBusinessDefinition definition,
             WorkflowFormVersion formVersion, WorkflowProcessVersion processVersion,
             WorkflowApplication latest, int submitRound, Map<String, Object> displayData) {
         Date now = new Date();
@@ -159,9 +176,9 @@ public class WorkflowSubmissionTransaction {
         application.setRootApplicationId(latest == null ? application.getId() : latest.getRootApplicationId());
         application.setPreviousApplicationId(latest == null ? null : latest.getId());
         application.setSubmitRound(submitRound);
-        application.setBusinessType(request.businessType());
+        application.setBusinessType(definition.getBusinessType());
         application.setBusinessId(request.businessId());
-        application.setTitle(resolveTitle(request, binding));
+        application.setTitle(resolveTitle(request, definition));
         application.setStatus(WorkflowApplicationStatus.APPROVING.name());
         application.setApplicantId(request.applicantId());
         application.setApplicantName(request.applicantName());
@@ -175,7 +192,7 @@ public class WorkflowSubmissionTransaction {
         application.setDisplayDataJson(JSON.toJSONString(displayData));
         application.setStarterSelectionsJson(JSON.toJSONString(request.starterSelections()));
         application.setRequestId(request.requestId());
-        application.setExtensionService(binding.getExtensionService());
+        application.setExtensionService(definition.getExtensionService());
         application.setTraceId(request.traceId());
         application.setVersion(0);
         application.setCreateBy(request.applicantName());
@@ -186,21 +203,21 @@ public class WorkflowSubmissionTransaction {
     private void appendStartedEvent(WorkflowApplication application, WorkflowSubmitRequest request) {
     }
 
-    private static String resolveTitle(WorkflowSubmitRequest request, WorkflowBusinessDefinitionVO binding) {
+    private static String resolveTitle(WorkflowSubmitRequest request, WorkflowBusinessDefinition definition) {
         if (request.title() != null && !request.title().isBlank()) {
             return request.title().trim();
         }
-        if (binding.getTitleField() != null && !binding.getTitleField().isBlank()) {
-            Object value = request.formData().get(binding.getTitleField());
+        if (definition.getTitleField() != null && !definition.getTitleField().isBlank()) {
+            Object value = request.formData().get(definition.getTitleField());
             if (value != null && !String.valueOf(value).isBlank()) {
                 return String.valueOf(value);
             }
         }
-        return binding.getBusinessName();
+        return definition.getDefinitionName();
     }
 
     private static void validateRequest(WorkflowSubmitRequest request) {
-        if (request == null || isBlank(request.businessType()) || isBlank(request.businessId())
+        if (request == null || request.processVersionId() == null || isBlank(request.businessId())
                 || isBlank(request.requestId()) || isBlank(request.applicantId())) {
             throw new ServiceException("工作流提交请求缺少必要字段");
         }

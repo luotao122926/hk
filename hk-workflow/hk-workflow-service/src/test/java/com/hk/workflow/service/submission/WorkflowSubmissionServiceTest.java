@@ -21,7 +21,7 @@ import static org.mockito.Mockito.when;
  * 工作流提交编排服务测试。
  *
  * @author hk
- * @date 2026-09-22 14:45:00
+ * @date 2026-10-08 11:01:10
  */
 class WorkflowSubmissionServiceTest {
 
@@ -70,7 +70,7 @@ class WorkflowSubmissionServiceTest {
      */
     private static WorkflowSubmitRequest submitRequest() {
         return new WorkflowSubmitRequest(
-                "PURCHASE", "PO-1001", null, Map.of("amount", 100), Map.of(), Map.of(),
+                12L, "PO-1001", null, Map.of("amount", 100), Map.of(), Map.of(),
                 "request-2001", "9", "测试用户", "2", "trace-2001");
     }
 }

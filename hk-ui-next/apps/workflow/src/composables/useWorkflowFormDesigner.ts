@@ -2,6 +2,7 @@ import {computed, reactive, ref, shallowRef} from 'vue'
 import {
   listWorkflowFormVersions,
   saveWorkflowFormDraft,
+  publishWorkflowForm,
   showError,
   showNotice,
   type WorkflowFormField,
@@ -27,15 +28,18 @@ function defaultField(sequence: number): WorkflowFormField {
 }
 
 export function useWorkflowFormDesigner() {
-  const businessType = shallowRef('')
+  const definitionId = shallowRef<WorkflowFormVersion['definitionId']>()
+  const definitionCode = shallowRef('')
   const versions = ref<WorkflowFormVersion[]>([])
   const fields = ref<WorkflowFormField[]>([])
   const rules = ref<WorkflowFormRule[]>([])
-  const draftId = shallowRef<number>()
+  const draftId = shallowRef<WorkflowFormVersion['id']>()
   const draftVersion = shallowRef<number>()
-  const selectedVersionId = shallowRef<number>()
+  const draftVersionNo = shallowRef<number>()
+  const selectedVersionId = shallowRef<WorkflowFormVersion['id']>()
   const loading = shallowRef(false)
   const saving = shallowRef(false)
+  const publishing = shallowRef(false)
   const layout = reactive<WorkflowFormLayout>(parseWorkflowFormLayout(undefined, []))
   const draft = computed(() => versions.value.find(item => item.versionStatus === 'DRAFT'))
   const selectedVersion = computed(() => versions.value.find(item => item.id === selectedVersionId.value))
@@ -49,6 +53,7 @@ export function useWorkflowFormDesigner() {
     selectedVersionId.value = version.id
     draftId.value = version.versionStatus === 'DRAFT' ? version.id : undefined
     draftVersion.value = version.versionStatus === 'DRAFT' ? version.version : undefined
+    draftVersionNo.value = version.versionStatus === 'DRAFT' ? version.versionNo : undefined
     const schema = JSON.parse(version.formSchemaJson) as {
       fields?: WorkflowFormField[]
       rules?: WorkflowFormRule[]
@@ -65,6 +70,7 @@ export function useWorkflowFormDesigner() {
   function resetDesigner() {
     draftId.value = undefined
     draftVersion.value = undefined
+    draftVersionNo.value = undefined
     selectedVersionId.value = undefined
     fields.value = [defaultField(1)]
     rules.value = []
@@ -73,16 +79,25 @@ export function useWorkflowFormDesigner() {
     layout.detail = normalizedLayout.detail
   }
 
-  async function loadVersions() {
-    if (!businessType.value) {
+  async function loadVersions(initialVersionId?: WorkflowFormVersion['id'], initialDefinitionCode?: string, initialVersionNo?: number) {
+    if (!definitionId.value) {
       resetDesigner()
       versions.value = []
       return
     }
     loading.value = true
     try {
-      const response = await listWorkflowFormVersions(businessType.value)
+      const response = await listWorkflowFormVersions(definitionId.value, initialDefinitionCode || definitionCode.value)
       versions.value = response.data || []
+      const initialVersion = initialVersionNo
+        ? versions.value.find(item => item.versionNo === initialVersionNo)
+        : initialVersionId
+          ? versions.value.find(item => item.id === initialVersionId)
+          : undefined
+      if (initialVersion) {
+        applyVersion(initialVersion)
+        return
+      }
       if (!draft.value) {
         const latest = versions.value[0]
         if (latest) applyVersion(latest)
@@ -97,23 +112,26 @@ export function useWorkflowFormDesigner() {
     }
   }
 
-  async function save() {
-    if (!businessType.value || saving.value) return
+  async function save(notify = true) {
+    if (!definitionId.value || saving.value || readOnly.value) return
     saving.value = true
     try {
       layout.fill = normalizeWorkflowFormLayoutSection(layout.fill, fields.value)
       layout.detail = normalizeWorkflowFormLayoutSection(layout.detail, fields.value)
       const response = await saveWorkflowFormDraft({
         id: draftId.value,
-        businessType: businessType.value,
+        definitionId: definitionId.value,
+        definitionCode: definitionCode.value,
+        versionNo: draftVersionNo.value,
         formSchemaJson: JSON.stringify({schemaVersion: '1.0', fields: fields.value, rules: rules.value}),
         layoutJson: JSON.stringify(layout),
         version: draftVersion.value
       })
       draftId.value = response.data.id
       draftVersion.value = response.data.version
-      await loadVersions()
-      await showNotice(`表单草稿 v${response.data.versionNo} 已保存`, {title: '保存成功'})
+      await loadVersions(undefined, definitionCode.value, response.data.versionNo)
+      if (notify) await showNotice(`表单草稿 v${response.data.versionNo} 已保存`, {title: '保存成功'})
+      return response.data
     } catch (cause) {
       await showError(cause instanceof Error ? cause.message : '表单草稿保存失败')
     } finally {
@@ -121,7 +139,23 @@ export function useWorkflowFormDesigner() {
     }
   }
 
-  function selectVersion(id: number) {
+  async function publish() {
+    if (publishing.value || saving.value || readOnly.value) return
+    publishing.value = true
+    try {
+      const saved = await save(false)
+      if (!saved) return
+      await publishWorkflowForm({definitionCode: definitionCode.value, versionNo: saved.versionNo, version: saved.version})
+      await loadVersions(undefined, definitionCode.value, saved.versionNo)
+      await showNotice(`表单 v${saved.versionNo} 已发布`, {title: '发布成功'})
+    } catch (cause) {
+      await showError(cause instanceof Error ? cause.message : '表单发布失败')
+    } finally {
+      publishing.value = false
+    }
+  }
+
+  function selectVersion(id: WorkflowFormVersion['id']) {
     applyVersion(versions.value.find(item => item.id === id))
   }
 
@@ -132,11 +166,13 @@ export function useWorkflowFormDesigner() {
     }
     draftId.value = undefined
     draftVersion.value = undefined
+    draftVersionNo.value = undefined
     selectedVersionId.value = undefined
   }
 
   return {
-    businessType,
+    definitionId,
+    definitionCode,
     versions,
     fields,
     rules,
@@ -146,8 +182,10 @@ export function useWorkflowFormDesigner() {
     readOnly,
     loading,
     saving,
+    publishing,
     loadVersions,
     save,
+    publish,
     selectVersion,
     createDraftFromSelected
   }

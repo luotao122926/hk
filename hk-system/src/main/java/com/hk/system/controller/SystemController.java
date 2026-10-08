@@ -43,13 +43,13 @@ public class SystemController extends BaseController {
     }
 
     @GetMapping("/getInfo/{systemId}")
-    public AjaxResult<Object> getInfo(@PathVariable Long systemId) {
+    public AjaxResult<?> getInfo(@PathVariable Long systemId) {
         return success(systemConvert.toVoFromDto(systemService.selectSystemDetailById(systemId)));
     }
 
     @Log(title = "系统管理", businessType = BusinessType.INSERT)
     @PostMapping("/add")
-    public AjaxResult<Object> add(@Validated @RequestBody SystemDTO system) {
+    public AjaxResult<?> add(@Validated @RequestBody SystemDTO system) {
         System entity = systemConvert.toEntity(system);
         if (!systemService.checkSystemNameUnique(entity)) {
             return error("新增系统'" + system.getSystemName() + "'失败，系统名称已存在");
@@ -62,7 +62,7 @@ public class SystemController extends BaseController {
 
     @Log(title = "系统管理", businessType = BusinessType.UPDATE)
     @PutMapping("/edit")
-    public AjaxResult<Object> edit(@Validated @RequestBody SystemDTO system) {
+    public AjaxResult<?> edit(@Validated @RequestBody SystemDTO system) {
         System entity = systemConvert.toEntity(system);
         if (!systemService.checkSystemNameUnique(entity)) {
             return error("修改系统'" + system.getSystemName() + "'失败，系统名称已存在");
@@ -75,12 +75,12 @@ public class SystemController extends BaseController {
 
     @Log(title = "系统管理", businessType = BusinessType.DELETE)
     @DeleteMapping("/remove/{systemIds}")
-    public AjaxResult<Object> remove(@PathVariable Long[] systemIds) {
+    public AjaxResult<?> remove(@PathVariable Long[] systemIds) {
         return toAjax(systemService.deleteSystemByIds(systemIds));
     }
 
     @GetMapping("/optionselect")
-    public AjaxResult<Object> optionselect() {
+    public AjaxResult<?> optionselect() {
         return success(systemConvert.toVoList(systemService.selectSystemAll()));
     }
 
@@ -91,7 +91,7 @@ public class SystemController extends BaseController {
      * @return 系统下拉分页数据
      */
     @GetMapping("/options")
-    public AjaxResult<Object> options(@RequestParam(defaultValue = "1") Integer pageNum) {
+    public AjaxResult<?> options(@RequestParam(defaultValue = "1") Integer pageNum) {
         int currentPage = startOptionPage(pageNum);
         List<System> list = systemService.selectSystemList(new System());
         return success(getLabelValuePage(list, currentPage, item ->
@@ -99,9 +99,9 @@ public class SystemController extends BaseController {
     }
 
     @GetMapping("/menuList/{systemId}")
-    public AjaxResult<Object> menuList(@PathVariable Long systemId) {
+    public AjaxResult<?> menuList(@PathVariable Long systemId) {
         SystemResourceTree tree = systemService.selectSystemResourceTree(systemId);
-        AjaxResult<Object> ajax = AjaxResult.success();
+        AjaxResult<?> ajax = AjaxResult.success();
         ajax.put("checkedKeys", tree.getCheckedKeys());
         ajax.put("menus", tree.getMenus());
         return ajax;

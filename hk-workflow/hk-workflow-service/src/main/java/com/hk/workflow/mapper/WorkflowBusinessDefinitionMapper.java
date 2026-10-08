@@ -12,7 +12,7 @@ import java.util.List;
  * 工作流业务定义数据访问层。
  *
  * @author hk
- * @date 2026-10-08 10:26:17
+ * @date 2026-10-08 11:01:10
  */
 public interface WorkflowBusinessDefinitionMapper extends BatchMapper<WorkflowBusinessDefinition> {
 
@@ -31,14 +31,6 @@ public interface WorkflowBusinessDefinitionMapper extends BatchMapper<WorkflowBu
      * @return 业务类型详情
      */
     WorkflowBusinessDefinitionVO selectWorkflowBusinessDefinitionById(Long id);
-
-    /**
-     * 按稳定业务类型编码查询实体。
-     *
-     * @param businessType 业务类型编码
-     * @return 业务类型响应，不存在时返回空
-     */
-    WorkflowBusinessDefinitionVO selectByBusinessType(String businessType);
 
     /**
      * 查询稳定编码的重复记录数量。

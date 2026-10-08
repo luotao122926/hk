@@ -52,7 +52,7 @@ public class BomController extends BaseController {
      * @return 标准BOM数据详情
      */
     @GetMapping("/getInfo/{id}")
-    public AjaxResult<Object> getInfo(@PathVariable Long id) {
+    public AjaxResult<?> getInfo(@PathVariable Long id) {
         return success(bomConvert.toVo(bomService.getById(id)));
     }
 
@@ -64,7 +64,7 @@ public class BomController extends BaseController {
      */
     @Log(title = "标准BOM数据", businessType = BusinessType.INSERT)
     @PostMapping("/add")
-    public AjaxResult<Object> add(@Validated @RequestBody BomDTO dto) {
+    public AjaxResult<?> add(@Validated @RequestBody BomDTO dto) {
         Bom bom = bomConvert.toEntity(dto);
         if (!bomService.checkBusinessKeyUnique(dto)) {
             return error("新增标准BOM数据失败，相同父件、物料和版本的数据已存在");
@@ -81,7 +81,7 @@ public class BomController extends BaseController {
      */
     @Log(title = "标准BOM数据", businessType = BusinessType.UPDATE)
     @PutMapping("/edit")
-    public AjaxResult<Object> edit(@Validated @RequestBody BomDTO dto) {
+    public AjaxResult<?> edit(@Validated @RequestBody BomDTO dto) {
         Bom bom = bomConvert.toEntity(dto);
         if (!bomService.checkBusinessKeyUnique(dto)) {
             return error("修改标准BOM数据失败，相同父件、物料和版本的数据已存在");
@@ -98,7 +98,7 @@ public class BomController extends BaseController {
      */
     @Log(title = "标准BOM数据", businessType = BusinessType.DELETE)
     @DeleteMapping("/remove/{ids}")
-    public AjaxResult<Object> remove(@PathVariable Long[] ids) {
+    public AjaxResult<?> remove(@PathVariable Long[] ids) {
         return toAjax(bomService.deleteBomByIds(ids));
     }
 }

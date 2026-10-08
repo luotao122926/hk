@@ -4,13 +4,9 @@
     <resultMap id="WorkflowBusinessDefinitionResult" type="com.hk.workflow.domain.WorkflowBusinessDefinition">
         <id property="id" column="id"/>
         <result property="businessType" column="business_type"/>
-        <result property="businessName" column="business_name"/>
-        <result property="formCode" column="form_code"/>
-        <result property="formName" column="form_name"/>
-        <result property="processCode" column="process_code"/>
-        <result property="processName" column="process_name"/>
-        <result property="currentFormVersionId" column="current_form_version_id"/>
-        <result property="currentProcessVersionId" column="current_process_version_id"/>
+        <result property="definitionCode" column="definition_code"/>
+        <result property="definitionName" column="definition_name"/>
+        <result property="icon" column="icon"/>
         <result property="extensionService" column="extension_service"/>
         <result property="titleField" column="title_field"/>
         <result property="status" column="status"/>
@@ -25,17 +21,9 @@
     <resultMap id="WorkflowBusinessDefinitionVOResult" type="com.hk.workflow.domain.vo.WorkflowBusinessDefinitionVO">
         <id property="id" column="id"/>
         <result property="businessType" column="business_type"/>
-        <result property="businessName" column="business_name"/>
-        <result property="formCode" column="form_code"/>
-        <result property="formName" column="form_name"/>
-        <result property="processCode" column="process_code"/>
-        <result property="processName" column="process_name"/>
-        <result property="currentFormVersionId" column="current_form_version_id"/>
-        <result property="currentFormVersionNo" column="current_form_version_no"/>
-        <result property="currentFormVersionStatus" column="current_form_version_status"/>
-        <result property="currentProcessVersionId" column="current_process_version_id"/>
-        <result property="currentProcessVersionNo" column="current_process_version_no"/>
-        <result property="currentProcessVersionStatus" column="current_process_version_status"/>
+        <result property="definitionCode" column="definition_code"/>
+        <result property="definitionName" column="definition_name"/>
+        <result property="icon" column="icon"/>
         <result property="extensionService" column="extension_service"/>
         <result property="titleField" column="title_field"/>
         <result property="status" column="status"/>
@@ -48,37 +36,26 @@
     </resultMap>
 
     <sql id="workflowBusinessDefinitionColumns">
-        bt.id, bt.business_type, bt.business_name, bt.form_code, bt.form_name,
-        bt.process_code, bt.process_name, bt.current_form_version_id,
-        fv.version_no current_form_version_no, fv.version_status current_form_version_status,
-        bt.current_process_version_id, pv.version_no current_process_version_no,
-        pv.version_status current_process_version_status, bt.extension_service, bt.title_field,
+        bt.id, bt.business_type, bt.definition_code, bt.definition_name, bt.icon,
+        bt.extension_service, bt.title_field,
         bt.status, bt.version, bt.create_by, bt.create_time, bt.update_by, bt.update_time, bt.remark
     </sql>
 
     <select id="selectWorkflowBusinessDefinitionList" resultMap="WorkflowBusinessDefinitionVOResult">
         select <include refid="workflowBusinessDefinitionColumns"/>
         from wf_business_definition bt
-        left join wf_form_version fv on fv.id = bt.current_form_version_id
-        left join wf_process_version pv on pv.id = bt.current_process_version_id
         <where>
             <if test="businessType != null and businessType != ''">
                 and bt.business_type = #{businessType}
             </if>
-            <if test="businessName != null and businessName != ''">
-                and bt.business_name like concat('%', #{businessName}, '%')
+            <if test="definitionCode != null and definitionCode != ''">
+                and bt.definition_code like concat('%', #{definitionCode}, '%')
             </if>
-            <if test="formCode != null and formCode != ''">
-                and bt.form_code = #{formCode}
+            <if test="definitionName != null and definitionName != ''">
+                and bt.definition_name like concat('%', #{definitionName}, '%')
             </if>
-            <if test="formName != null and formName != ''">
-                and bt.form_name like concat('%', #{formName}, '%')
-            </if>
-            <if test="processCode != null and processCode != ''">
-                and bt.process_code = #{processCode}
-            </if>
-            <if test="processName != null and processName != ''">
-                and bt.process_name like concat('%', #{processName}, '%')
+            <if test="icon != null and icon != ''">
+                and bt.icon = #{icon}
             </if>
             <if test="extensionService != null and extensionService != ''">
                 and bt.extension_service = #{extensionService}
@@ -86,38 +63,21 @@
             <if test="status != null and status != ''">
                 and bt.status = #{status}
             </if>
-            <if test="currentFormVersionNo != null">
-                and fv.version_no = #{currentFormVersionNo}
-            </if>
-            <if test="currentProcessVersionNo != null">
-                and pv.version_no = #{currentProcessVersionNo}
-            </if>
         </where>
+        order by bt.create_time desc, bt.id desc
     </select>
 
     <select id="selectWorkflowBusinessDefinitionById" resultMap="WorkflowBusinessDefinitionVOResult">
         select <include refid="workflowBusinessDefinitionColumns"/>
         from wf_business_definition bt
-        left join wf_form_version fv on fv.id = bt.current_form_version_id
-        left join wf_process_version pv on pv.id = bt.current_process_version_id
         where bt.id = #{id}
-    </select>
-
-    <select id="selectByBusinessType" resultMap="WorkflowBusinessDefinitionVOResult">
-        select <include refid="workflowBusinessDefinitionColumns"/>
-        from wf_business_definition bt
-        left join wf_form_version fv on fv.id = bt.current_form_version_id
-        left join wf_process_version pv on pv.id = bt.current_process_version_id
-        where bt.business_type = #{businessType}
     </select>
 
     <select id="countDuplicateCode" resultType="int">
         select count(1) from wf_business_definition
         where
         <choose>
-            <when test="field == 'business_type'">business_type = #{value}</when>
-            <when test="field == 'form_code'">form_code = #{value}</when>
-            <when test="field == 'process_code'">process_code = #{value}</when>
+            <when test="field == 'definition_code'">definition_code = #{value}</when>
             <otherwise>1 = 0</otherwise>
         </choose>
         <if test="id != null">and id != #{id}</if>
@@ -125,14 +85,12 @@
 
     <insert id="executeBatchInsert" parameterType="java.util.List">
         insert into wf_business_definition
-        (id, business_type, business_name, form_code, form_name, process_code, process_name,
-         current_form_version_id, current_process_version_id, extension_service, title_field,
+        (id, business_type, definition_code, definition_name, icon, extension_service, title_field,
          status, version, create_by, create_time, update_by, update_time, remark)
         values
         <foreach collection="list" item="item" separator=",">
-            (#{item.id}, #{item.businessType}, #{item.businessName}, #{item.formCode}, #{item.formName},
-             #{item.processCode}, #{item.processName}, #{item.currentFormVersionId},
-             #{item.currentProcessVersionId}, #{item.extensionService}, #{item.titleField},
+            (#{item.id}, #{item.businessType}, #{item.definitionCode}, #{item.definitionName}, #{item.icon},
+             #{item.extensionService}, #{item.titleField},
              #{item.status}, #{item.version}, #{item.createBy}, #{item.createTime},
              #{item.updateBy}, #{item.updateTime}, #{item.remark})
         </foreach>
@@ -140,14 +98,11 @@
 
     <update id="executeBatchUpdate" parameterType="java.util.List">
         update wf_business_definition
-        set business_name = case id
-            <foreach collection="list" item="item">when #{item.id} then #{item.businessName}</foreach>
+        set definition_name = case id
+            <foreach collection="list" item="item">when #{item.id} then #{item.definitionName}</foreach>
             end,
-            form_name = case id
-            <foreach collection="list" item="item">when #{item.id} then #{item.formName}</foreach>
-            end,
-            process_name = case id
-            <foreach collection="list" item="item">when #{item.id} then #{item.processName}</foreach>
+            icon = case id
+            <foreach collection="list" item="item">when #{item.id} then #{item.icon}</foreach>
             end,
             extension_service = case id
             <foreach collection="list" item="item">when #{item.id} then #{item.extensionService}</foreach>

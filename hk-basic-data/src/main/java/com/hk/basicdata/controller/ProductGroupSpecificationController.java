@@ -53,7 +53,7 @@ public class ProductGroupSpecificationController extends BaseController {
      * @return 产品组规格详情
      */
     @GetMapping("/getInfo/{id}")
-    public AjaxResult<Object> getInfo(@PathVariable Long id) {
+    public AjaxResult<?> getInfo(@PathVariable Long id) {
         return success(productGroupSpecificationConvert.toVo(productGroupSpecificationService.getById(id)));
     }
 
@@ -65,7 +65,7 @@ public class ProductGroupSpecificationController extends BaseController {
      */
     @Log(title = "产品组规格管理", businessType = BusinessType.INSERT)
     @PostMapping("/add")
-    public AjaxResult<Object> add(@Validated @RequestBody ProductGroupSpecificationDTO dto) {
+    public AjaxResult<?> add(@Validated @RequestBody ProductGroupSpecificationDTO dto) {
         ProductGroupSpecification specification = productGroupSpecificationConvert.toEntity(dto);
         if (!productGroupSpecificationService.checkSpecificationUnique(dto)) {
             return error("新增产品组规格失败，相同产品组的规格已存在");
@@ -83,7 +83,7 @@ public class ProductGroupSpecificationController extends BaseController {
      */
     @Log(title = "产品组规格管理", businessType = BusinessType.UPDATE)
     @PutMapping("/edit")
-    public AjaxResult<Object> edit(@Validated @RequestBody ProductGroupSpecificationDTO dto) {
+    public AjaxResult<?> edit(@Validated @RequestBody ProductGroupSpecificationDTO dto) {
         ProductGroupSpecification specification = productGroupSpecificationConvert.toEntity(dto);
         if (!productGroupSpecificationService.checkSpecificationUnique(dto)) {
             return error("修改产品组规格失败，相同产品组的规格已存在");
@@ -101,7 +101,7 @@ public class ProductGroupSpecificationController extends BaseController {
      */
     @Log(title = "产品组规格管理", businessType = BusinessType.DELETE)
     @DeleteMapping("/remove/{ids}")
-    public AjaxResult<Object> remove(@PathVariable Long[] ids) {
+    public AjaxResult<?> remove(@PathVariable Long[] ids) {
         return toAjax(productGroupSpecificationService.deleteProductGroupSpecificationByIds(ids));
     }
 }

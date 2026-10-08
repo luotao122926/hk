@@ -64,7 +64,7 @@ public class CalculationRuleController extends BaseController {
      * @return 计算规则详情
      */
     @GetMapping("/getInfo/{ruleId}")
-    public AjaxResult<Object> getInfo(@PathVariable Long ruleId) {
+    public AjaxResult<?> getInfo(@PathVariable Long ruleId) {
         return success(calculationRuleService.selectCalculationRuleById(ruleId));
     }
 
@@ -76,7 +76,7 @@ public class CalculationRuleController extends BaseController {
      */
     @Log(title = "计算规则", businessType = BusinessType.INSERT)
     @PostMapping("/add")
-    public AjaxResult<Object> add(@Validated @RequestBody CalculationRuleDTO request) {
+    public AjaxResult<?> add(@Validated @RequestBody CalculationRuleDTO request) {
         CalculationRule rule = calculationRuleConvert.toEntity(request);
         if (!calculationRuleService.checkRuleCodeUnique(rule)) {
             return error("新增规则'" + rule.getRuleName() + "'失败，规则编码已存在");
@@ -93,7 +93,7 @@ public class CalculationRuleController extends BaseController {
      */
     @Log(title = "计算规则", businessType = BusinessType.UPDATE)
     @PutMapping("/edit")
-    public AjaxResult<Object> edit(@Validated @RequestBody CalculationRuleDTO request) {
+    public AjaxResult<?> edit(@Validated @RequestBody CalculationRuleDTO request) {
         CalculationRule rule = calculationRuleConvert.toEntity(request);
         if (!calculationRuleService.checkRuleCodeUnique(rule)) {
             return error("修改规则'" + rule.getRuleName() + "'失败，规则编码已存在");
@@ -110,7 +110,7 @@ public class CalculationRuleController extends BaseController {
      */
     @Log(title = "计算规则", businessType = BusinessType.DELETE)
     @DeleteMapping("/remove/{ruleIds}")
-    public AjaxResult<Object> remove(@PathVariable Long[] ruleIds) {
+    public AjaxResult<?> remove(@PathVariable Long[] ruleIds) {
         return toAjax(calculationRuleService.deleteCalculationRuleByIds(ruleIds));
     }
 
@@ -121,7 +121,7 @@ public class CalculationRuleController extends BaseController {
      * @return 校验结果
      */
     @PostMapping("/validate")
-    public AjaxResult<Object> validate(@Validated @RequestBody CalculationRuleDTO request) {
+    public AjaxResult<?> validate(@Validated @RequestBody CalculationRuleDTO request) {
         calculationRuleService.validateRule(request);
         CalculationRuleValidationVO result = new CalculationRuleValidationVO();
         result.setValid(Boolean.TRUE);
@@ -136,7 +136,7 @@ public class CalculationRuleController extends BaseController {
      * @return 计算结果
      */
     @PostMapping("/test")
-    public AjaxResult<Object> test(@Validated @RequestBody CalculationRuleTestDTO request) {
+    public AjaxResult<?> test(@Validated @RequestBody CalculationRuleTestDTO request) {
         return success(calculationRuleService.testRule(request));
     }
 
@@ -148,7 +148,7 @@ public class CalculationRuleController extends BaseController {
      * @return 计算结果
      */
     @PostMapping("/execute/{ruleCode}")
-    public AjaxResult<Object> execute(@PathVariable String ruleCode,
+    public AjaxResult<?> execute(@PathVariable String ruleCode,
                               @Validated @RequestBody CalculationRuleExecuteDTO request) {
         return success(calculationRuleService.executeRule(ruleCode, request.getInput()));
     }

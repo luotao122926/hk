@@ -3,32 +3,40 @@ import {computed, ref, watch} from 'vue'
 import {
   getWorkflowFormFieldCapabilities,
   showError,
-  type WorkflowFormFieldCapabilities
+  type WorkflowFormFieldCapabilities,
+  type WorkflowFormVersion
 } from '@hk/core'
 import {SystemButton} from '@hk/ui'
 import WorkflowFormDesigner from './WorkflowFormDesigner.vue'
 import {useWorkflowFormDesigner} from '../../composables/useWorkflowFormDesigner'
 
 const props = defineProps<{
+  definitionId: WorkflowFormVersion['definitionId']
+  definitionCode: string
+  definitionName: string
   businessType: string
-  businessName?: string
   extensionService?: string
   startNew?: boolean
+  initialVersionId?: WorkflowFormVersion['id']
+  initialVersionNo?: number
 }>()
 
 const emit = defineEmits<{back: []}>()
 
 const fieldCapabilities = ref<WorkflowFormFieldCapabilities>({})
 const {
-  businessType,
+  definitionId,
+  definitionCode,
   fields,
   layout,
   selectedVersion,
   readOnly,
   loading,
   saving,
+  publishing,
   loadVersions,
   save,
+  publish,
   createDraftFromSelected
 } = useWorkflowFormDesigner()
 
@@ -39,19 +47,21 @@ const currentVersionLabel = computed(() => {
 })
 
 async function loadWorkspace() {
-  businessType.value = props.businessType
-  if (!props.businessType) return
+  definitionId.value = props.definitionId
+  if (!props.definitionId) return
   try {
     const capabilities = await getWorkflowFormFieldCapabilities()
     fieldCapabilities.value = capabilities.data || {}
-    await loadVersions()
+    definitionCode.value = props.definitionCode
+    await loadVersions(props.initialVersionId, props.definitionCode, props.initialVersionNo)
     if (props.startNew) createDraftFromSelected()
   } catch (cause) {
     await showError(cause instanceof Error ? cause.message : '表单设计加载失败')
   }
 }
 
-watch(() => props.businessType, () => void loadWorkspace(), {immediate: true})
+watch(() => [props.definitionId, props.definitionCode, props.initialVersionId, props.initialVersionNo, props.startNew] as const,
+  () => void loadWorkspace(), {immediate: true})
 </script>
 
 <template>
@@ -59,8 +69,8 @@ watch(() => props.businessType, () => void loadWorkspace(), {immediate: true})
     <section class="workflow-designer-filter system-standard-filter-panel">
       <div class="workflow-designer-filter__fields">
         <div class="workflow-filter-field">
-          <span>业务类型</span>
-          <div class="workflow-filter-value">{{ businessName || businessType || '未选择' }}</div>
+          <span>流程定义</span>
+          <div class="workflow-filter-value">{{ definitionName }}（{{ businessType }}）</div>
         </div>
         <div class="workflow-filter-field">
           <span>表单版本</span>
@@ -70,9 +80,13 @@ watch(() => props.businessType, () => void loadWorkspace(), {immediate: true})
       <div class="workflow-standard-actions">
         <SystemButton variant="secondary" @click="emit('back')">返回表单列表</SystemButton>
         <SystemButton v-if="readOnly" data-button-name="新增" variant="secondary" @click="createDraftFromSelected">创建新草稿</SystemButton>
-        <SystemButton :disabled="loading || saving || readOnly || !businessType" data-button-name="保存草稿"
-                      variant="primary" @click="save">
+        <SystemButton :disabled="loading || saving || publishing || readOnly || !definitionId" data-button-name="保存草稿"
+                      variant="secondary" @click="save()">
           {{ saving ? '保存中...' : '保存草稿' }}
+        </SystemButton>
+        <SystemButton :disabled="loading || saving || publishing || readOnly || !definitionId"
+                      data-button-name="发布" variant="primary" @click="publish">
+          {{ publishing ? '发布中...' : '发布' }}
         </SystemButton>
       </div>
     </section>

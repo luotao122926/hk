@@ -1,5 +1,6 @@
 package com.hk.workflow.domain.vo;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.hk.common.core.web.domain.BaseVO;
 import lombok.Getter;
 import lombok.Setter;
@@ -8,7 +9,7 @@ import lombok.Setter;
  * 工作流业务定义响应对象。
  *
  * @author hk
- * @date 2026-10-08 10:26:17
+ * @date 2026-10-08 11:01:10
  */
 @Getter
 @Setter
@@ -19,57 +20,27 @@ public class WorkflowBusinessDefinitionVO extends BaseVO {
      */
     private static final long serialVersionUID = 1L;
     /**
-     * 业务类型记录标识。
+     * 流程定义标识，按字符串返回以避免浏览器丢失雪花标识精度。
      */
+    @JsonFormat(shape = JsonFormat.Shape.STRING)
     private Long id;
     /**
      * 全局稳定业务类型编码。
      */
     private String businessType;
     /**
-     * 业务类型展示名称。
+     * 稳定流程定义编码。
      */
-    private String businessName;
+    private String definitionCode;
     /**
-     * 稳定表单编码。
+     * 流程定义名称。
      */
-    private String formCode;
+    private String definitionName;
+
     /**
-     * 表单展示名称。
+     * 发起流程入口图标。
      */
-    private String formName;
-    /**
-     * 稳定流程编码。
-     */
-    private String processCode;
-    /**
-     * 流程展示名称。
-     */
-    private String processName;
-    /**
-     * 当前发布表单版本标识。
-     */
-    private Long currentFormVersionId;
-    /**
-     * 当前发布表单版本号。
-     */
-    private Integer currentFormVersionNo;
-    /**
-     * 当前发布表单版本状态。
-     */
-    private String currentFormVersionStatus;
-    /**
-     * 当前发布流程版本标识。
-     */
-    private Long currentProcessVersionId;
-    /**
-     * 当前发布流程版本号。
-     */
-    private Integer currentProcessVersionNo;
-    /**
-     * 当前发布流程版本状态。
-     */
-    private String currentProcessVersionStatus;
+    private String icon;
     /**
      * 业务扩展服务名称。
      */

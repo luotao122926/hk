@@ -13,7 +13,7 @@ import java.util.UUID;
  * 业务侧工作流上下文工厂。
  *
  * @author hk
- * @date 2026-09-22 15:10:00
+ * @date 2026-10-08 11:01:10
  */
 public class WorkflowContextFactory {
 
@@ -28,6 +28,9 @@ public class WorkflowContextFactory {
             throw new IllegalArgumentException("工作流提交命令不能为空");
         }
         String businessType = requireText(command.businessType(), "businessType").toUpperCase(Locale.ROOT);
+        if (command.processVersionId() == null) {
+            throw new IllegalArgumentException("processVersionId 不能为空");
+        }
         String businessId = requireText(command.businessId(), "businessId");
         LoginUser loginUser = SecurityUtils.getLoginUser();
         if (loginUser == null || loginUser.getSysUser() == null) {
@@ -39,7 +42,8 @@ public class WorkflowContextFactory {
         WorkflowOperator operator = new WorkflowOperator(
                 userId, loginUser.getUsername(), deptId, UUID.randomUUID().toString());
         return new WorkflowValidationContext(
-                businessType, businessId, command.title(), command.formData(), command.displayData(),
+                businessType, command.processVersionId(), businessId, command.title(),
+                command.formData(), command.displayData(),
                 command.starterSelections(),
                 UUID.randomUUID().toString(), operator);
     }
