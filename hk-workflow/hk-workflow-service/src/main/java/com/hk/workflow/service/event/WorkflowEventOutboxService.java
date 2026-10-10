@@ -56,8 +56,13 @@ public class WorkflowEventOutboxService {
     public void enqueueCompletion(WorkflowApplication application, WorkflowEventType eventType,
                                   String taskId, String operatorId, WorkflowAction action,
                                   Map<String, Object> payload) {
-        if (!isCompletionEvent(eventType)) {
+        if (eventType != WorkflowEventType.PROCESS_APPROVED
+                && eventType != WorkflowEventType.PROCESS_REJECTED) {
             throw new ServiceException("只允许创建流程结束回调事件");
+        }
+        if (application == null || application.getExtensionService() == null
+                || application.getExtensionService().isBlank()) {
+            return;
         }
         long sequence = 1L;
         String eventId = UUID.randomUUID().toString();
@@ -81,16 +86,7 @@ public class WorkflowEventOutboxService {
         outbox.setRetryCount(0);
         outbox.setCreateTime(new Date());
         outboxService.saveEvent(outbox);
-        dispatchAfterCommit(outbox);
-    }
-
-    /**
-     * 在创建事务提交后投递终态事件。
-     *
-     * @param record 待投递事件
-     */
-    private void dispatchAfterCommit(WorkflowEventOutbox record) {
-        Runnable dispatch = () -> dispatchService.dispatch(record);
+        Runnable dispatch = () -> dispatchService.dispatch(outbox);
         if (!TransactionSynchronizationManager.isSynchronizationActive()) {
             dispatch.run();
             return;
@@ -103,14 +99,4 @@ public class WorkflowEventOutboxService {
         });
     }
 
-    /**
-     * 判断是否为需要回调业务方的流程终态事件。
-     *
-     * @param eventType 事件类型
-     * @return 是否为流程终态事件
-     */
-    private static boolean isCompletionEvent(WorkflowEventType eventType) {
-        return eventType == WorkflowEventType.PROCESS_APPROVED
-                || eventType == WorkflowEventType.PROCESS_REJECTED;
-    }
 }

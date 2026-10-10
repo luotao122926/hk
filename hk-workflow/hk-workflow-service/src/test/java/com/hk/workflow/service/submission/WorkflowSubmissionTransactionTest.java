@@ -23,6 +23,7 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.ArgumentMatchers.anyMap;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
@@ -87,6 +88,38 @@ class WorkflowSubmissionTransactionTest {
         assertEquals(String.valueOf(created.getId()), result.applicationId());
         assertEquals("process-2001", result.processInstanceId());
         assertEquals(WorkflowApplicationStatus.APPROVING, result.status());
+    }
+
+    /**
+     * 验证工作流服务直接发起的申请不绑定外部业务回调服务。
+     */
+    @org.junit.jupiter.api.Test
+    void shouldAllowDirectWorkflowSubmissionWithoutBusinessCallback() {
+        IWorkflowBusinessDefinitionService businessDefinitionService = mock(IWorkflowBusinessDefinitionService.class);
+        IWorkflowFormVersionService formVersionService = mock(IWorkflowFormVersionService.class);
+        IWorkflowProcessVersionService processVersionService = mock(IWorkflowProcessVersionService.class);
+        IWorkflowApplicationService applicationService = mock(IWorkflowApplicationService.class);
+        IWorkflowOperationLogService operationLogService = mock(IWorkflowOperationLogService.class);
+        WorkflowFormSchemaValidator schemaValidator = mock(WorkflowFormSchemaValidator.class);
+        WorkflowRuntimePort runtimePort = mock(WorkflowRuntimePort.class);
+        WorkflowSubmissionTransaction transaction = new WorkflowSubmissionTransaction(
+                businessDefinitionService, formVersionService, processVersionService, applicationService,
+                operationLogService, schemaValidator, runtimePort);
+
+        when(businessDefinitionService.getById(21L)).thenReturn(publishedDefinition());
+        when(formVersionService.getById(11L)).thenReturn(publishedFormVersion());
+        when(processVersionService.getById(12L)).thenReturn(publishedProcessVersion());
+        when(schemaValidator.validateData(anyString(), anyMap(), anyMap()))
+                .thenReturn(Map.of("amount", "100.00"));
+        when(runtimePort.start(eq("purchase:3:1"), anyString(), eq("采购审批"), anyMap()))
+                .thenReturn("process-2002");
+
+        SubmissionResult result = transaction.execute(submitRequest(), false);
+
+        ArgumentCaptor<WorkflowApplication> applicationCaptor = ArgumentCaptor.forClass(WorkflowApplication.class);
+        verify(applicationService).saveSubmission(applicationCaptor.capture());
+        assertNull(applicationCaptor.getValue().getExtensionService());
+        assertEquals("process-2002", result.processInstanceId());
     }
 
     /**

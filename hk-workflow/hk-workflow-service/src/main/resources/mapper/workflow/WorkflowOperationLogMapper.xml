@@ -24,9 +24,24 @@
     </resultMap>
 
     <sql id="workflowOperationLogColumns">
-        id, application_id, action_id, task_id, node_code, action, result_json, comment, file_ids_json,
-        field_changes_json, operator_id, operator_name, occurred_at,
-        create_by, create_time, update_by, update_time, remark
+        id,
+        application_id,
+        action_id,
+        task_id,
+        node_code,
+        action,
+        result_json,
+        comment,
+        file_ids_json,
+        field_changes_json,
+        operator_id,
+        operator_name,
+        occurred_at,
+        create_by,
+        create_time,
+        update_by,
+        update_time,
+        remark
     </sql>
 
     <insert id="executeBatchInsert" parameterType="java.util.List">

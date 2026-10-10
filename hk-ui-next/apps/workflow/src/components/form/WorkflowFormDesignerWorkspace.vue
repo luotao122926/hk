@@ -9,6 +9,11 @@ import {
 import {SystemButton} from '@hk/ui'
 import WorkflowFormDesigner from './WorkflowFormDesigner.vue'
 import {useWorkflowFormDesigner} from '../../composables/useWorkflowFormDesigner'
+import {useWorkflowEnumOptions} from '../../composables/useWorkflowEnumOptions'
+import {useWorkflowBusinessTypeOptions} from '../../composables/useWorkflowBusinessTypeOptions'
+
+const {getLabel: getVersionStatusLabel} = useWorkflowEnumOptions('WorkflowVersionStatus')
+const {getLabel: getBusinessTypeLabel} = useWorkflowBusinessTypeOptions()
 
 const props = defineProps<{
   definitionId: WorkflowFormVersion['definitionId']
@@ -43,7 +48,7 @@ const {
 const enumServicePrefix = computed(() => `/${props.extensionService || 'system'}`)
 const currentVersionLabel = computed(() => {
   if (!selectedVersion.value) return '新表单'
-  return `v${selectedVersion.value.versionNo} · ${selectedVersion.value.versionStatus === 'DRAFT' ? '草稿' : '已发布'}`
+  return `v${selectedVersion.value.versionNo} · ${getVersionStatusLabel(selectedVersion.value.versionStatus)}`
 })
 
 async function loadWorkspace() {
@@ -70,7 +75,7 @@ watch(() => [props.definitionId, props.definitionCode, props.initialVersionId, p
       <div class="workflow-designer-filter__fields">
         <div class="workflow-filter-field">
           <span>流程定义</span>
-          <div class="workflow-filter-value">{{ definitionName }}（{{ businessType }}）</div>
+          <div class="workflow-filter-value">{{ definitionName }}（{{ getBusinessTypeLabel(businessType) }}）</div>
         </div>
         <div class="workflow-filter-field">
           <span>表单版本</span>

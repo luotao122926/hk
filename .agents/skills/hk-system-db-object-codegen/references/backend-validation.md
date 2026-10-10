@@ -5,6 +5,7 @@
 - 所有 Java 类型、方法、字段和接口方法具有中文 JavaDoc，DTO 没有重复基础字段、`Serializable` 或 `serialVersionUID`。
 - 实体、Mapper、Service、Convert 均位于拥有职责的业务模块；API/Feign 不包含持久化实体或 Convert。
 - 已扫描同领域现有 Mapper、Service、Controller、Feign 及 XML；不存在可合并却另建的重复类、单方法接口或无业务边界的薄层。
+- 核对 Service 实现中的私有方法调用关系（含方法引用和重载）：单次调用方法已合并至调用处，多处复用及递归方法保留；返回、异常处理、事务和异步执行边界未改变。
 - Mapper namespace、XML 路径、resultMap 类型和 Java 包名一致；列表查询覆盖全部可查询字段并保留完整返回列。
 - 每个列表接口只有一个实体或 DTO 查询参数，查询前完成数据库分页；没有内存分页或无条件逐条持久化循环。
 - 逐项核对 DTO/VO 边界：Controller 接收 DTO 并返回 VO，Service 和 Mapper 的自定义查询使用 DTO 入参、VO 出参；

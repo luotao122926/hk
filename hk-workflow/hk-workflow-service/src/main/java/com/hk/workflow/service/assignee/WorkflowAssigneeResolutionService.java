@@ -52,7 +52,13 @@ public class WorkflowAssigneeResolutionService {
      * @return 审批人标识
      */
     public List<String> resolve(String applicationId, String nodeCode) {
-        WorkflowApplication application = requireApplication(applicationId);
+        if (applicationId == null || applicationId.isBlank()) {
+            throw new ServiceException("流程实例缺少 applicationId 变量");
+        }
+        WorkflowApplication application = applicationService.getById(Long.valueOf(applicationId));
+        if (application == null) {
+            throw new ServiceException("工作流申请不存在");
+        }
         WorkflowProcessVersion processVersion = processVersionService.getById(application.getProcessVersionId());
         if (processVersion == null) {
             throw new ServiceException("申请冻结的流程版本不存在");
@@ -68,31 +74,17 @@ public class WorkflowAssigneeResolutionService {
         } catch (IllegalArgumentException exception) {
             throw new ServiceException("流程节点审批人规则无效: " + nodeCode);
         }
+        String dataJson = application.getDataJson();
+        Map<String, Object> data = dataJson == null || dataJson.isBlank() ? Map.of()
+                : JSON.parseObject(dataJson, new TypeReference<>() { });
+        String selectionsJson = application.getStarterSelectionsJson();
+        Map<String, List<String>> selections = selectionsJson == null || selectionsJson.isBlank() ? Map.of()
+                : JSON.parseObject(selectionsJson, new TypeReference<>() { });
         ApprovalRuleContext context = new ApprovalRuleContext(
                 String.valueOf(application.getId()), application.getApplicantId(), application.getApplicantDeptId(),
-                parseMap(application.getDataJson()), parseSelections(application.getStarterSelectionsJson()));
+                data, selections);
         JSONObject parameters = WorkflowProcessModelSupport.ruleParams(node);
         return ruleRegistry.resolve(ruleCode, context, parameters == null ? Map.of() : parameters);
     }
 
-    private WorkflowApplication requireApplication(String applicationId) {
-        if (applicationId == null || applicationId.isBlank()) {
-            throw new ServiceException("流程实例缺少 applicationId 变量");
-        }
-        WorkflowApplication application = applicationService.getById(Long.valueOf(applicationId));
-        if (application == null) {
-            throw new ServiceException("工作流申请不存在");
-        }
-        return application;
-    }
-
-    private static Map<String, Object> parseMap(String json) {
-        return json == null || json.isBlank() ? Map.of()
-                : JSON.parseObject(json, new TypeReference<>() { });
-    }
-
-    private static Map<String, List<String>> parseSelections(String json) {
-        return json == null || json.isBlank() ? Map.of()
-                : JSON.parseObject(json, new TypeReference<>() { });
-    }
 }

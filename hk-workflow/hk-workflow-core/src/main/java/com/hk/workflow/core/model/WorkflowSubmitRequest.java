@@ -7,6 +7,7 @@ import org.springframework.util.CollectionUtils;
 import java.util.List;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Collections;
 
 /**
  * 发往中心工作流服务的提交请求。
@@ -42,8 +43,8 @@ public record WorkflowSubmitRequest(
      * 冻结请求集合。
      */
     public WorkflowSubmitRequest {
-        formData = formData == null ? Map.of() : Map.copyOf(formData);
-        displayData = displayData == null ? Map.of() : Map.copyOf(displayData);
+        formData = immutableMap(formData);
+        displayData = immutableMap(displayData);
         starterSelections = copySelections(starterSelections);
     }
 
@@ -75,5 +76,15 @@ public record WorkflowSubmitRequest(
         LinkedHashMap<String, List<String>> result = new LinkedHashMap<>();
         source.forEach((key, value) -> result.put(key, value == null ? List.of() : List.copyOf(value)));
         return Map.copyOf(result);
+    }
+
+    /**
+     * 冻结表单数据，同时保留用于清空字段的 null 值。
+     *
+     * @param source 原始表单数据
+     * @return 不可变表单数据
+     */
+    private static Map<String, Object> immutableMap(Map<String, Object> source) {
+        return source == null ? Map.of() : Collections.unmodifiableMap(new LinkedHashMap<>(source));
     }
 }

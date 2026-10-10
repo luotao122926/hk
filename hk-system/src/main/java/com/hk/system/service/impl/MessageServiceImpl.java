@@ -109,7 +109,8 @@ public class MessageServiceImpl extends BatchServiceImpl<MessageTemplateMapper, 
         entity.setRetryCount(0);
         entity.setConsumeMode(resolveConsumeMode(outbox.getConsumeMode()).name());
         entity.setConsumeRequired(Boolean.TRUE.equals(outbox.getConsumeRequired()));
-        entity.setConsumeStatus(resolveConsumeStatus(entity));
+        entity.setConsumeStatus(resolveConsumeMode(entity.getConsumeMode()) == MessageConsumeMode.BROADCAST
+                ? CONSUME_STATUS_NOT_TRACKED : Boolean.TRUE.equals(entity.getConsumeRequired()) ? "PENDING" : "NOT_REQUIRED");
         return outboxService.saveEntity(entity);
     }
 
@@ -225,7 +226,32 @@ public class MessageServiceImpl extends BatchServiceImpl<MessageTemplateMapper, 
             return false;
         }
         try {
-            messagePublisher.resend(toEnvelope(outbox));
+            List<String> receivers = new ArrayList<>();
+            if (StringUtils.isNotBlank(outbox.getReceiversJson())) {
+                try {
+                    receivers = objectMapper.readValue(outbox.getReceiversJson(), new TypeReference<List<String>>() {
+                    });
+                } catch (Exception exception) {
+                    throw new IllegalStateException("解析消息接收人失败", exception);
+                }
+            }
+            MessageEnvelope envelope = MessageEnvelope.builder()
+                    .deliveryId(outbox.getDeliveryId())
+                    .messageId(outbox.getMessageId())
+                    .businessType(outbox.getBusinessType())
+                    .topic(outbox.getTopic())
+                    .group(outbox.getMessageGroup())
+                    .payloadJson(outbox.getPayloadJson())
+                    .content(outbox.getContent())
+                    .title(outbox.getTitle())
+                    .receivers(receivers)
+                    .channel(MessageChannelType.valueOf(outbox.getChannel()))
+                    .sendType(outbox.getSendType())
+                    .consumeMode(resolveConsumeMode(outbox.getConsumeMode()))
+                    .consumeRequired(Boolean.TRUE.equals(outbox.getConsumeRequired()))
+                    .traceId(null)
+                    .build();
+            messagePublisher.resend(envelope);
             return true;
         } catch (RuntimeException exception) {
             markOutboxFailure(outbox.getDeliveryId(), exception.getMessage());
@@ -274,40 +300,6 @@ public class MessageServiceImpl extends BatchServiceImpl<MessageTemplateMapper, 
     }
 
     /**
-     * 将发件箱实体转换为消息信封。
-     *
-     * @param outbox 发件箱实体
-     * @return 消息信封
-     */
-    private MessageEnvelope toEnvelope(MessageOutbox outbox) {
-        List<String> receivers = new ArrayList<>();
-        if (StringUtils.isNotBlank(outbox.getReceiversJson())) {
-            try {
-                receivers = objectMapper.readValue(outbox.getReceiversJson(), new TypeReference<List<String>>() {
-                });
-            } catch (Exception exception) {
-                throw new IllegalStateException("解析消息接收人失败", exception);
-            }
-        }
-        return MessageEnvelope.builder()
-                .deliveryId(outbox.getDeliveryId())
-                .messageId(outbox.getMessageId())
-                .businessType(outbox.getBusinessType())
-                .topic(outbox.getTopic())
-                .group(outbox.getMessageGroup())
-                .payloadJson(outbox.getPayloadJson())
-                .content(outbox.getContent())
-                .title(outbox.getTitle())
-                .receivers(receivers)
-                .channel(MessageChannelType.valueOf(outbox.getChannel()))
-                .sendType(outbox.getSendType())
-                .consumeMode(resolveConsumeMode(outbox.getConsumeMode()))
-                .consumeRequired(Boolean.TRUE.equals(outbox.getConsumeRequired()))
-                .traceId(null)
-                .build();
-    }
-
-    /**
      * 解析持久化的消费模式，并将历史空值兼容为普通消费。
      *
      * @param consumeMode 持久化消费模式
@@ -324,16 +316,4 @@ public class MessageServiceImpl extends BatchServiceImpl<MessageTemplateMapper, 
         }
     }
 
-    /**
-     * 根据消费模式和消费开关确定发件箱初始消费状态。
-     *
-     * @param outbox 发件箱实体
-     * @return 初始消费状态
-     */
-    private String resolveConsumeStatus(MessageOutbox outbox) {
-        if (resolveConsumeMode(outbox.getConsumeMode()) == MessageConsumeMode.BROADCAST) {
-            return CONSUME_STATUS_NOT_TRACKED;
-        }
-        return Boolean.TRUE.equals(outbox.getConsumeRequired()) ? "PENDING" : "NOT_REQUIRED";
-    }
 }

@@ -15,7 +15,7 @@ onMounted(() => { document.addEventListener('pointerdown', outside); document.ad
 onUnmounted(() => { document.removeEventListener('pointerdown', outside); document.removeEventListener('keydown', key) })
 </script>
 <template>
-  <Teleport to="body"><div class="workflow-connection-menu" :style="style" role="menu" aria-label="添加流程节点">
+  <Teleport to="body"><div class="workflow-connection-menu" data-button-access-managed :style="style" role="menu" aria-label="添加流程节点">
     <button v-for="choice in choices" :key="choice.label" class="workflow-connection-menu__item" role="menuitem" @click="emit('select', {type: choice.type, label: choice.label})"><span aria-hidden="true">{{ choice.icon }}</span>{{ choice.label }}</button>
   </div></Teleport>
 </template>

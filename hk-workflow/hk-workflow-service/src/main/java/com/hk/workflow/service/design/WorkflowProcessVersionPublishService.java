@@ -90,7 +90,16 @@ public class WorkflowProcessVersionPublishService {
         }
         WorkflowBusinessDefinition definition = businessDefinitionService.getById(process.getDefinitionId());
         WorkflowFormVersion form = formVersionService.getById(process.getFormVersionId());
-        requireMatchingPackage(definition, form, process);
+        if (definition == null || form == null
+                || !definition.getId().equals(process.getDefinitionId())
+                || !definition.getId().equals(form.getDefinitionId())
+                || !form.getId().equals(process.getFormVersionId())) {
+            throw new ServiceException("流程版本绑定的定义或表单版本无效");
+        }
+        if (!WorkflowVersionStatus.DRAFT.name().equals(form.getVersionStatus())
+                && !WorkflowVersionStatus.PUBLISHED.name().equals(form.getVersionStatus())) {
+            throw new ServiceException("流程版本绑定的表单版本不可发布");
+        }
         if (!Objects.equals(dto.formVersion(), form.getVersion())
                 || !Objects.equals(dto.processVersion(), process.getVersion())) {
             throw new ServiceException("流程或表单版本已变化，请刷新后重试");
@@ -119,25 +128,4 @@ public class WorkflowProcessVersionPublishService {
         processVersionService.publishVersion(process);
     }
 
-    /**
-     * 校验流程版本、表单版本和流程定义的归属关系。
-     *
-     * @param definition 流程定义
-     * @param form 表单版本
-     * @param process 流程版本
-     * @throws ServiceException 关联不存在、归属不一致或表单状态无效时抛出
-     */
-    private static void requireMatchingPackage(WorkflowBusinessDefinition definition, WorkflowFormVersion form,
-                                               WorkflowProcessVersion process) {
-        if (definition == null || form == null
-                || !definition.getId().equals(process.getDefinitionId())
-                || !definition.getId().equals(form.getDefinitionId())
-                || !form.getId().equals(process.getFormVersionId())) {
-            throw new ServiceException("流程版本绑定的定义或表单版本无效");
-        }
-        if (!WorkflowVersionStatus.DRAFT.name().equals(form.getVersionStatus())
-                && !WorkflowVersionStatus.PUBLISHED.name().equals(form.getVersionStatus())) {
-            throw new ServiceException("流程版本绑定的表单版本不可发布");
-        }
-    }
 }

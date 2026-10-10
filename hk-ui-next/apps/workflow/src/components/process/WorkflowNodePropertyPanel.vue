@@ -39,6 +39,7 @@ const branchNode = computed(() => node.value?.gatewayRole === 'ROUTE' ? props.no
           <strong>允许动作</strong>
           <label><input v-model="node.allowedActions" type="checkbox" value="APPROVE"> 同意</label>
           <label><input v-model="node.allowedActions" type="checkbox" value="REJECT_END"> 拒绝结束</label>
+          <label><input v-model="node.allowedActions" type="checkbox" value="TRANSFER"> 转审</label>
         </section>
         <WorkflowNodePermissionEditor :fields="fields" :node="node"/>
       </template>

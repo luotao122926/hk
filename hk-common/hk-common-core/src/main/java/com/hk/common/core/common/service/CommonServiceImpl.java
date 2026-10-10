@@ -44,7 +44,13 @@ public class CommonServiceImpl implements CommonService {
             ResourceMetadata metadata = resolveMetadata(objectClass);
             Object dto = objectMapper.convertValue(query, metadata.dtoClass());
             String methodName = "select" + metadata.operationName() + "List";
-            Object result = invokeQuery(metadata.serviceClass(), methodName, dto);
+            Class<?> serviceClass = metadata.serviceClass();
+            validateServiceClass(serviceClass);
+            if (!serviceClass.isInterface() || methodName == null || !methodName.startsWith("select")) {
+                throw new IllegalArgumentException("Service 或查询方法不符合通用调用约束");
+            }
+            Method method = findMethod(serviceClass, methodName, dto.getClass());
+            Object result = method.invoke(SpringUtils.getBean(serviceClass), dto);
             return AjaxResult.ok(convertList(result, metadata.voClass()));
         } catch (ReflectiveOperationException | IllegalArgumentException exception) {
             return AjaxResult.fail("通用对象查询失败：" + exception.getMessage());
@@ -202,30 +208,12 @@ public class CommonServiceImpl implements CommonService {
     private Object invoke(Class<?> serviceClass, String methodName, Object argument,
                           String... allowedPrefixes) throws ReflectiveOperationException {
         validateServiceClass(serviceClass);
-        if (!serviceClass.isInterface() || !hasAllowedPrefix(methodName, allowedPrefixes)) {
+        boolean allowed = methodName != null && Arrays.stream(allowedPrefixes).anyMatch(methodName::startsWith);
+        if (!serviceClass.isInterface() || !allowed) {
             throw new IllegalArgumentException("Service 或方法不符合通用调用约束");
         }
         Method method = findMethod(serviceClass, methodName, argument.getClass());
         return method.invoke(SpringUtils.getBean(serviceClass), argument);
-    }
-
-    /**
-     * 判断方法名是否符合允许的前缀。
-     *
-     * @param methodName      方法名
-     * @param allowedPrefixes 允许的方法名前缀
-     * @return 是否允许调用
-     */
-    private boolean hasAllowedPrefix(String methodName, String... allowedPrefixes) {
-        if (methodName == null) {
-            return false;
-        }
-        for (String prefix : allowedPrefixes) {
-            if (methodName.startsWith(prefix)) {
-                return true;
-            }
-        }
-        return false;
     }
 
     /**
@@ -242,19 +230,6 @@ public class CommonServiceImpl implements CommonService {
             return value.longValue() > 0;
         }
         return result != null;
-    }
-
-    /**
-     * 校验输入对象类型位于业务模块的 domain 包中。
-     *
-     * @param objectClass 输入对象类型
-     */
-    private void validateObjectClass(Class<?> objectClass) {
-        String packageName = objectClass.getPackageName();
-        if (!objectClass.getName().startsWith("com.hk.")
-                || (!packageName.contains(".domain") && !packageName.contains(".api.domain"))) {
-            throw new IllegalArgumentException("对象类型必须位于 com.hk 业务 domain 包中");
-        }
     }
 
     /**
@@ -281,7 +256,11 @@ public class CommonServiceImpl implements CommonService {
         if (objectClass == null) {
             throw new IllegalArgumentException("对象类型不能为空");
         }
-        validateObjectClass(objectClass);
+        String objectPackage = objectClass.getPackageName();
+        if (!objectClass.getName().startsWith("com.hk.")
+                || (!objectPackage.contains(".domain") && !objectPackage.contains(".api.domain"))) {
+            throw new IllegalArgumentException("对象类型必须位于 com.hk 业务 domain 包中");
+        }
         String simpleName = objectClass.getSimpleName()
                 .replaceFirst("DTO$", "")
                 .replaceFirst("VO$", "");
@@ -309,25 +288,6 @@ public class CommonServiceImpl implements CommonService {
         Class<?> voClass = Class.forName(voClassName);
         Class<?> serviceClass = Class.forName(modulePackage + ".service.I" + simpleName + "Service");
         return new ResourceMetadata(simpleName, operationName, entityClass, dtoClass, voClass, serviceClass);
-    }
-
-    /**
-     * 校验 Service 类型并反射调用查询方法。
-     *
-     * @param serviceClass Service 接口类型
-     * @param methodName   查询方法名
-     * @param argument     查询入参
-     * @return 查询结果
-     * @throws ReflectiveOperationException 反射调用失败时抛出
-     */
-    private Object invokeQuery(Class<?> serviceClass, String methodName, Object argument)
-            throws ReflectiveOperationException {
-        validateServiceClass(serviceClass);
-        if (!serviceClass.isInterface() || methodName == null || !methodName.startsWith("select")) {
-            throw new IllegalArgumentException("Service 或查询方法不符合通用调用约束");
-        }
-        Method method = findMethod(serviceClass, methodName, argument.getClass());
-        return method.invoke(SpringUtils.getBean(serviceClass), argument);
     }
 
     /**

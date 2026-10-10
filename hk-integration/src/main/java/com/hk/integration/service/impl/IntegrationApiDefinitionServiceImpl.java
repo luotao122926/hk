@@ -125,47 +125,34 @@ public class IntegrationApiDefinitionServiceImpl
         values.put("batchData", batchData);
 
         IntegrationAssembledRequest request = new IntegrationAssembledRequest();
-        request.setHeaders(resolveHeaders(definition.getRequestHeaderParams(), values));
-        request.setBody(resolveMap(definition.getRequestBodyParams(), values));
-        appendBatchParameters(definition, request, batchNo, batchSize);
-        return request;
-    }
-
-    /**
-     * 解析请求头参数模板。
-     *
-     * @param template 请求头参数模板
-     * @param values   参数值
-     * @return 请求头参数
-     */
-    private Map<String, String> resolveHeaders(Map<String, Object> template, Map<String, Object> values) {
         Map<String, String> headers = new LinkedHashMap<>();
-        if (template == null) {
-            return headers;
+        if (definition.getRequestHeaderParams() != null) {
+            definition.getRequestHeaderParams().forEach((key, value) -> {
+                Object resolved = resolveValue(value, values);
+                if (resolved != null) {
+                    headers.put(key, String.valueOf(resolved));
+                }
+            });
         }
-        template.forEach((key, value) -> {
-            Object resolved = resolveValue(value, values);
-            if (resolved != null) {
-                headers.put(key, String.valueOf(resolved));
+        request.setHeaders(headers);
+        Map<String, Object> body = new LinkedHashMap<>();
+        if (definition.getRequestBodyParams() != null) {
+            definition.getRequestBodyParams().forEach((key, value) -> body.put(key, resolveValue(value, values)));
+        }
+        request.setBody(body);
+        if (definition.isBatchEnabled() && batchNo != null && batchSize != null) {
+            if (IntegrationParameterPosition.HEADER == definition.getBatchParamPosition()) {
+                request.getHeaders().put(definition.getBatchNoParam(), String.valueOf(batchNo));
+                request.getHeaders().put(definition.getBatchSizeParam(), String.valueOf(batchSize));
+            } else if (IntegrationParameterPosition.QUERY == definition.getBatchParamPosition()) {
+                request.getQueries().put(definition.getBatchNoParam(), String.valueOf(batchNo));
+                request.getQueries().put(definition.getBatchSizeParam(), String.valueOf(batchSize));
+            } else {
+                request.getBody().put(definition.getBatchNoParam(), batchNo);
+                request.getBody().put(definition.getBatchSizeParam(), batchSize);
             }
-        });
-        return headers;
-    }
-
-    /**
-     * 解析请求体参数模板。
-     *
-     * @param template 请求体参数模板
-     * @param values   参数值
-     * @return 请求体参数
-     */
-    private Map<String, Object> resolveMap(Map<String, Object> template, Map<String, Object> values) {
-        Map<String, Object> result = new LinkedHashMap<>();
-        if (template == null) {
-            return result;
         }
-        template.forEach((key, value) -> result.put(key, resolveValue(value, values)));
-        return result;
+        return request;
     }
 
     /**
@@ -223,33 +210,4 @@ public class IntegrationApiDefinitionServiceImpl
         return current;
     }
 
-    /**
-     * 根据配置将分批参数写入请求头或请求体。
-     *
-     * @param definition 接口定义
-     * @param request    构建后的请求参数
-     * @param batchNo    当前批次序号
-     * @param batchSize  当前单批数量
-     */
-    private void appendBatchParameters(
-            IntegrationApiDefinition definition,
-            IntegrationAssembledRequest request,
-            Integer batchNo,
-            Integer batchSize) {
-        if (!definition.isBatchEnabled() || batchNo == null || batchSize == null) {
-            return;
-        }
-        if (IntegrationParameterPosition.HEADER == definition.getBatchParamPosition()) {
-            request.getHeaders().put(definition.getBatchNoParam(), String.valueOf(batchNo));
-            request.getHeaders().put(definition.getBatchSizeParam(), String.valueOf(batchSize));
-            return;
-        }
-        if (IntegrationParameterPosition.QUERY == definition.getBatchParamPosition()) {
-            request.getQueries().put(definition.getBatchNoParam(), String.valueOf(batchNo));
-            request.getQueries().put(definition.getBatchSizeParam(), String.valueOf(batchSize));
-            return;
-        }
-        request.getBody().put(definition.getBatchNoParam(), batchNo);
-        request.getBody().put(definition.getBatchSizeParam(), batchSize);
-    }
 }

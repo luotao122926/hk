@@ -2,19 +2,37 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hk.workflow.mapper.WorkflowApplicationMapper">
     <resultMap id="WorkflowApplicationResult" type="com.hk.workflow.domain.WorkflowApplication">
-        <id property="id" column="id"/><result property="rootApplicationId" column="root_application_id"/>
-        <result property="previousApplicationId" column="previous_application_id"/><result property="submitRound" column="submit_round"/>
-        <result property="businessType" column="business_type"/><result property="businessId" column="business_id"/><result property="title" column="title"/>
-        <result property="status" column="status"/><result property="applicantId" column="applicant_id"/><result property="applicantName" column="applicant_name"/>
-        <result property="applicantDeptId" column="applicant_dept_id"/><result property="submittedAt" column="submitted_at"/><result property="finishedAt" column="finished_at"/>
-        <result property="returnCount" column="return_count"/><result property="returnTargetNode" column="return_target_node"/>
-        <result property="formVersionId" column="form_version_id"/><result property="processVersionId" column="process_version_id"/>
-        <result property="processDefinitionId" column="process_definition_id"/><result property="processInstanceId" column="process_instance_id"/>
-        <result property="dataJson" column="data_json"/><result property="displayDataJson" column="display_data_json"/>
-        <result property="starterSelectionsJson" column="starter_selections_json"/><result property="requestId" column="request_id"/>
-        <result property="extensionService" column="extension_service"/><result property="traceId" column="trace_id"/><result property="version" column="version"/>
-        <result property="createBy" column="create_by"/><result property="createTime" column="create_time"/><result property="updateBy" column="update_by"/>
-        <result property="updateTime" column="update_time"/><result property="remark" column="remark"/>
+        <id property="id" column="id"/>
+        <result property="rootApplicationId" column="root_application_id"/>
+        <result property="previousApplicationId" column="previous_application_id"/>
+        <result property="submitRound" column="submit_round"/>
+        <result property="businessType" column="business_type"/>
+        <result property="businessId" column="business_id"/>
+        <result property="title" column="title"/>
+        <result property="status" column="status"/>
+        <result property="applicantId" column="applicant_id"/>
+        <result property="applicantName" column="applicant_name"/>
+        <result property="applicantDeptId" column="applicant_dept_id"/>
+        <result property="submittedAt" column="submitted_at"/>
+        <result property="finishedAt" column="finished_at"/>
+        <result property="returnCount" column="return_count"/>
+        <result property="returnTargetNode" column="return_target_node"/>
+        <result property="formVersionId" column="form_version_id"/>
+        <result property="processVersionId" column="process_version_id"/>
+        <result property="processDefinitionId" column="process_definition_id"/>
+        <result property="processInstanceId" column="process_instance_id"/>
+        <result property="dataJson" column="data_json"/>
+        <result property="displayDataJson" column="display_data_json"/>
+        <result property="starterSelectionsJson" column="starter_selections_json"/>
+        <result property="requestId" column="request_id"/>
+        <result property="extensionService" column="extension_service"/>
+        <result property="traceId" column="trace_id"/>
+        <result property="version" column="version"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="remark" column="remark"/>
     </resultMap>
     <resultMap id="WorkflowApplicationListItemResult" type="com.hk.workflow.domain.vo.WorkflowApplicationListItemVO">
         <id property="applicationId" column="application_id"/>
@@ -27,13 +45,154 @@
         <result property="finishedAt" column="finished_at"/>
         <result property="version" column="version"/>
     </resultMap>
-    <sql id="workflowApplicationColumns">id, root_application_id, previous_application_id, submit_round, business_type, business_id, title, status, applicant_id, applicant_name, applicant_dept_id, submitted_at, finished_at, return_count, return_target_node, form_version_id, process_version_id, process_definition_id, process_instance_id, data_json, display_data_json, starter_selections_json, request_id, extension_service, trace_id, version, create_by, create_time, update_by, update_time, remark</sql>
+    <resultMap id="WorkflowTaskListItemResult" type="com.hk.workflow.domain.vo.WorkflowTaskListItemVO">
+        <constructor>
+            <idArg name="taskId" column="task_id" javaType="java.lang.String"/>
+            <arg name="applicationId" column="application_id" javaType="java.lang.String"/>
+            <arg name="nodeCode" column="node_code" javaType="java.lang.String"/>
+            <arg name="taskName" column="task_name" javaType="java.lang.String"/>
+            <arg name="businessType" column="business_type" javaType="java.lang.String"/>
+            <arg name="businessId" column="business_id" javaType="java.lang.String"/>
+            <arg name="title" column="title" javaType="java.lang.String"/>
+            <arg name="applicantName" column="applicant_name" javaType="java.lang.String"/>
+            <arg name="status" column="status" javaType="java.lang.String"/>
+            <arg name="assignee" column="assignee" javaType="java.lang.String"/>
+            <arg name="assigneeName" column="assignee_name" javaType="java.lang.String"/>
+            <arg name="startedAt" column="started_at" javaType="java.util.Date"/>
+            <arg name="completedAt" column="completed_at" javaType="java.util.Date"/>
+            <arg name="applicationVersion" column="application_version" javaType="java.lang.Integer"/>
+        </constructor>
+    </resultMap>
+    <sql id="workflowApplicationColumns">
+        id
+        , root_application_id, previous_application_id, submit_round, business_type, business_id, title, status, applicant_id, applicant_name, applicant_dept_id, submitted_at, finished_at, return_count, return_target_node, form_version_id, process_version_id, process_definition_id, process_instance_id, data_json, display_data_json, starter_selections_json, request_id, extension_service, trace_id, version, create_by, create_time, update_by, update_time, remark
+    </sql>
     <sql id="workflowApplicationListItemColumns">
-        id as application_id, business_type, business_id, title, status, applicant_name,
+        id
+        as application_id, business_type, business_id, title, status, applicant_name,
         submitted_at, finished_at, version
     </sql>
+    <sql id="workflowTaskListItemColumns">
+        task_scope
+        .
+        task_id
+        , task_scope.application_id, task_scope.node_code, task_scope.task_name,
+        task_scope.business_type, task_scope.business_id, task_scope.title, task_scope.applicant_name,
+        task_scope.status, task_scope.assignee, null as assignee_name, task_scope.started_at, task_scope.completed_at,
+        task_scope.application_version
+    </sql>
+    <sql id="workflowTaskFilters">
+        <if test="taskId != null and taskId != ''">
+            and task_scope.task_id = #{taskId}
+        </if>
+        <if test="applicationId != null">
+            and task_scope.application_id = #{applicationId}
+        </if>
+        <if test="nodeCode != null and nodeCode != ''">
+            and task_scope.node_code = #{nodeCode}
+        </if>
+        <if test="taskName != null and taskName != ''">
+            and task_scope.task_name like concat('%', #{taskName}, '%')
+        </if>
+        <if test="businessType != null and businessType != ''">
+            and task_scope.business_type = #{businessType}
+        </if>
+        <if test="businessId != null and businessId != ''">
+            and task_scope.business_id = #{businessId}
+        </if>
+        <if test="title != null and title != ''">
+            and task_scope.title like concat('%', #{title}, '%')
+        </if>
+        <if test="applicantName != null and applicantName != ''">
+            and task_scope.applicant_name like concat('%', #{applicantName}, '%')
+        </if>
+        <if test="status != null and status != ''">
+            and task_scope.status = #{status}
+        </if>
+        <if test="assignee != null and assignee != ''">
+            and task_scope.assignee = #{assignee}
+        </if>
+        <if test="startedAt != null">
+            and task_scope.started_at &gt;= #{startedAt} and task_scope.started_at &lt; date_add(#{startedAt}, interval
+            1 minute)
+        </if>
+        <if test="startedAtStart != null">
+            and task_scope.started_at &gt;= #{startedAtStart}
+        </if>
+        <if test="startedAtEnd != null">
+            and task_scope.started_at &lt; date_add(#{startedAtEnd}, interval 1 day)
+        </if>
+        <if test="completedAt != null">
+            and task_scope.completed_at &gt;= #{completedAt} and task_scope.completed_at &lt; date_add(#{completedAt},
+            interval 1 minute)
+        </if>
+        <if test="completedAtStart != null">
+            and task_scope.completed_at &gt;= #{completedAtStart}
+        </if>
+        <if test="completedAtEnd != null">
+            and task_scope.completed_at &lt; date_add(#{completedAtEnd}, interval 1 day)
+        </if>
+        <if test="applicationVersion != null">
+            and task_scope.application_version = #{applicationVersion}
+        </if>
+        <if test="remark != null and remark != ''">
+            and task_scope.remark like concat('%', #{remark}, '%')
+        </if>
+    </sql>
+    <select id="selectTodoTaskList" resultMap="WorkflowTaskListItemResult">
+        select
+        <include refid="workflowTaskListItemColumns"/>
+        from (
+        select task.ID_ as task_id, cast(application.id as char) as application_id,
+        task.TASK_DEF_KEY_ as node_code, task.NAME_ as task_name,
+        application.business_type, application.business_id, application.title,
+        application.applicant_name, application.status, task.ASSIGNEE_ as assignee,
+        task.CREATE_TIME_ as started_at, null as completed_at,
+        application.version as application_version, application.remark
+        from ACT_RU_TASK task
+        inner join wf_application application on application.process_instance_id = task.PROC_INST_ID_
+        where task.SUSPENSION_STATE_ = 1
+        and (task.ASSIGNEE_ = #{userId} or (task.ASSIGNEE_ is null and exists (
+        select 1 from ACT_RU_IDENTITYLINK candidate
+        where candidate.TASK_ID_ = task.ID_ and candidate.TYPE_ = 'candidate'
+        and candidate.USER_ID_ = #{userId}
+        )))
+        ) task_scope
+        where 1 = 1
+        <include refid="workflowTaskFilters"/>
+    </select>
+    <select id="selectDoneTaskList" resultMap="WorkflowTaskListItemResult">
+        select
+        <include refid="workflowTaskListItemColumns"/>
+        from (
+        select log.task_id, cast(application.id as char) as application_id, log.node_code,
+        coalesce(history.NAME_, log.node_code) as task_name,
+        application.business_type, application.business_id, application.title,
+        application.applicant_name, application.status, log.operator_id as assignee,
+        coalesce(history.START_TIME_, log.occurred_at) as started_at,
+        log.occurred_at as completed_at, application.version as application_version,
+        application.remark
+        from wf_operation_log log
+        inner join wf_application application on application.id = log.application_id
+        left join ACT_HI_TASKINST history on history.ID_ = log.task_id
+        where log.operator_id = #{userId}
+        and log.task_id is not null and log.task_id != ''
+        and log.result_json is not null and trim(log.result_json) != ''
+        and not exists (
+        select 1 from wf_operation_log later
+        where later.application_id = log.application_id and later.task_id = log.task_id
+        and later.operator_id = log.operator_id
+        and later.result_json is not null and trim(later.result_json) != ''
+        and (later.occurred_at &gt; log.occurred_at
+        or (later.occurred_at = log.occurred_at and later.id &gt; log.id))
+        )
+        ) task_scope
+        where 1 = 1
+        <include refid="workflowTaskFilters"/>
+    </select>
     <select id="selectMyApplicationList" resultMap="WorkflowApplicationListItemResult">
-        select <include refid="workflowApplicationListItemColumns"/>
+        select
+        <include refid="workflowApplicationListItemColumns"/>
         from wf_application
         where applicant_id = #{applicantId}
         <if test="status != null and status != ''">
@@ -47,12 +206,67 @@
         </if>
         order by submitted_at desc
     </select>
-    <select id="selectByIdForUpdate" resultMap="WorkflowApplicationResult">select <include refid="workflowApplicationColumns"/> from wf_application where id = #{id} for update</select>
-    <select id="selectLatestForUpdate" resultMap="WorkflowApplicationResult">select <include refid="workflowApplicationColumns"/> from wf_application where business_type = #{businessType} and business_id = #{businessId} order by submit_round desc limit 1 for update</select>
-    <select id="selectByRequestId" resultMap="WorkflowApplicationResult">select <include refid="workflowApplicationColumns"/> from wf_application where request_id = #{requestId}</select>
+    <select id="selectByIdForUpdate" resultMap="WorkflowApplicationResult">
+        select
+        <include refid="workflowApplicationColumns"/>
+        from wf_application where id = #{id} for update
+    </select>
+    <select id="selectLatestForUpdate" resultMap="WorkflowApplicationResult">
+        select
+        <include refid="workflowApplicationColumns"/>
+        from wf_application where business_type = #{businessType} and business_id = #{businessId} order by submit_round
+        desc limit 1 for update
+    </select>
+    <select id="selectByRequestId" resultMap="WorkflowApplicationResult">
+        select
+        <include refid="workflowApplicationColumns"/>
+        from wf_application where request_id = #{requestId}
+    </select>
     <insert id="executeBatchInsert" parameterType="java.util.List">
         insert into wf_application (<include refid="workflowApplicationColumns"/>) values
-        <foreach collection="list" item="item" separator=",">(#{item.id},#{item.rootApplicationId},#{item.previousApplicationId},#{item.submitRound},#{item.businessType},#{item.businessId},#{item.title},#{item.status},#{item.applicantId},#{item.applicantName},#{item.applicantDeptId},#{item.submittedAt},#{item.finishedAt},#{item.returnCount},#{item.returnTargetNode},#{item.formVersionId},#{item.processVersionId},#{item.processDefinitionId},#{item.processInstanceId},#{item.dataJson},#{item.displayDataJson},#{item.starterSelectionsJson},#{item.requestId},#{item.extensionService},#{item.traceId},#{item.version},#{item.createBy},#{item.createTime},#{item.updateBy},#{item.updateTime},#{item.remark})</foreach>
+        <foreach collection="list" item="item" separator=",">
+            (#{item.id},#{item.rootApplicationId},
+            #{item.previousApplicationId},
+            #{item.submitRound},
+            #{item.businessType},
+            #{item.businessId},
+            #{item.title},
+            #{item.status},
+            #{item.applicantId},
+            #{item.applicantName},
+            #{item.applicantDeptId},
+            #{item.submittedAt},
+            #{item.finishedAt},
+            #{item.returnCount},
+            #{item.returnTargetNode},
+            #{item.formVersionId},
+            #{item.processVersionId},
+            #{item.processDefinitionId},
+            #{item.processInstanceId},
+            #{item.dataJson},
+            #{item.displayDataJson},
+            #{item.starterSelectionsJson},
+            #{item.requestId},
+            #{item.extensionService},
+            #{item.traceId},
+            #{item.version},
+            #{item.createBy},
+            #{item.createTime},
+            #{item.updateBy},
+            #{item.updateTime},
+            #{item.remark})
+        </foreach>
     </insert>
-    <update id="executeBatchUpdate" parameterType="java.util.List">update wf_application set status = case id <foreach collection="list" item="item">when #{item.id} then #{item.status}</foreach> end, title = case id <foreach collection="list" item="item">when #{item.id} then #{item.title}</foreach> end, version = case id <foreach collection="list" item="item">when #{item.id} then #{item.version}</foreach> end, update_time = current_timestamp where id in <foreach collection="list" item="item" open="(" separator="," close=")">#{item.id}</foreach></update>
+    <update id="executeBatchUpdate" parameterType="java.util.List">
+        update wf_application set status = case id <foreach collection="list" item="item">
+        when #{item.id} then #{item.status}
+    </foreach> end, title = case id <foreach collection="list" item="item">
+        when #{item.id} then #{item.title}
+    </foreach> end, version = case id <foreach collection="list" item="item">
+        when #{item.id} then #{item.version}
+    </foreach> end, update_time = current_timestamp where id in
+        <foreach collection="list" item="item" open="(" separator="," close=")">
+            #{item.id}
+        </foreach>
+    </update>
 </mapper>

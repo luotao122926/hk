@@ -204,7 +204,17 @@ public class SystemServiceImpl extends BatchServiceImpl<SystemMapper, System> im
         List<Long> previousMenuIds = systemMenuMapper.selectMenuListBySystemId(system.getSystemId());
         List<Long> currentMenuIds = resolveValidMenuIds(system);
         int rows = systemMapper.updateById(systemConvert.toEntity(system));
-        deleteRoleResourcesForRemovedMenus(system.getSystemId(), previousMenuIds, currentMenuIds);
+        if (previousMenuIds != null && !previousMenuIds.isEmpty()) {
+            Set<Long> currentMenuSet = currentMenuIds == null ? Set.of() : new HashSet<>(currentMenuIds);
+            List<Long> removedMenuIds = previousMenuIds.stream()
+                    .filter(menuId -> !currentMenuSet.contains(menuId)).distinct().toList();
+            if (!removedMenuIds.isEmpty()) {
+                roleColumnMapper.deleteBySystemAndMenuIds(system.getSystemId(), removedMenuIds);
+                roleBtnMapper.deleteBySystemAndMenuIds(system.getSystemId(), removedMenuIds);
+                rolePageMapper.deleteBySystemAndMenuIds(system.getSystemId(), removedMenuIds);
+                roleMenuMapper.deleteBySystemAndMenuIds(system.getSystemId(), removedMenuIds);
+            }
+        }
         systemMenuMapper.deleteSystemMenuBySystemId(system.getSystemId());
         insertSystemMenu(system.getSystemId(), currentMenuIds);
         return rows;
@@ -269,32 +279,6 @@ public class SystemServiceImpl extends BatchServiceImpl<SystemMapper, System> im
             list.add(systemMenu);
         }
         return systemMenuMapper.batchSystemMenu(list);
-    }
-
-    /**
-     * 清理系统已解绑菜单及其下级资源的角色权限。
-     *
-     * @param systemId        系统标识
-     * @param previousMenuIds 原菜单标识集合
-     * @param currentMenuIds  当前菜单标识集合
-     */
-    private void deleteRoleResourcesForRemovedMenus(Long systemId, List<Long> previousMenuIds,
-                                                    List<Long> currentMenuIds) {
-        if (previousMenuIds == null || previousMenuIds.isEmpty()) {
-            return;
-        }
-        Set<Long> currentMenuSet = currentMenuIds == null ? Set.of() : new HashSet<>(currentMenuIds);
-        List<Long> removedMenuIds = previousMenuIds.stream()
-                .filter(menuId -> !currentMenuSet.contains(menuId))
-                .distinct()
-                .toList();
-        if (removedMenuIds.isEmpty()) {
-            return;
-        }
-        roleColumnMapper.deleteBySystemAndMenuIds(systemId, removedMenuIds);
-        roleBtnMapper.deleteBySystemAndMenuIds(systemId, removedMenuIds);
-        rolePageMapper.deleteBySystemAndMenuIds(systemId, removedMenuIds);
-        roleMenuMapper.deleteBySystemAndMenuIds(systemId, removedMenuIds);
     }
 
     /**

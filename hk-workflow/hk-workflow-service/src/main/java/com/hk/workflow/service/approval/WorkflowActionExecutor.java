@@ -70,7 +70,18 @@ public class WorkflowActionExecutor {
      */
     @Transactional(rollbackFor = Exception.class)
     public WorkflowTaskResult execute(WorkflowTaskActionCommand command, WorkflowOperator operator) {
-        validateCommand(command);
+        if (command == null || command.action() == null || isBlank(command.applicationId())
+                || isBlank(command.taskId()) || isBlank(command.actionId()) || command.expectedVersion() == null) {
+            throw new ServiceException("任务动作缺少必要参数");
+        }
+        if (Set.of(WorkflowAction.RETURN_TO_STARTER, WorkflowAction.RETURN_TO_NODE,
+                WorkflowAction.REJECT_RETURN).contains(command.action()) && isBlank(command.targetNodeCode())) {
+            throw new ServiceException("退回动作必须指定目标节点");
+        }
+        if (Set.of(WorkflowAction.TRANSFER, WorkflowAction.DELEGATE).contains(command.action())
+                && command.targetUserIds().size() != 1) {
+            throw new ServiceException("转办或委派必须且只能指定一个目标用户");
+        }
         WorkflowApplication application = applicationService.getByIdForUpdate(Long.valueOf(command.applicationId()));
         if (application == null) {
             throw new ServiceException("工作流申请不存在");
@@ -92,9 +103,26 @@ public class WorkflowActionExecutor {
         nodePolicyService.validate(application, task.nodeCode(), command);
         WorkflowOperationLog operationLog = operationLogService.insertActionBarrier(
                 application, command, operator, task.nodeCode());
-        applyEngineAction(application, command);
+        switch (command.action()) {
+            case APPROVE -> taskPort.approve(command.taskId(), Map.of("workflowDecision", "APPROVE"));
+            case REJECT_END -> taskPort.approve(command.taskId(), Map.of("workflowDecision", "REJECT"));
+            case RETURN_TO_STARTER, RETURN_TO_NODE, REJECT_RETURN ->
+                    taskPort.returnTo(application.getProcessInstanceId(), command.targetNodeCode());
+            case TRANSFER -> taskPort.transfer(command.taskId(), command.targetUserIds().get(0));
+            case DELEGATE -> taskPort.delegate(command.taskId(), command.targetUserIds().get(0));
+            case RESOLVE_DELEGATION -> taskPort.resolveDelegation(command.taskId(), Map.of());
+            default -> throw new ServiceException("该动作不属于任务审批入口: " + command.action());
+        }
         boolean running = queryPort.isProcessRunning(application.getProcessInstanceId());
-        WorkflowApplicationStatus status = resolveStatus(command.action(), running);
+        WorkflowApplicationStatus status;
+        if (Set.of(WorkflowAction.RETURN_TO_STARTER, WorkflowAction.RETURN_TO_NODE,
+                WorkflowAction.REJECT_RETURN).contains(command.action())) {
+            status = WorkflowApplicationStatus.RETURNED;
+        } else if (command.action() == WorkflowAction.REJECT_END && !running) {
+            status = WorkflowApplicationStatus.REJECTED;
+        } else {
+            status = running ? WorkflowApplicationStatus.APPROVING : WorkflowApplicationStatus.APPROVED;
+        }
         application.setStatus(status.name());
         if (status == WorkflowApplicationStatus.RETURNED) {
             application.setReturnCount(application.getReturnCount() + 1);
@@ -109,22 +137,10 @@ public class WorkflowActionExecutor {
         } else if (status == WorkflowApplicationStatus.REJECTED) {
             appendCompletionEvent(application, command, operator, WorkflowEventType.PROCESS_REJECTED);
         }
-        WorkflowTaskResult result = result(application, command.taskId(), false);
+        WorkflowTaskResult result = new WorkflowTaskResult(String.valueOf(application.getId()), command.taskId(),
+                WorkflowApplicationStatus.valueOf(application.getStatus()), application.getVersion(), false);
         operationLogService.updateActionResult(operationLog, result);
         return result;
-    }
-
-    private void applyEngineAction(WorkflowApplication application, WorkflowTaskActionCommand command) {
-        switch (command.action()) {
-            case APPROVE -> taskPort.approve(command.taskId(), Map.of("workflowDecision", "APPROVE"));
-            case REJECT_END -> taskPort.approve(command.taskId(), Map.of("workflowDecision", "REJECT"));
-            case RETURN_TO_STARTER, RETURN_TO_NODE, REJECT_RETURN ->
-                    taskPort.returnTo(application.getProcessInstanceId(), command.targetNodeCode());
-            case TRANSFER -> taskPort.transfer(command.taskId(), command.targetUserIds().get(0));
-            case DELEGATE -> taskPort.delegate(command.taskId(), command.targetUserIds().get(0));
-            case RESOLVE_DELEGATION -> taskPort.resolveDelegation(command.taskId(), Map.of());
-            default -> throw new ServiceException("该动作不属于任务审批入口: " + command.action());
-        }
     }
 
     /**
@@ -139,37 +155,6 @@ public class WorkflowActionExecutor {
                                        WorkflowOperator operator, WorkflowEventType eventType) {
         outboxService.enqueueCompletion(application, eventType, command.taskId(),
                 operator.userId(), command.action(), Map.of());
-    }
-
-    private static WorkflowApplicationStatus resolveStatus(WorkflowAction action, boolean running) {
-        if (Set.of(WorkflowAction.RETURN_TO_STARTER, WorkflowAction.RETURN_TO_NODE,
-                WorkflowAction.REJECT_RETURN).contains(action)) {
-            return WorkflowApplicationStatus.RETURNED;
-        }
-        if (action == WorkflowAction.REJECT_END && !running) {
-            return WorkflowApplicationStatus.REJECTED;
-        }
-        return running ? WorkflowApplicationStatus.APPROVING : WorkflowApplicationStatus.APPROVED;
-    }
-
-    private static void validateCommand(WorkflowTaskActionCommand command) {
-        if (command == null || command.action() == null || isBlank(command.applicationId())
-                || isBlank(command.taskId()) || isBlank(command.actionId()) || command.expectedVersion() == null) {
-            throw new ServiceException("任务动作缺少必要参数");
-        }
-        if (Set.of(WorkflowAction.RETURN_TO_STARTER, WorkflowAction.RETURN_TO_NODE,
-                WorkflowAction.REJECT_RETURN).contains(command.action()) && isBlank(command.targetNodeCode())) {
-            throw new ServiceException("退回动作必须指定目标节点");
-        }
-        if (Set.of(WorkflowAction.TRANSFER, WorkflowAction.DELEGATE).contains(command.action())
-                && command.targetUserIds().size() != 1) {
-            throw new ServiceException("转办或委派必须且只能指定一个目标用户");
-        }
-    }
-
-    private static WorkflowTaskResult result(WorkflowApplication application, String taskId, boolean hit) {
-        return new WorkflowTaskResult(String.valueOf(application.getId()), taskId,
-                WorkflowApplicationStatus.valueOf(application.getStatus()), application.getVersion(), hit);
     }
 
     private static boolean isBlank(String value) {

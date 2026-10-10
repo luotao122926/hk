@@ -54,7 +54,9 @@ public class ImportLogServiceImpl implements ImportLogService {
         log.setTotalCount(result.getTotalCount());
         log.setErrorCount(result.getErrorCount());
         log.setSuccessCount(result.getSuccessCount());
-        log.setErrorLog(truncate(result.getErrorLog()));
+        String errorLog = result.getErrorLog();
+        log.setErrorLog(StringUtils.isEmpty(errorLog) || errorLog.length() <= ERROR_LOG_MAX_LENGTH
+                ? errorLog : errorLog.substring(0, ERROR_LOG_MAX_LENGTH));
         log.setCreateBy(operName);
         log.setUpdateBy(operName);
         log.setCreateTime(DateUtils.getNowDate());
@@ -70,39 +72,21 @@ public class ImportLogServiceImpl implements ImportLogService {
      */
     @Override
     public List<ImportLogVO> selectList(ImportLogQuery query) {
-        return importLogMapper.selectImportLogList(query).stream().map(this::toVo).toList();
+        return importLogMapper.selectImportLogList(query).stream().map(entity -> {
+            ImportLogVO vo = new ImportLogVO();
+            vo.setImportLogId(entity.getImportLogId());
+            vo.setBusinessType(entity.getBusinessType());
+            vo.setTotalCount(entity.getTotalCount());
+            vo.setErrorCount(entity.getErrorCount());
+            vo.setSuccessCount(entity.getSuccessCount());
+            vo.setErrorLog(entity.getErrorLog());
+            vo.setCreateBy(entity.getCreateBy());
+            vo.setCreateTime(entity.getCreateTime());
+            vo.setUpdateBy(entity.getUpdateBy());
+            vo.setUpdateTime(entity.getUpdateTime());
+            vo.setRemark(entity.getRemark());
+            return vo;
+        }).toList();
     }
 
-    /**
-     * 转换导入日志视图。
-     *
-     * @param entity 导入日志实体
-     * @return 导入日志视图
-     */
-    private ImportLogVO toVo(ImportLog entity) {
-        ImportLogVO vo = new ImportLogVO();
-        vo.setImportLogId(entity.getImportLogId());
-        vo.setBusinessType(entity.getBusinessType());
-        vo.setTotalCount(entity.getTotalCount());
-        vo.setErrorCount(entity.getErrorCount());
-        vo.setSuccessCount(entity.getSuccessCount());
-        vo.setErrorLog(entity.getErrorLog());
-        vo.setCreateBy(entity.getCreateBy());
-        vo.setCreateTime(entity.getCreateTime());
-        vo.setUpdateBy(entity.getUpdateBy());
-        vo.setUpdateTime(entity.getUpdateTime());
-        vo.setRemark(entity.getRemark());
-        return vo;
-    }
-
-    /**
-     * 截断错误日志。
-     *
-     * @param errorLog 原始错误日志
-     * @return 截断后的错误日志
-     */
-    private String truncate(String errorLog) {
-        if (StringUtils.isEmpty(errorLog) || errorLog.length() <= ERROR_LOG_MAX_LENGTH) return errorLog;
-        return errorLog.substring(0, ERROR_LOG_MAX_LENGTH);
-    }
 }

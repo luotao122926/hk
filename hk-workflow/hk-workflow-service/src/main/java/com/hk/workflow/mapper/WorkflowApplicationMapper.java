@@ -3,6 +3,8 @@ package com.hk.workflow.mapper;
 import com.hk.common.core.mybatis.mapper.BatchMapper;
 import com.hk.workflow.domain.WorkflowApplication;
 import com.hk.workflow.domain.dto.WorkflowApplicationDTO;
+import com.hk.workflow.domain.dto.WorkflowTaskQueryDTO;
+import com.hk.workflow.domain.vo.WorkflowTaskListItemVO;
 import com.hk.workflow.domain.vo.WorkflowApplicationListItemVO;
 import org.apache.ibatis.annotations.Param;
 
@@ -23,6 +25,22 @@ public interface WorkflowApplicationMapper extends BatchMapper<WorkflowApplicati
      * @return 工作流申请列表
      */
     List<WorkflowApplicationListItemVO> selectMyApplicationList(WorkflowApplicationDTO query);
+
+    /**
+     * 查询当前用户已关联申请的活动待办任务。
+     *
+     * @param query 任务查询条件与服务端用户范围
+     * @return 待办任务列表，由公共分页上下文分页
+     */
+    List<WorkflowTaskListItemVO> selectTodoTaskList(WorkflowTaskQueryDTO query);
+
+    /**
+     * 根据已提交的办理日志查询当前用户实际处理过的任务。
+     *
+     * @param query 任务查询条件与服务端用户范围
+     * @return 已办任务列表，同一用户对同一任务仅保留最后一次办理记录
+     */
+    List<WorkflowTaskListItemVO> selectDoneTaskList(WorkflowTaskQueryDTO query);
 
     /**
      * 按申请标识锁定申请根记录。

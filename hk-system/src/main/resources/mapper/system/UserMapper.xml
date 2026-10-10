@@ -104,7 +104,7 @@
         <if test="departmentId != null and departmentId != ''">
             and u.dept_id = #{departmentId}
         </if>
-        order by u.user_id
+        order by user_id
     </select>
 
     <sql id="batchInsertValues">

@@ -223,21 +223,14 @@ public class DeptServiceImpl extends BatchServiceImpl<DeptMapper, Dept> implemen
         int result = deptMapper.updateById(dept);
         if (UserConstants.DEPT_NORMAL.equals(dept.getStatus()) && StringUtils.isNotEmpty(dept.getAncestors())
                 && !StringUtils.equals("0", dept.getAncestors())) {
-            // 如果该部门是启用状态，则启用该部门的所有上级部门
-            updateParentDeptStatusNormal(dept);
+            /**
+             * 启用部门时同步启用其所有上级部门。
+             */
+            String ancestors = dept.getAncestors();
+            Long[] deptIds = Convert.toLongArray(ancestors);
+            deptMapper.updateDeptStatusNormal(deptIds);
         }
         return result;
-    }
-
-    /**
-     * 修改该部门的父级部门状态
-     *
-     * @param dept 当前部门
-     */
-    private void updateParentDeptStatusNormal(Dept dept) {
-        String ancestors = dept.getAncestors();
-        Long[] deptIds = Convert.toLongArray(ancestors);
-        deptMapper.updateDeptStatusNormal(deptIds);
     }
 
     /**
@@ -296,7 +289,7 @@ public class DeptServiceImpl extends BatchServiceImpl<DeptMapper, Dept> implemen
         // 得到子节点列表
         List<Dept> childList = getChildList(list, t);
         for (Dept tChild : childList) {
-            if (hasChild(list, tChild)) {
+            if (!getChildList(list, tChild).isEmpty()) {
                 recursionFn(list, tChild);
             }
         }
@@ -315,13 +308,6 @@ public class DeptServiceImpl extends BatchServiceImpl<DeptMapper, Dept> implemen
             }
         }
         return tlist;
-    }
-
-    /**
-     * 判断是否有子节点
-     */
-    private boolean hasChild(List<Dept> list, Dept t) {
-        return getChildList(list, t).size() > 0 ? true : false;
     }
 
     private TreeSelect buildDeptTreeNode(Dept dept, List<Dept> depts) {

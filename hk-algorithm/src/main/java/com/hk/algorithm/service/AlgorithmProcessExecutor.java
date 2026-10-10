@@ -1,6 +1,5 @@
 package com.hk.algorithm.service;
 
-import com.hk.algorithm.domain.AlgorithmExecutionConfig;
 import com.hk.algorithm.domain.AlgorithmExecutionLog;
 import com.hk.algorithm.domain.model.AlgorithmExecutionContext;
 import com.hk.algorithm.domain.model.AlgorithmProcessSpec;
@@ -53,7 +52,32 @@ public class AlgorithmProcessExecutor {
         }
         AlgorithmExecutionLog execution = context.getExecution();
         List<String> command = new ArrayList<>(processSpec.command());
-        command.set(0, resolveExecutable(command.get(0), context.getConfig()));
+        String executableCommand = command.get(0);
+        if (executableCommand == null || executableCommand.isBlank()) {
+            throw new ServiceException("算法进程可执行命令不能为空");
+        }
+        if (executableCommand.startsWith("system:")) {
+            String systemCommand = executableCommand.substring("system:".length());
+            if (systemCommand.isBlank() || systemCommand.contains("/") || systemCommand.contains("\\")) {
+                throw new ServiceException("系统命令格式非法: " + executableCommand);
+            }
+            command.set(0, systemCommand);
+        } else {
+            Path algorithmRoot = Path.of(context.getConfig().getAlgorithmRoot()).toAbsolutePath().normalize();
+            Path executable = algorithmRoot.resolve(executableCommand).normalize();
+            boolean windows = System.getProperty("os.name", "").toLowerCase(Locale.ROOT).contains("win");
+            if (windows && !Files.isRegularFile(executable)
+                    && !executableCommand.toLowerCase(Locale.ROOT).endsWith(".exe")) {
+                executable = algorithmRoot.resolve(executableCommand + ".exe").normalize();
+            }
+            if (!executable.startsWith(algorithmRoot) || !Files.isRegularFile(executable)) {
+                throw new ServiceException("算法可执行文件不存在或超出受控目录: " + executable);
+            }
+            if (!windows) {
+                executable.toFile().setExecutable(true);
+            }
+            command.set(0, executable.toString());
+        }
         ProcessBuilder processBuilder = new ProcessBuilder(command);
         processBuilder.directory(context.getWorkspace().workDirectory().toFile());
         if (processSpec.environment() != null) {
@@ -70,38 +94,4 @@ public class AlgorithmProcessExecutor {
         processRegistry.register(execution.getExecutionId(), process);
     }
 
-    /**
-     * 解析并校验业务扩展指定的算法可执行文件。
-     *
-     * @param command 算法命令首参数
-     * @param config  算法执行配置
-     * @return 可执行文件完整路径或受控系统命令
-     */
-    private String resolveExecutable(String command, AlgorithmExecutionConfig config) {
-        if (command == null || command.isBlank()) {
-            throw new ServiceException("算法进程可执行命令不能为空");
-        }
-        if (command.startsWith("system:")) {
-            String systemCommand = command.substring("system:".length());
-            if (systemCommand.isBlank() || systemCommand.contains("/") || systemCommand.contains("\\")) {
-                throw new ServiceException("系统命令格式非法: " + command);
-            }
-            return systemCommand;
-        }
-        Path algorithmRoot = Path.of(config.getAlgorithmRoot()).toAbsolutePath().normalize();
-        Path executable = algorithmRoot.resolve(command).normalize();
-        boolean windows = System.getProperty("os.name", "")
-                .toLowerCase(Locale.ROOT).contains("win");
-        if (windows && !Files.isRegularFile(executable)
-                && !command.toLowerCase(Locale.ROOT).endsWith(".exe")) {
-            executable = algorithmRoot.resolve(command + ".exe").normalize();
-        }
-        if (!executable.startsWith(algorithmRoot) || !Files.isRegularFile(executable)) {
-            throw new ServiceException("算法可执行文件不存在或超出受控目录: " + executable);
-        }
-        if (!windows) {
-            executable.toFile().setExecutable(true);
-        }
-        return executable.toString();
-    }
 }

@@ -62,7 +62,13 @@ public class WorkflowNodePolicyService {
         JSONArray configured = node.getJSONArray("allowedActions");
         List<WorkflowAction> allowed = configured == null || configured.isEmpty()
                 ? List.copyOf(DEFAULT_ACTIONS)
-                : configured.stream().map(String::valueOf).map(this::parseAction).toList();
+                : configured.stream().map(String::valueOf).map(value -> {
+                    try {
+                        return WorkflowAction.valueOf(value);
+                    } catch (IllegalArgumentException exception) {
+                        throw new ServiceException("流程版本包含不支持的节点动作: " + value);
+                    }
+                }).toList();
         if (!allowed.contains(command.action())) {
             throw new ServiceException("当前节点不允许执行该动作: " + command.action());
         }
@@ -100,29 +106,14 @@ public class WorkflowNodePolicyService {
         Set<String> channels = new LinkedHashSet<>();
         configured.stream()
                 .map(String::valueOf)
-                .map(this::normalizeNotificationChannel)
+                .map(channel -> {
+                    String[] parts = channel.trim().split(":", 2);
+                    String channelType = parts[0].toUpperCase(Locale.ROOT);
+                    return parts.length == 1 ? channelType : channelType + ":" + parts[1].trim();
+                })
                 .filter(channel -> !WorkflowNotificationPublisher.IN_APP_CHANNEL.equals(channel))
                 .forEach(channels::add);
         return Optional.of(Set.copyOf(channels));
     }
 
-    /**
-     * 规范化通知通道编码，并保留可选的次级发送类型。
-     *
-     * @param channel 原始通道编码
-     * @return 规范化通道编码
-     */
-    private String normalizeNotificationChannel(String channel) {
-        String[] parts = channel.trim().split(":", 2);
-        String channelType = parts[0].toUpperCase(Locale.ROOT);
-        return parts.length == 1 ? channelType : channelType + ":" + parts[1].trim();
-    }
-
-    private WorkflowAction parseAction(String value) {
-        try {
-            return WorkflowAction.valueOf(value);
-        } catch (IllegalArgumentException exception) {
-            throw new ServiceException("流程版本包含不支持的节点动作: " + value);
-        }
-    }
 }

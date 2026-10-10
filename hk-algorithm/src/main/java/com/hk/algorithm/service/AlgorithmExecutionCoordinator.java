@@ -115,11 +115,51 @@ public final class AlgorithmExecutionCoordinator {
      */
     public void dispatchAvailable() {
         for (int index = 0; index < properties.getMaxConcurrent(); index++) {
-            AlgorithmExecutionLog execution = claimInTransaction();
+            AtomicReference<AlgorithmExecutionLog> acquired = new AtomicReference<>();
+            AlgorithmExecutionLog execution;
+            try {
+                execution = transactionTemplate.execute(status -> {
+                    AlgorithmExecutionLog candidate = executionService.selectEligibleForUpdate();
+                    if (candidate == null) {
+                        return null;
+                    }
+                    String workerId = workerIdentity.getWorkerId();
+                    if (!slotSupport.tryAcquire(candidate.getExecutionId(), workerId, properties.getMaxConcurrent())) {
+                        return null;
+                    }
+                    candidate.setWorkerId(workerId);
+                    acquired.set(candidate);
+                    LocalDateTime leaseExpireTime = LocalDateTime.now().plusSeconds(properties.getLeaseSeconds());
+                    boolean claimed = executionService.claim(candidate.getExecutionId(), workerId, leaseExpireTime);
+                    if (!claimed) {
+                        release(candidate);
+                        acquired.set(null);
+                        return null;
+                    }
+                    candidate.setExecutionStatus(AlgorithmExecutionStatus.RUNNING.name());
+                    candidate.setLeaseExpireTime(leaseExpireTime);
+                    return candidate;
+                });
+            } catch (RuntimeException exception) {
+                release(acquired.get());
+                throw exception;
+            }
             if (execution == null) {
                 return;
             }
-            submitLaunch(execution);
+            try {
+                launcherExecutor.execute(() -> {
+                    try {
+                        executionPipeline.startExecution(execution);
+                    } catch (Exception exception) {
+                        completeAbnormal(execution.getExecutionId(), AlgorithmResultCode.ABNORMAL_END,
+                                "算法进程启动失败: " + exception.getMessage());
+                    }
+                });
+            } catch (RejectedExecutionException exception) {
+                completeAbnormal(execution.getExecutionId(),
+                        AlgorithmResultCode.ABNORMAL_END, "算法进程启动线程池已满");
+            }
         }
     }
 
@@ -193,71 +233,6 @@ public final class AlgorithmExecutionCoordinator {
     }
 
     /**
-     * 在短事务中领取执行日志，并在事务异常时补偿释放Redis槽位。
-     *
-     * @return 已领取执行日志，无可执行任务或无容量时返回空
-     */
-    private AlgorithmExecutionLog claimInTransaction() {
-        AtomicReference<AlgorithmExecutionLog> acquired = new AtomicReference<>();
-        try {
-            return transactionTemplate.execute(status -> claimNext(acquired));
-        } catch (RuntimeException exception) {
-            release(acquired.get());
-            throw exception;
-        }
-    }
-
-    /**
-     * 锁定最早等待任务，原子占领Redis槽位并更新执行状态。
-     *
-     * @param acquired 保存已经占领Redis槽位的执行日志
-     * @return 已领取执行日志，无任务或无容量时返回空
-     */
-    private AlgorithmExecutionLog claimNext(AtomicReference<AlgorithmExecutionLog> acquired) {
-        AlgorithmExecutionLog execution = executionService.selectEligibleForUpdate();
-        if (execution == null) {
-            return null;
-        }
-        String workerId = workerIdentity.getWorkerId();
-        if (!slotSupport.tryAcquire(execution.getExecutionId(), workerId, properties.getMaxConcurrent())) {
-            return null;
-        }
-        execution.setWorkerId(workerId);
-        acquired.set(execution);
-        LocalDateTime leaseExpireTime = LocalDateTime.now().plusSeconds(properties.getLeaseSeconds());
-        boolean claimed = executionService.claim(execution.getExecutionId(), workerId, leaseExpireTime);
-        if (!claimed) {
-            release(execution);
-            acquired.set(null);
-            return null;
-        }
-        execution.setExecutionStatus(AlgorithmExecutionStatus.RUNNING.name());
-        execution.setLeaseExpireTime(leaseExpireTime);
-        return execution;
-    }
-
-    /**
-     * 将已领取任务提交到进程启动线程池。
-     *
-     * @param execution 已领取执行日志
-     */
-    private void submitLaunch(AlgorithmExecutionLog execution) {
-        try {
-            launcherExecutor.execute(() -> {
-                try {
-                    executionPipeline.startExecution(execution);
-                } catch (Exception exception) {
-                    completeAbnormal(execution.getExecutionId(), AlgorithmResultCode.ABNORMAL_END,
-                            "算法进程启动失败: " + exception.getMessage());
-                }
-            });
-        } catch (RejectedExecutionException exception) {
-            completeAbnormal(execution.getExecutionId(),
-                    AlgorithmResultCode.ABNORMAL_END, "算法进程启动线程池已满");
-        }
-    }
-
-    /**
      * 抢占收口权并发布算法完成消息。
      *
      * @param executionId 执行日志主键
@@ -290,7 +265,12 @@ public final class AlgorithmExecutionCoordinator {
             if (!executionService.markResultPending(execution)) {
                 throw new IllegalStateException("算法执行日志结果待处理状态更新失败: " + executionId);
             }
-            sendCompleted(executionService.getRequired(executionId), resultCode);
+            AlgorithmExecutionLog completed = executionService.getRequired(executionId);
+            AlgorithmMessage completedMessage = new AlgorithmMessage();
+            completedMessage.setExecutionId(completed.getExecutionId());
+            completedMessage.setScene(AlgorithmMessageScene.COMPLETED);
+            completedMessage.setResultCode(resultCode.name());
+            messageService.send(completed, completedMessage);
         } catch (Exception exception) {
             executionService.completeFinalizingFailure(executionId,
                     trim("算法执行交接归档失败: " + exception.getMessage()));
@@ -300,20 +280,6 @@ public final class AlgorithmExecutionCoordinator {
             processRegistry.remove(executionId);
             dispatchAvailable();
         }
-    }
-
-    /**
-     * 发送算法进程完成消息，交由输出消费链处理业务数据。
-     *
-     * @param execution  算法执行日志
-     * @param resultCode 算法结果编码
-     */
-    private void sendCompleted(AlgorithmExecutionLog execution, AlgorithmResultCode resultCode) {
-        AlgorithmMessage message = new AlgorithmMessage();
-        message.setExecutionId(execution.getExecutionId());
-        message.setScene(AlgorithmMessageScene.COMPLETED);
-        message.setResultCode(resultCode.name());
-        messageService.send(execution, message);
     }
 
     /**

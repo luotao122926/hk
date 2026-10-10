@@ -64,7 +64,10 @@ public class WorkflowProcessVersionServiceImpl extends BatchServiceImpl<Workflow
     @Override
     @Transactional(rollbackFor = Exception.class)
     public WorkflowProcessVersionVO saveDraft(WorkflowProcessVersionDTO dto) {
-        WorkflowBusinessDefinition definition = resolveDefinition(dto);
+        WorkflowBusinessDefinition definition = dto.getDefinitionCode() != null && !dto.getDefinitionCode().isBlank()
+                ? businessDefinitionService.getOne(new LambdaQueryWrapper<WorkflowBusinessDefinition>()
+                    .eq(WorkflowBusinessDefinition::getDefinitionCode, dto.getDefinitionCode()))
+                : dto.getDefinitionId() == null ? null : businessDefinitionService.getById(dto.getDefinitionId());
         if (definition == null) {
             throw new ServiceException("流程定义不存在");
         }
@@ -90,13 +93,22 @@ public class WorkflowProcessVersionServiceImpl extends BatchServiceImpl<Workflow
             entity = processVersionConvert.toEntity(dto);
             entity.setDefinitionId(definitionId);
             entity.setFormVersionId(formVersion.getId());
-            entity.setVersionNo(nextVersionNo(definitionId));
+            WorkflowProcessVersion latest = getOne(new LambdaQueryWrapper<WorkflowProcessVersion>()
+                    .eq(WorkflowProcessVersion::getDefinitionId, definitionId)
+                    .orderByDesc(WorkflowProcessVersion::getVersionNo)
+                    .last("limit 1"));
+            entity.setVersionNo(latest == null ? 1 : latest.getVersionNo() + 1);
             entity.setVersionStatus(WorkflowVersionStatus.DRAFT.name());
             entity.setVersion(0);
             entity.setBpmnXml(null);
             save(entity);
         } else {
-            requireDraft(entity, definitionId);
+            if (entity == null || !definitionId.equals(entity.getDefinitionId())) {
+                throw new ServiceException("流程草稿不存在");
+            }
+            if (!WorkflowVersionStatus.DRAFT.name().equals(entity.getVersionStatus())) {
+                throw new ServiceException("已发布流程版本不可修改");
+            }
             entity.setFormVersionId(formVersion.getId());
             entity.setModelJson(dto.getModelJson());
             entity.setBpmnXml(null);
@@ -197,52 +209,6 @@ public class WorkflowProcessVersionServiceImpl extends BatchServiceImpl<Workflow
         if (!updateById(version)) {
             throw new ServiceException("流程草稿版本已变化，请刷新后重试");
         }
-    }
-
-    /**
-     * 计算指定流程定义的下一个流程版本号。
-     *
-     * @param definitionId 流程定义标识
-     * @return 下一个流程版本号
-     */
-    private int nextVersionNo(Long definitionId) {
-        WorkflowProcessVersion latest = getOne(new LambdaQueryWrapper<WorkflowProcessVersion>()
-                .eq(WorkflowProcessVersion::getDefinitionId, definitionId)
-                .orderByDesc(WorkflowProcessVersion::getVersionNo)
-                .last("limit 1"));
-        return latest == null ? 1 : latest.getVersionNo() + 1;
-    }
-
-    /**
-     * 获取允许修改的流程草稿。
-     *
-     * @param entity 流程草稿实体
-     * @param definitionId 流程定义标识
-     * @return 流程草稿实体
-     * @throws ServiceException 草稿不存在或已经发布时抛出
-     */
-    private WorkflowProcessVersion requireDraft(WorkflowProcessVersion entity, Long definitionId) {
-        if (entity == null || !definitionId.equals(entity.getDefinitionId())) {
-            throw new ServiceException("流程草稿不存在");
-        }
-        if (!WorkflowVersionStatus.DRAFT.name().equals(entity.getVersionStatus())) {
-            throw new ServiceException("已发布流程版本不可修改");
-        }
-        return entity;
-    }
-
-    /**
-     * 按稳定编码或内部标识解析流程定义。
-     *
-     * @param dto 流程草稿请求
-     * @return 所属流程定义，不存在时返回空
-     */
-    private WorkflowBusinessDefinition resolveDefinition(WorkflowProcessVersionDTO dto) {
-        if (dto.getDefinitionCode() != null && !dto.getDefinitionCode().isBlank()) {
-            return businessDefinitionService.getOne(new LambdaQueryWrapper<WorkflowBusinessDefinition>()
-                    .eq(WorkflowBusinessDefinition::getDefinitionCode, dto.getDefinitionCode()));
-        }
-        return dto.getDefinitionId() == null ? null : businessDefinitionService.getById(dto.getDefinitionId());
     }
 
 }

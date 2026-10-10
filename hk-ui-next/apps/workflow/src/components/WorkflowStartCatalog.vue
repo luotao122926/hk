@@ -31,7 +31,7 @@ const groups = computed(() => {
       <template v-else>
         <section v-for="group in groups" :key="group.code" class="workflow-start-group">
           <h2>{{ group.label }}</h2>
-          <div class="workflow-start-cards"><button v-for="definition in group.items" :key="definition.key" class="workflow-start-card" @click="$emit('open', definition)"><WorkflowDefinitionIcon :value="definition.icon"/><span>{{ showDefinitionName ? definition.definitionName : '流程申请' }}</span></button></div>
+          <div class="workflow-start-cards"><button v-for="definition in group.items" :key="definition.key" class="workflow-start-card" type="button" data-button-access-ignore="true" @click="$emit('open', definition)"><WorkflowDefinitionIcon :value="definition.icon"/><span>{{ showDefinitionName ? definition.definitionName : '流程申请' }}</span></button></div>
         </section>
         <div v-if="!groups.length" class="workflow-empty">{{ keyword ? '没有匹配的流程' : '暂无可发起的已发布流程' }}</div>
       </template>

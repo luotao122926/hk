@@ -59,17 +59,33 @@ public class WorkflowFormVersionServiceImpl extends BatchServiceImpl<WorkflowFor
     @Override
     @Transactional(rollbackFor = Exception.class)
     public WorkflowFormVersionVO saveDraft(WorkflowFormVersionDTO dto) {
-        WorkflowBusinessDefinition definition = resolveDefinition(dto);
+        WorkflowBusinessDefinition definition = findDefinitionByCode(dto.getDefinitionCode());
+        if (definition == null && dto.getDefinitionId() != null) {
+            definition = businessDefinitionService.getById(dto.getDefinitionId());
+        }
         if (definition == null) {
             throw new ServiceException("流程定义不存在");
         }
         Long definitionId = definition.getId();
         String normalizedSchema = schemaValidator.normalizeSchema(dto.getFormSchemaJson());
-        WorkflowFormVersion entity = findDraft(dto, definitionId);
+        WorkflowFormVersion entity = null;
+        if (dto.getVersionNo() != null) {
+            entity = getOne(new LambdaQueryWrapper<WorkflowFormVersion>()
+                    .eq(WorkflowFormVersion::getDefinitionId, definitionId)
+                    .eq(WorkflowFormVersion::getVersionNo, dto.getVersionNo())
+                    .eq(WorkflowFormVersion::getVersionStatus, WorkflowVersionStatus.DRAFT.name()));
+        }
+        if (entity == null && dto.getId() != null) {
+            entity = getById(dto.getId());
+        }
         if (entity == null) {
             entity = formVersionConvert.toEntity(dto);
             entity.setDefinitionId(definitionId);
-            entity.setVersionNo(nextVersionNo(definitionId));
+            WorkflowFormVersion latest = getOne(new LambdaQueryWrapper<WorkflowFormVersion>()
+                    .eq(WorkflowFormVersion::getDefinitionId, definitionId)
+                    .orderByDesc(WorkflowFormVersion::getVersionNo)
+                    .last("limit 1"));
+            entity.setVersionNo(latest == null ? 1 : latest.getVersionNo() + 1);
             entity.setVersionStatus(WorkflowVersionStatus.DRAFT.name());
             entity.setVersion(0);
             entity.setFormSchemaJson(normalizedSchema);
@@ -212,41 +228,6 @@ public class WorkflowFormVersionServiceImpl extends BatchServiceImpl<WorkflowFor
     }
 
     /**
-     * 计算指定流程定义的下一个表单版本号。
-     *
-     * @param definitionId 流程定义标识
-     * @return 下一个表单版本号
-     */
-    private int nextVersionNo(Long definitionId) {
-        WorkflowFormVersion latest = getOne(new LambdaQueryWrapper<WorkflowFormVersion>()
-                .eq(WorkflowFormVersion::getDefinitionId, definitionId)
-                .orderByDesc(WorkflowFormVersion::getVersionNo)
-                .last("limit 1"));
-        return latest == null ? 1 : latest.getVersionNo() + 1;
-    }
-
-    /**
-     * 获取允许修改的表单草稿。
-     *
-     * @param dto 表单版本草稿请求
-     * @param definitionId 流程定义标识
-     * @return 表单草稿实体
-     */
-    private WorkflowFormVersion findDraft(WorkflowFormVersionDTO dto, Long definitionId) {
-        WorkflowFormVersion entity = null;
-        if (dto.getVersionNo() != null) {
-            entity = getOne(new LambdaQueryWrapper<WorkflowFormVersion>()
-                    .eq(WorkflowFormVersion::getDefinitionId, definitionId)
-                    .eq(WorkflowFormVersion::getVersionNo, dto.getVersionNo())
-                    .eq(WorkflowFormVersion::getVersionStatus, WorkflowVersionStatus.DRAFT.name()));
-        }
-        if (entity == null && dto.getId() != null) {
-            entity = getById(dto.getId());
-        }
-        return entity;
-    }
-
-    /**
      * 校验表单草稿属于当前流程定义且仍处于草稿状态。
      *
      * @param entity       表单草稿
@@ -259,20 +240,6 @@ public class WorkflowFormVersionServiceImpl extends BatchServiceImpl<WorkflowFor
         if (!WorkflowVersionStatus.DRAFT.name().equals(entity.getVersionStatus())) {
             throw new ServiceException("已发布表单版本不可修改");
         }
-    }
-
-    /**
-     * 按主键或稳定编码解析流程定义。
-     *
-     * @param dto 表单草稿请求
-     * @return 流程定义实体
-     */
-    private WorkflowBusinessDefinition resolveDefinition(WorkflowFormVersionDTO dto) {
-        WorkflowBusinessDefinition definition = findDefinitionByCode(dto.getDefinitionCode());
-        if (definition == null && dto.getDefinitionId() != null) {
-            definition = businessDefinitionService.getById(dto.getDefinitionId());
-        }
-        return definition;
     }
 
     /**

@@ -16,7 +16,9 @@ public class WorkflowAssigneeExpressionResolver {
 
     private final WorkflowAssigneeResolutionService resolutionService;
 
-    /** @param resolutionService 审批人解析服务 */
+    /**
+     * @param resolutionService 审批人解析服务
+     */
     public WorkflowAssigneeExpressionResolver(WorkflowAssigneeResolutionService resolutionService) {
         this.resolutionService = resolutionService;
     }
@@ -25,7 +27,7 @@ public class WorkflowAssigneeExpressionResolver {
      * 解析会签实例审批人集合。
      *
      * @param execution Flowable 执行上下文
-     * @param nodeCode 节点编码
+     * @param nodeCode  节点编码
      * @return 审批人标识
      */
     public List<String> resolveUsers(DelegateExecution execution, String nodeCode) {

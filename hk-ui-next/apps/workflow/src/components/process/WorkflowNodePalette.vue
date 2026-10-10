@@ -21,7 +21,7 @@ function startDrag(event: DragEvent, type: WorkflowProcessNode['nodeType']) {
 <template>
   <aside class="workflow-designer-pane">
     <div class="workflow-designer-pane__header"><h2>节点工具</h2></div>
-    <div class="workflow-node-palette">
+    <div class="workflow-node-palette" data-button-access-managed>
       <button v-for="node in nodes" :key="node.type" class="workflow-node-palette__item"
               draggable="true" type="button" @click="$emit('add', node.type)"
               @dragstart="startDrag($event, node.type)">

@@ -52,11 +52,20 @@ public class WorkflowOutboxDispatchService {
      * @param record 待投递事件
      */
     public void dispatch(WorkflowEventOutbox record) {
-        if (record == null || !isDispatchable(record.getStatus())) {
+        if (record == null) {
+            return;
+        }
+        String status = record.getStatus();
+        boolean dispatchable = WorkflowOutboxStatus.PENDING.name().equals(status)
+                || properties.isEnabledRetry()
+                    && (WorkflowOutboxStatus.PROCESSING.name().equals(status)
+                    || WorkflowOutboxStatus.RETRY.name().equals(status)
+                    || WorkflowOutboxStatus.DEAD.name().equals(status));
+        if (!dispatchable) {
             return;
         }
         try {
-            if (!claim(record)) {
+            if (!persistenceService.claimForDispatch(record)) {
                 return;
             }
             WorkflowEvent event = JSON.parseObject(record.getPayloadJson(), WorkflowEvent.class);
@@ -78,32 +87,6 @@ public class WorkflowOutboxDispatchService {
     }
 
     /**
-     * 原子抢占一条待投递、处理中断或待重试事件。
-     *
-     * @param record 待投递事件
-     * @return 是否抢占成功
-     */
-    private boolean claim(WorkflowEventOutbox record) {
-        return persistenceService.claimForDispatch(record);
-    }
-
-    /**
-     * 判断事件是否允许首次投递或人工重试。
-     *
-     * @param status 当前状态
-     * @return 是否允许投递
-     */
-    private boolean isDispatchable(String status) {
-        if (WorkflowOutboxStatus.PENDING.name().equals(status)) {
-            return true;
-        }
-        return properties.isEnabledRetry()
-                && (WorkflowOutboxStatus.PROCESSING.name().equals(status)
-                || WorkflowOutboxStatus.RETRY.name().equals(status)
-                || WorkflowOutboxStatus.DEAD.name().equals(status));
-    }
-
-    /**
      * 记录回调失败并计算下一次重试状态。
      *
      * @param record    回调事件
@@ -116,16 +99,8 @@ public class WorkflowOutboxDispatchService {
                 || !retryable
                 || retryCount >= properties.getMaxRetries();
         persistenceService.markFailed(record, retryCount,
-                dead ? WorkflowOutboxStatus.DEAD : WorkflowOutboxStatus.RETRY, truncate(error));
+                dead ? WorkflowOutboxStatus.DEAD : WorkflowOutboxStatus.RETRY,
+                error == null || error.length() <= 2000 ? error : error.substring(0, 2000));
     }
 
-    /**
-     * 将错误信息截断到数据库字段允许的最大长度。
-     *
-     * @param error 原始错误信息
-     * @return 截断后的错误信息
-     */
-    private static String truncate(String error) {
-        return error == null || error.length() <= 2000 ? error : error.substring(0, 2000);
-    }
 }

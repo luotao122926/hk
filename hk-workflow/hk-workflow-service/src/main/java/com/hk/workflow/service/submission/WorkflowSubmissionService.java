@@ -46,11 +46,27 @@ public class WorkflowSubmissionService {
      * @return 提交最终结果
      */
     public SubmissionResult submit(WorkflowSubmitRequest request) {
+        return submit(request, true);
+    }
+
+    /**
+     * 提交工作流申请，并按发起来源决定是否投递业务服务回调。
+     *
+     * @param request 提交请求
+     * @param callbackToBusinessService 是否回调业务服务
+     * @return 提交最终结果
+     */
+    public SubmissionResult submit(WorkflowSubmitRequest request, boolean callbackToBusinessService) {
         for (int attempt = 1; attempt <= MAX_ROUND_ALLOCATION_ATTEMPTS; attempt++) {
             try {
-                return transaction.execute(request);
+                return transaction.execute(request, callbackToBusinessService);
             } catch (DuplicateRequestIdException exception) {
-                return requireCommittedResult(request.requestId());
+                WorkflowApplication application = applicationService.getByRequestId(request.requestId());
+                if (application == null || application.getProcessInstanceId() == null) {
+                    throw new ServiceException("重复请求对应的工作流结果不存在");
+                }
+                return new SubmissionResult(String.valueOf(application.getId()), application.getProcessInstanceId(),
+                        WorkflowApplicationStatus.valueOf(application.getStatus()), true);
             } catch (DuplicateSubmissionRoundException exception) {
                 if (attempt == MAX_ROUND_ALLOCATION_ATTEMPTS) {
                     throw new ServiceException("工作流申请轮次分配冲突，请重新提交");
@@ -60,18 +76,4 @@ public class WorkflowSubmissionService {
         throw new IllegalStateException("工作流申请轮次分配状态异常");
     }
 
-    /**
-     * 回读已经提交的幂等申请结果。
-     *
-     * @param requestId 请求幂等标识
-     * @return 提交最终结果
-     */
-    private SubmissionResult requireCommittedResult(String requestId) {
-        WorkflowApplication application = applicationService.getByRequestId(requestId);
-        if (application == null || application.getProcessInstanceId() == null) {
-            throw new ServiceException("重复请求对应的工作流结果不存在");
-        }
-        return new SubmissionResult(String.valueOf(application.getId()), application.getProcessInstanceId(),
-                WorkflowApplicationStatus.valueOf(application.getStatus()), true);
-    }
 }

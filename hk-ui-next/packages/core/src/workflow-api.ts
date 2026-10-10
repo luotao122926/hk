@@ -69,8 +69,12 @@ export const publishWorkflowDesign = (body: Record<string, unknown>) =>
 
 export const listMyWorkflowApplications = (query: Record<string, unknown> = {}) =>
     request<TableResult<WorkflowApplicationListItem>>({path: `${root}/application/my/list?${queryString(query)}`})
-export const getWorkflowApplicationDetail = (applicationId: string) =>
-    request<AjaxResult<WorkflowApplicationDetail>>({path: `${root}/application/${applicationId}/detail`})
+export const submitWorkflowApplication = (body: Record<string, unknown>) =>
+    request<AjaxResult<{applicationId: string; processInstanceId: string; status: string; idempotentHit: boolean}>>({
+        path: `${root}/application/submit`, method: 'POST', body: JSON.stringify(body)
+    })
+export const getWorkflowApplicationDetail = (applicationId: string, taskId?: string) =>
+    request<AjaxResult<WorkflowApplicationDetail>>({path: `${root}/application/${applicationId}/detail${taskId ? `?${queryString({taskId})}` : ''}`})
 export const listWorkflowTasks = (type: 'todo' | 'done', query: Record<string, unknown> = {}) =>
     request<TableResult<WorkflowTaskListItem>>({path: `${root}/task/${type}?${queryString(query)}`})
 export const executeWorkflowTaskAction = (body: Record<string, unknown>) =>

@@ -42,7 +42,8 @@ public class AsyncLogService {
         entity.setOperIp(operLog.getOperIp());
         entity.setOperParam(operLog.getOperParam());
         entity.setJsonResult(operLog.getJsonResult());
-        entity.setStatus(parseInteger(operLog.getStatus()));
+        String status = operLog.getStatus();
+        entity.setStatus(status == null || status.isBlank() ? null : Integer.valueOf(status));
         entity.setErrorMsg(operLog.getErrorMsg());
         entity.setOperTime(operLog.getOperTime());
         entity.setCostTime(operLog.getCostTime());
@@ -51,13 +52,4 @@ public class AsyncLogService {
         operLogMapper.insert(entity);
     }
 
-    /**
-     * 将字符串数值转换为整型日志字段。
-     *
-     * @param value 字符串数值
-     * @return 整型值
-     */
-    private Integer parseInteger(String value) {
-        return value == null || value.isBlank() ? null : Integer.valueOf(value);
-    }
 }

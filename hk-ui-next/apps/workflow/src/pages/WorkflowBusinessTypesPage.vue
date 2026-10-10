@@ -146,7 +146,7 @@ onMounted(async () => {
           <tbody>
           <tr v-for="row in rows" :key="row.id">
             <template v-for="column in visibleColumns" :key="column.code">
-              <td v-if="column.code === 'businessType'"><strong>{{ getBusinessTypeLabel(row.businessType) }}</strong><br><small>{{ row.businessType }}</small></td>
+              <td v-if="column.code === 'businessType'">{{ getBusinessTypeLabel(row.businessType) }}</td>
               <td v-else-if="column.code === 'definitionCode'">{{ row.definitionCode }}</td>
               <td v-else-if="column.code === 'definitionName'">{{ row.definitionName }}</td>
               <td v-else-if="column.code === 'icon'"><WorkflowDefinitionIcon :value="row.icon"/></td>

@@ -80,44 +80,31 @@ public class UserServiceImpl extends BatchServiceImpl<UserMapper, User> implemen
         return switch (query.queryType()) {
             case "USERS", "ROLE_USERS", "POST_USERS", "DEPARTMENT_USERS" ->
                     userMapper.selectWorkflowOrganizationUsers(query);
-            case "DEPARTMENT_LEADERS" -> departmentLeaders(query.departmentId(), query.levels());
-            case "MANAGERS" -> managers(query.userId(), query.levels(), query.includeDirectManager());
+            case "DEPARTMENT_LEADERS" -> {
+                if (query.departmentId() == null || query.departmentId().isBlank()) {
+                    yield List.of();
+                }
+                yield collectLeaders(deptService.selectDeptById(Long.valueOf(query.departmentId())), normalizeLevels(query.levels()));
+            }
+            case "MANAGERS" -> {
+                if (query.userId() == null || query.userId().isBlank()) {
+                    throw new IllegalArgumentException("基准用户标识不能为空");
+                }
+                User user = userMapper.selectUserById(Long.valueOf(query.userId()));
+                if (!isActive(user)) {
+                    throw new IllegalArgumentException("基准用户不存在或已停用");
+                }
+                Dept department = user.getDeptId() == null ? null : deptService.selectDeptById(user.getDeptId());
+                if (department == null) {
+                    yield List.of();
+                }
+                if (Boolean.FALSE.equals(query.includeDirectManager()) && department.getParentId() != null) {
+                    department = deptService.selectDeptById(department.getParentId());
+                }
+                yield collectLeaders(department, normalizeLevels(query.levels()));
+            }
             default -> throw new IllegalArgumentException("不支持的组织目录查询类型: " + query.queryType());
         };
-    }
-
-    /**
-     * 查询指定用户所在部门链路的负责人。
-     *
-     * @param userId        基准用户标识
-     * @param levels        向上查询层级
-     * @param includeDirect 是否包含当前部门负责人
-     * @return 部门负责人列表
-     */
-    private List<WorkflowOrganizationUserVO> managers(String userId, Integer levels, Boolean includeDirect) {
-        User user = requireActiveUser(userId);
-        Dept department = user.getDeptId() == null ? null : deptService.selectDeptById(user.getDeptId());
-        if (department == null) {
-            return List.of();
-        }
-        if (Boolean.FALSE.equals(includeDirect) && department.getParentId() != null) {
-            department = deptService.selectDeptById(department.getParentId());
-        }
-        return collectLeaders(department, normalizeLevels(levels));
-    }
-
-    /**
-     * 查询指定部门链路的负责人。
-     *
-     * @param departmentId 部门标识
-     * @param levels       向上查询层级
-     * @return 部门负责人列表
-     */
-    private List<WorkflowOrganizationUserVO> departmentLeaders(String departmentId, Integer levels) {
-        if (departmentId == null || departmentId.isBlank()) {
-            return List.of();
-        }
-        return collectLeaders(deptService.selectDeptById(Long.valueOf(departmentId)), normalizeLevels(levels));
     }
 
     /**
@@ -134,7 +121,13 @@ public class UserServiceImpl extends BatchServiceImpl<UserMapper, User> implemen
             if (current.getLeader() != null && !current.getLeader().isBlank()) {
                 User leader = userMapper.selectUserByUserName(current.getLeader());
                 if (isActive(leader)) {
-                    WorkflowOrganizationUserVO view = toWorkflowOrganizationView(leader);
+                    WorkflowOrganizationUserVO view = new WorkflowOrganizationUserVO();
+                    view.setUserId(String.valueOf(leader.getUserId()));
+                    view.setUserName(leader.getUserName());
+                    view.setDisplayName(leader.getNickName());
+                    view.setDepartmentId(leader.getDeptId() == null ? null : String.valueOf(leader.getDeptId()));
+                    view.setEmail(leader.getEmail());
+                    view.setPhoneNumber(leader.getPhonenumber());
                     result.putIfAbsent(view.getUserId(), view);
                 }
             }
@@ -142,23 +135,6 @@ public class UserServiceImpl extends BatchServiceImpl<UserMapper, User> implemen
                     ? null : deptService.selectDeptById(current.getParentId());
         }
         return new ArrayList<>(result.values());
-    }
-
-    /**
-     * 查询并校验基准用户处于有效状态。
-     *
-     * @param userId 用户标识
-     * @return 有效用户
-     */
-    private User requireActiveUser(String userId) {
-        if (userId == null || userId.isBlank()) {
-            throw new IllegalArgumentException("基准用户标识不能为空");
-        }
-        User user = userMapper.selectUserById(Long.valueOf(userId));
-        if (!isActive(user)) {
-            throw new IllegalArgumentException("基准用户不存在或已停用");
-        }
-        return user;
     }
 
     /**
@@ -179,23 +155,6 @@ public class UserServiceImpl extends BatchServiceImpl<UserMapper, User> implemen
      */
     private static int normalizeLevels(Integer levels) {
         return levels == null ? 1 : Math.max(1, Math.min(levels, 20));
-    }
-
-    /**
-     * 将用户实体转换为工作流组织目录视图。
-     *
-     * @param user 用户实体
-     * @return 工作流组织目录用户视图
-     */
-    private static WorkflowOrganizationUserVO toWorkflowOrganizationView(User user) {
-        WorkflowOrganizationUserVO view = new WorkflowOrganizationUserVO();
-        view.setUserId(String.valueOf(user.getUserId()));
-        view.setUserName(user.getUserName());
-        view.setDisplayName(user.getNickName());
-        view.setDepartmentId(user.getDeptId() == null ? null : String.valueOf(user.getDeptId()));
-        view.setEmail(user.getEmail());
-        view.setPhoneNumber(user.getPhonenumber());
-        return view;
     }
 
     /**

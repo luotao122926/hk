@@ -4,7 +4,6 @@ import com.hk.algorithm.constant.AlgorithmMessageConstants;
 import com.hk.algorithm.domain.AlgorithmExecutionConfig;
 import com.hk.algorithm.domain.AlgorithmExecutionLog;
 import com.hk.algorithm.domain.enums.AlgorithmMessagePromptType;
-import com.hk.algorithm.domain.enums.AlgorithmMessageScene;
 import com.hk.algorithm.domain.model.AlgorithmMessage;
 import com.hk.algorithm.domain.model.AlgorithmNotifyPayload;
 import com.hk.algorithm.domain.model.AlgorithmParseResult;
@@ -65,7 +64,7 @@ public class AlgorithmMessageService {
     public void send(AlgorithmExecutionLog execution, AlgorithmMessage message) {
         AlgorithmExecutionConfig config = executionConfigService.getRequired(execution);
         messagePublisher.publish(MessageCommand.builder()
-                .messageId(messageId(execution.getExecutionId(), message.getScene()))
+                .messageId("algorithm:" + execution.getExecutionId() + ":" + message.getScene().name())
                 .businessType(AlgorithmMessageConstants.BUSINESS_TYPE)
                 .topic(AlgorithmMessageConstants.TOPIC)
                 .payload(message)
@@ -126,7 +125,4 @@ public class AlgorithmMessageService {
         }
     }
 
-    private String messageId(Long executionId, AlgorithmMessageScene scene) {
-        return "algorithm:" + executionId + ":" + scene.name();
-    }
 }

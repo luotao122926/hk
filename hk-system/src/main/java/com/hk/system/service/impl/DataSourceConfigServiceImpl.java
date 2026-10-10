@@ -151,7 +151,18 @@ public class DataSourceConfigServiceImpl
         if (StringUtils.isBlank(config.getPassword())) {
             config.setPassword(existing.getPassword());
         }
-        if (requiresConnectionValidation(existing, config)) {
+        boolean enabledNow = UserConstants.NORMAL.equals(config.getStatus());
+        boolean enabledBefore = UserConstants.NORMAL.equals(existing.getStatus());
+        boolean requiresValidation = enabledNow && (!enabledBefore
+                || !Objects.equals(existing.getDataSourceKey(), config.getDataSourceKey())
+                || !Objects.equals(existing.getUrl(), config.getUrl())
+                || !Objects.equals(existing.getUsername(), config.getUsername())
+                || !Objects.equals(existing.getPassword(), config.getPassword())
+                || !Objects.equals(existing.getDriverClassName(), config.getDriverClassName())
+                || !Objects.equals(existing.getMinIdle(), config.getMinIdle())
+                || !Objects.equals(existing.getMaxActive(), config.getMaxActive())
+                || !Objects.equals(existing.getMaxWait(), config.getMaxWait()));
+        if (requiresValidation) {
             validateConnection(config);
         }
         boolean result = updateById(config);
@@ -176,7 +187,16 @@ public class DataSourceConfigServiceImpl
         List<DataSourceConfig> existingConfigs = listByIds(Arrays.asList(ids));
         boolean result = removeBatchByIds(Arrays.asList(ids));
         if (result) {
-            afterCommit(() -> removeRuntimeDataSources(existingConfigs));
+            afterCommit(() -> {
+                TenantRuntimeDataSourceManager manager = dataSourceManagerProvider.getIfAvailable();
+                if (manager != null && existingConfigs != null) {
+                    existingConfigs.stream()
+                            .map(DataSourceConfig::getDataSourceKey)
+                            .filter(StringUtils::isNotBlank)
+                            .distinct()
+                            .forEach(manager::removeDataSource);
+                }
+            });
         }
         return result ? ids.length : 0;
     }
@@ -228,23 +248,6 @@ public class DataSourceConfigServiceImpl
     }
 
     /**
-     * 移除指定配置对应的运行时业务数据源。
-     *
-     * @param configs 待移除的数据源配置集合
-     */
-    private void removeRuntimeDataSources(List<DataSourceConfig> configs) {
-        TenantRuntimeDataSourceManager manager = dataSourceManagerProvider.getIfAvailable();
-        if (manager == null || configs == null) {
-            return;
-        }
-        configs.stream()
-                .map(DataSourceConfig::getDataSourceKey)
-                .filter(StringUtils::isNotBlank)
-                .distinct()
-                .forEach(manager::removeDataSource);
-    }
-
-    /**
      * 将数据库实体转换为运行时数据源配置。
      *
      * @param config 数据库数据源配置
@@ -274,27 +277,6 @@ public class DataSourceConfigServiceImpl
             throw new ServiceException("运行时数据源管理器未启用，无法校验数据库连接");
         }
         manager.validateConnection(toRuntimeConfig(config));
-    }
-
-    /**
-     * 判断修改内容是否影响数据库连接，或是否需要在启用前验证连接。
-     *
-     * @param existing 修改前的数据源配置
-     * @param current  修改后的数据源配置
-     * @return 需要实时连接校验时返回 true
-     */
-    private boolean requiresConnectionValidation(DataSourceConfig existing, DataSourceConfig current) {
-        boolean enabledNow = UserConstants.NORMAL.equals(current.getStatus());
-        boolean enabledBefore = UserConstants.NORMAL.equals(existing.getStatus());
-        return enabledNow && (!enabledBefore
-                || !Objects.equals(existing.getDataSourceKey(), current.getDataSourceKey())
-                || !Objects.equals(existing.getUrl(), current.getUrl())
-                || !Objects.equals(existing.getUsername(), current.getUsername())
-                || !Objects.equals(existing.getPassword(), current.getPassword())
-                || !Objects.equals(existing.getDriverClassName(), current.getDriverClassName())
-                || !Objects.equals(existing.getMinIdle(), current.getMinIdle())
-                || !Objects.equals(existing.getMaxActive(), current.getMaxActive())
-                || !Objects.equals(existing.getMaxWait(), current.getMaxWait()));
     }
 
     /**

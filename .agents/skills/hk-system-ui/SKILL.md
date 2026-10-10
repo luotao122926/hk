@@ -13,7 +13,7 @@ description: 按 HK 管理控制台约定生成或改造 Vue 3 系统管理页�
 
 - 页面视觉、布局和可访问性：阅读 [frontend-product-baseline.md](references/frontend-product-baseline.md)。
 - 共享组件、指令和组合式函数边界：阅读 [frontend-component-contracts.md](references/frontend-component-contracts.md)。
-- 权限元数据、按钮列资源和迁移关系：阅读 [frontend-permissions.md](references/frontend-permissions.md)。
+- 权限元数据、技术 ID 隐藏、按钮列资源和迁移关系：阅读 [frontend-permissions.md](references/frontend-permissions.md)。
 - 列表、表格、分页、排序和文本截断：阅读 [frontend-list-table.md](references/frontend-list-table.md)。
 - 表单、日期、下拉、布尔控件和对话框：阅读 [frontend-form-controls.md](references/frontend-form-controls.md)。
 - 平台嵌入、路由、历史标签和全局页面身份：阅读 [frontend-platform.md](references/frontend-platform.md)。

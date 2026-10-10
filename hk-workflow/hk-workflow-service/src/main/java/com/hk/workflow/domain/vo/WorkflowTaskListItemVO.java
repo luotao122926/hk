@@ -15,13 +15,15 @@ import java.util.Date;
  * @param applicantName 申请人名称
  * @param status 申请状态
  * @param assignee 办理人标识
+ * @param assigneeName 办理人用户名
  * @param startedAt 任务开始时间
  * @param completedAt 任务完成时间
  * @param applicationVersion 申请版本
  * @author hk
+ * @date 2026-10-09 12:00:00
  */
 public record WorkflowTaskListItemVO(String taskId, String applicationId, String nodeCode, String taskName,
                                      String businessType, String businessId, String title, String applicantName,
-                                     String status, String assignee, Date startedAt, Date completedAt,
+                                     String status, String assignee, String assigneeName, Date startedAt, Date completedAt,
                                      Integer applicationVersion) {
 }

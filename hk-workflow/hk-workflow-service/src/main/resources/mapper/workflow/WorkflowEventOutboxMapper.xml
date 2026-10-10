@@ -23,9 +23,23 @@
     </resultMap>
 
     <sql id="workflowEventOutboxColumns">
-        id, application_id, event_id, event_type, seq, event_version, target_service, payload_json, status,
-        retry_count, last_error, delivered_at,
-        create_by, create_time, update_by, update_time, remark
+        id,
+        application_id,
+        event_id,
+        event_type,
+        seq,
+        event_version,
+        target_service,
+        payload_json,
+        status,
+        retry_count,
+        last_error,
+        delivered_at,
+        create_by,
+        create_time,
+        update_by,
+        update_time,
+        remark
     </sql>
 
     <insert id="executeBatchInsert" parameterType="java.util.List">

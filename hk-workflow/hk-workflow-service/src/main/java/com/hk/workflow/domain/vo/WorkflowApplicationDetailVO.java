@@ -2,7 +2,6 @@ package com.hk.workflow.domain.vo;
 
 import com.hk.workflow.core.enums.WorkflowAction;
 import com.hk.workflow.core.enums.WorkflowApplicationStatus;
-import com.hk.workflow.domain.port.WorkflowEngineQueryPort;
 
 import java.util.List;
 import java.util.Map;
@@ -30,8 +29,10 @@ import java.util.Map;
  * @param currentTasks      当前任务
  * @param timeline          审批时间线
  * @param availableActions  当前可用动作
+ * @param actionableTaskId  当前可用动作对应的可办理任务标识
  * @param version           申请乐观锁版本
  * @author hk
+ * @date 2026-10-09 10:20:43
  */
 public record WorkflowApplicationDetailVO(
         String applicationId, String businessType, String businessId, String title,
@@ -40,6 +41,7 @@ public record WorkflowApplicationDetailVO(
         Map<String, Object> formSchema, Map<String, Object> detailLayout,
         Map<String, Object> data, Map<String, Object> displayData,
         Map<String, String> fieldPermissions,
-        List<WorkflowEngineQueryPort.WorkflowTaskSnapshot> currentTasks,
-        List<WorkflowTimelineItemVO> timeline, List<WorkflowAction> availableActions, Integer version) {
+        List<WorkflowCurrentTaskVO> currentTasks,
+        List<WorkflowTimelineItemVO> timeline, List<WorkflowAction> availableActions,
+        String actionableTaskId, Integer version) {
 }

@@ -76,7 +76,16 @@ public class AlgorithmStorageService {
         try {
             Files.createDirectories(inputDirectory);
             for (MultipartFile file : files) {
-                String originalName = sanitizeFileName(file.getOriginalFilename());
+                String uploadedName = file.getOriginalFilename();
+                if (uploadedName == null || uploadedName.isBlank()) {
+                    throw new ServiceException("算法输入文件名称不能为空");
+                }
+                String originalName = uploadedName.replace('\\', '/');
+                originalName = originalName.substring(originalName.lastIndexOf('/') + 1)
+                        .replaceAll("[^A-Za-z0-9._-]", "_");
+                if (originalName.isBlank() || ".".equals(originalName) || "..".equals(originalName)) {
+                    throw new ServiceException("算法输入文件名称不合法");
+                }
                 Path target = inputDirectory.resolve(originalName).normalize();
                 if (!target.startsWith(inputDirectory)) {
                     throw new ServiceException("算法输入文件路径超出受控目录");
@@ -153,77 +162,8 @@ public class AlgorithmStorageService {
         request.setBusinessType(execution.getBusinessType());
         request.setFileStorage(FileStorageEnum.ALGORITHM);
         request.setStorageType(execution.getFileStorageType());
-        request.setTargetFileKey(relativeKey(execution, remoteDirectory));
-        List<FileInfo> results = FileUploadUtils.uploadBatch(request);
-        if (results == null || results.size() != multipartFiles.size()) {
-            throw new ServiceException("文件服务返回的算法上传结果数量不完整");
-        }
-        return requiredFileKey(results.get(0));
-    }
-
-    /**
-     * 校验并返回文件服务生成的存储标识。
-     *
-     * @param fileInfo 文件信息
-     * @return 文件存储标识
-     */
-    private String requiredFileKey(FileInfo fileInfo) {
-        if (fileInfo == null || fileInfo.getFileKey() == null || fileInfo.getFileKey().isBlank()) {
-            throw new ServiceException("文件服务未返回算法文件标识");
-        }
-        return fileInfo.getFileKey();
-    }
-
-    /**
-     * 将上传文件名称转换为安全的单层文件名。
-     *
-     * @param originalName 上传文件原始名称
-     * @return 安全文件名
-     */
-    private String sanitizeFileName(String originalName) {
-        if (originalName == null || originalName.isBlank()) {
-            throw new ServiceException("算法输入文件名称不能为空");
-        }
-        String fileName = originalName.replace('\\', '/');
-        fileName = fileName.substring(fileName.lastIndexOf('/') + 1)
-                .replaceAll("[^A-Za-z0-9._-]", "_");
-        if (fileName.isBlank() || ".".equals(fileName) || "..".equals(fileName)) {
-            throw new ServiceException("算法输入文件名称不合法");
-        }
-        return fileName;
-    }
-
-
-    /**
-     * 获取算法文件相对存储路径。
-     *
-     * @param execution   执行日志
-     * @param archiveName 文件相对路径
-     * @return 相对存储路径
-     */
-    private String relativeKey(AlgorithmExecutionLog execution, String archiveName) {
-        return joinKey(resolveUploadRoot(execution), execution.getBusinessType()
-                + "/" + execution.getExecutionId() + "/" + archiveName);
-    }
-
-    /**
-     * 查询执行记录对应的文件上传根目录。
-     *
-     * @param execution 算法执行日志
-     * @return 文件上传根目录
-     */
-    private String resolveUploadRoot(AlgorithmExecutionLog execution) {
-        return executionConfigService.getRequired(execution).getUploadRoot();
-    }
-
-    /**
-     * 拼接文件服务器相对路径并清理多余分隔符。
-     *
-     * @param root 根目录
-     * @param path 子路径
-     * @return 规范化相对路径
-     */
-    private String joinKey(String root, String path) {
+        String root = executionConfigService.getRequired(execution).getUploadRoot();
+        String path = execution.getBusinessType() + "/" + execution.getExecutionId() + "/" + remoteDirectory;
         String normalizedRoot = root == null ? "" : root.trim().replace('\\', '/');
         while (normalizedRoot.startsWith("/")) {
             normalizedRoot = normalizedRoot.substring(1);
@@ -231,6 +171,16 @@ public class AlgorithmStorageService {
         while (normalizedRoot.endsWith("/")) {
             normalizedRoot = normalizedRoot.substring(0, normalizedRoot.length() - 1);
         }
-        return normalizedRoot.isBlank() ? path : normalizedRoot + "/" + path;
+        request.setTargetFileKey(normalizedRoot.isBlank() ? path : normalizedRoot + "/" + path);
+        List<FileInfo> results = FileUploadUtils.uploadBatch(request);
+        if (results == null || results.size() != multipartFiles.size()) {
+            throw new ServiceException("文件服务返回的算法上传结果数量不完整");
+        }
+        FileInfo fileInfo = results.get(0);
+        if (fileInfo == null || fileInfo.getFileKey() == null || fileInfo.getFileKey().isBlank()) {
+            throw new ServiceException("文件服务未返回算法文件标识");
+        }
+        return fileInfo.getFileKey();
     }
+
 }

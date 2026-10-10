@@ -72,7 +72,7 @@ watch(
         </div>
       </div>
       <div class="workflow-standard-actions">
-        <SystemButton variant="secondary" @click="emit('back')">返回流程列表</SystemButton>
+        <SystemButton data-button-access-ignore="true" variant="secondary" @click="emit('back')">返回流程列表</SystemButton>
         <SystemButton v-if="readOnly" data-button-name="新增" variant="secondary" @click="createDraftFromSelected">创建新草稿</SystemButton>
         <SystemButton :disabled="loading || saving || publishing || readOnly" data-button-name="保存草稿" variant="secondary" @click="save()">
           {{ saving ? '保存中...' : '保存草稿' }}

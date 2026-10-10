@@ -36,9 +36,20 @@
     </resultMap>
 
     <sql id="workflowBusinessDefinitionColumns">
-        bt.id, bt.business_type, bt.definition_code, bt.definition_name, bt.icon,
-        bt.extension_service, bt.title_field,
-        bt.status, bt.version, bt.create_by, bt.create_time, bt.update_by, bt.update_time, bt.remark
+        bt.id,
+        bt.business_type,
+        bt.definition_code,
+        bt.definition_name,
+        bt.icon,
+        bt.extension_service,
+        bt.title_field,
+        bt.status,
+        bt.version,
+        bt.create_by,
+        bt.create_time,
+        bt.update_by,
+        bt.update_time,
+        bt.remark
     </sql>
 
     <select id="selectWorkflowBusinessDefinitionList" resultMap="WorkflowBusinessDefinitionVOResult">

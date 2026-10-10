@@ -51,8 +51,14 @@ public class MessageOutboxServiceImpl implements IMessageOutboxService {
         row.setConsumeStatus(envelope.isConsumeRequired() ? CONSUME_STATUS_PENDING : CONSUME_STATUS_NOT_REQUIRED);
         row.setPayloadJson(envelope.getPayloadJson());
         row.setContent(envelope.getContent());
-        row.setTitle(resolveTitle(envelope));
-        row.setReceiversJson(writeReceivers(envelope.getReceivers()));
+        row.setTitle(envelope.getTitle() != null && !envelope.getTitle().isBlank() ? envelope.getTitle()
+                : envelope.getBusinessType() != null && !envelope.getBusinessType().isBlank()
+                    ? envelope.getBusinessType() : envelope.getTopic());
+        try {
+            row.setReceiversJson(objectMapper.writeValueAsString(envelope.getReceivers() == null ? List.of() : envelope.getReceivers()));
+        } catch (Exception exception) {
+            throw new IllegalStateException("序列化消息接收人失败", exception);
+        }
         row.setStatus(MessageSendStatus.PENDING.getCode());
         row.setRetryCount(0);
         mapper.insert(row);
@@ -73,7 +79,8 @@ public class MessageOutboxServiceImpl implements IMessageOutboxService {
             outbox.setRetryCount(0);
         }
         if (outbox.getTitle() == null || outbox.getTitle().isBlank()) {
-            outbox.setTitle(resolveTitle(outbox));
+            outbox.setTitle(outbox.getBusinessType() != null && !outbox.getBusinessType().isBlank()
+                    ? outbox.getBusinessType() : outbox.getTopic());
         }
         return mapper.insert(outbox) > 0;
     }
@@ -156,7 +163,10 @@ public class MessageOutboxServiceImpl implements IMessageOutboxService {
                 .eq(MessageOutbox::getDeliveryId, deliveryId)
                 .set(MessageOutbox::getConsumeStatus, status)
                 .set(MessageOutbox::getConsumeErrorMessage, errorMessage);
-        if (isTerminalConsumeStatus(status)) {
+        if (CONSUME_STATUS_SUCCESS.equals(status)
+                || CONSUME_STATUS_FAILED.equals(status)
+                || CONSUME_STATUS_NOT_REQUIRED.equals(status)
+                || CONSUME_STATUS_DUPLICATE.equals(status)) {
             wrapper.set(MessageOutbox::getConsumedTime, LocalDateTime.now());
         } else {
             wrapper.set(MessageOutbox::getConsumedTime, null);
@@ -194,59 +204,4 @@ public class MessageOutboxServiceImpl implements IMessageOutboxService {
                 .set(MessageOutbox::getErrorMessage, errorMessage));
     }
 
-    /**
-     * 解析消息日志标题。
-     *
-     * @param envelope 消息信封
-     * @return 消息标题
-     */
-    private String resolveTitle(MessageEnvelope envelope) {
-        if (envelope.getTitle() != null && !envelope.getTitle().isBlank()) {
-            return envelope.getTitle();
-        }
-        if (envelope.getBusinessType() != null && !envelope.getBusinessType().isBlank()) {
-            return envelope.getBusinessType();
-        }
-        return envelope.getTopic();
-    }
-
-    /**
-     * 解析持久化实体的消息日志标题。
-     *
-     * @param outbox 发件箱实体
-     * @return 消息标题
-     */
-    private String resolveTitle(MessageOutbox outbox) {
-        if (outbox.getBusinessType() != null && !outbox.getBusinessType().isBlank()) {
-            return outbox.getBusinessType();
-        }
-        return outbox.getTopic();
-    }
-
-    /**
-     * 将消息接收人序列化为可供失败重发恢复的 JSON。
-     *
-     * @param receivers 消息接收人
-     * @return 接收人 JSON
-     */
-    private String writeReceivers(List<String> receivers) {
-        try {
-            return objectMapper.writeValueAsString(receivers == null ? List.of() : receivers);
-        } catch (Exception exception) {
-            throw new IllegalStateException("序列化消息接收人失败", exception);
-        }
-    }
-
-    /**
-     * 判断消费状态是否已经结束。
-     *
-     * @param status 消费状态
-     * @return 是否为终态
-     */
-    private boolean isTerminalConsumeStatus(String status) {
-        return CONSUME_STATUS_SUCCESS.equals(status)
-                || CONSUME_STATUS_FAILED.equals(status)
-                || CONSUME_STATUS_NOT_REQUIRED.equals(status)
-                || CONSUME_STATUS_DUPLICATE.equals(status);
-    }
 }

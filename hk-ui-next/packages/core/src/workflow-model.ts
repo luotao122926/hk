@@ -218,6 +218,7 @@ export interface WorkflowTaskListItem {
     applicantName?: string
     status: WorkflowApplicationStatus
     assignee?: string
+    assigneeName?: string
     startedAt: string
     completedAt?: string
     applicationVersion: number
@@ -249,7 +250,8 @@ export interface WorkflowApplicationDetail extends WorkflowApplicationListItem {
     data: Record<string, unknown>
     displayData: Record<string, unknown>
     fieldPermissions: Record<string, string>
-    currentTasks: Array<{taskId: string; nodeCode: string; assignee?: string}>
+    currentTasks: Array<{taskId: string; nodeCode: string; assignee?: string; assigneeName?: string}>
     timeline: Array<{action: string; taskId?: string; nodeCode?: string; comment?: string; operatorName?: string; occurredAt: string}>
     availableActions: string[]
+    actionableTaskId?: string
 }

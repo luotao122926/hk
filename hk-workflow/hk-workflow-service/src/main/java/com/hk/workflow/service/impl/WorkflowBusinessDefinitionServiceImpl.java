@@ -48,7 +48,9 @@ public class WorkflowBusinessDefinitionServiceImpl
      */
     @Override
     public List<WorkflowBusinessDefinitionVO> selectList(WorkflowBusinessDefinitionDTO query) {
-        normalizeQuery(query);
+        if (query != null && query.getBusinessType() != null && !query.getBusinessType().isBlank()) {
+            query.setBusinessType(normalizeUpper(query.getBusinessType()));
+        }
         return baseMapper.selectWorkflowBusinessDefinitionList(query);
     }
 
@@ -73,7 +75,9 @@ public class WorkflowBusinessDefinitionServiceImpl
     @Transactional(rollbackFor = Exception.class)
     public boolean createBusinessDefinition(WorkflowBusinessDefinitionDTO dto) {
         WorkflowBusinessDefinition entity = businessDefinitionConvert.toEntity(dto);
-        normalizeCodes(entity);
+        entity.setBusinessType(normalizeUpper(entity.getBusinessType()));
+        entity.setDefinitionCode(normalizeLower(entity.getDefinitionCode()));
+        entity.setExtensionService(normalizeLower(entity.getExtensionService()));
         entity.setIcon(dto.getIcon() == null ? "" : dto.getIcon().trim());
         validateBusinessType(entity.getBusinessType());
         validateExtensionService(entity.getExtensionService());
@@ -96,7 +100,10 @@ public class WorkflowBusinessDefinitionServiceImpl
     @Transactional(rollbackFor = Exception.class)
     public boolean updateBusinessDefinition(WorkflowBusinessDefinitionDTO dto) {
         WorkflowBusinessDefinition entity = businessDefinitionConvert.toEntity(dto);
-        WorkflowBusinessDefinition existing = requireExisting(dto.getId());
+        WorkflowBusinessDefinition existing = dto.getId() == null ? null : getById(dto.getId());
+        if (existing == null) {
+            throw new ServiceException("工作流业务类型不存在");
+        }
         entity.setBusinessType(existing.getBusinessType());
         entity.setDefinitionCode(existing.getDefinitionCode());
         entity.setIcon(dto.getIcon() == null ? existing.getIcon() : dto.getIcon().trim());
@@ -141,28 +148,15 @@ public class WorkflowBusinessDefinitionServiceImpl
     }
 
     /**
-     * 获取必须存在的业务类型记录。
-     *
-     * @param id 业务类型记录标识
-     * @return 业务类型实体
-     * @throws ServiceException 记录不存在时抛出
-     */
-    private WorkflowBusinessDefinition requireExisting(Long id) {
-        WorkflowBusinessDefinition existing = id == null ? null : getById(id);
-        if (existing == null) {
-            throw new ServiceException("工作流业务类型不存在");
-        }
-        return existing;
-    }
-
-    /**
      * 校验流程定义编码的唯一性。
      *
      * @param entity 待校验业务类型实体
      * @throws ServiceException 任一编码重复时抛出
      */
     private void validateUnique(WorkflowBusinessDefinition entity) {
-        checkUnique("definition_code", entity.getDefinitionCode(), entity.getId(), "流程定义编码");
+        if (baseMapper.countDuplicateCode("definition_code", entity.getDefinitionCode(), entity.getId()) > 0) {
+            throw new ServiceException("流程定义编码已存在");
+        }
     }
 
     /**
@@ -189,43 +183,6 @@ public class WorkflowBusinessDefinitionServiceImpl
         }
         if (!WorkflowBusinessTypeEnum.supports(businessType)) {
             throw new ServiceException("业务类型编码不受支持: " + businessType);
-        }
-    }
-
-    /**
-     * 校验指定编码字段是否唯一。
-     *
-     * @param field 数据库字段名
-     * @param value 编码值
-     * @param id 当前记录标识，新增时为空
-     * @param label 字段中文名称
-     * @throws ServiceException 编码重复时抛出
-     */
-    private void checkUnique(String field, String value, Long id, String label) {
-        if (baseMapper.countDuplicateCode(field, value, id) > 0) {
-            throw new ServiceException(label + "已存在");
-        }
-    }
-
-    /**
-     * 规范化业务类型的稳定编码。
-     *
-     * @param entity 业务类型实体
-     */
-    private static void normalizeCodes(WorkflowBusinessDefinition entity) {
-        entity.setBusinessType(normalizeUpper(entity.getBusinessType()));
-        entity.setDefinitionCode(normalizeLower(entity.getDefinitionCode()));
-        entity.setExtensionService(normalizeLower(entity.getExtensionService()));
-    }
-
-    /**
-     * 规范化业务类型查询条件。
-     *
-     * @param query 查询条件
-     */
-    private static void normalizeQuery(WorkflowBusinessDefinitionDTO query) {
-        if (query != null && query.getBusinessType() != null && !query.getBusinessType().isBlank()) {
-            query.setBusinessType(normalizeUpper(query.getBusinessType()));
         }
     }
 

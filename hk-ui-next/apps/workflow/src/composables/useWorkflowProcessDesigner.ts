@@ -16,6 +16,7 @@ import {
   type WorkflowProcessVersion
 } from '@hk/core'
 import {appendBranch, insertProcessNode, layoutProcess, removeProcessNode} from '../utils/workflow-process-graph'
+import {useWorkflowEnumOptions} from './useWorkflowEnumOptions'
 
 function createInitialModel(businessType = ''): WorkflowProcessModel {
   const model: WorkflowProcessModel = {
@@ -29,7 +30,7 @@ function createInitialModel(businessType = ''): WorkflowProcessModel {
         assigneeRuleCode: 'SPECIFIED_USERS',
         assigneeRuleParams: {userIds: []},
         assigneeDisplay: '指定人员',
-        allowedActions: ['APPROVE', 'REJECT_END'],
+        allowedActions: ['APPROVE', 'REJECT_END', 'TRANSFER'],
         fieldPermissions: {},
         notificationPolicy: {onEnter: true, channels: []},
         position: {x: 270, y: 42}
@@ -62,7 +63,7 @@ function normalizeModel(source: WorkflowProcessModel): WorkflowProcessModel {
     const permissions = Object.entries(node.fieldPermissions || {}).map(([field, permission]) =>
       [field, permission === 'HIDDEN' ? 'HIDDEN' : 'VISIBLE'])
     node.allowedActions = node.allowedActions
-      || (['APPROVAL', 'COUNTERSIGN'].includes(node.nodeType) ? ['APPROVE', 'REJECT_END'] : [])
+      || (['APPROVAL', 'COUNTERSIGN'].includes(node.nodeType) ? ['APPROVE', 'REJECT_END', 'TRANSFER'] : [])
     node.fieldPermissions = Object.fromEntries(permissions)
     node.assigneeRuleParams = node.assigneeRuleParams || {}
     node.notificationPolicy = {
@@ -78,6 +79,7 @@ function normalizeModel(source: WorkflowProcessModel): WorkflowProcessModel {
 }
 
 export function useWorkflowProcessDesigner() {
+  const {getLabel: getVersionStatusLabel} = useWorkflowEnumOptions('WorkflowVersionStatus')
   const business = shallowRef<WorkflowDefinitionContext | null>(null)
   const rules = ref<ApprovalRuleDescriptor[]>([])
   const formVersions = ref<WorkflowFormVersion[]>([])
@@ -110,7 +112,7 @@ export function useWorkflowProcessDesigner() {
   })
   const currentVersionLabel = computed(() => {
     const version = selectedVersion.value
-    return version ? `v${version.versionNo} · ${version.versionStatus === 'DRAFT' ? '草稿' : '已发布'}` : '新流程'
+    return version ? `v${version.versionNo} · ${getVersionStatusLabel(version.versionStatus)}` : '新流程'
   })
 
   function updateEdges(edges: WorkflowProcessModel['edges']) {

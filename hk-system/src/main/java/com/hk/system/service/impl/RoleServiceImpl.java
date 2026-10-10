@@ -180,8 +180,8 @@ public class RoleServiceImpl extends BatchServiceImpl<RoleMapper, Role> implemen
 
         List<SystemResourceTreeNode> roots = new ArrayList<>();
         for (System system : systems) {
-            SystemResourceTreeNode systemNode = resourceNode("system", system.getSystemId(),
-                    system.getSystemName(), "SYSTEM");
+            SystemResourceTreeNode systemNode = new SystemResourceTreeNode("system:" + system.getSystemId(),
+                    system.getSystemName(), "SYSTEM", false);
             Map<Long, SystemResourceTreeNode> menuNodes = new LinkedHashMap<>();
             for (Long menuId : menuIdsBySystem.getOrDefault(system.getSystemId(), List.of())) {
                 Menu menu = menuById.get(menuId);
@@ -199,7 +199,26 @@ public class RoleServiceImpl extends BatchServiceImpl<RoleMapper, Role> implemen
                 List<Page> scopedPages = menuPagesByMenu.getOrDefault(menuId, List.of()).stream()
                         .map(item -> pageById.get(item.getPageId()))
                         .filter(Objects::nonNull).toList();
-                attachPages(menuNode, system.getSystemId(), menuId, scopedPages, buttonsByPage, columnsByPage);
+                Map<Long, SystemResourceTreeNode> pageNodes = new LinkedHashMap<>();
+                for (Page page : scopedPages) {
+                    SystemResourceTreeNode pageNode = new SystemResourceTreeNode(scopeKey(system.getSystemId(), menuId, page.getPageId()), page.getPageName(), "PAGE", false);
+                    for (Btn button : buttonsByPage.getOrDefault(page.getPageId(), List.of())) {
+                        pageNode.getChildren().add(new SystemResourceTreeNode(scopeKey(system.getSystemId(), menuId, page.getPageId(), "btn", button.getBtnId()), button.getBtnName(), "BTN", false));
+                    }
+                    for (Column column : columnsByPage.getOrDefault(page.getPageId(), List.of())) {
+                        pageNode.getChildren().add(new SystemResourceTreeNode(scopeKey(system.getSystemId(), menuId, page.getPageId(), "column", column.getColumnId()), column.getColumnName(), "COLUMN", false));
+                    }
+                    pageNodes.put(page.getPageId(), pageNode);
+                }
+                for (Page page : scopedPages) {
+                    SystemResourceTreeNode pageNode = pageNodes.get(page.getPageId());
+                    SystemResourceTreeNode parent = pageNodes.get(page.getParentId());
+                    if (parent == null) {
+                        menuNode.getChildren().add(pageNode);
+                    } else {
+                        parent.getChildren().add(pageNode);
+                    }
+                }
                 SystemResourceTreeNode parent = menuNodes.get(menu.getParentId());
                 Objects.requireNonNullElse(parent, systemNode).getChildren().add(menuNode);
             }
@@ -415,26 +434,6 @@ public class RoleServiceImpl extends BatchServiceImpl<RoleMapper, Role> implemen
         return rows;
     }
 
-    private int insertRolePage(RoleDTO role) {
-        List<RolePage> list = distinctIds(role.getPageIds()).stream().map(pageId -> {
-            RolePage relation = new RolePage();
-            relation.setRoleId(role.getRoleId());
-            relation.setPageId(pageId);
-            return relation;
-        }).toList();
-        return list.isEmpty() ? 1 : rolePageMapper.batchRolePage(list);
-    }
-
-    private int insertRoleBtn(RoleDTO role) {
-        List<RoleBtn> list = distinctIds(role.getBtnIds()).stream().map(btnId -> {
-            RoleBtn relation = new RoleBtn();
-            relation.setRoleId(role.getRoleId());
-            relation.setBtnId(btnId);
-            return relation;
-        }).toList();
-        return list.isEmpty() ? 1 : roleBtnMapper.batchRoleBtn(list);
-    }
-
     /**
      * 全量替换角色的系统及上下文资源权限。
      *
@@ -444,7 +443,55 @@ public class RoleServiceImpl extends BatchServiceImpl<RoleMapper, Role> implemen
         Long roleId = role.getRoleId();
         boolean contextualResources = role.getResourceGrants() != null && !role.getResourceGrants().isEmpty();
         if (contextualResources) {
-            validateContextualResources(role);
+            Set<String> validMenus = systemMenuMapper.selectSystemMenuAll().stream()
+                    .map(item -> item.getSystemId() + ":" + item.getMenuId()).collect(Collectors.toSet());
+            List<MenuPage> menuPages = menuPageMapper.selectMenuPageList(new MenuPage());
+            Set<String> validMenuPages = menuPages.stream()
+                    .map(item -> item.getMenuId() + ":" + item.getPageId()).collect(Collectors.toSet());
+            Map<Long, List<Long>> buttonIdsByPage = btnMapper.selectBtnAll().stream()
+                    .filter(item -> item.getPageId() != null && UserConstants.NORMAL.equals(item.getStatus()))
+                    .collect(Collectors.groupingBy(Btn::getPageId, LinkedHashMap::new,
+                            Collectors.mapping(Btn::getBtnId, Collectors.toList())));
+            Set<String> validButtons = menuPages.stream()
+                    .flatMap(item -> buttonIdsByPage.getOrDefault(item.getPageId(), List.of()).stream()
+                            .map(btnId -> item.getMenuId() + ":" + item.getPageId() + ":" + btnId))
+                    .collect(Collectors.toSet());
+            Set<String> validColumns = columnMapper.selectColumnAll().stream()
+                    .filter(item -> item.getPageId() != null)
+                    .map(item -> item.getPageId() + ":" + item.getColumnId())
+                    .collect(Collectors.toSet());
+
+            for (var grant : role.getResourceGrants()) {
+                if (grant == null || grant.getSystemId() == null || grant.getMenuId() == null) {
+                    throw new ServiceException("系统、菜单权限不能为空");
+                }
+                Long systemId = grant.getSystemId();
+                Long menuId = grant.getMenuId();
+                Long pageId = grant.getPageId();
+                if (!validMenus.contains(systemId + ":" + menuId)) {
+                    throw new ServiceException("提交的菜单不属于当前系统");
+                }
+                if (pageId == null) {
+                    if ((grant.getBtnIds() != null && !grant.getBtnIds().isEmpty())
+                            || (grant.getColumnIds() != null && !grant.getColumnIds().isEmpty())) {
+                        throw new ServiceException("按钮、列权限必须关联页面");
+                    }
+                    continue;
+                }
+                if (!validMenuPages.contains(menuId + ":" + pageId)) {
+                    throw new ServiceException("提交的页面不属于当前菜单");
+                }
+                for (Long btnId : distinctIds(grant.getBtnIds() == null ? null : grant.getBtnIds().toArray(new Long[0]))) {
+                    if (!validButtons.contains(menuId + ":" + pageId + ":" + btnId)) {
+                        throw new ServiceException("按钮不属于当前页面");
+                    }
+                }
+                for (Long columnId : distinctIds(grant.getColumnIds() == null ? null : grant.getColumnIds().toArray(new Long[0]))) {
+                    if (!validColumns.contains(pageId + ":" + columnId)) {
+                        throw new ServiceException("列不属于当前页面");
+                    }
+                }
+            }
         }
         roleSystemMapper.deleteRoleSystemByRoleId(roleId);
         roleMenuMapper.deleteRoleMenuByRoleId(roleId);
@@ -452,7 +499,74 @@ public class RoleServiceImpl extends BatchServiceImpl<RoleMapper, Role> implemen
         roleBtnMapper.deleteRoleBtnByRoleId(roleId);
         roleColumnMapper.deleteRoleColumnByRoleId(roleId);
         if (contextualResources) {
-            insertContextualResources(role);
+            List<RoleSystem> systems = new ArrayList<>();
+            List<RoleMenu> menus = new ArrayList<>();
+            List<RolePage> pages = new ArrayList<>();
+            List<RoleBtn> buttons = new ArrayList<>();
+            List<RoleColumn> columns = new ArrayList<>();
+            Set<String> systemKeys = new HashSet<>();
+            Set<String> menuKeys = new HashSet<>();
+            Set<String> pageKeys = new HashSet<>();
+            Set<String> buttonKeys = new HashSet<>();
+            Set<String> columnKeys = new HashSet<>();
+            for (var grant : role.getResourceGrants()) {
+                Long systemId = grant.getSystemId();
+                Long menuId = grant.getMenuId();
+                Long pageId = grant.getPageId();
+                if (systemKeys.add(systemId.toString())) {
+                    RoleSystem item = new RoleSystem();
+                    item.setRoleId(role.getRoleId());
+                    item.setSystemId(systemId);
+                    systems.add(item);
+                }
+                if (menuKeys.add(systemId + ":" + menuId)) {
+                    RoleMenu item = new RoleMenu();
+                    item.setRoleId(role.getRoleId());
+                    item.setSystemId(systemId);
+                    item.setMenuId(menuId);
+                    menus.add(item);
+                }
+                if (pageId == null) {
+                    continue;
+                }
+                if (pageKeys.add(systemId + ":" + menuId + ":" + pageId)) {
+                    RolePage item = new RolePage();
+                    item.setRoleId(role.getRoleId());
+                    item.setSystemId(systemId);
+                    item.setMenuId(menuId);
+                    item.setPageId(pageId);
+                    pages.add(item);
+                }
+                for (Long btnId : distinctIds(grant.getBtnIds() == null ? null : grant.getBtnIds().toArray(new Long[0]))) {
+                    String key = systemId + ":" + menuId + ":" + pageId + ":" + btnId;
+                    if (buttonKeys.add(key)) {
+                        RoleBtn item = new RoleBtn();
+                        item.setRoleId(role.getRoleId());
+                        item.setSystemId(systemId);
+                        item.setMenuId(menuId);
+                        item.setPageId(pageId);
+                        item.setBtnId(btnId);
+                        buttons.add(item);
+                    }
+                }
+                for (Long columnId : distinctIds(grant.getColumnIds() == null ? null : grant.getColumnIds().toArray(new Long[0]))) {
+                    String key = systemId + ":" + menuId + ":" + pageId + ":" + columnId;
+                    if (columnKeys.add(key)) {
+                        RoleColumn item = new RoleColumn();
+                        item.setRoleId(role.getRoleId());
+                        item.setSystemId(systemId);
+                        item.setMenuId(menuId);
+                        item.setPageId(pageId);
+                        item.setColumnId(columnId);
+                        columns.add(item);
+                    }
+                }
+            }
+            if (!systems.isEmpty()) roleSystemMapper.batchRoleSystem(systems);
+            if (!menus.isEmpty()) roleMenuMapper.batchRoleMenu(menus);
+            if (!pages.isEmpty()) rolePageMapper.batchRolePage(pages);
+            if (!buttons.isEmpty()) roleBtnMapper.batchRoleBtn(buttons);
+            if (!columns.isEmpty()) roleColumnMapper.batchRoleColumn(columns);
             return;
         }
         insertRoleSystem(role);
@@ -494,148 +608,11 @@ public class RoleServiceImpl extends BatchServiceImpl<RoleMapper, Role> implemen
         }
     }
 
-    /**
-     * 校验角色上下文资源是否属于当前有效资源关系。
-     *
-     * @param role 角色授权信息
-     */
-    private void validateContextualResources(RoleDTO role) {
-        Set<String> validMenus = systemMenuMapper.selectSystemMenuAll().stream()
-                .map(item -> item.getSystemId() + ":" + item.getMenuId()).collect(Collectors.toSet());
-        List<MenuPage> menuPages = menuPageMapper.selectMenuPageList(new MenuPage());
-        Set<String> validMenuPages = menuPages.stream()
-                .map(item -> item.getMenuId() + ":" + item.getPageId()).collect(Collectors.toSet());
-        Map<Long, List<Long>> buttonIdsByPage = btnMapper.selectBtnAll().stream()
-                .filter(item -> item.getPageId() != null && UserConstants.NORMAL.equals(item.getStatus()))
-                .collect(Collectors.groupingBy(Btn::getPageId, LinkedHashMap::new,
-                        Collectors.mapping(Btn::getBtnId, Collectors.toList())));
-        Set<String> validButtons = menuPages.stream()
-                .flatMap(item -> buttonIdsByPage.getOrDefault(item.getPageId(), List.of()).stream()
-                        .map(btnId -> item.getMenuId() + ":" + item.getPageId() + ":" + btnId))
-                .collect(Collectors.toSet());
-        Set<String> validColumns = columnMapper.selectColumnAll().stream()
-                .filter(item -> item.getPageId() != null)
-                .map(item -> item.getPageId() + ":" + item.getColumnId())
-                .collect(Collectors.toSet());
-
-        for (var grant : role.getResourceGrants()) {
-            if (grant == null || grant.getSystemId() == null || grant.getMenuId() == null) {
-                throw new ServiceException("系统、菜单权限不能为空");
-            }
-            Long systemId = grant.getSystemId();
-            Long menuId = grant.getMenuId();
-            Long pageId = grant.getPageId();
-            if (!validMenus.contains(systemId + ":" + menuId)) {
-                throw new ServiceException("提交的菜单不属于当前系统");
-            }
-            if (pageId == null) {
-                if ((grant.getBtnIds() != null && !grant.getBtnIds().isEmpty())
-                        || (grant.getColumnIds() != null && !grant.getColumnIds().isEmpty())) {
-                    throw new ServiceException("按钮、列权限必须关联页面");
-                }
-                continue;
-            }
-            if (!validMenuPages.contains(menuId + ":" + pageId)) {
-                throw new ServiceException("提交的页面不属于当前菜单");
-            }
-            for (Long btnId : distinctIds(grant.getBtnIds() == null ? null : grant.getBtnIds().toArray(new Long[0]))) {
-                if (!validButtons.contains(menuId + ":" + pageId + ":" + btnId)) {
-                    throw new ServiceException("按钮不属于当前页面");
-                }
-            }
-            for (Long columnId : distinctIds(grant.getColumnIds() == null ? null : grant.getColumnIds().toArray(new Long[0]))) {
-                if (!validColumns.contains(pageId + ":" + columnId)) {
-                    throw new ServiceException("列不属于当前页面");
-                }
-            }
-        }
-    }
-
-    /**
-     * 批量保存已通过校验的角色上下文资源权限。
-     *
-     * @param role 角色授权信息
-     */
-    private void insertContextualResources(RoleDTO role) {
-        List<RoleSystem> systems = new ArrayList<>();
-        List<RoleMenu> menus = new ArrayList<>();
-        List<RolePage> pages = new ArrayList<>();
-        List<RoleBtn> buttons = new ArrayList<>();
-        List<RoleColumn> columns = new ArrayList<>();
-        Set<String> systemKeys = new HashSet<>();
-        Set<String> menuKeys = new HashSet<>();
-        Set<String> pageKeys = new HashSet<>();
-        Set<String> buttonKeys = new HashSet<>();
-        Set<String> columnKeys = new HashSet<>();
-        for (var grant : role.getResourceGrants()) {
-            Long systemId = grant.getSystemId();
-            Long menuId = grant.getMenuId();
-            Long pageId = grant.getPageId();
-            if (systemKeys.add(systemId.toString())) {
-                RoleSystem item = new RoleSystem();
-                item.setRoleId(role.getRoleId());
-                item.setSystemId(systemId);
-                systems.add(item);
-            }
-            if (menuKeys.add(systemId + ":" + menuId)) {
-                RoleMenu item = new RoleMenu();
-                item.setRoleId(role.getRoleId());
-                item.setSystemId(systemId);
-                item.setMenuId(menuId);
-                menus.add(item);
-            }
-            if (pageId == null) {
-                continue;
-            }
-            if (pageKeys.add(systemId + ":" + menuId + ":" + pageId)) {
-                RolePage item = new RolePage();
-                item.setRoleId(role.getRoleId());
-                item.setSystemId(systemId);
-                item.setMenuId(menuId);
-                item.setPageId(pageId);
-                pages.add(item);
-            }
-            for (Long btnId : distinctIds(grant.getBtnIds() == null ? null : grant.getBtnIds().toArray(new Long[0]))) {
-                String key = systemId + ":" + menuId + ":" + pageId + ":" + btnId;
-                if (buttonKeys.add(key)) {
-                    RoleBtn item = new RoleBtn();
-                    item.setRoleId(role.getRoleId());
-                    item.setSystemId(systemId);
-                    item.setMenuId(menuId);
-                    item.setPageId(pageId);
-                    item.setBtnId(btnId);
-                    buttons.add(item);
-                }
-            }
-            for (Long columnId : distinctIds(grant.getColumnIds() == null ? null : grant.getColumnIds().toArray(new Long[0]))) {
-                String key = systemId + ":" + menuId + ":" + pageId + ":" + columnId;
-                if (columnKeys.add(key)) {
-                    RoleColumn item = new RoleColumn();
-                    item.setRoleId(role.getRoleId());
-                    item.setSystemId(systemId);
-                    item.setMenuId(menuId);
-                    item.setPageId(pageId);
-                    item.setColumnId(columnId);
-                    columns.add(item);
-                }
-            }
-        }
-        if (!systems.isEmpty()) roleSystemMapper.batchRoleSystem(systems);
-        if (!menus.isEmpty()) roleMenuMapper.batchRoleMenu(menus);
-        if (!pages.isEmpty()) rolePageMapper.batchRolePage(pages);
-        if (!buttons.isEmpty()) roleBtnMapper.batchRoleBtn(buttons);
-        if (!columns.isEmpty()) roleColumnMapper.batchRoleColumn(columns);
-    }
-
     private List<Long> distinctIds(Long[] ids) {
         if (ids == null) {
             return List.of();
         }
         return Arrays.stream(ids).filter(StringUtils::isNotNull).distinct().toList();
-    }
-
-    private SystemResourceTreeNode resourceNode(String prefix, Long id, String label, String type) {
-        return new SystemResourceTreeNode(prefix + ":" + id, label, type, false);
     }
 
     private String scopeKey(Long systemId, Long menuId) {
@@ -651,30 +628,6 @@ public class RoleServiceImpl extends BatchServiceImpl<RoleMapper, Role> implemen
             key += "/" + type + ":" + id;
         }
         return key;
-    }
-
-    private void attachPages(SystemResourceTreeNode menuNode, Long systemId, Long menuId, List<Page> pages,
-                             Map<Long, List<Btn>> buttonsByPage, Map<Long, List<Column>> columnsByPage) {
-        Map<Long, SystemResourceTreeNode> pageNodes = new LinkedHashMap<>();
-        for (Page page : pages) {
-            SystemResourceTreeNode pageNode = new SystemResourceTreeNode(scopeKey(systemId, menuId, page.getPageId()), page.getPageName(), "PAGE", false);
-            for (Btn button : buttonsByPage.getOrDefault(page.getPageId(), List.of())) {
-                pageNode.getChildren().add(new SystemResourceTreeNode(scopeKey(systemId, menuId, page.getPageId(), "btn", button.getBtnId()), button.getBtnName(), "BTN", false));
-            }
-            for (Column column : columnsByPage.getOrDefault(page.getPageId(), List.of())) {
-                pageNode.getChildren().add(new SystemResourceTreeNode(scopeKey(systemId, menuId, page.getPageId(), "column", column.getColumnId()), column.getColumnName(), "COLUMN", false));
-            }
-            pageNodes.put(page.getPageId(), pageNode);
-        }
-        for (Page page : pages) {
-            SystemResourceTreeNode pageNode = pageNodes.get(page.getPageId());
-            SystemResourceTreeNode parent = pageNodes.get(page.getParentId());
-            if (parent == null) {
-                menuNode.getChildren().add(pageNode);
-            } else {
-                parent.getChildren().add(pageNode);
-            }
-        }
     }
 
     @Override

@@ -16,6 +16,9 @@ import WorkflowDefinitionSelectDialog from '../components/WorkflowDefinitionSele
 import WorkflowProcessDesignerWorkspace from '../components/process/WorkflowProcessDesignerWorkspace.vue'
 import {useWorkflowBusinessTypeOptions} from '../composables/useWorkflowBusinessTypeOptions'
 import {useWorkflowTableColumns} from '../composables/useWorkflowTableColumns'
+import {useWorkflowEnumOptions} from '../composables/useWorkflowEnumOptions'
+
+const {getLabel: getVersionStatusLabel} = useWorkflowEnumOptions('WorkflowVersionStatus')
 
 interface WorkflowDefinitionQuery extends Record<string, unknown> {
   pageNum: number
@@ -156,7 +159,7 @@ onMounted(async () => {
                 <td v-else-if="column.code === 'definitionCode'">{{ row.definitionCode }}</td>
                 <td v-else-if="column.code === 'definitionName'">{{ row.definitionName }}</td>
                 <td v-else-if="column.code === 'versionNo'">v{{ row.versionNo }}</td>
-                <td v-else-if="column.code === 'versionStatus'"><span class="workflow-badge" :class="{'workflow-badge--active': row.versionStatus === 'PUBLISHED'}">{{ row.versionStatus === 'PUBLISHED' ? '已发布' : '草稿' }}</span></td>
+                <td v-else-if="column.code === 'versionStatus'"><span class="workflow-badge" :class="{'workflow-badge--active': row.versionStatus === 'PUBLISHED'}">{{ getVersionStatusLabel(row.versionStatus) }}</span></td>
                 <td v-else-if="column.code === 'formVersionNo'">{{ row.formVersionNo ? `v${row.formVersionNo}` : '-' }}</td>
                 <td v-else-if="column.code === 'createTime'">{{ formatDisplayTime(row.createTime) }}</td>
               </template>

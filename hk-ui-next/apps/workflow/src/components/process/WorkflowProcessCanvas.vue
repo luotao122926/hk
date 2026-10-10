@@ -102,6 +102,7 @@ function summary(node: WorkflowProcessNode) {
   return props.rules.find(rule => rule.code === node.assigneeRuleCode)?.name || node.assigneeDisplay || '点击配置'
 }
 function openMenu(event: MouseEvent, edgeIndex: number) {
+  if (props.readOnly) return
   const rect = (event.currentTarget as HTMLElement).getBoundingClientRect()
   menu.value = {edgeIndex, x: rect.right + 8, y: rect.top}
 }
@@ -114,7 +115,7 @@ function routePriority(node: WorkflowProcessNode) {
 
 <template>
   <section class="workflow-designer-pane">
-    <div class="workflow-designer-pane__header"><h2>流程画布</h2><div class="workflow-process-canvas__tools">
+    <div class="workflow-designer-pane__header"><h2>流程画布</h2><div class="workflow-process-canvas__tools" data-button-access-managed>
       <SystemButton size="compact" :disabled="zoom <= 25" aria-label="缩小画布" @click="changeZoom(zoom - 10)">−</SystemButton>
       <label class="workflow-process-zoom"><input :value="zoom" type="number" min="25" max="200" aria-label="画布缩放百分比" @change="changeZoom(Number(($event.target as HTMLInputElement).value) || 100)"><span>%</span></label>
       <SystemButton size="compact" :disabled="zoom >= 200" aria-label="放大画布" @click="changeZoom(zoom + 10)">＋</SystemButton>
@@ -125,12 +126,14 @@ function routePriority(node: WorkflowProcessNode) {
     <div ref="canvasRef" class="workflow-process-canvas" :class="{'workflow-process-canvas--drop-active': dropActive}"
          @dragenter="activateDrop" @dragover="activateDrop" @dragleave.self="dropActive = false" @drop="dropNode"
          @pointermove="drag" @pointerup="endDrag" @pointercancel="endDrag" @scroll="menu = null">
-      <div class="workflow-process-space" :style="{width: `${bounds.width * scale}px`, height: `${bounds.height * scale}px`}">
+      <div class="workflow-process-space" data-button-access-managed :style="{width: `${bounds.width * scale}px`, height: `${bounds.height * scale}px`}">
         <div class="workflow-process-stage" :style="{width: `${bounds.width}px`, height: `${bounds.height}px`, transform: `scale(${scale})`}">
           <svg class="workflow-process-canvas__edges" aria-hidden="true"><defs><marker id="workflow-arrow" markerHeight="8" markerWidth="8" orient="auto" refX="6" refY="3"><path d="M0,0 L0,6 L6,3 z" fill="currentColor"/></marker></defs>
             <path v-for="connection in connections" :key="`${connection.edge.source}-${connection.edge.target}`" :d="connection.path" marker-end="url(#workflow-arrow)"/>
           </svg>
-          <button v-for="connection in connections" :key="`insert-${connection.edge.source}-${connection.edge.target}`" class="workflow-connection-add" :style="{left: `${connection.x}px`, top: `${connection.y}px`}" :disabled="readOnly" :aria-label="`在${nodeMap.get(connection.edge.source)?.label}之后插入节点`" @click.stop="openMenu($event, connection.index)">＋</button>
+          <template v-if="!readOnly">
+            <button v-for="connection in connections" :key="`insert-${connection.edge.source}-${connection.edge.target}`" class="workflow-connection-add" :style="{left: `${connection.x}px`, top: `${connection.y}px`}" :aria-label="`在${nodeMap.get(connection.edge.source)?.label}之后插入节点`" @click.stop="openMenu($event, connection.index)">＋</button>
+          </template>
           <article v-for="(node, index) in nodes" :key="node.nodeId" class="workflow-process-node"
                    :style="{left: `${position(node).x}px`, top: `${position(node).y}px`, height: `${nodeHeight(node)}px`}" :class="[`workflow-process-node--${node.nodeType.toLowerCase()}`, `workflow-process-node--${node.gatewayRole?.toLowerCase() || 'task'}`, {'workflow-process-node--selected': selectedIndex === index}]"
                    role="button" tabindex="0" @pointerdown="beginDrag($event, node)" @click="selectNode(index, node)" @keydown.enter="selectNode(index, node)">

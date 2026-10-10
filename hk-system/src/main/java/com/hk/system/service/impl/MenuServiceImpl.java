@@ -662,7 +662,7 @@ public class MenuServiceImpl extends BatchServiceImpl<MenuMapper, Menu> implemen
         // 得到子节点列表
         List<Menu> childList = getChildList(list, t);
         for (Menu tChild : childList) {
-            if (hasChild(list, tChild)) {
+            if (!getChildList(list, tChild).isEmpty()) {
                 recursionFn(list, tChild);
             }
         }
@@ -690,13 +690,6 @@ public class MenuServiceImpl extends BatchServiceImpl<MenuMapper, Menu> implemen
                 .map(child -> buildMenuTreeNode(child, menus))
                 .toList());
         return node;
-    }
-
-    /**
-     * 判断是否有子节点
-     */
-    private boolean hasChild(List<Menu> list, Menu t) {
-        return getChildList(list, t).size() > 0;
     }
 
     /**

@@ -251,14 +251,21 @@ public abstract class AbstractExcelService<E, P, M extends IService<P>>
             if (item == null) {
                 errors.add("导入实体不能为空");
             } else {
-                validateBean(item, errors);
+                try {
+                    BeanValidators.validateWithException(validator, item);
+                } catch (Exception ex) {
+                    errors.add(resolveErrorMessage(ex));
+                }
                 validateFieldLegal(item, context, errors);
                 validateBatchUnique(item, context, errors);
                 validateForeignKey(item, context, errors);
                 validateUniqueness(item, context, errors);
             }
             if (!errors.isEmpty()) {
-                appendError(errorBuilder, rowNum, errors);
+                if (!errorBuilder.isEmpty()) {
+                    errorBuilder.append("\n");
+                }
+                errorBuilder.append("第").append(rowNum).append("行: ").append(String.join("；", errors));
                 result.setErrorCount(result.getErrorCount() + 1);
                 continue;
             }
@@ -277,7 +284,8 @@ public abstract class AbstractExcelService<E, P, M extends IService<P>>
             }
         }
         result.setErrorLog(errorBuilder.toString());
-        result.setMessage(buildMessage(result));
+        result.setMessage("导入完成，共" + result.getTotalCount() + "条，成功" + result.getSuccessCount()
+                + "条，失败" + result.getErrorCount() + "条");
         importLogService.save(result, operName);
         afterImport(result);
         return result;
@@ -479,45 +487,6 @@ public abstract class AbstractExcelService<E, P, M extends IService<P>>
         if (existedRowNum != null) {
             errors.add(label + "重复，首次出现于第" + existedRowNum + "行");
         }
-    }
-
-    /**
-     * 执行实体 Bean Validation 校验。
-     *
-     * @param item   导入实体
-     * @param errors 错误列表
-     */
-    private void validateBean(P item, List<String> errors) {
-        try {
-            BeanValidators.validateWithException(validator, item);
-        } catch (Exception ex) {
-            errors.add(resolveErrorMessage(ex));
-        }
-    }
-
-    /**
-     * 将当前数据行的校验错误追加到错误日志。
-     *
-     * @param errorBuilder 错误日志构建器
-     * @param rowNum       数据行号
-     * @param errors       当前行错误列表
-     */
-    private void appendError(StringBuilder errorBuilder, int rowNum, List<String> errors) {
-        if (!errorBuilder.isEmpty()) {
-            errorBuilder.append("\n");
-        }
-        errorBuilder.append("第").append(rowNum).append("行: ").append(String.join("；", errors));
-    }
-
-    /**
-     * 构建导入结果摘要。
-     *
-     * @param result 导入结果
-     * @return 导入结果摘要
-     */
-    private String buildMessage(ImportResult result) {
-        return "导入完成，共" + result.getTotalCount() + "条，成功" + result.getSuccessCount() + "条，失败"
-                + result.getErrorCount() + "条";
     }
 
     /**

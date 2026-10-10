@@ -139,16 +139,6 @@ public class PermissionServiceImpl implements IPermissionService {
         if (user == null) {
             throw new ServiceException("当前用户不存在");
         }
-        return resolveDataScopeSnapshot(user);
-    }
-
-    /**
-     * 按当前用户角色计算结构化数据权限快照。
-     *
-     * @param user 当前用户
-     * @return 数据权限快照
-     */
-    private DataScopeSnapshot resolveDataScopeSnapshot(User user) {
         DataScopeSnapshot snapshot = new DataScopeSnapshot();
         snapshot.setUserId(user.getUserId());
         if (user.isAdmin()) {

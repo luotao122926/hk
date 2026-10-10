@@ -102,8 +102,18 @@ public class AlgorithmExecutionPipeline {
         String archiveFileKey = Boolean.FALSE.equals(config.getUploadEnabled())
                 ? null : storageService.uploadResult(context);
         AlgorithmParseResult parseResult = extensionRegistry.getRequired(execution).parseOutput(context);
-        AlgorithmExecutionStatus status = parseResult.success()
-                ? resolveStatus(resultCode) : AlgorithmExecutionStatus.ABNORMAL;
+        AlgorithmExecutionStatus status = AlgorithmExecutionStatus.ABNORMAL;
+        if (parseResult.success()) {
+            if (AlgorithmResultCode.SUCCESS.name().equals(resultCode)) {
+                status = AlgorithmExecutionStatus.SUCCESS;
+            } else if (AlgorithmResultCode.FAILED.name().equals(resultCode)) {
+                status = AlgorithmExecutionStatus.FAILED;
+            } else if (AlgorithmResultCode.CANCELLED.name().equals(resultCode)) {
+                status = AlgorithmExecutionStatus.CANCELLED;
+            } else if (AlgorithmResultCode.TIMEOUT.name().equals(resultCode)) {
+                status = AlgorithmExecutionStatus.TIMEOUT;
+            }
+        }
         return new AlgorithmResultProcessingResult(status, parseResult, archiveFileKey);
     }
 
@@ -136,25 +146,4 @@ public class AlgorithmExecutionPipeline {
                 .build();
     }
 
-    /**
-     * 将算法结果编码转换为最终执行状态。
-     *
-     * @param resultCode 算法结果编码
-     * @return 最终执行状态
-     */
-    private AlgorithmExecutionStatus resolveStatus(String resultCode) {
-        if (AlgorithmResultCode.SUCCESS.name().equals(resultCode)) {
-            return AlgorithmExecutionStatus.SUCCESS;
-        }
-        if (AlgorithmResultCode.FAILED.name().equals(resultCode)) {
-            return AlgorithmExecutionStatus.FAILED;
-        }
-        if (AlgorithmResultCode.CANCELLED.name().equals(resultCode)) {
-            return AlgorithmExecutionStatus.CANCELLED;
-        }
-        if (AlgorithmResultCode.TIMEOUT.name().equals(resultCode)) {
-            return AlgorithmExecutionStatus.TIMEOUT;
-        }
-        return AlgorithmExecutionStatus.ABNORMAL;
-    }
 }

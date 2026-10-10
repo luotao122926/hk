@@ -2,10 +2,20 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hk.workflow.mapper.WorkflowFormVersionMapper">
     <resultMap id="WorkflowFormVersionResult" type="com.hk.workflow.domain.WorkflowFormVersion">
-        <id property="id" column="id"/><result property="definitionId" column="definition_id"/><result property="versionNo" column="version_no"/>
-        <result property="versionStatus" column="version_status"/><result property="formSchemaJson" column="form_schema_json"/><result property="layoutJson" column="layout_json"/>
-        <result property="version" column="version"/><result property="publishedBy" column="published_by"/><result property="publishedAt" column="published_at"/>
-        <result property="createBy" column="create_by"/><result property="createTime" column="create_time"/><result property="updateBy" column="update_by"/><result property="updateTime" column="update_time"/><result property="remark" column="remark"/>
+        <id property="id" column="id"/>
+        <result property="definitionId" column="definition_id"/>
+        <result property="versionNo" column="version_no"/>
+        <result property="versionStatus" column="version_status"/>
+        <result property="formSchemaJson" column="form_schema_json"/>
+        <result property="layoutJson" column="layout_json"/>
+        <result property="version" column="version"/>
+        <result property="publishedBy" column="published_by"/>
+        <result property="publishedAt" column="published_at"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="remark" column="remark"/>
     </resultMap>
     <resultMap id="WorkflowFormVersionVOResult" type="com.hk.workflow.domain.vo.WorkflowFormVersionVO">
         <id property="id" column="id"/>
@@ -25,26 +35,77 @@
     </resultMap>
     <select id="selectFormVersionList" resultMap="WorkflowFormVersionVOResult">
         select fv.id, fv.definition_id, definition.business_type, definition.definition_code,
-               definition.definition_name, definition.extension_service,
-               fv.version_no, fv.version_status, fv.form_schema_json, fv.layout_json,
-               fv.version, fv.published_by, fv.published_at, fv.create_time
+        definition.definition_name, definition.extension_service,
+        fv.version_no, fv.version_status, fv.form_schema_json, fv.layout_json,
+        fv.version, fv.published_by, fv.published_at, fv.create_time
         from wf_form_version fv
         inner join wf_business_definition definition on definition.id = fv.definition_id
         <where>
-            <if test="definitionId != null">and fv.definition_id = #{definitionId}</if>
-            <if test="businessType != null and businessType != ''">and definition.business_type = #{businessType}</if>
+            <if test="definitionId != null">
+                and fv.definition_id = #{definitionId}
+            </if>
+            <if test="businessType != null and businessType != ''">
+                and definition.business_type = #{businessType}
+            </if>
             <if test="definitionCode != null and definitionCode != ''">
                 and definition.definition_code like concat('%', #{definitionCode}, '%')
             </if>
             <if test="definitionName != null and definitionName != ''">
                 and definition.definition_name like concat('%', #{definitionName}, '%')
             </if>
-            <if test="versionNo != null">and fv.version_no = #{versionNo}</if>
-            <if test="versionStatus != null and versionStatus != ''">and fv.version_status = #{versionStatus}</if>
+            <if test="versionNo != null">
+                and fv.version_no = #{versionNo}
+            </if>
+            <if test="versionStatus != null and versionStatus != ''">
+                and fv.version_status = #{versionStatus}
+            </if>
         </where>
         order by fv.create_time desc, fv.id desc
     </select>
-    <sql id="workflowFormVersionColumns">id, definition_id, version_no, version_status, form_schema_json, layout_json, version, published_by, published_at, create_by, create_time, update_by, update_time, remark</sql>
-    <insert id="executeBatchInsert" parameterType="java.util.List">insert into wf_form_version (<include refid="workflowFormVersionColumns"/>) values <foreach collection="list" item="item" separator=",">(#{item.id},#{item.definitionId},#{item.versionNo},#{item.versionStatus},#{item.formSchemaJson},#{item.layoutJson},#{item.version},#{item.publishedBy},#{item.publishedAt},#{item.createBy},#{item.createTime},#{item.updateBy},#{item.updateTime},#{item.remark})</foreach></insert>
-    <update id="executeBatchUpdate" parameterType="java.util.List">update wf_form_version set version_status=case id <foreach collection="list" item="item">when #{item.id} then #{item.versionStatus}</foreach> end, form_schema_json=case id <foreach collection="list" item="item">when #{item.id} then #{item.formSchemaJson}</foreach> end, layout_json=case id <foreach collection="list" item="item">when #{item.id} then #{item.layoutJson}</foreach> end, version=case id <foreach collection="list" item="item">when #{item.id} then #{item.version}</foreach> end, update_time=current_timestamp where id in <foreach collection="list" item="item" open="(" separator="," close=")">#{item.id}</foreach></update>
+    <sql id="workflowFormVersionColumns">
+        id
+        , definition_id, version_no, version_status, form_schema_json, layout_json, version, published_by, published_at, create_by, create_time, update_by, update_time, remark
+    </sql>
+    <insert id="executeBatchInsert" parameterType="java.util.List">
+        insert into wf_form_version (<include refid="workflowFormVersionColumns"/>) values
+        <foreach collection="list" item="item" separator=",">
+            (#{item.id},
+            #{item.definitionId},
+            #{item.versionNo},
+            #{item.versionStatus},
+            #{item.formSchemaJson},
+            #{item.layoutJson},
+            #{item.version},
+            #{item.publishedBy},
+            #{item.publishedAt},
+            #{item.createBy},
+            #{item.createTime},
+            #{item.updateBy},
+            #{item.updateTime},
+            #{item.remark})
+        </foreach>
+    </insert>
+    <update id="executeBatchUpdate" parameterType="java.util.List">
+        update wf_form_version set version_status=case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.versionStatus}
+        </foreach>
+        end, form_schema_json=case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.formSchemaJson}
+        </foreach>
+        end, layout_json=case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.layoutJson}
+        </foreach>
+        end, version=case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.version}
+        </foreach>
+        end, update_time=current_timestamp
+        where id in
+        <foreach collection="list" item="item" open="(" separator="," close=")">
+            #{item.id}
+        </foreach>
+    </update>
 </mapper>

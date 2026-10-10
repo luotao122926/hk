@@ -24,7 +24,7 @@ function createNode(model: WorkflowProcessModel, type: WorkflowProcessNode['node
     assigneeRuleCode: personnel ? 'SPECIFIED_USERS' : undefined,
     assigneeRuleParams: personnel ? {userIds: []} : undefined,
     assigneeDisplay: personnel ? '指定人员' : undefined,
-    allowedActions: ['APPROVAL', 'COUNTERSIGN'].includes(type) ? ['APPROVE', 'REJECT_END'] : [],
+    allowedActions: ['APPROVAL', 'COUNTERSIGN'].includes(type) ? ['APPROVE', 'REJECT_END', 'TRANSFER'] : [],
     fieldPermissions: {}, approvalMode: type === 'COUNTERSIGN' ? 'ALL' : undefined,
     multiInstanceMode: type === 'COUNTERSIGN' ? 'PARALLEL' : undefined,
     notificationPolicy: {onEnter: true, channels: []}

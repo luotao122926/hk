@@ -74,167 +74,83 @@ public class WorkflowNotificationPublisher {
             return;
         }
         try {
-            publishSystemAndExternalMessage(message);
-        } catch (RuntimeException exception) {
-            logFailure(message, exception);
-        }
-    }
-
-    /**
-     * 分别发布系统站内通知和站外消息，任一出口失败都不影响另一个出口。
-     *
-     * @param message 工作流通知消息
-     */
-    private void publishSystemAndExternalMessage(WorkflowNotificationMessage message) {
-        publishSystemNotice(message);
-        List<String> externalChannels = message.channels().stream()
-                .filter(channel -> !IN_APP_CHANNEL.equalsIgnoreCase(channel))
-                .sorted()
-                .toList();
-        if (externalChannels.isEmpty()) {
-            return;
-        }
-        publishExternalMessages(message, externalChannels);
-    }
-
-    /**
-     * 解析接收人的站外联系方式，并按物理通道分别交给公共消息模块。
-     *
-     * @param message          工作流通知消息
-     * @param externalChannels 站外消息通道编码
-     */
-    private void publishExternalMessages(WorkflowNotificationMessage message, List<String> externalChannels) {
-        List<WorkflowOrganizationUserVO> users;
-        try {
-            users = resolveRecipientProfiles(message.receiverIds());
-        } catch (RuntimeException exception) {
-            logFailure(message, exception);
-            return;
-        }
-        for (String channelCode : externalChannels) {
+            SystemNoticePublishDTO request = new SystemNoticePublishDTO(
+                    SYSTEM_NOTICE_SOURCE_TYPE,
+                    message.applicationId() + ":" + message.notificationType() + ":" + message.eventId(),
+                    message.title(),
+                    message.content(),
+                    message.receiverIds(),
+                    "/hk/workflow/applications/" + message.applicationId());
             try {
-                MessageTarget target = toTarget(channelCode);
-                List<String> receivers = resolveExternalReceivers(target.channel(), users);
-                if (receivers.isEmpty()) {
-                    LOGGER.warn("工作流站外通知没有可用接收地址，applicationId={}，eventId={}，channel={}",
-                            message.applicationId(), message.eventId(), target.channel());
-                    continue;
+                AjaxResult<Boolean> response = messageService.publish(request);
+                if (!AjaxResult.isSuccess(response) || !Boolean.TRUE.equals(response.getData())) {
+                    throw new IllegalStateException(response == null ? "系统通知服务不可用" : response.getMsg());
                 }
-                messagePublisher.publish(toCommand(message, target, receivers));
             } catch (RuntimeException exception) {
                 logFailure(message, exception);
             }
-        }
-    }
-
-    /**
-     * 通过系统服务幂等写入站内通知，失败时仅记录技术日志。
-     *
-     * @param message 工作流通知消息
-     */
-    private void publishSystemNotice(WorkflowNotificationMessage message) {
-        SystemNoticePublishDTO request = new SystemNoticePublishDTO(
-                SYSTEM_NOTICE_SOURCE_TYPE,
-                systemNoticeSourceId(message),
-                message.title(),
-                message.content(),
-                message.receiverIds(),
-                "/hk/workflow/applications/" + message.applicationId());
-        try {
-            AjaxResult<Boolean> response = messageService.publish(request);
-            if (!AjaxResult.isSuccess(response) || !Boolean.TRUE.equals(response.getData())) {
-                throw new IllegalStateException(response == null ? "系统通知服务不可用" : response.getMsg());
+            List<String> externalChannels = message.channels().stream()
+                    .filter(channel -> !IN_APP_CHANNEL.equalsIgnoreCase(channel))
+                    .sorted().toList();
+            if (externalChannels.isEmpty()) {
+                return;
+            }
+            List<WorkflowOrganizationUserVO> users;
+            try {
+                WorkflowOrganizationQuery organizationQuery = new WorkflowOrganizationQuery(
+                        "USERS", message.receiverIds(), List.of(), List.of(), null, null, null, null);
+                AjaxResult<List<WorkflowOrganizationUserVO>> response = remoteUserService.resolveWorkflowOrganization(
+                        organizationQuery, SecurityConstants.INNER);
+                if (!AjaxResult.isSuccess(response) || response.getData() == null) {
+                    throw new IllegalStateException(response == null ? "系统组织目录不可用" : response.getMsg());
+                }
+                users = response.getData();
+            } catch (RuntimeException exception) {
+                logFailure(message, exception);
+                return;
+            }
+            for (String channelCode : externalChannels) {
+                try {
+                    if (channelCode == null || channelCode.isBlank()) {
+                        throw new IllegalArgumentException("工作流通知通道不能为空");
+                    }
+                    String[] parts = channelCode.trim().split(":", 2);
+                    String channelName = parts[0].trim().toUpperCase(Locale.ROOT);
+                    MessageChannelType channel = MessageChannelType.valueOf(channelName);
+                    String sendType = parts.length == 2 && !parts[1].isBlank() ? parts[1].trim() : null;
+                    MessageTarget target = new MessageTarget(channel, sendType, false);
+                    List<String> receivers = users.stream()
+                            .map(user -> switch (target.channel()) {
+                                case MAIL -> user.getEmail();
+                                case SMS -> user.getPhoneNumber();
+                                default -> user.getUserId();
+                            })
+                            .filter(value -> value != null && !value.isBlank())
+                            .map(String::trim)
+                            .distinct()
+                            .toList();
+                    if (receivers.isEmpty()) {
+                        LOGGER.warn("工作流站外通知没有可用接收地址，applicationId={}，eventId={}，channel={}",
+                                message.applicationId(), message.eventId(), target.channel());
+                        continue;
+                    }
+                    messagePublisher.publish(MessageCommand.builder()
+                            .messageId(message.eventId())
+                            .businessType(MESSAGE_BUSINESS_TYPE)
+                            .topic("workflow.notification." + message.notificationType().toLowerCase(Locale.ROOT))
+                            .title(message.title())
+                            .content(message.content())
+                            .payload(message)
+                            .receivers(receivers)
+                            .targets(List.of(target))
+                            .build());
+                } catch (RuntimeException exception) {
+                    logFailure(message, exception);
+                }
             }
         } catch (RuntimeException exception) {
             logFailure(message, exception);
         }
-    }
-
-    /**
-     * 将工作流通知转换为公共消息发送命令。
-     *
-     * @param message 工作流通知消息
-     * @param target           站外消息物理通道
-     * @param receivers        当前物理通道接收地址
-     * @return 公共消息发送命令
-     */
-    private MessageCommand toCommand(WorkflowNotificationMessage message, MessageTarget target,
-                                     List<String> receivers) {
-        return MessageCommand.builder()
-                .messageId(message.eventId())
-                .businessType(MESSAGE_BUSINESS_TYPE)
-                .topic("workflow.notification." + message.notificationType().toLowerCase(Locale.ROOT))
-                .title(message.title())
-                .content(message.content())
-                .payload(message)
-                .receivers(receivers)
-                .targets(List.of(target))
-                .build();
-    }
-
-    /**
-     * 从系统组织目录读取有效接收人的站外联系方式。
-     *
-     * @param receiverIds 接收用户标识
-     * @return 有效用户及其联系方式
-     */
-    private List<WorkflowOrganizationUserVO> resolveRecipientProfiles(List<String> receiverIds) {
-        WorkflowOrganizationQuery request = new WorkflowOrganizationQuery(
-                "USERS", receiverIds, List.of(), List.of(), null, null, null, null);
-        AjaxResult<List<WorkflowOrganizationUserVO>> response = remoteUserService.resolveWorkflowOrganization(
-                request, SecurityConstants.INNER);
-        if (!AjaxResult.isSuccess(response) || response.getData() == null) {
-            throw new IllegalStateException(response == null ? "系统组织目录不可用" : response.getMsg());
-        }
-        return response.getData();
-    }
-
-    /**
-     * 按站外消息通道提取实际接收地址。
-     *
-     * @param channel 消息通道
-     * @param users   有效用户及其联系方式
-     * @return 去重后的实际接收地址
-     */
-    private List<String> resolveExternalReceivers(MessageChannelType channel,
-                                                  List<WorkflowOrganizationUserVO> users) {
-        return users.stream()
-                .map(user -> switch (channel) {
-                    case MAIL -> user.getEmail();
-                    case SMS -> user.getPhoneNumber();
-                    default -> user.getUserId();
-                })
-                .filter(value -> value != null && !value.isBlank())
-                .map(String::trim)
-                .distinct()
-                .toList();
-    }
-
-    /**
-     * 将流程配置中的通道编码转换为公共消息投递目标。
-     *
-     * @param channelCode 通道编码，可使用“通道:发送类型”格式
-     * @return 公共消息投递目标
-     */
-    private MessageTarget toTarget(String channelCode) {
-        if (channelCode == null || channelCode.isBlank()) {
-            throw new IllegalArgumentException("工作流通知通道不能为空");
-        }
-        String[] parts = channelCode.trim().split(":", 2);
-        String channelName = parts[0].trim().toUpperCase(Locale.ROOT);
-        MessageChannelType channel = MessageChannelType.valueOf(channelName);
-        String sendType = parts.length == 2 && !parts[1].isBlank() ? parts[1].trim() : null;
-        return new MessageTarget(channel, sendType, false);
-    }
-
-    /**
-     * 生成系统通知来源幂等标识。
-     *
-     * @param message 工作流通知消息
-     * @return 系统通知来源幂等标识
-     */
-    private String systemNoticeSourceId(WorkflowNotificationMessage message) {
-        return message.applicationId() + ":" + message.notificationType() + ":" + message.eventId();
     }
 
     /**

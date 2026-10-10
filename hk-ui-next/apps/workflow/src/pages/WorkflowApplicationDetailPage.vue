@@ -1,57 +1,149 @@
 <script setup lang="ts">
-import {computed, onMounted, ref} from 'vue'
-import {formatDisplayTime, getWorkflowApplicationDetail, showError, type WorkflowApplicationDetail} from '@hk/core'
+import {computed, reactive, shallowRef, watch} from 'vue'
+import {getWorkflowApplicationDetail, showError, type WorkflowApplicationDetail} from '@hk/core'
 import {useRoute} from 'vue-router'
 import WorkflowFormDetail from '../components/form/WorkflowFormDetail.vue'
+import WorkflowApplicationSummary from '../components/application/WorkflowApplicationSummary.vue'
+import WorkflowApprovalTimeline from '../components/application/WorkflowApprovalTimeline.vue'
+import WorkflowTaskActionDialog from '../components/application/WorkflowTaskActionDialog.vue'
+import {isSupportedWorkflowTaskAction, useWorkflowTaskAction} from '../composables/useWorkflowTaskAction'
 
 const route = useRoute()
-const detail = ref<WorkflowApplicationDetail>()
-const detailColumns = computed(() => {
-  const layout = detail.value?.detailLayout as {columns?: unknown} | undefined
-  const columns = Number(layout?.columns || 2)
-  return Number.isFinite(columns) ? Math.max(1, Math.min(columns, 3)) : 2
-})
+const detail = shallowRef<WorkflowApplicationDetail>()
+const loading = shallowRef(true)
+const loadFailed = shallowRef(false)
+let loadSequence = 0
+const taskAction = reactive(useWorkflowTaskAction(async () => {
+  await load(String(route.params.applicationId || ''))
+}))
+const actionableTaskId = computed(() =>
+  detail.value?.availableActions.some(isSupportedWorkflowTaskAction)
+    ? detail.value.actionableTaskId : undefined)
 
-onMounted(async () => {
-  try {
-    detail.value = (await getWorkflowApplicationDetail(String(route.params.applicationId))).data
-  } catch (cause) {
-    await showError(cause instanceof Error ? cause.message : '申请详情加载失败')
+async function load(applicationId: string) {
+  const sequence = ++loadSequence
+  if (!applicationId) {
+    detail.value = undefined
+    loadFailed.value = false
+    loading.value = false
+    return
   }
-})
+
+  detail.value = undefined
+  loadFailed.value = false
+  loading.value = true
+  try {
+    const response = await getWorkflowApplicationDetail(applicationId)
+    if (sequence === loadSequence) detail.value = response.data
+  } catch (cause) {
+    if (sequence !== loadSequence) return
+    loadFailed.value = true
+    await showError(cause instanceof Error ? cause.message : '申请详情加载失败')
+  } finally {
+    if (sequence === loadSequence) loading.value = false
+  }
+}
+
+watch(() => String(route.params.applicationId || ''), applicationId => {
+  taskAction.closeAction()
+  void load(applicationId)
+}, {immediate: true})
+
+function handleTask(taskId: string) {
+  if (!detail.value || actionableTaskId.value !== taskId) return
+  void taskAction.openAction({applicationId: detail.value.applicationId, taskId, title: detail.value.title})
+}
+
 </script>
 
 <template>
-  <section class="workflow-page workflow-special-page">
-    <header class="workflow-page-header">
-      <div>
-        <h1>{{ detail?.title || '申请详情' }}</h1>
-        <p v-if="detail">{{ detail.businessType }} · {{ detail.businessId }} · 表单 v{{ detail.formVersionNo }} / 流程 v{{ detail.processVersionNo }}</p>
+  <section class="workflow-page workflow-special-page workflow-application-detail">
+    <div v-if="loading" class="workflow-detail-loading" role="status" aria-label="正在加载申请详情">
+      <span class="workflow-detail-sr-only">正在加载申请详情</span>
+      <section v-for="section in 3" :key="section" class="workflow-detail-skeleton" aria-hidden="true">
+        <span class="workflow-detail-skeleton__heading"></span>
+        <span class="workflow-detail-skeleton__line"></span>
+        <span v-if="section === 1" class="workflow-detail-skeleton__line workflow-detail-skeleton__line--short"></span>
+      </section>
+    </div>
+    <div v-else-if="loadFailed" class="workflow-detail-state" role="status">申请详情暂时无法展示</div>
+    <div v-else-if="detail" class="workflow-panel workflow-detail-content">
+      <div class="workflow-detail-document">
+        <WorkflowApplicationSummary :detail="detail">
+          <WorkflowFormDetail presentation="plain" :columns="1" :data="detail.data" :display-data="detail.displayData"
+                              :field-permissions="detail.fieldPermissions" :schema="detail.formSchema"/>
+        </WorkflowApplicationSummary>
+        <WorkflowApprovalTimeline :timeline="detail.timeline" :tasks="detail.currentTasks"
+                                  :actionable-task-id="actionableTaskId" :opening="taskAction.opening"
+                                  @handle="handleTask" />
       </div>
-      <span v-if="detail" class="workflow-badge">{{ detail.status }}</span>
-    </header>
-    <template v-if="detail">
-      <section class="workflow-panel">
-        <div class="workflow-panel__header"><h2>业务表单</h2><span>{{ detail.applicantName }}</span></div>
-        <WorkflowFormDetail :columns="detailColumns" :data="detail.data" :display-data="detail.displayData"
-                            :field-permissions="detail.fieldPermissions" :schema="detail.formSchema"/>
-      </section>
-      <section class="workflow-panel">
-        <div class="workflow-panel__header"><h2>当前任务</h2></div>
-        <div v-if="detail.currentTasks.length" class="workflow-form">
-          <div v-for="task in detail.currentTasks" :key="task.taskId"><strong>{{ task.nodeCode }}</strong> · {{ task.assignee || '候选人任务' }}</div>
-        </div>
-        <div v-else class="workflow-empty">流程当前无活动任务</div>
-      </section>
-      <section class="workflow-panel">
-        <div class="workflow-panel__header"><h2>审批时间线</h2></div>
-        <div class="workflow-form">
-          <div v-for="(item, index) in detail.timeline" :key="`${item.action}-${index}`">
-            <strong>{{ item.action }}</strong> · {{ item.operatorName || '-' }}<br>
-            <small>{{ formatDisplayTime(item.occurredAt) || '-' }} {{ item.comment || '' }}</small>
-          </div>
-        </div>
-      </section>
-    </template>
+    </div>
+    <WorkflowTaskActionDialog v-if="taskAction.actionTask" :task="taskAction.actionTask"
+                              :actions="taskAction.availableActions" :submitting="taskAction.submitting"
+                              @close="taskAction.closeAction" @submit="taskAction.submitAction" />
   </section>
 </template>
+
+<style scoped>
+.workflow-application-detail { gap: 8px; }
+.workflow-application-detail > .workflow-page-header {
+  min-height: 52px;
+  padding: 0 2px 8px;
+  align-items: center;
+}
+.workflow-application-detail .workflow-page-header h1 { font-size: 19px; }
+.workflow-application-detail .workflow-page-header p { line-height: 1.5; }
+.workflow-detail-meta-separator { padding: 0 4px; color: #a0adb4; }
+.workflow-detail-content {
+  min-height: 0;
+  flex: 1 1 auto;
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  overflow: auto;
+  padding: 20px clamp(16px, 4vw, 48px);
+}
+.workflow-detail-document { width: 100%; max-width: 860px; min-width: 0; }
+.workflow-detail-panel { border-color: rgba(148, 163, 184, .2); }
+.workflow-detail-panel > .workflow-panel__header { min-height: 44px; padding: 10px 14px; }
+.workflow-detail-panel > .workflow-panel__header h2 { font-size: 14px; }
+.workflow-detail-loading {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  overflow: auto;
+  padding: 1px 2px 4px;
+}
+.workflow-detail-skeleton {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid rgba(148, 163, 184, .2);
+  border-radius: 7px;
+  background: #fff;
+}
+.workflow-detail-skeleton__heading,
+.workflow-detail-skeleton__line {
+  display: block;
+  height: 12px;
+  border-radius: 3px;
+  background: #e8eef0;
+}
+.workflow-detail-skeleton__heading { width: 118px; height: 14px; background: #dfe8eb; }
+.workflow-detail-skeleton__line--short { width: 42%; }
+.workflow-detail-state { padding: 24px 16px; color: #52636c; font-size: 13px; }
+.workflow-detail-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+@media (max-width: 720px) {
+  .workflow-application-detail > .workflow-page-header { align-items: flex-start; }
+  .workflow-application-detail .workflow-page-header h1 { font-size: 17px; }
+}
+</style>

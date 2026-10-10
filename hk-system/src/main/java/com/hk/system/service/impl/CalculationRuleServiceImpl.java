@@ -98,7 +98,9 @@ public class CalculationRuleServiceImpl extends BatchServiceImpl<CalculationRule
      */
     @Override
     public List<CalculationRuleVO> assembleCalculationRuleVos(List<CalculationRule> rules) {
-        return assembleRuleVos(rules);
+        Map<Long, List<CalculationRuleInput>> inputGroups = groupInputs(rules);
+        return rules.stream().map(rule -> assembleRuleVo(rule,
+                inputGroups.getOrDefault(rule.getRuleId(), List.of()))).toList();
     }
 
     /**
@@ -133,7 +135,15 @@ public class CalculationRuleServiceImpl extends BatchServiceImpl<CalculationRule
      */
     @Override
     public void validateRule(CalculationRuleDTO rule) {
-        expressionExecutor.validate(toDefinition(rule));
+        CalculationRuleDefinition definition = new CalculationRuleDefinition();
+        definition.setRuleCode(rule.getRuleCode());
+        definition.setRuleName(rule.getRuleName());
+        definition.setExpression(rule.getExpression());
+        definition.setInputDefinitions(toInputDefinitions(rule.getInputDefinitions()));
+        definition.setResultType(rule.getResultType());
+        definition.setDecimalScale(rule.getDecimalScale());
+        definition.setStatus(rule.getStatus());
+        expressionExecutor.validate(definition);
     }
 
     /**
@@ -257,18 +267,6 @@ public class CalculationRuleServiceImpl extends BatchServiceImpl<CalculationRule
     }
 
     /**
-     * 批量组装计算规则响应对象。
-     *
-     * @param rules 计算规则实体集合
-     * @return 计算规则响应集合
-     */
-    private List<CalculationRuleVO> assembleRuleVos(List<CalculationRule> rules) {
-        Map<Long, List<CalculationRuleInput>> inputGroups = groupInputs(rules);
-        return rules.stream().map(rule -> assembleRuleVo(rule,
-                inputGroups.getOrDefault(rule.getRuleId(), List.of()))).toList();
-    }
-
-    /**
      * 组装单个计算规则响应对象。
      *
      * @param rule   计算规则实体
@@ -313,7 +311,11 @@ public class CalculationRuleServiceImpl extends BatchServiceImpl<CalculationRule
             CalculationRuleInput input = calculationRuleInputConvert.toEntity(source.get(index));
             input.setInputId(null);
             input.setRuleId(ruleId);
-            normalizeInputDecimalScale(input);
+            if (!"NUMBER".equalsIgnoreCase(input.getInputType())) {
+                input.setDecimalScale(null);
+            } else if (input.getDecimalScale() == null) {
+                input.setDecimalScale(2);
+            }
             input.setOrderNum(index + 1);
             input.setStatus(StringUtils.isEmpty(input.getStatus()) ? "0" : input.getStatus());
             input.setCreateBy(username);
@@ -337,24 +339,6 @@ public class CalculationRuleServiceImpl extends BatchServiceImpl<CalculationRule
     }
 
     /**
-     * 将计算规则请求转换为公共缓存定义。
-     *
-     * @param rule 计算规则请求
-     * @return 公共缓存定义
-     */
-    private CalculationRuleDefinition toDefinition(CalculationRuleDTO rule) {
-        CalculationRuleDefinition definition = new CalculationRuleDefinition();
-        definition.setRuleCode(rule.getRuleCode());
-        definition.setRuleName(rule.getRuleName());
-        definition.setExpression(rule.getExpression());
-        definition.setInputDefinitions(toInputDefinitions(rule.getInputDefinitions()));
-        definition.setResultType(rule.getResultType());
-        definition.setDecimalScale(rule.getDecimalScale());
-        definition.setStatus(rule.getStatus());
-        return definition;
-    }
-
-    /**
      * 将数据库实体转换为公共缓存定义。
      *
      * @param rule   数据库计算规则
@@ -366,7 +350,9 @@ public class CalculationRuleServiceImpl extends BatchServiceImpl<CalculationRule
         definition.setRuleCode(rule.getRuleCode());
         definition.setRuleName(rule.getRuleName());
         definition.setExpression(rule.getExpression());
-        definition.setInputDefinitions(inputs.stream().map(this::toInputDefinition).toList());
+        definition.setInputDefinitions(inputs.stream().map(input -> createInputDefinition(input.getInputName(),
+                input.getInputLabel(), input.getInputType(), input.getDecimalScale(), input.getRequired(),
+                input.getDefaultValue())).toList());
         definition.setResultType(rule.getResultType());
         definition.setDecimalScale(rule.getDecimalScale());
         definition.setStatus(rule.getStatus());
@@ -380,29 +366,9 @@ public class CalculationRuleServiceImpl extends BatchServiceImpl<CalculationRule
      * @return 公共计算定义集合
      */
     private List<CalculationInputDefinition> toInputDefinitions(Collection<CalculationRuleInputDTO> inputs) {
-        return inputs == null ? List.of() : inputs.stream().map(this::toInputDefinition).toList();
-    }
-
-    /**
-     * 将输入参数请求转换为公共计算定义。
-     *
-     * @param input 输入参数请求
-     * @return 公共计算定义
-     */
-    private CalculationInputDefinition toInputDefinition(CalculationRuleInputDTO input) {
-        return createInputDefinition(input.getInputName(), input.getInputLabel(), input.getInputType(),
-                input.getDecimalScale(), input.getRequired(), input.getDefaultValue());
-    }
-
-    /**
-     * 将输入参数实体转换为公共计算定义。
-     *
-     * @param input 输入参数实体
-     * @return 公共计算定义
-     */
-    private CalculationInputDefinition toInputDefinition(CalculationRuleInput input) {
-        return createInputDefinition(input.getInputName(), input.getInputLabel(), input.getInputType(),
-                input.getDecimalScale(), input.getRequired(), input.getDefaultValue());
+        return inputs == null ? List.of() : inputs.stream().map(input -> createInputDefinition(input.getInputName(),
+                input.getInputLabel(), input.getInputType(), input.getDecimalScale(), input.getRequired(),
+                input.getDefaultValue())).toList();
     }
 
     /**
@@ -427,19 +393,6 @@ public class CalculationRuleServiceImpl extends BatchServiceImpl<CalculationRule
         definition.setRequired(required);
         definition.setDefaultValue(defaultValue);
         return definition;
-    }
-
-    /**
-     * 根据输入参数类型标准化数字输入值小数位数。
-     *
-     * @param input 输入参数实体
-     */
-    private void normalizeInputDecimalScale(CalculationRuleInput input) {
-        if (!"NUMBER".equalsIgnoreCase(input.getInputType())) {
-            input.setDecimalScale(null);
-        } else if (input.getDecimalScale() == null) {
-            input.setDecimalScale(2);
-        }
     }
 
     /**

@@ -56,11 +56,31 @@ public class CaptchaServiceImpl implements CaptchaService {
         }
 
         String uuid = IdUtils.simpleUUID();
-        CaptchaContent content = createContent();
+        CaptchaContent content;
+        if ("math".equalsIgnoreCase(captchaProperties.getType())) {
+            String text = captchaProducerMath.createText();
+            int separator = text.lastIndexOf('@');
+            if (separator < 0) {
+                throw new CaptchaException("数学验证码生成格式错误");
+            }
+            String expression = text.substring(0, separator);
+            String answer = text.substring(separator + 1);
+            content = new CaptchaContent(answer, captchaProducerMath.createImage(expression));
+        } else if ("char".equalsIgnoreCase(captchaProperties.getType())) {
+            String answer = captchaProducer.createText();
+            content = new CaptchaContent(answer, captchaProducer.createImage(answer));
+        } else {
+            throw new CaptchaException("不支持的验证码类型：" + captchaProperties.getType());
+        }
         redisService.setCacheObject(CacheConstants.CAPTCHA_CODE_KEY + uuid, content.answer(),
                 Constants.CAPTCHA_EXPIRATION, TimeUnit.MINUTES);
         result.put("uuid", uuid);
-        result.put("img", encodeImage(content.image()));
+        try (FastByteArrayOutputStream output = new FastByteArrayOutputStream()) {
+            ImageIO.write(content.image(), "jpg", output);
+            result.put("img", Base64.encode(output.toByteArray()));
+        } catch (IOException exception) {
+            throw new CaptchaException("验证码图片生成失败：" + exception.getMessage());
+        }
         return result;
     }
 
@@ -86,44 +106,6 @@ public class CaptchaServiceImpl implements CaptchaService {
         redisService.deleteObject(verifyKey);
         if (!code.equalsIgnoreCase(captcha)) {
             throw new CaptchaException("验证码错误");
-        }
-    }
-
-    /**
-     * 根据配置生成字符或数学验证码内容。
-     *
-     * @return 验证码答案和图片
-     */
-    private CaptchaContent createContent() {
-        if ("math".equalsIgnoreCase(captchaProperties.getType())) {
-            String text = captchaProducerMath.createText();
-            int separator = text.lastIndexOf('@');
-            if (separator < 0) {
-                throw new CaptchaException("数学验证码生成格式错误");
-            }
-            String expression = text.substring(0, separator);
-            String answer = text.substring(separator + 1);
-            return new CaptchaContent(answer, captchaProducerMath.createImage(expression));
-        }
-        if ("char".equalsIgnoreCase(captchaProperties.getType())) {
-            String answer = captchaProducer.createText();
-            return new CaptchaContent(answer, captchaProducer.createImage(answer));
-        }
-        throw new CaptchaException("不支持的验证码类型：" + captchaProperties.getType());
-    }
-
-    /**
-     * 将验证码图片编码为 Base64 文本。
-     *
-     * @param image 验证码图片
-     * @return Base64 图片文本
-     */
-    private String encodeImage(BufferedImage image) {
-        try (FastByteArrayOutputStream output = new FastByteArrayOutputStream()) {
-            ImageIO.write(image, "jpg", output);
-            return Base64.encode(output.toByteArray());
-        } catch (IOException exception) {
-            throw new CaptchaException("验证码图片生成失败：" + exception.getMessage());
         }
     }
 
