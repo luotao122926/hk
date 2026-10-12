@@ -1,0 +1,4 @@
+interface:
+  display_name: "CodeGraph"
+  short_description: "Inspect project code with CodeGraph first"
+  default_prompt: "Use $codegraph to locate relevant project code and inspect its source, call paths, and dependencies."

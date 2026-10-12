@@ -1,0 +1,11 @@
+.git
+.codegraph
+.idea
+.agents
+**/node_modules
+**/target
+logs
+deploy/runtime
+deploy/.env
+deploy/**/service.env
+deploy/backend/*/config

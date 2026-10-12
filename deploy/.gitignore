@@ -1,0 +1,10 @@
+artifacts/
+runtime/
+.env
+runtime-nginx.conf
+**/service.env
+**/logs/
+**/log/
+**/app.pid
+**/service.lock
+**/*.jar

@@ -1,0 +1,69 @@
+server {
+    listen 8088;
+    server_name _;
+    root /usr/share/nginx/html;
+    client_max_body_size 100m;
+    location = / { return 302 /hk/; }
+    location = /hk { return 301 /hk/; }
+    location ^~ /hk/api/ {
+        proxy_pass http://${GATEWAY_UPSTREAM}/;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_connect_timeout 10s;
+        proxy_read_timeout 120s;
+        proxy_send_timeout 120s;
+    }
+    location = /hk/auth { return 301 /hk/auth/; }
+    location = /hk/auth/index.html {
+        add_header Cache-Control "no-cache";
+        try_files $uri =404;
+    }
+    location ^~ /hk/auth/assets/ { try_files $uri =404; }
+    location ^~ /hk/auth/ { try_files $uri $uri/ /hk/auth/index.html; }
+    location = /hk/system { return 301 /hk/system/; }
+    location = /hk/system/index.html {
+        add_header Cache-Control "no-cache";
+        try_files $uri =404;
+    }
+    location ^~ /hk/system/assets/ { try_files $uri =404; }
+    location ^~ /hk/system/ { try_files $uri $uri/ /hk/system/index.html; }
+    location = /hk/basic-data { return 301 /hk/basic-data/; }
+    location = /hk/basic-data/index.html {
+        add_header Cache-Control "no-cache";
+        try_files $uri =404;
+    }
+    location ^~ /hk/basic-data/assets/ { try_files $uri =404; }
+    location ^~ /hk/basic-data/ { try_files $uri $uri/ /hk/basic-data/index.html; }
+    location = /hk/job { return 301 /hk/job/; }
+    location = /hk/job/index.html {
+        add_header Cache-Control "no-cache";
+        try_files $uri =404;
+    }
+    location ^~ /hk/job/assets/ { try_files $uri =404; }
+    location ^~ /hk/job/ { try_files $uri $uri/ /hk/job/index.html; }
+    location = /hk/workflow { return 301 /hk/workflow/; }
+    location = /hk/workflow/index.html {
+        add_header Cache-Control "no-cache";
+        try_files $uri =404;
+    }
+    location ^~ /hk/workflow/assets/ { try_files $uri =404; }
+    location ^~ /hk/workflow/ { try_files $uri $uri/ /hk/workflow/index.html; }
+    location = /hk/demand { return 301 /hk/demand/; }
+    location = /hk/demand/index.html {
+        add_header Cache-Control "no-cache";
+        try_files $uri =404;
+    }
+    location ^~ /hk/demand/assets/ { try_files $uri =404; }
+    location ^~ /hk/demand/ { try_files $uri $uri/ /hk/demand/index.html; }
+    location = /hk/index.html {
+        add_header Cache-Control "no-cache";
+        try_files $uri =404;
+    }
+    location ^~ /hk/assets/ { try_files $uri =404; }
+    location /hk/ { try_files $uri $uri/ /hk/index.html; }
+    location / { return 404; }
+}
+

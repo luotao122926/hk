@@ -1,0 +1,160 @@
+# Linux 同机部署，host 网络保证 Nacos 注册的服务端口可达。
+# 数据库、Redis、Nacos、MQ、MinIO 使用现有基础设施，本文件不重建它们。
+name: hk
+x-backend: &backend
+  network_mode: host
+  restart: unless-stopped
+  env_file: .env
+  environment: &environment
+    SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-prod}
+    TZ: ${TZ:-Asia/Shanghai}
+    JAVA_TOOL_OPTIONS: ${JAVA_TOOL_OPTIONS:--Xms256m -Xmx1024m}
+  stop_grace_period: 45s
+  logging:
+    driver: json-file
+    options:
+      max-size: "20m"
+      max-file: "5"
+services:
+  system:
+    <<: *backend
+    image: hk/system:${IMAGE_TAG:-latest}
+    build:
+      context: ..
+      dockerfile: deploy/backend/system/Dockerfile
+    environment:
+      <<: *environment
+      PORT: "8201"
+    volumes:
+      - ./backend/system/config:/app/config:ro
+      - ./runtime/system/logs:/app/logs
+      - ./runtime/system/work:/app/work
+      - ./runtime/system/files:/app/files
+  auth:
+    <<: *backend
+    image: hk/auth:${IMAGE_TAG:-latest}
+    build:
+      context: ..
+      dockerfile: deploy/backend/auth/Dockerfile
+    environment:
+      <<: *environment
+      PORT: "8200"
+    volumes:
+      - ./backend/auth/config:/app/config:ro
+      - ./runtime/auth/logs:/app/logs
+      - ./runtime/auth/work:/app/work
+      - ./runtime/auth/files:/app/files
+  basic-data:
+    <<: *backend
+    image: hk/basic-data:${IMAGE_TAG:-latest}
+    build:
+      context: ..
+      dockerfile: deploy/backend/basic-data/Dockerfile
+    environment:
+      <<: *environment
+      PORT: "8204"
+    volumes:
+      - ./backend/basic-data/config:/app/config:ro
+      - ./runtime/basic-data/logs:/app/logs
+      - ./runtime/basic-data/work:/app/work
+      - ./runtime/basic-data/files:/app/files
+  demand:
+    <<: *backend
+    image: hk/demand:${IMAGE_TAG:-latest}
+    build:
+      context: ..
+      dockerfile: deploy/backend/demand/Dockerfile
+    environment:
+      <<: *environment
+      PORT: "8208"
+    volumes:
+      - ./backend/demand/config:/app/config:ro
+      - ./runtime/demand/logs:/app/logs
+      - ./runtime/demand/work:/app/work
+      - ./runtime/demand/files:/app/files
+  algorithm:
+    <<: *backend
+    image: hk/algorithm:${IMAGE_TAG:-latest}
+    build:
+      context: ..
+      dockerfile: deploy/backend/algorithm/Dockerfile
+    environment:
+      <<: *environment
+      PORT: "8206"
+    volumes:
+      - ./backend/algorithm/config:/app/config:ro
+      - ./runtime/algorithm/logs:/app/logs
+      - ./runtime/algorithm/work:/app/work
+      - ./runtime/algorithm/files:/app/files
+  integration:
+    <<: *backend
+    image: hk/integration:${IMAGE_TAG:-latest}
+    build:
+      context: ..
+      dockerfile: deploy/backend/integration/Dockerfile
+    environment:
+      <<: *environment
+      PORT: "8209"
+    volumes:
+      - ./backend/integration/config:/app/config:ro
+      - ./runtime/integration/logs:/app/logs
+      - ./runtime/integration/work:/app/work
+      - ./runtime/integration/files:/app/files
+  job:
+    <<: *backend
+    image: hk/job:${IMAGE_TAG:-latest}
+    build:
+      context: ..
+      dockerfile: deploy/backend/job/Dockerfile
+    environment:
+      <<: *environment
+      PORT: "8205"
+    volumes:
+      - ./backend/job/config:/app/config:ro
+      - ./runtime/job/logs:/app/logs
+      - ./runtime/job/work:/app/work
+      - ./runtime/job/files:/app/files
+  workflow:
+    <<: *backend
+    image: hk/workflow:${IMAGE_TAG:-latest}
+    build:
+      context: ..
+      dockerfile: deploy/backend/workflow/Dockerfile
+    environment:
+      <<: *environment
+      PORT: "8207"
+    volumes:
+      - ./backend/workflow/config:/app/config:ro
+      - ./runtime/workflow/logs:/app/logs
+      - ./runtime/workflow/work:/app/work
+      - ./runtime/workflow/files:/app/files
+  gateway:
+    <<: *backend
+    image: hk/gateway:${IMAGE_TAG:-latest}
+    build:
+      context: ..
+      dockerfile: deploy/backend/gateway/Dockerfile
+    environment:
+      <<: *environment
+      PORT: "9999"
+    volumes:
+      - ./backend/gateway/config:/app/config:ro
+      - ./runtime/gateway/logs:/app/logs
+      - ./runtime/gateway/work:/app/work
+      - ./runtime/gateway/files:/app/files
+  frontend:
+    image: hk/frontend:${IMAGE_TAG:-latest}
+    build:
+      context: ..
+      dockerfile: deploy/frontend/Dockerfile
+    network_mode: host
+    restart: unless-stopped
+    environment:
+      GATEWAY_UPSTREAM: ${GATEWAY_UPSTREAM:-127.0.0.1:9999}
+      TZ: ${TZ:-Asia/Shanghai}
+    logging:
+      driver: json-file
+      options:
+        max-size: "20m"
+        max-file: "5"
+

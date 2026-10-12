@@ -42,7 +42,7 @@ function startDrag(event: DragEvent, preset: FieldPreset) {
   <aside class="workflow-designer-pane workflow-field-palette">
     <div class="workflow-designer-pane__header"><h2>字段库</h2></div>
     <div class="workflow-field-palette__list">
-      <button v-for="preset in presets" :key="`${preset.dataType}-${preset.component}`" draggable="true" type="button"
+      <button v-for="preset in presets" :key="`${preset.dataType}-${preset.component}`" data-button-access-ignore="true" draggable="true" type="button"
               @dragstart="startDrag($event, preset)"
               @click="$emit('add', preset)">
         <span><i aria-hidden="true">⋮⋮</i>{{ preset.label }}</span><small>{{ preset.dataType }}</small>

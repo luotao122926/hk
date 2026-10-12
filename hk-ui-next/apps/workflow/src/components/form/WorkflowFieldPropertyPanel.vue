@@ -3,7 +3,6 @@ import {computed, watch} from 'vue'
 import {
   API_DATA_SOURCE_PARAM_OPTIONS,
   COLUMN_DATA_TYPE_OPTIONS,
-  parseArrayOptions,
   type ApiDataSourceParam,
   type ColumnDataType,
   type LabelValue,
@@ -39,8 +38,19 @@ const layoutSpanOptions = computed(() => Array.from({length: props.layoutColumns
   label: index + 1 === props.layoutColumns ? '整行' : `占 ${index + 1} 列`
 })))
 const arrayOptions = computed<LabelValue[]>({
-  get: () => parseArrayOptions(field.value?.dataSource),
-  set: value => { if (field.value) field.value.dataSource = JSON.stringify(value) }
+  get: () => {
+    // 编辑期间保留空名称和空值，运行时解析器只适用于已配置完成的选项。
+    try {
+      const options: unknown = JSON.parse(field.value?.dataSource || '[]')
+      if (!Array.isArray(options)) return []
+      return options.filter((option): option is LabelValue => Boolean(option)
+        && typeof option.label === 'string'
+        && (typeof option.value === 'string' || typeof option.value === 'number'))
+    } catch {
+      return []
+    }
+  },
+  set: value => { if (field.value) field.value = {...field.value, dataSource: JSON.stringify(value)} }
 })
 const apiParams = computed<ApiDataSourceParam[]>({
   get: () => field.value?.dataSourceParams || [],
@@ -105,22 +115,22 @@ function changeLayoutSpan(value: string | number | Array<string | number> | null
         <label v-if="field.dataType === 'ENUM'" class="workflow-field"><span>枚举缓存 Key</span><input v-model.trim="field.dataSource" class="workflow-input"></label>
         <label v-if="field.dataType === 'API'" class="workflow-field"><span>网关相对路径</span><input v-model.trim="field.dataSource" class="workflow-input" placeholder="/system/dept/options"></label>
         <section v-if="field.dataType === 'ARRAY'" class="workflow-property-group">
-          <header><strong>静态选项</strong><SystemButton variant="secondary" @click="addOption">添加</SystemButton></header>
+          <header><strong>静态选项</strong><SystemButton data-button-access-ignore="true" variant="secondary" @click="addOption">添加</SystemButton></header>
           <div v-for="(option, index) in arrayOptions" :key="index" class="workflow-property-row">
             <input class="workflow-input" placeholder="显示文本" :value="option.label" @input="updateOption(index, 'label', ($event.target as HTMLInputElement).value)">
             <input class="workflow-input" placeholder="提交值" :value="option.value" @input="updateOption(index, 'value', ($event.target as HTMLInputElement).value)">
-            <button title="删除选项" type="button" @click="removeOption(index)">×</button>
+            <button data-button-access-ignore="true" title="删除选项" type="button" @click="removeOption(index)">×</button>
           </div>
         </section>
         <section v-if="field.dataType === 'API'" class="workflow-property-group">
-          <header><strong>请求参数</strong><SystemButton variant="secondary" @click="addParam">添加</SystemButton></header>
+          <header><strong>请求参数</strong><SystemButton data-button-access-ignore="true" variant="secondary" @click="addParam">添加</SystemButton></header>
           <div v-for="(param, index) in apiParams" :key="index" class="workflow-property-param">
             <input v-model.trim="param.name" class="workflow-input" placeholder="参数名">
             <SystemSelectField v-model="param.source" :disabled="readOnly" :options="API_DATA_SOURCE_PARAM_OPTIONS" option-value="value" option-label="label" @change="changeParamSource(param)"/>
             <input v-if="param.source === 'FIXED'" v-model="param.value" class="workflow-input" placeholder="固定值">
             <input v-else v-model.trim="param.sourceField" class="workflow-input" placeholder="来源字段">
             <label class="workflow-check"><input v-model="param.required" type="checkbox"> 必填</label>
-            <button title="删除参数" type="button" @click="apiParams = apiParams.filter((_, current) => current !== index)">×</button>
+            <button data-button-access-ignore="true" title="删除参数" type="button" @click="apiParams = apiParams.filter((_, current) => current !== index)">×</button>
           </div>
         </section>
         <div v-if="field.dataType === 'STRING'" class="workflow-property-row workflow-property-row--two">
