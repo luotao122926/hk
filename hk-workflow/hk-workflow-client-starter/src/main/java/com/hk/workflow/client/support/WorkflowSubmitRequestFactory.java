@@ -1,44 +1,44 @@
 package com.hk.workflow.client.support;
 
+import com.alibaba.fastjson2.JSON;
 import com.hk.common.security.utils.SecurityUtils;
 import com.hk.system.api.model.LoginUser;
 import com.hk.workflow.core.command.WorkflowSubmitCommand;
-import com.hk.workflow.core.context.WorkflowOperator;
-import com.hk.workflow.core.context.WorkflowValidationContext;
 import com.hk.workflow.core.model.WorkflowFieldDefinition;
-import com.alibaba.fastjson2.JSON;
+import com.hk.workflow.core.model.WorkflowSubmitRequest;
 
-import java.util.Locale;
-import java.util.UUID;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.UUID;
 
 /**
- * 业务侧工作流上下文工厂。
+ * 采集业务对象并补充认证信息的工作流提交请求工厂。
  *
  * @author hk
- * @date 2026-10-08 11:01:10
+ * @date 2026-10-13 15:49:22
  */
-public class WorkflowContextFactory {
+public class WorkflowSubmitRequestFactory {
 
     private final WorkflowDataCollector collector;
 
     /**
-     * 创建业务侧工作流上下文工厂。
+     * 创建工作流提交请求工厂。
      *
      * @param collector 工作流对象字段采集器
      */
-    public WorkflowContextFactory(WorkflowDataCollector collector) {
+    public WorkflowSubmitRequestFactory(WorkflowDataCollector collector) {
         this.collector = collector;
     }
 
     /**
-     * 为提交命令补充认证和幂等上下文。
+     * 采集提交命令中的业务字段，并补充认证和幂等信息。
      *
      * @param command 提交命令
-     * @return 提交校验上下文
+     * @param <T> 业务数据类型
+     * @return 可直接校验及远程提交的请求
      */
-    public <T> WorkflowValidationContext create(WorkflowSubmitCommand<T> command) {
+    public <T> WorkflowSubmitRequest create(WorkflowSubmitCommand<T> command) {
         if (command == null) {
             throw new IllegalArgumentException("工作流提交命令不能为空");
         }
@@ -51,18 +51,23 @@ public class WorkflowContextFactory {
         String userId = String.valueOf(loginUser.getUserid());
         String deptId = loginUser.getSysUser().getDeptId() == null
                 ? null : String.valueOf(loginUser.getSysUser().getDeptId());
-        WorkflowOperator operator = new WorkflowOperator(
-                userId, loginUser.getUsername(), deptId, UUID.randomUUID().toString());
         Map<String, Object> data = collector.extract(command.data());
         List<WorkflowFieldDefinition> fields = collector.describe(command.data().getClass());
-        return new WorkflowValidationContext(
+        return new WorkflowSubmitRequest(
                 businessType, businessId, command.title(),
-                JSON.toJSONString(data), null, command.displayData(),
-                command.starterSelections(),
-                UUID.randomUUID().toString(), operator,
-                fields);
+                JSON.toJSONString(data), command.displayData(), command.starterSelections(),
+                UUID.randomUUID().toString(), userId, loginUser.getUsername(), deptId,
+                UUID.randomUUID().toString(), fields);
     }
 
+    /**
+     * 校验并去除必填文本两侧的空白。
+     *
+     * @param value 原始文本
+     * @param field 字段名称
+     * @return 非空文本
+     * @throws IllegalArgumentException 文本为空时抛出
+     */
     private static String requireText(String value, String field) {
         if (value == null || value.isBlank()) {
             throw new IllegalArgumentException(field + " 不能为空");

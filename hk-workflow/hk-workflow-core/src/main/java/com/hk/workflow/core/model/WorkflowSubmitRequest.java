@@ -1,13 +1,11 @@
 package com.hk.workflow.core.model;
 
-import com.hk.workflow.core.context.WorkflowOperator;
-import com.hk.workflow.core.context.WorkflowValidationContext;
 import org.springframework.util.CollectionUtils;
 
-import java.util.List;
-import java.util.LinkedHashMap;
-import java.util.Map;
 import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 
 /**
  * 发往中心工作流服务的提交请求。
@@ -25,7 +23,7 @@ import java.util.Collections;
  * @param traceId           链路追踪标识
  * @param fields            SDK 根据对象注解生成的字段契约
  * @author hk
- * @date 2026-10-08 11:01:10
+ * @date 2026-10-13 15:49:22
  */
 public record WorkflowSubmitRequest(
         String businessType,
@@ -51,21 +49,6 @@ public record WorkflowSubmitRequest(
     }
 
     /**
-     * 从已校验上下文构造远程请求。
-     *
-     * @param context 校验上下文
-     * @return 远程提交请求
-     */
-    public static WorkflowSubmitRequest from(WorkflowValidationContext context) {
-        WorkflowOperator operator = context.operator();
-        return new WorkflowSubmitRequest(
-                context.businessType(), context.businessId(), context.title(),
-                context.dataJson(), context.displayData(),
-                context.starterSelections(), context.requestId(), operator.userId(), operator.userName(),
-                operator.departmentId(), operator.traceId(), context.fields());
-    }
-
-    /**
      * 发布发起人选人结果。
      *
      * @param source 原始选人结果
@@ -81,10 +64,10 @@ public record WorkflowSubmitRequest(
     }
 
     /**
-     * 发布表单数据，同时保留用于清空字段的 null 值。
+     * 发布展示值快照，同时保留用于清空字段的 null 值。
      *
-     * @param source 原始表单数据
-     * @return 不可变表单数据
+     * @param source 原始展示值快照
+     * @return 不可变展示值快照
      */
     private static Map<String, Object> immutableMap(Map<String, Object> source) {
         return source == null ? Map.of() : Collections.unmodifiableMap(new LinkedHashMap<>(source));

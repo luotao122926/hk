@@ -3,6 +3,7 @@ package com.hk.workflow.domain.assignee;
 import com.hk.workflow.core.enums.ApprovalRuleCode;
 import com.hk.workflow.core.enums.WorkflowNodeType;
 import com.hk.workflow.core.model.ApprovalRuleDescriptor;
+import com.hk.workflow.domain.WorkflowApplication;
 import org.springframework.beans.factory.ListableBeanFactory;
 import org.springframework.stereotype.Component;
 
@@ -15,7 +16,7 @@ import java.util.Map;
  * 工作流核心审批人规则注册中心。
  *
  * @author hk
- * @date 2026-09-21 18:30:00
+ * @date 2026-10-13 15:49:22
  */
 @Component
 public class ApprovalAssigneeRuleRegistry {
@@ -85,13 +86,16 @@ public class ApprovalAssigneeRuleRegistry {
      * 解析节点审批人。
      *
      * @param code 规则编码
-     * @param context 运行上下文
+     * @param application 工作流申请
+     * @param formData 业务数据快照
+     * @param starterSelections 发起人选人结果
      * @param parameters 规则参数
      * @return 审批人标识
      */
-    public List<String> resolve(ApprovalRuleCode code, ApprovalRuleContext context,
+    public List<String> resolve(ApprovalRuleCode code, WorkflowApplication application,
+                                Map<String, Object> formData, Map<String, List<String>> starterSelections,
                                 Map<String, Object> parameters) {
-        return require(code).resolve(context, parameters);
+        return require(code).resolve(application, formData, starterSelections, parameters);
     }
 
     private ApprovalAssigneeRule require(ApprovalRuleCode code) {

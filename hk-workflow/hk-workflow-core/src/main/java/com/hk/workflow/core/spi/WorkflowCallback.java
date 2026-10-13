@@ -1,7 +1,7 @@
 package com.hk.workflow.core.spi;
 
-import com.hk.workflow.core.context.WorkflowCallbackContext;
 import com.hk.workflow.core.enums.WorkflowEventType;
+import com.hk.workflow.core.event.WorkflowEvent;
 import com.hk.workflow.core.model.WorkflowCallbackResult;
 
 import java.util.Set;
@@ -10,6 +10,7 @@ import java.util.Set;
  * 工作流标准事件业务回调。
  *
  * @author hk
+ * @date 2026-10-13 15:49:22
  */
 public interface WorkflowCallback extends WorkflowExtensionHandler {
 
@@ -23,8 +24,8 @@ public interface WorkflowCallback extends WorkflowExtensionHandler {
     /**
      * 处理完整流程事件。
      *
-     * @param context 回调上下文
+     * @param event 完整工作流事件
      * @return 整体处理结果
      */
-    WorkflowCallbackResult handle(WorkflowCallbackContext context);
+    WorkflowCallbackResult handle(WorkflowEvent event);
 }

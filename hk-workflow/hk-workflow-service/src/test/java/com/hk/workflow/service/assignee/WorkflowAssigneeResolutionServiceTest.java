@@ -4,7 +4,6 @@ import com.hk.workflow.core.enums.ApprovalRuleCode;
 import com.hk.workflow.domain.WorkflowApplication;
 import com.hk.workflow.domain.WorkflowProcessVersion;
 import com.hk.workflow.domain.assignee.ApprovalAssigneeRuleRegistry;
-import com.hk.workflow.domain.assignee.ApprovalRuleContext;
 import com.hk.workflow.service.IWorkflowApplicationDataService;
 import com.hk.workflow.service.IWorkflowApplicationService;
 import com.hk.workflow.service.IWorkflowProcessVersionService;
@@ -30,7 +29,7 @@ import static org.mockito.Mockito.when;
  * 会签表达式直接调用审批人解析服务的测试。
  *
  * @author hk
- * @date 2026-10-13 14:16:09
+ * @date 2026-10-13 15:49:22
  */
 class WorkflowAssigneeResolutionServiceTest {
 
@@ -58,7 +57,7 @@ class WorkflowAssigneeResolutionServiceTest {
         when(data.readSnapshot(20L)).thenReturn(List.of());
         List<String> assignees = List.of("100", "200");
         Map<String, Object> parameters = Map.of("userIds", assignees);
-        when(rules.resolve(eq(ApprovalRuleCode.SPECIFIED_USERS), any(), eq(parameters)))
+        when(rules.resolve(eq(ApprovalRuleCode.SPECIFIED_USERS), any(), eq(Map.of()), eq(Map.of()), eq(parameters)))
                 .thenReturn(assignees);
 
         try (AnnotationConfigApplicationContext context = new AnnotationConfigApplicationContext()) {
@@ -81,11 +80,12 @@ class WorkflowAssigneeResolutionServiceTest {
 
         verify(applications, times(2)).getById(20L);
         verify(processes, times(2)).getById(40L);
-        ArgumentCaptor<ApprovalRuleContext> ruleContext = ArgumentCaptor.forClass(ApprovalRuleContext.class);
-        verify(rules, times(2)).resolve(eq(ApprovalRuleCode.SPECIFIED_USERS), ruleContext.capture(), eq(parameters));
-        for (ApprovalRuleContext value : ruleContext.getAllValues()) {
-            assertEquals("20", value.applicationId());
-            assertEquals("9", value.applicantId());
+        ArgumentCaptor<WorkflowApplication> captured = ArgumentCaptor.forClass(WorkflowApplication.class);
+        verify(rules, times(2)).resolve(eq(ApprovalRuleCode.SPECIFIED_USERS), captured.capture(),
+                eq(Map.of()), eq(Map.of()), eq(parameters));
+        for (WorkflowApplication value : captured.getAllValues()) {
+            assertEquals(20L, value.getId());
+            assertEquals("9", value.getApplicantId());
         }
     }
 }

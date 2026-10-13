@@ -59,11 +59,6 @@ public final class WorkflowPersistenceConstants {
     public static final int DEFAULT_MAX_RETRIES = 8;
 
     /**
-     * 子数据集行节点类型。
-     */
-    public static final String DATA_NODE_ROW = "ROW";
-
-    /**
      * 申请提交的操作日志动作。
      */
     public static final String SUBMIT_ACTION = "SUBMIT";

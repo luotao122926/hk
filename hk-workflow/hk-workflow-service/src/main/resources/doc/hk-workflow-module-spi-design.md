@@ -375,7 +375,7 @@ public interface WorkflowBusinessExtension {
 public interface WorkflowSubmissionValidator
         extends WorkflowBusinessExtension {
 
-    void validate(WorkflowValidationContext context);
+    WorkflowValidationResult validate(WorkflowSubmitRequest request);
 }
 
 public interface WorkflowApprovalValidator
@@ -516,7 +516,10 @@ interface ApprovalAssigneeRule {
             JsonNode ruleParams,
             ProcessPublishContext context);
 
-    List<String> resolve(ApprovalRuleContext context);
+    List<String> resolve(WorkflowApplication application,
+                         Map<String, Object> formData,
+                         Map<String, List<String>> starterSelections,
+                         Map<String, Object> parameters);
 }
 ```
 
@@ -651,46 +654,29 @@ SubmissionResult result = workflowSubmissionTemplate.submit(
 处理器编码和扩展服务名都不出现在提交参数中。扩展服务只由中心配置的
 `wf_business_definition.extension_service` 决定，并在创建申请时发布。
 
-### 7.2 业务侧统一集成服务
+### 7.2 业务侧提交客户端与回调入口
+
+`WorkflowSubmitRequestFactory` 直接构造 `WorkflowSubmitRequest`，本地校验器与远程提交接口使用同一个请求对象。回调入口 `WorkflowIntegrationService` 将收到的 `WorkflowEvent` 直接传给 `WorkflowCallback.handle(event)`。不为已有请求或事件额外创建仅用于传参的上下文包装类。
 
 ```java
-@RestController
-public class WorkflowIntegrationService {
+public class WorkflowSubmissionClient {
 
     private final WorkflowExtensionRegistry registry;
     private final WorkflowApi workflowApi;
-    private final WorkflowContextFactory contextFactory;
+    private final WorkflowSubmitRequestFactory requestFactory;
 
     public SubmissionResult submit(
-            String businessType,
-            String businessId,
-            Object formData) {
-
-        return submit(WorkflowSubmitCommand.builder()
-                .businessType(businessType)
-                .businessId(businessId)
-                .formData(formData)
-                .build());
-    }
-
-    public SubmissionResult submit(
-            WorkflowSubmitCommand command) {
-
-        WorkflowValidationContext context =
-                contextFactory.create(command);
-
-        executeValidators("*", context);
-        executeValidators(command.businessType(), context);
-
-        WorkflowSubmitRequest request =
-                WorkflowSubmitRequest.from(context);
-
+            WorkflowSubmitCommand<?> command) {
+        WorkflowSubmitRequest request = requestFactory.create(command);
+        for (WorkflowSubmissionValidator validator : registry.submissionValidators(request.businessType())) {
+            WorkflowValidationResult result = validator.validate(request);
+            if (result == null || !result.valid()) {
+                String message = result == null ? "业务工作流校验未返回结果"
+                        : String.join("；", result.errors().stream().map(WorkflowValidationError::message).toList());
+                throw new ServiceException(message);
+            }
+        }
         return workflowApi.submit(request);
-    }
-
-    @Override
-    public WorkflowCallbackResult handleCallback(WorkflowEvent event) {
-        return dispatchRegisteredCallbacks(event);
     }
 }
 ```
@@ -1762,14 +1748,15 @@ public class PurchaseSubmitValidator
     }
 
     @Override
-    public void validate(WorkflowValidationContext context) {
+    public WorkflowValidationResult validate(WorkflowSubmitRequest request) {
         Purchase purchase = purchaseService.requireById(
-                context.businessId());
+                request.businessId());
 
         if (!purchase.canSubmit()) {
-            throw new WorkflowValidationException(
-                    "当前采购单状态不允许提交审批");
+            return WorkflowValidationResult.failure(List.of(
+                    new WorkflowValidationError(null, "INVALID_STATE", "当前采购单状态不允许提交审批")));
         }
+        return WorkflowValidationResult.success();
     }
 }
 ```
@@ -1840,9 +1827,12 @@ public class DirectManagerAssigneeRule
     }
 
     @Override
-    public List<String> resolve(ApprovalRuleContext context) {
+    public List<String> resolve(WorkflowApplication application,
+                                Map<String, Object> formData,
+                                Map<String, List<String>> starterSelections,
+                                Map<String, Object> parameters) {
         return List.of(organizationDirectory.requireDirectManager(
-                context.subjectUserId()));
+                application.getApplicantId()));
     }
 }
 ```
@@ -1934,14 +1924,11 @@ public class WorkflowIntegrationAutoConfiguration {
 
     @Bean
     @ConditionalOnMissingBean
-    public WorkflowIntegrationService workflowIntegrationService(
+    public WorkflowSubmissionClient workflowSubmissionClient(
             WorkflowExtensionRegistry registry,
             WorkflowApi workflowApi,
-            WorkflowContextFactory contextFactory) {
-        return new WorkflowIntegrationService(
-                registry,
-                workflowApi,
-                contextFactory);
+            WorkflowSubmitRequestFactory requestFactory) {
+        return new WorkflowSubmissionClient(requestFactory, registry, workflowApi);
     }
 }
 ```

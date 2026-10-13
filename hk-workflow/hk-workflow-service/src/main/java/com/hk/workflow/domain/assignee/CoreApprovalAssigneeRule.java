@@ -7,6 +7,7 @@ import com.hk.common.core.exception.ServiceException;
 import com.hk.workflow.core.enums.ApprovalRuleCode;
 import com.hk.workflow.core.enums.WorkflowNodeType;
 import com.hk.workflow.core.model.ApprovalRuleDescriptor;
+import com.hk.workflow.domain.WorkflowApplication;
 
 import java.lang.reflect.Array;
 import java.util.*;
@@ -15,7 +16,7 @@ import java.util.*;
  * 参数化的内置审批人规则实现。
  *
  * @author hk
- * @date 2026-10-13 15:18:19
+ * @date 2026-10-13 15:49:22
  */
 public final class CoreApprovalAssigneeRule implements ApprovalAssigneeRule {
 
@@ -95,12 +96,15 @@ public final class CoreApprovalAssigneeRule implements ApprovalAssigneeRule {
     /**
      * 解析规则配置对应的有效审批人。
      *
-     * @param context 运行上下文
+     * @param application 工作流申请
+     * @param formData 业务数据快照
+     * @param starterSelections 发起人选人结果
      * @param parameters 规则参数
      * @return 审批人标识集合
      */
     @Override
-    public List<String> resolve(ApprovalRuleContext context, Map<String, Object> parameters) {
+    public List<String> resolve(WorkflowApplication application, Map<String, Object> formData,
+                                Map<String, List<String>> starterSelections, Map<String, Object> parameters) {
         validateConfig(parameters);
         Map<String, Object> values = parameters == null ? Map.of() : parameters;
         List<String> resolved = switch (code()) {
@@ -109,34 +113,41 @@ public final class CoreApprovalAssigneeRule implements ApprovalAssigneeRule {
             }
             case ROLE_USERS -> {
                 yield directory(WorkflowOrganizationQueryType.ROLE_USERS.name(), List.of(), strings(values.get(WorkflowAssigneeConstants.ROLE_IDS)), List.of(),
-                    scopedDepartment(context, values), null, null, null);
+                    scopedDepartment(application, values), null, null, null);
             }
             case POST_USERS -> {
                 yield directory(WorkflowOrganizationQueryType.POST_USERS.name(), List.of(), List.of(), strings(values.get(WorkflowAssigneeConstants.POST_IDS)),
-                    scopedDepartment(context, values), null, null, null);
+                    scopedDepartment(application, values), null, null, null);
             }
             case SAME_DEPARTMENT_USERS -> {
                 yield directory(WorkflowOrganizationQueryType.DEPARTMENT_USERS.name(), List.of(), strings(values.get(WorkflowAssigneeConstants.ROLE_IDS)),
-                    strings(values.get(WorkflowAssigneeConstants.POST_IDS)), sourceDepartment(context, values), null, null, null);
+                    strings(values.get(WorkflowAssigneeConstants.POST_IDS)), sourceDepartment(application, formData, values), null, null, null);
             }
             case DEPARTMENT_LEADER -> {
                 yield directory(WorkflowOrganizationQueryType.DEPARTMENT_LEADERS.name(), List.of(), List.of(), List.of(),
-                    sourceDepartment(context, values), null, integer(values.get(WorkflowAssigneeConstants.LEADER_LEVEL), 1), true);
+                    sourceDepartment(application, formData, values), null, integer(values.get(WorkflowAssigneeConstants.LEADER_LEVEL), 1), true);
             }
             case DIRECT_MANAGER -> {
                 yield directory(WorkflowOrganizationQueryType.MANAGERS.name(), List.of(), List.of(), List.of(), null,
-                    sourceUser(context, values), 1, true);
+                    sourceUser(application, formData, values), 1, true);
             }
             case MULTI_LEVEL_MANAGER -> {
                 yield directory(WorkflowOrganizationQueryType.MANAGERS.name(), List.of(), List.of(), List.of(), null,
-                    context.applicantId(), integer(values.get(WorkflowAssigneeConstants.LEVELS), 1),
+                    application.getApplicantId(), integer(values.get(WorkflowAssigneeConstants.LEVELS), 1),
                     booleanValue(values.get(WorkflowAssigneeConstants.INCLUDE_DIRECT_MANAGER), true));
             }
             case STARTER_SELECTED -> {
-                yield starterSelected(context, values);
+                String key = text(values.get(WorkflowAssigneeConstants.SELECTION_KEY));
+                List<String> selected = starterSelections.getOrDefault(key, List.of());
+                int min = integer(values.get(WorkflowAssigneeConstants.MIN_COUNT), 1);
+                int max = integer(values.get(WorkflowAssigneeConstants.MAX_COUNT), min);
+                if (selected.size() < min || selected.size() > max) {
+                    throw new ServiceException("发起人选人人数不符合流程配置: " + key);
+                }
+                yield validUsers(selected);
             }
             case FORM_FIELD_USERS -> {
-                yield validUsers(strings(context.formData().get(text(values.get(WorkflowAssigneeConstants.FIELD_KEY)))));
+                yield validUsers(strings(formData.get(text(values.get(WorkflowAssigneeConstants.FIELD_KEY)))));
             }
         };
         List<String> result = new ArrayList<>(new LinkedHashSet<>(resolved));
@@ -144,24 +155,6 @@ public final class CoreApprovalAssigneeRule implements ApprovalAssigneeRule {
             throw new ServiceException("审批人规则未解析到有效人员: " + code());
         }
         return List.copyOf(result);
-    }
-
-    /**
-     * 读取并校验发起人预选的审批人。
-     *
-     * @param context 申请运行上下文
-     * @param values 规则参数
-     * @return 有效审批人集合
-     */
-    private List<String> starterSelected(ApprovalRuleContext context, Map<String, Object> values) {
-        String key = text(values.get(WorkflowAssigneeConstants.SELECTION_KEY));
-        List<String> selected = context.starterSelections().getOrDefault(key, List.of());
-        int min = integer(values.get(WorkflowAssigneeConstants.MIN_COUNT), 1);
-        int max = integer(values.get(WorkflowAssigneeConstants.MAX_COUNT), min);
-        if (selected.size() < min || selected.size() > max) {
-            throw new ServiceException("发起人选人人数不符合流程配置: " + key);
-        }
-        return validUsers(selected);
     }
 
     /**
@@ -198,46 +191,50 @@ public final class CoreApprovalAssigneeRule implements ApprovalAssigneeRule {
     /**
      * 读取按申请人部门限定的筛选范围。
      *
-     * @param context 申请运行上下文
+     * @param application 工作流申请
      * @param values 规则参数
      * @return 筛选部门标识，未限定时为空
      */
-    private static String scopedDepartment(ApprovalRuleContext context, Map<String, Object> values) {
+    private static String scopedDepartment(WorkflowApplication application, Map<String, Object> values) {
         return WorkflowAssigneeConstants.APPLICANT_DEPARTMENT.equals(text(values.get(WorkflowAssigneeConstants.DEPARTMENT_SCOPE)))
-                ? context.applicantDeptId() : null;
+                ? application.getApplicantDeptId() : null;
     }
 
     /**
      * 从申请人或业务字段解析部门来源。
      *
-     * @param context 申请运行上下文
+     * @param application 工作流申请
+     * @param formData 业务数据快照
      * @param values 规则参数
      * @return 部门标识
      */
-    private static String sourceDepartment(ApprovalRuleContext context, Map<String, Object> values) {
+    private static String sourceDepartment(WorkflowApplication application, Map<String, Object> formData,
+                                           Map<String, Object> values) {
         String source = text(values.get(WorkflowAssigneeConstants.SOURCE));
         if (source == null || WorkflowAssigneeConstants.APPLICANT_DEPARTMENT.equals(source) || WorkflowAssigneeConstants.APPLICANT.equals(source)) {
-            return context.applicantDeptId();
+            return application.getApplicantDeptId();
         }
         String fieldKey = text(values.get(WorkflowAssigneeConstants.DEPARTMENT_FIELD_KEY));
-        Object value = fieldKey == null ? context.formData().get(source) : context.formData().get(fieldKey);
+        Object value = fieldKey == null ? formData.get(source) : formData.get(fieldKey);
         return text(value);
     }
 
     /**
      * 从申请人或业务字段解析用户来源。
      *
-     * @param context 申请运行上下文
+     * @param application 工作流申请
+     * @param formData 业务数据快照
      * @param values 规则参数
      * @return 用户标识
      */
-    private static String sourceUser(ApprovalRuleContext context, Map<String, Object> values) {
+    private static String sourceUser(WorkflowApplication application, Map<String, Object> formData,
+                                    Map<String, Object> values) {
         String source = text(values.get(WorkflowAssigneeConstants.SOURCE));
         if (source == null || WorkflowAssigneeConstants.APPLICANT.equals(source)) {
-            return context.applicantId();
+            return application.getApplicantId();
         }
         String fieldKey = text(values.get(WorkflowAssigneeConstants.USER_FIELD_KEY));
-        Object value = fieldKey == null ? context.formData().get(source) : context.formData().get(fieldKey);
+        Object value = fieldKey == null ? formData.get(source) : formData.get(fieldKey);
         return text(value);
     }
 

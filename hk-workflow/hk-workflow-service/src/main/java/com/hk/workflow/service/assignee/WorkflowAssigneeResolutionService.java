@@ -10,7 +10,6 @@ import com.hk.workflow.core.enums.ApprovalRuleCode;
 import com.hk.workflow.domain.WorkflowApplication;
 import com.hk.workflow.domain.WorkflowProcessVersion;
 import com.hk.workflow.domain.assignee.ApprovalAssigneeRuleRegistry;
-import com.hk.workflow.domain.assignee.ApprovalRuleContext;
 import com.hk.workflow.domain.process.WorkflowProcessModelSupport;
 import com.hk.workflow.service.IWorkflowApplicationService;
 import com.hk.workflow.service.IWorkflowApplicationDataService;
@@ -25,7 +24,7 @@ import java.util.Map;
  * 按申请发布版本和节点配置解析运行时审批人。
  *
  * @author hk
- * @date 2026-10-13 15:18:19
+ * @date 2026-10-13 15:49:22
  */
 @Service
 public class WorkflowAssigneeResolutionService {
@@ -87,11 +86,11 @@ public class WorkflowAssigneeResolutionService {
         String selectionsJson = application.getStarterSelectionsJson();
         Map<String, List<String>> selections = selectionsJson == null || selectionsJson.isBlank() ? Map.of()
                 : JSON.parseObject(selectionsJson, new TypeReference<>() { });
-        ApprovalRuleContext context = new ApprovalRuleContext(
-                String.valueOf(application.getId()), application.getApplicantId(), application.getApplicantDeptId(),
-                data, selections);
         JSONObject parameters = WorkflowProcessModelSupport.ruleParams(node);
-        return ruleRegistry.resolve(ruleCode, context, parameters == null ? Map.of() : parameters);
+        return ruleRegistry.resolve(ruleCode, application,
+                data == null ? Map.of() : Map.copyOf(data),
+                selections == null ? Map.of() : Map.copyOf(selections),
+                parameters == null ? Map.of() : parameters);
     }
 
 }

@@ -7,6 +7,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.hk.common.core.mybatis.service.BatchServiceImpl;
 import com.hk.common.core.exception.ServiceException;
+import com.hk.workflow.core.enums.WorkflowDataNodeType;
 import com.hk.workflow.core.model.WorkflowDataNode;
 import com.hk.workflow.core.model.WorkflowFieldDefinition;
 import com.hk.workflow.domain.WorkflowApplicationData;
@@ -65,7 +66,7 @@ public class WorkflowApplicationDataServiceImpl
         for (int index = 0; index < nodes.size(); index++) {
             WorkflowDataNode node = nodes.get(index);
             WorkflowFieldDefinition field = node.field();
-            String path = WorkflowPersistenceConstants.DATA_NODE_ROW.equals(node.nodeType()) ? prefix + "[" + index + "]"
+            String path = WorkflowDataNodeType.ROW.name().equals(node.nodeType()) ? prefix + "[" + index + "]"
                     : prefix.isEmpty() ? field.key() : prefix + "." + field.key();
             if (path.length() > WorkflowPersistenceConstants.MAX_FIELD_PATH_LENGTH || rows.size() >= WorkflowPersistenceConstants.MAX_APPLICATION_DATA_ROWS) {
                 throw new ServiceException("申请字段路径或数据数量超限");

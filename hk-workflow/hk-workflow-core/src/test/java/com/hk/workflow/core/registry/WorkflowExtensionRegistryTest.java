@@ -1,6 +1,6 @@
 package com.hk.workflow.core.registry;
 
-import com.hk.workflow.core.context.WorkflowValidationContext;
+import com.hk.workflow.core.model.WorkflowSubmitRequest;
 import com.hk.workflow.core.model.WorkflowValidationResult;
 import com.hk.workflow.core.spi.WorkflowSubmissionValidator;
 import org.junit.jupiter.api.Test;
@@ -15,6 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
  * 工作流扩展注册中心测试。
  *
  * @author hk
+ * @date 2026-10-13 15:49:22
  */
 class WorkflowExtensionRegistryTest {
 
@@ -58,7 +59,7 @@ class WorkflowExtensionRegistryTest {
             }
 
             @Override
-            public WorkflowValidationResult validate(WorkflowValidationContext context) {
+            public WorkflowValidationResult validate(WorkflowSubmitRequest request) {
                 return WorkflowValidationResult.success();
             }
         };

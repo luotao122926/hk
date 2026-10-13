@@ -4,7 +4,6 @@ import com.hk.workflow.api.constant.WorkflowApiPaths;
 import com.hk.workflow.client.support.WorkflowDataCollector;
 import com.hk.workflow.client.support.WorkflowDataDefinition;
 import com.hk.workflow.core.model.WorkflowFieldDefinition;
-import com.hk.workflow.core.context.WorkflowCallbackContext;
 import com.hk.workflow.core.enums.WorkflowCallbackResultType;
 import com.hk.workflow.core.event.WorkflowEvent;
 import com.hk.workflow.core.model.WorkflowCallbackResult;
@@ -25,7 +24,7 @@ import org.springframework.web.bind.annotation.RestController;
  * 业务服务工作流回调入口，负责接收中心工作流事件并分发本地业务回调。
  *
  * @author hk
- * @date 2026-09-28 09:45:57
+ * @date 2026-10-13 15:49:22
  */
 @RestController
 public class WorkflowIntegrationService {
@@ -38,6 +37,8 @@ public class WorkflowIntegrationService {
      * 创建业务服务工作流统一集成服务。
      *
      * @param registry 工作流扩展注册中心
+     * @param collector 业务对象字段采集器
+     * @param definitions 注册的工作流业务对象定义
      */
     public WorkflowIntegrationService(WorkflowExtensionRegistry registry, WorkflowDataCollector collector,
                                       List<WorkflowDataDefinition> definitions) {
@@ -77,10 +78,9 @@ public class WorkflowIntegrationService {
         if (event == null || event.eventType() == null || event.businessType() == null) {
             return WorkflowCallbackResult.nonRetryableFailure("工作流事件不完整");
         }
-        WorkflowCallbackContext context = new WorkflowCallbackContext(event);
         for (WorkflowCallback callback : registry.callbacks(event.businessType(), event.eventType())) {
             try {
-                WorkflowCallbackResult result = callback.handle(context);
+                WorkflowCallbackResult result = callback.handle(event);
                 if (result == null) {
                     return WorkflowCallbackResult.retryableFailure("工作流回调未返回结果");
                 }

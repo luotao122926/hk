@@ -1,5 +1,6 @@
 package com.hk.workflow.client.support;
 
+import com.alibaba.fastjson2.JSON;
 import com.hk.common.security.utils.SecurityUtils;
 import com.hk.system.api.domain.vo.UserVO;
 import com.hk.system.api.model.LoginUser;
@@ -15,12 +16,12 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.mockStatic;
 
 /**
- * 工作流提交上下文的数据对象解析测试。
+ * 工作流提交请求的数据对象解析测试。
  *
  * @author hk
- * @date 2026-10-13 11:26:00
+ * @date 2026-10-13 15:49:22
  */
-class WorkflowContextFactoryTest {
+class WorkflowSubmitRequestFactoryTest {
 
     /**
      * 验证父类泛型不会丢失实际业务对象及其继承字段上的注解。
@@ -36,21 +37,22 @@ class WorkflowContextFactoryTest {
         user.setUserid(100L);
         user.setUsername("测试用户");
         user.setSysUser(new UserVO());
-        WorkflowContextFactory factory = new WorkflowContextFactory(new WorkflowDataCollector());
+        WorkflowSubmitRequestFactory factory = new WorkflowSubmitRequestFactory(new WorkflowDataCollector());
 
         try (var security = mockStatic(SecurityUtils.class)) {
             security.when(SecurityUtils::getLoginUser).thenReturn(user);
 
-            var context = factory.create(command);
+            var request = factory.create(command);
 
-            assertEquals("PURCHASE", context.businessType());
-            assertEquals("100", context.operator().userId());
-            assertEquals(Map.of("title", "采购申请", "supplier", "供应商"), context.formData());
-            assertEquals(2, context.fields().size());
-            assertEquals("供应商", context.fields().stream()
+            assertEquals("PURCHASE", request.businessType());
+            assertEquals("100", request.applicantId());
+            assertEquals("测试用户", request.applicantName());
+            assertEquals(Map.of("title", "采购申请", "supplier", "供应商"), JSON.parseObject(request.dataJson()));
+            assertEquals(2, request.fields().size());
+            assertEquals("供应商", request.fields().stream()
                     .filter(field -> field.key().equals("supplier"))
                     .map(WorkflowFieldDefinition::label).findFirst().orElseThrow());
-            assertEquals("标题", context.fields().stream()
+            assertEquals("标题", request.fields().stream()
                     .filter(field -> field.key().equals("title"))
                     .map(WorkflowFieldDefinition::label).findFirst().orElseThrow());
         }
@@ -67,7 +69,7 @@ class WorkflowContextFactoryTest {
                 .build();
         LoginUser user = new LoginUser();
         user.setSysUser(new UserVO());
-        WorkflowContextFactory factory = new WorkflowContextFactory(new WorkflowDataCollector());
+        WorkflowSubmitRequestFactory factory = new WorkflowSubmitRequestFactory(new WorkflowDataCollector());
 
         try (var security = mockStatic(SecurityUtils.class)) {
             security.when(SecurityUtils::getLoginUser).thenReturn(user);
