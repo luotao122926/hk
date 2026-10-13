@@ -45,7 +45,7 @@ public class WorkflowApplicationController extends BaseController {
     }
 
     /**
-     * 查询包含冻结表单和审批时间线的申请详情。
+     * 查询包含发布表单和审批时间线的申请详情。
      *
      * @param applicationId 申请标识
      * @param taskId 指定审批上下文的任务标识，不指定时选择当前用户可办理的首个任务

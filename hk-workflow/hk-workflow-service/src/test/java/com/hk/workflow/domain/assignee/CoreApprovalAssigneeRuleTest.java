@@ -21,7 +21,7 @@ class CoreApprovalAssigneeRuleTest {
             .toList();
 
     /**
-     * 验证发起人选人使用冻结 selectionKey 并校验人数。
+     * 验证发起人选人使用发布 selectionKey 并校验人数。
      */
     @Test
     void shouldResolveFrozenStarterSelections() {

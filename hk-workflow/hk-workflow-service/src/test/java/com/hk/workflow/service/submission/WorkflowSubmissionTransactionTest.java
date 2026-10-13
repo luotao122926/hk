@@ -183,7 +183,7 @@ class WorkflowSubmissionTransactionTest {
     }
 
     /**
-     * 创建采购流程的冻结字段契约。
+     * 创建采购流程的发布字段契约。
      *
      * @return 字段契约
      */

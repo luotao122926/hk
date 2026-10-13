@@ -42,7 +42,7 @@ public record WorkflowSubmitRequest(
         List<WorkflowFieldDefinition> fields) {
 
     /**
-     * 冻结请求集合。
+     * 发布请求集合。
      */
     public WorkflowSubmitRequest {
         displayData = immutableMap(displayData);
@@ -66,7 +66,7 @@ public record WorkflowSubmitRequest(
     }
 
     /**
-     * 冻结发起人选人结果。
+     * 发布发起人选人结果。
      *
      * @param source 原始选人结果
      * @return 不可变选人结果
@@ -81,7 +81,7 @@ public record WorkflowSubmitRequest(
     }
 
     /**
-     * 冻结表单数据，同时保留用于清空字段的 null 值。
+     * 发布表单数据，同时保留用于清空字段的 null 值。
      *
      * @param source 原始表单数据
      * @return 不可变表单数据

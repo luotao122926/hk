@@ -35,7 +35,7 @@ import static org.mockito.Mockito.when;
 class WorkflowActionExecutorTest {
 
     /**
-     * 验证审批后的回调目标只取申请创建时冻结的服务名。
+     * 验证审批后的回调目标只取申请创建时发布的服务名。
      */
     @Test
     void shouldUseFrozenApplicationServiceForCallback() {

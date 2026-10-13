@@ -22,7 +22,7 @@ public record ApprovalRuleDescriptor(
         Map<String, Object> parameterSchema) {
 
     /**
-     * 冻结规则描述集合。
+     * 发布规则描述集合。
      */
     public ApprovalRuleDescriptor {
         supportedNodes = supportedNodes == null ? Set.of() : Set.copyOf(supportedNodes);

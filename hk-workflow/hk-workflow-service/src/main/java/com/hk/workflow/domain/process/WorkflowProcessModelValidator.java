@@ -74,7 +74,7 @@ public class WorkflowProcessModelValidator {
     }
 
     /**
-     * 在流程版本发布时校验流程对冻结字段契约的引用。
+     * 在流程版本发布时校验流程对发布字段契约的引用。
      *
      * @param modelJson      流程设计模型 JSON
      * @param businessType   稳定业务类型编码

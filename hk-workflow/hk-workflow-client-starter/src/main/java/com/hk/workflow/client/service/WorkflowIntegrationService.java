@@ -52,7 +52,7 @@ public class WorkflowIntegrationService {
     }
 
     /**
-     * 查询 SDK 注册对象的字段声明，供流程画布冻结字段契约。
+     * 查询 SDK 注册对象的字段声明，供流程画布发布字段契约。
      *
      * @param businessType 业务类型
      * @return 字段定义

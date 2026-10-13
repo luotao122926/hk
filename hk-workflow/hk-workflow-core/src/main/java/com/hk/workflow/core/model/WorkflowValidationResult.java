@@ -12,7 +12,7 @@ import java.util.List;
 public record WorkflowValidationResult(boolean valid, List<WorkflowValidationError> errors) {
 
     /**
-     * 冻结错误列表并保持结果一致。
+     * 发布错误列表并保持结果一致。
      */
     public WorkflowValidationResult {
         errors = errors == null ? List.of() : List.copyOf(errors);

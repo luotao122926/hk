@@ -98,7 +98,7 @@ public class WorkflowApplicationVO extends BaseVO {
 
 
     /**
-     * 冻结流程版本标识。
+     * 发布流程版本标识。
      */
     private Long processVersionId;
 
@@ -125,7 +125,7 @@ public class WorkflowApplicationVO extends BaseVO {
     private String requestId;
 
     /**
-     * 申请创建时冻结的业务扩展服务。
+     * 申请创建时发布的业务扩展服务。
      */
     private String extensionService;
 

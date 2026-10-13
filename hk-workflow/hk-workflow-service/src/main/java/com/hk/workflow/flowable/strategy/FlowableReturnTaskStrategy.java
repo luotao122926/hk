@@ -61,7 +61,7 @@ public class FlowableReturnTaskStrategy implements WorkflowTaskActionStrategy {
      * 使用一次活动迁移退回节点，不删除任务或执行数据。
      *
      * @param command 已校验的任务动作命令
-     * @param processInstanceId 申请冻结的流程实例标识
+     * @param processInstanceId 申请发布的流程实例标识
      * @throws ServiceException 当前流程没有活动任务时抛出
      */
     @Override

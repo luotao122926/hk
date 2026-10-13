@@ -18,7 +18,7 @@ import org.flowable.engine.delegate.DelegateExecution;
 import org.springframework.stereotype.Component;
 
 /**
- * 从申请冻结版本读取分支条件并进行受控计算。
+ * 从申请发布版本读取分支条件并进行受控计算。
  *
  * @author hk
  * @date 2026-10-13 15:18:19
@@ -52,7 +52,7 @@ public class WorkflowBranchConditionResolver {
      * @param source 连线起始节点
      * @param target 连线目标节点
      * @return 分支是否匹配
-     * @throws ServiceException 申请或冻结版本不存在时抛出
+     * @throws ServiceException 申请或发布版本不存在时抛出
      */
     public boolean matches(DelegateExecution execution, String source, String target) {
         WorkflowApplication application = applicationService.getById(String.valueOf(execution.getVariable(WorkflowRuntimeConstants.APPLICATION_ID)));
@@ -61,7 +61,7 @@ public class WorkflowBranchConditionResolver {
         }
         WorkflowProcessVersion version = processVersionService.getById(application.getProcessVersionId());
         if (version == null) {
-            throw new ServiceException("申请冻结的流程版本不存在");
+            throw new ServiceException("申请发布的流程版本不存在");
         }
         JSONObject model = WorkflowProcessModelSupport.parse(version.getModelJson());
         for (Object value : model.getJSONArray(WorkflowModelConstants.EDGES)) {
@@ -75,7 +75,7 @@ public class WorkflowBranchConditionResolver {
                 return WorkflowBranchConditionSupport.matches(condition, data, fieldMetadata);
             }
         }
-        throw new ServiceException("申请冻结的流程分支不存在");
+        throw new ServiceException("申请发布的流程分支不存在");
     }
 
     /**

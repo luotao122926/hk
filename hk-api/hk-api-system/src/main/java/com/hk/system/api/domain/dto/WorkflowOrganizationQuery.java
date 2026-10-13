@@ -27,7 +27,7 @@ public record WorkflowOrganizationQuery(
         Boolean includeDirectManager) implements Serializable {
 
     /**
-     * 冻结查询集合。
+     * 发布查询集合。
      */
     public WorkflowOrganizationQuery {
         userIds = userIds == null ? List.of() : List.copyOf(userIds);

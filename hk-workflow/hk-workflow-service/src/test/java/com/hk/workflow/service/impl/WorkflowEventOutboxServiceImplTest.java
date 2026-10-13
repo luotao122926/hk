@@ -96,7 +96,7 @@ class WorkflowEventOutboxServiceImplTest {
     }
 
     /**
-     * 验证无事务时先保存、抢占再投递，并沿用申请冻结的业务服务。
+     * 验证无事务时先保存、抢占再投递，并沿用申请发布的业务服务。
      */
     @Test
     void shouldEnqueueCompletionWithFrozenTargetAndDispatch() {

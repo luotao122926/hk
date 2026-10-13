@@ -22,7 +22,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 按申请冻结版本和节点配置解析运行时审批人。
+ * 按申请发布版本和节点配置解析运行时审批人。
  *
  * @author hk
  * @date 2026-10-13 15:18:19
@@ -70,7 +70,7 @@ public class WorkflowAssigneeResolutionService {
         }
         WorkflowProcessVersion processVersion = processVersionService.getById(application.getProcessVersionId());
         if (processVersion == null) {
-            throw new ServiceException("申请冻结的流程版本不存在");
+            throw new ServiceException("申请发布的流程版本不存在");
         }
         JSONObject model = WorkflowProcessModelSupport.parse(processVersion.getModelJson());
         JSONObject node = WorkflowProcessModelSupport.findNode(model, nodeCode);

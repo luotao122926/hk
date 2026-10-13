@@ -51,7 +51,7 @@
 | 注册方式 | 按 SPI 接口直接注册 Spring Bean，接口方法声明业务类型与顺序，不读取类注解 |
 | 通用校验 | 注册到通配业务类型 `*`，与业务专用校验器合并执行 |
 | 表单流程绑定 | 根据全局唯一 `businessType` 查询当前生效业务表单和流程版本 |
-| 版本处理 | 提交时冻结表单版本和流程定义版本，已运行实例不跟随新版本变化 |
+| 版本处理 | 提交时发布表单版本和流程定义版本，已运行实例不跟随新版本变化 |
 | 同步处理 | 业务侧本地提交校验、中心通用审批校验、节点显式开启的业务审批前校验、核心审批人规则解析 |
 | 异步处理 | 流程事件回调、消息通知、指标和外部系统同步 |
 | 跨 JVM 扩展 | 业务侧 Starter 自动暴露统一内部扩展端点；工作流服务按绑定的 `extension_service` 调用 |
@@ -165,7 +165,7 @@ Spring Bean SPI 注册只在当前 Spring 容器内有效。业务模块中的�
 - 审批校验器仍注册在业务服务，由客户端 Starter 暴露统一内部端点；只有审批或会签节点显式配置 `businessApprovalValidation=true` 时，工作流服务才同步调用该端点。
 - 审批人规则属于工作流核心能力，流程设计时通过 `assigneeRuleCode` 选择核心支持的规则，业务模块不得注册或定义审批人解析器。
 - 工作流服务产生标准事件，Outbox 投递器调用业务服务内部回调端点，再由本地注册中心执行回调。
-- `wf_business_definition.extension_service` 是稳定业务扩展服务契约名的唯一权威来源，创建申请时冻结到 `wf_application.extension_service`；业务方不在客户端配置或提交请求中重复声明服务名。
+- `wf_business_definition.extension_service` 是稳定业务扩展服务契约名的唯一权威来源，创建申请时发布到 `wf_application.extension_service`；业务方不在客户端配置或提交请求中重复声明服务名。
 - 所有表单都是业务表单，必须经过所属业务服务的提交校验，不存在绕过业务模块的中心直提入口。
 - 所有服务间接口统一通过 Feign 调用，并由 Feign 拦截器写入 `from-source: inner`；业务服务不向工作流服务暴露任意类名或方法名。
 - 工作流服务只依赖 `hk-workflow-core` 的公共模型和 `hk-api-workflow` 的远程契约，不依赖业务实现类。
@@ -195,7 +195,7 @@ sequenceDiagram
     Template->>Template: 按 order 合并并执行
     Template->>Workflow: 提交标准 WorkflowSubmitRequest
     Workflow->>Workflow: 用户权限、幂等和 Schema 校验
-    Workflow->>DB: 查询业务绑定并冻结版本
+    Workflow->>DB: 查询业务绑定并发布版本
     Workflow->>DB: 保存 wf_application
     Workflow->>Engine: 启动流程实例
     Engine->>DB: 保存实例和任务
@@ -220,7 +220,7 @@ sequenceDiagram
     Approver->>Workflow: 同意 / 拒绝 / 转办 / 加签
     Workflow->>Workflow: 归属、权限、任务状态和幂等校验
     alt 节点 businessApprovalValidation = true
-        Workflow->>Starter: 按申请冻结的 extensionService 同步校验
+        Workflow->>Starter: 按申请发布的 extensionService 同步校验
         Starter->>Registry: businessType + APPROVAL_VALIDATOR
         Registry-->>Starter: 有序校验器列表
         Starter-->>Workflow: 校验结果
@@ -491,7 +491,7 @@ public enum ApprovalRuleCode {
 | `DEPARTMENT_LEADER` | 部门负责人 | `source`、`leaderLevel` | 查找发起人部门或表单指定部门的负责人 |
 | `DIRECT_MANAGER` | 直接上级 | `source`、`emptyStrategy` | 查找发起人或表单指定人员的直接上级领导 |
 | `MULTI_LEVEL_MANAGER` | 多级上级 | `levels`、`includeDirectManager` | 按组织链查找连续多级领导 |
-| `STARTER_SELECTED` | 发起人自选 | `selectionKey`、`minCount`、`maxCount` | 使用提交时冻结的选人结果 |
+| `STARTER_SELECTED` | 发起人自选 | `selectionKey`、`minCount`、`maxCount` | 使用提交时发布的选人结果 |
 | `FORM_FIELD_USERS` | 表单字段人员 | `fieldKey` | 从人员或部门类型表单字段解析办理人 |
 
 所有规则统一执行以下公共约束：人员必须有效、位于规则允许的组织或选人范围、结果去重并保持确定顺序。首期 `emptyStrategy` 只允许 `FAIL`，解析为空或组织服务不可用时必须失败关闭，禁止静默创建无办理人任务。若后续确需“无人时跳过”，必须由 BPMN 生成器把该语义编译为任务前的显式条件网关并经过发布校验，不能在 TaskListener 创建任务后迁移执行状态。`SAME_DEPARTMENT_USERS` 不等于默认选择部门全部人员，设计器必须要求至少配置角色、岗位或明确的全员策略，避免误生成大批候选人。
@@ -649,7 +649,7 @@ SubmissionResult result = workflowSubmissionTemplate.submit(
 - 链路追踪标识。
 
 处理器编码和扩展服务名都不出现在提交参数中。扩展服务只由中心配置的
-`wf_business_definition.extension_service` 决定，并在创建申请时冻结。
+`wf_business_definition.extension_service` 决定，并在创建申请时发布。
 
 ### 7.2 业务侧统一集成服务
 
@@ -739,7 +739,7 @@ public void dispatch(WorkflowEventOutboxRecord record) {
 }
 ```
 
-Outbox 写入时必须冻结 `target_service`、事件版本和顺序号；投递器不得根据当前 `wf_business_definition` 重新解析服务。业务类型停用或服务契约升级只影响新提交，不能阻断已经产生的事件。事件领取使用原子条件更新或 `SELECT ... FOR UPDATE SKIP LOCKED`，租约到期后可重新领取；同一 `application_id` 按 `seq` 串行投递，避免状态事件倒序。
+Outbox 写入时必须发布 `target_service`、事件版本和顺序号；投递器不得根据当前 `wf_business_definition` 重新解析服务。业务类型停用或服务契约升级只影响新提交，不能阻断已经产生的事件。事件领取使用原子条件更新或 `SELECT ... FOR UPDATE SKIP LOCKED`，租约到期后可重新领取；同一 `application_id` 按 `seq` 串行投递，避免状态事件倒序。
 
 每个流程节点完成只生成一个逻辑回调事件，幂等键为：
 
@@ -768,7 +768,7 @@ action
 payload
 ```
 
-Outbox 投递器扫描 `PENDING/RETRY` 记录，只使用事件写入时冻结的 `target_service` 调用业务侧内部回调端点，不再查询当前业务类型绑定。领取必须采用带状态和租约条件的原子更新，或 `SELECT ... FOR UPDATE SKIP LOCKED`；执行器异常后由 `locked_until` 超时回收。同一 `application_id` 的事件必须按 `seq` 串行，前序事件未完成时不得投递后序事件。
+Outbox 投递器扫描 `PENDING/RETRY` 记录，只使用事件写入时发布的 `target_service` 调用业务侧内部回调端点，不再查询当前业务类型绑定。领取必须采用带状态和租约条件的原子更新，或 `SELECT ... FOR UPDATE SKIP LOCKED`；执行器异常后由 `locked_until` 超时回收。同一 `application_id` 的事件必须按 `seq` 串行，前序事件未完成时不得投递后序事件。
 
 租约恢复直接并入 Worker 的领取语句，不单独创建 LeaseRecovery 调度器。领取条件必须覆盖租约已过期的处理中记录，并用条件更新保证单条事件只被一个 Worker 获得；如果最终 SQL 无法原子完成该语义，则必须恢复独立恢复组件，不能以精简类数量为由删除故障恢复能力。
 
@@ -932,7 +932,7 @@ stateDiagram-v2
 - `wf_business_definition` 的两个当前版本指针只能指向本业务类型下已发布的表单版本和流程版本。
 - 业务服务注册返回的 `businessType` 必须与 `wf_business_definition.business_type` 一致。
 - 业务表单发布必须同时具备已发布表单版本、已发布流程版本和有效业务服务绑定，不能单独发布一个脱离流程的表单。
-- `wf_application` 在提交时冻结 `form_version_id`、`process_version_id`、`process_definition_id` 和 `extension_service`；业务类型后续修改扩展服务只影响新申请。
+- `wf_application` 在提交时发布 `form_version_id`、`process_version_id`、`process_definition_id` 和 `extension_service`；业务类型后续修改扩展服务只影响新申请。
 - 已被申请引用的版本禁止物理删除，只能停用。
 - 发布时校验字段编码唯一、引用字段存在、组件类型有效、校验表达式合法。
 - 保存草稿和发布都使用乐观锁，防止多人设计时互相覆盖。
@@ -1083,15 +1083,15 @@ attachment / image / table / description
 VISIBLE / EDITABLE / REQUIRED / HIDDEN
 ```
 
-节点字段权限只保存在 `wf_process_version.model_json` 并生成到 BPMN 扩展属性中。调整字段权限必须发布新的流程版本；已经运行的实例继续使用启动时冻结的旧流程版本，不提供运行期覆盖表。
+节点字段权限只保存在 `wf_process_version.model_json` 并生成到 BPMN 扩展属性中。调整字段权限必须发布新的流程版本；已经运行的实例继续使用启动时发布的旧流程版本，不提供运行期覆盖表。
 
 ### 8.6 表单数据存储与历史展示
 
 `wf_application` 必须保存：
 
 ```text
-form_version_id         提交时冻结的表单版本
-process_version_id      提交时冻结的流程版本
+form_version_id         提交时发布的表单版本
+process_version_id      提交时发布的流程版本
 data_json               原始业务值
 display_data_json       提交时的人类可读文本快照
 version                 申请投影乐观锁
@@ -1185,7 +1185,7 @@ GET /application/{applicationId}/detail
 | `PUT /process/version/{versionId}` | 保存流程图草稿，包含节点、连线、审批人规则和字段权限 |
 | `POST /process/version/{versionId}/validate` | 校验表单、数据源、流程图和审批配置 |
 | `POST /design-package/{businessType}/validate` | 联合校验表单版本、数据源、流程版本、审批规则和业务绑定 |
-| `POST /design-package/{businessType}/publish` | 原子发布业务设计包，冻结表单与流程版本、部署 Flowable 并切换生效绑定 |
+| `POST /design-package/{businessType}/publish` | 原子发布业务设计包，发布表单与流程版本、部署 Flowable 并切换生效绑定 |
 | `GET /process-design/approval-rules` | 获取核心审批人规则目录和参数 Schema |
 | `GET /application/{applicationId}/detail` | 获取历史申请的完整详情模型 |
 | `GET /application/{applicationId}/available-actions` | 获取当前用户在当前节点允许执行的动作、拒绝语义选项与退回目标节点候选列表（`returnTargetMode=SPECIFIED` 时使用） |
@@ -1243,7 +1243,7 @@ wf_application.process_instance_id
 1. 用户、部门、角色和岗位由中心系统库统一维护，对应 ID 在整个平台全局唯一。
 2. `business_type` 全局唯一；同一 `business_type` 下提交的 `business_id` 必须跨所有租户业务库全局唯一，保证 `(business_type, business_id, submit_round)` 不会因租户本地主键重叠而冲突。
 3. 如果业务库使用可能重复的本地自增主键，所属业务服务必须先生成或解析稳定的全局业务引用，并把该引用作为 `businessId` 提交；业务服务在自身边界内维护全局引用到实际业务库和本地主键的映射。
-4. Outbox 回调目标服务必须能仅凭冻结的 `businessType + businessId` 定位正确业务数据，不能要求工作流服务补传 `tenantId` 才能完成回调。
+4. Outbox 回调目标服务必须能仅凭发布的 `businessType + businessId` 定位正确业务数据，不能要求工作流服务补传 `tenantId` 才能完成回调。
 5. 平台管理视图通过独立菜单和角色权限控制；待办、已办、我的申请和抄送通过全局用户 ID 与流程参与关系过滤。“不做租户过滤”不等于取消用户和管理权限。
 
 `application_id` 只负责工作流内部数据和 Flowable 实例的唯一关联，不能替代提交前业务单据唯一性，也不能自动解决业务回调的数据源定位。上述前提任何一项不成立时，必须重新设计全局业务引用或归属字段，不能继续使用当前无租户字段方案。
@@ -1277,7 +1277,7 @@ request_id              每次提交使用新的全局 UUID
 - `request_id` 只保证同一次提交请求幂等；不同 `request_id` 代表两次独立发起，不能用上一轮状态在核心服务中直接拒绝。
 - 是否允许同一业务重复审批由业务模块的 `WorkflowSubmissionValidator` 决定。注册中心按 `businessType` 自动执行通用和业务校验器，调用方不传校验器编码。
 - `REJECTED` 是"拒绝并结束"的终态；若节点允许"拒绝并退回"（见 §8.16），则拒绝走 `RETURNED` 分支，后续重提仍通过原申请的流程动作完成，而不是再次调用新发起接口。
-- 创建新轮次时重新读取当前生效设计包并冻结新的表单版本、流程版本和 Flowable 定义；`submit_round` 必须在数据库锁定业务单据轮次键后递增，或通过专用计数行/原子插入重试分配，禁止无锁执行 `max(submit_round) + 1`。
+- 创建新轮次时重新读取当前生效设计包并发布新的表单版本、流程版本和 Flowable 定义；`submit_round` 必须在数据库锁定业务单据轮次键后递增，或通过专用计数行/原子插入重试分配，禁止无锁执行 `max(submit_round) + 1`。
 - 相同 `request_id` 的并发重试回读并返回原 `applicationId`；不同 `request_id` 的并发请求属于不同申请，轮次冲突时应重新分配下一轮，不能错误返回另一请求的 `applicationId`。
 - 业务侧校验是发起前检查。若业务要求严格禁止并发重复审批，业务模块仍需使用自身的原子状态、唯一约束或等价并发控制兜底。
 
@@ -1299,7 +1299,7 @@ wf_event_outbox.event_id                        UNIQUE
 - `wf_application.display_data_json` 保存用户、部门、字典和外部选项的显示文本快照。
 - Flowable 变量只保存 `applicationId`、`businessType` 以及条件判断和审批人解析需要的少量字段。
 - 发布后的表单版本和流程版本不可修改。
-- 申请记录必须冻结提交时的表单版本和 Flowable 流程定义 ID。
+- 申请记录必须发布提交时的表单版本和 Flowable 流程定义 ID。
 
 ### 8.12 Flowable 对象映射
 
@@ -1430,7 +1430,7 @@ RETURNED
 所有审批命令必须携带调用方生成的全局唯一 `actionId` 和读取申请时获得的 `expectedVersion`。处理顺序固定为：
 
 1. 在中心事务之外加载最小审批上下文并执行中心通用校验。
-2. 读取冻结流程节点的 `businessApprovalValidation`；仅当值为 `true` 时，按申请冻结的 `extension_service` 调用业务侧远程审批校验器。
+2. 读取发布流程节点的 `businessApprovalValidation`；仅当值为 `true` 时，按申请发布的 `extension_service` 调用业务侧远程审批校验器。
 3. 已启用的远程校验器必须只读、幂等并设置短超时；超时、不可用或返回不确定结果时失败关闭。业务内部端点禁止在校验过程中反向调用工作流服务，避免环路和分布式死锁。
 4. 校验通过后进入中心事务，按 `application_id` 和 `task_id` 重新校验申请版本、任务存活状态、办理人/候选人资格及允许动作，降低校验与执行之间的 TOCTOU 风险。
 5. 在调用 Flowable 前插入带 `action_id` 的操作日志行作为唯一键屏障，并在同一中心事务内完成引擎操作、申请投影、`result_json` 和 Outbox。该行在事务提交前对其他请求不可见；并发重复动作在唯一键处等待，原事务提交后回读最终 `result_json`，原事务回滚后可继续执行。接口不返回动作处理中状态。
@@ -1455,7 +1455,7 @@ RETURNED
 
 1. **只执行一次受控状态迁移**：直接通过 `ChangeActivityStateBuilder` 从当前活动迁移到目标活动，不在迁移前手工完成或删除当前任务，也不直接删除 IdentityLink。迁移后校验原任务已不再处于运行态、目标任务唯一生成且历史节点完整；若选定 Flowable 版本不能自动正确维护这些数据，则该退回能力不得上线。
 2. **目标节点校验**：必须是同一流程定义内的有效 `userTask`；**不允许退回到并行分支或会签多实例子活动内部**（多实例回退语义不可控）；`SPECIFIED` 模式下审批人只能从服务端给出的合法目标节点列表中选择，不接受任意节点 ID。
-3. **变量必须全量重算**：回退后 `ACT_RU_VARIABLE` 中的旧值仍然存在，而发起人会重新提交表单 → 规定"**重提时按当前冻结表单版本全量重算条件变量并覆盖**"，禁止增量合并，否则条件分支会用上一次的旧值走错分支。
+3. **变量必须全量重算**：回退后 `ACT_RU_VARIABLE` 中的旧值仍然存在，而发起人会重新提交表单 → 规定"**重提时按当前发布表单版本全量重算条件变量并覆盖**"，禁止增量合并，否则条件分支会用上一次的旧值走错分支。
 4. **表单数据可修改**：`RETURNED` 状态下允许更新 `wf_application.data_json` 与 `display_data_json`，字段变更写入 `wf_operation_log.field_changes_json`，并保留修改前后值。
 5. **循环上限**：每次退回（含拒绝并退回）在中心事务内递增 `wf_application.return_count` 并记录 `return_target_node`；`return_count >= maxReturnCount` 时拒绝退回并返回明确错误码，或按配置自动转 `TERMINATED`。禁止无上限循环。
 
@@ -1497,7 +1497,7 @@ notificationPolicy
 各扩展属性的运行期含义：
 
 - `allowedActions`：该节点允许的审批动作集合。**拒绝相关必须显式二选一或都允许**：`REJECT_RETURN`（拒绝并退回到目标节点，走 `RETURNED`）与 `REJECT_END`（拒绝并结束，走终态 `REJECTED`）。未配置时默认只允许 `REJECT_RETURN`，避免误把可继续的流程做成不可恢复的终态。
-- `businessApprovalValidation`：是否在中心通用校验通过后调用业务侧 `WorkflowApprovalValidator`，默认 `false`；只允许 `APPROVAL`、`COUNTERSIGN` 节点配置。开启时目标服务取自申请冻结的 `extension_service`，校验失败或远程调用失败时审批失败关闭；关闭时不得发起该远程调用。
+- `businessApprovalValidation`：是否在中心通用校验通过后调用业务侧 `WorkflowApprovalValidator`，默认 `false`；只允许 `APPROVAL`、`COUNTERSIGN` 节点配置。开启时目标服务取自申请发布的 `extension_service`，校验失败或远程调用失败时审批失败关闭；关闭时不得发起该远程调用。
 - `returnTargetMode`：退回目标节点的解析方式，取 `STARTER`（回到发起节点，默认）、`PREVIOUS`（回到上一个已完成的审批节点）、`SPECIFIED`（由审批人在界面选择目标节点，仅当节点允许时）。
 - `maxReturnCount` / `returnOverflowAction`：**流程版本级**配置（节点上可覆盖默认值）。`maxReturnCount` 是**同一实例内累计**退回次数上限（含退回与拒绝并退回，默认 3）；`returnOverflowAction` 取 `REJECT`（超限时拒绝本次退回并返回 `RETURN_LIMIT_EXCEEDED`，默认）或 `TERMINATE`（超限时自动终止实例并置 `TERMINATED`）。
 
@@ -1537,7 +1537,7 @@ notificationPolicy
 }
 ```
 
-前端画布上的审批节点必须展示 `assigneeDisplay` 和规则参数摘要，但不可把展示文本当作运行依据；发布和运行始终使用冻结的 `assigneeRuleCode`、`assigneeRuleParams` 与表单版本字段定义。
+前端画布上的审批节点必须展示 `assigneeDisplay` 和规则参数摘要，但不可把展示文本当作运行依据；发布和运行始终使用发布的 `assigneeRuleCode`、`assigneeRuleParams` 与表单版本字段定义。
 
 后端将这些属性写入 BPMN `extensionElements` 的 HK 自定义命名空间。Flowable TaskListener 在任务创建时解析 `assigneeRuleCode`，通过 `ApprovalAssigneeRuleRegistry` 查找核心规则，结合申请快照和 `OrganizationDirectoryPort` 计算办理人。该过程不调用业务扩展端点。第三阶段如引入 `bpmn-js`，仍需生成相同的 HK 扩展属性协议，避免运行层变化。
 
@@ -1590,7 +1590,7 @@ execution listener：进入节点时按核心审批人规则解析接收人并�
 - 流程设计器从表单版本加载字段和数据源目录，审批节点配置只能引用当前表单已发布版本中的字段。
 - 新增业务类型与表单/流程绑定页面。
 - 新增发起申请、我的申请、任务中心和审批详情页面；任务中心使用待办、已办两个 Tab，抄送和结果通知通过系统消息入口展示并跳转流程详情。
-- 申请详情页按照申请冻结的表单版本展示字段、附件、子表和审批时间线。
+- 申请详情页按照申请发布的表单版本展示字段、附件、子表和审批时间线。
 - 已发布版本只能复制为新草稿，前端不提供原地编辑入口。
 - 所有业务表单都先提交到所属业务服务 Controller，再由该服务调用 `WorkflowIntegrationService`；同一服务同时承载中心工作流服务投递的终态回调。
 - 前端不提交任意 `dataSource` URL、Java 类名、校验器编码、回调编码或审批规则实现类，只提交设计器协议中的稳定编码和参数。
@@ -1632,10 +1632,10 @@ execution listener：进入节点时按核心审批人规则解析接收人并�
 | 风险 | 影响 | 控制措施 |
 |---|---|---|
 | 跨 JVM Bean 不可见 | 中心服务无法发现业务 SPI Bean | 业务扩展在业务服务本地执行；跨服务只传标准命令和事件 |
-| 审批校验器没有执行位置 | 节点启用业务校验后运行期不生效 | Starter 暴露内部扩展端点；仅当审批/会签节点显式开启时，中心服务按申请冻结的 `extension_service` 同步调用 |
+| 审批校验器没有执行位置 | 节点启用业务校验后运行期不生效 | Starter 暴露内部扩展端点；仅当审批/会签节点显式开启时，中心服务按申请发布的 `extension_service` 同步调用 |
 | 核心审批人规则配置错误 | 任务无法产生合法办理人 | 发布时校验 `assigneeRuleCode/ruleParams`，任务创建失败时回滚事务 |
 | 绕过业务服务直接提交 | 业务校验可能未执行 | 只保留“前端 → 所属业务服务 → 提交模板 → 工作流服务”单一路径；提交固定路由到中心工作流服务，统一使用 Feign 内部标记，网关剥离外部同名头并限制为可信服务网络访问 |
-| 业务扩展顺序不稳定 | 相同校验器执行顺序在重启后变化 | 按接口 `order()` 后按 Bean 名稳定排序并冻结注册结果 |
+| 业务扩展顺序不稳定 | 相同校验器执行顺序在重启后变化 | 按接口 `order()` 后按 Bean 名稳定排序并发布注册结果 |
 | 核心规则编码重复 | 同一配置可能命中不同实现 | 核心注册表启动时按 `ApprovalRuleCode` 检查，重复直接启动失败 |
 | 前后端规则目录不一致 | 设计器可选项无法发布或运行 | 设计器从后端规则目录接口读取，不在前端硬编码规则全集 |
 | 回调重复执行 | 业务状态重复更新 | 工作流侧按 `event_id` 保持同一逻辑事件；业务侧处理器按 `eventId` 保证业务副作用幂等 |
@@ -1654,18 +1654,18 @@ execution listener：进入节点时按核心审批人规则解析接收人并�
 | Flowable 历史表持续增长 | 中心库膨胀和查询变慢 | 设历史级别、监控容量并制定归档清理策略 |
 | 表单数据过大 | 查询和历史页面变慢 | JSON 大小限制、附件外置、列表字段投影 |
 | 已发布表单被修改 | 历史申请展示和校验结果变化 | 发布版本不可变，编辑时复制新草稿 |
-| 表单字段编码变更 | 历史数据无法匹配字段 | 发布后字段编码冻结，新版本重命名必须配置迁移映射 |
+| 表单字段编码变更 | 历史数据无法匹配字段 | 发布后字段编码发布，新版本重命名必须配置迁移映射 |
 | 字典或人员名称变化 | 历史详情显示内容失真 | 保存 `display_data_json` 显示文本快照 |
 | 表单设计多人覆盖 | 草稿内容丢失 | 草稿保存使用乐观锁并提示版本冲突 |
 | 动态 JSON 全表查询 | 列表和统计性能下降 | 只将声明为 searchable 的字段写入索引投影表 |
 | 未知前端字段组件 | 表单无法渲染 | 发布前验证组件注册表和 Schema 协议版本 |
 | 任意表达式执行 | 表单规则或流程条件导致代码执行 | 只接受受控 JSON AST，服务端发布和提交时权威校验 |
-| 流程版本漂移 | 运行实例行为变化 | 发布版本不可变，申请冻结版本 ID |
+| 流程版本漂移 | 运行实例行为变化 | 发布版本不可变，申请发布版本 ID |
 | 业务回调强依赖 Flowable 对象 | Flowable 升级和内部重构困难 | 回调只接收 HK 标准 `WorkflowEventContext` |
 | 远程同步校验不稳定 | 启用业务审批前校验的节点被业务服务故障阻塞 | 节点默认关闭业务远程校验；开启后设置超时、熔断并失败关闭 |
 | 退回/拒绝退回无限循环 | 流程永不结束，引擎历史与时间线膨胀 | `return_count` 计数 + `maxReturnCount` 上限，超限拒绝或自动终止 |
 | 拒绝语义被误配为终态 | 本可继续的流程变成不可恢复 | 节点未配置 `allowedActions` 时默认只允许 `REJECT_RETURN`；`REJECT_END` 必须显式开启 |
-| 退回后条件变量未重算 | 条件分支用旧值走错路径 | 重提时按冻结表单版本全量重算变量并覆盖，禁止增量合并 |
+| 退回后条件变量未重算 | 条件分支用旧值走错路径 | 重提时按发布表单版本全量重算变量并覆盖，禁止增量合并 |
 | 退回目标节点非法 | 流程悬停或落到多实例子活动内 | 服务端校验目标节点属于当前定义且为合法 `userTask`；`SPECIFIED` 只接受候选列表 |
 | 敏感表单进入日志 | 数据泄露 | 日志只记录 ID、类型和状态，不记录完整 `formData` |
 
@@ -1718,9 +1718,9 @@ execution listener：进入节点时按核心审批人规则解析接收人并�
 
 任务动作执行器注入 `WorkflowTaskActionFactory` 和 `FlowableQueryAdapter`，任务操作通过注册策略执行。申请详情聚合查询统一由 `WorkflowApplicationServiceImpl.detail` 实现，直接调用 `FlowableQueryAdapter`，Controller 通过 `IWorkflowApplicationService` 调用详情方法，不再注入独立详情服务。任务快照、任务列表快照和分页结果由 `FlowableQueryAdapter` 中的记录承载。
 
-会签多实例集合表达式直接调用 `workflowAssigneeResolutionService.resolve(execution.getVariable('applicationId'), nodeCode)`，按申请冻结版本解析审批人。不再提供单独的会签表达式转发类或旧表达式兼容入口。
+会签多实例集合表达式直接调用 `workflowAssigneeResolutionService.resolve(execution.getVariable('applicationId'), nodeCode)`，按申请发布版本解析审批人。不再提供单独的会签表达式转发类或旧表达式兼容入口。
 
-发件箱事件创建、查询、保存、投递、人工重投和状态更新统一由 `WorkflowEventOutboxServiceImpl` 实现。审批与管理入口通过 `IWorkflowEventOutboxService` 调用业务方法，管理接口直接复用 `selectList` 查询和 `retry` 人工重投，不再保留独立管理服务。实现类内部直接调用本类的保存、投递、抢占和完成/失败状态更新方法，不再通过独立的事件创建或投递服务相互注入。事件在申请事务内保存，只有事务提交后才投递；无事务同步上下文时直接投递。业务回调仍使用事件中冻结的目标服务，保留原有重试配置和失败处理规则。
+发件箱事件创建、查询、保存、投递、人工重投和状态更新统一由 `WorkflowEventOutboxServiceImpl` 实现。审批与管理入口通过 `IWorkflowEventOutboxService` 调用业务方法，管理接口直接复用 `selectList` 查询和 `retry` 人工重投，不再保留独立管理服务。实现类内部直接调用本类的保存、投递、抢占和完成/失败状态更新方法，不再通过独立的事件创建或投递服务相互注入。事件在申请事务内保存，只有事务提交后才投递；无事务同步上下文时直接投递。业务回调仍使用事件中发布的目标服务，保留原有重试配置和失败处理规则。
 
 生产环境按以下职责划分引擎集成：
 
@@ -2025,7 +2025,7 @@ public class WorkflowFormVersionService {
 - 字典和人员名称变化后，历史申请仍能使用显示快照还原提交内容。
 - 节点字段权限可以正确覆盖可见、可编辑、必填和隐藏状态。
 - 流程画布能展示每个审批节点的规则名称、候选人来源、表单字段权限和前后连线。
-- 表单字段版本与流程节点版本在同一个业务发布单元中校验、绑定并冻结；申请同时保存 `form_version_id` 和 `process_version_id`，历史数据不随任一新版本变化。
+- 表单字段版本与流程节点版本在同一个业务发布单元中校验、绑定并发布；申请同时保存 `form_version_id` 和 `process_version_id`，历史数据不随任一新版本变化。
 
 ### 13.2 注册中心测试
 
@@ -2042,10 +2042,10 @@ public class WorkflowFormVersionService {
 - 业务校验失败时不调用中心工作流服务。
 - 相同幂等请求只创建一条申请和一个流程实例。
 - 并发提交相同 `request_id` 时由数据库唯一键串行化；重复请求等待原事务结束后返回最终结果，不暴露中间状态或唯一键异常。
-- 完整命令中的标题和发起人选人结果被正确冻结；便捷重载能从 `title_field` 提取标题。
-- 提交后冻结正确的表单版本和流程定义版本。
+- 完整命令中的标题和发起人选人结果被正确发布；便捷重载能从 `title_field` 提取标题。
+- 提交后发布正确的表单版本和流程定义版本。
 - 完整表单 JSON 不进入流程引擎变量。
-- 申请详情接口返回冻结版本的 Schema、展示配置、原始数据和显示快照。
+- 申请详情接口返回发布版本的 Schema、展示配置、原始数据和显示快照。
 
 ### 13.4 回调测试
 
@@ -2054,13 +2054,13 @@ public class WorkflowFormVersionService {
 - 回调失败可以使用同一个 `eventId` 重试并最终进入死信状态。
 - 回调事件显式携带申请、业务类型、业务标识和操作上下文，业务服务不读取中心库。
 - 卡在投递中的记录超过租约后能够恢复为重试状态。
-- 投递始终使用 Outbox 冻结的 `target_service`，业务类型停用或服务绑定变更不影响历史事件。
+- 投递始终使用 Outbox 发布的 `target_service`，业务类型停用或服务绑定变更不影响历史事件。
 - 同一申请按 `seq` 串行投递，事件状态正确进入 `COMPLETED/RETRY/DEAD`。
 
 ### 13.5 跨 JVM 扩展测试
 
 - 未配置 `businessApprovalValidation` 或配置为 `false` 时，审批只执行中心通用校验且不调用业务扩展端点。
-- 审批或会签节点配置 `businessApprovalValidation=true` 时，工作流服务通过申请冻结的 `extension_service` 调用业务侧审批校验器。
+- 审批或会签节点配置 `businessApprovalValidation=true` 时，工作流服务通过申请发布的 `extension_service` 调用业务侧审批校验器。
 - 非审批、非会签节点配置 `businessApprovalValidation` 时发布失败。
 - 设计器从后端规则目录读取“同部门人员、部门负责人、直接上级”等可选项。
 - 流程发布拒绝未知 `assigneeRuleCode`、非法 `ruleParams`、错误字段引用和不安全的空办理人策略。
@@ -2100,7 +2100,7 @@ mvn -pl hk-workflow/hk-workflow-service -am -Pworkflow-integration verify
 - 完整表单 JSON 不写入 `ACT_RU_VARIABLE` 或历史变量表。
 - 退回、撤回、转办、委派和终止逐项验证状态、任务和历史记录。
 - 同一业务单据重新发起时创建新申请轮次和新实例，旧实例引用仍可查询。
-- `RETURNED` 状态的原流程重提沿用当前申请和实例；通过新发起接口创建的申请重新冻结当前设计包，轮次号并发分配不重复。
+- `RETURNED` 状态的原流程重提沿用当前申请和实例；通过新发起接口创建的申请重新发布当前设计包，轮次号并发分配不重复。
 - 抄送节点不产生 Flowable 待办，重复进入节点只生成一条来源幂等的系统通知，并从系统消息入口跳转流程详情。
 - 归档 Flowable 历史后，申请详情仍能从 `wf_operation_log` 完整展示时间线。
 
@@ -2137,8 +2137,8 @@ mvn -pl hk-workflow/hk-workflow-service -am -Pworkflow-integration verify
 - 建立 `hk-workflow-core`、`hk-workflow-client-starter`、`hk-workflow-service` 和 `hk-api-workflow`；不创建独立 API、SPI、引擎或服务端 Starter 模块。
 - 实现 `wf_business_definition`、表单/流程版本、申请、操作日志和 Outbox；站内通知复用系统 `sys_notice/sys_notice_read`，动态索引表按需启用。
 - 实现基础表单设计器、动态填写渲染器和申请详情渲染器。
-- 实现草稿保存、发布、复制新版本、停用和版本冻结。
-- 实现前端可视化流程图设计器、BPMN 生成、部署和版本冻结；画布节点展示表单字段绑定、审批人规则和节点权限。
+- 实现草稿保存、发布、复制新版本、停用和版本发布。
+- 实现前端可视化流程图设计器、BPMN 生成、部署和版本发布；画布节点展示表单字段绑定、审批人规则和节点权限。
 - 实现提交、待办、已办、抄送、审批、通过、拒绝、退回与拒绝并退回，并完成动作幂等、时间线与附件鉴权。
 - 实现提交准入表（§8.10）与退回次数上限（`return_count` / `maxReturnCount`）。
 - 实现本地校验器注册、节点可选的远程审批校验、核心审批人规则和可靠流程回调。
@@ -2181,7 +2181,7 @@ WorkflowEvent
 WorkflowExtension SPI
 ```
 
-调用方只声明业务类型和业务数据，不声明扩展服务名；工作流核心根据业务类型执行本地提交 SPI，根据流程节点的 `assigneeRuleCode` 选择内置审批人规则，并仅在节点显式开启时按申请冻结的 `extension_service` 调用业务审批校验 SPI。该边界既保证业务接入简单，也保证工作流模块不反向依赖业务代码。
+调用方只声明业务类型和业务数据，不声明扩展服务名；工作流核心根据业务类型执行本地提交 SPI，根据流程节点的 `assigneeRuleCode` 选择内置审批人规则，并仅在节点显式开启时按申请发布的 `extension_service` 调用业务审批校验 SPI。该边界既保证业务接入简单，也保证工作流模块不反向依赖业务代码。
 
 ---
 
@@ -2192,7 +2192,7 @@ WorkflowExtension SPI
 | 评审项 | 处理结论 | 设计落点 |
 |---|---|---|
 | R-38 Flowable 未验证 | 保留为开发前阻塞门禁，不虚构版本兼容结论 | §8.13、§14 准入阶段 |
-| R-01 审批校验器无执行位置 | 业务 Starter 暴露内部端点；审批/会签节点显式开启后，工作流服务按申请冻结的扩展服务同步调用 | §3.2、§4.2、§8.16、§12.7 |
+| R-01 审批校验器无执行位置 | 业务 Starter 暴露内部端点；审批/会签节点显式开启后，工作流服务按申请发布的扩展服务同步调用 | §3.2、§4.2、§8.16、§12.7 |
 | R-02 跨 JVM 回调未闭环 | 独立 Outbox 投递器调用业务内部端点，不经过消息消费门禁 | §4.2、§7.4、§9.4 |
 | R-30 审批人解析器无执行位置 | 审批人规则收归核心，Flowable TaskListener 按节点 `assigneeRuleCode` 调用核心注册表 | §6.6、§8.16 |
 | R-03 解析器只能有一个 | 不再开放业务解析器；多个内置规则按 `ApprovalRuleCode` 并存，每个编码只对应一个核心实现 | §6.6 |
@@ -2218,7 +2218,7 @@ WorkflowExtension SPI
 | R-33 Flowable 服务名错误 | 删除不存在的服务，identity-link 通过 `TaskService` 管理 | §11.5 |
 | R-32 数据字段不一致 | 事件级 Outbox 补齐 `application_id/next_retry_at`，索引规则与单库模型对齐 | §8.2、§8.10、§9.2 |
 | R-21 排序规则冲突 | 统一采用 SPI `order()` 后按 Bean 名排序 | §6.5、§12.6 |
-| L-01 历史事件受可变绑定影响 | Outbox 冻结 `target_service`、事件版本与顺序号 | §7.4 |
+| L-01 历史事件受可变绑定影响 | Outbox 发布 `target_service`、事件版本与顺序号 | §7.4 |
 | L-02 提交幂等竞态 | 中心事务与唯一键串行化重复请求，只返回已提交最终结果 | §7.3、§7.5 |
 | L-05 抄送无运行闭环 | 抄送不建用户任务，幂等写入系统通知并按节点配置投递站外通道 | §8.16 |
 | L-06 任务列表穿透引擎端口 | 业务分页查询下沉 `WorkflowTaskQueryRepository` | §11.5 |

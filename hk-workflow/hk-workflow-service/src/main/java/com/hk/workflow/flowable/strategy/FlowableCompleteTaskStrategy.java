@@ -46,7 +46,7 @@ public class FlowableCompleteTaskStrategy implements WorkflowTaskActionStrategy 
      * 完成任务并提交最小审批决策变量。
      *
      * @param command 已校验的任务动作命令
-     * @param processInstanceId 申请冻结的流程实例标识
+     * @param processInstanceId 申请发布的流程实例标识
      */
     @Override
     public void execute(WorkflowTaskActionCommand command, String processInstanceId) {

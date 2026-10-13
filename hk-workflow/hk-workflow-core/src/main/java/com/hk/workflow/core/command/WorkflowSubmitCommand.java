@@ -124,7 +124,7 @@ public final class WorkflowSubmitCommand<T> {
     }
 
     /**
-     * 冻结发起人选人结果。
+     * 发布发起人选人结果。
      *
      * @param source 原始选人结果
      * @return 不可变选人结果

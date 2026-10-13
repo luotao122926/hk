@@ -17,7 +17,7 @@ public record WorkflowDataNode(WorkflowFieldDefinition field, String nodeType, O
                                Object displayValue, List<WorkflowDataNode> children) {
 
     /**
-     * 冻结子节点集合。
+     * 发布子节点集合。
      */
     public WorkflowDataNode {
         children = children == null ? List.of() : List.copyOf(children);

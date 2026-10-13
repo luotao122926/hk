@@ -21,7 +21,7 @@ public record WorkflowNotificationMessage(Long applicationId, String eventId, St
                                           Set<String> channels) {
 
     /**
-     * 冻结消息中的接收人和通道集合。
+     * 发布消息中的接收人和通道集合。
      */
     public WorkflowNotificationMessage {
         receiverIds = receiverIds == null ? List.of() : List.copyOf(receiverIds);

@@ -103,7 +103,7 @@ public class WorkflowApplication extends BaseEntity {
     private String returnTargetNode;
 
     /**
-     * 冻结流程版本标识。
+     * 发布流程版本标识。
      */
     private Long processVersionId;
 
@@ -128,7 +128,7 @@ public class WorkflowApplication extends BaseEntity {
     private String requestId;
 
     /**
-     * 申请创建时冻结的业务扩展服务。
+     * 申请创建时发布的业务扩展服务。
      */
     private String extensionService;
 

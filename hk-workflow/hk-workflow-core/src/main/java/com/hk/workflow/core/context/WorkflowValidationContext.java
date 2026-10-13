@@ -37,7 +37,7 @@ public record WorkflowValidationContext(
         List<WorkflowFieldDefinition> fields) {
 
     /**
-     * 冻结上下文中的集合数据。
+     * 发布上下文中的集合数据。
      */
     public WorkflowValidationContext {
         formData = dataJson == null ? Map.of() : JSON.parseObject(dataJson, new TypeReference<>() {});
@@ -47,7 +47,7 @@ public record WorkflowValidationContext(
     }
 
     /**
-     * 冻结发起人选人结果。
+     * 发布发起人选人结果。
      *
      * @param source 原始选人结果
      * @return 不可变选人结果

@@ -42,7 +42,7 @@ public record WorkflowEvent(
         Map<String, Object> payload) {
 
     /**
-     * 冻结事件载荷。
+     * 发布事件载荷。
      */
     public WorkflowEvent {
         payload = payload == null ? Map.of() : Map.copyOf(payload);

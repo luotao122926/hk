@@ -24,7 +24,7 @@ public record SystemNoticePublishDTO(
         String targetUrl) implements Serializable {
 
     /**
-     * 冻结接收用户集合，避免远程调用期间被修改。
+     * 发布接收用户集合，避免远程调用期间被修改。
      */
     public SystemNoticePublishDTO {
         receiverIds = receiverIds == null ? List.of() : List.copyOf(receiverIds);

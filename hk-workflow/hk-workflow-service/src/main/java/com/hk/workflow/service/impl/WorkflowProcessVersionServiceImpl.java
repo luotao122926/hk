@@ -212,7 +212,7 @@ public class WorkflowProcessVersionServiceImpl extends BatchServiceImpl<Workflow
     }
 
     /**
-     * 原子发布流程画布并冻结当前版本的流程模型。
+     * 原子发布流程画布并发布当前版本的流程模型。
      *
      * @param dto 流程版本发布请求
      */

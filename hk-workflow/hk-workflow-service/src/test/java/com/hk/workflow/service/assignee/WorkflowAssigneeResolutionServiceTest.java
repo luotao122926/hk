@@ -35,7 +35,7 @@ import static org.mockito.Mockito.when;
 class WorkflowAssigneeResolutionServiceTest {
 
     /**
-     * 验证会签表达式直接调用解析服务，并按冻结版本解析数字或字符串申请标识。
+     * 验证会签表达式直接调用解析服务，并按发布版本解析数字或字符串申请标识。
      */
     @Test
     void shouldResolveCountersignExpressionUsingApplicationId() {

@@ -96,10 +96,10 @@ public final class WorkflowBranchConditionSupport {
     }
 
     /**
-     * 对申请冻结表单数据计算结构化条件。
+     * 对申请发布表单数据计算结构化条件。
      *
      * @param condition 结构化条件，空条件表示无条件分支
-     * @param data 冻结表单数据
+     * @param data 发布表单数据
      * @return 条件是否成立
      */
     public static boolean matches(JSONObject condition, Map<String, Object> data) {
@@ -110,8 +110,8 @@ public final class WorkflowBranchConditionSupport {
      * 按绑定字段组件区分文本包含与人员成员判断。
      *
      * @param condition 分支条件
-     * @param data 冻结表单数据
-     * @param fieldMetadata 冻结字段元数据
+     * @param data 发布表单数据
+     * @param fieldMetadata 发布字段元数据
      * @return 条件是否成立
      */
     public static boolean matches(JSONObject condition, Map<String, Object> data, JSONObject fieldMetadata) {

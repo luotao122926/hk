@@ -57,7 +57,7 @@ public class WorkflowEventOutbox extends BaseEntity {
     private Integer eventVersion;
 
     /**
-     * 冻结的目标服务。
+     * 发布的目标服务。
      */
     private String targetService;
 

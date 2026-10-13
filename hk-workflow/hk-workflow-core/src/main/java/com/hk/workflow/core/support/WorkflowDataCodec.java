@@ -41,7 +41,7 @@ public final class WorkflowDataCodec {
     /**
      * 按发布字段契约校验业务数据并构造快照。
      *
-     * @param fields 冻结字段定义
+     * @param fields 发布字段定义
      * @param data 实际值
      * @param display 显示值
      * @return 树形字段数据

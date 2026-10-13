@@ -168,7 +168,7 @@ public class FlowableBpmnGenerator {
     }
 
     /**
-     * 将受控连线编译为引擎顺序流，条件值留在冻结模型中进行计算。
+     * 将受控连线编译为引擎顺序流，条件值留在发布模型中进行计算。
      *
      * @param process 流程模型
      * @param edges 连线集合

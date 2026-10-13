@@ -19,7 +19,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 /**
- * 运行时分支必须使用申请冻结的字段与流程版本测试。
+ * 运行时分支必须使用申请发布的字段与流程版本测试。
  *
  * @author hk
  * @date 2026-10-08 15:10:00
@@ -27,7 +27,7 @@ import static org.mockito.Mockito.*;
 class WorkflowBranchConditionResolverTest {
 
     /**
-     * 验证条件来自冻结版本且人员标识不使用子串判断。
+     * 验证条件来自发布版本且人员标识不使用子串判断。
      */
     @Test
     void shouldEvaluateFrozenVersionAndExactPersonnel() {

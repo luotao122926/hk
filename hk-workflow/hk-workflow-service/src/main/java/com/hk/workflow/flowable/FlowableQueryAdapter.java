@@ -169,7 +169,7 @@ public class FlowableQueryAdapter {
     public record WorkflowTaskPage(List<WorkflowTaskListSnapshot> rows, long total) {
 
         /**
-         * 冻结任务快照列表。
+         * 发布任务快照列表。
          */
         public WorkflowTaskPage {
             rows = rows == null ? List.of() : List.copyOf(rows);

@@ -56,7 +56,7 @@ public class FlowableDelegateTaskStrategy implements WorkflowTaskActionStrategy 
      * 将任务委派给指定用户。
      *
      * @param command 已校验的任务动作命令
-     * @param processInstanceId 申请冻结的流程实例标识
+     * @param processInstanceId 申请发布的流程实例标识
      */
     @Override
     public void execute(WorkflowTaskActionCommand command, String processInstanceId) {

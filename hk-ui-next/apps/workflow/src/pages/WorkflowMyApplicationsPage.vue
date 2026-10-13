@@ -37,7 +37,7 @@ onMounted(load)
 
 <template>
   <section class="workflow-page system-standard-page">
-    <header class="workflow-page-header"><div><h1>我的申请</h1><p>查看由当前账号发起的流程与冻结版本。</p></div></header>
+    <header class="workflow-page-header"><div><h1>我的申请</h1><p>查看由当前账号发起的流程与发布版本。</p></div></header>
     <div class="workflow-toolbar workflow-standard-filter system-standard-filter-panel">
       <label class="workflow-filter-field"><span>申请状态</span><SystemSelectField v-model="status" :options="statusOptions" placeholder="全部状态" @change="pageNum = 1; load()"/></label>
       <div class="workflow-standard-actions"><SystemButton variant="query" @click="pageNum = 1; load()">查询</SystemButton><SystemButton variant="ghost" @click="status = ''; pageNum = 1; load()">重置</SystemButton></div>

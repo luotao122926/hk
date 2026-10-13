@@ -21,7 +21,7 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * 冻结流程版本的节点动作策略校验服务。
+ * 发布流程版本的节点动作策略校验服务。
  *
  * @author hk
  * @date 2026-10-13 15:18:19
@@ -54,12 +54,12 @@ public class WorkflowNodePolicyService {
     public void validate(WorkflowApplication application, String nodeCode, WorkflowTaskActionCommand command) {
         WorkflowProcessVersion version = processVersionService.getById(application.getProcessVersionId());
         if (version == null) {
-            throw new ServiceException("申请冻结的流程版本不存在");
+            throw new ServiceException("申请发布的流程版本不存在");
         }
         JSONObject model = WorkflowProcessModelSupport.parse(version.getModelJson());
         JSONObject node = WorkflowProcessModelSupport.findNode(model, nodeCode);
         if (node == null) {
-            throw new ServiceException("当前任务节点不在冻结流程版本中");
+            throw new ServiceException("当前任务节点不在发布流程版本中");
         }
         JSONArray configured = node.getJSONArray(WorkflowModelConstants.ALLOWED_ACTIONS);
         List<WorkflowAction> allowed = configured == null || configured.isEmpty()
@@ -76,7 +76,7 @@ public class WorkflowNodePolicyService {
         }
         if (command.targetNodeCode() != null
                 && WorkflowProcessModelSupport.findNode(model, command.targetNodeCode()) == null) {
-            throw new ServiceException("退回目标节点不在冻结流程版本中");
+            throw new ServiceException("退回目标节点不在发布流程版本中");
         }
     }
 
@@ -90,12 +90,12 @@ public class WorkflowNodePolicyService {
     public Optional<Set<String>> resolveEnterNotificationChannels(WorkflowApplication application, String nodeCode) {
         WorkflowProcessVersion version = processVersionService.getById(application.getProcessVersionId());
         if (version == null) {
-            throw new ServiceException("申请冻结的流程版本不存在");
+            throw new ServiceException("申请发布的流程版本不存在");
         }
         JSONObject model = WorkflowProcessModelSupport.parse(version.getModelJson());
         JSONObject node = WorkflowProcessModelSupport.findNode(model, nodeCode);
         if (node == null) {
-            throw new ServiceException("通知节点不在冻结流程版本中");
+            throw new ServiceException("通知节点不在发布流程版本中");
         }
         JSONObject policy = node.getJSONObject(WorkflowModelConstants.NOTIFICATION_POLICY);
         if (policy != null && Boolean.FALSE.equals(policy.getBoolean(WorkflowModelConstants.ON_ENTER))) {
