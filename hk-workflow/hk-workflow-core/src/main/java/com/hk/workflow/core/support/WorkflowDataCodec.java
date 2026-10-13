@@ -247,13 +247,9 @@ public final class WorkflowDataCodec {
                     }
                     yield value;
                 }
-                case DATE -> {
-                    yield LocalDate.parse(String.valueOf(value)).toString();
-                }
-                case DATETIME -> {
-                    yield LocalDateTime.parse(String.valueOf(value).replace(
-                            WorkflowDataConstants.DATE_TIME_SEPARATOR, WorkflowDataConstants.ISO_DATE_TIME_SEPARATOR)).format(DATE_TIME);
-                }
+                case DATE -> LocalDate.parse(String.valueOf(value)).toString();
+                case DATETIME -> LocalDateTime.parse(String.valueOf(value).replace(
+                        WorkflowDataConstants.DATE_TIME_SEPARATOR, WorkflowDataConstants.ISO_DATE_TIME_SEPARATOR)).format(DATE_TIME);
                 default -> {
                     throw new IllegalArgumentException();
                 }
