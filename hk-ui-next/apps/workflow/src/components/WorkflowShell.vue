@@ -41,29 +41,39 @@ function pageMatchesRoute(page: PermissionPage, routePath: string) {
 }
 
 function findPageContext(resource: PermissionResource | null | undefined, routePath: string): PermissionContext | null {
-  if (!resource) return null
+  if (!resource) {
+    return null
+  }
   const visitPages = (pages: PermissionPage[], system: PermissionSystem, menu: PermissionMenu): PermissionContext | null => {
     for (const page of pages) {
       if (pageMatchesRoute(page, routePath)) {
         return {systemId: system.systemId, menuId: menu.menuId, pageId: page.pageId}
       }
       const nested = visitPages(page.children || [], system, menu)
-      if (nested) return nested
+      if (nested) {
+        return nested
+      }
     }
     return null
   }
   const visitMenus = (menus: PermissionMenu[], system: PermissionSystem): PermissionContext | null => {
     for (const menu of menus) {
       const match = visitPages(menu.pages || [], system, menu)
-      if (match) return match
+      if (match) {
+        return match
+      }
       const nested = visitMenus(menu.children || [], system)
-      if (nested) return nested
+      if (nested) {
+        return nested
+      }
     }
     return null
   }
   for (const system of resource.systems || []) {
     const match = visitMenus(system.menus || [], system)
-    if (match) return match
+    if (match) {
+      return match
+    }
   }
   return null
 }
@@ -116,7 +126,6 @@ const navigation = [
   {to: '/applications', label: '我的申请'},
   {to: '/notifications', label: '通知'},
   {to: '/business-types', label: '流程定义'},
-  {to: '/forms', label: '表单设计'},
   {to: '/processes', label: '流程设计'},
   {to: '/outbox', label: '事件投递'}
 ]

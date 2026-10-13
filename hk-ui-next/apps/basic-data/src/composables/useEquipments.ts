@@ -65,11 +65,21 @@ export function useEquipments() {
         saving.value = true
         dialogError.value = ''
         try {
-            if (!payload.equipmentCode.trim()) throw new Error('请输入设备代码')
-            if (!payload.equipmentName.trim()) throw new Error('请输入设备名称')
-            if (!payload.arrivalTime) throw new Error('请选择到货时间')
-            if (payload.id) await updateEquipment(payload)
-            else await createEquipment(payload)
+            if (!payload.equipmentCode.trim()) {
+              throw new Error('请输入设备代码')
+            }
+            if (!payload.equipmentName.trim()) {
+              throw new Error('请输入设备名称')
+            }
+            if (!payload.arrivalTime) {
+              throw new Error('请选择到货时间')
+            }
+            if (payload.id) {
+              await updateEquipment(payload)
+            }
+            else {
+              await createEquipment(payload)
+            }
             formOpen.value = false
             await fetchEquipments()
         } catch (error) {

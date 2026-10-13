@@ -34,7 +34,9 @@ const summary = computed(() => keyword.value.trim() ? `找到 ${results.value.le
 
 async function positionPanel() {
   await nextTick()
-  if (!open.value || !root.value) return
+  if (!open.value || !root.value) {
+    return
+  }
   const rect = root.value.getBoundingClientRect()
   const width = Math.min(props.collapsed ? 340 : rect.width, window.innerWidth - 16)
   panelStyle.value = {
@@ -49,7 +51,9 @@ function showPanel(focusFloating = false) {
   open.value = true
   activeIndex.value = 0
   void positionPanel()
-  if (focusFloating) void nextTick(() => floatingInput.value?.focus())
+  if (focusFloating) {
+    void nextTick(() => floatingInput.value?.focus())
+  }
 }
 
 function updateKeyword(event: Event) {
@@ -70,7 +74,9 @@ function handleKeydown(event: KeyboardEvent) {
   }
   if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
     event.preventDefault()
-    if (!results.value.length) return
+    if (!results.value.length) {
+      return
+    }
     const offset = event.key === 'ArrowDown' ? 1 : -1
     activeIndex.value = (activeIndex.value + offset + results.value.length) % results.value.length
     return
@@ -83,12 +89,16 @@ function handleKeydown(event: KeyboardEvent) {
 
 function closeOutside(event: PointerEvent) {
   const target = event.target as Node
-  if (root.value?.contains(target) || panel.value?.contains(target)) return
+  if (root.value?.contains(target) || panel.value?.contains(target)) {
+    return
+  }
   open.value = false
 }
 
 function handleViewportChange() {
-  if (open.value) void positionPanel()
+  if (open.value) {
+    void positionPanel()
+  }
 }
 
 watch(() => props.collapsed, () => {

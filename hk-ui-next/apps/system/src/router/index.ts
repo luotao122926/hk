@@ -218,12 +218,6 @@ const router = createRouter({
                     meta: {title: '流程定义', description: '维护工作流业务类型与版本绑定。'}
                 },
                 {
-                    path: 'workflow/forms',
-                    name: 'workflow-forms',
-                    component: getPageComponent('workflow/forms'),
-                    meta: {title: '表单设计', description: '维护工作流表单字段与布局。'}
-                },
-                {
                     path: 'workflow/processes',
                     name: 'workflow-processes',
                     component: getPageComponent('workflow/processes'),
@@ -300,7 +294,9 @@ function requestSessionInfo() {
 }
 
 function refreshSessionInfoInBackground() {
-    if (backgroundRefreshScheduled) return
+    if (backgroundRefreshScheduled) {
+      return
+    }
     backgroundRefreshScheduled = true
     window.requestAnimationFrame(() => {
         void requestSessionInfo()
@@ -386,9 +382,13 @@ router.beforeEach(async (to) => {
         return false
     }
 
-    if (to.path === '/' || to.path === '/workspace') return true
+    if (to.path === '/' || to.path === '/workspace') {
+      return true
+    }
 
-    if (to.path.startsWith('/profile')) return true
+    if (to.path.startsWith('/profile')) {
+      return true
+    }
 
     const routeName = typeof to.name === 'string' ? to.name : undefined
     let permitted = findPermissionPage(resource, to.path, routeName)

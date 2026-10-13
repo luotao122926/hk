@@ -24,15 +24,23 @@ let pollTimer: ReturnType<typeof setTimeout> | undefined
 let requestVersion = 0
 
 const statusText = computed(() => {
-  if (loading.value && !content.value) return '正在读取'
-  if (errorMessage.value) return '读取失败'
+  if (loading.value && !content.value) {
+    return '正在读取'
+  }
+  if (errorMessage.value) {
+    return '读取失败'
+  }
   return completed.value ? '读取完成' : '实时更新'
 })
 
 const executionStatus = computed(() => {
   const code = props.log?.handleCode
-  if (code === 200) return '成功'
-  if (code != null && code > 0) return '失败'
+  if (code === 200) {
+    return '成功'
+  }
+  if (code != null && code > 0) {
+    return '失败'
+  }
   return '处理中'
 })
 
@@ -53,26 +61,36 @@ function resolveErrorMessage(value: unknown) {
 
 function scheduleNextRead(version: number) {
   clearPollTimer()
-  if (!props.open || completed.value || errorMessage.value || version !== requestVersion) return
+  if (!props.open || completed.value || errorMessage.value || version !== requestVersion) {
+    return
+  }
   pollTimer = setTimeout(() => void readNextChunk(version), POLL_INTERVAL_MS)
 }
 
 async function readNextChunk(version: number) {
   const logId = props.log?.id
-  if (!props.open || !logId || loading.value || version !== requestVersion) return
+  if (!props.open || !logId || loading.value || version !== requestVersion) {
+    return
+  }
 
   loading.value = true
   errorMessage.value = ''
   try {
     const response = await getJobLogContent(logId, nextLine.value)
-    if (version !== requestVersion || !props.open || props.log?.id !== logId) return
+    if (version !== requestVersion || !props.open || props.log?.id !== logId) {
+      return
+    }
 
     const data = response.data
     content.value += normalizeLogContent(data?.logContent)
-    if (data?.toLineNum >= nextLine.value) nextLine.value = data.toLineNum + 1
+    if (data?.toLineNum >= nextLine.value) {
+      nextLine.value = data.toLineNum + 1
+    }
     completed.value = data?.end === true
   } catch (error) {
-    if (version === requestVersion && props.open) errorMessage.value = resolveErrorMessage(error)
+    if (version === requestVersion && props.open) {
+      errorMessage.value = resolveErrorMessage(error)
+    }
   } finally {
     if (version === requestVersion) {
       loading.value = false
@@ -89,7 +107,9 @@ function resetAndRead() {
   errorMessage.value = ''
   completed.value = false
   nextLine.value = 1
-  if (props.open && props.log) void readNextChunk(requestVersion)
+  if (props.open && props.log) {
+    void readNextChunk(requestVersion)
+  }
 }
 
 function close() {

@@ -4,6 +4,7 @@ import com.hk.common.core.mybatis.mapper.BatchMapper;
 import com.hk.workflow.domain.WorkflowProcessVersion;
 import com.hk.workflow.domain.dto.WorkflowProcessVersionQueryDTO;
 import com.hk.workflow.domain.vo.WorkflowProcessVersionVO;
+import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
@@ -29,4 +30,24 @@ public interface WorkflowProcessVersionMapper extends BatchMapper<WorkflowProces
      * @return 已发布流程版本列表
      */
     List<WorkflowProcessVersionVO> selectPublishedList();
+
+    /**
+     * 查询指定业务类型当前生效的已发布流程版本。
+     *
+     * @param businessType 工作流业务类型
+     * @return 当前生效流程版本，不存在时返回空
+     */
+    WorkflowProcessVersion selectCurrentPublishedByBusinessType(String businessType);
+
+    /**
+     * 将同一流程定义下的其他已发布版本标记为已替代。
+     *
+     * @param definitionId 流程定义标识
+     * @param currentVersionId 当前发布版本标识
+     * @param status 替代后的状态编码
+     * @return 更新记录数
+     */
+    int supersedePublishedVersions(@Param("definitionId") Long definitionId,
+                                   @Param("currentVersionId") Long currentVersionId,
+                                   @Param("status") String status);
 }

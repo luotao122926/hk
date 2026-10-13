@@ -6,12 +6,12 @@ import {
   parseArrayOptions,
   type ApiDataSourceParam,
   type LabelValue,
-  type WorkflowFormField
+  type WorkflowDataField
 } from '@hk/core'
 import WorkflowFieldRenderer from './WorkflowFieldRenderer.vue'
 
 const props = withDefaults(defineProps<{
-  field: WorkflowFormField
+  field: WorkflowDataField
   modelValue?: unknown
   formData?: Record<string, unknown>
   disabled?: boolean
@@ -37,10 +37,16 @@ function resolveParams(definitions: ApiDataSourceParam[] = []) {
   let ready = true
   definitions.forEach(definition => {
     let value: unknown
-    if (definition.source === 'FIXED') value = definition.value
-    else if (definition.source === 'FORM_FIELD') value = props.formData[definition.sourceField || '']
+    if (definition.source === 'FIXED') {
+      value = definition.value
+    }
+    else if (definition.source === 'FORM_FIELD') {
+      value = props.formData[definition.sourceField || '']
+    }
     if (value === undefined || value === null || value === '') {
-      if (definition.required) ready = false
+      if (definition.required) {
+        ready = false
+      }
       return
     }
     params[definition.name] = Array.isArray(value) ? value[0] : value
@@ -49,7 +55,9 @@ function resolveParams(definitions: ApiDataSourceParam[] = []) {
 }
 
 async function loadOptions() {
-  if (!props.field.dataSource) return
+  if (!props.field.dataSource) {
+    return
+  }
   loading.value = true
   try {
     if (props.field.dataType === 'ARRAY') {
@@ -69,7 +77,9 @@ async function loadOptions() {
 
 function updateValue(value: unknown) {
   emit('update:modelValue', value)
-  if (!['ARRAY', 'ENUM', 'API'].includes(props.field.dataType)) return
+  if (!['ARRAY', 'ENUM', 'API'].includes(props.field.dataType)) {
+    return
+  }
   const selected = Array.isArray(value) ? value : [value]
   const labels = selected.map(item => options.value.find(option => String(option.value) === String(item))?.label ?? String(item))
   emit('update:displayValue', Array.isArray(value) ? labels : labels[0])

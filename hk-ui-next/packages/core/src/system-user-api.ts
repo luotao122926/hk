@@ -114,7 +114,9 @@ export interface UserProfileResponse {
 function toQueryString(query: UserListQuery) {
     const params = new URLSearchParams()
     Object.entries(query).forEach(([key, value]) => {
-        if (value !== undefined && value !== null && value !== '') params.set(key, String(value))
+        if (value !== undefined && value !== null && value !== '') {
+          params.set(key, String(value))
+        }
     })
     return params.toString()
 }

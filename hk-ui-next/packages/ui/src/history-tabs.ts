@@ -28,14 +28,18 @@ export function createHistoryTabsController(storageKey: string): HistoryTabsCont
     // History tabs belong to the current page lifecycle. Do not restore tabs
     // after a browser refresh or a new login session.
     try {
-        if (storageAvailable()) sessionStorage.removeItem(storageKey)
+        if (storageAvailable()) {
+          sessionStorage.removeItem(storageKey)
+        }
     } catch {
         tabs.value = []
     }
 
     function persist() {
         try {
-            if (storageAvailable()) sessionStorage.setItem(storageKey, JSON.stringify(tabs.value))
+            if (storageAvailable()) {
+              sessionStorage.setItem(storageKey, JSON.stringify(tabs.value))
+            }
         } catch {
             // 存储不可用时保留内存中的页签状态。
         }
@@ -44,8 +48,12 @@ export function createHistoryTabsController(storageKey: string): HistoryTabsCont
     function openTab(tab: HistoryTab) {
         const next = [...tabs.value]
         const index = next.findIndex(item => item.id === tab.id)
-        if (index >= 0) next.splice(index, 1, tab)
-        else next.push(tab)
+        if (index >= 0) {
+          next.splice(index, 1, tab)
+        }
+        else {
+          next.push(tab)
+        }
         tabs.value = next
         persist()
     }

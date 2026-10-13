@@ -50,7 +50,9 @@ function scrollActive() {
 }
 
 function escape(event: KeyboardEvent) {
-  if (event.key === 'Escape') closeMenu()
+  if (event.key === 'Escape') {
+    closeMenu()
+  }
 }
 
 watch(() => props.activeId, scrollActive, {immediate: true})

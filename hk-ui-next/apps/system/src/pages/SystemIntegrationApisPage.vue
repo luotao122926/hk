@@ -44,7 +44,9 @@ async function handleReset() {
 }
 
 async function handleDelete(id: string | number, name: string) {
-  if (!await showNotice(`确认删除系统接口“${name}”吗？`)) return
+  if (!await showNotice(`确认删除系统接口“${name}”吗？`)) {
+    return
+  }
   try {
     await removeApi(id)
   } catch (error) {

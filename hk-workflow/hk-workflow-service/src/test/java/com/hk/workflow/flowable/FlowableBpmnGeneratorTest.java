@@ -14,6 +14,7 @@ import org.junit.jupiter.api.Test;
 import java.nio.charset.StandardCharsets;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -21,7 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * 服务端 BPMN 生成器测试。
  *
  * @author hk
- * @date 2026-09-21 18:30:00
+ * @date 2026-10-13 14:16:09
  */
 class FlowableBpmnGeneratorTest {
 
@@ -118,13 +119,14 @@ class FlowableBpmnGeneratorTest {
         String xml = new FlowableBpmnGenerator().generate("joint_apply", 2, model);
 
         assertTrue(xml.contains("multiInstanceLoopCharacteristics"));
-        assertTrue(xml.contains("workflowAssigneeExpressionResolver"));
+        assertTrue(xml.contains("workflowAssigneeResolutionService"));
+        assertFalse(xml.contains("workflowAssigneeExpressionResolver"));
         assertTrue(new String(xml.getBytes(StandardCharsets.UTF_8), StandardCharsets.UTF_8).contains("joint_apply"));
         BpmnModel parsed = new BpmnXMLConverter()
                 .convertToBpmnModel(new StringStreamSource(xml), false, false);
         UserTask task = (UserTask) parsed.getMainProcess().getFlowElement("joint");
         MultiInstanceLoopCharacteristics loop = task.getLoopCharacteristics();
-        assertEquals("${workflowAssigneeExpressionResolver.resolveUsers(execution, 'joint')}",
+        assertEquals("${workflowAssigneeResolutionService.resolve(execution.getVariable('applicationId'), 'joint')}",
                 loop.getInputDataItem());
     }
 }

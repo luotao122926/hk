@@ -27,7 +27,9 @@ async function handleReset() {
 }
 
 async function handleDelete(id: number, toolName: string) {
-  if (await showNotice(`确认删除工具“${toolName}”吗？`)) await removeTool(id)
+  if (await showNotice(`确认删除工具“${toolName}”吗？`)) {
+    await removeTool(id)
+  }
 }
 
 onMounted(fetchTools)

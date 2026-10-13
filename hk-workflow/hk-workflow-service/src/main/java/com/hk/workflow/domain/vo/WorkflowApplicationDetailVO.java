@@ -2,6 +2,7 @@ package com.hk.workflow.domain.vo;
 
 import com.hk.workflow.core.enums.WorkflowAction;
 import com.hk.workflow.core.enums.WorkflowApplicationStatus;
+import com.hk.workflow.core.model.WorkflowDataNode;
 
 import java.util.List;
 import java.util.Map;
@@ -17,12 +18,10 @@ import java.util.Map;
  * @param applicantId       申请人标识
  * @param applicantName     申请人名称
  * @param applicantDeptId   申请人部门标识
- * @param formVersionId     表单版本标识
- * @param formVersionNo     表单版本号
  * @param processVersionId  流程版本标识
  * @param processVersionNo  流程版本号
- * @param formSchema        冻结表单结构
- * @param detailLayout      冻结详情布局
+ * @param detailPageCode    已注册的专用详情页面编码
+ * @param fields            字段配置及存储、展示值树
  * @param data              原始表单数据
  * @param displayData       展示值快照
  * @param fieldPermissions  当前字段权限
@@ -37,8 +36,8 @@ import java.util.Map;
 public record WorkflowApplicationDetailVO(
         String applicationId, String businessType, String businessId, String title,
         WorkflowApplicationStatus status, String applicantId, String applicantName, String applicantDeptId,
-        Long formVersionId, Integer formVersionNo, Long processVersionId, Integer processVersionNo,
-        Map<String, Object> formSchema, Map<String, Object> detailLayout,
+        Long processVersionId, Integer processVersionNo,
+        String detailPageCode, List<WorkflowDataNode> fields,
         Map<String, Object> data, Map<String, Object> displayData,
         Map<String, String> fieldPermissions,
         List<WorkflowCurrentTaskVO> currentTasks,

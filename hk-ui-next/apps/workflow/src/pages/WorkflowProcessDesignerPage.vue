@@ -44,7 +44,6 @@ const {visibleColumns, pageAccess} = useWorkflowTableColumns([
   {code: 'definitionName', label: '定义名称'},
   {code: 'versionNo', label: '流程版本'},
   {code: 'versionStatus', label: '版本状态'},
-  {code: 'formVersionNo', label: '表单版本'},
   {code: 'createTime', label: '创建时间'}
 ])
 const definitionOptions = computed(() => definitionCatalog.value.map(item => ({
@@ -67,7 +66,9 @@ async function load() {
 
 async function handleSearch(values: Record<string, unknown>) {
   Object.keys(query).forEach(key => {
-    if (key !== 'pageNum' && key !== 'pageSize') delete query[key]
+    if (key !== 'pageNum' && key !== 'pageSize') {
+      delete query[key]
+    }
   })
   Object.assign(query, values, {pageNum: 1})
   await load()
@@ -75,7 +76,9 @@ async function handleSearch(values: Record<string, unknown>) {
 
 async function handleReset() {
   Object.keys(query).forEach(key => {
-    if (key !== 'pageNum' && key !== 'pageSize') delete query[key]
+    if (key !== 'pageNum' && key !== 'pageSize') {
+      delete query[key]
+    }
   })
   query.pageNum = 1
   await load()
@@ -160,7 +163,6 @@ onMounted(async () => {
                 <td v-else-if="column.code === 'definitionName'">{{ row.definitionName }}</td>
                 <td v-else-if="column.code === 'versionNo'">v{{ row.versionNo }}</td>
                 <td v-else-if="column.code === 'versionStatus'"><span class="workflow-badge" :class="{'workflow-badge--active': row.versionStatus === 'PUBLISHED'}">{{ getVersionStatusLabel(row.versionStatus) }}</span></td>
-                <td v-else-if="column.code === 'formVersionNo'">{{ row.formVersionNo ? `v${row.formVersionNo}` : '-' }}</td>
                 <td v-else-if="column.code === 'createTime'">{{ formatDisplayTime(row.createTime) }}</td>
               </template>
               <td class="workflow-row-actions system-table-operation-cell">

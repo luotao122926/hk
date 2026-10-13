@@ -101,8 +101,12 @@ export function useSystemMenus() {
     )
 
     async function loadOptions() {
-        if (optionsLoaded) return
-        if (optionsRequest) return optionsRequest
+        if (optionsLoaded) {
+          return
+        }
+        if (optionsRequest) {
+          return optionsRequest
+        }
 
         optionsRequest = (async () => {
             const response = await listSystemOptions()
@@ -135,7 +139,9 @@ export function useSystemMenus() {
 
     async function loadParentOptions(systemId: string | number, excludedMenuId?: string | number) {
         parentOptions.value = []
-        if (!systemId) return
+        if (!systemId) {
+          return
+        }
 
         const response = await getMenuTreeSelect({systemId})
         const menuTree = response.data || []

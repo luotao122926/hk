@@ -69,12 +69,24 @@ export function useItemSubstitutes() {
         saving.value = true
         dialogError.value = ''
         try {
-            if (payload.itemId === undefined) throw new Error('请选择物料')
-            if (payload.substituteItemId === undefined) throw new Error('请选择替代料')
-            if (payload.itemId === payload.substituteItemId) throw new Error('物料与替代料不能相同')
-            if (!payload.effectiveTime) throw new Error('请选择生效时间')
-            if (payload.id) await updateItemSubstitute(payload)
-            else await createItemSubstitute(payload)
+            if (payload.itemId === undefined) {
+              throw new Error('请选择物料')
+            }
+            if (payload.substituteItemId === undefined) {
+              throw new Error('请选择替代料')
+            }
+            if (payload.itemId === payload.substituteItemId) {
+              throw new Error('物料与替代料不能相同')
+            }
+            if (!payload.effectiveTime) {
+              throw new Error('请选择生效时间')
+            }
+            if (payload.id) {
+              await updateItemSubstitute(payload)
+            }
+            else {
+              await createItemSubstitute(payload)
+            }
             formOpen.value = false
             await fetchRows()
         } catch (error) {

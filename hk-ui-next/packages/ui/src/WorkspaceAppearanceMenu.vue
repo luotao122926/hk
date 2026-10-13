@@ -35,7 +35,9 @@ async function save() {
 }
 
 watch(open, (visible) => {
-  if (!visible) resetPreview()
+  if (!visible) {
+    resetPreview()
+  }
 })
 </script>
 

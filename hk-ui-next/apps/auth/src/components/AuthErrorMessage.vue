@@ -28,7 +28,9 @@ function clearCloseTimer() {
 
 function updatePosition() {
   const trigger = triggerRef.value
-  if (!trigger) return
+  if (!trigger) {
+    return
+  }
 
   const rect = trigger.getBoundingClientRect()
   const gap = 8
@@ -47,7 +49,9 @@ function updatePosition() {
 
 async function showFullMessage() {
   clearCloseTimer()
-  if (!overflowed.value) return
+  if (!overflowed.value) {
+    return
+  }
   open.value = true
   await nextTick()
   updatePosition()

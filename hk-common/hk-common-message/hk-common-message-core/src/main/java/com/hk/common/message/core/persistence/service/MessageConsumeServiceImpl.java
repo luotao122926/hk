@@ -34,8 +34,12 @@ public class MessageConsumeServiceImpl implements IMessageConsumeService {
     @Override
     public MessageConsumeClaim claim(MessageEnvelope envelope) {
         MessageOutbox row = outboxMapper.selectOne(new LambdaQueryWrapper<MessageOutbox>().eq(MessageOutbox::getDeliveryId, envelope.getDeliveryId()));
-        if (row == null) return MessageConsumeClaim.DUPLICATE;
-        if (!Boolean.TRUE.equals(row.getConsumeRequired())) return MessageConsumeClaim.NOT_REQUIRED;
+        if (row == null) {
+            return MessageConsumeClaim.DUPLICATE;
+        }
+        if (!Boolean.TRUE.equals(row.getConsumeRequired())) {
+            return MessageConsumeClaim.NOT_REQUIRED;
+        }
         int count = outboxMapper.update(null, new LambdaUpdateWrapper<MessageOutbox>()
                 .eq(MessageOutbox::getDeliveryId, envelope.getDeliveryId()).eq(MessageOutbox::getConsumeStatus, CONSUME_STATUS_PENDING)
                 .set(MessageOutbox::getConsumeStatus, CONSUME_STATUS_PROCESSING));

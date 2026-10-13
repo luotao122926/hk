@@ -9,8 +9,12 @@ const choices: Array<{type: WorkflowProcessNode['nodeType']; label: string; icon
   {type: 'CONDITION', label: '条件分支', icon: '⑂'}, {type: 'PARALLEL', label: '并行分支', icon: '⋔'}
 ]
 const style = computed(() => ({left: `${Math.max(8, Math.min(props.x, window.innerWidth - 328))}px`, top: `${Math.max(8, Math.min(props.y, window.innerHeight - 168))}px`}))
-function outside(event: PointerEvent) { if (!(event.target as HTMLElement).closest('.workflow-connection-menu')) emit('close') }
-function key(event: KeyboardEvent) { if (event.key === 'Escape') emit('close') }
+function outside(event: PointerEvent) { if (!(event.target as HTMLElement).closest('.workflow-connection-menu')) {
+  emit('close')
+} }
+function key(event: KeyboardEvent) { if (event.key === 'Escape') {
+  emit('close')
+} }
 onMounted(() => { document.addEventListener('pointerdown', outside); document.addEventListener('keydown', key) })
 onUnmounted(() => { document.removeEventListener('pointerdown', outside); document.removeEventListener('keydown', key) })
 </script>

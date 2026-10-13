@@ -1,20 +1,55 @@
 package com.hk.workflow.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.hk.common.core.exception.ServiceException;
+import com.hk.workflow.core.enums.WorkflowAction;
+import com.hk.workflow.core.enums.WorkflowEventType;
+import com.hk.workflow.domain.WorkflowApplication;
 import com.hk.workflow.domain.WorkflowEventOutbox;
 import com.hk.workflow.domain.dto.WorkflowEventOutboxDTO;
 import com.hk.workflow.domain.enums.WorkflowOutboxStatus;
 import com.hk.workflow.domain.vo.WorkflowEventOutboxVO;
 
 import java.util.List;
+import java.util.Map;
 
 /**
- * 工作流事件发件箱持久化服务。
+ * 工作流事件发件箱业务服务。
  *
  * @author hk
- * @date 2026-09-28 12:08:12
+ * @date 2026-10-13 14:43:28
  */
 public interface IWorkflowEventOutboxService extends IService<WorkflowEventOutbox> {
+
+    /**
+     * 在流程结束事务内保存回调事件，事务提交后触发投递。
+     *
+     * @param application 申请根记录
+     * @param eventType 事件类型
+     * @param taskId 任务标识，可为空
+     * @param operatorId 操作人标识
+     * @param action 审批动作，可为空
+     * @param payload 事件扩展载荷
+     * @throws ServiceException 事件不是流程结束类型时抛出
+     */
+    void enqueueCompletion(WorkflowApplication application, WorkflowEventType eventType,
+                           String taskId, String operatorId, WorkflowAction action,
+                           Map<String, Object> payload);
+
+    /**
+     * 投递尚未完成的流程结束回调，并记录完成或失败状态。
+     *
+     * @param record 待投递事件
+     */
+    void dispatch(WorkflowEventOutbox record);
+
+    /**
+     * 校验事件状态和重试配置后，人工重新投递尚未完成的事件。
+     *
+     * @param id 发件箱记录标识
+     * @throws ServiceException 事件不存在、已完成或重试功能未启用时抛出
+     */
+    void retry(Long id);
 
     /**
      * 按条件查询工作流事件发件箱。

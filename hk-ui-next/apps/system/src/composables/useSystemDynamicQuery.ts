@@ -16,11 +16,21 @@ function isEmptyQueryValue(value: unknown) {
 
 function resolveControlType(column: PermissionColumn): SystemQueryControlType {
     const dataType = String(column.dataType || 'STRING').toUpperCase()
-    if (dataType === 'NUMBER') return 'number'
-    if (dataType === 'ENUM' || dataType === 'ARRAY' || dataType === 'API' || dataType === 'BOOLEAN') return 'select'
-    if (dataType === 'DATE' || dataType === 'DATA') return 'date'
-    if (dataType === 'DATA_INTERVAL') return 'date-range'
-    if (dataType === 'DATETIME') return 'datetime-local'
+    if (dataType === 'NUMBER') {
+      return 'number'
+    }
+    if (dataType === 'ENUM' || dataType === 'ARRAY' || dataType === 'API' || dataType === 'BOOLEAN') {
+      return 'select'
+    }
+    if (dataType === 'DATE' || dataType === 'DATA') {
+      return 'date'
+    }
+    if (dataType === 'DATA_INTERVAL') {
+      return 'date-range'
+    }
+    if (dataType === 'DATETIME') {
+      return 'datetime-local'
+    }
     return 'text'
 }
 
@@ -72,14 +82,18 @@ export function useSystemDynamicQuery<T extends Record<string, unknown>>(
     const permissionReady = computed(() => Boolean(pageAccess?.value.loaded))
     const availableFields = computed(() => {
         const access = pageAccess?.value
-        if (!access?.loaded) return []
+        if (!access?.loaded) {
+          return []
+        }
         const seen = new Set<string>()
         return [...access.columns]
             .sort((left, right) => (left.orderNum ?? 0) - (right.orderNum ?? 0)
                 || Number(left.columnId) - Number(right.columnId))
             .filter(column => {
                 const code = String(column.code || '').trim()
-                if (!code || seen.has(code)) return false
+                if (!code || seen.has(code)) {
+                  return false
+                }
                 seen.add(code)
                 return true
             })
@@ -92,7 +106,9 @@ export function useSystemDynamicQuery<T extends Record<string, unknown>>(
     const selectionCustomized = ref(false)
 
     function synchronizeSelection() {
-        if (!permissionReady.value) return
+        if (!permissionReady.value) {
+          return
+        }
         const available = new Set<string>(availableFields.value.map(field => field.code))
         const selected = selectedCodes.value.filter(code => available.has(code))
         const associationCodes = new Set(pageAccess?.value.associationColumnCodes || [])
@@ -126,7 +142,9 @@ export function useSystemDynamicQuery<T extends Record<string, unknown>>(
     }
 
     function prepareSearch() {
-        if ('pageNum' in query) (query as Record<string, unknown>).pageNum = 1
+        if ('pageNum' in query) {
+          (query as Record<string, unknown>).pageNum = 1
+        }
         return buildRequestBody()
     }
 
@@ -146,11 +164,21 @@ export function useSystemDynamicQuery<T extends Record<string, unknown>>(
         const stateKey = field.optionStateKey || dataSource
         // 依赖字段为空时仍然请求数据源，后端按缺少筛选参数返回全部选项。
         // 这样页面管理的菜单编号、父页面不会因为系统编号未输入/未选中而没有候选数据。
-        if (!dataSource) return
-        if (field.dataType === 'ARRAY') return
-        if (field.dataType !== 'API' && loadedStateKeys.get(code) === stateKey) return
-        if (loadingCodes.has(code) || loadingMoreCodes.has(code)) return
-        if (loadMore && hasMoreCodes.get(code) !== true) return
+        if (!dataSource) {
+          return
+        }
+        if (field.dataType === 'ARRAY') {
+          return
+        }
+        if (field.dataType !== 'API' && loadedStateKeys.get(code) === stateKey) {
+          return
+        }
+        if (loadingCodes.has(code) || loadingMoreCodes.has(code)) {
+          return
+        }
+        if (loadMore && hasMoreCodes.get(code) !== true) {
+          return
+        }
         const loadingSet = loadMore ? loadingMoreCodes : loadingCodes
         loadingSet.add(code)
         try {
@@ -162,7 +190,9 @@ export function useSystemDynamicQuery<T extends Record<string, unknown>>(
                 optionByCode.set(code, [...new Map(merged.map(item => [String(item.value), item])).values()])
                 apiPages.set(code, result.pageNum)
                 hasMoreCodes.set(code, result.hasMore)
-            } else optionByCode.set(code, await getCommonEnumOptions(dataSource, enumServicePrefix))
+            } else {
+              optionByCode.set(code, await getCommonEnumOptions(dataSource, enumServicePrefix))
+            }
             loadedStateKeys.set(code, stateKey)
         } finally {
             loadingSet.delete(code)
@@ -178,7 +208,9 @@ export function useSystemDynamicQuery<T extends Record<string, unknown>>(
     }
 
     function loadMoreOptions(field: SystemQueryFieldDefinition<T>) {
-        if (field.dataType !== 'API') return Promise.resolve()
+        if (field.dataType !== 'API') {
+          return Promise.resolve()
+        }
         return loadOptions(field, true)
     }
 

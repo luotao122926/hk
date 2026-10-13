@@ -59,13 +59,17 @@ function slotDeclarations(nodes: VNode[]): Array<{ id?: unknown; names?: unknown
 
 const hasVisibleItems = computed(() => {
   const state = access?.value
-  if (!state) return true
+  if (!state) {
+    return true
+  }
   const declarations = slotDeclarations((slots.default?.() || []).filter(isVNode))
   return declarations.some(item => isSystemButtonDeclarationAllowed(item.id, item.names, item.ignored, state))
 })
 
 async function updatePosition() {
-  if (!open.value || !triggerRef.value) return
+  if (!open.value || !triggerRef.value) {
+    return
+  }
 
   const triggerRect = triggerRef.value.getBoundingClientRect()
   menuStyle.value = {
@@ -85,7 +89,9 @@ async function updatePosition() {
 
 async function filterMenu() {
   await nextTick()
-  if (!menuRef.value || !access?.value) return
+  if (!menuRef.value || !access?.value) {
+    return
+  }
   const items = [...menuRef.value.querySelectorAll<HTMLElement>('button, a[href], [role="button"]')]
   items.forEach(item => {
     item.style.display = isSystemButtonAllowed(item, access.value) ? '' : 'none'
@@ -106,19 +112,25 @@ function closeMenu() {
 
 function handleDocumentPointerDown(event: PointerEvent) {
   const target = event.target as Node
-  if (triggerRef.value?.contains(target) || menuRef.value?.contains(target)) return
+  if (triggerRef.value?.contains(target) || menuRef.value?.contains(target)) {
+    return
+  }
   closeMenu()
 }
 
 function handleDocumentKeydown(event: KeyboardEvent) {
-  if (event.key !== 'Escape' || !open.value) return
+  if (event.key !== 'Escape' || !open.value) {
+    return
+  }
   closeMenu()
   triggerRef.value?.focus()
 }
 
 function handleMenuClick(event: MouseEvent) {
   const target = (event.target as HTMLElement).closest('button, a')
-  if (!target || target.matches(':disabled, [aria-disabled="true"]')) return
+  if (!target || target.matches(':disabled, [aria-disabled="true"]')) {
+    return
+  }
   closeMenu()
 }
 

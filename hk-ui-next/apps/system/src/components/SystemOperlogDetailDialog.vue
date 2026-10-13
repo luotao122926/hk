@@ -54,7 +54,9 @@ const hasVisibleFields = computed(() => hasBasicFields.value
     || canShowError.value)
 
 function formatJson(value?: string) {
-  if (!value) return '无数据'
+  if (!value) {
+    return '无数据'
+  }
   try {
     return JSON.stringify(JSON.parse(value), null, 2)
   } catch {

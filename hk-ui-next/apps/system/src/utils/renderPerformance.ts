@@ -70,7 +70,9 @@ function logStartupResources(mainReadyAt: number) {
 }
 
 export function installRenderPerformance(app: App, router: Router) {
-    if (!isPerformanceLoggingEnabled()) return
+    if (!isPerformanceLoggingEnabled()) {
+      return
+    }
 
     const appStartedAt = performance.now()
     const mountStarts = new WeakMap<object, number>()
@@ -86,7 +88,9 @@ export function installRenderPerformance(app: App, router: Router) {
         },
         mounted() {
             const startedAt = mountStarts.get(this)
-            if (startedAt === undefined) return
+            if (startedAt === undefined) {
+              return
+            }
             const duration = performance.now() - startedAt
             if (duration >= COMPONENT_WARN_MS) {
                 logDuration('组件挂载', componentName(this as TimedComponent), duration, COMPONENT_WARN_MS)
@@ -98,7 +102,9 @@ export function installRenderPerformance(app: App, router: Router) {
         },
         updated() {
             const startedAt = updateStarts.get(this)
-            if (startedAt === undefined) return
+            if (startedAt === undefined) {
+              return
+            }
             const duration = performance.now() - startedAt
             if (duration >= COMPONENT_WARN_MS) {
                 logDuration('组件更新', componentName(this as TimedComponent), duration, COMPONENT_WARN_MS)

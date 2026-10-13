@@ -30,7 +30,9 @@ const active = computed(() => String(props.modelValue) === String(props.activeVa
 const currentLabel = computed(() => active.value ? props.activeLabel : props.inactiveLabel)
 
 function toggle() {
-  if (props.disabled) return
+  if (props.disabled) {
+    return
+  }
   const value = active.value ? props.inactiveValue : props.activeValue
   emit('update:modelValue', value)
   emit('change', value)

@@ -1,5 +1,8 @@
 package com.hk.workflow.service.notification;
 
+import com.hk.workflow.constant.WorkflowNotificationConstants;
+import com.hk.workflow.domain.enums.WorkflowOrganizationQueryType;
+
 import com.hk.common.core.constant.SecurityConstants;
 import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.message.core.enums.MessageChannelType;
@@ -23,25 +26,10 @@ import java.util.Locale;
  * 工作流通知发布服务，立即尽力投递系统站内通知和站外消息，并隔离通知异常。
  *
  * @author hk
- * @date 2026-09-23 15:01:52
+ * @date 2026-10-13 15:18:19
  */
 @Service
 public class WorkflowNotificationPublisher {
-
-    /**
-     * 工作流通知消息业务类型。
-     */
-    public static final String MESSAGE_BUSINESS_TYPE = "WORKFLOW_NOTIFICATION";
-
-    /**
-     * 流程配置中的系统站内通知通道。
-     */
-    public static final String IN_APP_CHANNEL = "IN_APP";
-
-    /**
-     * 系统通知来源类型。
-     */
-    private static final String SYSTEM_NOTICE_SOURCE_TYPE = "WORKFLOW";
 
     private static final Logger LOGGER = LoggerFactory.getLogger(WorkflowNotificationPublisher.class);
 
@@ -75,12 +63,12 @@ public class WorkflowNotificationPublisher {
         }
         try {
             SystemNoticePublishDTO request = new SystemNoticePublishDTO(
-                    SYSTEM_NOTICE_SOURCE_TYPE,
+                    WorkflowNotificationConstants.SYSTEM_NOTICE_SOURCE_TYPE,
                     message.applicationId() + ":" + message.notificationType() + ":" + message.eventId(),
                     message.title(),
                     message.content(),
                     message.receiverIds(),
-                    "/hk/workflow/applications/" + message.applicationId());
+                    WorkflowNotificationConstants.DETAIL_URL_PREFIX + message.applicationId());
             try {
                 AjaxResult<Boolean> response = messageService.publish(request);
                 if (!AjaxResult.isSuccess(response) || !Boolean.TRUE.equals(response.getData())) {
@@ -90,7 +78,7 @@ public class WorkflowNotificationPublisher {
                 logFailure(message, exception);
             }
             List<String> externalChannels = message.channels().stream()
-                    .filter(channel -> !IN_APP_CHANNEL.equalsIgnoreCase(channel))
+                    .filter(channel -> !WorkflowNotificationConstants.IN_APP_CHANNEL.equalsIgnoreCase(channel))
                     .sorted().toList();
             if (externalChannels.isEmpty()) {
                 return;
@@ -98,7 +86,7 @@ public class WorkflowNotificationPublisher {
             List<WorkflowOrganizationUserVO> users;
             try {
                 WorkflowOrganizationQuery organizationQuery = new WorkflowOrganizationQuery(
-                        "USERS", message.receiverIds(), List.of(), List.of(), null, null, null, null);
+                        WorkflowOrganizationQueryType.USERS.name(), message.receiverIds(), List.of(), List.of(), null, null, null, null);
                 AjaxResult<List<WorkflowOrganizationUserVO>> response = remoteUserService.resolveWorkflowOrganization(
                         organizationQuery, SecurityConstants.INNER);
                 if (!AjaxResult.isSuccess(response) || response.getData() == null) {
@@ -121,9 +109,15 @@ public class WorkflowNotificationPublisher {
                     MessageTarget target = new MessageTarget(channel, sendType, false);
                     List<String> receivers = users.stream()
                             .map(user -> switch (target.channel()) {
-                                case MAIL -> user.getEmail();
-                                case SMS -> user.getPhoneNumber();
-                                default -> user.getUserId();
+                                case MAIL -> {
+                                    yield user.getEmail();
+                                }
+                                case SMS -> {
+                                    yield user.getPhoneNumber();
+                                }
+                                default -> {
+                                    yield user.getUserId();
+                                }
                             })
                             .filter(value -> value != null && !value.isBlank())
                             .map(String::trim)
@@ -136,8 +130,8 @@ public class WorkflowNotificationPublisher {
                     }
                     messagePublisher.publish(MessageCommand.builder()
                             .messageId(message.eventId())
-                            .businessType(MESSAGE_BUSINESS_TYPE)
-                            .topic("workflow.notification." + message.notificationType().toLowerCase(Locale.ROOT))
+                            .businessType(WorkflowNotificationConstants.MESSAGE_BUSINESS_TYPE)
+                            .topic(WorkflowNotificationConstants.TOPIC_PREFIX + message.notificationType().toLowerCase(Locale.ROOT))
                             .title(message.title())
                             .content(message.content())
                             .payload(message)

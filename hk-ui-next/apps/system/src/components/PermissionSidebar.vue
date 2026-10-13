@@ -91,7 +91,9 @@ async function selectSearchResult(item: SystemPageSearchItem) {
       && element.dataset.pageId === String(item.page.pageId)
   )
   target?.scrollIntoView({behavior: 'smooth', block: 'center'})
-  if (locateTimer !== null) window.clearTimeout(locateTimer)
+  if (locateTimer !== null) {
+    window.clearTimeout(locateTimer)
+  }
   locateTimer = window.setTimeout(() => {
     locatedPageId.value = ''
     locateTimer = null
@@ -107,7 +109,9 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
-  if (locateTimer !== null) window.clearTimeout(locateTimer)
+  if (locateTimer !== null) {
+    window.clearTimeout(locateTimer)
+  }
 })
 </script>
 

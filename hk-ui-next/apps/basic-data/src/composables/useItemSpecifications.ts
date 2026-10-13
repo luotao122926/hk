@@ -67,10 +67,18 @@ export function useItemSpecifications() {
         saving.value = true
         dialogError.value = ''
         try {
-            if (payload.itemId === undefined) throw new Error('请选择物料')
-            if (!payload.specification.trim()) throw new Error('请输入规格')
-            if (payload.id) await updateItemSpecification(payload)
-            else await createItemSpecification(payload)
+            if (payload.itemId === undefined) {
+              throw new Error('请选择物料')
+            }
+            if (!payload.specification.trim()) {
+              throw new Error('请输入规格')
+            }
+            if (payload.id) {
+              await updateItemSpecification(payload)
+            }
+            else {
+              await createItemSpecification(payload)
+            }
             formOpen.value = false
             await fetchRows()
         } catch (error) {

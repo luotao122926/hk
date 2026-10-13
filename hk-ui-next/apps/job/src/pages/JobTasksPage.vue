@@ -67,7 +67,9 @@ async function load() {
 
 async function handleSearch(body: Record<string, unknown>) {
   Object.keys(query).forEach((key) => {
-    if (key !== 'pageNum' && key !== 'pageSize') delete query[key]
+    if (key !== 'pageNum' && key !== 'pageSize') {
+      delete query[key]
+    }
   })
   Object.assign(query, body)
   query.pageNum = 1
@@ -76,7 +78,9 @@ async function handleSearch(body: Record<string, unknown>) {
 
 async function handleReset() {
   Object.keys(query).forEach((key) => {
-    if (key !== 'pageNum' && key !== 'pageSize') delete query[key]
+    if (key !== 'pageNum' && key !== 'pageSize') {
+      delete query[key]
+    }
   })
   query.pageNum = 1
   await load()
@@ -97,7 +101,9 @@ function openEditForm(row: JobInfoRow) {
 }
 
 function closeForm() {
-  if (saving.value) return
+  if (saving.value) {
+    return
+  }
   formOpen.value = false
   formError.value = ''
 }
@@ -109,7 +115,9 @@ function handleExecutorChange(value: string | number | Array<string | number> | 
 
 function handleScheduleTypeChange(value: string | number | Array<string | number> | null) {
   const scheduleType = String(value || '')
-  if (!scheduleType || scheduleType === form.scheduleType) return
+  if (!scheduleType || scheduleType === form.scheduleType) {
+    return
+  }
   form.scheduleType = scheduleType
   form.scheduleConf = scheduleType === 'CRON' ? '0 * * * * ?' : scheduleType === 'FIX_RATE' ? '60' : ''
 }
@@ -134,7 +142,9 @@ async function submitForm() {
     formError.value = '固定频率必须为大于 0 的整数秒数'
     return
   }
-  if (form.scheduleType === 'NONE') form.scheduleConf = ''
+  if (form.scheduleType === 'NONE') {
+    form.scheduleConf = ''
+  }
   form.jobGroup = jobGroup
   saving.value = true
   try {
@@ -150,7 +160,9 @@ async function submitForm() {
 
 async function changeStatus(action: 'start' | 'stop' | 'delete', row: JobInfoRow) {
   const label = action === 'delete' ? '删除' : action === 'start' ? '启动' : '停止'
-  if (!await showNotice(`确认${label}任务“${row.name}”吗？`)) return
+  if (!await showNotice(`确认${label}任务“${row.name}”吗？`)) {
+    return
+  }
   try {
     await operateJob(action, row.id || 0)
     await load()

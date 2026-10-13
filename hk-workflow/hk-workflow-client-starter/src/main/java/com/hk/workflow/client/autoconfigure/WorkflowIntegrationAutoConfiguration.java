@@ -3,7 +3,11 @@ package com.hk.workflow.client.autoconfigure;
 import com.hk.common.core.constant.ServiceNameConstants;
 import com.hk.workflow.api.WorkflowApi;
 import com.hk.workflow.client.service.WorkflowIntegrationService;
+import com.hk.workflow.client.service.WorkflowSubmissionClient;
+import com.hk.workflow.client.support.WorkflowDataDefinition;
 import com.hk.workflow.client.support.WorkflowContextFactory;
+import com.hk.workflow.client.support.WorkflowDataCollector;
+import java.util.List;
 import com.hk.workflow.core.registry.WorkflowExtensionRegistry;
 import com.hk.workflow.core.registry.WorkflowExtensionRegistryFactory;
 import com.hk.workflow.core.spi.WorkflowCallback;
@@ -48,8 +52,18 @@ public class WorkflowIntegrationAutoConfiguration {
      */
     @Bean
     @ConditionalOnMissingBean
-    public WorkflowContextFactory workflowContextFactory() {
-        return new WorkflowContextFactory();
+    public WorkflowContextFactory workflowContextFactory(WorkflowDataCollector collector) {
+        return new WorkflowContextFactory(collector);
+    }
+
+    /**
+     * 注册业务对象字段注解采集能力。
+     * @return 业务对象采集器
+     */
+    @Bean
+    @ConditionalOnMissingBean
+    public WorkflowDataCollector workflowDataCollector() {
+        return new WorkflowDataCollector();
     }
 
     /**
@@ -76,7 +90,23 @@ public class WorkflowIntegrationAutoConfiguration {
     @Bean
     @ConditionalOnMissingBean
     public WorkflowIntegrationService workflowIntegrationService(
-            WorkflowExtensionRegistry registry) {
-        return new WorkflowIntegrationService(registry);
+            WorkflowExtensionRegistry registry, WorkflowDataCollector collector,
+            List<WorkflowDataDefinition> definitions) {
+        return new WorkflowIntegrationService(registry, collector, definitions);
+    }
+
+    /**
+     * 注册业务对象提交入口。
+     *
+     * @param factory 上下文工厂
+     * @param registry 业务扩展注册中心
+     * @param api 工作流远程接口
+     * @return 提交客户端
+     */
+    @Bean
+    @ConditionalOnMissingBean
+    public WorkflowSubmissionClient workflowSubmissionClient(
+            WorkflowContextFactory factory, WorkflowExtensionRegistry registry, WorkflowApi api) {
+        return new WorkflowSubmissionClient(factory, registry, api);
     }
 }

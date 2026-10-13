@@ -1,5 +1,7 @@
 package com.hk.workflow.domain.process;
 
+import com.hk.workflow.constant.WorkflowModelConstants;
+
 import com.hk.common.core.exception.ServiceException;
 import com.hk.workflow.core.enums.WorkflowNodeType;
 
@@ -13,7 +15,7 @@ import java.util.Set;
  * 工作流模型图结构与可达性校验器。
  *
  * @author hk
- * @date 2026-09-23 16:02:13
+ * @date 2026-10-13 15:18:19
  */
 final class WorkflowProcessGraphValidator {
 
@@ -42,19 +44,19 @@ final class WorkflowProcessGraphValidator {
             }
             String role = gatewayRoles.get(nodeId);
             boolean gateway = Set.of(WorkflowNodeType.CONDITION, WorkflowNodeType.PARALLEL).contains(nodeType);
-            if (role != null && (!gateway || !Set.of("SPLIT", "JOIN", "ROUTE").contains(role))) {
+            if (role != null && (!gateway || !Set.of(WorkflowModelConstants.GATEWAY_SPLIT, WorkflowModelConstants.GATEWAY_JOIN, WorkflowModelConstants.GATEWAY_ROUTE).contains(role))) {
                 throw new ServiceException("分支编排角色非法: " + nodeId);
             }
             if (gateway) {
                 int inCount = incoming.get(nodeId).size();
                 int outCount = outgoing.get(nodeId).size();
-                if ("ROUTE".equals(role) && (inCount != 1 || outCount != 1)) {
+                if (WorkflowModelConstants.GATEWAY_ROUTE.equals(role) && (inCount != 1 || outCount != 1)) {
                     throw new ServiceException("条件路径节点必须为单入单出: " + nodeId);
                 }
-                if ("JOIN".equals(role) && (inCount < 2 || outCount != 1)) {
+                if (WorkflowModelConstants.GATEWAY_JOIN.equals(role) && (inCount < 2 || outCount != 1)) {
                     throw new ServiceException("汇合节点至少需要两条入线且只能有一条出线: " + nodeId);
                 }
-                if ((role == null || "SPLIT".equals(role)) && outCount < 2) {
+                if ((role == null || WorkflowModelConstants.GATEWAY_SPLIT.equals(role)) && outCount < 2) {
                     throw new ServiceException("分支节点至少需要两条出线: " + nodeId);
                 }
             }

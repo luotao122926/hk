@@ -56,7 +56,9 @@ async function load() {
 
 async function handleSearch(body: Record<string, unknown>) {
   Object.keys(query).forEach((key) => {
-    if (key !== 'pageNum' && key !== 'pageSize') delete query[key]
+    if (key !== 'pageNum' && key !== 'pageSize') {
+      delete query[key]
+    }
   })
   Object.assign(query, body)
   query.pageNum = 1
@@ -65,7 +67,9 @@ async function handleSearch(body: Record<string, unknown>) {
 
 async function handleReset() {
   Object.keys(query).forEach((key) => {
-    if (key !== 'pageNum' && key !== 'pageSize') delete query[key]
+    if (key !== 'pageNum' && key !== 'pageSize') {
+      delete query[key]
+    }
   })
   query.pageNum = 1
   await load()
@@ -86,7 +90,9 @@ function openEditForm(row: JobGroupRow) {
 }
 
 function closeForm() {
-  if (saving.value) return
+  if (saving.value) {
+    return
+  }
   formOpen.value = false
   formError.value = ''
 }
@@ -110,7 +116,9 @@ async function submitForm() {
 }
 
 async function removeExecutor(row: JobGroupRow) {
-  if (!await showNotice(`确认删除执行器“${row.name}”吗？`)) return
+  if (!await showNotice(`确认删除执行器“${row.name}”吗？`)) {
+    return
+  }
   try {
     await deleteJobGroup(row.id || 0)
     await load()

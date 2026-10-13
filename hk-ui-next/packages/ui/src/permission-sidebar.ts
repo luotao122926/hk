@@ -52,7 +52,9 @@ function indexPages(pages: PermissionPage[], inferredParentId = '0', seen = new 
     const result: IndexedPage[] = []
     pages.forEach((page) => {
         const pageId = String(page.pageId)
-        if (seen.has(pageId)) return
+        if (seen.has(pageId)) {
+          return
+        }
         seen.add(pageId)
         const declaredParentId = String(page.parentId || '0')
         const parentId = declaredParentId === '0' ? inferredParentId : declaredParentId
@@ -82,7 +84,9 @@ function buildPageEntries(pages: PermissionPage[]) {
     const visited = new Set<string>()
     const append = (entry: IndexedPage, depth: number, ancestorIds: string[]) => {
         const pageId = String(entry.page.pageId)
-        if (visited.has(pageId)) return
+        if (visited.has(pageId)) {
+          return
+        }
         visited.add(pageId)
         const pageChildren = children.get(pageId) || []
         result.push({page: entry.page, depth, hasChildren: pageChildren.length > 0, ancestorIds})
@@ -155,7 +159,9 @@ export function usePermissionSidebarSearch(
     const keyword = shallowRef('')
     const pageIndex = computed<PermissionSidebarSearchItem[]>(() => {
         const system = toValue(systemSource)
-        if (!system) return []
+        if (!system) {
+          return []
+        }
         return indexMenus(toValue(menusSource) || []).flatMap(({menu, ancestors: menuAncestors}) => {
             const pageEntries = buildPageEntries(menu.pages || [])
             const pageMap = new Map(pageEntries.map((entry) => [String(entry.page.pageId), entry.page]))

@@ -12,7 +12,9 @@ const nodes: Array<{type: WorkflowProcessNode['nodeType']; label: string}> = [
 ]
 
 function startDrag(event: DragEvent, type: WorkflowProcessNode['nodeType']) {
-  if (!event.dataTransfer) return
+  if (!event.dataTransfer) {
+    return
+  }
   event.dataTransfer.effectAllowed = 'copy'
   event.dataTransfer.setData('application/x-hk-workflow-node', type)
 }

@@ -368,8 +368,9 @@ public final class CronExpression implements Serializable, Cloneable {
         // the second immediately following it.
         while (difference == 1000) {
             newDate = getTimeAfter(lastDate);
-            if(newDate == null)
+            if(newDate == null) {
                 break;
+            }
 
             difference = newDate.getTime() - lastDate.getTime();
 
@@ -664,8 +665,9 @@ public final class CronExpression implements Serializable, Cloneable {
             return i;
         } else if (c == 'L') {
 
-            if(type < DAY_OF_MONTH)
+            if(type < DAY_OF_MONTH) {
                 throw new ParseException("'L' not expected in seconds, minutes or hours fields.", i);
+            }
 
             i++;
             if (type == DAY_OF_WEEK) {
@@ -679,8 +681,9 @@ public final class CronExpression implements Serializable, Cloneable {
                     if (c == '-') {
                         ValueSet vs = getValue(0, s, i + 1);
                         int offset = vs.value;
-                        if (offset > MAX_LAST_DAY_OFFSET)
+                        if (offset > MAX_LAST_DAY_OFFSET) {
                             throw new ParseException("Offset from last day must be <= " + MAX_LAST_DAY_OFFSET, i + 1);
+                        }
                         dom -= offset;
                         i = vs.pos;
                     }
@@ -750,8 +753,9 @@ public final class CronExpression implements Serializable, Cloneable {
 
         if (c == 'L') {
             if (type == DAY_OF_WEEK) {
-                if(val < 1 || val > 7)
+                if(val < 1 || val > 7) {
                     throw new ParseException("Day-of-Week values must be between 1 and 7", -1);
+                }
                 lastDayOfWeek = true;
             } else {
                 throw new ParseException("'L' option is not valid here. (pos=" + i + ")", i);
@@ -766,8 +770,9 @@ public final class CronExpression implements Serializable, Cloneable {
             if (type != DAY_OF_MONTH) {
                 throw new ParseException("'W' option is not valid here. (pos=" + i + ")", i);
             }
-            if(val > 31)
+            if(val > 31) {
                 throw new ParseException("The 'W' option does not make sense with values larger than 31 (max number of days in a month)", i);
+            }
             nearestWeekdays.add(val);
             i++;
             return i;
@@ -1563,8 +1568,9 @@ public final class CronExpression implements Serializable, Cloneable {
         // check if it's satisfiable at all
         Date date = new Date(min);
         Date after = getTimeAfter(date);
-        if (after == null || after.getTime() >= end)
-            return null; // there are no after-times before end
+        if (after == null || after.getTime() >= end) {
+            return null;
+        } // there are no after-times before end
         // from this point forward min's time-after is always less than end,
         // and max's time-after is always equal to or greater than end
         // so we just need to shrink the interval until they meet.
@@ -1586,10 +1592,11 @@ public final class CronExpression implements Serializable, Cloneable {
             long mid = (min + max) >>> 1;
             date.setTime(mid);
             after = getTimeAfter(date);
-            if (after != null && after.getTime() < end)
+            if (after != null && after.getTime() < end) {
                 min = mid;
-            else
+            } else {
                 max = mid;
+            }
         }
         date.setTime(max - max % 1000); // round to second
         return date;

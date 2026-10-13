@@ -28,9 +28,15 @@ function operationLabel(value?: string) {
 }
 
 function fileSize(value?: number) {
-  if (!value) return '-'
-  if (value < 1024) return `${value} B`
-  if (value < 1024 * 1024) return `${(value / 1024).toFixed(1)} KB`
+  if (!value) {
+    return '-'
+  }
+  if (value < 1024) {
+    return `${value} B`
+  }
+  if (value < 1024 * 1024) {
+    return `${(value / 1024).toFixed(1)} KB`
+  }
   return `${(value / 1024 / 1024).toFixed(1)} MB`
 }
 

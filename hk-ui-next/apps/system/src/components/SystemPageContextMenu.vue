@@ -17,16 +17,22 @@ const emit = defineEmits<{
 const menu = useTemplateRef<HTMLElement>('menu')
 
 function closeOnOutsidePointer(event: PointerEvent) {
-  if (!props.open || menu.value?.contains(event.target as Node)) return
+  if (!props.open || menu.value?.contains(event.target as Node)) {
+    return
+  }
   emit('close')
 }
 
 function closeOnEscape(event: KeyboardEvent) {
-  if (props.open && event.key === 'Escape') emit('close')
+  if (props.open && event.key === 'Escape') {
+    emit('close')
+  }
 }
 
 function closeOnViewportChange() {
-  if (props.open) emit('close')
+  if (props.open) {
+    emit('close')
+  }
 }
 
 onMounted(() => {

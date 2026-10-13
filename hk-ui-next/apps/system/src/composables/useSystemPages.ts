@@ -69,8 +69,12 @@ export function useSystemPages() {
     let systemOptionsRequest: Promise<void> | null = null
 
     async function loadSystemOptions() {
-        if (systemOptionsLoaded) return
-        if (systemOptionsRequest) return systemOptionsRequest
+        if (systemOptionsLoaded) {
+          return
+        }
+        if (systemOptionsRequest) {
+          return systemOptionsRequest
+        }
 
         systemOptionsRequest = (async () => {
             const response = await listSystemOptions()
@@ -176,7 +180,9 @@ export function useSystemPages() {
     async function changeCopySystem(systemId: string | number | null) {
         copyMenuOptions.value = []
         copyErrorMessage.value = ''
-        if (!systemId) return
+        if (!systemId) {
+          return
+        }
         try {
             const response = await getMenuTreeSelect({systemId})
             copyMenuOptions.value = flattenMenuOptions(response.data || [])

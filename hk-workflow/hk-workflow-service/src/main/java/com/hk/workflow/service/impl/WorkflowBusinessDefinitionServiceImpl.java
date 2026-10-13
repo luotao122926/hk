@@ -1,5 +1,8 @@
 package com.hk.workflow.service.impl;
 
+import com.hk.common.core.enums.CommonStatus;
+import com.hk.workflow.constant.WorkflowPersistenceConstants;
+
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.mybatis.service.BatchServiceImpl;
@@ -22,7 +25,7 @@ import java.util.Locale;
  * 工作流业务定义服务实现。
  *
  * @author hk
- * @date 2026-10-08 11:01:10
+ * @date 2026-10-13 15:18:19
  */
 @Service
 public class WorkflowBusinessDefinitionServiceImpl
@@ -66,6 +69,17 @@ public class WorkflowBusinessDefinitionServiceImpl
     }
 
     /**
+     * 查询并锁定业务定义，保证同一业务类型的发布操作串行执行。
+     *
+     * @param id 业务类型记录标识
+     * @return 被锁定的业务定义，不存在时返回空
+     */
+    @Override
+    public WorkflowBusinessDefinition selectByIdForUpdate(Long id) {
+        return baseMapper.selectByIdForUpdate(id);
+    }
+
+    /**
      * 新增业务类型。
      *
      * @param dto 业务类型请求
@@ -84,7 +98,7 @@ public class WorkflowBusinessDefinitionServiceImpl
         validateUnique(entity);
         entity.setVersion(0);
         if (entity.getStatus() == null) {
-            entity.setStatus("0");
+            entity.setStatus(CommonStatus.ENABLED.getCode());
         }
         entity.setCreateBy(SecurityUtils.getUsername());
         return save(entity);
@@ -130,7 +144,7 @@ public class WorkflowBusinessDefinitionServiceImpl
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean updateStatus(Long id, String status, Integer version) {
-        if (!"0".equals(status) && !"1".equals(status)) {
+        if (!CommonStatus.ENABLED.getCode().equals(status) && !CommonStatus.DISABLED.getCode().equals(status)) {
             throw new ServiceException("业务类型状态只能为0或1");
         }
         if (id == null || version == null) {
@@ -154,7 +168,10 @@ public class WorkflowBusinessDefinitionServiceImpl
      * @throws ServiceException 任一编码重复时抛出
      */
     private void validateUnique(WorkflowBusinessDefinition entity) {
-        if (baseMapper.countDuplicateCode("definition_code", entity.getDefinitionCode(), entity.getId()) > 0) {
+        if (baseMapper.countDuplicateBusinessType(entity.getBusinessType(), entity.getId()) > 0) {
+            throw new ServiceException("一个业务类型只能绑定一个流程定义");
+        }
+        if (baseMapper.countDuplicateCode(WorkflowPersistenceConstants.DEFINITION_CODE_COLUMN, entity.getDefinitionCode(), entity.getId()) > 0) {
             throw new ServiceException("流程定义编码已存在");
         }
     }

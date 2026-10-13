@@ -562,11 +562,21 @@ public class RoleServiceImpl extends BatchServiceImpl<RoleMapper, Role> implemen
                     }
                 }
             }
-            if (!systems.isEmpty()) roleSystemMapper.batchRoleSystem(systems);
-            if (!menus.isEmpty()) roleMenuMapper.batchRoleMenu(menus);
-            if (!pages.isEmpty()) rolePageMapper.batchRolePage(pages);
-            if (!buttons.isEmpty()) roleBtnMapper.batchRoleBtn(buttons);
-            if (!columns.isEmpty()) roleColumnMapper.batchRoleColumn(columns);
+            if (!systems.isEmpty()) {
+                roleSystemMapper.batchRoleSystem(systems);
+            }
+            if (!menus.isEmpty()) {
+                roleMenuMapper.batchRoleMenu(menus);
+            }
+            if (!pages.isEmpty()) {
+                rolePageMapper.batchRolePage(pages);
+            }
+            if (!buttons.isEmpty()) {
+                roleBtnMapper.batchRoleBtn(buttons);
+            }
+            if (!columns.isEmpty()) {
+                roleColumnMapper.batchRoleColumn(columns);
+            }
             return;
         }
         insertRoleSystem(role);
@@ -582,7 +592,9 @@ public class RoleServiceImpl extends BatchServiceImpl<RoleMapper, Role> implemen
                         relation.setMenuId(item.getMenuId());
                         return relation;
                     }).toList();
-            if (!menus.isEmpty()) roleMenuMapper.batchRoleMenu(menus);
+            if (!menus.isEmpty()) {
+                roleMenuMapper.batchRoleMenu(menus);
+            }
         }
     }
 
@@ -621,7 +633,9 @@ public class RoleServiceImpl extends BatchServiceImpl<RoleMapper, Role> implemen
 
     private String scopeKey(Long systemId, Long menuId, Long pageId, Object... resource) {
         String key = scopeKey(systemId, menuId);
-        if (pageId != null) key += "/page:" + pageId;
+        if (pageId != null) {
+            key += "/page:" + pageId;
+        }
         if (resource.length > 0) {
             String type = resource[0] instanceof String ? (String) resource[0] : "btn";
             Object id = resource[0] instanceof String && resource.length > 1 ? resource[1] : resource[0];

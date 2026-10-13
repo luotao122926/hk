@@ -27,7 +27,9 @@ public class AuthLogic {
 
     public void logout() {
         String token = SecurityUtils.getToken();
-        if (token != null) logoutByToken(token);
+        if (token != null) {
+            logoutByToken(token);
+        }
     }
 
     public void logoutByToken(String token) {
@@ -40,9 +42,13 @@ public class AuthLogic {
 
     public LoginUser getLoginUser() {
         String token = SecurityUtils.getToken();
-        if (token == null) throw new NotLoginException("No token was provided");
+        if (token == null) {
+            throw new NotLoginException("No token was provided");
+        }
         LoginUser loginUser = SecurityUtils.getLoginUser();
-        if (loginUser == null) throw new NotLoginException("Invalid token");
+        if (loginUser == null) {
+            throw new NotLoginException("Invalid token");
+        }
         return loginUser;
     }
 
@@ -59,27 +65,39 @@ public class AuthLogic {
     }
 
     public void checkRole(String role) {
-        if (!hasRole(role)) throw new NotRoleException(role);
+        if (!hasRole(role)) {
+            throw new NotRoleException(role);
+        }
     }
 
     public void checkRole(RequiresRoles annotation) {
-        if (annotation.logical() == Logical.AND) checkRoleAnd(annotation.value());
-        else checkRoleOr(annotation.value());
+        if (annotation.logical() == Logical.AND) {
+            checkRoleAnd(annotation.value());
+        }
+        else {
+            checkRoleOr(annotation.value());
+        }
     }
 
     public void checkRoleAnd(String... roles) {
         Set<String> roleList = getRoleList();
         for (String role : roles) {
-            if (!hasRole(roleList, role)) throw new NotRoleException(role);
+            if (!hasRole(roleList, role)) {
+                throw new NotRoleException(role);
+            }
         }
     }
 
     public void checkRoleOr(String... roles) {
         Set<String> roleList = getRoleList();
         for (String role : roles) {
-            if (hasRole(roleList, role)) return;
+            if (hasRole(roleList, role)) {
+                return;
+            }
         }
-        if (roles.length > 0) throw new NotRoleException(roles);
+        if (roles.length > 0) {
+            throw new NotRoleException(roles);
+        }
     }
 
     public Set<String> getRoleList() {

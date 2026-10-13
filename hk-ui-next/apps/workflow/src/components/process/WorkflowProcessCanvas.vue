@@ -30,7 +30,9 @@ const bounds = computed(() => ({
 }))
 const connections = computed(() => props.edges.flatMap((edge, index) => {
   const source = nodeMap.value.get(edge.source), target = nodeMap.value.get(edge.target)
-  if (!source || !target) return []
+  if (!source || !target) {
+    return []
+  }
   const a = position(source), b = position(target)
   const x1 = a.x + PROCESS_CARD_WIDTH / 2, y1 = a.y + nodeHeight(source)
   const x2 = b.x + PROCESS_CARD_WIDTH / 2, y2 = b.y
@@ -54,41 +56,57 @@ async function changeZoom(value: number) {
   zoom.value = Math.max(25, Math.min(200, value))
   menu.value = null
   await nextTick()
-  if (element && center) element.scrollTo(Math.max(0, center.x * scale.value - element.clientWidth / 2), Math.max(0, center.y * scale.value - element.clientHeight / 2))
+  if (element && center) {
+    element.scrollTo(Math.max(0, center.x * scale.value - element.clientWidth / 2), Math.max(0, center.y * scale.value - element.clientHeight / 2))
+  }
 }
 function activateDrop(event: DragEvent) {
-  if (props.readOnly || !Array.from(event.dataTransfer?.types || []).includes('application/x-hk-workflow-node')) return
+  if (props.readOnly || !Array.from(event.dataTransfer?.types || []).includes('application/x-hk-workflow-node')) {
+    return
+  }
   event.preventDefault(); dropActive.value = true
 }
 function dropNode(event: DragEvent) {
-  if (props.readOnly || !canvasRef.value) return
+  if (props.readOnly || !canvasRef.value) {
+    return
+  }
   const type = event.dataTransfer?.getData('application/x-hk-workflow-node') as WorkflowProcessNode['nodeType']
-  if (!['APPROVAL', 'COUNTERSIGN', 'CC', 'CONDITION', 'PARALLEL'].includes(type)) return
+  if (!['APPROVAL', 'COUNTERSIGN', 'CC', 'CONDITION', 'PARALLEL'].includes(type)) {
+    return
+  }
   event.preventDefault()
   const p = point(event)
   emit('add-node', {type, position: {x: Math.max(8, p.x - 100), y: Math.max(8, p.y - 42)}})
   dropActive.value = false
 }
 function beginDrag(event: PointerEvent, node: WorkflowProcessNode) {
-  if (props.readOnly || connecting.value || event.button !== 0 || !canvasRef.value) return
+  if (props.readOnly || connecting.value || event.button !== 0 || !canvasRef.value) {
+    return
+  }
   const p = point(event), current = position(node), element = event.currentTarget as HTMLElement
   dragging.value = {nodeId: node.nodeId, offsetX: p.x - current.x, offsetY: p.y - current.y, element}
   element.setPointerCapture(event.pointerId)
 }
 function drag(event: PointerEvent) {
-  if (!dragging.value || !canvasRef.value) return
+  if (!dragging.value || !canvasRef.value) {
+    return
+  }
   const p = point(event), state = dragging.value
   emit('update:nodes', props.nodes.map(node => node.nodeId === state.nodeId ? {...node, position: {x: Math.max(8, p.x - state.offsetX), y: Math.max(8, p.y - state.offsetY)}} : node))
 }
 function endDrag(event: PointerEvent) {
-  if (dragging.value?.element.hasPointerCapture(event.pointerId)) dragging.value.element.releasePointerCapture(event.pointerId)
+  if (dragging.value?.element.hasPointerCapture(event.pointerId)) {
+    dragging.value.element.releasePointerCapture(event.pointerId)
+  }
   dragging.value = null
 }
 function selectNode(index: number, node: WorkflowProcessNode) {
   menu.value = null
   if (connecting.value) {
     if (!connectSource.value) { connectSource.value = node.nodeId; emit('select', index); return }
-    if (connectSource.value !== node.nodeId && !props.edges.some(edge => edge.source === connectSource.value && edge.target === node.nodeId)) emit('update-edges', [...props.edges, {source: connectSource.value, target: node.nodeId}])
+    if (connectSource.value !== node.nodeId && !props.edges.some(edge => edge.source === connectSource.value && edge.target === node.nodeId)) {
+      emit('update-edges', [...props.edges, {source: connectSource.value, target: node.nodeId}])
+    }
     connecting.value = false; connectSource.value = undefined
   }
   emit('select', index)
@@ -96,13 +114,17 @@ function selectNode(index: number, node: WorkflowProcessNode) {
 function summary(node: WorkflowProcessNode) {
   if (node.gatewayRole === 'ROUTE') {
     const edge = props.edges.find(item => item.id === node.branchEdgeId)
-    if (edge?.defaultFlow) return '其他条件未满足时进入此路径'
+    if (edge?.defaultFlow) {
+      return '其他条件未满足时进入此路径'
+    }
     return edge?.condition ? `${edge.condition.field} ${operators[edge.condition.operator]} ${String(edge.condition.value ?? '')}` : '请设置条件'
   }
   return props.rules.find(rule => rule.code === node.assigneeRuleCode)?.name || node.assigneeDisplay || '点击配置'
 }
 function openMenu(event: MouseEvent, edgeIndex: number) {
-  if (props.readOnly) return
+  if (props.readOnly) {
+    return
+  }
   const rect = (event.currentTarget as HTMLElement).getBoundingClientRect()
   menu.value = {edgeIndex, x: rect.right + 8, y: rect.top}
 }

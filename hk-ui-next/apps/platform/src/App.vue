@@ -31,7 +31,9 @@ function redirectToLogin() {
     return
   }
   const redirect = createCurrentLoginRedirect()
-  if (redirect) loginUrl.searchParams.set('redirect', redirect)
+  if (redirect) {
+    loginUrl.searchParams.set('redirect', redirect)
+  }
   window.location.replace(loginUrl.href)
 }
 

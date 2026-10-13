@@ -76,15 +76,21 @@ watch(
 
 function collectKeys(node: TreeNode, keys: string[] = []) {
   keys.push(String(node.id))
-  for (const child of node.children || []) collectKeys(child, keys)
+  for (const child of node.children || []) {
+    collectKeys(child, keys)
+  }
   return keys
 }
 
 function togglePageNode(node: TreeNode, checked: boolean) {
   const next = new Set(localPageCheckedKeys)
   for (const key of collectKeys(node)) {
-    if (checked) next.add(key)
-    else next.delete(key)
+    if (checked) {
+      next.add(key)
+    }
+    else {
+      next.delete(key)
+    }
   }
   localPageCheckedKeys.splice(0, localPageCheckedKeys.length, ...next)
 }

@@ -16,7 +16,9 @@ const hasMore = shallowRef(false)
 const pageNum = shallowRef(0)
 
 async function loadMore() {
-  if (loading.value || (pageNum.value > 0 && !hasMore.value)) return
+  if (loading.value || (pageNum.value > 0 && !hasMore.value)) {
+    return
+  }
   loading.value = true
   try {
     const response = await getCommonApiOptions(`${runtimeEnv.prefixes.system}/user/options`, pageNum.value + 1)

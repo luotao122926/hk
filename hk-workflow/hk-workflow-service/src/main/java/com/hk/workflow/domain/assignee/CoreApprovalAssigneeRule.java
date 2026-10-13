@@ -1,5 +1,8 @@
 package com.hk.workflow.domain.assignee;
 
+import com.hk.workflow.constant.WorkflowAssigneeConstants;
+import com.hk.workflow.domain.enums.WorkflowOrganizationQueryType;
+
 import com.hk.common.core.exception.ServiceException;
 import com.hk.workflow.core.enums.ApprovalRuleCode;
 import com.hk.workflow.core.enums.WorkflowNodeType;
@@ -12,13 +15,13 @@ import java.util.*;
  * 参数化的内置审批人规则实现。
  *
  * @author hk
- * @date 2026-09-21 18:30:00
+ * @date 2026-10-13 15:18:19
  */
 public final class CoreApprovalAssigneeRule implements ApprovalAssigneeRule {
 
     private static final Set<String> OPTIONAL_PARAMETERS = Set.of(
-            "departmentScope", "emptyStrategy", "includeDirectManager",
-            "minCount", "maxCount", "leaderLevel");
+            WorkflowAssigneeConstants.DEPARTMENT_SCOPE, WorkflowAssigneeConstants.EMPTY_STRATEGY, WorkflowAssigneeConstants.INCLUDE_DIRECT_MANAGER,
+            WorkflowAssigneeConstants.MIN_COUNT, WorkflowAssigneeConstants.MAX_COUNT, WorkflowAssigneeConstants.LEADER_LEVEL);
     private final ApprovalRuleDescriptor descriptor;
     private final OrganizationDirectoryPort organizationDirectory;
 
@@ -66,23 +69,23 @@ public final class CoreApprovalAssigneeRule implements ApprovalAssigneeRule {
         }
         for (String key : descriptor.parameterSchema().keySet()) {
             boolean sameDepartmentFilter = code() == ApprovalRuleCode.SAME_DEPARTMENT_USERS
-                    && Set.of("roleIds", "postIds").contains(key);
+                    && Set.of(WorkflowAssigneeConstants.ROLE_IDS, WorkflowAssigneeConstants.POST_IDS).contains(key);
             if (!OPTIONAL_PARAMETERS.contains(key) && !sameDepartmentFilter && !hasValue(values.get(key))) {
                 throw new IllegalArgumentException("审批人规则缺少参数: " + key);
             }
             validateParameterType(key, descriptor.parameterSchema().get(key), values.get(key));
         }
-        String emptyStrategy = text(values.get("emptyStrategy"));
-        if (emptyStrategy != null && !"FAIL".equals(emptyStrategy)) {
+        String emptyStrategy = text(values.get(WorkflowAssigneeConstants.EMPTY_STRATEGY));
+        if (emptyStrategy != null && !WorkflowAssigneeConstants.EMPTY_FAIL.equals(emptyStrategy)) {
             throw new IllegalArgumentException("首期审批人为空策略只支持 FAIL");
         }
         if (code() == ApprovalRuleCode.SAME_DEPARTMENT_USERS
-                && strings(values.get("roleIds")).isEmpty() && strings(values.get("postIds")).isEmpty()) {
+                && strings(values.get(WorkflowAssigneeConstants.ROLE_IDS)).isEmpty() && strings(values.get(WorkflowAssigneeConstants.POST_IDS)).isEmpty()) {
             throw new IllegalArgumentException("同部门人员规则必须至少配置角色或岗位");
         }
         if (code() == ApprovalRuleCode.STARTER_SELECTED) {
-            int min = integer(values.get("minCount"), 1);
-            int max = integer(values.get("maxCount"), min);
+            int min = integer(values.get(WorkflowAssigneeConstants.MIN_COUNT), 1);
+            int max = integer(values.get(WorkflowAssigneeConstants.MAX_COUNT), min);
             if (min < 1 || max < min) {
                 throw new IllegalArgumentException("发起人选人人数范围非法");
             }
@@ -90,29 +93,51 @@ public final class CoreApprovalAssigneeRule implements ApprovalAssigneeRule {
     }
 
     /**
-     * @param context 运行上下文 @param parameters 规则参数 @return 审批人标识
+     * 解析规则配置对应的有效审批人。
+     *
+     * @param context 运行上下文
+     * @param parameters 规则参数
+     * @return 审批人标识集合
      */
     @Override
     public List<String> resolve(ApprovalRuleContext context, Map<String, Object> parameters) {
         validateConfig(parameters);
         Map<String, Object> values = parameters == null ? Map.of() : parameters;
         List<String> resolved = switch (code()) {
-            case SPECIFIED_USERS -> validUsers(strings(values.get("userIds")));
-            case ROLE_USERS -> directory("ROLE_USERS", List.of(), strings(values.get("roleIds")), List.of(),
+            case SPECIFIED_USERS -> {
+                yield validUsers(strings(values.get(WorkflowAssigneeConstants.USER_IDS)));
+            }
+            case ROLE_USERS -> {
+                yield directory(WorkflowOrganizationQueryType.ROLE_USERS.name(), List.of(), strings(values.get(WorkflowAssigneeConstants.ROLE_IDS)), List.of(),
                     scopedDepartment(context, values), null, null, null);
-            case POST_USERS -> directory("POST_USERS", List.of(), List.of(), strings(values.get("postIds")),
+            }
+            case POST_USERS -> {
+                yield directory(WorkflowOrganizationQueryType.POST_USERS.name(), List.of(), List.of(), strings(values.get(WorkflowAssigneeConstants.POST_IDS)),
                     scopedDepartment(context, values), null, null, null);
-            case SAME_DEPARTMENT_USERS -> directory("DEPARTMENT_USERS", List.of(), strings(values.get("roleIds")),
-                    strings(values.get("postIds")), sourceDepartment(context, values), null, null, null);
-            case DEPARTMENT_LEADER -> directory("DEPARTMENT_LEADERS", List.of(), List.of(), List.of(),
-                    sourceDepartment(context, values), null, integer(values.get("leaderLevel"), 1), true);
-            case DIRECT_MANAGER -> directory("MANAGERS", List.of(), List.of(), List.of(), null,
+            }
+            case SAME_DEPARTMENT_USERS -> {
+                yield directory(WorkflowOrganizationQueryType.DEPARTMENT_USERS.name(), List.of(), strings(values.get(WorkflowAssigneeConstants.ROLE_IDS)),
+                    strings(values.get(WorkflowAssigneeConstants.POST_IDS)), sourceDepartment(context, values), null, null, null);
+            }
+            case DEPARTMENT_LEADER -> {
+                yield directory(WorkflowOrganizationQueryType.DEPARTMENT_LEADERS.name(), List.of(), List.of(), List.of(),
+                    sourceDepartment(context, values), null, integer(values.get(WorkflowAssigneeConstants.LEADER_LEVEL), 1), true);
+            }
+            case DIRECT_MANAGER -> {
+                yield directory(WorkflowOrganizationQueryType.MANAGERS.name(), List.of(), List.of(), List.of(), null,
                     sourceUser(context, values), 1, true);
-            case MULTI_LEVEL_MANAGER -> directory("MANAGERS", List.of(), List.of(), List.of(), null,
-                    context.applicantId(), integer(values.get("levels"), 1),
-                    booleanValue(values.get("includeDirectManager"), true));
-            case STARTER_SELECTED -> starterSelected(context, values);
-            case FORM_FIELD_USERS -> validUsers(strings(context.formData().get(text(values.get("fieldKey")))));
+            }
+            case MULTI_LEVEL_MANAGER -> {
+                yield directory(WorkflowOrganizationQueryType.MANAGERS.name(), List.of(), List.of(), List.of(), null,
+                    context.applicantId(), integer(values.get(WorkflowAssigneeConstants.LEVELS), 1),
+                    booleanValue(values.get(WorkflowAssigneeConstants.INCLUDE_DIRECT_MANAGER), true));
+            }
+            case STARTER_SELECTED -> {
+                yield starterSelected(context, values);
+            }
+            case FORM_FIELD_USERS -> {
+                yield validUsers(strings(context.formData().get(text(values.get(WorkflowAssigneeConstants.FIELD_KEY)))));
+            }
         };
         List<String> result = new ArrayList<>(new LinkedHashSet<>(resolved));
         if (result.isEmpty()) {
@@ -121,21 +146,47 @@ public final class CoreApprovalAssigneeRule implements ApprovalAssigneeRule {
         return List.copyOf(result);
     }
 
+    /**
+     * 读取并校验发起人预选的审批人。
+     *
+     * @param context 申请运行上下文
+     * @param values 规则参数
+     * @return 有效审批人集合
+     */
     private List<String> starterSelected(ApprovalRuleContext context, Map<String, Object> values) {
-        String key = text(values.get("selectionKey"));
+        String key = text(values.get(WorkflowAssigneeConstants.SELECTION_KEY));
         List<String> selected = context.starterSelections().getOrDefault(key, List.of());
-        int min = integer(values.get("minCount"), 1);
-        int max = integer(values.get("maxCount"), min);
+        int min = integer(values.get(WorkflowAssigneeConstants.MIN_COUNT), 1);
+        int max = integer(values.get(WorkflowAssigneeConstants.MAX_COUNT), min);
         if (selected.size() < min || selected.size() > max) {
             throw new ServiceException("发起人选人人数不符合流程配置: " + key);
         }
         return validUsers(selected);
     }
 
+    /**
+     * 通过组织目录筛选有效的用户标识。
+     *
+     * @param userIds 待校验用户集合
+     * @return 有效审批人集合
+     */
     private List<String> validUsers(List<String> userIds) {
-        return directory("USERS", userIds, List.of(), List.of(), null, null, null, null);
+        return directory(WorkflowOrganizationQueryType.USERS.name(), userIds, List.of(), List.of(), null, null, null, null);
     }
 
+    /**
+     * 按受控查询类型解析组织目录用户。
+     *
+     * @param type 组织查询类型
+     * @param users 用户集合
+     * @param roles 角色集合
+     * @param posts 岗位集合
+     * @param departmentId 部门标识
+     * @param userId 上级查询的起点用户
+     * @param levels 查询层级
+     * @param includeDirect 是否包含直属上级
+     * @return 审批人标识集合
+     */
     private List<String> directory(String type, List<String> users, List<String> roles, List<String> posts,
                                    String departmentId, String userId, Integer levels, Boolean includeDirect) {
         OrganizationDirectoryPort.OrganizationQuery query = new OrganizationDirectoryPort.OrganizationQuery(
@@ -144,37 +195,64 @@ public final class CoreApprovalAssigneeRule implements ApprovalAssigneeRule {
                 .map(OrganizationDirectoryPort.OrganizationUser::userId).toList();
     }
 
+    /**
+     * 读取按申请人部门限定的筛选范围。
+     *
+     * @param context 申请运行上下文
+     * @param values 规则参数
+     * @return 筛选部门标识，未限定时为空
+     */
     private static String scopedDepartment(ApprovalRuleContext context, Map<String, Object> values) {
-        return "APPLICANT_DEPARTMENT".equals(text(values.get("departmentScope")))
+        return WorkflowAssigneeConstants.APPLICANT_DEPARTMENT.equals(text(values.get(WorkflowAssigneeConstants.DEPARTMENT_SCOPE)))
                 ? context.applicantDeptId() : null;
     }
 
+    /**
+     * 从申请人或业务字段解析部门来源。
+     *
+     * @param context 申请运行上下文
+     * @param values 规则参数
+     * @return 部门标识
+     */
     private static String sourceDepartment(ApprovalRuleContext context, Map<String, Object> values) {
-        String source = text(values.get("source"));
-        if (source == null || "APPLICANT_DEPARTMENT".equals(source) || "APPLICANT".equals(source)) {
+        String source = text(values.get(WorkflowAssigneeConstants.SOURCE));
+        if (source == null || WorkflowAssigneeConstants.APPLICANT_DEPARTMENT.equals(source) || WorkflowAssigneeConstants.APPLICANT.equals(source)) {
             return context.applicantDeptId();
         }
-        String fieldKey = text(values.get("departmentFieldKey"));
+        String fieldKey = text(values.get(WorkflowAssigneeConstants.DEPARTMENT_FIELD_KEY));
         Object value = fieldKey == null ? context.formData().get(source) : context.formData().get(fieldKey);
         return text(value);
     }
 
+    /**
+     * 从申请人或业务字段解析用户来源。
+     *
+     * @param context 申请运行上下文
+     * @param values 规则参数
+     * @return 用户标识
+     */
     private static String sourceUser(ApprovalRuleContext context, Map<String, Object> values) {
-        String source = text(values.get("source"));
-        if (source == null || "APPLICANT".equals(source)) {
+        String source = text(values.get(WorkflowAssigneeConstants.SOURCE));
+        if (source == null || WorkflowAssigneeConstants.APPLICANT.equals(source)) {
             return context.applicantId();
         }
-        String fieldKey = text(values.get("userFieldKey"));
+        String fieldKey = text(values.get(WorkflowAssigneeConstants.USER_FIELD_KEY));
         Object value = fieldKey == null ? context.formData().get(source) : context.formData().get(fieldKey);
         return text(value);
     }
 
+    /**
+     * 将单值、数组或集合转换为用户标识集合。
+     *
+     * @param value 待转换值
+     * @return 非空用户标识集合
+     */
     private static List<String> strings(Object value) {
         if (value == null) {
             return List.of();
         }
         if (value instanceof Collection<?> collection) {
-            return collection.stream().filter(java.util.Objects::nonNull).map(String::valueOf)
+            return collection.stream().filter(Objects::nonNull).map(String::valueOf)
                     .filter(item -> !item.isBlank()).toList();
         }
         if (value.getClass().isArray()) {
@@ -188,14 +266,34 @@ public final class CoreApprovalAssigneeRule implements ApprovalAssigneeRule {
         return valueText.isBlank() ? List.of() : List.of(valueText);
     }
 
+    /**
+     * 提取非空的文本参数。
+     *
+     * @param value 待转换值
+     * @return 非空文本，无值时返回空
+     */
     private static String text(Object value) {
         return value == null || String.valueOf(value).isBlank() ? null : String.valueOf(value);
     }
 
+    /**
+     * 读取整数配置，未提供时采用默认值。
+     *
+     * @param value 整数配置值
+     * @param defaultValue 缺省值
+     * @return 解析后的整数
+     */
     private static int integer(Object value, int defaultValue) {
         return value == null ? defaultValue : Integer.parseInt(String.valueOf(value));
     }
 
+    /**
+     * 读取布尔配置，未提供时采用默认值。
+     *
+     * @param value 布尔配置值
+     * @param defaultValue 缺省值
+     * @return 解析后的布尔值
+     */
     private static boolean booleanValue(Object value, boolean defaultValue) {
         return value == null ? defaultValue : Boolean.parseBoolean(String.valueOf(value));
     }
@@ -226,12 +324,22 @@ public final class CoreApprovalAssigneeRule implements ApprovalAssigneeRule {
         }
         String type = String.valueOf(expectedType);
         boolean valid = switch (type) {
-            case "string" -> value instanceof CharSequence;
-            case "string[]" -> value instanceof Collection<?> || value.getClass().isArray();
-            case "integer" -> value instanceof Number || String.valueOf(value).matches("-?\\d+");
-            case "boolean" -> value instanceof Boolean
+            case WorkflowAssigneeConstants.SCHEMA_STRING -> {
+                yield value instanceof CharSequence;
+            }
+            case WorkflowAssigneeConstants.SCHEMA_STRING_ARRAY -> {
+                yield value instanceof Collection<?> || value.getClass().isArray();
+            }
+            case WorkflowAssigneeConstants.SCHEMA_INTEGER -> {
+                yield value instanceof Number || String.valueOf(value).matches("-?\\d+");
+            }
+            case WorkflowAssigneeConstants.SCHEMA_BOOLEAN -> {
+                yield value instanceof Boolean
                     || Set.of("true", "false").contains(String.valueOf(value).toLowerCase());
-            default -> false;
+            }
+            default -> {
+                yield false;
+            }
         };
         if (!valid) {
             throw new IllegalArgumentException("审批人规则参数类型非法: " + key);

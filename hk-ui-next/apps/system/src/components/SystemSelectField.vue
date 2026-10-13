@@ -235,7 +235,9 @@ function handlePanelKeydown(event: KeyboardEvent) {
 }
 
 function handlePanelScroll(event: Event) {
-  if (!props.hasMore || props.loadingMore) return
+  if (!props.hasMore || props.loadingMore) {
+    return
+  }
   const panel = event.currentTarget as HTMLElement
   if (panel.scrollHeight - panel.scrollTop - panel.clientHeight <= 24) {
     emit('load-more')

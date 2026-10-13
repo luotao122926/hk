@@ -1,20 +1,23 @@
 package com.hk.workflow.flowable;
 
-import com.hk.workflow.domain.port.WorkflowEngineQueryPort;
 import org.flowable.engine.HistoryService;
 import org.flowable.engine.RuntimeService;
 import org.flowable.engine.TaskService;
 import org.flowable.task.api.Task;
 import org.springframework.stereotype.Component;
 
+import java.time.Instant;
+import java.util.Date;
+import java.util.List;
+
 /**
  * Flowable 引擎查询适配器。
  *
  * @author hk
- * @date 2026-09-21 18:48:00
+ * @date 2026-10-13 14:10:02
  */
 @Component
-public class FlowableQueryAdapter implements WorkflowEngineQueryPort {
+public class FlowableQueryAdapter {
 
     private final TaskService taskService;
     private final RuntimeService runtimeService;
@@ -34,21 +37,23 @@ public class FlowableQueryAdapter implements WorkflowEngineQueryPort {
     }
 
     /**
+     * 查询指定的活动任务。
+     *
      * @param taskId 任务标识
      * @return 任务快照
      */
-    @Override
     public WorkflowTaskSnapshot findTask(String taskId) {
         Task task = taskService.createTaskQuery().taskId(taskId).active().singleResult();
         return task == null ? null : new WorkflowTaskSnapshot(task.getId(), task.getProcessInstanceId(), task.getTaskDefinitionKey(), task.getAssignee());
     }
 
     /**
+     * 查询流程实例中的全部活动任务。
+     *
      * @param processInstanceId 流程实例标识
      * @return 当前活动任务
      */
-    @Override
-    public java.util.List<WorkflowTaskSnapshot> findTasks(String processInstanceId) {
+    public List<WorkflowTaskSnapshot> findTasks(String processInstanceId) {
         return taskService.createTaskQuery().processInstanceId(processInstanceId).active().list().stream().map(task -> new WorkflowTaskSnapshot(task.getId(), task.getProcessInstanceId(), task.getTaskDefinitionKey(), task.getAssignee())).toList();
     }
 
@@ -60,10 +65,9 @@ public class FlowableQueryAdapter implements WorkflowEngineQueryPort {
      * @param pageSize 每页数量
      * @return 活动任务分页快照
      */
-    @Override
     public WorkflowTaskPage findTodoTasks(String userId, int pageNum, int pageSize) {
         long total = taskService.createTaskQuery().taskCandidateOrAssigned(userId).active().count();
-        java.util.List<WorkflowTaskListSnapshot> rows = taskService.createTaskQuery().taskCandidateOrAssigned(userId).active().orderByTaskCreateTime().desc().listPage(offset(pageNum, pageSize), pageSize).stream().map(task -> new WorkflowTaskListSnapshot(task.getId(), task.getProcessInstanceId(), task.getTaskDefinitionKey(), task.getName(), task.getAssignee(), toInstant(task.getCreateTime()), null)).toList();
+        List<WorkflowTaskListSnapshot> rows = taskService.createTaskQuery().taskCandidateOrAssigned(userId).active().orderByTaskCreateTime().desc().listPage(offset(pageNum, pageSize), pageSize).stream().map(task -> new WorkflowTaskListSnapshot(task.getId(), task.getProcessInstanceId(), task.getTaskDefinitionKey(), task.getName(), task.getAssignee(), toInstant(task.getCreateTime()), null)).toList();
         return new WorkflowTaskPage(rows, total);
     }
 
@@ -75,28 +79,29 @@ public class FlowableQueryAdapter implements WorkflowEngineQueryPort {
      * @param pageSize 每页数量
      * @return 历史任务分页快照
      */
-    @Override
     public WorkflowTaskPage findDoneTasks(String userId, int pageNum, int pageSize) {
         long total = historyService.createHistoricTaskInstanceQuery().taskInvolvedUser(userId).finished().count();
-        java.util.List<WorkflowTaskListSnapshot> rows = historyService.createHistoricTaskInstanceQuery().taskInvolvedUser(userId).finished().orderByHistoricTaskInstanceEndTime().desc().listPage(offset(pageNum, pageSize), pageSize).stream().map(task -> new WorkflowTaskListSnapshot(task.getId(), task.getProcessInstanceId(), task.getTaskDefinitionKey(), task.getName(), task.getAssignee(), toInstant(task.getCreateTime()), toInstant(task.getEndTime()))).toList();
+        List<WorkflowTaskListSnapshot> rows = historyService.createHistoricTaskInstanceQuery().taskInvolvedUser(userId).finished().orderByHistoricTaskInstanceEndTime().desc().listPage(offset(pageNum, pageSize), pageSize).stream().map(task -> new WorkflowTaskListSnapshot(task.getId(), task.getProcessInstanceId(), task.getTaskDefinitionKey(), task.getName(), task.getAssignee(), toInstant(task.getCreateTime()), toInstant(task.getEndTime()))).toList();
         return new WorkflowTaskPage(rows, total);
     }
 
     /**
+     * 判断流程实例是否仍在运行。
+     *
      * @param processInstanceId 流程实例标识
      * @return 实例是否仍在运行
      */
-    @Override
     public boolean isProcessRunning(String processInstanceId) {
         return runtimeService.createProcessInstanceQuery().processInstanceId(processInstanceId).count() > 0;
     }
 
     /**
+     * 判断用户是否为任务办理人或候选人。
+     *
      * @param taskId 任务标识
      * @param userId 用户标识
      * @return 是否允许办理
      */
-    @Override
     public boolean canComplete(String taskId, String userId) {
         return taskService.createTaskQuery().taskId(taskId).taskCandidateOrAssigned(userId).active().count() > 0;
     }
@@ -118,7 +123,56 @@ public class FlowableQueryAdapter implements WorkflowEngineQueryPort {
      * @param value 日期
      * @return 时间点，原值为空时返回空
      */
-    private static java.time.Instant toInstant(java.util.Date value) {
+    private static Instant toInstant(Date value) {
         return value == null ? null : value.toInstant();
+    }
+
+    /**
+     * 工作流任务快照。
+     *
+     * @param taskId 任务标识
+     * @param processInstanceId 流程实例标识
+     * @param nodeCode 节点编码
+     * @param assignee 当前办理人
+     * @author hk
+     * @date 2026-10-13 14:10:02
+     */
+    public record WorkflowTaskSnapshot(String taskId, String processInstanceId, String nodeCode, String assignee) {
+    }
+
+    /**
+     * 工作流任务列表快照。
+     *
+     * @param taskId 任务标识
+     * @param processInstanceId 流程实例标识
+     * @param nodeCode 节点编码
+     * @param taskName 任务名称
+     * @param assignee 办理人标识
+     * @param startedAt 开始时间
+     * @param completedAt 完成时间
+     * @author hk
+     * @date 2026-10-13 14:10:02
+     */
+    public record WorkflowTaskListSnapshot(String taskId, String processInstanceId, String nodeCode,
+                                           String taskName, String assignee, Instant startedAt,
+                                           Instant completedAt) {
+    }
+
+    /**
+     * 工作流任务分页快照。
+     *
+     * @param rows 当前页任务
+     * @param total 总记录数
+     * @author hk
+     * @date 2026-10-13 14:10:02
+     */
+    public record WorkflowTaskPage(List<WorkflowTaskListSnapshot> rows, long total) {
+
+        /**
+         * 冻结任务快照列表。
+         */
+        public WorkflowTaskPage {
+            rows = rows == null ? List.of() : List.copyOf(rows);
+        }
     }
 }

@@ -22,14 +22,20 @@ export function useWorkflowTaskCenter() {
     loading.value = true
     try {
       const response = await listWorkflowTasks(activeTab.value, query)
-      if (sequence !== loadSequence) return
+      if (sequence !== loadSequence) {
+        return
+      }
       taskRows.value = response.rows || []
       total.value = response.total || 0
     } catch (cause) {
-      if (sequence !== loadSequence) return
+      if (sequence !== loadSequence) {
+        return
+      }
       await showError(cause instanceof Error ? cause.message : '任务中心加载失败')
     } finally {
-      if (sequence === loadSequence) loading.value = false
+      if (sequence === loadSequence) {
+        loading.value = false
+      }
     }
   }
 
@@ -41,7 +47,9 @@ export function useWorkflowTaskCenter() {
 
   async function search(values: Record<string, unknown>) {
     Object.keys(query).forEach(key => {
-      if (key !== 'pageNum' && key !== 'pageSize') delete query[key]
+      if (key !== 'pageNum' && key !== 'pageSize') {
+        delete query[key]
+      }
     })
     Object.assign(query, values, {pageNum: 1})
     await load()

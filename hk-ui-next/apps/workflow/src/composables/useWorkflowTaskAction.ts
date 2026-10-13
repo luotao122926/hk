@@ -29,14 +29,18 @@ export function useWorkflowTaskAction(onCompleted: () => Promise<void>) {
     (actionDetail.value?.availableActions || []).filter(isSupportedWorkflowTaskAction))
 
   function closeAction() {
-    if (submitting.value) return
+    if (submitting.value) {
+      return
+    }
     actionTask.value = undefined
     actionDetail.value = undefined
     actionId.value = ''
   }
 
   async function openAction(task: WorkflowActionTask) {
-    if (opening.value || submitting.value) return
+    if (opening.value || submitting.value) {
+      return
+    }
     opening.value = true
     try {
       const response = await getWorkflowApplicationDetail(task.applicationId, task.taskId)
@@ -71,8 +75,12 @@ export function useWorkflowTaskAction(onCompleted: () => Promise<void>) {
   }
 
   async function submitAction(payload: WorkflowTaskActionPayload) {
-    if (submitting.value || !actionTask.value || !actionDetail.value || !actionId.value) return
-    if (!availableActions.value.includes(payload.action)) return
+    if (submitting.value || !actionTask.value || !actionDetail.value || !actionId.value) {
+      return
+    }
+    if (!availableActions.value.includes(payload.action)) {
+      return
+    }
     const targetUserIds = payload.action === 'TRANSFER' ? (payload.targetUserIds || []).map(id => id.trim()).filter(Boolean) : []
     if (payload.action === 'TRANSFER' && targetUserIds.length !== 1) {
       await showError('请选择一位转审人')

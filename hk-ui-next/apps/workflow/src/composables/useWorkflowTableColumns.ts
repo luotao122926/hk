@@ -18,8 +18,12 @@ export function useWorkflowTableColumns(definitions: WorkflowTableColumn[]) {
 
   const visibleColumns = computed(() => {
     const access = pageAccess?.value
-    if (!access?.loaded) return []
-    if (access.unrestricted) return definitions
+    if (!access?.loaded) {
+      return []
+    }
+    if (access.unrestricted) {
+      return definitions
+    }
     const allowed = new Set(access.columnCodes.map(String))
     return definitions.filter(column => allowed.has(column.code))
   })

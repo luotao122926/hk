@@ -51,7 +51,9 @@ const arrayOptions = ref<ArrayOption[]>([])
 const previousDataType = ref<ColumnDataType>('STRING')
 
 function parseApiParams(value?: string) {
-  if (!value?.trim()) return []
+  if (!value?.trim()) {
+    return []
+  }
   try {
     const parsed = JSON.parse(value)
     return Array.isArray(parsed) ? parsed : []
@@ -86,7 +88,9 @@ watch(
 
 function changeDataType(value: string | number | Array<string | number> | null) {
   const nextDataType = String(value || 'STRING') as ColumnDataType
-  if (nextDataType === previousDataType.value) return
+  if (nextDataType === previousDataType.value) {
+    return
+  }
   form.dataSource = ''
   form.dataSourceParams = ''
   apiParams.value = []
@@ -126,7 +130,9 @@ function changeApiParamSource(param: ApiDataSourceParam) {
 }
 
 function submit() {
-  if (form.dataType === 'ARRAY') form.dataSource = JSON.stringify(arrayOptions.value)
+  if (form.dataType === 'ARRAY') {
+    form.dataSource = JSON.stringify(arrayOptions.value)
+  }
   form.dataSourceParams = form.dataType === 'API' && apiParams.value.length > 0
       ? JSON.stringify(apiParams.value)
       : ''
@@ -141,7 +147,9 @@ const parentOptions = computed(() => {
     while (changed) {
       changed = false
       for (const column of props.columns) {
-        if (column.columnId === undefined || column.columnId === null) continue
+        if (column.columnId === undefined || column.columnId === null) {
+          continue
+        }
         if (excludedIds.has(String(column.parentId || 0)) && !excludedIds.has(String(column.columnId))) {
           excludedIds.add(String(column.columnId))
           changed = true
@@ -164,9 +172,13 @@ const parentOptions = computed(() => {
 watch(
     () => form.pageId,
     (pageId) => {
-      if (!form.parentId) return
+      if (!form.parentId) {
+        return
+      }
       const parent = props.columns.find((column) => String(column.columnId) === String(form.parentId))
-      if (!parent || String(parent.pageId || '') !== String(pageId || '')) form.parentId = 0
+      if (!parent || String(parent.pageId || '') !== String(pageId || '')) {
+        form.parentId = 0
+      }
     }
 )
 </script>

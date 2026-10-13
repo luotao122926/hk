@@ -27,7 +27,9 @@ function isVisible(header: HTMLTableCellElement) {
 }
 
 function setStyleProperty(element: HTMLElement, name: string, value: string) {
-    if (element.style.getPropertyValue(name) !== value) element.style.setProperty(name, value)
+    if (element.style.getPropertyValue(name) !== value) {
+      element.style.setProperty(name, value)
+    }
 }
 
 function horizontalExtras(element: HTMLElement) {
@@ -73,7 +75,9 @@ function measureOperationColumnWidth(table: HTMLTableElement, operationHeader: H
 
 function ensureScrollbar(wrapper: HTMLElement, state: TableLayoutState) {
     const existing = state.scrollbars.get(wrapper)
-    if (existing) return existing
+    if (existing) {
+      return existing
+    }
 
     const bar = document.createElement('div')
     const track = document.createElement('div')
@@ -86,10 +90,14 @@ function ensureScrollbar(wrapper: HTMLElement, state: TableLayoutState) {
     wrapper.insertAdjacentElement('afterend', bar)
 
     const onBarScroll = () => {
-        if (wrapper.scrollLeft !== bar.scrollLeft) wrapper.scrollLeft = bar.scrollLeft
+        if (wrapper.scrollLeft !== bar.scrollLeft) {
+          wrapper.scrollLeft = bar.scrollLeft
+        }
     }
     const onWrapperScroll = () => {
-        if (bar.scrollLeft !== wrapper.scrollLeft) bar.scrollLeft = wrapper.scrollLeft
+        if (bar.scrollLeft !== wrapper.scrollLeft) {
+          bar.scrollLeft = wrapper.scrollLeft
+        }
     }
     bar.addEventListener('scroll', onBarScroll, {passive: true})
     wrapper.addEventListener('scroll', onWrapperScroll, {passive: true})
@@ -100,7 +108,9 @@ function ensureScrollbar(wrapper: HTMLElement, state: TableLayoutState) {
 
 function removeScrollbar(wrapper: HTMLElement, state: TableLayoutState) {
     const binding = state.scrollbars.get(wrapper)
-    if (!binding) return
+    if (!binding) {
+      return
+    }
     binding.bar.removeEventListener('scroll', binding.onBarScroll)
     wrapper.removeEventListener('scroll', binding.onWrapperScroll)
     binding.bar.remove()
@@ -109,12 +119,16 @@ function removeScrollbar(wrapper: HTMLElement, state: TableLayoutState) {
 
 function layoutTable(table: HTMLTableElement, state: TableLayoutState) {
     const wrapper = table.parentElement
-    if (!(wrapper instanceof HTMLElement) || wrapper.clientWidth <= 0) return
+    if (!(wrapper instanceof HTMLElement) || wrapper.clientWidth <= 0) {
+      return
+    }
 
     const headers = Array.from(table.querySelectorAll<HTMLTableCellElement>('thead th'))
     const operationHeader = headers.find(header => header.classList.contains('system-table-operation-column'))
     const dataColumnCount = headers.filter(header => header !== operationHeader && isVisible(header)).length
-    if (!dataColumnCount) return
+    if (!dataColumnCount) {
+      return
+    }
 
     const operationIndex = operationHeader ? headers.indexOf(operationHeader) : -1
     Array.from(table.tBodies).forEach(body => Array.from(body.rows).forEach(row => {
@@ -157,14 +171,18 @@ function layoutTable(table: HTMLTableElement, state: TableLayoutState) {
         ? `calc(${dataColumnWidth * dataColumnCount}cqw + ${Math.round(operationColumnPixels)}px)`
         : `${tableWidth}cqw`
     scrollbar.bar.hidden = dataColumnCount <= MAX_VISIBLE_DATA_COLUMNS
-    if (scrollbar.bar.hidden) wrapper.scrollLeft = 0
+    if (scrollbar.bar.hidden) {
+      wrapper.scrollLeft = 0
+    }
 }
 
 function applyLayouts(root: HTMLElement, state: TableLayoutState) {
     const currentWrappers = new Set<HTMLElement>()
     root.querySelectorAll<HTMLTableElement>('table').forEach(table => {
         layoutTable(table, state)
-        if (table.parentElement instanceof HTMLElement) currentWrappers.add(table.parentElement)
+        if (table.parentElement instanceof HTMLElement) {
+          currentWrappers.add(table.parentElement)
+        }
     })
 
     state.wrappers.forEach(wrapper => {
@@ -174,14 +192,18 @@ function applyLayouts(root: HTMLElement, state: TableLayoutState) {
         }
     })
     currentWrappers.forEach(wrapper => {
-        if (!state.wrappers.has(wrapper)) state.resizeObserver.observe(wrapper)
+        if (!state.wrappers.has(wrapper)) {
+          state.resizeObserver.observe(wrapper)
+        }
     })
     state.wrappers = currentWrappers
 }
 
 function scheduleLayout(root: HTMLElement) {
     const state = states.get(root)
-    if (!state || state.frameId) return
+    if (!state || state.frameId) {
+      return
+    }
     state.frameId = requestAnimationFrame(() => {
         state.frameId = 0
         applyLayouts(root, state)
@@ -208,11 +230,15 @@ function mount(root: HTMLElement) {
 
 function unmount(root: HTMLElement) {
     const state = states.get(root)
-    if (!state) return
+    if (!state) {
+      return
+    }
     state.mutationObserver.disconnect()
     state.resizeObserver.disconnect()
     state.scrollbars.forEach((_, wrapper) => removeScrollbar(wrapper, state))
-    if (state.frameId) cancelAnimationFrame(state.frameId)
+    if (state.frameId) {
+      cancelAnimationFrame(state.frameId)
+    }
     states.delete(root)
 }
 

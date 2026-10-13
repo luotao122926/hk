@@ -68,11 +68,21 @@ export function useWarehouses() {
         saving.value = true
         dialogError.value = ''
         try {
-            if (!payload.warehouseCode.trim()) throw new Error('请输入仓库代码')
-            if (!payload.warehouseName.trim()) throw new Error('请输入仓库名称')
-            if (payload.orgId === undefined || payload.orgId === null) throw new Error('请选择所属组织')
-            if (payload.id) await updateWarehouse(payload)
-            else await createWarehouse(payload)
+            if (!payload.warehouseCode.trim()) {
+              throw new Error('请输入仓库代码')
+            }
+            if (!payload.warehouseName.trim()) {
+              throw new Error('请输入仓库名称')
+            }
+            if (payload.orgId === undefined || payload.orgId === null) {
+              throw new Error('请选择所属组织')
+            }
+            if (payload.id) {
+              await updateWarehouse(payload)
+            }
+            else {
+              await createWarehouse(payload)
+            }
             formOpen.value = false
             await fetchWarehouses()
         } catch (error) {

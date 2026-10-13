@@ -7,12 +7,18 @@ export interface LabelValue<T extends string | number = string | number> {
 }
 
 export function parseArrayOptions(dataSource?: string): LabelValue[] {
-    if (!dataSource?.trim()) return []
+    if (!dataSource?.trim()) {
+      return []
+    }
     try {
         const parsed: unknown = JSON.parse(dataSource)
-        if (!Array.isArray(parsed)) return []
+        if (!Array.isArray(parsed)) {
+          return []
+        }
         return parsed.flatMap(item => {
-            if (!item || typeof item !== 'object') return []
+            if (!item || typeof item !== 'object') {
+              return []
+            }
             const option = item as Record<string, unknown>
             const label = typeof option.label === 'string' ? option.label.trim() : ''
             const value = option.value
@@ -56,7 +62,9 @@ function buildRequestPath(path: string, pageNum: number, params: Record<string, 
     Object.entries(params)
         .sort(([left], [right]) => left.localeCompare(right))
         .forEach(([name, value]) => {
-            if (value !== undefined && value !== null && value !== '') searchParams.set(name, String(value))
+            if (value !== undefined && value !== null && value !== '') {
+              searchParams.set(name, String(value))
+            }
         })
     searchParams.set('pageNum', String(Math.max(pageNum, 1)))
     return `${pathname}?${searchParams.toString()}`
@@ -69,7 +77,9 @@ export function getCommonApiOptions<
     const apiPath = normalizeApiPath(path)
     const requestPath = buildRequestPath(apiPath, pageNum, params)
     const cached = optionRequestCache.get(requestPath)
-    if (cached) return cached as Promise<LabelValuePage<T, O>>
+    if (cached) {
+      return cached as Promise<LabelValuePage<T, O>>
+    }
 
     const pending = request<{ data?: LabelValuePage<T, O> | O[] }>({path: requestPath, method: 'GET'})
         .then(response => {

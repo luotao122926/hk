@@ -29,7 +29,9 @@ async function reset() {
 }
 
 async function remove(id: string | number, name: string) {
-  if (!await showNotice(`确认删除页面“${name}”吗？`)) return
+  if (!await showNotice(`确认删除页面“${name}”吗？`)) {
+    return
+  }
   try {
     await state.removePage(id)
   } catch (error) {

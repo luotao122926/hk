@@ -25,12 +25,16 @@ function flattenPages(pages: PermissionPage[]): PermissionPage[] {
 }
 
 function normalizePermissionPath(path?: string) {
-    if (!path) return ''
+    if (!path) {
+      return ''
+    }
     return `/${path.replace(/^\/+/, '')}`
 }
 
 export function isLegacySystemInterfacePath(path?: string) {
-    if (!path) return false
+    if (!path) {
+      return false
+    }
     try {
         const url = new URL(path.trim(), 'http://permission.local')
         return url.pathname.includes('/swagger-ui/')
@@ -49,7 +53,9 @@ function isSystemInterfacePage(page: PermissionPage) {
 }
 
 export function resolvePermissionPagePath(page: PermissionPage, fallbackPath?: string) {
-    if (isSystemInterfacePage(page)) return '/interfaces'
+    if (isSystemInterfacePage(page)) {
+      return '/interfaces'
+    }
     return normalizePermissionPath(page.path || page.routeName || fallbackPath) || '/'
 }
 
@@ -61,7 +67,9 @@ export function findPermissionPage(resource: PermissionResource | null | undefin
                 || resolvePermissionPagePath(item, menu.path) === path
                 || path.startsWith(`${resolvePermissionPagePath(item, menu.path)}/`)
             )
-            if (page) return {system, menu, page}
+            if (page) {
+              return {system, menu, page}
+            }
         }
     }
     return null
@@ -107,7 +115,9 @@ export function usePermissionNavigation() {
     async function selectSystem(systemId: string | number) {
         selectedSystemId.value = String(systemId)
         const first = navigation.value[0]
-        if (first) await router.replace(permissionPageLocation(first))
+        if (first) {
+          await router.replace(permissionPageLocation(first))
+        }
     }
 
     function isActive(page: PermissionPage) {

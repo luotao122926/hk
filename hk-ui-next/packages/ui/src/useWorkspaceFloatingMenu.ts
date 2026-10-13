@@ -13,7 +13,9 @@ export function useWorkspaceFloatingMenu(
 
     function updatePosition() {
         const trigger = triggerRef.value
-        if (!trigger) return
+        if (!trigger) {
+          return
+        }
 
         const triggerRect = trigger.getBoundingClientRect()
         const width = Math.min(preferredWidth, window.innerWidth - VIEWPORT_GAP * 2)
@@ -44,16 +46,22 @@ export function useWorkspaceFloatingMenu(
 
     function closeOnOutside(event: PointerEvent) {
         const target = event.target as Node
-        if (triggerRef.value?.contains(target) || panelRef.value?.contains(target)) return
+        if (triggerRef.value?.contains(target) || panelRef.value?.contains(target)) {
+          return
+        }
         close()
     }
 
     function closeOnEscape(event: KeyboardEvent) {
-        if (event.key === 'Escape') close()
+        if (event.key === 'Escape') {
+          close()
+        }
     }
 
     watch(open, async (visible) => {
-        if (!visible) return
+        if (!visible) {
+          return
+        }
         await nextTick()
         updatePosition()
     })

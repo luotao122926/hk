@@ -65,17 +65,6 @@ public class WorkflowProcessVersionVO extends BaseVO {
     private String titleField;
 
     /**
-     * 绑定的表单版本标识。
-     */
-    @JsonFormat(shape = JsonFormat.Shape.STRING)
-    private Long formVersionId;
-
-    /**
-     * 绑定的表单版本号。
-     */
-    private Integer formVersionNo;
-
-    /**
      * 流程版本号。
      */
     private Integer versionNo;

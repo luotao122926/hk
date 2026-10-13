@@ -6,7 +6,9 @@ const enumTypeRequestCache = new Map<string, Promise<string[]>>()
 
 function normalizeServicePrefix(servicePrefix: string) {
     const normalized = servicePrefix.trim().replace(/^\/+|\/+$/g, '')
-    if (!normalized) throw new Error('枚举服务前缀不能为空')
+    if (!normalized) {
+      throw new Error('枚举服务前缀不能为空')
+    }
     return `/${normalized}`
 }
 
@@ -20,7 +22,9 @@ export function getCommonEnumOptions(dataSource: string, servicePrefix: string) 
     const normalizedPrefix = normalizeServicePrefix(servicePrefix)
     const cacheKey = `${normalizedPrefix}:${enumName}`
     const cached = enumRequestCache.get(cacheKey)
-    if (cached) return cached
+    if (cached) {
+      return cached
+    }
 
     const pending = request<{ data?: LabelValue<string>[] }>(
         {path: `${normalizedPrefix}/common/getEnumByName/${encodeURIComponent(enumName)}`, method: 'GET'}
@@ -35,7 +39,9 @@ export function getCommonEnumOptions(dataSource: string, servicePrefix: string) 
 export function listCommonEnumTypes(servicePrefix: string) {
     const normalizedPrefix = normalizeServicePrefix(servicePrefix)
     const cached = enumTypeRequestCache.get(normalizedPrefix)
-    if (cached) return cached
+    if (cached) {
+      return cached
+    }
     const pending = request<{ data?: LabelValue<string>[] }>({
         path: `${normalizedPrefix}/common/enums`,
         method: 'GET'

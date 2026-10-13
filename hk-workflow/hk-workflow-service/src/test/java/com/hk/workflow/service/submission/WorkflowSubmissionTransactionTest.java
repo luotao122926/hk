@@ -5,14 +5,16 @@ import com.hk.workflow.core.model.SubmissionResult;
 import com.hk.workflow.core.model.WorkflowSubmitRequest;
 import com.hk.workflow.domain.WorkflowApplication;
 import com.hk.workflow.domain.WorkflowBusinessDefinition;
-import com.hk.workflow.domain.WorkflowFormVersion;
+import com.hk.workflow.core.model.WorkflowFieldDefinition;
+import com.hk.workflow.core.enums.WorkflowDataType;
+import com.alibaba.fastjson2.JSON;
+import java.util.List;
 import com.hk.workflow.domain.WorkflowProcessVersion;
 import com.hk.workflow.domain.enums.WorkflowVersionStatus;
-import com.hk.workflow.domain.form.WorkflowFormSchemaValidator;
-import com.hk.workflow.domain.port.WorkflowRuntimePort;
+import com.hk.workflow.flowable.FlowableEngineAdapter;
 import com.hk.workflow.service.IWorkflowApplicationService;
 import com.hk.workflow.service.IWorkflowBusinessDefinitionService;
-import com.hk.workflow.service.IWorkflowFormVersionService;
+import com.hk.workflow.service.IWorkflowApplicationDataService;
 import com.hk.workflow.service.IWorkflowOperationLogService;
 import com.hk.workflow.service.IWorkflowProcessVersionService;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -50,28 +52,24 @@ class WorkflowSubmissionTransactionTest {
     })
     void shouldCreateNewRoundRegardlessOfLatestStatus(String latestStatus) {
         IWorkflowBusinessDefinitionService businessDefinitionService = mock(IWorkflowBusinessDefinitionService.class);
-        IWorkflowFormVersionService formVersionService = mock(IWorkflowFormVersionService.class);
+        IWorkflowApplicationDataService dataService = mock(IWorkflowApplicationDataService.class);
         IWorkflowProcessVersionService processVersionService = mock(IWorkflowProcessVersionService.class);
         IWorkflowApplicationService applicationService = mock(IWorkflowApplicationService.class);
         IWorkflowOperationLogService operationLogService = mock(IWorkflowOperationLogService.class);
-        WorkflowFormSchemaValidator schemaValidator = mock(WorkflowFormSchemaValidator.class);
-        WorkflowRuntimePort runtimePort = mock(WorkflowRuntimePort.class);
+        FlowableEngineAdapter engineAdapter = mock(FlowableEngineAdapter.class);
         WorkflowSubmissionTransaction transaction = new WorkflowSubmissionTransaction(
-                businessDefinitionService, formVersionService, processVersionService, applicationService,
-                operationLogService, schemaValidator, runtimePort);
+                businessDefinitionService, processVersionService, applicationService,
+                operationLogService, dataService, engineAdapter);
 
         WorkflowBusinessDefinition definition = publishedDefinition();
-        WorkflowFormVersion formVersion = publishedFormVersion();
         WorkflowProcessVersion processVersion = publishedProcessVersion();
         WorkflowApplication latest = latestApplication(latestStatus);
         WorkflowSubmitRequest request = submitRequest();
         when(businessDefinitionService.getById(21L)).thenReturn(definition);
-        when(formVersionService.getById(11L)).thenReturn(formVersion);
-        when(processVersionService.getById(12L)).thenReturn(processVersion);
-        when(schemaValidator.validateData(anyString(), anyMap(), anyMap()))
-                .thenReturn(Map.of("amount", "100.00"));
+        when(processVersionService.selectCurrentPublishedByBusinessType("PURCHASE")).thenReturn(processVersion);
+        when(businessDefinitionService.getById(21L)).thenReturn(definition);
         when(applicationService.getLatestForUpdate("PURCHASE", "PO-1001")).thenReturn(latest);
-        when(runtimePort.start(eq("purchase:3:1"), anyString(), eq("采购审批"), anyMap()))
+        when(engineAdapter.start(eq("purchase:3:1"), anyString(), eq("采购审批"), anyMap()))
                 .thenReturn("process-2001");
 
         SubmissionResult result = transaction.execute(request);
@@ -83,10 +81,16 @@ class WorkflowSubmissionTransactionTest {
         assertEquals(100L, created.getRootApplicationId());
         assertEquals(104L, created.getPreviousApplicationId());
         assertEquals(5, created.getSubmitRound());
+        assertEquals(12L, created.getProcessVersionId());
         assertEquals(WorkflowApplicationStatus.APPROVING.name(), created.getStatus());
         assertEquals("purchase-service", created.getExtensionService());
         assertEquals(String.valueOf(created.getId()), result.applicationId());
         assertEquals("process-2001", result.processInstanceId());
+        var order = org.mockito.Mockito.inOrder(applicationService, dataService, engineAdapter);
+        order.verify(applicationService).saveSubmission(created);
+        order.verify(dataService).saveSnapshot(eq(created.getId()), org.mockito.ArgumentMatchers.argThat(nodes ->
+                nodes.size() == 1 && nodes.get(0).field().key().equals("amount")), eq("测试用户"));
+        order.verify(engineAdapter).start(eq("purchase:3:1"), anyString(), eq("采购审批"), anyMap());
         assertEquals(WorkflowApplicationStatus.APPROVING, result.status());
     }
 
@@ -96,22 +100,18 @@ class WorkflowSubmissionTransactionTest {
     @org.junit.jupiter.api.Test
     void shouldAllowDirectWorkflowSubmissionWithoutBusinessCallback() {
         IWorkflowBusinessDefinitionService businessDefinitionService = mock(IWorkflowBusinessDefinitionService.class);
-        IWorkflowFormVersionService formVersionService = mock(IWorkflowFormVersionService.class);
+        IWorkflowApplicationDataService dataService = mock(IWorkflowApplicationDataService.class);
         IWorkflowProcessVersionService processVersionService = mock(IWorkflowProcessVersionService.class);
         IWorkflowApplicationService applicationService = mock(IWorkflowApplicationService.class);
         IWorkflowOperationLogService operationLogService = mock(IWorkflowOperationLogService.class);
-        WorkflowFormSchemaValidator schemaValidator = mock(WorkflowFormSchemaValidator.class);
-        WorkflowRuntimePort runtimePort = mock(WorkflowRuntimePort.class);
+        FlowableEngineAdapter engineAdapter = mock(FlowableEngineAdapter.class);
         WorkflowSubmissionTransaction transaction = new WorkflowSubmissionTransaction(
-                businessDefinitionService, formVersionService, processVersionService, applicationService,
-                operationLogService, schemaValidator, runtimePort);
+                businessDefinitionService, processVersionService, applicationService,
+                operationLogService, dataService, engineAdapter);
 
+        when(processVersionService.selectCurrentPublishedByBusinessType("PURCHASE")).thenReturn(publishedProcessVersion());
         when(businessDefinitionService.getById(21L)).thenReturn(publishedDefinition());
-        when(formVersionService.getById(11L)).thenReturn(publishedFormVersion());
-        when(processVersionService.getById(12L)).thenReturn(publishedProcessVersion());
-        when(schemaValidator.validateData(anyString(), anyMap(), anyMap()))
-                .thenReturn(Map.of("amount", "100.00"));
-        when(runtimePort.start(eq("purchase:3:1"), anyString(), eq("采购审批"), anyMap()))
+        when(engineAdapter.start(eq("purchase:3:1"), anyString(), eq("采购审批"), anyMap()))
                 .thenReturn("process-2002");
 
         SubmissionResult result = transaction.execute(submitRequest(), false);
@@ -138,20 +138,6 @@ class WorkflowSubmissionTransactionTest {
     }
 
     /**
-     * 创建已发布的表单版本测试数据。
-     *
-     * @return 表单版本
-     */
-    private static WorkflowFormVersion publishedFormVersion() {
-        WorkflowFormVersion version = new WorkflowFormVersion();
-        version.setId(11L);
-        version.setDefinitionId(21L);
-        version.setVersionStatus(WorkflowVersionStatus.PUBLISHED.name());
-        version.setFormSchemaJson("{\"fields\":[]}");
-        return version;
-    }
-
-    /**
      * 创建已发布的流程版本测试数据。
      *
      * @return 流程版本
@@ -160,9 +146,11 @@ class WorkflowSubmissionTransactionTest {
         WorkflowProcessVersion version = new WorkflowProcessVersion();
         version.setId(12L);
         version.setDefinitionId(21L);
-        version.setFormVersionId(11L);
         version.setVersionStatus(WorkflowVersionStatus.PUBLISHED.name());
         version.setProcessDefinitionId("purchase:3:1");
+        WorkflowFieldDefinition amount = new WorkflowFieldDefinition("amount", "金额", WorkflowDataType.NUMBER,
+                null, null, null, false, true, true, null, 0, List.of(), List.of());
+        version.setModelJson(JSON.toJSONString(Map.of("fields", List.of(amount))));
         return version;
     }
 
@@ -177,6 +165,7 @@ class WorkflowSubmissionTransactionTest {
         application.setId(104L);
         application.setRootApplicationId(100L);
         application.setSubmitRound(4);
+        application.setProcessVersionId(9L);
         application.setStatus(status);
         return application;
     }
@@ -188,7 +177,18 @@ class WorkflowSubmissionTransactionTest {
      */
     private static WorkflowSubmitRequest submitRequest() {
         return new WorkflowSubmitRequest(
-                12L, "PO-1001", null, Map.of("amount", 100), Map.of(), Map.of(),
-                "request-2001", "9", "测试用户", "2", "trace-2001");
+                "PURCHASE", "PO-1001", null, "{\"amount\":100}", Map.of(), Map.of(),
+                "request-2001", "9", "测试用户", "2", "trace-2001",
+                publishedFields());
+    }
+
+    /**
+     * 创建采购流程的冻结字段契约。
+     *
+     * @return 字段契约
+     */
+    private static List<WorkflowFieldDefinition> publishedFields() {
+        return List.of(new WorkflowFieldDefinition("amount", "金额", WorkflowDataType.NUMBER,
+                null, null, null, false, true, true, null, 0, List.of(), List.of()));
     }
 }

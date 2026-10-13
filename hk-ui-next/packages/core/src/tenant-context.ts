@@ -16,8 +16,12 @@ export function useTenantContext() {
     ) || null)
 
     async function loadTenants() {
-        if (loaded.value) return
-        if (loadPromise) return loadPromise
+        if (loaded.value) {
+          return
+        }
+        if (loadPromise) {
+          return loadPromise
+        }
 
         loadPromise = (async () => {
             loading.value = true
@@ -49,7 +53,9 @@ export function useTenantContext() {
 
     function selectTenant(tenantId: string | number) {
         const tenant = tenants.value.find((item) => String(item.tenantId) === String(tenantId))
-        if (!tenant || String(currentTenantId.value) === String(tenant.tenantId)) return false
+        if (!tenant || String(currentTenantId.value) === String(tenant.tenantId)) {
+          return false
+        }
         currentTenantId.value = tenant.tenantId
         setCurrentTenantId(tenant.tenantId)
         return true

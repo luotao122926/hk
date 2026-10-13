@@ -96,10 +96,6 @@ public class WorkflowApplicationVO extends BaseVO {
      */
     private String returnTargetNode;
 
-    /**
-     * 冻结表单版本标识。
-     */
-    private Long formVersionId;
 
     /**
      * 冻结流程版本标识。
@@ -116,15 +112,7 @@ public class WorkflowApplicationVO extends BaseVO {
      */
     private String processInstanceId;
 
-    /**
-     * 原始业务表单数据。
-     */
-    private String dataJson;
 
-    /**
-     * 人类可读展示快照。
-     */
-    private String displayDataJson;
 
     /**
      * 发起人选人结果快照。

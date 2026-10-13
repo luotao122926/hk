@@ -28,12 +28,16 @@ function errorMessage(value: unknown, fallback: string) {
 }
 
 function resultLabel(code: number, pendingText: string) {
-  if (code === 200) return '成功'
+  if (code === 200) {
+    return '成功'
+  }
   return code > 0 ? '失败' : pendingText
 }
 
 function resultClass(code: number) {
-  if (code === 200) return 'is-success'
+  if (code === 200) {
+    return 'is-success'
+  }
   return code > 0 ? 'is-failed' : 'is-pending'
 }
 
@@ -55,7 +59,9 @@ async function handleSearch(body: Record<string, unknown>) {
   const start = String(body.filterTimeStart || '').trim()
   const end = String(body.filterTimeEnd || '').trim()
   Object.keys(query).forEach((key) => {
-    if (key !== 'pageNum' && key !== 'pageSize') delete query[key]
+    if (key !== 'pageNum' && key !== 'pageSize') {
+      delete query[key]
+    }
   })
   Object.assign(query, body)
   query.filterTime = start && end ? `${start} 00:00:00 - ${end} 23:59:59` : ''
@@ -67,14 +73,18 @@ async function handleSearch(body: Record<string, unknown>) {
 
 async function handleReset() {
   Object.keys(query).forEach((key) => {
-    if (key !== 'pageNum' && key !== 'pageSize') delete query[key]
+    if (key !== 'pageNum' && key !== 'pageSize') {
+      delete query[key]
+    }
   })
   query.pageNum = 1
   await load()
 }
 
 async function kill(row: JobLogRow) {
-  if (!await showNotice('确认终止该运行日志吗？')) return
+  if (!await showNotice('确认终止该运行日志吗？')) {
+    return
+  }
   try {
     await killJobLog(row.id)
     await load()

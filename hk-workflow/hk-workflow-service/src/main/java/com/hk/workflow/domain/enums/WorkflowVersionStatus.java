@@ -18,7 +18,12 @@ public enum WorkflowVersionStatus implements BaseCodeEnum {
     /**
      * 已发布且可用于发起流程的版本。
      */
-    PUBLISHED("已发布");
+    PUBLISHED("已发布"),
+
+    /**
+     * 已被更新版本替代，仅供历史记录查看。
+     */
+    SUPERSEDED("已替代");
 
     /**
      * 状态中文名称。

@@ -87,8 +87,12 @@ export function useSystemUsers() {
     }
 
     async function ensureDeptOptions() {
-        if (deptOptionsLoaded) return
-        if (deptOptionsRequest) return deptOptionsRequest
+        if (deptOptionsLoaded) {
+          return
+        }
+        if (deptOptionsRequest) {
+          return deptOptionsRequest
+        }
 
         deptOptionsRequest = (async () => {
             const response = await listDeptTree()
@@ -188,7 +192,9 @@ export function useSystemUsers() {
     }
 
     async function submitPasswordReset(password: string) {
-        if (!passwordTarget.value) return
+        if (!passwordTarget.value) {
+          return
+        }
         passwordSaving.value = true
         try {
             await resetUserPassword(passwordTarget.value.userId, password)
@@ -199,7 +205,9 @@ export function useSystemUsers() {
     }
 
     async function submitRoleAssignment(roleIds: Array<string | number>) {
-        if (!roleTargetUser.value?.userId) return
+        if (!roleTargetUser.value?.userId) {
+          return
+        }
         roleSaving.value = true
         try {
             await updateUserAuthRoles(roleTargetUser.value.userId, roleIds)

@@ -30,7 +30,9 @@ async function handleReset() {
 }
 
 async function handleDelete(ruleId: string | number, ruleName: string) {
-  if (await showNotice(`确认删除计算规则“${ruleName}”吗？`)) await removeRule(ruleId)
+  if (await showNotice(`确认删除计算规则“${ruleName}”吗？`)) {
+    await removeRule(ruleId)
+  }
 }
 
 onMounted(fetchRules)

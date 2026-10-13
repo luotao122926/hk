@@ -178,14 +178,6 @@ begin
 
     select count(1) into object_count
     from information_schema.statistics
-    where table_schema = database() and table_name = 'wf_business_definition'
-      and index_name = 'uk_wf_business_definition_business_type';
-    if object_count > 0 then
-        alter table wf_business_definition drop index uk_wf_business_definition_business_type;
-    end if;
-
-    select count(1) into object_count
-    from information_schema.statistics
     where table_schema = database() and table_name = 'wf_form_version'
       and index_name = 'uk_wf_form_version_business_version';
     if object_count > 0 then
@@ -528,6 +520,9 @@ select page_info.page_id, 0, expected.column_code, expected.column_name, expecte
                 and expected.route_name in ('workflow-business-types', 'workflow-forms', 'workflow-processes')
                then '[{"label":"启用","value":"0"},{"label":"停用","value":"1"}]'
            when expected.column_code = 'versionStatus'
+                and expected.route_name = 'workflow-processes'
+               then '[{"label":"草稿","value":"DRAFT"},{"label":"已发布","value":"PUBLISHED"},{"label":"已替代","value":"SUPERSEDED"}]'
+           when expected.column_code = 'versionStatus'
                then '[{"label":"草稿","value":"DRAFT"},{"label":"已发布","value":"PUBLISHED"}]'
            else null
        end,
@@ -554,6 +549,9 @@ set column_info.column_name = expected.column_name,
         when expected.column_code = 'status'
              and expected.route_name in ('workflow-business-types', 'workflow-forms', 'workflow-processes')
             then '[{"label":"启用","value":"0"},{"label":"停用","value":"1"}]'
+        when expected.column_code = 'versionStatus'
+             and expected.route_name = 'workflow-processes'
+            then '[{"label":"草稿","value":"DRAFT"},{"label":"已发布","value":"PUBLISHED"},{"label":"已替代","value":"SUPERSEDED"}]'
         when expected.column_code = 'versionStatus'
             then '[{"label":"草稿","value":"DRAFT"},{"label":"已发布","value":"PUBLISHED"}]'
         else null

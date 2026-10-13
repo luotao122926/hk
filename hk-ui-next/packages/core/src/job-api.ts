@@ -84,7 +84,9 @@ interface DataResponse<T> { code: number; msg: string; data: T }
 function queryString(query: Record<string, unknown>) {
   const params = new URLSearchParams()
   Object.entries(query).forEach(([key, value]) => {
-    if (value !== '' && value !== undefined && value !== null) params.set(key, String(value))
+    if (value !== '' && value !== undefined && value !== null) {
+      params.set(key, String(value))
+    }
   })
   return params.toString()
 }
@@ -92,7 +94,9 @@ function queryString(query: Record<string, unknown>) {
 function formBody(payload: Record<string, unknown>) {
   const body = new URLSearchParams()
   Object.entries(payload).forEach(([key, value]) => {
-    if (value !== undefined && value !== null) body.set(key, String(value))
+    if (value !== undefined && value !== null) {
+      body.set(key, String(value))
+    }
   })
   return body
 }

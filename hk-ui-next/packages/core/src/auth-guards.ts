@@ -59,20 +59,28 @@ function getApplicationOrigin(app: LoginRedirectApp) {
 }
 
 function normalizeRoutePath(path: string) {
-    if (!path.startsWith('/') || path.startsWith('//')) return ''
+    if (!path.startsWith('/') || path.startsWith('//')) {
+      return ''
+    }
     const route = new URL(path, 'http://route.local')
-    if (/\/(?:login|register)\/?$/.test(route.pathname)) return ''
+    if (/\/(?:login|register)\/?$/.test(route.pathname)) {
+      return ''
+    }
     return `${route.pathname}${route.search}${route.hash}`
 }
 
 export function createLoginRedirect(app: LoginRedirectApp, routePath: string) {
     const path = normalizeRoutePath(routePath)
-    if (path === '/') return ''
+    if (path === '/') {
+      return ''
+    }
     return path ? JSON.stringify({app, path} satisfies LoginRedirectDescriptor) : ''
 }
 
 export function createCurrentLoginRedirect() {
-    if (typeof window === 'undefined') return ''
+    if (typeof window === 'undefined') {
+      return ''
+    }
     const systemOrigin = getApplicationOrigin('system')
     const app: LoginRedirectApp = systemOrigin.origin === window.location.origin
     && window.location.pathname.startsWith(systemOrigin.pathname.replace(/\/$/, ''))
@@ -93,14 +101,20 @@ export function resolveLoginRedirect(target: unknown, baseOrigin?: string) {
 
     try {
         const parsed = JSON.parse(target) as Partial<LoginRedirectDescriptor>
-        if (parsed.app !== 'platform' && parsed.app !== 'system') return ''
+        if (parsed.app !== 'platform' && parsed.app !== 'system') {
+          return ''
+        }
         const path = normalizeRoutePath(String(parsed.path || ''))
-        if (!path) return ''
+        if (!path) {
+          return ''
+        }
         return new URL(path.replace(/^\//, ''), getApplicationOrigin(parsed.app)).href
     } catch {
         // 部署期间兼容旧的相对跳转地址，但禁止包含来源域名的 URL。
         const path = normalizeRoutePath(target)
-        if (!path) return ''
+        if (!path) {
+          return ''
+        }
         const origin = baseOrigin
             ? new URL(`${baseOrigin.replace(/\/$/, '')}/`, window.location.origin)
             : getApplicationOrigin('platform')

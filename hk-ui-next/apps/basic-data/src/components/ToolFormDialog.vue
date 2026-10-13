@@ -25,12 +25,16 @@ watch(
 )
 
 function toInputTime(value?: string) {
-  if (!value) return ''
+  if (!value) {
+    return ''
+  }
   return value.replace(' ', 'T').slice(0, 16)
 }
 
 function toApiTime(value: string) {
-  if (!value) return ''
+  if (!value) {
+    return ''
+  }
   const normalized = value.replace('T', ' ')
   return normalized.length === 16 ? `${normalized}:00` : normalized
 }

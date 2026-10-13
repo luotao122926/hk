@@ -48,7 +48,9 @@ public class ImportLogServiceImpl implements ImportLogService {
      */
     @Override
     public void save(ImportResult result, String operName) {
-        if (result == null) return;
+        if (result == null) {
+            return;
+        }
         ImportLog log = new ImportLog();
         log.setBusinessType(result.getBusinessType());
         log.setTotalCount(result.getTotalCount());

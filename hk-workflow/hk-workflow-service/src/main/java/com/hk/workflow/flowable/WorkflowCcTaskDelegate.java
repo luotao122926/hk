@@ -1,5 +1,8 @@
 package com.hk.workflow.flowable;
 
+import com.hk.workflow.constant.WorkflowNotificationConstants;
+import com.hk.workflow.constant.WorkflowRuntimeConstants;
+
 import com.hk.common.core.exception.ServiceException;
 import com.hk.workflow.service.approval.WorkflowNodePolicyService;
 import com.hk.workflow.service.assignee.WorkflowAssigneeResolutionService;
@@ -17,9 +20,9 @@ import java.util.List;
  * Flowable 抄送节点同步通知委托。
  *
  * @author hk
- * @date 2026-09-23 12:16:54
+ * @date 2026-10-13 15:18:19
  */
-@Component("workflowCcTaskDelegate")
+@Component(WorkflowRuntimeConstants.CC_DELEGATE_BEAN)
 public class WorkflowCcTaskDelegate implements JavaDelegate {
 
     private final IWorkflowApplicationService applicationService;
@@ -52,16 +55,16 @@ public class WorkflowCcTaskDelegate implements JavaDelegate {
      */
     @Override
     public void execute(DelegateExecution execution) {
-        String applicationId = String.valueOf(execution.getVariable("applicationId"));
+        String applicationId = String.valueOf(execution.getVariable(WorkflowRuntimeConstants.APPLICATION_ID));
         WorkflowApplication application = applicationService.getById(Long.valueOf(applicationId));
         if (application == null) {
             throw new ServiceException("抄送节点对应的工作流申请不存在");
         }
         List<String> receivers = resolutionService.resolve(applicationId, execution.getCurrentActivityId());
-        String eventId = "CC:" + execution.getProcessInstanceId() + ":" + execution.getCurrentActivityId();
+        String eventId = WorkflowNotificationConstants.CC + ":" + execution.getProcessInstanceId() + ":" + execution.getCurrentActivityId();
         nodePolicyService.resolveEnterNotificationChannels(application, execution.getCurrentActivityId())
                 .ifPresent(channels -> notificationPublisher.publish(new WorkflowNotificationMessage(
-                        application.getId(), eventId, "CC", receivers, application.getTitle(),
+                        application.getId(), eventId, WorkflowNotificationConstants.CC, receivers, application.getTitle(),
                         "您收到一条流程抄送通知", channels)));
     }
 }

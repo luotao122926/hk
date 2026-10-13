@@ -28,7 +28,9 @@ function valueEquals(left: string | number | undefined, right: string | number |
 
 function normalizePath(path?: string) {
     const value = String(path || '').trim()
-    if (!value) return '/'
+    if (!value) {
+      return '/'
+    }
     const normalized = `/${value.replace(/^\/+/, '')}`.replace(/\/+$/, '')
     return normalized || '/'
 }
@@ -74,7 +76,9 @@ export function usePlatformNavigation(resource: Ref<PermissionResource | null>) 
     const menus = computed(() => selectedSystem.value?.menus || [])
     const pageEntries = computed<PlatformNavigationItem[]>(() => {
         const system = selectedSystem.value
-        if (!system) return []
+        if (!system) {
+          return []
+        }
         return flattenMenus(system.menus || []).flatMap((menu) =>
             flattenPages(menu.pages || []).map((page) => ({system, menu, page}))
         )
@@ -104,7 +108,9 @@ export function usePlatformNavigation(resource: Ref<PermissionResource | null>) 
     }
 
     function firstPage(system = selectedSystem.value): PlatformNavigationItem | null {
-        if (!system) return null
+        if (!system) {
+          return null
+        }
         const menu = flattenMenus(system.menus || []).find((entry) => (entry.pages || []).length > 0)
         const page = menu && flattenPages(menu.pages || [])[0]
         return menu && page ? {system, menu, page} : null
@@ -114,14 +120,18 @@ export function usePlatformNavigation(resource: Ref<PermissionResource | null>) 
         const item = pageEntries.value.find((entry) =>
             valueEquals(entry.menu.menuId, menu.menuId) && valueEquals(entry.page.pageId, page.pageId)
         )
-        if (!item) return false
+        if (!item) {
+          return false
+        }
         activate(item)
         return true
     }
 
     function selectSystem(systemId: string | number) {
         const system = systems.value.find((item) => valueEquals(item.systemId, systemId))
-        if (!system) return false
+        if (!system) {
+          return false
+        }
         selectedSystemId.value = String(system.systemId)
         const first = firstPage(system)
         if (!first) {
@@ -135,10 +145,14 @@ export function usePlatformNavigation(resource: Ref<PermissionResource | null>) 
 
     function selectPageContext(systemId: string | number, menuId: string | number, pageId: string | number) {
         const system = systems.value.find((item) => valueEquals(item.systemId, systemId))
-        if (!system) return false
+        if (!system) {
+          return false
+        }
         const menu = flattenMenus(system.menus || []).find((item) => valueEquals(item.menuId, menuId))
         const page = menu && flattenPages(menu.pages || []).find((item) => valueEquals(item.pageId, pageId))
-        if (!menu || !page) return false
+        if (!menu || !page) {
+          return false
+        }
         activate({system, menu, page})
         return true
     }

@@ -41,18 +41,24 @@ const resultSummary = computed(() => keyword.value.trim()
 function highlightParts(value: string) {
   const normalizedValue = value.toLocaleLowerCase()
   const normalizedKeyword = keyword.value.trim().toLocaleLowerCase()
-  if (!normalizedKeyword) return [{text: value, highlighted: false}]
+  if (!normalizedKeyword) {
+    return [{text: value, highlighted: false}]
+  }
   const parts: Array<{ text: string; highlighted: boolean }> = []
   let start = 0
   let matchIndex = normalizedValue.indexOf(normalizedKeyword)
   while (matchIndex >= 0) {
-    if (matchIndex > start) parts.push({text: value.slice(start, matchIndex), highlighted: false})
+    if (matchIndex > start) {
+      parts.push({text: value.slice(start, matchIndex), highlighted: false})
+    }
     const end = matchIndex + normalizedKeyword.length
     parts.push({text: value.slice(matchIndex, end), highlighted: true})
     start = end
     matchIndex = normalizedValue.indexOf(normalizedKeyword, start)
   }
-  if (start < value.length) parts.push({text: value.slice(start), highlighted: false})
+  if (start < value.length) {
+    parts.push({text: value.slice(start), highlighted: false})
+  }
   return parts.length ? parts : [{text: value, highlighted: false}]
 }
 
@@ -63,7 +69,9 @@ const displayResults = computed(() => results.value.map(item => ({
 })))
 
 function schedulePosition() {
-  if (positionFrame !== null) cancelAnimationFrame(positionFrame)
+  if (positionFrame !== null) {
+    cancelAnimationFrame(positionFrame)
+  }
   positionFrame = requestAnimationFrame(() => {
     positionFrame = null
     void adjustPosition()
@@ -72,7 +80,9 @@ function schedulePosition() {
 
 async function adjustPosition() {
   await nextTick()
-  if (!open.value || !root.value || !panel.value) return
+  if (!open.value || !root.value || !panel.value) {
+    return
+  }
   const rect = root.value.getBoundingClientRect()
   const viewportMargin = 8
   const gap = 8
@@ -137,7 +147,9 @@ function handleInputKeydown(event: KeyboardEvent) {
   }
   if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
     event.preventDefault()
-    if (!results.value.length) return
+    if (!results.value.length) {
+      return
+    }
     const offset = event.key === 'ArrowDown' ? 1 : -1
     activeIndex.value = (activeIndex.value + offset + results.value.length) % results.value.length
     void nextTick(() => panel.value?.querySelector<HTMLElement>('[aria-selected="true"]')?.scrollIntoView({block: 'nearest'}))
@@ -151,17 +163,25 @@ function handleInputKeydown(event: KeyboardEvent) {
 
 function handleOutsidePointer(event: PointerEvent) {
   const target = event.target as Node
-  if (!open.value || root.value?.contains(target) || panel.value?.contains(target)) return
+  if (!open.value || root.value?.contains(target) || panel.value?.contains(target)) {
+    return
+  }
   closePanel()
 }
 
 function handleViewportChange() {
-  if (open.value) schedulePosition()
+  if (open.value) {
+    schedulePosition()
+  }
 }
 
 watch(results, () => {
-  if (activeIndex.value >= results.value.length) activeIndex.value = 0
-  if (open.value) schedulePosition()
+  if (activeIndex.value >= results.value.length) {
+    activeIndex.value = 0
+  }
+  if (open.value) {
+    schedulePosition()
+  }
 })
 
 watch(() => props.collapsed, closePanel)
@@ -173,7 +193,9 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
-  if (positionFrame !== null) cancelAnimationFrame(positionFrame)
+  if (positionFrame !== null) {
+    cancelAnimationFrame(positionFrame)
+  }
   document.removeEventListener('pointerdown', handleOutsidePointer)
   window.removeEventListener('resize', handleViewportChange)
   window.removeEventListener('scroll', handleViewportChange, true)

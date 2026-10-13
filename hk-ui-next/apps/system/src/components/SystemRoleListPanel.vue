@@ -61,7 +61,9 @@ function dataScopeLabel(value?: string) {
 }
 
 function openRoleUsers(roleId?: string | number) {
-  if (roleId === undefined) return
+  if (roleId === undefined) {
+    return
+  }
   void router.push(`/roles/${roleId}/users`)
 }
 

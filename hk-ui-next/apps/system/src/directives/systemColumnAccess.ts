@@ -31,8 +31,12 @@ function allowedTokens(binding: SystemColumnAccessBinding, table = false) {
 
 function setVisible(element: HTMLElement, visible: boolean) {
     element.classList.toggle('system-column-access-hidden', !visible)
-    if (visible) element.removeAttribute('aria-hidden')
-    else element.setAttribute('aria-hidden', 'true')
+    if (visible) {
+      element.removeAttribute('aria-hidden')
+    }
+    else {
+      element.setAttribute('aria-hidden', 'true')
+    }
 }
 
 function isOperationHeader(header: HTMLTableCellElement) {
@@ -62,13 +66,19 @@ function resolveHeaderColumn(header: HTMLTableCellElement, binding: SystemColumn
 }
 
 function canShowHeader(header: HTMLTableCellElement, binding: SystemColumnAccessBinding) {
-    if (!binding.loaded) return false
+    if (!binding.loaded) {
+      return false
+    }
 
     const allowed = allowedTokens(binding, true)
     const candidates = headerCandidates(header)
     const permitted = candidates.some(candidate => allowed.has(candidate))
-    if (!binding.unrestricted) return permitted
-    if (binding.showAssociationColumnsInTable) return true
+    if (!binding.unrestricted) {
+      return permitted
+    }
+    if (binding.showAssociationColumnsInTable) {
+      return true
+    }
 
     const associationCodes = new Set(binding.associationColumnCodes.map(normalize))
     const associationTokens = new Set(binding.columns
@@ -88,18 +98,26 @@ function applyTableAccess(root: HTMLElement, binding: SystemColumnAccessBinding)
                 delete header.dataset.systemSortColumn
                 setVisible(header, true)
                 Array.from(table.tBodies).forEach(body => Array.from(body.rows).forEach(row => {
-                    if (row.cells[index]) setVisible(row.cells[index], true)
+                    if (row.cells[index]) {
+                      setVisible(row.cells[index], true)
+                    }
                 }))
                 return
             }
 
             const visible = canShowHeader(header, binding)
             const column = resolveHeaderColumn(header, binding)
-            if (column) header.dataset.systemSortColumn = column.code
-            else delete header.dataset.systemSortColumn
+            if (column) {
+              header.dataset.systemSortColumn = column.code
+            }
+            else {
+              delete header.dataset.systemSortColumn
+            }
             setVisible(header, visible)
             Array.from(table.tBodies).forEach(body => Array.from(body.rows).forEach(row => {
-                if (row.cells[index]) setVisible(row.cells[index], visible)
+                if (row.cells[index]) {
+                  setVisible(row.cells[index], visible)
+                }
             }))
         })
     })
@@ -110,7 +128,9 @@ function fieldCandidates(field: HTMLElement) {
         .split(/[|,]/)
         .map(normalize)
         .filter(Boolean)
-    if (declaredCodes.length) return declaredCodes
+    if (declaredCodes.length) {
+      return declaredCodes
+    }
     const label = field.querySelector<HTMLElement>(':scope > span, :scope > label, :scope > strong')
     return [normalize(label?.textContent)]
 }
@@ -120,9 +140,13 @@ function applyFieldAccess(root: HTMLElement, binding: SystemColumnAccessBinding)
     root.querySelectorAll<HTMLElement>(
         '.system-dialog-panel, .dialog-panel, .dialog-card, .catalog-dialog, .resource-dialog, .module-dialog-panel, .drawer-panel'
     ).forEach((panel) => {
-        if (panel.hasAttribute('data-column-access-managed')) return
+        if (panel.hasAttribute('data-column-access-managed')) {
+          return
+        }
         const title = normalize(panel.querySelector('h2, h3, .dialog-title, .module-dialog-title')?.textContent)
-        if (!/(新增|编辑|详情)/.test(title)) return
+        if (!/(新增|编辑|详情)/.test(title)) {
+          return
+        }
 
         panel.querySelectorAll<HTMLElement>([
             '.dialog-field', '.system-dialog-field', '.system-dialog-grid > label', '.module-dialog-field', '.catalog-grid > label',
@@ -142,7 +166,9 @@ function applyAccess(root: HTMLElement, binding: SystemColumnAccessBinding) {
 
 function scheduleApply(root: HTMLElement) {
     const state = states.get(root)
-    if (!state || state.frameId) return
+    if (!state || state.frameId) {
+      return
+    }
     state.frameId = requestAnimationFrame(() => {
         state.frameId = 0
         applyAccess(root, state.binding)
@@ -162,16 +188,22 @@ function mount(root: HTMLElement, binding: DirectiveBinding<SystemColumnAccessBi
 
 function update(root: HTMLElement, binding: DirectiveBinding<SystemColumnAccessBinding>) {
     const state = states.get(root)
-    if (!state) return
+    if (!state) {
+      return
+    }
     state.binding = binding.value
     scheduleApply(root)
 }
 
 function unmount(root: HTMLElement) {
     const state = states.get(root)
-    if (!state) return
+    if (!state) {
+      return
+    }
     state.observer.disconnect()
-    if (state.frameId) cancelAnimationFrame(state.frameId)
+    if (state.frameId) {
+      cancelAnimationFrame(state.frameId)
+    }
     states.delete(root)
 }
 

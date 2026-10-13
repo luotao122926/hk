@@ -71,14 +71,24 @@ export function useCustomers() {
         saving.value = true
         dialogError.value = ''
         try {
-            if (!payload.customerCode.trim()) throw new Error('请输入客户编码')
-            if (!payload.customerName.trim()) throw new Error('请输入客户名称')
-            if (!payload.customerLevel.trim()) throw new Error('请输入客户等级')
+            if (!payload.customerCode.trim()) {
+              throw new Error('请输入客户编码')
+            }
+            if (!payload.customerName.trim()) {
+              throw new Error('请输入客户名称')
+            }
+            if (!payload.customerLevel.trim()) {
+              throw new Error('请输入客户等级')
+            }
             if (!CONTACT_PHONE_PATTERN.test(payload.contactPhone.trim())) {
                 throw new Error('联系方式格式不正确，请输入区号和手机号，例如+86-13800138000')
             }
-            if (payload.id) await updateCustomer(payload)
-            else await createCustomer(payload)
+            if (payload.id) {
+              await updateCustomer(payload)
+            }
+            else {
+              await createCustomer(payload)
+            }
             formOpen.value = false
             await fetchCustomers()
         } catch (error) {

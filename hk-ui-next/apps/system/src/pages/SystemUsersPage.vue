@@ -54,8 +54,12 @@ const userTableColumns: UserTableColumn[] = [
 ]
 
 const visibleUserColumns = computed(() => {
-  if (pageAccess?.value.unrestricted) return userTableColumns
-  if (!pageAccess?.value.loaded) return []
+  if (pageAccess?.value.unrestricted) {
+    return userTableColumns
+  }
+  if (!pageAccess?.value.loaded) {
+    return []
+  }
   const allowed = new Set(pageAccess.value.columnCodes.map(String))
   return userTableColumns.filter(column => allowed.has(column.key))
 })
@@ -123,7 +127,9 @@ function openProfilePage() {
 
 async function handleToggleStatus(userId: string | number) {
   const row = rows.value.find((item) => item.userId === userId)
-  if (!row) return
+  if (!row) {
+    return
+  }
   try {
     await toggleStatus(row)
   } catch (error) {
@@ -133,7 +139,9 @@ async function handleToggleStatus(userId: string | number) {
 
 async function handleDelete(userId: string | number) {
   const confirmed = await showNotice(`确认删除用户 ${userId} 吗？`)
-  if (!confirmed) return
+  if (!confirmed) {
+    return
+  }
   try {
     await removeUser(userId)
   } catch (error) {
@@ -166,9 +174,15 @@ async function handleRoleSubmit(roleIds: Array<string | number>) {
 }
 
 function getColumnValue(row: UserRow, column: UserColumnKey) {
-  if (column === 'deptName') return row.dept?.deptName || '-'
-  if (column === 'userType') return row.userType === '00' ? '系统平台' : row.userType === '01' ? '业务平台' : '-'
-  if (column === 'sex') return row.sex === '0' ? '男' : row.sex === '1' ? '女' : row.sex === '2' ? '未知' : '-'
+  if (column === 'deptName') {
+    return row.dept?.deptName || '-'
+  }
+  if (column === 'userType') {
+    return row.userType === '00' ? '系统平台' : row.userType === '01' ? '业务平台' : '-'
+  }
+  if (column === 'sex') {
+    return row.sex === '0' ? '男' : row.sex === '1' ? '女' : row.sex === '2' ? '未知' : '-'
+  }
   if (column === 'createTime' || column === 'updateTime' || column === 'loginDate' || column === 'pwdUpdateDate') {
     return formatDisplayTime(row[column])
   }

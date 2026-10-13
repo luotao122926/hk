@@ -34,7 +34,9 @@ async function adjustPosition(hideUntilPositioned = false) {
   await nextTick()
   const trigger = triggerRef.value
   const panel = panelRef.value
-  if (!trigger || !panel) return
+  if (!trigger || !panel) {
+    return
+  }
 
   const rect = trigger.getBoundingClientRect()
   const style: Record<string, string> = {
@@ -58,10 +60,14 @@ async function adjustPosition(hideUntilPositioned = false) {
 }
 
 function schedulePosition() {
-  if (positionFrame !== null) cancelAnimationFrame(positionFrame)
+  if (positionFrame !== null) {
+    cancelAnimationFrame(positionFrame)
+  }
   positionFrame = requestAnimationFrame(() => {
     positionFrame = null
-    if (open.value) void adjustPosition()
+    if (open.value) {
+      void adjustPosition()
+    }
   })
 }
 
@@ -74,7 +80,9 @@ function close() {
 }
 
 function toggleOpen() {
-  if (disabled.value) return
+  if (disabled.value) {
+    return
+  }
   if (open.value) {
     close()
     return
@@ -85,21 +93,29 @@ function toggleOpen() {
 }
 
 function selectOption(option: { value: string | number }) {
-  if (String(option.value) !== String(props.modelValue ?? '')) emit('change', option.value)
+  if (String(option.value) !== String(props.modelValue ?? '')) {
+    emit('change', option.value)
+  }
   close()
 }
 
 function handleDocumentClick(event: MouseEvent) {
   const target = event.target as Node
-  if (!rootRef.value?.contains(target) && !panelRef.value?.contains(target)) close()
+  if (!rootRef.value?.contains(target) && !panelRef.value?.contains(target)) {
+    close()
+  }
 }
 
 function handleViewportChange() {
-  if (open.value) schedulePosition()
+  if (open.value) {
+    schedulePosition()
+  }
 }
 
 function handleKeydown(event: KeyboardEvent) {
-  if (event.key !== 'Escape') return
+  if (event.key !== 'Escape') {
+    return
+  }
   close()
   triggerRef.value?.focus()
 }
@@ -111,7 +127,9 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
-  if (positionFrame !== null) cancelAnimationFrame(positionFrame)
+  if (positionFrame !== null) {
+    cancelAnimationFrame(positionFrame)
+  }
   document.removeEventListener('click', handleDocumentClick)
   window.removeEventListener('resize', handleViewportChange)
   window.removeEventListener('scroll', handleViewportChange, true)

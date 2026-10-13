@@ -62,7 +62,9 @@ const dictTypesLocation = computed(() => {
         const pagePath = String((item as { path?: string }).path || '').replace(/^\/+/, '')
         return routeName === 'dicts' || pageName === '字典管理' || pagePath === 'dicts'
       })
-      if (page) return permissionPageLocation({system, menu, page})
+      if (page) {
+        return permissionPageLocation({system, menu, page})
+      }
     }
   }
   return '/dicts'

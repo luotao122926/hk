@@ -65,12 +65,24 @@ export function useProductionLines() {
         saving.value = true
         dialogError.value = ''
         try {
-            if (!payload.lineCode.trim()) throw new Error('请输入产线编码')
-            if (!payload.lineName.trim()) throw new Error('请输入产线名称')
-            if (payload.orgId === undefined || payload.orgId === null) throw new Error('请输入组织ID')
-            if (!payload.orgCode.trim()) throw new Error('请输入组织编码')
-            if (payload.id) await updateProductionLine(payload)
-            else await createProductionLine(payload)
+            if (!payload.lineCode.trim()) {
+              throw new Error('请输入产线编码')
+            }
+            if (!payload.lineName.trim()) {
+              throw new Error('请输入产线名称')
+            }
+            if (payload.orgId === undefined || payload.orgId === null) {
+              throw new Error('请输入组织ID')
+            }
+            if (!payload.orgCode.trim()) {
+              throw new Error('请输入组织编码')
+            }
+            if (payload.id) {
+              await updateProductionLine(payload)
+            }
+            else {
+              await createProductionLine(payload)
+            }
             formOpen.value = false
             await fetchProductionLines()
         } catch (error) {

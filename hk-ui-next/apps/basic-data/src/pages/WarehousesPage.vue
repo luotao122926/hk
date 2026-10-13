@@ -37,7 +37,9 @@ async function handleReset() {
 }
 
 async function handleDelete(id: number, warehouseName: string) {
-  if (await showNotice(`确认删除仓库“${warehouseName}”吗？`)) await removeWarehouse(id)
+  if (await showNotice(`确认删除仓库“${warehouseName}”吗？`)) {
+    await removeWarehouse(id)
+  }
 }
 
 onMounted(() => Promise.all([fetchWarehouses(), fetchOrganizations()]))

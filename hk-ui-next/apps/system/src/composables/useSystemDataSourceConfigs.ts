@@ -86,11 +86,21 @@ export function useSystemDataSourceConfigs() {
         saving.value = true
         formErrorMessage.value = ''
         try {
-            if (!payload.dataSourceKey?.trim()) throw new Error('请输入数据源键')
-            if (!payload.url?.trim()) throw new Error('请输入 JDBC 连接地址')
-            if (!payload.username?.trim()) throw new Error('请输入数据库用户名')
-            if (!payload.driverClassName?.trim()) throw new Error('请输入驱动类名')
-            if (!payload.id && !payload.password?.trim()) throw new Error('请输入数据库密码')
+            if (!payload.dataSourceKey?.trim()) {
+              throw new Error('请输入数据源键')
+            }
+            if (!payload.url?.trim()) {
+              throw new Error('请输入 JDBC 连接地址')
+            }
+            if (!payload.username?.trim()) {
+              throw new Error('请输入数据库用户名')
+            }
+            if (!payload.driverClassName?.trim()) {
+              throw new Error('请输入驱动类名')
+            }
+            if (!payload.id && !payload.password?.trim()) {
+              throw new Error('请输入数据库密码')
+            }
 
             if (payload.id) {
                 await updateDataSourceConfig(payload)

@@ -1,5 +1,9 @@
 package com.hk.workflow.service.impl;
 
+import com.hk.workflow.constant.WorkflowPersistenceConstants;
+import com.hk.workflow.core.enums.WorkflowApplicationStatus;
+import java.util.Map;
+
 import com.alibaba.fastjson2.JSON;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
@@ -26,7 +30,7 @@ import java.util.List;
  * 工作流操作日志持久化服务实现。
  *
  * @author hk
- * @date 2026-09-28 12:08:12
+ * @date 2026-10-13 15:18:19
  */
 @Service
 public class WorkflowOperationLogServiceImpl extends BatchServiceImpl<WorkflowOperationLogMapper, WorkflowOperationLog>
@@ -134,8 +138,9 @@ public class WorkflowOperationLogServiceImpl extends BatchServiceImpl<WorkflowOp
         log.setId(IdWorker.getId());
         log.setApplicationId(application.getId());
         log.setActionId(request.requestId());
-        log.setAction("SUBMIT");
-        log.setResultJson("{\"status\":\"APPROVING\"}");
+        log.setAction(WorkflowPersistenceConstants.SUBMIT_ACTION);
+        log.setResultJson(JSON.toJSONString(Map.of(WorkflowPersistenceConstants.RESULT_STATUS,
+                WorkflowApplicationStatus.APPROVING.name())));
         log.setOperatorId(request.applicantId());
         log.setOperatorName(request.applicantName());
         log.setOccurredAt(new Date());

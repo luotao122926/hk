@@ -5,8 +5,7 @@ import type {
     WorkflowApplicationDetail,
     WorkflowApplicationListItem,
     WorkflowBusinessDefinition,
-    WorkflowFormFieldCapabilities,
-    WorkflowFormVersion,
+    WorkflowFieldDefinition,
     WorkflowId,
     WorkflowOutboxEvent,
     WorkflowProcessVersion,
@@ -20,7 +19,9 @@ const root = runtimeEnv.prefixes.workflow
 const queryString = (values: Record<string, unknown>) => {
     const query = new URLSearchParams()
     Object.entries(values).forEach(([key, value]) => {
-        if (value !== undefined && value !== null && value !== '') query.set(key, String(value))
+        if (value !== undefined && value !== null && value !== '') {
+          query.set(key, String(value))
+        }
     })
     return query.toString()
 }
@@ -33,27 +34,6 @@ export const updateWorkflowDefinition = (body: Partial<WorkflowBusinessDefinitio
     request<AjaxResult<unknown>>({path: `${root}/business-definition`, method: 'PUT', body: JSON.stringify(body)})
 export const changeWorkflowDefinitionStatus = (row: WorkflowBusinessDefinition, status: string) =>
     request<AjaxResult<unknown>>({path: `${root}/business-definition/${row.id}/status?status=${status}&version=${row.version}`, method: 'PUT'})
-export const listWorkflowFormVersions = (definitionId?: WorkflowId, definitionCode?: string) => {
-    const query = definitionCode
-        ? `definitionCode=${encodeURIComponent(definitionCode)}`
-        : `definitionId=${definitionId ?? ''}`
-    return request<AjaxResult<WorkflowFormVersion[]>>({path: `${root}/form/versions?${query}`})
-}
-export const listPublishedWorkflowFormVersions = (definitionCode: string) =>
-    request<AjaxResult<WorkflowFormVersion[]>>({
-        path: `${root}/form/published-versions?${queryString({definitionCode})}`
-    })
-export const getWorkflowFormVersion = (id: WorkflowId) =>
-    request<AjaxResult<WorkflowFormVersion>>({path: `${root}/form/versions/${id}`})
-export const getWorkflowFormFieldCapabilities = () =>
-    request<AjaxResult<WorkflowFormFieldCapabilities>>({path: `${root}/form/field-capabilities`})
-export const saveWorkflowFormDraft = (body: Record<string, unknown>) =>
-    request<AjaxResult<WorkflowFormVersion>>({path: `${root}/form/draft`, method: 'POST', body: JSON.stringify(body)})
-export const publishWorkflowForm = (body: Record<string, unknown>) =>
-    request<AjaxResult<WorkflowFormVersion>>({path: `${root}/form/publish`, method: 'POST', body: JSON.stringify(body)})
-export const listWorkflowForms = (query: Record<string, unknown> = {}) =>
-    request<TableResult<WorkflowFormVersion>>({path: `${root}/form/list?${queryString(query)}`})
-
 export const listWorkflowProcessVersions = (definitionId?: WorkflowId, definitionCode?: string) =>
     request<AjaxResult<WorkflowProcessVersion[]>>({path: `${root}/process-design/versions?${queryString(definitionCode ? {definitionCode} : {definitionId})}`})
 export const listWorkflowProcesses = (query: Record<string, unknown> = {}) =>
@@ -64,15 +44,20 @@ export const saveWorkflowProcessDraft = (body: Record<string, unknown>) =>
     request<AjaxResult<WorkflowProcessVersion>>({path: `${root}/process-design/draft`, method: 'POST', body: JSON.stringify(body)})
 export const listApprovalRules = () =>
     request<AjaxResult<ApprovalRuleDescriptor[]>>({path: `${root}/process-design/approval-rules`})
+export function getWorkflowDataFields(service: string, businessType: string) {
+    const prefix = service.replace(/^\/+|\/+$/g, '')
+    if (!/^[a-z][a-z0-9-]*$/.test(prefix)) {
+      throw new Error('请选择有效的业务扩展服务')
+    }
+    return request<WorkflowFieldDefinition[]>({
+        path: `/${prefix}/workflow/fields/${encodeURIComponent(businessType)}`
+    })
+}
 export const publishWorkflowDesign = (body: Record<string, unknown>) =>
     request<AjaxResult<unknown>>({path: `${root}/process-design/publish`, method: 'POST', body: JSON.stringify(body)})
 
 export const listMyWorkflowApplications = (query: Record<string, unknown> = {}) =>
     request<TableResult<WorkflowApplicationListItem>>({path: `${root}/application/my/list?${queryString(query)}`})
-export const submitWorkflowApplication = (body: Record<string, unknown>) =>
-    request<AjaxResult<{applicationId: string; processInstanceId: string; status: string; idempotentHit: boolean}>>({
-        path: `${root}/application/submit`, method: 'POST', body: JSON.stringify(body)
-    })
 export const getWorkflowApplicationDetail = (applicationId: string, taskId?: string) =>
     request<AjaxResult<WorkflowApplicationDetail>>({path: `${root}/application/${applicationId}/detail${taskId ? `?${queryString({taskId})}` : ''}`})
 export const listWorkflowTasks = (type: 'todo' | 'done', query: Record<string, unknown> = {}) =>

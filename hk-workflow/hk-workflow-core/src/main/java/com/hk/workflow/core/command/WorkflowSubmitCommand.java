@@ -2,6 +2,7 @@ package com.hk.workflow.core.command;
 
 import org.springframework.util.CollectionUtils;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -10,9 +11,9 @@ import java.util.Map;
  * 业务侧工作流提交命令。
  *
  * @author hk
- * @date 2026-10-08 11:01:10
+ * @date 2026-10-13 09:55:00
  */
-public final class WorkflowSubmitCommand {
+public final class WorkflowSubmitCommand<T> {
 
     /**
      * 业务类型。
@@ -20,19 +21,9 @@ public final class WorkflowSubmitCommand {
     private final String businessType;
 
     /**
-     * 已发布流程版本标识。
-     */
-    private final Long processVersionId;
-
-    /**
      * 全局业务标识。
      */
     private final String businessId;
-
-    /**
-     * 业务表单数据。
-     */
-    private final Map<String, Object> formData;
 
     /**
      * 业务表单展示值快照。
@@ -49,12 +40,22 @@ public final class WorkflowSubmitCommand {
      */
     private final Map<String, List<String>> starterSelections;
 
-    private WorkflowSubmitCommand(Builder builder) {
+    /**
+     * 带字段声明的业务数据。
+     */
+    private final T data;
+
+    /**
+     * 使用构建器创建不可变提交命令。
+     *
+     * @param builder 已配置的命令构建器
+     */
+    private WorkflowSubmitCommand(Builder<T> builder) {
         this.businessType = builder.businessType;
-        this.processVersionId = builder.processVersionId;
         this.businessId = builder.businessId;
-        this.formData = builder.formData == null ? Map.of() : Map.copyOf(builder.formData);
-        this.displayData = builder.displayData == null ? Map.of() : Map.copyOf(builder.displayData);
+        this.displayData = builder.displayData == null ? Map.of()
+                : Collections.unmodifiableMap(new LinkedHashMap<>(builder.displayData));
+        this.data = builder.data;
         this.title = builder.title;
         this.starterSelections = immutableSelections(builder.starterSelections);
     }
@@ -64,8 +65,8 @@ public final class WorkflowSubmitCommand {
      *
      * @return 命令构建器
      */
-    public static Builder builder() {
-        return new Builder();
+    public static <T> Builder<T> builder() {
+        return new Builder<>();
     }
 
     /**
@@ -78,30 +79,12 @@ public final class WorkflowSubmitCommand {
     }
 
     /**
-     * 获取已发布流程版本标识。
-     *
-     * @return 流程版本标识
-     */
-    public Long processVersionId() {
-        return processVersionId;
-    }
-
-    /**
      * 获取全局业务标识。
      *
      * @return 全局业务标识
      */
     public String businessId() {
         return businessId;
-    }
-
-    /**
-     * 获取业务表单数据。
-     *
-     * @return 业务表单数据
-     */
-    public Map<String, Object> formData() {
-        return formData;
     }
 
     /**
@@ -120,6 +103,15 @@ public final class WorkflowSubmitCommand {
      */
     public String title() {
         return title;
+    }
+
+    /**
+     * 获取待采集的业务数据。
+     *
+     * @return 业务数据
+     */
+    public T data() {
+        return data;
     }
 
     /**
@@ -150,9 +142,9 @@ public final class WorkflowSubmitCommand {
      * 工作流提交命令构建器。
      *
      * @author hk
-     * @date 2026-10-08 11:01:10
+     * @date 2026-10-13 09:55:00
      */
-    public static final class Builder {
+    public static final class Builder<T> {
 
         /**
          * 业务类型。
@@ -160,19 +152,9 @@ public final class WorkflowSubmitCommand {
         private String businessType;
 
         /**
-         * 已发布流程版本标识。
-         */
-        private Long processVersionId;
-
-        /**
          * 全局业务标识。
          */
         private String businessId;
-
-        /**
-         * 业务表单数据。
-         */
-        private Map<String, Object> formData;
 
         /**
          * 业务表单展示值快照。
@@ -189,7 +171,26 @@ public final class WorkflowSubmitCommand {
          */
         private Map<String, List<String>> starterSelections;
 
+        /**
+         * 待采集的业务数据。
+         */
+        private T data;
+
+        /**
+         * 创建业务数据提交命令构建器。
+         */
         private Builder() {
+        }
+
+        /**
+         * 设置待采集的业务数据。
+         *
+         * @param value 业务数据
+         * @return 当前构建器
+         */
+        public Builder<T> data(T value) {
+            this.data = value;
+            return this;
         }
 
         /**
@@ -198,19 +199,8 @@ public final class WorkflowSubmitCommand {
          * @param value 业务类型
          * @return 当前构建器
          */
-        public Builder businessType(String value) {
+        public Builder<T> businessType(String value) {
             this.businessType = value;
-            return this;
-        }
-
-        /**
-         * 设置已发布流程版本标识。
-         *
-         * @param value 流程版本标识
-         * @return 当前构建器
-         */
-        public Builder processVersionId(Long value) {
-            this.processVersionId = value;
             return this;
         }
 
@@ -220,19 +210,8 @@ public final class WorkflowSubmitCommand {
          * @param value 全局业务标识
          * @return 当前构建器
          */
-        public Builder businessId(String value) {
+        public Builder<T> businessId(String value) {
             this.businessId = value;
-            return this;
-        }
-
-        /**
-         * 设置表单数据。
-         *
-         * @param value 表单数据
-         * @return 当前构建器
-         */
-        public Builder formData(Map<String, Object> value) {
-            this.formData = value;
             return this;
         }
 
@@ -242,7 +221,7 @@ public final class WorkflowSubmitCommand {
          * @param value 展示值快照
          * @return 当前构建器
          */
-        public Builder displayData(Map<String, Object> value) {
+        public Builder<T> displayData(Map<String, Object> value) {
             this.displayData = value;
             return this;
         }
@@ -253,7 +232,7 @@ public final class WorkflowSubmitCommand {
          * @param value 申请标题
          * @return 当前构建器
          */
-        public Builder title(String value) {
+        public Builder<T> title(String value) {
             this.title = value;
             return this;
         }
@@ -264,7 +243,7 @@ public final class WorkflowSubmitCommand {
          * @param value 发起人选人结果
          * @return 当前构建器
          */
-        public Builder starterSelections(Map<String, List<String>> value) {
+        public Builder<T> starterSelections(Map<String, List<String>> value) {
             this.starterSelections = value;
             return this;
         }
@@ -274,8 +253,8 @@ public final class WorkflowSubmitCommand {
          *
          * @return 构造完成的命令
          */
-        public WorkflowSubmitCommand build() {
-            return new WorkflowSubmitCommand(this);
+        public WorkflowSubmitCommand<T> build() {
+            return new WorkflowSubmitCommand<>(this);
         }
     }
 }

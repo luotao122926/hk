@@ -60,11 +60,17 @@ watch(
     () => props.nodes,
     (nodes) => {
       nodes.forEach((node) => {
-        if (node.children?.length) expandedKeys.add(String(node.id))
+        if (node.children?.length) {
+          expandedKeys.add(String(node.id))
+        }
       })
       if (props.groupResources) {
-        if (nodes.some((node) => normalizedNodeType(node) === 'BTN')) expandedKeys.add(groupKey('BTN'))
-        if (nodes.some((node) => normalizedNodeType(node) === 'COLUMN')) expandedKeys.add(groupKey('COLUMN'))
+        if (nodes.some((node) => normalizedNodeType(node) === 'BTN')) {
+          expandedKeys.add(groupKey('BTN'))
+        }
+        if (nodes.some((node) => normalizedNodeType(node) === 'COLUMN')) {
+          expandedKeys.add(groupKey('COLUMN'))
+        }
       }
     },
     {immediate: true}
@@ -94,8 +100,12 @@ function isExpanded(node: TreeNode) {
 
 function toggleExpanded(node: TreeNode) {
   const key = String(node.id)
-  if (expandedKeys.has(key)) expandedKeys.delete(key)
-  else expandedKeys.add(key)
+  if (expandedKeys.has(key)) {
+    expandedKeys.delete(key)
+  }
+  else {
+    expandedKeys.add(key)
+  }
 }
 
 function isGroupExpanded(group: ResourceGroup) {
@@ -104,8 +114,12 @@ function isGroupExpanded(group: ResourceGroup) {
 
 function toggleGroupExpanded(group: ResourceGroup) {
   const key = groupKey(group.type)
-  if (expandedKeys.has(key)) expandedKeys.delete(key)
-  else expandedKeys.add(key)
+  if (expandedKeys.has(key)) {
+    expandedKeys.delete(key)
+  }
+  else {
+    expandedKeys.add(key)
+  }
 }
 
 function selectedGroupCount(group: ResourceGroup) {

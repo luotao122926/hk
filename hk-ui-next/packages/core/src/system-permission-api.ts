@@ -88,7 +88,9 @@ function flattenPages(pages: PermissionPage[]): PermissionPage[] {
 let permissionResourceRequest: Promise<{ data: PermissionResource }> | null = null
 
 export function getPermissionResource() {
-    if (permissionResourceRequest) return permissionResourceRequest
+    if (permissionResourceRequest) {
+      return permissionResourceRequest
+    }
     permissionResourceRequest = request<{ data: PermissionResource }>({
         path: '/system/permission/resource',
         method: 'GET'

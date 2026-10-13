@@ -45,7 +45,9 @@ const allEnabledSelected = computed(() => enabledTenantIds.value.length > 0
     && enabledTenantIds.value.every((tenantId) => selectedTenantIds.value.has(String(tenantId))))
 const filteredTenantOptions = computed(() => {
   const keyword = tenantSearch.value.trim().toLowerCase()
-  if (!keyword) return props.tenantOptions
+  if (!keyword) {
+    return props.tenantOptions
+  }
   return props.tenantOptions.filter((tenant) =>
       `${tenant.tenantName || ''} ${tenant.tenantCode || ''}`.toLowerCase().includes(keyword)
   )

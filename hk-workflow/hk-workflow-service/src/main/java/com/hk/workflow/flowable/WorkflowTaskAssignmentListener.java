@@ -1,5 +1,8 @@
 package com.hk.workflow.flowable;
 
+import com.hk.workflow.constant.WorkflowNotificationConstants;
+import com.hk.workflow.constant.WorkflowRuntimeConstants;
+
 import com.hk.workflow.service.approval.WorkflowNodePolicyService;
 import com.hk.workflow.service.assignee.WorkflowAssigneeResolutionService;
 import com.hk.workflow.service.notification.WorkflowNotificationPublisher;
@@ -18,8 +21,9 @@ import java.util.List;
  * Flowable 任务创建时的核心审批人分配监听器。
  *
  * @author hk
+ * @date 2026-10-13 15:18:19
  */
-@Component("workflowTaskAssignmentListener")
+@Component(WorkflowRuntimeConstants.ASSIGNMENT_LISTENER_BEAN)
 public class WorkflowTaskAssignmentListener implements TaskListener {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(WorkflowTaskAssignmentListener.class);
@@ -54,7 +58,7 @@ public class WorkflowTaskAssignmentListener implements TaskListener {
      */
     @Override
     public void notify(DelegateTask delegateTask) {
-        Object applicationId = delegateTask.getVariable("applicationId");
+        Object applicationId = delegateTask.getVariable(WorkflowRuntimeConstants.APPLICATION_ID);
         String applicationIdValue = String.valueOf(applicationId);
         List<String> users = resolutionService.resolve(applicationIdValue, delegateTask.getTaskDefinitionKey());
         if (users.size() == 1) {
@@ -82,10 +86,10 @@ public class WorkflowTaskAssignmentListener implements TaskListener {
                         applicationIdValue, delegateTask.getId());
                 return;
             }
-            String eventId = "TASK_CREATED:" + delegateTask.getProcessInstanceId() + ":" + delegateTask.getId();
+            String eventId = WorkflowNotificationConstants.TASK_CREATED + ":" + delegateTask.getProcessInstanceId() + ":" + delegateTask.getId();
             nodePolicyService.resolveEnterNotificationChannels(application, delegateTask.getTaskDefinitionKey())
                     .ifPresent(channels -> notificationPublisher.publish(new WorkflowNotificationMessage(
-                            application.getId(), eventId, "TASK_CREATED", users, application.getTitle(),
+                            application.getId(), eventId, WorkflowNotificationConstants.TASK_CREATED, users, application.getTitle(),
                             "您有一条新的流程审批任务", channels)));
         } catch (RuntimeException exception) {
             LOGGER.warn("审批任务进入通知处理失败，applicationId={}，taskId={}",

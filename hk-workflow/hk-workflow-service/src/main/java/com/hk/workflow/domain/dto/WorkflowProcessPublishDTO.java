@@ -7,7 +7,6 @@ import jakarta.validation.constraints.NotNull;
  *
  * @param processVersionId 流程草稿版本标识
  * @param processVersion   流程草稿期望版本
- * @param formVersion      绑定表单版本的期望版本
  * @param definitionCode   流程定义稳定编码
  * @param versionNo        待发布流程的业务版本号
  * @author hk
@@ -16,7 +15,6 @@ import jakarta.validation.constraints.NotNull;
 public record WorkflowProcessPublishDTO(
         Long processVersionId,
         @NotNull Integer processVersion,
-        @NotNull Integer formVersion,
         String definitionCode,
         Integer versionNo) {
 }

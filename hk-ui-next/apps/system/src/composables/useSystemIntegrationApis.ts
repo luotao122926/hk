@@ -86,10 +86,18 @@ export function useSystemIntegrationApis() {
         saving.value = true
         errorMessage.value = ''
         try {
-            if (!payload.channelCode.trim()) throw new Error('请输入第三方系统编码')
-            if (!payload.apiCode.trim()) throw new Error('请输入接口编码')
-            if (payload.id) await updateIntegrationApi(payload)
-            else await createIntegrationApi(payload)
+            if (!payload.channelCode.trim()) {
+              throw new Error('请输入第三方系统编码')
+            }
+            if (!payload.apiCode.trim()) {
+              throw new Error('请输入接口编码')
+            }
+            if (payload.id) {
+              await updateIntegrationApi(payload)
+            }
+            else {
+              await createIntegrationApi(payload)
+            }
             formOpen.value = false
             await fetchApis()
         } catch (error) {
@@ -102,7 +110,9 @@ export function useSystemIntegrationApis() {
 
     async function removeApi(id: string | number) {
         await deleteIntegrationApi(id)
-        if (rows.value.length === 1 && query.pageNum > 1) query.pageNum -= 1
+        if (rows.value.length === 1 && query.pageNum > 1) {
+          query.pageNum -= 1
+        }
         await fetchApis()
     }
 

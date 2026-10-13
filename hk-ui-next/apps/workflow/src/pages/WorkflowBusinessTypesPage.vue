@@ -81,13 +81,19 @@ async function loadExtensionServiceOptions() {
 }
 
 function handleBusinessTypeChange(businessType: string | number | null) {
-  if (editing.value || typeof businessType !== 'string') return
-  if (!form.definitionName) form.definitionName = getBusinessTypeLabel(businessType)
+  if (editing.value || typeof businessType !== 'string') {
+    return
+  }
+  if (!form.definitionName) {
+    form.definitionName = getBusinessTypeLabel(businessType)
+  }
 }
 
 async function handleSearch(values: Record<string, unknown>) {
   Object.keys(query).forEach(key => {
-    if (key !== 'pageNum' && key !== 'pageSize') delete query[key]
+    if (key !== 'pageNum' && key !== 'pageSize') {
+      delete query[key]
+    }
   })
   Object.assign(query, values, {pageNum: 1})
   await load()
@@ -95,7 +101,9 @@ async function handleSearch(values: Record<string, unknown>) {
 
 async function handleReset() {
   Object.keys(query).forEach(key => {
-    if (key !== 'pageNum' && key !== 'pageSize') delete query[key]
+    if (key !== 'pageNum' && key !== 'pageSize') {
+      delete query[key]
+    }
   })
   query.pageNum = 1
   await load()

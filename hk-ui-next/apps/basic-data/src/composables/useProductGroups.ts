@@ -72,10 +72,18 @@ export function useProductGroups() {
         saving.value = true
         dialogError.value = ''
         try {
-            if (!payload.productGroupCode.trim()) throw new Error('请输入产品组代码')
-            if (!payload.productGroupName.trim()) throw new Error('请输入产品组名称')
-            if (payload.id) await updateProductGroup(payload)
-            else await createProductGroup(payload)
+            if (!payload.productGroupCode.trim()) {
+              throw new Error('请输入产品组代码')
+            }
+            if (!payload.productGroupName.trim()) {
+              throw new Error('请输入产品组名称')
+            }
+            if (payload.id) {
+              await updateProductGroup(payload)
+            }
+            else {
+              await createProductGroup(payload)
+            }
             formOpen.value = false
             await fetchProductGroups()
         } catch (error) {

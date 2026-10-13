@@ -9,8 +9,12 @@ let previousFocus: HTMLElement | null = null
 let previousBodyOverflow = ''
 
 const iconText = computed(() => {
-  if (activePrompt.value?.type === 'notice') return 'i'
-  if (activePrompt.value?.type === 'error') return 'x'
+  if (activePrompt.value?.type === 'notice') {
+    return 'i'
+  }
+  if (activePrompt.value?.type === 'error') {
+    return 'x'
+  }
   return '!'
 })
 

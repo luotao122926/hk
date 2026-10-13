@@ -24,27 +24,39 @@ const visibleFavorites = computed(() => {
 })
 
 function openPopover() {
-  if (!props.collapsed) return
-  if (closeTimer) clearTimeout(closeTimer)
+  if (!props.collapsed) {
+    return
+  }
+  if (closeTimer) {
+    clearTimeout(closeTimer)
+  }
   const rect = root.value?.getBoundingClientRect()
-  if (!rect) return
+  if (!rect) {
+    return
+  }
   popover.left = Math.min(rect.right + 8, window.innerWidth - 230)
   popover.top = Math.max(8, Math.min(rect.top, window.innerHeight - 260))
   popover.open = true
 }
 
 function scheduleClose() {
-  if (closeTimer) clearTimeout(closeTimer)
+  if (closeTimer) {
+    clearTimeout(closeTimer)
+  }
   closeTimer = setTimeout(() => {
     popover.open = false
   }, 120)
 }
 
 watch(() => props.collapsed, collapsed => {
-  if (!collapsed) popover.open = false
+  if (!collapsed) {
+    popover.open = false
+  }
 })
 onBeforeUnmount(() => {
-  if (closeTimer) clearTimeout(closeTimer)
+  if (closeTimer) {
+    clearTimeout(closeTimer)
+  }
 })
 </script>
 

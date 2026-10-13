@@ -44,7 +44,9 @@ async function handleReset() {
 }
 
 async function handleDelete(id: number, materialName: string) {
-  if (await showNotice(`确认删除物料“${materialName}”吗？`)) await removeItem(id)
+  if (await showNotice(`确认删除物料“${materialName}”吗？`)) {
+    await removeItem(id)
+  }
 }
 
 onMounted(() => Promise.all([fetchItems(), fetchProductGroups()]))

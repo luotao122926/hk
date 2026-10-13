@@ -84,6 +84,13 @@
         where bt.id = #{id}
     </select>
 
+    <select id="selectByIdForUpdate" resultMap="WorkflowBusinessDefinitionResult">
+        select <include refid="workflowBusinessDefinitionColumns"/>
+        from wf_business_definition bt
+        where bt.id = #{id}
+        for update
+    </select>
+
     <select id="countDuplicateCode" resultType="int">
         select count(1) from wf_business_definition
         where
@@ -91,6 +98,13 @@
             <when test="field == 'definition_code'">definition_code = #{value}</when>
             <otherwise>1 = 0</otherwise>
         </choose>
+        <if test="id != null">and id != #{id}</if>
+    </select>
+
+    <select id="countDuplicateBusinessType" resultType="int">
+        select count(1)
+        from wf_business_definition
+        where business_type = #{businessType}
         <if test="id != null">and id != #{id}</if>
     </select>
 

@@ -42,7 +42,9 @@ function emitFavoriteContextmenu(event: MouseEvent, favorite: FavoritePage) {
 }
 
 function emitPageContextmenu(event: MouseEvent, menu: PermissionMenu, page: PermissionPage) {
-  if (!selectedSystem.value) return
+  if (!selectedSystem.value) {
+    return
+  }
   emit('favoriteContextmenu', event, {
     favoriteId: '',
     systemId: selectedSystem.value.systemId,

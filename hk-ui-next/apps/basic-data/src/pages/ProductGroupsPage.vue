@@ -27,7 +27,9 @@ async function handleReset() {
 }
 
 async function handleDelete(id: number, productGroupName: string) {
-  if (await showNotice(`确认删除产品组“${productGroupName}”吗？`)) await removeProductGroup(id)
+  if (await showNotice(`确认删除产品组“${productGroupName}”吗？`)) {
+    await removeProductGroup(id)
+  }
 }
 
 onMounted(fetchProductGroups)

@@ -2,7 +2,7 @@
 import {computed} from 'vue'
 import {SystemButton} from '@hk/ui'
 import SystemSelectField from '../../../../system/src/components/SystemSelectField.vue'
-import type {ApprovalRuleDescriptor, WorkflowFormField, WorkflowProcessNode, WorkflowProcessEdge} from '@hk/core'
+import type {ApprovalRuleDescriptor, WorkflowConditionField, WorkflowProcessNode, WorkflowProcessEdge} from '@hk/core'
 import WorkflowBranchConditionEditor from './WorkflowBranchConditionEditor.vue'
 import WorkflowApprovalRuleEditor from './WorkflowApprovalRuleEditor.vue'
 import WorkflowNodePermissionEditor from './WorkflowNodePermissionEditor.vue'
@@ -11,7 +11,7 @@ const node = defineModel<WorkflowProcessNode | undefined>('node')
 const edges = defineModel<WorkflowProcessEdge[]>('edges', {required: true})
 const props = defineProps<{
   rules: ApprovalRuleDescriptor[]
-  fields: WorkflowFormField[]
+  fields: WorkflowConditionField[]
   nodes: WorkflowProcessNode[]
   enumServicePrefix: string
 }>()

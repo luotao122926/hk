@@ -55,7 +55,9 @@ const parentPageOptions = computed<ParentPageOption[]>(() => {
   const currentId = form.pageId == null ? '' : String(form.pageId)
 
   function excludeDescendants(pageId: string) {
-    if (!pageId || excludedIds.has(pageId)) return
+    if (!pageId || excludedIds.has(pageId)) {
+      return
+    }
     excludedIds.add(pageId)
     props.pages
         .filter((page) => String(page.parentId ?? 0) === pageId)
@@ -64,7 +66,9 @@ const parentPageOptions = computed<ParentPageOption[]>(() => {
 
   excludeDescendants(currentId)
   const availablePages = props.pages.filter((page) => !excludedIds.has(String(page.pageId ?? '')))
-  if (!availablePages.length) return []
+  if (!availablePages.length) {
+    return []
+  }
 
   const availableIds = new Set(availablePages.map((page) => String(page.pageId ?? '')))
   const childrenByParent = new Map<string, PageRow[]>()
@@ -79,7 +83,9 @@ const parentPageOptions = computed<ParentPageOption[]>(() => {
   const result: ParentPageOption[] = [{pageId: 0, pageName: '顶级页面'}]
 
   function append(page: PageRow, level: number) {
-    if (page.pageId == null) return
+    if (page.pageId == null) {
+      return
+    }
     result.push({
       pageId: page.pageId,
       pageName: `${level > 0 ? `${'\u00a0\u00a0'.repeat(level)}- ` : ''}${page.pageName}`

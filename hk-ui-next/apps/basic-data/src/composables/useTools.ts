@@ -55,11 +55,21 @@ export function useTools() {
         saving.value = true
         dialogError.value = ''
         try {
-            if (!payload.toolCode.trim()) throw new Error('请输入工具代码')
-            if (!payload.toolName.trim()) throw new Error('请输入工具名称')
-            if (!payload.arrivalTime) throw new Error('请选择到货时间')
-            if (payload.id) await updateTool(payload)
-            else await createTool(payload)
+            if (!payload.toolCode.trim()) {
+              throw new Error('请输入工具代码')
+            }
+            if (!payload.toolName.trim()) {
+              throw new Error('请输入工具名称')
+            }
+            if (!payload.arrivalTime) {
+              throw new Error('请选择到货时间')
+            }
+            if (payload.id) {
+              await updateTool(payload)
+            }
+            else {
+              await createTool(payload)
+            }
             formOpen.value = false
             await fetchTools()
         } catch (error) {

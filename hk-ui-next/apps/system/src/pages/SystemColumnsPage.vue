@@ -21,7 +21,9 @@ function formatColumnDataType(dataType: string) {
 }
 
 function formatParentColumn(parentId: string | number | undefined) {
-  if (!parentId || String(parentId) === '0') return '顶层节点'
+  if (!parentId || String(parentId) === '0') {
+    return '顶层节点'
+  }
   return state.columnOptions.find((column) => String(column.columnId) === String(parentId))?.columnName || parentId
 }
 
@@ -36,7 +38,9 @@ async function reset() {
 }
 
 async function remove(id: string | number, name: string) {
-  if (!await showNotice(`确认删除列“${name}”吗？`)) return
+  if (!await showNotice(`确认删除列“${name}”吗？`)) {
+    return
+  }
   try {
     await state.removeColumn(id)
   } catch (error) {

@@ -143,7 +143,9 @@ export function useSystemModules() {
         query.pageNum = 1
         query.pageSize = 10
         Object.keys(query).forEach((key) => {
-            if (key !== 'pageNum' && key !== 'pageSize') delete query[key]
+            if (key !== 'pageNum' && key !== 'pageSize') {
+              delete query[key]
+            }
         })
     }
 

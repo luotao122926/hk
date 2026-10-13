@@ -51,7 +51,9 @@ async function handleSubmit(payload: SystemModuleRow) {
 }
 
 async function handleDelete(row: SystemModuleRow) {
-  if (!await showNotice(`确认删除系统模块“${row.systemName}”吗？`)) return
+  if (!await showNotice(`确认删除系统模块“${row.systemName}”吗？`)) {
+    return
+  }
   try {
     await state.removeSystemModule(row.systemId || '')
   } catch (error) {

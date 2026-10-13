@@ -101,9 +101,15 @@ export function useSystemTenants() {
         saving.value = true
         formErrorMessage.value = ''
         try {
-            if (!payload.tenantCode?.trim()) throw new Error('请输入租户编码')
-            if (!payload.tenantName?.trim()) throw new Error('请输入租户名称')
-            if (!payload.dataSourceKey?.trim()) throw new Error('请选择数据源键')
+            if (!payload.tenantCode?.trim()) {
+              throw new Error('请输入租户编码')
+            }
+            if (!payload.tenantName?.trim()) {
+              throw new Error('请输入租户名称')
+            }
+            if (!payload.dataSourceKey?.trim()) {
+              throw new Error('请选择数据源键')
+            }
 
             if (payload.tenantId) {
                 await updateTenant(payload)

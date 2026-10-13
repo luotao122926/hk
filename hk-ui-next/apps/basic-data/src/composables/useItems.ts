@@ -63,16 +63,30 @@ export function useItems() {
         saving.value = true
         dialogError.value = ''
         try {
-            if (!payload.materialCode.trim()) throw new Error('请输入物料代码')
-            if (!payload.materialName.trim()) throw new Error('请输入物料名称')
-            if (payload.productGroupId === undefined || payload.productGroupId === null) throw new Error('请选择产品组')
-            if (!payload.unit.trim()) throw new Error('请输入计量单位')
-            if (!payload.packagingType.trim()) throw new Error('请输入包装类型')
+            if (!payload.materialCode.trim()) {
+              throw new Error('请输入物料代码')
+            }
+            if (!payload.materialName.trim()) {
+              throw new Error('请输入物料名称')
+            }
+            if (payload.productGroupId === undefined || payload.productGroupId === null) {
+              throw new Error('请选择产品组')
+            }
+            if (!payload.unit.trim()) {
+              throw new Error('请输入计量单位')
+            }
+            if (!payload.packagingType.trim()) {
+              throw new Error('请输入包装类型')
+            }
             if (payload.grade < 0 || payload.manufacturingCycle < 0 || payload.purchasingCycle < 0) {
                 throw new Error('等级和周期不能小于0')
             }
-            if (payload.id) await updateItem(payload)
-            else await createItem(payload)
+            if (payload.id) {
+              await updateItem(payload)
+            }
+            else {
+              await createItem(payload)
+            }
             formOpen.value = false
             await fetchItems()
         } catch (error) {

@@ -1,6 +1,8 @@
 package com.hk.workflow.service.approval;
 
-import com.hk.workflow.service.notification.WorkflowNotificationPublisher;
+import com.hk.workflow.constant.WorkflowModelConstants;
+import com.hk.workflow.constant.WorkflowNotificationConstants;
+
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
 import com.hk.common.core.exception.ServiceException;
@@ -22,7 +24,7 @@ import java.util.Set;
  * 冻结流程版本的节点动作策略校验服务。
  *
  * @author hk
- * @date 2026-09-24 10:39:25
+ * @date 2026-10-13 15:18:19
  */
 @Service
 public class WorkflowNodePolicyService {
@@ -59,7 +61,7 @@ public class WorkflowNodePolicyService {
         if (node == null) {
             throw new ServiceException("当前任务节点不在冻结流程版本中");
         }
-        JSONArray configured = node.getJSONArray("allowedActions");
+        JSONArray configured = node.getJSONArray(WorkflowModelConstants.ALLOWED_ACTIONS);
         List<WorkflowAction> allowed = configured == null || configured.isEmpty()
                 ? List.copyOf(DEFAULT_ACTIONS)
                 : configured.stream().map(String::valueOf).map(value -> {
@@ -95,11 +97,11 @@ public class WorkflowNodePolicyService {
         if (node == null) {
             throw new ServiceException("通知节点不在冻结流程版本中");
         }
-        JSONObject policy = node.getJSONObject("notificationPolicy");
-        if (policy != null && Boolean.FALSE.equals(policy.getBoolean("onEnter"))) {
+        JSONObject policy = node.getJSONObject(WorkflowModelConstants.NOTIFICATION_POLICY);
+        if (policy != null && Boolean.FALSE.equals(policy.getBoolean(WorkflowModelConstants.ON_ENTER))) {
             return Optional.empty();
         }
-        JSONArray configured = policy == null ? null : policy.getJSONArray("channels");
+        JSONArray configured = policy == null ? null : policy.getJSONArray(WorkflowModelConstants.CHANNELS);
         if (configured == null || configured.isEmpty()) {
             return Optional.of(Set.of());
         }
@@ -111,7 +113,7 @@ public class WorkflowNodePolicyService {
                     String channelType = parts[0].toUpperCase(Locale.ROOT);
                     return parts.length == 1 ? channelType : channelType + ":" + parts[1].trim();
                 })
-                .filter(channel -> !WorkflowNotificationPublisher.IN_APP_CHANNEL.equals(channel))
+                .filter(channel -> !WorkflowNotificationConstants.IN_APP_CHANNEL.equals(channel))
                 .forEach(channels::add);
         return Optional.of(Set.copyOf(channels));
     }

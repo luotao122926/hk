@@ -34,7 +34,9 @@ const columns = computed(() => baseFieldOrder
 
 function displayValue(code: AuditColumnCode) {
   const value = props.row[code]
-  if (code === 'createTime' || code === 'updateTime') return formatDisplayTime(value)
+  if (code === 'createTime' || code === 'updateTime') {
+    return formatDisplayTime(value)
+  }
   return value === undefined || value === null || value === '' ? '-' : value
 }
 </script>

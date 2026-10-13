@@ -1,5 +1,7 @@
 package com.hk.workflow.service.query;
 
+import com.hk.workflow.domain.enums.WorkflowOrganizationQueryType;
+
 import com.hk.workflow.domain.dto.WorkflowTaskQueryDTO;
 import com.hk.workflow.domain.assignee.OrganizationDirectoryPort;
 import com.hk.workflow.domain.vo.WorkflowTaskListItemVO;
@@ -14,7 +16,7 @@ import java.util.Map;
  * 当前用户工作流待办和已办查询服务。
  *
  * @author hk
- * @date 2026-10-09 12:00:00
+ * @date 2026-10-13 15:18:19
  */
 @Service
 public class WorkflowTaskQueryService {
@@ -76,7 +78,7 @@ public class WorkflowTaskQueryService {
         Map<String, String> names = new LinkedHashMap<>();
         for (OrganizationDirectoryPort.OrganizationUser user : organizationDirectory.resolve(
                 new OrganizationDirectoryPort.OrganizationQuery(
-                        "USERS", userIds, List.of(), List.of(), null, null, null, null))) {
+                        WorkflowOrganizationQueryType.USERS.name(), userIds, List.of(), List.of(), null, null, null, null))) {
             if (user.userName() != null && !user.userName().isBlank()) {
                 names.put(user.userId(), user.userName());
             }

@@ -36,14 +36,14 @@ class WorkflowSubmissionServiceTest {
         WorkflowSubmitRequest request = submitRequest();
         SubmissionResult expected = new SubmissionResult(
                 "101", "process-101", WorkflowApplicationStatus.APPROVING, false);
-        when(transaction.execute(request))
+        when(transaction.execute(request, true))
                 .thenThrow(new DuplicateSubmissionRoundException(new IllegalStateException("duplicate")))
                 .thenReturn(expected);
 
         SubmissionResult result = service.submit(request);
 
         assertSame(expected, result);
-        verify(transaction, times(2)).execute(request);
+        verify(transaction, times(2)).execute(request, true);
     }
 
     /**
@@ -55,12 +55,12 @@ class WorkflowSubmissionServiceTest {
         IWorkflowApplicationService applicationService = mock(IWorkflowApplicationService.class);
         WorkflowSubmissionService service = new WorkflowSubmissionService(transaction, applicationService);
         WorkflowSubmitRequest request = submitRequest();
-        when(transaction.execute(request)).thenThrow(
+        when(transaction.execute(request, true)).thenThrow(
                 new DuplicateSubmissionRoundException(new IllegalStateException("duplicate")));
 
         assertThrows(ServiceException.class, () -> service.submit(request));
 
-        verify(transaction, times(3)).execute(request);
+        verify(transaction, times(3)).execute(request, true);
     }
 
     /**
@@ -70,7 +70,7 @@ class WorkflowSubmissionServiceTest {
      */
     private static WorkflowSubmitRequest submitRequest() {
         return new WorkflowSubmitRequest(
-                12L, "PO-1001", null, Map.of("amount", 100), Map.of(), Map.of(),
-                "request-2001", "9", "测试用户", "2", "trace-2001");
+                "PURCHASE", "PO-1001", null, "{\"amount\":100}", Map.of(), Map.of(),
+                "request-2001", "9", "测试用户", "2", "trace-2001", java.util.List.of());
     }
 }

@@ -44,7 +44,9 @@ interface ProductGroupOptionsResponse {
 function buildProductGroupQuery(query: ProductGroupQuery) {
     const params = new URLSearchParams()
     Object.entries(query).forEach(([key, value]) => {
-        if (value !== '' && value !== undefined && value !== null) params.set(key, String(value))
+        if (value !== '' && value !== undefined && value !== null) {
+          params.set(key, String(value))
+        }
     })
     return params.toString()
 }

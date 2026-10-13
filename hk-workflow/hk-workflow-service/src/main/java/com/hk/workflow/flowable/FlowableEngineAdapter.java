@@ -1,7 +1,5 @@
 package com.hk.workflow.flowable;
 
-import com.hk.workflow.domain.port.WorkflowDefinitionPort;
-import com.hk.workflow.domain.port.WorkflowRuntimePort;
 import org.flowable.engine.RepositoryService;
 import org.flowable.engine.RuntimeService;
 import org.flowable.engine.repository.Deployment;
@@ -17,9 +15,10 @@ import java.util.Map;
  * Flowable 定义与运行时薄适配器。
  *
  * @author hk
+ * @date 2026-10-13 13:57:10
  */
 @Component
-public class FlowableEngineAdapter implements WorkflowDefinitionPort, WorkflowRuntimePort {
+public class FlowableEngineAdapter {
 
     private final RepositoryService repositoryService;
     private final RuntimeService runtimeService;
@@ -43,7 +42,6 @@ public class FlowableEngineAdapter implements WorkflowDefinitionPort, WorkflowRu
      * @param bpmnXml     BPMN XML
      * @return 部署结果
      */
-    @Override
     public WorkflowDeployment deploy(String processCode, int versionNo, String bpmnXml) {
         String resourceName = processCode + "-v" + versionNo + ".bpmn20.xml";
         Deployment deployment = repositoryService.createDeployment()
@@ -65,7 +63,6 @@ public class FlowableEngineAdapter implements WorkflowDefinitionPort, WorkflowRu
      * @param variables           最小流程变量
      * @return 流程实例标识
      */
-    @Override
     public String start(String processDefinitionId, String applicationId, String title,
                         Map<String, Object> variables) {
         ProcessInstanceBuilder builder = runtimeService.createProcessInstanceBuilder()
@@ -77,6 +74,17 @@ public class FlowableEngineAdapter implements WorkflowDefinitionPort, WorkflowRu
         }
         ProcessInstance instance = builder.start();
         return instance.getId();
+    }
+
+    /**
+     * 流程定义部署结果。
+     *
+     * @param deploymentId 部署标识
+     * @param processDefinitionId 流程定义标识
+     * @author hk
+     * @date 2026-10-13 13:57:10
+     */
+    public record WorkflowDeployment(String deploymentId, String processDefinitionId) {
     }
 
 }

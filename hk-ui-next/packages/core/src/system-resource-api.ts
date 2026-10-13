@@ -109,7 +109,9 @@ interface ColumnOption extends LabelValue {
 function queryString(query: Record<string, unknown>) {
     const params = new URLSearchParams()
     Object.entries(query).forEach(([key, value]) => {
-        if (value !== undefined && value !== null && value !== '') params.set(key, String(value))
+        if (value !== undefined && value !== null && value !== '') {
+          params.set(key, String(value))
+        }
     })
     const value = params.toString()
     return value ? `?${value}` : ''

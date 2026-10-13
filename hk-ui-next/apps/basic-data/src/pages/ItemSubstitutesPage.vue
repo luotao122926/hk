@@ -37,7 +37,9 @@ async function handleReset() {
 }
 
 async function handleDelete(id: number, itemName: string, substituteItemName: string) {
-  if (await showNotice(`确认删除“${itemName} → ${substituteItemName}”替代关系吗？`)) await removeRow(id)
+  if (await showNotice(`确认删除“${itemName} → ${substituteItemName}”替代关系吗？`)) {
+    await removeRow(id)
+  }
 }
 
 onMounted(() => Promise.all([fetchRows(), fetchItemOptions()]))

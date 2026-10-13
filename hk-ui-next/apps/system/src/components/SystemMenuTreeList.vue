@@ -48,9 +48,15 @@ function isChecked(nodeId: string | number) {
 }
 
 function menuTypeLabel(menuType?: string) {
-  if (menuType === 'M') return '菜单'
-  if (menuType === 'C') return '页面'
-  if (menuType === 'F') return '按钮'
+  if (menuType === 'M') {
+    return '菜单'
+  }
+  if (menuType === 'C') {
+    return '页面'
+  }
+  if (menuType === 'F') {
+    return '按钮'
+  }
   return '节点'
 }
 

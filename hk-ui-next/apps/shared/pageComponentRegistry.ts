@@ -48,7 +48,6 @@ const JobTasksPage = defineAsyncComponent(() => import('../job/src/pages/JobTask
 const JobExecutorsPage = defineAsyncComponent(() => import('../job/src/pages/JobExecutorsPage.vue'))
 const JobLogsPage = defineAsyncComponent(() => import('../job/src/pages/JobLogsPage.vue'))
 const WorkflowBusinessTypesPage = defineAsyncComponent(() => import('../workflow/src/pages/WorkflowBusinessTypesPage.vue'))
-const WorkflowFormDesignerPage = defineAsyncComponent(() => import('../workflow/src/pages/WorkflowFormDesignerPage.vue'))
 const WorkflowProcessDesignerPage = defineAsyncComponent(() => import('../workflow/src/pages/WorkflowProcessDesignerPage.vue'))
 const WorkflowStartPage = defineAsyncComponent(() => import('../workflow/src/pages/WorkflowStartPage.vue'))
 const WorkflowMyApplicationsPage = defineAsyncComponent(() => import('../workflow/src/pages/WorkflowMyApplicationsPage.vue'))
@@ -181,8 +180,6 @@ const pageComponents: Record<string, Component> = {
     'system-empty': SystemBlankPage,
     'workflow/business-types': WorkflowBusinessTypesPage,
     'hk-workflow/business-types/index': WorkflowBusinessTypesPage,
-    'workflow/forms': WorkflowFormDesignerPage,
-    'hk-workflow/forms/index': WorkflowFormDesignerPage,
     'workflow/processes': WorkflowProcessDesignerPage,
     'hk-workflow/processes/index': WorkflowProcessDesignerPage,
     'workflow/start': WorkflowStartPage,

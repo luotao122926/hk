@@ -25,7 +25,9 @@ export function usePagePermissions(initialContext?: PermissionContext) {
         .every(value => value !== undefined && value !== null && String(value).trim() !== ''))
 
     async function load(nextContext?: PermissionContext) {
-        if (nextContext) context.value = nextContext
+        if (nextContext) {
+          context.value = nextContext
+        }
         loaded.value = false
         if (!ready.value) {
             buttonIds.value = []
@@ -58,13 +60,17 @@ export function usePagePermissions(initialContext?: PermissionContext) {
     }
 
     function canShowColumn(...codes: string[]) {
-        if (columnUnrestricted.value) return true
+        if (columnUnrestricted.value) {
+          return true
+        }
         const allowedCodes = new Set(columnCodes.value.map(String))
         return codes.some(code => allowedCodes.has(String(code)))
     }
 
     function visibleColumns<T extends { key?: string; prop?: string; field?: string }>(columns: T[]) {
-        if (columnUnrestricted.value) return columns
+        if (columnUnrestricted.value) {
+          return columns
+        }
         return filterPermittedColumns(columns, columnCodes.value)
     }
 

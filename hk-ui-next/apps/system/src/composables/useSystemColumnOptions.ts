@@ -49,12 +49,22 @@ export function useSystemColumnOptions(
     async function load(loadMore = false) {
         const source = sourceState.value
         if (!source.dataSource || !source.ready
-            || (source.dataType !== 'API' && source.dataType !== 'ENUM' && source.dataType !== 'ARRAY')) return
-        if (loading.value || loadingMore.value || (loadMore && !hasMore.value)) return
-        if (!loadMore && loadedKey.value === source.key) return
+            || (source.dataType !== 'API' && source.dataType !== 'ENUM' && source.dataType !== 'ARRAY')) {
+          return
+        }
+        if (loading.value || loadingMore.value || (loadMore && !hasMore.value)) {
+          return
+        }
+        if (!loadMore && loadedKey.value === source.key) {
+          return
+        }
         const stateKey = source.key
-        if (loadMore) loadingMore.value = true
-        else loading.value = true
+        if (loadMore) {
+          loadingMore.value = true
+        }
+        else {
+          loading.value = true
+        }
         try {
             if (source.dataType === 'ARRAY') {
                 options.value = parseArrayOptions(source.dataSource)

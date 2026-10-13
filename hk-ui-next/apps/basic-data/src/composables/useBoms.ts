@@ -61,12 +61,24 @@ export function useBoms() {
         saving.value = true
         dialogError.value = ''
         try {
-            if (!payload.materialCode.trim() || !payload.materialName.trim()) throw new Error('请填写物料信息')
-            if (!payload.parentMaterialCode.trim() || !payload.parentMaterialName.trim()) throw new Error('请填写父件信息')
-            if (!payload.quantity || payload.quantity <= 0) throw new Error('数量必须大于0')
-            if (!payload.version.trim()) throw new Error('请输入版本号')
-            if (payload.id) await updateBom(payload)
-            else await createBom(payload)
+            if (!payload.materialCode.trim() || !payload.materialName.trim()) {
+              throw new Error('请填写物料信息')
+            }
+            if (!payload.parentMaterialCode.trim() || !payload.parentMaterialName.trim()) {
+              throw new Error('请填写父件信息')
+            }
+            if (!payload.quantity || payload.quantity <= 0) {
+              throw new Error('数量必须大于0')
+            }
+            if (!payload.version.trim()) {
+              throw new Error('请输入版本号')
+            }
+            if (payload.id) {
+              await updateBom(payload)
+            }
+            else {
+              await createBom(payload)
+            }
             formOpen.value = false
             await fetchRows()
         } catch (error) {

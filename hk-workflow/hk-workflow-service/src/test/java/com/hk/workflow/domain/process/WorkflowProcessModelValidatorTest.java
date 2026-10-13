@@ -110,7 +110,7 @@ class WorkflowProcessModelValidatorTest {
                 """;
 
         assertThrows(ServiceException.class,
-                () -> validator.validateForPublish(model, schema, "PURCHASE"));
+                () -> validator.validateForPublish(model, "PURCHASE"));
     }
 
     /**

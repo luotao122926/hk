@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import type {WorkflowFormField, WorkflowProcessNode} from '@hk/core'
+import type {WorkflowConditionField, WorkflowProcessNode} from '@hk/core'
 import SystemSelectField from '../../../../system/src/components/SystemSelectField.vue'
 
-const props = defineProps<{node: WorkflowProcessNode; fields: WorkflowFormField[]}>()
+const props = defineProps<{node: WorkflowProcessNode; fields: WorkflowConditionField[]}>()
 const permissions = [
   {value: 'VISIBLE', label: '只读'},
   {value: 'HIDDEN', label: '隐藏'}

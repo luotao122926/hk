@@ -27,7 +27,9 @@ async function handleReset() {
 }
 
 async function handleDelete(id: number, lineName: string) {
-  if (await showNotice(`确认删除产线“${lineName}”吗？`)) await removeProductionLine(id)
+  if (await showNotice(`确认删除产线“${lineName}”吗？`)) {
+    await removeProductionLine(id)
+  }
 }
 
 onMounted(fetchProductionLines)

@@ -91,9 +91,15 @@ export function useSystemCalculationRules() {
     }
 
     function validatePayload(payload: CalculationRuleRow) {
-        if (!payload.ruleCode.trim()) throw new Error('请输入规则编码')
-        if (!payload.ruleName.trim()) throw new Error('请输入规则名称')
-        if (!payload.expression.trim()) throw new Error('请输入计算公式')
+        if (!payload.ruleCode.trim()) {
+          throw new Error('请输入规则编码')
+        }
+        if (!payload.ruleName.trim()) {
+          throw new Error('请输入规则名称')
+        }
+        if (!payload.expression.trim()) {
+          throw new Error('请输入计算公式')
+        }
         if (payload.resultType === 'NUMBER'
             && (typeof payload.decimalScale !== 'number' || !Number.isInteger(payload.decimalScale)
                 || payload.decimalScale < 0 || payload.decimalScale > 10)) {
@@ -101,11 +107,19 @@ export function useSystemCalculationRules() {
         }
         const names = new Set<string>()
         payload.inputDefinitions.forEach((definition) => {
-            if (!definition.inputName?.trim()) throw new Error('请输入变量名')
-            if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(definition.inputName)) throw new Error(`变量名格式错误：${definition.inputName}`)
-            if (names.has(definition.inputName)) throw new Error(`变量名重复：${definition.inputName}`)
+            if (!definition.inputName?.trim()) {
+              throw new Error('请输入变量名')
+            }
+            if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(definition.inputName)) {
+              throw new Error(`变量名格式错误：${definition.inputName}`)
+            }
+            if (names.has(definition.inputName)) {
+              throw new Error(`变量名重复：${definition.inputName}`)
+            }
             names.add(definition.inputName)
-            if (!definition.inputLabel?.trim()) throw new Error(`请输入变量 ${definition.inputName} 的显示名称`)
+            if (!definition.inputLabel?.trim()) {
+              throw new Error(`请输入变量 ${definition.inputName} 的显示名称`)
+            }
             if (definition.inputType === 'NUMBER'
                 && (typeof definition.decimalScale !== 'number' || !Number.isInteger(definition.decimalScale)
                     || definition.decimalScale < 0 || definition.decimalScale > 10)) {
@@ -119,8 +133,12 @@ export function useSystemCalculationRules() {
         dialogError.value = ''
         try {
             validatePayload(payload)
-            if (payload.ruleId) await updateCalculationRule(payload)
-            else await createCalculationRule(payload)
+            if (payload.ruleId) {
+              await updateCalculationRule(payload)
+            }
+            else {
+              await createCalculationRule(payload)
+            }
             formOpen.value = false
             await fetchRules()
         } catch (error) {

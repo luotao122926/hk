@@ -5,7 +5,7 @@ import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.core.web.page.TableDataInfo;
 import com.hk.common.log.annotation.Log;
 import com.hk.common.log.enums.BusinessType;
-import com.hk.workflow.service.event.WorkflowOutboxAdminService;
+import com.hk.workflow.service.IWorkflowEventOutboxService;
 import com.hk.workflow.domain.dto.WorkflowEventOutboxDTO;
 import com.hk.workflow.domain.vo.WorkflowEventOutboxVO;
 import jakarta.annotation.Resource;
@@ -22,14 +22,14 @@ import java.util.List;
  * 工作流事件发件箱管理接口。
  *
  * @author hk
- * @date 2026-09-24 13:29:36
+ * @date 2026-10-13 14:43:28
  */
 @RestController
 @RequestMapping("/outbox")
 public class WorkflowOutboxAdminController extends BaseController {
 
     @Resource
-    private WorkflowOutboxAdminService outboxAdminService;
+    private IWorkflowEventOutboxService outboxService;
 
     /**
      * 分页查询工作流事件发件箱记录。
@@ -40,7 +40,7 @@ public class WorkflowOutboxAdminController extends BaseController {
     @GetMapping("/list")
     public TableDataInfo list(@Validated WorkflowEventOutboxDTO query) {
         startPage();
-        List<WorkflowEventOutboxVO> rows = outboxAdminService.list(query);
+        List<WorkflowEventOutboxVO> rows = outboxService.selectList(query);
         return getDataTable(rows);
     }
 
@@ -53,7 +53,7 @@ public class WorkflowOutboxAdminController extends BaseController {
     @Log(title = "工作流事件重投", businessType = BusinessType.UPDATE)
     @PutMapping("/{id}/retry")
     public AjaxResult<?> retry(@PathVariable Long id) {
-        outboxAdminService.retry(id);
+        outboxService.retry(id);
         return success();
     }
 }

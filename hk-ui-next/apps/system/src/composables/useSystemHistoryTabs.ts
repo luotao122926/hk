@@ -33,7 +33,9 @@ export function getSystemHistoryTabId(route: Pick<RouteLocationNormalizedLoaded,
 export function useSystemHistoryTabs() {
     function rememberRoute(route: RouteLocationNormalizedLoaded) {
         const title = String(route.meta.title || '').trim()
-        if (!title) return null
+        if (!title) {
+          return null
+        }
 
         const tab: SystemHistoryTab & { path: string } = {
             id: getSystemHistoryTabId(route),

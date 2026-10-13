@@ -51,7 +51,9 @@ export function useSystemDictData(dictId: string) {
     ))
 
     async function loadCurrentType() {
-        if (!dictId) return
+        if (!dictId) {
+          return
+        }
         const response = await getDictType(dictId)
         query.dictType = response.data?.dictType || ''
     }

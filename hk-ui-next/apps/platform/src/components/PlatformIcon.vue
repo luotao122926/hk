@@ -17,7 +17,9 @@ const iconMap: Record<string, string> = {
 
 const displayIcon = computed(() => {
   const key = String(props.value || '').trim().toLowerCase()
-  if (!key || key === '#' || key === '-') return props.fallback
+  if (!key || key === '#' || key === '-') {
+    return props.fallback
+  }
   return iconMap[key] || key.slice(0, 2).toUpperCase()
 })
 </script>

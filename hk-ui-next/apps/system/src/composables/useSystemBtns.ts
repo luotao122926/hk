@@ -22,8 +22,12 @@ export function useSystemBtns() {
     let optionsRequest: Promise<void> | null = null
 
     async function loadOptions() {
-        if (optionsLoaded) return
-        if (optionsRequest) return optionsRequest
+        if (optionsLoaded) {
+          return
+        }
+        if (optionsRequest) {
+          return optionsRequest
+        }
 
         optionsRequest = (async () => {
             const response = await listPageOptions()
@@ -88,7 +92,9 @@ export function useSystemBtns() {
     }
 
     async function loadMorePageOptions() {
-        if (pageOptionsLoadingMore.value || !pageOptionsHasMore.value) return
+        if (pageOptionsLoadingMore.value || !pageOptionsHasMore.value) {
+          return
+        }
         pageOptionsLoadingMore.value = true
         try {
             const response = await listPageOptions({}, pageOptionsPage + 1)

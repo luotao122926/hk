@@ -19,7 +19,9 @@ function pad(value: number, length = 2) {
 }
 
 function partsFromDate(value: Date): DateTimeParts | null {
-    if (Number.isNaN(value.getTime())) return null
+    if (Number.isNaN(value.getTime())) {
+      return null
+    }
     return {
         year: value.getFullYear(),
         month: value.getMonth() + 1,
@@ -31,14 +33,18 @@ function partsFromDate(value: Date): DateTimeParts | null {
 }
 
 function parseDateTime(value: unknown): DateTimeParts | null {
-    if (value instanceof Date) return partsFromDate(value)
+    if (value instanceof Date) {
+      return partsFromDate(value)
+    }
     if (typeof value === 'number') {
         const timestamp = Math.abs(value) < 1_000_000_000_000 ? value * 1000 : value
         return partsFromDate(new Date(timestamp))
     }
 
     const text = String(value ?? '').trim()
-    if (!text) return null
+    if (!text) {
+      return null
+    }
 
     const timeMatch = text.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/)
     if (timeMatch) {
@@ -75,7 +81,9 @@ export function formatDisplayTime(
     fallback = '-'
 ) {
     const parts = parseDateTime(value)
-    if (!parts) return fallback
+    if (!parts) {
+      return fallback
+    }
 
     const year = pad(parts.year, 4)
     const month = pad(parts.month)
@@ -84,9 +92,17 @@ export function formatDisplayTime(
     const minute = pad(parts.minute)
     const second = pad(parts.second)
 
-    if (format === 'yyyy-MM') return `${year}-${month}`
-    if (format === 'yyyy-MM-dd') return `${year}-${month}-${day}`
-    if (format === 'HH:mm') return `${hour}:${minute}`
-    if (format === 'yyyy-MM-dd HH:mm') return `${year}-${month}-${day} ${hour}:${minute}`
+    if (format === 'yyyy-MM') {
+      return `${year}-${month}`
+    }
+    if (format === 'yyyy-MM-dd') {
+      return `${year}-${month}-${day}`
+    }
+    if (format === 'HH:mm') {
+      return `${hour}:${minute}`
+    }
+    if (format === 'yyyy-MM-dd HH:mm') {
+      return `${year}-${month}-${day} ${hour}:${minute}`
+    }
     return `${year}-${month}-${day} ${hour}:${minute}:${second}`
 }

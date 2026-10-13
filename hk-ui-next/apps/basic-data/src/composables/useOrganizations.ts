@@ -74,10 +74,18 @@ export function useOrganizations() {
         saving.value = true
         dialogError.value = ''
         try {
-            if (!payload.orgCode.trim()) throw new Error('请输入组织代码')
-            if (!payload.orgName.trim()) throw new Error('请输入组织名称')
-            if (payload.id) await updateOrganization(payload)
-            else await createOrganization(payload)
+            if (!payload.orgCode.trim()) {
+              throw new Error('请输入组织代码')
+            }
+            if (!payload.orgName.trim()) {
+              throw new Error('请输入组织名称')
+            }
+            if (payload.id) {
+              await updateOrganization(payload)
+            }
+            else {
+              await createOrganization(payload)
+            }
             formOpen.value = false
             await Promise.all([fetchOrganizations(), fetchOrganizationOptions()])
         } catch (error) {

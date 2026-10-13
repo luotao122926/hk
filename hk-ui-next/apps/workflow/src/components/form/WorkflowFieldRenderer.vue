@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import {computed} from 'vue'
-import {parseArrayOptions, type LabelValue, type WorkflowFormField} from '@hk/core'
+import {parseArrayOptions, type LabelValue, type WorkflowDataField} from '@hk/core'
 import SystemSelectField from '../../../../system/src/components/SystemSelectField.vue'
 import SystemDatePicker from '../../../../system/src/components/SystemDatePicker.vue'
 
 const props = withDefaults(defineProps<{
-  field: WorkflowFormField
+  field: WorkflowDataField
   modelValue?: unknown
   disabled?: boolean
   options?: LabelValue[]
@@ -16,9 +16,15 @@ const fieldOptions = computed(() => props.field.dataType === 'ARRAY'
   ? parseArrayOptions(props.field.dataSource)
   : props.options)
 const inputType = computed(() => {
-  if (props.field.component === 'date') return 'date'
-  if (props.field.component === 'datetime') return 'datetime-local'
-  if (props.field.dataType === 'NUMBER') return 'number'
+  if (props.field.component === 'date') {
+    return 'date'
+  }
+  if (props.field.component === 'datetime') {
+    return 'datetime-local'
+  }
+  if (props.field.dataType === 'NUMBER') {
+    return 'number'
+  }
   return 'text'
 })
 

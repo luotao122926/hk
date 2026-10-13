@@ -18,7 +18,6 @@ import java.util.Map;
  * @param rootApplicationId 根申请标识
  * @param businessType      业务类型
  * @param businessId        全局业务标识
- * @param formVersionId     表单版本标识
  * @param processInstanceId 流程实例标识
  * @param taskId            任务标识
  * @param operatorId        操作人标识
@@ -36,7 +35,6 @@ public record WorkflowEvent(
         String rootApplicationId,
         String businessType,
         String businessId,
-        String formVersionId,
         String processInstanceId,
         String taskId,
         String operatorId,

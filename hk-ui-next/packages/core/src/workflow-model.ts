@@ -29,9 +29,10 @@ export type WorkflowFieldComponent =
     | 'switch' | 'date' | 'datetime' | 'date-range' | 'datetime-range'
     | 'user' | 'users' | 'department' | 'departments'
 
-export type WorkflowFormFieldCapabilities = Record<string, WorkflowFieldComponent[]>
+export type WorkflowDataFieldCapabilities = Record<string, WorkflowFieldComponent[]>
 
-export interface WorkflowFormField {
+/** 工作流业务字段契约，用于流程条件、字段权限和业务详情渲染。 */
+export interface WorkflowDataField {
     key: string
     label: string
     dataType: ColumnDataType
@@ -55,62 +56,14 @@ export interface WorkflowFormField {
     }
 }
 
-export type WorkflowConditionOperator =
-    | 'EQ' | 'NE' | 'GT' | 'GTE' | 'LT' | 'LTE'
-    | 'IN' | 'NOT_IN' | 'EMPTY' | 'NOT_EMPTY' | 'AND' | 'OR'
-
-export interface WorkflowFormCondition {
-    operator: WorkflowConditionOperator
-    field?: string
-    value?: unknown
-    compareField?: string
-    conditions?: WorkflowFormCondition[]
-}
-
-export interface WorkflowFormRule {
-    code: string
-    type: 'REQUIRED_WHEN' | 'VISIBLE_WHEN' | 'ASSERT'
-    targetField?: string
-    condition: WorkflowFormCondition
-    message?: string
-}
-
-export interface WorkflowFormSchema {
-    schemaVersion?: string
-    fields: WorkflowFormField[]
-    rules?: WorkflowFormRule[]
-}
-
-export interface WorkflowFormLayoutItem {
+/** 流程条件与字段权限面板使用的扁平字段描述。 */
+export interface WorkflowConditionField {
     key: string
-    span: number
-}
-
-export interface WorkflowFormLayoutSection {
-    columns: number
-    items: WorkflowFormLayoutItem[]
-}
-
-export interface WorkflowFormLayout {
-    fill: WorkflowFormLayoutSection
-    detail: WorkflowFormLayoutSection
-}
-
-export interface WorkflowFormVersion {
-    id: WorkflowId
-    definitionId: WorkflowId
-    businessType?: string
-    definitionCode?: string
-    definitionName?: string
-    extensionService?: string
-    versionNo: number
-    versionStatus: string
-    formSchemaJson: string
-    layoutJson: string
-    version: number
-    publishedBy?: string
-    publishedAt?: string
-    createTime?: string
+    label: string
+    dataType: string
+    component: WorkflowFieldComponent
+    dataSource?: string
+    props?: WorkflowDataField['props']
 }
 
 export interface WorkflowProcessNode {
@@ -162,7 +115,9 @@ export interface WorkflowBranchCondition {
 
 export interface WorkflowProcessModel {
     businessType: string
-    formVersionId?: WorkflowId
+    fields: WorkflowFieldDefinition[]
+    detailPageCode?: string
+    startPageCode?: string
     nodes: WorkflowProcessNode[]
     edges: WorkflowProcessEdge[]
 }
@@ -176,8 +131,6 @@ export interface WorkflowProcessVersion {
     businessType?: string
     extensionService?: string
     titleField?: string
-    formVersionId: WorkflowId
-    formVersionNo?: number
     versionNo: number
     versionStatus: string
     modelJson: string
@@ -241,12 +194,10 @@ export interface WorkflowOutboxEvent {
 export interface WorkflowApplicationDetail extends WorkflowApplicationListItem {
     applicantId: string
     applicantDeptId?: string
-    formVersionId: number
-    formVersionNo: number
     processVersionId: number
     processVersionNo: number
-    formSchema: WorkflowFormSchema
-    detailLayout: Record<string, unknown>
+    fields: WorkflowDataNode[]
+    detailPageCode?: string
     data: Record<string, unknown>
     displayData: Record<string, unknown>
     fieldPermissions: Record<string, string>
@@ -254,4 +205,30 @@ export interface WorkflowApplicationDetail extends WorkflowApplicationListItem {
     timeline: Array<{action: string; taskId?: string; nodeCode?: string; comment?: string; operatorName?: string; occurredAt: string}>
     availableActions: string[]
     actionableTaskId?: string
+}
+
+/** 业务对象注解采集的中立字段契约。 */
+export interface WorkflowFieldDefinition {
+    key: string
+    label: string
+    dataType: 'STRING' | 'NUMBER' | 'BOOLEAN' | 'DATE' | 'DATETIME' | 'OBJECT' | 'DATASET'
+    displayType: 'TEXT' | 'MONEY' | 'TAG' | 'IMAGE' | 'FILE' | 'TABLE'
+    sourceType: 'NONE' | 'ENUM' | 'DICT' | 'BUSINESS'
+    sourceKey: string
+    multiple: boolean
+    required: boolean
+    conditionEnabled: boolean
+    format: string
+    orderNum: number
+    options: Array<{value: string; label: string}>
+    children: WorkflowFieldDefinition[]
+}
+
+/** 从申请字段表读取的父子数据树。 */
+export interface WorkflowDataNode {
+    field: WorkflowFieldDefinition
+    nodeType: 'FIELD' | 'OBJECT' | 'DATASET' | 'ROW'
+    storageValue: unknown
+    displayValue: unknown
+    children: WorkflowDataNode[]
 }

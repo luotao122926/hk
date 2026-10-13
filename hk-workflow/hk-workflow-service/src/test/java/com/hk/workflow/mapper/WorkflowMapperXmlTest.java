@@ -25,7 +25,6 @@ class WorkflowMapperXmlTest {
             "mapper/workflow/WorkflowApplicationMapper.xml",
             "mapper/workflow/WorkflowBusinessDefinitionMapper.xml",
             "mapper/workflow/WorkflowEventOutboxMapper.xml",
-            "mapper/workflow/WorkflowFormVersionMapper.xml",
             "mapper/workflow/WorkflowOperationLogMapper.xml",
             "mapper/workflow/WorkflowProcessVersionMapper.xml");
 

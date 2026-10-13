@@ -36,8 +36,12 @@ export function isSystemButtonDeclarationAllowed(
     ignored: boolean,
     state: SystemButtonAccessState
 ) {
-    if (ignored || state.unrestricted) return true
-    if (!state.loaded) return false
+    if (ignored || state.unrestricted) {
+      return true
+    }
+    if (!state.loaded) {
+      return false
+    }
     if (buttonId !== undefined && buttonId !== null && String(buttonId) !== '') {
         return state.buttonIds.some(id => String(id) === String(buttonId))
     }
@@ -46,30 +50,44 @@ export function isSystemButtonDeclarationAllowed(
 }
 
 function matchesButtonName(buttonName: string, label: string) {
-    if (buttonName === label || buttonName.endsWith(label)) return true
+    if (buttonName === label || buttonName.endsWith(label)) {
+      return true
+    }
     return Object.entries(ACTION_ALIASES).some(([permissionAction, labels]) =>
         buttonName.endsWith(permissionAction) && labels.some(actionLabel => label.includes(actionLabel))
     )
 }
 
 function isStructural(element: HTMLElement) {
-    if (element.matches('[role="tab"]') && element.closest('[role="tablist"]')) return true
-    if (element.matches('.system-more-actions__trigger, .system-tree-toggle, .resource-tree__expand, .system-select__trigger, .system-select__clear')) return true
-    if (element.closest('[data-button-access-managed], [data-system-pagination], .system-history-tabs, .system-select, [role="dialog"], .system-dialog')) return true
+    if (element.matches('[role="tab"]') && element.closest('[role="tablist"]')) {
+      return true
+    }
+    if (element.matches('.system-more-actions__trigger, .system-tree-toggle, .resource-tree__expand, .system-select__trigger, .system-select__clear')) {
+      return true
+    }
+    if (element.closest('[data-button-access-managed], [data-system-pagination], .system-history-tabs, .system-select, [role="dialog"], .system-dialog')) {
+      return true
+    }
     const label = normalize(element.getAttribute('aria-label') || element.textContent)
     return STRUCTURAL_LABELS.has(label) || element.dataset.buttonAccessIgnore === 'true'
 }
 
 export function isSystemButtonAllowed(element: HTMLElement, state: SystemButtonAccessState) {
-    if (isStructural(element) || state.unrestricted) return true
-    if (!state.loaded) return false
+    if (isStructural(element) || state.unrestricted) {
+      return true
+    }
+    if (!state.loaded) {
+      return false
+    }
     const explicitId = element.dataset.buttonId
     const names = declaredNames(element)
     if (explicitId || names.length) {
         return isSystemButtonDeclarationAllowed(explicitId, names.join('|'), false, state)
     }
     const label = normalize(element.getAttribute('aria-label') || element.textContent)
-    if (!label) return true
+    if (!label) {
+      return true
+    }
     return state.buttons.some(button => matchesButtonName(normalize(button.name), label))
 }
 

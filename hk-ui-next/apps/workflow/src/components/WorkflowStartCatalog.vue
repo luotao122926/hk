@@ -13,7 +13,9 @@ const groups = computed(() => {
   const search = keyword.value.trim().toLocaleLowerCase()
   const items = props.definitions.filter(item => (!props.showBusinessType || !activeType.value || item.businessType === activeType.value)
     && (!search || (props.showDefinitionName && item.definitionName.toLocaleLowerCase().includes(search)) || (props.showBusinessType && typeLabel(item.businessType).toLocaleLowerCase().includes(search))))
-  if (!props.showBusinessType) return items.length ? [{code: '', label: '流程', items}] : []
+  if (!props.showBusinessType) {
+    return items.length ? [{code: '', label: '流程', items}] : []
+  }
   return categories.value.map(category => ({...category, items: items.filter(item => item.businessType === category.code)})).filter(group => group.items.length)
 })
 </script>

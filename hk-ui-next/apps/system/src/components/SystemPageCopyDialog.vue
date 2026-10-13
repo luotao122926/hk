@@ -48,7 +48,9 @@ function handleSystemChange(value: string | number | Array<string | number> | nu
 }
 
 function handleSubmit() {
-  if (!canSubmit.value) return
+  if (!canSubmit.value) {
+    return
+  }
   emit('submit', {
     targetSystemId: targetSystemId.value,
     targetMenuId: targetMenuId.value

@@ -19,14 +19,18 @@ const draftCodes = ref<string[]>([])
 
 const visibleFields = computed(() => {
   const value = keyword.value.trim().toLowerCase()
-  if (!value) return props.fields
+  if (!value) {
+    return props.fields
+  }
   return props.fields.filter(field =>
       field.label.toLowerCase().includes(value) || field.code.toLowerCase().includes(value)
   )
 })
 
 watch(() => props.open, (open) => {
-  if (!open) return
+  if (!open) {
+    return
+  }
   keyword.value = ''
   draftCodes.value = [...props.selectedCodes]
 }, {immediate: true})

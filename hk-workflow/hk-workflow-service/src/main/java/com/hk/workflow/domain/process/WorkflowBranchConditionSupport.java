@@ -1,5 +1,10 @@
 package com.hk.workflow.domain.process;
 
+import com.hk.workflow.constant.WorkflowModelConstants;
+import com.hk.workflow.core.enums.WorkflowDataType;
+import com.hk.workflow.core.enums.WorkflowSourceType;
+import com.hk.workflow.domain.enums.WorkflowBranchOperator;
+
 import com.alibaba.fastjson2.JSONObject;
 import com.hk.common.core.exception.ServiceException;
 
@@ -13,14 +18,14 @@ import java.util.Set;
  * 流程分支结构化条件的校验与计算，不执行客户端表达式。
  *
  * @author hk
- * @date 2026-10-08 15:10:00
+ * @date 2026-10-13 15:18:19
  */
 public final class WorkflowBranchConditionSupport {
 
     /**
      * 分支可使用的比较操作符。
      */
-    private static final Set<String> OPERATORS = Set.of("EQ", "NE", "GT", "GTE", "LT", "LTE", "CONTAINS", "NOT_CONTAINS");
+    private static final Set<String> OPERATORS = Set.of(WorkflowBranchOperator.EQ.name(), WorkflowBranchOperator.NE.name(), WorkflowBranchOperator.GT.name(), WorkflowBranchOperator.GTE.name(), WorkflowBranchOperator.LT.name(), WorkflowBranchOperator.LTE.name(), WorkflowBranchOperator.CONTAINS.name(), WorkflowBranchOperator.NOT_CONTAINS.name());
 
     /**
      * 禁止实例化条件工具。
@@ -38,18 +43,18 @@ public final class WorkflowBranchConditionSupport {
         if (condition == null) {
             return;
         }
-        String field = condition.getString("field");
-        if (field == null || !field.matches("[A-Za-z][A-Za-z0-9_.]{0,127}")) {
+        String field = condition.getString(WorkflowModelConstants.FIELD);
+        if (field == null || !field.matches(WorkflowModelConstants.CONDITION_FIELD_PATTERN)) {
             throw new ServiceException("分支条件必须选择有效的表单字段");
         }
-        if (!OPERATORS.contains(condition.getString("operator"))) {
+        if (!OPERATORS.contains(condition.getString(WorkflowModelConstants.OPERATOR))) {
             throw new ServiceException("分支条件比较方式不受支持");
         }
-        Object value = condition.get("value");
+        Object value = condition.get(WorkflowModelConstants.VALUE);
         if (!(value instanceof String || value instanceof Number || value instanceof Boolean)) {
             throw new ServiceException("分支条件必须填写单个有效的比较值");
         }
-        if (!Set.of("field", "operator", "value").containsAll(condition.keySet())) {
+        if (!Set.of(WorkflowModelConstants.FIELD, WorkflowModelConstants.OPERATOR, WorkflowModelConstants.VALUE).containsAll(condition.keySet())) {
             throw new ServiceException("分支条件包含不支持的属性");
         }
     }
@@ -67,23 +72,26 @@ public final class WorkflowBranchConditionSupport {
             return;
         }
         if (field == null) {
-            throw new ServiceException("分支条件引用了不存在的表单字段: " + condition.getString("field"));
+            throw new ServiceException("分支条件引用了不存在的表单字段: " + condition.getString(WorkflowModelConstants.FIELD));
         }
-        String type = field.getString("dataType");
-        String component = field.getString("component");
-        String operator = condition.getString("operator");
-        boolean ordered = Set.of("NUMBER", "DATE", "DATETIME").contains(type);
-        boolean contains = "STRING".equals(type) || Set.of("user", "users", "checkbox", "departments").contains(component == null ? "" : component);
-        if (Set.of("GT", "GTE", "LT", "LTE").contains(operator) && !ordered
-                || Set.of("CONTAINS", "NOT_CONTAINS").contains(operator) && !contains
-                || Set.of("description", "date-range", "datetime-range").contains(component == null ? "" : component)) {
-            throw new ServiceException("分支条件比较方式与字段类型不匹配: " + condition.getString("field"));
+        if (!Boolean.TRUE.equals(field.getBoolean(WorkflowModelConstants.CONDITION_ENABLED))) {
+            throw new ServiceException("该字段未开放分支条件：" + condition.getString(WorkflowModelConstants.FIELD));
         }
-        Object value = condition.get("value");
-        if ("NUMBER".equals(type) && !(value instanceof Number)
-                || "BOOLEAN".equals(type) && !(value instanceof Boolean)
-                || Set.of("STRING", "DATE", "DATETIME").contains(type) && !(value instanceof String)) {
-            throw new ServiceException("分支条件比较值与字段类型不匹配: " + condition.getString("field"));
+        String type = field.getString(WorkflowModelConstants.DATA_TYPE);
+        String component = field.getString(WorkflowModelConstants.COMPONENT);
+        String operator = condition.getString(WorkflowModelConstants.OPERATOR);
+        boolean ordered = Set.of(WorkflowDataType.NUMBER.name(), WorkflowDataType.DATE.name(), WorkflowDataType.DATETIME.name()).contains(type);
+        boolean contains = WorkflowDataType.STRING.name().equals(type) || Boolean.TRUE.equals(field.getBoolean(WorkflowModelConstants.MULTIPLE));
+        if (Set.of(WorkflowBranchOperator.GT.name(), WorkflowBranchOperator.GTE.name(), WorkflowBranchOperator.LT.name(), WorkflowBranchOperator.LTE.name()).contains(operator) && !ordered
+                || Set.of(WorkflowBranchOperator.CONTAINS.name(), WorkflowBranchOperator.NOT_CONTAINS.name()).contains(operator) && !contains
+                || Set.of(WorkflowModelConstants.DESCRIPTION_COMPONENT, WorkflowModelConstants.DATE_RANGE_COMPONENT, WorkflowModelConstants.DATETIME_RANGE_COMPONENT).contains(component == null ? "" : component)) {
+            throw new ServiceException("分支条件比较方式与字段类型不匹配: " + condition.getString(WorkflowModelConstants.FIELD));
+        }
+        Object value = condition.get(WorkflowModelConstants.VALUE);
+        if (WorkflowDataType.NUMBER.name().equals(type) && !(value instanceof Number)
+                || WorkflowDataType.BOOLEAN.name().equals(type) && !(value instanceof Boolean)
+                || Set.of(WorkflowDataType.STRING.name(), WorkflowDataType.DATE.name(), WorkflowDataType.DATETIME.name()).contains(type) && !(value instanceof String)) {
+            throw new ServiceException("分支条件比较值与字段类型不匹配: " + condition.getString(WorkflowModelConstants.FIELD));
         }
     }
 
@@ -111,7 +119,7 @@ public final class WorkflowBranchConditionSupport {
             return true;
         }
         validate(condition);
-        String field = condition.getString("field");
+        String field = condition.getString(WorkflowModelConstants.FIELD);
         Object left = data.get(field);
         if (!data.containsKey(field)) {
             Object current = data;
@@ -120,21 +128,39 @@ public final class WorkflowBranchConditionSupport {
             }
             left = current;
         }
-        Object right = condition.get("value");
+        Object right = condition.get(WorkflowModelConstants.VALUE);
         if (left == null) {
             return false;
         }
-        boolean personnel = fieldMetadata != null && Set.of("user", "users", "department", "departments").contains(fieldMetadata.getString("component"));
-        return switch (condition.getString("operator")) {
-            case "EQ" -> equal(left, right);
-            case "NE" -> !equal(left, right);
-            case "GT" -> compare(left, right) > 0;
-            case "GTE" -> compare(left, right) >= 0;
-            case "LT" -> compare(left, right) < 0;
-            case "LTE" -> compare(left, right) <= 0;
-            case "CONTAINS" -> personnel ? containsPerson(left, right) : contains(left, right);
-            case "NOT_CONTAINS" -> personnel ? !containsPerson(left, right) : !contains(left, right);
-            default -> false;
+        boolean personnel = fieldMetadata != null && WorkflowSourceType.BUSINESS.name().equals(fieldMetadata.getString(WorkflowModelConstants.SOURCE_TYPE));
+        return switch (WorkflowBranchOperator.valueOf(condition.getString(WorkflowModelConstants.OPERATOR))) {
+            case EQ -> {
+                yield equal(left, right);
+            }
+            case NE -> {
+                yield !equal(left, right);
+            }
+            case GT -> {
+                yield compare(left, right) > 0;
+            }
+            case GTE -> {
+                yield compare(left, right) >= 0;
+            }
+            case LT -> {
+                yield compare(left, right) < 0;
+            }
+            case LTE -> {
+                yield compare(left, right) <= 0;
+            }
+            case CONTAINS -> {
+                yield personnel ? containsPerson(left, right) : contains(left, right);
+            }
+            case NOT_CONTAINS -> {
+                yield personnel ? !containsPerson(left, right) : !contains(left, right);
+            }
+            default -> {
+                yield false;
+            }
         };
     }
 

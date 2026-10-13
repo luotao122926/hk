@@ -26,8 +26,12 @@ export function usePlatformFavorites() {
     }
 
     async function loadFavorites(force = false) {
-        if (loaded.value && !force) return
-        if (loadRequest) return loadRequest
+        if (loaded.value && !force) {
+          return
+        }
+        if (loadRequest) {
+          return loadRequest
+        }
         loading.value = true
         loadRequest = listFavoritePages()
             .then(response => {
@@ -43,7 +47,9 @@ export function usePlatformFavorites() {
 
     async function toggleFavorite(context: FavoritePageContext) {
         const key = favoriteKey(context)
-        if (mutatingKey.value) return
+        if (mutatingKey.value) {
+          return
+        }
         mutatingKey.value = key
         try {
             const favorite = findFavorite(context)

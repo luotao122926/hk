@@ -30,7 +30,9 @@ function toTab(tab: { id: string; title: string; fullPath: string }): HistoryTab
 }
 
 async function select(tab: HistoryTab) {
-  if (tab.path && tab.path !== route.fullPath) await router.push(tab.path)
+  if (tab.path && tab.path !== route.fullPath) {
+    await router.push(tab.path)
+  }
 }
 
 async function close(tab: HistoryTab) {
@@ -57,13 +59,17 @@ async function action(name: 'refresh' | 'close-current' | 'close-others' | 'clos
   if (name === 'close-others' && tab) {
     const removed = history.tabs.value.filter(item => item.id !== tab.id).map(item => item.id);
     history.retainTab(tab.id);
-    if (removed.length) emit('invalidate', removed);
+    if (removed.length) {
+      emit('invalidate', removed);
+    }
     return
   }
   const removed = history.tabs.value.map(item => item.id);
   history.clearTabs();
   await router.push('/');
-  if (removed.length) emit('invalidate', removed)
+  if (removed.length) {
+    emit('invalidate', removed)
+  }
 }
 </script>
 <template>

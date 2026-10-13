@@ -44,7 +44,9 @@ const hasMappedPage = computed(() => Boolean(
 const systemProfileHref = computed(() => `${(import.meta.env.VITE_SYSTEM_APP_ORIGIN || '/hk/system').replace(/\/$/, '')}/profile/info`)
 const selectedPageContextKey = computed(() => {
   const selectedItem = navigation.selectedItem.value
-  if (!selectedItem) return 'empty'
+  if (!selectedItem) {
+    return 'empty'
+  }
   return [
     navigation.selectedSystem.value?.systemId,
     selectedItem.menu.menuId,
@@ -58,7 +60,9 @@ function isBrowserReload() {
 }
 
 function handleTenantChange(tenantId: string | number) {
-  if (tenantContext.selectTenant(tenantId)) window.location.reload()
+  if (tenantContext.selectTenant(tenantId)) {
+    window.location.reload()
+  }
 }
 
 function favoriteContext(): FavoritePageContext {
@@ -137,7 +141,9 @@ function closeTab(tab: HistoryTab) {
 }
 
 function handleTabAction(action: 'refresh' | 'close-current' | 'close-others' | 'close-all', tab?: HistoryTab) {
-  if (action === 'close-current' && tab) closeTab(tab)
+  if (action === 'close-current' && tab) {
+    closeTab(tab)
+  }
   else if (action === 'close-others' && tab) {
     history.retainTab(tab.id)
     history.activate(tab)
@@ -155,7 +161,9 @@ function handleSystemChange(systemId: string | number) {
 
 function handleHistoryHome() {
   const systemId = navigation.selectedSystem.value?.systemId
-  if (systemId == null) return
+  if (systemId == null) {
+    return
+  }
   showBlankPage.value = false
   navigation.selectSystem(systemId)
 }
@@ -165,7 +173,9 @@ watch(sidebarCollapsed, (collapsed) => {
 })
 
 watch(() => navigation.selectedItem.value, (item) => {
-  if (!item || showBlankPage.value) return
+  if (!item || showBlankPage.value) {
+    return
+  }
   history.openPage({
     systemId: navigation.selectedSystem.value?.systemId || '',
     menuId: item.menu.menuId,

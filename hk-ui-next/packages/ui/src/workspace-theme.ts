@@ -96,13 +96,19 @@ function findTheme(id: string | null | undefined) {
 }
 
 function supportsThemeValue(property: 'background' | 'color', value: unknown, maxLength: number) {
-    if (typeof value !== 'string' || value.length === 0 || value.length > maxLength) return false
-    if (/(?:url|var|expression)\s*\(|[;{}]/i.test(value)) return false
+    if (typeof value !== 'string' || value.length === 0 || value.length > maxLength) {
+      return false
+    }
+    if (/(?:url|var|expression)\s*\(|[;{}]/i.test(value)) {
+      return false
+    }
     return typeof CSS === 'undefined' || typeof CSS.supports !== 'function' || CSS.supports(property, value)
 }
 
 function hasValidTokens(tokens: Partial<WorkspaceThemeTokens> | null | undefined): tokens is WorkspaceThemeTokens {
-    if (!tokens) return false
+    if (!tokens) {
+      return false
+    }
     return supportsThemeValue('background', tokens.pageBackground, 512)
         && supportsThemeValue('background', tokens.menuBackground, 512)
         && supportsThemeValue('color', tokens.buttonBackground, 64)
@@ -117,9 +123,13 @@ function hasValidTokens(tokens: Partial<WorkspaceThemeTokens> | null | undefined
 
 function resolveTheme(preference: Partial<WorkspaceThemePreference> | null | undefined,
                       fallback: WorkspaceTheme) {
-    if (!preference?.themeId) return fallback
+    if (!preference?.themeId) {
+      return fallback
+    }
     const preset = findTheme(preference.themeId)
-    if (!hasValidTokens(preference.tokens)) return preset
+    if (!hasValidTokens(preference.tokens)) {
+      return preset
+    }
     return {
         id: preference.themeId,
         name: preference.themeName || preset.name,
@@ -142,11 +152,17 @@ function themeSignature(theme: WorkspaceTheme) {
 }
 
 function readTheme(userId: string | number | null | undefined) {
-    if (typeof window === 'undefined') return DEFAULT_THEME
+    if (typeof window === 'undefined') {
+      return DEFAULT_THEME
+    }
     try {
         const storedValue = window.localStorage.getItem(storageKey(userId))
-        if (!storedValue) return DEFAULT_THEME
-        if (!storedValue.trim().startsWith('{')) return findTheme(storedValue)
+        if (!storedValue) {
+          return DEFAULT_THEME
+        }
+        if (!storedValue.trim().startsWith('{')) {
+          return findTheme(storedValue)
+        }
         return resolveTheme(JSON.parse(storedValue) as Partial<WorkspaceThemePreference>, DEFAULT_THEME)
     } catch {
         return DEFAULT_THEME
@@ -154,7 +170,9 @@ function readTheme(userId: string | number | null | undefined) {
 }
 
 function applyTheme(theme: WorkspaceTheme) {
-    if (typeof document === 'undefined') return
+    if (typeof document === 'undefined') {
+      return
+    }
     const root = document.documentElement
     root.style.setProperty('--hk-bg-color', theme.pageBackground)
     root.style.setProperty('--hk-sidebar-bg', theme.menuBackground)
@@ -192,7 +210,9 @@ export function useWorkspaceTheme(userId: Ref<string | number | null | undefined
     }
 
     async function saveTheme() {
-        if (saving.value) return
+        if (saving.value) {
+          return
+        }
         saving.value = true
         try {
             await saveWorkspaceThemePreference(toPreference(theme.value))
@@ -223,12 +243,16 @@ export function useWorkspaceTheme(userId: Ref<string | number | null | undefined
         theme.value = fallback
         savedTheme.value = fallback
         applyTheme(fallback)
-        if (value == null || String(value).length === 0) return
+        if (value == null || String(value).length === 0) {
+          return
+        }
 
         loading.value = true
         try {
             const response = await getWorkspaceThemePreference()
-            if (currentVersion !== loadVersion) return
+            if (currentVersion !== loadVersion) {
+              return
+            }
             const next = resolveTheme(response.data, fallback)
             theme.value = next
             savedTheme.value = next
@@ -243,7 +267,9 @@ export function useWorkspaceTheme(userId: Ref<string | number | null | undefined
         } catch {
             /* 服务端读取失败时保留当前用户的本地缓存主题。 */
         } finally {
-            if (currentVersion === loadVersion) loading.value = false
+            if (currentVersion === loadVersion) {
+              loading.value = false
+            }
         }
     }, {immediate: true})
 

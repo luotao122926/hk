@@ -20,7 +20,9 @@ const options = computed(() => props.tenants.map((tenant) => ({
 })))
 
 function handleChange(value: string | number | Array<string | number> | null) {
-  if (value == null || Array.isArray(value)) return
+  if (value == null || Array.isArray(value)) {
+    return
+  }
   emit('change', value)
 }
 </script>

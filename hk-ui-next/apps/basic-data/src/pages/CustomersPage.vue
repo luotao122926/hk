@@ -27,7 +27,9 @@ async function handleReset() {
 }
 
 async function handleDelete(id: number, customerName: string) {
-  if (await showNotice(`确认删除客户“${customerName}”吗？`)) await removeCustomer(id)
+  if (await showNotice(`确认删除客户“${customerName}”吗？`)) {
+    await removeCustomer(id)
+  }
 }
 
 onMounted(fetchCustomers)

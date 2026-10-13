@@ -2,7 +2,7 @@
 import {computed, reactive, shallowRef, watch} from 'vue'
 import {getWorkflowApplicationDetail, showError, type WorkflowApplicationDetail} from '@hk/core'
 import {useRoute} from 'vue-router'
-import WorkflowFormDetail from '../components/form/WorkflowFormDetail.vue'
+import WorkflowApplicationDataView from '../components/application/WorkflowApplicationDataView.vue'
 import WorkflowApplicationSummary from '../components/application/WorkflowApplicationSummary.vue'
 import WorkflowApprovalTimeline from '../components/application/WorkflowApprovalTimeline.vue'
 import WorkflowTaskActionDialog from '../components/application/WorkflowTaskActionDialog.vue'
@@ -34,13 +34,19 @@ async function load(applicationId: string) {
   loading.value = true
   try {
     const response = await getWorkflowApplicationDetail(applicationId)
-    if (sequence === loadSequence) detail.value = response.data
+    if (sequence === loadSequence) {
+      detail.value = response.data
+    }
   } catch (cause) {
-    if (sequence !== loadSequence) return
+    if (sequence !== loadSequence) {
+      return
+    }
     loadFailed.value = true
     await showError(cause instanceof Error ? cause.message : '申请详情加载失败')
   } finally {
-    if (sequence === loadSequence) loading.value = false
+    if (sequence === loadSequence) {
+      loading.value = false
+    }
   }
 }
 
@@ -50,7 +56,9 @@ watch(() => String(route.params.applicationId || ''), applicationId => {
 }, {immediate: true})
 
 function handleTask(taskId: string) {
-  if (!detail.value || actionableTaskId.value !== taskId) return
+  if (!detail.value || actionableTaskId.value !== taskId) {
+    return
+  }
   void taskAction.openAction({applicationId: detail.value.applicationId, taskId, title: detail.value.title})
 }
 
@@ -70,8 +78,7 @@ function handleTask(taskId: string) {
     <div v-else-if="detail" class="workflow-panel workflow-detail-content">
       <div class="workflow-detail-document">
         <WorkflowApplicationSummary :detail="detail">
-          <WorkflowFormDetail presentation="plain" :columns="1" :data="detail.data" :display-data="detail.displayData"
-                              :field-permissions="detail.fieldPermissions" :schema="detail.formSchema"/>
+          <WorkflowApplicationDataView :detail="detail"/>
         </WorkflowApplicationSummary>
         <WorkflowApprovalTimeline :timeline="detail.timeline" :tasks="detail.currentTasks"
                                   :actionable-task-id="actionableTaskId" :opening="taskAction.opening"

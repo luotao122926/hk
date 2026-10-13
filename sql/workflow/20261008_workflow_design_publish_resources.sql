@@ -21,7 +21,7 @@ update sys_column c
 inner join sys_page p on p.page_id = c.page_id
 left join sys_column existing on existing.page_id = c.page_id and existing.column_code = 'versionStatus'
 set c.column_code = 'versionStatus', c.column_name = '版本状态', c.data_type = 'ARRAY',
-    c.data_source = '[{"label":"草稿","value":"DRAFT"},{"label":"已发布","value":"PUBLISHED"}]',
+    c.data_source = '[{"label":"草稿","value":"DRAFT"},{"label":"已发布","value":"PUBLISHED"},{"label":"已替代","value":"SUPERSEDED"}]',
     c.order_num = 5, c.update_by = 'system', c.update_time = sysdate()
 where p.route_name = 'workflow-processes' and c.column_code = 'status' and existing.column_id is null;
 
@@ -43,7 +43,7 @@ values ('businessType', '业务类型', 'ENUM', 'WorkflowBusinessTypeEnum', 1),
        ('definitionCode', '定义编码', 'STRING', null, 2),
        ('definitionName', '定义名称', 'STRING', null, 3),
        ('versionNo', '流程版本', 'NUMBER', null, 4),
-       ('versionStatus', '版本状态', 'ARRAY', '[{"label":"草稿","value":"DRAFT"},{"label":"已发布","value":"PUBLISHED"}]', 5),
+       ('versionStatus', '版本状态', 'ARRAY', '[{"label":"草稿","value":"DRAFT"},{"label":"已发布","value":"PUBLISHED"},{"label":"已替代","value":"SUPERSEDED"}]', 5),
        ('formVersionNo', '表单版本', 'NUMBER', null, 6),
        ('createTime', '创建时间', 'DATETIME', null, 7);
 

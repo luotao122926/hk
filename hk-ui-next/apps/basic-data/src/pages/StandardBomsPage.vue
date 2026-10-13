@@ -26,7 +26,9 @@ async function handleReset() {
 }
 
 async function handleDelete(id: number, parentName: string, materialName: string) {
-  if (await showNotice(`确认删除“${parentName} / ${materialName}”BOM数据吗？`)) await removeRow(id)
+  if (await showNotice(`确认删除“${parentName} / ${materialName}”BOM数据吗？`)) {
+    await removeRow(id)
+  }
 }
 
 onMounted(fetchRows)

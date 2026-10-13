@@ -27,7 +27,9 @@ async function handleReset() {
 }
 
 async function handleDelete(id: number, equipmentName: string) {
-  if (await showNotice(`确认删除设备“${equipmentName}”吗？`)) await removeEquipment(id)
+  if (await showNotice(`确认删除设备“${equipmentName}”吗？`)) {
+    await removeEquipment(id)
+  }
 }
 
 onMounted(fetchEquipments)

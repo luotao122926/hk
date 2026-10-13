@@ -32,6 +32,14 @@ public interface IWorkflowBusinessDefinitionService extends IService<WorkflowBus
     WorkflowBusinessDefinitionVO selectDetail(Long id);
 
     /**
+     * 查询并锁定业务定义，保证同一业务类型的发布操作串行执行。
+     *
+     * @param id 业务类型记录标识
+     * @return 被锁定的业务定义，不存在时返回空
+     */
+    WorkflowBusinessDefinition selectByIdForUpdate(Long id);
+
+    /**
      * 新增业务类型。
      *
      * @param dto 业务类型请求

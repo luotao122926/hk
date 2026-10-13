@@ -8,7 +8,9 @@ export function useWorkflowEnumOptions(enumName: string) {
   const loading = shallowRef(false)
 
   async function load() {
-    if (loading.value || options.value.length > 0) return
+    if (loading.value || options.value.length > 0) {
+      return
+    }
     loading.value = true
     try {
       options.value = await getCommonEnumOptions(enumName, runtimeEnv.prefixes.workflow)
@@ -20,7 +22,9 @@ export function useWorkflowEnumOptions(enumName: string) {
   }
 
   function getLabel(code?: string) {
-    if (!code) return '-'
+    if (!code) {
+      return '-'
+    }
     return options.value.find(option => option.value === code)?.label || code
   }
 

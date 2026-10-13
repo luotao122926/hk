@@ -35,22 +35,12 @@ public class WorkflowProcessVersionQueryDTO extends BaseDTO {
     private String definitionName;
 
     /**
-     * 绑定的表单版本标识。
-     */
-    private Long formVersionId;
-
-    /**
-     * 绑定的表单业务版本号。
-     */
-    private Integer formVersionNo;
-
-    /**
      * 流程业务版本号。
      */
     private Integer versionNo;
 
     /**
-     * 草稿或已发布状态。
+     * 草稿、已发布或已替代状态。
      */
     private String versionStatus;
 

@@ -9,6 +9,12 @@
 > 核心约束：工作流模块不得引用任何业务模块，依赖方向只能由业务模块指向工作流模块
 > 引擎决策：生产环境固定使用 Flowable；工作流数据全部存储在中心工作流数据库
 
+> 当前实现边界（2026-10-12）：仅保留流程设计画布作为字段契约来源，字段定义随
+> `wf_process_version.model_json` 固化；申请字段值和展示值按字段行树快照写入
+> `wf_application_data`。不再使用独立表单设计器、`wf_form_version`、`formVersionId`
+> 或 `formVersionNo`。本文早期章节中的表单版本示例仅作为历史设计记录，不得据此
+> 新增接口、页面或数据库对象；Flowable 的 `ACT_*`、`FLW_*` 引擎表不做任何改动。
+
 ---
 
 ## 1. 设计目标
@@ -53,7 +59,7 @@
 | 提交与审批幂等 | 申请、Flowable 操作、状态投影、操作日志和 Outbox 在中心数据库同一事务内提交；重复请求等待唯一键竞争结束后只读取已提交最终结果，不暴露 `IN_PROGRESS` |
 | 回调语义 | 每个节点完成只创建一个逻辑事件；回调结果不反向改变流程状态，失败时使用同一 `eventId` 重投，业务侧 SPI 负责业务副作用幂等 |
 | 引擎状态变更 | 只通过 Flowable 服务 API 或受控状态迁移驱动，业务代码不手工删除任务、执行、IdentityLink 或历史数据 |
-| 引擎实现 | 固定使用 Flowable，部署/运行、任务操作、引擎查询分别通过 `FlowableEngineAdapter`、`FlowableTaskAdapter`、`FlowableQueryAdapter` |
+| 引擎实现 | 固定使用 Flowable，部署/运行、任务操作、引擎查询分别通过 `FlowableEngineAdapter`、注册的 `WorkflowTaskActionStrategy`、`FlowableQueryAdapter` |
 | 数据源 | 表单、申请、流程定义、运行实例、任务、历史和事件全部存储在中心工作流数据库 |
 | 数据定位 | `application_id` 全局唯一，并作为 Flowable `businessKey`；`process_instance_id` 保存引擎实例引用 |
 | 数据访问 | 工作流服务只使用中心数据源；调用方不传 `tenant`，工作流表不保存 `tenant_id`，也不使用 Flowable Tenant API |
@@ -819,7 +825,9 @@ public record WorkflowTaskActionCommand(
 }
 ```
 
-`WorkflowActionExecutor` 先按 `action` 校验专属参数，再转换成工作流服务内部的 `WorkflowApprovalCommand`、`WorkflowReturnCommand`、`WorkflowTransferCommand` 等强类型命令并调用对应端口。这样新增动作不需要扩展外部契约类型，但仍保留 Flowable 适配层的编译期约束。统一外部命令不等于删除内部动作类型，也不能绕过每种动作各自的权限、状态机、幂等和兼容性测试。
+`WorkflowActionExecutor` 按 `action` 从 `WorkflowTaskActionFactory` 获取策略，先调用 `validate(command)` 校验专属参数，再执行申请锁定、版本、办理资格、节点策略和幂等屏障校验，最后直接调用 `execute(command, processInstanceId)`，无需创建额外的上下文包装对象。流程实例标识取自申请记录，不能由前端另行指定。策略只执行对应引擎操作，申请状态、操作日志和终态回调继续由执行器在同一事务内处理。
+
+新增任务动作时，实现 `WorkflowTaskActionStrategy`，在 `supportedActions()` 中声明动作并通过 `@Component` 注册即可。注册中心通过 Spring 注入的策略集合构建不可变动作映射；动作重复或未声明时启动失败，调用未注册动作时明确报错。无需在执行器中增加新的引擎操作分支；新增业务状态语义时仍需显式调整状态处理和相应测试。
 
 ---
 
@@ -1704,65 +1712,27 @@ execution listener：进入节点时按核心审批人规则解析接收人并�
 
 ### 11.5 Flowable 集成边界
 
-```java
-public interface WorkflowDefinitionPort {
+工作流服务的协议值统一按职责维护在 `com.hk.workflow.constant`：`WorkflowModelConstants` 管理画布字段键、编排值及编码约束，`WorkflowAssigneeConstants` 管理人员规则参数及参数类型，`WorkflowRuntimeConstants` 管理引擎变量、表达式 Bean 和集成标识，`WorkflowNotificationConstants` 管理通知类型及消息标识，`WorkflowPersistenceConstants` 管理数据量、字段长度、初始版本及回调协议版本。枚举值使用 `domain.enums` 中的 `WorkflowApprovalDecision`、`WorkflowOrganizationQueryType`、`WorkflowFieldPermission` 和 `WorkflowBranchOperator`；已有启停状态、节点类型、字段数据类型、数据来源类型和公共消息通道继续复用现有枚举。固定协议值保持原有编码，存储长度上限与数据库字段约束同步维护。
 
-    WorkflowDefinition deploy(WorkflowDeployCommand command);
-}
+流程发布和申请提交服务直接注入 `FlowableEngineAdapter`，分别调用 `deploy` 和 `start`。部署结果由该类中的 `WorkflowDeployment` 记录承载，事务继续由调用方管理。
 
-public interface WorkflowRuntimePort {
+任务动作执行器注入 `WorkflowTaskActionFactory` 和 `FlowableQueryAdapter`，任务操作通过注册策略执行。申请详情聚合查询统一由 `WorkflowApplicationServiceImpl.detail` 实现，直接调用 `FlowableQueryAdapter`，Controller 通过 `IWorkflowApplicationService` 调用详情方法，不再注入独立详情服务。任务快照、任务列表快照和分页结果由 `FlowableQueryAdapter` 中的记录承载。
 
-    WorkflowInstance start(WorkflowStartCommand command);
+会签多实例集合表达式直接调用 `workflowAssigneeResolutionService.resolve(execution.getVariable('applicationId'), nodeCode)`，按申请冻结版本解析审批人。不再提供单独的会签表达式转发类或旧表达式兼容入口。
 
-    WorkflowInstance requireInstance(String processInstanceId);
+发件箱事件创建、查询、保存、投递、人工重投和状态更新统一由 `WorkflowEventOutboxServiceImpl` 实现。审批与管理入口通过 `IWorkflowEventOutboxService` 调用业务方法，管理接口直接复用 `selectList` 查询和 `retry` 人工重投，不再保留独立管理服务。实现类内部直接调用本类的保存、投递、抢占和完成/失败状态更新方法，不再通过独立的事件创建或投递服务相互注入。事件在申请事务内保存，只有事务提交后才投递；无事务同步上下文时直接投递。业务回调仍使用事件中冻结的目标服务，保留原有重试配置和失败处理规则。
 
-    WorkflowInstance terminate(WorkflowTerminateCommand command);
-}
+生产环境按以下职责划分引擎集成：
 
-public interface WorkflowTaskPort {
+- `FlowableEngineAdapter` 直接封装流程定义部署和流程实例启动，供流程版本服务和申请提交事务服务调用。
+- `FlowableCompleteTaskStrategy` 处理同意和拒绝结束，分别提交 `APPROVE` 和 `REJECT` 决策变量。
+- `FlowableReturnTaskStrategy` 处理退回发起人、退回节点和拒绝退回，保留受控活动迁移逻辑。
+- `FlowableTransferTaskStrategy`、`FlowableDelegateTaskStrategy`、`FlowableResolveDelegationStrategy` 分别处理转办、委派及委派处理完成。
+- `FlowableQueryAdapter` 直接封装活动任务、历史任务、实例运行状态和任务办理资格查询。
 
-    WorkflowTaskResult approve(WorkflowApprovalCommand command);
+部署、启动和引擎查询直接使用具体适配器，任务操作由策略实现直接调用 `TaskService`、`RuntimeService`，不再保留集中封装全部动作的任务适配器。业务事务仍由调用方管理。候选人和候选组通过 `TaskService` 的 identity-link 操作管理，不存在单独的 `IdentityLinkService`。引擎适配器只返回引擎快照或 ID，不承担 HK 业务列表分页。
 
-    WorkflowTaskResult reject(WorkflowRejectCommand command);
-
-    WorkflowTaskResult returnTo(WorkflowReturnCommand command);
-
-    WorkflowTaskResult revoke(WorkflowRevokeCommand command);
-
-    WorkflowTaskResult transfer(WorkflowTransferCommand command);
-
-    WorkflowTaskResult delegate(WorkflowDelegateCommand command);
-
-    WorkflowTaskResult resolveDelegation(
-            WorkflowResolveDelegationCommand command);
-
-    WorkflowTaskResult addSignature(
-            WorkflowSignatureCommand command);
-
-    WorkflowTaskResult reduceSignature(
-            WorkflowSignatureCommand command);
-
-    WorkflowTask requireTask(String taskId);
-}
-
-public interface WorkflowEngineQueryPort {
-
-    Set<String> findRuntimeTaskIds(EngineTaskCriteria criteria);
-
-    List<EngineHistoryItem> loadEngineHistory(
-            String processInstanceId);
-}
-```
-
-生产环境提供三个职责明确的实现：
-
-- `FlowableEngineAdapter` 同时实现 `WorkflowDefinitionPort` 和 `WorkflowRuntimePort`，封装部署、启动、实例读取和终止等薄适配。
-- `FlowableTaskAdapter` 实现 `WorkflowTaskPort`，独立承载退回、转办、委派、加减签和候选人 identity-link 等复杂任务操作。
-- `FlowableQueryAdapter` 实现 `WorkflowEngineQueryPort`，只查询引擎运行态和历史态。
-
-端口继续独立定义，合并的是 Definition/Runtime 的薄实现类，不把所有 Flowable 能力堆入一个实现。候选人和候选组通过 `TaskService` 的 identity-link 操作管理，不存在单独的 `IdentityLinkService`。端口只返回纯引擎对象或 ID，不承担 HK 业务列表分页。
-
-最终待办、已办和抄送列表由 Flowable 专属的 `WorkflowTaskQueryRepository` 提供。它在基础设施层封装 `ACT_RU_TASK / ACT_HI_TASKINST / ACT_RU_IDENTITYLINK + wf_application` 查询投影，统一实现分页、标题/业务类型/状态筛选，以及当前用户的办理人、候选人和参与关系匹配；应用层只接收 HK 列表 DTO。不得让通用引擎端口查询 `wf_application`，也不得先分页 Flowable 再逐条回表造成分页失真和 N+1。
+待办、已办业务列表由 `WorkflowTaskQueryService` 调用 `WorkflowApplicationMapper` 提供。数据访问层封装 `ACT_RU_TASK / ACT_HI_TASKINST / ACT_RU_IDENTITYLINK + wf_application` 查询投影，实现分页、标题/业务类型/状态筛选，以及当前用户的办理人、候选人和参与关系匹配；应用层只接收 HK 列表 DTO。不得让引擎适配器查询 `wf_application`，也不得先分页 Flowable 再逐条回表造成分页失真和 N+1。
 
 ---
 

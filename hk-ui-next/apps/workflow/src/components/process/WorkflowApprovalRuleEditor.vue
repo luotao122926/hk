@@ -8,7 +8,9 @@ const props = defineProps<{node: WorkflowProcessNode; rules: ApprovalRuleDescrip
 const userIds = computed(() => (props.node.assigneeRuleParams?.userIds as Array<string | number> || []).map(String))
 
 function updateUsers(value: string | number | Array<string | number> | null) {
-  if (!props.node.assigneeRuleParams) props.node.assigneeRuleParams = {}
+  if (!props.node.assigneeRuleParams) {
+    props.node.assigneeRuleParams = {}
+  }
   const ids = value == null ? [] : (Array.isArray(value) ? value : [value]).map(String)
   props.node.assigneeRuleParams.userIds = props.node.nodeType === 'APPROVAL' ? ids.slice(0, 1) : ids
 }
@@ -21,7 +23,9 @@ watch(() => [props.node, props.node.assigneeRuleCode] as const, () => {
 
 function changeRule() {
   const rule = props.rules.find(item => item.code === props.node.assigneeRuleCode)
-  if (!rule) return
+  if (!rule) {
+    return
+  }
   const params: Record<string, unknown> = {}
   Object.entries(rule.parameterSchema).forEach(([key, type]) => {
     params[key] = type === 'string[]' ? [] : type === 'integer' ? 1 : type === 'boolean' ? true
@@ -32,7 +36,9 @@ function changeRule() {
 }
 
 function updateArray(key: string, value: string) {
-  if (!props.node.assigneeRuleParams) props.node.assigneeRuleParams = {}
+  if (!props.node.assigneeRuleParams) {
+    props.node.assigneeRuleParams = {}
+  }
   props.node.assigneeRuleParams[key] = value.split(',').map(item => item.trim()).filter(Boolean)
 }
 </script>

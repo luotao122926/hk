@@ -3,7 +3,6 @@
 <mapper namespace="com.hk.workflow.mapper.WorkflowProcessVersionMapper">
     <resultMap id="WorkflowProcessVersionResult" type="com.hk.workflow.domain.WorkflowProcessVersion">
         <id property="id" column="id"/><result property="definitionId" column="definition_id"/>
-        <result property="formVersionId" column="form_version_id"/>
         <result property="versionNo" column="version_no"/>
         <result property="versionStatus" column="version_status"/>
         <result property="modelJson" column="model_json"/>
@@ -28,8 +27,6 @@
         <result property="businessType" column="business_type"/>
         <result property="extensionService" column="extension_service"/>
         <result property="titleField" column="title_field"/>
-        <result property="formVersionId" column="form_version_id"/>
-        <result property="formVersionNo" column="form_version_no"/>
         <result property="versionNo" column="version_no"/>
         <result property="versionStatus" column="version_status"/>
         <result property="modelJson" column="model_json"/>
@@ -44,7 +41,6 @@
     <sql id="workflowProcessVersionListColumns">
         pv.id, pv.definition_id, definition.definition_code, definition.definition_name,
         definition.business_type, definition.extension_service, definition.title_field, definition.icon,
-        pv.form_version_id, form_version.version_no as form_version_no,
         pv.version_no, pv.version_status, pv.model_json, pv.bpmn_xml,
         pv.deployment_id, pv.process_definition_id, pv.version,
         pv.published_by, pv.published_at, pv.create_time
@@ -54,7 +50,6 @@
         <include refid="workflowProcessVersionListColumns"/>
         from wf_process_version pv
         inner join wf_business_definition definition on definition.id = pv.definition_id
-        left join wf_form_version form_version on form_version.id = pv.form_version_id
         <where>
             <if test="definitionId != null">
                 and pv.definition_id = #{definitionId}
@@ -68,12 +63,6 @@
             <if test="definitionName != null and definitionName != ''">
                 and definition.definition_name like concat('%', #{definitionName}, '%')
             </if>
-            <if test="formVersionId != null">
-                and pv.form_version_id = #{formVersionId}
-            </if>
-            <if test="formVersionNo != null">
-                and form_version.version_no = #{formVersionNo}
-            </if>
             <if test="versionNo != null">
                 and pv.version_no = #{versionNo}
             </if>
@@ -86,7 +75,7 @@
         </where>
     </select>
     <sql id="workflowProcessVersionColumns">
-        id, definition_id, form_version_id, version_no, version_status, model_json, bpmn_xml,
+        id, definition_id, version_no, version_status, model_json, bpmn_xml,
         deployment_id, process_definition_id, version, published_by,
         published_at, create_by, create_time, update_by, update_time, remark
     </sql>
@@ -96,7 +85,6 @@
         <foreach collection="list" item="item" separator=",">
             (#{item.id},
             #{item.definitionId},
-            #{item.formVersionId},
             #{item.versionNo},
             #{item.versionStatus},
             #{item.modelJson},
@@ -142,19 +130,38 @@
         </foreach>
     </update>
 
+    <update id="supersedePublishedVersions">
+        update wf_process_version
+        set version_status = #{status},
+            update_time = current_timestamp
+        where definition_id = #{definitionId}
+          and id != #{currentVersionId}
+          and version_status = 'PUBLISHED'
+    </update>
+
     <select id="selectPublishedList" resultMap="WorkflowProcessVersionVOResult">
         select pv.id, pv.definition_id, definition.definition_code, definition.definition_name,
                definition.business_type, definition.extension_service, definition.title_field, definition.icon,
-               pv.form_version_id, form_version.version_no as form_version_no,
                pv.version_no, pv.version_status, pv.model_json, pv.bpmn_xml,
                pv.deployment_id, pv.process_definition_id, pv.version,
                pv.published_by, pv.published_at
         from wf_process_version pv
         inner join wf_business_definition definition on definition.id = pv.definition_id
-        inner join wf_form_version form_version on form_version.id = pv.form_version_id
         where pv.version_status = 'PUBLISHED'
           and pv.process_definition_id is not null
           and definition.status = '0'
-        order by definition.definition_name, pv.version_no desc
+        order by definition.definition_name
+    </select>
+
+    <select id="selectCurrentPublishedByBusinessType" resultType="com.hk.workflow.domain.WorkflowProcessVersion">
+        select pv.*
+        from wf_process_version pv
+        inner join wf_business_definition definition on definition.id = pv.definition_id
+        where definition.business_type = #{businessType}
+          and definition.status = '0'
+          and pv.version_status = 'PUBLISHED'
+          and pv.process_definition_id is not null
+        order by pv.published_at desc, pv.id desc
+        limit 1
     </select>
 </mapper>

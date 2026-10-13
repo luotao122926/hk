@@ -3,7 +3,6 @@ package com.hk.workflow.controller;
 import com.hk.common.core.web.controller.BaseController;
 import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.core.web.page.TableDataInfo;
-import com.hk.workflow.service.design.WorkflowProcessVersionPublishService;
 import com.hk.workflow.domain.assignee.ApprovalAssigneeRuleRegistry;
 import com.hk.workflow.domain.dto.WorkflowProcessVersionDTO;
 import com.hk.workflow.domain.dto.WorkflowProcessVersionQueryDTO;
@@ -28,9 +27,6 @@ public class WorkflowProcessDesignController extends BaseController {
 
     @Resource
     private IWorkflowProcessVersionService processVersionService;
-
-    @Resource
-    private WorkflowProcessVersionPublishService publishService;
 
     @Resource
     private ApprovalAssigneeRuleRegistry approvalRuleRegistry;
@@ -97,14 +93,14 @@ public class WorkflowProcessDesignController extends BaseController {
     }
 
     /**
-     * 发布流程版本及其绑定的表单版本。
+     * 发布流程画布版本，并将同一业务类型的旧发布版本标记为已替代。
      *
      * @param dto 流程版本发布请求
      * @return 操作结果
      */
     @PostMapping("/publish")
     public AjaxResult<?> publish(@Valid @RequestBody WorkflowProcessPublishDTO dto) {
-        publishService.publish(dto);
+        processVersionService.publish(dto);
         return success();
     }
 

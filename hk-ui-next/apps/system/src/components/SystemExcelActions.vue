@@ -46,7 +46,9 @@ function accessIgnoreValue() {
 }
 
 async function handleExport(scope: ExcelExportScope) {
-  if (exportingScope.value || exportingTemplate.value || importing.value) return
+  if (exportingScope.value || exportingTemplate.value || importing.value) {
+    return
+  }
   exportingScope.value = scope
   try {
     await exportCommonExcelData(props.serviceName, props.businessType, props.query, props.filename, scope)
@@ -58,7 +60,9 @@ async function handleExport(scope: ExcelExportScope) {
 }
 
 async function handleExportTemplate() {
-  if (exportingScope.value || exportingTemplate.value || importing.value) return
+  if (exportingScope.value || exportingTemplate.value || importing.value) {
+    return
+  }
   exportingTemplate.value = true
   try {
     await exportCommonExcelTemplate(
@@ -74,13 +78,17 @@ async function handleExportTemplate() {
 }
 
 function chooseImportFile() {
-  if (importing.value) return
+  if (importing.value) {
+    return
+  }
   fileInput.value?.click()
 }
 
 function closeExportMenu(event: FocusEvent) {
   const currentTarget = event.currentTarget as HTMLElement
-  if (event.relatedTarget instanceof Node && currentTarget.contains(event.relatedTarget)) return
+  if (event.relatedTarget instanceof Node && currentTarget.contains(event.relatedTarget)) {
+    return
+  }
   exportMenuOpen.value = false
 }
 
@@ -88,7 +96,9 @@ async function handleImportFile(event: Event) {
   const input = event.target as HTMLInputElement
   const file = input.files?.[0]
   input.value = ''
-  if (!file || importing.value) return
+  if (!file || importing.value) {
+    return
+  }
   if (!/\.(xlsx|xls)$/i.test(file.name)) {
     await showWarn('请选择 .xls 或 .xlsx 格式的 Excel 文件')
     return

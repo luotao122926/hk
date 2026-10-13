@@ -1,5 +1,7 @@
 package com.hk.workflow.remote;
 
+import com.hk.workflow.constant.WorkflowRuntimeConstants;
+
 import com.hk.workflow.api.WorkflowApi;
 import com.hk.workflow.core.event.WorkflowEvent;
 import com.hk.workflow.core.model.WorkflowCallbackResult;
@@ -15,7 +17,7 @@ import java.util.concurrent.ConcurrentMap;
  * 基于动态 Feign 客户端的业务工作流回调调用器。
  *
  * @author hk
- * @date 2026-09-24 17:30:17
+ * @date 2026-10-13 15:18:19
  */
 @Component
 public class FeignWorkflowCallbackInvoker implements WorkflowCallbackInvoker {
@@ -41,7 +43,7 @@ public class FeignWorkflowCallbackInvoker implements WorkflowCallbackInvoker {
      */
     @Override
     public WorkflowCallbackResult handleCallback(String targetService, WorkflowEvent event) {
-        if (targetService == null || !targetService.matches("[a-z][a-z0-9-]{0,63}")) {
+        if (targetService == null || !targetService.matches(WorkflowRuntimeConstants.SERVICE_NAME_PATTERN)) {
             throw new IllegalArgumentException("回调服务名不是稳定编码");
         }
         return clients.computeIfAbsent(targetService, this::createClient).handleCallback(event);
@@ -56,7 +58,7 @@ public class FeignWorkflowCallbackInvoker implements WorkflowCallbackInvoker {
     private WorkflowApi createClient(String serviceName) {
         return new FeignClientBuilder(applicationContext)
                 .forType(WorkflowApi.class, serviceName)
-                .contextId("workflowCallback-" + serviceName)
+                .contextId(WorkflowRuntimeConstants.CALLBACK_CONTEXT_ID_PREFIX + serviceName)
                 .build();
     }
 }

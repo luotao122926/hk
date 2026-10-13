@@ -7,6 +7,7 @@ import org.apache.ibatis.io.Resources;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 /**
  * 流程设计列表数据来源与查询条件映射测试。
@@ -31,14 +32,58 @@ class WorkflowProcessVersionMapperTest {
         WorkflowProcessVersionQueryDTO query = new WorkflowProcessVersionQueryDTO();
         query.setDefinitionCode("LEAVE");
         query.setVersionNo(2);
-        query.setFormVersionNo(3);
         query.setVersionStatus("DRAFT");
         var sql = configuration.getMappedStatement(
                 WorkflowProcessVersionMapper.class.getName() + ".selectProcessVersionList").getBoundSql(query);
         assertTrue(sql.getSql().contains("from wf_process_version pv"));
         assertTrue(sql.getSql().contains("pv.version_no = ?"));
-        assertTrue(sql.getSql().contains("form_version.version_no = ?"));
         assertTrue(sql.getSql().contains("pv.version_status = ?"));
         assertTrue(sql.getParameterMappings().stream().anyMatch(item -> "definitionCode".equals(item.getProperty())));
+    }
+
+    /**
+     * 验证已发布入口仅查询当前已发布状态，不依赖时间排序排除旧版本。
+     *
+     * @throws Exception 映射资源读取或解析失败时抛出
+     */
+    @Test
+    void shouldSelectOnlyCurrentPublishedVersions() throws Exception {
+        MybatisConfiguration configuration = new MybatisConfiguration();
+        String resource = "mapper/workflow/WorkflowProcessVersionMapper.xml";
+        try (var input = Resources.getResourceAsStream(resource)) {
+            new XMLMapperBuilder(input, configuration, resource, configuration.getSqlFragments()).parse();
+        }
+
+        String sql = configuration.getMappedStatement(
+                WorkflowProcessVersionMapper.class.getName() + ".selectPublishedList").getBoundSql(null).getSql();
+
+        assertTrue(sql.contains("pv.version_status = 'PUBLISHED'"));
+        assertFalse(sql.contains("not exists"));
+    }
+
+    /**
+     * 验证替代更新只变更同一流程定义的其他已发布版本。
+     *
+     * @throws Exception 映射资源读取或解析失败时抛出
+     */
+    @Test
+    void shouldSupersedeOnlyOtherPublishedVersions() throws Exception {
+        MybatisConfiguration configuration = new MybatisConfiguration();
+        String resource = "mapper/workflow/WorkflowProcessVersionMapper.xml";
+        try (var input = Resources.getResourceAsStream(resource)) {
+            new XMLMapperBuilder(input, configuration, resource, configuration.getSqlFragments()).parse();
+        }
+
+        var statement = configuration.getMappedStatement(
+                WorkflowProcessVersionMapper.class.getName() + ".supersedePublishedVersions");
+        var parameters = new java.util.HashMap<String, Object>();
+        parameters.put("definitionId", 21L);
+        parameters.put("currentVersionId", 201L);
+        parameters.put("status", "SUPERSEDED");
+        String sql = statement.getBoundSql(parameters).getSql();
+
+        assertTrue(sql.contains("version_status = 'PUBLISHED'"));
+        assertTrue(sql.contains("id != ?"));
+        assertTrue(sql.contains("definition_id = ?"));
     }
 }

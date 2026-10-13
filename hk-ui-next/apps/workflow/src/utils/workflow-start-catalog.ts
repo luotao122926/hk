@@ -18,7 +18,9 @@ export function buildWorkflowStartDefinitions(versions: WorkflowProcessVersion[]
       definition = {key, definitionName: version.definitionName || version.definitionCode || '未命名流程', businessType: version.businessType || '', icon: version.icon, versions: []}
       definitions.set(key, definition)
     }
-    if (!definition.versions.some(item => item.id === version.id)) definition.versions.push(version)
+    if (!definition.versions.some(item => item.id === version.id)) {
+      definition.versions.push(version)
+    }
   }
   return [...definitions.values()].map(definition => ({...definition, versions: definition.versions.sort((a, b) => b.versionNo - a.versionNo)}))
     .sort((a, b) => a.definitionName.localeCompare(b.definitionName, 'zh-CN'))

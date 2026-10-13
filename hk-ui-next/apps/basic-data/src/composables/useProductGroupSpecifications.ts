@@ -68,10 +68,18 @@ export function useProductGroupSpecifications() {
         saving.value = true
         dialogError.value = ''
         try {
-            if (payload.productGroupId === undefined) throw new Error('请选择产品组')
-            if (!payload.specification.trim()) throw new Error('请输入规格')
-            if (payload.id) await updateProductGroupSpecification(payload)
-            else await createProductGroupSpecification(payload)
+            if (payload.productGroupId === undefined) {
+              throw new Error('请选择产品组')
+            }
+            if (!payload.specification.trim()) {
+              throw new Error('请输入规格')
+            }
+            if (payload.id) {
+              await updateProductGroupSpecification(payload)
+            }
+            else {
+              await createProductGroupSpecification(payload)
+            }
             formOpen.value = false
             await fetchRows()
         } catch (error) {

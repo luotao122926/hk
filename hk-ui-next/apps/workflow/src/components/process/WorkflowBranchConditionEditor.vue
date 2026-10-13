@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import {computed} from 'vue'
-import type {WorkflowFormField, WorkflowProcessEdge, WorkflowProcessNode, WorkflowBranchCondition} from '@hk/core'
+import type {WorkflowConditionField, WorkflowDataField, WorkflowProcessEdge, WorkflowProcessNode, WorkflowBranchCondition} from '@hk/core'
 import SystemSelectField from '../../../../system/src/components/SystemSelectField.vue'
 import SystemDatePicker from '../../../../system/src/components/SystemDatePicker.vue'
 import WorkflowDynamicField from '../form/WorkflowDynamicField.vue'
 import WorkflowUserSelect from './WorkflowUserSelect.vue'
 
 const edges = defineModel<WorkflowProcessEdge[]>('edges', {required: true})
-const props = defineProps<{node: WorkflowProcessNode; selectedEdgeId?: string; nodes: WorkflowProcessNode[]; fields: WorkflowFormField[]; enumServicePrefix: string}>()
+const props = defineProps<{node: WorkflowProcessNode; selectedEdgeId?: string; nodes: WorkflowProcessNode[]; fields: WorkflowConditionField[]; enumServicePrefix: string}>()
 const branches = computed(() => edges.value.filter(edge => edge.source === props.node.nodeId && (!props.selectedEdgeId || edge.id === props.selectedEdgeId)))
 const priorityOptions = computed(() => edges.value.filter(edge => edge.source === props.node.nodeId && !edge.defaultFlow).map((_, index) => ({value: index, label: `优先级${index + 1}`})))
 function priority(edge: WorkflowProcessEdge) { return edges.value.filter(item => item.source === edge.source && !item.defaultFlow).indexOf(edge) }
@@ -37,12 +37,23 @@ function selectField(edge: WorkflowProcessEdge, key: unknown) {
   update(edge, {defaultFlow: false, condition: key ? {field: String(key), operator: 'EQ', value: undefined} : undefined})
 }
 function setCondition(edge: WorkflowProcessEdge, changes: Partial<WorkflowBranchCondition>) {
-  if (edge.condition) update(edge, {condition: {...edge.condition, ...changes}})
+  if (edge.condition) {
+    update(edge, {condition: {...edge.condition, ...changes}})
+  }
 }
-function valueField(edge: WorkflowProcessEdge): WorkflowFormField {
+function valueField(edge: WorkflowProcessEdge): WorkflowDataField {
   const selected = field(edge)!
-  return {...selected, component: ['users', 'user', 'checkbox', 'radio', 'departments', 'department'].includes(selected.component) ? 'select' : selected.component,
-    props: {...selected.props, min: undefined, max: undefined, minLength: undefined, maxLength: undefined}}
+  const component = ['users', 'user', 'checkbox', 'radio', 'departments', 'department'].includes(selected.component)
+    ? 'select'
+    : selected.component
+  return {
+    key: selected.key,
+    label: selected.label,
+    dataType: selected.dataType as WorkflowDataField['dataType'],
+    component,
+    dataSource: selected.dataSource,
+    props: {...selected.props, min: undefined, max: undefined, minLength: undefined, maxLength: undefined}
+  }
 }
 function setDefault(edge: WorkflowProcessEdge, checked: boolean) {
   edges.value = edges.value.map(item => item.source === edge.source

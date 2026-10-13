@@ -51,7 +51,7 @@ class WorkflowTaskListMapperTest {
         assertTrue(sql.contains("task_scope.business_type ="));
         assertTrue(sql.contains("task_scope.task_name like"));
         assertTrue(sql.contains("interval 1 day"));
-        assertEquals(13, statement.getResultMaps().get(0).getConstructorResultMappings().size());
+        assertEquals(14, statement.getResultMaps().get(0).getConstructorResultMappings().size());
         String todoSql = configuration.getMappedStatement(
                 WorkflowApplicationMapper.class.getName() + ".selectTodoTaskList").getBoundSql(query).getSql();
         assertTrue(todoSql.contains("task.ASSIGNEE_ = ?"));

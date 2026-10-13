@@ -2,12 +2,8 @@ package com.hk.workflow;
 
 import com.hk.common.security.annotation.EnableCustomConfig;
 import com.hk.common.security.feign.FeignAutoConfiguration;
-import com.hk.workflow.config.WorkflowFormProperties;
-import com.hk.workflow.config.WorkflowOutboxProperties;
-import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.cloud.openfeign.EnableFeignClients;
 
 /**

@@ -18,10 +18,14 @@ watch(
     (definitions) => {
       const names = new Set(definitions.map((definition) => definition.inputName))
       Object.keys(input).forEach((name) => {
-        if (!names.has(name)) delete input[name]
+        if (!names.has(name)) {
+          delete input[name]
+        }
       })
       definitions.forEach((definition) => {
-        if (!(definition.inputName in input)) input[definition.inputName] = definition.defaultValue ?? ''
+        if (!(definition.inputName in input)) {
+          input[definition.inputName] = definition.defaultValue ?? ''
+        }
       })
     },
     {immediate: true, deep: true}
@@ -32,7 +36,9 @@ function updateInput(name: string, value: unknown) {
 }
 
 function displayResult(value: unknown) {
-  if (value === null || value === undefined) return 'null'
+  if (value === null || value === undefined) {
+    return 'null'
+  }
   return typeof value === 'object' ? JSON.stringify(value, null, 2) : String(value)
 }
 </script>

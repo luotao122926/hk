@@ -30,7 +30,9 @@ function confirm() {
 }
 
 watch(() => props.open, open => {
-  if (!open) return
+  if (!open) {
+    return
+  }
   selectedDefinitionId.value = null
   errorMessage.value = ''
 })

@@ -1,8 +1,7 @@
 <script setup lang="ts">
-import {computed, watch} from 'vue'
+import {watch} from 'vue'
 import {type WorkflowDefinitionContext} from '@hk/core'
 import {SystemButton} from '@hk/ui'
-import SystemSelectField from '../../../../system/src/components/SystemSelectField.vue'
 import WorkflowNodePalette from './WorkflowNodePalette.vue'
 import WorkflowNodePropertyPanel from './WorkflowNodePropertyPanel.vue'
 import WorkflowProcessCanvas from './WorkflowProcessCanvas.vue'
@@ -21,8 +20,7 @@ const {
   model,
   selected,
   formFields,
-  formVersions,
-  selectedFormVersionId,
+  refreshFields,
   selectedIndex,
   currentVersionLabel,
   loading,
@@ -41,11 +39,6 @@ const {
   updateEdges
 } = useWorkflowProcessDesigner()
 
-const formVersionOptions = computed(() => formVersions.value.map(version => ({
-  value: version.id,
-  label: `表单 v${version.versionNo} · 已发布`
-})))
-
 watch(
   () => [props.business.definitionCode, props.startNew, props.initialVersionNo] as const,
   () => void loadWorkspace(props.business, props.startNew, props.initialVersionNo),
@@ -62,9 +55,8 @@ watch(
           <div class="workflow-filter-value">{{ business.definitionName }}（{{ business.definitionCode }}）</div>
         </div>
         <label class="workflow-filter-field">
-          <span>表单版本</span>
-          <SystemSelectField v-model="selectedFormVersionId" :options="formVersionOptions"
-                             :disabled="readOnly" :clearable="false" placeholder="请选择表单版本"/>
+          <span>详情页面编码（可选）</span>
+          <input v-model.trim="model.detailPageCode" class="workflow-input" :disabled="readOnly" placeholder="已注册的专用页面编码"/>
         </label>
         <div class="workflow-filter-field">
           <span>流程版本</span>
@@ -72,6 +64,7 @@ watch(
         </div>
       </div>
       <div class="workflow-standard-actions">
+        <SystemButton v-if="business.extensionService" data-button-access-ignore="true" variant="secondary" :disabled="readOnly || loading" @click="refreshFields">更新业务字段</SystemButton>
         <SystemButton data-button-access-ignore="true" variant="secondary" @click="emit('back')">返回流程列表</SystemButton>
         <SystemButton v-if="readOnly" data-button-name="新增" variant="secondary" @click="createDraftFromSelected">创建新草稿</SystemButton>
         <SystemButton :disabled="loading || saving || publishing || readOnly" data-button-name="保存草稿" variant="secondary" @click="save()">

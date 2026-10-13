@@ -81,9 +81,13 @@ async function handleToggleStatus(row: RoleRow) {
 }
 
 async function handleDelete(row: RoleRow) {
-  if (row.roleId === undefined) return
+  if (row.roleId === undefined) {
+    return
+  }
   const confirmed = await showNotice(`确认删除角色“${row.roleName || '-'}”吗？`)
-  if (!confirmed) return
+  if (!confirmed) {
+    return
+  }
   try {
     await removeRole(row.roleId)
   } catch (error) {

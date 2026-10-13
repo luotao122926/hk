@@ -1,9 +1,13 @@
 package com.hk.workflow.flowable;
 
+import com.hk.workflow.constant.WorkflowModelConstants;
+import com.hk.workflow.constant.WorkflowRuntimeConstants;
+
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.workflow.domain.process.WorkflowProcessModelSupport;
+import com.hk.workflow.core.enums.WorkflowNodeType;
 import org.flowable.bpmn.converter.BpmnXMLConverter;
 import org.flowable.bpmn.model.BaseElement;
 import org.flowable.bpmn.model.BpmnModel;
@@ -19,6 +23,7 @@ import org.flowable.bpmn.model.SequenceFlow;
 import org.flowable.bpmn.model.ServiceTask;
 import org.flowable.bpmn.model.StartEvent;
 import org.flowable.bpmn.model.UserTask;
+import org.flowable.task.service.delegate.TaskListener;
 import org.springframework.stereotype.Component;
 
 import java.nio.charset.StandardCharsets;
@@ -29,13 +34,10 @@ import java.util.Map;
  * 将受控 HK 流程设计模型编译为 Flowable BPMN。
  *
  * @author hk
- * @date 2026-10-08 15:10:00
+ * @date 2026-10-13 15:18:19
  */
 @Component
 public class FlowableBpmnGenerator {
-
-    private static final String HK_NAMESPACE = "https://hk.com/schema/workflow";
-    private static final String HK_PREFIX = "hk";
 
     /**
      * 生成可部署的 BPMN XML。
@@ -48,14 +50,14 @@ public class FlowableBpmnGenerator {
     public String generate(String processCode, int versionNo, String modelJson) {
         JSONObject model = WorkflowProcessModelSupport.parse(modelJson);
         BpmnModel bpmnModel = new BpmnModel();
-        bpmnModel.addNamespace(HK_PREFIX, HK_NAMESPACE);
+        bpmnModel.addNamespace(WorkflowRuntimeConstants.HK_PREFIX, WorkflowRuntimeConstants.HK_NAMESPACE);
         org.flowable.bpmn.model.Process process = new org.flowable.bpmn.model.Process();
         process.setId(processCode);
         process.setName(processCode + " v" + versionNo);
         process.setExecutable(true);
 
-        Map<String, FlowElement> elements = addNodes(process, model.getJSONArray("nodes"));
-        addEdges(process, model.getJSONArray("edges"), elements);
+        Map<String, FlowElement> elements = addNodes(process, model.getJSONArray(WorkflowModelConstants.NODES));
+        addEdges(process, model.getJSONArray(WorkflowModelConstants.EDGES), elements);
         bpmnModel.addProcess(process);
         try {
             return new String(new BpmnXMLConverter().convertToXML(bpmnModel), StandardCharsets.UTF_8);
@@ -64,6 +66,13 @@ public class FlowableBpmnGenerator {
         }
     }
 
+    /**
+     * 将画布节点加入引擎模型并建立编码索引。
+     *
+     * @param process 引擎流程
+     * @param nodes 画布节点
+     * @return 节点编码对应的引擎元素
+     */
     private static Map<String, FlowElement> addNodes(org.flowable.bpmn.model.Process process, JSONArray nodes) {
         Map<String, FlowElement> elements = new LinkedHashMap<>();
         for (int index = 0; index < nodes.size(); index++) {
@@ -87,47 +96,74 @@ public class FlowableBpmnGenerator {
      */
     private static FlowElement createElement(JSONObject node) {
         String nodeType = WorkflowProcessModelSupport.nodeType(node);
-        return switch (nodeType) {
-            case "START" -> new StartEvent();
-            case "END" -> new EndEvent();
-            case "APPROVAL" -> createApprovalTask();
-            case "COUNTERSIGN" -> createCountersignTask(node);
-            case "CONDITION" -> new ExclusiveGateway();
-            case "PARALLEL" -> new InclusiveGateway();
-            case "CC" -> createCcTask();
-            default -> throw new ServiceException("不支持的流程节点类型: " + nodeType);
+        assert nodeType != null;
+        WorkflowNodeType type;
+        try {
+            type = WorkflowNodeType.valueOf(nodeType);
+        } catch (IllegalArgumentException exception) {
+            throw new ServiceException("不支持的流程节点类型: " + nodeType);
+        }
+        return switch (type) {
+            case START -> new StartEvent();
+            case END -> new EndEvent();
+            case APPROVAL -> createApprovalTask();
+            case COUNTERSIGN -> createCountersignTask(node);
+            case CONDITION -> new ExclusiveGateway();
+            case PARALLEL -> new InclusiveGateway();
+            case CC -> createCcTask();
+            default -> {
+                throw new ServiceException("不支持的流程节点类型: " + nodeType);
+            }
         };
     }
 
+    /**
+     * 创建带审批人分配监听器的用户任务。
+     *
+     * @return 引擎用户任务
+     */
     private static UserTask createApprovalTask() {
         UserTask task = new UserTask();
         FlowableListener listener = new FlowableListener();
-        listener.setEvent("create");
+        listener.setEvent(TaskListener.EVENTNAME_CREATE);
         listener.setImplementationType(ImplementationType.IMPLEMENTATION_TYPE_DELEGATEEXPRESSION);
-        listener.setImplementation("${workflowTaskAssignmentListener}");
+        listener.setImplementation("${" + WorkflowRuntimeConstants.ASSIGNMENT_LISTENER_BEAN + "}");
         task.getTaskListeners().add(listener);
         return task;
     }
 
+    /**
+     * 创建会签任务，直接调用审批人解析服务生成多实例集合。
+     *
+     * @param node 会签节点配置
+     * @return 多实例用户任务
+     */
     private static UserTask createCountersignTask(JSONObject node) {
         UserTask task = new UserTask();
-        task.setAssignee("${workflowAssignee}");
+        task.setAssignee("${" + WorkflowRuntimeConstants.ASSIGNEE + "}");
         MultiInstanceLoopCharacteristics loop = new MultiInstanceLoopCharacteristics();
         String nodeId = WorkflowProcessModelSupport.nodeId(node);
-        loop.setInputDataItem("${workflowAssigneeExpressionResolver.resolveUsers(execution, '" + nodeId + "')}");
-        loop.setElementVariable("workflowAssignee");
-        loop.setSequential("SEQUENTIAL".equalsIgnoreCase(node.getString("multiInstanceMode")));
-        if ("ANY".equalsIgnoreCase(node.getString("approvalMode"))) {
-            loop.setCompletionCondition("${nrOfCompletedInstances > 0}");
+        loop.setInputDataItem("${" + WorkflowRuntimeConstants.ASSIGNEE_RESOLVER_BEAN
+                + ".resolve(execution.getVariable('" + WorkflowRuntimeConstants.APPLICATION_ID + "'), '"
+                + nodeId + "')}");
+        loop.setElementVariable(WorkflowRuntimeConstants.ASSIGNEE);
+        loop.setSequential(WorkflowModelConstants.MULTI_INSTANCE_SEQUENTIAL.equalsIgnoreCase(node.getString(WorkflowModelConstants.MULTI_INSTANCE_MODE)));
+        if (WorkflowModelConstants.APPROVAL_ANY.equalsIgnoreCase(node.getString(WorkflowModelConstants.APPROVAL_MODE))) {
+            loop.setCompletionCondition(WorkflowRuntimeConstants.ANY_APPROVAL_COMPLETION_CONDITION);
         }
         task.setLoopCharacteristics(loop);
         return task;
     }
 
+    /**
+     * 创建由抄送委托处理的服务任务。
+     *
+     * @return 引擎服务任务
+     */
     private static ServiceTask createCcTask() {
         ServiceTask task = new ServiceTask();
         task.setImplementationType(ImplementationType.IMPLEMENTATION_TYPE_DELEGATEEXPRESSION);
-        task.setImplementation("${workflowCcTaskDelegate}");
+        task.setImplementation("${" + WorkflowRuntimeConstants.CC_DELEGATE_BEAN + "}");
         return task;
     }
 
@@ -142,26 +178,27 @@ public class FlowableBpmnGenerator {
                                  Map<String, FlowElement> elements) {
         for (int index = 0; index < edges.size(); index++) {
             JSONObject edge = edges.getJSONObject(index);
-            String source = edge.getString("source");
-            String target = edge.getString("target");
+            String source = edge.getString(WorkflowModelConstants.SOURCE);
+            String target = edge.getString(WorkflowModelConstants.TARGET);
             if (!elements.containsKey(source) || !elements.containsKey(target)) {
                 throw new ServiceException("流程连线引用了不存在的节点");
             }
             SequenceFlow sequenceFlow = new SequenceFlow();
-            sequenceFlow.setId(edge.getString("id") == null ? "flow_" + index + "_" + source + "_" + target
-                    : edge.getString("id"));
+            sequenceFlow.setId(edge.getString(WorkflowModelConstants.ID) == null ? WorkflowRuntimeConstants.SEQUENCE_FLOW_ID_PREFIX + index + "_" + source + "_" + target
+                    : edge.getString(WorkflowModelConstants.ID));
             sequenceFlow.setSourceRef(source);
             sequenceFlow.setTargetRef(target);
-            if (edge.getJSONObject("condition") != null) {
-                if (!source.matches("[A-Za-z][A-Za-z0-9_-]{0,127}") || !target.matches("[A-Za-z][A-Za-z0-9_-]{0,127}")) {
+            if (edge.getJSONObject(WorkflowModelConstants.CONDITION) != null) {
+                if (!source.matches(WorkflowModelConstants.NODE_CODE_PATTERN) || !target.matches(WorkflowModelConstants.NODE_CODE_PATTERN)) {
                     throw new ServiceException("分支节点编码非法");
                 }
-                sequenceFlow.setConditionExpression("${workflowBranchConditionResolver.matches(execution, '" + source + "', '" + target + "')}");
+                sequenceFlow.setConditionExpression("${" + WorkflowRuntimeConstants.CONDITION_RESOLVER_BEAN
+                        + ".matches(execution, '" + source + "', '" + target + "')}");
             }
-            if (Boolean.TRUE.equals(edge.getBoolean("defaultFlow")) && elements.get(source) instanceof ExclusiveGateway gateway) {
+            if (Boolean.TRUE.equals(edge.getBoolean(WorkflowModelConstants.DEFAULT_FLOW)) && elements.get(source) instanceof ExclusiveGateway gateway) {
                 gateway.setDefaultFlow(sequenceFlow.getId());
             }
-            String conditionExpression = edge.getString("conditionExpression");
+            String conditionExpression = edge.getString(WorkflowModelConstants.CONDITION_EXPRESSION);
             if (conditionExpression != null && !conditionExpression.isBlank()) {
                 sequenceFlow.setConditionExpression(conditionExpression.trim());
             }
@@ -169,29 +206,49 @@ public class FlowableBpmnGenerator {
         }
     }
 
+    /**
+     * 将受控节点策略写入 BPMN 扩展。
+     *
+     * @param element 引擎元素
+     * @param node 画布节点
+     */
     private static void addNodeExtensions(BaseElement element, JSONObject node) {
-        addExtension(element, "nodeType", WorkflowProcessModelSupport.nodeType(node));
-        addExtension(element, "assigneeRuleCode", node.getString("assigneeRuleCode"));
+        addExtension(element, WorkflowModelConstants.NODE_TYPE, WorkflowProcessModelSupport.nodeType(node));
+        addExtension(element, WorkflowModelConstants.ASSIGNEE_RULE_CODE, node.getString(WorkflowModelConstants.ASSIGNEE_RULE_CODE));
         JSONObject parameters = WorkflowProcessModelSupport.ruleParams(node);
-        addExtension(element, "assigneeRuleParams", parameters == null ? null : parameters.toJSONString());
-        addExtension(element, "fieldPermissions", jsonText(node, "fieldPermissions"));
-        addExtension(element, "allowedActions", jsonText(node, "allowedActions"));
-        addExtension(element, "notificationPolicy", jsonText(node, "notificationPolicy"));
+        addExtension(element, WorkflowModelConstants.ASSIGNEE_RULE_PARAMS, parameters == null ? null : parameters.toJSONString());
+        addExtension(element, WorkflowModelConstants.FIELD_PERMISSIONS, jsonText(node, WorkflowModelConstants.FIELD_PERMISSIONS));
+        addExtension(element, WorkflowModelConstants.ALLOWED_ACTIONS, jsonText(node, WorkflowModelConstants.ALLOWED_ACTIONS));
+        addExtension(element, WorkflowModelConstants.NOTIFICATION_POLICY, jsonText(node, WorkflowModelConstants.NOTIFICATION_POLICY));
     }
 
+    /**
+     * 读取并序列化指定节点策略字段。
+     *
+     * @param node 画布节点
+     * @param key 策略字段键
+     * @return 序列化策略，无值时为空
+     */
     private static String jsonText(JSONObject node, String key) {
         Object value = node.get(key);
         return value == null ? null : JSONObject.toJSONString(value);
     }
 
+    /**
+     * 向引擎元素写入非空扩展配置。
+     *
+     * @param element 引擎元素
+     * @param name 扩展名称
+     * @param value 扩展值
+     */
     private static void addExtension(BaseElement element, String name, String value) {
         if (value == null || value.isBlank()) {
             return;
         }
         ExtensionElement extension = new ExtensionElement();
         extension.setName(name);
-        extension.setNamespace(HK_NAMESPACE);
-        extension.setNamespacePrefix(HK_PREFIX);
+        extension.setNamespace(WorkflowRuntimeConstants.HK_NAMESPACE);
+        extension.setNamespacePrefix(WorkflowRuntimeConstants.HK_PREFIX);
         extension.setElementText(value);
         element.addExtensionElement(extension);
     }

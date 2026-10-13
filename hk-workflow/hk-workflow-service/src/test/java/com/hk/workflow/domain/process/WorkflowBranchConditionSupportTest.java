@@ -46,7 +46,11 @@ class WorkflowBranchConditionSupportTest {
      */
     @Test
     void shouldMatchExactPersonnelIds() {
-        JSONObject field = JSONObject.of("component", "users");
+        JSONObject field = JSONObject.of(
+                "sourceType", "BUSINESS",
+                "dataType", "STRING",
+                "multiple", true,
+                "conditionEnabled", true);
         assertTrue(WorkflowBranchConditionSupport.matches(condition("users", "CONTAINS", "2"), Map.of("users", List.of(1, 2)), field));
         assertFalse(WorkflowBranchConditionSupport.matches(condition("users", "CONTAINS", "2"), Map.of("users", "12"), field));
         assertFalse(WorkflowBranchConditionSupport.matches(condition("users", "EQ", "2"), Map.of("users", List.of("1", "2")), field));

@@ -35,7 +35,9 @@ async function handleReset() {
 }
 
 async function handleDelete(id: number, orgName: string) {
-  if (await showNotice(`确认删除组织“${orgName}”吗？`)) await removeOrganization(id)
+  if (await showNotice(`确认删除组织“${orgName}”吗？`)) {
+    await removeOrganization(id)
+  }
 }
 
 onMounted(() => Promise.all([fetchOrganizations(), fetchOrganizationOptions()]))

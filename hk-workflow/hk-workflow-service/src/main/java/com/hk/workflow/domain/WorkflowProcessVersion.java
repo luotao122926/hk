@@ -34,10 +34,6 @@ public class WorkflowProcessVersion extends BaseEntity {
      */
     private Long definitionId;
     /**
-     * 绑定的表单版本标识。
-     */
-    private Long formVersionId;
-    /**
      * 版本号。
      */
     private Integer versionNo;

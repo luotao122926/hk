@@ -42,7 +42,9 @@ public class FileOperationLogService {
      * @param operationLog 文件操作日志对象
      */
     public void save(FileOperationLog operationLog) {
-        if (operationLog == null) return;
+        if (operationLog == null) {
+            return;
+        }
         FileOperationLogMapper mapper = logMapperProvider.getIfAvailable();
         if (mapper != null) {
             try {

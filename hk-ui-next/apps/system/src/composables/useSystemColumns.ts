@@ -60,8 +60,12 @@ export function useSystemColumns() {
     let optionsRequest: Promise<void> | null = null
 
     async function loadOptions() {
-        if (optionsLoaded) return
-        if (optionsRequest) return optionsRequest
+        if (optionsLoaded) {
+          return
+        }
+        if (optionsRequest) {
+          return optionsRequest
+        }
 
         optionsRequest = (async () => {
             const [pageResponse, columnResponse, enumTypes] = await Promise.all([
@@ -162,7 +166,9 @@ export function useSystemColumns() {
     }
 
     async function loadMorePageOptions() {
-        if (pageOptionsLoadingMore.value || !pageOptionsHasMore.value) return
+        if (pageOptionsLoadingMore.value || !pageOptionsHasMore.value) {
+          return
+        }
         pageOptionsLoadingMore.value = true
         try {
             const response = await listPageOptions({}, pageOptionsPage + 1)
@@ -175,7 +181,9 @@ export function useSystemColumns() {
     }
 
     async function loadMoreColumnOptions() {
-        if (columnOptionsLoadingMore.value || !columnOptionsHasMore.value) return
+        if (columnOptionsLoadingMore.value || !columnOptionsHasMore.value) {
+          return
+        }
         columnOptionsLoadingMore.value = true
         try {
             const response = await listColumnOptions(columnOptionsPage + 1)

@@ -101,7 +101,7 @@ class WorkflowIntegrationServiceTest {
      */
     private static WorkflowEvent event() {
         return new WorkflowEvent("event-1", WorkflowEventType.TASK_COMPLETED, 1,
-                Instant.now(), 1, "1", "1", "PURCHASE", "PO-1", "2",
+                Instant.now(), 1, "1", "1", "PURCHASE", "PO-1",
                 "process-1", "task-1", "9", null, Map.of());
     }
 }

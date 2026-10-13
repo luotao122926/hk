@@ -47,8 +47,12 @@ export function useSystemFavorites() {
     }
 
     async function loadFavorites(force = false) {
-        if (loaded.value && !force) return
-        if (loadRequest) return loadRequest
+        if (loaded.value && !force) {
+          return
+        }
+        if (loadRequest) {
+          return loadRequest
+        }
 
         loading.value = true
         loadRequest = listFavoritePages()
@@ -65,7 +69,9 @@ export function useSystemFavorites() {
 
     async function addFavorite(context: FavoritePageContext) {
         const key = favoriteKey(context)
-        if (favoriteKeys.value.has(key) || mutatingKey.value) return
+        if (favoriteKeys.value.has(key) || mutatingKey.value) {
+          return
+        }
         mutatingKey.value = key
         try {
             const response = await createFavoritePage(context)
@@ -79,7 +85,9 @@ export function useSystemFavorites() {
 
     async function removeFavorite(context: FavoritePageContext) {
         const favorite = findFavorite(context)
-        if (!favorite || mutatingKey.value) return
+        if (!favorite || mutatingKey.value) {
+          return
+        }
         mutatingKey.value = favoriteKey(context)
         try {
             await deleteFavoritePage(favorite.favoriteId)

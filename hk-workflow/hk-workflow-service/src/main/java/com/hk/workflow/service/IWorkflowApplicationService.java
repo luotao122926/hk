@@ -6,18 +6,32 @@ import com.hk.workflow.domain.exception.DuplicateRequestIdException;
 import com.hk.workflow.domain.exception.DuplicateSubmissionRoundException;
 import com.hk.workflow.domain.WorkflowApplication;
 import com.hk.workflow.domain.dto.WorkflowApplicationDTO;
+import com.hk.workflow.domain.vo.WorkflowApplicationDetailVO;
 import com.hk.workflow.domain.vo.WorkflowApplicationListItemVO;
 
 import java.util.List;
 import java.util.Map;
 
 /**
- * 工作流申请持久化服务。
+ * 工作流申请业务服务。
  *
  * @author hk
- * @date 2026-09-28 11:32:12
+ * @date 2026-10-13 14:37:26
  */
 public interface IWorkflowApplicationService extends IService<WorkflowApplication> {
+
+    /**
+     * 查询申请字段数据快照、当前任务和审批时间线，并校验当前用户查看资格。
+     *
+     * @param applicationId 申请标识
+     * @param currentUserId 当前用户标识
+     * @param administrator 是否为平台管理员
+     * @param requestedTaskId 指定审批上下文的任务标识，为空时选择首个可办理任务
+     * @return 申请聚合详情
+     * @throws ServiceException 申请不存在、无权查看或节点动作配置无效时抛出
+     */
+    WorkflowApplicationDetailVO detail(Long applicationId, String currentUserId, boolean administrator,
+                                      String requestedTaskId);
 
     /**
      * 按条件查询当前申请人的工作流申请。

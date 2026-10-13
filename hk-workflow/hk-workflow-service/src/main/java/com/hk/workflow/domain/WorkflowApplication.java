@@ -103,11 +103,6 @@ public class WorkflowApplication extends BaseEntity {
     private String returnTargetNode;
 
     /**
-     * 冻结表单版本标识。
-     */
-    private Long formVersionId;
-
-    /**
      * 冻结流程版本标识。
      */
     private Long processVersionId;
@@ -121,16 +116,6 @@ public class WorkflowApplication extends BaseEntity {
      * Flowable 流程实例标识。
      */
     private String processInstanceId;
-
-    /**
-     * 原始业务表单数据。
-     */
-    private String dataJson;
-
-    /**
-     * 人类可读展示快照。
-     */
-    private String displayDataJson;
 
     /**
      * 发起人选人结果快照。

@@ -29,14 +29,24 @@ const DEFAULT_DATA_SOURCE_SERVICES = new Set([
 function resolveRequestPath(options: RequestOptions) {
     const method = String(options.method || 'GET').toUpperCase()
     const [pathname, queryString = ''] = options.path.split('?', 2)
-    if (method !== 'GET' || !pathname.toLowerCase().endsWith('/list')) return options.path
+    if (method !== 'GET' || !pathname.toLowerCase().endsWith('/list')) {
+      return options.path
+    }
 
     const query = new URLSearchParams(queryString)
-    if (!query.has('pageNum')) query.set('pageNum', '1')
-    if (!query.has('pageSize')) query.set('pageSize', '10')
+    if (!query.has('pageNum')) {
+      query.set('pageNum', '1')
+    }
+    if (!query.has('pageSize')) {
+      query.set('pageSize', '10')
+    }
     const sort = resolveListRequestSort(pathname)
-    if (sort && !query.has('orderByColumn')) query.set('orderByColumn', sort.column)
-    if (sort && !query.has('isAsc')) query.set('isAsc', sort.direction)
+    if (sort && !query.has('orderByColumn')) {
+      query.set('orderByColumn', sort.column)
+    }
+    if (sort && !query.has('isAsc')) {
+      query.set('isAsc', sort.direction)
+    }
     return `${pathname}?${query.toString()}`
 }
 
@@ -56,7 +66,9 @@ function isPerformanceLoggingEnabled() {
 }
 
 function logRequestDuration(options: RequestOptions, startedAt: number, failed = false) {
-    if (!isPerformanceLoggingEnabled()) return
+    if (!isPerformanceLoggingEnabled()) {
+      return
+    }
     const duration = performance.now() - startedAt
     const method = String(options.method || 'GET').toUpperCase()
     const path = options.path.split('?')[0]
@@ -91,7 +103,9 @@ function redirectToLogin() {
     const authBaseUrl = new URL(`${authAppOrigin.replace(/\/$/, '')}/`, window.location.origin)
     const loginUrl = new URL('login', authBaseUrl)
     const redirect = createCurrentLoginRedirect()
-    if (redirect) loginUrl.searchParams.set('redirect', redirect)
+    if (redirect) {
+      loginUrl.searchParams.set('redirect', redirect)
+    }
 
     redirectingToLogin = true
     window.location.replace(loginUrl.toString())
@@ -131,9 +145,15 @@ function buildRequestHeaders(options: RequestOptions) {
         const systemId = query.get('systemId') || stored.systemId
         const menuId = query.get('menuId') || stored.menuId
         const pageId = query.get('pageId') || stored.pageId
-        if (systemId != null && systemId !== '') headers.set('X-System-Id', String(systemId))
-        if (menuId != null && menuId !== '') headers.set('X-Menu-Id', String(menuId))
-        if (pageId != null && pageId !== '') headers.set('X-Page-Id', String(pageId))
+        if (systemId != null && systemId !== '') {
+          headers.set('X-System-Id', String(systemId))
+        }
+        if (menuId != null && menuId !== '') {
+          headers.set('X-Menu-Id', String(menuId))
+        }
+        if (pageId != null && pageId !== '') {
+          headers.set('X-Page-Id', String(pageId))
+        }
     }
 
     return headers
