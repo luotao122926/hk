@@ -145,8 +145,6 @@
             <!-- 缂傚倷鐒﹂幐璇差焽椤愶箑绫嶉柛顐ｆ礃閿涚喐淇婇鐔蜂壕缂?-->
             and date_format(r.create_time,'%Y%m%d') &lt;= date_format(#{params.endTime},'%Y%m%d')
         </if>
-        <!-- 闂佽桨鑳舵晶妤€鐣垫笟鈧幊鐘诲礃閵婏妇鍑介柡澶嗘櫅濞诧箓骞?-->
-        ${params.dataScope}
     </select>
 
     <select id="selectRoleListByIds" resultMap="SysRoleResult">

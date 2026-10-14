@@ -18,7 +18,6 @@ import java.util.Map;
  * @date 2026-07-27 00:00:00
  */
 public class BaseEntity implements Serializable {
-    private static final long serialVersionUID = 1L;
 
     /**
      * 搜索值

@@ -28,7 +28,7 @@ node dist/index.js
 }
 ```
 
-连接配置保存在 `MCP_DATA_DIR/connections.json`。文件包含密码时应限制文件访问权限，生产环境建议用 `password_env` 引用环境变量。
+连接配置保存在 `MCP_DATA_DIR/connections.json`。建议用 `password_env` 引用 MCP 客户端提供的环境变量，不要把密码写进 URL 或配置文件。
 
 ## 工具
 
@@ -62,7 +62,7 @@ node dist/index.js
 }
 ```
 
-也可以用 `url`，例如 `mysql://app_user:password@127.0.0.1:3306/app`。URL 中的密码会被保存到本地配置，因此更建议使用 `password_env`。
+也可以用不带密码的 `url`，例如 `mysql://app_user@127.0.0.1:3306/app`，并通过 `password_env` 指定密码变量。
 
 ### PostgreSQL
 
@@ -98,4 +98,4 @@ node dist/index.js
 }
 ```
 
-将连接设置为 `read_only: true` 后，即使调用方传入 `allow_write=true` 也会拒绝写入。每次只允许一条 SQL，结果默认最多返回 100 行，避免把大表直接塞入模型上下文。
+将连接设置为 `read_only: true` 后，即使调用方传入 `allow_write=true` 也会拒绝写入。数据库账号仍建议按最小权限创建，查询账号只授予所需表的 SELECT 权限。每次只允许一条 SQL，结果默认最多返回 100 行，避免把大表直接塞入模型上下文。

@@ -8,7 +8,6 @@ export interface ConnectionConfig {
   port?: number;
   database?: string;
   username?: string;
-  password?: string;
   password_env?: string;
   ssl?: boolean;
   read_only?: boolean;

@@ -143,7 +143,6 @@
         <if test="status != null and status != ''">
             AND status = #{status}
         </if>
-        ${params.dataScope}
     </select>
 
     <select id="selectDeptListByRoleId" resultType="java.lang.Long">

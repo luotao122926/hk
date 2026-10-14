@@ -16,19 +16,29 @@ const connectionFields = {
   port: z.number().int().min(1).max(65535).optional(),
   database: z.string().trim().min(1).max(128).optional(),
   username: z.string().trim().min(1).max(128).optional(),
-  password: z.string().optional(),
   password_env: z.string().trim().regex(/^[A-Z_][A-Z0-9_]*$/).optional(),
   ssl: z.boolean().default(false),
   read_only: z.boolean().default(false)
 };
 const connectionSchema = z.object(connectionFields).strict().superRefine((value, context) => {
-  if (value.password !== undefined && value.password_env !== undefined) {
-    context.addIssue({ code: z.ZodIssueCode.custom, path: ["password"], message: "password 和 password_env 只能填写一个" });
-  }
   if (value.type === "sqlite") {
     if (!value.url) context.addIssue({ code: z.ZodIssueCode.custom, path: ["url"], message: "sqlite 必须提供 url（文件路径或 :memory:）" });
   } else if (!value.url && !value.host) {
     context.addIssue({ code: z.ZodIssueCode.custom, path: ["host"], message: "mysql/postgres 需要提供 url 或 host" });
+  }
+  if (value.url && value.type !== "sqlite") {
+    try {
+      const parsed = new URL(value.url);
+      const allowedProtocols = value.type === "mysql" ? ["mysql:", "mysql2:"] : ["postgres:", "postgresql:"];
+      if (!allowedProtocols.includes(parsed.protocol)) {
+        context.addIssue({ code: z.ZodIssueCode.custom, path: ["url"], message: `url 协议与 ${value.type} 类型不匹配` });
+      }
+      if (parsed.password) {
+        context.addIssue({ code: z.ZodIssueCode.custom, path: ["url"], message: "URL 不允许包含密码，请使用 password_env 引用 MCP 客户端的环境变量" });
+      }
+    } catch {
+      context.addIssue({ code: z.ZodIssueCode.custom, path: ["url"], message: "url 必须是有效的数据库连接地址" });
+    }
   }
 });
 type ConnectionInput = z.infer<typeof connectionSchema>;
