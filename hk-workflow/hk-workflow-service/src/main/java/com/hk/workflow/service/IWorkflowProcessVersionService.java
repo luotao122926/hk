@@ -19,7 +19,7 @@ import java.util.List;
 public interface IWorkflowProcessVersionService extends IService<WorkflowProcessVersion> {
 
     /**
-     * 保存并校验流程版本草稿。
+     * 保存并校验流程版本草稿，已发布画布的修改保存为新草稿。
      *
      * @param dto 流程版本草稿请求
      * @return 保存后的流程版本
@@ -82,11 +82,4 @@ public interface IWorkflowProcessVersionService extends IService<WorkflowProcess
      */
     void publish(WorkflowProcessPublishDTO dto);
 
-    /**
-     * 更新流程版本的发布信息。
-     *
-     * @param version 待发布流程版本
-     * @throws ServiceException 乐观锁冲突时抛出
-     */
-    void publishVersion(WorkflowProcessVersion version);
 }

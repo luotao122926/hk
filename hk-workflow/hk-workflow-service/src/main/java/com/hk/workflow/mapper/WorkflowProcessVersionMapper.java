@@ -40,14 +40,14 @@ public interface WorkflowProcessVersionMapper extends BatchMapper<WorkflowProces
     WorkflowProcessVersion selectCurrentPublishedByBusinessType(String businessType);
 
     /**
-     * 将同一流程定义下的其他已发布版本标记为已替代。
+     * 将同一业务类型的其他已发布版本标记为已替代。
      *
-     * @param definitionId 流程定义标识
+     * @param businessType 工作流业务类型
      * @param currentVersionId 当前发布版本标识
      * @param status 替代后的状态编码
      * @return 更新记录数
      */
-    int supersedePublishedVersions(@Param("definitionId") Long definitionId,
+    int supersedePublishedVersions(@Param("businessType") String businessType,
                                    @Param("currentVersionId") Long currentVersionId,
                                    @Param("status") String status);
 }

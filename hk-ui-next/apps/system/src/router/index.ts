@@ -12,6 +12,7 @@ import {getCachedPermissionResource, type PermissionResource} from '@hk/core/per
 import {setPermissionContext} from '@hk/core'
 import SystemLayout from '../components/SystemLayout.vue'
 import {getPageComponent} from '../../../shared/pageComponentRegistry'
+import {getNavigationSystems} from '../../../shared/pageNavigationResources'
 import {
     findPermissionPage,
     isLegacySystemInterfacePath,
@@ -333,7 +334,7 @@ function firstRenderablePermissionPage(resource: PermissionResource | null) {
         menus.flatMap((menu) => [menu, ...(menu.children ? flattenMenus(menu.children) : [])])
     const flattenPages = (pages: NonNullable<PermissionResource['systems'][number]['menus'][number]['pages']>): NonNullable<PermissionResource['systems'][number]['menus'][number]['pages']> =>
         pages.flatMap((page) => [page, ...(page.children ? flattenPages(page.children) : [])])
-    for (const system of resource?.systems || []) {
+    for (const system of getNavigationSystems(resource?.systems)) {
         const menus = flattenMenus(system.menus)
         for (const menu of menus) {
             const pages = flattenPages(menu.pages)

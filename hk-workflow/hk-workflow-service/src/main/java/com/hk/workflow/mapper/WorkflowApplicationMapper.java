@@ -51,16 +51,6 @@ public interface WorkflowApplicationMapper extends BatchMapper<WorkflowApplicati
     WorkflowApplication selectByIdForUpdate(@Param("id") Long id);
 
     /**
-     * 锁定同一业务单据的最新申请轮次。
-     *
-     * @param businessType 业务类型
-     * @param businessId   全局业务标识
-     * @return 最新申请
-     */
-    WorkflowApplication selectLatestForUpdate(@Param("businessType") String businessType,
-                                              @Param("businessId") String businessId);
-
-    /**
      * 按提交幂等标识查询申请。
      *
      * @param requestId 请求幂等标识

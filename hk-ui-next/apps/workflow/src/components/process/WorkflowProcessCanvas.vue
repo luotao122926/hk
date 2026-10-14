@@ -1,11 +1,20 @@
 <script setup lang="ts">
-import {computed, nextTick, shallowRef, useTemplateRef} from 'vue'
+import {computed, nextTick, shallowRef, useId, useTemplateRef} from 'vue'
 import {SystemButton} from '@hk/ui'
 import type {ApprovalRuleDescriptor, WorkflowProcessEdge, WorkflowProcessNode} from '@hk/core'
 import {nodeHeight, PROCESS_CARD_WIDTH} from '../../utils/workflow-process-graph'
 import WorkflowConnectionMenu from './WorkflowConnectionMenu.vue'
+import type {WorkflowApprovalNodeProgress} from '../../utils/workflow-approval-path'
 
-const props = defineProps<{nodes: WorkflowProcessNode[]; edges: WorkflowProcessEdge[]; rules: ApprovalRuleDescriptor[]; selectedIndex: number; readOnly?: boolean}>()
+const props = defineProps<{
+  nodes: WorkflowProcessNode[]
+  edges: WorkflowProcessEdge[]
+  rules: ApprovalRuleDescriptor[]
+  selectedIndex: number
+  readOnly?: boolean
+  overview?: boolean
+  progress?: Record<string, WorkflowApprovalNodeProgress>
+}>()
 const emit = defineEmits<{
   select: [index: number]
   'add-node': [payload: {type: WorkflowProcessNode['nodeType']; position: {x: number; y: number}}]
@@ -16,6 +25,7 @@ const emit = defineEmits<{
   'update:nodes': [nodes: WorkflowProcessNode[]]
 }>()
 const canvasRef = useTemplateRef<HTMLElement>('canvasRef')
+const arrowId = `workflow-arrow-${useId()}`
 const zoom = shallowRef(100)
 const scale = computed(() => zoom.value / 100)
 const dropActive = shallowRef(false)
@@ -112,6 +122,9 @@ function selectNode(index: number, node: WorkflowProcessNode) {
   emit('select', index)
 }
 function summary(node: WorkflowProcessNode) {
+  if (props.overview) {
+    return props.progress?.[node.nodeId]?.participants || props.progress?.[node.nodeId]?.label || ''
+  }
   if (node.gatewayRole === 'ROUTE') {
     const edge = props.edges.find(item => item.id === node.branchEdgeId)
     if (edge?.defaultFlow) {
@@ -136,33 +149,34 @@ function routePriority(node: WorkflowProcessNode) {
 </script>
 
 <template>
-  <section class="workflow-designer-pane">
-    <div class="workflow-designer-pane__header"><h2>流程画布</h2><div class="workflow-process-canvas__tools" data-button-access-managed>
+  <section class="workflow-designer-pane" :class="{'workflow-designer-pane--overview': overview}">
+    <div class="workflow-designer-pane__header"><h2>{{ overview ? '审批路径' : '流程画布' }}</h2><div class="workflow-process-canvas__tools" data-button-access-managed>
       <SystemButton size="compact" :disabled="zoom <= 25" aria-label="缩小画布" @click="changeZoom(zoom - 10)">−</SystemButton>
       <label class="workflow-process-zoom"><input :value="zoom" type="number" min="25" max="200" aria-label="画布缩放百分比" @change="changeZoom(Number(($event.target as HTMLInputElement).value) || 100)"><span>%</span></label>
       <SystemButton size="compact" :disabled="zoom >= 200" aria-label="放大画布" @click="changeZoom(zoom + 10)">＋</SystemButton>
       <SystemButton size="compact" variant="ghost" @click="changeZoom(100)">重置缩放</SystemButton>
-      <SystemButton size="compact" variant="ghost" :disabled="readOnly" @click="emit('layout')">自动排版</SystemButton>
-      <SystemButton size="compact" :disabled="readOnly" :variant="connecting ? 'primary' : 'ghost'" @click="connecting = !connecting; connectSource = undefined">{{ connecting ? '取消连线' : '连线模式' }}</SystemButton>
+      <SystemButton v-if="!overview" size="compact" variant="ghost" :disabled="readOnly" @click="emit('layout')">自动排版</SystemButton>
+      <SystemButton v-if="!overview" size="compact" :disabled="readOnly" :variant="connecting ? 'primary' : 'ghost'" @click="connecting = !connecting; connectSource = undefined">{{ connecting ? '取消连线' : '连线模式' }}</SystemButton>
     </div></div>
     <div ref="canvasRef" class="workflow-process-canvas" :class="{'workflow-process-canvas--drop-active': dropActive}"
          @dragenter="activateDrop" @dragover="activateDrop" @dragleave.self="dropActive = false" @drop="dropNode"
          @pointermove="drag" @pointerup="endDrag" @pointercancel="endDrag" @scroll="menu = null">
       <div class="workflow-process-space" data-button-access-managed :style="{width: `${bounds.width * scale}px`, height: `${bounds.height * scale}px`}">
         <div class="workflow-process-stage" :style="{width: `${bounds.width}px`, height: `${bounds.height}px`, transform: `scale(${scale})`}">
-          <svg class="workflow-process-canvas__edges" aria-hidden="true"><defs><marker id="workflow-arrow" markerHeight="8" markerWidth="8" orient="auto" refX="6" refY="3"><path d="M0,0 L0,6 L6,3 z" fill="currentColor"/></marker></defs>
-            <path v-for="connection in connections" :key="`${connection.edge.source}-${connection.edge.target}`" :d="connection.path" marker-end="url(#workflow-arrow)"/>
+          <svg class="workflow-process-canvas__edges" aria-hidden="true"><defs><marker :id="arrowId" markerHeight="8" markerWidth="8" orient="auto" refX="6" refY="3"><path d="M0,0 L0,6 L6,3 z" fill="currentColor"/></marker></defs>
+            <path v-for="connection in connections" :key="`${connection.edge.source}-${connection.edge.target}`" :d="connection.path" :marker-end="`url(#${arrowId})`"/>
           </svg>
           <template v-if="!readOnly">
             <button v-for="connection in connections" :key="`insert-${connection.edge.source}-${connection.edge.target}`" class="workflow-connection-add" :style="{left: `${connection.x}px`, top: `${connection.y}px`}" :aria-label="`在${nodeMap.get(connection.edge.source)?.label}之后插入节点`" @click.stop="openMenu($event, connection.index)">＋</button>
           </template>
           <article v-for="(node, index) in nodes" :key="node.nodeId" class="workflow-process-node"
-                   :style="{left: `${position(node).x}px`, top: `${position(node).y}px`, height: `${nodeHeight(node)}px`}" :class="[`workflow-process-node--${node.nodeType.toLowerCase()}`, `workflow-process-node--${node.gatewayRole?.toLowerCase() || 'task'}`, {'workflow-process-node--selected': selectedIndex === index}]"
-                   role="button" tabindex="0" @pointerdown="beginDrag($event, node)" @click="selectNode(index, node)" @keydown.enter="selectNode(index, node)">
-            <template v-if="node.gatewayRole === 'SPLIT'"><span>{{ node.label }}</span><button class="workflow-branch-add" :disabled="readOnly" @pointerdown.stop @click.stop="emit('add-branch', node.nodeId)">＋添加{{ node.nodeType === 'CONDITION' ? '条件' : '路径' }}</button></template>
-            <template v-else-if="node.gatewayRole === 'JOIN'"><span class="workflow-join-label">汇合</span></template>
-            <template v-else><div class="workflow-process-node__heading"><strong>{{ ['START', 'END'].includes(node.nodeType) ? names[node.nodeType] : node.label }}</strong><span v-if="node.gatewayRole === 'ROUTE'">{{ routePriority(node) }}</span></div>
-              <div class="workflow-process-node__body"><span>{{ ['START', 'END'].includes(node.nodeType) ? node.label : summary(node) }}</span><span v-if="node.nodeType !== 'END'" aria-hidden="true">›</span></div>
+                   :style="{left: `${position(node).x}px`, top: `${position(node).y}px`, height: `${nodeHeight(node)}px`}" :class="[`workflow-process-node--${node.nodeType.toLowerCase()}`, `workflow-process-node--${node.gatewayRole?.toLowerCase() || 'task'}`, {'workflow-process-node--selected': selectedIndex === index}, overview && `workflow-process-node--${progress?.[node.nodeId]?.state.toLowerCase()}`]"
+                   :role="overview ? 'group' : 'button'" :tabindex="overview ? -1 : 0" :aria-label="overview ? `${node.label}，${progress?.[node.nodeId]?.label || ''}，${progress?.[node.nodeId]?.participants || ''}` : undefined"
+                   @pointerdown="beginDrag($event, node)" @click="selectNode(index, node)" @keydown.enter="selectNode(index, node)">
+            <template v-if="node.gatewayRole === 'SPLIT'"><span>{{ node.label }}</span><span v-if="overview" class="workflow-process-node__status">{{ progress?.[node.nodeId]?.label }}</span><button v-else-if="!readOnly" class="workflow-branch-add" @pointerdown.stop @click.stop="emit('add-branch', node.nodeId)">＋添加{{ node.nodeType === 'CONDITION' ? '条件' : '路径' }}</button></template>
+            <template v-else-if="node.gatewayRole === 'JOIN'"><span class="workflow-join-label">汇合<span v-if="overview"> · {{ progress?.[node.nodeId]?.label }}</span></span></template>
+            <template v-else><div class="workflow-process-node__heading"><strong>{{ ['START', 'END'].includes(node.nodeType) ? names[node.nodeType] : node.label }}</strong><span v-if="overview">{{ progress?.[node.nodeId]?.label }}</span><span v-else-if="node.gatewayRole === 'ROUTE'">{{ routePriority(node) }}</span></div>
+              <div class="workflow-process-node__body"><span>{{ !overview && ['START', 'END'].includes(node.nodeType) ? node.label : summary(node) }}</span><span v-if="!overview && node.nodeType !== 'END'" aria-hidden="true">›</span></div>
             </template>
           </article>
         </div>
@@ -203,4 +217,11 @@ function routePriority(node: WorkflowProcessNode) {
 .workflow-connection-add { position: absolute; z-index: 2; transform: translate(-50%, -50%); width: 26px; height: 26px; border: 1px solid #829aaa; border-radius: 50%; background: #829aaa; color: #fff; display: grid; place-items: center; padding: 0; font-size: 21px; line-height: 1; cursor: pointer; }
 .workflow-connection-add:hover { background: var(--hk-primary, #07877b); border-color: var(--hk-primary, #07877b); }
 .workflow-connection-add:disabled { opacity: .45; cursor: default; }
+.workflow-designer-pane--overview .workflow-process-node { cursor: default; touch-action: auto; user-select: text; }
+.workflow-designer-pane--overview .workflow-process-node--waiting { border-color: var(--hk-panel-border); border-top-color: var(--hk-text-soft); }
+.workflow-designer-pane--overview .workflow-process-node--visited { border-color: var(--hk-primary); }
+.workflow-designer-pane--overview .workflow-process-node--current { border-color: var(--hk-warning, #ca8a04); background: color-mix(in srgb, var(--hk-warning, #ca8a04) 8%, var(--theme-panel-bg, #fff)); }
+.workflow-designer-pane--overview .workflow-process-node--join.workflow-process-node--current .workflow-join-label { color: var(--hk-warning, #ca8a04); }
+.workflow-designer-pane--overview .workflow-process-node--join.workflow-process-node--visited .workflow-join-label { color: var(--hk-primary); }
+.workflow-process-node__status { color: var(--hk-text-soft); font-size: 11px; }
 </style>

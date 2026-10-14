@@ -1,6 +1,7 @@
 package com.hk.workflow.service.impl;
 
 import com.hk.workflow.constant.WorkflowModelConstants;
+import com.hk.workflow.constant.WorkflowAssigneeConstants;
 import com.hk.workflow.domain.enums.WorkflowOrganizationQueryType;
 
 import com.alibaba.fastjson2.JSONArray;
@@ -10,21 +11,24 @@ import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.mybatis.service.BatchServiceImpl;
 import com.hk.workflow.core.enums.WorkflowAction;
 import com.hk.workflow.core.enums.WorkflowApplicationStatus;
+import com.hk.workflow.core.enums.WorkflowNodeType;
 import com.hk.workflow.core.model.WorkflowDataNode;
 import com.hk.workflow.core.support.WorkflowDataCodec;
 import com.hk.workflow.domain.exception.DuplicateRequestIdException;
-import com.hk.workflow.domain.exception.DuplicateSubmissionRoundException;
 import com.hk.workflow.domain.WorkflowApplication;
 import com.hk.workflow.domain.WorkflowProcessVersion;
 import com.hk.workflow.domain.assignee.OrganizationDirectoryPort;
 import com.hk.workflow.domain.dto.WorkflowApplicationDTO;
 import com.hk.workflow.domain.process.WorkflowProcessModelSupport;
 import com.hk.workflow.domain.vo.WorkflowApplicationDetailVO;
+import com.hk.workflow.domain.vo.WorkflowApprovalPathVO;
+import com.hk.workflow.domain.vo.WorkflowApprovalPathVO.NodeState;
 import com.hk.workflow.domain.vo.WorkflowApplicationListItemVO;
 import com.hk.workflow.domain.vo.WorkflowCurrentTaskVO;
 import com.hk.workflow.domain.vo.WorkflowTimelineItemVO;
 import com.hk.workflow.flowable.FlowableQueryAdapter;
 import com.hk.workflow.flowable.FlowableQueryAdapter.WorkflowTaskSnapshot;
+import com.hk.workflow.flowable.FlowableQueryAdapter.WorkflowActivitySnapshot;
 import com.hk.workflow.mapper.WorkflowApplicationMapper;
 import com.hk.workflow.service.IWorkflowApplicationService;
 import com.hk.workflow.service.IWorkflowApplicationDataService;
@@ -34,9 +38,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.dao.DuplicateKeyException;
 
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -110,6 +117,9 @@ public class WorkflowApplicationServiceImpl extends BatchServiceImpl<WorkflowApp
         if (!participant && !administrator) {
             throw new ServiceException("当前用户无权查看该工作流申请");
         }
+        if (process == null) {
+            throw new ServiceException("申请绑定的流程版本不存在");
+        }
         JSONObject model = WorkflowProcessModelSupport.parse(process.getModelJson());
         JSONObject currentNode = authorizedTask == null ? null
                 : WorkflowProcessModelSupport.findNode(model, authorizedTask.nodeCode());
@@ -132,13 +142,31 @@ public class WorkflowApplicationServiceImpl extends BatchServiceImpl<WorkflowApp
                 ? Map.of() : configuredPermissions.entrySet().stream().collect(Collectors.toUnmodifiableMap(
                         Map.Entry::getKey, value -> String.valueOf(value.getValue())));
         List<WorkflowDataNode> fields = dataService.readSnapshot(applicationId);
-        List<String> assigneeIds = tasks.stream().map(WorkflowTaskSnapshot::assignee)
-                .filter(value -> value != null && !value.isBlank()).distinct().toList();
+        JSONArray nodes = model.getJSONArray(WorkflowModelConstants.NODES);
+        Set<String> assigneeIds = tasks.stream().map(WorkflowTaskSnapshot::assignee)
+                .filter(value -> value != null && !value.isBlank()).collect(Collectors.toCollection(LinkedHashSet::new));
+        for (int index = 0; index < nodes.size(); index++) {
+            JSONObject node = nodes.getJSONObject(index);
+            WorkflowNodeType nodeType = WorkflowNodeType.valueOf(WorkflowProcessModelSupport.nodeType(node));
+            if (nodeType != WorkflowNodeType.APPROVAL && nodeType != WorkflowNodeType.COUNTERSIGN) {
+                continue;
+            }
+            JSONObject ruleParams = WorkflowProcessModelSupport.ruleParams(node);
+            JSONArray userIds = ruleParams == null ? null : ruleParams.getJSONArray(WorkflowAssigneeConstants.USER_IDS);
+            if (userIds != null) {
+                for (int userIndex = 0; userIndex < userIds.size(); userIndex++) {
+                    String userId = String.valueOf(userIds.get(userIndex));
+                    if (!userId.isBlank()) {
+                        assigneeIds.add(userId);
+                    }
+                }
+            }
+        }
         Map<String, String> assigneeNames = new LinkedHashMap<>();
         if (!assigneeIds.isEmpty()) {
             List<OrganizationDirectoryPort.OrganizationUser> users = organizationDirectory.resolve(
                     new OrganizationDirectoryPort.OrganizationQuery(
-                            WorkflowOrganizationQueryType.USERS.name(), assigneeIds, List.of(), List.of(), null, null, null, null));
+                            WorkflowOrganizationQueryType.USERS.name(), List.copyOf(assigneeIds), List.of(), List.of(), null, null, null, null));
             for (OrganizationDirectoryPort.OrganizationUser user : users) {
                 if (user.userName() != null && !user.userName().isBlank()) {
                     assigneeNames.put(user.userId(), user.userName());
@@ -148,6 +176,62 @@ public class WorkflowApplicationServiceImpl extends BatchServiceImpl<WorkflowApp
         List<WorkflowCurrentTaskVO> currentTasks = tasks.stream()
                 .map(task -> new WorkflowCurrentTaskVO(task.taskId(), task.processInstanceId(), task.nodeCode(),
                         task.assignee(), assigneeNames.get(task.assignee()))).toList();
+        Set<String> currentNodes = tasks.stream().map(WorkflowTaskSnapshot::nodeCode).collect(Collectors.toSet());
+        Set<String> visitedNodes = new LinkedHashSet<>();
+        List<WorkflowActivitySnapshot> activities = application.getProcessInstanceId() == null
+                ? List.of() : queryAdapter.findActivityHistory(application.getProcessInstanceId());
+        for (WorkflowActivitySnapshot activity : activities) {
+            if (activity.finished()) {
+                visitedNodes.add(activity.nodeCode());
+            } else if (WorkflowApplicationStatus.APPROVING.name().equals(application.getStatus())) {
+                currentNodes.add(activity.nodeCode());
+            }
+        }
+        Map<String, Set<String>> participants = new LinkedHashMap<>();
+        for (WorkflowTimelineItemVO event : timeline) {
+            if (event.nodeCode() != null && event.operatorName() != null && !event.operatorName().isBlank()) {
+                participants.computeIfAbsent(event.nodeCode(), key -> new LinkedHashSet<>()).add(event.operatorName());
+            }
+        }
+        for (WorkflowCurrentTaskVO task : currentTasks) {
+            if (task.assigneeName() != null && !task.assigneeName().isBlank()) {
+                participants.computeIfAbsent(task.nodeCode(), key -> new LinkedHashSet<>()).add(task.assigneeName());
+            }
+        }
+        List<WorkflowApprovalPathVO.Node> pathNodes = new ArrayList<>();
+        for (int index = 0; index < nodes.size(); index++) {
+            JSONObject node = nodes.getJSONObject(index);
+            WorkflowNodeType nodeType = WorkflowNodeType.valueOf(WorkflowProcessModelSupport.nodeType(node));
+            if (nodeType != WorkflowNodeType.APPROVAL && nodeType != WorkflowNodeType.COUNTERSIGN) {
+                continue;
+            }
+            String nodeId = WorkflowProcessModelSupport.nodeId(node);
+            NodeState state = NodeState.WAITING;
+            if (currentNodes.contains(nodeId)) {
+                state = NodeState.CURRENT;
+            } else if (visitedNodes.contains(nodeId)) {
+                state = NodeState.VISITED;
+            }
+            Set<String> nodeParticipants = new LinkedHashSet<>(participants.getOrDefault(nodeId, Set.of()));
+            JSONObject ruleParams = WorkflowProcessModelSupport.ruleParams(node);
+            JSONArray userIds = ruleParams == null ? null : ruleParams.getJSONArray(WorkflowAssigneeConstants.USER_IDS);
+            if (userIds != null) {
+                for (int userIndex = 0; userIndex < userIds.size(); userIndex++) {
+                    String userName = assigneeNames.get(String.valueOf(userIds.get(userIndex)));
+                    if (userName != null && !userName.isBlank()) {
+                        nodeParticipants.add(userName);
+                    }
+                }
+            }
+            if (nodeParticipants.isEmpty() && node.getString(WorkflowModelConstants.ASSIGNEE_DISPLAY) != null
+                    && !node.getString(WorkflowModelConstants.ASSIGNEE_DISPLAY).isBlank()) {
+                nodeParticipants.add(node.getString(WorkflowModelConstants.ASSIGNEE_DISPLAY));
+            }
+            String approvalType = nodeType == WorkflowNodeType.COUNTERSIGN
+                    ? "ANY".equalsIgnoreCase(node.getString(WorkflowModelConstants.APPROVAL_MODE)) ? "或签" : "会签" : "审批";
+            pathNodes.add(new WorkflowApprovalPathVO.Node(nodeId,
+                    WorkflowProcessModelSupport.label(node), approvalType, state, List.copyOf(nodeParticipants)));
+        }
         return new WorkflowApplicationDetailVO(
                 String.valueOf(application.getId()), application.getBusinessType(), application.getBusinessId(),
                 application.getTitle(), WorkflowApplicationStatus.valueOf(application.getStatus()),
@@ -155,7 +239,8 @@ public class WorkflowApplicationServiceImpl extends BatchServiceImpl<WorkflowApp
                 process.getId(), process.getVersionNo(), model.getString(WorkflowModelConstants.DETAIL_PAGE_CODE), fields,
                 WorkflowDataCodec.decode(fields, false), WorkflowDataCodec.decode(fields, true),
                 fieldPermissions, currentTasks, timeline, actions,
-                authorizedTask == null ? null : authorizedTask.taskId(), application.getVersion());
+                authorizedTask == null ? null : authorizedTask.taskId(), application.getVersion(),
+                new WorkflowApprovalPathVO(pathNodes));
     }
 
     /**
@@ -205,7 +290,7 @@ public class WorkflowApplicationServiceImpl extends BatchServiceImpl<WorkflowApp
             if (getByRequestId(application.getRequestId()) != null) {
                 throw new DuplicateRequestIdException(exception);
             }
-            throw new DuplicateSubmissionRoundException(exception);
+            throw exception;
         }
     }
 
@@ -244,18 +329,6 @@ public class WorkflowApplicationServiceImpl extends BatchServiceImpl<WorkflowApp
     @Override
     public WorkflowApplication getByIdForUpdate(Long id) {
         return baseMapper.selectByIdForUpdate(id);
-    }
-
-    /**
-     * 锁定同一业务单据的最新申请轮次。
-     *
-     * @param businessType 业务类型
-     * @param businessId   全局业务标识
-     * @return 最新申请，不存在时返回空
-     */
-    @Override
-    public WorkflowApplication getLatestForUpdate(String businessType, String businessId) {
-        return baseMapper.selectLatestForUpdate(businessType, businessId);
     }
 
     /**

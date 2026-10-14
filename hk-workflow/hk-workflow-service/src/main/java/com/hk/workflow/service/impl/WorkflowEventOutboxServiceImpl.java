@@ -96,7 +96,7 @@ public class WorkflowEventOutboxServiceImpl extends BatchServiceImpl<WorkflowEve
         String eventId = UUID.randomUUID().toString();
         WorkflowEvent event = new WorkflowEvent(
                 eventId, eventType, WorkflowPersistenceConstants.EVENT_PROTOCOL_VERSION, Instant.now(), sequence,
-                String.valueOf(application.getId()), String.valueOf(application.getRootApplicationId()),
+                String.valueOf(application.getId()),
                 application.getBusinessType(), application.getBusinessId(), application.getProcessInstanceId(),
                 taskId, operatorId, action, payload == null ? Map.of() : Map.copyOf(payload));
         WorkflowEventOutbox outbox = new WorkflowEventOutbox();

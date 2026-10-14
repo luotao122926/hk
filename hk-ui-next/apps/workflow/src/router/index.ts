@@ -5,7 +5,6 @@ import WorkflowProcessDesignerPage from '../pages/WorkflowProcessDesignerPage.vu
 import WorkflowMyApplicationsPage from '../pages/WorkflowMyApplicationsPage.vue'
 import WorkflowTaskCenterPage from '../pages/WorkflowTaskCenterPage.vue'
 import WorkflowApplicationDetailPage from '../pages/WorkflowApplicationDetailPage.vue'
-import WorkflowStartPage from '../pages/WorkflowStartPage.vue'
 import WorkflowOutboxAdminPage from '../pages/WorkflowOutboxAdminPage.vue'
 
 export default createRouter({
@@ -17,7 +16,7 @@ export default createRouter({
         children: [
             {path: 'business-types', component: WorkflowBusinessTypesPage},
             {path: 'processes', component: WorkflowProcessDesignerPage},
-            {path: 'start', component: WorkflowStartPage},
+            {path: 'start', redirect: '/tasks'},
             {path: 'applications', component: WorkflowMyApplicationsPage},
             {path: 'tasks', component: WorkflowTaskCenterPage},
             {path: 'applications/:applicationId', component: WorkflowApplicationDetailPage},

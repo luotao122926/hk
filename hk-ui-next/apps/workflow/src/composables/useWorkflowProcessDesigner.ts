@@ -44,7 +44,14 @@ function createInitialModel(businessType = ''): WorkflowProcessModel {
 }
 
 function normalizeModel(source: WorkflowProcessModel): WorkflowProcessModel {
+  if (!source || !Array.isArray(source.nodes) || !Array.isArray(source.edges)) {
+    throw new Error('流程模型必须包含节点和连线列表')
+  }
+  if (source.fields != null && !Array.isArray(source.fields)) {
+    throw new Error('流程模型的业务字段必须为列表')
+  }
   const normalized = structuredClone(source)
+  normalized.fields = normalized.fields || []
   normalized.nodes = normalized.nodes.map((sourceNode, index) => {
     const node = sourceNode
     const permissions = Object.entries(node.fieldPermissions || {}).map(([field, permission]) =>
@@ -75,10 +82,12 @@ export function useWorkflowProcessDesigner() {
   const selectedVersion = shallowRef<WorkflowProcessVersion>()
   const selectedIndex = shallowRef(1)
   const loading = shallowRef(false)
+  const loadFailed = shallowRef(false)
   const saving = shallowRef(false)
   const publishing = shallowRef(false)
   const model = ref<WorkflowProcessModel>(createInitialModel())
-  const readOnly = computed(() => ['PUBLISHED', 'SUPERSEDED'].includes(selectedVersion.value?.versionStatus || ''))
+  const readOnly = computed(() => selectedVersion.value?.versionStatus === 'SUPERSEDED')
+  const isPublished = computed(() => selectedVersion.value?.versionStatus === 'PUBLISHED')
 
   const selected = computed({
     get: () => model.value.nodes[selectedIndex.value],
@@ -157,11 +166,12 @@ export function useWorkflowProcessDesigner() {
   }
 
   function applyVersion(version?: WorkflowProcessVersion) {
+    const nextModel = version ? normalizeModel(JSON.parse(version.modelJson)) : createInitialModel(business.value?.businessType)
+    nextModel.businessType = business.value?.businessType || ''
     selectedVersion.value = version
-    draftId.value = version?.versionStatus === 'DRAFT' ? version.id : undefined
-    draftVersion.value = version?.versionStatus === 'DRAFT' ? version.version : undefined
-    model.value = version ? normalizeModel(JSON.parse(version.modelJson)) : createInitialModel(business.value?.businessType)
-    model.value.businessType = business.value?.businessType || ''
+    draftId.value = version?.id
+    draftVersion.value = version?.version
+    model.value = nextModel
     selectedIndex.value = Math.min(1, Math.max(0, model.value.nodes.length - 1))
   }
 
@@ -180,6 +190,7 @@ export function useWorkflowProcessDesigner() {
   async function loadWorkspace(nextBusiness: WorkflowDefinitionContext, startNew = false, initialVersionNo?: number) {
     business.value = {...nextBusiness}
     loading.value = true
+    loadFailed.value = false
     try {
       const [processes, catalog] = await Promise.all([
         listWorkflowProcessVersions(nextBusiness.id, nextBusiness.definitionCode),
@@ -203,7 +214,8 @@ export function useWorkflowProcessDesigner() {
         await refreshFields()
       }
     } catch (cause) {
-      await showError(cause instanceof Error ? cause.message : '流程设计加载失败')
+      loadFailed.value = true
+      void showError(cause instanceof Error ? cause.message : '流程设计加载失败')
     } finally {
       loading.value = false
     }
@@ -213,7 +225,7 @@ export function useWorkflowProcessDesigner() {
     if (readOnly.value) {
       return
     }
-    if (!business.value || saving.value) {
+    if (!business.value || loading.value || loadFailed.value || saving.value) {
       return
     }
     saving.value = true
@@ -241,7 +253,7 @@ export function useWorkflowProcessDesigner() {
   }
 
   async function publish() {
-    if (publishing.value || saving.value || readOnly.value) {
+    if (loading.value || loadFailed.value || publishing.value || saving.value || readOnly.value) {
       return
     }
     const currentBusiness = business.value
@@ -277,7 +289,7 @@ export function useWorkflowProcessDesigner() {
     try {
       model.value.fields = await getWorkflowDataFields(business.value.extensionService, business.value.businessType)
     } catch (cause) {
-      await showError(cause instanceof Error ? cause.message : '业务字段加载失败')
+      void showError(cause instanceof Error ? cause.message : '业务字段加载失败')
     } finally {
       loading.value = false
     }
@@ -293,9 +305,11 @@ export function useWorkflowProcessDesigner() {
     selectedIndex,
     currentVersionLabel,
     loading,
+    loadFailed,
     saving,
     publishing,
     readOnly,
+    isPublished,
     createDraftFromSelected,
     loadWorkspace,
     save,

@@ -15,7 +15,6 @@ import java.util.Map;
  * @param occurredAt        发生时间
  * @param sequence          申请内事件顺序号
  * @param applicationId     申请标识
- * @param rootApplicationId 根申请标识
  * @param businessType      业务类型
  * @param businessId        全局业务标识
  * @param processInstanceId 流程实例标识
@@ -32,7 +31,6 @@ public record WorkflowEvent(
         Instant occurredAt,
         long sequence,
         String applicationId,
-        String rootApplicationId,
         String businessType,
         String businessId,
         String processInstanceId,

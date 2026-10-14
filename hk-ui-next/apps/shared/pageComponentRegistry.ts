@@ -1,5 +1,6 @@
 import {type Component, defineAsyncComponent} from 'vue'
 import type {PermissionPage} from '@hk/core'
+import {isRetiredPage} from './pageNavigationResources'
 // 工作流页面在系统/业务平台嵌入时也需要加载其公共视觉令牌和布局样式。
 import '../workflow/src/assets/workflow-ui.css'
 
@@ -202,6 +203,9 @@ function normalizePageIdentifier(value?: string) {
 }
 
 export function resolvePageComponent(page: PermissionPage) {
+    if (isRetiredPage(page)) {
+        return undefined
+    }
     const identifiers = [page.routeName, page.path, page.component]
         .map(normalizePageIdentifier)
         .filter(Boolean)

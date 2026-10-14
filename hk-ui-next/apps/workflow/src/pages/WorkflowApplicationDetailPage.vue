@@ -5,6 +5,7 @@ import {useRoute} from 'vue-router'
 import WorkflowApplicationDataView from '../components/application/WorkflowApplicationDataView.vue'
 import WorkflowApplicationSummary from '../components/application/WorkflowApplicationSummary.vue'
 import WorkflowApprovalTimeline from '../components/application/WorkflowApprovalTimeline.vue'
+import WorkflowApprovalPath from '../components/application/WorkflowApprovalPath.vue'
 import WorkflowTaskActionDialog from '../components/application/WorkflowTaskActionDialog.vue'
 import {isSupportedWorkflowTaskAction, useWorkflowTaskAction} from '../composables/useWorkflowTaskAction'
 
@@ -83,6 +84,7 @@ function handleTask(taskId: string) {
         <WorkflowApprovalTimeline :timeline="detail.timeline" :tasks="detail.currentTasks"
                                   :actionable-task-id="actionableTaskId" :opening="taskAction.opening"
                                   @handle="handleTask" />
+        <WorkflowApprovalPath :path="detail.approvalPath" />
       </div>
     </div>
     <WorkflowTaskActionDialog v-if="taskAction.actionTask" :task="taskAction.actionTask"

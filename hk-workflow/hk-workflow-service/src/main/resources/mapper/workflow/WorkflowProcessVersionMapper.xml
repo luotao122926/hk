@@ -131,12 +131,14 @@
     </update>
 
     <update id="supersedePublishedVersions">
-        update wf_process_version
-        set version_status = #{status},
-            update_time = current_timestamp
-        where definition_id = #{definitionId}
-          and id != #{currentVersionId}
-          and version_status = 'PUBLISHED'
+        update wf_process_version pv
+        inner join wf_business_definition definition on definition.id = pv.definition_id
+        set pv.version_status = #{status},
+            pv.version = pv.version + 1,
+            pv.update_time = current_timestamp
+        where definition.business_type = #{businessType}
+          and pv.id != #{currentVersionId}
+          and pv.version_status = 'PUBLISHED'
     </update>
 
     <select id="selectPublishedList" resultMap="WorkflowProcessVersionVOResult">

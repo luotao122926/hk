@@ -3,9 +3,6 @@
 <mapper namespace="com.hk.workflow.mapper.WorkflowApplicationMapper">
     <resultMap id="WorkflowApplicationResult" type="com.hk.workflow.domain.WorkflowApplication">
         <id property="id" column="id"/>
-        <result property="rootApplicationId" column="root_application_id"/>
-        <result property="previousApplicationId" column="previous_application_id"/>
-        <result property="submitRound" column="submit_round"/>
         <result property="businessType" column="business_type"/>
         <result property="businessId" column="business_id"/>
         <result property="title" column="title"/>
@@ -62,7 +59,7 @@
     </resultMap>
     <sql id="workflowApplicationColumns">
         id
-        , root_application_id, previous_application_id, submit_round, business_type, business_id, title, status, applicant_id, applicant_name, applicant_dept_id, submitted_at, finished_at, return_count, return_target_node, process_version_id, process_definition_id, process_instance_id, starter_selections_json, request_id, extension_service, trace_id, version, create_by, create_time, update_by, update_time, remark
+        , business_type, business_id, title, status, applicant_id, applicant_name, applicant_dept_id, submitted_at, finished_at, return_count, return_target_node, process_version_id, process_definition_id, process_instance_id, starter_selections_json, request_id, extension_service, trace_id, version, create_by, create_time, update_by, update_time, remark
     </sql>
     <sql id="workflowApplicationListItemColumns">
         id
@@ -208,12 +205,6 @@
         <include refid="workflowApplicationColumns"/>
         from wf_application where id = #{id} for update
     </select>
-    <select id="selectLatestForUpdate" resultMap="WorkflowApplicationResult">
-        select
-        <include refid="workflowApplicationColumns"/>
-        from wf_application where business_type = #{businessType} and business_id = #{businessId} order by submit_round
-        desc limit 1 for update
-    </select>
     <select id="selectByRequestId" resultMap="WorkflowApplicationResult">
         select
         <include refid="workflowApplicationColumns"/>
@@ -222,9 +213,7 @@
     <insert id="executeBatchInsert" parameterType="java.util.List">
         insert into wf_application (<include refid="workflowApplicationColumns"/>) values
         <foreach collection="list" item="item" separator=",">
-            (#{item.id},#{item.rootApplicationId},
-            #{item.previousApplicationId},
-            #{item.submitRound},
+            (#{item.id},
             #{item.businessType},
             #{item.businessId},
             #{item.title},

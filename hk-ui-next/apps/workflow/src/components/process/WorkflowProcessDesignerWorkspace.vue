@@ -24,9 +24,11 @@ const {
   selectedIndex,
   currentVersionLabel,
   loading,
+  loadFailed,
   saving,
   publishing,
   readOnly,
+  isPublished,
   createDraftFromSelected,
   loadWorkspace,
   save,
@@ -64,19 +66,23 @@ watch(
         </div>
       </div>
       <div class="workflow-standard-actions">
-        <SystemButton v-if="business.extensionService" data-button-access-ignore="true" variant="secondary" :disabled="readOnly || loading" @click="refreshFields">更新业务字段</SystemButton>
+        <SystemButton v-if="business.extensionService" data-button-access-ignore="true" variant="secondary" :disabled="readOnly || loading || loadFailed" @click="refreshFields">更新业务字段</SystemButton>
         <SystemButton data-button-access-ignore="true" variant="secondary" @click="emit('back')">返回流程列表</SystemButton>
-        <SystemButton v-if="readOnly" data-button-name="新增" variant="secondary" @click="createDraftFromSelected">创建新草稿</SystemButton>
-        <SystemButton :disabled="loading || saving || publishing || readOnly" data-button-name="保存草稿" variant="secondary" @click="save()">
+        <SystemButton v-if="readOnly || isPublished" :disabled="loading || loadFailed" data-button-name="新增" variant="secondary" @click="createDraftFromSelected">创建新草稿</SystemButton>
+        <SystemButton :disabled="loading || loadFailed || saving || publishing || readOnly" data-button-name="保存草稿" variant="secondary" @click="save()">
           {{ saving ? '保存中...' : '保存草稿' }}
         </SystemButton>
-        <SystemButton :disabled="loading || publishing || saving || readOnly" data-button-name="发布"
+        <SystemButton :disabled="loading || loadFailed || publishing || saving || readOnly" data-button-name="发布"
                       variant="primary" @click="publish">
           {{ publishing ? '发布中...' : '发布' }}
         </SystemButton>
       </div>
     </section>
     <div v-if="loading" class="workflow-panel workflow-empty">加载流程设计中...</div>
+    <div v-else-if="loadFailed" class="workflow-panel workflow-empty">
+      <SystemButton data-button-access-ignore="true" variant="secondary"
+                    @click="loadWorkspace(business, startNew, initialVersionNo)">重新加载</SystemButton>
+    </div>
     <div v-else class="workflow-process-designer">
       <WorkflowNodePalette :inert="readOnly" @add="addNode"/>
       <WorkflowProcessCanvas :edges="model.edges" :nodes="model.nodes" :rules="rules"

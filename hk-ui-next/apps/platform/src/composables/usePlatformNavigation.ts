@@ -7,6 +7,7 @@ import {
     type PermissionSystem,
     setPermissionContext
 } from '@hk/core'
+import {getNavigationSystems} from '../../../shared/pageNavigationResources'
 
 export interface PlatformNavigationItem {
     system: PermissionSystem
@@ -69,7 +70,7 @@ export function usePlatformNavigation(resource: Ref<PermissionResource | null>) 
     const selectedPageId = shallowRef('')
 
     // 页面归属不限制宿主平台；可访问系统和页面完全来自权限资源。
-    const systems = computed(() => resource.value?.systems || [])
+    const systems = computed(() => getNavigationSystems(resource.value?.systems))
     const selectedSystem = computed(() => systems.value.find(
         (system) => valueEquals(system.systemId, selectedSystemId.value)
     ) || systems.value[0])

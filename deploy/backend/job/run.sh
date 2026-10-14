@@ -70,9 +70,9 @@ start() {
     prepare_launch
   fi
   cd "$SCRIPT_DIR"
-  nohup "$JAVA_BIN" "${java_args[@]}" "-DLOG_HOME=$LOG_DIR" "-DLOG_TIMESTAMP=$STARTUP_TIMESTAMP" -jar "$JAR" \
+  nohup "$JAVA_BIN" "${java_args[@]}" "-DLOG_HOME=$LOG_DIR" "-DLOG_TIMESTAMP=${STARTUP_TIMESTAMP//:/-}" -jar "$JAR" \
     "--spring.profiles.active=$SPRING_PROFILES_ACTIVE" "--server.port=$PORT" \
-    "--logging.file.path=$LOG_DIR" "--logging.file.name=$LOG_DIR/application-$STARTUP_TIMESTAMP.log" \
+    "--logging.file.path=$LOG_DIR" "--logging.file.name=$LOG_DIR/application-${STARTUP_TIMESTAMP//:/-}.log" \
     "--spring.config.additional-location=optional:file:$SCRIPT_DIR/config/" \
     > "$LOG" 2>&1 < /dev/null 9>&- &
   PID=$!

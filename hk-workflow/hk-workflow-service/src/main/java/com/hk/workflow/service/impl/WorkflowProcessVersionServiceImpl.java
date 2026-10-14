@@ -67,7 +67,7 @@ public class WorkflowProcessVersionServiceImpl extends BatchServiceImpl<Workflow
     }
 
     /**
-     * 保存并校验流程版本草稿。
+     * 保存流程草稿；编辑已发布画布时创建新草稿，保留历史申请引用的模型。
      *
      * @param dto 流程版本草稿请求
      * @return 保存后的流程版本
@@ -75,47 +75,64 @@ public class WorkflowProcessVersionServiceImpl extends BatchServiceImpl<Workflow
     @Override
     @Transactional(rollbackFor = Exception.class)
     public WorkflowProcessVersionVO saveDraft(WorkflowProcessVersionDTO dto) {
-        WorkflowBusinessDefinition definition = dto.getDefinitionCode() != null && !dto.getDefinitionCode().isBlank()
-                ? businessDefinitionService.getOne(new LambdaQueryWrapper<WorkflowBusinessDefinition>()
-                    .eq(WorkflowBusinessDefinition::getDefinitionCode, dto.getDefinitionCode()))
-                : dto.getDefinitionId() == null ? null : businessDefinitionService.getById(dto.getDefinitionId());
+        WorkflowBusinessDefinition definition = null;
+        if (dto.getDefinitionCode() != null && !dto.getDefinitionCode().isBlank()) {
+            definition = businessDefinitionService.getOne(new LambdaQueryWrapper<WorkflowBusinessDefinition>()
+                    .eq(WorkflowBusinessDefinition::getDefinitionCode, dto.getDefinitionCode()));
+        } else if (dto.getDefinitionId() != null) {
+            definition = businessDefinitionService.getById(dto.getDefinitionId());
+        }
         if (definition == null) {
             throw new ServiceException("流程定义不存在");
         }
         Long definitionId = definition.getId();
+        if (businessDefinitionService.selectByIdForUpdate(definitionId) == null) {
+            throw new ServiceException("流程定义不存在");
+        }
         processModelValidator.validate(dto.getModelJson());
-        WorkflowProcessVersion entity = dto.getVersionNo() != null
-                ? getOne(new LambdaQueryWrapper<WorkflowProcessVersion>()
+        WorkflowProcessVersion entity = null;
+        if (dto.getVersionNo() != null) {
+            entity = getOne(new LambdaQueryWrapper<WorkflowProcessVersion>()
                     .eq(WorkflowProcessVersion::getDefinitionId, definitionId)
-                    .eq(WorkflowProcessVersion::getVersionNo, dto.getVersionNo()))
-                : dto.getId() == null ? null : getById(dto.getId());
+                    .eq(WorkflowProcessVersion::getVersionNo, dto.getVersionNo())
+                    .last("for update"));
+        } else if (dto.getId() != null) {
+            entity = getOne(new LambdaQueryWrapper<WorkflowProcessVersion>()
+                    .eq(WorkflowProcessVersion::getId, dto.getId()).last("for update"));
+        }
         if ((dto.getVersionNo() != null || dto.getId() != null) && entity == null) {
             throw new ServiceException("流程草稿不存在");
         }
-        if (entity == null) {
+        if (entity != null) {
+            if (!definitionId.equals(entity.getDefinitionId())) {
+                throw new ServiceException("流程草稿不存在");
+            }
+            if (!WorkflowVersionStatus.DRAFT.name().equals(entity.getVersionStatus())
+                    && !WorkflowVersionStatus.PUBLISHED.name().equals(entity.getVersionStatus())) {
+                throw new ServiceException("已替代流程版本不可修改，请打开当前发布版本");
+            }
+            if (dto.getVersion() == null || !Objects.equals(dto.getVersion(), entity.getVersion())) {
+                throw new ServiceException("流程版本已变化，请刷新后重试");
+            }
+        }
+        if (entity == null || WorkflowVersionStatus.PUBLISHED.name().equals(entity.getVersionStatus())) {
             entity = processVersionConvert.toEntity(dto);
+            entity.setId(null);
             entity.setDefinitionId(definitionId);
             WorkflowProcessVersion latest = getOne(new LambdaQueryWrapper<WorkflowProcessVersion>()
                     .eq(WorkflowProcessVersion::getDefinitionId, definitionId)
                     .orderByDesc(WorkflowProcessVersion::getVersionNo)
-                    .last("limit 1"));
+                    .last("limit 1 for update"));
             entity.setVersionNo(latest == null ? WorkflowPersistenceConstants.INITIAL_PROCESS_VERSION : latest.getVersionNo() + 1);
             entity.setVersionStatus(WorkflowVersionStatus.DRAFT.name());
             entity.setVersion(WorkflowPersistenceConstants.INITIAL_OPTIMISTIC_VERSION);
             entity.setBpmnXml(null);
-            save(entity);
+            if (!save(entity)) {
+                throw new ServiceException("流程草稿保存失败");
+            }
         } else {
-            if (!definitionId.equals(entity.getDefinitionId())) {
-                throw new ServiceException("流程草稿不存在");
-            }
-            if (!WorkflowVersionStatus.DRAFT.name().equals(entity.getVersionStatus())) {
-                throw new ServiceException("已发布流程版本不可修改");
-            }
             entity.setModelJson(dto.getModelJson());
             entity.setBpmnXml(null);
-            if (dto.getVersion() == null) {
-                throw new ServiceException("流程草稿版本不能为空，请刷新后重试");
-            }
             entity.setVersion(dto.getVersion());
             if (!updateById(entity)) {
                 throw new ServiceException("流程草稿版本已变化，请刷新后重试");
@@ -237,7 +254,8 @@ public class WorkflowProcessVersionServiceImpl extends BatchServiceImpl<Workflow
         if (definition == null) {
             throw new ServiceException("流程定义不存在");
         }
-        process = getById(process.getId());
+        process = getOne(new LambdaQueryWrapper<WorkflowProcessVersion>()
+                .eq(WorkflowProcessVersion::getId, process.getId()).last("for update"));
         if (process == null || !WorkflowVersionStatus.DRAFT.name().equals(process.getVersionStatus())) {
             throw new ServiceException("只能发布流程草稿版本");
         }
@@ -255,20 +273,9 @@ public class WorkflowProcessVersionServiceImpl extends BatchServiceImpl<Workflow
         process.setProcessDefinitionId(deployment.processDefinitionId());
         process.setPublishedBy(SecurityUtils.getUsername());
         process.setPublishedAt(new Date());
-        publishVersion(process);
-    }
-
-    /**
-     * 更新流程版本的发布信息。
-     *
-     * @param version 待发布流程版本
-     */
-    @Override
-    @Transactional(rollbackFor = Exception.class)
-    public void publishVersion(WorkflowProcessVersion version) {
-        baseMapper.supersedePublishedVersions(version.getDefinitionId(), version.getId(),
+        baseMapper.supersedePublishedVersions(definition.getBusinessType(), process.getId(),
                 WorkflowVersionStatus.SUPERSEDED.name());
-        if (!updateById(version)) {
+        if (!updateById(process)) {
             throw new ServiceException("流程草稿版本已变化，请刷新后重试");
         }
     }

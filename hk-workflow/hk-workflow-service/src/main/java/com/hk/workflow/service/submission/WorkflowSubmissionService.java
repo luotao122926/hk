@@ -2,7 +2,6 @@ package com.hk.workflow.service.submission;
 
 import com.hk.common.core.exception.ServiceException;
 import com.hk.workflow.domain.exception.DuplicateRequestIdException;
-import com.hk.workflow.domain.exception.DuplicateSubmissionRoundException;
 import com.hk.workflow.core.enums.WorkflowApplicationStatus;
 import com.hk.workflow.core.model.SubmissionResult;
 import com.hk.workflow.core.model.WorkflowSubmitRequest;
@@ -18,11 +17,6 @@ import org.springframework.stereotype.Service;
  */
 @Service
 public class WorkflowSubmissionService {
-
-    /**
-     * 申请轮次并发分配最大尝试次数。
-     */
-    private static final int MAX_ROUND_ALLOCATION_ATTEMPTS = 3;
 
     private final WorkflowSubmissionTransaction transaction;
     private final IWorkflowApplicationService applicationService;
@@ -57,23 +51,16 @@ public class WorkflowSubmissionService {
      * @return 提交最终结果
      */
     public SubmissionResult submit(WorkflowSubmitRequest request, boolean callbackToBusinessService) {
-        for (int attempt = 1; attempt <= MAX_ROUND_ALLOCATION_ATTEMPTS; attempt++) {
-            try {
-                return transaction.execute(request, callbackToBusinessService);
-            } catch (DuplicateRequestIdException exception) {
-                WorkflowApplication application = applicationService.getByRequestId(request.requestId());
-                if (application == null || application.getProcessInstanceId() == null) {
-                    throw new ServiceException("重复请求对应的工作流结果不存在");
-                }
-                return new SubmissionResult(String.valueOf(application.getId()), application.getProcessInstanceId(),
-                        WorkflowApplicationStatus.valueOf(application.getStatus()), true);
-            } catch (DuplicateSubmissionRoundException exception) {
-                if (attempt == MAX_ROUND_ALLOCATION_ATTEMPTS) {
-                    throw new ServiceException("工作流申请轮次分配冲突，请重新提交");
-                }
+        try {
+            return transaction.execute(request, callbackToBusinessService);
+        } catch (DuplicateRequestIdException exception) {
+            WorkflowApplication application = applicationService.getByRequestId(request.requestId());
+            if (application == null || application.getProcessInstanceId() == null) {
+                throw new ServiceException("重复请求对应的工作流结果不存在");
             }
+            return new SubmissionResult(String.valueOf(application.getId()), application.getProcessInstanceId(),
+                    WorkflowApplicationStatus.valueOf(application.getStatus()), true);
         }
-        throw new IllegalStateException("工作流申请轮次分配状态异常");
     }
 
 }

@@ -205,6 +205,17 @@ export interface WorkflowApplicationDetail extends WorkflowApplicationListItem {
     timeline: Array<{action: string; taskId?: string; nodeCode?: string; comment?: string; operatorName?: string; occurredAt: string}>
     availableActions: string[]
     actionableTaskId?: string
+    approvalPath: WorkflowApprovalPath
+}
+
+export interface WorkflowApprovalPath {
+    nodes: Array<{
+        nodeId: string
+        label: string
+        approvalType: string
+        state: 'WAITING' | 'CURRENT' | 'VISITED'
+        participants: string[]
+    }>
 }
 
 /** 业务对象注解采集的中立字段契约。 */

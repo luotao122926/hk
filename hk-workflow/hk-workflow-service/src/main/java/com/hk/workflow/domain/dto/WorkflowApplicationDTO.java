@@ -21,21 +21,6 @@ public class WorkflowApplicationDTO extends BaseDTO {
     private Long id;
 
     /**
-     * 根申请标识。
-     */
-    private Long rootApplicationId;
-
-    /**
-     * 上一轮申请标识。
-     */
-    private Long previousApplicationId;
-
-    /**
-     * 提交轮次。
-     */
-    private Integer submitRound;
-
-    /**
      * 业务类型编码。
      */
     @Size(max = 64, message = "业务类型不能超过64个字符")

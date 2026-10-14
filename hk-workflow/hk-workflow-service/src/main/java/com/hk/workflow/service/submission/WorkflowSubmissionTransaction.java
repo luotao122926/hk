@@ -140,15 +140,9 @@ public class WorkflowSubmissionTransaction {
             throw new ServiceException(exception.getMessage());
         }
 
-        WorkflowApplication latest = applicationService.getLatestForUpdate(
-                definition.getBusinessType(), request.businessId());
-        int submitRound = latest == null ? WorkflowPersistenceConstants.INITIAL_SUBMISSION_ROUND : latest.getSubmitRound() + 1;
         Date now = new Date();
         WorkflowApplication application = new WorkflowApplication();
         application.setId(IdWorker.getId());
-        application.setRootApplicationId(latest == null ? application.getId() : latest.getRootApplicationId());
-        application.setPreviousApplicationId(latest == null ? null : latest.getId());
-        application.setSubmitRound(submitRound);
         application.setBusinessType(definition.getBusinessType());
         application.setBusinessId(request.businessId());
         String title = definition.getDefinitionName();

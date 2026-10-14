@@ -9,6 +9,7 @@ import {
     type PermissionSystem
 } from '@hk/core/permission'
 import {getPermissionContext} from '@hk/core'
+import {getNavigationSystems} from '../../../shared/pageNavigationResources'
 
 export interface PermissionNavigationItem {
     system: PermissionSystem
@@ -60,7 +61,7 @@ export function resolvePermissionPagePath(page: PermissionPage, fallbackPath?: s
 }
 
 export function findPermissionPage(resource: PermissionResource | null | undefined, path: string, routeName?: string) {
-    for (const system of resource?.systems || []) {
+    for (const system of getNavigationSystems(resource?.systems)) {
         for (const menu of flattenMenus(system.menus || [])) {
             const page = flattenPages(menu.pages || []).find((item) =>
                 (routeName && item.routeName === routeName)
@@ -76,7 +77,7 @@ export function findPermissionPage(resource: PermissionResource | null | undefin
 }
 
 export function firstPermissionPage(resource: PermissionResource | null | undefined) {
-    const system = resource?.systems?.[0]
+    const system = getNavigationSystems(resource?.systems)[0]
     const menu = system && flattenMenus(system.menus || [])[0]
     const page = menu && flattenPages(menu.pages || [])[0]
     return system && menu && page ? {system, menu, page} : null
@@ -94,7 +95,7 @@ export function usePermissionNavigation() {
     const selectedSystemId = shallowRef(String(getPermissionContext().systemId || resource.value?.systems?.[0]?.systemId || ''))
 
     // 系统、业务平台共享页面；平台类型不参与页面路由筛选。
-    const systems = computed(() => resource.value?.systems || [])
+    const systems = computed(() => getNavigationSystems(resource.value?.systems))
     const selectedSystem = computed(() => systems.value.find((item) => String(item.systemId) === selectedSystemId.value))
     const menus = computed(() => selectedSystem.value?.menus || [])
     const navigation = computed(() => flattenMenus(menus.value).flatMap((menu) => flattenPages(menu.pages || []).map((page) => ({

@@ -17,8 +17,7 @@ import com.hk.workflow.service.IWorkflowBusinessDefinitionService;
 import com.hk.workflow.service.IWorkflowApplicationDataService;
 import com.hk.workflow.service.IWorkflowOperationLogService;
 import com.hk.workflow.service.IWorkflowProcessVersionService;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
+import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
 import java.util.Map;
@@ -32,6 +31,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.times;
 
 /**
  * 工作流提交中心事务测试。
@@ -42,15 +42,11 @@ import static org.mockito.Mockito.when;
 class WorkflowSubmissionTransactionTest {
 
     /**
-     * 验证同一业务存在任意状态的历史申请时仍创建新的审批轮次。
+     * 验证同一业务使用不同请求标识时创建相互独立的申请。
      *
-     * @param latestStatus 上一轮申请状态
      */
-    @ParameterizedTest
-    @ValueSource(strings = {
-            "APPROVING", "RETURNED", "APPROVED", "REJECTED"
-    })
-    void shouldCreateNewRoundRegardlessOfLatestStatus(String latestStatus) {
+    @Test
+    void shouldCreateIndependentApplicationsForSameBusiness() {
         IWorkflowBusinessDefinitionService businessDefinitionService = mock(IWorkflowBusinessDefinitionService.class);
         IWorkflowApplicationDataService dataService = mock(IWorkflowApplicationDataService.class);
         IWorkflowProcessVersionService processVersionService = mock(IWorkflowProcessVersionService.class);
@@ -63,24 +59,32 @@ class WorkflowSubmissionTransactionTest {
 
         WorkflowBusinessDefinition definition = publishedDefinition();
         WorkflowProcessVersion processVersion = publishedProcessVersion();
-        WorkflowApplication latest = latestApplication(latestStatus);
         WorkflowSubmitRequest request = submitRequest();
+        WorkflowSubmitRequest secondRequest = new WorkflowSubmitRequest(
+                request.businessType(), request.businessId(), request.title(), request.dataJson(),
+                request.displayData(), request.starterSelections(), "request-2002", request.applicantId(),
+                request.applicantName(), request.applicantDeptId(), request.traceId(), request.fields());
         when(businessDefinitionService.getById(21L)).thenReturn(definition);
         when(processVersionService.selectCurrentPublishedByBusinessType("PURCHASE")).thenReturn(processVersion);
-        when(businessDefinitionService.getById(21L)).thenReturn(definition);
-        when(applicationService.getLatestForUpdate("PURCHASE", "PO-1001")).thenReturn(latest);
         when(engineAdapter.start(eq("purchase:3:1"), anyString(), eq("采购审批"), anyMap()))
-                .thenReturn("process-2001");
+                .thenReturn("process-2001", "process-2002");
 
         SubmissionResult result = transaction.execute(request);
+        SubmissionResult secondResult = transaction.execute(secondRequest);
 
         ArgumentCaptor<WorkflowApplication> applicationCaptor = ArgumentCaptor.forClass(WorkflowApplication.class);
-        verify(applicationService).saveSubmission(applicationCaptor.capture());
-        WorkflowApplication created = applicationCaptor.getValue();
-        assertNotEquals(latest.getId(), created.getId());
-        assertEquals(100L, created.getRootApplicationId());
-        assertEquals(104L, created.getPreviousApplicationId());
-        assertEquals(5, created.getSubmitRound());
+        verify(applicationService, times(2)).saveSubmission(applicationCaptor.capture());
+        WorkflowApplication created = applicationCaptor.getAllValues().get(0);
+        WorkflowApplication second = applicationCaptor.getAllValues().get(1);
+        assertNotEquals(created.getId(), second.getId());
+        assertNotEquals(result.applicationId(), secondResult.applicationId());
+        assertEquals("PO-1001", second.getBusinessId());
+        assertEquals("request-2002", second.getRequestId());
+        assertEquals("process-2002", secondResult.processInstanceId());
+        assertEquals("PURCHASE", created.getBusinessType());
+        assertEquals("PO-1001", created.getBusinessId());
+        assertEquals(request.requestId(), created.getRequestId());
+        assertEquals("9", created.getApplicantId());
         assertEquals(12L, created.getProcessVersionId());
         assertEquals(WorkflowApplicationStatus.APPROVING.name(), created.getStatus());
         assertEquals("purchase-service", created.getExtensionService());
@@ -152,22 +156,6 @@ class WorkflowSubmissionTransactionTest {
                 null, null, null, false, true, true, null, 0, List.of(), List.of());
         version.setModelJson(JSON.toJSONString(Map.of("fields", List.of(amount))));
         return version;
-    }
-
-    /**
-     * 创建上一轮申请测试数据。
-     *
-     * @param status 上一轮状态
-     * @return 上一轮申请
-     */
-    private static WorkflowApplication latestApplication(String status) {
-        WorkflowApplication application = new WorkflowApplication();
-        application.setId(104L);
-        application.setRootApplicationId(100L);
-        application.setSubmitRound(4);
-        application.setProcessVersionId(9L);
-        application.setStatus(status);
-        return application;
     }
 
     /**

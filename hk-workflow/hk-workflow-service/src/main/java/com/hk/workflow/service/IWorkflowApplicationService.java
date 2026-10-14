@@ -3,7 +3,6 @@ package com.hk.workflow.service;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.workflow.domain.exception.DuplicateRequestIdException;
-import com.hk.workflow.domain.exception.DuplicateSubmissionRoundException;
 import com.hk.workflow.domain.WorkflowApplication;
 import com.hk.workflow.domain.dto.WorkflowApplicationDTO;
 import com.hk.workflow.domain.vo.WorkflowApplicationDetailVO;
@@ -54,7 +53,6 @@ public interface IWorkflowApplicationService extends IService<WorkflowApplicatio
      *
      * @param application 待保存申请
      * @throws DuplicateRequestIdException 请求幂等标识重复时抛出
-     * @throws DuplicateSubmissionRoundException 提交轮次重复时抛出
      */
     void saveSubmission(WorkflowApplication application);
 
@@ -82,15 +80,6 @@ public interface IWorkflowApplicationService extends IService<WorkflowApplicatio
      * @return 已锁定申请，不存在时返回空
      */
     WorkflowApplication getByIdForUpdate(Long id);
-
-    /**
-     * 锁定同一业务单据的最新申请轮次。
-     *
-     * @param businessType 业务类型
-     * @param businessId   全局业务标识
-     * @return 最新申请，不存在时返回空
-     */
-    WorkflowApplication getLatestForUpdate(String businessType, String businessId);
 
     /**
      * 按提交幂等标识查询申请。

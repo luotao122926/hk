@@ -34,11 +34,6 @@ public final class WorkflowPersistenceConstants {
     public static final int INITIAL_OPTIMISTIC_VERSION = 0;
 
     /**
-     * 首次申请轮次。
-     */
-    public static final int INITIAL_SUBMISSION_ROUND = 1;
-
-    /**
      * 首次流程画布版本。
      */
     public static final int INITIAL_PROCESS_VERSION = 1;

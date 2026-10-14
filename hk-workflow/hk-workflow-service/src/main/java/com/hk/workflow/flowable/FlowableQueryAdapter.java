@@ -58,6 +58,19 @@ public class FlowableQueryAdapter {
     }
 
     /**
+     * 查询实例实际经过的活动，包含开始、网关、抄送和结束节点。
+     *
+     * @param processInstanceId 流程实例标识
+     * @return 活动经过快照，重复经过和会签实例保留独立记录
+     */
+    public List<WorkflowActivitySnapshot> findActivityHistory(String processInstanceId) {
+        return historyService.createHistoricActivityInstanceQuery()
+                .processInstanceId(processInstanceId).list().stream()
+                .map(activity -> new WorkflowActivitySnapshot(activity.getActivityId(), activity.getEndTime() != null))
+                .toList();
+    }
+
+    /**
      * 分页查询当前用户的活动任务。
      *
      * @param userId   用户标识
@@ -138,6 +151,17 @@ public class FlowableQueryAdapter {
      * @date 2026-10-13 14:10:02
      */
     public record WorkflowTaskSnapshot(String taskId, String processInstanceId, String nodeCode, String assignee) {
+    }
+
+    /**
+     * 流程节点经过快照。
+     *
+     * @param nodeCode 节点编码
+     * @param finished 该次活动是否已经结束，不等价于审批通过
+     * @author hk
+     * @date 2026-10-13 18:00:00
+     */
+    public record WorkflowActivitySnapshot(String nodeCode, boolean finished) {
     }
 
     /**

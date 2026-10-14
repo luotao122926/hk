@@ -49,7 +49,6 @@ class WorkflowActionExecutorTest {
         WorkflowNodePolicyService policies = mock(WorkflowNodePolicyService.class);
         WorkflowApplication application = new WorkflowApplication();
         application.setId(1L);
-        application.setRootApplicationId(1L);
         application.setBusinessType("PURCHASE");
         application.setBusinessId("PO-1");
         application.setProcessInstanceId("process-1");

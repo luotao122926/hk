@@ -49,6 +49,21 @@ public final class WorkflowModelConstants {
     public static final String LABEL = "label";
 
     /**
+     * 画布节点坐标。
+     */
+    public static final String POSITION = "position";
+
+    /**
+     * 画布横向坐标。
+     */
+    public static final String POSITION_X = "x";
+
+    /**
+     * 画布纵向坐标。
+     */
+    public static final String POSITION_Y = "y";
+
+    /**
      * 兼容名称。
      */
     public static final String NAME = "name";
@@ -149,6 +164,11 @@ public final class WorkflowModelConstants {
     public static final String ASSIGNEE_RULE_PARAMS = "assigneeRuleParams";
 
     /**
+     * 审批人规则展示名称。
+     */
+    public static final String ASSIGNEE_DISPLAY = "assigneeDisplay";
+
+    /**
      * 兼容规则参数。
      */
     public static final String RULE_PARAMS = "ruleParams";
@@ -187,6 +207,11 @@ public final class WorkflowModelConstants {
      * 分支编排角色。
      */
     public static final String GATEWAY_ROLE = "gatewayRole";
+
+    /**
+     * 分支对应的汇合节点编码。
+     */
+    public static final String JOIN_NODE_ID = "joinNodeId";
 
     /**
      * 会签执行模式。

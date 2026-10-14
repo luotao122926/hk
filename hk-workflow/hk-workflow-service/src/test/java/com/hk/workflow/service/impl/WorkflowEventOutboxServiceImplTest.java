@@ -78,7 +78,6 @@ class WorkflowEventOutboxServiceImplTest {
                 .thenReturn(WorkflowCallbackResult.success());
         application = new WorkflowApplication();
         application.setId(20L);
-        application.setRootApplicationId(20L);
         application.setBusinessType("PURCHASE");
         application.setBusinessId("PO-20");
         application.setProcessInstanceId("process-20");
@@ -337,7 +336,7 @@ class WorkflowEventOutboxServiceImplTest {
      */
     private WorkflowEventOutbox record(WorkflowOutboxStatus status) {
         WorkflowEvent event = new WorkflowEvent("event-1", WorkflowEventType.PROCESS_APPROVED,
-                1, Instant.now(), 1, "20", "20", "PURCHASE", "PO-20", "process-20",
+                1, Instant.now(), 1, "20", "PURCHASE", "PO-20", "process-20",
                 null, "9", null, Map.of());
         WorkflowEventOutbox record = new WorkflowEventOutbox();
         record.setId(30L);

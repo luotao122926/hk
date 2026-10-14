@@ -1159,9 +1159,6 @@ create table if not exists wf_process_version (
 
 create table if not exists wf_application (
     id bigint not null,
-    root_application_id bigint not null,
-    previous_application_id bigint null,
-    submit_round int not null default 1,
     business_type varchar(64) not null,
     business_id varchar(128) not null,
     title varchar(255) not null,
@@ -1188,7 +1185,7 @@ create table if not exists wf_application (
     remark varchar(500) null,
     primary key (id),
     unique key uk_wf_application_request_id (request_id),
-    unique key uk_wf_application_business_round (business_type, business_id, submit_round),
+    key idx_wf_application_business (business_type, business_id),
     key idx_wf_application_applicant_status (applicant_id, status, submitted_at),
     key idx_wf_application_process_instance (process_instance_id)
 ) engine=InnoDB default charset=utf8mb4 collate=utf8mb4_unicode_ci comment='工作流申请';
@@ -1346,7 +1343,8 @@ values ('workflow-business-types', '流程定义', 'workflow/business-types', 'h
 insert into sys_page(parent_id, page_name, order_num, path, component, `query`, route_name,
                      is_frame, is_cache, visible, status, icon, create_by, create_time, remark)
 select 0, definition.page_name, definition.order_num, definition.path, definition.component, '',
-       definition.route_name, 1, 0, '0', '0', definition.icon, 'system', sysdate(),
+       definition.route_name, 1, 0, case when definition.route_name = 'workflow-start' then '1' else '0' end,
+       '0', definition.icon, 'system', sysdate(),
        concat(definition.page_name, '页面')
 from tmp_workflow_page definition
 where not exists (select 1 from sys_page page_info
@@ -1360,7 +1358,7 @@ set page_info.page_name = definition.page_name,
     page_info.component = definition.component,
     page_info.icon = definition.icon,
     page_info.status = '0',
-    page_info.visible = '0',
+    page_info.visible = case when definition.route_name = 'workflow-start' then '1' else '0' end,
     page_info.update_by = 'system',
     page_info.update_time = sysdate();
 

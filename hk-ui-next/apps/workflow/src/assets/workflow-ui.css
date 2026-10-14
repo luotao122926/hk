@@ -187,8 +187,7 @@ button { cursor: pointer; }
     min-height: 42px;
     padding: 0 2px 10px;
 }
-.workflow-page.workflow-special-page > .workflow-process-designer,
-.workflow-page.workflow-special-page > .workflow-form-designer {
+.workflow-page.workflow-special-page > .workflow-process-designer {
     flex: 1 1 0;
     min-height: 0;
 }
@@ -228,16 +227,14 @@ button { cursor: pointer; }
 .workflow-toolbar--standard { align-items: center; }
 
 .workflow-select-field { width: min(280px, 100%); }
-.workflow-process-designer,
-.workflow-form-designer__workspace {
+.workflow-process-designer {
     min-height: 0;
 }
 .workflow-designer-pane {
     min-width: 0;
     min-height: 0;
 }
-.workflow-process-designer > .workflow-designer-pane,
-.workflow-form-designer__workspace > .workflow-designer-pane {
+.workflow-process-designer > .workflow-designer-pane {
     height: 100%;
     overflow: hidden;
 }
@@ -251,8 +248,7 @@ button { cursor: pointer; }
 .workflow-process-designer .workflow-designer-pane > :is(.workflow-process-canvas, .workflow-node-properties, .workflow-node-palette) {
     flex: 1 1 0;
 }
-.workflow-process-designer .workflow-designer-pane > :is(.workflow-process-canvas, .workflow-node-properties, .workflow-node-palette),
-.workflow-form-designer__workspace .workflow-designer-pane > :is(.workflow-form-canvas__body, .workflow-property-panel__body, .workflow-field-palette__list) {
+.workflow-process-designer .workflow-designer-pane > :is(.workflow-process-canvas, .workflow-node-properties, .workflow-node-palette) {
     min-height: 0;
     overflow: auto;
 }

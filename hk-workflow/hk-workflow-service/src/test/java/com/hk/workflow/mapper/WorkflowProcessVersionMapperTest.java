@@ -62,7 +62,7 @@ class WorkflowProcessVersionMapperTest {
     }
 
     /**
-     * 验证替代更新只变更同一流程定义的其他已发布版本。
+     * 验证替代更新覆盖同一业务类型的其他发布版本，同时推进乐观锁。
      *
      * @throws Exception 映射资源读取或解析失败时抛出
      */
@@ -77,13 +77,14 @@ class WorkflowProcessVersionMapperTest {
         var statement = configuration.getMappedStatement(
                 WorkflowProcessVersionMapper.class.getName() + ".supersedePublishedVersions");
         var parameters = new java.util.HashMap<String, Object>();
-        parameters.put("definitionId", 21L);
+        parameters.put("businessType", "LEAVE");
         parameters.put("currentVersionId", 201L);
         parameters.put("status", "SUPERSEDED");
         String sql = statement.getBoundSql(parameters).getSql();
 
         assertTrue(sql.contains("version_status = 'PUBLISHED'"));
         assertTrue(sql.contains("id != ?"));
-        assertTrue(sql.contains("definition_id = ?"));
+        assertTrue(sql.contains("definition.business_type = ?"));
+        assertTrue(sql.contains("pv.version = pv.version + 1"));
     }
 }

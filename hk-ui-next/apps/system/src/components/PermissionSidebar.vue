@@ -10,6 +10,7 @@ import SystemPageContextMenu from './SystemPageContextMenu.vue'
 import {useSystemFavorites} from '../composables/useSystemFavorites'
 import SystemPageSearch from './SystemPageSearch.vue'
 import type {SystemPageSearchItem} from '../composables/useSystemPageSearch'
+import {getNavigationFavorites} from '../../../shared/pageNavigationResources'
 
 const {menus, selectedSystem, isActive, load} = usePermissionNavigation()
 const router = useRouter()
@@ -100,7 +101,7 @@ async function selectSearchResult(item: SystemPageSearchItem) {
   }, 1600)
 }
 
-const visibleFavorites = computed(() => favorites.value.filter((item) =>
+const visibleFavorites = computed(() => getNavigationFavorites(favorites.value, menus.value).filter((item) =>
     String(item.systemId) === String(selectedSystem.value?.systemId)
 ))
 

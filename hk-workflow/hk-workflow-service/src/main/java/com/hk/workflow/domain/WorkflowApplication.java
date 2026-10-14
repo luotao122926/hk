@@ -33,21 +33,6 @@ public class WorkflowApplication extends BaseEntity {
     private Long id;
 
     /**
-     * 根申请标识。
-     */
-    private Long rootApplicationId;
-
-    /**
-     * 上一轮申请标识。
-     */
-    private Long previousApplicationId;
-
-    /**
-     * 提交轮次。
-     */
-    private Integer submitRound;
-
-    /**
      * 业务类型。
      */
     private String businessType;

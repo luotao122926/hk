@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <configuration scan="true" scanPeriod="60 seconds" debug="false">
-    <timestamp key="default.log.timestamp" datePattern="yyyy-MM-dd HH:mm:ss" timeReference="contextBirth"/>
+    <timestamp key="default.log.timestamp" datePattern="yyyy-MM-dd_HH-mm-ss" timeReference="contextBirth"/>
     <property name="log.timestamp" value="${LOG_TIMESTAMP:-${default.log.timestamp}}"/>
     <springProperty scope="context" name="log.path" source="logging.file.path" defaultValue="logs/algorithm"/>
     <property name="log.pattern" value="%d{HH:mm:ss.SSS} [%thread] %-5level %logger{20} - [%method,%line] - %msg%n"/>

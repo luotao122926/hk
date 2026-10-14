@@ -1,8 +1,8 @@
 import type {WorkflowConditionField, WorkflowFieldDefinition} from '@hk/core'
 
 /** 节点属性面板使用扁平路径；不从表单设计读取字段。 */
-export function workflowConditionFields(fields: WorkflowFieldDefinition[], prefix = ''): WorkflowConditionField[] {
-  return fields.flatMap(field => {
+export function workflowConditionFields(fields: WorkflowFieldDefinition[] | null | undefined, prefix = ''): WorkflowConditionField[] {
+  return (fields || []).flatMap(field => {
     const key = prefix + field.key
     if (field.dataType === 'OBJECT') {
       return workflowConditionFields(field.children, key + '.')
@@ -10,8 +10,9 @@ export function workflowConditionFields(fields: WorkflowFieldDefinition[], prefi
     if (field.dataType === 'DATASET' || !field.conditionEnabled) {
       return []
     }
+    const options = field.options || []
     let component: WorkflowConditionField['component'] = 'input'
-    if (field.options.length) {
+    if (options.length) {
       component = 'select'
     }
     else if (field.dataType === 'NUMBER') {
@@ -28,7 +29,7 @@ export function workflowConditionFields(fields: WorkflowFieldDefinition[], prefi
     }
     return [{
       key, label: field.label, dataType: field.dataType, component,
-      dataSource: field.options.length ? JSON.stringify(field.options) : undefined
+      dataSource: options.length ? JSON.stringify(options) : undefined
     }]
   })
 }

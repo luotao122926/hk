@@ -6,6 +6,7 @@ import PlatformIcon from './PlatformIcon.vue'
 import PlatformFavorites from './PlatformFavorites.vue'
 import PlatformPageSearch from './PlatformPageSearch.vue'
 import type {PlatformPageSearchItem} from '../composables/usePlatformPageSearch'
+import {getNavigationFavorites} from '../../../shared/pageNavigationResources'
 
 const props = defineProps<{
   systems: PermissionSystem[]
@@ -27,6 +28,7 @@ const collapsed = defineModel<boolean>('collapsed', {default: false})
 const selectedSystem = computed(() => props.systems.find(
     (item) => String(item.systemId) === props.selectedSystemId
 ))
+const navigationFavorites = computed(() => getNavigationFavorites(props.favorites, props.menus))
 const {visibleMenus, isMenuCollapsed, toggleMenu, expandSearchItem} = usePermissionSidebarTree({
   menus: computed(() => props.menus),
   collapsed
@@ -76,7 +78,7 @@ function emitPageContextmenu(event: MouseEvent, menu: PermissionMenu, page: Perm
     <nav aria-label="业务菜单" class="platform-sidebar__nav">
       <PlatformFavorites
           :collapsed="collapsed"
-          :favorites="favorites"
+          :favorites="navigationFavorites"
           :loading="favoritesLoading"
           :selected-system-id="selectedSystemId"
           @contextmenu="emitFavoriteContextmenu"

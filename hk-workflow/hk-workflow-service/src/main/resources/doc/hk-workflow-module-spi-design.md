@@ -743,7 +743,6 @@ eventType
 occurredAt
 seq
 applicationId
-rootApplicationId
 businessType
 businessId
 formVersionId
@@ -844,7 +843,7 @@ public record WorkflowTaskActionCommand(
 | `wf_business_definition` | 业务类型、表单/流程身份、当前成对版本和业务服务注册 | `business_type`、`form_code`、`process_code`、`current_form_version_id`、`current_process_version_id`、`extension_service` |
 | `wf_form_version` | 不可变的字段、规则和填写/详情布局版本 | `business_type`、`version_no`、`version_status`、`form_schema_json`、`layout_json`、`version` |
 | `wf_process_version` | 节点设计稿、BPMN XML 与 Flowable 部署引用 | `business_type`、`version_no`、`model_json`、`bpmn_xml`、`deployment_id`、`process_definition_id`、`version_status`、`version` |
-| `wf_application` | 一次申请轮次的数据和状态投影 | `id`、`root_application_id`、`previous_application_id`、`submit_round`、`business_type`、`business_id`、`extension_service`、`title`、`status`、`applicant_id`、`applicant_dept_id`、`submitted_at`、`finished_at`、`return_count`、`return_target_node`、`form_version_id`、`process_version_id`、`process_definition_id`、`data_json`、`display_data_json`、`process_instance_id`、`request_id`、`version` |
+| `wf_application` | 一次独立申请的状态投影 | `id`、`business_type`、`business_id`、`extension_service`、`title`、`status`、`applicant_id`、`applicant_dept_id`、`submitted_at`、`finished_at`、`return_count`、`return_target_node`、`process_version_id`、`process_definition_id`、`process_instance_id`、`request_id`、`version`；详情字段快照存于 `wf_application_data` |
 | `wf_operation_log` | 审批时间线、动作幂等、意见、字段变更和审批附件 | `application_id`、`action_id`、`task_id`、`node_code`、`action`、`result_json`、`comment`、`file_ids_json`、`field_changes_json`、`operator_id`、`operator_name`、`occurred_at` |
 | `wf_event_outbox` | 有序可靠事件与回调投递状态 | `application_id`、`event_id`、`event_type`、`seq`、`target_service`、`payload_json`、`status`、`retry_count`、`next_retry_at`、`locked_until`、`last_error`、`delivered_at` |
 
@@ -860,7 +859,7 @@ public record WorkflowTaskActionCommand(
 - 三张可编辑设计表统一使用 MyBatis-Plus `@Version`：`wf_business_definition.version`、表单草稿 `version`、流程草稿 `version`。
 - `wf_operation_log(application_id, action_id)` 唯一，作为审批动作幂等屏障。
 - 系统通知使用 `sys_notice(source_type, source_id)` 唯一约束，避免监听器或任务重试产生重复站内通知。
-- `wf_application(business_type, business_id, submit_round)` 唯一，保证轮次分配不重复；同一实例内的"退回/拒绝退回"不新建轮次，只递增 `return_count`。
+- `wf_application(business_type, business_id)` 使用普通索引，允许同一业务有多个独立申请；同一实例内的"退回/拒绝退回"只递增 `return_count`。
 
 ### 8.3 表单定义与版本模型
 
@@ -1227,7 +1226,7 @@ wf_application.process_instance_id
 不保存 `tenant_id` 不是仅靠 `application_id` 就能自动成立，它依赖以下承重前提：
 
 1. 用户、部门、角色和岗位由中心系统库统一维护，对应 ID 在整个平台全局唯一。
-2. `business_type` 全局唯一；同一 `business_type` 下提交的 `business_id` 必须跨所有租户业务库全局唯一，保证 `(business_type, business_id, submit_round)` 不会因租户本地主键重叠而冲突。
+2. `business_type` 全局唯一；同一 `business_type` 下提交的 `business_id` 必须跨所有租户业务库全局唯一，保证业务回调可以准确定位单据。
 3. 如果业务库使用可能重复的本地自增主键，所属业务服务必须先生成或解析稳定的全局业务引用，并把该引用作为 `businessId` 提交；业务服务在自身边界内维护全局引用到实际业务库和本地主键的映射。
 4. Outbox 回调目标服务必须能仅凭发布的 `businessType + businessId` 定位正确业务数据，不能要求工作流服务补传 `tenantId` 才能完成回调。
 5. 平台管理视图通过独立菜单和角色权限控制；待办、已办、我的申请和抄送通过全局用户 ID 与流程参与关系过滤。“不做租户过滤”不等于取消用户和管理权限。
@@ -1241,30 +1240,28 @@ wf_application.process_instance_id
 3. 待办、已办和抄送列表按当前用户与任务、操作日志、通知的关系查询，不能直接暴露无用户条件的 Flowable 运行表或历史表。
 4. 管理查询使用独立权限资源；业务服务自身的租户或数据权限应在进入 `WorkflowIntegrationService` 前完成，不传递给工作流服务。
 
-一次 `wf_application` 只对应一个 Flowable 流程实例。`RETURNED`（含"退回"与"拒绝并退回"）状态下的修改和重提是原实例上的流程动作，继续使用当前申请与实例，**不新建轮次、不改变 `submit_round`**。通过 `WorkflowIntegrationService.submit(...)` 发起的是一次新的独立审批申请，无论同一业务的上一轮处于运行中、退回或终态，核心服务默认都创建新的申请轮次：
+一次 `wf_application` 只对应一个 Flowable 流程实例。`RETURNED`（含"退回"与"拒绝并退回"）状态下的修改和重提是原实例上的流程动作，继续使用当前申请与实例。通过 `WorkflowIntegrationService.submit(...)` 发起的是一次新的独立审批申请，业务方在提交前判断是否允许再次申请，工作流服务不管理申请轮次或前后申请链：
 
 ```text
-root_application_id     首轮等于自身 id，后续轮次指向首轮
-submit_round            从 1 递增；同实例内退回/拒绝退回不递增
-previous_application_id 上一轮申请，可选
-process_instance_id     每轮唯一，同实例内退回不变化
-request_id              每次提交使用新的全局 UUID
+application_id          每次独立申请的唯一标识
+process_instance_id     每次独立申请对应一个实例，同实例内退回不变化
+request_id              新申请使用新的全局 UUID，同一次请求重试复用原值
 ```
 
 **提交准入规则**
 
-| 最新轮次状态 | 再次提交的行为 | 是否新建轮次/实例 |
+| 提交情况 | 提交的行为 | 申请/实例处理 |
 |---|---|---|
-| 无记录 | 正常受理 | 新建 round 1 |
-| 任意已有状态 | 默认受理 | 新建 round+1 与新实例 |
+| 新请求标识 | 业务方通过提交前检查后受理 | 新建独立申请与实例 |
+| 相同请求标识重试 | 幂等返回原结果 | 复用原申请与实例 |
 
 规则要点：
 
-- `request_id` 只保证同一次提交请求幂等；不同 `request_id` 代表两次独立发起，不能用上一轮状态在核心服务中直接拒绝。
+- `request_id` 只保证同一次提交请求幂等；不同 `request_id` 代表两次独立发起，工作流服务不查询或锁定同一业务的历史申请。
 - 是否允许同一业务重复审批由业务模块的 `WorkflowSubmissionValidator` 决定。注册中心按 `businessType` 自动执行通用和业务校验器，调用方不传校验器编码。
 - `REJECTED` 是"拒绝并结束"的终态；若节点允许"拒绝并退回"（见 §8.16），则拒绝走 `RETURNED` 分支，后续重提仍通过原申请的流程动作完成，而不是再次调用新发起接口。
-- 创建新轮次时重新读取当前生效设计包并发布新的表单版本、流程版本和 Flowable 定义；`submit_round` 必须在数据库锁定业务单据轮次键后递增，或通过专用计数行/原子插入重试分配，禁止无锁执行 `max(submit_round) + 1`。
-- 相同 `request_id` 的并发重试回读并返回原 `applicationId`；不同 `request_id` 的并发请求属于不同申请，轮次冲突时应重新分配下一轮，不能错误返回另一请求的 `applicationId`。
+- 创建独立申请时读取当前业务类型已发布的流程版本，并保存该版本及字段数据快照；历史申请保持原版本引用。
+- 相同 `request_id` 的并发重试在提交事务回滚后回读并返回原 `applicationId`；不同 `request_id` 的并发请求属于不同申请。
 - 业务侧校验是发起前检查。若业务要求严格禁止并发重复审批，业务模块仍需使用自身的原子状态、唯一约束或等价并发控制兜底。
 
 
@@ -1274,7 +1271,7 @@ request_id              每次提交使用新的全局 UUID
 wf_application.id                              PRIMARY KEY
 wf_application.process_instance_id             UNIQUE
 wf_application.request_id                      UNIQUE
-wf_application(business_type, business_id, submit_round) UNIQUE
+wf_application(business_type, business_id)           INDEX
 wf_operation_log(application_id, action_id)          UNIQUE
 wf_event_outbox.event_id                        UNIQUE
 ```
@@ -1382,11 +1379,11 @@ APPROVING
   ├── RETURN_TO_STARTER→ RETURNED    同一实例，可循环
   ├── RETURN_TO_NODE   → RETURNED    同一实例，可循环（"拒绝并退回"走此路径）
   ├── REJECT_END       → REJECTED    终态，仅节点允许"拒绝并结束"时可用
-  ├── REVOKE           → REVOKED     终态，撤回后可新建轮次
+  ├── REVOKE           → REVOKED     终态，业务方可判断是否再次发起独立申请
   ├── TERMINATE        → TERMINATED  终态
   └── CANCEL           → CANCELLED   终态
 RETURNED
-  ├── RESUBMIT         → APPROVING   同一实例，submit_round 不变
+  ├── RESUBMIT         → APPROVING   沿用同一申请与实例
   └── CANCEL           → CANCELLED
 ```
 
@@ -2086,8 +2083,8 @@ mvn -pl hk-workflow/hk-workflow-service -am -Pworkflow-integration verify
 - Flowable 事件监听器只写 Outbox，不在引擎事务内调用外部系统。
 - 完整表单 JSON 不写入 `ACT_RU_VARIABLE` 或历史变量表。
 - 退回、撤回、转办、委派和终止逐项验证状态、任务和历史记录。
-- 同一业务单据重新发起时创建新申请轮次和新实例，旧实例引用仍可查询。
-- `RETURNED` 状态的原流程重提沿用当前申请和实例；通过新发起接口创建的申请重新发布当前设计包，轮次号并发分配不重复。
+- 同一业务单据重新发起时创建独立申请和新实例，旧实例引用仍可查询，是否允许发起由业务方控制。
+- `RETURNED` 状态的原流程重提沿用当前申请和实例；新发起接口使用当前已发布流程版本，相同请求标识保持幂等。
 - 抄送节点不产生 Flowable 待办，重复进入节点只生成一条来源幂等的系统通知，并从系统消息入口跳转流程详情。
 - 归档 Flowable 历史后，申请详情仍能从 `wf_operation_log` 完整展示时间线。
 
@@ -2096,7 +2093,7 @@ mvn -pl hk-workflow/hk-workflow-service -am -Pworkflow-integration verify
 - 上一轮处于任意状态时使用新的 `request_id` 提交：核心默认新建 round+1 与新实例，旧实例引用仍可查询。
 - 业务提交校验器可以按业务状态、数据版本或审批历史拒绝重复审批；校验失败时不得调用中心提交 Feign。
 - 相同 `request_id` 的并发重试等待原事务完成后返回原申请最终结果，不产生第二个实例。
-- 拒绝并退回后重新提交：使用同一 `applicationId` 与 `processInstanceId`，`submit_round` 不变。
+- 拒绝并退回后重新提交：使用同一 `applicationId` 与 `processInstanceId`。
 - 拒绝并结束与拒绝并退回按节点 `allowedActions` 正确区分，且未配置时默认只允许拒绝并退回。
 - 退回目标节点校验：非法目标节点、并行/会签子活动内部节点一律拒绝；`SPECIFIED` 模式只接受服务端给出的候选节点。
 - 退回后重新提交：条件变量按当前表单数据**全量重算**，不复用 `ACT_RU_VARIABLE` 中的旧值；用旧值能走错分支的场景必须有对应用例。
@@ -2196,7 +2193,7 @@ WorkflowExtension SPI
 | R-11 消息复用边界不清 | 消息模块只用于模板和已实现通道，站内信与回调机制独立 | §9.2、§9.4 |
 | R-12 提交模式不可判别 | 删除多模式设计，只保留所属业务服务经统一 Feign 和可信服务网络发起的内部提交路径 | §4.3 |
 | R-25 旧校验 JSON 无执行方 | 规则统一并入 `form_schema_json.rules`，服务端发布与提交时权威执行 | §8.4 |
-| R-13/R-37 重提与多实例 | 一次申请轮次一个实例，以根申请和轮次串联 | §8.2、§8.10 |
+| R-13/R-37 重提与多实例 | 一次独立申请一个实例，是否再次发起由业务方判断 | §8.2、§8.10 |
 | R-17 API/SPI 模块职责重叠 | 公共模型和业务 SPI 合入 `hk-workflow-core`，远程 Feign 契约保留在 `hk-api-workflow` | §5.1、§9.1 |
 | R-18 项目接入项不足 | 补服务配置、网关 `application.yml`、前端运行时/代理/构建注册与权限 SQL 清单 | §9.5 |
 | R-20 错误契约缺失 | 增加字段级错误结构和分类返回码 | §7.5 |

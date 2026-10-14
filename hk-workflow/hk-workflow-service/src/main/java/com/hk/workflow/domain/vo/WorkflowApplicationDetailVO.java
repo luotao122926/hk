@@ -30,6 +30,7 @@ import java.util.Map;
  * @param availableActions  当前可用动作
  * @param actionableTaskId  当前可用动作对应的可办理任务标识
  * @param version           申请乐观锁版本
+ * @param approvalPath      该申请冻结版本的完整审批路径和实际节点状态
  * @author hk
  * @date 2026-10-09 10:20:43
  */
@@ -42,5 +43,5 @@ public record WorkflowApplicationDetailVO(
         Map<String, String> fieldPermissions,
         List<WorkflowCurrentTaskVO> currentTasks,
         List<WorkflowTimelineItemVO> timeline, List<WorkflowAction> availableActions,
-        String actionableTaskId, Integer version) {
+        String actionableTaskId, Integer version, WorkflowApprovalPathVO approvalPath) {
 }
