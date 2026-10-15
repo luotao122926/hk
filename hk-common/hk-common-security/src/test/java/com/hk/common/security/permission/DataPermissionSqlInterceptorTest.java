@@ -1,5 +1,7 @@
 package com.hk.common.security.permission;
 
+import com.baomidou.dynamic.datasource.DynamicRoutingDataSource;
+import com.baomidou.dynamic.datasource.toolkit.DynamicDataSourceContextHolder;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
@@ -130,6 +132,47 @@ class DataPermissionSqlInterceptorTest {
         session.close();
         PageHelper.clearPage();
         SecurityContextHolder.remove();
+        DynamicDataSourceContextHolder.clear();
+    }
+
+    /**
+     * 查询前已选定租户数据源时，权限过滤和分页沿用当前库，不改变路由。
+     *
+     * @throws Exception 数据库初始化失败
+     */
+    @Test
+    void filtersOnCurrentDataSourceWithoutChangingRoute() throws Exception {
+        UnpooledDataSource tenant = new UnpooledDataSource("org.h2.Driver",
+                "jdbc:h2:mem:" + UUID.randomUUID() + ";MODE=MySQL;DB_CLOSE_DELAY=-1", "sa", "");
+        try (Connection connection = tenant.getConnection(); Statement statement = connection.createStatement()) {
+            statement.execute("create table item(id bigint, material_code varchar(100), status varchar(10), create_by varchar(100))");
+            statement.execute("insert into item values(11,'TA','0','alice'),(12,'TB','1','bob'),(13,'TC','0','alice')");
+        }
+        DynamicRoutingDataSource routing = new DynamicRoutingDataSource(List.of());
+        routing.setPrimary("primary");
+        routing.setStrict(true);
+        routing.addDataSource("primary", configuration.getEnvironment().getDataSource());
+        routing.addDataSource("tenant:7", tenant);
+        session.close();
+        configuration.setEnvironment(new Environment("tenant-test", new JdbcTransactionFactory(), routing));
+        SqlSessionFactory factory = new DefaultSqlSessionFactory(configuration);
+        session = factory.openSession();
+        assertEquals(List.of(1L, 3L, 4L), selectList("all"));
+        session.close();
+
+        DynamicDataSourceContextHolder.push("tenant:7");
+        session = factory.openSession();
+        assertEquals(List.of(11L, 13L), selectList("all"));
+        PageHelper.startPage(1, 1);
+        List<Long> rows = selectList("all");
+        assertEquals(List.of(11L), rows);
+        assertEquals(2L, new PageInfo<>(rows).getTotal());
+        assertEquals("tenant:7", DynamicDataSourceContextHolder.peek());
+        session.close();
+
+        DynamicDataSourceContextHolder.poll();
+        session = factory.openSession();
+        assertEquals(List.of(1L, 3L, 4L), selectList("all"));
     }
 
     /**

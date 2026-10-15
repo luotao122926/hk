@@ -1,17 +1,20 @@
 package com.hk.system.domain;
 
+import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Getter;
 import lombok.Setter;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
 
 /**
- * 用户和角色关联 sys_user_role
+ * 用户和角色关联，显式映射主库权限关联表。
  *
  * @author hk
+ * @date 2026-10-15 16:34:00
  */
 @Getter
 @Setter
+@TableName("sys_user_role")
 public class UserRole {
     /**
      * 用户ID
