@@ -6,7 +6,7 @@ import com.hk.common.calculation.model.CalculationResult;
 import com.hk.common.calculation.model.CalculationRuleDefinition;
 import com.hk.common.calculation.service.CalculationExpressionExecutor;
 import com.hk.common.core.enums.DataType;
-import com.hk.common.core.mybatis.service.BatchServiceImpl;
+import com.hk.common.core.mybatis.service.BaseServiceImpl;
 import com.hk.common.core.utils.StringUtils;
 import com.hk.system.convert.CalculationRuleConvert;
 import com.hk.system.convert.CalculationRuleInputConvert;
@@ -41,7 +41,7 @@ import java.util.stream.Collectors;
  */
 @Service
 @Slf4j
-public class CalculationRuleServiceImpl extends BatchServiceImpl<CalculationRuleMapper, CalculationRule>
+public class CalculationRuleServiceImpl extends BaseServiceImpl<CalculationRuleMapper, CalculationRule>
         implements ICalculationRuleService, ApplicationRunner {
 
     /**

@@ -3,7 +3,7 @@ package com.hk.system.service.impl;
 import com.hk.common.core.constant.UserConstants;
 import com.hk.common.core.exception.ServiceException;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.hk.common.core.mybatis.service.BatchServiceImpl;
+import com.hk.common.core.mybatis.service.BaseServiceImpl;
 import com.hk.common.core.utils.SpringUtils;
 import com.hk.common.core.utils.StringUtils;
 import com.hk.common.security.utils.SecurityUtils;
@@ -30,7 +30,7 @@ import java.util.stream.Collectors;
  * @date 2026-08-11 10:21:00
  */
 @Service
-public class RoleServiceImpl extends BatchServiceImpl<RoleMapper, Role> implements IRoleService {
+public class RoleServiceImpl extends BaseServiceImpl<RoleMapper, Role> implements IRoleService {
     @Resource
     private RoleMapper roleMapper;
 

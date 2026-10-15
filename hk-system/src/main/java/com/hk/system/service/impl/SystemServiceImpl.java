@@ -2,7 +2,7 @@ package com.hk.system.service.impl;
 
 import com.hk.common.core.constant.UserConstants;
 import com.hk.common.core.exception.ServiceException;
-import com.hk.common.core.mybatis.service.BatchServiceImpl;
+import com.hk.common.core.mybatis.service.BaseServiceImpl;
 import com.hk.common.core.utils.StringUtils;
 import com.hk.common.security.utils.SecurityUtils;
 import com.hk.system.api.domain.dto.SystemDTO;
@@ -27,7 +27,7 @@ import java.util.*;
  * @date 2026-08-21 14:09:47
  */
 @Service
-public class SystemServiceImpl extends BatchServiceImpl<SystemMapper, System> implements ISystemService {
+public class SystemServiceImpl extends BaseServiceImpl<SystemMapper, System> implements ISystemService {
     private static final String SYSTEM_MANAGEMENT_TYPE = "0";
     private static final String BUSINESS_PLATFORM_TYPE = "1";
     @Resource

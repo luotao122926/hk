@@ -3,7 +3,7 @@ package com.hk.system.service.impl;
 import com.hk.common.core.constant.CacheConstants;
 import com.hk.common.core.constant.UserConstants;
 import com.hk.common.core.exception.ServiceException;
-import com.hk.common.core.mybatis.service.BatchServiceImpl;
+import com.hk.common.core.mybatis.service.BaseServiceImpl;
 import com.hk.common.core.text.Convert;
 import com.hk.common.core.utils.StringUtils;
 import com.hk.common.redis.service.RedisService;
@@ -23,7 +23,7 @@ import java.util.List;
  * @author hk
  */
 @Service
-public class ConfigServiceImpl extends BatchServiceImpl<ConfigMapper, Config> implements IConfigService {
+public class ConfigServiceImpl extends BaseServiceImpl<ConfigMapper, Config> implements IConfigService {
     @Resource
     private ConfigMapper configMapper;
 

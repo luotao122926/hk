@@ -19,7 +19,7 @@ public interface BomMapper extends BatchMapper<Bom> {
     /**
      * 根据条件查询标准BOM数据列表。
      *
-     * @param bom 查询条件
+     * @param query 查询条件
      * @return 标准BOM数据列表
      */
     List<BomVO> selectBomList(BomDTO query);

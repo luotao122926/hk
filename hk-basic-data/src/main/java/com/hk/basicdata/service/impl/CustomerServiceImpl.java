@@ -6,11 +6,10 @@ import com.hk.basicdata.domain.vo.CustomerVO;
 import com.hk.basicdata.convert.CustomerConvert;
 import com.hk.basicdata.mapper.CustomerMapper;
 import com.hk.basicdata.service.ICustomerService;
-import com.hk.common.core.mybatis.service.BatchServiceImpl;
+import com.hk.common.core.mybatis.service.BaseServiceImpl;
 import com.hk.common.core.utils.StringUtils;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
-import com.hk.common.security.permission.DataPermission;
 
 import java.util.Arrays;
 import java.util.List;
@@ -22,7 +21,7 @@ import java.util.List;
  * @date 2026-08-20 00:00:00
  */
 @Service
-public class CustomerServiceImpl extends BatchServiceImpl<CustomerMapper, Customer>
+public class CustomerServiceImpl extends BaseServiceImpl<CustomerMapper, Customer>
         implements ICustomerService {
 
     @Resource
@@ -38,9 +37,8 @@ public class CustomerServiceImpl extends BatchServiceImpl<CustomerMapper, Custom
      * @return 客户信息列表
      */
     @Override
-    @DataPermission
     public List<CustomerVO> selectCustomerList(CustomerDTO query) {
-        return customerMapper.selectCustomerList(query);
+        return queryWithDataPermission(CustomerMapper.class, "selectCustomerList", () -> customerMapper.selectCustomerList(query));
     }
 
     /**

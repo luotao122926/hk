@@ -1,6 +1,7 @@
 package com.hk.common.message.core.persistence.service;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.hk.common.core.mybatis.service.BaseServiceImpl;
 import com.hk.common.message.core.enums.MessageChannelType;
 import com.hk.common.message.core.persistence.IMessageTemplateService;
 import com.hk.common.message.core.persistence.domain.MessageTemplate;
@@ -17,7 +18,8 @@ import static com.hk.common.message.core.constant.MessageCoreConstants.ENABLED_S
  * @date 2026-08-31 00:00:00
  */
 @Service
-public class MessageTemplateServiceImpl implements IMessageTemplateService {
+public class MessageTemplateServiceImpl extends BaseServiceImpl<MessageTemplateMapper, MessageTemplate>
+        implements IMessageTemplateService {
 
     @Resource
     private MessageTemplateMapper mapper;

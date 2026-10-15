@@ -5,7 +5,7 @@ import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.SmartInitializingSingleton;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.EnableAspectJAutoProxy;
+import com.hk.common.core.mybatis.service.BaseServiceImpl;
 
 /**
  * 数据权限公共组件自动配置。
@@ -14,17 +14,16 @@ import org.springframework.context.annotation.EnableAspectJAutoProxy;
  * @date 2026-10-14 14:10:00
  */
 @AutoConfiguration
-@EnableAspectJAutoProxy
 public class DataPermissionAutoConfiguration {
 
     /**
-     * 注册接口资源切面。
+     * 为公共基础服务提供权限查询执行器，避免核心组件反向依赖安全模块。
      *
-     * @return 数据权限切面
+     * @return 权限查询执行器
      */
     @Bean
-    public DataPermissionAspect dataPermissionAspect() {
-        return new DataPermissionAspect();
+    public BaseServiceImpl.PermissionQueryExecutor dataPermissionQueryExecutor() {
+        return new DataPermissionSqlUtils.QueryExecutor();
     }
 
     /**

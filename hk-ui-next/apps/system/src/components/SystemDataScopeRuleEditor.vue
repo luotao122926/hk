@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {DataPermissionValueType, DataPermissionOperator} from '@hk/core'
+import {DeptDataScope, DataPermissionValueType, DataPermissionOperator} from '@hk/core'
 import {computed, shallowRef} from 'vue'
 import type {DataScopeRule, DataScopeCondition, DataScopeMetadata, TreeNode} from '@hk/core'
 import SystemSelectField from './SystemSelectField.vue'
@@ -27,11 +27,19 @@ const departments = computed(() => {
   return result
 })
 const scopeOptions = computed(() => [
-  {value: '1', label: '全部范围'}, {value: '2', label: '自定义部门'}, {value: '3', label: '本部门'},
-  {value: '4', label: '本部门及下级'}, {value: '5', label: '仅本人'}
+  {value: DeptDataScope.ALL, label: '全部数据'}, {value: DeptDataScope.CUSTOM, label: '自定义部门'},
+  {value: DeptDataScope.DEPT, label: '本部门'}, {value: DeptDataScope.DEPT_AND_CHILD, label: '本部门及下级'},
+  {value: DeptDataScope.SELF, label: '仅本人'}
 ])
 function update(patch: Partial<DataScopeRule>) {
   emit('update:modelValue', {...props.modelValue, ...patch})
+}
+function updateScope(value: unknown) {
+  const scope = Object.values(DeptDataScope).find(item => item === value)
+  if (!scope) {
+    return
+  }
+  update(scope === DeptDataScope.CUSTOM ? {dataScope: scope} : {dataScope: scope, deptIds: [], includeChildren: false})
 }
 function updateCondition(index: number, condition: DataScopeCondition) {
   const columns = [...props.modelValue.columns]
@@ -50,13 +58,13 @@ function addCondition() {
         @input="update({scopeName: ($event.target as HTMLInputElement).value})"/></label>
       <label class="system-dialog-field"><span>部门范围</span>
         <SystemSelectField :model-value="modelValue.dataScope" :options="scopeOptions" :clearable="false" :disabled="disabled"
-          @update:model-value="update({dataScope: String($event)})"/>
+          @update:model-value="updateScope"/>
       </label>
-      <label v-if="modelValue.dataScope === '2'" class="system-dialog-field"><span>自定义部门</span>
+      <label v-if="modelValue.dataScope === DeptDataScope.CUSTOM" class="system-dialog-field"><span>自定义部门</span>
         <SystemSelectField :model-value="modelValue.deptIds" :options="departments" multiple :disabled="disabled"
           @update:model-value="update({deptIds: Array.isArray($event) ? $event : []})"/>
       </label>
-      <label v-if="modelValue.dataScope === '2'" class="system-dialog-field"><span>包含下级部门</span>
+      <label v-if="modelValue.dataScope === DeptDataScope.CUSTOM" class="system-dialog-field"><span>包含下级部门</span>
         <SystemBooleanSwitch :model-value="modelValue.includeChildren" :active-value="true" :inactive-value="false" :disabled="disabled"
           @update:model-value="update({includeChildren: Boolean($event)})"/>
       </label>
@@ -77,8 +85,8 @@ function addCondition() {
       </div>
     </div>
     <p v-if="!modelValue.columns.length">未配置字段条件：只保存部门/本人范围，页面选择不会单独产生绑定。</p>
-    <p v-if="selectedPage && !canAddCondition">该页面没有已授权且支持过滤的字段，仅可保存部门/本人范围。</p>
-    <p>同一页面内条件为“且”，不同规则与不同角色之间为“或”。各页面独立匹配数据范围。部门范围要求实际查询表具有部门字段。</p>
+    <p v-if="selectedPage && !canAddCondition">该页面没有支持过滤的有效字段，仅可保存部门/本人范围。</p>
+    <p>部门范围必选。仅按字段过滤时请选择“全部数据”。每条规则使用部门/本人范围“且”当前页面条件，不同规则和角色之间为“或”；当前页面无条件时仍使用该规则的部门范围。</p>
     <SystemDataScopeConditionEditor v-for="(condition, index) in modelValue.columns" :key="condition.id || index"
       :model-value="condition" :metadata="metadata" :disabled="disabled" @update:model-value="updateCondition(index, $event)"
       @remove="update({columns: modelValue.columns.filter((_, position) => position !== index)})"/>

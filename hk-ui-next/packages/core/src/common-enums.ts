@@ -20,6 +20,15 @@ export enum ApiDataSourceParamSource {
     ROUTE = 'ROUTE'
 }
 
+/** 部门数据权限范围，与后端 DeptDataScope 的稳定编码一致。 */
+export enum DeptDataScope {
+    ALL = '1',
+    CUSTOM = '2',
+    DEPT = '3',
+    DEPT_AND_CHILD = '4',
+    SELF = '5'
+}
+
 /** 数据权限过滤值的取值来源。 */
 export enum DataPermissionValueType {
     FIXED = 'FIXED',

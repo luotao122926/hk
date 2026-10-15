@@ -8,7 +8,7 @@ import com.hk.common.core.mybatis.mapper.BatchMapper;
 import java.util.List;
 
 /**
- * 瀹㈡埛淇℃伅鏁版嵁璁块棶鎺ュ彛銆? *
+ * 客户信息数据访问接口。
  *
  * @author hk
  * @date 2026-08-20 00:00:00
@@ -16,18 +16,18 @@ import java.util.List;
 public interface CustomerMapper extends BatchMapper<Customer> {
 
     /**
-     * 鏍规嵁鏉′欢鏌ヨ瀹㈡埛鍒楄〃銆?     *
+     * 根据条件查询客户列表。
      *
-     * @param customer 鏌ヨ鏉′欢
-     * @return 瀹㈡埛淇℃伅鍒楄〃
+     * @param query 查询条件
+     * @return 客户信息列表
      */
     List<CustomerVO> selectCustomerList(CustomerDTO query);
 
     /**
-     * 鏍规嵁瀹㈡埛缂栫爜鏌ヨ瀹㈡埛淇℃伅銆?     *
+     * 根据客户编码查询客户信息。
      *
-     * @param customerCode 瀹㈡埛缂栫爜
-     * @return 瀹㈡埛淇℃伅锛屼笉瀛樺湪鏃惰繑鍥炵┖
+     * @param customerCode 客户编码
+     * @return 客户信息，不存在时返回空
      */
     CustomerVO selectByCustomerCode(String customerCode);
 }

@@ -3,7 +3,7 @@ package com.hk.system.service.impl;
 import com.hk.common.core.constant.Constants;
 import com.hk.common.core.constant.UserConstants;
 import com.hk.common.core.exception.ServiceException;
-import com.hk.common.core.mybatis.service.BatchServiceImpl;
+import com.hk.common.core.mybatis.service.BaseServiceImpl;
 import com.hk.common.core.text.Convert;
 import com.hk.common.core.utils.StringUtils;
 import com.hk.common.security.utils.SecurityUtils;
@@ -29,7 +29,7 @@ import java.util.stream.Collectors;
  * @date 2026-08-18 14:57:19
  */
 @Service
-public class MenuServiceImpl extends BatchServiceImpl<MenuMapper, Menu> implements IMenuService {
+public class MenuServiceImpl extends BaseServiceImpl<MenuMapper, Menu> implements IMenuService {
     public static final Long MENU_ROOT_ID = 0L;
 
     private static final Logger log = LoggerFactory.getLogger(MenuServiceImpl.class);

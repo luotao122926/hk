@@ -14,6 +14,16 @@ import java.util.List;
 public class DataScopePermission implements Serializable {
 
     /**
+     * 当前按主规则存储完整分支的快照格式，旧的按页面拆分格式不可直接复用。
+     */
+    public static final int CURRENT_FORMAT_VERSION = 2;
+
+    /**
+     * 登录时写入的结构格式标识，旧登录缓存缺失此值时需要重新登录。
+     */
+    private Integer formatVersion;
+
+    /**
      * 当前用户标识。
      */
     private Long userId;
@@ -22,6 +32,24 @@ public class DataScopePermission implements Serializable {
      * 角色数据权限授权分支。
      */
     private List<DataScopePermissionBranch> branches = new ArrayList<>();
+
+    /**
+     * 获取快照结构格式。
+     *
+     * @return 快照结构格式
+     */
+    public Integer getFormatVersion() {
+        return formatVersion;
+    }
+
+    /**
+     * 设置登录时生成的快照结构格式。
+     *
+     * @param formatVersion 快照结构格式
+     */
+    public void setFormatVersion(Integer formatVersion) {
+        this.formatVersion = formatVersion;
+    }
 
     /**
      * 获取用户标识。

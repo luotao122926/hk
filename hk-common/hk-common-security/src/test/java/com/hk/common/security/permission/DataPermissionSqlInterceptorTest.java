@@ -12,6 +12,8 @@ import com.hk.common.core.context.SecurityContextHolder;
 import com.hk.common.core.model.DataScopePermissionBranch;
 import com.hk.common.core.model.DataPermissionConditionSnapshot;
 import com.hk.common.core.model.DataScopePermission;
+import com.hk.common.core.mybatis.mapper.BatchMapper;
+import com.hk.common.core.mybatis.service.BaseServiceImpl;
 import com.hk.system.api.model.LoginUser;
 import org.apache.ibatis.builder.StaticSqlSource;
 import org.apache.ibatis.builder.MapperBuilderAssistant;
@@ -25,12 +27,16 @@ import org.apache.ibatis.mapping.ResultMap;
 import org.apache.ibatis.mapping.SqlCommandType;
 import org.apache.ibatis.session.Configuration;
 import org.apache.ibatis.session.SqlSession;
+import org.apache.ibatis.session.SqlSessionFactory;
 import org.apache.ibatis.session.defaults.DefaultSqlSessionFactory;
 import org.apache.ibatis.transaction.jdbc.JdbcTransactionFactory;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
+import org.mockito.Mockito;
 
 import java.sql.Connection;
 import java.sql.Statement;
@@ -38,6 +44,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Properties;
 import java.util.UUID;
+import java.util.function.Supplier;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -70,6 +77,11 @@ class DataPermissionSqlInterceptorTest {
     private Configuration configuration;
 
     /**
+     * 通过真实公共基础服务发起权限查询的业务入口。
+     */
+    private PermissionService permissionService;
+
+    /**
      * 为每个测试创建独立数据，分页插件先注册、权限插件后注册。
      *
      * @throws Exception 初始化数据库失败
@@ -95,6 +107,8 @@ class DataPermissionSqlInterceptorTest {
                 List.of(new ParameterMapping.Builder(configuration, "left", String.class).build(),
                         new ParameterMapping.Builder(configuration, "right", String.class).build()));
         mapped("all", "select id from item order by id", List.of());
+        mapped("unmarked", "select id from item order by id", List.of());
+        mapped("auxiliary", "select user_id from sys_user order by user_id", List.of());
         mapped("users", "select user_id from sys_user order by user_id", List.of());
         mapped("helper", "select 1", List.of());
         mapped("nested", "select id from item where id in (select id from item)", List.of());
@@ -102,6 +116,8 @@ class DataPermissionSqlInterceptorTest {
         mapped("joined", "select a.id from item a left join item b on a.id=b.id", List.of());
         mapped("mixed", "select item.id from item join sys_user on item.id=sys_user.user_id", List.of());
         session = new DefaultSqlSessionFactory(configuration).openSession();
+        permissionService = new PermissionService();
+        ReflectionTestUtils.setField(permissionService, "permissionQueryExecutor", new DataPermissionSqlUtils.QueryExecutor());
         login(List.of(branch(1L, 10L, true, false, List.of(), "0")));
         selectPage(10L);
     }
@@ -112,9 +128,6 @@ class DataPermissionSqlInterceptorTest {
     @AfterEach
     void tearDown() {
         session.close();
-        while (DataPermissionContext.isActive()) {
-            DataPermissionContext.pop();
-        }
         PageHelper.clearPage();
         SecurityContextHolder.remove();
     }
@@ -124,21 +137,18 @@ class DataPermissionSqlInterceptorTest {
      */
     @Test
     void filtersBeforePageHelperCountAndRows() {
-        DataPermissionContext.push();
         PageHelper.startPage(1, 2);
-        List<Long> rows = session.selectList("items", Map.of("left", "B", "right", "NONE"));
+        List<Long> rows = selectList("items", Map.of("left", "B", "right", "NONE"));
         assertEquals(List.of(1L, 3L), rows);
         assertEquals(3L, new PageInfo<>(rows).getTotal());
-        assertTrue(DataPermissionContext.isActive());
     }
 
     /**
-     * 未标记查询不启用权限过滤。
+     * 普通查询不启用权限过滤。
      */
     @Test
     void leavesUnmarkedQueriesUnchanged() {
-        assertEquals(List.of(1L, 2L, 3L, 4L), session.selectList("all"));
-        assertFalse(DataPermissionContext.isActive());
+        assertEquals(List.of(1L, 2L, 3L, 4L), session.selectList("unmarked"));
     }
 
     /**
@@ -146,24 +156,24 @@ class DataPermissionSqlInterceptorTest {
      */
     @Test
     void filtersNonPagedQueriesAndSeparatesCacheKeys() {
-        DataPermissionContext.push();
-        assertEquals(List.of(1L, 3L, 4L), session.selectList("all"));
+        assertEquals(List.of(1L, 3L, 4L), selectList("all"));
         login(List.of(branch(1L, 10L, true, false, List.of(), "1")));
-        assertEquals(List.of(2L), session.selectList("all"));
+        assertEquals(List.of(2L), selectList("all"));
     }
 
     /**
-     * 同角色具体规则覆盖默认范围，其他角色默认分支仍独立合并。
+     * 同角色多条主规则独立取并集，不能被该角色的其他页面规则覆盖。
      */
     @Test
-    void appliesDefaultsPerRole() {
+    void combinesIndependentRulesEvenWithinTheSameRole() {
         DataScopePermissionBranch fallback = branch(1L, null, true, false, List.of(), null);
         DataScopePermissionBranch specific = branch(1L, 10L, true, false, List.of(), "1");
+        login(List.of(specific));
+        assertEquals(List.of(2L), selectList("all"));
         login(List.of(fallback, specific));
-        DataPermissionContext.push();
-        assertEquals(List.of(2L), session.selectList("all"));
+        assertEquals(List.of(1L, 2L, 3L, 4L), selectList("all"));
         login(List.of(fallback, specific, branch(2L, null, true, false, List.of(), null)));
-        assertEquals(List.of(1L, 2L, 3L, 4L), session.selectList("all"));
+        assertEquals(List.of(1L, 2L, 3L, 4L), selectList("all"));
     }
 
     /**
@@ -174,39 +184,35 @@ class DataPermissionSqlInterceptorTest {
         selectPage(20L);
         login(List.of(branch(1L, 20L, false, false, List.of(10L), "0"),
                 branch(2L, 20L, false, false, List.of(20L), "1")));
-        DataPermissionContext.push();
-        assertEquals(List.of(1L, 3L), session.selectList("users"));
+        assertEquals(List.of(1L, 3L), selectList("users"));
     }
 
     /**
-     * 同一标记范围内不同业务表独立匹配各自授权，不依赖注解参数。
+     * 不同主查询按各自业务入口执行权限过滤，不限制查询表数量。
      */
     @Test
     void resolvesRulesFromCurrentPageContext() {
-        login(List.of(branch(1L, 10L, true, false, List.of(), "0"),
-                branch(2L, 20L, true, false, List.of(), "1")));
-        DataPermissionContext.push();
+        DataScopePermissionBranch rule = branch(1L, 10L, true, false, List.of(), "0");
+        rule.getConditions().addAll(branch(1L, 20L, true, false, List.of(), "1").getConditions());
+        login(List.of(rule));
 
-        assertEquals(List.of(1L, 3L, 4L), session.selectList("all"));
+        assertEquals(List.of(1L, 3L, 4L), selectList("all"));
         selectPage(20L);
-        assertEquals(List.of(2L, 3L), session.selectList("users"));
-        assertTrue(DataPermissionContext.isActive());
+        assertEquals(List.of(2L, 3L), selectList("users"));
     }
 
     /**
-     * 辅助查询不影响后续过滤，前一次资源查询成功也不能绕过后一次授权检查。
+     * 未标注的辅助表查询保持原样，多次标注的主查询均独立过滤。
      */
     @Test
-    void checksEveryQueryInTheActiveScope() {
-        DataPermissionContext.push();
+    void filtersOnlyExplicitMainQueriesIncludingRepeatedCalls() {
         assertEquals(List.of(1L), session.selectList("helper"));
-        assertEquals(List.of(1L, 3L, 4L), session.selectList("all"));
-        assertEquals(List.of(1L, 4L), session.selectList("users"));
-        assertEquals(List.of(1L, 3L, 4L), session.selectList("all"));
-        DataPermissionContext.push();
-        assertEquals(List.of(1L, 3L, 4L), session.selectList("all"));
-        DataPermissionContext.pop();
-        assertEquals(List.of(1L, 3L, 4L), session.selectList("all"));
+        assertEquals(List.of(1L, 2L, 3L, 4L), session.selectList("auxiliary"));
+        assertEquals(List.of(1L, 3L, 4L), selectList("all"));
+        assertEquals(List.of(1L, 4L), selectList("users"));
+        assertEquals(List.of(1L, 3L, 4L), selectList("all"));
+        assertEquals(List.of(1L, 3L, 4L), selectList("all"));
+        assertEquals(List.of(1L, 3L, 4L), selectList("all"));
     }
 
     /**
@@ -214,13 +220,12 @@ class DataPermissionSqlInterceptorTest {
      */
     @Test
     void rejectsUnsupportedSqlAndMissingAuthorization() {
-        DataPermissionContext.push();
-        assertThrows(RuntimeException.class, () -> session.selectList("nested"));
-        assertThrows(RuntimeException.class, () -> session.selectList("union"));
-        assertThrows(RuntimeException.class, () -> session.selectList("joined"));
-        assertThrows(RuntimeException.class, () -> session.selectList("mixed"));
+        assertThrows(RuntimeException.class, () -> selectList("nested"));
+        assertThrows(RuntimeException.class, () -> selectList("union"));
+        assertThrows(RuntimeException.class, () -> selectList("joined"));
+        assertThrows(RuntimeException.class, () -> selectList("mixed"));
         login(List.of());
-        assertThrows(RuntimeException.class, () -> session.selectList("all"));
+        assertThrows(RuntimeException.class, () -> selectList("all"));
     }
 
     /**
@@ -232,12 +237,12 @@ class DataPermissionSqlInterceptorTest {
         user.setUserid(99L);
         user.setUsername("alice");
         DataScopePermission snapshot = new DataScopePermission();
+        snapshot.setFormatVersion(DataScopePermission.CURRENT_FORMAT_VERSION);
         snapshot.setUserId(100L);
         snapshot.setBranches(List.of(branch(1L, 10L, true, false, List.of(), "0")));
         user.setDataPermission(snapshot);
         SecurityContextHolder.set(SecurityConstants.LOGIN_USER, user);
-        DataPermissionContext.push();
-        assertThrows(RuntimeException.class, () -> session.selectList("all"));
+        assertThrows(RuntimeException.class, () -> selectList("all"));
     }
 
     /**
@@ -246,23 +251,30 @@ class DataPermissionSqlInterceptorTest {
     @Test
     void bindsMaliciousValuesAndSupportsSelf() {
         login(List.of(branch(1L, 10L, true, false, List.of(), "0' OR 1=1 --")));
-        DataPermissionContext.push();
-        assertTrue(session.selectList("all").isEmpty());
+        assertTrue(selectList("all").isEmpty());
         login(List.of(branch(1L, 10L, false, true, List.of(), null)));
-        assertEquals(List.of(1L, 3L), session.selectList("all"));
+        assertEquals(List.of(1L, 3L), selectList("all"));
     }
 
     /**
-     * 同资源嵌套调用恢复外层状态，退出后不会污染线程。
+     * 登录信息缺失时只有受控主查询失败，普通辅助查询不依赖权限上下文。
      */
     @Test
-    void restoresNestedContext() {
-        DataPermissionContext.push();
-        DataPermissionContext.push();
-        DataPermissionContext.pop();
-        assertTrue(DataPermissionContext.isActive());
-        DataPermissionContext.pop();
-        assertFalse(DataPermissionContext.isActive());
+    void requiresIdentityOnlyForExplicitPermissionQueries() {
+        SecurityContextHolder.remove();
+        assertEquals(List.of(1L, 2L, 3L, 4L), session.selectList("auxiliary"));
+        assertThrows(RuntimeException.class, () -> selectList("all"));
+    }
+
+    /**
+     * 旧页面拆分快照不能按完整主规则解释，避免跨页面默认分支扩大授权。
+     */
+    @Test
+    void rejectsLegacyPageSplitSnapshot() {
+        LoginUser user = SecurityContextHolder.get(SecurityConstants.LOGIN_USER, LoginUser.class);
+        user.getDataPermission().setFormatVersion(null);
+        assertThrows(RuntimeException.class, () -> selectList("all"));
+        assertEquals(List.of(1L, 2L, 3L, 4L), session.selectList("auxiliary"));
     }
 
     /**
@@ -283,7 +295,6 @@ class DataPermissionSqlInterceptorTest {
                 Map.entry("BETWEEN", List.of(1L, 2L)),
                 Map.entry("IS_NULL", List.of()),
                 Map.entry("IS_NOT_NULL", List.of(1L, 2L, 3L, 4L)));
-        DataPermissionContext.push();
         for (var entry : expected.entrySet()) {
             DataScopePermissionBranch branch = branch(1L, 20L, true, false, List.of(), "0");
             DataPermissionConditionSnapshot condition = branch.getConditions().get(0);
@@ -296,7 +307,7 @@ class DataPermissionSqlInterceptorTest {
                 default -> List.of("10");
             });
             login(List.of(branch));
-            assertEquals(entry.getValue(), session.selectList("users"), entry.getKey());
+            assertEquals(entry.getValue(), selectList("users"), entry.getKey());
         }
     }
 
@@ -312,8 +323,7 @@ class DataPermissionSqlInterceptorTest {
         condition.setOperator("LIKE");
         condition.setValues(List.of("A%"));
         login(List.of(branch));
-        DataPermissionContext.push();
-        assertEquals(List.of(1L), session.selectList("all"));
+        assertEquals(List.of(1L), selectList("all"));
     }
 
     /**
@@ -324,13 +334,12 @@ class DataPermissionSqlInterceptorTest {
         DataScopePermissionBranch branch = branch(1L, 10L, true, false, List.of(), "0");
         DataPermissionConditionSnapshot condition = branch.getConditions().get(0);
         login(List.of(branch));
-        DataPermissionContext.push();
         condition.setOperator(null);
-        assertThrows(RuntimeException.class, () -> session.selectList("all"));
+        assertThrows(RuntimeException.class, () -> selectList("all"));
         condition.setOperator("");
-        assertThrows(RuntimeException.class, () -> session.selectList("all"));
+        assertThrows(RuntimeException.class, () -> selectList("all"));
         condition.setOperator("EQ OR 1=1");
-        assertThrows(RuntimeException.class, () -> session.selectList("all"));
+        assertThrows(RuntimeException.class, () -> selectList("all"));
     }
 
     /**
@@ -338,32 +347,41 @@ class DataPermissionSqlInterceptorTest {
      */
     @Test
     void isolatesConditionsForDifferentPagesOnTheSameTable() {
-        login(List.of(branch(1L, 10L, true, false, List.of(), "0"),
-                branch(1L, 30L, true, false, List.of(), "1")));
-        DataPermissionContext.push();
+        DataScopePermissionBranch rule = branch(1L, 10L, true, false, List.of(), "0");
+        rule.getConditions().addAll(branch(1L, 30L, true, false, List.of(), "1").getConditions());
+        login(List.of(rule));
         PageHelper.startPage(1, 2);
-        List<Long> first = session.selectList("all");
+        List<Long> first = selectList("all");
         assertEquals(List.of(1L, 3L), first);
         assertEquals(3L, new PageInfo<>(first).getTotal());
 
         selectPage(30L);
         PageHelper.startPage(1, 2);
-        List<Long> second = session.selectList("all");
+        List<Long> second = selectList("all");
         assertEquals(List.of(2L), second);
         assertEquals(1L, new PageInfo<>(second).getTotal());
     }
 
     /**
-     * 具体页面覆盖本角色默认范围，其他页面使用默认范围。
+     * 当前页面没有字段条件时，仍使用同一主规则的部门范围。
      */
     @Test
-    void appliesRoleDefaultOnlyWhenCurrentPageHasNoSpecificRule() {
-        login(List.of(branch(1L, null, true, false, List.of(), null),
-                branch(1L, 10L, true, false, List.of(), "1")));
-        DataPermissionContext.push();
-        assertEquals(List.of(2L), session.selectList("all"));
+    void keepsDepartmentScopeWhenCurrentPageHasNoConditions() {
+        login(List.of(branch(1L, 10L, false, false, List.of(10L), "1")));
+        assertEquals(List.of(2L), selectList("users"));
         selectPage(30L);
-        assertEquals(List.of(1L, 2L, 3L, 4L), session.selectList("all"));
+        assertEquals(List.of(1L, 2L), selectList("users"));
+    }
+
+    /**
+     * 全部范围只取消部门限制，当前页面字段条件仍生效。
+     */
+    @Test
+    void allScopeSupportsFieldOnlyFiltering() {
+        login(List.of(branch(1L, 10L, true, false, List.of(), "1")));
+        assertEquals(List.of(2L), selectList("all"));
+        selectPage(30L);
+        assertEquals(List.of(1L, 2L, 3L, 4L), selectList("all"));
     }
 
     /**
@@ -371,17 +389,15 @@ class DataPermissionSqlInterceptorTest {
      */
     @Test
     void rejectsMissingOrUnauthorizedPageContext() {
-        login(List.of(branch(1L, null, true, false, List.of(), null),
-                branch(1L, 10L, true, false, List.of(), "1")));
-        DataPermissionContext.push();
+        login(List.of(branch(1L, 10L, true, false, List.of(), "1")));
         SecurityContextHolder.set(SecurityConstants.REQUEST_PERMISSION_SCOPE, "");
-        assertThrows(RuntimeException.class, () -> session.selectList("all"));
+        assertThrows(RuntimeException.class, () -> selectList("all"));
         SecurityContextHolder.set(SecurityConstants.REQUEST_PERMISSION_SCOPE, "100:999:10");
-        assertThrows(RuntimeException.class, () -> session.selectList("all"));
+        assertThrows(RuntimeException.class, () -> selectList("all"));
         SecurityContextHolder.set(SecurityConstants.REQUEST_PERMISSION_SCOPE, "100:200:999");
-        assertThrows(RuntimeException.class, () -> session.selectList("all"));
+        assertThrows(RuntimeException.class, () -> selectList("all"));
         selectPage(10L);
-        assertEquals(List.of(2L), session.selectList("all"));
+        assertEquals(List.of(2L), selectList("all"));
     }
 
     /**
@@ -392,13 +408,12 @@ class DataPermissionSqlInterceptorTest {
         DataScopePermissionBranch branch = branch(1L, 10L, true, false, List.of(), "0");
         DataPermissionConditionSnapshot condition = branch.getConditions().get(0);
         login(List.of(branch));
-        DataPermissionContext.push();
         condition.setFieldCode("missingStatus");
-        assertThrows(RuntimeException.class, () -> session.selectList("all"));
+        assertThrows(RuntimeException.class, () -> selectList("all"));
         condition.setFieldCode("status) OR 1=1 --");
-        assertThrows(RuntimeException.class, () -> session.selectList("all"));
+        assertThrows(RuntimeException.class, () -> selectList("all"));
         condition.setFieldCode("status");
-        assertEquals(List.of(1L, 3L, 4L), session.selectList("all"));
+        assertEquals(List.of(1L, 3L, 4L), selectList("all"));
     }
 
     /**
@@ -408,12 +423,11 @@ class DataPermissionSqlInterceptorTest {
     void filtersJoinedTablesAndSelfJoinsBeforePagination() {
         mapped("joinOutput", "select a.id, b.status from item a left join item b on a.id=b.id order by a.id", List.of());
         mapped("wildcard", "select a.* from item a join sys_user u on a.id=u.user_id order by a.id", List.of());
-        DataPermissionContext.push();
         PageHelper.startPage(1, 2);
-        List<Long> rows = session.selectList("joinOutput");
+        List<Long> rows = selectList("joinOutput");
         assertEquals(List.of(1L, 3L), rows);
         assertEquals(3L, new PageInfo<>(rows).getTotal());
-        assertEquals(List.of(1L, 3L, 4L), session.selectList("wildcard"));
+        assertEquals(List.of(1L, 3L, 4L), selectList("wildcard"));
     }
 
     /**
@@ -421,7 +435,7 @@ class DataPermissionSqlInterceptorTest {
      */
     @Test
     void resolvesResultMapFieldsWithoutCrossRoleEscalation() {
-        configuration.addMappedStatement(new MappedStatement.Builder(configuration, "resultMapJoin",
+        configuration.addMappedStatement(new MappedStatement.Builder(configuration, QueryMapper.class.getName() + "." + "resultMapJoin",
                 new StaticSqlSource(configuration, "select u.user_id as id, i.status as item_state "
                         + "from sys_user u join item i on u.user_id=i.id order by u.user_id"),
                 SqlCommandType.SELECT)
@@ -431,8 +445,7 @@ class DataPermissionSqlInterceptorTest {
                 .build());
         login(List.of(branch(1L, 10L, false, false, List.of(10L), "0"),
                 branch(2L, 10L, false, false, List.of(20L), "1")));
-        DataPermissionContext.push();
-        List<Map<String, Object>> rows = session.selectList("resultMapJoin");
+        List<Map<String, Object>> rows = selectList("resultMapJoin");
         assertEquals(1, rows.size());
         assertEquals(1L, rows.get(0).get("id"));
         assertEquals("0", rows.get(0).get("status"));
@@ -449,8 +462,7 @@ class DataPermissionSqlInterceptorTest {
         branch.getConditions().get(0).setOperator("IS_NULL");
         branch.getConditions().get(0).setValues(List.of());
         login(List.of(branch));
-        DataPermissionContext.push();
-        assertEquals(List.of(1L), session.selectList("leftNull"));
+        assertEquals(List.of(1L), selectList("leftNull"));
     }
 
     /**
@@ -466,9 +478,8 @@ class DataPermissionSqlInterceptorTest {
         branch.getConditions().get(0).setFieldCode("permissionStatus");
         branch.getConditions().get(0).setDataType("STRING");
         login(List.of(branch));
-        DataPermissionContext.push();
         PageHelper.startPage(1, 2);
-        List<Long> rows = session.selectList("computed", Map.of("status", "0", "excluded", "D"));
+        List<Long> rows = selectList("computed", Map.of("status", "0", "excluded", "D"));
         assertEquals(List.of(1L, 3L), rows);
         assertEquals(2L, new PageInfo<>(rows).getTotal());
     }
@@ -481,10 +492,9 @@ class DataPermissionSqlInterceptorTest {
         mapped("duplicate", "select i.id, i.status, u.status from item i join sys_user u on i.id=u.user_id", List.of());
         mapped("unqualified", "select i.id, status from item i join sys_user u on i.id=u.user_id", List.of());
         mapped("window", "select id, row_number() over(order by id) as rowNumber from item", List.of());
-        DataPermissionContext.push();
-        assertThrows(RuntimeException.class, () -> session.selectList("duplicate"));
-        assertThrows(RuntimeException.class, () -> session.selectList("unqualified"));
-        assertThrows(RuntimeException.class, () -> session.selectList("window"));
+        assertThrows(RuntimeException.class, () -> selectList("duplicate"));
+        assertThrows(RuntimeException.class, () -> selectList("unqualified"));
+        assertThrows(RuntimeException.class, () -> selectList("window"));
     }
 
     /**
@@ -499,16 +509,15 @@ class DataPermissionSqlInterceptorTest {
         branch.getConditions().get(0).setFieldCode("total");
         branch.getConditions().get(0).setDataType("NUMBER");
         login(List.of(branch));
-        DataPermissionContext.push();
         PageHelper.startPage(1, 1);
-        List<Long> rows = session.selectList("aggregate", Map.of("minimum", 0));
+        List<Long> rows = selectList("aggregate", Map.of("minimum", 0));
         assertEquals(List.of(10L), rows);
         assertEquals(1L, new PageInfo<>(rows).getTotal());
         DataScopePermissionBranch other = branch(2L, 10L, false, false, List.of(20L), "2");
         other.getConditions().get(0).setFieldCode("total");
         other.getConditions().get(0).setDataType("NUMBER");
         login(List.of(branch, other));
-        assertThrows(RuntimeException.class, () -> session.selectList("aggregate", Map.of("minimum", 0)));
+        assertThrows(RuntimeException.class, () -> selectList("aggregate", Map.of("minimum", 0)));
     }
 
     /**
@@ -516,7 +525,7 @@ class DataPermissionSqlInterceptorTest {
      */
     @Test
     void manualSqlToolIsQueryLocalAndStillFiltersPageHelperCount() {
-        configuration.addMappedStatement(new MappedStatement.Builder(configuration, "manual", parameter -> {
+        configuration.addMappedStatement(new MappedStatement.Builder(configuration, QueryMapper.class.getName() + "." + "manual", parameter -> {
             BoundSql source = new BoundSql(configuration, "select q.id from "
                     + "(select id,status,create_by from item) q order by q.id", List.of(), parameter);
             return DataPermissionSqlUtils.rewrite(configuration, source, ItemRow.class, "q",
@@ -524,13 +533,160 @@ class DataPermissionSqlInterceptorTest {
         }, SqlCommandType.SELECT)
                 .resultMaps(List.of(new ResultMap.Builder(configuration, "manualResult", Long.class, List.of()).build()))
                 .build());
-        DataPermissionContext.push();
         PageHelper.startPage(1, 2);
-        List<Long> rows = session.selectList("manual");
+        List<Long> rows = selectList("manual");
         assertEquals(List.of(1L, 3L), rows);
         assertEquals(3L, new PageInfo<>(rows).getTotal());
         login(List.of(branch(1L, 10L, true, false, List.of(), "1")));
-        assertEquals(List.of(2L), session.selectList("all"));
+        assertEquals(List.of(2L), selectList("all"));
+    }
+
+    /**
+     * 二次组装字段通过当前主查询的可信关联表达式过滤，部门和字段均在分页前生效。
+     */
+    @Test
+    void mapsAssembledFieldsBackToMainQueryBeforePagination() {
+        mapped("assembled", "select u.user_id from sys_user u order by u.user_id", List.of());
+        DataScopePermissionBranch rule = branch(1L, 10L, false, false, List.of(10L), "0");
+        rule.getConditions().get(0).setFieldCode("derivedStatus");
+        login(List.of(rule));
+        Map<String, String> expressions = Map.of("derivedStatus",
+                "(select i.status from item i where i.id = u.user_id)");
+        PageHelper.startPage(1, 1);
+        List<Long> rows = permissionService.selectMapped("assembled", UserRow.class, "u", expressions);
+        assertEquals(List.of(1L), rows);
+        assertEquals(1L, new PageInfo<>(rows).getTotal());
+        assertEquals(List.of(1L, 2L, 3L, 4L), session.selectList("auxiliary"));
+        assertEquals(List.of(1L, 2L), permissionService.selectMapped("assembled", UserRow.class, "u",
+                Map.of("derivedStatus", "'0'")));
+        assertEquals(List.of(1L), permissionService.selectMapped("assembled", UserRow.class, "u", expressions));
+    }
+
+    /**
+     * 显式映射缺少当前规则字段时拒绝查询，不执行原始 SQL。
+     */
+    @Test
+    void rejectsIncompleteAssembledFieldMapping() {
+        mapped("assembled", "select u.user_id from sys_user u order by u.user_id", List.of());
+        DataScopePermissionBranch rule = branch(1L, 10L, true, false, List.of(), "0");
+        rule.getConditions().get(0).setFieldCode("derivedStatus");
+        login(List.of(rule));
+        assertThrows(RuntimeException.class, () -> permissionService.selectMapped("assembled",
+                UserRow.class, "u", Map.of("otherField", "u.status")));
+    }
+
+    /**
+     * 继承的普通 Mapper 方法可以按指定查询标识显式启用权限。
+     */
+    @Test
+    void filtersInheritedMapperStatementOnlyWhenExplicitlyRequested() {
+        mapped("inherited", "select id from item order by id", List.of());
+        assertEquals(List.of(1L, 3L, 4L), selectList("inherited"));
+        assertEquals(List.of(1L, 2L, 3L, 4L), session.selectList("inherited"));
+    }
+
+    /**
+     * 同一 Mapper 查询按本次业务调用决定是否过滤，普通调用的缓存不会覆盖权限查询。
+     */
+    @Test
+    void sameMapperSupportsProtectedAndOrdinaryCalls() {
+        assertEquals(List.of(1L, 2L, 3L, 4L), session.selectList("all"));
+        assertEquals(List.of(1L, 3L, 4L), selectList("all"));
+        assertEquals(List.of(1L, 2L, 3L, 4L), session.selectList("all"));
+        assertNull(DataPermissionContext.currentQuery());
+    }
+
+    /**
+     * 自动配置提供执行器，并注入公共基础类继承字段，无需业务重复声明权限 Bean。
+     */
+    @Test
+    void autoConfigurationInjectsExecutorIntoBaseService() {
+        try (AnnotationConfigApplicationContext context = new AnnotationConfigApplicationContext()) {
+            context.register(DataPermissionAutoConfiguration.class);
+            context.registerBean("testMapper", BatchMapper.class, () -> Mockito.mock(BatchMapper.class));
+            context.registerBean(PermissionService.class, PermissionService::new);
+            context.refresh();
+            assertEquals(List.of(1L, 3L, 4L), context.getBean(PermissionService.class)
+                    .queryWithDataPermission(QueryMapper.class, "all", () -> session.selectList("all")));
+        }
+        assertNull(DataPermissionContext.currentQuery());
+    }
+
+    /**
+     * 精确查询作用域不改写辅助 SQL，内层查询结束后恢复外层主查询。
+     */
+    @Test
+    void restoresOuterQueryAfterNestedPermissionCalls() {
+        List<Long> result = permissionService.queryWithDataPermission(QueryMapper.class, "all", () -> {
+            assertEquals(List.of(1L, 2L, 3L, 4L), session.selectList("users"));
+            assertEquals(List.of(1L, 4L), selectList("users"));
+            assertEquals(List.of(1L, 2L, 3L, 4L), session.selectList("users"));
+            assertEquals(List.of(1L, 3L, 4L), session.selectList("all"));
+            return session.selectList("all");
+        });
+        assertEquals(List.of(1L, 3L, 4L), result);
+        assertNull(DataPermissionContext.currentQuery());
+    }
+
+    /**
+     * 异常不会泄漏查询作用域，主查询失败后普通调用仍保持原行为。
+     */
+    @Test
+    void clearsScopeAfterFailureAndRestoresNestedFailure() {
+        assertThrows(IllegalStateException.class, () -> permissionService.queryWithDataPermission(
+                QueryMapper.class, "all", () -> {
+                    selectList("users");
+                    throw new IllegalStateException("业务查询失败");
+                }));
+        assertNull(DataPermissionContext.currentQuery());
+        assertEquals(List.of(1L, 2L, 3L, 4L), session.selectList("all"));
+        permissionService.queryWithDataPermission(QueryMapper.class, "all", () -> {
+            assertThrows(RuntimeException.class, () -> permissionService.queryWithDataPermission(
+                    QueryMapper.class, "users", () -> {
+                        throw new IllegalStateException("内层失败");
+                    }));
+            return session.selectList("all");
+        });
+        assertNull(DataPermissionContext.currentQuery());
+    }
+
+    /**
+     * 未注册执行器或插件时拒绝受控回调，不能静默执行原 SQL。
+     */
+    @Test
+    void rejectsMissingPermissionInfrastructureBeforeQuery() {
+        ReflectionTestUtils.setField(permissionService, "permissionQueryExecutor", null);
+        PageHelper.startPage(1, 2);
+        assertThrows(RuntimeException.class, () -> selectList("all"));
+        assertNull(PageHelper.getLocalPage());
+        assertThrows(RuntimeException.class, () -> new DataPermissionSqlUtils.QueryExecutor().execute(
+                new Configuration(), QueryMapper.class, "all", null, null, Map.of(),
+                () -> fail("不能执行未保护回调")));
+        assertNull(DataPermissionContext.currentQuery());
+    }
+
+    /**
+     * 错误目标或回调未执行主查询时拒绝返回数据，并清理分页状态。
+     */
+    @Test
+    void rejectsWrongQueryTargetAndCleansPagination() {
+        PageHelper.startPage(1, 2);
+        assertThrows(RuntimeException.class, () -> selectList("missing"));
+        assertNull(PageHelper.getLocalPage());
+        assertThrows(RuntimeException.class, () -> permissionService.queryWithDataPermission(
+                QueryMapper.class, "all", () -> session.selectList("users")));
+        assertNull(DataPermissionContext.currentQuery());
+    }
+
+    /**
+     * 显式映射只覆盖所提供字段，其余字段继续使用查询投影自动识别。
+     */
+    @Test
+    void combinesExplicitMappingsWithAutomaticFields() {
+        assertEquals(List.of(1L, 3L, 4L), permissionService.selectMapped("all", ItemRow.class, "item",
+                Map.of("otherField", "item.material_code")));
+        assertEquals(List.of(2L), permissionService.selectMapped("all", ItemRow.class, "item",
+                Map.of("status", "case when item.status='1' then '0' else '1' end")));
     }
 
     /**
@@ -557,9 +713,8 @@ class DataPermissionSqlInterceptorTest {
     void filtersDistinctJoinResultsBeforeCount() {
         mapped("distinctJoin", "select distinct u.dept_id, i.status from sys_user u "
                 + "join item i on u.user_id=i.id order by u.dept_id", List.of());
-        DataPermissionContext.push();
         PageHelper.startPage(1, 1);
-        List<Long> rows = session.selectList("distinctJoin");
+        List<Long> rows = selectList("distinctJoin");
         assertEquals(List.of(10L), rows);
         assertEquals(2L, new PageInfo<>(rows).getTotal());
     }
@@ -575,8 +730,7 @@ class DataPermissionSqlInterceptorTest {
         branch.getConditions().get(0).setFieldCode("relatedDept");
         branch.getConditions().get(0).setDataType("NUMBER");
         login(List.of(branch));
-        DataPermissionContext.push();
-        assertEquals(List.of(3L, 4L), session.selectList("joinedDepartment"));
+        assertEquals(List.of(3L, 4L), selectList("joinedDepartment"));
     }
 
     /**
@@ -593,13 +747,12 @@ class DataPermissionSqlInterceptorTest {
             branch.getConditions().get(0).setDataType("NUMBER");
         }
         login(List.of(first, second));
-        DataPermissionContext.push();
-        assertEquals(List.of(10L), session.selectList("sameScopeAggregate"));
+        assertEquals(List.of(10L), selectList("sameScopeAggregate"));
         mapped("invalidGroup", "select u.dept_id, u.status, count(*) as total from sys_user u group by u.dept_id", List.of());
         first.getConditions().get(0).setFieldCode("status");
         first.getConditions().get(0).setDataType("STRING");
         login(List.of(first));
-        assertThrows(RuntimeException.class, () -> session.selectList("invalidGroup"));
+        assertThrows(RuntimeException.class, () -> selectList("invalidGroup"));
     }
 
     /**
@@ -612,7 +765,7 @@ class DataPermissionSqlInterceptorTest {
         branch.getConditions().get(0).setDataType("NUMBER");
         branch.getConditions().get(0).setOperator("LE");
         login(List.of(branch));
-        configuration.addMappedStatement(new MappedStatement.Builder(configuration, "manualWindow", parameter -> {
+        configuration.addMappedStatement(new MappedStatement.Builder(configuration, QueryMapper.class.getName() + "." + "manualWindow", parameter -> {
             BoundSql source = new BoundSql(configuration, "select q.id from "
                     + "(select id, row_number() over(order by id) as row_number from item) q order by q.id",
                     List.of(), parameter);
@@ -621,9 +774,8 @@ class DataPermissionSqlInterceptorTest {
         }, SqlCommandType.SELECT)
                 .resultMaps(List.of(new ResultMap.Builder(configuration, "windowResult", Long.class, List.of()).build()))
                 .build());
-        DataPermissionContext.push();
         PageHelper.startPage(1, 1);
-        List<Long> rows = session.selectList("manualWindow");
+        List<Long> rows = selectList("manualWindow");
         assertEquals(List.of(1L), rows);
         assertEquals(2L, new PageInfo<>(rows).getTotal());
     }
@@ -633,7 +785,7 @@ class DataPermissionSqlInterceptorTest {
      */
     @Test
     void preservesAdditionalParametersFromDynamicSql() {
-        configuration.addMappedStatement(new MappedStatement.Builder(configuration, "additional", parameter -> {
+        configuration.addMappedStatement(new MappedStatement.Builder(configuration, QueryMapper.class.getName() + "." + "additional", parameter -> {
             BoundSql source = new BoundSql(configuration, "select id from item where id in (?,?) order by id",
                     List.of(new ParameterMapping.Builder(configuration, "__frch_id_0", Long.class).build(),
                             new ParameterMapping.Builder(configuration, "__frch_id_1", Long.class).build()), parameter);
@@ -643,8 +795,7 @@ class DataPermissionSqlInterceptorTest {
         }, SqlCommandType.SELECT)
                 .resultMaps(List.of(new ResultMap.Builder(configuration, "additionalResult", Long.class, List.of()).build()))
                 .build());
-        DataPermissionContext.push();
-        assertEquals(List.of(1L), session.selectList("additional"));
+        assertEquals(List.of(1L), selectList("additional"));
     }
 
     /**
@@ -655,10 +806,82 @@ class DataPermissionSqlInterceptorTest {
      * @param parameters 原始参数
      */
     private void mapped(String id, String sql, List<ParameterMapping> parameters) {
-        configuration.addMappedStatement(new MappedStatement.Builder(configuration, id,
+        configuration.addMappedStatement(new MappedStatement.Builder(configuration, QueryMapper.class.getName() + "." + id,
                 new StaticSqlSource(configuration, sql, parameters), SqlCommandType.SELECT)
                 .resultMaps(List.of(new ResultMap.Builder(configuration, id + "Result", Long.class, List.of()).build()))
                 .build());
+    }
+
+    /**
+     * 通过业务基础方法执行无参数受控查询。
+     *
+     * @param id 主查询方法名
+     * @param <R> 行结果类型
+     * @return 查询结果
+     */
+    private <R> List<R> selectList(String id) {
+        return selectList(id, null);
+    }
+
+    /**
+     * 通过业务基础方法执行带参数受控查询。
+     *
+     * @param id 主查询方法名
+     * @param parameter 查询参数
+     * @param <R> 行结果类型
+     * @return 查询结果
+     */
+    private <R> List<R> selectList(String id, Object parameter) {
+        return permissionService.queryWithDataPermission(QueryMapper.class, id,
+                () -> session.selectList(id, parameter));
+    }
+
+    /**
+     * 验证真实业务基础类与安全组件的协作，测试会话不依赖 Spring 容器。
+     *
+     * @author hk
+     * @date 2026-10-15 16:00:00
+     */
+    private class PermissionService extends BaseServiceImpl<BatchMapper<ItemRow>, ItemRow> {
+
+        /**
+         * 返回当前测试使用的会话工厂。
+         *
+         * @return 当前会话工厂
+         */
+        @Override
+        protected SqlSessionFactory getSqlSessionFactory() {
+            return new DefaultSqlSessionFactory(configuration);
+        }
+
+        /**
+         * 暴露测试所需的公共基础方法，保持泛型返回值。
+         *
+         * @param mapperType Mapper 类型
+         * @param method 查询方法名
+         * @param query 查询回调
+         * @param <R> 查询结果类型
+         * @return 查询结果
+         */
+        @Override
+        public <R> R queryWithDataPermission(Class<?> mapperType, String method, Supplier<R> query) {
+            return super.queryWithDataPermission(mapperType, method, query);
+        }
+
+        /**
+         * 使用本次调用指定的字段表达式执行查询。
+         *
+         * @param id 查询方法名
+         * @param mainEntity 主表实体
+         * @param alias 查询层别名
+         * @param expressions 字段表达式
+         * @param <R> 行结果类型
+         * @return 查询结果
+         */
+        <R> List<R> selectMapped(String id, Class<?> mainEntity, String alias, Map<String, String> expressions) {
+            return queryWithDataPermission(QueryMapper.class, id, mainEntity, alias, expressions,
+                    () -> session.selectList(id));
+        }
     }
 
     /**
@@ -676,7 +899,6 @@ class DataPermissionSqlInterceptorTest {
                                              boolean self, List<Long> departments, String status) {
         DataScopePermissionBranch branch = new DataScopePermissionBranch();
         branch.setRoleId(roleId);
-        branch.setPageId(pageId);
         branch.setAllData(all);
         branch.setSelfData(self);
         branch.getDeptIds().addAll(departments);
@@ -703,6 +925,7 @@ class DataPermissionSqlInterceptorTest {
         user.setUserid(99L);
         user.setUsername("alice");
         DataScopePermission snapshot = new DataScopePermission();
+        snapshot.setFormatVersion(DataScopePermission.CURRENT_FORMAT_VERSION);
         snapshot.setUserId(99L);
         snapshot.setBranches(branches);
         user.setDataPermission(snapshot);
@@ -718,6 +941,149 @@ class DataPermissionSqlInterceptorTest {
         SecurityContextHolder.set(SecurityConstants.COLUMN_PERMISSION_SCOPES,
                 Map.of("100:200:10", List.of("status"), "100:200:20", List.of("status"),
                         "100:200:30", List.of("status")));
+    }
+
+    /**
+     * 普通主查询声明，与测试映射使用相同命名空间，不携带权限注解。
+     *
+     * @author hk
+     * @date 2026-10-15 15:00:00
+     */
+    interface QueryMapper extends ParentQueryMapper {
+
+        /**
+         * 查询包含二次组装字段条件的主数据。
+         */
+        void assembled();
+
+        /**
+         * 执行 items 场景的受控主查询。
+         */
+        void items();
+
+        /**
+         * 执行 all 场景的受控主查询。
+         */
+        void all();
+
+        /**
+         * 执行 users 场景的受控主查询。
+         */
+        void users();
+
+        /**
+         * 执行 nested 场景的受控主查询。
+         */
+        void nested();
+
+        /**
+         * 执行 union 场景的受控主查询。
+         */
+        void union();
+
+        /**
+         * 执行 joined 场景的受控主查询。
+         */
+        void joined();
+
+        /**
+         * 执行 mixed 场景的受控主查询。
+         */
+        void mixed();
+
+        /**
+         * 执行 joinOutput 场景的受控主查询。
+         */
+        void joinOutput();
+
+        /**
+         * 执行 wildcard 场景的受控主查询。
+         */
+        void wildcard();
+
+        /**
+         * 执行 leftNull 场景的受控主查询。
+         */
+        void leftNull();
+
+        /**
+         * 执行 computed 场景的受控主查询。
+         */
+        void computed();
+
+        /**
+         * 执行 duplicate 场景的受控主查询。
+         */
+        void duplicate();
+
+        /**
+         * 执行 unqualified 场景的受控主查询。
+         */
+        void unqualified();
+
+        /**
+         * 执行 window 场景的受控主查询。
+         */
+        void window();
+
+        /**
+         * 执行 aggregate 场景的受控主查询。
+         */
+        void aggregate();
+
+        /**
+         * 执行 distinctJoin 场景的受控主查询。
+         */
+        void distinctJoin();
+
+        /**
+         * 执行 joinedDepartment 场景的受控主查询。
+         */
+        void joinedDepartment();
+
+        /**
+         * 执行 sameScopeAggregate 场景的受控主查询。
+         */
+        void sameScopeAggregate();
+
+        /**
+         * 执行 invalidGroup 场景的受控主查询。
+         */
+        void invalidGroup();
+
+        /**
+         * 执行 resultMapJoin 场景的受控主查询。
+         */
+        void resultMapJoin();
+
+        /**
+         * 执行 manual 场景的受控主查询。
+         */
+        void manual();
+
+        /**
+         * 执行 manualWindow 场景的受控主查询。
+         */
+        void manualWindow();
+
+        /**
+         * 执行 additional 场景的受控主查询。
+         */
+        void additional();
+    }
+
+    /**
+     * 提供可继承的受控主查询声明。
+     *
+     * @author hk
+     * @date 2026-10-15 15:00:00
+     */
+    interface ParentQueryMapper {
+
+        /**
+         * 查询需要权限过滤的主数据。
+         */
+        void inherited();
     }
 
     /**

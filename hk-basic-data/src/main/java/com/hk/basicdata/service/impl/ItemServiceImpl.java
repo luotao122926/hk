@@ -9,11 +9,10 @@ import com.hk.basicdata.mapper.ItemMapper;
 import com.hk.basicdata.mapper.ProductGroupMapper;
 import com.hk.basicdata.service.IItemService;
 import com.hk.common.core.exception.ServiceException;
-import com.hk.common.core.mybatis.service.BatchServiceImpl;
+import com.hk.common.core.mybatis.service.BaseServiceImpl;
 import com.hk.common.core.utils.StringUtils;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
-import com.hk.common.security.permission.DataPermission;
 
 import java.util.Arrays;
 import java.util.List;
@@ -25,8 +24,7 @@ import java.util.List;
  * @date 2026-08-18 16:58:43
  */
 @Service
-public class ItemServiceImpl extends BatchServiceImpl<ItemMapper, Item>
-        implements IItemService {
+public class ItemServiceImpl extends BaseServiceImpl<ItemMapper, Item> implements IItemService {
 
     @Resource
     private ItemMapper itemMapper;
@@ -44,9 +42,8 @@ public class ItemServiceImpl extends BatchServiceImpl<ItemMapper, Item>
      * @return 物料主数据列表
      */
     @Override
-    @DataPermission
     public List<ItemVO> selectItemList(ItemDTO query) {
-        return itemMapper.selectItemList(query);
+        return queryWithDataPermission(ItemMapper.class, "selectItemList", () -> itemMapper.selectItemList(query));
     }
 
     /**
@@ -55,9 +52,8 @@ public class ItemServiceImpl extends BatchServiceImpl<ItemMapper, Item>
      * @return 物料主数据列表
      */
     @Override
-    @DataPermission
     public List<ItemVO> selectItemOptions() {
-        return itemMapper.selectItemOptions();
+        return queryWithDataPermission(ItemMapper.class, "selectItemOptions", itemMapper::selectItemOptions);
     }
 
     /**
@@ -69,11 +65,11 @@ public class ItemServiceImpl extends BatchServiceImpl<ItemMapper, Item>
     @Override
     public boolean checkMaterialCodeUnique(ItemDTO dto) {
         Item item = itemConvert.toEntity(dto);
-        Long materialId = StringUtils.isNull(item.getId()) ? -1L : item.getId();
+        long materialId = StringUtils.isNull(item.getId()) ? -1L : item.getId();
         ItemVO source = itemMapper.selectByMaterialCode(item.getMaterialCode());
         Item existingMaterial = source == null ? null : itemConvert.toEntityFromVo(source);
         return StringUtils.isNull(existingMaterial)
-                || existingMaterial.getId().longValue() == materialId.longValue();
+                || existingMaterial.getId() == materialId;
     }
 
     /**

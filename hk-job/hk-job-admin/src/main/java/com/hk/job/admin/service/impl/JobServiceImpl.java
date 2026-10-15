@@ -17,7 +17,7 @@ import com.hk.job.admin.scheduler.thread.JobScheduleHelper;
 import com.hk.job.admin.scheduler.trigger.TriggerTypeEnum;
 import com.hk.job.admin.scheduler.type.ScheduleTypeEnum;
 import com.hk.job.admin.service.IJobService;
-import com.hk.common.core.mybatis.service.BatchServiceImpl;
+import com.hk.common.core.mybatis.service.BaseServiceImpl;
 import com.hk.job.admin.util.I18nUtil;
 import com.hk.job.core.constant.ExecutorBlockStrategyEnum;
 import com.hk.job.core.glue.GlueTypeEnum;
@@ -41,7 +41,7 @@ import java.util.*;
  * @date 2026-09-14 00:00:00
  */
 @Service
-public class JobServiceImpl extends BatchServiceImpl<JobInfoMapper, JobInfo> implements IJobService {
+public class JobServiceImpl extends BaseServiceImpl<JobInfoMapper, JobInfo> implements IJobService {
     private static final Logger logger = LoggerFactory.getLogger(JobServiceImpl.class);
 
     @Resource

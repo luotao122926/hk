@@ -8,7 +8,7 @@ import com.hk.algorithm.domain.enums.AlgorithmExecutionStatus;
 import com.hk.algorithm.mapper.AlgorithmExecutionLogMapper;
 import com.hk.algorithm.service.IAlgorithmExecutionService;
 import com.hk.common.core.exception.ServiceException;
-import com.hk.common.core.mybatis.service.BatchServiceImpl;
+import com.hk.common.core.mybatis.service.BaseServiceImpl;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,7 +23,7 @@ import java.util.List;
  */
 @Service
 public class AlgorithmExecutionServiceImpl
-        extends BatchServiceImpl<AlgorithmExecutionLogMapper, AlgorithmExecutionLog>
+        extends BaseServiceImpl<AlgorithmExecutionLogMapper, AlgorithmExecutionLog>
         implements IAlgorithmExecutionService {
     /**
      * 算法执行配置。

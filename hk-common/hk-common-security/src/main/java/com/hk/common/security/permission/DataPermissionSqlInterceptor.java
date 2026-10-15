@@ -42,11 +42,15 @@ public class DataPermissionSqlInterceptor implements Interceptor {
     public Object intercept(Invocation invocation) throws Throwable {
         Object[] args = invocation.getArgs();
         MappedStatement statement = (MappedStatement) args[0];
-        if (!DataPermissionContext.isActive() || statement.getSqlCommandType() != SqlCommandType.SELECT) {
+        DataPermissionContext.QueryScope scope = DataPermissionContext.currentQuery();
+        if (statement.getSqlCommandType() != SqlCommandType.SELECT
+                || scope == null || scope.configuration != statement.getConfiguration()
+                || !scope.statementId.equals(statement.getId())) {
             return invocation.proceed();
         }
         BoundSql original = args.length == 6 ? (BoundSql) args[5] : statement.getBoundSql(args[1]);
-        BoundSql rewritten = rewriter.rewrite(statement.getConfiguration(), original, statement.getResultMaps());
+        BoundSql rewritten = DataPermissionSqlUtils.rewrite(statement, original, rewriter);
+        scope.executed = true;
         if (rewritten == original) {
             return invocation.proceed();
         }
@@ -74,4 +78,5 @@ public class DataPermissionSqlInterceptor implements Interceptor {
         }
         return invocation.proceed();
     }
+
 }

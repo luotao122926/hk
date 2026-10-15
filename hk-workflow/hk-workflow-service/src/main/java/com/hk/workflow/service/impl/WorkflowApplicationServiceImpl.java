@@ -8,7 +8,7 @@ import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.hk.common.core.exception.ServiceException;
-import com.hk.common.core.mybatis.service.BatchServiceImpl;
+import com.hk.common.core.mybatis.service.BaseServiceImpl;
 import com.hk.workflow.core.enums.WorkflowAction;
 import com.hk.workflow.core.enums.WorkflowApplicationStatus;
 import com.hk.workflow.core.enums.WorkflowNodeType;
@@ -54,7 +54,7 @@ import java.util.stream.Collectors;
  * @date 2026-10-13 15:18:19
  */
 @Service
-public class WorkflowApplicationServiceImpl extends BatchServiceImpl<WorkflowApplicationMapper, WorkflowApplication>
+public class WorkflowApplicationServiceImpl extends BaseServiceImpl<WorkflowApplicationMapper, WorkflowApplication>
         implements IWorkflowApplicationService {
 
     private final IWorkflowApplicationDataService dataService;

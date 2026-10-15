@@ -12,7 +12,6 @@ import com.hk.common.core.web.page.TableDataInfo;
 import com.hk.common.log.annotation.Log;
 import com.hk.common.log.enums.BusinessType;
 import com.hk.common.security.utils.SecurityUtils;
-import com.hk.common.security.permission.DataPermission;
 import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -41,7 +40,6 @@ public class ItemController extends BaseController {
      * @return 分页物料主数据
      */
     @GetMapping("/list")
-    @DataPermission
     public TableDataInfo list(ItemDTO query) {
         startPage();
         List<ItemVO> list = itemService.selectItemList(query);
@@ -54,7 +52,6 @@ public class ItemController extends BaseController {
      * @return 可选物料列表
      */
     @GetMapping("/options")
-    @DataPermission
     public AjaxResult<?> options() {
         return success(itemService.selectItemOptions());
     }
@@ -65,7 +62,6 @@ public class ItemController extends BaseController {
      * @return 物料下拉选项
      */
     @GetMapping("/labelValueOptions")
-    @DataPermission
     public AjaxResult<?> labelValueOptions() {
         List<LabelValue<Long>> options = itemService.selectItemOptions().stream()
                 .map(item -> new LabelValue<>(item.getMaterialName(), item.getId()))
@@ -80,9 +76,11 @@ public class ItemController extends BaseController {
      * @return 物料主数据详情
      */
     @GetMapping("/getInfo/{id}")
-    @DataPermission
     public AjaxResult<?> getInfo(@PathVariable Long id) {
-        return success(itemConvert.toVo(itemService.getById(id)));
+        ItemDTO query = new ItemDTO();
+        query.setId(id);
+        List<ItemVO> items = itemService.selectItemList(query);
+        return success(items.isEmpty() ? null : items.get(0));
     }
 
     /**

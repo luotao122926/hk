@@ -6,7 +6,7 @@ import com.hk.basicdata.domain.vo.ProductionLineVO;
 import com.hk.basicdata.convert.ProductionLineConvert;
 import com.hk.basicdata.mapper.ProductionLineMapper;
 import com.hk.basicdata.service.IProductionLineService;
-import com.hk.common.core.mybatis.service.BatchServiceImpl;
+import com.hk.common.core.mybatis.service.BaseServiceImpl;
 import com.hk.common.core.utils.StringUtils;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
@@ -21,7 +21,7 @@ import java.util.List;
  * @date 2026-08-18 00:00:00
  */
 @Service
-public class ProductionLineServiceImpl extends BatchServiceImpl<ProductionLineMapper, ProductionLine>
+public class ProductionLineServiceImpl extends BaseServiceImpl<ProductionLineMapper, ProductionLine>
         implements IProductionLineService {
 
     @Resource

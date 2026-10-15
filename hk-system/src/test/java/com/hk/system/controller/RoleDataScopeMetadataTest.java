@@ -13,7 +13,6 @@ import com.hk.system.mapper.ColumnMapper;
 import com.hk.system.mapper.PageMapper;
 import com.hk.system.mapper.RoleMapper;
 import com.hk.system.mapper.RolePageMapper;
-import com.hk.system.mapper.RoleColumnMapper;
 import com.hk.system.service.IRoleService;
 import com.hk.system.service.impl.DataScopeServiceImpl;
 import org.junit.jupiter.api.BeforeAll;
@@ -74,11 +73,6 @@ class RoleDataScopeMetadataTest {
     private RolePageMapper rolePageMapper;
 
     /**
-     * 列授权查询。
-     */
-    private RoleColumnMapper roleColumnMapper;
-
-    /**
      * 装配元数据查询所需的依赖。
      */
     @BeforeEach
@@ -87,11 +81,9 @@ class RoleDataScopeMetadataTest {
         pageService = mock(PageMapper.class);
         columnService = mock(ColumnMapper.class);
         rolePageMapper = mock(RolePageMapper.class);
-        roleColumnMapper = mock(RoleColumnMapper.class);
         RoleMapper roleMapper = mock(RoleMapper.class);
         when(roleMapper.selectById(2L)).thenReturn(new Role(2L));
         when(rolePageMapper.selectDataScopePageIds(2L)).thenReturn(List.of(10L, 20L));
-        when(roleColumnMapper.selectDataScopeColumnIds(2L)).thenReturn(List.of(30L, 40L));
         DataScopeServiceImpl service = new DataScopeServiceImpl();
         PageConvert pageConvert = mock(PageConvert.class);
         ColumnConvert columnConvert = mock(ColumnConvert.class);
@@ -99,7 +91,6 @@ class RoleDataScopeMetadataTest {
         ReflectionTestUtils.setField(service, "columnMapper", columnService);
         ReflectionTestUtils.setField(service, "roleMapper", roleMapper);
         ReflectionTestUtils.setField(service, "rolePageMapper", rolePageMapper);
-        ReflectionTestUtils.setField(service, "roleColumnMapper", roleColumnMapper);
         ReflectionTestUtils.setField(service, "pageConvert", pageConvert);
         ReflectionTestUtils.setField(service, "resourceColumnConvert", columnConvert);
         ReflectionTestUtils.setField(controller, "dataScopeService", service);
@@ -109,7 +100,7 @@ class RoleDataScopeMetadataTest {
     }
 
     /**
-     * 验证页面与列只按角色授权限制，不依赖固定路由或字段清单。
+     * 验证页面按角色授权限制，字段按页面和有效类型查询，不依赖列展示授权。
      */
     @Test
     void queriesAuthorizedPagesAndColumnsWithoutRouteMapping() {
@@ -131,15 +122,13 @@ class RoleDataScopeMetadataTest {
         verify(pageService).selectList(pageCaptor.capture());
         verify(columnService).selectList(columnCaptor.capture());
         verify(rolePageMapper).selectDataScopePageIds(2L);
-        verify(roleColumnMapper).selectDataScopeColumnIds(2L);
         assertTrue(pageCaptor.getValue().getSqlSegment().contains("page_id IN"));
-        assertTrue(columnCaptor.getValue().getSqlSegment().contains("column_id IN"));
+        assertFalse(columnCaptor.getValue().getSqlSegment().contains("column_id IN"));
         assertFalse(pageCaptor.getValue().getSqlSegment().contains("path IN"));
         assertTrue(pageCaptor.getValue().getSqlSegment().contains("status"));
         assertTrue(columnCaptor.getValue().getSqlSegment().contains("page_id IN"));
         assertFalse(columnCaptor.getValue().getSqlSegment().contains("column_code IN"));
         assertTrue(parameters(columnCaptor.getValue()).containsAll(List.of(10L, 20L)));
-        assertTrue(parameters(columnCaptor.getValue()).containsAll(List.of(30L, 40L)));
         assertFalse(parameters(columnCaptor.getValue()).contains("DATA_INTERVAL"));
         assertFalse(result.containsKey("resources"));
     }
@@ -167,22 +156,20 @@ class RoleDataScopeMetadataTest {
         Map<String, Object> result = controller.dataScopeMetadata(2L).getData();
         verify(pageService, never()).selectList(any(Wrapper.class));
         verify(columnService, never()).selectList(any(Wrapper.class));
-        verify(roleColumnMapper, never()).selectDataScopeColumnIds(2L);
         assertFalse(result.containsKey("resources"));
     }
 
     /**
-     * 验证只有页面授权且没有列授权时不查询全量列。
+     * 验证有页面授权时始终查询该页面内有效字段，不查询角色列展示权限。
      */
     @Test
-    void returnsPageWithoutColumnsWhenNoColumnGrantsExist() {
+    void loadsPageColumnsIndependentlyOfDisplayGrants() {
         Page page = new Page();
         page.setPageId(10L);
         page.setPath("items");
         when(pageService.selectList(any(Wrapper.class))).thenReturn(List.of(page));
-        when(roleColumnMapper.selectDataScopeColumnIds(2L)).thenReturn(List.of());
         Map<String, Object> result = controller.dataScopeMetadata(2L).getData();
-        verify(columnService, never()).selectList(any(Wrapper.class));
+        verify(columnService).selectList(any(Wrapper.class));
         assertFalse(result.containsKey("resources"));
         assertEquals(List.of(), result.get("columns"));
     }

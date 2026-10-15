@@ -1,7 +1,7 @@
 package com.hk.system.service.impl;
 
 import com.hk.common.core.exception.ServiceException;
-import com.hk.common.core.mybatis.service.BatchServiceImpl;
+import com.hk.common.core.mybatis.service.BaseServiceImpl;
 import com.hk.system.domain.MenuPage;
 import com.hk.system.domain.Page;
 import com.hk.system.domain.dto.PageDTO;
@@ -23,7 +23,7 @@ import java.util.stream.Collectors;
  * @date 2026-08-11 10:21:00
  */
 @Service
-public class PageServiceImpl extends BatchServiceImpl<PageMapper, Page> implements IPageService {
+public class PageServiceImpl extends BaseServiceImpl<PageMapper, Page> implements IPageService {
     @Resource
     private PageMapper pageMapper;
 

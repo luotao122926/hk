@@ -7,7 +7,7 @@ import com.hk.basicdata.convert.OrganizationConvert;
 import com.hk.basicdata.mapper.OrganizationMapper;
 import com.hk.basicdata.service.IOrganizationService;
 import com.hk.common.core.exception.ServiceException;
-import com.hk.common.core.mybatis.service.BatchServiceImpl;
+import com.hk.common.core.mybatis.service.BaseServiceImpl;
 import com.hk.common.core.utils.StringUtils;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
@@ -23,7 +23,7 @@ import java.util.stream.Collectors;
  * @date 2026-08-18 16:26:00
  */
 @Service
-public class OrganizationServiceImpl extends BatchServiceImpl<OrganizationMapper, Organization>
+public class OrganizationServiceImpl extends BaseServiceImpl<OrganizationMapper, Organization>
         implements IOrganizationService {
 
     @Resource

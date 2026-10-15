@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.metadata.TableInfo;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.model.DataScopePermissionBranch;
+import com.hk.common.core.model.DataScopePermission;
 import com.hk.common.core.model.DataPermissionConditionSnapshot;
 import com.hk.common.security.enums.DataPermissionOperator;
 import com.hk.common.security.enums.DataPermissionValueType;
@@ -28,8 +29,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Set;
-import java.util.stream.Collectors;
 import java.util.function.Function;
 
 /**
@@ -124,7 +123,8 @@ public class DataPermissionSqlRewriter {
                 }
                 prefix = DataPermissionQueryFields.prefix(table);
                 fields = new DataPermissionQueryFields(select, resultMaps);
-                resolver = fields::resolve;
+                resolver = property -> fieldExpressions.containsKey(property)
+                        ? fieldExpressions.get(property) : fields.resolve(property);
             } else {
                 resource = TableInfoHelper.getTableInfo(mainEntity);
                 if (resource == null) {
@@ -142,11 +142,18 @@ public class DataPermissionSqlRewriter {
                     throw new ServiceException("业务权限工具的实体与查询主表不一致");
                 }
                 prefix = mainAlias;
-                fields = new DataPermissionQueryFields(select);
+                boolean automaticFields = select.getFromItem() instanceof Table
+                        && (select.getJoins() == null || select.getJoins().stream()
+                        .allMatch(join -> join.getRightItem() instanceof Table));
+                fields = automaticFields ? new DataPermissionQueryFields(select, resultMaps)
+                        : new DataPermissionQueryFields(select);
                 resolver = property -> {
                     DataPermissionMetadata.validateProperty(property);
                     String expression = fieldExpressions.get(property);
                     if (expression == null || expression.isBlank()) {
+                        if (automaticFields) {
+                            return fields.resolve(property);
+                        }
                         throw new ServiceException("业务 SQL 权限工具缺少字段映射：" + property);
                     }
                     return expression;
@@ -182,7 +189,7 @@ public class DataPermissionSqlRewriter {
                     predicates.add(scope(configuration, mappings, values, prefix, resource, branch, user));
                 }
                 for (DataPermissionConditionSnapshot condition : branch.getConditions()) {
-                    predicates.add(condition(configuration, mappings, values, resolver, branch.getPageId(), condition, user));
+                    predicates.add(condition(configuration, mappings, values, resolver, DataPermissionContext.getPageId(), condition, user));
                 }
                 alternatives.add("(" + (predicates.isEmpty() ? "1 = 1" : String.join(" and ", predicates)) + ")");
             }
@@ -217,6 +224,9 @@ public class DataPermissionSqlRewriter {
         }
         if (!Objects.equals(user.getUserid(), user.getDataPermission().getUserId())) {
             throw new ServiceException("数据权限登录快照与当前用户不匹配，请重新登录");
+        }
+        if (!Objects.equals(user.getDataPermission().getFormatVersion(), DataScopePermission.CURRENT_FORMAT_VERSION)) {
+            throw new ServiceException("数据权限登录快照格式已更新，请重新登录");
         }
         return user;
     }
@@ -285,7 +295,7 @@ public class DataPermissionSqlRewriter {
     }
 
     /**
-     * 从登录快照按当前页面选择具体范围或默认范围，保持角色分支独立。
+     * 每条主规则始终保留部门范围，仅筛选当前页面的字段条件，不按角色覆盖其他规则。
      *
      * @param user 登录用户
      * @return 当前页面的授权分支集合
@@ -294,14 +304,20 @@ public class DataPermissionSqlRewriter {
     public List<DataScopePermissionBranch> resolveBranches(LoginUser user) {
         List<DataScopePermissionBranch> all = user.getDataPermission().getBranches();
         Long pageId = DataPermissionContext.getPageId();
-        if (pageId == null && all.stream().anyMatch(branch -> branch.getPageId() != null)) {
+        if (pageId == null && all.stream().anyMatch(branch -> !branch.getConditions().isEmpty())) {
             throw new ServiceException("请提供完整的页面权限上下文");
         }
-        Set<Long> specificRoles = all.stream()
-                .filter(branch -> pageId != null && pageId.equals(branch.getPageId()))
-                .map(DataScopePermissionBranch::getRoleId).collect(Collectors.toSet());
-        return all.stream().filter(branch -> (pageId != null && pageId.equals(branch.getPageId()))
-                || (branch.getPageId() == null && !specificRoles.contains(branch.getRoleId()))).toList();
+        return all.stream().map(branch -> {
+            DataScopePermissionBranch selected = new DataScopePermissionBranch();
+            selected.setRoleId(branch.getRoleId());
+            selected.setUserId(branch.getUserId());
+            selected.setAllData(branch.isAllData());
+            selected.setSelfData(branch.isSelfData());
+            selected.setDeptIds(branch.getDeptIds());
+            selected.setConditions(branch.getConditions().stream()
+                    .filter(condition -> Objects.equals(pageId, condition.getPageId())).toList());
+            return selected;
+        }).toList();
     }
 
     /**

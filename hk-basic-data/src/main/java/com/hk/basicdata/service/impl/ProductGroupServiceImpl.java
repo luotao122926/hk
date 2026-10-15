@@ -7,7 +7,7 @@ import com.hk.basicdata.convert.ProductGroupConvert;
 import com.hk.basicdata.mapper.ProductGroupMapper;
 import com.hk.basicdata.service.IProductGroupService;
 import com.hk.common.core.exception.ServiceException;
-import com.hk.common.core.mybatis.service.BatchServiceImpl;
+import com.hk.common.core.mybatis.service.BaseServiceImpl;
 import com.hk.common.core.utils.StringUtils;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
@@ -22,7 +22,7 @@ import java.util.List;
  * @date 2026-08-18 16:47:34
  */
 @Service
-public class ProductGroupServiceImpl extends BatchServiceImpl<ProductGroupMapper, ProductGroup>
+public class ProductGroupServiceImpl extends BaseServiceImpl<ProductGroupMapper, ProductGroup>
         implements IProductGroupService {
 
     @Resource

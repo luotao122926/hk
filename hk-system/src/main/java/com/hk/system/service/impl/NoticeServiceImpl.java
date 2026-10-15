@@ -1,7 +1,7 @@
 package com.hk.system.service.impl;
 
 import com.hk.common.core.exception.ServiceException;
-import com.hk.common.core.mybatis.service.BatchServiceImpl;
+import com.hk.common.core.mybatis.service.BaseServiceImpl;
 import com.hk.system.api.domain.dto.SystemNoticePublishDTO;
 import com.hk.system.domain.Notice;
 import com.hk.system.mapper.NoticeMapper;
@@ -23,7 +23,7 @@ import java.util.Locale;
  * @date 2026-09-23 13:49:21
  */
 @Service
-public class NoticeServiceImpl extends BatchServiceImpl<NoticeMapper, Notice> implements INoticeService {
+public class NoticeServiceImpl extends BaseServiceImpl<NoticeMapper, Notice> implements INoticeService {
 
     /**
      * 通知正常状态。

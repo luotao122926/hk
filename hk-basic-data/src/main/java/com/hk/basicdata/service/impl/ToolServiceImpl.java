@@ -6,7 +6,7 @@ import com.hk.basicdata.domain.vo.ToolVO;
 import com.hk.basicdata.convert.ToolConvert;
 import com.hk.basicdata.mapper.ToolMapper;
 import com.hk.basicdata.service.IToolService;
-import com.hk.common.core.mybatis.service.BatchServiceImpl;
+import com.hk.common.core.mybatis.service.BaseServiceImpl;
 import com.hk.common.core.utils.StringUtils;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
@@ -21,7 +21,7 @@ import java.util.List;
  * @date 2026-08-19 11:40:00
  */
 @Service
-public class ToolServiceImpl extends BatchServiceImpl<ToolMapper, Tool> implements IToolService {
+public class ToolServiceImpl extends BaseServiceImpl<ToolMapper, Tool> implements IToolService {
 
     @Resource
     private ToolMapper toolMapper;

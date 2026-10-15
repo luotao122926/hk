@@ -2,7 +2,7 @@ package com.hk.system.service.impl;
 
 import com.hk.common.core.constant.UserConstants;
 import com.hk.common.core.exception.ServiceException;
-import com.hk.common.core.mybatis.service.BatchServiceImpl;
+import com.hk.common.core.mybatis.service.BaseServiceImpl;
 import com.hk.common.core.utils.SpringUtils;
 import com.hk.common.core.utils.StringUtils;
 import com.hk.common.core.utils.bean.BeanValidators;
@@ -21,7 +21,6 @@ import jakarta.validation.Validator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
-import com.hk.common.security.permission.DataPermission;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 
@@ -38,7 +37,7 @@ import java.util.stream.Collectors;
  * @author hk
  */
 @Service
-public class UserServiceImpl extends BatchServiceImpl<UserMapper, User> implements IUserService {
+public class UserServiceImpl extends BaseServiceImpl<UserMapper, User> implements IUserService {
     private static final Logger log = LoggerFactory.getLogger(UserServiceImpl.class);
 
     @Resource
@@ -166,9 +165,8 @@ public class UserServiceImpl extends BatchServiceImpl<UserMapper, User> implemen
      * @return 用户信息集合信息
      */
     @Override
-    @DataPermission
     public List<User> selectUserList(UserDTO query) {
-        return userMapper.selectUserList(query);
+        return queryWithDataPermission(UserMapper.class, "selectUserList", () -> userMapper.selectUserList(query));
     }
 
     /**

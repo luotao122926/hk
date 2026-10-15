@@ -16,12 +16,7 @@ import java.util.Set;
 public class DataScopePermissionBranch implements Serializable {
 
     /**
-     * 页面标识；空值表示默认部门范围。
-     */
-    private Long pageId;
-
-    /**
-     * 角色标识，用于同角色具体规则覆盖默认规则。
+     * 角色标识，每条主规则独立保留部门范围与各页面的字段条件。
      */
     private Long roleId;
 
@@ -46,18 +41,9 @@ public class DataScopePermissionBranch implements Serializable {
     private Set<Long> deptIds = new LinkedHashSet<>();
 
     /**
-     * 字段值过滤条件。
+     * 各页面的字段值过滤条件，查询时只使用当前页面的条件。
      */
     private List<DataPermissionConditionSnapshot> conditions = new ArrayList<>();
-
-    /**
-     * 获取页面标识。
-     *
-     * @return 页面标识
-     */
-    public Long getPageId() {
-        return pageId;
-    }
 
     /**
      * 获取角色标识。
@@ -93,15 +79,6 @@ public class DataScopePermissionBranch implements Serializable {
      */
     public void setConditions(List<DataPermissionConditionSnapshot> conditions) {
         this.conditions = conditions == null ? new ArrayList<>() : conditions;
-    }
-
-    /**
-     * 设置页面标识。
-     *
-     * @param pageId 页面标识
-     */
-    public void setPageId(Long pageId) {
-        this.pageId = pageId;
     }
 
     /**

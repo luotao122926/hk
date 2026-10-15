@@ -1,6 +1,6 @@
 package com.hk.system.service.impl;
 
-import com.hk.common.core.mybatis.service.BatchServiceImpl;
+import com.hk.common.core.mybatis.service.BaseServiceImpl;
 import com.hk.common.core.utils.StringUtils;
 import com.hk.common.message.core.enums.MessageChannelType;
 import com.hk.common.message.core.enums.MessageConsumeMode;
@@ -37,7 +37,7 @@ import static com.hk.common.message.core.constant.MessageCoreConstants.CONSUME_S
  * @date 2026-07-29 16:20:00
  */
 @Service
-public class MessageServiceImpl extends BatchServiceImpl<MessageTemplateMapper, MessageTemplate>
+public class MessageServiceImpl extends BaseServiceImpl<MessageTemplateMapper, MessageTemplate>
         implements IMessageService {
     /**
      * 模板数据访问接口。

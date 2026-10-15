@@ -20,6 +20,15 @@ export var ApiDataSourceParamSource;
     ApiDataSourceParamSource["CONTEXT"] = "CONTEXT";
     ApiDataSourceParamSource["ROUTE"] = "ROUTE";
 })(ApiDataSourceParamSource || (ApiDataSourceParamSource = {}));
+/** 部门数据权限范围，与后端 DeptDataScope 的稳定编码一致。 */
+export var DeptDataScope;
+(function (DeptDataScope) {
+    DeptDataScope["ALL"] = "1";
+    DeptDataScope["CUSTOM"] = "2";
+    DeptDataScope["DEPT"] = "3";
+    DeptDataScope["DEPT_AND_CHILD"] = "4";
+    DeptDataScope["SELF"] = "5";
+})(DeptDataScope || (DeptDataScope = {}));
 /** 数据权限过滤值的取值来源。 */
 export var DataPermissionValueType;
 (function (DataPermissionValueType) {

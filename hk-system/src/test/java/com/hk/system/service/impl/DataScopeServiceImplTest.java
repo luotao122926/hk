@@ -1,5 +1,6 @@
 package com.hk.system.service.impl;
 
+import com.hk.common.core.enums.DeptDataScope;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.system.convert.DataScopeColumnConvert;
 import com.hk.system.convert.DataScopeConvert;
@@ -19,7 +20,6 @@ import com.hk.system.mapper.DeptMapper;
 import com.hk.system.mapper.PageMapper;
 import com.hk.system.mapper.RoleMapper;
 import com.hk.system.mapper.RolePageMapper;
-import com.hk.system.mapper.RoleColumnMapper;
 import com.hk.system.mapper.UserRoleMapper;
 import com.hk.system.mapper.UserMapper;
 import org.junit.jupiter.api.BeforeEach;
@@ -96,11 +96,8 @@ class DataScopeServiceImplTest {
         ReflectionTestUtils.setField(service, "columnScopeMapper", conditionMapper);
         ReflectionTestUtils.setField(service, "roleMapper", roleMapper);
         RolePageMapper rolePageMapper = mock(RolePageMapper.class);
-        RoleColumnMapper roleColumnMapper = mock(RoleColumnMapper.class);
         when(rolePageMapper.selectDataScopePageIds(2L)).thenReturn(List.of(10L));
-        when(roleColumnMapper.selectDataScopeColumnIds(2L)).thenReturn(List.of(20L));
         ReflectionTestUtils.setField(service, "rolePageMapper", rolePageMapper);
-        ReflectionTestUtils.setField(service, "roleColumnMapper", roleColumnMapper);
         ReflectionTestUtils.setField(service, "pageMapper", pageMapper);
         ReflectionTestUtils.setField(service, "columnMapper", columnMapper);
         ReflectionTestUtils.setField(service, "deptMapper", mock(DeptMapper.class));
@@ -108,10 +105,10 @@ class DataScopeServiceImplTest {
     }
 
     /**
-     * 验证主表主键回填后才为条件设置外键并写入条件表。
+     * 仅有页面授权、没有列展示授权时仍可保存字段条件，先回填主键再写入子表。
      */
     @Test
-    void savesConditionsAfterGeneratedScopeId() {
+    void savesPageConditionsWithoutColumnDisplayGrants() {
         Role role = new Role();
         role.setRoleId(2L);
         when(roleMapper.selectOne(any())).thenReturn(role);
@@ -126,12 +123,12 @@ class DataScopeServiceImplTest {
         column.setColumnCode("customBusinessStatus");
         column.setDataType("STRING");
         column.setStatus("0");
-        when(columnMapper.selectByIds(any())).thenReturn(List.of(column));
+        when(columnMapper.selectList(any())).thenReturn(List.of(column));
         when(scopeMapper.selectList(any())).thenReturn(List.of());
 
         DataScopeDTO request = new DataScopeDTO();
         request.setScopeName("物料已发布");
-        request.setDataScope("1");
+        request.setDataScope(DeptDataScope.ALL.getCode());
         DataScopeColumnDTO condition = new DataScopeColumnDTO();
         condition.setPageId(10L);
         condition.setColumnId(20L);
@@ -175,7 +172,7 @@ class DataScopeServiceImplTest {
         when(pageMapper.selectByIds(any())).thenReturn(List.of(page));
         DataScopeDTO request = new DataScopeDTO();
         request.setScopeName("未授权条件");
-        request.setDataScope("1");
+        request.setDataScope(DeptDataScope.ALL.getCode());
         DataScopeColumnDTO condition = new DataScopeColumnDTO();
         condition.setPageId(10L);
         condition.setColumnId(100L);
@@ -195,7 +192,7 @@ class DataScopeServiceImplTest {
         when(roleMapper.selectOne(any())).thenReturn(new Role(3L));
         DataScopeDTO request = new DataScopeDTO();
         request.setScopeName("本人数据");
-        request.setDataScope("5");
+        request.setDataScope(DeptDataScope.SELF.getCode());
         DataScopeConvert convert = mock(DataScopeConvert.class);
         when(convert.toEntity(request)).thenReturn(new DataScope());
         ReflectionTestUtils.setField(service, "scopeConvert", convert);
@@ -207,15 +204,15 @@ class DataScopeServiceImplTest {
 
         assertEquals(1, service.replaceRoleDataScope(3L, List.of(request)));
         verify(pageMapper, never()).selectByIds(any());
-        verify(columnMapper, never()).selectByIds(any());
+        verify(columnMapper, never()).selectList(any());
         verify(conditionMapper, never()).batchInsert(any());
     }
 
     /**
-     * 删除最后一个页面引用时，停用空规则及同角色默认规则，避免扩大授权。
+     * 删除最后一个页面引用时仅停用被清空规则，不修改同角色其他独立的部门规则。
      */
     @Test
-    void removingLastPageConditionDisablesEmptyAndDefaultRules() {
+    void removingLastPageConditionDisablesOnlyTheAffectedRule() {
         DataScopeColumn condition = new DataScopeColumn();
         condition.setId(11L);
         condition.setDataScopeId(21L);
@@ -233,7 +230,8 @@ class DataScopeServiceImplTest {
         deletion.verify(scopeMapper).batchUpdate(any());
         ArgumentCaptor<Collection<DataScope>> updated = ArgumentCaptor.forClass(Collection.class);
         verify(scopeMapper).batchUpdate(updated.capture());
-        assertEquals(Set.of(21L, 22L), updated.getValue().stream().map(DataScope::getId).collect(java.util.stream.Collectors.toSet()));
+        assertEquals(Set.of(21L), updated.getValue().stream().map(DataScope::getId).collect(java.util.stream.Collectors.toSet()));
+        assertEquals("0", defaultRule.getStatus());
         assertTrue(updated.getValue().stream().allMatch(rule -> "1".equals(rule.getStatus())));
     }
 
@@ -252,7 +250,7 @@ class DataScopeServiceImplTest {
     }
 
     /**
-     * 登录加载按页面隔离同一字段的条件，不把不同页面合并成同一授权分支。
+     * 登录按主规则保存完整范围与各页面条件，字段相同但页面不同的条件不能被去重。
      */
     @Test
     void loadsLoginConditionsGroupedByPage() {
@@ -268,7 +266,7 @@ class DataScopeServiceImplTest {
         when(userRoleMapper.selectList(any())).thenReturn(List.of(userRole));
         when(roleMapper.selectList(any())).thenReturn(List.of(new Role(2L)));
         DataScope scope = scope(42L, 2L);
-        scope.setDataScope("1");
+        scope.setDataScope(DeptDataScope.ALL.getCode());
         when(scopeMapper.selectList(any())).thenReturn(List.of(scope));
         DataScopeColumn first = new DataScopeColumn();
         first.setDataScopeId(42L);
@@ -290,11 +288,31 @@ class DataScopeServiceImplTest {
 
         var snapshot = service.getDataScope(99L);
 
-        assertEquals(2, snapshot.getBranches().size());
-        assertEquals(10L, snapshot.getBranches().get(0).getPageId());
+        assertEquals(1, snapshot.getBranches().size());
+        assertTrue(snapshot.getBranches().get(0).isAllData());
+        assertEquals(2, snapshot.getBranches().get(0).getConditions().size());
+        assertEquals(10L, snapshot.getBranches().get(0).getConditions().get(0).getPageId());
         assertEquals(List.of("0"), snapshot.getBranches().get(0).getConditions().get(0).getValues());
-        assertEquals(30L, snapshot.getBranches().get(1).getPageId());
-        assertEquals(List.of("1"), snapshot.getBranches().get(1).getConditions().get(0).getValues());
+        assertEquals(30L, snapshot.getBranches().get(0).getConditions().get(1).getPageId());
+        assertEquals(List.of("1"), snapshot.getBranches().get(0).getConditions().get(1).getValues());
+    }
+
+    /**
+     * 部门范围必须为有效编码，空值不能用于表达仅字段过滤。
+     */
+    @Test
+    void rejectsMissingOrInvalidDepartmentScopeBeforeReplacingRules() {
+        when(roleMapper.selectOne(any())).thenReturn(new Role(2L));
+        for (String code : new String[]{null, "", "0", "6", "ALL"}) {
+            DataScopeDTO request = new DataScopeDTO();
+            request.setScopeName("无效部门范围");
+            request.setDataScope(code);
+            ServiceException error = assertThrows(ServiceException.class,
+                    () -> service.replaceRoleDataScope(2L, List.of(request)));
+            assertTrue(error.getMessage().contains("有效的数据范围"));
+        }
+        verify(scopeMapper, never()).delete(any());
+        verify(scopeMapper, never()).batchInsert(any());
     }
 
     /**

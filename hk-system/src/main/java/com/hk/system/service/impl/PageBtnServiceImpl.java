@@ -1,6 +1,6 @@
 package com.hk.system.service.impl;
 
-import com.hk.common.core.mybatis.service.BatchServiceImpl;
+import com.hk.common.core.mybatis.service.BaseServiceImpl;
 import com.hk.system.domain.PageBtn;
 import com.hk.system.mapper.PageBtnMapper;
 import com.hk.system.service.IPageBtnService;
@@ -10,7 +10,7 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 
 @Service
-public class PageBtnServiceImpl extends BatchServiceImpl<PageBtnMapper, PageBtn>
+public class PageBtnServiceImpl extends BaseServiceImpl<PageBtnMapper, PageBtn>
         implements IPageBtnService {
     @Resource
     private PageBtnMapper pageBtnMapper;

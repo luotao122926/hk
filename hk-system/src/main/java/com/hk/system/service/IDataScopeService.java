@@ -27,7 +27,7 @@ public interface IDataScopeService extends IService<DataScope> {
     List<DataScopeVO> selectByRoleId(Long roleId);
 
     /**
-     * 查询角色已授权且支持过滤的页面、列元数据。
+     * 查询角色已授权页面及页面内支持过滤的有效列，不受角色列展示权限限制。
      *
      * @param roleId 被配置角色标识
      * @return 页面、列及可信资源映射

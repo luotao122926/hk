@@ -4,7 +4,7 @@ import com.hk.workflow.constant.WorkflowPersistenceConstants;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.hk.common.core.exception.ServiceException;
-import com.hk.common.core.mybatis.service.BatchServiceImpl;
+import com.hk.common.core.mybatis.service.BaseServiceImpl;
 import com.hk.common.security.utils.SecurityUtils;
 import com.hk.workflow.convert.WorkflowProcessVersionConvert;
 import com.hk.workflow.domain.WorkflowBusinessDefinition;
@@ -36,7 +36,7 @@ import java.util.Objects;
  * @date 2026-10-13 15:18:19
  */
 @Service
-public class WorkflowProcessVersionServiceImpl extends BatchServiceImpl<WorkflowProcessVersionMapper, WorkflowProcessVersion>
+public class WorkflowProcessVersionServiceImpl extends BaseServiceImpl<WorkflowProcessVersionMapper, WorkflowProcessVersion>
         implements IWorkflowProcessVersionService {
 
     private final IWorkflowBusinessDefinitionService businessDefinitionService;

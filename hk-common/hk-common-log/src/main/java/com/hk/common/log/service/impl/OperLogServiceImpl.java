@@ -1,6 +1,6 @@
 package com.hk.common.log.service.impl;
 
-import com.hk.common.core.mybatis.service.BatchServiceImpl;
+import com.hk.common.core.mybatis.service.BaseServiceImpl;
 import com.hk.common.log.domain.OperLog;
 import com.hk.common.log.domain.dto.OperLogDTO;
 import com.hk.common.log.domain.vo.OperLogVO;
@@ -18,7 +18,7 @@ import java.util.List;
  * @date 2026-09-02 00:00:00
  */
 @Service
-public class OperLogServiceImpl extends BatchServiceImpl<OperLogMapper, OperLog> implements IOperLogService {
+public class OperLogServiceImpl extends BaseServiceImpl<OperLogMapper, OperLog> implements IOperLogService {
 
     @Resource
     private OperLogMapper operLogMapper;

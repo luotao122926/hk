@@ -1,6 +1,6 @@
 package com.hk.integration.service.impl;
 
-import com.hk.common.core.mybatis.service.BatchServiceImpl;
+import com.hk.common.core.mybatis.service.BaseServiceImpl;
 import com.hk.integration.domain.IntegrationLogRecord;
 import com.hk.integration.domain.dto.IntegrationLogRecordDTO;
 import com.hk.integration.mapper.IntegrationLogRecordMapper;
@@ -18,7 +18,7 @@ import java.util.List;
  */
 @Service
 public class IntegrationLogRecordServiceImpl
-        extends BatchServiceImpl<IntegrationLogRecordMapper, IntegrationLogRecord>
+        extends BaseServiceImpl<IntegrationLogRecordMapper, IntegrationLogRecord>
         implements IntegrationLogRecordService {
 
     /**

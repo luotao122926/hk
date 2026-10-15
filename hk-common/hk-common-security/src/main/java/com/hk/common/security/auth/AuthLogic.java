@@ -1,30 +1,24 @@
 package com.hk.common.security.auth;
 
 import com.hk.common.core.exception.auth.NotLoginException;
-import com.hk.common.core.exception.auth.NotRoleException;
 import com.hk.common.core.utils.SpringUtils;
-import com.hk.common.core.utils.StringUtils;
-import com.hk.common.security.annotation.Logical;
-import com.hk.common.security.annotation.RequiresRoles;
 import com.hk.common.security.service.TokenService;
 import com.hk.common.security.utils.SecurityUtils;
 import com.hk.system.api.model.LoginUser;
-import org.springframework.util.PatternMatchUtils;
-
-import java.util.Collection;
-import java.util.HashSet;
-import java.util.Set;
 
 /**
- * 令牌认证与角色校验辅助类。
+ * 令牌认证与会话有效期校验辅助类。
  *
  * @author hk
- * @date 2026-08-26 11:08:39
+ * @date 2026-10-15 13:46:10
  */
 public class AuthLogic {
-    private static final String SUPER_ADMIN = "admin";
+
     public TokenService tokenService = SpringUtils.getBean(TokenService.class);
 
+    /**
+     * 注销当前请求携带的令牌。
+     */
     public void logout() {
         String token = SecurityUtils.getToken();
         if (token != null) {
@@ -32,14 +26,30 @@ public class AuthLogic {
         }
     }
 
+    /**
+     * 删除指定令牌对应的登录缓存。
+     *
+     * @param token 访问令牌
+     */
     public void logoutByToken(String token) {
         tokenService.delLoginUser(token);
     }
 
+    /**
+     * 校验当前请求是否已登录。
+     *
+     * @throws NotLoginException 令牌或登录上下文缺失时抛出
+     */
     public void checkLogin() {
         getLoginUser();
     }
 
+    /**
+     * 获取并校验当前请求的登录用户。
+     *
+     * @return 当前登录用户
+     * @throws NotLoginException 令牌或登录上下文缺失时抛出
+     */
     public LoginUser getLoginUser() {
         String token = SecurityUtils.getToken();
         if (token == null) {
@@ -52,64 +62,22 @@ public class AuthLogic {
         return loginUser;
     }
 
+    /**
+     * 根据令牌读取登录缓存。
+     *
+     * @param token 访问令牌
+     * @return 登录用户，缓存不存在时返回空
+     */
     public LoginUser getLoginUser(String token) {
         return tokenService.getLoginUser(token);
     }
 
+    /**
+     * 检查登录有效期并按现有阈值续期。
+     *
+     * @param loginUser 登录用户
+     */
     public void verifyLoginUserExpire(LoginUser loginUser) {
         tokenService.verifyToken(loginUser);
-    }
-
-    public boolean hasRole(String role) {
-        return hasRole(getRoleList(), role);
-    }
-
-    public void checkRole(String role) {
-        if (!hasRole(role)) {
-            throw new NotRoleException(role);
-        }
-    }
-
-    public void checkRole(RequiresRoles annotation) {
-        if (annotation.logical() == Logical.AND) {
-            checkRoleAnd(annotation.value());
-        }
-        else {
-            checkRoleOr(annotation.value());
-        }
-    }
-
-    public void checkRoleAnd(String... roles) {
-        Set<String> roleList = getRoleList();
-        for (String role : roles) {
-            if (!hasRole(roleList, role)) {
-                throw new NotRoleException(role);
-            }
-        }
-    }
-
-    public void checkRoleOr(String... roles) {
-        Set<String> roleList = getRoleList();
-        for (String role : roles) {
-            if (hasRole(roleList, role)) {
-                return;
-            }
-        }
-        if (roles.length > 0) {
-            throw new NotRoleException(roles);
-        }
-    }
-
-    public Set<String> getRoleList() {
-        try {
-            return getLoginUser().getRoles();
-        } catch (Exception e) {
-            return new HashSet<>();
-        }
-    }
-
-    public boolean hasRole(Collection<String> roles, String role) {
-        return roles.stream().filter(StringUtils::hasText)
-                .anyMatch(value -> SUPER_ADMIN.equals(value) || PatternMatchUtils.simpleMatch(value, role));
     }
 }

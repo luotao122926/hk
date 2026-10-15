@@ -3,11 +3,12 @@ package com.hk.common.security.permission;
 import com.hk.common.core.constant.SecurityConstants;
 import com.hk.common.core.context.SecurityContextHolder;
 import com.hk.common.core.exception.ServiceException;
+import org.apache.ibatis.session.Configuration;
 
 import java.util.Map;
 
 /**
- * 当前请求的数据权限启用标记上下文。
+ * 从用户上下文取得当前查询的页面权限，不维护接口级 SQL 启用状态。
  *
  * @author hk
  * @date 2026-10-14 13:30:00
@@ -15,37 +16,93 @@ import java.util.Map;
 public final class DataPermissionContext {
 
     /**
-     * 当前线程的数据权限启用深度。
+     * 当前线程正在执行的明确主查询，不向异步任务自动传播。
      */
-    private static final ThreadLocal<Integer> DEPTH = new ThreadLocal<>();
+    private static final ThreadLocal<QueryScope> QUERY_SCOPE = new ThreadLocal<>();
+
+    /**
+     * 单次主查询的定位及可信字段映射；外层作用域由调用方在 finally 中恢复。
+     *
+     * @author hk
+     * @date 2026-10-15 16:00:00
+     */
+    static final class QueryScope {
+
+        /**
+         * 主查询所属会话配置。
+         */
+        final Configuration configuration;
+
+        /**
+         * 完整主查询标识。
+         */
+        final String statementId;
+
+        /**
+         * 显式指定的主实体。
+         */
+        final Class<?> mainEntity;
+
+        /**
+         * 显式指定的查询层别名。
+         */
+        final String mainAlias;
+
+        /**
+         * 本次调用的只读字段映射。
+         */
+        final Map<String, String> fieldMappings;
+
+        /**
+         * 回调是否实际执行过目标查询，仅用于发现回调配置错误，不用于跳过后续过滤。
+         */
+        boolean executed;
+
+        /**
+         * 创建只在当前同步回调内有效的主查询作用域。
+         *
+         * @param configuration 所属会话配置
+         * @param statementId 完整主查询标识
+         * @param mainEntity 显式主实体
+         * @param mainAlias 显式查询层别名
+         * @param fieldMappings 后端字段表达式映射
+         */
+        QueryScope(Configuration configuration, String statementId, Class<?> mainEntity,
+                   String mainAlias, Map<String, String> fieldMappings) {
+            this.configuration = configuration;
+            this.statementId = statementId;
+            this.mainEntity = mainEntity;
+            this.mainAlias = mainAlias;
+            this.fieldMappings = fieldMappings;
+        }
+    }
+
+    /**
+     * 读取当前查询作用域，仅由权限执行器和拦截器使用。
+     *
+     * @return 当前作用域，未启用时为空
+     */
+    static QueryScope currentQuery() {
+        return QUERY_SCOPE.get();
+    }
+
+    /**
+     * 设置或恢复指定查询作用域，空值时移除线程状态。
+     *
+     * @param scope 当前作用域，空值表示清理
+     */
+    static void setQuery(QueryScope scope) {
+        if (scope == null) {
+            QUERY_SCOPE.remove();
+        } else {
+            QUERY_SCOPE.set(scope);
+        }
+    }
 
     /**
      * 禁止实例化线程上下文工具。
      */
     private DataPermissionContext() {
-    }
-
-    /**
-     * 启用当前接口的数据权限过滤。
-     */
-    public static void push() {
-        Integer depth = DEPTH.get();
-        DEPTH.set(depth == null ? 1 : depth + 1);
-    }
-
-    /**
-     * 退出当前启用范围，嵌套调用结束后仍保留外层启用状态。
-     */
-    public static void pop() {
-        Integer depth = DEPTH.get();
-        if (depth == null) {
-            return;
-        }
-        if (depth <= 1) {
-            DEPTH.remove();
-        } else {
-            DEPTH.set(depth - 1);
-        }
     }
 
     /**
@@ -77,12 +134,4 @@ public final class DataPermissionContext {
         throw new ServiceException("页面权限上下文不完整");
     }
 
-    /**
-     * 判断当前线程是否启用了数据权限。
-     *
-     * @return 当前接口已启用时返回 true
-     */
-    public static boolean isActive() {
-        return DEPTH.get() != null;
-    }
 }

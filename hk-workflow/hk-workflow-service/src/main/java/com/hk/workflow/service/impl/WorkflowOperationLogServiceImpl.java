@@ -8,7 +8,7 @@ import com.alibaba.fastjson2.JSON;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.hk.common.core.exception.ServiceException;
-import com.hk.common.core.mybatis.service.BatchServiceImpl;
+import com.hk.common.core.mybatis.service.BaseServiceImpl;
 import com.hk.workflow.domain.exception.DuplicateActionIdException;
 import com.hk.workflow.convert.WorkflowOperationLogConvert;
 import com.hk.workflow.core.command.WorkflowTaskActionCommand;
@@ -33,7 +33,7 @@ import java.util.List;
  * @date 2026-10-13 15:18:19
  */
 @Service
-public class WorkflowOperationLogServiceImpl extends BatchServiceImpl<WorkflowOperationLogMapper, WorkflowOperationLog>
+public class WorkflowOperationLogServiceImpl extends BaseServiceImpl<WorkflowOperationLogMapper, WorkflowOperationLog>
         implements IWorkflowOperationLogService {
 
     private final WorkflowOperationLogConvert operationLogConvert;

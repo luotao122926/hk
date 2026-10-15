@@ -6,6 +6,7 @@ import com.hk.common.core.excel.importer.domain.ImportLogVO;
 import com.hk.common.core.excel.importer.mapper.ImportLogMapper;
 import com.hk.common.core.excel.importer.model.ImportResult;
 import com.hk.common.core.excel.importer.service.ImportLogService;
+import com.hk.common.core.mybatis.service.BaseServiceImpl;
 import com.hk.common.core.utils.DateUtils;
 import com.hk.common.core.utils.StringUtils;
 import org.springframework.stereotype.Service;
@@ -19,16 +20,13 @@ import java.util.List;
  * @date 2026-08-31 10:00:00
  */
 @Service
-public class ImportLogServiceImpl implements ImportLogService {
+public class ImportLogServiceImpl extends BaseServiceImpl<ImportLogMapper, ImportLog> implements ImportLogService {
 
     /**
      * 错误日志最大保存长度。
      */
     private static final int ERROR_LOG_MAX_LENGTH = 2000;
 
-    /**
-     * 导入日志数据访问对象。
-     */
     private final ImportLogMapper importLogMapper;
 
     /**

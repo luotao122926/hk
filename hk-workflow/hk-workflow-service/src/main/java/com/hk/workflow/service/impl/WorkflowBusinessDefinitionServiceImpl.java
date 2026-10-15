@@ -5,7 +5,7 @@ import com.hk.workflow.constant.WorkflowPersistenceConstants;
 
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.hk.common.core.exception.ServiceException;
-import com.hk.common.core.mybatis.service.BatchServiceImpl;
+import com.hk.common.core.mybatis.service.BaseServiceImpl;
 import com.hk.common.security.utils.SecurityUtils;
 import com.hk.workflow.convert.WorkflowBusinessDefinitionConvert;
 import com.hk.workflow.domain.WorkflowBusinessDefinition;
@@ -29,7 +29,7 @@ import java.util.Locale;
  */
 @Service
 public class WorkflowBusinessDefinitionServiceImpl
-        extends BatchServiceImpl<WorkflowBusinessDefinitionMapper, WorkflowBusinessDefinition>
+        extends BaseServiceImpl<WorkflowBusinessDefinitionMapper, WorkflowBusinessDefinition>
         implements IWorkflowBusinessDefinitionService {
 
     private final WorkflowBusinessDefinitionConvert businessDefinitionConvert;

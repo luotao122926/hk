@@ -14,7 +14,6 @@ import com.hk.common.security.utils.SecurityUtils;
 import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
-import com.hk.common.security.permission.DataPermission;
 
 import java.util.List;
 
@@ -52,7 +51,6 @@ public class CustomerController extends BaseController {
      * @param id 客户标识
      * @return 客户详情
      */
-    @DataPermission
     @GetMapping("/getInfo/{id}")
     public AjaxResult<?> getInfo(@PathVariable Long id) {
         return success(customerConvert.toVo(customerService.getById(id)));

@@ -2,6 +2,7 @@ package com.hk.common.security.permission;
 
 import com.baomidou.mybatisplus.core.metadata.TableInfo;
 import com.hk.common.core.exception.ServiceException;
+import com.hk.common.security.enums.SqlAggregateFunction;
 import net.sf.jsqlparser.expression.AnalyticExpression;
 import net.sf.jsqlparser.expression.Expression;
 import net.sf.jsqlparser.expression.ExpressionVisitorAdapter;
@@ -33,14 +34,6 @@ import java.util.Set;
  * @date 2026-10-15 14:00:00
  */
 final class DataPermissionQueryFields {
-
-    /**
-     * 常见聚合函数；分组和已有 HAVING 也会进入聚合处理。
-     */
-    private static final Set<String> AGGREGATES = Set.of("COUNT", "SUM", "AVG", "MIN", "MAX",
-            "GROUP_CONCAT", "STRING_AGG", "ARRAY_AGG", "JSON_ARRAYAGG", "JSON_OBJECTAGG",
-            "STD", "STDDEV", "STDDEV_POP", "STDDEV_SAMP", "VAR_POP", "VAR_SAMP", "VARIANCE",
-            "BIT_AND", "BIT_OR", "BIT_XOR", "BOOL_AND", "BOOL_OR", "EVERY");
 
     /**
      * 当前查询中的物理表及别名。
@@ -206,7 +199,7 @@ final class DataPermissionQueryFields {
             expression.accept(new ExpressionVisitorAdapter() {
                 @Override
                 public void visit(Function function) {
-                    if (!AGGREGATES.contains(function.getName().toUpperCase(Locale.ROOT))) {
+                    if (!SqlAggregateFunction.matches(function.getName())) {
                         super.visit(function);
                     }
                 }
@@ -294,7 +287,7 @@ final class DataPermissionQueryFields {
         expression.accept(new ExpressionVisitorAdapter() {
             @Override
             public void visit(Function function) {
-                aggregate |= AGGREGATES.contains(function.getName().toUpperCase(Locale.ROOT));
+                aggregate |= SqlAggregateFunction.matches(function.getName());
                 super.visit(function);
             }
 

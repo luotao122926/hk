@@ -6,7 +6,7 @@ import com.hk.basicdata.domain.vo.EquipmentVO;
 import com.hk.basicdata.convert.EquipmentConvert;
 import com.hk.basicdata.mapper.EquipmentMapper;
 import com.hk.basicdata.service.IEquipmentService;
-import com.hk.common.core.mybatis.service.BatchServiceImpl;
+import com.hk.common.core.mybatis.service.BaseServiceImpl;
 import com.hk.common.core.utils.StringUtils;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
@@ -21,7 +21,7 @@ import java.util.List;
  * @date 2026-08-19 10:00:00
  */
 @Service
-public class EquipmentServiceImpl extends BatchServiceImpl<EquipmentMapper, Equipment> implements IEquipmentService {
+public class EquipmentServiceImpl extends BaseServiceImpl<EquipmentMapper, Equipment> implements IEquipmentService {
 
     @Resource
     private EquipmentMapper equipmentMapper;

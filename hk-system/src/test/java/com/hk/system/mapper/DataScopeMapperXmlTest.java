@@ -45,12 +45,12 @@ class DataScopeMapperXmlTest {
     }
 
     /**
-     * 验证角色资源查询隔离角色并匹配完整上下文，不拼接不同系统的页面与列授权。
+     * 验证可配置页面按角色及完整系统菜单上下文查询，不依赖列展示授权。
      *
      * @throws Exception 数据库初始化或查询失败
      */
     @Test
-    void matchesRolePageAndColumnGrantsInTheSameContext() throws Exception {
+    void matchesRolePageGrantsInTheSameContext() throws Exception {
         UnpooledDataSource source = new UnpooledDataSource("org.h2.Driver",
                 "jdbc:h2:mem:" + UUID.randomUUID() + ";DB_CLOSE_DELAY=-1", "sa", "");
         try (Connection connection = source.getConnection(); Statement statement = connection.createStatement()) {
@@ -83,8 +83,7 @@ class DataScopeMapperXmlTest {
         parse(configuration, "mapper/system/RoleColumnMapper.xml");
         try (SqlSession session = new DefaultSqlSessionFactory(configuration).openSession()) {
             assertEquals(List.of(10L), session.selectList(RolePageMapper.class.getName() + ".selectDataScopePageIds", Map.of("roleId", 2L)));
-            assertEquals(List.of(20L), session.selectList(RoleColumnMapper.class.getName() + ".selectDataScopeColumnIds", Map.of("roleId", 2L)));
-            assertEquals(List.of(21L), session.selectList(RoleColumnMapper.class.getName() + ".selectDataScopeColumnIds", Map.of("roleId", 3L)));
+            assertEquals(List.of(10L), session.selectList(RolePageMapper.class.getName() + ".selectDataScopePageIds", Map.of("roleId", 3L)));
             assertTrue(session.selectList(RolePageMapper.class.getName() + ".selectDataScopePageIds", Map.of("roleId", 4L)).isEmpty());
         }
     }

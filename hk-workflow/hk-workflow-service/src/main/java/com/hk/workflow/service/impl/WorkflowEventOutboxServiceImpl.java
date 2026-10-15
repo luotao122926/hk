@@ -7,7 +7,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.hk.common.core.exception.ServiceException;
-import com.hk.common.core.mybatis.service.BatchServiceImpl;
+import com.hk.common.core.mybatis.service.BaseServiceImpl;
 import com.hk.workflow.config.WorkflowOutboxProperties;
 import com.hk.workflow.convert.WorkflowEventOutboxConvert;
 import com.hk.workflow.core.enums.WorkflowAction;
@@ -42,7 +42,7 @@ import java.util.UUID;
  * @date 2026-10-13 15:18:19
  */
 @Service
-public class WorkflowEventOutboxServiceImpl extends BatchServiceImpl<WorkflowEventOutboxMapper, WorkflowEventOutbox>
+public class WorkflowEventOutboxServiceImpl extends BaseServiceImpl<WorkflowEventOutboxMapper, WorkflowEventOutbox>
         implements IWorkflowEventOutboxService {
 
     /**

@@ -21,7 +21,7 @@
 
 ## Service 实现
 
-- 实现类使用 `XxxServiceImpl` 命名，继承项目公共 `BatchServiceImpl<M, T>` 并实现对应 Service 接口；不得直接继承
+- 实现类使用 `XxxServiceImpl` 命名，继承项目公共 `BaseServiceImpl<M, T>` 并实现对应 Service 接口；不得直接继承
   MyBatis-Plus `ServiceImpl`。
 - 列表方法委托 Mapper；简单的 `getById`、`save`、`updateById` 和批量删除直接使用公共方法。
 - 唯一性检查沿用项目已有常量和比较方式；删除前发现引用或保护记录时抛出中文 `ServiceException`。

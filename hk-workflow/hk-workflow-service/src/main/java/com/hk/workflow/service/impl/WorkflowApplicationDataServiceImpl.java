@@ -5,7 +5,7 @@ import com.hk.workflow.constant.WorkflowPersistenceConstants;
 import com.alibaba.fastjson2.JSON;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
-import com.hk.common.core.mybatis.service.BatchServiceImpl;
+import com.hk.common.core.mybatis.service.BaseServiceImpl;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.workflow.core.enums.WorkflowDataNodeType;
 import com.hk.workflow.core.model.WorkflowDataNode;
@@ -28,7 +28,7 @@ import java.util.Map;
  */
 @Service
 public class WorkflowApplicationDataServiceImpl
-        extends BatchServiceImpl<WorkflowApplicationDataMapper, WorkflowApplicationData>
+        extends BaseServiceImpl<WorkflowApplicationDataMapper, WorkflowApplicationData>
         implements IWorkflowApplicationDataService {
 
     /**

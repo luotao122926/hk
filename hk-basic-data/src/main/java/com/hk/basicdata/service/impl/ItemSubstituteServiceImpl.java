@@ -9,7 +9,7 @@ import com.hk.basicdata.mapper.ItemMapper;
 import com.hk.basicdata.mapper.ItemSubstituteMapper;
 import com.hk.basicdata.service.IItemSubstituteService;
 import com.hk.common.core.exception.ServiceException;
-import com.hk.common.core.mybatis.service.BatchServiceImpl;
+import com.hk.common.core.mybatis.service.BaseServiceImpl;
 import com.hk.common.core.utils.StringUtils;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
@@ -24,7 +24,7 @@ import java.util.List;
  * @date 2026-08-18 17:18:38
  */
 @Service
-public class ItemSubstituteServiceImpl extends BatchServiceImpl<ItemSubstituteMapper, ItemSubstitute>
+public class ItemSubstituteServiceImpl extends BaseServiceImpl<ItemSubstituteMapper, ItemSubstitute>
         implements IItemSubstituteService {
 
     @Resource

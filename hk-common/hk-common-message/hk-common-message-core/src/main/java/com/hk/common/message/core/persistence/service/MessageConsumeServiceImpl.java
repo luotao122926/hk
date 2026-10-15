@@ -1,6 +1,7 @@
 package com.hk.common.message.core.persistence.service;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.hk.common.core.mybatis.service.BaseServiceImpl;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.hk.common.message.core.enums.MessageConsumeClaim;
 import com.hk.common.message.core.model.MessageEnvelope;
@@ -21,7 +22,8 @@ import static com.hk.common.message.core.constant.MessageCoreConstants.*;
  * @date 2026-08-31 00:00:00
  */
 @Service
-public class MessageConsumeServiceImpl implements IMessageConsumeService {
+public class MessageConsumeServiceImpl extends BaseServiceImpl<MessageConsumeMapper, MessageConsume>
+        implements IMessageConsumeService {
 
     @Resource
     private MessageOutboxMapper outboxMapper;

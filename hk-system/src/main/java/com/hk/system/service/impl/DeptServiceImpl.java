@@ -3,7 +3,7 @@ package com.hk.system.service.impl;
 import com.hk.common.core.constant.UserConstants;
 import com.hk.common.core.exception.ServiceException;
 import org.springframework.transaction.annotation.Transactional;
-import com.hk.common.core.mybatis.service.BatchServiceImpl;
+import com.hk.common.core.mybatis.service.BaseServiceImpl;
 import com.hk.common.core.text.Convert;
 import com.hk.common.core.utils.SpringUtils;
 import com.hk.common.core.utils.StringUtils;
@@ -29,7 +29,7 @@ import java.util.stream.Collectors;
  * @author hk
  */
 @Service
-public class DeptServiceImpl extends BatchServiceImpl<DeptMapper, Dept> implements IDeptService {
+public class DeptServiceImpl extends BaseServiceImpl<DeptMapper, Dept> implements IDeptService {
     @Resource
     private DeptMapper deptMapper;
 
