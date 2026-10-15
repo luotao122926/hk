@@ -1,0 +1,92 @@
+<script setup lang="ts">
+import {DataPermissionValueType, DataPermissionOperator} from '@hk/core'
+import {computed, shallowRef} from 'vue'
+import type {DataScopeRule, DataScopeCondition, DataScopeMetadata, TreeNode} from '@hk/core'
+import SystemSelectField from './SystemSelectField.vue'
+import SystemBooleanSwitch from './SystemBooleanSwitch.vue'
+import SystemButton from './SystemButton.vue'
+import SystemDataScopeConditionEditor from './SystemDataScopeConditionEditor.vue'
+
+const props = defineProps<{modelValue: DataScopeRule; metadata: DataScopeMetadata; deptOptions: TreeNode[]; disabled: boolean}>()
+const emit = defineEmits<{'update:modelValue': [value: DataScopeRule]}>()
+const initialPage = props.modelValue.columns[0]?.pageId
+const selectedPage = shallowRef<string | null>(props.metadata.pages.some(page => String(page.pageId) === String(initialPage))
+  ? String(initialPage) : null)
+const pageOptions = computed(() => props.metadata.pages.map(item => ({value: String(item.pageId), label: item.pageName})))
+const canAddCondition = computed(() => props.metadata.columns.some(item => String(item.pageId) === String(selectedPage.value)))
+const departments = computed(() => {
+  const result: Array<{value: string | number; label: string}> = []
+  function walk(nodes: TreeNode[], prefix = '') {
+    nodes.forEach(node => {
+      const label = prefix ? prefix + ' / ' + node.label : node.label
+      result.push({value: node.id, label})
+      walk(node.children || [], label)
+    })
+  }
+  walk(props.deptOptions)
+  return result
+})
+const scopeOptions = computed(() => [
+  {value: '1', label: '全部范围'}, {value: '2', label: '自定义部门'}, {value: '3', label: '本部门'},
+  {value: '4', label: '本部门及下级'}, {value: '5', label: '仅本人'}
+])
+function update(patch: Partial<DataScopeRule>) {
+  emit('update:modelValue', {...props.modelValue, ...patch})
+}
+function updateCondition(index: number, condition: DataScopeCondition) {
+  const columns = [...props.modelValue.columns]
+  columns[index] = condition
+  update({columns})
+}
+function addCondition() {
+  update({columns: [...props.modelValue.columns, {pageId: selectedPage.value || undefined, operator: DataPermissionOperator.EQ, valueType: DataPermissionValueType.FIXED, valueContent: [], valueLabels: []}]})
+}
+</script>
+
+<template>
+  <div class="rule-editor">
+    <div class="system-dialog-grid">
+      <label class="system-dialog-field"><span>权限名称</span><input :value="modelValue.scopeName" :disabled="disabled" maxlength="100"
+        @input="update({scopeName: ($event.target as HTMLInputElement).value})"/></label>
+      <label class="system-dialog-field"><span>部门范围</span>
+        <SystemSelectField :model-value="modelValue.dataScope" :options="scopeOptions" :clearable="false" :disabled="disabled"
+          @update:model-value="update({dataScope: String($event)})"/>
+      </label>
+      <label v-if="modelValue.dataScope === '2'" class="system-dialog-field"><span>自定义部门</span>
+        <SystemSelectField :model-value="modelValue.deptIds" :options="departments" multiple :disabled="disabled"
+          @update:model-value="update({deptIds: Array.isArray($event) ? $event : []})"/>
+      </label>
+      <label v-if="modelValue.dataScope === '2'" class="system-dialog-field"><span>包含下级部门</span>
+        <SystemBooleanSwitch :model-value="modelValue.includeChildren" :active-value="true" :inactive-value="false" :disabled="disabled"
+          @update:model-value="update({includeChildren: Boolean($event)})"/>
+      </label>
+      <label class="system-dialog-field"><span>启用规则</span>
+        <SystemBooleanSwitch :model-value="modelValue.status" active-value="0" inactive-value="1" active-label="启用" inactive-label="停用" :disabled="disabled"
+          @update:model-value="update({status: String($event)})"/>
+      </label>
+      <label class="system-dialog-field"><span>备注</span><input :value="modelValue.remark" :disabled="disabled" maxlength="500"
+        @input="update({remark: ($event.target as HTMLInputElement).value})"/></label>
+    </div>
+    <div class="system-dialog-grid">
+      <label class="system-dialog-field"><span>添加条件的页面（可不选）</span>
+        <SystemSelectField :model-value="selectedPage" :options="pageOptions" :disabled="disabled"
+          @update:model-value="selectedPage = $event == null ? null : String($event)"/>
+      </label>
+      <div class="system-dialog-field"><span>字段条件</span>
+        <SystemButton variant="secondary" :disabled="disabled || !canAddCondition" @click="addCondition">添加字段条件</SystemButton>
+      </div>
+    </div>
+    <p v-if="!modelValue.columns.length">未配置字段条件：只保存部门/本人范围，页面选择不会单独产生绑定。</p>
+    <p v-if="selectedPage && !canAddCondition">该页面没有已授权且支持过滤的字段，仅可保存部门/本人范围。</p>
+    <p>同一页面内条件为“且”，不同规则与不同角色之间为“或”。各页面独立匹配数据范围。部门范围要求实际查询表具有部门字段。</p>
+    <SystemDataScopeConditionEditor v-for="(condition, index) in modelValue.columns" :key="condition.id || index"
+      :model-value="condition" :metadata="metadata" :disabled="disabled" @update:model-value="updateCondition(index, $event)"
+      @remove="update({columns: modelValue.columns.filter((_, position) => position !== index)})"/>
+  </div>
+</template>
+
+<style scoped>
+.rule-editor { display: grid; gap: 15px; }
+p { margin: 0; color: #526579; font-size: 13px; line-height: 1.6; }
+</style>
+

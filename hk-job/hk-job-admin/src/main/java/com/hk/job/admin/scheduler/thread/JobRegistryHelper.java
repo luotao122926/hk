@@ -53,7 +53,7 @@ public class JobRegistryHelper {
 				10,
 				30L,
 				TimeUnit.SECONDS,
-				new LinkedBlockingQueue<Runnable>(2000),
+				new LinkedBlockingQueue<>(2000),
 				new ThreadFactory() {
 					@Override
 					public Thread newThread(Runnable r) {
@@ -94,7 +94,7 @@ public class JobRegistryHelper {
 								String appname = item.getRegistryKey();
 								List<String> registryList = appnameAddressMap.get(appname);
 								if (registryList == null) {
-									registryList = new ArrayList<String>();
+									registryList = new ArrayList<>();
 								}
 
 								if (!registryList.contains(item.getRegistryValue())) {

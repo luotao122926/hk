@@ -140,7 +140,7 @@ public class JobFileAppender {
         AtomicInteger currentLineNum = new AtomicInteger(0);
         // do read
         try {
-            JobFileUtils.readLines(logFileName, new Consumer<String>() {
+            JobFileUtils.readLines(logFileName, new Consumer<>() {
                 @Override
                 public void accept(String line) {
                     // refresh line num

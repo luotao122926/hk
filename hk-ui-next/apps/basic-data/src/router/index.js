@@ -1,0 +1,19 @@
+import { createRouter, createWebHistory } from 'vue-router';
+export const router = createRouter({
+    history: createWebHistory(import.meta.env.BASE_URL),
+    routes: [
+        { path: '/', redirect: '/production-lines' },
+        { path: '/production-lines', component: () => import('../pages/ProductionLinesPage.vue') },
+        { path: '/organizations', component: () => import('../pages/OrganizationsPage.vue') },
+        { path: '/warehouses', component: () => import('../pages/WarehousesPage.vue') },
+        { path: '/customers', component: () => import('../pages/CustomersPage.vue') },
+        { path: '/product-groups', component: () => import('../pages/ProductGroupsPage.vue') },
+        { path: '/items', component: () => import('../pages/ItemsPage.vue') },
+        { path: '/item-substitutes', component: () => import('../pages/ItemSubstitutesPage.vue') },
+        { path: '/item-specifications', component: () => import('../pages/ItemSpecificationsPage.vue') },
+        { path: '/product-group-specifications', component: () => import('../pages/ProductGroupSpecificationsPage.vue') },
+        { path: '/equipments', component: () => import('../pages/EquipmentsPage.vue') },
+        { path: '/tools', component: () => import('../pages/ToolsPage.vue') },
+        { path: '/ibp/standard-bom-data', component: () => import('../pages/StandardBomsPage.vue') }
+    ]
+});

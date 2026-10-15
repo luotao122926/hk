@@ -1,3 +1,4 @@
+import {DataType} from '@hk/core'
 import {computed, reactive, ref, shallowRef} from 'vue'
 import {
     type ColumnRow,
@@ -18,7 +19,7 @@ const emptyColumn = (): ColumnRow => ({
     parentId: 0,
     columnCode: '',
     columnName: '',
-    dataType: 'STRING',
+    dataType: DataType.STRING,
     dataSource: '',
     dataSourceParams: '',
     orderNum: 0,
@@ -123,14 +124,14 @@ export function useSystemColumns() {
     async function submitForm(data: ColumnRow) {
         saving.value = true
         try {
-            if (data.dataType === 'ENUM' && !enumDataSources.value.includes(data.dataSource?.trim() || '')) {
+            if (data.dataType === DataType.ENUM && !enumDataSources.value.includes(data.dataSource?.trim() || '')) {
                 throw new Error('请选择有效的枚举数据来源')
             }
             const dataSource = data.dataSource?.trim() || ''
-            if (data.dataType === 'ARRAY' && !dataSource) {
+            if (data.dataType === DataType.ARRAY && !dataSource) {
                 throw new Error('请至少配置一项静态数组数据来源')
             }
-            if (data.dataType === 'API'
+            if (data.dataType === DataType.API
                 && (!dataSource.startsWith('/') || dataSource.startsWith('//')
                     || dataSource.includes('://') || dataSource.includes('..'))) {
                 throw new Error('请输入有效的网关相对路径，例如 /system/user/options')
@@ -139,10 +140,10 @@ export function useSystemColumns() {
                 ...data,
                 columnCode: data.columnCode.trim(),
                 columnName: data.columnName.trim(),
-                dataType: data.dataType || 'STRING',
-                dataSource: data.dataType === 'ENUM' || data.dataType === 'ARRAY' || data.dataType === 'API'
+                dataType: data.dataType || DataType.STRING,
+                dataSource: data.dataType === DataType.ENUM || data.dataType === DataType.ARRAY || data.dataType === DataType.API
                     ? dataSource : undefined,
-                dataSourceParams: data.dataType === 'API' ? data.dataSourceParams?.trim() || undefined : undefined,
+                dataSourceParams: data.dataType === DataType.API ? data.dataSourceParams?.trim() || undefined : undefined,
                 parentId: data.parentId || 0,
                 pageId: data.pageId || undefined
             }

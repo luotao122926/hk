@@ -8,7 +8,6 @@ export interface RoleListQuery {
     roleKey?: string
     status?: string
 }
-
 export interface RoleUserListQuery {
     pageNum?: number
     pageSize?: number
@@ -125,10 +124,10 @@ export function listRoles(query: RoleListQuery) {
     })
 }
 
-export function getRole(roleId: string | number) {
+export function getRole(roleId: string | number, showError = true) {
     return request<RoleFormResponse>({
         path: `/system/role/getInfo/${roleId}`,
-        method: 'GET'
+        method: 'GET', showError
     })
 }
 
@@ -184,17 +183,17 @@ export function getRoleResourceTree(roleId?: string | number) {
     })
 }
 
-export function getRoleDeptTree(roleId: string | number) {
+export function getRoleDeptTree(roleId: string | number, showError = true) {
     return request<RoleDeptTreeResponse>({
         path: `/system/role/deptTree/${roleId}`,
-        method: 'GET'
+        method: 'GET', showError
     })
 }
 
-export function updateRoleDataScope(payload: RoleRow) {
+export function updateRoleDataScope(roleId: string | number, payload: DataScopeRule[]) {
     return request<unknown>({
-        path: '/system/role/dataScope',
-        method: 'PUT',
+        path: `/system/role/dataScope/${roleId}`,
+        method: 'PUT', showError: false,
         body: JSON.stringify(payload)
     })
 }
@@ -256,4 +255,45 @@ export function selectAllRoleUsers(roleId: string | number, userIds: Array<strin
         path: `/system/role/selectAuthUserAll?${params.toString()}`,
         method: 'PUT'
     })
+}
+
+export interface DataScopeCondition {
+    id?: number | string
+    pageId?: number | string
+    pageName?: string
+    columnId?: number | string
+    columnLabel?: string
+    fieldCode?: string
+    dataType?: string
+    dataSource?: string
+    operator: string
+    valueType: string
+    valueContent: string[]
+    valueLabels?: string[]
+    orderNum?: number
+}
+
+export interface DataScopeRule {
+    id?: number | string
+    roleId?: number | string
+    scopeName: string
+    dataScope: string
+    deptIds: Array<number | string>
+    includeChildren: boolean
+    status: string
+    remark?: string
+    columns: DataScopeCondition[]
+}
+
+export interface DataScopeMetadata {
+    pages: Array<{pageId: number | string; pageName: string; path: string}>
+    columns: Array<{columnId: number | string; pageId: number | string; columnCode: string; columnName: string; dataType: string; dataSource?: string; dataSourceParams?: string}>
+}
+
+export function getRoleDataScopes(roleId: string | number) {
+    return request<{data?: DataScopeRule[]}>({path: `/system/role/dataScope/${roleId}`, method: 'GET', showError: false})
+}
+
+export function getDataScopeMetadata(roleId: string | number) {
+    return request<{data?: DataScopeMetadata}>({path: `/system/role/dataScope/metadata?roleId=${encodeURIComponent(roleId)}`, method: 'GET', showError: false})
 }

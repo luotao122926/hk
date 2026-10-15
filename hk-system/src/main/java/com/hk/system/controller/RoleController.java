@@ -17,6 +17,8 @@ import com.hk.system.convert.UserRoleConvert;
 import com.hk.system.domain.*;
 import com.hk.system.domain.System;
 import com.hk.system.domain.dto.UserRoleDTO;
+import com.hk.system.domain.dto.DataScopeDTO;
+import com.hk.system.domain.vo.DataScopeVO;
 import com.hk.system.domain.vo.RoleResourceTree;
 import com.hk.system.service.*;
 import jakarta.annotation.Resource;
@@ -25,6 +27,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * 角色信息
@@ -59,11 +62,11 @@ public class RoleController extends BaseController {
     @Resource
     private ISystemService systemService;
 
-    /**
-     * 租户管理服务。
-     */
     @Resource
     private ITenantService tenantService;
+
+    @Resource
+    private IDataScopeService dataScopeService;
 
     @GetMapping("/list")
     public TableDataInfo list(RoleDTO query) {
@@ -119,12 +122,43 @@ public class RoleController extends BaseController {
         return toAjax(roleService.updateRole(role));
     }
 
-    @Log(title = "角色管理", businessType = BusinessType.UPDATE)
-    @PutMapping("/dataScope")
-    public AjaxResult<?> dataScope(@RequestBody RoleDTO role) {
-        roleService.checkRoleAllowed(roleConvert.toEntity(role));
-        roleService.checkRoleDataScope(role.getRoleId());
-        return toAjax(roleService.authDataScope(role));
+    /**
+     * 整体保存角色的所有数据权限分支。
+     *
+     * @param roleId 角色标识
+     * @param requests 完整规则集合
+     * @return 保存结果
+     */
+    @Log(title = "角色数据权限", businessType = BusinessType.GRANT)
+    @PutMapping("/dataScope/{roleId}")
+    public AjaxResult<?> dataScope(@PathVariable Long roleId, @RequestBody List<DataScopeDTO> requests) {
+        roleService.checkRoleAllowed(new Role(roleId));
+        roleService.checkRoleDataScope(roleId);
+        return toAjax(dataScopeService.replaceRoleDataScope(roleId, requests));
+    }
+
+    /**
+     * 查询角色的数据权限配置。
+     *
+     * @param roleId 角色标识
+     * @return 数据权限配置
+     */
+    @GetMapping("/dataScope/{roleId}")
+    public AjaxResult<List<DataScopeVO>> dataScope(@PathVariable Long roleId) {
+        roleService.checkRoleDataScope(roleId);
+        return AjaxResult.ok(dataScopeService.selectByRoleId(roleId));
+    }
+
+    /**
+     * 查询指定角色已授权的数据权限页面和列元数据。
+     *
+     * @param roleId 被配置角色标识
+     * @return 页面和列元数据
+     */
+    @GetMapping("/dataScope/metadata")
+    public AjaxResult<Map<String, Object>> dataScopeMetadata(@RequestParam Long roleId) {
+        roleService.checkRoleDataScope(roleId);
+        return AjaxResult.ok(dataScopeService.selectMetadataByRoleId(roleId));
     }
 
     /**

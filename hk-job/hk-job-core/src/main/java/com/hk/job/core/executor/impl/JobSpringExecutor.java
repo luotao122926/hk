@@ -132,7 +132,7 @@ public class JobSpringExecutor extends JobExecutor implements ApplicationContext
             Map<Method, Job> annotatedMethods = null;
             try {
                 annotatedMethods = MethodIntrospector.selectMethods(beanClass,
-                        new MethodIntrospector.MetadataLookup<Job>() {
+                        new MethodIntrospector.MetadataLookup<>() {
                             @Override
                             public Job inspect(Method method) {
                                 return AnnotatedElementUtils.findMergedAnnotation(method, Job.class);

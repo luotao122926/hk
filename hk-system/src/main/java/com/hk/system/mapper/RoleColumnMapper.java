@@ -31,6 +31,14 @@ public interface RoleColumnMapper extends BatchMapper<RoleColumn> {
     List<Long> selectColumnIdsByRoleId(Long roleId);
 
     /**
+     * 查询与完整页面授权上下文一致的列标识。
+     *
+     * @param roleId 角色标识
+     * @return 可用于配置数据权限的已授权列标识
+     */
+    List<Long> selectDataScopeColumnIds(@Param("roleId") Long roleId);
+
+    /**
      * 查询角色列关系。
      *
      * @param roleId 角色标识

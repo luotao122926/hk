@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import {DataType} from '@hk/core'
 import {reactive, watch} from 'vue'
 import type {CalculationResult, CalculationRuleInputDefinition} from '@hk/core'
 import SystemDatePicker from './SystemDatePicker.vue'
@@ -54,17 +55,17 @@ function displayResult(value: unknown) {
     <div class="rule-test__inputs">
       <label v-for="definition in definitions" :key="definition.inputName">
         <span>{{ definition.inputLabel || definition.inputName }}</span>
-        <SystemBooleanSwitch v-if="definition.inputType === 'BOOLEAN'"
+        <SystemBooleanSwitch v-if="definition.inputType === DataType.BOOLEAN"
                              :active-value="true"
                              :aria-label="definition.inputLabel || definition.inputName"
                              :inactive-value="false"
                              :model-value="input[definition.inputName] as boolean | string"
                              @change="updateInput(definition.inputName, $event)"/>
-        <SystemDatePicker v-else-if="definition.inputType === 'DATE' || definition.inputType === 'DATETIME'"
+        <SystemDatePicker v-else-if="definition.inputType === DataType.DATE || definition.inputType === DataType.DATETIME"
                           :model-value="input[definition.inputName] as string"
-                          :type="definition.inputType === 'DATETIME' ? 'datetime-local' : 'date'"
+                          :type="definition.inputType === DataType.DATETIME ? 'datetime-local' : 'date'"
                           @change="updateInput(definition.inputName, $event)"/>
-        <input v-else :type="definition.inputType === 'NUMBER' ? 'number' : 'text'"
+        <input v-else :type="definition.inputType === DataType.NUMBER ? 'number' : 'text'"
                :value="input[definition.inputName] as string"
                @input="updateInput(definition.inputName, ($event.target as HTMLInputElement).value)"/>
       </label>

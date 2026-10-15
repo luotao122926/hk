@@ -19,6 +19,21 @@ public final class RequestHeaderConstants {
     public static final String TENANT_HEADER = "tenant";
 
     /**
+     * 当前权限系统标识请求头。
+     */
+    public static final String PERMISSION_SYSTEM_HEADER = "X-System-Id";
+
+    /**
+     * 当前权限菜单标识请求头。
+     */
+    public static final String PERMISSION_MENU_HEADER = "X-Menu-Id";
+
+    /**
+     * 当前权限页面标识请求头。
+     */
+    public static final String PERMISSION_PAGE_HEADER = "X-Page-Id";
+
+    /**
      * 禁止创建跨服务请求头常量实例。
      */
     private RequestHeaderConstants() {

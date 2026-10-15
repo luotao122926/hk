@@ -1,6 +1,7 @@
 package com.hk.common.security.interceptor;
 
 import com.hk.common.core.constant.SecurityConstants;
+import com.hk.common.core.constant.RequestHeaderConstants;
 import com.hk.common.core.context.SecurityContextHolder;
 import com.hk.common.core.exception.auth.NotLoginException;
 import com.hk.common.core.utils.StringUtils;
@@ -44,12 +45,12 @@ public class HeaderInterceptor implements AsyncHandlerInterceptor {
             return true;
         }
 
-        if (isFeignRequest(request) || isAnnotated(handlerMethod, ApiWhitelist.class)) {
-            return true;
-        }
-
-        String token = SecurityUtils.getToken();
+        boolean optionalLogin = isFeignRequest(request) || isAnnotated(handlerMethod, ApiWhitelist.class);
+        String token = SecurityUtils.getToken(request);
         if (StringUtils.isEmpty(token)) {
+            if (optionalLogin) {
+                return true;
+            }
             throw new NotLoginException("No access token was provided");
         }
         LoginUser loginUser = AuthUtil.getLoginUser(token);
@@ -67,6 +68,13 @@ public class HeaderInterceptor implements AsyncHandlerInterceptor {
         SecurityContextHolder.set(SecurityConstants.PERMISSION_RESOURCE, permissionResource);
         SecurityContextHolder.set(SecurityConstants.COLUMN_PERMISSION_SCOPES,
                 buildColumnPermissionScopes(permissionResource));
+        String systemId = request.getHeader(RequestHeaderConstants.PERMISSION_SYSTEM_HEADER);
+        String menuId = request.getHeader(RequestHeaderConstants.PERMISSION_MENU_HEADER);
+        String pageId = request.getHeader(RequestHeaderConstants.PERMISSION_PAGE_HEADER);
+        SecurityContextHolder.set(SecurityConstants.REQUEST_PERMISSION_SCOPE,
+                systemId == null && menuId == null && pageId == null ? ""
+                        : String.join(":", systemId == null ? "" : systemId,
+                                menuId == null ? "" : menuId, pageId == null ? "" : pageId));
         return true;
     }
 

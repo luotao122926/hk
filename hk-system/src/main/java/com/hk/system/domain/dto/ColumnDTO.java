@@ -1,9 +1,10 @@
 package com.hk.system.domain.dto;
 
 import com.hk.common.core.web.domain.BaseDTO;
+import com.hk.common.core.enums.DataType;
+import com.hk.common.core.annotation.EnumValue;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
@@ -50,8 +51,7 @@ public class ColumnDTO extends BaseDTO {
      * 数据类型。
      */
     @NotBlank(message = "数据类型不能为空")
-    @Pattern(regexp = "STRING|NUMBER|ENUM|ARRAY|API|BOOLEAN|DATE|DATA_INTERVAL|DATETIME",
-            message = "数据类型仅支持 STRING、NUMBER、ENUM、ARRAY、API、BOOLEAN、DATE、DATA_INTERVAL、DATETIME")
+    @EnumValue(value = DataType.class, message = "数据类型不受支持")
     private String dataType;
 
     /**

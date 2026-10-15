@@ -51,7 +51,7 @@ public class EmbedServer {
                         200,
                         60L,
                         TimeUnit.SECONDS,
-                        new LinkedBlockingQueue<Runnable>(2000),
+                        new LinkedBlockingQueue<>(2000),
                         new ThreadFactory() {
                             @Override
                             public Thread newThread(Runnable r) {

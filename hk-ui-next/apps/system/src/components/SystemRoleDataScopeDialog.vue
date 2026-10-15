@@ -1,207 +1,93 @@
-<script lang="ts" setup>
+<script setup lang="ts">
+import {DataPermissionValueType, DataPermissionOperator} from '@hk/core'
+import {computed, ref, shallowRef, watch} from 'vue'
+import type {DataScopeRule, DataScopeMetadata, RoleRow, TreeNode} from '@hk/core'
+import SystemDialog from './SystemDialog.vue'
+import SystemButton from './SystemButton.vue'
 import SystemSelectField from './SystemSelectField.vue'
-
-import {computed, reactive, watch} from 'vue'
-import type {RoleRow, TreeNode} from '@hk/core'
+import SystemDataScopeRuleEditor from './SystemDataScopeRuleEditor.vue'
 
 const props = defineProps<{
-  open: boolean
-  loading: boolean
-  modelValue: RoleRow
-  deptOptions: TreeNode[]
+  open: boolean; loading: boolean; ready: boolean; modelValue: RoleRow; deptOptions: TreeNode[]
+  rules: DataScopeRule[]; metadata: DataScopeMetadata; errorMessage: string
 }>()
-
-const emit = defineEmits<{
-  close: []
-  submit: [payload: RoleRow]
-}>()
-
-const form = reactive<RoleRow>({
-  roleId: undefined,
-  roleName: '',
-  roleKey: '',
-  dataScope: '1',
-  deptIds: []
-})
-
-watch(
-    () => props.modelValue,
-    (value) => {
-      form.roleId = value.roleId
-      form.roleName = value.roleName || ''
-      form.roleKey = value.roleKey || ''
-      form.dataScope = value.dataScope || '1'
-      form.deptIds = Array.isArray(value.deptIds) ? [...value.deptIds] : []
-    },
-    {immediate: true, deep: true}
-)
-
-const flattenedDeptOptions = computed(() => {
-  const items: Array<{ id: string | number; label: string }> = []
-
-  function walk(nodes: TreeNode[], prefix = '') {
-    nodes.forEach((node) => {
-      const label = prefix ? `${prefix} / ${node.label}` : node.label
-      items.push({id: node.id, label})
-      if (node.children?.length) {
-        walk(node.children, label)
-      }
-    })
+const emit = defineEmits<{close: []; submit: [payload: DataScopeRule[]]}>()
+const draft = ref<DataScopeRule[]>([])
+const selected = shallowRef<number | null>(null)
+const localError = shallowRef('')
+watch(() => props.rules, value => {
+  draft.value = JSON.parse(JSON.stringify(value))
+  selected.value = value.length ? 0 : null
+  localError.value = ''
+}, {immediate: true})
+const ruleOptions = computed(() => draft.value.map((rule, index) => ({value: index, label: rule.scopeName || '未命名规则'})))
+function addRule() {
+  draft.value.push({scopeName: '', dataScope: '5', deptIds: [], includeChildren: false, status: '0', columns: []})
+  selected.value = draft.value.length - 1
+}
+function removeRule() {
+  if (selected.value == null || !window.confirm('移除此权限规则？保存后生效。')) {
+    return
   }
-
-  walk(props.deptOptions)
-  return items
-})
-
-function handleSubmit() {
-  emit('submit', {
-    ...form,
-    deptIds: Array.isArray(form.deptIds) ? [...form.deptIds] : []
-  })
+  draft.value.splice(selected.value, 1)
+  selected.value = draft.value.length ? Math.min(selected.value, draft.value.length - 1) : null
+}
+function submit() {
+  localError.value = ''
+  for (const rule of draft.value) {
+    if (!rule.scopeName.trim() || (rule.dataScope === '2' && !rule.deptIds.length)) {
+      localError.value = '请填写每条权限名称；自定义范围必须选择部门'
+      return
+    }
+    for (const condition of rule.columns) {
+      if (!props.metadata.pages.some(page => String(page.pageId) === String(condition.pageId))
+        || !props.metadata.columns.some(column => String(column.pageId) === String(condition.pageId)
+          && String(column.columnId) === String(condition.columnId))) {
+        localError.value = '规则中的页面或字段已无角色授权或不支持过滤，请重新选择或明确移除条件后保存'
+        return
+      }
+      if (!condition.pageId || !condition.columnId || !condition.operator
+        || (condition.valueType === DataPermissionValueType.FIXED && !new Set<string>([DataPermissionOperator.IS_NULL, DataPermissionOperator.IS_NOT_NULL]).has(condition.operator)
+          && (!condition.valueContent.length || condition.valueContent.some(value => !value.trim())))) {
+        localError.value = '请补齐页面、字段、运算符及过滤值'
+        return
+      }
+    }
+  }
+  if (!draft.value.length && !window.confirm('取消全部数据授权后，受保护接口将拒绝访问，是否保存？')) {
+    return
+  }
+  emit('submit', draft.value.map(rule => ({...rule, columns: rule.columns.map((condition, orderNum) => ({...condition, orderNum}))})))
 }
 </script>
 
 <template>
-  <div v-if="open" class="dialog-mask">
-    <section class="dialog-panel dialog-panel--compact">
-      <div class="dialog-header">
-        <div>
-          <p class="dialog-eyebrow">角色管理</p>
-          <h2 class="dialog-title">数据权限</h2>
-        </div>
-        <button class="dialog-close" @click="emit('close')">关闭</button>
+  <SystemDialog :open="open" :loading="loading || !ready" title="数据权限" :eyebrow="modelValue.roleName || '角色管理'"
+    width="min(960px, 100%)" confirm-text="保存数据权限" @close="emit('close')" @submit="submit">
+    <div class="scope-editor">
+      <p v-if="errorMessage || localError" role="alert" class="system-dialog-error">{{ localError || errorMessage }}</p>
+      <p v-if="loading">正在加载或保存数据权限…</p>
+      <div class="scope-toolbar">
+        <SystemSelectField :model-value="selected" :options="ruleOptions"
+          :clearable="false" :disabled="loading || !ready" placeholder="选择权限规则" @update:model-value="selected = $event == null ? null : Number($event)"/>
+        <SystemButton variant="secondary" :disabled="loading" @click="addRule">添加规则</SystemButton>
+        <SystemButton variant="danger" :disabled="loading || !ready || selected == null" @click="removeRule">移除规则</SystemButton>
       </div>
-
-      <div class="dialog-grid">
-        <label class="dialog-field">
-          <span>角色名称</span>
-          <input :value="form.roleName" disabled type="text"/>
-        </label>
-
-        <label class="dialog-field">
-          <span>权限字符</span>
-          <input :value="form.roleKey" disabled type="text"/>
-        </label>
-
-        <label class="dialog-field">
-          <span>权限范围</span>
-          <SystemSelectField v-model="form.dataScope"
-                             :options="[{value:'1',label:'全部数据权限'},{value:'2',label:'自定数据权限'},{value:'3',label:'本部门数据权限'},{value:'4',label:'本部门及以下数据权限'},{value:'5',label:'仅本人数据权限'}]"
-                             placeholder="请选择"/>
-        </label>
-
-        <label v-if="form.dataScope === '2'" class="dialog-field">
-          <span>部门权限</span>
-          <SystemSelectField v-model="form.deptIds" :options="flattenedDeptOptions" multiple option-label="label"
-                             option-value="id" placeholder="请选择"/>
-        </label>
-      </div>
-
-      <div class="dialog-actions">
-        <button :disabled="loading" class="dialog-submit" @click="handleSubmit">{{
-            loading ? '提交中...' : '保存数据权限'
-          }}
-        </button>
-        <button class="dialog-cancel" @click="emit('close')">取消</button>
-      </div>
-    </section>
-  </div>
+      <SystemDataScopeRuleEditor v-if="selected != null && draft[selected]" :key="String(draft[selected].id || selected)"
+        :model-value="draft[selected]" :metadata="metadata" :dept-options="deptOptions" :disabled="loading"
+        @update:model-value="draft[selected!] = $event"/>
+      <p v-else>暂无规则。添加部门/本人范围，或配置页面列的过滤值。无有效授权的受保护接口将拒绝访问。</p>
+      <p>保存后受影响用户需要重新登录。数据权限不会改变页面、按钮和列展示权限。</p>
+      <p>页面与字段仅展示当前角色已授权且支持数据过滤的资源；调整资源权限后请重新打开此弹框。</p>
+    </div>
+  </SystemDialog>
 </template>
 
 <style scoped>
-.dialog-mask {
-  position: fixed;
-  inset: 0;
-  background: rgba(15, 23, 42, 0.42);
-  display: grid;
-  place-items: center;
-  z-index: 56;
-  padding: 24px;
-}
-
-.dialog-panel {
-  width: min(100%, 860px);
-  max-height: calc(100vh - 48px);
-  overflow-y: auto;
-  background: white;
-  border-radius: 28px;
-  padding: 28px;
-  box-shadow: 0 30px 80px rgba(15, 23, 42, 0.14);
-}
-
-.dialog-panel--compact {
-  width: min(100%, 520px);
-}
-
-.dialog-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-}
-
-.dialog-eyebrow {
-  margin: 0 0 8px;
-  font-size: 12px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: #64748b;
-}
-
-.dialog-title {
-  margin: 0;
-  font-size: 28px;
-}
-
-.dialog-close, .dialog-submit, .dialog-cancel {
-  border: none;
-  border-radius: 14px;
-  padding: 12px 16px;
-  cursor: pointer;
-}
-
-.dialog-close, .dialog-cancel {
-  background: #e2e8f0;
-  color: #0f172a;
-}
-
-.dialog-submit {
-  background: #2563eb;
-  color: white;
-  font-weight: 700;
-}
-
-.dialog-grid {
-  margin-top: 24px;
-  display: grid;
-  gap: 16px;
-}
-
-.dialog-field {
-  display: grid;
-  gap: 8px;
-}
-
-.dialog-field span {
-  font-size: 13px;
-  font-weight: 600;
-  color: #334155;
-}
-
-.dialog-field input, .dialog-field select {
-  width: 100%;
-  border: 1px solid rgba(148, 163, 184, 0.35);
-  border-radius: 14px;
-  padding: 12px 14px;
-  font-size: 14px;
-  background: white;
-}
-
-.dialog-actions {
-  margin-top: 24px;
-  display: flex;
-  justify-content: flex-end;
-  gap: 12px;
-}
+.scope-editor { display: grid; gap: 15px; }
+.scope-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+.scope-toolbar > :first-child { flex: 1; min-width: 180px; }
+p { margin: 0; color: #526579; font-size: 13px; line-height: 1.6; }
+.scope-error { color: #b42318; }
 </style>
 

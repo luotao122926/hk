@@ -1,6 +1,8 @@
 package com.hk.common.security.feign;
 
 import com.hk.common.core.constant.SecurityConstants;
+import com.hk.common.core.constant.RequestHeaderConstants;
+import com.hk.common.core.context.SecurityContextHolder;
 import com.hk.common.core.utils.ServletUtils;
 import com.hk.common.core.utils.StringUtils;
 import com.hk.common.core.utils.ip.IpUtils;
@@ -36,6 +38,15 @@ public class FeignRequestInterceptor implements RequestInterceptor {
         boolean workflowTarget = isWorkflowTarget(requestTemplate);
         if (workflowTarget) {
             requestTemplate.removeHeader(TENANT_HEADER);
+        }
+        String permissionScope = SecurityContextHolder.get(SecurityConstants.REQUEST_PERMISSION_SCOPE);
+        if (!permissionScope.isBlank()) {
+            String[] scopeIds = permissionScope.split(":", -1);
+            if (scopeIds.length == 3) {
+                requestTemplate.header(RequestHeaderConstants.PERMISSION_SYSTEM_HEADER, scopeIds[0]);
+                requestTemplate.header(RequestHeaderConstants.PERMISSION_MENU_HEADER, scopeIds[1]);
+                requestTemplate.header(RequestHeaderConstants.PERMISSION_PAGE_HEADER, scopeIds[2]);
+            }
         }
         HttpServletRequest httpServletRequest = ServletUtils.getRequest();
         if (StringUtils.isNotNull(httpServletRequest)) {

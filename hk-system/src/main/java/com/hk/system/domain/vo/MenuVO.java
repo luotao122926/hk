@@ -84,6 +84,6 @@ public class MenuVO extends BaseVO {
     /**
      * 子菜单
      */
-    private List<MenuVO> children = new ArrayList<MenuVO>();
+    private List<MenuVO> children = new ArrayList<>();
 
 }

@@ -1,3 +1,4 @@
+import {DataType} from '@hk/core'
 import {computed, inject, reactive, ref, shallowRef, watch} from 'vue'
 import {routeLocationKey} from 'vue-router'
 import {getCommonApiOptions, getCommonEnumOptions, parseArrayOptions, type LabelValue} from '@hk/core'
@@ -49,7 +50,7 @@ export function useSystemColumnOptions(
     async function load(loadMore = false) {
         const source = sourceState.value
         if (!source.dataSource || !source.ready
-            || (source.dataType !== 'API' && source.dataType !== 'ENUM' && source.dataType !== 'ARRAY')) {
+            || (source.dataType !== DataType.API && source.dataType !== DataType.ENUM && source.dataType !== DataType.ARRAY)) {
           return
         }
         if (loading.value || loadingMore.value || (loadMore && !hasMore.value)) {
@@ -66,11 +67,11 @@ export function useSystemColumnOptions(
           loading.value = true
         }
         try {
-            if (source.dataType === 'ARRAY') {
+            if (source.dataType === DataType.ARRAY) {
                 options.value = parseArrayOptions(source.dataSource)
                 pageNum.value = 1
                 hasMore.value = false
-            } else if (source.dataType === 'API') {
+            } else if (source.dataType === DataType.API) {
                 const nextPage = loadMore ? pageNum.value + 1 : 1
                 const result = await getCommonApiOptions(source.dataSource, nextPage, source.params)
                 const merged = loadMore ? [...options.value, ...result.rows] : result.rows

@@ -1,6 +1,8 @@
 package com.hk.common.security.feign;
 
 import com.hk.common.core.constant.SecurityConstants;
+import com.hk.common.core.constant.RequestHeaderConstants;
+import com.hk.common.core.context.SecurityContextHolder;
 import feign.RequestTemplate;
 import feign.Target;
 import org.junit.jupiter.api.AfterEach;
@@ -10,6 +12,7 @@ import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
 import java.util.Collection;
+import java.util.List;
 
 import static com.hk.common.core.constant.RequestHeaderConstants.SYSTEM_HEADER;
 import static com.hk.common.core.constant.RequestHeaderConstants.TENANT_HEADER;
@@ -43,6 +46,25 @@ class FeignRequestInterceptorTest {
     @AfterEach
     void clearRequestContext() {
         RequestContextHolder.resetRequestAttributes();
+        SecurityContextHolder.remove();
+    }
+
+    /**
+     * 无 Servlet 请求时仍能从安全上下文传播完整页面身份。
+     */
+    @Test
+    void shouldForwardPermissionScopeWithoutServletContext() {
+        SecurityContextHolder.set(SecurityConstants.REQUEST_PERMISSION_SCOPE, "100:200:300");
+        RequestTemplate requestTemplate = new RequestTemplate();
+
+        new FeignRequestInterceptor().apply(requestTemplate);
+
+        assertEquals(List.of("100"), List.copyOf(requestTemplate.headers()
+                .get(RequestHeaderConstants.PERMISSION_SYSTEM_HEADER)));
+        assertEquals(List.of("200"), List.copyOf(requestTemplate.headers()
+                .get(RequestHeaderConstants.PERMISSION_MENU_HEADER)));
+        assertEquals(List.of("300"), List.copyOf(requestTemplate.headers()
+                .get(RequestHeaderConstants.PERMISSION_PAGE_HEADER)));
     }
 
     /**

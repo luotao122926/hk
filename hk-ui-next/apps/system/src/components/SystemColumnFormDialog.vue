@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import {DataType, ApiDataSourceParamSource} from '@hk/core'
 import SystemSelectField from './SystemSelectField.vue'
 import SystemPagedSelectField from './SystemPagedSelectField.vue'
 import SystemButton from './SystemButton.vue'
@@ -39,7 +40,7 @@ const form = reactive<ColumnRow>({
   parentId: 0,
   columnCode: '',
   columnName: '',
-  dataType: 'STRING',
+  dataType: DataType.STRING,
   dataSource: '',
   dataSourceParams: '',
   orderNum: 0,
@@ -48,7 +49,7 @@ const form = reactive<ColumnRow>({
 })
 const apiParams = ref<ApiDataSourceParam[]>([])
 const arrayOptions = ref<ArrayOption[]>([])
-const previousDataType = ref<ColumnDataType>('STRING')
+const previousDataType = ref<ColumnDataType>(DataType.STRING)
 
 function parseApiParams(value?: string) {
   if (!value?.trim()) {
@@ -70,7 +71,7 @@ watch(
         parentId: 0,
         columnCode: '',
         columnName: '',
-        dataType: 'STRING',
+        dataType: DataType.STRING,
         dataSource: '',
         dataSourceParams: '',
         orderNum: 0,
@@ -78,16 +79,16 @@ watch(
         remark: '', ...value
       })
       apiParams.value = parseApiParams(value.dataSourceParams)
-      arrayOptions.value = value.dataType === 'ARRAY'
+      arrayOptions.value = value.dataType === DataType.ARRAY
           ? parseArrayOptions(value.dataSource).map(option => ({...option}))
           : []
-      previousDataType.value = value.dataType || 'STRING'
+      previousDataType.value = value.dataType || DataType.STRING
     },
     {immediate: true, deep: true}
 )
 
 function changeDataType(value: string | number | Array<string | number> | null) {
-  const nextDataType = String(value || 'STRING') as ColumnDataType
+  const nextDataType = String(value || DataType.STRING) as ColumnDataType
   if (nextDataType === previousDataType.value) {
     return
   }
@@ -109,7 +110,7 @@ function removeArrayOption(index: number) {
 function addApiParam() {
   apiParams.value = [...apiParams.value, {
     name: '',
-    source: 'QUERY_FIELD',
+    source: ApiDataSourceParamSource.QUERY_FIELD,
     sourceField: '',
     required: false
   }]
@@ -120,7 +121,7 @@ function removeApiParam(index: number) {
 }
 
 function changeApiParamSource(param: ApiDataSourceParam) {
-  if (param.source === 'FIXED') {
+  if (param.source === ApiDataSourceParamSource.FIXED) {
     delete param.sourceField
     param.value = ''
   } else {
@@ -130,10 +131,10 @@ function changeApiParamSource(param: ApiDataSourceParam) {
 }
 
 function submit() {
-  if (form.dataType === 'ARRAY') {
+  if (form.dataType === DataType.ARRAY) {
     form.dataSource = JSON.stringify(arrayOptions.value)
   }
-  form.dataSourceParams = form.dataType === 'API' && apiParams.value.length > 0
+  form.dataSourceParams = form.dataType === DataType.API && apiParams.value.length > 0
       ? JSON.stringify(apiParams.value)
       : ''
   emit('submit', {...form})
@@ -212,17 +213,17 @@ watch(
           <SystemSelectField v-model="form.dataType" :clearable="false" :options="COLUMN_DATA_TYPE_OPTIONS"
                              placeholder="请选择数据类型" @change="changeDataType"/>
         </label>
-        <label v-if="form.dataType === 'ENUM'" class="system-dialog-field system-dialog-field--full">
+        <label v-if="form.dataType === DataType.ENUM" class="system-dialog-field system-dialog-field--full">
           <span>数据来源</span>
           <SystemSelectField v-model="form.dataSource" :clearable="false" :options="enumDataSources"
                              placeholder="请选择枚举缓存 Key"/>
         </label>
-        <label v-if="form.dataType === 'API'" class="system-dialog-field system-dialog-field--full">
+        <label v-if="form.dataType === DataType.API" class="system-dialog-field system-dialog-field--full">
           <span>数据来源</span>
           <input v-model.trim="form.dataSource" maxlength="255"
                  placeholder="请输入网关相对路径，例如 /system/user/options"/>
         </label>
-        <div v-if="form.dataType === 'ARRAY'" class="array-options system-dialog-field--full">
+        <div v-if="form.dataType === DataType.ARRAY" class="array-options system-dialog-field--full">
           <div class="array-options__header">
             <span>静态选项</span>
             <SystemButton size="compact" variant="secondary" @click="addArrayOption">添加选项</SystemButton>
@@ -241,7 +242,7 @@ watch(
                           @click="removeArrayOption(index)">删除</SystemButton>
           </div>
         </div>
-        <div v-if="form.dataType === 'API'" class="api-params system-dialog-field--full">
+        <div v-if="form.dataType === DataType.API" class="api-params system-dialog-field--full">
           <div class="api-params__header">
             <span>请求参数</span>
             <SystemButton size="compact" variant="secondary" @click="addApiParam">添加参数</SystemButton>
@@ -259,8 +260,8 @@ watch(
                                  @change="changeApiParamSource(param)"/>
             </label>
             <label class="system-dialog-field">
-              <span>{{ param.source === 'FIXED' ? '固定值' : '来源字段' }}</span>
-              <input v-if="param.source === 'FIXED'" v-model="param.value" placeholder="请输入固定值"/>
+              <span>{{ param.source === ApiDataSourceParamSource.FIXED ? '固定值' : '来源字段' }}</span>
+              <input v-if="param.source === ApiDataSourceParamSource.FIXED" v-model="param.value" placeholder="请输入固定值"/>
               <input v-else v-model.trim="param.sourceField" maxlength="64" placeholder="请输入字段名"/>
             </label>
             <div class="api-params__required">

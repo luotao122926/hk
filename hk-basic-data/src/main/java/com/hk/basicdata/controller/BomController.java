@@ -14,6 +14,7 @@ import com.hk.common.security.utils.SecurityUtils;
 import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+import com.hk.common.security.permission.DataPermission;
 
 import java.util.List;
 
@@ -51,6 +52,7 @@ public class BomController extends BaseController {
      * @param id BOM标识
      * @return 标准BOM数据详情
      */
+    @DataPermission
     @GetMapping("/getInfo/{id}")
     public AjaxResult<?> getInfo(@PathVariable Long id) {
         return success(bomConvert.toVo(bomService.getById(id)));

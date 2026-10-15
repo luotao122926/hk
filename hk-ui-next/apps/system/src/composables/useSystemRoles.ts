@@ -5,6 +5,10 @@ import {
     deleteRole,
     getRole,
     getRoleDeptTree,
+    getRoleDataScopes,
+    getDataScopeMetadata,
+    type DataScopeRule,
+    type DataScopeMetadata,
     getRoleResourceTree,
     getRoleTenantList,
     listAllocatedRoleUsers,
@@ -55,6 +59,12 @@ export function useSystemRoles() {
     const loading = ref(false)
     const saving = ref(false)
     const dataScopeSaving = ref(false)
+    const dataScopeLoading = shallowRef(false)
+    const dataScopeReady = shallowRef(false)
+    let dataScopeLoadVersion = 0
+    const dataScopeError = shallowRef('')
+    const dataScopeRules = ref<DataScopeRule[]>([])
+    const dataScopeMetadata = ref<DataScopeMetadata>({pages: [], columns: []})
     const errorMessage = ref('')
     const rows = ref<RoleRow[]>([])
     const total = ref(0)
@@ -279,17 +289,35 @@ export function useSystemRoles() {
     }
 
     async function openDataScope(roleId: string | number) {
-        const [roleResponse, deptResponse] = await Promise.all([
-            getRole(roleId),
-            getRoleDeptTree(roleId)
-        ])
-        deptOptions.value = deptResponse.depts || []
-        dataScopeModel.value = {
-            ...createEmptyRole(),
-            ...roleResponse.data,
-            deptIds: deptResponse.checkedKeys || []
-        }
+        const version = ++dataScopeLoadVersion
+        dataScopeReady.value = false
         dataScopeOpen.value = true
+        dataScopeLoading.value = true
+        dataScopeError.value = ''
+        dataScopeRules.value = []
+        dataScopeMetadata.value = {pages: [], columns: []}
+        dataScopeModel.value = {...createEmptyRole(), roleId}
+        try {
+            const [roleResponse, deptResponse, rulesResponse, metadataResponse] = await Promise.all([
+                getRole(roleId, false), getRoleDeptTree(roleId, false), getRoleDataScopes(roleId), getDataScopeMetadata(roleId)
+            ])
+            if (version !== dataScopeLoadVersion || !dataScopeOpen.value || dataScopeModel.value.roleId !== roleId) {
+                return
+            }
+            deptOptions.value = deptResponse.depts || []
+            dataScopeModel.value = {...createEmptyRole(), ...roleResponse.data}
+            dataScopeRules.value = rulesResponse.data || []
+            dataScopeMetadata.value = metadataResponse.data || {pages: [], columns: []}
+            dataScopeReady.value = true
+        } catch (error) {
+            if (version === dataScopeLoadVersion) {
+                dataScopeError.value = error instanceof Error ? error.message : '加载数据权限失败'
+            }
+        } finally {
+            if (version === dataScopeLoadVersion) {
+                dataScopeLoading.value = false
+            }
+        }
     }
 
     async function openTenantScope(roleId: string | number) {
@@ -332,16 +360,18 @@ export function useSystemRoles() {
         }
     }
 
-    async function submitDataScope(payload: RoleRow) {
+    async function submitDataScope(payload: DataScopeRule[]) {
         dataScopeSaving.value = true
-        errorMessage.value = ''
+        dataScopeError.value = ''
         try {
-            await updateRoleDataScope(payload)
+            if (!dataScopeReady.value || !dataScopeModel.value.roleId) {
+                throw new Error('角色尚未加载')
+            }
+            await updateRoleDataScope(dataScopeModel.value.roleId, payload)
             dataScopeOpen.value = false
             await fetchRoles()
         } catch (error) {
-            errorMessage.value = error instanceof Error ? error.message : '保存数据权限失败'
-            throw error
+            dataScopeError.value = error instanceof Error ? error.message : '保存数据权限失败'
         } finally {
             dataScopeSaving.value = false
         }
@@ -371,7 +401,10 @@ export function useSystemRoles() {
     }
 
     function closeDataScope() {
+        dataScopeLoadVersion += 1
+        dataScopeReady.value = false
         dataScopeOpen.value = false
+        dataScopeError.value = ''
     }
 
     function closeTenantScope() {
@@ -391,6 +424,11 @@ export function useSystemRoles() {
         loading,
         saving,
         dataScopeSaving,
+        dataScopeLoading,
+        dataScopeReady,
+        dataScopeRules,
+        dataScopeMetadata,
+        dataScopeError,
         tenantScopeSaving,
         errorMessage,
         rows,

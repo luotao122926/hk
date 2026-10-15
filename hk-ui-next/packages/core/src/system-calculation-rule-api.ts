@@ -1,8 +1,9 @@
+import {DataType} from './common-enums'
 import {request} from './request'
 import type {SystemAuditFields} from './system-api-model'
 
-export type CalculationInputType = 'NUMBER' | 'STRING' | 'BOOLEAN' | 'DATE' | 'DATETIME'
-export type CalculationResultType = 'NUMBER' | 'STRING' | 'BOOLEAN'
+export type CalculationInputType = `${DataType.NUMBER | DataType.STRING | DataType.BOOLEAN | DataType.DATE | DataType.DATETIME}`
+export type CalculationResultType = `${DataType.NUMBER | DataType.STRING | DataType.BOOLEAN}`
 
 export interface CalculationRuleInputDefinition {
     inputId?: number | string

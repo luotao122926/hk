@@ -4,6 +4,9 @@ import com.hk.common.calculation.model.CalculationInputDefinition;
 import com.hk.common.calculation.model.CalculationResult;
 import com.hk.common.calculation.model.CalculationRuleDefinition;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import java.util.List;
 
 import java.math.BigDecimal;
 import java.util.Map;
@@ -32,7 +35,7 @@ class CalculationRuleEngineTest {
         inputDefinition.setType("NUMBER");
         inputDefinition.setDecimalScale(2);
         inputDefinition.setRequired(Boolean.TRUE);
-        definition.setInputDefinitions(java.util.List.of(inputDefinition));
+        definition.setInputDefinitions(List.of(inputDefinition));
         definition.setResultType("NUMBER");
         definition.setDecimalScale(4);
 
@@ -55,12 +58,41 @@ class CalculationRuleEngineTest {
         inputDefinition.setType("NUMBER");
         inputDefinition.setDecimalScale(2);
         inputDefinition.setRequired(Boolean.TRUE);
-        definition.setInputDefinitions(java.util.List.of(inputDefinition));
+        definition.setInputDefinitions(List.of(inputDefinition));
         definition.setResultType("NUMBER");
         definition.setDecimalScale(4);
 
         CalculationResult result = engine.execute(definition, Map.of("amount", "1.235"));
 
         assertEquals(new BigDecimal("1.2400"), result.getResult());
+    }
+
+    /**
+     * 验证历史类型编码的大小写规范化、输入转换和字符串结果保持兼容。
+     *
+     * @param inputType 输入类型编码
+     * @param inputValue 原始输入值
+     * @param expected 期望输出值
+     */
+    @ParameterizedTest
+    @CsvSource({
+            "string, example, example",
+            "boolean, true, true",
+            "date, 2026-10-15, 2026-10-15",
+            "datetime, 2026-10-15 12:30:00, 2026-10-15T12:30"
+    })
+    void shouldKeepInputConversionsCompatible(String inputType, String inputValue, String expected) {
+        CalculationInputDefinition input = new CalculationInputDefinition();
+        input.setName("value");
+        input.setType(" " + inputType + " ");
+        CalculationRuleDefinition definition = new CalculationRuleDefinition();
+        definition.setExpression("value");
+        definition.setInputDefinitions(List.of(input));
+        definition.setResultType(" string ");
+
+        CalculationResult result = new CalculationRuleEngine(null).execute(definition, Map.of("value", inputValue));
+
+        assertEquals(expected, result.getResult());
+        assertEquals("STRING", result.getResultType());
     }
 }

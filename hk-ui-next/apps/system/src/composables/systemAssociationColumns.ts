@@ -1,3 +1,4 @@
+import {DataType} from '@hk/core'
 import type {PermissionColumn} from '@hk/core'
 
 const PAGE_OWN_ID_CODES: Record<string, string> = {
@@ -19,7 +20,7 @@ export function resolveAssociationColumnCodes(columns: PermissionColumn[], route
     const normalizedRouteName = String(routeName || '')
     const ownIdCode = PAGE_OWN_ID_CODES[normalizedRouteName]
     return columns
-        .filter(column => String(column.dataType || '').toUpperCase() === 'API')
+        .filter(column => String(column.dataType || '').toUpperCase() === DataType.API)
         .map(column => String(column.code || '').trim())
         .filter(code => code && code !== ownIdCode)
 }

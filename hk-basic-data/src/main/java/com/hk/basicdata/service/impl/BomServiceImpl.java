@@ -10,6 +10,7 @@ import com.hk.common.core.mybatis.service.BatchServiceImpl;
 import com.hk.common.core.utils.StringUtils;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
+import com.hk.common.security.permission.DataPermission;
 
 import java.util.Arrays;
 import java.util.List;
@@ -36,6 +37,7 @@ public class BomServiceImpl extends BatchServiceImpl<BomMapper, Bom> implements 
      * @return 标准BOM数据列表
      */
     @Override
+    @DataPermission
     public List<BomVO> selectBomList(BomDTO query) {
         return bomMapper.selectBomList(query);
     }

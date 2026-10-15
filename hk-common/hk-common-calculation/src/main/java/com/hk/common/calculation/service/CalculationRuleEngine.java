@@ -7,6 +7,8 @@ import com.hk.common.calculation.model.CalculationRuleDefinition;
 import com.hk.common.calculation.support.CalculationExpressionFunctions;
 import com.hk.common.calculation.support.CalculationMapAccessor;
 import com.hk.common.core.exception.ServiceException;
+import com.hk.common.core.enums.DataType;
+import com.hk.common.core.enums.CommonStatus;
 import org.springframework.expression.Expression;
 import org.springframework.expression.ExpressionParser;
 import org.springframework.expression.spel.standard.SpelExpressionParser;
@@ -48,12 +50,13 @@ public class CalculationRuleEngine {
     /**
      * 支持的输入参数类型。
      */
-    private static final Set<String> INPUT_TYPES = Set.of("NUMBER", "STRING", "BOOLEAN", "DATE", "DATETIME");
+    private static final Set<String> INPUT_TYPES = Set.of(DataType.NUMBER.name(), DataType.STRING.name(), DataType.BOOLEAN.name(),
+            DataType.DATE.name(), DataType.DATETIME.name());
 
     /**
      * 支持的计算结果类型。
      */
-    private static final Set<String> RESULT_TYPES = Set.of("NUMBER", "STRING", "BOOLEAN");
+    private static final Set<String> RESULT_TYPES = Set.of(DataType.NUMBER.name(), DataType.STRING.name(), DataType.BOOLEAN.name());
 
     /**
      * 默认数字结果小数位数。
@@ -92,7 +95,7 @@ public class CalculationRuleEngine {
         if (definition == null) {
             throw new ServiceException("计算规则不存在或未加载：" + ruleCode);
         }
-        if (!"0".equals(definition.getStatus())) {
+        if (!CommonStatus.ENABLED.getCode().equals(definition.getStatus())) {
             throw new ServiceException("计算规则已停用：" + ruleCode);
         }
         return execute(definition, input);
@@ -275,11 +278,11 @@ public class CalculationRuleEngine {
      */
     private Object convertInput(Object value, CalculationInputDefinition definition, int resultDecimalScale) {
         try {
-            return switch (definition.getType()) {
-                case "NUMBER" -> normalizeNumberInput(value, definition.getDecimalScale(), resultDecimalScale);
-                case "BOOLEAN" -> value instanceof Boolean ? value : Boolean.valueOf(String.valueOf(value));
-                case "DATE" -> value instanceof LocalDate ? value : LocalDate.parse(String.valueOf(value));
-                case "DATETIME" -> value instanceof LocalDateTime ? value
+            return switch (DataType.valueOf(definition.getType())) {
+                case NUMBER -> normalizeNumberInput(value, definition.getDecimalScale(), resultDecimalScale);
+                case BOOLEAN -> value instanceof Boolean ? value : Boolean.valueOf(String.valueOf(value));
+                case DATE -> value instanceof LocalDate ? value : LocalDate.parse(String.valueOf(value));
+                case DATETIME -> value instanceof LocalDateTime ? value
                         : LocalDateTime.parse(String.valueOf(value).replace(' ', 'T'));
                 default -> String.valueOf(value);
             };
@@ -317,10 +320,10 @@ public class CalculationRuleEngine {
             return null;
         }
         try {
-            return switch (resultType) {
-                case "NUMBER" -> (value instanceof BigDecimal decimal
+            return switch (DataType.valueOf(resultType)) {
+                case NUMBER -> (value instanceof BigDecimal decimal
                         ? decimal : new BigDecimal(String.valueOf(value))).setScale(decimalScale, java.math.RoundingMode.HALF_UP);
-                case "BOOLEAN" -> value instanceof Boolean ? value : Boolean.valueOf(String.valueOf(value));
+                case BOOLEAN -> value instanceof Boolean ? value : Boolean.valueOf(String.valueOf(value));
                 default -> String.valueOf(value);
             };
         } catch (NumberFormatException exception) {
@@ -336,7 +339,7 @@ public class CalculationRuleEngine {
      * @return 数字结果使用的有效小数位数，非数字结果返回0
      */
     private int normalizeDecimalScale(String resultType, Integer decimalScale) {
-        if (!"NUMBER".equals(resultType)) {
+        if (!DataType.NUMBER.name().equals(resultType)) {
             return 0;
         }
         int scale = decimalScale == null ? DEFAULT_DECIMAL_SCALE : decimalScale;
@@ -355,7 +358,7 @@ public class CalculationRuleEngine {
      * @return 数字输入使用的有效小数位数，非数字输入返回空
      */
     private Integer normalizeInputDecimalScale(String inputName, String inputType, Integer decimalScale) {
-        if (!"NUMBER".equals(inputType)) {
+        if (!DataType.NUMBER.name().equals(inputType)) {
             return null;
         }
         int scale = decimalScale == null ? DEFAULT_DECIMAL_SCALE : decimalScale;
@@ -389,11 +392,11 @@ public class CalculationRuleEngine {
      * @return 样例值
      */
     private Object createSampleValue(String type) {
-        return switch (normalizeType(type)) {
-            case "NUMBER" -> BigDecimal.ONE;
-            case "BOOLEAN" -> Boolean.TRUE;
-            case "DATE" -> LocalDate.of(2026, 1, 1);
-            case "DATETIME" -> LocalDateTime.of(2026, 1, 1, 0, 0);
+        return switch (DataType.valueOf(normalizeType(type))) {
+            case NUMBER -> BigDecimal.ONE;
+            case BOOLEAN -> Boolean.TRUE;
+            case DATE -> LocalDate.of(2026, 1, 1);
+            case DATETIME -> LocalDateTime.of(2026, 1, 1, 0, 0);
             default -> "示例";
         };
     }

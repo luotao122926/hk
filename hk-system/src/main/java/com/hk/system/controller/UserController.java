@@ -171,7 +171,7 @@ public class UserController extends BaseController {
         long tenantMillis = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - tenantStartNanos);
 
         long dataScopeStartNanos = System.nanoTime();
-        sysUserVo.setDataScope(permissionService.resolveDataScopeSnapshot(sysUser.getUserId()));
+        sysUserVo.setDataPermission(permissionService.getDataScope(sysUser.getUserId()));
         long dataScopeMillis = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - dataScopeStartNanos);
         long totalMillis = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - totalStartNanos);
         log.info("登录用户信息加载耗时，username={}，userQueryMs={}，roleMs={}，resourceMs={}，tenantMs={}，dataScopeMs={}，totalMs={}",
@@ -221,11 +221,11 @@ public class UserController extends BaseController {
         PermissionResource permissionResource = permissionResourceService.getResource(databaseUser);
         Set<String> roles = loginUser.getRoles();
         AjaxResult<?> ajax = AjaxResult.success();
-        List<com.hk.system.domain.Tenant> tenants = tenantService.selectAccessibleTenants(databaseUser.getUserId());
-        List<Long> tenantIds = tenants.stream().map(com.hk.system.domain.Tenant::getTenantId).toList();
+        List<Tenant> tenants = tenantService.selectAccessibleTenants(databaseUser.getUserId());
+        List<Long> tenantIds = tenants.stream().map(Tenant::getTenantId).toList();
         loginUser.setDefaultTenantId(tenantIds.isEmpty() ? null : tenantIds.get(0));
         loginUser.setTenantDataSourceKeys(buildTenantDataSourceKeys(tenants));
-        loginUser.setDataScope(permissionService.resolveDataScopeSnapshot(databaseUser.getUserId()));
+        loginUser.setDataPermission(permissionService.getDataScope(databaseUser.getUserId()));
         loginUser.setPermissionResource(permissionResource);
         tokenService.setLoginUser(loginUser);
         ajax.put("user", CurrentUserVO.from(databaseUser));

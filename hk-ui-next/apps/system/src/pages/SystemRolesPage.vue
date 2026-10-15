@@ -17,6 +17,11 @@ const {
   loading,
   saving,
   dataScopeSaving,
+  dataScopeLoading,
+  dataScopeReady,
+  dataScopeRules,
+  dataScopeMetadata,
+  dataScopeError,
   tenantScopeSaving,
   errorMessage,
   rows,
@@ -190,7 +195,11 @@ onMounted(fetchRoles)
 
     <SystemRoleDataScopeDialog
         :dept-options="deptOptions"
-        :loading="dataScopeSaving"
+        :loading="dataScopeSaving || dataScopeLoading"
+        :ready="dataScopeReady"
+        :rules="dataScopeRules"
+        :metadata="dataScopeMetadata"
+        :error-message="dataScopeError"
         :model-value="dataScopeModel"
         :open="dataScopeOpen"
         @close="closeDataScope"

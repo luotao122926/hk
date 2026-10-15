@@ -8,6 +8,7 @@ export interface RequestOptions extends RequestInit {
     path: string
     withToken?: boolean
     redirectOnUnauthorized?: boolean
+    showError?: boolean
 }
 
 export type DownloadQuery = object
@@ -264,7 +265,9 @@ export async function request<T>(options: RequestOptions): Promise<T> {
         const message = error instanceof Error && error.message
             ? error.message
             : '网络请求失败，请检查后端服务或网络连接'
-        void showError(message)
+        if (options.showError !== false) {
+            void showError(message)
+        }
         throw error
     }
 
@@ -277,21 +280,27 @@ export async function request<T>(options: RequestOptions): Promise<T> {
         if (options.withToken !== false && options.redirectOnUnauthorized !== false) {
             redirectToLogin()
         } else {
-            void showError(getPayloadMessage(payload, '认证失败，请检查登录信息'))
+            if (options.showError !== false) {
+                void showError(getPayloadMessage(payload, '认证失败，请检查登录信息'))
+            }
         }
         throw new Error(getPayloadMessage(payload, '登录状态已过期，请重新登录'))
     }
 
     if (!response.ok) {
         const message = getPayloadMessage(payload, `Request failed with status ${response.status}`)
-        void showError(message)
+        if (options.showError !== false) {
+            void showError(message)
+        }
         throw new Error(message)
     }
 
     if (payloadCode !== undefined) {
         if (payloadCode !== 200) {
             const message = getPayloadMessage(payload, '请求失败')
+            if (options.showError !== false) {
             void showError(message)
+        }
             throw new Error(message)
         }
     }

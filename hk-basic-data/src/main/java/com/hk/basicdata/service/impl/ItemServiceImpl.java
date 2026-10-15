@@ -13,6 +13,7 @@ import com.hk.common.core.mybatis.service.BatchServiceImpl;
 import com.hk.common.core.utils.StringUtils;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
+import com.hk.common.security.permission.DataPermission;
 
 import java.util.Arrays;
 import java.util.List;
@@ -43,6 +44,7 @@ public class ItemServiceImpl extends BatchServiceImpl<ItemMapper, Item>
      * @return 物料主数据列表
      */
     @Override
+    @DataPermission
     public List<ItemVO> selectItemList(ItemDTO query) {
         return itemMapper.selectItemList(query);
     }
@@ -53,6 +55,7 @@ public class ItemServiceImpl extends BatchServiceImpl<ItemMapper, Item>
      * @return 物料主数据列表
      */
     @Override
+    @DataPermission
     public List<ItemVO> selectItemOptions() {
         return itemMapper.selectItemOptions();
     }

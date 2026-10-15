@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import {DataType} from '@hk/core'
 import type {CalculationInputType, CalculationRuleInputDefinition} from '@hk/core'
 import SystemDatePicker from './SystemDatePicker.vue'
 import SystemSelectField from './SystemSelectField.vue'
@@ -6,17 +7,17 @@ import SystemSelectField from './SystemSelectField.vue'
 const definitions = defineModel<CalculationRuleInputDefinition[]>({required: true})
 
 const typeOptions = [
-  {value: 'NUMBER', label: '数字'},
-  {value: 'STRING', label: '字符串'},
-  {value: 'BOOLEAN', label: '布尔值'},
-  {value: 'DATE', label: '日期'},
-  {value: 'DATETIME', label: '日期时间'}
+  {value: DataType.NUMBER, label: '数字'},
+  {value: DataType.STRING, label: '字符串'},
+  {value: DataType.BOOLEAN, label: '布尔值'},
+  {value: DataType.DATE, label: '日期'},
+  {value: DataType.DATETIME, label: '日期时间'}
 ]
 
 function addDefinition() {
   definitions.value = [
     ...definitions.value,
-    {inputName: '', inputLabel: '', inputType: 'NUMBER', decimalScale: 2, required: true, defaultValue: null}
+    {inputName: '', inputLabel: '', inputType: DataType.NUMBER, decimalScale: 2, required: true, defaultValue: null}
   ]
 }
 
@@ -31,10 +32,10 @@ function updateDefinition(index: number, patch: Partial<CalculationRuleInputDefi
 }
 
 function updateType(index: number, value: string | number | Array<string | number> | null) {
-  const inputType = String(value || 'STRING') as CalculationInputType
+  const inputType = String(value || DataType.STRING) as CalculationInputType
   updateDefinition(index, {
     inputType,
-    decimalScale: inputType === 'NUMBER' ? 2 : null,
+    decimalScale: inputType === DataType.NUMBER ? 2 : null,
     defaultValue: null
   })
 }
@@ -83,7 +84,7 @@ function updateDefaultValue(index: number, value: unknown) {
                                @change="updateType(index, $event)"/>
           </td>
           <td>
-            <input v-if="definition.inputType === 'NUMBER'" :value="definition.decimalScale ?? 2"
+            <input v-if="definition.inputType === DataType.NUMBER" :value="definition.decimalScale ?? 2"
                    max="10" min="0" placeholder="0-10" step="1" type="number"
                    @input="updateDecimalScale(index, ($event.target as HTMLInputElement).value)"/>
             <span v-else class="rule-input-not-applicable">-</span>
@@ -96,15 +97,15 @@ function updateDefaultValue(index: number, value: unknown) {
             </label>
           </td>
           <td>
-            <SystemSelectField v-if="definition.inputType === 'BOOLEAN'"
+            <SystemSelectField v-if="definition.inputType === DataType.BOOLEAN"
                                :model-value="definition.defaultValue as string"
                                :options="[{value:'',label:'无'},{value:'true',label:'是'},{value:'false',label:'否'}]"
                                @change="updateDefaultValue(index, $event)"/>
-            <SystemDatePicker v-else-if="definition.inputType === 'DATE' || definition.inputType === 'DATETIME'"
+            <SystemDatePicker v-else-if="definition.inputType === DataType.DATE || definition.inputType === DataType.DATETIME"
                               :model-value="definition.defaultValue as string"
-                              :type="definition.inputType === 'DATETIME' ? 'datetime-local' : 'date'"
+                              :type="definition.inputType === DataType.DATETIME ? 'datetime-local' : 'date'"
                               @change="updateDefaultValue(index, $event)"/>
-            <input v-else :type="definition.inputType === 'NUMBER' ? 'number' : 'text'"
+            <input v-else :type="definition.inputType === DataType.NUMBER ? 'number' : 'text'"
                    :value="definition.defaultValue ?? ''"
                    placeholder="可选" @input="updateDefaultValue(index, ($event.target as HTMLInputElement).value)"/>
           </td>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {DataType} from '@hk/core'
 import type {WorkflowFieldDefinition} from '@hk/core'
 import {SystemButton} from '@hk/ui'
 import SystemSelectField from '../../../../system/src/components/SystemSelectField.vue'
@@ -34,10 +35,10 @@ function updateRow(key: string, index: number, row: Record<string, unknown>) {
         <SystemButton data-button-access-ignore="true" variant="secondary" :disabled="disabled" @click="update(field.key, [...rows(field.key), {}])">新增明细</SystemButton>
       </div>
       <SystemSelectField v-else-if="field.options.length" :model-value="modelValue[field.key] as string | null" :options="field.options" :multiple="field.multiple" :disabled="disabled" @update:model-value="update(field.key, $event)"/>
-      <SystemDatePicker v-else-if="['DATE', 'DATETIME'].includes(field.dataType)" :model-value="String(modelValue[field.key] ?? '')" :type="field.dataType === 'DATE' ? 'date' : 'datetime-local'" :disabled="disabled" @update:model-value="update(field.key, $event || null)"/>
-      <SystemSelectField v-else-if="field.dataType === 'BOOLEAN'" :model-value="modelValue[field.key] == null ? null : String(modelValue[field.key])" :options="[{value: 'true', label: '是'}, {value: 'false', label: '否'}]" :disabled="disabled" @update:model-value="update(field.key, $event == null ? null : $event === 'true')"/>
-      <input v-else :value="modelValue[field.key] ?? ''" :type="field.dataType === 'NUMBER' ? 'number' : 'text'" class="workflow-input" :disabled="disabled"
-             @input="update(field.key, ($event.target as HTMLInputElement).value === '' ? null : field.dataType === 'NUMBER' ? Number(($event.target as HTMLInputElement).value) : ($event.target as HTMLInputElement).value)">
+      <SystemDatePicker v-else-if="new Set<string>([DataType.DATE, DataType.DATETIME]).has(field.dataType)" :model-value="String(modelValue[field.key] ?? '')" :type="field.dataType === DataType.DATE ? 'date' : 'datetime-local'" :disabled="disabled" @update:model-value="update(field.key, $event || null)"/>
+      <SystemSelectField v-else-if="field.dataType === DataType.BOOLEAN" :model-value="modelValue[field.key] == null ? null : String(modelValue[field.key])" :options="[{value: 'true', label: '是'}, {value: 'false', label: '否'}]" :disabled="disabled" @update:model-value="update(field.key, $event == null ? null : $event === 'true')"/>
+      <input v-else :value="modelValue[field.key] ?? ''" :type="field.dataType === DataType.NUMBER ? 'number' : 'text'" class="workflow-input" :disabled="disabled"
+             @input="update(field.key, ($event.target as HTMLInputElement).value === '' ? null : field.dataType === DataType.NUMBER ? Number(($event.target as HTMLInputElement).value) : ($event.target as HTMLInputElement).value)">
     </div>
   </div>
 </template>

@@ -5,6 +5,7 @@ import com.hk.common.calculation.model.CalculationInputDefinition;
 import com.hk.common.calculation.model.CalculationResult;
 import com.hk.common.calculation.model.CalculationRuleDefinition;
 import com.hk.common.calculation.service.CalculationExpressionExecutor;
+import com.hk.common.core.enums.DataType;
 import com.hk.common.core.mybatis.service.BatchServiceImpl;
 import com.hk.common.core.utils.StringUtils;
 import com.hk.system.convert.CalculationRuleConvert;
@@ -311,7 +312,7 @@ public class CalculationRuleServiceImpl extends BatchServiceImpl<CalculationRule
             CalculationRuleInput input = calculationRuleInputConvert.toEntity(source.get(index));
             input.setInputId(null);
             input.setRuleId(ruleId);
-            if (!"NUMBER".equalsIgnoreCase(input.getInputType())) {
+            if (!DataType.NUMBER.name().equalsIgnoreCase(input.getInputType())) {
                 input.setDecimalScale(null);
             } else if (input.getDecimalScale() == null) {
                 input.setDecimalScale(2);
@@ -416,7 +417,7 @@ public class CalculationRuleServiceImpl extends BatchServiceImpl<CalculationRule
      * @param rule 计算规则
      */
     private void normalizeDecimalScale(CalculationRule rule) {
-        if (!"NUMBER".equalsIgnoreCase(rule.getResultType())) {
+        if (!DataType.NUMBER.name().equalsIgnoreCase(rule.getResultType())) {
             rule.setDecimalScale(null);
         } else if (rule.getDecimalScale() == null) {
             rule.setDecimalScale(2);

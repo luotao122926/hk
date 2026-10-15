@@ -73,7 +73,7 @@ function buildRequestPath(path: string, pageNum: number, params: Record<string, 
 export function getCommonApiOptions<
     T extends string | number = string | number,
     O extends LabelValue<T> = LabelValue<T>
->(path: string, pageNum = 1, params: Record<string, unknown> = {}) {
+>(path: string, pageNum = 1, params: Record<string, unknown> = {}, showError = true) {
     const apiPath = normalizeApiPath(path)
     const requestPath = buildRequestPath(apiPath, pageNum, params)
     const cached = optionRequestCache.get(requestPath)
@@ -81,7 +81,7 @@ export function getCommonApiOptions<
       return cached as Promise<LabelValuePage<T, O>>
     }
 
-    const pending = request<{ data?: LabelValuePage<T, O> | O[] }>({path: requestPath, method: 'GET'})
+    const pending = request<{ data?: LabelValuePage<T, O> | O[] }>({path: requestPath, method: 'GET', showError})
         .then(response => {
             const data = response.data
             if (Array.isArray(data)) {

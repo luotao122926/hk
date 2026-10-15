@@ -1,3 +1,4 @@
+import {ApiDataSourceParamSource} from '@hk/core'
 import type {ApiDataSourceParam} from '@hk/core'
 
 export interface SystemApiDataSourceScopes {
@@ -29,18 +30,18 @@ export function resolveSystemApiDataSourceParams(definitions: ApiDataSourceParam
     let ready = true
     definitions.forEach(definition => {
         let value: unknown
-        if (definition.source === 'FIXED') {
+        if (definition.source === ApiDataSourceParamSource.FIXED) {
           value = definition.value
         }
-        else if (definition.source === 'QUERY_FIELD') {
+        else if (definition.source === ApiDataSourceParamSource.QUERY_FIELD) {
           value = scopes.query?.[definition.sourceField || '']
         }
-        else if (definition.source === 'FORM_FIELD') {
+        else if (definition.source === ApiDataSourceParamSource.FORM_FIELD) {
           value = scopes.form?.[definition.sourceField || '']
         }
-        else if (definition.source === 'CONTEXT') {
+        else if (definition.source === ApiDataSourceParamSource.CONTEXT) {
             value = scopes.context?.[definition.sourceField || ''] ?? scopes.routeQuery?.[definition.sourceField || '']
-        } else if (definition.source === 'ROUTE') {
+        } else if (definition.source === ApiDataSourceParamSource.ROUTE) {
             value = scopes.routeParams?.[definition.sourceField || ''] ?? scopes.routeQuery?.[definition.sourceField || '']
         }
         if (isEmptyValue(value)) {

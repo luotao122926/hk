@@ -5,10 +5,11 @@ import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.mybatis.service.BatchServiceImpl;
 import com.hk.common.core.utils.StringUtils;
 import com.hk.system.domain.Column;
-import com.hk.system.enums.ColumnDataType;
+import com.hk.common.core.enums.DataType;
 import com.hk.system.mapper.ColumnMapper;
 import com.hk.system.mapper.RoleColumnMapper;
 import com.hk.system.service.IColumnService;
+import com.hk.system.service.IDataScopeService;
 import com.hk.system.service.support.ColumnDataSourceParamsValidator;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
@@ -20,6 +21,7 @@ import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.ObjectNode;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * 页面列管理服务实现。
@@ -45,6 +47,9 @@ public class ColumnServiceImpl extends BatchServiceImpl<ColumnMapper, Column> im
 
     @Resource
     private RoleColumnMapper roleColumnMapper;
+
+    @Resource
+    private IDataScopeService dataScopeService;
 
     /**
      * 公共枚举缓存工厂。
@@ -91,12 +96,15 @@ public class ColumnServiceImpl extends BatchServiceImpl<ColumnMapper, Column> im
      * @param column 页面列
      * @return 修改数量
      */
+    @Transactional(rollbackFor = Exception.class)
     public int updateColumn(Column column) {
         normalizeColumnMetadata(column);
         Map<Long, Column> columns = loadColumnMap();
         columns.put(column.getColumnId(), column);
         validateColumnHierarchy(columns);
-        return columnMapper.updateById(column);
+        int rows = columnMapper.updateById(column);
+        dataScopeService.synchronizeMetadata(Set.of(), Set.of(column.getColumnId()));
+        return rows;
     }
 
     /**
@@ -134,7 +142,9 @@ public class ColumnServiceImpl extends BatchServiceImpl<ColumnMapper, Column> im
         list.stream().filter(column -> column.getColumnId() != null)
                 .forEach(column -> columns.put(column.getColumnId(), column));
         validateColumnHierarchy(columns);
-        return columnMapper.batchUpdate(list);
+        int rows = columnMapper.batchUpdate(list);
+        dataScopeService.synchronizeMetadata(Set.of(), list.stream().map(Column::getColumnId).collect(Collectors.toSet()));
+        return rows;
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -144,6 +154,7 @@ public class ColumnServiceImpl extends BatchServiceImpl<ColumnMapper, Column> im
         }
         columnMapper.clearParentByColumnIds(columnIds);
         roleColumnMapper.deleteByColumnIds(columnIds);
+        dataScopeService.removeColumnReferences(columnIds);
         return columnMapper.deleteByIds(Arrays.asList(columnIds));
     }
 
@@ -160,16 +171,16 @@ public class ColumnServiceImpl extends BatchServiceImpl<ColumnMapper, Column> im
             throw new ServiceException("父节点标识不能小于0");
         }
         String dataType = StringUtils.isBlank(column.getDataType())
-                ? ColumnDataType.STRING.name()
+                ? DataType.STRING.name()
                 : column.getDataType().trim().toUpperCase(Locale.ROOT);
         try {
-            dataType = ColumnDataType.valueOf(dataType).name();
+            dataType = DataType.valueOf(dataType).name();
         } catch (IllegalArgumentException exception) {
             throw new ServiceException(
-                    "列数据类型仅支持 STRING、NUMBER、ENUM、ARRAY、API、BOOLEAN、DATE、DATA_INTERVAL、DATETIME");
+                    "列数据类型仅支持：" + Arrays.toString(DataType.values()));
         }
         column.setDataType(dataType);
-        if (ColumnDataType.ENUM.name().equals(dataType)) {
+        if (DataType.ENUM.name().equals(dataType)) {
             if (StringUtils.isBlank(column.getDataSource())) {
                 throw new ServiceException("枚举类型的数据来源不能为空");
             }
@@ -181,7 +192,7 @@ public class ColumnServiceImpl extends BatchServiceImpl<ColumnMapper, Column> im
             column.setDataSourceParams(null);
             return;
         }
-        if (ColumnDataType.API.name().equals(dataType)) {
+        if (DataType.API.name().equals(dataType)) {
             String apiPath = StringUtils.trim(column.getDataSource());
             if (StringUtils.isBlank(apiPath)) {
                 throw new ServiceException("API 类型的数据来源不能为空");
@@ -194,7 +205,7 @@ public class ColumnServiceImpl extends BatchServiceImpl<ColumnMapper, Column> im
             column.setDataSourceParams(dataSourceParamsValidator.normalize(column.getDataSourceParams()));
             return;
         }
-        if (ColumnDataType.ARRAY.name().equals(dataType)) {
+        if (DataType.ARRAY.name().equals(dataType)) {
             String dataSource = column.getDataSource();
             if (StringUtils.isBlank(dataSource)) {
                 throw new ServiceException("ARRAY 类型的数据来源不能为空");
@@ -239,7 +250,7 @@ public class ColumnServiceImpl extends BatchServiceImpl<ColumnMapper, Column> im
                         }
                         objectNode.put("value", value);
                     }
-                    String valueKey = valueNode.isNumber() ? "NUMBER:" + valueNode.asText() : "STRING:" + valueNode.asText().trim();
+                    String valueKey = (valueNode.isNumber() ? DataType.NUMBER : DataType.STRING).name() + ":" + valueNode.asText().trim();
                     if (!values.add(valueKey)) {
                         throw new ServiceException("ARRAY 配置的选项值不能重复: " + valueNode.asText());
                     }

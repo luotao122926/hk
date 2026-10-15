@@ -1,0 +1,44 @@
+import { createRouter, createWebHistory } from 'vue-router';
+import { getUnlockRedirectPath, hasAccessToken, isLocked, setLockRedirectPath } from '@hk/core';
+const router = createRouter({
+    history: createWebHistory(import.meta.env.BASE_URL),
+    routes: [
+        {
+            path: '/',
+            redirect: '/login'
+        },
+        {
+            path: '/login',
+            name: 'login',
+            component: () => import('../pages/LoginPage.vue'),
+            meta: { public: true }
+        },
+        {
+            path: '/register',
+            name: 'register',
+            component: () => import('../pages/RegisterPage.vue'),
+            meta: { public: true }
+        },
+        {
+            path: '/lock',
+            name: 'lock',
+            component: () => import('../pages/LockPage.vue')
+        }
+    ]
+});
+router.beforeEach((to) => {
+    const loggedIn = hasAccessToken();
+    const locked = isLocked();
+    const isPublic = Boolean(to.meta.public);
+    if (locked && to.path !== '/lock') {
+        return { path: '/lock' };
+    }
+    if (!loggedIn && !isPublic) {
+        return { path: '/login', query: { redirect: to.fullPath } };
+    }
+    if (loggedIn && to.path === '/lock') {
+        setLockRedirectPath(getUnlockRedirectPath() || '/workspace');
+    }
+    return true;
+});
+export default router;

@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import {DataType} from '@hk/core'
 import {ref} from 'vue'
 import SystemButton from './SystemButton.vue'
 import SystemMoreActions from './SystemMoreActions.vue'
@@ -71,7 +72,7 @@ function reset() {
              class="system-dynamic-query-bar__field">
         <span class="system-dynamic-query-bar__label">{{ field.label }}</span>
         <SystemPagedSelectField
-            v-if="field.dataType === 'BOOLEAN' || field.type === 'select'"
+            v-if="field.dataType === DataType.BOOLEAN || field.type === 'select'"
             :clearable="true"
             :disabled="field.optionsLoading"
             :has-more="field.optionsHasMore"

@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import {DataType} from '@hk/core'
 import {onMounted} from 'vue'
 import {AppShell} from '@hk/ui/shell'
 import {SystemRowActions} from '@hk/ui'
@@ -85,7 +86,7 @@ onMounted(fetchRules)
               <td>{{ row.ruleName }}</td>
               <td class="calculation-rule-expression">{{ row.expression }}</td>
               <td>{{ row.resultType }}</td>
-              <td>{{ row.resultType === 'NUMBER' ? (row.decimalScale ?? 2) : '-' }}</td>
+              <td>{{ row.resultType === DataType.NUMBER ? (row.decimalScale ?? 2) : '-' }}</td>
               <td>{{ row.inputDefinitions?.length ?? 0 }}</td>
               <td><span :class="row.status === '0' ? 'is-enabled' : 'is-disabled'"
                         class="calculation-rule-status">{{ row.status === '0' ? '启用' : '停用' }}</span></td>

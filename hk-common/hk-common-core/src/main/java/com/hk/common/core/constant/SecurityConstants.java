@@ -52,6 +52,11 @@ public class SecurityConstants {
     public static final String COLUMN_PERMISSION_SCOPES = "column_permission_scopes";
 
     /**
+     * 当前请求的系统、菜单、页面组合键，用于从登录快照取得数据权限。
+     */
+    public static final String REQUEST_PERMISSION_SCOPE = "request_permission_scope";
+
+    /**
      * 角色权限
      */
     public static final String ROLE_PERMISSION = "role_permission";

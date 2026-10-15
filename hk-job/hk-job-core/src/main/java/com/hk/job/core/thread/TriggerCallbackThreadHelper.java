@@ -60,7 +60,7 @@ public class TriggerCallbackThreadHelper {
         /**
          * 1、callback message-queue
          */
-        callbackMessageQueue = new MessageQueue<CallbackData>(
+        callbackMessageQueue = new MessageQueue<>(
                 "TriggerCallbackThreadHelper#callbackMessageQueue",
                 messages -> {
 

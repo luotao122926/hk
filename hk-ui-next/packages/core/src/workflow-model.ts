@@ -1,3 +1,5 @@
+import type {DataType} from './common-enums'
+
 export type WorkflowApplicationStatus = 'APPROVING' | 'RETURNED' | 'APPROVED' | 'REJECTED'
 
 /** 工作流标识保留接口字符串；number 仅兼容旧接口的安全整数标识。 */
@@ -222,7 +224,7 @@ export interface WorkflowApprovalPath {
 export interface WorkflowFieldDefinition {
     key: string
     label: string
-    dataType: 'STRING' | 'NUMBER' | 'BOOLEAN' | 'DATE' | 'DATETIME' | 'OBJECT' | 'DATASET'
+    dataType: `${DataType.STRING | DataType.NUMBER | DataType.BOOLEAN | DataType.DATE | DataType.DATETIME}` | 'OBJECT' | 'DATASET'
     displayType: 'TEXT' | 'MONEY' | 'TAG' | 'IMAGE' | 'FILE' | 'TABLE'
     sourceType: 'NONE' | 'ENUM' | 'DICT' | 'BUSINESS'
     sourceKey: string

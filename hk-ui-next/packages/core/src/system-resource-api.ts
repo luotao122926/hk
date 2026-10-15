@@ -1,3 +1,4 @@
+import {DataType, ApiDataSourceParamSource} from './common-enums'
 import {request} from './request'
 import type {SystemAuditFields} from './system-api-model'
 import {getAllCommonApiOptions, getCommonApiOptions, type LabelValue} from './common-option-api'
@@ -38,33 +39,31 @@ export interface BtnRow extends SystemAuditFields {
     createTime?: string
 }
 
-export const COLUMN_DATA_TYPE_OPTIONS = [
-    {value: 'STRING', label: '字符串'},
-    {value: 'NUMBER', label: '数字'},
-    {value: 'ENUM', label: '枚举'},
-    {value: 'ARRAY', label: '静态数组'},
-    {value: 'API', label: '接口'},
-    {value: 'BOOLEAN', label: '布尔值'},
-    {value: 'DATE', label: '日期'},
-    {value: 'DATA_INTERVAL', label: '时间区间'},
-    {value: 'DATETIME', label: '日期时间'}
-] as const
+export const COLUMN_DATA_TYPE_OPTIONS: Array<{value: DataType; label: string}> = [
+    {value: DataType.STRING, label: '字符串'},
+    {value: DataType.NUMBER, label: '数字'},
+    {value: DataType.ENUM, label: '枚举'},
+    {value: DataType.ARRAY, label: '静态数组'},
+    {value: DataType.API, label: '接口'},
+    {value: DataType.BOOLEAN, label: '布尔值'},
+    {value: DataType.DATE, label: '日期'},
+    {value: DataType.DATA_INTERVAL, label: '时间区间'},
+    {value: DataType.DATETIME, label: '日期时间'}
+]
 
-export type ColumnDataType = typeof COLUMN_DATA_TYPE_OPTIONS[number]['value']
+export type ColumnDataType = `${DataType}`
 
-export const API_DATA_SOURCE_PARAM_OPTIONS = [
-    {value: 'FIXED', label: '固定值'},
-    {value: 'QUERY_FIELD', label: '查询字段'},
-    {value: 'FORM_FIELD', label: '表单字段'},
-    {value: 'CONTEXT', label: '页面上下文'},
-    {value: 'ROUTE', label: '路由字段'}
-] as const
-
-export type ApiDataSourceParamSource = typeof API_DATA_SOURCE_PARAM_OPTIONS[number]['value']
+export const API_DATA_SOURCE_PARAM_OPTIONS: Array<{value: ApiDataSourceParamSource; label: string}> = [
+    {value: ApiDataSourceParamSource.FIXED, label: '固定值'},
+    {value: ApiDataSourceParamSource.QUERY_FIELD, label: '查询字段'},
+    {value: ApiDataSourceParamSource.FORM_FIELD, label: '表单字段'},
+    {value: ApiDataSourceParamSource.CONTEXT, label: '页面上下文'},
+    {value: ApiDataSourceParamSource.ROUTE, label: '路由字段'}
+]
 
 export interface ApiDataSourceParam {
     name: string
-    source: ApiDataSourceParamSource
+    source: `${ApiDataSourceParamSource}`
     sourceField?: string
     value?: string | number | boolean
     required?: boolean
@@ -218,7 +217,7 @@ export async function listColumnOptions(pageNum = 1) {
             parentId: option.parentId,
             columnCode: option.columnCode || '',
             columnName: option.columnName || option.label,
-            dataType: 'STRING' as ColumnDataType
+            dataType: DataType.STRING as ColumnDataType
         })), hasMore: page.hasMore, pageNum: page.pageNum, pageSize: page.pageSize
     }
 }

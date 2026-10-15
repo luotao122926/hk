@@ -1,5 +1,7 @@
 package com.hk.workflow.constant;
 
+import com.hk.common.core.enums.DataType;
+
 /**
  * 工作流画布模型的字段协议、编排值和编码校验规则。
  *
@@ -266,12 +268,12 @@ public final class WorkflowModelConstants {
     /**
      * 兼容的接口字段类型。
      */
-    public static final String LEGACY_API_DATA_TYPE = "API";
+    public static final String LEGACY_API_DATA_TYPE = DataType.API.name();
 
     /**
      * 兼容的数组字段类型。
      */
-    public static final String LEGACY_ARRAY_DATA_TYPE = "ARRAY";
+    public static final String LEGACY_ARRAY_DATA_TYPE = DataType.ARRAY.name();
 
     /**
      * 节点编码校验表达式。

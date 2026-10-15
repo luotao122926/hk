@@ -7,6 +7,7 @@ import com.hk.system.domain.Page;
 import com.hk.system.domain.dto.PageDTO;
 import com.hk.system.mapper.*;
 import com.hk.system.service.IPageService;
+import com.hk.system.service.IDataScopeService;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -45,6 +46,9 @@ public class PageServiceImpl extends BatchServiceImpl<PageMapper, Page> implemen
 
     @Resource
     private RoleColumnMapper roleColumnMapper;
+
+    @Resource
+    private IDataScopeService dataScopeService;
 
     @Override
     public List<Page> selectPageList(PageDTO query) {
@@ -92,8 +96,11 @@ public class PageServiceImpl extends BatchServiceImpl<PageMapper, Page> implemen
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public int updatePage(Page page) {
-        return pageMapper.updateById(page);
+        int rows = pageMapper.updateById(page);
+        dataScopeService.synchronizeMetadata(Set.of(page.getPageId()), Set.of());
+        return rows;
     }
 
     @Override
@@ -101,6 +108,7 @@ public class PageServiceImpl extends BatchServiceImpl<PageMapper, Page> implemen
     public int updatePageWithMenu(Page page, Long menuId) {
         validatePageRelation(page, menuId);
         int rows = pageMapper.updateById(page);
+        dataScopeService.synchronizeMetadata(Set.of(page.getPageId()), Set.of());
         savePageRelation(page.getPageId(), menuId);
         return rows;
     }
@@ -108,7 +116,12 @@ public class PageServiceImpl extends BatchServiceImpl<PageMapper, Page> implemen
     @Override
     @Transactional(rollbackFor = Exception.class)
     public int batchUpdate(List<Page> list) {
-        return list == null || list.isEmpty() ? 0 : pageMapper.batchUpdate(list);
+        if (list == null || list.isEmpty()) {
+            return 0;
+        }
+        int rows = pageMapper.batchUpdate(list);
+        dataScopeService.synchronizeMetadata(list.stream().map(Page::getPageId).collect(Collectors.toSet()), Set.of());
+        return rows;
     }
 
     /**
@@ -206,6 +219,7 @@ public class PageServiceImpl extends BatchServiceImpl<PageMapper, Page> implemen
         pageBtnMapper.deleteByPageIds(pageIds);
         menuPageMapper.deleteByPageIds(pageIds);
         columnMapper.deleteByPageIds(pageIds);
+        dataScopeService.removePageReferences(pageIds);
         return pageMapper.deleteByIds(Arrays.asList(pageIds));
     }
 

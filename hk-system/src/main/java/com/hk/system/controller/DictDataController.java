@@ -60,7 +60,7 @@ public class DictDataController extends BaseController {
     public AjaxResult<?> dictType(@PathVariable String dictType) {
         List<DictData> data = dictTypeService.selectDictDataByType(dictType);
         if (StringUtils.isNull(data)) {
-            data = new ArrayList<DictData>();
+            data = new ArrayList<>();
         }
         return success(dictDataConvert.toVoList(data));
     }

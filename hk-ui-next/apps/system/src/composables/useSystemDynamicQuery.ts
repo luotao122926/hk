@@ -1,3 +1,4 @@
+import {DataType} from '@hk/core'
 import {computed, inject, reactive, ref, watch} from 'vue'
 import {routeLocationKey} from 'vue-router'
 import {getCommonApiOptions, getCommonEnumOptions, parseArrayOptions, type PermissionColumn} from '@hk/core'
@@ -15,20 +16,20 @@ function isEmptyQueryValue(value: unknown) {
 }
 
 function resolveControlType(column: PermissionColumn): SystemQueryControlType {
-    const dataType = String(column.dataType || 'STRING').toUpperCase()
-    if (dataType === 'NUMBER') {
+    const dataType = String(column.dataType || DataType.STRING).toUpperCase()
+    if (dataType === DataType.NUMBER) {
       return 'number'
     }
-    if (dataType === 'ENUM' || dataType === 'ARRAY' || dataType === 'API' || dataType === 'BOOLEAN') {
+    if (dataType === DataType.ENUM || dataType === DataType.ARRAY || dataType === DataType.API || dataType === DataType.BOOLEAN) {
       return 'select'
     }
-    if (dataType === 'DATE' || dataType === 'DATA') {
+    if (dataType === DataType.DATE || dataType === 'DATA') {
       return 'date'
     }
-    if (dataType === 'DATA_INTERVAL') {
+    if (dataType === DataType.DATA_INTERVAL) {
       return 'date-range'
     }
-    if (dataType === 'DATETIME') {
+    if (dataType === DataType.DATETIME) {
       return 'datetime-local'
     }
     return 'text'
@@ -41,7 +42,7 @@ function toQueryField<T extends Record<string, unknown>>(
     loadingMoreCodes: Set<string>, hasMoreCodes: Map<string, boolean>
 ): SystemQueryFieldDefinition<T> {
     const code = String(column.code || '')
-    const dataType = String(column.dataType || 'STRING').toUpperCase()
+    const dataType = String(column.dataType || DataType.STRING).toUpperCase()
     const dataSource = String(column.dataSource || '').trim()
     const dataSourceParams = String(column.dataSourceParams || '').trim()
     const apiState = resolveSystemApiDataSourceParams(parseSystemApiDataSourceParams(dataSourceParams), {
@@ -49,16 +50,16 @@ function toQueryField<T extends Record<string, unknown>>(
     })
     return {
         code: code as Extract<keyof T, string>, label: column.name, type: resolveControlType(column),
-        options: dataType === 'BOOLEAN'
+        options: dataType === DataType.BOOLEAN
             ? [{value: 'true', label: '是'}, {value: 'false', label: '否'}]
-            : dataType === 'ARRAY' ? parseArrayOptions(dataSource)
-                : dataType === 'ENUM' || dataType === 'API' ? optionByCode.get(code) || [] : undefined,
-        optionsLoading: (dataType === 'ENUM' || dataType === 'API') && loadingCodes.has(code),
-        optionsLoadingMore: dataType === 'API' && loadingMoreCodes.has(code),
-        optionsHasMore: dataType === 'API' && hasMoreCodes.get(code) === true,
-        dataSource: dataType === 'ENUM' || dataType === 'ARRAY' || dataType === 'API' ? dataSource : undefined,
-        dataSourceParams: dataType === 'API' ? dataSourceParams : undefined,
-        dataType, apiParams: apiState.params, apiParamsReady: dataType !== 'API' || apiState.ready,
+            : dataType === DataType.ARRAY ? parseArrayOptions(dataSource)
+                : dataType === DataType.ENUM || dataType === DataType.API ? optionByCode.get(code) || [] : undefined,
+        optionsLoading: (dataType === DataType.ENUM || dataType === DataType.API) && loadingCodes.has(code),
+        optionsLoadingMore: dataType === DataType.API && loadingMoreCodes.has(code),
+        optionsHasMore: dataType === DataType.API && hasMoreCodes.get(code) === true,
+        dataSource: dataType === DataType.ENUM || dataType === DataType.ARRAY || dataType === DataType.API ? dataSource : undefined,
+        dataSourceParams: dataType === DataType.API ? dataSourceParams : undefined,
+        dataType, apiParams: apiState.params, apiParamsReady: dataType !== DataType.API || apiState.ready,
         optionStateKey: `${dataSource}:${apiState.signature}`
     }
 }
@@ -151,7 +152,7 @@ export function useSystemDynamicQuery<T extends Record<string, unknown>>(
     function clearAvailableValues() {
         availableFields.value.forEach(field => {
             ;(query as Record<string, unknown>)[field.code] = ''
-            if (field.dataType === 'DATA_INTERVAL') {
+            if (field.dataType === DataType.DATA_INTERVAL) {
                 ;(query as Record<string, unknown>)[`${String(field.code)}Start`] = ''
                 ;(query as Record<string, unknown>)[`${String(field.code)}End`] = ''
             }
@@ -167,10 +168,10 @@ export function useSystemDynamicQuery<T extends Record<string, unknown>>(
         if (!dataSource) {
           return
         }
-        if (field.dataType === 'ARRAY') {
+        if (field.dataType === DataType.ARRAY) {
           return
         }
-        if (field.dataType !== 'API' && loadedStateKeys.get(code) === stateKey) {
+        if (field.dataType !== DataType.API && loadedStateKeys.get(code) === stateKey) {
           return
         }
         if (loadingCodes.has(code) || loadingMoreCodes.has(code)) {
@@ -182,7 +183,7 @@ export function useSystemDynamicQuery<T extends Record<string, unknown>>(
         const loadingSet = loadMore ? loadingMoreCodes : loadingCodes
         loadingSet.add(code)
         try {
-            if (field.dataType === 'API') {
+            if (field.dataType === DataType.API) {
                 const pageNum = loadMore ? (apiPages.get(code) || 1) + 1 : 1
                 const result = await getCommonApiOptions(dataSource, pageNum, field.apiParams)
                 const previous = loadMore ? optionByCode.get(code) || [] : []
@@ -208,7 +209,7 @@ export function useSystemDynamicQuery<T extends Record<string, unknown>>(
     }
 
     function loadMoreOptions(field: SystemQueryFieldDefinition<T>) {
-        if (field.dataType !== 'API') {
+        if (field.dataType !== DataType.API) {
           return Promise.resolve()
         }
         return loadOptions(field, true)
@@ -219,11 +220,11 @@ export function useSystemDynamicQuery<T extends Record<string, unknown>>(
 
     watch(
         () => selectedFields.value
-            .filter(field => field.type === 'select' && field.dataType !== 'BOOLEAN')
+            .filter(field => field.type === 'select' && field.dataType !== DataType.BOOLEAN)
             .map(field => `${String(field.code)}=${field.dataType}:${field.optionStateKey}:${field.apiParamsReady}`)
             .sort().join('|'),
         () => {
-            selectedFields.value.filter(field => field.type === 'select' && field.dataType !== 'BOOLEAN')
+            selectedFields.value.filter(field => field.type === 'select' && field.dataType !== DataType.BOOLEAN)
                 .forEach(field => {
                     const code = String(field.code)
                     const nextStateKey = field.optionStateKey || field.dataSource || ''

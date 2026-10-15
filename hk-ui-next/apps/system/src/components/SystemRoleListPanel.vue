@@ -50,16 +50,6 @@ function isSelected(roleId?: string | number) {
   return roleId !== undefined && String(roleId) === String(props.selectedRoleId)
 }
 
-function dataScopeLabel(value?: string) {
-  return ({
-    '1': '全部数据',
-    '2': '自定义数据',
-    '3': '本部门数据',
-    '4': '本部门及以下',
-    '5': '仅本人数据'
-  } as Record<string, string>)[value || ''] || '-'
-}
-
 function openRoleUsers(roleId?: string | number) {
   if (roleId === undefined) {
     return
@@ -92,7 +82,6 @@ function openRoleUsers(roleId?: string | number) {
           <th data-column-code="roleSort">显示顺序</th>
           <th data-column-code="status">状态</th>
           <th data-column-code="roleId">角色编号</th>
-          <th data-column-code="dataScope">数据范围</th>
           <th data-column-code="menuCheckStrictly">菜单级联</th>
           <th data-column-code="deptCheckStrictly">部门级联</th>
           <th data-column-code="users">角色用户</th>
@@ -121,7 +110,6 @@ function openRoleUsers(roleId?: string | number) {
             </span>
           </td>
           <td>{{ row.roleId ?? '-' }}</td>
-          <td>{{ dataScopeLabel(row.dataScope) }}</td>
           <td>{{ row.menuCheckStrictly ? '是' : '否' }}</td>
           <td>{{ row.deptCheckStrictly ? '是' : '否' }}</td>
           <td>

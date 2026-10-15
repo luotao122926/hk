@@ -31,6 +31,14 @@ public interface RolePageMapper extends BatchMapper<RolePage> {
     List<Long> selectPageIdsByRoleId(Long roleId);
 
     /**
+     * 查询完整系统、菜单及页面授权上下文有效的页面标识。
+     *
+     * @param roleId 角色标识
+     * @return 可用于配置数据权限的已授权页面标识
+     */
+    List<Long> selectDataScopePageIds(@Param("roleId") Long roleId);
+
+    /**
      * 查询角色页面关系。
      *
      * @param roleId 角色标识

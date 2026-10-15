@@ -48,7 +48,7 @@ public class UserOnlineController extends BaseController {
     @GetMapping("/list")
     public TableDataInfo list(UserOnlineDTO query) {
         Collection<String> keys = redisService.keys(CacheConstants.LOGIN_TOKEN_KEY + "*");
-        List<UserOnline> userOnlineList = new ArrayList<UserOnline>();
+        List<UserOnline> userOnlineList = new ArrayList<>();
         for (String key : keys) {
             LoginUser user = redisService.getCacheObject(key);
             if (StringUtils.isNotEmpty(query.getIpaddr()) && StringUtils.isNotEmpty(query.getUserName())) {

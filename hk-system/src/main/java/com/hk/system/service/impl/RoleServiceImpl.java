@@ -2,6 +2,7 @@ package com.hk.system.service.impl;
 
 import com.hk.common.core.constant.UserConstants;
 import com.hk.common.core.exception.ServiceException;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.hk.common.core.mybatis.service.BatchServiceImpl;
 import com.hk.common.core.utils.SpringUtils;
 import com.hk.common.core.utils.StringUtils;
@@ -14,6 +15,7 @@ import com.hk.system.domain.vo.RoleResourceTree;
 import com.hk.system.domain.vo.SystemResourceTreeNode;
 import com.hk.system.mapper.*;
 import com.hk.system.service.IRoleService;
+import com.hk.system.service.IDataScopeService;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -88,6 +90,9 @@ public class RoleServiceImpl extends BatchServiceImpl<RoleMapper, Role> implemen
 
     @Resource
     private RoleConvert roleConvert;
+
+    @Resource
+    private IDataScopeService dataScopeService;
 
     @Override
     public List<Role> selectRoleList(Role role) {
@@ -349,6 +354,7 @@ public class RoleServiceImpl extends BatchServiceImpl<RoleMapper, Role> implemen
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public int updateRoleStatus(Role role) {
         return roleMapper.updateById(role);
     }
@@ -654,6 +660,7 @@ public class RoleServiceImpl extends BatchServiceImpl<RoleMapper, Role> implemen
         roleBtnMapper.deleteRoleBtnByRoleId(roleId);
         roleColumnMapper.deleteRoleColumnByRoleId(roleId);
         roleTenantMapper.deleteByRoleId(roleId);
+        dataScopeService.deleteByRoleId(roleId);
         return roleMapper.deleteRoleById(roleId);
     }
 
@@ -675,20 +682,26 @@ public class RoleServiceImpl extends BatchServiceImpl<RoleMapper, Role> implemen
         roleBtnMapper.deleteRoleBtn(roleIds);
         roleColumnMapper.deleteRoleColumn(roleIds);
         roleTenantMapper.deleteByRoleIds(roleIds);
+        for (Long roleId : roleIds) {
+            dataScopeService.deleteByRoleId(roleId);
+        }
         return roleMapper.deleteRoleByIds(roleIds);
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public int deleteAuthUser(UserRole userRole) {
         return userRoleMapper.deleteUserRoleInfo(userRole);
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public int deleteAuthUsers(Long roleId, Long[] userIds) {
         return userRoleMapper.deleteUserRoleInfos(roleId, userIds);
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public int insertAuthUsers(Long roleId, Long[] userIds) {
         List<UserRole> list = new ArrayList<>();
         for (Long userId : userIds) {
@@ -699,4 +712,5 @@ public class RoleServiceImpl extends BatchServiceImpl<RoleMapper, Role> implemen
         }
         return userRoleMapper.batchUserRole(list);
     }
+
 }

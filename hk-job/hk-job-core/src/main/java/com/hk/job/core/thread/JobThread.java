@@ -130,7 +130,7 @@ public class JobThread extends Thread{
 						// limit timeout
 						Thread futureThread = null;
 						try {
-							FutureTask<Boolean> futureTask = new FutureTask<Boolean>(new Callable<Boolean>() {
+							FutureTask<Boolean> futureTask = new FutureTask<>(new Callable<>() {
 								@Override
 								public Boolean call() throws Exception {
 

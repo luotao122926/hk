@@ -10,6 +10,7 @@ import com.hk.common.core.mybatis.service.BatchServiceImpl;
 import com.hk.common.core.utils.StringUtils;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
+import com.hk.common.security.permission.DataPermission;
 
 import java.util.Arrays;
 import java.util.List;
@@ -37,6 +38,7 @@ public class CustomerServiceImpl extends BatchServiceImpl<CustomerMapper, Custom
      * @return 客户信息列表
      */
     @Override
+    @DataPermission
     public List<CustomerVO> selectCustomerList(CustomerDTO query) {
         return customerMapper.selectCustomerList(query);
     }

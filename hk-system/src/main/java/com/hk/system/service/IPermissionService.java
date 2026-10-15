@@ -1,6 +1,6 @@
 package com.hk.system.service;
 
-import com.hk.common.core.model.DataScopeSnapshot;
+import com.hk.common.core.model.DataScopePermission;
 import com.hk.system.api.model.PermissionResource;
 import com.hk.system.domain.User;
 
@@ -32,10 +32,10 @@ public interface IPermissionService {
     Map<String, Set<String>> getColumnPermissionScopes(PermissionResource resource);
 
     /**
-     * 根据用户标识计算登录态数据权限快照。
+     * 根据用户标识计算新的结构化数据权限快照。
      *
      * @param userId 用户标识
-     * @return 数据权限快照
+     * @return 结构化数据权限快照
      */
-    DataScopeSnapshot resolveDataScopeSnapshot(Long userId);
+    DataScopePermission getDataScope(Long userId);
 }

@@ -39,7 +39,7 @@ public class JobCompleteHelper {
 				20,
 				30L,
 				TimeUnit.SECONDS,
-				new LinkedBlockingQueue<Runnable>(3000),
+				new LinkedBlockingQueue<>(3000),
 				new ThreadFactory() {
 					@Override
 					public Thread newThread(Runnable r) {

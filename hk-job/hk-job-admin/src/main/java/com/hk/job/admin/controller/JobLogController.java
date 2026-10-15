@@ -146,7 +146,7 @@ public class JobLogController extends BaseController {
 	private String filter(String originData){
 
 		// exclude tag
-		Map<String, String> excludeTagMap = new HashMap<String, String>();
+		Map<String, String> excludeTagMap = new HashMap<>();
 		excludeTagMap.put("<br>", "###TAG_BR###");
 		excludeTagMap.put("<b>", "###TAG_BOLD###");
 		excludeTagMap.put("</b>", "###TAG_BOLD_END###");

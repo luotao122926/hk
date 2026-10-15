@@ -1,6 +1,6 @@
 package com.hk.system.api.model;
 
-import com.hk.common.core.model.DataScopeSnapshot;
+import com.hk.common.core.model.DataScopePermission;
 import com.hk.system.api.domain.vo.UserVO;
 import lombok.Getter;
 import lombok.Setter;
@@ -76,9 +76,9 @@ public class LoginUser implements Serializable {
     private Map<String, String> tenantDataSourceKeys;
 
     /**
-     * 登录时从系统库计算的数据权限快照。
+     * 登录时加载的数据权限快照。
      */
-    private DataScopeSnapshot dataScope;
+    private DataScopePermission dataPermission;
 
     /**
      * 从租户数据源映射中获取当前登录账号可访问的租户标识集合。

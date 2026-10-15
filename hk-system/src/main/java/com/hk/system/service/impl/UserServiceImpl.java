@@ -21,6 +21,7 @@ import jakarta.validation.Validator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import com.hk.common.security.permission.DataPermission;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 
@@ -28,6 +29,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
@@ -164,6 +166,7 @@ public class UserServiceImpl extends BatchServiceImpl<UserMapper, User> implemen
      * @return 用户信息集合信息
      */
     @Override
+    @DataPermission
     public List<User> selectUserList(UserDTO query) {
         return userMapper.selectUserList(query);
     }
@@ -373,7 +376,8 @@ public class UserServiceImpl extends BatchServiceImpl<UserMapper, User> implemen
         userPostMapper.deleteUserPostByUserId(userId);
         // 新增用户与岗位管理
         insertUserPost(userId, user.getPostIds());
-        return userMapper.updateById(userConvert.toEntity(user));
+        int rows = userMapper.updateById(userConvert.toEntity(user));
+        return rows;
     }
 
     /**
@@ -469,7 +473,7 @@ public class UserServiceImpl extends BatchServiceImpl<UserMapper, User> implemen
     public void insertUserPost(Long userId, Long[] posts) {
         if (StringUtils.isNotEmpty(posts)) {
             // 新增用户与岗位管理
-            List<UserPost> list = new ArrayList<UserPost>();
+            List<UserPost> list = new ArrayList<>();
             for (Long postId : posts) {
                 UserPost up = new UserPost();
                 up.setUserId(userId);
@@ -489,7 +493,7 @@ public class UserServiceImpl extends BatchServiceImpl<UserMapper, User> implemen
     public void insertUserRole(Long userId, Long[] roleIds) {
         if (StringUtils.isNotEmpty(roleIds)) {
             // 新增用户与角色管理
-            List<UserRole> list = new ArrayList<UserRole>();
+            List<UserRole> list = new ArrayList<>();
             for (Long roleId : roleIds) {
                 UserRole ur = new UserRole();
                 ur.setUserId(userId);

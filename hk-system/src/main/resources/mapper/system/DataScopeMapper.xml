@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hk.system.mapper.DataScopeMapper">
+    <resultMap id="DataScopeResult" type="com.hk.system.domain.DataScope">
+        <id property="id" column="id"/>
+        <result property="roleId" column="role_id"/>
+        <result property="scopeName" column="scope_name"/>
+        <result property="dataScope" column="data_scope"/>
+        <result property="deptIds" column="dept_ids"/>
+        <result property="includeChildren" column="include_children"/>
+        <result property="status" column="status"/>
+        <result property="remark" column="remark"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+    <resultMap id="DataScopeVoResult" type="com.hk.system.domain.vo.DataScopeVO">
+        <id property="id" column="id"/>
+        <result property="roleId" column="role_id"/>
+        <result property="scopeName" column="scope_name"/>
+        <result property="dataScope" column="data_scope"/>
+        <result property="includeChildren" column="include_children"/>
+        <result property="status" column="status"/>
+        <result property="remark" column="remark"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+    <sql id="dataScopeColumns">
+        id
+        , role_id
+        , scope_name
+        , data_scope
+        , dept_ids
+        , include_children
+        , status
+        , remark
+        , create_by
+        , create_time
+        , update_by
+        , update_time
+    </sql>
+
+    <sql id="dataScopeVoColumns">
+        <include refid="dataScopeColumns"/>
+    </sql>
+
+    <sql id="batchInsertColumns">
+        role_id
+        , scope_name
+        , data_scope
+        , dept_ids
+        , include_children
+        , status
+        , remark
+        , create_by
+        , create_time
+        , update_by
+        , update_time
+    </sql>
+
+    <sql id="batchInsertValues">
+        #{item.roleId}
+        ,
+        #{item.scopeName},
+        #{item.dataScope},
+        #{item.deptIds},
+        #{item.includeChildren},
+        #{item.status},
+        #{item.remark},
+        #{item.createBy},
+        #{item.createTime},
+        #{item.updateBy},
+        #{item.updateTime}
+    </sql>
+
+    <sql id="batchUpdateColumns">
+        role_id = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.roleId}
+        </foreach>
+        else role_id end,
+        scope_name = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.scopeName}
+        </foreach>
+        else scope_name end,
+        data_scope = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.dataScope}
+        </foreach>
+        else data_scope end,
+        dept_ids = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.deptIds}
+        </foreach>
+        else dept_ids end,
+        include_children = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.includeChildren}
+        </foreach>
+        else include_children end,
+        status = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.status}
+        </foreach>
+        else status end,
+        remark = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.remark}
+        </foreach>
+        else remark end,
+        update_by = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.updateBy}
+        </foreach>
+        else update_by end,
+        update_time = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.updateTime}
+        </foreach>
+        else update_time end
+    </sql>
+
+    <insert id="executeBatchInsert" useGeneratedKeys="true" keyProperty="list.id" keyColumn="id">
+        insert into sys_data_scope
+        (<include refid="batchInsertColumns"/>) values
+        <foreach collection="list" item="item" separator=",">
+            (<include refid="batchInsertValues"/>)
+        </foreach>
+    </insert>
+
+    <update id="executeBatchUpdate">
+        update sys_data_scope
+        set
+        <include refid="batchUpdateColumns"/>
+        where id in
+        <foreach collection="list" item="item" open="(" separator="," close=")">
+            #{item.id}
+        </foreach>
+    </update>
+</mapper>
+

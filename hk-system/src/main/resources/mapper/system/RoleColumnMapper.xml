@@ -26,6 +26,20 @@
         from sys_role_column
         where role_id = #{roleId}
     </select>
+    <select id="selectDataScopeColumnIds" resultType="java.lang.Long">
+        select distinct rc.column_id
+        from sys_role_column rc
+        join sys_role_page rp on rp.role_id = rc.role_id and rp.system_id = rc.system_id
+            and rp.menu_id = rc.menu_id and rp.page_id = rc.page_id
+        join sys_role_system rs on rs.role_id = rp.role_id and rs.system_id = rp.system_id
+        join sys_role_menu rm on rm.role_id = rp.role_id and rm.system_id = rp.system_id and rm.menu_id = rp.menu_id
+        join sys_system_menu sm on sm.system_id = rp.system_id and sm.menu_id = rp.menu_id
+        join sys_menu_page mp on mp.menu_id = rp.menu_id and mp.page_id = rp.page_id
+        join sys_system s on s.system_id = rp.system_id and s.status = '0'
+        join sys_menu m on m.menu_id = rp.menu_id and m.status = '0'
+        join sys_column c on c.column_id = rc.column_id and c.page_id = rc.page_id
+        where rc.role_id = #{roleId}
+    </select>
     <delete id="deleteRoleColumnByRoleId">
         delete
         from sys_role_column

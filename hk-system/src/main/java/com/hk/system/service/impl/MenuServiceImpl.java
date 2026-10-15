@@ -178,7 +178,7 @@ public class MenuServiceImpl extends BatchServiceImpl<MenuMapper, Menu> implemen
      * @return 前端路由列表
      */
     private List<RouterVO> buildMenus(List<RouteNode> routes, Long parentId) {
-        List<RouterVO> routers = new LinkedList<RouterVO>();
+        List<RouterVO> routers = new LinkedList<>();
         for (RouteNode route : routes.stream().filter(item -> parentId.equals(item.getParentId())).toList()) {
             RouterVO router = new RouterVO();
             router.setHidden("1".equals(route.getVisible()));
@@ -196,7 +196,7 @@ public class MenuServiceImpl extends BatchServiceImpl<MenuMapper, Menu> implemen
                 router.setChildren(buildMenus(routes, route.getNodeId()));
             } else if (isMenuFrame(route)) {
                 router.setMeta(null);
-                List<RouterVO> childrenList = new ArrayList<RouterVO>();
+                List<RouterVO> childrenList = new ArrayList<>();
                 RouterVO child = new RouterVO();
                 child.setPath(route.getPath());
                 child.setComponent(route.getComponent());
@@ -208,7 +208,7 @@ public class MenuServiceImpl extends BatchServiceImpl<MenuMapper, Menu> implemen
             } else if (route.getParentId().intValue() == MENU_ROOT_ID && isInnerLink(route)) {
                 router.setMeta(new MetaVO(route.getTitle(), route.getIcon()));
                 router.setPath("/");
-                List<RouterVO> childrenList = new ArrayList<RouterVO>();
+                List<RouterVO> childrenList = new ArrayList<>();
                 RouterVO child = new RouterVO();
                 String routerPath = innerLinkReplaceEach(route.getPath());
                 child.setPath(routerPath);
@@ -231,7 +231,7 @@ public class MenuServiceImpl extends BatchServiceImpl<MenuMapper, Menu> implemen
      */
     @Override
     public List<Menu> buildMenuTree(List<Menu> menus) {
-        List<Menu> returnList = new ArrayList<Menu>();
+        List<Menu> returnList = new ArrayList<>();
         List<Long> tempList = menus.stream().map(Menu::getMenuId).toList();
         for (Iterator<Menu> iterator = menus.iterator(); iterator.hasNext(); ) {
             Menu menu = (Menu) iterator.next();
@@ -640,7 +640,7 @@ public class MenuServiceImpl extends BatchServiceImpl<MenuMapper, Menu> implemen
      * @return 子菜单列表
      */
     public List<Menu> getChildPerms(List<Menu> list, long parentId) {
-        List<Menu> returnList = new ArrayList<Menu>();
+        List<Menu> returnList = new ArrayList<>();
         for (Iterator<Menu> iterator = list.iterator(); iterator.hasNext(); ) {
             Menu t = (Menu) iterator.next();
             // 一、根据传入的某个父节点ID,遍历该父节点的所有子节点
@@ -672,7 +672,7 @@ public class MenuServiceImpl extends BatchServiceImpl<MenuMapper, Menu> implemen
      * 得到子节点列表
      */
     private List<Menu> getChildList(List<Menu> list, Menu t) {
-        List<Menu> tlist = new ArrayList<Menu>();
+        List<Menu> tlist = new ArrayList<>();
         Iterator<Menu> it = list.iterator();
         while (it.hasNext()) {
             Menu n = (Menu) it.next();

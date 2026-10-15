@@ -2,6 +2,7 @@ package com.hk.system.service.support;
 
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.utils.StringUtils;
+import com.hk.system.enums.ApiDataSourceParamSource;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Component;
 import tools.jackson.core.JacksonException;
@@ -33,12 +34,6 @@ public class ColumnDataSourceParamsValidator {
      * 参数名称及来源字段允许使用的格式。
      */
     private static final Pattern FIELD_PATTERN = Pattern.compile("^[A-Za-z][A-Za-z0-9_]{0,63}$");
-
-    /**
-     * 支持的参数取值来源。
-     */
-    private static final Set<String> SUPPORTED_SOURCES = Set.of(
-            "FIXED", "QUERY_FIELD", "FORM_FIELD", "CONTEXT", "ROUTE");
 
     /**
      * 禁止由配置覆盖的公共分页参数。
@@ -115,12 +110,14 @@ public class ColumnDataSourceParamsValidator {
         if (!names.add(name)) {
             throw new ServiceException("API 参数名称不能重复: " + name);
         }
-        String source = requiredText(objectNode, "source", displayIndex).toUpperCase(Locale.ROOT);
-        if (!SUPPORTED_SOURCES.contains(source)) {
+        ApiDataSourceParamSource source;
+        try {
+            source = ApiDataSourceParamSource.valueOf(requiredText(objectNode, "source", displayIndex).toUpperCase(Locale.ROOT));
+        } catch (IllegalArgumentException exception) {
             throw new ServiceException("第" + displayIndex + "项 API 参数来源不受支持");
         }
-        objectNode.put("source", source);
-        if ("FIXED".equals(source)) {
+        objectNode.put("source", source.name());
+        if (source == ApiDataSourceParamSource.FIXED) {
             validateFixedValue(objectNode, displayIndex);
         } else {
             validateSourceField(objectNode, source, displayIndex);
@@ -157,10 +154,10 @@ public class ColumnDataSourceParamsValidator {
      */
     private String requiredText(ObjectNode node, String field, int displayIndex) {
         JsonNode value = node.get(field);
-        if (value == null || !value.isTextual() || StringUtils.isBlank(value.asText())) {
+        if (value == null || !value.isString() || StringUtils.isBlank(value.asString())) {
             throw new ServiceException("第" + displayIndex + "项 API 参数的" + field + "不能为空");
         }
-        String normalized = value.asText().trim();
+        String normalized = value.asString().trim();
         node.put(field, normalized);
         return normalized;
     }
@@ -188,12 +185,12 @@ public class ColumnDataSourceParamsValidator {
      * @param displayIndex 展示序号
      * @throws ServiceException 来源字段格式或上下文字段不合法时抛出
      */
-    private void validateSourceField(ObjectNode node, String source, int displayIndex) {
+    private void validateSourceField(ObjectNode node, ApiDataSourceParamSource source, int displayIndex) {
         String sourceField = requiredText(node, "sourceField", displayIndex);
         if (!FIELD_PATTERN.matcher(sourceField).matches()) {
             throw new ServiceException("第" + displayIndex + "项 API 参数来源字段格式不正确");
         }
-        if ("CONTEXT".equals(source) && !CONTEXT_FIELDS.contains(sourceField)) {
+        if (source == ApiDataSourceParamSource.CONTEXT && !CONTEXT_FIELDS.contains(sourceField)) {
             throw new ServiceException("API 上下文参数仅支持 systemId、menuId、pageId");
         }
         node.remove("value");

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {DataType} from '@hk/core'
 import {computed} from 'vue'
 import {parseArrayOptions, type LabelValue, type WorkflowDataField} from '@hk/core'
 import SystemSelectField from '../../../../system/src/components/SystemSelectField.vue'
@@ -12,7 +13,7 @@ const props = withDefaults(defineProps<{
 }>(), {modelValue: undefined, disabled: false, options: () => []})
 
 const emit = defineEmits<{ 'update:modelValue': [value: unknown] }>()
-const fieldOptions = computed(() => props.field.dataType === 'ARRAY'
+const fieldOptions = computed(() => props.field.dataType === DataType.ARRAY
   ? parseArrayOptions(props.field.dataSource)
   : props.options)
 const inputType = computed(() => {
@@ -22,7 +23,7 @@ const inputType = computed(() => {
   if (props.field.component === 'datetime') {
     return 'datetime-local'
   }
-  if (props.field.dataType === 'NUMBER') {
+  if (props.field.dataType === DataType.NUMBER) {
     return 'number'
   }
   return 'text'
@@ -34,7 +35,7 @@ function update(event: Event) {
     emit('update:modelValue', Array.from(target.selectedOptions).map(option => option.value))
     return
   }
-  if (props.field.dataType === 'NUMBER') {
+  if (props.field.dataType === DataType.NUMBER) {
     emit('update:modelValue', target.value === '' ? undefined : Number(target.value))
   } else {
     emit('update:modelValue', target.value)

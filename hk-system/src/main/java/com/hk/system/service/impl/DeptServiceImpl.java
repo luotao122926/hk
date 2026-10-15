@@ -2,6 +2,7 @@ package com.hk.system.service.impl;
 
 import com.hk.common.core.constant.UserConstants;
 import com.hk.common.core.exception.ServiceException;
+import org.springframework.transaction.annotation.Transactional;
 import com.hk.common.core.mybatis.service.BatchServiceImpl;
 import com.hk.common.core.text.Convert;
 import com.hk.common.core.utils.SpringUtils;
@@ -66,7 +67,7 @@ public class DeptServiceImpl extends BatchServiceImpl<DeptMapper, Dept> implemen
      */
     @Override
     public List<Dept> buildDeptTree(List<Dept> depts) {
-        List<Dept> returnList = new ArrayList<Dept>();
+        List<Dept> returnList = new ArrayList<>();
         List<Long> tempList = depts.stream().map(Dept::getDeptId).collect(Collectors.toList());
         for (Dept dept : depts) {
             // 如果是顶级节点, 遍历该父节点的所有子节点
@@ -201,7 +202,8 @@ public class DeptServiceImpl extends BatchServiceImpl<DeptMapper, Dept> implemen
             throw new ServiceException("部门停用，不允许新增");
         }
         dept.setAncestors(info.getAncestors() + "," + dept.getParentId());
-        return deptMapper.insert(dept);
+        int rows = deptMapper.insert(dept);
+        return rows;
     }
 
     /**
@@ -211,6 +213,7 @@ public class DeptServiceImpl extends BatchServiceImpl<DeptMapper, Dept> implemen
      * @return 结果
      */
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public int updateDept(Dept dept) {
         Dept newParentDept = deptMapper.selectById(dept.getParentId());
         Dept oldDept = deptMapper.selectById(dept.getDeptId());
@@ -278,6 +281,7 @@ public class DeptServiceImpl extends BatchServiceImpl<DeptMapper, Dept> implemen
      * @return 结果
      */
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public int deleteDeptById(Long deptId) {
         return deptMapper.deleteDeptById(deptId);
     }
@@ -299,7 +303,7 @@ public class DeptServiceImpl extends BatchServiceImpl<DeptMapper, Dept> implemen
      * 得到子节点列表
      */
     private List<Dept> getChildList(List<Dept> list, Dept t) {
-        List<Dept> tlist = new ArrayList<Dept>();
+        List<Dept> tlist = new ArrayList<>();
         Iterator<Dept> it = list.iterator();
         while (it.hasNext()) {
             Dept n = (Dept) it.next();

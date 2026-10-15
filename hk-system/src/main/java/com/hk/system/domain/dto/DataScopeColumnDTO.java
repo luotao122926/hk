@@ -1,0 +1,83 @@
+package com.hk.system.domain.dto;
+
+import com.hk.common.core.web.domain.BaseDTO;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.util.List;
+
+/**
+ * 数据权限页面列条件请求对象。
+ *
+ * @author hk
+ * @date 2026-10-14 13:20:00
+ */
+@Getter
+@Setter
+public class DataScopeColumnDTO extends BaseDTO {
+
+    /**
+     * 条件标识。
+     */
+    private Long id;
+
+    /**
+     * 页面标识。
+     */
+    private Long pageId;
+
+    /**
+     * 页面名称。
+     */
+    private String pageName;
+
+    /**
+     * 列标识。
+     */
+    private Long columnId;
+
+    /**
+     * 列名称。
+     */
+    private String columnLabel;
+
+    /**
+     * 后端字段编码。
+     */
+    private String fieldCode;
+
+    /**
+     * 字段数据类型。
+     */
+    private String dataType;
+
+    /**
+     * 字段数据来源。
+     */
+    private String dataSource;
+
+    /**
+     * 条件运算符。
+     */
+    private String operator;
+
+    /**
+     * 条件值类型。
+     */
+    private String valueType;
+
+    /**
+     * 条件值集合。
+     */
+    private List<String> valueContent;
+
+    /**
+     * 条件值展示标签集合。
+     */
+    private List<String> valueLabels;
+
+    /**
+     * 条件排序号。
+     */
+    private Integer orderNum;
+}

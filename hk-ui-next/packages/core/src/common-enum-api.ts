@@ -17,7 +17,7 @@ function resolveEnumName(dataSource: string) {
     return normalized.split(/[.$]/).filter(Boolean).pop() || normalized
 }
 
-export function getCommonEnumOptions(dataSource: string, servicePrefix: string) {
+export function getCommonEnumOptions(dataSource: string, servicePrefix: string, showError = true) {
     const enumName = resolveEnumName(dataSource)
     const normalizedPrefix = normalizeServicePrefix(servicePrefix)
     const cacheKey = `${normalizedPrefix}:${enumName}`
@@ -27,7 +27,7 @@ export function getCommonEnumOptions(dataSource: string, servicePrefix: string) 
     }
 
     const pending = request<{ data?: LabelValue<string>[] }>(
-        {path: `${normalizedPrefix}/common/getEnumByName/${encodeURIComponent(enumName)}`, method: 'GET'}
+        {path: `${normalizedPrefix}/common/getEnumByName/${encodeURIComponent(enumName)}`, method: 'GET', showError}
     ).then(response => response.data || []).catch(error => {
         enumRequestCache.delete(cacheKey)
         throw error

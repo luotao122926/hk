@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import {DataType} from '@hk/core'
 import {computed, reactive, watch} from 'vue'
 import type {CalculationResult, CalculationRuleInputDefinition, CalculationRuleRow} from '@hk/core'
 import CalculationRuleExpressionEditor from './CalculationRuleExpressionEditor.vue'
@@ -31,7 +32,7 @@ const localModel = reactive<CalculationRuleRow>({
   ruleName: '',
   expression: '',
   inputDefinitions: [],
-  resultType: 'NUMBER',
+  resultType: DataType.NUMBER,
   decimalScale: 2,
   status: '0',
   remark: ''
@@ -48,13 +49,13 @@ watch(
         ruleName: '',
         expression: '',
         inputDefinitions: [],
-        resultType: 'NUMBER',
+        resultType: DataType.NUMBER,
         decimalScale: 2,
         status: '0',
         remark: '',
         ...value
       })
-      localModel.decimalScale = localModel.resultType === 'NUMBER' ? (localModel.decimalScale ?? 2) : null
+      localModel.decimalScale = localModel.resultType === DataType.NUMBER ? (localModel.decimalScale ?? 2) : null
       definitions.value = value.inputDefinitions?.map((definition) => ({...definition})) ?? []
     },
     {immediate: true, deep: true}
@@ -71,7 +72,7 @@ watch(
 watch(
     () => localModel.resultType,
     (resultType) => {
-      localModel.decimalScale = resultType === 'NUMBER' ? (localModel.decimalScale ?? 2) : null
+      localModel.decimalScale = resultType === DataType.NUMBER ? (localModel.decimalScale ?? 2) : null
     }
 )
 
@@ -100,9 +101,9 @@ function payload(): CalculationRuleRow {
           <label class="system-dialog-field">
             <span>返回类型</span>
             <SystemSelectField v-model="localModel.resultType" :clearable="false"
-                               :options="[{value:'NUMBER',label:'数字'},{value:'STRING',label:'字符串'},{value:'BOOLEAN',label:'布尔值'}]"/>
+                               :options="[{value:DataType.NUMBER,label:'数字'},{value:DataType.STRING,label:'字符串'},{value:DataType.BOOLEAN,label:'布尔值'}]"/>
           </label>
-          <label v-if="localModel.resultType === 'NUMBER'" class="system-dialog-field">
+          <label v-if="localModel.resultType === DataType.NUMBER" class="system-dialog-field">
             <span>保留小数位数</span>
             <input v-model.number="localModel.decimalScale" class="system-input" max="10" min="0"
                    placeholder="请输入0到10之间的整数" step="1" type="number"/>

@@ -473,10 +473,10 @@ public class JobServiceImpl extends BatchServiceImpl<JobInfoMapper, JobInfo> imp
     public AjaxResult<Map<String, Object>> chartInfo(Date startDate, Date endDate) {
 
         // process
-        List<String> triggerDayList = new ArrayList<String>();
-        List<Integer> triggerDayCountRunningList = new ArrayList<Integer>();
-        List<Integer> triggerDayCountSucList = new ArrayList<Integer>();
-        List<Integer> triggerDayCountFailList = new ArrayList<Integer>();
+        List<String> triggerDayList = new ArrayList<>();
+        List<Integer> triggerDayCountRunningList = new ArrayList<>();
+        List<Integer> triggerDayCountSucList = new ArrayList<>();
+        List<Integer> triggerDayCountFailList = new ArrayList<>();
         int triggerCountRunningTotal = 0;
         int triggerCountSucTotal = 0;
         int triggerCountFailTotal = 0;
@@ -511,7 +511,7 @@ public class JobServiceImpl extends BatchServiceImpl<JobInfoMapper, JobInfo> imp
             }
         }
 
-        Map<String, Object> result = new HashMap<String, Object>();
+        Map<String, Object> result = new HashMap<>();
         result.put("triggerDayList", triggerDayList);
         result.put("triggerDayCountRunningList", triggerDayCountRunningList);
         result.put("triggerDayCountSucList", triggerDayCountSucList);

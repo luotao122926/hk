@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {DataType} from '@hk/core'
 import {computed} from 'vue'
 import type {WorkflowConditionField, WorkflowDataField, WorkflowProcessEdge, WorkflowProcessNode, WorkflowBranchCondition} from '@hk/core'
 import SystemSelectField from '../../../../system/src/components/SystemSelectField.vue'
@@ -24,9 +25,9 @@ const labels: Record<string, string> = {EQ: '等于', NE: '不等于', GT: '大�
 function field(edge: WorkflowProcessEdge) { return props.fields.find(item => item.key === edge.condition?.field) }
 function operators(edge: WorkflowProcessEdge) {
   const selected = field(edge)
-  const values = selected && ['NUMBER', 'DATE', 'DATETIME'].includes(selected.dataType)
+  const values = selected && new Set<string>([DataType.NUMBER, DataType.DATE, DataType.DATETIME]).has(selected.dataType)
     ? ['EQ', 'NE', 'GT', 'GTE', 'LT', 'LTE']
-    : selected && (selected.dataType === 'STRING' || ['user', 'users', 'checkbox', 'departments'].includes(selected.component))
+    : selected && (selected.dataType === DataType.STRING || ['user', 'users', 'checkbox', 'departments'].includes(selected.component))
       ? ['EQ', 'NE', 'CONTAINS', 'NOT_CONTAINS'] : ['EQ', 'NE']
   return values.map(value => ({value, label: labels[value]}))
 }
@@ -87,8 +88,8 @@ function setDefault(edge: WorkflowProcessEdge, checked: boolean) {
           <label class="workflow-field"><span>比较值</span>
             <WorkflowUserSelect v-if="['user', 'users'].includes(field(edge)!.component)"
                                 :model-value="edge.condition?.value as string | number | null" @update:model-value="setCondition(edge, {value: $event})"/>
-            <SystemDatePicker v-else-if="['DATE', 'DATETIME'].includes(field(edge)!.dataType)"
-                              :model-value="String(edge.condition?.value ?? '')" :type="field(edge)!.dataType === 'DATE' ? 'date' : 'datetime-local'"
+            <SystemDatePicker v-else-if="new Set<string>([DataType.DATE, DataType.DATETIME]).has(field(edge)!.dataType)"
+                              :model-value="String(edge.condition?.value ?? '')" :type="field(edge)!.dataType === DataType.DATE ? 'date' : 'datetime-local'"
                               @update:model-value="setCondition(edge, {value: $event})"/>
             <WorkflowDynamicField v-else :field="valueField(edge)" :model-value="edge.condition?.value"
                                   :enum-service-prefix="enumServicePrefix" @update:model-value="setCondition(edge, {value: $event})"/>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {DataType, ApiDataSourceParamSource} from '@hk/core'
 import {computed, ref, watch} from 'vue'
 import {
   getCommonApiOptions,
@@ -37,10 +38,10 @@ function resolveParams(definitions: ApiDataSourceParam[] = []) {
   let ready = true
   definitions.forEach(definition => {
     let value: unknown
-    if (definition.source === 'FIXED') {
+    if (definition.source === ApiDataSourceParamSource.FIXED) {
       value = definition.value
     }
-    else if (definition.source === 'FORM_FIELD') {
+    else if (definition.source === ApiDataSourceParamSource.FORM_FIELD) {
       value = props.formData[definition.sourceField || '']
     }
     if (value === undefined || value === null || value === '') {
@@ -60,11 +61,11 @@ async function loadOptions() {
   }
   loading.value = true
   try {
-    if (props.field.dataType === 'ARRAY') {
+    if (props.field.dataType === DataType.ARRAY) {
       options.value = parseArrayOptions(props.field.dataSource)
-    } else if (props.field.dataType === 'ENUM') {
+    } else if (props.field.dataType === DataType.ENUM) {
       options.value = await getCommonEnumOptions(props.field.dataSource, props.enumServicePrefix)
-    } else if (props.field.dataType === 'API') {
+    } else if (props.field.dataType === DataType.API) {
       const resolved = resolveParams(props.field.dataSourceParams)
       options.value = resolved.ready
         ? (await getCommonApiOptions(props.field.dataSource, 1, resolved.params)).rows
@@ -77,7 +78,7 @@ async function loadOptions() {
 
 function updateValue(value: unknown) {
   emit('update:modelValue', value)
-  if (!['ARRAY', 'ENUM', 'API'].includes(props.field.dataType)) {
+  if (!new Set<string>([DataType.ARRAY, DataType.ENUM, DataType.API]).has(props.field.dataType)) {
     return
   }
   const selected = Array.isArray(value) ? value : [value]

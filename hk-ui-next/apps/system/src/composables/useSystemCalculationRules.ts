@@ -1,3 +1,4 @@
+import {DataType} from '@hk/core'
 import {computed, reactive, ref, shallowRef} from 'vue'
 import {
     type CalculationResult,
@@ -18,7 +19,7 @@ function createEmptyRule(): CalculationRuleRow {
         ruleName: '',
         expression: '',
         inputDefinitions: [],
-        resultType: 'NUMBER',
+        resultType: DataType.NUMBER,
         decimalScale: 2,
         status: '0',
         remark: ''
@@ -100,7 +101,7 @@ export function useSystemCalculationRules() {
         if (!payload.expression.trim()) {
           throw new Error('请输入计算公式')
         }
-        if (payload.resultType === 'NUMBER'
+        if (payload.resultType === DataType.NUMBER
             && (typeof payload.decimalScale !== 'number' || !Number.isInteger(payload.decimalScale)
                 || payload.decimalScale < 0 || payload.decimalScale > 10)) {
             throw new Error('数字结果小数位数必须为0到10之间的整数')
@@ -120,7 +121,7 @@ export function useSystemCalculationRules() {
             if (!definition.inputLabel?.trim()) {
               throw new Error(`请输入变量 ${definition.inputName} 的显示名称`)
             }
-            if (definition.inputType === 'NUMBER'
+            if (definition.inputType === DataType.NUMBER
                 && (typeof definition.decimalScale !== 'number' || !Number.isInteger(definition.decimalScale)
                     || definition.decimalScale < 0 || definition.decimalScale > 10)) {
                 throw new Error(`参数 ${definition.inputName} 的小数位数必须为0到10之间的整数`)
@@ -173,7 +174,7 @@ export function useSystemCalculationRules() {
                 expression: payload.rule.expression,
                 inputDefinitions: payload.rule.inputDefinitions,
                 resultType: payload.rule.resultType,
-                decimalScale: payload.rule.resultType === 'NUMBER' ? payload.rule.decimalScale : null,
+                decimalScale: payload.rule.resultType === DataType.NUMBER ? payload.rule.decimalScale : null,
                 input: payload.input
             })
             testResult.value = response.data
