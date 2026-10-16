@@ -31,10 +31,8 @@ values
     ('workflow-business-types', 'formName', '表单名称', 'STRING', null, null, 4, '工作流流程定义列表列'),
     ('workflow-business-types', 'processCode', '流程编码', 'STRING', null, null, 5, '工作流流程定义列表列'),
     ('workflow-business-types', 'processName', '流程名称', 'STRING', null, null, 6, '工作流流程定义列表列'),
-    ('workflow-business-types', 'currentFormVersionId', '当前表单版本标识', 'NUMBER', null, null, 7, '工作流流程定义关联字段'),
     ('workflow-business-types', 'currentFormVersionNo', '表单版本', 'NUMBER', null, null, 8, '工作流流程定义列表列'),
     ('workflow-business-types', 'currentFormVersionStatus', '表单版本状态', 'ENUM', 'WorkflowVersionStatus', null, 9, '工作流流程定义关联字段'),
-    ('workflow-business-types', 'currentProcessVersionId', '当前流程版本标识', 'NUMBER', null, null, 10, '工作流流程定义关联字段'),
     ('workflow-business-types', 'currentProcessVersionNo', '流程版本', 'NUMBER', null, null, 11, '工作流流程定义列表列'),
     ('workflow-business-types', 'currentProcessVersionStatus', '流程版本状态', 'ENUM', 'WorkflowVersionStatus', null, 12, '工作流流程定义关联字段'),
     ('workflow-business-types', 'extensionService', '扩展服务', 'ENUM', 'WorkflowExtensionService', null, 13, '工作流流程定义列表列'),
@@ -74,11 +72,9 @@ values
      '[{"label":"启用","value":"0"},{"label":"停用","value":"1"}]', null, 6, '工作流发起流程过滤字段'),
 
     -- 我的申请
-    ('workflow-applications', 'applicationId', '申请标识', 'STRING', null, null, 1, '工作流我的申请列表列'),
     ('workflow-applications', 'title', '申请标题', 'STRING', null, null, 2, '工作流我的申请列表列'),
     ('workflow-applications', 'businessType', '业务类型', 'ENUM',
      'WorkflowBusinessTypeEnum', null, 3, '工作流我的申请列表列'),
-    ('workflow-applications', 'businessId', '业务标识', 'STRING', null, null, 4, '工作流我的申请列表列'),
     ('workflow-applications', 'status', '申请状态', 'ENUM', 'WorkflowApplicationStatus', null, 5, '工作流我的申请列表列'),
     ('workflow-applications', 'applicantName', '申请人', 'STRING', null, null, 6, '工作流我的申请关联字段'),
     ('workflow-applications', 'submittedAt', '提交时间', 'DATETIME', null, null, 7, '工作流我的申请列表列'),
@@ -86,13 +82,10 @@ values
     ('workflow-applications', 'version', '申请版本', 'NUMBER', null, null, 9, '工作流我的申请关联字段'),
 
     -- 任务中心
-    ('workflow-tasks', 'taskId', '任务标识', 'STRING', null, null, 1, '工作流任务中心关联字段'),
-    ('workflow-tasks', 'applicationId', '申请标识', 'STRING', null, null, 2, '工作流任务中心列表列'),
     ('workflow-tasks', 'nodeCode', '节点编码', 'STRING', null, null, 3, '工作流任务中心列表列'),
     ('workflow-tasks', 'taskName', '当前节点', 'STRING', null, null, 4, '工作流任务中心列表列'),
     ('workflow-tasks', 'businessType', '业务类型', 'ENUM',
      'WorkflowBusinessTypeEnum', null, 5, '工作流任务中心列表列'),
-    ('workflow-tasks', 'businessId', '业务标识', 'STRING', null, null, 6, '工作流任务中心列表列'),
     ('workflow-tasks', 'title', '申请标题', 'STRING', null, null, 7, '工作流任务中心列表列'),
     ('workflow-tasks', 'applicantName', '申请人', 'STRING', null, null, 8, '工作流任务中心列表列'),
     ('workflow-tasks', 'status', '流程状态', 'ENUM', 'WorkflowApplicationStatus', null, 9, '工作流任务中心列表列'),
@@ -102,9 +95,6 @@ values
     ('workflow-tasks', 'applicationVersion', '申请版本', 'NUMBER', null, null, 13, '工作流任务中心关联字段'),
 
     -- 事件投递
-    ('workflow-outbox', 'id', '发件箱标识', 'NUMBER', null, null, 1, '工作流事件投递关联字段'),
-    ('workflow-outbox', 'applicationId', '申请标识', 'NUMBER', null, null, 2, '工作流事件投递列表列'),
-    ('workflow-outbox', 'eventId', '事件标识', 'STRING', null, null, 3, '工作流事件投递列表列'),
     ('workflow-outbox', 'eventType', '事件类型', 'ENUM', 'WorkflowEventType', null, 4, '工作流事件投递列表列'),
     ('workflow-outbox', 'seq', '事件序号', 'NUMBER', null, null, 5, '工作流事件投递列表列'),
     ('workflow-outbox', 'eventVersion', '事件版本', 'NUMBER', null, null, 6, '工作流事件投递关联字段'),

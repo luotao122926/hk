@@ -27,11 +27,6 @@ import java.util.Map;
 public class IntegrationApiDefinition extends BaseEntity {
 
     /**
-     * 序列化版本标识。
-     */
-    private static final long serialVersionUID = 1L;
-
-    /**
      * 第三方接口定义标识。
      */
     @TableId(value = "id", type = IdType.ASSIGN_ID)

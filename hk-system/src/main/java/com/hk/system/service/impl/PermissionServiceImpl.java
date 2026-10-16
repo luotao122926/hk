@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.hk.common.core.constant.Constants;
 import com.hk.common.core.constant.UserConstants;
 import com.hk.common.core.exception.ServiceException;
+import com.hk.common.core.utils.StringUtils;
 import com.hk.system.api.domain.vo.UserVO;
 import com.hk.system.api.model.LoginUser;
 import com.hk.system.api.model.PermissionResource;
@@ -122,12 +123,10 @@ public class PermissionServiceImpl implements IPermissionService {
         if (allAccess) {
             roleKeys.add(Constants.SUPER_ADMIN);
         } else {
-            for (Role role : roles) {
-                if (role.getRoleKey() != null) {
-                    Arrays.stream(role.getRoleKey().split(",")).map(String::trim)
-                            .filter(key -> !key.isEmpty()).forEach(roleKeys::add);
-                }
-            }
+            roles.stream().filter(role -> StringUtils.isNotNull(role.getRoleKey())).forEach(role -> {
+                Arrays.stream(role.getRoleKey().split(",")).map(String::trim)
+                        .filter(key -> !key.isEmpty()).forEach(roleKeys::add);
+            });
         }
         loginUser.setRoles(roleKeys);
         loginUser.setDataPermission(dataScopeService.getDataScope(user, roleIds));

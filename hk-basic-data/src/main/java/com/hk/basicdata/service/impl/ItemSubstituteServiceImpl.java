@@ -37,14 +37,15 @@ public class ItemSubstituteServiceImpl extends BaseServiceImpl<ItemSubstituteMap
     private ItemMapper itemMapper;
 
     /**
-     * 根据条件查询物料替代料关系列表。
+     * 根据条件及当前页面数据权限查询物料替代料关系列表。
      *
      * @param query 查询条件
      * @return 物料替代料关系列表
      */
     @Override
     public List<ItemSubstituteVO> selectItemSubstituteList(ItemSubstituteDTO query) {
-        return itemSubstituteMapper.selectItemSubstituteList(query);
+        return queryWithDataPermission(ItemSubstituteMapper.class, "selectItemSubstituteList",
+                () -> itemSubstituteMapper.selectItemSubstituteList(query));
     }
 
     /**

@@ -92,7 +92,6 @@ onMounted(fetchDataSourceConfigs)
           <table class="data-source-table system-table--managed">
             <thead>
             <tr>
-              <th>配置ID</th>
               <th>数据源键</th>
               <th>JDBC连接地址</th>
               <th>用户名</th>
@@ -107,7 +106,6 @@ onMounted(fetchDataSourceConfigs)
             </thead>
             <tbody>
             <tr v-for="row in rows" :key="row.id">
-              <td>{{ row.id }}</td>
               <td>{{ row.dataSourceKey }}</td>
               <td>{{ row.url }}</td>
               <td>{{ row.username }}</td>

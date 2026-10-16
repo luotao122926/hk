@@ -33,14 +33,15 @@ public class OrganizationServiceImpl extends BaseServiceImpl<OrganizationMapper,
     private OrganizationConvert organizationConvert;
 
     /**
-     * 根据条件查询组织列表。
+     * 根据条件及当前页面数据权限查询组织列表。
      *
-     * @param organization 查询条件
+     * @param query 查询条件
      * @return 组织信息列表
      */
     @Override
     public List<OrganizationVO> selectOrganizationList(OrganizationDTO query) {
-        return organizationMapper.selectOrganizationList(query);
+        return queryWithDataPermission(OrganizationMapper.class, "selectOrganizationList",
+                () -> organizationMapper.selectOrganizationList(query));
     }
 
     /**

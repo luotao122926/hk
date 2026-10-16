@@ -61,7 +61,6 @@ onMounted(fetchCustomers)
         <table class="customer-table">
           <thead>
           <tr>
-            <th data-column-code="id">ID</th>
             <th data-column-code="customerCode">客户编码</th>
             <th data-column-code="customerName">客户名称</th>
             <th data-column-code="customerLevel">客户等级</th>
@@ -74,7 +73,6 @@ onMounted(fetchCustomers)
           </thead>
           <tbody>
           <tr v-for="row in rows" :key="row.id">
-            <td>{{ row.id }}</td>
             <td>{{ row.customerCode }}</td>
             <td>{{ row.customerName }}</td>
             <td>{{ row.customerLevel }}</td>

@@ -299,7 +299,7 @@ export function useSystemRoles() {
         dataScopeModel.value = {...createEmptyRole(), roleId}
         try {
             const [roleResponse, deptResponse, rulesResponse, metadataResponse] = await Promise.all([
-                getRole(roleId, false), getRoleDeptTree(roleId, false), getRoleDataScopes(roleId), getDataScopeMetadata(roleId)
+                getRole(roleId), getRoleDeptTree(roleId), getRoleDataScopes(roleId), getDataScopeMetadata(roleId)
             ])
             if (version !== dataScopeLoadVersion || !dataScopeOpen.value || dataScopeModel.value.roleId !== roleId) {
                 return

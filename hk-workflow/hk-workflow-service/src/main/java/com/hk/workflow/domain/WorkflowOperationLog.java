@@ -21,11 +21,6 @@ import java.util.Date;
 public class WorkflowOperationLog extends BaseEntity {
 
     /**
-     * 序列化版本号。
-     */
-    private static final long serialVersionUID = 1L;
-
-    /**
      * 日志标识。
      */
     @TableId(type = IdType.ASSIGN_ID)

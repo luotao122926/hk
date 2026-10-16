@@ -156,10 +156,11 @@ export function createUser(payload: UserFormPayload) {
 }
 
 export function updateUser(payload: UserFormPayload) {
+    const {password, ...profile} = payload
     return request<unknown>({
         path: '/system/user/edit',
         method: 'PUT',
-        body: JSON.stringify(payload)
+        body: JSON.stringify(profile)
     })
 }
 

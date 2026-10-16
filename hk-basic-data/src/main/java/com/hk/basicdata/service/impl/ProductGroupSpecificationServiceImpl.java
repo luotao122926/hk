@@ -38,15 +38,16 @@ public class ProductGroupSpecificationServiceImpl
     private ProductGroupMapper productGroupMapper;
 
     /**
-     * 根据条件查询产品组规格列表。
+     * 根据条件及当前页面数据权限查询产品组规格列表。
      *
-     * @param productGroupSpecification 查询条件
+     * @param query 查询条件
      * @return 产品组规格列表
      */
     @Override
     public List<ProductGroupSpecificationVO> selectProductGroupSpecificationList(
             ProductGroupSpecificationDTO query) {
-        return productGroupSpecificationMapper.selectProductGroupSpecificationList(query);
+        return queryWithDataPermission(ProductGroupSpecificationMapper.class, "selectProductGroupSpecificationList",
+                () -> productGroupSpecificationMapper.selectProductGroupSpecificationList(query));
     }
 
     /**

@@ -24,11 +24,6 @@ import org.apache.commons.lang3.builder.ToStringStyle;
 public class Menu extends BaseEntity {
 
     /**
-     * 序列化版本号。
-     */
-    private static final long serialVersionUID = 1L;
-
-    /**
      * 菜单标识。
      */
     @TableId(value = "menu_id", type = IdType.AUTO)

@@ -22,9 +22,7 @@ select page_info.page_id,
        null,
        '参数设置页面列权限元数据修复'
 from (
-         select 'configId' column_code, '参数编号' column_name, 'NUMBER' data_type, 1 order_num
-         union all
-         select 'configName', '参数名称', 'STRING', 2
+         select 'configName' column_code, '参数名称' column_name, 'STRING' data_type, 2 order_num
          union all
          select 'configKey', '参数键名', 'STRING', 3
          union all
@@ -60,8 +58,7 @@ where not exists (
 
 update sys_column column_info
     join (
-        select 'configId' column_code, '参数编号' column_name, 'NUMBER' data_type, 1 order_num
-        union all select 'configName', '参数名称', 'STRING', 2
+        select 'configName' column_code, '参数名称' column_name, 'STRING' data_type, 2 order_num
         union all select 'configKey', '参数键名', 'STRING', 3
         union all select 'configValue', '参数键值', 'STRING', 4
         union all select 'configType', '系统内置', 'ENUM', 5

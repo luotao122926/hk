@@ -200,9 +200,7 @@ select expected.page_id,
        'system',
        sysdate(),
        '客户管理页面列权限'
-from (select @customer_page_id page_id, 'id' column_code, '客户标识' column_name, 'NUMBER' data_type, 1 order_num
-      union all
-      select @customer_page_id, 'customerCode', '客户编码', 'STRING', 2
+from (select @customer_page_id page_id, 'customerCode' column_code, '客户编码' column_name, 'STRING' data_type, 2 order_num
       union all
       select @customer_page_id, 'customerName', '客户名称', 'STRING', 3
       union all
@@ -231,8 +229,7 @@ where expected.page_id is not null
 
 update sys_column c
     join (
-    select @customer_page_id page_id, 'id' column_code, '客户标识' column_name, 'NUMBER' data_type, 1 order_num
-    union all select @customer_page_id, 'customerCode', '客户编码', 'STRING', 2
+    select @customer_page_id page_id, 'customerCode' column_code, '客户编码' column_name, 'STRING' data_type, 2 order_num
     union all select @customer_page_id, 'customerName', '客户名称', 'STRING', 3
     union all select @customer_page_id, 'customerLevel', '客户等级', 'STRING', 4
     union all select @customer_page_id, 'contactPhone', '联系方式', 'STRING', 5

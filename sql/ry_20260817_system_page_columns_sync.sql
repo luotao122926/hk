@@ -23,7 +23,7 @@ temporary table tmp_system_page_column_inventory
 
 insert into tmp_system_page_column_inventory
 (page_name, route_name, page_path, source_table, source_column, column_code, column_name, order_num)
-values ('系统模块管理', 'systems', 'systems', 'sys_system', 'system_id', 'systemId', '系统编号', 1),
+values
        ('系统模块管理', 'systems', 'systems', 'sys_system', 'system_code', 'systemCode', '系统编码', 2),
        ('系统模块管理', 'systems', 'systems', 'sys_system', 'system_name', 'systemName', '系统名称', 3),
        ('系统模块管理', 'systems', 'systems', 'sys_system', 'system_type', 'systemType', '系统类型', 4),
@@ -58,7 +58,6 @@ values ('系统模块管理', 'systems', 'systems', 'sys_system', 'system_id', '
        ('列管理', 'columns', 'columns', 'sys_column', 'status', 'status', '状态', 5),
        ('列管理', 'columns', 'columns', 'sys_column', 'create_time', 'createTime', '创建时间', 6),
 
-       ('用户管理', 'users', 'users', 'sys_user', 'user_id', 'userId', '用户编号', 1),
        ('用户管理', 'users', 'users', 'sys_user', 'user_name', 'userName', '用户名', 2),
        ('用户管理', 'users', 'users', 'sys_user', 'nick_name', 'nickName', '昵称', 3),
        ('用户管理', 'users', 'users', 'sys_dept', 'dept_name', 'deptName', '部门', 4),
@@ -71,7 +70,6 @@ values ('系统模块管理', 'systems', 'systems', 'sys_system', 'system_id', '
        ('角色管理', 'roles', 'roles', 'sys_role', 'role_sort', 'roleSort', '显示顺序', 3),
        ('角色管理', 'roles', 'roles', 'sys_role', 'status', 'status', '状态', 4),
 
-       ('分配用户', 'role-users', 'role-users', 'sys_user', 'user_id', 'userId', '用户编号', 1),
        ('分配用户', 'role-users', 'role-users', 'sys_user', 'user_name', 'userName', '用户名称', 2),
        ('分配用户', 'role-users', 'role-users', 'sys_user', 'nick_name', 'nickName', '昵称', 3),
        ('分配用户', 'role-users', 'role-users', 'sys_dept', 'dept_name', 'deptName', '部门', 4),
@@ -86,21 +84,18 @@ values ('系统模块管理', 'systems', 'systems', 'sys_system', 'system_id', '
        ('部门管理', 'depts', 'depts', 'sys_dept', 'status', 'status', '状态', 6),
        ('部门管理', 'depts', 'depts', 'sys_dept', 'create_time', 'createTime', '创建时间', 7),
 
-       ('岗位管理', 'posts', 'posts', 'sys_post', 'post_id', 'postId', '岗位编号', 1),
        ('岗位管理', 'posts', 'posts', 'sys_post', 'post_code', 'postCode', '岗位编码', 2),
        ('岗位管理', 'posts', 'posts', 'sys_post', 'post_name', 'postName', '岗位名称', 3),
        ('岗位管理', 'posts', 'posts', 'sys_post', 'post_sort', 'postSort', '岗位顺序', 4),
        ('岗位管理', 'posts', 'posts', 'sys_post', 'status', 'status', '状态', 5),
        ('岗位管理', 'posts', 'posts', 'sys_post', 'create_time', 'createTime', '创建时间', 6),
 
-       ('字典管理', 'dicts', 'dicts', 'sys_dict_type', 'dict_id', 'dictId', '字典编号', 1),
        ('字典管理', 'dicts', 'dicts', 'sys_dict_type', 'dict_name', 'dictName', '字典名称', 2),
        ('字典管理', 'dicts', 'dicts', 'sys_dict_type', 'dict_type', 'dictType', '字典类型', 3),
        ('字典管理', 'dicts', 'dicts', 'sys_dict_type', 'status', 'status', '状态', 4),
        ('字典管理', 'dicts', 'dicts', 'sys_dict_type', 'remark', 'remark', '备注', 5),
        ('字典管理', 'dicts', 'dicts', 'sys_dict_type', 'create_time', 'createTime', '创建时间', 6),
 
-       ('字典数据', 'dict-data', 'dict-data', 'sys_dict_data', 'dict_code', 'dictCode', '字典编码', 1),
        ('字典数据', 'dict-data', 'dict-data', 'sys_dict_data', 'dict_label', 'dictLabel', '数据标签', 2),
        ('字典数据', 'dict-data', 'dict-data', 'sys_dict_data', 'dict_value', 'dictValue', '数据键值', 3),
        ('字典数据', 'dict-data', 'dict-data', 'sys_dict_data', 'dict_sort', 'dictSort', '排序', 4),
@@ -109,7 +104,6 @@ values ('系统模块管理', 'systems', 'systems', 'sys_system', 'system_id', '
        ('字典数据', 'dict-data', 'dict-data', 'sys_dict_data', 'status', 'status', '状态', 7),
        ('字典数据', 'dict-data', 'dict-data', 'sys_dict_data', 'create_time', 'createTime', '创建时间', 8),
 
-       ('参数设置', 'configs', 'configs', 'sys_config', 'config_id', 'configId', '参数编号', 1),
        ('参数设置', 'configs', 'configs', 'sys_config', 'config_name', 'configName', '参数名称', 2),
        ('参数设置', 'configs', 'configs', 'sys_config', 'config_key', 'configKey', '参数键名', 3),
        ('参数设置', 'configs', 'configs', 'sys_config', 'config_value', 'configValue', '参数键值', 4),
@@ -117,7 +111,6 @@ values ('系统模块管理', 'systems', 'systems', 'sys_system', 'system_id', '
        ('参数设置', 'configs', 'configs', 'sys_config', 'remark', 'remark', '备注', 6),
        ('参数设置', 'configs', 'configs', 'sys_config', 'create_time', 'createTime', '创建时间', 7),
 
-       ('通知公告', 'notices', 'notices', 'sys_notice', 'notice_id', 'noticeId', '公告编号', 1),
        ('通知公告', 'notices', 'notices', 'sys_notice', 'notice_title', 'noticeTitle', '公告标题', 2),
        ('通知公告', 'notices', 'notices', 'sys_notice', 'notice_type', 'noticeType', '类型', 3),
        ('通知公告', 'notices', 'notices', 'sys_notice', 'status', 'status', '状态', 4),
@@ -125,14 +118,12 @@ values ('系统模块管理', 'systems', 'systems', 'sys_system', 'system_id', '
        ('通知公告', 'notices', 'notices', 'sys_notice', 'create_time', 'createTime', '创建时间', 6),
        ('通知公告', 'notices', 'notices', 'sys_notice', 'notice_content', 'noticeContent', '内容摘要', 7),
 
-       ('登录日志', 'logininfor', 'logininfor', 'sys_logininfor', 'info_id', 'infoId', '访问编号', 1),
        ('登录日志', 'logininfor', 'logininfor', 'sys_logininfor', 'user_name', 'userName', '用户名称', 2),
        ('登录日志', 'logininfor', 'logininfor', 'sys_logininfor', 'ipaddr', 'ipaddr', '地址', 3),
        ('登录日志', 'logininfor', 'logininfor', 'sys_logininfor', 'status', 'status', '登录状态', 4),
        ('登录日志', 'logininfor', 'logininfor', 'sys_logininfor', 'msg', 'msg', '描述', 5),
        ('登录日志', 'logininfor', 'logininfor', 'sys_logininfor', 'access_time', 'accessTime', '访问时间', 6),
 
-       ('操作日志', 'operlogs', 'operlogs', 'sys_oper_log', 'oper_id', 'operId', '日志编号', 1),
        ('操作日志', 'operlogs', 'operlogs', 'sys_oper_log', 'title', 'title', '系统模块', 2),
        ('操作日志', 'operlogs', 'operlogs', 'sys_oper_log', 'business_type', 'businessType', '业务类型', 3),
        ('操作日志', 'operlogs', 'operlogs', 'sys_oper_log', 'request_method', 'requestMethod', '请求方式', 4),
@@ -142,7 +133,6 @@ values ('系统模块管理', 'systems', 'systems', 'sys_system', 'system_id', '
        ('操作日志', 'operlogs', 'operlogs', 'sys_oper_log', 'oper_time', 'operTime', '操作时间', 8),
        ('操作日志', 'operlogs', 'operlogs', 'sys_oper_log', 'cost_time', 'costTime', '耗时', 9),
 
-       ('租户管理', 'tenants', 'tenants', 'sys_tenant', 'tenant_id', 'tenantId', '租户ID', 1),
        ('租户管理', 'tenants', 'tenants', 'sys_tenant', 'tenant_code', 'tenantCode', '租户编码', 2),
        ('租户管理', 'tenants', 'tenants', 'sys_tenant', 'tenant_name', 'tenantName', '租户名称', 3),
        ('租户管理', 'tenants', 'tenants', 'sys_tenant', 'data_source_key', 'dataSourceKey', '数据源键', 4),
@@ -150,7 +140,6 @@ values ('系统模块管理', 'systems', 'systems', 'sys_system', 'system_id', '
        ('租户管理', 'tenants', 'tenants', 'sys_tenant', 'status', 'status', '状态', 6),
        ('租户管理', 'tenants', 'tenants', 'sys_tenant', 'create_time', 'createTime', '创建时间', 7),
 
-       ('数据源配置', 'data-source-configs', 'data-source-configs', 'sys_data_source_config', 'id', 'id', '配置ID', 1),
        ('数据源配置', 'data-source-configs', 'data-source-configs', 'sys_data_source_config', 'data_source_key',
         'dataSourceKey', '数据源键', 2),
        ('数据源配置', 'data-source-configs', 'data-source-configs', 'sys_data_source_config', 'url', 'url',
@@ -166,8 +155,6 @@ values ('系统模块管理', 'systems', 'systems', 'sys_system', 'system_id', '
        ('数据源配置', 'data-source-configs', 'data-source-configs', 'sys_data_source_config', 'create_time',
         'createTime', '创建时间', 8),
 
-       ('消息管理', 'messages', 'messages', 'sys_message_outbox', 'outbox_id', 'outboxId', '发件箱ID', 1),
-       ('消息管理', 'messages', 'messages', 'sys_message_outbox', 'message_id', 'messageId', '消息ID', 2),
        ('消息管理', 'messages', 'messages', 'sys_message_outbox', 'business_type', 'businessType', '业务类型', 3),
        ('消息管理', 'messages', 'messages', 'sys_message_outbox', 'topic', 'topic', '主题', 4),
        ('消息管理', 'messages', 'messages', 'sys_message_outbox', 'channel', 'channel', '通道', 5),
@@ -176,7 +163,6 @@ values ('系统模块管理', 'systems', 'systems', 'sys_system', 'system_id', '
        ('消息管理', 'messages', 'messages', 'sys_message_outbox', 'retry_count', 'retryCount', '重发次数', 8),
        ('消息管理', 'messages', 'messages', 'sys_message_outbox', 'error_message', 'errorMessage', '错误信息', 9),
 
-       ('定时任务', 'jobs', 'jobs', 'sys_job', 'job_id', 'jobId', '任务编号', 1),
        ('定时任务', 'jobs', 'jobs', 'sys_job', 'job_name', 'jobName', '任务名称', 2),
        ('定时任务', 'jobs', 'jobs', 'sys_job', 'job_group', 'jobGroup', '分组', 3),
        ('定时任务', 'jobs', 'jobs', 'sys_job', 'invoke_target', 'invokeTarget', '调用目标', 4),
@@ -201,7 +187,6 @@ values ('系统模块管理', 'systems', 'systems', 'sys_system', 'create_by', '
        ('系统模块管理', 'systems', 'systems', 'sys_system', 'update_by', 'updateBy', '更新人', 12),
        ('系统模块管理', 'systems', 'systems', 'sys_system', 'update_time', 'updateTime', '更新时间', 13),
 
-       ('菜单管理', 'menus', 'menus', 'sys_menu', 'menu_id', 'menuId', '菜单编号', 11),
        ('菜单管理', 'menus', 'menus', 'sys_menu', 'parent_id', 'parentId', '上级菜单', 12),
        ('菜单管理', 'menus', 'menus', 'sys_menu', 'icon', 'icon', '图标', 14),
        ('菜单管理', 'menus', 'menus', 'sys_menu', 'is_frame', 'isFrame', '外链', 18),
@@ -213,7 +198,6 @@ values ('系统模块管理', 'systems', 'systems', 'sys_system', 'create_by', '
        ('菜单管理', 'menus', 'menus', 'sys_menu', 'update_time', 'updateTime', '更新时间', 24),
        ('菜单管理', 'menus', 'menus', 'sys_menu', 'remark', 'remark', '备注', 25),
 
-       ('页面管理', 'pages', 'pages', 'sys_page', 'page_id', 'pageId', '页面编号', 11),
        ('页面管理', 'pages', 'pages', 'sys_menu_page', 'system_id', 'systemId', '系统编号', 12),
        ('页面管理', 'pages', 'pages', 'sys_menu_page', 'menu_id', 'menuId', '菜单编号', 13),
        ('页面管理', 'pages', 'pages', 'sys_page', 'parent_id', 'parentId', '父页面', 14),
@@ -229,13 +213,11 @@ values ('系统模块管理', 'systems', 'systems', 'sys_system', 'create_by', '
        ('页面管理', 'pages', 'pages', 'sys_page', 'update_time', 'updateTime', '更新时间', 24),
        ('页面管理', 'pages', 'pages', 'sys_page', 'remark', 'remark', '备注', 25),
 
-       ('按钮管理', 'buttons', 'buttons', 'sys_btn', 'btn_id', 'btnId', '按钮编号', 11),
        ('按钮管理', 'buttons', 'buttons', 'sys_btn', 'create_by', 'createBy', '创建人', 12),
        ('按钮管理', 'buttons', 'buttons', 'sys_btn', 'update_by', 'updateBy', '更新人', 13),
        ('按钮管理', 'buttons', 'buttons', 'sys_btn', 'update_time', 'updateTime', '更新时间', 14),
        ('按钮管理', 'buttons', 'buttons', 'sys_btn', 'remark', 'remark', '备注', 15),
 
-       ('列管理', 'columns', 'columns', 'sys_column', 'column_id', 'columnId', '列编号', 11),
        ('列管理', 'columns', 'columns', 'sys_column', 'create_by', 'createBy', '创建人', 12),
        ('列管理', 'columns', 'columns', 'sys_column', 'update_by', 'updateBy', '更新人', 13),
        ('列管理', 'columns', 'columns', 'sys_column', 'update_time', 'updateTime', '更新时间', 14),
@@ -253,7 +235,6 @@ values ('系统模块管理', 'systems', 'systems', 'sys_system', 'create_by', '
        ('用户管理', 'users', 'users', 'sys_user', 'update_time', 'updateTime', '更新时间', 20),
        ('用户管理', 'users', 'users', 'sys_user', 'remark', 'remark', '备注', 21),
 
-       ('角色管理', 'roles', 'roles', 'sys_role', 'role_id', 'roleId', '角色编号', 11),
        ('角色管理', 'roles', 'roles', 'sys_role', 'data_scope', 'dataScope', '数据范围', 12),
        ('角色管理', 'roles', 'roles', 'sys_role', 'menu_check_strictly', 'menuCheckStrictly', '菜单级联', 13),
        ('角色管理', 'roles', 'roles', 'sys_role', 'dept_check_strictly', 'deptCheckStrictly', '部门级联', 14),
@@ -265,7 +246,6 @@ values ('系统模块管理', 'systems', 'systems', 'sys_system', 'create_by', '
 
        ('分配用户', 'role-users', 'role-users', 'sys_user', 'create_time', 'createTime', '创建时间', 7),
 
-       ('部门管理', 'depts', 'depts', 'sys_dept', 'dept_id', 'deptId', '部门编号', 11),
        ('部门管理', 'depts', 'depts', 'sys_dept', 'parent_id', 'parentId', '上级部门', 12),
        ('部门管理', 'depts', 'depts', 'sys_dept', 'ancestors', 'ancestors', '祖级列表', 13),
        ('部门管理', 'depts', 'depts', 'sys_dept', 'create_by', 'createBy', '创建人', 14),
@@ -317,7 +297,6 @@ values ('系统模块管理', 'systems', 'systems', 'sys_system', 'create_by', '
        ('数据源配置', 'data-source-configs', 'data-source-configs', 'sys_data_source_config', 'remark', 'remark',
         '备注', 16),
 
-       ('消息管理', 'messages', 'messages', 'sys_message_outbox', 'delivery_id', 'deliveryId', '投递标识', 11),
        ('消息管理', 'messages', 'messages', 'sys_message_outbox', 'message_group', 'messageGroup', '消息分组', 12),
        ('消息管理', 'messages', 'messages', 'sys_message_outbox', 'send_type', 'sendType', '发送类型', 13),
        ('消息管理', 'messages', 'messages', 'sys_message_outbox', 'consume_mode', 'consumeMode', '消费模式', 14),
@@ -339,7 +318,6 @@ values ('系统模块管理', 'systems', 'systems', 'sys_system', 'create_by', '
        ('定时任务', 'jobs', 'jobs', 'sys_job', 'update_time', 'updateTime', '更新时间', 14),
        ('定时任务', 'jobs', 'jobs', 'sys_job', 'remark', 'remark', '备注', 15),
 
-       ('系统接口', 'interfaces', 'interfaces', 'sys_integration_api', 'id', 'id', '配置编号', 11),
        ('系统接口', 'interfaces', 'interfaces', 'sys_integration_api', 'channel_code', 'channelCode', '系统编码', 12),
        ('系统接口', 'interfaces', 'interfaces', 'sys_integration_api', 'api_code', 'apiCode', '接口编码', 13),
        ('系统接口', 'interfaces', 'interfaces', 'sys_integration_api', 'base_url', 'baseUrl', '基础地址', 14),

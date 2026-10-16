@@ -31,14 +31,15 @@ public class ProductionLineServiceImpl extends BaseServiceImpl<ProductionLineMap
     private ProductionLineConvert productionLineConvert;
 
     /**
-     * 根据条件查询产线列表。
+     * 根据条件及当前页面数据权限查询产线列表。
      *
-     * @param productionLine 查询条件
+     * @param query 查询条件
      * @return 产线信息列表
      */
     @Override
     public List<ProductionLineVO> selectProductionLineList(ProductionLineDTO query) {
-        return productionLineMapper.selectProductionLineList(query);
+        return queryWithDataPermission(ProductionLineMapper.class, "selectProductionLineList",
+                () -> productionLineMapper.selectProductionLineList(query));
     }
 
     /**

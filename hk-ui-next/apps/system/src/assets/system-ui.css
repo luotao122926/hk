@@ -529,8 +529,14 @@
     gap: 15px 18px;
 }
 
+.system-dialog-mask .system-dialog-grid > * {
+    min-width: 0;
+}
+
 .system-dialog-mask .system-dialog-field {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
     gap: 7px;
 }
 
@@ -548,6 +554,8 @@
 .system-dialog-mask .system-input,
 .system-dialog-mask .system-textarea {
     width: 100%;
+    min-width: 0;
+    max-width: 100%;
     border: 1.5px solid #c9dbe9;
     border-radius: 10px;
     background: #fbfdff;
@@ -954,6 +962,7 @@
 
 :is(.system-dialog-field, .dialog-field, .module-dialog-field, .catalog-grid label, .resource-form-grid label, .job-log-field) {
     display: grid !important;
+    grid-template-columns: minmax(0, 1fr);
     gap: 7px !important;
     min-width: 0;
 }
@@ -968,6 +977,8 @@
 :is(.system-dialog-field, .dialog-field, .module-dialog-field, .catalog-grid label, .resource-form-grid label, .job-log-field) input,
 :is(.system-dialog-field, .dialog-field, .module-dialog-field, .catalog-grid label, .resource-form-grid label, .job-log-field) textarea {
     width: 100% !important;
+    min-width: 0;
+    max-width: 100%;
     min-height: 42px !important;
     box-sizing: border-box !important;
     border: 1.5px solid #c9dbe9 !important;
@@ -1133,6 +1144,7 @@
 
 .system-dialog-slot :is(label, .system-dialog-field) {
     display: grid !important;
+    grid-template-columns: minmax(0, 1fr);
     gap: 7px !important;
     min-width: 0;
 }
@@ -1145,6 +1157,8 @@
 
 .system-dialog-slot :is(label, .system-dialog-field) :is(input, select, textarea) {
     width: 100% !important;
+    min-width: 0;
+    max-width: 100%;
     min-height: 42px !important;
     box-sizing: border-box !important;
     border: 1.5px solid #c9dbe9 !important;

@@ -62,10 +62,8 @@ onMounted(fetchProductionLines)
         <table class="item-table">
           <thead>
           <tr>
-            <th data-column-code="id">ID</th>
             <th data-column-code="lineCode">产线编码</th>
             <th data-column-code="lineName">产线名称</th>
-            <th data-column-code="orgId">组织ID</th>
             <th data-column-code="orgCode">组织编码</th>
             <th data-column-code="orgName">组织名称</th>
             <th data-column-code="status">状态</th>
@@ -75,10 +73,8 @@ onMounted(fetchProductionLines)
           </thead>
           <tbody>
           <tr v-for="row in rows" :key="row.id">
-            <td>{{ row.id }}</td>
             <td>{{ row.lineCode }}</td>
             <td>{{ row.lineName }}</td>
-            <td>{{ row.orgId }}</td>
             <td>{{ row.orgCode }}</td>
             <td>{{ row.orgName }}</td>
             <td><span :class="row.status === '0' ? 'is-enabled' : 'is-disabled'"

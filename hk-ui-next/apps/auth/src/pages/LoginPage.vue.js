@@ -8,8 +8,8 @@ import { useCaptcha } from '../composables/useCaptcha';
 const route = useRoute();
 const { captchaEnabled, captchaImage, captchaUuid, refreshCaptcha } = useCaptcha();
 const form = reactive({
-    username: 'admin',
-    password: 'admin123',
+    username: '',
+    password: '',
     code: ''
 });
 const loading = shallowRef(false);

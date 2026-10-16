@@ -72,11 +72,7 @@ select @message_page_id,
        'system',
        sysdate(),
        '消息日志返回字段'
-from (select 'outboxId' code, '发件箱ID' name, 'NUMBER' type, 1 sort
-      union all
-      select 'messageId', '消息ID', 'STRING', 2
-      union all
-      select 'businessType', '业务类型', 'STRING', 3
+from (select 'businessType' code, '业务类型' name, 'STRING' type, 3 sort
       union all
       select 'topic', '主题', 'STRING', 4
       union all
@@ -104,9 +100,7 @@ select @file_page_id,
        'system',
        sysdate(),
        '上传文件日志返回字段'
-from (select 'fileLogId' code, '日志编号' name, 'NUMBER' type, 1 sort
-      union all
-      select 'businessType', '业务类型', 'STRING', 2
+from (select 'businessType' code, '业务类型' name, 'STRING' type, 2 sort
       union all
       select 'operationType', '操作类型', 'ENUM', 3
       union all

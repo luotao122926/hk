@@ -53,7 +53,7 @@ public class ItemServiceImpl extends BaseServiceImpl<ItemMapper, Item> implement
      */
     @Override
     public List<ItemVO> selectItemOptions() {
-        return queryWithDataPermission(ItemMapper.class, "selectItemOptions", itemMapper::selectItemOptions);
+        return itemMapper.selectItemOptions();
     }
 
     /**

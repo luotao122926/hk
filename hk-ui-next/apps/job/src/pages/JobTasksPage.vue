@@ -195,10 +195,10 @@ onMounted(load)
     <section class="hk-panel system-standard-results-panel">
       <div class="task-table-wrap system-table-layout-wrap">
         <table class="task-table system-table--managed">
-          <thead><tr><th data-column-code="id">任务编号</th><th data-column-code="name">任务名称</th><th data-column-code="jobGroup">执行器</th><th data-column-code="executorHandler">JobHandler</th><th data-column-code="scheduleConf">调度配置</th><th data-column-code="triggerStatus">运行状态</th><th data-column-code="triggerNextTime">下次执行时间</th><th class="system-table-operation-column">操作</th></tr></thead>
+          <thead><tr><th data-column-code="name">任务名称</th><th data-column-code="jobGroup">执行器</th><th data-column-code="executorHandler">JobHandler</th><th data-column-code="scheduleConf">调度配置</th><th data-column-code="triggerStatus">运行状态</th><th data-column-code="triggerNextTime">下次执行时间</th><th class="system-table-operation-column">操作</th></tr></thead>
           <tbody>
           <tr v-for="row in rows" :key="row.id">
-            <td>{{ row.id }}</td><td>{{ row.name }}</td><td>{{ groupName(row.jobGroup) }}</td><td>{{ row.executorHandler }}</td>
+            <td>{{ row.name }}</td><td>{{ groupName(row.jobGroup) }}</td><td>{{ row.executorHandler }}</td>
             <td>{{ row.scheduleType }} / {{ row.scheduleConf }}</td>
             <td><span :class="row.triggerStatus === 1 ? 'is-active' : 'is-inactive'" class="task-status">{{ row.triggerStatus === 1 ? '运行中' : '已停止' }}</span></td>
             <td>{{ formatDisplayTime(row.triggerNextTime) }}</td>

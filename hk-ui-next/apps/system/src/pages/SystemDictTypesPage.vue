@@ -116,7 +116,6 @@ onMounted(fetchDictTypes)
           <table class="dict-table system-table--managed">
             <thead>
             <tr>
-              <th>字典编号</th>
               <th>字典名称</th>
               <th>字典类型</th>
               <th>状态</th>
@@ -126,7 +125,6 @@ onMounted(fetchDictTypes)
             </thead>
             <tbody>
             <tr v-for="row in rows" :key="row.dictId">
-              <td>{{ row.dictId }}</td>
               <td>{{ row.dictName }}</td>
               <td>{{ row.dictType }}</td>
               <td>

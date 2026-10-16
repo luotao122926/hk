@@ -90,7 +90,6 @@ onMounted(fetchPosts)
           <table class="post-table system-table--managed">
             <thead>
             <tr>
-              <th>岗位编号</th>
               <th>岗位编码</th>
               <th>岗位名称</th>
               <th>岗位顺序</th>
@@ -101,7 +100,6 @@ onMounted(fetchPosts)
             </thead>
             <tbody>
             <tr v-for="row in rows" :key="row.postId">
-              <td>{{ row.postId }}</td>
               <td>{{ row.postCode }}</td>
               <td>{{ row.postName }}</td>
               <td>{{ row.postSort ?? 0 }}</td>

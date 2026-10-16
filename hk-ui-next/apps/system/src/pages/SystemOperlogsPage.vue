@@ -101,7 +101,6 @@ onMounted(fetchOperlogs)
           <table class="log-table system-table--managed">
             <thead>
             <tr>
-              <th data-column-code="operId">日志编号</th>
               <th data-column-code="title">系统模块</th>
               <th data-column-code="businessType">业务类型</th>
               <th data-column-code="method">方法名称</th>
@@ -125,7 +124,6 @@ onMounted(fetchOperlogs)
             </thead>
             <tbody>
             <tr v-for="row in rows" :key="row.operId">
-              <td>{{ row.operId }}</td>
               <td>{{ row.title || '-' }}</td>
               <td>{{ businessTypeLabel(row.businessType) }}</td>
               <td>{{ row.method || '-' }}</td>

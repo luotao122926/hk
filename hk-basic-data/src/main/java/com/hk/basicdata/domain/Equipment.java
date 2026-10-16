@@ -22,11 +22,6 @@ import java.time.LocalDateTime;
 public class Equipment extends BaseEntity {
 
     /**
-     * 序列化版本号。
-     */
-    private static final long serialVersionUID = 1L;
-
-    /**
      * 数据主键。
      */
     @TableId(value = "id", type = IdType.AUTO)

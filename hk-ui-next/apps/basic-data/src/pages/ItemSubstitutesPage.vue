@@ -72,7 +72,6 @@ onMounted(() => Promise.all([fetchRows(), fetchItemOptions()]))
         <table class="substitute-table">
           <thead>
           <tr>
-            <th data-column-code="id">ID</th>
             <th data-column-code="itemCode">物料代码</th>
             <th data-column-code="itemName">物料名称</th>
             <th data-column-code="substituteItemCode">替代料代码</th>
@@ -85,7 +84,6 @@ onMounted(() => Promise.all([fetchRows(), fetchItemOptions()]))
           </thead>
           <tbody>
           <tr v-for="row in rows" :key="row.id">
-            <td>{{ row.id }}</td>
             <td>{{ row.itemCode }}</td>
             <td>{{ row.itemName }}</td>
             <td>{{ row.substituteItemCode }}</td>

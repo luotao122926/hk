@@ -17,11 +17,6 @@ import lombok.Setter;
 public class CalculationRule extends BaseEntity {
 
     /**
-     * 序列化版本号。
-     */
-    private static final long serialVersionUID = 1L;
-
-    /**
      * 计算规则标识。
      */
     @TableId(value = "rule_id", type = IdType.AUTO)

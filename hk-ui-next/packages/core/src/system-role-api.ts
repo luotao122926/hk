@@ -193,7 +193,7 @@ export function getRoleDeptTree(roleId: string | number, showError = true) {
 export function updateRoleDataScope(roleId: string | number, payload: DataScopeRule[]) {
     return request<unknown>({
         path: `/system/role/dataScope/${roleId}`,
-        method: 'PUT', showError: false,
+        method: 'PUT',
         body: JSON.stringify(payload)
     })
 }
@@ -291,9 +291,9 @@ export interface DataScopeMetadata {
 }
 
 export function getRoleDataScopes(roleId: string | number) {
-    return request<{data?: DataScopeRule[]}>({path: `/system/role/dataScope/${roleId}`, method: 'GET', showError: false})
+    return request<{data?: DataScopeRule[]}>({path: `/system/role/dataScope/${roleId}`, method: 'GET'})
 }
 
 export function getDataScopeMetadata(roleId: string | number) {
-    return request<{data?: DataScopeMetadata}>({path: `/system/role/dataScope/metadata?roleId=${encodeURIComponent(roleId)}`, method: 'GET', showError: false})
+    return request<{data?: DataScopeMetadata}>({path: `/system/role/dataScope/metadata?roleId=${encodeURIComponent(roleId)}`, method: 'GET'})
 }

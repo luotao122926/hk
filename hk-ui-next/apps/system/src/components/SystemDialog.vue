@@ -7,6 +7,7 @@ defineProps<{
   eyebrow?: string
   width?: string
   loading?: boolean
+  confirmDisabled?: boolean
   statusText?: string
   confirmText?: string
   cancelText?: string
@@ -50,7 +51,7 @@ function submit() {
                   cancelText || '取消'
                 }}
               </SystemButton>
-              <SystemButton :disabled="loading" size="dialog" variant="primary" @click="submit">
+              <SystemButton :disabled="loading || confirmDisabled" size="dialog" variant="primary" @click="submit">
                 {{ loading ? '保存中...' : confirmText || '保存' }}
               </SystemButton>
             </slot>

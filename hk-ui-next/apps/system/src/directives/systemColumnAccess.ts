@@ -152,6 +152,9 @@ function applyFieldAccess(root: HTMLElement, binding: SystemColumnAccessBinding)
             '.dialog-field', '.system-dialog-field', '.system-dialog-grid > label', '.module-dialog-field', '.catalog-grid > label',
             '.resource-form-grid > label', '.drawer-item', '.detail-panel > p', '[data-column-code]'
         ].join(',')).forEach((field) => {
+            if (field.closest('[data-column-access-managed]')) {
+                return
+            }
             const visible = binding.unrestricted
                 || (binding.loaded && fieldCandidates(field).some(candidate => allowed.has(candidate)))
             setVisible(field, visible)

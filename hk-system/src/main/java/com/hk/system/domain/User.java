@@ -32,11 +32,6 @@ import java.util.Date;
 public class User extends BaseEntity {
 
     /**
-     * 序列化版本号。
-     */
-    private static final long serialVersionUID = 1L;
-
-    /**
      * 用户ID
      */
     @Excel(name = "用户序号", type = Type.EXPORT, converter = NumericExcelConverter.class, prompt = "用户编号")

@@ -1,7 +1,9 @@
 package com.hk.system.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.hk.common.core.exception.ServiceException;
 import com.hk.system.api.domain.dto.UserDTO;
+import com.hk.system.api.domain.vo.UserVO;
 import com.hk.system.api.domain.dto.WorkflowOrganizationQuery;
 import com.hk.system.api.domain.vo.WorkflowOrganizationUserVO;
 import com.hk.system.domain.User;
@@ -29,7 +31,15 @@ public interface IUserService extends IService<User> {
      * @param query 用户查询条件
      * @return 用户信息集合信息
      */
-    List<User> selectUserList(UserDTO query);
+    List<UserVO> selectUserList(UserDTO query);
+
+    /**
+     * 查询用户详情及所属部门展示信息。
+     *
+     * @param userId 用户标识
+     * @return 用户详情，不存在时返回空
+     */
+    UserVO selectUserDetailById(Long userId);
 
     /**
      * 根据条件分页查询已分配用户角色列表
@@ -104,9 +114,10 @@ public interface IUserService extends IService<User> {
     boolean checkEmailUnique(User user);
 
     /**
-     * 校验用户是否允许操作
+     * 校验用户是否允许操作，超级管理员账号仅允许超级管理员修改。
      *
      * @param user 用户信息
+     * @throws ServiceException 非超级管理员尝试修改超级管理员账号时抛出
      */
     void checkUserAllowed(User user);
 

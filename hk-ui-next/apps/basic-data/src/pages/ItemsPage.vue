@@ -20,7 +20,7 @@ const categoryLabels: Record<string, string> = {
 }
 const productGroups = ref<ProductGroupRow[]>([])
 const {
-  loading, saving, listError, dialogError, rows, total, query, hasRows, formOpen, formTitle, formModel,
+  loading, saving, dialogError, rows, total, query, hasRows, formOpen, formTitle, formModel,
   fetchItems, openCreateForm, openEditForm, submitForm, removeItem, closeForm, resetFilters
 } = useItems()
 
@@ -53,14 +53,8 @@ onMounted(() => Promise.all([fetchItems(), fetchProductGroups()]))
 </script>
 
 <template>
-  <main :class="{'material-page--embedded is-embedded': props.embedded}"
+  <main :class="{'is-embedded': props.embedded}"
         class="material-page basic-data-page system-standard-page">
-    <header v-if="!props.embedded" class="material-page__header">
-      <div><span>BASIC DATA</span>
-        <h1>物料主数据</h1>
-        <p>维护物料分类、计划周期与关键控制属性</p></div>
-    </header>
-
     <section class="hk-panel material-toolbar basic-data-toolbar system-standard-filter-panel">
       <SystemDynamicQueryBar :enum-service-prefix="runtimeEnv.prefixes.basicData" :loading="loading" :query="query" @reset="handleReset" @search="handleSearch">
         <template #actions>
@@ -78,7 +72,6 @@ onMounted(() => Promise.all([fetchItems(), fetchProductGroups()]))
         <table class="material-table">
           <thead>
           <tr>
-            <th data-column-code="id">ID</th>
             <th data-column-code="materialCode">物料代码</th>
             <th data-column-code="materialName">物料名称</th>
             <th data-column-code="productGroupCode">产品组代码</th>
@@ -100,7 +93,6 @@ onMounted(() => Promise.all([fetchItems(), fetchProductGroups()]))
           </thead>
           <tbody>
           <tr v-for="row in rows" :key="row.id">
-            <td>{{ row.id }}</td>
             <td>{{ row.materialCode }}</td>
             <td>{{ row.materialName }}</td>
             <td>{{ row.productGroupCode }}</td>
@@ -144,144 +136,6 @@ onMounted(() => Promise.all([fetchItems(), fetchProductGroups()]))
 </template>
 
 <style scoped>
-.material-page {
-  min-height: 100vh;
-  padding: 24px 30px;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  container-type: inline-size;
-  background: #f1f5f9;
-  color: #0f172a;
-}
-
-.material-page--embedded {
-  width: 100%;
-  height: 100%;
-  min-height: 100%;
-  padding: 0;
-  overflow: hidden;
-  background: transparent;
-}
-
-.material-page__header {
-  max-width: 1440px;
-  margin: 0 auto 18px;
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 20px;
-}
-
-.material-page__header span {
-  color: #0284c7;
-  font-size: 11px;
-  font-weight: 800;
-}
-
-.material-page__header h1 {
-  margin: 4px 0;
-  font-size: 26px;
-  letter-spacing: 0;
-}
-
-.material-page__header p {
-  margin: 0;
-  color: #64748b;
-  font-size: 13px;
-}
-
-.material-toolbar, .material-results {
-  width: 100%;
-  min-width: 0;
-  border: 1px solid #dbe4ee;
-  background: #fff;
-}
-
-.material-toolbar {
-  flex: 0 0 auto;
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  align-items: flex-end;
-  gap: 12px;
-  padding: 18px;
-  border-radius: 16px;
-}
-
-.material-field {
-  min-width: 0;
-  display: grid;
-  gap: 6px;
-  color: #475569;
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.material-field input {
-  width: 100%;
-  min-width: 0;
-  height: 42px;
-  border: 1.5px solid #c9dbe9;
-  border-radius: 10px;
-  padding: 0 13px;
-  background: #fbfdff;
-  color: #16324a;
-  font-family: inherit;
-  font-size: 14px;
-  font-weight: 600;
-  outline: none;
-}
-
-.material-field input::placeholder {
-  color: #9db3c3;
-  font-weight: 500;
-}
-
-.material-field input:focus {
-  border-color: #0099cc;
-  box-shadow: 0 0 0 3px rgba(0, 153, 204, .11);
-}
-
-.material-actions {
-  grid-column: -2 / -1;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-
-
-
-
-
-
-.material-results {
-  flex: 1 1 0;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  padding: 18px;
-  overflow: hidden;
-  border-radius: 16px;
-}
-
-.material-results__error {
-  margin: 0 0 14px;
-  padding: 10px 12px;
-  border: 1px solid #fecdd3;
-  border-radius: 6px;
-  background: #fff1f2;
-  color: #be123c;
-  font-size: 13px;
-}
-
-
-
-
-
-
 .material-status {
   display: inline-flex;
   padding: 4px 9px;
@@ -306,44 +160,5 @@ onMounted(() => Promise.all([fetchItems(), fetchProductGroups()]))
   place-items: center;
   color: #94a3b8;
   font-size: 14px;
-}
-
-@container (max-width: 1100px) {
-  .material-toolbar {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .material-actions {
-    grid-column: -2 / -1;
-  }
-}
-
-@container (max-width: 720px) {
-  .material-page {
-    padding: 18px 12px;
-  }
-
-  .material-page--embedded {
-    padding: 0;
-  }
-
-  .material-page__header {
-    align-items: stretch;
-    flex-direction: column;
-  }
-
-  .material-toolbar {
-    grid-template-columns: 1fr;
-  }
-
-  .material-actions {
-    grid-column: 1;
-    width: 100%;
-    justify-content: flex-end;
-  }
-
-  .material-results {
-    min-height: 440px;
-  }
 }
 </style>

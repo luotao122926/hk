@@ -173,7 +173,6 @@ onMounted(fetchAll)
                     @change="toggleAll(selectedAllocatedIds, allocatedRows, ($event.target as HTMLInputElement).checked)"
                 />
               </th>
-              <th>用户编号</th>
               <th>用户名称</th>
               <th>昵称</th>
               <th>部门</th>
@@ -192,7 +191,6 @@ onMounted(fetchAll)
                     @change="toggleSelected(selectedAllocatedIds, row.userId, ($event.target as HTMLInputElement).checked)"
                 />
               </td>
-              <td>{{ row.userId }}</td>
               <td>{{ row.userName }}</td>
               <td>{{ row.nickName || '-' }}</td>
               <td>{{ row.deptName || '-' }}</td>
@@ -249,7 +247,6 @@ onMounted(fetchAll)
                     @change="toggleAll(selectedCandidateIds, candidateRows, ($event.target as HTMLInputElement).checked)"
                 />
               </th>
-              <th>用户编号</th>
               <th>用户名称</th>
               <th>昵称</th>
               <th>部门</th>
@@ -267,7 +264,6 @@ onMounted(fetchAll)
                     @change="toggleSelected(selectedCandidateIds, row.userId, ($event.target as HTMLInputElement).checked)"
                 />
               </td>
-              <td>{{ row.userId }}</td>
               <td>{{ row.userName }}</td>
               <td>{{ row.nickName || '-' }}</td>
               <td>{{ row.deptName || '-' }}</td>

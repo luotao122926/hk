@@ -100,9 +100,6 @@ onMounted(fetchMessages)
           <table class="message-table system-table--managed">
             <thead>
             <tr>
-              <th>发件箱ID</th>
-              <th>投递标识</th>
-              <th>消息ID</th>
               <th>业务类型</th>
               <th>主题</th>
               <th>消息分组</th>
@@ -123,9 +120,6 @@ onMounted(fetchMessages)
             </thead>
             <tbody>
             <tr v-for="row in rows" :key="row.outboxId || row.messageId">
-              <td>{{ row.outboxId }}</td>
-              <td>{{ row.deliveryId || '-' }}</td>
-              <td>{{ row.messageId || '-' }}</td>
               <td>{{ row.businessType || '-' }}</td>
               <td>{{ row.topic || '-' }}</td>
               <td>{{ row.messageGroup || '-' }}</td>

@@ -20,11 +20,6 @@ import lombok.Setter;
 public class DataSourceConfig extends BaseEntity {
 
     /**
-     * 序列化版本号。
-     */
-    private static final long serialVersionUID = 1L;
-
-    /**
      * 配置标识。
      */
     @TableId(value = "id", type = IdType.AUTO)

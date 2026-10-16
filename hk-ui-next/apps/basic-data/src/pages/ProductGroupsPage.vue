@@ -62,7 +62,6 @@ onMounted(fetchProductGroups)
         <table class="product-group-table">
           <thead>
           <tr>
-            <th data-column-code="id">ID</th>
             <th data-column-code="productGroupCode">产品组代码</th>
             <th data-column-code="productGroupName">产品组名称</th>
             <th data-column-code="customSpecEnabled">自定义规格</th>
@@ -73,7 +72,6 @@ onMounted(fetchProductGroups)
           </thead>
           <tbody>
           <tr v-for="row in rows" :key="row.id">
-            <td>{{ row.id }}</td>
             <td>{{ row.productGroupCode }}</td>
             <td>{{ row.productGroupName }}</td>
             <td><span :class="row.customSpecEnabled === '1' ? 'is-enabled' : 'is-disabled'"

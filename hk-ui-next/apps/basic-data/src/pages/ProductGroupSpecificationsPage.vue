@@ -71,7 +71,6 @@ onMounted(() => Promise.all([fetchRows(), fetchProductGroupOptions()]))
         <table class="group-specification-table">
           <thead>
           <tr>
-            <th data-column-code="id">ID</th>
             <th data-column-code="productGroupCode">产品组代码</th>
             <th data-column-code="productGroupName">产品组名称</th>
             <th data-column-code="specification">规格</th>
@@ -83,7 +82,6 @@ onMounted(() => Promise.all([fetchRows(), fetchProductGroupOptions()]))
           </thead>
           <tbody>
           <tr v-for="row in rows" :key="row.id">
-            <td>{{ row.id }}</td>
             <td>{{ row.productGroupCode }}</td>
             <td>{{ row.productGroupName }}</td>
             <td>{{ row.specification }}</td>

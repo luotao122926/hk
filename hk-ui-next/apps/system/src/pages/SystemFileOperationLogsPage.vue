@@ -77,7 +77,6 @@ onMounted(fetchLogs)
           <table class="log-table system-table--managed">
             <thead>
             <tr>
-              <th v-if="hasColumn('fileLogId')" data-column-code="fileLogId">日志编号</th>
               <th v-if="hasColumn('businessType')" data-column-code="businessType">业务类型</th>
               <th v-if="hasColumn('operationType')" data-column-code="operationType">操作类型</th>
               <th v-if="hasColumn('status')" data-column-code="status">状态</th>
@@ -95,7 +94,6 @@ onMounted(fetchLogs)
             </thead>
             <tbody>
             <tr v-for="row in rows" :key="row.fileLogId">
-              <td v-if="hasColumn('fileLogId')">{{ row.fileLogId }}</td>
               <td v-if="hasColumn('businessType')">{{ row.businessType || '-' }}</td>
               <td v-if="hasColumn('operationType')">{{ operationLabel(row.operationType) }}</td>
               <td v-if="hasColumn('status')">{{ statusLabel(row.status) }}</td>

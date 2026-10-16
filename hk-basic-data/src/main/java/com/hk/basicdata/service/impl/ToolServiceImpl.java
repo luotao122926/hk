@@ -30,14 +30,14 @@ public class ToolServiceImpl extends BaseServiceImpl<ToolMapper, Tool> implement
     private ToolConvert toolConvert;
 
     /**
-     * 根据条件查询工具信息列表。
+     * 根据条件及当前页面数据权限查询工具信息列表。
      *
      * @param query 查询条件
      * @return 工具信息列表
      */
     @Override
     public List<ToolVO> selectToolList(ToolDTO query) {
-        return toolMapper.selectToolList(query);
+        return queryWithDataPermission(ToolMapper.class, "selectToolList", () -> toolMapper.selectToolList(query));
     }
 
     /**

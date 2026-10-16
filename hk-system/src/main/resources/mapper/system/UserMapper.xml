@@ -26,7 +26,13 @@
         <result property="remark" column="remark"/>
     </resultMap>
 
-    <resultMap id="UserVOResult" type="com.hk.system.api.domain.vo.UserVO" extends="SysUserResult"/>
+    <resultMap id="UserVOResult" type="com.hk.system.api.domain.vo.UserVO" extends="SysUserResult">
+        <association property="dept" javaType="com.hk.system.api.domain.vo.DeptVO" notNullColumn="joined_dept_id">
+            <id property="deptId" column="joined_dept_id"/>
+            <result property="deptName" column="dept_name"/>
+            <result property="leader" column="leader"/>
+        </association>
+    </resultMap>
 
     <resultMap id="WorkflowOrganizationUserResult"
                type="com.hk.system.api.domain.vo.WorkflowOrganizationUserVO">
@@ -199,10 +205,17 @@
         end
     </sql>
 
-    <select id="selectUserList" parameterType="com.hk.system.api.domain.dto.UserDTO" resultMap="SysUserResult">
+    <select id="selectUserDetailById" resultMap="UserVOResult">
+        select <include refid="userColumns"/>, d.dept_id as joined_dept_id, d.dept_name, d.leader
+        from sys_user u
+        left join sys_dept d on u.dept_id = d.dept_id
+        where u.user_id = #{userId} and u.del_flag = '0'
+    </select>
+
+    <select id="selectUserList" parameterType="com.hk.system.api.domain.dto.UserDTO" resultMap="UserVOResult">
         select u.user_id, u.dept_id, u.nick_name, u.user_name, u.user_type, u.email, u.avatar, u.phonenumber, u.sex,
         u.status, u.del_flag, u.login_ip, u.login_date, u.pwd_update_date, u.create_by, u.create_time,
-        u.update_by, u.update_time, u.remark, d.dept_name, d.leader from sys_user
+        u.update_by, u.update_time, u.remark, d.dept_id as joined_dept_id, d.dept_name, d.leader from sys_user
         u
         left join sys_dept d on u.dept_id = d.dept_id
         where u.del_flag = '0'
@@ -258,8 +271,7 @@
             AND u.remark like concat('%', #{remark}, '%')
         </if>
         <if test="deptId != null and deptId != 0">
-            AND (u.dept_id = #{deptId} OR u.dept_id IN ( SELECT t.dept_id FROM sys_dept t WHERE find_in_set(#{deptId},
-            ancestors) ))
+            AND u.dept_id = #{deptId}
         </if>
     </select>
 
@@ -371,6 +383,25 @@
           and del_flag = '0' limit 1
     </select>
 
+    <update id="updateUserInfo" parameterType="com.hk.system.domain.User">
+        update sys_user
+        <set>
+            <if test="deptId != null">dept_id = #{deptId},</if>
+            <if test="userName != null">user_name = #{userName},</if>
+            <if test="userType != null">user_type = #{userType},</if>
+            <if test="nickName != null">nick_name = #{nickName},</if>
+            <if test="email != null">email = #{email},</if>
+            <if test="phonenumber != null">phonenumber = #{phonenumber},</if>
+            <if test="sex != null">sex = #{sex},</if>
+            <if test="avatar != null">avatar = #{avatar},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            update_time = current_timestamp
+        </set>
+        where user_id = #{userId}
+    </update>
+
     <update id="updateUserStatus" parameterType="com.hk.system.domain.User">
         update sys_user
         set status      = #{status},
@@ -394,9 +425,9 @@
 
     <update id="resetUserPwd" parameterType="com.hk.system.domain.User">
         update sys_user
-        set pwd_update_date = sysdate(),
+        set pwd_update_date = current_timestamp,
             password        = #{password},
-            update_time     = sysdate()
+            update_time     = current_timestamp
         where user_id = #{userId}
     </update>
 

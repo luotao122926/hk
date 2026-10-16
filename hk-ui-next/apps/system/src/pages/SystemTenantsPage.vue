@@ -90,7 +90,6 @@ onMounted(fetchTenants)
           <table class="tenant-table system-table--managed">
             <thead>
             <tr>
-              <th>租户ID</th>
               <th>租户编码</th>
               <th>租户名称</th>
               <th>数据源键</th>
@@ -102,7 +101,6 @@ onMounted(fetchTenants)
             </thead>
             <tbody>
             <tr v-for="row in rows" :key="row.tenantId">
-              <td>{{ row.tenantId }}</td>
               <td>{{ row.tenantCode }}</td>
               <td>{{ row.tenantName }}</td>
               <td>{{ row.dataSourceKey }}</td>

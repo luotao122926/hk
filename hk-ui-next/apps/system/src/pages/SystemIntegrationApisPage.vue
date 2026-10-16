@@ -95,7 +95,6 @@ onMounted(fetchApis)
           <table class="integration-table system-table--managed">
             <thead>
             <tr>
-              <th>配置编号</th>
               <th>系统编码</th>
               <th>系统名称</th>
               <th>接口编码</th>
@@ -122,7 +121,6 @@ onMounted(fetchApis)
             </thead>
             <tbody>
             <tr v-for="row in rows" :key="row.id">
-              <td>{{ row.id ?? '-' }}</td>
               <td>{{ row.channelCode || '-' }}</td>
               <td>{{ row.channelName || '-' }}</td>
               <td>{{ row.apiCode || '-' }}</td>

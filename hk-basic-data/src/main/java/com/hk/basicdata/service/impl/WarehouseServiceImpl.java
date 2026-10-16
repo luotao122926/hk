@@ -37,14 +37,15 @@ public class WarehouseServiceImpl extends BaseServiceImpl<WarehouseMapper, Wareh
     private OrganizationMapper organizationMapper;
 
     /**
-     * 根据条件查询仓库列表。
+     * 根据条件及当前页面数据权限查询仓库列表。
      *
-     * @param warehouse 查询条件
+     * @param query 查询条件
      * @return 仓库信息列表
      */
     @Override
     public List<WarehouseVO> selectWarehouseList(WarehouseDTO query) {
-        return warehouseMapper.selectWarehouseList(query);
+        return queryWithDataPermission(WarehouseMapper.class, "selectWarehouseList",
+                () -> warehouseMapper.selectWarehouseList(query));
     }
 
     /**

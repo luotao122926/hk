@@ -82,7 +82,6 @@ onMounted(async () => {
             <thead>
             <tr>
               <th>列编码</th>
-              <th>列编号</th>
               <th>列名称</th>
               <th>父节点</th>
               <th>数据类型</th>
@@ -98,7 +97,6 @@ onMounted(async () => {
             <tbody>
             <tr v-for="row in state.rows" :key="row.columnId">
               <td>{{ row.columnCode }}</td>
-              <td>{{ row.columnId ?? '-' }}</td>
               <td>{{ row.columnName }}</td>
               <td>{{ formatParentColumn(row.parentId) }}</td>
               <td>{{ formatColumnDataType(row.dataType) }}</td>

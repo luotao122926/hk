@@ -114,8 +114,6 @@ onMounted(fetchDepts)
             <thead>
             <tr>
               <th>部门名称</th>
-              <th>部门编号</th>
-              <th>上级部门</th>
               <th>祖级列表</th>
               <th>排序</th>
               <th>负责人</th>
@@ -134,8 +132,6 @@ onMounted(fetchDepts)
                     {{ item.row.deptName }}
                   </span>
               </td>
-              <td>{{ item.row.deptId ?? '-' }}</td>
-              <td>{{ item.row.parentId ?? '-' }}</td>
               <td>{{ item.row.ancestors || '-' }}</td>
               <td>
                 <input v-model.number="item.row.orderNum" class="dept-order" min="0" type="number"/>

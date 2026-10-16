@@ -21,11 +21,6 @@ import java.util.Date;
 public class WorkflowEventOutbox extends BaseEntity {
 
     /**
-     * 序列化版本号。
-     */
-    private static final long serialVersionUID = 1L;
-
-    /**
      * 记录标识。
      */
     @TableId(type = IdType.ASSIGN_ID)

@@ -2,6 +2,7 @@ package com.hk.system.mapper;
 
 import com.hk.common.core.mybatis.mapper.BatchMapper;
 import com.hk.system.api.domain.dto.UserDTO;
+import com.hk.system.api.domain.vo.UserVO;
 import com.hk.system.api.domain.dto.WorkflowOrganizationQuery;
 import com.hk.system.api.domain.vo.WorkflowOrganizationUserVO;
 import com.hk.system.domain.User;
@@ -30,7 +31,15 @@ public interface UserMapper extends BatchMapper<User> {
      * @param query 用户查询条件
      * @return 用户信息集合信息
      */
-    List<User> selectUserList(UserDTO query);
+    List<UserVO> selectUserList(UserDTO query);
+
+    /**
+     * 查询用户详情及所属部门展示信息。
+     *
+     * @param userId 用户标识
+     * @return 用户详情，不存在时返回空
+     */
+    UserVO selectUserDetailById(Long userId);
 
     /**
      * 根据条件分页查询已配用户角色列表
@@ -81,6 +90,14 @@ public interface UserMapper extends BatchMapper<User> {
      * @return 结果
      */
     int updateUserStatus(@Param("userId") Long userId, @Param("status") String status);
+
+    /**
+     * 修改用户基础资料，不更新密码及密码更新时间。
+     *
+     * @param user 用户资料
+     * @return 更新记录数
+     */
+    int updateUserInfo(User user);
 
     /**
      * 更新用户登录信息（IP和登录时间）

@@ -124,8 +124,6 @@ onMounted(async () => {
             <thead>
             <tr>
               <th>菜单名称</th>
-              <th>菜单编号</th>
-              <th data-column-code="parentId">上级菜单</th>
               <th>图标</th>
               <th>排序</th>
               <th>路由地址</th>
@@ -144,8 +142,6 @@ onMounted(async () => {
                   <span>{{ item.row.menuName }}</span>
                 </div>
               </td>
-              <td>{{ item.row.menuId ?? '-' }}</td>
-              <td>{{ item.row.parentId ?? '-' }}</td>
               <td>
                 <SystemIcon :value="item.row.icon || 'menu'"/>
               </td>

@@ -112,10 +112,11 @@ public class UserController extends BaseController {
     @GetMapping("/list")
     public TableDataInfo list(UserDTO query) {
         startPage();
-        List<User> list = userService.selectUserList(query);
-        List<UserVO> views = userConvert.toVoList(list);
-        views.forEach(view -> view.setPassword(null));
-        return getDataTable(list, views);
+        List<UserVO> list = userService.selectUserList(query);
+        for (UserVO view : list) {
+            view.setPassword(null);
+        }
+        return getDataTable(list);
     }
 
     /**
@@ -128,7 +129,7 @@ public class UserController extends BaseController {
     @GetMapping("/options")
     public AjaxResult<?> options(UserDTO query, @RequestParam(defaultValue = "1") Integer pageNum) {
         int currentPage = startOptionPage(pageNum);
-        List<User> list = userService.selectUserList(query);
+        List<UserVO> list = userService.selectUserList(query);
         return success(getLabelValuePage(list, currentPage, item ->
                 new LabelValue<>(item.getNickName() + "（" + item.getUserName() + "）", item.getUserId())));
     }
@@ -286,8 +287,10 @@ public class UserController extends BaseController {
         AjaxResult<UserVO> ajax = AjaxResult.success();
         if (StringUtils.isNotNull(userId)) {
             userService.checkUserDataScope(userId);
-            User sysUser = userService.selectUserById(userId);
-            UserVO view = userConvert.toVo(sysUser);
+            UserVO view = userService.selectUserDetailById(userId);
+            if (view == null) {
+                return AjaxResult.fail("用户不存在");
+            }
             view.setPassword(null);
             ajax.setData(view);
             ajax.put("postIds", postService.selectPostListByUserId(userId));

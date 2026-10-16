@@ -23,8 +23,6 @@ import lombok.Setter;
 @Setter
 @TableName("sys_column")
 public class Column extends BaseEntity {
-    private static final long serialVersionUID = 1L;
-
     @TableId(value = "column_id", type = IdType.AUTO)
     private Long columnId;
 

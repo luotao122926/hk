@@ -37,14 +37,15 @@ public class ItemSpecificationServiceImpl extends BaseServiceImpl<ItemSpecificat
     private ItemMapper itemMapper;
 
     /**
-     * 根据条件查询物料规格列表。
+     * 根据条件及当前页面数据权限查询物料规格列表。
      *
-     * @param itemSpecification 查询条件
+     * @param query 查询条件
      * @return 物料规格列表
      */
     @Override
     public List<ItemSpecificationVO> selectItemSpecificationList(ItemSpecificationDTO query) {
-        return itemSpecificationMapper.selectItemSpecificationList(query);
+        return queryWithDataPermission(ItemSpecificationMapper.class, "selectItemSpecificationList",
+                () -> itemSpecificationMapper.selectItemSpecificationList(query));
     }
 
     /**

@@ -24,8 +24,6 @@ import org.apache.commons.lang3.builder.ToStringStyle;
 @Setter
 @TableName("sys_dict_type")
 public class DictType extends BaseEntity {
-    private static final long serialVersionUID = 1L;
-
     /**
      * 字典主键
      */

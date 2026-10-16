@@ -8,6 +8,7 @@ import com.hk.common.core.utils.StringUtils;
 import com.hk.common.core.utils.bean.BeanValidators;
 import com.hk.common.security.utils.SecurityUtils;
 import com.hk.system.api.domain.dto.UserDTO;
+import com.hk.system.api.domain.vo.UserVO;
 import com.hk.system.api.domain.dto.WorkflowOrganizationQuery;
 import com.hk.system.api.domain.vo.WorkflowOrganizationUserVO;
 import com.hk.system.convert.UserConvert;
@@ -165,8 +166,19 @@ public class UserServiceImpl extends BaseServiceImpl<UserMapper, User> implement
      * @return 用户信息集合信息
      */
     @Override
-    public List<User> selectUserList(UserDTO query) {
+    public List<UserVO> selectUserList(UserDTO query) {
         return queryWithDataPermission(UserMapper.class, "selectUserList", () -> userMapper.selectUserList(query));
+    }
+
+    /**
+     * 查询包含部门展示信息的用户详情，数据访问权限由调用入口校验。
+     *
+     * @param userId 用户标识
+     * @return 用户详情，不存在时返回空
+     */
+    @Override
+    public UserVO selectUserDetailById(Long userId) {
+        return userMapper.selectUserDetailById(userId);
     }
 
     /**
@@ -292,14 +304,15 @@ public class UserServiceImpl extends BaseServiceImpl<UserMapper, User> implement
     }
 
     /**
-     * 校验用户是否允许操作
+     * 校验用户是否允许操作，超级管理员账号仅允许超级管理员修改。
      *
      * @param user 用户信息
+     * @throws ServiceException 非超级管理员尝试修改超级管理员账号时抛出
      */
     @Override
     public void checkUserAllowed(User user) {
-        if (StringUtils.isNotNull(user.getUserId()) && user.isAdmin()) {
-            throw new ServiceException("不允许操作超级管理员用户");
+        if (StringUtils.isNotNull(user.getUserId()) && user.isAdmin() && !SecurityUtils.isAdmin()) {
+            throw new ServiceException("仅超级管理员可以修改超级管理员账号");
         }
     }
 
@@ -313,7 +326,7 @@ public class UserServiceImpl extends BaseServiceImpl<UserMapper, User> implement
         if (!SecurityUtils.isAdmin()) {
             UserDTO query = new UserDTO();
             query.setUserId(userId);
-            List<User> users = SpringUtils.getAopProxy(this).selectUserList(query);
+            List<UserVO> users = SpringUtils.getAopProxy(this).selectUserList(query);
             if (StringUtils.isEmpty(users)) {
                 throw new ServiceException("没有权限访问用户数据！");
             }
@@ -357,7 +370,7 @@ public class UserServiceImpl extends BaseServiceImpl<UserMapper, User> implement
     }
 
     /**
-     * 修改保存用户信息
+     * 修改保存用户基础资料，密码仅通过专用密码接口更新。
      *
      * @param user 用户信息
      * @return 结果
@@ -374,8 +387,7 @@ public class UserServiceImpl extends BaseServiceImpl<UserMapper, User> implement
         userPostMapper.deleteUserPostByUserId(userId);
         // 新增用户与岗位管理
         insertUserPost(userId, user.getPostIds());
-        int rows = userMapper.updateById(userConvert.toEntity(user));
-        return rows;
+        return userMapper.updateUserInfo(userConvert.toEntity(user));
     }
 
     /**
@@ -387,6 +399,7 @@ public class UserServiceImpl extends BaseServiceImpl<UserMapper, User> implement
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void insertUserAuth(Long userId, Long[] roleIds) {
+        checkUserAllowed(new User(userId));
         userRoleMapper.deleteUserRoleByUserId(userId);
         insertUserRole(userId, roleIds);
     }

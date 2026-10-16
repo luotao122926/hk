@@ -23,8 +23,6 @@ import org.apache.commons.lang3.builder.ToStringStyle;
 @Setter
 @TableName("sys_role")
 public class Role extends BaseEntity {
-    private static final long serialVersionUID = 1L;
-
     /**
      * 角色ID
      */

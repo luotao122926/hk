@@ -27,11 +27,6 @@ import org.apache.commons.lang3.builder.ToStringStyle;
 public class Post extends BaseEntity {
 
     /**
-     * 序列化版本号。
-     */
-    private static final long serialVersionUID = 1L;
-
-    /**
      * 岗位序号
      */
     @TableId(value = "post_id", type = IdType.AUTO)

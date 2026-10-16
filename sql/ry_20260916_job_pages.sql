@@ -236,7 +236,7 @@ temporary table tmp_job_column
 );
 
 insert into tmp_job_column(route_name, column_code, column_name, data_type, order_num)
-values ('jobs', 'id', '任务编号', 'NUMBER', 1),
+values
        ('jobs', 'jobGroup', '执行器', 'NUMBER', 2),
        ('jobs', 'name', '任务名称', 'STRING', 3),
        ('jobs', 'author', '负责人', 'STRING', 4),
@@ -251,7 +251,6 @@ values ('jobs', 'id', '任务编号', 'NUMBER', 1),
        ('jobs', 'triggerStatus', '运行状态', 'NUMBER', 13),
        ('jobs', 'triggerNextTime', '下次执行时间', 'DATETIME', 14),
 
-       ('executors', 'id', '执行器编号', 'NUMBER', 1),
        ('executors', 'appname', 'AppName', 'STRING', 2),
        ('executors', 'name', '执行器名称', 'STRING', 3),
        ('executors', 'addressType', '注册方式', 'NUMBER', 4),
@@ -259,9 +258,7 @@ values ('jobs', 'id', '任务编号', 'NUMBER', 1),
        ('executors', 'accessToken', '访问令牌', 'STRING', 6),
        ('executors', 'updateTime', '更新时间', 'DATETIME', 7),
 
-       ('logs', 'id', '日志编号', 'NUMBER', 1),
        ('logs', 'jobGroup', '执行器', 'NUMBER', 2),
-       ('logs', 'jobId', '任务编号', 'NUMBER', 3),
        ('logs', 'logStatus', '日志状态', 'NUMBER', 4),
        ('logs', 'filterTime', '时间范围', 'DATA_INTERVAL', 5),
        ('logs', 'triggerTime', '触发时间', 'DATETIME', 6),

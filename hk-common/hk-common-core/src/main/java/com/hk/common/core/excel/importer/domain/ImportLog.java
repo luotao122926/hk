@@ -15,11 +15,6 @@ import com.hk.common.core.web.domain.BaseEntity;
 public class ImportLog extends BaseEntity {
 
     /**
-     * 序列化版本号。
-     */
-    private static final long serialVersionUID = 1L;
-
-    /**
      * 导入日志主键。
      */
     @TableId(value = "import_log_id", type = IdType.AUTO)

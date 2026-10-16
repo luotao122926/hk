@@ -222,13 +222,11 @@ select expected.page_id,
        sysdate(),
        '系统模块管理页面字段'
 from (select @system_module_page_id page_id,
-             'systemId'             column_code,
-             '系统编号'             column_name,
-             'NUMBER'               data_type,
+             'systemCode'           column_code,
+             '系统编码'             column_name,
+             'STRING'               data_type,
              null                   data_source,
-             1                      order_num
-      union all
-      select @system_module_page_id, 'systemCode', '系统编码', 'STRING', null, 2
+             2                      order_num
       union all
       select @system_module_page_id, 'systemName', '系统名称', 'STRING', null, 3
       union all
@@ -258,9 +256,8 @@ where expected.page_id is not null
                     and column_info.column_code = expected.column_code);
 
 update sys_column column_info
-    join (select @system_module_page_id page_id, 'systemId' column_code, '系统编号' column_name,
-    'NUMBER' data_type, null data_source, 1 order_num
-    union all select @system_module_page_id, 'systemCode', '系统编码', 'STRING', null, 2
+    join (select @system_module_page_id page_id, 'systemCode' column_code, '系统编码' column_name,
+    'STRING' data_type, null data_source, 2 order_num
     union all select @system_module_page_id, 'systemName', '系统名称', 'STRING', null, 3
     union all select @system_module_page_id, 'systemType', '系统类型', 'STRING', null, 4
     union all select @system_module_page_id, 'icon', '图标', 'STRING', null, 5

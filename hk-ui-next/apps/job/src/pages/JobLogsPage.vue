@@ -115,10 +115,10 @@ onMounted(load)
     <section class="hk-panel system-standard-results-panel">
       <div class="job-log-table-wrap system-table-layout-wrap">
         <table class="job-log-table system-table--managed">
-          <thead><tr><th data-column-code="id">日志编号</th><th data-column-code="jobId">任务编号</th><th data-column-code="jobGroup">执行器</th><th data-column-code="triggerTime">触发时间</th><th data-column-code="triggerCode">触发结果</th><th data-column-code="handleTime">处理时间</th><th data-column-code="handleCode">处理结果</th><th class="system-table-operation-column">操作</th></tr></thead>
+          <thead><tr><th data-column-code="jobGroup">执行器</th><th data-column-code="triggerTime">触发时间</th><th data-column-code="triggerCode">触发结果</th><th data-column-code="handleTime">处理时间</th><th data-column-code="handleCode">处理结果</th><th class="system-table-operation-column">操作</th></tr></thead>
           <tbody>
           <tr v-for="row in rows" :key="row.id">
-            <td>{{ row.id }}</td><td>{{ row.jobId }}</td><td>{{ row.jobGroup }}</td><td>{{ formatDisplayTime(row.triggerTime) }}</td>
+            <td>{{ row.jobGroup }}</td><td>{{ formatDisplayTime(row.triggerTime) }}</td>
             <td><span :class="resultClass(row.triggerCode)" class="job-log-status">{{ resultLabel(row.triggerCode, '未执行') }}</span></td>
             <td>{{ formatDisplayTime(row.handleTime) }}</td>
             <td><span :class="resultClass(row.handleCode)" class="job-log-status">{{ resultLabel(row.handleCode, '处理中') }}</span></td>

@@ -17,8 +17,6 @@ import java.io.Serializable;
 @TableName("sys_menu_page")
 public class MenuPage implements Serializable {
 
-    private static final long serialVersionUID = 1L;
-
     /**
      * 菜单标识。
      */

@@ -22,11 +22,6 @@ import java.util.Date;
 public class WorkflowApplication extends BaseEntity {
 
     /**
-     * 序列化版本号。
-     */
-    private static final long serialVersionUID = 1L;
-
-    /**
      * 申请标识，同时作为 Flowable businessKey。
      */
     @TableId(type = IdType.ASSIGN_ID)

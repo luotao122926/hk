@@ -1,6 +1,6 @@
 import { runtimeEnv } from '@hk/config/runtime';
 import { clearAuthSession, getAccessToken, getCurrentTenantId, getPermissionContext } from './storage';
-import { showError } from './prompt';
+import { showError } from '@hk/core/prompt';
 import { createCurrentLoginRedirect } from './auth-guards';
 import { resolveListRequestSort } from './list-sort';
 let redirectingToLogin = false;
@@ -91,7 +91,15 @@ function redirectToLogin() {
 async function parseResponse(response) {
     const contentType = response.headers.get('content-type') || '';
     if (contentType.includes('application/json')) {
-        return response.json();
+        try {
+            return await response.json();
+        }
+        catch (error) {
+            if (!response.ok) {
+                return null;
+            }
+            throw error;
+        }
     }
     return response.text();
 }
@@ -236,7 +244,18 @@ export async function request(options) {
         }
         throw error;
     }
-    const payload = await parseResponse(response);
+    let payload;
+    try {
+        payload = await parseResponse(response);
+    }
+    catch (error) {
+        logRequestDuration(options, requestStartedAt, true);
+        const message = '接口响应解析失败，请稍后重试';
+        if (options.showError !== false) {
+            void showError(message);
+        }
+        throw new Error(message, { cause: error });
+    }
     logRequestDuration(options, requestStartedAt, !response.ok);
     const payloadCode = getPayloadCode(payload);
     if (response.status === 401 || payloadCode === 401) {
@@ -252,7 +271,7 @@ export async function request(options) {
         throw new Error(getPayloadMessage(payload, '登录状态已过期，请重新登录'));
     }
     if (!response.ok) {
-        const message = getPayloadMessage(payload, `Request failed with status ${response.status}`);
+        const message = getPayloadMessage(payload, `请求失败（HTTP ${response.status}），请稍后重试`);
         if (options.showError !== false) {
             void showError(message);
         }

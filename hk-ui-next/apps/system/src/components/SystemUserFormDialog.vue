@@ -132,7 +132,7 @@ function handleSubmit() {
           <input v-model="form.email" placeholder="请输入邮箱" type="text"/>
         </label>
 
-        <label v-if="canShowField('deptId', 'deptName', 'dept')" class="system-dialog-field">
+        <label v-if="canShowField('deptId', 'deptName', 'dept')" class="system-dialog-field" data-column-code="deptId|deptName|dept">
           <span>部门</span>
           <SystemSelectField v-model="form.deptId" :options="flattenedDeptOptions" option-label="label"
                              option-value="id" placeholder="请选择"/>

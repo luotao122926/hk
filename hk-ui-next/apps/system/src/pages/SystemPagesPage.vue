@@ -89,10 +89,6 @@ onMounted(async () => {
             <thead>
             <tr>
               <th>页面名称</th>
-              <th>页面编号</th>
-              <th data-column-code="systemId">系统编号</th>
-              <th data-column-code="menuId">菜单编号</th>
-              <th data-column-code="parentId">父页面</th>
               <th>路由地址</th>
               <th>组件路径</th>
               <th>路由参数</th>
@@ -110,10 +106,6 @@ onMounted(async () => {
             <tbody>
             <tr v-for="row in state.rows" :key="row.pageId">
               <td>{{ row.pageName }}</td>
-              <td>{{ row.pageId ?? '-' }}</td>
-              <td>{{ row.systemId ?? '-' }}</td>
-              <td>{{ row.menuId ?? '-' }}</td>
-              <td>{{ row.parentId ?? '-' }}</td>
               <td>{{ row.path }}</td>
               <td>{{ row.component || '-' }}</td>
               <td>{{ row.query || '-' }}</td>

@@ -21,10 +21,6 @@ import java.util.Date;
 @TableName("wf_process_version")
 public class WorkflowProcessVersion extends BaseEntity {
     /**
-     * 序列化版本号。
-     */
-    private static final long serialVersionUID = 1L;
-    /**
      * 版本标识。
      */
     @TableId(type = IdType.ASSIGN_ID)

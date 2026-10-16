@@ -25,11 +25,6 @@ import java.time.LocalDateTime;
 public class IntegrationAuthDefinition extends BaseEntity {
 
     /**
-     * 序列化版本标识。
-     */
-    private static final long serialVersionUID = 1L;
-
-    /**
      * 第三方接口鉴权配置标识。
      */
     @TableId(value = "id", type = IdType.ASSIGN_ID)

@@ -39,10 +39,11 @@ export function createUser(payload) {
     });
 }
 export function updateUser(payload) {
+    const { password, ...profile } = payload;
     return request({
         path: '/system/user/edit',
         method: 'PUT',
-        body: JSON.stringify(payload)
+        body: JSON.stringify(profile)
     });
 }
 export function deleteUser(userId) {

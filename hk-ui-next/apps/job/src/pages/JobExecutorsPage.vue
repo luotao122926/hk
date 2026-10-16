@@ -143,10 +143,10 @@ onMounted(load)
     <section class="hk-panel system-standard-results-panel">
       <div class="executor-table-wrap system-table-layout-wrap">
         <table class="executor-table system-table--managed">
-          <thead><tr><th data-column-code="id">执行器编号</th><th data-column-code="appname">AppName</th><th data-column-code="name">执行器名称</th><th data-column-code="addressType">注册方式</th><th data-column-code="addressList">地址列表</th><th data-column-code="updateTime">更新时间</th><th class="system-table-operation-column">操作</th></tr></thead>
+          <thead><tr><th data-column-code="appname">AppName</th><th data-column-code="name">执行器名称</th><th data-column-code="addressType">注册方式</th><th data-column-code="addressList">地址列表</th><th data-column-code="updateTime">更新时间</th><th class="system-table-operation-column">操作</th></tr></thead>
           <tbody>
           <tr v-for="row in rows" :key="row.id">
-            <td>{{ row.id }}</td><td>{{ row.appname }}</td><td>{{ row.name }}</td>
+            <td>{{ row.appname }}</td><td>{{ row.name }}</td>
             <td>{{ row.addressType === 0 ? '自动注册' : '手动录入' }}</td>
             <td>{{ row.addressList || '-' }}</td><td>{{ formatDisplayTime(row.updateTime) }}</td>
             <td><SystemRowActions><SystemButton data-button-name="编辑" variant="ghost" @click="openEditForm(row)">编辑</SystemButton><SystemButton data-button-name="删除" variant="danger" @click="removeExecutor(row)">删除</SystemButton></SystemRowActions></td>

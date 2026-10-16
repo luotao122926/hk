@@ -9,8 +9,6 @@ import java.util.List;
  * @author hk
  */
 public class TreeEntity extends BaseEntity {
-    private static final long serialVersionUID = 1L;
-
     /**
      * 父菜单名称
      */

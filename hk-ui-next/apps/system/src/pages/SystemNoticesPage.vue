@@ -127,7 +127,6 @@ onMounted(fetchNotices)
           <table class="notice-table system-table--managed">
             <thead>
             <tr>
-              <th>公告编号</th>
               <th>公告标题</th>
               <th>类型</th>
               <th>状态</th>
@@ -138,7 +137,6 @@ onMounted(fetchNotices)
             </thead>
             <tbody>
             <tr v-for="row in rows" :key="row.noticeId">
-              <td>{{ row.noticeId }}</td>
               <td>{{ row.noticeTitle }}</td>
               <td>{{ row.noticeType === '2' ? '公告' : '通知' }}</td>
               <td>

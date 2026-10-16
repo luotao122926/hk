@@ -81,7 +81,6 @@ function openRoleUsers(roleId?: string | number) {
           <th data-column-code="roleKey">权限字符</th>
           <th data-column-code="roleSort">显示顺序</th>
           <th data-column-code="status">状态</th>
-          <th data-column-code="roleId">角色编号</th>
           <th data-column-code="menuCheckStrictly">菜单级联</th>
           <th data-column-code="deptCheckStrictly">部门级联</th>
           <th data-column-code="users">角色用户</th>
@@ -109,7 +108,6 @@ function openRoleUsers(roleId?: string | number) {
               {{ row.status === '0' ? '启用' : '停用' }}
             </span>
           </td>
-          <td>{{ row.roleId ?? '-' }}</td>
           <td>{{ row.menuCheckStrictly ? '是' : '否' }}</td>
           <td>{{ row.deptCheckStrictly ? '是' : '否' }}</td>
           <td>

@@ -22,8 +22,6 @@ import org.apache.commons.lang3.builder.ToStringStyle;
 @Setter
 @TableName("sys_config")
 public class Config extends BaseEntity {
-    private static final long serialVersionUID = 1L;
-
     /**
      * 参数主键
      */

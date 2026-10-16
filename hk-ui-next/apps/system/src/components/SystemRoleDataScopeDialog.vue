@@ -63,7 +63,7 @@ function submit() {
 </script>
 
 <template>
-  <SystemDialog :open="open" :loading="loading || !ready" title="数据权限" :eyebrow="modelValue.roleName || '角色管理'"
+  <SystemDialog :open="open" :loading="loading" :confirm-disabled="!ready" title="数据权限" :eyebrow="modelValue.roleName || '角色管理'"
     width="min(960px, 100%)" confirm-text="保存数据权限" @close="emit('close')" @submit="submit">
     <div class="scope-editor">
       <p v-if="errorMessage || localError" role="alert" class="system-dialog-error">{{ localError || errorMessage }}</p>
@@ -71,7 +71,7 @@ function submit() {
       <div class="scope-toolbar">
         <SystemSelectField :model-value="selected" :options="ruleOptions"
           :clearable="false" :disabled="loading || !ready" placeholder="选择权限规则" @update:model-value="selected = $event == null ? null : Number($event)"/>
-        <SystemButton variant="secondary" :disabled="loading" @click="addRule">添加规则</SystemButton>
+        <SystemButton variant="secondary" :disabled="loading || !ready" @click="addRule">添加规则</SystemButton>
         <SystemButton variant="danger" :disabled="loading || !ready || selected == null" @click="removeRule">移除规则</SystemButton>
       </div>
       <SystemDataScopeRuleEditor v-if="selected != null && draft[selected]" :key="String(draft[selected].id || selected)"

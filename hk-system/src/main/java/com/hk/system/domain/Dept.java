@@ -25,11 +25,6 @@ import org.apache.commons.lang3.builder.ToStringStyle;
 public class Dept extends BaseEntity {
 
     /**
-     * 序列化版本号。
-     */
-    private static final long serialVersionUID = 1L;
-
-    /**
      * 部门ID
      */
     @TableId(value = "dept_id", type = IdType.AUTO)

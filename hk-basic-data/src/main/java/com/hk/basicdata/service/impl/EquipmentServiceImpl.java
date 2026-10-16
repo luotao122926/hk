@@ -30,14 +30,15 @@ public class EquipmentServiceImpl extends BaseServiceImpl<EquipmentMapper, Equip
     private EquipmentConvert equipmentConvert;
 
     /**
-     * 根据条件查询设备信息列表。
+     * 根据条件及当前页面数据权限查询设备信息列表。
      *
      * @param query 查询条件
      * @return 设备信息列表
      */
     @Override
     public List<EquipmentVO> selectEquipmentList(EquipmentDTO query) {
-        return equipmentMapper.selectEquipmentList(query);
+        return queryWithDataPermission(EquipmentMapper.class, "selectEquipmentList",
+                () -> equipmentMapper.selectEquipmentList(query));
     }
 
     /**

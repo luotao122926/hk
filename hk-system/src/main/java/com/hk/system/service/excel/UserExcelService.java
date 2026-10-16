@@ -51,7 +51,7 @@ public class UserExcelService extends AbstractExcelService<UserExcel, User, IUse
 
     @Override
     protected List<User> selectPersistenceData(User query) {
-        return getService().selectUserList(userConvert.toDto(query));
+        return userConvert.toEntityListFromVoList(getService().selectUserList(userConvert.toDto(query)));
     }
 
     @Override

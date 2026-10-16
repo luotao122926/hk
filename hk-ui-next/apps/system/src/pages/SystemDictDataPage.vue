@@ -139,7 +139,6 @@ onMounted(async () => {
           <table class="dict-data-table system-table--managed">
             <thead>
             <tr>
-              <th>字典编码</th>
               <th>数据标签</th>
               <th>数据键值</th>
               <th>字典类型</th>
@@ -154,7 +153,6 @@ onMounted(async () => {
             </thead>
             <tbody>
             <tr v-for="row in rows" :key="row.dictCode">
-              <td>{{ row.dictCode }}</td>
               <td>{{ row.dictLabel }}</td>
               <td>{{ row.dictValue }}</td>
               <td>{{ row.dictType || '-' }}</td>

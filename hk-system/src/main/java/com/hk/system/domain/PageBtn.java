@@ -18,11 +18,6 @@ import java.io.Serializable;
 public class PageBtn implements Serializable {
 
     /**
-     * 序列化版本号。
-     */
-    private static final long serialVersionUID = 1L;
-
-    /**
      * 系统标识。
      */
     private Long systemId;

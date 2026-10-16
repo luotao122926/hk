@@ -118,7 +118,6 @@ onMounted(fetchConfigs)
           <table class="config-table system-table--managed">
             <thead>
             <tr>
-              <th data-column-code="configId">参数编号</th>
               <th data-column-code="configName">参数名称</th>
               <th data-column-code="configKey">参数键名</th>
               <th data-column-code="configValue">参数键值</th>
@@ -129,7 +128,6 @@ onMounted(fetchConfigs)
             </thead>
             <tbody>
             <tr v-for="row in rows" :key="row.configId">
-              <td>{{ row.configId }}</td>
               <td>{{ row.configName }}</td>
               <td>{{ row.configKey }}</td>
               <td class="config-value">{{ row.configValue }}</td>

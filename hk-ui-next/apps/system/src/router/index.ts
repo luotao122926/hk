@@ -373,8 +373,10 @@ router.beforeEach(async (to) => {
         profile = response.user
         resource = response.permissionResource || null
     } catch {
-        const redirect = createLoginRedirect('system', to.fullPath)
-        redirectTo(`${authAppOrigin}/login?redirect=${encodeURIComponent(redirect)}`)
+        if (!hasAccessToken()) {
+            const redirect = createLoginRedirect('system', to.fullPath)
+            redirectTo(`${authAppOrigin}/login?redirect=${encodeURIComponent(redirect)}`)
+        }
         return false
     }
 

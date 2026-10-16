@@ -74,7 +74,6 @@ onMounted(fetchLogininfors)
           <table class="login-table system-table--managed">
             <thead>
             <tr>
-              <th v-if="hasColumn('infoId')" data-column-code="infoId">访问编号</th>
               <th v-if="hasColumn('userName')" data-column-code="userName">用户名称</th>
               <th v-if="hasColumn('ipaddr')" data-column-code="ipaddr">地址</th>
               <th v-if="hasColumn('status')" data-column-code="status">登录状态</th>
@@ -85,7 +84,6 @@ onMounted(fetchLogininfors)
             </thead>
             <tbody>
             <tr v-for="row in rows" :key="row.infoId">
-              <td v-if="hasColumn('infoId')">{{ row.infoId }}</td>
               <td v-if="hasColumn('userName')">{{ row.userName || '-' }}</td>
               <td v-if="hasColumn('ipaddr')">{{ row.ipaddr || '-' }}</td>
               <td v-if="hasColumn('status')">

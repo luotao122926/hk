@@ -19,11 +19,6 @@ import lombok.Setter;
 public class ProductGroup extends BaseEntity {
 
     /**
-     * 序列化版本号。
-     */
-    private static final long serialVersionUID = 1L;
-
-    /**
      * 产品组标识。
      */
     @TableId(value = "id", type = IdType.AUTO)

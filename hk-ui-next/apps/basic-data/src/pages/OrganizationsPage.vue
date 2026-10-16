@@ -69,7 +69,6 @@ onMounted(() => Promise.all([fetchOrganizations(), fetchOrganizationOptions()]))
         <table class="organization-table">
           <thead>
           <tr>
-            <th data-column-code="id">ID</th>
             <th data-column-code="orgCode">组织代码</th>
             <th data-column-code="orgName">组织名称</th>
             <th data-column-code="parentId">上级组织</th>
@@ -80,7 +79,6 @@ onMounted(() => Promise.all([fetchOrganizations(), fetchOrganizationOptions()]))
           </thead>
           <tbody>
           <tr v-for="row in rows" :key="row.id">
-            <td>{{ row.id }}</td>
             <td>{{ row.orgCode }}</td>
             <td>{{ row.orgName }}</td>
             <td>{{ getParentName(row.parentId) }}</td>
@@ -95,7 +93,7 @@ onMounted(() => Promise.all([fetchOrganizations(), fetchOrganizationOptions()]))
                 </SystemButton>
                 <SystemMoreActions>
                   <SystemButton data-button-name="新增" variant="secondary"
-                                @click="openCreateForm(row.id || 0)">新增</SystemButton>
+                                @click="openCreateForm(row.id || 0)">新增子组织</SystemButton>
                 </SystemMoreActions>
               </SystemRowActions>
             </td>

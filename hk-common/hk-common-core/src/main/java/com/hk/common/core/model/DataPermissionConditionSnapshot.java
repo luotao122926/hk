@@ -13,8 +13,6 @@ import java.util.List;
  */
 public class DataPermissionConditionSnapshot implements Serializable {
 
-    private static final long serialVersionUID = 1L;
-
     /**
      * 页面标识。
      */

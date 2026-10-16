@@ -32,14 +32,15 @@ public class ProductGroupServiceImpl extends BaseServiceImpl<ProductGroupMapper,
     private ProductGroupConvert productGroupConvert;
 
     /**
-     * 根据条件查询产品组列表。
+     * 根据条件及当前页面数据权限查询产品组列表。
      *
-     * @param productGroup 查询条件
+     * @param query 查询条件
      * @return 产品组信息列表
      */
     @Override
     public List<ProductGroupVO> selectProductGroupList(ProductGroupDTO query) {
-        return productGroupMapper.selectProductGroupList(query);
+        return queryWithDataPermission(ProductGroupMapper.class, "selectProductGroupList",
+                () -> productGroupMapper.selectProductGroupList(query));
     }
 
     /**

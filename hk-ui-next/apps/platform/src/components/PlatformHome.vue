@@ -187,7 +187,16 @@ watch(() => navigation.selectedItem.value, (item) => {
 onMounted(() => {
   if (isBrowserReload()) {
     history.clearTabs()
-    showBlankPage.value = true
+  }
+  const item = navigation.selectedItem.value
+  if (item) {
+    // 刷新只清理历史标签，当前已授权路由作为本次访问重新打开。
+    history.openPage({
+      systemId: item.system.systemId,
+      menuId: item.menu.menuId,
+      pageId: item.page.pageId,
+      title: item.page.name
+    })
   }
   void tenantContext.loadTenants().catch(() => undefined)
   void favorites.loadFavorites().catch(() => undefined)
@@ -266,6 +275,7 @@ onMounted(() => {
           />
         </div>
       </section>
+      <p v-else-if="showBlankPage || navigation.pageEntries.value.length" class="platform-state">请选择左侧菜单或点击首页打开页面</p>
       <p v-else class="platform-state">当前账号没有可访问的业务页面</p>
     </div>
     <PlatformPageContextMenu

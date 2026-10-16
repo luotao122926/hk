@@ -19,11 +19,6 @@ import lombok.Setter;
 public class Organization extends BaseEntity {
 
     /**
-     * 序列化版本号。
-     */
-    private static final long serialVersionUID = 1L;
-
-    /**
      * 组织标识。
      */
     @TableId(value = "id", type = IdType.AUTO)

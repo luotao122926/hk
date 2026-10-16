@@ -21,11 +21,6 @@ import lombok.Setter;
 public class Tenant extends BaseEntity {
 
     /**
-     * 序列化版本号。
-     */
-    private static final long serialVersionUID = 1L;
-
-    /**
      * 租户标识。
      */
     @TableId(value = "tenant_id", type = IdType.AUTO)

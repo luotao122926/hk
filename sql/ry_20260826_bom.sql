@@ -181,8 +181,7 @@ temporary table tmp_bom_column
 );
 
 insert into tmp_bom_column(column_code, column_name, data_type, data_source, order_num)
-values ('id', 'BOM标识', 'NUMBER', null, 1),
-       ('materialCode', '物料编码', 'STRING', null, 2),
+values ('materialCode', '物料编码', 'STRING', null, 2),
        ('materialName', '物料名称', 'STRING', null, 3),
        ('parentMaterialCode', '父件编码', 'STRING', null, 4),
        ('parentMaterialName', '父件名称', 'STRING', null, 5),

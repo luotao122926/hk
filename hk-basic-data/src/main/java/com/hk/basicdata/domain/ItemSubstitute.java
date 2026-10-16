@@ -22,11 +22,6 @@ import java.time.LocalDateTime;
 public class ItemSubstitute extends BaseEntity {
 
     /**
-     * 序列化版本号。
-     */
-    private static final long serialVersionUID = 1L;
-
-    /**
      * 替代关系标识。
      */
     @TableId(value = "id", type = IdType.AUTO)

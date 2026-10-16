@@ -72,7 +72,6 @@ onMounted(async () => {
             <thead>
             <tr>
               <th>按钮名称</th>
-              <th>按钮编号</th>
               <th>绑定页面</th>
               <th>排序</th>
               <th>状态</th>
@@ -83,7 +82,6 @@ onMounted(async () => {
             <tbody>
             <tr v-for="row in state.rows" :key="row.btnId">
               <td>{{ row.btnName }}</td>
-              <td>{{ row.btnId ?? '-' }}</td>
               <td>{{
                   state.pageOptions.find((page) => String(page.pageId) === String(row.pageId))?.pageName || row.pageId || '-'
                 }}

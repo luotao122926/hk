@@ -22,11 +22,6 @@ import java.time.LocalDateTime;
 public class AlgorithmExecutionLog extends BaseEntity {
 
     /**
-     * 序列化版本号。
-     */
-    private static final long serialVersionUID = 1L;
-
-    /**
      * 执行日志主键。
      */
     @TableId(value = "execution_id", type = IdType.ASSIGN_ID)

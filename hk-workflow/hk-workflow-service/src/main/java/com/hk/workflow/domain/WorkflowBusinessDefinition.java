@@ -20,11 +20,6 @@ import lombok.Setter;
 public class WorkflowBusinessDefinition extends BaseEntity {
 
     /**
-     * 序列化版本号。
-     */
-    private static final long serialVersionUID = 1L;
-
-    /**
      * 流程定义标识。
      */
     @TableId(value = "id", type = IdType.ASSIGN_ID)

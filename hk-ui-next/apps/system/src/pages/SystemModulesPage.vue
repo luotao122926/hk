@@ -97,7 +97,6 @@ onMounted(state.fetchSystemModules)
           <table class="module-table system-table--managed">
             <thead>
             <tr>
-              <th data-column-code="systemId">系统编号</th>
               <th data-column-code="systemCode">系统编码</th>
               <th data-column-code="systemName">系统名称</th>
               <th data-column-code="systemType">系统类型</th>
@@ -111,7 +110,6 @@ onMounted(state.fetchSystemModules)
             </thead>
             <tbody>
             <tr v-for="row in state.rows.value" :key="row.systemId">
-              <td>{{ row.systemId }}</td>
               <td>{{ row.systemCode }}</td>
               <td>{{ row.systemName }}</td>
               <td>{{ row.systemType === '0' ? '系统管理' : '业务平台' }}</td>

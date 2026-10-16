@@ -278,7 +278,7 @@ onBeforeUnmount(() => {
         @click="toggleOpen"
         @keydown="handleTriggerKeydown"
     >
-      <span :class="{ 'is-placeholder': !displayText }" class="system-select__value">{{
+      <span :class="{ 'is-placeholder': !displayText }" :title="displayText || placeholder" class="system-select__value">{{
           displayText || placeholder
         }}</span>
       <span v-if="clearable && selectedValues().length > 0" aria-label="清除" class="system-select__clear" role="button"
@@ -304,7 +304,7 @@ onBeforeUnmount(() => {
             tabindex="0"
             @click="selectOption(option)"
         >
-          <span class="system-select__option-label">{{ option.label }}</span>
+          <span :title="option.label" class="system-select__option-label">{{ option.label }}</span>
           <span v-if="isSelected(option.value)" aria-hidden="true" class="system-select__check">
             <svg fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
                  stroke-width="2.4"
@@ -321,11 +321,16 @@ onBeforeUnmount(() => {
 .system-select {
   position: relative;
   width: 100%;
+  min-width: 0;
+  max-width: 100%;
   font-family: "Microsoft YaHei UI", "PingFang SC", "Noto Sans CJK SC", sans-serif;
 }
 
 .system-select__trigger {
   width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   justify-content: space-between;

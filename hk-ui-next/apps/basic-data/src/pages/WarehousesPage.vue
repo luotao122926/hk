@@ -71,7 +71,6 @@ onMounted(() => Promise.all([fetchWarehouses(), fetchOrganizations()]))
         <table class="warehouse-table">
           <thead>
           <tr>
-            <th data-column-code="id">ID</th>
             <th data-column-code="warehouseCode">仓库代码</th>
             <th data-column-code="warehouseName">仓库名称</th>
             <th data-column-code="orgCode">组织代码</th>
@@ -84,7 +83,6 @@ onMounted(() => Promise.all([fetchWarehouses(), fetchOrganizations()]))
           </thead>
           <tbody>
           <tr v-for="row in rows" :key="row.id">
-            <td>{{ row.id }}</td>
             <td>{{ row.warehouseCode }}</td>
             <td>{{ row.warehouseName }}</td>
             <td>{{ row.orgCode }}</td>

@@ -60,7 +60,6 @@ onMounted(fetchRows)
         <table class="bom-table">
           <thead>
           <tr>
-            <th data-column-code="id">ID</th>
             <th data-column-code="parentMaterialCode">父件编码</th>
             <th data-column-code="parentMaterialName">父件名称</th>
             <th data-column-code="materialCode">物料编码</th>
@@ -75,7 +74,6 @@ onMounted(fetchRows)
           </thead>
           <tbody>
           <tr v-for="row in rows" :key="row.id">
-            <td>{{ row.id }}</td>
             <td>{{ row.parentMaterialCode }}</td>
             <td>{{ row.parentMaterialName }}</td>
             <td>{{ row.materialCode }}</td>

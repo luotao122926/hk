@@ -75,7 +75,7 @@ export function getRoleDeptTree(roleId, showError = true) {
 export function updateRoleDataScope(roleId, payload) {
     return request({
         path: `/system/role/dataScope/${roleId}`,
-        method: 'PUT', showError: false,
+        method: 'PUT',
         body: JSON.stringify(payload)
     });
 }
@@ -132,8 +132,8 @@ export function selectAllRoleUsers(roleId, userIds) {
     });
 }
 export function getRoleDataScopes(roleId) {
-    return request({ path: `/system/role/dataScope/${roleId}`, method: 'GET', showError: false });
+    return request({ path: `/system/role/dataScope/${roleId}`, method: 'GET' });
 }
 export function getDataScopeMetadata(roleId) {
-    return request({ path: `/system/role/dataScope/metadata?roleId=${encodeURIComponent(roleId)}`, method: 'GET', showError: false });
+    return request({ path: `/system/role/dataScope/metadata?roleId=${encodeURIComponent(roleId)}`, method: 'GET' });
 }

@@ -61,7 +61,6 @@ onMounted(fetchTools)
         <table class="tool-table">
           <thead>
           <tr>
-            <th data-column-code="id">ID</th>
             <th data-column-code="toolCode">工具代码</th>
             <th data-column-code="toolName">工具名称</th>
             <th data-column-code="arrivalTime">到货时间</th>
@@ -72,7 +71,6 @@ onMounted(fetchTools)
           </thead>
           <tbody>
           <tr v-for="row in rows" :key="row.id">
-            <td>{{ row.id }}</td>
             <td>{{ row.toolCode }}</td>
             <td>{{ row.toolName }}</td>
             <td>{{ formatDisplayTime(row.arrivalTime) || '-' }}</td>

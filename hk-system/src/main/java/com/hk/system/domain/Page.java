@@ -21,11 +21,6 @@ import lombok.Setter;
 public class Page extends BaseEntity {
 
     /**
-     * 序列化版本号。
-     */
-    private static final long serialVersionUID = 1L;
-
-    /**
      * 页面标识。
      */
     @TableId(value = "page_id", type = IdType.AUTO)

@@ -24,11 +24,6 @@ import java.util.Date;
 public class Logininfor extends BaseEntity {
 
     /**
-     * 序列化版本号。
-     */
-    private static final long serialVersionUID = 1L;
-
-    /**
      * ID
      */
     @TableId(value = "info_id", type = IdType.AUTO)

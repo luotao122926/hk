@@ -61,7 +61,6 @@ onMounted(fetchEquipments)
         <table class="equipment-table">
           <thead>
           <tr>
-            <th data-column-code="id">ID</th>
             <th data-column-code="equipmentCode">设备代码</th>
             <th data-column-code="equipmentName">设备名称</th>
             <th data-column-code="arrivalTime">到货时间</th>
@@ -72,7 +71,6 @@ onMounted(fetchEquipments)
           </thead>
           <tbody>
           <tr v-for="row in rows" :key="row.id">
-            <td>{{ row.id }}</td>
             <td>{{ row.equipmentCode }}</td>
             <td>{{ row.equipmentName }}</td>
             <td>{{ formatDisplayTime(row.arrivalTime) || '-' }}</td>
