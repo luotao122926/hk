@@ -89,6 +89,11 @@ public class DataPermissionSqlRewriter {
     BoundSql rewrite(Configuration configuration, BoundSql source, List<ResultMap> resultMaps,
                      Class<?> mainEntity, String mainAlias, Map<String, String> fieldExpressions) {
         LoginUser user = currentUser();
+        if (user.getDataPermission().getBranches().isEmpty()
+                || user.getDataPermission().getBranches().stream()
+                .anyMatch(branch -> branch.isAllData() && branch.getConditions().isEmpty())) {
+            return source;
+        }
         try {
             Map<String, ParameterMapping> mappings = new LinkedHashMap<>();
             for (int index = 0; index < source.getParameterMappings().size(); index++) {
@@ -227,6 +232,10 @@ public class DataPermissionSqlRewriter {
         }
         if (!Objects.equals(user.getDataPermission().getFormatVersion(), DataScopePermission.CURRENT_FORMAT_VERSION)) {
             throw new ServiceException("数据权限登录快照格式已更新，请重新登录");
+        }
+        String configurationError = user.getDataPermission().getConfigurationError();
+        if (configurationError != null && !configurationError.isBlank()) {
+            throw new ServiceException(configurationError);
         }
         return user;
     }

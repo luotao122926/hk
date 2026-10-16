@@ -195,6 +195,46 @@ class DataPermissionSqlInterceptorTest {
     }
 
     /**
+     * 未配置权限时，受保护查询也保持原查询，不要求页面字段或表映射。
+     */
+    @Test
+    void leavesProtectedQueriesUnfilteredWithoutConfiguredRules() {
+        login(List.of());
+        SecurityContextHolder.set(SecurityConstants.REQUEST_PERMISSION_SCOPE, null);
+        PageHelper.startPage(1, 2);
+
+        List<Long> rows = selectList("all");
+
+        assertEquals(List.of(1L, 2L), rows);
+        assertEquals(4L, new PageInfo<>(rows).getTotal());
+    }
+
+    /**
+     * 无过滤的全部范围不解析或改写 SQL，保留原始嵌套查询能力。
+     */
+    @Test
+    void leavesUnrestrictedQueriesUnchanged() {
+        login(List.of(branch(1L, null, true, false, List.of(), null)));
+
+        assertEquals(List.of(1L, 2L, 3L, 4L), selectList("nested"));
+    }
+
+    /**
+     * 异常规则只在受保护查询拒绝访问，不影响其他查询，且不能按未配置规则放行。
+     */
+    @Test
+    void rejectsInvalidConfigurationOnlyForProtectedQueries() {
+        LoginUser user = SecurityContextHolder.get(SecurityConstants.LOGIN_USER, LoginUser.class);
+        user.getDataPermission().setBranches(List.of());
+        user.getDataPermission().setConfigurationError("自定义数据权限未配置部门，请重新配置规则");
+        assertEquals(List.of(1L, 2L, 3L, 4L), session.selectList("unmarked"));
+
+        RuntimeException exception = assertThrows(RuntimeException.class, () -> selectList("all"));
+
+        assertTrue(exception.getMessage().contains("自定义数据权限未配置部门"));
+    }
+
+    /**
      * 非分页查询同样过滤，并且会话缓存不能混淆两个用户的条件。
      */
     @Test
@@ -259,16 +299,14 @@ class DataPermissionSqlInterceptorTest {
     }
 
     /**
-     * 缺失授权、不支持的查询以及缺少投影映射的联表查询均拒绝执行。
+     * 存在过滤规则时，不支持的查询以及缺少投影映射的联表查询均拒绝执行。
      */
     @Test
-    void rejectsUnsupportedSqlAndMissingAuthorization() {
+    void rejectsUnsupportedSqlWithConfiguredFilters() {
         assertThrows(RuntimeException.class, () -> selectList("nested"));
         assertThrows(RuntimeException.class, () -> selectList("union"));
         assertThrows(RuntimeException.class, () -> selectList("joined"));
         assertThrows(RuntimeException.class, () -> selectList("mixed"));
-        login(List.of());
-        assertThrows(RuntimeException.class, () -> selectList("all"));
     }
 
     /**

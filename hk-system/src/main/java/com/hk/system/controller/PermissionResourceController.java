@@ -2,8 +2,12 @@ package com.hk.system.controller;
 
 import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.security.utils.SecurityUtils;
+import com.hk.common.security.service.TokenService;
+import com.hk.system.api.model.LoginUser;
+import com.hk.system.api.model.PermissionResource;
+import com.hk.system.convert.UserConvert;
 import com.hk.system.domain.User;
-import com.hk.system.service.IPermissionResourceService;
+import com.hk.system.service.IPermissionService;
 import com.hk.system.service.IUserService;
 import jakarta.annotation.Resource;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -24,19 +28,29 @@ public class PermissionResourceController {
     private IUserService userService;
 
     @Resource
-    private IPermissionResourceService permissionResourceService;
+    private IPermissionService permissionService;
+
+    @Resource
+    private UserConvert userConvert;
+
+    @Resource
+    private TokenService tokenService;
 
     /**
-     * 根据数据库中的当前用户和授权关系构建权限资源树。
+     * 同步加载页面资源和数据权限，更新登录缓存并返回页面资源树。
      *
      * @return 当前用户可访问的系统、菜单、页面、按钮及列资源
      */
     @GetMapping("/resource")
-    public AjaxResult<?> resource() {
+    public AjaxResult<PermissionResource> resource() {
         User user = userService.getById(SecurityUtils.getUserId());
         if (user == null) {
             return AjaxResult.error("当前登录用户不存在，请重新登录");
         }
-        return AjaxResult.success(permissionResourceService.getResource(user));
+        LoginUser loginUser = SecurityUtils.getLoginUser();
+        loginUser.setSysUser(userConvert.toVo(user));
+        permissionService.loadPermissions(loginUser);
+        tokenService.setLoginUser(loginUser);
+        return AjaxResult.success(loginUser.getPermissionResource());
     }
 }

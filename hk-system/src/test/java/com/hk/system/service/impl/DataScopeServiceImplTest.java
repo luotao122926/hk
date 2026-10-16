@@ -2,6 +2,7 @@ package com.hk.system.service.impl;
 
 import com.hk.common.core.enums.DeptDataScope;
 import com.hk.common.core.exception.ServiceException;
+import com.hk.system.api.domain.vo.UserVO;
 import com.hk.system.convert.DataScopeColumnConvert;
 import com.hk.system.convert.DataScopeConvert;
 import com.hk.system.domain.Column;
@@ -9,8 +10,6 @@ import com.hk.system.domain.DataScope;
 import com.hk.system.domain.DataScopeColumn;
 import com.hk.system.domain.Page;
 import com.hk.system.domain.Role;
-import com.hk.system.domain.User;
-import com.hk.system.domain.UserRole;
 import com.hk.system.domain.dto.DataScopeColumnDTO;
 import com.hk.system.domain.dto.DataScopeDTO;
 import com.hk.system.mapper.ColumnMapper;
@@ -20,8 +19,6 @@ import com.hk.system.mapper.DeptMapper;
 import com.hk.system.mapper.PageMapper;
 import com.hk.system.mapper.RoleMapper;
 import com.hk.system.mapper.RolePageMapper;
-import com.hk.system.mapper.UserRoleMapper;
-import com.hk.system.mapper.UserMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -33,6 +30,7 @@ import java.util.List;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
@@ -101,7 +99,6 @@ class DataScopeServiceImplTest {
         ReflectionTestUtils.setField(service, "pageMapper", pageMapper);
         ReflectionTestUtils.setField(service, "columnMapper", columnMapper);
         ReflectionTestUtils.setField(service, "deptMapper", mock(DeptMapper.class));
-        ReflectionTestUtils.setField(service, "userRoleMapper", mock(UserRoleMapper.class));
     }
 
     /**
@@ -254,17 +251,8 @@ class DataScopeServiceImplTest {
      */
     @Test
     void loadsLoginConditionsGroupedByPage() {
-        UserMapper userMapper = mock(UserMapper.class);
-        UserRoleMapper userRoleMapper = mock(UserRoleMapper.class);
-        ReflectionTestUtils.setField(service, "userMapper", userMapper);
-        ReflectionTestUtils.setField(service, "userRoleMapper", userRoleMapper);
-        User user = new User();
+        UserVO user = new UserVO();
         user.setUserId(99L);
-        when(userMapper.selectById(99L)).thenReturn(user);
-        UserRole userRole = new UserRole();
-        userRole.setRoleId(2L);
-        when(userRoleMapper.selectList(any())).thenReturn(List.of(userRole));
-        when(roleMapper.selectList(any())).thenReturn(List.of(new Role(2L)));
         DataScope scope = scope(42L, 2L);
         scope.setDataScope(DeptDataScope.ALL.getCode());
         when(scopeMapper.selectList(any())).thenReturn(List.of(scope));
@@ -286,7 +274,7 @@ class DataScopeServiceImplTest {
         when(convert.jsonToStringList(second.getValueContent())).thenReturn(List.of("1"));
         ReflectionTestUtils.setField(service, "columnConvert", convert);
 
-        var snapshot = service.getDataScope(99L);
+        var snapshot = service.getDataScope(user, List.of(2L));
 
         assertEquals(1, snapshot.getBranches().size());
         assertTrue(snapshot.getBranches().get(0).isAllData());
@@ -295,6 +283,61 @@ class DataScopeServiceImplTest {
         assertEquals(List.of("0"), snapshot.getBranches().get(0).getConditions().get(0).getValues());
         assertEquals(30L, snapshot.getBranches().get(0).getConditions().get(1).getPageId());
         assertEquals(List.of("1"), snapshot.getBranches().get(0).getConditions().get(1).getValues());
+    }
+
+    /**
+     * 未配置启用规则时不查询部门和条件，也不要求用户先分配部门。
+     */
+    @Test
+    void allowsUnfilteredDataWhenNoRulesAreConfigured() {
+        UserVO user = new UserVO();
+        user.setUserId(99L);
+        when(scopeMapper.selectList(any())).thenReturn(List.of());
+
+        var snapshot = service.getDataScope(user, List.of(2L));
+
+        assertEquals(1, snapshot.getBranches().size());
+        assertTrue(snapshot.getBranches().get(0).isAllData());
+        assertNull(snapshot.getConfigurationError());
+        verify(conditionMapper, never()).selectList(any());
+        verify(roleMapper, never()).selectList(any());
+    }
+
+    /**
+     * 没有角色时同样生成无需数据过滤的快照，避免空集合查询。
+     */
+    @Test
+    void allowsUnfilteredDataWithoutRoles() {
+        UserVO user = new UserVO();
+        user.setUserId(99L);
+
+        var snapshot = service.getDataScope(user, List.of());
+
+        assertTrue(snapshot.getBranches().get(0).isAllData());
+        verify(scopeMapper, never()).selectList(any());
+    }
+
+    /**
+     * 已配置但缺少自定义部门的规则记录错误，清除部分授权且不阻断用户信息返回。
+     */
+    @Test
+    void recordsInvalidCustomScopeWithoutThrowingDuringLogin() {
+        UserVO user = new UserVO();
+        user.setUserId(99L);
+        DataScope valid = scope(41L, 2L);
+        valid.setDataScope(DeptDataScope.ALL.getCode());
+        DataScope invalid = scope(42L, 2L);
+        invalid.setDataScope(DeptDataScope.CUSTOM.getCode());
+        invalid.setDeptIds("[]");
+        when(scopeMapper.selectList(any())).thenReturn(List.of(valid, invalid));
+        DataScopeConvert convert = mock(DataScopeConvert.class);
+        when(convert.jsonToLongList("[]")).thenReturn(List.of());
+        ReflectionTestUtils.setField(service, "scopeConvert", convert);
+
+        var snapshot = service.getDataScope(user, List.of(2L));
+
+        assertTrue(snapshot.getBranches().isEmpty());
+        assertEquals("自定义数据权限未配置部门，请重新配置规则", snapshot.getConfigurationError());
     }
 
     /**

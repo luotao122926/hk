@@ -52,6 +52,11 @@ public class UserConstants {
     public static final String DEPT_DISABLE = "1";
 
     /**
+     * 顶级部门的父节点标识，同时作为部门祖级路径的起点。
+     */
+    public static final Long DEPT_ROOT_ID = 0L;
+
+    /**
      * 字典正常状态
      */
     public static final String DICT_NORMAL = "0";

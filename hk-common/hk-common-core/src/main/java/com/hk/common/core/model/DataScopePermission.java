@@ -34,6 +34,29 @@ public class DataScopePermission implements Serializable {
     private List<DataScopePermissionBranch> branches = new ArrayList<>();
 
     /**
+     * 已配置规则的校验错误；页面权限仍可加载，执行数据权限查询时拒绝访问。
+     */
+    private String configurationError;
+
+    /**
+     * 获取规则配置错误。
+     *
+     * @return 错误原因，正常或未配置规则时为空
+     */
+    public String getConfigurationError() {
+        return configurationError;
+    }
+
+    /**
+     * 设置规则配置错误。
+     *
+     * @param configurationError 错误原因
+     */
+    public void setConfigurationError(String configurationError) {
+        this.configurationError = configurationError;
+    }
+
+    /**
      * 获取快照结构格式。
      *
      * @return 快照结构格式

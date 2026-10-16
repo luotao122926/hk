@@ -1,27 +1,27 @@
 package com.hk.system.service;
 
-import com.hk.common.core.model.DataScopePermission;
+import com.hk.common.core.exception.ServiceException;
+import com.hk.system.api.model.LoginUser;
 import com.hk.system.api.model.PermissionResource;
-import com.hk.system.domain.User;
 
 import java.util.Map;
 import java.util.Set;
 
 /**
- * 系统权限计算服务。
+ * 统一加载角色、页面资源和数据权限的业务接口。
  *
  * @author hk
- * @date 2026-08-13 10:10:00
+ * @date 2026-10-15 17:45:00
  */
 public interface IPermissionService {
 
     /**
-     * 获取当前用户的角色权限标识集合。
+     * 复用一次角色查询，同步填充角色标识、页面资源树和数据权限快照。
      *
-     * @param user 当前用户
-     * @return 角色权限标识集合
+     * @param loginUser 已包含数据库最新用户信息的登录上下文
+     * @throws ServiceException 当前用户信息缺失时抛出
      */
-    Set<String> getRolePermission(User user);
+    void loadPermissions(LoginUser loginUser);
 
     /**
      * 获取页面列权限范围。
@@ -30,12 +30,4 @@ public interface IPermissionService {
      * @return 页面资源键与列权限编码集合映射
      */
     Map<String, Set<String>> getColumnPermissionScopes(PermissionResource resource);
-
-    /**
-     * 根据用户标识计算新的结构化数据权限快照。
-     *
-     * @param userId 用户标识
-     * @return 结构化数据权限快照
-     */
-    DataScopePermission getDataScope(Long userId);
 }

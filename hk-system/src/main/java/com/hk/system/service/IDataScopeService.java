@@ -2,6 +2,7 @@ package com.hk.system.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.hk.system.domain.DataScope;
+import com.hk.system.api.domain.vo.UserVO;
 import com.hk.common.core.model.DataScopePermission;
 import com.hk.system.domain.dto.DataScopeDTO;
 import com.hk.system.domain.vo.DataScopeVO;
@@ -44,12 +45,13 @@ public interface IDataScopeService extends IService<DataScope> {
     int replaceRoleDataScope(Long roleId, List<DataScopeDTO> requests);
 
     /**
-     * 根据用户角色批量构建登录态权限快照。
+     * 使用统一权限服务已加载的用户和有效角色构建快照，异常配置记录在快照中。
      *
-     * @param userId 用户标识
+     * @param user 数据库最新用户信息
+     * @param roleIds 已校验的有效角色标识
      * @return 权限快照
      */
-    DataScopePermission getDataScope(Long userId);
+    DataScopePermission getDataScope(UserVO user, List<Long> roleIds);
 
     /**
      * 删除页面引用的数据权限条件。

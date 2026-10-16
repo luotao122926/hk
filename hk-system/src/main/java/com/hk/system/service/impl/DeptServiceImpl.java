@@ -2,7 +2,6 @@ package com.hk.system.service.impl;
 
 import com.hk.common.core.constant.UserConstants;
 import com.hk.common.core.exception.ServiceException;
-import org.springframework.transaction.annotation.Transactional;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
 import com.hk.common.core.text.Convert;
 import com.hk.common.core.utils.SpringUtils;
@@ -27,6 +26,7 @@ import java.util.stream.Collectors;
  * 部门管理 服务实现
  *
  * @author hk
+ * @date 2026-10-15 17:07:00
  */
 @Service
 public class DeptServiceImpl extends BaseServiceImpl<DeptMapper, Dept> implements IDeptService {
@@ -156,13 +156,16 @@ public class DeptServiceImpl extends BaseServiceImpl<DeptMapper, Dept> implement
     }
 
     /**
-     * 校验部门名称是否唯一
+     * 按父节点校验部门名称唯一性，未指定父节点时按顶级部门处理。
      *
      * @param dept 部门信息
      * @return 结果
      */
     @Override
     public boolean checkDeptNameUnique(Dept dept) {
+        if (dept.getParentId() == null) {
+            dept.setParentId(UserConstants.DEPT_ROOT_ID);
+        }
         Long deptId = StringUtils.isNull(dept.getDeptId()) ? -1L : dept.getDeptId();
         Dept info = deptMapper.checkDeptNameUnique(dept.getDeptName(), dept.getParentId());
         if (StringUtils.isNotNull(info) && info.getDeptId().longValue() != deptId.longValue()) {
@@ -189,21 +192,30 @@ public class DeptServiceImpl extends BaseServiceImpl<DeptMapper, Dept> implement
     }
 
     /**
-     * 新增保存部门信息
+     * 新增部门，顶级节点直接保存，子节点必须具有正常启用的父部门。
      *
      * @param dept 部门信息
      * @return 结果
+     * @throws ServiceException 指定父部门不存在或已停用时抛出
      */
     @Override
     public int insertDept(Dept dept) {
-        Dept info = deptMapper.selectById(dept.getParentId());
-        // 如果父节点不为正常状态,则不允许新增子节点
-        if (!UserConstants.DEPT_NORMAL.equals(info.getStatus())) {
-            throw new ServiceException("部门停用，不允许新增");
+        if (dept.getParentId() == null) {
+            dept.setParentId(UserConstants.DEPT_ROOT_ID);
         }
-        dept.setAncestors(info.getAncestors() + "," + dept.getParentId());
-        int rows = deptMapper.insert(dept);
-        return rows;
+        if (UserConstants.DEPT_ROOT_ID.equals(dept.getParentId())) {
+            dept.setAncestors(UserConstants.DEPT_ROOT_ID.toString());
+        } else {
+            Dept info = deptMapper.selectById(dept.getParentId());
+            if (info == null) {
+                throw new ServiceException("上级部门不存在，请重新选择");
+            }
+            if (!UserConstants.DEPT_NORMAL.equals(info.getStatus())) {
+                throw new ServiceException("部门停用，不允许新增");
+            }
+            dept.setAncestors(info.getAncestors() + "," + dept.getParentId());
+        }
+        return deptMapper.insert(dept);
     }
 
     /**

@@ -16,14 +16,13 @@ import com.hk.system.convert.DataScopeConvert;
 import com.hk.system.convert.DataScopeColumnConvert;
 import com.hk.system.convert.PageConvert;
 import com.hk.system.convert.ColumnConvert;
+import com.hk.system.api.domain.vo.UserVO;
 import com.hk.system.domain.Column;
 import com.hk.system.domain.DataScope;
 import com.hk.system.domain.DataScopeColumn;
 import com.hk.system.domain.Dept;
 import com.hk.system.domain.Page;
 import com.hk.system.domain.Role;
-import com.hk.system.domain.User;
-import com.hk.system.domain.UserRole;
 import com.hk.system.domain.dto.DataScopeColumnDTO;
 import com.hk.system.domain.dto.DataScopeDTO;
 import com.hk.system.domain.vo.DataScopeVO;
@@ -34,8 +33,6 @@ import com.hk.system.mapper.DeptMapper;
 import com.hk.system.mapper.PageMapper;
 import com.hk.system.mapper.RoleMapper;
 import com.hk.system.mapper.RolePageMapper;
-import com.hk.system.mapper.UserMapper;
-import com.hk.system.mapper.UserRoleMapper;
 import com.hk.system.service.IDataScopeService;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
@@ -56,7 +53,7 @@ import java.util.stream.Collectors;
  * 角色数据权限管理与登录快照装配；空数据源键强制使用默认主库。
  *
  * @author hk
- * @date 2026-10-14 15:00:00
+ * @date 2026-10-15 17:45:00
  */
 @Service
 @DS("")
@@ -65,10 +62,6 @@ public class DataScopeServiceImpl extends BaseServiceImpl<DataScopeMapper, DataS
 
     @Resource
     private DataScopeColumnMapper columnScopeMapper;
-    @Resource
-    private UserMapper userMapper;
-    @Resource
-    private UserRoleMapper userRoleMapper;
     @Resource
     private RoleMapper roleMapper;
     @Resource
@@ -243,93 +236,94 @@ public class DataScopeServiceImpl extends BaseServiceImpl<DataScopeMapper, DataS
         return 1;
     }
 
+    /**
+     * 复用已认证用户和有效角色构建数据权限；未配置时不限制数据，异常规则延迟到受控查询拒绝。
+     *
+     * @param user 数据库最新用户信息
+     * @param roleIds 统一权限服务已校验的有效角色标识
+     * @return 登录态数据权限快照
+     */
     @Override
-    public DataScopePermission getDataScope(Long userId) {
-        User user = userMapper.selectById(userId);
-        if (user == null) {
-            throw new ServiceException("当前用户不存在");
-        }
+    public DataScopePermission getDataScope(UserVO user, List<Long> roleIds) {
+        Long userId = user.getUserId();
         DataScopePermission snapshot = new DataScopePermission();
         snapshot.setFormatVersion(DataScopePermission.CURRENT_FORMAT_VERSION);
         snapshot.setUserId(userId);
-        if (user.isAdmin()) {
+        List<DataScope> scopes = UserConstants.isAdmin(userId) || roleIds.isEmpty() ? List.of()
+                : baseMapper.selectList(Wrappers.<DataScope>lambdaQuery()
+                .in(DataScope::getRoleId, roleIds).eq(DataScope::getStatus, UserConstants.NORMAL));
+        if (scopes.isEmpty()) {
             DataScopePermissionBranch branch = new DataScopePermissionBranch();
             branch.setUserId(userId);
             branch.setAllData(true);
             snapshot.getBranches().add(branch);
             return snapshot;
         }
-        List<Long> roleIds = userRoleMapper.selectList(Wrappers.<UserRole>lambdaQuery()
-                .eq(UserRole::getUserId, userId)).stream().map(UserRole::getRoleId).distinct().toList();
-        if (roleIds.isEmpty()) {
-            return snapshot;
-        }
-        List<Long> enabled = roleMapper.selectList(Wrappers.<Role>lambdaQuery().in(Role::getRoleId, roleIds)
-                .eq(Role::getStatus, UserConstants.NORMAL).eq(Role::getDelFlag, "0")).stream().map(Role::getRoleId).toList();
-        if (enabled.isEmpty()) {
-            return snapshot;
-        }
-        List<DataScope> scopes = baseMapper.selectList(Wrappers.<DataScope>lambdaQuery()
-                .in(DataScope::getRoleId, enabled).eq(DataScope::getStatus, UserConstants.NORMAL));
-        if (scopes.isEmpty()) {
-            return snapshot;
-        }
         Map<Long, List<DataScopeColumn>> children = loadColumns(scopes);
-        List<Dept> departments = deptMapper.selectList(Wrappers.emptyWrapper());
-        for (DataScope scope : scopes) {
-            DeptDataScope range = DeptDataScope.fromCode(scope.getDataScope());
-            if (range == null) {
-                throw new ServiceException("数据权限部门范围无效，请重新配置规则");
-            }
-            List<DataScopeColumn> scopeColumns = children.getOrDefault(scope.getId(), List.of());
-            DataScopePermissionBranch branch = new DataScopePermissionBranch();
-            branch.setRoleId(scope.getRoleId());
-            branch.setUserId(userId);
-            branch.setAllData(range == DeptDataScope.ALL);
-            branch.setSelfData(range == DeptDataScope.SELF);
-            Set<Long> roots = new LinkedHashSet<>();
-            if (range == DeptDataScope.CUSTOM) {
-                roots.addAll(scopeConvert.jsonToLongList(scope.getDeptIds()));
-                if (roots.isEmpty()) {
-                    throw new ServiceException("自定义数据权限未配置部门，请重新配置规则");
+        boolean includeChildren = scopes.stream().anyMatch(scope ->
+                DeptDataScope.DEPT_AND_CHILD.getCode().equals(scope.getDataScope())
+                        || (DeptDataScope.CUSTOM.getCode().equals(scope.getDataScope())
+                        && Boolean.TRUE.equals(scope.getIncludeChildren())));
+        List<Dept> departments = includeChildren ? deptMapper.selectList(Wrappers.emptyWrapper()) : List.of();
+        try {
+            for (DataScope scope : scopes) {
+                DeptDataScope range = DeptDataScope.fromCode(scope.getDataScope());
+                if (range == null) {
+                    throw new ServiceException("数据权限部门范围无效，请重新配置规则");
                 }
-            } else if (range == DeptDataScope.DEPT || range == DeptDataScope.DEPT_AND_CHILD) {
-                if (user.getDeptId() == null) {
-                    throw new ServiceException("当前用户未配置部门，无法加载部门数据权限");
+                List<DataScopeColumn> scopeColumns = children.getOrDefault(scope.getId(), List.of());
+                DataScopePermissionBranch branch = new DataScopePermissionBranch();
+                branch.setRoleId(scope.getRoleId());
+                branch.setUserId(userId);
+                branch.setAllData(range == DeptDataScope.ALL);
+                branch.setSelfData(range == DeptDataScope.SELF);
+                Set<Long> roots = new LinkedHashSet<>();
+                if (range == DeptDataScope.CUSTOM) {
+                    roots.addAll(scopeConvert.jsonToLongList(scope.getDeptIds()));
+                    if (roots.isEmpty()) {
+                        throw new ServiceException("自定义数据权限未配置部门，请重新配置规则");
+                    }
+                } else if (range == DeptDataScope.DEPT || range == DeptDataScope.DEPT_AND_CHILD) {
+                    if (user.getDeptId() == null) {
+                        throw new ServiceException("当前用户未配置部门，无法加载部门数据权限");
+                    }
+                    roots.add(user.getDeptId());
                 }
-                roots.add(user.getDeptId());
-            }
-            branch.getDeptIds().addAll(roots);
-            if (range == DeptDataScope.DEPT_AND_CHILD
-                    || (range == DeptDataScope.CUSTOM
-                    && Boolean.TRUE.equals(scope.getIncludeChildren()))) {
-                for (Dept dept : departments) {
-                    if (dept.getAncestors() != null && Arrays.stream(dept.getAncestors().split(","))
-                            .anyMatch(ancestor -> roots.stream().anyMatch(id -> id.toString().equals(ancestor.trim())))) {
-                        branch.getDeptIds().add(dept.getDeptId());
+                branch.getDeptIds().addAll(roots);
+                if (range == DeptDataScope.DEPT_AND_CHILD
+                        || (range == DeptDataScope.CUSTOM
+                        && Boolean.TRUE.equals(scope.getIncludeChildren()))) {
+                    for (Dept dept : departments) {
+                        if (dept.getAncestors() != null && Arrays.stream(dept.getAncestors().split(","))
+                                .anyMatch(ancestor -> roots.stream().anyMatch(id -> id.toString().equals(ancestor.trim())))) {
+                            branch.getDeptIds().add(dept.getDeptId());
+                        }
                     }
                 }
-            }
-            Set<String> deduplicated = new LinkedHashSet<>();
-            for (DataScopeColumn column : scopeColumns) {
-                if (!UserConstants.NORMAL.equals(column.getStatus())) {
-                    throw new ServiceException("数据权限条件已停用，请重新配置规则");
+                Set<String> deduplicated = new LinkedHashSet<>();
+                for (DataScopeColumn column : scopeColumns) {
+                    if (!UserConstants.NORMAL.equals(column.getStatus())) {
+                        throw new ServiceException("数据权限条件已停用，请重新配置规则");
+                    }
+                    String signature = column.getPageId() + "|" + column.getFieldCode() + "|" + column.getOperator() + "|"
+                            + column.getValueType() + "|" + column.getValueContent();
+                    if (deduplicated.add(signature)) {
+                        DataPermissionConditionSnapshot condition = new DataPermissionConditionSnapshot();
+                        condition.setPageId(column.getPageId());
+                        condition.setColumnId(column.getColumnId());
+                        condition.setFieldCode(column.getFieldCode());
+                        condition.setDataType(column.getDataType());
+                        condition.setOperator(column.getOperator());
+                        condition.setValueType(column.getValueType());
+                        condition.setValues(columnConvert.jsonToStringList(column.getValueContent()));
+                        branch.getConditions().add(condition);
+                    }
                 }
-                String signature = column.getPageId() + "|" + column.getFieldCode() + "|" + column.getOperator() + "|"
-                        + column.getValueType() + "|" + column.getValueContent();
-                if (deduplicated.add(signature)) {
-                    DataPermissionConditionSnapshot condition = new DataPermissionConditionSnapshot();
-                    condition.setPageId(column.getPageId());
-                    condition.setColumnId(column.getColumnId());
-                    condition.setFieldCode(column.getFieldCode());
-                    condition.setDataType(column.getDataType());
-                    condition.setOperator(column.getOperator());
-                    condition.setValueType(column.getValueType());
-                    condition.setValues(columnConvert.jsonToStringList(column.getValueContent()));
-                    branch.getConditions().add(condition);
-                }
+                snapshot.getBranches().add(branch);
             }
-            snapshot.getBranches().add(branch);
+        } catch (ServiceException exception) {
+            snapshot.getBranches().clear();
+            snapshot.setConfigurationError(exception.getMessage());
         }
         return snapshot;
     }
