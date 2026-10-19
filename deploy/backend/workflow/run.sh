@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 独立 Linux JAR 服务脚本，可与 hk-workflow-service.jar 一起部署。
+# 独立 Linux JAR 服务脚本，可与 hk-workflow.jar 一起部署。
 set -euo pipefail
 SERVICE_NAME=workflow
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -21,9 +21,9 @@ if [[ -f "$SCRIPT_DIR/service.env" ]]; then
   set +a
 fi
 # 优先使用同目录 JAR，也兼容整体部署收集的产物。
-JAR="$SCRIPT_DIR/hk-workflow-service.jar"
-if [[ ! -f "$JAR" && -f "$DEPLOY_DIR/artifacts/backend/$SERVICE_NAME/hk-workflow-service.jar" ]]; then
-  JAR="$DEPLOY_DIR/artifacts/backend/$SERVICE_NAME/hk-workflow-service.jar"
+JAR="$SCRIPT_DIR/hk-workflow.jar"
+if [[ ! -f "$JAR" && -f "$DEPLOY_DIR/artifacts/backend/$SERVICE_NAME/hk-workflow.jar" ]]; then
+  JAR="$DEPLOY_DIR/artifacts/backend/$SERVICE_NAME/hk-workflow.jar"
 fi
 JAR_DIR="$(dirname "$JAR")"
 LOG_DIR="$JAR_DIR/log"

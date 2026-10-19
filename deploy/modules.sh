@@ -5,7 +5,7 @@ backend_jar_name() {
   case "$1" in
     system|auth|basic-data|demand|algorithm|integration|gateway) printf 'hk-%s.jar' "$1" ;;
     job) printf 'hk-job-admin-3.5.0-SNAPSHOT.jar' ;;
-    workflow) printf 'hk-workflow-service.jar' ;;
+    workflow) printf 'hk-workflow.jar' ;;
     *) echo "未知后端模块：$1" >&2; return 1 ;;
   esac
 }
