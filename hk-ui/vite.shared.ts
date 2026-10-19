@@ -12,8 +12,7 @@ const workspaceAppProxies: Record<string, number> = {
     '/hk/auth': 9301,
     '/hk/demand': 9302,
     '/hk/basic-data': 9303,
-    '/hk/system': 9305,
-    '/hk/workflow': 9307
+    '/hk/system': 9305
 }
 
 function toFilePath(fileUrl: string) {

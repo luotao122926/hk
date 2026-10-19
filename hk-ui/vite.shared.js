@@ -5,8 +5,7 @@ const workspaceAppProxies = {
     '/hk/auth': 9301,
     '/hk/demand': 9302,
     '/hk/basic-data': 9303,
-    '/hk/system': 9305,
-    '/hk/workflow': 9307
+    '/hk/system': 9305
 };
 function toFilePath(fileUrl) {
     const pathname = decodeURIComponent(new URL('.', fileUrl).pathname);

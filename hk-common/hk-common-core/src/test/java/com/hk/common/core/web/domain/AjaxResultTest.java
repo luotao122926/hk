@@ -26,11 +26,11 @@ class AjaxResultTest {
                 .constructParametricType(AjaxResult.class, SampleData.class);
 
         AjaxResult<SampleData> result = jsonMapper.readValue(
-                "{\"code\":200,\"msg\":\"Success\",\"data\":{\"name\":\"job-log\"}}",
+                "{\"code\":200,\"msg\":\"Success\",\"data\":{\"name\":\"sample-log\"}}",
                 resultType);
 
         assertThat(result.getData()).isInstanceOf(SampleData.class);
-        assertThat(result.getData().getName()).isEqualTo("job-log");
+        assertThat(result.getData().getName()).isEqualTo("sample-log");
     }
 
     /**

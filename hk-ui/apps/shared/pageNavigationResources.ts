@@ -1,36 +1,7 @@
 import type {FavoritePage, PermissionMenu, PermissionPage, PermissionSystem} from '@hk/core'
 
-const retiredPageIdentifiers = new Set([
-    'workflow-forms',
-    'workflow/forms',
-    'hk-workflow/forms/index'
-])
-
-const hiddenPageIdentifiers = new Set([
-    'workflow-start',
-    'workflow/start',
-    'hk-workflow/start/index'
-])
-
-function matchesPageIdentifier(page: PermissionPage, identifiers: Set<string>) {
-    return [page.routeName, page.path, page.component].some(value =>
-        identifiers.has(String(value || '').trim().replace(/^\/+|\/+$/g, '').toLowerCase())
-    )
-}
-
-/** 旧权限缓存中的表单设计资源已没有对应页面，不能继续进入导航。 */
-export function isRetiredPage(page: PermissionPage) {
-    return matchesPageIdentifier(page, retiredPageIdentifiers)
-}
-
 function filterPages(pages: PermissionPage[]): PermissionPage[] {
-    return pages.flatMap(page => {
-        const children = filterPages(page.children || [])
-        if (isRetiredPage(page) || matchesPageIdentifier(page, hiddenPageIdentifiers)) {
-            return children
-        }
-        return [{...page, children}]
-    })
+    return pages.map(page => ({...page, children: filterPages(page.children || [])}))
 }
 
 function filterMenus(menus: PermissionMenu[]): PermissionMenu[] {

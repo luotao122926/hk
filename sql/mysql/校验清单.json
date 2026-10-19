@@ -8,7 +8,7 @@
   ],
   "databases": {
     "hk": {
-      "tables": 114,
+      "tables": 57,
       "categories": [
         "01_身份与组织",
         "02_页面与资源",
@@ -19,13 +19,9 @@
         "04_系统工具",
         "05_算法执行",
         "06_接口集成",
-        "07_任务调度",
-        "08_工作流业务",
-        "09_工作流引擎",
-        "10_基础数据兼容",
-        "99_历史调度兼容"
+        "10_基础数据兼容"
       ],
-      "seed_rows": 1230
+      "seed_rows": 1064
     },
     "hk-basic": {
       "tables": 14,
@@ -44,499 +40,6 @@
     }
   },
   "tables": [
-    {
-      "database": "hk",
-      "table": "ACT_EVT_LOG",
-      "category": "09_工作流引擎",
-      "comment": "",
-      "columns": 12,
-      "primary_key": [
-        "LOG_NR_"
-      ],
-      "seed_rows": 0,
-      "ddl_sha256": "c79981f963ac3fc2759f86b4c2937a1fc8477e4f7f5c025929f59eb751e48751"
-    },
-    {
-      "database": "hk",
-      "table": "ACT_GE_BYTEARRAY",
-      "category": "09_工作流引擎",
-      "comment": "",
-      "columns": 6,
-      "primary_key": [
-        "ID_"
-      ],
-      "seed_rows": 0,
-      "ddl_sha256": "b74b0755a93be889db2a099ad0fd0649c61e1bf615ee19a87018283758897c2f"
-    },
-    {
-      "database": "hk",
-      "table": "ACT_GE_PROPERTY",
-      "category": "09_工作流引擎",
-      "comment": "",
-      "columns": 3,
-      "primary_key": [
-        "NAME_"
-      ],
-      "seed_rows": 6,
-      "ddl_sha256": "0848b75d4eb6d5b5e3c8b98f6250372e586141985342d32b87bfc176249368dc"
-    },
-    {
-      "database": "hk",
-      "table": "ACT_HI_ACTINST",
-      "category": "09_工作流引擎",
-      "comment": "",
-      "columns": 18,
-      "primary_key": [
-        "ID_"
-      ],
-      "seed_rows": 0,
-      "ddl_sha256": "2c74bb4cb74787b3003304d3f1132c999b7617adc12e66c2f47e4c406cdd37a4"
-    },
-    {
-      "database": "hk",
-      "table": "ACT_HI_ATTACHMENT",
-      "category": "09_工作流引擎",
-      "comment": "",
-      "columns": 11,
-      "primary_key": [
-        "ID_"
-      ],
-      "seed_rows": 0,
-      "ddl_sha256": "0c60f1112da095bac16a67ba88f547b590d7382eacdd777a02189da868394908"
-    },
-    {
-      "database": "hk",
-      "table": "ACT_HI_COMMENT",
-      "category": "09_工作流引擎",
-      "comment": "",
-      "columns": 9,
-      "primary_key": [
-        "ID_"
-      ],
-      "seed_rows": 0,
-      "ddl_sha256": "932a148c61c4be0bd888e85ba1430afc9622f0b64431091beebb8220d9cb830d"
-    },
-    {
-      "database": "hk",
-      "table": "ACT_HI_DETAIL",
-      "category": "09_工作流引擎",
-      "comment": "",
-      "columns": 15,
-      "primary_key": [
-        "ID_"
-      ],
-      "seed_rows": 0,
-      "ddl_sha256": "e25b353114fbae903c6646fb3eef2eacaa34585d7c18cde2a624d54bfa0e8386"
-    },
-    {
-      "database": "hk",
-      "table": "ACT_HI_ENTITYLINK",
-      "category": "09_工作流引擎",
-      "comment": "",
-      "columns": 14,
-      "primary_key": [
-        "ID_"
-      ],
-      "seed_rows": 0,
-      "ddl_sha256": "687b3a09e690e1f34e73e2a5c58423d211d3641ffb3e1c0a4089453b056c7f1c"
-    },
-    {
-      "database": "hk",
-      "table": "ACT_HI_IDENTITYLINK",
-      "category": "09_工作流引擎",
-      "comment": "",
-      "columns": 11,
-      "primary_key": [
-        "ID_"
-      ],
-      "seed_rows": 0,
-      "ddl_sha256": "170a61414702cb1bf627507d1d8b4af1659b445b95acd54c342dd98a931580da"
-    },
-    {
-      "database": "hk",
-      "table": "ACT_HI_PROCINST",
-      "category": "09_工作流引擎",
-      "comment": "",
-      "columns": 21,
-      "primary_key": [
-        "ID_"
-      ],
-      "seed_rows": 0,
-      "ddl_sha256": "e256f3742abb4d105e3f1d2f7fc946df16916eca6ba5e8b8e5a63f78076fbccf"
-    },
-    {
-      "database": "hk",
-      "table": "ACT_HI_TASKINST",
-      "category": "09_工作流引擎",
-      "comment": "",
-      "columns": 36,
-      "primary_key": [
-        "ID_"
-      ],
-      "seed_rows": 0,
-      "ddl_sha256": "ac99838755a0b63ca63be10fb0c91dde710e929144f8d5a9d3c5c8e3fee8eea8"
-    },
-    {
-      "database": "hk",
-      "table": "ACT_HI_TSK_LOG",
-      "category": "09_工作流引擎",
-      "comment": "",
-      "columns": 14,
-      "primary_key": [
-        "ID_"
-      ],
-      "seed_rows": 0,
-      "ddl_sha256": "e28aa82c7e095e598b6702cae22fd8d576eff06eb4f43cd9a8498cc2306bab45"
-    },
-    {
-      "database": "hk",
-      "table": "ACT_HI_VARINST",
-      "category": "09_工作流引擎",
-      "comment": "",
-      "columns": 18,
-      "primary_key": [
-        "ID_"
-      ],
-      "seed_rows": 0,
-      "ddl_sha256": "f0ec9d6770732ce8a7311f705e62802a4e198e79fd8d0372f9f95410d3991ad5"
-    },
-    {
-      "database": "hk",
-      "table": "ACT_ID_BYTEARRAY",
-      "category": "09_工作流引擎",
-      "comment": "",
-      "columns": 4,
-      "primary_key": [
-        "ID_"
-      ],
-      "seed_rows": 0,
-      "ddl_sha256": "52dbc26b2124321de91a06e37df225fef70009a3d8b43547d1298cc186b0ce25"
-    },
-    {
-      "database": "hk",
-      "table": "ACT_ID_GROUP",
-      "category": "09_工作流引擎",
-      "comment": "",
-      "columns": 4,
-      "primary_key": [
-        "ID_"
-      ],
-      "seed_rows": 0,
-      "ddl_sha256": "92cb2c1745e77b10c3320060661024838bbd71cc54702bd3e2433f0890948eea"
-    },
-    {
-      "database": "hk",
-      "table": "ACT_ID_INFO",
-      "category": "09_工作流引擎",
-      "comment": "",
-      "columns": 8,
-      "primary_key": [
-        "ID_"
-      ],
-      "seed_rows": 0,
-      "ddl_sha256": "5199af586eaaa0730a98b15cff44633c90892a323f2e6327dc7ea600e1b99197"
-    },
-    {
-      "database": "hk",
-      "table": "ACT_ID_MEMBERSHIP",
-      "category": "09_工作流引擎",
-      "comment": "",
-      "columns": 2,
-      "primary_key": [
-        "USER_ID_",
-        "GROUP_ID_"
-      ],
-      "seed_rows": 0,
-      "ddl_sha256": "1d7eec78e686ad2db3898b189ca0f14e12573fe989d7bbd02363c5a114e16cf5"
-    },
-    {
-      "database": "hk",
-      "table": "ACT_ID_PRIV",
-      "category": "09_工作流引擎",
-      "comment": "",
-      "columns": 2,
-      "primary_key": [
-        "ID_"
-      ],
-      "seed_rows": 0,
-      "ddl_sha256": "f967ca2fb1a043d0209c043fadcfe50a45f98173b323288834439a16b6d408cf"
-    },
-    {
-      "database": "hk",
-      "table": "ACT_ID_PRIV_MAPPING",
-      "category": "09_工作流引擎",
-      "comment": "",
-      "columns": 4,
-      "primary_key": [
-        "ID_"
-      ],
-      "seed_rows": 0,
-      "ddl_sha256": "2e89fb9f3372e075316dccefe79176ef513fc5fe010e8c32d42fe055bcea702c"
-    },
-    {
-      "database": "hk",
-      "table": "ACT_ID_PROPERTY",
-      "category": "09_工作流引擎",
-      "comment": "",
-      "columns": 3,
-      "primary_key": [
-        "NAME_"
-      ],
-      "seed_rows": 1,
-      "ddl_sha256": "a06889fefaba85e92eaf2fe33026d2a63acea0856d99e9ba96aa0b80f23270d8"
-    },
-    {
-      "database": "hk",
-      "table": "ACT_ID_TOKEN",
-      "category": "09_工作流引擎",
-      "comment": "",
-      "columns": 8,
-      "primary_key": [
-        "ID_"
-      ],
-      "seed_rows": 0,
-      "ddl_sha256": "e2e6c0ef6bcb941275c35d219579bc9f92c8d73f720010094a25eda7b0bee276"
-    },
-    {
-      "database": "hk",
-      "table": "ACT_ID_USER",
-      "category": "09_工作流引擎",
-      "comment": "",
-      "columns": 9,
-      "primary_key": [
-        "ID_"
-      ],
-      "seed_rows": 0,
-      "ddl_sha256": "f8847bb5ee575586b173d6174c3f5d773b2f50a246c0bb7638f5494c4a5f441a"
-    },
-    {
-      "database": "hk",
-      "table": "ACT_PROCDEF_INFO",
-      "category": "09_工作流引擎",
-      "comment": "",
-      "columns": 4,
-      "primary_key": [
-        "ID_"
-      ],
-      "seed_rows": 0,
-      "ddl_sha256": "053730e1d2c255f78c8661524c03d9eb5f99e4e2ab3194c096ef184d1f85cf7c"
-    },
-    {
-      "database": "hk",
-      "table": "ACT_RE_DEPLOYMENT",
-      "category": "09_工作流引擎",
-      "comment": "",
-      "columns": 10,
-      "primary_key": [
-        "ID_"
-      ],
-      "seed_rows": 0,
-      "ddl_sha256": "98680158b5bb5e196ad18c63c04a2b5fbe3d76c2c30aa67c19b1e023a747b0b8"
-    },
-    {
-      "database": "hk",
-      "table": "ACT_RE_MODEL",
-      "category": "09_工作流引擎",
-      "comment": "",
-      "columns": 13,
-      "primary_key": [
-        "ID_"
-      ],
-      "seed_rows": 0,
-      "ddl_sha256": "ed8ef5a79038650192f097653ae7db35e07684e3b75accc8dac4ad52160ca596"
-    },
-    {
-      "database": "hk",
-      "table": "ACT_RE_PROCDEF",
-      "category": "09_工作流引擎",
-      "comment": "",
-      "columns": 18,
-      "primary_key": [
-        "ID_"
-      ],
-      "seed_rows": 0,
-      "ddl_sha256": "873e75ab4d2de0ad0f1d4e8cd788f2e3a82f13aefd2515dd1c340e28041d8d92"
-    },
-    {
-      "database": "hk",
-      "table": "ACT_RU_ACTINST",
-      "category": "09_工作流引擎",
-      "comment": "",
-      "columns": 18,
-      "primary_key": [
-        "ID_"
-      ],
-      "seed_rows": 0,
-      "ddl_sha256": "75a6abd308cd5c6ffe8f64e49237586a2c041f42bb438c2db973d94c87a635bc"
-    },
-    {
-      "database": "hk",
-      "table": "ACT_RU_DEADLETTER_JOB",
-      "category": "09_工作流引擎",
-      "comment": "",
-      "columns": 24,
-      "primary_key": [
-        "ID_"
-      ],
-      "seed_rows": 0,
-      "ddl_sha256": "3a73c9d0c63960a1d98d683506ce2c7b8278371be06f85920a56dca8ba802612"
-    },
-    {
-      "database": "hk",
-      "table": "ACT_RU_ENTITYLINK",
-      "category": "09_工作流引擎",
-      "comment": "",
-      "columns": 15,
-      "primary_key": [
-        "ID_"
-      ],
-      "seed_rows": 0,
-      "ddl_sha256": "34a911e57923b61f3189b06c4d88dc144314e7014740e1767c282daf4dcc7991"
-    },
-    {
-      "database": "hk",
-      "table": "ACT_RU_EVENT_SUBSCR",
-      "category": "09_工作流引擎",
-      "comment": "",
-      "columns": 18,
-      "primary_key": [
-        "ID_"
-      ],
-      "seed_rows": 0,
-      "ddl_sha256": "61031db24ce4b8f2d8bd4e53e7069b68d15abb901dac67387b5f3b2a6b6f5798"
-    },
-    {
-      "database": "hk",
-      "table": "ACT_RU_EXECUTION",
-      "category": "09_工作流引擎",
-      "comment": "",
-      "columns": 39,
-      "primary_key": [
-        "ID_"
-      ],
-      "seed_rows": 0,
-      "ddl_sha256": "54710956f98d320f0e71d14e0b848124a3ca6222d534ebc31259494b4cf91eb1"
-    },
-    {
-      "database": "hk",
-      "table": "ACT_RU_EXTERNAL_JOB",
-      "category": "09_工作流引擎",
-      "comment": "",
-      "columns": 27,
-      "primary_key": [
-        "ID_"
-      ],
-      "seed_rows": 0,
-      "ddl_sha256": "45ed881a808b9504612ec0786684942e0e84224b8d357b4897c1349652635f97"
-    },
-    {
-      "database": "hk",
-      "table": "ACT_RU_HISTORY_JOB",
-      "category": "09_工作流引擎",
-      "comment": "",
-      "columns": 14,
-      "primary_key": [
-        "ID_"
-      ],
-      "seed_rows": 0,
-      "ddl_sha256": "e76f2b061ac25adca44f86ab541d4d023be91386c907ee62b2cd49309d7ba6bc"
-    },
-    {
-      "database": "hk",
-      "table": "ACT_RU_IDENTITYLINK",
-      "category": "09_工作流引擎",
-      "comment": "",
-      "columns": 12,
-      "primary_key": [
-        "ID_"
-      ],
-      "seed_rows": 0,
-      "ddl_sha256": "a62c113b5233d0be865271b06047fee2efccd72481acc80a1c5629946959c47c"
-    },
-    {
-      "database": "hk",
-      "table": "ACT_RU_JOB",
-      "category": "09_工作流引擎",
-      "comment": "",
-      "columns": 27,
-      "primary_key": [
-        "ID_"
-      ],
-      "seed_rows": 0,
-      "ddl_sha256": "3b10a0c74e654757bc5f90be1165319857d5a1ea8e3e6fbe32808fde9fa4ef96"
-    },
-    {
-      "database": "hk",
-      "table": "ACT_RU_SUSPENDED_JOB",
-      "category": "09_工作流引擎",
-      "comment": "",
-      "columns": 25,
-      "primary_key": [
-        "ID_"
-      ],
-      "seed_rows": 0,
-      "ddl_sha256": "940ae2eab725da79c86633076611c957bb1ae90173ae55d38c71a0bb6f364772"
-    },
-    {
-      "database": "hk",
-      "table": "ACT_RU_TASK",
-      "category": "09_工作流引擎",
-      "comment": "",
-      "columns": 37,
-      "primary_key": [
-        "ID_"
-      ],
-      "seed_rows": 0,
-      "ddl_sha256": "3a9df2664efe14fe1c6dc2380b43ac19ac81c6085f28c969fb0e2fc6d6ba16ba"
-    },
-    {
-      "database": "hk",
-      "table": "ACT_RU_TIMER_JOB",
-      "category": "09_工作流引擎",
-      "comment": "",
-      "columns": 27,
-      "primary_key": [
-        "ID_"
-      ],
-      "seed_rows": 0,
-      "ddl_sha256": "e10fe330cc8ad8cc4e5634ce63a9d75a2a2ac601bdbfe5822d8df406720cfd14"
-    },
-    {
-      "database": "hk",
-      "table": "ACT_RU_VARIABLE",
-      "category": "09_工作流引擎",
-      "comment": "",
-      "columns": 16,
-      "primary_key": [
-        "ID_"
-      ],
-      "seed_rows": 0,
-      "ddl_sha256": "582c3a105d168950c804aaff035aad53adf463441c57001c613b528765dd78fd"
-    },
-    {
-      "database": "hk",
-      "table": "FLW_RU_BATCH",
-      "category": "09_工作流引擎",
-      "comment": "",
-      "columns": 10,
-      "primary_key": [
-        "ID_"
-      ],
-      "seed_rows": 0,
-      "ddl_sha256": "bc1a1eebb62ae3627f988fe3ab46d20465598d3ae3ebcc044a47f37f1f299bee"
-    },
-    {
-      "database": "hk",
-      "table": "FLW_RU_BATCH_PART",
-      "category": "09_工作流引擎",
-      "comment": "",
-      "columns": 14,
-      "primary_key": [
-        "ID_"
-      ],
-      "seed_rows": 0,
-      "ddl_sha256": "83df030861a01188e83345a7281d38788f9955c8353d7f1879c2f8c9a8b19950"
-    },
     {
       "database": "hk",
       "table": "algorithm_execution_config",
@@ -635,90 +138,6 @@
     },
     {
       "database": "hk",
-      "table": "job_group",
-      "category": "07_任务调度",
-      "comment": "",
-      "columns": 7,
-      "primary_key": [
-        "id"
-      ],
-      "seed_rows": 0,
-      "ddl_sha256": "8093bea4f3a451197bf30d1252f87acfa18ecc39482c1448bfb141994cf5b02d"
-    },
-    {
-      "database": "hk",
-      "table": "job_info",
-      "category": "07_任务调度",
-      "comment": "",
-      "columns": 24,
-      "primary_key": [
-        "id"
-      ],
-      "seed_rows": 0,
-      "ddl_sha256": "c68ffd36aa392da3eefda0a08459c433d61100857ede59fa7269bfcaf1cc1cbb"
-    },
-    {
-      "database": "hk",
-      "table": "job_lock",
-      "category": "07_任务调度",
-      "comment": "",
-      "columns": 1,
-      "primary_key": [
-        "lock_name"
-      ],
-      "seed_rows": 1,
-      "ddl_sha256": "af0d760002e8ffc7a91f0fe4442cfb92aa42c0b3a9cbc6a436f65a601b6c9c01"
-    },
-    {
-      "database": "hk",
-      "table": "job_log",
-      "category": "07_任务调度",
-      "comment": "",
-      "columns": 15,
-      "primary_key": [
-        "id"
-      ],
-      "seed_rows": 0,
-      "ddl_sha256": "0fd2bd8c507b3825a81619ee051b9f6f9779d3d0e81118bfece92c2258ac1a5c"
-    },
-    {
-      "database": "hk",
-      "table": "job_log_report",
-      "category": "07_任务调度",
-      "comment": "",
-      "columns": 6,
-      "primary_key": [
-        "id"
-      ],
-      "seed_rows": 0,
-      "ddl_sha256": "a9a220d003d0cd149f6fbb731e874434b2ca087b55f8f5d319f919ada5b02830"
-    },
-    {
-      "database": "hk",
-      "table": "job_logglue",
-      "category": "07_任务调度",
-      "comment": "",
-      "columns": 7,
-      "primary_key": [
-        "id"
-      ],
-      "seed_rows": 0,
-      "ddl_sha256": "5c0802a0bb91c9d1381d8aa7ed883ceb71893d2ee4dec1a11dfd87ad782a560a"
-    },
-    {
-      "database": "hk",
-      "table": "job_registry",
-      "category": "07_任务调度",
-      "comment": "",
-      "columns": 5,
-      "primary_key": [
-        "id"
-      ],
-      "seed_rows": 0,
-      "ddl_sha256": "2b34e85011308848552687e8e7a113b0063d7b726f557067f9930015e22a8d6e"
-    },
-    {
-      "database": "hk",
       "table": "organization",
       "category": "10_基础数据兼容",
       "comment": "组织信息表",
@@ -774,7 +193,7 @@
       "primary_key": [
         "btn_id"
       ],
-      "seed_rows": 287,
+      "seed_rows": 250,
       "ddl_sha256": "f8c81a11f4074c442f5fbfb8321a62a3a2a0039d66059350332a9d73ce31f3e8"
     },
     {
@@ -810,7 +229,7 @@
       "primary_key": [
         "column_id"
       ],
-      "seed_rows": 656,
+      "seed_rows": 574,
       "ddl_sha256": "38858cdf786b82a5d7d89551659f7fee7c2b6d97770ed6f1d676dddb7bfd652e"
     },
     {
@@ -882,7 +301,7 @@
       "primary_key": [
         "dict_code"
       ],
-      "seed_rows": 35,
+      "seed_rows": 25,
       "ddl_sha256": "557c70f494833001f3b9106e06abfcbeb4c2dd54cea52dc75b55edd4c95b30de"
     },
     {
@@ -894,7 +313,7 @@
       "primary_key": [
         "dict_id"
       ],
-      "seed_rows": 11,
+      "seed_rows": 8,
       "ddl_sha256": "8c7426533ecb452957da972337c53f8591fef2ae3fad021c209b1106cf94d22c"
     },
     {
@@ -959,32 +378,6 @@
     },
     {
       "database": "hk",
-      "table": "sys_job",
-      "category": "99_历史调度兼容",
-      "comment": "定时任务调度表",
-      "columns": 13,
-      "primary_key": [
-        "job_id",
-        "job_name",
-        "job_group"
-      ],
-      "seed_rows": 0,
-      "ddl_sha256": "e5c4b2a186d7e7c0d8ad251923c9ca06c21f4bc0c74853cd8c3adc767ca716a9"
-    },
-    {
-      "database": "hk",
-      "table": "sys_job_log",
-      "category": "99_历史调度兼容",
-      "comment": "定时任务调度日志表",
-      "columns": 10,
-      "primary_key": [
-        "job_log_id"
-      ],
-      "seed_rows": 0,
-      "ddl_sha256": "314618ad503a06619c1eea4b84d0817674e6196ca5bee6cd115434e632452998"
-    },
-    {
-      "database": "hk",
       "table": "sys_logininfor",
       "category": "04_公共日志",
       "comment": "系统访问记录",
@@ -1004,7 +397,7 @@
       "primary_key": [
         "menu_id"
       ],
-      "seed_rows": 17,
+      "seed_rows": 15,
       "ddl_sha256": "e16f75612950bd32abc0bab3106b8466b109ca59ebbe3fd2fbbacc10154c7f3f"
     },
     {
@@ -1017,7 +410,7 @@
         "menu_id",
         "page_id"
       ],
-      "seed_rows": 82,
+      "seed_rows": 73,
       "ddl_sha256": "08834a0cdc574e6142be2e4cfb79dc674b3ba4619bdbaebed4d231a155aa6a31"
     },
     {
@@ -1053,7 +446,7 @@
       "primary_key": [
         "template_id"
       ],
-      "seed_rows": 3,
+      "seed_rows": 0,
       "ddl_sha256": "cefda2ab39b8c34a687f80a01c336bd719f6ae85aa787c2abe5f7b7edb4ae8d1"
     },
     {
@@ -1101,7 +494,7 @@
       "primary_key": [
         "page_id"
       ],
-      "seed_rows": 84,
+      "seed_rows": 75,
       "ddl_sha256": "209d17651b32d131987164a321d76991e69c3c5d66ee96ecc456afd22e20953b"
     },
     {
@@ -1250,7 +643,7 @@
         "system_id",
         "menu_id"
       ],
-      "seed_rows": 19,
+      "seed_rows": 16,
       "ddl_sha256": "fc2a35ba17bd772617318ad06d073ec783202a78dbd562e7483dbba40caf9ef0"
     },
     {
@@ -1350,90 +743,6 @@
       ],
       "seed_rows": 0,
       "ddl_sha256": "73757feb9249ce3dcd31e20981032d235c7b758bd84af1e80b2c766309ef323e"
-    },
-    {
-      "database": "hk",
-      "table": "wf_application",
-      "category": "08_工作流业务",
-      "comment": "工作流申请",
-      "columns": 26,
-      "primary_key": [
-        "id"
-      ],
-      "seed_rows": 0,
-      "ddl_sha256": "3567cec1b773bada16a990726d8a9107b641ac2787c1def11e6fe11ef33e2ebd"
-    },
-    {
-      "database": "hk",
-      "table": "wf_application_data",
-      "category": "08_工作流业务",
-      "comment": "工作流申请字段数据快照",
-      "columns": 17,
-      "primary_key": [
-        "id"
-      ],
-      "seed_rows": 0,
-      "ddl_sha256": "10e50054f0e938885a43b0d6b73ea322ac8090edfcf3d769ffa2095c22b222d9"
-    },
-    {
-      "database": "hk",
-      "table": "wf_business_definition",
-      "category": "08_工作流业务",
-      "comment": "工作流业务定义",
-      "columns": 14,
-      "primary_key": [
-        "id"
-      ],
-      "seed_rows": 0,
-      "ddl_sha256": "41051dfa959564ff25bdf4881350ce23c1b5b2591073eceb5d0fb0b16d641485"
-    },
-    {
-      "database": "hk",
-      "table": "wf_event_outbox",
-      "category": "08_工作流业务",
-      "comment": "工作流事件发件箱",
-      "columns": 17,
-      "primary_key": [
-        "id"
-      ],
-      "seed_rows": 0,
-      "ddl_sha256": "230d870e80776def97ac27b28df91207248a4d592dce84c6ec526e75b55ffec5"
-    },
-    {
-      "database": "hk",
-      "table": "wf_form_version",
-      "category": "08_工作流业务",
-      "comment": "工作流表单版本",
-      "columns": 14,
-      "primary_key": [
-        "id"
-      ],
-      "seed_rows": 0,
-      "ddl_sha256": "da00449308fa56ffda13d72f13f1c84268e6db6438adc2b20565d83d48c088cf"
-    },
-    {
-      "database": "hk",
-      "table": "wf_operation_log",
-      "category": "08_工作流业务",
-      "comment": "工作流操作日志",
-      "columns": 18,
-      "primary_key": [
-        "id"
-      ],
-      "seed_rows": 0,
-      "ddl_sha256": "039bfeeee3bbc3b5f3600e1bc7c8d21aa9a7d8171878f5d49f68a710b5f071e8"
-    },
-    {
-      "database": "hk",
-      "table": "wf_process_version",
-      "category": "08_工作流业务",
-      "comment": "工作流流程版本",
-      "columns": 17,
-      "primary_key": [
-        "id"
-      ],
-      "seed_rows": 0,
-      "ddl_sha256": "2c2a3115eaf71a79b1105ac3a861c85eb049cd5597e8054114405ac599be6224"
     },
     {
       "database": "hk-basic",
@@ -1756,5 +1065,6 @@
       "ddl_sha256": "5a8ded0e79e30785cdfa774297a50765af866edd593a89bb71d561374e75625e"
     }
   ],
-  "mysql_version": "8.0.46"
+  "mysql_version": "8.0.46",
+  "branch_updated_date": "2026-10-19"
 }

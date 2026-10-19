@@ -36,7 +36,6 @@
         <transmittable-thread-local.version>2.14.5</transmittable-thread-local.version>
         <mapstruct.version>1.6.3</mapstruct.version>
         <lombok-mapstruct-binding.version>0.2.0</lombok-mapstruct-binding.version>
-        <flowable.version>7.2.0</flowable.version>
     </properties>
 
     <!-- 依赖声明 -->
@@ -247,38 +246,7 @@
                 <artifactId>hk-api-basic-data</artifactId>
                 <version>${hk.version}</version>
             </dependency>
-            <dependency>
-                <groupId>com.hk</groupId>
-                <artifactId>hk-api-workflow</artifactId>
-                <version>${hk.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.hk</groupId>
-                <artifactId>hk-workflow-core</artifactId>
-                <version>${hk.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.hk</groupId>
-                <artifactId>hk-workflow-client-starter</artifactId>
-                <version>${hk.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.hk</groupId>
-                <artifactId>hk-workflow-service</artifactId>
-                <version>${hk.version}</version>
-            </dependency>
 
-            <!-- Flowable 工作流引擎 -->
-            <dependency>
-                <groupId>org.flowable</groupId>
-                <artifactId>flowable-engine</artifactId>
-                <version>${flowable.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>org.flowable</groupId>
-                <artifactId>flowable-spring</artifactId>
-                <version>${flowable.version}</version>
-            </dependency>
             <dependency>
                 <groupId>com.hk</groupId>
                 <artifactId>hk-common-message-core</artifactId>
@@ -326,11 +294,9 @@
         <module>hk-common</module>
         <module>hk-integration</module>
         <module>hk-system</module>
-        <module>hk-job</module>
         <module>hk-basic-data</module>
         <module>hk-demand</module>
         <module>hk-algorithm</module>
-        <module>hk-workflow</module>
     </modules>
     <packaging>pom</packaging>
 

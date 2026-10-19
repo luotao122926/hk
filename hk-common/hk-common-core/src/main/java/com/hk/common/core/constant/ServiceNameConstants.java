@@ -36,14 +36,4 @@ public class ServiceNameConstants {
      */
     public static final String DEMAND_SERVICE = "demand";
 
-    /**
-     * 任务服务的 serviceid。
-     */
-    public static final String JOB_SERVICE = "job";
-
-    /**
-     * 中心工作流服务的 serviceid。
-     */
-    public static final String WORKFLOW_SERVICE = "workflow";
-
 }

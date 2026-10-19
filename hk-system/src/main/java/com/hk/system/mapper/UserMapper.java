@@ -2,9 +2,7 @@ package com.hk.system.mapper;
 
 import com.hk.common.core.mybatis.mapper.BatchMapper;
 import com.hk.system.api.domain.dto.UserDTO;
-import com.hk.system.api.domain.dto.WorkflowOrganizationQuery;
 import com.hk.system.api.domain.vo.UserVO;
-import com.hk.system.api.domain.vo.WorkflowOrganizationUserVO;
 import com.hk.system.domain.User;
 import org.apache.ibatis.annotations.Param;
 
@@ -16,14 +14,6 @@ import java.util.List;
  * @author hk
  */
 public interface UserMapper extends BatchMapper<User> {
-
-    /**
-     * 按工作流组织规则查询有效用户。
-     *
-     * @param query 工作流组织目录查询条件
-     * @return 有效用户列表
-     */
-    List<WorkflowOrganizationUserVO> selectWorkflowOrganizationUsers(WorkflowOrganizationQuery query);
 
     /**
      * 根据条件分页查询用户列表

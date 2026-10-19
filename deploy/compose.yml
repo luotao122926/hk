@@ -100,34 +100,6 @@ services:
       - ./runtime/integration/logs:/app/logs
       - ./runtime/integration/work:/app/work
       - ./runtime/integration/files:/app/files
-  job:
-    <<: *backend
-    image: hk/job:${IMAGE_TAG:-latest}
-    build:
-      context: ..
-      dockerfile: deploy/backend/job/Dockerfile
-    environment:
-      <<: *environment
-      PORT: "8205"
-    volumes:
-      - ./backend/job/config:/app/config:ro
-      - ./runtime/job/logs:/app/logs
-      - ./runtime/job/work:/app/work
-      - ./runtime/job/files:/app/files
-  workflow:
-    <<: *backend
-    image: hk/workflow:${IMAGE_TAG:-latest}
-    build:
-      context: ..
-      dockerfile: deploy/backend/workflow/Dockerfile
-    environment:
-      <<: *environment
-      PORT: "8207"
-    volumes:
-      - ./backend/workflow/config:/app/config:ro
-      - ./runtime/workflow/logs:/app/logs
-      - ./runtime/workflow/work:/app/work
-      - ./runtime/workflow/files:/app/files
   gateway:
     <<: *backend
     image: hk/gateway:${IMAGE_TAG:-latest}

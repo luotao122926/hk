@@ -7,9 +7,7 @@ const workspaces = [
     '@hk/auth',
     '@hk/demand',
     '@hk/basic-data',
-    '@hk/system',
-    '@hk/job',
-    '@hk/workflow'
+    '@hk/system'
 ]
 
 for (const workspace of workspaces) {

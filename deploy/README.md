@@ -1,7 +1,7 @@
 # HK 分模块 JAR 与 Docker 部署
 
 本目录提供两种 Linux 部署方式：直接运行构建后的 Spring Boot JAR，或者把同一份 JAR 放进 Docker 镜像。Docker
-不在镜像内编译源码。公共组件、Feign API、job-core、workflow-core 等依赖库随业务 JAR 打包，不作为独立进程启动。旧 docker/
+不在镜像内编译源码。公共组件、Feign API 等依赖库随业务 JAR 打包，不作为独立进程启动。旧 docker/
 目录不属于这套新流程。
 
 ## 模块清单
@@ -14,11 +14,9 @@
 | 需求     | hk-demand                       | demand      | 8208 |
 | 算法     | hk-algorithm                    | algorithm   | 8206 |
 | 第三方对接  | hk-integration                  | integration | 8209 |
-| 任务调度中心 | hk-job/hk-job-admin             | job         | 8205 |
-| 工作流    | hk-workflow/hk-workflow-service | workflow    | 8207 |
 | 网关     | hk-gateway                      | gateway     | 9999 |
 
-原配置 demand/job 同为 8205，integration/workflow 同为 8207，本方案仅通过启动参数覆盖冲突端口。检查 Nacos 中是否还有显式
+部署脚本将 demand、integration 的端口分别设为 8208、8209。检查 Nacos 中是否还有显式
 URL、外部调用方端口配置需要同步；按服务名负载均衡的调用不需要改服务名。PORT 可以在宿主机的服务环境文件中覆盖；Docker 修改对应
 Compose environment.PORT。
 
@@ -28,8 +26,6 @@ Compose environment.PORT。
 | auth       | apps/auth/dist       | /hk/auth/       |
 | system     | apps/system/dist     | /hk/system/     |
 | basic-data | apps/basic-data/dist | /hk/basic-data/ |
-| job        | apps/job/dist        | /hk/job/        |
-| workflow   | apps/workflow/dist   | /hk/workflow/   |
 | demand     | apps/demand/dist     | /hk/demand/     |
 
 demand 当前没有 package.json/源码，脚本使用已有 dist，并检查 index.html。不能为该产物重新注入编译期环境变量。algorithm/integration
@@ -65,7 +61,7 @@ service.env。
 
 算法执行文件、输入输出目录、文件存储本地路径要指向实际 Linux 路径。Docker 将 work/files/logs 分别挂载在
 /app/work、/app/files、/app/logs；算法文件可放在对应宿主机 runtime/algorithm/work。Windows exe 不能直接在 Linux
-执行，必须提供适配平台的算法程序与命令。job 执行器若绑定额外监听端口（如 9201），同机各服务必须使用不同的执行器端口，并填写可达的注册地址。
+执行，必须提供适配平台的算法程序与命令。
 
 ## 2. 分模块构建
 
@@ -74,7 +70,7 @@ bash deploy/build-backend.sh                         # 全部后端，默认执�
 bash deploy/build-backend.sh system                 # 单独 system，同时构建 Maven 依赖
 bash deploy/build-backend.sh auth gateway            # 指定多个后端
 SKIP_TESTS=true bash deploy/build-backend.sh system   # 显式跳过测试
-bash deploy/build-frontend.sh                        # 六个源码模块 + demand 现成产物
+bash deploy/build-frontend.sh                        # 四个源码模块 + demand 现成产物
 bash deploy/frontend/system/build.sh                 # 单独构建 system
 UI_MODE=prod bash deploy/build-frontend.sh platform auth
 ```
@@ -105,7 +101,7 @@ chmod +x run.sh backend/*/run.sh
 ./backend/gateway/run.sh stop    # 模块入口：停止 gateway
 ```
 
-启动顺序为 system → auth → basic-data → demand → algorithm → integration → job → workflow → gateway；停止顺序相反。基础设施必须事先启动。
+启动顺序为 system → auth → basic-data → demand → algorithm → integration → gateway；停止顺序相反。基础设施必须事先启动。
 每个模块的 run.sh 都是完整的 Linux 脚本，直接通过 nohup java -jar 启动服务，不调用 Docker，也不转调公共运行脚本。优先读取同目录
 {实际JAR文件名}；不存在时兼容 deploy/artifacts/backend/{服务名}/{实际JAR文件名}。日志写入实际 JAR 所在目录的
 log/console-yyyy-MM-dd HH:mm:ss.log，标准输出和错误输出同时保存；应用日志通过 LOG_HOME、logging.file.path 指向同一 log
@@ -149,7 +145,7 @@ Nginx；只需更新某个前端源码时，独立打包该模块后重建 front
 
 ```bash
 bash deploy/docker.sh build
-bash deploy/docker.sh up system auth basic-data demand algorithm integration job workflow
+bash deploy/docker.sh up system auth basic-data demand algorithm integration
 # 确认业务服务成功注册后：
 bash deploy/docker.sh up gateway frontend
 bash deploy/docker.sh status
@@ -171,16 +167,16 @@ backend 环境 JVM 选项通过 JAVA_TOOL_OPTIONS（默认 -Xms256m -Xmx1024m）
 每个服务的 runtime/{模块}/logs、work、files 保存在宿主机；文件服务器地址等仍由外部配置提供。容器以默认用户运行，生产环境可按已有文件权限规范调整
 UID。
 Linux host 网络让 Nacos 注册的主机端口可直接访问；多网卡环境应配置实际可达的 discovery IP，而非回环地址。网络与防火墙同时需要允许
-Nacos、MQ 和任务执行器的实际通信端口。
+Nacos 和 MQ 的实际通信端口。
 前端容器使用 8088，不能与宿主机 Nginx 的 8088 同时启动；两种部署方式也不能同时占用相同后端端口。
 
 ## 5. 启动后核验
 
 1. 查看每个模块日志，无数据库、Redis、Nacos、MQ 连接错误。
 2. Nacos 服务列表包含上述服务名，IP/端口与部署方案一致。
-3. 从实际用户网络打开 /hk/，登录后访问系统、基础数据、job、workflow 等页面并刷新。
+3. 从实际用户网络打开 /hk/，登录后访问系统、基础数据 等页面并刷新。
 4. 浏览器接口走 /hk/api/，不应把前端页面路径代理到后端。
-5. job 触发已有任务并查看日志；algorithm 使用 Linux 可执行程序测试输入输出、配置上传路径。
+5. algorithm 使用 Linux 可执行程序测试输入输出、配置上传路径。
 6. 退出前核对运行目录日志轮转与磁盘保留策略。Docker 控制台已设大小轮转，宿主机控制台及应用文件日志须交由运维清理策略管理。
 
 脚本只生成部署文件和产物，不自动向服务器发布、不替换数据库或配置中心内容。

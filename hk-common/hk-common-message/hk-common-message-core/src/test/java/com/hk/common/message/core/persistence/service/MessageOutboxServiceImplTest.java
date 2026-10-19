@@ -35,7 +35,7 @@ class MessageOutboxServiceImplTest {
         MessageEnvelope envelope = MessageEnvelope.builder()
                 .deliveryId("delivery-1")
                 .messageId("message-1")
-                .businessType("WORKFLOW_NOTIFICATION")
+                .businessType("SYSTEM_NOTIFICATION")
                 .channel(MessageChannelType.MAIL)
                 .sendType("smtp")
                 .receivers(List.of("100", "200"))

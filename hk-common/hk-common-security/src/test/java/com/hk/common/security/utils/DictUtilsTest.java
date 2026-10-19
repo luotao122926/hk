@@ -25,8 +25,8 @@ class DictUtilsTest {
     @Test
     void shouldRejectLegacyArrayListCache() {
         Map<String, Object> option = new LinkedHashMap<>();
-        option.put("label", "采购流程");
-        option.put("value", "PURCHASE");
+        option.put("label", "系统用户");
+        option.put("value", "USER");
         List<Map<String, Object>> cache = new ArrayList<>();
         cache.add(option);
 
@@ -41,20 +41,20 @@ class DictUtilsTest {
     @Test
     void shouldConvertDictionaryCacheObject() {
         Map<String, Object> option = new LinkedHashMap<>();
-        option.put("dictLabel", "采购流程");
-        option.put("dictValue", "PURCHASE");
+        option.put("dictLabel", "系统用户");
+        option.put("dictValue", "USER");
         Map<String, Object> cache = new LinkedHashMap<>();
         cache.put("dictId", 1L);
-        cache.put("dictName", "工作流业务类型");
-        cache.put("dictType", "workflow_business_type");
+        cache.put("dictName", "系统用户类型");
+        cache.put("dictType", "sys_user_type");
         cache.put("dictDataList", List.of(option));
 
         DictCacheVO result = DictUtils.convertCache(cache);
 
         assertEquals(1L, result.getDictId());
-        assertEquals("工作流业务类型", result.getDictName());
-        assertEquals("workflow_business_type", result.getDictType());
+        assertEquals("系统用户类型", result.getDictName());
+        assertEquals("sys_user_type", result.getDictType());
         assertEquals(1, result.getDictDataList().size());
-        assertEquals("PURCHASE", result.getDictDataList().get(0).getDictValue());
+        assertEquals("USER", result.getDictDataList().get(0).getDictValue());
     }
 }

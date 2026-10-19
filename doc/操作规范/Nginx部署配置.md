@@ -14,8 +14,6 @@
 | `/hk/auth/` 及其页面路由                           | `/opt/hk/ui/hk/auth/index.html`       |
 | `/hk/system/` 及其页面路由                         | `/opt/hk/ui/hk/system/index.html`     |
 | `/hk/basic-data/` 及其页面路由                     | `/opt/hk/ui/hk/basic-data/index.html` |
-| `/hk/job/` 及其页面路由                            | `/opt/hk/ui/hk/job/index.html`        |
-| `/hk/workflow/` 及其页面路由                       | `/opt/hk/ui/hk/workflow/index.html`   |
 | `/hk/demand/` 及其页面路由                         | `/opt/hk/ui/hk/demand/index.html`     |
 | `/hk/api/<服务名>/...`                          | 网关 `http://127.0.0.1:9999/<服务名>/...`  |
 
@@ -59,8 +57,6 @@ WEB_ROOT=/opt/hk/ui bash deploy/frontend/run.sh
     ├── auth/{index.html,assets/}
     ├── system/{index.html,assets/}
     ├── basic-data/{index.html,assets/}
-    ├── job/{index.html,assets/}
-    ├── workflow/{index.html,assets/}
     └── demand/{index.html,assets/}
 ```
 
@@ -114,7 +110,6 @@ curl -I 'http://192.168.164.69:8088/hk/organizations?systemId=100&menuId=2072&pa
 
 # 独立应用的 history 路由：应返回对应应用入口。
 curl -I 'http://192.168.164.69:8088/hk/auth/login'
-curl -I 'http://192.168.164.69:8088/hk/workflow/route-refresh-check'
 
 # 缺失的构建资源：应返回 404，不应返回 HTML 或 500。
 curl -I 'http://192.168.164.69:8088/hk/assets/not-exist.js'

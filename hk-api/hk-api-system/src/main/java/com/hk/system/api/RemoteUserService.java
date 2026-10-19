@@ -4,13 +4,10 @@ import com.hk.common.core.constant.SecurityConstants;
 import com.hk.common.core.constant.ServiceNameConstants;
 import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.system.api.domain.dto.UserDTO;
-import com.hk.system.api.domain.dto.WorkflowOrganizationQuery;
-import com.hk.system.api.domain.vo.WorkflowOrganizationUserVO;
 import com.hk.system.api.model.LoginUser;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
 
 /**
  * 用户服务
@@ -19,18 +16,6 @@ import java.util.List;
  */
 @FeignClient(contextId = "remoteUserService", value = ServiceNameConstants.SYSTEM_SERVICE)
 public interface RemoteUserService {
-
-    /**
-     * 按工作流核心规则查询有效审批人。
-     *
-     * @param query  工作流组织目录查询条件
-     * @param source 请求来源
-     * @return 有效审批人列表
-     */
-    @PostMapping("/user/workflow-organization/resolve")
-    AjaxResult<List<WorkflowOrganizationUserVO>> resolveWorkflowOrganization(
-            @RequestBody WorkflowOrganizationQuery query,
-            @RequestHeader(SecurityConstants.FROM_SOURCE) String source);
 
     /**
      * 通过用户名查询用户信息

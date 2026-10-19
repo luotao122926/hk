@@ -309,78 +309,6 @@ SELECT 7,
 INSERT INTO `sys_dict_data` (`dict_code`, `dict_sort`, `dict_label`, `dict_value`, `dict_type`, `css_class`,
                              `list_class`, `is_default`, `status`, `create_by`, `create_time`, `update_by`,
                              `update_time`, `remark`)
-SELECT 8,
-       1,
-       '正常',
-       '0',
-       'sys_job_status',
-       '',
-       'primary',
-       'Y',
-       '0',
-       'admin',
-       '2026-07-09 15:34:55',
-       '',
-       NULL,
-       '正常状态' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_data` WHERE `dict_code` <=> 8);
-
-INSERT INTO `sys_dict_data` (`dict_code`, `dict_sort`, `dict_label`, `dict_value`, `dict_type`, `css_class`,
-                             `list_class`, `is_default`, `status`, `create_by`, `create_time`, `update_by`,
-                             `update_time`, `remark`)
-SELECT 9,
-       2,
-       '暂停',
-       '1',
-       'sys_job_status',
-       '',
-       'danger',
-       'N',
-       '0',
-       'admin',
-       '2026-07-09 15:34:55',
-       '',
-       NULL,
-       '停用状态' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_data` WHERE `dict_code` <=> 9);
-
-INSERT INTO `sys_dict_data` (`dict_code`, `dict_sort`, `dict_label`, `dict_value`, `dict_type`, `css_class`,
-                             `list_class`, `is_default`, `status`, `create_by`, `create_time`, `update_by`,
-                             `update_time`, `remark`)
-SELECT 10,
-       1,
-       '默认',
-       'DEFAULT',
-       'sys_job_group',
-       '',
-       '',
-       'Y',
-       '0',
-       'admin',
-       '2026-07-09 15:34:55',
-       '',
-       NULL,
-       '默认分组' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_data` WHERE `dict_code` <=> 10);
-
-INSERT INTO `sys_dict_data` (`dict_code`, `dict_sort`, `dict_label`, `dict_value`, `dict_type`, `css_class`,
-                             `list_class`, `is_default`, `status`, `create_by`, `create_time`, `update_by`,
-                             `update_time`, `remark`)
-SELECT 11,
-       2,
-       '系统',
-       'SYSTEM',
-       'sys_job_group',
-       '',
-       '',
-       'N',
-       '0',
-       'admin',
-       '2026-07-09 15:34:55',
-       '',
-       NULL,
-       '系统分组' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_data` WHERE `dict_code` <=> 11);
-
-INSERT INTO `sys_dict_data` (`dict_code`, `dict_sort`, `dict_label`, `dict_value`, `dict_type`, `css_class`,
-                             `list_class`, `is_default`, `status`, `create_by`, `create_time`, `update_by`,
-                             `update_time`, `remark`)
 SELECT 12,
        1,
        '是',
@@ -702,114 +630,6 @@ SELECT 29,
        NULL,
        '停用状态' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_data` WHERE `dict_code` <=> 29);
 
-INSERT INTO `sys_dict_data` (`dict_code`, `dict_sort`, `dict_label`, `dict_value`, `dict_type`, `css_class`,
-                             `list_class`, `is_default`, `status`, `create_by`, `create_time`, `update_by`,
-                             `update_time`, `remark`)
-SELECT 100,
-       0,
-       '系统',
-       'system',
-       'workflow_business_type',
-       '',
-       'default',
-       'Y',
-       '0',
-       'admin',
-       '2026-09-29 16:11:58',
-       'admin',
-       '2026-09-29 16:11:58',
-       '' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_data` WHERE `dict_code` <=> 100);
-
-INSERT INTO `sys_dict_data` (`dict_code`, `dict_sort`, `dict_label`, `dict_value`, `dict_type`, `css_class`,
-                             `list_class`, `is_default`, `status`, `create_by`, `create_time`, `update_by`,
-                             `update_time`, `remark`)
-SELECT 101,
-       0,
-       '需求',
-       'demand',
-       'workflow_business_type',
-       '',
-       'default',
-       'N',
-       '0',
-       'admin',
-       '2026-09-29 16:12:12',
-       'admin',
-       '2026-09-29 16:12:12',
-       '' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_data` WHERE `dict_code` <=> 101);
-
-INSERT INTO `sys_dict_data` (`dict_code`, `dict_sort`, `dict_label`, `dict_value`, `dict_type`, `css_class`,
-                             `list_class`, `is_default`, `status`, `create_by`, `create_time`, `update_by`,
-                             `update_time`, `remark`)
-SELECT 102,
-       0,
-       '基础数据',
-       'basic-data',
-       'workflow_business_type',
-       '',
-       'default',
-       'N',
-       '0',
-       'admin',
-       '2026-09-29 16:12:35',
-       'admin',
-       '2026-09-29 16:12:35',
-       '' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_data` WHERE `dict_code` <=> 102);
-
-INSERT INTO `sys_dict_data` (`dict_code`, `dict_sort`, `dict_label`, `dict_value`, `dict_type`, `css_class`,
-                             `list_class`, `is_default`, `status`, `create_by`, `create_time`, `update_by`,
-                             `update_time`, `remark`)
-SELECT 103,
-       0,
-       '三方接口',
-       'integration',
-       'workflow_business_type',
-       '',
-       'default',
-       'N',
-       '0',
-       'admin',
-       '2026-09-29 16:13:16',
-       'admin',
-       '2026-09-29 16:13:16',
-       '' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_data` WHERE `dict_code` <=> 103);
-
-INSERT INTO `sys_dict_data` (`dict_code`, `dict_sort`, `dict_label`, `dict_value`, `dict_type`, `css_class`,
-                             `list_class`, `is_default`, `status`, `create_by`, `create_time`, `update_by`,
-                             `update_time`, `remark`)
-SELECT 104,
-       0,
-       '定时任务',
-       'job',
-       'workflow_business_type',
-       '',
-       'default',
-       'N',
-       '0',
-       'admin',
-       '2026-09-29 16:13:29',
-       'admin',
-       '2026-09-29 16:13:29',
-       '' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_data` WHERE `dict_code` <=> 104);
-
-INSERT INTO `sys_dict_data` (`dict_code`, `dict_sort`, `dict_label`, `dict_value`, `dict_type`, `css_class`,
-                             `list_class`, `is_default`, `status`, `create_by`, `create_time`, `update_by`,
-                             `update_time`, `remark`)
-SELECT 105,
-       0,
-       '算法',
-       'algorithm',
-       'workflow_business_type',
-       '',
-       'default',
-       'N',
-       '0',
-       'admin',
-       '2026-09-29 16:13:46',
-       'admin',
-       '2026-09-29 16:13:46',
-       '' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_data` WHERE `dict_code` <=> 105);
-
 INSERT INTO `sys_dict_type` (`dict_id`, `dict_name`, `dict_type`, `status`, `create_by`, `create_time`, `update_by`,
                              `update_time`, `remark`)
 SELECT 1,
@@ -845,30 +665,6 @@ SELECT 3,
        '',
        NULL,
        '系统开关列表' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_type` WHERE `dict_id` <=> 3);
-
-INSERT INTO `sys_dict_type` (`dict_id`, `dict_name`, `dict_type`, `status`, `create_by`, `create_time`, `update_by`,
-                             `update_time`, `remark`)
-SELECT 4,
-       '任务状态',
-       'sys_job_status',
-       '0',
-       'admin',
-       '2026-07-09 15:34:54',
-       '',
-       NULL,
-       '任务状态列表' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_type` WHERE `dict_id` <=> 4);
-
-INSERT INTO `sys_dict_type` (`dict_id`, `dict_name`, `dict_type`, `status`, `create_by`, `create_time`, `update_by`,
-                             `update_time`, `remark`)
-SELECT 5,
-       '任务分组',
-       'sys_job_group',
-       '0',
-       'admin',
-       '2026-07-09 15:34:54',
-       '',
-       NULL,
-       '任务分组列表' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_type` WHERE `dict_id` <=> 5);
 
 INSERT INTO `sys_dict_type` (`dict_id`, `dict_name`, `dict_type`, `status`, `create_by`, `create_time`, `update_by`,
                              `update_time`, `remark`)
@@ -929,17 +725,5 @@ SELECT 10,
        '',
        NULL,
        '登录状态列表' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_type` WHERE `dict_id` <=> 10);
-
-INSERT INTO `sys_dict_type` (`dict_id`, `dict_name`, `dict_type`, `status`, `create_by`, `create_time`, `update_by`,
-                             `update_time`, `remark`)
-SELECT 100,
-       '工作流业务类型',
-       'workflow_business_type',
-       '0',
-       'system',
-       '2026-09-29 16:05:20',
-       '',
-       NULL,
-       '流程定义业务类型下拉选项' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_type` WHERE `dict_id` <=> 100);
 
 COMMIT;

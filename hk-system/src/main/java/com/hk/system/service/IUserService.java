@@ -3,9 +3,7 @@ package com.hk.system.service;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.system.api.domain.dto.UserDTO;
-import com.hk.system.api.domain.dto.WorkflowOrganizationQuery;
 import com.hk.system.api.domain.vo.UserVO;
-import com.hk.system.api.domain.vo.WorkflowOrganizationUserVO;
 import com.hk.system.domain.User;
 
 import java.util.List;
@@ -16,14 +14,6 @@ import java.util.List;
  * @author hk
  */
 public interface IUserService extends IService<User> {
-
-    /**
-     * 解析工作流核心审批规则需要的有效用户。
-     *
-     * @param query 工作流组织目录查询条件
-     * @return 有效用户列表
-     */
-    List<WorkflowOrganizationUserVO> resolveWorkflowOrganization(WorkflowOrganizationQuery query);
 
     /**
      * 根据条件分页查询用户列表
