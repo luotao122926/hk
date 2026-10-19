@@ -13,6 +13,7 @@ export interface PermissionSidebarMenuEntry {
     depth: number
     ancestorIds: string[]
     pages: PermissionSidebarPageEntry[]
+    children: PermissionSidebarMenuEntry[]
 }
 
 export interface PermissionSidebarSearchItem {
@@ -101,18 +102,40 @@ export function usePermissionSidebarTree(options: UsePermissionSidebarTreeOption
     const collapsedMenus = reactive<Record<string, boolean>>({})
     const collapsedPages = reactive<Record<string, boolean>>({})
 
-    const visibleMenus = computed<PermissionSidebarMenuEntry[]>(() => indexMenus(toValue(options.menus) || [])
-        .filter(({depth, ancestors}) => options.collapsed.value
-            ? depth === 0
-            : ancestors.every((ancestor) => !collapsedMenus[String(ancestor.menuId)]))
+    // 权限数据变化时才构建层级及页面索引，展开状态不参与此计算。
+    const menuIndex = computed<PermissionSidebarMenuEntry[]>(() => indexMenus(toValue(options.menus) || [])
         .map(({menu, depth, ancestors}) => ({
             menu,
             depth,
             ancestorIds: ancestors.map((ancestor) => String(ancestor.menuId)),
-            pages: buildPageEntries(menu.pages || []).filter((entry) =>
-                !options.collapsed.value
-                && entry.ancestorIds.every((ancestorId) => !collapsedPages[ancestorId]))
+            pages: buildPageEntries(menu.pages || []),
+            children: []
         })))
+    const menuTree = computed(() => {
+        const entries = menuIndex.value
+        const byId = new Map(entries.map((entry) => [String(entry.menu.menuId), entry]))
+        const roots: PermissionSidebarMenuEntry[] = []
+        for (const entry of entries) {
+            const parentId = entry.ancestorIds[entry.ancestorIds.length - 1]
+            const parent = parentId ? byId.get(parentId) : undefined
+            if (parent) {
+                parent.children.push(entry)
+            } else {
+                roots.push(entry)
+            }
+        }
+        return roots
+    })
+
+    function visiblePages(entry: PermissionSidebarMenuEntry) {
+        return entry.pages.filter((item) => item.ancestorIds.every((id) => !collapsedPages[id]))
+    }
+
+    const visibleMenus = computed(() => menuIndex.value
+        .filter((entry) => options.collapsed.value
+            ? entry.depth === 0
+            : entry.ancestorIds.every((id) => !collapsedMenus[id]))
+        .map((entry) => ({...entry, pages: options.collapsed.value ? [] : visiblePages(entry)})))
 
     function isMenuCollapsed(menu: PermissionMenu) {
         return Boolean(collapsedMenus[String(menu.menuId)])
@@ -143,6 +166,8 @@ export function usePermissionSidebarTree(options: UsePermissionSidebarTreeOption
     }
 
     return {
+        menuTree,
+        visiblePages,
         visibleMenus,
         isMenuCollapsed,
         toggleMenu,

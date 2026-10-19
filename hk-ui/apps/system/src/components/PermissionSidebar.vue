@@ -2,7 +2,7 @@
 import {computed, nextTick, onBeforeUnmount, onMounted, reactive, shallowRef} from 'vue'
 import {RouterLink, useRouter} from 'vue-router'
 import type {FavoritePage} from '@hk/core'
-import {SidebarCollapseButton, usePermissionSidebarTree} from '@hk/ui'
+import {SidebarCollapseButton, SidebarMenuTree, usePermissionSidebarTree} from '@hk/ui'
 import SystemIcon from './SystemIcon.vue'
 import {permissionPageLocation, usePermissionNavigation} from '../composables/usePermissionNavigation'
 import SystemFavoritePages from './SystemFavoritePages.vue'
@@ -25,7 +25,8 @@ const {
   mutatingKey
 } = useSystemFavorites()
 const {
-  visibleMenus,
+  menuTree,
+  visiblePages,
   isMenuCollapsed,
   toggleMenu,
   isPageCollapsed,
@@ -138,12 +139,14 @@ onBeforeUnmount(() => {
           :loading="favoritesLoading"
           @contextmenu="handleFavoriteContextMenu"
       />
-      <section
-          v-for="entry in visibleMenus"
+      <SidebarMenuTree
+          v-for="entry in menuTree"
           :key="entry.menu.menuId"
-          :style="{ '--permission-menu-depth': entry.depth }"
-          class="permission-menu"
+          :entry="entry"
+          :collapsed="collapsed"
+          :is-menu-collapsed="isMenuCollapsed"
       >
+        <template #trigger="{entry}">
         <button
             :aria-expanded="!isMenuCollapsed(entry.menu)"
             :title="collapsed ? entry.menu.name : undefined"
@@ -155,11 +158,11 @@ onBeforeUnmount(() => {
           <span class="permission-menu__title">{{ entry.menu.name }}</span>
           <span :class="{ 'is-collapsed': isMenuCollapsed(entry.menu) }" class="permission-menu__chevron">⌄</span>
         </button>
-
-        <Transition name="permission-submenu">
-          <div v-show="!collapsed && !isMenuCollapsed(entry.menu)" class="permission-menu__pages">
+        </template>
+        <template #pages="{entry}">
+          <div v-if="entry.pages.length" class="permission-menu__pages">
             <div
-                v-for="item in entry.pages"
+                v-for="item in visiblePages(entry)"
                 :key="item.page.pageId"
                 :class="{
                   'permission-page-row--child': item.depth > 0,
@@ -195,9 +198,9 @@ onBeforeUnmount(() => {
               </button>
             </div>
           </div>
-        </Transition>
-      </section>
-      <p v-if="!visibleMenus.length" class="permission-sidebar__empty">暂无可访问页面</p>
+        </template>
+      </SidebarMenuTree>
+      <p v-if="!menuTree.length" class="permission-sidebar__empty">暂无可访问页面</p>
     </nav>
   </aside>
 
@@ -266,12 +269,6 @@ onBeforeUnmount(() => {
   scrollbar-color: rgba(148, 163, 184, 0.42) transparent;
 }
 
-.permission-menu {
-  display: grid;
-  gap: 6px;
-  margin-bottom: 10px;
-}
-
 .permission-menu__trigger {
   width: 100%;
   min-height: 46px !important;
@@ -280,7 +277,7 @@ onBeforeUnmount(() => {
   grid-template-columns: 30px 1fr 18px;
   align-items: center;
   gap: 10px;
-  padding: 0 10px !important;
+  padding: 0 10px 0 calc(10px + var(--sidebar-menu-depth, 0) * 14px) !important;
   border: 0;
   border-radius: 14px !important;
   background: transparent;
@@ -322,6 +319,7 @@ onBeforeUnmount(() => {
   display: grid;
   gap: 4px;
   padding-left: 16px;
+  padding-top: 6px;
 }
 
 .permission-page-row {
@@ -352,7 +350,7 @@ onBeforeUnmount(() => {
   align-items: center;
   gap: 10px;
   min-height: 38px;
-  padding: 0 10px 0 calc(10px + var(--permission-menu-depth, 0) * 14px);
+  padding: 0 10px 0 calc(10px + var(--sidebar-menu-depth, 0) * 14px);
   border-radius: 12px;
   color: var(--hk-sidebar-text-soft, rgba(219, 234, 254, .68));
   font-size: 13px;
@@ -438,29 +436,15 @@ onBeforeUnmount(() => {
   font-size: 13px;
 }
 
-.permission-submenu-enter-active,
-.permission-submenu-leave-active {
-  transition: opacity 0.18s ease, transform 0.18s ease;
-}
-
-.permission-submenu-enter-from,
-.permission-submenu-leave-to {
-  opacity: 0;
-  transform: translateY(-4px);
-}
-
 @media (prefers-reduced-motion: reduce) {
   .permission-sidebar,
   .permission-page,
   .permission-menu__chevron,
-  .permission-submenu-enter-active,
-  .permission-submenu-leave-active {
+  .permission-page__toggle span {
     transition: none;
   }
 
-  .permission-page:hover,
-  .permission-submenu-enter-from,
-  .permission-submenu-leave-to {
+  .permission-page:hover {
     transform: none;
   }
 

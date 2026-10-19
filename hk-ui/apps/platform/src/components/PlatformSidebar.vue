@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import {computed} from 'vue'
 import type {FavoritePage, PermissionMenu, PermissionPage, PermissionSystem} from '@hk/core'
-import {SidebarCollapseButton, usePermissionSidebarTree} from '@hk/ui'
+import {SidebarCollapseButton, SidebarMenuTree, usePermissionSidebarTree} from '@hk/ui'
 import PlatformIcon from './PlatformIcon.vue'
 import PlatformFavorites from './PlatformFavorites.vue'
 import PlatformPageSearch from './PlatformPageSearch.vue'
@@ -29,7 +29,7 @@ const selectedSystem = computed(() => props.systems.find(
     (item) => String(item.systemId) === props.selectedSystemId
 ))
 const navigationFavorites = computed(() => getNavigationFavorites(props.favorites, props.menus))
-const {visibleMenus, isMenuCollapsed, toggleMenu, expandSearchItem} = usePermissionSidebarTree({
+const {menuTree, visiblePages, isMenuCollapsed, toggleMenu, expandSearchItem} = usePermissionSidebarTree({
   menus: computed(() => props.menus),
   collapsed
 })
@@ -84,12 +84,14 @@ function emitPageContextmenu(event: MouseEvent, menu: PermissionMenu, page: Perm
           @contextmenu="emitFavoriteContextmenu"
           @select="emit('selectFavorite', $event)"
       />
-      <section
-          v-for="entry in visibleMenus"
+      <SidebarMenuTree
+          v-for="entry in menuTree"
           :key="entry.menu.menuId"
-          :style="{ '--platform-menu-depth': entry.depth }"
-          class="platform-menu"
+          :entry="entry"
+          :collapsed="collapsed"
+          :is-menu-collapsed="isMenuCollapsed"
       >
+        <template #trigger="{entry}">
         <button
             :aria-expanded="!isMenuCollapsed(entry.menu)"
             :title="collapsed ? entry.menu.name : undefined"
@@ -109,11 +111,11 @@ function emitPageContextmenu(event: MouseEvent, menu: PermissionMenu, page: Perm
             </svg>
           </span>
         </button>
-
-        <Transition name="platform-submenu">
-          <div v-show="!collapsed && !isMenuCollapsed(entry.menu)" class="platform-menu__pages">
+        </template>
+        <template #pages="{entry}">
+          <div v-if="entry.pages.length" class="platform-menu__pages">
             <button
-                v-for="item in entry.pages"
+                v-for="item in visiblePages(entry)"
                 :key="item.page.pageId"
                 :class="{'is-active': String(item.page.pageId) === selectedPageId}"
                 :style="{ '--platform-page-depth': item.depth }"
@@ -128,8 +130,8 @@ function emitPageContextmenu(event: MouseEvent, menu: PermissionMenu, page: Perm
               <span class="platform-page-link__text">{{ item.page.name }}</span>
             </button>
           </div>
-        </Transition>
-      </section>
+        </template>
+      </SidebarMenuTree>
       <p v-if="!menus.length" class="platform-sidebar__empty">暂无可访问页面</p>
     </nav>
 
@@ -237,12 +239,6 @@ function emitPageContextmenu(event: MouseEvent, menu: PermissionMenu, page: Perm
   scrollbar-color: rgba(148, 163, 184, 0.42) transparent;
 }
 
-.platform-menu {
-  display: grid;
-  gap: 6px;
-  margin-bottom: 10px;
-}
-
 .platform-menu__trigger {
   width: 100%;
   min-height: 46px;
@@ -250,7 +246,7 @@ function emitPageContextmenu(event: MouseEvent, menu: PermissionMenu, page: Perm
   grid-template-columns: 30px 1fr 18px;
   align-items: center;
   gap: 10px;
-  padding: 0 10px 0 calc(10px + var(--platform-menu-depth, 0) * 14px);
+  padding: 0 10px 0 calc(10px + var(--sidebar-menu-depth, 0) * 14px);
   border: 0;
   border-radius: 14px;
   background: transparent;
@@ -283,6 +279,7 @@ function emitPageContextmenu(event: MouseEvent, menu: PermissionMenu, page: Perm
   display: grid;
   gap: 4px;
   padding-left: 16px;
+  padding-top: 6px;
 }
 
 .platform-page-link {
@@ -380,29 +377,14 @@ function emitPageContextmenu(event: MouseEvent, menu: PermissionMenu, page: Perm
   outline-offset: 2px;
 }
 
-.platform-submenu-enter-active,
-.platform-submenu-leave-active {
-  transition: opacity 0.18s ease, transform 0.18s ease;
-}
-
-.platform-submenu-enter-from,
-.platform-submenu-leave-to {
-  opacity: 0;
-  transform: translateY(-4px);
-}
-
 @media (prefers-reduced-motion: reduce) {
   .platform-sidebar,
   .platform-page-link,
-  .platform-menu__chevron,
-  .platform-submenu-enter-active,
-  .platform-submenu-leave-active {
+  .platform-menu__chevron {
     transition: none;
   }
 
-  .platform-page-link:hover,
-  .platform-submenu-enter-from,
-  .platform-submenu-leave-to {
+  .platform-page-link:hover {
     transform: none;
   }
 }
