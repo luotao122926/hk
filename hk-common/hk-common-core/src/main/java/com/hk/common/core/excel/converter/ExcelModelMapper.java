@@ -23,9 +23,9 @@ public final class ExcelModelMapper {
     /**
      * 将源对象复制为指定类型。
      *
-     * @param source 源对象
+     * @param source     源对象
      * @param targetType 目标类型
-     * @param <T> 目标类型
+     * @param <T>        目标类型
      * @return 目标对象
      */
     public static <T> T map(Object source, Class<T> targetType) {

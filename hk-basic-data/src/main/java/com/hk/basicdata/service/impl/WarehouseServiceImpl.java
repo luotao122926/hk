@@ -1,10 +1,10 @@
 package com.hk.basicdata.service.impl;
 
+import com.hk.basicdata.convert.WarehouseConvert;
 import com.hk.basicdata.domain.Organization;
 import com.hk.basicdata.domain.Warehouse;
 import com.hk.basicdata.domain.dto.WarehouseDTO;
 import com.hk.basicdata.domain.vo.WarehouseVO;
-import com.hk.basicdata.convert.WarehouseConvert;
 import com.hk.basicdata.mapper.OrganizationMapper;
 import com.hk.basicdata.mapper.WarehouseMapper;
 import com.hk.basicdata.service.IWarehouseService;

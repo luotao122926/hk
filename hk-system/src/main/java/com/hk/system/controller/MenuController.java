@@ -95,7 +95,7 @@ public class MenuController extends BaseController {
      */
     @GetMapping("/options")
     public AjaxResult<?> options(MenuDTO query,
-                              @RequestParam(defaultValue = "1") Integer pageNum) {
+                                 @RequestParam(defaultValue = "1") Integer pageNum) {
         int currentPage = startOptionPage(pageNum);
         List<Menu> list = menuService.selectMenuList(query);
         return success(getLabelValuePage(list, currentPage,

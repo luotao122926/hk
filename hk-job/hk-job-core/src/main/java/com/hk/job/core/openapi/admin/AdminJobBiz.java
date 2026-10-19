@@ -1,10 +1,10 @@
 package com.hk.job.core.openapi.admin;
 
+import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.job.core.openapi.admin.dto.JobAddRequest;
 import com.hk.job.core.openapi.admin.dto.JobOperateRequest;
 import com.hk.job.core.openapi.admin.dto.JobTriggerRequest;
 import com.hk.job.core.openapi.admin.dto.JobUpdateRequest;
-import com.hk.common.core.web.domain.AjaxResult;
 
 /**
  * openapi admin job interface for job lifecycle management

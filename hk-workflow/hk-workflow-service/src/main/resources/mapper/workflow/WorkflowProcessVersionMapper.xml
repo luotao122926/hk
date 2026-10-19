@@ -2,7 +2,8 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hk.workflow.mapper.WorkflowProcessVersionMapper">
     <resultMap id="WorkflowProcessVersionResult" type="com.hk.workflow.domain.WorkflowProcessVersion">
-        <id property="id" column="id"/><result property="definitionId" column="definition_id"/>
+        <id property="id" column="id"/>
+        <result property="definitionId" column="definition_id"/>
         <result property="versionNo" column="version_no"/>
         <result property="versionStatus" column="version_status"/>
         <result property="modelJson" column="model_json"/>
@@ -39,7 +40,10 @@
         <result property="createTime" column="create_time"/>
     </resultMap>
     <sql id="workflowProcessVersionListColumns">
-        pv.id, pv.definition_id, definition.definition_code, definition.definition_name,
+        pv
+        .
+        id
+        , pv.definition_id, definition.definition_code, definition.definition_name,
         definition.business_type, definition.extension_service, definition.title_field, definition.icon,
         pv.version_no, pv.version_status, pv.model_json, pv.bpmn_xml,
         pv.deployment_id, pv.process_definition_id, pv.version,
@@ -75,7 +79,8 @@
         </where>
     </select>
     <sql id="workflowProcessVersionColumns">
-        id, definition_id, version_no, version_status, model_json, bpmn_xml,
+        id
+        , definition_id, version_no, version_status, model_json, bpmn_xml,
         deployment_id, process_definition_id, version, published_by,
         published_at, create_by, create_time, update_by, update_time, remark
     </sql>
@@ -132,23 +137,34 @@
 
     <update id="supersedePublishedVersions">
         update wf_process_version pv
-        inner join wf_business_definition definition on definition.id = pv.definition_id
-        set pv.version_status = #{status},
-            pv.version = pv.version + 1,
-            pv.update_time = current_timestamp
+            inner join wf_business_definition definition
+        on definition.id = pv.definition_id
+            set pv.version_status = #{status}, pv.version = pv.version + 1, pv.update_time = current_timestamp
         where definition.business_type = #{businessType}
           and pv.id != #{currentVersionId}
           and pv.version_status = 'PUBLISHED'
     </update>
 
     <select id="selectPublishedList" resultMap="WorkflowProcessVersionVOResult">
-        select pv.id, pv.definition_id, definition.definition_code, definition.definition_name,
-               definition.business_type, definition.extension_service, definition.title_field, definition.icon,
-               pv.version_no, pv.version_status, pv.model_json, pv.bpmn_xml,
-               pv.deployment_id, pv.process_definition_id, pv.version,
-               pv.published_by, pv.published_at
+        select pv.id,
+               pv.definition_id,
+               definition.definition_code,
+               definition.definition_name,
+               definition.business_type,
+               definition.extension_service,
+               definition.title_field,
+               definition.icon,
+               pv.version_no,
+               pv.version_status,
+               pv.model_json,
+               pv.bpmn_xml,
+               pv.deployment_id,
+               pv.process_definition_id,
+               pv.version,
+               pv.published_by,
+               pv.published_at
         from wf_process_version pv
-        inner join wf_business_definition definition on definition.id = pv.definition_id
+                 inner join wf_business_definition definition on definition.id = pv.definition_id
         where pv.version_status = 'PUBLISHED'
           and pv.process_definition_id is not null
           and definition.status = '0'
@@ -158,12 +174,11 @@
     <select id="selectCurrentPublishedByBusinessType" resultType="com.hk.workflow.domain.WorkflowProcessVersion">
         select pv.*
         from wf_process_version pv
-        inner join wf_business_definition definition on definition.id = pv.definition_id
+                 inner join wf_business_definition definition on definition.id = pv.definition_id
         where definition.business_type = #{businessType}
           and definition.status = '0'
           and pv.version_status = 'PUBLISHED'
           and pv.process_definition_id is not null
-        order by pv.published_at desc, pv.id desc
-        limit 1
+        order by pv.published_at desc, pv.id desc limit 1
     </select>
 </mapper>

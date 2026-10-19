@@ -14,7 +14,9 @@ public class CallbackData implements Serializable {
     private int handleCode;
     private String handleMsg;
 
-    public CallbackData(){}
+    public CallbackData() {
+    }
+
     public CallbackData(long logId, long logDateTime, int handleCode, String handleMsg) {
         this.logId = logId;
         this.logDateTime = logDateTime;

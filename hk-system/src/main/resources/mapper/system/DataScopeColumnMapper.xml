@@ -94,7 +94,8 @@
     </sql>
 
     <sql id="batchInsertValues">
-        #{item.dataScopeId},
+        #{item.dataScopeId}
+        ,
         #{item.pageId},
         #{item.pageName},
         #{item.columnId},

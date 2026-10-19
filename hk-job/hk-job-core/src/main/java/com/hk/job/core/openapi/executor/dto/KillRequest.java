@@ -12,6 +12,7 @@ public class KillRequest implements Serializable {
 
     public KillRequest() {
     }
+
     public KillRequest(int jobId) {
         this.jobId = jobId;
     }

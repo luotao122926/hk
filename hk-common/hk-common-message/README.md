@@ -229,5 +229,6 @@ hk:
 - `${sys.uuid}`：生成 UUID。
 - `${sys.userId}`、`${sys.tenantId}`：读取当前用户和租户标识。
 
-模板通过 `/internal/message/template` 远程查询，发件箱写入通过 `/internal/message/outbox` 完成，消费记录通过
-`/internal/message/consume` 完成。表结构位于 `sql/ry_20260724_message.sql`。
+模板、发件箱和消费记录通过消息组件自身的持久化服务访问，不再通过 Feign 回调 system 保存。当前表结构见
+[`sql/mysql/hk/04_公共消息/表结构.sql`](../../sql/mysql/hk/04_公共消息/表结构.sql)，初始化范围见
+[SQL 使用说明](../../sql/使用说明.md)。

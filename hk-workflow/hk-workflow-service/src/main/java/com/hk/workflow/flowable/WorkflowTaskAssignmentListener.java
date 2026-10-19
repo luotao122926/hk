@@ -2,13 +2,12 @@ package com.hk.workflow.flowable;
 
 import com.hk.workflow.constant.WorkflowNotificationConstants;
 import com.hk.workflow.constant.WorkflowRuntimeConstants;
-
-import com.hk.workflow.service.approval.WorkflowNodePolicyService;
-import com.hk.workflow.service.assignee.WorkflowAssigneeResolutionService;
-import com.hk.workflow.service.notification.WorkflowNotificationPublisher;
 import com.hk.workflow.domain.WorkflowApplication;
 import com.hk.workflow.domain.notification.WorkflowNotificationMessage;
 import com.hk.workflow.service.IWorkflowApplicationService;
+import com.hk.workflow.service.approval.WorkflowNodePolicyService;
+import com.hk.workflow.service.assignee.WorkflowAssigneeResolutionService;
+import com.hk.workflow.service.notification.WorkflowNotificationPublisher;
 import org.flowable.task.service.delegate.DelegateTask;
 import org.flowable.task.service.delegate.TaskListener;
 import org.slf4j.Logger;
@@ -36,9 +35,9 @@ public class WorkflowTaskAssignmentListener implements TaskListener {
     /**
      * 创建任务审批人分配监听器。
      *
-     * @param applicationService   申请持久化服务
-     * @param resolutionService    审批人解析服务
-     * @param nodePolicyService    节点策略服务
+     * @param applicationService    申请持久化服务
+     * @param resolutionService     审批人解析服务
+     * @param nodePolicyService     节点策略服务
      * @param notificationPublisher 通知发布服务
      */
     public WorkflowTaskAssignmentListener(IWorkflowApplicationService applicationService,
@@ -73,9 +72,9 @@ public class WorkflowTaskAssignmentListener implements TaskListener {
     /**
      * 尽力发送节点进入通知，任何通知异常均不得影响任务创建。
      *
-     * @param delegateTask      新创建的 Flowable 任务
+     * @param delegateTask       新创建的 Flowable 任务
      * @param applicationIdValue 申请标识
-     * @param users             已解析审批人
+     * @param users              已解析审批人
      */
     private void publishEnterNotification(DelegateTask delegateTask, String applicationIdValue,
                                           List<String> users) {

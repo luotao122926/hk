@@ -1,7 +1,7 @@
 package com.hk.job.core.context;
 
-import com.hk.job.core.log.JobFileAppender;
 import com.hk.common.core.utils.DateUtils;
+import com.hk.job.core.log.JobFileAppender;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.helpers.FormattingTuple;
@@ -20,6 +20,8 @@ public class JobHelper {
 
     // ---------------------- job info ----------------------
 
+    private static final Logger logger = LoggerFactory.getLogger("hk-job logger");
+
     /**
      * current JobId
      *
@@ -34,6 +36,8 @@ public class JobHelper {
         return jobContext.getJobId();
     }
 
+    // ---------------------- log info ----------------------
+
     /**
      * current JobParam
      *
@@ -47,8 +51,6 @@ public class JobHelper {
 
         return jobContext.getJobParam();
     }
-
-    // ---------------------- log info ----------------------
 
     /**
      * current job log time
@@ -78,6 +80,8 @@ public class JobHelper {
         return jobContext.getLogDateTime();
     }
 
+    // ---------------------- shard info ----------------------
+
     /**
      * current job log filename
      *
@@ -91,8 +95,6 @@ public class JobHelper {
 
         return jobContext.getLogFileName();
     }
-
-    // ---------------------- shard info ----------------------
 
     /**
      * current ShardIndex
@@ -108,6 +110,8 @@ public class JobHelper {
         return jobContext.getShardIndex();
     }
 
+    // ---------------------- tool for log ----------------------
+
     /**
      * current ShardTotal
      *
@@ -122,17 +126,13 @@ public class JobHelper {
         return jobContext.getShardTotal();
     }
 
-    // ---------------------- tool for log ----------------------
-
-    private static final Logger logger = LoggerFactory.getLogger("hk-job logger");
-
     /**
      * append log with pattern
      *
-     * @param appendLogPattern  like "aaa {} bbb {} ccc"
-     * @param appendLogArguments    like "111, true"
+     * @param appendLogPattern   like "aaa {} bbb {} ccc"
+     * @param appendLogArguments like "111, true"
      */
-    public static boolean log(String appendLogPattern, Object ... appendLogArguments) {
+    public static boolean log(String appendLogPattern, Object... appendLogArguments) {
 
         FormattingTuple ft = MessageFormatter.arrayFormat(appendLogPattern, appendLogArguments);
         String appendLog = ft.getMessage();
@@ -145,7 +145,7 @@ public class JobHelper {
      * append exception stack
      *
      * @param e exception to log
-     * return true if log success
+     *          return true if log success
      */
     public static boolean log(Throwable e) {
 
@@ -160,8 +160,8 @@ public class JobHelper {
     /**
      * append log
      *
-     * @param callInfo      call info
-     * @param appendLog     append log
+     * @param callInfo  call info
+     * @param appendLog append log
      */
     private static boolean logDetail(StackTraceElement callInfo, String appendLog) {
         JobContext jobContext = JobContext.getJobContext();
@@ -177,7 +177,7 @@ public class JobHelper {
 
         String logFileName = jobContext.getLogFileName();
 
-        if (logFileName!=null && !logFileName.trim().isEmpty()) {
+        if (logFileName != null && !logFileName.trim().isEmpty()) {
             JobFileAppender.appendLog(logFileName, formatAppendLog);
             return true;
         } else {
@@ -191,7 +191,7 @@ public class JobHelper {
     /**
      * handle success
      */
-    public static void handleSuccess(){
+    public static void handleSuccess() {
         handleResult(JobContext.HANDLE_CODE_SUCCESS, null);
     }
 
@@ -210,7 +210,7 @@ public class JobHelper {
      *
      * @return true if handle fail
      */
-    public static boolean handleFail(){
+    public static boolean handleFail() {
         return handleResult(JobContext.HANDLE_CODE_FAIL, null);
     }
 
@@ -228,7 +228,7 @@ public class JobHelper {
      *
      * @return true if handle timeout
      */
-    public static boolean handleTimeout(){
+    public static boolean handleTimeout() {
         return handleResult(JobContext.HANDLE_CODE_TIMEOUT, null);
     }
 
@@ -237,20 +237,17 @@ public class JobHelper {
      *
      * @param handleMsg log msg
      */
-    public static void handleTimeout(String handleMsg){
+    public static void handleTimeout(String handleMsg) {
         handleResult(JobContext.HANDLE_CODE_TIMEOUT, handleMsg);
     }
 
     /**
      * handle result
      *
-     * @param handleCode
-     *
-     *      200 : success
-     *      500 : fail
-     *      502 : timeout
-     *
-     * @param handleMsg log msg
+     * @param handleCode 200 : success
+     *                   500 : fail
+     *                   502 : timeout
+     * @param handleMsg  log msg
      * @return true if handle success
      */
     public static boolean handleResult(int handleCode, String handleMsg) {

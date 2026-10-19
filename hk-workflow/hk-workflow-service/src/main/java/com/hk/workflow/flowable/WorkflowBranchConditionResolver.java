@@ -1,18 +1,17 @@
 package com.hk.workflow.flowable;
 
-import com.hk.workflow.constant.WorkflowModelConstants;
-import com.hk.workflow.constant.WorkflowRuntimeConstants;
-
+import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
 import com.hk.common.core.exception.ServiceException;
+import com.hk.workflow.constant.WorkflowModelConstants;
+import com.hk.workflow.constant.WorkflowRuntimeConstants;
+import com.hk.workflow.core.support.WorkflowDataCodec;
 import com.hk.workflow.domain.WorkflowApplication;
 import com.hk.workflow.domain.WorkflowProcessVersion;
 import com.hk.workflow.domain.process.WorkflowBranchConditionSupport;
 import com.hk.workflow.domain.process.WorkflowProcessModelSupport;
-import com.hk.workflow.service.IWorkflowApplicationService;
 import com.hk.workflow.service.IWorkflowApplicationDataService;
-import com.hk.workflow.core.support.WorkflowDataCodec;
-import com.alibaba.fastjson2.JSONArray;
+import com.hk.workflow.service.IWorkflowApplicationService;
 import com.hk.workflow.service.IWorkflowProcessVersionService;
 import org.flowable.engine.delegate.DelegateExecution;
 import org.springframework.stereotype.Component;
@@ -33,9 +32,9 @@ public class WorkflowBranchConditionResolver {
     /**
      * 创建运行时分支条件解析器。
      *
-     * @param applicationService 申请持久化服务
+     * @param applicationService    申请持久化服务
      * @param processVersionService 流程版本服务
-     * @param dataService 申请字段数据服务
+     * @param dataService           申请字段数据服务
      */
     public WorkflowBranchConditionResolver(IWorkflowApplicationService applicationService,
                                            IWorkflowProcessVersionService processVersionService,
@@ -49,8 +48,8 @@ public class WorkflowBranchConditionResolver {
      * 计算指定连线是否符合申请表单数据。
      *
      * @param execution 流程执行上下文
-     * @param source 连线起始节点
-     * @param target 连线目标节点
+     * @param source    连线起始节点
+     * @param target    连线目标节点
      * @return 分支是否匹配
      * @throws ServiceException 申请或发布版本不存在时抛出
      */
@@ -81,9 +80,9 @@ public class WorkflowBranchConditionResolver {
     /**
      * 按点分隔字段路径在流程字段契约中查找字段。
      *
-     * @param fields 当前层字段
+     * @param fields    当前层字段
      * @param fieldPath 完整字段路径
-     * @param prefix 父字段路径
+     * @param prefix    父字段路径
      * @return 匹配字段，不存在时返回空
      */
     private JSONObject findField(JSONArray fields, String fieldPath, String prefix) {

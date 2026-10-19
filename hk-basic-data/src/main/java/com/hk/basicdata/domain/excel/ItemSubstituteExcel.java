@@ -51,7 +51,7 @@ public class ItemSubstituteExcel {
      */
     @Excel(name = "状态", sort = 9)
     private String status;
-    
+
     /**
      * 备注。
      */

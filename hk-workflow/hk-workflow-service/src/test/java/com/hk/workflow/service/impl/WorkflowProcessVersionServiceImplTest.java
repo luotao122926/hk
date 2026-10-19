@@ -17,16 +17,11 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
 
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.doAnswer;
-import static org.mockito.Mockito.inOrder;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
+import static org.mockito.Mockito.*;
 
 /**
  * 工作流流程版本服务测试。
@@ -43,6 +38,19 @@ class WorkflowProcessVersionServiceImplTest {
     private FlowableBpmnGenerator bpmnGenerator;
     private WorkflowProcessVersionConvert convert;
     private WorkflowProcessVersionServiceImpl service;
+
+    /**
+     * 创建流程草稿请求。
+     *
+     * @return 流程草稿请求
+     */
+    private static WorkflowProcessVersionDTO draftRequest() {
+        WorkflowProcessVersionDTO dto = new WorkflowProcessVersionDTO();
+        dto.setDefinitionId(21L);
+        dto.setModelJson("{\"nodes\":[],\"edges\":[]}");
+        dto.setVersion(0);
+        return dto;
+    }
 
     /**
      * 创建流程版本服务测试上下文。
@@ -197,18 +205,5 @@ class WorkflowProcessVersionServiceImplTest {
         publishingOrder.verify(engineAdapter).deploy("LEAVE", 4, "<bpmn/>");
         publishingOrder.verify(mapper).supersedePublishedVersions("LEAVE", 201L, WorkflowVersionStatus.SUPERSEDED.name());
         publishingOrder.verify(mapper).updateById(process);
-    }
-
-    /**
-     * 创建流程草稿请求。
-     *
-     * @return 流程草稿请求
-     */
-    private static WorkflowProcessVersionDTO draftRequest() {
-        WorkflowProcessVersionDTO dto = new WorkflowProcessVersionDTO();
-        dto.setDefinitionId(21L);
-        dto.setModelJson("{\"nodes\":[],\"edges\":[]}");
-        dto.setVersion(0);
-        return dto;
     }
 }

@@ -9,7 +9,7 @@ public class MisfireDoNothing extends MisfireHandler {
 
     @Override
     public void handle(int jobId) {
-        logger.warn(">>>>>>>>>>> hk-job, schedule MisfireDoNothing: jobId = " + jobId );
+        logger.warn(">>>>>>>>>>> hk-job, schedule MisfireDoNothing: jobId = " + jobId);
     }
 
 }

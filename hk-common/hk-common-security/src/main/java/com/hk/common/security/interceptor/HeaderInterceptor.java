@@ -1,7 +1,7 @@
 package com.hk.common.security.interceptor;
 
-import com.hk.common.core.constant.SecurityConstants;
 import com.hk.common.core.constant.RequestHeaderConstants;
+import com.hk.common.core.constant.SecurityConstants;
 import com.hk.common.core.context.SecurityContextHolder;
 import com.hk.common.core.exception.auth.NotLoginException;
 import com.hk.common.core.utils.StringUtils;
@@ -74,7 +74,7 @@ public class HeaderInterceptor implements AsyncHandlerInterceptor {
         SecurityContextHolder.set(SecurityConstants.REQUEST_PERMISSION_SCOPE,
                 systemId == null && menuId == null && pageId == null ? ""
                         : String.join(":", systemId == null ? "" : systemId,
-                                menuId == null ? "" : menuId, pageId == null ? "" : pageId));
+                        menuId == null ? "" : menuId, pageId == null ? "" : pageId));
         return true;
     }
 

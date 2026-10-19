@@ -15,9 +15,7 @@ import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.util.concurrent.atomic.AtomicReference;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertInstanceOf;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Job HTTP 动态代理客户端测试。
@@ -74,7 +72,7 @@ class JobHttpClientTest {
     /**
      * 记录协议请求并返回包含泛型日志数据的响应。
      *
-     * @param exchange HTTP 交换对象
+     * @param exchange    HTTP 交换对象
      * @param requestBody 请求体记录器
      * @param accessToken 访问令牌记录器
      * @throws IOException 读取请求或写入响应失败时抛出

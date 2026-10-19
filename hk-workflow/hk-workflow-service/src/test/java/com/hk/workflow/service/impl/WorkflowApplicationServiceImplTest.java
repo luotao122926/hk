@@ -1,43 +1,32 @@
 package com.hk.workflow.service.impl;
 
+import com.alibaba.fastjson2.JSON;
+import com.hk.common.core.exception.ServiceException;
+import com.hk.workflow.core.enums.WorkflowAction;
 import com.hk.workflow.domain.WorkflowApplication;
 import com.hk.workflow.domain.WorkflowProcessVersion;
-import com.hk.workflow.core.enums.WorkflowAction;
 import com.hk.workflow.domain.assignee.OrganizationDirectoryPort;
-import com.hk.workflow.flowable.FlowableQueryAdapter;
-import com.hk.workflow.flowable.FlowableQueryAdapter.WorkflowTaskSnapshot;
-import com.hk.workflow.domain.vo.WorkflowApplicationDetailVO;
-import com.hk.workflow.domain.vo.WorkflowOperationLogVO;
-import com.hk.workflow.domain.vo.WorkflowApprovalPathVO.NodeState;
-import com.hk.workflow.flowable.FlowableQueryAdapter.WorkflowActivitySnapshot;
-import com.hk.common.core.exception.ServiceException;
 import com.hk.workflow.domain.exception.DuplicateRequestIdException;
-import org.springframework.dao.DuplicateKeyException;
+import com.hk.workflow.domain.vo.WorkflowApplicationDetailVO;
+import com.hk.workflow.domain.vo.WorkflowApprovalPathVO.NodeState;
+import com.hk.workflow.domain.vo.WorkflowOperationLogVO;
+import com.hk.workflow.flowable.FlowableQueryAdapter;
+import com.hk.workflow.flowable.FlowableQueryAdapter.WorkflowActivitySnapshot;
+import com.hk.workflow.flowable.FlowableQueryAdapter.WorkflowTaskSnapshot;
 import com.hk.workflow.mapper.WorkflowApplicationMapper;
 import com.hk.workflow.service.IWorkflowApplicationDataService;
 import com.hk.workflow.service.IWorkflowOperationLogService;
 import com.hk.workflow.service.IWorkflowProcessVersionService;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoMoreInteractions;
-import static org.mockito.Mockito.verifyNoInteractions;
-import static org.mockito.Mockito.when;
-import static org.mockito.Mockito.spy;
-import static org.mockito.Mockito.doThrow;
-import static org.mockito.Mockito.doReturn;
-import com.alibaba.fastjson2.JSON;
+import static org.mockito.Mockito.*;
 
 /**
  * 工作流申请业务实现的详情和查看资格回归测试。

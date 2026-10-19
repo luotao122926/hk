@@ -35,7 +35,7 @@ public class EnumValueValidator implements ConstraintValidator<EnumValue, String
     /**
      * 判断输入是否为枚举名称，空值交由必填约束处理。
      *
-     * @param value 输入编码
+     * @param value   输入编码
      * @param context 校验上下文
      * @return 编码为空或符合枚举定义时返回真
      */

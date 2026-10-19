@@ -11,34 +11,28 @@ import com.github.pagehelper.PageInfo;
 import com.github.pagehelper.PageInterceptor;
 import com.hk.common.core.constant.SecurityConstants;
 import com.hk.common.core.context.SecurityContextHolder;
-import com.hk.common.core.model.DataScopePermissionBranch;
 import com.hk.common.core.model.DataPermissionConditionSnapshot;
 import com.hk.common.core.model.DataScopePermission;
+import com.hk.common.core.model.DataScopePermissionBranch;
 import com.hk.common.core.mybatis.mapper.BatchMapper;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
 import com.hk.system.api.model.LoginUser;
-import org.apache.ibatis.builder.StaticSqlSource;
 import org.apache.ibatis.builder.MapperBuilderAssistant;
+import org.apache.ibatis.builder.StaticSqlSource;
 import org.apache.ibatis.datasource.unpooled.UnpooledDataSource;
-import org.apache.ibatis.mapping.Environment;
-import org.apache.ibatis.mapping.BoundSql;
-import org.apache.ibatis.mapping.ResultMapping;
-import org.apache.ibatis.mapping.MappedStatement;
-import org.apache.ibatis.mapping.ParameterMapping;
-import org.apache.ibatis.mapping.ResultMap;
-import org.apache.ibatis.mapping.SqlCommandType;
+import org.apache.ibatis.mapping.*;
 import org.apache.ibatis.session.Configuration;
 import org.apache.ibatis.session.SqlSession;
 import org.apache.ibatis.session.SqlSessionFactory;
 import org.apache.ibatis.session.defaults.DefaultSqlSessionFactory;
 import org.apache.ibatis.transaction.jdbc.JdbcTransactionFactory;
 import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.test.util.ReflectionTestUtils;
-import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 import org.mockito.Mockito;
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import java.sql.Connection;
 import java.sql.Statement;
@@ -59,6 +53,19 @@ import static org.junit.jupiter.api.Assertions.*;
 class DataPermissionSqlInterceptorTest {
 
     /**
+     * 隔离的内存数据库会话。
+     */
+    private SqlSession session;
+    /**
+     * 测试配置。
+     */
+    private Configuration configuration;
+    /**
+     * 通过真实公共基础服务发起权限查询的业务入口。
+     */
+    private PermissionService permissionService;
+
+    /**
      * 注册测试查询使用的真实实体映射，不依赖静态业务资源清单。
      */
     @BeforeAll
@@ -67,21 +74,6 @@ class DataPermissionSqlInterceptorTest {
         TableInfoHelper.initTableInfo(assistant, ItemRow.class);
         TableInfoHelper.initTableInfo(assistant, UserRow.class);
     }
-
-    /**
-     * 隔离的内存数据库会话。
-     */
-    private SqlSession session;
-
-    /**
-     * 测试配置。
-     */
-    private Configuration configuration;
-
-    /**
-     * 通过真实公共基础服务发起权限查询的业务入口。
-     */
-    private PermissionService permissionService;
 
     /**
      * 为每个测试创建独立数据，分页插件先注册、权限插件后注册。
@@ -552,7 +544,7 @@ class DataPermissionSqlInterceptorTest {
     @Test
     void filtersComputedProjectionAndReordersRepeatedParameters() {
         mapped("computed", "select i.id, case when i.status=? then 'visible' else 'hidden' end as permissionStatus "
-                + "from item i where i.material_code<>? order by i.id",
+                        + "from item i where i.material_code<>? order by i.id",
                 List.of(new ParameterMapping.Builder(configuration, "status", String.class).build(),
                         new ParameterMapping.Builder(configuration, "excluded", String.class).build()));
         DataScopePermissionBranch branch = branch(1L, 10L, true, false, List.of(), "visible");
@@ -584,7 +576,7 @@ class DataPermissionSqlInterceptorTest {
     @Test
     void filtersAggregateResultsAfterSharedDepartmentScope() {
         mapped("aggregate", "select u.dept_id, count(*) as total from sys_user u group by u.dept_id "
-                + "having count(*)>? order by u.dept_id",
+                        + "having count(*)>? order by u.dept_id",
                 List.of(new ParameterMapping.Builder(configuration, "minimum", Integer.class).build()));
         DataScopePermissionBranch branch = branch(1L, 10L, false, false, List.of(10L), "2");
         branch.getConditions().get(0).setFieldCode("total");
@@ -882,8 +874,8 @@ class DataPermissionSqlInterceptorTest {
     /**
      * 注册简单测试查询。
      *
-     * @param id 查询标识
-     * @param sql 查询 SQL
+     * @param id         查询标识
+     * @param sql        查询 SQL
      * @param parameters 原始参数
      */
     private void mapped(String id, String sql, List<ParameterMapping> parameters) {
@@ -896,7 +888,7 @@ class DataPermissionSqlInterceptorTest {
     /**
      * 通过业务基础方法执行无参数受控查询。
      *
-     * @param id 主查询方法名
+     * @param id  主查询方法名
      * @param <R> 行结果类型
      * @return 查询结果
      */
@@ -907,9 +899,9 @@ class DataPermissionSqlInterceptorTest {
     /**
      * 通过业务基础方法执行带参数受控查询。
      *
-     * @param id 主查询方法名
+     * @param id        主查询方法名
      * @param parameter 查询参数
-     * @param <R> 行结果类型
+     * @param <R>       行结果类型
      * @return 查询结果
      */
     private <R> List<R> selectList(String id, Object parameter) {
@@ -918,62 +910,14 @@ class DataPermissionSqlInterceptorTest {
     }
 
     /**
-     * 验证真实业务基础类与安全组件的协作，测试会话不依赖 Spring 容器。
-     *
-     * @author hk
-     * @date 2026-10-15 16:00:00
-     */
-    private class PermissionService extends BaseServiceImpl<BatchMapper<ItemRow>, ItemRow> {
-
-        /**
-         * 返回当前测试使用的会话工厂。
-         *
-         * @return 当前会话工厂
-         */
-        @Override
-        protected SqlSessionFactory getSqlSessionFactory() {
-            return new DefaultSqlSessionFactory(configuration);
-        }
-
-        /**
-         * 暴露测试所需的公共基础方法，保持泛型返回值。
-         *
-         * @param mapperType Mapper 类型
-         * @param method 查询方法名
-         * @param query 查询回调
-         * @param <R> 查询结果类型
-         * @return 查询结果
-         */
-        @Override
-        public <R> R queryWithDataPermission(Class<?> mapperType, String method, Supplier<R> query) {
-            return super.queryWithDataPermission(mapperType, method, query);
-        }
-
-        /**
-         * 使用本次调用指定的字段表达式执行查询。
-         *
-         * @param id 查询方法名
-         * @param mainEntity 主表实体
-         * @param alias 查询层别名
-         * @param expressions 字段表达式
-         * @param <R> 行结果类型
-         * @return 查询结果
-         */
-        <R> List<R> selectMapped(String id, Class<?> mainEntity, String alias, Map<String, String> expressions) {
-            return queryWithDataPermission(QueryMapper.class, id, mainEntity, alias, expressions,
-                    () -> session.selectList(id));
-        }
-    }
-
-    /**
      * 创建结构化分支。
      *
-     * @param roleId 角色
-     * @param pageId 页面标识
-     * @param all 全部范围
-     * @param self 本人范围
+     * @param roleId      角色
+     * @param pageId      页面标识
+     * @param all         全部范围
+     * @param self        本人范围
      * @param departments 部门集合
-     * @param status 状态条件
+     * @param status      状态条件
      * @return 授权分支
      */
     private DataScopePermissionBranch branch(Long roleId, Long pageId, boolean all,
@@ -1012,6 +956,7 @@ class DataPermissionSqlInterceptorTest {
         user.setDataPermission(snapshot);
         SecurityContextHolder.set(SecurityConstants.LOGIN_USER, user);
     }
+
     /**
      * 设置请求页面，同时提供已登录用户的完整页面授权。
      *
@@ -1222,6 +1167,54 @@ class DataPermissionSqlInterceptorTest {
          * 状态。
          */
         private String status;
+    }
+
+    /**
+     * 验证真实业务基础类与安全组件的协作，测试会话不依赖 Spring 容器。
+     *
+     * @author hk
+     * @date 2026-10-15 16:00:00
+     */
+    private class PermissionService extends BaseServiceImpl<BatchMapper<ItemRow>, ItemRow> {
+
+        /**
+         * 返回当前测试使用的会话工厂。
+         *
+         * @return 当前会话工厂
+         */
+        @Override
+        protected SqlSessionFactory getSqlSessionFactory() {
+            return new DefaultSqlSessionFactory(configuration);
+        }
+
+        /**
+         * 暴露测试所需的公共基础方法，保持泛型返回值。
+         *
+         * @param mapperType Mapper 类型
+         * @param method     查询方法名
+         * @param query      查询回调
+         * @param <R>        查询结果类型
+         * @return 查询结果
+         */
+        @Override
+        public <R> R queryWithDataPermission(Class<?> mapperType, String method, Supplier<R> query) {
+            return super.queryWithDataPermission(mapperType, method, query);
+        }
+
+        /**
+         * 使用本次调用指定的字段表达式执行查询。
+         *
+         * @param id          查询方法名
+         * @param mainEntity  主表实体
+         * @param alias       查询层别名
+         * @param expressions 字段表达式
+         * @param <R>         行结果类型
+         * @return 查询结果
+         */
+        <R> List<R> selectMapped(String id, Class<?> mainEntity, String alias, Map<String, String> expressions) {
+            return queryWithDataPermission(QueryMapper.class, id, mainEntity, alias, expressions,
+                    () -> session.selectList(id));
+        }
     }
 
 }

@@ -1,11 +1,11 @@
 package com.hk.system.service.impl;
 
 import com.hk.common.core.common.factory.CommonEnumFactory;
+import com.hk.common.core.enums.DataType;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
 import com.hk.common.core.utils.StringUtils;
 import com.hk.system.domain.Column;
-import com.hk.common.core.enums.DataType;
 import com.hk.system.mapper.ColumnMapper;
 import com.hk.system.mapper.RoleColumnMapper;
 import com.hk.system.service.IColumnService;

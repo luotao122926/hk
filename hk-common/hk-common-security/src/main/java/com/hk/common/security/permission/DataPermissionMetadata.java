@@ -2,18 +2,18 @@ package com.hk.common.security.permission;
 
 import com.baomidou.mybatisplus.core.metadata.TableInfo;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
-import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.enums.DataType;
-import com.hk.common.security.enums.DataPermissionValueType;
+import com.hk.common.core.exception.ServiceException;
 import com.hk.common.security.enums.DataPermissionOperator;
+import com.hk.common.security.enums.DataPermissionValueType;
 
-import java.util.LinkedHashMap;
-import java.util.Map;
-import java.util.Set;
-import java.util.List;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 /**
  * 根据 MyBatis 表元数据校验数据权限字段，不维护页面路由或业务字段清单。
@@ -24,32 +24,27 @@ import java.time.LocalDateTime;
 public final class DataPermissionMetadata {
 
     /**
-     * 部门归属属性。
-     */
-    private static final String DEPARTMENT_PROPERTY = "deptId";
-
-    /**
-     * 用户主键属性。
-     */
-    private static final String USER_PROPERTY = "userId";
-
-    /**
-     * 创建者属性。
-     */
-    private static final String OWNER_PROPERTY = "createBy";
-
-    /**
-     * 允许作为业务字段的属性名格式。
-     */
-    private static final String PROPERTY_PATTERN = "[A-Za-z_][A-Za-z0-9_]*";
-
-    /**
      * 支持过滤的字段类型。
      */
     public static final Set<String> FILTERABLE_DATA_TYPES = Set.of(
             DataType.STRING.name(), DataType.NUMBER.name(), DataType.ENUM.name(), DataType.API.name(),
             DataType.BOOLEAN.name(), DataType.DATE.name(), DataType.DATETIME.name());
-
+    /**
+     * 部门归属属性。
+     */
+    private static final String DEPARTMENT_PROPERTY = "deptId";
+    /**
+     * 用户主键属性。
+     */
+    private static final String USER_PROPERTY = "userId";
+    /**
+     * 创建者属性。
+     */
+    private static final String OWNER_PROPERTY = "createBy";
+    /**
+     * 允许作为业务字段的属性名格式。
+     */
+    private static final String PROPERTY_PATTERN = "[A-Za-z_][A-Za-z0-9_]*";
     /**
      * 固定值数量上限。
      */
@@ -169,7 +164,7 @@ public final class DataPermissionMetadata {
     /**
      * 根据实际查询实体校验并取得数据库字段。
      *
-     * @param table 表元数据
+     * @param table    表元数据
      * @param property 配置中的业务属性
      * @return 数据库字段
      * @throws ServiceException 属性没有对应数据库字段时抛出
@@ -186,10 +181,10 @@ public final class DataPermissionMetadata {
     /**
      * 校验字段类型、操作符、值来源与固定值数量，保存和运行时共用。
      *
-     * @param dataType 字段类型
-     * @param operator 操作符
+     * @param dataType  字段类型
+     * @param operator  操作符
      * @param valueType 值来源
-     * @param values 值集合
+     * @param values    值集合
      */
     public static void validateValues(String dataType, String operator, String valueType, List<String> values) {
         DataPermissionOperator filterOperator = DataPermissionOperator.fromCode(operator);
@@ -253,7 +248,7 @@ public final class DataPermissionMetadata {
      * 将值转换为可信类型，日期使用标准数据库格式。
      *
      * @param dataType 字段类型
-     * @param value 输入值
+     * @param value    输入值
      * @return 绑定值
      */
     public static Object typedValue(String dataType, String value) {

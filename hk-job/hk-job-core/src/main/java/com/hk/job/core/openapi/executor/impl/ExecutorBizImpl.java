@@ -1,5 +1,6 @@
 package com.hk.job.core.openapi.executor.impl;
 
+import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.job.core.constant.ExecutorBlockStrategyEnum;
 import com.hk.job.core.context.JobContext;
 import com.hk.job.core.executor.JobExecutor;
@@ -12,7 +13,6 @@ import com.hk.job.core.log.JobFileAppender;
 import com.hk.job.core.openapi.executor.ExecutorBiz;
 import com.hk.job.core.openapi.executor.dto.*;
 import com.hk.job.core.thread.JobThread;
-import com.hk.common.core.web.domain.AjaxResult;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -50,7 +50,7 @@ public class ExecutorBizImpl implements ExecutorBiz {
 
         // load job info：jobHandler + jobThread + glueTypeEnum
         JobThread jobThread = JobExecutor.getInstance().loadJobThread(triggerRequest.getJobId());
-        IJobHandler jobHandler = jobThread!=null?jobThread.getHandler():null;
+        IJobHandler jobHandler = jobThread != null ? jobThread.getHandler() : null;
         String removeOldReason = null;
         GlueTypeEnum glueTypeEnum = GlueTypeEnum.match(triggerRequest.getGlueType());
 
@@ -59,7 +59,7 @@ public class ExecutorBizImpl implements ExecutorBiz {
             boolean glueEnabled = JobExecutor.getInstance().getGlueEnabled();
             if (!glueEnabled) {
                 logger.warn(">>>>>>>>>>> hk-job executor not support current glue type[{}], please check executor configuration.", glueTypeEnum.getDesc());
-                return new AjaxResult<>(JobContext.HANDLE_CODE_FAIL, "fail, current glue type ["+ glueTypeEnum.getDesc() +"] not supported.");
+                return new AjaxResult<>(JobContext.HANDLE_CODE_FAIL, "fail, current glue type [" + glueTypeEnum.getDesc() + "] not supported.");
             }
         }
 
@@ -70,7 +70,7 @@ public class ExecutorBizImpl implements ExecutorBiz {
             IJobHandler newJobHandler = JobExecutor.getInstance().loadJobHandler(triggerRequest.getExecutorHandler());
 
             // valid old jobThread
-            if (jobThread!=null && jobHandler != newJobHandler) {
+            if (jobThread != null && jobHandler != newJobHandler) {
                 // change handler, need kill old thread
                 removeOldReason = "change jobhandler or glue type, and terminate the old job thread.";
 
@@ -91,7 +91,7 @@ public class ExecutorBizImpl implements ExecutorBiz {
             // valid old jobThread
             if (jobThread != null &&
                     !(jobThread.getHandler() instanceof GlueJobHandler
-                        && ((GlueJobHandler) jobThread.getHandler()).getGlueUpdatetime()== triggerRequest.getGlueUpdatetime() )) {
+                            && ((GlueJobHandler) jobThread.getHandler()).getGlueUpdatetime() == triggerRequest.getGlueUpdatetime())) {
                 // change handler or gluesource updated, need kill old thread
                 removeOldReason = "change job source or glue type, and terminate the old job thread.";
 
@@ -109,12 +109,12 @@ public class ExecutorBizImpl implements ExecutorBiz {
                     return new AjaxResult<>(JobContext.HANDLE_CODE_FAIL, e.getMessage());
                 }
             }
-        } else if (glueTypeEnum!=null && glueTypeEnum.isScript()) {
+        } else if (glueTypeEnum != null && glueTypeEnum.isScript()) {
 
             // valid old jobThread
             if (jobThread != null &&
                     !(jobThread.getHandler() instanceof ScriptJobHandler
-                            && ((ScriptJobHandler) jobThread.getHandler()).getGlueUpdatetime()== triggerRequest.getGlueUpdatetime() )) {
+                            && ((ScriptJobHandler) jobThread.getHandler()).getGlueUpdatetime() == triggerRequest.getGlueUpdatetime())) {
                 // change script or gluesource updated, need kill old thread
                 removeOldReason = "change job source or glue type, and terminate the old job thread.";
 
@@ -136,7 +136,7 @@ public class ExecutorBizImpl implements ExecutorBiz {
             if (ExecutorBlockStrategyEnum.DISCARD_LATER == blockStrategy) {
                 // discard when running
                 if (jobThread.isRunningOrHasQueue()) {
-                    return new AjaxResult<>(JobContext.HANDLE_CODE_FAIL, "block strategy effect："+ExecutorBlockStrategyEnum.DISCARD_LATER.getTitle());
+                    return new AjaxResult<>(JobContext.HANDLE_CODE_FAIL, "block strategy effect：" + ExecutorBlockStrategyEnum.DISCARD_LATER.getTitle());
                 }
             } else if (ExecutorBlockStrategyEnum.COVER_EARLY == blockStrategy) {
                 // kill running jobThread
@@ -168,7 +168,7 @@ public class ExecutorBizImpl implements ExecutorBiz {
             return AjaxResult.ok();
         }
 
-        return AjaxResult.ok( "job thread already killed.");
+        return AjaxResult.ok("job thread already killed.");
     }
 
     @Override

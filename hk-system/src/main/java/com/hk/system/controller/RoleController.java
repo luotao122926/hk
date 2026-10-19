@@ -16,13 +16,12 @@ import com.hk.system.convert.UserConvert;
 import com.hk.system.convert.UserRoleConvert;
 import com.hk.system.domain.*;
 import com.hk.system.domain.System;
-import com.hk.system.domain.dto.UserRoleDTO;
 import com.hk.system.domain.dto.DataScopeDTO;
+import com.hk.system.domain.dto.UserRoleDTO;
 import com.hk.system.domain.vo.DataScopeVO;
 import com.hk.system.domain.vo.RoleResourceTree;
 import com.hk.system.service.*;
 import jakarta.annotation.Resource;
-import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -125,7 +124,7 @@ public class RoleController extends BaseController {
     /**
      * 整体保存角色的所有数据权限分支。
      *
-     * @param roleId 角色标识
+     * @param roleId   角色标识
      * @param requests 完整规则集合
      * @return 保存结果
      */

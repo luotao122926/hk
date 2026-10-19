@@ -1,9 +1,9 @@
 package com.hk.job.admin.scheduler.route.strategy;
 
+import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.job.admin.domain.JobGroup;
 import com.hk.job.admin.scheduler.route.ExecutorRouter;
 import com.hk.job.core.openapi.executor.dto.TriggerRequest;
-import com.hk.common.core.web.domain.AjaxResult;
 
 import java.util.List;
 import java.util.Random;

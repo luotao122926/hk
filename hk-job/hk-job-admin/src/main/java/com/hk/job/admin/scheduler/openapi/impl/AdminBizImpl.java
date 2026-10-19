@@ -1,10 +1,10 @@
 package com.hk.job.admin.scheduler.openapi.impl;
 
+import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.job.admin.scheduler.config.JobAdminBootstrap;
 import com.hk.job.core.openapi.admin.AdminBiz;
 import com.hk.job.core.openapi.admin.dto.CallbackRequest;
 import com.hk.job.core.openapi.admin.dto.RegistryRequest;
-import com.hk.common.core.web.domain.AjaxResult;
 import org.springframework.stereotype.Service;
 
 /**

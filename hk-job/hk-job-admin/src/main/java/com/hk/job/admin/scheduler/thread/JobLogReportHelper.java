@@ -1,8 +1,8 @@
 package com.hk.job.admin.scheduler.thread;
 
+import com.hk.common.core.concurrent.CyclicThread;
 import com.hk.job.admin.domain.JobLogReport;
 import com.hk.job.admin.scheduler.config.JobAdminBootstrap;
-import com.hk.common.core.concurrent.CyclicThread;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -26,11 +26,11 @@ public class JobLogReportHelper {
     /**
      * start
      */
-    public void start(){
+    public void start() {
 
         /**
          * last clean log time  （ Thread-safe concurrent reading and writing ）
-          */
+         */
         lastCleanLogTime = new AtomicLong(0);
 
         // log report thread
@@ -68,10 +68,10 @@ public class JobLogReportHelper {
 
                     // fill count-data
                     Map<String, Object> triggerCountMap = JobAdminBootstrap.getInstance().getJobLogMapper().findLogReport(todayFrom, todayTo);
-                    if (triggerCountMap!=null && !triggerCountMap.isEmpty()) {
-                        int triggerDayCount = triggerCountMap.containsKey("triggerDayCount")?Integer.parseInt(String.valueOf(triggerCountMap.get("triggerDayCount"))):0;
-                        int triggerDayCountRunning = triggerCountMap.containsKey("triggerDayCountRunning")?Integer.parseInt(String.valueOf(triggerCountMap.get("triggerDayCountRunning"))):0;
-                        int triggerDayCountSuc = triggerCountMap.containsKey("triggerDayCountSuc")?Integer.parseInt(String.valueOf(triggerCountMap.get("triggerDayCountSuc"))):0;
+                    if (triggerCountMap != null && !triggerCountMap.isEmpty()) {
+                        int triggerDayCount = triggerCountMap.containsKey("triggerDayCount") ? Integer.parseInt(String.valueOf(triggerCountMap.get("triggerDayCount"))) : 0;
+                        int triggerDayCountRunning = triggerCountMap.containsKey("triggerDayCountRunning") ? Integer.parseInt(String.valueOf(triggerCountMap.get("triggerDayCountRunning"))) : 0;
+                        int triggerDayCountSuc = triggerCountMap.containsKey("triggerDayCountSuc") ? Integer.parseInt(String.valueOf(triggerCountMap.get("triggerDayCountSuc"))) : 0;
                         int triggerDayCountFail = triggerDayCount - triggerDayCountRunning - triggerDayCountSuc;
 
                         jobLogReport.setRunningCount(triggerDayCountRunning);
@@ -84,8 +84,8 @@ public class JobLogReportHelper {
                 }
 
                 // 2、log-clean: switch open & once each day
-                if (JobAdminBootstrap.getInstance().getLogretentiondays()>0
-                        && System.currentTimeMillis() - lastCleanLogTime.longValue() > 24*60*60*1000) {
+                if (JobAdminBootstrap.getInstance().getLogretentiondays() > 0
+                        && System.currentTimeMillis() - lastCleanLogTime.longValue() > 24 * 60 * 60 * 1000) {
 
                     // expire-time
                     Calendar expiredDay = Calendar.getInstance();
@@ -100,10 +100,10 @@ public class JobLogReportHelper {
                     List<Long> logIds = null;
                     do {
                         logIds = JobAdminBootstrap.getInstance().getJobLogMapper().findClearLogIds(0, 0, clearBeforeTime, 0, 1000);
-                        if (logIds!=null && !logIds.isEmpty()) {
+                        if (logIds != null && !logIds.isEmpty()) {
                             JobAdminBootstrap.getInstance().getJobLogMapper().clearLog(logIds);
                         }
-                    } while (logIds!=null && !logIds.isEmpty());
+                    } while (logIds != null && !logIds.isEmpty());
 
                     // update clean time
                     lastCleanLogTime.set(System.currentTimeMillis());
@@ -118,7 +118,7 @@ public class JobLogReportHelper {
     /**
      * stop
      */
-    public void stop(){
+    public void stop() {
         logReportThread.stop();
     }
 

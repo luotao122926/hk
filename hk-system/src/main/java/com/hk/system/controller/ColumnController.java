@@ -12,7 +12,6 @@ import com.hk.system.domain.dto.ColumnDTO;
 import com.hk.system.domain.vo.ColumnOptionVO;
 import com.hk.system.service.IColumnService;
 import jakarta.annotation.Resource;
-import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 

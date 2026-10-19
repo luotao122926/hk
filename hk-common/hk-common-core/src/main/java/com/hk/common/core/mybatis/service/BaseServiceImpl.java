@@ -29,10 +29,10 @@ public abstract class BaseServiceImpl<M extends BatchMapper<T>, T> extends Servi
     /**
      * 使用查询投影及结果映射识别权限字段，仅过滤指定主查询。
      *
-     * @param mapperType 主查询所属 Mapper 类型
+     * @param mapperType  主查询所属 Mapper 类型
      * @param queryMethod 主查询方法名
-     * @param query 只执行主查询的回调
-     * @param <R> 查询结果类型
+     * @param query       只执行主查询的回调
+     * @param <R>         查询结果类型
      * @return 原查询结果
      */
     protected <R> R queryWithDataPermission(Class<?> mapperType, String queryMethod, Supplier<R> query) {
@@ -42,34 +42,34 @@ public abstract class BaseServiceImpl<M extends BatchMapper<T>, T> extends Servi
     /**
      * 使用后端字段映射补充自动解析，映射和回调均只在本次调用内有效。
      *
-     * @param mapperType 主查询所属 Mapper 类型
-     * @param queryMethod 主查询方法名
+     * @param mapperType    主查询所属 Mapper 类型
+     * @param queryMethod   主查询方法名
      * @param fieldMappings 业务属性与可信 SQL 表达式的映射
-     * @param query 只执行主查询的回调
-     * @param <R> 查询结果类型
+     * @param query         只执行主查询的回调
+     * @param <R>           查询结果类型
      * @return 原查询结果
      */
     protected <R> R queryWithDataPermission(Class<?> mapperType, String queryMethod,
-                                           Map<String, String> fieldMappings, Supplier<R> query) {
+                                            Map<String, String> fieldMappings, Supplier<R> query) {
         return queryWithDataPermission(mapperType, queryMethod, null, null, fieldMappings, query);
     }
 
     /**
      * 为派生表等复杂主查询指定实体与查询层别名，避免推断错误的归属字段。
      *
-     * @param mapperType 主查询所属 Mapper 类型
-     * @param queryMethod 主查询方法名
-     * @param mainEntity 主表实体，自动识别时为空
-     * @param mainAlias 指定查询层别名，自动识别时为空
+     * @param mapperType    主查询所属 Mapper 类型
+     * @param queryMethod   主查询方法名
+     * @param mainEntity    主表实体，自动识别时为空
+     * @param mainAlias     指定查询层别名，自动识别时为空
      * @param fieldMappings 业务属性与可信 SQL 表达式的映射
-     * @param query 只执行主查询的回调
-     * @param <R> 查询结果类型
+     * @param query         只执行主查询的回调
+     * @param <R>           查询结果类型
      * @return 原查询结果
      * @throws ServiceException 未安装权限组件或查询配置错误时抛出
      */
     protected <R> R queryWithDataPermission(Class<?> mapperType, String queryMethod,
-                                           Class<?> mainEntity, String mainAlias,
-                                           Map<String, String> fieldMappings, Supplier<R> query) {
+                                            Class<?> mainEntity, String mainAlias,
+                                            Map<String, String> fieldMappings, Supplier<R> query) {
         try {
             if (permissionQueryExecutor == null) {
                 throw new ServiceException("数据权限查询组件未注册，不能执行受控查询");
@@ -80,31 +80,6 @@ public abstract class BaseServiceImpl<M extends BatchMapper<T>, T> extends Servi
             PageHelper.clearPage();
             throw exception;
         }
-    }
-
-    /**
-     * 权限组件提供的查询执行契约，核心服务不反向依赖安全模块。
-     *
-     * @author hk
-     * @date 2026-10-15 16:00:00
-     */
-    public interface PermissionQueryExecutor {
-
-        /**
-         * 校验权限并在精确查询作用域中执行回调，结束时恢复外层状态。
-         *
-         * @param configuration 主查询所属会话配置
-         * @param mapperType 主查询所属 Mapper 类型
-         * @param queryMethod 主查询方法名
-         * @param mainEntity 显式主表实体，自动识别时为空
-         * @param mainAlias 显式主表别名，自动识别时为空
-         * @param fieldMappings 后端业务字段映射
-         * @param query 主查询回调
-         * @param <R> 查询结果类型
-         * @return 原查询结果
-         */
-        <R> R execute(Configuration configuration, Class<?> mapperType, String queryMethod,
-                      Class<?> mainEntity, String mainAlias, Map<String, String> fieldMappings, Supplier<R> query);
     }
 
     /**
@@ -155,5 +130,30 @@ public abstract class BaseServiceImpl<M extends BatchMapper<T>, T> extends Servi
     @Transactional(rollbackFor = Exception.class)
     public boolean updateBatchById(Collection<T> entityList, int batchSize) {
         return SqlHelper.retBool(getBaseMapper().batchUpdate(entityList, batchSize));
+    }
+
+    /**
+     * 权限组件提供的查询执行契约，核心服务不反向依赖安全模块。
+     *
+     * @author hk
+     * @date 2026-10-15 16:00:00
+     */
+    public interface PermissionQueryExecutor {
+
+        /**
+         * 校验权限并在精确查询作用域中执行回调，结束时恢复外层状态。
+         *
+         * @param configuration 主查询所属会话配置
+         * @param mapperType    主查询所属 Mapper 类型
+         * @param queryMethod   主查询方法名
+         * @param mainEntity    显式主表实体，自动识别时为空
+         * @param mainAlias     显式主表别名，自动识别时为空
+         * @param fieldMappings 后端业务字段映射
+         * @param query         主查询回调
+         * @param <R>           查询结果类型
+         * @return 原查询结果
+         */
+        <R> R execute(Configuration configuration, Class<?> mapperType, String queryMethod,
+                      Class<?> mainEntity, String mainAlias, Map<String, String> fieldMappings, Supplier<R> query);
     }
 }

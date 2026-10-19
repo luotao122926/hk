@@ -1,15 +1,10 @@
 package com.hk.workflow.domain.process;
 
-import com.hk.workflow.constant.WorkflowModelConstants;
-
 import com.hk.common.core.exception.ServiceException;
+import com.hk.workflow.constant.WorkflowModelConstants;
 import com.hk.workflow.core.enums.WorkflowNodeType;
 
-import java.util.ArrayDeque;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
 /**
  * 工作流模型图结构与可达性校验器。
@@ -22,11 +17,11 @@ final class WorkflowProcessGraphValidator {
     /**
      * 校验所有节点的入出线约束以及起止节点可达性。
      *
-     * @param nodeTypes   节点类型映射
+     * @param nodeTypes    节点类型映射
      * @param gatewayRoles 分支编排角色映射
-     * @param outgoing    节点出线映射
-     * @param incoming    节点入线映射
-     * @param startNodeId 开始节点编码
+     * @param outgoing     节点出线映射
+     * @param incoming     节点入线映射
+     * @param startNodeId  开始节点编码
      */
     void validate(Map<String, WorkflowNodeType> nodeTypes,
                   Map<String, String> gatewayRoles,

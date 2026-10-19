@@ -27,5 +27,5 @@ public interface AlgorithmCommonService extends CommonServiceApi {
      */
     @PostMapping("/executions/internal/submit")
     <T> AjaxResult<?> submit(@RequestParam("businessType") String businessType,
-                                  @RequestBody T businessData);
+                             @RequestBody T businessData);
 }

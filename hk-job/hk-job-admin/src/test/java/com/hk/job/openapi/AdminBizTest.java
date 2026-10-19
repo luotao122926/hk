@@ -1,14 +1,14 @@
 package com.hk.job.openapi;
 
+import com.hk.common.core.web.domain.AjaxResult;
+import com.hk.job.core.constant.Const;
 import com.hk.job.core.constant.RegistTypeEnum;
+import com.hk.job.core.context.JobContext;
 import com.hk.job.core.openapi.admin.AdminBiz;
 import com.hk.job.core.openapi.admin.dto.CallbackData;
 import com.hk.job.core.openapi.admin.dto.CallbackRequest;
 import com.hk.job.core.openapi.admin.dto.RegistryRequest;
-import com.hk.job.core.context.JobContext;
-import com.hk.job.core.constant.Const;
 import com.hk.job.core.util.JobHttpClient;
-import com.hk.common.core.web.domain.AjaxResult;
 import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -29,7 +29,7 @@ public class AdminBizTest {
     private static String accessToken = "default_token";
     private static String appname = "hk-job-executor-sample";
 
-    private AdminBiz buildClient(){
+    private AdminBiz buildClient() {
         String finalUrl = addressUrl + "/api";
 
         return JobHttpClient.create()

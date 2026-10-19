@@ -1,7 +1,7 @@
 package com.hk.job.admin.util;
 
-import com.hk.job.core.constant.ExecutorBlockStrategyEnum;
 import com.hk.common.core.utils.PropertiesUtils;
+import com.hk.job.core.constant.ExecutorBlockStrategyEnum;
 import com.hk.job.core.util.JobJsonUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -44,27 +44,6 @@ public class I18nUtil implements InitializingBean {
      */
     @Value("${hk.job.i18n}")
     private String i18n;
-
-    /**
-     * 初始化国际化工具和执行阻塞策略名称。
-     */
-    @Override
-    public void afterPropertiesSet() {
-        instance = this;
-        initI18nEnum();
-    }
-
-    /**
-     * 获取规范化后的国际化语言标识。
-     *
-     * @return 国际化语言标识
-     */
-    public String getI18n() {
-        if (!Arrays.asList("zh_CN", "zh_TC", "en").contains(i18n)) {
-            return "zh_CN";
-        }
-        return i18n;
-    }
 
     /**
      * 加载当前语言的国际化资源。
@@ -127,6 +106,27 @@ public class I18nUtil implements InitializingBean {
      */
     private static I18nUtil getInstance() {
         return instance;
+    }
+
+    /**
+     * 初始化国际化工具和执行阻塞策略名称。
+     */
+    @Override
+    public void afterPropertiesSet() {
+        instance = this;
+        initI18nEnum();
+    }
+
+    /**
+     * 获取规范化后的国际化语言标识。
+     *
+     * @return 国际化语言标识
+     */
+    public String getI18n() {
+        if (!Arrays.asList("zh_CN", "zh_TC", "en").contains(i18n)) {
+            return "zh_CN";
+        }
+        return i18n;
     }
 
     /**

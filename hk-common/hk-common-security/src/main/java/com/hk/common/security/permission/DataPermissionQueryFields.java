@@ -3,12 +3,7 @@ package com.hk.common.security.permission;
 import com.baomidou.mybatisplus.core.metadata.TableInfo;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.security.enums.SqlAggregateFunction;
-import net.sf.jsqlparser.expression.AnalyticExpression;
-import net.sf.jsqlparser.expression.Expression;
-import net.sf.jsqlparser.expression.ExpressionVisitorAdapter;
-import net.sf.jsqlparser.expression.Function;
-import net.sf.jsqlparser.expression.JsonAggregateFunction;
-import net.sf.jsqlparser.expression.MySQLGroupConcat;
+import net.sf.jsqlparser.expression.*;
 import net.sf.jsqlparser.parser.CCJSqlParserUtil;
 import net.sf.jsqlparser.schema.Column;
 import net.sf.jsqlparser.schema.Table;
@@ -19,13 +14,7 @@ import net.sf.jsqlparser.statement.select.SelectItem;
 import org.apache.ibatis.mapping.ResultMap;
 import org.apache.ibatis.mapping.ResultMapping;
 
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
 /**
  * 从查询投影和结果映射定位权限字段，避免将关联字段误绑定到主表。
@@ -73,7 +62,7 @@ final class DataPermissionQueryFields {
     /**
      * 构建当前查询的字段解析器。
      *
-     * @param select 当前查询
+     * @param select     当前查询
      * @param resultMaps 当前映射语句的结果映射
      */
     DataPermissionQueryFields(PlainSelect select, List<ResultMap> resultMaps) {
@@ -114,6 +103,58 @@ final class DataPermissionQueryFields {
                 }
             }
         }
+    }
+
+    /**
+     * 读取实际表的实体元数据。
+     *
+     * @param table 查询表
+     * @return 已注册元数据
+     */
+    static TableInfo metadata(Table table) {
+        return DataPermissionMetadata.forTable(table.getName().replace("`", "").replace("\"", ""));
+    }
+
+    /**
+     * 取得当前表可引用的限定名。
+     *
+     * @param table 查询表
+     * @return 别名或完整表名
+     */
+    static String prefix(Table table) {
+        return table.getAlias() == null ? table.getFullyQualifiedName() : table.getAlias().getName();
+    }
+
+    /**
+     * 判断限定名是否指向指定查询表。
+     *
+     * @param table     查询表
+     * @param qualifier 字段限定名
+     * @return 匹配时返回真
+     */
+    private static boolean matches(Table table, String qualifier) {
+        return key(prefix(table)).equals(key(qualifier));
+    }
+
+    /**
+     * 统一数据库标签与驼峰业务属性的比较方式，冲突仍作为歧义处理。
+     *
+     * @param value 字段或标签
+     * @return 标准化索引键
+     */
+    private static String key(String value) {
+        return value.replace("`", "").replace("\"", "").replace("_", "").toLowerCase(Locale.ROOT);
+    }
+
+    /**
+     * 登记标签对应的全部候选，避免后写入的映射覆盖歧义。
+     *
+     * @param target     目标映射
+     * @param label      属性或标签
+     * @param expression 候选表达式
+     */
+    private static void add(Map<String, Set<String>> target, String label, String expression) {
+        target.computeIfAbsent(key(label), ignored -> new LinkedHashSet<>()).add(expression);
     }
 
     /**
@@ -175,7 +216,7 @@ final class DataPermissionQueryFields {
      * 聚合结果只能按聚合表达式或分组键过滤，禁止依赖数据库非严格分组行为。
      *
      * @param select 当前聚合查询
-     * @param text 待过滤的已解析表达式
+     * @param text   待过滤的已解析表达式
      */
     void validateGroupedField(PlainSelect select, String text) {
         try {
@@ -306,57 +347,5 @@ final class DataPermissionQueryFields {
                 aggregate = true;
             }
         });
-    }
-
-    /**
-     * 读取实际表的实体元数据。
-     *
-     * @param table 查询表
-     * @return 已注册元数据
-     */
-    static TableInfo metadata(Table table) {
-        return DataPermissionMetadata.forTable(table.getName().replace("`", "").replace("\"", ""));
-    }
-
-    /**
-     * 取得当前表可引用的限定名。
-     *
-     * @param table 查询表
-     * @return 别名或完整表名
-     */
-    static String prefix(Table table) {
-        return table.getAlias() == null ? table.getFullyQualifiedName() : table.getAlias().getName();
-    }
-
-    /**
-     * 判断限定名是否指向指定查询表。
-     *
-     * @param table 查询表
-     * @param qualifier 字段限定名
-     * @return 匹配时返回真
-     */
-    private static boolean matches(Table table, String qualifier) {
-        return key(prefix(table)).equals(key(qualifier));
-    }
-
-    /**
-     * 统一数据库标签与驼峰业务属性的比较方式，冲突仍作为歧义处理。
-     *
-     * @param value 字段或标签
-     * @return 标准化索引键
-     */
-    private static String key(String value) {
-        return value.replace("`", "").replace("\"", "").replace("_", "").toLowerCase(Locale.ROOT);
-    }
-
-    /**
-     * 登记标签对应的全部候选，避免后写入的映射覆盖歧义。
-     *
-     * @param target 目标映射
-     * @param label 属性或标签
-     * @param expression 候选表达式
-     */
-    private static void add(Map<String, Set<String>> target, String label, String expression) {
-        target.computeIfAbsent(key(label), ignored -> new LinkedHashSet<>()).add(expression);
     }
 }

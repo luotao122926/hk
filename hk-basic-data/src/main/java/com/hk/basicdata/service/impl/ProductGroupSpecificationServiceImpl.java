@@ -1,10 +1,10 @@
 package com.hk.basicdata.service.impl;
 
+import com.hk.basicdata.convert.ProductGroupSpecificationConvert;
 import com.hk.basicdata.domain.ProductGroup;
 import com.hk.basicdata.domain.ProductGroupSpecification;
 import com.hk.basicdata.domain.dto.ProductGroupSpecificationDTO;
 import com.hk.basicdata.domain.vo.ProductGroupSpecificationVO;
-import com.hk.basicdata.convert.ProductGroupSpecificationConvert;
 import com.hk.basicdata.mapper.ProductGroupMapper;
 import com.hk.basicdata.mapper.ProductGroupSpecificationMapper;
 import com.hk.basicdata.service.IProductGroupSpecificationService;
@@ -63,7 +63,7 @@ public class ProductGroupSpecificationServiceImpl
                 ? -1L : productGroupSpecification.getId();
         ProductGroupSpecificationVO source =
                 productGroupSpecificationMapper.selectByProductGroupAndSpecification(
-                productGroupSpecification.getProductGroupId(), productGroupSpecification.getSpecification());
+                        productGroupSpecification.getProductGroupId(), productGroupSpecification.getSpecification());
         ProductGroupSpecification existing = source == null
                 ? null : productGroupSpecificationConvert.toEntityFromVo(source);
         return StringUtils.isNull(existing) || existing.getId().longValue() == currentId.longValue();

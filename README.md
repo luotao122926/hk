@@ -161,7 +161,8 @@ npm run build:prod
 ### 注册中心与配置中心
 
 - 使用 Nacos 作为服务注册和配置管理中心。
-- 参考各模块 `bootstrap.yml` 与 `sql/ry_config_20260611.sql` 中的配置数据。
+- 参考各模块 `bootstrap.yml` 配置 Data ID 和命名空间；当前数据库结构与初始化入口见 [SQL 使用说明](sql/使用说明.md)。Nacos
+  配置正文按部署环境单独发布，不复制线上连接凭据。
 
 ### 缓存
 

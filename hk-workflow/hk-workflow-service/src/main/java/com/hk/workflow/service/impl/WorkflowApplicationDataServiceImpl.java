@@ -1,12 +1,11 @@
 package com.hk.workflow.service.impl;
 
-import com.hk.workflow.constant.WorkflowPersistenceConstants;
-
 import com.alibaba.fastjson2.JSON;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
-import com.hk.common.core.mybatis.service.BaseServiceImpl;
 import com.hk.common.core.exception.ServiceException;
+import com.hk.common.core.mybatis.service.BaseServiceImpl;
+import com.hk.workflow.constant.WorkflowPersistenceConstants;
 import com.hk.workflow.core.enums.WorkflowDataNodeType;
 import com.hk.workflow.core.model.WorkflowDataNode;
 import com.hk.workflow.core.model.WorkflowFieldDefinition;
@@ -14,11 +13,8 @@ import com.hk.workflow.domain.WorkflowApplicationData;
 import com.hk.workflow.mapper.WorkflowApplicationDataMapper;
 import com.hk.workflow.service.IWorkflowApplicationDataService;
 import org.springframework.stereotype.Service;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+
+import java.util.*;
 
 /**
  * 按申请保存字段行，递归过程不访问数据库。
@@ -35,8 +31,8 @@ public class WorkflowApplicationDataServiceImpl
      * 在所属提交事务内批量保存全部数据节点。
      *
      * @param applicationId 申请标识
-     * @param nodes 已校验节点
-     * @param operator 操作人
+     * @param nodes         已校验节点
+     * @param operator      操作人
      */
     @Override
     public void saveSnapshot(Long applicationId, List<WorkflowDataNode> nodes, String operator) {
@@ -54,12 +50,12 @@ public class WorkflowApplicationDataServiceImpl
      * 收集父子节点，提前生成主键及完整字段路径。
      *
      * @param applicationId 申请标识
-     * @param parentId 父节点标识
-     * @param prefix 父路径
-     * @param nodes 当前层节点
-     * @param operator 操作人
-     * @param now 提交时间
-     * @param rows 待插入记录
+     * @param parentId      父节点标识
+     * @param prefix        父路径
+     * @param nodes         当前层节点
+     * @param operator      操作人
+     * @param now           提交时间
+     * @param rows          待插入记录
      */
     private void flatten(Long applicationId, Long parentId, String prefix, List<WorkflowDataNode> nodes,
                          String operator, Date now, List<WorkflowApplicationData> rows) {
@@ -115,7 +111,7 @@ public class WorkflowApplicationDataServiceImpl
      * 从内存记录重建父子关系。
      *
      * @param parentId 父标识
-     * @param grouped 按父标识聚合的记录
+     * @param grouped  按父标识聚合的记录
      * @return 当前层快照
      */
     private List<WorkflowDataNode> tree(Long parentId, Map<Long, List<WorkflowApplicationData>> grouped) {

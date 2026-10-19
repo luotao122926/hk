@@ -13,7 +13,7 @@ public class MisfireFireOnceNow extends MisfireHandler {
     public void handle(int jobId) {
         // FIRE_ONCE_NOW 》 trigger
         JobAdminBootstrap.getInstance().getJobTriggerPoolHelper().trigger(jobId, TriggerTypeEnum.MISFIRE, -1, null, null, null);
-        logger.warn(">>>>>>>>>>> hk-job, schedule MisfireFireOnceNow: jobId = " + jobId );
+        logger.warn(">>>>>>>>>>> hk-job, schedule MisfireFireOnceNow: jobId = " + jobId);
     }
 
 }

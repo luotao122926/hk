@@ -19,7 +19,7 @@ public class ScriptJobHandler extends IJobHandler {
     private final String gluesource;
     private final GlueTypeEnum glueType;
 
-    public ScriptJobHandler(int jobId, long glueUpdatetime, String gluesource, GlueTypeEnum glueType){
+    public ScriptJobHandler(int jobId, long glueUpdatetime, String gluesource, GlueTypeEnum glueType) {
         this.jobId = jobId;
         this.glueUpdatetime = glueUpdatetime;
         this.gluesource = gluesource;
@@ -31,7 +31,7 @@ public class ScriptJobHandler extends IJobHandler {
             File[] glueSrcFileList = glueSrcPath.listFiles();
             if (glueSrcFileList != null) {
                 for (File glueSrcFileItem : glueSrcFileList) {
-                    if (glueSrcFileItem.getName().startsWith(jobId +"_")) {
+                    if (glueSrcFileItem.getName().startsWith(jobId + "_")) {
                         glueSrcFileItem.delete();
                     }
                 }
@@ -49,7 +49,7 @@ public class ScriptJobHandler extends IJobHandler {
 
         // valid
         if (!glueType.isScript()) {
-            JobHelper.handleFail("glueType["+ glueType +"] invalid.");
+            JobHelper.handleFail("glueType[" + glueType + "] invalid.");
             return;
         }
 
@@ -74,20 +74,20 @@ public class ScriptJobHandler extends IJobHandler {
         // script params：0=param、1=分片序号、2=分片总数
         String jobParam = JobHelper.getJobParam();
         String[] scriptParams = new String[3];
-        scriptParams[0] = jobParam!=null?jobParam:"";
+        scriptParams[0] = jobParam != null ? jobParam : "";
         scriptParams[1] = String.valueOf(JobContext.getJobContext().getShardIndex());
         scriptParams[2] = String.valueOf(JobContext.getJobContext().getShardTotal());
 
         // invoke
-        JobHelper.log("----------- script file:"+ scriptFileName +" -----------");
+        JobHelper.log("----------- script file:" + scriptFileName + " -----------");
         int exitValue = ScriptUtil.execToFile(cmd, scriptFileName, logFileName, scriptParams);
 
         if (exitValue == 0) {
             JobHelper.handleSuccess();
             return;
         } else {
-            JobHelper.handleFail("script exit value("+exitValue+") is failed");
-            return ;
+            JobHelper.handleFail("script exit value(" + exitValue + ") is failed");
+            return;
         }
 
     }

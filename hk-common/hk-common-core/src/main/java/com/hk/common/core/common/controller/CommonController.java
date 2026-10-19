@@ -60,9 +60,9 @@ public class CommonController {
      */
     @PostMapping(value = "/importData/{businessType}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public AjaxResult<?> importData(@PathVariable String businessType,
-                                 @RequestParam("file") MultipartFile file,
-                                 @RequestParam(value = "updateSupport", defaultValue = "false")
-                                 boolean updateSupport) throws IOException {
+                                    @RequestParam("file") MultipartFile file,
+                                    @RequestParam(value = "updateSupport", defaultValue = "false")
+                                    boolean updateSupport) throws IOException {
         ImportStrategy<?> strategy = excelStrategyRegistry.requireImportStrategy(businessType);
         ImportResult result = strategy.importData(file, updateSupport, resolveOperName());
         return AjaxResult.success(result.getMessage(), result);
@@ -78,8 +78,8 @@ public class CommonController {
      */
     @PostMapping(value = "/import/data/{businessType}", consumes = MediaType.APPLICATION_JSON_VALUE)
     public AjaxResult<?> importEntityData(@PathVariable String businessType,
-                                       @RequestBody List<Object> dataList,
-                                       @RequestParam(value = "updateSupport", defaultValue = "false") boolean updateSupport) {
+                                          @RequestBody List<Object> dataList,
+                                          @RequestParam(value = "updateSupport", defaultValue = "false") boolean updateSupport) {
         ImportStrategy<?> strategy = excelStrategyRegistry.requireImportStrategy(businessType);
         List<?> excelData = dataList == null ? List.of() : dataList.stream()
                 .map(item -> objectMapper.convertValue(item, strategy.getEntityClass()))
@@ -229,7 +229,7 @@ public class CommonController {
      */
     @PostMapping("/queryByDto")
     public <V> AjaxResult<List<V>> queryByDto(@RequestParam("objectClass") Class<?> objectClass,
-                                     @RequestBody Object query) {
+                                              @RequestBody Object query) {
         return requireCommonService().queryByDto(objectClass, query);
     }
 
@@ -242,7 +242,7 @@ public class CommonController {
      */
     @PostMapping("/queryByMap")
     public <V> AjaxResult<List<V>> queryByMap(@RequestParam("objectClass") Class<?> objectClass,
-                                     @RequestBody Map<String, Object> query) {
+                                              @RequestBody Map<String, Object> query) {
         return requireCommonService().queryByMap(objectClass, query);
     }
 
@@ -269,7 +269,7 @@ public class CommonController {
      */
     @PostMapping("/getById")
     public <V> AjaxResult<V> getById(@RequestParam("objectClass") Class<?> objectClass,
-                            @RequestParam("id") Long id) {
+                                     @RequestParam("id") Long id) {
         return requireCommonService().getById(objectClass, id);
     }
 
@@ -282,7 +282,7 @@ public class CommonController {
      */
     @PostMapping("/add")
     public <T> AjaxResult<Boolean> add(@RequestParam("objectClass") Class<T> objectClass,
-                              @RequestBody T object) {
+                                       @RequestBody T object) {
         return requireCommonService().add(objectClass, object);
     }
 
@@ -295,7 +295,7 @@ public class CommonController {
      */
     @PostMapping("/edit")
     public <T> AjaxResult<Boolean> edit(@RequestParam("objectClass") Class<T> objectClass,
-                               @RequestBody T object) {
+                                        @RequestBody T object) {
         return requireCommonService().edit(objectClass, object);
     }
 
@@ -308,7 +308,7 @@ public class CommonController {
      */
     @PostMapping("/remove")
     public AjaxResult<Boolean> remove(@RequestParam("objectClass") Class<?> objectClass,
-                             @RequestBody Long[] ids) {
+                                      @RequestBody Long[] ids) {
         return requireCommonService().remove(objectClass, ids);
     }
 

@@ -27,8 +27,8 @@ public class WorkflowSubmissionClient {
      * 创建提交客户端。
      *
      * @param requestFactory 提交请求工厂
-     * @param registry 业务校验注册中心
-     * @param workflowApi 工作流远程接口
+     * @param registry       业务校验注册中心
+     * @param workflowApi    工作流远程接口
      */
     public WorkflowSubmissionClient(WorkflowSubmitRequestFactory requestFactory,
                                     WorkflowExtensionRegistry registry, WorkflowApi workflowApi) {

@@ -17,7 +17,7 @@ public class JobGroupMapperTest {
     private JobGroupMapper jobGroupMapper;
 
     @Test
-    public void test(){
+    public void test() {
         List<JobGroup> list = jobGroupMapper.findAll();
 
         List<JobGroup> list2 = jobGroupMapper.findByAddressType(0);

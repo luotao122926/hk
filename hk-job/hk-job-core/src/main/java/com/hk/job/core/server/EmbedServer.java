@@ -1,5 +1,8 @@
 package com.hk.job.core.server;
 
+import com.hk.common.core.utils.ExceptionUtil;
+import com.hk.common.core.utils.StringUtils;
+import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.job.core.constant.Const;
 import com.hk.job.core.executor.JobExecutor;
 import com.hk.job.core.openapi.executor.ExecutorBiz;
@@ -8,10 +11,7 @@ import com.hk.job.core.openapi.executor.dto.KillRequest;
 import com.hk.job.core.openapi.executor.dto.LogRequest;
 import com.hk.job.core.openapi.executor.dto.TriggerRequest;
 import com.hk.job.core.openapi.executor.impl.ExecutorBizImpl;
-import com.hk.common.core.utils.StringUtils;
-import com.hk.common.core.utils.ExceptionUtil;
 import com.hk.job.core.util.JobJsonUtils;
-import com.hk.common.core.web.domain.AjaxResult;
 import io.netty.bootstrap.ServerBootstrap;
 import io.netty.buffer.Unpooled;
 import io.netty.channel.*;
@@ -128,7 +128,7 @@ public class EmbedServer {
 
     /**
      * netty_http server handler
-     *
+     * <p>
      * Copy from : https://github.com/xuxueli/xxl-rpc
      *
      * @author xuxueli 2015-11-24 22:25:15
@@ -182,7 +182,7 @@ public class EmbedServer {
                 return AjaxResult.fail("invalid request, HttpMethod not support.");
             }
             if (uri == null || uri.trim().isEmpty()) {
-                return AjaxResult.fail( "invalid request, uri-mapping empty.");
+                return AjaxResult.fail("invalid request, uri-mapping empty.");
             }
 
             // valid access token
@@ -212,7 +212,7 @@ public class EmbedServer {
                         LogRequest logParam = JobJsonUtils.fromJson(requestData, LogRequest.class);
                         return executorBiz.log(logParam);
                     default:
-                        return AjaxResult.fail( "invalid request, uri-mapping(" + uri + ") not found.");
+                        return AjaxResult.fail("invalid request, uri-mapping(" + uri + ") not found.");
                 }
             } catch (Throwable e) {
                 logger.error(e.getMessage(), e);

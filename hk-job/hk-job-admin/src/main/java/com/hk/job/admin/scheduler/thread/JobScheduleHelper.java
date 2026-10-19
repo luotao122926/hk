@@ -1,13 +1,13 @@
 package com.hk.job.admin.scheduler.thread;
 
+import com.hk.common.core.utils.CollectionUtils;
+import com.hk.common.core.utils.StringUtils;
 import com.hk.job.admin.constant.TriggerStatus;
 import com.hk.job.admin.domain.JobInfo;
 import com.hk.job.admin.scheduler.config.JobAdminBootstrap;
 import com.hk.job.admin.scheduler.misfire.MisfireStrategyEnum;
 import com.hk.job.admin.scheduler.trigger.TriggerTypeEnum;
 import com.hk.job.admin.scheduler.type.ScheduleTypeEnum;
-import com.hk.common.core.utils.CollectionUtils;
-import com.hk.common.core.utils.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.transaction.TransactionStatus;
@@ -21,28 +21,25 @@ import java.util.concurrent.TimeUnit;
  * @author xuxueli 2019-05-21
  */
 public class JobScheduleHelper {
-    private static final Logger logger = LoggerFactory.getLogger(JobScheduleHelper.class);
-
-
     /**
      * pre-read time for scheduler, increase efficiency
      */
     public static final long PRE_READ_MS = 5000;
+    private static final Logger logger = LoggerFactory.getLogger(JobScheduleHelper.class);
     /*
-    * elegant shutdown wait seconds
+     * elegant shutdown wait seconds
      */
     private static final long ELEGANT_SHUTDOWN_WAITING_SECONDS = 10;
-
+    private final Map<Integer, List<Integer>> ringData = new ConcurrentHashMap<>();
     private Thread scheduleThread;
     private Thread ringThread;
     private volatile boolean scheduleThreadToStop = false;
     private volatile boolean ringThreadToStop = false;
-    private final Map<Integer, List<Integer>> ringData = new ConcurrentHashMap<>();
 
     /**
      * start
      */
-    public void start(){
+    public void start() {
 
         // init thread flag
         scheduleThreadToStop = false;
@@ -55,7 +52,7 @@ public class JobScheduleHelper {
 
                 // align time
                 try {
-                    TimeUnit.MILLISECONDS.sleep(5000 - System.currentTimeMillis()%1000 );
+                    TimeUnit.MILLISECONDS.sleep(5000 - System.currentTimeMillis() % 1000);
                 } catch (Throwable e) {
                     if (!scheduleThreadToStop) {
                         logger.error(e.getMessage(), e);
@@ -86,7 +83,7 @@ public class JobScheduleHelper {
                         if (StringUtils.isNotEmpty(scheduleList)) {
 
                             // 2、push time-ring
-                            for (JobInfo jobInfo: scheduleList) {
+                            for (JobInfo jobInfo : scheduleList) {
 
                                 // time-ring jump
                                 if (nowTime > jobInfo.getTriggerNextTime() + PRE_READ_MS) {
@@ -104,20 +101,20 @@ public class JobScheduleHelper {
 
                                     // 1、trigger direct
                                     JobAdminBootstrap.getInstance().getJobTriggerPoolHelper().trigger(jobInfo.getId(), TriggerTypeEnum.CRON, -1, null, null, null);
-                                    logger.debug(">>>>>>>>>>> hk-job, schedule expire, direct trigger : jobId = " + jobInfo.getId() );
+                                    logger.debug(">>>>>>>>>>> hk-job, schedule expire, direct trigger : jobId = " + jobInfo.getId());
 
                                     // 2、fresh next
                                     refreshNextTriggerTime(jobInfo, new Date());
 
                                     // next-trigger-time in 5s, pre-read again
-                                    if (jobInfo.getTriggerStatus()== TriggerStatus.RUNNING.getValue() && nowTime + PRE_READ_MS > jobInfo.getTriggerNextTime()) {
+                                    if (jobInfo.getTriggerStatus() == TriggerStatus.RUNNING.getValue() && nowTime + PRE_READ_MS > jobInfo.getTriggerNextTime()) {
 
                                         // 1、make ring second
-                                        int ringSecond = (int)((jobInfo.getTriggerNextTime()/1000)%60);
+                                        int ringSecond = (int) ((jobInfo.getTriggerNextTime() / 1000) % 60);
 
                                         // 2、push time ring (pre read)
                                         pushTimeRing(ringSecond, jobInfo.getId());
-                                        logger.debug(">>>>>>>>>>> hk-job, schedule pre-read, push trigger : jobId = " + jobInfo.getId() );
+                                        logger.debug(">>>>>>>>>>> hk-job, schedule pre-read, push trigger : jobId = " + jobInfo.getId());
 
                                         // 3、fresh next
                                         refreshNextTriggerTime(jobInfo, new Date(jobInfo.getTriggerNextTime()));
@@ -128,11 +125,11 @@ public class JobScheduleHelper {
                                     // 2.3、trigger-pre-read：time-ring trigger && make next-trigger-time
 
                                     // 1、make ring second
-                                    int ringSecond = (int)((jobInfo.getTriggerNextTime()/1000)%60);
+                                    int ringSecond = (int) ((jobInfo.getTriggerNextTime() / 1000) % 60);
 
                                     // 2、push time ring
                                     pushTimeRing(ringSecond, jobInfo.getId());
-                                    logger.debug(">>>>>>>>>>> hk-job, schedule normal, push trigger : jobId = " + jobInfo.getId() );
+                                    logger.debug(">>>>>>>>>>> hk-job, schedule normal, push trigger : jobId = " + jobInfo.getId());
 
                                     // 3、fresh next
                                     refreshNextTriggerTime(jobInfo, new Date(jobInfo.getTriggerNextTime()));
@@ -168,14 +165,14 @@ public class JobScheduleHelper {
                         }
                     }
                     // transaction end
-                    long cost = System.currentTimeMillis()-start;
+                    long cost = System.currentTimeMillis() - start;
 
 
                     // Wait seconds, align second
                     if (cost < 1000) {  // scan-overtime, not wait
                         try {
                             // pre-read period: success > scan each second; fail > skip this period;
-                            TimeUnit.MILLISECONDS.sleep((preReadSuc?1000:PRE_READ_MS) - System.currentTimeMillis()%1000);
+                            TimeUnit.MILLISECONDS.sleep((preReadSuc ? 1000 : PRE_READ_MS) - System.currentTimeMillis() % 1000);
                         } catch (Throwable e) {
                             if (!scheduleThreadToStop) {
                                 logger.error(e.getMessage(), e);
@@ -215,7 +212,7 @@ public class JobScheduleHelper {
                         // collect rind data, by second
                         int nowSecond = Calendar.getInstance().get(Calendar.SECOND);
                         for (int i = 0; i <= 2; i++) {                                                              // 避免调度遗漏：处理耗时太长、跨过刻度，除当前刻度外 + 向前校验2个刻度；
-                            List<Integer> ringItemList = ringData.remove( (nowSecond+60-i)%60 );
+                            List<Integer> ringItemList = ringData.remove((nowSecond + 60 - i) % 60);
                             if (StringUtils.isNotEmpty(ringItemList)) {
                                 // distinct for each second
                                 List<Integer> ringItemListDistinct = ringItemList.stream().distinct().toList();     // 避免调度重复：重复推送时间轮刻度，去重只保留一个；；
@@ -232,7 +229,7 @@ public class JobScheduleHelper {
                         logger.debug(">>>>>>>>>>> hk-job, time-ring beat : " + nowSecond + " = " + ringItemData);
                         if (StringUtils.isNotEmpty(ringItemData)) {
                             // do trigger
-                            for (int jobId: ringItemData) {
+                            for (int jobId : ringItemData) {
                                 // do trigger
                                 JobAdminBootstrap.getInstance().getJobTriggerPoolHelper().trigger(jobId, TriggerTypeEnum.CRON, -1, null, null, null);
                             }
@@ -256,8 +253,8 @@ public class JobScheduleHelper {
     /**
      * refresh next trigger time of job
      *
-     * @param jobInfo   job info
-     * @param fromTime  from time
+     * @param jobInfo  job info
+     * @param fromTime from time
      */
     private void refreshNextTriggerTime(JobInfo jobInfo, Date fromTime) {
         try {
@@ -293,10 +290,10 @@ public class JobScheduleHelper {
     /**
      * push time ring
      *
-     * @param ringSecond    ring second
-     * @param jobId         job id
+     * @param ringSecond ring second
+     * @param jobId      job id
      */
-    private void pushTimeRing(int ringSecond, int jobId){
+    private void pushTimeRing(int ringSecond, int jobId) {
         // get ringItemData, init when not exists
         List<Integer> ringItemList = ringData.computeIfAbsent(
                 ringSecond,
@@ -310,7 +307,7 @@ public class JobScheduleHelper {
     /**
      * stop
      */
-    public void stop(){
+    public void stop() {
 
         // 1、stop schedule
         scheduleThreadToStop = true;
@@ -319,7 +316,7 @@ public class JobScheduleHelper {
         } catch (Throwable e) {
             logger.error(e.getMessage(), e);
         }
-        if (scheduleThread.getState() != Thread.State.TERMINATED){
+        if (scheduleThread.getState() != Thread.State.TERMINATED) {
             // interrupt and wait
             scheduleThread.interrupt();
             try {
@@ -355,7 +352,7 @@ public class JobScheduleHelper {
         } catch (Throwable e) {
             logger.error(e.getMessage(), e);
         }
-        if (ringThread.getState() != Thread.State.TERMINATED){
+        if (ringThread.getState() != Thread.State.TERMINATED) {
             // interrupt and wait
             ringThread.interrupt();
             try {

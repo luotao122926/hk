@@ -1,11 +1,10 @@
 package com.hk.workflow.service.approval;
 
-import com.hk.workflow.constant.WorkflowModelConstants;
-import com.hk.workflow.constant.WorkflowNotificationConstants;
-
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
 import com.hk.common.core.exception.ServiceException;
+import com.hk.workflow.constant.WorkflowModelConstants;
+import com.hk.workflow.constant.WorkflowNotificationConstants;
 import com.hk.workflow.core.command.WorkflowTaskActionCommand;
 import com.hk.workflow.core.enums.WorkflowAction;
 import com.hk.workflow.domain.WorkflowApplication;
@@ -14,11 +13,7 @@ import com.hk.workflow.domain.process.WorkflowProcessModelSupport;
 import com.hk.workflow.service.IWorkflowProcessVersionService;
 import org.springframework.stereotype.Service;
 
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Locale;
-import java.util.Optional;
-import java.util.Set;
+import java.util.*;
 
 /**
  * 发布流程版本的节点动作策略校验服务。
@@ -48,8 +43,8 @@ public class WorkflowNodePolicyService {
      * 校验任务动作是否由当前节点显式允许。
      *
      * @param application 申请投影
-     * @param nodeCode 当前节点编码
-     * @param command 任务动作命令
+     * @param nodeCode    当前节点编码
+     * @param command     任务动作命令
      */
     public void validate(WorkflowApplication application, String nodeCode, WorkflowTaskActionCommand command) {
         WorkflowProcessVersion version = processVersionService.getById(application.getProcessVersionId());
@@ -65,12 +60,12 @@ public class WorkflowNodePolicyService {
         List<WorkflowAction> allowed = configured == null || configured.isEmpty()
                 ? List.copyOf(DEFAULT_ACTIONS)
                 : configured.stream().map(String::valueOf).map(value -> {
-                    try {
-                        return WorkflowAction.valueOf(value);
-                    } catch (IllegalArgumentException exception) {
-                        throw new ServiceException("流程版本包含不支持的节点动作: " + value);
-                    }
-                }).toList();
+            try {
+                return WorkflowAction.valueOf(value);
+            } catch (IllegalArgumentException exception) {
+                throw new ServiceException("流程版本包含不支持的节点动作: " + value);
+            }
+        }).toList();
         if (!allowed.contains(command.action())) {
             throw new ServiceException("当前节点不允许执行该动作: " + command.action());
         }

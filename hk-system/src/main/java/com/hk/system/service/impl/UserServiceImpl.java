@@ -8,8 +8,8 @@ import com.hk.common.core.utils.StringUtils;
 import com.hk.common.core.utils.bean.BeanValidators;
 import com.hk.common.security.utils.SecurityUtils;
 import com.hk.system.api.domain.dto.UserDTO;
-import com.hk.system.api.domain.vo.UserVO;
 import com.hk.system.api.domain.dto.WorkflowOrganizationQuery;
+import com.hk.system.api.domain.vo.UserVO;
 import com.hk.system.api.domain.vo.WorkflowOrganizationUserVO;
 import com.hk.system.convert.UserConvert;
 import com.hk.system.domain.*;
@@ -29,7 +29,6 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
@@ -67,6 +66,26 @@ public class UserServiceImpl extends BaseServiceImpl<UserMapper, User> implement
 
     @Resource
     private IDeptService deptService;
+
+    /**
+     * 判断用户是否处于有效状态。
+     *
+     * @param user 用户信息
+     * @return 是否有效
+     */
+    private static boolean isActive(User user) {
+        return user != null && "0".equals(user.getStatus()) && "0".equals(user.getDelFlag());
+    }
+
+    /**
+     * 将查询层级限制在工作流规则允许的范围内。
+     *
+     * @param levels 原始查询层级
+     * @return 规范化后的查询层级
+     */
+    private static int normalizeLevels(Integer levels) {
+        return levels == null ? 1 : Math.max(1, Math.min(levels, 20));
+    }
 
     /**
      * 解析工作流核心审批规则需要的有效用户。
@@ -137,26 +156,6 @@ public class UserServiceImpl extends BaseServiceImpl<UserMapper, User> implement
                     ? null : deptService.selectDeptById(current.getParentId());
         }
         return new ArrayList<>(result.values());
-    }
-
-    /**
-     * 判断用户是否处于有效状态。
-     *
-     * @param user 用户信息
-     * @return 是否有效
-     */
-    private static boolean isActive(User user) {
-        return user != null && "0".equals(user.getStatus()) && "0".equals(user.getDelFlag());
-    }
-
-    /**
-     * 将查询层级限制在工作流规则允许的范围内。
-     *
-     * @param levels 原始查询层级
-     * @return 规范化后的查询层级
-     */
-    private static int normalizeLevels(Integer levels) {
-        return levels == null ? 1 : Math.max(1, Math.min(levels, 20));
     }
 
     /**

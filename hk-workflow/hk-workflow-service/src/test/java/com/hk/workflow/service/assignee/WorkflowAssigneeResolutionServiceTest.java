@@ -20,10 +20,7 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 /**
  * 会签表达式直接调用审批人解析服务的测试。
@@ -73,7 +70,7 @@ class WorkflowAssigneeResolutionServiceTest {
             for (Object applicationId : List.of(20L, "20")) {
                 when(execution.getVariable("applicationId")).thenReturn(applicationId);
                 assertEquals(assignees, expressions.createExpression(
-                        "${workflowAssigneeResolutionService.resolve(execution.getVariable('applicationId'), 'joint')}")
+                                "${workflowAssigneeResolutionService.resolve(execution.getVariable('applicationId'), 'joint')}")
                         .getValue(VariableContainer.empty()));
             }
         }

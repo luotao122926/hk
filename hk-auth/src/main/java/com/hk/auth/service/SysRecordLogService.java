@@ -2,8 +2,8 @@ package com.hk.auth.service;
 
 import com.hk.common.core.constant.Constants;
 import com.hk.common.core.constant.SecurityConstants;
-import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.core.utils.StringUtils;
+import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.system.api.RemoteLogService;
 import com.hk.system.api.RemoteUserService;
 import com.hk.system.api.domain.dto.LogininforDTO;

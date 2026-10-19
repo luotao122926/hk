@@ -3,9 +3,9 @@ package com.hk.common.security.permission;
 import com.baomidou.mybatisplus.core.metadata.TableInfo;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
 import com.hk.common.core.exception.ServiceException;
-import com.hk.common.core.model.DataScopePermissionBranch;
-import com.hk.common.core.model.DataScopePermission;
 import com.hk.common.core.model.DataPermissionConditionSnapshot;
+import com.hk.common.core.model.DataScopePermission;
+import com.hk.common.core.model.DataScopePermissionBranch;
 import com.hk.common.security.enums.DataPermissionOperator;
 import com.hk.common.security.enums.DataPermissionValueType;
 import com.hk.common.security.utils.SecurityUtils;
@@ -16,19 +16,15 @@ import net.sf.jsqlparser.expression.operators.conditional.AndExpression;
 import net.sf.jsqlparser.parser.CCJSqlParserUtil;
 import net.sf.jsqlparser.schema.Table;
 import net.sf.jsqlparser.statement.Statement;
-import net.sf.jsqlparser.statement.select.PlainSelect;
 import net.sf.jsqlparser.statement.select.ParenthesedSelect;
+import net.sf.jsqlparser.statement.select.PlainSelect;
 import net.sf.jsqlparser.util.TablesNamesFinder;
 import org.apache.ibatis.mapping.BoundSql;
 import org.apache.ibatis.mapping.ParameterMapping;
 import org.apache.ibatis.mapping.ResultMap;
 import org.apache.ibatis.session.Configuration;
 
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
+import java.util.*;
 import java.util.function.Function;
 
 /**
@@ -50,10 +46,33 @@ public class DataPermissionSqlRewriter {
     private static final String VALUE_PREFIX = "__permissionValue";
 
     /**
+     * 校验登录快照属于当前用户，自动过滤及业务工具共用。
+     *
+     * @return 当前可信登录用户
+     */
+    static LoginUser currentUser() {
+        LoginUser user = SecurityUtils.getLoginUser();
+        if (user == null || user.getDataPermission() == null) {
+            throw new ServiceException("数据权限登录信息缺失，请重新登录");
+        }
+        if (!Objects.equals(user.getUserid(), user.getDataPermission().getUserId())) {
+            throw new ServiceException("数据权限登录快照与当前用户不匹配，请重新登录");
+        }
+        if (!Objects.equals(user.getDataPermission().getFormatVersion(), DataScopePermission.CURRENT_FORMAT_VERSION)) {
+            throw new ServiceException("数据权限登录快照格式已更新，请重新登录");
+        }
+        String configurationError = user.getDataPermission().getConfigurationError();
+        if (configurationError != null && !configurationError.isBlank()) {
+            throw new ServiceException(configurationError);
+        }
+        return user;
+    }
+
+    /**
      * 改写没有显式结果映射的业务查询。
      *
      * @param configuration 当前会话配置
-     * @param source 原始查询
+     * @param source        原始查询
      * @return 当前调用独有的查询
      */
     public BoundSql rewrite(Configuration configuration, BoundSql source) {
@@ -64,8 +83,8 @@ public class DataPermissionSqlRewriter {
      * 根据当前语句的投影与结果映射改写联表查询。
      *
      * @param configuration 当前会话配置
-     * @param source 原始查询
-     * @param resultMaps 当前语句的结果映射
+     * @param source        原始查询
+     * @param resultMaps    当前语句的结果映射
      * @return 当前调用独有的查询
      */
     public BoundSql rewrite(Configuration configuration, BoundSql source, List<ResultMap> resultMaps) {
@@ -78,11 +97,11 @@ public class DataPermissionSqlRewriter {
     /**
      * 自动改写和业务工具共用参数绑定、授权分支及过滤位置判定。
      *
-     * @param configuration 当前会话配置
-     * @param source 原始查询
-     * @param resultMaps 结果映射
-     * @param mainEntity 业务工具指定的主表实体，自动模式为空
-     * @param mainAlias 业务工具指定的主表或派生表别名
+     * @param configuration    当前会话配置
+     * @param source           原始查询
+     * @param resultMaps       结果映射
+     * @param mainEntity       业务工具指定的主表实体，自动模式为空
+     * @param mainAlias        业务工具指定的主表或派生表别名
      * @param fieldExpressions 仅由后端提供的业务属性与表达式映射
      * @return 绑定完整权限条件的查询
      */
@@ -218,32 +237,9 @@ public class DataPermissionSqlRewriter {
     }
 
     /**
-     * 校验登录快照属于当前用户，自动过滤及业务工具共用。
-     *
-     * @return 当前可信登录用户
-     */
-    static LoginUser currentUser() {
-        LoginUser user = SecurityUtils.getLoginUser();
-        if (user == null || user.getDataPermission() == null) {
-            throw new ServiceException("数据权限登录信息缺失，请重新登录");
-        }
-        if (!Objects.equals(user.getUserid(), user.getDataPermission().getUserId())) {
-            throw new ServiceException("数据权限登录快照与当前用户不匹配，请重新登录");
-        }
-        if (!Objects.equals(user.getDataPermission().getFormatVersion(), DataScopePermission.CURRENT_FORMAT_VERSION)) {
-            throw new ServiceException("数据权限登录快照格式已更新，请重新登录");
-        }
-        String configurationError = user.getDataPermission().getConfigurationError();
-        if (configurationError != null && !configurationError.isBlank()) {
-            throw new ServiceException(configurationError);
-        }
-        return user;
-    }
-
-    /**
      * 将已有条件整体括起后追加权限，保留原有 OR 语义。
      *
-     * @param original 原始条件
+     * @param original   原始条件
      * @param permission 权限条件
      * @return 合并后的条件
      */
@@ -254,7 +250,7 @@ public class DataPermissionSqlRewriter {
     /**
      * 判断角色的部门或本人范围是否一致，避免聚合阶段交叉扩权。
      *
-     * @param left 第一个分支
+     * @param left  第一个分支
      * @param right 第二个分支
      * @return 范围相同时返回真
      */
@@ -270,12 +266,12 @@ public class DataPermissionSqlRewriter {
      * 部门与本人条件始终以 FROM 主表为归属，不使用关联表代替。
      *
      * @param configuration 会话配置
-     * @param mappings 参数映射
-     * @param values 权限参数值
-     * @param prefix 主表别名
-     * @param resource 主表实体元数据
-     * @param branch 当前角色分支
-     * @param user 当前用户
+     * @param mappings      参数映射
+     * @param values        权限参数值
+     * @param prefix        主表别名
+     * @param resource      主表实体元数据
+     * @param branch        当前角色分支
+     * @param user          当前用户
      * @return 参数化范围条件
      */
     private String scope(Configuration configuration, Map<String, ParameterMapping> mappings,
@@ -333,12 +329,12 @@ public class DataPermissionSqlRewriter {
      * 根据可信字段和运算符构建参数化条件。
      *
      * @param configuration 会话配置
-     * @param mappings 参数映射
-     * @param values 权限参数
-     * @param resolver 当前查询的可信字段解析器
-     * @param pageId 当前授权分支的页面标识
-     * @param condition 条件快照
-     * @param user 登录用户
+     * @param mappings      参数映射
+     * @param values        权限参数
+     * @param resolver      当前查询的可信字段解析器
+     * @param pageId        当前授权分支的页面标识
+     * @param condition     条件快照
+     * @param user          登录用户
      * @return 参数化条件
      */
     private String condition(Configuration configuration, Map<String, ParameterMapping> mappings,
@@ -403,9 +399,9 @@ public class DataPermissionSqlRewriter {
      * 登记权限参数，不将用户输入写入 SQL 文本。
      *
      * @param configuration 会话配置
-     * @param mappings 参数映射
-     * @param values 参数值
-     * @param value 待绑定值
+     * @param mappings      参数映射
+     * @param values        参数值
+     * @param value         待绑定值
      * @return 临时命名占位符
      */
     private String parameter(Configuration configuration, Map<String, ParameterMapping> mappings,
@@ -432,9 +428,9 @@ public class DataPermissionSqlRewriter {
     /**
      * 将 AST 中的参数恢复成 JDBC 占位符并生成对应的映射顺序。
      *
-     * @param sql AST SQL
+     * @param sql      AST SQL
      * @param mappings 参数映射
-     * @param ordered 输出参数顺序
+     * @param ordered  输出参数顺序
      * @return JDBC SQL
      */
     private String decodeParameters(String sql, Map<String, ParameterMapping> mappings, List<ParameterMapping> ordered) {
@@ -444,9 +440,9 @@ public class DataPermissionSqlRewriter {
     /**
      * 只转换字面量和注释外的占位符，避免误改字符串中的问号或冒号。
      *
-     * @param sql SQL 文本
+     * @param sql      SQL 文本
      * @param mappings 解码映射；为空时编码
-     * @param ordered 输出参数映射
+     * @param ordered  输出参数映射
      * @return 转换后的 SQL
      */
     private String transformParameters(String sql, Map<String, ParameterMapping> mappings, List<ParameterMapping> ordered) {

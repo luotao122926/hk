@@ -1,19 +1,18 @@
 package com.hk.workflow.service.assignee;
 
-import com.hk.workflow.constant.WorkflowModelConstants;
-
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONObject;
 import com.alibaba.fastjson2.TypeReference;
 import com.hk.common.core.exception.ServiceException;
+import com.hk.workflow.constant.WorkflowModelConstants;
 import com.hk.workflow.core.enums.ApprovalRuleCode;
+import com.hk.workflow.core.support.WorkflowDataCodec;
 import com.hk.workflow.domain.WorkflowApplication;
 import com.hk.workflow.domain.WorkflowProcessVersion;
 import com.hk.workflow.domain.assignee.ApprovalAssigneeRuleRegistry;
 import com.hk.workflow.domain.process.WorkflowProcessModelSupport;
-import com.hk.workflow.service.IWorkflowApplicationService;
 import com.hk.workflow.service.IWorkflowApplicationDataService;
-import com.hk.workflow.core.support.WorkflowDataCodec;
+import com.hk.workflow.service.IWorkflowApplicationService;
 import com.hk.workflow.service.IWorkflowProcessVersionService;
 import org.springframework.stereotype.Service;
 
@@ -37,10 +36,10 @@ public class WorkflowAssigneeResolutionService {
     /**
      * 创建审批人解析服务。
      *
-     * @param applicationService 申请持久化服务
+     * @param applicationService    申请持久化服务
      * @param processVersionService 流程版本持久化服务
-     * @param ruleRegistry 核心规则注册中心
-     * @param dataService 申请字段数据服务
+     * @param ruleRegistry          核心规则注册中心
+     * @param dataService           申请字段数据服务
      */
     public WorkflowAssigneeResolutionService(IWorkflowApplicationService applicationService,
                                              IWorkflowProcessVersionService processVersionService,
@@ -56,7 +55,7 @@ public class WorkflowAssigneeResolutionService {
      * 解析指定节点审批人。
      *
      * @param applicationId 申请标识
-     * @param nodeCode 节点编码
+     * @param nodeCode      节点编码
      * @return 审批人标识
      */
     public List<String> resolve(String applicationId, String nodeCode) {
@@ -85,7 +84,8 @@ public class WorkflowAssigneeResolutionService {
         Map<String, Object> data = WorkflowDataCodec.decode(dataService.readSnapshot(application.getId()), false);
         String selectionsJson = application.getStarterSelectionsJson();
         Map<String, List<String>> selections = selectionsJson == null || selectionsJson.isBlank() ? Map.of()
-                : JSON.parseObject(selectionsJson, new TypeReference<>() { });
+                : JSON.parseObject(selectionsJson, new TypeReference<>() {
+        });
         JSONObject parameters = WorkflowProcessModelSupport.ruleParams(node);
         return ruleRegistry.resolve(ruleCode, application,
                 data == null ? Map.of() : Map.copyOf(data),

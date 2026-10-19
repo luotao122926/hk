@@ -1,7 +1,7 @@
 package com.hk.job.core.openapi.executor;
 
-import com.hk.job.core.openapi.executor.dto.*;
 import com.hk.common.core.web.domain.AjaxResult;
+import com.hk.job.core.openapi.executor.dto.*;
 
 /**
  * Created by xuxueli on 17/3/1.

@@ -14,6 +14,7 @@ public class LogRequest implements Serializable {
 
     public LogRequest() {
     }
+
     public LogRequest(long logId, long logDateTime, int fromLineNum) {
         this.logId = logId;
         this.logDateTime = logDateTime;

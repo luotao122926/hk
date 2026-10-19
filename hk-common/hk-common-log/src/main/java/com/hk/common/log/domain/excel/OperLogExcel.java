@@ -1,10 +1,8 @@
 package com.hk.common.log.domain.excel;
 
 import com.hk.common.core.annotation.Excel;
-import com.hk.common.core.excel.converter.*;
-import com.hk.common.log.enums.BusinessStatus;
-import com.hk.common.log.enums.BusinessType;
-import com.hk.common.log.enums.OperatorType;
+import com.hk.common.core.excel.converter.EnumExcelConverter;
+import com.hk.common.core.excel.converter.NumericExcelConverter;
 import lombok.Getter;
 import lombok.Setter;
 

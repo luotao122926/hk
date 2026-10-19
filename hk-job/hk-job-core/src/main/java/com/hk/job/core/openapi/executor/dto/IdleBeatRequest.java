@@ -12,6 +12,7 @@ public class IdleBeatRequest implements Serializable {
 
     public IdleBeatRequest() {
     }
+
     public IdleBeatRequest(int jobId) {
         this.jobId = jobId;
     }

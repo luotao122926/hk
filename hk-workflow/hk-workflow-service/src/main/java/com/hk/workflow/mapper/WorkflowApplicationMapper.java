@@ -4,8 +4,8 @@ import com.hk.common.core.mybatis.mapper.BatchMapper;
 import com.hk.workflow.domain.WorkflowApplication;
 import com.hk.workflow.domain.dto.WorkflowApplicationDTO;
 import com.hk.workflow.domain.dto.WorkflowTaskQueryDTO;
-import com.hk.workflow.domain.vo.WorkflowTaskListItemVO;
 import com.hk.workflow.domain.vo.WorkflowApplicationListItemVO;
+import com.hk.workflow.domain.vo.WorkflowTaskListItemVO;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.List;

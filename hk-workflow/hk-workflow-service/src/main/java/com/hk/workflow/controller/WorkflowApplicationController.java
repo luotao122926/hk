@@ -8,11 +8,7 @@ import com.hk.workflow.domain.dto.WorkflowApplicationDTO;
 import com.hk.workflow.domain.vo.WorkflowApplicationListItemVO;
 import com.hk.workflow.service.IWorkflowApplicationService;
 import jakarta.annotation.Resource;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -48,12 +44,12 @@ public class WorkflowApplicationController extends BaseController {
      * 查询包含发布表单和审批时间线的申请详情。
      *
      * @param applicationId 申请标识
-     * @param taskId 指定审批上下文的任务标识，不指定时选择当前用户可办理的首个任务
+     * @param taskId        指定审批上下文的任务标识，不指定时选择当前用户可办理的首个任务
      * @return 申请聚合详情
      */
     @GetMapping("/{applicationId}/detail")
     public AjaxResult<?> detail(@PathVariable Long applicationId,
-                               @RequestParam(required = false) String taskId) {
+                                @RequestParam(required = false) String taskId) {
         return success(applicationService.detail(
                 applicationId, String.valueOf(SecurityUtils.getUserId()), SecurityUtils.isAdmin(), taskId));
     }

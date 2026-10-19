@@ -98,7 +98,6 @@ public class WorkflowApplicationVO extends BaseVO {
     private String processInstanceId;
 
 
-
     /**
      * 发起人选人结果快照。
      */

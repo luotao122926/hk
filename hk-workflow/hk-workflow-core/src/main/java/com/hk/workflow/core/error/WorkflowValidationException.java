@@ -11,7 +11,9 @@ import java.util.List;
  */
 public class WorkflowValidationException extends RuntimeException {
 
-    /** 校验错误列表。 */
+    /**
+     * 校验错误列表。
+     */
     private final List<WorkflowValidationError> errors;
 
     /**

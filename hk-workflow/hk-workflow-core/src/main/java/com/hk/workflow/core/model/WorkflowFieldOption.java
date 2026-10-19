@@ -8,5 +8,6 @@ package com.hk.workflow.core.model;
  * @author hk
  * @date 2026-10-12 15:00:00
  */
-public record WorkflowFieldOption(String value, String label) { }
+public record WorkflowFieldOption(String value, String label) {
+}
 

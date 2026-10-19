@@ -1,15 +1,14 @@
 package com.hk.workflow.flowable;
 
+import com.hk.common.core.exception.ServiceException;
 import com.hk.workflow.constant.WorkflowNotificationConstants;
 import com.hk.workflow.constant.WorkflowRuntimeConstants;
-
-import com.hk.common.core.exception.ServiceException;
-import com.hk.workflow.service.approval.WorkflowNodePolicyService;
-import com.hk.workflow.service.assignee.WorkflowAssigneeResolutionService;
-import com.hk.workflow.service.notification.WorkflowNotificationPublisher;
 import com.hk.workflow.domain.WorkflowApplication;
 import com.hk.workflow.domain.notification.WorkflowNotificationMessage;
 import com.hk.workflow.service.IWorkflowApplicationService;
+import com.hk.workflow.service.approval.WorkflowNodePolicyService;
+import com.hk.workflow.service.assignee.WorkflowAssigneeResolutionService;
+import com.hk.workflow.service.notification.WorkflowNotificationPublisher;
 import org.flowable.engine.delegate.DelegateExecution;
 import org.flowable.engine.delegate.JavaDelegate;
 import org.springframework.stereotype.Component;
@@ -33,9 +32,9 @@ public class WorkflowCcTaskDelegate implements JavaDelegate {
     /**
      * 创建抄送节点委托。
      *
-     * @param applicationService   申请持久化服务
-     * @param resolutionService    审批人解析服务
-     * @param nodePolicyService    节点策略服务
+     * @param applicationService    申请持久化服务
+     * @param resolutionService     审批人解析服务
+     * @param nodePolicyService     节点策略服务
      * @param notificationPublisher 通知发布服务
      */
     public WorkflowCcTaskDelegate(IWorkflowApplicationService applicationService,

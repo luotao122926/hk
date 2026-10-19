@@ -1,9 +1,9 @@
 package com.hk.system.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
-import com.hk.system.domain.DataScope;
-import com.hk.system.api.domain.vo.UserVO;
 import com.hk.common.core.model.DataScopePermission;
+import com.hk.system.api.domain.vo.UserVO;
+import com.hk.system.domain.DataScope;
 import com.hk.system.domain.dto.DataScopeDTO;
 import com.hk.system.domain.vo.DataScopeVO;
 
@@ -38,7 +38,7 @@ public interface IDataScopeService extends IService<DataScope> {
     /**
      * 保存角色数据权限配置。
      *
-     * @param roleId 角色标识
+     * @param roleId   角色标识
      * @param requests 完整规则集合，空集合表示取消全部授权
      * @return 保存结果
      */
@@ -47,7 +47,7 @@ public interface IDataScopeService extends IService<DataScope> {
     /**
      * 使用统一权限服务已加载的用户和有效角色构建快照，异常配置记录在快照中。
      *
-     * @param user 数据库最新用户信息
+     * @param user    数据库最新用户信息
      * @param roleIds 已校验的有效角色标识
      * @return 权限快照
      */
@@ -77,7 +77,7 @@ public interface IDataScopeService extends IService<DataScope> {
     /**
      * 同步被引用页面与列的展示快照，拒绝改变已有过滤字段的业务语义。
      *
-     * @param pageIds 修改的页面标识
+     * @param pageIds   修改的页面标识
      * @param columnIds 修改的列标识
      */
     void synchronizeMetadata(Set<Long> pageIds, Set<Long> columnIds);

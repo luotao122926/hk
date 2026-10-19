@@ -1,6 +1,5 @@
 package com.hk.workflow.service.approval;
 
-import com.hk.workflow.service.IWorkflowEventOutboxService;
 import com.hk.workflow.core.command.WorkflowTaskActionCommand;
 import com.hk.workflow.core.context.WorkflowOperator;
 import com.hk.workflow.core.enums.WorkflowAction;
@@ -9,10 +8,11 @@ import com.hk.workflow.domain.WorkflowApplication;
 import com.hk.workflow.domain.WorkflowOperationLog;
 import com.hk.workflow.flowable.FlowableQueryAdapter;
 import com.hk.workflow.flowable.FlowableQueryAdapter.WorkflowTaskSnapshot;
+import com.hk.workflow.service.IWorkflowApplicationService;
+import com.hk.workflow.service.IWorkflowEventOutboxService;
+import com.hk.workflow.service.IWorkflowOperationLogService;
 import com.hk.workflow.service.approval.strategy.WorkflowTaskActionFactory;
 import com.hk.workflow.service.approval.strategy.WorkflowTaskActionStrategy;
-import com.hk.workflow.service.IWorkflowApplicationService;
-import com.hk.workflow.service.IWorkflowOperationLogService;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
@@ -22,9 +22,7 @@ import java.util.Set;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 /**
  * 审批动作的申请快照路由测试。

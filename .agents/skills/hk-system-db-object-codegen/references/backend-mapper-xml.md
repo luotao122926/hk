@@ -3,7 +3,8 @@
 ## Mapper 接口
 
 - Mapper 使用 `XxxMapper` 命名，直接继承公共 `BatchMapper<T>`；除 `BatchMapper` 自身外，不得直接继承 `BaseMapper<T>`。
-- 自定义查询方法的入参不得使用数据库实体，查询条件统一使用对应 DTO；自定义查询返回不得直接暴露数据库实体，存在对应 VO 时统一返回 VO，由 Service 层负责 VO 与实体之间的显式转换。`BatchMapper<T>` 继承泛型仍使用数据库实体，仅用于通用持久化 CRUD。
+- 自定义查询方法的入参不得使用数据库实体，查询条件统一使用对应 DTO；自定义查询返回不得直接暴露数据库实体，存在对应 VO 时统一返回
+  VO，由 Service 层负责 VO 与实体之间的显式转换。`BatchMapper<T>` 继承泛型仍使用数据库实体，仅用于通用持久化 CRUD。
 - 不得重复声明 `selectById`、`selectList`、`insert`、`updateById`、`deleteById` 等价的单表 CRUD 方法；简单 CRUD 由 Service 调用
   MyBatis-Plus 原生方法。
 - 只为联表投影、权限过滤、树结构、唯一性校验、统计等无法替代的查询声明自定义方法，并使用表达业务含义的名称。

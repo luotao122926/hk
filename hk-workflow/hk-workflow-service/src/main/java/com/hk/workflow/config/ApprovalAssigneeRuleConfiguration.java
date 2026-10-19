@@ -20,6 +20,20 @@ import java.util.Map;
 @Configuration
 public class ApprovalAssigneeRuleConfiguration {
     /**
+     * 创建内置审批人规则实现。
+     *
+     * @param code      规则编码
+     * @param name      显示名称
+     * @param schema    参数类型协议
+     * @param directory 组织目录端口
+     * @return 内置规则实现
+     */
+    private static ApprovalAssigneeRule rule(ApprovalRuleCode code, String name, Map<String, Object> schema,
+                                             OrganizationDirectoryPort directory) {
+        return new CoreApprovalAssigneeRule(code, name, schema, directory);
+    }
+
+    /**
      * 创建并注册指定人员规则。
      *
      * @param directory 组织目录
@@ -116,19 +130,5 @@ public class ApprovalAssigneeRuleConfiguration {
     @Bean
     public ApprovalAssigneeRule formFieldUsersRule(OrganizationDirectoryPort directory) {
         return rule(ApprovalRuleCode.FORM_FIELD_USERS, "表单字段人员", Map.of(WorkflowAssigneeConstants.FIELD_KEY, WorkflowAssigneeConstants.SCHEMA_STRING), directory);
-    }
-
-    /**
-     * 创建内置审批人规则实现。
-     *
-     * @param code 规则编码
-     * @param name 显示名称
-     * @param schema 参数类型协议
-     * @param directory 组织目录端口
-     * @return 内置规则实现
-     */
-    private static ApprovalAssigneeRule rule(ApprovalRuleCode code, String name, Map<String, Object> schema,
-                                             OrganizationDirectoryPort directory) {
-        return new CoreApprovalAssigneeRule(code, name, schema, directory);
     }
 }

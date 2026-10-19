@@ -1,0 +1,400 @@
+<script lang="ts" setup>
+import {computed, inject, onMounted} from 'vue'
+import {useRouter} from 'vue-router'
+import {AppShell} from '@hk/ui/shell'
+import {SystemRowActions} from '@hk/ui'
+import {formatDisplayTime, showError, showNotice, type UserFormPayload, type UserRow} from '@hk/core'
+import {getService, runtimeEnv} from '@hk/config/runtime'
+import SystemUserDetailDrawer from '../components/SystemUserDetailDrawer.vue'
+import SystemUserFormDialog from '../components/SystemUserFormDialog.vue'
+import SystemUserPasswordDialog from '../components/SystemUserPasswordDialog.vue'
+import SystemUserRoleDialog from '../components/SystemUserRoleDialog.vue'
+import SystemMoreActions from '../components/SystemMoreActions.vue'
+import SystemButton from '../components/SystemButton.vue'
+import SystemDynamicQueryBar from '../components/SystemDynamicQueryBar.vue'
+import SystemExcelActions from '../components/SystemPlatformExcelActions.vue'
+import SystemPagination from '../components/SystemPagination.vue'
+import {useSystemUsers} from '../composables/useSystemUsers'
+import {SYSTEM_PAGE_ACCESS_KEY} from '../composables/systemPageAccess'
+import {isSystemButtonDeclarationAllowed, SYSTEM_BUTTON_ACCESS_KEY} from '../directives/systemButtonAccess'
+
+const service = getService('system')
+const router = useRouter()
+const pageAccess = inject(SYSTEM_PAGE_ACCESS_KEY)
+const buttonAccess = inject(SYSTEM_BUTTON_ACCESS_KEY)
+
+type UserColumnKey = 'userId' | 'deptId' | 'userName' | 'userType' | 'nickName' | 'deptName' | 'email'
+    | 'phonenumber' | 'sex' | 'status' | 'loginIp' | 'loginDate' | 'pwdUpdateDate'
+    | 'createBy' | 'createTime' | 'updateBy' | 'updateTime' | 'remark'
+
+interface UserTableColumn {
+  key: UserColumnKey
+  label: string
+}
+
+const userTableColumns: UserTableColumn[] = [
+  {key: 'userId', label: '用户编号'},
+  {key: 'deptId', label: '部门编号'},
+  {key: 'userName', label: '用户名'},
+  {key: 'userType', label: '用户类型'},
+  {key: 'nickName', label: '昵称'},
+  {key: 'deptName', label: '部门'},
+  {key: 'email', label: '邮箱'},
+  {key: 'phonenumber', label: '手机号码'},
+  {key: 'sex', label: '性别'},
+  {key: 'status', label: '状态'},
+  {key: 'loginIp', label: '最后登录IP'},
+  {key: 'loginDate', label: '最后登录时间'},
+  {key: 'pwdUpdateDate', label: '密码更新时间'},
+  {key: 'createBy', label: '创建人'},
+  {key: 'createTime', label: '创建时间'},
+  {key: 'updateBy', label: '更新人'},
+  {key: 'updateTime', label: '更新时间'},
+  {key: 'remark', label: '备注'}
+]
+
+const visibleUserColumns = computed(() => {
+  if (pageAccess?.value.unrestricted) {
+    return userTableColumns
+  }
+  if (!pageAccess?.value.loaded) {
+    return []
+  }
+  const allowed = new Set(pageAccess.value.columnCodes.map(String))
+  return userTableColumns.filter(column => allowed.has(column.key))
+})
+const permittedColumnCodes = computed(() => pageAccess?.value.columnCodes || [])
+const canViewUserDetail = computed(() => {
+  const state = buttonAccess?.value
+  return state ? isSystemButtonDeclarationAllowed(undefined, '详情', false, state) : true
+})
+const {
+  loading,
+  saving,
+  passwordSaving,
+  roleSaving,
+  errorMessage,
+  rows,
+  total,
+  query,
+  hasRows,
+  formOpen,
+  detailOpen,
+  passwordOpen,
+  roleOpen,
+  formTitle,
+  formModel,
+  detailModel,
+  detailPostOptions,
+  detailRoleOptions,
+  passwordTarget,
+  roleTargetUser,
+  roleOptionsForUser,
+  deptOptions,
+  postOptions,
+  roleOptions,
+  fetchUsers,
+  toggleStatus,
+  openCreateForm,
+  openEditForm,
+  openDetail,
+  openPasswordDialog,
+  openRoleDialog,
+  submitForm,
+  submitPasswordReset,
+  submitRoleAssignment,
+  removeUser,
+  closeForm,
+  closeDetail,
+  closePasswordDialog,
+  closeRoleDialog,
+  resetFilters
+} = useSystemUsers()
+
+async function handleSearch() {
+  query.pageNum = 1
+  await fetchUsers()
+}
+
+async function handleReset() {
+  resetFilters()
+  await fetchUsers()
+}
+
+function openProfilePage() {
+  void router.push('/profile/info')
+}
+
+async function handleToggleStatus(userId: string | number) {
+  const row = rows.value.find((item) => item.userId === userId)
+  if (!row) {
+    return
+  }
+  try {
+    await toggleStatus(row)
+  } catch (error) {
+    console.error(error)
+  }
+}
+
+async function handleDelete(userId: string | number) {
+  const confirmed = await showNotice(`确认删除用户 ${userId} 吗？`)
+  if (!confirmed) {
+    return
+  }
+  try {
+    await removeUser(userId)
+  } catch (error) {
+    console.error(error)
+  }
+}
+
+async function handleFormSubmit(payload: UserFormPayload) {
+  try {
+    await submitForm(payload)
+  } catch (error) {
+    await showError(error instanceof Error ? error.message : '保存用户失败')
+  }
+}
+
+async function handlePasswordSubmit(password: string) {
+  try {
+    await submitPasswordReset(password)
+  } catch (error) {
+    await showError(error instanceof Error ? error.message : '重置密码失败')
+  }
+}
+
+async function handleRoleSubmit(roleIds: Array<string | number>) {
+  try {
+    await submitRoleAssignment(roleIds)
+  } catch (error) {
+    await showError(error instanceof Error ? error.message : '保存角色分配失败')
+  }
+}
+
+function getColumnValue(row: UserRow, column: UserColumnKey) {
+  if (column === 'deptName') {
+    return row.dept?.deptName || '-'
+  }
+  if (column === 'userType') {
+    return row.userType === '00' ? '系统平台' : row.userType === '01' ? '业务平台' : '-'
+  }
+  if (column === 'sex') {
+    return row.sex === '0' ? '男' : row.sex === '1' ? '女' : row.sex === '2' ? '未知' : '-'
+  }
+  if (column === 'createTime' || column === 'updateTime' || column === 'loginDate' || column === 'pwdUpdateDate') {
+    return formatDisplayTime(row[column])
+  }
+  const value = row[column]
+  return value === undefined || value === null || value === '' ? '-' : value
+}
+
+onMounted(fetchUsers)
+</script>
+
+<template>
+  <AppShell
+      :accent="service.accent"
+      :env-label="runtimeEnv.appEnv"
+      :title="`${service.title} / 用户管理`"
+      description="用户管理已经迁入新的 system 子应用，当前支持新增、编辑、详情查看、删除、重置密码与角色分配。"
+  >
+    <div class="users-page system-standard-page">
+      <section class="hk-panel system-standard-filter-panel">
+        <SystemDynamicQueryBar :enum-service-prefix="runtimeEnv.prefixes.system" :loading="loading" :query="query"
+                               @reset="handleReset" @search="handleSearch">
+          <template #actions>
+            <SystemButton data-button-name="新增" variant="primary" @click="openCreateForm">新增</SystemButton>
+          </template>
+          <template #moreActions>
+            <SystemButton data-button-name="个人中心" variant="ghost" @click="openProfilePage">个人中心</SystemButton>
+            <SystemExcelActions
+                :has-rows="rows.length > 0"
+                :query="query"
+                business-type="user"
+                embedded
+                filename="用户数据.xlsx"
+                service-name="system"
+                @imported="fetchUsers"
+            />
+          </template>
+        </SystemDynamicQueryBar>
+      </section>
+
+      <section class="hk-panel system-standard-results-panel">
+        <div v-if="pageAccess?.loaded" class="users-table-wrap system-table-layout-wrap">
+          <table class="users-table system-table--managed">
+            <thead>
+            <tr>
+              <th v-for="column in visibleUserColumns" :key="column.key" :data-column-code="column.key">
+                {{ column.label }}
+              </th>
+              <th class="system-table-operation-column">操作</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr v-for="row in rows" :key="row.userId">
+              <td v-for="column in visibleUserColumns" :key="column.key">
+                <SystemButton v-if="column.key === 'userName' && canViewUserDetail" data-button-name="详情"
+                              variant="ghost" @click="openDetail(row.userId)">
+                  {{ row.userName }}
+                </SystemButton>
+                <span v-else-if="column.key === 'userName'">{{ row.userName || '-' }}</span>
+                <span v-else-if="column.key === 'status'"
+                      :class="row.status === '0' ? 'is-active' : 'is-inactive'" class="users-status">
+                  {{ row.status === '0' ? '启用' : '停用' }}
+                </span>
+                <template v-else>{{ getColumnValue(row, column.key) }}</template>
+              </td>
+              <td>
+                <SystemRowActions>
+                  <SystemButton data-button-name="编辑" variant="ghost" @click="openEditForm(row.userId)">编辑
+                  </SystemButton>
+                  <SystemButton data-button-name="删除" variant="danger" @click="handleDelete(row.userId)">删除
+                  </SystemButton>
+                  <SystemMoreActions>
+                    <SystemButton data-button-name="启用|停用" variant="ghost" @click="handleToggleStatus(row.userId)">
+                      {{ row.status === '0' ? '停用' : '启用' }}
+                    </SystemButton>
+                    <SystemButton data-button-name="重置密码" variant="ghost" @click="openPasswordDialog(row)">
+                      重置密码
+                    </SystemButton>
+                    <SystemButton data-button-name="分配角色" variant="ghost" @click="openRoleDialog(row.userId)">
+                      分配角色
+                    </SystemButton>
+                  </SystemMoreActions>
+                </SystemRowActions>
+              </td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div v-if="!loading && pageAccess?.loaded && !hasRows" class="users-empty">暂无用户数据</div>
+        <SystemPagination
+            v-model:page-num="query.pageNum"
+            v-model:page-size="query.pageSize"
+            :total="total"
+            @change="fetchUsers"
+        />
+      </section>
+    </div>
+
+    <SystemUserFormDialog
+        :column-codes="permittedColumnCodes"
+        :dept-options="deptOptions"
+        :loading="saving"
+        :model-value="formModel"
+        :open="formOpen"
+        :post-options="postOptions"
+        :role-options="roleOptions"
+        :title="formTitle"
+        :unrestricted="pageAccess?.unrestricted || false"
+        @close="closeForm"
+        @submit="handleFormSubmit"
+    />
+
+    <SystemUserDetailDrawer
+        :column-codes="permittedColumnCodes"
+        :open="detailOpen"
+        :post-options="detailPostOptions"
+        :role-options="detailRoleOptions"
+        :unrestricted="pageAccess?.unrestricted || false"
+        :user="detailModel"
+        @close="closeDetail"
+    />
+
+    <SystemUserPasswordDialog
+        :loading="passwordSaving"
+        :open="passwordOpen"
+        :user-name="passwordTarget?.userName || ''"
+        @close="closePasswordDialog"
+        @submit="handlePasswordSubmit"
+    />
+
+    <SystemUserRoleDialog
+        :loading="roleSaving"
+        :open="roleOpen"
+        :roles="roleOptionsForUser"
+        :user="roleTargetUser"
+        @close="closeRoleDialog"
+        @submit="handleRoleSubmit"
+    />
+  </AppShell>
+</template>
+
+<style scoped>
+.users-page {
+  display: grid;
+  gap: 12px;
+}
+
+.users-toolbar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px;
+}
+
+.users-field {
+  display: grid;
+  gap: 6px;
+}
+
+.users-field span {
+  font-size: 13px;
+  font-weight: 600;
+  color: #334155;
+}
+
+.users-field input, .users-field select {
+  width: 100%;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 13px;
+  background: white;
+}
+
+.users-actions {
+  display: flex;
+  align-items: end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.users-error {
+  margin: 0 0 16px;
+  border-radius: 10px;
+  background: #fef2f2;
+  color: #b91c1c;
+  padding: 10px 12px;
+}
+
+
+.users-status {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 5px 9px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.users-status.is-active {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.users-status.is-inactive {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+
+.users-empty {
+  padding: 28px 0 8px;
+  color: #64748b;
+  text-align: center;
+}
+</style>

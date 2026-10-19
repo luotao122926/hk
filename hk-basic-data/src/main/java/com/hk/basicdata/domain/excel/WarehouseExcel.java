@@ -49,7 +49,7 @@ public class WarehouseExcel {
      */
     @Excel(name = "状态", sort = 8)
     private String status;
-    
+
     /**
      * 备注。
      */

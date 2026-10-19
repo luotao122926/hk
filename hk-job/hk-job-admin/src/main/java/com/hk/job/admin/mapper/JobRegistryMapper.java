@@ -1,9 +1,9 @@
 package com.hk.job.admin.mapper;
 
+import com.hk.common.core.mybatis.mapper.BatchMapper;
 import com.hk.job.admin.domain.JobRegistry;
 import com.hk.job.admin.domain.dto.JobRegistryDTO;
 import com.hk.job.admin.domain.vo.JobRegistryVO;
-import com.hk.common.core.mybatis.mapper.BatchMapper;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
@@ -27,7 +27,7 @@ public interface JobRegistryMapper extends BatchMapper<JobRegistry> {
      * @return 注册信息标识列表
      */
     List<Integer> findDead(@Param("timeout") int timeout,
-                                  @Param("nowTime") Date nowTime);
+                           @Param("nowTime") Date nowTime);
 
     /**
      * 删除失效的注册信息。
@@ -49,36 +49,36 @@ public interface JobRegistryMapper extends BatchMapper<JobRegistry> {
      * 新增或刷新注册信息。
      *
      * @param registryGroup 注册分组
-     * @param registryKey 注册键
+     * @param registryKey   注册键
      * @param registryValue 注册值
-     * @param updateTime 更新时间
+     * @param updateTime    更新时间
      * @return 影响行数
      */
     int registrySaveOrUpdate(@Param("registryGroup") String registryGroup,
-                            @Param("registryKey") String registryKey,
-                            @Param("registryValue") String registryValue,
-                            @Param("updateTime") Date updateTime);
+                             @Param("registryKey") String registryKey,
+                             @Param("registryValue") String registryValue,
+                             @Param("updateTime") Date updateTime);
 
     /**
      * 删除指定注册信息。
      *
      * @param registryGroup 注册分组
-     * @param registryKey 注册键
+     * @param registryKey   注册键
      * @param registryValue 注册值
      * @return 影响行数
      */
     int registryDelete(@Param("registryGroup") String registryGroup,
-                          @Param("registryKey") String registryKey,
-                          @Param("registryValue") String registryValue);
+                       @Param("registryKey") String registryKey,
+                       @Param("registryValue") String registryValue);
 
     /**
      * 根据注册分组和注册键删除注册信息。
      *
      * @param registryGroup 注册分组
-     * @param registryKey 注册键
+     * @param registryKey   注册键
      * @return 影响行数
      */
     int removeByRegistryGroupAndKey(@Param("registryGroup") String registryGroup,
-                                           @Param("registryKey") String registryKey);
+                                    @Param("registryKey") String registryKey);
 
 }

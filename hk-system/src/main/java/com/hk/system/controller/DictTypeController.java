@@ -11,7 +11,6 @@ import com.hk.system.domain.DictType;
 import com.hk.system.domain.vo.DictTypeOptionVO;
 import com.hk.system.service.IDictTypeService;
 import jakarta.annotation.Resource;
-import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 

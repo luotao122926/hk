@@ -1,5 +1,6 @@
 package com.hk.job.core.executor;
 
+import com.hk.common.core.utils.StringUtils;
 import com.hk.job.core.constant.Const;
 import com.hk.job.core.handler.IJobHandler;
 import com.hk.job.core.handler.annotation.Job;
@@ -11,7 +12,6 @@ import com.hk.job.core.thread.ExecutorRegistryThreadHelper;
 import com.hk.job.core.thread.JobLogFileCleanThreadHelper;
 import com.hk.job.core.thread.JobThread;
 import com.hk.job.core.thread.TriggerCallbackThreadHelper;
-import com.hk.common.core.utils.StringUtils;
 import com.hk.job.core.util.JobHttpClient;
 import com.hk.job.core.util.JobNetworkUtils;
 import org.slf4j.Logger;
@@ -28,23 +28,25 @@ import java.util.concurrent.TimeUnit;
 /**
  * Created by xuxueli on 2016/3/2 21:14.
  */
-public class JobExecutor  {
+public class JobExecutor {
     private static final Logger logger = LoggerFactory.getLogger(JobExecutor.class);
 
 
     // ---------------------- instance ----------------------
 
     private static JobExecutor jobExecutor = null;
-    public static JobExecutor getInstance() {
-        if (jobExecutor == null) {
-            throw new RuntimeException(">>>>>>>>>>> hk-job load executor instance fail, please initialize it.");
-        }
-        return jobExecutor;
-    }
+    /**
+     * admin-client list
+     */
+    private final List<AdminBiz> adminBizList = new ArrayList<>();
 
 
     // ---------------------- field ----------------------
-
+    /**
+     * job handler repository
+     */
+    private final ConcurrentMap<String, IJobHandler> jobHandlerRepository = new ConcurrentHashMap<>();
+    private final ConcurrentMap<Integer, JobThread> jobThreadRepository = new ConcurrentHashMap<>();
     private String adminAddresses;                                  // admin address list, such as "http://address" or "http://address01,http://address02"
     private int timeout = 3;                                        // timeout by second, default 3s
     private boolean enabled = true;                                 // executor enable, default true
@@ -56,67 +58,92 @@ public class JobExecutor  {
     private String logPath = "/data/applogs/hk-job/jobhandler";    // executor log-path
     private int logRetentionDays = 30;                              // executor log-retention-days
     private boolean glueEnabled = true;                             // executor glue (non-BEAN) task enable, default true
+    private ExecutorRegistryThreadHelper executorRegistryThreadHelper;
+    private JobLogFileCleanThreadHelper jobLogFileCleanThreadHelper;
+    private TriggerCallbackThreadHelper triggerCallbackThreadHelper;
+    private EmbedServer embedServer = null;
+
+    public static JobExecutor getInstance() {
+        if (jobExecutor == null) {
+            throw new RuntimeException(">>>>>>>>>>> hk-job load executor instance fail, please initialize it.");
+        }
+        return jobExecutor;
+    }
 
     public void setAdminAddresses(String adminAddresses) {
         this.adminAddresses = adminAddresses;
     }
+
     public void setTimeout(int timeout) {
         this.timeout = timeout;
     }
+
     public void setEnabled(boolean enabled) {
         this.enabled = enabled;
     }
-    public void setAppname(String appname) {
-        this.appname = appname;
-    }
-    public void setAccessToken(String accessToken) {
-        this.accessToken = accessToken;
-    }
+
     public void setIp(String ip) {
         this.ip = ip;
     }
-    public void setPort(int port) {
-        this.port = port;
-    }
-    public void setAddress(String address) {
-        this.address = address;
-    }
+
     public void setLogPath(String logPath) {
         this.logPath = logPath;
     }
+
     public void setLogRetentionDays(int logRetentionDays) {
         this.logRetentionDays = logRetentionDays;
-    }
-    public void setGlueEnabled(boolean glueEnabled) {
-        this.glueEnabled = glueEnabled;
     }
 
     public String getAppname() {
         return appname;
     }
+
+    public void setAppname(String appname) {
+        this.appname = appname;
+    }
+
     public String getAccessToken() {
         return accessToken;
-    }
-    public int getPort() {
-        return port;
-    }
-    public String getAddress() {
-        return address;
-    }
-    public boolean getGlueEnabled() {
-        return glueEnabled;
     }
 
 
     // ---------------------- start + stop ----------------------
 
-    private ExecutorRegistryThreadHelper executorRegistryThreadHelper;
-    private JobLogFileCleanThreadHelper jobLogFileCleanThreadHelper;
-    private TriggerCallbackThreadHelper triggerCallbackThreadHelper;
+    public void setAccessToken(String accessToken) {
+        this.accessToken = accessToken;
+    }
+
+    public int getPort() {
+        return port;
+    }
+
+    public void setPort(int port) {
+        this.port = port;
+    }
+
+    public String getAddress() {
+        return address;
+    }
+
+    public void setAddress(String address) {
+        this.address = address;
+    }
+
+    public boolean getGlueEnabled() {
+        return glueEnabled;
+    }
+
+    public void setGlueEnabled(boolean glueEnabled) {
+        this.glueEnabled = glueEnabled;
+    }
+
+
+    // ---------------------- admin-client (rpc invoker) ----------------------
 
     public ExecutorRegistryThreadHelper getExecutorRegistryThreadHelper() {
         return executorRegistryThreadHelper;
     }
+
     public TriggerCallbackThreadHelper getTriggerCallbackThreadHelper() {
         return triggerCallbackThreadHelper;
     }
@@ -165,10 +192,13 @@ public class JobExecutor  {
         startEmbedServer();
     }
 
+
+    // ---------------------- executor-server (rpc provider) ----------------------
+
     /**
      * destroy
      */
-    public void destroy(){
+    public void destroy() {
         // 1、destroy executor-server
         stopEmbedServer();
 
@@ -183,7 +213,7 @@ public class JobExecutor  {
             }
 
             // 1.2、interupt all job-thread
-            for (Map.Entry<Integer, JobThread> item: jobThreadRepository.entrySet()) {
+            for (Map.Entry<Integer, JobThread> item : jobThreadRepository.entrySet()) {
                 JobThread oldJobThread = removeJobThread(item.getKey(), "web container destroy and kill the job.");
                 // wait for job thread push result to callback queue
                 if (oldJobThread != null) {
@@ -205,14 +235,6 @@ public class JobExecutor  {
         jobLogFileCleanThreadHelper.stop();
     }
 
-
-    // ---------------------- admin-client (rpc invoker) ----------------------
-
-    /**
-     * admin-client list
-     */
-    private final List<AdminBiz> adminBizList = new ArrayList<>();
-
     /**
      * init adminBizList
      */
@@ -224,7 +246,7 @@ public class JobExecutor  {
         }
 
         // build adminBizList
-        for (String address: adminAddresses.trim().split(",")) {
+        for (String address : adminAddresses.trim().split(",")) {
             if (StringUtils.isBlank(address)) {
                 continue;
             }
@@ -232,9 +254,9 @@ public class JobExecutor  {
             // parse param
             String finalAddress = address.trim();
             finalAddress = finalAddress.endsWith("/") ? (finalAddress + "api") : (finalAddress + "/api");
-            int finalTimeout = (timeout >=1 && timeout <= 10)
-                    ?timeout
-                    :3;
+            int finalTimeout = (timeout >= 1 && timeout <= 10)
+                    ? timeout
+                    : 3;
 
             // build
             AdminBiz adminBiz = JobHttpClient.create()
@@ -252,14 +274,12 @@ public class JobExecutor  {
     /**
      * get adminBizList
      */
-    public List<AdminBiz> getAdminBizList(){
+    public List<AdminBiz> getAdminBizList() {
         return adminBizList;
     }
 
 
-    // ---------------------- executor-server (rpc provider) ----------------------
-
-    private EmbedServer embedServer = null;
+    // ---------------------- job handler repository ----------------------
 
     /**
      * start embed server
@@ -267,7 +287,7 @@ public class JobExecutor  {
     private void startEmbedServer() throws Exception {
 
         // fill ip port
-        this.port = this.port>0?this.port: JobNetworkUtils.getAvailablePort(9999);
+        this.port = this.port > 0 ? this.port : JobNetworkUtils.getAvailablePort(9999);
         this.ip = StringUtils.isNotBlank(this.ip) ? this.ip : JobNetworkUtils.getIp();
 
         // generate address
@@ -301,33 +321,28 @@ public class JobExecutor  {
         }
     }
 
-
-    // ---------------------- job handler repository ----------------------
-
-    /**
-     * job handler repository
-     */
-    private final ConcurrentMap<String, IJobHandler> jobHandlerRepository = new ConcurrentHashMap<>();
-
     /**
      * load JobHandler instance by name
      */
-    public IJobHandler loadJobHandler(String name){
+    public IJobHandler loadJobHandler(String name) {
         return jobHandlerRepository.get(name);
     }
 
     /**
      * registry JobHandler
      */
-    public IJobHandler registryJobHandler(String name, IJobHandler jobHandler){
+    public IJobHandler registryJobHandler(String name, IJobHandler jobHandler) {
         logger.info(">>>>>>>>>>> hk-job register jobhandler success, name:{}, jobHandler:{}", name, jobHandler);
         return jobHandlerRepository.put(name, jobHandler);
     }
 
+
+    // ---------------------- job thread repository ----------------------
+
     /**
      * registry JobHandler for method
      */
-    protected void registryJobHandler(Job job, Object bean, Method executeMethod){
+    protected void registryJobHandler(Job job, Object bean, Method executeMethod) {
         if (job == null) {
             return;
         }
@@ -371,16 +386,12 @@ public class JobExecutor  {
 
     }
 
-
-    // ---------------------- job thread repository ----------------------
-
-    private final ConcurrentMap<Integer, JobThread> jobThreadRepository = new ConcurrentHashMap<>();
-    public JobThread registJobThread(int jobId, IJobHandler handler, String removeOldReason){
+    public JobThread registJobThread(int jobId, IJobHandler handler, String removeOldReason) {
         JobThread newJobThread = new JobThread(jobId, handler);
         newJobThread.start();
         logger.info(">>>>>>>>>>> hk-job register JobThread success, jobId:{}, handler:{}", new Object[]{jobId, handler});
 
-        JobThread oldJobThread = jobThreadRepository.put(jobId, newJobThread);	// putIfAbsent | oh my god, map's put method return the old value!!!
+        JobThread oldJobThread = jobThreadRepository.put(jobId, newJobThread);    // putIfAbsent | oh my god, map's put method return the old value!!!
         if (oldJobThread != null) {
             oldJobThread.toStop(removeOldReason);
             oldJobThread.interrupt();
@@ -389,7 +400,7 @@ public class JobExecutor  {
         return newJobThread;
     }
 
-    public JobThread removeJobThread(int jobId, String removeOldReason){
+    public JobThread removeJobThread(int jobId, String removeOldReason) {
         JobThread oldJobThread = jobThreadRepository.remove(jobId);
         if (oldJobThread != null) {
             oldJobThread.toStop(removeOldReason);
@@ -400,7 +411,7 @@ public class JobExecutor  {
         return null;
     }
 
-    public JobThread loadJobThread(int jobId){
+    public JobThread loadJobThread(int jobId) {
         return jobThreadRepository.get(jobId);
     }
 

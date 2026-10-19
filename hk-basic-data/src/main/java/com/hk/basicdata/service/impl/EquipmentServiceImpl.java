@@ -1,9 +1,9 @@
 package com.hk.basicdata.service.impl;
 
+import com.hk.basicdata.convert.EquipmentConvert;
 import com.hk.basicdata.domain.Equipment;
 import com.hk.basicdata.domain.dto.EquipmentDTO;
 import com.hk.basicdata.domain.vo.EquipmentVO;
-import com.hk.basicdata.convert.EquipmentConvert;
 import com.hk.basicdata.mapper.EquipmentMapper;
 import com.hk.basicdata.service.IEquipmentService;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;

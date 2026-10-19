@@ -26,7 +26,7 @@ public class FlowableReturnTaskStrategy implements WorkflowTaskActionStrategy {
     /**
      * 创建任务退回策略。
      *
-     * @param taskService Flowable 任务服务
+     * @param taskService    Flowable 任务服务
      * @param runtimeService Flowable 运行时服务
      */
     public FlowableReturnTaskStrategy(TaskService taskService, RuntimeService runtimeService) {
@@ -60,7 +60,7 @@ public class FlowableReturnTaskStrategy implements WorkflowTaskActionStrategy {
     /**
      * 使用一次活动迁移退回节点，不删除任务或执行数据。
      *
-     * @param command 已校验的任务动作命令
+     * @param command           已校验的任务动作命令
      * @param processInstanceId 申请发布的流程实例标识
      * @throws ServiceException 当前流程没有活动任务时抛出
      */

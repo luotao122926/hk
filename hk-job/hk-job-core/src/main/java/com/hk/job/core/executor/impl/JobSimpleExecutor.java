@@ -20,9 +20,11 @@ public class JobSimpleExecutor extends JobExecutor {
 
 
     private List<Object> jobBeanList = new ArrayList<>();
+
     public List<Object> getJobBeanList() {
         return jobBeanList;
     }
+
     public void setJobBeanList(List<Object> jobBeanList) {
         this.jobBeanList = jobBeanList;
     }
@@ -49,12 +51,12 @@ public class JobSimpleExecutor extends JobExecutor {
 
 
     private void initJobHandlerMethodRepository(List<Object> jobBeanList) {
-        if (jobBeanList==null || jobBeanList.isEmpty()) {
+        if (jobBeanList == null || jobBeanList.isEmpty()) {
             return;
         }
 
         // init job handler from method
-        for (Object bean: jobBeanList) {
+        for (Object bean : jobBeanList) {
             // method
             Method[] methods = bean.getClass().getDeclaredMethods();
             if (methods.length == 0) {

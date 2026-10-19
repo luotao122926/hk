@@ -2,21 +2,17 @@ package com.hk.workflow.controller;
 
 import com.hk.common.core.web.controller.BaseController;
 import com.hk.common.core.web.domain.AjaxResult;
+import com.hk.common.core.web.page.TableDataInfo;
 import com.hk.common.security.utils.SecurityUtils;
 import com.hk.system.api.model.LoginUser;
-import com.hk.workflow.service.approval.WorkflowApprovalService;
-import com.hk.workflow.service.query.WorkflowTaskQueryService;
-import com.hk.common.core.web.page.TableDataInfo;
 import com.hk.workflow.core.command.WorkflowTaskActionCommand;
 import com.hk.workflow.core.context.WorkflowOperator;
 import com.hk.workflow.domain.dto.WorkflowTaskActionDTO;
 import com.hk.workflow.domain.dto.WorkflowTaskQueryDTO;
+import com.hk.workflow.service.approval.WorkflowApprovalService;
+import com.hk.workflow.service.query.WorkflowTaskQueryService;
 import jakarta.validation.Valid;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 工作流任务动作接口。
@@ -34,7 +30,7 @@ public class WorkflowTaskController extends BaseController {
     /**
      * 创建工作流任务控制器。
      *
-     * @param approvalService 审批应用服务
+     * @param approvalService  审批应用服务
      * @param taskQueryService 任务查询服务
      */
     public WorkflowTaskController(WorkflowApprovalService approvalService,

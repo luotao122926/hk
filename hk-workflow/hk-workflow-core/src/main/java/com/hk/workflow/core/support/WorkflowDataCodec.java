@@ -9,20 +9,13 @@ import com.hk.workflow.core.enums.WorkflowSourceType;
 import com.hk.workflow.core.model.WorkflowDataNode;
 import com.hk.workflow.core.model.WorkflowFieldDefinition;
 import com.hk.workflow.core.model.WorkflowFieldOption;
+
 import java.math.BigDecimal;
 import java.text.DecimalFormat;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Comparator;
-import java.util.HashSet;
-import java.util.IdentityHashMap;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
 /**
  * 工作流对象数据的受控转换、递归校验及树形快照构造。
@@ -46,14 +39,14 @@ public final class WorkflowDataCodec {
     /**
      * 按发布字段契约校验业务数据并构造快照。
      *
-     * @param fields 发布字段定义
-     * @param data 实际值
+     * @param fields  发布字段定义
+     * @param data    实际值
      * @param display 显示值
      * @return 树形字段数据
      * @throws IllegalArgumentException 字段或值不符合契约时抛出
      */
     public static List<WorkflowDataNode> encode(List<WorkflowFieldDefinition> fields,
-            Map<String, Object> data, Map<String, Object> display) {
+                                                Map<String, Object> data, Map<String, Object> display) {
         Map<List<WorkflowFieldDefinition>, Map<String, WorkflowFieldDefinition>> definitions = new IdentityHashMap<>();
         Map<String, WorkflowFieldDefinition> orderedFields = validateDefinitions(fields, 0, definitions);
         return encode(orderedFields, data == null ? Map.of() : data, display == null ? Map.of() : display, definitions);
@@ -71,13 +64,13 @@ public final class WorkflowDataCodec {
     /**
      * 递归校验字段契约，并按层建立有序字段索引供明细行复用。
      *
-     * @param fields 当前层字段
-     * @param depth 当前深度
+     * @param fields      当前层字段
+     * @param depth       当前深度
      * @param definitions 按字段列表身份关联的各层字段索引
      * @return 当前层按展示顺序排列的字段索引
      */
     private static Map<String, WorkflowFieldDefinition> validateDefinitions(List<WorkflowFieldDefinition> fields,
-            int depth, Map<List<WorkflowFieldDefinition>, Map<String, WorkflowFieldDefinition>> definitions) {
+                                                                            int depth, Map<List<WorkflowFieldDefinition>, Map<String, WorkflowFieldDefinition>> definitions) {
         if (fields == null || depth > WorkflowDataConstants.MAX_FIELD_DEPTH
                 || fields.size() > WorkflowDataConstants.MAX_FIELDS_PER_LEVEL) {
             throw new IllegalArgumentException("工作流字段层级或数量超限");
@@ -128,15 +121,15 @@ public final class WorkflowDataCodec {
     /**
      * 使用已校验的字段索引递归转换数据，保留空字段和空明细结构。
      *
-     * @param fields 当前层有序字段索引
-     * @param data 实际值
-     * @param display 显示值
+     * @param fields      当前层有序字段索引
+     * @param data        实际值
+     * @param display     显示值
      * @param definitions 各层已校验的有序字段索引
      * @return 当前层字段数据
      */
     private static List<WorkflowDataNode> encode(Map<String, WorkflowFieldDefinition> fields,
-            Map<String, Object> data, Map<String, Object> display,
-            Map<List<WorkflowFieldDefinition>, Map<String, WorkflowFieldDefinition>> definitions) {
+                                                 Map<String, Object> data, Map<String, Object> display,
+                                                 Map<List<WorkflowFieldDefinition>, Map<String, WorkflowFieldDefinition>> definitions) {
         if (!fields.keySet().containsAll(data.keySet())) {
             throw new IllegalArgumentException("提交数据包含未声明的字段");
         }
@@ -262,8 +255,8 @@ public final class WorkflowDataCodec {
     /**
      * 生成显示值，关系字段不允许回退显示技术标识。
      *
-     * @param field 字段定义
-     * @param value 存储值
+     * @param field     字段定义
+     * @param value     存储值
      * @param submitted 提交时解析的展示值
      * @return 展示快照
      */
@@ -299,7 +292,7 @@ public final class WorkflowDataCodec {
     /**
      * 从字段树重建业务对象，供条件判断、业务回调和专用页面使用。
      *
-     * @param nodes 字段节点
+     * @param nodes   字段节点
      * @param display 是否读取展示值
      * @return 按字段编码组织的对象
      */

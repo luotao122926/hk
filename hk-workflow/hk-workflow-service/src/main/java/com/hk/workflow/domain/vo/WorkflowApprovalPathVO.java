@@ -12,21 +12,6 @@ import java.util.List;
 public record WorkflowApprovalPathVO(List<Node> nodes) {
 
     /**
-     * 审批节点摘要。
-     *
-     * @param nodeId 内部节点编码，用于连接和状态匹配
-     * @param label 节点名称
-     * @param approvalType 审批类型，例如审批、会签、或签
-     * @param state 节点经过状态
-     * @param participants 已经处理或当前处理该节点的人员名称
-     * @author hk
-     * @date 2026-10-13 18:00:00
-     */
-    public record Node(String nodeId, String label, String approvalType, NodeState state,
-                       List<String> participants) {
-    }
-
-    /**
      * 路径节点状态；已经过不代表审批结果为通过。
      *
      * @author hk
@@ -48,5 +33,20 @@ public record WorkflowApprovalPathVO(List<Node> nodes) {
          * 实例曾经经过该节点。
          */
         VISITED
+    }
+
+    /**
+     * 审批节点摘要。
+     *
+     * @param nodeId       内部节点编码，用于连接和状态匹配
+     * @param label        节点名称
+     * @param approvalType 审批类型，例如审批、会签、或签
+     * @param state        节点经过状态
+     * @param participants 已经处理或当前处理该节点的人员名称
+     * @author hk
+     * @date 2026-10-13 18:00:00
+     */
+    public record Node(String nodeId, String label, String approvalType, NodeState state,
+                       List<String> participants) {
     }
 }

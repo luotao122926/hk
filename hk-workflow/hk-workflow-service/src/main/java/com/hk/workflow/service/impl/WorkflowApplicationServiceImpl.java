@@ -1,49 +1,38 @@
 package com.hk.workflow.service.impl;
 
-import com.hk.workflow.constant.WorkflowModelConstants;
-import com.hk.workflow.constant.WorkflowAssigneeConstants;
-import com.hk.workflow.domain.enums.WorkflowOrganizationQueryType;
-
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
+import com.hk.workflow.constant.WorkflowAssigneeConstants;
+import com.hk.workflow.constant.WorkflowModelConstants;
 import com.hk.workflow.core.enums.WorkflowAction;
 import com.hk.workflow.core.enums.WorkflowApplicationStatus;
 import com.hk.workflow.core.enums.WorkflowNodeType;
 import com.hk.workflow.core.model.WorkflowDataNode;
 import com.hk.workflow.core.support.WorkflowDataCodec;
-import com.hk.workflow.domain.exception.DuplicateRequestIdException;
 import com.hk.workflow.domain.WorkflowApplication;
 import com.hk.workflow.domain.WorkflowProcessVersion;
 import com.hk.workflow.domain.assignee.OrganizationDirectoryPort;
 import com.hk.workflow.domain.dto.WorkflowApplicationDTO;
+import com.hk.workflow.domain.enums.WorkflowOrganizationQueryType;
+import com.hk.workflow.domain.exception.DuplicateRequestIdException;
 import com.hk.workflow.domain.process.WorkflowProcessModelSupport;
-import com.hk.workflow.domain.vo.WorkflowApplicationDetailVO;
-import com.hk.workflow.domain.vo.WorkflowApprovalPathVO;
+import com.hk.workflow.domain.vo.*;
 import com.hk.workflow.domain.vo.WorkflowApprovalPathVO.NodeState;
-import com.hk.workflow.domain.vo.WorkflowApplicationListItemVO;
-import com.hk.workflow.domain.vo.WorkflowCurrentTaskVO;
-import com.hk.workflow.domain.vo.WorkflowTimelineItemVO;
 import com.hk.workflow.flowable.FlowableQueryAdapter;
-import com.hk.workflow.flowable.FlowableQueryAdapter.WorkflowTaskSnapshot;
 import com.hk.workflow.flowable.FlowableQueryAdapter.WorkflowActivitySnapshot;
+import com.hk.workflow.flowable.FlowableQueryAdapter.WorkflowTaskSnapshot;
 import com.hk.workflow.mapper.WorkflowApplicationMapper;
-import com.hk.workflow.service.IWorkflowApplicationService;
 import com.hk.workflow.service.IWorkflowApplicationDataService;
+import com.hk.workflow.service.IWorkflowApplicationService;
 import com.hk.workflow.service.IWorkflowOperationLogService;
 import com.hk.workflow.service.IWorkflowProcessVersionService;
-import org.springframework.stereotype.Service;
 import org.springframework.dao.DuplicateKeyException;
+import org.springframework.stereotype.Service;
 
-import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -66,10 +55,10 @@ public class WorkflowApplicationServiceImpl extends BaseServiceImpl<WorkflowAppl
     /**
      * 创建工作流申请业务服务。
      *
-     * @param dataService 申请字段数据服务
+     * @param dataService           申请字段数据服务
      * @param processVersionService 流程版本业务服务
-     * @param operationLogService 操作日志业务服务
-     * @param queryAdapter Flowable 引擎查询适配器
+     * @param operationLogService   操作日志业务服务
+     * @param queryAdapter          Flowable 引擎查询适配器
      * @param organizationDirectory 用户组织目录端口
      */
     public WorkflowApplicationServiceImpl(IWorkflowApplicationDataService dataService,
@@ -87,9 +76,9 @@ public class WorkflowApplicationServiceImpl extends BaseServiceImpl<WorkflowAppl
     /**
      * 聚合字段数据快照、当前任务和时间线，并校验当前用户查看资格。
      *
-     * @param applicationId 申请标识
-     * @param currentUserId 当前用户标识
-     * @param administrator 是否为平台管理员
+     * @param applicationId   申请标识
+     * @param currentUserId   当前用户标识
+     * @param administrator   是否为平台管理员
      * @param requestedTaskId 指定审批上下文的任务标识，为空时选择首个可办理任务
      * @return 申请详情
      * @throws ServiceException 申请不存在、无权查看或节点动作配置无效时抛出
@@ -140,7 +129,7 @@ public class WorkflowApplicationServiceImpl extends BaseServiceImpl<WorkflowAppl
         JSONObject configuredPermissions = currentNode == null ? null : currentNode.getJSONObject(WorkflowModelConstants.FIELD_PERMISSIONS);
         Map<String, String> fieldPermissions = configuredPermissions == null || configuredPermissions.isEmpty()
                 ? Map.of() : configuredPermissions.entrySet().stream().collect(Collectors.toUnmodifiableMap(
-                        Map.Entry::getKey, value -> String.valueOf(value.getValue())));
+                Map.Entry::getKey, value -> String.valueOf(value.getValue())));
         List<WorkflowDataNode> fields = dataService.readSnapshot(applicationId);
         JSONArray nodes = model.getJSONArray(WorkflowModelConstants.NODES);
         Set<String> assigneeIds = tasks.stream().map(WorkflowTaskSnapshot::assignee)
@@ -297,7 +286,7 @@ public class WorkflowApplicationServiceImpl extends BaseServiceImpl<WorkflowAppl
     /**
      * 绑定 Flowable 流程实例标识。
      *
-     * @param application 工作流申请
+     * @param application       工作流申请
      * @param processInstanceId 流程实例标识
      */
     @Override

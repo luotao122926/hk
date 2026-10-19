@@ -25,11 +25,11 @@ public interface IWorkflowEventOutboxService extends IService<WorkflowEventOutbo
      * 在流程结束事务内保存回调事件，事务提交后触发投递。
      *
      * @param application 申请根记录
-     * @param eventType 事件类型
-     * @param taskId 任务标识，可为空
-     * @param operatorId 操作人标识
-     * @param action 审批动作，可为空
-     * @param payload 事件扩展载荷
+     * @param eventType   事件类型
+     * @param taskId      任务标识，可为空
+     * @param operatorId  操作人标识
+     * @param action      审批动作，可为空
+     * @param payload     事件扩展载荷
      * @throws ServiceException 事件不是流程结束类型时抛出
      */
     void enqueueCompletion(WorkflowApplication application, WorkflowEventType eventType,
@@ -84,10 +84,10 @@ public interface IWorkflowEventOutboxService extends IService<WorkflowEventOutbo
     /**
      * 记录工作流事件投递失败状态。
      *
-     * @param event 工作流事件
+     * @param event      工作流事件
      * @param retryCount 当前重试次数
-     * @param status 失败后的状态
-     * @param lastError 失败原因
+     * @param status     失败后的状态
+     * @param lastError  失败原因
      */
     void markFailed(WorkflowEventOutbox event, int retryCount,
                     WorkflowOutboxStatus status, String lastError);

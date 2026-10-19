@@ -1,9 +1,9 @@
 package com.hk.basicdata.service.impl;
 
+import com.hk.basicdata.convert.CustomerConvert;
 import com.hk.basicdata.domain.Customer;
 import com.hk.basicdata.domain.dto.CustomerDTO;
 import com.hk.basicdata.domain.vo.CustomerVO;
-import com.hk.basicdata.convert.CustomerConvert;
 import com.hk.basicdata.mapper.CustomerMapper;
 import com.hk.basicdata.service.ICustomerService;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;

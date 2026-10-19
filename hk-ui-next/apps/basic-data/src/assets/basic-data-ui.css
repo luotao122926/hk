@@ -1,4 +1,0 @@
-/* 业务模块只保留独立运行时的页面标题兼容，标准布局由 shared 提供。 */
-.basic-data-page > header {
-  display: none;
-}

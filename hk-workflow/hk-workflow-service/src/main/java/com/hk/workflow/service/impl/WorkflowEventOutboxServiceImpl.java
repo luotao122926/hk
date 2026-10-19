@@ -1,7 +1,5 @@
 package com.hk.workflow.service.impl;
 
-import com.hk.workflow.constant.WorkflowPersistenceConstants;
-
 import com.alibaba.fastjson2.JSON;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
@@ -9,6 +7,7 @@ import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
 import com.hk.workflow.config.WorkflowOutboxProperties;
+import com.hk.workflow.constant.WorkflowPersistenceConstants;
 import com.hk.workflow.convert.WorkflowEventOutboxConvert;
 import com.hk.workflow.core.enums.WorkflowAction;
 import com.hk.workflow.core.enums.WorkflowCallbackResultType;
@@ -57,13 +56,13 @@ public class WorkflowEventOutboxServiceImpl extends BaseServiceImpl<WorkflowEven
     /**
      * 创建工作流事件发件箱业务服务。
      *
-     * @param outboxConvert 发件箱模型转换器
+     * @param outboxConvert   发件箱模型转换器
      * @param callbackInvoker 业务回调调用端口
-     * @param properties 发件箱投递配置
+     * @param properties      发件箱投递配置
      */
     public WorkflowEventOutboxServiceImpl(WorkflowEventOutboxConvert outboxConvert,
-                                         WorkflowCallbackInvoker callbackInvoker,
-                                         WorkflowOutboxProperties properties) {
+                                          WorkflowCallbackInvoker callbackInvoker,
+                                          WorkflowOutboxProperties properties) {
         this.outboxConvert = outboxConvert;
         this.callbackInvoker = callbackInvoker;
         this.properties = properties;
@@ -73,11 +72,11 @@ public class WorkflowEventOutboxServiceImpl extends BaseServiceImpl<WorkflowEven
      * 在流程结束事务内保存回调事件，事务提交后直接调用本类投递方法。
      *
      * @param application 申请根记录
-     * @param eventType 事件类型
-     * @param taskId 任务标识，可为空
-     * @param operatorId 操作人标识
-     * @param action 审批动作，可为空
-     * @param payload 事件扩展载荷
+     * @param eventType   事件类型
+     * @param taskId      任务标识，可为空
+     * @param operatorId  操作人标识
+     * @param action      审批动作，可为空
+     * @param payload     事件扩展载荷
      * @throws ServiceException 事件不是流程结束类型时抛出
      */
     @Override
@@ -140,9 +139,9 @@ public class WorkflowEventOutboxServiceImpl extends BaseServiceImpl<WorkflowEven
         String status = record.getStatus();
         boolean dispatchable = WorkflowOutboxStatus.PENDING.name().equals(status)
                 || properties.isEnabledRetry()
-                    && (WorkflowOutboxStatus.PROCESSING.name().equals(status)
-                    || WorkflowOutboxStatus.RETRY.name().equals(status)
-                    || WorkflowOutboxStatus.DEAD.name().equals(status));
+                && (WorkflowOutboxStatus.PROCESSING.name().equals(status)
+                || WorkflowOutboxStatus.RETRY.name().equals(status)
+                || WorkflowOutboxStatus.DEAD.name().equals(status));
         if (!dispatchable) {
             return;
         }
@@ -193,8 +192,8 @@ public class WorkflowEventOutboxServiceImpl extends BaseServiceImpl<WorkflowEven
     /**
      * 记录回调失败并计算下一次重试状态。
      *
-     * @param record 回调事件
-     * @param error 失败原因
+     * @param record    回调事件
+     * @param error     失败原因
      * @param retryable 是否允许重试
      */
     private void fail(WorkflowEventOutbox record, String error, boolean retryable) {
@@ -276,10 +275,10 @@ public class WorkflowEventOutboxServiceImpl extends BaseServiceImpl<WorkflowEven
     /**
      * 记录工作流事件投递失败状态。
      *
-     * @param event 工作流事件
+     * @param event      工作流事件
      * @param retryCount 当前重试次数
-     * @param status 失败后的状态
-     * @param lastError 失败原因
+     * @param status     失败后的状态
+     * @param lastError  失败原因
      */
     @Override
     public void markFailed(WorkflowEventOutbox event, int retryCount,

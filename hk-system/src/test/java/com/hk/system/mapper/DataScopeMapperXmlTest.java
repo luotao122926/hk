@@ -1,12 +1,12 @@
 package com.hk.system.mapper;
 
 import org.apache.ibatis.builder.xml.XMLMapperBuilder;
+import org.apache.ibatis.datasource.unpooled.UnpooledDataSource;
 import org.apache.ibatis.executor.keygen.Jdbc3KeyGenerator;
 import org.apache.ibatis.mapping.BoundSql;
+import org.apache.ibatis.mapping.Environment;
 import org.apache.ibatis.mapping.MappedStatement;
 import org.apache.ibatis.session.Configuration;
-import org.apache.ibatis.datasource.unpooled.UnpooledDataSource;
-import org.apache.ibatis.mapping.Environment;
 import org.apache.ibatis.session.SqlSession;
 import org.apache.ibatis.session.defaults.DefaultSqlSessionFactory;
 import org.apache.ibatis.transaction.jdbc.JdbcTransactionFactory;
@@ -19,9 +19,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertInstanceOf;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 数据权限映射文件的启动解析及批量写入校验。
@@ -92,7 +90,7 @@ class DataScopeMapperXmlTest {
      * 从类路径解析指定映射文件。
      *
      * @param configuration MyBatis 配置
-     * @param path 类路径下的映射位置
+     * @param path          类路径下的映射位置
      */
     private void parse(Configuration configuration, String path) {
         try (InputStream input = getClass().getClassLoader().getResourceAsStream(path)) {
@@ -107,8 +105,8 @@ class DataScopeMapperXmlTest {
      * 验证插入和更新各使用单条 SQL，且新增可回填列表元素的主键。
      *
      * @param configuration MyBatis 配置
-     * @param mapperName Mapper 完整名称
-     * @param tableName 数据库表名
+     * @param mapperName    Mapper 完整名称
+     * @param tableName     数据库表名
      */
     private void verifyBatch(Configuration configuration, String mapperName, String tableName) {
         MappedStatement insert = configuration.getMappedStatement(mapperName + ".executeBatchInsert");

@@ -22,6 +22,9 @@ import static org.mockito.Mockito.verify;
  */
 class WorkflowProcessModelValidatorTest {
 
+    private ApprovalAssigneeRuleRegistry ruleRegistry;
+    private WorkflowProcessModelValidator validator;
+
     /**
      * 验证画布创建的条件卡片与汇合节点可保存发布。
      */
@@ -43,9 +46,6 @@ class WorkflowProcessModelValidatorTest {
         assertThrows(ServiceException.class, () -> validator.validate(model.replace("\"gatewayRole\":\"JOIN\"", "\"gatewayRole\":\"ROUTE\"")));
         assertThrows(ServiceException.class, () -> validator.validate(model.replace("\"gatewayRole\":\"SPLIT\"", "\"gatewayRole\":\"JOIN\"")));
     }
-
-    private ApprovalAssigneeRuleRegistry ruleRegistry;
-    private WorkflowProcessModelValidator validator;
 
     /**
      * 创建隔离的规则注册中心替身。

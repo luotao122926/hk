@@ -6,9 +6,9 @@ import com.hk.common.calculation.model.CalculationRuleDefinition;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
-import java.util.List;
 
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -70,9 +70,9 @@ class CalculationRuleEngineTest {
     /**
      * 验证历史类型编码的大小写规范化、输入转换和字符串结果保持兼容。
      *
-     * @param inputType 输入类型编码
+     * @param inputType  输入类型编码
      * @param inputValue 原始输入值
-     * @param expected 期望输出值
+     * @param expected   期望输出值
      */
     @ParameterizedTest
     @CsvSource({

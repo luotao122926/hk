@@ -1,8 +1,8 @@
 package com.hk.job.core.glue.impl;
 
+import com.hk.common.core.utils.StringUtils;
 import com.hk.job.core.executor.impl.JobSpringExecutor;
 import com.hk.job.core.glue.GlueFactory;
-import com.hk.common.core.utils.StringUtils;
 import jakarta.annotation.Resource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -26,8 +26,8 @@ public class SpringGlueFactory extends GlueFactory {
      * @param instance instance
      */
     @Override
-    public void injectService(Object instance){
-        if (instance==null) {
+    public void injectService(Object instance) {
+        if (instance == null) {
             return;
         }
 
@@ -47,25 +47,26 @@ public class SpringGlueFactory extends GlueFactory {
             if (AnnotationUtils.getAnnotation(field, Resource.class) != null) {
                 try {
                     Resource resource = AnnotationUtils.getAnnotation(field, Resource.class);
-                    if (resource!=null && StringUtils.isNotBlank(resource.name())){
+                    if (resource != null && StringUtils.isNotBlank(resource.name())) {
                         fieldBean = JobSpringExecutor.getApplicationContext().getBean(resource.name());
                     } else {
                         fieldBean = JobSpringExecutor.getApplicationContext().getBean(field.getName());
                     }
-                } catch (Exception e) {}
-                if (fieldBean==null ) {
+                } catch (Exception e) {
+                }
+                if (fieldBean == null) {
                     fieldBean = JobSpringExecutor.getApplicationContext().getBean(field.getType());
                 }
             } else if (AnnotationUtils.getAnnotation(field, Autowired.class) != null) {
                 Qualifier qualifier = AnnotationUtils.getAnnotation(field, Qualifier.class);
-                if (qualifier!=null && StringUtils.isNotBlank(qualifier.value())) {
+                if (qualifier != null && StringUtils.isNotBlank(qualifier.value())) {
                     fieldBean = JobSpringExecutor.getApplicationContext().getBean(qualifier.value());
                 } else {
                     fieldBean = JobSpringExecutor.getApplicationContext().getBean(field.getType());
                 }
             }
 
-            if (fieldBean!=null) {
+            if (fieldBean != null) {
                 field.setAccessible(true);
                 try {
                     field.set(instance, fieldBean);

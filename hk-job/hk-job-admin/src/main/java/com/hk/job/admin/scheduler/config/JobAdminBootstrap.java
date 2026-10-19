@@ -1,14 +1,14 @@
 package com.hk.job.admin.scheduler.config;
 
-import com.hk.job.admin.mapper.*;
+import com.hk.common.core.utils.StringUtils;
+import com.hk.common.message.core.gateway.MessagePublisher;
 import com.hk.job.admin.domain.JobGroup;
+import com.hk.job.admin.mapper.*;
 import com.hk.job.admin.scheduler.complete.JobCompleter;
 import com.hk.job.admin.scheduler.thread.*;
 import com.hk.job.admin.scheduler.trigger.JobTrigger;
-import com.hk.common.message.core.gateway.MessagePublisher;
 import com.hk.job.core.constant.Const;
 import com.hk.job.core.openapi.executor.ExecutorBiz;
-import com.hk.common.core.utils.StringUtils;
 import com.hk.job.core.util.JobHttpClient;
 import jakarta.annotation.Resource;
 import lombok.Getter;
@@ -35,107 +35,72 @@ public class JobAdminBootstrap implements InitializingBean, DisposableBean {
     private static final Logger logger = LoggerFactory.getLogger(JobAdminBootstrap.class);
 
     // ---------------------- instance ----------------------
-
-    private static JobAdminBootstrap adminConfig = null;
-    public static JobAdminBootstrap getInstance() {
-        return adminConfig;
-    }
+    private static final ConcurrentMap<String, ExecutorBiz> executorBizRepository = new ConcurrentHashMap<>();
+    private static final int EXECUTOR_BIZ_CACHE_MAX_SIZE = 1000;
 
 
     // ---------------------- start / stop ----------------------
-
-    @Override
-    public void afterPropertiesSet() throws Exception {
-        // init instance
-        adminConfig = this;
-
-        // start
-        doStart();
-    }
-
-    @Override
-    public void destroy() throws Exception {
-        // stop
-        doStop();
-    }
-
+    private static JobAdminBootstrap adminConfig = null;
     // job module
     @Getter
     private JobTriggerPoolHelper jobTriggerPoolHelper;
-
     @Getter
     private JobRegistryHelper jobRegistryHelper;
-
     private JobFailAlarmMonitorHelper jobFailAlarmMonitorHelper;
-
     @Getter
     private JobCompleteHelper jobCompleteHelper;
-
     private JobLogReportHelper jobLogReportHelper;
-
     private JobScheduleHelper jobScheduleHelper;
-
-    /**
-     * do start
-     */
-    private void doStart() throws Exception {
-        // trigger-pool start
-        jobTriggerPoolHelper = new JobTriggerPoolHelper();
-        jobTriggerPoolHelper.start();
-
-        // registry monitor start
-        jobRegistryHelper = new JobRegistryHelper();
-        jobRegistryHelper.start();
-
-        // fail-alarm monitor start
-        jobFailAlarmMonitorHelper = new JobFailAlarmMonitorHelper(messagePublisher);
-        jobFailAlarmMonitorHelper.start();
-
-        // job complete start  ( depend on JobTriggerPoolHelper ) for callback and result-lost
-        jobCompleteHelper = new JobCompleteHelper();
-        jobCompleteHelper.start();
-
-        // log-report start
-        jobLogReportHelper = new JobLogReportHelper();
-        jobLogReportHelper.start();
-
-        // job-schedule start  ( depend on JobTriggerPoolHelper )
-        jobScheduleHelper = new JobScheduleHelper();
-        jobScheduleHelper.start();
-
-        logger.info(">>>>>>>>> hk-job admin start success.");
-    }
-
-    /**
-     * do stop
-     */
-    private void doStop(){
-        // job-schedule stop
-        jobScheduleHelper.stop();
-
-        // log-report stop
-        jobLogReportHelper.stop();
-
-        // job complete stop
-        jobCompleteHelper.stop();
-
-        // fail-alarm monitor stop
-        jobFailAlarmMonitorHelper.stop();
-
-        // registry monitor stop
-        jobRegistryHelper.stop();
-
-        // trigger-pool stop
-        jobTriggerPoolHelper.stop();
-
-        logger.info(">>>>>>>>> hk-job admin stopped.");
-    }
+    @Value("${hk.job.i18n}")
+    private String i18n;
+    @Getter
+    @Value("${hk.job.timeout}")
+    private int timeout;
+    @Value("${hk.job.triggerpool.fast.max}")
+    private int triggerPoolFastMax;
 
 
     // ---------------------- executor-client ----------------------
+    @Value("${hk.job.triggerpool.slow.max}")
+    private int triggerPoolSlowMax;
+    @Value("${hk.job.schedule.batchsize}")
+    private int scheduleBatchSize;
+    @Value("${hk.job.logretentiondays}")
+    private int logretentiondays;
+    @Getter
+    @Resource
+    private JobLogMapper jobLogMapper;
+    @Getter
+    @Resource
+    private JobInfoMapper jobInfoMapper;
+    @Getter
+    @Resource
+    private JobRegistryMapper jobRegistryMapper;
+    @Getter
+    @Resource
+    private JobGroupMapper jobGroupMapper;
+    @Getter
+    @Resource
+    private JobLogReportMapper jobLogReportMapper;
+    @Getter
+    @Resource
+    private JobLockMapper jobLockMapper;
+    @Getter
+    @Resource
+    private PlatformTransactionManager transactionManager;
+    @Getter
+    @Resource
+    private MessagePublisher messagePublisher;
+    @Getter
+    @Resource
+    private JobTrigger jobTrigger;
+    @Getter
+    @Resource
+    private JobCompleter jobCompleter;
 
-    private static final ConcurrentMap<String, ExecutorBiz> executorBizRepository = new ConcurrentHashMap<>();
-    private static final int EXECUTOR_BIZ_CACHE_MAX_SIZE = 1000;
+    public static JobAdminBootstrap getInstance() {
+        return adminConfig;
+    }
 
     /**
      * get executor-client
@@ -172,65 +137,76 @@ public class JobAdminBootstrap implements InitializingBean, DisposableBean {
         return executorBiz;
     }
 
-    @Value("${hk.job.i18n}")
-    private String i18n;
+    @Override
+    public void afterPropertiesSet() throws Exception {
+        // init instance
+        adminConfig = this;
 
-    @Getter
-    @Value("${hk.job.timeout}")
-    private int timeout;
+        // start
+        doStart();
+    }
 
-    @Value("${hk.job.triggerpool.fast.max}")
-    private int triggerPoolFastMax;
+    @Override
+    public void destroy() throws Exception {
+        // stop
+        doStop();
+    }
 
-    @Value("${hk.job.triggerpool.slow.max}")
-    private int triggerPoolSlowMax;
+    /**
+     * do start
+     */
+    private void doStart() throws Exception {
+        // trigger-pool start
+        jobTriggerPoolHelper = new JobTriggerPoolHelper();
+        jobTriggerPoolHelper.start();
 
-    @Value("${hk.job.schedule.batchsize}")
-    private int scheduleBatchSize;
+        // registry monitor start
+        jobRegistryHelper = new JobRegistryHelper();
+        jobRegistryHelper.start();
 
-    @Value("${hk.job.logretentiondays}")
-    private int logretentiondays;
+        // fail-alarm monitor start
+        jobFailAlarmMonitorHelper = new JobFailAlarmMonitorHelper(messagePublisher);
+        jobFailAlarmMonitorHelper.start();
 
-    @Getter
-    @Resource
-    private JobLogMapper jobLogMapper;
+        // job complete start  ( depend on JobTriggerPoolHelper ) for callback and result-lost
+        jobCompleteHelper = new JobCompleteHelper();
+        jobCompleteHelper.start();
 
-    @Getter
-    @Resource
-    private JobInfoMapper jobInfoMapper;
+        // log-report start
+        jobLogReportHelper = new JobLogReportHelper();
+        jobLogReportHelper.start();
 
-    @Getter
-    @Resource
-    private JobRegistryMapper jobRegistryMapper;
+        // job-schedule start  ( depend on JobTriggerPoolHelper )
+        jobScheduleHelper = new JobScheduleHelper();
+        jobScheduleHelper.start();
 
-    @Getter
-    @Resource
-    private JobGroupMapper jobGroupMapper;
+        logger.info(">>>>>>>>> hk-job admin start success.");
+    }
 
-    @Getter
-    @Resource
-    private JobLogReportMapper jobLogReportMapper;
+    /**
+     * do stop
+     */
+    private void doStop() {
+        // job-schedule stop
+        jobScheduleHelper.stop();
 
-    @Getter
-    @Resource
-    private JobLockMapper jobLockMapper;
+        // log-report stop
+        jobLogReportHelper.stop();
 
-    @Getter
-    @Resource
-    private PlatformTransactionManager transactionManager;
+        // job complete stop
+        jobCompleteHelper.stop();
 
-    @Getter
-    @Resource
-    private MessagePublisher messagePublisher;
+        // fail-alarm monitor stop
+        jobFailAlarmMonitorHelper.stop();
 
-    @Getter
-    @Resource
-    private JobTrigger jobTrigger;
+        // registry monitor stop
+        jobRegistryHelper.stop();
 
-    @Getter
-    @Resource
-    private JobCompleter jobCompleter;
+        // trigger-pool stop
+        jobTriggerPoolHelper.stop();
 
+        logger.info(">>>>>>>>> hk-job admin stopped.");
+    }
 
     public String getI18n() {
         if (!Arrays.asList("zh_CN", "zh_TC", "en").contains(i18n)) {
@@ -254,7 +230,7 @@ public class JobAdminBootstrap implements InitializingBean, DisposableBean {
     }
 
     public int getScheduleBatchSize() {
-        if (!(scheduleBatchSize >=50 && scheduleBatchSize <= 500)) {
+        if (!(scheduleBatchSize >= 50 && scheduleBatchSize <= 500)) {
             return 100;
         }
         return scheduleBatchSize;

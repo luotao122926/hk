@@ -19,6 +19,25 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
  */
 class WorkflowExtensionRegistryTest {
 
+    private static WorkflowSubmissionValidator validator(Set<String> businessTypes, int order) {
+        return new WorkflowSubmissionValidator() {
+            @Override
+            public Set<String> businessTypes() {
+                return businessTypes;
+            }
+
+            @Override
+            public int order() {
+                return order;
+            }
+
+            @Override
+            public WorkflowValidationResult validate(WorkflowSubmitRequest request) {
+                return WorkflowValidationResult.success();
+            }
+        };
+    }
+
     /**
      * 验证通用和业务校验器按顺序及 Bean 名稳定合并。
      */
@@ -44,24 +63,5 @@ class WorkflowExtensionRegistryTest {
         WorkflowSubmissionValidator invalid = validator(Set.of("*", "PURCHASE"), 100);
         assertThrows(IllegalArgumentException.class,
                 () -> WorkflowExtensionRegistryFactory.create(Map.of("invalid", invalid), Map.of()));
-    }
-
-    private static WorkflowSubmissionValidator validator(Set<String> businessTypes, int order) {
-        return new WorkflowSubmissionValidator() {
-            @Override
-            public Set<String> businessTypes() {
-                return businessTypes;
-            }
-
-            @Override
-            public int order() {
-                return order;
-            }
-
-            @Override
-            public WorkflowValidationResult validate(WorkflowSubmitRequest request) {
-                return WorkflowValidationResult.success();
-            }
-        };
     }
 }

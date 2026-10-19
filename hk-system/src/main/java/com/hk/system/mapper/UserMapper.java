@@ -2,8 +2,8 @@ package com.hk.system.mapper;
 
 import com.hk.common.core.mybatis.mapper.BatchMapper;
 import com.hk.system.api.domain.dto.UserDTO;
-import com.hk.system.api.domain.vo.UserVO;
 import com.hk.system.api.domain.dto.WorkflowOrganizationQuery;
+import com.hk.system.api.domain.vo.UserVO;
 import com.hk.system.api.domain.vo.WorkflowOrganizationUserVO;
 import com.hk.system.domain.User;
 import org.apache.ibatis.annotations.Param;

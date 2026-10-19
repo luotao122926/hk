@@ -30,6 +30,54 @@ import static org.mockito.Mockito.when;
 class WorkflowIntegrationServiceTest {
 
     /**
+     * 创建记录执行顺序的回调处理器。
+     *
+     * @param name          处理器名称
+     * @param order         执行顺序
+     * @param calls         调用顺序记录
+     * @param expectedEvent 预期接收的原始事件
+     * @param result        处理结果
+     * @return 回调处理器
+     */
+    private static WorkflowCallback callback(String name, int order, List<String> calls,
+                                             WorkflowEvent expectedEvent, WorkflowCallbackResult result) {
+        return new WorkflowCallback() {
+            @Override
+            public Set<String> businessTypes() {
+                return Set.of("PURCHASE");
+            }
+
+            @Override
+            public int order() {
+                return order;
+            }
+
+            @Override
+            public Set<WorkflowEventType> eventTypes() {
+                return Set.of(WorkflowEventType.TASK_COMPLETED);
+            }
+
+            @Override
+            public WorkflowCallbackResult handle(WorkflowEvent event) {
+                assertSame(expectedEvent, event);
+                calls.add(name);
+                return result;
+            }
+        };
+    }
+
+    /**
+     * 构造完整的审批完成事件。
+     *
+     * @return 测试事件
+     */
+    private static WorkflowEvent event() {
+        return new WorkflowEvent("event-1", WorkflowEventType.TASK_COMPLETED, 1,
+                Instant.now(), 1, "1", "PURCHASE", "PO-1",
+                "process-1", "task-1", "9", null, Map.of());
+    }
+
+    /**
      * 验证所有回调按注册顺序接收同一个完整事件。
      */
     @Test
@@ -105,53 +153,5 @@ class WorkflowIntegrationServiceTest {
                 WorkflowExtensionRegistryFactory.create(Map.of(), Map.of()), new WorkflowDataCollector(), List.of());
 
         assertEquals(WorkflowCallbackResult.nonRetryableFailure("工作流事件不完整"), service.handleCallback(null));
-    }
-
-    /**
-     * 创建记录执行顺序的回调处理器。
-     *
-     * @param name  处理器名称
-     * @param order 执行顺序
-     * @param calls 调用顺序记录
-     * @param expectedEvent 预期接收的原始事件
-     * @param result 处理结果
-     * @return 回调处理器
-     */
-    private static WorkflowCallback callback(String name, int order, List<String> calls,
-                                             WorkflowEvent expectedEvent, WorkflowCallbackResult result) {
-        return new WorkflowCallback() {
-            @Override
-            public Set<String> businessTypes() {
-                return Set.of("PURCHASE");
-            }
-
-            @Override
-            public int order() {
-                return order;
-            }
-
-            @Override
-            public Set<WorkflowEventType> eventTypes() {
-                return Set.of(WorkflowEventType.TASK_COMPLETED);
-            }
-
-            @Override
-            public WorkflowCallbackResult handle(WorkflowEvent event) {
-                assertSame(expectedEvent, event);
-                calls.add(name);
-                return result;
-            }
-        };
-    }
-
-    /**
-     * 构造完整的审批完成事件。
-     *
-     * @return 测试事件
-     */
-    private static WorkflowEvent event() {
-        return new WorkflowEvent("event-1", WorkflowEventType.TASK_COMPLETED, 1,
-                Instant.now(), 1, "1", "PURCHASE", "PO-1",
-                "process-1", "task-1", "9", null, Map.of());
     }
 }

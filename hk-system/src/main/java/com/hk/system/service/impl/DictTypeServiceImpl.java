@@ -219,7 +219,7 @@ public class DictTypeServiceImpl extends BaseServiceImpl<DictTypeMapper, DictTyp
     /**
      * 将字典实体及数据项转换为完整字典缓存视图对象。
      *
-     * @param dictType 字典类型实体
+     * @param dictType  字典类型实体
      * @param dictDatas 字典数据项集合
      * @return 字典缓存视图对象
      */

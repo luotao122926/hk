@@ -149,7 +149,7 @@ public class CalculationRuleController extends BaseController {
      */
     @PostMapping("/execute/{ruleCode}")
     public AjaxResult<?> execute(@PathVariable String ruleCode,
-                              @Validated @RequestBody CalculationRuleExecuteDTO request) {
+                                 @Validated @RequestBody CalculationRuleExecuteDTO request) {
         return success(calculationRuleService.executeRule(ruleCode, request.getInput()));
     }
 }

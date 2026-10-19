@@ -12,8 +12,15 @@
 
     <!-- 新增已读记录并忽略重复提交。 -->
     <insert id="insertNoticeRead" parameterType="com.hk.system.domain.NoticeRead">
-        insert ignore into sys_notice_read (notice_id, user_id, read_time)
-        values (#{noticeId}, #{userId}, sysdate())
+        insert
+        ignore into sys_notice_read (notice_id, user_id, read_time)
+        values (
+        #{noticeId},
+        #{userId},
+        sysdate
+        (
+        )
+        )
     </insert>
 
     <!-- 閺屻儴顕楅張顏囶嚢閺佷即鍣洪敍姘劀鐢摜濮搁幀浣稿彆閸?閸戝繐骞?瑜版挸澧犻悽銊﹀煕瀹歌尪顕伴弫?-->
@@ -55,7 +62,7 @@
             or n.receiver_ids_json = ''
             or json_contains(n.receiver_ids_json, json_quote(cast(#{userId} as char)), '$'))
         order by n.create_time desc, n.notice_id desc
-        limit #{limit}
+            limit #{limit}
     </select>
 
     <!-- 閹靛綊鍣洪弽鍥唶瀹歌尪顕?-->

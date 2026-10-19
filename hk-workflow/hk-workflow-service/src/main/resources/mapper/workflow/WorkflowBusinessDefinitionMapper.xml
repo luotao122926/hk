@@ -36,7 +36,10 @@
     </resultMap>
 
     <sql id="workflowBusinessDefinitionColumns">
-        bt.id,
+        bt
+        .
+        id
+        ,
         bt.business_type,
         bt.definition_code,
         bt.definition_name,
@@ -53,7 +56,8 @@
     </sql>
 
     <select id="selectWorkflowBusinessDefinitionList" resultMap="WorkflowBusinessDefinitionVOResult">
-        select <include refid="workflowBusinessDefinitionColumns"/>
+        select
+        <include refid="workflowBusinessDefinitionColumns"/>
         from wf_business_definition bt
         <where>
             <if test="businessType != null and businessType != ''">
@@ -79,13 +83,15 @@
     </select>
 
     <select id="selectWorkflowBusinessDefinitionById" resultMap="WorkflowBusinessDefinitionVOResult">
-        select <include refid="workflowBusinessDefinitionColumns"/>
+        select
+        <include refid="workflowBusinessDefinitionColumns"/>
         from wf_business_definition bt
         where bt.id = #{id}
     </select>
 
     <select id="selectByIdForUpdate" resultMap="WorkflowBusinessDefinitionResult">
-        select <include refid="workflowBusinessDefinitionColumns"/>
+        select
+        <include refid="workflowBusinessDefinitionColumns"/>
         from wf_business_definition bt
         where bt.id = #{id}
         for update
@@ -95,57 +101,81 @@
         select count(1) from wf_business_definition
         where
         <choose>
-            <when test="field == 'definition_code'">definition_code = #{value}</when>
-            <otherwise>1 = 0</otherwise>
+            <when test="field == 'definition_code'">
+                definition_code = #{value}
+            </when>
+            <otherwise>
+                1 = 0
+            </otherwise>
         </choose>
-        <if test="id != null">and id != #{id}</if>
+        <if test="id != null">
+            and id != #{id}
+        </if>
     </select>
 
     <select id="countDuplicateBusinessType" resultType="int">
         select count(1)
         from wf_business_definition
         where business_type = #{businessType}
-        <if test="id != null">and id != #{id}</if>
+        <if test="id != null">
+            and id != #{id}
+        </if>
     </select>
 
     <insert id="executeBatchInsert" parameterType="java.util.List">
         insert into wf_business_definition
         (id, business_type, definition_code, definition_name, icon, extension_service, title_field,
-         status, version, create_by, create_time, update_by, update_time, remark)
+        status, version, create_by, create_time, update_by, update_time, remark)
         values
         <foreach collection="list" item="item" separator=",">
             (#{item.id}, #{item.businessType}, #{item.definitionCode}, #{item.definitionName}, #{item.icon},
-             #{item.extensionService}, #{item.titleField},
-             #{item.status}, #{item.version}, #{item.createBy}, #{item.createTime},
-             #{item.updateBy}, #{item.updateTime}, #{item.remark})
+            #{item.extensionService}, #{item.titleField},
+            #{item.status}, #{item.version}, #{item.createBy}, #{item.createTime},
+            #{item.updateBy}, #{item.updateTime}, #{item.remark})
         </foreach>
     </insert>
 
     <update id="executeBatchUpdate" parameterType="java.util.List">
         update wf_business_definition
         set definition_name = case id
-            <foreach collection="list" item="item">when #{item.id} then #{item.definitionName}</foreach>
-            end,
-            icon = case id
-            <foreach collection="list" item="item">when #{item.id} then #{item.icon}</foreach>
-            end,
-            extension_service = case id
-            <foreach collection="list" item="item">when #{item.id} then #{item.extensionService}</foreach>
-            end,
-            title_field = case id
-            <foreach collection="list" item="item">when #{item.id} then #{item.titleField}</foreach>
-            end,
-            status = case id
-            <foreach collection="list" item="item">when #{item.id} then #{item.status}</foreach>
-            end,
-            version = case id
-            <foreach collection="list" item="item">when #{item.id} then #{item.version}</foreach>
-            end,
-            update_by = case id
-            <foreach collection="list" item="item">when #{item.id} then #{item.updateBy}</foreach>
-            end,
-            update_time = current_timestamp
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.definitionName}
+        </foreach>
+        end,
+        icon = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.icon}
+        </foreach>
+        end,
+        extension_service = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.extensionService}
+        </foreach>
+        end,
+        title_field = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.titleField}
+        </foreach>
+        end,
+        status = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.status}
+        </foreach>
+        end,
+        version = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.version}
+        </foreach>
+        end,
+        update_by = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.updateBy}
+        </foreach>
+        end,
+        update_time = current_timestamp
         where id in
-        <foreach collection="list" item="item" open="(" separator="," close=")">#{item.id}</foreach>
+        <foreach collection="list" item="item" open="(" separator="," close=")">
+            #{item.id}
+        </foreach>
     </update>
 </mapper>

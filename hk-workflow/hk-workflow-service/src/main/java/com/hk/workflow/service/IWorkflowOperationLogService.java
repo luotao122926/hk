@@ -2,13 +2,13 @@ package com.hk.workflow.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.hk.common.core.exception.ServiceException;
-import com.hk.workflow.domain.exception.DuplicateActionIdException;
 import com.hk.workflow.core.command.WorkflowTaskActionCommand;
 import com.hk.workflow.core.context.WorkflowOperator;
 import com.hk.workflow.core.model.WorkflowSubmitRequest;
 import com.hk.workflow.core.model.WorkflowTaskResult;
 import com.hk.workflow.domain.WorkflowApplication;
 import com.hk.workflow.domain.WorkflowOperationLog;
+import com.hk.workflow.domain.exception.DuplicateActionIdException;
 import com.hk.workflow.domain.vo.WorkflowOperationLogVO;
 
 import java.util.List;
@@ -34,9 +34,9 @@ public interface IWorkflowOperationLogService extends IService<WorkflowOperation
      * 插入审批动作幂等屏障。
      *
      * @param application 工作流申请
-     * @param command 审批动作命令
-     * @param operator 当前操作人
-     * @param nodeCode 当前节点编码
+     * @param command     审批动作命令
+     * @param operator    当前操作人
+     * @param nodeCode    当前节点编码
      * @return 待补充结果的操作日志
      * @throws DuplicateActionIdException 幂等标识重复时抛出
      */
@@ -49,7 +49,7 @@ public interface IWorkflowOperationLogService extends IService<WorkflowOperation
      * 写入审批动作最终结果。
      *
      * @param operationLog 操作日志
-     * @param result 动作结果
+     * @param result       动作结果
      * @throws ServiceException 写入失败时抛出
      */
     void updateActionResult(WorkflowOperationLog operationLog, WorkflowTaskResult result);
@@ -58,7 +58,7 @@ public interface IWorkflowOperationLogService extends IService<WorkflowOperation
      * 记录流程提交操作。
      *
      * @param application 工作流申请
-     * @param request 提交请求
+     * @param request     提交请求
      */
     void appendSubmissionLog(WorkflowApplication application, WorkflowSubmitRequest request);
 

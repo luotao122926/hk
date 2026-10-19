@@ -1,7 +1,6 @@
 package com.hk.workflow.service.approval;
 
 import com.hk.common.core.exception.ServiceException;
-import com.hk.workflow.service.IWorkflowEventOutboxService;
 import com.hk.workflow.core.command.WorkflowTaskActionCommand;
 import com.hk.workflow.core.context.WorkflowOperator;
 import com.hk.workflow.core.enums.WorkflowAction;
@@ -12,10 +11,11 @@ import com.hk.workflow.domain.WorkflowApplication;
 import com.hk.workflow.domain.WorkflowOperationLog;
 import com.hk.workflow.flowable.FlowableQueryAdapter;
 import com.hk.workflow.flowable.FlowableQueryAdapter.WorkflowTaskSnapshot;
+import com.hk.workflow.service.IWorkflowApplicationService;
+import com.hk.workflow.service.IWorkflowEventOutboxService;
+import com.hk.workflow.service.IWorkflowOperationLogService;
 import com.hk.workflow.service.approval.strategy.WorkflowTaskActionFactory;
 import com.hk.workflow.service.approval.strategy.WorkflowTaskActionStrategy;
-import com.hk.workflow.service.IWorkflowApplicationService;
-import com.hk.workflow.service.IWorkflowOperationLogService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -42,12 +42,12 @@ public class WorkflowActionExecutor {
     /**
      * 创建任务动作执行器。
      *
-     * @param applicationService 申请持久化服务
+     * @param applicationService  申请持久化服务
      * @param operationLogService 操作日志持久化服务
-     * @param outboxService 事件发件箱业务服务
-     * @param actionFactory 任务动作策略工厂
-     * @param queryAdapter Flowable 引擎查询适配器
-     * @param nodePolicyService 节点动作策略服务
+     * @param outboxService       事件发件箱业务服务
+     * @param actionFactory       任务动作策略工厂
+     * @param queryAdapter        Flowable 引擎查询适配器
+     * @param nodePolicyService   节点动作策略服务
      */
     public WorkflowActionExecutor(IWorkflowApplicationService applicationService,
                                   IWorkflowOperationLogService operationLogService,
@@ -64,9 +64,19 @@ public class WorkflowActionExecutor {
     }
 
     /**
+     * 判断必要的文本参数是否为空。
+     *
+     * @param value 待校验文本
+     * @return 是否为空或只包含空白字符
+     */
+    private static boolean isBlank(String value) {
+        return value == null || value.isBlank();
+    }
+
+    /**
      * 校验动作专属参数并在中心事务内只执行一次。
      *
-     * @param command 统一动作命令
+     * @param command  统一动作命令
      * @param operator 当前操作人
      * @return 动作最终结果
      */
@@ -142,15 +152,5 @@ public class WorkflowActionExecutor {
                                        WorkflowOperator operator, WorkflowEventType eventType) {
         outboxService.enqueueCompletion(application, eventType, command.taskId(),
                 operator.userId(), command.action(), Map.of());
-    }
-
-    /**
-     * 判断必要的文本参数是否为空。
-     *
-     * @param value 待校验文本
-     * @return 是否为空或只包含空白字符
-     */
-    private static boolean isBlank(String value) {
-        return value == null || value.isBlank();
     }
 }

@@ -22,5 +22,5 @@ hk:
         - /system/dept/options
         - /system/role/options
         - /system/post/options
-      allowed-api-prefixes: []
-      allowed-enum-types: []
+      allowed-api-prefixes: [ ]
+      allowed-enum-types: [ ]

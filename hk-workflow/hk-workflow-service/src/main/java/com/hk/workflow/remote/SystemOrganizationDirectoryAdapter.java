@@ -18,7 +18,7 @@ import java.util.List;
  */
 @Component
 public class SystemOrganizationDirectoryAdapter implements OrganizationDirectoryPort {
-    
+
     private final RemoteUserService remoteUserService;
 
     /**

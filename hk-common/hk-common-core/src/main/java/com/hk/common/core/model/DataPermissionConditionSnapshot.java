@@ -130,6 +130,15 @@ public class DataPermissionConditionSnapshot implements Serializable {
     }
 
     /**
+     * 设置值类型。
+     *
+     * @param valueType 值类型
+     */
+    public void setValueType(String valueType) {
+        this.valueType = valueType;
+    }
+
+    /**
      * 获取条件值数据类型。
      *
      * @return 条件值数据类型
@@ -145,15 +154,6 @@ public class DataPermissionConditionSnapshot implements Serializable {
      */
     public void setDataType(String dataType) {
         this.dataType = dataType;
-    }
-
-    /**
-     * 设置值类型。
-     *
-     * @param valueType 值类型
-     */
-    public void setValueType(String valueType) {
-        this.valueType = valueType;
     }
 
     /**

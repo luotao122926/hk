@@ -23,12 +23,7 @@ import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.Mockito.RETURNS_SELF;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
-import static org.mockito.Mockito.verifyNoMoreInteractions;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 /**
  * Flowable 动作策略的自动注册、参数校验及引擎调用测试。
@@ -207,9 +202,9 @@ class FlowableTaskActionStrategyTest {
     /**
      * 构造策略执行及专属参数校验使用的统一命令。
      *
-     * @param action 任务动作
+     * @param action     任务动作
      * @param targetNode 退回目标节点
-     * @param users 转办或委派目标用户
+     * @param users      转办或委派目标用户
      * @return 统一任务命令
      */
     private WorkflowTaskActionCommand command(WorkflowAction action, String targetNode, List<String> users) {

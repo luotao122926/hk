@@ -56,11 +56,11 @@ public class CyclicThread {
     /**
      * 创建周期工作线程。
      *
-     * @param name 线程名称
-     * @param daemon 是否为守护线程
-     * @param runnable 周期任务
+     * @param name           线程名称
+     * @param daemon         是否为守护线程
+     * @param runnable       周期任务
      * @param intervalMillis 周期间隔毫秒数
-     * @param alignTime 是否按墙钟时间对齐执行
+     * @param alignTime      是否按墙钟时间对齐执行
      */
     public CyclicThread(String name, boolean daemon, Runnable runnable, long intervalMillis, boolean alignTime) {
         if (runnable == null) {

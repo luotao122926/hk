@@ -1,10 +1,10 @@
 package com.hk.job.admin.scheduler.type;
 
+import com.hk.common.core.enums.BaseCodeEnum;
 import com.hk.job.admin.scheduler.type.strategy.CronScheduleType;
 import com.hk.job.admin.scheduler.type.strategy.FixRateScheduleType;
 import com.hk.job.admin.scheduler.type.strategy.NoneScheduleType;
 import com.hk.job.admin.util.I18nUtil;
-import com.hk.common.core.enums.BaseCodeEnum;
 
 /**
  * 任务调度类型枚举。
@@ -51,6 +51,22 @@ public enum ScheduleTypeEnum implements BaseCodeEnum {
     }
 
     /**
+     * 根据编码匹配调度类型。
+     *
+     * @param name        调度类型编码
+     * @param defaultItem 默认调度类型
+     * @return 匹配的调度类型
+     */
+    public static ScheduleTypeEnum match(String name, ScheduleTypeEnum defaultItem) {
+        for (ScheduleTypeEnum item : ScheduleTypeEnum.values()) {
+            if (item.name().equals(name)) {
+                return item;
+            }
+        }
+        return defaultItem;
+    }
+
+    /**
      * 获取调度类型显示名称。
      *
      * @return 调度类型显示名称
@@ -67,22 +83,6 @@ public enum ScheduleTypeEnum implements BaseCodeEnum {
      */
     public ScheduleType getScheduleType() {
         return scheduleType;
-    }
-
-    /**
-     * 根据编码匹配调度类型。
-     *
-     * @param name        调度类型编码
-     * @param defaultItem 默认调度类型
-     * @return 匹配的调度类型
-     */
-    public static ScheduleTypeEnum match(String name, ScheduleTypeEnum defaultItem) {
-        for (ScheduleTypeEnum item : ScheduleTypeEnum.values()) {
-            if (item.name().equals(name)) {
-                return item;
-            }
-        }
-        return defaultItem;
     }
 
     /**

@@ -3,8 +3,8 @@ package com.hk.workflow.core.command;
 import org.springframework.util.CollectionUtils;
 
 import java.util.Collections;
-import java.util.List;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -70,6 +70,21 @@ public final class WorkflowSubmitCommand<T> {
     }
 
     /**
+     * 发布发起人选人结果。
+     *
+     * @param source 原始选人结果
+     * @return 不可变选人结果
+     */
+    private static Map<String, List<String>> immutableSelections(Map<String, List<String>> source) {
+        if (CollectionUtils.isEmpty(source)) {
+            return Map.of();
+        }
+        LinkedHashMap<String, List<String>> result = new LinkedHashMap<>();
+        source.forEach((key, value) -> result.put(key, value == null ? List.of() : List.copyOf(value)));
+        return Map.copyOf(result);
+    }
+
+    /**
      * 获取业务类型。
      *
      * @return 业务类型
@@ -121,21 +136,6 @@ public final class WorkflowSubmitCommand<T> {
      */
     public Map<String, List<String>> starterSelections() {
         return starterSelections;
-    }
-
-    /**
-     * 发布发起人选人结果。
-     *
-     * @param source 原始选人结果
-     * @return 不可变选人结果
-     */
-    private static Map<String, List<String>> immutableSelections(Map<String, List<String>> source) {
-        if (CollectionUtils.isEmpty(source)) {
-            return Map.of();
-        }
-        LinkedHashMap<String, List<String>> result = new LinkedHashMap<>();
-        source.forEach((key, value) -> result.put(key, value == null ? List.of() : List.copyOf(value)));
-        return Map.copyOf(result);
     }
 
     /**

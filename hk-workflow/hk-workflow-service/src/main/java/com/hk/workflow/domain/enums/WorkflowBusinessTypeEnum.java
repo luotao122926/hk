@@ -36,7 +36,7 @@ public enum WorkflowBusinessTypeEnum implements BaseCodeEnum {
     /**
      * 创建工作流业务类型选项。
      *
-     * @param code 业务类型稳定编码
+     * @param code  业务类型稳定编码
      * @param value 业务类型展示名称
      */
     WorkflowBusinessTypeEnum(String code, String value) {

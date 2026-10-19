@@ -25,73 +25,67 @@ public class JobContext {
 
 
     // ---------------------- base info ----------------------
-
+    /**
+     * hk-job context store
+     */
+    private static final InheritableThreadLocal<JobContext> contextHolder = new InheritableThreadLocal<>(); // support for child thread of job handler)
     /**
      * job id
      */
     private final long jobId;
 
+
+    // ---------------------- for log ----------------------
     /**
      * job param
      */
     private final String jobParam;
-
-
-    // ---------------------- for log ----------------------
-
     /**
      * log id
      */
     private final long logId;
-
     /**
      * log timestamp
      */
     private final long logDateTime;
 
+
+    // ---------------------- for shard ----------------------
     /**
      * log filename
      */
     private final String logFileName;
-
-
-    // ---------------------- for shard ----------------------
-
     /**
      * shard index
      */
     private final int shardIndex;
 
+
+    // ---------------------- for handle ----------------------
     /**
      * shard total
      */
     private final int shardTotal;
-
-
-    // ---------------------- for handle ----------------------
-
     /**
      * handleCode：The result status of job execution
-     *      200 : success
-     *      500 : fail
-     *      502 : timeout
+     * 200 : success
+     * 500 : fail
+     * 502 : timeout
      *
      */
     private int handleCode;
-
     /**
      * handleMsg：The simple log msg of job execution
      */
     private String handleMsg;
 
-
     public JobContext(long jobId,
-                         String jobParam,
-                         long logId,
-                         long logDateTime,
-                         String logFileName,
-                         int shardIndex, 
-                         int shardTotal) {
+                      String jobParam,
+                      long logId,
+                      long logDateTime,
+                      String logFileName,
+                      int shardIndex,
+                      int shardTotal) {
         this.jobId = jobId;
         this.jobParam = jobParam;
         this.logId = logId;
@@ -101,6 +95,20 @@ public class JobContext {
         this.shardTotal = shardTotal;
 
         this.handleCode = HANDLE_CODE_SUCCESS;  // default success
+    }
+
+    /**
+     * get hk-job context
+     */
+    public static JobContext getJobContext() {
+        return contextHolder.get();
+    }
+
+    /**
+     * set hk-job context
+     */
+    public static void setJobContext(JobContext jobContext) {
+        contextHolder.set(jobContext);
     }
 
     public long getJobId() {
@@ -131,42 +139,23 @@ public class JobContext {
         return shardTotal;
     }
 
-    public void setHandleCode(int handleCode) {
-        this.handleCode = handleCode;
-    }
-
     public int getHandleCode() {
         return handleCode;
     }
 
-    public void setHandleMsg(String handleMsg) {
-        this.handleMsg = handleMsg;
+
+    // ---------------------- tool ----------------------
+
+    public void setHandleCode(int handleCode) {
+        this.handleCode = handleCode;
     }
 
     public String getHandleMsg() {
         return handleMsg;
     }
 
-
-    // ---------------------- tool ----------------------
-
-    /**
-     * hk-job context store
-     */
-    private static final InheritableThreadLocal<JobContext> contextHolder = new InheritableThreadLocal<>(); // support for child thread of job handler)
-
-    /**
-     * set hk-job context
-     */
-    public static void setJobContext(JobContext jobContext){
-        contextHolder.set(jobContext);
-    }
-
-    /**
-     * get hk-job context
-     */
-    public static JobContext getJobContext(){
-        return contextHolder.get();
+    public void setHandleMsg(String handleMsg) {
+        this.handleMsg = handleMsg;
     }
 
 }

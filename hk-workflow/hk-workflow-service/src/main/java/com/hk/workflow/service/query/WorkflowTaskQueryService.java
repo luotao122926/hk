@@ -1,15 +1,14 @@
 package com.hk.workflow.service.query;
 
-import com.hk.workflow.domain.enums.WorkflowOrganizationQueryType;
-
-import com.hk.workflow.domain.dto.WorkflowTaskQueryDTO;
 import com.hk.workflow.domain.assignee.OrganizationDirectoryPort;
+import com.hk.workflow.domain.dto.WorkflowTaskQueryDTO;
+import com.hk.workflow.domain.enums.WorkflowOrganizationQueryType;
 import com.hk.workflow.domain.vo.WorkflowTaskListItemVO;
 import com.hk.workflow.mapper.WorkflowApplicationMapper;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -27,7 +26,7 @@ public class WorkflowTaskQueryService {
     /**
      * 创建任务中心查询服务。
      *
-     * @param applicationMapper 申请及任务列表数据访问层
+     * @param applicationMapper     申请及任务列表数据访问层
      * @param organizationDirectory 系统用户目录
      */
     public WorkflowTaskQueryService(WorkflowApplicationMapper applicationMapper,
@@ -40,7 +39,7 @@ public class WorkflowTaskQueryService {
      * 查询当前用户的活动任务，由公共分页上下文进行数据库分页。
      *
      * @param userId 服务端确定的当前用户标识
-     * @param query 任务筛选条件
+     * @param query  任务筛选条件
      * @return 待办任务列表
      */
     public List<WorkflowTaskListItemVO> todo(String userId, WorkflowTaskQueryDTO query) {
@@ -52,7 +51,7 @@ public class WorkflowTaskQueryService {
      * 查询当前用户成功办理的任务，不依赖引擎历史任务的办理人字段。
      *
      * @param userId 服务端确定的当前用户标识
-     * @param query 任务筛选条件
+     * @param query  任务筛选条件
      * @return 已办任务列表
      */
     public List<WorkflowTaskListItemVO> done(String userId, WorkflowTaskQueryDTO query) {

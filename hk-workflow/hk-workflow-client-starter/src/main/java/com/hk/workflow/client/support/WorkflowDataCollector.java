@@ -6,6 +6,7 @@ import com.hk.workflow.core.enums.WorkflowDataType;
 import com.hk.workflow.core.enums.WorkflowSourceType;
 import com.hk.workflow.core.model.WorkflowFieldDefinition;
 import com.hk.workflow.core.model.WorkflowFieldOption;
+
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 import java.lang.reflect.ParameterizedType;
@@ -13,14 +14,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Date;
-import java.util.HashSet;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
 /**
  * 在业务服务读取字段注解并提取原始业务数据，不执行字段值校验或展示值解析。
@@ -37,6 +31,53 @@ public class WorkflowDataCollector {
     }
 
     /**
+     * 根据字段声明推断工作流字段类型。
+     *
+     * @param annotation 字段注解
+     * @param valueType  字段值类型
+     * @param collection 是否为集合字段
+     * @return 工作流字段类型
+     */
+    private static WorkflowDataType inferDataType(WorkflowField annotation, Class<?> valueType,
+                                                  boolean collection) {
+        if (annotation.source() != WorkflowSourceType.NONE || valueType == String.class || valueType.isEnum()) {
+            return WorkflowDataType.STRING;
+        }
+        if (valueType == boolean.class || valueType == Boolean.class) {
+            return WorkflowDataType.BOOLEAN;
+        }
+        if (Number.class.isAssignableFrom(valueType)
+                || Set.of(byte.class, short.class, int.class, long.class, float.class, double.class).contains(valueType)) {
+            return WorkflowDataType.NUMBER;
+        }
+        if (valueType == LocalDate.class) {
+            return WorkflowDataType.DATE;
+        }
+        if (valueType == LocalDateTime.class || valueType == Date.class) {
+            return WorkflowDataType.DATETIME;
+        }
+        return collection ? WorkflowDataType.DATASET : WorkflowDataType.OBJECT;
+    }
+
+    /**
+     * 遍历当前类型及父类字段。
+     *
+     * @param type 当前类型
+     * @return 实例字段集合
+     */
+    private static List<Field> fields(Class<?> type) {
+        List<Field> fields = new ArrayList<>();
+        for (Class<?> current = type; current != null && current != Object.class; current = current.getSuperclass()) {
+            for (Field field : current.getDeclaredFields()) {
+                if (!Modifier.isStatic(field.getModifiers())) {
+                    fields.add(field);
+                }
+            }
+        }
+        return fields;
+    }
+
+    /**
      * 读取对象类型的声明，不依赖表单设计。
      *
      * @param type 业务对象类型
@@ -49,7 +90,7 @@ public class WorkflowDataCollector {
     /**
      * 递归采集定义并拒绝循环类型。
      *
-     * @param type 当前对象类型
+     * @param type      当前对象类型
      * @param ancestors 祖先类型
      * @return 当前字段定义
      */
@@ -106,35 +147,6 @@ public class WorkflowDataCollector {
             throw new IllegalArgumentException("工作流对象没有声明字段：" + type.getSimpleName());
         }
         return List.copyOf(result);
-    }
-
-    /**
-     * 根据字段声明推断工作流字段类型。
-     *
-     * @param annotation 字段注解
-     * @param valueType 字段值类型
-     * @param collection 是否为集合字段
-     * @return 工作流字段类型
-     */
-    private static WorkflowDataType inferDataType(WorkflowField annotation, Class<?> valueType,
-                                                   boolean collection) {
-        if (annotation.source() != WorkflowSourceType.NONE || valueType == String.class || valueType.isEnum()) {
-            return WorkflowDataType.STRING;
-        }
-        if (valueType == boolean.class || valueType == Boolean.class) {
-            return WorkflowDataType.BOOLEAN;
-        }
-        if (Number.class.isAssignableFrom(valueType)
-                || Set.of(byte.class, short.class, int.class, long.class, float.class, double.class).contains(valueType)) {
-            return WorkflowDataType.NUMBER;
-        }
-        if (valueType == LocalDate.class) {
-            return WorkflowDataType.DATE;
-        }
-        if (valueType == LocalDateTime.class || valueType == Date.class) {
-            return WorkflowDataType.DATETIME;
-        }
-        return collection ? WorkflowDataType.DATASET : WorkflowDataType.OBJECT;
     }
 
     /**
@@ -210,24 +222,6 @@ public class WorkflowDataCollector {
             return source;
         }
         return values(source);
-    }
-
-    /**
-     * 遍历当前类型及父类字段。
-     *
-     * @param type 当前类型
-     * @return 实例字段集合
-     */
-    private static List<Field> fields(Class<?> type) {
-        List<Field> fields = new ArrayList<>();
-        for (Class<?> current = type; current != null && current != Object.class; current = current.getSuperclass()) {
-            for (Field field : current.getDeclaredFields()) {
-                if (!Modifier.isStatic(field.getModifiers())) {
-                    fields.add(field);
-                }
-            }
-        }
-        return fields;
     }
 
 }

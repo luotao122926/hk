@@ -1,11 +1,11 @@
 package com.hk.workflow.flowable;
 
-import com.hk.workflow.service.approval.WorkflowNodePolicyService;
-import com.hk.workflow.service.assignee.WorkflowAssigneeResolutionService;
-import com.hk.workflow.service.notification.WorkflowNotificationPublisher;
 import com.hk.workflow.domain.WorkflowApplication;
 import com.hk.workflow.domain.notification.WorkflowNotificationMessage;
 import com.hk.workflow.service.IWorkflowApplicationService;
+import com.hk.workflow.service.approval.WorkflowNodePolicyService;
+import com.hk.workflow.service.assignee.WorkflowAssigneeResolutionService;
+import com.hk.workflow.service.notification.WorkflowNotificationPublisher;
 import org.flowable.task.service.delegate.DelegateTask;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -14,11 +14,9 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.Mockito.*;
 
 /**
  * Flowable 任务审批人分配与节点进入通知测试。

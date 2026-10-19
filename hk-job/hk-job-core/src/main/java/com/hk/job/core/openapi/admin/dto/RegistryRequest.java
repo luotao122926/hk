@@ -12,7 +12,9 @@ public class RegistryRequest implements Serializable {
     private String registryKey;
     private String registryValue;
 
-    public RegistryRequest(){}
+    public RegistryRequest() {
+    }
+
     public RegistryRequest(String registryGroup, String registryKey, String registryValue) {
         this.registryGroup = registryGroup;
         this.registryKey = registryKey;

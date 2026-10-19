@@ -1,8 +1,8 @@
 package com.hk.job.admin.scheduler.route;
 
+import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.job.admin.domain.JobGroup;
 import com.hk.job.core.openapi.executor.dto.TriggerRequest;
-import com.hk.common.core.web.domain.AjaxResult;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -16,8 +16,8 @@ public abstract class ExecutorRouter {
      * route address
      *
      * @param triggerRequest trigger request
-     * @param jobGroup  executor group
-     * @return  ReturnT.content=address
+     * @param jobGroup       executor group
+     * @return ReturnT.content=address
      */
     public abstract AjaxResult<String> route(TriggerRequest triggerRequest, JobGroup jobGroup);
 

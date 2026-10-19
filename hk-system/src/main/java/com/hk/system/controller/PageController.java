@@ -14,7 +14,6 @@ import com.hk.system.domain.vo.PageOptionVO;
 import com.hk.system.domain.vo.PageVO;
 import com.hk.system.service.IPageService;
 import jakarta.annotation.Resource;
-import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -58,7 +57,7 @@ public class PageController extends BaseController {
      */
     @GetMapping("/optionselect")
     public AjaxResult<?> optionselect(@RequestParam(value = "systemId", required = false) Long systemId,
-                                   @RequestParam(value = "menuId", required = false) Long menuId) {
+                                      @RequestParam(value = "menuId", required = false) Long menuId) {
         return success(pageConvert.toVoList(pageService.selectPageOptions(systemId, menuId)));
     }
 
@@ -72,8 +71,8 @@ public class PageController extends BaseController {
      */
     @GetMapping("/options")
     public AjaxResult<?> options(@RequestParam(value = "systemId", required = false) Long systemId,
-                              @RequestParam(value = "menuId", required = false) Long menuId,
-                              @RequestParam(defaultValue = "1") Integer pageNum) {
+                                 @RequestParam(value = "menuId", required = false) Long menuId,
+                                 @RequestParam(defaultValue = "1") Integer pageNum) {
         int currentPage = startOptionPage(pageNum);
         List<Page> list = pageService.selectPageOptions(systemId, menuId);
         return success(getLabelValuePage(list, currentPage,

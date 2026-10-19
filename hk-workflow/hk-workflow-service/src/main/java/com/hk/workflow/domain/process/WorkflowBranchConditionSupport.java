@@ -1,12 +1,11 @@
 package com.hk.workflow.domain.process;
 
+import com.alibaba.fastjson2.JSONObject;
+import com.hk.common.core.exception.ServiceException;
 import com.hk.workflow.constant.WorkflowModelConstants;
 import com.hk.workflow.core.enums.WorkflowDataType;
 import com.hk.workflow.core.enums.WorkflowSourceType;
 import com.hk.workflow.domain.enums.WorkflowBranchOperator;
-
-import com.alibaba.fastjson2.JSONObject;
-import com.hk.common.core.exception.ServiceException;
 
 import java.math.BigDecimal;
 import java.util.Collection;
@@ -63,7 +62,7 @@ public final class WorkflowBranchConditionSupport {
      * 根据绑定表单字段类型检查条件操作符与比较值。
      *
      * @param condition 结构化条件
-     * @param field 绑定版本中的表单字段元数据
+     * @param field     绑定版本中的表单字段元数据
      * @throws ServiceException 字段不存在或条件类型不兼容时抛出
      */
     public static void validateField(JSONObject condition, JSONObject field) {
@@ -99,7 +98,7 @@ public final class WorkflowBranchConditionSupport {
      * 对申请发布表单数据计算结构化条件。
      *
      * @param condition 结构化条件，空条件表示无条件分支
-     * @param data 发布表单数据
+     * @param data      发布表单数据
      * @return 条件是否成立
      */
     public static boolean matches(JSONObject condition, Map<String, Object> data) {
@@ -109,8 +108,8 @@ public final class WorkflowBranchConditionSupport {
     /**
      * 按绑定字段组件区分文本包含与人员成员判断。
      *
-     * @param condition 分支条件
-     * @param data 发布表单数据
+     * @param condition     分支条件
+     * @param data          发布表单数据
      * @param fieldMetadata 发布字段元数据
      * @return 条件是否成立
      */
@@ -167,7 +166,7 @@ public final class WorkflowBranchConditionSupport {
     /**
      * 比较数值或日期时间字符串。
      *
-     * @param left 字段值
+     * @param left  字段值
      * @param right 比较值
      * @return 比较结果
      */
@@ -181,7 +180,7 @@ public final class WorkflowBranchConditionSupport {
     /**
      * 检查人员集合成员或字符串子串。
      *
-     * @param left 字段值
+     * @param left  字段值
      * @param right 比较值
      * @return 是否包含
      */
@@ -193,7 +192,7 @@ public final class WorkflowBranchConditionSupport {
     /**
      * 精确判断人员标识，避免把标识的一部分当作文本子串命中。
      *
-     * @param left 人员或人员集合
+     * @param left  人员或人员集合
      * @param right 比较人员标识
      * @return 是否包含指定人员
      */
@@ -204,7 +203,7 @@ public final class WorkflowBranchConditionSupport {
     /**
      * 比较标量值或集合成员，人员标识兼容字符串与数字形式。
      *
-     * @param left 字段值
+     * @param left  字段值
      * @param right 比较值
      * @return 是否相等
      */

@@ -48,10 +48,10 @@ public class MessageQueue<T> {
     /**
      * 创建无界批量消息队列。
      *
-     * @param name 队列名称
-     * @param consumer 批量消费者
+     * @param name          队列名称
+     * @param consumer      批量消费者
      * @param consumerCount 消费线程数量
-     * @param batchSize 单批最大数量
+     * @param batchSize     单批最大数量
      */
     public MessageQueue(String name, MessageConsumer<T> consumer, int consumerCount, int batchSize) {
         this(name, Integer.MAX_VALUE, consumer, consumerCount, batchSize);
@@ -60,11 +60,11 @@ public class MessageQueue<T> {
     /**
      * 创建批量消息队列。
      *
-     * @param name 队列名称
-     * @param capacity 队列容量
-     * @param consumer 批量消费者
+     * @param name          队列名称
+     * @param capacity      队列容量
+     * @param consumer      批量消费者
      * @param consumerCount 消费线程数量
-     * @param batchSize 单批最大数量
+     * @param batchSize     单批最大数量
      */
     public MessageQueue(String name, int capacity, MessageConsumer<T> consumer, int consumerCount, int batchSize) {
         validateArguments(name, capacity, consumer, consumerCount, batchSize);
@@ -123,11 +123,11 @@ public class MessageQueue<T> {
     /**
      * 校验队列构造参数。
      *
-     * @param name 队列名称
-     * @param capacity 队列容量
-     * @param consumer 消费者
+     * @param name          队列名称
+     * @param capacity      队列容量
+     * @param consumer      消费者
      * @param consumerCount 消费线程数量
-     * @param batchSize 单批最大数量
+     * @param batchSize     单批最大数量
      */
     private void validateArguments(String name, int capacity, MessageConsumer<T> consumer,
                                    int consumerCount, int batchSize) {
@@ -139,7 +139,7 @@ public class MessageQueue<T> {
     /**
      * 持续批量消费消息，停止后继续处理队列中的剩余数据。
      *
-     * @param consumer 消费者
+     * @param consumer  消费者
      * @param batchSize 单批最大数量
      */
     private void consumeLoop(MessageConsumer<T> consumer, int batchSize) {

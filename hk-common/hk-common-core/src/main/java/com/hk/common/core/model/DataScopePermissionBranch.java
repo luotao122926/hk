@@ -64,24 +64,6 @@ public class DataScopePermissionBranch implements Serializable {
     }
 
     /**
-     * 设置部门标识集合。
-     *
-     * @param deptIds 部门标识集合
-     */
-    public void setDeptIds(Set<Long> deptIds) {
-        this.deptIds = deptIds == null ? new LinkedHashSet<>() : deptIds;
-    }
-
-    /**
-     * 设置字段过滤条件。
-     *
-     * @param conditions 字段过滤条件
-     */
-    public void setConditions(List<DataPermissionConditionSnapshot> conditions) {
-        this.conditions = conditions == null ? new ArrayList<>() : conditions;
-    }
-
-    /**
      * 判断是否为全部数据范围。
      *
      * @return 全部数据范围返回 true
@@ -145,11 +127,29 @@ public class DataScopePermissionBranch implements Serializable {
     }
 
     /**
+     * 设置部门标识集合。
+     *
+     * @param deptIds 部门标识集合
+     */
+    public void setDeptIds(Set<Long> deptIds) {
+        this.deptIds = deptIds == null ? new LinkedHashSet<>() : deptIds;
+    }
+
+    /**
      * 获取字段过滤条件集合。
      *
      * @return 字段过滤条件集合
      */
     public List<DataPermissionConditionSnapshot> getConditions() {
         return conditions;
+    }
+
+    /**
+     * 设置字段过滤条件。
+     *
+     * @param conditions 字段过滤条件
+     */
+    public void setConditions(List<DataPermissionConditionSnapshot> conditions) {
+        this.conditions = conditions == null ? new ArrayList<>() : conditions;
     }
 }

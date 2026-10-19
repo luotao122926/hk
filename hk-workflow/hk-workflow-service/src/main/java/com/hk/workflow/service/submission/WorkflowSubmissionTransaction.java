@@ -1,18 +1,17 @@
 package com.hk.workflow.service.submission;
 
-import com.hk.common.core.enums.CommonStatus;
-import com.hk.workflow.constant.WorkflowModelConstants;
-import com.hk.workflow.constant.WorkflowPersistenceConstants;
-import com.hk.workflow.constant.WorkflowRuntimeConstants;
-
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.TypeReference;
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
+import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.exception.ServiceException;
+import com.hk.workflow.constant.WorkflowModelConstants;
+import com.hk.workflow.constant.WorkflowPersistenceConstants;
+import com.hk.workflow.constant.WorkflowRuntimeConstants;
 import com.hk.workflow.core.enums.WorkflowApplicationStatus;
+import com.hk.workflow.core.model.SubmissionResult;
 import com.hk.workflow.core.model.WorkflowDataNode;
 import com.hk.workflow.core.model.WorkflowFieldDefinition;
-import com.hk.workflow.core.model.SubmissionResult;
 import com.hk.workflow.core.model.WorkflowSubmitRequest;
 import com.hk.workflow.core.support.WorkflowDataCodec;
 import com.hk.workflow.domain.WorkflowApplication;
@@ -20,19 +19,11 @@ import com.hk.workflow.domain.WorkflowBusinessDefinition;
 import com.hk.workflow.domain.WorkflowProcessVersion;
 import com.hk.workflow.domain.enums.WorkflowVersionStatus;
 import com.hk.workflow.flowable.FlowableEngineAdapter;
-import com.hk.workflow.service.IWorkflowBusinessDefinitionService;
-import com.hk.workflow.service.IWorkflowApplicationService;
-import com.hk.workflow.service.IWorkflowOperationLogService;
-import com.hk.workflow.service.IWorkflowProcessVersionService;
-import com.hk.workflow.service.IWorkflowApplicationDataService;
+import com.hk.workflow.service.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Date;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
+import java.util.*;
 
 /**
  * 工作流提交中心数据库事务。
@@ -54,11 +45,11 @@ public class WorkflowSubmissionTransaction {
      * 创建工作流提交事务服务。
      *
      * @param businessDefinitionService 业务定义服务
-     * @param processVersionService 流程版本持久化服务
-     * @param applicationService  申请持久化服务
-     * @param operationLogService 操作日志持久化服务
-     * @param dataService        申请字段数据服务
-     * @param engineAdapter      Flowable 引擎适配器
+     * @param processVersionService     流程版本持久化服务
+     * @param applicationService        申请持久化服务
+     * @param operationLogService       操作日志持久化服务
+     * @param dataService               申请字段数据服务
+     * @param engineAdapter             Flowable 引擎适配器
      */
     public WorkflowSubmissionTransaction(
             IWorkflowBusinessDefinitionService businessDefinitionService,
@@ -75,6 +66,10 @@ public class WorkflowSubmissionTransaction {
         this.engineAdapter = engineAdapter;
     }
 
+    private static boolean isBlank(String value) {
+        return value == null || value.isBlank();
+    }
+
     /**
      * 在一个中心事务内创建申请、引擎实例和时间线。
      *
@@ -89,7 +84,7 @@ public class WorkflowSubmissionTransaction {
     /**
      * 在一个中心事务内创建申请、引擎实例和时间线。
      *
-     * @param request 提交请求
+     * @param request                   提交请求
      * @param callbackToBusinessService 是否投递业务服务完成回调
      * @return 提交最终结果
      */
@@ -126,7 +121,8 @@ public class WorkflowSubmissionTransaction {
         }
         Map<String, Object> formData;
         try {
-            formData = JSON.parseObject(request.dataJson(), new TypeReference<LinkedHashMap<String, Object>>() {});
+            formData = JSON.parseObject(request.dataJson(), new TypeReference<LinkedHashMap<String, Object>>() {
+            });
         } catch (RuntimeException exception) {
             throw new ServiceException("业务数据不是有效的 JSON 对象");
         }
@@ -182,9 +178,5 @@ public class WorkflowSubmissionTransaction {
         operationLogService.appendSubmissionLog(application, request);
         return new SubmissionResult(String.valueOf(application.getId()), processInstanceId,
                 WorkflowApplicationStatus.APPROVING, false);
-    }
-
-    private static boolean isBlank(String value) {
-        return value == null || value.isBlank();
     }
 }

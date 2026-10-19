@@ -32,6 +32,23 @@ public final class WorkflowExtensionRegistry {
         this.callbacks = callbacks;
     }
 
+    private static <T> List<T> merge(Map<String, List<NamedHandler<T>>> source, String businessType) {
+        return mergeNamed(source.getOrDefault(COMMON_BUSINESS_TYPE, List.of()),
+                source.getOrDefault(businessType, List.of()));
+    }
+
+    private static <T> List<T> mergeNamed(List<NamedHandler<T>> common, List<NamedHandler<T>> business) {
+        if (common.isEmpty() && business.isEmpty()) {
+            return List.of();
+        }
+        List<NamedHandler<T>> merged = new ArrayList<>(common.size() + business.size());
+        merged.addAll(common);
+        merged.addAll(business);
+        merged.sort(Comparator.comparingInt((NamedHandler<T> value) -> value.order())
+                .thenComparing(NamedHandler::beanName));
+        return merged.stream().map(NamedHandler::handler).toList();
+    }
+
     /**
      * 查询通用与指定业务的提交校验器。
      *
@@ -56,23 +73,6 @@ public final class WorkflowExtensionRegistry {
         List<NamedHandler<WorkflowCallback>> business = callbacks.getOrDefault(
                 new WorkflowCallbackKey(normalized, eventType), List.of());
         return mergeNamed(common, business);
-    }
-
-    private static <T> List<T> merge(Map<String, List<NamedHandler<T>>> source, String businessType) {
-        return mergeNamed(source.getOrDefault(COMMON_BUSINESS_TYPE, List.of()),
-                source.getOrDefault(businessType, List.of()));
-    }
-
-    private static <T> List<T> mergeNamed(List<NamedHandler<T>> common, List<NamedHandler<T>> business) {
-        if (common.isEmpty() && business.isEmpty()) {
-            return List.of();
-        }
-        List<NamedHandler<T>> merged = new ArrayList<>(common.size() + business.size());
-        merged.addAll(common);
-        merged.addAll(business);
-        merged.sort(Comparator.comparingInt((NamedHandler<T> value) -> value.order())
-                .thenComparing(NamedHandler::beanName));
-        return merged.stream().map(NamedHandler::handler).toList();
     }
 
     /**

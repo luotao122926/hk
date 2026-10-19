@@ -84,6 +84,24 @@ public enum ExecutorRouteStrategyEnum implements BaseCodeEnum {
     }
 
     /**
+     * 根据编码匹配路由策略。
+     *
+     * @param name        路由策略编码
+     * @param defaultItem 默认路由策略
+     * @return 匹配的路由策略
+     */
+    public static ExecutorRouteStrategyEnum match(String name, ExecutorRouteStrategyEnum defaultItem) {
+        if (name != null) {
+            for (ExecutorRouteStrategyEnum item : ExecutorRouteStrategyEnum.values()) {
+                if (item.name().equals(name)) {
+                    return item;
+                }
+            }
+        }
+        return defaultItem;
+    }
+
+    /**
      * 获取路由策略显示名称。
      *
      * @return 路由策略显示名称
@@ -100,24 +118,6 @@ public enum ExecutorRouteStrategyEnum implements BaseCodeEnum {
      */
     public ExecutorRouter getRouter() {
         return router;
-    }
-
-    /**
-     * 根据编码匹配路由策略。
-     *
-     * @param name        路由策略编码
-     * @param defaultItem 默认路由策略
-     * @return 匹配的路由策略
-     */
-    public static ExecutorRouteStrategyEnum match(String name, ExecutorRouteStrategyEnum defaultItem) {
-        if (name != null) {
-            for (ExecutorRouteStrategyEnum item : ExecutorRouteStrategyEnum.values()) {
-                if (item.name().equals(name)) {
-                    return item;
-                }
-            }
-        }
-        return defaultItem;
     }
 
     /**

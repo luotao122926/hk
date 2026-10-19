@@ -1,0 +1,226 @@
+<script lang="ts" setup>
+import {onMounted} from 'vue'
+import {AppShell} from '@hk/ui/shell'
+import {SystemRowActions} from '@hk/ui'
+import {getService, runtimeEnv} from '@hk/config/runtime'
+import {formatDisplayTime, type MessageOutboxRow, showNotice} from '@hk/core'
+import SystemDynamicQueryBar from '../components/SystemDynamicQueryBar.vue'
+import SystemExcelActions from '../components/SystemPlatformExcelActions.vue'
+import SystemPagination from '../components/SystemPagination.vue'
+import SystemAuditTableColumns from '../components/SystemAuditTableColumns.vue'
+import SystemButton from '../components/SystemButton.vue'
+import {useSystemMessages} from '../composables/useSystemMessages'
+
+const service = getService('system')
+const {
+  loading,
+  resending,
+  errorMessage,
+  rows,
+  total,
+  query,
+  hasRows,
+  fetchMessages,
+  resendMessage,
+  resetFilters
+} = useSystemMessages()
+
+function statusLabel(value?: string) {
+  const map: Record<string, string> = {
+    '0': '待发送',
+    '1': '成功',
+    '2': '失败',
+    '3': '发送中'
+  }
+  return map[String(value ?? '')] || '-'
+}
+
+function statusClass(value?: string) {
+  return {
+    'is-pending': String(value ?? '') === '0',
+    'is-active': String(value ?? '') === '1',
+    'is-inactive': String(value ?? '') === '2',
+    'is-sending': String(value ?? '') === '3'
+  }
+}
+
+function canResend(row: MessageOutboxRow) {
+  const consumeStatus = String(row.consumeStatus ?? '').trim().toUpperCase()
+  const consumedSuccessfully = consumeStatus === 'SUCCESS' || consumeStatus === '1'
+  return Boolean(row.outboxId)
+      && String(row.status ?? '') === '2'
+      && !consumedSuccessfully
+}
+
+async function handleSearch() {
+  query.pageNum = 1
+  await fetchMessages()
+}
+
+async function handleReset() {
+  resetFilters()
+  await fetchMessages()
+}
+
+async function handleResend(row: MessageOutboxRow) {
+  if (!canResend(row)) {
+    return
+  }
+  if (!await showNotice(`确认重新发送消息 ${row.messageId || row.outboxId} 吗？`)) {
+    return
+  }
+  try {
+    await resendMessage(row.outboxId)
+  } catch (error) {
+    console.error(error)
+  }
+}
+
+onMounted(fetchMessages)
+</script>
+
+<template>
+  <AppShell
+      :accent="service.accent"
+      :env-label="runtimeEnv.appEnv"
+      :title="`${service.title} / 消息日志`"
+      description="查看消息发件箱发送状态、失败原因和重发次数，并支持对失败消息执行表驱动重发。"
+  >
+    <div class="system-standard-page message-page">
+      <section class="hk-panel system-standard-filter-panel">
+        <SystemDynamicQueryBar :enum-service-prefix="runtimeEnv.prefixes.system" :loading="loading" :query="query"
+                               @reset="handleReset" @search="handleSearch">
+          <template #moreActions>
+            <SystemExcelActions :has-rows="rows.length > 0" :query="query" business-type="messageLog" embedded
+                                filename="消息日志.xlsx" service-name="system" @imported="fetchMessages"/>
+          </template>
+        </SystemDynamicQueryBar>
+      </section>
+      <section class="hk-panel system-standard-results-panel">
+        <div class="message-table-wrap system-table-layout-wrap">
+          <table class="message-table system-table--managed">
+            <thead>
+            <tr>
+              <th>业务类型</th>
+              <th>主题</th>
+              <th>消息分组</th>
+              <th>通道</th>
+              <th>发送类型</th>
+              <th>消费模式</th>
+              <th>需要消费</th>
+              <th>消费状态</th>
+              <th>消费时间</th>
+              <th>消费错误</th>
+              <th>标题</th>
+              <th>状态</th>
+              <th>重发次数</th>
+              <th>错误信息</th>
+              <SystemAuditTableColumns mode="header"/>
+              <th class="system-table-operation-column">操作</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr v-for="row in rows" :key="row.outboxId || row.messageId">
+              <td>{{ row.businessType || '-' }}</td>
+              <td>{{ row.topic || '-' }}</td>
+              <td>{{ row.messageGroup || '-' }}</td>
+              <td>{{ row.channel || '-' }}</td>
+              <td>{{ row.sendType || '-' }}</td>
+              <td>{{ row.consumeMode || '-' }}</td>
+              <td>{{ row.consumeRequired ? '是' : '否' }}</td>
+              <td>{{ row.consumeStatus || '-' }}</td>
+              <td>{{ formatDisplayTime(row.consumedTime) }}</td>
+              <td>{{ row.consumeErrorMessage || '-' }}</td>
+              <td>{{ row.title || '-' }}</td>
+              <td>
+                <span :class="statusClass(row.status)" class="message-status">
+                  {{ statusLabel(row.status) }}
+                </span>
+              </td>
+              <td>{{ row.retryCount ?? 0 }}</td>
+              <td>{{ row.errorMessage || '-' }}</td>
+              <SystemAuditTableColumns :row="row" mode="cells"/>
+              <td>
+                <SystemRowActions>
+                  <SystemButton
+                      :disabled="resending || !canResend(row)"
+                      data-button-name="重发"
+                      variant="ghost"
+                      @click="handleResend(row)"
+                  >
+                    {{ resending ? '重发中...' : '重发' }}
+                  </SystemButton>
+                </SystemRowActions>
+              </td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+        <div v-if="!loading && !hasRows" class="message-empty">暂无消息记录</div>
+        <SystemPagination
+            v-model:page-num="query.pageNum"
+            v-model:page-size="query.pageSize"
+            :total="total"
+            @change="fetchMessages"
+        />
+      </section>
+    </div>
+  </AppShell>
+</template>
+
+<style scoped>
+.message-page {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow: hidden;
+}
+
+.message-error {
+  margin: 0 0 16px;
+  border-radius: 10px;
+  padding: 10px 12px;
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+.message-status {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.message-status.is-active {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.message-status.is-inactive {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.message-status.is-pending {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.message-status.is-sending {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+
+.message-empty {
+  padding: 32px 0 12px;
+  color: #64748b;
+  text-align: center;
+}
+</style>

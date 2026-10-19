@@ -58,8 +58,8 @@ public interface IWorkflowBusinessDefinitionService extends IService<WorkflowBus
     /**
      * 修改业务类型状态。
      *
-     * @param id 记录标识
-     * @param status 状态
+     * @param id      记录标识
+     * @param status  状态
      * @param version 期望版本
      * @return 是否修改成功
      */

@@ -1,7 +1,7 @@
 package com.hk.job.admin.schedule;
 
-import com.hk.job.admin.scheduler.config.JobAdminBootstrap;
 import com.hk.common.core.utils.DateUtils;
+import com.hk.job.admin.scheduler.config.JobAdminBootstrap;
 import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -36,13 +36,13 @@ public class JobScheduleTest {
         try {
             String lockedRecord = JobAdminBootstrap.getInstance().getJobLockMapper().scheduleLock(); // for update
 
-            logger.info(threadName + " : start at " + DateUtils.format(new Date(), "yyyy-MM-dd HH:mm:ss SSS") );
+            logger.info(threadName + " : start at " + DateUtils.format(new Date(), "yyyy-MM-dd HH:mm:ss SSS"));
             TimeUnit.MILLISECONDS.sleep(500);
-            logger.info(threadName + " : end at " + DateUtils.format(new Date(), "yyyy-MM-dd HH:mm:ss SSS") );
+            logger.info(threadName + " : end at " + DateUtils.format(new Date(), "yyyy-MM-dd HH:mm:ss SSS"));
         } catch (Throwable e) {
-            logger.error("error: ",  e);
+            logger.error("error: ", e);
         } finally {
-            logger.info(threadName + " : commit at " + DateUtils.format(new Date(), "yyyy-MM-dd HH:mm:ss SSS") );
+            logger.info(threadName + " : commit at " + DateUtils.format(new Date(), "yyyy-MM-dd HH:mm:ss SSS"));
             JobAdminBootstrap.getInstance().getTransactionManager().commit(transactionStatus);
         }
     }

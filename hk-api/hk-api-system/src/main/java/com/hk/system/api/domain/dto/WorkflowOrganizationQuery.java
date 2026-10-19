@@ -6,13 +6,13 @@ import java.util.List;
 /**
  * 工作流组织目录只读查询。
  *
- * @param queryType           查询类型
- * @param userIds             用户标识集合
- * @param roleIds             角色标识集合
- * @param postIds             岗位标识集合
- * @param departmentId        部门标识
- * @param userId              基准用户标识
- * @param levels              组织层级数量
+ * @param queryType            查询类型
+ * @param userIds              用户标识集合
+ * @param roleIds              角色标识集合
+ * @param postIds              岗位标识集合
+ * @param departmentId         部门标识
+ * @param userId               基准用户标识
+ * @param levels               组织层级数量
  * @param includeDirectManager 是否包含直接上级
  * @author hk
  */

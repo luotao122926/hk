@@ -1,5 +1,10 @@
 package com.hk.job.core.thread;
 
+import com.hk.common.core.concurrent.CyclicThread;
+import com.hk.common.core.concurrent.MessageQueue;
+import com.hk.common.core.utils.DigestUtils;
+import com.hk.common.core.utils.StringUtils;
+import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.job.core.constant.Const;
 import com.hk.job.core.context.JobContext;
 import com.hk.job.core.context.JobHelper;
@@ -8,13 +13,8 @@ import com.hk.job.core.log.JobFileAppender;
 import com.hk.job.core.openapi.admin.AdminBiz;
 import com.hk.job.core.openapi.admin.dto.CallbackData;
 import com.hk.job.core.openapi.admin.dto.CallbackRequest;
-import com.hk.common.core.concurrent.CyclicThread;
-import com.hk.common.core.concurrent.MessageQueue;
-import com.hk.common.core.utils.StringUtils;
-import com.hk.common.core.utils.DigestUtils;
 import com.hk.job.core.util.JobFileUtils;
 import com.hk.job.core.util.JobJsonUtils;
-import com.hk.common.core.web.domain.AjaxResult;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -27,23 +27,27 @@ import java.util.List;
 
 /**
  * Trigger Callback Thread
- *
+ * <p>
  * Created by xuxueli on 16/7/22.
  */
 public class TriggerCallbackThreadHelper {
     private static final Logger logger = LoggerFactory.getLogger(TriggerCallbackThreadHelper.class);
-
-
+    /**
+     * fail-callback file name
+     */
+    private static final String failCallbackFileName = JobFileAppender
+            .getCallbackLogPath()
+            .concat(File.separator)
+            .concat("hk-job-callback-{x}")
+            .concat(".log");
     /**
      * callback message-queue
      */
     private volatile MessageQueue<CallbackData> callbackMessageQueue;
-
     /**
      * retry callback-file thread
      */
     private CyclicThread retryCallbackThread;
-
 
     /**
      * start
@@ -93,7 +97,7 @@ public class TriggerCallbackThreadHelper {
                 }
 
                 // load and clear file, do retry
-                for (File callbackLogFile: callbackLogPath.listFiles()) {
+                for (File callbackLogFile : callbackLogPath.listFiles()) {
                     try {
                         // load data
                         String callbackData = JobFileUtils.readString(callbackLogFile.getPath());
@@ -121,7 +125,7 @@ public class TriggerCallbackThreadHelper {
     /**
      * stop
      */
-    public void stop(){
+    public void stop() {
         // 1、stop callbackMessageQueue
         if (callbackMessageQueue != null) {
             callbackMessageQueue.stop();        // attempt wait for callback finish
@@ -134,32 +138,31 @@ public class TriggerCallbackThreadHelper {
     }
 
 
+    // ---------------------- do callback ----------------------
+
     /**
      * submit callback message
      */
-    public void pushCallBack(CallbackData callback){
+    public void pushCallBack(CallbackData callback) {
         if (!callbackMessageQueue.produce(callback)) {
             doCallback(new ArrayList<>(Collections.singletonList(callback)), JobExecutor.getInstance());
         }
         logger.debug(">>>>>>>>>>> hk-job, push callback request, logId:{}", callback.getLogId());
     }
 
-
-    // ---------------------- do callback ----------------------
-
     /**
      * do callback, will retry if error
      *
      * @param callbackDataList callback data list
      */
-    private void doCallback(List<CallbackData> callbackDataList, final JobExecutor jobExecutor){
+    private void doCallback(List<CallbackData> callbackDataList, final JobExecutor jobExecutor) {
         boolean callbackRet = false;
 
         // callback request, will retry + append-log if fail
-        for (AdminBiz adminBiz: jobExecutor.getAdminBizList()) {
+        for (AdminBiz adminBiz : jobExecutor.getAdminBizList()) {
             try {
                 AjaxResult<String> callbackResult = adminBiz.callback(new CallbackRequest(callbackDataList));
-                if (callbackResult!=null && callbackResult.isSuccess()) {
+                if (callbackResult != null && callbackResult.isSuccess()) {
                     appendCallbackResult(callbackDataList, "<br>----------- hk-job job callback finish.");
                     callbackRet = true;
                     break;
@@ -177,11 +180,14 @@ public class TriggerCallbackThreadHelper {
         }
     }
 
+
+    // ---------------------- fail-callback file ----------------------
+
     /**
      * append callback result, to each joblog
      */
-    private void appendCallbackResult(List<CallbackData> callbackParamList, String logContent){
-        for (CallbackData callbackParam: callbackParamList) {
+    private void appendCallbackResult(List<CallbackData> callbackParamList, String logContent) {
+        for (CallbackData callbackParam : callbackParamList) {
             String logFileName = JobFileAppender.makeLogFileName(new Date(callbackParam.getLogDateTime()), callbackParam.getLogId());
             JobContext.setJobContext(new JobContext(
                     -1,
@@ -194,18 +200,6 @@ public class TriggerCallbackThreadHelper {
             JobHelper.log(logContent);
         }
     }
-
-
-    // ---------------------- fail-callback file ----------------------
-
-    /**
-     * fail-callback file name
-     */
-    private static final String failCallbackFileName = JobFileAppender
-            .getCallbackLogPath()
-            .concat(File.separator)
-            .concat("hk-job-callback-{x}")
-            .concat(".log");
 
     /**
      * write fail-callback file, will retry later

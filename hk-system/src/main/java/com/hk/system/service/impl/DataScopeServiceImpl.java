@@ -5,48 +5,29 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.hk.common.core.constant.UserConstants;
 import com.hk.common.core.enums.DeptDataScope;
 import com.hk.common.core.exception.ServiceException;
-import com.hk.common.core.model.DataScopePermissionBranch;
 import com.hk.common.core.model.DataPermissionConditionSnapshot;
 import com.hk.common.core.model.DataScopePermission;
+import com.hk.common.core.model.DataScopePermissionBranch;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
-import com.hk.common.security.permission.DataPermissionMetadata;
 import com.hk.common.security.enums.DataPermissionValueType;
+import com.hk.common.security.permission.DataPermissionMetadata;
 import com.hk.common.security.utils.SecurityUtils;
-import com.hk.system.convert.DataScopeConvert;
-import com.hk.system.convert.DataScopeColumnConvert;
-import com.hk.system.convert.PageConvert;
-import com.hk.system.convert.ColumnConvert;
 import com.hk.system.api.domain.vo.UserVO;
-import com.hk.system.domain.Column;
-import com.hk.system.domain.DataScope;
-import com.hk.system.domain.DataScopeColumn;
-import com.hk.system.domain.Dept;
-import com.hk.system.domain.Page;
-import com.hk.system.domain.Role;
+import com.hk.system.convert.ColumnConvert;
+import com.hk.system.convert.DataScopeColumnConvert;
+import com.hk.system.convert.DataScopeConvert;
+import com.hk.system.convert.PageConvert;
+import com.hk.system.domain.*;
 import com.hk.system.domain.dto.DataScopeColumnDTO;
 import com.hk.system.domain.dto.DataScopeDTO;
 import com.hk.system.domain.vo.DataScopeVO;
-import com.hk.system.mapper.ColumnMapper;
-import com.hk.system.mapper.DataScopeColumnMapper;
-import com.hk.system.mapper.DataScopeMapper;
-import com.hk.system.mapper.DeptMapper;
-import com.hk.system.mapper.PageMapper;
-import com.hk.system.mapper.RoleMapper;
-import com.hk.system.mapper.RolePageMapper;
+import com.hk.system.mapper.*;
 import com.hk.system.service.IDataScopeService;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Date;
-import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -80,6 +61,7 @@ public class DataScopeServiceImpl extends BaseServiceImpl<DataScopeMapper, DataS
     private PageConvert pageConvert;
     @Resource
     private ColumnConvert resourceColumnConvert;
+
     @Override
     public Map<String, Object> selectMetadataByRoleId(Long roleId) {
         if (roleId == null || roleMapper.selectById(roleId) == null) {
@@ -239,7 +221,7 @@ public class DataScopeServiceImpl extends BaseServiceImpl<DataScopeMapper, DataS
     /**
      * 复用已认证用户和有效角色构建数据权限；未配置时不限制数据，异常规则延迟到受控查询拒绝。
      *
-     * @param user 数据库最新用户信息
+     * @param user    数据库最新用户信息
      * @param roleIds 统一权限服务已校验的有效角色标识
      * @return 登录态数据权限快照
      */
@@ -401,7 +383,7 @@ public class DataScopeServiceImpl extends BaseServiceImpl<DataScopeMapper, DataS
     /**
      * 删除外部资源引用并收敛受影响规则，不将已清空的规则变为默认授权。
      *
-     * @param ids 外部资源标识
+     * @param ids  外部资源标识
      * @param page 是否按页面删除
      */
     private void removeReferences(Long[] ids, boolean page) {
@@ -417,7 +399,7 @@ public class DataScopeServiceImpl extends BaseServiceImpl<DataScopeMapper, DataS
         List<DataScope> scopes = baseMapper.selectByIds(scopeIds);
         columnScopeMapper.deleteByIds(affected.stream().map(DataScopeColumn::getId).toList());
         Set<Long> remaining = columnScopeMapper.selectList(Wrappers.<DataScopeColumn>lambdaQuery()
-                .in(DataScopeColumn::getDataScopeId, scopeIds)).stream().map(DataScopeColumn::getDataScopeId)
+                        .in(DataScopeColumn::getDataScopeId, scopeIds)).stream().map(DataScopeColumn::getDataScopeId)
                 .collect(Collectors.toSet());
         List<DataScope> emptied = scopes.stream().filter(scope -> !remaining.contains(scope.getId())).toList();
         for (DataScope scope : emptied) {

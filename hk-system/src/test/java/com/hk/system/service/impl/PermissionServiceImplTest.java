@@ -10,25 +10,9 @@ import com.hk.common.core.model.DataScopePermission;
 import com.hk.system.api.domain.vo.UserVO;
 import com.hk.system.api.model.LoginUser;
 import com.hk.system.convert.DataScopeConvert;
-import com.hk.system.domain.DataScope;
-import com.hk.system.domain.Menu;
-import com.hk.system.domain.Role;
-import com.hk.system.domain.RoleMenu;
-import com.hk.system.domain.RoleSystem;
+import com.hk.system.domain.*;
 import com.hk.system.domain.System;
-import com.hk.system.domain.SystemMenu;
-import com.hk.system.mapper.DataScopeColumnMapper;
-import com.hk.system.mapper.DataScopeMapper;
-import com.hk.system.mapper.MenuMapper;
-import com.hk.system.mapper.MenuPageMapper;
-import com.hk.system.mapper.RoleBtnMapper;
-import com.hk.system.mapper.RoleColumnMapper;
-import com.hk.system.mapper.RoleMapper;
-import com.hk.system.mapper.RoleMenuMapper;
-import com.hk.system.mapper.RolePageMapper;
-import com.hk.system.mapper.RoleSystemMapper;
-import com.hk.system.mapper.SystemMapper;
-import com.hk.system.mapper.SystemMenuMapper;
+import com.hk.system.mapper.*;
 import com.hk.system.service.IDataScopeService;
 import com.hk.system.service.IPermissionService;
 import org.junit.jupiter.api.BeforeEach;
@@ -39,15 +23,9 @@ import org.springframework.test.util.ReflectionTestUtils;
 import java.util.List;
 import java.util.Set;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.doThrow;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 /**
  * 统一权限装配校验，覆盖共享查询、菜单隔离和租户路由恢复。

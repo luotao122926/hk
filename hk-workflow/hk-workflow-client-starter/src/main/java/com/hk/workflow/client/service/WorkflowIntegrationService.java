@@ -1,24 +1,21 @@
 package com.hk.workflow.client.service;
 
+import com.hk.common.core.exception.ServiceException;
 import com.hk.workflow.api.constant.WorkflowApiPaths;
 import com.hk.workflow.client.support.WorkflowDataCollector;
 import com.hk.workflow.client.support.WorkflowDataDefinition;
-import com.hk.workflow.core.model.WorkflowFieldDefinition;
 import com.hk.workflow.core.enums.WorkflowCallbackResultType;
 import com.hk.workflow.core.event.WorkflowEvent;
 import com.hk.workflow.core.model.WorkflowCallbackResult;
+import com.hk.workflow.core.model.WorkflowFieldDefinition;
 import com.hk.workflow.core.registry.WorkflowExtensionRegistry;
 import com.hk.workflow.core.spi.WorkflowCallback;
-import com.hk.common.core.exception.ServiceException;
+import org.springframework.web.bind.annotation.*;
+
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RestController;
 
 /**
  * 业务服务工作流回调入口，负责接收中心工作流事件并分发本地业务回调。
@@ -36,8 +33,8 @@ public class WorkflowIntegrationService {
     /**
      * 创建业务服务工作流统一集成服务。
      *
-     * @param registry 工作流扩展注册中心
-     * @param collector 业务对象字段采集器
+     * @param registry    工作流扩展注册中心
+     * @param collector   业务对象字段采集器
      * @param definitions 注册的工作流业务对象定义
      */
     public WorkflowIntegrationService(WorkflowExtensionRegistry registry, WorkflowDataCollector collector,

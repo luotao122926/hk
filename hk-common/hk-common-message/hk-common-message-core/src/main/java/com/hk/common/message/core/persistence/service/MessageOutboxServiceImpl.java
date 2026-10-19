@@ -1,8 +1,8 @@
 package com.hk.common.message.core.persistence.service;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.hk.common.core.mybatis.service.BaseServiceImpl;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import com.hk.common.core.mybatis.service.BaseServiceImpl;
 import com.hk.common.message.core.enums.MessageConsumeMode;
 import com.hk.common.message.core.enums.MessageSendStatus;
 import com.hk.common.message.core.model.MessageEnvelope;
@@ -55,7 +55,7 @@ public class MessageOutboxServiceImpl extends BaseServiceImpl<MessageOutboxMappe
         row.setContent(envelope.getContent());
         row.setTitle(envelope.getTitle() != null && !envelope.getTitle().isBlank() ? envelope.getTitle()
                 : envelope.getBusinessType() != null && !envelope.getBusinessType().isBlank()
-                    ? envelope.getBusinessType() : envelope.getTopic());
+                  ? envelope.getBusinessType() : envelope.getTopic());
         try {
             row.setReceiversJson(objectMapper.writeValueAsString(envelope.getReceivers() == null ? List.of() : envelope.getReceivers()));
         } catch (Exception exception) {

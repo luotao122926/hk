@@ -5,7 +5,7 @@ ROOT="$(cd "$DEPLOY_DIR/.." && pwd)"
 source "$DEPLOY_DIR/modules.sh"
 selected=("$@")
 if (( ${#selected[@]} == 0 )); then selected=("${FRONTEND_MODULES[@]}"); fi
-cd "$ROOT/hk-ui-next"
+cd "$ROOT/hk-ui"
 for name in "${selected[@]}"; do
   known=false
   for app in "${FRONTEND_MODULES[@]}"; do

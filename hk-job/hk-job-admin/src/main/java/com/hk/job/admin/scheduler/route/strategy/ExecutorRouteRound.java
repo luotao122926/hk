@@ -1,9 +1,9 @@
 package com.hk.job.admin.scheduler.route.strategy;
 
+import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.job.admin.domain.JobGroup;
 import com.hk.job.admin.scheduler.route.ExecutorRouter;
 import com.hk.job.core.openapi.executor.dto.TriggerRequest;
-import com.hk.common.core.web.domain.AjaxResult;
 
 import java.util.List;
 import java.util.Random;
@@ -23,7 +23,7 @@ public class ExecutorRouteRound extends ExecutorRouter {
         // cache clear
         if (System.currentTimeMillis() > CACHE_VALID_TIME) {
             routeCountEachJob.clear();
-            CACHE_VALID_TIME = System.currentTimeMillis() + 1000*60*60*24;
+            CACHE_VALID_TIME = System.currentTimeMillis() + 1000 * 60 * 60 * 24;
         }
 
         AtomicInteger count = routeCountEachJob.get(jobId);
@@ -41,7 +41,7 @@ public class ExecutorRouteRound extends ExecutorRouter {
     @Override
     public AjaxResult<String> route(TriggerRequest triggerParam, JobGroup jobGroup) {
         List<String> addressList = jobGroup.getRegistryList();
-        String address = addressList.get(count(triggerParam.getJobId())%addressList.size());
+        String address = addressList.get(count(triggerParam.getJobId()) % addressList.size());
         return AjaxResult.ok(address);
     }
 

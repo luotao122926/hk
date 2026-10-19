@@ -1,8 +1,8 @@
 package com.hk.job.core.glue;
 
+import com.hk.common.core.utils.StringUtils;
 import com.hk.job.core.glue.impl.SpringGlueFactory;
 import com.hk.job.core.handler.IJobHandler;
-import com.hk.common.core.utils.StringUtils;
 import groovy.lang.GroovyClassLoader;
 
 import java.math.BigInteger;
@@ -18,42 +18,41 @@ import java.util.concurrent.ConcurrentMap;
 public class GlueFactory {
 
 
-	private static GlueFactory glueFactory = new GlueFactory();
-	public static GlueFactory getInstance(){
-		return glueFactory;
-	}
+    private static GlueFactory glueFactory = new GlueFactory();
+    /**
+     * groovy class loader
+     */
+    private final GroovyClassLoader groovyClassLoader = new GroovyClassLoader();
+    private final ConcurrentMap<String, Class<?>> CLASS_CACHE = new ConcurrentHashMap<>();
 
-	/**
-	 * refresh instance by type
-	 *
-	 * @param type		0-frameless, 1-spring;
-	 */
-	public static void refreshInstance(int type){
-		if (type == 0) {
-			glueFactory = new GlueFactory();
-		} else if (type == 1) {
-			glueFactory = new SpringGlueFactory();
-		}
-	}
+    public static GlueFactory getInstance() {
+        return glueFactory;
+    }
 
+    /**
+     * refresh instance by type
+     *
+     * @param type 0-frameless, 1-spring;
+     */
+    public static void refreshInstance(int type) {
+        if (type == 0) {
+            glueFactory = new GlueFactory();
+        } else if (type == 1) {
+            glueFactory = new SpringGlueFactory();
+        }
+    }
 
-	/**
-	 * groovy class loader
-	 */
-	private final GroovyClassLoader groovyClassLoader = new GroovyClassLoader();
-	private final ConcurrentMap<String, Class<?>> CLASS_CACHE = new ConcurrentHashMap<>();
-
-	/**
-	 * load new instance, prototype
-	 *
-	 * @param codeSource  code source
-	 * @return IJobHandler
-	 */
-	public IJobHandler loadNewInstance(String codeSource) throws Exception{
-		if (StringUtils.isNotBlank(codeSource)) {
-			Class<?> clazz = getCodeSourceClass(codeSource);
-			if (clazz != null) {
-				Object instance = clazz.newInstance();
+    /**
+     * load new instance, prototype
+     *
+     * @param codeSource code source
+     * @return IJobHandler
+     */
+    public IJobHandler loadNewInstance(String codeSource) throws Exception {
+        if (StringUtils.isNotBlank(codeSource)) {
+            Class<?> clazz = getCodeSourceClass(codeSource);
+            if (clazz != null) {
+                Object instance = clazz.newInstance();
                 if (instance instanceof IJobHandler) {
                     this.injectService(instance);
                     return (IJobHandler) instance;
@@ -62,33 +61,34 @@ public class GlueFactory {
                             + "cannot convert from instance[" + instance.getClass() + "] to IJobHandler");
                 }
             }
-		}
-		throw new IllegalArgumentException(">>>>>>>>>>> xxl-glue, loadNewInstance error, instance is null");
-	}
-	private Class<?> getCodeSourceClass(String codeSource){
-		try {
-			// md5
-			byte[] md5 = MessageDigest.getInstance("MD5").digest(codeSource.getBytes());
-			String md5Str = new BigInteger(1, md5).toString(16);
+        }
+        throw new IllegalArgumentException(">>>>>>>>>>> xxl-glue, loadNewInstance error, instance is null");
+    }
 
-			Class<?> clazz = CLASS_CACHE.get(md5Str);
-			if(clazz == null){
-				clazz = groovyClassLoader.parseClass(codeSource);
-				CLASS_CACHE.putIfAbsent(md5Str, clazz);
-			}
-			return clazz;
-		} catch (Exception e) {
-			return groovyClassLoader.parseClass(codeSource);
-		}
-	}
+    private Class<?> getCodeSourceClass(String codeSource) {
+        try {
+            // md5
+            byte[] md5 = MessageDigest.getInstance("MD5").digest(codeSource.getBytes());
+            String md5Str = new BigInteger(1, md5).toString(16);
 
-	/**
-	 * inject service of bean field
-	 *
-	 * @param instance  instance
-	 */
-	public void injectService(Object instance) {
-		// do something
-	}
+            Class<?> clazz = CLASS_CACHE.get(md5Str);
+            if (clazz == null) {
+                clazz = groovyClassLoader.parseClass(codeSource);
+                CLASS_CACHE.putIfAbsent(md5Str, clazz);
+            }
+            return clazz;
+        } catch (Exception e) {
+            return groovyClassLoader.parseClass(codeSource);
+        }
+    }
+
+    /**
+     * inject service of bean field
+     *
+     * @param instance instance
+     */
+    public void injectService(Object instance) {
+        // do something
+    }
 
 }

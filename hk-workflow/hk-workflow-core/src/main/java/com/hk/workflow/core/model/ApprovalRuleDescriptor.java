@@ -9,9 +9,9 @@ import java.util.Set;
 /**
  * 审批人规则设计器描述。
  *
- * @param code           稳定规则编码
- * @param name           展示名称
- * @param supportedNodes 支持的节点类型
+ * @param code            稳定规则编码
+ * @param name            展示名称
+ * @param supportedNodes  支持的节点类型
  * @param parameterSchema 参数结构定义
  * @author hk
  */

@@ -15,10 +15,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 工作流字段快照转换的顺序、递归结构及校验边界测试。
@@ -27,6 +24,21 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
  * @date 2026-10-13 16:17:07
  */
 class WorkflowDataCodecTest {
+
+    /**
+     * 创建无数据源且可为空的基础或结构字段。
+     *
+     * @param key      字段编码及测试名称
+     * @param type     数据类型
+     * @param order    展示顺序
+     * @param children 子字段定义
+     * @return 字段定义
+     */
+    private static WorkflowFieldDefinition field(String key, WorkflowDataType type, int order,
+                                                 List<WorkflowFieldDefinition> children) {
+        return new WorkflowFieldDefinition(key, key, type, null, null, null,
+                false, false, false, null, order, null, children);
+    }
 
     /**
      * 验证字段稳定排序并分别生成规范化存储值与展示值。
@@ -191,20 +203,5 @@ class WorkflowDataCodecTest {
         WorkflowDataCodec.encode(List.of(nested), null, null);
         List<WorkflowFieldDefinition> tooDeep = List.of(field("root", WorkflowDataType.OBJECT, 0, List.of(nested)));
         assertThrows(IllegalArgumentException.class, () -> WorkflowDataCodec.encode(tooDeep, null, null));
-    }
-
-    /**
-     * 创建无数据源且可为空的基础或结构字段。
-     *
-     * @param key 字段编码及测试名称
-     * @param type 数据类型
-     * @param order 展示顺序
-     * @param children 子字段定义
-     * @return 字段定义
-     */
-    private static WorkflowFieldDefinition field(String key, WorkflowDataType type, int order,
-                                                  List<WorkflowFieldDefinition> children) {
-        return new WorkflowFieldDefinition(key, key, type, null, null, null,
-                false, false, false, null, order, null, children);
     }
 }

@@ -30,22 +30,32 @@ public class JobSpringExecutor extends JobExecutor implements ApplicationContext
     private static final Logger logger = LoggerFactory.getLogger(JobSpringExecutor.class);
 
     // ---------------------- field ----------------------
-
+    // ---------------------- applicationContext ----------------------
+    private static ApplicationContext applicationContext;
     /**
      * excluded package, like "org.springframework"、"org.aaa,org.bbb"
      */
     private String excludedPackage = "org.springframework.,spring.";
 
+
+    // ---------------------- start / stop ----------------------
+
+    public static ApplicationContext getApplicationContext() {
+        return applicationContext;
+    }
+
+    @Override
+    public void setApplicationContext(ApplicationContext applicationContext) throws BeansException {
+        JobSpringExecutor.applicationContext = applicationContext;
+    }
+
     public void setExcludedPackage(String excludedPackage) {
         this.excludedPackage = excludedPackage;
     }
 
-
-    // ---------------------- start / stop ----------------------
-
     /**
      * start
-      */
+     */
     @Override
     public void afterSingletonsInstantiated() {
 
@@ -65,12 +75,11 @@ public class JobSpringExecutor extends JobExecutor implements ApplicationContext
 
     /**
      * stop
-      */
+     */
     @Override
     public void destroy() {
         super.destroy();
     }
-
 
     /**
      * init job handler from method
@@ -87,7 +96,7 @@ public class JobSpringExecutor extends JobExecutor implements ApplicationContext
         List<String> excludedPackageList = new ArrayList<>();
         if (excludedPackage != null) {
             for (String excludedPackage : excludedPackage.split(",")) {
-                if (!excludedPackage.trim().isEmpty()){
+                if (!excludedPackage.trim().isEmpty()) {
                     excludedPackageList.add(excludedPackage.trim());
                 }
             }
@@ -141,7 +150,7 @@ public class JobSpringExecutor extends JobExecutor implements ApplicationContext
             } catch (Throwable ex) {
                 logger.error(">>>>>>>>>>> hk-job method-jobhandler resolve error for bean[" + beanName + "].", ex);
             }
-            if (annotatedMethods==null || annotatedMethods.isEmpty()) {
+            if (annotatedMethods == null || annotatedMethods.isEmpty()) {
                 continue;
             }
 
@@ -161,9 +170,9 @@ public class JobSpringExecutor extends JobExecutor implements ApplicationContext
     /**
      * check bean if excluded
      *
-     * @param excludedPackageList   excludedPackageList
-     * @param beanClassName         beanClassName
-     * @return  true if excluded
+     * @param excludedPackageList excludedPackageList
+     * @param beanClassName       beanClassName
+     * @return true if excluded
      */
     private boolean isExcluded(List<String> excludedPackageList, String beanClassName) {
         // excludedPackageList is empty, no excluded
@@ -183,19 +192,6 @@ public class JobSpringExecutor extends JobExecutor implements ApplicationContext
             }
         }
         return false;
-    }
-
-
-    // ---------------------- applicationContext ----------------------
-    private static ApplicationContext applicationContext;
-
-    @Override
-    public void setApplicationContext(ApplicationContext applicationContext) throws BeansException {
-        JobSpringExecutor.applicationContext = applicationContext;
-    }
-
-    public static ApplicationContext getApplicationContext() {
-        return applicationContext;
     }
 
 }

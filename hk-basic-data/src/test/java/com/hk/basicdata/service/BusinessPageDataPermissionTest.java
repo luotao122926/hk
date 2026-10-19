@@ -209,7 +209,7 @@ class BusinessPageDataPermissionTest {
      * 创建包含字段条件的完整角色授权分支。
      *
      * @param allData 是否允许全部归属范围，否则仅本人
-     * @param status 允许查询的状态
+     * @param status  允许查询的状态
      * @return 角色授权分支
      */
     private DataScopePermissionBranch branch(boolean allData, String status) {

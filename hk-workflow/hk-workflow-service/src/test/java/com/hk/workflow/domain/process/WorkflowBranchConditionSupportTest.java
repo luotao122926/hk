@@ -19,6 +19,18 @@ import static org.junit.jupiter.api.Assertions.*;
 class WorkflowBranchConditionSupportTest {
 
     /**
+     * 创建结构化分支条件。
+     *
+     * @param field    字段编码
+     * @param operator 比较方式
+     * @param value    比较值
+     * @return 条件对象
+     */
+    private static JSONObject condition(String field, String operator, Object value) {
+        return JSONObject.of("field", field, "operator", operator, "value", value);
+    }
+
+    /**
      * 金额按数值而不是字符串顺序比较，且兼容不同小数精度。
      */
     @Test
@@ -78,17 +90,5 @@ class WorkflowBranchConditionSupportTest {
         assertTrue(WorkflowBranchConditionSupport.matches(null, Map.of()));
         assertThrows(ServiceException.class, () -> WorkflowBranchConditionSupport.validate(condition("reason", "SCRIPT", "x")));
         assertThrows(ServiceException.class, () -> WorkflowBranchConditionSupport.validate(condition("reason", "EQ", Map.of("script", "x"))));
-    }
-
-    /**
-     * 创建结构化分支条件。
-     *
-     * @param field 字段编码
-     * @param operator 比较方式
-     * @param value 比较值
-     * @return 条件对象
-     */
-    private static JSONObject condition(String field, String operator, Object value) {
-        return JSONObject.of("field", field, "operator", operator, "value", value);
     }
 }

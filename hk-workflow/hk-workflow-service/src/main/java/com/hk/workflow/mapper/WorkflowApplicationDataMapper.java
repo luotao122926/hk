@@ -9,5 +9,6 @@ import com.hk.workflow.domain.WorkflowApplicationData;
  * @author hk
  * @date 2026-10-12 15:00:00
  */
-public interface WorkflowApplicationDataMapper extends BatchMapper<WorkflowApplicationData> { }
+public interface WorkflowApplicationDataMapper extends BatchMapper<WorkflowApplicationData> {
+}
 

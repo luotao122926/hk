@@ -29,20 +29,9 @@ class WorkflowMapperXmlTest {
             "mapper/workflow/WorkflowProcessVersionMapper.xml");
 
     /**
-     * 验证全部工作流 Mapper XML 能被 MyBatis 正常解析。
-     */
-    @Test
-    void shouldParseAllWorkflowMapperXmlFiles() {
-        Configuration configuration = new Configuration();
-        for (String resource : MAPPER_RESOURCES) {
-            assertDoesNotThrow(() -> parse(resource, configuration), resource);
-        }
-    }
-
-    /**
      * 解析单个 Mapper XML。
      *
-     * @param resource Mapper XML 资源路径
+     * @param resource      Mapper XML 资源路径
      * @param configuration MyBatis 配置
      * @throws Exception 资源读取或映射解析失败时抛出
      */
@@ -51,6 +40,17 @@ class WorkflowMapperXmlTest {
             XMLMapperBuilder builder = new XMLMapperBuilder(
                     input, configuration, resource, configuration.getSqlFragments());
             builder.parse();
+        }
+    }
+
+    /**
+     * 验证全部工作流 Mapper XML 能被 MyBatis 正常解析。
+     */
+    @Test
+    void shouldParseAllWorkflowMapperXmlFiles() {
+        Configuration configuration = new Configuration();
+        for (String resource : MAPPER_RESOURCES) {
+            assertDoesNotThrow(() -> parse(resource, configuration), resource);
         }
     }
 }

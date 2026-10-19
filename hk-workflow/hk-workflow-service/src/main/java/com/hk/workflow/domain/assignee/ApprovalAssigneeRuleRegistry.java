@@ -85,11 +85,11 @@ public class ApprovalAssigneeRuleRegistry {
     /**
      * 解析节点审批人。
      *
-     * @param code 规则编码
-     * @param application 工作流申请
-     * @param formData 业务数据快照
+     * @param code              规则编码
+     * @param application       工作流申请
+     * @param formData          业务数据快照
      * @param starterSelections 发起人选人结果
-     * @param parameters 规则参数
+     * @param parameters        规则参数
      * @return 审批人标识
      */
     public List<String> resolve(ApprovalRuleCode code, WorkflowApplication application,

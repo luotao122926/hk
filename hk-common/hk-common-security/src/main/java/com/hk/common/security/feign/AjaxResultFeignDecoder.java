@@ -27,7 +27,7 @@ public class AjaxResultFeignDecoder implements Decoder {
      * 创建 AjaxResult 泛型响应解码器。
      *
      * @param objectMapper Jackson 对象转换器
-     * @param delegate 非 AjaxResult 响应的默认解码器
+     * @param delegate     非 AjaxResult 响应的默认解码器
      */
     public AjaxResultFeignDecoder(ObjectMapper objectMapper, Decoder delegate) {
         this.objectMapper = objectMapper;
@@ -38,9 +38,9 @@ public class AjaxResultFeignDecoder implements Decoder {
      * 根据 Feign 方法声明的完整泛型类型解码响应。
      *
      * @param response Feign 响应
-     * @param type 方法声明的返回类型
+     * @param type     方法声明的返回类型
      * @return 解码后的响应对象
-     * @throws IOException 响应读取或 JSON 反序列化失败时抛出
+     * @throws IOException    响应读取或 JSON 反序列化失败时抛出
      * @throws FeignException Feign 响应处理失败时抛出
      */
     @Override

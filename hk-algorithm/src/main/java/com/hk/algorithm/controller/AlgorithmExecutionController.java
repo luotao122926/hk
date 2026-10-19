@@ -73,7 +73,7 @@ public class AlgorithmExecutionController extends BaseController {
      */
     @PostMapping(value = "/submit", consumes = MediaType.APPLICATION_JSON_VALUE)
     public AjaxResult<?> submitInternal(@RequestParam("businessType") AlgorithmBusinessType businessType,
-                                     @RequestBody JsonNode businessData) {
+                                        @RequestBody JsonNode businessData) {
         return success(applicationService.submitJson(businessType, businessData));
     }
 
@@ -88,7 +88,7 @@ public class AlgorithmExecutionController extends BaseController {
     @PostMapping(value = "/submitFile", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @ApiWhitelist
     public AjaxResult<?> submitFile(@RequestParam("businessType") AlgorithmBusinessType businessType,
-                                 @RequestPart("file") MultipartFile file) {
+                                    @RequestPart("file") MultipartFile file) {
         return success(applicationService.submitFile(businessType, file));
     }
 

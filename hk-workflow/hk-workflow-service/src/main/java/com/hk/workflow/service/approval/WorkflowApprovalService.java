@@ -24,7 +24,7 @@ public class WorkflowApprovalService {
     /**
      * 创建审批服务。
      *
-     * @param actionExecutor 动作执行器
+     * @param actionExecutor      动作执行器
      * @param operationLogService 操作日志持久化服务
      */
     public WorkflowApprovalService(WorkflowActionExecutor actionExecutor,
@@ -36,7 +36,7 @@ public class WorkflowApprovalService {
     /**
      * 执行中心通用校验和审批动作，不调用业务服务进行同步校验。
      *
-     * @param command 统一任务动作命令
+     * @param command  统一任务动作命令
      * @param operator 当前操作人
      * @return 动作最终结果
      */

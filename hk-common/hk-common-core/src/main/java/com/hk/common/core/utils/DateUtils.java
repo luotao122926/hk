@@ -20,35 +20,29 @@ import java.util.Date;
 public class DateUtils extends org.apache.commons.lang3.time.DateUtils {
 
     /**
+     * 每天的毫秒数。
+     */
+    public static final long MILLIS_PER_DAY = 24L * 60L * 60L * 1000L;
+    /**
      * 年格式。
      */
     public static String YYYY = "yyyy";
-
     /**
      * 年月格式。
      */
     public static String YYYY_MM = "yyyy-MM";
-
     /**
      * 日期格式。
      */
     public static String YYYY_MM_DD = "yyyy-MM-dd";
-
     /**
      * 紧凑日期时间格式。
      */
     public static String YYYYMMDDHHMMSS = "yyyyMMddHHmmss";
-
     /**
      * 日期时间格式。
      */
     public static String YYYY_MM_DD_HH_MM_SS = "yyyy-MM-dd HH:mm:ss";
-
-    /**
-     * 每天的毫秒数。
-     */
-    public static final long MILLIS_PER_DAY = 24L * 60L * 60L * 1000L;
-
     /**
      * 支持自动识别的日期格式。
      */
@@ -193,7 +187,7 @@ public class DateUtils extends org.apache.commons.lang3.time.DateUtils {
     /**
      * 按指定格式解析日期，解析失败时抛出运行时异常。
      *
-     * @param value 日期文本
+     * @param value   日期文本
      * @param pattern 日期格式
      * @return 解析后的日期
      */
@@ -224,7 +218,7 @@ public class DateUtils extends org.apache.commons.lang3.time.DateUtils {
     /**
      * 按指定格式输出日期。
      *
-     * @param date 日期
+     * @param date    日期
      * @param pattern 日期格式
      * @return 格式化文本
      */
@@ -255,7 +249,7 @@ public class DateUtils extends org.apache.commons.lang3.time.DateUtils {
     /**
      * 按日历年增加日期。
      *
-     * @param date 原日期
+     * @param date   原日期
      * @param amount 增加数量
      * @return 调整后的日期
      */
@@ -266,7 +260,7 @@ public class DateUtils extends org.apache.commons.lang3.time.DateUtils {
     /**
      * 按日历月增加日期。
      *
-     * @param date 原日期
+     * @param date   原日期
      * @param amount 增加数量
      * @return 调整后的日期
      */
@@ -277,7 +271,7 @@ public class DateUtils extends org.apache.commons.lang3.time.DateUtils {
     /**
      * 按日历日增加日期。
      *
-     * @param date 原日期
+     * @param date   原日期
      * @param amount 增加数量
      * @return 调整后的日期
      */
@@ -288,7 +282,7 @@ public class DateUtils extends org.apache.commons.lang3.time.DateUtils {
     /**
      * 按小时增加日期。
      *
-     * @param date 原日期
+     * @param date   原日期
      * @param amount 增加数量
      * @return 调整后的日期
      */
@@ -299,7 +293,7 @@ public class DateUtils extends org.apache.commons.lang3.time.DateUtils {
     /**
      * 按分钟增加日期。
      *
-     * @param date 原日期
+     * @param date   原日期
      * @param amount 增加数量
      * @return 调整后的日期
      */
@@ -310,7 +304,7 @@ public class DateUtils extends org.apache.commons.lang3.time.DateUtils {
     /**
      * 按秒增加日期。
      *
-     * @param date 原日期
+     * @param date   原日期
      * @param amount 增加数量
      * @return 调整后的日期
      */
@@ -321,7 +315,7 @@ public class DateUtils extends org.apache.commons.lang3.time.DateUtils {
     /**
      * 设置日期的毫秒字段。
      *
-     * @param date 原日期
+     * @param date   原日期
      * @param amount 毫秒字段值
      * @return 调整后的日期
      */
@@ -336,9 +330,9 @@ public class DateUtils extends org.apache.commons.lang3.time.DateUtils {
     /**
      * 使用系统默认时区执行日历时间运算。
      *
-     * @param date 原日期
+     * @param date   原日期
      * @param amount 增加数量
-     * @param unit 时间单位
+     * @param unit   时间单位
      * @return 调整后的日期
      */
     private static Date add(Date date, long amount, ChronoUnit unit) {

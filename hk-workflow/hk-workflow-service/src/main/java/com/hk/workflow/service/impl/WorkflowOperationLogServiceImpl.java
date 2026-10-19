@@ -1,22 +1,20 @@
 package com.hk.workflow.service.impl;
 
-import com.hk.workflow.constant.WorkflowPersistenceConstants;
-import com.hk.workflow.core.enums.WorkflowApplicationStatus;
-import java.util.Map;
-
 import com.alibaba.fastjson2.JSON;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
-import com.hk.workflow.domain.exception.DuplicateActionIdException;
+import com.hk.workflow.constant.WorkflowPersistenceConstants;
 import com.hk.workflow.convert.WorkflowOperationLogConvert;
 import com.hk.workflow.core.command.WorkflowTaskActionCommand;
 import com.hk.workflow.core.context.WorkflowOperator;
+import com.hk.workflow.core.enums.WorkflowApplicationStatus;
 import com.hk.workflow.core.model.WorkflowSubmitRequest;
 import com.hk.workflow.core.model.WorkflowTaskResult;
 import com.hk.workflow.domain.WorkflowApplication;
 import com.hk.workflow.domain.WorkflowOperationLog;
+import com.hk.workflow.domain.exception.DuplicateActionIdException;
 import com.hk.workflow.domain.vo.WorkflowOperationLogVO;
 import com.hk.workflow.mapper.WorkflowOperationLogMapper;
 import com.hk.workflow.service.IWorkflowOperationLogService;
@@ -25,6 +23,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 工作流操作日志持久化服务实现。
@@ -83,16 +82,16 @@ public class WorkflowOperationLogServiceImpl extends BaseServiceImpl<WorkflowOpe
      * 插入审批动作幂等屏障。
      *
      * @param application 工作流申请
-     * @param command 审批动作命令
-     * @param operator 当前操作人
-     * @param nodeCode 当前节点编码
+     * @param command     审批动作命令
+     * @param operator    当前操作人
+     * @param nodeCode    当前节点编码
      * @return 待补充结果的操作日志
      */
     @Override
     public WorkflowOperationLog insertActionBarrier(WorkflowApplication application,
-                                                     WorkflowTaskActionCommand command,
-                                                     WorkflowOperator operator,
-                                                     String nodeCode) {
+                                                    WorkflowTaskActionCommand command,
+                                                    WorkflowOperator operator,
+                                                    String nodeCode) {
         WorkflowOperationLog log = new WorkflowOperationLog();
         log.setId(IdWorker.getId());
         log.setApplicationId(application.getId());
@@ -116,7 +115,7 @@ public class WorkflowOperationLogServiceImpl extends BaseServiceImpl<WorkflowOpe
      * 写入审批动作最终结果。
      *
      * @param operationLog 操作日志
-     * @param result 动作结果
+     * @param result       动作结果
      */
     @Override
     public void updateActionResult(WorkflowOperationLog operationLog, WorkflowTaskResult result) {
@@ -130,7 +129,7 @@ public class WorkflowOperationLogServiceImpl extends BaseServiceImpl<WorkflowOpe
      * 记录流程提交操作。
      *
      * @param application 工作流申请
-     * @param request 提交请求
+     * @param request     提交请求
      */
     @Override
     public void appendSubmissionLog(WorkflowApplication application, WorkflowSubmitRequest request) {

@@ -29,7 +29,7 @@ class RelationTableMappingTest {
      * 仅创建实际表名，验证原生列表和计数查询均可读取关系数据。
      *
      * @param mapperType 关联实体的数据库映射接口
-     * @param tableName XML 与数据库使用的真实表名
+     * @param tableName  XML 与数据库使用的真实表名
      * @throws Exception 测试数据库初始化或查询失败
      */
     @ParameterizedTest

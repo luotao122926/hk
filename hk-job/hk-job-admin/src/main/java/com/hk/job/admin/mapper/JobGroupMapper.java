@@ -1,9 +1,9 @@
 package com.hk.job.admin.mapper;
 
+import com.hk.common.core.mybatis.mapper.BatchMapper;
 import com.hk.job.admin.domain.JobGroup;
 import com.hk.job.admin.domain.dto.JobGroupDTO;
 import com.hk.job.admin.domain.vo.JobGroupVO;
-import com.hk.common.core.mybatis.mapper.BatchMapper;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 

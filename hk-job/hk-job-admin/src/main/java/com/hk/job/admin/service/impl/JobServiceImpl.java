@@ -1,14 +1,19 @@
 package com.hk.job.admin.service.impl;
 
+import com.hk.common.core.mybatis.service.BaseServiceImpl;
+import com.hk.common.core.utils.DateUtils;
+import com.hk.common.core.utils.StringUtils;
+import com.hk.common.core.web.domain.AjaxResult;
+import com.hk.common.core.web.page.TableDataInfo;
 import com.hk.job.admin.constant.TriggerStatus;
-import com.hk.job.admin.mapper.*;
+import com.hk.job.admin.convert.JobInfoConvert;
 import com.hk.job.admin.domain.JobGroup;
 import com.hk.job.admin.domain.JobInfo;
-import com.hk.job.admin.convert.JobInfoConvert;
 import com.hk.job.admin.domain.dto.JobInfoDTO;
 import com.hk.job.admin.domain.dto.JobLogReportDTO;
 import com.hk.job.admin.domain.vo.JobInfoVO;
 import com.hk.job.admin.domain.vo.JobLogReportVO;
+import com.hk.job.admin.mapper.*;
 import com.hk.job.admin.scheduler.config.JobAdminBootstrap;
 import com.hk.job.admin.scheduler.cron.CronExpression;
 import com.hk.job.admin.scheduler.misfire.MisfireStrategyEnum;
@@ -17,15 +22,10 @@ import com.hk.job.admin.scheduler.thread.JobScheduleHelper;
 import com.hk.job.admin.scheduler.trigger.TriggerTypeEnum;
 import com.hk.job.admin.scheduler.type.ScheduleTypeEnum;
 import com.hk.job.admin.service.IJobService;
-import com.hk.common.core.mybatis.service.BaseServiceImpl;
 import com.hk.job.admin.util.I18nUtil;
 import com.hk.job.core.constant.ExecutorBlockStrategyEnum;
 import com.hk.job.core.glue.GlueTypeEnum;
-import com.hk.common.core.utils.DateUtils;
-import com.hk.common.core.utils.StringUtils;
 import com.hk.job.core.util.JobJsonUtils;
-import com.hk.common.core.web.domain.AjaxResult;
-import com.hk.common.core.web.page.TableDataInfo;
 import jakarta.annotation.Resource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -43,16 +43,12 @@ import java.util.*;
 @Service
 public class JobServiceImpl extends BaseServiceImpl<JobInfoMapper, JobInfo> implements IJobService {
     private static final Logger logger = LoggerFactory.getLogger(JobServiceImpl.class);
-
-    @Resource
-    private JobGroupMapper jobGroupMapper;
-
-    @Resource
-    private JobInfoMapper jobInfoMapper;
-
     @Resource
     public JobLogMapper jobLogMapper;
-
+    @Resource
+    private JobGroupMapper jobGroupMapper;
+    @Resource
+    private JobInfoMapper jobInfoMapper;
     @Resource
     private JobLogGlueMapper jobLogGlueMapper;
 

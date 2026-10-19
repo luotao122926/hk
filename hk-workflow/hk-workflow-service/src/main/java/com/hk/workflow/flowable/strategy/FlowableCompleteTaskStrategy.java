@@ -1,10 +1,9 @@
 package com.hk.workflow.flowable.strategy;
 
 import com.hk.workflow.constant.WorkflowRuntimeConstants;
-import com.hk.workflow.domain.enums.WorkflowApprovalDecision;
-
 import com.hk.workflow.core.command.WorkflowTaskActionCommand;
 import com.hk.workflow.core.enums.WorkflowAction;
+import com.hk.workflow.domain.enums.WorkflowApprovalDecision;
 import com.hk.workflow.service.approval.strategy.WorkflowTaskActionStrategy;
 import org.flowable.engine.TaskService;
 import org.springframework.stereotype.Component;
@@ -45,7 +44,7 @@ public class FlowableCompleteTaskStrategy implements WorkflowTaskActionStrategy 
     /**
      * 完成任务并提交最小审批决策变量。
      *
-     * @param command 已校验的任务动作命令
+     * @param command           已校验的任务动作命令
      * @param processInstanceId 申请发布的流程实例标识
      */
     @Override

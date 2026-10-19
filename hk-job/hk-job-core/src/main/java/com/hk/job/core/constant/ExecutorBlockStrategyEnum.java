@@ -40,24 +40,6 @@ public enum ExecutorBlockStrategyEnum implements BaseCodeEnum {
     }
 
     /**
-     * 设置本地化后的显示名称。
-     *
-     * @param title 阻塞策略显示名称
-     */
-    public void setTitle(String title) {
-        this.title = title;
-    }
-
-    /**
-     * 获取阻塞策略显示名称。
-     *
-     * @return 阻塞策略显示名称
-     */
-    public String getTitle() {
-        return title;
-    }
-
-    /**
      * 根据编码匹配阻塞策略。
      *
      * @param name        阻塞策略编码
@@ -73,6 +55,24 @@ public enum ExecutorBlockStrategyEnum implements BaseCodeEnum {
             }
         }
         return defaultItem;
+    }
+
+    /**
+     * 获取阻塞策略显示名称。
+     *
+     * @return 阻塞策略显示名称
+     */
+    public String getTitle() {
+        return title;
+    }
+
+    /**
+     * 设置本地化后的显示名称。
+     *
+     * @param title 阻塞策略显示名称
+     */
+    public void setTitle(String title) {
+        this.title = title;
     }
 
     /**

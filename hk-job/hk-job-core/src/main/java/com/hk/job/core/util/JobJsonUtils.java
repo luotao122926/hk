@@ -44,7 +44,7 @@ public final class JobJsonUtils {
      *
      * @param json JSON 文本
      * @param type 目标类型
-     * @param <T> 目标类型
+     * @param <T>  目标类型
      * @return 转换结果
      */
     public static <T> T fromJson(String json, Type type) {
@@ -56,7 +56,7 @@ public final class JobJsonUtils {
      *
      * @param json JSON 文本
      * @param type 目标类
-     * @param <T> 目标类型
+     * @param <T>  目标类型
      * @return 转换结果
      */
     public static <T> T fromJson(String json, Class<T> type) {
@@ -66,9 +66,9 @@ public final class JobJsonUtils {
     /**
      * 将 JSON 数组转换为指定元素类型的列表。
      *
-     * @param json JSON 数组文本
+     * @param json        JSON 数组文本
      * @param elementType 元素类型
-     * @param <T> 元素类型
+     * @param <T>         元素类型
      * @return 转换后的列表
      */
     public static <T> ArrayList<T> fromJsonList(String json, Class<T> elementType) {

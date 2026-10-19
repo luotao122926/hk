@@ -1,19 +1,17 @@
 package com.hk.workflow.service.query;
 
-import com.hk.workflow.domain.dto.WorkflowTaskQueryDTO;
+import com.github.pagehelper.Page;
 import com.hk.workflow.domain.assignee.OrganizationDirectoryPort;
+import com.hk.workflow.domain.dto.WorkflowTaskQueryDTO;
 import com.hk.workflow.domain.vo.WorkflowTaskListItemVO;
 import com.hk.workflow.mapper.WorkflowApplicationMapper;
-import com.github.pagehelper.Page;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.mockito.Mockito.*;
 
 /**
  * 任务查询的当前用户范围回归测试。

@@ -32,10 +32,25 @@ public class WorkflowSubmitRequestFactory {
     }
 
     /**
+     * 校验并去除必填文本两侧的空白。
+     *
+     * @param value 原始文本
+     * @param field 字段名称
+     * @return 非空文本
+     * @throws IllegalArgumentException 文本为空时抛出
+     */
+    private static String requireText(String value, String field) {
+        if (value == null || value.isBlank()) {
+            throw new IllegalArgumentException(field + " 不能为空");
+        }
+        return value.trim();
+    }
+
+    /**
      * 采集提交命令中的业务字段，并补充认证和幂等信息。
      *
      * @param command 提交命令
-     * @param <T> 业务数据类型
+     * @param <T>     业务数据类型
      * @return 可直接校验及远程提交的请求
      */
     public <T> WorkflowSubmitRequest create(WorkflowSubmitCommand<T> command) {
@@ -58,20 +73,5 @@ public class WorkflowSubmitRequestFactory {
                 JSON.toJSONString(data), command.displayData(), command.starterSelections(),
                 UUID.randomUUID().toString(), userId, loginUser.getUsername(), deptId,
                 UUID.randomUUID().toString(), fields);
-    }
-
-    /**
-     * 校验并去除必填文本两侧的空白。
-     *
-     * @param value 原始文本
-     * @param field 字段名称
-     * @return 非空文本
-     * @throws IllegalArgumentException 文本为空时抛出
-     */
-    private static String requireText(String value, String field) {
-        if (value == null || value.isBlank()) {
-            throw new IllegalArgumentException(field + " 不能为空");
-        }
-        return value.trim();
     }
 }

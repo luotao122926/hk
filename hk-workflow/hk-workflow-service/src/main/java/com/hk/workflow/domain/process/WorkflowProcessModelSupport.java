@@ -1,10 +1,9 @@
 package com.hk.workflow.domain.process;
 
-import com.hk.workflow.constant.WorkflowModelConstants;
-
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
 import com.hk.common.core.exception.ServiceException;
+import com.hk.workflow.constant.WorkflowModelConstants;
 
 import java.util.Locale;
 
@@ -103,9 +102,9 @@ public final class WorkflowProcessModelSupport {
     /**
      * 按优先顺序读取当前协议键或兼容协议键。
      *
-     * @param value 待读取对象
+     * @param value      待读取对象
      * @param primaryKey 当前协议键
-     * @param legacyKey 兼容协议键
+     * @param legacyKey  兼容协议键
      * @return 配置的文本值
      */
     private static String firstText(JSONObject value, String primaryKey, String legacyKey) {

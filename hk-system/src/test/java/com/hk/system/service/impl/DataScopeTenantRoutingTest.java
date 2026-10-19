@@ -24,9 +24,7 @@ import java.sql.Statement;
 import java.util.List;
 import java.util.UUID;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 验证租户请求中的权限快照读取使用主库真实关联表，完成后恢复业务数据源。

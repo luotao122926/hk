@@ -1,11 +1,11 @@
 package com.hk.common.security.permission;
 
+import com.hk.common.core.mybatis.service.BaseServiceImpl;
 import org.apache.ibatis.session.SqlSessionFactory;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.SmartInitializingSingleton;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.context.annotation.Bean;
-import com.hk.common.core.mybatis.service.BaseServiceImpl;
 
 /**
  * 数据权限公共组件自动配置。

@@ -1,24 +1,19 @@
 package com.hk.workflow.service.submission;
 
 import com.hk.common.core.exception.ServiceException;
-import com.hk.workflow.domain.exception.DuplicateRequestIdException;
 import com.hk.workflow.core.enums.WorkflowApplicationStatus;
 import com.hk.workflow.core.model.SubmissionResult;
 import com.hk.workflow.core.model.WorkflowSubmitRequest;
 import com.hk.workflow.domain.WorkflowApplication;
+import com.hk.workflow.domain.exception.DuplicateRequestIdException;
 import com.hk.workflow.service.IWorkflowApplicationService;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
 import java.util.Map;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
-import static org.mockito.Mockito.when;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
 
 /**
  * 工作流提交编排服务的独立申请和请求幂等测试。
@@ -27,6 +22,17 @@ import static org.mockito.Mockito.when;
  * @date 2026-10-14 12:00:00
  */
 class WorkflowSubmissionServiceTest {
+
+    /**
+     * 创建提交请求测试数据。
+     *
+     * @return 提交请求
+     */
+    private static WorkflowSubmitRequest submitRequest() {
+        return new WorkflowSubmitRequest(
+                "PURCHASE", "PO-1001", null, "{\"amount\":100}", Map.of(), Map.of(),
+                "request-2001", "9", "测试用户", "2", "trace-2001", List.of());
+    }
 
     /**
      * 验证正常提交只执行一次事务，不查询历史申请。
@@ -102,16 +108,5 @@ class WorkflowSubmissionServiceTest {
         assertSame(failure, assertThrows(IllegalStateException.class, () -> service.submit(request)));
         verify(transaction).execute(request, true);
         verifyNoInteractions(applications);
-    }
-
-    /**
-     * 创建提交请求测试数据。
-     *
-     * @return 提交请求
-     */
-    private static WorkflowSubmitRequest submitRequest() {
-        return new WorkflowSubmitRequest(
-                "PURCHASE", "PO-1001", null, "{\"amount\":100}", Map.of(), Map.of(),
-                "request-2001", "9", "测试用户", "2", "trace-2001", List.of());
     }
 }

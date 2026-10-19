@@ -17,7 +17,7 @@ public class JobLogGlueMapperTest {
     private JobLogGlueMapper jobLogGlueMapper;
 
     @Test
-    public void test(){
+    public void test() {
         JobLogGlue logGlue = new JobLogGlue();
         logGlue.setJobId(1);
         logGlue.setGlueType("1");

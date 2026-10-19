@@ -1,8 +1,8 @@
 package com.hk.job.core.thread;
 
-import com.hk.job.core.log.JobFileAppender;
 import com.hk.common.core.concurrent.CyclicThread;
 import com.hk.common.core.utils.DateUtils;
+import com.hk.job.core.log.JobFileAppender;
 import com.hk.job.core.util.JobFileUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -29,12 +29,12 @@ public class JobLogFileCleanThreadHelper {
     /**
      * start
      */
-    public void start(final long logRetentionDays){
+    public void start(final long logRetentionDays) {
 
         /**
          * limit min value
-          */
-        if (logRetentionDays < 3 ) {
+         */
+        if (logRetentionDays < 3) {
             return;     // effective only when logRetentionDays >= 3
         }
 
@@ -46,19 +46,19 @@ public class JobLogFileCleanThreadHelper {
             public void run() {
                 // clean log dir, over logRetentionDays
                 File[] childDirs = new File(JobFileAppender.getLogPath()).listFiles();
-                if (childDirs!=null && childDirs.length>0) {
+                if (childDirs != null && childDirs.length > 0) {
 
                     // today
                     Calendar todayCal = Calendar.getInstance();
-                    todayCal.set(Calendar.HOUR_OF_DAY,0);
-                    todayCal.set(Calendar.MINUTE,0);
-                    todayCal.set(Calendar.SECOND,0);
-                    todayCal.set(Calendar.MILLISECOND,0);
+                    todayCal.set(Calendar.HOUR_OF_DAY, 0);
+                    todayCal.set(Calendar.MINUTE, 0);
+                    todayCal.set(Calendar.SECOND, 0);
+                    todayCal.set(Calendar.MILLISECOND, 0);
 
                     Date todayDate = todayCal.getTime();
 
                     // clean expired logfile
-                    for (File childFile: childDirs) {
+                    for (File childFile : childDirs) {
 
                         // valid log-path: must be directory
                         if (!childFile.isDirectory()) {

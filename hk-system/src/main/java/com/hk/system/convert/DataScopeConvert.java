@@ -1,8 +1,8 @@
 package com.hk.system.convert;
 
+import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.mapstruct.BaseConvert;
 import com.hk.common.core.mapstruct.BaseMapperStruct;
-import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.utils.SpringUtils;
 import com.hk.system.domain.DataScope;
 import com.hk.system.domain.dto.DataScopeDTO;

@@ -1,8 +1,8 @@
 package com.hk.job.admin.scheduler.type.strategy;
 
+import com.hk.common.core.utils.DateUtils;
 import com.hk.job.admin.domain.JobInfo;
 import com.hk.job.admin.scheduler.type.ScheduleType;
-import com.hk.common.core.utils.DateUtils;
 
 import java.util.Date;
 

@@ -17,7 +17,7 @@ public class JobLogMapperTest {
     private JobLogMapper jobLogMapper;
 
     @Test
-    public void test(){
+    public void test() {
         JobLogDTO query = new JobLogDTO();
         query.setOffset(0);
         query.setPagesize(10);

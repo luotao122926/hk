@@ -46,7 +46,7 @@ public class IndexController {
      * 查询指定时间范围的调度趋势。
      *
      * @param startDate 开始时间
-     * @param endDate 结束时间
+     * @param endDate   结束时间
      * @return 调度趋势数据
      */
     @GetMapping("/chartInfo")

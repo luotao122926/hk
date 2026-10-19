@@ -1,12 +1,12 @@
 package com.hk.job.openapi;
 
+import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.job.core.constant.Const;
-import com.hk.job.core.openapi.executor.ExecutorBiz;
-import com.hk.job.core.openapi.executor.dto.*;
 import com.hk.job.core.constant.ExecutorBlockStrategyEnum;
 import com.hk.job.core.glue.GlueTypeEnum;
+import com.hk.job.core.openapi.executor.ExecutorBiz;
+import com.hk.job.core.openapi.executor.dto.*;
 import com.hk.job.core.util.JobHttpClient;
-import com.hk.common.core.web.domain.AjaxResult;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
@@ -14,7 +14,7 @@ import org.slf4j.LoggerFactory;
 
 /**
  * executor api test
- *
+ * <p>
  * Created by xuxueli on 17/5/12.
  */
 public class ExecutorBizTest {
@@ -24,7 +24,7 @@ public class ExecutorBizTest {
     private static String accessToken = "default_token";
     private static String appname = "hk-job-executor-sample";
 
-    private ExecutorBiz buildClient(){
+    private ExecutorBiz buildClient() {
         return JobHttpClient.create()
                 .url(addressUrl)
                 .timeout(3 * 1000)
@@ -47,7 +47,7 @@ public class ExecutorBizTest {
     }
 
     @Test
-    public void idleBeat(){
+    public void idleBeat() {
         ExecutorBiz executorBiz = buildClient();
 
         final int jobId = 0;
@@ -63,7 +63,7 @@ public class ExecutorBizTest {
     }
 
     @Test
-    public void trigger(){
+    public void trigger() {
         ExecutorBiz executorBiz = buildClient();
 
         // trigger data
@@ -87,7 +87,7 @@ public class ExecutorBizTest {
     }
 
     @Test
-    public void kill(){
+    public void kill() {
         ExecutorBiz executorBiz = buildClient();
 
         final int jobId = 0;
@@ -103,7 +103,7 @@ public class ExecutorBizTest {
     }
 
     @Test
-    public void log(){
+    public void log() {
         ExecutorBiz executorBiz = buildClient();
 
         final long logId = 2;

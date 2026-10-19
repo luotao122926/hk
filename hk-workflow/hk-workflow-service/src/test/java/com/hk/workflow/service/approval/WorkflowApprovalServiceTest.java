@@ -11,9 +11,7 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 /**
  * 工作流审批事务外编排测试。
@@ -22,6 +20,24 @@ import static org.mockito.Mockito.when;
  * @date 2026-09-22 15:10:00
  */
 class WorkflowApprovalServiceTest {
+
+    /**
+     * 创建审批服务测试夹具。
+     *
+     * @return 审批测试夹具
+     */
+    private static ApprovalFixture approvalFixture() {
+        WorkflowActionExecutor actionExecutor = mock(WorkflowActionExecutor.class);
+        IWorkflowOperationLogService operationLogService = mock(IWorkflowOperationLogService.class);
+        WorkflowTaskActionCommand command = new WorkflowTaskActionCommand(
+                "1", "task-1", WorkflowAction.APPROVE, "action-1", 0, null, null, List.of(), null);
+        WorkflowOperator operator = new WorkflowOperator("9", "测试用户", null, "trace-1");
+        WorkflowTaskResult expected = new WorkflowTaskResult(
+                "1", "task-1", WorkflowApplicationStatus.APPROVED, 1, false);
+        when(actionExecutor.execute(command, operator)).thenReturn(expected);
+        WorkflowApprovalService service = new WorkflowApprovalService(actionExecutor, operationLogService);
+        return new ApprovalFixture(service, actionExecutor, command, operator, expected);
+    }
 
     /**
      * 验证已提交的重复动作在任务消失后仍直接返回原结果。
@@ -58,31 +74,13 @@ class WorkflowApprovalServiceTest {
     }
 
     /**
-     * 创建审批服务测试夹具。
-     *
-     * @return 审批测试夹具
-     */
-    private static ApprovalFixture approvalFixture() {
-        WorkflowActionExecutor actionExecutor = mock(WorkflowActionExecutor.class);
-        IWorkflowOperationLogService operationLogService = mock(IWorkflowOperationLogService.class);
-        WorkflowTaskActionCommand command = new WorkflowTaskActionCommand(
-                "1", "task-1", WorkflowAction.APPROVE, "action-1", 0, null, null, List.of(), null);
-        WorkflowOperator operator = new WorkflowOperator("9", "测试用户", null, "trace-1");
-        WorkflowTaskResult expected = new WorkflowTaskResult(
-                "1", "task-1", WorkflowApplicationStatus.APPROVED, 1, false);
-        when(actionExecutor.execute(command, operator)).thenReturn(expected);
-        WorkflowApprovalService service = new WorkflowApprovalService(actionExecutor, operationLogService);
-        return new ApprovalFixture(service, actionExecutor, command, operator, expected);
-    }
-
-    /**
      * 审批服务测试夹具。
      *
-     * @param service          审批服务
-     * @param actionExecutor    动作执行器
-     * @param command          任务动作命令
-     * @param operator         当前操作人
-     * @param expected         预期结果
+     * @param service        审批服务
+     * @param actionExecutor 动作执行器
+     * @param command        任务动作命令
+     * @param operator       当前操作人
+     * @param expected       预期结果
      * @author hk
      * @date 2026-09-22 15:10:00
      */

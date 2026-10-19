@@ -1,11 +1,11 @@
 package com.hk.workflow.service.submission;
 
 import com.hk.common.core.exception.ServiceException;
-import com.hk.workflow.domain.exception.DuplicateRequestIdException;
 import com.hk.workflow.core.enums.WorkflowApplicationStatus;
 import com.hk.workflow.core.model.SubmissionResult;
 import com.hk.workflow.core.model.WorkflowSubmitRequest;
 import com.hk.workflow.domain.WorkflowApplication;
+import com.hk.workflow.domain.exception.DuplicateRequestIdException;
 import com.hk.workflow.service.IWorkflowApplicationService;
 import org.springframework.stereotype.Service;
 
@@ -24,7 +24,7 @@ public class WorkflowSubmissionService {
     /**
      * 创建工作流提交服务。
      *
-     * @param transaction             提交事务服务
+     * @param transaction        提交事务服务
      * @param applicationService 申请持久化服务
      */
     public WorkflowSubmissionService(WorkflowSubmissionTransaction transaction,
@@ -46,7 +46,7 @@ public class WorkflowSubmissionService {
     /**
      * 提交工作流申请，并按发起来源决定是否投递业务服务回调。
      *
-     * @param request 提交请求
+     * @param request                   提交请求
      * @param callbackToBusinessService 是否回调业务服务
      * @return 提交最终结果
      */

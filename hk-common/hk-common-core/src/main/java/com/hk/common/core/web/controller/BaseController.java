@@ -152,7 +152,7 @@ public class BaseController {
      * 返回仅包含消息、不包含业务数据的成功结果。
      *
      * @param message 成功消息
-     * @param <T> 响应数据类型
+     * @param <T>     响应数据类型
      * @return 成功结果
      */
     public <T> AjaxResult<T> success(String message) {
@@ -163,7 +163,7 @@ public class BaseController {
      * 返回包含指定业务数据的成功结果。
      *
      * @param data 业务数据
-     * @param <T> 响应数据类型
+     * @param <T>  响应数据类型
      * @return 成功结果
      */
     public <T> AjaxResult<T> success(T data) {
@@ -184,7 +184,7 @@ public class BaseController {
      * 返回仅包含消息、不包含业务数据的失败结果。
      *
      * @param message 失败消息
-     * @param <T> 响应数据类型
+     * @param <T>     响应数据类型
      * @return 失败结果
      */
     public <T> AjaxResult<T> error(String message) {
@@ -195,7 +195,7 @@ public class BaseController {
      * 返回仅包含消息、不包含业务数据的警告结果。
      *
      * @param message 警告消息
-     * @param <T> 响应数据类型
+     * @param <T>     响应数据类型
      * @return 警告结果
      */
     public <T> AjaxResult<T> warn(String message) {

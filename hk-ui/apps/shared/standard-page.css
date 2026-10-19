@@ -1,0 +1,70 @@
+/* 系统平台与业务平台共同使用的标准列表页布局。 */
+.system-content .system-standard-page {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    display: flex !important;
+    flex: 1 1 0 !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 10px !important;
+    overflow: hidden !important;
+    background: transparent !important;
+}
+
+.system-content .system-standard-page > .system-standard-filter-panel,
+.system-content .system-standard-page > .system-standard-results-panel {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    margin: 0 !important;
+    align-self: stretch !important;
+    border: 1px solid rgba(148, 163, 184, 0.12) !important;
+    border-radius: var(--hk-radius-lg, 14px) !important;
+    background: rgba(255, 255, 255, 0.78) !important;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.035) !important;
+}
+
+/* 列表请求失败统一由 core request 层的错误弹框承接，结果面板不再插入错误横幅。 */
+.system-standard-results-panel > p[class*="error"],
+.system-standard-results-panel > div[class*="error"] {
+    display: none !important;
+}
+
+.system-content .system-standard-page > .system-standard-filter-panel {
+    flex: 0 0 auto !important;
+    padding: 14px !important;
+}
+
+.system-content .system-standard-page > .system-standard-filter-panel > .system-dynamic-query-bar {
+    width: 100% !important;
+    min-width: 0 !important;
+}
+
+.system-content .system-standard-page > .system-standard-results-panel {
+    flex: 1 1 0 !important;
+    min-height: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    padding: 14px !important;
+    overflow: hidden !important;
+}
+
+.system-content .system-standard-page > .system-standard-results-panel > .system-table-layout-wrap {
+    position: relative;
+    isolation: isolate;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    flex: 1 1 auto;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+}

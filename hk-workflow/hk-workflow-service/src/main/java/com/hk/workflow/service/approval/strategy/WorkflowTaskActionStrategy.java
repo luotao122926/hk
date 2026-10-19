@@ -33,7 +33,7 @@ public interface WorkflowTaskActionStrategy {
     /**
      * 在执行器完成权限、版本和幂等校验后执行引擎操作。
      *
-     * @param command 已校验的任务动作命令
+     * @param command           已校验的任务动作命令
      * @param processInstanceId 申请发布的流程实例标识
      * @throws ServiceException 引擎操作不满足业务条件时抛出
      */

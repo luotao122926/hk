@@ -2,12 +2,7 @@ package com.hk.job.core.util;
 
 import com.hk.common.core.utils.StringUtils;
 
-import javax.net.ssl.HostnameVerifier;
-import javax.net.ssl.HttpsURLConnection;
-import javax.net.ssl.SSLContext;
-import javax.net.ssl.SSLSession;
-import javax.net.ssl.TrustManager;
-import javax.net.ssl.X509TrustManager;
+import javax.net.ssl.*;
 import java.io.BufferedReader;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -71,21 +66,18 @@ public final class JobHttpClient {
         public void checkServerTrusted(X509Certificate[] chain, String authType) {
         }
     }};
-
-    /**
-     * 请求基础地址。
-     */
-    private String baseUrl;
-
-    /**
-     * 请求超时时间。
-     */
-    private int timeoutMillis = DEFAULT_TIMEOUT_MILLIS;
-
     /**
      * 固定请求头。
      */
     private final Map<String, String> headers = new LinkedHashMap<>();
+    /**
+     * 请求基础地址。
+     */
+    private String baseUrl;
+    /**
+     * 请求超时时间。
+     */
+    private int timeoutMillis = DEFAULT_TIMEOUT_MILLIS;
 
     /**
      * 创建客户端构建器。
@@ -121,7 +113,7 @@ public final class JobHttpClient {
     /**
      * 添加固定请求头。
      *
-     * @param name 请求头名称
+     * @param name  请求头名称
      * @param value 请求头值
      * @return 当前客户端
      */
@@ -136,7 +128,7 @@ public final class JobHttpClient {
      * 为协议接口创建动态代理。
      *
      * @param serviceInterface 协议接口
-     * @param <T> 协议接口类型
+     * @param <T>              协议接口类型
      * @return 动态代理
      */
     @SuppressWarnings("unchecked")
@@ -150,8 +142,8 @@ public final class JobHttpClient {
     /**
      * 判断是否为 Object 基础方法。
      *
-     * @param proxy 动态代理
-     * @param method 调用方法
+     * @param proxy     动态代理
+     * @param method    调用方法
      * @param arguments 调用参数
      * @return 是否为基础方法
      */
@@ -162,8 +154,8 @@ public final class JobHttpClient {
     /**
      * 执行动态代理的 Object 基础方法。
      *
-     * @param proxy 动态代理
-     * @param method 调用方法
+     * @param proxy     动态代理
+     * @param method    调用方法
      * @param arguments 调用参数
      * @return 方法结果
      */
@@ -179,7 +171,7 @@ public final class JobHttpClient {
     /**
      * 将协议方法转换为 POST JSON 请求并按完整泛型返回类型反序列化。
      *
-     * @param method 协议方法
+     * @param method    协议方法
      * @param arguments 方法参数
      * @return 响应对象
      */
@@ -206,7 +198,7 @@ public final class JobHttpClient {
     /**
      * 执行 HTTP 请求并返回 UTF-8 响应文本。
      *
-     * @param requestUrl 请求地址
+     * @param requestUrl  请求地址
      * @param requestBody 请求对象
      * @return 响应文本
      */

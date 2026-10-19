@@ -27,28 +27,28 @@ public enum MisfireStrategyEnum {
         this.misfireHandler = misfireHandler;
     }
 
+    /**
+     * match misfire strategy
+     *
+     * @param name        name of misfire strategy
+     * @param defaultItem default misfire strategy
+     * @return misfire strategy
+     */
+    public static MisfireStrategyEnum match(String name, MisfireStrategyEnum defaultItem) {
+        for (MisfireStrategyEnum item : MisfireStrategyEnum.values()) {
+            if (item.name().equals(name)) {
+                return item;
+            }
+        }
+        return defaultItem;
+    }
+
     public String getTitle() {
         return title;
     }
 
     public MisfireHandler getMisfireHandler() {
         return misfireHandler;
-    }
-
-    /**
-     * match misfire strategy
-     *
-     * @param name          name of misfire strategy
-     * @param defaultItem   default misfire strategy
-     * @return misfire strategy
-     */
-    public static MisfireStrategyEnum match(String name, MisfireStrategyEnum defaultItem){
-        for (MisfireStrategyEnum item: MisfireStrategyEnum.values()) {
-            if (item.name().equals(name)) {
-                return item;
-            }
-        }
-        return defaultItem;
     }
 
 }

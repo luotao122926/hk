@@ -5,20 +5,10 @@ import com.hk.common.core.exception.ServiceException;
 import com.hk.system.api.domain.vo.UserVO;
 import com.hk.system.convert.DataScopeColumnConvert;
 import com.hk.system.convert.DataScopeConvert;
-import com.hk.system.domain.Column;
-import com.hk.system.domain.DataScope;
-import com.hk.system.domain.DataScopeColumn;
-import com.hk.system.domain.Page;
-import com.hk.system.domain.Role;
+import com.hk.system.domain.*;
 import com.hk.system.domain.dto.DataScopeColumnDTO;
 import com.hk.system.domain.dto.DataScopeDTO;
-import com.hk.system.mapper.ColumnMapper;
-import com.hk.system.mapper.DataScopeColumnMapper;
-import com.hk.system.mapper.DataScopeMapper;
-import com.hk.system.mapper.DeptMapper;
-import com.hk.system.mapper.PageMapper;
-import com.hk.system.mapper.RoleMapper;
-import com.hk.system.mapper.RolePageMapper;
+import com.hk.system.mapper.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -29,17 +19,9 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Set;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.doAnswer;
-import static org.mockito.Mockito.inOrder;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 /**
  * 数据权限保存与外部资源删除的持久化顺序校验。
@@ -361,7 +343,7 @@ class DataScopeServiceImplTest {
     /**
      * 创建一条供持久化测试使用的角色权限。
      *
-     * @param id 规则标识
+     * @param id     规则标识
      * @param roleId 角色标识
      * @return 权限实体
      */

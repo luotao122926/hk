@@ -1,8 +1,8 @@
 package com.hk.system.domain.dto;
 
-import com.hk.common.core.web.domain.BaseDTO;
-import com.hk.common.core.enums.DataType;
 import com.hk.common.core.annotation.EnumValue;
+import com.hk.common.core.enums.DataType;
+import com.hk.common.core.web.domain.BaseDTO;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;

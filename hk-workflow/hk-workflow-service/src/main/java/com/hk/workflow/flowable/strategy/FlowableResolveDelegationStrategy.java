@@ -42,7 +42,7 @@ public class FlowableResolveDelegationStrategy implements WorkflowTaskActionStra
     /**
      * 完成委派处理，不提交额外流程变量。
      *
-     * @param command 已校验的任务动作命令
+     * @param command           已校验的任务动作命令
      * @param processInstanceId 申请发布的流程实例标识
      */
     @Override

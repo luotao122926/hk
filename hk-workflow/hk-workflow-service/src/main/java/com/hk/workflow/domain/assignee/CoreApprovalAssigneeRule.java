@@ -1,13 +1,12 @@
 package com.hk.workflow.domain.assignee;
 
-import com.hk.workflow.constant.WorkflowAssigneeConstants;
-import com.hk.workflow.domain.enums.WorkflowOrganizationQueryType;
-
 import com.hk.common.core.exception.ServiceException;
+import com.hk.workflow.constant.WorkflowAssigneeConstants;
 import com.hk.workflow.core.enums.ApprovalRuleCode;
 import com.hk.workflow.core.enums.WorkflowNodeType;
 import com.hk.workflow.core.model.ApprovalRuleDescriptor;
 import com.hk.workflow.domain.WorkflowApplication;
+import com.hk.workflow.domain.enums.WorkflowOrganizationQueryType;
 
 import java.lang.reflect.Array;
 import java.util.*;
@@ -39,6 +38,161 @@ public final class CoreApprovalAssigneeRule implements ApprovalAssigneeRule {
         this.descriptor = new ApprovalRuleDescriptor(code, name,
                 Set.of(WorkflowNodeType.APPROVAL, WorkflowNodeType.COUNTERSIGN, WorkflowNodeType.CC), parameterSchema);
         this.organizationDirectory = organizationDirectory;
+    }
+
+    /**
+     * 读取按申请人部门限定的筛选范围。
+     *
+     * @param application 工作流申请
+     * @param values      规则参数
+     * @return 筛选部门标识，未限定时为空
+     */
+    private static String scopedDepartment(WorkflowApplication application, Map<String, Object> values) {
+        return WorkflowAssigneeConstants.APPLICANT_DEPARTMENT.equals(text(values.get(WorkflowAssigneeConstants.DEPARTMENT_SCOPE)))
+                ? application.getApplicantDeptId() : null;
+    }
+
+    /**
+     * 从申请人或业务字段解析部门来源。
+     *
+     * @param application 工作流申请
+     * @param formData    业务数据快照
+     * @param values      规则参数
+     * @return 部门标识
+     */
+    private static String sourceDepartment(WorkflowApplication application, Map<String, Object> formData,
+                                           Map<String, Object> values) {
+        String source = text(values.get(WorkflowAssigneeConstants.SOURCE));
+        if (source == null || WorkflowAssigneeConstants.APPLICANT_DEPARTMENT.equals(source) || WorkflowAssigneeConstants.APPLICANT.equals(source)) {
+            return application.getApplicantDeptId();
+        }
+        String fieldKey = text(values.get(WorkflowAssigneeConstants.DEPARTMENT_FIELD_KEY));
+        Object value = fieldKey == null ? formData.get(source) : formData.get(fieldKey);
+        return text(value);
+    }
+
+    /**
+     * 从申请人或业务字段解析用户来源。
+     *
+     * @param application 工作流申请
+     * @param formData    业务数据快照
+     * @param values      规则参数
+     * @return 用户标识
+     */
+    private static String sourceUser(WorkflowApplication application, Map<String, Object> formData,
+                                     Map<String, Object> values) {
+        String source = text(values.get(WorkflowAssigneeConstants.SOURCE));
+        if (source == null || WorkflowAssigneeConstants.APPLICANT.equals(source)) {
+            return application.getApplicantId();
+        }
+        String fieldKey = text(values.get(WorkflowAssigneeConstants.USER_FIELD_KEY));
+        Object value = fieldKey == null ? formData.get(source) : formData.get(fieldKey);
+        return text(value);
+    }
+
+    /**
+     * 将单值、数组或集合转换为用户标识集合。
+     *
+     * @param value 待转换值
+     * @return 非空用户标识集合
+     */
+    private static List<String> strings(Object value) {
+        if (value == null) {
+            return List.of();
+        }
+        if (value instanceof Collection<?> collection) {
+            return collection.stream().filter(Objects::nonNull).map(String::valueOf)
+                    .filter(item -> !item.isBlank()).toList();
+        }
+        if (value.getClass().isArray()) {
+            List<String> result = new ArrayList<>();
+            for (int index = 0; index < Array.getLength(value); index++) {
+                result.add(String.valueOf(Array.get(value, index)));
+            }
+            return result;
+        }
+        String valueText = String.valueOf(value);
+        return valueText.isBlank() ? List.of() : List.of(valueText);
+    }
+
+    /**
+     * 提取非空的文本参数。
+     *
+     * @param value 待转换值
+     * @return 非空文本，无值时返回空
+     */
+    private static String text(Object value) {
+        return value == null || String.valueOf(value).isBlank() ? null : String.valueOf(value);
+    }
+
+    /**
+     * 读取整数配置，未提供时采用默认值。
+     *
+     * @param value        整数配置值
+     * @param defaultValue 缺省值
+     * @return 解析后的整数
+     */
+    private static int integer(Object value, int defaultValue) {
+        return value == null ? defaultValue : Integer.parseInt(String.valueOf(value));
+    }
+
+    /**
+     * 读取布尔配置，未提供时采用默认值。
+     *
+     * @param value        布尔配置值
+     * @param defaultValue 缺省值
+     * @return 解析后的布尔值
+     */
+    private static boolean booleanValue(Object value, boolean defaultValue) {
+        return value == null ? defaultValue : Boolean.parseBoolean(String.valueOf(value));
+    }
+
+    /**
+     * 判断规则参数是否包含有效值。
+     *
+     * @param value 参数值
+     * @return 是否包含有效值
+     */
+    private static boolean hasValue(Object value) {
+        if (value == null || value instanceof String text && text.isBlank()) {
+            return false;
+        }
+        return !(value instanceof Collection<?> collection) || !collection.isEmpty();
+    }
+
+    /**
+     * 按规则描述校验参数的基础类型。
+     *
+     * @param key          参数编码
+     * @param expectedType 参数类型描述
+     * @param value        参数值
+     */
+    private static void validateParameterType(String key, Object expectedType, Object value) {
+        if (value == null) {
+            return;
+        }
+        String type = String.valueOf(expectedType);
+        boolean valid = switch (type) {
+            case WorkflowAssigneeConstants.SCHEMA_STRING -> {
+                yield value instanceof CharSequence;
+            }
+            case WorkflowAssigneeConstants.SCHEMA_STRING_ARRAY -> {
+                yield value instanceof Collection<?> || value.getClass().isArray();
+            }
+            case WorkflowAssigneeConstants.SCHEMA_INTEGER -> {
+                yield value instanceof Number || String.valueOf(value).matches("-?\\d+");
+            }
+            case WorkflowAssigneeConstants.SCHEMA_BOOLEAN -> {
+                yield value instanceof Boolean
+                        || Set.of("true", "false").contains(String.valueOf(value).toLowerCase());
+            }
+            default -> {
+                yield false;
+            }
+        };
+        if (!valid) {
+            throw new IllegalArgumentException("审批人规则参数类型非法: " + key);
+        }
     }
 
     /**
@@ -96,10 +250,10 @@ public final class CoreApprovalAssigneeRule implements ApprovalAssigneeRule {
     /**
      * 解析规则配置对应的有效审批人。
      *
-     * @param application 工作流申请
-     * @param formData 业务数据快照
+     * @param application       工作流申请
+     * @param formData          业务数据快照
      * @param starterSelections 发起人选人结果
-     * @param parameters 规则参数
+     * @param parameters        规则参数
      * @return 审批人标识集合
      */
     @Override
@@ -113,28 +267,28 @@ public final class CoreApprovalAssigneeRule implements ApprovalAssigneeRule {
             }
             case ROLE_USERS -> {
                 yield directory(WorkflowOrganizationQueryType.ROLE_USERS.name(), List.of(), strings(values.get(WorkflowAssigneeConstants.ROLE_IDS)), List.of(),
-                    scopedDepartment(application, values), null, null, null);
+                        scopedDepartment(application, values), null, null, null);
             }
             case POST_USERS -> {
                 yield directory(WorkflowOrganizationQueryType.POST_USERS.name(), List.of(), List.of(), strings(values.get(WorkflowAssigneeConstants.POST_IDS)),
-                    scopedDepartment(application, values), null, null, null);
+                        scopedDepartment(application, values), null, null, null);
             }
             case SAME_DEPARTMENT_USERS -> {
                 yield directory(WorkflowOrganizationQueryType.DEPARTMENT_USERS.name(), List.of(), strings(values.get(WorkflowAssigneeConstants.ROLE_IDS)),
-                    strings(values.get(WorkflowAssigneeConstants.POST_IDS)), sourceDepartment(application, formData, values), null, null, null);
+                        strings(values.get(WorkflowAssigneeConstants.POST_IDS)), sourceDepartment(application, formData, values), null, null, null);
             }
             case DEPARTMENT_LEADER -> {
                 yield directory(WorkflowOrganizationQueryType.DEPARTMENT_LEADERS.name(), List.of(), List.of(), List.of(),
-                    sourceDepartment(application, formData, values), null, integer(values.get(WorkflowAssigneeConstants.LEADER_LEVEL), 1), true);
+                        sourceDepartment(application, formData, values), null, integer(values.get(WorkflowAssigneeConstants.LEADER_LEVEL), 1), true);
             }
             case DIRECT_MANAGER -> {
                 yield directory(WorkflowOrganizationQueryType.MANAGERS.name(), List.of(), List.of(), List.of(), null,
-                    sourceUser(application, formData, values), 1, true);
+                        sourceUser(application, formData, values), 1, true);
             }
             case MULTI_LEVEL_MANAGER -> {
                 yield directory(WorkflowOrganizationQueryType.MANAGERS.name(), List.of(), List.of(), List.of(), null,
-                    application.getApplicantId(), integer(values.get(WorkflowAssigneeConstants.LEVELS), 1),
-                    booleanValue(values.get(WorkflowAssigneeConstants.INCLUDE_DIRECT_MANAGER), true));
+                        application.getApplicantId(), integer(values.get(WorkflowAssigneeConstants.LEVELS), 1),
+                        booleanValue(values.get(WorkflowAssigneeConstants.INCLUDE_DIRECT_MANAGER), true));
             }
             case STARTER_SELECTED -> {
                 String key = text(values.get(WorkflowAssigneeConstants.SELECTION_KEY));
@@ -170,13 +324,13 @@ public final class CoreApprovalAssigneeRule implements ApprovalAssigneeRule {
     /**
      * 按受控查询类型解析组织目录用户。
      *
-     * @param type 组织查询类型
-     * @param users 用户集合
-     * @param roles 角色集合
-     * @param posts 岗位集合
-     * @param departmentId 部门标识
-     * @param userId 上级查询的起点用户
-     * @param levels 查询层级
+     * @param type          组织查询类型
+     * @param users         用户集合
+     * @param roles         角色集合
+     * @param posts         岗位集合
+     * @param departmentId  部门标识
+     * @param userId        上级查询的起点用户
+     * @param levels        查询层级
      * @param includeDirect 是否包含直属上级
      * @return 审批人标识集合
      */
@@ -186,160 +340,5 @@ public final class CoreApprovalAssigneeRule implements ApprovalAssigneeRule {
                 type, users, roles, posts, departmentId, userId, levels, includeDirect);
         return organizationDirectory.resolve(query).stream()
                 .map(OrganizationDirectoryPort.OrganizationUser::userId).toList();
-    }
-
-    /**
-     * 读取按申请人部门限定的筛选范围。
-     *
-     * @param application 工作流申请
-     * @param values 规则参数
-     * @return 筛选部门标识，未限定时为空
-     */
-    private static String scopedDepartment(WorkflowApplication application, Map<String, Object> values) {
-        return WorkflowAssigneeConstants.APPLICANT_DEPARTMENT.equals(text(values.get(WorkflowAssigneeConstants.DEPARTMENT_SCOPE)))
-                ? application.getApplicantDeptId() : null;
-    }
-
-    /**
-     * 从申请人或业务字段解析部门来源。
-     *
-     * @param application 工作流申请
-     * @param formData 业务数据快照
-     * @param values 规则参数
-     * @return 部门标识
-     */
-    private static String sourceDepartment(WorkflowApplication application, Map<String, Object> formData,
-                                           Map<String, Object> values) {
-        String source = text(values.get(WorkflowAssigneeConstants.SOURCE));
-        if (source == null || WorkflowAssigneeConstants.APPLICANT_DEPARTMENT.equals(source) || WorkflowAssigneeConstants.APPLICANT.equals(source)) {
-            return application.getApplicantDeptId();
-        }
-        String fieldKey = text(values.get(WorkflowAssigneeConstants.DEPARTMENT_FIELD_KEY));
-        Object value = fieldKey == null ? formData.get(source) : formData.get(fieldKey);
-        return text(value);
-    }
-
-    /**
-     * 从申请人或业务字段解析用户来源。
-     *
-     * @param application 工作流申请
-     * @param formData 业务数据快照
-     * @param values 规则参数
-     * @return 用户标识
-     */
-    private static String sourceUser(WorkflowApplication application, Map<String, Object> formData,
-                                    Map<String, Object> values) {
-        String source = text(values.get(WorkflowAssigneeConstants.SOURCE));
-        if (source == null || WorkflowAssigneeConstants.APPLICANT.equals(source)) {
-            return application.getApplicantId();
-        }
-        String fieldKey = text(values.get(WorkflowAssigneeConstants.USER_FIELD_KEY));
-        Object value = fieldKey == null ? formData.get(source) : formData.get(fieldKey);
-        return text(value);
-    }
-
-    /**
-     * 将单值、数组或集合转换为用户标识集合。
-     *
-     * @param value 待转换值
-     * @return 非空用户标识集合
-     */
-    private static List<String> strings(Object value) {
-        if (value == null) {
-            return List.of();
-        }
-        if (value instanceof Collection<?> collection) {
-            return collection.stream().filter(Objects::nonNull).map(String::valueOf)
-                    .filter(item -> !item.isBlank()).toList();
-        }
-        if (value.getClass().isArray()) {
-            List<String> result = new ArrayList<>();
-            for (int index = 0; index < Array.getLength(value); index++) {
-                result.add(String.valueOf(Array.get(value, index)));
-            }
-            return result;
-        }
-        String valueText = String.valueOf(value);
-        return valueText.isBlank() ? List.of() : List.of(valueText);
-    }
-
-    /**
-     * 提取非空的文本参数。
-     *
-     * @param value 待转换值
-     * @return 非空文本，无值时返回空
-     */
-    private static String text(Object value) {
-        return value == null || String.valueOf(value).isBlank() ? null : String.valueOf(value);
-    }
-
-    /**
-     * 读取整数配置，未提供时采用默认值。
-     *
-     * @param value 整数配置值
-     * @param defaultValue 缺省值
-     * @return 解析后的整数
-     */
-    private static int integer(Object value, int defaultValue) {
-        return value == null ? defaultValue : Integer.parseInt(String.valueOf(value));
-    }
-
-    /**
-     * 读取布尔配置，未提供时采用默认值。
-     *
-     * @param value 布尔配置值
-     * @param defaultValue 缺省值
-     * @return 解析后的布尔值
-     */
-    private static boolean booleanValue(Object value, boolean defaultValue) {
-        return value == null ? defaultValue : Boolean.parseBoolean(String.valueOf(value));
-    }
-
-    /**
-     * 判断规则参数是否包含有效值。
-     *
-     * @param value 参数值
-     * @return 是否包含有效值
-     */
-    private static boolean hasValue(Object value) {
-        if (value == null || value instanceof String text && text.isBlank()) {
-            return false;
-        }
-        return !(value instanceof Collection<?> collection) || !collection.isEmpty();
-    }
-
-    /**
-     * 按规则描述校验参数的基础类型。
-     *
-     * @param key          参数编码
-     * @param expectedType 参数类型描述
-     * @param value        参数值
-     */
-    private static void validateParameterType(String key, Object expectedType, Object value) {
-        if (value == null) {
-            return;
-        }
-        String type = String.valueOf(expectedType);
-        boolean valid = switch (type) {
-            case WorkflowAssigneeConstants.SCHEMA_STRING -> {
-                yield value instanceof CharSequence;
-            }
-            case WorkflowAssigneeConstants.SCHEMA_STRING_ARRAY -> {
-                yield value instanceof Collection<?> || value.getClass().isArray();
-            }
-            case WorkflowAssigneeConstants.SCHEMA_INTEGER -> {
-                yield value instanceof Number || String.valueOf(value).matches("-?\\d+");
-            }
-            case WorkflowAssigneeConstants.SCHEMA_BOOLEAN -> {
-                yield value instanceof Boolean
-                    || Set.of("true", "false").contains(String.valueOf(value).toLowerCase());
-            }
-            default -> {
-                yield false;
-            }
-        };
-        if (!valid) {
-            throw new IllegalArgumentException("审批人规则参数类型非法: " + key);
-        }
     }
 }

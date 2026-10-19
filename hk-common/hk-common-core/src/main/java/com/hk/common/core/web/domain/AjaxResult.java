@@ -28,28 +28,23 @@ public class AjaxResult<T> implements Serializable {
      * 失败状态码。
      */
     public static final int FAIL = HttpStatus.ERROR;
-
+    /**
+     * 状态码
+     */
+    public static final String CODE_TAG = "code";
+    /**
+     * 返回内容
+     */
+    public static final String MSG_TAG = "msg";
+    /**
+     * 数据对象
+     */
+    public static final String DATA_TAG = "data";
     /**
      * 序列化版本号。
      */
     @Serial
     private static final long serialVersionUID = 1L;
-
-    /**
-     * 状态码
-     */
-    public static final String CODE_TAG = "code";
-
-    /**
-     * 返回内容
-     */
-    public static final String MSG_TAG = "msg";
-
-    /**
-     * 数据对象
-     */
-    public static final String DATA_TAG = "data";
-
     /**
      * 响应状态码。
      */
@@ -131,7 +126,7 @@ public class AjaxResult<T> implements Serializable {
      * 返回带数据成功结果，兼容原有统一响应调用方式。
      *
      * @param data 返回数据
-     * @param <T> 数据类型
+     * @param <T>  数据类型
      * @return 成功结果
      */
     public static <T> AjaxResult<T> ok(T data) {
@@ -142,8 +137,8 @@ public class AjaxResult<T> implements Serializable {
      * 返回带数据和消息的成功结果，兼容原有统一响应调用方式。
      *
      * @param data 返回数据
-     * @param msg 返回消息
-     * @param <T> 数据类型
+     * @param msg  返回消息
+     * @param <T>  数据类型
      * @return 成功结果
      */
     public static <T> AjaxResult<T> ok(T data, String msg) {
@@ -257,7 +252,7 @@ public class AjaxResult<T> implements Serializable {
      * 返回带失败数据的结果。
      *
      * @param data 失败数据
-     * @param <T> 数据类型
+     * @param <T>  数据类型
      * @return 失败结果
      */
     public static <T> AjaxResult<T> fail(T data) {
@@ -268,8 +263,8 @@ public class AjaxResult<T> implements Serializable {
      * 返回带失败数据和消息的结果。
      *
      * @param data 失败数据
-     * @param msg 失败消息
-     * @param <T> 数据类型
+     * @param msg  失败消息
+     * @param <T>  数据类型
      * @return 失败结果
      */
     public static <T> AjaxResult<T> fail(T data, String msg) {
@@ -280,12 +275,32 @@ public class AjaxResult<T> implements Serializable {
      * 返回自定义状态码的失败结果。
      *
      * @param code 状态码
-     * @param msg 失败消息
-     * @param <T> 数据类型
+     * @param msg  失败消息
+     * @param <T>  数据类型
      * @return 失败结果
      */
     public static <T> AjaxResult<T> fail(int code, String msg) {
         return new AjaxResult<>(code, msg, null);
+    }
+
+    /**
+     * 判断响应是否成功。
+     *
+     * @param result 响应结果
+     * @return 是否成功
+     */
+    public static boolean isSuccess(AjaxResult<?> result) {
+        return result != null && result.isSuccess();
+    }
+
+    /**
+     * 判断响应是否失败。
+     *
+     * @param result 响应结果
+     * @return 是否失败
+     */
+    public static boolean isError(AjaxResult<?> result) {
+        return !isSuccess(result);
     }
 
     /**
@@ -316,26 +331,6 @@ public class AjaxResult<T> implements Serializable {
     @JsonIgnore
     public boolean isError() {
         return code == HttpStatus.ERROR;
-    }
-
-    /**
-     * 判断响应是否成功。
-     *
-     * @param result 响应结果
-     * @return 是否成功
-     */
-    public static boolean isSuccess(AjaxResult<?> result) {
-        return result != null && result.isSuccess();
-    }
-
-    /**
-     * 判断响应是否失败。
-     *
-     * @param result 响应结果
-     * @return 是否失败
-     */
-    public static boolean isError(AjaxResult<?> result) {
-        return !isSuccess(result);
     }
 
     /**

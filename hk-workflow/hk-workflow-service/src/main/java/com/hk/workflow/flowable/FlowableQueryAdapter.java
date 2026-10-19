@@ -37,6 +37,27 @@ public class FlowableQueryAdapter {
     }
 
     /**
+     * 计算 Flowable 分页偏移量。
+     *
+     * @param pageNum  页码
+     * @param pageSize 每页数量
+     * @return 起始偏移量
+     */
+    private static int offset(int pageNum, int pageSize) {
+        return (Math.max(pageNum, 1) - 1) * Math.max(pageSize, 1);
+    }
+
+    /**
+     * 将日期转换为不可变时间点。
+     *
+     * @param value 日期
+     * @return 时间点，原值为空时返回空
+     */
+    private static Instant toInstant(Date value) {
+        return value == null ? null : value.toInstant();
+    }
+
+    /**
      * 查询指定的活动任务。
      *
      * @param taskId 任务标识
@@ -120,33 +141,12 @@ public class FlowableQueryAdapter {
     }
 
     /**
-     * 计算 Flowable 分页偏移量。
-     *
-     * @param pageNum  页码
-     * @param pageSize 每页数量
-     * @return 起始偏移量
-     */
-    private static int offset(int pageNum, int pageSize) {
-        return (Math.max(pageNum, 1) - 1) * Math.max(pageSize, 1);
-    }
-
-    /**
-     * 将日期转换为不可变时间点。
-     *
-     * @param value 日期
-     * @return 时间点，原值为空时返回空
-     */
-    private static Instant toInstant(Date value) {
-        return value == null ? null : value.toInstant();
-    }
-
-    /**
      * 工作流任务快照。
      *
-     * @param taskId 任务标识
+     * @param taskId            任务标识
      * @param processInstanceId 流程实例标识
-     * @param nodeCode 节点编码
-     * @param assignee 当前办理人
+     * @param nodeCode          节点编码
+     * @param assignee          当前办理人
      * @author hk
      * @date 2026-10-13 14:10:02
      */
@@ -167,13 +167,13 @@ public class FlowableQueryAdapter {
     /**
      * 工作流任务列表快照。
      *
-     * @param taskId 任务标识
+     * @param taskId            任务标识
      * @param processInstanceId 流程实例标识
-     * @param nodeCode 节点编码
-     * @param taskName 任务名称
-     * @param assignee 办理人标识
-     * @param startedAt 开始时间
-     * @param completedAt 完成时间
+     * @param nodeCode          节点编码
+     * @param taskName          任务名称
+     * @param assignee          办理人标识
+     * @param startedAt         开始时间
+     * @param completedAt       完成时间
      * @author hk
      * @date 2026-10-13 14:10:02
      */
@@ -185,7 +185,7 @@ public class FlowableQueryAdapter {
     /**
      * 工作流任务分页快照。
      *
-     * @param rows 当前页任务
+     * @param rows  当前页任务
      * @param total 总记录数
      * @author hk
      * @date 2026-10-13 14:10:02

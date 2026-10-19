@@ -1,12 +1,11 @@
 package com.hk.workflow.service.impl;
 
-import com.hk.common.core.enums.CommonStatus;
-import com.hk.workflow.constant.WorkflowPersistenceConstants;
-
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
 import com.hk.common.security.utils.SecurityUtils;
+import com.hk.workflow.constant.WorkflowPersistenceConstants;
 import com.hk.workflow.convert.WorkflowBusinessDefinitionConvert;
 import com.hk.workflow.domain.WorkflowBusinessDefinition;
 import com.hk.workflow.domain.dto.WorkflowBusinessDefinitionDTO;
@@ -41,6 +40,53 @@ public class WorkflowBusinessDefinitionServiceImpl
      */
     public WorkflowBusinessDefinitionServiceImpl(WorkflowBusinessDefinitionConvert businessDefinitionConvert) {
         this.businessDefinitionConvert = businessDefinitionConvert;
+    }
+
+    /**
+     * 校验业务类型绑定的扩展服务是否受后端支持。
+     *
+     * @param extensionService 扩展服务稳定编码
+     * @throws ServiceException 扩展服务不受支持时抛出
+     */
+    private static void validateExtensionService(String extensionService) {
+        if (!WorkflowExtensionService.supports(extensionService)) {
+            throw new ServiceException("扩展服务不受支持: " + extensionService);
+        }
+    }
+
+    /**
+     * 校验业务类型编码是否属于工作流后端枚举。
+     *
+     * @param businessType 业务类型编码
+     * @throws ServiceException 编码为空或不受支持时抛出
+     */
+    private static void validateBusinessType(String businessType) {
+        if (businessType == null || businessType.isBlank()) {
+            throw new ServiceException("业务类型编码不能为空");
+        }
+        if (!WorkflowBusinessTypeEnum.supports(businessType)) {
+            throw new ServiceException("业务类型编码不受支持: " + businessType);
+        }
+    }
+
+    /**
+     * 将稳定编码规范化为大写。
+     *
+     * @param value 原始编码
+     * @return 规范化后的编码
+     */
+    private static String normalizeUpper(String value) {
+        return value == null ? null : value.trim().toUpperCase(Locale.ROOT);
+    }
+
+    /**
+     * 将稳定编码规范化为小写。
+     *
+     * @param value 原始编码
+     * @return 规范化后的编码
+     */
+    private static String normalizeLower(String value) {
+        return value == null ? null : value.trim().toLowerCase(Locale.ROOT);
     }
 
     /**
@@ -136,8 +182,8 @@ public class WorkflowBusinessDefinitionServiceImpl
     /**
      * 修改业务类型状态。
      *
-     * @param id 记录标识
-     * @param status 状态
+     * @param id      记录标识
+     * @param status  状态
      * @param version 期望版本
      * @return 是否修改成功
      */
@@ -174,52 +220,5 @@ public class WorkflowBusinessDefinitionServiceImpl
         if (baseMapper.countDuplicateCode(WorkflowPersistenceConstants.DEFINITION_CODE_COLUMN, entity.getDefinitionCode(), entity.getId()) > 0) {
             throw new ServiceException("流程定义编码已存在");
         }
-    }
-
-    /**
-     * 校验业务类型绑定的扩展服务是否受后端支持。
-     *
-     * @param extensionService 扩展服务稳定编码
-     * @throws ServiceException 扩展服务不受支持时抛出
-     */
-    private static void validateExtensionService(String extensionService) {
-        if (!WorkflowExtensionService.supports(extensionService)) {
-            throw new ServiceException("扩展服务不受支持: " + extensionService);
-        }
-    }
-
-    /**
-     * 校验业务类型编码是否属于工作流后端枚举。
-     *
-     * @param businessType 业务类型编码
-     * @throws ServiceException 编码为空或不受支持时抛出
-     */
-    private static void validateBusinessType(String businessType) {
-        if (businessType == null || businessType.isBlank()) {
-            throw new ServiceException("业务类型编码不能为空");
-        }
-        if (!WorkflowBusinessTypeEnum.supports(businessType)) {
-            throw new ServiceException("业务类型编码不受支持: " + businessType);
-        }
-    }
-
-    /**
-     * 将稳定编码规范化为大写。
-     *
-     * @param value 原始编码
-     * @return 规范化后的编码
-     */
-    private static String normalizeUpper(String value) {
-        return value == null ? null : value.trim().toUpperCase(Locale.ROOT);
-    }
-
-    /**
-     * 将稳定编码规范化为小写。
-     *
-     * @param value 原始编码
-     * @return 规范化后的编码
-     */
-    private static String normalizeLower(String value) {
-        return value == null ? null : value.trim().toLowerCase(Locale.ROOT);
     }
 }

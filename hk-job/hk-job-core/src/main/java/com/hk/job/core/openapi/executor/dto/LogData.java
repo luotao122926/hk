@@ -15,6 +15,7 @@ public class LogData implements Serializable {
 
     public LogData() {
     }
+
     public LogData(int fromLineNum, int toLineNum, String logContent, boolean isEnd) {
         this.fromLineNum = fromLineNum;
         this.toLineNum = toLineNum;

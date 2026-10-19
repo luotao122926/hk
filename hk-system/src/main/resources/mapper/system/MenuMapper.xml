@@ -179,9 +179,9 @@
             </if>
             <if test="systemId != null">
                 and exists (select 1
-                            from sys_system_menu scoped_relation
-                            where scoped_relation.menu_id = sys_menu.menu_id
-                              and scoped_relation.system_id = #{systemId})
+                from sys_system_menu scoped_relation
+                where scoped_relation.menu_id = sys_menu.menu_id
+                and scoped_relation.system_id = #{systemId})
             </if>
         </where>
     </select>

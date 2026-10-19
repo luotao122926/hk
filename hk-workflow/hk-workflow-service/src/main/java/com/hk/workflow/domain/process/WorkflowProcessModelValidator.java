@@ -1,30 +1,23 @@
 package com.hk.workflow.domain.process;
 
+import com.alibaba.fastjson2.JSONArray;
+import com.alibaba.fastjson2.JSONObject;
+import com.hk.common.core.exception.ServiceException;
 import com.hk.common.message.core.enums.MessageChannelType;
 import com.hk.workflow.constant.WorkflowAssigneeConstants;
 import com.hk.workflow.constant.WorkflowModelConstants;
 import com.hk.workflow.constant.WorkflowNotificationConstants;
-import com.hk.workflow.core.enums.WorkflowDataType;
-import com.hk.workflow.domain.enums.WorkflowFieldPermission;
-
-import com.alibaba.fastjson2.JSONArray;
-import com.alibaba.fastjson2.JSONObject;
-import com.hk.common.core.exception.ServiceException;
 import com.hk.workflow.core.enums.ApprovalRuleCode;
 import com.hk.workflow.core.enums.WorkflowAction;
+import com.hk.workflow.core.enums.WorkflowDataType;
 import com.hk.workflow.core.enums.WorkflowNodeType;
 import com.hk.workflow.core.model.WorkflowFieldDefinition;
 import com.hk.workflow.core.support.WorkflowDataCodec;
 import com.hk.workflow.domain.assignee.ApprovalAssigneeRuleRegistry;
+import com.hk.workflow.domain.enums.WorkflowFieldPermission;
 import org.springframework.stereotype.Component;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
 /**
  * 工作流设计模型发布门禁校验器。
@@ -65,6 +58,121 @@ public class WorkflowProcessModelValidator {
     }
 
     /**
+     * 校验节点通知策略只包含受控布尔开关和渠道数组。
+     *
+     * @param policy 通知策略
+     * @param nodeId 节点编码
+     */
+    private static void validateNotificationPolicy(JSONObject policy, String nodeId) {
+        if (policy == null) {
+            return;
+        }
+        Set<String> fields = Set.of(WorkflowModelConstants.ON_ENTER, WorkflowModelConstants.CHANNELS);
+        for (String field : policy.keySet()) {
+            if (!fields.contains(field)) {
+                throw new ServiceException("节点通知策略包含未知属性: " + nodeId + "." + field);
+            }
+        }
+        Object onEnter = policy.get(WorkflowModelConstants.ON_ENTER);
+        if (onEnter != null && !(onEnter instanceof Boolean)) {
+            throw new ServiceException("节点通知开关必须为布尔值: " + nodeId + ".onEnter");
+        }
+        JSONArray channels = policy.getJSONArray(WorkflowModelConstants.CHANNELS);
+        if (channels == null) {
+            return;
+        }
+        for (Object value : channels) {
+            if (!(value instanceof String channel) || channel.isBlank()) {
+                throw new ServiceException("节点通知渠道必须为非空字符串数组: " + nodeId);
+            }
+            String[] parts = channel.trim().split(":", 2);
+            String channelType = parts[0].toUpperCase(Locale.ROOT);
+            if (!NOTIFICATION_CHANNELS.contains(channelType)
+                    || (WorkflowNotificationConstants.IN_APP_CHANNEL.equals(channelType) && parts.length > 1)) {
+                throw new ServiceException("节点包含不支持的通知渠道: " + nodeId + "." + channel);
+            }
+        }
+    }
+
+    /**
+     * 解析节点类型并转换为稳定枚举。
+     *
+     * @param node 节点对象
+     * @return 节点类型
+     */
+    private static WorkflowNodeType parseNodeType(JSONObject node) {
+        String nodeType = WorkflowProcessModelSupport.nodeType(node);
+        try {
+            return WorkflowNodeType.valueOf(nodeType);
+        } catch (IllegalArgumentException | NullPointerException exception) {
+            throw new ServiceException("流程模型包含不支持的节点类型: " + nodeType);
+        }
+    }
+
+    /**
+     * 递归索引对象字段，子数据集保留结构用于展示。
+     *
+     * @param fields 当前字段定义
+     * @param prefix 上级字段路径
+     * @param result 字段索引
+     */
+    private static void indexFields(JSONArray fields, String prefix, Map<String, JSONObject> result) {
+        if (fields == null) {
+            return;
+        }
+        for (Object value : fields) {
+            JSONObject field = value instanceof JSONObject object ? object : JSONObject.from(value);
+            String path = prefix + field.getString(WorkflowModelConstants.KEY);
+            result.put(path, field);
+            if (WorkflowDataType.OBJECT.name().equals(field.getString(WorkflowModelConstants.DATA_TYPE))) {
+                indexFields(field.getJSONArray(WorkflowModelConstants.CHILDREN), path + ".", result);
+            }
+        }
+    }
+
+    /**
+     * 校验节点引用的业务字段都存在于待发布字段契约。
+     *
+     * @param node       节点对象
+     * @param formFields 业务字段映射
+     */
+    private static void validateFormReferences(JSONObject node, Map<String, String> formFields) {
+        JSONArray bindings = node.getJSONArray(WorkflowModelConstants.FORM_FIELD_BINDINGS);
+        if (bindings != null) {
+            for (int index = 0; index < bindings.size(); index++) {
+                requireFormField(formFields, bindings.getString(index));
+            }
+        }
+        JSONObject permissions = node.getJSONObject(WorkflowModelConstants.FIELD_PERMISSIONS);
+        if (permissions != null) {
+            permissions.keySet().forEach(fieldKey -> requireFormField(formFields, fieldKey));
+        }
+        if (ApprovalRuleCode.FORM_FIELD_USERS.name().equals(node.getString(WorkflowModelConstants.ASSIGNEE_RULE_CODE))) {
+            JSONObject parameters = WorkflowProcessModelSupport.ruleParams(node);
+            String fieldKey = parameters == null ? null : parameters.getString(WorkflowAssigneeConstants.FIELD_KEY);
+            String dataType = requireFormField(formFields, fieldKey);
+            if (!Set.of(WorkflowModelConstants.LEGACY_API_DATA_TYPE, WorkflowModelConstants.LEGACY_ARRAY_DATA_TYPE, WorkflowDataType.STRING.name()).contains(dataType)) {
+                throw new ServiceException("业务字段人员规则引用了不兼容的字段: " + fieldKey);
+            }
+        }
+    }
+
+    /**
+     * 断言业务字段存在并返回其数据类型。
+     *
+     * @param formFields 业务字段映射
+     * @param fieldKey   字段编码
+     * @return 字段数据类型
+     */
+    private static String requireFormField(Map<String, String> formFields, String fieldKey) {
+        String dataType = fieldKey == null ? null : formFields.get(fieldKey);
+        if (dataType == null) {
+            throw new ServiceException("流程节点引用了不存在的业务字段: " + fieldKey);
+        }
+        return dataType;
+    }
+
+    /**
      * 校验流程草稿的结构、连线和审批规则配置。
      *
      * @param modelJson 流程设计模型 JSON
@@ -76,8 +184,8 @@ public class WorkflowProcessModelValidator {
     /**
      * 在流程版本发布时校验流程对发布字段契约的引用。
      *
-     * @param modelJson      流程设计模型 JSON
-     * @param businessType   稳定业务类型编码
+     * @param modelJson    流程设计模型 JSON
+     * @param businessType 稳定业务类型编码
      */
     public void validateForPublish(String modelJson, String businessType) {
         JSONObject model = validateModel(modelJson);
@@ -254,120 +362,5 @@ public class WorkflowProcessModelValidator {
             });
         }
         validateNotificationPolicy(node.getJSONObject(WorkflowModelConstants.NOTIFICATION_POLICY), nodeId);
-    }
-
-    /**
-     * 校验节点通知策略只包含受控布尔开关和渠道数组。
-     *
-     * @param policy 通知策略
-     * @param nodeId 节点编码
-     */
-    private static void validateNotificationPolicy(JSONObject policy, String nodeId) {
-        if (policy == null) {
-            return;
-        }
-        Set<String> fields = Set.of(WorkflowModelConstants.ON_ENTER, WorkflowModelConstants.CHANNELS);
-        for (String field : policy.keySet()) {
-            if (!fields.contains(field)) {
-                throw new ServiceException("节点通知策略包含未知属性: " + nodeId + "." + field);
-            }
-        }
-        Object onEnter = policy.get(WorkflowModelConstants.ON_ENTER);
-        if (onEnter != null && !(onEnter instanceof Boolean)) {
-            throw new ServiceException("节点通知开关必须为布尔值: " + nodeId + ".onEnter");
-        }
-        JSONArray channels = policy.getJSONArray(WorkflowModelConstants.CHANNELS);
-        if (channels == null) {
-            return;
-        }
-        for (Object value : channels) {
-            if (!(value instanceof String channel) || channel.isBlank()) {
-                throw new ServiceException("节点通知渠道必须为非空字符串数组: " + nodeId);
-            }
-            String[] parts = channel.trim().split(":", 2);
-            String channelType = parts[0].toUpperCase(Locale.ROOT);
-            if (!NOTIFICATION_CHANNELS.contains(channelType)
-                    || (WorkflowNotificationConstants.IN_APP_CHANNEL.equals(channelType) && parts.length > 1)) {
-                throw new ServiceException("节点包含不支持的通知渠道: " + nodeId + "." + channel);
-            }
-        }
-    }
-
-    /**
-     * 解析节点类型并转换为稳定枚举。
-     *
-     * @param node 节点对象
-     * @return 节点类型
-     */
-    private static WorkflowNodeType parseNodeType(JSONObject node) {
-        String nodeType = WorkflowProcessModelSupport.nodeType(node);
-        try {
-            return WorkflowNodeType.valueOf(nodeType);
-        } catch (IllegalArgumentException | NullPointerException exception) {
-            throw new ServiceException("流程模型包含不支持的节点类型: " + nodeType);
-        }
-    }
-
-    /**
-     * 递归索引对象字段，子数据集保留结构用于展示。
-     *
-     * @param fields 当前字段定义
-     * @param prefix 上级字段路径
-     * @param result 字段索引
-     */
-    private static void indexFields(JSONArray fields, String prefix, Map<String, JSONObject> result) {
-        if (fields == null) {
-            return;
-        }
-        for (Object value : fields) {
-            JSONObject field = value instanceof JSONObject object ? object : JSONObject.from(value);
-            String path = prefix + field.getString(WorkflowModelConstants.KEY);
-            result.put(path, field);
-            if (WorkflowDataType.OBJECT.name().equals(field.getString(WorkflowModelConstants.DATA_TYPE))) {
-                indexFields(field.getJSONArray(WorkflowModelConstants.CHILDREN), path + ".", result);
-            }
-        }
-    }
-
-    /**
-     * 校验节点引用的业务字段都存在于待发布字段契约。
-     *
-     * @param node       节点对象
-     * @param formFields 业务字段映射
-     */
-    private static void validateFormReferences(JSONObject node, Map<String, String> formFields) {
-        JSONArray bindings = node.getJSONArray(WorkflowModelConstants.FORM_FIELD_BINDINGS);
-        if (bindings != null) {
-            for (int index = 0; index < bindings.size(); index++) {
-                requireFormField(formFields, bindings.getString(index));
-            }
-        }
-        JSONObject permissions = node.getJSONObject(WorkflowModelConstants.FIELD_PERMISSIONS);
-        if (permissions != null) {
-            permissions.keySet().forEach(fieldKey -> requireFormField(formFields, fieldKey));
-        }
-        if (ApprovalRuleCode.FORM_FIELD_USERS.name().equals(node.getString(WorkflowModelConstants.ASSIGNEE_RULE_CODE))) {
-            JSONObject parameters = WorkflowProcessModelSupport.ruleParams(node);
-            String fieldKey = parameters == null ? null : parameters.getString(WorkflowAssigneeConstants.FIELD_KEY);
-            String dataType = requireFormField(formFields, fieldKey);
-            if (!Set.of(WorkflowModelConstants.LEGACY_API_DATA_TYPE, WorkflowModelConstants.LEGACY_ARRAY_DATA_TYPE, WorkflowDataType.STRING.name()).contains(dataType)) {
-                throw new ServiceException("业务字段人员规则引用了不兼容的字段: " + fieldKey);
-            }
-        }
-    }
-
-    /**
-     * 断言业务字段存在并返回其数据类型。
-     *
-     * @param formFields 业务字段映射
-     * @param fieldKey   字段编码
-     * @return 字段数据类型
-     */
-    private static String requireFormField(Map<String, String> formFields, String fieldKey) {
-        String dataType = fieldKey == null ? null : formFields.get(fieldKey);
-        if (dataType == null) {
-            throw new ServiceException("流程节点引用了不存在的业务字段: " + fieldKey);
-        }
-        return dataType;
     }
 }

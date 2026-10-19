@@ -46,12 +46,27 @@ public enum DeptDataScope implements BaseCodeEnum {
     /**
      * 创建部门数据范围。
      *
-     * @param code 数据范围编码
+     * @param code  数据范围编码
      * @param value 数据范围名称
      */
     DeptDataScope(String code, String value) {
         this.code = code;
         this.value = value;
+    }
+
+    /**
+     * 根据编码查找数据范围，供调用方校验有效性。
+     *
+     * @param code 数据范围编码
+     * @return 对应数据范围，编码为空或不受支持时返回空
+     */
+    public static DeptDataScope fromCode(String code) {
+        for (DeptDataScope scope : values()) {
+            if (scope.code.equals(code)) {
+                return scope;
+            }
+        }
+        return null;
     }
 
     /**
@@ -82,20 +97,5 @@ public enum DeptDataScope implements BaseCodeEnum {
     @Override
     public String getValueType() {
         return String.class.getSimpleName();
-    }
-
-    /**
-     * 根据编码查找数据范围，供调用方校验有效性。
-     *
-     * @param code 数据范围编码
-     * @return 对应数据范围，编码为空或不受支持时返回空
-     */
-    public static DeptDataScope fromCode(String code) {
-        for (DeptDataScope scope : values()) {
-            if (scope.code.equals(code)) {
-                return scope;
-            }
-        }
-        return null;
     }
 }

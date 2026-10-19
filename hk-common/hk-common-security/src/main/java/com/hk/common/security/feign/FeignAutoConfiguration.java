@@ -35,7 +35,7 @@ public class FeignAutoConfiguration {
      * 创建支持 AjaxResult 泛型数据的 Feign 解码器。
      *
      * @param messageConverters Feign HTTP 消息转换器
-     * @param objectMapper Jackson 对象转换器
+     * @param objectMapper      Jackson 对象转换器
      * @return Feign 响应解码器
      */
     @Bean

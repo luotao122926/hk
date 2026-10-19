@@ -4,11 +4,7 @@ import com.hk.common.core.validator.EnumValueValidator;
 import jakarta.validation.Constraint;
 import jakarta.validation.Payload;
 
-import java.lang.annotation.Documented;
-import java.lang.annotation.ElementType;
-import java.lang.annotation.Retention;
-import java.lang.annotation.RetentionPolicy;
-import java.lang.annotation.Target;
+import java.lang.annotation.*;
 
 /**
  * 根据枚举名称校验字符串属性，空值由必填注解独立控制。

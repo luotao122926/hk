@@ -21,22 +21,35 @@
         <result property="remark" column="remark"/>
     </resultMap>
     <sql id="workflowApplicationDataColumns">
-        id, application_id, parent_id, node_type, field_key, field_path, field_label, data_type, storage_value_json, display_value_json, order_num, field_config_json, create_by, create_time, update_by, update_time, remark
+        id
+        , application_id, parent_id, node_type, field_key, field_path, field_label, data_type, storage_value_json, display_value_json, order_num, field_config_json, create_by, create_time, update_by, update_time, remark
     </sql>
     <insert id="executeBatchInsert">
         insert into wf_application_data (<include refid="workflowApplicationDataColumns"/>) values
         <foreach collection="list" item="item" separator=",">
-            (#{item.id}, #{item.applicationId}, #{item.parentId}, #{item.nodeType}, #{item.fieldKey}, #{item.fieldPath}, #{item.fieldLabel}, #{item.dataType}, #{item.storageValueJson}, #{item.displayValueJson}, #{item.orderNum}, #{item.fieldConfigJson}, #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime}, #{item.remark})
+            (#{item.id}, #{item.applicationId}, #{item.parentId}, #{item.nodeType}, #{item.fieldKey}, #{item.fieldPath},
+            #{item.fieldLabel}, #{item.dataType}, #{item.storageValueJson}, #{item.displayValueJson}, #{item.orderNum},
+            #{item.fieldConfigJson}, #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime},
+            #{item.remark})
         </foreach>
     </insert>
     <update id="executeBatchUpdate">
         update wf_application_data set
         storage_value_json = case id
-        <foreach collection="list" item="item">when #{item.id} then #{item.storageValueJson}</foreach> end,
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.storageValueJson}
+        </foreach>
+        end,
         display_value_json = case id
-        <foreach collection="list" item="item">when #{item.id} then #{item.displayValueJson}</foreach> end,
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.displayValueJson}
+        </foreach>
+        end,
         update_time = current_timestamp
-        where id in <foreach collection="list" item="item" open="(" close=")" separator=",">#{item.id}</foreach>
+        where id in
+        <foreach collection="list" item="item" open="(" close=")" separator=",">
+            #{item.id}
+        </foreach>
     </update>
 </mapper>
 

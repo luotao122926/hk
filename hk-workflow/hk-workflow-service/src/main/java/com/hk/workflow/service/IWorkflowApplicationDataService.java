@@ -1,8 +1,9 @@
 package com.hk.workflow.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
-import com.hk.workflow.domain.WorkflowApplicationData;
 import com.hk.workflow.core.model.WorkflowDataNode;
+import com.hk.workflow.domain.WorkflowApplicationData;
+
 import java.util.List;
 
 /**
@@ -17,8 +18,8 @@ public interface IWorkflowApplicationDataService extends IService<WorkflowApplic
      * 收集树节点并一次批量持久化。
      *
      * @param applicationId 申请标识
-     * @param nodes 已校验节点
-     * @param operator 操作人
+     * @param nodes         已校验节点
+     * @param operator      操作人
      */
     void saveSnapshot(Long applicationId, List<WorkflowDataNode> nodes, String operator);
 

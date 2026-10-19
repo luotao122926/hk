@@ -1,15 +1,15 @@
 package com.hk.job.admin.scheduler.complete;
 
-import com.hk.job.admin.mapper.JobInfoMapper;
-import com.hk.job.admin.mapper.JobLogMapper;
+import com.hk.common.core.utils.StringUtils;
+import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.job.admin.domain.JobInfo;
 import com.hk.job.admin.domain.JobLog;
+import com.hk.job.admin.mapper.JobInfoMapper;
+import com.hk.job.admin.mapper.JobLogMapper;
 import com.hk.job.admin.scheduler.config.JobAdminBootstrap;
 import com.hk.job.admin.scheduler.trigger.TriggerTypeEnum;
 import com.hk.job.admin.util.I18nUtil;
 import com.hk.job.core.context.JobContext;
-import com.hk.common.core.utils.StringUtils;
-import com.hk.common.core.web.domain.AjaxResult;
 import jakarta.annotation.Resource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -43,7 +43,7 @@ public class JobCompleter {
 
         // text最大64kb 避免长度过长
         if (jobLog.getHandleMsg().length() > 15000) {
-            jobLog.setHandleMsg( jobLog.getHandleMsg().substring(0, 15000) );
+            jobLog.setHandleMsg(jobLog.getHandleMsg().substring(0, 15000));
         }
 
         // 2、fix_delay trigger next
@@ -57,7 +57,7 @@ public class JobCompleter {
     /**
      * do somethind to finish job
      */
-    private void processChildJob(JobLog jobLog){
+    private void processChildJob(JobLog jobLog) {
 
         // 1、handle success, to trigger child job
         String triggerChildMsg = null;
@@ -65,15 +65,15 @@ public class JobCompleter {
             JobInfo jobInfo = jobInfoMapper.loadById(jobLog.getJobId());
 
             // process child job
-            if (jobInfo!=null && StringUtils.isNotBlank(jobInfo.getChildJobId())) {
-                triggerChildMsg = "<br><br><span style=\"color:#00c0ef;\" > >>>>>>>>>>>"+ I18nUtil.getString("jobconf_trigger_child_run") +"<<<<<<<<<<< </span><br>";
+            if (jobInfo != null && StringUtils.isNotBlank(jobInfo.getChildJobId())) {
+                triggerChildMsg = "<br><br><span style=\"color:#00c0ef;\" > >>>>>>>>>>>" + I18nUtil.getString("jobconf_trigger_child_run") + "<<<<<<<<<<< </span><br>";
                 String[] childJobIds = jobInfo.getChildJobId().split(",");
                 for (int i = 0; i < childJobIds.length; i++) {
 
                     // process eath child
                     int childJobId = (StringUtils.isNotBlank(childJobIds[i]) && StringUtils.isNumeric(childJobIds[i]))
-                            ?Integer.parseInt(childJobIds[i])
-                            :-1;
+                            ? Integer.parseInt(childJobIds[i])
+                            : -1;
                     if (childJobId > 0) {
                         // valid
                         if (childJobId == jobLog.getJobId()) {
@@ -87,14 +87,14 @@ public class JobCompleter {
 
                         // add msg
                         triggerChildMsg += MessageFormat.format(I18nUtil.getString("jobconf_callback_child_msg1"),
-                                (i+1),
+                                (i + 1),
                                 childJobIds.length,
                                 childJobIds[i],
-                                (triggerChildResult.isSuccess()?I18nUtil.getString("system_success"):I18nUtil.getString("system_fail")),
+                                (triggerChildResult.isSuccess() ? I18nUtil.getString("system_success") : I18nUtil.getString("system_fail")),
                                 triggerChildResult.getMsg());
                     } else {
                         triggerChildMsg += MessageFormat.format(I18nUtil.getString("jobconf_callback_child_msg2"),
-                                (i+1),
+                                (i + 1),
                                 childJobIds.length,
                                 childJobIds[i]);
                     }
@@ -105,7 +105,7 @@ public class JobCompleter {
 
         // 2、append trigger-child message
         if (StringUtils.isNotBlank(triggerChildMsg)) {
-            jobLog.setHandleMsg( jobLog.getHandleMsg() + triggerChildMsg );
+            jobLog.setHandleMsg(jobLog.getHandleMsg() + triggerChildMsg);
         }
 
     }

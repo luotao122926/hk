@@ -1,5 +1,6 @@
 package com.hk.job.admin.scheduler.thread;
 
+import com.hk.common.core.concurrent.CyclicThread;
 import com.hk.common.message.core.enums.MessageChannelType;
 import com.hk.common.message.core.gateway.MessagePublisher;
 import com.hk.common.message.core.model.MessageCommand;
@@ -11,16 +12,11 @@ import com.hk.job.admin.scheduler.config.JobAdminBootstrap;
 import com.hk.job.admin.scheduler.trigger.TriggerTypeEnum;
 import com.hk.job.admin.util.I18nUtil;
 import com.hk.job.core.context.JobContext;
-import com.hk.common.core.concurrent.CyclicThread;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.text.MessageFormat;
-import java.util.Arrays;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
 /**
  * Job 失败监控与消息告警线程。
@@ -99,7 +95,7 @@ public class JobFailAlarmMonitorHelper {
      * 通过统一消息模块发送任务失败告警。
      *
      * @param info 任务信息
-     * @param log 任务日志
+     * @param log  任务日志
      * @return 是否全部发送成功
      */
     private boolean sendAlarmMessage(JobInfo info, JobLog log) {

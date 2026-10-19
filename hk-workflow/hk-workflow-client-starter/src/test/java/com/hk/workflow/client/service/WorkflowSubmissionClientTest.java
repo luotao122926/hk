@@ -17,14 +17,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 /**
  * 验证提交校验器和远程接口直接复用同一个提交请求。
@@ -33,6 +28,28 @@ import static org.mockito.Mockito.when;
  * @date 2026-10-13 15:49:22
  */
 class WorkflowSubmissionClientTest {
+
+    /**
+     * 创建采购业务校验器测试替身。
+     *
+     * @return 提交校验器
+     */
+    private static WorkflowSubmissionValidator validator() {
+        WorkflowSubmissionValidator validator = mock(WorkflowSubmissionValidator.class);
+        when(validator.businessTypes()).thenReturn(Set.of("PURCHASE"));
+        return validator;
+    }
+
+    /**
+     * 创建具有选人快照的完整提交请求。
+     *
+     * @return 提交请求
+     */
+    private static WorkflowSubmitRequest request() {
+        return new WorkflowSubmitRequest("PURCHASE", "PO-1", "采购申请", "{\"amount\":100}",
+                Map.of(), Map.of("reviewers", List.of("7")), "request-1", "100", "测试用户", "10",
+                "trace-1", List.of());
+    }
 
     /**
      * 验证认证、选人和字段契约随同一个请求经过本地校验并提交。
@@ -76,27 +93,5 @@ class WorkflowSubmissionClientTest {
 
         assertEquals("当前业务不允许重复发起审批", exception.getMessage());
         verify(api, never()).submit(any());
-    }
-
-    /**
-     * 创建采购业务校验器测试替身。
-     *
-     * @return 提交校验器
-     */
-    private static WorkflowSubmissionValidator validator() {
-        WorkflowSubmissionValidator validator = mock(WorkflowSubmissionValidator.class);
-        when(validator.businessTypes()).thenReturn(Set.of("PURCHASE"));
-        return validator;
-    }
-
-    /**
-     * 创建具有选人快照的完整提交请求。
-     *
-     * @return 提交请求
-     */
-    private static WorkflowSubmitRequest request() {
-        return new WorkflowSubmitRequest("PURCHASE", "PO-1", "采购申请", "{\"amount\":100}",
-                Map.of(), Map.of("reviewers", List.of("7")), "request-1", "100", "测试用户", "10",
-                "trace-1", List.of());
     }
 }

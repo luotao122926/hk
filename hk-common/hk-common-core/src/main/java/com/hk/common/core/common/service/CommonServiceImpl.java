@@ -1,7 +1,7 @@
 package com.hk.common.core.common.service;
 
-import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.core.utils.SpringUtils;
+import com.hk.common.core.web.domain.AjaxResult;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.ObjectMapper;
 

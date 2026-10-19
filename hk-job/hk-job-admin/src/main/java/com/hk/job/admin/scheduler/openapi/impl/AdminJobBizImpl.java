@@ -1,5 +1,6 @@
 package com.hk.job.admin.scheduler.openapi.impl;
 
+import com.hk.common.core.concurrent.TokenBucket;
 import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.job.admin.domain.dto.JobInfoDTO;
 import com.hk.job.admin.service.IJobService;
@@ -8,8 +9,6 @@ import com.hk.job.core.openapi.admin.dto.JobAddRequest;
 import com.hk.job.core.openapi.admin.dto.JobOperateRequest;
 import com.hk.job.core.openapi.admin.dto.JobTriggerRequest;
 import com.hk.job.core.openapi.admin.dto.JobUpdateRequest;
-import com.hk.common.core.concurrent.TokenBucket;
-
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
@@ -24,18 +23,16 @@ import java.time.Duration;
 @Service
 public class AdminJobBizImpl implements AdminJobBiz {
 
-    @Resource
-	private IJobService jobService;
-
     /**
      * OpenAPI 调用使用的系统操作人名称。
      */
     private static final String OPENAPI_OPERATOR = "openapi";
-
     /**
      * OpenAPI 请求限流器。
      */
     private final TokenBucket tokenBucket = TokenBucket.create(100, Duration.ofSeconds(30));
+    @Resource
+    private IJobService jobService;
 
     @Override
     public AjaxResult<String> addJob(JobAddRequest request) {
@@ -154,7 +151,7 @@ public class AdminJobBizImpl implements AdminJobBiz {
      * 将平台统一响应转换为 HK-JOB OpenAPI 协议响应。
      *
      * @param result 平台统一响应
-     * @param <T> 响应数据类型
+     * @param <T>    响应数据类型
      * @return HK-JOB 协议响应
      */
     private <T> AjaxResult<T> toProtocolResponse(AjaxResult<T> result) {

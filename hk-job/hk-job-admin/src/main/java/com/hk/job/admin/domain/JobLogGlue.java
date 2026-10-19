@@ -10,7 +10,7 @@ import java.util.Date;
 
 /**
  * 任务 GLUE 变更日志实体。
-
+ *
  * @author hk
  * @date 2026-09-16 00:00:00
  */

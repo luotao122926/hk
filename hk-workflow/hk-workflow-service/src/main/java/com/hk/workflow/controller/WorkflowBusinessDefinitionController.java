@@ -10,14 +10,7 @@ import com.hk.workflow.domain.vo.WorkflowBusinessDefinitionVO;
 import com.hk.workflow.service.IWorkflowBusinessDefinitionService;
 import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -93,8 +86,8 @@ public class WorkflowBusinessDefinitionController extends BaseController {
     @Log(title = "工作流业务类型状态", businessType = BusinessType.UPDATE)
     @PutMapping("/{id}/status")
     public AjaxResult<?> status(@PathVariable Long id,
-                                     @RequestParam String status,
-                                     @RequestParam Integer version) {
+                                @RequestParam String status,
+                                @RequestParam Integer version) {
         return toAjax(workflowBusinessDefinitionService.updateStatus(id, status, version));
     }
 

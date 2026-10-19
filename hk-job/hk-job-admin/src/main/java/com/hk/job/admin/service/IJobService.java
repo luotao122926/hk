@@ -1,8 +1,8 @@
 package com.hk.job.admin.service;
 
+import com.baomidou.mybatisplus.extension.service.IService;
 import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.core.web.page.TableDataInfo;
-import com.baomidou.mybatisplus.extension.service.IService;
 import com.hk.job.admin.domain.JobInfo;
 import com.hk.job.admin.domain.dto.JobInfoDTO;
 
@@ -28,7 +28,7 @@ public interface IJobService extends IService<JobInfo> {
     /**
      * 新增任务。
      *
-     * @param request 任务请求信息
+     * @param request  任务请求信息
      * @param operator 当前操作人用户名
      * @return 操作结果
      */
@@ -37,7 +37,7 @@ public interface IJobService extends IService<JobInfo> {
     /**
      * 更新任务。
      *
-     * @param request 任务请求信息
+     * @param request  任务请求信息
      * @param operator 当前操作人用户名
      * @return 操作结果
      */
@@ -46,7 +46,7 @@ public interface IJobService extends IService<JobInfo> {
     /**
      * 删除任务。
      *
-     * @param id 任务标识
+     * @param id       任务标识
      * @param operator 当前操作人用户名
      * @return 操作结果
      */
@@ -55,7 +55,7 @@ public interface IJobService extends IService<JobInfo> {
     /**
      * 启动任务。
      *
-     * @param id 任务标识
+     * @param id       任务标识
      * @param operator 当前操作人用户名
      * @return 操作结果
      */
@@ -64,7 +64,7 @@ public interface IJobService extends IService<JobInfo> {
     /**
      * 停止任务。
      *
-     * @param id 任务标识
+     * @param id       任务标识
      * @param operator 当前操作人用户名
      * @return 操作结果
      */
@@ -73,10 +73,10 @@ public interface IJobService extends IService<JobInfo> {
     /**
      * 触发任务。
      *
-     * @param operator 当前操作人用户名
-     * @param jobId 任务标识
+     * @param operator      当前操作人用户名
+     * @param jobId         任务标识
      * @param executorParam 执行参数
-     * @param addressList 执行器地址列表
+     * @param addressList   执行器地址列表
      * @return 操作结果
      */
     AjaxResult<String> trigger(String operator, int jobId, String executorParam, String addressList);
@@ -92,7 +92,7 @@ public interface IJobService extends IService<JobInfo> {
      * 查询图表统计信息。
      *
      * @param startDate 开始时间
-     * @param endDate 结束时间
+     * @param endDate   结束时间
      * @return 图表统计结果
      */
     AjaxResult<Map<String, Object>> chartInfo(Date startDate, Date endDate);

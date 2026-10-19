@@ -14,7 +14,6 @@ import com.hk.system.convert.LogininforConvert;
 import com.hk.system.domain.Logininfor;
 import com.hk.system.service.ILogininforService;
 import jakarta.annotation.Resource;
-import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;

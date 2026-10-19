@@ -2,7 +2,6 @@ package com.hk.system.service.impl;
 
 import com.hk.common.core.constant.UserConstants;
 import com.hk.common.core.exception.ServiceException;
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
 import com.hk.common.core.utils.SpringUtils;
 import com.hk.common.core.utils.StringUtils;
@@ -14,8 +13,8 @@ import com.hk.system.domain.System;
 import com.hk.system.domain.vo.RoleResourceTree;
 import com.hk.system.domain.vo.SystemResourceTreeNode;
 import com.hk.system.mapper.*;
-import com.hk.system.service.IRoleService;
 import com.hk.system.service.IDataScopeService;
+import com.hk.system.service.IRoleService;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

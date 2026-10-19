@@ -38,7 +38,9 @@ class WorkflowVersionIdJsonTest {
         assertTrue(json.get("versionNo").isNumber());
     }
 
-    /** 验证业务定义标识按字符串返回。 */
+    /**
+     * 验证业务定义标识按字符串返回。
+     */
     @Test
     void shouldSerializeDefinitionIdsAsStrings() {
         var mapper = JsonMapper.builder().build();

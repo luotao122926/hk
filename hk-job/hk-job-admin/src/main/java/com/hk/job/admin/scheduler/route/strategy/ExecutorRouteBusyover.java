@@ -1,5 +1,6 @@
 package com.hk.job.admin.scheduler.route.strategy;
 
+import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.job.admin.domain.JobGroup;
 import com.hk.job.admin.scheduler.config.JobAdminBootstrap;
 import com.hk.job.admin.scheduler.route.ExecutorRouter;
@@ -7,7 +8,6 @@ import com.hk.job.admin.util.I18nUtil;
 import com.hk.job.core.openapi.executor.ExecutorBiz;
 import com.hk.job.core.openapi.executor.dto.IdleBeatRequest;
 import com.hk.job.core.openapi.executor.dto.TriggerRequest;
-import com.hk.common.core.web.domain.AjaxResult;
 
 import java.util.List;
 
@@ -29,9 +29,9 @@ public class ExecutorRouteBusyover extends ExecutorRouter {
                 idleBeatResult = executorBiz.idleBeat(new IdleBeatRequest(triggerParam.getJobId()));
             } catch (Exception e) {
                 logger.error(e.getMessage(), e);
-                idleBeatResult = AjaxResult.fail( ""+e );
+                idleBeatResult = AjaxResult.fail("" + e);
             }
-            idleBeatResultSB.append( (idleBeatResultSB.length()>0)?"<br><br>":"")
+            idleBeatResultSB.append((idleBeatResultSB.length() > 0) ? "<br><br>" : "")
                     .append(I18nUtil.getString("jobconf_idleBeat") + "：")
                     .append("<br>address：").append(address)
                     .append("<br>code：").append(idleBeatResult.getCode())
@@ -45,7 +45,7 @@ public class ExecutorRouteBusyover extends ExecutorRouter {
             }
         }
 
-        return AjaxResult.fail( idleBeatResultSB.toString());
+        return AjaxResult.fail(idleBeatResultSB.toString());
     }
 
 }

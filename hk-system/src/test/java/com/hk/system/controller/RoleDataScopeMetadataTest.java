@@ -15,24 +15,19 @@ import com.hk.system.mapper.RoleMapper;
 import com.hk.system.mapper.RolePageMapper;
 import com.hk.system.service.IRoleService;
 import com.hk.system.service.impl.DataScopeServiceImpl;
+import org.apache.ibatis.builder.MapperBuilderAssistant;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.apache.ibatis.builder.MapperBuilderAssistant;
 import org.mockito.ArgumentCaptor;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import java.util.List;
 import java.util.Map;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 /**
  * 角色数据权限元数据查询条件测试。
@@ -43,6 +38,23 @@ import static org.mockito.Mockito.when;
 class RoleDataScopeMetadataTest {
 
     /**
+     * 被测控制器。
+     */
+    private RoleController controller;
+    /**
+     * 页面服务。
+     */
+    private PageMapper pageService;
+    /**
+     * 列服务。
+     */
+    private ColumnMapper columnService;
+    /**
+     * 页面授权查询。
+     */
+    private RolePageMapper rolePageMapper;
+
+    /**
      * 初始化查询包装器解析字段所需的表元数据。
      */
     @BeforeAll
@@ -51,26 +63,6 @@ class RoleDataScopeMetadataTest {
         TableInfoHelper.initTableInfo(assistant, Page.class);
         TableInfoHelper.initTableInfo(assistant, Column.class);
     }
-
-    /**
-     * 被测控制器。
-     */
-    private RoleController controller;
-
-    /**
-     * 页面服务。
-     */
-    private PageMapper pageService;
-
-    /**
-     * 列服务。
-     */
-    private ColumnMapper columnService;
-
-    /**
-     * 页面授权查询。
-     */
-    private RolePageMapper rolePageMapper;
 
     /**
      * 装配元数据查询所需的依赖。

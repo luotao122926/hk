@@ -41,13 +41,13 @@ public interface ApprovalAssigneeRule {
     /**
      * 根据申请及其数据快照解析审批人。
      *
-     * @param application 工作流申请
-     * @param formData 业务数据快照
+     * @param application       工作流申请
+     * @param formData          业务数据快照
      * @param starterSelections 发起人选人结果
-     * @param parameters 规则参数
+     * @param parameters        规则参数
      * @return 审批人标识列表
      * @throws IllegalArgumentException 规则配置不合法时抛出
-     * @throws ServiceException 无有效审批人或选人人数不合法时抛出
+     * @throws ServiceException         无有效审批人或选人人数不合法时抛出
      */
     List<String> resolve(WorkflowApplication application, Map<String, Object> formData,
                          Map<String, List<String>> starterSelections, Map<String, Object> parameters);

@@ -1,17 +1,8 @@
 package com.hk.job.core.util;
 
-import java.io.BufferedReader;
-import java.io.BufferedWriter;
-import java.io.File;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.OutputStream;
+import java.io.*;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.AccessDeniedException;
-import java.nio.file.Files;
-import java.nio.file.NoSuchFileException;
-import java.nio.file.Path;
-import java.nio.file.StandardOpenOption;
+import java.nio.file.*;
 import java.util.function.Consumer;
 
 /**
@@ -105,7 +96,7 @@ public final class JobFileUtils {
     /**
      * 以 UTF-8 覆盖写入文本，并自动创建父目录。
      *
-     * @param path 文件路径
+     * @param path    文件路径
      * @param content 文本内容
      * @throws IOException 写入失败时抛出
      */
@@ -135,8 +126,8 @@ public final class JobFileUtils {
     /**
      * 按 UTF-8 写入多行文本，每个元素后追加系统换行符。
      *
-     * @param path 文件路径
-     * @param lines 文本行
+     * @param path   文件路径
+     * @param lines  文本行
      * @param append 是否追加
      * @throws IOException 写入失败时抛出
      */
@@ -161,7 +152,7 @@ public final class JobFileUtils {
     /**
      * 逐行读取 UTF-8 文件；文件不存在时直接返回。
      *
-     * @param path 文件路径
+     * @param path     文件路径
      * @param consumer 行消费者
      * @throws IOException 读取失败时抛出
      */
@@ -180,9 +171,9 @@ public final class JobFileUtils {
     /**
      * 复制输入流到输出流，并按参数决定关闭范围。
      *
-     * @param input 输入流
-     * @param output 输出流
-     * @param closeInput 是否关闭输入流
+     * @param input       输入流
+     * @param output      输出流
+     * @param closeInput  是否关闭输入流
      * @param closeOutput 是否关闭输出流
      * @return 复制字节数
      * @throws IOException 复制失败时抛出

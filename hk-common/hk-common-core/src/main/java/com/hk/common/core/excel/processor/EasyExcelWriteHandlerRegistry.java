@@ -10,29 +10,12 @@ import com.alibaba.excel.write.metadata.holder.WriteSheetHolder;
 import com.alibaba.excel.write.metadata.holder.WriteTableHolder;
 import com.alibaba.excel.write.metadata.holder.WriteWorkbookHolder;
 import com.hk.common.core.annotation.Excel;
-import org.apache.poi.ss.usermodel.Cell;
-import org.apache.poi.ss.usermodel.CellStyle;
-import org.apache.poi.ss.usermodel.Font;
-import org.apache.poi.ss.usermodel.FillPatternType;
-import org.apache.poi.ss.usermodel.HorizontalAlignment;
-import org.apache.poi.ss.usermodel.IndexedColors;
-import org.apache.poi.ss.usermodel.Row;
-import org.apache.poi.ss.usermodel.Sheet;
-import org.apache.poi.ss.usermodel.Workbook;
-import org.apache.poi.ss.usermodel.DataValidation;
-import org.apache.poi.ss.usermodel.DataValidationConstraint;
-import org.apache.poi.ss.usermodel.DataValidationHelper;
+import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.ss.util.CellRangeAddress;
 import org.apache.poi.ss.util.CellRangeAddressList;
 import org.springframework.stereotype.Component;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Set;
+import java.util.*;
 
 /**
  * EasyExcel写处理器注册器。
@@ -107,7 +90,7 @@ public class EasyExcelWriteHandlerRegistry {
          * 创建工作表后设置列宽和数据校验。
          *
          * @param writeWorkbookHolder 工作簿持有器
-         * @param writeSheetHolder   工作表持有器
+         * @param writeSheetHolder    工作表持有器
          */
         @Override
         public void afterSheetCreate(WriteWorkbookHolder writeWorkbookHolder,
@@ -203,9 +186,9 @@ public class EasyExcelWriteHandlerRegistry {
         /**
          * 添加下拉选项和输入提示。
          *
-         * @param sheet 目标工作表
+         * @param sheet  目标工作表
          * @param column 列下标
-         * @param excel Excel字段配置
+         * @param excel  Excel字段配置
          */
         private void addComboValidation(Sheet sheet, int column, Excel excel) {
             DataValidationHelper helper = sheet.getDataValidationHelper();
@@ -247,7 +230,7 @@ public class EasyExcelWriteHandlerRegistry {
         /**
          * 创建单元格样式和字体。
          *
-         * @param workbook  工作簿
+         * @param workbook   工作簿
          * @param background 背景颜色
          * @param color      字体颜色
          * @param align      对齐方式
@@ -271,9 +254,9 @@ public class EasyExcelWriteHandlerRegistry {
         /**
          * 合并连续且值相同的数据单元格。
          *
-         * @param sheet              工作表
-         * @param columnIndex        列下标
-         * @param relativeRowIndex   当前数据相对行号
+         * @param sheet            工作表
+         * @param columnIndex      列下标
+         * @param relativeRowIndex 当前数据相对行号
          */
         private void mergeRepeatedValues(Sheet sheet, int columnIndex,
                                          int relativeRowIndex) {

@@ -1,20 +1,15 @@
 package com.hk.job.admin.scheduler.openapi;
 
+import com.hk.common.core.utils.StringUtils;
+import com.hk.common.core.web.domain.AjaxResult;
+import com.hk.common.security.annotation.ApiWhitelist;
 import com.hk.job.admin.domain.JobGroup;
 import com.hk.job.admin.scheduler.config.JobAdminBootstrap;
 import com.hk.job.core.constant.Const;
 import com.hk.job.core.openapi.admin.AdminBiz;
 import com.hk.job.core.openapi.admin.AdminJobBiz;
-import com.hk.job.core.openapi.admin.dto.CallbackRequest;
-import com.hk.job.core.openapi.admin.dto.JobAddRequest;
-import com.hk.job.core.openapi.admin.dto.JobOperateRequest;
-import com.hk.job.core.openapi.admin.dto.JobTriggerRequest;
-import com.hk.job.core.openapi.admin.dto.JobUpdateRequest;
-import com.hk.job.core.openapi.admin.dto.RegistryRequest;
-import com.hk.common.security.annotation.ApiWhitelist;
-import com.hk.common.core.utils.StringUtils;
+import com.hk.job.core.openapi.admin.dto.*;
 import com.hk.job.core.util.JobJsonUtils;
-import com.hk.common.core.web.domain.AjaxResult;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.stereotype.Controller;
@@ -38,10 +33,10 @@ public class OpenApiController {
     /**
      * 处理执行器注册、回调及管理操作请求。
      *
-     * @param request HTTP 请求
-     * @param uri 请求路径中的 OpenAPI 操作名
+     * @param request     HTTP 请求
+     * @param uri         请求路径中的 OpenAPI 操作名
      * @param accessToken 执行器访问令牌
-     * @param appname 执行器应用名称
+     * @param appname     执行器应用名称
      * @param requestBody JSON 请求体
      * @return OpenAPI 操作结果
      */
@@ -70,7 +65,7 @@ public class OpenApiController {
             return AjaxResult.fail("invalid request, accessToken or appname is empty.");
         }
         JobGroup jobGroup = JobAdminBootstrap.getInstance().getJobRegistryHelper().loadByAppName(appname);
-        if (!(jobGroup!=null && accessToken.equals(jobGroup.getAccessToken()))) {
+        if (!(jobGroup != null && accessToken.equals(jobGroup.getAccessToken()))) {
             return AjaxResult.fail("invalid request, accessToken or appname invalid.");
         }
 

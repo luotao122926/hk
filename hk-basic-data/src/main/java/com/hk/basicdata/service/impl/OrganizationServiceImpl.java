@@ -1,9 +1,9 @@
 package com.hk.basicdata.service.impl;
 
+import com.hk.basicdata.convert.OrganizationConvert;
 import com.hk.basicdata.domain.Organization;
 import com.hk.basicdata.domain.dto.OrganizationDTO;
 import com.hk.basicdata.domain.vo.OrganizationVO;
-import com.hk.basicdata.convert.OrganizationConvert;
 import com.hk.basicdata.mapper.OrganizationMapper;
 import com.hk.basicdata.service.IOrganizationService;
 import com.hk.common.core.exception.ServiceException;

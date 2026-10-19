@@ -53,12 +53,18 @@ public class ExcelUtil<T> {
     public static final int sheetSize = 65536;
 
     private static final Logger log = LoggerFactory.getLogger(ExcelUtil.class);
-
+    /**
+     * 单元格样式缓存
+     */
+    private final Map<String, CellStyle> cellStyleCache = new HashMap<>();
+    /**
+     * 统计列表
+     */
+    private final Map<Integer, Double> statistics = new HashMap<>();
     /**
      * 实体对象
      */
     public Class<T> clazz;
-
     /**
      * 需要显示列属性
      */
@@ -72,84 +78,61 @@ public class ExcelUtil<T> {
      */
     private boolean strictIncludeFields;
     /**
-     * 单元格样式缓存
-     */
-    private final Map<String, CellStyle> cellStyleCache = new HashMap<>();
-
-    /**
      * 工作表名称
      */
     private String sheetName;
-
     /**
      * 导出类型（EXPORT:导出数据；IMPORT：导入模板）
      */
     private Type type;
-
     /**
      * 工作薄对象
      */
     private Workbook wb;
-
     /**
      * 工作表对象
      */
     private Sheet sheet;
-
     /**
      * 样式列表
      */
     private Map<String, CellStyle> styles;
-
     /**
      * 导入导出数据列表
      */
     private List<T> list;
-
     /**
      * 注解列表
      */
     private List<Object[]> fields;
-
     /**
      * 当前行号
      */
     private int rowNum;
-
     /**
      * 标题
      */
     private String title;
-
     /**
      * 最大高度
      */
     private short maxHeight;
-
     /**
      * 合并后最后行数
      */
     private int subMergedLastRowNum = 0;
-
     /**
      * 合并后开始行数
      */
     private int subMergedFirstRowNum = 1;
-
     /**
      * 对象的子列表方法
      */
     private Map<String, Method> subMethods;
-
     /**
      * 对象的子列表属性
      */
     private Map<String, List<Field>> subFieldsMap;
-
-    /**
-     * 统计列表
-     */
-    private final Map<Integer, Double> statistics = new HashMap<>();
 
     public ExcelUtil(Class<T> clazz) {
         this.clazz = clazz;

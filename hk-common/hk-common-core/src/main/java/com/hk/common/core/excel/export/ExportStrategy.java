@@ -34,7 +34,7 @@ public interface ExportStrategy<T> extends ExcelStrategy {
      * 将Excel模型集合写入响应。
      *
      * @param response HTTP响应
-     * @param data Excel模型集合
+     * @param data     Excel模型集合
      * @throws IOException 文件写出失败时抛出
      */
     void export(HttpServletResponse response, List<T> data) throws IOException;

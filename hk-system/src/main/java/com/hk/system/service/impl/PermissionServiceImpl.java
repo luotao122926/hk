@@ -203,15 +203,15 @@ public class PermissionServiceImpl implements IPermissionService {
         Map<Long, List<Btn>> definedButtons = pageIds.isEmpty() ? Map.of()
                 : btnMapper.selectList(new LambdaQueryWrapper<Btn>()
                         .in(Btn::getPageId, pageIds).eq(Btn::getStatus, UserConstants.NORMAL)).stream()
-                    .sorted(Comparator.comparing(Btn::getOrderNum, Comparator.nullsLast(Comparator.naturalOrder()))
-                            .thenComparing(Btn::getBtnId))
-                    .collect(Collectors.groupingBy(Btn::getPageId, LinkedHashMap::new, Collectors.toList()));
+                .sorted(Comparator.comparing(Btn::getOrderNum, Comparator.nullsLast(Comparator.naturalOrder()))
+                        .thenComparing(Btn::getBtnId))
+                .collect(Collectors.groupingBy(Btn::getPageId, LinkedHashMap::new, Collectors.toList()));
         Map<Long, List<Column>> definedColumns = pageIds.isEmpty() ? Map.of()
                 : columnMapper.selectList(new LambdaQueryWrapper<Column>()
                         .in(Column::getPageId, pageIds).eq(Column::getStatus, UserConstants.NORMAL)).stream()
-                    .sorted(Comparator.comparing(Column::getOrderNum, Comparator.nullsLast(Comparator.naturalOrder()))
-                            .thenComparing(Column::getColumnId))
-                    .collect(Collectors.groupingBy(Column::getPageId, LinkedHashMap::new, Collectors.toList()));
+                .sorted(Comparator.comparing(Column::getOrderNum, Comparator.nullsLast(Comparator.naturalOrder()))
+                        .thenComparing(Column::getColumnId))
+                .collect(Collectors.groupingBy(Column::getPageId, LinkedHashMap::new, Collectors.toList()));
         Map<PageKey, List<Btn>> buttons = new LinkedHashMap<>();
         for (PageKey pageKey : pageKeys) {
             buttons.put(pageKey, definedButtons.getOrDefault(pageKey.pageId(), List.of()).stream()
@@ -339,9 +339,9 @@ public class PermissionServiceImpl implements IPermissionService {
     /**
      * 递归收集菜单及子菜单下的列权限，使用最终菜单构建权限键。
      *
-     * @param scopes 列权限范围
+     * @param scopes   列权限范围
      * @param systemId 系统标识
-     * @param menu 菜单资源
+     * @param menu     菜单资源
      */
     private void collectColumnPermissionScopes(Map<String, Set<String>> scopes, Long systemId,
                                                PermissionResource.MenuResource menu) {
@@ -363,10 +363,10 @@ public class PermissionServiceImpl implements IPermissionService {
     /**
      * 递归收集页面及子页面的列权限，使用最终页面构建权限键。
      *
-     * @param scopes 列权限范围
+     * @param scopes   列权限范围
      * @param systemId 系统标识
-     * @param menuId 菜单标识
-     * @param page 页面资源
+     * @param menuId   菜单标识
+     * @param page     页面资源
      */
     private void collectPageColumnPermissionScopes(Map<String, Set<String>> scopes, Long systemId,
                                                    Long menuId, PermissionResource.PageResource page) {

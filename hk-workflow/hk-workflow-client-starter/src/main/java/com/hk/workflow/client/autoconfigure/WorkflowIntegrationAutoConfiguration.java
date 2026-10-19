@@ -15,8 +15,8 @@ import org.springframework.beans.factory.ListableBeanFactory;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import org.springframework.cloud.openfeign.FeignClientBuilder;
 import org.springframework.cloud.openfeign.FeignAutoConfiguration;
+import org.springframework.cloud.openfeign.FeignClientBuilder;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Bean;
 
@@ -60,6 +60,7 @@ public class WorkflowIntegrationAutoConfiguration {
 
     /**
      * 注册业务对象字段注解采集能力。
+     *
      * @return 业务对象采集器
      */
     @Bean
@@ -86,8 +87,8 @@ public class WorkflowIntegrationAutoConfiguration {
     /**
      * 注册业务服务工作流统一集成入口。
      *
-     * @param registry 扩展注册中心
-     * @param collector 业务对象字段采集器
+     * @param registry    扩展注册中心
+     * @param collector   业务对象字段采集器
      * @param definitions 注册的工作流业务对象定义
      * @return 工作流统一集成服务
      */
@@ -102,9 +103,9 @@ public class WorkflowIntegrationAutoConfiguration {
     /**
      * 注册业务对象提交入口。
      *
-     * @param factory 提交请求工厂
+     * @param factory  提交请求工厂
      * @param registry 业务扩展注册中心
-     * @param api 工作流远程接口
+     * @param api      工作流远程接口
      * @return 提交客户端
      */
     @Bean

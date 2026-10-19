@@ -3,7 +3,11 @@ package com.hk.workflow.core.annotation;
 import com.hk.workflow.core.enums.WorkflowDataType;
 import com.hk.workflow.core.enums.WorkflowDisplayType;
 import com.hk.workflow.core.enums.WorkflowSourceType;
-import java.lang.annotation.*;
+
+import java.lang.annotation.ElementType;
+import java.lang.annotation.Retention;
+import java.lang.annotation.RetentionPolicy;
+import java.lang.annotation.Target;
 
 /**
  * 声明工作流业务对象的字段元数据，子数据集递归使用相同注解。

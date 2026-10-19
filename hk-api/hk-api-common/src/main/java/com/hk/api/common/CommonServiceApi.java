@@ -42,7 +42,7 @@ public interface CommonServiceApi {
      */
     @PostMapping("/internal/common/query/dto")
     <V> AjaxResult<List<V>> queryByDto(@RequestParam("objectClass") Class<?> objectClass,
-                              @RequestBody Object query);
+                                       @RequestBody Object query);
 
     /**
      * 根据 Map 查询对象集合并转换为 VO 集合。
@@ -53,7 +53,7 @@ public interface CommonServiceApi {
      */
     @PostMapping("/internal/common/query/map")
     <V> AjaxResult<List<V>> queryByMap(@RequestParam("objectClass") Class<?> objectClass,
-                              @RequestBody Map<String, Object> query);
+                                       @RequestBody Map<String, Object> query);
 
     /**
      * 根据 Map 查询原始对象集合。

@@ -19,7 +19,7 @@ public class JobRegistryMapperTest {
     private JobRegistryMapper jobRegistryMapper;
 
     @Test
-    public void test(){
+    public void test() {
         int ret = jobRegistryMapper.registrySaveOrUpdate(RegistTypeEnum.EXECUTOR.name(), "hk-job-executor-z1", "v1", new Date());
 
         JobRegistryDTO query = new JobRegistryDTO();
@@ -33,7 +33,7 @@ public class JobRegistryMapperTest {
     @Test
     public void test2() throws InterruptedException {
         for (int i = 0; i < 100; i++) {
-            new Thread(()->{
+            new Thread(() -> {
                 int ret = jobRegistryMapper.registrySaveOrUpdate("g1", "k1", "v1", new Date());
                 System.out.println(ret);
             }).start();

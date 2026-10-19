@@ -1,5 +1,6 @@
 package com.hk.job.openapi;
 
+import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.job.core.constant.Const;
 import com.hk.job.core.openapi.admin.AdminJobBiz;
 import com.hk.job.core.openapi.admin.dto.JobAddRequest;
@@ -7,7 +8,6 @@ import com.hk.job.core.openapi.admin.dto.JobOperateRequest;
 import com.hk.job.core.openapi.admin.dto.JobTriggerRequest;
 import com.hk.job.core.openapi.admin.dto.JobUpdateRequest;
 import com.hk.job.core.util.JobHttpClient;
-import com.hk.common.core.web.domain.AjaxResult;
 import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -26,6 +26,7 @@ public class AdminJobBizTest {
     private static String addressUrl = "http://127.0.0.1:8080";
     private static String accessToken = "default_token";
     private static String appname = "hk-job-executor-sample";
+    private int jobId = 10;
 
     private AdminJobBiz buildClient() {
         String finalUrl = addressUrl + "/api";
@@ -37,8 +38,6 @@ public class AdminJobBizTest {
                 .header(Const.JOB_APPNAME, appname)
                 .proxy(AdminJobBiz.class);
     }
-
-    private int jobId = 10;
 
     @Test
     public void jobAdd() throws Exception {

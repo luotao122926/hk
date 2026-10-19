@@ -1,6 +1,5 @@
 package com.hk.system.controller;
 
-import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.core.model.LabelValue;
 import com.hk.common.core.text.Convert;
 import com.hk.common.core.utils.DateUtils;
@@ -30,16 +29,12 @@ import com.hk.system.domain.Tenant;
 import com.hk.system.domain.User;
 import com.hk.system.domain.vo.CurrentUserVO;
 import com.hk.system.service.*;
-import com.hk.system.service.excel.UserExcelService;
 import jakarta.annotation.Resource;
-import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.ArrayUtils;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
 
-import java.io.IOException;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;

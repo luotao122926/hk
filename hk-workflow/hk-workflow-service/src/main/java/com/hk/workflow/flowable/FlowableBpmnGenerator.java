@@ -1,28 +1,14 @@
 package com.hk.workflow.flowable;
 
-import com.hk.workflow.constant.WorkflowModelConstants;
-import com.hk.workflow.constant.WorkflowRuntimeConstants;
-
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
 import com.hk.common.core.exception.ServiceException;
-import com.hk.workflow.domain.process.WorkflowProcessModelSupport;
+import com.hk.workflow.constant.WorkflowModelConstants;
+import com.hk.workflow.constant.WorkflowRuntimeConstants;
 import com.hk.workflow.core.enums.WorkflowNodeType;
+import com.hk.workflow.domain.process.WorkflowProcessModelSupport;
 import org.flowable.bpmn.converter.BpmnXMLConverter;
-import org.flowable.bpmn.model.BaseElement;
-import org.flowable.bpmn.model.BpmnModel;
-import org.flowable.bpmn.model.EndEvent;
-import org.flowable.bpmn.model.ExclusiveGateway;
-import org.flowable.bpmn.model.ExtensionElement;
-import org.flowable.bpmn.model.FlowElement;
-import org.flowable.bpmn.model.FlowableListener;
-import org.flowable.bpmn.model.ImplementationType;
-import org.flowable.bpmn.model.InclusiveGateway;
-import org.flowable.bpmn.model.MultiInstanceLoopCharacteristics;
-import org.flowable.bpmn.model.SequenceFlow;
-import org.flowable.bpmn.model.ServiceTask;
-import org.flowable.bpmn.model.StartEvent;
-import org.flowable.bpmn.model.UserTask;
+import org.flowable.bpmn.model.*;
 import org.flowable.task.service.delegate.TaskListener;
 import org.springframework.stereotype.Component;
 
@@ -40,37 +26,10 @@ import java.util.Map;
 public class FlowableBpmnGenerator {
 
     /**
-     * 生成可部署的 BPMN XML。
-     *
-     * @param processCode 稳定流程编码
-     * @param versionNo   流程版本号
-     * @param modelJson   受控流程设计模型
-     * @return BPMN XML
-     */
-    public String generate(String processCode, int versionNo, String modelJson) {
-        JSONObject model = WorkflowProcessModelSupport.parse(modelJson);
-        BpmnModel bpmnModel = new BpmnModel();
-        bpmnModel.addNamespace(WorkflowRuntimeConstants.HK_PREFIX, WorkflowRuntimeConstants.HK_NAMESPACE);
-        org.flowable.bpmn.model.Process process = new org.flowable.bpmn.model.Process();
-        process.setId(processCode);
-        process.setName(processCode + " v" + versionNo);
-        process.setExecutable(true);
-
-        Map<String, FlowElement> elements = addNodes(process, model.getJSONArray(WorkflowModelConstants.NODES));
-        addEdges(process, model.getJSONArray(WorkflowModelConstants.EDGES), elements);
-        bpmnModel.addProcess(process);
-        try {
-            return new String(new BpmnXMLConverter().convertToXML(bpmnModel), StandardCharsets.UTF_8);
-        } catch (RuntimeException exception) {
-            throw new ServiceException("流程模型无法生成 BPMN XML: " + exception.getMessage());
-        }
-    }
-
-    /**
      * 将画布节点加入引擎模型并建立编码索引。
      *
      * @param process 引擎流程
-     * @param nodes 画布节点
+     * @param nodes   画布节点
      * @return 节点编码对应的引擎元素
      */
     private static Map<String, FlowElement> addNodes(org.flowable.bpmn.model.Process process, JSONArray nodes) {
@@ -170,8 +129,8 @@ public class FlowableBpmnGenerator {
     /**
      * 将受控连线编译为引擎顺序流，条件值留在发布模型中进行计算。
      *
-     * @param process 流程模型
-     * @param edges 连线集合
+     * @param process  流程模型
+     * @param edges    连线集合
      * @param elements 节点映射
      */
     private static void addEdges(org.flowable.bpmn.model.Process process, JSONArray edges,
@@ -210,7 +169,7 @@ public class FlowableBpmnGenerator {
      * 将受控节点策略写入 BPMN 扩展。
      *
      * @param element 引擎元素
-     * @param node 画布节点
+     * @param node    画布节点
      */
     private static void addNodeExtensions(BaseElement element, JSONObject node) {
         addExtension(element, WorkflowModelConstants.NODE_TYPE, WorkflowProcessModelSupport.nodeType(node));
@@ -226,7 +185,7 @@ public class FlowableBpmnGenerator {
      * 读取并序列化指定节点策略字段。
      *
      * @param node 画布节点
-     * @param key 策略字段键
+     * @param key  策略字段键
      * @return 序列化策略，无值时为空
      */
     private static String jsonText(JSONObject node, String key) {
@@ -238,8 +197,8 @@ public class FlowableBpmnGenerator {
      * 向引擎元素写入非空扩展配置。
      *
      * @param element 引擎元素
-     * @param name 扩展名称
-     * @param value 扩展值
+     * @param name    扩展名称
+     * @param value   扩展值
      */
     private static void addExtension(BaseElement element, String name, String value) {
         if (value == null || value.isBlank()) {
@@ -251,5 +210,32 @@ public class FlowableBpmnGenerator {
         extension.setNamespacePrefix(WorkflowRuntimeConstants.HK_PREFIX);
         extension.setElementText(value);
         element.addExtensionElement(extension);
+    }
+
+    /**
+     * 生成可部署的 BPMN XML。
+     *
+     * @param processCode 稳定流程编码
+     * @param versionNo   流程版本号
+     * @param modelJson   受控流程设计模型
+     * @return BPMN XML
+     */
+    public String generate(String processCode, int versionNo, String modelJson) {
+        JSONObject model = WorkflowProcessModelSupport.parse(modelJson);
+        BpmnModel bpmnModel = new BpmnModel();
+        bpmnModel.addNamespace(WorkflowRuntimeConstants.HK_PREFIX, WorkflowRuntimeConstants.HK_NAMESPACE);
+        org.flowable.bpmn.model.Process process = new org.flowable.bpmn.model.Process();
+        process.setId(processCode);
+        process.setName(processCode + " v" + versionNo);
+        process.setExecutable(true);
+
+        Map<String, FlowElement> elements = addNodes(process, model.getJSONArray(WorkflowModelConstants.NODES));
+        addEdges(process, model.getJSONArray(WorkflowModelConstants.EDGES), elements);
+        bpmnModel.addProcess(process);
+        try {
+            return new String(new BpmnXMLConverter().convertToXML(bpmnModel), StandardCharsets.UTF_8);
+        } catch (RuntimeException exception) {
+            throw new ServiceException("流程模型无法生成 BPMN XML: " + exception.getMessage());
+        }
     }
 }

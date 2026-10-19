@@ -1,12 +1,12 @@
 package com.hk.job.admin.scheduler.route.strategy;
 
+import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.job.admin.domain.JobGroup;
 import com.hk.job.admin.scheduler.config.JobAdminBootstrap;
 import com.hk.job.admin.scheduler.route.ExecutorRouter;
 import com.hk.job.admin.util.I18nUtil;
 import com.hk.job.core.openapi.executor.ExecutorBiz;
 import com.hk.job.core.openapi.executor.dto.TriggerRequest;
-import com.hk.common.core.web.domain.AjaxResult;
 
 import java.util.List;
 
@@ -29,9 +29,9 @@ public class ExecutorRouteFailover extends ExecutorRouter {
                 beatResult = executorBiz.beat();
             } catch (Exception e) {
                 logger.error(e.getMessage(), e);
-                beatResult = AjaxResult.fail(e.getMessage() );
+                beatResult = AjaxResult.fail(e.getMessage());
             }
-            beatResultSB.append( (beatResultSB.length()>0)?"<br><br>":"")
+            beatResultSB.append((beatResultSB.length() > 0) ? "<br><br>" : "")
                     .append(I18nUtil.getString("jobconf_beat") + "：")
                     .append("<br>address：").append(address)
                     .append("<br>code：").append(beatResult.getCode())
@@ -45,7 +45,7 @@ public class ExecutorRouteFailover extends ExecutorRouter {
                 return beatResult;
             }
         }
-        return AjaxResult.fail( beatResultSB.toString());
+        return AjaxResult.fail(beatResultSB.toString());
 
     }
 }

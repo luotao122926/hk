@@ -67,10 +67,27 @@ public final class TokenBucket {
     private long nextFreeTicketMicros;
 
     /**
+     * 初始化平滑预热令牌桶。
+     *
+     * @param permitsPerSecond   每秒许可数
+     * @param warmupPeriodMicros 预热周期微秒数
+     * @param coldFactor         冷启动因子
+     */
+    private TokenBucket(double permitsPerSecond, long warmupPeriodMicros, double coldFactor) {
+        if (!(permitsPerSecond > 0.0D)) {
+            throw new IllegalArgumentException("每秒许可数必须大于零");
+        }
+        this.warmupPeriodMicros = warmupPeriodMicros;
+        this.coldFactor = coldFactor;
+        this.stableIntervalMicros = TimeUnit.SECONDS.toMicros(1L) / permitsPerSecond;
+        initializeRate();
+    }
+
+    /**
      * 创建平滑预热令牌桶。
      *
      * @param permitsPerSecond 每秒许可数
-     * @param warmupPeriod 预热周期
+     * @param warmupPeriod     预热周期
      * @return 令牌桶
      */
     public static TokenBucket create(double permitsPerSecond, Duration warmupPeriod) {
@@ -81,20 +98,32 @@ public final class TokenBucket {
     }
 
     /**
-     * 初始化平滑预热令牌桶。
+     * 将 Duration 安全转换为微秒数。
      *
-     * @param permitsPerSecond 每秒许可数
-     * @param warmupPeriodMicros 预热周期微秒数
-     * @param coldFactor 冷启动因子
+     * @param duration 时间长度
+     * @return 微秒数
      */
-    private TokenBucket(double permitsPerSecond, long warmupPeriodMicros, double coldFactor) {
-        if (!(permitsPerSecond > 0.0D)) {
-            throw new IllegalArgumentException("每秒许可数必须大于零");
+    private static long durationToMicros(Duration duration) {
+        try {
+            return TimeUnit.NANOSECONDS.toMicros(duration.toNanos());
+        } catch (ArithmeticException exception) {
+            return Long.MAX_VALUE;
         }
-        this.warmupPeriodMicros = warmupPeriodMicros;
-        this.coldFactor = coldFactor;
-        this.stableIntervalMicros = TimeUnit.SECONDS.toMicros(1L) / permitsPerSecond;
-        initializeRate();
+    }
+
+    /**
+     * 执行饱和加法，溢出时返回长整型边界值。
+     *
+     * @param left  左操作数
+     * @param right 右操作数
+     * @return 相加结果
+     */
+    private static long saturatedAdd(long left, long right) {
+        long result = left + right;
+        if (((left ^ result) & (right ^ result)) < 0) {
+            return result < 0 ? Long.MAX_VALUE : Long.MIN_VALUE;
+        }
+        return result;
     }
 
     /**
@@ -141,7 +170,7 @@ public final class TokenBucket {
     /**
      * 预留许可并计算当前调用需要等待的时间。
      *
-     * @param permits 许可数量
+     * @param permits   许可数量
      * @param nowMicros 当前时间微秒值
      * @return 等待微秒数
      */
@@ -238,34 +267,5 @@ public final class TokenBucket {
                 Thread.currentThread().interrupt();
             }
         }
-    }
-
-    /**
-     * 将 Duration 安全转换为微秒数。
-     *
-     * @param duration 时间长度
-     * @return 微秒数
-     */
-    private static long durationToMicros(Duration duration) {
-        try {
-            return TimeUnit.NANOSECONDS.toMicros(duration.toNanos());
-        } catch (ArithmeticException exception) {
-            return Long.MAX_VALUE;
-        }
-    }
-
-    /**
-     * 执行饱和加法，溢出时返回长整型边界值。
-     *
-     * @param left 左操作数
-     * @param right 右操作数
-     * @return 相加结果
-     */
-    private static long saturatedAdd(long left, long right) {
-        long result = left + right;
-        if (((left ^ result) & (right ^ result)) < 0) {
-            return result < 0 ? Long.MAX_VALUE : Long.MIN_VALUE;
-        }
-        return result;
     }
 }

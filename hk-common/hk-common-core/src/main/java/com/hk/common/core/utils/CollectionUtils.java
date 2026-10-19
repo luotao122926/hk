@@ -21,9 +21,9 @@ public final class CollectionUtils {
     /**
      * 将列表按指定大小拆分为多个视图列表。
      *
-     * @param list 待拆分列表
+     * @param list      待拆分列表
      * @param batchSize 每批最大数量
-     * @param <E> 元素类型
+     * @param <E>       元素类型
      * @return 拆分后的列表；参数无效时返回空列表
      */
     public static <E> List<List<E>> split(List<E> list, int batchSize) {

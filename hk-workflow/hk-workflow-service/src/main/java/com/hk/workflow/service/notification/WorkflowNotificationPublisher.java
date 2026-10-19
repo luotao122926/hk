@@ -1,8 +1,5 @@
 package com.hk.workflow.service.notification;
 
-import com.hk.workflow.constant.WorkflowNotificationConstants;
-import com.hk.workflow.domain.enums.WorkflowOrganizationQueryType;
-
 import com.hk.common.core.constant.SecurityConstants;
 import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.message.core.enums.MessageChannelType;
@@ -14,6 +11,8 @@ import com.hk.system.api.RemoteUserService;
 import com.hk.system.api.domain.dto.SystemNoticePublishDTO;
 import com.hk.system.api.domain.dto.WorkflowOrganizationQuery;
 import com.hk.system.api.domain.vo.WorkflowOrganizationUserVO;
+import com.hk.workflow.constant.WorkflowNotificationConstants;
+import com.hk.workflow.domain.enums.WorkflowOrganizationQueryType;
 import com.hk.workflow.domain.notification.WorkflowNotificationMessage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

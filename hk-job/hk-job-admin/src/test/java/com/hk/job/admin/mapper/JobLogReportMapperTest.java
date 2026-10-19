@@ -1,7 +1,7 @@
 package com.hk.job.admin.mapper;
 
-import com.hk.job.admin.domain.JobLogReport;
 import com.hk.common.core.utils.DateUtils;
+import com.hk.job.admin.domain.JobLogReport;
 import jakarta.annotation.Resource;
 import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
@@ -18,7 +18,7 @@ public class JobLogReportMapperTest {
     private JobLogReportMapper jobLogReportMapper;
 
     @Test
-    public void test(){
+    public void test() {
 
         Date date = DateUtils.parseDate("2025-10-01");
 
