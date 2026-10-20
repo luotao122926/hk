@@ -28,7 +28,7 @@ import java.util.Locale;
  */
 @Service
 public class WorkflowBusinessDefinitionServiceImpl
-        extends BaseServiceImpl<WorkflowBusinessDefinitionMapper, WorkflowBusinessDefinition>
+        extends BaseServiceImpl<WorkflowBusinessDefinitionMapper, WorkflowBusinessDefinition, WorkflowBusinessDefinitionVO>
         implements IWorkflowBusinessDefinitionService {
 
     private final WorkflowBusinessDefinitionConvert businessDefinitionConvert;

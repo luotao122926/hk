@@ -4,6 +4,7 @@ import com.hk.common.core.common.factory.CommonEnumFactory;
 import com.hk.common.core.enums.DataType;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
+import com.hk.system.domain.vo.ColumnVO;
 import com.hk.common.core.utils.StringUtils;
 import com.hk.system.domain.Column;
 import com.hk.system.mapper.ColumnMapper;
@@ -30,7 +31,7 @@ import java.util.stream.Collectors;
  * @date 2026-08-17 14:15:08
  */
 @Service
-public class ColumnServiceImpl extends BaseServiceImpl<ColumnMapper, Column> implements IColumnService {
+public class ColumnServiceImpl extends BaseServiceImpl<ColumnMapper, Column, ColumnVO> implements IColumnService {
 
     /**
      * 静态数组允许配置的最大选项数量。

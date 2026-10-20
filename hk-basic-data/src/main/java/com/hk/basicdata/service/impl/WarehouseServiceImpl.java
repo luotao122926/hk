@@ -24,7 +24,7 @@ import java.util.List;
  * @date 2026-08-18 16:36:00
  */
 @Service
-public class WarehouseServiceImpl extends BaseServiceImpl<WarehouseMapper, Warehouse>
+public class WarehouseServiceImpl extends BaseServiceImpl<WarehouseMapper, Warehouse, WarehouseVO>
         implements IWarehouseService {
 
     @Resource

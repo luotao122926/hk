@@ -21,7 +21,7 @@ import java.util.List;
  * @date 2026-08-20 00:00:00
  */
 @Service
-public class CustomerServiceImpl extends BaseServiceImpl<CustomerMapper, Customer>
+public class CustomerServiceImpl extends BaseServiceImpl<CustomerMapper, Customer, CustomerVO>
         implements ICustomerService {
 
     @Resource

@@ -1,6 +1,7 @@
 package com.hk.integration.service.impl;
 
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
+import com.hk.integration.domain.vo.IntegrationAuthDefinitionVO;
 import com.hk.integration.domain.IntegrationAuthDefinition;
 import com.hk.integration.domain.dto.IntegrationAuthDefinitionDTO;
 import com.hk.integration.enums.IntegrationDirection;
@@ -20,7 +21,7 @@ import java.util.Optional;
  */
 @Service
 public class IntegrationAuthDefinitionServiceImpl
-        extends BaseServiceImpl<IntegrationAuthDefinitionMapper, IntegrationAuthDefinition>
+        extends BaseServiceImpl<IntegrationAuthDefinitionMapper, IntegrationAuthDefinition, IntegrationAuthDefinitionVO>
         implements IntegrationAuthDefinitionService {
 
     /**

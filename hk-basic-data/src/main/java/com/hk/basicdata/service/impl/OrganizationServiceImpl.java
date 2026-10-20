@@ -23,7 +23,7 @@ import java.util.stream.Collectors;
  * @date 2026-08-18 16:26:00
  */
 @Service
-public class OrganizationServiceImpl extends BaseServiceImpl<OrganizationMapper, Organization>
+public class OrganizationServiceImpl extends BaseServiceImpl<OrganizationMapper, Organization, OrganizationVO>
         implements IOrganizationService {
 
     @Resource

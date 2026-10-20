@@ -21,7 +21,7 @@ import java.util.List;
  * @date 2026-08-19 11:40:00
  */
 @Service
-public class ToolServiceImpl extends BaseServiceImpl<ToolMapper, Tool> implements IToolService {
+public class ToolServiceImpl extends BaseServiceImpl<ToolMapper, Tool, ToolVO> implements IToolService {
 
     @Resource
     private ToolMapper toolMapper;

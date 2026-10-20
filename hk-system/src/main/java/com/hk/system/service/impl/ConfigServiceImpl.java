@@ -4,6 +4,7 @@ import com.hk.common.core.constant.CacheConstants;
 import com.hk.common.core.constant.UserConstants;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
+import com.hk.system.domain.vo.ConfigVO;
 import com.hk.common.core.text.Convert;
 import com.hk.common.core.utils.StringUtils;
 import com.hk.common.redis.service.RedisService;
@@ -23,7 +24,7 @@ import java.util.List;
  * @author hk
  */
 @Service
-public class ConfigServiceImpl extends BaseServiceImpl<ConfigMapper, Config> implements IConfigService {
+public class ConfigServiceImpl extends BaseServiceImpl<ConfigMapper, Config, ConfigVO> implements IConfigService {
     @Resource
     private ConfigMapper configMapper;
 

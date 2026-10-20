@@ -26,7 +26,7 @@ import static com.hk.common.message.core.constant.MessageCoreConstants.*;
  * @date 2026-08-31 00:00:00
  */
 @Service
-public class MessageOutboxServiceImpl extends BaseServiceImpl<MessageOutboxMapper, MessageOutbox>
+public class MessageOutboxServiceImpl extends BaseServiceImpl<MessageOutboxMapper, MessageOutbox, Void>
         implements IMessageOutboxService {
 
     @Resource

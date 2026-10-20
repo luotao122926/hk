@@ -23,7 +23,7 @@ import java.util.Set;
  */
 @Service
 public class UserFavoritePageServiceImpl
-        extends BaseServiceImpl<UserFavoritePageMapper, UserFavoritePage>
+        extends BaseServiceImpl<UserFavoritePageMapper, UserFavoritePage, UserFavoritePageVO>
         implements IUserFavoritePageService {
 
     /**

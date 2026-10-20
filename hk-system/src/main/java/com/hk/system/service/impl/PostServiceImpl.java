@@ -3,6 +3,7 @@ package com.hk.system.service.impl;
 import com.hk.common.core.constant.UserConstants;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
+import com.hk.system.domain.vo.PostVO;
 import com.hk.common.core.utils.StringUtils;
 import com.hk.system.domain.Post;
 import com.hk.system.mapper.PostMapper;
@@ -20,7 +21,7 @@ import java.util.List;
  * @author hk
  */
 @Service
-public class PostServiceImpl extends BaseServiceImpl<PostMapper, Post> implements IPostService {
+public class PostServiceImpl extends BaseServiceImpl<PostMapper, Post, PostVO> implements IPostService {
     @Resource
     private PostMapper postMapper;
 

@@ -1,6 +1,7 @@
 package com.hk.system.service.impl;
 
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
+import com.hk.system.api.domain.vo.DictDataVO;
 import com.hk.system.domain.DictData;
 import com.hk.system.mapper.DictDataMapper;
 import com.hk.system.service.IDictDataService;
@@ -19,7 +20,7 @@ import java.util.Set;
  * @date 2026-09-29 16:23:47
  */
 @Service
-public class DictDataServiceImpl extends BaseServiceImpl<DictDataMapper, DictData> implements IDictDataService {
+public class DictDataServiceImpl extends BaseServiceImpl<DictDataMapper, DictData, DictDataVO> implements IDictDataService {
     @Resource
     private DictDataMapper dictDataMapper;
 

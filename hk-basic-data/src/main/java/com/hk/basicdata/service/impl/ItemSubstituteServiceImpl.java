@@ -24,7 +24,7 @@ import java.util.List;
  * @date 2026-08-18 17:18:38
  */
 @Service
-public class ItemSubstituteServiceImpl extends BaseServiceImpl<ItemSubstituteMapper, ItemSubstitute>
+public class ItemSubstituteServiceImpl extends BaseServiceImpl<ItemSubstituteMapper, ItemSubstitute, ItemSubstituteVO>
         implements IItemSubstituteService {
 
     @Resource

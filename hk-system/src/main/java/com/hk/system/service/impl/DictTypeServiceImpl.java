@@ -3,6 +3,7 @@ package com.hk.system.service.impl;
 import com.hk.common.core.constant.UserConstants;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
+import com.hk.system.api.domain.vo.DictTypeVO;
 import com.hk.common.core.utils.StringUtils;
 import com.hk.common.security.utils.DictUtils;
 import com.hk.system.api.domain.vo.DictCacheVO;
@@ -30,7 +31,7 @@ import java.util.stream.Collectors;
  * @date 2026-09-29 16:23:47
  */
 @Service
-public class DictTypeServiceImpl extends BaseServiceImpl<DictTypeMapper, DictType> implements IDictTypeService {
+public class DictTypeServiceImpl extends BaseServiceImpl<DictTypeMapper, DictType, DictTypeVO> implements IDictTypeService {
 
     @Resource
     private DictTypeMapper dictTypeMapper;

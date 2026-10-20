@@ -24,7 +24,7 @@ import java.util.*;
  */
 @Service
 public class WorkflowApplicationDataServiceImpl
-        extends BaseServiceImpl<WorkflowApplicationDataMapper, WorkflowApplicationData>
+        extends BaseServiceImpl<WorkflowApplicationDataMapper, WorkflowApplicationData, Void>
         implements IWorkflowApplicationDataService {
 
     /**

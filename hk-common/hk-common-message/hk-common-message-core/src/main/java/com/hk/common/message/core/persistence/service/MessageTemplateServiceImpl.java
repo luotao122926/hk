@@ -18,7 +18,7 @@ import static com.hk.common.message.core.constant.MessageCoreConstants.ENABLED_S
  * @date 2026-08-31 00:00:00
  */
 @Service
-public class MessageTemplateServiceImpl extends BaseServiceImpl<MessageTemplateMapper, MessageTemplate>
+public class MessageTemplateServiceImpl extends BaseServiceImpl<MessageTemplateMapper, MessageTemplate, Void>
         implements IMessageTemplateService {
 
     @Resource

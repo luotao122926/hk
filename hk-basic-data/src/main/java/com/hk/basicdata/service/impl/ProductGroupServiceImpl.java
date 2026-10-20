@@ -22,7 +22,7 @@ import java.util.List;
  * @date 2026-08-18 16:47:34
  */
 @Service
-public class ProductGroupServiceImpl extends BaseServiceImpl<ProductGroupMapper, ProductGroup>
+public class ProductGroupServiceImpl extends BaseServiceImpl<ProductGroupMapper, ProductGroup, ProductGroupVO>
         implements IProductGroupService {
 
     @Resource

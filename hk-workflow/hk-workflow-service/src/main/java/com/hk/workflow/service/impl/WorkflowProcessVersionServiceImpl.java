@@ -35,7 +35,7 @@ import java.util.Objects;
  * @date 2026-10-13 15:18:19
  */
 @Service
-public class WorkflowProcessVersionServiceImpl extends BaseServiceImpl<WorkflowProcessVersionMapper, WorkflowProcessVersion>
+public class WorkflowProcessVersionServiceImpl extends BaseServiceImpl<WorkflowProcessVersionMapper, WorkflowProcessVersion, WorkflowProcessVersionVO>
         implements IWorkflowProcessVersionService {
 
     private final IWorkflowBusinessDefinitionService businessDefinitionService;

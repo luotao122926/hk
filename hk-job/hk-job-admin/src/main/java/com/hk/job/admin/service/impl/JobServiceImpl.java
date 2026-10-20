@@ -41,7 +41,7 @@ import java.util.*;
  * @date 2026-09-14 00:00:00
  */
 @Service
-public class JobServiceImpl extends BaseServiceImpl<JobInfoMapper, JobInfo> implements IJobService {
+public class JobServiceImpl extends BaseServiceImpl<JobInfoMapper, JobInfo, JobInfoVO> implements IJobService {
     private static final Logger logger = LoggerFactory.getLogger(JobServiceImpl.class);
     @Resource
     public JobLogMapper jobLogMapper;

@@ -21,7 +21,7 @@ import java.util.List;
  * @date 2026-08-26 16:00:00
  */
 @Service
-public class BomServiceImpl extends BaseServiceImpl<BomMapper, Bom> implements IBomService {
+public class BomServiceImpl extends BaseServiceImpl<BomMapper, Bom, BomVO> implements IBomService {
 
     @Resource
     private BomMapper bomMapper;

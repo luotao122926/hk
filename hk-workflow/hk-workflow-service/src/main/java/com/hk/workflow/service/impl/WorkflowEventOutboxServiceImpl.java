@@ -41,7 +41,7 @@ import java.util.UUID;
  * @date 2026-10-13 15:18:19
  */
 @Service
-public class WorkflowEventOutboxServiceImpl extends BaseServiceImpl<WorkflowEventOutboxMapper, WorkflowEventOutbox>
+public class WorkflowEventOutboxServiceImpl extends BaseServiceImpl<WorkflowEventOutboxMapper, WorkflowEventOutbox, WorkflowEventOutboxVO>
         implements IWorkflowEventOutboxService {
 
     /**

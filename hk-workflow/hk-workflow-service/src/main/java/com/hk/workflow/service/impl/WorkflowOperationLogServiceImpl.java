@@ -32,7 +32,7 @@ import java.util.Map;
  * @date 2026-10-13 15:18:19
  */
 @Service
-public class WorkflowOperationLogServiceImpl extends BaseServiceImpl<WorkflowOperationLogMapper, WorkflowOperationLog>
+public class WorkflowOperationLogServiceImpl extends BaseServiceImpl<WorkflowOperationLogMapper, WorkflowOperationLog, WorkflowOperationLogVO>
         implements IWorkflowOperationLogService {
 
     private final WorkflowOperationLogConvert operationLogConvert;
