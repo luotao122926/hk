@@ -11,6 +11,7 @@ import com.hk.common.core.mybatis.service.BaseServiceImpl;
 import com.hk.common.core.utils.StringUtils;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Arrays;
 import java.util.List;
@@ -56,7 +57,7 @@ public class ProductGroupServiceImpl extends BaseServiceImpl<ProductGroupMapper,
     /**
      * 校验产品组代码是否唯一。
      *
-     * @param productGroup 产品组信息
+     * @param dto 产品组信息
      * @return 唯一时返回 true
      */
     @Override
@@ -77,6 +78,7 @@ public class ProductGroupServiceImpl extends BaseServiceImpl<ProductGroupMapper,
      * @return 删除的数据量
      */
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public int deleteProductGroupByIds(Long[] ids) {
         List<Long> productGroupIds = Arrays.asList(ids);
         if (productGroupMapper.countItemsByProductGroupIds(productGroupIds) > 0) {

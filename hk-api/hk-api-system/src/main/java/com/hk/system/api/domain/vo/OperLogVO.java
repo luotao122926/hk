@@ -15,8 +15,6 @@ import java.util.Date;
 @Getter
 @Setter
 public class OperLogVO extends BaseVO {
-    private static final long serialVersionUID = 1L;
-
     /**
      * 操作日志标识。
      */

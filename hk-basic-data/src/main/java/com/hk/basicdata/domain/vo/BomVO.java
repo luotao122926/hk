@@ -17,11 +17,6 @@ import java.math.BigDecimal;
 public class BomVO extends BaseVO {
 
     /**
-     * 序列化版本号。
-     */
-    private static final long serialVersionUID = 1L;
-
-    /**
      * BOM标识。
      */
     private Long id;

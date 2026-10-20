@@ -17,11 +17,6 @@ import java.util.Date;
 public class WorkflowApplicationVO extends BaseVO {
 
     /**
-     * 序列化版本号。
-     */
-    private static final long serialVersionUID = 1L;
-
-    /**
      * 申请标识。
      */
     private Long id;

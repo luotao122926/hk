@@ -6,8 +6,6 @@ package com.hk.common.core.exception.base;
  * @author hk
  */
 public class BaseException extends RuntimeException {
-    private static final long serialVersionUID = 1L;
-
     /**
      * 所属模块
      */

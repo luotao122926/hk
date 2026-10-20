@@ -60,12 +60,6 @@ public interface IMenuService extends IService<Menu> {
     List<Menu> buildMenuTree(List<Menu> menus);
 
     /**
-     * 构建前端所需要树结构
-     *
-     * @param menus 菜单列表
-     * @return 树结构列表
-     */
-    /**
      * 构建前端所需要下拉树结构
      *
      * @param menus 菜单列表

@@ -34,7 +34,7 @@ public interface IItemSpecificationService extends IService<ItemSpecification> {
     /**
      * 校验并补全物料信息。
      *
-     * @param dto 物料规格
+     * @param itemSpecification 物料规格
      */
     void normalizeItem(ItemSpecification itemSpecification);
 

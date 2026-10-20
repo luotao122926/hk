@@ -41,7 +41,7 @@ public interface IOrganizationService extends IService<Organization> {
     /**
      * 校验组织层级关系是否合法。
      *
-     * @param dto 组织信息
+     * @param organization 组织信息
      * @throws com.hk.common.core.exception.ServiceException 上级组织不存在或形成循环层级时抛出
      */
     void validateParent(Organization organization);

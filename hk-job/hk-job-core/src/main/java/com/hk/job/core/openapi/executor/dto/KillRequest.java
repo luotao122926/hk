@@ -6,8 +6,6 @@ import java.io.Serializable;
  * @author xuxueli 2020-04-11 22:27
  */
 public class KillRequest implements Serializable {
-    private static final long serialVersionUID = 42L;
-
     private int jobId;
 
     public KillRequest() {

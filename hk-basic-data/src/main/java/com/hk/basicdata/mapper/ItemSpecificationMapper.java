@@ -19,7 +19,7 @@ public interface ItemSpecificationMapper extends BatchMapper<ItemSpecification> 
     /**
      * 鏍规嵁鏉′欢鏌ヨ鐗╂枡瑙勬牸鍒楄〃銆?     *
      *
-     * @param itemSpecification 鏌ヨ鏉′欢
+     * @param query 查询条件
      * @return 鐗╂枡瑙勬牸鍒楄〃
      */
     List<ItemSpecificationVO> selectItemSpecificationList(ItemSpecificationDTO query);

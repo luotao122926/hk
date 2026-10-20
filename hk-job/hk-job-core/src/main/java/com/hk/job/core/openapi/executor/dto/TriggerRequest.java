@@ -6,8 +6,6 @@ import java.io.Serializable;
  * Created by xuxueli on 16/7/22.
  */
 public class TriggerRequest implements Serializable {
-    private static final long serialVersionUID = 42L;
-
     // job base info
     private int jobId;
 

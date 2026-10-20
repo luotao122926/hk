@@ -6,8 +6,6 @@ package com.hk.common.core.exception;
  * @author hk
  */
 public class GlobalException extends RuntimeException {
-    private static final long serialVersionUID = 1L;
-
     /**
      * 错误提示
      */

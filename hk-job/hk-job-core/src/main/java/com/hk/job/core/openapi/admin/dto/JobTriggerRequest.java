@@ -6,8 +6,6 @@ import java.io.Serializable;
  * request DTO for manually triggering a job once
  */
 public class JobTriggerRequest implements Serializable {
-    private static final long serialVersionUID = 42L;
-
     private int id;
     private String executorParam;
     private String addressList;

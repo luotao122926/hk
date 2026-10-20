@@ -20,11 +20,6 @@ import java.util.Map;
 public class IntegrationApiDefinitionVO extends BaseVO {
 
     /**
-     * 序列化版本标识。
-     */
-    private static final long serialVersionUID = 1L;
-
-    /**
      * 接口定义标识。
      */
     private Long id;

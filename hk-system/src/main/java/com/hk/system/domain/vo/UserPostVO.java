@@ -16,11 +16,6 @@ import lombok.Setter;
 public class UserPostVO extends BaseVO {
 
     /**
-     * 序列化版本号。
-     */
-    private static final long serialVersionUID = 1L;
-
-    /**
      * 用户ID
      */
     private Long userId;

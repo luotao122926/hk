@@ -12,8 +12,6 @@ import java.util.Date;
  * @date 2026-08-26 11:08:39
  */
 public class BaseVO implements Serializable {
-    private static final long serialVersionUID = 1L;
-
     /**
      * 创建者。
      */

@@ -15,11 +15,6 @@ import java.util.List;
 public class DictCacheVO extends DictTypeVO {
 
     /**
-     * 序列化版本号。
-     */
-    private static final long serialVersionUID = 1L;
-
-    /**
      * 字典数据项集合。
      */
     private List<DictDataVO> dictDataList = Collections.emptyList();

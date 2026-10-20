@@ -10,8 +10,6 @@ import java.io.PrintWriter;
  */
 public class FileUploadException extends Exception {
 
-    private static final long serialVersionUID = 1L;
-
     private final Throwable cause;
 
     public FileUploadException() {

@@ -6,8 +6,6 @@ package com.hk.common.core.exception;
  * @author hk
  */
 public class UtilException extends RuntimeException {
-    private static final long serialVersionUID = 8247610319171014183L;
-
     public UtilException(Throwable e) {
         super(e.getMessage(), e);
     }

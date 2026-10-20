@@ -15,11 +15,6 @@ import lombok.Setter;
 public class MenuPageVO extends MenuPage {
 
     /**
-     * 序列化版本号。
-     */
-    private static final long serialVersionUID = 1L;
-
-    /**
      * 关联菜单。
      */
     private MenuVO menu;

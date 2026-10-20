@@ -17,11 +17,6 @@ import java.util.Date;
 public class WorkflowEventOutboxVO extends BaseVO {
 
     /**
-     * 序列化版本号。
-     */
-    private static final long serialVersionUID = 1L;
-
-    /**
      * 发件箱记录标识。
      */
     private Long id;

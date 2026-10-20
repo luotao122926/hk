@@ -16,11 +16,6 @@ import java.io.Serializable;
 public class TenantDataSourceConfig implements Serializable {
 
     /**
-     * 序列化版本号。
-     */
-    private static final long serialVersionUID = 1L;
-
-    /**
      * 动态数据源键。
      */
     private String dataSourceKey;

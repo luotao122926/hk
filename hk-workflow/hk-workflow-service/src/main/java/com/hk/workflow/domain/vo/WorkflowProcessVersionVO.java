@@ -18,11 +18,6 @@ import java.util.Date;
 public class WorkflowProcessVersionVO extends BaseVO {
 
     /**
-     * 序列化版本号。
-     */
-    private static final long serialVersionUID = 1L;
-
-    /**
      * 流程版本标识，按字符串返回以避免浏览器丢失雪花标识精度。
      */
     @JsonFormat(shape = JsonFormat.Shape.STRING)

@@ -43,7 +43,6 @@ public class FeishuWebhookMessageClient implements ThirdPartyMessageClient {
     /**
      * 创建飞书机器人客户端。
      *
-     * @param restClient HTTP 客户端
      * @param properties 飞书配置
      */
     public FeishuWebhookMessageClient(

@@ -14,8 +14,6 @@ import lombok.Setter;
 @Setter
 @TableName("sys_post")
 public class PostVO extends BaseVO {
-    private static final long serialVersionUID = 1L;
-
     /**
      * 岗位序号
      */

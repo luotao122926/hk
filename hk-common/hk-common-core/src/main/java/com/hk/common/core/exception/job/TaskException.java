@@ -6,8 +6,6 @@ package com.hk.common.core.exception.job;
  * @author hk
  */
 public class TaskException extends Exception {
-    private static final long serialVersionUID = 1L;
-
     private Code code;
 
     public TaskException(String msg, Code code) {

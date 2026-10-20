@@ -20,7 +20,7 @@ public interface OrganizationMapper extends BatchMapper<Organization> {
     /**
      * 鏍规嵁鏉′欢鏌ヨ缁勭粐鍒楄〃銆?     *
      *
-     * @param organization 鏌ヨ鏉′欢
+     * @param query 查询条件
      * @return 缁勭粐淇℃伅鍒楄〃
      */
     List<OrganizationVO> selectOrganizationList(OrganizationDTO query);

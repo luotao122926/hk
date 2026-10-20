@@ -18,7 +18,7 @@ public interface WarehouseMapper extends BatchMapper<Warehouse> {
     /**
      * 鏍规嵁鏉′欢鏌ヨ浠撳簱鍒楄〃銆?     *
      *
-     * @param warehouse 鏌ヨ鏉′欢
+     * @param query 查询条件
      * @return 浠撳簱淇℃伅鍒楄〃
      */
     List<WarehouseVO> selectWarehouseList(WarehouseDTO query);

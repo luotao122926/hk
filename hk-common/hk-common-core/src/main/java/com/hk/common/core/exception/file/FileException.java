@@ -8,8 +8,6 @@ import com.hk.common.core.exception.base.BaseException;
  * @author hk
  */
 public class FileException extends BaseException {
-    private static final long serialVersionUID = 1L;
-
     public FileException(String code, Object[] args, String msg) {
         super("hk-file", code, args, msg);
     }

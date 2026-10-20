@@ -13,8 +13,6 @@ import lombok.Setter;
 @Setter
 public class ConfigVO extends BaseVO {
 
-    private static final long serialVersionUID = 1L;
-
     /**
      * 参数主键
      */

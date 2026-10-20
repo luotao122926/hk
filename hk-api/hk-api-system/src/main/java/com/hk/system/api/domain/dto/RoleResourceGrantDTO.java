@@ -16,8 +16,6 @@ import java.util.List;
 @Getter
 @Setter
 public class RoleResourceGrantDTO implements Serializable {
-    private static final long serialVersionUID = 1L;
-
     /**
      * 系统标识。
      */

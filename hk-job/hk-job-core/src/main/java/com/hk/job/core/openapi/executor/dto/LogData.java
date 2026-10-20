@@ -6,8 +6,6 @@ import java.io.Serializable;
  * Created by xuxueli on 17/3/23.
  */
 public class LogData implements Serializable {
-    private static final long serialVersionUID = 42L;
-
     private int fromLineNum;
     private int toLineNum;
     private String logContent;

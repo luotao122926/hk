@@ -6,8 +6,6 @@ package com.hk.common.core.exception;
  * @author hk
  */
 public final class ServiceException extends RuntimeException {
-    private static final long serialVersionUID = 1L;
-
     /**
      * 错误码
      */

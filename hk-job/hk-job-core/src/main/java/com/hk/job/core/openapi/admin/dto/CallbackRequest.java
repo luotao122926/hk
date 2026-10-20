@@ -4,8 +4,6 @@ import java.io.Serializable;
 import java.util.List;
 
 public class CallbackRequest implements Serializable {
-    private static final long serialVersionUID = 42L;
-
     private List<CallbackData> callbackList;
 
     public CallbackRequest() {

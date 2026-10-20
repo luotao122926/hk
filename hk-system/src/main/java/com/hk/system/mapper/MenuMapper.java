@@ -17,7 +17,7 @@ public interface MenuMapper extends BatchMapper<Menu> {
     /**
      * 查询系统菜单列表
      *
-     * @param menu 菜单信息
+     * @param query 菜单信息
      * @return 菜单列表
      */
     List<Menu> selectMenuList(MenuDTO query);
@@ -57,12 +57,6 @@ public interface MenuMapper extends BatchMapper<Menu> {
     List<Long> selectMenuListByRoleId(@Param("roleId") Long roleId, @Param("menuCheckStrictly") boolean menuCheckStrictly);
 
     /**
-     * 根据菜单ID查询信息
-     *
-     * @param menuId 菜单ID
-     * @return 菜单信息
-     */
-    /**
      * 是否存在菜单子节点
      *
      * @param menuId 菜单ID
@@ -71,24 +65,12 @@ public interface MenuMapper extends BatchMapper<Menu> {
     int hasChildByMenuId(Long menuId);
 
     /**
-     * 新增菜单信息
-     *
-     * @param menu 菜单信息
-     * @return 结果
-     */
-    /**
      * 保存菜单排序
      *
      * @param menu 菜单信息
      */
     void updateMenuSort(Menu menu);
 
-    /**
-     * 删除菜单管理信息
-     *
-     * @param menuId 菜单ID
-     * @return 结果
-     */
     /**
      * 校验菜单名称是否唯一
      *

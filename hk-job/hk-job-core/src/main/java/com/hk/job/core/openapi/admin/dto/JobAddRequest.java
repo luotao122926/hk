@@ -6,8 +6,6 @@ import java.io.Serializable;
  * request DTO for adding a new job
  */
 public class JobAddRequest implements Serializable {
-    private static final long serialVersionUID = 42L;
-
     private int jobGroup;
     private String name;
 

@@ -18,11 +18,6 @@ import java.time.LocalDateTime;
 public class ItemVO extends BaseVO {
 
     /**
-     * 序列化版本号。
-     */
-    private static final long serialVersionUID = 1L;
-
-    /**
      * 物料标识。
      */
     private Long id;

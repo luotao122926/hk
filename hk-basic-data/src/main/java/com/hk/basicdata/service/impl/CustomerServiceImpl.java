@@ -10,6 +10,7 @@ import com.hk.common.core.mybatis.service.BaseServiceImpl;
 import com.hk.common.core.utils.StringUtils;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Arrays;
 import java.util.List;
@@ -33,7 +34,7 @@ public class CustomerServiceImpl extends BaseServiceImpl<CustomerMapper, Custome
     /**
      * 根据条件查询客户列表。
      *
-     * @param customer 查询条件
+     * @param query 查询条件
      * @return 客户信息列表
      */
     @Override
@@ -44,7 +45,7 @@ public class CustomerServiceImpl extends BaseServiceImpl<CustomerMapper, Custome
     /**
      * 校验客户编码是否唯一。
      *
-     * @param customer 客户信息
+     * @param dto 客户信息
      * @return 唯一时返回 true
      */
     @Override
@@ -64,6 +65,7 @@ public class CustomerServiceImpl extends BaseServiceImpl<CustomerMapper, Custome
      * @return 删除的数据量
      */
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public int deleteCustomerByIds(Long[] ids) {
         return removeBatchByIds(Arrays.asList(ids)) ? ids.length : 0;
     }

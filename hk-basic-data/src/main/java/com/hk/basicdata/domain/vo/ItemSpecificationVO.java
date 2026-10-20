@@ -15,11 +15,6 @@ import lombok.Setter;
 public class ItemSpecificationVO extends BaseVO {
 
     /**
-     * 序列化版本号。
-     */
-    private static final long serialVersionUID = 1L;
-
-    /**
      * 物料规格标识。
      */
     private Long id;
