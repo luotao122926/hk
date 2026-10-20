@@ -21,11 +21,6 @@ import java.time.LocalDateTime;
 public class IntegrationAuthDefinitionVO extends BaseVO {
 
     /**
-     * 序列化版本标识。
-     */
-    private static final long serialVersionUID = 1L;
-
-    /**
      * 鉴权配置标识。
      */
     private Long id;

@@ -74,6 +74,9 @@ SysSystemVO selectSystemById(Long systemId);
 
 ## 实体、DTO 和 VO 注释
 
+项目对象类直接实现 `Serializable`，或通过父类、父接口继承序列化能力时，不显式声明 `serialVersionUID`。
+此规则同样适用于基础对象、请求/响应对象、VO、内嵌类和异常类；删除该字段时一并清理其专属注释及无用的 `@Serial` 注解和导入。
+
 实体、DTO、VO、请求对象、响应对象和嵌套数据模型中的每个属性都必须单独添加中文 JavaDoc，说明业务含义，不得只描述 Java 类型，每一个属性注释上面必须空一行：
 
 ```java

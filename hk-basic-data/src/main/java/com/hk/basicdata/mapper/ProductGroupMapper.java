@@ -20,7 +20,7 @@ public interface ProductGroupMapper extends BatchMapper<ProductGroup> {
     /**
      * 鏍规嵁鏉′欢鏌ヨ浜у搧缁勫垪琛ㄣ€?     *
      *
-     * @param productGroup 鏌ヨ鏉′欢
+     * @param query 查询条件
      * @return 浜у搧缁勪俊鎭垪琛?
      */
     List<ProductGroupVO> selectProductGroupList(ProductGroupDTO query);

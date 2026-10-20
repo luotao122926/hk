@@ -15,11 +15,6 @@ import lombok.Setter;
 public class CalculationRuleInputVO extends BaseVO {
 
     /**
-     * 序列化版本号。
-     */
-    private static final long serialVersionUID = 1L;
-
-    /**
      * 输入参数标识。
      */
     private Long inputId;

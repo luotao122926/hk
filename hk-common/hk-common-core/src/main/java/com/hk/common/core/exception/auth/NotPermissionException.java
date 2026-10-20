@@ -8,8 +8,6 @@ import org.apache.commons.lang3.StringUtils;
  * @author hk
  */
 public class NotPermissionException extends RuntimeException {
-    private static final long serialVersionUID = 1L;
-
     public NotPermissionException(String permission) {
         super(permission);
     }

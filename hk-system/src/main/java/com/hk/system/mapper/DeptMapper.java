@@ -30,12 +30,6 @@ public interface DeptMapper extends BatchMapper<Dept> {
     List<Long> selectDeptListByRoleId(@Param("roleId") Long roleId, @Param("deptCheckStrictly") boolean deptCheckStrictly);
 
     /**
-     * 根据部门ID查询信息
-     *
-     * @param deptId 部门ID
-     * @return 部门信息
-     */
-    /**
      * 根据ID查询所有子部门
      *
      * @param deptId 部门ID
@@ -76,12 +70,6 @@ public interface DeptMapper extends BatchMapper<Dept> {
      */
     Dept checkDeptNameUnique(@Param("deptName") String deptName, @Param("parentId") Long parentId);
 
-    /**
-     * 新增部门信息
-     *
-     * @param dept 部门信息
-     * @return 结果
-     */
     /**
      * 修改所在部门正常状态
      *

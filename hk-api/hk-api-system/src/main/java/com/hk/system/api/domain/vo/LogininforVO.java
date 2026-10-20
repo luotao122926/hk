@@ -15,8 +15,6 @@ import java.util.Date;
 @Getter
 @Setter
 public class LogininforVO extends BaseVO {
-    private static final long serialVersionUID = 1L;
-
     /**
      * 登录日志标识。
      */

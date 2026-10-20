@@ -17,8 +17,6 @@ import java.util.List;
 @Setter
 public class PermissionResource implements Serializable {
 
-    private static final long serialVersionUID = 1L;
-
     /**
      * 登录用户可见的系统资源。
      */
@@ -33,8 +31,6 @@ public class PermissionResource implements Serializable {
     @Getter
     @Setter
     public static class SystemResource implements Serializable {
-
-        private static final long serialVersionUID = 1L;
 
         /**
          * 系统标识。
@@ -86,8 +82,6 @@ public class PermissionResource implements Serializable {
     @Getter
     @Setter
     public static class MenuResource implements Serializable {
-        private static final long serialVersionUID = 1L;
-
         /**
          * 菜单标识。
          */
@@ -138,8 +132,6 @@ public class PermissionResource implements Serializable {
     @Getter
     @Setter
     public static class PageResource implements Serializable {
-        private static final long serialVersionUID = 1L;
-
         /**
          * 页面标识。
          */
@@ -210,8 +202,6 @@ public class PermissionResource implements Serializable {
     @Getter
     @Setter
     public static class BtnResource implements Serializable {
-        private static final long serialVersionUID = 1L;
-
         /**
          * 按钮标识。
          */
@@ -237,8 +227,6 @@ public class PermissionResource implements Serializable {
     @Getter
     @Setter
     public static class ColumnResource implements Serializable {
-        private static final long serialVersionUID = 1L;
-
         /**
          * 页面列标识。
          */

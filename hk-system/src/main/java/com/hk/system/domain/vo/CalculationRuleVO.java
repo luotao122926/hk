@@ -18,11 +18,6 @@ import java.util.List;
 public class CalculationRuleVO extends BaseVO {
 
     /**
-     * 序列化版本号。
-     */
-    private static final long serialVersionUID = 1L;
-
-    /**
      * 计算规则标识。
      */
     private Long ruleId;

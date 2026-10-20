@@ -6,8 +6,6 @@ package com.hk.common.core.exception;
  * @author hk
  */
 public class PreAuthorizeException extends RuntimeException {
-    private static final long serialVersionUID = 1L;
-
     public PreAuthorizeException() {
     }
 }

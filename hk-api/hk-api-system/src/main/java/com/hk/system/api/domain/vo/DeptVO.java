@@ -18,11 +18,6 @@ import java.util.List;
 public class DeptVO extends BaseVO {
 
     /**
-     * 序列化版本号。
-     */
-    private static final long serialVersionUID = 1L;
-
-    /**
      * 部门标识。
      */
     private Long deptId;

@@ -39,7 +39,6 @@ public class WechatWorkWebhookMessageClient implements ThirdPartyMessageClient {
     /**
      * 创建企业微信机器人客户端。
      *
-     * @param restClient HTTP 客户端
      * @param properties 企业微信配置
      */
     public WechatWorkWebhookMessageClient(

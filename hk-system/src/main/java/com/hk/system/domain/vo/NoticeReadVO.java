@@ -18,11 +18,6 @@ import java.util.Date;
 public class NoticeReadVO extends BaseVO {
 
     /**
-     * 序列化版本号。
-     */
-    private static final long serialVersionUID = 1L;
-
-    /**
      * 主键
      */
     private Long readId;

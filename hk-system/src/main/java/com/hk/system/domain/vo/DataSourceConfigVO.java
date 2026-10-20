@@ -15,11 +15,6 @@ import lombok.Setter;
 public class DataSourceConfigVO extends BaseVO {
 
     /**
-     * 序列化版本号。
-     */
-    private static final long serialVersionUID = 1L;
-
-    /**
      * 配置标识。
      */
     private Long id;

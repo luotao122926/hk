@@ -28,14 +28,14 @@ public interface IDeptService extends IService<Dept> {
      */
     List<TreeSelect> selectDeptTreeList(Dept dept);
 
-    List<Dept> buildDeptTree(List<Dept> depts);
-
     /**
      * 构建前端所需要树结构
      *
      * @param depts 部门列表
      * @return 树结构列表
      */
+    List<Dept> buildDeptTree(List<Dept> depts);
+
     /**
      * 构建前端所需要下拉树结构
      *

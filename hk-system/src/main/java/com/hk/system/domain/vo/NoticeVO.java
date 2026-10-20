@@ -16,11 +16,6 @@ import lombok.Setter;
 public class NoticeVO extends BaseVO {
 
     /**
-     * 序列化版本号。
-     */
-    private static final long serialVersionUID = 1L;
-
-    /**
      * 公告ID
      */
     private Long noticeId;

@@ -19,7 +19,7 @@ public interface ProductGroupSpecificationMapper extends BatchMapper<ProductGrou
     /**
      * 鏍规嵁鏉′欢鏌ヨ浜у搧缁勮鏍煎垪琛ㄣ€?     *
      *
-     * @param productGroupSpecification 鏌ヨ鏉′欢
+     * @param query 查询条件
      * @return 浜у搧缁勮鏍煎垪琛?
      */
     List<ProductGroupSpecificationVO> selectProductGroupSpecificationList(

@@ -19,7 +19,7 @@ public interface ProductionLineMapper extends BatchMapper<ProductionLine> {
     /**
      * 鏍规嵁鏉′欢鏌ヨ浜х嚎鍒楄〃銆?     *
      *
-     * @param productionLine 鏌ヨ鏉′欢
+     * @param query 查询条件
      * @return 浜х嚎淇℃伅鍒楄〃
      */
     List<ProductionLineVO> selectProductionLineList(ProductionLineDTO query);

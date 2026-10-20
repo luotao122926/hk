@@ -6,7 +6,6 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.hk.common.core.constant.HttpStatus;
 
-import java.io.Serial;
 import java.io.Serializable;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -40,11 +39,6 @@ public class AjaxResult<T> implements Serializable {
      * 数据对象
      */
     public static final String DATA_TAG = "data";
-    /**
-     * 序列化版本号。
-     */
-    @Serial
-    private static final long serialVersionUID = 1L;
     /**
      * 响应状态码。
      */

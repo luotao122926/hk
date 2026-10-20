@@ -6,8 +6,6 @@ package com.hk.common.core.exception;
  * @author hk
  */
 public class CaptchaException extends RuntimeException {
-    private static final long serialVersionUID = 1L;
-
     public CaptchaException(String msg) {
         super(msg);
     }

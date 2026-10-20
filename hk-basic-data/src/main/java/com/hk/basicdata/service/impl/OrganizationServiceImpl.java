@@ -1,5 +1,6 @@
 package com.hk.basicdata.service.impl;
 
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.hk.basicdata.convert.OrganizationConvert;
 import com.hk.basicdata.domain.Organization;
 import com.hk.basicdata.domain.dto.OrganizationDTO;
@@ -7,10 +8,12 @@ import com.hk.basicdata.domain.vo.OrganizationVO;
 import com.hk.basicdata.mapper.OrganizationMapper;
 import com.hk.basicdata.service.IOrganizationService;
 import com.hk.common.core.exception.ServiceException;
+import com.hk.common.core.mybatis.mapper.BatchMapper;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
 import com.hk.common.core.utils.StringUtils;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
 import java.util.function.Function;
@@ -40,8 +43,51 @@ public class OrganizationServiceImpl extends BaseServiceImpl<OrganizationMapper,
      */
     @Override
     public List<OrganizationVO> selectOrganizationList(OrganizationDTO query) {
-        return queryWithDataPermission(OrganizationMapper.class, "selectOrganizationList",
+        List<OrganizationVO> rows = queryWithDataPermission(OrganizationMapper.class, "selectOrganizationList",
                 () -> organizationMapper.selectOrganizationList(query));
+        return invoke(rows, true);
+    }
+
+    /**
+     * 批量组装直接上级组织，根据参数决定关联查询是否执行当前页面的数据权限过滤。
+     * 只补全一层上级，不递归加载祖先，避免循环关联。
+     * 无权限或不存在的关联对象返回空，保留原集合、顺序及分页信息。
+     *
+     * @param rows 已经过主查询权限过滤的列表数据
+     * @param dataPermission 是否对关联查询启用数据权限过滤
+     * @return 完成关联组装的原集合
+     */
+    @Override
+    protected List<OrganizationVO> invoke(List<OrganizationVO> rows, boolean dataPermission) {
+        if (rows == null || rows.isEmpty()) {
+            return rows;
+        }
+        Set<Long> ids = new LinkedHashSet<>();
+        for (OrganizationVO row : rows) {
+            if (row.getParentId() != null && row.getParentId() > 0L) {
+                ids.add(row.getParentId());
+            }
+        }
+        List<Long> relatedIds = new ArrayList<>(ids);
+        Map<Long, OrganizationVO> relatedById = new HashMap<>();
+        for (int offset = 0; offset < relatedIds.size(); offset += BatchMapper.DEFAULT_BATCH_SIZE) {
+            List<Long> batch = relatedIds.subList(offset,
+                    Math.min(offset + BatchMapper.DEFAULT_BATCH_SIZE, relatedIds.size()));
+            List<Organization> related;
+            if (dataPermission) {
+                related = queryWithDataPermission(OrganizationMapper.class, "selectList",
+                        () -> organizationMapper.selectList(Wrappers.<Organization>lambdaQuery().in(Organization::getId, batch)));
+            } else {
+                related = organizationMapper.selectList(Wrappers.<Organization>lambdaQuery().in(Organization::getId, batch));
+            }
+            for (Organization record : related) {
+                relatedById.put(record.getId(), organizationConvert.toVo(record));
+            }
+        }
+        for (OrganizationVO row : rows) {
+            row.setParent(relatedById.get(row.getParentId()));
+        }
+        return rows;
     }
 
     /**
@@ -57,7 +103,7 @@ public class OrganizationServiceImpl extends BaseServiceImpl<OrganizationMapper,
     /**
      * 校验组织代码是否唯一。
      *
-     * @param organization 组织信息
+     * @param dto 组织信息
      * @return 唯一时返回 true
      */
     @Override
@@ -107,6 +153,7 @@ public class OrganizationServiceImpl extends BaseServiceImpl<OrganizationMapper,
      * @return 删除的数据量
      */
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public int deleteOrganizationByIds(Long[] ids) {
         List<Long> organizationIds = Arrays.asList(ids);
         if (organizationMapper.countChildrenByParentIds(organizationIds) > 0) {

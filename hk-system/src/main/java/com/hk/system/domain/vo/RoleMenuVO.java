@@ -17,11 +17,6 @@ import lombok.Setter;
 public class RoleMenuVO extends BaseVO {
 
     /**
-     * 序列化版本号。
-     */
-    private static final long serialVersionUID = 1L;
-
-    /**
      * 角色ID
      */
     private Long roleId;

@@ -13,8 +13,6 @@ import lombok.Setter;
 @Getter
 @Setter
 public class DictTypeVO extends BaseVO {
-    private static final long serialVersionUID = 1L;
-
     /**
      * 字典类型标识。
      */

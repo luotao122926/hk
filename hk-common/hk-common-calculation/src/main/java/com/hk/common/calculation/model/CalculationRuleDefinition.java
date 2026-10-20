@@ -3,7 +3,6 @@ package com.hk.common.calculation.model;
 import lombok.Getter;
 import lombok.Setter;
 
-import java.io.Serial;
 import java.io.Serializable;
 import java.util.List;
 
@@ -16,12 +15,6 @@ import java.util.List;
 @Getter
 @Setter
 public class CalculationRuleDefinition implements Serializable {
-
-    /**
-     * 序列化版本号。
-     */
-    @Serial
-    private static final long serialVersionUID = 1L;
 
     /**
      * 规则编码。

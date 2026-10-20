@@ -15,8 +15,6 @@ import lombok.Setter;
 @Setter
 public class RoleVO extends BaseVO {
 
-    private static final long serialVersionUID = 1L;
-
     /**
      * 角色标识。
      */

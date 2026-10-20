@@ -34,7 +34,7 @@ public interface IWarehouseService extends IService<Warehouse> {
     /**
      * 校验并补全所属组织信息。
      *
-     * @param dto 仓库信息
+     * @param warehouse 仓库信息
      */
     void normalizeOrganization(Warehouse warehouse);
 

@@ -35,7 +35,7 @@ public interface IProductGroupSpecificationService extends IService<ProductGroup
     /**
      * 校验并补全产品组信息。
      *
-     * @param dto 产品组规格
+     * @param productGroupSpecification 产品组规格
      */
     void normalizeProductGroup(ProductGroupSpecification productGroupSpecification);
 

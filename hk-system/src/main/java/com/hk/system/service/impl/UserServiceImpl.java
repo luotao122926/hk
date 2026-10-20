@@ -376,14 +376,10 @@ public class UserServiceImpl extends BaseServiceImpl<UserMapper, User, UserVO> i
     }
 
     /**
-     * 新增用户角色信息
-     *
-     * @param user 用户对象
-     */
-    /**
      * 新增用户岗位信息
      *
-     * @param user 用户对象
+     * @param userId 用户标识
+     * @param posts 岗位标识数组
      */
     public void insertUserPost(Long userId, Long[] posts) {
         if (StringUtils.isNotEmpty(posts)) {

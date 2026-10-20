@@ -468,7 +468,7 @@ public class StringUtils extends org.apache.commons.lang3.StringUtils {
      * 不区分大小写地检查一个字符串是否以指定前缀开头。
      *
      * @param str    待检查的字符串
-     * @param 要查找的前缀
+     * @param prefix 要查找的前缀
      * @return 结果
      */
     public static boolean startsWithIgnoreCase(final CharSequence str, final CharSequence prefix) {

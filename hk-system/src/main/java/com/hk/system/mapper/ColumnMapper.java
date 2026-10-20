@@ -30,12 +30,6 @@ public interface ColumnMapper extends BatchMapper<Column> {
     List<Column> selectColumnAll();
 
     /**
-     * 根据列标识查询页面固定列。
-     *
-     * @param columnId 列标识
-     * @return 页面固定列，不存在时返回空
-     */
-    /**
      * 将待删除列的直接子节点调整为顶层节点。
      *
      * @param columnIds 待删除列标识数组

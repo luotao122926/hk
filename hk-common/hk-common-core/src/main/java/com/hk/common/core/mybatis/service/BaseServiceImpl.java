@@ -43,11 +43,13 @@ public abstract class BaseServiceImpl<M extends BatchMapper<T>, T, V> extends Se
      * 业务子类按需重写，在主查询完成后显式调用，批量查询关联记录并回填到 VO。
      * 重写时应保留原集合实例、顺序及分页信息，不在循环中逐条查询数据库。
      * 此方法仅补充关联数据，不替代主查询的数据权限过滤。
+     * 子类应根据 dataPermission 决定关联查询是否调用 queryWithDataPermission。
      *
      * @param rows 当前业务查询返回的 VO 集合
+     * @param dataPermission 是否对关联查询启用数据权限过滤
      * @return 完成关联数据组装的 VO 集合，默认原样返回
      */
-    protected List<V> invoke(List<V> rows) {
+    protected List<V> invoke(List<V> rows, boolean dataPermission) {
         return rows;
     }
 

@@ -15,11 +15,6 @@ import lombok.Setter;
 public class OrganizationVO extends BaseVO {
 
     /**
-     * 序列化版本号。
-     */
-    private static final long serialVersionUID = 1L;
-
-    /**
      * 组织标识。
      */
     private Long id;

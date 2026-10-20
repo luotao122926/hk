@@ -16,11 +16,6 @@ import lombok.Setter;
 public class PageBtnVO extends PageBtn {
 
     /**
-     * 序列化版本号。
-     */
-    private static final long serialVersionUID = 1L;
-
-    /**
      * 关联系统。
      */
     private SystemVO system;

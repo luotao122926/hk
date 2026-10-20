@@ -18,11 +18,6 @@ import java.time.LocalDateTime;
 public class ToolVO extends BaseVO {
 
     /**
-     * 序列化版本号。
-     */
-    private static final long serialVersionUID = 1L;
-
-    /**
      * 工具标识。
      */
     private Long id;
