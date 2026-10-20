@@ -22,8 +22,11 @@
 
 ## Service 实现
 
-- 实现类使用 `XxxServiceImpl` 命名，继承项目公共 `BaseServiceImpl<M, T>` 并实现对应 Service 接口；不得直接继承
+- 实现类使用 `XxxServiceImpl` 命名，继承项目公共 `BaseServiceImpl<M, T, V>` 并实现对应 Service 接口；不得直接继承
   MyBatis-Plus `ServiceImpl`。
+- `T` 为数据库实体，`V` 为当前业务查询的 VO；没有查询 VO 的内部持久化服务使用 `Void`，不得为占位创建新 VO。
+- 关联数据组装通过重写 `assembleRelatedData(List<V> rows)` 实现，基类默认返回原集合；需要组装的查询方法在主查询结束后显式调用。
+  子类负责批量查询关联数据并回填，保留原集合、顺序及分页信息，不在循环中逐条查询，不以组装替代主查询的数据权限过滤。
 - 列表方法委托 Mapper；简单的 `getById`、`save`、`updateById` 和批量删除直接使用公共方法。
 - 唯一性检查沿用项目已有常量和比较方式；删除前发现引用或保护记录时抛出中文 `ServiceException`。
 - 多行新增、复制、迁移和同步先批量查询并在内存收集实体，再按实体类型调用一次批量新增；禁止在集合循环中逐条访问 Mapper。

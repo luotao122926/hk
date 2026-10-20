@@ -38,7 +38,7 @@ import java.util.stream.Collectors;
  */
 @Service
 @DS("")
-public class DataScopeServiceImpl extends BaseServiceImpl<DataScopeMapper, DataScope>
+public class DataScopeServiceImpl extends BaseServiceImpl<DataScopeMapper, DataScope, DataScopeVO>
         implements IDataScopeService {
 
     @Resource

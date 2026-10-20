@@ -24,7 +24,7 @@ import java.util.Locale;
  */
 @Service
 public class AlgorithmExecutionConfigServiceImpl
-        extends BaseServiceImpl<AlgorithmExecutionConfigMapper, AlgorithmExecutionConfig>
+        extends BaseServiceImpl<AlgorithmExecutionConfigMapper, AlgorithmExecutionConfig, Void>
         implements IAlgorithmExecutionConfigService {
 
     /**

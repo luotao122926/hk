@@ -25,7 +25,7 @@ import java.util.List;
  */
 @Service
 public class ProductGroupSpecificationServiceImpl
-        extends BaseServiceImpl<ProductGroupSpecificationMapper, ProductGroupSpecification>
+        extends BaseServiceImpl<ProductGroupSpecificationMapper, ProductGroupSpecification, ProductGroupSpecificationVO>
         implements IProductGroupSpecificationService {
 
     @Resource

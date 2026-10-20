@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.hk.common.core.constant.UserConstants;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
+import com.hk.system.domain.vo.DataSourceConfigVO;
 import com.hk.common.core.utils.StringUtils;
 import com.hk.common.datasource.model.TenantDataSourceConfig;
 import com.hk.common.datasource.service.TenantRuntimeDataSourceManager;
@@ -28,7 +29,7 @@ import java.util.Objects;
  */
 @Service
 public class DataSourceConfigServiceImpl
-        extends BaseServiceImpl<DataSourceConfigMapper, DataSourceConfig>
+        extends BaseServiceImpl<DataSourceConfigMapper, DataSourceConfig, DataSourceConfigVO>
         implements IDataSourceConfigService {
 
     /**

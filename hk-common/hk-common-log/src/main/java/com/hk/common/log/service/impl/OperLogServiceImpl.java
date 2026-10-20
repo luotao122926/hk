@@ -18,7 +18,7 @@ import java.util.List;
  * @date 2026-09-02 00:00:00
  */
 @Service
-public class OperLogServiceImpl extends BaseServiceImpl<OperLogMapper, OperLog> implements IOperLogService {
+public class OperLogServiceImpl extends BaseServiceImpl<OperLogMapper, OperLog, OperLogVO> implements IOperLogService {
 
     @Resource
     private OperLogMapper operLogMapper;

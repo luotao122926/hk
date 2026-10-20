@@ -21,7 +21,7 @@ import java.util.List;
  * @date 2026-08-18 00:00:00
  */
 @Service
-public class ProductionLineServiceImpl extends BaseServiceImpl<ProductionLineMapper, ProductionLine>
+public class ProductionLineServiceImpl extends BaseServiceImpl<ProductionLineMapper, ProductionLine, ProductionLineVO>
         implements IProductionLineService {
 
     @Resource

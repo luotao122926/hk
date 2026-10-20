@@ -3,6 +3,7 @@ package com.hk.system.service.impl;
 import com.hk.common.core.constant.UserConstants;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
+import com.hk.system.api.domain.vo.DeptVO;
 import com.hk.common.core.text.Convert;
 import com.hk.common.core.utils.SpringUtils;
 import com.hk.common.core.utils.StringUtils;
@@ -29,7 +30,7 @@ import java.util.stream.Collectors;
  * @date 2026-10-15 17:07:00
  */
 @Service
-public class DeptServiceImpl extends BaseServiceImpl<DeptMapper, Dept> implements IDeptService {
+public class DeptServiceImpl extends BaseServiceImpl<DeptMapper, Dept, DeptVO> implements IDeptService {
     @Resource
     private DeptMapper deptMapper;
 

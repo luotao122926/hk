@@ -1,6 +1,7 @@
 package com.hk.system.service.impl;
 
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
+import com.hk.system.domain.vo.BtnVO;
 import com.hk.system.domain.Btn;
 import com.hk.system.mapper.BtnMapper;
 import com.hk.system.mapper.PageBtnMapper;
@@ -20,7 +21,7 @@ import java.util.List;
  * @date 2026-08-19 10:50:00
  */
 @Service
-public class BtnServiceImpl extends BaseServiceImpl<BtnMapper, Btn> implements IBtnService {
+public class BtnServiceImpl extends BaseServiceImpl<BtnMapper, Btn, BtnVO> implements IBtnService {
 
     @Resource
     private BtnMapper btnMapper;

@@ -41,7 +41,7 @@ import java.util.stream.Collectors;
  */
 @Service
 @Slf4j
-public class CalculationRuleServiceImpl extends BaseServiceImpl<CalculationRuleMapper, CalculationRule>
+public class CalculationRuleServiceImpl extends BaseServiceImpl<CalculationRuleMapper, CalculationRule, CalculationRuleVO>
         implements ICalculationRuleService, ApplicationRunner {
 
     /**

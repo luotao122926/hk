@@ -22,7 +22,7 @@ import static com.hk.common.message.core.constant.MessageCoreConstants.*;
  * @date 2026-08-31 00:00:00
  */
 @Service
-public class MessageConsumeServiceImpl extends BaseServiceImpl<MessageConsumeMapper, MessageConsume>
+public class MessageConsumeServiceImpl extends BaseServiceImpl<MessageConsumeMapper, MessageConsume, Void>
         implements IMessageConsumeService {
 
     @Resource

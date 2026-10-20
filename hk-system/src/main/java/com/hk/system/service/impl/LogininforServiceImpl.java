@@ -1,6 +1,7 @@
 package com.hk.system.service.impl;
 
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
+import com.hk.system.api.domain.vo.LogininforVO;
 import com.hk.system.api.domain.dto.LogininforDTO;
 import com.hk.system.domain.Logininfor;
 import com.hk.system.mapper.LogininforMapper;
@@ -17,7 +18,7 @@ import java.util.List;
  * @date 2026-08-26 15:54:35
  */
 @Service
-public class LogininforServiceImpl extends BaseServiceImpl<LogininforMapper, Logininfor> implements ILogininforService {
+public class LogininforServiceImpl extends BaseServiceImpl<LogininforMapper, Logininfor, LogininforVO> implements ILogininforService {
 
     @Resource
     private LogininforMapper logininforMapper;

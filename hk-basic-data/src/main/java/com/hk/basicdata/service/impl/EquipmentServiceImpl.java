@@ -21,7 +21,7 @@ import java.util.List;
  * @date 2026-08-19 10:00:00
  */
 @Service
-public class EquipmentServiceImpl extends BaseServiceImpl<EquipmentMapper, Equipment> implements IEquipmentService {
+public class EquipmentServiceImpl extends BaseServiceImpl<EquipmentMapper, Equipment, EquipmentVO> implements IEquipmentService {
 
     @Resource
     private EquipmentMapper equipmentMapper;

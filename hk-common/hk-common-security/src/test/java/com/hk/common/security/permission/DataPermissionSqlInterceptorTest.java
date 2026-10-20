@@ -1175,7 +1175,7 @@ class DataPermissionSqlInterceptorTest {
      * @author hk
      * @date 2026-10-15 16:00:00
      */
-    private class PermissionService extends BaseServiceImpl<BatchMapper<ItemRow>, ItemRow> {
+    private class PermissionService extends BaseServiceImpl<BatchMapper<ItemRow>, ItemRow, Void> {
 
         /**
          * 返回当前测试使用的会话工厂。

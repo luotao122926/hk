@@ -1,6 +1,7 @@
 package com.hk.system.service.impl;
 
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
+import com.hk.system.domain.vo.UserPreferenceVO;
 import com.hk.system.domain.UserPreference;
 import com.hk.system.mapper.UserPreferenceMapper;
 import com.hk.system.service.IUserPreferenceService;
@@ -15,7 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Service
 public class UserPreferenceServiceImpl
-        extends BaseServiceImpl<UserPreferenceMapper, UserPreference>
+        extends BaseServiceImpl<UserPreferenceMapper, UserPreference, UserPreferenceVO>
         implements IUserPreferenceService {
 
     /**

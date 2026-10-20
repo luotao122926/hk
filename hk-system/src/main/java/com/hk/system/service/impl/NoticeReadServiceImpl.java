@@ -1,6 +1,7 @@
 package com.hk.system.service.impl;
 
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
+import com.hk.system.domain.vo.NoticeReadVO;
 import com.hk.system.domain.Notice;
 import com.hk.system.domain.NoticeRead;
 import com.hk.system.mapper.NoticeReadMapper;
@@ -17,7 +18,7 @@ import java.util.Map;
  * @author hk
  */
 @Service
-public class NoticeReadServiceImpl extends BaseServiceImpl<NoticeReadMapper, NoticeRead>
+public class NoticeReadServiceImpl extends BaseServiceImpl<NoticeReadMapper, NoticeRead, NoticeReadVO>
         implements INoticeReadService {
     @Resource
     private NoticeReadMapper noticeReadMapper;

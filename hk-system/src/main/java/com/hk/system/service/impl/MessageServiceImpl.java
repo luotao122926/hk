@@ -37,7 +37,7 @@ import static com.hk.common.message.core.constant.MessageCoreConstants.CONSUME_S
  * @date 2026-07-29 16:20:00
  */
 @Service
-public class MessageServiceImpl extends BaseServiceImpl<MessageTemplateMapper, MessageTemplate>
+public class MessageServiceImpl extends BaseServiceImpl<MessageTemplateMapper, MessageTemplate, MessageTemplateVO>
         implements IMessageService {
     /**
      * 模板数据访问接口。

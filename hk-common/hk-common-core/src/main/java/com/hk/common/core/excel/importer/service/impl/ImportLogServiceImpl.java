@@ -20,7 +20,7 @@ import java.util.List;
  * @date 2026-08-31 10:00:00
  */
 @Service
-public class ImportLogServiceImpl extends BaseServiceImpl<ImportLogMapper, ImportLog> implements ImportLogService {
+public class ImportLogServiceImpl extends BaseServiceImpl<ImportLogMapper, ImportLog, ImportLogVO> implements ImportLogService {
 
     /**
      * 错误日志最大保存长度。
