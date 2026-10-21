@@ -13983,25 +13983,6 @@ SELECT 1057,
 INSERT INTO `sys_column` (`column_id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
                           `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
                           `update_time`, `remark`)
-SELECT 1058,
-       2079,
-       0,
-       'virtualPart',
-       '是否虚拟件',
-       'BOOLEAN',
-       NULL,
-       NULL,
-       7,
-       '0',
-       'system',
-       '2026-08-26 15:30:58',
-       'system',
-       '2026-08-26 15:30:58',
-       '标准BOM数据页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `column_id` <=> 1058);
-
-INSERT INTO `sys_column` (`column_id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
-                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
-                          `update_time`, `remark`)
 SELECT 1060,
        2106,
        0,
@@ -18941,5 +18922,19 @@ SELECT 105,
 INSERT INTO `sys_system_menu` (`system_id`, `menu_id`)
 SELECT 105,
        2086 WHERE NOT EXISTS (SELECT 1 FROM `sys_system_menu` WHERE `system_id` <=> 105 AND `menu_id` <=> 2086);
+
+-- 2026-10-20：BOM 删除虚拟件字段，同步清理历史列配置、角色列授权与字段过滤规则。
+DELETE rule FROM sys_data_scope_column rule
+INNER JOIN sys_page page ON page.page_id = rule.page_id
+WHERE page.path = 'ibp/standard-bom-data' AND rule.field_code = 'virtualPart';
+
+DELETE relation FROM sys_role_column relation
+INNER JOIN sys_column col ON col.column_id = relation.column_id
+INNER JOIN sys_page page ON page.page_id = col.page_id
+WHERE page.path = 'ibp/standard-bom-data' AND col.column_code = 'virtualPart';
+
+DELETE col FROM sys_column col
+INNER JOIN sys_page page ON page.page_id = col.page_id
+WHERE page.path = 'ibp/standard-bom-data' AND col.column_code = 'virtualPart';
 
 COMMIT;

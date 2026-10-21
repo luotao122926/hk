@@ -1,5 +1,6 @@
 -- 10_基础数据兼容最终表结构
 -- 来源：MySQL 实际库 hk，快照日期 2026-10-16。
+-- 2026-10-20：已执行并同步 bom 删除 virtual_part 字段。
 -- 仅用于空库初始化；IF NOT EXISTS 不会升级已存在的表结构。
 SET NAMES utf8mb4;
 USE
@@ -42,10 +43,6 @@ CREATE TABLE IF NOT EXISTS `bom`
     18,
     6
 ) NOT NULL COMMENT '数量',
-    `virtual_part` char
-(
-    1
-) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '0' COMMENT '是否虚拟件（0否 1是）',
     `version` varchar
 (
     64

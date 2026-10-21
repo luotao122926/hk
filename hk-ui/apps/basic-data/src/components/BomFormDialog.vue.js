@@ -1,5 +1,4 @@
 import {reactive, watch} from 'vue';
-import SystemBooleanSwitch from '../../../system/src/components/SystemBooleanSwitch.vue';
 import BasicDataStatusSwitch from './BasicDataStatusSwitch.vue';
 import BasicDataFormDialog from './BasicDataFormDialog.vue';
 
@@ -7,11 +6,11 @@ const props = defineProps();
 const emit = defineEmits();
 const localModel = reactive({
     materialCode: '', materialName: '', parentMaterialCode: '', parentMaterialName: '',
-    quantity: 1, virtualPart: '0', version: '', status: '0', remark: ''
+    quantity: 1, version: '', status: '0', remark: ''
 });
 watch(() => props.modelValue, value => Object.assign(localModel, {
     id: undefined, materialCode: '', materialName: '', parentMaterialCode: '', parentMaterialName: '',
-    quantity: 1, virtualPart: '0', version: '', status: '0', remark: '', ...value
+    quantity: 1, version: '', status: '0', remark: '', ...value
 }), {immediate: true, deep: true});
 
 function handleSubmit() {
@@ -126,29 +125,6 @@ __VLS_asFunctionalElement(__VLS_elements.input)({
     placeholder: "请输入版本号",
 });
 (__VLS_ctx.localModel.version);
-// @ts-ignore
-[localModel,];
-__VLS_asFunctionalElement(__VLS_elements.label, __VLS_elements.label)({});
-__VLS_asFunctionalElement(__VLS_elements.span, __VLS_elements.span)({});
-/** @type {[typeof SystemBooleanSwitch, ]} */
-;
-// @ts-ignore
-const __VLS_9 = __VLS_asFunctionalComponent(SystemBooleanSwitch, new SystemBooleanSwitch({
-    modelValue: (__VLS_ctx.localModel.virtualPart),
-    activeLabel: "是",
-    activeValue: "1",
-    'aria-label': "是否虚拟件",
-    inactiveLabel: "否",
-    inactiveValue: "0",
-}));
-const __VLS_10 = __VLS_9({
-    modelValue: (__VLS_ctx.localModel.virtualPart),
-    activeLabel: "是",
-    activeValue: "1",
-    'aria-label': "是否虚拟件",
-    inactiveLabel: "否",
-    inactiveValue: "0",
-}, ...__VLS_functionalComponentArgsRest(__VLS_9));
 // @ts-ignore
 [localModel,];
 __VLS_asFunctionalElement(__VLS_elements.label, __VLS_elements.label)({});

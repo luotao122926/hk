@@ -10,7 +10,6 @@
         <result property="parentMaterialCode" column="parent_material_code"/>
         <result property="parentMaterialName" column="parent_material_name"/>
         <result property="quantity" column="quantity"/>
-        <result property="virtualPart" column="virtual_part"/>
         <result property="version" column="version"/>
         <result property="status" column="status"/>
         <result property="createBy" column="create_by"/>
@@ -25,7 +24,7 @@
     <sql id="BomColumns">
         id
         , material_code, material_name, parent_material_code, parent_material_name,
-        quantity, virtual_part, version, status, create_by, create_time, update_by, update_time, remark
+        quantity, version, status, create_by, create_time, update_by, update_time, remark
     </sql>
 
     <sql id="BomVOColumns">
@@ -38,14 +37,14 @@
 
     <sql id="batchInsertColumns">
         material_code
-        , material_name, parent_material_code, parent_material_name, quantity, virtual_part,
+        , material_name, parent_material_code, parent_material_name, quantity,
         version, status, create_by, create_time, update_by, update_time, remark
     </sql>
 
     <sql id="batchInsertValues">
         <foreach collection="list" item="item" separator=",">
             (#{item.materialCode}, #{item.materialName}, #{item.parentMaterialCode},
-            #{item.parentMaterialName}, #{item.quantity}, #{item.virtualPart}, #{item.version},
+            #{item.parentMaterialName}, #{item.quantity}, #{item.version},
             #{item.status}, #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime}, #{item.remark})
         </foreach>
     </sql>
@@ -74,11 +73,6 @@
         quantity = case id
         <foreach collection="list" item="item">
             when #{item.id} then #{item.quantity}
-        </foreach>
-        end,
-        virtual_part = case id
-        <foreach collection="list" item="item">
-            when #{item.id} then #{item.virtualPart}
         </foreach>
         end,
         version = case id
@@ -130,9 +124,6 @@
             </if>
             <if test="quantity != null">
                 and quantity = #{quantity}
-            </if>
-            <if test="virtualPart != null and virtualPart != ''">
-                and virtual_part = #{virtualPart}
             </if>
             <if test="version != null and version != ''">
                 and version like concat('%', #{version}, '%')

@@ -1,5 +1,6 @@
 {
   "snapshot_date": "2026-10-16",
+  "last_partial_update": "2026-10-20：同步 hk、hk-basic 的 bom 字段及 DDL 哈希，删除虚拟件列初始化数据",
   "server": "192.168.164.69",
   "scope": [
     "hk",
@@ -25,7 +26,7 @@
         "10_基础数据兼容",
         "99_历史调度兼容"
       ],
-      "seed_rows": 1230
+      "seed_rows": 1229
     },
     "hk-basic": {
       "tables": 14,
@@ -566,12 +567,12 @@
       "table": "bom",
       "category": "10_基础数据兼容",
       "comment": "标准BOM数据表",
-      "columns": 14,
+      "columns": 13,
       "primary_key": [
         "id"
       ],
       "seed_rows": 0,
-      "ddl_sha256": "e08a94d74a28e66b118cc7f596ec06db9512d98ce003d3207bef240d870a90f4"
+      "ddl_sha256": "29ee30912bd4daa74598d37342b5429fe307e7c2e25a379b0180504f0688944e"
     },
     {
       "database": "hk",
@@ -810,7 +811,7 @@
       "primary_key": [
         "column_id"
       ],
-      "seed_rows": 656,
+      "seed_rows": 655,
       "ddl_sha256": "38858cdf786b82a5d7d89551659f7fee7c2b6d97770ed6f1d676dddb7bfd652e"
     },
     {
@@ -1464,12 +1465,12 @@
       "table": "bom",
       "category": "01_基础主数据",
       "comment": "标准BOM数据表",
-      "columns": 14,
+      "columns": 13,
       "primary_key": [
         "id"
       ],
       "seed_rows": 0,
-      "ddl_sha256": "2c47a6980ff81646331d072e3fad1ff308fe70701a27a70fb996cc227334738d"
+      "ddl_sha256": "a1ae8a2fb84d5c38a0100fb7b88ba124fce88f48640cdcd5820c3d5f8b56e793"
     },
     {
       "database": "hk-basic",

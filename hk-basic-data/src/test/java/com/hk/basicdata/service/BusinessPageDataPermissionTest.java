@@ -39,6 +39,7 @@ import org.springframework.util.ReflectionUtils;
 
 import java.io.InputStream;
 import java.sql.Connection;
+import java.sql.PreparedStatement;
 import java.sql.Statement;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -251,6 +252,97 @@ class BusinessPageDataPermissionTest {
         assertInstanceOf(ServiceException.class, exception.getCause());
         assertEquals("查询表不支持数据权限字段：version", exception.getCause().getMessage());
         assertNull(PageHelper.getLocalPage());
+    }
+
+    /**
+     * 验证版本查询精确匹配并返回全部对应关系，不混入相似版本。
+     *
+     * @throws Exception 隔离数据库初始化或业务查询失败
+     */
+    @Test
+    void selectsAllBomsByExactVersion() throws Exception {
+        initialize("Bom");
+        try (Statement statement = session.getConnection().createStatement()) {
+            statement.execute("update bom set version = case when id in (1,3) then 'V1' else 'V10' end");
+        }
+        BomServiceImpl bomService = (BomServiceImpl) service;
+
+        assertEquals(List.of(1L, 3L), ids(bomService.selectBomListByVersion("V1")).stream().sorted().toList());
+        assertEquals(List.of(2L, 4L), ids(bomService.selectBomListByVersion("V10")).stream().sorted().toList());
+        assertEquals(List.of(), bomService.selectBomListByVersion("MISSING"));
+    }
+
+    /**
+     * 验证全部层级展开、版本隔离、共享子件、循环引用以及父件编码的精确匹配。
+     *
+     * @throws Exception 隔离数据库初始化或业务查询失败
+     */
+    @Test
+    void expandsAllBomLevelsWithinEachVersion() throws Exception {
+        initialize("Bom");
+        try (Statement statement = session.getConnection().createStatement()) {
+            statement.execute("delete from bom");
+            statement.execute("insert into bom (id,parent_material_code,material_code,version) values "
+                    + "(10,'ROOT','A','V1'),(11,'ROOT','B','V1'),"
+                    + "(12,'A','C','V1'),(13,'B','C','V1'),(14,'C','ROOT','V1'),"
+                    + "(15,'ROOT','X','V2'),(16,'X','Y','V2'),"
+                    + "(17,'A','OTHER_VERSION','V2'),(18,'ROOT-OTHER','OTHER','V1'),"
+                    + "(19,'C','OTHER_VERSION','V2')");
+        }
+
+        List<BomVO> rows = ((BomServiceImpl) service).selectBomListByParentMaterialCode("ROOT");
+
+        assertEquals(List.of(10L, 11L, 12L, 13L, 14L, 15L, 16L), ids(rows).stream().sorted().toList());
+        assertEquals(7, rows.size());
+        assertEquals(List.of(), ((BomServiceImpl) service).selectBomListByParentMaterialCode("MISSING"));
+    }
+
+    /**
+     * 验证单层父件超过默认批大小时，下一层关系仍能完整展开。
+     *
+     * @throws Exception 隔离数据库初始化或业务查询失败
+     */
+    @Test
+    void expandsWideBomLevelsInBatches() throws Exception {
+        initialize("Bom");
+        try (Statement statement = session.getConnection().createStatement()) {
+            statement.execute("delete from bom");
+        }
+        try (PreparedStatement statement = session.getConnection().prepareStatement(
+                "insert into bom (id,parent_material_code,material_code,version) values (?,?,?,'V1')")) {
+            for (int index = 0; index < 501; index++) {
+                statement.setLong(1, index + 10L);
+                statement.setString(2, "ROOT");
+                statement.setString(3, "CHILD-" + index);
+                statement.addBatch();
+                statement.setLong(1, index + 1000L);
+                statement.setString(2, "CHILD-" + index);
+                statement.setString(3, "LEAF-" + index);
+                statement.addBatch();
+            }
+            statement.executeBatch();
+        }
+
+        List<BomVO> rows = ((BomServiceImpl) service).selectBomListByParentMaterialCode("ROOT");
+
+        assertEquals(1002, rows.size());
+        assertEquals(1002L, ids(rows).stream().distinct().count());
+    }
+
+    /**
+     * 验证空查询条件直接拒绝，避免退化为无条件全表查询。
+     *
+     * @throws Exception 隔离数据库初始化或业务查询失败
+     */
+    @Test
+    void rejectsBlankBomLookupConditions() throws Exception {
+        initialize("Bom");
+        BomServiceImpl bomService = (BomServiceImpl) service;
+
+        assertThrows(ServiceException.class, () -> bomService.selectBomListByVersion(null));
+        assertThrows(ServiceException.class, () -> bomService.selectBomListByVersion(" "));
+        assertThrows(ServiceException.class, () -> bomService.selectBomListByParentMaterialCode(null));
+        assertThrows(ServiceException.class, () -> bomService.selectBomListByParentMaterialCode(" "));
     }
 
     /**

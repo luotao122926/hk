@@ -11,6 +11,7 @@ import com.hk.basicdata.domain.vo.ItemVO;
 import com.hk.basicdata.mapper.BomMapper;
 import com.hk.basicdata.mapper.ItemMapper;
 import com.hk.basicdata.service.IBomService;
+import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.mybatis.mapper.BatchMapper;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
 import com.hk.common.core.utils.StringUtils;
@@ -21,6 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -58,6 +60,68 @@ public class BomServiceImpl extends BaseServiceImpl<BomMapper, Bom, BomVO> imple
         List<BomVO> rows = queryWithDataPermission(BomMapper.class, "selectBomList",
                 () -> bomMapper.selectBomList(query));
         return invoke(rows, true);
+    }
+
+    /**
+     * 按版本精确查询全部 BOM，并补充物料与父件数据，不使用页面权限条件。
+     *
+     * @param version 版本号
+     * @return 对应版本的全部 BOM
+     * @throws ServiceException 版本号为空时抛出
+     */
+    @Override
+    public List<BomVO> selectBomListByVersion(String version) {
+        if (StringUtils.isBlank(version)) {
+            throw new ServiceException("版本号不能为空");
+        }
+        List<Bom> records = bomMapper.selectList(Wrappers.<Bom>lambdaQuery().eq(Bom::getVersion, version));
+        return invoke(bomConvert.toVoList(records), false);
+    }
+
+    /**
+     * 按层批量展开父件下的所有 BOM，同版本父件只访问一次，防止循环引用和重复展开。
+     * 查询结果为关系平铺集合，保留共享子件与不同版本，不使用页面权限条件。
+     *
+     * @param parentMaterialCode 起始父件编码
+     * @return 全部可达 BOM 关系及其关联物料
+     * @throws ServiceException 父件编码为空时抛出
+     */
+    @Override
+    public List<BomVO> selectBomListByParentMaterialCode(String parentMaterialCode) {
+        if (StringUtils.isBlank(parentMaterialCode)) {
+            throw new ServiceException("父件编码不能为空");
+        }
+        List<Bom> current = bomMapper.selectList(Wrappers.<Bom>lambdaQuery()
+                .eq(Bom::getParentMaterialCode, parentMaterialCode));
+        Map<Long, Bom> result = new LinkedHashMap<>();
+        Map<String, Set<String>> visited = new HashMap<>();
+        for (Bom record : current) {
+            visited.computeIfAbsent(record.getVersion(), key -> new LinkedHashSet<>()).add(parentMaterialCode);
+        }
+        while (!current.isEmpty()) {
+            Map<String, List<String>> nextParents = new LinkedHashMap<>();
+            for (Bom record : current) {
+                result.putIfAbsent(record.getId(), record);
+                if (StringUtils.isNotBlank(record.getMaterialCode())
+                        && visited.computeIfAbsent(record.getVersion(), key -> new LinkedHashSet<>())
+                        .add(record.getMaterialCode())) {
+                    nextParents.computeIfAbsent(record.getVersion(), key -> new ArrayList<>())
+                            .add(record.getMaterialCode());
+                }
+            }
+            List<Bom> next = new ArrayList<>();
+            for (Map.Entry<String, List<String>> entry : nextParents.entrySet()) {
+                List<String> codes = entry.getValue();
+                for (int offset = 0; offset < codes.size(); offset += BatchMapper.DEFAULT_BATCH_SIZE) {
+                    List<String> batch = codes.subList(offset,
+                            Math.min(offset + BatchMapper.DEFAULT_BATCH_SIZE, codes.size()));
+                    next.addAll(bomMapper.selectList(Wrappers.<Bom>lambdaQuery()
+                            .eq(Bom::getVersion, entry.getKey()).in(Bom::getParentMaterialCode, batch)));
+                }
+            }
+            current = next;
+        }
+        return invoke(bomConvert.toVoList(new ArrayList<>(result.values())), false);
     }
 
     /**

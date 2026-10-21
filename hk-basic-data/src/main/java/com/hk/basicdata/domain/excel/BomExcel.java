@@ -48,12 +48,6 @@ public class BomExcel {
     private BigDecimal quantity;
 
     /**
-     * 是否虚拟件。
-     */
-    @Excel(name = "是否虚拟件", sort = 6)
-    private String virtualPart;
-
-    /**
      * 版本号。
      */
     @Excel(name = "版本号", sort = 7)

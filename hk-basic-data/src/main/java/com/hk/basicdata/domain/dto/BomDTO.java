@@ -61,12 +61,6 @@ public class BomDTO extends BaseDTO {
     private BigDecimal quantity;
 
     /**
-     * 是否虚拟件，0表示否，1表示是。
-     */
-    @NotBlank(message = "是否虚拟件不能为空")
-    private String virtualPart;
-
-    /**
      * 版本号。
      */
     @NotBlank(message = "版本号不能为空")

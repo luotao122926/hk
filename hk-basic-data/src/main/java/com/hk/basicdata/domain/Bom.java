@@ -52,11 +52,6 @@ public class Bom extends BaseEntity {
     private BigDecimal quantity;
 
     /**
-     * 是否虚拟件，0表示否，1表示是。
-     */
-    private String virtualPart;
-
-    /**
      * 版本号。
      */
     private String version;
