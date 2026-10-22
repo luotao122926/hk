@@ -7,20 +7,3 @@ spring:
     active: @profileActive@
   application:
     name: workflow
-
-mybatis-plus:
-  mapper-locations: classpath*:mapper/workflow/*.xml
-
-hk:
-  workflow:
-    outbox:
-      max-retries: 8
-      enabled-retry: true
-    form:
-      allowed-api-paths:
-        - /system/user/options
-        - /system/dept/options
-        - /system/role/options
-        - /system/post/options
-      allowed-api-prefixes: [ ]
-      allowed-enum-types: [ ]
