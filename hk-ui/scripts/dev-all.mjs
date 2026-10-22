@@ -11,7 +11,9 @@ const availableApps = [
     ['auth', '@hk/auth'],
     ['demand', '@hk/demand'],
     ['basic-data', '@hk/basic-data'],
-    ['system', '@hk/system']
+    ['system', '@hk/system'],
+    ['job', '@hk/job'],
+    ['workflow', '@hk/workflow']
 ]
 const requestedApps = new Set(process.argv.slice(3))
 const selectedApps = requestedApps.size

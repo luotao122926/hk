@@ -1,5 +1,8 @@
 import {type Component, defineAsyncComponent} from 'vue'
 import type {PermissionPage} from '@hk/core'
+import {isRetiredPage} from './pageNavigationResources'
+// 工作流页面在系统/业务平台嵌入时也需要加载其公共视觉令牌和布局样式。
+import '../workflow/src/assets/workflow-ui.css'
 
 const CustomersPage = defineAsyncComponent(() => import('../basic-data/src/pages/CustomersPage.vue'))
 const EquipmentsPage = defineAsyncComponent(() => import('../basic-data/src/pages/EquipmentsPage.vue'))
@@ -42,6 +45,16 @@ const SystemCalculationRulesPage = defineAsyncComponent(() => import('../system/
 const SystemDataSourceConfigsPage = defineAsyncComponent(() => import('../system/src/pages/SystemDataSourceConfigsPage.vue'))
 const SystemIntegrationApisPage = defineAsyncComponent(() => import('../system/src/pages/SystemIntegrationApisPage.vue'))
 const SystemBlankPage = defineAsyncComponent(() => import('../system/src/pages/SystemBlankPage.vue'))
+const JobTasksPage = defineAsyncComponent(() => import('../job/src/pages/JobTasksPage.vue'))
+const JobExecutorsPage = defineAsyncComponent(() => import('../job/src/pages/JobExecutorsPage.vue'))
+const JobLogsPage = defineAsyncComponent(() => import('../job/src/pages/JobLogsPage.vue'))
+const WorkflowBusinessTypesPage = defineAsyncComponent(() => import('../workflow/src/pages/WorkflowBusinessTypesPage.vue'))
+const WorkflowProcessDesignerPage = defineAsyncComponent(() => import('../workflow/src/pages/WorkflowProcessDesignerPage.vue'))
+const WorkflowStartPage = defineAsyncComponent(() => import('../workflow/src/pages/WorkflowStartPage.vue'))
+const WorkflowMyApplicationsPage = defineAsyncComponent(() => import('../workflow/src/pages/WorkflowMyApplicationsPage.vue'))
+const WorkflowTaskCenterPage = defineAsyncComponent(() => import('../workflow/src/pages/WorkflowTaskCenterPage.vue'))
+const WorkflowApplicationDetailPage = defineAsyncComponent(() => import('../workflow/src/pages/WorkflowApplicationDetailPage.vue'))
+const WorkflowOutboxAdminPage = defineAsyncComponent(() => import('../workflow/src/pages/WorkflowOutboxAdminPage.vue'))
 
 const pageComponents: Record<string, Component> = {
     customers: CustomersPage,
@@ -149,8 +162,37 @@ const pageComponents: Record<string, Component> = {
     interfaces: SystemIntegrationApisPage,
     swagger: SystemIntegrationApisPage,
     'system-interface': SystemIntegrationApisPage,
-    'integration/api': SystemIntegrationApisPage,
-    'system-empty': SystemBlankPage
+    'integration/api': SystemIntegrationApisPage
+    ,
+    jobs: JobTasksPage,
+    'job/tasks': JobTasksPage,
+    'jobinfo': JobTasksPage,
+    'hk-system/jobs/index': JobTasksPage,
+    'hk-job/jobs/index': JobTasksPage,
+    'job': JobTasksPage,
+    dashboard: JobTasksPage,
+    'job/dashboard': JobTasksPage,
+    executors: JobExecutorsPage,
+    'jobgroup': JobExecutorsPage,
+    'job/executors': JobExecutorsPage,
+    'joblog': JobLogsPage,
+    logs: JobLogsPage,
+    'job/logs': JobLogsPage,
+    'system-empty': SystemBlankPage,
+    'workflow/business-types': WorkflowBusinessTypesPage,
+    'hk-workflow/business-types/index': WorkflowBusinessTypesPage,
+    'workflow/processes': WorkflowProcessDesignerPage,
+    'hk-workflow/processes/index': WorkflowProcessDesignerPage,
+    'workflow/start': WorkflowStartPage,
+    'hk-workflow/start/index': WorkflowStartPage,
+    'workflow/applications': WorkflowMyApplicationsPage,
+    'hk-workflow/applications/index': WorkflowMyApplicationsPage,
+    'workflow/tasks': WorkflowTaskCenterPage,
+    'hk-workflow/tasks/index': WorkflowTaskCenterPage,
+    'workflow/application-detail': WorkflowApplicationDetailPage,
+    'hk-workflow/application-detail/index': WorkflowApplicationDetailPage,
+    'workflow/outbox': WorkflowOutboxAdminPage,
+    'hk-workflow/outbox/index': WorkflowOutboxAdminPage
 }
 
 function normalizePageIdentifier(value?: string) {
@@ -161,6 +203,9 @@ function normalizePageIdentifier(value?: string) {
 }
 
 export function resolvePageComponent(page: PermissionPage) {
+    if (isRetiredPage(page)) {
+        return undefined
+    }
     const identifiers = [page.routeName, page.path, page.component]
         .map(normalizePageIdentifier)
         .filter(Boolean)

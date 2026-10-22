@@ -1,0 +1,120 @@
+package com.hk.workflow.domain.vo;
+
+import com.hk.common.core.web.domain.BaseVO;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.util.Date;
+
+/**
+ * 工作流申请基础响应对象。
+ *
+ * @author hk
+ * @date 2026-09-23 09:45:00
+ */
+@Getter
+@Setter
+public class WorkflowApplicationVO extends BaseVO {
+
+    /**
+     * 申请标识。
+     */
+    private Long id;
+
+    /**
+     * 业务类型编码。
+     */
+    private String businessType;
+
+    /**
+     * 全局业务标识。
+     */
+    private String businessId;
+
+    /**
+     * 申请标题。
+     */
+    private String title;
+
+    /**
+     * 申请状态。
+     */
+    private String status;
+
+    /**
+     * 申请人标识。
+     */
+    private String applicantId;
+
+    /**
+     * 申请人名称。
+     */
+    private String applicantName;
+
+    /**
+     * 申请人部门标识。
+     */
+    private String applicantDeptId;
+
+    /**
+     * 提交时间。
+     */
+    private Date submittedAt;
+
+    /**
+     * 完成时间。
+     */
+    private Date finishedAt;
+
+    /**
+     * 累计退回次数。
+     */
+    private Integer returnCount;
+
+    /**
+     * 最近退回目标节点。
+     */
+    private String returnTargetNode;
+
+
+    /**
+     * 发布流程版本标识。
+     */
+    private Long processVersionId;
+
+    /**
+     * Flowable 流程定义标识。
+     */
+    private String processDefinitionId;
+
+    /**
+     * Flowable 流程实例标识。
+     */
+    private String processInstanceId;
+
+
+    /**
+     * 发起人选人结果快照。
+     */
+    private String starterSelectionsJson;
+
+    /**
+     * 提交请求幂等标识。
+     */
+    private String requestId;
+
+    /**
+     * 申请创建时发布的业务扩展服务。
+     */
+    private String extensionService;
+
+    /**
+     * 链路追踪标识。
+     */
+    private String traceId;
+
+    /**
+     * 乐观锁版本。
+     */
+    private Integer version;
+}

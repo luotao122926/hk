@@ -37,6 +37,20 @@ server {
     }
     location ^~ /hk/basic-data/assets/ { try_files $uri =404; }
     location ^~ /hk/basic-data/ { try_files $uri $uri/ /hk/basic-data/index.html; }
+    location = /hk/job { return 301 /hk/job/; }
+    location = /hk/job/index.html {
+        add_header Cache-Control "no-cache";
+        try_files $uri =404;
+    }
+    location ^~ /hk/job/assets/ { try_files $uri =404; }
+    location ^~ /hk/job/ { try_files $uri $uri/ /hk/job/index.html; }
+    location = /hk/workflow { return 301 /hk/workflow/; }
+    location = /hk/workflow/index.html {
+        add_header Cache-Control "no-cache";
+        try_files $uri =404;
+    }
+    location ^~ /hk/workflow/assets/ { try_files $uri =404; }
+    location ^~ /hk/workflow/ { try_files $uri $uri/ /hk/workflow/index.html; }
     location = /hk/demand { return 301 /hk/demand/; }
     location = /hk/demand/index.html {
         add_header Cache-Control "no-cache";

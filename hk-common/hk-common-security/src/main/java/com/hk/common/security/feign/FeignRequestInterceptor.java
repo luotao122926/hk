@@ -15,6 +15,7 @@ import java.util.Map;
 
 import static com.hk.common.core.constant.RequestHeaderConstants.SYSTEM_HEADER;
 import static com.hk.common.core.constant.RequestHeaderConstants.TENANT_HEADER;
+import static com.hk.common.core.constant.ServiceNameConstants.WORKFLOW_SERVICE;
 
 /**
  * Feign 请求上下文透传拦截器。
@@ -34,6 +35,10 @@ public class FeignRequestInterceptor implements RequestInterceptor {
     public void apply(RequestTemplate requestTemplate) {
         requestTemplate.removeHeader(SecurityConstants.FROM_SOURCE);
         requestTemplate.header(SecurityConstants.FROM_SOURCE, SecurityConstants.INNER);
+        boolean workflowTarget = isWorkflowTarget(requestTemplate);
+        if (workflowTarget) {
+            requestTemplate.removeHeader(TENANT_HEADER);
+        }
         String permissionScope = SecurityContextHolder.get(SecurityConstants.REQUEST_PERMISSION_SCOPE);
         if (!permissionScope.isBlank()) {
             String[] scopeIds = permissionScope.split(":", -1);
@@ -69,11 +74,21 @@ public class FeignRequestInterceptor implements RequestInterceptor {
                 requestTemplate.header(SYSTEM_HEADER, systemCode);
             }
             String tenantId = headers.get(TENANT_HEADER);
-            if (StringUtils.isNotEmpty(tenantId)) {
+            if (!workflowTarget && StringUtils.isNotEmpty(tenantId)) {
                 requestTemplate.header(TENANT_HEADER, tenantId);
             }
             requestTemplate.header("X-Forwarded-For", IpUtils.getIpAddr());
         }
     }
 
+    /**
+     * 判断当前 Feign 请求是否发往中心工作流服务。
+     *
+     * @param requestTemplate Feign 请求模板
+     * @return 是否为工作流目标服务
+     */
+    private boolean isWorkflowTarget(RequestTemplate requestTemplate) {
+        return requestTemplate.feignTarget() != null
+                && WORKFLOW_SERVICE.equalsIgnoreCase(requestTemplate.feignTarget().name());
+    }
 }

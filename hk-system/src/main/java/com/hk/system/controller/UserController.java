@@ -15,7 +15,9 @@ import com.hk.common.security.utils.SecurityUtils;
 import com.hk.system.api.domain.dto.DeptDTO;
 import com.hk.system.api.domain.dto.RoleDTO;
 import com.hk.system.api.domain.dto.UserDTO;
+import com.hk.system.api.domain.dto.WorkflowOrganizationQuery;
 import com.hk.system.api.domain.vo.UserVO;
+import com.hk.system.api.domain.vo.WorkflowOrganizationUserVO;
 import com.hk.system.api.model.LoginUser;
 import com.hk.system.api.model.PermissionResource;
 import com.hk.system.convert.DeptConvert;
@@ -86,6 +88,18 @@ public class UserController extends BaseController {
 
     @Resource
     private ITenantService tenantService;
+
+    /**
+     * 解析工作流核心审批规则需要的有效用户。
+     *
+     * @param query 工作流组织目录查询条件
+     * @return 有效用户列表
+     */
+    @PostMapping("/workflow-organization/resolve")
+    public AjaxResult<List<WorkflowOrganizationUserVO>> resolveWorkflowOrganization(
+            @RequestBody WorkflowOrganizationQuery query) {
+        return AjaxResult.ok(userService.resolveWorkflowOrganization(query));
+    }
 
     /**
      * 获取用户列表

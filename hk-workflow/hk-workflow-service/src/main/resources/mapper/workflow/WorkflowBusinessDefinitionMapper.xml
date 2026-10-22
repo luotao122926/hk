@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hk.workflow.mapper.WorkflowBusinessDefinitionMapper">
+    <resultMap id="WorkflowBusinessDefinitionResult" type="com.hk.workflow.domain.WorkflowBusinessDefinition">
+        <id property="id" column="id"/>
+        <result property="businessType" column="business_type"/>
+        <result property="definitionCode" column="definition_code"/>
+        <result property="definitionName" column="definition_name"/>
+        <result property="icon" column="icon"/>
+        <result property="extensionService" column="extension_service"/>
+        <result property="titleField" column="title_field"/>
+        <result property="status" column="status"/>
+        <result property="version" column="version"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="remark" column="remark"/>
+    </resultMap>
+
+    <resultMap id="WorkflowBusinessDefinitionVOResult" type="com.hk.workflow.domain.vo.WorkflowBusinessDefinitionVO">
+        <id property="id" column="id"/>
+        <result property="businessType" column="business_type"/>
+        <result property="definitionCode" column="definition_code"/>
+        <result property="definitionName" column="definition_name"/>
+        <result property="icon" column="icon"/>
+        <result property="extensionService" column="extension_service"/>
+        <result property="titleField" column="title_field"/>
+        <result property="status" column="status"/>
+        <result property="version" column="version"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="remark" column="remark"/>
+    </resultMap>
+
+    <sql id="workflowBusinessDefinitionColumns">
+        bt
+        .
+        id
+        ,
+        bt.business_type,
+        bt.definition_code,
+        bt.definition_name,
+        bt.icon,
+        bt.extension_service,
+        bt.title_field,
+        bt.status,
+        bt.version,
+        bt.create_by,
+        bt.create_time,
+        bt.update_by,
+        bt.update_time,
+        bt.remark
+    </sql>
+
+    <select id="selectWorkflowBusinessDefinitionList" resultMap="WorkflowBusinessDefinitionVOResult">
+        select
+        <include refid="workflowBusinessDefinitionColumns"/>
+        from wf_business_definition bt
+        <where>
+            <if test="businessType != null and businessType != ''">
+                and bt.business_type = #{businessType}
+            </if>
+            <if test="definitionCode != null and definitionCode != ''">
+                and bt.definition_code like concat('%', #{definitionCode}, '%')
+            </if>
+            <if test="definitionName != null and definitionName != ''">
+                and bt.definition_name like concat('%', #{definitionName}, '%')
+            </if>
+            <if test="icon != null and icon != ''">
+                and bt.icon = #{icon}
+            </if>
+            <if test="extensionService != null and extensionService != ''">
+                and bt.extension_service = #{extensionService}
+            </if>
+            <if test="status != null and status != ''">
+                and bt.status = #{status}
+            </if>
+        </where>
+        order by bt.create_time desc, bt.id desc
+    </select>
+
+    <select id="selectWorkflowBusinessDefinitionById" resultMap="WorkflowBusinessDefinitionVOResult">
+        select
+        <include refid="workflowBusinessDefinitionColumns"/>
+        from wf_business_definition bt
+        where bt.id = #{id}
+    </select>
+
+    <select id="selectByIdForUpdate" resultMap="WorkflowBusinessDefinitionResult">
+        select
+        <include refid="workflowBusinessDefinitionColumns"/>
+        from wf_business_definition bt
+        where bt.id = #{id}
+        for update
+    </select>
+
+    <select id="countDuplicateCode" resultType="int">
+        select count(1) from wf_business_definition
+        where
+        <choose>
+            <when test="field == 'definition_code'">
+                definition_code = #{value}
+            </when>
+            <otherwise>
+                1 = 0
+            </otherwise>
+        </choose>
+        <if test="id != null">
+            and id != #{id}
+        </if>
+    </select>
+
+    <select id="countDuplicateBusinessType" resultType="int">
+        select count(1)
+        from wf_business_definition
+        where business_type = #{businessType}
+        <if test="id != null">
+            and id != #{id}
+        </if>
+    </select>
+
+    <insert id="executeBatchInsert" parameterType="java.util.List">
+        insert into wf_business_definition
+        (id, business_type, definition_code, definition_name, icon, extension_service, title_field,
+        status, version, create_by, create_time, update_by, update_time, remark)
+        values
+        <foreach collection="list" item="item" separator=",">
+            (#{item.id}, #{item.businessType}, #{item.definitionCode}, #{item.definitionName}, #{item.icon},
+            #{item.extensionService}, #{item.titleField},
+            #{item.status}, #{item.version}, #{item.createBy}, #{item.createTime},
+            #{item.updateBy}, #{item.updateTime}, #{item.remark})
+        </foreach>
+    </insert>
+
+    <update id="executeBatchUpdate" parameterType="java.util.List">
+        update wf_business_definition
+        set definition_name = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.definitionName}
+        </foreach>
+        end,
+        icon = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.icon}
+        </foreach>
+        end,
+        extension_service = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.extensionService}
+        </foreach>
+        end,
+        title_field = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.titleField}
+        </foreach>
+        end,
+        status = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.status}
+        </foreach>
+        end,
+        version = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.version}
+        </foreach>
+        end,
+        update_by = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.updateBy}
+        </foreach>
+        end,
+        update_time = current_timestamp
+        where id in
+        <foreach collection="list" item="item" open="(" separator="," close=")">
+            #{item.id}
+        </foreach>
+    </update>
+</mapper>

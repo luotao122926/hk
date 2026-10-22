@@ -32,6 +32,19 @@ spring:
                 - Path=/hk/api/system/**
               filters:
                 - StripPrefix=2
+            - id: job
+              uri: lb://job
+              predicates:
+                - Path=/job/**
+              filters:
+                - StripPrefix=1
+            - id: hk-api-job
+              uri: lb://job
+              predicates:
+                - Path=/hk/api/job/**
+              filters:
+                # job 服务控制器位于根路径（/jobinfo、/jobgroup、/api），去除 hk/api/job 三级前缀。
+                - StripPrefix=3
             - id: basic-data
               uri: lb://basic-data
               predicates:
@@ -78,6 +91,18 @@ spring:
               uri: lb://integration
               predicates:
                 - Path=/hk/api/integration/**
+              filters:
+                - StripPrefix=2
+            - id: workflow
+              uri: lb://workflow
+              predicates:
+                - Path=/workflow/**
+              filters:
+                - StripPrefix=1
+            - id: hk-api-workflow
+              uri: lb://workflow
+              predicates:
+                - Path=/hk/api/workflow/**
               filters:
                 - StripPrefix=2
 

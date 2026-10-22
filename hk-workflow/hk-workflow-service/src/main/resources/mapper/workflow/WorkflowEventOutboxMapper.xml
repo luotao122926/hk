@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hk.workflow.mapper.WorkflowEventOutboxMapper">
+    <resultMap id="WorkflowEventOutboxResult" type="com.hk.workflow.domain.WorkflowEventOutbox">
+        <id property="id" column="id"/>
+        <result property="applicationId" column="application_id"/>
+        <result property="eventId" column="event_id"/>
+        <result property="eventType" column="event_type"/>
+        <result property="seq" column="seq"/>
+        <result property="eventVersion" column="event_version"/>
+        <result property="targetService" column="target_service"/>
+        <result property="payloadJson" column="payload_json"/>
+        <result property="status" column="status"/>
+        <result property="retryCount" column="retry_count"/>
+        <result property="lastError" column="last_error"/>
+        <result property="deliveredAt" column="delivered_at"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="remark" column="remark"/>
+    </resultMap>
+
+    <sql id="workflowEventOutboxColumns">
+        id
+        ,
+        application_id,
+        event_id,
+        event_type,
+        seq,
+        event_version,
+        target_service,
+        payload_json,
+        status,
+        retry_count,
+        last_error,
+        delivered_at,
+        create_by,
+        create_time,
+        update_by,
+        update_time,
+        remark
+    </sql>
+
+    <insert id="executeBatchInsert" parameterType="java.util.List">
+        insert into wf_event_outbox (
+        <include refid="workflowEventOutboxColumns"/>
+        )
+        values
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.id}, #{item.applicationId}, #{item.eventId}, #{item.eventType}, #{item.seq},
+            #{item.eventVersion}, #{item.targetService}, #{item.payloadJson}, #{item.status},
+            #{item.retryCount}, #{item.lastError}, #{item.deliveredAt}, #{item.createBy}, #{item.createTime},
+            #{item.updateBy}, #{item.updateTime}, #{item.remark}
+            )
+        </foreach>
+    </insert>
+
+    <update id="executeBatchUpdate" parameterType="java.util.List">
+        update wf_event_outbox
+        set status = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.status}
+        </foreach>
+        end,
+        retry_count = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.retryCount}
+        </foreach>
+        end,
+        update_time = current_timestamp
+        where id in
+        <foreach collection="list" item="item" open="(" separator="," close=")">
+            #{item.id}
+        </foreach>
+    </update>
+</mapper>

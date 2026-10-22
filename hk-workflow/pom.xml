@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xmlns="http://maven.apache.org/POM/4.0.0"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>com.hk</groupId>
+        <artifactId>hk</artifactId>
+        <version>3.6.8</version>
+    </parent>
+
+    <artifactId>hk-workflow</artifactId>
+    <packaging>pom</packaging>
+
+    <description>HK 中心工作流聚合模块</description>
+
+    <modules>
+        <module>hk-workflow-core</module>
+        <module>hk-workflow-client-starter</module>
+        <module>hk-workflow-service</module>
+    </modules>
+</project>

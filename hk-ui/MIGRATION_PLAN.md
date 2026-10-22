@@ -12,6 +12,7 @@ This folder is the target architecture for the HK frontend upgrade.
 
 - Move auth pages into `apps/auth`.
 - Move system admin pages into `apps/system`.
+- Move job monitor pages into `apps/job`.
 
 ## Phase 3
 

@@ -4,6 +4,7 @@ import com.hk.common.core.constant.RequestHeaderConstants;
 import com.hk.common.core.constant.SecurityConstants;
 import com.hk.common.core.context.SecurityContextHolder;
 import feign.RequestTemplate;
+import feign.Target;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockHttpServletRequest;
@@ -16,6 +17,7 @@ import java.util.List;
 import static com.hk.common.core.constant.RequestHeaderConstants.SYSTEM_HEADER;
 import static com.hk.common.core.constant.RequestHeaderConstants.TENANT_HEADER;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 /**
  * Feign 请求上下文传播拦截器测试。
@@ -114,4 +116,20 @@ class FeignRequestInterceptorTest {
         assertEquals(java.util.List.of("1001"), java.util.List.copyOf(tenantHeaders));
     }
 
+    /**
+     * 验证发往中心工作流服务的 Feign 请求不会携带租户头。
+     */
+    @Test
+    void shouldSuppressTenantHeaderForWorkflowService() {
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        request.addHeader(TENANT_HEADER, "1001");
+        RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(request));
+        RequestTemplate requestTemplate = new RequestTemplate();
+        requestTemplate.header(TENANT_HEADER, "stale");
+        requestTemplate.feignTarget(new Target.HardCodedTarget<>(Object.class, "workflow", "http://workflow"));
+
+        new FeignRequestInterceptor().apply(requestTemplate);
+
+        assertFalse(requestTemplate.headers().containsKey(TENANT_HEADER));
+    }
 }

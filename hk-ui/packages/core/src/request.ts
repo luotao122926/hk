@@ -23,6 +23,8 @@ const DEFAULT_DATA_SOURCE_SERVICES = new Set([
     'auth',
     'system',
     'integration',
+    'job',
+    'workflow',
 ])
 
 function resolveRequestPath(options: RequestOptions) {

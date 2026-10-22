@@ -1,7 +1,29 @@
-function filterPages(pages) {
-    return pages.map(page => ({...page, children: filterPages(page.children || [])}));
+const retiredPageIdentifiers = new Set([
+    'workflow-forms',
+    'workflow/forms',
+    'hk-workflow/forms/index'
+]);
+const hiddenPageIdentifiers = new Set([
+    'workflow-start',
+    'workflow/start',
+    'hk-workflow/start/index'
+]);
+function matchesPageIdentifier(page, identifiers) {
+    return [page.routeName, page.path, page.component].some(value => identifiers.has(String(value || '').trim().replace(/^\/+|\/+$/g, '').toLowerCase()));
 }
-
+/** 旧权限缓存中的表单设计资源已没有对应页面，不能继续进入导航。 */
+export function isRetiredPage(page) {
+    return matchesPageIdentifier(page, retiredPageIdentifiers);
+}
+function filterPages(pages) {
+    return pages.flatMap(page => {
+        const children = filterPages(page.children || []);
+        if (isRetiredPage(page) || matchesPageIdentifier(page, hiddenPageIdentifiers)) {
+            return children;
+        }
+        return [{ ...page, children }];
+    });
+}
 function filterMenus(menus) {
     return menus.map(menu => ({
         ...menu,

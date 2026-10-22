@@ -12,7 +12,7 @@ const iconMap: Record<string, string> = {
   system: '\u2699', hk: 'HK', user: '\u263A', users: '\u263A', role: '\u26E8',
   menu: '\u2630', page: '\u25A4', config: '\u2699', dict: '\u2637', notice: '\u2709',
   log: '\u25CE', platform: '\u25C6', business: '\u25C7', demand: '\u25C7',
-  integration: '\u21C4'
+  integration: '\u21C4', job: '\u231A'
 }
 
 const displayIcon = computed(() => {

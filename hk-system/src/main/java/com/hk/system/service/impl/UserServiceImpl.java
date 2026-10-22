@@ -8,7 +8,9 @@ import com.hk.common.core.utils.StringUtils;
 import com.hk.common.core.utils.bean.BeanValidators;
 import com.hk.common.security.utils.SecurityUtils;
 import com.hk.system.api.domain.dto.UserDTO;
+import com.hk.system.api.domain.dto.WorkflowOrganizationQuery;
 import com.hk.system.api.domain.vo.UserVO;
+import com.hk.system.api.domain.vo.WorkflowOrganizationUserVO;
 import com.hk.system.convert.UserConvert;
 import com.hk.system.domain.*;
 import com.hk.system.mapper.*;
@@ -24,7 +26,9 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
@@ -62,6 +66,97 @@ public class UserServiceImpl extends BaseServiceImpl<UserMapper, User, UserVO> i
 
     @Resource
     private IDeptService deptService;
+
+    /**
+     * 判断用户是否处于有效状态。
+     *
+     * @param user 用户信息
+     * @return 是否有效
+     */
+    private static boolean isActive(User user) {
+        return user != null && "0".equals(user.getStatus()) && "0".equals(user.getDelFlag());
+    }
+
+    /**
+     * 将查询层级限制在工作流规则允许的范围内。
+     *
+     * @param levels 原始查询层级
+     * @return 规范化后的查询层级
+     */
+    private static int normalizeLevels(Integer levels) {
+        return levels == null ? 1 : Math.max(1, Math.min(levels, 20));
+    }
+
+    /**
+     * 解析工作流核心审批规则需要的有效用户。
+     *
+     * @param query 工作流组织目录查询条件
+     * @return 有效用户列表
+     */
+    @Override
+    public List<WorkflowOrganizationUserVO> resolveWorkflowOrganization(WorkflowOrganizationQuery query) {
+        if (query == null || query.queryType() == null) {
+            throw new IllegalArgumentException("组织目录查询类型不能为空");
+        }
+        return switch (query.queryType()) {
+            case "USERS", "ROLE_USERS", "POST_USERS", "DEPARTMENT_USERS" ->
+                    userMapper.selectWorkflowOrganizationUsers(query);
+            case "DEPARTMENT_LEADERS" -> {
+                if (query.departmentId() == null || query.departmentId().isBlank()) {
+                    yield List.of();
+                }
+                yield collectLeaders(deptService.selectDeptById(Long.valueOf(query.departmentId())), normalizeLevels(query.levels()));
+            }
+            case "MANAGERS" -> {
+                if (query.userId() == null || query.userId().isBlank()) {
+                    throw new IllegalArgumentException("基准用户标识不能为空");
+                }
+                User user = userMapper.selectUserById(Long.valueOf(query.userId()));
+                if (!isActive(user)) {
+                    throw new IllegalArgumentException("基准用户不存在或已停用");
+                }
+                Dept department = user.getDeptId() == null ? null : deptService.selectDeptById(user.getDeptId());
+                if (department == null) {
+                    yield List.of();
+                }
+                if (Boolean.FALSE.equals(query.includeDirectManager()) && department.getParentId() != null) {
+                    department = deptService.selectDeptById(department.getParentId());
+                }
+                yield collectLeaders(department, normalizeLevels(query.levels()));
+            }
+            default -> throw new IllegalArgumentException("不支持的组织目录查询类型: " + query.queryType());
+        };
+    }
+
+    /**
+     * 沿部门层级收集有效且不重复的负责人。
+     *
+     * @param start  起始部门
+     * @param levels 查询层级
+     * @return 部门负责人列表
+     */
+    private List<WorkflowOrganizationUserVO> collectLeaders(Dept start, int levels) {
+        Map<String, WorkflowOrganizationUserVO> result = new LinkedHashMap<>();
+        Dept current = start;
+        for (int level = 0; level < levels && current != null; level++) {
+            if (current.getLeader() != null && !current.getLeader().isBlank()) {
+                User leader = userMapper.selectUserByUserName(current.getLeader());
+                if (isActive(leader)) {
+                    WorkflowOrganizationUserVO view = new WorkflowOrganizationUserVO();
+                    view.setUserId(String.valueOf(leader.getUserId()));
+                    view.setUserName(leader.getUserName());
+                    view.setDisplayName(leader.getNickName());
+                    view.setDepartmentId(leader.getDeptId() == null ? null : String.valueOf(leader.getDeptId()));
+                    view.setEmail(leader.getEmail());
+                    view.setPhoneNumber(leader.getPhonenumber());
+                    result.putIfAbsent(view.getUserId(), view);
+                }
+            }
+            current = current.getParentId() == null || current.getParentId() == 0
+                    ? null : deptService.selectDeptById(current.getParentId());
+        }
+        return new ArrayList<>(result.values());
+    }
 
     /**
      * 根据条件分页查询用户列表

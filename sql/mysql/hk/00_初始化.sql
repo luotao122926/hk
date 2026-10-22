@@ -21,7 +21,15 @@ sql/mysql/hk/05_算法执行/表结构.sql;
 SOURCE
 sql/mysql/hk/06_接口集成/表结构.sql;
 SOURCE
+sql/mysql/hk/07_任务调度/表结构.sql;
+SOURCE
+sql/mysql/hk/08_工作流业务/表结构.sql;
+SOURCE
+sql/mysql/hk/09_工作流引擎/表结构.sql;
+SOURCE
 sql/mysql/hk/10_基础数据兼容/表结构.sql;
+SOURCE
+sql/mysql/hk/99_历史调度兼容/表结构.sql;
 SOURCE
 sql/mysql/hk/01_身份与组织/初始化数据.sql;
 SOURCE
@@ -29,4 +37,10 @@ sql/mysql/hk/02_页面与资源/初始化数据.sql;
 SOURCE
 sql/mysql/hk/03_租户与数据源/初始化数据.sql;
 SOURCE
+sql/mysql/hk/04_公共消息/初始化数据.sql;
+SOURCE
 sql/mysql/hk/04_系统工具/初始化数据.sql;
+SOURCE
+sql/mysql/hk/07_任务调度/初始化数据.sql;
+SOURCE
+sql/mysql/hk/09_工作流引擎/初始化数据.sql;
