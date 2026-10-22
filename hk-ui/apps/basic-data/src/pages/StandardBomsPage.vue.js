@@ -238,6 +238,9 @@ __VLS_asFunctionalElement(__VLS_elements.th, __VLS_elements.th)({
     'data-column-code': "quantity",
 });
 __VLS_asFunctionalElement(__VLS_elements.th, __VLS_elements.th)({
+    'data-column-code': "virtualPart",
+});
+__VLS_asFunctionalElement(__VLS_elements.th, __VLS_elements.th)({
     'data-column-code': "version",
 });
 __VLS_asFunctionalElement(__VLS_elements.th, __VLS_elements.th)({
@@ -268,6 +271,8 @@ for (const [row] of __VLS_getVForSourceType((__VLS_ctx.rows))) {
     (row.materialName);
     __VLS_asFunctionalElement(__VLS_elements.td, __VLS_elements.td)({});
     (row.quantity);
+    __VLS_asFunctionalElement(__VLS_elements.td, __VLS_elements.td)({});
+    (row.virtualPart === '1' ? '是' : '否');
     __VLS_asFunctionalElement(__VLS_elements.td, __VLS_elements.td)({});
     (row.version);
     __VLS_asFunctionalElement(__VLS_elements.td, __VLS_elements.td)({});

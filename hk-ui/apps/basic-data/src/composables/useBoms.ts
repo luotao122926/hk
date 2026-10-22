@@ -4,7 +4,7 @@ import {type BomQuery, type BomRow, createBom, deleteBom, getBom, listBoms, upda
 function createEmptyModel(): BomRow {
     return {
         materialCode: '', materialName: '', parentMaterialCode: '', parentMaterialName: '',
-        quantity: 1, version: '', status: '0', remark: ''
+        quantity: 1, virtualPart: '0', version: '', status: '0', remark: ''
     }
 }
 
@@ -20,7 +20,7 @@ export function useBoms() {
     const formModel = ref<BomRow>(createEmptyModel())
     const query = reactive<BomQuery>({
         pageNum: 1, pageSize: 10, materialCode: '', materialName: '', parentMaterialCode: '',
-        parentMaterialName: '', version: '', status: ''
+        parentMaterialName: '', virtualPart: '', version: '', status: ''
     })
     const hasRows = computed(() => rows.value.length > 0)
 
@@ -105,7 +105,7 @@ export function useBoms() {
     function resetFilters() {
         Object.assign(query, {
             pageNum: 1, pageSize: 10, materialCode: '', materialName: '', parentMaterialCode: '',
-            parentMaterialName: '', version: '', status: ''
+            parentMaterialName: '', virtualPart: '', version: '', status: ''
         })
     }
 

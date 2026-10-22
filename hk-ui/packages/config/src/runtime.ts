@@ -1,4 +1,4 @@
-export type ServiceKey = 'auth' | 'demand' | 'basicData' | 'system' | 'workflow'
+export type ServiceKey = 'auth' | 'demand' | 'basicData' | 'system'
 
 export interface ServiceDefinition {
     key: ServiceKey
@@ -22,8 +22,6 @@ export const runtimeEnv = {
         demand: env.VITE_DEMAND_PREFIX || '/demand',
         algorithm: env.VITE_ALGORITHM_PREFIX || '/algorithm',
         monitor: env.VITE_MONITOR_PREFIX || '/monitor',
-        job: env.VITE_JOB_PREFIX || '/job',
-        workflow: env.VITE_WORKFLOW_PREFIX || '/workflow',
         integration: env.VITE_INTEGRATION_PREFIX || '/integration'
     }
 }
@@ -62,13 +60,6 @@ export const services: ServiceDefinition[] = [
         description: 'User, role, dictionary, notice and platform configuration management.',
         prefix: runtimeEnv.prefixes.system,
         accent: '#16a34a'
-    },
-    {
-        key: 'workflow',
-        title: 'Workflow Service',
-        description: 'Versioned business forms, process design, approvals and workflow notifications.',
-        prefix: runtimeEnv.prefixes.workflow,
-        accent: '#0f766e'
     }
 ]
 
