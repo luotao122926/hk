@@ -6,7 +6,6 @@ import com.hk.basicdata.domain.vo.ItemSubstituteVO;
 import com.hk.common.core.mybatis.mapper.BatchMapper;
 import org.apache.ibatis.annotations.Param;
 
-import java.time.LocalDateTime;
 import java.util.List;
 
 /**
@@ -26,14 +25,12 @@ public interface ItemSubstituteMapper extends BatchMapper<ItemSubstitute> {
     List<ItemSubstituteVO> selectItemSubstituteList(ItemSubstituteDTO query);
 
     /**
-     * 根据原物料、替代物料和生效时间查询替代关系。
+     * 根据原物料、替代物料查询替代关系。
      *
-     * @param itemId           原物料标识
-     * @param substituteItemId 替代物料标识
-     * @param effectiveTime    生效时间
+     * @param primaryItemCode           主物料代码
+     * @param substituteItemCode 替代物料代码
      * @return 替代关系，不存在时返回空
      */
-    ItemSubstituteVO selectByRelation(@Param("itemId") Long itemId,
-                                      @Param("substituteItemId") Long substituteItemId,
-                                      @Param("effectiveTime") LocalDateTime effectiveTime);
+    ItemSubstituteVO selectByRelation(@Param("primaryItemCode") String primaryItemCode,
+                                      @Param("substituteItemCode") String substituteItemCode);
 }

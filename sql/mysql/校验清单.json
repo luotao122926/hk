@@ -1,6 +1,6 @@
 {
   "snapshot_date": "2026-10-16",
-  "last_partial_update": "2026-10-20：同步 BOM 删除虚拟件；2026-10-26：同步物料字段、页面资源与计量单位字典；2026-10-27：同步 hk、hk-basic 物料维护有效期字段更名、DDL 哈希和页面列配置",
+  "last_partial_update": "2026-10-20：同步 BOM 删除虚拟件；2026-10-26：同步物料字段、页面资源与计量单位字典；2026-10-27：同步 hk、hk-basic 物料维护有效期字段更名、产品组 product_family 表结构、DDL 哈希和页面列配置",
   "server": "192.168.164.69",
   "scope": [
     "hk",
@@ -627,12 +627,12 @@
       "table": "item_substitute",
       "category": "10_基础数据兼容",
       "comment": "物料替代料关系表",
-      "columns": 14,
+      "columns": 16,
       "primary_key": [
         "id"
       ],
       "seed_rows": 0,
-      "ddl_sha256": "9fb9f7b08cde8534338a39578f76305e09ea3d0ec5fe20851c5fcacf0e597f1b"
+      "ddl_sha256": "5f85483e2c75347639afa51be83dd94f9f9b732a7981b4530e05ba69da31b5bc"
     },
     {
       "database": "hk",
@@ -732,15 +732,15 @@
     },
     {
       "database": "hk",
-      "table": "product_group",
+      "table": "product_family",
       "category": "10_基础数据兼容",
-      "comment": "产品组信息表",
-      "columns": 10,
+      "comment": "产品组（大类）",
+      "columns": 11,
       "primary_key": [
         "id"
       ],
       "seed_rows": 0,
-      "ddl_sha256": "548f9dca9cc81d56aed7cf907f3187d307c24f8ff535f791f7b1364da25aa88e"
+      "ddl_sha256": "e963b0a48d09615229a4505c56ee5d1ef3572460cc935a074b7279609de2521c"
     },
     {
       "database": "hk",
@@ -1525,12 +1525,12 @@
       "table": "item_substitute",
       "category": "01_基础主数据",
       "comment": "物料替代料关系表",
-      "columns": 14,
+      "columns": 16,
       "primary_key": [
         "id"
       ],
       "seed_rows": 0,
-      "ddl_sha256": "3f98fdc563812ccc096e4cf899ba998de12fbb49207746686deb8e4aaf0f79af"
+      "ddl_sha256": "b001c2b72a3c3bfab952831490d875228dbf2db67f3b0efd4bf8db2e0ca1d1e8"
     },
     {
       "database": "hk-basic",
@@ -1546,15 +1546,15 @@
     },
     {
       "database": "hk-basic",
-      "table": "product_group",
+      "table": "product_family",
       "category": "01_基础主数据",
-      "comment": "产品组信息表",
-      "columns": 10,
+      "comment": "产品组（大类）",
+      "columns": 11,
       "primary_key": [
         "id"
       ],
       "seed_rows": 0,
-      "ddl_sha256": "36224eabce6fb9862892cae23d45ba2ce994cd0ace88ac15f4eaf0f26efd0562"
+      "ddl_sha256": "2753b535c37c684ea7d980d7702bd227de4aa33542bfe5ca5371f89e56a9079b"
     },
     {
       "database": "hk-basic",

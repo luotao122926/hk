@@ -12,7 +12,7 @@ import lombok.Setter;
  */
 @Getter
 @Setter
-public class ProductGroupVO extends BaseVO {
+public class ProductFamilyVO extends BaseVO {
 
     /**
      * 产品组标识。
@@ -20,19 +20,24 @@ public class ProductGroupVO extends BaseVO {
     private Long id;
 
     /**
-     * 产品组代码。
+     * 产品组编码。
      */
-    private String productGroupCode;
+    private String productFamilyCode;
 
     /**
      * 产品组名称。
      */
-    private String productGroupName;
+    private String productFamilyName;
 
     /**
-     * 是否启用自定义规格，0表示否，1表示是。
+     * 聚合层级。
      */
-    private String customSpecEnabled;
+    private Integer aggLevel;
+
+    /**
+     * 是否启用，取值为是或否。
+     */
+    private String enabledFlag;
 
     /**
      * 启用状态，0表示启用，1表示停用。

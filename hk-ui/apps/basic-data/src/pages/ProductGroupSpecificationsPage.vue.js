@@ -1,7 +1,7 @@
 /// <reference types="C:/project/hk/hk-ui/node_modules/.vue-global-types/vue_3.5_0.d.ts" />
 import {runtimeEnv} from '@hk/config/runtime';
 import {onMounted, ref} from 'vue';
-import {formatDisplayTime, listProductGroupOptions, showNotice} from '@hk/core';
+import {formatDisplayTime, listProductFamilyOptions, showNotice} from '@hk/core';
 import {SystemButton, SystemRowActions} from '@hk/ui';
 import ProductGroupSpecificationFormDialog from '../components/ProductGroupSpecificationFormDialog.vue';
 import SystemPagination from '../../../system/src/components/SystemPagination.vue';
@@ -9,7 +9,7 @@ import SystemDynamicQueryBar from '../../../system/src/components/SystemDynamicQ
 import SystemExcelActions from '../../../system/src/components/SystemExcelActions.vue';
 import {useProductGroupSpecifications} from '../composables/useProductGroupSpecifications';
 
-const productGroupOptions = ref([]);
+const productFamilyOptions = ref([]);
 const {
     loading,
     saving,
@@ -32,12 +32,12 @@ const {
 } = useProductGroupSpecifications();
 const props = withDefaults(defineProps(), {embedded: false});
 
-async function fetchProductGroupOptions() {
+async function fetchProductFamilyOptions() {
     try {
-        const response = await listProductGroupOptions();
-        productGroupOptions.value = response.data || [];
+        const response = await listProductFamilyOptions();
+        productFamilyOptions.value = response.data || [];
     } catch {
-        productGroupOptions.value = [];
+        productFamilyOptions.value = [];
     }
 }
 
@@ -57,7 +57,7 @@ async function handleDelete(id, productGroupName, specification) {
     }
 }
 
-onMounted(() => Promise.all([fetchRows(), fetchProductGroupOptions()]));
+onMounted(() => Promise.all([fetchRows(), fetchProductFamilyOptions()]));
 debugger; /* PartiallyEnd: #3632/scriptSetup.vue */
 const __VLS_defaults = {embedded: false};
 const __VLS_ctx = {
@@ -403,7 +403,7 @@ const __VLS_61 = __VLS_asFunctionalComponent(ProductGroupSpecificationFormDialog
     loading: (__VLS_ctx.saving),
     modelValue: (__VLS_ctx.formModel),
     open: (__VLS_ctx.formOpen),
-    productGroups: (__VLS_ctx.productGroupOptions),
+    productFamilies: (__VLS_ctx.productFamilyOptions),
     title: (__VLS_ctx.formTitle),
 }));
 const __VLS_62 = __VLS_61({
@@ -413,7 +413,7 @@ const __VLS_62 = __VLS_61({
     loading: (__VLS_ctx.saving),
     modelValue: (__VLS_ctx.formModel),
     open: (__VLS_ctx.formOpen),
-    productGroups: (__VLS_ctx.productGroupOptions),
+    productFamilies: (__VLS_ctx.productFamilyOptions),
     title: (__VLS_ctx.formTitle),
 }, ...__VLS_functionalComponentArgsRest(__VLS_61));
 let __VLS_64;
@@ -423,7 +423,7 @@ const __VLS_66 = ({close: {}},
 const __VLS_67 = ({submit: {}},
     {onSubmit: (__VLS_ctx.submitForm)});
 // @ts-ignore
-[dialogError, saving, formModel, formOpen, productGroupOptions, formTitle, closeForm, submitForm,];
+[dialogError, saving, formModel, formOpen, productFamilyOptions, formTitle, closeForm, submitForm,];
 var __VLS_63;
 /** @type {__VLS_StyleScopedClasses['is-embedded']} */
 ;

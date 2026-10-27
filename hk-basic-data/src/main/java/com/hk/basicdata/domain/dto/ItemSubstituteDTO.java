@@ -1,81 +1,125 @@
 package com.hk.basicdata.domain.dto;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.hk.common.core.annotation.EnumValue;
+import com.hk.common.core.enums.YesOrNo;
 import com.hk.common.core.web.domain.BaseDTO;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.*;
 import lombok.Getter;
 import lombok.Setter;
 
-import java.time.LocalDateTime;
+import java.math.BigDecimal;
+import java.time.LocalDate;
 
 /**
- * 物料替代料关系请求对象。
+ * 替代料请求及查询对象。
  *
  * @author hk
- * @date 2026-08-18 17:18:38
+ * @date 2026-10-27 14:30:00
  */
 @Getter
 @Setter
 public class ItemSubstituteDTO extends BaseDTO {
 
     /**
-     * 替代关系标识。
+     * 替代关系技术主键。
      */
     private Long id;
 
     /**
-     * 原物料标识。
+     * 主物料代码。
      */
-    @NotNull(message = "原物料不能为空")
-    private Long itemId;
+    @NotBlank(message = "主物料代码不能为空")
+    @Size(max = 20, message = "主物料代码不能超过20个字符")
+    private String primaryItemCode;
 
     /**
-     * 原物料代码。
+     * 替代物料代码。
      */
-    @Size(max = 64, message = "原物料代码不能超过64个字符")
-    private String itemCode;
-
-    /**
-     * 原物料名称。
-     */
-    @Size(max = 100, message = "原物料名称不能超过100个字符")
-    private String itemName;
-
-    /**
-     * 替代料标识。
-     */
-    @NotNull(message = "替代料不能为空")
-    private Long substituteItemId;
-
-    /**
-     * 替代料代码。
-     */
-    @Size(max = 64, message = "替代料代码不能超过64个字符")
+    @NotBlank(message = "替代物料代码不能为空")
+    @Size(max = 20, message = "替代物料代码不能超过20个字符")
     private String substituteItemCode;
 
     /**
-     * 替代料名称。
+     * 优先序，数值越小越优先。
      */
-    @Size(max = 100, message = "替代料名称不能超过100个字符")
-    private String substituteItemName;
+    @NotNull(message = "优先序不能为空")
+    @Min(value = 0, message = "优先序不能小于0")
+    @Max(value = 99, message = "优先序不能超过99")
+    private Integer altPriority;
 
     /**
-     * 替代关系生效时间。
+     * 用量比例，必须大于零。
      */
-    @NotNull(message = "生效时间不能为空")
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    private LocalDateTime effectiveTime;
+    @NotNull(message = "用量比例不能为空")
+    @DecimalMin(value = "0", inclusive = false, message = "用量比例必须大于0")
+    @Digits(integer = 5, fraction = 4, message = "用量比例最多5位整数和4位小数")
+    private BigDecimal drawQty;
 
     /**
-     * 替代关系生效时间范围开始值。
+     * 需求用法字典编码。
      */
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    private LocalDateTime effectiveTimeStart;
+    @Size(max = 20, message = "需求用法编码不能超过20个字符")
+    private String dmdUsageRule;
 
     /**
-     * 替代关系生效时间范围结束值。
+     * 生效日期。
      */
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    private LocalDateTime effectiveTimeEnd;
+    @JsonFormat(pattern = "yyyy-MM-dd")
+    private LocalDate effectiveFrom;
+
+    /**
+     * 失效日期。
+     */
+    @JsonFormat(pattern = "yyyy-MM-dd")
+    private LocalDate effectiveTo;
+
+    /**
+     * 是否启用，取值为是或否。
+     */
+    @NotBlank(message = "是否启用不能为空")
+    @EnumValue(value = YesOrNo.class, useValue = true, message = "是否启用只能为是或否")
+    private String enabledFlag;
+
+    /**
+     * 替代附加成本，允许为空。
+     */
+    @Digits(integer = 16, fraction = 4, message = "附加成本最多16位整数和4位小数")
+    private BigDecimal subExtraCost;
+
+    /**
+     * 日期区间查询条件effectiveFromStart。
+     */
+    @JsonFormat(pattern = "yyyy-MM-dd")
+    private LocalDate effectiveFromStart;
+
+    /**
+     * 日期区间查询条件effectiveFromEnd。
+     */
+    @JsonFormat(pattern = "yyyy-MM-dd")
+    private LocalDate effectiveFromEnd;
+
+    /**
+     * 日期区间查询条件effectiveToStart。
+     */
+    @JsonFormat(pattern = "yyyy-MM-dd")
+    private LocalDate effectiveToStart;
+
+    /**
+     * 日期区间查询条件effectiveToEnd。
+     */
+    @JsonFormat(pattern = "yyyy-MM-dd")
+    private LocalDate effectiveToEnd;
+
+    /**
+     * 校验主料、替代料不同以及有效日期顺序。
+     *
+     * @return 业务约束通过时返回真
+     */
+    @AssertTrue(message = "主料与替代料不能相同，失效日期不得早于生效日期")
+    public boolean isRelationValid() {
+        return (primaryItemCode == null || !primaryItemCode.equalsIgnoreCase(substituteItemCode))
+                && (effectiveFrom == null || effectiveTo == null || !effectiveTo.isBefore(effectiveFrom));
+    }
+
 }

@@ -36,7 +36,7 @@
         id, item_code, item_name, product_family_id, item_category, uom, make_or_buy, mfg_lead_time_days, pur_lead_time_days, maintain_valid_from, maintain_valid_to, substitute_flag, shelf_life, enabled_flag, phantom_flag, packaging_flag, critical_item_flag, expiry_cost_rate, unit_cost, status, create_by, create_time, update_by, update_time, remark
     </sql>
     <sql id="itemVoColumns">
-        i.id, i.item_code, i.item_name, i.product_family_id, i.item_category, i.uom, i.make_or_buy, i.mfg_lead_time_days, i.pur_lead_time_days, i.maintain_valid_from, i.maintain_valid_to, i.substitute_flag, i.shelf_life, i.enabled_flag, i.phantom_flag, i.packaging_flag, i.critical_item_flag, i.expiry_cost_rate, i.unit_cost, i.status, i.create_by, i.create_time, i.update_by, i.update_time, i.remark, pg.product_group_name as product_family_name
+        i.id, i.item_code, i.item_name, i.product_family_id, i.item_category, i.uom, i.make_or_buy, i.mfg_lead_time_days, i.pur_lead_time_days, i.maintain_valid_from, i.maintain_valid_to, i.substitute_flag, i.shelf_life, i.enabled_flag, i.phantom_flag, i.packaging_flag, i.critical_item_flag, i.expiry_cost_rate, i.unit_cost, i.status, i.create_by, i.create_time, i.update_by, i.update_time, i.remark, pg.product_family_name as product_family_name
     </sql>
     <sql id="batchInsertColumns">
         item_code, item_name, product_family_id, item_category, uom, make_or_buy, mfg_lead_time_days, pur_lead_time_days, maintain_valid_from, maintain_valid_to, substitute_flag, shelf_life, enabled_flag, phantom_flag, packaging_flag, critical_item_flag, expiry_cost_rate, unit_cost, status, create_by, create_time, remark
@@ -157,7 +157,7 @@
 
     <select id="selectItemList" parameterType="com.hk.basicdata.domain.dto.ItemDTO" resultMap="ItemVOResult">
         select <include refid="itemVoColumns"/> from item i
-        left join product_group pg on pg.id = i.product_family_id
+        left join product_family pg on pg.id = i.product_family_id
         <where>
             <if test="id != null">
                 and i.id = #{id}
@@ -172,7 +172,7 @@
                 and i.product_family_id = #{productFamilyId}
             </if>
             <if test="productFamilyName != null and productFamilyName != ''">
-                and pg.product_group_name like concat('%', #{productFamilyName}, '%')
+                and pg.product_family_name like concat('%', #{productFamilyName}, '%')
             </if>
             <if test="itemCategory != null">
                 and i.item_category = #{itemCategory}
@@ -248,14 +248,16 @@
     <select id="countSubstitutesByItemIds" resultType="java.lang.Integer">
         select count(1)
         from item_substitute
-        where item_id in
+        where primary_item_code in (select item_code from item where id in
         <foreach collection="ids" item="id" open="(" separator="," close=")">
             #{id}
         </foreach>
-        or substitute_item_id in
+        )
+        or substitute_item_code in (select item_code from item where id in
         <foreach collection="ids" item="id" open="(" separator="," close=")">
             #{id}
         </foreach>
+        )
     </select>
 
     <select id="countSpecificationsByItemIds" resultType="java.lang.Integer">

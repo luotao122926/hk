@@ -1,20 +1,18 @@
 package com.hk.basicdata.domain;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableId;
-import com.baomidou.mybatisplus.annotation.TableName;
+import java.math.BigDecimal;
+import java.time.LocalDate;
 import com.fasterxml.jackson.annotation.JsonFormat;
-import com.hk.common.core.web.domain.BaseEntity;
 import lombok.Getter;
 import lombok.Setter;
-
-import java.time.LocalDateTime;
+import com.baomidou.mybatisplus.annotation.*;
+import com.hk.common.core.web.domain.BaseEntity;
 
 /**
- * 物料替代料关系实体。
+ * 替代料数据实体。
  *
  * @author hk
- * @date 2026-08-18 17:18:38
+ * @date 2026-10-27 14:30:00
  */
 @Getter
 @Setter
@@ -22,49 +20,64 @@ import java.time.LocalDateTime;
 public class ItemSubstitute extends BaseEntity {
 
     /**
-     * 替代关系标识。
+     * 替代关系技术主键。
      */
     @TableId(value = "id", type = IdType.AUTO)
     private Long id;
 
     /**
-     * 原物料标识。
+     * 主物料代码。
      */
-    private Long itemId;
+    private String primaryItemCode;
 
     /**
-     * 原物料代码。
-     */
-    private String itemCode;
-
-    /**
-     * 原物料名称。
-     */
-    private String itemName;
-
-    /**
-     * 替代料标识。
-     */
-    private Long substituteItemId;
-
-    /**
-     * 替代料代码。
+     * 替代物料代码。
      */
     private String substituteItemCode;
 
     /**
-     * 替代料名称。
+     * 优先序，数值越小越优先。
      */
-    private String substituteItemName;
+    private Integer altPriority;
 
     /**
-     * 替代关系生效时间。
+     * 用量比例，必须大于零。
      */
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    private LocalDateTime effectiveTime;
+    private BigDecimal drawQty;
 
     /**
-     * 启用状态，0表示启用，1表示停用。
+     * 需求用法字典编码。
+     */
+    @TableField(updateStrategy = FieldStrategy.ALWAYS)
+    private String dmdUsageRule;
+
+    /**
+     * 生效日期。
+     */
+    @JsonFormat(pattern = "yyyy-MM-dd")
+    @TableField(updateStrategy = FieldStrategy.ALWAYS)
+    private LocalDate effectiveFrom;
+
+    /**
+     * 失效日期。
+     */
+    @JsonFormat(pattern = "yyyy-MM-dd")
+    @TableField(updateStrategy = FieldStrategy.ALWAYS)
+    private LocalDate effectiveTo;
+
+    /**
+     * 是否启用，取值为是或否。
+     */
+    private String enabledFlag;
+
+    /**
+     * 替代附加成本，允许为空。
+     */
+    @TableField(updateStrategy = FieldStrategy.ALWAYS)
+    private BigDecimal subExtraCost;
+
+    /**
+     * 数据状态。
      */
     private String status;
 }

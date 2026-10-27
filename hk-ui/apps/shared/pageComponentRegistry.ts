@@ -10,7 +10,7 @@ const ItemsPage = defineAsyncComponent(() => import('../basic-data/src/pages/Ite
 const ItemSpecificationsPage = defineAsyncComponent(() => import('../basic-data/src/pages/ItemSpecificationsPage.vue'))
 const ItemSubstitutesPage = defineAsyncComponent(() => import('../basic-data/src/pages/ItemSubstitutesPage.vue'))
 const OrganizationsPage = defineAsyncComponent(() => import('../basic-data/src/pages/OrganizationsPage.vue'))
-const ProductGroupsPage = defineAsyncComponent(() => import('../basic-data/src/pages/ProductGroupsPage.vue'))
+const ProductFamiliesPage = defineAsyncComponent(() => import('../basic-data/src/pages/ProductFamiliesPage.vue'))
 const ProductGroupSpecificationsPage = defineAsyncComponent(
     () => import('../basic-data/src/pages/ProductGroupSpecificationsPage.vue')
 )
@@ -80,10 +80,10 @@ const pageComponents: Record<string, Component> = {
     'production-organization': OrganizationsPage,
     'hk-basic-data/organizations/index': OrganizationsPage,
     'hk-demand/ibp/production-organization/index': OrganizationsPage,
-    'product-groups': ProductGroupsPage,
-    'product-group': ProductGroupsPage,
-    'hk-basic-data/product-groups/index': ProductGroupsPage,
-    'hk-demand/ibp/product-group/index': ProductGroupsPage,
+    'product-families': ProductFamiliesPage,
+    'product-family': ProductFamiliesPage,
+    'hk-basic-data/product-families/index': ProductFamiliesPage,
+    'hk-demand/ibp/product-family/index': ProductFamiliesPage,
     'product-group-specifications': ProductGroupSpecificationsPage,
     'hk-basic-data/product-group-specifications/index': ProductGroupSpecificationsPage,
     'production-lines': ProductionLinesPage,

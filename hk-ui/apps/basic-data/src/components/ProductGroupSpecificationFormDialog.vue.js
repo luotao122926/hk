@@ -9,20 +9,20 @@ const localModel = reactive({
     productGroupId: undefined, productGroupCode: '', productGroupName: '', specification: '',
     specificationData: '', status: '0', remark: ''
 });
-const productGroupSelectOptions = computed(() => props.productGroups.map(productGroup => ({
-    value: productGroup.id || 0,
-    label: `${productGroup.productGroupName}（${productGroup.productGroupCode}）`
+const productFamilySelectOptions = computed(() => props.productFamilies.map(productFamily => ({
+    value: productFamily.id || 0,
+    label: `${productFamily.productFamilyName}（${productFamily.productFamilyCode}）`
 })));
 watch(() => props.modelValue, value => Object.assign(localModel, {
     id: undefined, productGroupId: undefined, productGroupCode: '', productGroupName: '', specification: '',
     specificationData: '', status: '0', remark: '', ...value
 }), {immediate: true, deep: true});
 
-function handleProductGroupChange(value) {
+function handleProductFamilyChange(value) {
     localModel.productGroupId = value == null || Array.isArray(value) ? undefined : Number(value);
-    const productGroup = props.productGroups.find(option => option.id === localModel.productGroupId);
-    localModel.productGroupCode = productGroup?.productGroupCode || '';
-    localModel.productGroupName = productGroup?.productGroupName || '';
+    const productFamily = props.productFamilies.find(option => option.id === localModel.productGroupId);
+    localModel.productGroupCode = productFamily?.productFamilyCode || '';
+    localModel.productGroupName = productFamily?.productFamilyName || '';
 }
 
 function handleSubmit() {
@@ -118,21 +118,21 @@ __VLS_asFunctionalElement(__VLS_elements.span, __VLS_elements.span)({});
 const __VLS_9 = __VLS_asFunctionalComponent(SystemSelectField, new SystemSelectField({
     ...{'onUpdate:modelValue': {}},
     modelValue: (__VLS_ctx.localModel.productGroupId),
-    options: (__VLS_ctx.productGroupSelectOptions),
+    options: (__VLS_ctx.productFamilySelectOptions),
     placeholder: "请选择产品组",
 }));
 const __VLS_10 = __VLS_9({
     ...{'onUpdate:modelValue': {}},
     modelValue: (__VLS_ctx.localModel.productGroupId),
-    options: (__VLS_ctx.productGroupSelectOptions),
+    options: (__VLS_ctx.productFamilySelectOptions),
     placeholder: "请选择产品组",
 }, ...__VLS_functionalComponentArgsRest(__VLS_9));
 let __VLS_12;
 let __VLS_13;
 const __VLS_14 = ({'update:modelValue': {}},
-    {'onUpdate:modelValue': (__VLS_ctx.handleProductGroupChange)});
+    {'onUpdate:modelValue': (__VLS_ctx.handleProductFamilyChange)});
 // @ts-ignore
-[localModel, productGroupSelectOptions, handleProductGroupChange,];
+[localModel, productFamilySelectOptions, handleProductFamilyChange,];
 var __VLS_11;
 __VLS_asFunctionalElement(__VLS_elements.label, __VLS_elements.label)({});
 __VLS_asFunctionalElement(__VLS_elements.span, __VLS_elements.span)({});

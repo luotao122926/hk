@@ -38,7 +38,7 @@ public interface IProductGroupSpecificationService extends IService<ProductGroup
      *
      * @param productGroupSpecification 产品组规格
      */
-    void normalizeProductGroup(ProductGroupSpecification productGroupSpecification);
+    void normalizeProductFamily(ProductGroupSpecification productGroupSpecification);
 
     /**
      * 批量删除产品组规格。

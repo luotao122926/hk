@@ -2,10 +2,10 @@ package com.hk.basicdata.service.excel;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.hk.basicdata.convert.ProductGroupSpecificationConvert;
-import com.hk.basicdata.domain.ProductGroup;
+import com.hk.basicdata.domain.ProductFamily;
 import com.hk.basicdata.domain.ProductGroupSpecification;
 import com.hk.basicdata.domain.excel.ProductGroupSpecificationExcel;
-import com.hk.basicdata.service.IProductGroupService;
+import com.hk.basicdata.service.IProductFamilyService;
 import com.hk.basicdata.service.IProductGroupSpecificationService;
 import com.hk.common.core.excel.converter.ExcelModelMapper;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
@@ -34,7 +34,7 @@ public class ProductGroupSpecificationExcelService
     private ProductGroupSpecificationConvert productGroupSpecificationConvert;
 
     @Resource
-    private IProductGroupService productGroupService;
+    private IProductFamilyService productFamilyService;
 
     @Override
     protected IProductGroupSpecificationService getService() {
@@ -85,8 +85,8 @@ public class ProductGroupSpecificationExcelService
                 .filter(code -> code != null && !code.isBlank()).distinct().toList();
         Map<String, Long> groups = new HashMap<>();
         if (!codes.isEmpty()) {
-            productGroupService.list(Wrappers.<ProductGroup>lambdaQuery().in(ProductGroup::getProductGroupCode, codes))
-                    .forEach(group -> groups.put(group.getProductGroupCode(), group.getId()));
+            productFamilyService.list(Wrappers.<ProductFamily>lambdaQuery().in(ProductFamily::getProductFamilyCode, codes))
+                    .forEach(group -> groups.put(group.getProductFamilyCode(), group.getId()));
         }
         Map<String, Long> existing = new HashMap<>();
         if (!codes.isEmpty()) {
@@ -94,7 +94,7 @@ public class ProductGroupSpecificationExcelService
                             .in(ProductGroupSpecification::getProductGroupCode, codes))
                     .forEach(row -> existing.put(key(row.getProductGroupCode(), row.getSpecification()), row.getId()));
         }
-        attributes.put("productGroups", groups);
+        attributes.put("productFamilies", groups);
         attributes.put("existingSpecifications", existing);
     }
 
@@ -105,7 +105,7 @@ public class ProductGroupSpecificationExcelService
         if (item == null) {
             return;
         }
-        Map<String, Long> groups = (Map<String, Long>) context.getAttribute("productGroups");
+        Map<String, Long> groups = (Map<String, Long>) context.getAttribute("productFamilies");
         Long id = groups == null ? null : groups.get(item.getProductGroupCode());
         if (id == null) {
             errors.add("产品组编码不存在");

@@ -12,11 +12,13 @@ import com.hk.common.core.excel.importer.model.ImportValidationContext;
 import com.hk.common.core.excel.importer.service.AbstractExcelService;
 import com.hk.common.core.utils.StringUtils;
 import jakarta.annotation.Resource;
+import jakarta.validation.Validator;
 import org.springframework.stereotype.Service;
 
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 
 /**
  * 物料替代料 Excel 服务。
@@ -36,6 +38,23 @@ public class ItemSubstituteExcelService
 
     @Resource
     private IItemService itemService;
+
+    @Resource
+    private Validator fieldValidator;
+
+    /**
+     * 复用请求字段校验，并拒绝主料与替代料相同、失效早于生效的记录。
+     *
+     * @param item 替代关系
+     * @param context 导入上下文
+     * @param errors 错误集合
+     */
+    @Override
+    protected void validateFieldLegal(ItemSubstitute item, ImportValidationContext<ItemSubstitute> context,
+                                      List<String> errors) {
+        fieldValidator.validate(itemSubstituteConvert.toDto(item))
+                .forEach(violation -> errors.add(violation.getMessage()));
+    }
 
     @Override
     protected IItemSubstituteService getService() {
@@ -82,7 +101,7 @@ public class ItemSubstituteExcelService
     protected void prepareValidation(List<ItemSubstitute> dataList, boolean updateSupport, String operName,
                                      Map<String, Object> attributes) {
         List<String> codes = dataList.stream()
-                .flatMap(row -> java.util.stream.Stream.of(row.getItemCode(), row.getSubstituteItemCode()))
+                .flatMap(row -> Stream.of(row.getPrimaryItemCode(), row.getSubstituteItemCode()))
                 .filter(code -> code != null && !code.isBlank()).distinct().toList();
         Map<String, Item> items = new HashMap<>();
         if (!codes.isEmpty()) {
@@ -91,15 +110,15 @@ public class ItemSubstituteExcelService
         }
         Map<String, Long> existing = new HashMap<>();
         List<ItemSubstitute> rows = dataList;
-        List<String> sourceCodes = rows.stream().map(ItemSubstitute::getItemCode)
+        List<String> sourceCodes = rows.stream().map(ItemSubstitute::getPrimaryItemCode)
                 .filter(code -> code != null && !code.isBlank()).distinct().toList();
         List<String> targetCodes = rows.stream().map(ItemSubstitute::getSubstituteItemCode)
                 .filter(code -> code != null && !code.isBlank()).distinct().toList();
         if (!sourceCodes.isEmpty() && !targetCodes.isEmpty()) {
             itemSubstituteService.list(Wrappers.<ItemSubstitute>lambdaQuery()
-                            .in(ItemSubstitute::getItemCode, sourceCodes)
+                            .in(ItemSubstitute::getPrimaryItemCode, sourceCodes)
                             .in(ItemSubstitute::getSubstituteItemCode, targetCodes))
-                    .forEach(row -> existing.put(key(row.getItemCode(), row.getSubstituteItemCode()), row.getId()));
+                    .forEach(row -> existing.put(key(row.getPrimaryItemCode(), row.getSubstituteItemCode()), row.getId()));
         }
         attributes.put("items", items);
         attributes.put("existingRelations", existing);
@@ -112,19 +131,13 @@ public class ItemSubstituteExcelService
             return;
         }
         Map<String, Item> items = (Map<String, Item>) context.getAttribute("items");
-        Item source = items == null ? null : items.get(item.getItemCode());
+        Item source = items == null ? null : items.get(item.getPrimaryItemCode());
         Item target = items == null ? null : items.get(item.getSubstituteItemCode());
         if (source == null) {
             errors.add("物料代码不存在");
-        } else {
-            item.setItemId(source.getId());
-            item.setItemName(source.getItemName());
         }
         if (target == null) {
             errors.add("替代料编码不存在");
-        } else {
-            item.setSubstituteItemId(target.getId());
-            item.setSubstituteItemName(target.getItemName());
         }
     }
 
@@ -132,7 +145,7 @@ public class ItemSubstituteExcelService
     protected void validateBatchUnique(ItemSubstitute item, ImportValidationContext<ItemSubstitute> context,
                                        List<String> errors) {
         if (item != null) {
-            validateBatchUnique("relation", key(item.getItemCode(), item.getSubstituteItemCode()),
+            validateBatchUnique("relation", key(item.getPrimaryItemCode(), item.getSubstituteItemCode()),
                     "物料编码和替代料编码", context, errors);
         }
     }
@@ -144,7 +157,7 @@ public class ItemSubstituteExcelService
             return;
         }
         Map<String, Long> existing = (Map<String, Long>) context.getAttribute("existingRelations");
-        Long id = existing == null ? null : existing.get(key(item.getItemCode(), item.getSubstituteItemCode()));
+        Long id = existing == null ? null : existing.get(key(item.getPrimaryItemCode(), item.getSubstituteItemCode()));
         if (id == null) {
             return;
         }

@@ -68,8 +68,8 @@ public class ItemSubstituteController extends BaseController {
     public AjaxResult<?> add(@Validated @RequestBody ItemSubstituteDTO dto) {
         ItemSubstitute itemSubstitute = itemSubstituteConvert.toEntity(dto);
         itemSubstituteService.normalizeItems(itemSubstitute);
-        if (!itemSubstituteService.checkRelationUnique(dto.getItemId(), dto.getSubstituteItemId(), dto.getEffectiveTime())) {
-            return error("新增物料替代关系失败，相同生效时间的替代关系已存在");
+        if (!itemSubstituteService.checkRelationUnique(dto.getPrimaryItemCode(), dto.getSubstituteItemCode())) {
+            return error("新增物料替代关系失败，主物料与替代物料关系已存在");
         }
         itemSubstitute.setCreateBy(SecurityUtils.getUsername());
         return toAjax(itemSubstituteService.save(itemSubstitute));
@@ -91,9 +91,10 @@ public class ItemSubstituteController extends BaseController {
         if (original == null) {
             return error("待修改的数据不存在");
         }
-        if ((!Objects.equals(original.getItemId(), dto.getItemId()) || !Objects.equals(original.getSubstituteItemId(), dto.getSubstituteItemId()) || !Objects.equals(original.getEffectiveTime(), dto.getEffectiveTime()))
-                && !itemSubstituteService.checkRelationUnique(dto.getItemId(), dto.getSubstituteItemId(), dto.getEffectiveTime())) {
-            return error("修改物料替代关系失败，相同生效时间的替代关系已存在");
+        if ((!Objects.equals(original.getPrimaryItemCode(), dto.getPrimaryItemCode())
+                || !Objects.equals(original.getSubstituteItemCode(), dto.getSubstituteItemCode()))
+                && !itemSubstituteService.checkRelationUnique(dto.getPrimaryItemCode(), dto.getSubstituteItemCode())) {
+            return error("修改物料替代关系失败，主物料与替代物料关系已存在");
         }
         itemSubstitute.setUpdateBy(SecurityUtils.getUsername());
         return toAjax(itemSubstituteService.updateById(itemSubstitute));

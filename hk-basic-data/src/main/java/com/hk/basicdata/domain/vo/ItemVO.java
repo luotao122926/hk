@@ -126,7 +126,7 @@ public class ItemVO extends BaseVO {
     /**
      * 所属产品组。
      */
-    private ProductGroupVO productGroup;
+    private ProductFamilyVO productFamily;
 
     /**
      * 产品组名称。

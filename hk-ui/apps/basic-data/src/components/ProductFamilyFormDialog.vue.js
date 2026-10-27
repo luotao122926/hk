@@ -6,13 +6,13 @@ import BasicDataFormDialog from './BasicDataFormDialog.vue';
 const props = defineProps();
 const emit = defineEmits();
 const localModel = reactive({
-    productGroupCode: '', productGroupName: '', customSpecEnabled: '0', status: '0', remark: ''
+    productFamilyCode: '', productFamilyName: '', aggLevel: 1, enabledFlag: '是', status: '0', remark: ''
 });
 watch(() => props.modelValue, value => Object.assign(localModel, {
     id: undefined,
-    productGroupCode: '',
-    productGroupName: '',
-    customSpecEnabled: '0',
+    productFamilyCode: '',
+    productFamilyName: '',
+    aggLevel: 1, enabledFlag: '是',
     status: '0',
     remark: '',
     ...value
@@ -33,33 +33,33 @@ const __VLS_ctx = {
 let __VLS_elements;
 let __VLS_components;
 let __VLS_directives;
-/** @type {__VLS_StyleScopedClasses['product-group-dialog__header']} */
+/** @type {__VLS_StyleScopedClasses['product-family-dialog__header']} */
 ;
-/** @type {__VLS_StyleScopedClasses['product-group-dialog__header']} */
+/** @type {__VLS_StyleScopedClasses['product-family-dialog__header']} */
 ;
-/** @type {__VLS_StyleScopedClasses['product-group-dialog__header']} */
+/** @type {__VLS_StyleScopedClasses['product-family-dialog__header']} */
 ;
-/** @type {__VLS_StyleScopedClasses['product-group-dialog__grid']} */
+/** @type {__VLS_StyleScopedClasses['product-family-dialog__grid']} */
 ;
-/** @type {__VLS_StyleScopedClasses['product-group-dialog__grid']} */
+/** @type {__VLS_StyleScopedClasses['product-family-dialog__grid']} */
 ;
-/** @type {__VLS_StyleScopedClasses['product-group-dialog__grid']} */
+/** @type {__VLS_StyleScopedClasses['product-family-dialog__grid']} */
 ;
-/** @type {__VLS_StyleScopedClasses['product-group-dialog__grid']} */
+/** @type {__VLS_StyleScopedClasses['product-family-dialog__grid']} */
 ;
-/** @type {__VLS_StyleScopedClasses['product-group-dialog__grid']} */
+/** @type {__VLS_StyleScopedClasses['product-family-dialog__grid']} */
 ;
-/** @type {__VLS_StyleScopedClasses['product-group-dialog__grid']} */
+/** @type {__VLS_StyleScopedClasses['product-family-dialog__grid']} */
 ;
-/** @type {__VLS_StyleScopedClasses['product-group-dialog__grid']} */
+/** @type {__VLS_StyleScopedClasses['product-family-dialog__grid']} */
 ;
-/** @type {__VLS_StyleScopedClasses['product-group-dialog__footer']} */
+/** @type {__VLS_StyleScopedClasses['product-family-dialog__footer']} */
 ;
-/** @type {__VLS_StyleScopedClasses['product-group-btn']} */
+/** @type {__VLS_StyleScopedClasses['product-family-btn']} */
 ;
-/** @type {__VLS_StyleScopedClasses['product-group-dialog__grid']} */
+/** @type {__VLS_StyleScopedClasses['product-family-dialog__grid']} */
 ;
-/** @type {__VLS_StyleScopedClasses['product-group-dialog__full']} */
+/** @type {__VLS_StyleScopedClasses['product-family-dialog__full']} */
 ;
 /** @type {[typeof BasicDataFormDialog, typeof BasicDataFormDialog, ]} */
 ;
@@ -99,7 +99,7 @@ const {default: __VLS_8} = __VLS_2.slots;
 // @ts-ignore
 [handleSubmit,];
 __VLS_asFunctionalElement(__VLS_elements.div, __VLS_elements.div)({
-    ...{class: "product-group-dialog__grid system-dialog-grid"},
+    ...{class: "product-family-dialog__grid system-dialog-grid"},
 });
 __VLS_asFunctionalElement(__VLS_elements.label, __VLS_elements.label)({});
 __VLS_asFunctionalElement(__VLS_elements.span, __VLS_elements.span)({});
@@ -107,7 +107,7 @@ __VLS_asFunctionalElement(__VLS_elements.input)({
     maxlength: "64",
     placeholder: "请输入产品组代码",
 });
-(__VLS_ctx.localModel.productGroupCode);
+(__VLS_ctx.localModel.productFamilyCode);
 // @ts-ignore
 [localModel,];
 __VLS_asFunctionalElement(__VLS_elements.label, __VLS_elements.label)({});
@@ -116,25 +116,25 @@ __VLS_asFunctionalElement(__VLS_elements.input)({
     maxlength: "100",
     placeholder: "请输入产品组名称",
 });
-(__VLS_ctx.localModel.productGroupName);
+(__VLS_ctx.localModel.productFamilyName);
 // @ts-ignore
 [localModel,];
 __VLS_asFunctionalElement(__VLS_elements.label, __VLS_elements.label)({
-    ...{class: "product-group-switch-field"},
+    ...{class: "product-family-switch-field"},
 });
 __VLS_asFunctionalElement(__VLS_elements.span, __VLS_elements.span)({});
 /** @type {[typeof SystemBooleanSwitch, ]} */
 ;
 // @ts-ignore
 const __VLS_9 = __VLS_asFunctionalComponent(SystemBooleanSwitch, new SystemBooleanSwitch({
-    modelValue: (__VLS_ctx.localModel.customSpecEnabled),
+    modelValue: (__VLS_ctx.localModel.enabledFlag),
     activeLabel: "已启用",
     activeValue: "1",
     inactiveLabel: "未启用",
     inactiveValue: "0",
 }));
 const __VLS_10 = __VLS_9({
-    modelValue: (__VLS_ctx.localModel.customSpecEnabled),
+    modelValue: (__VLS_ctx.localModel.enabledFlag),
     activeLabel: "已启用",
     activeValue: "1",
     inactiveLabel: "未启用",
@@ -156,7 +156,7 @@ const __VLS_14 = __VLS_13({
 // @ts-ignore
 [localModel,];
 __VLS_asFunctionalElement(__VLS_elements.label, __VLS_elements.label)({
-    ...{class: "product-group-dialog__full"},
+    ...{class: "product-family-dialog__full"},
 });
 __VLS_asFunctionalElement(__VLS_elements.span, __VLS_elements.span)({});
 __VLS_asFunctionalElement(__VLS_elements.textarea)({
@@ -168,13 +168,13 @@ __VLS_asFunctionalElement(__VLS_elements.textarea)({
 // @ts-ignore
 [localModel,];
 var __VLS_2;
-/** @type {__VLS_StyleScopedClasses['product-group-dialog__grid']} */
+/** @type {__VLS_StyleScopedClasses['product-family-dialog__grid']} */
 ;
 /** @type {__VLS_StyleScopedClasses['system-dialog-grid']} */
 ;
-/** @type {__VLS_StyleScopedClasses['product-group-switch-field']} */
+/** @type {__VLS_StyleScopedClasses['product-family-switch-field']} */
 ;
-/** @type {__VLS_StyleScopedClasses['product-group-dialog__full']} */
+/** @type {__VLS_StyleScopedClasses['product-family-dialog__full']} */
 ;
 const __VLS_export = (await import('vue')).defineComponent({
     __typeEmits: {},

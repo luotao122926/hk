@@ -174,7 +174,7 @@ class BusinessPageDataPermissionTest {
     void filtersItemsByAssembledProductFamilyName() throws Exception {
         initialize("Item");
         try (Statement statement = session.getConnection().createStatement()) {
-            statement.execute("insert into product_group (id,product_group_name,status) values "
+            statement.execute("insert into product_family (id,product_family_name,status) values "
                     + "(10,'产品组甲','0'),(11,'产品组乙','0')");
             statement.execute("update item set product_family_id=case when id in (1,2) then '10' else '11' end");
         }
@@ -207,7 +207,7 @@ class BusinessPageDataPermissionTest {
      * @throws Exception 测试数据库或业务查询初始化失败
      */
     @ParameterizedTest
-    @ValueSource(strings = {"ProductionLine", "Organization", "Warehouse", "Customer", "ProductGroup", "Item",
+    @ValueSource(strings = {"ProductionLine", "Organization", "Warehouse", "Customer", "ProductFamily", "Item",
             "ItemSubstitute", "ItemSpecification", "ProductGroupSpecification", "Equipment", "Tool", "Bom"})
     void filtersMainListsBeforePagination(String entityName) throws Exception {
         initialize(entityName);
@@ -264,7 +264,7 @@ class BusinessPageDataPermissionTest {
      * @throws Exception 测试数据库或业务查询初始化失败
      */
     @ParameterizedTest
-    @ValueSource(strings = {"Organization", "ProductGroup", "Item"})
+    @ValueSource(strings = {"Organization", "ProductFamily", "Item"})
     void keepsAuxiliaryOptionsOutsidePageFilter(String entityName) throws Exception {
         initialize(entityName);
         DataScopePermissionBranch branch = branch(true, "0");
@@ -370,11 +370,11 @@ class BusinessPageDataPermissionTest {
      */
     @ParameterizedTest
     @CsvSource({
-            "Item,ProductGroup,productFamilyId,productGroup",
+            "Item,ProductFamily,productFamilyId,productFamily",
             "ItemSpecification,Item,itemId,item",
-            "ItemSubstitute,Item,itemId,item",
-            "ItemSubstitute,Item,substituteItemId,substituteItem",
-            "ProductGroupSpecification,ProductGroup,productGroupId,productGroup",
+            "ItemSubstitute,Item,primaryItemCode,item",
+            "ItemSubstitute,Item,substituteItemCode,substituteItem",
+            "ProductGroupSpecification,ProductFamily,productGroupId,productFamily",
             "ProductionLine,Organization,orgId,organization",
             "Warehouse,Organization,orgId,organization",
             "Organization,Organization,parentId,parent"
@@ -391,6 +391,9 @@ class BusinessPageDataPermissionTest {
                     + " = case when id = 1 then 10 when id = 3 then 11 end, remark = 'MAIN'");
             statement.execute("insert into " + related.getTableName() + " (id,status,create_by,remark) values "
                     + "(10,'0','alice','RELATED'),(11,'1','alice','RELATED')");
+            if ("ItemSubstitute".equals(entityName)) {
+                statement.execute("update item set item_code = cast(id as varchar)");
+            }
         }
         query.setRemark("MAIN");
         login(List.of(branch(true, "0")));
@@ -465,7 +468,7 @@ class BusinessPageDataPermissionTest {
         page.setProperties(properties);
         configuration.addInterceptor(page);
         configuration.addInterceptor(new DataPermissionSqlInterceptor());
-        var entities = new LinkedHashSet<>(List.of(entityName, "Item", "ProductGroup", "Organization"));
+        var entities = new LinkedHashSet<>(List.of(entityName, "Item", "ProductFamily", "Organization"));
         for (String name : entities) {
             String resource = "mapper/basicdata/" + name + "Mapper.xml";
             try (InputStream input = Resources.getResourceAsStream(resource)) {

@@ -7,6 +7,8 @@ import lombok.Setter;
 import java.time.LocalDate;
 import java.math.BigDecimal;
 import com.hk.common.core.web.domain.BaseDTO;
+import com.hk.common.core.annotation.EnumValue;
+import com.hk.common.core.enums.YesOrNo;
 import jakarta.validation.constraints.*;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -105,7 +107,7 @@ public class ItemDTO extends BaseDTO {
      * 替代标识。
      */
     @NotBlank(message = "替代标识不能为空")
-    @Pattern(regexp = "是|否", message = "替代标识必须为是或否")
+    @EnumValue(value = YesOrNo.class, useValue = true, message = "替代标识必须为是或否")
     private String substituteFlag;
 
     /**
@@ -118,7 +120,7 @@ public class ItemDTO extends BaseDTO {
      * 是否启用。
      */
     @NotBlank(message = "是否启用不能为空")
-    @Pattern(regexp = "是|否", message = "是否启用必须为是或否")
+    @EnumValue(value = YesOrNo.class, useValue = true, message = "是否启用必须为是或否")
     private String enabledFlag;
 
     /**

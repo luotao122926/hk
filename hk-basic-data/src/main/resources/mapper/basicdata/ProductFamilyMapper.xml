@@ -2,12 +2,13 @@
 <!DOCTYPE mapper
         PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.hk.basicdata.mapper.ProductGroupMapper">
-    <resultMap id="ProductGroupResult" type="com.hk.basicdata.domain.ProductGroup">
+<mapper namespace="com.hk.basicdata.mapper.ProductFamilyMapper">
+    <resultMap id="ProductFamilyResult" type="com.hk.basicdata.domain.ProductFamily">
         <id property="id" column="id"/>
-        <result property="productGroupCode" column="product_group_code"/>
-        <result property="productGroupName" column="product_group_name"/>
-        <result property="customSpecEnabled" column="custom_spec_enabled"/>
+        <result property="productFamilyCode" column="product_family_code"/>
+        <result property="productFamilyName" column="product_family_name"/>
+        <result property="aggLevel" column="agg_level"/>
+        <result property="enabledFlag" column="enabled_flag"/>
         <result property="status" column="status"/>
         <result property="createBy" column="create_by"/>
         <result property="createTime" column="create_time"/>
@@ -15,14 +16,15 @@
         <result property="updateTime" column="update_time"/>
         <result property="remark" column="remark"/>
     </resultMap>
-    <resultMap id="ProductGroupVOResult" type="com.hk.basicdata.domain.vo.ProductGroupVO" extends="ProductGroupResult"/>
+    <resultMap id="ProductFamilyVOResult" type="com.hk.basicdata.domain.vo.ProductFamilyVO" extends="ProductFamilyResult"/>
 
-    <sql id="productGroupColumns">
+    <sql id="productFamilyColumns">
         id
         ,
-               product_group_code,
-               product_group_name,
-               custom_spec_enabled,
+               product_family_code,
+               product_family_name,
+               agg_level,
+               enabled_flag,
                status,
                create_by,
                create_time,
@@ -30,36 +32,41 @@
                update_time,
                remark
     </sql>
-    <sql id="ProductGroupVOColumns">
-        <include refid="productGroupColumns"/>
+    <sql id="ProductFamilyVOColumns">
+        <include refid="productFamilyColumns"/>
     </sql>
 
     <sql id="batchInsertColumns">
-        product_group_code
-        , product_group_name, custom_spec_enabled, status, create_by, create_time, remark
+        product_family_code
+        , product_family_name, agg_level, enabled_flag, status, create_by, create_time, remark
     </sql>
 
     <sql id="batchInsertValues">
         <foreach collection="list" item="item" separator=",">
-            (#{item.productGroupCode}, #{item.productGroupName}, #{item.customSpecEnabled}, #{item.status},
+            (#{item.productFamilyCode}, #{item.productFamilyName}, #{item.aggLevel}, #{item.enabledFlag}, #{item.status},
             #{item.createBy}, current_timestamp, #{item.remark})
         </foreach>
     </sql>
 
     <sql id="batchUpdateSet">
-        product_group_code = case id
+        product_family_code = case id
         <foreach collection="list" item="item">
-            when #{item.id} then #{item.productGroupCode}
+            when #{item.id} then #{item.productFamilyCode}
         </foreach>
         end,
-        product_group_name = case id
+        product_family_name = case id
         <foreach collection="list" item="item">
-            when #{item.id} then #{item.productGroupName}
+            when #{item.id} then #{item.productFamilyName}
         </foreach>
         end,
-        custom_spec_enabled = case id
+        agg_level = case id
         <foreach collection="list" item="item">
-            when #{item.id} then #{item.customSpecEnabled}
+            when #{item.id} then #{item.aggLevel}
+        </foreach>
+        end,
+        enabled_flag = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.enabledFlag}
         </foreach>
         end,
         status = case id
@@ -80,23 +87,26 @@
         end
     </sql>
 
-    <select id="selectProductGroupList" parameterType="com.hk.basicdata.domain.dto.ProductGroupDTO"
-            resultMap="ProductGroupVOResult">
+    <select id="selectProductFamilyList" parameterType="com.hk.basicdata.domain.dto.ProductFamilyDTO"
+            resultMap="ProductFamilyVOResult">
         select
-        <include refid="productGroupColumns"/>
-        from product_group
+        <include refid="productFamilyColumns"/>
+        from product_family
         <where>
             <if test="id != null">
                 and id = #{id}
             </if>
-            <if test="productGroupCode != null and productGroupCode != ''">
-                and product_group_code like concat('%', #{productGroupCode}, '%')
+            <if test="productFamilyCode != null and productFamilyCode != ''">
+                and product_family_code like concat('%', #{productFamilyCode}, '%')
             </if>
-            <if test="productGroupName != null and productGroupName != ''">
-                and product_group_name like concat('%', #{productGroupName}, '%')
+            <if test="productFamilyName != null and productFamilyName != ''">
+                and product_family_name like concat('%', #{productFamilyName}, '%')
             </if>
-            <if test="customSpecEnabled != null and customSpecEnabled != ''">
-                and custom_spec_enabled = #{customSpecEnabled}
+            <if test="enabledFlag != null and enabledFlag != ''">
+                and enabled_flag = #{enabledFlag}
+            </if>
+            <if test="aggLevel != null">
+                and agg_level = #{aggLevel}
             </if>
             <if test="status != null and status != ''">
                 and status = #{status}
@@ -107,22 +117,22 @@
         </where>
     </select>
 
-    <select id="selectByProductGroupCode" parameterType="java.lang.String" resultMap="ProductGroupVOResult">
+    <select id="selectByProductFamilyCode" parameterType="java.lang.String" resultMap="ProductFamilyVOResult">
         select
-        <include refid="productGroupColumns"/>
-        from product_group
-        where product_group_code = #{productGroupCode}
+        <include refid="productFamilyColumns"/>
+        from product_family
+        where product_family_code = #{productFamilyCode}
         limit 1
     </select>
 
-    <select id="selectProductGroupOptions" resultMap="ProductGroupVOResult">
+    <select id="selectProductFamilyOptions" resultMap="ProductFamilyVOResult">
         select
-        <include refid="productGroupColumns"/>
-        from product_group
-        order by product_group_name asc, id asc
+        <include refid="productFamilyColumns"/>
+        from product_family
+        order by product_family_name asc, id asc
     </select>
 
-    <select id="countItemsByProductGroupIds" resultType="java.lang.Integer">
+    <select id="countItemsByProductFamilyIds" resultType="java.lang.Integer">
         select count(1)
         from item
         where product_family_id in
@@ -131,7 +141,7 @@
         </foreach>
     </select>
 
-    <select id="countSpecificationsByProductGroupIds" resultType="java.lang.Integer">
+    <select id="countSpecificationsByProductFamilyIds" resultType="java.lang.Integer">
         select count(1)
         from product_group_specification
         where product_group_id in
@@ -141,13 +151,13 @@
     </select>
 
     <insert id="executeBatchInsert">
-        insert into product_group (<include refid="batchInsertColumns"/>)
+        insert into product_family (<include refid="batchInsertColumns"/>)
         values
         <include refid="batchInsertValues"/>
     </insert>
 
     <update id="executeBatchUpdate">
-        update product_group
+        update product_family
         set
         <include refid="batchUpdateSet"/>
         where id in

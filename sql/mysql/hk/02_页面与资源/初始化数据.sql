@@ -18755,3 +18755,82 @@ COMMIT;
 UPDATE sys_column
 SET data_source = 'MaterialCategory', update_by = 'admin', update_time = NOW()
 WHERE column_code = 'itemCategory' AND data_source = 'ItemCategory';
+
+-- 2026-10-27 产品组字段、页面资源调整；保留原页面、按钮和列ID及授权关系。
+SET @product_family_page_id = (SELECT page_id FROM sys_page
+    WHERE component IN ('hk-basic-data/product-groups/index','hk-basic-data/product-families/index')
+    ORDER BY page_id LIMIT 1);
+UPDATE sys_page SET path='product-families', component='hk-basic-data/product-families/index',
+    route_name='product-families', update_by='admin', update_time=NOW()
+    WHERE page_id=@product_family_page_id;
+UPDATE sys_column SET column_code='productFamilyCode', column_name='产品组编码',
+    update_by='admin', update_time=NOW()
+    WHERE page_id=@product_family_page_id AND column_code='productGroupCode';
+UPDATE sys_column SET column_code='productFamilyName', column_name='产品组名称',
+    update_by='admin', update_time=NOW()
+    WHERE page_id=@product_family_page_id AND column_code='productGroupName';
+UPDATE sys_column SET column_code='enabledFlag', column_name='是否启用', data_type='ENUM',
+    data_source='ProductFamilyEnabledFlag', order_num=5, update_by='admin', update_time=NOW()
+    WHERE page_id=@product_family_page_id AND column_code IN ('customSpecEnabled','enabledFlag');
+UPDATE sys_column SET data_source='/basic-data/productFamily/labelValueOptions',
+    update_by='admin', update_time=NOW()
+    WHERE data_source LIKE '/basic-data/productGroup/%';
+INSERT INTO sys_column (page_id,parent_id,column_code,column_name,data_type,order_num,status,create_by,create_time,update_by,update_time,remark)
+    SELECT @product_family_page_id,0,'aggLevel','聚合层级','NUMBER',4,'0','admin',NOW(),'admin',NOW(),'产品组聚合层级'
+    WHERE @product_family_page_id IS NOT NULL
+      AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@product_family_page_id AND column_code='aggLevel');
+UPDATE sys_data_scope_column d JOIN sys_column c ON c.column_id=d.column_id
+    SET d.field_code=c.column_code, d.column_label=c.column_name
+    WHERE d.page_id=@product_family_page_id AND d.field_code IN ('productGroupCode','productGroupName');
+-- 原按钮资源及sys_role_btn、sys_role_column授权关系直接沿用，不重复生成。
+
+-- 2026-10-27 补齐产品组现有Excel策略对应的按钮资源，不自动授予角色。
+INSERT INTO sys_btn (page_id,btn_name,order_num,status,create_by,create_time,update_by,update_time,remark)
+SELECT p.page_id,b.btn_name,b.order_num,'0','admin',NOW(),'admin',NOW(),'产品组导入导出按钮'
+FROM sys_page p CROSS JOIN (
+    SELECT '导入' AS btn_name,6 AS order_num
+    UNION ALL SELECT '导出当前',7
+    UNION ALL SELECT '导出全部',8
+    UNION ALL SELECT '导出模板',9
+) b
+WHERE p.component='hk-basic-data/product-families/index'
+AND NOT EXISTS (SELECT 1 FROM sys_btn t WHERE t.page_id=p.page_id AND t.btn_name=b.btn_name);
+
+-- 2026-10-27 替代料字段和页面资源调整，保留已有页面和列授权。
+SET @sub_page_id=(SELECT page_id FROM sys_page WHERE component='hk-basic-data/item-substitutes/index' LIMIT 1);
+UPDATE sys_column SET column_code='primaryItemCode',column_name='主物料代码',data_type='STRING',data_source=NULL
+ WHERE page_id=@sub_page_id AND column_code='itemCode';
+UPDATE sys_column SET column_code='primaryItemName',column_name='主物料名称'
+ WHERE page_id=@sub_page_id AND column_code='itemName';
+UPDATE sys_column SET column_code='effectiveFrom',column_name='生效日期',data_type='DATE'
+ WHERE page_id=@sub_page_id AND column_code='effectiveTime';
+DELETE r FROM sys_role_column r JOIN sys_column c ON c.column_id=r.column_id
+ WHERE c.page_id=@sub_page_id AND c.column_code IN ('itemId','substituteItemId');
+DELETE d FROM sys_data_scope_column d JOIN sys_column c ON c.column_id=d.column_id
+ WHERE c.page_id=@sub_page_id AND c.column_code IN ('itemId','substituteItemId');
+DELETE FROM sys_column WHERE page_id=@sub_page_id AND column_code IN ('itemId','substituteItemId');
+UPDATE sys_data_scope_column d JOIN sys_column c ON c.column_id=d.column_id
+ SET d.field_code=c.column_code,d.column_label=c.column_name
+ WHERE d.page_id=@sub_page_id AND d.field_code IN ('itemCode','itemName','effectiveTime');
+INSERT INTO sys_column(page_id,parent_id,column_code,column_name,data_type,data_source,order_num,status,create_by,create_time,update_by,update_time)
+ SELECT @sub_page_id,0,'altPriority','优先序','NUMBER',NULL,5,'0','admin',NOW(),'admin',NOW()
+ WHERE @sub_page_id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM sys_column WHERE page_id=@sub_page_id AND column_code='altPriority');
+INSERT INTO sys_column(page_id,parent_id,column_code,column_name,data_type,data_source,order_num,status,create_by,create_time,update_by,update_time)
+ SELECT @sub_page_id,0,'drawQty','用量比例','NUMBER',NULL,6,'0','admin',NOW(),'admin',NOW()
+ WHERE @sub_page_id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM sys_column WHERE page_id=@sub_page_id AND column_code='drawQty');
+INSERT INTO sys_column(page_id,parent_id,column_code,column_name,data_type,data_source,order_num,status,create_by,create_time,update_by,update_time)
+ SELECT @sub_page_id,0,'dmdUsageRule','需求用法编码','STRING',NULL,7,'0','admin',NOW(),'admin',NOW()
+ WHERE @sub_page_id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM sys_column WHERE page_id=@sub_page_id AND column_code='dmdUsageRule');
+INSERT INTO sys_column(page_id,parent_id,column_code,column_name,data_type,data_source,order_num,status,create_by,create_time,update_by,update_time)
+ SELECT @sub_page_id,0,'effectiveTo','失效日期','DATE',NULL,9,'0','admin',NOW(),'admin',NOW()
+ WHERE @sub_page_id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM sys_column WHERE page_id=@sub_page_id AND column_code='effectiveTo');
+INSERT INTO sys_column(page_id,parent_id,column_code,column_name,data_type,data_source,order_num,status,create_by,create_time,update_by,update_time)
+ SELECT @sub_page_id,0,'enabledFlag','是否启用','ENUM','ItemSubstituteEnabledFlag',10,'0','admin',NOW(),'admin',NOW()
+ WHERE @sub_page_id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM sys_column WHERE page_id=@sub_page_id AND column_code='enabledFlag');
+INSERT INTO sys_column(page_id,parent_id,column_code,column_name,data_type,data_source,order_num,status,create_by,create_time,update_by,update_time)
+ SELECT @sub_page_id,0,'subExtraCost','替代附加成本','NUMBER',NULL,11,'0','admin',NOW(),'admin',NOW()
+ WHERE @sub_page_id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM sys_column WHERE page_id=@sub_page_id AND column_code='subExtraCost');
+INSERT INTO sys_btn(page_id,btn_name,order_num,status,create_by,create_time,update_by,update_time)
+ SELECT @sub_page_id,b.n,b.o,'0','admin',NOW(),'admin',NOW() FROM (
+ SELECT '导入' n,6 o UNION ALL SELECT '导出当前',7 UNION ALL SELECT '导出全部',8 UNION ALL SELECT '导出模板',9) b
+ WHERE @sub_page_id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM sys_btn t WHERE t.page_id=@sub_page_id AND t.btn_name=b.n);

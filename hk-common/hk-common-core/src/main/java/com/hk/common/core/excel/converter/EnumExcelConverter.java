@@ -65,7 +65,8 @@ public class EnumExcelConverter implements ExcelConverter {
         if (Boolean.class == field.getType() || Boolean.TYPE == field.getType()) {
             return Boolean.valueOf(enumValue.getCode());
         }
-        return enumValue.getCode();
+        return excel.args().length > 1 && "value".equals(excel.args()[1])
+                ? enumValue.getValue() : enumValue.getCode();
     }
 
     /**

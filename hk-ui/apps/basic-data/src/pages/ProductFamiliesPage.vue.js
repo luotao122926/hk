@@ -3,11 +3,11 @@ import {runtimeEnv} from '@hk/config/runtime';
 import {onMounted} from 'vue';
 import {formatDisplayTime, showNotice} from '@hk/core';
 import {SystemButton, SystemRowActions} from '@hk/ui';
-import ProductGroupFormDialog from '../components/ProductGroupFormDialog.vue';
+import ProductFamilyFormDialog from '../components/ProductFamilyFormDialog.vue';
 import SystemPagination from '../../../system/src/components/SystemPagination.vue';
 import SystemDynamicQueryBar from '../../../system/src/components/SystemDynamicQueryBar.vue';
 import SystemExcelActions from '../../../system/src/components/SystemExcelActions.vue';
-import {useProductGroups} from '../composables/useProductGroups';
+import {useProductFamilies} from '../composables/useProductFamilies';
 
 const {
     loading,
@@ -21,33 +21,33 @@ const {
     formOpen,
     formTitle,
     formModel,
-    fetchProductGroups,
+    fetchProductFamilies,
     openCreateForm,
     openEditForm,
     submitForm,
-    removeProductGroup,
+    removeProductFamily,
     closeForm,
     resetFilters
-} = useProductGroups();
+} = useProductFamilies();
 const props = withDefaults(defineProps(), {embedded: false});
 
 async function handleSearch() {
     query.pageNum = 1;
-    await fetchProductGroups();
+    await fetchProductFamilies();
 }
 
 async function handleReset() {
     resetFilters();
-    await fetchProductGroups();
+    await fetchProductFamilies();
 }
 
-async function handleDelete(id, productGroupName) {
-    if (await showNotice(`确认删除产品组“${productGroupName}”吗？`)) {
-        await removeProductGroup(id);
+async function handleDelete(id, productFamilyName) {
+    if (await showNotice(`确认删除产品组“${productFamilyName}”吗？`)) {
+        await removeProductFamily(id);
     }
 }
 
-onMounted(fetchProductGroups);
+onMounted(fetchProductFamilies);
 debugger; /* PartiallyEnd: #3632/scriptSetup.vue */
 const __VLS_defaults = {embedded: false};
 const __VLS_ctx = {
@@ -59,47 +59,47 @@ const __VLS_ctx = {
 let __VLS_elements;
 let __VLS_components;
 let __VLS_directives;
-/** @type {__VLS_StyleScopedClasses['product-group-page__header']} */
+/** @type {__VLS_StyleScopedClasses['product-family-page__header']} */
 ;
-/** @type {__VLS_StyleScopedClasses['product-group-page__header']} */
+/** @type {__VLS_StyleScopedClasses['product-family-page__header']} */
 ;
-/** @type {__VLS_StyleScopedClasses['product-group-page__header']} */
+/** @type {__VLS_StyleScopedClasses['product-family-page__header']} */
 ;
-/** @type {__VLS_StyleScopedClasses['product-group-filter-band']} */
+/** @type {__VLS_StyleScopedClasses['product-family-filter-band']} */
 ;
-/** @type {__VLS_StyleScopedClasses['product-group-filter-band']} */
+/** @type {__VLS_StyleScopedClasses['product-family-filter-band']} */
 ;
-/** @type {__VLS_StyleScopedClasses['product-group-filter-band']} */
+/** @type {__VLS_StyleScopedClasses['product-family-filter-band']} */
 ;
-/** @type {__VLS_StyleScopedClasses['product-group-filter-band']} */
+/** @type {__VLS_StyleScopedClasses['product-family-filter-band']} */
 ;
-/** @type {__VLS_StyleScopedClasses['product-group-filter-band']} */
+/** @type {__VLS_StyleScopedClasses['product-family-filter-band']} */
 ;
-/** @type {__VLS_StyleScopedClasses['product-group-filter-band']} */
+/** @type {__VLS_StyleScopedClasses['product-family-filter-band']} */
 ;
-/** @type {__VLS_StyleScopedClasses['product-group-results']} */
+/** @type {__VLS_StyleScopedClasses['product-family-results']} */
 ;
-/** @type {__VLS_StyleScopedClasses['product-group-status']} */
+/** @type {__VLS_StyleScopedClasses['product-family-status']} */
 ;
-/** @type {__VLS_StyleScopedClasses['product-group-status']} */
+/** @type {__VLS_StyleScopedClasses['product-family-status']} */
 ;
-/** @type {__VLS_StyleScopedClasses['product-group-page']} */
+/** @type {__VLS_StyleScopedClasses['product-family-page']} */
 ;
-/** @type {__VLS_StyleScopedClasses['product-group-page__header']} */
+/** @type {__VLS_StyleScopedClasses['product-family-page__header']} */
 ;
-/** @type {__VLS_StyleScopedClasses['product-group-filter-band']} */
+/** @type {__VLS_StyleScopedClasses['product-family-filter-band']} */
 ;
-/** @type {__VLS_StyleScopedClasses['product-group-filter-band__actions']} */
+/** @type {__VLS_StyleScopedClasses['product-family-filter-band__actions']} */
 ;
-/** @type {__VLS_StyleScopedClasses['product-group-results']} */
+/** @type {__VLS_StyleScopedClasses['product-family-results']} */
 ;
 __VLS_asFunctionalElement(__VLS_elements.main, __VLS_elements.main)({
     ...{class: ({'is-embedded': props.embedded})},
-    ...{class: "product-group-page basic-data-page system-standard-page"},
+    ...{class: "product-family-page basic-data-page system-standard-page"},
 });
 if (!props.embedded) {
     __VLS_asFunctionalElement(__VLS_elements.header, __VLS_elements.header)({
-        ...{class: "product-group-page__header"},
+        ...{class: "product-family-page__header"},
     });
     __VLS_asFunctionalElement(__VLS_elements.div, __VLS_elements.div)({});
     __VLS_asFunctionalElement(__VLS_elements.span, __VLS_elements.span)({});
@@ -129,7 +129,7 @@ if (!props.embedded) {
     var __VLS_3;
 }
 __VLS_asFunctionalElement(__VLS_elements.section, __VLS_elements.section)({
-    ...{class: "product-group-filter-band hk-panel basic-data-toolbar system-standard-filter-panel"},
+    ...{class: "product-family-filter-band hk-panel basic-data-toolbar system-standard-filter-panel"},
 });
 /** @type {[typeof SystemDynamicQueryBar, typeof SystemDynamicQueryBar, ]} */
 ;
@@ -193,7 +193,7 @@ const {default: __VLS_15} = __VLS_10.slots;
         ...{'onImported': {}},
         hasRows: (__VLS_ctx.hasRows),
         query: (__VLS_ctx.query),
-        businessType: "productGroup",
+        businessType: "productFamily",
         embedded: true,
         filename: "产品组.xlsx",
         serviceName: "basic-data",
@@ -203,7 +203,7 @@ const {default: __VLS_15} = __VLS_10.slots;
         ...{'onImported': {}},
         hasRows: (__VLS_ctx.hasRows),
         query: (__VLS_ctx.query),
-        businessType: "productGroup",
+        businessType: "productFamily",
         embedded: true,
         filename: "产品组.xlsx",
         serviceName: "basic-data",
@@ -212,20 +212,20 @@ const {default: __VLS_15} = __VLS_10.slots;
     let __VLS_29;
     let __VLS_30;
     const __VLS_31 = ({imported: {}},
-        {onImported: (__VLS_ctx.fetchProductGroups)});
+        {onImported: (__VLS_ctx.fetchProductFamilies)});
     // @ts-ignore
-    [query, hasRows, fetchProductGroups,];
+    [query, hasRows, fetchProductFamilies,];
     var __VLS_28;
 }
 var __VLS_10;
 __VLS_asFunctionalElement(__VLS_elements.section, __VLS_elements.section)({
-    ...{class: "product-group-results hk-panel basic-data-results system-standard-results-panel"},
+    ...{class: "product-family-results hk-panel basic-data-results system-standard-results-panel"},
 });
 __VLS_asFunctionalElement(__VLS_elements.div, __VLS_elements.div)({
-    ...{class: "product-group-table-wrap basic-data-table-wrap system-table-layout-wrap"},
+    ...{class: "product-family-table-wrap basic-data-table-wrap system-table-layout-wrap"},
 });
 __VLS_asFunctionalElement(__VLS_elements.table, __VLS_elements.table)({
-    ...{class: "product-group-table"},
+    ...{class: "product-family-table"},
 });
 __VLS_asFunctionalElement(__VLS_elements.thead, __VLS_elements.thead)({});
 __VLS_asFunctionalElement(__VLS_elements.tr, __VLS_elements.tr)({});
@@ -233,13 +233,13 @@ __VLS_asFunctionalElement(__VLS_elements.th, __VLS_elements.th)({
     'data-column-code': "id",
 });
 __VLS_asFunctionalElement(__VLS_elements.th, __VLS_elements.th)({
-    'data-column-code': "productGroupCode",
+    'data-column-code': "productFamilyCode",
 });
 __VLS_asFunctionalElement(__VLS_elements.th, __VLS_elements.th)({
-    'data-column-code': "productGroupName",
+    'data-column-code': "productFamilyName",
 });
 __VLS_asFunctionalElement(__VLS_elements.th, __VLS_elements.th)({
-    'data-column-code': "customSpecEnabled",
+    'data-column-code': "enabledFlag",
 });
 __VLS_asFunctionalElement(__VLS_elements.th, __VLS_elements.th)({
     'data-column-code': "status",
@@ -248,7 +248,7 @@ __VLS_asFunctionalElement(__VLS_elements.th, __VLS_elements.th)({
     'data-column-code': "createTime",
 });
 __VLS_asFunctionalElement(__VLS_elements.th, __VLS_elements.th)({
-    ...{class: "product-group-table__operation system-table-operation-column"},
+    ...{class: "product-family-table__operation system-table-operation-column"},
 });
 __VLS_asFunctionalElement(__VLS_elements.tbody, __VLS_elements.tbody)({});
 for (const [row] of __VLS_getVForSourceType((__VLS_ctx.rows))) {
@@ -260,19 +260,19 @@ for (const [row] of __VLS_getVForSourceType((__VLS_ctx.rows))) {
     __VLS_asFunctionalElement(__VLS_elements.td, __VLS_elements.td)({});
     (row.id);
     __VLS_asFunctionalElement(__VLS_elements.td, __VLS_elements.td)({});
-    (row.productGroupCode);
+    (row.productFamilyCode);
     __VLS_asFunctionalElement(__VLS_elements.td, __VLS_elements.td)({});
-    (row.productGroupName);
+    (row.productFamilyName);
     __VLS_asFunctionalElement(__VLS_elements.td, __VLS_elements.td)({});
     __VLS_asFunctionalElement(__VLS_elements.span, __VLS_elements.span)({
-        ...{class: (row.customSpecEnabled === '1' ? 'is-enabled' : 'is-disabled')},
-        ...{class: "product-group-status"},
+        ...{class: (row.enabledFlag === '1' ? 'is-enabled' : 'is-disabled')},
+        ...{class: "product-family-status"},
     });
-    (row.customSpecEnabled === '1' ? '已启用' : '未启用');
+    (row.enabledFlag === '1' ? '已启用' : '未启用');
     __VLS_asFunctionalElement(__VLS_elements.td, __VLS_elements.td)({});
     __VLS_asFunctionalElement(__VLS_elements.span, __VLS_elements.span)({
         ...{class: (row.status === '0' ? 'is-enabled' : 'is-disabled')},
-        ...{class: "product-group-status"},
+        ...{class: "product-family-status"},
     });
     (row.status === '0' ? '启用' : '停用');
     __VLS_asFunctionalElement(__VLS_elements.td, __VLS_elements.td)({});
@@ -340,7 +340,7 @@ for (const [row] of __VLS_getVForSourceType((__VLS_ctx.rows))) {
     const __VLS_52 = ({click: {}},
         {
             onClick: (...[$event]) => {
-                __VLS_ctx.handleDelete(row.id || 0, row.productGroupName);
+                __VLS_ctx.handleDelete(row.id || 0, row.productFamilyName);
                 // @ts-ignore
                 [handleDelete,];
             }
@@ -353,13 +353,13 @@ if (__VLS_ctx.loading) {
     // @ts-ignore
     [loading,];
     __VLS_asFunctionalElement(__VLS_elements.div, __VLS_elements.div)({
-        ...{class: "product-group-empty"},
+        ...{class: "product-family-empty"},
     });
 } else if (!__VLS_ctx.hasRows) {
     // @ts-ignore
     [hasRows,];
     __VLS_asFunctionalElement(__VLS_elements.div, __VLS_elements.div)({
-        ...{class: "product-group-empty"},
+        ...{class: "product-family-empty"},
     });
 }
 /** @type {[typeof SystemPagination, ]} */
@@ -380,14 +380,14 @@ const __VLS_55 = __VLS_54({
 let __VLS_57;
 let __VLS_58;
 const __VLS_59 = ({change: {}},
-    {onChange: (__VLS_ctx.fetchProductGroups)});
+    {onChange: (__VLS_ctx.fetchProductFamilies)});
 // @ts-ignore
-[query, query, fetchProductGroups, total,];
+[query, query, fetchProductFamilies, total,];
 var __VLS_56;
-/** @type {[typeof ProductGroupFormDialog, ]} */
+/** @type {[typeof ProductFamilyFormDialog, ]} */
 ;
 // @ts-ignore
-const __VLS_61 = __VLS_asFunctionalComponent(ProductGroupFormDialog, new ProductGroupFormDialog({
+const __VLS_61 = __VLS_asFunctionalComponent(ProductFamilyFormDialog, new ProductFamilyFormDialog({
     ...{'onClose': {}},
     ...{'onSubmit': {}},
     errorMessage: (__VLS_ctx.dialogError),
@@ -416,15 +416,15 @@ const __VLS_67 = ({submit: {}},
 var __VLS_63;
 /** @type {__VLS_StyleScopedClasses['is-embedded']} */
 ;
-/** @type {__VLS_StyleScopedClasses['product-group-page']} */
+/** @type {__VLS_StyleScopedClasses['product-family-page']} */
 ;
 /** @type {__VLS_StyleScopedClasses['basic-data-page']} */
 ;
 /** @type {__VLS_StyleScopedClasses['system-standard-page']} */
 ;
-/** @type {__VLS_StyleScopedClasses['product-group-page__header']} */
+/** @type {__VLS_StyleScopedClasses['product-family-page__header']} */
 ;
-/** @type {__VLS_StyleScopedClasses['product-group-filter-band']} */
+/** @type {__VLS_StyleScopedClasses['product-family-filter-band']} */
 ;
 /** @type {__VLS_StyleScopedClasses['hk-panel']} */
 ;
@@ -432,7 +432,7 @@ var __VLS_63;
 ;
 /** @type {__VLS_StyleScopedClasses['system-standard-filter-panel']} */
 ;
-/** @type {__VLS_StyleScopedClasses['product-group-results']} */
+/** @type {__VLS_StyleScopedClasses['product-family-results']} */
 ;
 /** @type {__VLS_StyleScopedClasses['hk-panel']} */
 ;
@@ -440,27 +440,27 @@ var __VLS_63;
 ;
 /** @type {__VLS_StyleScopedClasses['system-standard-results-panel']} */
 ;
-/** @type {__VLS_StyleScopedClasses['product-group-table-wrap']} */
+/** @type {__VLS_StyleScopedClasses['product-family-table-wrap']} */
 ;
 /** @type {__VLS_StyleScopedClasses['basic-data-table-wrap']} */
 ;
 /** @type {__VLS_StyleScopedClasses['system-table-layout-wrap']} */
 ;
-/** @type {__VLS_StyleScopedClasses['product-group-table']} */
+/** @type {__VLS_StyleScopedClasses['product-family-table']} */
 ;
-/** @type {__VLS_StyleScopedClasses['product-group-table__operation']} */
+/** @type {__VLS_StyleScopedClasses['product-family-table__operation']} */
 ;
 /** @type {__VLS_StyleScopedClasses['system-table-operation-column']} */
 ;
-/** @type {__VLS_StyleScopedClasses['product-group-status']} */
+/** @type {__VLS_StyleScopedClasses['product-family-status']} */
 ;
-/** @type {__VLS_StyleScopedClasses['product-group-status']} */
+/** @type {__VLS_StyleScopedClasses['product-family-status']} */
 ;
 /** @type {__VLS_StyleScopedClasses['system-table-operation-cell']} */
 ;
-/** @type {__VLS_StyleScopedClasses['product-group-empty']} */
+/** @type {__VLS_StyleScopedClasses['product-family-empty']} */
 ;
-/** @type {__VLS_StyleScopedClasses['product-group-empty']} */
+/** @type {__VLS_StyleScopedClasses['product-family-empty']} */
 ;
 const __VLS_export = (await import('vue')).defineComponent({
     __typeProps: {},

@@ -37,7 +37,7 @@ public class ProductGroupSpecificationVO extends BaseVO {
     /**
      * 所属产品组。
      */
-    private ProductGroupVO productGroup;
+    private ProductFamilyVO productFamily;
 
     /**
      * 规格名称。

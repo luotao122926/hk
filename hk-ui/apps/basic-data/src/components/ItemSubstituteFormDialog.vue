@@ -3,6 +3,7 @@ import {computed, reactive, watch} from 'vue'
 import type {ItemRow, ItemSubstituteRow} from '@hk/core'
 import SystemDatePicker from '../../../system/src/components/SystemDatePicker.vue'
 import SystemSelectField from '../../../system/src/components/SystemSelectField.vue'
+import SystemBooleanSwitch from '../../../system/src/components/SystemBooleanSwitch.vue'
 import BasicDataStatusSwitch from './BasicDataStatusSwitch.vue'
 import BasicDataFormDialog from './BasicDataFormDialog.vue'
 
@@ -16,249 +17,61 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ close: []; submit: [payload: ItemSubstituteRow] }>()
 const localModel = reactive<ItemSubstituteRow>({
-  itemId: undefined, itemCode: '', itemName: '', substituteItemId: undefined,
-  substituteItemCode: '', substituteItemName: '', effectiveTime: '', status: '0', remark: ''
+  primaryItemCode: '', substituteItemCode: '', altPriority: 1, drawQty: 1,
+  dmdUsageRule: '', effectiveFrom: '', effectiveTo: '', enabledFlag: '是', subExtraCost: null,
+  status: '0', remark: ''
 })
-const substituteOptions = computed(() => props.items.filter(item => item.id !== localModel.itemId))
-const itemSelectOptions = computed(() => props.items.map(item => ({
-  value: item.id || 0,
-  label: `${item.itemName}（${item.itemCode}）`
+const itemOptions = computed(() => props.items.map(item => ({
+  value: item.itemCode, label: `${item.itemName}（${item.itemCode}）`
 })))
-const substituteSelectOptions = computed(() => substituteOptions.value.map(item => ({
-  value: item.id || 0,
-  label: `${item.itemName}（${item.itemCode}）`
-})))
-
-watch(
-    () => props.modelValue,
-    value => Object.assign(localModel, {
-      id: undefined, itemId: undefined, itemCode: '', itemName: '', substituteItemId: undefined,
-      substituteItemCode: '', substituteItemName: '', status: '0', remark: '', ...value,
-      effectiveTime: toInputTime(value.effectiveTime)
-    }),
-    {immediate: true, deep: true}
-)
-
-function toInputTime(value?: string) {
-  if (!value) {
-    return ''
-  }
-  return value.replace(' ', 'T').slice(0, 16)
-}
-
-function toApiTime(value: string) {
-  if (!value) {
-    return ''
-  }
-  const normalized = value.replace('T', ' ')
-  return normalized.length === 16 ? `${normalized}:00` : normalized
-}
-
-function handleItemChange(value?: string | number | Array<string | number> | null) {
-  localModel.itemId = value == null || Array.isArray(value) ? undefined : Number(value)
-  const item = props.items.find(option => option.id === localModel.itemId)
-  localModel.itemCode = item?.itemCode || ''
-  localModel.itemName = item?.itemName || ''
-  if (localModel.itemId === localModel.substituteItemId) {
-    localModel.substituteItemId = undefined
-    localModel.substituteItemCode = ''
-    localModel.substituteItemName = ''
-  }
-}
-
-function handleSubstituteChange(value?: string | number | Array<string | number> | null) {
-  localModel.substituteItemId = value == null || Array.isArray(value) ? undefined : Number(value)
-  const item = props.items.find(option => option.id === localModel.substituteItemId)
-  localModel.substituteItemCode = item?.itemCode || ''
-  localModel.substituteItemName = item?.itemName || ''
-}
-
+const substituteOptions = computed(() => itemOptions.value.filter(item => item.value !== localModel.primaryItemCode))
+watch(() => props.modelValue, value => Object.assign(localModel, {
+  id: undefined, primaryItemCode: '', substituteItemCode: '', altPriority: 1, drawQty: 1,
+  dmdUsageRule: '', effectiveFrom: '', effectiveTo: '', enabledFlag: '是', subExtraCost: null,
+  status: '0', remark: '', ...value
+}), {immediate: true, deep: true})
 function handleSubmit() {
-  emit('submit', {...localModel, effectiveTime: toApiTime(localModel.effectiveTime)})
+  emit('submit', {...localModel})
 }
 </script>
 
 <template>
   <BasicDataFormDialog :error-message="errorMessage" :loading="loading" :open="open" :title="title"
-                       eyebrow="物料替代料" @close="emit('close')" @submit="handleSubmit">
-    <div class="substitute-dialog__grid system-dialog-grid">
-      <label>
-        <span>物料</span>
-        <SystemSelectField :model-value="localModel.itemId" :options="itemSelectOptions" placeholder="请选择物料"
-                           @update:model-value="handleItemChange"/>
+                       eyebrow="替代料数据" @close="emit('close')" @submit="handleSubmit">
+    <div class="system-dialog-grid">
+      <label class="system-dialog-field" data-column-code="primaryItemCode"><span>主物料代码</span>
+        <SystemSelectField v-model="localModel.primaryItemCode" :options="itemOptions" placeholder="请选择主物料"/>
       </label>
-      <label>
-        <span>替代料</span>
-        <SystemSelectField :model-value="localModel.substituteItemId" :options="substituteSelectOptions"
-                           placeholder="请选择替代料" @update:model-value="handleSubstituteChange"/>
+      <label class="system-dialog-field" data-column-code="substituteItemCode"><span>替代物料代码</span>
+        <SystemSelectField v-model="localModel.substituteItemCode" :options="substituteOptions" placeholder="请选择替代物料"/>
       </label>
-      <label><span>物料代码</span><input :value="localModel.itemCode" disabled/></label>
-      <label><span>替代料代码</span><input :value="localModel.substituteItemCode" disabled/></label>
-      <label><span>生效时间</span>
-        <SystemDatePicker v-model="localModel.effectiveTime" type="datetime-local"/>
+      <label class="system-dialog-field" data-column-code="altPriority"><span>优先序</span>
+        <input v-model.number="localModel.altPriority" type="number" min="0" max="99" step="1"/>
       </label>
-      <label><span>状态</span>
+      <label class="system-dialog-field" data-column-code="drawQty"><span>用量比例</span>
+        <input v-model="localModel.drawQty" type="number" min="0.0001" max="99999.9999" step="0.0001"/>
+      </label>
+      <label class="system-dialog-field" data-column-code="dmdUsageRule"><span>需求用法编码</span>
+        <input v-model.trim="localModel.dmdUsageRule" maxlength="20" placeholder="请输入需求用法编码"/>
+      </label>
+      <label class="system-dialog-field" data-column-code="subExtraCost"><span>替代附加成本（元/件）</span>
+        <input v-model="localModel.subExtraCost" type="number" step="0.0001" placeholder="可为空"/>
+      </label>
+      <label class="system-dialog-field" data-column-code="effectiveFrom"><span>生效日期</span>
+        <SystemDatePicker v-model="localModel.effectiveFrom" type="date"/>
+      </label>
+      <label class="system-dialog-field" data-column-code="effectiveTo"><span>失效日期</span>
+        <SystemDatePicker v-model="localModel.effectiveTo" type="date"/>
+      </label>
+      <label class="system-dialog-field" data-column-code="enabledFlag"><span>是否启用</span>
+        <SystemBooleanSwitch v-model="localModel.enabledFlag" active-value="是" inactive-value="否"/>
+      </label>
+      <label class="system-dialog-field" data-column-code="status"><span>状态</span>
         <BasicDataStatusSwitch v-model="localModel.status"/>
       </label>
-      <label class="substitute-dialog__full"><span>备注</span><textarea v-model="localModel.remark" maxlength="500"
-                                                                        placeholder="请输入备注" rows="3"/></label>
+      <label class="system-dialog-field" data-column-code="remark"><span>备注</span>
+        <textarea v-model="localModel.remark" maxlength="500" rows="3"/>
+      </label>
     </div>
   </BasicDataFormDialog>
 </template>
-
-<style scoped>
-.substitute-dialog-mask {
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  display: grid;
-  place-items: center;
-  padding: 20px;
-  background: rgba(15, 23, 42, .38);
-}
-
-.substitute-dialog {
-  width: min(760px, 100%);
-  max-height: calc(100vh - 40px);
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  border: 1px solid #bae6fd;
-  border-radius: 8px;
-  background: #fff;
-  box-shadow: 0 24px 70px rgba(15, 23, 42, .2);
-}
-
-.substitute-dialog__header, .substitute-dialog__footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 18px 24px;
-}
-
-.substitute-dialog__header {
-  border-bottom: 1px solid #e2e8f0;
-  background: #f6fbfe;
-}
-
-.substitute-dialog__header span {
-  color: #0284c7;
-  font-size: 11px;
-  font-weight: 800;
-}
-
-.substitute-dialog__header h2 {
-  margin: 4px 0 0;
-  font-size: 20px;
-  letter-spacing: 0;
-}
-
-.substitute-dialog__close {
-  width: 34px;
-  height: 34px;
-  border: 1px solid #cbd5e1;
-  border-radius: 6px;
-  background: #fff;
-  color: #475569;
-  font-size: 22px;
-  cursor: pointer;
-}
-
-.substitute-dialog__body {
-  overflow-y: auto;
-  padding: 24px;
-}
-
-.substitute-dialog__grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-}
-
-.substitute-dialog__grid label {
-  display: grid;
-  gap: 7px;
-  color: #334155;
-  font-size: 13px;
-  font-weight: 700;
-}
-
-.substitute-dialog__grid input, .substitute-dialog__grid select, .substitute-dialog__grid textarea {
-  width: 100%;
-  min-height: 42px;
-  border: 1px solid #cbd5e1;
-  border-radius: 6px;
-  padding: 9px 12px;
-  background: #fff;
-  color: #0f172a;
-  font: inherit;
-  font-weight: 500;
-  outline: none;
-}
-
-.substitute-dialog__grid input:focus, .substitute-dialog__grid select:focus, .substitute-dialog__grid textarea:focus {
-  border-color: #0284c7;
-  box-shadow: 0 0 0 3px rgba(2, 132, 199, .12);
-}
-
-.substitute-dialog__grid input:disabled {
-  background: #f8fafc;
-  color: #64748b;
-}
-
-.substitute-dialog__full {
-  grid-column: 1 / -1;
-}
-
-.substitute-dialog__error {
-  margin: 0 0 16px;
-  padding: 10px 12px;
-  border: 1px solid #fecdd3;
-  border-radius: 6px;
-  background: #fff1f2;
-  color: #be123c;
-  font-size: 13px;
-}
-
-.substitute-dialog__footer {
-  justify-content: flex-end;
-  border-top: 1px solid #e2e8f0;
-  background: #f8fafc;
-}
-
-.substitute-btn {
-  min-height: 38px;
-  border: 1px solid #cbd5e1;
-  border-radius: 6px;
-  padding: 0 16px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.substitute-btn--ghost {
-  background: #fff;
-  color: #334155;
-}
-
-.substitute-btn--primary {
-  border-color: #0284c7;
-  background: #0284c7;
-  color: #fff;
-}
-
-.substitute-btn:disabled {
-  cursor: not-allowed;
-  opacity: .6;
-}
-
-@media (max-width: 640px) {
-  .substitute-dialog__grid {
-    grid-template-columns: 1fr;
-  }
-
-  .substitute-dialog__full {
-    grid-column: auto;
-  }
-}
-</style>

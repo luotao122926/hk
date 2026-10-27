@@ -1,10 +1,10 @@
 package com.hk.basicdata.controller;
 
-import com.hk.basicdata.convert.ProductGroupConvert;
-import com.hk.basicdata.domain.ProductGroup;
-import com.hk.basicdata.domain.dto.ProductGroupDTO;
-import com.hk.basicdata.domain.vo.ProductGroupVO;
-import com.hk.basicdata.service.IProductGroupService;
+import com.hk.basicdata.convert.ProductFamilyConvert;
+import com.hk.basicdata.domain.ProductFamily;
+import com.hk.basicdata.domain.dto.ProductFamilyDTO;
+import com.hk.basicdata.domain.vo.ProductFamilyVO;
+import com.hk.basicdata.service.IProductFamilyService;
 import com.hk.common.core.model.LabelValue;
 import com.hk.common.core.web.controller.BaseController;
 import com.hk.common.core.web.domain.AjaxResult;
@@ -26,13 +26,13 @@ import java.util.Objects;
  * @date 2026-09-09 11:00:00
  */
 @RestController
-@RequestMapping("/productGroup")
-public class ProductGroupController extends BaseController {
+@RequestMapping("/productFamily")
+public class ProductFamilyController extends BaseController {
 
     @Resource
-    private IProductGroupService productGroupService;
+    private IProductFamilyService productFamilyService;
     @Resource
-    private ProductGroupConvert productGroupConvert;
+    private ProductFamilyConvert productFamilyConvert;
 
     /**
      * 分页查询产品组信息。
@@ -41,9 +41,9 @@ public class ProductGroupController extends BaseController {
      * @return 分页产品组信息
      */
     @GetMapping("/list")
-    public TableDataInfo list(ProductGroupDTO query) {
+    public TableDataInfo list(ProductFamilyDTO query) {
         startPage();
-        List<ProductGroupVO> list = productGroupService.selectProductGroupList(query);
+        List<ProductFamilyVO> list = productFamilyService.selectProductFamilyList(query);
         return getDataTable(list, list);
     }
 
@@ -54,7 +54,7 @@ public class ProductGroupController extends BaseController {
      */
     @GetMapping("/options")
     public AjaxResult<?> options() {
-        return success(productGroupService.selectProductGroupOptions());
+        return success(productFamilyService.selectProductFamilyOptions());
     }
 
     /**
@@ -66,9 +66,9 @@ public class ProductGroupController extends BaseController {
     @GetMapping("/labelValueOptions")
     public AjaxResult<?> labelValueOptions(@RequestParam(defaultValue = "1") Integer pageNum) {
         int currentPage = startOptionPage(pageNum);
-        List<ProductGroupVO> options = productGroupService.selectProductGroupOptions();
+        List<ProductFamilyVO> options = productFamilyService.selectProductFamilyOptions();
         return success(getLabelValuePage(options, currentPage,
-                item -> new LabelValue<>(item.getProductGroupName(), String.valueOf(item.getId()))));
+                item -> new LabelValue<>(item.getProductFamilyName(), String.valueOf(item.getId()))));
     }
 
     /**
@@ -79,7 +79,7 @@ public class ProductGroupController extends BaseController {
      */
     @GetMapping("/getInfo/{id}")
     public AjaxResult<?> getInfo(@PathVariable Long id) {
-        return success(productGroupConvert.toVo(productGroupService.getById(id)));
+        return success(productFamilyConvert.toVo(productFamilyService.getById(id)));
     }
 
     /**
@@ -90,13 +90,13 @@ public class ProductGroupController extends BaseController {
      */
     @Log(title = "产品组管理", businessType = BusinessType.INSERT)
     @PostMapping("/add")
-    public AjaxResult<?> add(@Validated @RequestBody ProductGroupDTO dto) {
-        ProductGroup productGroup = productGroupConvert.toEntity(dto);
-        if (!productGroupService.checkProductGroupCodeUnique(dto.getProductGroupCode())) {
-            return error("新增产品组'" + productGroup.getProductGroupName() + "'失败，产品组代码已存在");
+    public AjaxResult<?> add(@Validated @RequestBody ProductFamilyDTO dto) {
+        ProductFamily productFamily = productFamilyConvert.toEntity(dto);
+        if (!productFamilyService.checkProductFamilyCodeUnique(dto.getProductFamilyCode())) {
+            return error("新增产品组'" + productFamily.getProductFamilyName() + "'失败，产品组编码已存在");
         }
-        productGroup.setCreateBy(SecurityUtils.getUsername());
-        return toAjax(productGroupService.save(productGroup));
+        productFamily.setCreateBy(SecurityUtils.getUsername());
+        return toAjax(productFamilyService.save(productFamily));
     }
 
     /**
@@ -107,19 +107,19 @@ public class ProductGroupController extends BaseController {
      */
     @Log(title = "产品组管理", businessType = BusinessType.UPDATE)
     @PutMapping("/edit")
-    public AjaxResult<?> edit(@Validated @RequestBody ProductGroupDTO dto) {
-        ProductGroup productGroup = productGroupConvert.toEntity(dto);
-        ProductGroup original = dto.getId() == null ? null
-                : productGroupService.getById(dto.getId());
+    public AjaxResult<?> edit(@Validated @RequestBody ProductFamilyDTO dto) {
+        ProductFamily productFamily = productFamilyConvert.toEntity(dto);
+        ProductFamily original = dto.getId() == null ? null
+                : productFamilyService.getById(dto.getId());
         if (original == null) {
             return error("待修改的数据不存在");
         }
-        if (!Objects.equals(original.getProductGroupCode(), dto.getProductGroupCode())
-                && !productGroupService.checkProductGroupCodeUnique(dto.getProductGroupCode())) {
-            return error("修改产品组'" + productGroup.getProductGroupName() + "'失败，产品组代码已存在");
+        if (!Objects.equals(original.getProductFamilyCode(), dto.getProductFamilyCode())
+                && !productFamilyService.checkProductFamilyCodeUnique(dto.getProductFamilyCode())) {
+            return error("修改产品组'" + productFamily.getProductFamilyName() + "'失败，产品组编码已存在");
         }
-        productGroup.setUpdateBy(SecurityUtils.getUsername());
-        return toAjax(productGroupService.updateById(productGroup));
+        productFamily.setUpdateBy(SecurityUtils.getUsername());
+        return toAjax(productFamilyService.updateById(productFamily));
     }
 
     /**
@@ -131,6 +131,6 @@ public class ProductGroupController extends BaseController {
     @Log(title = "产品组管理", businessType = BusinessType.DELETE)
     @DeleteMapping("/remove/{ids}")
     public AjaxResult<?> remove(@PathVariable Long[] ids) {
-        return toAjax(productGroupService.deleteProductGroupByIds(ids));
+        return toAjax(productFamilyService.deleteProductFamilyByIds(ids));
     }
 }

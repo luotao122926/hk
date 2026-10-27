@@ -1,13 +1,13 @@
 package com.hk.basicdata.service.impl;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.hk.basicdata.convert.ProductGroupConvert;
-import com.hk.basicdata.domain.ProductGroup;
+import com.hk.basicdata.convert.ProductFamilyConvert;
+import com.hk.basicdata.domain.ProductFamily;
 import com.hk.basicdata.domain.ProductGroupSpecification;
 import com.hk.basicdata.domain.dto.ProductGroupSpecificationDTO;
 import com.hk.basicdata.domain.vo.ProductGroupSpecificationVO;
-import com.hk.basicdata.domain.vo.ProductGroupVO;
-import com.hk.basicdata.mapper.ProductGroupMapper;
+import com.hk.basicdata.domain.vo.ProductFamilyVO;
+import com.hk.basicdata.mapper.ProductFamilyMapper;
 import com.hk.basicdata.mapper.ProductGroupSpecificationMapper;
 import com.hk.basicdata.service.IProductGroupSpecificationService;
 import com.hk.common.core.exception.ServiceException;
@@ -41,10 +41,10 @@ public class ProductGroupSpecificationServiceImpl
     private ProductGroupSpecificationMapper productGroupSpecificationMapper;
 
     @Resource
-    private ProductGroupMapper productGroupMapper;
+    private ProductFamilyMapper productFamilyMapper;
 
     @Resource
-    private ProductGroupConvert productGroupConvert;
+    private ProductFamilyConvert productFamilyConvert;
 
     /**
      * 根据条件及当前页面数据权限查询产品组规格列表。
@@ -80,23 +80,23 @@ public class ProductGroupSpecificationServiceImpl
             }
         }
         List<Long> relatedIds = new ArrayList<>(ids);
-        Map<Long, ProductGroupVO> relatedById = new HashMap<>();
+        Map<Long, ProductFamilyVO> relatedById = new HashMap<>();
         for (int offset = 0; offset < relatedIds.size(); offset += BatchMapper.DEFAULT_BATCH_SIZE) {
             List<Long> batch = relatedIds.subList(offset,
                     Math.min(offset + BatchMapper.DEFAULT_BATCH_SIZE, relatedIds.size()));
-            List<ProductGroup> related;
+            List<ProductFamily> related;
             if (dataPermission) {
-                related = queryWithDataPermission(ProductGroupMapper.class, "selectList",
-                        () -> productGroupMapper.selectList(Wrappers.<ProductGroup>lambdaQuery().in(ProductGroup::getId, batch)));
+                related = queryWithDataPermission(ProductFamilyMapper.class, "selectList",
+                        () -> productFamilyMapper.selectList(Wrappers.<ProductFamily>lambdaQuery().in(ProductFamily::getId, batch)));
             } else {
-                related = productGroupMapper.selectList(Wrappers.<ProductGroup>lambdaQuery().in(ProductGroup::getId, batch));
+                related = productFamilyMapper.selectList(Wrappers.<ProductFamily>lambdaQuery().in(ProductFamily::getId, batch));
             }
-            for (ProductGroup record : related) {
-                relatedById.put(record.getId(), productGroupConvert.toVo(record));
+            for (ProductFamily record : related) {
+                relatedById.put(record.getId(), productFamilyConvert.toVo(record));
             }
         }
         for (ProductGroupSpecificationVO row : rows) {
-            row.setProductGroup(relatedById.get(row.getProductGroupId()));
+            row.setProductFamily(relatedById.get(row.getProductGroupId()));
         }
         return rows;
     }
@@ -110,7 +110,7 @@ public class ProductGroupSpecificationServiceImpl
      */
     @Override
     public boolean checkSpecificationUnique(Long productGroupId, String specification) {
-        return productGroupSpecificationMapper.selectByProductGroupAndSpecification(productGroupId, specification) == null;
+        return productGroupSpecificationMapper.selectByProductFamilyAndSpecification(productGroupId, specification) == null;
     }
 
     /**
@@ -119,13 +119,13 @@ public class ProductGroupSpecificationServiceImpl
      * @param productGroupSpecification 产品组规格
      */
     @Override
-    public void normalizeProductGroup(ProductGroupSpecification productGroupSpecification) {
-        ProductGroup productGroup = productGroupMapper.selectById(productGroupSpecification.getProductGroupId());
-        if (StringUtils.isNull(productGroup)) {
+    public void normalizeProductFamily(ProductGroupSpecification productGroupSpecification) {
+        ProductFamily productFamily = productFamilyMapper.selectById(productGroupSpecification.getProductGroupId());
+        if (StringUtils.isNull(productFamily)) {
             throw new ServiceException("所选产品组不存在");
         }
-        productGroupSpecification.setProductGroupCode(productGroup.getProductGroupCode());
-        productGroupSpecification.setProductGroupName(productGroup.getProductGroupName());
+        productGroupSpecification.setProductGroupCode(productFamily.getProductFamilyCode());
+        productGroupSpecification.setProductGroupName(productFamily.getProductFamilyName());
     }
 
     /**

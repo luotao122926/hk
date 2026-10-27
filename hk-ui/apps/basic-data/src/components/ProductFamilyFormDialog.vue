@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import {reactive, watch} from 'vue'
-import type {ProductGroupRow} from '@hk/core'
+import type {ProductFamilyRow} from '@hk/core'
 import SystemBooleanSwitch from '../../../system/src/components/SystemBooleanSwitch.vue'
 import BasicDataStatusSwitch from './BasicDataStatusSwitch.vue'
 import BasicDataFormDialog from './BasicDataFormDialog.vue'
@@ -10,20 +10,20 @@ const props = defineProps<{
   loading: boolean
   title: string
   errorMessage: string
-  modelValue: ProductGroupRow
+  modelValue: ProductFamilyRow
 }>()
-const emit = defineEmits<{ close: []; submit: [payload: ProductGroupRow] }>()
-const localModel = reactive<ProductGroupRow>({
-  productGroupCode: '', productGroupName: '', customSpecEnabled: '0', status: '0', remark: ''
+const emit = defineEmits<{ close: []; submit: [payload: ProductFamilyRow] }>()
+const localModel = reactive<ProductFamilyRow>({
+  productFamilyCode: '', productFamilyName: '', aggLevel: 1, enabledFlag: '是', status: '0', remark: ''
 })
 
 watch(
     () => props.modelValue,
     value => Object.assign(localModel, {
       id: undefined,
-      productGroupCode: '',
-      productGroupName: '',
-      customSpecEnabled: '0',
+      productFamilyCode: '',
+      productFamilyName: '',
+      aggLevel: 1, enabledFlag: '是',
       status: '0',
       remark: '',
       ...value
@@ -39,20 +39,22 @@ function handleSubmit() {
 <template>
   <BasicDataFormDialog :error-message="errorMessage" :loading="loading" :open="open" :title="title"
                        eyebrow="产品组资料" @close="emit('close')" @submit="handleSubmit">
-    <div class="product-group-dialog__grid system-dialog-grid">
-      <label><span>产品组代码</span><input v-model.trim="localModel.productGroupCode" maxlength="64"
-                                           placeholder="请输入产品组代码"/></label>
-      <label><span>产品组名称</span><input v-model.trim="localModel.productGroupName" maxlength="100"
+    <div class="product-family-dialog__grid system-dialog-grid">
+      <label class="system-dialog-field" data-column-code="productFamilyCode"><span>产品组编码</span><input v-model.trim="localModel.productFamilyCode" maxlength="20"
+                                           placeholder="请输入产品组编码"/></label>
+      <label class="system-dialog-field" data-column-code="productFamilyName"><span>产品组名称</span><input v-model.trim="localModel.productFamilyName" maxlength="50"
                                            placeholder="请输入产品组名称"/></label>
-      <label class="product-group-switch-field">
-        <span>自定义规格</span>
-        <SystemBooleanSwitch v-model="localModel.customSpecEnabled" active-label="已启用" active-value="1"
-                             inactive-label="未启用" inactive-value="0"/>
+      <label class="system-dialog-field" data-column-code="aggLevel"><span>聚合层级</span><input v-model.number="localModel.aggLevel" type="number"
+                                              min="1" max="99" step="1" placeholder="请输入1至99的整数"/></label>
+      <label class="product-family-switch-field system-dialog-field" data-column-code="enabledFlag">
+        <span>是否启用</span>
+        <SystemBooleanSwitch v-model="localModel.enabledFlag" active-label="已启用" active-value="是"
+                             inactive-label="未启用" inactive-value="否"/>
       </label>
-      <label><span>状态</span>
+      <label class="system-dialog-field" data-column-code="status"><span>状态</span>
         <BasicDataStatusSwitch v-model="localModel.status"/>
       </label>
-      <label class="product-group-dialog__full"><span>备注</span><textarea v-model="localModel.remark"
+      <label class="product-family-dialog__full system-dialog-field" data-column-code="remark"><span>备注</span><textarea v-model="localModel.remark"
                                                                            maxlength="500" placeholder="请输入备注"
                                                                            rows="3"/></label>
     </div>
@@ -60,7 +62,7 @@ function handleSubmit() {
 </template>
 
 <style scoped>
-.product-group-dialog-mask {
+.product-family-dialog-mask {
   position: fixed;
   inset: 0;
   z-index: 100;
@@ -70,7 +72,7 @@ function handleSubmit() {
   background: rgba(15, 23, 42, .38);
 }
 
-.product-group-dialog {
+.product-family-dialog {
   width: min(720px, 100%);
   max-height: calc(100vh - 40px);
   display: flex;
@@ -82,7 +84,7 @@ function handleSubmit() {
   box-shadow: 0 24px 70px rgba(15, 23, 42, .2);
 }
 
-.product-group-dialog__header, .product-group-dialog__footer {
+.product-family-dialog__header, .product-family-dialog__footer {
   flex: 0 0 auto;
   display: flex;
   align-items: center;
@@ -91,24 +93,24 @@ function handleSubmit() {
   padding: 18px 24px;
 }
 
-.product-group-dialog__header {
+.product-family-dialog__header {
   border-bottom: 1px solid #e2e8f0;
   background: #f6fbfe;
 }
 
-.product-group-dialog__header span {
+.product-family-dialog__header span {
   color: #0284c7;
   font-size: 12px;
   font-weight: 700;
 }
 
-.product-group-dialog__header h2 {
+.product-family-dialog__header h2 {
   margin: 4px 0 0;
   font-size: 20px;
   letter-spacing: 0;
 }
 
-.product-group-dialog__close {
+.product-family-dialog__close {
   width: 34px;
   height: 34px;
   border: 1px solid #cbd5e1;
@@ -119,19 +121,19 @@ function handleSubmit() {
   cursor: pointer;
 }
 
-.product-group-dialog__body {
+.product-family-dialog__body {
   min-height: 0;
   overflow-y: auto;
   padding: 22px 24px;
 }
 
-.product-group-dialog__grid {
+.product-family-dialog__grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
 }
 
-.product-group-dialog__grid label {
+.product-family-dialog__grid label {
   display: grid;
   gap: 7px;
   color: #334155;
@@ -139,7 +141,7 @@ function handleSubmit() {
   font-weight: 700;
 }
 
-.product-group-dialog__grid input, .product-group-dialog__grid select, .product-group-dialog__grid textarea {
+.product-family-dialog__grid input, .product-family-dialog__grid select, .product-family-dialog__grid textarea {
   width: 100%;
   min-height: 42px;
   border: 1px solid #cbd5e1;
@@ -152,20 +154,20 @@ function handleSubmit() {
   outline: none;
 }
 
-.product-group-dialog__grid input:focus, .product-group-dialog__grid select:focus, .product-group-dialog__grid textarea:focus {
+.product-family-dialog__grid input:focus, .product-family-dialog__grid select:focus, .product-family-dialog__grid textarea:focus {
   border-color: #0284c7;
   box-shadow: 0 0 0 3px rgba(2, 132, 199, .12);
 }
 
-.product-group-dialog__full {
+.product-family-dialog__full {
   grid-column: 1 / -1;
 }
 
-.product-group-switch-field {
+.product-family-switch-field {
   align-content: start;
 }
 
-.product-group-dialog__error {
+.product-family-dialog__error {
   margin: 0 0 16px;
   padding: 10px 12px;
   border: 1px solid #fecdd3;
@@ -175,13 +177,13 @@ function handleSubmit() {
   font-size: 13px;
 }
 
-.product-group-dialog__footer {
+.product-family-dialog__footer {
   justify-content: flex-end;
   border-top: 1px solid #e2e8f0;
   background: #f8fafc;
 }
 
-.product-group-btn {
+.product-family-btn {
   min-height: 38px;
   border: 1px solid #cbd5e1;
   border-radius: 6px;
@@ -190,28 +192,28 @@ function handleSubmit() {
   cursor: pointer;
 }
 
-.product-group-btn--ghost {
+.product-family-btn--ghost {
   background: #fff;
   color: #334155;
 }
 
-.product-group-btn--primary {
+.product-family-btn--primary {
   border-color: #0284c7;
   background: #0284c7;
   color: #fff;
 }
 
-.product-group-btn:disabled {
+.product-family-btn:disabled {
   cursor: not-allowed;
   opacity: .6;
 }
 
 @media (max-width: 640px) {
-  .product-group-dialog__grid {
+  .product-family-dialog__grid {
     grid-template-columns: 1fr;
   }
 
-  .product-group-dialog__full {
+  .product-family-dialog__full {
     grid-column: auto;
   }
 }

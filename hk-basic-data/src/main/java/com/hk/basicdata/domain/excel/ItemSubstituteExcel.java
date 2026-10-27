@@ -1,61 +1,90 @@
 package com.hk.basicdata.domain.excel;
 
-import com.hk.common.core.annotation.Excel;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Getter;
 import lombok.Setter;
-
-import java.time.LocalDateTime;
+import com.hk.common.core.annotation.Excel;
+import com.hk.common.core.excel.converter.EnumExcelConverter;
 
 /**
- * 物料替代料导入导出模型。
+ * 替代料导入导出模型。
  *
  * @author hk
- * @date 2026-09-09 15:00:00
+ * @date 2026-10-27 14:30:00
  */
 @Getter
 @Setter
 public class ItemSubstituteExcel {
 
     /**
-     * 物料编码。
+     * 主物料代码。
      */
-    @Excel(name = "物料编码", sort = 3)
-    private String itemCode;
+    @Excel(name = "主物料代码", sort = 1)
+    private String primaryItemCode;
 
     /**
-     * 物料名称。
+     * 替代物料代码。
      */
-    @Excel(name = "物料名称", sort = 4)
-    private String itemName;
-
-    /**
-     * 替代料编码。
-     */
-    @Excel(name = "替代料编码", sort = 6)
+    @Excel(name = "替代物料代码", sort = 2)
     private String substituteItemCode;
 
     /**
-     * 替代料名称。
+     * 优先序，数值越小越优先。
      */
-    @Excel(name = "替代料名称", sort = 7)
-    private String substituteItemName;
+    @Excel(name = "优先序", sort = 3)
+    private Integer altPriority;
 
     /**
-     * 生效时间。
+     * 用量比例，必须大于零。
      */
-    @Excel(name = "生效时间", dateFormat = "yyyy-MM-dd HH:mm:ss", sort = 8)
-    private LocalDateTime effectiveTime;
+    @Excel(name = "用量比例", sort = 4)
+    private BigDecimal drawQty;
 
     /**
-     * 状态。
+     * 需求用法字典编码。
      */
-    @Excel(name = "状态", sort = 9)
+    @Excel(name = "需求用法字典编码", sort = 5)
+    private String dmdUsageRule;
+
+    /**
+     * 生效日期。
+     */
+    @JsonFormat(pattern = "yyyy-MM-dd")
+    @Excel(name = "生效日期", sort = 6, dateFormat = "yyyy-MM-dd")
+    private LocalDate effectiveFrom;
+
+    /**
+     * 失效日期。
+     */
+    @JsonFormat(pattern = "yyyy-MM-dd")
+    @Excel(name = "失效日期", sort = 7, dateFormat = "yyyy-MM-dd")
+    private LocalDate effectiveTo;
+
+    /**
+     * 是否启用，取值为是或否。
+     */
+    @Excel(name = "是否启用", sort = 8, converter = EnumExcelConverter.class,
+            args = {"com.hk.common.core.enums.YesOrNo", "value"})
+    private String enabledFlag;
+
+    /**
+     * 替代附加成本，允许为空。
+     */
+    @Excel(name = "替代附加成本", sort = 9)
+    private BigDecimal subExtraCost;
+
+    /**
+     * 数据状态。
+     */
+    @Excel(name = "状态", sort = 10)
     private String status;
 
     /**
      * 备注。
      */
-    @Excel(name = "备注", sort = 10)
+    @Excel(name = "备注", sort = 11)
     private String remark;
 }
 

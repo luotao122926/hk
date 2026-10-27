@@ -26,7 +26,7 @@ const hasMore = ref(false)
 const loadingOptions = ref(false)
 const optionError = ref('')
 let pageNum = 0
-const productGroupOptions = computed(() => {
+const productFamilyOptions = computed(() => {
   const selected = localModel.productFamilyId
   return selected && localModel.productFamilyName && !groupOptions.value.some(option => option.value === selected)
       ? [{value: selected, label: localModel.productFamilyName}, ...groupOptions.value] : groupOptions.value
@@ -62,7 +62,7 @@ async function loadMoreGroups() {
   }
   loadingOptions.value = true
   try {
-    const response = await getCommonApiOptions('/basic-data/productGroup/labelValueOptions', pageNum + 1, {}, false)
+    const response = await getCommonApiOptions('/basic-data/productFamily/labelValueOptions', pageNum + 1, {}, false)
     groupOptions.value.push(...response.rows.map(option => ({...option, value: String(option.value)})))
     pageNum = response.pageNum
     hasMore.value = response.hasMore
@@ -94,7 +94,7 @@ function selectProductFamily(value: string | number | Array<string | number> | n
       </label>
       <label class="system-dialog-field" data-column-code="productFamilyId">
         <span>产品组标识</span>
-        <SystemPagedSelectField :model-value="localModel.productFamilyId" :options="productGroupOptions"
+        <SystemPagedSelectField :model-value="localModel.productFamilyId" :options="productFamilyOptions"
                                 :has-more="hasMore" :loading-more="loadingOptions" placeholder="请选择产品组"
                                 @update:model-value="selectProductFamily" @load-more="loadMoreGroups"/>
       </label>

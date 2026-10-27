@@ -15,7 +15,7 @@ import com.hk.common.core.common.factory.CommonEnumFactory;
 import com.hk.basicdata.domain.dto.ItemDTO;
 import com.hk.basicdata.domain.excel.ItemExcel;
 import com.hk.basicdata.service.IItemService;
-import com.hk.basicdata.mapper.ProductGroupMapper;
+import com.hk.basicdata.mapper.ProductFamilyMapper;
 import com.hk.basicdata.service.impl.ItemServiceImpl;
 import com.hk.common.core.annotation.Excel;
 import com.hk.common.core.exception.ServiceException;
@@ -294,8 +294,8 @@ class ItemValidationTest {
     @Test
     void validatesUomUsingCachedDictionaryValues() {
         ItemServiceImpl service = new ItemServiceImpl();
-        ProductGroupMapper groups = mock(ProductGroupMapper.class);
-        ReflectionTestUtils.setField(service, "productGroupMapper", groups);
+        ProductFamilyMapper groups = mock(ProductFamilyMapper.class);
+        ReflectionTestUtils.setField(service, "productFamilyMapper", groups);
         ItemDTO dto = validDto();
 
         try (var dictionary = mockStatic(DictUtils.class)) {

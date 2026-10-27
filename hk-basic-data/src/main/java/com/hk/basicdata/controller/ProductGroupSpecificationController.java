@@ -71,7 +71,7 @@ public class ProductGroupSpecificationController extends BaseController {
         if (!productGroupSpecificationService.checkSpecificationUnique(dto.getProductGroupId(), dto.getSpecification())) {
             return error("新增产品组规格失败，相同产品组的规格已存在");
         }
-        productGroupSpecificationService.normalizeProductGroup(specification);
+        productGroupSpecificationService.normalizeProductFamily(specification);
         specification.setCreateBy(SecurityUtils.getUsername());
         return toAjax(productGroupSpecificationService.save(specification));
     }
@@ -95,7 +95,7 @@ public class ProductGroupSpecificationController extends BaseController {
                 && !productGroupSpecificationService.checkSpecificationUnique(dto.getProductGroupId(), dto.getSpecification())) {
             return error("修改产品组规格失败，相同产品组的规格已存在");
         }
-        productGroupSpecificationService.normalizeProductGroup(specification);
+        productGroupSpecificationService.normalizeProductFamily(specification);
         specification.setUpdateBy(SecurityUtils.getUsername());
         return toAjax(productGroupSpecificationService.updateById(specification));
     }

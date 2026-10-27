@@ -1,10 +1,10 @@
 package com.hk.basicdata.service.impl;
 
-import com.hk.basicdata.domain.ProductGroup;
-import com.hk.basicdata.domain.dto.ProductGroupDTO;
-import com.hk.basicdata.domain.vo.ProductGroupVO;
-import com.hk.basicdata.mapper.ProductGroupMapper;
-import com.hk.basicdata.service.IProductGroupService;
+import com.hk.basicdata.domain.ProductFamily;
+import com.hk.basicdata.domain.dto.ProductFamilyDTO;
+import com.hk.basicdata.domain.vo.ProductFamilyVO;
+import com.hk.basicdata.mapper.ProductFamilyMapper;
+import com.hk.basicdata.service.IProductFamilyService;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
 import jakarta.annotation.Resource;
@@ -21,11 +21,11 @@ import java.util.List;
  * @date 2026-08-18 16:47:34
  */
 @Service
-public class ProductGroupServiceImpl extends BaseServiceImpl<ProductGroupMapper, ProductGroup, ProductGroupVO>
-        implements IProductGroupService {
+public class ProductFamilyServiceImpl extends BaseServiceImpl<ProductFamilyMapper, ProductFamily, ProductFamilyVO>
+        implements IProductFamilyService {
 
     @Resource
-    private ProductGroupMapper productGroupMapper;
+    private ProductFamilyMapper productFamilyMapper;
 
     /**
      * 根据条件及当前页面数据权限查询产品组列表。
@@ -34,9 +34,9 @@ public class ProductGroupServiceImpl extends BaseServiceImpl<ProductGroupMapper,
      * @return 产品组信息列表
      */
     @Override
-    public List<ProductGroupVO> selectProductGroupList(ProductGroupDTO query) {
-        return queryWithDataPermission(ProductGroupMapper.class, "selectProductGroupList",
-                () -> productGroupMapper.selectProductGroupList(query));
+    public List<ProductFamilyVO> selectProductFamilyList(ProductFamilyDTO query) {
+        return queryWithDataPermission(ProductFamilyMapper.class, "selectProductFamilyList",
+                () -> productFamilyMapper.selectProductFamilyList(query));
     }
 
     /**
@@ -45,19 +45,19 @@ public class ProductGroupServiceImpl extends BaseServiceImpl<ProductGroupMapper,
      * @return 产品组信息列表
      */
     @Override
-    public List<ProductGroupVO> selectProductGroupOptions() {
-        return productGroupMapper.selectProductGroupOptions();
+    public List<ProductFamilyVO> selectProductFamilyOptions() {
+        return productFamilyMapper.selectProductFamilyOptions();
     }
 
     /**
-     * 仅根据产品组代码校验唯一性，不排除当前记录。
+     * 仅根据产品组编码校验唯一性，不排除当前记录。
      *
-     * @param productGroupCode 产品组代码
+     * @param productFamilyCode 产品组编码
      * @return 未存在相同唯一字段组合时返回 true
      */
     @Override
-    public boolean checkProductGroupCodeUnique(String productGroupCode) {
-        return productGroupMapper.selectByProductGroupCode(productGroupCode) == null;
+    public boolean checkProductFamilyCodeUnique(String productFamilyCode) {
+        return productFamilyMapper.selectByProductFamilyCode(productFamilyCode) == null;
     }
 
     /**
@@ -68,12 +68,12 @@ public class ProductGroupServiceImpl extends BaseServiceImpl<ProductGroupMapper,
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public int deleteProductGroupByIds(Long[] ids) {
+    public int deleteProductFamilyByIds(Long[] ids) {
         List<Long> productGroupIds = Arrays.asList(ids);
-        if (productGroupMapper.countItemsByProductGroupIds(productGroupIds) > 0) {
+        if (productFamilyMapper.countItemsByProductFamilyIds(productGroupIds) > 0) {
             throw new ServiceException("所选产品组已绑定物料，不能删除");
         }
-        if (productGroupMapper.countSpecificationsByProductGroupIds(productGroupIds) > 0) {
+        if (productFamilyMapper.countSpecificationsByProductFamilyIds(productGroupIds) > 0) {
             throw new ServiceException("所选产品组已配置产品组规格，不能删除");
         }
         return removeBatchByIds(productGroupIds) ? ids.length : 0;

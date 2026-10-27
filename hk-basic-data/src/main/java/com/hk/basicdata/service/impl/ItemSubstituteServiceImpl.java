@@ -25,7 +25,6 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.time.LocalDateTime;
 
 /**
  * 物料替代料关系服务实现。
@@ -72,49 +71,50 @@ public class ItemSubstituteServiceImpl extends BaseServiceImpl<ItemSubstituteMap
         if (rows == null || rows.isEmpty()) {
             return rows;
         }
-        Set<Long> ids = new LinkedHashSet<>();
+        Set<String> ids = new LinkedHashSet<>();
         for (ItemSubstituteVO row : rows) {
-            if (row.getItemId() != null && row.getItemId() > 0L) {
-                ids.add(row.getItemId());
+            if (StringUtils.isNotBlank(row.getPrimaryItemCode())) {
+                ids.add(row.getPrimaryItemCode());
             }
-            if (row.getSubstituteItemId() != null && row.getSubstituteItemId() > 0L) {
-                ids.add(row.getSubstituteItemId());
+            if (StringUtils.isNotBlank(row.getSubstituteItemCode())) {
+                ids.add(row.getSubstituteItemCode());
             }
         }
-        List<Long> relatedIds = new ArrayList<>(ids);
-        Map<Long, ItemVO> relatedById = new HashMap<>();
+        List<String> relatedIds = new ArrayList<>(ids);
+        Map<String, ItemVO> relatedById = new HashMap<>();
         for (int offset = 0; offset < relatedIds.size(); offset += BatchMapper.DEFAULT_BATCH_SIZE) {
-            List<Long> batch = relatedIds.subList(offset,
+            List<String> batch = relatedIds.subList(offset,
                     Math.min(offset + BatchMapper.DEFAULT_BATCH_SIZE, relatedIds.size()));
             List<Item> related;
             if (dataPermission) {
                 related = queryWithDataPermission(ItemMapper.class, "selectList",
-                        () -> itemMapper.selectList(Wrappers.<Item>lambdaQuery().in(Item::getId, batch)));
+                        () -> itemMapper.selectList(Wrappers.<Item>lambdaQuery().in(Item::getItemCode, batch)));
             } else {
-                related = itemMapper.selectList(Wrappers.<Item>lambdaQuery().in(Item::getId, batch));
+                related = itemMapper.selectList(Wrappers.<Item>lambdaQuery().in(Item::getItemCode, batch));
             }
             for (Item record : related) {
-                relatedById.put(record.getId(), itemConvert.toVo(record));
+                relatedById.put(record.getItemCode(), itemConvert.toVo(record));
             }
         }
         for (ItemSubstituteVO row : rows) {
-            row.setItem(relatedById.get(row.getItemId()));
-            row.setSubstituteItem(relatedById.get(row.getSubstituteItemId()));
+            row.setItem(relatedById.get(row.getPrimaryItemCode()));
+            row.setPrimaryItemName(row.getItem() == null ? null : row.getItem().getItemName());
+            row.setSubstituteItem(relatedById.get(row.getSubstituteItemCode()));
+            row.setSubstituteItemName(row.getSubstituteItem() == null ? null : row.getSubstituteItem().getItemName());
         }
         return rows;
     }
 
     /**
-     * 仅根据物料标识、替代料标识、生效时间校验唯一性，不排除当前记录。
+     * 仅根据物料标识、替代料标识校验唯一性，不排除当前记录。
      *
-     * @param itemId 物料标识
-     * @param substituteItemId 替代料标识
-     * @param effectiveTime 生效时间
+     * @param primaryItemCode 物料标识
+     * @param substituteItemCode 替代料标识
      * @return 未存在相同唯一字段组合时返回 true
      */
     @Override
-    public boolean checkRelationUnique(Long itemId, Long substituteItemId, LocalDateTime effectiveTime) {
-        return itemSubstituteMapper.selectByRelation(itemId, substituteItemId, effectiveTime) == null;
+    public boolean checkRelationUnique(String primaryItemCode, String substituteItemCode) {
+        return itemSubstituteMapper.selectByRelation(primaryItemCode, substituteItemCode) == null;
     }
 
     /**
@@ -124,21 +124,18 @@ public class ItemSubstituteServiceImpl extends BaseServiceImpl<ItemSubstituteMap
      */
     @Override
     public void normalizeItems(ItemSubstitute itemSubstitute) {
-        if (itemSubstitute.getItemId().equals(itemSubstitute.getSubstituteItemId())) {
-            throw new ServiceException("原物料与替代料不能相同");
+        if (itemSubstitute.getPrimaryItemCode().equalsIgnoreCase(itemSubstitute.getSubstituteItemCode())) {
+            throw new ServiceException("主物料与替代物料不能相同");
         }
-        Item item = itemMapper.selectById(itemSubstitute.getItemId());
-        Item substituteItem = itemMapper.selectById(itemSubstitute.getSubstituteItemId());
-        if (StringUtils.isNull(item)) {
-            throw new ServiceException("所选原物料不存在");
+        List<Item> items = itemMapper.selectList(Wrappers.<Item>lambdaQuery()
+                .in(Item::getItemCode, List.of(itemSubstitute.getPrimaryItemCode(), itemSubstitute.getSubstituteItemCode())));
+        Set<String> codes = new LinkedHashSet<>();
+        for (Item item : items) {
+            codes.add(item.getItemCode());
         }
-        if (StringUtils.isNull(substituteItem)) {
-            throw new ServiceException("所选替代料不存在");
+        if (!codes.contains(itemSubstitute.getPrimaryItemCode()) || !codes.contains(itemSubstitute.getSubstituteItemCode())) {
+            throw new ServiceException("主物料代码或替代物料代码不存在");
         }
-        itemSubstitute.setItemCode(item.getItemCode());
-        itemSubstitute.setItemName(item.getItemName());
-        itemSubstitute.setSubstituteItemCode(substituteItem.getItemCode());
-        itemSubstitute.setSubstituteItemName(substituteItem.getItemName());
     }
 
     /**

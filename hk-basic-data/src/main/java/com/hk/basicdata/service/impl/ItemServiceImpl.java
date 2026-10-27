@@ -2,14 +2,14 @@ package com.hk.basicdata.service.impl;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.hk.basicdata.constant.ItemConstants;
-import com.hk.basicdata.convert.ProductGroupConvert;
+import com.hk.basicdata.convert.ProductFamilyConvert;
 import com.hk.basicdata.domain.Item;
-import com.hk.basicdata.domain.ProductGroup;
+import com.hk.basicdata.domain.ProductFamily;
 import com.hk.basicdata.domain.dto.ItemDTO;
 import com.hk.basicdata.domain.vo.ItemVO;
-import com.hk.basicdata.domain.vo.ProductGroupVO;
+import com.hk.basicdata.domain.vo.ProductFamilyVO;
 import com.hk.basicdata.mapper.ItemMapper;
-import com.hk.basicdata.mapper.ProductGroupMapper;
+import com.hk.basicdata.mapper.ProductFamilyMapper;
 import com.hk.basicdata.service.IItemService;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.security.utils.DictUtils;
@@ -41,10 +41,10 @@ public class ItemServiceImpl extends BaseServiceImpl<ItemMapper, Item, ItemVO> i
     private ItemMapper itemMapper;
 
     @Resource
-    private ProductGroupMapper productGroupMapper;
+    private ProductFamilyMapper productFamilyMapper;
 
     @Resource
-    private ProductGroupConvert productGroupConvert;
+    private ProductFamilyConvert productFamilyConvert;
 
     /**
      * 根据条件查询物料主数据列表。
@@ -55,7 +55,7 @@ public class ItemServiceImpl extends BaseServiceImpl<ItemMapper, Item, ItemVO> i
     @Override
     public List<ItemVO> selectItemList(ItemDTO query) {
         List<ItemVO> rows = queryWithDataPermission(ItemMapper.class, "selectItemList",
-                Item.class, "i", Map.of("productFamilyName", "pg.product_group_name"),
+                Item.class, "i", Map.of("productFamilyName", "pg.product_family_name"),
                 () -> itemMapper.selectItemList(query));
         return invoke(rows, true);
     }
@@ -80,27 +80,27 @@ public class ItemServiceImpl extends BaseServiceImpl<ItemMapper, Item, ItemVO> i
             }
         }
         List<String> relatedIds = new ArrayList<>(ids);
-        Map<String, ProductGroupVO> relatedById = new HashMap<>();
+        Map<String, ProductFamilyVO> relatedById = new HashMap<>();
         for (int offset = 0; offset < relatedIds.size(); offset += BatchMapper.DEFAULT_BATCH_SIZE) {
             List<String> batch = relatedIds.subList(offset,
                     Math.min(offset + BatchMapper.DEFAULT_BATCH_SIZE, relatedIds.size()));
-            List<ProductGroup> related;
+            List<ProductFamily> related;
             if (dataPermission) {
-                related = queryWithDataPermission(ProductGroupMapper.class, "selectList",
-                        Map.of("productFamilyName", "product_group.product_group_name",
-                                "productFamilyId", "cast(product_group.id as char(20))"),
-                        () -> productGroupMapper.selectList(Wrappers.<ProductGroup>lambdaQuery().in(ProductGroup::getId, batch)));
+                related = queryWithDataPermission(ProductFamilyMapper.class, "selectList",
+                        Map.of("productFamilyName", "product_family.product_family_name",
+                                "productFamilyId", "cast(product_family.id as char(20))"),
+                        () -> productFamilyMapper.selectList(Wrappers.<ProductFamily>lambdaQuery().in(ProductFamily::getId, batch)));
             } else {
-                related = productGroupMapper.selectList(Wrappers.<ProductGroup>lambdaQuery().in(ProductGroup::getId, batch));
+                related = productFamilyMapper.selectList(Wrappers.<ProductFamily>lambdaQuery().in(ProductFamily::getId, batch));
             }
-            for (ProductGroup record : related) {
-                relatedById.put(String.valueOf(record.getId()), productGroupConvert.toVo(record));
+            for (ProductFamily record : related) {
+                relatedById.put(String.valueOf(record.getId()), productFamilyConvert.toVo(record));
             }
         }
         for (ItemVO row : rows) {
-            ProductGroupVO productGroup = relatedById.get(row.getProductFamilyId());
-            row.setProductGroup(productGroup);
-            row.setProductFamilyName(productGroup == null ? null : productGroup.getProductGroupName());
+            ProductFamilyVO productFamily = relatedById.get(row.getProductFamilyId());
+            row.setProductFamily(productFamily);
+            row.setProductFamilyName(productFamily == null ? null : productFamily.getProductFamilyName());
         }
         return rows;
     }

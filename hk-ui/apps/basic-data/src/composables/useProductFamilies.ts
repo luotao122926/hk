@@ -1,45 +1,45 @@
 import {computed, reactive, ref, shallowRef} from 'vue'
 import {
-    createProductGroup,
-    deleteProductGroup,
-    getProductGroup,
-    listProductGroups,
-    type ProductGroupQuery,
-    type ProductGroupRow,
-    updateProductGroup
+    createProductFamily,
+    deleteProductFamily,
+    getProductFamily,
+    listProductFamilies,
+    type ProductFamilyQuery,
+    type ProductFamilyRow,
+    updateProductFamily
 } from '@hk/core'
 
-function createEmptyProductGroup(): ProductGroupRow {
+function createEmptyProductFamily(): ProductFamilyRow {
     return {
-        productGroupCode: '', productGroupName: '', customSpecEnabled: '0', status: '0', remark: ''
+        productFamilyCode: '', productFamilyName: '', aggLevel: 1, enabledFlag: '是', status: '0', remark: ''
     }
 }
 
-export function useProductGroups() {
+export function useProductFamilies() {
     const loading = shallowRef(false)
     const saving = shallowRef(false)
     const listError = shallowRef('')
     const dialogError = shallowRef('')
-    const rows = ref<ProductGroupRow[]>([])
+    const rows = ref<ProductFamilyRow[]>([])
     const total = shallowRef(0)
     const formOpen = shallowRef(false)
     const formTitle = shallowRef('新增产品组')
-    const formModel = ref<ProductGroupRow>(createEmptyProductGroup())
-    const query = reactive<ProductGroupQuery>({
+    const formModel = ref<ProductFamilyRow>(createEmptyProductFamily())
+    const query = reactive<ProductFamilyQuery>({
         pageNum: 1,
         pageSize: 10,
-        productGroupCode: '',
-        productGroupName: '',
-        customSpecEnabled: '',
+        productFamilyCode: '',
+        productFamilyName: '',
+        aggLevel: '', enabledFlag: '',
         status: ''
     })
     const hasRows = computed(() => rows.value.length > 0)
 
-    async function fetchProductGroups() {
+    async function fetchProductFamilies() {
         loading.value = true
         listError.value = ''
         try {
-            const response = await listProductGroups(query)
+            const response = await listProductFamilies(query)
             rows.value = response.rows || []
             total.value = response.total || 0
         } catch (error) {
@@ -51,7 +51,7 @@ export function useProductGroups() {
 
     function openCreateForm() {
         formTitle.value = '新增产品组'
-        formModel.value = createEmptyProductGroup()
+        formModel.value = createEmptyProductFamily()
         dialogError.value = ''
         formOpen.value = true
     }
@@ -61,30 +61,42 @@ export function useProductGroups() {
         dialogError.value = ''
         formOpen.value = true
         try {
-            const response = await getProductGroup(id)
-            formModel.value = {...createEmptyProductGroup(), ...response.data}
+            const response = await getProductFamily(id)
+            formModel.value = {...createEmptyProductFamily(), ...response.data}
         } catch (error) {
             dialogError.value = error instanceof Error ? error.message : '获取产品组详情失败'
         }
     }
 
-    async function submitForm(payload: ProductGroupRow) {
+    async function submitForm(payload: ProductFamilyRow) {
         saving.value = true
         dialogError.value = ''
         try {
-            if (!payload.productGroupCode.trim()) {
-                throw new Error('请输入产品组代码')
+            if (!payload.productFamilyCode.trim()) {
+                throw new Error('请输入产品组编码')
             }
-            if (!payload.productGroupName.trim()) {
+            if (!payload.productFamilyName.trim()) {
                 throw new Error('请输入产品组名称')
             }
+            if (payload.productFamilyCode.length > 20) {
+                throw new Error('产品组编码不能超过20个字符')
+            }
+            if (payload.productFamilyName.length > 50) {
+                throw new Error('产品组名称不能超过50个字符')
+            }
+            if (!Number.isInteger(payload.aggLevel) || payload.aggLevel < 1 || payload.aggLevel > 99) {
+                throw new Error('聚合层级必须为1至99的整数')
+            }
+            if (!['是', '否'].includes(payload.enabledFlag)) {
+                throw new Error('是否启用只能为是或否')
+            }
             if (payload.id) {
-                await updateProductGroup(payload)
+                await updateProductFamily(payload)
             } else {
-                await createProductGroup(payload)
+                await createProductFamily(payload)
             }
             formOpen.value = false
-            await fetchProductGroups()
+            await fetchProductFamilies()
         } catch (error) {
             dialogError.value = error instanceof Error ? error.message : '保存产品组失败'
         } finally {
@@ -92,11 +104,11 @@ export function useProductGroups() {
         }
     }
 
-    async function removeProductGroup(id: string | number) {
+    async function removeProductFamily(id: string | number) {
         listError.value = ''
         try {
-            await deleteProductGroup(id)
-            await fetchProductGroups()
+            await deleteProductFamily(id)
+            await fetchProductFamilies()
         } catch (error) {
             listError.value = error instanceof Error ? error.message : '删除产品组失败'
         }
@@ -111,15 +123,15 @@ export function useProductGroups() {
         Object.assign(query, {
             pageNum: 1,
             pageSize: 10,
-            productGroupCode: '',
-            productGroupName: '',
-            customSpecEnabled: '',
+            productFamilyCode: '',
+            productFamilyName: '',
+            aggLevel: '', enabledFlag: '',
             status: ''
         })
     }
 
     return {
         loading, saving, listError, dialogError, rows, total, query, hasRows, formOpen, formTitle, formModel,
-        fetchProductGroups, openCreateForm, openEditForm, submitForm, removeProductGroup, closeForm, resetFilters
+        fetchProductFamilies, openCreateForm, openEditForm, submitForm, removeProductFamily, closeForm, resetFilters
     }
 }
