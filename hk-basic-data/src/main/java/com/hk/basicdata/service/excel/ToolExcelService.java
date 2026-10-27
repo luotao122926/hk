@@ -46,7 +46,6 @@ public class ToolExcelService extends AbstractExcelService<ToolExcel, Tool, IToo
     }
 
     @Override
-    @SuppressWarnings("unchecked")
     public Class<ToolExcel> getEntityClass() {
         return ToolExcel.class;
     }
@@ -96,7 +95,6 @@ public class ToolExcelService extends AbstractExcelService<ToolExcel, Tool, IToo
         if (item == null) {
             return;
         }
-        @SuppressWarnings("unchecked")
         Map<String, Long> existing = (Map<String, Long>) context.getAttribute("existingToolCodes");
         Long id = existing == null ? null : existing.get(item.getToolCode());
         if (id == null) {
@@ -104,7 +102,7 @@ public class ToolExcelService extends AbstractExcelService<ToolExcel, Tool, IToo
         }
         if (context.isUpdateSupport()) {
             item.setId(id);
-        } else if (!id.equals(item.getId())) {
+        } else {
             errors.add("工具编码已存在");
         }
     }

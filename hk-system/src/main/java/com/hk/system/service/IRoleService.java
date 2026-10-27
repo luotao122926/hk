@@ -67,20 +67,20 @@ public interface IRoleService extends IService<Role> {
     RoleResourceTree selectRoleResourceTree(Long roleId);
 
     /**
-     * 校验角色名称是否唯一
+     * 仅根据角色名称校验唯一性，不排除当前记录。
      *
-     * @param role 角色信息
-     * @return 结果
+     * @param roleName 角色名称
+     * @return 未存在相同唯一字段组合时返回 true
      */
-    boolean checkRoleNameUnique(Role role);
+    boolean checkRoleNameUnique(String roleName);
 
     /**
-     * 校验角色权限是否唯一
+     * 仅根据角色权限字符校验唯一性，不排除当前记录。
      *
-     * @param role 角色信息
-     * @return 结果
+     * @param roleKey 角色权限字符
+     * @return 未存在相同唯一字段组合时返回 true
      */
-    boolean checkRoleKeyUnique(Role role);
+    boolean checkRoleKeyUnique(String roleKey);
 
     /**
      * 校验角色是否允许操作

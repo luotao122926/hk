@@ -15,6 +15,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Objects;
 
 /**
  * 数据字典信息
@@ -54,7 +55,7 @@ public class DictTypeController extends BaseController {
     @PostMapping("/add")
     public AjaxResult<?> add(@Validated @RequestBody DictTypeDTO request) {
         DictType dict = dictTypeConvert.toEntity(request);
-        if (!dictTypeService.checkDictTypeUnique(dict)) {
+        if (!dictTypeService.checkDictTypeUnique(dict.getDictType())) {
             return error("新增字典'" + dict.getDictName() + "'失败，字典类型已存在");
         }
         dict.setCreateBy(SecurityUtils.getUsername());
@@ -68,7 +69,13 @@ public class DictTypeController extends BaseController {
     @PutMapping("/edit")
     public AjaxResult<?> edit(@Validated @RequestBody DictTypeDTO request) {
         DictType dict = dictTypeConvert.toEntity(request);
-        if (!dictTypeService.checkDictTypeUnique(dict)) {
+        DictType original = dict.getDictId() == null ? null
+                : dictTypeService.getById(dict.getDictId());
+        if (original == null) {
+            return error("待修改的数据不存在");
+        }
+        if (!Objects.equals(original.getDictType(), dict.getDictType())
+                && !dictTypeService.checkDictTypeUnique(dict.getDictType())) {
             return error("修改字典'" + dict.getDictName() + "'失败，字典类型已存在");
         }
         dict.setUpdateBy(SecurityUtils.getUsername());

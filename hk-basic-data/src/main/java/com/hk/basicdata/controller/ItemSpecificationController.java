@@ -16,6 +16,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Objects;
 
 /**
  * 物料规格管理接口。
@@ -66,7 +67,7 @@ public class ItemSpecificationController extends BaseController {
     @PostMapping("/add")
     public AjaxResult<?> add(@Validated @RequestBody ItemSpecificationDTO dto) {
         ItemSpecification itemSpecification = itemSpecificationConvert.toEntity(dto);
-        if (!itemSpecificationService.checkSpecificationUnique(dto)) {
+        if (!itemSpecificationService.checkSpecificationUnique(dto.getItemId(), dto.getSpecification())) {
             return error("新增物料规格失败，相同物料的规格已存在");
         }
         itemSpecificationService.normalizeItem(itemSpecification);
@@ -84,7 +85,13 @@ public class ItemSpecificationController extends BaseController {
     @PutMapping("/edit")
     public AjaxResult<?> edit(@Validated @RequestBody ItemSpecificationDTO dto) {
         ItemSpecification itemSpecification = itemSpecificationConvert.toEntity(dto);
-        if (!itemSpecificationService.checkSpecificationUnique(dto)) {
+        ItemSpecification original = dto.getId() == null ? null
+                : itemSpecificationService.getById(dto.getId());
+        if (original == null) {
+            return error("待修改的数据不存在");
+        }
+        if ((!Objects.equals(original.getItemId(), dto.getItemId()) || !Objects.equals(original.getSpecification(), dto.getSpecification()))
+                && !itemSpecificationService.checkSpecificationUnique(dto.getItemId(), dto.getSpecification())) {
             return error("修改物料规格失败，相同物料的规格已存在");
         }
         itemSpecificationService.normalizeItem(itemSpecification);

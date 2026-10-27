@@ -108,18 +108,12 @@
                 1 = 0
             </otherwise>
         </choose>
-        <if test="id != null">
-            and id != #{id}
-        </if>
     </select>
 
     <select id="countDuplicateBusinessType" resultType="int">
         select count(1)
         from wf_business_definition
         where business_type = #{businessType}
-        <if test="id != null">
-            and id != #{id}
-        </if>
     </select>
 
     <insert id="executeBatchInsert" parameterType="java.util.List">

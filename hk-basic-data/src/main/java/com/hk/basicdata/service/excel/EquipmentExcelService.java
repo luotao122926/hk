@@ -46,7 +46,6 @@ public class EquipmentExcelService extends AbstractExcelService<EquipmentExcel, 
     }
 
     @Override
-    @SuppressWarnings("unchecked")
     public Class<EquipmentExcel> getEntityClass() {
         return EquipmentExcel.class;
     }
@@ -96,7 +95,6 @@ public class EquipmentExcelService extends AbstractExcelService<EquipmentExcel, 
         if (item == null) {
             return;
         }
-        @SuppressWarnings("unchecked")
         Map<String, Long> existing = (Map<String, Long>) context.getAttribute("existingEquipmentCodes");
         Long id = existing == null ? null : existing.get(item.getEquipmentCode());
         if (id == null) {
@@ -104,7 +102,7 @@ public class EquipmentExcelService extends AbstractExcelService<EquipmentExcel, 
         }
         if (context.isUpdateSupport()) {
             item.setId(id);
-        } else if (!id.equals(item.getId())) {
+        } else {
             errors.add("设备编码已存在");
         }
     }

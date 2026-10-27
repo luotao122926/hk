@@ -10,7 +10,6 @@ import com.hk.basicdata.service.IOrganizationService;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.mybatis.mapper.BatchMapper;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
-import com.hk.common.core.utils.StringUtils;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -101,19 +100,14 @@ public class OrganizationServiceImpl extends BaseServiceImpl<OrganizationMapper,
     }
 
     /**
-     * 校验组织代码是否唯一。
+     * 仅根据组织代码校验唯一性，不排除当前记录。
      *
-     * @param dto 组织信息
-     * @return 唯一时返回 true
+     * @param orgCode 组织代码
+     * @return 未存在相同唯一字段组合时返回 true
      */
     @Override
-    public boolean checkOrgCodeUnique(OrganizationDTO dto) {
-        Organization organization = organizationConvert.toEntity(dto);
-        Long organizationId = StringUtils.isNull(organization.getId()) ? -1L : organization.getId();
-        OrganizationVO source = organizationMapper.selectByOrgCode(organization.getOrgCode());
-        Organization existingOrganization = source == null ? null : organizationConvert.toEntityFromVo(source);
-        return StringUtils.isNull(existingOrganization)
-                || existingOrganization.getId().longValue() == organizationId.longValue();
+    public boolean checkOrgCodeUnique(String orgCode) {
+        return organizationMapper.selectByOrgCode(orgCode) == null;
     }
 
     /**

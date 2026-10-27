@@ -104,17 +104,14 @@ public class DataSourceConfigServiceImpl
     }
 
     /**
-     * 校验数据源键唯一性。
+     * 仅根据数据源键校验唯一性，不排除当前记录。
      *
-     * @param config 数据源配置
-     * @return 唯一时返回 true
+     * @param dataSourceKey 数据源键
+     * @return 未存在相同唯一字段组合时返回 true
      */
     @Override
-    public boolean checkDataSourceKeyUnique(DataSourceConfig config) {
-        DataSourceConfig existing = getOne(new LambdaQueryWrapper<DataSourceConfig>()
-                .eq(DataSourceConfig::getDataSourceKey, config.getDataSourceKey()), false);
-        long id = config.getId() == null ? -1L : config.getId();
-        return existing == null || existing.getId() == id;
+    public boolean checkDataSourceKeyUnique(String dataSourceKey) {
+        return getOne(new LambdaQueryWrapper<DataSourceConfig>().eq(DataSourceConfig::getDataSourceKey, dataSourceKey), false) == null;
     }
 
     /**

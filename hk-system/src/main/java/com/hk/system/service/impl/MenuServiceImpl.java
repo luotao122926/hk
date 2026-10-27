@@ -491,44 +491,57 @@ public class MenuServiceImpl extends BaseServiceImpl<MenuMapper, Menu, MenuVO> i
     }
 
     /**
-     * 校验菜单名称是否唯一
+     * 仅根据菜单名称、父节点标识校验唯一性，不排除当前记录。
      *
-     * @param menu 菜单信息
-     * @return 结果
+     * @param menuName 菜单名称
+     * @param parentId 父节点标识
+     * @return 未存在相同唯一字段组合时返回 true
      */
     @Override
-    public boolean checkMenuNameUnique(Menu menu) {
-        Long menuId = StringUtils.isNull(menu.getMenuId()) ? -1L : menu.getMenuId();
-        Menu info = menuMapper.checkMenuNameUnique(menu.getMenuName(), menu.getParentId());
-        if (StringUtils.isNotNull(info) && info.getMenuId().longValue() != menuId.longValue()) {
-            return UserConstants.NOT_UNIQUE;
-        }
-        return UserConstants.UNIQUE;
+    public boolean checkMenuNameUnique(String menuName, Long parentId) {
+        return menuMapper.checkMenuNameUnique(menuName, parentId) == null;
     }
 
     /**
      * 校验同级菜单路由地址是否唯一。
      *
-     * @param menu 菜单信息
+     * @param path 路由地址
+     * @param parentId 父菜单标识
      * @return 结果
      */
     @Override
-    public boolean checkRoutePathUnique(Menu menu) {
-        Long menuId = StringUtils.isNull(menu.getMenuId()) ? -1L : menu.getMenuId();
-        Long parentId = menu.getParentId();
-        String path = menu.getPath();
+    public boolean checkRoutePathUnique(String path, Long parentId) {
+        return checkRoutePathUnique(path, parentId, null, null);
+    }
+
+    /**
+     * 校验路由字段组合，移动菜单时仅按原字段组合跳过一次原记录。
+     *
+     * @param path 新路由地址
+     * @param parentId 新父菜单标识
+     * @param originalPath 原路由地址
+     * @param originalParentId 原父菜单标识
+     * @return 路由组合唯一时返回 true
+     */
+    @Override
+    public boolean checkRoutePathUnique(String path, Long parentId, String originalPath, Long originalParentId) {
         List<Menu> sysMenuList = menuMapper.selectMenusByPath(path);
+        boolean skippedOriginal = false;
         for (Menu sysMenu : sysMenuList) {
-            if (sysMenu.getMenuId().longValue() != menuId.longValue()) {
-                Long dbParentId = sysMenu.getParentId();
-                String dbPath = sysMenu.getPath();
-                if (StringUtils.equalsAnyIgnoreCase(path, dbPath) && parentId.longValue() == dbParentId.longValue()) {
-                    log.warn("[同级路由冲突] 同级下已存在相同路由路径 '{}'，冲突菜单：{}", dbPath, sysMenu.getMenuName());
-                    return UserConstants.NOT_UNIQUE;
-                } else if (StringUtils.equalsAnyIgnoreCase(path, dbPath) && parentId.longValue() == MENU_ROOT_ID) {
-                    log.warn("[根目录路由冲突] 根目录下路由 '{}' 必须唯一，已被菜单 '{}' 占用", path, sysMenu.getMenuName());
-                    return UserConstants.NOT_UNIQUE;
-                }
+            if (!skippedOriginal && originalPath != null
+                    && StringUtils.equalsAnyIgnoreCase(originalPath, sysMenu.getPath())
+                    && Objects.equals(originalParentId, sysMenu.getParentId())) {
+                skippedOriginal = true;
+                continue;
+            }
+            Long dbParentId = sysMenu.getParentId();
+            String dbPath = sysMenu.getPath();
+            if (StringUtils.equalsAnyIgnoreCase(path, dbPath) && Objects.equals(parentId, dbParentId)) {
+                log.warn("[同级路由冲突] 同级下已存在相同路由路径 '{}'，冲突菜单：{}", dbPath, sysMenu.getMenuName());
+                return UserConstants.NOT_UNIQUE;
+            } else if (StringUtils.equalsAnyIgnoreCase(path, dbPath) && Objects.equals(parentId, MENU_ROOT_ID)) {
+                log.warn("[根目录路由冲突] 根目录下路由 '{}' 必须唯一，已被菜单 '{}' 占用", path, sysMenu.getMenuName());
+                return UserConstants.NOT_UNIQUE;
             }
         }
         return UserConstants.UNIQUE;

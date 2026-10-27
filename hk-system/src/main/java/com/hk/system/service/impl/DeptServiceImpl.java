@@ -157,22 +157,15 @@ public class DeptServiceImpl extends BaseServiceImpl<DeptMapper, Dept, DeptVO> i
     }
 
     /**
-     * 按父节点校验部门名称唯一性，未指定父节点时按顶级部门处理。
+     * 仅根据部门名称、父节点标识校验唯一性，不排除当前记录。
      *
-     * @param dept 部门信息
-     * @return 结果
+     * @param deptName 部门名称
+     * @param parentId 父节点标识
+     * @return 未存在相同唯一字段组合时返回 true
      */
     @Override
-    public boolean checkDeptNameUnique(Dept dept) {
-        if (dept.getParentId() == null) {
-            dept.setParentId(UserConstants.DEPT_ROOT_ID);
-        }
-        Long deptId = StringUtils.isNull(dept.getDeptId()) ? -1L : dept.getDeptId();
-        Dept info = deptMapper.checkDeptNameUnique(dept.getDeptName(), dept.getParentId());
-        if (StringUtils.isNotNull(info) && info.getDeptId().longValue() != deptId.longValue()) {
-            return UserConstants.NOT_UNIQUE;
-        }
-        return UserConstants.UNIQUE;
+    public boolean checkDeptNameUnique(String deptName, Long parentId) {
+        return deptMapper.checkDeptNameUnique(deptName, parentId == null ? UserConstants.DEPT_ROOT_ID : parentId) == null;
     }
 
     /**

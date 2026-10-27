@@ -203,13 +203,10 @@
         where system_id = #{systemId}
     </select>
 
-    <select id="countSystemByTypeExcludingId" resultType="java.lang.Integer">
+    <select id="countSystemByType" resultType="java.lang.Integer">
         select count(1)
         from sys_system
         where system_type = #{systemType}
-        <if test="excludeSystemId != null">
-            and system_id != #{excludeSystemId}
-        </if>
     </select>
 
     <insert id="executeBatchInsert">

@@ -17,6 +17,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Objects;
 
 /**
  * 产品组管理接口。
@@ -57,16 +58,17 @@ public class ProductGroupController extends BaseController {
     }
 
     /**
-     * 查询统一格式的产品组下拉选项。
+     * 分页查询统一格式的产品组下拉选项，每页十条。
      *
+     * @param pageNum 页码
      * @return 产品组下拉选项
      */
     @GetMapping("/labelValueOptions")
-    public AjaxResult<?> labelValueOptions() {
-        List<LabelValue<Long>> options = productGroupService.selectProductGroupOptions().stream()
-                .map(item -> new LabelValue<>(item.getProductGroupName(), item.getId()))
-                .toList();
-        return success(options);
+    public AjaxResult<?> labelValueOptions(@RequestParam(defaultValue = "1") Integer pageNum) {
+        int currentPage = startOptionPage(pageNum);
+        List<ProductGroupVO> options = productGroupService.selectProductGroupOptions();
+        return success(getLabelValuePage(options, currentPage,
+                item -> new LabelValue<>(item.getProductGroupName(), String.valueOf(item.getId()))));
     }
 
     /**
@@ -90,7 +92,7 @@ public class ProductGroupController extends BaseController {
     @PostMapping("/add")
     public AjaxResult<?> add(@Validated @RequestBody ProductGroupDTO dto) {
         ProductGroup productGroup = productGroupConvert.toEntity(dto);
-        if (!productGroupService.checkProductGroupCodeUnique(dto)) {
+        if (!productGroupService.checkProductGroupCodeUnique(dto.getProductGroupCode())) {
             return error("新增产品组'" + productGroup.getProductGroupName() + "'失败，产品组代码已存在");
         }
         productGroup.setCreateBy(SecurityUtils.getUsername());
@@ -107,7 +109,13 @@ public class ProductGroupController extends BaseController {
     @PutMapping("/edit")
     public AjaxResult<?> edit(@Validated @RequestBody ProductGroupDTO dto) {
         ProductGroup productGroup = productGroupConvert.toEntity(dto);
-        if (!productGroupService.checkProductGroupCodeUnique(dto)) {
+        ProductGroup original = dto.getId() == null ? null
+                : productGroupService.getById(dto.getId());
+        if (original == null) {
+            return error("待修改的数据不存在");
+        }
+        if (!Objects.equals(original.getProductGroupCode(), dto.getProductGroupCode())
+                && !productGroupService.checkProductGroupCodeUnique(dto.getProductGroupCode())) {
             return error("修改产品组'" + productGroup.getProductGroupName() + "'失败，产品组代码已存在");
         }
         productGroup.setUpdateBy(SecurityUtils.getUsername());

@@ -1,6 +1,5 @@
 package com.hk.basicdata.service.impl;
 
-import com.hk.basicdata.convert.ProductGroupConvert;
 import com.hk.basicdata.domain.ProductGroup;
 import com.hk.basicdata.domain.dto.ProductGroupDTO;
 import com.hk.basicdata.domain.vo.ProductGroupVO;
@@ -8,7 +7,6 @@ import com.hk.basicdata.mapper.ProductGroupMapper;
 import com.hk.basicdata.service.IProductGroupService;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
-import com.hk.common.core.utils.StringUtils;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,9 +26,6 @@ public class ProductGroupServiceImpl extends BaseServiceImpl<ProductGroupMapper,
 
     @Resource
     private ProductGroupMapper productGroupMapper;
-
-    @Resource
-    private ProductGroupConvert productGroupConvert;
 
     /**
      * 根据条件及当前页面数据权限查询产品组列表。
@@ -55,20 +50,14 @@ public class ProductGroupServiceImpl extends BaseServiceImpl<ProductGroupMapper,
     }
 
     /**
-     * 校验产品组代码是否唯一。
+     * 仅根据产品组代码校验唯一性，不排除当前记录。
      *
-     * @param dto 产品组信息
-     * @return 唯一时返回 true
+     * @param productGroupCode 产品组代码
+     * @return 未存在相同唯一字段组合时返回 true
      */
     @Override
-    public boolean checkProductGroupCodeUnique(ProductGroupDTO dto) {
-        ProductGroup productGroup = productGroupConvert.toEntity(dto);
-        Long productGroupId = StringUtils.isNull(productGroup.getId()) ? -1L : productGroup.getId();
-        ProductGroupVO source = productGroupMapper.selectByProductGroupCode(
-                productGroup.getProductGroupCode());
-        ProductGroup existingProductGroup = source == null ? null : productGroupConvert.toEntityFromVo(source);
-        return StringUtils.isNull(existingProductGroup)
-                || existingProductGroup.getId().longValue() == productGroupId.longValue();
+    public boolean checkProductGroupCodeUnique(String productGroupCode) {
+        return productGroupMapper.selectByProductGroupCode(productGroupCode) == null;
     }
 
     /**

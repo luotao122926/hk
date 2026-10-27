@@ -126,8 +126,7 @@ class DeptServiceImplTest {
         existing.setDeptId(100L);
         when(mapper.checkDeptNameUnique("总部", UserConstants.DEPT_ROOT_ID)).thenReturn(existing);
 
-        assertEquals(UserConstants.NOT_UNIQUE, service.checkDeptNameUnique(dept));
-        assertEquals(UserConstants.DEPT_ROOT_ID, dept.getParentId());
+        assertEquals(UserConstants.NOT_UNIQUE, service.checkDeptNameUnique(dept.getDeptName(), dept.getParentId()));
         verify(mapper).checkDeptNameUnique("总部", UserConstants.DEPT_ROOT_ID);
     }
 }

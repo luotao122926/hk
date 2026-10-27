@@ -74,10 +74,10 @@ public interface IDictTypeService extends IService<DictType> {
     void resetDictCache();
 
     /**
-     * 校验字典类型称是否唯一
+     * 仅根据字典类型校验唯一性，不排除当前记录。
      *
      * @param dictType 字典类型
-     * @return 结果
+     * @return 未存在相同唯一字段组合时返回 true
      */
-    boolean checkDictTypeUnique(DictType dictType);
+    boolean checkDictTypeUnique(String dictType);
 }

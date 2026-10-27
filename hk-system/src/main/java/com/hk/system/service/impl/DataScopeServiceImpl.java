@@ -3,7 +3,7 @@ package com.hk.system.service.impl;
 import com.baomidou.dynamic.datasource.annotation.DS;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.hk.common.core.constant.UserConstants;
-import com.hk.common.core.enums.DeptDataScope;
+import com.hk.system.enums.DeptDataScope;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.model.DataPermissionConditionSnapshot;
 import com.hk.common.core.model.DataScopePermission;

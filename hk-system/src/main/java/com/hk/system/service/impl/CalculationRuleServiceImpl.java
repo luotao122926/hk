@@ -117,16 +117,14 @@ public class CalculationRuleServiceImpl extends BaseServiceImpl<CalculationRuleM
     }
 
     /**
-     * 校验规则编码是否唯一。
+     * 仅根据规则编码校验唯一性，不排除当前记录。
      *
-     * @param rule 计算规则
-     * @return 唯一时返回 true
+     * @param ruleCode 规则编码
+     * @return 未存在相同唯一字段组合时返回 true
      */
     @Override
-    public boolean checkRuleCodeUnique(CalculationRule rule) {
-        long currentId = StringUtils.isNull(rule.getRuleId()) ? -1L : rule.getRuleId();
-        CalculationRule existing = calculationRuleMapper.selectByRuleCode(rule.getRuleCode());
-        return StringUtils.isNull(existing) || existing.getRuleId() == currentId;
+    public boolean checkRuleCodeUnique(String ruleCode) {
+        return calculationRuleMapper.selectByRuleCode(ruleCode) == null;
     }
 
     /**

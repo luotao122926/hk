@@ -53,7 +53,6 @@ public class ItemSubstituteExcelService
     }
 
     @Override
-    @SuppressWarnings("unchecked")
     public Class<ItemSubstituteExcel> getEntityClass() {
         return ItemSubstituteExcel.class;
     }
@@ -87,8 +86,8 @@ public class ItemSubstituteExcelService
                 .filter(code -> code != null && !code.isBlank()).distinct().toList();
         Map<String, Item> items = new HashMap<>();
         if (!codes.isEmpty()) {
-            itemService.list(Wrappers.<Item>lambdaQuery().in(Item::getMaterialCode, codes))
-                    .forEach(item -> items.put(item.getMaterialCode(), item));
+            itemService.list(Wrappers.<Item>lambdaQuery().in(Item::getItemCode, codes))
+                    .forEach(item -> items.put(item.getItemCode(), item));
         }
         Map<String, Long> existing = new HashMap<>();
         List<ItemSubstitute> rows = dataList;
@@ -112,7 +111,6 @@ public class ItemSubstituteExcelService
         if (item == null) {
             return;
         }
-        @SuppressWarnings("unchecked")
         Map<String, Item> items = (Map<String, Item>) context.getAttribute("items");
         Item source = items == null ? null : items.get(item.getItemCode());
         Item target = items == null ? null : items.get(item.getSubstituteItemCode());
@@ -120,13 +118,13 @@ public class ItemSubstituteExcelService
             errors.add("物料代码不存在");
         } else {
             item.setItemId(source.getId());
-            item.setItemName(source.getMaterialName());
+            item.setItemName(source.getItemName());
         }
         if (target == null) {
             errors.add("替代料编码不存在");
         } else {
             item.setSubstituteItemId(target.getId());
-            item.setSubstituteItemName(target.getMaterialName());
+            item.setSubstituteItemName(target.getItemName());
         }
     }
 
@@ -145,7 +143,6 @@ public class ItemSubstituteExcelService
         if (item == null) {
             return;
         }
-        @SuppressWarnings("unchecked")
         Map<String, Long> existing = (Map<String, Long>) context.getAttribute("existingRelations");
         Long id = existing == null ? null : existing.get(key(item.getItemCode(), item.getSubstituteItemCode()));
         if (id == null) {

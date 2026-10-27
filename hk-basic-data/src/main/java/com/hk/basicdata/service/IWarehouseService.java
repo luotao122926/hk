@@ -24,12 +24,12 @@ public interface IWarehouseService extends IService<Warehouse> {
     List<WarehouseVO> selectWarehouseList(WarehouseDTO query);
 
     /**
-     * 校验仓库代码是否唯一。
+     * 仅根据仓库代码校验唯一性，不排除当前记录。
      *
-     * @param dto 仓库信息
-     * @return 唯一时返回 true
+     * @param warehouseCode 仓库代码
+     * @return 未存在相同唯一字段组合时返回 true
      */
-    boolean checkWarehouseCodeUnique(WarehouseDTO dto);
+    boolean checkWarehouseCodeUnique(String warehouseCode);
 
     /**
      * 校验并补全所属组织信息。

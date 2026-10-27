@@ -20,7 +20,8 @@ export function resolveAssociationColumnCodes(columns: PermissionColumn[], route
     const normalizedRouteName = String(routeName || '')
     const ownIdCode = PAGE_OWN_ID_CODES[normalizedRouteName]
     return columns
-        .filter(column => String(column.dataType || '').toUpperCase() === DataType.API)
+        .filter(column => String(column.dataType || '').toUpperCase() === DataType.API
+            && !String(column.dataSource || '').startsWith('/system/dict/data/options/'))
         .map(column => String(column.code || '').trim())
         .filter(code => code && code !== ownIdCode)
 }

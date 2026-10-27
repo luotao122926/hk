@@ -16,6 +16,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Objects;
 
 /**
  * 租户管理接口。
@@ -99,10 +100,10 @@ public class TenantController extends BaseController {
     @PostMapping("/add")
     public AjaxResult<?> add(@Validated @RequestBody TenantDTO request) {
         Tenant tenant = tenantConvert.toEntity(request);
-        if (!tenantService.checkTenantCodeUnique(tenant)) {
+        if (!tenantService.checkTenantCodeUnique(tenant.getTenantCode())) {
             return error("新增租户失败，租户编码已存在");
         }
-        if (!tenantService.checkDataSourceKeyUnique(tenant)) {
+        if (!tenantService.checkDataSourceKeyUnique(tenant.getDataSourceKey())) {
             return error("新增租户失败，数据源键已绑定其他租户");
         }
         tenant.setCreateBy(SecurityUtils.getUsername());
@@ -119,10 +120,17 @@ public class TenantController extends BaseController {
     @PutMapping("/edit")
     public AjaxResult<?> edit(@Validated @RequestBody TenantDTO request) {
         Tenant tenant = tenantConvert.toEntity(request);
-        if (!tenantService.checkTenantCodeUnique(tenant)) {
+        Tenant original = tenant.getTenantId() == null ? null
+                : tenantService.getById(tenant.getTenantId());
+        if (original == null) {
+            return error("待修改的数据不存在");
+        }
+        if (!Objects.equals(original.getTenantCode(), tenant.getTenantCode())
+                && !tenantService.checkTenantCodeUnique(tenant.getTenantCode())) {
             return error("修改租户失败，租户编码已存在");
         }
-        if (!tenantService.checkDataSourceKeyUnique(tenant)) {
+        if (!Objects.equals(original.getDataSourceKey(), tenant.getDataSourceKey())
+                && !tenantService.checkDataSourceKeyUnique(tenant.getDataSourceKey())) {
             return error("修改租户失败，数据源键已绑定其他租户");
         }
         tenant.setUpdateBy(SecurityUtils.getUsername());

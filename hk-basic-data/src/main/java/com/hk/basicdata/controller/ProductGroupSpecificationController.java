@@ -16,6 +16,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Objects;
 
 /**
  * 产品组规格管理接口。
@@ -67,7 +68,7 @@ public class ProductGroupSpecificationController extends BaseController {
     @PostMapping("/add")
     public AjaxResult<?> add(@Validated @RequestBody ProductGroupSpecificationDTO dto) {
         ProductGroupSpecification specification = productGroupSpecificationConvert.toEntity(dto);
-        if (!productGroupSpecificationService.checkSpecificationUnique(dto)) {
+        if (!productGroupSpecificationService.checkSpecificationUnique(dto.getProductGroupId(), dto.getSpecification())) {
             return error("新增产品组规格失败，相同产品组的规格已存在");
         }
         productGroupSpecificationService.normalizeProductGroup(specification);
@@ -85,7 +86,13 @@ public class ProductGroupSpecificationController extends BaseController {
     @PutMapping("/edit")
     public AjaxResult<?> edit(@Validated @RequestBody ProductGroupSpecificationDTO dto) {
         ProductGroupSpecification specification = productGroupSpecificationConvert.toEntity(dto);
-        if (!productGroupSpecificationService.checkSpecificationUnique(dto)) {
+        ProductGroupSpecification original = dto.getId() == null ? null
+                : productGroupSpecificationService.getById(dto.getId());
+        if (original == null) {
+            return error("待修改的数据不存在");
+        }
+        if ((!Objects.equals(original.getProductGroupId(), dto.getProductGroupId()) || !Objects.equals(original.getSpecification(), dto.getSpecification()))
+                && !productGroupSpecificationService.checkSpecificationUnique(dto.getProductGroupId(), dto.getSpecification())) {
             return error("修改产品组规格失败，相同产品组的规格已存在");
         }
         productGroupSpecificationService.normalizeProductGroup(specification);

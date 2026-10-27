@@ -1,6 +1,5 @@
 package com.hk.system.service.impl;
 
-import com.hk.common.core.constant.UserConstants;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
 import com.hk.common.core.utils.SpringUtils;
@@ -255,51 +254,36 @@ public class UserServiceImpl extends BaseServiceImpl<UserMapper, User, UserVO> i
     }
 
     /**
-     * 校验用户名称是否唯一
+     * 仅根据登录账号校验唯一性，不排除当前记录。
      *
-     * @param user 用户信息
-     * @return 结果
+     * @param userName 登录账号
+     * @return 未存在相同唯一字段组合时返回 true
      */
     @Override
-    public boolean checkUserNameUnique(User user) {
-        Long userId = StringUtils.isNull(user.getUserId()) ? -1L : user.getUserId();
-        User info = userMapper.checkUserNameUnique(user.getUserName());
-        if (StringUtils.isNotNull(info) && info.getUserId().longValue() != userId.longValue()) {
-            return UserConstants.NOT_UNIQUE;
-        }
-        return UserConstants.UNIQUE;
+    public boolean checkUserNameUnique(String userName) {
+        return userMapper.checkUserNameUnique(userName) == null;
     }
 
     /**
-     * 校验手机号码是否唯一
+     * 仅根据手机号码校验唯一性，不排除当前记录。
      *
-     * @param user 用户信息
-     * @return 结果
+     * @param phonenumber 手机号码
+     * @return 未存在相同唯一字段组合时返回 true
      */
     @Override
-    public boolean checkPhoneUnique(User user) {
-        Long userId = StringUtils.isNull(user.getUserId()) ? -1L : user.getUserId();
-        User info = userMapper.checkPhoneUnique(user.getPhonenumber());
-        if (StringUtils.isNotNull(info) && info.getUserId().longValue() != userId.longValue()) {
-            return UserConstants.NOT_UNIQUE;
-        }
-        return UserConstants.UNIQUE;
+    public boolean checkPhoneUnique(String phonenumber) {
+        return userMapper.checkPhoneUnique(phonenumber) == null;
     }
 
     /**
-     * 校验email是否唯一
+     * 仅根据邮箱校验唯一性，不排除当前记录。
      *
-     * @param user 用户信息
-     * @return 结果
+     * @param email 邮箱
+     * @return 未存在相同唯一字段组合时返回 true
      */
     @Override
-    public boolean checkEmailUnique(User user) {
-        Long userId = StringUtils.isNull(user.getUserId()) ? -1L : user.getUserId();
-        User info = userMapper.checkEmailUnique(user.getEmail());
-        if (StringUtils.isNotNull(info) && info.getUserId().longValue() != userId.longValue()) {
-            return UserConstants.NOT_UNIQUE;
-        }
-        return UserConstants.UNIQUE;
+    public boolean checkEmailUnique(String email) {
+        return userMapper.checkEmailUnique(email) == null;
     }
 
     /**

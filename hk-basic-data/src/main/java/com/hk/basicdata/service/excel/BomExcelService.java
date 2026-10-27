@@ -98,7 +98,6 @@ public class BomExcelService extends AbstractExcelService<BomExcel, Bom, IBomSer
         if (item == null) {
             return;
         }
-        @SuppressWarnings("unchecked")
         Map<String, Long> existing = (Map<String, Long>) context.getAttribute("existingBomKeys");
         Long id = existing == null ? null : existing.get(key(item.getMaterialCode(), item.getParentMaterialCode(), item.getVersion()));
         if (id == null) {
@@ -106,7 +105,7 @@ public class BomExcelService extends AbstractExcelService<BomExcel, Bom, IBomSer
         }
         if (context.isUpdateSupport()) {
             item.setId(id);
-        } else if (!id.equals(item.getId())) {
+        } else {
             errors.add("物料编码、父件编码和版本号已存在");
         }
     }

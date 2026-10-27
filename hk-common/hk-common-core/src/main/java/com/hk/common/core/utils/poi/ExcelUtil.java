@@ -614,7 +614,6 @@ public class ExcelUtil<T> {
      *
      * @param index 序号
      */
-    @SuppressWarnings("unchecked")
     public void fillExcelData(int index) {
         int startNo = index * sheetSize;
         int endNo = Math.min(startNo + sheetSize, list.size());

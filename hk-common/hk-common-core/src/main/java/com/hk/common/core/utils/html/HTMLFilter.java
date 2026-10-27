@@ -171,7 +171,6 @@ public final class HTMLFilter {
      *
      * @param conf 配置映射，键名与字段名称一致
      */
-    @SuppressWarnings("unchecked")
     public HTMLFilter(final Map<String, Object> conf) {
 
         assert conf.containsKey("vAllowed") : "configuration requires vAllowed";

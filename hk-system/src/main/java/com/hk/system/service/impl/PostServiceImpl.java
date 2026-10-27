@@ -1,10 +1,8 @@
 package com.hk.system.service.impl;
 
-import com.hk.common.core.constant.UserConstants;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
 import com.hk.system.domain.vo.PostVO;
-import com.hk.common.core.utils.StringUtils;
 import com.hk.system.domain.Post;
 import com.hk.system.mapper.PostMapper;
 import com.hk.system.mapper.UserPostMapper;
@@ -43,24 +41,26 @@ public class PostServiceImpl extends BaseServiceImpl<PostMapper, Post, PostVO> i
         return postMapper.selectPostListByUserId(userId);
     }
 
+    /**
+     * 仅根据岗位名称校验唯一性，不排除当前记录。
+     *
+     * @param postName 岗位名称
+     * @return 未存在相同唯一字段组合时返回 true
+     */
     @Override
-    public boolean checkPostNameUnique(Post post) {
-        Long postId = StringUtils.isNull(post.getPostId()) ? -1L : post.getPostId();
-        Post info = postMapper.checkPostNameUnique(post.getPostName());
-        if (StringUtils.isNotNull(info) && info.getPostId().longValue() != postId.longValue()) {
-            return UserConstants.NOT_UNIQUE;
-        }
-        return UserConstants.UNIQUE;
+    public boolean checkPostNameUnique(String postName) {
+        return postMapper.checkPostNameUnique(postName) == null;
     }
 
+    /**
+     * 仅根据岗位编码校验唯一性，不排除当前记录。
+     *
+     * @param postCode 岗位编码
+     * @return 未存在相同唯一字段组合时返回 true
+     */
     @Override
-    public boolean checkPostCodeUnique(Post post) {
-        Long postId = StringUtils.isNull(post.getPostId()) ? -1L : post.getPostId();
-        Post info = postMapper.checkPostCodeUnique(post.getPostCode());
-        if (StringUtils.isNotNull(info) && info.getPostId().longValue() != postId.longValue()) {
-            return UserConstants.NOT_UNIQUE;
-        }
-        return UserConstants.UNIQUE;
+    public boolean checkPostCodeUnique(String postCode) {
+        return postMapper.checkPostCodeUnique(postCode) == null;
     }
 
     @Override

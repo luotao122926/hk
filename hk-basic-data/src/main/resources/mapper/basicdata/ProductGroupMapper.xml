@@ -125,7 +125,7 @@
     <select id="countItemsByProductGroupIds" resultType="java.lang.Integer">
         select count(1)
         from item
-        where product_group_id in
+        where product_family_id in
         <foreach collection="ids" item="id" open="(" separator="," close=")">
             #{id}
         </foreach>

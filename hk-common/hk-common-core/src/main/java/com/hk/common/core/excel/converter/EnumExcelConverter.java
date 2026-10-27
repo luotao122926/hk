@@ -62,6 +62,9 @@ public class EnumExcelConverter implements ExcelConverter {
         if (Long.class == field.getType() || Long.TYPE == field.getType()) {
             return Long.valueOf(enumValue.getCode());
         }
+        if (Boolean.class == field.getType() || Boolean.TYPE == field.getType()) {
+            return Boolean.valueOf(enumValue.getCode());
+        }
         return enumValue.getCode();
     }
 
@@ -72,7 +75,6 @@ public class EnumExcelConverter implements ExcelConverter {
      * @param excel Excel注解
      * @return 枚举类型
      */
-    @SuppressWarnings("unchecked")
     private Class<? extends BaseCodeEnum> resolveEnumType(Field field, Excel excel) {
         if (excel.args().length > 0 && !excel.args()[0].isBlank()) {
             try {

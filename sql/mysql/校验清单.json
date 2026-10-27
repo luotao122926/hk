@@ -1,6 +1,6 @@
 {
   "snapshot_date": "2026-10-16",
-  "last_partial_update": "2026-10-20：同步 hk、hk-basic 的 bom 字段及 DDL 哈希，删除虚拟件列初始化数据",
+  "last_partial_update": "2026-10-20：同步 BOM 删除虚拟件；2026-10-26：同步物料字段、页面资源与计量单位字典；2026-10-27：同步 hk、hk-basic 物料维护有效期字段更名、DDL 哈希和页面列配置",
   "server": "192.168.164.69",
   "scope": [
     "hk",
@@ -26,7 +26,7 @@
         "10_基础数据兼容",
         "99_历史调度兼容"
       ],
-      "seed_rows": 1229
+      "seed_rows": 1239
     },
     "hk-basic": {
       "tables": 14,
@@ -608,7 +608,7 @@
         "id"
       ],
       "seed_rows": 0,
-      "ddl_sha256": "a2d11b11ae1e0b15d5eb67fc31605d147d30a87afbb2de8a1202dadfbd01216f"
+      "ddl_sha256": "23482fd5a52853fd1abfadd9c1000428fbeca50304331d69f05a7646ca1db717"
     },
     {
       "database": "hk",
@@ -775,7 +775,7 @@
       "primary_key": [
         "btn_id"
       ],
-      "seed_rows": 287,
+      "seed_rows": 291,
       "ddl_sha256": "f8c81a11f4074c442f5fbfb8321a62a3a2a0039d66059350332a9d73ce31f3e8"
     },
     {
@@ -811,7 +811,7 @@
       "primary_key": [
         "column_id"
       ],
-      "seed_rows": 655,
+      "seed_rows": 656,
       "ddl_sha256": "38858cdf786b82a5d7d89551659f7fee7c2b6d97770ed6f1d676dddb7bfd652e"
     },
     {
@@ -883,7 +883,7 @@
       "primary_key": [
         "dict_code"
       ],
-      "seed_rows": 35,
+      "seed_rows": 39,
       "ddl_sha256": "557c70f494833001f3b9106e06abfcbeb4c2dd54cea52dc75b55edd4c95b30de"
     },
     {
@@ -895,7 +895,7 @@
       "primary_key": [
         "dict_id"
       ],
-      "seed_rows": 11,
+      "seed_rows": 12,
       "ddl_sha256": "8c7426533ecb452957da972337c53f8591fef2ae3fad021c209b1106cf94d22c"
     },
     {
@@ -1506,7 +1506,7 @@
         "id"
       ],
       "seed_rows": 0,
-      "ddl_sha256": "e403db1c08be13971f0133a6c37ac36f3c7d4c79019ec295158abf52bc1178fe"
+      "ddl_sha256": "b91776c9b689c0fcad564c884e50141ea7151cb808ddb24e278296402879436c"
     },
     {
       "database": "hk-basic",

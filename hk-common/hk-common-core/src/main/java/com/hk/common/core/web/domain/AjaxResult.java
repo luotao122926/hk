@@ -370,7 +370,6 @@ public class AjaxResult<T> implements Serializable {
      * @param value 响应数据值
      * @return 当前响应结果
      */
-    @SuppressWarnings("unchecked")
     public AjaxResult<T> put(String key, Object value) {
         switch (key) {
             case CODE_TAG -> setCode(toCode(value));

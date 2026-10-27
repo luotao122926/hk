@@ -45,17 +45,15 @@ public interface WorkflowBusinessDefinitionMapper extends BatchMapper<WorkflowBu
      *
      * @param field 字段名白名单值
      * @param value 编码值
-     * @param id    当前记录标识
      * @return 重复记录数
      */
-    int countDuplicateCode(@Param("field") String field, @Param("value") String value, @Param("id") Long id);
+    int countDuplicateCode(@Param("field") String field, @Param("value") String value);
 
     /**
      * 查询业务类型重复记录数量。
      *
      * @param businessType 业务类型编码
-     * @param id           当前记录标识
      * @return 重复记录数
      */
-    int countDuplicateBusinessType(@Param("businessType") String businessType, @Param("id") Long id);
+    int countDuplicateBusinessType(@Param("businessType") String businessType);
 }

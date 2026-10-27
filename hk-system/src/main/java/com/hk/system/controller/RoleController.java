@@ -27,6 +27,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 /**
  * 角色信息
@@ -97,9 +98,9 @@ public class RoleController extends BaseController {
     @PostMapping("/add")
     public AjaxResult<?> add(@Validated @RequestBody RoleDTO role) {
         Role entity = roleConvert.toEntity(role);
-        if (!roleService.checkRoleNameUnique(entity)) {
+        if (!roleService.checkRoleNameUnique(entity.getRoleName())) {
             return error("新增角色'" + role.getRoleName() + "'失败，角色名称已存在");
-        } else if (!roleService.checkRoleKeyUnique(entity)) {
+        } else if (!roleService.checkRoleKeyUnique(entity.getRoleKey())) {
             return error("新增角色'" + role.getRoleName() + "'失败，角色权限已存在");
         }
         role.setCreateBy(SecurityUtils.getUsername());
@@ -112,9 +113,16 @@ public class RoleController extends BaseController {
         Role entity = roleConvert.toEntity(role);
         roleService.checkRoleAllowed(entity);
         roleService.checkRoleDataScope(role.getRoleId());
-        if (!roleService.checkRoleNameUnique(entity)) {
+        Role original = entity.getRoleId() == null ? null
+                : roleService.getById(entity.getRoleId());
+        if (original == null) {
+            return error("待修改的数据不存在");
+        }
+        if (!Objects.equals(original.getRoleName(), entity.getRoleName())
+                && !roleService.checkRoleNameUnique(entity.getRoleName())) {
             return error("修改角色'" + role.getRoleName() + "'失败，角色名称已存在");
-        } else if (!roleService.checkRoleKeyUnique(entity)) {
+        } else if (!Objects.equals(original.getRoleKey(), entity.getRoleKey())
+                && !roleService.checkRoleKeyUnique(entity.getRoleKey())) {
             return error("修改角色'" + role.getRoleName() + "'失败，角色权限已存在");
         }
         role.setUpdateBy(SecurityUtils.getUsername());

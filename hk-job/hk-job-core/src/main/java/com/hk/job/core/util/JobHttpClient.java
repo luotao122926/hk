@@ -131,7 +131,6 @@ public final class JobHttpClient {
      * @param <T>              协议接口类型
      * @return 动态代理
      */
-    @SuppressWarnings("unchecked")
     public <T> T proxy(Class<T> serviceInterface) {
         return (T) Proxy.newProxyInstance(serviceInterface.getClassLoader(), new Class<?>[]{serviceInterface},
                 (proxy, method, arguments) -> invokeObjectMethod(proxy, method, arguments)

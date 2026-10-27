@@ -84,8 +84,8 @@ public class ItemSpecificationExcelService
         List<String> codes = dataList.stream().map(ItemSpecification::getItemCode)
                 .filter(code -> code != null && !code.isBlank()).distinct().toList();
         if (!codes.isEmpty()) {
-            for (Item item : itemService.list(Wrappers.<Item>lambdaQuery().in(Item::getMaterialCode, codes))) {
-                itemIds.put(item.getMaterialCode(), item.getId());
+            for (Item item : itemService.list(Wrappers.<Item>lambdaQuery().in(Item::getItemCode, codes))) {
+                itemIds.put(item.getItemCode(), item.getId());
             }
         }
         attributes.put("itemIds", itemIds);
@@ -97,7 +97,6 @@ public class ItemSpecificationExcelService
         if (item == null) {
             return;
         }
-        @SuppressWarnings("unchecked")
         Map<String, Long> itemIds = (Map<String, Long>) context.getAttribute("itemIds");
         Long itemId = itemIds == null ? null : itemIds.get(item.getItemCode());
         if (itemId == null) {

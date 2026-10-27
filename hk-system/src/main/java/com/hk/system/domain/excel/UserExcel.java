@@ -26,7 +26,7 @@ public class UserExcel {
      * 用户类型。
      */
     @Excel(name = "用户类型", converter = EnumExcelConverter.class,
-            args = {"com.hk.common.core.enums.UserType"}, sort = 4)
+            args = {"com.hk.system.api.enums.UserType"}, sort = 4)
     private String userType;
     /**
      * 昵称。
@@ -48,7 +48,7 @@ public class UserExcel {
      * 性别。
      */
     @Excel(name = "性别", converter = EnumExcelConverter.class,
-            args = {"com.hk.common.core.enums.UserSex"}, sort = 8)
+            args = {"com.hk.system.api.enums.UserSex"}, sort = 8)
     private String sex;
     /**
      * 头像地址。
@@ -64,7 +64,7 @@ public class UserExcel {
      * 状态。
      */
     @Excel(name = "状态", converter = EnumExcelConverter.class,
-            args = {"com.hk.common.core.enums.UserStatus"}, sort = 11)
+            args = {"com.hk.system.api.enums.UserStatus"}, sort = 11)
     private String status;
     /**
      * 删除标志。

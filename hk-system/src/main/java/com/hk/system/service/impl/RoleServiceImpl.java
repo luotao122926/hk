@@ -279,24 +279,26 @@ public class RoleServiceImpl extends BaseServiceImpl<RoleMapper, Role, RoleVO> i
         return new RoleResourceTree(roots, checkedKeys.stream().distinct().toList());
     }
 
+    /**
+     * 仅根据角色名称校验唯一性，不排除当前记录。
+     *
+     * @param roleName 角色名称
+     * @return 未存在相同唯一字段组合时返回 true
+     */
     @Override
-    public boolean checkRoleNameUnique(Role role) {
-        Long roleId = StringUtils.isNull(role.getRoleId()) ? -1L : role.getRoleId();
-        Role info = roleMapper.checkRoleNameUnique(role.getRoleName());
-        if (StringUtils.isNotNull(info) && info.getRoleId().longValue() != roleId.longValue()) {
-            return UserConstants.NOT_UNIQUE;
-        }
-        return UserConstants.UNIQUE;
+    public boolean checkRoleNameUnique(String roleName) {
+        return roleMapper.checkRoleNameUnique(roleName) == null;
     }
 
+    /**
+     * 仅根据角色权限字符校验唯一性，不排除当前记录。
+     *
+     * @param roleKey 角色权限字符
+     * @return 未存在相同唯一字段组合时返回 true
+     */
     @Override
-    public boolean checkRoleKeyUnique(Role role) {
-        Long roleId = StringUtils.isNull(role.getRoleId()) ? -1L : role.getRoleId();
-        Role info = roleMapper.checkRoleKeyUnique(role.getRoleKey());
-        if (StringUtils.isNotNull(info) && info.getRoleId().longValue() != roleId.longValue()) {
-            return UserConstants.NOT_UNIQUE;
-        }
-        return UserConstants.UNIQUE;
+    public boolean checkRoleKeyUnique(String roleKey) {
+        return roleMapper.checkRoleKeyUnique(roleKey) == null;
     }
 
     @Override

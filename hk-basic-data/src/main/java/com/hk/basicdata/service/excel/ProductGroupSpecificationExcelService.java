@@ -52,7 +52,6 @@ public class ProductGroupSpecificationExcelService
     }
 
     @Override
-    @SuppressWarnings("unchecked")
     public Class<ProductGroupSpecificationExcel> getEntityClass() {
         return ProductGroupSpecificationExcel.class;
     }
@@ -106,7 +105,6 @@ public class ProductGroupSpecificationExcelService
         if (item == null) {
             return;
         }
-        @SuppressWarnings("unchecked")
         Map<String, Long> groups = (Map<String, Long>) context.getAttribute("productGroups");
         Long id = groups == null ? null : groups.get(item.getProductGroupCode());
         if (id == null) {
@@ -133,7 +131,6 @@ public class ProductGroupSpecificationExcelService
         if (item == null) {
             return;
         }
-        @SuppressWarnings("unchecked")
         Map<String, Long> existing = (Map<String, Long>) context.getAttribute("existingSpecifications");
         Long id = existing == null ? null : existing.get(key(item.getProductGroupCode(), item.getSpecification()));
         if (id == null) {

@@ -1,6 +1,6 @@
 package com.hk.system.service.impl;
 
-import com.hk.common.core.enums.DeptDataScope;
+import com.hk.system.enums.DeptDataScope;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.system.api.domain.vo.UserVO;
 import com.hk.system.convert.DataScopeColumnConvert;

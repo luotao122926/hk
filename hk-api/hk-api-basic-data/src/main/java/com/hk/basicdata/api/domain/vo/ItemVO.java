@@ -1,121 +1,125 @@
 package com.hk.basicdata.api.domain.vo;
 
-import com.fasterxml.jackson.annotation.JsonFormat;
-import com.hk.common.core.web.domain.BaseVO;
+import com.hk.basicdata.api.enums.MaterialCategory;
+import com.hk.basicdata.api.enums.ItemMakeOrBuy;
 import lombok.Getter;
 import lombok.Setter;
-
-import java.time.LocalDateTime;
+import java.time.LocalDate;
+import java.math.BigDecimal;
+import com.hk.common.core.web.domain.BaseVO;
+import com.fasterxml.jackson.annotation.JsonFormat;
 
 /**
  * 物料主数据远程响应对象。
  *
  * @author hk
- * @date 2026-08-27 13:00:00
+ * @date 2026-10-26 17:00:00
  */
 @Getter
 @Setter
 public class ItemVO extends BaseVO {
 
     /**
-     * 物料标识。
+     * 物料技术标识。
      */
     private Long id;
 
     /**
      * 物料代码。
      */
-    private String materialCode;
+    private String itemCode;
 
     /**
      * 物料名称。
      */
-    private String materialName;
+    private String itemName;
 
     /**
      * 产品组标识。
      */
-    private Long productGroupId;
-
-    /**
-     * 产品组代码。
-     */
-    private String productGroupCode;
-
-    /**
-     * 产品组名称。
-     */
-    private String productGroupName;
-
-    /**
-     * 是否具有制造属性。
-     */
-    private String manufacturingEnabled;
-
-    /**
-     * 是否具有采购属性。
-     */
-    private String purchasingEnabled;
+    private String productFamilyId;
 
     /**
      * 物料类别。
      */
-    private String materialCategory;
+    private MaterialCategory itemCategory;
 
     /**
-     * 计量单位。
+     * 计量单位编码。
      */
-    private String unit;
+    private String uom;
 
     /**
-     * 物料等级。
+     * 获取方式。
      */
-    private Integer grade;
+    private ItemMakeOrBuy makeOrBuy;
 
     /**
-     * 包装类型。
+     * 制造周期（天）。
      */
-    private String packagingType;
+    private Integer mfgLeadTimeDays;
 
     /**
-     * 制造周期。
+     * 采购周期（天）。
      */
-    private Integer manufacturingCycle;
+    private Integer purLeadTimeDays;
 
     /**
-     * 采购周期。
+     * 维护有效期起。
      */
-    private Integer purchasingCycle;
+    @JsonFormat(pattern = "yyyy-MM-dd")
+    private LocalDate maintainValidFrom;
 
     /**
-     * 是否为关键物料。
+     * 维护有效期止。
      */
-    private String keyMaterial;
+    @JsonFormat(pattern = "yyyy-MM-dd")
+    private LocalDate maintainValidTo;
 
     /**
-     * 是否启用自定义规格。
+     * 替代标识。
      */
-    private String customSpecEnabled;
+    private String substituteFlag;
 
     /**
-     * 物料优先级。
+     * 保质期。
      */
-    private Integer priority;
+    private String shelfLife;
 
     /**
-     * 有效期开始时间。
+     * 是否启用。
      */
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    private LocalDateTime validStartTime;
+    private String enabledFlag;
 
     /**
-     * 有效期结束时间。
+     * 虚拟件。
      */
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    private LocalDateTime validEndTime;
+    private Boolean phantomFlag;
 
     /**
-     * 启用状态。
+     * 包装类型标识。
+     */
+    private Boolean packagingFlag;
+
+    /**
+     * 关键物料。
+     */
+    private Boolean criticalItemFlag;
+
+    /**
+     * 过期成本率（元/件·天）。
+     */
+    @JsonFormat(shape = JsonFormat.Shape.STRING)
+    private BigDecimal expiryCostRate;
+
+    /**
+     * 单位生产成本（元/件）。
+     */
+    @JsonFormat(shape = JsonFormat.Shape.STRING)
+    private BigDecimal unitCost;
+
+    /**
+     * 数据状态。
      */
     private String status;
 }

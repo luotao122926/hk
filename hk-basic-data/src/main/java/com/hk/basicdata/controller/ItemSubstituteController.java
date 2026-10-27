@@ -16,6 +16,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Objects;
 
 /**
  * 物料替代料管理接口。
@@ -67,7 +68,7 @@ public class ItemSubstituteController extends BaseController {
     public AjaxResult<?> add(@Validated @RequestBody ItemSubstituteDTO dto) {
         ItemSubstitute itemSubstitute = itemSubstituteConvert.toEntity(dto);
         itemSubstituteService.normalizeItems(itemSubstitute);
-        if (!itemSubstituteService.checkRelationUnique(dto)) {
+        if (!itemSubstituteService.checkRelationUnique(dto.getItemId(), dto.getSubstituteItemId(), dto.getEffectiveTime())) {
             return error("新增物料替代关系失败，相同生效时间的替代关系已存在");
         }
         itemSubstitute.setCreateBy(SecurityUtils.getUsername());
@@ -85,7 +86,13 @@ public class ItemSubstituteController extends BaseController {
     public AjaxResult<?> edit(@Validated @RequestBody ItemSubstituteDTO dto) {
         ItemSubstitute itemSubstitute = itemSubstituteConvert.toEntity(dto);
         itemSubstituteService.normalizeItems(itemSubstitute);
-        if (!itemSubstituteService.checkRelationUnique(dto)) {
+        ItemSubstitute original = dto.getId() == null ? null
+                : itemSubstituteService.getById(dto.getId());
+        if (original == null) {
+            return error("待修改的数据不存在");
+        }
+        if ((!Objects.equals(original.getItemId(), dto.getItemId()) || !Objects.equals(original.getSubstituteItemId(), dto.getSubstituteItemId()) || !Objects.equals(original.getEffectiveTime(), dto.getEffectiveTime()))
+                && !itemSubstituteService.checkRelationUnique(dto.getItemId(), dto.getSubstituteItemId(), dto.getEffectiveTime())) {
             return error("修改物料替代关系失败，相同生效时间的替代关系已存在");
         }
         itemSubstitute.setUpdateBy(SecurityUtils.getUsername());

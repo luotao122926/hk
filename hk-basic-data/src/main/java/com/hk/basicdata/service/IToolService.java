@@ -24,12 +24,12 @@ public interface IToolService extends IService<Tool> {
     List<ToolVO> selectToolList(ToolDTO query);
 
     /**
-     * 校验工具代码是否唯一。
+     * 仅根据工具代码校验唯一性，不排除当前记录。
      *
-     * @param dto 工具信息
-     * @return 唯一时返回 true
+     * @param toolCode 工具代码
+     * @return 未存在相同唯一字段组合时返回 true
      */
-    boolean checkToolCodeUnique(ToolDTO dto);
+    boolean checkToolCodeUnique(String toolCode);
 
     /**
      * 批量删除工具信息。

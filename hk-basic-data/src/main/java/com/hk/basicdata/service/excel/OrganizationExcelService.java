@@ -46,7 +46,6 @@ public class OrganizationExcelService extends AbstractExcelService<OrganizationE
     }
 
     @Override
-    @SuppressWarnings("unchecked")
     public Class<OrganizationExcel> getEntityClass() {
         return OrganizationExcel.class;
     }
@@ -97,7 +96,6 @@ public class OrganizationExcelService extends AbstractExcelService<OrganizationE
         if (item == null) {
             return;
         }
-        @SuppressWarnings("unchecked")
         Map<String, Long> existing = (Map<String, Long>) context.getAttribute("existingOrgCodes");
         Long id = existing == null ? null : existing.get(item.getOrgCode());
         if (id == null) {
@@ -105,7 +103,7 @@ public class OrganizationExcelService extends AbstractExcelService<OrganizationE
         }
         if (context.isUpdateSupport()) {
             item.setId(id);
-        } else if (!id.equals(item.getId())) {
+        } else {
             errors.add("组织编码已存在");
         }
     }

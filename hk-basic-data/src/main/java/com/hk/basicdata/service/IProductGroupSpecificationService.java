@@ -25,12 +25,13 @@ public interface IProductGroupSpecificationService extends IService<ProductGroup
             ProductGroupSpecificationDTO query);
 
     /**
-     * 校验产品组规格是否唯一。
+     * 仅根据产品组标识、规格校验唯一性，不排除当前记录。
      *
-     * @param dto 产品组规格
-     * @return 唯一时返回 true
+     * @param productGroupId 产品组标识
+     * @param specification 规格
+     * @return 未存在相同唯一字段组合时返回 true
      */
-    boolean checkSpecificationUnique(ProductGroupSpecificationDTO dto);
+    boolean checkSpecificationUnique(Long productGroupId, String specification);
 
     /**
      * 校验并补全产品组信息。

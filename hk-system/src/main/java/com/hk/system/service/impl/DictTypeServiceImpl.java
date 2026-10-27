@@ -1,10 +1,8 @@
 package com.hk.system.service.impl;
 
-import com.hk.common.core.constant.UserConstants;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
 import com.hk.system.api.domain.vo.DictTypeVO;
-import com.hk.common.core.utils.StringUtils;
 import com.hk.common.security.utils.DictUtils;
 import com.hk.system.api.domain.vo.DictCacheVO;
 import com.hk.system.convert.DictDataConvert;
@@ -232,19 +230,14 @@ public class DictTypeServiceImpl extends BaseServiceImpl<DictTypeMapper, DictTyp
     }
 
     /**
-     * 校验字典类型名称是否唯一
+     * 仅根据字典类型校验唯一性，不排除当前记录。
      *
-     * @param dict 字典类型
-     * @return 结果
+     * @param dictType 字典类型
+     * @return 未存在相同唯一字段组合时返回 true
      */
     @Override
-    public boolean checkDictTypeUnique(DictType dict) {
-        Long dictId = StringUtils.isNull(dict.getDictId()) ? -1L : dict.getDictId();
-        DictType dictType = dictTypeMapper.checkDictTypeUnique(dict.getDictType());
-        if (StringUtils.isNotNull(dictType) && dictType.getDictId().longValue() != dictId.longValue()) {
-            return UserConstants.NOT_UNIQUE;
-        }
-        return UserConstants.UNIQUE;
+    public boolean checkDictTypeUnique(String dictType) {
+        return dictTypeMapper.checkDictTypeUnique(dictType) == null;
     }
 }
 

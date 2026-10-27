@@ -41,6 +41,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
+import java.util.Objects;
 
 /**
  * 用户信息
@@ -176,7 +177,7 @@ public class UserController extends BaseController {
         if (!("true".equals(configService.selectConfigByKey("sys.account.registerUser")))) {
             return AjaxResult.fail("当前系统没有开启注册功能！");
         }
-        if (!userService.checkUserNameUnique(sysUser)) {
+        if (!userService.checkUserNameUnique(sysUser.getUserName())) {
             return AjaxResult.fail("保存用户'" + username + "'失败，注册账号已存在");
         }
         return AjaxResult.ok(userService.registerUser(sysUser));
@@ -309,11 +310,11 @@ public class UserController extends BaseController {
         roleService.checkRoleDataScope(user.getRoleIds());
         if (!StringUtils.equalsAny(user.getUserType(), "00", "01")) {
             return error("新增用户失败，用户类型只能为系统平台或业务平台");
-        } else if (!userService.checkUserNameUnique(entity)) {
+        } else if (!userService.checkUserNameUnique(entity.getUserName())) {
             return error("新增用户'" + user.getUserName() + "'失败，登录账号已存在");
-        } else if (StringUtils.isNotEmpty(user.getPhonenumber()) && !userService.checkPhoneUnique(entity)) {
+        } else if (StringUtils.isNotEmpty(user.getPhonenumber()) && !userService.checkPhoneUnique(entity.getPhonenumber())) {
             return error("新增用户'" + user.getUserName() + "'失败，手机号码已存在");
-        } else if (StringUtils.isNotEmpty(user.getEmail()) && !userService.checkEmailUnique(entity)) {
+        } else if (StringUtils.isNotEmpty(user.getEmail()) && !userService.checkEmailUnique(entity.getEmail())) {
             return error("新增用户'" + user.getUserName() + "'失败，邮箱账号已存在");
         }
         user.setCreateBy(SecurityUtils.getUsername());
@@ -332,11 +333,19 @@ public class UserController extends BaseController {
         userService.checkUserDataScope(user.getUserId());
         deptService.checkDeptDataScope(user.getDeptId());
         roleService.checkRoleDataScope(user.getRoleIds());
-        if (!userService.checkUserNameUnique(entity)) {
+        User original = entity.getUserId() == null ? null
+                : userService.getById(entity.getUserId());
+        if (original == null) {
+            return error("待修改的数据不存在");
+        }
+        if (!Objects.equals(original.getUserName(), entity.getUserName())
+                && !userService.checkUserNameUnique(entity.getUserName())) {
             return error("修改用户'" + user.getUserName() + "'失败，登录账号已存在");
-        } else if (StringUtils.isNotEmpty(user.getPhonenumber()) && !userService.checkPhoneUnique(entity)) {
+        } else if (StringUtils.isNotEmpty(user.getPhonenumber()) && !Objects.equals(original.getPhonenumber(), entity.getPhonenumber())
+                && !userService.checkPhoneUnique(entity.getPhonenumber())) {
             return error("修改用户'" + user.getUserName() + "'失败，手机号码已存在");
-        } else if (StringUtils.isNotEmpty(user.getEmail()) && !userService.checkEmailUnique(entity)) {
+        } else if (StringUtils.isNotEmpty(user.getEmail()) && !Objects.equals(original.getEmail(), entity.getEmail())
+                && !userService.checkEmailUnique(entity.getEmail())) {
             return error("修改用户'" + user.getUserName() + "'失败，邮箱账号已存在");
         }
         user.setUpdateBy(SecurityUtils.getUsername());

@@ -2,7 +2,6 @@ package com.hk.basicdata.service.impl;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.hk.basicdata.convert.OrganizationConvert;
-import com.hk.basicdata.convert.ProductionLineConvert;
 import com.hk.basicdata.domain.Organization;
 import com.hk.basicdata.domain.ProductionLine;
 import com.hk.basicdata.domain.dto.ProductionLineDTO;
@@ -13,7 +12,6 @@ import com.hk.basicdata.mapper.ProductionLineMapper;
 import com.hk.basicdata.service.IProductionLineService;
 import com.hk.common.core.mybatis.mapper.BatchMapper;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
-import com.hk.common.core.utils.StringUtils;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -38,9 +36,6 @@ public class ProductionLineServiceImpl extends BaseServiceImpl<ProductionLineMap
 
     @Resource
     private ProductionLineMapper productionLineMapper;
-
-    @Resource
-    private ProductionLineConvert productionLineConvert;
 
     @Resource
     private OrganizationMapper organizationMapper;
@@ -103,21 +98,15 @@ public class ProductionLineServiceImpl extends BaseServiceImpl<ProductionLineMap
     }
 
     /**
-     * 校验产线编码是否唯一。
+     * 仅根据产线代码、组织代码校验唯一性，不排除当前记录。
      *
-     * @param dto 产线信息
-     * @return 唯一时返回 true
+     * @param lineCode 产线代码
+     * @param orgCode 组织代码
+     * @return 未存在相同唯一字段组合时返回 true
      */
     @Override
-    public boolean checkLineCodeUnique(ProductionLineDTO dto) {
-        ProductionLine productionLine = productionLineConvert.toEntity(dto);
-        Long productionLineId = StringUtils.isNull(productionLine.getId()) ? -1L : productionLine.getId();
-        ProductionLineVO source = productionLineMapper.selectByLineAndOrg(
-                productionLine.getLineCode(), productionLine.getOrgCode());
-        ProductionLine existingProductionLine = source == null
-                ? null : productionLineConvert.toEntityFromVo(source);
-        return StringUtils.isNull(existingProductionLine)
-                || existingProductionLine.getId().longValue() == productionLineId.longValue();
+    public boolean checkLineCodeUnique(String lineCode, String orgCode) {
+        return productionLineMapper.selectByLineAndOrg(lineCode, orgCode) == null;
     }
 
     /**

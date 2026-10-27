@@ -69,12 +69,10 @@ public interface SystemMapper extends BatchMapper<System> {
     int countRoleSystemBySystemId(Long systemId);
 
     /**
-     * 统计指定类型的系统数量，并可排除当前编辑记录。
+     * 仅按系统类型统计已有记录数量。
      *
      * @param systemType      系统类型
-     * @param excludeSystemId 统计时排除的系统标识
      * @return 符合条件的记录数量
      */
-    int countSystemByTypeExcludingId(@Param("systemType") String systemType,
-                                     @Param("excludeSystemId") Long excludeSystemId);
+    int countSystemByType(@Param("systemType") String systemType);
 }

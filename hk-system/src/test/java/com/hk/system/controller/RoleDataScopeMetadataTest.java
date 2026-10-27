@@ -107,9 +107,7 @@ class RoleDataScopeMetadataTest {
 
         Map<String, Object> result = controller.dataScopeMetadata(2L).getData();
 
-        @SuppressWarnings("unchecked")
         ArgumentCaptor<Wrapper<Page>> pageCaptor = ArgumentCaptor.forClass(Wrapper.class);
-        @SuppressWarnings("unchecked")
         ArgumentCaptor<Wrapper<Column>> columnCaptor = ArgumentCaptor.forClass(Wrapper.class);
         verify(pageService).selectList(pageCaptor.capture());
         verify(columnService).selectList(columnCaptor.capture());

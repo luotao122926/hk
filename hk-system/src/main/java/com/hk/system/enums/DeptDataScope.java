@@ -1,4 +1,6 @@
-package com.hk.common.core.enums;
+package com.hk.system.enums;
+
+import com.hk.common.core.enums.BaseCodeEnum;
 
 /**
  * 部门数据权限范围，编码与现有数据库及接口保持一致。

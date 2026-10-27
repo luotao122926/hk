@@ -1,7 +1,7 @@
 package com.hk.basicdata.service.impl;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.hk.basicdata.convert.ItemConvert;
+import com.hk.basicdata.constant.ItemConstants;
 import com.hk.basicdata.convert.ProductGroupConvert;
 import com.hk.basicdata.domain.Item;
 import com.hk.basicdata.domain.ProductGroup;
@@ -12,6 +12,7 @@ import com.hk.basicdata.mapper.ItemMapper;
 import com.hk.basicdata.mapper.ProductGroupMapper;
 import com.hk.basicdata.service.IItemService;
 import com.hk.common.core.exception.ServiceException;
+import com.hk.common.security.utils.DictUtils;
 import com.hk.common.core.mybatis.mapper.BatchMapper;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
 import com.hk.common.core.utils.StringUtils;
@@ -40,9 +41,6 @@ public class ItemServiceImpl extends BaseServiceImpl<ItemMapper, Item, ItemVO> i
     private ItemMapper itemMapper;
 
     @Resource
-    private ItemConvert itemConvert;
-
-    @Resource
     private ProductGroupMapper productGroupMapper;
 
     @Resource
@@ -56,7 +54,9 @@ public class ItemServiceImpl extends BaseServiceImpl<ItemMapper, Item, ItemVO> i
      */
     @Override
     public List<ItemVO> selectItemList(ItemDTO query) {
-        List<ItemVO> rows = queryWithDataPermission(ItemMapper.class, "selectItemList", () -> itemMapper.selectItemList(query));
+        List<ItemVO> rows = queryWithDataPermission(ItemMapper.class, "selectItemList",
+                Item.class, "i", Map.of("productFamilyName", "pg.product_group_name"),
+                () -> itemMapper.selectItemList(query));
         return invoke(rows, true);
     }
 
@@ -73,30 +73,34 @@ public class ItemServiceImpl extends BaseServiceImpl<ItemMapper, Item, ItemVO> i
         if (rows == null || rows.isEmpty()) {
             return rows;
         }
-        Set<Long> ids = new LinkedHashSet<>();
+        Set<String> ids = new LinkedHashSet<>();
         for (ItemVO row : rows) {
-            if (row.getProductGroupId() != null && row.getProductGroupId() > 0L) {
-                ids.add(row.getProductGroupId());
+            if (StringUtils.isNotBlank(row.getProductFamilyId())) {
+                ids.add(row.getProductFamilyId());
             }
         }
-        List<Long> relatedIds = new ArrayList<>(ids);
-        Map<Long, ProductGroupVO> relatedById = new HashMap<>();
+        List<String> relatedIds = new ArrayList<>(ids);
+        Map<String, ProductGroupVO> relatedById = new HashMap<>();
         for (int offset = 0; offset < relatedIds.size(); offset += BatchMapper.DEFAULT_BATCH_SIZE) {
-            List<Long> batch = relatedIds.subList(offset,
+            List<String> batch = relatedIds.subList(offset,
                     Math.min(offset + BatchMapper.DEFAULT_BATCH_SIZE, relatedIds.size()));
             List<ProductGroup> related;
             if (dataPermission) {
                 related = queryWithDataPermission(ProductGroupMapper.class, "selectList",
+                        Map.of("productFamilyName", "product_group.product_group_name",
+                                "productFamilyId", "cast(product_group.id as char(20))"),
                         () -> productGroupMapper.selectList(Wrappers.<ProductGroup>lambdaQuery().in(ProductGroup::getId, batch)));
             } else {
                 related = productGroupMapper.selectList(Wrappers.<ProductGroup>lambdaQuery().in(ProductGroup::getId, batch));
             }
             for (ProductGroup record : related) {
-                relatedById.put(record.getId(), productGroupConvert.toVo(record));
+                relatedById.put(String.valueOf(record.getId()), productGroupConvert.toVo(record));
             }
         }
         for (ItemVO row : rows) {
-            row.setProductGroup(relatedById.get(row.getProductGroupId()));
+            ProductGroupVO productGroup = relatedById.get(row.getProductFamilyId());
+            row.setProductGroup(productGroup);
+            row.setProductFamilyName(productGroup == null ? null : productGroup.getProductGroupName());
         }
         return rows;
     }
@@ -112,34 +116,26 @@ public class ItemServiceImpl extends BaseServiceImpl<ItemMapper, Item, ItemVO> i
     }
 
     /**
-     * 校验物料代码是否唯一。
+     * 仅根据物料代码校验唯一性，不排除当前记录。
      *
-     * @param dto 物料主数据
-     * @return 唯一时返回 true
+     * @param itemCode 物料代码
+     * @return 未存在相同唯一字段组合时返回 true
      */
     @Override
-    public boolean checkMaterialCodeUnique(ItemDTO dto) {
-        Item item = itemConvert.toEntity(dto);
-        long materialId = StringUtils.isNull(item.getId()) ? -1L : item.getId();
-        ItemVO source = itemMapper.selectByMaterialCode(item.getMaterialCode());
-        Item existingMaterial = source == null ? null : itemConvert.toEntityFromVo(source);
-        return StringUtils.isNull(existingMaterial)
-                || existingMaterial.getId() == materialId;
+    public boolean checkItemCodeUnique(String itemCode) {
+        return itemMapper.selectByItemCode(itemCode) == null;
     }
 
     /**
-     * 校验并补全产品组信息。
+     * 校验计量单位字典引用有效性。
      *
-     * @param item 物料主数据
+     * @param dto 物料主数据
      */
     @Override
-    public void normalizeProductGroup(Item item) {
-        ProductGroup productGroup = productGroupMapper.selectById(item.getProductGroupId());
-        if (StringUtils.isNull(productGroup)) {
-            throw new ServiceException("所选产品组不存在");
+    public void validateReferences(ItemDTO dto) {
+        if (!DictUtils.getRequiredDictValues(ItemConstants.UOM_DICT_TYPE).contains(dto.getUom())) {
+            throw new ServiceException("计量单位不在启用的数据字典中");
         }
-        item.setProductGroupCode(productGroup.getProductGroupCode());
-        item.setProductGroupName(productGroup.getProductGroupName());
     }
 
     /**

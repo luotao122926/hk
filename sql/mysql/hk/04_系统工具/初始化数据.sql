@@ -943,3 +943,22 @@ SELECT 100,
        '流程定义业务类型下拉选项' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_type` WHERE `dict_id` <=> 100);
 
 COMMIT;
+
+-- 2026-10-26：物料计量单位数据字典，编码保存到 item.uom，界面显示字典标签。
+START TRANSACTION;
+INSERT INTO sys_dict_type (dict_name,dict_type,status,create_by,create_time,update_by,update_time,remark)
+ SELECT '物料计量单位','item_uom','0','admin',NOW(),'admin',NOW(),'物料主数据使用的单位编码'
+ WHERE NOT EXISTS (SELECT 1 FROM sys_dict_type WHERE dict_type='item_uom');
+INSERT INTO sys_dict_data (dict_sort,dict_label,dict_value,dict_type,is_default,status,create_by,create_time,update_by,update_time,remark)
+ SELECT 1,'件','PCS','item_uom','N','0','admin',NOW(),'admin',NOW(),'物料计量单位'
+ WHERE NOT EXISTS (SELECT 1 FROM sys_dict_data WHERE dict_type='item_uom' AND dict_value='PCS');
+INSERT INTO sys_dict_data (dict_sort,dict_label,dict_value,dict_type,is_default,status,create_by,create_time,update_by,update_time,remark)
+ SELECT 2,'千克','KG','item_uom','N','0','admin',NOW(),'admin',NOW(),'物料计量单位'
+ WHERE NOT EXISTS (SELECT 1 FROM sys_dict_data WHERE dict_type='item_uom' AND dict_value='KG');
+INSERT INTO sys_dict_data (dict_sort,dict_label,dict_value,dict_type,is_default,status,create_by,create_time,update_by,update_time,remark)
+ SELECT 3,'米','M','item_uom','N','0','admin',NOW(),'admin',NOW(),'物料计量单位'
+ WHERE NOT EXISTS (SELECT 1 FROM sys_dict_data WHERE dict_type='item_uom' AND dict_value='M');
+INSERT INTO sys_dict_data (dict_sort,dict_label,dict_value,dict_type,is_default,status,create_by,create_time,update_by,update_time,remark)
+ SELECT 4,'套','SET','item_uom','N','0','admin',NOW(),'admin',NOW(),'物料计量单位'
+ WHERE NOT EXISTS (SELECT 1 FROM sys_dict_data WHERE dict_type='item_uom' AND dict_value='SET');
+COMMIT;

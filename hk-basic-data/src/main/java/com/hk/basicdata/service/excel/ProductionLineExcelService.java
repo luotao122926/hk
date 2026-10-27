@@ -52,7 +52,6 @@ public class ProductionLineExcelService extends AbstractExcelService<ProductionL
     }
 
     @Override
-    @SuppressWarnings("unchecked")
     public Class<ProductionLineExcel> getEntityClass() {
         return ProductionLineExcel.class;
     }
@@ -106,7 +105,6 @@ public class ProductionLineExcelService extends AbstractExcelService<ProductionL
         if (item == null) {
             return;
         }
-        @SuppressWarnings("unchecked")
         Map<String, Organization> organizations = (Map<String, Organization>) context.getAttribute("organizations");
         Organization org = organizations == null ? null : organizations.get(item.getOrgCode());
         if (org == null) {
@@ -132,7 +130,6 @@ public class ProductionLineExcelService extends AbstractExcelService<ProductionL
         if (item == null) {
             return;
         }
-        @SuppressWarnings("unchecked")
         Map<String, Long> existing = (Map<String, Long>) context.getAttribute("existingProductionLines");
         Long id = existing == null ? null : existing.get(key(item.getLineCode(), item.getOrgCode()));
         if (id == null) {

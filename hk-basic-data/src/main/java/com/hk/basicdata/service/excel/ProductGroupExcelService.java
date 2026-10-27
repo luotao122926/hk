@@ -46,7 +46,6 @@ public class ProductGroupExcelService extends AbstractExcelService<ProductGroupE
     }
 
     @Override
-    @SuppressWarnings("unchecked")
     public Class<ProductGroupExcel> getEntityClass() {
         return ProductGroupExcel.class;
     }
@@ -97,7 +96,6 @@ public class ProductGroupExcelService extends AbstractExcelService<ProductGroupE
         if (item == null) {
             return;
         }
-        @SuppressWarnings("unchecked")
         Map<String, Long> existing = (Map<String, Long>) context.getAttribute("existingProductGroupCodes");
         Long id = existing == null ? null : existing.get(item.getProductGroupCode());
         if (id == null) {
@@ -105,7 +103,7 @@ public class ProductGroupExcelService extends AbstractExcelService<ProductGroupE
         }
         if (context.isUpdateSupport()) {
             item.setId(id);
-        } else if (!id.equals(item.getId())) {
+        } else {
             errors.add("产品组编码已存在");
         }
     }

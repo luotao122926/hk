@@ -54,7 +54,6 @@ public class ImportValidationContext<T> {
         attributes.put(key, value);
     }
 
-    @SuppressWarnings("unchecked")
     public Map<Object, Integer> getUniqueCache(String key) {
         Object value = attributes.get(key);
         if (value instanceof Map<?, ?> cache) {

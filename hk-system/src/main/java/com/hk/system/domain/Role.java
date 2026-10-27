@@ -58,7 +58,7 @@ public class Role extends BaseEntity {
     /**
      * 数据范围
      */
-    @Excel(name = "数据范围", converter = EnumExcelConverter.class, args = {"com.hk.common.core.enums.DeptDataScope"})
+    @Excel(name = "数据范围", converter = EnumExcelConverter.class, args = {"com.hk.system.enums.DeptDataScope"})
     private String dataScope;
 
     /**

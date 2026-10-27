@@ -1,6 +1,5 @@
 package com.hk.system.service.impl;
 
-import com.hk.common.core.constant.UserConstants;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
 import com.hk.system.api.domain.vo.SystemVO;
@@ -144,28 +143,32 @@ public class SystemServiceImpl extends BaseServiceImpl<SystemMapper, System, Sys
         return system;
     }
 
+    /**
+     * 仅根据系统名称校验唯一性，不排除当前记录。
+     *
+     * @param systemName 系统名称
+     * @return 未存在相同唯一字段组合时返回 true
+     */
     @Override
-    public boolean checkSystemNameUnique(System system) {
-        Long systemId = StringUtils.isNull(system.getSystemId()) ? -1L : system.getSystemId();
-        System info = systemMapper.checkSystemNameUnique(system.getSystemName());
-        return StringUtils.isNull(info) || info.getSystemId().longValue() == systemId.longValue()
-                ? UserConstants.UNIQUE
-                : UserConstants.NOT_UNIQUE;
+    public boolean checkSystemNameUnique(String systemName) {
+        return systemMapper.checkSystemNameUnique(systemName) == null;
     }
 
+    /**
+     * 仅根据系统编码校验唯一性，不排除当前记录。
+     *
+     * @param systemCode 系统编码
+     * @return 未存在相同唯一字段组合时返回 true
+     */
     @Override
-    public boolean checkSystemCodeUnique(System system) {
-        Long systemId = StringUtils.isNull(system.getSystemId()) ? -1L : system.getSystemId();
-        System info = systemMapper.checkSystemCodeUnique(system.getSystemCode());
-        return StringUtils.isNull(info) || info.getSystemId().longValue() == systemId.longValue()
-                ? UserConstants.UNIQUE
-                : UserConstants.NOT_UNIQUE;
+    public boolean checkSystemCodeUnique(String systemCode) {
+        return systemMapper.checkSystemCodeUnique(systemCode) == null;
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public int insertSystem(SystemDTO system) {
-        normalizeAndValidateSystemType(system);
+        normalizeAndValidateSystemType(system, null);
         System entity = systemConvert.toEntity(system);
         int rows = systemMapper.insert(entity);
         system.setSystemId(entity.getSystemId());
@@ -192,7 +195,7 @@ public class SystemServiceImpl extends BaseServiceImpl<SystemMapper, System, Sys
             }
         }
         if (managementCount > 1 || managementCount == 1
-                && systemMapper.countSystemByTypeExcludingId(SYSTEM_MANAGEMENT_TYPE, null) > 0) {
+                && systemMapper.countSystemByType(SYSTEM_MANAGEMENT_TYPE) > 0) {
             throw new ServiceException("Only one system-management system is allowed");
         }
         return systemMapper.batchInsert(list);
@@ -201,7 +204,11 @@ public class SystemServiceImpl extends BaseServiceImpl<SystemMapper, System, Sys
     @Override
     @Transactional(rollbackFor = Exception.class)
     public int updateSystem(SystemDTO system) {
-        normalizeAndValidateSystemType(system);
+        System original = system.getSystemId() == null ? null : getById(system.getSystemId());
+        if (original == null) {
+            throw new ServiceException("待修改的系统不存在");
+        }
+        normalizeAndValidateSystemType(system, original.getSystemType());
         List<Long> previousMenuIds = systemMenuMapper.selectMenuListBySystemId(system.getSystemId());
         List<Long> currentMenuIds = resolveValidMenuIds(system);
         int rows = systemMapper.updateById(systemConvert.toEntity(system));
@@ -286,18 +293,20 @@ public class SystemServiceImpl extends BaseServiceImpl<SystemMapper, System, Sys
      * 补充系统类型默认值并校验系统管理平台唯一性。
      *
      * @param system 待新增或修改的系统信息
+     * @param originalType 原系统类型，新增时为空
      */
-    private void normalizeAndValidateSystemType(SystemDTO system) {
+    private void normalizeAndValidateSystemType(SystemDTO system, String originalType) {
         if (StringUtils.isEmpty(system.getSystemType())) {
             system.setSystemType(BUSINESS_PLATFORM_TYPE);
         }
         if (!SYSTEM_MANAGEMENT_TYPE.equals(system.getSystemType())
                 && !BUSINESS_PLATFORM_TYPE.equals(system.getSystemType())) {
-            throw new ServiceException("Unsupported system type");
+            throw new ServiceException("不支持的系统类型");
         }
         if (SYSTEM_MANAGEMENT_TYPE.equals(system.getSystemType())
-                && systemMapper.countSystemByTypeExcludingId(system.getSystemType(), system.getSystemId()) > 0) {
-            throw new ServiceException("Only one system-management system is allowed");
+                && !SYSTEM_MANAGEMENT_TYPE.equals(originalType)
+                && systemMapper.countSystemByType(system.getSystemType()) > 0) {
+            throw new ServiceException("只能存在一个系统管理平台");
         }
     }
 

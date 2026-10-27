@@ -16,6 +16,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Objects;
 
 /**
  * 业务数据源配置接口。
@@ -110,7 +111,7 @@ public class DataSourceConfigController extends BaseController {
     @PostMapping("/add")
     public AjaxResult<?> add(@Validated @RequestBody DataSourceConfigDTO dto) {
         DataSourceConfig config = dataSourceConfigConvert.toEntity(dto);
-        if (!dataSourceConfigService.checkDataSourceKeyUnique(config)) {
+        if (!dataSourceConfigService.checkDataSourceKeyUnique(config.getDataSourceKey())) {
             return error("新增数据源失败，数据源键已存在");
         }
         config.setCreateBy(SecurityUtils.getUsername());
@@ -127,7 +128,13 @@ public class DataSourceConfigController extends BaseController {
     @PutMapping("/edit")
     public AjaxResult<?> edit(@Validated @RequestBody DataSourceConfigDTO dto) {
         DataSourceConfig config = dataSourceConfigConvert.toEntity(dto);
-        if (!dataSourceConfigService.checkDataSourceKeyUnique(config)) {
+        DataSourceConfig original = config.getId() == null ? null
+                : dataSourceConfigService.getById(config.getId());
+        if (original == null) {
+            return error("待修改的数据不存在");
+        }
+        if (!Objects.equals(original.getDataSourceKey(), config.getDataSourceKey())
+                && !dataSourceConfigService.checkDataSourceKeyUnique(config.getDataSourceKey())) {
             return error("修改数据源失败，数据源键已存在");
         }
         config.setUpdateBy(SecurityUtils.getUsername());

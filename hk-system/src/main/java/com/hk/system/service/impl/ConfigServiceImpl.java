@@ -144,19 +144,14 @@ public class ConfigServiceImpl extends BaseServiceImpl<ConfigMapper, Config, Con
     }
 
     /**
-     * 校验参数键名是否唯一
+     * 仅根据配置键校验唯一性，不排除当前记录。
      *
-     * @param config 参数配置信息
-     * @return 结果
+     * @param configKey 配置键
+     * @return 未存在相同唯一字段组合时返回 true
      */
     @Override
-    public boolean checkConfigKeyUnique(Config config) {
-        Long configId = StringUtils.isNull(config.getConfigId()) ? -1L : config.getConfigId();
-        Config info = configMapper.checkConfigKeyUnique(config.getConfigKey());
-        if (StringUtils.isNotNull(info) && info.getConfigId().longValue() != configId.longValue()) {
-            return UserConstants.NOT_UNIQUE;
-        }
-        return UserConstants.UNIQUE;
+    public boolean checkConfigKeyUnique(String configKey) {
+        return configMapper.checkConfigKeyUnique(configKey) == null;
     }
 
     /**

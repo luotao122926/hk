@@ -46,7 +46,6 @@ public class CustomerExcelService extends AbstractExcelService<CustomerExcel, Cu
     }
 
     @Override
-    @SuppressWarnings("unchecked")
     public Class<CustomerExcel> getEntityClass() {
         return CustomerExcel.class;
     }
@@ -97,7 +96,6 @@ public class CustomerExcelService extends AbstractExcelService<CustomerExcel, Cu
         if (item == null) {
             return;
         }
-        @SuppressWarnings("unchecked")
         Map<String, Long> existing = (Map<String, Long>) context.getAttribute("existingCustomerCodes");
         Long id = existing == null ? null : existing.get(item.getCustomerCode());
         if (id == null) {
@@ -105,7 +103,7 @@ public class CustomerExcelService extends AbstractExcelService<CustomerExcel, Cu
         }
         if (context.isUpdateSupport()) {
             item.setId(id);
-        } else if (!id.equals(item.getId())) {
+        } else {
             errors.add("客户编码已存在");
         }
     }

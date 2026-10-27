@@ -2,7 +2,6 @@ package com.hk.basicdata.service.impl;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.hk.basicdata.convert.ProductGroupConvert;
-import com.hk.basicdata.convert.ProductGroupSpecificationConvert;
 import com.hk.basicdata.domain.ProductGroup;
 import com.hk.basicdata.domain.ProductGroupSpecification;
 import com.hk.basicdata.domain.dto.ProductGroupSpecificationDTO;
@@ -40,9 +39,6 @@ public class ProductGroupSpecificationServiceImpl
 
     @Resource
     private ProductGroupSpecificationMapper productGroupSpecificationMapper;
-
-    @Resource
-    private ProductGroupSpecificationConvert productGroupSpecificationConvert;
 
     @Resource
     private ProductGroupMapper productGroupMapper;
@@ -106,22 +102,15 @@ public class ProductGroupSpecificationServiceImpl
     }
 
     /**
-     * 校验产品组规格是否唯一。
+     * 仅根据产品组标识、规格校验唯一性，不排除当前记录。
      *
-     * @param dto 产品组规格
-     * @return 唯一时返回 true
+     * @param productGroupId 产品组标识
+     * @param specification 规格
+     * @return 未存在相同唯一字段组合时返回 true
      */
     @Override
-    public boolean checkSpecificationUnique(ProductGroupSpecificationDTO dto) {
-        ProductGroupSpecification productGroupSpecification = productGroupSpecificationConvert.toEntity(dto);
-        Long currentId = StringUtils.isNull(productGroupSpecification.getId())
-                ? -1L : productGroupSpecification.getId();
-        ProductGroupSpecificationVO source =
-                productGroupSpecificationMapper.selectByProductGroupAndSpecification(
-                        productGroupSpecification.getProductGroupId(), productGroupSpecification.getSpecification());
-        ProductGroupSpecification existing = source == null
-                ? null : productGroupSpecificationConvert.toEntityFromVo(source);
-        return StringUtils.isNull(existing) || existing.getId().longValue() == currentId.longValue();
+    public boolean checkSpecificationUnique(Long productGroupId, String specification) {
+        return productGroupSpecificationMapper.selectByProductGroupAndSpecification(productGroupId, specification) == null;
     }
 
     /**

@@ -24,12 +24,12 @@ public interface ICustomerService extends IService<Customer> {
     List<CustomerVO> selectCustomerList(CustomerDTO query);
 
     /**
-     * 校验客户编码是否唯一。
+     * 仅根据客户编码校验唯一性，不排除当前记录。
      *
-     * @param dto 客户信息
-     * @return 唯一时返回 true
+     * @param customerCode 客户编码
+     * @return 未存在相同唯一字段组合时返回 true
      */
-    boolean checkCustomerCodeUnique(CustomerDTO dto);
+    boolean checkCustomerCodeUnique(String customerCode);
 
     /**
      * 批量删除客户信息。

@@ -16,6 +16,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Objects;
 
 /**
  * 客户管理接口。
@@ -66,7 +67,7 @@ public class CustomerController extends BaseController {
     @PostMapping("/add")
     public AjaxResult<?> add(@Validated @RequestBody CustomerDTO dto) {
         Customer customer = customerConvert.toEntity(dto);
-        if (!customerService.checkCustomerCodeUnique(dto)) {
+        if (!customerService.checkCustomerCodeUnique(dto.getCustomerCode())) {
             return error("新增客户'" + customer.getCustomerName() + "'失败，客户编码已存在");
         }
         customer.setCreateBy(SecurityUtils.getUsername());
@@ -83,7 +84,13 @@ public class CustomerController extends BaseController {
     @PutMapping("/edit")
     public AjaxResult<?> edit(@Validated @RequestBody CustomerDTO dto) {
         Customer customer = customerConvert.toEntity(dto);
-        if (!customerService.checkCustomerCodeUnique(dto)) {
+        Customer original = dto.getId() == null ? null
+                : customerService.getById(dto.getId());
+        if (original == null) {
+            return error("待修改的数据不存在");
+        }
+        if (!Objects.equals(original.getCustomerCode(), dto.getCustomerCode())
+                && !customerService.checkCustomerCodeUnique(dto.getCustomerCode())) {
             return error("修改客户'" + customer.getCustomerName() + "'失败，客户编码已存在");
         }
         customer.setUpdateBy(SecurityUtils.getUsername());

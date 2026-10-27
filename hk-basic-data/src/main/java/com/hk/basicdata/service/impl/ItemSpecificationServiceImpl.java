@@ -2,7 +2,6 @@ package com.hk.basicdata.service.impl;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.hk.basicdata.convert.ItemConvert;
-import com.hk.basicdata.convert.ItemSpecificationConvert;
 import com.hk.basicdata.domain.Item;
 import com.hk.basicdata.domain.ItemSpecification;
 import com.hk.basicdata.domain.dto.ItemSpecificationDTO;
@@ -39,9 +38,6 @@ public class ItemSpecificationServiceImpl extends BaseServiceImpl<ItemSpecificat
 
     @Resource
     private ItemSpecificationMapper itemSpecificationMapper;
-
-    @Resource
-    private ItemSpecificationConvert itemSpecificationConvert;
 
     @Resource
     private ItemMapper itemMapper;
@@ -104,19 +100,15 @@ public class ItemSpecificationServiceImpl extends BaseServiceImpl<ItemSpecificat
     }
 
     /**
-     * 校验物料规格是否唯一。
+     * 仅根据物料标识、规格校验唯一性，不排除当前记录。
      *
-     * @param dto 物料规格
-     * @return 唯一时返回 true
+     * @param itemId 物料标识
+     * @param specification 规格
+     * @return 未存在相同唯一字段组合时返回 true
      */
     @Override
-    public boolean checkSpecificationUnique(ItemSpecificationDTO dto) {
-        ItemSpecification itemSpecification = itemSpecificationConvert.toEntity(dto);
-        Long currentId = StringUtils.isNull(itemSpecification.getId()) ? -1L : itemSpecification.getId();
-        ItemSpecificationVO source = itemSpecificationMapper.selectByItemAndSpecification(
-                itemSpecification.getItemId(), itemSpecification.getSpecification());
-        ItemSpecification existing = source == null ? null : itemSpecificationConvert.toEntityFromVo(source);
-        return StringUtils.isNull(existing) || existing.getId().longValue() == currentId.longValue();
+    public boolean checkSpecificationUnique(Long itemId, String specification) {
+        return itemSpecificationMapper.selectByItemAndSpecification(itemId, specification) == null;
     }
 
     /**
@@ -130,8 +122,8 @@ public class ItemSpecificationServiceImpl extends BaseServiceImpl<ItemSpecificat
         if (StringUtils.isNull(item)) {
             throw new ServiceException("所选物料不存在");
         }
-        itemSpecification.setItemCode(item.getMaterialCode());
-        itemSpecification.setItemName(item.getMaterialName());
+        itemSpecification.setItemCode(item.getItemCode());
+        itemSpecification.setItemName(item.getItemName());
     }
 
     /**

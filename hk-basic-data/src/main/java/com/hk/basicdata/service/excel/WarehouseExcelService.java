@@ -51,7 +51,6 @@ public class WarehouseExcelService extends AbstractExcelService<WarehouseExcel, 
     }
 
     @Override
-    @SuppressWarnings("unchecked")
     public Class<WarehouseExcel> getEntityClass() {
         return WarehouseExcel.class;
     }
@@ -105,7 +104,6 @@ public class WarehouseExcelService extends AbstractExcelService<WarehouseExcel, 
         if (item == null) {
             return;
         }
-        @SuppressWarnings("unchecked")
         Map<String, Organization> organizations = (Map<String, Organization>) context.getAttribute("organizations");
         Organization org = organizations == null ? null : organizations.get(item.getOrgCode());
         if (org == null) {
@@ -131,7 +129,6 @@ public class WarehouseExcelService extends AbstractExcelService<WarehouseExcel, 
         if (item == null) {
             return;
         }
-        @SuppressWarnings("unchecked")
         Map<String, Long> existing = (Map<String, Long>) context.getAttribute("existingWarehouses");
         Long id = existing == null ? null : existing.get(key(item.getWarehouseCode(), item.getOrgCode()));
         if (id == null) {

@@ -2,7 +2,6 @@ package com.hk.basicdata.service.impl;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.hk.basicdata.convert.OrganizationConvert;
-import com.hk.basicdata.convert.WarehouseConvert;
 import com.hk.basicdata.domain.Organization;
 import com.hk.basicdata.domain.Warehouse;
 import com.hk.basicdata.domain.dto.WarehouseDTO;
@@ -39,9 +38,6 @@ public class WarehouseServiceImpl extends BaseServiceImpl<WarehouseMapper, Wareh
 
     @Resource
     private WarehouseMapper warehouseMapper;
-
-    @Resource
-    private WarehouseConvert warehouseConvert;
 
     @Resource
     private OrganizationMapper organizationMapper;
@@ -104,19 +100,14 @@ public class WarehouseServiceImpl extends BaseServiceImpl<WarehouseMapper, Wareh
     }
 
     /**
-     * 校验仓库代码是否唯一。
+     * 仅根据仓库代码校验唯一性，不排除当前记录。
      *
-     * @param dto 仓库信息
-     * @return 唯一时返回 true
+     * @param warehouseCode 仓库代码
+     * @return 未存在相同唯一字段组合时返回 true
      */
     @Override
-    public boolean checkWarehouseCodeUnique(WarehouseDTO dto) {
-        Warehouse warehouse = warehouseConvert.toEntity(dto);
-        Long warehouseId = StringUtils.isNull(warehouse.getId()) ? -1L : warehouse.getId();
-        WarehouseVO source = warehouseMapper.selectByWarehouseCode(warehouse.getWarehouseCode());
-        Warehouse existingWarehouse = source == null ? null : warehouseConvert.toEntityFromVo(source);
-        return StringUtils.isNull(existingWarehouse)
-                || existingWarehouse.getId().longValue() == warehouseId.longValue();
+    public boolean checkWarehouseCodeUnique(String warehouseCode) {
+        return warehouseMapper.selectByWarehouseCode(warehouseCode) == null;
     }
 
     /**

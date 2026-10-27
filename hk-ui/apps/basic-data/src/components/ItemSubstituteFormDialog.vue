@@ -22,11 +22,11 @@ const localModel = reactive<ItemSubstituteRow>({
 const substituteOptions = computed(() => props.items.filter(item => item.id !== localModel.itemId))
 const itemSelectOptions = computed(() => props.items.map(item => ({
   value: item.id || 0,
-  label: `${item.materialName}（${item.materialCode}）`
+  label: `${item.itemName}（${item.itemCode}）`
 })))
 const substituteSelectOptions = computed(() => substituteOptions.value.map(item => ({
   value: item.id || 0,
-  label: `${item.materialName}（${item.materialCode}）`
+  label: `${item.itemName}（${item.itemCode}）`
 })))
 
 watch(
@@ -57,8 +57,8 @@ function toApiTime(value: string) {
 function handleItemChange(value?: string | number | Array<string | number> | null) {
   localModel.itemId = value == null || Array.isArray(value) ? undefined : Number(value)
   const item = props.items.find(option => option.id === localModel.itemId)
-  localModel.itemCode = item?.materialCode || ''
-  localModel.itemName = item?.materialName || ''
+  localModel.itemCode = item?.itemCode || ''
+  localModel.itemName = item?.itemName || ''
   if (localModel.itemId === localModel.substituteItemId) {
     localModel.substituteItemId = undefined
     localModel.substituteItemCode = ''
@@ -69,8 +69,8 @@ function handleItemChange(value?: string | number | Array<string | number> | nul
 function handleSubstituteChange(value?: string | number | Array<string | number> | null) {
   localModel.substituteItemId = value == null || Array.isArray(value) ? undefined : Number(value)
   const item = props.items.find(option => option.id === localModel.substituteItemId)
-  localModel.substituteItemCode = item?.materialCode || ''
-  localModel.substituteItemName = item?.materialName || ''
+  localModel.substituteItemCode = item?.itemCode || ''
+  localModel.substituteItemName = item?.itemName || ''
 }
 
 function handleSubmit() {

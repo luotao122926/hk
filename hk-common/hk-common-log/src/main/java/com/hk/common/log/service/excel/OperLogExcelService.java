@@ -62,7 +62,6 @@ public class OperLogExcelService extends AbstractExcelService<OperLogExcel, Oper
      * @return 实体类型
      */
     @Override
-    @SuppressWarnings("unchecked")
     public Class<OperLogExcel> getEntityClass() {
         return OperLogExcel.class;
     }

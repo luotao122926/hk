@@ -15,6 +15,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Objects;
 
 /**
  * 参数配置 信息操作处理
@@ -65,7 +66,7 @@ public class ConfigController extends BaseController {
     @PostMapping("/add")
     public AjaxResult<?> add(@Validated @RequestBody ConfigDTO request) {
         Config config = configConvert.toEntity(request);
-        if (!configService.checkConfigKeyUnique(config)) {
+        if (!configService.checkConfigKeyUnique(config.getConfigKey())) {
             return error("新增参数'" + config.getConfigName() + "'失败，参数键名已存在");
         }
         config.setCreateBy(SecurityUtils.getUsername());
@@ -79,7 +80,13 @@ public class ConfigController extends BaseController {
     @PutMapping("/edit")
     public AjaxResult<?> edit(@Validated @RequestBody ConfigDTO request) {
         Config config = configConvert.toEntity(request);
-        if (!configService.checkConfigKeyUnique(config)) {
+        Config original = config.getConfigId() == null ? null
+                : configService.getById(config.getConfigId());
+        if (original == null) {
+            return error("待修改的数据不存在");
+        }
+        if (!Objects.equals(original.getConfigKey(), config.getConfigKey())
+                && !configService.checkConfigKeyUnique(config.getConfigKey())) {
             return error("修改参数'" + config.getConfigName() + "'失败，参数键名已存在");
         }
         config.setUpdateBy(SecurityUtils.getUsername());

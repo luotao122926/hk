@@ -31,12 +31,12 @@ public interface IProductGroupService extends IService<ProductGroup> {
     List<ProductGroupVO> selectProductGroupOptions();
 
     /**
-     * 校验产品组代码是否唯一。
+     * 仅根据产品组代码校验唯一性，不排除当前记录。
      *
-     * @param dto 产品组信息
-     * @return 唯一时返回 true
+     * @param productGroupCode 产品组代码
+     * @return 未存在相同唯一字段组合时返回 true
      */
-    boolean checkProductGroupCodeUnique(ProductGroupDTO dto);
+    boolean checkProductGroupCodeUnique(String productGroupCode);
 
     /**
      * 批量删除产品组信息。

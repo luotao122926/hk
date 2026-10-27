@@ -5,6 +5,9 @@ import com.hk.basicdata.domain.Item;
 import com.hk.basicdata.domain.dto.ItemDTO;
 import com.hk.basicdata.domain.vo.ItemVO;
 import com.hk.basicdata.service.IItemService;
+import com.hk.basicdata.api.enums.MaterialCategory;
+import com.hk.basicdata.api.enums.ItemMakeOrBuy;
+import com.hk.common.core.enums.BaseCodeEnum;
 import com.hk.common.core.model.LabelValue;
 import com.hk.common.core.web.controller.BaseController;
 import com.hk.common.core.web.domain.AjaxResult;
@@ -17,6 +20,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Objects;
 
 /**
  * 物料管理接口。
@@ -30,8 +34,19 @@ public class ItemController extends BaseController {
 
     @Resource
     private IItemService itemService;
+
     @Resource
     private ItemConvert itemConvert;
+
+    /**
+     * 声明物料请求参数需要绑定的业务枚举。
+     *
+     * @return 物料类别及获取方式枚举类型
+     */
+    @Override
+    protected List<Class<? extends BaseCodeEnum>> getBindableEnumTypes() {
+        return List.of(MaterialCategory.class, ItemMakeOrBuy.class);
+    }
 
     /**
      * 分页查询物料主数据。
@@ -64,7 +79,7 @@ public class ItemController extends BaseController {
     @GetMapping("/labelValueOptions")
     public AjaxResult<?> labelValueOptions() {
         List<LabelValue<Long>> options = itemService.selectItemOptions().stream()
-                .map(item -> new LabelValue<>(item.getMaterialName(), item.getId()))
+                .map(item -> new LabelValue<>(item.getItemName(), item.getId()))
                 .toList();
         return success(options);
     }
@@ -93,10 +108,10 @@ public class ItemController extends BaseController {
     @PostMapping("/add")
     public AjaxResult<?> add(@Validated @RequestBody ItemDTO dto) {
         Item item = itemConvert.toEntity(dto);
-        if (!itemService.checkMaterialCodeUnique(dto)) {
-            return error("新增物料'" + item.getMaterialName() + "'失败，物料代码已存在");
+        if (!itemService.checkItemCodeUnique(dto.getItemCode())) {
+            return error("新增物料'" + item.getItemName() + "'失败，物料代码已存在");
         }
-        itemService.normalizeProductGroup(item);
+        itemService.validateReferences(dto);
         item.setCreateBy(SecurityUtils.getUsername());
         return toAjax(itemService.save(item));
     }
@@ -111,10 +126,16 @@ public class ItemController extends BaseController {
     @PutMapping("/edit")
     public AjaxResult<?> edit(@Validated @RequestBody ItemDTO dto) {
         Item item = itemConvert.toEntity(dto);
-        if (!itemService.checkMaterialCodeUnique(dto)) {
-            return error("修改物料'" + item.getMaterialName() + "'失败，物料代码已存在");
+        Item original = dto.getId() == null ? null
+                : itemService.getById(dto.getId());
+        if (original == null) {
+            return error("待修改的数据不存在");
         }
-        itemService.normalizeProductGroup(item);
+        if (!Objects.equals(original.getItemCode(), dto.getItemCode())
+                && !itemService.checkItemCodeUnique(dto.getItemCode())) {
+            return error("修改物料'" + item.getItemName() + "'失败，物料代码已存在");
+        }
+        itemService.validateReferences(dto);
         item.setUpdateBy(SecurityUtils.getUsername());
         return toAjax(itemService.updateById(item));
     }

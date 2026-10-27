@@ -1,13 +1,11 @@
 package com.hk.basicdata.service.impl;
 
-import com.hk.basicdata.convert.EquipmentConvert;
 import com.hk.basicdata.domain.Equipment;
 import com.hk.basicdata.domain.dto.EquipmentDTO;
 import com.hk.basicdata.domain.vo.EquipmentVO;
 import com.hk.basicdata.mapper.EquipmentMapper;
 import com.hk.basicdata.service.IEquipmentService;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
-import com.hk.common.core.utils.StringUtils;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
@@ -26,9 +24,6 @@ public class EquipmentServiceImpl extends BaseServiceImpl<EquipmentMapper, Equip
     @Resource
     private EquipmentMapper equipmentMapper;
 
-    @Resource
-    private EquipmentConvert equipmentConvert;
-
     /**
      * 根据条件及当前页面数据权限查询设备信息列表。
      *
@@ -42,18 +37,14 @@ public class EquipmentServiceImpl extends BaseServiceImpl<EquipmentMapper, Equip
     }
 
     /**
-     * 校验设备代码是否唯一。
+     * 仅根据设备代码校验唯一性，不排除当前记录。
      *
-     * @param dto 设备信息
-     * @return 唯一时返回 true
+     * @param equipmentCode 设备代码
+     * @return 未存在相同唯一字段组合时返回 true
      */
     @Override
-    public boolean checkEquipmentCodeUnique(EquipmentDTO dto) {
-        Equipment equipment = equipmentConvert.toEntity(dto);
-        Long currentId = StringUtils.isNull(equipment.getId()) ? -1L : equipment.getId();
-        EquipmentVO source = equipmentMapper.selectByEquipmentCode(equipment.getEquipmentCode());
-        Equipment existing = source == null ? null : equipmentConvert.toEntityFromVo(source);
-        return StringUtils.isNull(existing) || existing.getId().longValue() == currentId.longValue();
+    public boolean checkEquipmentCodeUnique(String equipmentCode) {
+        return equipmentMapper.selectByEquipmentCode(equipmentCode) == null;
     }
 
     /**

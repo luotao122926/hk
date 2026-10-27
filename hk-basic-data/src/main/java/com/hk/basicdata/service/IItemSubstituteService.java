@@ -6,6 +6,7 @@ import com.hk.basicdata.domain.dto.ItemSubstituteDTO;
 import com.hk.basicdata.domain.vo.ItemSubstituteVO;
 
 import java.util.List;
+import java.time.LocalDateTime;
 
 /**
  * 物料替代料关系服务。
@@ -24,12 +25,14 @@ public interface IItemSubstituteService extends IService<ItemSubstitute> {
     List<ItemSubstituteVO> selectItemSubstituteList(ItemSubstituteDTO query);
 
     /**
-     * 校验替代关系是否唯一。
+     * 仅根据物料标识、替代料标识、生效时间校验唯一性，不排除当前记录。
      *
-     * @param dto 替代关系
-     * @return 唯一时返回 true
+     * @param itemId 物料标识
+     * @param substituteItemId 替代料标识
+     * @param effectiveTime 生效时间
+     * @return 未存在相同唯一字段组合时返回 true
      */
-    boolean checkRelationUnique(ItemSubstituteDTO dto);
+    boolean checkRelationUnique(Long itemId, Long substituteItemId, LocalDateTime effectiveTime);
 
     /**
      * 校验并补全原物料与替代料信息。

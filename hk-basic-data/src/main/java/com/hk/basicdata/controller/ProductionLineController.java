@@ -16,6 +16,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Objects;
 
 /**
  * 产线管理接口。
@@ -66,7 +67,7 @@ public class ProductionLineController extends BaseController {
     @PostMapping("/add")
     public AjaxResult<?> add(@Validated @RequestBody ProductionLineDTO dto) {
         ProductionLine productionLine = productionLineConvert.toEntity(dto);
-        if (!productionLineService.checkLineCodeUnique(dto)) {
+        if (!productionLineService.checkLineCodeUnique(dto.getLineCode(), dto.getOrgCode())) {
             return error("新增产线'" + productionLine.getLineName() + "'失败，产线编码已存在");
         }
         productionLine.setCreateBy(SecurityUtils.getUsername());
@@ -83,7 +84,13 @@ public class ProductionLineController extends BaseController {
     @PutMapping("/edit")
     public AjaxResult<?> edit(@Validated @RequestBody ProductionLineDTO dto) {
         ProductionLine productionLine = productionLineConvert.toEntity(dto);
-        if (!productionLineService.checkLineCodeUnique(dto)) {
+        ProductionLine original = dto.getId() == null ? null
+                : productionLineService.getById(dto.getId());
+        if (original == null) {
+            return error("待修改的数据不存在");
+        }
+        if ((!Objects.equals(original.getLineCode(), dto.getLineCode()) || !Objects.equals(original.getOrgCode(), dto.getOrgCode()))
+                && !productionLineService.checkLineCodeUnique(dto.getLineCode(), dto.getOrgCode())) {
             return error("修改产线'" + productionLine.getLineName() + "'失败，产线编码已存在");
         }
         productionLine.setUpdateBy(SecurityUtils.getUsername());

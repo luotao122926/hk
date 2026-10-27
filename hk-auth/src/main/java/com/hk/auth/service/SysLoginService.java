@@ -3,7 +3,7 @@ package com.hk.auth.service;
 import com.hk.common.core.constant.Constants;
 import com.hk.common.core.constant.SecurityConstants;
 import com.hk.common.core.constant.UserConstants;
-import com.hk.common.core.enums.UserStatus;
+import com.hk.system.api.enums.UserStatus;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.utils.DateUtils;
 import com.hk.common.core.utils.StringUtils;

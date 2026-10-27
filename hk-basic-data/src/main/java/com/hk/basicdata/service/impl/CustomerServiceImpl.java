@@ -1,13 +1,11 @@
 package com.hk.basicdata.service.impl;
 
-import com.hk.basicdata.convert.CustomerConvert;
 import com.hk.basicdata.domain.Customer;
 import com.hk.basicdata.domain.dto.CustomerDTO;
 import com.hk.basicdata.domain.vo.CustomerVO;
 import com.hk.basicdata.mapper.CustomerMapper;
 import com.hk.basicdata.service.ICustomerService;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
-import com.hk.common.core.utils.StringUtils;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,9 +26,6 @@ public class CustomerServiceImpl extends BaseServiceImpl<CustomerMapper, Custome
     @Resource
     private CustomerMapper customerMapper;
 
-    @Resource
-    private CustomerConvert customerConvert;
-
     /**
      * 根据条件查询客户列表。
      *
@@ -43,19 +38,14 @@ public class CustomerServiceImpl extends BaseServiceImpl<CustomerMapper, Custome
     }
 
     /**
-     * 校验客户编码是否唯一。
+     * 仅根据客户编码校验唯一性，不排除当前记录。
      *
-     * @param dto 客户信息
-     * @return 唯一时返回 true
+     * @param customerCode 客户编码
+     * @return 未存在相同唯一字段组合时返回 true
      */
     @Override
-    public boolean checkCustomerCodeUnique(CustomerDTO dto) {
-        Customer customer = customerConvert.toEntity(dto);
-        Long customerId = StringUtils.isNull(customer.getId()) ? -1L : customer.getId();
-        CustomerVO source = customerMapper.selectByCustomerCode(customer.getCustomerCode());
-        Customer existingCustomer = source == null ? null : customerConvert.toEntityFromVo(source);
-        return StringUtils.isNull(existingCustomer)
-                || existingCustomer.getId().longValue() == customerId.longValue();
+    public boolean checkCustomerCodeUnique(String customerCode) {
+        return customerMapper.selectByCustomerCode(customerCode) == null;
     }
 
     /**

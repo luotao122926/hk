@@ -151,18 +151,31 @@ public interface IMenuService extends IService<Menu> {
     int deleteMenuById(Long menuId);
 
     /**
-     * 校验菜单名称是否唯一
+     * 仅根据菜单名称、父节点标识校验唯一性，不排除当前记录。
      *
-     * @param menu 菜单信息
-     * @return 结果
+     * @param menuName 菜单名称
+     * @param parentId 父节点标识
+     * @return 未存在相同唯一字段组合时返回 true
      */
-    boolean checkMenuNameUnique(Menu menu);
+    boolean checkMenuNameUnique(String menuName, Long parentId);
 
     /**
      * 校验同级菜单路由地址是否唯一。
      *
-     * @param menu 菜单信息
+     * @param path 路由地址
+     * @param parentId 父菜单标识
      * @return 结果
      */
-    boolean checkRoutePathUnique(Menu menu);
+    boolean checkRoutePathUnique(String path, Long parentId);
+
+    /**
+     * 校验变更后的路由组合，使用原路由组合识别被更新的记录，不比较菜单主键。
+     *
+     * @param path 新路由地址
+     * @param parentId 新父菜单标识
+     * @param originalPath 原路由地址
+     * @param originalParentId 原父菜单标识
+     * @return 未与其他路由组合冲突时返回 true
+     */
+    boolean checkRoutePathUnique(String path, Long parentId, String originalPath, Long originalParentId);
 }

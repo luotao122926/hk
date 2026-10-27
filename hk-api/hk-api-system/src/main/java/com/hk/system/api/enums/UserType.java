@@ -1,4 +1,6 @@
-package com.hk.common.core.enums;
+package com.hk.system.api.enums;
+
+import com.hk.common.core.enums.BaseCodeEnum;
 
 /**
  * 用户类型枚举。

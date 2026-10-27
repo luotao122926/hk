@@ -5,7 +5,7 @@ import com.baomidou.dynamic.datasource.aop.DynamicDataSourceAnnotationAdvisor;
 import com.baomidou.dynamic.datasource.aop.DynamicDataSourceAnnotationInterceptor;
 import com.baomidou.dynamic.datasource.toolkit.DynamicDataSourceContextHolder;
 import com.hk.common.core.constant.Constants;
-import com.hk.common.core.enums.DeptDataScope;
+import com.hk.system.enums.DeptDataScope;
 import com.hk.common.core.model.DataScopePermission;
 import com.hk.system.api.domain.vo.UserVO;
 import com.hk.system.api.model.LoginUser;

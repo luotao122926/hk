@@ -172,7 +172,6 @@ public class WorkflowBusinessDefinitionServiceImpl
         entity.setUpdateBy(SecurityUtils.getUsername());
         validateBusinessType(entity.getBusinessType());
         validateExtensionService(entity.getExtensionService());
-        validateUnique(entity);
         if (!updateById(entity)) {
             throw new ServiceException("业务类型版本已变化，请刷新后重试");
         }
@@ -214,10 +213,10 @@ public class WorkflowBusinessDefinitionServiceImpl
      * @throws ServiceException 任一编码重复时抛出
      */
     private void validateUnique(WorkflowBusinessDefinition entity) {
-        if (baseMapper.countDuplicateBusinessType(entity.getBusinessType(), entity.getId()) > 0) {
+        if (baseMapper.countDuplicateBusinessType(entity.getBusinessType()) > 0) {
             throw new ServiceException("一个业务类型只能绑定一个流程定义");
         }
-        if (baseMapper.countDuplicateCode(WorkflowPersistenceConstants.DEFINITION_CODE_COLUMN, entity.getDefinitionCode(), entity.getId()) > 0) {
+        if (baseMapper.countDuplicateCode(WorkflowPersistenceConstants.DEFINITION_CODE_COLUMN, entity.getDefinitionCode()) > 0) {
             throw new ServiceException("流程定义编码已存在");
         }
     }

@@ -2,7 +2,6 @@ package com.hk.basicdata.service.impl;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.hk.basicdata.convert.ItemConvert;
-import com.hk.basicdata.convert.ItemSubstituteConvert;
 import com.hk.basicdata.domain.Item;
 import com.hk.basicdata.domain.ItemSubstitute;
 import com.hk.basicdata.domain.dto.ItemSubstituteDTO;
@@ -26,6 +25,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.time.LocalDateTime;
 
 /**
  * 物料替代料关系服务实现。
@@ -39,9 +39,6 @@ public class ItemSubstituteServiceImpl extends BaseServiceImpl<ItemSubstituteMap
 
     @Resource
     private ItemSubstituteMapper itemSubstituteMapper;
-
-    @Resource
-    private ItemSubstituteConvert itemSubstituteConvert;
 
     @Resource
     private ItemMapper itemMapper;
@@ -108,20 +105,16 @@ public class ItemSubstituteServiceImpl extends BaseServiceImpl<ItemSubstituteMap
     }
 
     /**
-     * 校验替代关系是否唯一。
+     * 仅根据物料标识、替代料标识、生效时间校验唯一性，不排除当前记录。
      *
-     * @param dto 替代关系
-     * @return 唯一时返回 true
+     * @param itemId 物料标识
+     * @param substituteItemId 替代料标识
+     * @param effectiveTime 生效时间
+     * @return 未存在相同唯一字段组合时返回 true
      */
     @Override
-    public boolean checkRelationUnique(ItemSubstituteDTO dto) {
-        ItemSubstitute itemSubstitute = itemSubstituteConvert.toEntity(dto);
-        Long relationId = StringUtils.isNull(itemSubstitute.getId()) ? -1L : itemSubstitute.getId();
-        ItemSubstituteVO source = itemSubstituteMapper.selectByRelation(
-                itemSubstitute.getItemId(), itemSubstitute.getSubstituteItemId(), itemSubstitute.getEffectiveTime());
-        ItemSubstitute existingRelation = source == null ? null : itemSubstituteConvert.toEntityFromVo(source);
-        return StringUtils.isNull(existingRelation)
-                || existingRelation.getId().longValue() == relationId.longValue();
+    public boolean checkRelationUnique(Long itemId, Long substituteItemId, LocalDateTime effectiveTime) {
+        return itemSubstituteMapper.selectByRelation(itemId, substituteItemId, effectiveTime) == null;
     }
 
     /**
@@ -142,10 +135,10 @@ public class ItemSubstituteServiceImpl extends BaseServiceImpl<ItemSubstituteMap
         if (StringUtils.isNull(substituteItem)) {
             throw new ServiceException("所选替代料不存在");
         }
-        itemSubstitute.setItemCode(item.getMaterialCode());
-        itemSubstitute.setItemName(item.getMaterialName());
-        itemSubstitute.setSubstituteItemCode(substituteItem.getMaterialCode());
-        itemSubstitute.setSubstituteItemName(substituteItem.getMaterialName());
+        itemSubstitute.setItemCode(item.getItemCode());
+        itemSubstitute.setItemName(item.getItemName());
+        itemSubstitute.setSubstituteItemCode(substituteItem.getItemCode());
+        itemSubstitute.setSubstituteItemName(substituteItem.getItemName());
     }
 
     /**

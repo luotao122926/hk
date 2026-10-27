@@ -385,7 +385,6 @@ public abstract class AbstractExcelService<E, P, M extends IService<P>>
      */
     protected List<ExcelFieldDefinition> resolveExportFields() {
         String scopeKey = requiredHeader("X-System-Id") + ":" + requiredHeader("X-Menu-Id") + ":" + requiredHeader("X-Page-Id");
-        @SuppressWarnings("unchecked")
         Map<String, Set<String>> scopes = SecurityContextHolder.get(
                 SecurityConstants.COLUMN_PERMISSION_SCOPES, Map.class);
         Set<String> allowedCodes = scopes == null ? Set.of() : scopes.getOrDefault(scopeKey, Set.of());

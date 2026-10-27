@@ -1,7 +1,6 @@
 package com.hk.basicdata.service.impl;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.hk.basicdata.convert.BomConvert;
 import com.hk.basicdata.convert.ItemConvert;
 import com.hk.basicdata.domain.Bom;
 import com.hk.basicdata.domain.Item;
@@ -37,9 +36,6 @@ public class BomServiceImpl extends BaseServiceImpl<BomMapper, Bom, BomVO> imple
 
     @Resource
     private BomMapper bomMapper;
-
-    @Resource
-    private BomConvert bomConvert;
 
     @Resource
     private ItemMapper itemMapper;
@@ -91,11 +87,11 @@ public class BomServiceImpl extends BaseServiceImpl<BomMapper, Bom, BomVO> imple
             List<Item> related;
             if (dataPermission) {
                 related = queryWithDataPermission(ItemMapper.class, "selectList",
-                        () -> itemMapper.selectList(Wrappers.<Item>lambdaQuery().in(Item::getMaterialCode, batch)));
+                        () -> itemMapper.selectList(Wrappers.<Item>lambdaQuery().in(Item::getItemCode, batch)));
             } else {
-                related = itemMapper.selectList(Wrappers.<Item>lambdaQuery().in(Item::getMaterialCode, batch));
+                related = itemMapper.selectList(Wrappers.<Item>lambdaQuery().in(Item::getItemCode, batch));
             }
-            related.forEach(item -> materials.put(item.getMaterialCode(), itemConvert.toVo(item)));
+            related.forEach(item -> materials.put(item.getItemCode(), itemConvert.toVo(item)));
         }
         for (BomVO row : rows) {
             row.setMaterial(materials.get(row.getMaterialCode()));
@@ -105,19 +101,16 @@ public class BomServiceImpl extends BaseServiceImpl<BomMapper, Bom, BomVO> imple
     }
 
     /**
-     * 校验父件、物料和版本组合是否唯一。
+     * 仅根据父件编码、物料编码、版本号校验唯一性，不排除当前记录。
      *
-     * @param dto 标准BOM数据
-     * @return 唯一时返回 true
+     * @param parentMaterialCode 父件编码
+     * @param materialCode 物料编码
+     * @param version 版本号
+     * @return 未存在相同唯一字段组合时返回 true
      */
     @Override
-    public boolean checkBusinessKeyUnique(BomDTO dto) {
-        Bom bom = bomConvert.toEntity(dto);
-        Long currentId = StringUtils.isNull(bom.getId()) ? -1L : bom.getId();
-        BomVO source = bomMapper.selectByBusinessKey(
-                bom.getParentMaterialCode(), bom.getMaterialCode(), bom.getVersion());
-        Bom existing = source == null ? null : bomConvert.toEntityFromVo(source);
-        return StringUtils.isNull(existing) || existing.getId().longValue() == currentId.longValue();
+    public boolean checkBusinessKeyUnique(String parentMaterialCode, String materialCode, String version) {
+        return bomMapper.selectByBusinessKey(parentMaterialCode, materialCode, version) == null;
     }
 
     /**
