@@ -1,5 +1,7 @@
 package com.hk.system.service.impl;
 
+import com.hk.common.core.enums.CommonStatus;
+
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
 import com.hk.common.core.utils.SpringUtils;
@@ -69,7 +71,7 @@ public class UserServiceImpl extends BaseServiceImpl<UserMapper, User, UserVO> i
      * @return 是否有效
      */
     private static boolean isActive(User user) {
-        return user != null && "0".equals(user.getStatus()) && "0".equals(user.getDelFlag());
+        return user != null && CommonStatus.ENABLED.getCode().equals(user.getStatus()) && "0".equals(user.getDelFlag());
     }
 
     /**

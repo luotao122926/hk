@@ -2,7 +2,9 @@ import { defineAsyncComponent } from 'vue';
 import { isRetiredPage } from './pageNavigationResources';
 // 工作流页面在系统/业务平台嵌入时也需要加载其公共视觉令牌和布局样式。
 import '../workflow/src/assets/workflow-ui.css';
-const CustomersPage = defineAsyncComponent(() => import('../basic-data/src/pages/CustomersPage.vue'));
+const CustomersPage = defineAsyncComponent(() => import('../demand/src/pages/CustomersPage.vue'));
+const SalesOrdersPage = defineAsyncComponent(() => import('../demand/src/pages/SalesOrdersPage.vue'));
+const DemandsPage = defineAsyncComponent(() => import('../demand/src/pages/DemandsPage.vue'));
 const EquipmentsPage = defineAsyncComponent(() => import('../basic-data/src/pages/EquipmentsPage.vue'));
 const ItemsPage = defineAsyncComponent(() => import('../basic-data/src/pages/ItemsPage.vue'));
 const ItemSpecificationsPage = defineAsyncComponent(() => import('../basic-data/src/pages/ItemSpecificationsPage.vue'));
@@ -13,6 +15,8 @@ const ProductGroupSpecificationsPage = defineAsyncComponent(() => import('../bas
 const ProductionLinesPage = defineAsyncComponent(() => import('../basic-data/src/pages/ProductionLinesPage.vue'));
 const ToolsPage = defineAsyncComponent(() => import('../basic-data/src/pages/ToolsPage.vue'));
 const WarehousesPage = defineAsyncComponent(() => import('../basic-data/src/pages/WarehousesPage.vue'));
+const ItemWarehousesPage = defineAsyncComponent(() => import('../basic-data/src/pages/ItemWarehousesPage.vue'));
+const PlanLocationsPage = defineAsyncComponent(() => import('../basic-data/src/pages/PlanLocationsPage.vue'));
 const StandardBomsPage = defineAsyncComponent(() => import('../basic-data/src/pages/StandardBomsPage.vue'));
 // 系统日志页面属于跨平台公共资源，业务平台按权限展示同一套页面组件。
 const SystemLogininforsPage = defineAsyncComponent(() => import('../system/src/pages/SystemLogininforsPage.vue'));
@@ -50,6 +54,12 @@ const WorkflowTaskCenterPage = defineAsyncComponent(() => import('../workflow/sr
 const WorkflowApplicationDetailPage = defineAsyncComponent(() => import('../workflow/src/pages/WorkflowApplicationDetailPage.vue'));
 const WorkflowOutboxAdminPage = defineAsyncComponent(() => import('../workflow/src/pages/WorkflowOutboxAdminPage.vue'));
 const pageComponents = {
+    'sales-orders': SalesOrdersPage,
+    'hk-demand/sales-orders/index': SalesOrdersPage,
+    'hk-demand/ibp/order-information/index': SalesOrdersPage,
+    'demands': DemandsPage,
+    'hk-demand/demands/index': DemandsPage,
+    'hk-demand/customers/index': CustomersPage,
     customers: CustomersPage,
     'customer-information': CustomersPage,
     'hk-basic-data/customers/index': CustomersPage,
@@ -88,6 +98,10 @@ const pageComponents = {
     'hk-basic-data/tools/index': ToolsPage,
     'hk-demand/ibp/tooling-information/index': ToolsPage,
     warehouses: WarehousesPage,
+    'item-warehouses': ItemWarehousesPage,
+    'plan-locations': PlanLocationsPage,
+    'hk-basic-data/plan-locations/index': PlanLocationsPage,
+    'hk-basic-data/item-warehouses/index': ItemWarehousesPage,
     'warehouse-information': WarehousesPage,
     'hk-basic-data/warehouses/index': WarehousesPage,
     'hk-demand/ibp/warehouse-information/index': WarehousesPage,

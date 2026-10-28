@@ -1,5 +1,9 @@
 package com.hk.basicdata.domain;
 
+import com.hk.common.core.enums.CommonStatus;
+
+import com.hk.common.core.annotation.EnumValue;
+
 import com.baomidou.mybatisplus.annotation.*;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.hk.common.core.web.domain.BaseEntity;
@@ -100,6 +104,7 @@ public class ItemSubstitute extends BaseEntity {
     /**
      * 数据状态。
      */
+    @EnumValue(value = CommonStatus.class, useCode = true, message = "状态只能为0（启用）或1（停用）")
     private String status;
 
 }

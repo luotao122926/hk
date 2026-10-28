@@ -1,5 +1,7 @@
 package com.hk.system.service.impl;
 
+import com.hk.common.core.enums.CommonStatus;
+
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.hk.common.core.constant.UserConstants;
 import com.hk.common.core.exception.ServiceException;
@@ -149,7 +151,7 @@ public class TenantServiceImpl extends BaseServiceImpl<TenantMapper, Tenant, Ten
         if (config == null) {
             throw new ServiceException("关联的数据源键不存在");
         }
-        if (!StringUtils.equals(UserConstants.NORMAL, config.getStatus())) {
+        if (!StringUtils.equals(CommonStatus.ENABLED.getCode(), config.getStatus())) {
             throw new ServiceException("关联的数据源键已停用");
         }
     }

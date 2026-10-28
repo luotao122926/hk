@@ -1,7 +1,9 @@
 package com.hk.basicdata.domain.excel;
 
 import com.hk.common.core.annotation.Excel;
+import com.hk.common.core.enums.YesOrNo;
 import com.hk.common.core.excel.converter.EnumExcelConverter;
+import com.hk.common.core.excel.converter.ExcelEnumValue;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -37,7 +39,7 @@ public class ProductFamilyExcel {
      * 是否启用。
      */
     @Excel(name = "是否启用", sort = 5, converter = EnumExcelConverter.class,
-            args = {"com.hk.common.core.enums.YesOrNo", "value"})
+            enumClass = YesOrNo.class, enumValue = ExcelEnumValue.VALUE)
     private String enabledFlag;
 
     /**

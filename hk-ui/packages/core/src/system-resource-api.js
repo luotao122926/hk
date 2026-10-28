@@ -1,4 +1,4 @@
-import { DataType, ApiDataSourceParamSource } from './common-enums';
+import { ApiDataSourceParamSource, DataType } from './common-enums';
 import { request } from './request';
 import { getAllCommonApiOptions, getCommonApiOptions } from './common-option-api';
 export const COLUMN_DATA_TYPE_OPTIONS = [

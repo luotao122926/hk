@@ -3,17 +3,15 @@ package com.hk.system.enums;
 import com.hk.common.core.annotation.Excel;
 import com.hk.common.core.common.factory.CommonEnumFactory;
 import com.hk.common.core.enums.BaseCodeEnum;
+import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.excel.converter.EnumExcelConverter;
 import com.hk.system.api.enums.UserSex;
-import com.hk.system.api.enums.UserStatus;
 import com.hk.system.api.enums.UserType;
 import com.hk.system.domain.Role;
 import com.hk.system.domain.excel.UserExcel;
-import org.junit.jupiter.api.Test;
-
 import java.lang.reflect.Field;
 import java.util.List;
-
+import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -35,7 +33,7 @@ class BusinessEnumMigrationTest {
         CommonEnumFactory factory = new CommonEnumFactory();
         factory.init();
         assertEnumMapping(factory, UserSex.values(), UserExcel.class.getDeclaredField("sex"));
-        assertEnumMapping(factory, UserStatus.values(), UserExcel.class.getDeclaredField("status"));
+        assertEnumMapping(factory, CommonStatus.values(), UserExcel.class.getDeclaredField("status"));
         assertEnumMapping(factory, UserType.values(), UserExcel.class.getDeclaredField("userType"));
         assertEnumMapping(factory, DeptDataScope.values(), Role.class.getDeclaredField("dataScope"));
         for (String enumName : List.of("UserSex", "UserStatus", "UserType", "DeptDataScope")) {
@@ -55,7 +53,7 @@ class BusinessEnumMigrationTest {
         assertEquals(List.of(values), factory.getByName(values[0].getClass().getSimpleName()));
         EnumExcelConverter converter = new EnumExcelConverter();
         Excel excel = field.getAnnotation(Excel.class);
-        assertEquals(values[0].getClass().getName(), excel.args()[0]);
+        assertEquals(values[0].getClass(), excel.enumClass());
         for (BaseCodeEnum value : values) {
             assertEquals(value.getCode(), converter.importValue(value.getValue(), field, excel));
             assertEquals(value.getValue(), converter.exportValue(value.getCode(), field, excel));

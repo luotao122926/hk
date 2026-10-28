@@ -14,6 +14,8 @@ import com.hk.workflow.domain.enums.WorkflowExtensionService;
 import com.hk.workflow.domain.vo.WorkflowBusinessDefinitionVO;
 import com.hk.workflow.mapper.WorkflowBusinessDefinitionMapper;
 import com.hk.workflow.service.IWorkflowBusinessDefinitionService;
+import jakarta.annotation.Resource;
+import jakarta.validation.Validator;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -32,6 +34,9 @@ public class WorkflowBusinessDefinitionServiceImpl
         implements IWorkflowBusinessDefinitionService {
 
     private final WorkflowBusinessDefinitionConvert businessDefinitionConvert;
+
+    @Resource
+    private Validator validator;
 
     /**
      * 创建工作流业务类型服务。
@@ -189,8 +194,12 @@ public class WorkflowBusinessDefinitionServiceImpl
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean updateStatus(Long id, String status, Integer version) {
-        if (!CommonStatus.ENABLED.getCode().equals(status) && !CommonStatus.DISABLED.getCode().equals(status)) {
-            throw new ServiceException("业务类型状态只能为0或1");
+        if (status == null) {
+            throw new ServiceException("业务类型状态不能为空");
+        }
+        var violations = validator.validateValue(WorkflowBusinessDefinition.class, "status", status);
+        if (!violations.isEmpty()) {
+            throw new ServiceException(violations.iterator().next().getMessage());
         }
         if (id == null || version == null) {
             throw new ServiceException("业务类型标识和版本不能为空");

@@ -1,5 +1,7 @@
 package com.hk.auth.service;
 
+import com.hk.common.core.enums.CommonStatus;
+
 import com.hk.common.core.constant.Constants;
 import com.hk.common.core.constant.SecurityConstants;
 import com.hk.common.core.constant.UserConstants;
@@ -81,7 +83,7 @@ public class SysLoginService {
             recordLogService.recordLoginInfor(username, Constants.LOGIN_FAIL, "对不起，您的账号已被删除", loginIp);
             throw new ServiceException("对不起，您的账号：" + username + " 已被删除");
         }
-        if (UserStatus.DISABLE.getCode().equals(user.getStatus())) {
+        if (CommonStatus.DISABLED.getCode().equals(user.getStatus())) {
             recordLogService.recordLoginInfor(username, Constants.LOGIN_FAIL, "用户已停用，请联系管理员", loginIp);
             throw new ServiceException("对不起，您的账号：" + username + " 已停用");
         }

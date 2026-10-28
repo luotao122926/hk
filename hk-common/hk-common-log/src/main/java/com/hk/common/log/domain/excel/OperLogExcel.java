@@ -3,10 +3,12 @@ package com.hk.common.log.domain.excel;
 import com.hk.common.core.annotation.Excel;
 import com.hk.common.core.excel.converter.EnumExcelConverter;
 import com.hk.common.core.excel.converter.NumericExcelConverter;
+import com.hk.common.log.enums.BusinessStatus;
+import com.hk.common.log.enums.BusinessType;
+import com.hk.common.log.enums.OperatorType;
+import java.util.Date;
 import lombok.Getter;
 import lombok.Setter;
-
-import java.util.Date;
 
 /**
  * 操作日志导入导出模型。
@@ -32,7 +34,7 @@ public class OperLogExcel {
      * 业务类型。
      */
     @Excel(name = "业务类型", converter = EnumExcelConverter.class,
-            args = {"com.hk.common.log.enums.BusinessType"}, sort = 3)
+            enumClass = BusinessType.class, sort = 3)
     private Integer businessType;
 
     /**
@@ -55,7 +57,7 @@ public class OperLogExcel {
      * 操作类别。
      */
     @Excel(name = "操作类别", converter = EnumExcelConverter.class,
-            args = {"com.hk.common.log.enums.OperatorType"}, sort = 6)
+            enumClass = OperatorType.class, sort = 6)
     private Integer operatorType;
 
     /**
@@ -104,7 +106,7 @@ public class OperLogExcel {
      * 操作状态。
      */
     @Excel(name = "操作状态", converter = EnumExcelConverter.class,
-            args = {"com.hk.common.log.enums.BusinessStatus"}, sort = 14)
+            enumClass = BusinessStatus.class, sort = 14)
     private Integer status;
 
     /**

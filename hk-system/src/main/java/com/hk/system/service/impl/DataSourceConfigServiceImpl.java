@@ -1,5 +1,7 @@
 package com.hk.system.service.impl;
 
+import com.hk.common.core.enums.CommonStatus;
+
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.hk.common.core.constant.UserConstants;
 import com.hk.common.core.exception.ServiceException;
@@ -149,8 +151,8 @@ public class DataSourceConfigServiceImpl
         if (StringUtils.isBlank(config.getPassword())) {
             config.setPassword(existing.getPassword());
         }
-        boolean enabledNow = UserConstants.NORMAL.equals(config.getStatus());
-        boolean enabledBefore = UserConstants.NORMAL.equals(existing.getStatus());
+        boolean enabledNow = CommonStatus.ENABLED.getCode().equals(config.getStatus());
+        boolean enabledBefore = CommonStatus.ENABLED.getCode().equals(existing.getStatus());
         boolean requiresValidation = enabledNow && (!enabledBefore
                 || !Objects.equals(existing.getDataSourceKey(), config.getDataSourceKey())
                 || !Objects.equals(existing.getUrl(), config.getUrl())
@@ -234,7 +236,7 @@ public class DataSourceConfigServiceImpl
         if (manager == null) {
             return;
         }
-        if (UserConstants.NORMAL.equals(config.getStatus())) {
+        if (CommonStatus.ENABLED.getCode().equals(config.getStatus())) {
             manager.registerDataSource(toRuntimeConfig(config));
         } else {
             manager.removeDataSource(config.getDataSourceKey());

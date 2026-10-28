@@ -4,7 +4,8 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.hk.common.core.annotation.Excel;
-import com.hk.common.core.excel.converter.ExpressionExcelConverter;
+import com.hk.common.core.enums.YesNoFlag;
+import com.hk.common.core.excel.converter.EnumExcelConverter;
 import com.hk.common.core.excel.converter.NumericExcelConverter;
 import com.hk.common.core.web.domain.BaseEntity;
 import jakarta.validation.constraints.NotBlank;
@@ -58,7 +59,7 @@ public class Config extends BaseEntity {
     /**
      * 系统内置
      */
-    @Excel(name = "系统内置", converter = ExpressionExcelConverter.class, args = {"Y=是,N=否"})
+    @Excel(name = "系统内置", converter = EnumExcelConverter.class, enumClass = YesNoFlag.class)
     private String configType;
 
     @Override

@@ -1,5 +1,7 @@
 package com.hk.system.service.impl;
 
+import com.hk.common.core.enums.CommonStatus;
+
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
 import com.hk.common.security.utils.DictUtils;
@@ -135,7 +137,7 @@ public class DictTypeServiceImpl extends BaseServiceImpl<DictTypeMapper, DictTyp
     @Override
     public void loadingDictCache() {
         DictData dictData = new DictData();
-        dictData.setStatus("0");
+        dictData.setStatus(CommonStatus.ENABLED.getCode());
         Map<String, List<DictData>> dictDataMap = dictDataMapper.selectDictDataList(dictData).stream().collect(Collectors.groupingBy(DictData::getDictType));
         for (DictType dictType : dictTypeMapper.selectDictTypeAll()) {
             List<DictData> dictDatas = dictDataMap.getOrDefault(dictType.getDictType(), List.of()).stream()

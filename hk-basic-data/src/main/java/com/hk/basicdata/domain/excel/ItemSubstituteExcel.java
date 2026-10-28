@@ -2,12 +2,13 @@ package com.hk.basicdata.domain.excel;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.hk.common.core.annotation.Excel;
+import com.hk.common.core.enums.YesOrNo;
 import com.hk.common.core.excel.converter.EnumExcelConverter;
-import lombok.Getter;
-import lombok.Setter;
-
+import com.hk.common.core.excel.converter.ExcelEnumValue;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import lombok.Getter;
+import lombok.Setter;
 
 /**
  * 替代料导入导出模型。
@@ -79,7 +80,7 @@ public class ItemSubstituteExcel {
      * 是否启用，取值为是或否。
      */
     @Excel(name = "是否启用", sort = 8, converter = EnumExcelConverter.class,
-            args = {"com.hk.common.core.enums.YesOrNo", "value"})
+            enumClass = YesOrNo.class, enumValue = ExcelEnumValue.VALUE)
     private String enabledFlag;
 
     /**

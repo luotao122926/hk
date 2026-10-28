@@ -1,12 +1,14 @@
 package com.hk.system.domain.excel;
 
 import com.hk.common.core.annotation.Excel;
+import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.excel.converter.EnumExcelConverter;
 import com.hk.common.core.excel.converter.SensitiveExcelConverter;
+import com.hk.system.api.enums.UserSex;
+import com.hk.system.api.enums.UserType;
+import java.util.Date;
 import lombok.Getter;
 import lombok.Setter;
-
-import java.util.Date;
 
 /**
  * 用户导入导出模型。
@@ -28,7 +30,7 @@ public class UserExcel {
      * 用户类型。
      */
     @Excel(name = "用户类型", converter = EnumExcelConverter.class,
-            args = {"com.hk.system.api.enums.UserType"}, sort = 4)
+            enumClass = UserType.class, sort = 4)
     private String userType;
 
     /**
@@ -54,7 +56,7 @@ public class UserExcel {
      * 性别。
      */
     @Excel(name = "性别", converter = EnumExcelConverter.class,
-            args = {"com.hk.system.api.enums.UserSex"}, sort = 8)
+            enumClass = UserSex.class, sort = 8)
     private String sex;
 
     /**
@@ -73,7 +75,7 @@ public class UserExcel {
      * 状态。
      */
     @Excel(name = "状态", converter = EnumExcelConverter.class,
-            args = {"com.hk.system.api.enums.UserStatus"}, sort = 11)
+            enumClass = CommonStatus.class, sort = 11)
     private String status;
 
     /**

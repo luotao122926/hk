@@ -1,5 +1,7 @@
 package com.hk.basicdata.domain.dto;
 
+import com.hk.common.core.enums.CommonStatus;
+
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.hk.basicdata.api.enums.ItemMakeOrBuy;
@@ -200,4 +202,14 @@ public class ItemDTO extends BaseDTO {
         return maintainValidFrom == null || maintainValidTo == null || !maintainValidTo.isBefore(maintainValidFrom);
     }
 
+    /**
+     * 获取通用启停状态，空值由业务默认值或必填约束处理。
+     *
+     * @return 启停状态编码
+     */
+    @Override
+    @EnumValue(value = CommonStatus.class, useCode = true, message = "状态只能为0（启用）或1（停用）")
+    public String getStatus() {
+        return super.getStatus();
+    }
 }

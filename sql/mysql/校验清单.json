@@ -1,6 +1,6 @@
 {
   "snapshot_date": "2026-10-16",
-  "last_partial_update": "2026-10-20：同步 BOM 删除虚拟件；2026-10-26：同步物料字段、页面资源与计量单位字典；2026-10-27：同步 hk、hk-basic 物料维护有效期字段更名、产品组 product_family 表结构、DDL 哈希和页面列配置；2026-10-27：同步跨业务模块关联快照字段及历史数据回填",
+  "last_partial_update": "2026-10-20：同步 BOM 删除虚拟件；2026-10-26：同步物料字段、页面资源与计量单位字典；2026-10-27：同步 hk、hk-basic 物料维护有效期字段更名、产品组 product_family 表结构、DDL 哈希和页面列配置；2026-10-27：同步跨业务模块关联快照字段及历史数据回填；2026-10-28：新增物料仓库关系及页面、按钮、列；2026-10-28：新增计划地点及页面、按钮、列；2026-10-28：客户迁移至需求，新增Sales_order、demand表和三页资源",
   "server": "192.168.164.69",
   "scope": [
     "hk",
@@ -9,7 +9,7 @@
   ],
   "databases": {
     "hk": {
-      "tables": 114,
+      "tables": 118,
       "categories": [
         "01_身份与组织",
         "02_页面与资源",
@@ -24,15 +24,17 @@
         "08_工作流业务",
         "09_工作流引擎",
         "10_基础数据兼容",
-        "99_历史调度兼容"
+        "99_历史调度兼容",
+        "11_需求管理"
       ],
       "seed_rows": 1239
     },
     "hk-basic": {
-      "tables": 14,
+      "tables": 18,
       "categories": [
         "01_基础主数据",
-        "05_算法执行"
+        "05_算法执行",
+        "02_需求管理"
       ],
       "seed_rows": 0
     },
@@ -577,14 +579,14 @@
     {
       "database": "hk",
       "table": "customer",
-      "category": "10_基础数据兼容",
-      "comment": "客户信息表",
-      "columns": 12,
+      "category": "11_需求管理",
+      "comment": "客户信息",
+      "columns": 13,
       "primary_key": [
         "id"
       ],
       "seed_rows": 0,
-      "ddl_sha256": "8afb0e4bdeb3e481b238c9074a80074deea03cd3b99ce480c37f4eb0beb2d561"
+      "ddl_sha256": "e546347a3c09d43b48595e1cceee67fe1fc7947232d78cd34d1f1f31f7b5266b"
     },
     {
       "database": "hk",
@@ -1475,14 +1477,14 @@
     {
       "database": "hk-basic",
       "table": "customer",
-      "category": "01_基础主数据",
-      "comment": "客户信息表",
-      "columns": 12,
+      "category": "02_需求管理",
+      "comment": "客户信息",
+      "columns": 13,
       "primary_key": [
         "id"
       ],
       "seed_rows": 0,
-      "ddl_sha256": "354cfa059262095c63f81cdec49b24cc28ed7bbb8f4ca1bd4105efac4b1eee89"
+      "ddl_sha256": "0be8c6dd5ea70a033da491bf4fb2e68f7203b049474c3e187c00158e5d8b43bc"
     },
     {
       "database": "hk-basic",
@@ -1755,6 +1757,102 @@
       ],
       "seed_rows": 0,
       "ddl_sha256": "5a8ded0e79e30785cdfa774297a50765af866edd593a89bb71d561374e75625e"
+    },
+    {
+      "database": "hk",
+      "table": "item_warehouse",
+      "category": "10_基础数据兼容",
+      "comment": "物料仓库关系",
+      "columns": 16,
+      "primary_key": [
+        "id"
+      ],
+      "seed_rows": 0,
+      "ddl_sha256": "ca3560a886984762e79a363f32019f4a04bf74baeae60d7d70d51e3b7fa7c5cc"
+    },
+    {
+      "database": "hk-basic",
+      "table": "item_warehouse",
+      "category": "01_基础主数据",
+      "comment": "物料仓库关系",
+      "columns": 16,
+      "primary_key": [
+        "id"
+      ],
+      "seed_rows": 0,
+      "ddl_sha256": "ca3560a886984762e79a363f32019f4a04bf74baeae60d7d70d51e3b7fa7c5cc"
+    },
+    {
+      "database": "hk",
+      "table": "plan_location",
+      "category": "10_基础数据兼容",
+      "comment": "计划地点",
+      "columns": 14,
+      "primary_key": [
+        "id"
+      ],
+      "seed_rows": 0,
+      "ddl_sha256": "47f7aa5fe2f4b782fcd5d1f452b6c652dbf3e4c8aa8d388960d2f05c14bd4ccf"
+    },
+    {
+      "database": "hk-basic",
+      "table": "plan_location",
+      "category": "01_基础主数据",
+      "comment": "计划地点",
+      "columns": 14,
+      "primary_key": [
+        "id"
+      ],
+      "seed_rows": 0,
+      "ddl_sha256": "47f7aa5fe2f4b782fcd5d1f452b6c652dbf3e4c8aa8d388960d2f05c14bd4ccf"
+    },
+    {
+      "database": "hk",
+      "table": "Sales_order",
+      "category": "11_需求管理",
+      "comment": "客户订单行",
+      "columns": 20,
+      "primary_key": [
+        "id"
+      ],
+      "seed_rows": 0,
+      "ddl_sha256": "6bb5186f0984fd050661ada55d5d23db71213f20a8262f60b3965e4788c8ba3c"
+    },
+    {
+      "database": "hk",
+      "table": "demand",
+      "category": "11_需求管理",
+      "comment": "其他需求",
+      "columns": 15,
+      "primary_key": [
+        "id"
+      ],
+      "seed_rows": 0,
+      "ddl_sha256": "b4dec90fd851137432900898bea6969a455db0a88c7395b8833716ca294757b1"
+    },
+    {
+      "database": "hk-basic",
+      "table": "Sales_order",
+      "category": "02_需求管理",
+      "comment": "客户订单行",
+      "columns": 20,
+      "primary_key": [
+        "id"
+      ],
+      "seed_rows": 0,
+      "ddl_sha256": "6bb5186f0984fd050661ada55d5d23db71213f20a8262f60b3965e4788c8ba3c"
+    },
+    {
+      "database": "hk-basic",
+      "table": "demand",
+      "category": "02_需求管理",
+      "comment": "其他需求",
+      "columns": 15,
+      "primary_key": [
+        "id"
+      ],
+      "seed_rows": 0,
+      "ddl_sha256": "b4dec90fd851137432900898bea6969a455db0a88c7395b8833716ca294757b1"
     }
   ],
   "mysql_version": "8.0.46"

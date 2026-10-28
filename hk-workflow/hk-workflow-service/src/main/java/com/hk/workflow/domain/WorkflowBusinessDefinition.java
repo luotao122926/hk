@@ -5,6 +5,8 @@ import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.baomidou.mybatisplus.annotation.Version;
 import com.hk.common.core.web.domain.BaseEntity;
+import com.hk.common.core.annotation.EnumValue;
+import com.hk.common.core.enums.CommonStatus;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -58,6 +60,7 @@ public class WorkflowBusinessDefinition extends BaseEntity {
     /**
      * 启用状态，零表示启用，一表示停用。
      */
+    @EnumValue(value = CommonStatus.class, useCode = true, message = "状态只能为0（启用）或1（停用）")
     private String status;
 
     /**

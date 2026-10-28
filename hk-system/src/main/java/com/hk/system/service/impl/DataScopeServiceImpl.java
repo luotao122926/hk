@@ -1,5 +1,7 @@
 package com.hk.system.service.impl;
 
+import com.hk.common.core.enums.CommonStatus;
+
 import com.baomidou.dynamic.datasource.annotation.DS;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.hk.common.core.constant.UserConstants;
@@ -131,7 +133,7 @@ public class DataScopeServiceImpl extends BaseServiceImpl<DataScopeMapper, DataS
             if (request.getRemark() != null && request.getRemark().length() > 500) {
                 throw new ServiceException("备注不能超过 500 字符");
             }
-            request.setStatus(request.getStatus() == null ? UserConstants.NORMAL : request.getStatus());
+            request.setStatus(request.getStatus() == null ? CommonStatus.ENABLED.getCode() : request.getStatus());
             if (!Set.of("0", "1").contains(request.getStatus())) {
                 throw new ServiceException("权限状态不合法");
             }
@@ -156,7 +158,7 @@ public class DataScopeServiceImpl extends BaseServiceImpl<DataScopeMapper, DataS
                 Page page = pages.get(input.getPageId());
                 Column column = columns.get(input.getColumnId());
                 if (page == null || column == null || !Objects.equals(column.getPageId(), input.getPageId())
-                        || !UserConstants.NORMAL.equals(page.getStatus()) || !UserConstants.NORMAL.equals(column.getStatus())
+                        || !CommonStatus.ENABLED.getCode().equals(page.getStatus()) || !CommonStatus.ENABLED.getCode().equals(column.getStatus())
                         || !DataPermissionMetadata.FILTERABLE_DATA_TYPES.contains(Objects.toString(column.getDataType(), ""))) {
                     throw new ServiceException("请选择该角色已授权的有效页面及页面内支持过滤的字段");
                 }
@@ -169,7 +171,7 @@ public class DataScopeServiceImpl extends BaseServiceImpl<DataScopeMapper, DataS
                 input.setValueType(input.getValueType() == null ? DataPermissionValueType.FIXED.name() : input.getValueType());
                 DataPermissionMetadata.validateValues(input.getDataType(), input.getOperator(),
                         input.getValueType(), input.getValueContent());
-                input.setStatus(UserConstants.NORMAL);
+                input.setStatus(CommonStatus.ENABLED.getCode());
                 input.setOrderNum(children.size());
                 if (input.getValueLabels() != null && (input.getValueLabels().size() > 100
                         || input.getValueLabels().stream().anyMatch(value -> value == null || value.length() > 500))) {
@@ -285,7 +287,7 @@ public class DataScopeServiceImpl extends BaseServiceImpl<DataScopeMapper, DataS
                 }
                 Set<String> deduplicated = new LinkedHashSet<>();
                 for (DataScopeColumn column : scopeColumns) {
-                    if (!UserConstants.NORMAL.equals(column.getStatus())) {
+                    if (!CommonStatus.ENABLED.getCode().equals(column.getStatus())) {
                         throw new ServiceException("数据权限条件已停用，请重新配置规则");
                     }
                     String signature = column.getPageId() + "|" + column.getFieldCode() + "|" + column.getOperator() + "|"
@@ -357,7 +359,7 @@ public class DataScopeServiceImpl extends BaseServiceImpl<DataScopeMapper, DataS
                     || !Objects.equals(column.getColumnCode(), reference.getFieldCode())
                     || !Objects.equals(column.getDataType(), reference.getDataType())
                     || !Objects.equals(column.getDataSource(), reference.getDataSource())
-                    || !"0".equals(column.getStatus()) || !"0".equals(page.getStatus())) {
+                    || !CommonStatus.ENABLED.getCode().equals(column.getStatus()) || !CommonStatus.ENABLED.getCode().equals(page.getStatus())) {
                 throw new ServiceException("页面或列已被数据权限引用，请先移除对应条件再变更字段语义或停用");
             }
             reference.setPageName(page.getPageName());
@@ -404,7 +406,7 @@ public class DataScopeServiceImpl extends BaseServiceImpl<DataScopeMapper, DataS
                 .collect(Collectors.toSet());
         List<DataScope> emptied = scopes.stream().filter(scope -> !remaining.contains(scope.getId())).toList();
         for (DataScope scope : emptied) {
-            scope.setStatus("1");
+            scope.setStatus(CommonStatus.DISABLED.getCode());
             scope.setUpdateBy(SecurityUtils.getUsername());
             scope.setUpdateTime(new Date());
         }

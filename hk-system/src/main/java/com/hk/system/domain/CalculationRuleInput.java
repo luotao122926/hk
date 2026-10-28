@@ -1,5 +1,9 @@
 package com.hk.system.domain;
 
+import com.hk.common.core.enums.CommonStatus;
+
+import com.hk.common.core.annotation.EnumValue;
+
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
@@ -79,6 +83,7 @@ public class CalculationRuleInput extends BaseEntity {
     /**
      * 启用状态，0表示启用，1表示停用。
      */
+    @EnumValue(value = CommonStatus.class, useCode = true, message = "状态只能为0（启用）或1（停用）")
     private String status;
 
 }

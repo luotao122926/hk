@@ -3,14 +3,17 @@ package com.hk.basicdata.domain.excel;
 import com.hk.basicdata.api.enums.ItemMakeOrBuy;
 import com.hk.basicdata.api.enums.MaterialCategory;
 import com.hk.common.core.annotation.Excel;
+import com.hk.common.core.enums.BooleanFlag;
+import com.hk.common.core.enums.CommonStatus;
+import com.hk.common.core.enums.YesOrNo;
 import com.hk.common.core.excel.converter.EnumExcelConverter;
+import com.hk.common.core.excel.converter.ExcelEnumValue;
 import com.hk.common.core.excel.converter.NumericExcelConverter;
 import com.hk.common.core.excel.converter.TextExcelConverter;
-import lombok.Getter;
-import lombok.Setter;
-
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import lombok.Getter;
+import lombok.Setter;
 
 /**
  * 物料主数据导入导出模型。
@@ -97,7 +100,7 @@ public class ItemExcel {
     /**
      * 替代标识。
      */
-    @Excel(name = "替代标识", sort = 11, converter = EnumExcelConverter.class, args = {"com.hk.common.core.enums.YesOrNo", "value"})
+    @Excel(name = "替代标识", sort = 11, converter = EnumExcelConverter.class, enumClass = YesOrNo.class, enumValue = ExcelEnumValue.VALUE)
     private String substituteFlag;
 
     /**
@@ -109,25 +112,25 @@ public class ItemExcel {
     /**
      * 是否启用。
      */
-    @Excel(name = "是否启用", sort = 13, converter = EnumExcelConverter.class, args = {"com.hk.common.core.enums.YesOrNo", "value"})
+    @Excel(name = "是否启用", sort = 13, converter = EnumExcelConverter.class, enumClass = YesOrNo.class, enumValue = ExcelEnumValue.VALUE)
     private String enabledFlag;
 
     /**
      * 虚拟件。
      */
-    @Excel(name = "虚拟件", sort = 14, converter = EnumExcelConverter.class, args = {"com.hk.common.core.enums.BooleanFlag"})
+    @Excel(name = "虚拟件", sort = 14, converter = EnumExcelConverter.class, enumClass = BooleanFlag.class)
     private Boolean phantomFlag;
 
     /**
      * 包装类型标识。
      */
-    @Excel(name = "包装类型标识", sort = 15, converter = EnumExcelConverter.class, args = {"com.hk.common.core.enums.BooleanFlag"})
+    @Excel(name = "包装类型标识", sort = 15, converter = EnumExcelConverter.class, enumClass = BooleanFlag.class)
     private Boolean packagingFlag;
 
     /**
      * 关键物料。
      */
-    @Excel(name = "关键物料", sort = 16, converter = EnumExcelConverter.class, args = {"com.hk.common.core.enums.BooleanFlag"})
+    @Excel(name = "关键物料", sort = 16, converter = EnumExcelConverter.class, enumClass = BooleanFlag.class)
     private Boolean criticalItemFlag;
 
     /**
@@ -145,7 +148,7 @@ public class ItemExcel {
     /**
      * 数据状态。
      */
-    @Excel(name = "数据状态", sort = 19, converter = EnumExcelConverter.class, args = {"com.hk.common.core.enums.CommonStatus"})
+    @Excel(name = "数据状态", sort = 19, converter = EnumExcelConverter.class, enumClass = CommonStatus.class)
     private String status;
 
     /**

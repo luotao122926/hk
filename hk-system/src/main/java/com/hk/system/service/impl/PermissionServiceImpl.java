@@ -1,5 +1,7 @@
 package com.hk.system.service.impl;
 
+import com.hk.common.core.enums.CommonStatus;
+
 import com.baomidou.dynamic.datasource.annotation.DS;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.hk.common.core.constant.Constants;
@@ -115,7 +117,7 @@ public class PermissionServiceImpl implements IPermissionService {
         UserVO user = loginUser.getSysUser();
         boolean allAccess = UserConstants.isAdmin(user.getUserId());
         List<Role> roles = allAccess ? List.of() : roleMapper.selectRolePermissionByUserId(user.getUserId()).stream()
-                .filter(role -> UserConstants.ROLE_NORMAL.equals(role.getStatus()))
+                .filter(role -> CommonStatus.ENABLED.getCode().equals(role.getStatus()))
                 .filter(role -> UserConstants.NORMAL.equals(role.getDelFlag()))
                 .toList();
         List<Long> roleIds = roles.stream().map(Role::getRoleId).distinct().toList();
@@ -160,7 +162,7 @@ public class PermissionServiceImpl implements IPermissionService {
         String systemType = UserConstants.SYSTEM_PLATFORM_USER.equals(user.getUserType())
                 ? SYSTEM_MANAGEMENT_TYPE : BUSINESS_PLATFORM_TYPE;
         systems = systems.stream()
-                .filter(item -> UserConstants.NORMAL.equals(item.getStatus()))
+                .filter(item -> CommonStatus.ENABLED.getCode().equals(item.getStatus()))
                 .filter(item -> systemType.equals(item.getSystemType())).sorted(SYSTEM_ORDER).toList();
         PermissionResource result = new PermissionResource();
         loginUser.setPermissionResource(result);
@@ -174,7 +176,7 @@ public class PermissionServiceImpl implements IPermissionService {
                 .toList();
         Set<Long> menuIds = systemMenus.stream().map(SystemMenu::getMenuId).collect(Collectors.toSet());
         Map<Long, Menu> menus = menuIds.isEmpty() ? Map.of() : menuMapper.selectByIds(menuIds).stream()
-                .filter(item -> UserConstants.NORMAL.equals(item.getStatus()))
+                .filter(item -> CommonStatus.ENABLED.getCode().equals(item.getStatus()))
                 .collect(Collectors.toMap(Menu::getMenuId, Function.identity()));
         systemMenus = systemMenus.stream().filter(item -> menus.containsKey(item.getMenuId())).toList();
 
@@ -194,7 +196,7 @@ public class PermissionServiceImpl implements IPermissionService {
         }
         Set<Long> referencedPageIds = pageKeys.stream().map(PageKey::pageId).collect(Collectors.toSet());
         Map<Long, Page> pages = referencedPageIds.isEmpty() ? Map.of() : pageMapper.selectByIds(referencedPageIds).stream()
-                .filter(item -> UserConstants.NORMAL.equals(item.getStatus()))
+                .filter(item -> CommonStatus.ENABLED.getCode().equals(item.getStatus()))
                 .collect(Collectors.toMap(Page::getPageId, Function.identity()));
         pageKeys.removeIf(key -> !pages.containsKey(key.pageId()));
 

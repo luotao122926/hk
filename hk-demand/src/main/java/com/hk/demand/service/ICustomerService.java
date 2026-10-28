@@ -1,0 +1,33 @@
+package com.hk.demand.service;
+
+import com.baomidou.mybatisplus.extension.service.IService;
+import com.hk.demand.domain.Customer;
+import com.hk.demand.domain.dto.CustomerDTO;
+import com.hk.demand.domain.vo.CustomerVO;
+import java.util.List;
+
+/**
+ * 客户信息业务接口。
+ *
+ * @author hk
+ * @date 2026-10-28 15:00:00
+ */
+public interface ICustomerService extends IService<Customer> {
+
+    /**
+     * 查询受页面数据权限管控的客户信息。
+     *
+     * @param query 查询条件
+     * @return 业务数据列表
+     */
+    List<CustomerVO> selectCustomerList(CustomerDTO query);
+
+    /**
+     * 校验并保存客户信息。
+     *
+     * @param dto 请求数据
+     * @param update 是否更新已有数据
+     * @return 是否保存成功
+     */
+    boolean saveCustomer(CustomerDTO dto, boolean update);
+}

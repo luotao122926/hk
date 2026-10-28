@@ -2,71 +2,53 @@ import {request} from './request'
 
 export interface CustomerRow {
     id?: number
-    customerCode: string
-    customerName: string
-    customerLevel: string
-    contactPhone: string
-    address?: string
+    customerCode: string | null
+    customerName: string | null
+    customerGrade?: string | null
+    enabledFlag: string | null
+    contactPhone?: string | null
+    address?: string | null
     status: string
-    remark?: string
-    createBy?: string
-    createTime?: string
-    updateBy?: string
-    updateTime?: string
+    createBy?: string | null
+    createTime?: string | null
+    updateBy?: string | null
+    updateTime?: string | null
+    remark?: string | null
 }
 
-export interface CustomerQuery {
-    pageNum: number
-    pageSize: number
-    customerCode: string
-    customerName: string
-    customerLevel: string
-    contactPhone: string
-    status: string
+export function createEmptyCustomer(): CustomerRow {
+    return {customerCode: "", customerName: "", customerGrade: "", enabledFlag: "是", contactPhone: "", address: "", status: "0", createBy: "", createTime: null, updateBy: "", updateTime: null, remark: ""}
 }
 
-interface CustomerListResponse {
-    code: number
-    msg: string
-    rows: CustomerRow[]
-    total: number
-}
-
-interface CustomerDetailResponse {
-    code: number
-    msg: string
-    data: CustomerRow
-}
-
-function buildCustomerQuery(query: CustomerQuery) {
+export function listCustomers(query: Record<string, unknown>) {
     const params = new URLSearchParams()
     Object.entries(query).forEach(([key, value]) => {
         if (value !== '' && value !== undefined && value !== null) {
             params.set(key, String(value))
         }
     })
-    return params.toString()
-}
-
-export function listCustomers(query: CustomerQuery) {
-    const queryString = buildCustomerQuery(query)
-    return request<CustomerListResponse>({
-        path: `/basic-data/customer/list${queryString ? `?${queryString}` : ''}`
+    return request<{rows: CustomerRow[]; total: number}>({
+        path: `/demand/customer/list?${params.toString()}`, showError: false
     })
 }
 
-export function getCustomer(id: string | number) {
-    return request<CustomerDetailResponse>({path: `/basic-data/customer/getInfo/${id}`})
+export function getCustomer(id: number) {
+    return request<{data: CustomerRow | null}>({path: `/demand/customer/getInfo/${id}`, showError: false})
 }
 
-export function createCustomer(payload: CustomerRow) {
-    return request<void>({path: '/basic-data/customer/add', method: 'POST', body: JSON.stringify(payload)})
+export function saveCustomer(row: CustomerRow) {
+    return request({path: `/demand/customer/${row.id ? 'edit' : 'add'}`, method: row.id ? 'PUT' : 'POST',
+        body: JSON.stringify(row), showError: false})
 }
 
-export function updateCustomer(payload: CustomerRow) {
-    return request<void>({path: '/basic-data/customer/edit', method: 'PUT', body: JSON.stringify(payload)})
+export function deleteCustomer(id: number) {
+    return request({path: `/demand/customer/remove/${id}`, method: 'DELETE', showError: false})
 }
 
-export function deleteCustomer(id: string | number) {
-    return request<void>({path: `/basic-data/customer/remove/${id}`, method: 'DELETE'})
+export function createCustomer(row: CustomerRow) {
+    return saveCustomer({...row, id: undefined})
+}
+
+export function updateCustomer(row: CustomerRow) {
+    return saveCustomer(row)
 }

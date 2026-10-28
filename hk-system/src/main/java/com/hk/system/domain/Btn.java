@@ -1,5 +1,9 @@
 package com.hk.system.domain;
 
+import com.hk.common.core.enums.CommonStatus;
+
+import com.hk.common.core.annotation.EnumValue;
+
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
@@ -45,6 +49,7 @@ public class Btn extends BaseEntity {
     /**
      * 状态。
      */
+    @EnumValue(value = CommonStatus.class, useCode = true, message = "状态只能为0（启用）或1（停用）")
     private String status;
 
     /**

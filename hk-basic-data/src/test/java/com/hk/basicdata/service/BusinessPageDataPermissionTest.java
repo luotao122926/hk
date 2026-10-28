@@ -198,7 +198,7 @@ class BusinessPageDataPermissionTest {
      * @throws Exception 测试数据库或业务查询初始化失败
      */
     @ParameterizedTest
-    @ValueSource(strings = {"ProductionLine", "Organization", "Warehouse", "Customer", "ProductFamily", "Item",
+    @ValueSource(strings = {"ProductionLine", "Organization", "Warehouse", "ProductFamily", "Item",
             "ItemSubstitute", "ItemSpecification", "ProductGroupSpecification", "Equipment", "Tool", "Bom"})
     void filtersMainListsBeforePagination(String entityName) throws Exception {
         initialize(entityName);

@@ -1,5 +1,7 @@
 package com.hk.system.service.impl;
 
+import com.hk.common.core.enums.CommonStatus;
+
 import com.hk.common.core.constant.UserConstants;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
@@ -177,7 +179,7 @@ public class RoleServiceImpl extends BaseServiceImpl<RoleMapper, Role, RoleVO> i
                 SystemMenu::getSystemId, LinkedHashMap::new,
                 Collectors.mapping(SystemMenu::getMenuId, Collectors.toList())));
         Map<Long, List<Btn>> buttonsByPage = buttons.stream()
-                .filter(item -> item.getPageId() != null && UserConstants.NORMAL.equals(item.getStatus()))
+                .filter(item -> item.getPageId() != null && CommonStatus.ENABLED.getCode().equals(item.getStatus()))
                 .collect(Collectors.groupingBy(Btn::getPageId, LinkedHashMap::new, Collectors.toList()));
         Map<Long, List<Column>> columnsByPage = columns.stream()
                 .filter(item -> item.getPageId() != null)
@@ -457,7 +459,7 @@ public class RoleServiceImpl extends BaseServiceImpl<RoleMapper, Role, RoleVO> i
             Set<String> validMenuPages = menuPages.stream()
                     .map(item -> item.getMenuId() + ":" + item.getPageId()).collect(Collectors.toSet());
             Map<Long, List<Long>> buttonIdsByPage = btnMapper.selectBtnAll().stream()
-                    .filter(item -> item.getPageId() != null && UserConstants.NORMAL.equals(item.getStatus()))
+                    .filter(item -> item.getPageId() != null && CommonStatus.ENABLED.getCode().equals(item.getStatus()))
                     .collect(Collectors.groupingBy(Btn::getPageId, LinkedHashMap::new,
                             Collectors.mapping(Btn::getBtnId, Collectors.toList())));
             Set<String> validButtons = menuPages.stream()

@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hk.demand.mapper.DemandMapper">
+    <resultMap id="DemandResult" type="com.hk.demand.domain.Demand">
+        <id property="id" column="id"/>
+        <result property="demandRowId" column="demand_row_id"/>
+        <result property="planUnitId" column="plan_unit_id"/>
+        <result property="demandVersion" column="demand_version"/>
+        <result property="demandStartDate" column="demand_start_date"/>
+        <result property="demandEndDate" column="demand_end_date"/>
+        <result property="demandQty" column="demand_qty"/>
+        <result property="customerRef" column="customer_ref"/>
+        <result property="priority" column="priority"/>
+        <result property="status" column="status"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="remark" column="remark"/>
+    </resultMap>
+
+    <sql id="demandColumns">
+        id, demand_row_id, plan_unit_id, demand_version, demand_start_date, demand_end_date, demand_qty, customer_ref, priority, status, create_by, create_time, update_by, update_time, remark
+    </sql>
+
+    <resultMap id="DemandVOResult" type="com.hk.demand.domain.vo.DemandVO" extends="DemandResult"/>
+
+    <sql id="batchInsertColumns">
+        <include refid="demandColumns"/>
+    </sql>
+
+    <sql id="batchInsertValues">
+        #{item.id}, #{item.demandRowId}, #{item.planUnitId}, #{item.demandVersion}, #{item.demandStartDate}, #{item.demandEndDate}, #{item.demandQty}, #{item.customerRef}, #{item.priority}, #{item.status}, #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime}, #{item.remark}
+    </sql>
+
+    <sql id="batchUpdateColumns">
+        demand_row_id = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.demandRowId}
+        </foreach>
+        else demand_row_id end,
+        plan_unit_id = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.planUnitId}
+        </foreach>
+        else plan_unit_id end,
+        demand_version = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.demandVersion}
+        </foreach>
+        else demand_version end,
+        demand_start_date = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.demandStartDate}
+        </foreach>
+        else demand_start_date end,
+        demand_end_date = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.demandEndDate}
+        </foreach>
+        else demand_end_date end,
+        demand_qty = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.demandQty}
+        </foreach>
+        else demand_qty end,
+        customer_ref = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.customerRef}
+        </foreach>
+        else customer_ref end,
+        priority = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.priority}
+        </foreach>
+        else priority end,
+        status = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.status}
+        </foreach>
+        else status end,
+        update_by = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.updateBy}
+        </foreach>
+        else update_by end,
+        update_time = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.updateTime}
+        </foreach>
+        else update_time end,
+        remark = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.remark}
+        </foreach>
+        else remark end
+    </sql>
+
+    <select id="selectDemandList" resultMap="DemandVOResult">
+        select <include refid="demandColumns"/>
+        from `demand`
+        <where>
+            <if test="id != null">
+                and id = #{id}
+            </if>
+            <if test="demandRowId != null and demandRowId != ''">
+                and demand_row_id = #{demandRowId}
+            </if>
+            <if test="planUnitId != null and planUnitId != ''">
+                and plan_unit_id = #{planUnitId}
+            </if>
+            <if test="demandVersion != null and demandVersion != ''">
+                and demand_version = #{demandVersion}
+            </if>
+            <if test="demandStartDate != null">
+                and demand_start_date = #{demandStartDate}
+            </if>
+            <if test="demandEndDate != null">
+                and demand_end_date = #{demandEndDate}
+            </if>
+            <if test="demandQty != null">
+                and demand_qty = #{demandQty}
+            </if>
+            <if test="customerRef != null and customerRef != ''">
+                and customer_ref = #{customerRef}
+            </if>
+            <if test="priority != null">
+                and priority = #{priority}
+            </if>
+            <if test="status != null and status != ''">
+                and status = #{status}
+            </if>
+            <if test="createBy != null and createBy != ''">
+                and create_by = #{createBy}
+            </if>
+            <if test="createTime != null">
+                and create_time = #{createTime}
+            </if>
+            <if test="updateBy != null and updateBy != ''">
+                and update_by = #{updateBy}
+            </if>
+            <if test="updateTime != null">
+                and update_time = #{updateTime}
+            </if>
+            <if test="remark != null and remark != ''">
+                and remark like concat('%', #{remark}, '%')
+            </if>
+            <if test="demandStartDateStart != null">
+                and demand_start_date &gt;= #{demandStartDateStart}
+            </if>
+            <if test="demandStartDateEnd != null">
+                and demand_start_date &lt;= #{demandStartDateEnd}
+            </if>
+            <if test="demandEndDateStart != null">
+                and demand_end_date &gt;= #{demandEndDateStart}
+            </if>
+            <if test="demandEndDateEnd != null">
+                and demand_end_date &lt;= #{demandEndDateEnd}
+            </if>
+            <if test="createTimeStart != null">
+                and create_time &gt;= #{createTimeStart}
+            </if>
+            <if test="createTimeEnd != null">
+                and create_time &lt;= #{createTimeEnd}
+            </if>
+            <if test="updateTimeStart != null">
+                and update_time &gt;= #{updateTimeStart}
+            </if>
+            <if test="updateTimeEnd != null">
+                and update_time &lt;= #{updateTimeEnd}
+            </if>
+        </where>
+    </select>
+
+    <insert id="executeBatchInsert" useGeneratedKeys="true" keyProperty="id" keyColumn="id">
+        insert into `demand` (<include refid="batchInsertColumns"/>) values
+        <foreach collection="list" item="item" separator=",">
+            (<include refid="batchInsertValues"/>)
+        </foreach>
+    </insert>
+
+    <update id="executeBatchUpdate">
+        update `demand` set <include refid="batchUpdateColumns"/>
+        where id in
+        <foreach collection="list" item="item" open="(" separator="," close=")">
+            #{item.id}
+        </foreach>
+    </update>
+</mapper>

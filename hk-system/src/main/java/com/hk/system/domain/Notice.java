@@ -5,11 +5,14 @@ import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.hk.common.core.annotation.EnumValue;
 import com.hk.common.core.annotation.Excel;
-import com.hk.common.core.excel.converter.ExpressionExcelConverter;
+import com.hk.common.core.enums.CommonStatus;
+import com.hk.common.core.excel.converter.EnumExcelConverter;
 import com.hk.common.core.excel.converter.NumericExcelConverter;
 import com.hk.common.core.web.domain.BaseEntity;
 import com.hk.common.core.xss.Xss;
+import com.hk.system.enums.NoticeType;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.Getter;
@@ -47,7 +50,7 @@ public class Notice extends BaseEntity {
     /**
      * 公告类型
      */
-    @Excel(name = "公告类型", converter = ExpressionExcelConverter.class, args = {"1=通知,2=公告"})
+    @Excel(name = "公告类型", converter = EnumExcelConverter.class, enumClass = NoticeType.class)
     private String noticeType;
 
     /**
@@ -59,7 +62,8 @@ public class Notice extends BaseEntity {
     /**
      * 公告状态
      */
-    @Excel(name = "公告状态", converter = ExpressionExcelConverter.class, args = {"0=正常,1=关闭"})
+    @Excel(name = "公告状态", converter = EnumExcelConverter.class, enumClass = CommonStatus.class)
+    @EnumValue(value = CommonStatus.class, useCode = true, message = "状态只能为0（启用）或1（停用）")
     private String status;
 
     /**

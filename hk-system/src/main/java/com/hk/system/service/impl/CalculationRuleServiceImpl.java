@@ -1,5 +1,7 @@
 package com.hk.system.service.impl;
 
+import com.hk.common.core.enums.CommonStatus;
+
 import com.hk.common.calculation.cache.CalculationRuleRedisCache;
 import com.hk.common.calculation.model.CalculationInputDefinition;
 import com.hk.common.calculation.model.CalculationResult;
@@ -210,7 +212,7 @@ public class CalculationRuleServiceImpl extends BaseServiceImpl<CalculationRuleM
         definition.setInputDefinitions(toInputDefinitions(request.getInputDefinitions()));
         definition.setResultType(request.getResultType());
         definition.setDecimalScale(request.getDecimalScale());
-        definition.setStatus("0");
+        definition.setStatus(CommonStatus.ENABLED.getCode());
         return toResultVo(expressionExecutor.execute(definition, request.getInput()));
     }
 
@@ -251,7 +253,7 @@ public class CalculationRuleServiceImpl extends BaseServiceImpl<CalculationRuleM
     @Override
     public void reloadEnabledRules() {
         CalculationRule query = new CalculationRule();
-        query.setStatus("0");
+        query.setStatus(CommonStatus.ENABLED.getCode());
         List<CalculationRule> rules = calculationRuleMapper.selectCalculationRuleList(query);
         Map<Long, List<CalculationRuleInput>> inputGroups = groupInputs(rules);
         List<CalculationRuleDefinition> definitions = new ArrayList<>();
@@ -316,7 +318,7 @@ public class CalculationRuleServiceImpl extends BaseServiceImpl<CalculationRuleM
                 input.setDecimalScale(2);
             }
             input.setOrderNum(index + 1);
-            input.setStatus(StringUtils.isEmpty(input.getStatus()) ? "0" : input.getStatus());
+            input.setStatus(StringUtils.isEmpty(input.getStatus()) ? CommonStatus.ENABLED.getCode() : input.getStatus());
             input.setCreateBy(username);
             inputs.add(input);
         }
@@ -330,7 +332,7 @@ public class CalculationRuleServiceImpl extends BaseServiceImpl<CalculationRuleM
      * @param inputs 输入参数集合
      */
     private void synchronizeRuleCache(CalculationRule rule, List<CalculationRuleInput> inputs) {
-        if (rule != null && "0".equals(rule.getStatus())) {
+        if (rule != null && CommonStatus.ENABLED.getCode().equals(rule.getStatus())) {
             ruleCache.put(toDefinition(rule, inputs));
         } else if (rule != null) {
             ruleCache.evict(rule.getRuleCode());

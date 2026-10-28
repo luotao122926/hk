@@ -2,6 +2,8 @@ package com.hk.workflow.service.impl;
 
 import com.hk.common.core.exception.ServiceException;
 import com.hk.workflow.convert.WorkflowBusinessDefinitionConvert;
+import jakarta.validation.Validation;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
@@ -16,6 +18,23 @@ import static org.mockito.Mockito.mock;
  * @date 2026-10-08 11:01:10
  */
 class WorkflowBusinessDefinitionServiceImplTest {
+
+    /**
+     * 验证直接调用状态修改方法时仍执行枚举校验，且拒绝空状态。
+     */
+    @Test
+    void rejectsInvalidStatusBeforeDatabaseAccess() {
+        try (var factory = Validation.buildDefaultValidatorFactory()) {
+            ReflectionTestUtils.setField(service, "validator", factory.getValidator());
+            for (String status : List.of("", "2", "启用", "ENABLED")) {
+                ServiceException error = assertThrows(ServiceException.class,
+                        () -> service.updateStatus(1L, status, 0));
+                assertTrue(error.getMessage().contains("状态只能"));
+            }
+            assertEquals("业务类型状态不能为空", assertThrows(ServiceException.class,
+                    () -> service.updateStatus(1L, null, 0)).getMessage());
+        }
+    }
 
     private WorkflowBusinessDefinitionServiceImpl service;
 

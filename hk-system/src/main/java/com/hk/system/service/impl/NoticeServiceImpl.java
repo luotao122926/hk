@@ -1,5 +1,7 @@
 package com.hk.system.service.impl;
 
+import com.hk.common.core.enums.CommonStatus;
+
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
 import com.hk.system.api.domain.dto.SystemNoticePublishDTO;
@@ -29,7 +31,7 @@ public class NoticeServiceImpl extends BaseServiceImpl<NoticeMapper, Notice, Not
     /**
      * 通知正常状态。
      */
-    private static final String NORMAL_STATUS = "0";
+    private static final String NORMAL_STATUS = CommonStatus.ENABLED.getCode();
 
     /**
      * 通知类型编码。

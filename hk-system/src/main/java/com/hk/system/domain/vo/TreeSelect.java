@@ -1,5 +1,7 @@
 package com.hk.system.domain.vo;
 
+import com.hk.common.core.enums.CommonStatus;
+
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.hk.common.core.constant.UserConstants;
 import com.hk.common.core.utils.StringUtils;
@@ -49,7 +51,7 @@ public class TreeSelect implements Serializable {
     public TreeSelect(Dept dept) {
         this.id = dept.getDeptId();
         this.label = dept.getDeptName();
-        this.disabled = StringUtils.equals(UserConstants.DEPT_DISABLE, dept.getStatus());
+        this.disabled = StringUtils.equals(CommonStatus.DISABLED.getCode(), dept.getStatus());
     }
 
     public TreeSelect(Menu menu) {

@@ -1,5 +1,8 @@
 package com.hk.system.api.domain.dto;
 
+import com.hk.common.core.enums.CommonStatus;
+import com.hk.common.core.annotation.EnumValue;
+
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.hk.common.core.web.domain.BaseDTO;
 import jakarta.validation.constraints.NotBlank;
@@ -61,4 +64,14 @@ public class DictTypeDTO extends BaseDTO {
     @Size(max = 100, message = "字典类型类型长度不能超过100个字符")
     @Pattern(regexp = "^[a-z][a-z0-9_]*$", message = "字典类型必须以字母开头，且只能够为小写字母、数字、下划线")
     private String dictType;
+    /**
+     * 获取通用启停状态，空值由业务默认值或必填约束处理。
+     *
+     * @return 启停状态编码
+     */
+    @Override
+    @EnumValue(value = CommonStatus.class, useCode = true, message = "状态只能为0（启用）或1（停用）")
+    public String getStatus() {
+        return super.getStatus();
+    }
 }

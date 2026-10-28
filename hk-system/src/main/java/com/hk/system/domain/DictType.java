@@ -3,8 +3,10 @@ package com.hk.system.domain;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.hk.common.core.annotation.EnumValue;
 import com.hk.common.core.annotation.Excel;
-import com.hk.common.core.excel.converter.ExpressionExcelConverter;
+import com.hk.common.core.enums.CommonStatus;
+import com.hk.common.core.excel.converter.EnumExcelConverter;
 import com.hk.common.core.excel.converter.NumericExcelConverter;
 import com.hk.common.core.web.domain.BaseEntity;
 import jakarta.validation.constraints.NotBlank;
@@ -53,7 +55,8 @@ public class DictType extends BaseEntity {
     /**
      * 状态
      */
-    @Excel(name = "状态", converter = ExpressionExcelConverter.class, args = {"0=正常,1=停用"})
+    @Excel(name = "状态", converter = EnumExcelConverter.class, enumClass = CommonStatus.class)
+    @EnumValue(value = CommonStatus.class, useCode = true, message = "状态只能为0（启用）或1（停用）")
     private String status;
 
     @Override

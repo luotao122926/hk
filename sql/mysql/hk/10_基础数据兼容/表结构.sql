@@ -91,75 +91,7 @@ CREATE TABLE IF NOT EXISTS `bom`
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE =utf8mb4_unicode_ci COMMENT='标准BOM数据表';
 
 -- hk.customer：客户信息表
-CREATE TABLE IF NOT EXISTS `customer`
-(
-    `id`
-    bigint
-    NOT
-    NULL
-    AUTO_INCREMENT
-    COMMENT
-    '客户标识',
-    `customer_code`
-    varchar
-(
-    64
-) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '客户编码',
-    `customer_name` varchar
-(
-    100
-) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '客户名称',
-    `customer_level` varchar
-(
-    20
-) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '客户等级',
-    `contact_phone` varchar
-(
-    32
-) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '联系方式，支持区号和手机号',
-    `address` varchar
-(
-    500
-) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '客户地址',
-    `status` char
-(
-    1
-) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '0' COMMENT '状态（0启用 1停用）',
-    `create_by` varchar
-(
-    64
-) COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '创建者',
-    `create_time` datetime DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-    `update_by` varchar
-(
-    64
-) COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '更新者',
-    `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
-    `remark` varchar
-(
-    500
-) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '备注',
-    PRIMARY KEY
-(
-    `id`
-),
-    UNIQUE KEY `uk_customer_code`
-(
-    `customer_code`
-),
-    KEY `idx_customer_name`
-(
-    `customer_name`
-),
-    KEY `idx_customer_level`
-(
-    `customer_level`
-),
-    KEY `idx_customer_status`
-(
-    `status`
-)
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE =utf8mb4_unicode_ci COMMENT='客户信息表';
+-- customer 已迁移至需求管理/表结构.sql。
 
 -- hk.equipment：设备信息表
 CREATE TABLE IF NOT EXISTS `equipment`
@@ -1198,3 +1130,50 @@ CREATE TABLE IF NOT EXISTS `warehouse`
 
 SET
 FOREIGN_KEY_CHECKS = @HK_SCHEMA_OLD_FK_CHECKS;
+
+-- 2026-10-28 新增物料仓库关系。
+CREATE TABLE IF NOT EXISTS `item_warehouse` (
+  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '关系记录标识',
+  `item_id` bigint NOT NULL COMMENT '物料标识',
+  `item_code` varchar(20) NOT NULL COMMENT '物料编码',
+  `item_name` varchar(50) DEFAULT NULL COMMENT '物料名称',
+  `warehouse_id` bigint NOT NULL COMMENT '仓库标识',
+  `warehouse_code` varchar(20) NOT NULL COMMENT '仓库编码',
+  `warehouse_name` varchar(100) DEFAULT NULL COMMENT '仓库名称',
+  `org_id` bigint DEFAULT NULL COMMENT '生产组织标识',
+  `org_code` varchar(20) DEFAULT NULL COMMENT '生产组织编码',
+  `org_name` varchar(100) DEFAULT NULL COMMENT '生产组织名称',
+  `status` char(1) NOT NULL DEFAULT '0' COMMENT '状态，0启用、1停用',
+  `create_by` varchar(64) DEFAULT '' COMMENT '创建人',
+  `create_time` datetime DEFAULT NULL COMMENT '创建时间',
+  `update_by` varchar(64) DEFAULT '' COMMENT '更新人',
+  `update_time` datetime DEFAULT NULL COMMENT '更新时间',
+  `remark` varchar(500) DEFAULT '' COMMENT '备注',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_item_warehouse` (`item_id`,`warehouse_id`),
+  KEY `idx_item_warehouse_code` (`item_code`),
+  KEY `idx_item_warehouse_warehouse` (`warehouse_id`),
+  KEY `idx_item_warehouse_org` (`org_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='物料仓库关系';
+
+-- 2026-10-28：计划地点。
+USE `hk`;
+CREATE TABLE `plan_location` (
+  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '计划地点标识',
+  `plan_location_code` varchar(20) NOT NULL COMMENT '计划地点代码',
+  `location_name` varchar(50) NOT NULL COMMENT '地点名称',
+  `location_type` varchar(20) DEFAULT NULL COMMENT '地点类型，工厂、仓或DC',
+  `org_id` bigint DEFAULT NULL COMMENT '所属组织标识',
+  `org_code` varchar(20) DEFAULT NULL COMMENT '所属组织编码，空值表示多组织挂点',
+  `org_name` varchar(50) DEFAULT NULL COMMENT '所属组织名称',
+  `enabled_flag` varchar(2) NOT NULL DEFAULT '是' COMMENT '是否启用，是或否',
+  `status` char(1) NOT NULL DEFAULT '0' COMMENT '数据状态，0启用、1停用',
+  `create_by` varchar(64) DEFAULT '' COMMENT '创建人',
+  `create_time` datetime DEFAULT NULL COMMENT '创建时间',
+  `update_by` varchar(64) DEFAULT '' COMMENT '更新人',
+  `update_time` datetime DEFAULT NULL COMMENT '更新时间',
+  `remark` varchar(500) DEFAULT '' COMMENT '备注',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_plan_location_code` (`plan_location_code`),
+  KEY `idx_plan_location_org` (`org_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='计划地点';

@@ -2,6 +2,8 @@ package com.hk.common.core.annotation;
 
 import com.hk.common.core.excel.converter.AutoExcelConverter;
 import com.hk.common.core.excel.converter.ExcelConverter;
+import com.hk.common.core.excel.converter.ExcelEnumValue;
+import com.hk.common.core.enums.BaseCodeEnum;
 import com.hk.common.core.utils.poi.ExcelHandlerAdapter;
 import org.apache.poi.ss.usermodel.HorizontalAlignment;
 import org.apache.poi.ss.usermodel.IndexedColors;
@@ -140,10 +142,23 @@ public @interface Excel {
     Class<?> handler() default ExcelHandlerAdapter.class;
 
     /**
-     * 转换器或自定义数据处理器参数。
+     * 实现基础枚举接口的映射枚举；未配置时从字段类型推断。
      *
-     * <p>转换器使用时由具体转换器解释参数，例如枚举转换器使用第一个参数
-     * 表示基础枚举完整类名，表达式转换器使用第一个参数表示编码映射表达式。</p>
+     * @return 映射枚举类型
+     */
+    Class<? extends BaseCodeEnum> enumClass() default BaseCodeEnum.class;
+
+    /**
+     * 字符串字段导入后的枚举存储形式。
+     *
+     * @return 编码或展示名称
+     */
+    ExcelEnumValue enumValue() default ExcelEnumValue.CODE;
+
+    /**
+     * 非枚举转换器及自定义数据处理器的扩展参数。
+     *
+     * @return 由具体处理器解释的参数，枚举映射使用 enumClass 和 enumValue
      */
     String[] args() default {};
 

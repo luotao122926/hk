@@ -1,6 +1,7 @@
 package com.hk.system.api.enums;
 
 import com.hk.common.core.enums.BaseCodeEnum;
+import com.hk.common.core.enums.CommonStatus;
 
 /**
  * 用户状态枚举。
@@ -13,12 +14,12 @@ public enum UserStatus implements BaseCodeEnum {
     /**
      * 正常用户。
      */
-    OK("0", "正常", "String"),
+    OK(CommonStatus.ENABLED.getCode(), "正常", "String"),
 
     /**
      * 停用用户。
      */
-    DISABLE("1", "停用", "String"),
+    DISABLE(CommonStatus.DISABLED.getCode(), "停用", "String"),
 
     /**
      * 已删除用户。

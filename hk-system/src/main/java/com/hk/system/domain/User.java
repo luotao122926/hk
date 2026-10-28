@@ -4,23 +4,25 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonFormat;
-import com.hk.common.core.annotation.Excel;
+import com.hk.common.core.annotation.EnumValue;
 import com.hk.common.core.annotation.Excel.Type;
+import com.hk.common.core.annotation.Excel;
 import com.hk.common.core.constant.UserConstants;
-import com.hk.common.core.excel.converter.ExpressionExcelConverter;
+import com.hk.common.core.enums.CommonStatus;
+import com.hk.common.core.excel.converter.EnumExcelConverter;
 import com.hk.common.core.excel.converter.NumericExcelConverter;
 import com.hk.common.core.excel.converter.TextExcelConverter;
 import com.hk.common.core.web.domain.BaseEntity;
 import com.hk.common.core.xss.Xss;
+import com.hk.system.api.enums.UserSex;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
+import java.util.Date;
 import lombok.Getter;
 import lombok.Setter;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
-
-import java.util.Date;
 
 /**
  * 用户对象 sys_user
@@ -91,7 +93,7 @@ public class User extends BaseEntity {
     /**
      * 用户性别
      */
-    @Excel(name = "用户性别", converter = ExpressionExcelConverter.class, args = {"0=男,1=女,2=未知"})
+    @Excel(name = "用户性别", converter = EnumExcelConverter.class, enumClass = UserSex.class)
     private String sex;
 
     /**
@@ -107,7 +109,8 @@ public class User extends BaseEntity {
     /**
      * 帐号状态
      */
-    @Excel(name = "帐号状态", converter = ExpressionExcelConverter.class, args = {"0=正常,1=停用"})
+    @Excel(name = "帐号状态", converter = EnumExcelConverter.class, enumClass = CommonStatus.class)
+    @EnumValue(value = CommonStatus.class, useCode = true, message = "状态只能为0（启用）或1（停用）")
     private String status;
 
     /**

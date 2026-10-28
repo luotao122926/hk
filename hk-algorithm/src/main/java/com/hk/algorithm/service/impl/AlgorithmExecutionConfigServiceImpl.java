@@ -1,5 +1,7 @@
 package com.hk.algorithm.service.impl;
 
+import com.hk.common.core.enums.CommonStatus;
+
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.hk.algorithm.domain.AlgorithmExecutionConfig;
 import com.hk.algorithm.domain.AlgorithmExecutionLog;
@@ -44,7 +46,7 @@ public class AlgorithmExecutionConfigServiceImpl
                 Wrappers.<AlgorithmExecutionConfig>lambdaQuery()
                         .eq(AlgorithmExecutionConfig::getBusinessType, businessType.getCode())
                         .eq(AlgorithmExecutionConfig::getInputType, inputType.getCode())
-                        .eq(AlgorithmExecutionConfig::getStatus, "0"));
+                        .eq(AlgorithmExecutionConfig::getStatus, CommonStatus.ENABLED.getCode()));
         if (configs.isEmpty()) {
             throw new ServiceException("未配置启用的算法执行参数: "
                     + businessType.getCode() + ":" + inputType.getCode());

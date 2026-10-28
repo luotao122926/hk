@@ -5,13 +5,13 @@ import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.hk.common.core.annotation.Excel;
-import com.hk.common.core.excel.converter.ExpressionExcelConverter;
+import com.hk.common.core.excel.converter.EnumExcelConverter;
 import com.hk.common.core.excel.converter.NumericExcelConverter;
 import com.hk.common.core.web.domain.BaseEntity;
+import com.hk.common.log.enums.BusinessStatus;
+import java.util.Date;
 import lombok.Getter;
 import lombok.Setter;
-
-import java.util.Date;
 
 /**
  * 系统访问记录表 sys_logininfor
@@ -40,7 +40,7 @@ public class Logininfor extends BaseEntity {
     /**
      * 状态 0成功 1失败
      */
-    @Excel(name = "状态", converter = ExpressionExcelConverter.class, args = {"0=成功,1=失败"})
+    @Excel(name = "状态", converter = EnumExcelConverter.class, enumClass = BusinessStatus.class)
     private String status;
 
     /**
