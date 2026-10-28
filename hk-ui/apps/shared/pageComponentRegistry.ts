@@ -21,6 +21,8 @@ const ToolsPage = defineAsyncComponent(() => import('../basic-data/src/pages/Too
 const WarehousesPage = defineAsyncComponent(() => import('../basic-data/src/pages/WarehousesPage.vue'))
 const ItemWarehousesPage = defineAsyncComponent(() => import('../basic-data/src/pages/ItemWarehousesPage.vue'))
 const PlanLocationsPage = defineAsyncComponent(() => import('../basic-data/src/pages/PlanLocationsPage.vue'))
+const PlanUnitsPage = defineAsyncComponent(() => import('../basic-data/src/pages/PlanUnitsPage.vue'))
+const PlanParametersPage = defineAsyncComponent(() => import('../basic-data/src/pages/PlanParametersPage.vue'))
 const StandardBomsPage = defineAsyncComponent(() => import('../basic-data/src/pages/StandardBomsPage.vue'))
 // 系统日志页面属于跨平台公共资源，业务平台按权限展示同一套页面组件。
 const SystemLogininforsPage = defineAsyncComponent(() => import('../system/src/pages/SystemLogininforsPage.vue'))
@@ -107,6 +109,10 @@ const pageComponents: Record<string, Component> = {
     warehouses: WarehousesPage,
     'item-warehouses': ItemWarehousesPage,
     'plan-locations': PlanLocationsPage,
+    'plan-units': PlanUnitsPage,
+    'hk-basic-data/plan-units/index': PlanUnitsPage,
+    'plan-parameters': PlanParametersPage,
+    'hk-basic-data/plan-parameters/index': PlanParametersPage,
     'hk-basic-data/plan-locations/index': PlanLocationsPage,
     'hk-basic-data/item-warehouses/index': ItemWarehousesPage,
     'warehouse-information': WarehousesPage,

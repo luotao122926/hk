@@ -3,6 +3,7 @@ package com.hk.integration.domain;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.hk.common.core.web.domain.BaseEntity;
 import com.hk.integration.enums.IntegrationDirection;
 import com.hk.integration.enums.IntegrationStatus;
 import lombok.Getter;
@@ -18,8 +19,8 @@ import java.time.LocalDateTime;
  */
 @Getter
 @Setter
-@TableName("sys_integration_log")
-public class IntegrationLogRecord {
+@TableName(value = "sys_integration_log", excludeProperty = {"createBy", "updateBy", "updateTime", "remark"})
+public class IntegrationLogRecord extends BaseEntity {
 
     /**
      * 第三方接口日志标识。
@@ -141,11 +142,6 @@ public class IntegrationLogRecord {
      * 执行耗时毫秒数。
      */
     private Long durationMs;
-
-    /**
-     * 日志创建时间。
-     */
-    private LocalDateTime createTime;
 
 }
 

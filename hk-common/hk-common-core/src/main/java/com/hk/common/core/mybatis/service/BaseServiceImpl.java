@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.extension.toolkit.SqlHelper;
 import com.github.pagehelper.PageHelper;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.mybatis.mapper.BatchMapper;
+import com.hk.common.core.web.domain.BaseEntity;
 import org.apache.ibatis.session.Configuration;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,7 +22,7 @@ import java.util.function.Supplier;
  * @author hk
  * @date 2026-10-19 16:10:44
  */
-public abstract class BaseServiceImpl<M extends BatchMapper<T>, T, V> extends ServiceImpl<M, T> {
+public abstract class BaseServiceImpl<M extends BatchMapper<T>, T extends BaseEntity, V> extends ServiceImpl<M, T> {
 
     @Autowired(required = false)
     private PermissionQueryExecutor permissionQueryExecutor;

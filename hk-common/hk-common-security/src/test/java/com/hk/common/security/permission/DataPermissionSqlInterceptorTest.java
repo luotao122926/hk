@@ -1,5 +1,7 @@
 package com.hk.common.security.permission;
 
+import com.hk.common.core.web.domain.BaseEntity;
+
 import com.baomidou.dynamic.datasource.DynamicRoutingDataSource;
 import com.baomidou.dynamic.datasource.toolkit.DynamicDataSourceContextHolder;
 import com.baomidou.mybatisplus.annotation.TableId;
@@ -1119,7 +1121,7 @@ class DataPermissionSqlInterceptorTest {
      * @date 2026-10-15 11:00:00
      */
     @TableName("item")
-    static class ItemRow {
+    static class ItemRow extends BaseEntity {
 
         /**
          * 记录标识。
