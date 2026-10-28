@@ -47,6 +47,11 @@ public class User extends BaseEntity {
     private Long deptId;
 
     /**
+     * 部门名称快照。
+     */
+    private String deptName;
+
+    /**
      * 用户账号
      */
     @Excel(name = "登录名称")
@@ -165,4 +170,5 @@ public class User extends BaseEntity {
                 .append("remark", getRemark())
                 .toString();
     }
+
 }

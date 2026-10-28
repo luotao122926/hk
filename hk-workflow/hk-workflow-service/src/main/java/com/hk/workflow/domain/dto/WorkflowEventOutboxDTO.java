@@ -26,6 +26,16 @@ public class WorkflowEventOutboxDTO extends BaseDTO {
     private Long applicationId;
 
     /**
+     * 申请业务编码快照。
+     */
+    private String applicationBusinessId;
+
+    /**
+     * 申请标题快照。
+     */
+    private String applicationTitle;
+
+    /**
      * 事件幂等标识。
      */
     @Size(max = 64, message = "事件标识不能超过64个字符")

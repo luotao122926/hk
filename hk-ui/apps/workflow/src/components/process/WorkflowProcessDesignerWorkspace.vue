@@ -67,7 +67,8 @@ watch(
         </div>
       </div>
       <div class="workflow-standard-actions">
-        <SystemButton v-if="business.extensionService" :disabled="readOnly || loading || loadFailed" data-button-access-ignore="true"
+        <SystemButton v-if="business.extensionService" :disabled="readOnly || loading || loadFailed"
+                      data-button-access-ignore="true"
                       variant="secondary" @click="refreshFields">更新业务字段
         </SystemButton>
         <SystemButton data-button-access-ignore="true" variant="secondary" @click="emit('back')">返回流程列表
@@ -102,7 +103,8 @@ watch(
                              @add-branch="addBranch"
                              @update-edges="updateEdges"
                              @update:nodes="model.nodes = $event"/>
-      <WorkflowNodePropertyPanel v-model:edges="model.edges" v-model:node="selected" :enum-service-prefix="`/${business.extensionService || 'system'}`"
+      <WorkflowNodePropertyPanel v-model:edges="model.edges" v-model:node="selected"
+                                 :enum-service-prefix="`/${business.extensionService || 'system'}`"
                                  :fields="formFields" :inert="readOnly"
                                  :nodes="model.nodes" :rules="rules"
                                  @remove="removeSelected"/>

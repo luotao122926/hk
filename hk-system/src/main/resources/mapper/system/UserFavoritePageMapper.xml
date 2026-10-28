@@ -4,9 +4,15 @@
     <resultMap id="UserFavoritePageResult" type="com.hk.system.domain.UserFavoritePage">
         <id property="favoriteId" column="favorite_id"/>
         <result property="userId" column="user_id"/>
+        <result property="userName" column="user_name"/>
+        <result property="nickName" column="nick_name"/>
         <result property="systemId" column="system_id"/>
+        <result property="systemCode" column="system_code"/>
+        <result property="systemName" column="system_name"/>
         <result property="menuId" column="menu_id"/>
+        <result property="menuName" column="menu_name"/>
         <result property="pageId" column="page_id"/>
+        <result property="pageName" column="page_name"/>
         <result property="orderNum" column="order_num"/>
         <result property="createBy" column="create_by"/>
         <result property="createTime" column="create_time"/>
@@ -18,7 +24,7 @@
     <sql id="baseColumns">
         favorite_id
         , user_id, system_id, menu_id, page_id, order_num,
-        create_by, create_time, update_by, update_time, remark
+        create_by, create_time, update_by, update_time, remark, user_name, nick_name, system_code, system_name, menu_name, page_name
     </sql>
 
     <resultMap id="UserFavoritePageVOResult" type="com.hk.system.domain.vo.UserFavoritePageVO">
@@ -38,6 +44,8 @@
         <result property="pageRouteName" column="page_route_name"/>
         <result property="pageIcon" column="page_icon"/>
         <result property="orderNum" column="order_num"/>
+        <result property="userName" column="user_name"/>
+        <result property="nickName" column="nick_name"/>
     </resultMap>
 
     <sql id="favoritePageVOColumns">
@@ -59,23 +67,41 @@
         p.component page_component,
         p.route_name page_route_name,
         p.icon page_icon,
-        f.order_num
+        f.order_num, f.user_name, f.nick_name
     </sql>
 
     <sql id="batchInsertColumns">
         user_id
         , system_id, menu_id, page_id, order_num,
-        create_by, create_time, update_by, update_time, remark
+        create_by, create_time, update_by, update_time, remark, user_name, nick_name, system_code, system_name, menu_name, page_name
     </sql>
 
     <sql id="batchInsertValues">
         <foreach collection="list" item="item" separator=",">
             (#{item.userId}, #{item.systemId}, #{item.menuId}, #{item.pageId}, #{item.orderNum},
-            #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime}, #{item.remark})
+            #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime}, #{item.remark}, #{item.userName}, #{item.nickName}, #{item.systemCode}, #{item.systemName}, #{item.menuName}, #{item.pageName})
         </foreach>
     </sql>
 
     <sql id="batchUpdateSet">
+        user_name = case favorite_id
+        <foreach collection="list" item="item">when #{item.favoriteId} then #{item.userName}</foreach>
+        end,
+        nick_name = case favorite_id
+        <foreach collection="list" item="item">when #{item.favoriteId} then #{item.nickName}</foreach>
+        end,
+        system_code = case favorite_id
+        <foreach collection="list" item="item">when #{item.favoriteId} then #{item.systemCode}</foreach>
+        end,
+        system_name = case favorite_id
+        <foreach collection="list" item="item">when #{item.favoriteId} then #{item.systemName}</foreach>
+        end,
+        menu_name = case favorite_id
+        <foreach collection="list" item="item">when #{item.favoriteId} then #{item.menuName}</foreach>
+        end,
+        page_name = case favorite_id
+        <foreach collection="list" item="item">when #{item.favoriteId} then #{item.pageName}</foreach>
+        end,
         user_id = case favorite_id
         <foreach collection="list" item="item">
             when #{item.favoriteId} then #{item.userId}

@@ -305,8 +305,8 @@ public class EasyExcelProcessor implements ExcelProcessor {
                 return null;
             }
             return LocalDate.parse(source, DateTimeFormatter.ofPattern(
-                    excel.dateFormat().isEmpty()
-                            ? "uuuu-MM-dd" : excel.dateFormat().replace("yyyy", "uuuu"))
+                            excel.dateFormat().isEmpty()
+                                    ? "uuuu-MM-dd" : excel.dateFormat().replace("yyyy", "uuuu"))
                     .withResolverStyle(ResolverStyle.STRICT));
         }
         return source;

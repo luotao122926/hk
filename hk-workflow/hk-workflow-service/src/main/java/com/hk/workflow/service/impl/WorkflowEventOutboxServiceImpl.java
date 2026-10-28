@@ -29,10 +29,7 @@ import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.time.Instant;
-import java.util.Date;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
+import java.util.*;
 
 /**
  * 工作流事件发件箱业务实现，统一负责事件创建、查询、持久化、回调投递和人工重投。
@@ -48,7 +45,6 @@ public class WorkflowEventOutboxServiceImpl extends BaseServiceImpl<WorkflowEven
      * 日志记录器。
      */
     private static final Logger LOGGER = LoggerFactory.getLogger(WorkflowEventOutboxServiceImpl.class);
-
     private final WorkflowEventOutboxConvert outboxConvert;
     private final WorkflowCallbackInvoker callbackInvoker;
     private final WorkflowOutboxProperties properties;
@@ -289,4 +285,6 @@ public class WorkflowEventOutboxServiceImpl extends BaseServiceImpl<WorkflowEven
         event.setUpdateTime(new Date());
         updateById(event);
     }
+
+
 }

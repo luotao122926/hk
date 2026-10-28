@@ -50,6 +50,10 @@ CREATE TABLE IF NOT EXISTS `sys_btn`
 (
     500
 ) DEFAULT '' COMMENT '备注',
+    `page_name` varchar
+(
+    50
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT '页面名称快照',
     PRIMARY KEY
 (
     `btn_id`
@@ -58,7 +62,7 @@ CREATE TABLE IF NOT EXISTS `sys_btn`
 (
     `page_id`
 )
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE =utf8mb4_0900_ai_ci COMMENT='按钮权限表';
+    ) ENGINE=InnoDB AUTO_INCREMENT=2336 DEFAULT CHARSET=utf8mb4 COLLATE =utf8mb4_0900_ai_ci COMMENT='按钮权限表';
 
 -- hk.sys_column：页面列定义表
 CREATE TABLE IF NOT EXISTS `sys_column`
@@ -121,6 +125,18 @@ CREATE TABLE IF NOT EXISTS `sys_column`
 (
     500
 ) DEFAULT '' COMMENT '备注',
+    `page_name` varchar
+(
+    50
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT '页面名称快照',
+    `parent_column_code` varchar
+(
+    64
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT '上级列编码快照',
+    `parent_column_name` varchar
+(
+    100
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT '上级列名称快照',
     PRIMARY KEY
 (
     `column_id`
@@ -139,7 +155,7 @@ CREATE TABLE IF NOT EXISTS `sys_column`
     `page_id`,
     `parent_id`
 )
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE =utf8mb4_0900_ai_ci COMMENT='页面列定义表';
+    ) ENGINE=InnoDB AUTO_INCREMENT=1252 DEFAULT CHARSET=utf8mb4 COLLATE =utf8mb4_0900_ai_ci COMMENT='页面列定义表';
 
 -- hk.sys_menu：菜单权限表
 CREATE TABLE IF NOT EXISTS `sys_menu`
@@ -194,11 +210,15 @@ CREATE TABLE IF NOT EXISTS `sys_menu`
 (
     500
 ) DEFAULT '' COMMENT '备注',
+    `parent_menu_name` varchar
+(
+    50
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT '上级菜单名称快照',
     PRIMARY KEY
 (
     `menu_id`
 )
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE =utf8mb4_0900_ai_ci COMMENT='菜单权限表';
+    ) ENGINE=InnoDB AUTO_INCREMENT=2087 DEFAULT CHARSET=utf8mb4 COLLATE =utf8mb4_0900_ai_ci COMMENT='菜单权限表';
 
 -- hk.sys_menu_page：菜单和页面关联表
 CREATE TABLE IF NOT EXISTS `sys_menu_page`
@@ -299,6 +319,10 @@ CREATE TABLE IF NOT EXISTS `sys_page`
 (
     500
 ) DEFAULT '' COMMENT '备注',
+    `parent_page_name` varchar
+(
+    50
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT '上级页面名称快照',
     PRIMARY KEY
 (
     `page_id`
@@ -311,7 +335,7 @@ CREATE TABLE IF NOT EXISTS `sys_page`
 (
     `status`
 )
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE =utf8mb4_0900_ai_ci COMMENT='页面信息表';
+    ) ENGINE=InnoDB AUTO_INCREMENT=2118 DEFAULT CHARSET=utf8mb4 COLLATE =utf8mb4_0900_ai_ci COMMENT='页面信息表';
 
 -- hk.sys_system：系统信息表
 CREATE TABLE IF NOT EXISTS `sys_system`

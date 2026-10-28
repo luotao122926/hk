@@ -33,7 +33,7 @@ export interface ItemRow {
     updateTime?: string
 }
 
-export type ItemQuery = {pageNum: number; pageSize: number} & Record<string, unknown>
+export type ItemQuery = { pageNum: number; pageSize: number } & Record<string, unknown>
 
 export function createEmptyItem(): ItemRow {
     return {

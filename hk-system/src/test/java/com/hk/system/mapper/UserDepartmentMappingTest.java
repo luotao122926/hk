@@ -39,7 +39,7 @@ class UserDepartmentMappingTest {
         try (Connection connection = source.getConnection(); Statement statement = connection.createStatement()) {
             statement.execute("""
                     create table sys_user (
-                        user_id bigint primary key, dept_id bigint, user_name varchar(30), user_type varchar(2),
+                        user_id bigint primary key, dept_id bigint, dept_name varchar(30), user_name varchar(30), user_type varchar(2),
                         nick_name varchar(30), email varchar(50), avatar varchar(100), phonenumber varchar(11),
                         password varchar(100), sex varchar(1), status varchar(1), del_flag varchar(1),
                         login_ip varchar(50), login_date timestamp, pwd_update_date timestamp,

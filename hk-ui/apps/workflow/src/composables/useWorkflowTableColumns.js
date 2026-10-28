@@ -1,5 +1,6 @@
-import { computed, inject } from 'vue';
-import { SYSTEM_PAGE_ACCESS_KEY } from '../../../shared/systemPageRuntime';
+import {computed, inject} from 'vue';
+import {SYSTEM_PAGE_ACCESS_KEY} from '../../../shared/systemPageRuntime';
+
 /**
  * 将工作流列表的表头与当前页面 sys_column 权限绑定。
  *
@@ -22,8 +23,10 @@ export function useWorkflowTableColumns(definitions) {
     const permittedColumnCodes = computed(() => pageAccess?.value.unrestricted
         ? definitions.map(column => column.code)
         : pageAccess?.value.columnCodes || []);
+
     function hasColumn(code) {
         return visibleColumns.value.some(column => column.code === code);
     }
-    return { pageAccess, visibleColumns, permittedColumnCodes, hasColumn };
+
+    return {pageAccess, visibleColumns, permittedColumnCodes, hasColumn};
 }

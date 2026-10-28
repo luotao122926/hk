@@ -43,8 +43,8 @@ public enum UserStatus implements BaseCodeEnum {
     /**
      * 创建用户状态。
      *
-     * @param code 状态编码
-     * @param value 状态名称
+     * @param code      状态编码
+     * @param value     状态名称
      * @param valueType 状态值类型
      */
     UserStatus(String code, String value, String valueType) {

@@ -36,6 +36,11 @@ public class PageDTO extends BaseDTO {
     private Long parentId;
 
     /**
+     * 上级页面名称快照。
+     */
+    private String parentPageName;
+
+    /**
      * 页面名称。
      */
     @NotBlank(message = "页面名称不能为空")

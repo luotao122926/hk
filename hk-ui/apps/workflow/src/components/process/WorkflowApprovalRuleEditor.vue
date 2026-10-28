@@ -60,7 +60,8 @@ function updateArray(key: string, value: string) {
                             :multiple="node.nodeType !== 'APPROVAL'" @update:model-value="updateUsers"/>
         <input v-else-if="type === 'integer'" v-model.number="node.assigneeRuleParams![key]" class="workflow-input"
                min="0" type="number">
-        <input v-else-if="type === 'string[]'" :value="(node.assigneeRuleParams?.[key] as string[] || []).join(',')" class="workflow-input"
+        <input v-else-if="type === 'string[]'" :value="(node.assigneeRuleParams?.[key] as string[] || []).join(',')"
+               class="workflow-input"
                placeholder="多个值使用逗号分隔"
                @input="updateArray(String(key), ($event.target as HTMLInputElement).value)">
         <SystemSelectField v-else-if="key === 'emptyStrategy'" v-model="node.assigneeRuleParams![key]"

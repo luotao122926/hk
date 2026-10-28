@@ -1357,11 +1357,15 @@ public void demoJobHandler() throws Exception {
 ```
 
 -
+
 依赖1：参考 [Ollama本地化部署大模型](https://www.xuxueli.com/blog/?blog=./notebook/13-AI/%E4%BD%BF%E7%94%A8Ollama%E6%9C%AC%E5%9C%B0%E5%8C%96%E9%83%A8%E7%BD%B2DeepSeek.md)
 ，执行器示例部署“qwen2.5:1.5b”模型，也可自定选择其他模型版本。
+
 -
+
 依赖2：参考 [使用DeepSeek与Dify搭建AI助手](https://www.xuxueli.com/blog/?blog=./notebook/13-AI/%E4%BD%BF%E7%94%A8DeepSeek%E4%B8%8EDify%E6%90%AD%E5%BB%BAAI%E5%8A%A9%E6%89%8B.md)
 ，执行器示例新建Dify DifyWork应用，并在开始节点添加“input”参数，可结合实际情况调整。
+
 - 依赖3：启动示例 “AI执行器” 相关配置文件说明如下：
 
 ```
@@ -3152,7 +3156,9 @@ public void execute() {
 - 1、【新增】执行器新增“任务扫描排除路径”配置项(xxl.job.executor.excludedpackage)，任务扫描时忽略指定包路径下的任务；
 - 2、【优化】执行器任务Bean扫描逻辑调整，优化懒加载Bean检测及过滤机制，避免提前初始化类问题；
 -
+
 3、【新增】合并PR-3840，执行器支持通过JobHelper获取任务触发时间戳；JobHelper组件完善，支持通过“JobHelper.getLogId/getLogDateTime/getLogFileName”方法获取执行日志相关信息；
+
 - 4、【升级】调度中心UI框架升级，统一交互组件，支持多主题、多标签与局部渲染等，升级UI组件及性能；
 - 5、【优化】调度时间轮组件强化，保障不重不漏：调度时间轮单刻度数据去重，避免极端情况下任务重复执行；时间轮转动时校验临近刻度，避免极端情况下遗漏刻度；
 - 6、【优化】调度任务锁逻辑优化，事务SQL下沉至Mapper层统一管理，并增加测试用例，提升代码可读性以及可维护性；

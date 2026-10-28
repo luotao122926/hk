@@ -36,6 +36,11 @@ public class Dept extends BaseEntity {
     private Long parentId;
 
     /**
+     * 上级部门名称快照。
+     */
+    private String parentDeptName;
+
+    /**
      * 祖级列表
      */
     private String ancestors;
@@ -100,4 +105,5 @@ public class Dept extends BaseEntity {
                 .append("updateTime", getUpdateTime())
                 .toString();
     }
+
 }

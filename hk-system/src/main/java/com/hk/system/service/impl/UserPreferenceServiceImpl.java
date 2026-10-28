@@ -1,12 +1,13 @@
 package com.hk.system.service.impl;
 
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
-import com.hk.system.domain.vo.UserPreferenceVO;
 import com.hk.system.domain.UserPreference;
+import com.hk.system.domain.vo.UserPreferenceVO;
 import com.hk.system.mapper.UserPreferenceMapper;
 import com.hk.system.service.IUserPreferenceService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
 
 /**
  * 用户个性化配置服务实现。
@@ -18,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class UserPreferenceServiceImpl
         extends BaseServiceImpl<UserPreferenceMapper, UserPreference, UserPreferenceVO>
         implements IUserPreferenceService {
+
 
     /**
      * 查询指定用户的个性化配置。
@@ -54,4 +56,6 @@ public class UserPreferenceServiceImpl
         existing.setRemark(preference.getRemark());
         return updateById(existing);
     }
+
+
 }

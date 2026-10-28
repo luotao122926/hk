@@ -142,6 +142,7 @@ CREATE TABLE IF NOT EXISTS `sys_tenant`
 (
     500
 ) DEFAULT NULL,
+    `data_source_id` bigint DEFAULT NULL COMMENT '数据源配置标识快照',
     PRIMARY KEY
 (
     `tenant_id`
@@ -159,7 +160,7 @@ CREATE TABLE IF NOT EXISTS `sys_tenant`
     `status`,
     `order_num`
 )
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE =utf8mb4_0900_ai_ci COMMENT='租户目录表';
+    ) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE =utf8mb4_0900_ai_ci COMMENT='租户目录表';
 
 SET
 FOREIGN_KEY_CHECKS = @HK_SCHEMA_OLD_FK_CHECKS;

@@ -27,6 +27,7 @@ public class WorkflowApplicationDataServiceImpl
         extends BaseServiceImpl<WorkflowApplicationDataMapper, WorkflowApplicationData, Void>
         implements IWorkflowApplicationDataService {
 
+
     /**
      * 在所属提交事务内批量保存全部数据节点。
      *
@@ -40,6 +41,15 @@ public class WorkflowApplicationDataServiceImpl
         flatten(applicationId, WorkflowPersistenceConstants.ROOT_DATA_PARENT_ID, "", nodes, operator, new Date(), rows);
         if (rows.size() > WorkflowPersistenceConstants.MAX_APPLICATION_DATA_ROWS) {
             throw new ServiceException("申请字段数据超过" + WorkflowPersistenceConstants.MAX_APPLICATION_DATA_ROWS + "条");
+        }
+        Map<Long, WorkflowApplicationData> parents = new HashMap<>();
+        rows.forEach(row -> parents.put(row.getId(), row));
+        for (WorkflowApplicationData row : rows) {
+            WorkflowApplicationData parent = parents.get(row.getParentId());
+            if (parent != null) {
+                row.setParentFieldKey(parent.getFieldKey());
+                row.setParentFieldLabel(parent.getFieldLabel());
+            }
         }
         if (baseMapper.batchInsert(rows) != rows.size()) {
             throw new ServiceException("申请字段数据保存不完整");
@@ -123,4 +133,6 @@ public class WorkflowApplicationDataServiceImpl
         }
         return List.copyOf(result);
     }
+
+
 }

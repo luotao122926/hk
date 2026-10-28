@@ -3,11 +3,11 @@ package com.hk.system.service.impl;
 import com.hk.common.core.constant.UserConstants;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
-import com.hk.system.api.domain.vo.DeptVO;
 import com.hk.common.core.text.Convert;
 import com.hk.common.core.utils.SpringUtils;
 import com.hk.common.core.utils.StringUtils;
 import com.hk.common.security.utils.SecurityUtils;
+import com.hk.system.api.domain.vo.DeptVO;
 import com.hk.system.domain.Dept;
 import com.hk.system.domain.Role;
 import com.hk.system.domain.vo.TreeSelect;
@@ -328,4 +328,6 @@ public class DeptServiceImpl extends BaseServiceImpl<DeptMapper, Dept, DeptVO> i
                 .toList());
         return node;
     }
+
+
 }

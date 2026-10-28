@@ -6,6 +6,8 @@
     <resultMap id="CalculationRuleInputResult" type="com.hk.system.domain.CalculationRuleInput">
         <id property="inputId" column="input_id"/>
         <result property="ruleId" column="rule_id"/>
+        <result property="ruleCode" column="rule_code"/>
+        <result property="ruleName" column="rule_name"/>
         <result property="inputName" column="input_name"/>
         <result property="inputLabel" column="input_label"/>
         <result property="inputType" column="input_type"/>
@@ -40,22 +42,32 @@
                create_time,
                update_by,
                update_time,
-               remark
+               remark, rule_code, rule_name
     </sql>
     <sql id="batchInsertColumns">
         rule_id
-        , input_name, input_label, input_type, decimal_scale, required_flag, default_value, order_num, status, create_by, create_time, remark
+        , input_name, input_label, input_type, decimal_scale, required_flag, default_value, order_num, status, create_by, create_time, remark, rule_code, rule_name
     </sql>
 
     <sql id="batchInsertValues">
         <foreach collection="list" item="item" separator=",">
             (#{item.ruleId}, #{item.inputName}, #{item.inputLabel}, #{item.inputType}, #{item.decimalScale},
             #{item.required}, #{item.defaultValue}, #{item.orderNum}, #{item.status}, #{item.createBy},
-            current_timestamp, #{item.remark})
+            current_timestamp, #{item.remark}, #{item.ruleCode}, #{item.ruleName})
         </foreach>
     </sql>
 
     <sql id="batchUpdateSet">
+        rule_code = case input_id
+        <foreach collection="list" item="item">
+            when #{item.inputId} then #{item.ruleCode}
+        </foreach>
+        end,
+        rule_name = case input_id
+        <foreach collection="list" item="item">
+            when #{item.inputId} then #{item.ruleName}
+        </foreach>
+        end,
         rule_id = case input_id
         <foreach collection="list" item="item">
             when #{item.inputId} then #{item.ruleId}

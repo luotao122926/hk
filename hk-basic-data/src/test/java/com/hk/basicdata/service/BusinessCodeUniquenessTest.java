@@ -78,8 +78,8 @@ class BusinessCodeUniquenessTest {
     /**
      * 原编码不变时跳过校验，新编码可用时更新，已占用时拒绝更新。
      *
-     * @param code 提交的物料代码
-     * @param unique 新编码是否可用
+     * @param code       提交的物料代码
+     * @param unique     新编码是否可用
      * @param successful 是否应更新成功
      */
     @ParameterizedTest
@@ -111,9 +111,9 @@ class BusinessCodeUniquenessTest {
     /**
      * 组合编码中任意字段变更都重新校验，原字段组合不变时跳过。
      *
-     * @param lineCode 产线编码
-     * @param orgCode 组织编码
-     * @param unique 新组合是否可用
+     * @param lineCode   产线编码
+     * @param orgCode    组织编码
+     * @param unique     新组合是否可用
      * @param successful 是否应更新成功
      */
     @ParameterizedTest

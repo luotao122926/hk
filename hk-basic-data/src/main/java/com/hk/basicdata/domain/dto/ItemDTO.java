@@ -1,18 +1,19 @@
 package com.hk.basicdata.domain.dto;
 
-import com.hk.basicdata.api.enums.MaterialCategory;
+import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.hk.basicdata.api.enums.ItemMakeOrBuy;
-import lombok.Getter;
-import lombok.Setter;
-import java.time.LocalDate;
-import java.math.BigDecimal;
-import com.hk.common.core.web.domain.BaseDTO;
+import com.hk.basicdata.api.enums.MaterialCategory;
 import com.hk.common.core.annotation.EnumValue;
 import com.hk.common.core.enums.YesOrNo;
+import com.hk.common.core.web.domain.BaseDTO;
 import jakarta.validation.constraints.*;
-import com.fasterxml.jackson.annotation.JsonIgnore;
+import lombok.Getter;
+import lombok.Setter;
 import org.springframework.format.annotation.DateTimeFormat;
-import com.fasterxml.jackson.annotation.JsonFormat;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
 
 /**
  * 物料主数据请求对象。
@@ -47,6 +48,11 @@ public class ItemDTO extends BaseDTO {
      * 产品组标识。
      */
     private String productFamilyId;
+
+    /**
+     * 产品组编码快照。
+     */
+    private String productFamilyCode;
 
     /**
      * 产品组名称查询条件。
@@ -193,4 +199,5 @@ public class ItemDTO extends BaseDTO {
     public boolean isMaintenancePeriodValid() {
         return maintainValidFrom == null || maintainValidTo == null || !maintainValidTo.isBefore(maintainValidFrom);
     }
+
 }

@@ -27,6 +27,11 @@ public class ItemSubstituteDTO extends BaseDTO {
     private Long id;
 
     /**
+     * 主物料标识快照。
+     */
+    private Long primaryItemId;
+
+    /**
      * 主物料代码。
      */
     @NotBlank(message = "主物料代码不能为空")
@@ -34,11 +39,26 @@ public class ItemSubstituteDTO extends BaseDTO {
     private String primaryItemCode;
 
     /**
+     * 主物料名称快照。
+     */
+    private String primaryItemName;
+
+    /**
+     * 替代物料标识快照。
+     */
+    private Long substituteItemId;
+
+    /**
      * 替代物料代码。
      */
     @NotBlank(message = "替代物料代码不能为空")
     @Size(max = 20, message = "替代物料代码不能超过20个字符")
     private String substituteItemCode;
+
+    /**
+     * 替代物料名称快照。
+     */
+    private String substituteItemName;
 
     /**
      * 优先序，数值越小越优先。

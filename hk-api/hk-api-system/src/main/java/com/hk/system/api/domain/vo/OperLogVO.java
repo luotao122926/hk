@@ -15,6 +15,7 @@ import java.util.Date;
 @Getter
 @Setter
 public class OperLogVO extends BaseVO {
+
     /**
      * 操作日志标识。
      */

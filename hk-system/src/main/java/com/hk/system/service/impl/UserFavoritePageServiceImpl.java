@@ -3,10 +3,10 @@ package com.hk.system.service.impl;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
 import com.hk.system.api.model.PermissionResource;
-import com.hk.system.domain.UserFavoritePage;
+import com.hk.system.domain.*;
 import com.hk.system.domain.dto.UserFavoritePageDTO;
 import com.hk.system.domain.vo.UserFavoritePageVO;
-import com.hk.system.mapper.UserFavoritePageMapper;
+import com.hk.system.mapper.*;
 import com.hk.system.service.IUserFavoritePageService;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
@@ -25,6 +25,7 @@ import java.util.Set;
 public class UserFavoritePageServiceImpl
         extends BaseServiceImpl<UserFavoritePageMapper, UserFavoritePage, UserFavoritePageVO>
         implements IUserFavoritePageService {
+
 
     /**
      * 用户页面收藏数据访问接口。
@@ -185,4 +186,6 @@ public class UserFavoritePageServiceImpl
     private String pageKey(Long systemId, Long menuId, Long pageId) {
         return systemId + ":" + menuId + ":" + pageId;
     }
+
+
 }

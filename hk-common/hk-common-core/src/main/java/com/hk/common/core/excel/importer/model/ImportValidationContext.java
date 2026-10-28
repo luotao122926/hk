@@ -11,14 +11,29 @@ import java.util.Map;
  */
 public class ImportValidationContext<T> {
 
+    /**
+     * 当前导入行号。
+     */
     private final int rowNum;
 
+    /**
+     * 是否支持更新已有数据。
+     */
     private final boolean updateSupport;
 
+    /**
+     * 操作人员账号。
+     */
     private final String operName;
 
+    /**
+     * 当前批次导入数据。
+     */
     private final List<T> dataList;
 
+    /**
+     * 导入校验共享属性。
+     */
     private final Map<String, Object> attributes;
 
     public ImportValidationContext(int rowNum, boolean updateSupport, String operName, List<T> dataList,

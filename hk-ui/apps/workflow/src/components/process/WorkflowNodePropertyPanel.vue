@@ -39,7 +39,8 @@ const branchNode = computed(() => node.value?.gatewayRole === 'ROUTE' ? props.no
           v-if="branchNode && ['CONDITION', 'PARALLEL'].includes(node.nodeType) && node.gatewayRole !== 'JOIN'"
           v-model:edges="edges"
           :enum-service-prefix="enumServicePrefix" :fields="fields"
-          :node="branchNode" :nodes="nodes" :selected-edge-id="node.gatewayRole === 'ROUTE' ? node.branchEdgeId : undefined"/>
+          :node="branchNode" :nodes="nodes"
+          :selected-edge-id="node.gatewayRole === 'ROUTE' ? node.branchEdgeId : undefined"/>
       <template v-if="approvalNode">
         <label v-if="node.nodeType === 'COUNTERSIGN'" class="workflow-field"><span>会签方式</span>
           <SystemSelectField v-model="node.approvalMode"

@@ -221,7 +221,8 @@ function routePriority(node: WorkflowProcessNode) {
     <div ref="canvasRef" :class="{'workflow-process-canvas--drop-active': dropActive}" class="workflow-process-canvas"
          @dragenter="activateDrop" @dragover="activateDrop" @drop="dropNode" @pointercancel="endDrag"
          @pointermove="drag" @pointerup="endDrag" @scroll="menu = null" @dragleave.self="dropActive = false">
-      <div :style="{width: `${bounds.width * scale}px`, height: `${bounds.height * scale}px`}" class="workflow-process-space"
+      <div :style="{width: `${bounds.width * scale}px`, height: `${bounds.height * scale}px`}"
+           class="workflow-process-space"
            data-button-access-managed>
         <div :style="{width: `${bounds.width}px`, height: `${bounds.height}px`, transform: `scale(${scale})`}"
              class="workflow-process-stage">
@@ -236,16 +237,19 @@ function routePriority(node: WorkflowProcessNode) {
           </svg>
           <template v-if="!readOnly">
             <button v-for="connection in connections"
-                    :key="`insert-${connection.edge.source}-${connection.edge.target}`" :aria-label="`在${nodeMap.get(connection.edge.source)?.label}之后插入节点`"
+                    :key="`insert-${connection.edge.source}-${connection.edge.target}`"
+                    :aria-label="`在${nodeMap.get(connection.edge.source)?.label}之后插入节点`"
                     :style="{left: `${connection.x}px`, top: `${connection.y}px`}"
                     class="workflow-connection-add"
                     @click.stop="openMenu($event, connection.index)">＋
             </button>
           </template>
-          <article v-for="(node, index) in nodes" :key="node.nodeId" :aria-label="overview ? `${node.label}，${progress?.[node.nodeId]?.label || ''}，${progress?.[node.nodeId]?.participants || ''}` : undefined"
+          <article v-for="(node, index) in nodes" :key="node.nodeId"
+                   :aria-label="overview ? `${node.label}，${progress?.[node.nodeId]?.label || ''}，${progress?.[node.nodeId]?.participants || ''}` : undefined"
                    :class="[`workflow-process-node--${node.nodeType.toLowerCase()}`, `workflow-process-node--${node.gatewayRole?.toLowerCase() || 'task'}`, {'workflow-process-node--selected': selectedIndex === index}, overview && `workflow-process-node--${progress?.[node.nodeId]?.state.toLowerCase()}`]"
                    :role="overview ? 'group' : 'button'"
-                   :style="{left: `${position(node).x}px`, top: `${position(node).y}px`, height: `${nodeHeight(node)}px`}" :tabindex="overview ? -1 : 0"
+                   :style="{left: `${position(node).x}px`, top: `${position(node).y}px`, height: `${nodeHeight(node)}px`}"
+                   :tabindex="overview ? -1 : 0"
                    class="workflow-process-node"
                    @click="selectNode(index, node)" @pointerdown="beginDrag($event, node)"
                    @keydown.enter="selectNode(index, node)">

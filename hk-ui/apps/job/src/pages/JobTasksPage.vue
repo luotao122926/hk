@@ -265,7 +265,8 @@ onMounted(load)
       <p v-if="formError" class="system-dialog-error">{{ formError }}</p>
       <div class="system-dialog-grid">
         <label class="system-dialog-field" data-column-code="jobGroup"><span>执行器</span>
-          <SystemPagedSelectField :clearable="false" :disabled="executorOptions.loading.value" :has-more="executorOptions.hasMore.value"
+          <SystemPagedSelectField :clearable="false" :disabled="executorOptions.loading.value"
+                                  :has-more="executorOptions.hasMore.value"
                                   :loading-more="executorOptions.loadingMore.value"
                                   :model-value="executorId"
                                   :options="executorOptions.options.value" placeholder="请选择执行器"

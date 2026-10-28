@@ -31,6 +31,11 @@ public class TenantVO {
     private String tenantName;
 
     /**
+     * 数据源配置标识快照。
+     */
+    private Long dataSourceId;
+
+    /**
      * 关联的数据源键。
      */
     private String dataSourceKey;
@@ -69,4 +74,5 @@ public class TenantVO {
      * 备注信息。
      */
     private String remark;
+
 }

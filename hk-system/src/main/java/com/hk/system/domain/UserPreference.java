@@ -30,6 +30,16 @@ public class UserPreference extends BaseEntity {
     private Long userId;
 
     /**
+     * 用户账号快照。
+     */
+    private String userName;
+
+    /**
+     * 用户名称快照。
+     */
+    private String nickName;
+
+    /**
      * 配置键。
      */
     private String preferenceKey;
@@ -38,4 +48,5 @@ public class UserPreference extends BaseEntity {
      * 配置值。
      */
     private String preferenceValue;
+
 }

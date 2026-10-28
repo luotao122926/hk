@@ -41,12 +41,26 @@ public interface OrganizationDirectoryPort {
     /**
      * 有效组织人员。
      *
-     * @param userId       用户标识
-     * @param userName     用户账号
-     * @param displayName  用户名称
-     * @param departmentId 部门标识
+     * @param userId         用户标识
+     * @param userName       用户账号
+     * @param displayName    用户名称
+     * @param departmentId   部门标识
+     * @param departmentName 部门名称
      * @author hk
      */
-    record OrganizationUser(String userId, String userName, String displayName, String departmentId) {
+    record OrganizationUser(String userId, String userName, String displayName, String departmentId,
+                            String departmentName) {
+
+        /**
+         * 创建不携带部门名称的人员投影。
+         *
+         * @param userId       用户标识
+         * @param userName     用户账号
+         * @param displayName  用户名称
+         * @param departmentId 部门标识
+         */
+        public OrganizationUser(String userId, String userName, String displayName, String departmentId) {
+            this(userId, userName, displayName, departmentId, null);
+        }
     }
 }

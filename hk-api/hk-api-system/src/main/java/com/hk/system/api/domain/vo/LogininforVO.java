@@ -15,6 +15,7 @@ import java.util.Date;
 @Getter
 @Setter
 public class LogininforVO extends BaseVO {
+
     /**
      * 登录日志标识。
      */

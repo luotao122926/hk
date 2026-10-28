@@ -28,6 +28,11 @@ public class UserVO extends BaseVO {
     private Long deptId;
 
     /**
+     * 部门名称。
+     */
+    private String deptName;
+
+    /**
      * 用户账号。
      */
     private String userName;
@@ -116,4 +121,6 @@ public class UserVO extends BaseVO {
      * 当前角色标识。
      */
     private Long roleId;
+
 }
+

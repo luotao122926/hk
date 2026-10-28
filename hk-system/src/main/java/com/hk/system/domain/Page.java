@@ -32,6 +32,11 @@ public class Page extends BaseEntity {
     private Long parentId;
 
     /**
+     * 上级页面名称快照。
+     */
+    private String parentPageName;
+
+    /**
      * 页面名称。
      */
     @Excel(name = "页面名称")

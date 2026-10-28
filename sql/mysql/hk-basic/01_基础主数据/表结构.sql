@@ -42,10 +42,6 @@ CREATE TABLE IF NOT EXISTS `bom`
     18,
     6
 ) NOT NULL COMMENT '数量',
-    `virtual_part` char
-(
-    1
-) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '0' COMMENT '是否虚拟件（0否 1是）',
     `version` varchar
 (
     64
@@ -68,6 +64,8 @@ CREATE TABLE IF NOT EXISTS `bom`
 (
     500
 ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '备注',
+    `material_id` bigint DEFAULT NULL COMMENT '物料标识快照',
+    `parent_material_id` bigint DEFAULT NULL COMMENT '父件物料标识快照',
     PRIMARY KEY
 (
     `id`
@@ -239,54 +237,301 @@ CREATE TABLE IF NOT EXISTS `equipment`
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE =utf8mb4_unicode_ci ROW_FORMAT= DYNAMIC COMMENT='设备信息表';
 
 -- hk-basic.item：物料主数据表
-CREATE TABLE IF NOT EXISTS `item` (
-  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '物料标识',
-  `item_code` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '物料代码',
-  `item_name` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '物料名称',
-  `product_family_id` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '产品组标识',
-  `item_category` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '物料类别（成品/半成品/原材料）',
-  `uom` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '计量单位字典编码',
-  `make_or_buy` varchar(2) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '自制' COMMENT '获取方式（采购/自制）',
-  `mfg_lead_time_days` decimal(9,0) NOT NULL DEFAULT '0' COMMENT '制造周期（整数天）',
-  `pur_lead_time_days` decimal(9,0) NOT NULL DEFAULT '0' COMMENT '采购周期（整数天）',
-  `maintain_valid_from` date DEFAULT NULL COMMENT '维护有效期起',
-  `maintain_valid_to` date DEFAULT NULL COMMENT '维护有效期止',
-  `substitute_flag` varchar(2) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '否' COMMENT '替代标识（是/否）',
-  `shelf_life` varchar(2) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '保质期（最多两字符）',
-  `enabled_flag` varchar(2) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '是' COMMENT '是否启用（是/否）',
-  `phantom_flag` tinyint(1) NOT NULL DEFAULT '0' COMMENT '虚拟件',
-  `packaging_flag` tinyint(1) NOT NULL DEFAULT '0' COMMENT '包装类型标识',
-  `critical_item_flag` tinyint(1) NOT NULL DEFAULT '0' COMMENT '关键物料',
-  `expiry_cost_rate` decimal(5,4) DEFAULT NULL COMMENT '过期成本率（元/件·天）',
-  `unit_cost` decimal(20,4) DEFAULT NULL COMMENT '单位生产成本（元/件）',
-  `status` char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '0' COMMENT '状态（0启用 1停用）',
-  `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '创建者',
-  `create_time` datetime DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-  `update_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '更新者',
-  `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
-  `remark` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '备注',
-  PRIMARY KEY (`id`) USING BTREE,
-  UNIQUE KEY `uk_item_code` (`item_code`) USING BTREE,
-  KEY `idx_item_family_id` (`product_family_id`) USING BTREE,
-  KEY `idx_item_category` (`item_category`) USING BTREE,
-  KEY `idx_item_status` (`status`) USING BTREE,
-  CONSTRAINT `chk_item_category` CHECK ((`item_category` in (_utf8mb4'成品',_utf8mb4'半成品',_utf8mb4'原材料'))),
-  CONSTRAINT `chk_item_code` CHECK ((char_length(trim(`item_code`)) > 0)),
-  CONSTRAINT `chk_item_critical` CHECK ((`critical_item_flag` in (0,1))),
-  CONSTRAINT `chk_item_enabled` CHECK ((`enabled_flag` in (_utf8mb4'是',_utf8mb4'否'))),
-  CONSTRAINT `chk_item_expiry_cost` CHECK (((`expiry_cost_rate` is null) or (`expiry_cost_rate` >= 0))),
-  CONSTRAINT `chk_item_family` CHECK ((char_length(trim(`product_family_id`)) > 0)),
-  CONSTRAINT `chk_item_make_buy` CHECK ((`make_or_buy` in (_utf8mb4'采购',_utf8mb4'自制'))),
-  CONSTRAINT `chk_item_mfg_days` CHECK ((`mfg_lead_time_days` >= 0)),
-  CONSTRAINT `chk_item_name` CHECK ((char_length(trim(`item_name`)) > 0)),
-  CONSTRAINT `chk_item_packaging` CHECK ((`packaging_flag` in (0,1))),
-  CONSTRAINT `chk_item_period` CHECK (((`maintain_valid_to` is null) or (`maintain_valid_from` is null) or (`maintain_valid_to` >= `maintain_valid_from`))),
-  CONSTRAINT `chk_item_phantom` CHECK ((`phantom_flag` in (0,1))),
-  CONSTRAINT `chk_item_pur_days` CHECK ((`pur_lead_time_days` >= 0)),
-  CONSTRAINT `chk_item_substitute` CHECK ((`substitute_flag` in (_utf8mb4'是',_utf8mb4'否'))),
-  CONSTRAINT `chk_item_unit_cost` CHECK (((`unit_cost` is null) or (`unit_cost` >= 0))),
-  CONSTRAINT `chk_item_uom` CHECK ((char_length(trim(`uom`)) > 0))
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=DYNAMIC COMMENT='物料主数据表';
+CREATE TABLE IF NOT EXISTS `item`
+(
+    `id`
+    bigint
+    NOT
+    NULL
+    AUTO_INCREMENT
+    COMMENT
+    '物料标识',
+    `item_code`
+    varchar
+(
+    20
+) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '物料代码',
+    `item_name` varchar
+(
+    50
+) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '物料名称',
+    `product_family_id` varchar
+(
+    20
+) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '产品组标识',
+    `item_category` varchar
+(
+    20
+) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '物料类别（成品/半成品/原材料）',
+    `uom` varchar
+(
+    20
+) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '计量单位字典编码',
+    `make_or_buy` varchar
+(
+    2
+) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '自制' COMMENT '获取方式（采购/自制）',
+    `mfg_lead_time_days` decimal
+(
+    9,
+    0
+) NOT NULL DEFAULT '0' COMMENT '制造周期（整数天）',
+    `pur_lead_time_days` decimal
+(
+    9,
+    0
+) NOT NULL DEFAULT '0' COMMENT '采购周期（整数天）',
+    `maintain_valid_from` date DEFAULT NULL COMMENT '维护有效期起',
+    `maintain_valid_to` date DEFAULT NULL COMMENT '维护有效期止',
+    `substitute_flag` varchar
+(
+    2
+) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '否' COMMENT '替代标识（是/否）',
+    `shelf_life` varchar
+(
+    2
+) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '保质期（最多两字符）',
+    `enabled_flag` varchar
+(
+    2
+) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '是' COMMENT '是否启用（是/否）',
+    `phantom_flag` tinyint
+(
+    1
+) NOT NULL DEFAULT '0' COMMENT '虚拟件',
+    `packaging_flag` tinyint
+(
+    1
+) NOT NULL DEFAULT '0' COMMENT '包装类型标识',
+    `critical_item_flag` tinyint
+(
+    1
+) NOT NULL DEFAULT '0' COMMENT '关键物料',
+    `expiry_cost_rate` decimal
+(
+    5,
+    4
+) DEFAULT NULL COMMENT '过期成本率（元/件·天）',
+    `unit_cost` decimal
+(
+    20,
+    4
+) DEFAULT NULL COMMENT '单位生产成本（元/件）',
+    `status` char
+(
+    1
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '0' COMMENT '状态（0启用 1停用）',
+    `create_by` varchar
+(
+    64
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '创建者',
+    `create_time` datetime DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    `update_by` varchar
+(
+    64
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '更新者',
+    `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    `remark` varchar
+(
+    500
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '备注',
+    `product_family_code` varchar
+(
+    20
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '产品组编码快照',
+    `product_family_name` varchar
+(
+    50
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '产品组名称快照',
+    PRIMARY KEY
+(
+    `id`
+)
+                                                     USING BTREE,
+    UNIQUE KEY `uk_item_code`
+(
+    `item_code`
+)
+                                                     USING BTREE,
+    KEY `idx_item_family_id`
+(
+    `product_family_id`
+)
+                                                     USING BTREE,
+    KEY `idx_item_category`
+(
+    `item_category`
+)
+                                                     USING BTREE,
+    KEY `idx_item_status`
+(
+    `status`
+)
+                                                     USING BTREE,
+    CONSTRAINT `chk_item_category` CHECK
+(
+    (
+    `item_category`
+    in
+(
+    _utf8mb4
+    '成品',
+    _utf8mb4
+    '半成品',
+    _utf8mb4
+    '原材料'
+))),
+    CONSTRAINT `chk_item_code` CHECK
+(
+    (
+    char_length (
+    trim
+(
+    `item_code`
+)) > 0)),
+    CONSTRAINT `chk_item_critical` CHECK
+(
+    (
+    `critical_item_flag`
+    in
+(
+    0,
+    1
+))),
+    CONSTRAINT `chk_item_enabled` CHECK
+(
+    (
+    `enabled_flag`
+    in
+(
+    _utf8mb4
+    '是',
+    _utf8mb4
+    '否'
+))),
+    CONSTRAINT `chk_item_expiry_cost` CHECK
+(
+    (
+(
+    `expiry_cost_rate`
+    is
+    null
+) or
+(
+    `expiry_cost_rate`
+    >=
+    0
+))),
+    CONSTRAINT `chk_item_family` CHECK
+(
+    (
+    char_length (
+    trim
+(
+    `product_family_id`
+)) > 0)),
+    CONSTRAINT `chk_item_make_buy` CHECK
+(
+    (
+    `make_or_buy`
+    in
+(
+    _utf8mb4
+    '采购',
+    _utf8mb4
+    '自制'
+))),
+    CONSTRAINT `chk_item_mfg_days` CHECK
+(
+(
+    `mfg_lead_time_days`
+    >=
+    0
+)),
+    CONSTRAINT `chk_item_name` CHECK
+(
+    (
+    char_length (
+    trim
+(
+    `item_name`
+)) > 0)),
+    CONSTRAINT `chk_item_packaging` CHECK
+(
+    (
+    `packaging_flag`
+    in
+(
+    0,
+    1
+))),
+    CONSTRAINT `chk_item_period` CHECK
+(
+    (
+(
+    `maintain_valid_to`
+    is
+    null
+) or
+(
+    `maintain_valid_from`
+    is
+    null
+) or
+(
+    `maintain_valid_to`
+    >=
+    `maintain_valid_from`
+))),
+    CONSTRAINT `chk_item_phantom` CHECK
+(
+    (
+    `phantom_flag`
+    in
+(
+    0,
+    1
+))),
+    CONSTRAINT `chk_item_pur_days` CHECK
+(
+(
+    `pur_lead_time_days`
+    >=
+    0
+)),
+    CONSTRAINT `chk_item_substitute` CHECK
+(
+    (
+    `substitute_flag`
+    in
+(
+    _utf8mb4
+    '是',
+    _utf8mb4
+    '否'
+))),
+    CONSTRAINT `chk_item_unit_cost` CHECK
+(
+    (
+(
+    `unit_cost`
+    is
+    null
+) or
+(
+    `unit_cost`
+    >=
+    0
+))),
+    CONSTRAINT `chk_item_uom` CHECK
+(
+    (
+    char_length (
+    trim
+(
+    `uom`
+)) > 0))
+    ) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE =utf8mb4_unicode_ci ROW_FORMAT= DYNAMIC COMMENT='物料主数据表';
 
 -- hk-basic.item_specification：物料规格表
 CREATE TABLE IF NOT EXISTS `item_specification`
@@ -368,37 +613,156 @@ CREATE TABLE IF NOT EXISTS `item_specification`
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE =utf8mb4_unicode_ci ROW_FORMAT= DYNAMIC COMMENT='物料规格表';
 
 -- hk-basic.item_substitute：替代料数据
-CREATE TABLE IF NOT EXISTS `item_substitute` (
-  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '替代关系标识',
-  `primary_item_code` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '主物料代码',
-  `substitute_item_code` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '替代物料代码',
-  `effective_from` date DEFAULT NULL COMMENT '生效日期',
-  `status` char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '0' COMMENT '状态（0启用 1停用）',
-  `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '创建者',
-  `create_time` datetime DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-  `update_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '更新者',
-  `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
-  `remark` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '备注',
-  `alt_priority` decimal(2,0) NOT NULL DEFAULT '1' COMMENT '优先序，数值越小越优先',
-  `draw_qty` decimal(9,4) NOT NULL DEFAULT '1.0000' COMMENT '用量比例，大于0',
-  `dmd_usage_rule` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '需求用法编码',
-  `effective_to` date DEFAULT NULL COMMENT '失效日期',
-  `enabled_flag` varchar(2) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '是' COMMENT '是否启用：是、否',
-  `sub_extra_cost` decimal(20,4) DEFAULT NULL COMMENT '替代附加成本（元/件）',
-  PRIMARY KEY (`id`) USING BTREE,
-  UNIQUE KEY `uk_item_substitute_relation` (`primary_item_code`,`substitute_item_code`),
-  KEY `idx_item_substitute_status` (`status`) USING BTREE,
-  KEY `idx_item_substitute_target` (`substitute_item_code`),
-  KEY `idx_item_substitute_effective` (`effective_from`,`effective_to`),
-  CONSTRAINT `chk_substitute_dates` CHECK (((`effective_to` is null) or (`effective_from` is null) or (`effective_to` >= `effective_from`))),
-  CONSTRAINT `chk_substitute_different` CHECK ((`primary_item_code` <> `substitute_item_code`)),
-  CONSTRAINT `chk_substitute_draw_qty` CHECK ((`draw_qty` > 0)),
-  CONSTRAINT `chk_substitute_enabled` CHECK ((`enabled_flag` in (_utf8mb4'是',_utf8mb4'否'))),
-  CONSTRAINT `chk_substitute_priority` CHECK ((`alt_priority` between 0 and 99))
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=DYNAMIC COMMENT='物料替代料关系表';
+CREATE TABLE IF NOT EXISTS `item_substitute`
+(
+    `id`
+    bigint
+    NOT
+    NULL
+    AUTO_INCREMENT
+    COMMENT
+    '替代关系标识',
+    `primary_item_code`
+    varchar
+(
+    20
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '主物料代码',
+    `substitute_item_code` varchar
+(
+    20
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '替代物料代码',
+    `effective_from` date DEFAULT NULL COMMENT '生效日期',
+    `status` char
+(
+    1
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '0' COMMENT '状态（0启用 1停用）',
+    `create_by` varchar
+(
+    64
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '创建者',
+    `create_time` datetime DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    `update_by` varchar
+(
+    64
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '更新者',
+    `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    `remark` varchar
+(
+    500
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '备注',
+    `alt_priority` decimal
+(
+    2,
+    0
+) NOT NULL DEFAULT '1' COMMENT '优先序，数值越小越优先',
+    `draw_qty` decimal
+(
+    9,
+    4
+) NOT NULL DEFAULT '1.0000' COMMENT '用量比例，大于0',
+    `dmd_usage_rule` varchar
+(
+    20
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '需求用法编码',
+    `effective_to` date DEFAULT NULL COMMENT '失效日期',
+    `enabled_flag` varchar
+(
+    2
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '是' COMMENT '是否启用：是、否',
+    `sub_extra_cost` decimal
+(
+    20,
+    4
+) DEFAULT NULL COMMENT '替代附加成本（元/件）',
+    `primary_item_id` bigint DEFAULT NULL COMMENT '主物料标识快照',
+    `primary_item_name` varchar
+(
+    50
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '主物料名称快照',
+    `substitute_item_id` bigint DEFAULT NULL COMMENT '替代物料标识快照',
+    `substitute_item_name` varchar
+(
+    50
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '替代物料名称快照',
+    PRIMARY KEY
+(
+    `id`
+)
+                                                     USING BTREE,
+    UNIQUE KEY `uk_item_substitute_relation`
+(
+    `primary_item_code`,
+    `substitute_item_code`
+),
+    KEY `idx_item_substitute_status`
+(
+    `status`
+)
+                                                     USING BTREE,
+    KEY `idx_item_substitute_target`
+(
+    `substitute_item_code`
+),
+    KEY `idx_item_substitute_effective`
+(
+    `effective_from`,
+    `effective_to`
+),
+    CONSTRAINT `chk_substitute_dates` CHECK
+(
+    (
+(
+    `effective_to`
+    is
+    null
+) or
+(
+    `effective_from`
+    is
+    null
+) or
+(
+    `effective_to`
+    >=
+    `effective_from`
+))),
+    CONSTRAINT `chk_substitute_different` CHECK
+(
+(
+    `primary_item_code`
+    <>
+    `substitute_item_code`
+)),
+    CONSTRAINT `chk_substitute_draw_qty` CHECK
+(
+(
+    `draw_qty` >
+    0
+)),
+    CONSTRAINT `chk_substitute_enabled` CHECK
+(
+    (
+    `enabled_flag`
+    in
+(
+    _utf8mb4
+    '是',
+    _utf8mb4
+    '否'
+))),
+    CONSTRAINT `chk_substitute_priority` CHECK
+(
+(
+    `alt_priority`
+    between
+    0
+    and
+    99
+))
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE =utf8mb4_unicode_ci ROW_FORMAT= DYNAMIC COMMENT='物料替代料关系表';
 
--- hk-basic.organization：组织信息表
-CREATE TABLE IF NOT EXISTS `organization`
+-- hk-basic.production_org：生产组织
+CREATE TABLE IF NOT EXISTS `production_org`
 (
     `id`
     bigint
@@ -410,13 +774,130 @@ CREATE TABLE IF NOT EXISTS `organization`
     `org_code`
     varchar
 (
-    64
+    20
 ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '组织代码',
     `org_name` varchar
 (
-    100
+    50
 ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '组织名称',
-    `parent_id` bigint NOT NULL DEFAULT '0' COMMENT '上级组织标识，0表示根组织',
+    `status` char
+(
+    1
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '0' COMMENT '状态（0启用 1停用）',
+    `create_by` varchar
+(
+    64
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '创建者',
+    `create_time` datetime DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    `update_by` varchar
+(
+    64
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '更新者',
+    `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    `remark` varchar
+(
+    500
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '备注',
+    `parent_org_code` varchar
+(
+    20
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '上级组织编码',
+    `org_level` decimal
+(
+    2,
+    0
+) NOT NULL DEFAULT '1' COMMENT '组织层级',
+    `enabled_flag` varchar
+(
+    2
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '是' COMMENT '是否启用',
+    `parent_org_id` bigint DEFAULT NULL COMMENT '上级组织标识快照',
+    `parent_org_name` varchar
+(
+    50
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '上级组织名称快照',
+    PRIMARY KEY
+(
+    `id`
+)
+                                                     USING BTREE,
+    UNIQUE KEY `uk_organization_org_code`
+(
+    `org_code`
+)
+                                                     USING BTREE,
+    KEY `idx_organization_status`
+(
+    `status`
+)
+                                                     USING BTREE,
+    KEY `idx_production_org_parent_code`
+(
+    `parent_org_code`
+),
+    CONSTRAINT `chk_production_org_enabled` CHECK
+(
+    (
+    `enabled_flag`
+    in
+(
+    _utf8mb4
+    '是',
+    _utf8mb4
+    '否'
+))),
+    CONSTRAINT `chk_production_org_level` CHECK
+(
+(
+    `org_level`
+    between
+    1
+    and
+    99
+)),
+    CONSTRAINT `chk_production_org_parent` CHECK
+(
+    (
+(
+    `parent_org_code`
+    is
+    null
+) or
+(
+    `parent_org_code`
+    <>
+    `org_code`
+)))
+    ) ENGINE=InnoDB AUTO_INCREMENT=31 DEFAULT CHARSET=utf8mb4 COLLATE =utf8mb4_unicode_ci ROW_FORMAT= DYNAMIC COMMENT='生产组织';
+
+-- hk-basic.product_family：产品组（大类）
+CREATE TABLE IF NOT EXISTS `product_family`
+(
+    `id`
+    bigint
+    NOT
+    NULL
+    AUTO_INCREMENT
+    COMMENT
+    '产品组标识',
+    `product_family_code`
+    varchar
+(
+    20
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '产品组编码',
+    `product_family_name` varchar
+(
+    50
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '产品组名称',
+    `agg_level` decimal
+(
+    2,
+    0
+) NOT NULL DEFAULT '1' COMMENT '聚合层级，1至99',
+    `enabled_flag` varchar
+(
+    2
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '是' COMMENT '是否启用：是、否',
     `status` char
 (
     1
@@ -440,45 +921,57 @@ CREATE TABLE IF NOT EXISTS `organization`
     `id`
 )
                                                      USING BTREE,
-    UNIQUE KEY `uk_organization_org_code`
+    UNIQUE KEY `uk_product_family_code`
 (
-    `org_code`
+    `product_family_code`
 )
                                                      USING BTREE,
-    KEY `idx_organization_parent_id`
-(
-    `parent_id`
-)
-                                                     USING BTREE,
-    KEY `idx_organization_status`
+    KEY `idx_product_family_status`
 (
     `status`
 )
-                                                     USING BTREE
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE =utf8mb4_unicode_ci ROW_FORMAT= DYNAMIC COMMENT='组织信息表';
-
--- hk-basic.product_family：产品组（大类）
-CREATE TABLE IF NOT EXISTS `product_family` (
-  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '产品组标识',
-  `product_family_code` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '产品组编码',
-  `product_family_name` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '产品组名称',
-  `agg_level` decimal(2,0) NOT NULL DEFAULT '1' COMMENT '聚合层级，1至99',
-  `enabled_flag` varchar(2) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '是' COMMENT '是否启用：是、否',
-  `status` char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '0' COMMENT '状态（0启用 1停用）',
-  `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '创建者',
-  `create_time` datetime DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-  `update_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '更新者',
-  `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
-  `remark` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '备注',
-  PRIMARY KEY (`id`) USING BTREE,
-  UNIQUE KEY `uk_product_family_code` (`product_family_code`) USING BTREE,
-  KEY `idx_product_family_status` (`status`) USING BTREE,
-  KEY `idx_product_family_enabled` (`enabled_flag`),
-  CONSTRAINT `chk_product_family_code` CHECK ((char_length(trim(`product_family_code`)) > 0)),
-  CONSTRAINT `chk_product_family_enabled` CHECK ((`enabled_flag` in (_utf8mb4'是',_utf8mb4'否'))),
-  CONSTRAINT `chk_product_family_level` CHECK ((`agg_level` between 1 and 99)),
-  CONSTRAINT `chk_product_family_name` CHECK ((char_length(trim(`product_family_name`)) > 0))
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=DYNAMIC COMMENT='产品组（大类）';
+                                                     USING BTREE,
+    KEY `idx_product_family_enabled`
+(
+    `enabled_flag`
+),
+    CONSTRAINT `chk_product_family_code` CHECK
+(
+    (
+    char_length (
+    trim
+(
+    `product_family_code`
+)) > 0)),
+    CONSTRAINT `chk_product_family_enabled` CHECK
+(
+    (
+    `enabled_flag`
+    in
+(
+    _utf8mb4
+    '是',
+    _utf8mb4
+    '否'
+))),
+    CONSTRAINT `chk_product_family_level` CHECK
+(
+(
+    `agg_level`
+    between
+    1
+    and
+    99
+)),
+    CONSTRAINT `chk_product_family_name` CHECK
+(
+    (
+    char_length (
+    trim
+(
+    `product_family_name`
+)) > 0))
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE =utf8mb4_unicode_ci ROW_FORMAT= DYNAMIC COMMENT='产品组（大类）';
 
 -- hk-basic.product_group_specification：产品组规格表
 CREATE TABLE IF NOT EXISTS `product_group_specification`

@@ -51,4 +51,20 @@ public class WorkflowApplicationDTO extends BaseDTO {
      * 乐观锁版本。
      */
     private Integer version;
+
+    /**
+     * 业务定义标识快照。
+     */
+    private Long definitionId;
+
+    /**
+     * 业务定义编码快照。
+     */
+    private String definitionCode;
+
+    /**
+     * 业务定义名称快照。
+     */
+    private String definitionName;
+
 }

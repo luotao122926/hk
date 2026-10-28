@@ -64,3 +64,7 @@ SELECT 1,
        '' WHERE NOT EXISTS (SELECT 1 FROM `sys_tenant` WHERE `tenant_id` <=> 1);
 
 COMMIT;
+
+-- 2026-10-27：补齐业务关联标识、编码、名称快照。
+UPDATE `sys_tenant` a JOIN `sys_data_source_config` b
+ON CONVERT (a.`data_source_key` USING utf8mb4) COLLATE utf8mb4_unicode_ci= CONVERT (b.`data_source_key` USING utf8mb4) COLLATE utf8mb4_unicode_ci SET a.`data_source_id`=b.`id`;

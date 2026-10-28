@@ -93,7 +93,8 @@ function updateCheckbox(optionValue: string | number, checked: boolean) {
                       @update:model-value="$emit('update:modelValue', {start: (modelValue as {start?: string} | undefined)?.start || '', end: $event})"/>
   </div>
   <input v-else :disabled="disabled" :max="field.props?.max" :maxlength="field.props?.maxLength" :min="field.props?.min"
-         :minlength="field.props?.minLength" :placeholder="field.placeholder" :step="field.props?.scale === undefined ? undefined : 1 / 10 ** field.props.scale"
+         :minlength="field.props?.minLength" :placeholder="field.placeholder"
+         :step="field.props?.scale === undefined ? undefined : 1 / 10 ** field.props.scale"
          :type="inputType" :value="modelValue as string | number | undefined"
          class="workflow-input" @input="update">
 </template>

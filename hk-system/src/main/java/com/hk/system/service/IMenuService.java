@@ -162,7 +162,7 @@ public interface IMenuService extends IService<Menu> {
     /**
      * 校验同级菜单路由地址是否唯一。
      *
-     * @param path 路由地址
+     * @param path     路由地址
      * @param parentId 父菜单标识
      * @return 结果
      */
@@ -171,9 +171,9 @@ public interface IMenuService extends IService<Menu> {
     /**
      * 校验变更后的路由组合，使用原路由组合识别被更新的记录，不比较菜单主键。
      *
-     * @param path 新路由地址
-     * @param parentId 新父菜单标识
-     * @param originalPath 原路由地址
+     * @param path             新路由地址
+     * @param parentId         新父菜单标识
+     * @param originalPath     原路由地址
      * @param originalParentId 原父菜单标识
      * @return 未与其他路由组合冲突时返回 true
      */

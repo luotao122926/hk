@@ -23,9 +23,16 @@ import lombok.Setter;
 @Setter
 @TableName("sys_column")
 public class Column extends BaseEntity {
+
+    /**
+     * 列标识。
+     */
     @TableId(value = "column_id", type = IdType.AUTO)
     private Long columnId;
 
+    /**
+     * 所属页面标识。
+     */
     @NotNull(message = "页面不能为空")
     private Long pageId;
 
@@ -35,10 +42,26 @@ public class Column extends BaseEntity {
     @Excel(name = "父节点编号")
     private Long parentId;
 
+    /**
+     * 上级列编码快照。
+     */
+    private String parentColumnCode;
+
+    /**
+     * 上级列名称快照。
+     */
+    private String parentColumnName;
+
+    /**
+     * 列编码。
+     */
     @Excel(name = "列编码")
     @NotBlank(message = "列编码不能为空")
     private String columnCode;
 
+    /**
+     * 列名称。
+     */
     @Excel(name = "列名称")
     @NotBlank(message = "列名称不能为空")
     private String columnName;
@@ -64,7 +87,19 @@ public class Column extends BaseEntity {
     @Excel(name = "数据来源参数")
     private String dataSourceParams;
 
+    /**
+     * 显示顺序。
+     */
     private Integer orderNum;
 
+    /**
+     * 状态。
+     */
     private String status;
+
+    /**
+     * 页面名称快照。
+     */
+    private String pageName;
+
 }

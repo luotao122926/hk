@@ -32,6 +32,16 @@ public class WorkflowOperationLog extends BaseEntity {
     private Long applicationId;
 
     /**
+     * 申请业务编码快照。
+     */
+    private String applicationBusinessId;
+
+    /**
+     * 申请标题快照。
+     */
+    private String applicationTitle;
+
+    /**
      * 动作幂等标识。
      */
     private String actionId;
@@ -85,4 +95,5 @@ public class WorkflowOperationLog extends BaseEntity {
      * 发生时间。
      */
     private Date occurredAt;
+
 }

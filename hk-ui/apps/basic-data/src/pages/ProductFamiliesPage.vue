@@ -103,7 +103,7 @@ onMounted(fetchProductFamilies)
     </section>
 
     <ProductFamilyFormDialog :error-message="dialogError" :loading="saving" :model-value="formModel"
-                            :open="formOpen" :title="formTitle" @close="closeForm" @submit="submitForm"/>
+                             :open="formOpen" :title="formTitle" @close="closeForm" @submit="submitForm"/>
   </main>
 </template>
 

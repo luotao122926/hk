@@ -27,6 +27,11 @@ public class Bom extends BaseEntity {
     private Long id;
 
     /**
+     * 物料标识快照。
+     */
+    private Long materialId;
+
+    /**
      * 物料编码。
      */
     private String materialCode;
@@ -35,6 +40,11 @@ public class Bom extends BaseEntity {
      * 物料名称。
      */
     private String materialName;
+
+    /**
+     * 父件物料标识快照。
+     */
+    private Long parentMaterialId;
 
     /**
      * 父件编码。
@@ -52,11 +62,6 @@ public class Bom extends BaseEntity {
     private BigDecimal quantity;
 
     /**
-     * 是否虚拟件，0表示否，1表示是。
-     */
-    private String virtualPart;
-
-    /**
      * 版本号。
      */
     private String version;
@@ -65,4 +70,5 @@ public class Bom extends BaseEntity {
      * 启用状态，0表示启用，1表示停用。
      */
     private String status;
+
 }

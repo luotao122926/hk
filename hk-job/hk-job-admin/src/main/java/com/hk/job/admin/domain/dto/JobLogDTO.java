@@ -55,4 +55,20 @@ public class JobLogDTO extends BaseDTO {
      * 查询条数。
      */
     private Integer pagesize = 10;
+
+    /**
+     * 任务名称快照。
+     */
+    private String jobName;
+
+    /**
+     * 执行器应用编码快照。
+     */
+    private String jobGroupAppname;
+
+    /**
+     * 执行器名称快照。
+     */
+    private String jobGroupName;
+
 }

@@ -27,6 +27,16 @@ public class JobInfoVO {
     private Integer jobGroup;
 
     /**
+     * 执行器应用编码快照。
+     */
+    private String jobGroupAppname;
+
+    /**
+     * 执行器名称快照。
+     */
+    private String jobGroupName;
+
+    /**
      * 任务名称。
      */
     private String name;
@@ -138,4 +148,5 @@ public class JobInfoVO {
      */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private Date updateTime;
+
 }

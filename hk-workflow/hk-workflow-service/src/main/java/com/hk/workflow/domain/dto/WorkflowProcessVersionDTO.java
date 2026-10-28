@@ -31,6 +31,11 @@ public class WorkflowProcessVersionDTO extends BaseDTO {
     private String definitionCode;
 
     /**
+     * 业务定义名称快照。
+     */
+    private String definitionName;
+
+    /**
      * 流程版本号。
      */
     private Integer versionNo;
@@ -50,4 +55,5 @@ public class WorkflowProcessVersionDTO extends BaseDTO {
      * 乐观锁版本。
      */
     private Integer version;
+
 }

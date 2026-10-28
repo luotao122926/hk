@@ -6,6 +6,8 @@
         <result column="id" property="id"/>
 
         <result column="job_group" property="jobGroup"/>
+        <result property="jobGroupAppname" column="job_group_appname"/>
+        <result property="jobGroupName" column="job_group_name"/>
         <result column="name" property="name"/>
 
         <result column="add_time" property="addTime"/>
@@ -66,7 +68,7 @@
 		t.child_jobid,
 		t.trigger_status,
 		t.trigger_last_time,
-		t.trigger_next_time
+		t.trigger_next_time, t.job_group_appname, t.job_group_name
     </sql>
 
     <select id="pageList" parameterType="com.hk.job.admin.domain.dto.JobInfoDTO" resultMap="JobInfoVO">
@@ -139,7 +141,7 @@
                               child_jobid,
                               trigger_status,
                               trigger_last_time,
-                              trigger_next_time)
+                              trigger_next_time, job_group_appname, job_group_name)
         VALUES (#{jobGroup},
                 #{name},
                 #{addTime},
@@ -162,7 +164,7 @@
                 #{childJobId},
                 #{triggerStatus},
                 #{triggerLastTime},
-                #{triggerNextTime});
+                #{triggerNextTime}, #{jobGroupAppname}, #{jobGroupName});
     </insert>
 
     <select id="loadById" parameterType="java.util.HashMap" resultMap="JobInfo">
@@ -174,7 +176,9 @@
 
     <update id="update" parameterType="com.hk.job.admin.domain.JobInfo">
         UPDATE job_info
-        SET job_group                 = #{jobGroup},
+        SET job_group_appname         = #{jobGroupAppname},
+            job_group_name            = #{jobGroupName},
+            job_group                 = #{jobGroup},
             name                      = #{name},
             update_time               = #{updateTime},
             author                    = #{author},

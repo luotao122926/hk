@@ -42,12 +42,32 @@ public enum MaterialCategory implements BaseCodeEnum {
     /**
      * 创建物料类别。
      *
-     * @param code 存储编码
+     * @param code  存储编码
      * @param value 展示名称
      */
     MaterialCategory(String code, String value) {
         this.code = code;
         this.value = value;
+    }
+
+    /**
+     * 根据业务编码解析物料类别，拒绝未定义的类别。
+     *
+     * @param code 物料类别编码
+     * @return 对应物料类别，空编码返回空
+     * @throws IllegalArgumentException 编码不属于已定义的类别时抛出
+     */
+    @JsonCreator
+    public static MaterialCategory fromCode(String code) {
+        if (code == null || code.isBlank()) {
+            return null;
+        }
+        for (MaterialCategory category : values()) {
+            if (category.getCode().equals(code)) {
+                return category;
+            }
+        }
+        throw new IllegalArgumentException("物料类别必须为成品、半成品或原材料");
     }
 
     /**
@@ -69,26 +89,6 @@ public enum MaterialCategory implements BaseCodeEnum {
     @Override
     public String getValue() {
         return value;
-    }
-
-    /**
-     * 根据业务编码解析物料类别，拒绝未定义的类别。
-     *
-     * @param code 物料类别编码
-     * @return 对应物料类别，空编码返回空
-     * @throws IllegalArgumentException 编码不属于已定义的类别时抛出
-     */
-    @JsonCreator
-    public static MaterialCategory fromCode(String code) {
-        if (code == null || code.isBlank()) {
-            return null;
-        }
-        for (MaterialCategory category : values()) {
-            if (category.getCode().equals(code)) {
-                return category;
-            }
-        }
-        throw new IllegalArgumentException("物料类别必须为成品、半成品或原材料");
     }
 
     /**

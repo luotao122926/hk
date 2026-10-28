@@ -34,6 +34,11 @@ public class BtnDTO extends BaseDTO {
     private Long pageId;
 
     /**
+     * 页面名称快照。
+     */
+    private String pageName;
+
+    /**
      * 显示顺序。
      */
     private Integer orderNum;

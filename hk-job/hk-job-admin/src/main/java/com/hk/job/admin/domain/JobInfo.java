@@ -32,6 +32,16 @@ public class JobInfo {
     private int jobGroup;
 
     /**
+     * 执行器应用编码快照。
+     */
+    private String jobGroupAppname;
+
+    /**
+     * 执行器名称快照。
+     */
+    private String jobGroupName;
+
+    /**
      * 任务名称。
      */
     private String name;
@@ -142,4 +152,5 @@ public class JobInfo {
      * 更新时间。
      */
     private Date updateTime;
+
 }

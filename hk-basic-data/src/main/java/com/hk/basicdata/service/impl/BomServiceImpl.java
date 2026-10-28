@@ -17,13 +17,7 @@ import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
 /**
  * 标准BOM数据服务实现。
@@ -61,7 +55,7 @@ public class BomServiceImpl extends BaseServiceImpl<BomMapper, Bom, BomVO> imple
      * 无权限或不存在的关联对象保持为空；权限字段与物料属性不一致时需显式补充查询映射，
      * 不得绕过权限查询回退到未过滤数据。原列表实例、顺序及分页总数保持不变。
      *
-     * @param rows 已经过主查询权限过滤的 BOM 分页数据
+     * @param rows           已经过主查询权限过滤的 BOM 分页数据
      * @param dataPermission 是否对关联查询启用数据权限过滤
      * @return 完成关联组装的原 BOM 集合
      */
@@ -104,8 +98,8 @@ public class BomServiceImpl extends BaseServiceImpl<BomMapper, Bom, BomVO> imple
      * 仅根据父件编码、物料编码、版本号校验唯一性，不排除当前记录。
      *
      * @param parentMaterialCode 父件编码
-     * @param materialCode 物料编码
-     * @param version 版本号
+     * @param materialCode       物料编码
+     * @param version            版本号
      * @return 未存在相同唯一字段组合时返回 true
      */
     @Override
@@ -124,4 +118,6 @@ public class BomServiceImpl extends BaseServiceImpl<BomMapper, Bom, BomVO> imple
     public int deleteBomByIds(Long[] ids) {
         return removeBatchByIds(Arrays.asList(ids)) ? ids.length : 0;
     }
+
+
 }

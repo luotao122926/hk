@@ -1,13 +1,9 @@
 package com.hk.basicdata.domain.dto;
 
-import com.hk.common.core.web.domain.BaseDTO;
-import jakarta.validation.constraints.NotBlank;
 import com.hk.common.core.annotation.EnumValue;
 import com.hk.common.core.enums.YesOrNo;
-import jakarta.validation.constraints.Size;
-import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.Max;
-import jakarta.validation.constraints.NotNull;
+import com.hk.common.core.web.domain.BaseDTO;
+import jakarta.validation.constraints.*;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -44,7 +40,7 @@ public class ProductFamilyDTO extends BaseDTO {
      * 是否启用，取值为是或否。
      */
     @NotBlank(message = "是否启用不能为空")
-@EnumValue(value = YesOrNo.class, useValue = true, message = "是否启用只能为是或否")
+    @EnumValue(value = YesOrNo.class, useValue = true, message = "是否启用只能为是或否")
     private String enabledFlag;
 
     /**

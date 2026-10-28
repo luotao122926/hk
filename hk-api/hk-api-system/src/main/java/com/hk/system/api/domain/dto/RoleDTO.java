@@ -17,6 +17,7 @@ import java.util.List;
 @Getter
 @Setter
 public class RoleDTO extends BaseDTO {
+
     /**
      * 创建者账号。
      */

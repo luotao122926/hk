@@ -243,6 +243,15 @@ CREATE TABLE IF NOT EXISTS `sys_integration_log`
     `end_time` datetime DEFAULT NULL,
     `duration_ms` bigint DEFAULT NULL,
     `create_time` datetime DEFAULT NULL,
+    `api_id` bigint DEFAULT NULL COMMENT '接口标识快照',
+    `api_name` varchar
+(
+    100
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT '接口名称快照',
+    `channel_name` varchar
+(
+    100
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT '第三方系统名称快照',
     PRIMARY KEY
 (
     `id`

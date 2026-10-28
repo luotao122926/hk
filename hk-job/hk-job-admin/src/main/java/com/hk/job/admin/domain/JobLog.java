@@ -31,9 +31,24 @@ public class JobLog {
     private int jobGroup;
 
     /**
+     * 执行器应用编码快照。
+     */
+    private String jobGroupAppname;
+
+    /**
+     * 执行器名称快照。
+     */
+    private String jobGroupName;
+
+    /**
      * 任务标识。
      */
     private int jobId;
+
+    /**
+     * 任务名称快照。
+     */
+    private String jobName;
 
     /**
      * 本次执行的执行器地址。
@@ -94,4 +109,5 @@ public class JobLog {
      * 告警状态。
      */
     private int alarmStatus;
+
 }

@@ -165,8 +165,9 @@ onMounted(async () => {
                 <td v-else-if="column.code === 'definitionCode'">{{ row.definitionCode }}</td>
                 <td v-else-if="column.code === 'definitionName'">{{ row.definitionName }}</td>
                 <td v-else-if="column.code === 'versionNo'">v{{ row.versionNo }}</td>
-                <td v-else-if="column.code === 'versionStatus'"><span :class="{'workflow-badge--active': row.versionStatus === 'PUBLISHED'}"
-                                                                      class="workflow-badge">{{
+                <td v-else-if="column.code === 'versionStatus'"><span
+                    :class="{'workflow-badge--active': row.versionStatus === 'PUBLISHED'}"
+                    class="workflow-badge">{{
                     getVersionStatusLabel(row.versionStatus)
                   }}</span></td>
                 <td v-else-if="column.code === 'createTime'">{{ formatDisplayTime(row.createTime) }}</td>

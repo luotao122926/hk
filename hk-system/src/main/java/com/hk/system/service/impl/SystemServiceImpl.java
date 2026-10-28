@@ -2,10 +2,10 @@ package com.hk.system.service.impl;
 
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
-import com.hk.system.api.domain.vo.SystemVO;
 import com.hk.common.core.utils.StringUtils;
 import com.hk.common.security.utils.SecurityUtils;
 import com.hk.system.api.domain.dto.SystemDTO;
+import com.hk.system.api.domain.vo.SystemVO;
 import com.hk.system.convert.SystemConvert;
 import com.hk.system.domain.Menu;
 import com.hk.system.domain.System;
@@ -292,7 +292,7 @@ public class SystemServiceImpl extends BaseServiceImpl<SystemMapper, System, Sys
     /**
      * 补充系统类型默认值并校验系统管理平台唯一性。
      *
-     * @param system 待新增或修改的系统信息
+     * @param system       待新增或修改的系统信息
      * @param originalType 原系统类型，新增时为空
      */
     private void normalizeAndValidateSystemType(SystemDTO system, String originalType) {

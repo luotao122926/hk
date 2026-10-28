@@ -13,6 +13,7 @@ import com.hk.workflow.domain.WorkflowApplication;
 import com.hk.workflow.domain.WorkflowEventOutbox;
 import com.hk.workflow.domain.enums.WorkflowOutboxStatus;
 import com.hk.workflow.domain.port.WorkflowCallbackInvoker;
+import com.hk.workflow.mapper.WorkflowApplicationMapper;
 import com.hk.workflow.mapper.WorkflowEventOutboxMapper;
 import org.apache.ibatis.builder.MapperBuilderAssistant;
 import org.junit.jupiter.api.AfterEach;
@@ -28,6 +29,7 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 import org.springframework.transaction.support.TransactionSynchronizationUtils;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -72,6 +74,8 @@ class WorkflowEventOutboxServiceImplTest {
         application.setBusinessId("PO-20");
         application.setProcessInstanceId("process-20");
         application.setExtensionService("purchase-service");
+        WorkflowApplicationMapper applicationMapper = mock(WorkflowApplicationMapper.class);
+        when(applicationMapper.selectList(any())).thenAnswer(call -> List.of(application));
     }
 
     /**

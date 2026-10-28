@@ -3,7 +3,7 @@ import { createBom, deleteBom, getBom, listBoms, updateBom } from '@hk/core';
 function createEmptyModel() {
     return {
         materialCode: '', materialName: '', parentMaterialCode: '', parentMaterialName: '',
-        quantity: 1, virtualPart: '0', version: '', status: '0', remark: ''
+        quantity: 1, version: '', status: '0', remark: ''
     };
 }
 export function useBoms() {
@@ -18,7 +18,7 @@ export function useBoms() {
     const formModel = ref(createEmptyModel());
     const query = reactive({
         pageNum: 1, pageSize: 10, materialCode: '', materialName: '', parentMaterialCode: '',
-        parentMaterialName: '', virtualPart: '', version: '', status: ''
+        parentMaterialName: '', version: '', status: ''
     });
     const hasRows = computed(() => rows.value.length > 0);
     async function fetchRows() {
@@ -103,7 +103,7 @@ export function useBoms() {
     function resetFilters() {
         Object.assign(query, {
             pageNum: 1, pageSize: 10, materialCode: '', materialName: '', parentMaterialCode: '',
-            parentMaterialName: '', virtualPart: '', version: '', status: ''
+            parentMaterialName: '', version: '', status: ''
         });
     }
     return {

@@ -32,5 +32,5 @@ public interface ProductGroupSpecificationMapper extends BatchMapper<ProductGrou
      * @return 浜у搧缁勮鏍艰褰曪紝涓嶅瓨鍦ㄦ椂杩斿洖绌?
      */
     ProductGroupSpecificationVO selectByProductFamilyAndSpecification(@Param("productGroupId") Long productGroupId,
-                                                                     @Param("specification") String specification);
+                                                                      @Param("specification") String specification);
 }

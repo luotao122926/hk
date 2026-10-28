@@ -3,7 +3,6 @@ package com.hk.system.service.impl;
 import com.baomidou.dynamic.datasource.annotation.DS;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.hk.common.core.constant.UserConstants;
-import com.hk.system.enums.DeptDataScope;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.model.DataPermissionConditionSnapshot;
 import com.hk.common.core.model.DataScopePermission;
@@ -21,6 +20,7 @@ import com.hk.system.domain.*;
 import com.hk.system.domain.dto.DataScopeColumnDTO;
 import com.hk.system.domain.dto.DataScopeDTO;
 import com.hk.system.domain.vo.DataScopeVO;
+import com.hk.system.enums.DeptDataScope;
 import com.hk.system.mapper.*;
 import com.hk.system.service.IDataScopeService;
 import jakarta.annotation.Resource;
@@ -209,6 +209,7 @@ public class DataScopeServiceImpl extends BaseServiceImpl<DataScopeMapper, DataS
             }
             for (DataScopeColumn child : conditions.get(index)) {
                 child.setDataScopeId(scopeId);
+                child.setScopeName(scopes.get(index).getScopeName());
                 children.add(child);
             }
         }
@@ -411,6 +412,7 @@ public class DataScopeServiceImpl extends BaseServiceImpl<DataScopeMapper, DataS
             baseMapper.batchUpdate(emptied);
         }
     }
+
 
 }
 

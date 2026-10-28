@@ -1,18 +1,15 @@
 package com.hk.basicdata.domain;
 
-import com.hk.basicdata.api.enums.MaterialCategory;
+import com.baomidou.mybatisplus.annotation.*;
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.hk.basicdata.api.enums.ItemMakeOrBuy;
+import com.hk.basicdata.api.enums.MaterialCategory;
+import com.hk.common.core.web.domain.BaseEntity;
 import lombok.Getter;
 import lombok.Setter;
-import java.time.LocalDate;
+
 import java.math.BigDecimal;
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableId;
-import com.baomidou.mybatisplus.annotation.TableName;
-import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.FieldStrategy;
-import com.hk.common.core.web.domain.BaseEntity;
-import com.fasterxml.jackson.annotation.JsonFormat;
+import java.time.LocalDate;
 
 /**
  * 物料主数据实体。
@@ -45,6 +42,16 @@ public class Item extends BaseEntity {
      * 产品组标识。
      */
     private String productFamilyId;
+
+    /**
+     * 产品组编码快照。
+     */
+    private String productFamilyCode;
+
+    /**
+     * 产品组名称快照。
+     */
+    private String productFamilyName;
 
     /**
      * 物料类别。
@@ -132,4 +139,5 @@ public class Item extends BaseEntity {
      * 数据状态。
      */
     private String status;
+
 }

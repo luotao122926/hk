@@ -25,6 +25,7 @@ import org.apache.commons.lang3.builder.ToStringStyle;
 @Setter
 @TableName("sys_dict_data")
 public class DictData extends BaseEntity {
+
     /**
      * 字典编码
      */
@@ -55,12 +56,22 @@ public class DictData extends BaseEntity {
     private String dictValue;
 
     /**
+     * 字典类型标识快照。
+     */
+    private Long dictTypeId;
+
+    /**
      * 字典类型
      */
     @Excel(name = "字典类型")
     @NotBlank(message = "字典类型不能为空")
     @Size(min = 0, max = 100, message = "字典类型长度不能超过100个字符")
     private String dictType;
+
+    /**
+     * 字典类型名称快照。
+     */
+    private String dictTypeName;
 
     /**
      * 样式属性
@@ -108,4 +119,5 @@ public class DictData extends BaseEntity {
                 .append("remark", getRemark())
                 .toString();
     }
+
 }

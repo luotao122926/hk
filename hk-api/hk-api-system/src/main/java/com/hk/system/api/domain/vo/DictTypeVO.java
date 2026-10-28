@@ -13,6 +13,7 @@ import lombok.Setter;
 @Getter
 @Setter
 public class DictTypeVO extends BaseVO {
+
     /**
      * 字典类型标识。
      */

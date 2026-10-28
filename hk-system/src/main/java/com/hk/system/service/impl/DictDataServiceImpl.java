@@ -21,6 +21,8 @@ import java.util.Set;
  */
 @Service
 public class DictDataServiceImpl extends BaseServiceImpl<DictDataMapper, DictData, DictDataVO> implements IDictDataService {
+
+
     @Resource
     private DictDataMapper dictDataMapper;
 
@@ -99,5 +101,7 @@ public class DictDataServiceImpl extends BaseServiceImpl<DictDataMapper, DictDat
         }
         return result;
     }
+
+
 }
 

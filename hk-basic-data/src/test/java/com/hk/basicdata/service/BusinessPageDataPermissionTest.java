@@ -7,16 +7,16 @@ import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
 import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
 import com.github.pagehelper.PageInterceptor;
-import com.hk.basicdata.domain.dto.BomDTO;
-import com.hk.basicdata.domain.Item;
-import com.hk.basicdata.api.enums.MaterialCategory;
 import com.hk.basicdata.api.enums.ItemMakeOrBuy;
+import com.hk.basicdata.api.enums.MaterialCategory;
+import com.hk.basicdata.domain.Item;
+import com.hk.basicdata.domain.dto.BomDTO;
 import com.hk.basicdata.domain.dto.ItemDTO;
+import com.hk.basicdata.domain.vo.BomVO;
 import com.hk.basicdata.domain.vo.ItemVO;
 import com.hk.basicdata.mapper.ItemMapper;
-import com.hk.basicdata.service.impl.ItemServiceImpl;
-import com.hk.basicdata.domain.vo.BomVO;
 import com.hk.basicdata.service.impl.BomServiceImpl;
+import com.hk.basicdata.service.impl.ItemServiceImpl;
 import com.hk.common.core.constant.SecurityConstants;
 import com.hk.common.core.context.SecurityContextHolder;
 import com.hk.common.core.exception.ServiceException;
@@ -46,22 +46,13 @@ import org.springframework.util.ReflectionUtils;
 
 import java.io.InputStream;
 import java.math.BigDecimal;
-import java.time.LocalDate;
 import java.sql.Connection;
 import java.sql.Statement;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Properties;
-import java.util.UUID;
+import java.time.LocalDate;
+import java.util.*;
 import java.util.stream.Collectors;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertInstanceOf;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 使用实际业务服务、Mapper XML 和分页插件验证业务页面的数据权限接入。
@@ -362,10 +353,10 @@ class BusinessPageDataPermissionTest {
     /**
      * 验证各页面的关联对象分别经过字段与本人范围过滤，且不改变主列表分页。
      *
-     * @param entityName 页面主实体名称
+     * @param entityName  页面主实体名称
      * @param relatedName 关联实体名称
-     * @param foreignKey 外键属性名称
-     * @param relation 关联对象属性名称
+     * @param foreignKey  外键属性名称
+     * @param relation    关联对象属性名称
      * @throws Exception 隔离数据库初始化或业务查询失败
      */
     @ParameterizedTest
@@ -377,7 +368,7 @@ class BusinessPageDataPermissionTest {
             "ProductGroupSpecification,ProductFamily,productGroupId,productFamily",
             "ProductionLine,Organization,orgId,organization",
             "Warehouse,Organization,orgId,organization",
-            "Organization,Organization,parentId,parent"
+            "Organization,Organization,parentOrgCode,parent"
     })
     void filtersPageAssociationsBeforeAssembly(String entityName, String relatedName,
                                                String foreignKey, String relation) throws Exception {
@@ -391,6 +382,9 @@ class BusinessPageDataPermissionTest {
                     + " = case when id = 1 then 10 when id = 3 then 11 end, remark = 'MAIN'");
             statement.execute("insert into " + related.getTableName() + " (id,status,create_by,remark) values "
                     + "(10,'0','alice','RELATED'),(11,'1','alice','RELATED')");
+            if ("Organization".equals(entityName)) {
+                statement.execute("update production_org set org_code = cast(id as varchar)");
+            }
             if ("ItemSubstitute".equals(entityName)) {
                 statement.execute("update item set item_code = cast(id as varchar)");
             }

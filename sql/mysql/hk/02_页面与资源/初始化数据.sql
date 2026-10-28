@@ -11472,13 +11472,39 @@ SELECT 805,
        '2026-08-26 09:38:13',
        '设备管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `column_id` <=> 805);
 
-INSERT INTO `sys_column` (`column_id`,`page_id`,`parent_id`,`column_code`,`column_name`,`data_type`,`data_source`,`order_num`,`status`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`)
-SELECT 806,2059,0,'createBy','创建人','STRING',NULL,91,'0','admin',NOW(),'admin',NOW(),'物料主数据列权限'
-WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `page_id`=2059 AND `column_code`='createBy');
+INSERT INTO `sys_column` (`column_id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `order_num`, `status`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
+SELECT 806,
+       2059,
+       0,
+       'createBy',
+       '创建人',
+       'STRING',
+       NULL,
+       91,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '物料主数据列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `page_id`=2059 AND `column_code`='createBy');
 
-INSERT INTO `sys_column` (`column_id`,`page_id`,`parent_id`,`column_code`,`column_name`,`data_type`,`data_source`,`order_num`,`status`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`)
-SELECT 807,2059,0,'createTime','创建时间','DATETIME',NULL,92,'0','admin',NOW(),'admin',NOW(),'物料主数据列权限'
-WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `page_id`=2059 AND `column_code`='createTime');
+INSERT INTO `sys_column` (`column_id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `order_num`, `status`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
+SELECT 807,
+       2059,
+       0,
+       'createTime',
+       '创建时间',
+       'DATETIME',
+       NULL,
+       92,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '物料主数据列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `page_id`=2059 AND `column_code`='createTime');
 
 
 
@@ -11501,61 +11527,230 @@ SELECT 810,
        '2026-10-16 10:52:13',
        '物料主数据页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `column_id` <=> 810);
 
-INSERT INTO `sys_column` (`column_id`,`page_id`,`parent_id`,`column_code`,`column_name`,`data_type`,`data_source`,`order_num`,`status`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`)
-SELECT 811,2059,0,'criticalItemFlag','关键物料','BOOLEAN',NULL,16,'0','admin',NOW(),'admin',NOW(),'物料主数据列权限'
-WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `page_id`=2059 AND `column_code`='criticalItemFlag');
+INSERT INTO `sys_column` (`column_id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `order_num`, `status`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
+SELECT 811,
+       2059,
+       0,
+       'criticalItemFlag',
+       '关键物料',
+       'BOOLEAN',
+       NULL,
+       16,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '物料主数据列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `page_id`=2059 AND `column_code`='criticalItemFlag');
 
-INSERT INTO `sys_column` (`column_id`,`page_id`,`parent_id`,`column_code`,`column_name`,`data_type`,`data_source`,`order_num`,`status`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`)
-SELECT 812,2059,0,'mfgLeadTimeDays','制造周期（天）','NUMBER',NULL,7,'0','admin',NOW(),'admin',NOW(),'物料主数据列权限'
-WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `page_id`=2059 AND `column_code`='mfgLeadTimeDays');
+INSERT INTO `sys_column` (`column_id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `order_num`, `status`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
+SELECT 812,
+       2059,
+       0,
+       'mfgLeadTimeDays',
+       '制造周期（天）',
+       'NUMBER',
+       NULL,
+       7,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '物料主数据列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `page_id`=2059 AND `column_code`='mfgLeadTimeDays');
 
 
-INSERT INTO `sys_column` (`column_id`,`page_id`,`parent_id`,`column_code`,`column_name`,`data_type`,`data_source`,`order_num`,`status`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`)
-SELECT 814,2059,0,'itemCategory','物料类别','ENUM','MaterialCategory',4,'0','admin',NOW(),'admin',NOW(),'物料主数据列权限'
-WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `page_id`=2059 AND `column_code`='itemCategory');
+INSERT INTO `sys_column` (`column_id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `order_num`, `status`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
+SELECT 814,
+       2059,
+       0,
+       'itemCategory',
+       '物料类别',
+       'ENUM',
+       'MaterialCategory',
+       4,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '物料主数据列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `page_id`=2059 AND `column_code`='itemCategory');
 
-INSERT INTO `sys_column` (`column_id`,`page_id`,`parent_id`,`column_code`,`column_name`,`data_type`,`data_source`,`order_num`,`status`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`)
-SELECT 815,2059,0,'itemCode','物料代码','STRING',NULL,1,'0','admin',NOW(),'admin',NOW(),'物料主数据列权限'
-WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `page_id`=2059 AND `column_code`='itemCode');
+INSERT INTO `sys_column` (`column_id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `order_num`, `status`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
+SELECT 815,
+       2059,
+       0,
+       'itemCode',
+       '物料代码',
+       'STRING',
+       NULL,
+       1,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '物料主数据列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `page_id`=2059 AND `column_code`='itemCode');
 
-INSERT INTO `sys_column` (`column_id`,`page_id`,`parent_id`,`column_code`,`column_name`,`data_type`,`data_source`,`order_num`,`status`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`)
-SELECT 816,2059,0,'itemName','物料名称','STRING',NULL,2,'0','admin',NOW(),'admin',NOW(),'物料主数据列权限'
-WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `page_id`=2059 AND `column_code`='itemName');
+INSERT INTO `sys_column` (`column_id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `order_num`, `status`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
+SELECT 816,
+       2059,
+       0,
+       'itemName',
+       '物料名称',
+       'STRING',
+       NULL,
+       2,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '物料主数据列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `page_id`=2059 AND `column_code`='itemName');
 
 
 
-INSERT INTO `sys_column` (`column_id`,`page_id`,`parent_id`,`column_code`,`column_name`,`data_type`,`data_source`,`order_num`,`status`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`)
-SELECT 819,2059,0,'productFamilyId','产品组','API','/basic-data/productGroup/labelValueOptions',3,'0','admin',NOW(),'admin',NOW(),'物料主数据列权限'
-WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `page_id`=2059 AND `column_code`='productFamilyId');
+INSERT INTO `sys_column` (`column_id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `order_num`, `status`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
+SELECT 819,
+       2059,
+       0,
+       'productFamilyId',
+       '产品组',
+       'API',
+       '/basic-data/productGroup/labelValueOptions',
+       3,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '物料主数据列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `page_id`=2059 AND `column_code`='productFamilyId');
 
-INSERT INTO `sys_column` (`column_id`,`page_id`,`parent_id`,`column_code`,`column_name`,`data_type`,`data_source`,`order_num`,`status`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`)
-SELECT 820,2059,0,'productFamilyName','产品组名称','STRING',NULL,4,'0','admin',NOW(),'admin',NOW(),'物料主数据列权限'
-WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `page_id`=2059 AND `column_code`='productFamilyName');
+INSERT INTO `sys_column` (`column_id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `order_num`, `status`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
+SELECT 820,
+       2059,
+       0,
+       'productFamilyName',
+       '产品组名称',
+       'STRING',
+       NULL,
+       4,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '物料主数据列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `page_id`=2059 AND `column_code`='productFamilyName');
 
-INSERT INTO `sys_column` (`column_id`,`page_id`,`parent_id`,`column_code`,`column_name`,`data_type`,`data_source`,`order_num`,`status`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`)
-SELECT 821,2059,0,'purLeadTimeDays','采购周期（天）','NUMBER',NULL,8,'0','admin',NOW(),'admin',NOW(),'物料主数据列权限'
-WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `page_id`=2059 AND `column_code`='purLeadTimeDays');
+INSERT INTO `sys_column` (`column_id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `order_num`, `status`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
+SELECT 821,
+       2059,
+       0,
+       'purLeadTimeDays',
+       '采购周期（天）',
+       'NUMBER',
+       NULL,
+       8,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '物料主数据列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `page_id`=2059 AND `column_code`='purLeadTimeDays');
 
 
-INSERT INTO `sys_column` (`column_id`,`page_id`,`parent_id`,`column_code`,`column_name`,`data_type`,`data_source`,`order_num`,`status`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`)
-SELECT 823,2059,0,'remark','备注','STRING',NULL,95,'0','admin',NOW(),'admin',NOW(),'物料主数据列权限'
-WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `page_id`=2059 AND `column_code`='remark');
+INSERT INTO `sys_column` (`column_id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `order_num`, `status`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
+SELECT 823,
+       2059,
+       0,
+       'remark',
+       '备注',
+       'STRING',
+       NULL,
+       95,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '物料主数据列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `page_id`=2059 AND `column_code`='remark');
 
-INSERT INTO `sys_column` (`column_id`,`page_id`,`parent_id`,`column_code`,`column_name`,`data_type`,`data_source`,`order_num`,`status`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`)
-SELECT 824,2059,0,'status','状态','ENUM','CommonStatus',90,'0','admin',NOW(),'admin',NOW(),'物料主数据列权限'
-WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `page_id`=2059 AND `column_code`='status');
+INSERT INTO `sys_column` (`column_id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `order_num`, `status`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
+SELECT 824,
+       2059,
+       0,
+       'status',
+       '状态',
+       'ENUM',
+       'CommonStatus',
+       90,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '物料主数据列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `page_id`=2059 AND `column_code`='status');
 
-INSERT INTO `sys_column` (`column_id`,`page_id`,`parent_id`,`column_code`,`column_name`,`data_type`,`data_source`,`order_num`,`status`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`)
-SELECT 825,2059,0,'uom','计量单位','API','/system/dict/data/options/item_uom',5,'0','admin',NOW(),'admin',NOW(),'物料主数据列权限'
-WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `page_id`=2059 AND `column_code`='uom');
+INSERT INTO `sys_column` (`column_id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `order_num`, `status`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
+SELECT 825,
+       2059,
+       0,
+       'uom',
+       '计量单位',
+       'API',
+       '/system/dict/data/options/item_uom',
+       5,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '物料主数据列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `page_id`=2059 AND `column_code`='uom');
 
-INSERT INTO `sys_column` (`column_id`,`page_id`,`parent_id`,`column_code`,`column_name`,`data_type`,`data_source`,`order_num`,`status`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`)
-SELECT 826,2059,0,'updateBy','更新人','STRING',NULL,93,'0','admin',NOW(),'admin',NOW(),'物料主数据列权限'
-WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `page_id`=2059 AND `column_code`='updateBy');
+INSERT INTO `sys_column` (`column_id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `order_num`, `status`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
+SELECT 826,
+       2059,
+       0,
+       'updateBy',
+       '更新人',
+       'STRING',
+       NULL,
+       93,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '物料主数据列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `page_id`=2059 AND `column_code`='updateBy');
 
-INSERT INTO `sys_column` (`column_id`,`page_id`,`parent_id`,`column_code`,`column_name`,`data_type`,`data_source`,`order_num`,`status`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`)
-SELECT 827,2059,0,'updateTime','更新时间','DATETIME',NULL,94,'0','admin',NOW(),'admin',NOW(),'物料主数据列权限'
-WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `page_id`=2059 AND `column_code`='updateTime');
+INSERT INTO `sys_column` (`column_id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `order_num`, `status`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
+SELECT 827,
+       2059,
+       0,
+       'updateTime',
+       '更新时间',
+       'DATETIME',
+       NULL,
+       94,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '物料主数据列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `page_id`=2059 AND `column_code`='updateTime');
 
 INSERT INTO `sys_column` (`column_id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
                           `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
@@ -13343,13 +13538,39 @@ SELECT 1040,
        NULL,
        '物料规格页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `column_id` <=> 1040);
 
-INSERT INTO `sys_column` (`column_id`,`page_id`,`parent_id`,`column_code`,`column_name`,`data_type`,`data_source`,`order_num`,`status`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`)
-SELECT 1042,2059,0,'maintainValidTo','维护有效期止','DATE',NULL,10,'0','admin',NOW(),'admin',NOW(),'物料主数据列权限'
-WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `page_id`=2059 AND `column_code`='maintainValidTo');
+INSERT INTO `sys_column` (`column_id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `order_num`, `status`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
+SELECT 1042,
+       2059,
+       0,
+       'maintainValidTo',
+       '维护有效期止',
+       'DATE',
+       NULL,
+       10,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '物料主数据列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `page_id`=2059 AND `column_code`='maintainValidTo');
 
-INSERT INTO `sys_column` (`column_id`,`page_id`,`parent_id`,`column_code`,`column_name`,`data_type`,`data_source`,`order_num`,`status`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`)
-SELECT 1043,2059,0,'maintainValidFrom','维护有效期起','DATE',NULL,9,'0','admin',NOW(),'admin',NOW(),'物料主数据列权限'
-WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `page_id`=2059 AND `column_code`='maintainValidFrom');
+INSERT INTO `sys_column` (`column_id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `order_num`, `status`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
+SELECT 1043,
+       2059,
+       0,
+       'maintainValidFrom',
+       '维护有效期起',
+       'DATE',
+       NULL,
+       9,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '物料主数据列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `page_id`=2059 AND `column_code`='maintainValidFrom');
 
 
 INSERT INTO `sys_column` (`column_id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
@@ -18543,16 +18764,19 @@ SELECT 105,
        2086 WHERE NOT EXISTS (SELECT 1 FROM `sys_system_menu` WHERE `system_id` <=> 105 AND `menu_id` <=> 2086);
 
 -- 2026-10-20：BOM 删除虚拟件字段，同步清理历史列配置、角色列授权与字段过滤规则。
-DELETE rule FROM sys_data_scope_column rule
+DELETE
+rule FROM sys_data_scope_column rule
 INNER JOIN sys_page page ON page.page_id = rule.page_id
 WHERE page.path = 'ibp/standard-bom-data' AND rule.field_code = 'virtualPart';
 
-DELETE relation FROM sys_role_column relation
+DELETE
+relation FROM sys_role_column relation
 INNER JOIN sys_column col ON col.column_id = relation.column_id
 INNER JOIN sys_page page ON page.page_id = col.page_id
 WHERE page.path = 'ibp/standard-bom-data' AND col.column_code = 'virtualPart';
 
-DELETE col FROM sys_column col
+DELETE
+col FROM sys_column col
 INNER JOIN sys_page page ON page.page_id = col.page_id
 WHERE page.path = 'ibp/standard-bom-data' AND col.column_code = 'virtualPart';
 
@@ -18561,183 +18785,880 @@ COMMIT;
 -- 2026-10-26：按物料主数据字段设计同步页面、按钮、列和历史权限字段快照。
 -- 保留同义字段的列标识及既有授权，不为新字段自动授予角色。
 START TRANSACTION;
-SET @item_page_id = (SELECT page_id FROM sys_page WHERE path = 'items' ORDER BY page_id LIMIT 1);
-UPDATE sys_page SET page_name='物料主数据', update_by='admin', update_time=NOW() WHERE page_id=@item_page_id;
-UPDATE sys_column SET column_code='itemCode', update_by='admin', update_time=NOW() WHERE page_id=@item_page_id AND column_code='materialCode';
-UPDATE sys_column SET column_code='itemName', update_by='admin', update_time=NOW() WHERE page_id=@item_page_id AND column_code='materialName';
-UPDATE sys_column SET column_code='productFamilyId', update_by='admin', update_time=NOW() WHERE page_id=@item_page_id AND column_code='productGroupId';
-UPDATE sys_column SET column_code='productFamilyName', update_by='admin', update_time=NOW() WHERE page_id=@item_page_id AND column_code='productGroupName';
-UPDATE sys_column SET column_code='itemCategory', update_by='admin', update_time=NOW() WHERE page_id=@item_page_id AND column_code='materialCategory';
-UPDATE sys_column SET column_code='uom', update_by='admin', update_time=NOW() WHERE page_id=@item_page_id AND column_code='unit';
-UPDATE sys_column SET column_code='mfgLeadTimeDays', update_by='admin', update_time=NOW() WHERE page_id=@item_page_id AND column_code='manufacturingCycle';
-UPDATE sys_column SET column_code='purLeadTimeDays', update_by='admin', update_time=NOW() WHERE page_id=@item_page_id AND column_code='purchasingCycle';
-UPDATE sys_column SET column_code='criticalItemFlag', update_by='admin', update_time=NOW() WHERE page_id=@item_page_id AND column_code='keyMaterial';
-UPDATE sys_column SET column_code='maintainValidFrom', update_by='admin', update_time=NOW() WHERE page_id=@item_page_id AND column_code='validStartTime';
-UPDATE sys_column SET column_code='maintainValidTo', update_by='admin', update_time=NOW() WHERE page_id=@item_page_id AND column_code='validEndTime';
-DELETE d FROM sys_data_scope_column d INNER JOIN sys_column c ON c.column_id=d.column_id
+SET
+@item_page_id = (SELECT page_id FROM sys_page WHERE path = 'items' ORDER BY page_id LIMIT 1);
+UPDATE sys_page
+SET page_name='物料主数据',
+    update_by='admin',
+    update_time=NOW()
+WHERE page_id = @item_page_id;
+UPDATE sys_column
+SET column_code='itemCode',
+    update_by='admin',
+    update_time=NOW()
+WHERE page_id = @item_page_id
+  AND column_code = 'materialCode';
+UPDATE sys_column
+SET column_code='itemName',
+    update_by='admin',
+    update_time=NOW()
+WHERE page_id = @item_page_id
+  AND column_code = 'materialName';
+UPDATE sys_column
+SET column_code='productFamilyId',
+    update_by='admin',
+    update_time=NOW()
+WHERE page_id = @item_page_id
+  AND column_code = 'productGroupId';
+UPDATE sys_column
+SET column_code='productFamilyName',
+    update_by='admin',
+    update_time=NOW()
+WHERE page_id = @item_page_id
+  AND column_code = 'productGroupName';
+UPDATE sys_column
+SET column_code='itemCategory',
+    update_by='admin',
+    update_time=NOW()
+WHERE page_id = @item_page_id
+  AND column_code = 'materialCategory';
+UPDATE sys_column
+SET column_code='uom',
+    update_by='admin',
+    update_time=NOW()
+WHERE page_id = @item_page_id
+  AND column_code = 'unit';
+UPDATE sys_column
+SET column_code='mfgLeadTimeDays',
+    update_by='admin',
+    update_time=NOW()
+WHERE page_id = @item_page_id
+  AND column_code = 'manufacturingCycle';
+UPDATE sys_column
+SET column_code='purLeadTimeDays',
+    update_by='admin',
+    update_time=NOW()
+WHERE page_id = @item_page_id
+  AND column_code = 'purchasingCycle';
+UPDATE sys_column
+SET column_code='criticalItemFlag',
+    update_by='admin',
+    update_time=NOW()
+WHERE page_id = @item_page_id
+  AND column_code = 'keyMaterial';
+UPDATE sys_column
+SET column_code='maintainValidFrom',
+    update_by='admin',
+    update_time=NOW()
+WHERE page_id = @item_page_id
+  AND column_code = 'validStartTime';
+UPDATE sys_column
+SET column_code='maintainValidTo',
+    update_by='admin',
+    update_time=NOW()
+WHERE page_id = @item_page_id
+  AND column_code = 'validEndTime';
+DELETE
+d FROM sys_data_scope_column d INNER JOIN sys_column c ON c.column_id=d.column_id
  WHERE c.page_id=@item_page_id AND c.column_code IN ('manufacturingEnabled','purchasingEnabled','packagingType','customSpecEnabled','grade','priority','productGroupCode');
-DELETE r FROM sys_role_column r INNER JOIN sys_column c ON c.column_id=r.column_id
+DELETE
+r FROM sys_role_column r INNER JOIN sys_column c ON c.column_id=r.column_id
  WHERE c.page_id=@item_page_id AND c.column_code IN ('manufacturingEnabled','purchasingEnabled','packagingType','customSpecEnabled','grade','priority','productGroupCode');
-DELETE FROM sys_column WHERE page_id=@item_page_id AND column_code IN ('manufacturingEnabled','purchasingEnabled','packagingType','customSpecEnabled','grade','priority','productGroupCode');
-UPDATE sys_column SET column_name='物料代码',data_type='STRING',data_source=NULL,data_source_params=NULL,order_num=1,status='0',update_by='admin',update_time=NOW() WHERE page_id=@item_page_id AND column_code='itemCode';
-INSERT INTO sys_column (page_id,parent_id,column_code,column_name,data_type,data_source,order_num,status,create_by,create_time,update_by,update_time,remark)
- SELECT @item_page_id,0,'itemCode','物料代码','STRING',NULL,1,'0','admin',NOW(),'admin',NOW(),'2026-10-26物料字段调整'
- WHERE @item_page_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@item_page_id AND column_code='itemCode');
-UPDATE sys_column SET column_name='物料名称',data_type='STRING',data_source=NULL,data_source_params=NULL,order_num=2,status='0',update_by='admin',update_time=NOW() WHERE page_id=@item_page_id AND column_code='itemName';
-INSERT INTO sys_column (page_id,parent_id,column_code,column_name,data_type,data_source,order_num,status,create_by,create_time,update_by,update_time,remark)
- SELECT @item_page_id,0,'itemName','物料名称','STRING',NULL,2,'0','admin',NOW(),'admin',NOW(),'2026-10-26物料字段调整'
- WHERE @item_page_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@item_page_id AND column_code='itemName');
-UPDATE sys_column SET column_name='产品组',data_type='API',data_source='/basic-data/productGroup/labelValueOptions',data_source_params=NULL,order_num=3,status='0',update_by='admin',update_time=NOW() WHERE page_id=@item_page_id AND column_code='productFamilyId';
-INSERT INTO sys_column (page_id,parent_id,column_code,column_name,data_type,data_source,order_num,status,create_by,create_time,update_by,update_time,remark)
- SELECT @item_page_id,0,'productFamilyId','产品组','API','/basic-data/productGroup/labelValueOptions',3,'0','admin',NOW(),'admin',NOW(),'2026-10-26物料字段调整'
- WHERE @item_page_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@item_page_id AND column_code='productFamilyId');
-UPDATE sys_column SET column_name='物料类别',data_type='ENUM',data_source='MaterialCategory',data_source_params=NULL,order_num=4,status='0',update_by='admin',update_time=NOW() WHERE page_id=@item_page_id AND column_code='itemCategory';
-INSERT INTO sys_column (page_id,parent_id,column_code,column_name,data_type,data_source,order_num,status,create_by,create_time,update_by,update_time,remark)
- SELECT @item_page_id,0,'itemCategory','物料类别','ENUM','MaterialCategory',4,'0','admin',NOW(),'admin',NOW(),'2026-10-26物料字段调整'
- WHERE @item_page_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@item_page_id AND column_code='itemCategory');
-UPDATE sys_column SET column_name='计量单位',data_type='API',data_source='/system/dict/data/options/item_uom',data_source_params=NULL,order_num=5,status='0',update_by='admin',update_time=NOW() WHERE page_id=@item_page_id AND column_code='uom';
-INSERT INTO sys_column (page_id,parent_id,column_code,column_name,data_type,data_source,order_num,status,create_by,create_time,update_by,update_time,remark)
- SELECT @item_page_id,0,'uom','计量单位','API','/system/dict/data/options/item_uom',5,'0','admin',NOW(),'admin',NOW(),'2026-10-26物料字段调整'
- WHERE @item_page_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@item_page_id AND column_code='uom');
-UPDATE sys_column SET column_name='获取方式',data_type='ENUM',data_source='ItemMakeOrBuy',data_source_params=NULL,order_num=6,status='0',update_by='admin',update_time=NOW() WHERE page_id=@item_page_id AND column_code='makeOrBuy';
-INSERT INTO sys_column (page_id,parent_id,column_code,column_name,data_type,data_source,order_num,status,create_by,create_time,update_by,update_time,remark)
- SELECT @item_page_id,0,'makeOrBuy','获取方式','ENUM','ItemMakeOrBuy',6,'0','admin',NOW(),'admin',NOW(),'2026-10-26物料字段调整'
- WHERE @item_page_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@item_page_id AND column_code='makeOrBuy');
-UPDATE sys_column SET column_name='制造周期（天）',data_type='NUMBER',data_source=NULL,data_source_params=NULL,order_num=7,status='0',update_by='admin',update_time=NOW() WHERE page_id=@item_page_id AND column_code='mfgLeadTimeDays';
-INSERT INTO sys_column (page_id,parent_id,column_code,column_name,data_type,data_source,order_num,status,create_by,create_time,update_by,update_time,remark)
- SELECT @item_page_id,0,'mfgLeadTimeDays','制造周期（天）','NUMBER',NULL,7,'0','admin',NOW(),'admin',NOW(),'2026-10-26物料字段调整'
- WHERE @item_page_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@item_page_id AND column_code='mfgLeadTimeDays');
-UPDATE sys_column SET column_name='采购周期（天）',data_type='NUMBER',data_source=NULL,data_source_params=NULL,order_num=8,status='0',update_by='admin',update_time=NOW() WHERE page_id=@item_page_id AND column_code='purLeadTimeDays';
-INSERT INTO sys_column (page_id,parent_id,column_code,column_name,data_type,data_source,order_num,status,create_by,create_time,update_by,update_time,remark)
- SELECT @item_page_id,0,'purLeadTimeDays','采购周期（天）','NUMBER',NULL,8,'0','admin',NOW(),'admin',NOW(),'2026-10-26物料字段调整'
- WHERE @item_page_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@item_page_id AND column_code='purLeadTimeDays');
-UPDATE sys_column SET column_name='维护有效期起',data_type='DATE',data_source=NULL,data_source_params=NULL,order_num=9,status='0',update_by='admin',update_time=NOW() WHERE page_id=@item_page_id AND column_code='maintainValidFrom';
-INSERT INTO sys_column (page_id,parent_id,column_code,column_name,data_type,data_source,order_num,status,create_by,create_time,update_by,update_time,remark)
- SELECT @item_page_id,0,'maintainValidFrom','维护有效期起','DATE',NULL,9,'0','admin',NOW(),'admin',NOW(),'2026-10-26物料字段调整'
- WHERE @item_page_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@item_page_id AND column_code='maintainValidFrom');
-UPDATE sys_column SET column_name='维护有效期止',data_type='DATE',data_source=NULL,data_source_params=NULL,order_num=10,status='0',update_by='admin',update_time=NOW() WHERE page_id=@item_page_id AND column_code='maintainValidTo';
-INSERT INTO sys_column (page_id,parent_id,column_code,column_name,data_type,data_source,order_num,status,create_by,create_time,update_by,update_time,remark)
- SELECT @item_page_id,0,'maintainValidTo','维护有效期止','DATE',NULL,10,'0','admin',NOW(),'admin',NOW(),'2026-10-26物料字段调整'
- WHERE @item_page_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@item_page_id AND column_code='maintainValidTo');
-UPDATE sys_column SET column_name='替代标识',data_type='ENUM',data_source='YesNo',data_source_params=NULL,order_num=11,status='0',update_by='admin',update_time=NOW() WHERE page_id=@item_page_id AND column_code='substituteFlag';
-INSERT INTO sys_column (page_id,parent_id,column_code,column_name,data_type,data_source,order_num,status,create_by,create_time,update_by,update_time,remark)
- SELECT @item_page_id,0,'substituteFlag','替代标识','ENUM','YesNo',11,'0','admin',NOW(),'admin',NOW(),'2026-10-26物料字段调整'
- WHERE @item_page_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@item_page_id AND column_code='substituteFlag');
-UPDATE sys_column SET column_name='保质期',data_type='STRING',data_source=NULL,data_source_params=NULL,order_num=12,status='0',update_by='admin',update_time=NOW() WHERE page_id=@item_page_id AND column_code='shelfLife';
-INSERT INTO sys_column (page_id,parent_id,column_code,column_name,data_type,data_source,order_num,status,create_by,create_time,update_by,update_time,remark)
- SELECT @item_page_id,0,'shelfLife','保质期','STRING',NULL,12,'0','admin',NOW(),'admin',NOW(),'2026-10-26物料字段调整'
- WHERE @item_page_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@item_page_id AND column_code='shelfLife');
-UPDATE sys_column SET column_name='是否启用',data_type='ENUM',data_source='YesNo',data_source_params=NULL,order_num=13,status='0',update_by='admin',update_time=NOW() WHERE page_id=@item_page_id AND column_code='enabledFlag';
-INSERT INTO sys_column (page_id,parent_id,column_code,column_name,data_type,data_source,order_num,status,create_by,create_time,update_by,update_time,remark)
- SELECT @item_page_id,0,'enabledFlag','是否启用','ENUM','YesNo',13,'0','admin',NOW(),'admin',NOW(),'2026-10-26物料字段调整'
- WHERE @item_page_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@item_page_id AND column_code='enabledFlag');
-UPDATE sys_column SET column_name='虚拟件',data_type='BOOLEAN',data_source=NULL,data_source_params=NULL,order_num=14,status='0',update_by='admin',update_time=NOW() WHERE page_id=@item_page_id AND column_code='phantomFlag';
-INSERT INTO sys_column (page_id,parent_id,column_code,column_name,data_type,data_source,order_num,status,create_by,create_time,update_by,update_time,remark)
- SELECT @item_page_id,0,'phantomFlag','虚拟件','BOOLEAN',NULL,14,'0','admin',NOW(),'admin',NOW(),'2026-10-26物料字段调整'
- WHERE @item_page_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@item_page_id AND column_code='phantomFlag');
-UPDATE sys_column SET column_name='包装类型标识',data_type='BOOLEAN',data_source=NULL,data_source_params=NULL,order_num=15,status='0',update_by='admin',update_time=NOW() WHERE page_id=@item_page_id AND column_code='packagingFlag';
-INSERT INTO sys_column (page_id,parent_id,column_code,column_name,data_type,data_source,order_num,status,create_by,create_time,update_by,update_time,remark)
- SELECT @item_page_id,0,'packagingFlag','包装类型标识','BOOLEAN',NULL,15,'0','admin',NOW(),'admin',NOW(),'2026-10-26物料字段调整'
- WHERE @item_page_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@item_page_id AND column_code='packagingFlag');
-UPDATE sys_column SET column_name='关键物料',data_type='BOOLEAN',data_source=NULL,data_source_params=NULL,order_num=16,status='0',update_by='admin',update_time=NOW() WHERE page_id=@item_page_id AND column_code='criticalItemFlag';
-INSERT INTO sys_column (page_id,parent_id,column_code,column_name,data_type,data_source,order_num,status,create_by,create_time,update_by,update_time,remark)
- SELECT @item_page_id,0,'criticalItemFlag','关键物料','BOOLEAN',NULL,16,'0','admin',NOW(),'admin',NOW(),'2026-10-26物料字段调整'
- WHERE @item_page_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@item_page_id AND column_code='criticalItemFlag');
-UPDATE sys_column SET column_name='过期成本率（元/件·天）',data_type='NUMBER',data_source=NULL,data_source_params=NULL,order_num=17,status='0',update_by='admin',update_time=NOW() WHERE page_id=@item_page_id AND column_code='expiryCostRate';
-INSERT INTO sys_column (page_id,parent_id,column_code,column_name,data_type,data_source,order_num,status,create_by,create_time,update_by,update_time,remark)
- SELECT @item_page_id,0,'expiryCostRate','过期成本率（元/件·天）','NUMBER',NULL,17,'0','admin',NOW(),'admin',NOW(),'2026-10-26物料字段调整'
- WHERE @item_page_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@item_page_id AND column_code='expiryCostRate');
-UPDATE sys_column SET column_name='单位生产成本（元/件）',data_type='NUMBER',data_source=NULL,data_source_params=NULL,order_num=18,status='0',update_by='admin',update_time=NOW() WHERE page_id=@item_page_id AND column_code='unitCost';
-INSERT INTO sys_column (page_id,parent_id,column_code,column_name,data_type,data_source,order_num,status,create_by,create_time,update_by,update_time,remark)
- SELECT @item_page_id,0,'unitCost','单位生产成本（元/件）','NUMBER',NULL,18,'0','admin',NOW(),'admin',NOW(),'2026-10-26物料字段调整'
- WHERE @item_page_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@item_page_id AND column_code='unitCost');
-UPDATE sys_column SET column_name='产品组名称',data_type='STRING',data_source=NULL,data_source_params=NULL,order_num=4,status='0',update_by='admin',update_time=NOW() WHERE page_id=@item_page_id AND column_code='productFamilyName';
-INSERT INTO sys_column (page_id,parent_id,column_code,column_name,data_type,data_source,order_num,status,create_by,create_time,update_by,update_time,remark)
- SELECT @item_page_id,0,'productFamilyName','产品组名称','STRING',NULL,4,'0','admin',NOW(),'admin',NOW(),'2026-10-26物料字段调整'
- WHERE @item_page_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@item_page_id AND column_code='productFamilyName');
-UPDATE sys_column SET column_name='状态',data_type='ENUM',data_source='CommonStatus',data_source_params=NULL,order_num=90,status='0',update_by='admin',update_time=NOW() WHERE page_id=@item_page_id AND column_code='status';
-INSERT INTO sys_column (page_id,parent_id,column_code,column_name,data_type,data_source,order_num,status,create_by,create_time,update_by,update_time,remark)
- SELECT @item_page_id,0,'status','状态','ENUM','CommonStatus',90,'0','admin',NOW(),'admin',NOW(),'2026-10-26物料字段调整'
- WHERE @item_page_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@item_page_id AND column_code='status');
-UPDATE sys_column SET column_name='创建人',data_type='STRING',data_source=NULL,data_source_params=NULL,order_num=91,status='0',update_by='admin',update_time=NOW() WHERE page_id=@item_page_id AND column_code='createBy';
-INSERT INTO sys_column (page_id,parent_id,column_code,column_name,data_type,data_source,order_num,status,create_by,create_time,update_by,update_time,remark)
- SELECT @item_page_id,0,'createBy','创建人','STRING',NULL,91,'0','admin',NOW(),'admin',NOW(),'2026-10-26物料字段调整'
- WHERE @item_page_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@item_page_id AND column_code='createBy');
-UPDATE sys_column SET column_name='创建时间',data_type='DATETIME',data_source=NULL,data_source_params=NULL,order_num=92,status='0',update_by='admin',update_time=NOW() WHERE page_id=@item_page_id AND column_code='createTime';
-INSERT INTO sys_column (page_id,parent_id,column_code,column_name,data_type,data_source,order_num,status,create_by,create_time,update_by,update_time,remark)
- SELECT @item_page_id,0,'createTime','创建时间','DATETIME',NULL,92,'0','admin',NOW(),'admin',NOW(),'2026-10-26物料字段调整'
- WHERE @item_page_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@item_page_id AND column_code='createTime');
-UPDATE sys_column SET column_name='更新人',data_type='STRING',data_source=NULL,data_source_params=NULL,order_num=93,status='0',update_by='admin',update_time=NOW() WHERE page_id=@item_page_id AND column_code='updateBy';
-INSERT INTO sys_column (page_id,parent_id,column_code,column_name,data_type,data_source,order_num,status,create_by,create_time,update_by,update_time,remark)
- SELECT @item_page_id,0,'updateBy','更新人','STRING',NULL,93,'0','admin',NOW(),'admin',NOW(),'2026-10-26物料字段调整'
- WHERE @item_page_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@item_page_id AND column_code='updateBy');
-UPDATE sys_column SET column_name='更新时间',data_type='DATETIME',data_source=NULL,data_source_params=NULL,order_num=94,status='0',update_by='admin',update_time=NOW() WHERE page_id=@item_page_id AND column_code='updateTime';
-INSERT INTO sys_column (page_id,parent_id,column_code,column_name,data_type,data_source,order_num,status,create_by,create_time,update_by,update_time,remark)
- SELECT @item_page_id,0,'updateTime','更新时间','DATETIME',NULL,94,'0','admin',NOW(),'admin',NOW(),'2026-10-26物料字段调整'
- WHERE @item_page_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@item_page_id AND column_code='updateTime');
-UPDATE sys_column SET column_name='备注',data_type='STRING',data_source=NULL,data_source_params=NULL,order_num=95,status='0',update_by='admin',update_time=NOW() WHERE page_id=@item_page_id AND column_code='remark';
-INSERT INTO sys_column (page_id,parent_id,column_code,column_name,data_type,data_source,order_num,status,create_by,create_time,update_by,update_time,remark)
- SELECT @item_page_id,0,'remark','备注','STRING',NULL,95,'0','admin',NOW(),'admin',NOW(),'2026-10-26物料字段调整'
- WHERE @item_page_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@item_page_id AND column_code='remark');
-UPDATE sys_column SET status='1' WHERE page_id=@item_page_id AND column_code='id';
-UPDATE sys_data_scope_column d INNER JOIN sys_column c ON c.column_id=d.column_id
- SET d.field_code=c.column_code,d.column_label=c.column_name,d.data_type=c.data_type,d.data_source=c.data_source,d.update_by='admin',d.update_time=NOW()
- WHERE c.page_id=@item_page_id;
-UPDATE sys_data_scope_column SET value_content=REPLACE(REPLACE(REPLACE(value_content,'"FINISHED"','"成品"'),'"SEMI_FINISHED"','"半成品"'),'"RAW_MATERIAL"','"原材料"') WHERE page_id=@item_page_id AND field_code='itemCategory';
-UPDATE sys_data_scope_column SET value_content=REPLACE(REPLACE(value_content,'"1"','"true"'),'"0"','"false"') WHERE page_id=@item_page_id AND field_code='criticalItemFlag';
-INSERT INTO sys_btn (page_id,btn_name,order_num,status,create_by,create_time,update_by,update_time,remark)
- SELECT @item_page_id,'查询',1,'0','admin',NOW(),'admin',NOW(),'物料主数据业务按钮' WHERE @item_page_id IS NOT NULL
+DELETE
+FROM sys_column
+WHERE page_id = @item_page_id
+  AND column_code IN
+      ('manufacturingEnabled', 'purchasingEnabled', 'packagingType', 'customSpecEnabled', 'grade', 'priority',
+       'productGroupCode');
+UPDATE sys_column
+SET column_name='物料代码',
+    data_type='STRING',
+    data_source=NULL,
+    data_source_params=NULL,
+    order_num=1,
+    status='0',
+    update_by='admin',
+    update_time=NOW()
+WHERE page_id = @item_page_id
+  AND column_code = 'itemCode';
+INSERT INTO sys_column (page_id, parent_id, column_code, column_name, data_type, data_source, order_num, status,
+                        create_by, create_time, update_by, update_time, remark)
+SELECT @item_page_id,
+       0,
+       'itemCode',
+       '物料代码',
+       'STRING',
+       NULL,
+       1,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '2026-10-26物料字段调整' WHERE @item_page_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@item_page_id AND column_code='itemCode');
+UPDATE sys_column
+SET column_name='物料名称',
+    data_type='STRING',
+    data_source=NULL,
+    data_source_params=NULL,
+    order_num=2,
+    status='0',
+    update_by='admin',
+    update_time=NOW()
+WHERE page_id = @item_page_id
+  AND column_code = 'itemName';
+INSERT INTO sys_column (page_id, parent_id, column_code, column_name, data_type, data_source, order_num, status,
+                        create_by, create_time, update_by, update_time, remark)
+SELECT @item_page_id,
+       0,
+       'itemName',
+       '物料名称',
+       'STRING',
+       NULL,
+       2,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '2026-10-26物料字段调整' WHERE @item_page_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@item_page_id AND column_code='itemName');
+UPDATE sys_column
+SET column_name='产品组',
+    data_type='API',
+    data_source='/basic-data/productGroup/labelValueOptions',
+    data_source_params=NULL,
+    order_num=3,
+    status='0',
+    update_by='admin',
+    update_time=NOW()
+WHERE page_id = @item_page_id
+  AND column_code = 'productFamilyId';
+INSERT INTO sys_column (page_id, parent_id, column_code, column_name, data_type, data_source, order_num, status,
+                        create_by, create_time, update_by, update_time, remark)
+SELECT @item_page_id,
+       0,
+       'productFamilyId',
+       '产品组',
+       'API',
+       '/basic-data/productGroup/labelValueOptions',
+       3,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '2026-10-26物料字段调整' WHERE @item_page_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@item_page_id AND column_code='productFamilyId');
+UPDATE sys_column
+SET column_name='物料类别',
+    data_type='ENUM',
+    data_source='MaterialCategory',
+    data_source_params=NULL,
+    order_num=4,
+    status='0',
+    update_by='admin',
+    update_time=NOW()
+WHERE page_id = @item_page_id
+  AND column_code = 'itemCategory';
+INSERT INTO sys_column (page_id, parent_id, column_code, column_name, data_type, data_source, order_num, status,
+                        create_by, create_time, update_by, update_time, remark)
+SELECT @item_page_id,
+       0,
+       'itemCategory',
+       '物料类别',
+       'ENUM',
+       'MaterialCategory',
+       4,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '2026-10-26物料字段调整' WHERE @item_page_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@item_page_id AND column_code='itemCategory');
+UPDATE sys_column
+SET column_name='计量单位',
+    data_type='API',
+    data_source='/system/dict/data/options/item_uom',
+    data_source_params=NULL,
+    order_num=5,
+    status='0',
+    update_by='admin',
+    update_time=NOW()
+WHERE page_id = @item_page_id
+  AND column_code = 'uom';
+INSERT INTO sys_column (page_id, parent_id, column_code, column_name, data_type, data_source, order_num, status,
+                        create_by, create_time, update_by, update_time, remark)
+SELECT @item_page_id,
+       0,
+       'uom',
+       '计量单位',
+       'API',
+       '/system/dict/data/options/item_uom',
+       5,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '2026-10-26物料字段调整' WHERE @item_page_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@item_page_id AND column_code='uom');
+UPDATE sys_column
+SET column_name='获取方式',
+    data_type='ENUM',
+    data_source='ItemMakeOrBuy',
+    data_source_params=NULL,
+    order_num=6,
+    status='0',
+    update_by='admin',
+    update_time=NOW()
+WHERE page_id = @item_page_id
+  AND column_code = 'makeOrBuy';
+INSERT INTO sys_column (page_id, parent_id, column_code, column_name, data_type, data_source, order_num, status,
+                        create_by, create_time, update_by, update_time, remark)
+SELECT @item_page_id,
+       0,
+       'makeOrBuy',
+       '获取方式',
+       'ENUM',
+       'ItemMakeOrBuy',
+       6,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '2026-10-26物料字段调整' WHERE @item_page_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@item_page_id AND column_code='makeOrBuy');
+UPDATE sys_column
+SET column_name='制造周期（天）',
+    data_type='NUMBER',
+    data_source=NULL,
+    data_source_params=NULL,
+    order_num=7,
+    status='0',
+    update_by='admin',
+    update_time=NOW()
+WHERE page_id = @item_page_id
+  AND column_code = 'mfgLeadTimeDays';
+INSERT INTO sys_column (page_id, parent_id, column_code, column_name, data_type, data_source, order_num, status,
+                        create_by, create_time, update_by, update_time, remark)
+SELECT @item_page_id,
+       0,
+       'mfgLeadTimeDays',
+       '制造周期（天）',
+       'NUMBER',
+       NULL,
+       7,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '2026-10-26物料字段调整' WHERE @item_page_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@item_page_id AND column_code='mfgLeadTimeDays');
+UPDATE sys_column
+SET column_name='采购周期（天）',
+    data_type='NUMBER',
+    data_source=NULL,
+    data_source_params=NULL,
+    order_num=8,
+    status='0',
+    update_by='admin',
+    update_time=NOW()
+WHERE page_id = @item_page_id
+  AND column_code = 'purLeadTimeDays';
+INSERT INTO sys_column (page_id, parent_id, column_code, column_name, data_type, data_source, order_num, status,
+                        create_by, create_time, update_by, update_time, remark)
+SELECT @item_page_id,
+       0,
+       'purLeadTimeDays',
+       '采购周期（天）',
+       'NUMBER',
+       NULL,
+       8,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '2026-10-26物料字段调整' WHERE @item_page_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@item_page_id AND column_code='purLeadTimeDays');
+UPDATE sys_column
+SET column_name='维护有效期起',
+    data_type='DATE',
+    data_source=NULL,
+    data_source_params=NULL,
+    order_num=9,
+    status='0',
+    update_by='admin',
+    update_time=NOW()
+WHERE page_id = @item_page_id
+  AND column_code = 'maintainValidFrom';
+INSERT INTO sys_column (page_id, parent_id, column_code, column_name, data_type, data_source, order_num, status,
+                        create_by, create_time, update_by, update_time, remark)
+SELECT @item_page_id,
+       0,
+       'maintainValidFrom',
+       '维护有效期起',
+       'DATE',
+       NULL,
+       9,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '2026-10-26物料字段调整' WHERE @item_page_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@item_page_id AND column_code='maintainValidFrom');
+UPDATE sys_column
+SET column_name='维护有效期止',
+    data_type='DATE',
+    data_source=NULL,
+    data_source_params=NULL,
+    order_num=10,
+    status='0',
+    update_by='admin',
+    update_time=NOW()
+WHERE page_id = @item_page_id
+  AND column_code = 'maintainValidTo';
+INSERT INTO sys_column (page_id, parent_id, column_code, column_name, data_type, data_source, order_num, status,
+                        create_by, create_time, update_by, update_time, remark)
+SELECT @item_page_id,
+       0,
+       'maintainValidTo',
+       '维护有效期止',
+       'DATE',
+       NULL,
+       10,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '2026-10-26物料字段调整' WHERE @item_page_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@item_page_id AND column_code='maintainValidTo');
+UPDATE sys_column
+SET column_name='替代标识',
+    data_type='ENUM',
+    data_source='YesNo',
+    data_source_params=NULL,
+    order_num=11,
+    status='0',
+    update_by='admin',
+    update_time=NOW()
+WHERE page_id = @item_page_id
+  AND column_code = 'substituteFlag';
+INSERT INTO sys_column (page_id, parent_id, column_code, column_name, data_type, data_source, order_num, status,
+                        create_by, create_time, update_by, update_time, remark)
+SELECT @item_page_id,
+       0,
+       'substituteFlag',
+       '替代标识',
+       'ENUM',
+       'YesNo',
+       11,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '2026-10-26物料字段调整' WHERE @item_page_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@item_page_id AND column_code='substituteFlag');
+UPDATE sys_column
+SET column_name='保质期',
+    data_type='STRING',
+    data_source=NULL,
+    data_source_params=NULL,
+    order_num=12,
+    status='0',
+    update_by='admin',
+    update_time=NOW()
+WHERE page_id = @item_page_id
+  AND column_code = 'shelfLife';
+INSERT INTO sys_column (page_id, parent_id, column_code, column_name, data_type, data_source, order_num, status,
+                        create_by, create_time, update_by, update_time, remark)
+SELECT @item_page_id,
+       0,
+       'shelfLife',
+       '保质期',
+       'STRING',
+       NULL,
+       12,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '2026-10-26物料字段调整' WHERE @item_page_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@item_page_id AND column_code='shelfLife');
+UPDATE sys_column
+SET column_name='是否启用',
+    data_type='ENUM',
+    data_source='YesNo',
+    data_source_params=NULL,
+    order_num=13,
+    status='0',
+    update_by='admin',
+    update_time=NOW()
+WHERE page_id = @item_page_id
+  AND column_code = 'enabledFlag';
+INSERT INTO sys_column (page_id, parent_id, column_code, column_name, data_type, data_source, order_num, status,
+                        create_by, create_time, update_by, update_time, remark)
+SELECT @item_page_id,
+       0,
+       'enabledFlag',
+       '是否启用',
+       'ENUM',
+       'YesNo',
+       13,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '2026-10-26物料字段调整' WHERE @item_page_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@item_page_id AND column_code='enabledFlag');
+UPDATE sys_column
+SET column_name='虚拟件',
+    data_type='BOOLEAN',
+    data_source=NULL,
+    data_source_params=NULL,
+    order_num=14,
+    status='0',
+    update_by='admin',
+    update_time=NOW()
+WHERE page_id = @item_page_id
+  AND column_code = 'phantomFlag';
+INSERT INTO sys_column (page_id, parent_id, column_code, column_name, data_type, data_source, order_num, status,
+                        create_by, create_time, update_by, update_time, remark)
+SELECT @item_page_id,
+       0,
+       'phantomFlag',
+       '虚拟件',
+       'BOOLEAN',
+       NULL,
+       14,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '2026-10-26物料字段调整' WHERE @item_page_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@item_page_id AND column_code='phantomFlag');
+UPDATE sys_column
+SET column_name='包装类型标识',
+    data_type='BOOLEAN',
+    data_source=NULL,
+    data_source_params=NULL,
+    order_num=15,
+    status='0',
+    update_by='admin',
+    update_time=NOW()
+WHERE page_id = @item_page_id
+  AND column_code = 'packagingFlag';
+INSERT INTO sys_column (page_id, parent_id, column_code, column_name, data_type, data_source, order_num, status,
+                        create_by, create_time, update_by, update_time, remark)
+SELECT @item_page_id,
+       0,
+       'packagingFlag',
+       '包装类型标识',
+       'BOOLEAN',
+       NULL,
+       15,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '2026-10-26物料字段调整' WHERE @item_page_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@item_page_id AND column_code='packagingFlag');
+UPDATE sys_column
+SET column_name='关键物料',
+    data_type='BOOLEAN',
+    data_source=NULL,
+    data_source_params=NULL,
+    order_num=16,
+    status='0',
+    update_by='admin',
+    update_time=NOW()
+WHERE page_id = @item_page_id
+  AND column_code = 'criticalItemFlag';
+INSERT INTO sys_column (page_id, parent_id, column_code, column_name, data_type, data_source, order_num, status,
+                        create_by, create_time, update_by, update_time, remark)
+SELECT @item_page_id,
+       0,
+       'criticalItemFlag',
+       '关键物料',
+       'BOOLEAN',
+       NULL,
+       16,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '2026-10-26物料字段调整' WHERE @item_page_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@item_page_id AND column_code='criticalItemFlag');
+UPDATE sys_column
+SET column_name='过期成本率（元/件·天）',
+    data_type='NUMBER',
+    data_source=NULL,
+    data_source_params=NULL,
+    order_num=17,
+    status='0',
+    update_by='admin',
+    update_time=NOW()
+WHERE page_id = @item_page_id
+  AND column_code = 'expiryCostRate';
+INSERT INTO sys_column (page_id, parent_id, column_code, column_name, data_type, data_source, order_num, status,
+                        create_by, create_time, update_by, update_time, remark)
+SELECT @item_page_id,
+       0,
+       'expiryCostRate',
+       '过期成本率（元/件·天）',
+       'NUMBER',
+       NULL,
+       17,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '2026-10-26物料字段调整' WHERE @item_page_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@item_page_id AND column_code='expiryCostRate');
+UPDATE sys_column
+SET column_name='单位生产成本（元/件）',
+    data_type='NUMBER',
+    data_source=NULL,
+    data_source_params=NULL,
+    order_num=18,
+    status='0',
+    update_by='admin',
+    update_time=NOW()
+WHERE page_id = @item_page_id
+  AND column_code = 'unitCost';
+INSERT INTO sys_column (page_id, parent_id, column_code, column_name, data_type, data_source, order_num, status,
+                        create_by, create_time, update_by, update_time, remark)
+SELECT @item_page_id,
+       0,
+       'unitCost',
+       '单位生产成本（元/件）',
+       'NUMBER',
+       NULL,
+       18,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '2026-10-26物料字段调整' WHERE @item_page_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@item_page_id AND column_code='unitCost');
+UPDATE sys_column
+SET column_name='产品组名称',
+    data_type='STRING',
+    data_source=NULL,
+    data_source_params=NULL,
+    order_num=4,
+    status='0',
+    update_by='admin',
+    update_time=NOW()
+WHERE page_id = @item_page_id
+  AND column_code = 'productFamilyName';
+INSERT INTO sys_column (page_id, parent_id, column_code, column_name, data_type, data_source, order_num, status,
+                        create_by, create_time, update_by, update_time, remark)
+SELECT @item_page_id,
+       0,
+       'productFamilyName',
+       '产品组名称',
+       'STRING',
+       NULL,
+       4,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '2026-10-26物料字段调整' WHERE @item_page_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@item_page_id AND column_code='productFamilyName');
+UPDATE sys_column
+SET column_name='状态',
+    data_type='ENUM',
+    data_source='CommonStatus',
+    data_source_params=NULL,
+    order_num=90,
+    status='0',
+    update_by='admin',
+    update_time=NOW()
+WHERE page_id = @item_page_id
+  AND column_code = 'status';
+INSERT INTO sys_column (page_id, parent_id, column_code, column_name, data_type, data_source, order_num, status,
+                        create_by, create_time, update_by, update_time, remark)
+SELECT @item_page_id,
+       0,
+       'status',
+       '状态',
+       'ENUM',
+       'CommonStatus',
+       90,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '2026-10-26物料字段调整' WHERE @item_page_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@item_page_id AND column_code='status');
+UPDATE sys_column
+SET column_name='创建人',
+    data_type='STRING',
+    data_source=NULL,
+    data_source_params=NULL,
+    order_num=91,
+    status='0',
+    update_by='admin',
+    update_time=NOW()
+WHERE page_id = @item_page_id
+  AND column_code = 'createBy';
+INSERT INTO sys_column (page_id, parent_id, column_code, column_name, data_type, data_source, order_num, status,
+                        create_by, create_time, update_by, update_time, remark)
+SELECT @item_page_id,
+       0,
+       'createBy',
+       '创建人',
+       'STRING',
+       NULL,
+       91,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '2026-10-26物料字段调整' WHERE @item_page_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@item_page_id AND column_code='createBy');
+UPDATE sys_column
+SET column_name='创建时间',
+    data_type='DATETIME',
+    data_source=NULL,
+    data_source_params=NULL,
+    order_num=92,
+    status='0',
+    update_by='admin',
+    update_time=NOW()
+WHERE page_id = @item_page_id
+  AND column_code = 'createTime';
+INSERT INTO sys_column (page_id, parent_id, column_code, column_name, data_type, data_source, order_num, status,
+                        create_by, create_time, update_by, update_time, remark)
+SELECT @item_page_id,
+       0,
+       'createTime',
+       '创建时间',
+       'DATETIME',
+       NULL,
+       92,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '2026-10-26物料字段调整' WHERE @item_page_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@item_page_id AND column_code='createTime');
+UPDATE sys_column
+SET column_name='更新人',
+    data_type='STRING',
+    data_source=NULL,
+    data_source_params=NULL,
+    order_num=93,
+    status='0',
+    update_by='admin',
+    update_time=NOW()
+WHERE page_id = @item_page_id
+  AND column_code = 'updateBy';
+INSERT INTO sys_column (page_id, parent_id, column_code, column_name, data_type, data_source, order_num, status,
+                        create_by, create_time, update_by, update_time, remark)
+SELECT @item_page_id,
+       0,
+       'updateBy',
+       '更新人',
+       'STRING',
+       NULL,
+       93,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '2026-10-26物料字段调整' WHERE @item_page_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@item_page_id AND column_code='updateBy');
+UPDATE sys_column
+SET column_name='更新时间',
+    data_type='DATETIME',
+    data_source=NULL,
+    data_source_params=NULL,
+    order_num=94,
+    status='0',
+    update_by='admin',
+    update_time=NOW()
+WHERE page_id = @item_page_id
+  AND column_code = 'updateTime';
+INSERT INTO sys_column (page_id, parent_id, column_code, column_name, data_type, data_source, order_num, status,
+                        create_by, create_time, update_by, update_time, remark)
+SELECT @item_page_id,
+       0,
+       'updateTime',
+       '更新时间',
+       'DATETIME',
+       NULL,
+       94,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '2026-10-26物料字段调整' WHERE @item_page_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@item_page_id AND column_code='updateTime');
+UPDATE sys_column
+SET column_name='备注',
+    data_type='STRING',
+    data_source=NULL,
+    data_source_params=NULL,
+    order_num=95,
+    status='0',
+    update_by='admin',
+    update_time=NOW()
+WHERE page_id = @item_page_id
+  AND column_code = 'remark';
+INSERT INTO sys_column (page_id, parent_id, column_code, column_name, data_type, data_source, order_num, status,
+                        create_by, create_time, update_by, update_time, remark)
+SELECT @item_page_id,
+       0,
+       'remark',
+       '备注',
+       'STRING',
+       NULL,
+       95,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '2026-10-26物料字段调整' WHERE @item_page_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@item_page_id AND column_code='remark');
+UPDATE sys_column
+SET status='1'
+WHERE page_id = @item_page_id
+  AND column_code = 'id';
+UPDATE sys_data_scope_column d INNER JOIN sys_column c
+ON c.column_id=d.column_id
+    SET d.field_code= c.column_code, d.column_label= c.column_name, d.data_type= c.data_type, d.data_source= c.data_source, d.update_by='admin', d.update_time=NOW()
+WHERE c.page_id=@item_page_id;
+UPDATE sys_data_scope_column
+SET value_content=REPLACE(REPLACE(REPLACE(value_content, '"FINISHED"', '"成品"'), '"SEMI_FINISHED"', '"半成品"'),
+                          '"RAW_MATERIAL"', '"原材料"')
+WHERE page_id = @item_page_id
+  AND field_code = 'itemCategory';
+UPDATE sys_data_scope_column
+SET value_content=REPLACE(REPLACE(value_content, '"1"', '"true"'), '"0"', '"false"')
+WHERE page_id = @item_page_id
+  AND field_code = 'criticalItemFlag';
+INSERT INTO sys_btn (page_id, btn_name, order_num, status, create_by, create_time, update_by, update_time, remark)
+SELECT @item_page_id,
+       '查询',
+       1,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '物料主数据业务按钮' WHERE @item_page_id IS NOT NULL
  AND NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id=@item_page_id AND btn_name='查询');
-INSERT INTO sys_btn (page_id,btn_name,order_num,status,create_by,create_time,update_by,update_time,remark)
- SELECT @item_page_id,'新增',2,'0','admin',NOW(),'admin',NOW(),'物料主数据业务按钮' WHERE @item_page_id IS NOT NULL
+INSERT INTO sys_btn (page_id, btn_name, order_num, status, create_by, create_time, update_by, update_time, remark)
+SELECT @item_page_id,
+       '新增',
+       2,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '物料主数据业务按钮' WHERE @item_page_id IS NOT NULL
  AND NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id=@item_page_id AND btn_name='新增');
-INSERT INTO sys_btn (page_id,btn_name,order_num,status,create_by,create_time,update_by,update_time,remark)
- SELECT @item_page_id,'编辑',3,'0','admin',NOW(),'admin',NOW(),'物料主数据业务按钮' WHERE @item_page_id IS NOT NULL
+INSERT INTO sys_btn (page_id, btn_name, order_num, status, create_by, create_time, update_by, update_time, remark)
+SELECT @item_page_id,
+       '编辑',
+       3,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '物料主数据业务按钮' WHERE @item_page_id IS NOT NULL
  AND NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id=@item_page_id AND btn_name='编辑');
-INSERT INTO sys_btn (page_id,btn_name,order_num,status,create_by,create_time,update_by,update_time,remark)
- SELECT @item_page_id,'删除',4,'0','admin',NOW(),'admin',NOW(),'物料主数据业务按钮' WHERE @item_page_id IS NOT NULL
+INSERT INTO sys_btn (page_id, btn_name, order_num, status, create_by, create_time, update_by, update_time, remark)
+SELECT @item_page_id,
+       '删除',
+       4,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '物料主数据业务按钮' WHERE @item_page_id IS NOT NULL
  AND NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id=@item_page_id AND btn_name='删除');
-INSERT INTO sys_btn (page_id,btn_name,order_num,status,create_by,create_time,update_by,update_time,remark)
- SELECT @item_page_id,'导入',5,'0','admin',NOW(),'admin',NOW(),'物料主数据业务按钮' WHERE @item_page_id IS NOT NULL
+INSERT INTO sys_btn (page_id, btn_name, order_num, status, create_by, create_time, update_by, update_time, remark)
+SELECT @item_page_id,
+       '导入',
+       5,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '物料主数据业务按钮' WHERE @item_page_id IS NOT NULL
  AND NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id=@item_page_id AND btn_name='导入');
-INSERT INTO sys_btn (page_id,btn_name,order_num,status,create_by,create_time,update_by,update_time,remark)
- SELECT @item_page_id,'导出当前',6,'0','admin',NOW(),'admin',NOW(),'物料主数据业务按钮' WHERE @item_page_id IS NOT NULL
+INSERT INTO sys_btn (page_id, btn_name, order_num, status, create_by, create_time, update_by, update_time, remark)
+SELECT @item_page_id,
+       '导出当前',
+       6,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '物料主数据业务按钮' WHERE @item_page_id IS NOT NULL
  AND NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id=@item_page_id AND btn_name='导出当前');
-INSERT INTO sys_btn (page_id,btn_name,order_num,status,create_by,create_time,update_by,update_time,remark)
- SELECT @item_page_id,'导出全部',7,'0','admin',NOW(),'admin',NOW(),'物料主数据业务按钮' WHERE @item_page_id IS NOT NULL
+INSERT INTO sys_btn (page_id, btn_name, order_num, status, create_by, create_time, update_by, update_time, remark)
+SELECT @item_page_id,
+       '导出全部',
+       7,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '物料主数据业务按钮' WHERE @item_page_id IS NOT NULL
  AND NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id=@item_page_id AND btn_name='导出全部');
-INSERT INTO sys_btn (page_id,btn_name,order_num,status,create_by,create_time,update_by,update_time,remark)
- SELECT @item_page_id,'导出模板',8,'0','admin',NOW(),'admin',NOW(),'物料主数据业务按钮' WHERE @item_page_id IS NOT NULL
+INSERT INTO sys_btn (page_id, btn_name, order_num, status, create_by, create_time, update_by, update_time, remark)
+SELECT @item_page_id,
+       '导出模板',
+       8,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '物料主数据业务按钮' WHERE @item_page_id IS NOT NULL
  AND NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id=@item_page_id AND btn_name='导出模板');
 COMMIT;
 
 -- 2026-10-27：维护有效期字段统一命名，保留原列标识及角色授权关系。
 START TRANSACTION;
 UPDATE sys_column c
-INNER JOIN sys_page p ON p.page_id=c.page_id
-SET c.column_code=CASE c.column_code
- WHEN 'maintValidFrom' THEN 'maintainValidFrom'
- WHEN 'maintValidTo' THEN 'maintainValidTo'
- END,c.update_by='admin',c.update_time=NOW()
+    INNER JOIN sys_page p
+ON p.page_id= c.page_id
+    SET c.column_code= CASE c.column_code
+        WHEN 'maintValidFrom' THEN 'maintainValidFrom'
+        WHEN 'maintValidTo' THEN 'maintainValidTo'
+END
+,c.update_by='admin',c.update_time=NOW()
 WHERE p.path='items' AND c.column_code IN ('maintValidFrom','maintValidTo');
 UPDATE sys_data_scope_column d
-INNER JOIN sys_page p ON p.page_id=d.page_id
-SET d.field_code=CASE d.field_code
- WHEN 'maintValidFrom' THEN 'maintainValidFrom'
- WHEN 'maintValidTo' THEN 'maintainValidTo'
- END,d.update_by='admin',d.update_time=NOW()
+    INNER JOIN sys_page p
+ON p.page_id=d.page_id
+    SET d.field_code= CASE d.field_code
+        WHEN 'maintValidFrom' THEN 'maintainValidFrom'
+        WHEN 'maintValidTo' THEN 'maintainValidTo'
+END
+,d.update_by='admin',d.update_time=NOW()
 WHERE p.path='items' AND d.field_code IN ('maintValidFrom','maintValidTo');
 COMMIT;
 
 -- 2026-10-27：补齐既有上传文件日志列的公共枚举数据源，保留原有列及授权关系。
 START TRANSACTION;
 UPDATE sys_column c
-INNER JOIN sys_page p ON p.page_id = c.page_id
-SET c.data_type = 'ENUM',
-    c.data_source = CASE c.column_code
+    INNER JOIN sys_page p
+ON p.page_id = c.page_id
+    SET c.data_type = 'ENUM', c.data_source = CASE c.column_code
         WHEN 'operationType' THEN 'FileOperationType'
         WHEN 'status' THEN 'FileOperationStatus'
-    END,
+END
+,
     c.data_source_params = NULL,
     c.update_by = 'system',
     c.update_time = NOW()
@@ -18753,84 +19674,300 @@ COMMIT;
 
 -- 2026-10-27：物料类别统一使用基础数据业务枚举，保留列标识及既有授权。
 UPDATE sys_column
-SET data_source = 'MaterialCategory', update_by = 'admin', update_time = NOW()
-WHERE column_code = 'itemCategory' AND data_source = 'ItemCategory';
+SET data_source = 'MaterialCategory',
+    update_by   = 'admin',
+    update_time = NOW()
+WHERE column_code = 'itemCategory'
+  AND data_source = 'ItemCategory';
 
 -- 2026-10-27 产品组字段、页面资源调整；保留原页面、按钮和列ID及授权关系。
-SET @product_family_page_id = (SELECT page_id FROM sys_page
+SET
+@product_family_page_id = (SELECT page_id FROM sys_page
     WHERE component IN ('hk-basic-data/product-groups/index','hk-basic-data/product-families/index')
     ORDER BY page_id LIMIT 1);
-UPDATE sys_page SET path='product-families', component='hk-basic-data/product-families/index',
-    route_name='product-families', update_by='admin', update_time=NOW()
-    WHERE page_id=@product_family_page_id;
-UPDATE sys_column SET column_code='productFamilyCode', column_name='产品组编码',
-    update_by='admin', update_time=NOW()
-    WHERE page_id=@product_family_page_id AND column_code='productGroupCode';
-UPDATE sys_column SET column_code='productFamilyName', column_name='产品组名称',
-    update_by='admin', update_time=NOW()
-    WHERE page_id=@product_family_page_id AND column_code='productGroupName';
-UPDATE sys_column SET column_code='enabledFlag', column_name='是否启用', data_type='ENUM',
-    data_source='ProductFamilyEnabledFlag', order_num=5, update_by='admin', update_time=NOW()
-    WHERE page_id=@product_family_page_id AND column_code IN ('customSpecEnabled','enabledFlag');
-UPDATE sys_column SET data_source='/basic-data/productFamily/labelValueOptions',
-    update_by='admin', update_time=NOW()
-    WHERE data_source LIKE '/basic-data/productGroup/%';
-INSERT INTO sys_column (page_id,parent_id,column_code,column_name,data_type,order_num,status,create_by,create_time,update_by,update_time,remark)
-    SELECT @product_family_page_id,0,'aggLevel','聚合层级','NUMBER',4,'0','admin',NOW(),'admin',NOW(),'产品组聚合层级'
-    WHERE @product_family_page_id IS NOT NULL
+UPDATE sys_page
+SET path='product-families',
+    component='hk-basic-data/product-families/index',
+    route_name='product-families',
+    update_by='admin',
+    update_time=NOW()
+WHERE page_id = @product_family_page_id;
+UPDATE sys_column
+SET column_code='productFamilyCode',
+    column_name='产品组编码',
+    update_by='admin',
+    update_time=NOW()
+WHERE page_id = @product_family_page_id
+  AND column_code = 'productGroupCode';
+UPDATE sys_column
+SET column_code='productFamilyName',
+    column_name='产品组名称',
+    update_by='admin',
+    update_time=NOW()
+WHERE page_id = @product_family_page_id
+  AND column_code = 'productGroupName';
+UPDATE sys_column
+SET column_code='enabledFlag',
+    column_name='是否启用',
+    data_type='ENUM',
+    data_source='ProductFamilyEnabledFlag',
+    order_num=5,
+    update_by='admin',
+    update_time=NOW()
+WHERE page_id = @product_family_page_id
+  AND column_code IN ('customSpecEnabled', 'enabledFlag');
+UPDATE sys_column
+SET data_source='/basic-data/productFamily/labelValueOptions',
+    update_by='admin',
+    update_time=NOW()
+WHERE data_source LIKE '/basic-data/productGroup/%';
+INSERT INTO sys_column (page_id, parent_id, column_code, column_name, data_type, order_num, status, create_by,
+                        create_time, update_by, update_time, remark)
+SELECT @product_family_page_id,
+       0,
+       'aggLevel',
+       '聚合层级',
+       'NUMBER',
+       4,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '产品组聚合层级' WHERE @product_family_page_id IS NOT NULL
       AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@product_family_page_id AND column_code='aggLevel');
-UPDATE sys_data_scope_column d JOIN sys_column c ON c.column_id=d.column_id
-    SET d.field_code=c.column_code, d.column_label=c.column_name
-    WHERE d.page_id=@product_family_page_id AND d.field_code IN ('productGroupCode','productGroupName');
+UPDATE sys_data_scope_column d JOIN sys_column c
+ON c.column_id=d.column_id
+    SET d.field_code= c.column_code, d.column_label= c.column_name
+WHERE d.page_id=@product_family_page_id AND d.field_code IN ('productGroupCode', 'productGroupName');
 -- 原按钮资源及sys_role_btn、sys_role_column授权关系直接沿用，不重复生成。
 
 -- 2026-10-27 补齐产品组现有Excel策略对应的按钮资源，不自动授予角色。
-INSERT INTO sys_btn (page_id,btn_name,order_num,status,create_by,create_time,update_by,update_time,remark)
-SELECT p.page_id,b.btn_name,b.order_num,'0','admin',NOW(),'admin',NOW(),'产品组导入导出按钮'
-FROM sys_page p CROSS JOIN (
-    SELECT '导入' AS btn_name,6 AS order_num
-    UNION ALL SELECT '导出当前',7
-    UNION ALL SELECT '导出全部',8
-    UNION ALL SELECT '导出模板',9
-) b
-WHERE p.component='hk-basic-data/product-families/index'
-AND NOT EXISTS (SELECT 1 FROM sys_btn t WHERE t.page_id=p.page_id AND t.btn_name=b.btn_name);
+INSERT INTO sys_btn (page_id, btn_name, order_num, status, create_by, create_time, update_by, update_time, remark)
+SELECT p.page_id,
+       b.btn_name,
+       b.order_num,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '产品组导入导出按钮'
+FROM sys_page p
+         CROSS JOIN (SELECT '导入' AS btn_name, 6 AS order_num
+                     UNION ALL
+                     SELECT '导出当前', 7
+                     UNION ALL
+                     SELECT '导出全部', 8
+                     UNION ALL
+                     SELECT '导出模板', 9) b
+WHERE p.component = 'hk-basic-data/product-families/index'
+  AND NOT EXISTS (SELECT 1 FROM sys_btn t WHERE t.page_id = p.page_id AND t.btn_name = b.btn_name);
 
 -- 2026-10-27 替代料字段和页面资源调整，保留已有页面和列授权。
-SET @sub_page_id=(SELECT page_id FROM sys_page WHERE component='hk-basic-data/item-substitutes/index' LIMIT 1);
-UPDATE sys_column SET column_code='primaryItemCode',column_name='主物料代码',data_type='STRING',data_source=NULL
- WHERE page_id=@sub_page_id AND column_code='itemCode';
-UPDATE sys_column SET column_code='primaryItemName',column_name='主物料名称'
- WHERE page_id=@sub_page_id AND column_code='itemName';
-UPDATE sys_column SET column_code='effectiveFrom',column_name='生效日期',data_type='DATE'
- WHERE page_id=@sub_page_id AND column_code='effectiveTime';
-DELETE r FROM sys_role_column r JOIN sys_column c ON c.column_id=r.column_id
+SET
+@sub_page_id=(SELECT page_id FROM sys_page WHERE component='hk-basic-data/item-substitutes/index' LIMIT 1);
+UPDATE sys_column
+SET column_code='primaryItemCode',
+    column_name='主物料代码',
+    data_type='STRING',
+    data_source=NULL
+WHERE page_id = @sub_page_id
+  AND column_code = 'itemCode';
+UPDATE sys_column
+SET column_code='primaryItemName',
+    column_name='主物料名称'
+WHERE page_id = @sub_page_id
+  AND column_code = 'itemName';
+UPDATE sys_column
+SET column_code='effectiveFrom',
+    column_name='生效日期',
+    data_type='DATE'
+WHERE page_id = @sub_page_id
+  AND column_code = 'effectiveTime';
+DELETE
+r FROM sys_role_column r JOIN sys_column c ON c.column_id=r.column_id
  WHERE c.page_id=@sub_page_id AND c.column_code IN ('itemId','substituteItemId');
-DELETE d FROM sys_data_scope_column d JOIN sys_column c ON c.column_id=d.column_id
+DELETE
+d FROM sys_data_scope_column d JOIN sys_column c ON c.column_id=d.column_id
  WHERE c.page_id=@sub_page_id AND c.column_code IN ('itemId','substituteItemId');
-DELETE FROM sys_column WHERE page_id=@sub_page_id AND column_code IN ('itemId','substituteItemId');
-UPDATE sys_data_scope_column d JOIN sys_column c ON c.column_id=d.column_id
- SET d.field_code=c.column_code,d.column_label=c.column_name
- WHERE d.page_id=@sub_page_id AND d.field_code IN ('itemCode','itemName','effectiveTime');
-INSERT INTO sys_column(page_id,parent_id,column_code,column_name,data_type,data_source,order_num,status,create_by,create_time,update_by,update_time)
- SELECT @sub_page_id,0,'altPriority','优先序','NUMBER',NULL,5,'0','admin',NOW(),'admin',NOW()
- WHERE @sub_page_id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM sys_column WHERE page_id=@sub_page_id AND column_code='altPriority');
-INSERT INTO sys_column(page_id,parent_id,column_code,column_name,data_type,data_source,order_num,status,create_by,create_time,update_by,update_time)
- SELECT @sub_page_id,0,'drawQty','用量比例','NUMBER',NULL,6,'0','admin',NOW(),'admin',NOW()
- WHERE @sub_page_id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM sys_column WHERE page_id=@sub_page_id AND column_code='drawQty');
-INSERT INTO sys_column(page_id,parent_id,column_code,column_name,data_type,data_source,order_num,status,create_by,create_time,update_by,update_time)
- SELECT @sub_page_id,0,'dmdUsageRule','需求用法编码','STRING',NULL,7,'0','admin',NOW(),'admin',NOW()
- WHERE @sub_page_id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM sys_column WHERE page_id=@sub_page_id AND column_code='dmdUsageRule');
-INSERT INTO sys_column(page_id,parent_id,column_code,column_name,data_type,data_source,order_num,status,create_by,create_time,update_by,update_time)
- SELECT @sub_page_id,0,'effectiveTo','失效日期','DATE',NULL,9,'0','admin',NOW(),'admin',NOW()
- WHERE @sub_page_id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM sys_column WHERE page_id=@sub_page_id AND column_code='effectiveTo');
-INSERT INTO sys_column(page_id,parent_id,column_code,column_name,data_type,data_source,order_num,status,create_by,create_time,update_by,update_time)
- SELECT @sub_page_id,0,'enabledFlag','是否启用','ENUM','ItemSubstituteEnabledFlag',10,'0','admin',NOW(),'admin',NOW()
- WHERE @sub_page_id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM sys_column WHERE page_id=@sub_page_id AND column_code='enabledFlag');
-INSERT INTO sys_column(page_id,parent_id,column_code,column_name,data_type,data_source,order_num,status,create_by,create_time,update_by,update_time)
- SELECT @sub_page_id,0,'subExtraCost','替代附加成本','NUMBER',NULL,11,'0','admin',NOW(),'admin',NOW()
- WHERE @sub_page_id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM sys_column WHERE page_id=@sub_page_id AND column_code='subExtraCost');
-INSERT INTO sys_btn(page_id,btn_name,order_num,status,create_by,create_time,update_by,update_time)
- SELECT @sub_page_id,b.n,b.o,'0','admin',NOW(),'admin',NOW() FROM (
- SELECT '导入' n,6 o UNION ALL SELECT '导出当前',7 UNION ALL SELECT '导出全部',8 UNION ALL SELECT '导出模板',9) b
- WHERE @sub_page_id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM sys_btn t WHERE t.page_id=@sub_page_id AND t.btn_name=b.n);
+DELETE
+FROM sys_column
+WHERE page_id = @sub_page_id
+  AND column_code IN ('itemId', 'substituteItemId');
+UPDATE sys_data_scope_column d JOIN sys_column c
+ON c.column_id=d.column_id
+    SET d.field_code= c.column_code, d.column_label= c.column_name
+WHERE d.page_id=@sub_page_id AND d.field_code IN ('itemCode', 'itemName', 'effectiveTime');
+INSERT INTO sys_column(page_id, parent_id, column_code, column_name, data_type, data_source, order_num, status,
+                       create_by, create_time, update_by, update_time)
+SELECT @sub_page_id,
+       0,
+       'altPriority',
+       '优先序',
+       'NUMBER',
+       NULL,
+       5,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW() WHERE @sub_page_id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM sys_column WHERE page_id=@sub_page_id AND column_code='altPriority');
+INSERT INTO sys_column(page_id, parent_id, column_code, column_name, data_type, data_source, order_num, status,
+                       create_by, create_time, update_by, update_time)
+SELECT @sub_page_id,
+       0,
+       'drawQty',
+       '用量比例',
+       'NUMBER',
+       NULL,
+       6,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW() WHERE @sub_page_id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM sys_column WHERE page_id=@sub_page_id AND column_code='drawQty');
+INSERT INTO sys_column(page_id, parent_id, column_code, column_name, data_type, data_source, order_num, status,
+                       create_by, create_time, update_by, update_time)
+SELECT @sub_page_id,
+       0,
+       'dmdUsageRule',
+       '需求用法编码',
+       'STRING',
+       NULL,
+       7,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW() WHERE @sub_page_id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM sys_column WHERE page_id=@sub_page_id AND column_code='dmdUsageRule');
+INSERT INTO sys_column(page_id, parent_id, column_code, column_name, data_type, data_source, order_num, status,
+                       create_by, create_time, update_by, update_time)
+SELECT @sub_page_id,
+       0,
+       'effectiveTo',
+       '失效日期',
+       'DATE',
+       NULL,
+       9,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW() WHERE @sub_page_id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM sys_column WHERE page_id=@sub_page_id AND column_code='effectiveTo');
+INSERT INTO sys_column(page_id, parent_id, column_code, column_name, data_type, data_source, order_num, status,
+                       create_by, create_time, update_by, update_time)
+SELECT @sub_page_id,
+       0,
+       'enabledFlag',
+       '是否启用',
+       'ENUM',
+       'ItemSubstituteEnabledFlag',
+       10,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW() WHERE @sub_page_id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM sys_column WHERE page_id=@sub_page_id AND column_code='enabledFlag');
+INSERT INTO sys_column(page_id, parent_id, column_code, column_name, data_type, data_source, order_num, status,
+                       create_by, create_time, update_by, update_time)
+SELECT @sub_page_id,
+       0,
+       'subExtraCost',
+       '替代附加成本',
+       'NUMBER',
+       NULL,
+       11,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW() WHERE @sub_page_id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM sys_column WHERE page_id=@sub_page_id AND column_code='subExtraCost');
+INSERT INTO sys_btn(page_id, btn_name, order_num, status, create_by, create_time, update_by, update_time)
+SELECT @sub_page_id,
+       b.n,
+       b.o,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW()
+FROM (SELECT '导入' n, 6 o
+      UNION ALL
+      SELECT '导出当前', 7
+      UNION ALL
+      SELECT '导出全部', 8
+      UNION ALL
+      SELECT '导出模板', 9) b
+WHERE @sub_page_id IS NOT NULL
+  AND NOT EXISTS(SELECT 1 FROM sys_btn t WHERE t.page_id = @sub_page_id AND t.btn_name = b.n);
+
+-- 2026-10-27 生产组织字段调整，保留页面、按钮及列授权关系。
+SET
+@org_page_id=(SELECT page_id FROM sys_page WHERE component='hk-basic-data/organizations/index' LIMIT 1);
+UPDATE sys_page
+SET page_name='生产组织',
+    update_by='system',
+    update_time=NOW()
+WHERE page_id = @org_page_id;
+UPDATE sys_column
+SET column_code='parentOrgCode',
+    column_name='上级组织编码',
+    data_type='STRING',
+    data_source=NULL,
+    status='0',
+    update_time=NOW()
+WHERE page_id = @org_page_id
+  AND column_code = 'parentId';
+UPDATE sys_data_scope_column d JOIN sys_column c
+ON c.column_id=d.column_id SET d.field_code= c.column_code, d.column_label= c.column_name
+WHERE d.page_id=@org_page_id AND d.field_code='parentId';
+INSERT INTO sys_column(page_id, parent_id, column_code, column_name, data_type, data_source, order_num, status,
+                       create_by, create_time)
+SELECT @org_page_id,
+       0,
+       'orgLevel',
+       '层级',
+       'NUMBER',
+       NULL,
+       5,
+       '0',
+       'system',
+       NOW()
+FROM DUAL
+WHERE @org_page_id IS NOT NULL
+  AND NOT EXISTS(SELECT 1 FROM sys_column WHERE page_id = @org_page_id AND column_code = 'orgLevel');
+INSERT INTO sys_column(page_id, parent_id, column_code, column_name, data_type, data_source, order_num, status,
+                       create_by, create_time)
+SELECT @org_page_id,
+       0,
+       'enabledFlag',
+       '是否启用',
+       'STRING',
+       NULL,
+       6,
+       '0',
+       'system',
+       NOW()
+FROM DUAL
+WHERE @org_page_id IS NOT NULL
+  AND NOT EXISTS(SELECT 1 FROM sys_column WHERE page_id = @org_page_id AND column_code = 'enabledFlag');
+-- 原有业务按钮保留，不新增菜单或角色授权。
+
+-- 2026-10-27：补齐业务关联标识、编码、名称快照。
+UPDATE `sys_btn` a JOIN `sys_page` b
+ON a.`page_id`=b.`page_id` SET a.`page_name`=b.`page_name`;
+
+-- 2026-10-27：补齐业务关联标识、编码、名称快照。
+UPDATE `sys_column` a JOIN `sys_column` b
+ON a.`parent_id`=b.`column_id` SET a.`parent_column_code`=b.`column_code`, a.`parent_column_name`=b.`column_name`;
+UPDATE `sys_column` a JOIN `sys_page` b
+ON a.`page_id`=b.`page_id` SET a.`page_name`=b.`page_name`;
+
+-- 2026-10-27：补齐业务关联标识、编码、名称快照。
+UPDATE `sys_menu` a JOIN `sys_menu` b
+ON a.`parent_id`=b.`menu_id` SET a.`parent_menu_name`=b.`menu_name`;
+
+-- 2026-10-27：补齐业务关联标识、编码、名称快照。
+UPDATE `sys_page` a JOIN `sys_page` b
+ON a.`parent_id`=b.`page_id` SET a.`parent_page_name`=b.`page_name`;

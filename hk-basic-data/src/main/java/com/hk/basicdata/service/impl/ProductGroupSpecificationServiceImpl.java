@@ -5,8 +5,8 @@ import com.hk.basicdata.convert.ProductFamilyConvert;
 import com.hk.basicdata.domain.ProductFamily;
 import com.hk.basicdata.domain.ProductGroupSpecification;
 import com.hk.basicdata.domain.dto.ProductGroupSpecificationDTO;
-import com.hk.basicdata.domain.vo.ProductGroupSpecificationVO;
 import com.hk.basicdata.domain.vo.ProductFamilyVO;
+import com.hk.basicdata.domain.vo.ProductGroupSpecificationVO;
 import com.hk.basicdata.mapper.ProductFamilyMapper;
 import com.hk.basicdata.mapper.ProductGroupSpecificationMapper;
 import com.hk.basicdata.service.IProductGroupSpecificationService;
@@ -18,13 +18,7 @@ import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
 /**
  * 产品组规格服务实现。
@@ -64,7 +58,7 @@ public class ProductGroupSpecificationServiceImpl
      * 批量组装产品组，根据参数决定关联查询是否执行当前页面的数据权限过滤。
      * 无权限或不存在的关联对象返回空，保留原集合、顺序及分页信息。
      *
-     * @param rows 已经过主查询权限过滤的列表数据
+     * @param rows           已经过主查询权限过滤的列表数据
      * @param dataPermission 是否对关联查询启用数据权限过滤
      * @return 完成关联组装的原集合
      */
@@ -105,7 +99,7 @@ public class ProductGroupSpecificationServiceImpl
      * 仅根据产品组标识、规格校验唯一性，不排除当前记录。
      *
      * @param productGroupId 产品组标识
-     * @param specification 规格
+     * @param specification  规格
      * @return 未存在相同唯一字段组合时返回 true
      */
     @Override

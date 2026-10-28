@@ -4,6 +4,8 @@
     <resultMap id="DataScopeResult" type="com.hk.system.domain.DataScope">
         <id property="id" column="id"/>
         <result property="roleId" column="role_id"/>
+        <result property="roleKey" column="role_key"/>
+        <result property="roleName" column="role_name"/>
         <result property="scopeName" column="scope_name"/>
         <result property="dataScope" column="data_scope"/>
         <result property="deptIds" column="dept_ids"/>
@@ -19,6 +21,8 @@
     <resultMap id="DataScopeVoResult" type="com.hk.system.domain.vo.DataScopeVO">
         <id property="id" column="id"/>
         <result property="roleId" column="role_id"/>
+        <result property="roleKey" column="role_key"/>
+        <result property="roleName" column="role_name"/>
         <result property="scopeName" column="scope_name"/>
         <result property="dataScope" column="data_scope"/>
         <result property="includeChildren" column="include_children"/>
@@ -42,7 +46,7 @@
         , create_by
         , create_time
         , update_by
-        , update_time
+        , update_time, role_key, role_name
     </sql>
 
     <sql id="dataScopeVoColumns">
@@ -60,7 +64,7 @@
         , create_by
         , create_time
         , update_by
-        , update_time
+        , update_time, role_key, role_name
     </sql>
 
     <sql id="batchInsertValues">
@@ -76,6 +80,7 @@
         #{item.createTime},
         #{item.updateBy},
         #{item.updateTime}
+    , #{item.roleKey}, #{item.roleName}
     </sql>
 
     <sql id="batchUpdateColumns">
@@ -136,7 +141,8 @@
 
     <update id="executeBatchUpdate">
         update sys_data_scope
-        set
+        set role_key=case id <foreach collection="list" item="item">when #{item.id} then #{item.roleKey}</foreach> else role_key end,
+        role_name=case id <foreach collection="list" item="item">when #{item.id} then #{item.roleName}</foreach> else role_name end,
         <include refid="batchUpdateColumns"/>
         where id in
         <foreach collection="list" item="item" open="(" separator="," close=")">

@@ -34,6 +34,11 @@ public class WorkflowOrganizationUserVO implements Serializable {
     private String departmentId;
 
     /**
+     * 所属部门名称。
+     */
+    private String departmentName;
+
+    /**
      * 用户邮箱。
      */
     private String email;

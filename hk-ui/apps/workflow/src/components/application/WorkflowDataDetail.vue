@@ -23,7 +23,8 @@ function value(node: WorkflowDataNode): string {
 
 <template>
   <dl class="workflow-data-detail">
-    <div v-for="node in visible" :key="node.field.key" :class="{'workflow-data-detail__field--wide': node.nodeType !== 'FIELD'}"
+    <div v-for="node in visible" :key="node.field.key"
+         :class="{'workflow-data-detail__field--wide': node.nodeType !== 'FIELD'}"
          class="workflow-data-detail__field">
       <dt>{{ node.field.label }}</dt>
       <dd v-if="node.nodeType === 'OBJECT'">

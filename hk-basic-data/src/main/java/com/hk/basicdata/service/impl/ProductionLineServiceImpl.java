@@ -16,13 +16,7 @@ import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
 /**
  * 产线信息服务实现。
@@ -60,7 +54,7 @@ public class ProductionLineServiceImpl extends BaseServiceImpl<ProductionLineMap
      * 批量组装所属组织，根据参数决定关联查询是否执行当前页面的数据权限过滤。
      * 无权限或不存在的关联对象返回空，保留原集合、顺序及分页信息。
      *
-     * @param rows 已经过主查询权限过滤的列表数据
+     * @param rows           已经过主查询权限过滤的列表数据
      * @param dataPermission 是否对关联查询启用数据权限过滤
      * @return 完成关联组装的原集合
      */
@@ -101,7 +95,7 @@ public class ProductionLineServiceImpl extends BaseServiceImpl<ProductionLineMap
      * 仅根据产线代码、组织代码校验唯一性，不排除当前记录。
      *
      * @param lineCode 产线代码
-     * @param orgCode 组织代码
+     * @param orgCode  组织代码
      * @return 未存在相同唯一字段组合时返回 true
      */
     @Override

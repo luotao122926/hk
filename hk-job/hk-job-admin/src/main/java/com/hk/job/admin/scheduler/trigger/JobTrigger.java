@@ -135,6 +135,9 @@ public class JobTrigger {
         JobLog jobLog = new JobLog();
         jobLog.setJobGroup(jobInfo.getJobGroup());
         jobLog.setJobId(jobInfo.getId());
+        jobLog.setJobName(jobInfo.getName());
+        jobLog.setJobGroupAppname(group.getAppname());
+        jobLog.setJobGroupName(group.getName());
         jobLog.setTriggerTime(triggerTime);
         jobLogMapper.save(jobLog);
         logger.debug(">>>>>>>>>>> hk-job trigger start, jobId:{}", jobLog.getJobId());

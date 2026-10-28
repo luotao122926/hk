@@ -2,9 +2,9 @@ package com.hk.common.core.validator;
 
 import com.hk.common.core.annotation.EnumValue;
 import com.hk.common.core.enums.BaseCodeEnum;
-import jakarta.validation.ValidationException;
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
+import jakarta.validation.ValidationException;
 
 import java.util.Arrays;
 import java.util.Set;

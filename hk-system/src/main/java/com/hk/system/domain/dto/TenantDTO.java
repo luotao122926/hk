@@ -36,6 +36,11 @@ public class TenantDTO extends BaseDTO {
     private String tenantName;
 
     /**
+     * 数据源配置标识快照。
+     */
+    private Long dataSourceId;
+
+    /**
      * 关联的数据源键。
      */
     @NotBlank(message = "数据源键不能为空")

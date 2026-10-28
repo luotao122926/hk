@@ -26,6 +26,16 @@ public class UserFavoritePageVO {
     private Long userId;
 
     /**
+     * 用户账号快照。
+     */
+    private String userName;
+
+    /**
+     * 用户名称快照。
+     */
+    private String nickName;
+
+    /**
      * 收藏用户。
      */
     private UserVO user;
@@ -119,4 +129,5 @@ public class UserFavoritePageVO {
      * 显示顺序。
      */
     private Integer orderNum;
+
 }

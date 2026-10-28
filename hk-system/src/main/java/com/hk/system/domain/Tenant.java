@@ -41,6 +41,11 @@ public class Tenant extends BaseEntity {
     private String tenantName;
 
     /**
+     * 数据源配置标识快照。
+     */
+    private Long dataSourceId;
+
+    /**
      * 关联的数据源键。
      */
     @NotBlank(message = "数据源键不能为空")
@@ -56,4 +61,5 @@ public class Tenant extends BaseEntity {
      * 启用状态，0表示正常，1表示停用。
      */
     private String status;
+
 }

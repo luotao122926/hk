@@ -25,7 +25,8 @@ const text = computed(() => [...icon.value].slice(0, 2).join(''))
 <template>
   <span aria-hidden="true" class="workflow-definition-icon">
     <img v-if="image && !failed" :src="image" alt="" @error="failed = true">
-    <svg v-else-if="paths[icon] || failed" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
+    <svg v-else-if="paths[icon] || failed" fill="none" stroke="currentColor" stroke-linecap="round"
+         stroke-linejoin="round"
          stroke-width="1.8" viewBox="0 0 24 24"><path :d="paths[icon] || paths.document"/></svg>
     <span v-else>{{ text }}</span>
   </span>

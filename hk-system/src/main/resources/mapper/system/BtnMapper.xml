@@ -4,6 +4,7 @@
     <resultMap id="SysBtnResult" type="com.hk.system.domain.Btn">
         <id property="btnId" column="btn_id"/>
         <result property="pageId" column="page_id"/>
+        <result property="pageName" column="page_name"/>
         <result property="btnName" column="btn_name"/>
         <result property="orderNum" column="order_num"/>
         <result property="status" column="status"/>
@@ -18,7 +19,7 @@
 
     <sql id="btnColumns">
         btn_id
-        ,page_id,btn_name,order_num,status,create_by,create_time,update_by,update_time,remark
+        ,page_id,btn_name,order_num,status,create_by,create_time,update_by,update_time,remark, page_name
     </sql>
 
     <sql id="btnVOColumns">
@@ -27,17 +28,22 @@
 
     <sql id="batchInsertColumns">
         page_id
-        , btn_name, order_num, status, create_by, create_time, remark
+        , btn_name, order_num, status, create_by, create_time, remark, page_name
     </sql>
 
     <sql id="batchInsertValues">
         <foreach collection="list" item="item" separator=",">
             (#{item.pageId}, #{item.btnName}, #{item.orderNum}, #{item.status},
-            #{item.createBy}, current_timestamp, #{item.remark})
+            #{item.createBy}, current_timestamp, #{item.remark}, #{item.pageName})
         </foreach>
     </sql>
 
     <sql id="batchUpdateSet">
+        page_name = case btn_id
+        <foreach collection="list" item="item">
+            when #{item.btnId} then #{item.pageName}
+        </foreach>
+        end,
         page_id = case btn_id
         <foreach collection="list" item="item">
             when #{item.btnId} then #{item.pageId}
@@ -93,6 +99,9 @@
             </if>
             <if test="query.remark != null and query.remark != ''">
                 and remark like concat('%', #{query.remark}, '%')
+            </if>
+            <if test="query.pageName != null and query.pageName != ''">
+                and page_name like concat('%', #{query.pageName}, '%')
             </if>
         </where>
     </select>

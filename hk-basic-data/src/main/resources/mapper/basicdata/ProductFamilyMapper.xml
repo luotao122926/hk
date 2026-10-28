@@ -16,7 +16,8 @@
         <result property="updateTime" column="update_time"/>
         <result property="remark" column="remark"/>
     </resultMap>
-    <resultMap id="ProductFamilyVOResult" type="com.hk.basicdata.domain.vo.ProductFamilyVO" extends="ProductFamilyResult"/>
+    <resultMap id="ProductFamilyVOResult" type="com.hk.basicdata.domain.vo.ProductFamilyVO"
+               extends="ProductFamilyResult"/>
 
     <sql id="productFamilyColumns">
         id
@@ -43,7 +44,8 @@
 
     <sql id="batchInsertValues">
         <foreach collection="list" item="item" separator=",">
-            (#{item.productFamilyCode}, #{item.productFamilyName}, #{item.aggLevel}, #{item.enabledFlag}, #{item.status},
+            (#{item.productFamilyCode}, #{item.productFamilyName}, #{item.aggLevel}, #{item.enabledFlag},
+            #{item.status},
             #{item.createBy}, current_timestamp, #{item.remark})
         </foreach>
     </sql>

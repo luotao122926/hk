@@ -1,13 +1,14 @@
 package com.hk.basicdata.domain.vo;
 
-import com.hk.basicdata.api.enums.MaterialCategory;
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.hk.basicdata.api.enums.ItemMakeOrBuy;
+import com.hk.basicdata.api.enums.MaterialCategory;
+import com.hk.common.core.web.domain.BaseVO;
 import lombok.Getter;
 import lombok.Setter;
-import java.time.LocalDate;
+
 import java.math.BigDecimal;
-import com.hk.common.core.web.domain.BaseVO;
-import com.fasterxml.jackson.annotation.JsonFormat;
+import java.time.LocalDate;
 
 /**
  * 物料主数据响应对象。
@@ -38,6 +39,16 @@ public class ItemVO extends BaseVO {
      * 产品组标识。
      */
     private String productFamilyId;
+
+    /**
+     * 产品组编码快照。
+     */
+    private String productFamilyCode;
+
+    /**
+     * 产品组名称。
+     */
+    private String productFamilyName;
 
     /**
      * 物料类别。
@@ -128,8 +139,4 @@ public class ItemVO extends BaseVO {
      */
     private ProductFamilyVO productFamily;
 
-    /**
-     * 产品组名称。
-     */
-    private String productFamilyName;
 }

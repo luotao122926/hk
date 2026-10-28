@@ -4,6 +4,8 @@
     <resultMap id="WorkflowProcessVersionResult" type="com.hk.workflow.domain.WorkflowProcessVersion">
         <id property="id" column="id"/>
         <result property="definitionId" column="definition_id"/>
+        <result property="definitionCode" column="definition_code"/>
+        <result property="definitionName" column="definition_name"/>
         <result property="versionNo" column="version_no"/>
         <result property="versionStatus" column="version_status"/>
         <result property="modelJson" column="model_json"/>
@@ -82,7 +84,7 @@
         id
         , definition_id, version_no, version_status, model_json, bpmn_xml,
         deployment_id, process_definition_id, version, published_by,
-        published_at, create_by, create_time, update_by, update_time, remark
+        published_at, create_by, create_time, update_by, update_time, remark, definition_code, definition_name
     </sql>
     <insert id="executeBatchInsert" parameterType="java.util.List">
         insert into wf_process_version (<include refid="workflowProcessVersionColumns"/>)
@@ -103,12 +105,18 @@
             #{item.createTime},
             #{item.updateBy},
             #{item.updateTime},
-            #{item.remark})
+            #{item.remark}, #{item.definitionCode}, #{item.definitionName})
         </foreach>
     </insert>
     <update id="executeBatchUpdate" parameterType="java.util.List">
         update wf_process_version
-        set version_status=case id
+        set definition_code=case id <foreach collection="list" item="item">
+        when #{item.id} then #{item.definitionCode}
+    </foreach> else definition_code end,
+        definition_name=case id <foreach collection="list" item="item">
+        when #{item.id} then #{item.definitionName}
+    </foreach> else definition_name end,
+        version_status=case id
         <foreach collection="list" item="item">
             when #{item.id} then #{item.versionStatus}
         </foreach>

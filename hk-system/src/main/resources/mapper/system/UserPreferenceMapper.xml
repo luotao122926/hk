@@ -4,6 +4,8 @@
     <resultMap id="UserPreferenceResult" type="com.hk.system.domain.UserPreference">
         <id property="preferenceId" column="preference_id"/>
         <result property="userId" column="user_id"/>
+        <result property="userName" column="user_name"/>
+        <result property="nickName" column="nick_name"/>
         <result property="preferenceKey" column="preference_key"/>
         <result property="preferenceValue" column="preference_value"/>
         <result property="createBy" column="create_by"/>
@@ -16,13 +18,13 @@
     <sql id="userPreferenceColumns">
         preference_id
         , user_id, preference_key, preference_value,
-        create_by, create_time, update_by, update_time, remark
+        create_by, create_time, update_by, update_time, remark, user_name, nick_name
     </sql>
 
     <sql id="batchInsertColumns">
         user_id
         , preference_key, preference_value,
-        create_by, create_time, update_by, update_time, remark
+        create_by, create_time, update_by, update_time, remark, user_name, nick_name
     </sql>
 
     <sql id="batchInsertValues">
@@ -35,9 +37,22 @@
         #{item.updateBy},
         #{item.updateTime},
         #{item.remark}
+        ,
+        #{item.userName},
+        #{item.nickName}
     </sql>
 
     <sql id="batchUpdateSet">
+        user_name = case preference_id
+        <foreach collection="list" item="item">
+            when #{item.preferenceId} then #{item.userName}
+        </foreach>
+        end,
+        nick_name = case preference_id
+        <foreach collection="list" item="item">
+            when #{item.preferenceId} then #{item.nickName}
+        </foreach>
+        end,
         user_id = case preference_id
         <foreach collection="list" item="item">
             <if test="item.userId != null">

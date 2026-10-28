@@ -31,7 +31,7 @@ public enum YesOrNo implements BaseCodeEnum {
     /**
      * 创建是否标识。
      *
-     * @param code 存储编码
+     * @param code  存储编码
      * @param value 展示名称
      */
     YesOrNo(String code, String value) {

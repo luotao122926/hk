@@ -27,8 +27,8 @@ public interface IBomService extends IService<Bom> {
      * 仅根据父件编码、物料编码、版本号校验唯一性，不排除当前记录。
      *
      * @param parentMaterialCode 父件编码
-     * @param materialCode 物料编码
-     * @param version 版本号
+     * @param materialCode       物料编码
+     * @param version            版本号
      * @return 未存在相同唯一字段组合时返回 true
      */
     boolean checkBusinessKeyUnique(String parentMaterialCode, String materialCode, String version);

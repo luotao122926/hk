@@ -62,7 +62,8 @@ const groups = computed(() => {
         <section v-for="group in groups" :key="group.code" class="workflow-start-group">
           <h2>{{ group.label }}</h2>
           <div class="workflow-start-cards">
-            <button v-for="definition in group.items" :key="definition.key" class="workflow-start-card" data-button-access-ignore="true"
+            <button v-for="definition in group.items" :key="definition.key" class="workflow-start-card"
+                    data-button-access-ignore="true"
                     type="button" @click="$emit('open', definition)">
               <WorkflowDefinitionIcon :value="definition.icon"/>
               <span>{{ showDefinitionName ? definition.definitionName : '流程申请' }}</span></button>

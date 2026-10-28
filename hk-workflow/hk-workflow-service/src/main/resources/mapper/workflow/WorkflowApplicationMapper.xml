@@ -8,8 +8,10 @@
         <result property="title" column="title"/>
         <result property="status" column="status"/>
         <result property="applicantId" column="applicant_id"/>
+        <result property="applicantCode" column="applicant_code"/>
         <result property="applicantName" column="applicant_name"/>
         <result property="applicantDeptId" column="applicant_dept_id"/>
+        <result property="applicantDeptName" column="applicant_dept_name"/>
         <result property="submittedAt" column="submitted_at"/>
         <result property="finishedAt" column="finished_at"/>
         <result property="returnCount" column="return_count"/>
@@ -27,6 +29,9 @@
         <result property="updateBy" column="update_by"/>
         <result property="updateTime" column="update_time"/>
         <result property="remark" column="remark"/>
+        <result property="definitionId" column="definition_id"/>
+        <result property="definitionCode" column="definition_code"/>
+        <result property="definitionName" column="definition_name"/>
     </resultMap>
     <resultMap id="WorkflowApplicationListItemResult" type="com.hk.workflow.domain.vo.WorkflowApplicationListItemVO">
         <id property="applicationId" column="application_id"/>
@@ -60,6 +65,8 @@
     <sql id="workflowApplicationColumns">
         id
         , business_type, business_id, title, status, applicant_id, applicant_name, applicant_dept_id, submitted_at, finished_at, return_count, return_target_node, process_version_id, process_definition_id, process_instance_id, starter_selections_json, request_id, extension_service, trace_id, version, create_by, create_time, update_by, update_time, remark
+    , definition_id, definition_code, definition_name
+    , applicant_code, applicant_dept_name
     </sql>
     <sql id="workflowApplicationListItemColumns">
         id
@@ -237,11 +244,27 @@
             #{item.createTime},
             #{item.updateBy},
             #{item.updateTime},
-            #{item.remark})
+            #{item.remark}, #{item.definitionId}, #{item.definitionCode}, #{item.definitionName}, #{item.applicantCode},
+            #{item.applicantDeptName})
         </foreach>
     </insert>
     <update id="executeBatchUpdate" parameterType="java.util.List">
-        update wf_application set status = case id <foreach collection="list" item="item">
+        update wf_application set applicant_code=case id <foreach collection="list" item="item">
+        when #{item.id} then #{item.applicantCode}
+    </foreach> else applicant_code end,
+        applicant_dept_name=case id <foreach collection="list" item="item">
+        when #{item.id} then #{item.applicantDeptName}
+    </foreach> else applicant_dept_name end,
+        definition_id=case id <foreach collection="list" item="item">
+        when #{item.id} then #{item.definitionId}
+    </foreach> else definition_id end,
+        definition_code=case id <foreach collection="list" item="item">
+        when #{item.id} then #{item.definitionCode}
+    </foreach> else definition_code end,
+        definition_name=case id <foreach collection="list" item="item">
+        when #{item.id} then #{item.definitionName}
+    </foreach> else definition_name end,
+        status = case id <foreach collection="list" item="item">
         when #{item.id} then #{item.status}
     </foreach> end, title = case id <foreach collection="list" item="item">
         when #{item.id} then #{item.title}

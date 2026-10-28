@@ -40,6 +40,11 @@ public class MenuDTO extends BaseDTO {
     private Long parentId;
 
     /**
+     * 上级菜单名称快照。
+     */
+    private String parentMenuName;
+
+    /**
      * 显示顺序。
      */
     private Integer orderNum;
@@ -68,4 +73,5 @@ public class MenuDTO extends BaseDTO {
      * 菜单图标。
      */
     private String icon;
+
 }

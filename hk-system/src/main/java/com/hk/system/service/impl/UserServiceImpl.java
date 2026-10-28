@@ -24,10 +24,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -37,11 +34,10 @@ import java.util.stream.Collectors;
  */
 @Service
 public class UserServiceImpl extends BaseServiceImpl<UserMapper, User, UserVO> implements IUserService {
-    private static final Logger log = LoggerFactory.getLogger(UserServiceImpl.class);
 
+    private static final Logger log = LoggerFactory.getLogger(UserServiceImpl.class);
     @Resource
     protected Validator validator;
-
     @Resource
     private UserMapper userMapper;
 
@@ -370,7 +366,8 @@ public class UserServiceImpl extends BaseServiceImpl<UserMapper, User, UserVO> i
         userPostMapper.deleteUserPostByUserId(userId);
         // 新增用户与岗位管理
         insertUserPost(userId, user.getPostIds());
-        return userMapper.updateUserInfo(userConvert.toEntity(user));
+        User entity = userConvert.toEntity(user);
+        return userMapper.updateUserInfo(entity);
     }
 
     /**
@@ -458,7 +455,7 @@ public class UserServiceImpl extends BaseServiceImpl<UserMapper, User, UserVO> i
      * 新增用户岗位信息
      *
      * @param userId 用户标识
-     * @param posts 岗位标识数组
+     * @param posts  岗位标识数组
      */
     public void insertUserPost(Long userId, Long[] posts) {
         if (StringUtils.isNotEmpty(posts)) {
@@ -590,4 +587,6 @@ public class UserServiceImpl extends BaseServiceImpl<UserMapper, User, UserVO> i
         }
         return successMsg.toString();
     }
+
+
 }

@@ -27,6 +27,16 @@ public class WorkflowEventOutboxVO extends BaseVO {
     private Long applicationId;
 
     /**
+     * 申请业务编码快照。
+     */
+    private String applicationBusinessId;
+
+    /**
+     * 申请标题快照。
+     */
+    private String applicationTitle;
+
+    /**
      * 事件幂等标识。
      */
     private String eventId;
@@ -70,4 +80,5 @@ public class WorkflowEventOutboxVO extends BaseVO {
      * 投递完成时间。
      */
     private Date deliveredAt;
+
 }

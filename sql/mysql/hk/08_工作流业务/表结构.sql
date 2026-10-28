@@ -91,6 +91,23 @@ CREATE TABLE IF NOT EXISTS `wf_application`
 (
     500
 ) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+    `definition_id` bigint DEFAULT NULL COMMENT '业务定义标识快照',
+    `definition_code` varchar
+(
+    64
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '业务定义编码快照',
+    `definition_name` varchar
+(
+    128
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '业务定义名称快照',
+    `applicant_code` varchar
+(
+    30
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT '申请人账号快照',
+    `applicant_dept_name` varchar
+(
+    30
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT '申请人部门名称快照',
     PRIMARY KEY
 (
     `id`
@@ -172,6 +189,22 @@ CREATE TABLE IF NOT EXISTS `wf_application_data`
 (
     500
 ) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+    `application_business_id` varchar
+(
+    128
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '申请业务编码快照',
+    `application_title` varchar
+(
+    255
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '申请标题快照',
+    `parent_field_key` varchar
+(
+    64
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '上级字段编码快照',
+    `parent_field_label` varchar
+(
+    100
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '上级字段名称快照',
     PRIMARY KEY
 (
     `id`
@@ -322,6 +355,14 @@ CREATE TABLE IF NOT EXISTS `wf_event_outbox`
 (
     500
 ) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+    `application_business_id` varchar
+(
+    128
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '申请业务编码快照',
+    `application_title` varchar
+(
+    255
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '申请标题快照',
     PRIMARY KEY
 (
     `id`
@@ -464,6 +505,14 @@ CREATE TABLE IF NOT EXISTS `wf_operation_log`
 (
     500
 ) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+    `application_business_id` varchar
+(
+    128
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '申请业务编码快照',
+    `application_title` varchar
+(
+    255
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '申请标题快照',
     PRIMARY KEY
 (
     `id`
@@ -534,6 +583,14 @@ CREATE TABLE IF NOT EXISTS `wf_process_version`
 (
     500
 ) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+    `definition_code` varchar
+(
+    64
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '业务定义编码快照',
+    `definition_name` varchar
+(
+    128
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '业务定义名称快照',
     PRIMARY KEY
 (
     `id`

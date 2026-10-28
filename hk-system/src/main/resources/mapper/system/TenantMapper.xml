@@ -6,6 +6,7 @@
         <result property="tenantCode" column="tenant_code"/>
         <result property="tenantName" column="tenant_name"/>
         <result property="dataSourceKey" column="data_source_key"/>
+        <result property="dataSourceId" column="data_source_id"/>
         <result property="orderNum" column="order_num"/>
         <result property="status" column="status"/>
         <result property="createBy" column="create_by"/>
@@ -27,7 +28,7 @@
                create_time,
                update_by,
                update_time,
-               remark
+               remark, data_source_id
     </sql>
 
     <select id="selectTenantList" resultMap="SysTenantResult">
@@ -55,6 +56,9 @@
             </if>
             <if test="remark != null and remark != ''">
                 and remark like concat('%', #{remark}, '%')
+            </if>
+            <if test="dataSourceId != null">
+                and data_source_id = #{dataSourceId}
             </if>
         </where>
     </select>
@@ -119,7 +123,7 @@
 
     <sql id="batchInsertColumns">
         tenant_code
-        , tenant_name, data_source_key, order_num, status, create_by, create_time, update_by, update_time, remark
+        , tenant_name, data_source_key, order_num, status, create_by, create_time, update_by, update_time, remark, data_source_id
     </sql>
     <sql id="batchInsertValues">
         #{item.tenantCode}
@@ -133,8 +137,15 @@
         #{item.updateBy},
         #{item.updateTime},
         #{item.remark}
+        ,
+        #{item.dataSourceId}
     </sql>
     <sql id="batchUpdateSet">
+        data_source_id = case tenant_id
+        <foreach collection="list" item="item">
+            when #{item.tenantId} then #{item.dataSourceId}
+        </foreach>
+        end,
         tenant_code = case tenant_id <foreach collection="list" item="item">
         when #{item.tenantId} then #{item.tenantCode}
     </foreach> else tenant_code end,

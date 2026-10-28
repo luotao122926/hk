@@ -18,6 +18,7 @@ import java.util.Date;
 @Getter
 @Setter
 public class DictDataDTO extends BaseDTO {
+
     /**
      * 创建者账号。
      */
@@ -65,11 +66,21 @@ public class DictDataDTO extends BaseDTO {
     private String dictValue;
 
     /**
+     * 字典类型标识。
+     */
+    private Long dictTypeId;
+
+    /**
      * 字典类型编码。
      */
     @NotBlank(message = "字典类型不能为空")
     @Size(max = 100, message = "字典类型长度不能超过100个字符")
     private String dictType;
+
+    /**
+     * 字典类型名称。
+     */
+    private String dictTypeName;
 
     /**
      * 样式类名。
@@ -86,4 +97,6 @@ public class DictDataDTO extends BaseDTO {
      * 是否为默认选项。
      */
     private String isDefault;
+
 }
+

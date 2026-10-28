@@ -18,15 +18,38 @@ import lombok.Setter;
 @TableName("sys_btn")
 public class Btn extends BaseEntity {
 
+    /**
+     * 按钮标识。
+     */
     @TableId(value = "btn_id", type = IdType.AUTO)
     private Long btnId;
 
+    /**
+     * 按钮名称。
+     */
     @Excel(name = "按钮名称")
     @NotBlank(message = "按钮名称不能为空")
     private String btnName;
 
+    /**
+     * 所属页面标识。
+     */
     @NotNull(message = "页面不能为空")
     private Long pageId;
+
+    /**
+     * 显示顺序。
+     */
     private Integer orderNum;
+
+    /**
+     * 状态。
+     */
     private String status;
+
+    /**
+     * 页面名称快照。
+     */
+    private String pageName;
+
 }

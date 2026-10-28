@@ -1,13 +1,14 @@
 package com.hk.basicdata.api.domain.vo;
 
-import com.hk.basicdata.api.enums.MaterialCategory;
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.hk.basicdata.api.enums.ItemMakeOrBuy;
+import com.hk.basicdata.api.enums.MaterialCategory;
+import com.hk.common.core.web.domain.BaseVO;
 import lombok.Getter;
 import lombok.Setter;
-import java.time.LocalDate;
+
 import java.math.BigDecimal;
-import com.hk.common.core.web.domain.BaseVO;
-import com.fasterxml.jackson.annotation.JsonFormat;
+import java.time.LocalDate;
 
 /**
  * 物料主数据远程响应对象。

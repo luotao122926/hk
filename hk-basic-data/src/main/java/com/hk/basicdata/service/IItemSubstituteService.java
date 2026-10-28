@@ -26,7 +26,7 @@ public interface IItemSubstituteService extends IService<ItemSubstitute> {
     /**
      * 仅根据主物料代码、替代物料代码校验唯一性，不排除当前记录。
      *
-     * @param primaryItemCode 物料标识
+     * @param primaryItemCode    物料标识
      * @param substituteItemCode 替代料标识
      * @return 未存在相同唯一字段组合时返回 true
      */

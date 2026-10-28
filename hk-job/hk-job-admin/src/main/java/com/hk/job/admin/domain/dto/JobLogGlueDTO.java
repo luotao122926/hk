@@ -20,6 +20,11 @@ public class JobLogGlueDTO extends BaseDTO {
     private Integer jobId;
 
     /**
+     * 任务名称快照。
+     */
+    private String jobName;
+
+    /**
      * GLUE 源代码。
      */
     private String glueSource;
@@ -28,4 +33,5 @@ public class JobLogGlueDTO extends BaseDTO {
      * GLUE 备注。
      */
     private String glueRemark;
+
 }

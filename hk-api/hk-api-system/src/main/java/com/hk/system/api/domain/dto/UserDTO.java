@@ -16,6 +16,7 @@ import java.util.Date;
 @Getter
 @Setter
 public class UserDTO extends BaseDTO {
+
     /**
      * 创建者账号。
      */
@@ -47,6 +48,11 @@ public class UserDTO extends BaseDTO {
      * 部门标识。
      */
     private Long deptId;
+
+    /**
+     * 部门名称。
+     */
+    private String deptName;
 
     /**
      * 用户账号。
@@ -142,4 +148,6 @@ public class UserDTO extends BaseDTO {
      * 当前角色标识。
      */
     private Long roleId;
+
 }
+

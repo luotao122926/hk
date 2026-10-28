@@ -26,7 +26,7 @@ public interface IItemSpecificationService extends IService<ItemSpecification> {
     /**
      * 仅根据物料标识、规格校验唯一性，不排除当前记录。
      *
-     * @param itemId 物料标识
+     * @param itemId        物料标识
      * @param specification 规格
      * @return 未存在相同唯一字段组合时返回 true
      */

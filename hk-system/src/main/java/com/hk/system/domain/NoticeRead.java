@@ -20,6 +20,7 @@ import java.util.Date;
 @Setter
 @TableName("sys_notice_read")
 public class NoticeRead {
+
     /**
      * 主键
      */
@@ -32,9 +33,24 @@ public class NoticeRead {
     private Long noticeId;
 
     /**
+     * 公告标题快照。
+     */
+    private String noticeTitle;
+
+    /**
      * 用户ID
      */
     private Long userId;
+
+    /**
+     * 用户账号快照。
+     */
+    private String userName;
+
+    /**
+     * 用户名称快照。
+     */
+    private String nickName;
 
     /**
      * 阅读时间
@@ -50,4 +66,5 @@ public class NoticeRead {
                 .append("readTime", getReadTime())
                 .toString();
     }
+
 }

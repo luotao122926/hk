@@ -30,6 +30,16 @@ public class DataScope extends BaseEntity {
     private Long roleId;
 
     /**
+     * 角色权限编码快照。
+     */
+    private String roleKey;
+
+    /**
+     * 角色名称快照。
+     */
+    private String roleName;
+
+    /**
      * 权限名称。
      */
     private String scopeName;
@@ -53,5 +63,6 @@ public class DataScope extends BaseEntity {
      * 启用状态，0 启用、1 停用。
      */
     private String status;
+
 }
 

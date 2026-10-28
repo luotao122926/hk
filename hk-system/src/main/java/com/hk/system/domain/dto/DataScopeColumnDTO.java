@@ -80,4 +80,10 @@ public class DataScopeColumnDTO extends BaseDTO {
      * 条件排序号。
      */
     private Integer orderNum;
+
+    /**
+     * 数据权限规则名称快照。
+     */
+    private String scopeName;
+
 }

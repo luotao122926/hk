@@ -16,6 +16,7 @@ import org.apache.commons.lang3.builder.ToStringStyle;
 @Setter
 @TableName("sys_user_role")
 public class UserRole {
+
     /**
      * 用户ID
      */

@@ -25,6 +25,7 @@ import org.apache.commons.lang3.builder.ToStringStyle;
 @Setter
 @TableName("sys_system")
 public class System extends BaseEntity {
+
     /**
      * 系统ID
      */

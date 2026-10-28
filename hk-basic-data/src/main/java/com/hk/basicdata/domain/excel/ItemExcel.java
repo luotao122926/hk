@@ -1,15 +1,16 @@
 package com.hk.basicdata.domain.excel;
 
-import com.hk.basicdata.api.enums.MaterialCategory;
 import com.hk.basicdata.api.enums.ItemMakeOrBuy;
-import lombok.Getter;
-import lombok.Setter;
-import java.time.LocalDate;
-import java.math.BigDecimal;
+import com.hk.basicdata.api.enums.MaterialCategory;
 import com.hk.common.core.annotation.Excel;
 import com.hk.common.core.excel.converter.EnumExcelConverter;
 import com.hk.common.core.excel.converter.NumericExcelConverter;
 import com.hk.common.core.excel.converter.TextExcelConverter;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
 
 /**
  * 物料主数据导入导出模型。
@@ -38,6 +39,18 @@ public class ItemExcel {
      */
     @Excel(name = "产品组标识", sort = 3)
     private String productFamilyId;
+
+    /**
+     * 产品组编码快照。
+     */
+    @Excel(name = "产品组编码")
+    private String productFamilyCode;
+
+    /**
+     * 产品组名称快照。
+     */
+    @Excel(name = "产品组名称")
+    private String productFamilyName;
 
     /**
      * 物料类别。
@@ -84,7 +97,7 @@ public class ItemExcel {
     /**
      * 替代标识。
      */
-    @Excel(name = "替代标识", sort = 11, converter = EnumExcelConverter.class, args = {"com.hk.common.core.enums.YesNo"})
+    @Excel(name = "替代标识", sort = 11, converter = EnumExcelConverter.class, args = {"com.hk.common.core.enums.YesOrNo", "value"})
     private String substituteFlag;
 
     /**
@@ -96,7 +109,7 @@ public class ItemExcel {
     /**
      * 是否启用。
      */
-    @Excel(name = "是否启用", sort = 13, converter = EnumExcelConverter.class, args = {"com.hk.common.core.enums.YesNo"})
+    @Excel(name = "是否启用", sort = 13, converter = EnumExcelConverter.class, args = {"com.hk.common.core.enums.YesOrNo", "value"})
     private String enabledFlag;
 
     /**
@@ -140,6 +153,7 @@ public class ItemExcel {
      */
     @Excel(name = "备注", sort = 20)
     private String remark;
+
 }
 
 

@@ -4,6 +4,8 @@
     <resultMap id="WorkflowOperationLogResult" type="com.hk.workflow.domain.WorkflowOperationLog">
         <id property="id" column="id"/>
         <result property="applicationId" column="application_id"/>
+        <result property="applicationBusinessId" column="application_business_id"/>
+        <result property="applicationTitle" column="application_title"/>
         <result property="actionId" column="action_id"/>
         <result property="taskId" column="task_id"/>
         <result property="nodeCode" column="node_code"/>
@@ -41,7 +43,7 @@
         create_time,
         update_by,
         update_time,
-        remark
+        remark, application_business_id, application_title
     </sql>
 
     <insert id="executeBatchInsert" parameterType="java.util.List">
@@ -54,14 +56,20 @@
             #{item.id}, #{item.applicationId}, #{item.actionId}, #{item.taskId}, #{item.nodeCode},
             #{item.action}, #{item.resultJson}, #{item.comment}, #{item.fileIdsJson},
             #{item.fieldChangesJson}, #{item.operatorId}, #{item.operatorName}, #{item.occurredAt},
-            #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime}, #{item.remark}
-            )
+            #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime}, #{item.remark},
+            #{item.applicationBusinessId}, #{item.applicationTitle})
         </foreach>
     </insert>
 
     <update id="executeBatchUpdate" parameterType="java.util.List">
         update wf_operation_log
-        set comment = case id
+        set application_business_id=case id <foreach collection="list" item="item">
+        when #{item.id} then #{item.applicationBusinessId}
+    </foreach> else application_business_id end,
+        application_title=case id <foreach collection="list" item="item">
+        when #{item.id} then #{item.applicationTitle}
+    </foreach> else application_title end,
+        comment = case id
         <foreach collection="list" item="item">
             when #{item.id} then #{item.comment}
         </foreach>

@@ -1329,7 +1329,7 @@ Click the delete button on the right side of the task,the task will be deteted.
     - /xxl-job-core :common core Jar
 
 - /xxl-job-executor-samples :executor，Demo project（you can develop on this demo project or adjust your own exist project
-to executor project)
+  to executor project)
 
 ### 5.2 configure database
 
@@ -1341,15 +1341,16 @@ XXL-JOB custom Quartz table structure prefix(XXL_JOB_QRTZ_).
 ![输入图片说明](https://www.xuxueli.com/project/static/xxl-job/images/img_bNwm.png "在这里输入图片标题")
 
 The added tables as shown below:
+
 - XXL_JOB_QRTZ_TRIGGER_GROUP:executor basic table, maintain the info about the executor;
 - XXL_JOB_QRTZ_TRIGGER_REGISTRY:executor register table, maintain addressed of online executors and schedule center
-machines.
+  machines.
 - XXL_JOB_QRTZ_TRIGGER_INFO:schedule extend table,it is used to save XXL-JOB schedule extended info,such as task
-group,task name,machine address,executor,input params of task and alarm email and so on.
+  group,task name,machine address,executor,input params of task and alarm email and so on.
 - XXL_JOB_QRTZ_TRIGGER_LOG:schedule log table,it is used to save XXL-JOB task’s histry schedule info,such as :schedule
-result,execution result,input param of scheduled task,scheduled machine and executor and so on.
+  result,execution result,input param of scheduled task,scheduled machine and executor and so on.
 - XXL_JOB_QRTZ_TRIGGER_LOGGLUE:schedule log table,it is used to save XXL-JOB task’s histry schedule info,such as :
-schedule result,execution result,input param of scheduled task,scheduled machine and executor and so on.
+  schedule result,execution result,input param of scheduled task,scheduled machine and executor and so on.
 
 So XXL-JOB database total has 16 tables.
 
@@ -1391,12 +1392,13 @@ of the system.
 Quartz is a good open source project and was often as the first choice for job schedule.Tasks was managed by api in
 quartz cluster so it can avoid some disadvantages of single quartz instance,but it also has some disadvantage as shown
 below:
+
 - problem 1:it is not humane while operate task by call apill.
 - problem 2:it is need to store business QuartzJobBean into database, System Invasion is quite serious.
 - problem 3:schedule logic and couple with QuartzJobBean in the same project,it will lead a problem in case that if
-schedule tasks gradually increased and task logic gradually increased,under this situation the performance of the
-schedule system will be greatly limited by business.
-XXL-JOB solve above problems of quartz.
+  schedule tasks gradually increased and task logic gradually increased,under this situation the performance of the
+  schedule system will be greatly limited by business.
+  XXL-JOB solve above problems of quartz.
 
 #### 5.4.2 RemoteHttpJobBean
 
@@ -1737,10 +1739,11 @@ new project】**
 - 4、【important】executor is subdivided into two develop mode:BEAN、GLUE:
 
   Introduction to the executor mode:
-  - BEAN mode executor:every executor is a Spring Bean instance，it was recognized and scheduled by XXL-JOB through
-  @JobHandler annotation;
-  -GLUE mode executor:every executor corresponds to a piece of code，edited and maintained online by Web, Dynamic compile
-  and takes effect in real time, executor is responsible for loading GLUE code and executing;
+    - BEAN mode executor:every executor is a Spring Bean instance，it was recognized and scheduled by XXL-JOB through
+      @JobHandler annotation;
+      -GLUE mode executor:every executor corresponds to a piece of code，edited and maintained online by Web, Dynamic
+      compile
+      and takes effect in real time, executor is responsible for loading GLUE code and executing;
 
 ### 6.4 version V1.3.1，New features [2016-05-23]
 

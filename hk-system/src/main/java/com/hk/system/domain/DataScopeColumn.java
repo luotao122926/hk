@@ -30,6 +30,11 @@ public class DataScopeColumn extends BaseEntity {
     private Long dataScopeId;
 
     /**
+     * 数据权限规则名称快照。
+     */
+    private String scopeName;
+
+    /**
      * 页面标识。
      */
     private Long pageId;
@@ -93,5 +98,6 @@ public class DataScopeColumn extends BaseEntity {
      * 启用状态，0 启用、1 停用。
      */
     private String status;
+
 }
 

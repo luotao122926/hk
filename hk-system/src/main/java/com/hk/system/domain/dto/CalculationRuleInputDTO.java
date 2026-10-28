@@ -26,6 +26,16 @@ public class CalculationRuleInputDTO extends BaseDTO {
     private Long ruleId;
 
     /**
+     * 计算规则编码快照。
+     */
+    private String ruleCode;
+
+    /**
+     * 计算规则名称快照。
+     */
+    private String ruleName;
+
+    /**
      * 表达式变量名。
      */
     @NotBlank(message = "变量名不能为空")
@@ -68,4 +78,5 @@ public class CalculationRuleInputDTO extends BaseDTO {
      * 参数显示顺序。
      */
     private Integer orderNum;
+
 }

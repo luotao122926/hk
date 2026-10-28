@@ -1,5 +1,15 @@
 import {computed, reactive, ref, shallowRef} from 'vue'
-import {createEmptyItem, validateItem, createItem, deleteItem, getItem, type ItemQuery, type ItemRow, listItems, updateItem} from '@hk/core'
+import {
+    createEmptyItem,
+    createItem,
+    deleteItem,
+    getItem,
+    type ItemQuery,
+    type ItemRow,
+    listItems,
+    updateItem,
+    validateItem
+} from '@hk/core'
 
 export function useItems() {
     const loading = shallowRef(false)

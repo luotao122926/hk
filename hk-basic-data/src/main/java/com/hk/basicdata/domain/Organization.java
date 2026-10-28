@@ -1,8 +1,6 @@
 package com.hk.basicdata.domain;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableId;
-import com.baomidou.mybatisplus.annotation.TableName;
+import com.baomidou.mybatisplus.annotation.*;
 import com.hk.common.core.web.domain.BaseEntity;
 import lombok.Getter;
 import lombok.Setter;
@@ -15,7 +13,7 @@ import lombok.Setter;
  */
 @Getter
 @Setter
-@TableName("organization")
+@TableName("production_org")
 public class Organization extends BaseEntity {
 
     /**
@@ -35,12 +33,34 @@ public class Organization extends BaseEntity {
     private String orgName;
 
     /**
-     * 上级组织标识，0表示根组织。
+     * 上级组织标识快照。
      */
-    private Long parentId;
+    private Long parentOrgId;
+
+    /**
+     * 上级组织编码，空值表示根组织。
+     */
+    @TableField(updateStrategy = FieldStrategy.ALWAYS)
+    private String parentOrgCode;
+
+    /**
+     * 上级组织名称快照。
+     */
+    private String parentOrgName;
 
     /**
      * 启用状态，0表示启用，1表示停用。
      */
     private String status;
+
+    /**
+     * 组织层级，取值为1至99。
+     */
+    private Integer orgLevel;
+
+    /**
+     * 是否启用，取值为是或否。
+     */
+    private String enabledFlag;
+
 }

@@ -31,9 +31,24 @@ public class ColumnDTO extends BaseDTO {
     private Long pageId;
 
     /**
+     * 页面名称快照。
+     */
+    private String pageName;
+
+    /**
      * 父列节点标识，顶层节点为0。
      */
     private Long parentId;
+
+    /**
+     * 上级列编码快照。
+     */
+    private String parentColumnCode;
+
+    /**
+     * 上级列名称快照。
+     */
+    private String parentColumnName;
 
     /**
      * 页面列编码。

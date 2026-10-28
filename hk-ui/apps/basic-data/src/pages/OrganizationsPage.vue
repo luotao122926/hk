@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import {runtimeEnv} from '@hk/config/runtime'
-import {computed, onMounted} from 'vue'
+import {onMounted} from 'vue'
 import {formatDisplayTime, showNotice} from '@hk/core'
 import {SystemButton, SystemRowActions} from '@hk/ui'
 import OrganizationFormDialog from '../components/OrganizationFormDialog.vue'
@@ -17,12 +17,6 @@ const {
 } = useOrganizations()
 
 const props = withDefaults(defineProps<{ embedded?: boolean }>(), {embedded: false})
-
-const organizationNames = computed(() => new Map(options.value.map(option => [option.id, option.orgName])))
-
-function getParentName(parentId: number) {
-  return parentId === 0 ? '根组织' : organizationNames.value.get(parentId) || `组织 ${parentId}`
-}
 
 async function handleSearch() {
   query.pageNum = 1;
@@ -47,7 +41,7 @@ onMounted(() => Promise.all([fetchOrganizations(), fetchOrganizationOptions()]))
   <main :class="{'is-embedded': props.embedded}" class="organization-page basic-data-page system-standard-page">
     <header v-if="!props.embedded" class="organization-page__header">
       <div><span>BASIC DATA</span>
-        <h1>组织管理</h1>
+        <h1>生产组织</h1>
         <p>维护组织层级与基础资料</p></div>
       <SystemButton variant="primary" @click="openCreateForm()">新增</SystemButton>
     </header>
@@ -73,7 +67,9 @@ onMounted(() => Promise.all([fetchOrganizations(), fetchOrganizationOptions()]))
           <tr>
             <th data-column-code="orgCode">组织代码</th>
             <th data-column-code="orgName">组织名称</th>
-            <th data-column-code="parentId">上级组织</th>
+            <th data-column-code="parentOrgCode">上级组织</th>
+            <th data-column-code="orgLevel">层级</th>
+            <th data-column-code="enabledFlag">是否启用</th>
             <th data-column-code="status">状态</th>
             <th data-column-code="createTime">创建时间</th>
             <th class="organization-table__operation system-table-operation-column">操作</th>
@@ -83,7 +79,9 @@ onMounted(() => Promise.all([fetchOrganizations(), fetchOrganizationOptions()]))
           <tr v-for="row in rows" :key="row.id">
             <td>{{ row.orgCode }}</td>
             <td>{{ row.orgName }}</td>
-            <td>{{ getParentName(row.parentId) }}</td>
+            <td>{{ row.parentOrgCode ? (row.parent?.orgName || row.parentOrgCode) : '根组织' }}</td>
+            <td>{{ row.orgLevel }}</td>
+            <td>{{ row.enabledFlag }}</td>
             <td><span :class="row.status === '0' ? 'is-enabled' : 'is-disabled'"
                       class="organization-status">{{ row.status === '0' ? '启用' : '停用' }}</span></td>
             <td>{{ formatDisplayTime(row.createTime) || '-' }}</td>
@@ -96,7 +94,7 @@ onMounted(() => Promise.all([fetchOrganizations(), fetchOrganizationOptions()]))
                 </SystemButton>
                 <SystemMoreActions>
                   <SystemButton data-button-name="新增" variant="secondary"
-                                @click="openCreateForm(row.id || 0)">新增子组织
+                                @click="openCreateForm(row.orgCode)">新增子组织
                   </SystemButton>
                 </SystemMoreActions>
               </SystemRowActions>

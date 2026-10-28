@@ -25,6 +25,7 @@ import org.apache.commons.lang3.builder.ToStringStyle;
 @Setter
 @TableName("sys_role")
 public class Role extends BaseEntity {
+
     /**
      * 角色ID
      */

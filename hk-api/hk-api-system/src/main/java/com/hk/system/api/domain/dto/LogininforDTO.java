@@ -16,6 +16,7 @@ import java.util.Date;
 @Getter
 @Setter
 public class LogininforDTO extends BaseDTO {
+
     /**
      * 创建者账号。
      */

@@ -48,8 +48,8 @@ class BusinessEnumMigrationTest {
      * 验证公共工厂能发现指定枚举，并通过 Excel 配置完成编码与名称双向转换。
      *
      * @param factory 公共枚举工厂
-     * @param values 业务枚举值
-     * @param field 使用枚举转换的导入导出字段
+     * @param values  业务枚举值
+     * @param field   使用枚举转换的导入导出字段
      */
     private void assertEnumMapping(CommonEnumFactory factory, BaseCodeEnum[] values, Field field) {
         assertEquals(List.of(values), factory.getByName(values[0].getClass().getSimpleName()));

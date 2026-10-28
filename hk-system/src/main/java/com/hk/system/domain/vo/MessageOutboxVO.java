@@ -15,6 +15,7 @@ import java.time.LocalDateTime;
 @Getter
 @Setter
 public class MessageOutboxVO extends BaseVO {
+
     /**
      * 发件箱主键。
      */

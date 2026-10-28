@@ -13,6 +13,7 @@ import java.util.Locale;
  * @date 2026-07-28 15:52:43
  */
 public enum AlgorithmBusinessType {
+
     /**
      * 生产计划算法业务。
      */

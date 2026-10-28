@@ -23,6 +23,7 @@ import org.apache.commons.lang3.builder.ToStringStyle;
 @Setter
 @TableName("sys_config")
 public class Config extends BaseEntity {
+
     /**
      * 参数主键
      */

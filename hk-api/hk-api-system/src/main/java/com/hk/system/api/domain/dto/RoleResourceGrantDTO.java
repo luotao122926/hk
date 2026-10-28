@@ -16,6 +16,7 @@ import java.util.List;
 @Getter
 @Setter
 public class RoleResourceGrantDTO implements Serializable {
+
     /**
      * 系统标识。
      */

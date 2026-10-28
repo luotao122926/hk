@@ -131,6 +131,14 @@ CREATE TABLE IF NOT EXISTS `sys_calculation_rule_input`
 (
     500
 ) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '备注',
+    `rule_code` varchar
+(
+    100
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '计算规则编码快照',
+    `rule_name` varchar
+(
+    100
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '计算规则名称快照',
     PRIMARY KEY
 (
     `input_id`
@@ -145,7 +153,7 @@ CREATE TABLE IF NOT EXISTS `sys_calculation_rule_input`
     `rule_id`,
     `order_num`
 )
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE =utf8mb4_unicode_ci COMMENT='计算规则输入参数表';
+    ) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE =utf8mb4_unicode_ci COMMENT='计算规则输入参数表';
 
 -- hk.sys_config：参数配置表
 CREATE TABLE IF NOT EXISTS `sys_config`
@@ -253,11 +261,16 @@ CREATE TABLE IF NOT EXISTS `sys_dict_data`
 (
     500
 ) DEFAULT NULL COMMENT '备注',
+    `dict_type_id` bigint DEFAULT NULL COMMENT '字典类型标识快照',
+    `dict_type_name` varchar
+(
+    100
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT '字典类型名称快照',
     PRIMARY KEY
 (
     `dict_code`
 )
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE =utf8mb4_0900_ai_ci COMMENT='字典数据表';
+    ) ENGINE=InnoDB AUTO_INCREMENT=110 DEFAULT CHARSET=utf8mb4 COLLATE =utf8mb4_0900_ai_ci COMMENT='字典数据表';
 
 -- hk.sys_dict_type：字典类型表
 CREATE TABLE IF NOT EXISTS `sys_dict_type`
@@ -378,8 +391,34 @@ CREATE TABLE IF NOT EXISTS `sys_notice_read`
     NULL
     COMMENT
     '阅读时间',
-    PRIMARY
-    KEY
+    `notice_title`
+    varchar
+(
+    50
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT '公告标题快照',
+    `user_name` varchar
+(
+    30
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT '用户账号快照',
+    `nick_name` varchar
+(
+    30
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT '用户名称快照',
+    `create_by` varchar
+(
+    64
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT '创建者',
+    `create_time` datetime DEFAULT NULL COMMENT '创建时间',
+    `update_by` varchar
+(
+    64
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT '更新者',
+    `update_time` datetime DEFAULT NULL COMMENT '更新时间',
+    `remark` varchar
+(
+    255
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT '备注',
+    PRIMARY KEY
 (
     `read_id`
 ),
@@ -447,6 +486,30 @@ CREATE TABLE IF NOT EXISTS `sys_user_favorite_page`
 (
     500
 ) DEFAULT NULL COMMENT '备注',
+    `user_name` varchar
+(
+    30
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT '用户账号快照',
+    `nick_name` varchar
+(
+    30
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT '用户名称快照',
+    `system_code` varchar
+(
+    64
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT '系统编码快照',
+    `system_name` varchar
+(
+    100
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT '系统名称快照',
+    `menu_name` varchar
+(
+    50
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT '菜单名称快照',
+    `page_name` varchar
+(
+    50
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT '页面名称快照',
     PRIMARY KEY
 (
     `favorite_id`
@@ -463,7 +526,7 @@ CREATE TABLE IF NOT EXISTS `sys_user_favorite_page`
     `user_id`,
     `order_num`
 )
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE =utf8mb4_0900_ai_ci COMMENT='用户页面收藏表';
+    ) ENGINE=InnoDB AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb4 COLLATE =utf8mb4_0900_ai_ci COMMENT='用户页面收藏表';
 
 -- hk.sys_user_preference：用户个性化配置表
 CREATE TABLE IF NOT EXISTS `sys_user_preference`
@@ -501,6 +564,14 @@ CREATE TABLE IF NOT EXISTS `sys_user_preference`
 (
     500
 ) DEFAULT NULL COMMENT '备注',
+    `user_name` varchar
+(
+    30
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT '用户账号快照',
+    `nick_name` varchar
+(
+    30
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT '用户名称快照',
     PRIMARY KEY
 (
     `preference_id`
@@ -514,7 +585,7 @@ CREATE TABLE IF NOT EXISTS `sys_user_preference`
 (
     `user_id`
 )
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE =utf8mb4_0900_ai_ci COMMENT='用户个性化配置表';
+    ) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE =utf8mb4_0900_ai_ci COMMENT='用户个性化配置表';
 
 SET
 FOREIGN_KEY_CHECKS = @HK_SCHEMA_OLD_FK_CHECKS;

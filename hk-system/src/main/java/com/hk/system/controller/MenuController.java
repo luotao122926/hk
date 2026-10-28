@@ -160,7 +160,7 @@ public class MenuController extends BaseController {
         } else if ((!Objects.equals(original.getPath(), entity.getPath())
                 || !Objects.equals(original.getParentId(), entity.getParentId()))
                 && !menuService.checkRoutePathUnique(entity.getPath(), entity.getParentId(),
-                        original.getPath(), original.getParentId())) {
+                original.getPath(), original.getParentId())) {
             return error("修改菜单'" + menu.getMenuName() + "'失败，路由地址已存在");
         }
         return toAjax(menuService.updateMenu(menu, SecurityUtils.getUsername()));

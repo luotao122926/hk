@@ -117,11 +117,19 @@ CREATE TABLE IF NOT EXISTS `job_info`
     `trigger_next_time` bigint NOT NULL DEFAULT '0' COMMENT '下次调度时间',
     `add_time` datetime DEFAULT NULL,
     `update_time` datetime DEFAULT NULL,
+    `job_group_appname` varchar
+(
+    64
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT '执行器应用编码快照',
+    `job_group_name` varchar
+(
+    64
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT '执行器名称快照',
     PRIMARY KEY
 (
     `id`
 )
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE =utf8mb4_0900_ai_ci;
+    ) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE =utf8mb4_0900_ai_ci;
 
 -- hk.job_lock：
 CREATE TABLE IF NOT EXISTS `job_lock`
@@ -179,6 +187,18 @@ CREATE TABLE IF NOT EXISTS `job_log`
     `handle_code` int NOT NULL COMMENT '执行-状态',
     `handle_msg` text COMMENT '执行-日志',
     `alarm_status` tinyint NOT NULL DEFAULT '0' COMMENT '告警状态：0-默认、1-无需告警、2-告警成功、3-告警失败',
+    `job_name` varchar
+(
+    255
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT '任务名称快照',
+    `job_group_appname` varchar
+(
+    64
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT '执行器应用编码快照',
+    `job_group_name` varchar
+(
+    64
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT '执行器名称快照',
     PRIMARY KEY
 (
     `id`
@@ -199,7 +219,7 @@ CREATE TABLE IF NOT EXISTS `job_log`
 (
     `job_id`
 )
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE =utf8mb4_0900_ai_ci;
+    ) ENGINE=InnoDB AUTO_INCREMENT=55 DEFAULT CHARSET=utf8mb4 COLLATE =utf8mb4_0900_ai_ci;
 
 -- hk.job_log_report：
 CREATE TABLE IF NOT EXISTS `job_log_report`
@@ -280,6 +300,10 @@ CREATE TABLE IF NOT EXISTS `job_logglue`
 ) NOT NULL COMMENT 'GLUE备注',
     `add_time` datetime DEFAULT NULL,
     `update_time` datetime DEFAULT NULL,
+    `job_name` varchar
+(
+    255
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT '任务名称快照',
     PRIMARY KEY
 (
     `id`

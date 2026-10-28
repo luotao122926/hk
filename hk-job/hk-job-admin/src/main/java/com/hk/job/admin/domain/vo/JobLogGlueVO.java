@@ -27,6 +27,11 @@ public class JobLogGlueVO {
     private Integer jobId;
 
     /**
+     * 任务名称快照。
+     */
+    private String jobName;
+
+    /**
      * GLUE 类型。
      */
     private String glueType;
@@ -52,4 +57,5 @@ public class JobLogGlueVO {
      */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private Date updateTime;
+
 }

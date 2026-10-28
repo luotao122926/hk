@@ -27,7 +27,7 @@ public interface ItemSubstituteMapper extends BatchMapper<ItemSubstitute> {
     /**
      * 根据原物料、替代物料查询替代关系。
      *
-     * @param primaryItemCode           主物料代码
+     * @param primaryItemCode    主物料代码
      * @param substituteItemCode 替代物料代码
      * @return 替代关系，不存在时返回空
      */

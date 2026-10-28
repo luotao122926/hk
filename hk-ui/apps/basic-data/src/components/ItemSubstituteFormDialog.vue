@@ -30,6 +30,7 @@ watch(() => props.modelValue, value => Object.assign(localModel, {
   dmdUsageRule: '', effectiveFrom: '', effectiveTo: '', enabledFlag: '是', subExtraCost: null,
   status: '0', remark: '', ...value
 }), {immediate: true, deep: true})
+
 function handleSubmit() {
   emit('submit', {...localModel})
 }
@@ -43,19 +44,20 @@ function handleSubmit() {
         <SystemSelectField v-model="localModel.primaryItemCode" :options="itemOptions" placeholder="请选择主物料"/>
       </label>
       <label class="system-dialog-field" data-column-code="substituteItemCode"><span>替代物料代码</span>
-        <SystemSelectField v-model="localModel.substituteItemCode" :options="substituteOptions" placeholder="请选择替代物料"/>
+        <SystemSelectField v-model="localModel.substituteItemCode" :options="substituteOptions"
+                           placeholder="请选择替代物料"/>
       </label>
       <label class="system-dialog-field" data-column-code="altPriority"><span>优先序</span>
-        <input v-model.number="localModel.altPriority" type="number" min="0" max="99" step="1"/>
+        <input v-model.number="localModel.altPriority" max="99" min="0" step="1" type="number"/>
       </label>
       <label class="system-dialog-field" data-column-code="drawQty"><span>用量比例</span>
-        <input v-model="localModel.drawQty" type="number" min="0.0001" max="99999.9999" step="0.0001"/>
+        <input v-model="localModel.drawQty" max="99999.9999" min="0.0001" step="0.0001" type="number"/>
       </label>
       <label class="system-dialog-field" data-column-code="dmdUsageRule"><span>需求用法编码</span>
         <input v-model.trim="localModel.dmdUsageRule" maxlength="20" placeholder="请输入需求用法编码"/>
       </label>
       <label class="system-dialog-field" data-column-code="subExtraCost"><span>替代附加成本（元/件）</span>
-        <input v-model="localModel.subExtraCost" type="number" step="0.0001" placeholder="可为空"/>
+        <input v-model="localModel.subExtraCost" placeholder="可为空" step="0.0001" type="number"/>
       </label>
       <label class="system-dialog-field" data-column-code="effectiveFrom"><span>生效日期</span>
         <SystemDatePicker v-model="localModel.effectiveFrom" type="date"/>

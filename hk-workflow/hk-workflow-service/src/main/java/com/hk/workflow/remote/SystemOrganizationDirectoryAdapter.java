@@ -47,6 +47,6 @@ public class SystemOrganizationDirectoryAdapter implements OrganizationDirectory
             throw new ServiceException(response == null ? "系统组织目录不可用" : response.getMsg());
         }
         return response.getData().stream().map(value -> new OrganizationUser(value.getUserId(),
-                value.getUserName(), value.getDisplayName(), value.getDepartmentId())).toList();
+                value.getUserName(), value.getDisplayName(), value.getDepartmentId(), value.getDepartmentName())).toList();
     }
 }

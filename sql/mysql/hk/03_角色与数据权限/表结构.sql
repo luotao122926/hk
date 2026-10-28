@@ -58,6 +58,14 @@ CREATE TABLE IF NOT EXISTS `sys_data_scope`
     64
 ) DEFAULT NULL COMMENT '更新者',
     `update_time` datetime DEFAULT NULL COMMENT '更新时间',
+    `role_key` varchar
+(
+    100
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT '角色权限编码快照',
+    `role_name` varchar
+(
+    30
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT '角色名称快照',
     PRIMARY KEY
 (
     `id`
@@ -67,7 +75,7 @@ CREATE TABLE IF NOT EXISTS `sys_data_scope`
     `role_id`,
     `status`
 )
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE =utf8mb4_0900_ai_ci COMMENT='角色数据权限主表';
+    ) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=utf8mb4 COLLATE =utf8mb4_0900_ai_ci COMMENT='角色数据权限主表';
 
 -- hk.sys_data_scope_column：数据权限页面列条件表
 CREATE TABLE IF NOT EXISTS `sys_data_scope_column`
@@ -139,6 +147,10 @@ CREATE TABLE IF NOT EXISTS `sys_data_scope_column`
     64
 ) DEFAULT NULL COMMENT '更新者',
     `update_time` datetime DEFAULT NULL COMMENT '更新时间',
+    `scope_name` varchar
+(
+    100
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT '数据权限规则名称快照',
     PRIMARY KEY
 (
     `id`
@@ -162,7 +174,7 @@ CREATE TABLE IF NOT EXISTS `sys_data_scope_column`
 (
     `id`
 )
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE =utf8mb4_0900_ai_ci COMMENT='数据权限页面列条件表';
+    ) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE =utf8mb4_0900_ai_ci COMMENT='数据权限页面列条件表';
 
 -- hk.sys_role_btn：role page button display permission
 CREATE TABLE IF NOT EXISTS `sys_role_btn`

@@ -71,7 +71,7 @@ public interface SystemMapper extends BatchMapper<System> {
     /**
      * 仅按系统类型统计已有记录数量。
      *
-     * @param systemType      系统类型
+     * @param systemType 系统类型
      * @return 符合条件的记录数量
      */
     int countSystemByType(@Param("systemType") String systemType);

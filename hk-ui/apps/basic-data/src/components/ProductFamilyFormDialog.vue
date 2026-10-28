@@ -40,12 +40,15 @@ function handleSubmit() {
   <BasicDataFormDialog :error-message="errorMessage" :loading="loading" :open="open" :title="title"
                        eyebrow="产品组资料" @close="emit('close')" @submit="handleSubmit">
     <div class="product-family-dialog__grid system-dialog-grid">
-      <label class="system-dialog-field" data-column-code="productFamilyCode"><span>产品组编码</span><input v-model.trim="localModel.productFamilyCode" maxlength="20"
-                                           placeholder="请输入产品组编码"/></label>
-      <label class="system-dialog-field" data-column-code="productFamilyName"><span>产品组名称</span><input v-model.trim="localModel.productFamilyName" maxlength="50"
-                                           placeholder="请输入产品组名称"/></label>
-      <label class="system-dialog-field" data-column-code="aggLevel"><span>聚合层级</span><input v-model.number="localModel.aggLevel" type="number"
-                                              min="1" max="99" step="1" placeholder="请输入1至99的整数"/></label>
+      <label class="system-dialog-field" data-column-code="productFamilyCode"><span>产品组编码</span><input
+          v-model.trim="localModel.productFamilyCode" maxlength="20"
+          placeholder="请输入产品组编码"/></label>
+      <label class="system-dialog-field" data-column-code="productFamilyName"><span>产品组名称</span><input
+          v-model.trim="localModel.productFamilyName" maxlength="50"
+          placeholder="请输入产品组名称"/></label>
+      <label class="system-dialog-field" data-column-code="aggLevel"><span>聚合层级</span><input
+          v-model.number="localModel.aggLevel" max="99"
+          min="1" placeholder="请输入1至99的整数" step="1" type="number"/></label>
       <label class="product-family-switch-field system-dialog-field" data-column-code="enabledFlag">
         <span>是否启用</span>
         <SystemBooleanSwitch v-model="localModel.enabledFlag" active-label="已启用" active-value="是"
@@ -54,9 +57,10 @@ function handleSubmit() {
       <label class="system-dialog-field" data-column-code="status"><span>状态</span>
         <BasicDataStatusSwitch v-model="localModel.status"/>
       </label>
-      <label class="product-family-dialog__full system-dialog-field" data-column-code="remark"><span>备注</span><textarea v-model="localModel.remark"
-                                                                           maxlength="500" placeholder="请输入备注"
-                                                                           rows="3"/></label>
+      <label class="product-family-dialog__full system-dialog-field"
+             data-column-code="remark"><span>备注</span><textarea v-model="localModel.remark"
+                                                                  maxlength="500" placeholder="请输入备注"
+                                                                  rows="3"/></label>
     </div>
   </BasicDataFormDialog>
 </template>

@@ -140,7 +140,8 @@ function setValueAt(index: number, value: unknown) {
       <span>过滤值{{
           multi ? '（多个值）' : modelValue.operator === DataPermissionOperator.BETWEEN ? '（开始、结束）' : ''
         }}</span>
-      <SystemPagedSelectField v-if="usesOptions" :disabled="disabled || !modelValue.columnId" :has-more="hasMore" :loading-more="loading"
+      <SystemPagedSelectField v-if="usesOptions" :disabled="disabled || !modelValue.columnId" :has-more="hasMore"
+                              :loading-more="loading"
                               :model-value="selectedValues" :multiple="multi" :options="options"
                               @load-more="loadMore" @update:model-value="setValues"/>
       <div v-else-if="isDate" class="scope-value-pair">
@@ -158,7 +159,8 @@ function setValueAt(index: number, value: unknown) {
         <input :disabled="disabled" :value="modelValue.valueContent[1]" aria-label="结束值" type="number"
                @input="setValueAt(1, ($event.target as HTMLInputElement).value)"/>
       </div>
-      <input v-else :disabled="disabled" :placeholder="multi ? '多个值以逗号分隔' : modelValue.operator === DataPermissionOperator.LIKE ? '使用 % 作为通配符' : '请输入过滤值'"
+      <input v-else :disabled="disabled"
+             :placeholder="multi ? '多个值以逗号分隔' : modelValue.operator === DataPermissionOperator.LIKE ? '使用 % 作为通配符' : '请输入过滤值'"
              :type="dataType === DataType.NUMBER && !multi ? 'number' : 'text'"
              :value="textValue"
              @input="setValues(multi ? ($event.target as HTMLInputElement).value.split(',').map(value => value.trim()) : ($event.target as HTMLInputElement).value)"/>

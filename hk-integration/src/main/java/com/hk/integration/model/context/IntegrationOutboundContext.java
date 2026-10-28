@@ -17,6 +17,7 @@ import java.util.List;
  */
 @Data
 public class IntegrationOutboundContext {
+
     /**
      * 接口定义信息。
      */

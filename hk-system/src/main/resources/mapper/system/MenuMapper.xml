@@ -7,6 +7,7 @@
         <id property="menuId" column="menu_id"/>
         <result property="menuName" column="menu_name"/>
         <result property="parentId" column="parent_id"/>
+        <result property="parentMenuName" column="parent_menu_name"/>
         <result property="orderNum" column="order_num"/>
         <result property="path" column="path"/>
         <result property="isFrame" column="is_frame"/>
@@ -27,6 +28,7 @@
     <resultMap type="com.hk.system.domain.vo.RouteNode" id="RouteNodeResult">
         <id property="nodeId" column="node_id"/>
         <result property="parentId" column="parent_id"/>
+        <result property="parentMenuName" column="parent_menu_name"/>
         <result property="title" column="title"/>
         <result property="path" column="path"/>
         <result property="component" column="component"/>
@@ -57,25 +59,30 @@
                create_time,
                update_by,
                update_time,
-               remark
+               remark, parent_menu_name
     </sql>
     <sql id="MenuVOColumns">
         <include refid="menuColumns"/>
     </sql>
     <sql id="batchInsertColumns">
         menu_name
-        , parent_id, order_num, path, is_frame, is_cache, visible, status, perms, icon, create_by, create_time, remark
+        , parent_id, order_num, path, is_frame, is_cache, visible, status, perms, icon, create_by, create_time, remark, parent_menu_name
     </sql>
 
     <sql id="batchInsertValues">
         <foreach collection="list" item="item" separator=",">
             (#{item.menuName}, #{item.parentId}, #{item.orderNum}, #{item.path}, #{item.isFrame}, #{item.isCache},
             #{item.visible}, #{item.status}, #{item.perms}, #{item.icon}, #{item.createBy}, current_timestamp,
-            #{item.remark})
+            #{item.remark}, #{item.parentMenuName})
         </foreach>
     </sql>
 
     <sql id="batchUpdateSet">
+        parent_menu_name = case menu_id
+        <foreach collection="list" item="item">
+            when #{item.menuId} then #{item.parentMenuName}
+        </foreach>
+        end,
         menu_name = case menu_id
         <foreach collection="list" item="item">
             when #{item.menuId} then #{item.menuName}
@@ -182,6 +189,9 @@
                 from sys_system_menu scoped_relation
                 where scoped_relation.menu_id = sys_menu.menu_id
                 and scoped_relation.system_id = #{systemId})
+            </if>
+            <if test="parentMenuName != null and parentMenuName != ''">
+                and parent_menu_name like concat('%', #{parentMenuName}, '%')
             </if>
         </where>
     </select>

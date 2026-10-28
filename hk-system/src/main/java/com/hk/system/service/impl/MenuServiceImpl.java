@@ -4,7 +4,6 @@ import com.hk.common.core.constant.Constants;
 import com.hk.common.core.constant.UserConstants;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
-import com.hk.system.domain.vo.MenuVO;
 import com.hk.common.core.text.Convert;
 import com.hk.common.core.utils.StringUtils;
 import com.hk.common.security.utils.SecurityUtils;
@@ -505,7 +504,7 @@ public class MenuServiceImpl extends BaseServiceImpl<MenuMapper, Menu, MenuVO> i
     /**
      * 校验同级菜单路由地址是否唯一。
      *
-     * @param path 路由地址
+     * @param path     路由地址
      * @param parentId 父菜单标识
      * @return 结果
      */
@@ -517,9 +516,9 @@ public class MenuServiceImpl extends BaseServiceImpl<MenuMapper, Menu, MenuVO> i
     /**
      * 校验路由字段组合，移动菜单时仅按原字段组合跳过一次原记录。
      *
-     * @param path 新路由地址
-     * @param parentId 新父菜单标识
-     * @param originalPath 原路由地址
+     * @param path             新路由地址
+     * @param parentId         新父菜单标识
+     * @param originalPath     原路由地址
      * @param originalParentId 原父菜单标识
      * @return 路由组合唯一时返回 true
      */
@@ -715,4 +714,6 @@ public class MenuServiceImpl extends BaseServiceImpl<MenuMapper, Menu, MenuVO> i
         return StringUtils.replaceEach(path, new String[]{Constants.HTTP, Constants.HTTPS, Constants.WWW, ".", ":"},
                 new String[]{"", "", "", "/", "/"});
     }
+
+
 }

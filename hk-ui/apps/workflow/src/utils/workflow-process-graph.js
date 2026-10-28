@@ -2,9 +2,11 @@ export const PROCESS_CARD_WIDTH = 200;
 export const PROCESS_CARD_HEIGHT = 84;
 const LANE_WIDTH = 264;
 const GAP = 72;
+
 export function nodeHeight(node) {
     return node.gatewayRole === 'SPLIT' ? 36 : node.gatewayRole === 'JOIN' ? 20 : PROCESS_CARD_HEIGHT;
 }
+
 function uniqueId(model, prefix) {
     let index = model.nodes.length + 1;
     while (model.nodes.some(node => node.nodeId === `${prefix}${index}`)) {
@@ -12,21 +14,23 @@ function uniqueId(model, prefix) {
     }
     return `${prefix}${index}`;
 }
+
 function createNode(model, type, label) {
     const personnel = ['APPROVAL', 'COUNTERSIGN', 'CC'].includes(type);
-    const labels = { APPROVAL: '审批人', COUNTERSIGN: '会签', CC: '抄送人', CONDITION: '条件分支', PARALLEL: '并行分支' };
+    const labels = {APPROVAL: '审批人', COUNTERSIGN: '会签', CC: '抄送人', CONDITION: '条件分支', PARALLEL: '并行分支'};
     return {
         nodeId: uniqueId(model, type.toLowerCase()), nodeType: type,
         label: label || labels[type] || type,
         assigneeRuleCode: personnel ? 'SPECIFIED_USERS' : undefined,
-        assigneeRuleParams: personnel ? { userIds: [] } : undefined,
+        assigneeRuleParams: personnel ? {userIds: []} : undefined,
         assigneeDisplay: personnel ? '指定人员' : undefined,
         allowedActions: ['APPROVAL', 'COUNTERSIGN'].includes(type) ? ['APPROVE', 'REJECT_END', 'TRANSFER'] : [],
         fieldPermissions: {}, approvalMode: type === 'COUNTERSIGN' ? 'ALL' : undefined,
         multiInstanceMode: type === 'COUNTERSIGN' ? 'PARALLEL' : undefined,
-        notificationPolicy: { onEnter: true, channels: [] }
+        notificationPolicy: {onEnter: true, channels: []}
     };
 }
+
 /** 在指定连线插入节点；分支条件始终留在分支出口，不迁移到普通节点。 */
 export function insertProcessNode(model, edgeIndex, type, label) {
     const edge = model.edges[edgeIndex];
@@ -35,25 +39,25 @@ export function insertProcessNode(model, edgeIndex, type, label) {
     }
     const node = createNode(model, type, label);
     model.nodes.push(node);
-    model.edges[edgeIndex] = { ...edge, target: node.nodeId };
+    model.edges[edgeIndex] = {...edge, target: node.nodeId};
     if (['CONDITION', 'PARALLEL'].includes(type)) {
         node.gatewayRole = 'SPLIT';
         const join = createNode(model, type, '分支汇合');
         join.gatewayRole = 'JOIN';
         model.nodes.push(join);
         node.joinNodeId = join.nodeId;
-        model.edges.push({ source: join.nodeId, target: edge.target });
+        model.edges.push({source: join.nodeId, target: edge.target});
         const count = type === 'CONDITION' ? 3 : 2;
         for (let index = 0; index < count; index++) {
             appendBranch(model, node.nodeId, type === 'CONDITION' && index === count - 1);
         }
-    }
-    else {
-        model.edges.push({ source: node.nodeId, target: edge.target });
+    } else {
+        model.edges.push({source: node.nodeId, target: edge.target});
     }
     layoutProcess(model);
     return node.nodeId;
 }
+
 /** 新增条件分支，默认条件保持在末尾，优先级与出口连线顺序一致。 */
 export function appendBranch(model, splitId, defaultFlow = false) {
     const split = model.nodes.find(node => node.nodeId === splitId);
@@ -68,16 +72,22 @@ export function appendBranch(model, splitId, defaultFlow = false) {
     route.branchEdgeId = `branch_${route.nodeId}`;
     model.nodes.push(route);
     const defaultIndex = model.edges.findIndex(edge => edge.source === splitId && edge.defaultFlow);
-    const edge = { id: route.branchEdgeId, source: splitId, target: route.nodeId, label, defaultFlow: defaultFlow || undefined };
+    const edge = {
+        id: route.branchEdgeId,
+        source: splitId,
+        target: route.nodeId,
+        label,
+        defaultFlow: defaultFlow || undefined
+    };
     if (defaultIndex >= 0) {
         model.edges.splice(defaultIndex, 0, edge);
-    }
-    else {
+    } else {
         model.edges.push(edge);
     }
-    model.edges.push({ source: route.nodeId, target: split.joinNodeId });
+    model.edges.push({source: route.nodeId, target: split.joinNodeId});
     return route.nodeId;
 }
+
 function collectUntil(model, start, stop, collected = new Set()) {
     if (start === stop || collected.has(start)) {
         return collected;
@@ -88,6 +98,7 @@ function collectUntil(model, start, stop, collected = new Set()) {
     }
     return collected;
 }
+
 /** 删除分支时连同内部路径移除并接回下游，禁止留下悬空网关。 */
 export function removeProcessNode(model, nodeId) {
     const node = model.nodes.find(item => item.nodeId === nodeId);
@@ -106,8 +117,7 @@ export function removeProcessNode(model, nodeId) {
         removed = collectUntil(model, branchEdge?.target || nodeId, split.joinNodeId);
         incoming = [];
         outgoing = [];
-    }
-    else if (node.gatewayRole === 'SPLIT' && node.joinNodeId) {
+    } else if (node.gatewayRole === 'SPLIT' && node.joinNodeId) {
         removed = collectUntil(model, nodeId, node.joinNodeId);
         removed.add(node.joinNodeId);
         outgoing = model.edges.filter(edge => edge.source === node.joinNodeId);
@@ -116,7 +126,7 @@ export function removeProcessNode(model, nodeId) {
     if (outgoing.length === 1 && !outgoing[0].condition && !outgoing[0].defaultFlow) {
         for (const edge of incoming) {
             if (!model.edges.some(item => item.source === edge.source && item.target === outgoing[0].target)) {
-                model.edges.push({ ...edge, target: outgoing[0].target });
+                model.edges.push({...edge, target: outgoing[0].target});
             }
         }
     }
@@ -124,11 +134,13 @@ export function removeProcessNode(model, nodeId) {
     layoutProcess(model);
     return true;
 }
+
 /** 根据嵌套分支宽度自上而下排版；旧版自由连线仍保留所有节点。 */
 export function layoutProcess(model) {
     const nodes = new Map(model.nodes.map(node => [node.nodeId, node]));
     const outgoing = (id) => model.edges.filter(edge => edge.source === id);
     const widths = new Map();
+
     function measure(id, stop, visiting = new Set()) {
         if (id === stop || visiting.has(id)) {
             return LANE_WIDTH;
@@ -151,7 +163,9 @@ export function layoutProcess(model) {
         widths.set(key, width);
         return width;
     }
+
     const placed = new Set();
+
     function place(id, center, top, stop) {
         if (id === stop || placed.has(id)) {
             return top;
@@ -161,7 +175,7 @@ export function layoutProcess(model) {
             return top;
         }
         placed.add(id);
-        node.position = { x: center - PROCESS_CARD_WIDTH / 2, y: top };
+        node.position = {x: center - PROCESS_CARD_WIDTH / 2, y: top};
         let bottom = top + nodeHeight(node) + GAP;
         const edges = outgoing(id);
         if (node.gatewayRole === 'SPLIT' && node.joinNodeId) {
@@ -181,6 +195,7 @@ export function layoutProcess(model) {
         }
         return bottom;
     }
+
     const start = model.nodes.find(node => node.nodeType === 'START');
     if (start) {
         place(start.nodeId, Math.max(LANE_WIDTH, measure(start.nodeId)) / 2 + 48, 40);

@@ -1,9 +1,12 @@
-import { computed, shallowRef } from 'vue';
-import { executeWorkflowTaskAction, getWorkflowApplicationDetail, showError } from '@hk/core';
+import {computed, shallowRef} from 'vue';
+import {executeWorkflowTaskAction, getWorkflowApplicationDetail, showError} from '@hk/core';
+
 const supportedActions = new Set(['APPROVE', 'REJECT_END', 'TRANSFER']);
+
 export function isSupportedWorkflowTaskAction(action) {
     return supportedActions.has(action);
 }
+
 export function useWorkflowTaskAction(onCompleted) {
     const actionTask = shallowRef();
     const actionDetail = shallowRef();
@@ -11,6 +14,7 @@ export function useWorkflowTaskAction(onCompleted) {
     const submitting = shallowRef(false);
     const opening = shallowRef(false);
     const availableActions = computed(() => (actionDetail.value?.availableActions || []).filter(isSupportedWorkflowTaskAction));
+
     function closeAction() {
         if (submitting.value) {
             return;
@@ -19,6 +23,7 @@ export function useWorkflowTaskAction(onCompleted) {
         actionDetail.value = undefined;
         actionId.value = '';
     }
+
     async function openAction(task) {
         if (opening.value || submitting.value) {
             return;
@@ -48,15 +53,14 @@ export function useWorkflowTaskAction(onCompleted) {
             }
             actionId.value = crypto.randomUUID();
             actionTask.value = task;
-        }
-        catch (cause) {
+        } catch (cause) {
             closeAction();
             await showError(cause instanceof Error ? cause.message : '审批上下文加载失败');
-        }
-        finally {
+        } finally {
             opening.value = false;
         }
     }
+
     async function submitAction(payload) {
         if (submitting.value || !actionTask.value || !actionDetail.value || !actionId.value) {
             return;
@@ -84,13 +88,12 @@ export function useWorkflowTaskAction(onCompleted) {
             actionDetail.value = undefined;
             actionId.value = '';
             await onCompleted();
-        }
-        catch (cause) {
+        } catch (cause) {
             await showError(cause instanceof Error ? cause.message : '任务处理失败');
-        }
-        finally {
+        } finally {
             submitting.value = false;
         }
     }
-    return { actionTask, availableActions, submitting, opening, openAction, closeAction, submitAction };
+
+    return {actionTask, availableActions, submitting, opening, openAction, closeAction, submitAction};
 }

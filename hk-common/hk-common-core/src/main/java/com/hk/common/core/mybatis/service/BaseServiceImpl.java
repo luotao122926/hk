@@ -6,22 +6,10 @@ import com.github.pagehelper.PageHelper;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.mybatis.mapper.BatchMapper;
 import org.apache.ibatis.session.Configuration;
-import org.apache.ibatis.reflection.MetaObject;
-import org.apache.ibatis.reflection.SystemMetaObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.util.Assert;
-import org.springframework.util.ReflectionUtils;
 
-import java.lang.reflect.InvocationTargetException;
-import java.lang.reflect.Method;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.HashMap;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import java.util.function.Supplier;
 
 /**
@@ -38,6 +26,7 @@ public abstract class BaseServiceImpl<M extends BatchMapper<T>, T, V> extends Se
     @Autowired(required = false)
     private PermissionQueryExecutor permissionQueryExecutor;
 
+
     /**
      * 组装当前业务查询结果的关联数据，默认不处理并返回原集合。
      * 业务子类按需重写，在主查询完成后显式调用，批量查询关联记录并回填到 VO。
@@ -45,7 +34,7 @@ public abstract class BaseServiceImpl<M extends BatchMapper<T>, T, V> extends Se
      * 此方法仅补充关联数据，不替代主查询的数据权限过滤。
      * 子类应根据 dataPermission 决定关联查询是否调用 queryWithDataPermission。
      *
-     * @param rows 当前业务查询返回的 VO 集合
+     * @param rows           当前业务查询返回的 VO 集合
      * @param dataPermission 是否对关联查询启用数据权限过滤
      * @return 完成关联数据组装的 VO 集合，默认原样返回
      */

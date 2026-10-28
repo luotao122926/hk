@@ -27,9 +27,24 @@ public class JobLogVO {
     private Integer jobGroup;
 
     /**
+     * 执行器应用编码快照。
+     */
+    private String jobGroupAppname;
+
+    /**
+     * 执行器名称快照。
+     */
+    private String jobGroupName;
+
+    /**
      * 任务标识。
      */
     private Integer jobId;
+
+    /**
+     * 任务名称快照。
+     */
+    private String jobName;
 
     /**
      * 本次执行的执行器地址。
@@ -92,4 +107,5 @@ public class JobLogVO {
      * 告警状态。
      */
     private Integer alarmStatus;
+
 }

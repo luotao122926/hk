@@ -28,7 +28,7 @@ public interface IProductGroupSpecificationService extends IService<ProductGroup
      * 仅根据产品组标识、规格校验唯一性，不排除当前记录。
      *
      * @param productGroupId 产品组标识
-     * @param specification 规格
+     * @param specification  规格
      * @return 未存在相同唯一字段组合时返回 true
      */
     boolean checkSpecificationUnique(Long productGroupId, String specification);

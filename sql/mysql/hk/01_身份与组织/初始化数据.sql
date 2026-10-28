@@ -128,3 +128,11 @@ SELECT 1,
        1 WHERE NOT EXISTS (SELECT 1 FROM `sys_user_role` WHERE `user_id` <=> 1 AND `role_id` <=> 1) AND EXISTS (SELECT 1 FROM `sys_user` WHERE `user_id`=1);
 
 COMMIT;
+
+-- 2026-10-27：补齐业务关联标识、编码、名称快照。
+UPDATE `sys_dept` a JOIN `sys_dept` b
+ON a.`parent_id`=b.`dept_id` SET a.`parent_dept_name`=b.`dept_name`;
+
+-- 2026-10-27：补齐业务关联标识、编码、名称快照。
+UPDATE `sys_user` a JOIN `sys_dept` b
+ON a.`dept_id`=b.`dept_id` SET a.`dept_name`=b.`dept_name`;

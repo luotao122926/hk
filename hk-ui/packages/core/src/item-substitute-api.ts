@@ -22,13 +22,13 @@ export interface ItemSubstituteRow {
 }
 
 export interface ItemSubstituteQuery {
-    [key: string]: string | number | undefined
-
     pageNum: number
     pageSize: number
     primaryItemCode: string
     substituteItemCode: string
     status: string
+
+    [key: string]: string | number | undefined
 }
 
 interface ItemSubstituteListResponse {

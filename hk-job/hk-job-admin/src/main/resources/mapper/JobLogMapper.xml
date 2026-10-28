@@ -6,7 +6,10 @@
         <result column="id" property="id"/>
 
         <result column="job_group" property="jobGroup"/>
+        <result property="jobGroupAppname" column="job_group_appname"/>
+        <result property="jobGroupName" column="job_group_name"/>
         <result column="job_id" property="jobId"/>
+        <result property="jobName" column="job_name"/>
 
         <result column="executor_address" property="executorAddress"/>
         <result column="executor_handler" property="executorHandler"/>
@@ -45,7 +48,7 @@
 		t.handle_time,
 		t.handle_code,
 		t.handle_msg,
-		t.alarm_status
+		t.alarm_status, t.job_name, t.job_group_appname, t.job_group_name
     </sql>
 
     <select id="pageList" parameterType="com.hk.job.admin.domain.dto.JobLogDTO" resultMap="JobLogVO">
@@ -128,12 +131,12 @@
                              `job_id`,
                              `trigger_time`,
                              `trigger_code`,
-                             `handle_code`)
+                             `handle_code`, job_name, job_group_appname, job_group_name)
         VALUES (#{jobGroup},
                 #{jobId},
                 #{triggerTime},
                 #{triggerCode},
-                #{handleCode});
+                #{handleCode}, #{jobName}, #{jobGroupAppname}, #{jobGroupName});
     </insert>
 
     <update id="updateTriggerInfo">

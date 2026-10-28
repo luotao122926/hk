@@ -1,12 +1,13 @@
 package com.hk.basicdata.domain;
 
-import java.math.BigDecimal;
-import java.time.LocalDate;
+import com.baomidou.mybatisplus.annotation.*;
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.hk.common.core.web.domain.BaseEntity;
 import lombok.Getter;
 import lombok.Setter;
-import com.baomidou.mybatisplus.annotation.*;
-import com.hk.common.core.web.domain.BaseEntity;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
 
 /**
  * 替代料数据实体。
@@ -26,14 +27,34 @@ public class ItemSubstitute extends BaseEntity {
     private Long id;
 
     /**
+     * 主物料标识快照。
+     */
+    private Long primaryItemId;
+
+    /**
      * 主物料代码。
      */
     private String primaryItemCode;
 
     /**
+     * 主物料名称快照。
+     */
+    private String primaryItemName;
+
+    /**
+     * 替代物料标识快照。
+     */
+    private Long substituteItemId;
+
+    /**
      * 替代物料代码。
      */
     private String substituteItemCode;
+
+    /**
+     * 替代物料名称快照。
+     */
+    private String substituteItemName;
 
     /**
      * 优先序，数值越小越优先。
@@ -80,4 +101,5 @@ public class ItemSubstitute extends BaseEntity {
      * 数据状态。
      */
     private String status;
+
 }

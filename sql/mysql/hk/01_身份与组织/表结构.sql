@@ -66,11 +66,15 @@ CREATE TABLE IF NOT EXISTS `sys_dept`
     64
 ) DEFAULT '' COMMENT '更新者',
     `update_time` datetime DEFAULT NULL COMMENT '更新时间',
+    `parent_dept_name` varchar
+(
+    30
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT '上级部门名称快照',
     PRIMARY KEY
 (
     `dept_id`
 )
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE =utf8mb4_0900_ai_ci COMMENT='部门表';
+    ) ENGINE=InnoDB AUTO_INCREMENT=470 DEFAULT CHARSET=utf8mb4 COLLATE =utf8mb4_0900_ai_ci COMMENT='部门表';
 
 -- hk.sys_post：岗位信息表
 CREATE TABLE IF NOT EXISTS `sys_post`
@@ -253,11 +257,15 @@ CREATE TABLE IF NOT EXISTS `sys_user`
 (
     500
 ) DEFAULT NULL COMMENT '备注',
+    `dept_name` varchar
+(
+    30
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT '部门名称快照',
     PRIMARY KEY
 (
     `user_id`
 )
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE =utf8mb4_0900_ai_ci COMMENT='用户信息表';
+    ) ENGINE=InnoDB AUTO_INCREMENT=102 DEFAULT CHARSET=utf8mb4 COLLATE =utf8mb4_0900_ai_ci COMMENT='用户信息表';
 
 -- hk.sys_user_post：用户与岗位关联表
 CREATE TABLE IF NOT EXISTS `sys_user_post`

@@ -15,6 +15,7 @@ import java.util.Date;
 @Getter
 @Setter
 public class SystemDTO extends BaseDTO {
+
     /**
      * 系统标识。
      */

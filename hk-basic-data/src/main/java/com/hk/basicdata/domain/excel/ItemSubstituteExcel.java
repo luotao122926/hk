@@ -1,12 +1,13 @@
 package com.hk.basicdata.domain.excel;
 
-import java.math.BigDecimal;
-import java.time.LocalDate;
 import com.fasterxml.jackson.annotation.JsonFormat;
-import lombok.Getter;
-import lombok.Setter;
 import com.hk.common.core.annotation.Excel;
 import com.hk.common.core.excel.converter.EnumExcelConverter;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
 
 /**
  * 替代料导入导出模型。
@@ -25,10 +26,22 @@ public class ItemSubstituteExcel {
     private String primaryItemCode;
 
     /**
+     * 主物料名称快照。
+     */
+    @Excel(name = "主物料名称")
+    private String primaryItemName;
+
+    /**
      * 替代物料代码。
      */
     @Excel(name = "替代物料代码", sort = 2)
     private String substituteItemCode;
+
+    /**
+     * 替代物料名称快照。
+     */
+    @Excel(name = "替代物料名称")
+    private String substituteItemName;
 
     /**
      * 优先序，数值越小越优先。
@@ -86,6 +99,7 @@ public class ItemSubstituteExcel {
      */
     @Excel(name = "备注", sort = 11)
     private String remark;
+
 }
 
 

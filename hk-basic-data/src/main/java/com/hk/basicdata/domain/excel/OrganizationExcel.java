@@ -1,6 +1,7 @@
 package com.hk.basicdata.domain.excel;
 
 import com.hk.common.core.annotation.Excel;
+import com.hk.common.core.excel.converter.EnumExcelConverter;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -27,6 +28,31 @@ public class OrganizationExcel {
     private String orgName;
 
     /**
+     * 上级组织编码，根组织为空。
+     */
+    @Excel(name = "上级组织编码", sort = 4)
+    private String parentOrgCode;
+
+    /**
+     * 上级组织名称快照。
+     */
+    @Excel(name = "上级组织名称")
+    private String parentOrgName;
+
+    /**
+     * 组织层级。
+     */
+    @Excel(name = "层级", sort = 5)
+    private Integer orgLevel;
+
+    /**
+     * 是否启用。
+     */
+    @Excel(name = "是否启用", sort = 6, converter = EnumExcelConverter.class,
+            args = {"com.hk.common.core.enums.YesOrNo", "value"})
+    private String enabledFlag;
+
+    /**
      * 状态。
      */
     @Excel(name = "状态", sort = 5)
@@ -37,6 +63,7 @@ public class OrganizationExcel {
      */
     @Excel(name = "备注", sort = 6)
     private String remark;
+
 }
 
 

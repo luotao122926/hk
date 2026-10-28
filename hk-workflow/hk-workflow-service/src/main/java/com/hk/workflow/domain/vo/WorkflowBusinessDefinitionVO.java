@@ -20,14 +20,17 @@ public class WorkflowBusinessDefinitionVO extends BaseVO {
      */
     @JsonFormat(shape = JsonFormat.Shape.STRING)
     private Long id;
+
     /**
      * 全局稳定业务类型编码。
      */
     private String businessType;
+
     /**
      * 稳定流程定义编码。
      */
     private String definitionCode;
+
     /**
      * 流程定义名称。
      */
@@ -37,18 +40,22 @@ public class WorkflowBusinessDefinitionVO extends BaseVO {
      * 发起流程入口图标。
      */
     private String icon;
+
     /**
      * 业务扩展服务名称。
      */
     private String extensionService;
+
     /**
      * 用作申请标题的表单字段键。
      */
     private String titleField;
+
     /**
      * 启用状态。
      */
     private String status;
+
     /**
      * 乐观锁版本。
      */

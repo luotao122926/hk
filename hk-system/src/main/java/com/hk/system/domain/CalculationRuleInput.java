@@ -31,6 +31,16 @@ public class CalculationRuleInput extends BaseEntity {
     private Long ruleId;
 
     /**
+     * 计算规则编码快照。
+     */
+    private String ruleCode;
+
+    /**
+     * 计算规则名称快照。
+     */
+    private String ruleName;
+
+    /**
      * 表达式变量名。
      */
     private String inputName;
@@ -70,4 +80,5 @@ public class CalculationRuleInput extends BaseEntity {
      * 启用状态，0表示启用，1表示停用。
      */
     private String status;
+
 }

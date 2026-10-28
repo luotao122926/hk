@@ -12,18 +12,22 @@ import lombok.Setter;
 @Getter
 @Setter
 public class AlgorithmStatusFile {
+
     /**
      * 算法执行日志主键。
      */
     private Long executionId;
+
     /**
      * 算法原始状态编码。
      */
     private String statusCode;
+
     /**
      * 算法执行进度百分比。
      */
     private Integer progress;
+
     /**
      * 算法状态说明。
      */

@@ -31,6 +31,11 @@ public class JobLogGlue {
     private int jobId;
 
     /**
+     * 任务名称快照。
+     */
+    private String jobName;
+
+    /**
      * GLUE 类型。
      */
     private String glueType;
@@ -54,4 +59,5 @@ public class JobLogGlue {
      * 更新时间。
      */
     private Date updateTime;
+
 }

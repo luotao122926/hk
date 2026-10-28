@@ -4,6 +4,8 @@
     <resultMap id="WorkflowEventOutboxResult" type="com.hk.workflow.domain.WorkflowEventOutbox">
         <id property="id" column="id"/>
         <result property="applicationId" column="application_id"/>
+        <result property="applicationBusinessId" column="application_business_id"/>
+        <result property="applicationTitle" column="application_title"/>
         <result property="eventId" column="event_id"/>
         <result property="eventType" column="event_type"/>
         <result property="seq" column="seq"/>
@@ -39,7 +41,7 @@
         create_time,
         update_by,
         update_time,
-        remark
+        remark, application_business_id, application_title
     </sql>
 
     <insert id="executeBatchInsert" parameterType="java.util.List">
@@ -52,14 +54,20 @@
             #{item.id}, #{item.applicationId}, #{item.eventId}, #{item.eventType}, #{item.seq},
             #{item.eventVersion}, #{item.targetService}, #{item.payloadJson}, #{item.status},
             #{item.retryCount}, #{item.lastError}, #{item.deliveredAt}, #{item.createBy}, #{item.createTime},
-            #{item.updateBy}, #{item.updateTime}, #{item.remark}
-            )
+            #{item.updateBy}, #{item.updateTime}, #{item.remark}, #{item.applicationBusinessId},
+            #{item.applicationTitle})
         </foreach>
     </insert>
 
     <update id="executeBatchUpdate" parameterType="java.util.List">
         update wf_event_outbox
-        set status = case id
+        set application_business_id=case id <foreach collection="list" item="item">
+        when #{item.id} then #{item.applicationBusinessId}
+    </foreach> else application_business_id end,
+        application_title=case id <foreach collection="list" item="item">
+        when #{item.id} then #{item.applicationTitle}
+    </foreach> else application_title end,
+        status = case id
         <foreach collection="list" item="item">
             when #{item.id} then #{item.status}
         </foreach>

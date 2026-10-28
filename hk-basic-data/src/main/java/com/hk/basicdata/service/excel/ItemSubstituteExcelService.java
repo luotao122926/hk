@@ -15,10 +15,7 @@ import jakarta.annotation.Resource;
 import jakarta.validation.Validator;
 import org.springframework.stereotype.Service;
 
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.stream.Stream;
+import java.util.*;
 
 /**
  * 物料替代料 Excel 服务。
@@ -45,9 +42,9 @@ public class ItemSubstituteExcelService
     /**
      * 复用请求字段校验，并拒绝主料与替代料相同、失效早于生效的记录。
      *
-     * @param item 替代关系
+     * @param item    替代关系
      * @param context 导入上下文
-     * @param errors 错误集合
+     * @param errors  错误集合
      */
     @Override
     protected void validateFieldLegal(ItemSubstitute item, ImportValidationContext<ItemSubstitute> context,
@@ -100,20 +97,27 @@ public class ItemSubstituteExcelService
     @Override
     protected void prepareValidation(List<ItemSubstitute> dataList, boolean updateSupport, String operName,
                                      Map<String, Object> attributes) {
-        List<String> codes = dataList.stream()
-                .flatMap(row -> Stream.of(row.getPrimaryItemCode(), row.getSubstituteItemCode()))
-                .filter(code -> code != null && !code.isBlank()).distinct().toList();
+        List<String> sourceCodes = new ArrayList<>();
+        List<String> targetCodes = new ArrayList<>();
+        Set<String> codes = new LinkedHashSet<>();
+        for (ItemSubstitute row : dataList) {
+            String sourceCode = row.getPrimaryItemCode();
+            String targetCode = row.getSubstituteItemCode();
+            sourceCodes.add(sourceCode);
+            targetCodes.add(targetCode);
+            if (sourceCode != null && !sourceCode.isBlank()) {
+                codes.add(sourceCode);
+            }
+            if (targetCode != null && !targetCode.isBlank()) {
+                codes.add(targetCode);
+            }
+        }
         Map<String, Item> items = new HashMap<>();
         if (!codes.isEmpty()) {
             itemService.list(Wrappers.<Item>lambdaQuery().in(Item::getItemCode, codes))
                     .forEach(item -> items.put(item.getItemCode(), item));
         }
         Map<String, Long> existing = new HashMap<>();
-        List<ItemSubstitute> rows = dataList;
-        List<String> sourceCodes = rows.stream().map(ItemSubstitute::getPrimaryItemCode)
-                .filter(code -> code != null && !code.isBlank()).distinct().toList();
-        List<String> targetCodes = rows.stream().map(ItemSubstitute::getSubstituteItemCode)
-                .filter(code -> code != null && !code.isBlank()).distinct().toList();
         if (!sourceCodes.isEmpty() && !targetCodes.isEmpty()) {
             itemSubstituteService.list(Wrappers.<ItemSubstitute>lambdaQuery()
                             .in(ItemSubstitute::getPrimaryItemCode, sourceCodes)

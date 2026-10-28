@@ -31,7 +31,7 @@ public enum BooleanFlag implements BaseCodeEnum {
     /**
      * 创建布尔标识。
      *
-     * @param code 存储编码
+     * @param code  存储编码
      * @param value 展示名称
      */
     BooleanFlag(String code, String value) {

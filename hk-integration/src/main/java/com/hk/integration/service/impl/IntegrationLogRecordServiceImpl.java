@@ -1,9 +1,10 @@
 package com.hk.integration.service.impl;
 
+
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
-import com.hk.integration.domain.vo.IntegrationLogRecordVO;
 import com.hk.integration.domain.IntegrationLogRecord;
 import com.hk.integration.domain.dto.IntegrationLogRecordDTO;
+import com.hk.integration.domain.vo.IntegrationLogRecordVO;
 import com.hk.integration.mapper.IntegrationLogRecordMapper;
 import com.hk.integration.service.IntegrationLogRecordService;
 import org.springframework.stereotype.Service;
@@ -21,6 +22,7 @@ import java.util.List;
 public class IntegrationLogRecordServiceImpl
         extends BaseServiceImpl<IntegrationLogRecordMapper, IntegrationLogRecord, IntegrationLogRecordVO>
         implements IntegrationLogRecordService {
+
 
     /**
      * 根据查询条件查询第三方接口访问日志列表。
@@ -46,4 +48,6 @@ public class IntegrationLogRecordServiceImpl
         }
         return super.save(record);
     }
+
 }
+

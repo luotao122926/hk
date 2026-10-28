@@ -1,21 +1,20 @@
 package com.hk.basicdata.service.excel;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.hk.basicdata.convert.ItemConvert;
 import com.hk.basicdata.constant.ItemConstants;
+import com.hk.basicdata.convert.ItemConvert;
 import com.hk.basicdata.domain.Item;
 import com.hk.basicdata.domain.excel.ItemExcel;
 import com.hk.basicdata.service.IItemService;
 import com.hk.common.core.excel.converter.ExcelModelMapper;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
 import com.hk.common.core.excel.importer.service.AbstractExcelService;
-import com.hk.common.core.excel.processor.UseExcelProcessor;
 import com.hk.common.core.excel.processor.ExcelProcessorType;
+import com.hk.common.core.excel.processor.UseExcelProcessor;
+import com.hk.common.core.mybatis.mapper.BatchMapper;
 import com.hk.common.core.utils.StringUtils;
 import com.hk.common.security.utils.DictUtils;
 import jakarta.annotation.Resource;
-import com.hk.common.core.mybatis.mapper.BatchMapper;
-import java.util.Locale;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
@@ -195,9 +194,9 @@ public class ItemExcelService extends AbstractExcelService<ItemExcel, Item, IIte
     /**
      * 使用与新增、编辑相同的请求约束校验导入数据。
      *
-     * @param item 物料数据
+     * @param item    物料数据
      * @param context 导入上下文
-     * @param errors 当前行错误集合
+     * @param errors  当前行错误集合
      */
     @Override
     protected void validateFieldLegal(Item item, ImportValidationContext<Item> context, List<String> errors) {

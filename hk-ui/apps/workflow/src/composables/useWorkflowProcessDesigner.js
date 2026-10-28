@@ -1,33 +1,43 @@
-import { computed, ref, shallowRef } from 'vue';
-import { listApprovalRules, getWorkflowDataFields, listWorkflowProcessVersions, publishWorkflowDesign, saveWorkflowProcessDraft, showError, showNotice } from '@hk/core';
-import { appendBranch, insertProcessNode, layoutProcess, removeProcessNode } from '../utils/workflow-process-graph';
-import { useWorkflowEnumOptions } from './useWorkflowEnumOptions';
-import { workflowConditionFields } from '../utils/workflow-data-fields';
+import {computed, ref, shallowRef} from 'vue';
+import {
+    getWorkflowDataFields,
+    listApprovalRules,
+    listWorkflowProcessVersions,
+    publishWorkflowDesign,
+    saveWorkflowProcessDraft,
+    showError,
+    showNotice
+} from '@hk/core';
+import {appendBranch, insertProcessNode, layoutProcess, removeProcessNode} from '../utils/workflow-process-graph';
+import {useWorkflowEnumOptions} from './useWorkflowEnumOptions';
+import {workflowConditionFields} from '../utils/workflow-data-fields';
+
 function createInitialModel(businessType = '') {
     const model = {
         businessType,
         fields: [],
         nodes: [
-            { nodeId: 'start', nodeType: 'START', label: '发起申请', position: { x: 40, y: 42 } },
+            {nodeId: 'start', nodeType: 'START', label: '发起申请', position: {x: 40, y: 42}},
             {
                 nodeId: 'approval1',
                 nodeType: 'APPROVAL',
                 label: '审批',
                 assigneeRuleCode: 'SPECIFIED_USERS',
-                assigneeRuleParams: { userIds: [] },
+                assigneeRuleParams: {userIds: []},
                 assigneeDisplay: '指定人员',
                 allowedActions: ['APPROVE', 'REJECT_END', 'TRANSFER'],
                 fieldPermissions: {},
-                notificationPolicy: { onEnter: true, channels: [] },
-                position: { x: 270, y: 42 }
+                notificationPolicy: {onEnter: true, channels: []},
+                position: {x: 270, y: 42}
             },
-            { nodeId: 'end', nodeType: 'END', label: '流程结束', position: { x: 500, y: 42 } }
+            {nodeId: 'end', nodeType: 'END', label: '流程结束', position: {x: 500, y: 42}}
         ],
-        edges: [{ source: 'start', target: 'approval1' }, { source: 'approval1', target: 'end' }]
+        edges: [{source: 'start', target: 'approval1'}, {source: 'approval1', target: 'end'}]
     };
     layoutProcess(model);
     return model;
 }
+
 function normalizeModel(source) {
     if (!source || !Array.isArray(source.nodes) || !Array.isArray(source.edges)) {
         throw new Error('流程模型必须包含节点和连线列表');
@@ -50,13 +60,14 @@ function normalizeModel(source) {
         };
         node.position = node.position && Number.isFinite(node.position.x) && Number.isFinite(node.position.y)
             ? node.position
-            : { x: 40 + (index % 2) * 230, y: 42 + Math.floor(index / 2) * 150 };
+            : {x: 40 + (index % 2) * 230, y: 42 + Math.floor(index / 2) * 150};
         return node;
     });
     return normalized;
 }
+
 export function useWorkflowProcessDesigner() {
-    const { getLabel: getVersionStatusLabel } = useWorkflowEnumOptions('WorkflowVersionStatus');
+    const {getLabel: getVersionStatusLabel} = useWorkflowEnumOptions('WorkflowVersionStatus');
     const business = shallowRef(null);
     const rules = ref([]);
     const processVersions = ref([]);
@@ -84,12 +95,14 @@ export function useWorkflowProcessDesigner() {
         const version = selectedVersion.value;
         return version ? `v${version.versionNo} · ${getVersionStatusLabel(version.versionStatus)}` : '新流程';
     });
+
     function updateEdges(edges) {
         if (readOnly.value) {
             return;
         }
         model.value.edges = edges;
     }
+
     function addNode(type, position) {
         if (readOnly.value) {
             return;
@@ -104,6 +117,7 @@ export function useWorkflowProcessDesigner() {
             selected.value.position = position;
         }
     }
+
     function insertNode(edgeIndex, type, label) {
         if (readOnly.value) {
             return;
@@ -113,6 +127,7 @@ export function useWorkflowProcessDesigner() {
             selectedIndex.value = model.value.nodes.findIndex(node => node.nodeId === id);
         }
     }
+
     function addBranch(splitId) {
         if (readOnly.value) {
             return;
@@ -123,11 +138,13 @@ export function useWorkflowProcessDesigner() {
             selectedIndex.value = model.value.nodes.findIndex(node => node.nodeId === id);
         }
     }
+
     function autoLayout() {
         if (!readOnly.value) {
             layoutProcess(model.value);
         }
     }
+
     async function removeSelected() {
         if (readOnly.value || !selected.value) {
             return;
@@ -136,11 +153,11 @@ export function useWorkflowProcessDesigner() {
             if (removeProcessNode(model.value, selected.value.nodeId)) {
                 selectedIndex.value = 0;
             }
-        }
-        catch (cause) {
+        } catch (cause) {
             await showError(cause instanceof Error ? cause.message : '节点删除失败');
         }
     }
+
     function applyVersion(version) {
         const nextModel = version ? normalizeModel(JSON.parse(version.modelJson)) : createInitialModel(business.value?.businessType);
         nextModel.businessType = business.value?.businessType || '';
@@ -150,19 +167,20 @@ export function useWorkflowProcessDesigner() {
         model.value = nextModel;
         selectedIndex.value = Math.min(1, Math.max(0, model.value.nodes.length - 1));
     }
+
     function createDraftFromSelected() {
         const draft = processVersions.value.find(item => item.versionStatus === 'DRAFT');
         if (draft) {
             applyVersion(draft);
-        }
-        else {
+        } else {
             selectedVersion.value = undefined;
             draftId.value = undefined;
             draftVersion.value = undefined;
         }
     }
+
     async function loadWorkspace(nextBusiness, startNew = false, initialVersionNo) {
-        business.value = { ...nextBusiness };
+        business.value = {...nextBusiness};
         loading.value = true;
         loadFailed.value = false;
         try {
@@ -187,15 +205,14 @@ export function useWorkflowProcessDesigner() {
             if (!source && nextBusiness.extensionService) {
                 await refreshFields();
             }
-        }
-        catch (cause) {
+        } catch (cause) {
             loadFailed.value = true;
             void showError(cause instanceof Error ? cause.message : '流程设计加载失败');
-        }
-        finally {
+        } finally {
             loading.value = false;
         }
     }
+
     async function save(notify = true) {
         if (readOnly.value) {
             return;
@@ -217,17 +234,16 @@ export function useWorkflowProcessDesigner() {
             draftVersion.value = response.data.version;
             await loadWorkspace(business.value, false, response.data.versionNo);
             if (notify) {
-                await showNotice(`流程草稿 v${response.data.versionNo} 已保存`, { title: '保存成功' });
+                await showNotice(`流程草稿 v${response.data.versionNo} 已保存`, {title: '保存成功'});
             }
             return response.data;
-        }
-        catch (cause) {
+        } catch (cause) {
             await showError(cause instanceof Error ? cause.message : '流程草稿保存失败');
-        }
-        finally {
+        } finally {
             saving.value = false;
         }
     }
+
     async function publish() {
         if (loading.value || loadFailed.value || publishing.value || saving.value || readOnly.value) {
             return;
@@ -249,15 +265,14 @@ export function useWorkflowProcessDesigner() {
                 processVersion: process.version
             });
             await loadWorkspace(currentBusiness, false, process.versionNo);
-            await showNotice('流程版本已发布', { title: '发布成功' });
-        }
-        catch (cause) {
+            await showNotice('流程版本已发布', {title: '发布成功'});
+        } catch (cause) {
             await showError(cause instanceof Error ? cause.message : '流程版本发布失败');
-        }
-        finally {
+        } finally {
             publishing.value = false;
         }
     }
+
     async function refreshFields() {
         if (readOnly.value || !business.value?.extensionService) {
             return;
@@ -265,14 +280,13 @@ export function useWorkflowProcessDesigner() {
         loading.value = true;
         try {
             model.value.fields = await getWorkflowDataFields(business.value.extensionService, business.value.businessType);
-        }
-        catch (cause) {
+        } catch (cause) {
             void showError(cause instanceof Error ? cause.message : '业务字段加载失败');
-        }
-        finally {
+        } finally {
             loading.value = false;
         }
     }
+
     return {
         refreshFields,
         rules,

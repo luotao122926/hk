@@ -4,6 +4,7 @@
     <resultMap id="SysPageResult" type="com.hk.system.domain.Page">
         <id property="pageId" column="page_id"/>
         <result property="parentId" column="parent_id"/>
+        <result property="parentPageName" column="parent_page_name"/>
         <result property="pageName" column="page_name"/>
         <result property="orderNum" column="order_num"/>
         <result property="path" column="path"/>
@@ -29,7 +30,7 @@
 
     <sql id="pageColumns">
         page_id
-        ,parent_id,page_name,order_num,path,component,`query`,route_name,is_frame,is_cache,visible,status,perms,icon,create_by,create_time,update_by,update_time,remark
+        ,parent_id,page_name,order_num,path,component,`query`,route_name,is_frame,is_cache,visible,status,perms,icon,create_by,create_time,update_by,update_time,remark, parent_page_name
     </sql>
 
     <sql id="pageVOColumns">
@@ -39,18 +40,24 @@
     <sql id="batchInsertColumns">
         parent_id
         , page_name, order_num, path, component, `query`, route_name, is_frame,
-        is_cache, visible, status, perms, icon, create_by, create_time, remark
+        is_cache, visible, status, perms, icon, create_by, create_time, remark, parent_page_name
     </sql>
 
     <sql id="batchInsertValues">
         <foreach collection="list" item="item" separator=",">
             (#{item.parentId}, #{item.pageName}, #{item.orderNum}, #{item.path}, #{item.component},
             #{item.query}, #{item.routeName}, #{item.isFrame}, #{item.isCache}, #{item.visible},
-            #{item.status}, #{item.perms}, #{item.icon}, #{item.createBy}, current_timestamp, #{item.remark})
+            #{item.status}, #{item.perms}, #{item.icon}, #{item.createBy}, current_timestamp, #{item.remark},
+            #{item.parentPageName})
         </foreach>
     </sql>
 
     <sql id="batchUpdateSet">
+        parent_page_name = case page_id
+        <foreach collection="list" item="item">
+            when #{item.pageId} then #{item.parentPageName}
+        </foreach>
+        end,
         parent_id = case page_id <foreach collection="list" item="item">
         when #{item.pageId} then #{item.parentId}
     </foreach> end,
@@ -158,6 +165,9 @@
                 <if test="query.systemId != null">
                     and sm.system_id = #{query.systemId}
                 </if>)
+            </if>
+            <if test="query.parentPageName != null and query.parentPageName != ''">
+                and parent_page_name like concat('%', #{query.parentPageName}, '%')
             </if>
         </where>
     </select>

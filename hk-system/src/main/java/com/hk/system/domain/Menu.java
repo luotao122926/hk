@@ -42,6 +42,11 @@ public class Menu extends BaseEntity {
     private Long parentId;
 
     /**
+     * 上级菜单名称快照。
+     */
+    private String parentMenuName;
+
+    /**
      * 显示顺序。
      */
     @NotNull(message = "Display order must not be null")
@@ -104,4 +109,5 @@ public class Menu extends BaseEntity {
                 .append("remark", getRemark())
                 .toString();
     }
+
 }

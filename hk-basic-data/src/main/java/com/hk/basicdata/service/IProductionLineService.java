@@ -27,7 +27,7 @@ public interface IProductionLineService extends IService<ProductionLine> {
      * 仅根据产线代码、组织代码校验唯一性，不排除当前记录。
      *
      * @param lineCode 产线代码
-     * @param orgCode 组织代码
+     * @param orgCode  组织代码
      * @return 未存在相同唯一字段组合时返回 true
      */
     boolean checkLineCodeUnique(String lineCode, String orgCode);

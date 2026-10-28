@@ -1,11 +1,12 @@
 package com.hk.basicdata.domain.vo;
 
-import java.math.BigDecimal;
-import java.time.LocalDate;
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.hk.common.core.web.domain.BaseVO;
 import lombok.Getter;
 import lombok.Setter;
-import com.hk.common.core.web.domain.BaseVO;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
 
 /**
  * 替代料响应对象。
@@ -23,14 +24,34 @@ public class ItemSubstituteVO extends BaseVO {
     private Long id;
 
     /**
+     * 主物料标识快照。
+     */
+    private Long primaryItemId;
+
+    /**
      * 主物料代码。
      */
     private String primaryItemCode;
 
     /**
+     * 主物料名称。
+     */
+    private String primaryItemName;
+
+    /**
+     * 替代物料标识快照。
+     */
+    private Long substituteItemId;
+
+    /**
      * 替代物料代码。
      */
     private String substituteItemCode;
+
+    /**
+     * 替代物料名称。
+     */
+    private String substituteItemName;
 
     /**
      * 优先序，数值越小越优先。
@@ -70,16 +91,6 @@ public class ItemSubstituteVO extends BaseVO {
     private BigDecimal subExtraCost;
 
     /**
-     * 主物料名称。
-     */
-    private String primaryItemName;
-
-    /**
-     * 替代物料名称。
-     */
-    private String substituteItemName;
-
-    /**
      * 主物料。
      */
     private ItemVO item;
@@ -93,4 +104,5 @@ public class ItemSubstituteVO extends BaseVO {
      * 数据状态。
      */
     private String status;
+
 }

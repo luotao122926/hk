@@ -1,6 +1,5 @@
 package com.hk.system.service.impl;
 
-import com.hk.system.enums.DeptDataScope;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.system.api.domain.vo.UserVO;
 import com.hk.system.convert.DataScopeColumnConvert;
@@ -8,6 +7,7 @@ import com.hk.system.convert.DataScopeConvert;
 import com.hk.system.domain.*;
 import com.hk.system.domain.dto.DataScopeColumnDTO;
 import com.hk.system.domain.dto.DataScopeDTO;
+import com.hk.system.enums.DeptDataScope;
 import com.hk.system.mapper.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

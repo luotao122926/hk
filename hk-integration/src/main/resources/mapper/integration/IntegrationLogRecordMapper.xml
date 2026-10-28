@@ -7,7 +7,10 @@
         <id property="id" column="id"/>
         <result property="traceId" column="trace_id"/>
         <result property="channelCode" column="channel_code"/>
+        <result property="channelName" column="channel_name"/>
+        <result property="apiId" column="api_id"/>
         <result property="apiCode" column="api_code"/>
+        <result property="apiName" column="api_name"/>
         <result property="direction" column="direction"/>
         <result property="requestMethod" column="request_method"/>
         <result property="requestPath" column="request_path"/>
@@ -56,6 +59,7 @@
                end_time,
                duration_ms,
                create_time
+    , api_id, api_name, channel_name
     </sql>
 
     <select id="selectIntegrationLogRecordList"
@@ -65,6 +69,15 @@
         <include refid="integrationLogRecordColumns"/>
         from sys_integration_log
         <where>
+            <if test="apiId != null">
+                and api_id = #{apiId}
+            </if>
+            <if test="apiName != null and apiName != ''">
+                and api_name like concat('%', #{apiName}, '%')
+            </if>
+            <if test="channelName != null and channelName != ''">
+                and channel_name like concat('%', #{channelName}, '%')
+            </if>
             <if test="id != null">
                 and id = #{id}
             </if>
@@ -155,6 +168,7 @@
     <sql id="batchInsertColumns">
         id
         , trace_id, channel_code, api_code, direction, request_method, request_path, request_count, success_count, fail_count, page_no, page_size, total_count, status, auth_status, auth_error_msg, caller_ip, error_msg, start_time, end_time, duration_ms, create_time
+    , api_id, api_name, channel_name
     </sql>
     <sql id="batchInsertValues">
         #{item.id}
@@ -180,8 +194,22 @@
         #{item.endTime},
         #{item.durationMs},
         #{item.createTime}
+        ,
+        #{item.apiId},
+        #{item.apiName},
+        #{item.channelName}
     </sql>
     <sql id="batchUpdateSet">
+        api_id=case id <foreach collection="list" item="item">
+        when #{item.id} then #{item.apiId}
+    </foreach> else api_id end,
+        api_name=case id <foreach collection="list" item="item">
+        when #{item.id} then #{item.apiName}
+    </foreach> else api_name end,
+        channel_name=case id <foreach collection="list" item="item">
+        when #{item.id} then #{item.channelName}
+    </foreach> else channel_name end,
+
         trace_id = case id <foreach collection="list" item="item">
         when #{item.id} then #{item.traceId}
     </foreach> else trace_id end,

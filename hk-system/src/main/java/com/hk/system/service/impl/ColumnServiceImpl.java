@@ -4,9 +4,9 @@ import com.hk.common.core.common.factory.CommonEnumFactory;
 import com.hk.common.core.enums.DataType;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
-import com.hk.system.domain.vo.ColumnVO;
 import com.hk.common.core.utils.StringUtils;
 import com.hk.system.domain.Column;
+import com.hk.system.domain.vo.ColumnVO;
 import com.hk.system.mapper.ColumnMapper;
 import com.hk.system.mapper.RoleColumnMapper;
 import com.hk.system.service.IColumnService;
@@ -37,12 +37,10 @@ public class ColumnServiceImpl extends BaseServiceImpl<ColumnMapper, Column, Col
      * 静态数组允许配置的最大选项数量。
      */
     private static final int MAX_ARRAY_OPTION_COUNT = 100;
-
     /**
      * 静态数组选项允许出现的属性。
      */
     private static final Set<String> ARRAY_OPTION_FIELDS = Set.of("label", "value");
-
     @Resource
     private ColumnMapper columnMapper;
 
@@ -328,4 +326,6 @@ public class ColumnServiceImpl extends BaseServiceImpl<ColumnMapper, Column, Col
             currentId = current.getParentId();
         }
     }
+
+
 }

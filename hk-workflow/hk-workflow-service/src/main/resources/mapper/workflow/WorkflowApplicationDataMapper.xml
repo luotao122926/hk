@@ -4,7 +4,11 @@
     <resultMap id="WorkflowApplicationDataResult" type="com.hk.workflow.domain.WorkflowApplicationData">
         <id property="id" column="id"/>
         <result property="applicationId" column="application_id"/>
+        <result property="applicationBusinessId" column="application_business_id"/>
+        <result property="applicationTitle" column="application_title"/>
         <result property="parentId" column="parent_id"/>
+        <result property="parentFieldKey" column="parent_field_key"/>
+        <result property="parentFieldLabel" column="parent_field_label"/>
         <result property="nodeType" column="node_type"/>
         <result property="fieldKey" column="field_key"/>
         <result property="fieldPath" column="field_path"/>
@@ -22,7 +26,7 @@
     </resultMap>
     <sql id="workflowApplicationDataColumns">
         id
-        , application_id, parent_id, node_type, field_key, field_path, field_label, data_type, storage_value_json, display_value_json, order_num, field_config_json, create_by, create_time, update_by, update_time, remark
+        , application_id, parent_id, node_type, field_key, field_path, field_label, data_type, storage_value_json, display_value_json, order_num, field_config_json, create_by, create_time, update_by, update_time, remark, application_business_id, application_title, parent_field_key, parent_field_label
     </sql>
     <insert id="executeBatchInsert">
         insert into wf_application_data (<include refid="workflowApplicationDataColumns"/>) values
@@ -30,11 +34,23 @@
             (#{item.id}, #{item.applicationId}, #{item.parentId}, #{item.nodeType}, #{item.fieldKey}, #{item.fieldPath},
             #{item.fieldLabel}, #{item.dataType}, #{item.storageValueJson}, #{item.displayValueJson}, #{item.orderNum},
             #{item.fieldConfigJson}, #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime},
-            #{item.remark})
+            #{item.remark}, #{item.applicationBusinessId}, #{item.applicationTitle}, #{item.parentFieldKey},
+            #{item.parentFieldLabel})
         </foreach>
     </insert>
     <update id="executeBatchUpdate">
-        update wf_application_data set
+        update wf_application_data set application_business_id=case id <foreach collection="list" item="item">
+        when #{item.id} then #{item.applicationBusinessId}
+    </foreach> else application_business_id end,
+        application_title=case id <foreach collection="list" item="item">
+        when #{item.id} then #{item.applicationTitle}
+    </foreach> else application_title end,
+        parent_field_key=case id <foreach collection="list" item="item">
+        when #{item.id} then #{item.parentFieldKey}
+    </foreach> else parent_field_key end,
+        parent_field_label=case id <foreach collection="list" item="item">
+        when #{item.id} then #{item.parentFieldLabel}
+    </foreach> else parent_field_label end,
         storage_value_json = case id
         <foreach collection="list" item="item">
             when #{item.id} then #{item.storageValueJson}

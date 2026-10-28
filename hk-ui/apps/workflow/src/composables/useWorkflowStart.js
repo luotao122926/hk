@@ -1,7 +1,8 @@
-import { computed, onMounted, shallowRef } from 'vue';
-import { listPublishedWorkflowProcessVersions, showError, showNotice } from '@hk/core';
-import { buildWorkflowStartDefinitions } from '../utils/workflow-start-catalog';
-import { useWorkflowBusinessTypeOptions } from './useWorkflowBusinessTypeOptions';
+import {computed, onMounted, shallowRef} from 'vue';
+import {listPublishedWorkflowProcessVersions, showError, showNotice} from '@hk/core';
+import {buildWorkflowStartDefinitions} from '../utils/workflow-start-catalog';
+import {useWorkflowBusinessTypeOptions} from './useWorkflowBusinessTypeOptions';
+
 /**
  * 加载当前可发起的流程目录，并提示由业务系统完成申请提交。
  */
@@ -10,22 +11,23 @@ export function useWorkflowStart() {
     const definitions = computed(() => buildWorkflowStartDefinitions(rows.value));
     const loading = shallowRef(false);
     const businessTypes = useWorkflowBusinessTypeOptions();
+
     async function loadRows() {
         loading.value = true;
         try {
             const response = await listPublishedWorkflowProcessVersions();
             rows.value = response.data || [];
-        }
-        catch (cause) {
+        } catch (cause) {
             await showError(cause instanceof Error ? cause.message : '流程加载失败');
-        }
-        finally {
+        } finally {
             loading.value = false;
         }
     }
+
     async function openDefinition(_definition) {
-        await showNotice('该流程由对应业务系统发起，请前往业务页面提交申请。', { title: '业务系统发起' });
+        await showNotice('该流程由对应业务系统发起，请前往业务页面提交申请。', {title: '业务系统发起'});
     }
+
     onMounted(() => void Promise.all([loadRows(), businessTypes.load()]));
-    return { definitions, businessTypes: businessTypes.options, loading, openDefinition };
+    return {definitions, businessTypes: businessTypes.options, loading, openDefinition};
 }

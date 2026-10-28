@@ -18,13 +18,7 @@ import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
 /**
  * 物料规格服务实现。
@@ -62,7 +56,7 @@ public class ItemSpecificationServiceImpl extends BaseServiceImpl<ItemSpecificat
      * 批量组装物料，根据参数决定关联查询是否执行当前页面的数据权限过滤。
      * 无权限或不存在的关联对象返回空，保留原集合、顺序及分页信息。
      *
-     * @param rows 已经过主查询权限过滤的列表数据
+     * @param rows           已经过主查询权限过滤的列表数据
      * @param dataPermission 是否对关联查询启用数据权限过滤
      * @return 完成关联组装的原集合
      */
@@ -102,7 +96,7 @@ public class ItemSpecificationServiceImpl extends BaseServiceImpl<ItemSpecificat
     /**
      * 仅根据物料标识、规格校验唯一性，不排除当前记录。
      *
-     * @param itemId 物料标识
+     * @param itemId        物料标识
      * @param specification 规格
      * @return 未存在相同唯一字段组合时返回 true
      */

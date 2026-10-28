@@ -8,7 +8,9 @@
         <result property="dictSort" column="dict_sort"/>
         <result property="dictLabel" column="dict_label"/>
         <result property="dictValue" column="dict_value"/>
+        <result property="dictTypeId" column="dict_type_id"/>
         <result property="dictType" column="dict_type"/>
+        <result property="dictTypeName" column="dict_type_name"/>
         <result property="cssClass" column="css_class"/>
         <result property="listClass" column="list_class"/>
         <result property="isDefault" column="is_default"/>
@@ -34,7 +36,7 @@
                create_time,
                update_by,
                update_time,
-               remark
+               remark, dict_type_id, dict_type_name
     </sql>
 
     <select id="selectDictDataList" parameterType="com.hk.system.domain.DictData" resultMap="SysDictDataResult">
@@ -69,6 +71,12 @@
             <if test="status != null and status != ''">
                 AND status = #{status}
             </if>
+            <if test="dictTypeId != null">
+                and dict_type_id = #{dictTypeId}
+            </if>
+            <if test="dictTypeName != null and dictTypeName != ''">
+                and dict_type_name like concat('%', #{dictTypeName}, '%')
+            </if>
         </where>
     </select>
 
@@ -100,7 +108,7 @@
 
     <sql id="batchInsertColumns">
         dict_sort
-        , dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, update_by, update_time, remark
+        , dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, update_by, update_time, remark, dict_type_id, dict_type_name
     </sql>
     <sql id="batchInsertValues">
         #{item.dictSort}
@@ -117,8 +125,21 @@
         #{item.updateBy},
         #{item.updateTime},
         #{item.remark}
+        ,
+        #{item.dictTypeId},
+        #{item.dictTypeName}
     </sql>
     <sql id="batchUpdateSet">
+        dict_type_id = case dict_code
+        <foreach collection="list" item="item">
+            when #{item.dictCode} then #{item.dictTypeId}
+        </foreach>
+        end,
+        dict_type_name = case dict_code
+        <foreach collection="list" item="item">
+            when #{item.dictCode} then #{item.dictTypeName}
+        </foreach>
+        end,
         dict_sort = case dict_code <foreach collection="list" item="item">
         when #{item.dictCode} then #{item.dictSort}
     </foreach> else dict_sort end,

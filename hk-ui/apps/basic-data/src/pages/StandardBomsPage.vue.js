@@ -238,9 +238,6 @@ __VLS_asFunctionalElement(__VLS_elements.th, __VLS_elements.th)({
     'data-column-code': "quantity",
 });
 __VLS_asFunctionalElement(__VLS_elements.th, __VLS_elements.th)({
-    'data-column-code': "virtualPart",
-});
-__VLS_asFunctionalElement(__VLS_elements.th, __VLS_elements.th)({
     'data-column-code': "version",
 });
 __VLS_asFunctionalElement(__VLS_elements.th, __VLS_elements.th)({

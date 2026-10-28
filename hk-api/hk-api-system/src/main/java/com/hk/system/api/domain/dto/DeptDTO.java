@@ -20,6 +20,7 @@ import java.util.Date;
 @Getter
 @Setter
 public class DeptDTO extends BaseDTO {
+
     /**
      * 创建者账号。
      */
@@ -51,6 +52,11 @@ public class DeptDTO extends BaseDTO {
      * 父部门标识。
      */
     private Long parentId;
+
+    /**
+     * 上级部门名称。
+     */
+    private String parentDeptName;
 
     /**
      * 祖级部门路径。
@@ -99,3 +105,4 @@ public class DeptDTO extends BaseDTO {
     private String parentName;
 
 }
+

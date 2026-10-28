@@ -63,7 +63,8 @@ onMounted(() => Promise.all([fetchRows(), fetchProductFamilyOptions()]))
         <template #moreActions>
           <SystemExcelActions :has-rows="hasRows" :query="query" business-type="productGroupSpecification"
                               embedded
-                              filename="产品组规格.xlsx" service-name="basic-data" update-support @imported="fetchRows"/>
+                              filename="产品组规格.xlsx" service-name="basic-data" update-support
+                              @imported="fetchRows"/>
         </template>
       </SystemDynamicQueryBar>
     </section>

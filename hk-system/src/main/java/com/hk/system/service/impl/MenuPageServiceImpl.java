@@ -1,8 +1,8 @@
 package com.hk.system.service.impl;
 
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
-import com.hk.system.domain.vo.MenuPageVO;
 import com.hk.system.domain.MenuPage;
+import com.hk.system.domain.vo.MenuPageVO;
 import com.hk.system.mapper.MenuPageMapper;
 import com.hk.system.service.IMenuPageService;
 import jakarta.annotation.Resource;

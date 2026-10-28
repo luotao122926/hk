@@ -5,7 +5,6 @@ import com.alibaba.fastjson2.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
-import com.hk.workflow.domain.vo.WorkflowApplicationVO;
 import com.hk.workflow.constant.WorkflowAssigneeConstants;
 import com.hk.workflow.constant.WorkflowModelConstants;
 import com.hk.workflow.core.enums.WorkflowAction;
@@ -331,4 +330,6 @@ public class WorkflowApplicationServiceImpl extends BaseServiceImpl<WorkflowAppl
     public WorkflowApplication getByRequestId(String requestId) {
         return baseMapper.selectByRequestId(requestId);
     }
+
+
 }

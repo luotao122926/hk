@@ -109,6 +109,7 @@ public class JobCodeController extends BaseController {
         // log old code
         request.setJobId(existsJobInfo.getId());
         JobLogGlue jobLogGlue = jobLogGlueConvert.toEntity(request);
+        jobLogGlue.setJobName(existsJobInfo.getName());
         jobLogGlue.setGlueType(existsJobInfo.getGlueType());
         jobLogGlue.setGlueSource(glueSource);
         jobLogGlue.setGlueRemark(glueRemark);

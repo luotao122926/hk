@@ -37,9 +37,9 @@ public class ProductFamilyExcelService extends AbstractExcelService<ProductFamil
     /**
      * 按产品组请求规则校验导入字段的长度、聚合层级和启用标识。
      *
-     * @param item 导入产品组
+     * @param item    导入产品组
      * @param context 本批导入上下文
-     * @param errors 校验错误集合
+     * @param errors  校验错误集合
      */
     @Override
     protected void validateFieldLegal(ProductFamily item, ImportValidationContext<ProductFamily> context,

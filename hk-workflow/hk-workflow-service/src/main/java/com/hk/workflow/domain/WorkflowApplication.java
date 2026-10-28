@@ -53,6 +53,11 @@ public class WorkflowApplication extends BaseEntity {
     private String applicantId;
 
     /**
+     * 申请人账号快照。
+     */
+    private String applicantCode;
+
+    /**
      * 申请人名称。
      */
     private String applicantName;
@@ -61,6 +66,11 @@ public class WorkflowApplication extends BaseEntity {
      * 申请人部门标识。
      */
     private String applicantDeptId;
+
+    /**
+     * 申请人部门名称快照。
+     */
+    private String applicantDeptName;
 
     /**
      * 提交时间。
@@ -122,4 +132,21 @@ public class WorkflowApplication extends BaseEntity {
      */
     @Version
     private Integer version;
+
+    /**
+     * 业务定义标识快照。
+     */
+    private Long definitionId;
+
+    /**
+     * 业务定义编码快照。
+     */
+    private String definitionCode;
+
+    /**
+     * 业务定义名称快照。
+     */
+    private String definitionName;
+
 }
+

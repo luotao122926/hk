@@ -4,7 +4,10 @@
     <resultMap id="SysColumnResult" type="com.hk.system.domain.Column">
         <id property="columnId" column="column_id"/>
         <result property="pageId" column="page_id"/>
+        <result property="pageName" column="page_name"/>
         <result property="parentId" column="parent_id"/>
+        <result property="parentColumnCode" column="parent_column_code"/>
+        <result property="parentColumnName" column="parent_column_name"/>
         <result property="columnCode" column="column_code"/>
         <result property="columnName" column="column_name"/>
         <result property="dataType" column="data_type"/>
@@ -23,7 +26,7 @@
 
     <sql id="columnColumns">
         column_id
-        ,page_id,parent_id,column_code,column_name,data_type,data_source,data_source_params,order_num,status,create_by,create_time,update_by,update_time,remark
+        ,page_id,parent_id,column_code,column_name,data_type,data_source,data_source_params,order_num,status,create_by,create_time,update_by,update_time,remark, page_name, parent_column_code, parent_column_name
     </sql>
 
     <sql id="columnVOColumns">
@@ -33,18 +36,34 @@
     <sql id="batchInsertColumns">
         page_id
         , parent_id, column_code, column_name, data_type, data_source, data_source_params,
-        order_num, status, create_by, create_time, remark
+        order_num, status, create_by, create_time, remark, page_name, parent_column_code, parent_column_name
     </sql>
 
     <sql id="batchInsertValues">
         <foreach collection="list" item="item" separator=",">
             (#{item.pageId}, #{item.parentId}, #{item.columnCode}, #{item.columnName}, #{item.dataType},
             #{item.dataSource}, #{item.dataSourceParams}, #{item.orderNum}, #{item.status},
-            #{item.createBy}, current_timestamp, #{item.remark})
+            #{item.createBy}, current_timestamp, #{item.remark}, #{item.pageName}, #{item.parentColumnCode},
+            #{item.parentColumnName})
         </foreach>
     </sql>
 
     <sql id="batchUpdateSet">
+        page_name = case column_id
+        <foreach collection="list" item="item">
+            when #{item.columnId} then #{item.pageName}
+        </foreach>
+        end,
+        parent_column_code = case column_id
+        <foreach collection="list" item="item">
+            when #{item.columnId} then #{item.parentColumnCode}
+        </foreach>
+        end,
+        parent_column_name = case column_id
+        <foreach collection="list" item="item">
+            when #{item.columnId} then #{item.parentColumnName}
+        </foreach>
+        end,
         page_id = case column_id <foreach collection="list" item="item">
         when #{item.columnId} then #{item.pageId}
     </foreach> end,
@@ -118,6 +137,15 @@
             </if>
             <if test="query.remark != null and query.remark != ''">
                 and remark like concat('%', #{query.remark}, '%')
+            </if>
+            <if test="query.pageName != null and query.pageName != ''">
+                and page_name like concat('%', #{query.pageName}, '%')
+            </if>
+            <if test="query.parentColumnCode != null and query.parentColumnCode != ''">
+                and parent_column_code like concat('%', #{query.parentColumnCode}, '%')
+            </if>
+            <if test="query.parentColumnName != null and query.parentColumnName != ''">
+                and parent_column_name like concat('%', #{query.parentColumnName}, '%')
             </if>
         </where>
     </select>

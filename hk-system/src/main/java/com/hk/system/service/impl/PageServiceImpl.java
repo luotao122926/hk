@@ -2,10 +2,10 @@ package com.hk.system.service.impl;
 
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
-import com.hk.system.domain.vo.PageVO;
 import com.hk.system.domain.MenuPage;
 import com.hk.system.domain.Page;
 import com.hk.system.domain.dto.PageDTO;
+import com.hk.system.domain.vo.PageVO;
 import com.hk.system.mapper.*;
 import com.hk.system.service.IDataScopeService;
 import com.hk.system.service.IPageService;
@@ -263,4 +263,6 @@ public class PageServiceImpl extends BaseServiceImpl<PageMapper, Page, PageVO> i
         relation.setPageId(pageId);
         menuPageMapper.batchInsert(Collections.singletonList(relation));
     }
+
+
 }

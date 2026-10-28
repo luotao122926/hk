@@ -1,4 +1,5 @@
-import { DataType } from '@hk/core';
+import {DataType} from '@hk/core';
+
 /** 节点属性面板使用扁平路径；不从表单设计读取字段。 */
 export function workflowConditionFields(fields, prefix = '') {
     return (fields || []).flatMap(field => {
@@ -13,22 +14,18 @@ export function workflowConditionFields(fields, prefix = '') {
         let component = 'input';
         if (options.length) {
             component = 'select';
-        }
-        else if (field.dataType === DataType.NUMBER) {
+        } else if (field.dataType === DataType.NUMBER) {
             component = 'number';
-        }
-        else if (field.dataType === DataType.BOOLEAN) {
+        } else if (field.dataType === DataType.BOOLEAN) {
             component = 'switch';
-        }
-        else if (field.dataType === DataType.DATE) {
+        } else if (field.dataType === DataType.DATE) {
             component = 'date';
-        }
-        else if (field.dataType === DataType.DATETIME) {
+        } else if (field.dataType === DataType.DATETIME) {
             component = 'datetime';
         }
         return [{
-                key, label: field.label, dataType: field.dataType, component,
-                dataSource: options.length ? JSON.stringify(options) : undefined
-            }];
+            key, label: field.label, dataType: field.dataType, component,
+            dataSource: options.length ? JSON.stringify(options) : undefined
+        }];
     });
 }

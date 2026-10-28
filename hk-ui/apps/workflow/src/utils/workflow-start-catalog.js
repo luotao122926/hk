@@ -5,21 +5,32 @@ export function buildWorkflowStartDefinitions(versions) {
         const key = String(version.definitionId || version.definitionCode || version.id);
         let definition = definitions.get(key);
         if (!definition) {
-            definition = { key, definitionName: version.definitionName || version.definitionCode || '未命名流程', businessType: version.businessType || '', icon: version.icon, versions: [] };
+            definition = {
+                key,
+                definitionName: version.definitionName || version.definitionCode || '未命名流程',
+                businessType: version.businessType || '',
+                icon: version.icon,
+                versions: []
+            };
             definitions.set(key, definition);
         }
         if (!definition.versions.some(item => item.id === version.id)) {
             definition.versions.push(version);
         }
     }
-    return [...definitions.values()].map(definition => ({ ...definition, versions: definition.versions.sort((a, b) => b.versionNo - a.versionNo) }))
+    return [...definitions.values()].map(definition => ({
+        ...definition,
+        versions: definition.versions.sort((a, b) => b.versionNo - a.versionNo)
+    }))
         .sort((a, b) => a.definitionName.localeCompare(b.definitionName, 'zh-CN'));
 }
+
 export const workflowIconOptions = [
-    { value: 'document', label: '通用流程' }, { value: 'calendar', label: '日历' }, { value: 'briefcase', label: '公文包' },
-    { value: 'users', label: '人员' }, { value: 'cart', label: '采购' }, { value: 'coin', label: '财务' },
-    { value: 'tools', label: '工具' }, { value: 'plane', label: '出行' }, { value: 'chart', label: '统计' }
+    {value: 'document', label: '通用流程'}, {value: 'calendar', label: '日历'}, {value: 'briefcase', label: '公文包'},
+    {value: 'users', label: '人员'}, {value: 'cart', label: '采购'}, {value: 'coin', label: '财务'},
+    {value: 'tools', label: '工具'}, {value: 'plane', label: '出行'}, {value: 'chart', label: '统计'}
 ];
+
 export function workflowIconImage(value) {
     return /^(https?:\/\/|\/(?!\/))/i.test(value) ? value : undefined;
 }

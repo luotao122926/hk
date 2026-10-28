@@ -1,5 +1,6 @@
 package com.hk.job.admin.service.impl;
 
+
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
 import com.hk.common.core.utils.DateUtils;
 import com.hk.common.core.utils.StringUtils;
@@ -168,6 +169,7 @@ public class JobServiceImpl extends BaseServiceImpl<JobInfoMapper, JobInfo, JobI
         jobInfo.setGlueUpdatetime(new Date());
         // remove the whitespace
         jobInfo.setExecutorHandler(jobInfo.getExecutorHandler().trim());
+
 
         jobInfoMapper.save(jobInfo);
         if (jobInfo.getId() == null || jobInfo.getId() < 1) {
@@ -519,5 +521,6 @@ public class JobServiceImpl extends BaseServiceImpl<JobInfoMapper, JobInfo, JobI
 
         return AjaxResult.ok(result);
     }
+
 
 }

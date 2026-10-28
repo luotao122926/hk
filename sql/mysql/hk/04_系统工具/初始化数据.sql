@@ -946,19 +946,93 @@ COMMIT;
 
 -- 2026-10-26：物料计量单位数据字典，编码保存到 item.uom，界面显示字典标签。
 START TRANSACTION;
-INSERT INTO sys_dict_type (dict_name,dict_type,status,create_by,create_time,update_by,update_time,remark)
- SELECT '物料计量单位','item_uom','0','admin',NOW(),'admin',NOW(),'物料主数据使用的单位编码'
- WHERE NOT EXISTS (SELECT 1 FROM sys_dict_type WHERE dict_type='item_uom');
-INSERT INTO sys_dict_data (dict_sort,dict_label,dict_value,dict_type,is_default,status,create_by,create_time,update_by,update_time,remark)
- SELECT 1,'件','PCS','item_uom','N','0','admin',NOW(),'admin',NOW(),'物料计量单位'
- WHERE NOT EXISTS (SELECT 1 FROM sys_dict_data WHERE dict_type='item_uom' AND dict_value='PCS');
-INSERT INTO sys_dict_data (dict_sort,dict_label,dict_value,dict_type,is_default,status,create_by,create_time,update_by,update_time,remark)
- SELECT 2,'千克','KG','item_uom','N','0','admin',NOW(),'admin',NOW(),'物料计量单位'
- WHERE NOT EXISTS (SELECT 1 FROM sys_dict_data WHERE dict_type='item_uom' AND dict_value='KG');
-INSERT INTO sys_dict_data (dict_sort,dict_label,dict_value,dict_type,is_default,status,create_by,create_time,update_by,update_time,remark)
- SELECT 3,'米','M','item_uom','N','0','admin',NOW(),'admin',NOW(),'物料计量单位'
- WHERE NOT EXISTS (SELECT 1 FROM sys_dict_data WHERE dict_type='item_uom' AND dict_value='M');
-INSERT INTO sys_dict_data (dict_sort,dict_label,dict_value,dict_type,is_default,status,create_by,create_time,update_by,update_time,remark)
- SELECT 4,'套','SET','item_uom','N','0','admin',NOW(),'admin',NOW(),'物料计量单位'
- WHERE NOT EXISTS (SELECT 1 FROM sys_dict_data WHERE dict_type='item_uom' AND dict_value='SET');
+INSERT INTO sys_dict_type (dict_name, dict_type, status, create_by, create_time, update_by, update_time, remark)
+SELECT '物料计量单位',
+       'item_uom',
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '物料主数据使用的单位编码' WHERE NOT EXISTS (SELECT 1 FROM sys_dict_type WHERE dict_type='item_uom');
+INSERT INTO sys_dict_data (dict_sort, dict_label, dict_value, dict_type, is_default, status, create_by, create_time,
+                           update_by, update_time, remark)
+SELECT 1,
+       '件',
+       'PCS',
+       'item_uom',
+       'N',
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '物料计量单位' WHERE NOT EXISTS (SELECT 1 FROM sys_dict_data WHERE dict_type='item_uom' AND dict_value='PCS');
+INSERT INTO sys_dict_data (dict_sort, dict_label, dict_value, dict_type, is_default, status, create_by, create_time,
+                           update_by, update_time, remark)
+SELECT 2,
+       '千克',
+       'KG',
+       'item_uom',
+       'N',
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '物料计量单位' WHERE NOT EXISTS (SELECT 1 FROM sys_dict_data WHERE dict_type='item_uom' AND dict_value='KG');
+INSERT INTO sys_dict_data (dict_sort, dict_label, dict_value, dict_type, is_default, status, create_by, create_time,
+                           update_by, update_time, remark)
+SELECT 3,
+       '米',
+       'M',
+       'item_uom',
+       'N',
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '物料计量单位' WHERE NOT EXISTS (SELECT 1 FROM sys_dict_data WHERE dict_type='item_uom' AND dict_value='M');
+INSERT INTO sys_dict_data (dict_sort, dict_label, dict_value, dict_type, is_default, status, create_by, create_time,
+                           update_by, update_time, remark)
+SELECT 4,
+       '套',
+       'SET',
+       'item_uom',
+       'N',
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '物料计量单位' WHERE NOT EXISTS (SELECT 1 FROM sys_dict_data WHERE dict_type='item_uom' AND dict_value='SET');
 COMMIT;
+
+-- 2026-10-27：补齐业务关联标识、编码、名称快照。
+UPDATE `sys_calculation_rule_input` a JOIN `sys_calculation_rule` b
+ON a.`rule_id`=b.`rule_id` SET a.`rule_code`=b.`rule_code`, a.`rule_name`=b.`rule_name`;
+
+-- 2026-10-27：补齐业务关联标识、编码、名称快照。
+UPDATE `sys_dict_data` a JOIN `sys_dict_type` b
+ON CONVERT (a.`dict_type` USING utf8mb4) COLLATE utf8mb4_unicode_ci= CONVERT (b.`dict_type` USING utf8mb4) COLLATE utf8mb4_unicode_ci SET a.`dict_type_id`=b.`dict_id`, a.`dict_type_name`=b.`dict_name`;
+
+-- 2026-10-27：补齐业务关联标识、编码、名称快照。
+UPDATE `sys_notice_read` a JOIN `sys_notice` b
+ON a.`notice_id`=b.`notice_id` SET a.`notice_title`=b.`notice_title`;
+UPDATE `sys_notice_read` a JOIN `sys_user` b
+ON a.`user_id`=b.`user_id` SET a.`user_name`=b.`user_name`, a.`nick_name`=b.`nick_name`;
+
+-- 2026-10-27：补齐业务关联标识、编码、名称快照。
+UPDATE `sys_user_favorite_page` a JOIN `sys_system` b
+ON a.`system_id`=b.`system_id` SET a.`system_code`=b.`system_code`, a.`system_name`=b.`system_name`;
+UPDATE `sys_user_favorite_page` a JOIN `sys_menu` b
+ON a.`menu_id`=b.`menu_id` SET a.`menu_name`=b.`menu_name`;
+UPDATE `sys_user_favorite_page` a JOIN `sys_page` b
+ON a.`page_id`=b.`page_id` SET a.`page_name`=b.`page_name`;
+UPDATE `sys_user_favorite_page` a JOIN `sys_user` b
+ON a.`user_id`=b.`user_id` SET a.`user_name`=b.`user_name`, a.`nick_name`=b.`nick_name`;
+
+-- 2026-10-27：补齐业务关联标识、编码、名称快照。
+UPDATE `sys_user_preference` a JOIN `sys_user` b
+ON a.`user_id`=b.`user_id` SET a.`user_name`=b.`user_name`, a.`nick_name`=b.`nick_name`;

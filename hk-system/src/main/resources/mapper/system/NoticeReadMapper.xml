@@ -6,20 +6,26 @@
     <resultMap type="com.hk.system.domain.NoticeRead" id="SysNoticeReadResult">
         <id property="readId" column="read_id"/>
         <result property="noticeId" column="notice_id"/>
+        <result property="noticeTitle" column="notice_title"/>
         <result property="userId" column="user_id"/>
+        <result property="userName" column="user_name"/>
+        <result property="nickName" column="nick_name"/>
         <result property="readTime" column="read_time"/>
     </resultMap>
 
     <!-- 新增已读记录并忽略重复提交。 -->
     <insert id="insertNoticeRead" parameterType="com.hk.system.domain.NoticeRead">
         insert
-        ignore into sys_notice_read (notice_id, user_id, read_time)
+        ignore into sys_notice_read (notice_id, user_id, read_time, notice_title, user_name, nick_name)
         values (
         #{noticeId},
         #{userId},
         sysdate
         (
-        )
+        ),
+        #{noticeTitle},
+        #{userName},
+        #{nickName}
         )
     </insert>
 
@@ -67,10 +73,10 @@
 
     <!-- 閹靛綊鍣洪弽鍥唶瀹歌尪顕?-->
     <insert id="insertNoticeReadBatch">
-        insert ignore into sys_notice_read (notice_id, user_id, read_time)
+        insert ignore into sys_notice_read (notice_id, user_id, read_time, notice_title, user_name, nick_name)
         values
-        <foreach collection="noticeIds" item="noticeId" separator=",">
-            (#{noticeId}, #{userId}, sysdate())
+        <foreach collection="list" item="item" separator=",">
+            (#{item.noticeId}, #{item.userId}, sysdate(), #{item.noticeTitle}, #{item.userName}, #{item.nickName})
         </foreach>
     </insert>
 
@@ -106,7 +112,7 @@
 
     <sql id="batchInsertColumns">
         notice_id
-        , user_id, read_time, create_by, create_time, update_by, update_time, remark
+        , user_id, read_time, create_by, create_time, update_by, update_time, remark, notice_title, user_name, nick_name
     </sql>
     <sql id="batchInsertValues">
         #{item.noticeId}
@@ -118,8 +124,27 @@
         #{item.updateBy},
         #{item.updateTime},
         #{item.remark}
+        ,
+        #{item.noticeTitle},
+        #{item.userName},
+        #{item.nickName}
     </sql>
     <sql id="batchUpdateSet">
+        notice_title = case read_id
+        <foreach collection="list" item="item">
+            when #{item.readId} then #{item.noticeTitle}
+        </foreach>
+        end,
+        user_name = case read_id
+        <foreach collection="list" item="item">
+            when #{item.readId} then #{item.userName}
+        </foreach>
+        end,
+        nick_name = case read_id
+        <foreach collection="list" item="item">
+            when #{item.readId} then #{item.nickName}
+        </foreach>
+        end,
         notice_id = case read_id <foreach collection="list" item="item">
         when #{item.readId} then #{item.noticeId}
     </foreach> else notice_id end,
